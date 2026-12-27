@@ -1,0 +1,136 @@
+description: "Practising fees firms pay the Intellectual Property Regulation Board."
+metadata:
+  label: "Intellectual Property Regulation Board"
+# 2027 fees for registered bodies. Fees owed by individual attorneys are documented, not coded.
+registered_body_single_attorney:
+  description: "IPReg 2027 practising fee, registered body with a single attorney: £173. The practising year is the calendar year, so dated 1 January 2027; earlier years read 0. The fee of an individual attorney is owed by the person and is not modelled. Carried forward, not a forecast."
+  metadata:
+    label: "IPReg 2027 practising fee, registered body with a single attorney"
+    fee:
+      shape: flat
+      total: firm_statutory_fees
+      payee: "Intellectual Property Regulation Board"
+      nations: UK
+      units:
+        input:
+          label: "IPReg registered bodies with a single attorney"
+          unit: body
+  in_force:
+    description: Whether the model has a verified amount for this charge.
+    values:
+      2000-01-01: false
+      2027-01-01: true
+    metadata:
+      unit: bool
+      label: "IPReg 2027 practising fee, registered body with a single attorney in force"
+  amount:
+    description: "IPReg 2027 practising fee, registered body with a single attorney."
+    values:
+      2027-01-01:
+        value: 173
+        metadata:
+          reference:
+            - title: "IPReg, Practice fees: 2027 fees approved 11 November 2026"
+              href: https://ipreg.org.uk/pro/ipregs-regulatory-arrangements/practice-fees
+    metadata:
+      unit: currency-GBP
+      label: "IPReg 2027 practising fee, registered body with a single attorney"
+registered_body_other:
+  description: "IPReg 2027 practising fee, other registered body: £443, plus the per-person fees. The practising year is the calendar year, so dated 1 January 2027; earlier years read 0. The fee of an individual attorney is owed by the person and is not modelled. Carried forward, not a forecast."
+  metadata:
+    label: "IPReg 2027 practising fee, other registered body"
+    fee:
+      shape: flat
+      total: firm_statutory_fees
+      payee: "Intellectual Property Regulation Board"
+      nations: UK
+      units:
+        input:
+          label: "IPReg registered bodies other than single-attorney bodies"
+          unit: body
+  in_force:
+    description: Whether the model has a verified amount for this charge.
+    values:
+      2000-01-01: false
+      2027-01-01: true
+    metadata:
+      unit: bool
+      label: "IPReg 2027 practising fee, other registered body in force"
+  amount:
+    description: "IPReg 2027 practising fee, other registered body."
+    values:
+      2027-01-01:
+        value: 443
+        metadata:
+          reference:
+            - title: "IPReg, Practice fees: 2027 fees approved 11 November 2026"
+              href: https://ipreg.org.uk/pro/ipregs-regulatory-arrangements/practice-fees
+    metadata:
+      unit: currency-GBP
+      label: "IPReg 2027 practising fee, other registered body"
+registered_body_per_attorney:
+  description: "IPReg 2027 practising fee, other registered body, per attorney: £89. The practising year is the calendar year, so dated 1 January 2027; earlier years read 0. The fee of an individual attorney is owed by the person and is not modelled. Carried forward, not a forecast."
+  metadata:
+    label: "IPReg 2027 practising fee, other registered body, per attorney"
+    fee:
+      shape: flat
+      total: firm_statutory_fees
+      payee: "Intellectual Property Regulation Board"
+      nations: UK
+      units:
+        input:
+          label: "Attorneys in IPReg registered bodies other than single-attorney bodies"
+          unit: attorney
+  in_force:
+    description: Whether the model has a verified amount for this charge.
+    values:
+      2000-01-01: false
+      2027-01-01: true
+    metadata:
+      unit: bool
+      label: "IPReg 2027 practising fee, other registered body, per attorney in force"
+  amount:
+    description: "IPReg 2027 practising fee, other registered body, per attorney."
+    values:
+      2027-01-01:
+        value: 89
+        metadata:
+          reference:
+            - title: "IPReg, Practice fees: 2027 fees approved 11 November 2026"
+              href: https://ipreg.org.uk/pro/ipregs-regulatory-arrangements/practice-fees
+    metadata:
+      unit: currency-GBP
+      label: "IPReg 2027 practising fee, other registered body, per attorney"
+registered_body_per_other_professional:
+  description: "IPReg 2027 practising fee, other registered body, per other professional: £355. The practising year is the calendar year, so dated 1 January 2027; earlier years read 0. The fee of an individual attorney is owed by the person and is not modelled. Carried forward, not a forecast."
+  metadata:
+    label: "IPReg 2027 practising fee, other registered body, per other professional"
+    fee:
+      shape: flat
+      total: firm_statutory_fees
+      payee: "Intellectual Property Regulation Board"
+      nations: UK
+      units:
+        input:
+          label: "Other professionals in IPReg registered bodies other than single-attorney bodies"
+          unit: professional
+  in_force:
+    description: Whether the model has a verified amount for this charge.
+    values:
+      2000-01-01: false
+      2027-01-01: true
+    metadata:
+      unit: bool
+      label: "IPReg 2027 practising fee, other registered body, per other professional in force"
+  amount:
+    description: "IPReg 2027 practising fee, other registered body, per other professional."
+    values:
+      2027-01-01:
+        value: 355
+        metadata:
+          reference:
+            - title: "IPReg, Practice fees: 2027 fees approved 11 November 2026"
+              href: https://ipreg.org.uk/pro/ipregs-regulatory-arrangements/practice-fees
+    metadata:
+      unit: currency-GBP
+      label: "IPReg 2027 practising fee, other registered body, per other professional"

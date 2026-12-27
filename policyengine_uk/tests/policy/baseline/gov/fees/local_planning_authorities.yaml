@@ -188,3 +188,29 @@
     firm_planning_application_fees_other_paid: [3000]
   output:
     firm_fee_body__local_planning_authorities: [6000]
+
+- name: local_planning_authorities.mineral_site_monitoring_visit_active, two units in 2027 at 607 each.
+  period: 2027
+  absolute_error_margin: 0.01
+  input:
+    firm_fee_units__local_planning_authorities__mineral_site_monitoring_visit_active: [2]
+  output:
+    firm_fee__local_planning_authorities__mineral_site_monitoring_visit_active: [1214]
+
+- name: local_planning_authorities.mineral_site_monitoring_visit_inactive, two units in 2027 at 202 each.
+  period: 2027
+  absolute_error_margin: 0.01
+  input:
+    firm_fee_units__local_planning_authorities__mineral_site_monitoring_visit_inactive: [2]
+  output:
+    firm_fee__local_planning_authorities__mineral_site_monitoring_visit_inactive: [404]
+
+- name: local_planning_authorities, the industry-check rows read 0 before their first verified amount (2026).
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    firm_fee_units__local_planning_authorities__mineral_site_monitoring_visit_active: [1]
+    firm_fee_units__local_planning_authorities__mineral_site_monitoring_visit_inactive: [1]
+  output:
+    firm_fee__local_planning_authorities__mineral_site_monitoring_visit_active: [0]
+    firm_fee__local_planning_authorities__mineral_site_monitoring_visit_inactive: [0]

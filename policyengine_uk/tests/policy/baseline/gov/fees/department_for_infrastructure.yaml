@@ -1,0 +1,62 @@
+# Worked cases for the Department for Infrastructure (Northern Ireland) rows of the fee table.
+
+- name: department_for_infrastructure.goods_vehicle_operator_licence_application, two units in 2027 at 254 each.
+  period: 2027
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [NORTHERN_IRELAND]
+    firm_fee_units__department_for_infrastructure__goods_vehicle_operator_licence_application: [2]
+  output:
+    firm_fee__department_for_infrastructure__goods_vehicle_operator_licence_application: [508]
+
+- name: department_for_infrastructure.goods_vehicle_operator_licence_grant, two units in 2027 at 449 each.
+  period: 2027
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [NORTHERN_IRELAND]
+    firm_fee_units__department_for_infrastructure__goods_vehicle_operator_licence_grant: [2]
+  output:
+    firm_fee__department_for_infrastructure__goods_vehicle_operator_licence_grant: [898]
+
+- name: department_for_infrastructure.goods_vehicle_operator_licence_continuation, two units in 2027 at 449 each.
+  period: 2027
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [NORTHERN_IRELAND]
+    firm_fee_units__department_for_infrastructure__goods_vehicle_operator_licence_continuation: [2]
+  output:
+    firm_fee__department_for_infrastructure__goods_vehicle_operator_licence_continuation: [898]
+
+- name: department_for_infrastructure.goods_vehicle_operator_interim_licence, two units in 2027 at 68 each.
+  period: 2027
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [NORTHERN_IRELAND]
+    firm_fee_units__department_for_infrastructure__goods_vehicle_operator_interim_licence: [2]
+  output:
+    firm_fee__department_for_infrastructure__goods_vehicle_operator_interim_licence: [136]
+
+- name: department_for_infrastructure.bus_operator_licence_grant_per_vehicle, two units in 2027 at 78 each.
+  period: 2027
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [NORTHERN_IRELAND]
+    firm_fee_units__department_for_infrastructure__bus_operator_licence_grant_per_vehicle: [2]
+  output:
+    firm_fee__department_for_infrastructure__bus_operator_licence_grant_per_vehicle: [156]
+
+- name: department_for_infrastructure, the industry-check rows read 0 before their first verified amount (2026).
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    firm_fee_units__department_for_infrastructure__goods_vehicle_operator_licence_application: [1]
+    firm_fee_units__department_for_infrastructure__goods_vehicle_operator_licence_grant: [1]
+    firm_fee_units__department_for_infrastructure__goods_vehicle_operator_licence_continuation: [1]
+    firm_fee_units__department_for_infrastructure__goods_vehicle_operator_interim_licence: [1]
+    firm_fee_units__department_for_infrastructure__bus_operator_licence_grant_per_vehicle: [1]
+  output:
+    firm_fee__department_for_infrastructure__goods_vehicle_operator_licence_application: [0]
+    firm_fee__department_for_infrastructure__goods_vehicle_operator_licence_grant: [0]
+    firm_fee__department_for_infrastructure__goods_vehicle_operator_licence_continuation: [0]
+    firm_fee__department_for_infrastructure__goods_vehicle_operator_interim_licence: [0]
+    firm_fee__department_for_infrastructure__bus_operator_licence_grant_per_vehicle: [0]

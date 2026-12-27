@@ -297,3 +297,137 @@
     firm_gambling_premises_licence_fees_paid: [2000]
   output:
     firm_fee_body__licensing_authorities: [3000]
+
+- name: licensing_authorities.lpgm_permit_application, two units in 2027 at 150 each.
+  period: 2027
+  absolute_error_margin: 0.01
+  input:
+    firm_fee_units__licensing_authorities__lpgm_permit_application: [2]
+  output:
+    firm_fee__licensing_authorities__lpgm_permit_application: [300]
+
+- name: licensing_authorities.lpgm_permit_application_existing_operator, two units in 2027 at 100 each.
+  period: 2027
+  absolute_error_margin: 0.01
+  input:
+    firm_fee_units__licensing_authorities__lpgm_permit_application_existing_operator: [2]
+  output:
+    firm_fee__licensing_authorities__lpgm_permit_application_existing_operator: [200]
+
+- name: licensing_authorities.lpgm_permit_annual, two units in 2027 at 50 each.
+  period: 2027
+  absolute_error_margin: 0.01
+  input:
+    firm_fee_units__licensing_authorities__lpgm_permit_annual: [2]
+  output:
+    firm_fee__licensing_authorities__lpgm_permit_annual: [100]
+
+- name: licensing_authorities.lpgm_permit_variation, two units in 2027 at 100 each.
+  period: 2027
+  absolute_error_margin: 0.01
+  input:
+    firm_fee_units__licensing_authorities__lpgm_permit_variation: [2]
+  output:
+    firm_fee__licensing_authorities__lpgm_permit_variation: [200]
+
+- name: licensing_authorities.lpgm_permit_transfer, two units in 2027 at 25 each.
+  period: 2027
+  absolute_error_margin: 0.01
+  input:
+    firm_fee_units__licensing_authorities__lpgm_permit_transfer: [2]
+  output:
+    firm_fee__licensing_authorities__lpgm_permit_transfer: [50]
+
+- name: licensing_authorities.club_permit_application, two units in 2027 at 200 each.
+  period: 2027
+  absolute_error_margin: 0.01
+  input:
+    firm_fee_units__licensing_authorities__club_permit_application: [2]
+  output:
+    firm_fee__licensing_authorities__club_permit_application: [400]
+
+- name: licensing_authorities.club_permit_application_reduced, two units in 2027 at 100 each.
+  period: 2027
+  absolute_error_margin: 0.01
+  input:
+    firm_fee_units__licensing_authorities__club_permit_application_reduced: [2]
+  output:
+    firm_fee__licensing_authorities__club_permit_application_reduced: [200]
+
+- name: licensing_authorities.club_permit_renewal, two units in 2027 at 200 each.
+  period: 2027
+  absolute_error_margin: 0.01
+  input:
+    firm_fee_units__licensing_authorities__club_permit_renewal: [2]
+  output:
+    firm_fee__licensing_authorities__club_permit_renewal: [400]
+
+- name: licensing_authorities.club_permit_renewal_reduced, two units in 2027 at 100 each.
+  period: 2027
+  absolute_error_margin: 0.01
+  input:
+    firm_fee_units__licensing_authorities__club_permit_renewal_reduced: [2]
+  output:
+    firm_fee__licensing_authorities__club_permit_renewal_reduced: [200]
+
+- name: licensing_authorities.club_permit_annual, two units in 2027 at 50 each.
+  period: 2027
+  absolute_error_margin: 0.01
+  input:
+    firm_fee_units__licensing_authorities__club_permit_annual: [2]
+  output:
+    firm_fee__licensing_authorities__club_permit_annual: [100]
+
+- name: licensing_authorities.club_permit_variation, two units in 2027 at 100 each.
+  period: 2027
+  absolute_error_margin: 0.01
+  input:
+    firm_fee_units__licensing_authorities__club_permit_variation: [2]
+  output:
+    firm_fee__licensing_authorities__club_permit_variation: [200]
+
+- name: licensing_authorities.fec_permit_application, two units in 2027 at 300 each.
+  period: 2027
+  absolute_error_margin: 0.01
+  input:
+    firm_fee_units__licensing_authorities__fec_permit_application: [2]
+  output:
+    firm_fee__licensing_authorities__fec_permit_application: [600]
+
+- name: licensing_authorities.fec_permit_application_existing_operator, two units in 2027 at 100 each.
+  period: 2027
+  absolute_error_margin: 0.01
+  input:
+    firm_fee_units__licensing_authorities__fec_permit_application_existing_operator: [2]
+  output:
+    firm_fee__licensing_authorities__fec_permit_application_existing_operator: [200]
+
+- name: licensing_authorities.fec_permit_renewal, two units in 2027 at 300 each.
+  period: 2027
+  absolute_error_margin: 0.01
+  input:
+    firm_fee_units__licensing_authorities__fec_permit_renewal: [2]
+  output:
+    firm_fee__licensing_authorities__fec_permit_renewal: [600]
+
+- name: licensing_authorities, one of each industry-check row in force by 30 April 2026 goes into firm_statutory_fees.
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    firm_fee_units__licensing_authorities__lpgm_permit_application: [1]
+    firm_fee_units__licensing_authorities__lpgm_permit_application_existing_operator: [1]
+    firm_fee_units__licensing_authorities__lpgm_permit_annual: [1]
+    firm_fee_units__licensing_authorities__lpgm_permit_variation: [1]
+    firm_fee_units__licensing_authorities__lpgm_permit_transfer: [1]
+    firm_fee_units__licensing_authorities__club_permit_application: [1]
+    firm_fee_units__licensing_authorities__club_permit_application_reduced: [1]
+    firm_fee_units__licensing_authorities__club_permit_renewal: [1]
+    firm_fee_units__licensing_authorities__club_permit_renewal_reduced: [1]
+    firm_fee_units__licensing_authorities__club_permit_annual: [1]
+    firm_fee_units__licensing_authorities__club_permit_variation: [1]
+    firm_fee_units__licensing_authorities__fec_permit_application: [1]
+    firm_fee_units__licensing_authorities__fec_permit_application_existing_operator: [1]
+    firm_fee_units__licensing_authorities__fec_permit_renewal: [1]
+    firm_fee_units__companies_house__confirmation_statement: [0]
+  output:
+    firm_statutory_fees: [1875]

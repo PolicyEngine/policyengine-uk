@@ -1,0 +1,122 @@
+# Worked cases for the Food law fixed penalties rows of the fee table.
+
+- name: food_fixed_penalties.england_promotion_full, two units in 2027 at 2,500 each.
+  period: 2027
+  absolute_error_margin: 0.01
+  input:
+    firm_fee_units__food_fixed_penalties__england_promotion_full: [2]
+  output:
+    firm_fee__food_fixed_penalties__england_promotion_full: [5000]
+
+- name: food_fixed_penalties.england_promotion_discounted, two units in 2027 at 1,250 each.
+  period: 2027
+  absolute_error_margin: 0.01
+  input:
+    firm_fee_units__food_fixed_penalties__england_promotion_discounted: [2]
+  output:
+    firm_fee__food_fixed_penalties__england_promotion_discounted: [2500]
+
+- name: food_fixed_penalties.england_promotion_late, two units in 2027 at 3,750 each.
+  period: 2027
+  absolute_error_margin: 0.01
+  input:
+    firm_fee_units__food_fixed_penalties__england_promotion_late: [2]
+  output:
+    firm_fee__food_fixed_penalties__england_promotion_late: [7500]
+
+- name: food_fixed_penalties.england_calorie_full, two units in 2027 at 2,500 each.
+  period: 2027
+  absolute_error_margin: 0.01
+  input:
+    firm_fee_units__food_fixed_penalties__england_calorie_full: [2]
+  output:
+    firm_fee__food_fixed_penalties__england_calorie_full: [5000]
+
+- name: food_fixed_penalties.england_calorie_discounted, two units in 2027 at 1,250 each.
+  period: 2027
+  absolute_error_margin: 0.01
+  input:
+    firm_fee_units__food_fixed_penalties__england_calorie_discounted: [2]
+  output:
+    firm_fee__food_fixed_penalties__england_calorie_discounted: [2500]
+
+- name: food_fixed_penalties.england_calorie_late, two units in 2027 at 3,750 each.
+  period: 2027
+  absolute_error_margin: 0.01
+  input:
+    firm_fee_units__food_fixed_penalties__england_calorie_late: [2]
+  output:
+    firm_fee__food_fixed_penalties__england_calorie_late: [7500]
+
+- name: food_fixed_penalties.wales_hygiene_rating_full, two units in 2027 at 200 each.
+  period: 2027
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [WALES]
+    firm_fee_units__food_fixed_penalties__wales_hygiene_rating_full: [2]
+  output:
+    firm_fee__food_fixed_penalties__wales_hygiene_rating_full: [400]
+
+- name: food_fixed_penalties.wales_hygiene_rating_discounted, two units in 2027 at 150 each.
+  period: 2027
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [WALES]
+    firm_fee_units__food_fixed_penalties__wales_hygiene_rating_discounted: [2]
+  output:
+    firm_fee__food_fixed_penalties__wales_hygiene_rating_discounted: [300]
+
+- name: food_fixed_penalties.northern_ireland_hygiene_rating, two units in 2027 at 200 each.
+  period: 2027
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [NORTHERN_IRELAND]
+    firm_fee_units__food_fixed_penalties__northern_ireland_hygiene_rating: [2]
+  output:
+    firm_fee__food_fixed_penalties__northern_ireland_hygiene_rating: [400]
+
+- name: food_fixed_penalties, one of each industry-check row in force by 30 April 2026 goes into firm_penalties_and_awards.
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    firm_fee_units__food_fixed_penalties__england_promotion_full: [1]
+    firm_fee_units__food_fixed_penalties__england_promotion_discounted: [1]
+    firm_fee_units__food_fixed_penalties__england_promotion_late: [1]
+    firm_fee_units__food_fixed_penalties__england_calorie_full: [1]
+    firm_fee_units__food_fixed_penalties__england_calorie_discounted: [1]
+    firm_fee_units__food_fixed_penalties__england_calorie_late: [1]
+  output:
+    firm_penalties_and_awards: [15000]
+
+- name: food_fixed_penalties, one of each industry-check row in force by 30 April 2026 in Northern Ireland goes into firm_penalties_and_awards.
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [NORTHERN_IRELAND]
+    firm_fee_units__food_fixed_penalties__northern_ireland_hygiene_rating: [1]
+  output:
+    firm_penalties_and_awards: [200]
+
+- name: food_fixed_penalties, the industry-check rows read 0 before their first verified amount (2016).
+  period: 2016
+  absolute_error_margin: 0.01
+  input:
+    firm_fee_units__food_fixed_penalties__england_promotion_full: [1]
+    firm_fee_units__food_fixed_penalties__england_promotion_discounted: [1]
+    firm_fee_units__food_fixed_penalties__england_promotion_late: [1]
+    firm_fee_units__food_fixed_penalties__england_calorie_full: [1]
+    firm_fee_units__food_fixed_penalties__england_calorie_discounted: [1]
+    firm_fee_units__food_fixed_penalties__england_calorie_late: [1]
+    firm_fee_units__food_fixed_penalties__wales_hygiene_rating_full: [1]
+    firm_fee_units__food_fixed_penalties__wales_hygiene_rating_discounted: [1]
+    firm_fee_units__food_fixed_penalties__northern_ireland_hygiene_rating: [1]
+  output:
+    firm_fee__food_fixed_penalties__england_promotion_full: [0]
+    firm_fee__food_fixed_penalties__england_promotion_discounted: [0]
+    firm_fee__food_fixed_penalties__england_promotion_late: [0]
+    firm_fee__food_fixed_penalties__england_calorie_full: [0]
+    firm_fee__food_fixed_penalties__england_calorie_discounted: [0]
+    firm_fee__food_fixed_penalties__england_calorie_late: [0]
+    firm_fee__food_fixed_penalties__wales_hygiene_rating_full: [0]
+    firm_fee__food_fixed_penalties__wales_hygiene_rating_discounted: [0]
+    firm_fee__food_fixed_penalties__northern_ireland_hygiene_rating: [0]

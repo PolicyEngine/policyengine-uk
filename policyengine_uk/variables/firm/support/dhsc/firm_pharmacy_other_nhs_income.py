@@ -14,7 +14,8 @@ class firm_pharmacy_other_nhs_income(Variable):
         "Northern Ireland pharmacy income is in "
         "firm_scotland_community_pharmacy_income, "
         "firm_wales_community_pharmacy_income and "
-        "firm_ni_community_pharmacy_income. Defaults to 0."
+        "firm_ni_community_pharmacy_income. Exclude the foundation trainee pharmacist grant, which is in "
+        "firm_foundation_trainee_pharmacist_grant_receipt. Defaults to 0."
     )
     definition_period = YEAR
     hidden_input = True

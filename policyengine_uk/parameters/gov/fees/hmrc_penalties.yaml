@@ -978,3 +978,267 @@ senior_accounting_officer:
     metadata:
       unit: currency-GBP
       label: "Senior accounting officer notification penalty"
+cis_late_return_initial:
+  description: "The penalty for a late Construction Industry Scheme monthly return: £100 (FA 2009 Sch 55 para 8). Dated from the day the revised text was read; earlier years read 0."
+  metadata:
+    label: "Late CIS monthly return penalty"
+    fee:
+      shape: flat
+      total: firm_penalties_and_awards
+      payee: "HM Revenue and Customs"
+      nations: UK
+      units:
+        input:
+          label: "Late CIS monthly returns"
+          unit: return
+  in_force:
+    description: Whether the model has a verified amount for this charge.
+    values:
+      2000-01-01: false
+      2026-12-24: true
+    metadata:
+      unit: bool
+      label: "Late CIS monthly return penalty in force"
+  amount:
+    description: "Late CIS monthly return penalty."
+    values:
+      2026-12-24:
+        value: 100
+        metadata:
+          reference:
+            - title: "Finance Act 2009 Schedule 55 paragraphs 8 and 9 (returns under the Construction Industry Scheme), revised text read 24 December 2026"
+              href: https://www.legislation.gov.uk/ukpga/2009/10/schedule/55
+    metadata:
+      unit: currency-GBP
+      label: "Late CIS monthly return penalty"
+cis_late_return_2_months:
+  description: "The further penalty when a Construction Industry Scheme monthly return is still outstanding 2 months after the penalty date: £200 (FA 2009 Sch 55 para 9). Dated from the day the revised text was read; earlier years read 0."
+  metadata:
+    label: "Late CIS monthly return penalty, 2 months"
+    fee:
+      shape: flat
+      total: firm_penalties_and_awards
+      payee: "HM Revenue and Customs"
+      nations: UK
+      units:
+        input:
+          label: "CIS monthly returns still outstanding after 2 months"
+          unit: return
+  in_force:
+    description: Whether the model has a verified amount for this charge.
+    values:
+      2000-01-01: false
+      2026-12-24: true
+    metadata:
+      unit: bool
+      label: "Late CIS monthly return penalty, 2 months in force"
+  amount:
+    description: "Late CIS monthly return penalty, 2 months."
+    values:
+      2026-12-24:
+        value: 200
+        metadata:
+          reference:
+            - title: "Finance Act 2009 Schedule 55 paragraphs 8 and 9 (returns under the Construction Industry Scheme), revised text read 24 December 2026"
+              href: https://www.legislation.gov.uk/ukpga/2009/10/schedule/55
+    metadata:
+      unit: currency-GBP
+      label: "Late CIS monthly return penalty, 2 months"
+sdlt_late_return_within_3_months:
+  description: "SDLT land transaction return delivered late, within three months after the filing date: £100 (FA 2003 Sch 10 para 3(2)). The tax-geared penalty after 12 months (para 4) is a maximum and is not coded. Dated from the day read; earlier years read 0. Carried forward, not a forecast."
+  metadata:
+    label: "SDLT late return, within three months"
+    fee:
+      shape: flat
+      total: firm_penalties_and_awards
+      payee: "HM Revenue and Customs"
+      nations: [ENGLAND, NORTHERN_IRELAND]
+      units:
+        input:
+          label: "SDLT returns delivered late but within three months of the filing date"
+          unit: return
+  in_force:
+    description: Whether the model has a verified amount for this charge.
+    values:
+      2000-01-01: false
+      2026-12-24: true
+    metadata:
+      unit: bool
+      label: "SDLT late return, within three months in force"
+  amount:
+    description: "SDLT late return, within three months."
+    values:
+      2026-12-24:
+        value: 100
+        metadata:
+          reference:
+            - title: "Finance Act 2003 Sch 10 para 3(2), revised text read 24 December 2026"
+              href: https://www.legislation.gov.uk/ukpga/2003/14/schedule/10
+    metadata:
+      unit: currency-GBP
+      label: "SDLT late return, within three months"
+sdlt_late_return_later:
+  description: "SDLT land transaction return delivered late, more than three months after the filing date: £200 (FA 2003 Sch 10 para 3(2)). Dated from the day read; earlier years read 0. Carried forward, not a forecast."
+  metadata:
+    label: "SDLT late return, after three months"
+    fee:
+      shape: flat
+      total: firm_penalties_and_awards
+      payee: "HM Revenue and Customs"
+      nations: [ENGLAND, NORTHERN_IRELAND]
+      units:
+        input:
+          label: "SDLT returns delivered more than three months after the filing date"
+          unit: return
+  in_force:
+    description: Whether the model has a verified amount for this charge.
+    values:
+      2000-01-01: false
+      2026-12-24: true
+    metadata:
+      unit: bool
+      label: "SDLT late return, after three months in force"
+  amount:
+    description: "SDLT late return, after three months."
+    values:
+      2026-12-24:
+        value: 200
+        metadata:
+          reference:
+            - title: "Finance Act 2003 Sch 10 para 3(2), revised text read 24 December 2026"
+              href: https://www.legislation.gov.uk/ukpga/2003/14/schedule/10
+    metadata:
+      unit: currency-GBP
+      label: "SDLT late return, after three months"
+pillar_two_information_return_late_3_months:
+  description: "Pillar Two top-up tax information return or overseas return notification late, submitted within three months after the submission date: £100 (F(No.2)A 2023 Sch 14 para 42(2)(a)). Not coded: the £60 a day after six months, and the £500 and £1,000 sums on a third successive failure. Dated from the day read; earlier years read 0. Carried forward, not a forecast."
+  metadata:
+    label: "Pillar Two top-up tax information return or overseas return notification late, within three months"
+    fee:
+      shape: flat
+      total: firm_penalties_and_awards
+      payee: "HM Revenue and Customs"
+      nations: UK
+      units:
+        input:
+          label: "Pillar Two information returns submitted late but within three months"
+          unit: return
+  in_force:
+    description: Whether the model has a verified amount for this charge.
+    values:
+      2000-01-01: false
+      2026-12-24: true
+    metadata:
+      unit: bool
+      label: "Pillar Two top-up tax information return or overseas return notification late, within three months in force"
+  amount:
+    description: "Pillar Two top-up tax information return or overseas return notification late, within three months."
+    values:
+      2026-12-24:
+        value: 100
+        metadata:
+          reference:
+            - title: "Finance (No. 2) Act 2023 Sch 14 paras 42 and 43, revised text read 24 December 2026"
+              href: https://www.legislation.gov.uk/ukpga/2023/30/schedule/14
+    metadata:
+      unit: currency-GBP
+      label: "Pillar Two top-up tax information return or overseas return notification late, within three months"
+pillar_two_information_return_late_6_months:
+  description: "Pillar Two top-up tax information return or notification late, submitted between three and six months after the submission date: £200 (para 42(2)(b)). Not coded: the £60 a day after six months, and the £500 and £1,000 sums on a third successive failure. Dated from the day read; earlier years read 0. Carried forward, not a forecast."
+  metadata:
+    label: "Pillar Two top-up tax information return or notification late, three to six months"
+    fee:
+      shape: flat
+      total: firm_penalties_and_awards
+      payee: "HM Revenue and Customs"
+      nations: UK
+      units:
+        input:
+          label: "Pillar Two information returns submitted three to six months late"
+          unit: return
+  in_force:
+    description: Whether the model has a verified amount for this charge.
+    values:
+      2000-01-01: false
+      2026-12-24: true
+    metadata:
+      unit: bool
+      label: "Pillar Two top-up tax information return or notification late, three to six months in force"
+  amount:
+    description: "Pillar Two top-up tax information return or notification late, three to six months."
+    values:
+      2026-12-24:
+        value: 200
+        metadata:
+          reference:
+            - title: "Finance (No. 2) Act 2023 Sch 14 paras 42 and 43, revised text read 24 December 2026"
+              href: https://www.legislation.gov.uk/ukpga/2023/30/schedule/14
+    metadata:
+      unit: currency-GBP
+      label: "Pillar Two top-up tax information return or notification late, three to six months"
+pillar_two_self_assessment_return_late_3_months:
+  description: "Pillar Two top-up tax self-assessment return or below-threshold notification late, submitted within three months after the filing date: £100 (Sch 14 para 43(2)(a)). Not coded: the £60 a day after six months, the later greater-of-£200-and-10% or 20% penalties, and the £500 and £1,000 sums on a third successive failure. Dated from the day read; earlier years read 0. Carried forward, not a forecast."
+  metadata:
+    label: "Pillar Two top-up tax self-assessment return or below-threshold notification late, within three months"
+    fee:
+      shape: flat
+      total: firm_penalties_and_awards
+      payee: "HM Revenue and Customs"
+      nations: UK
+      units:
+        input:
+          label: "Pillar Two self-assessment returns or below-threshold notifications submitted late but within three months"
+          unit: return
+  in_force:
+    description: Whether the model has a verified amount for this charge.
+    values:
+      2000-01-01: false
+      2026-12-24: true
+    metadata:
+      unit: bool
+      label: "Pillar Two top-up tax self-assessment return or below-threshold notification late, within three months in force"
+  amount:
+    description: "Pillar Two top-up tax self-assessment return or below-threshold notification late, within three months."
+    values:
+      2026-12-24:
+        value: 100
+        metadata:
+          reference:
+            - title: "Finance (No. 2) Act 2023 Sch 14 paras 42 and 43, revised text read 24 December 2026"
+              href: https://www.legislation.gov.uk/ukpga/2023/30/schedule/14
+    metadata:
+      unit: currency-GBP
+      label: "Pillar Two top-up tax self-assessment return or below-threshold notification late, within three months"
+pillar_two_self_assessment_return_late_6_months:
+  description: "Pillar Two top-up tax self-assessment return or below-threshold notification late, submitted between three and six months after the filing date: £200 (para 43(2)(b)). Not coded: the £60 a day after six months, the later greater-of-£200-and-10% or 20% penalties, and the £500 and £1,000 sums on a third successive failure. Dated from the day read; earlier years read 0. Carried forward, not a forecast."
+  metadata:
+    label: "Pillar Two top-up tax self-assessment return or below-threshold notification late, three to six months"
+    fee:
+      shape: flat
+      total: firm_penalties_and_awards
+      payee: "HM Revenue and Customs"
+      nations: UK
+      units:
+        input:
+          label: "Pillar Two self-assessment returns or below-threshold notifications submitted three to six months late"
+          unit: return
+  in_force:
+    description: Whether the model has a verified amount for this charge.
+    values:
+      2000-01-01: false
+      2026-12-24: true
+    metadata:
+      unit: bool
+      label: "Pillar Two top-up tax self-assessment return or below-threshold notification late, three to six months in force"
+  amount:
+    description: "Pillar Two top-up tax self-assessment return or below-threshold notification late, three to six months."
+    values:
+      2026-12-24:
+        value: 200
+        metadata:
+          reference:
+            - title: "Finance (No. 2) Act 2023 Sch 14 paras 42 and 43, revised text read 24 December 2026"
+              href: https://www.legislation.gov.uk/ukpga/2023/30/schedule/14
+    metadata:
+      unit: currency-GBP
+      label: "Pillar Two top-up tax self-assessment return or below-threshold notification late, three to six months"

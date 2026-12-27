@@ -45,3 +45,29 @@
     firm_employees: [5]
   output:
     firm_fee__ico__data_protection_fee: [0]
+
+- name: ico.pecr_breach_notification_fixed_penalty_full, two units in 2027 at 1,000 each.
+  period: 2027
+  absolute_error_margin: 0.01
+  input:
+    firm_fee_units__ico__pecr_breach_notification_fixed_penalty_full: [2]
+  output:
+    firm_fee__ico__pecr_breach_notification_fixed_penalty_full: [2000]
+
+- name: ico.pecr_breach_notification_fixed_penalty_early, two units in 2027 at 800 each.
+  period: 2027
+  absolute_error_margin: 0.01
+  input:
+    firm_fee_units__ico__pecr_breach_notification_fixed_penalty_early: [2]
+  output:
+    firm_fee__ico__pecr_breach_notification_fixed_penalty_early: [1600]
+
+- name: ico, the industry-check rows read 0 before their first verified amount (2026).
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    firm_fee_units__ico__pecr_breach_notification_fixed_penalty_full: [1]
+    firm_fee_units__ico__pecr_breach_notification_fixed_penalty_early: [1]
+  output:
+    firm_fee__ico__pecr_breach_notification_fixed_penalty_full: [0]
+    firm_fee__ico__pecr_breach_notification_fixed_penalty_early: [0]

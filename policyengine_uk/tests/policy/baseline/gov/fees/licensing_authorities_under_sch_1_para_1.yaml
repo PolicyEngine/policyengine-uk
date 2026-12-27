@@ -643,3 +643,20 @@
     firm_fee_units__licensing_authorities_under_sch_1_para_1__replacement: [3]
   output:
     firm_fee__licensing_authorities_under_sch_1_para_1__replacement: [0]
+
+- name: licensing_authorities_under_sch_1_para_1.all_year_fireworks_supply_licence, two units in 2027 at 500 each.
+  period: 2027
+  absolute_error_margin: 0.01
+  input:
+    firm_fee_units__licensing_authorities_under_sch_1_para_1__all_year_fireworks_supply_licence: [2]
+  output:
+    firm_fee__licensing_authorities_under_sch_1_para_1__all_year_fireworks_supply_licence: [1000]
+
+- name: licensing_authorities_under_sch_1_para_1, one of each industry-check row in force by 30 April 2026 goes into firm_statutory_fees.
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    firm_fee_units__licensing_authorities_under_sch_1_para_1__all_year_fireworks_supply_licence: [1]
+    firm_fee_units__companies_house__confirmation_statement: [0]
+  output:
+    firm_statutory_fees: [500]

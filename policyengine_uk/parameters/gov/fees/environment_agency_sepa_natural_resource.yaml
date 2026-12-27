@@ -406,3 +406,234 @@ late_registration:
           href: https://www.gov.uk/guidance/extended-producer-responsibility-for-packaging-register-and-pay-the-fee
         - title: "GOV.UK, EPR for packaging: what you must do as a small producer"
           href: https://www.gov.uk/guidance/epr-for-packaging-what-you-must-do-as-a-small-producer
+reprocessor_registration_first:
+  description: "Packaging reprocessor or exporter first registration, per material: £3,228. Read on the GOV.UK guidance for England (updated 8 October 2026), so dated from then and coded for England only: the page does not say SEPA, NRW and NIEA charge the same. Carried forward, not a forecast."
+  metadata:
+    label: "Packaging reprocessor or exporter first registration, per material"
+    fee:
+      shape: flat
+      total: firm_statutory_fees
+      payee: "Environment Agency"
+      nations: ENGLAND
+      units:
+        input:
+          label: "Packaging reprocessor or exporter first registrations (one per material)"
+          unit: material
+  in_force:
+    description: Whether the model has a verified amount for this charge.
+    values:
+      2000-01-01: false
+      2026-10-08: true
+    metadata:
+      unit: bool
+      label: "Packaging reprocessor or exporter first registration, per material in force"
+  amount:
+    description: "Packaging reprocessor or exporter first registration, per material."
+    values:
+      2026-10-08:
+        value: 3228
+        metadata:
+          reference:
+            - title: "GOV.UK, Packaging waste: apply for registration and accreditation as a reprocessor or exporter (updated 8 October 2026)"
+              href: https://www.gov.uk/guidance/packaging-waste-apply-for-registration-and-accreditation-as-a-reprocessor-or-exporter
+    metadata:
+      unit: currency-GBP
+      label: "Packaging reprocessor or exporter first registration, per material"
+reprocessor_registration_annual:
+  description: "Packaging reprocessor or exporter annual registration, per material: £1,571. Read on the GOV.UK guidance for England (updated 8 October 2026), so dated from then and coded for England only: the page does not say SEPA, NRW and NIEA charge the same. Carried forward, not a forecast."
+  metadata:
+    label: "Packaging reprocessor or exporter annual registration, per material"
+    fee:
+      shape: flat
+      total: firm_statutory_fees
+      payee: "Environment Agency"
+      nations: ENGLAND
+      units:
+        input:
+          label: "Packaging reprocessor or exporter annual registrations (one per material)"
+          unit: material
+  in_force:
+    description: Whether the model has a verified amount for this charge.
+    values:
+      2000-01-01: false
+      2026-10-08: true
+    metadata:
+      unit: bool
+      label: "Packaging reprocessor or exporter annual registration, per material in force"
+  amount:
+    description: "Packaging reprocessor or exporter annual registration, per material."
+    values:
+      2026-10-08:
+        value: 1571
+        metadata:
+          reference:
+            - title: "GOV.UK, Packaging waste: apply for registration and accreditation as a reprocessor or exporter (updated 8 October 2026)"
+              href: https://www.gov.uk/guidance/packaging-waste-apply-for-registration-and-accreditation-as-a-reprocessor-or-exporter
+    metadata:
+      unit: currency-GBP
+      label: "Packaging reprocessor or exporter annual registration, per material"
+reprocessor_accreditation_up_to_500t:
+  description: "Packaging reprocessor or exporter accreditation, up to 500 tonnes: £546. Read on the GOV.UK guidance for England (updated 8 October 2026), so dated from then and coded for England only: the page does not say SEPA, NRW and NIEA charge the same. Carried forward, not a forecast."
+  metadata:
+    label: "Packaging reprocessor or exporter accreditation, up to 500 tonnes"
+    fee:
+      shape: flat
+      total: firm_statutory_fees
+      payee: "Environment Agency"
+      nations: ENGLAND
+      units:
+        input:
+          label: "Accreditations up to 500 tonnes"
+          unit: accreditation
+  in_force:
+    description: Whether the model has a verified amount for this charge.
+    values:
+      2000-01-01: false
+      2026-10-08: true
+    metadata:
+      unit: bool
+      label: "Packaging reprocessor or exporter accreditation, up to 500 tonnes in force"
+  amount:
+    description: "Packaging reprocessor or exporter accreditation, up to 500 tonnes."
+    values:
+      2026-10-08:
+        value: 546
+        metadata:
+          reference:
+            - title: "GOV.UK, Packaging waste: apply for registration and accreditation as a reprocessor or exporter (updated 8 October 2026)"
+              href: https://www.gov.uk/guidance/packaging-waste-apply-for-registration-and-accreditation-as-a-reprocessor-or-exporter
+    metadata:
+      unit: currency-GBP
+      label: "Packaging reprocessor or exporter accreditation, up to 500 tonnes"
+reprocessor_accreditation_up_to_5000t:
+  description: "Packaging reprocessor or exporter accreditation, up to 5,000 tonnes: £2,184. Read on the GOV.UK guidance for England (updated 8 October 2026), so dated from then and coded for England only: the page does not say SEPA, NRW and NIEA charge the same. Carried forward, not a forecast."
+  metadata:
+    label: "Packaging reprocessor or exporter accreditation, up to 5,000 tonnes"
+    fee:
+      shape: flat
+      total: firm_statutory_fees
+      payee: "Environment Agency"
+      nations: ENGLAND
+      units:
+        input:
+          label: "Accreditations over 500 and up to 5,000 tonnes"
+          unit: accreditation
+  in_force:
+    description: Whether the model has a verified amount for this charge.
+    values:
+      2000-01-01: false
+      2026-10-08: true
+    metadata:
+      unit: bool
+      label: "Packaging reprocessor or exporter accreditation, up to 5,000 tonnes in force"
+  amount:
+    description: "Packaging reprocessor or exporter accreditation, up to 5,000 tonnes."
+    values:
+      2026-10-08:
+        value: 2184
+        metadata:
+          reference:
+            - title: "GOV.UK, Packaging waste: apply for registration and accreditation as a reprocessor or exporter (updated 8 October 2026)"
+              href: https://www.gov.uk/guidance/packaging-waste-apply-for-registration-and-accreditation-as-a-reprocessor-or-exporter
+    metadata:
+      unit: currency-GBP
+      label: "Packaging reprocessor or exporter accreditation, up to 5,000 tonnes"
+reprocessor_accreditation_up_to_10000t:
+  description: "Packaging reprocessor or exporter accreditation, up to 10,000 tonnes: £3,276. Read on the GOV.UK guidance for England (updated 8 October 2026), so dated from then and coded for England only: the page does not say SEPA, NRW and NIEA charge the same. Carried forward, not a forecast."
+  metadata:
+    label: "Packaging reprocessor or exporter accreditation, up to 10,000 tonnes"
+    fee:
+      shape: flat
+      total: firm_statutory_fees
+      payee: "Environment Agency"
+      nations: ENGLAND
+      units:
+        input:
+          label: "Accreditations over 5,000 and up to 10,000 tonnes"
+          unit: accreditation
+  in_force:
+    description: Whether the model has a verified amount for this charge.
+    values:
+      2000-01-01: false
+      2026-10-08: true
+    metadata:
+      unit: bool
+      label: "Packaging reprocessor or exporter accreditation, up to 10,000 tonnes in force"
+  amount:
+    description: "Packaging reprocessor or exporter accreditation, up to 10,000 tonnes."
+    values:
+      2026-10-08:
+        value: 3276
+        metadata:
+          reference:
+            - title: "GOV.UK, Packaging waste: apply for registration and accreditation as a reprocessor or exporter (updated 8 October 2026)"
+              href: https://www.gov.uk/guidance/packaging-waste-apply-for-registration-and-accreditation-as-a-reprocessor-or-exporter
+    metadata:
+      unit: currency-GBP
+      label: "Packaging reprocessor or exporter accreditation, up to 10,000 tonnes"
+reprocessor_accreditation_over_10000t:
+  description: "Packaging reprocessor or exporter accreditation, over 10,000 tonnes: £3,965. Read on the GOV.UK guidance for England (updated 8 October 2026), so dated from then and coded for England only: the page does not say SEPA, NRW and NIEA charge the same. Carried forward, not a forecast."
+  metadata:
+    label: "Packaging reprocessor or exporter accreditation, over 10,000 tonnes"
+    fee:
+      shape: flat
+      total: firm_statutory_fees
+      payee: "Environment Agency"
+      nations: ENGLAND
+      units:
+        input:
+          label: "Accreditations over 10,000 tonnes"
+          unit: accreditation
+  in_force:
+    description: Whether the model has a verified amount for this charge.
+    values:
+      2000-01-01: false
+      2026-10-08: true
+    metadata:
+      unit: bool
+      label: "Packaging reprocessor or exporter accreditation, over 10,000 tonnes in force"
+  amount:
+    description: "Packaging reprocessor or exporter accreditation, over 10,000 tonnes."
+    values:
+      2026-10-08:
+        value: 3965
+        metadata:
+          reference:
+            - title: "GOV.UK, Packaging waste: apply for registration and accreditation as a reprocessor or exporter (updated 8 October 2026)"
+              href: https://www.gov.uk/guidance/packaging-waste-apply-for-registration-and-accreditation-as-a-reprocessor-or-exporter
+    metadata:
+      unit: currency-GBP
+      label: "Packaging reprocessor or exporter accreditation, over 10,000 tonnes"
+exporter_overseas_site:
+  description: "Packaging exporter accreditation, each overseas site added: £328. Read on the GOV.UK guidance for England (updated 8 October 2026), so dated from then and coded for England only: the page does not say SEPA, NRW and NIEA charge the same. Carried forward, not a forecast."
+  metadata:
+    label: "Packaging exporter accreditation, each overseas site added"
+    fee:
+      shape: flat
+      total: firm_statutory_fees
+      payee: "Environment Agency"
+      nations: ENGLAND
+      units:
+        input:
+          label: "Overseas sites added to an accreditation"
+          unit: site
+  in_force:
+    description: Whether the model has a verified amount for this charge.
+    values:
+      2000-01-01: false
+      2026-10-08: true
+    metadata:
+      unit: bool
+      label: "Packaging exporter accreditation, each overseas site added in force"
+  amount:
+    description: "Packaging exporter accreditation, each overseas site added."
+    values:
+      2026-10-08:
+        value: 328
+        metadata:
+          reference:
+            - title: "GOV.UK, Packaging waste: apply for registration and accreditation as a reprocessor or exporter (updated 8 October 2026)"
+              href: https://www.gov.uk/guidance/packaging-waste-apply-for-registration-and-accreditation-as-a-reprocessor-or-exporter
+    metadata:
+      unit: currency-GBP
+      label: "Packaging exporter accreditation, each overseas site added"

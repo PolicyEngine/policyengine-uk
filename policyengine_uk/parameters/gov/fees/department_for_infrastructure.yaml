@@ -1,0 +1,178 @@
+description: "Fees the Department for Infrastructure in Northern Ireland charges for operator licences."
+metadata:
+  label: "Department for Infrastructure (Northern Ireland)"
+# Goods vehicle operator licence fees (SR 2012/260) and the bus operator licence grant
+# fee (nidirect), read 24 December 2026.
+goods_vehicle_operator_licence_application:
+  description: "Goods vehicle operator licence application or publishable variation, Northern Ireland: £254 (SR 2012/260 reg 2). Only the original text is published and nidirect shows the same sums. Dated from the day read; earlier years read 0. Carried forward, not a forecast."
+  metadata:
+    label: "Goods vehicle operator licence application or publishable variation, Northern Ireland"
+    fee:
+      shape: flat
+      total: firm_statutory_fees
+      payee: "Department for Infrastructure (Northern Ireland)"
+      nations: NORTHERN_IRELAND
+      units:
+        input:
+          label: "Goods vehicle operator licence applications and publishable variations"
+          unit: application
+  in_force:
+    description: Whether the model has a verified amount for this charge.
+    values:
+      2000-01-01: false
+      2026-12-24: true
+    metadata:
+      unit: bool
+      label: "Goods vehicle operator licence application or publishable variation, Northern Ireland in force"
+  amount:
+    description: "Goods vehicle operator licence application or publishable variation, Northern Ireland."
+    values:
+      2026-12-24:
+        value: 254
+        metadata:
+          reference:
+            - title: "Goods Vehicles (Licensing of Operators) (Fees) Regulations (Northern Ireland) 2012 (SR 2012/260) reg 2"
+              href: https://www.legislation.gov.uk/nisr/2012/260/regulation/2/made
+            - title: "nidirect, Goods vehicle operator licensing: licence applications"
+              href: https://www.nidirect.gov.uk/articles/goods-vehicle-operator-licensing-licence-applications
+    metadata:
+      unit: currency-GBP
+      label: "Goods vehicle operator licence application or publishable variation, Northern Ireland"
+goods_vehicle_operator_licence_grant:
+  description: "Goods vehicle operator licence grant, Northern Ireland, for five years: £449 (SR 2012/260 reg 2). Only the original text is published and nidirect shows the same sums. Dated from the day read; earlier years read 0. Carried forward, not a forecast."
+  metadata:
+    label: "Goods vehicle operator licence grant, Northern Ireland, for five years"
+    fee:
+      shape: flat
+      total: firm_statutory_fees
+      payee: "Department for Infrastructure (Northern Ireland)"
+      nations: NORTHERN_IRELAND
+      units:
+        input:
+          label: "Goods vehicle operator licences granted"
+          unit: licence
+  in_force:
+    description: Whether the model has a verified amount for this charge.
+    values:
+      2000-01-01: false
+      2026-12-24: true
+    metadata:
+      unit: bool
+      label: "Goods vehicle operator licence grant, Northern Ireland, for five years in force"
+  amount:
+    description: "Goods vehicle operator licence grant, Northern Ireland, for five years."
+    values:
+      2026-12-24:
+        value: 449
+        metadata:
+          reference:
+            - title: "Goods Vehicles (Licensing of Operators) (Fees) Regulations (Northern Ireland) 2012 (SR 2012/260) reg 2"
+              href: https://www.legislation.gov.uk/nisr/2012/260/regulation/2/made
+            - title: "nidirect, Goods vehicle operator licensing: licence applications"
+              href: https://www.nidirect.gov.uk/articles/goods-vehicle-operator-licensing-licence-applications
+    metadata:
+      unit: currency-GBP
+      label: "Goods vehicle operator licence grant, Northern Ireland, for five years"
+goods_vehicle_operator_licence_continuation:
+  description: "Goods vehicle operator licence continuation, Northern Ireland, for five years: £449 (SR 2012/260 reg 2). Only the original text is published and nidirect shows the same sums. Dated from the day read; earlier years read 0. Carried forward, not a forecast."
+  metadata:
+    label: "Goods vehicle operator licence continuation, Northern Ireland, for five years"
+    fee:
+      shape: flat
+      total: firm_statutory_fees
+      payee: "Department for Infrastructure (Northern Ireland)"
+      nations: NORTHERN_IRELAND
+      units:
+        input:
+          label: "Goods vehicle operator licences continued"
+          unit: licence
+  in_force:
+    description: Whether the model has a verified amount for this charge.
+    values:
+      2000-01-01: false
+      2026-12-24: true
+    metadata:
+      unit: bool
+      label: "Goods vehicle operator licence continuation, Northern Ireland, for five years in force"
+  amount:
+    description: "Goods vehicle operator licence continuation, Northern Ireland, for five years."
+    values:
+      2026-12-24:
+        value: 449
+        metadata:
+          reference:
+            - title: "Goods Vehicles (Licensing of Operators) (Fees) Regulations (Northern Ireland) 2012 (SR 2012/260) reg 2"
+              href: https://www.legislation.gov.uk/nisr/2012/260/regulation/2/made
+            - title: "nidirect, Goods vehicle operator licensing: licence applications"
+              href: https://www.nidirect.gov.uk/articles/goods-vehicle-operator-licensing-licence-applications
+    metadata:
+      unit: currency-GBP
+      label: "Goods vehicle operator licence continuation, Northern Ireland, for five years"
+goods_vehicle_operator_interim_licence:
+  description: "Goods vehicle operator interim licence, Northern Ireland: £68 (SR 2012/260 reg 2). Only the original text is published and nidirect shows the same sums. Dated from the day read; earlier years read 0. Carried forward, not a forecast."
+  metadata:
+    label: "Goods vehicle operator interim licence, Northern Ireland"
+    fee:
+      shape: flat
+      total: firm_statutory_fees
+      payee: "Department for Infrastructure (Northern Ireland)"
+      nations: NORTHERN_IRELAND
+      units:
+        input:
+          label: "Goods vehicle operator interim licences"
+          unit: licence
+  in_force:
+    description: Whether the model has a verified amount for this charge.
+    values:
+      2000-01-01: false
+      2026-12-24: true
+    metadata:
+      unit: bool
+      label: "Goods vehicle operator interim licence, Northern Ireland in force"
+  amount:
+    description: "Goods vehicle operator interim licence, Northern Ireland."
+    values:
+      2026-12-24:
+        value: 68
+        metadata:
+          reference:
+            - title: "Goods Vehicles (Licensing of Operators) (Fees) Regulations (Northern Ireland) 2012 (SR 2012/260) reg 2"
+              href: https://www.legislation.gov.uk/nisr/2012/260/regulation/2/made
+            - title: "nidirect, Goods vehicle operator licensing: licence applications"
+              href: https://www.nidirect.gov.uk/articles/goods-vehicle-operator-licensing-licence-applications
+    metadata:
+      unit: currency-GBP
+      label: "Goods vehicle operator interim licence, Northern Ireland"
+bus_operator_licence_grant_per_vehicle:
+  description: "Bus operator licence grant fee, Northern Ireland: £78 per vehicle (nidirect). Other bus operator licence fees are not shown on the page and are not coded. Dated from the day read; earlier years read 0. Carried forward, not a forecast."
+  metadata:
+    label: "Bus operator licence grant fee per vehicle, Northern Ireland"
+    fee:
+      shape: flat
+      total: firm_statutory_fees
+      payee: "Department for Infrastructure (Northern Ireland)"
+      nations: NORTHERN_IRELAND
+      units:
+        input:
+          label: "Vehicles on bus operator licences granted"
+          unit: vehicle
+  in_force:
+    description: Whether the model has a verified amount for this charge.
+    values:
+      2000-01-01: false
+      2026-12-24: true
+    metadata:
+      unit: bool
+      label: "Bus operator licence grant fee per vehicle, Northern Ireland in force"
+  amount:
+    description: "Bus operator licence grant fee per vehicle, Northern Ireland."
+    values:
+      2026-12-24:
+        value: 78
+        metadata:
+          reference:
+            - title: "nidirect, Apply for a bus operator licence"
+              href: https://www.nidirect.gov.uk/services/apply-bus-operator-licence
+    metadata:
+      unit: currency-GBP
+      label: "Bus operator licence grant fee per vehicle, Northern Ireland"

@@ -1,0 +1,325 @@
+# Worked cases for the Road user charge penalties rows of the fee table.
+
+- name: road_charge_penalties.ulez_full, two units in 2027 at 180 each.
+  period: 2027
+  absolute_error_margin: 0.01
+  input:
+    firm_fee_units__road_charge_penalties__ulez_full: [2]
+  output:
+    firm_fee__road_charge_penalties__ulez_full: [360]
+
+- name: road_charge_penalties.ulez_discounted, two units in 2027 at 90 each.
+  period: 2027
+  absolute_error_margin: 0.01
+  input:
+    firm_fee_units__road_charge_penalties__ulez_discounted: [2]
+  output:
+    firm_fee__road_charge_penalties__ulez_discounted: [180]
+
+- name: road_charge_penalties.dart_full, two units in 2027 at 70 each.
+  period: 2027
+  absolute_error_margin: 0.01
+  input:
+    firm_fee_units__road_charge_penalties__dart_full: [2]
+  output:
+    firm_fee__road_charge_penalties__dart_full: [140]
+
+- name: road_charge_penalties.dart_discounted, two units in 2027 at 35 each.
+  period: 2027
+  absolute_error_margin: 0.01
+  input:
+    firm_fee_units__road_charge_penalties__dart_discounted: [2]
+  output:
+    firm_fee__road_charge_penalties__dart_discounted: [70]
+
+- name: road_charge_penalties.dart_increased, two units in 2027 at 105 each.
+  period: 2027
+  absolute_error_margin: 0.01
+  input:
+    firm_fee_units__road_charge_penalties__dart_increased: [2]
+  output:
+    firm_fee__road_charge_penalties__dart_increased: [210]
+
+- name: road_charge_penalties.bristol_caz_full, two units in 2027 at 120 each.
+  period: 2027
+  absolute_error_margin: 0.01
+  input:
+    firm_fee_units__road_charge_penalties__bristol_caz_full: [2]
+  output:
+    firm_fee__road_charge_penalties__bristol_caz_full: [240]
+
+- name: road_charge_penalties.bristol_caz_discounted, two units in 2027 at 60 each.
+  period: 2027
+  absolute_error_margin: 0.01
+  input:
+    firm_fee_units__road_charge_penalties__bristol_caz_discounted: [2]
+  output:
+    firm_fee__road_charge_penalties__bristol_caz_discounted: [120]
+
+- name: road_charge_penalties, the industry-check rows read 0 before their first verified amount (2026).
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    firm_fee_units__road_charge_penalties__ulez_full: [1]
+    firm_fee_units__road_charge_penalties__ulez_discounted: [1]
+    firm_fee_units__road_charge_penalties__dart_full: [1]
+    firm_fee_units__road_charge_penalties__dart_discounted: [1]
+    firm_fee_units__road_charge_penalties__dart_increased: [1]
+    firm_fee_units__road_charge_penalties__bristol_caz_full: [1]
+    firm_fee_units__road_charge_penalties__bristol_caz_discounted: [1]
+  output:
+    firm_fee__road_charge_penalties__ulez_full: [0]
+    firm_fee__road_charge_penalties__ulez_discounted: [0]
+    firm_fee__road_charge_penalties__dart_full: [0]
+    firm_fee__road_charge_penalties__dart_discounted: [0]
+    firm_fee__road_charge_penalties__dart_increased: [0]
+    firm_fee__road_charge_penalties__bristol_caz_full: [0]
+    firm_fee__road_charge_penalties__bristol_caz_discounted: [0]
+
+- name: road_charge_penalties.london_lez_band_1_full, two units in 2027 at 500 each.
+  period: 2027
+  absolute_error_margin: 0.01
+  input:
+    firm_fee_units__road_charge_penalties__london_lez_band_1_full: [2]
+  output:
+    firm_fee__road_charge_penalties__london_lez_band_1_full: [1000]
+
+- name: road_charge_penalties.london_lez_band_1_discounted, two units in 2027 at 250 each.
+  period: 2027
+  absolute_error_margin: 0.01
+  input:
+    firm_fee_units__road_charge_penalties__london_lez_band_1_discounted: [2]
+  output:
+    firm_fee__road_charge_penalties__london_lez_band_1_discounted: [500]
+
+- name: road_charge_penalties.london_lez_band_2_full, two units in 2027 at 1,000 each.
+  period: 2027
+  absolute_error_margin: 0.01
+  input:
+    firm_fee_units__road_charge_penalties__london_lez_band_2_full: [2]
+  output:
+    firm_fee__road_charge_penalties__london_lez_band_2_full: [2000]
+
+- name: road_charge_penalties.london_lez_band_2_discounted, two units in 2027 at 500 each.
+  period: 2027
+  absolute_error_margin: 0.01
+  input:
+    firm_fee_units__road_charge_penalties__london_lez_band_2_discounted: [2]
+  output:
+    firm_fee__road_charge_penalties__london_lez_band_2_discounted: [1000]
+
+- name: road_charge_penalties.london_lez_band_3_full, two units in 2027 at 2,000 each.
+  period: 2027
+  absolute_error_margin: 0.01
+  input:
+    firm_fee_units__road_charge_penalties__london_lez_band_3_full: [2]
+  output:
+    firm_fee__road_charge_penalties__london_lez_band_3_full: [4000]
+
+- name: road_charge_penalties.london_lez_band_3_discounted, two units in 2027 at 1,000 each.
+  period: 2027
+  absolute_error_margin: 0.01
+  input:
+    firm_fee_units__road_charge_penalties__london_lez_band_3_discounted: [2]
+  output:
+    firm_fee__road_charge_penalties__london_lez_band_3_discounted: [2000]
+
+- name: road_charge_penalties.london_congestion_charge_full, two units in 2027 at 180 each.
+  period: 2027
+  absolute_error_margin: 0.01
+  input:
+    firm_fee_units__road_charge_penalties__london_congestion_charge_full: [2]
+  output:
+    firm_fee__road_charge_penalties__london_congestion_charge_full: [360]
+
+- name: road_charge_penalties.london_congestion_charge_discounted, two units in 2027 at 90 each.
+  period: 2027
+  absolute_error_margin: 0.01
+  input:
+    firm_fee_units__road_charge_penalties__london_congestion_charge_discounted: [2]
+  output:
+    firm_fee__road_charge_penalties__london_congestion_charge_discounted: [180]
+
+- name: road_charge_penalties.london_congestion_charge_increased, two units in 2027 at 270 each.
+  period: 2027
+  absolute_error_margin: 0.01
+  input:
+    firm_fee_units__road_charge_penalties__london_congestion_charge_increased: [2]
+  output:
+    firm_fee__road_charge_penalties__london_congestion_charge_increased: [540]
+
+- name: road_charge_penalties.scotland_lez_first_full, two units in 2027 at 60 each.
+  period: 2027
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [SCOTLAND]
+    firm_fee_units__road_charge_penalties__scotland_lez_first_full: [2]
+  output:
+    firm_fee__road_charge_penalties__scotland_lez_first_full: [120]
+
+- name: road_charge_penalties.scotland_lez_first_discounted, two units in 2027 at 30.0 each.
+  period: 2027
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [SCOTLAND]
+    firm_fee_units__road_charge_penalties__scotland_lez_first_discounted: [2]
+  output:
+    firm_fee__road_charge_penalties__scotland_lez_first_discounted: [60.0]
+
+- name: road_charge_penalties.scotland_lez_second_full, two units in 2027 at 120 each.
+  period: 2027
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [SCOTLAND]
+    firm_fee_units__road_charge_penalties__scotland_lez_second_full: [2]
+  output:
+    firm_fee__road_charge_penalties__scotland_lez_second_full: [240]
+
+- name: road_charge_penalties.scotland_lez_second_discounted, two units in 2027 at 60.0 each.
+  period: 2027
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [SCOTLAND]
+    firm_fee_units__road_charge_penalties__scotland_lez_second_discounted: [2]
+  output:
+    firm_fee__road_charge_penalties__scotland_lez_second_discounted: [120.0]
+
+- name: road_charge_penalties.scotland_lez_third_full, two units in 2027 at 240 each.
+  period: 2027
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [SCOTLAND]
+    firm_fee_units__road_charge_penalties__scotland_lez_third_full: [2]
+  output:
+    firm_fee__road_charge_penalties__scotland_lez_third_full: [480]
+
+- name: road_charge_penalties.scotland_lez_third_discounted, two units in 2027 at 120.0 each.
+  period: 2027
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [SCOTLAND]
+    firm_fee_units__road_charge_penalties__scotland_lez_third_discounted: [2]
+  output:
+    firm_fee__road_charge_penalties__scotland_lez_third_discounted: [240.0]
+
+- name: road_charge_penalties.scotland_lez_fourth_full, two units in 2027 at 480 each.
+  period: 2027
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [SCOTLAND]
+    firm_fee_units__road_charge_penalties__scotland_lez_fourth_full: [2]
+  output:
+    firm_fee__road_charge_penalties__scotland_lez_fourth_full: [960]
+
+- name: road_charge_penalties.scotland_lez_fourth_discounted, two units in 2027 at 240.0 each.
+  period: 2027
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [SCOTLAND]
+    firm_fee_units__road_charge_penalties__scotland_lez_fourth_discounted: [2]
+  output:
+    firm_fee__road_charge_penalties__scotland_lez_fourth_discounted: [480.0]
+
+- name: road_charge_penalties.scotland_lez_fifth_car_van_full, two units in 2027 at 480 each.
+  period: 2027
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [SCOTLAND]
+    firm_fee_units__road_charge_penalties__scotland_lez_fifth_car_van_full: [2]
+  output:
+    firm_fee__road_charge_penalties__scotland_lez_fifth_car_van_full: [960]
+
+- name: road_charge_penalties.scotland_lez_fifth_car_van_discounted, two units in 2027 at 240.0 each.
+  period: 2027
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [SCOTLAND]
+    firm_fee_units__road_charge_penalties__scotland_lez_fifth_car_van_discounted: [2]
+  output:
+    firm_fee__road_charge_penalties__scotland_lez_fifth_car_van_discounted: [480.0]
+
+- name: road_charge_penalties.scotland_lez_fifth_heavy_full, two units in 2027 at 960 each.
+  period: 2027
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [SCOTLAND]
+    firm_fee_units__road_charge_penalties__scotland_lez_fifth_heavy_full: [2]
+  output:
+    firm_fee__road_charge_penalties__scotland_lez_fifth_heavy_full: [1920]
+
+- name: road_charge_penalties.scotland_lez_fifth_heavy_discounted, two units in 2027 at 480.0 each.
+  period: 2027
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [SCOTLAND]
+    firm_fee_units__road_charge_penalties__scotland_lez_fifth_heavy_discounted: [2]
+  output:
+    firm_fee__road_charge_penalties__scotland_lez_fifth_heavy_discounted: [960.0]
+
+- name: road_charge_penalties, one of each industry-check row in force by 30 April 2026 in Scotland goes into firm_penalties_and_awards.
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [SCOTLAND]
+    firm_fee_units__road_charge_penalties__scotland_lez_first_full: [1]
+    firm_fee_units__road_charge_penalties__scotland_lez_first_discounted: [1]
+    firm_fee_units__road_charge_penalties__scotland_lez_second_full: [1]
+    firm_fee_units__road_charge_penalties__scotland_lez_second_discounted: [1]
+    firm_fee_units__road_charge_penalties__scotland_lez_third_full: [1]
+    firm_fee_units__road_charge_penalties__scotland_lez_third_discounted: [1]
+    firm_fee_units__road_charge_penalties__scotland_lez_fourth_full: [1]
+    firm_fee_units__road_charge_penalties__scotland_lez_fourth_discounted: [1]
+    firm_fee_units__road_charge_penalties__scotland_lez_fifth_car_van_full: [1]
+    firm_fee_units__road_charge_penalties__scotland_lez_fifth_car_van_discounted: [1]
+    firm_fee_units__road_charge_penalties__scotland_lez_fifth_heavy_full: [1]
+    firm_fee_units__road_charge_penalties__scotland_lez_fifth_heavy_discounted: [1]
+  output:
+    firm_penalties_and_awards: [3510.0]
+
+- name: road_charge_penalties, the industry-check rows read 0 before their first verified amount (2021).
+  period: 2021
+  absolute_error_margin: 0.01
+  input:
+    firm_fee_units__road_charge_penalties__london_lez_band_1_full: [1]
+    firm_fee_units__road_charge_penalties__london_lez_band_1_discounted: [1]
+    firm_fee_units__road_charge_penalties__london_lez_band_2_full: [1]
+    firm_fee_units__road_charge_penalties__london_lez_band_2_discounted: [1]
+    firm_fee_units__road_charge_penalties__london_lez_band_3_full: [1]
+    firm_fee_units__road_charge_penalties__london_lez_band_3_discounted: [1]
+    firm_fee_units__road_charge_penalties__london_congestion_charge_full: [1]
+    firm_fee_units__road_charge_penalties__london_congestion_charge_discounted: [1]
+    firm_fee_units__road_charge_penalties__london_congestion_charge_increased: [1]
+    firm_fee_units__road_charge_penalties__scotland_lez_first_full: [1]
+    firm_fee_units__road_charge_penalties__scotland_lez_first_discounted: [1]
+    firm_fee_units__road_charge_penalties__scotland_lez_second_full: [1]
+    firm_fee_units__road_charge_penalties__scotland_lez_second_discounted: [1]
+    firm_fee_units__road_charge_penalties__scotland_lez_third_full: [1]
+    firm_fee_units__road_charge_penalties__scotland_lez_third_discounted: [1]
+    firm_fee_units__road_charge_penalties__scotland_lez_fourth_full: [1]
+    firm_fee_units__road_charge_penalties__scotland_lez_fourth_discounted: [1]
+    firm_fee_units__road_charge_penalties__scotland_lez_fifth_car_van_full: [1]
+    firm_fee_units__road_charge_penalties__scotland_lez_fifth_car_van_discounted: [1]
+    firm_fee_units__road_charge_penalties__scotland_lez_fifth_heavy_full: [1]
+    firm_fee_units__road_charge_penalties__scotland_lez_fifth_heavy_discounted: [1]
+  output:
+    firm_fee__road_charge_penalties__london_lez_band_1_full: [0]
+    firm_fee__road_charge_penalties__london_lez_band_1_discounted: [0]
+    firm_fee__road_charge_penalties__london_lez_band_2_full: [0]
+    firm_fee__road_charge_penalties__london_lez_band_2_discounted: [0]
+    firm_fee__road_charge_penalties__london_lez_band_3_full: [0]
+    firm_fee__road_charge_penalties__london_lez_band_3_discounted: [0]
+    firm_fee__road_charge_penalties__london_congestion_charge_full: [0]
+    firm_fee__road_charge_penalties__london_congestion_charge_discounted: [0]
+    firm_fee__road_charge_penalties__london_congestion_charge_increased: [0]
+    firm_fee__road_charge_penalties__scotland_lez_first_full: [0]
+    firm_fee__road_charge_penalties__scotland_lez_first_discounted: [0]
+    firm_fee__road_charge_penalties__scotland_lez_second_full: [0]
+    firm_fee__road_charge_penalties__scotland_lez_second_discounted: [0]
+    firm_fee__road_charge_penalties__scotland_lez_third_full: [0]
+    firm_fee__road_charge_penalties__scotland_lez_third_discounted: [0]
+    firm_fee__road_charge_penalties__scotland_lez_fourth_full: [0]
+    firm_fee__road_charge_penalties__scotland_lez_fourth_discounted: [0]
+    firm_fee__road_charge_penalties__scotland_lez_fifth_car_van_full: [0]
+    firm_fee__road_charge_penalties__scotland_lez_fifth_car_van_discounted: [0]
+    firm_fee__road_charge_penalties__scotland_lez_fifth_heavy_full: [0]
+    firm_fee__road_charge_penalties__scotland_lez_fifth_heavy_discounted: [0]

@@ -1,0 +1,103 @@
+description: "Fixed penalties under Welsh letting law."
+metadata:
+  label: "Welsh letting fixed penalties"
+# Housing (Wales) Act 2014 s.29 and Renting Homes (Fees etc.) (Wales) Act 2019 s.13.
+rent_smart_fixed_penalty:
+  description: "Rent Smart Wales fixed penalty notice: £150 (Housing (Wales) Act 2014 s.29(4)). Dated from the day the revised text was read; earlier years read 0."
+  metadata:
+    label: "Rent Smart Wales fixed penalty notice"
+    fee:
+      shape: flat
+      total: firm_penalties_and_awards
+      payee: "Local housing authority or Rent Smart Wales"
+      nations: WALES
+      units:
+        input:
+          label: "Rent Smart Wales fixed penalty notices"
+          unit: notice
+  in_force:
+    description: Whether the model has a verified amount for this charge.
+    values:
+      2000-01-01: false
+      2026-12-24: true
+    metadata:
+      unit: bool
+      label: "Rent Smart Wales fixed penalty notice in force"
+  amount:
+    description: "Rent Smart Wales fixed penalty notice."
+    values:
+      2026-12-24:
+        value: 150
+        metadata:
+          reference:
+            - title: "Housing (Wales) Act 2014 s.29(4), revised text read 24 December 2026"
+              href: https://www.legislation.gov.uk/anaw/2014/7/section/29
+    metadata:
+      unit: currency-GBP
+      label: "Rent Smart Wales fixed penalty notice"
+rent_smart_fixed_penalty_unlimited_fine:
+  description: "Rent Smart Wales fixed penalty notice for an offence attracting an unlimited fine: £250 (Housing (Wales) Act 2014 s.29(4)). Dated from the day the revised text was read; earlier years read 0."
+  metadata:
+    label: "Rent Smart Wales fixed penalty notice for an offence attracting an unlimited fine"
+    fee:
+      shape: flat
+      total: firm_penalties_and_awards
+      payee: "Local housing authority or Rent Smart Wales"
+      nations: WALES
+      units:
+        input:
+          label: "Rent Smart Wales fixed penalty notices for an offence attracting an unlimited fine"
+          unit: notice
+  in_force:
+    description: Whether the model has a verified amount for this charge.
+    values:
+      2000-01-01: false
+      2026-12-24: true
+    metadata:
+      unit: bool
+      label: "Rent Smart Wales fixed penalty notice for an offence attracting an unlimited fine in force"
+  amount:
+    description: "Rent Smart Wales fixed penalty notice for an offence attracting an unlimited fine."
+    values:
+      2026-12-24:
+        value: 250
+        metadata:
+          reference:
+            - title: "Housing (Wales) Act 2014 s.29(4), revised text read 24 December 2026"
+              href: https://www.legislation.gov.uk/anaw/2014/7/section/29
+    metadata:
+      unit: currency-GBP
+      label: "Rent Smart Wales fixed penalty notice for an offence attracting an unlimited fine"
+prohibited_payment_fixed_penalty:
+  description: "Fixed penalty notice for requiring a prohibited payment or holding deposit, Wales: £1,000 (Renting Homes (Fees etc.) (Wales) Act 2019 s.13(2)). Dated from the day the revised text was read; earlier years read 0."
+  metadata:
+    label: "Fixed penalty notice for requiring a prohibited payment or holding deposit, Wales"
+    fee:
+      shape: flat
+      total: firm_penalties_and_awards
+      payee: "Local housing authority or Rent Smart Wales"
+      nations: WALES
+      units:
+        input:
+          label: "Fixed penalty notices for requiring a prohibited payment or holding deposit, Wales"
+          unit: notice
+  in_force:
+    description: Whether the model has a verified amount for this charge.
+    values:
+      2000-01-01: false
+      2026-12-24: true
+    metadata:
+      unit: bool
+      label: "Fixed penalty notice for requiring a prohibited payment or holding deposit, Wales in force"
+  amount:
+    description: "Fixed penalty notice for requiring a prohibited payment or holding deposit, Wales."
+    values:
+      2026-12-24:
+        value: 1000
+        metadata:
+          reference:
+            - title: "Renting Homes (Fees etc.) (Wales) Act 2019 s.13(2), revised text read 24 December 2026"
+              href: https://www.legislation.gov.uk/anaw/2019/2/section/13
+    metadata:
+      unit: currency-GBP
+      label: "Fixed penalty notice for requiring a prohibited payment or holding deposit, Wales"

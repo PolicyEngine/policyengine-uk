@@ -324,3 +324,111 @@
     firm_scottish_plant_health_fees_other_paid: [1000]
   output:
     firm_fee_body__scottish_government: [1000]
+
+- name: scottish_government.seed_crop_examination, two units in 2027 at 40.19 each.
+  period: 2027
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [SCOTLAND]
+    firm_fee_units__scottish_government__seed_crop_examination: [2]
+  output:
+    firm_fee__scottish_government__seed_crop_examination: [80.38]
+
+- name: scottish_government.seed_crop_examination_hybrid_swede_rape, two units in 2027 at 120.58 each.
+  period: 2027
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [SCOTLAND]
+    firm_fee_units__scottish_government__seed_crop_examination_hybrid_swede_rape: [2]
+  output:
+    firm_fee__scottish_government__seed_crop_examination_hybrid_swede_rape: [241.16]
+
+- name: scottish_government.seed_lot_sampling, two units in 2027 at 73.75 each.
+  period: 2027
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [SCOTLAND]
+    firm_fee_units__scottish_government__seed_lot_sampling: [2]
+  output:
+    firm_fee__scottish_government__seed_lot_sampling: [147.5]
+
+- name: scottish_government.export_phytosanitary_certificate_grain, two units in 2027 at 25 each.
+  period: 2027
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [SCOTLAND]
+    firm_fee_units__scottish_government__export_phytosanitary_certificate_grain: [2]
+  output:
+    firm_fee__scottish_government__export_phytosanitary_certificate_grain: [50]
+
+- name: scottish_government.export_inspection_certificate_up_to_250, two units in 2027 at 40 each.
+  period: 2027
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [SCOTLAND]
+    firm_fee_units__scottish_government__export_inspection_certificate_up_to_250: [2]
+  output:
+    firm_fee__scottish_government__export_inspection_certificate_up_to_250: [80]
+
+- name: scottish_government.export_inspection_certificate_over_250, two units in 2027 at 70 each.
+  period: 2027
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [SCOTLAND]
+    firm_fee_units__scottish_government__export_inspection_certificate_over_250: [2]
+  output:
+    firm_fee__scottish_government__export_inspection_certificate_over_250: [140]
+
+- name: scottish_government.export_reexport_or_duplicate_certificate, two units in 2027 at 15 each.
+  period: 2027
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [SCOTLAND]
+    firm_fee_units__scottish_government__export_reexport_or_duplicate_certificate: [2]
+  output:
+    firm_fee__scottish_government__export_reexport_or_duplicate_certificate: [30]
+
+- name: scottish_government.export_certificate_amendment, two units in 2027 at 15 each.
+  period: 2027
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [SCOTLAND]
+    firm_fee_units__scottish_government__export_certificate_amendment: [2]
+  output:
+    firm_fee__scottish_government__export_certificate_amendment: [30]
+
+- name: scottish_government, one of each industry-check row in force by 30 April 2026 in Scotland goes into firm_statutory_fees.
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [SCOTLAND]
+    firm_fee_units__scottish_government__export_phytosanitary_certificate_grain: [1]
+    firm_fee_units__scottish_government__export_inspection_certificate_up_to_250: [1]
+    firm_fee_units__scottish_government__export_inspection_certificate_over_250: [1]
+    firm_fee_units__scottish_government__export_reexport_or_duplicate_certificate: [1]
+    firm_fee_units__scottish_government__export_certificate_amendment: [1]
+    firm_fee_units__companies_house__confirmation_statement: [0]
+  output:
+    firm_statutory_fees: [165]
+
+- name: scottish_government, the industry-check rows read 0 before their first verified amount (2024).
+  period: 2024
+  absolute_error_margin: 0.01
+  input:
+    firm_fee_units__scottish_government__seed_crop_examination: [1]
+    firm_fee_units__scottish_government__seed_crop_examination_hybrid_swede_rape: [1]
+    firm_fee_units__scottish_government__seed_lot_sampling: [1]
+    firm_fee_units__scottish_government__export_phytosanitary_certificate_grain: [1]
+    firm_fee_units__scottish_government__export_inspection_certificate_up_to_250: [1]
+    firm_fee_units__scottish_government__export_inspection_certificate_over_250: [1]
+    firm_fee_units__scottish_government__export_reexport_or_duplicate_certificate: [1]
+    firm_fee_units__scottish_government__export_certificate_amendment: [1]
+  output:
+    firm_fee__scottish_government__seed_crop_examination: [0]
+    firm_fee__scottish_government__seed_crop_examination_hybrid_swede_rape: [0]
+    firm_fee__scottish_government__seed_lot_sampling: [0]
+    firm_fee__scottish_government__export_phytosanitary_certificate_grain: [0]
+    firm_fee__scottish_government__export_inspection_certificate_up_to_250: [0]
+    firm_fee__scottish_government__export_inspection_certificate_over_250: [0]
+    firm_fee__scottish_government__export_reexport_or_duplicate_certificate: [0]
+    firm_fee__scottish_government__export_certificate_amendment: [0]

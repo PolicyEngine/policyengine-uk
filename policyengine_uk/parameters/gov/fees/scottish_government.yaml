@@ -588,3 +588,267 @@ plant_health_fees_other:
           href: https://www.legislation.gov.uk/ssi/2014/338/regulation/4
         - title: "SSI 2024/294"
           href: https://www.legislation.gov.uk/ssi/2024/294/made
+seed_crop_examination:
+  description: "Scottish seed certification crop examination: £40.19 per hectare or part (SSI 2026/13). Earlier amounts are not coded, so years before 1 July 2026 read 0. Hectares are used as exact amounts: the 'or part' rounding is not modelled. Carried forward, not a forecast."
+  metadata:
+    label: "Scottish seed certification crop examination"
+    fee:
+      shape: flat
+      total: firm_statutory_fees
+      payee: "Scottish Government"
+      nations: SCOTLAND
+      units:
+        input:
+          label: "Hectares of seed crop examined for certification"
+          unit: hectare
+  in_force:
+    description: Whether the model has a verified amount for this charge.
+    values:
+      2000-01-01: false
+      2026-07-01: true
+    metadata:
+      unit: bool
+      label: "Scottish seed certification crop examination in force"
+  amount:
+    description: "Scottish seed certification crop examination."
+    values:
+      2026-07-01:
+        value: 40.19
+        metadata:
+          reference:
+            - title: "Seed (Fees) (Scotland) Amendment Regulations 2026 (SSI 2026/13) reg 2, substituting Schedules 1 and 2 of SSI 2018/152, in force 1 July 2026"
+              href: https://www.legislation.gov.uk/ssi/2026/13/contents
+    metadata:
+      unit: currency-GBP
+      label: "Scottish seed certification crop examination"
+seed_crop_examination_hybrid_swede_rape:
+  description: "Scottish seed certification crop examination, hybrid swede rape: £120.58 per hectare or part (SSI 2026/13). Earlier amounts are not coded, so years before 1 July 2026 read 0. Hectares are used as exact amounts: the 'or part' rounding is not modelled. Carried forward, not a forecast."
+  metadata:
+    label: "Scottish seed certification crop examination, hybrid swede rape"
+    fee:
+      shape: flat
+      total: firm_statutory_fees
+      payee: "Scottish Government"
+      nations: SCOTLAND
+      units:
+        input:
+          label: "Hectares of hybrid swede rape seed crop examined"
+          unit: hectare
+  in_force:
+    description: Whether the model has a verified amount for this charge.
+    values:
+      2000-01-01: false
+      2026-07-01: true
+    metadata:
+      unit: bool
+      label: "Scottish seed certification crop examination, hybrid swede rape in force"
+  amount:
+    description: "Scottish seed certification crop examination, hybrid swede rape."
+    values:
+      2026-07-01:
+        value: 120.58
+        metadata:
+          reference:
+            - title: "Seed (Fees) (Scotland) Amendment Regulations 2026 (SSI 2026/13) reg 2, substituting Schedules 1 and 2 of SSI 2018/152, in force 1 July 2026"
+              href: https://www.legislation.gov.uk/ssi/2026/13/contents
+    metadata:
+      unit: currency-GBP
+      label: "Scottish seed certification crop examination, hybrid swede rape"
+seed_lot_sampling:
+  description: "Scottish seed lot sampling: £73.75 per seed lot (SSI 2026/13). Earlier amounts are not coded, so years before 1 July 2026 read 0. Carried forward, not a forecast."
+  metadata:
+    label: "Scottish seed lot sampling"
+    fee:
+      shape: flat
+      total: firm_statutory_fees
+      payee: "Scottish Government"
+      nations: SCOTLAND
+      units:
+        input:
+          label: "Seed lots sampled"
+          unit: seed lot
+  in_force:
+    description: Whether the model has a verified amount for this charge.
+    values:
+      2000-01-01: false
+      2026-07-01: true
+    metadata:
+      unit: bool
+      label: "Scottish seed lot sampling in force"
+  amount:
+    description: "Scottish seed lot sampling."
+    values:
+      2026-07-01:
+        value: 73.75
+        metadata:
+          reference:
+            - title: "Seed (Fees) (Scotland) Amendment Regulations 2026 (SSI 2026/13) reg 2, substituting Schedules 1 and 2 of SSI 2018/152, in force 1 July 2026"
+              href: https://www.legislation.gov.uk/ssi/2026/13/contents
+    metadata:
+      unit: currency-GBP
+      label: "Scottish seed lot sampling"
+export_phytosanitary_certificate_grain:
+  description: "Scottish phytosanitary certificate for grain: £25 (SSI 2018/132 Sch 1). Dated from the last change to Schedule 1 (18 May 2024); earlier years read 0. Carried forward, not a forecast."
+  metadata:
+    label: "Scottish phytosanitary certificate for grain"
+    fee:
+      shape: flat
+      total: firm_statutory_fees
+      payee: "Scottish Government"
+      nations: SCOTLAND
+      units:
+        input:
+          label: "Phytosanitary certificates for grain"
+          unit: certificate
+  in_force:
+    description: Whether the model has a verified amount for this charge.
+    values:
+      2000-01-01: false
+      2024-05-18: true
+    metadata:
+      unit: bool
+      label: "Scottish phytosanitary certificate for grain in force"
+  amount:
+    description: "Scottish phytosanitary certificate for grain."
+    values:
+      2024-05-18:
+        value: 25
+        metadata:
+          reference:
+            - title: "Plant Health (Export Certification) (Scotland) Order 2018 (SSI 2018/132) Schedule 1, revised text, last changed 18 May 2024 by SSI 2024/86"
+              href: https://www.legislation.gov.uk/ssi/2018/132/schedule
+    metadata:
+      unit: currency-GBP
+      label: "Scottish phytosanitary certificate for grain"
+export_inspection_certificate_up_to_250:
+  description: "Scottish pre-export inspection and phytosanitary certificate where an inspection is needed, consignment value up to £250: £40 (SSI 2018/132 Sch 1). Dated from the last change to Schedule 1 (18 May 2024); earlier years read 0. Carried forward, not a forecast."
+  metadata:
+    label: "Scottish pre-export inspection and phytosanitary certificate where an inspection is needed, consignment value up to £250"
+    fee:
+      shape: flat
+      total: firm_statutory_fees
+      payee: "Scottish Government"
+      nations: SCOTLAND
+      units:
+        input:
+          label: "Pre-export inspections and certificates for consignments worth up to £250"
+          unit: certificate
+  in_force:
+    description: Whether the model has a verified amount for this charge.
+    values:
+      2000-01-01: false
+      2024-05-18: true
+    metadata:
+      unit: bool
+      label: "Scottish pre-export inspection and phytosanitary certificate where an inspection is needed, consignment value up to £250 in force"
+  amount:
+    description: "Scottish pre-export inspection and phytosanitary certificate where an inspection is needed, consignment value up to £250."
+    values:
+      2024-05-18:
+        value: 40
+        metadata:
+          reference:
+            - title: "Plant Health (Export Certification) (Scotland) Order 2018 (SSI 2018/132) Schedule 1, revised text, last changed 18 May 2024 by SSI 2024/86"
+              href: https://www.legislation.gov.uk/ssi/2018/132/schedule
+    metadata:
+      unit: currency-GBP
+      label: "Scottish pre-export inspection and phytosanitary certificate where an inspection is needed, consignment value up to £250"
+export_inspection_certificate_over_250:
+  description: "Scottish pre-export inspection and phytosanitary certificate where an inspection is needed, consignment value over £250, or malt barley or oilseed rape at any value: £70 (SSI 2018/132 Sch 1). Dated from the last change to Schedule 1 (18 May 2024); earlier years read 0. Carried forward, not a forecast."
+  metadata:
+    label: "Scottish pre-export inspection and phytosanitary certificate where an inspection is needed, consignment value over £250, or malt barley or oilseed rape at any value"
+    fee:
+      shape: flat
+      total: firm_statutory_fees
+      payee: "Scottish Government"
+      nations: SCOTLAND
+      units:
+        input:
+          label: "Pre-export inspections and certificates for consignments worth over £250, or of malt barley or oilseed rape"
+          unit: certificate
+  in_force:
+    description: Whether the model has a verified amount for this charge.
+    values:
+      2000-01-01: false
+      2024-05-18: true
+    metadata:
+      unit: bool
+      label: "Scottish pre-export inspection and phytosanitary certificate where an inspection is needed, consignment value over £250, or malt barley or oilseed rape at any value in force"
+  amount:
+    description: "Scottish pre-export inspection and phytosanitary certificate where an inspection is needed, consignment value over £250, or malt barley or oilseed rape at any value."
+    values:
+      2024-05-18:
+        value: 70
+        metadata:
+          reference:
+            - title: "Plant Health (Export Certification) (Scotland) Order 2018 (SSI 2018/132) Schedule 1, revised text, last changed 18 May 2024 by SSI 2024/86"
+              href: https://www.legislation.gov.uk/ssi/2018/132/schedule
+    metadata:
+      unit: currency-GBP
+      label: "Scottish pre-export inspection and phytosanitary certificate where an inspection is needed, consignment value over £250, or malt barley or oilseed rape at any value"
+export_reexport_or_duplicate_certificate:
+  description: "Scottish re-export or duplicate phytosanitary certificate: £15 (SSI 2018/132 Sch 1). Dated from the last change to Schedule 1 (18 May 2024); earlier years read 0. Carried forward, not a forecast."
+  metadata:
+    label: "Scottish re-export or duplicate phytosanitary certificate"
+    fee:
+      shape: flat
+      total: firm_statutory_fees
+      payee: "Scottish Government"
+      nations: SCOTLAND
+      units:
+        input:
+          label: "Re-export or duplicate phytosanitary certificates"
+          unit: certificate
+  in_force:
+    description: Whether the model has a verified amount for this charge.
+    values:
+      2000-01-01: false
+      2024-05-18: true
+    metadata:
+      unit: bool
+      label: "Scottish re-export or duplicate phytosanitary certificate in force"
+  amount:
+    description: "Scottish re-export or duplicate phytosanitary certificate."
+    values:
+      2024-05-18:
+        value: 15
+        metadata:
+          reference:
+            - title: "Plant Health (Export Certification) (Scotland) Order 2018 (SSI 2018/132) Schedule 1, revised text, last changed 18 May 2024 by SSI 2024/86"
+              href: https://www.legislation.gov.uk/ssi/2018/132/schedule
+    metadata:
+      unit: currency-GBP
+      label: "Scottish re-export or duplicate phytosanitary certificate"
+export_certificate_amendment:
+  description: "Scottish phytosanitary certificate amendment: £15 (SSI 2018/132 Sch 1). Dated from the last change to Schedule 1 (18 May 2024); earlier years read 0. Carried forward, not a forecast."
+  metadata:
+    label: "Scottish phytosanitary certificate amendment"
+    fee:
+      shape: flat
+      total: firm_statutory_fees
+      payee: "Scottish Government"
+      nations: SCOTLAND
+      units:
+        input:
+          label: "Phytosanitary certificate amendments"
+          unit: certificate
+  in_force:
+    description: Whether the model has a verified amount for this charge.
+    values:
+      2000-01-01: false
+      2024-05-18: true
+    metadata:
+      unit: bool
+      label: "Scottish phytosanitary certificate amendment in force"
+  amount:
+    description: "Scottish phytosanitary certificate amendment."
+    values:
+      2024-05-18:
+        value: 15
+        metadata:
+          reference:
+            - title: "Plant Health (Export Certification) (Scotland) Order 2018 (SSI 2018/132) Schedule 1, revised text, last changed 18 May 2024 by SSI 2024/86"
+              href: https://www.legislation.gov.uk/ssi/2018/132/schedule
+    metadata:
+      unit: currency-GBP
+      label: "Scottish phytosanitary certificate amendment"

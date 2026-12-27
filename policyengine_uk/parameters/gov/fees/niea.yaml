@@ -92,3 +92,69 @@ hazardous_waste_consignment_batteries:
           href: https://www.legislation.gov.uk/nisr/2005/300/regulation/36
         - title: "DAERA, hazardous waste"
           href: https://www.daera-ni.gov.uk/articles/hazardous-waste
+waste_carrier_upper_tier_new:
+  description: "Northern Ireland upper tier waste carrier or broker registration, new: £191 (SR 2026/8). Carried forward, not a forecast."
+  metadata:
+    label: "NI upper tier waste carrier registration, new"
+    fee:
+      shape: flat
+      total: firm_statutory_fees
+      payee: "Northern Ireland Environment Agency"
+      nations: NORTHERN_IRELAND
+      units:
+        input:
+          label: "New upper tier waste carrier or broker registrations"
+          unit: registration
+  in_force:
+    description: Whether the model has a verified amount for this charge.
+    values:
+      2000-01-01: false
+      2026-01-19: true
+    metadata:
+      unit: bool
+      label: "NI upper tier waste carrier registration, new in force"
+  amount:
+    description: "NI upper tier waste carrier registration, new."
+    values:
+      2026-01-19:
+        value: 191
+        metadata:
+          reference:
+            - title: "DAERA, Registration of carriers and brokers (updated 20 November 2026), under the Waste (Fees and Charges) (Amendment No. 1) Regulations (Northern Ireland) 2026 (SR 2026/8), in operation 19 January 2026"
+              href: https://www.daera-ni.gov.uk/articles/registration-carriers-and-brokers
+    metadata:
+      unit: currency-GBP
+      label: "NI upper tier waste carrier registration, new"
+waste_carrier_upper_tier_renewal:
+  description: "Northern Ireland upper tier waste carrier or broker registration, renewal: £96 (SR 2026/8). Carried forward, not a forecast."
+  metadata:
+    label: "NI upper tier waste carrier registration, renewal"
+    fee:
+      shape: flat
+      total: firm_statutory_fees
+      payee: "Northern Ireland Environment Agency"
+      nations: NORTHERN_IRELAND
+      units:
+        input:
+          label: "Upper tier waste carrier or broker registration renewals"
+          unit: registration
+  in_force:
+    description: Whether the model has a verified amount for this charge.
+    values:
+      2000-01-01: false
+      2026-01-19: true
+    metadata:
+      unit: bool
+      label: "NI upper tier waste carrier registration, renewal in force"
+  amount:
+    description: "NI upper tier waste carrier registration, renewal."
+    values:
+      2026-01-19:
+        value: 96
+        metadata:
+          reference:
+            - title: "DAERA, Registration of carriers and brokers (updated 20 November 2026), under the Waste (Fees and Charges) (Amendment No. 1) Regulations (Northern Ireland) 2026 (SR 2026/8), in operation 19 January 2026"
+              href: https://www.daera-ni.gov.uk/articles/registration-carriers-and-brokers
+    metadata:
+      unit: currency-GBP
+      label: "NI upper tier waste carrier registration, renewal"

@@ -1,0 +1,38 @@
+description: "Fixed penalties under the waste duty of care."
+metadata:
+  label: "Waste duty of care fixed penalties"
+# Environmental Protection Act 1990 s.34A (England and Wales). Scotland and Northern
+# Ireland are not coded.
+england_wales_duty_of_care:
+  description: "Fixed penalty for not producing waste duty of care documents, England and Wales: £300 (Environmental Protection Act 1990 s.34A(9)). The enforcement authority may accept a lesser amount paid early (s.34A(11)); that local discount is not modelled. Dated from the day the revised text was read; earlier years read 0."
+  metadata:
+    label: "Waste duty of care fixed penalty, England and Wales"
+    fee:
+      shape: flat
+      total: firm_penalties_and_awards
+      payee: "Waste collection authority or the regulator"
+      nations: [ENGLAND, WALES]
+      units:
+        input:
+          label: "Waste duty of care fixed penalty notices paid in full"
+          unit: notice
+  in_force:
+    description: Whether the model has a verified amount for this charge.
+    values:
+      2000-01-01: false
+      2026-12-24: true
+    metadata:
+      unit: bool
+      label: "Waste duty of care fixed penalty, England and Wales in force"
+  amount:
+    description: "Waste duty of care fixed penalty, England and Wales."
+    values:
+      2026-12-24:
+        value: 300
+        metadata:
+          reference:
+            - title: "Environmental Protection Act 1990 s.34A(9) to (11), revised text read 24 December 2026"
+              href: https://www.legislation.gov.uk/ukpga/1990/43/section/34A
+    metadata:
+      unit: currency-GBP
+      label: "Waste duty of care fixed penalty, England and Wales"

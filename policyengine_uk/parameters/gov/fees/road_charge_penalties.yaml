@@ -1,0 +1,936 @@
+description: "Penalty charge notices for unpaid road user charges."
+metadata:
+  label: "Road user charge penalties"
+# London ULEZ, LEZ and Congestion Charge (TfL), the Dart Charge (National Highways) and
+# Bristol's Clean Air Zone, read on each operator's page on 24 December 2026, and Scottish
+# low emission zones (SSI 2021/177). Each English charging scheme sets its own penalty
+# within the national maxima (SI 2013/1783 reg 5), so other zones are not coded.
+# Enter each notice once, at the stage it was paid. Rows cover a firm based anywhere in the UK.
+ulez_full:
+  description: "London ULEZ penalty charge notice paid in full: £180. Read on the operator's page with no start date, so dated from the day read; earlier years read 0."
+  metadata:
+    label: "London ULEZ penalty charge notice paid in full"
+    fee:
+      shape: flat
+      total: firm_penalties_and_awards
+      payee: "Transport for London"
+      nations: UK
+      units:
+        input:
+          label: "London ULEZ penalty charge notices paid in full"
+          unit: notice
+  in_force:
+    description: Whether the model has a verified amount for this charge.
+    values:
+      2000-01-01: false
+      2026-12-24: true
+    metadata:
+      unit: bool
+      label: "London ULEZ penalty charge notice paid in full in force"
+  amount:
+    description: "London ULEZ penalty charge notice paid in full."
+    values:
+      2026-12-24:
+        value: 180
+        metadata:
+          reference:
+            - title: "Transport for London, ULEZ penalty charges (read 24 December 2026; the page gives no start date)"
+              href: https://tfl.gov.uk/modes/driving/ultra-low-emission-zone/penalty-charges-for-ulez
+    metadata:
+      unit: currency-GBP
+      label: "London ULEZ penalty charge notice paid in full"
+ulez_discounted:
+  description: "London ULEZ penalty charge notice paid within 14 days: £90. Read on the operator's page with no start date, so dated from the day read; earlier years read 0."
+  metadata:
+    label: "London ULEZ penalty charge notice paid within 14 days"
+    fee:
+      shape: flat
+      total: firm_penalties_and_awards
+      payee: "Transport for London"
+      nations: UK
+      units:
+        input:
+          label: "London ULEZ penalty charge notices paid within 14 days"
+          unit: notice
+  in_force:
+    description: Whether the model has a verified amount for this charge.
+    values:
+      2000-01-01: false
+      2026-12-24: true
+    metadata:
+      unit: bool
+      label: "London ULEZ penalty charge notice paid within 14 days in force"
+  amount:
+    description: "London ULEZ penalty charge notice paid within 14 days."
+    values:
+      2026-12-24:
+        value: 90
+        metadata:
+          reference:
+            - title: "Transport for London, ULEZ penalty charges (read 24 December 2026; the page gives no start date)"
+              href: https://tfl.gov.uk/modes/driving/ultra-low-emission-zone/penalty-charges-for-ulez
+    metadata:
+      unit: currency-GBP
+      label: "London ULEZ penalty charge notice paid within 14 days"
+dart_full:
+  description: "Dart Charge penalty charge notice paid in full: £70. Read on the operator's page with no start date, so dated from the day read; earlier years read 0."
+  metadata:
+    label: "Dart Charge penalty charge notice paid in full"
+    fee:
+      shape: flat
+      total: firm_penalties_and_awards
+      payee: "National Highways"
+      nations: UK
+      units:
+        input:
+          label: "Dart Charge penalty charge notices paid in full"
+          unit: notice
+  in_force:
+    description: Whether the model has a verified amount for this charge.
+    values:
+      2000-01-01: false
+      2026-12-24: true
+    metadata:
+      unit: bool
+      label: "Dart Charge penalty charge notice paid in full in force"
+  amount:
+    description: "Dart Charge penalty charge notice paid in full."
+    values:
+      2026-12-24:
+        value: 70
+        metadata:
+          reference:
+            - title: "GOV.UK, Dart Charge: fines (penalty charge notices) (read 24 December 2026; no start date given)"
+              href: https://www.gov.uk/pay-dartford-crossing-charge/fines-penalty-charge-notices
+    metadata:
+      unit: currency-GBP
+      label: "Dart Charge penalty charge notice paid in full"
+dart_discounted:
+  description: "Dart Charge penalty charge notice paid within 14 days: £35. Read on the operator's page with no start date, so dated from the day read; earlier years read 0."
+  metadata:
+    label: "Dart Charge penalty charge notice paid within 14 days"
+    fee:
+      shape: flat
+      total: firm_penalties_and_awards
+      payee: "National Highways"
+      nations: UK
+      units:
+        input:
+          label: "Dart Charge penalty charge notices paid within 14 days"
+          unit: notice
+  in_force:
+    description: Whether the model has a verified amount for this charge.
+    values:
+      2000-01-01: false
+      2026-12-24: true
+    metadata:
+      unit: bool
+      label: "Dart Charge penalty charge notice paid within 14 days in force"
+  amount:
+    description: "Dart Charge penalty charge notice paid within 14 days."
+    values:
+      2026-12-24:
+        value: 35
+        metadata:
+          reference:
+            - title: "GOV.UK, Dart Charge: fines (penalty charge notices) (read 24 December 2026; no start date given)"
+              href: https://www.gov.uk/pay-dartford-crossing-charge/fines-penalty-charge-notices
+    metadata:
+      unit: currency-GBP
+      label: "Dart Charge penalty charge notice paid within 14 days"
+dart_increased:
+  description: "Dart Charge penalty charge notice increased when not paid: £105. Read on the operator's page with no start date, so dated from the day read; earlier years read 0."
+  metadata:
+    label: "Dart Charge penalty charge notice increased when not paid"
+    fee:
+      shape: flat
+      total: firm_penalties_and_awards
+      payee: "National Highways"
+      nations: UK
+      units:
+        input:
+          label: "Dart Charge penalty charge notices increased when not paid"
+          unit: notice
+  in_force:
+    description: Whether the model has a verified amount for this charge.
+    values:
+      2000-01-01: false
+      2026-12-24: true
+    metadata:
+      unit: bool
+      label: "Dart Charge penalty charge notice increased when not paid in force"
+  amount:
+    description: "Dart Charge penalty charge notice increased when not paid."
+    values:
+      2026-12-24:
+        value: 105
+        metadata:
+          reference:
+            - title: "GOV.UK, Dart Charge: fines (penalty charge notices) (read 24 December 2026; no start date given)"
+              href: https://www.gov.uk/pay-dartford-crossing-charge/fines-penalty-charge-notices
+    metadata:
+      unit: currency-GBP
+      label: "Dart Charge penalty charge notice increased when not paid"
+bristol_caz_full:
+  description: "Bristol Clean Air Zone penalty charge notice paid in full: £120, on top of the daily charge. Read on the operator's page with no start date, so dated from the day read; earlier years read 0."
+  metadata:
+    label: "Bristol Clean Air Zone penalty charge notice paid in full"
+    fee:
+      shape: flat
+      total: firm_penalties_and_awards
+      payee: "Bristol City Council"
+      nations: UK
+      units:
+        input:
+          label: "Bristol Clean Air Zone penalty charge notices paid in full"
+          unit: notice
+  in_force:
+    description: Whether the model has a verified amount for this charge.
+    values:
+      2000-01-01: false
+      2026-12-24: true
+    metadata:
+      unit: bool
+      label: "Bristol Clean Air Zone penalty charge notice paid in full in force"
+  amount:
+    description: "Bristol Clean Air Zone penalty charge notice paid in full."
+    values:
+      2026-12-24:
+        value: 120
+        metadata:
+          reference:
+            - title: "Bristol City Council, pay the Bristol Clean Air Zone daily charge (read 24 December 2026; no start date given)"
+              href: https://www.bristol.gov.uk/residents/streets-travel/bristols-caz/pay-the-bristol-clean-air-zone-daily-charge
+            - title: "Road User Charging Schemes (Penalty Charges, Adjudication and Enforcement) (England) Regulations 2013 reg 5: each scheme sets its penalty, up to £120, halved if paid within 14 days"
+              href: https://www.legislation.gov.uk/uksi/2013/1783/regulation/5
+    metadata:
+      unit: currency-GBP
+      label: "Bristol Clean Air Zone penalty charge notice paid in full"
+bristol_caz_discounted:
+  description: "Bristol Clean Air Zone penalty charge notice paid within 14 days: £60, on top of the daily charge. Read on the operator's page with no start date, so dated from the day read; earlier years read 0."
+  metadata:
+    label: "Bristol Clean Air Zone penalty charge notice paid within 14 days"
+    fee:
+      shape: flat
+      total: firm_penalties_and_awards
+      payee: "Bristol City Council"
+      nations: UK
+      units:
+        input:
+          label: "Bristol Clean Air Zone penalty charge notices paid within 14 days"
+          unit: notice
+  in_force:
+    description: Whether the model has a verified amount for this charge.
+    values:
+      2000-01-01: false
+      2026-12-24: true
+    metadata:
+      unit: bool
+      label: "Bristol Clean Air Zone penalty charge notice paid within 14 days in force"
+  amount:
+    description: "Bristol Clean Air Zone penalty charge notice paid within 14 days."
+    values:
+      2026-12-24:
+        value: 60
+        metadata:
+          reference:
+            - title: "Bristol City Council, pay the Bristol Clean Air Zone daily charge (read 24 December 2026; no start date given)"
+              href: https://www.bristol.gov.uk/residents/streets-travel/bristols-caz/pay-the-bristol-clean-air-zone-daily-charge
+            - title: "Road User Charging Schemes (Penalty Charges, Adjudication and Enforcement) (England) Regulations 2013 reg 5: each scheme sets its penalty, up to £120, halved if paid within 14 days"
+              href: https://www.legislation.gov.uk/uksi/2013/1783/regulation/5
+    metadata:
+      unit: currency-GBP
+      label: "Bristol Clean Air Zone penalty charge notice paid within 14 days"
+london_lez_band_1_full:
+  description: "London Low Emission Zone penalty charge, larger vans, minibuses up to 5 tonnes and similar vehicles: £500. The LEZ page states no increased amount, so none is coded. Dated from the day read; earlier years read 0. Carried forward, not a forecast."
+  metadata:
+    label: "London Low Emission Zone penalty charge, larger vans, minibuses up to 5 tonnes and similar vehicles"
+    fee:
+      shape: flat
+      total: firm_penalties_and_awards
+      payee: "Transport for London"
+      nations: UK
+      units:
+        input:
+          label: "London LEZ penalty charge notices for larger vans and minibuses paid in full"
+          unit: notice
+  in_force:
+    description: Whether the model has a verified amount for this charge.
+    values:
+      2000-01-01: false
+      2026-12-24: true
+    metadata:
+      unit: bool
+      label: "London Low Emission Zone penalty charge, larger vans, minibuses up to 5 tonnes and similar vehicles in force"
+  amount:
+    description: "London Low Emission Zone penalty charge, larger vans, minibuses up to 5 tonnes and similar vehicles."
+    values:
+      2026-12-24:
+        value: 500
+        metadata:
+          reference:
+            - title: "TfL, Low Emission Zone penalty charges, read 24 December 2026"
+              href: https://tfl.gov.uk/modes/driving/low-emission-zone/penalty-charges
+    metadata:
+      unit: currency-GBP
+      label: "London Low Emission Zone penalty charge, larger vans, minibuses up to 5 tonnes and similar vehicles"
+london_lez_band_1_discounted:
+  description: "London Low Emission Zone penalty charge, larger vans, minibuses up to 5 tonnes and similar vehicles, paid within 14 days: £250. The LEZ page states no increased amount, so none is coded. Dated from the day read; earlier years read 0. Carried forward, not a forecast."
+  metadata:
+    label: "London Low Emission Zone penalty charge, larger vans, minibuses up to 5 tonnes and similar vehicles, paid within 14 days"
+    fee:
+      shape: flat
+      total: firm_penalties_and_awards
+      payee: "Transport for London"
+      nations: UK
+      units:
+        input:
+          label: "London LEZ penalty charge notices for larger vans and minibuses paid within 14 days"
+          unit: notice
+  in_force:
+    description: Whether the model has a verified amount for this charge.
+    values:
+      2000-01-01: false
+      2026-12-24: true
+    metadata:
+      unit: bool
+      label: "London Low Emission Zone penalty charge, larger vans, minibuses up to 5 tonnes and similar vehicles, paid within 14 days in force"
+  amount:
+    description: "London Low Emission Zone penalty charge, larger vans, minibuses up to 5 tonnes and similar vehicles, paid within 14 days."
+    values:
+      2026-12-24:
+        value: 250
+        metadata:
+          reference:
+            - title: "TfL, Low Emission Zone penalty charges, read 24 December 2026"
+              href: https://tfl.gov.uk/modes/driving/low-emission-zone/penalty-charges
+    metadata:
+      unit: currency-GBP
+      label: "London Low Emission Zone penalty charge, larger vans, minibuses up to 5 tonnes and similar vehicles, paid within 14 days"
+london_lez_band_2_full:
+  description: "London Low Emission Zone penalty charge, lorries and other vehicles over 3.5 tonnes and buses and coaches over 5 tonnes meeting Euro IV (PM) but not Euro VI: £1,000. The LEZ page states no increased amount, so none is coded. Dated from the day read; earlier years read 0. Carried forward, not a forecast."
+  metadata:
+    label: "London Low Emission Zone penalty charge, lorries and other vehicles over 3.5 tonnes and buses and coaches over 5 tonnes meeting Euro IV (PM) but not Euro VI"
+    fee:
+      shape: flat
+      total: firm_penalties_and_awards
+      payee: "Transport for London"
+      nations: UK
+      units:
+        input:
+          label: "London LEZ penalty charge notices for heavy vehicles meeting Euro IV (PM) paid in full"
+          unit: notice
+  in_force:
+    description: Whether the model has a verified amount for this charge.
+    values:
+      2000-01-01: false
+      2026-12-24: true
+    metadata:
+      unit: bool
+      label: "London Low Emission Zone penalty charge, lorries and other vehicles over 3.5 tonnes and buses and coaches over 5 tonnes meeting Euro IV (PM) but not Euro VI in force"
+  amount:
+    description: "London Low Emission Zone penalty charge, lorries and other vehicles over 3.5 tonnes and buses and coaches over 5 tonnes meeting Euro IV (PM) but not Euro VI."
+    values:
+      2026-12-24:
+        value: 1000
+        metadata:
+          reference:
+            - title: "TfL, Low Emission Zone penalty charges, read 24 December 2026"
+              href: https://tfl.gov.uk/modes/driving/low-emission-zone/penalty-charges
+    metadata:
+      unit: currency-GBP
+      label: "London Low Emission Zone penalty charge, lorries and other vehicles over 3.5 tonnes and buses and coaches over 5 tonnes meeting Euro IV (PM) but not Euro VI"
+london_lez_band_2_discounted:
+  description: "London Low Emission Zone penalty charge, heavy vehicles meeting Euro IV (PM) but not Euro VI, paid within 14 days: £500. The LEZ page states no increased amount, so none is coded. Dated from the day read; earlier years read 0. Carried forward, not a forecast."
+  metadata:
+    label: "London Low Emission Zone penalty charge, heavy vehicles meeting Euro IV (PM) but not Euro VI, paid within 14 days"
+    fee:
+      shape: flat
+      total: firm_penalties_and_awards
+      payee: "Transport for London"
+      nations: UK
+      units:
+        input:
+          label: "London LEZ penalty charge notices for heavy vehicles meeting Euro IV (PM) paid within 14 days"
+          unit: notice
+  in_force:
+    description: Whether the model has a verified amount for this charge.
+    values:
+      2000-01-01: false
+      2026-12-24: true
+    metadata:
+      unit: bool
+      label: "London Low Emission Zone penalty charge, heavy vehicles meeting Euro IV (PM) but not Euro VI, paid within 14 days in force"
+  amount:
+    description: "London Low Emission Zone penalty charge, heavy vehicles meeting Euro IV (PM) but not Euro VI, paid within 14 days."
+    values:
+      2026-12-24:
+        value: 500
+        metadata:
+          reference:
+            - title: "TfL, Low Emission Zone penalty charges, read 24 December 2026"
+              href: https://tfl.gov.uk/modes/driving/low-emission-zone/penalty-charges
+    metadata:
+      unit: currency-GBP
+      label: "London Low Emission Zone penalty charge, heavy vehicles meeting Euro IV (PM) but not Euro VI, paid within 14 days"
+london_lez_band_3_full:
+  description: "London Low Emission Zone penalty charge, heavy vehicles not meeting Euro IV (PM): £2,000. The LEZ page states no increased amount, so none is coded. Dated from the day read; earlier years read 0. Carried forward, not a forecast."
+  metadata:
+    label: "London Low Emission Zone penalty charge, heavy vehicles not meeting Euro IV (PM)"
+    fee:
+      shape: flat
+      total: firm_penalties_and_awards
+      payee: "Transport for London"
+      nations: UK
+      units:
+        input:
+          label: "London LEZ penalty charge notices for heavy vehicles not meeting Euro IV (PM) paid in full"
+          unit: notice
+  in_force:
+    description: Whether the model has a verified amount for this charge.
+    values:
+      2000-01-01: false
+      2026-12-24: true
+    metadata:
+      unit: bool
+      label: "London Low Emission Zone penalty charge, heavy vehicles not meeting Euro IV (PM) in force"
+  amount:
+    description: "London Low Emission Zone penalty charge, heavy vehicles not meeting Euro IV (PM)."
+    values:
+      2026-12-24:
+        value: 2000
+        metadata:
+          reference:
+            - title: "TfL, Low Emission Zone penalty charges, read 24 December 2026"
+              href: https://tfl.gov.uk/modes/driving/low-emission-zone/penalty-charges
+    metadata:
+      unit: currency-GBP
+      label: "London Low Emission Zone penalty charge, heavy vehicles not meeting Euro IV (PM)"
+london_lez_band_3_discounted:
+  description: "London Low Emission Zone penalty charge, heavy vehicles not meeting Euro IV (PM), paid within 14 days: £1,000. The LEZ page states no increased amount, so none is coded. Dated from the day read; earlier years read 0. Carried forward, not a forecast."
+  metadata:
+    label: "London Low Emission Zone penalty charge, heavy vehicles not meeting Euro IV (PM), paid within 14 days"
+    fee:
+      shape: flat
+      total: firm_penalties_and_awards
+      payee: "Transport for London"
+      nations: UK
+      units:
+        input:
+          label: "London LEZ penalty charge notices for heavy vehicles not meeting Euro IV (PM) paid within 14 days"
+          unit: notice
+  in_force:
+    description: Whether the model has a verified amount for this charge.
+    values:
+      2000-01-01: false
+      2026-12-24: true
+    metadata:
+      unit: bool
+      label: "London Low Emission Zone penalty charge, heavy vehicles not meeting Euro IV (PM), paid within 14 days in force"
+  amount:
+    description: "London Low Emission Zone penalty charge, heavy vehicles not meeting Euro IV (PM), paid within 14 days."
+    values:
+      2026-12-24:
+        value: 1000
+        metadata:
+          reference:
+            - title: "TfL, Low Emission Zone penalty charges, read 24 December 2026"
+              href: https://tfl.gov.uk/modes/driving/low-emission-zone/penalty-charges
+    metadata:
+      unit: currency-GBP
+      label: "London Low Emission Zone penalty charge, heavy vehicles not meeting Euro IV (PM), paid within 14 days"
+london_congestion_charge_full:
+  description: "London Congestion Charge penalty charge notice: £180. Dated from the day read; earlier years read 0. Carried forward, not a forecast."
+  metadata:
+    label: "London Congestion Charge penalty charge notice"
+    fee:
+      shape: flat
+      total: firm_penalties_and_awards
+      payee: "Transport for London"
+      nations: UK
+      units:
+        input:
+          label: "London Congestion Charge penalty charge notices paid in full"
+          unit: notice
+  in_force:
+    description: Whether the model has a verified amount for this charge.
+    values:
+      2000-01-01: false
+      2026-12-24: true
+    metadata:
+      unit: bool
+      label: "London Congestion Charge penalty charge notice in force"
+  amount:
+    description: "London Congestion Charge penalty charge notice."
+    values:
+      2026-12-24:
+        value: 180
+        metadata:
+          reference:
+            - title: "TfL, Congestion Charge penalties and enforcement, read 24 December 2026"
+              href: https://tfl.gov.uk/modes/driving/congestion-charge/penalties-and-enforcement
+    metadata:
+      unit: currency-GBP
+      label: "London Congestion Charge penalty charge notice"
+london_congestion_charge_discounted:
+  description: "London Congestion Charge penalty charge notice paid within 14 days: £90. Dated from the day read; earlier years read 0. Carried forward, not a forecast."
+  metadata:
+    label: "London Congestion Charge penalty charge notice paid within 14 days"
+    fee:
+      shape: flat
+      total: firm_penalties_and_awards
+      payee: "Transport for London"
+      nations: UK
+      units:
+        input:
+          label: "London Congestion Charge penalty charge notices paid within 14 days"
+          unit: notice
+  in_force:
+    description: Whether the model has a verified amount for this charge.
+    values:
+      2000-01-01: false
+      2026-12-24: true
+    metadata:
+      unit: bool
+      label: "London Congestion Charge penalty charge notice paid within 14 days in force"
+  amount:
+    description: "London Congestion Charge penalty charge notice paid within 14 days."
+    values:
+      2026-12-24:
+        value: 90
+        metadata:
+          reference:
+            - title: "TfL, Congestion Charge penalties and enforcement, read 24 December 2026"
+              href: https://tfl.gov.uk/modes/driving/congestion-charge/penalties-and-enforcement
+    metadata:
+      unit: currency-GBP
+      label: "London Congestion Charge penalty charge notice paid within 14 days"
+london_congestion_charge_increased:
+  description: "London Congestion Charge penalty charge notice after a charge certificate: £270. Dated from the day read; earlier years read 0. Carried forward, not a forecast."
+  metadata:
+    label: "London Congestion Charge penalty charge notice after a charge certificate"
+    fee:
+      shape: flat
+      total: firm_penalties_and_awards
+      payee: "Transport for London"
+      nations: UK
+      units:
+        input:
+          label: "London Congestion Charge penalty charge notices increased after a charge certificate"
+          unit: notice
+  in_force:
+    description: Whether the model has a verified amount for this charge.
+    values:
+      2000-01-01: false
+      2026-12-24: true
+    metadata:
+      unit: bool
+      label: "London Congestion Charge penalty charge notice after a charge certificate in force"
+  amount:
+    description: "London Congestion Charge penalty charge notice after a charge certificate."
+    values:
+      2026-12-24:
+        value: 270
+        metadata:
+          reference:
+            - title: "TfL, Congestion Charge penalties and enforcement, read 24 December 2026"
+              href: https://tfl.gov.uk/modes/driving/congestion-charge/penalties-and-enforcement
+    metadata:
+      unit: currency-GBP
+      label: "London Congestion Charge penalty charge notice after a charge certificate"
+scotland_lez_first_full:
+  description: "Scottish low emission zone penalty charge, first contravention: £60 (£60 plus the surcharges in SSI 2021/177 Sch 4). A contravention 90 days or more after the last counts as a first (reg 4(6)). The 50% increase after a charge certificate (reg 4(9)) is not coded. Carried forward, not a forecast."
+  metadata:
+    label: "Scottish LEZ penalty charge, first contravention"
+    fee:
+      shape: flat
+      total: firm_penalties_and_awards
+      payee: "Local authority operating a low emission zone (Scotland)"
+      nations: UK
+      units:
+        input:
+          label: "Scottish LEZ penalty charges for a first contravention paid in full"
+          unit: notice
+  in_force:
+    description: Whether the model has a verified amount for this charge.
+    values:
+      2000-01-01: false
+      2021-05-31: true
+    metadata:
+      unit: bool
+      label: "Scottish LEZ penalty charge, first contravention in force"
+  amount:
+    description: "Scottish LEZ penalty charge, first contravention."
+    values:
+      2021-05-31:
+        value: 60
+        metadata:
+          reference:
+            - title: "Low Emission Zones (Emission Standards, Exemptions and Enforcement) (Scotland) Regulations 2021 (SSI 2021/177) reg 4 and Sch 4, in force 31 May 2021"
+              href: https://www.legislation.gov.uk/ssi/2021/177/schedule/4
+    metadata:
+      unit: currency-GBP
+      label: "Scottish LEZ penalty charge, first contravention"
+scotland_lez_first_discounted:
+  description: "Scottish low emission zone penalty charge, first contravention, paid within 14 days: £30 (reduced by 50 per cent, SSI 2021/177 reg 4(8)). Carried forward, not a forecast."
+  metadata:
+    label: "Scottish LEZ penalty charge, first contravention, paid within 14 days"
+    fee:
+      shape: flat
+      total: firm_penalties_and_awards
+      payee: "Local authority operating a low emission zone (Scotland)"
+      nations: UK
+      units:
+        input:
+          label: "Scottish LEZ penalty charges for a first contravention paid within 14 days"
+          unit: notice
+  in_force:
+    description: Whether the model has a verified amount for this charge.
+    values:
+      2000-01-01: false
+      2021-05-31: true
+    metadata:
+      unit: bool
+      label: "Scottish LEZ penalty charge, first contravention, paid within 14 days in force"
+  amount:
+    description: "Scottish LEZ penalty charge, first contravention, paid within 14 days."
+    values:
+      2021-05-31:
+        value: 30.0
+        metadata:
+          reference:
+            - title: "Low Emission Zones (Emission Standards, Exemptions and Enforcement) (Scotland) Regulations 2021 (SSI 2021/177) reg 4 and Sch 4, in force 31 May 2021"
+              href: https://www.legislation.gov.uk/ssi/2021/177/schedule/4
+    metadata:
+      unit: currency-GBP
+      label: "Scottish LEZ penalty charge, first contravention, paid within 14 days"
+scotland_lez_second_full:
+  description: "Scottish low emission zone penalty charge, second contravention within 90 days: £120 (£60 plus the surcharges in SSI 2021/177 Sch 4). A contravention 90 days or more after the last counts as a first (reg 4(6)). The 50% increase after a charge certificate (reg 4(9)) is not coded. Carried forward, not a forecast."
+  metadata:
+    label: "Scottish LEZ penalty charge, second contravention within 90 days"
+    fee:
+      shape: flat
+      total: firm_penalties_and_awards
+      payee: "Local authority operating a low emission zone (Scotland)"
+      nations: UK
+      units:
+        input:
+          label: "Scottish LEZ penalty charges for a second contravention within 90 days paid in full"
+          unit: notice
+  in_force:
+    description: Whether the model has a verified amount for this charge.
+    values:
+      2000-01-01: false
+      2021-05-31: true
+    metadata:
+      unit: bool
+      label: "Scottish LEZ penalty charge, second contravention within 90 days in force"
+  amount:
+    description: "Scottish LEZ penalty charge, second contravention within 90 days."
+    values:
+      2021-05-31:
+        value: 120
+        metadata:
+          reference:
+            - title: "Low Emission Zones (Emission Standards, Exemptions and Enforcement) (Scotland) Regulations 2021 (SSI 2021/177) reg 4 and Sch 4, in force 31 May 2021"
+              href: https://www.legislation.gov.uk/ssi/2021/177/schedule/4
+    metadata:
+      unit: currency-GBP
+      label: "Scottish LEZ penalty charge, second contravention within 90 days"
+scotland_lez_second_discounted:
+  description: "Scottish low emission zone penalty charge, second contravention within 90 days, paid within 14 days: £60 (reduced by 50 per cent, SSI 2021/177 reg 4(8)). Carried forward, not a forecast."
+  metadata:
+    label: "Scottish LEZ penalty charge, second contravention within 90 days, paid within 14 days"
+    fee:
+      shape: flat
+      total: firm_penalties_and_awards
+      payee: "Local authority operating a low emission zone (Scotland)"
+      nations: UK
+      units:
+        input:
+          label: "Scottish LEZ penalty charges for a second contravention within 90 days paid within 14 days"
+          unit: notice
+  in_force:
+    description: Whether the model has a verified amount for this charge.
+    values:
+      2000-01-01: false
+      2021-05-31: true
+    metadata:
+      unit: bool
+      label: "Scottish LEZ penalty charge, second contravention within 90 days, paid within 14 days in force"
+  amount:
+    description: "Scottish LEZ penalty charge, second contravention within 90 days, paid within 14 days."
+    values:
+      2021-05-31:
+        value: 60.0
+        metadata:
+          reference:
+            - title: "Low Emission Zones (Emission Standards, Exemptions and Enforcement) (Scotland) Regulations 2021 (SSI 2021/177) reg 4 and Sch 4, in force 31 May 2021"
+              href: https://www.legislation.gov.uk/ssi/2021/177/schedule/4
+    metadata:
+      unit: currency-GBP
+      label: "Scottish LEZ penalty charge, second contravention within 90 days, paid within 14 days"
+scotland_lez_third_full:
+  description: "Scottish low emission zone penalty charge, third contravention within 90 days: £240 (£60 plus the surcharges in SSI 2021/177 Sch 4). A contravention 90 days or more after the last counts as a first (reg 4(6)). The 50% increase after a charge certificate (reg 4(9)) is not coded. Carried forward, not a forecast."
+  metadata:
+    label: "Scottish LEZ penalty charge, third contravention within 90 days"
+    fee:
+      shape: flat
+      total: firm_penalties_and_awards
+      payee: "Local authority operating a low emission zone (Scotland)"
+      nations: UK
+      units:
+        input:
+          label: "Scottish LEZ penalty charges for a third contravention within 90 days paid in full"
+          unit: notice
+  in_force:
+    description: Whether the model has a verified amount for this charge.
+    values:
+      2000-01-01: false
+      2021-05-31: true
+    metadata:
+      unit: bool
+      label: "Scottish LEZ penalty charge, third contravention within 90 days in force"
+  amount:
+    description: "Scottish LEZ penalty charge, third contravention within 90 days."
+    values:
+      2021-05-31:
+        value: 240
+        metadata:
+          reference:
+            - title: "Low Emission Zones (Emission Standards, Exemptions and Enforcement) (Scotland) Regulations 2021 (SSI 2021/177) reg 4 and Sch 4, in force 31 May 2021"
+              href: https://www.legislation.gov.uk/ssi/2021/177/schedule/4
+    metadata:
+      unit: currency-GBP
+      label: "Scottish LEZ penalty charge, third contravention within 90 days"
+scotland_lez_third_discounted:
+  description: "Scottish low emission zone penalty charge, third contravention within 90 days, paid within 14 days: £120 (reduced by 50 per cent, SSI 2021/177 reg 4(8)). Carried forward, not a forecast."
+  metadata:
+    label: "Scottish LEZ penalty charge, third contravention within 90 days, paid within 14 days"
+    fee:
+      shape: flat
+      total: firm_penalties_and_awards
+      payee: "Local authority operating a low emission zone (Scotland)"
+      nations: UK
+      units:
+        input:
+          label: "Scottish LEZ penalty charges for a third contravention within 90 days paid within 14 days"
+          unit: notice
+  in_force:
+    description: Whether the model has a verified amount for this charge.
+    values:
+      2000-01-01: false
+      2021-05-31: true
+    metadata:
+      unit: bool
+      label: "Scottish LEZ penalty charge, third contravention within 90 days, paid within 14 days in force"
+  amount:
+    description: "Scottish LEZ penalty charge, third contravention within 90 days, paid within 14 days."
+    values:
+      2021-05-31:
+        value: 120.0
+        metadata:
+          reference:
+            - title: "Low Emission Zones (Emission Standards, Exemptions and Enforcement) (Scotland) Regulations 2021 (SSI 2021/177) reg 4 and Sch 4, in force 31 May 2021"
+              href: https://www.legislation.gov.uk/ssi/2021/177/schedule/4
+    metadata:
+      unit: currency-GBP
+      label: "Scottish LEZ penalty charge, third contravention within 90 days, paid within 14 days"
+scotland_lez_fourth_full:
+  description: "Scottish low emission zone penalty charge, fourth contravention within 90 days: £480 (£60 plus the surcharges in SSI 2021/177 Sch 4). A contravention 90 days or more after the last counts as a first (reg 4(6)). The 50% increase after a charge certificate (reg 4(9)) is not coded. Carried forward, not a forecast."
+  metadata:
+    label: "Scottish LEZ penalty charge, fourth contravention within 90 days"
+    fee:
+      shape: flat
+      total: firm_penalties_and_awards
+      payee: "Local authority operating a low emission zone (Scotland)"
+      nations: UK
+      units:
+        input:
+          label: "Scottish LEZ penalty charges for a fourth contravention within 90 days paid in full"
+          unit: notice
+  in_force:
+    description: Whether the model has a verified amount for this charge.
+    values:
+      2000-01-01: false
+      2021-05-31: true
+    metadata:
+      unit: bool
+      label: "Scottish LEZ penalty charge, fourth contravention within 90 days in force"
+  amount:
+    description: "Scottish LEZ penalty charge, fourth contravention within 90 days."
+    values:
+      2021-05-31:
+        value: 480
+        metadata:
+          reference:
+            - title: "Low Emission Zones (Emission Standards, Exemptions and Enforcement) (Scotland) Regulations 2021 (SSI 2021/177) reg 4 and Sch 4, in force 31 May 2021"
+              href: https://www.legislation.gov.uk/ssi/2021/177/schedule/4
+    metadata:
+      unit: currency-GBP
+      label: "Scottish LEZ penalty charge, fourth contravention within 90 days"
+scotland_lez_fourth_discounted:
+  description: "Scottish low emission zone penalty charge, fourth contravention within 90 days, paid within 14 days: £240 (reduced by 50 per cent, SSI 2021/177 reg 4(8)). Carried forward, not a forecast."
+  metadata:
+    label: "Scottish LEZ penalty charge, fourth contravention within 90 days, paid within 14 days"
+    fee:
+      shape: flat
+      total: firm_penalties_and_awards
+      payee: "Local authority operating a low emission zone (Scotland)"
+      nations: UK
+      units:
+        input:
+          label: "Scottish LEZ penalty charges for a fourth contravention within 90 days paid within 14 days"
+          unit: notice
+  in_force:
+    description: Whether the model has a verified amount for this charge.
+    values:
+      2000-01-01: false
+      2021-05-31: true
+    metadata:
+      unit: bool
+      label: "Scottish LEZ penalty charge, fourth contravention within 90 days, paid within 14 days in force"
+  amount:
+    description: "Scottish LEZ penalty charge, fourth contravention within 90 days, paid within 14 days."
+    values:
+      2021-05-31:
+        value: 240.0
+        metadata:
+          reference:
+            - title: "Low Emission Zones (Emission Standards, Exemptions and Enforcement) (Scotland) Regulations 2021 (SSI 2021/177) reg 4 and Sch 4, in force 31 May 2021"
+              href: https://www.legislation.gov.uk/ssi/2021/177/schedule/4
+    metadata:
+      unit: currency-GBP
+      label: "Scottish LEZ penalty charge, fourth contravention within 90 days, paid within 14 days"
+scotland_lez_fifth_car_van_full:
+  description: "Scottish low emission zone penalty charge, fifth or later contravention within 90 days, car, light goods vehicle or other vehicle not in the heavy class: £480 (£60 plus the surcharges in SSI 2021/177 Sch 4). A contravention 90 days or more after the last counts as a first (reg 4(6)). The 50% increase after a charge certificate (reg 4(9)) is not coded. Carried forward, not a forecast."
+  metadata:
+    label: "Scottish LEZ penalty charge, fifth or later contravention within 90 days, car, light goods vehicle or other vehicle not in the heavy class"
+    fee:
+      shape: flat
+      total: firm_penalties_and_awards
+      payee: "Local authority operating a low emission zone (Scotland)"
+      nations: UK
+      units:
+        input:
+          label: "Scottish LEZ penalty charges for a fifth or later contravention within 90 days, car, light goods vehicle or other vehicle not in the heavy class paid in full"
+          unit: notice
+  in_force:
+    description: Whether the model has a verified amount for this charge.
+    values:
+      2000-01-01: false
+      2021-05-31: true
+    metadata:
+      unit: bool
+      label: "Scottish LEZ penalty charge, fifth or later contravention within 90 days, car, light goods vehicle or other vehicle not in the heavy class in force"
+  amount:
+    description: "Scottish LEZ penalty charge, fifth or later contravention within 90 days, car, light goods vehicle or other vehicle not in the heavy class."
+    values:
+      2021-05-31:
+        value: 480
+        metadata:
+          reference:
+            - title: "Low Emission Zones (Emission Standards, Exemptions and Enforcement) (Scotland) Regulations 2021 (SSI 2021/177) reg 4 and Sch 4, in force 31 May 2021"
+              href: https://www.legislation.gov.uk/ssi/2021/177/schedule/4
+    metadata:
+      unit: currency-GBP
+      label: "Scottish LEZ penalty charge, fifth or later contravention within 90 days, car, light goods vehicle or other vehicle not in the heavy class"
+scotland_lez_fifth_car_van_discounted:
+  description: "Scottish low emission zone penalty charge, fifth or later contravention within 90 days, car, light goods vehicle or other vehicle not in the heavy class, paid within 14 days: £240 (reduced by 50 per cent, SSI 2021/177 reg 4(8)). Carried forward, not a forecast."
+  metadata:
+    label: "Scottish LEZ penalty charge, fifth or later contravention within 90 days, car, light goods vehicle or other vehicle not in the heavy class, paid within 14 days"
+    fee:
+      shape: flat
+      total: firm_penalties_and_awards
+      payee: "Local authority operating a low emission zone (Scotland)"
+      nations: UK
+      units:
+        input:
+          label: "Scottish LEZ penalty charges for a fifth or later contravention within 90 days, car, light goods vehicle or other vehicle not in the heavy class paid within 14 days"
+          unit: notice
+  in_force:
+    description: Whether the model has a verified amount for this charge.
+    values:
+      2000-01-01: false
+      2021-05-31: true
+    metadata:
+      unit: bool
+      label: "Scottish LEZ penalty charge, fifth or later contravention within 90 days, car, light goods vehicle or other vehicle not in the heavy class, paid within 14 days in force"
+  amount:
+    description: "Scottish LEZ penalty charge, fifth or later contravention within 90 days, car, light goods vehicle or other vehicle not in the heavy class, paid within 14 days."
+    values:
+      2021-05-31:
+        value: 240.0
+        metadata:
+          reference:
+            - title: "Low Emission Zones (Emission Standards, Exemptions and Enforcement) (Scotland) Regulations 2021 (SSI 2021/177) reg 4 and Sch 4, in force 31 May 2021"
+              href: https://www.legislation.gov.uk/ssi/2021/177/schedule/4
+    metadata:
+      unit: currency-GBP
+      label: "Scottish LEZ penalty charge, fifth or later contravention within 90 days, car, light goods vehicle or other vehicle not in the heavy class, paid within 14 days"
+scotland_lez_fifth_heavy_full:
+  description: "Scottish low emission zone penalty charge, fifth or later contravention within 90 days, minibus, bus, coach or heavy goods vehicle: £960 (£60 plus the surcharges in SSI 2021/177 Sch 4). A contravention 90 days or more after the last counts as a first (reg 4(6)). The 50% increase after a charge certificate (reg 4(9)) is not coded. Carried forward, not a forecast."
+  metadata:
+    label: "Scottish LEZ penalty charge, fifth or later contravention within 90 days, minibus, bus, coach or heavy goods vehicle"
+    fee:
+      shape: flat
+      total: firm_penalties_and_awards
+      payee: "Local authority operating a low emission zone (Scotland)"
+      nations: UK
+      units:
+        input:
+          label: "Scottish LEZ penalty charges for a fifth or later contravention within 90 days, minibus, bus, coach or heavy goods vehicle paid in full"
+          unit: notice
+  in_force:
+    description: Whether the model has a verified amount for this charge.
+    values:
+      2000-01-01: false
+      2021-05-31: true
+    metadata:
+      unit: bool
+      label: "Scottish LEZ penalty charge, fifth or later contravention within 90 days, minibus, bus, coach or heavy goods vehicle in force"
+  amount:
+    description: "Scottish LEZ penalty charge, fifth or later contravention within 90 days, minibus, bus, coach or heavy goods vehicle."
+    values:
+      2021-05-31:
+        value: 960
+        metadata:
+          reference:
+            - title: "Low Emission Zones (Emission Standards, Exemptions and Enforcement) (Scotland) Regulations 2021 (SSI 2021/177) reg 4 and Sch 4, in force 31 May 2021"
+              href: https://www.legislation.gov.uk/ssi/2021/177/schedule/4
+    metadata:
+      unit: currency-GBP
+      label: "Scottish LEZ penalty charge, fifth or later contravention within 90 days, minibus, bus, coach or heavy goods vehicle"
+scotland_lez_fifth_heavy_discounted:
+  description: "Scottish low emission zone penalty charge, fifth or later contravention within 90 days, minibus, bus, coach or heavy goods vehicle, paid within 14 days: £480 (reduced by 50 per cent, SSI 2021/177 reg 4(8)). Carried forward, not a forecast."
+  metadata:
+    label: "Scottish LEZ penalty charge, fifth or later contravention within 90 days, minibus, bus, coach or heavy goods vehicle, paid within 14 days"
+    fee:
+      shape: flat
+      total: firm_penalties_and_awards
+      payee: "Local authority operating a low emission zone (Scotland)"
+      nations: UK
+      units:
+        input:
+          label: "Scottish LEZ penalty charges for a fifth or later contravention within 90 days, minibus, bus, coach or heavy goods vehicle paid within 14 days"
+          unit: notice
+  in_force:
+    description: Whether the model has a verified amount for this charge.
+    values:
+      2000-01-01: false
+      2021-05-31: true
+    metadata:
+      unit: bool
+      label: "Scottish LEZ penalty charge, fifth or later contravention within 90 days, minibus, bus, coach or heavy goods vehicle, paid within 14 days in force"
+  amount:
+    description: "Scottish LEZ penalty charge, fifth or later contravention within 90 days, minibus, bus, coach or heavy goods vehicle, paid within 14 days."
+    values:
+      2021-05-31:
+        value: 480.0
+        metadata:
+          reference:
+            - title: "Low Emission Zones (Emission Standards, Exemptions and Enforcement) (Scotland) Regulations 2021 (SSI 2021/177) reg 4 and Sch 4, in force 31 May 2021"
+              href: https://www.legislation.gov.uk/ssi/2021/177/schedule/4
+    metadata:
+      unit: currency-GBP
+      label: "Scottish LEZ penalty charge, fifth or later contravention within 90 days, minibus, bus, coach or heavy goods vehicle, paid within 14 days"

@@ -1702,3 +1702,168 @@ gambling_betting_other_transfer:
       reference:
         - title: "The Gambling (Premises Licence Fees) (Scotland) Regulations 2007 (SSI 2007/197), Schedule 1"
           href: https://www.legislation.gov.uk/ssi/2007/197/schedule/1
+club_permit_application:
+  description: "Scottish club gaming permit or club machine permit application: £200 (SSI 2007/504 reg 6(b)). Unamended; only the original text is published, so carried forward, not a forecast."
+  metadata:
+    label: "Scottish club gaming permit or club machine permit application"
+    fee:
+      shape: flat
+      total: firm_statutory_fees
+      payee: "Licensing board"
+      nations: SCOTLAND
+      units:
+        input:
+          label: "Scottish club gaming or club machine permit applications at the full fee"
+          unit: application
+  in_force:
+    description: Whether the model has a verified amount for this charge.
+    values:
+      2000-01-01: false
+      2007-11-02: true
+    metadata:
+      unit: bool
+      label: "Scottish club gaming permit or club machine permit application in force"
+  amount:
+    description: "Scottish club gaming permit or club machine permit application."
+    values:
+      2007-11-02:
+        value: 200
+        metadata:
+          reference:
+            - title: "Gambling Act 2005 (Club Gaming and Club Machine Permits) (Scotland) Regulations 2007 (SSI 2007/504), made 1 November 2007, in force the next day"
+              href: https://www.legislation.gov.uk/ssi/2007/504/contents
+    metadata:
+      unit: currency-GBP
+      label: "Scottish club gaming permit or club machine permit application"
+club_permit_application_existing_operator:
+  description: "Scottish club gaming permit or club machine permit application by an existing operator: £100 (SSI 2007/504 reg 6(a)). Unamended; only the original text is published, so carried forward, not a forecast."
+  metadata:
+    label: "Scottish club gaming permit or club machine permit application by an existing operator"
+    fee:
+      shape: flat
+      total: firm_statutory_fees
+      payee: "Licensing board"
+      nations: SCOTLAND
+      units:
+        input:
+          label: "Scottish club gaming or club machine permit applications by an existing operator"
+          unit: application
+  in_force:
+    description: Whether the model has a verified amount for this charge.
+    values:
+      2000-01-01: false
+      2007-11-02: true
+    metadata:
+      unit: bool
+      label: "Scottish club gaming permit or club machine permit application by an existing operator in force"
+  amount:
+    description: "Scottish club gaming permit or club machine permit application by an existing operator."
+    values:
+      2007-11-02:
+        value: 100
+        metadata:
+          reference:
+            - title: "Gambling Act 2005 (Club Gaming and Club Machine Permits) (Scotland) Regulations 2007 (SSI 2007/504), made 1 November 2007, in force the next day"
+              href: https://www.legislation.gov.uk/ssi/2007/504/contents
+    metadata:
+      unit: currency-GBP
+      label: "Scottish club gaming permit or club machine permit application by an existing operator"
+club_permit_renewal:
+  description: "Scottish club gaming permit or club machine permit renewal: £200 (SSI 2007/504 reg 20(3)). Unamended; only the original text is published, so carried forward, not a forecast."
+  metadata:
+    label: "Scottish club gaming permit or club machine permit renewal"
+    fee:
+      shape: flat
+      total: firm_statutory_fees
+      payee: "Licensing board"
+      nations: SCOTLAND
+      units:
+        input:
+          label: "Scottish club gaming or club machine permit renewals"
+          unit: renewal
+  in_force:
+    description: Whether the model has a verified amount for this charge.
+    values:
+      2000-01-01: false
+      2007-11-02: true
+    metadata:
+      unit: bool
+      label: "Scottish club gaming permit or club machine permit renewal in force"
+  amount:
+    description: "Scottish club gaming permit or club machine permit renewal."
+    values:
+      2007-11-02:
+        value: 200
+        metadata:
+          reference:
+            - title: "Gambling Act 2005 (Club Gaming and Club Machine Permits) (Scotland) Regulations 2007 (SSI 2007/504), made 1 November 2007, in force the next day"
+              href: https://www.legislation.gov.uk/ssi/2007/504/contents
+    metadata:
+      unit: currency-GBP
+      label: "Scottish club gaming permit or club machine permit renewal"
+club_permit_annual:
+  description: "Scottish club gaming permit or club machine permit, first annual fee and annual fee: £50 a year (SSI 2007/504 reg 14(1)). Unamended; only the original text is published, so carried forward, not a forecast."
+  metadata:
+    label: "Scottish club gaming permit or club machine permit, first annual fee and annual fee"
+    fee:
+      shape: flat
+      total: firm_statutory_fees
+      payee: "Licensing board"
+      nations: SCOTLAND
+      units:
+        input:
+          label: "Scottish club gaming or club machine permits held"
+          unit: permit
+  in_force:
+    description: Whether the model has a verified amount for this charge.
+    values:
+      2000-01-01: false
+      2007-11-02: true
+    metadata:
+      unit: bool
+      label: "Scottish club gaming permit or club machine permit, first annual fee and annual fee in force"
+  amount:
+    description: "Scottish club gaming permit or club machine permit, first annual fee and annual fee."
+    values:
+      2007-11-02:
+        value: 50
+        metadata:
+          reference:
+            - title: "Gambling Act 2005 (Club Gaming and Club Machine Permits) (Scotland) Regulations 2007 (SSI 2007/504), made 1 November 2007, in force the next day"
+              href: https://www.legislation.gov.uk/ssi/2007/504/contents
+    metadata:
+      unit: currency-GBP
+      label: "Scottish club gaming permit or club machine permit, first annual fee and annual fee"
+club_permit_variation:
+  description: "Scottish club gaming permit or club machine permit variation: £100 (SSI 2007/504 reg 15(2)(a)). Unamended; only the original text is published, so carried forward, not a forecast."
+  metadata:
+    label: "Scottish club gaming permit or club machine permit variation"
+    fee:
+      shape: flat
+      total: firm_statutory_fees
+      payee: "Licensing board"
+      nations: SCOTLAND
+      units:
+        input:
+          label: "Scottish club gaming or club machine permit variations"
+          unit: application
+  in_force:
+    description: Whether the model has a verified amount for this charge.
+    values:
+      2000-01-01: false
+      2007-11-02: true
+    metadata:
+      unit: bool
+      label: "Scottish club gaming permit or club machine permit variation in force"
+  amount:
+    description: "Scottish club gaming permit or club machine permit variation."
+    values:
+      2007-11-02:
+        value: 100
+        metadata:
+          reference:
+            - title: "Gambling Act 2005 (Club Gaming and Club Machine Permits) (Scotland) Regulations 2007 (SSI 2007/504), made 1 November 2007, in force the next day"
+              href: https://www.legislation.gov.uk/ssi/2007/504/contents
+    metadata:
+      unit: currency-GBP
+      label: "Scottish club gaming permit or club machine permit variation"

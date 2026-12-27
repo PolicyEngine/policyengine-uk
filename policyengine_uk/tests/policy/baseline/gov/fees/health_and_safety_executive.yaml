@@ -783,3 +783,105 @@
     firm_fee_units__health_and_safety_executive__reach_ppord: [3]
   output:
     firm_fee__health_and_safety_executive__reach_ppord: [0]
+
+- name: health_and_safety_executive.asbestos_licence_assessment, two units in 2027 at 3,683 each.
+  period: 2027
+  absolute_error_margin: 0.01
+  input:
+    firm_fee_units__health_and_safety_executive__asbestos_licence_assessment: [2]
+  output:
+    firm_fee__health_and_safety_executive__asbestos_licence_assessment: [7366]
+
+- name: health_and_safety_executive.asbestos_licence_reassessment_or_amendment, two units in 2027 at 844 each.
+  period: 2027
+  absolute_error_margin: 0.01
+  input:
+    firm_fee_units__health_and_safety_executive__asbestos_licence_reassessment_or_amendment: [2]
+  output:
+    firm_fee__health_and_safety_executive__asbestos_licence_reassessment_or_amendment: [1688]
+
+- name: health_and_safety_executive.asbestos_licence_other_amendment, two units in 2027 at 91 each.
+  period: 2027
+  absolute_error_margin: 0.01
+  input:
+    firm_fee_units__health_and_safety_executive__asbestos_licence_other_amendment: [2]
+  output:
+    firm_fee__health_and_safety_executive__asbestos_licence_other_amendment: [182]
+
+- name: health_and_safety_executive.gmo_premises_notification, two units in 2027 at 538 each.
+  period: 2027
+  absolute_error_margin: 0.01
+  input:
+    firm_fee_units__health_and_safety_executive__gmo_premises_notification: [2]
+  output:
+    firm_fee__health_and_safety_executive__gmo_premises_notification: [1076]
+
+- name: health_and_safety_executive.gmo_class_2, two units in 2027 at 1,074 each.
+  period: 2027
+  absolute_error_margin: 0.01
+  input:
+    firm_fee_units__health_and_safety_executive__gmo_class_2: [2]
+  output:
+    firm_fee__health_and_safety_executive__gmo_class_2: [2148]
+
+- name: health_and_safety_executive.gmo_class_3, two units in 2027 at 1,163 each.
+  period: 2027
+  absolute_error_margin: 0.01
+  input:
+    firm_fee_units__health_and_safety_executive__gmo_class_3: [2]
+  output:
+    firm_fee__health_and_safety_executive__gmo_class_3: [2326]
+
+- name: health_and_safety_executive.gmo_class_4, two units in 2027 at 1,341 each.
+  period: 2027
+  absolute_error_margin: 0.01
+  input:
+    firm_fee_units__health_and_safety_executive__gmo_class_4: [2]
+  output:
+    firm_fee__health_and_safety_executive__gmo_class_4: [2682]
+
+- name: health_and_safety_executive.gmo_change_or_agreement, two units in 2027 at 803 each.
+  period: 2027
+  absolute_error_margin: 0.01
+  input:
+    firm_fee_units__health_and_safety_executive__gmo_change_or_agreement: [2]
+  output:
+    firm_fee__health_and_safety_executive__gmo_change_or_agreement: [1606]
+
+- name: health_and_safety_executive, one of each industry-check row in force by 30 April 2026 goes into firm_statutory_fees.
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    firm_fee_units__health_and_safety_executive__asbestos_licence_assessment: [1]
+    firm_fee_units__health_and_safety_executive__asbestos_licence_reassessment_or_amendment: [1]
+    firm_fee_units__health_and_safety_executive__asbestos_licence_other_amendment: [1]
+    firm_fee_units__health_and_safety_executive__gmo_premises_notification: [1]
+    firm_fee_units__health_and_safety_executive__gmo_class_2: [1]
+    firm_fee_units__health_and_safety_executive__gmo_class_3: [1]
+    firm_fee_units__health_and_safety_executive__gmo_class_4: [1]
+    firm_fee_units__health_and_safety_executive__gmo_change_or_agreement: [1]
+    firm_fee_units__companies_house__confirmation_statement: [0]
+  output:
+    firm_statutory_fees: [9537]
+
+- name: health_and_safety_executive, the industry-check rows read 0 before their first verified amount (2023).
+  period: 2023
+  absolute_error_margin: 0.01
+  input:
+    firm_fee_units__health_and_safety_executive__asbestos_licence_assessment: [1]
+    firm_fee_units__health_and_safety_executive__asbestos_licence_reassessment_or_amendment: [1]
+    firm_fee_units__health_and_safety_executive__asbestos_licence_other_amendment: [1]
+    firm_fee_units__health_and_safety_executive__gmo_premises_notification: [1]
+    firm_fee_units__health_and_safety_executive__gmo_class_2: [1]
+    firm_fee_units__health_and_safety_executive__gmo_class_3: [1]
+    firm_fee_units__health_and_safety_executive__gmo_class_4: [1]
+    firm_fee_units__health_and_safety_executive__gmo_change_or_agreement: [1]
+  output:
+    firm_fee__health_and_safety_executive__asbestos_licence_assessment: [0]
+    firm_fee__health_and_safety_executive__asbestos_licence_reassessment_or_amendment: [0]
+    firm_fee__health_and_safety_executive__asbestos_licence_other_amendment: [0]
+    firm_fee__health_and_safety_executive__gmo_premises_notification: [0]
+    firm_fee__health_and_safety_executive__gmo_class_2: [0]
+    firm_fee__health_and_safety_executive__gmo_class_3: [0]
+    firm_fee__health_and_safety_executive__gmo_class_4: [0]
+    firm_fee__health_and_safety_executive__gmo_change_or_agreement: [0]

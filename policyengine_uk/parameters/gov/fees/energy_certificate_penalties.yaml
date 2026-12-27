@@ -1,0 +1,205 @@
+description: "Penalty charges for not having or showing an energy performance certificate."
+metadata:
+  label: "Energy performance certificate penalties"
+# England and Wales SI 2012/3118 reg 38, Scotland SSI 2008/309 reg 17, Northern Ireland
+# SR 2008/170 reg 35. Not coded: the 12.5% of rateable (or net annual) value penalty for
+# other buildings, with its £500 minimum and £5,000 maximum, which needs each building's
+# value, and the £200 to £1,000 penalties for other breaches.
+england_wales_dwelling:
+  description: "Energy performance certificate penalty charge, dwelling, England and Wales: £200 (SI 2012/3118 reg 38(1)(a)(i)). Dated from the day the revised text was read; earlier years read 0."
+  metadata:
+    label: "Energy performance certificate penalty charge, dwelling, England and Wales"
+    fee:
+      shape: flat
+      total: firm_penalties_and_awards
+      payee: "Local weights and measures authority"
+      nations: [ENGLAND, WALES]
+      units:
+        input:
+          label: "Energy performance certificate penalty charge notices, dwelling, England and Wales"
+          unit: notice
+  in_force:
+    description: Whether the model has a verified amount for this charge.
+    values:
+      2000-01-01: false
+      2026-12-24: true
+    metadata:
+      unit: bool
+      label: "Energy performance certificate penalty charge, dwelling, England and Wales in force"
+  amount:
+    description: "Energy performance certificate penalty charge, dwelling, England and Wales."
+    values:
+      2026-12-24:
+        value: 200
+        metadata:
+          reference:
+            - title: "Energy Performance of Buildings (England and Wales) Regulations 2012 (SI 2012/3118) reg 38, revised text read 24 December 2026"
+              href: https://www.legislation.gov.uk/uksi/2012/3118/regulation/38
+    metadata:
+      unit: currency-GBP
+      label: "Energy performance certificate penalty charge, dwelling, England and Wales"
+england_wales_non_dwelling_flat:
+  description: "Energy performance certificate penalty charge, building other than a dwelling that is not on the rating list or shares a hereditament with other buildings, England and Wales: £750 (SI 2012/3118 reg 38(2)(d)). Dated from the day the revised text was read; earlier years read 0."
+  metadata:
+    label: "Energy performance certificate penalty charge, building other than a dwelling that is not on the rating list or shares a hereditament with other buildings, England and Wales"
+    fee:
+      shape: flat
+      total: firm_penalties_and_awards
+      payee: "Local weights and measures authority"
+      nations: [ENGLAND, WALES]
+      units:
+        input:
+          label: "Energy performance certificate penalty charge notices, building other than a dwelling that is not on the rating list or shares a hereditament with other buildings, England and Wales"
+          unit: notice
+  in_force:
+    description: Whether the model has a verified amount for this charge.
+    values:
+      2000-01-01: false
+      2026-12-24: true
+    metadata:
+      unit: bool
+      label: "Energy performance certificate penalty charge, building other than a dwelling that is not on the rating list or shares a hereditament with other buildings, England and Wales in force"
+  amount:
+    description: "Energy performance certificate penalty charge, building other than a dwelling that is not on the rating list or shares a hereditament with other buildings, England and Wales."
+    values:
+      2026-12-24:
+        value: 750
+        metadata:
+          reference:
+            - title: "Energy Performance of Buildings (England and Wales) Regulations 2012 (SI 2012/3118) reg 38, revised text read 24 December 2026"
+              href: https://www.legislation.gov.uk/uksi/2012/3118/regulation/38
+    metadata:
+      unit: currency-GBP
+      label: "Energy performance certificate penalty charge, building other than a dwelling that is not on the rating list or shares a hereditament with other buildings, England and Wales"
+scotland_dwelling:
+  description: "Energy performance certificate penalty charge, dwelling or building ancillary to a dwelling, Scotland: £500 (SSI 2008/309 reg 17(4)). Carried forward, not a forecast."
+  metadata:
+    label: "Energy performance certificate penalty charge, dwelling or building ancillary to a dwelling, Scotland"
+    fee:
+      shape: flat
+      total: firm_penalties_and_awards
+      payee: "Local authority"
+      nations: SCOTLAND
+      units:
+        input:
+          label: "Energy performance certificate penalty charge notices, dwelling or building ancillary to a dwelling, Scotland"
+          unit: notice
+  in_force:
+    description: Whether the model has a verified amount for this charge.
+    values:
+      2000-01-01: false
+      2015-12-19: true
+    metadata:
+      unit: bool
+      label: "Energy performance certificate penalty charge, dwelling or building ancillary to a dwelling, Scotland in force"
+  amount:
+    description: "Energy performance certificate penalty charge, dwelling or building ancillary to a dwelling, Scotland."
+    values:
+      2015-12-19:
+        value: 500
+        metadata:
+          reference:
+            - title: "Energy Performance of Buildings (Scotland) Regulations 2008 (SSI 2008/309) reg 17(4), as last amended by SSI 2015/386 from 19 December 2015"
+              href: https://www.legislation.gov.uk/ssi/2008/309/regulation/17
+    metadata:
+      unit: currency-GBP
+      label: "Energy performance certificate penalty charge, dwelling or building ancillary to a dwelling, Scotland"
+scotland_other:
+  description: "Energy performance certificate penalty charge, other building, Scotland: £1,000 (SSI 2008/309 reg 17(4)). Carried forward, not a forecast."
+  metadata:
+    label: "Energy performance certificate penalty charge, other building, Scotland"
+    fee:
+      shape: flat
+      total: firm_penalties_and_awards
+      payee: "Local authority"
+      nations: SCOTLAND
+      units:
+        input:
+          label: "Energy performance certificate penalty charge notices, other building, Scotland"
+          unit: notice
+  in_force:
+    description: Whether the model has a verified amount for this charge.
+    values:
+      2000-01-01: false
+      2015-12-19: true
+    metadata:
+      unit: bool
+      label: "Energy performance certificate penalty charge, other building, Scotland in force"
+  amount:
+    description: "Energy performance certificate penalty charge, other building, Scotland."
+    values:
+      2015-12-19:
+        value: 1000
+        metadata:
+          reference:
+            - title: "Energy Performance of Buildings (Scotland) Regulations 2008 (SSI 2008/309) reg 17(4), as last amended by SSI 2015/386 from 19 December 2015"
+              href: https://www.legislation.gov.uk/ssi/2008/309/regulation/17
+    metadata:
+      unit: currency-GBP
+      label: "Energy performance certificate penalty charge, other building, Scotland"
+northern_ireland_dwelling:
+  description: "Energy performance certificate penalty charge, dwelling, Northern Ireland: £200 (SR 2008/170 reg 35(1)(a)(i)). Dated from the day the revised text was read; earlier years read 0."
+  metadata:
+    label: "Energy performance certificate penalty charge, dwelling, Northern Ireland"
+    fee:
+      shape: flat
+      total: firm_penalties_and_awards
+      payee: "District council"
+      nations: NORTHERN_IRELAND
+      units:
+        input:
+          label: "Energy performance certificate penalty charge notices, dwelling, Northern Ireland"
+          unit: notice
+  in_force:
+    description: Whether the model has a verified amount for this charge.
+    values:
+      2000-01-01: false
+      2026-12-24: true
+    metadata:
+      unit: bool
+      label: "Energy performance certificate penalty charge, dwelling, Northern Ireland in force"
+  amount:
+    description: "Energy performance certificate penalty charge, dwelling, Northern Ireland."
+    values:
+      2026-12-24:
+        value: 200
+        metadata:
+          reference:
+            - title: "Energy Performance of Buildings (Certificates and Inspections) Regulations (Northern Ireland) 2008 (SR 2008/170) reg 35, revised text read 24 December 2026"
+              href: https://www.legislation.gov.uk/nisr/2008/170/regulation/35
+    metadata:
+      unit: currency-GBP
+      label: "Energy performance certificate penalty charge, dwelling, Northern Ireland"
+northern_ireland_non_dwelling_flat:
+  description: "Energy performance certificate penalty charge, building other than a dwelling in the case reg 35(2)(d) gives, Northern Ireland: £750 (SR 2008/170 reg 35(2)(d)). Dated from the day the revised text was read; earlier years read 0."
+  metadata:
+    label: "Energy performance certificate penalty charge, building other than a dwelling in the case reg 35(2)(d) gives, Northern Ireland"
+    fee:
+      shape: flat
+      total: firm_penalties_and_awards
+      payee: "District council"
+      nations: NORTHERN_IRELAND
+      units:
+        input:
+          label: "Energy performance certificate penalty charge notices, building other than a dwelling in the case reg 35(2)(d) gives, Northern Ireland"
+          unit: notice
+  in_force:
+    description: Whether the model has a verified amount for this charge.
+    values:
+      2000-01-01: false
+      2026-12-24: true
+    metadata:
+      unit: bool
+      label: "Energy performance certificate penalty charge, building other than a dwelling in the case reg 35(2)(d) gives, Northern Ireland in force"
+  amount:
+    description: "Energy performance certificate penalty charge, building other than a dwelling in the case reg 35(2)(d) gives, Northern Ireland."
+    values:
+      2026-12-24:
+        value: 750
+        metadata:
+          reference:
+            - title: "Energy Performance of Buildings (Certificates and Inspections) Regulations (Northern Ireland) 2008 (SR 2008/170) reg 35, revised text read 24 December 2026"
+              href: https://www.legislation.gov.uk/nisr/2008/170/regulation/35
+    metadata:
+      unit: currency-GBP
+      label: "Energy performance certificate penalty charge, building other than a dwelling in the case reg 35(2)(d) gives, Northern Ireland"

@@ -142,3 +142,69 @@ data_protection_fee:
         reference:
           - title: The Data Protection (Charges and Information) Regulations 2018 (SI 2018/480), reg 3(1)
             href: https://www.legislation.gov.uk/uksi/2018/480/regulation/3
+pecr_breach_notification_fixed_penalty_full:
+  description: "Fixed monetary penalty on a provider of public electronic communications services for not notifying a personal data breach: £1,000 (SI 2003/2426 reg 5C(2)). Dated from the day read; earlier years read 0. Carried forward, not a forecast."
+  metadata:
+    label: "PECR personal data breach notification fixed penalty"
+    fee:
+      shape: flat
+      total: firm_penalties_and_awards
+      payee: "Information Commission"
+      nations: UK
+      units:
+        input:
+          label: "PECR breach notification fixed penalties paid in full"
+          unit: notice
+  in_force:
+    description: Whether the model has a verified amount for this charge.
+    values:
+      2000-01-01: false
+      2026-12-24: true
+    metadata:
+      unit: bool
+      label: "PECR personal data breach notification fixed penalty in force"
+  amount:
+    description: "PECR personal data breach notification fixed penalty."
+    values:
+      2026-12-24:
+        value: 1000
+        metadata:
+          reference:
+            - title: "Privacy and Electronic Communications (EC Directive) Regulations 2003 (SI 2003/2426) reg 5C(2) and (5), revised text read 24 December 2026"
+              href: https://www.legislation.gov.uk/uksi/2003/2426/regulation/5C
+    metadata:
+      unit: currency-GBP
+      label: "PECR personal data breach notification fixed penalty"
+pecr_breach_notification_fixed_penalty_early:
+  description: "PECR personal data breach notification fixed penalty paid within 21 days of the notice of intent: £800 (SI 2003/2426 reg 5C(5)). Dated from the day read; earlier years read 0. Carried forward, not a forecast."
+  metadata:
+    label: "PECR personal data breach notification fixed penalty, paid early"
+    fee:
+      shape: flat
+      total: firm_penalties_and_awards
+      payee: "Information Commission"
+      nations: UK
+      units:
+        input:
+          label: "PECR breach notification fixed penalties paid early"
+          unit: notice
+  in_force:
+    description: Whether the model has a verified amount for this charge.
+    values:
+      2000-01-01: false
+      2026-12-24: true
+    metadata:
+      unit: bool
+      label: "PECR personal data breach notification fixed penalty, paid early in force"
+  amount:
+    description: "PECR personal data breach notification fixed penalty, paid early."
+    values:
+      2026-12-24:
+        value: 800
+        metadata:
+          reference:
+            - title: "Privacy and Electronic Communications (EC Directive) Regulations 2003 (SI 2003/2426) reg 5C(2) and (5), revised text read 24 December 2026"
+              href: https://www.legislation.gov.uk/uksi/2003/2426/regulation/5C
+    metadata:
+      unit: currency-GBP
+      label: "PECR personal data breach notification fixed penalty, paid early"

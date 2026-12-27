@@ -1,6 +1,6 @@
-description: "Penalties the Pensions Regulator charges employers that fail their automatic enrolment duties."
+description: "Penalties the Pensions Regulator charges employers that fail their automatic enrolment duties, and its fixed penalty for not complying with a notice."
 metadata:
-  label: "The Pensions Regulator (automatic enrolment penalties)"
+  label: "The Pensions Regulator (penalties)"
 # Great Britain: SI 2010/5 regs 12 and 13, from 1 July 2012. Northern Ireland: SR 2010/186
 # regs 12 and 13, from 1 October 2012, with the same amounts. The escalating penalty is a
 # daily rate set by the number of persons in the employer's PAYE scheme. The £200 daily
@@ -281,3 +281,36 @@ cdc_authorisation:
       reference:
         - title: "The Occupational Pension Schemes (Collective Money Purchase Schemes) Regulations 2022 (SI 2022/255), regulation 7"
           href: https://www.legislation.gov.uk/uksi/2022/255/regulation/7
+information_notice_fixed_penalty:
+  description: "Pensions Regulator fixed penalty notice under Pensions Act 2004 s.77A, such as for not complying with an information notice: £400 (Pensions Regulator (Information Notices and Penalties) Regulations 2021 (SI 2021/754) reg 5), in force 1 October 2021. Not coded: the escalating penalty of £500 a day rising by £500 to £10,000 a day from day 20 for a person other than an individual (reg 6), which needs each day count. Only the original text is published. Carried forward, not a forecast."
+  metadata:
+    label: "Pensions Regulator section 77A fixed penalty"
+    fee:
+      shape: flat
+      total: firm_penalties_and_awards
+      payee: "The Pensions Regulator"
+      nations: GB
+      units:
+        input:
+          label: "Pensions Regulator section 77A fixed penalty notices"
+          unit: notice
+  in_force:
+    description: Whether the model has a verified amount for this charge.
+    values:
+      2000-01-01: false
+      2021-10-01: true
+    metadata:
+      unit: bool
+      label: "Pensions Regulator section 77A fixed penalty in force"
+  amount:
+    description: "Pensions Regulator section 77A fixed penalty."
+    values:
+      2021-10-01:
+        value: 400
+        metadata:
+          reference:
+            - title: "SI 2021/754 regs 1 and 5"
+              href: https://www.legislation.gov.uk/uksi/2021/754/regulation/5
+    metadata:
+      unit: currency-GBP
+      label: "Pensions Regulator section 77A fixed penalty"

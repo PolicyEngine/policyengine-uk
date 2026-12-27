@@ -251,3 +251,39 @@
     firm_fee_units__dvsa_for_the_traffic_commissioners__psv_change: [3]
   output:
     firm_fee__dvsa_for_the_traffic_commissioners__psv_change: [0]
+
+- name: dvsa_for_the_traffic_commissioners.bus_service_registration, two units in 2027 at 60 each.
+  period: 2027
+  absolute_error_margin: 0.01
+  input:
+    firm_fee_units__dvsa_for_the_traffic_commissioners__bus_service_registration: [2]
+  output:
+    firm_fee__dvsa_for_the_traffic_commissioners__bus_service_registration: [120]
+
+- name: dvsa_for_the_traffic_commissioners.community_bus_service_registration, two units in 2027 at 13 each.
+  period: 2027
+  absolute_error_margin: 0.01
+  input:
+    firm_fee_units__dvsa_for_the_traffic_commissioners__community_bus_service_registration: [2]
+  output:
+    firm_fee__dvsa_for_the_traffic_commissioners__community_bus_service_registration: [26]
+
+- name: dvsa_for_the_traffic_commissioners, one of each industry-check row in force by 30 April 2026 goes into firm_statutory_fees.
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    firm_fee_units__dvsa_for_the_traffic_commissioners__bus_service_registration: [1]
+    firm_fee_units__dvsa_for_the_traffic_commissioners__community_bus_service_registration: [1]
+    firm_fee_units__companies_house__confirmation_statement: [0]
+  output:
+    firm_statutory_fees: [73]
+
+- name: dvsa_for_the_traffic_commissioners, the industry-check rows read 0 before their first verified amount (2024).
+  period: 2024
+  absolute_error_margin: 0.01
+  input:
+    firm_fee_units__dvsa_for_the_traffic_commissioners__bus_service_registration: [1]
+    firm_fee_units__dvsa_for_the_traffic_commissioners__community_bus_service_registration: [1]
+  output:
+    firm_fee__dvsa_for_the_traffic_commissioners__bus_service_registration: [0]
+    firm_fee__dvsa_for_the_traffic_commissioners__community_bus_service_registration: [0]

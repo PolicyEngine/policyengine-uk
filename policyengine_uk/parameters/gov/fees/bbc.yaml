@@ -3,7 +3,7 @@ metadata:
   label: "BBC"
 # 2026-27 licence fee, carried forward, not a forecast.
 tv_licence_colour:
-  description: "TV licence, colour, per business premises: £180.00. From 1 April 2026 (SI 2026/104). A CPI rise in April 2027 is announced but its amount is not set, so carried forward, not a forecast."
+  description: "TV licence, colour, per business premises: £180.00. From 1 April 2026 (SI 2026/104). Carried forward, not a forecast: the April 2027 rise announced earlier is reported to be cancelled (not read officially). The BBC Charter white paper of 16 December 2026 plans a £150 fee from January 2028 and gives no separate business figure; it is not coded."
   metadata:
     label: "TV licence, colour, per business premises"
     fee:
@@ -54,7 +54,7 @@ tv_licence_colour:
         - title: "GOV.UK, cost of TV licence fee set for 2026/27"
           href: https://www.gov.uk/government/news/cost-of-tv-licence-fee-set-for-202627
 tv_licence_black_and_white:
-  description: "TV licence, black and white, per business premises: £60.50. From 1 April 2026 (SI 2026/104). A CPI rise in April 2027 is announced but its amount is not set, so carried forward, not a forecast."
+  description: "TV licence, black and white, per business premises: £60.50. From 1 April 2026 (SI 2026/104). Carried forward, not a forecast: the April 2027 rise announced earlier is reported to be cancelled (not read officially). The BBC Charter white paper of 16 December 2026 plans a £150 fee from January 2028 and gives no separate business figure; it is not coded."
   metadata:
     label: "TV licence, black and white, per business premises"
     fee:
@@ -105,7 +105,7 @@ tv_licence_black_and_white:
         - title: "GOV.UK, cost of TV licence fee set for 2026/27"
           href: https://www.gov.uk/government/news/cost-of-tv-licence-fee-set-for-202627
 tv_licence_hotel_extra_units:
-  description: "TV licence, hotels and mobile units, each further 5 units: £180.00. From 1 April 2026 (SI 2026/104). A CPI rise in April 2027 is announced but its amount is not set, so carried forward, not a forecast."
+  description: "TV licence, hotels and mobile units, each further 5 units: £180.00. From 1 April 2026 (SI 2026/104). Carried forward, not a forecast: the April 2027 rise announced earlier is reported to be cancelled (not read officially). The BBC Charter white paper of 16 December 2026 plans a £150 fee from January 2028 and gives no separate business figure; it is not coded."
   metadata:
     label: "TV licence, hotels and mobile units, each further 5 units"
     fee:

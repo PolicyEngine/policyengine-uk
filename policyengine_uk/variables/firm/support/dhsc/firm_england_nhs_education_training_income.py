@@ -14,7 +14,8 @@ class firm_england_nhs_education_training_income(Variable):
         "is in firm_england_nhs_treatment_income. Revenue for a service "
         "sold to the state, not support: a term of the "
         "firm_public_service_income memo, which is in no total. Defaults to "
-        "0."
+        "0. Exclude the foundation trainee pharmacist grant, which is in "
+        "firm_foundation_trainee_pharmacist_grant_receipt."
     )
     definition_period = YEAR
     hidden_input = True

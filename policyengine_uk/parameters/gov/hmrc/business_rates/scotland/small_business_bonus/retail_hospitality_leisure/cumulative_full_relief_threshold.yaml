@@ -1,7 +1,8 @@
 description: Scotland provides 100% Small Business Bonus Scheme relief to each retail, hospitality or leisure property of a ratepayer whose rateable values add up to this amount or less.
-# Announced in the Scottish Budget 2027-28 from 1 April 2027, not yet law.
-# Taken to follow the single-property threshold, as the other bands do: a
-# model assumption until the regulations are made.
+# Announced in the Scottish Budget 2027-28 from 1 April 2027, not yet law. The
+# Budget states 100% relief for qualifying properties where the cumulative
+# rateable value is up to £18,000 (chapter 2, after Table 2.12), read 24
+# December 2026.
 values:
   2027-04-01: 18_000
 metadata:
