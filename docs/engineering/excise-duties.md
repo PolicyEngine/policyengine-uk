@@ -163,14 +163,22 @@ Supply one car for each person who keeps a car:
   certified figure for cars registered from March 2001. Enter true if the car
   never received an official figure. Schedule 1 paragraphs 1, 1A and 1GA then
   put both first licences and renewals on the general rate regardless of price.
-  Also enter true and supply engine size if the approval certificate identifies
-  a motor caravan first registered in the UK or abroad on or after 12 March
-  2020. Schedule 1 paragraph 1GA(1A) and (2A) excludes it from the modern
-  schedule even if the certificate gives a figure. For other cars with a
-  certified zero, leave this false and enter zero in `car_co2_emissions`.
-- `car_engine_size`, in cc, for cars first registered before 1 March 2001
-  and cars without a certified figure. In 2023/24 the general rate was £200
-  through 1,549 cc and £325 above it.
+  A zero-emission car is the exception from April 2025. [Finance Act 2025
+  section 71](https://www.legislation.gov.uk/ukpga/2025/8/section/71) counts its
+  missing figure as zero, so it pays by the emissions schedules like an electric
+  car with a certified zero. Enter `ELECTRIC` in `car_fuel_type` for such a car.
+  Until March 2025 an electric car without a figure was exempt at any price. If
+  the certificate gives a figure of zero, leave this input false and enter zero
+  in `car_co2_emissions`.
+- `car_is_motor_caravan` defaults to false. Enter true if the approval
+  certificate identifies the vehicle as a motor caravan, with or without a
+  figure. Schedule 1 paragraph 1GA(1A) and (2A) puts one first registered in the
+  UK or abroad on or after 12 March 2020 on the general rate, so supply its
+  engine size. An electric one pays the lower general rate from April 2025 (£230
+  in 2026/27). One registered earlier is charged like any other car.
+- `car_engine_size`, in cc, for cars first registered before 1 March 2001,
+  cars without a certified figure and motor caravans. In 2023/24 the general
+  rate was £200 through 1,549 cc and £325 above it.
 - `car_is_ved_exempt`, for an applicable exemption, including an eligible
   historic or disabled person's vehicle. The default is false.
   Under [Schedule 2 paragraph 1A](https://www.legislation.gov.uk/ukpga/1994/22/schedule/2/paragraph/1A),
@@ -185,15 +193,50 @@ Supply one car for each person who keeps a car:
   with the specified disability relief can disqualify it. Enter `NO` for
   full duty. Full exemptions still take priority.
   If omitted (`UNKNOWN`), full duty applies unless anyone in the household
-  has standard mobility. For that household each unanswered car keeps the
-  previous calculation. This gives zero before 2024/25 and thereafter ignores
-  the new certificate, taxi, automatic historic and certified-zero rules and
-  uses the ordinary first band for non-RDE2 diesel at zero emissions.
+  has, or may have, standard mobility. For that household each unanswered car
+  keeps the previous calculation. This gives zero before 2024/25 and thereafter
+  ignores the new certificate, motor caravan, taxi, automatic historic and
+  certified-zero rules and uses the ordinary first band for non-RDE2 diesel at
+  zero emissions. The table below says which award entries lead to it.
   The answer covers the whole year. Enter actual duty directly for changes
   during the year.
 - `car_is_qualifying_taxi`, for a taxi meeting the [2019 regulations](https://www.legislation.gov.uk/uksi/2019/1071).
   The default is false. From April 2019 qualification removes only the higher
   rate. The ordinary charge remains.
+
+An unanswered `car_ved_reduction` gets full duty or the previous calculation
+according to the award entries of everyone in the household. PIP and Adult
+Disability Payment are judged separately, on the amounts for the year. The
+mobility amount is the benefit's mobility component. What its total leaves after
+daily living counts as one too. The last two columns give the charge in 2026/27 on a 1,550 cc petrol car first registered in
+May 2022 without a certified figure. The law gives £375, or £187.50 for the one
+car that qualifies for the half rate.
+
+| Award entry for the year | Unanswered car | Charge |
+|---|---|---:|
+| None | Full duty | £375 |
+| `STANDARD` mobility category for this year, at any amount | Previous calculation | £200 |
+| `STANDARD` mobility category for an earlier year, not `ENHANCED` now | Previous calculation | £200 |
+| Mobility points at the standard level, not `ENHANCED` now | Previous calculation | £200 |
+| Mobility amount without a category, standard or enhanced | Previous calculation | £200 |
+| Total without its daily living part, even if it is all daily living | Previous calculation | £200 |
+| Daily living only, entered as such | Full duty | £375 |
+| Mobility amount or total of zero | Full duty | £375 |
+| `ENHANCED` category, no amount entered | Full duty | £375 |
+| `ENHANCED` category, mobility component within a tenth of the enhanced rate | Full duty | £375 |
+| `ENHANCED` category, total that leaves 52 weeks at the enhanced rate after daily living | Full duty | £375 |
+| `ENHANCED` category, any other mobility amount above zero | Previous calculation | £200 |
+| Total above zero but below its daily living part | Previous calculation | £200 |
+
+The `ENHANCED` category can be that of either benefit, since a PIP category stays
+after a transfer to Adult Disability Payment. A category also carries forward
+from earlier years. This is why the amounts for the year decide whether an
+`ENHANCED` category still holds. A total must match it to within £1, since the
+total may cover part of a year and its daily living part may be old too.
+
+A category entered for one person gives everyone else `NONE` for that year. This
+is why `NONE` doesn't cancel a person's points or their `STANDARD` category from
+an earlier year. If an award has ended, answer `NO`.
 
 Without a registration date the result is zero. `num_vehicles` and
 `owns_vehicle` do not create a taxable car, since they cannot identify its
