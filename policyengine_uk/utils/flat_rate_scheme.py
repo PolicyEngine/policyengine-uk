@@ -22,15 +22,14 @@ def meets_flat_rate_scheme_limits(firm, period, parameters, flat_rate_turnover):
     )
 
 
-def flat_rate_scheme_eligible_at(firm, period, flat_rate_turnover):
+def flat_rate_scheme_eligible_at(firm, period, parameters, flat_rate_turnover):
     """firm_flat_rate_scheme_eligible with another ``flat_rate_turnover``.
     A supplied value stands."""
     period = period_(period)
-    parameters = firm.simulation.tax_benefit_system.get_parameters_at_instant(
-        period.start
-    )
     return where(
         supplied_for_firms(firm, "firm_flat_rate_scheme_eligible", period),
         firm("firm_flat_rate_scheme_eligible", period),
-        meets_flat_rate_scheme_limits(firm, period, parameters, flat_rate_turnover),
+        meets_flat_rate_scheme_limits(
+            firm, period, parameters(period), flat_rate_turnover
+        ),
     )
