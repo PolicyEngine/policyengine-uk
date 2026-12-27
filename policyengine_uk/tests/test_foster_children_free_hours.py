@@ -383,6 +383,22 @@ def test_working_partner_with_a_listed_benefit(year, eligible):
     assert award(year, [unable, partner, three(year, FOSTERED)]) == [[0, 0, full]]
 
 
+def test_foster_parent_trading_loss_with_and_without_work():
+    # A loss alone does not show that work outside fostering continues.
+    children = [three(2026), three(2026, FOSTERED)]
+    loss = {"trading_loss": 500}
+    working = {**loss, "hours_worked": 300}
+    results = award(
+        2026,
+        [adult(0, FOSTER_PARENT, loss), *children],
+        [adult(0, FOSTER_PARENT, working), *children],
+        [adult(500, FOSTER_PARENT, working), *children],
+    )
+    assert results[0] == pytest.approx([0, 0, 0], abs=0.01)
+    for result in results[1:]:
+        assert result == pytest.approx([0, 3767.70, 3767.70], abs=0.01)
+
+
 def test_foster_parent_needs_outside_work():
     # Regs 16(1) and 17(1) are for employees and the self-employed.
     children = [three(2026), three(2026, FOSTERED)]
