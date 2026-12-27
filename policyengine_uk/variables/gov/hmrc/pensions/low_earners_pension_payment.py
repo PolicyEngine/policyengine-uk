@@ -91,6 +91,48 @@ INCOME_AND_TAX_TOTALS = (
 )
 
 
+# The allowance that the tax bill gave. An entry other than the model's own
+# figure can state a fact that no other input holds, such as no Personal
+# Allowance for a non-resident (ITA 2007 s. 56).
+ENTERED_ALLOWANCES = (
+    PERSONAL_ALLOWANCE,
+    ALLOWANCES,
+    "received_allowances_earned_income",
+)
+
+
+def choices(person, period):
+    """The choices at the actual income. An entered tax result hides what an
+    election costs, so make them again without any (a supplied choice stays)."""
+    if any(
+        is_supplied_input(person, name, period, value)
+        for name in TAX_RESULTS
+        if (value := person.simulation.get_array(name, period)) is not None
+    ):
+        values = person_variable_with_inputs(
+            person.simulation,
+            period,
+            {},
+            lambda people, period: [people(name, period) for name in CHOICES],
+            recalculate=TAX_RESULTS,
+        )
+        return dict(zip(CHOICES, values))
+    return {name: person(name, period) for name in CHOICES}
+
+
+def has_other_allowances(person, period):
+    """Whether someone's supplied allowances differ from the model's figure."""
+    other = np.zeros(person.count, dtype=bool)
+    for name in ENTERED_ALLOWANCES:
+        value = person(name, period)
+        if is_supplied_input(person, name, period, value):
+            own = person_variable_with_inputs(
+                person.simulation, period, {}, name, recalculate=TAX_RESULTS
+            )
+            other |= np.abs(value - own) > 1
+    return other
+
+
 def tax_reductions(person, period, excluded=()):
     """The Step 6 tax reductions other than those in ``excluded``."""
     parameters = person.simulation.tax_benefit_system.parameters
@@ -258,7 +300,7 @@ def payment_to(
     income_before_relief = person("net_income", period)
     gift = person("gift_aid_grossed_up", period)
     nil = np.zeros(person.count)
-    held = {name: person(name, period) for name in CHOICES}
+    held = choices(person, period)
     # What the contributor would have chosen without the relief.
     held_without_relief = dict(held)
     with household_subset(
@@ -456,6 +498,8 @@ class low_earners_pension_payment(Variable):
                 parameters(period).gov.hmrc.income_tax.adjusted_net_income_components,
             )
             may_be_paid = may_be_paid & (~supplied_zero | (income <= contributions))
+        if may_be_paid.any():
+            may_be_paid = may_be_paid & ~has_other_allowances(person, period)
         if not may_be_paid.any():
             return nil
         payment = nil
