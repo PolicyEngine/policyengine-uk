@@ -1,0 +1,14 @@
+description: The part of the year's means-tested Cost of Living Payments that rests on a benefit in the year's first Universal Credit assessment period, which still has last year's rates, so a small award may not have begun. The first payment of the 2022 Act, £326, needs an award for a period that ended between 26 April and 25 May 2022.
+metadata:
+  unit: currency-GBP
+  period: year
+  label: Cost-of-Living Payment decided in the first assessment period
+  reference:
+    - title: Social Security (Additional Payments) Act 2022, section 1(1)(a)
+      href: https://www.legislation.gov.uk/ukpga/2022/38/section/1
+    - title: Cost of Living Payments 2022 (DWP guidance)
+      href: https://www.gov.uk/guidance/cost-of-living-payment-2022
+values:
+  0001-01-01: 0
+  2022-04-06: 326
+  2023-04-06: 0
