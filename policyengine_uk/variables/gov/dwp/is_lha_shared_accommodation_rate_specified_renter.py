@@ -12,7 +12,9 @@ class is_lha_shared_accommodation_rate_specified_renter(Variable):
         "The Universal Credit specified-renter conditions (UC Regs 2013 Sch 4 "
         "paras 27 and 28): a single person, or a member of a couple claiming "
         "as a single person (reg. 3(3)), who is under the shared "
-        "accommodation age threshold and not excepted by a disability benefit "
+        "accommodation age threshold and not excepted as a care leaver aged 18 "
+        "to 24, or to 21 before 31 May 2021 (para 29(2), read from "
+        "is_care_leaver), by a disability benefit "
         "(para 29(5); armed forces independence payment counts as attendance "
         "allowance, reg. 2) or as a foster parent or adopter (para 29(9A)); "
         "not responsible for a child or qualifying young person; and with no "
@@ -31,6 +33,7 @@ class is_lha_shared_accommodation_rate_specified_renter(Variable):
         "https://www.legislation.gov.uk/uksi/2013/376/schedule/4/paragraph/9",
         "https://www.legislation.gov.uk/uksi/2013/376/regulation/2",
         "https://www.legislation.gov.uk/uksi/2013/376/regulation/3",
+        "https://www.legislation.gov.uk/nisr/2016/216/schedule/4/paragraph/28",
     )
 
     def formula(benunit, period, parameters):
@@ -47,12 +50,23 @@ class is_lha_shared_accommodation_rate_specified_renter(Variable):
         other_member = other_member_of_single_claim(person, period)
         renter = person("is_uc_assessed_claimant", period) & ~other_member
         renter_age = benunit.max(where(renter, person("age", period), -np.inf))
+        # UC Sch 4 para 29(2) (Northern Ireland: SR 2016/216 Sch 4 para 28(2)):
+        # "E is at least 18 but under 25 years old and was a care leaver
+        # (within the meaning of regulation 8) before reaching the age of 18".
+        care_leaver = p.care_leaver_exception
+        age = person("age", period)
+        excepted_care_leaver = benunit.any(
+            renter
+            & person("is_care_leaver", period)
+            & (age >= care_leaver.universal_credit_minimum_age)
+            & (age < care_leaver.universal_credit_age_limit)
+        )
         # UC Sch 4 para 29(5): a renter under 35 receiving
         # attendance allowance (which includes armed forces independence
         # payment, reg 2), DLA or CDP care at the middle or highest rate, or
-        # PIP or ADP daily living is excepted. Other para 29 exceptions (care
-        # leavers, hostel residents, MAPPA, domestic abuse, modern slavery)
-        # are not observed.
+        # PIP or ADP daily living is excepted. Other para 29 exceptions
+        # (hostel residents, MAPPA, domestic abuse, modern slavery) are not
+        # observed.
         excepted_disabled_renter = benunit.any(
             renter
             & (add(person, period, p.shared_accommodation_exception_benefits) > 0)
@@ -73,6 +87,7 @@ class is_lha_shared_accommodation_rate_specified_renter(Variable):
                 period,
             )
             & ~benunit("lha_renter_has_non_dependant", period)
+            & ~excepted_care_leaver
             & ~excepted_disabled_renter
             & ~excepted_foster_parent
         )
