@@ -12,4 +12,4 @@ class best_start_pregnancy_weeks(Variable):
     entity = Person
     definition_period = YEAR
     unit = "week"
-    reference = "https://www.legislation.gov.uk/ssi/2018/370/schedule/2/paragraph/2"
+    reference = "https://www.legislation.gov.uk/ssi/2018/370/schedule/2/paragraph/1"
