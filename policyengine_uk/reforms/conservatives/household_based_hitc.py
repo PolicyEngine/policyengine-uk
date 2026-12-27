@@ -1,10 +1,30 @@
 from policyengine_uk.model_api import *
 from policyengine_uk.utils.rank_members import rank_members
-from policyengine_uk.utils.reform_roles import reform_roles
+from policyengine_uk.utils.reform_roles import entered
 from policyengine_uk.utils.child_benefit import (
     child_benefit_charge_percentage,
     round_down_to_pounds,
 )
+
+
+def charge_members(person, period):
+    """Resolve roles per family, including after blank flags reload as False."""
+    members = ~person("is_hbai_dependent_child", period)
+    name = "is_claimant_or_partner"
+    identified = person("is_parent", period)
+    if entered(person, "is_benunit_head", period):
+        identified = identified | person("is_benunit_head", period)
+    if identified.any():
+        # A different family may have supplied claimant flags, suppressing
+        # the normal inference from this family's parent or head flags.
+        system = person.simulation.tax_benefit_system
+        infer = system.variables[name].get_formula(period)
+        inferred = infer(person, period, system.parameters)
+        members = where(person.benunit.any(identified), inferred, members)
+    if entered(person, name, period):
+        marked = person(name, period)
+        members = where(person.benunit.any(marked), marked, members)
+    return members
 
 
 class CB_HITC(Variable):
@@ -15,15 +35,16 @@ class CB_HITC(Variable):
     reference = "https://www.legislation.gov.uk/ukpga/2003/1/part/10/chapter/8"
     unit = GBP
     documentation = (
-        "The proposed joint charge uses only the claimant and partner in "
-        "the benefit unit. The higher earner of those two pays the charge."
+        "The proposed joint charge uses the claimant and partner, or all "
+        "members who are not dependent children if the family supplied no "
+        "roles. The highest earner among those counted pays the charge."
     )
 
     def formula(person, period, parameters):
         CB_received = person.benunit("child_benefit", period)
         hitc = parameters(period).gov.hmrc.income_tax.charges.CB_HITC
         personal_income = person("adjusted_net_income", period)
-        adults, _ = reform_roles(person, period)
+        adults = charge_members(person, period)
         income = person.benunit.sum(where(adults, personal_income, 0))
         # Keep the ordinary tie-breaks, but rank only the liable adults.
         rank = rank_members(
