@@ -126,7 +126,11 @@ def test_forecast_steps_use_current_rpi_forecast():
 
 @pytest.mark.parametrize(
     "fuel, full_rate, published",
-    [("lpg", "0.3161", "0.3305"), ("natural_gas", "0.2470", "0.2582")],
+    [
+        ("lpg", "0.3161", "0.3305"),
+        ("natural_gas", "0.2470", "0.2582"),
+        ("rebated_gas_oil", "0.1114", "0.1165"),
+    ],
 )
 def test_road_fuel_gases_get_the_same_rpi_uprating(fuel, full_rate, published):
     """LPG and natural gas take the proportionate cut to 1 July 2027 (Budget
@@ -135,7 +139,9 @@ def test_road_fuel_gases_get_the_same_rpi_uprating(fuel, full_rate, published):
     each 1 April from 2028. HM Treasury publishes the 1 July 2027 rates
     (Overview of Tax Legislation and Rates, Annex A), and the schedule uses
     them: LPG's matches the uprating, and natural gas's 25.82p falls a
-    hundredth of a penny short of the uprating's 25.83p."""
+    hundredth of a penny short of the uprating's 25.83p. Red diesel, cut by
+    its own order (SI 2026/555), returns to its 11.14p full rate with the same
+    uprating, 11.65p, and follows the same April steps."""
     parameters = raw_parameters()
     rpi = parameters.gov.economic_assumptions.yoy_growth.obr.rpi
     schedule = getattr(parameters.gov.hmrc.fuel_duty, fuel)

@@ -225,6 +225,38 @@ def test_dataset_labour_incidence_sums_to_the_change_total():
     assert (incidence * HOUSEHOLD_WEIGHTS).sum() == pytest.approx(285_000)
 
 
+LABOUR_REFORM = {
+    **CT_REFORM,
+    "gov.contrib.policyengine.firm_incidence.capital": {"2020-01-01.2035-12-31": 0},
+    "gov.contrib.policyengine.firm_incidence.labour": {"2020-01-01.2035-12-31": 1},
+}
+
+
+def test_part_of_the_uk_carrying_uk_employment_income_keeps_its_labour_share():
+    """The second household alone, taken from data that carries the UK total
+    of employment income (14,000,000), still bears 3/700 of the 285,000
+    change; without the total it would take all of it: 285,000 / 200 =
+    1,425 per household."""
+    from policyengine_uk.utils.uk_totals import EMPLOYMENT_INCOME_TOTAL, add_uk_totals
+
+    carrying = add_uk_totals(dataset())
+    assert carrying.household[EMPLOYMENT_INCOME_TOTAL].tolist() == [14_000_000] * 2
+    part = carrying.copy()
+    part.household = part.household[part.household.household_id == 2]
+    part.person = part.person[part.person.person_household_id == 2]
+    part.benunit = part.benunit[part.benunit.benunit_id == 2]
+    incidence = Microsimulation(dataset=part, reform=LABOUR_REFORM).calculate(
+        "firm_tax_incidence", YEAR
+    )
+    assert np.asarray(incidence) == pytest.approx([3 * 285_000 / 700])
+    uncarried = part.copy()
+    uncarried.household = uncarried.household.drop(columns=EMPLOYMENT_INCOME_TOTAL)
+    incidence = Microsimulation(dataset=uncarried, reform=LABOUR_REFORM).calculate(
+        "firm_tax_incidence", YEAR
+    )
+    assert np.asarray(incidence) == pytest.approx([285_000 / 200])
+
+
 def test_dataset_without_a_reform_has_no_change():
     """A UK simulation built without a reform has a clone of itself as its
     baseline, so the change is 0."""

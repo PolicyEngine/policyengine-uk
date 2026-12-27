@@ -38,7 +38,7 @@ jobs:
     runs-on: ubuntu-latest
     permissions:
       contents: read
-    timeout-minutes: 45
+    timeout-minutes: 60
     steps:
       - name: Checkout repo
         uses: actions/checkout@v6
@@ -52,26 +52,6 @@ jobs:
           python -c "import importlib.metadata as m; print('policyengine-core', m.version('policyengine-core'))"
       - name: Smoke-import
         run: python -c "import policyengine_uk; print('import OK')"
-      - name: Python tests
-        run: >-
-          pytest -n 4
-          policyengine_uk/tests/test_firm_entity.py
-          policyengine_uk/tests/test_firm_incidence.py
-          policyengine_uk/tests/test_firm_regression_gate.py
-          policyengine_uk/tests/test_firm_yaml_blocks.py
-          policyengine_uk/tests/test_entity_ids.py
-          policyengine_uk/tests/test_subsample.py
-          policyengine_uk/tests/test_input_dataframe_export.py
-          policyengine_uk/tests/test_dataframe_dataset.py
-          policyengine_uk/tests/test_supplied_inputs.py
-          policyengine_uk/tests/test_measurement_branches.py
-          policyengine_uk/tests/test_firm_additional_rules.py
-          policyengine_uk/tests/test_firm_microsimulation.py
-          policyengine_uk/tests/test_firm_docs_examples.py
-          policyengine_uk/tests/test_firm_microcosm_contract.py
-          policyengine_uk/tests/test_fiscal_year_parameters.py
-          policyengine_uk/tests/test_dated_reform_routes.py
-          policyengine_uk/tests/test_excise_schedules.py
       - name: Firm YAML tests
         run: >-
           policyengine-core test -c policyengine_uk
@@ -91,3 +71,25 @@ jobs:
           policyengine_uk/tests/policy/baseline/gov/hmrc/residential_property_developer_tax
           policyengine_uk/tests/policy/baseline/gov/hmrc/soft_drinks_industry_levy
           policyengine_uk/tests/policy/baseline/gov/hmrc/vat/firm
+      - name: Python tests
+        # Runs even if the YAML step fails, so both report.
+        if: ${{ !cancelled() }}
+        run: >-
+          pytest -n 4
+          policyengine_uk/tests/test_firm_entity.py
+          policyengine_uk/tests/test_firm_incidence.py
+          policyengine_uk/tests/test_firm_regression_gate.py
+          policyengine_uk/tests/test_firm_yaml_blocks.py
+          policyengine_uk/tests/test_entity_ids.py
+          policyengine_uk/tests/test_subsample.py
+          policyengine_uk/tests/test_input_dataframe_export.py
+          policyengine_uk/tests/test_dataframe_dataset.py
+          policyengine_uk/tests/test_supplied_inputs.py
+          policyengine_uk/tests/test_measurement_branches.py
+          policyengine_uk/tests/test_firm_additional_rules.py
+          policyengine_uk/tests/test_firm_microsimulation.py
+          policyengine_uk/tests/test_firm_docs_examples.py
+          policyengine_uk/tests/test_firm_microcosm_contract.py
+          policyengine_uk/tests/test_fiscal_year_parameters.py
+          policyengine_uk/tests/test_dated_reform_routes.py
+          policyengine_uk/tests/test_excise_schedules.py
