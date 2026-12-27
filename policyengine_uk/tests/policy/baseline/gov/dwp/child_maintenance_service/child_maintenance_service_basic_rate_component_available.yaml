@@ -1,0 +1,328 @@
+# Supported basic-component availability, not CMS eligibility or a nil award.
+# Booleans and sentinel readbacks are exact: no monetary error margin.
+
+- name: "Case 1, all assessment facts default to unknown and confirmation is false."
+  period: 2026
+  input:
+    age: 35
+    country: "ENGLAND"
+  output:
+    child_maintenance_service_basic_rate_assessment_confirmed: false
+    child_maintenance_service_assessed_gross_weekly_income: -1
+    child_maintenance_service_qualifying_children: -1
+    child_maintenance_service_relevant_other_children: -1
+    child_maintenance_service_basic_rate_component_available: false
+
+- name: "Case 2, confirmation is not inferred from complete numeric facts."
+  period: 2026
+  input:
+    child_maintenance_service_assessed_gross_weekly_income: 600
+    child_maintenance_service_qualifying_children: 2
+    child_maintenance_service_relevant_other_children: 0
+    country: "ENGLAND"
+  output:
+    child_maintenance_service_basic_rate_assessment_confirmed: false
+    child_maintenance_service_basic_rate_component_available: false
+
+- name: "Case 3, explicit refusal to confirm keeps the component unavailable."
+  period: 2026
+  input:
+    child_maintenance_service_basic_rate_assessment_confirmed: false
+    child_maintenance_service_assessed_gross_weekly_income: 600
+    child_maintenance_service_qualifying_children: 2
+    child_maintenance_service_relevant_other_children: 0
+    country: "ENGLAND"
+  output:
+    child_maintenance_service_basic_rate_component_available: false
+
+- name: "Case 4, missing income remains the unknown sentinel."
+  period: 2026
+  input:
+    child_maintenance_service_basic_rate_assessment_confirmed: true
+    child_maintenance_service_qualifying_children: 2
+    child_maintenance_service_relevant_other_children: 0
+    country: "ENGLAND"
+  output:
+    child_maintenance_service_assessed_gross_weekly_income: -1
+    child_maintenance_service_basic_rate_component_available: false
+
+- name: "Case 5, explicit unknown income is unavailable."
+  period: 2026
+  input:
+    child_maintenance_service_basic_rate_assessment_confirmed: true
+    child_maintenance_service_assessed_gross_weekly_income: -1
+    child_maintenance_service_qualifying_children: 2
+    child_maintenance_service_relevant_other_children: 0
+    country: "ENGLAND"
+  output:
+    child_maintenance_service_assessed_gross_weekly_income: -1
+    child_maintenance_service_basic_rate_component_available: false
+
+- name: "Case 6, missing qualifying count remains the unknown sentinel."
+  period: 2026
+  input:
+    child_maintenance_service_basic_rate_assessment_confirmed: true
+    child_maintenance_service_assessed_gross_weekly_income: 600
+    child_maintenance_service_relevant_other_children: 0
+    country: "ENGLAND"
+  output:
+    child_maintenance_service_qualifying_children: -1
+    child_maintenance_service_basic_rate_component_available: false
+
+- name: "Case 7, explicit unknown qualifying count is unavailable."
+  period: 2026
+  input:
+    child_maintenance_service_basic_rate_assessment_confirmed: true
+    child_maintenance_service_assessed_gross_weekly_income: 600
+    child_maintenance_service_qualifying_children: -1
+    child_maintenance_service_relevant_other_children: 0
+    country: "ENGLAND"
+  output:
+    child_maintenance_service_qualifying_children: -1
+    child_maintenance_service_basic_rate_component_available: false
+
+- name: "Case 8, missing other-child count remains the unknown sentinel."
+  period: 2026
+  input:
+    child_maintenance_service_basic_rate_assessment_confirmed: true
+    child_maintenance_service_assessed_gross_weekly_income: 600
+    child_maintenance_service_qualifying_children: 2
+    country: "ENGLAND"
+  output:
+    child_maintenance_service_relevant_other_children: -1
+    child_maintenance_service_basic_rate_component_available: false
+
+- name: "Case 9, explicit unknown other-child count is unavailable."
+  period: 2026
+  input:
+    child_maintenance_service_basic_rate_assessment_confirmed: true
+    child_maintenance_service_assessed_gross_weekly_income: 600
+    child_maintenance_service_qualifying_children: 2
+    child_maintenance_service_relevant_other_children: -1
+    country: "ENGLAND"
+  output:
+    child_maintenance_service_relevant_other_children: -1
+    child_maintenance_service_basic_rate_component_available: false
+
+- name: "Case 10, explicit zero income is known but outside the basic domain."
+  period: 2026
+  input:
+    child_maintenance_service_basic_rate_assessment_confirmed: true
+    child_maintenance_service_assessed_gross_weekly_income: 0
+    child_maintenance_service_qualifying_children: 2
+    child_maintenance_service_relevant_other_children: 0
+    country: "ENGLAND"
+  output:
+    child_maintenance_service_assessed_gross_weekly_income: 0
+    child_maintenance_service_basic_rate_component_available: false
+
+- name: "Case 11, explicit zero qualifying children is known but outside the domain."
+  period: 2026
+  input:
+    child_maintenance_service_basic_rate_assessment_confirmed: true
+    child_maintenance_service_assessed_gross_weekly_income: 600
+    child_maintenance_service_qualifying_children: 0
+    child_maintenance_service_relevant_other_children: 0
+    country: "ENGLAND"
+  output:
+    child_maintenance_service_qualifying_children: 0
+    child_maintenance_service_basic_rate_component_available: false
+
+- name: "Case 12, explicit zero other children permits an available component."
+  period: 2026
+  input:
+    child_maintenance_service_basic_rate_assessment_confirmed: true
+    child_maintenance_service_assessed_gross_weekly_income: 600
+    child_maintenance_service_qualifying_children: 2
+    child_maintenance_service_relevant_other_children: 0
+    country: "ENGLAND"
+  output:
+    child_maintenance_service_relevant_other_children: 0
+    child_maintenance_service_basic_rate_component_available: true
+
+- name: "Case 13, income just below the basic threshold is unsupported."
+  period: 2026
+  input:
+    child_maintenance_service_basic_rate_assessment_confirmed: true
+    child_maintenance_service_assessed_gross_weekly_income: 199.99
+    child_maintenance_service_qualifying_children: 2
+    child_maintenance_service_relevant_other_children: 0
+    country: "ENGLAND"
+  output:
+    child_maintenance_service_basic_rate_component_available: false
+
+- name: "Case 14, the basic threshold is tested before the other-child deduction."
+  period: 2026
+  input:
+    child_maintenance_service_basic_rate_assessment_confirmed: true
+    child_maintenance_service_assessed_gross_weekly_income: 200
+    child_maintenance_service_qualifying_children: 1
+    child_maintenance_service_relevant_other_children: 1
+    country: "ENGLAND"
+  output:
+    child_maintenance_service_basic_rate_component_available: true
+
+- name: "Case 15, negative income is unsupported."
+  period: 2026
+  input:
+    child_maintenance_service_basic_rate_assessment_confirmed: true
+    child_maintenance_service_assessed_gross_weekly_income: -2
+    child_maintenance_service_qualifying_children: 2
+    child_maintenance_service_relevant_other_children: 0
+    country: "ENGLAND"
+  output:
+    child_maintenance_service_basic_rate_component_available: false
+
+- name: "Case 16, negative qualifying count is unsupported."
+  period: 2026
+  input:
+    child_maintenance_service_basic_rate_assessment_confirmed: true
+    child_maintenance_service_assessed_gross_weekly_income: 600
+    child_maintenance_service_qualifying_children: -2
+    child_maintenance_service_relevant_other_children: 0
+    country: "ENGLAND"
+  output:
+    child_maintenance_service_basic_rate_component_available: false
+
+- name: "Case 17, negative other-child count is unsupported."
+  period: 2026
+  input:
+    child_maintenance_service_basic_rate_assessment_confirmed: true
+    child_maintenance_service_assessed_gross_weekly_income: 600
+    child_maintenance_service_qualifying_children: 2
+    child_maintenance_service_relevant_other_children: -2
+    country: "ENGLAND"
+  output:
+    child_maintenance_service_basic_rate_component_available: false
+
+- name: "Case 18, non-finite income is unsupported."
+  period: 2026
+  input:
+    child_maintenance_service_basic_rate_assessment_confirmed: true
+    child_maintenance_service_assessed_gross_weekly_income: .inf
+    child_maintenance_service_qualifying_children: 2
+    child_maintenance_service_relevant_other_children: 0
+    country: "ENGLAND"
+  output:
+    child_maintenance_service_basic_rate_component_available: false
+
+- name: "Case 20, the country scope is explicit for ENGLAND."
+  period: 2026
+  input:
+    child_maintenance_service_basic_rate_assessment_confirmed: true
+    child_maintenance_service_assessed_gross_weekly_income: 600
+    child_maintenance_service_qualifying_children: 2
+    child_maintenance_service_relevant_other_children: 0
+    country: "ENGLAND"
+  output:
+    child_maintenance_service_basic_rate_component_available: true
+
+- name: "Case 21, the country scope is explicit for WALES."
+  period: 2026
+  input:
+    child_maintenance_service_basic_rate_assessment_confirmed: true
+    child_maintenance_service_assessed_gross_weekly_income: 600
+    child_maintenance_service_qualifying_children: 2
+    child_maintenance_service_relevant_other_children: 0
+    country: "WALES"
+  output:
+    child_maintenance_service_basic_rate_component_available: true
+
+- name: "Case 22, the country scope is explicit for SCOTLAND."
+  period: 2026
+  input:
+    child_maintenance_service_basic_rate_assessment_confirmed: true
+    child_maintenance_service_assessed_gross_weekly_income: 600
+    child_maintenance_service_qualifying_children: 2
+    child_maintenance_service_relevant_other_children: 0
+    country: "SCOTLAND"
+  output:
+    child_maintenance_service_basic_rate_component_available: true
+
+- name: "Case 23, the country scope is explicit for NORTHERN_IRELAND."
+  period: 2026
+  input:
+    child_maintenance_service_basic_rate_assessment_confirmed: true
+    child_maintenance_service_assessed_gross_weekly_income: 600
+    child_maintenance_service_qualifying_children: 2
+    child_maintenance_service_relevant_other_children: 0
+    country: "NORTHERN_IRELAND"
+  output:
+    child_maintenance_service_basic_rate_component_available: false
+
+- name: "Case 24, the country scope is explicit for UNKNOWN."
+  period: 2026
+  input:
+    child_maintenance_service_basic_rate_assessment_confirmed: true
+    child_maintenance_service_assessed_gross_weekly_income: 600
+    child_maintenance_service_qualifying_children: 2
+    child_maintenance_service_relevant_other_children: 0
+    country: "UNKNOWN"
+  output:
+    child_maintenance_service_basic_rate_component_available: false
+
+# The law predates 2026; this is the model support boundary, not legal commencement.
+- name: "Case 25, 2025 is outside verified software snapshots."
+  period: 2025
+  input:
+    child_maintenance_service_basic_rate_assessment_confirmed: true
+    child_maintenance_service_assessed_gross_weekly_income: 600
+    child_maintenance_service_qualifying_children: 2
+    child_maintenance_service_relevant_other_children: 0
+    country: "ENGLAND"
+  output:
+    child_maintenance_service_basic_rate_component_available: false
+
+# No statutory programme end is asserted by this software support test.
+- name: "Case 26, 2027 is outside verified software snapshots."
+  period: 2027
+  input:
+    child_maintenance_service_basic_rate_assessment_confirmed: true
+    child_maintenance_service_assessed_gross_weekly_income: 600
+    child_maintenance_service_qualifying_children: 2
+    child_maintenance_service_relevant_other_children: 0
+    country: "ENGLAND"
+  output:
+    child_maintenance_service_basic_rate_component_available: false
+
+- name: "Case 27, assessment facts supplied for 2025 do not carry into 2026."
+  period: 2026
+  input:
+    child_maintenance_service_basic_rate_assessment_confirmed: {"2025": true}
+    child_maintenance_service_assessed_gross_weekly_income: {"2025": 600}
+    child_maintenance_service_qualifying_children: {"2025": 2}
+    child_maintenance_service_relevant_other_children: {"2025": 0}
+    country: "ENGLAND"
+  output:
+    child_maintenance_service_basic_rate_assessment_confirmed: false
+    child_maintenance_service_assessed_gross_weekly_income: -1
+    child_maintenance_service_qualifying_children: -1
+    child_maintenance_service_relevant_other_children: -1
+    child_maintenance_service_basic_rate_component_available: false
+
+- name: "Case 28, assessment facts supplied for 2026 reset in 2027."
+  period: 2027
+  input:
+    child_maintenance_service_basic_rate_assessment_confirmed: {"2026": true}
+    child_maintenance_service_assessed_gross_weekly_income: {"2026": 600}
+    child_maintenance_service_qualifying_children: {"2026": 2}
+    child_maintenance_service_relevant_other_children: {"2026": 0}
+    country: "ENGLAND"
+  output:
+    child_maintenance_service_basic_rate_assessment_confirmed: false
+    child_maintenance_service_assessed_gross_weekly_income: -1
+    child_maintenance_service_qualifying_children: -1
+    child_maintenance_service_relevant_other_children: -1
+    child_maintenance_service_basic_rate_component_available: false
+
+# Infinity reaches the availability formula; NaN is rejected by Core on input.
+- name: "Case 29, negative infinity is outside the supported income domain."
+  period: 2026
+  input:
+    child_maintenance_service_basic_rate_assessment_confirmed: true
+    child_maintenance_service_assessed_gross_weekly_income: -.inf
+    child_maintenance_service_qualifying_children: 2
+    child_maintenance_service_relevant_other_children: 0
+    country: "ENGLAND"
+  output:
+    child_maintenance_service_basic_rate_component_available: false

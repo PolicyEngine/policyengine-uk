@@ -1,0 +1,78 @@
+description: >-
+  Verified current-instrument coverage for working-age Housing Benefit hospital
+  severe disability premium assessments. These dates bound the verified rule,
+  not its first introduction. Before the covered instrument the HB-specific
+  working-age extension retains the earlier shared baseline. Pre-2015 annual
+  queries keep their January snapshot; later years use the model's 30 April
+  sampling. The initial false entries identify the uncovered period of 2006,
+  not a finding about predecessor law.
+great_britain:
+  ordinary:
+    description: >-
+      Ordinary couple-only hospital limbs in SI 2006/213 Schedule 3 paragraph
+      14(5)(a) and (b), within the current instrument's verified coverage.
+    values:
+      2006-01-01: false
+      2006-03-06: true
+    metadata:
+      label: Great Britain ordinary HB hospital rule coverage
+      unit: bool
+      period: year
+      reference:
+        - title: The Housing Benefit Regulations 2006, regulation 1
+          href: https://www.legislation.gov.uk/uksi/2006/213/regulation/1/made
+        - title: The Housing Benefit Regulations 2006, Schedule 3 paragraph 14
+          href: https://www.legislation.gov.uk/uksi/2006/213/schedule/3/paragraph/14
+  modern_disability:
+    description: >-
+      Earliest covered modern disability hospital head, PIP, inserted by
+      SI 2013/388 Schedule paragraph 36(6)(c)(v). The original 2013 but-for-hospital
+      condition applies before the extra cessation wording inserted in April
+      2014. A true composite fact must establish the active covered benefit head
+      and lawful hospital condition for its jurisdiction and year. This leaf
+      cannot identify or backdate ADP, PADP or Scottish Adult DLA.
+    values:
+      2006-01-01: false
+      2013-04-08: true
+    metadata:
+      label: Great Britain modern-disability HB hospital rule coverage
+      unit: bool
+      period: year
+      reference:
+        - title: The Personal Independence Payment (Supplementary Provisions and Consequential Amendments) Regulations 2013, Schedule paragraph 36
+          href: https://www.legislation.gov.uk/uksi/2013/388/schedule/paragraph/36/made
+        - title: The Housing Benefit (Miscellaneous Amendments) Regulations 2014, regulation 3
+          href: https://www.legislation.gov.uk/uksi/2014/213/regulation/3/made
+northern_ireland:
+  ordinary:
+    description: >-
+      Ordinary couple-only hospital limbs in SR 2006/405 Schedule 4 paragraph
+      14(5)(a) and (b), within the current instrument's verified coverage.
+    values:
+      2006-01-01: false
+      2006-11-20: true
+    metadata:
+      label: Northern Ireland ordinary HB hospital rule coverage
+      unit: bool
+      period: year
+      reference:
+        - title: The Housing Benefit Regulations (Northern Ireland) 2006, regulation 1
+          href: https://www.legislation.gov.uk/nisr/2006/405/regulation/1/made
+        - title: The Housing Benefit Regulations (Northern Ireland) 2006, Schedule 4 paragraph 14
+          href: https://www.legislation.gov.uk/nisr/2006/405/schedule/4/paragraph/14
+  modern_disability:
+    description: >-
+      Earliest covered modern disability hospital head, PIP. A true composite
+      fact must identify an active head and the lawful hospital condition for
+      Northern Ireland at the assessed year. No later head or conditional UC
+      carer commencement is inferred from this earliest-head bound.
+    values:
+      2006-01-01: false
+      2016-06-20: true
+    metadata:
+      label: Northern Ireland modern-disability HB hospital rule coverage
+      unit: bool
+      period: year
+      reference:
+        - title: The Housing Benefit Regulations (Northern Ireland) 2006, Schedule 4 paragraph 14
+          href: https://www.legislation.gov.uk/nisr/2006/405/schedule/4/paragraph/14

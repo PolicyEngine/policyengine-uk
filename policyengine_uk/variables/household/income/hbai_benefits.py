@@ -19,6 +19,10 @@ class hbai_benefits(Variable):
         "universal_credit",
         "working_tax_credit",
         "child_tax_credit",
+        # State-cash inclusion follows DWP's general HBAI income definition;
+        # payment-specific survey imputation and weekly allocation are not verified.
+        # https://www.gov.uk/government/statistics/households-below-average-income-for-financial-years-ending-1995-to-2022/households-below-average-income-series-quality-and-methodology-information-report-fye-2022#income-definition
+        "tax_credit_covid_support_payment",
         "attendance_allowance",
         "afcs",
         "bsp",
@@ -39,6 +43,7 @@ class hbai_benefits(Variable):
         "statutory_paternity_pay",
         "ssmg",
         "cost_of_living_support_payment",
+        "northern_ireland_energy_payment",
         "winter_fuel_allowance",
         "pawhp",
         "tax_free_childcare",
@@ -53,4 +58,6 @@ class hbai_benefits(Variable):
         "best_start_foods",
         "carer_support_payment",
         "scottish_carer_supplement",
+        "armed_forces_independence_payment",
+        "northern_ireland_benefit_cap_payment",
     ]

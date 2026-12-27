@@ -1,0 +1,38 @@
+description: >
+  Capital above which the Merton Council Tax Support scheme treats a
+  working-age applicant without Universal Credit as having tariff income.
+  The council sets this in paragraph 72 of its scheme rules for 2013-14,
+  2014-15, 2015-16, 2020-21, 2021-22, 2022-23, 2023-24, 2025-26 and 2026-27,
+  and lists its 2023 rules as its 2024-25 scheme. The model cites no scheme
+  text for 2016-17 to 2019-20: it carries the rule across those years because
+  the council's report on its 2020/21 scheme says it kept the same scheme
+  each year.
+values:
+  2013-04-01: 6_000
+metadata:
+  unit: currency-GBP
+  period: year
+  label: Merton Council Tax Support tariff income threshold
+  reference:
+    - title: Council Tax Reduction Scheme L B Merton April 2013 (archived copy), para. 72
+      href: https://web.archive.org/web/20150530202253id_/http://www.merton.gov.uk/council_tax_reduction_scheme_l_b_merton_april_2013_with_uprated_amounts_final_310113-2.pdf
+    - title: Council Tax Reduction Scheme L B Merton April 2014 (archived copy), para. 72
+      href: https://web.archive.org/web/20150530203929id_/http://www.merton.gov.uk/council_tax_reduction_scheme_l_b_merton_april_2014_with_uprated_amounts_final_280114.pdf
+    - title: Council Tax Reduction Scheme L B Merton April 2015 (archived copy), para. 72
+      href: https://web.archive.org/web/20150530203354id_/http://www.merton.gov.uk/council_tax_reduction_scheme_l_b_merton_april_2015_with_uprated_amounts_final_280115.pdf
+    - title: Council report on the Council Tax Support Scheme 2020/21, 5 February 2020 (archived copy), para. 2.4 (same scheme each year from 2014/15 to 2019/20)
+      href: https://web.archive.org/web/20200928082644id_/https://democracy.merton.gov.uk/documents/s30950/Council%20Tax%20Support%20Sceme%20202021.pdf
+    - title: Council Tax Reduction Scheme L B Merton 2020-21, para. 72
+      href: https://www.merton.gov.uk/system/files?file=council20tax20reduction20scheme20l20b20merton20final20formatting20numbers202020-21.pdf
+    - title: Council Tax Reduction Scheme L B Merton 2021-22, para. 72
+      href: https://www.merton.gov.uk/system/files?file=council20tax20reduction20scheme20l20b20merton202021-2220final.pdf
+    - title: Council Tax Reduction Scheme L B Merton 2022-2023 final (archived copy), para. 72
+      href: https://web.archive.org/web/20260117195021id_/https://www.merton.gov.uk/system/files/Council%20Tax%20Reduction%20Scheme%20L%20B%20Merton%202022-2023%20final.pdf
+    - title: The London Borough of Merton Local Council Tax Support Scheme Rules 2023, para. 72
+      href: https://www.merton.gov.uk/system/files/Council%20Tax%20Reduction%20Scheme%20L%20B%20Merton%202023-24_0.pdf
+    - title: Merton Council page listing the 2023 rules as the 2024-25 Council Tax Support Scheme (archived copy, 2 December 2024)
+      href: https://web.archive.org/web/20241202085102id_/https://www.merton.gov.uk/council-tax-benefits-and-housing/benefits/housing-benefit-and-council-tax-support/council-tax-support/council-tax-support-scheme-consultations-and-official-text
+    - title: The London Borough of Merton Local Council Tax Support Scheme Rules 2025, para. 72
+      href: https://www.merton.gov.uk/sites/default/files/2025-03/Council%20Tax%20Reduction%20Scheme%20L%20B%20Merton%202025-26.pdf
+    - title: The London Borough of Merton Local Council Tax Support Scheme Rules 2026, para. 72
+      href: https://www.merton.gov.uk/sites/default/files/2026-03/Council%20Tax%20Reduction%20Scheme%20L%20B%20Merton%202026-27.pdf

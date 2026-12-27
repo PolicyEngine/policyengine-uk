@@ -5,6 +5,7 @@ from policyengine_uk.utils.capital_valuation import exact_amount, round_to_penny
 from policyengine_uk.utils.supplied_inputs import replaces_definition
 from policyengine_uk.variables.gov.dwp.universal_credit.childcare_element.uc_childcare_element import (
     uc_childcare_element,
+    uc_childcare_element_by_assessment_period,
 )
 from policyengine_uk.variables.gov.dwp.universal_credit.childcare_element.uc_maximum_childcare_element_amount import (
     uc_maximum_childcare_element_amount,
@@ -18,8 +19,9 @@ from policyengine_uk.variables.gov.local_authorities.council_tax_reduction.confi
 )
 
 
-def _annual_uc_element(benunit, period, parameters):
-    """The Universal Credit childcare element, in float64.
+def _uc_elements(benunit, period, parameters):
+    """The Universal Credit childcare element in float64: a yearly amount for
+    each of the year's twelve assessment periods, whose limits can differ.
 
     Core stores the element as float32, which can fall just below the amount
     that gives a weekly half penny. Where the model's own formulas give the
@@ -30,7 +32,7 @@ def _annual_uc_element(benunit, period, parameters):
         return exact_amount(benunit(variable.__name__, period))
 
     if replaces_definition(benunit, uc_childcare_element, period):
-        return stored(uc_childcare_element)
+        return [stored(uc_childcare_element)] * MONTHS_IN_YEAR
     if replaces_definition(benunit, uc_maximum_childcare_element_amount, period):
         maximum = stored(uc_maximum_childcare_element_amount)
     else:
@@ -39,11 +41,35 @@ def _annual_uc_element(benunit, period, parameters):
         )
     p = parameters(period).gov.dwp.universal_credit.elements.childcare
     expenses = max_(exact_amount(benunit.members("childcare_expenses", period)), 0)
-    element = min_(maximum, benunit.sum(expenses) * p.coverage_rate)
-    return where(benunit("uc_childcare_element_claimed", period), element, 0)
+    elements = uc_childcare_element_by_assessment_period(
+        benunit, period, parameters, maximum, benunit.sum(expenses) * p.coverage_rate
+    )
+    claimed = benunit("uc_childcare_element_claimed", period)
+    return [where(claimed, element, 0) for element in elements]
 
 
-def _uc_deduction(weekly_charges, weekly_cap, year):
+def _weekly_charges(elements, year, first, end, share_covered):
+    """Weekly charges behind the elements of the periods that end in the dates.
+
+    Reg 78(3): the element divided by the share of costs it covers and by 52,
+    to the nearest penny. The model rounds half a penny up. An interval in
+    which no period ends takes the year's average.
+    """
+    ends = [date(year, month, 5) for month in range(5, 13)]
+    ends += [date(year + 1, month, 5) for month in range(1, 4)]
+    # The last period ends on 5 April, after Scotland's financial year.
+    ends.append(date(year + 1, 3, 31))
+    within = [
+        element for element, day in zip(elements, ends) if first <= day < end
+    ] or elements
+    if all(np.array_equal(element, within[0]) for element in within):
+        element = within[0]
+    else:
+        element = sum(within) / len(within)
+    return round_to_penny(element / share_covered / WEEKS_IN_YEAR, round_down=False)
+
+
+def _uc_deduction(elements, share_covered, weekly_cap, year):
     """Spread costs uniformly over Scotland's financial year (SSI 2021/249 reg 2)."""
     start = date(year, 4, 1)
     end = date(year + 1, 4, 1)
@@ -56,6 +82,7 @@ def _uc_deduction(weekly_charges, weekly_cap, year):
         # Core uses 0000-01-01 for an open start. Clamp it before parsing.
         first = date.fromisoformat(max(start.isoformat(), rate.instant_str))
         share = (end - first) / duration
+        weekly_charges = _weekly_charges(elements, year, first, end, share_covered)
         deduction += min_(weekly_charges, rate.value) * share
         if first == start:
             break
@@ -73,9 +100,25 @@ class council_tax_reduction_working_age_childcare_deduction(Variable):
         "the formula deducts the charges, up to a weekly maximum, where a "
         "lone parent, or both members of a couple, work 16 hours or more a "
         "week (remunerative work). Wales deducts "
-        "them from earnings after the earnings disregards (never below zero); "
+        "them first from earnings after the earnings disregards, then from "
+        "the applicant family's counted Working Tax Credit and Child Tax "
+        "Credit, never reducing those amounts below zero or reducing other "
+        "income. "
         "Scotland deducts them from earnings plus unearned income "
-        "(council_tax_reduction_working_age_applicable_income). A Scottish "
+        "(council_tax_reduction_working_age_applicable_income). From "
+        "April 2022 there is no separate tax credit limb under regulations "
+        "38(2)(d) and (3), or 42(2)(c) and (3), because that income base "
+        "already includes Working Tax Credit and Child Tax Credit. "
+        "The model does not separately implement the pre-April 2022 "
+        "Scottish low-earnings tax-credit deduction in SSI 2012/303 "
+        "regulation 27(1)(c) and (2) (#2937). Where earnings are below the "
+        "lower of relevant childcare charges and the applicable maximum "
+        "deduction, and the applicant or partner receives Working Tax "
+        "Credit or Child Tax Credit, those provisions deduct charges from "
+        "earnings plus the appropriate credit, subject to the family "
+        "maximum. The model applies its post-April 2022 Scottish "
+        "income-base treatment to earlier years. "
+        "A Scottish "
         "applicant with Universal Credit deducts the Universal Credit "
         "childcare costs element grossed up to the full cost. The calculation "
         "rounds weekly charges to the nearest penny, halves up, before "
@@ -94,10 +137,13 @@ class council_tax_reduction_working_age_childcare_deduction(Variable):
     definition_period = YEAR
     unit = GBP
     reference = (
+        "https://www.legislation.gov.uk/ssi/2012/303/regulation/27/2022-03-31",
+        "https://www.legislation.gov.uk/ssi/2012/303/regulation/28/2022-03-31",
         "https://www.legislation.gov.uk/ssi/2021/249/regulation/38",
         "https://www.legislation.gov.uk/ssi/2021/249/regulation/42",
         "https://www.legislation.gov.uk/ssi/2021/249/regulation/77",
         "https://www.legislation.gov.uk/ssi/2021/249/regulation/78",
+        "https://www.legislation.gov.uk/wsi/2012/3144/schedule/6/paragraph/20/made",
         "https://www.legislation.gov.uk/wsi/2013/3029/schedule/6/paragraph/20",
         "https://www.legislation.gov.uk/wsi/2013/3029/schedule/6/paragraph/21",
     )
@@ -145,31 +191,34 @@ class council_tax_reduction_working_age_childcare_deduction(Variable):
                 wales.childcare.maximum_one_child,
             ),
         )
+        # Scotland, from 1 April 2022: the model applies the reg 38(4)
+        # maximum to the whole ordinary reg 38(2)(c) deduction. Although
+        # (4) names (2)(d), that head borrows "deducting" from (c), and
+        # (3)(a) retains a (c) cross-reference. This reading keeps the
+        # whole-deduction cap in SSI 2012/303 reg 27(1)(c) and (3).
         legacy = where(
             (children > 0) & all_claimants_in_work,
             min_(charges, weekly_cap * WEEKS_IN_YEAR),
             0,
         )
-        # Reg 78(3): the element divided by the share of costs it covers and
-        # by 52, to the nearest penny. The model rounds half a penny up.
-        weekly_uc_charges = round_to_penny(
-            _annual_uc_element(benunit, period, parameters)
-            / scot.childcare.universal_credit_costs_covered
-            / WEEKS_IN_YEAR,
-            round_down=False,
-        )
+        elements = _uc_elements(benunit, period, parameters)
+        share_covered = scot.childcare.universal_credit_costs_covered
         ctr = parameters.gov.local_authorities.scotland.council_tax_reduction
         caps = ctr.working_age.childcare
         year = period.start.year
         scotland_uc = where(
             two_or_more,
             _uc_deduction(
-                weekly_uc_charges,
+                elements,
+                share_covered,
                 caps.universal_credit_maximum_two_or_more_children,
                 year,
             ),
             _uc_deduction(
-                weekly_uc_charges, caps.universal_credit_maximum_one_child, year
+                elements,
+                share_covered,
+                caps.universal_credit_maximum_one_child,
+                year,
             ),
         )
         deduction = where(

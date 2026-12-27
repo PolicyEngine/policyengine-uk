@@ -11,6 +11,16 @@ from policyengine_uk.model_api import MONTH, set_input_dispatch_by_period
 # £10 trillion. Larger amounts count as this, so sums fit in 64 bits.
 MOST_PENCE = 10**15
 
+# The Secretary of State's published determinations keep the £2,500 threshold
+# for claims for a period beginning by 31 March 2027. The earliest of them on
+# GOV.UK was made in March 2021, so the window opens in April 2021.
+FIRST_CLAIM_MONTH = (2021, 4)
+LAST_CLAIM_MONTH = (2027, 3)
+# The taper fell on 24 November 2021 for assessment periods ending on or after
+# that date (SI 2021/1283 reg. 1(2)). Claims in these two months use November,
+# which taper_rate would read on 1 November, before the change.
+TAPER_CHANGE_CLAIM_MONTHS = ((2021, 11), (2021, 12))
+
 
 def is_reclaim_month(period):
     """Only whole calendar months in the supported new-claim window."""
@@ -19,7 +29,8 @@ def is_reclaim_month(period):
         period.unit == MONTH
         and period.size == 1
         and period.start.day == 1
-        and (2022, 4) <= month < (2023, 4)
+        and FIRST_CLAIM_MONTH <= month <= LAST_CLAIM_MONTH
+        and month not in TAPER_CHANGE_CLAIM_MONTHS
     )
 
 

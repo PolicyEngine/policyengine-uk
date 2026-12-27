@@ -9,8 +9,8 @@
 # award the claim has ended, so for a claimant or partner the UC qualifying
 # young person test (SI 2014/1230 reg. 28) follows those three limbs. For a
 # dependant it doesn't: a parent's claim leaves the dependant's own award.
-# The model ends no Working Tax Credit, Income Support or income-based JSA
-# award on the claim, so the predicate follows no claim limb for them.
+# A claim also ends the claimant or partner Working Tax Credit award;
+# Income Support and income-based JSA remain outside that claim limb.
 #
 # would_claim_uc decides the claim here. A case without a claim also sets
 # would_claim_uc_at_legacy_closure false, so the family claims nothing when
@@ -24,7 +24,8 @@
 #   SINGLE_YOUNG £311.68 a month in 2024-25 and £338.58 in 2026-27;
 #   COUPLE_OLD £617.60 in 2024-25; the child amount for a child born after
 #   5 April 2017 £287.92 in 2024-25 (elements/child/amount.yaml).
-#   Child Tax Credit child element £3,455 a year in 2024-25
+#   Child Tax Credit child element £3,455 a year in 2024-25,
+#   which is £9.47 a day or £3,456.55
 #   (tax_credits/child_tax_credit/elements/child_element.yaml).
 
 - name: An 18-year-old claimant's own income-related ESA report leaves them a qualifying young person once they claim Universal Credit.
@@ -182,7 +183,7 @@
 - name: An 18-year-old lone parent's own Child Tax Credit report excludes them while they don't claim Universal Credit.
   # Tax credits pay in 2024 and the claimant doesn't claim Universal Credit,
   # so the model pays Child Tax Credit for the child born after 5 April 2017:
-  # the child element of 3,455, with no family element and no income to taper
+  # the child element of 3,456.55, with no family element and no income to taper
   # it.
   period: 2024
   absolute_error_margin: 0.01
@@ -208,7 +209,7 @@
         tenure_type: OWNED_OUTRIGHT
   output:
     is_CTC_eligible: true
-    child_tax_credit: 3_455
+    child_tax_credit: 3_456.55
     is_qualifying_young_person_for_universal_credit: [false, false]
     universal_credit: 0
 
@@ -250,7 +251,7 @@
 
 - name: An 18-year-old claimant whose partner reports the couple's Child Tax Credit isn't a qualifying young person while the couple doesn't claim Universal Credit.
   # Tax credits pay in 2024 and the couple doesn't claim Universal Credit, so
-  # the model pays the couple's Child Tax Credit (child element 3,455) and the
+  # the model pays the couple's Child Tax Credit (child element 3,456.55) and the
   # claimant shares the joint award.
   period: 2024
   absolute_error_margin: 0.01
@@ -279,19 +280,14 @@
         tenure_type: OWNED_OUTRIGHT
   output:
     is_CTC_eligible: true
-    child_tax_credit: 3_455
+    child_tax_credit: 3_456.55
     is_qualifying_young_person_for_universal_credit: [false, false, false]
     universal_credit: 0
 
-- name: An 18-year-old lone parent's own Working Tax Credit report excludes them though they claim Universal Credit.
-  # Tax credits pay in 2024. The model ends Working Tax Credit when the
-  # family's legacy awards close, but not on its Universal Credit claim
-  # (is_WTC_eligible reads legacy_benefits_closed, not
-  # claims_universal_credit). The claimant works 16 hours a week and looks
-  # after a child, so they meet the model's lone parent hours test (16 hours
-  # from age 16), and the model keeps their award beside the claim. The
-  # predicate follows no claim limb for Working Tax Credit, so the
-  # claimant's own report still excludes them.
+- name: An 18-year-old lone parent's own Working Tax Credit report leaves them qualifying once they claim Universal Credit.
+  # SI 2014/1230 reg 8(2) ends their WTC before the actual or hypothetical
+  # UC start, so regulation 28 no longer excludes the 18-year-old. Their
+  # one-year-old child remains outside regulation 5's age definition.
   period: 2024
   input:
     people:
@@ -315,9 +311,10 @@
         tenure_type: OWNED_OUTRIGHT
   output:
     claims_universal_credit: true
-    is_WTC_eligible: true
+    is_WTC_eligible: false
+    working_tax_credit: 0
     is_qualifying_young_person_under_universal_credit_regulation_5: [true, false]
-    is_qualifying_young_person_for_universal_credit: [false, false]
+    is_qualifying_young_person_for_universal_credit: [true, false]
 
 - name: An 18-year-old partner's own Housing Benefit report excludes them while their mixed-age couple keeps the Pension Credit route.
   # A claimant aged 75 who reports Pension Credit and an 18-year-old partner

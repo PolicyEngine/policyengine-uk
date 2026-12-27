@@ -1,0 +1,11 @@
+description: HMRC opened Tax-Free Childcare to disabled children, and to any other child living in the same household, on this day.
+metadata:
+  unit: date
+  period: year
+  label: Tax-Free Childcare start date for disabled children
+  documentation: The date is written as a YYYYMMDD number.
+  reference:
+    - title: The Childcare Payments Act 2014 (Commencement No. 3 and Transitional Provisions) Regulations 2017 - regulation 2(1)(b)
+      href: https://www.legislation.gov.uk/uksi/2017/578/made
+values:
+  2015-01-01: 20170421

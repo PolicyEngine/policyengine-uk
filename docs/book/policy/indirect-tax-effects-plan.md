@@ -60,14 +60,18 @@ source.
   `alcohol_and_tobacco_consumption`, `transport_consumption` and so on).
   VAT reads `consumption` (through `full_rate_vat_consumption` and
   `reduced_rate_vat_consumption`), so it picks up the change.
+  VAT on domestic electricity and gas (`domestic_energy_vat`) reads
+  `electricity_consumption` and `gas_consumption` instead, so the factor
+  needs to be applied to those too.
 - The duties do not read those categories. Fuel duty reads
   `petrol_litres` and `diesel_litres`, which divide the `petrol_spending`
   and `diesel_spending` inputs by pump prices, and the `lpg_kg` and
   `natural_gas_kg` inputs. Alcohol duty reads the
   `*_litres` inputs under `variables/input/consumption/alcohol/`, and
   tobacco duty reads `cigarettes_per_week` and the `*_grams_per_week`
-  inputs under `variables/input/consumption/tobacco/`. The same factor
-  needs to be applied to those spending and quantity inputs.
+  inputs under `variables/input/consumption/tobacco/`. The gambling duties
+  read the inputs under `variables/input/consumption/gambling/`. The same
+  factor needs to be applied to those spending and quantity inputs.
 
 ### Phase 2: heterogeneity by category
 
@@ -129,8 +133,8 @@ Recommendation: route (2). The dataset-side variable becomes
   more VAT). Today the variable spreads the amount set by the
   `consumer_incident_tax_change` parameter (in £bn) over households in
   proportion to their consumption, so in a `policyengine_uk` simulation
-  with positive weighted consumption its weighted aggregate equals that
-  amount whatever the reform does to income.
+  of a whole dataset with positive weighted consumption its weighted
+  aggregate equals that amount whatever the reform does to income.
 - A reform that raises NI should produce a *negative* aggregate.
 - The aggregate should track elasticity × (sum of net income change × VAT-equivalent rate)
   to within a small tolerance.

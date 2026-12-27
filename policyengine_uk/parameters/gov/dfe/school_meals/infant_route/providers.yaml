@@ -1,0 +1,45 @@
+description: Provider categories covered by England's enumerated infant-year-group statutory free-school-lunch route.
+metadata:
+  unit: bool
+  period: month
+  label: Infant free-school-lunch route provider coverage
+  breakdown: school_meals_provider_type
+  reference:
+    - title: Education Act 1996, section 512ZB(4A)-(4C)
+      href: https://www.legislation.gov.uk/ukpga/1996/56/section/512ZB
+    - title: Education Act 1996, section 512B
+      href: https://www.legislation.gov.uk/ukpga/1996/56/section/512B
+    - title: Children and Families Act 2014, section 106
+      href: https://www.legislation.gov.uk/ukpga/2014/6/section/106/enacted
+    - title: Children and Families Act 2014 (Commencement No. 2) Order 2014, article 7(d)
+      href: https://www.legislation.gov.uk/uksi/2014/889/article/7
+    - title: Children's Wellbeing and Schools Act 2026, section 31(1)
+      href: https://www.legislation.gov.uk/ukpga/2026/21/section/31
+    - title: Children's Wellbeing and Schools Act 2026, section 78(2)(c)
+      href: https://www.legislation.gov.uk/ukpga/2026/21/section/78
+MAINTAINED_SCHOOL:
+  0001-01-01: false
+  2014-09-01: true
+PUPIL_REFERRAL_UNIT:
+  0001-01-01: false
+  2014-09-01: true
+ACADEMY_SCHOOL:
+  0001-01-01: false
+  2014-09-01: true
+ALTERNATIVE_PROVISION_ACADEMY:
+  0001-01-01: false
+  2014-09-01: true
+CITY_TECHNOLOGY_COLLEGE:
+  0001-01-01: false
+  2026-06-29: true
+CITY_COLLEGE_FOR_TECHNOLOGY_OF_ARTS:
+  0001-01-01: false
+  2026-06-29: true
+MAINTAINED_NURSERY_SCHOOL:
+  0001-01-01: false
+SIXTEEN_TO_NINETEEN_ACADEMY:
+  0001-01-01: false
+OTHER:
+  0001-01-01: false
+UNKNOWN:
+  0001-01-01: false

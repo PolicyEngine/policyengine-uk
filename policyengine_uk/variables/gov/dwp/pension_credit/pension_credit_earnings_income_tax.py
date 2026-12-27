@@ -1,5 +1,9 @@
 from policyengine_uk.model_api import *
 from policyengine_uk.utils.income_tax import supplied_tax_input
+from policyengine_uk.utils.compared_choices import (
+    COUNTERFACTUAL,
+    keep_compared_choice,
+)
 from policyengine_uk.utils.pension_credit import employed_earnings_sources
 
 DECISION = (
@@ -114,8 +118,33 @@ def person_variable_with_inputs_zeroed(
     return person_variable_with_inputs(simulation, period, inputs, output)
 
 
+def without_unpaid_payroll_giving(simulation, period, inputs):
+    """Remove the Payroll Giving donation of anyone the inputs leave without pay.
+
+    An employer withholds the donation from pay (ITEPA 2003 s. 713), so it
+    goes when every source of employed earnings goes. Left in place, it would
+    come off other income, such as a company car benefit. Inputs that leave
+    out a source of employed earnings, or set the donation, stay as they are.
+    """
+    sources = employed_earnings_sources(
+        simulation.tax_benefit_system.parameters, period
+    )
+    if "payroll_giving" in inputs or not set(sources) <= set(inputs):
+        return inputs
+    donations = simulation.populations["person"]("payroll_giving", period)
+    if not donations.any():
+        return inputs
+    unpaid = np.logical_and.reduce([inputs[source] == 0 for source in sources])
+    return {**inputs, "payroll_giving": where(unpaid, 0, donations)}
+
+
 def person_variable_with_inputs(simulation, period, inputs, output, *, recalculate=()):
-    """Evaluate a person variable or function on a branch with replaced inputs."""
+    """Evaluate a person variable or function on a branch with replaced inputs.
+
+    Inputs that remove all of a person's employed earnings also remove their
+    Payroll Giving donation.
+    """
+    inputs = without_unpaid_payroll_giving(simulation, period, inputs)
     # Core uses the branch name in filenames when it spills arrays to disk.
     name = "means_test_adjusted_inputs"
     # Reusing an ancestor's name can hide a nearer override of the same input.
@@ -123,6 +152,7 @@ def person_variable_with_inputs(simulation, period, inputs, output, *, recalcula
     while name in simulation.branches or name in visible:
         name += "_"
     branch = simulation.get_branch(name)
+    setattr(branch, COUNTERFACTUAL, True)
     try:
         # Keep supplied inputs except the tax results the caller needs to
         # recalculate at the branch's income inputs.
@@ -131,6 +161,7 @@ def person_variable_with_inputs(simulation, period, inputs, output, *, recalcula
         # Credit can read while pricing a property allowance election.
         if PRE_CHARGE_TAX in recalculate:
             recalculate = (*recalculate, NO_WAGES, NO_EARNINGS)
+            keep_compared_choice(branch, "uses_property_allowance")
         for variable in recalculate:
             branch.delete_arrays(variable, period)
         people = branch.populations["person"]

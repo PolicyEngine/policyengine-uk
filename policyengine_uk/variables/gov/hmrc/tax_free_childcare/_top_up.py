@@ -13,13 +13,21 @@ UNIVERSAL_CREDIT_AWARDS = ("universal_credit", "universal_credit_pre_benefit_cap
 def meets_tax_free_childcare_family_conditions(benunit, period):
     """The conditions of tax_free_childcare_eligible other than the
     disqualifying programmes and the UK connection: a qualifying child,
-    every parent within the income limits and the work condition."""
+    the applicant and any partner within the income limits and the work
+    condition.
+
+    The income conditions apply to the applicant and any partner:
+    https://www.legislation.gov.uk/ukpga/2014/28/section/3
+    https://www.legislation.gov.uk/ukpga/2014/28/section/10
+    https://www.legislation.gov.uk/uksi/2015/448/regulation/3
+    https://www.legislation.gov.uk/uksi/2015/448/regulation/15
+    """
     has_qualifying_child = benunit.any(
         benunit.members("tax_free_childcare_qualifying_child", period),
     )
     meets_income_condition = benunit.all(
         benunit.members("tax_free_childcare_meets_income_requirements", period)
-        | ~benunit.members("is_parent", period)
+        | ~benunit.members("is_claimant_or_partner", period)
     )
     work_eligible = benunit("tax_free_childcare_work_condition", period)
     return np.logical_and.reduce(
@@ -53,8 +61,17 @@ def tax_free_childcare_top_up(person, period, parameters, eligible_periods):
         max_(eligible_periods, 0),
         tax_free_childcare.declaration_periods_per_year,
     )
+    # Of that, the share of the year in which the scheme is open to this child:
+    # it opened by date of birth in 2017-18, and closes in the September after
+    # the 11th birthday (16th if disabled). A child with no such day qualifies
+    # only if a caller says so, by supplying the age or qualifying child flag,
+    # and then has the whole year.
+    share_of_year = person("tax_free_childcare_child_share_of_year", period)
+    share_of_year = where(is_qualifying_child & (share_of_year == 0), 1, share_of_year)
     eligible_fraction = (
-        eligible_periods / tax_free_childcare.declaration_periods_per_year
+        eligible_periods
+        / tax_free_childcare.declaration_periods_per_year
+        * share_of_year
     )
 
     # The top-up is p.rate of the *total* paid to the provider, household and

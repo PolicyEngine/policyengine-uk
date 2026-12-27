@@ -23,7 +23,7 @@ class part_2_capital_income(Variable):
         "Report separate payment disregards "
         "in part_2_capital_income_disregarded. A dataset needs records that "
         "identify Part 2 receipts and value the capital. The tag defaults to nil. "
-        "On their general pensioner routes, GB Housing Benefit and pensioner "
+        "On their general pensioner routes, Housing Benefit and pensioner "
         "Council Tax Reduction apply the £10,000 rule to tagged non-retirement "
         "annuity receipts. This reads Schedule 5 paragraph 24 and its "
         "equivalents as reaching income under head (d). DWP guidance leaves "

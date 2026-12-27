@@ -1,6 +1,11 @@
 description: Social Security Scotland credits this amount each eligible week of pregnancy and at the lower child rate under Best Start Foods.
 values:
   0001-01-01: 0
+  # The model reads each tax year's value on 30 April. The scheme began on 12
+  # August 2019 (start_date), so the 2019-20 value covers the weeks from then.
+  2019-04-06: 4.25
+  2021-08-01: 4.5
+  2023-04-03: 4.95
   2024-04-01: 5.3
   2025-04-01: 5.4
   2026-04-01: 5.6
@@ -22,3 +27,5 @@ metadata:
       href: https://www.legislation.gov.uk/ssi/2019/193/regulation/13
     - title: Scottish Government social security uprating for 2026-27
       href: https://www.gov.scot/publications/social-security-assistance-scotland-up-rating-inflation-2026-27/pages/7/
+    - title: The Welfare Foods (Best Start Foods) (Scotland) Amendment Regulations 2021, regulation 4
+      href: https://www.legislation.gov.uk/ssi/2021/221/regulation/4/made

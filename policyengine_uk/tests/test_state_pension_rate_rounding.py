@@ -9,7 +9,12 @@ the same way (Budget 2026 policy costings, Annex A, page 114). The model
 projects each year after the last published rate from the year before
 (``create_rate_projection``).
 
-Invariants, for both rates:
+Category D uses the same rounding convention: the proposed DWP 2027-28
+table states £115.05, from £110.75 x 1.039 = £115.06925. Section 150A of
+the Social Security Administration Act 1992 includes Category D in the
+earnings review and permits rounding. The 2027 rate remains a projection.
+
+Invariants, for all three rates:
 
 1. Published rates are untouched: every stated rate is the parameter file's.
 2. Grid: every projected rate is a whole number of 5p.
@@ -65,6 +70,7 @@ TRIPLE_LOCK_INDEX = "gov.economic_assumptions.indices.triple_lock"
 RATES = {
     "new": f"{STATE_PENSION}.new_state_pension.amount",
     "basic": f"{STATE_PENSION}.basic_state_pension.amount",
+    "category_d": f"{STATE_PENSION}.category_d.amount",
 }
 LAST_PUBLISHED = 2026
 # The projection runs to the last year of the triple lock index, which ends
@@ -162,6 +168,10 @@ def test_each_projected_year_is_the_year_before_uprated_to_the_nearest_5p(scheme
         # £259.25), then x 1.025 = £265.68.
         ("new", [250.70, 259.20, 265.70]),
         ("basic", [192.10, 198.65, 203.60]),
+        # DWP proposed 2027-28 State Pension table: Category C/D £115.05.
+        # Then the stored forecast gives 115.05 * 1.034 = 118.9617,
+        # rounded to 118.95; 118.95 * 1.025 = 121.92375 -> 121.90.
+        ("category_d", [115.05, 118.95, 121.90]),
     ],
 )
 def test_rates_on_the_october_2026_forecast(scheme, expected):
@@ -303,8 +313,7 @@ def test_without_rounding_the_projection_is_the_unrounded_uprating():
         level = weekly(parameters, path, LAST_PUBLISHED)
         for year in PROJECTED:
             level *= 1 + triple_lock(parameters, year)
-            # Each year's product is kept to £0.000001.
-            assert weekly(parameters, path, year) == pytest.approx(level, abs=1e-5)
+            assert weekly(parameters, path, year) == pytest.approx(level, abs=1e-8)
 
 
 # 7. A changed triple lock rate or index moves the projection.
@@ -356,14 +365,15 @@ def test_a_half_rounds_up_and_the_index_keeps_its_precision():
     assert round_weekly_rate(Decimal("273.725"), 0.05) == 273.75
 
 
-def test_a_rate_a_reform_states_is_kept():
+@pytest.mark.parametrize("scheme", RATES)
+def test_a_rate_a_reform_states_is_kept(scheme):
     """A reform that states the full rate for one year keeps it, and the
     years after return to prior law's rounded path, as dated reforms fill
     gaps from prior law."""
-    reformed = ROUTES["reform-dict"]({RATES["new"]: {"2028": 300}})
+    reformed = ROUTES["reform-dict"]({RATES[scheme]: {"2028": 300}})
     parameters = reformed.tax_benefit_system.parameters
-    rates = [weekly(parameters, RATES["new"], y) for y in range(2027, 2031)]
-    prior = [weekly(system.parameters, RATES["new"], y) for y in range(2027, 2031)]
+    rates = [weekly(parameters, RATES[scheme], y) for y in range(2027, 2031)]
+    prior = [weekly(system.parameters, RATES[scheme], y) for y in range(2027, 2031)]
     assert rates == [prior[0], 300, prior[2], prior[3]]
     assert all(on_grid(rate) for rate in prior)
 

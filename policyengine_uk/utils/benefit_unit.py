@@ -47,7 +47,7 @@ def add_for_members(benunit, period, variables, members, exact=False):
     return total
 
 
-def has_sixteen_year_old_dependant(benunit, period):
+def has_sixteen_year_old_dependant(benunit, period, excluded=False):
     """Whether a member aged 16 who is not the claimant or partner is present.
 
     Such a member is a dependant for part of the year under either scheme,
@@ -62,11 +62,16 @@ def has_sixteen_year_old_dependant(benunit, period):
     Benefit cap exceptions read the model's Child Benefit qualifying young
     person, which counts a 16-year-old for the year too, whatever their
     education (Child Benefit (General) Regulations 2006 reg. 4).
+
+    ``excluded`` marks members who are no dependants under the caller's scheme.
     """
     person = benunit.members
     age = person("age", period)
     return benunit.any(
-        (age >= 16) & (age < 17) & ~person("is_claimant_or_partner", period)
+        (age >= 16)
+        & (age < 17)
+        & ~person("is_claimant_or_partner", period)
+        & np.logical_not(excluded)
     )
 
 

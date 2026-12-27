@@ -1,0 +1,80 @@
+description: Weekly Minimum Income Standard research budgets comparable to income before housing costs, for four published household examples at April 2026 prices. The budgets exclude childcare and council tax.
+metadata:
+  label: Minimum Income Standard weekly budgets before housing costs
+  period: week
+  unit: currency-GBP
+  economy: false
+  breakdown:
+    - minimum_income_standard_research_case
+SINGLE_WORKING_AGE:
+  description: Weekly Minimum Income Standard research budget for a single working-age adult, excluding childcare and council tax, at April 2026 prices.
+  values:
+    # Preserve the model's backdating anchor without inventing an earlier budget.
+    2015-01-01: null
+    # The research price snapshot date, rather than a policy commencement date.
+    2026-04-01: 459.76
+  metadata:
+    label: Minimum Income Standard BHC budget, single working-age adult
+    unit: currency-GBP
+    period: week
+    economy: false
+    preserve_calendar_dates: true
+    research_year: 2026
+    price_date: "2026-04-01"
+    reference:
+      - title: "JRF, A Minimum Income Standard for the United Kingdom in 2026, Table 3, B28"
+        href: https://www.jrf.org.uk/income-savings-and-debt/a-minimum-income-standard-for-the-united-kingdom-in-2026#section-33666-title
+PENSIONER_COUPLE:
+  description: Weekly Minimum Income Standard research budget for a pensioner couple, excluding childcare and council tax, at April 2026 prices.
+  values:
+    # Preserve the model's backdating anchor without inventing an earlier budget.
+    2015-01-01: null
+    # The research price snapshot date, rather than a policy commencement date.
+    2026-04-01: 581.59
+  metadata:
+    label: Minimum Income Standard BHC budget, pensioner couple
+    unit: currency-GBP
+    period: week
+    economy: false
+    preserve_calendar_dates: true
+    research_year: 2026
+    price_date: "2026-04-01"
+    reference:
+      - title: "JRF, A Minimum Income Standard for the United Kingdom in 2026, Table 3, C28"
+        href: https://www.jrf.org.uk/income-savings-and-debt/a-minimum-income-standard-for-the-united-kingdom-in-2026#section-33666-title
+LONE_PARENT_TWO_CHILDREN:
+  description: Weekly Minimum Income Standard research budget for a lone parent with two children, one aged 2–4 and one of primary school age, excluding childcare and council tax, at April 2026 prices.
+  values:
+    # Preserve the model's backdating anchor without inventing an earlier budget.
+    2015-01-01: null
+    # The research price snapshot date, rather than a policy commencement date.
+    2026-04-01: 838.62
+  metadata:
+    label: Minimum Income Standard BHC budget, lone parent with two children
+    unit: currency-GBP
+    period: week
+    economy: false
+    preserve_calendar_dates: true
+    research_year: 2026
+    price_date: "2026-04-01"
+    reference:
+      - title: "JRF, A Minimum Income Standard for the United Kingdom in 2026, Table 3, D28"
+        href: https://www.jrf.org.uk/income-savings-and-debt/a-minimum-income-standard-for-the-united-kingdom-in-2026#section-33666-title
+COUPLE_TWO_CHILDREN:
+  description: Weekly Minimum Income Standard research budget for a couple with two children, one aged 2–4 and one of primary school age, excluding childcare and council tax, at April 2026 prices.
+  values:
+    # Preserve the model's backdating anchor without inventing an earlier budget.
+    2015-01-01: null
+    # The research price snapshot date, rather than a policy commencement date.
+    2026-04-01: 1008.06
+  metadata:
+    label: Minimum Income Standard BHC budget, couple with two children
+    unit: currency-GBP
+    period: week
+    economy: false
+    preserve_calendar_dates: true
+    research_year: 2026
+    price_date: "2026-04-01"
+    reference:
+      - title: "JRF, A Minimum Income Standard for the United Kingdom in 2026, Table 3, E28"
+        href: https://www.jrf.org.uk/income-savings-and-debt/a-minimum-income-standard-for-the-united-kingdom-in-2026#section-33666-title

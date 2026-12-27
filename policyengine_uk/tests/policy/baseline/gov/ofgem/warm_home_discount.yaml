@@ -315,6 +315,7 @@
         members: [person]
         region: SCOTLAND
         council_tax: 0
+        household_energy_payment: 0
   output:
     warm_home_discount: 0
     hbai_household_net_income: 1000

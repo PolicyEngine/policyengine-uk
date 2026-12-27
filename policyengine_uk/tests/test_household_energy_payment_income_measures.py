@@ -49,6 +49,8 @@ def measures(case_situation, reform=None):
         ("NORTH_WEST", "B", None),
         ("WALES", "B", None),
         ("WALES", "F", 500),
+        ("SCOTLAND", "B", None),
+        ("SCOTLAND", "F", 500),
     ],
 )
 def test_payment_raises_net_income_and_hbai_income_by_100(

@@ -1,0 +1,97 @@
+# SI 2026/101, Schedule 1 (PDF page 3), and SI 2006/606, Articles 6 and 42.
+# The component returns scheduled basic rates in their native units.
+# It does not establish a final payable award or alter reported receipts.
+# Status and availability are exact, independently of the money-only files.
+- name: "Case 1, Each person retains the statutory native unit of their own certification."
+  period: 2026
+  input:
+    people:
+      person1:
+        age: 70
+        war_disablement_pension_article6_route: 1
+        war_disablement_pension_assessed_rank_group: 9
+        war_disablement_pension_certified_disablement_percent: 50
+      person2:
+        age: 70
+        war_disablement_pension_article6_route: 1
+        war_disablement_pension_assessed_rank_group: 10
+        war_disablement_pension_certified_disablement_percent: 50
+      person3:
+        age: 70
+    benunits:
+      benunit:
+        members:
+          - "person1"
+          - "person2"
+          - "person3"
+    households:
+      household:
+        members:
+          - "person1"
+          - "person2"
+          - "person3"
+  output:
+    war_disablement_pension_basic_rate_support_status:
+      - "SUPPORTED_YEARLY"
+      - "SUPPORTED_WEEKLY"
+      - "UNKNOWN_ROUTE"
+    war_disablement_pension_basic_weekly_rate_available:
+      - false
+      - true
+      - false
+    war_disablement_pension_basic_yearly_rate_available:
+      - true
+      - false
+      - false
+- name: "Case 2, Unsupported routes and facts retain separate reasons within one unit."
+  period: 2026
+  input:
+    people:
+      person1:
+        age: 70
+        war_disablement_pension_article6_route: 0
+        war_disablement_pension_assessed_rank_group: 10
+        war_disablement_pension_certified_disablement_percent: 50
+      person2:
+        age: 70
+        war_disablement_pension_article6_route: 1
+        war_disablement_pension_assessed_rank_group: 10
+        war_disablement_pension_certified_disablement_percent: 19
+      person3:
+        age: 70
+        war_disablement_pension_article6_route: 1
+        war_disablement_pension_assessed_rank_group: 10.5
+        war_disablement_pension_certified_disablement_percent: 50
+    benunits:
+      benunit:
+        members:
+          - "person1"
+          - "person2"
+          - "person3"
+    households:
+      household:
+        members:
+          - "person1"
+          - "person2"
+          - "person3"
+  output:
+    war_disablement_pension_basic_rate_support_status:
+      - "OUTSIDE_ARTICLE6"
+      - "BELOW_PENSION_ASSESSMENT"
+      - "INVALID_RANK_GROUP"
+    war_disablement_pension_basic_weekly_rate_available:
+      - false
+      - false
+      - false
+    war_disablement_pension_basic_yearly_rate_available:
+      - false
+      - false
+      - false
+    war_disablement_pension_basic_weekly_rate:
+      - 0
+      - 0
+      - 0
+    war_disablement_pension_basic_yearly_rate:
+      - 0
+      - 0
+      - 0

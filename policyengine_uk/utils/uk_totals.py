@@ -13,7 +13,10 @@ income is carried the same way, for the labour part of firm_tax_incidence.
 The columns hold the totals of each key's components, the variables the key
 adds, so the formulas derive the key's total, and the UK's carbon emissions,
 with the simulation's own definitions and parameters. Each column is uprated
-like the column it sums, times population (create_uk_total_growth).
+like the column it sums, times population as the household weights are
+(create_uk_total_growth). Data without household weights count each household as
+one in every year, so there the total is uprated like the column alone: a part
+of the UK taken from weighted data must keep its weights.
 """
 
 from typing import Dict, List

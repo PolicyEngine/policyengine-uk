@@ -1,0 +1,12 @@
+description: Whether first-time buyers' relief under Finance Act 2003 schedule 6ZA has begun. When false, HMRC charges a first-time buyer the main residential rates, gov.hmrc.stamp_duty.residential.purchase.main.subsequent, whatever the relief's price limit.
+values:
+  2003-07-10: false
+  2017-11-22: true
+metadata:
+  unit: bool
+  label: Stamp Duty relief for first-time buyers applies
+  reference:
+    - title: Finance Act 2018 s. 41(8)
+      href: https://www.legislation.gov.uk/ukpga/2018/3/section/41/enacted
+    - title: Finance Act 2003 schedule 6ZA
+      href: https://www.legislation.gov.uk/ukpga/2003/14/schedule/6ZA/2018-03-15

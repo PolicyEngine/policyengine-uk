@@ -40,7 +40,7 @@ STEP_ONE_INCOME = [
 # the ITEPA s.674 taxable maximum (item 16).
 SOCIAL_SECURITY_INCOME = [
     "incapacity_benefit",
-    "jsa_contrib_reported",
+    "jsa_contrib",
     "esa_contrib_reported",
     "carers_allowance",
     "carer_support_payment",
@@ -58,15 +58,19 @@ class tax_credits_current_year_income(Variable):
         "The claimant's, or joint claimants', income for the tax year "
         "(TCA 2002 s.7(4); SI 2002/2006 reg 3), before TCA 2002 s.7(2) lifts "
         "the income test for a claimant on a prescribed benefit. The model "
-        "takes it as the relevant income (s.7(3)). The income test reads "
-        "tax_credits_applicable_income, which is nil while the test is "
-        "lifted; the targeted childcare criteria read this gross figure."
+        "takes it as the relevant income (s.7(3)). Employment income includes "
+        "statutory sick pay, and statutory maternity and paternity pay above "
+        "£100 a week (reg 4(1)(g), (h)), and is net of qualifying Payroll "
+        "Giving donations (reg. 4(5)). The income test "
+        "reads tax_credits_applicable_income, which is nil while the test is "
+        "lifted; the targeted childcare criteria read this current-year income."
     )
     definition_period = YEAR
     unit = GBP
     reference = (
         "https://www.legislation.gov.uk/ukpga/2002/21/section/7",
         "https://www.legislation.gov.uk/uksi/2002/2006/regulation/3",
+        "https://www.legislation.gov.uk/uksi/2002/2006/regulation/4",
         "https://www.legislation.gov.uk/uksi/2002/2006/regulation/5",
         "https://www.legislation.gov.uk/uksi/2002/2006/regulation/7",
         "https://www.legislation.gov.uk/ukpga/2003/1/section/577",
@@ -80,7 +84,9 @@ class tax_credits_current_year_income(Variable):
         person = benunit.members
         members = person("is_claimant_or_partner", period)
         TC = parameters(period).gov.dwp.tax_credits
-        income = add_for_members(benunit, period, STEP_ONE_INCOME, members)
+        # Recover pennies before summing. A float32 total can fall just
+        # below the penny that decides whether the minimum award is paid.
+        income = add_for_members(benunit, period, STEP_ONE_INCOME, members, exact=True)
         # "If the result of this step is £300 or less, it is treated as nil. If
         # the result of this step is more than £300, only the excess is taken
         # into account in the following steps." The £300 is per claim, not per
@@ -91,6 +97,10 @@ class tax_credits_current_year_income(Variable):
         # adds it to the same total.
         STEP_2_COMPONENTS = [
             "employment_income",
+            # Reg 4(1)(g) and (h): statutory sick pay in full, and maternity
+            # and paternity pay above £100 a week, are employment income.
+            "statutory_sick_pay",
+            "tax_credits_statutory_parental_pay",
             "self_employment_income",
             *SOCIAL_SECURITY_INCOME,
             "miscellaneous_income",
@@ -98,10 +108,15 @@ class tax_credits_current_year_income(Variable):
         bi = parameters(period).gov.contrib.ubi_center.basic_income
         if bi.interactions.include_in_means_tests:
             STEP_2_COMPONENTS.append("basic_income")
-        income += add_for_members(benunit, period, STEP_2_COMPONENTS, members)
+        # Reg. 4(5) allows the ITEPA s. 713 deduction from employment income.
+        income += add_for_members(
+            benunit, period, STEP_2_COMPONENTS, members, exact=True
+        ) - add_for_members(benunit, period, ["payroll_giving"], members, exact=True)
         # SI 2002/2006 reg 3(1) Step Four: only the claimants' losses
         # reduce their joint income; a child's loss is not theirs.
         claimants = person("is_claimant_or_partner", period)
         return max_(
-            0, income - add_for_members(benunit, period, ["trading_loss"], claimants)
+            0,
+            income
+            - add_for_members(benunit, period, ["trading_loss"], claimants, exact=True),
         )
