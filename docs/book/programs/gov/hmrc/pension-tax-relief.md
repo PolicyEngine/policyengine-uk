@@ -73,7 +73,7 @@ contribution from adjusted net income as if relief were given at source
 
 When a contributor also pays into a personal pension, the test for raising
 their rate limits allows the Personal Allowance to cover interest or
-dividends first where that saves more tax. From 2027-28, wages take priority
+dividends first where that saves more tax, in the tax with net pay relief only. From 2027-28, wages take priority
 ([ITA 2007 s. 25](https://www.legislation.gov.uk/ukpga/2007/3/section/25)).
 Step 3 does not model that earlier choice for the hypothetical contribution.
 

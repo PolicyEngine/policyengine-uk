@@ -648,3 +648,35 @@ def test_supplied_totals_when_income_remains(region, person, name, own):
     homes = [[f"person_{i}"] for i in range(len(people))]
     payment = simulate(2025, people, region, households=homes).calculate(PAYMENT, 2025)
     assert payment[:3] == pytest.approx([0, 0, 0], abs=0.01)
+
+
+@pytest.mark.parametrize("region", ["LONDON", "WALES"])
+def test_no_payment_for_relief_that_net_pay_already_gave(region):
+    """Net pay saves these people more than relief at source could. For the first,
+    tax is £8,780.13 without it, with £10,270 of the allowance on dividends, and
+    £6,924.75 with it. That saves £1,855.38. Relief at source gives at most
+    £1,632.50."""
+    people = [
+        worker(
+            40_000,
+            6_000,
+            personal_pension_contributions=8_000,
+            dividend_income=20_000,
+        ),
+        worker(
+            38_500,
+            1_000,
+            personal_pension_contributions=5_000,
+            dividend_income=20_000,
+        ),
+        worker(
+            40_000,
+            1_500,
+            personal_pension_contributions=2_000,
+            savings_interest_income=20_000,
+            self_employment_income=-1_500,
+        ),
+    ]
+    homes = [[f"person_{i}"] for i in range(len(people))]
+    payment = simulate(2025, people, region, households=homes).calculate(PAYMENT, 2025)
+    assert payment == pytest.approx([0, 0, 0], abs=0.01)
