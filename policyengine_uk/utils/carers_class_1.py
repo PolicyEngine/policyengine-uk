@@ -82,6 +82,21 @@ def carers_class_1(person, period, parameters):
     directors = class_1.directors.full_year_category_a_2022_23
     director = person("is_full_year_category_a_director", period)
     has_director = np.any(director)
+    # Monthly amounts cover the tax years in which the threshold or the rate
+    # changed after April. In the others only a declared director's annual
+    # contribution is rebuilt.
+    months = period.get_subperiods(MONTH)
+    covered = all(
+        hasattr(
+            parameters(model_payday(month)).gov.hmrc.national_insurance.class_1.monthly,
+            "primary_threshold",
+        )
+        for month in months
+    )
+    if not covered:
+        modelled = exact_amount(person("ni_class_1_employee", period))
+        if not has_director:
+            return modelled
     if has_director:
         # Regulation 8(3) gives directors an annual earnings period.
         # Keep the special 2022–23 scale, including its reform overrides.
@@ -101,22 +116,22 @@ def carers_class_1(person, period, parameters):
         )
 
     total = np.zeros_like(income)
-    for month in period.get_subperiods(MONTH):
+    primary = additional = np.zeros_like(income)
+    for month in months:
         deduction = _entered(person, month, "ni_class_1_employee")
         if deduction is not None:
             # An actual deduction takes precedence over the payroll estimate.
             total += deduction
             continue
-        # Regulation 11(2A) and (3) prescribe distinct monthly amounts.
-        bands = parameters(
-            model_payday(month)
-        ).gov.hmrc.national_insurance.class_1.monthly
-        if not hasattr(bands, "primary_threshold"):
-            return exact_amount(person("ni_class_1_employee", period))
-        above = np.maximum(0, pay - bands.upper_earnings_limit)
-        main = np.maximum(0, pay - bands.primary_threshold) - above
-        primary = bands.main_rate * main
-        additional = employee_additional_rate(parameters, month) * above
+        if covered:
+            # Regulation 11(2A) and (3) prescribe distinct monthly amounts.
+            bands = parameters(
+                model_payday(month)
+            ).gov.hmrc.national_insurance.class_1.monthly
+            above = np.maximum(0, pay - bands.upper_earnings_limit)
+            main = np.maximum(0, pay - bands.primary_threshold) - above
+            primary = bands.main_rate * main
+            additional = employee_additional_rate(parameters, month) * above
         entered_primary = _entered(person, month, "ni_class_1_employee_primary")
         entered_additional = _entered(person, month, "ni_class_1_employee_additional")
         liable = person("ni_class_1_primary_liable", month)
@@ -146,4 +161,4 @@ def carers_class_1(person, period, parameters):
                     )
                 entered_additional = liable * estimate
             total += entered_primary + entered_additional
-    return total
+    return total if covered else np.where(director, total, modelled)

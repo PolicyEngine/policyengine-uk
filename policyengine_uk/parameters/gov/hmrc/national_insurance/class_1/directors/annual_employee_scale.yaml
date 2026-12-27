@@ -1,9 +1,12 @@
 description: Annual category A employee Class 1 bands for the carer earnings test outside 2022–23, which has its own director scale.
+# The last checked amounts are 2026-27's. After that the test uses the modelled liability.
 brackets:
   - threshold:
       2015-04-06: 0
+      2027-04-06: null
     rate:
       2015-04-06: 0
+      2027-04-06: null
   - threshold:
       2015-04-06: 8060
       2017-04-06: 8164
@@ -12,10 +15,12 @@ brackets:
       2020-04-06: 9500
       2021-04-06: 9568
       2023-04-06: 12570
+      2027-04-06: null
     rate:
       2015-04-06: 0.12
       2023-04-06: 0.115
       2024-04-06: 0.08
+      2027-04-06: null
   - threshold:
       2015-04-06: 42385
       2016-04-06: 43000
@@ -23,8 +28,10 @@ brackets:
       2018-04-06: 46350
       2019-04-06: 50000
       2021-04-06: 50270
+      2027-04-06: null
     rate:
       2015-04-06: 0.02
+      2027-04-06: null
 metadata:
   label: Annual director employee NI for carer benefits
   threshold_unit: currency-GBP
