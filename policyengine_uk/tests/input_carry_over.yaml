@@ -17,6 +17,7 @@ stops:
   - best_start_expected_babies
   - best_start_foods_pregnancy_paid_weeks
   - best_start_pregnancy_weeks
+  - housing_benefit_protected_social_rent
   - lifetime_isa_withdrawals
   - lifetime_isa_withdrawals_towards_first_home
   - smi_esa_assessment_phase
@@ -165,6 +166,7 @@ carries:
     - is_placed_for_adoption
     - is_relevant_person_for_council_tax_exemption
     - is_shared_accommodation
+    - is_shared_ownership_tenancy
     - jsa_contrib_assessed_conditions_met
     - jsa_contrib_use_assessed_award
     - legacy_prescribed_accommodation_capital_exception
@@ -179,6 +181,7 @@ carries:
     - maximum_extended_childcare_hours_usage
     - meals_included_in_rent
     - meets_northern_ireland_benefit_cap_payment_continuing_claimant_condition
+    - meets_sanctuary_scheme_exemption
     - mortgage_debt
     - net_financial_wealth
     - ni_epg_full_rate_applies
