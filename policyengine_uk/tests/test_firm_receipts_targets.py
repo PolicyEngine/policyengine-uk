@@ -4,8 +4,8 @@ Each line below pairs a published receipts total with the firm variables that
 should add up to it once summed over firms with ``firm_weight``. The targets
 are the OBR's October 2026 Economic and fiscal outlook (EFO) forecast of cash
 receipts, read from the committed fixture, with two exceptions:
-- business rates and corporate SDLT use their existing ``statistics``
-  projections, already pinned to the same EFO in
+- business rates and corporate SDLT (non-residential land and dwellings) use
+  their existing ``statistics`` projections, already pinned to the same EFO in
   ``test_corporate_receipts_statistics.py``;
 - employer NICs come from the EFO's Table 4.4, which is not in the fixture and
   is not on the cash basis of Table 4.8, so its values are pinned here by hand
@@ -15,8 +15,23 @@ Some firm taxes have no line. Class 1A and 1B NICs (``firm_class_1a_ni``,
 ``firm_class_1b_ni``, ``firm_termination_award_class_1a_ni``) sit in the OBR's
 "Other NIC" line with Class 3 and settlements. The unassessed transfer pricing
 profits charge has no OBR line. ``firm_uk_ets_cost`` and the LBTT and LTT part
-of ``firm_property_transaction_tax`` are left out. So the lines do not cover
-all of ``firm_tax`` or ``firm_borne_tax``.
+of ``firm_property_transaction_tax`` are left out, as are the tax on vans and
+stamp taxes on shares, whose published totals do not single out firms. So the
+lines do not cover all of ``firm_tax`` or ``firm_borne_tax``.
+
+The devolved levies come from the EFO's Table 4.2 "Other taxes", which does not
+name its basis but says its total is consistent with the "other taxes" line in
+Table A.5; the other fixture lines come from Table 4.8, on a cash basis.
+
+The two corporation tax lines are gross of company tax credits, R&D credits
+included: HMRC says its receipts are, and the OBR's 2025-26 outturn is HMRC's
+(``test_corporation_tax_lines_are_hmrc_receipts``). The same guidance says
+liabilities are gross of them too, which can only mean before credit is set
+against the tax. So the onshore line is compared with
+``corporation_tax_before_credits``, not with ``corporation_tax``, which is what
+is left after the expenditure credits are set against the tax; the credits paid
+out are separate variables and are not subtracted. Table 4.8's notes do not
+mention credits, and the OBR's other documentation was not read.
 
 These are targets, not a calibration. No dataset is changed. The certified
 dataset has no firm table yet, so no weighted firm total is computed here: the
@@ -30,8 +45,9 @@ compared with the sum over every firm row, public bodies included.
 Basis of each line:
 - ``target``: the firm variables, summed over every firm row (public bodies
   included), should match the published total.
-- ``ceiling``: the published total also covers households, so the firm total
-  should be at or below it.
+- ``ceiling``: the published total also covers payers outside the firm table, so
+  the firm total should be at or below it: households or, for the gambling
+  duties, remote operators abroad.
 - ``check``: the published total does not match what the model computes, so it
   is a sense check, not a target. Either it covers more than firms pay (VAT is
   net receipts of the whole economy) or, in a line's ``check_years``, the cash
@@ -66,7 +82,8 @@ class Line:
     adds: tuple  # firm variables summed to the model total
     subtracts: tuple = ()
     basis: str = "target"
-    obr_lines: tuple = ()  # Table 4.8 labels the targets are read from
+    obr_lines: tuple = ()  # fixture labels the targets are read from
+    obr_table: str = "4.8"  # the fixture table that holds obr_lines
     check_years: tuple = ()  # years in which the line is only a ``check``
 
     def basis_in(self, year: int) -> str:
@@ -74,12 +91,13 @@ class Line:
 
 
 LINES = {
-    # corporation_tax already includes ring fence corporation tax, so the
-    # onshore line takes it out and the offshore line adds it back with the
-    # supplementary charge.
+    # Tax before credits: the published lines are gross of company tax credits,
+    # read as including those set against the tax. corporation_tax_before_credits
+    # already includes ring fence corporation tax, so the onshore line takes it
+    # out and the offshore line adds it back with the supplementary charge.
     "corporation_tax_onshore": Line(
         (f"{HMRC}.corporation_tax.statistics.forecast.onshore",),
-        ("corporation_tax",),
+        ("corporation_tax_before_credits",),
         ("firm_ring_fence_corporation_tax",),
         obr_lines=("Onshore",),
     ),
@@ -171,6 +189,24 @@ LINES = {
         ("aggregates_levy",),
         obr_lines=("Aggregates levy",),
     ),
+    "scottish_landfill_tax": Line(
+        ("gov.revenue_scotland.landfill_tax.statistics.forecast",),
+        ("scottish_landfill_tax",),
+        obr_lines=("Scottish landfill tax",),
+        obr_table="4.2",
+    ),
+    "landfill_disposals_tax": Line(
+        ("gov.wra.landfill_disposals_tax.statistics.forecast",),
+        ("landfill_disposals_tax",),
+        obr_lines=("Welsh landfill tax",),
+        obr_table="4.2",
+    ),
+    "scottish_aggregates_tax": Line(
+        ("gov.revenue_scotland.aggregates_tax.statistics.forecast",),
+        ("scottish_aggregates_tax",),
+        obr_lines=("Scottish aggregates levy",),
+        obr_table="4.2",
+    ),
     # From 2027-28 both sides leave out departures from airports in Scotland:
     # see test_air_passenger_duty_target_leaves_out_scotland_from_2027.
     "air_passenger_duty": Line(
@@ -209,6 +245,19 @@ LINES = {
     "sdlt_non_residential_corporate": Line(
         (f"{HMRC}.stamp_duty.statistics.non_residential.corporate.revenue",),
         ("firm_stamp_duty_land_tax",),
+    ),
+    # Dwellings bought by non-natural persons in England and Northern Ireland.
+    # Whether purchases of six or more dwellings are in the series is not
+    # confirmed.
+    "sdlt_residential_corporate": Line(
+        (f"{HMRC}.stamp_duty.statistics.residential.corporate.revenue",),
+        ("firm_residential_stamp_duty_land_tax",),
+    ),
+    "gambling_duty": Line(
+        (f"{HMRC}.gambling_duty.statistics.forecast",),
+        ("firm_gambling_duty",),
+        basis="ceiling",
+        obr_lines=("Betting and gaming duties",),
     ),
     "insurance_premium_tax": Line(
         (f"{HMRC}.insurance_premium_tax.statistics.forecast",),
@@ -282,9 +331,9 @@ def firm_receipts_gap(simulation, year: int) -> pd.DataFrame:
     return pd.DataFrame(rows).set_index("line")
 
 
-def table_48() -> dict:
+def fixture_table(sheet: str) -> dict:
     out = {}
-    for row in read_sheet_rows(FIXTURE.read_bytes(), "4.8"):
+    for row in read_sheet_rows(FIXTURE.read_bytes(), sheet):
         cells = [c.strip() for c in row.values() if c and c.strip()]
         try:
             values = [float(x) for x in cells[1:8]]
@@ -295,7 +344,9 @@ def table_48() -> dict:
     return out
 
 
-T48 = table_48()
+T48 = fixture_table("4.8")
+T42 = fixture_table("4.2")
+TABLES = {"4.2": T42, "4.8": T48}
 
 
 @pytest.mark.parametrize(
@@ -304,8 +355,9 @@ T48 = table_48()
 def test_forecast_parameters_match_the_obr_fixture(name):
     line = LINES[name]
     for year in FORECAST_YEARS:
-        # Table 4.8 columns: 2025-26 outturn, then 2026-27 to 2031-32.
-        published_bn = sum(T48[label][year - 2025] for label in line.obr_lines)
+        # Columns: 2025-26 outturn, then 2026-27 to 2031-32.
+        table = TABLES[line.obr_table]
+        published_bn = sum(table[label][year - 2025] for label in line.obr_lines)
         assert target(line, year) == pytest.approx(
             published_bn * 1e9, abs=len(line.obr_lines)
         )
@@ -407,6 +459,32 @@ def test_pillar_two_lines_are_outside_the_onshore_line():
     assert LINES["domestic_top_up_tax"].obr_lines == ("Pillar 2: Domestic top-up tax",)
 
 
+# HMRC, Corporation Tax statistics commentary 2026, receipts in 2025-26, £ billion:
+# https://www.gov.uk/government/statistics/corporation-tax-statistics-2026/corporation-tax-statistics-commentary-2026
+# The background note beside it says "receipts are gross of company tax credits".
+HMRC_ONSHORE_CT_2025_BN = 92.9
+HMRC_OFFSHORE_CT_2025_BN = 2.2
+
+
+def test_corporation_tax_lines_are_hmrc_receipts():
+    # So the OBR lines take HMRC's definition: gross of R&D and other company tax
+    # credits.
+    assert T48["Onshore"][0] == pytest.approx(HMRC_ONSHORE_CT_2025_BN, abs=0.05)
+    assert T48["Offshore"][0] == pytest.approx(HMRC_OFFSHORE_CT_2025_BN, abs=0.05)
+
+
+def test_devolved_landfill_lines_match_the_tax_authorities_outturn():
+    # 2025-26: OBR £55.6m and £32.4m, Revenue Scotland £56.0m of net tax declared
+    # and the Welsh Government £31.8m of tax due.
+    scotland = parameters.gov.revenue_scotland.landfill_tax.statistics.net_tax_declared
+    wales = parameters.gov.wra.landfill_disposals_tax.statistics.tax_due
+    for label, outturn in (
+        ("Scottish landfill tax", scotland),
+        ("Welsh landfill tax", wales),
+    ):
+        assert T42[label][0] * 1e9 == pytest.approx(outturn("2025-01-01"), rel=0.03)
+
+
 def test_every_target_is_a_referenced_statistic_outside_the_economy():
     for line in LINES.values():
         for path in line.targets:
@@ -419,7 +497,12 @@ def test_every_forecast_parameter_has_a_line():
     paths = {path for line in LINES.values() for path in line.targets}
     forecasts = [
         p.name
-        for p in parameters.gov.hmrc.get_descendants()
+        for authority in (
+            parameters.gov.hmrc,
+            parameters.gov.revenue_scotland,
+            parameters.gov.wra,
+        )
+        for p in authority.get_descendants()
         if ".statistics.forecast" in p.name and hasattr(p, "values_list")
     ]
     assert forecasts
@@ -451,7 +534,8 @@ def test_outturn_receipts_are_not_overwritten():
     assert receipts("2025-01-01") == 1_400_000_000
 
 
-# 2027-28 targets in £ billion, to the nearest £10 million (diverted profits tax to £5 million).
+# 2027-28 targets in £ billion, to the nearest £10 million (diverted profits tax to
+# £5 million, the devolved levies to £1 million).
 TARGETS_2027_BN = {
     "corporation_tax_onshore": 110.39,
     "corporation_tax_offshore": 1.13,
@@ -471,10 +555,14 @@ TARGETS_2027_BN = {
     "climate_change_levy": 1.73,
     "landfill_tax": 0.37,
     "aggregates_levy": 0.36,
+    "scottish_landfill_tax": 0.022,
+    "landfill_disposals_tax": 0.030,
+    "scottish_aggregates_tax": 0.046,
     "air_passenger_duty": 4.74,
     "alcohol_duty": 13.03,
     "tobacco_duty": 7.33,
     "business_rates": 38.00,
+    "gambling_duty": 5.42,
     "insurance_premium_tax": 9.43,
     "fuel_duty": 25.71,
     "vat": 193.97,
@@ -483,20 +571,22 @@ TARGETS_2027_BN = {
 
 @pytest.mark.parametrize("name", sorted(TARGETS_2027_BN))
 def test_2027_28_targets(name):
+    expected = TARGETS_2027_BN[name]
     assert target(LINES[name], 2027) / 1e9 == pytest.approx(
-        TARGETS_2027_BN[name], abs=0.005
+        expected, abs=0.005 if expected > 0.05 else 0.0005
     )
 
 
-def test_corporate_sdlt_target_is_the_existing_projection():
-    value = target(LINES["sdlt_non_residential_corporate"], 2027)
-    assert (
-        value
-        == parameters.gov.hmrc.stamp_duty.statistics.non_residential.corporate.revenue(
-            "2027-01-01"
-        )
-    )
-    assert value > 0
+@pytest.mark.parametrize("property_type", ["non_residential", "residential"])
+def test_corporate_sdlt_targets_are_the_existing_projections(property_type):
+    value = target(LINES[f"sdlt_{property_type}_corporate"], 2027)
+    statistics = parameters.gov.hmrc.stamp_duty.statistics
+    projection = getattr(statistics, property_type).corporate.revenue
+    assert value == projection("2027-01-01")
+    # 2024-25 outturn, which the OBR's growth in these receipts raises.
+    outturn = {"non_residential": 3_260_000_000, "residential": 1_230_000_000}
+    assert projection("2024-01-01") == outturn[property_type]
+    assert value > outturn[property_type]
 
 
 # An illustrative table: two firms, enough to check the gap arithmetic. It is

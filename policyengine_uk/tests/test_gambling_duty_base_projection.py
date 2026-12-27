@@ -696,13 +696,18 @@ SWITCH = "gov.hmrc.gambling_duty.machine_games.higher_stake_machines_at_higher_r
 def test_the_wiring_rates_cover_every_gambling_rate_parameter(parameters):
     """Every rate parameter under the gambling duties has a wiring rate,
     except Gaming Duty's statutory bands, an operator catalogue the household
-    formula does not read."""
+    formula does not read. The receipts forecast under statistics is not a
+    rate."""
     leaves = {
         parameter.name
         for parameter in parameters.gov.hmrc.gambling_duty.get_descendants()
         if not hasattr(parameter, "children") and not hasattr(parameter, "brackets")
     }
-    leaves = {name for name in leaves if ".gaming.normal_six_month_bands" not in name}
+    leaves = {
+        name
+        for name in leaves
+        if ".gaming.normal_six_month_bands" not in name and ".statistics." not in name
+    }
     assert leaves == set(WIRING_RATES) - {
         "household.consumption.gambling.casino_effective_rate"
     } | {SWITCH}
