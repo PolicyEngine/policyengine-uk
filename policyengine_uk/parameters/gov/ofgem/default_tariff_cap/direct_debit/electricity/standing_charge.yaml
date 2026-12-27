@@ -1,0 +1,62 @@
+description: >-
+  Daily standing charge for electricity on a single-rate meter under Ofgem's
+  default tariff cap, for customers paying by Direct Debit, averaged across
+  Great Britain and excluding VAT. The value is Ofgem's annual cap level at
+  nil consumption divided by 365. Ofgem publishes the pence rates with 5% VAT
+  to September 2026 and no VAT from October 2026, when the temporary zero rate
+  starts (gov.hmrc.vat.domestic_electricity_rate). Ofgem has set the cap to 31
+  March 2027; later dates repeat the last value.
+# Levels are pounds a year per customer, "Total_GB average" (excluding VAT), in
+# sheet "1b Historical level tables" of the Annex 9 workbook, "Other Payment
+# Method": row 28 at nil consumption.
+values:
+  # AB28: 190.3173 / 365
+  2026-01-01:
+    value: 0.521417
+    metadata:
+      reference:
+        - title: Ofgem, Annex 9 levelised cap levels, 1 January to 31 March 2027, sheet "1b Historical level tables", column AB
+          href: https://www.ofgem.gov.uk/sites/default/files/2026-11/annex-9-levelisation-allowance-methodology-and-levelised-cap-levels.xlsx
+        - title: Ofgem, Changes to energy price cap between 1 January and 31 March 2026 (the rate in pence)
+          href: https://www.ofgem.gov.uk/news/changes-energy-price-cap-between-1-january-and-31-march-2026
+  # AC28: 198.8594 / 365
+  2026-04-01:
+    value: 0.544820
+    metadata:
+      reference:
+        - title: Ofgem, Annex 9 levelised cap levels, 1 January to 31 March 2027, sheet "1b Historical level tables", column AC
+          href: https://www.ofgem.gov.uk/sites/default/files/2026-11/annex-9-levelisation-allowance-methodology-and-levelised-cap-levels.xlsx
+        - title: Ofgem, Changes to energy price cap between 1 April and 30 June 2026 (the rate in pence)
+          href: https://www.ofgem.gov.uk/news/changes-energy-price-cap-between-1-april-and-30-june-2026
+  # AD28: 198.8073 / 365
+  2026-07-01:
+    value: 0.544678
+    metadata:
+      reference:
+        - title: Ofgem, Annex 9 levelised cap levels, 1 January to 31 March 2027, sheet "1b Historical level tables", column AD
+          href: https://www.ofgem.gov.uk/sites/default/files/2026-11/annex-9-levelisation-allowance-methodology-and-levelised-cap-levels.xlsx
+        - title: Ofgem, Changes to energy price cap between 1 July and 30 September 2026 (the rate in pence)
+          href: https://www.ofgem.gov.uk/news/changes-energy-price-cap-between-1-july-and-30-september-2026
+  # AE28: 200.1442 / 365
+  2026-10-01:
+    value: 0.548340
+    metadata:
+      reference:
+        - title: Ofgem, Annex 9 levelised cap levels, 1 January to 31 March 2027, sheet "1b Historical level tables", column AE
+          href: https://www.ofgem.gov.uk/sites/default/files/2026-11/annex-9-levelisation-allowance-methodology-and-levelised-cap-levels.xlsx
+        - title: Ofgem, Changes to energy price cap between 1 October and 31 December 2026 (the rate in pence)
+          href: https://www.ofgem.gov.uk/news/changes-energy-price-cap-between-1-october-and-31-december-2026
+  # AF28: 199.8998 / 365
+  2027-01-01:
+    value: 0.547671
+    metadata:
+      reference:
+        - title: Ofgem, Annex 9 levelised cap levels, 1 January to 31 March 2027, sheet "1b Historical level tables", column AF
+          href: https://www.ofgem.gov.uk/sites/default/files/2026-11/annex-9-levelisation-allowance-methodology-and-levelised-cap-levels.xlsx
+        - title: Ofgem, Changes to energy price cap between 1 January and 31 March 2027 (the rate in pence)
+          href: https://www.ofgem.gov.uk/news/changes-energy-price-cap-between-1-january-and-31-march-2027
+metadata:
+  unit: currency-GBP
+  period: day
+  label: Default tariff cap standing charge, Direct Debit, electricity
+  preserve_calendar_dates: true
