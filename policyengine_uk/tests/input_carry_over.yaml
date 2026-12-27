@@ -127,6 +127,7 @@ carries:
     - has_flexibly_accessed_pension
     - has_non_resident_overnight_carer
     - has_other_council_tax_discount_disregard
+    - has_other_housing_benefit_shared_rate_exemption
     - has_transferred_to_adp
     - has_transferred_to_cdp
     - highest_education
@@ -139,6 +140,7 @@ carries:
     - housing_benefit_has_main_phase_esa
     - housing_benefit_report_is_rate_rebate_only
     - housing_benefit_residential_capital_exception
+    - housing_benefit_unused_bedrooms
     - in_FE
     - in_HE
     - in_rural_fuel_duty_relief_area
@@ -236,6 +238,7 @@ carries:
     - travel_grant_receives_means_tested_nhs_bursary
     - uc_is_student_with_no_work_related_requirements
     - uc_receives_new_claimant_health_element
+    - uc_young_adult_housing_costs_excluded
     - unit_and_investment_trusts
     - uses_energy_prepayment_meter
     - war_disablement_pension_article6_route
