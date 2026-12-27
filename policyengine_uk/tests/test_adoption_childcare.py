@@ -75,6 +75,67 @@ def test_the_assumption_is_for_the_child_marked_as_placed():
         assert result[TARGETED]["placed"] == pytest.approx(1_691, abs=0.01)
 
 
+DLA = {"dla_sc_category": "LOWER", "is_disabled_for_benefits": True}
+FOSTER_BABY = "uc_is_responsible_foster_parent_of_child_under_one"
+
+
+@pytest.mark.parametrize("answer", [None, "NO"])
+@pytest.mark.parametrize(
+    "fact",
+    [
+        DLA,
+        {"has_education_health_and_care_plan": True},
+        {"is_looked_after_by_local_authority": True},
+    ],
+    ids=lambda fact: next(iter(fact)),
+)
+def test_a_childs_own_route_needs_no_income_test(fact, answer):
+    """SI 2014/2147 reg. 1(2): each gives the place whatever the parents have."""
+    people = family({}, {}, child_age=2, employment_income=80_000)
+    people["child"].update(fact)
+    if answer:
+        people["child"][STATUS] = answer
+    for region, amount in [("NORTH_WEST", 3_382), ("WALES", 0)]:
+        for result in in_every_order(people, [TARGETED], region=region):
+            assert result[TARGETED]["child"] == pytest.approx(amount, abs=0.01)
+
+
+def test_disabled_child_keeps_the_place_beside_a_foster_baby():
+    """Universal Credit: 11,650.92 + 12 x 164.79 - 55% x (20,386.03 - 8,520)
+    = 7,102.09. The place no longer follows it: two terms are 3,382."""
+    trader = {"self_employment_income": 6_000}
+    people = family({**trader, FOSTER_BABY: True}, trader, child_age=2)
+    people["child"].update(DLA)
+    for result in in_every_order(people, [AWARD, TARGETED, NET]):
+        assert result[AWARD] == pytest.approx(7_102.09, abs=0.01)
+        assert result[TARGETED]["child"] == pytest.approx(3_382, abs=0.01)
+        assert result[NET] == pytest.approx(25_386.29, abs=0.01)
+
+
+def test_disabled_child_beside_an_older_adopted_child():
+    trader = {"self_employment_income": 6_000}
+    people = family({**trader, ADOPTER: True}, trader, child_age=2)
+    people["placed"] = {**people["child"], "age": 6, "is_placed_for_adoption": True}
+    people["child"].update(DLA)
+    for result in in_every_order(people, [AWARD, TARGETED]):
+        assert result[AWARD] == pytest.approx(10_749.37, abs=0.01)
+        assert result[TARGETED]["child"] == pytest.approx(3_382, abs=0.01)
+
+
+@pytest.mark.parametrize("answer, amount", [(None, 3_382), ("YES", 3_382), ("NO", 0)])
+def test_placement_of_more_than_a_year_ago(answer, amount):
+    """No first-year adopter: the child is looked after until the order. NO is for
+    a child whom another agency placed."""
+    trader = {"self_employment_income": 6_000}
+    people = family({**trader, FOSTER_BABY: True}, trader, child_age=2)
+    people["child"]["is_placed_for_adoption"] = True
+    if answer:
+        people["child"][STATUS] = answer
+    for result in in_every_order(people, [AWARD, TARGETED]):
+        assert result[AWARD] == pytest.approx(5_124.60, abs=0.01)
+        assert result[TARGETED]["child"] == pytest.approx(amount, abs=0.01)
+
+
 def test_no_keeps_the_income_route():
     people = family({}, {}, child_age=2, employment_income=6_000)
     people["child"][STATUS] = "NO"
