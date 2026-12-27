@@ -1,0 +1,50 @@
+# Stamp duty and stamp duty reserve tax on shares: 0.5% of the consideration
+# for chargeable purchases (Finance Act 1986 s.87(6); Finance Act 1999 Sch 13
+# para 3).
+- name: Case 1, purchase of a private UK company.
+  period: 2027
+  absolute_error_margin: 0.01
+  input:
+    firm_chargeable_share_purchases: [20_000_000]
+  output:
+    # 0.5% x 20,000,000.
+    firm_stamp_tax_on_shares: [100_000]
+
+- name: Case 2, purchase of own shares.
+  period: 2027
+  absolute_error_margin: 0.01
+  input:
+    firm_chargeable_share_purchases: [50_000_000]
+  output:
+    # Finance Act 1986 s.66: 0.5% x 50,000,000.
+    firm_stamp_tax_on_shares: [250_000]
+
+- name: Case 3, group relief is taken before the input.
+  period: 2027
+  absolute_error_margin: 0.01
+  input:
+    # 10,000,000 bought from an associated company with relief (Finance Act
+    # 1930 s.42) is left out; 2,000,000 bought from outsiders is chargeable.
+    firm_chargeable_share_purchases: [2_000_000]
+  output:
+    # 0.5% x 2,000,000.
+    firm_stamp_tax_on_shares: [10_000]
+
+- name: Case 4, no purchases or a negative amount, nil.
+  period: 2027
+  absolute_error_margin: 0
+  input:
+    firm_chargeable_share_purchases: [0, -1_000_000]
+  output:
+    firm_stamp_tax_on_shares: [0, 0]
+
+- name: Case 5, same rate in 2015-16.
+  period: 2015
+  absolute_error_margin: 0.01
+  input:
+    firm_chargeable_share_purchases: [20_000_000]
+  output:
+    # 0.5 per cent since 1 July 1996 for the reserve tax (Finance Act 1996
+    # s.194); for stamp duty since 1 October 1999 (Finance Act 1999 s.112(6)),
+    # and 50p per £100 before. 0.5% x 20,000,000.
+    firm_stamp_tax_on_shares: [100_000]

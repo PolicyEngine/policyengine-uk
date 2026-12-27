@@ -1,0 +1,78 @@
+description: Landfill disposals tax standard rate charged per tonne of material disposed of in a taxable disposal at an authorised landfill site in Wales.
+# The tax starts on 1 April 2018, when UK landfill tax stopped in Wales, so
+# the zero before then is the law. Rates change on 1 April and are read
+# at 30 April, so the rate from 1 April applies to the whole year.
+values:
+  0000-01-01: 0
+  2018-04-01:
+    value: 88.95
+    metadata:
+      reference:
+        - title: The Landfill Disposals Tax (Tax Rates) (Wales) Regulations 2018 (WSI 2018/131) reg.3
+          href: https://www.legislation.gov.uk/wsi/2018/131/made
+  2019-04-01:
+    value: 91.35
+    metadata:
+      reference:
+        - title: The Landfill Disposals Tax (Tax Rates) (Wales) (Amendment) Regulations 2018 (WSI 2018/1209) reg.3
+          href: https://www.legislation.gov.uk/wsi/2018/1209/made
+  2020-04-01:
+    value: 94.15
+    metadata:
+      reference:
+        - title: The Landfill Disposals Tax (Tax Rates) (Wales) (Amendment) Regulations 2020 (WSI 2020/95) reg.3
+          href: https://www.legislation.gov.uk/wsi/2020/95/made
+  2021-04-01:
+    value: 96.7
+    metadata:
+      reference:
+        - title: The Landfill Disposals Tax (Tax Rates) (Wales) (Amendment) (No. 2) Regulations 2020 (WSI 2020/1614) reg.3
+          href: https://www.legislation.gov.uk/wsi/2020/1614/made
+  2022-04-01:
+    value: 98.6
+    metadata:
+      reference:
+        - title: The Landfill Disposals Tax (Tax Rates) (Wales) (Amendment) Regulations 2021 (WSI 2021/1470) reg.3
+          href: https://www.legislation.gov.uk/wsi/2021/1470/made
+  2023-04-01:
+    value: 102.1
+    metadata:
+      reference:
+        - title: The Landfill Disposals Tax (Tax Rates) (Wales) (Amendment) Regulations 2022 (WSI 2022/1316) reg.3
+          href: https://www.legislation.gov.uk/wsi/2022/1316/made
+  2024-04-01:
+    value: 103.7
+    metadata:
+      reference:
+        - title: The Landfill Disposals Tax (Tax Rates) (Amendment) and Tax Collection and Management (Wales) Act 2016 (Miscellaneous Amendments) (Wales) Regulations 2024 (WSI 2024/367) reg.3
+          href: https://www.legislation.gov.uk/wsi/2024/367/made
+  2025-04-01:
+    value: 126.15
+    metadata:
+      reference:
+        - title: The Landfill Disposals Tax (Tax Rates) (Wales) (Amendment) Regulations 2025 (WSI 2025/152) reg.3
+          href: https://www.legislation.gov.uk/wsi/2025/152/made
+  2026-04-01:
+    value: 130.75
+    metadata:
+      reference:
+        - title: The Landfill Disposals Tax (Tax Rates) (Wales) (Amendment) (No. 2) Regulations 2025 (WSI 2025/1281) reg.3
+          href: https://www.legislation.gov.uk/wsi/2025/1281/made
+  # Announced in the draft Budget, not yet law. The statement's table gives
+  # £136.70 and £14.60, a gap of £122.10, as in 2026-27; its text says £122.20.
+  # Recheck when the 2027 Regulations are made.
+  2027-04-01:
+    value: 136.7
+    metadata:
+      reference:
+        - title: Welsh Government, Written Statement on the Draft Budget 2027-28 devolved Welsh taxes, 17 November 2026 (not yet law)
+          href: https://www.gov.wales/written-statement-draft-budget-2027-28-devolved-welsh-taxes
+metadata:
+  unit: currency-GBP
+  period: year
+  label: Landfill disposals tax standard rate per tonne
+  reference:
+    - title: Landfill Disposals Tax (Wales) Act 2017 s.14(2)-(3)
+      href: https://www.legislation.gov.uk/anaw/2017/3/section/14
+    - title: Welsh Government, Landfill Disposals Tax rates
+      href: https://www.gov.wales/landfill-disposals-tax-rates

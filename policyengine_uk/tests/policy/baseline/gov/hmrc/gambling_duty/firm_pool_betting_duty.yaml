@@ -1,0 +1,16 @@
+# Pool betting duty: 15% of profits on non-racing pools (Finance Act 2014
+# s.144), negative profits treated as nil (s.144(4)).
+- name: Case 1, positive, zero and negative profits.
+  period: 2027
+  absolute_error_margin: 0.01
+  input:
+    firm_pool_betting_profits: [100_000, 0, -100_000]
+  output:
+    firm_pool_betting_duty: [15_000, 0, 0]
+
+- name: Case 2, years before 2024-25 are not modelled.
+  period: 2023
+  input:
+    firm_pool_betting_profits: [100_000]
+  output:
+    firm_pool_betting_duty: [0]

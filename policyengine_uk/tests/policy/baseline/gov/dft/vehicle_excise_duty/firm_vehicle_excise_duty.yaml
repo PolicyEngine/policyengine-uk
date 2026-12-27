@@ -1,0 +1,50 @@
+# Vehicle excise duty on vans registered in the firm's name: the number of vans
+# times the annual light goods vehicle rate (VERA 1994 Sch 1 para 1J(a)).
+- name: Case 1, 2023-24, the first year modelled, at £320.
+  period: 2023
+  absolute_error_margin: 0.01
+  input:
+    firm_light_goods_vehicles: [10]
+  output:
+    firm_vehicle_excise_duty: [3_200]
+
+- name: Case 2, 2022-23 is not modelled.
+  period: 2022
+  absolute_error_margin: 0.01
+  input:
+    firm_light_goods_vehicles: [10]
+  output:
+    firm_vehicle_excise_duty: [0]
+
+- name: Case 3, 2024-25 at £335.
+  period: 2024
+  absolute_error_margin: 0.01
+  input:
+    firm_light_goods_vehicles: [10]
+  output:
+    firm_vehicle_excise_duty: [3_350]
+
+- name: Case 4, 2025-26 at £345.
+  period: 2025
+  absolute_error_margin: 0.01
+  input:
+    firm_light_goods_vehicles: [10]
+  output:
+    firm_vehicle_excise_duty: [3_450]
+
+- name: Case 5, 2026-27 at £360, with a van kept for half the year, no vans and a negative count.
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    firm_light_goods_vehicles: [10, 1.5, 0, -10]
+  output:
+    # 10 x 360; 1.5 x 360; 0; a negative count is 0.
+    firm_vehicle_excise_duty: [3_600, 540, 0, 0]
+
+- name: Case 6, 2027-28 announced rate of £375.
+  period: 2027
+  absolute_error_margin: 0.01
+  input:
+    firm_light_goods_vehicles: [10]
+  output:
+    firm_vehicle_excise_duty: [3_750]

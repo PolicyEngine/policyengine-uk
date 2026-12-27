@@ -6,11 +6,11 @@ brackets:
 - rate:
     2015-04-01: 0.02
     2020-07-15: null
-    2021-03-31: 0.02
+    2021-04-01: 0.02
   threshold:
     2015-04-01: 175000
     2020-07-15: null
-    2021-03-31: 175000
+    2021-04-01: 175000
 - rate:
     2015-04-01: 0.05
   threshold:
@@ -38,4 +38,10 @@ metadata:
       Amendment (No. 2) (Coronavirus) Order 2020(2)
   - href: https://www.legislation.gov.uk/asp/2013/11/schedule/4A/paragraph/3
     title: Land and Buildings Transaction Tax (Scotland) Act 2013 Schedule 4A(3)
+  - href: https://www.legislation.gov.uk/ssi/2018/221/made
+    title: The Land and Buildings Transaction Tax (First-Time Buyer Relief) (Scotland)
+      Order 2018 (£175,000, effective dates on or after 30 June 2018)
+  - href: https://www.gov.scot/publications/scottish-budget-2026-2027/pages/4/
+    title: Scottish Budget 2026 to 2027, Table 2.03, LBTT Rates and Bands for Residential
+      Conveyances (2026-27, unchanged)
   threshold_unit: currency-GBP

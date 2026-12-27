@@ -1,0 +1,15 @@
+# Lottery duty: 12% of the price of the ticket (Finance Act 1993 s.25).
+- name: Case 1, ticket sales of £50m, zero and a negative amount.
+  period: 2027
+  absolute_error_margin: 1 # Single precision at £6m.
+  input:
+    firm_lottery_ticket_sales: [50_000_000, 0, -1_000]
+  output:
+    firm_lottery_duty: [6_000_000, 0, 0]
+
+- name: Case 2, years before 2024-25 are not modelled.
+  period: 2023
+  input:
+    firm_lottery_ticket_sales: [50_000_000]
+  output:
+    firm_lottery_duty: [0]

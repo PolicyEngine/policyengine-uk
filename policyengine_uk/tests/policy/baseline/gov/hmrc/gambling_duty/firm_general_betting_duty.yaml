@@ -1,0 +1,59 @@
+# General betting duty (Finance Act 2014 Part 3 Chapter 1): 15% on shop bets,
+# UK horse racing and racing pools (ss.127, 135), 3% on financial spread bets
+# (s.129), 10% on other spread bets (s.130), 15% on exchange commission
+# (s.141), and 15% on other remote bets until 31 March 2027, then 25%
+# (s.127A). Model years run from 6 April to 5 April.
+- name: Case 1, each base at its own 2027-28 rate.
+  period: 2027
+  absolute_error_margin: 0.01
+  input:
+    firm_fixed_odds_betting_profits: [1_000, 0, 0, 0, 0]
+    firm_remote_betting_profits: [0, 1_000, 0, 0, 0]
+    firm_financial_spread_betting_profits: [0, 0, 1_000, 0, 0]
+    firm_other_spread_betting_profits: [0, 0, 0, 1_000, 0]
+    firm_betting_exchange_commission: [0, 0, 0, 0, 1_000]
+  output:
+    firm_general_betting_duty: [150, 250, 30, 100, 150]
+
+- name: Case 2, other remote bets across the rate rise in 2026-27.
+  period: 2026
+  absolute_error_margin: 0.5 # Single precision at £1.5m.
+  input:
+    firm_remote_betting_profits: [10_000_000]
+  output:
+    # 360 days at 15% and 5 at 25%: 10,000,000 x (54 + 1.25) / 365.
+    firm_general_betting_duty: [1_513_698.63]
+
+- name: Case 3, other remote bets pay fifteen percent before the rise.
+  period: 2025
+  absolute_error_margin: 0.01
+  input:
+    firm_remote_betting_profits: [1_000]
+  output:
+    firm_general_betting_duty: [150]
+
+# True from 1 April 2027; before that the inputs must already be netted (s.127).
+- name: Case 4, a negative base counts as zero and does not reduce another.
+  period: 2027
+  absolute_error_margin: 0.01
+  input:
+    firm_fixed_odds_betting_profits: [-1_000, 1_000]
+    firm_remote_betting_profits: [1_000, -1_000]
+  output:
+    firm_general_betting_duty: [250, 150]
+
+- name: Case 5, the first modelled year is 2024-25.
+  period: 2024
+  absolute_error_margin: 0.01
+  input:
+    firm_fixed_odds_betting_profits: [1_000]
+  output:
+    firm_general_betting_duty: [150]
+
+- name: Case 6, years before 2024-25 are not modelled.
+  period: 2023
+  input:
+    firm_fixed_odds_betting_profits: [1_000]
+    firm_remote_betting_profits: [1_000]
+  output:
+    firm_general_betting_duty: [0]

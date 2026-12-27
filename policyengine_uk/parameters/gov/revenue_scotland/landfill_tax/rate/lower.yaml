@@ -1,0 +1,94 @@
+description: Scottish landfill tax lower rate charged per tonne of qualifying material disposed of in a taxable disposal in Scotland.
+# Dated and read as the standard rate: see standard.yaml.
+values:
+  0000-01-01: 0
+  2015-04-01:
+    value: 2.6
+    metadata:
+      reference:
+        - title: The Scottish Landfill Tax (Standard Rate and Lower Rate) Order 2015 art.2
+          href: https://www.legislation.gov.uk/ssi/2015/127/made
+  2016-04-01:
+    value: 2.65
+    metadata:
+      reference:
+        - title: The Scottish Landfill Tax (Standard Rate and Lower Rate) Order 2016 art.2
+          href: https://www.legislation.gov.uk/ssi/2016/94/made
+  2017-04-01:
+    value: 2.7
+    metadata:
+      reference:
+        - title: The Scottish Landfill Tax (Standard Rate and Lower Rate) Order 2017 art.2
+          href: https://www.legislation.gov.uk/ssi/2017/23/made
+  2018-04-01:
+    value: 2.8
+    metadata:
+      reference:
+        - title: The Scottish Landfill Tax (Standard Rate and Lower Rate) Order 2018 art.2
+          href: https://www.legislation.gov.uk/ssi/2018/87/made
+  2019-04-01:
+    value: 2.9
+    metadata:
+      reference:
+        - title: The Scottish Landfill Tax (Standard Rate and Lower Rate) Order 2019 art.2
+          href: https://www.legislation.gov.uk/ssi/2019/58/made
+  2020-04-01:
+    value: 3
+    metadata:
+      reference:
+        - title: The Scottish Landfill Tax (Standard Rate and Lower Rate) (No. 2) Order 2020 art.2
+          href: https://www.legislation.gov.uk/ssi/2020/105/made
+  2021-04-01:
+    value: 3.1
+    metadata:
+      reference:
+        - title: The Scottish Landfill Tax (Standard Rate and Lower Rate) Order 2021 art.2
+          href: https://www.legislation.gov.uk/ssi/2021/89/made
+  2022-04-01:
+    value: 3.15
+    metadata:
+      reference:
+        - title: The Scottish Landfill Tax (Standard Rate and Lower Rate) Order 2022 art.2
+          href: https://www.legislation.gov.uk/ssi/2022/46/made
+  2023-04-01:
+    value: 3.25
+    metadata:
+      reference:
+        - title: The Scottish Landfill Tax (Standard Rate and Lower Rate) Order 2023 art.2
+          href: https://www.legislation.gov.uk/ssi/2023/50/made
+  2024-04-01:
+    value: 3.3
+    metadata:
+      reference:
+        - title: The Scottish Landfill Tax (Standard Rate and Lower Rate) Order 2024 art.2
+          href: https://www.legislation.gov.uk/ssi/2024/60/made
+  2025-04-01:
+    value: 4.05
+    metadata:
+      reference:
+        - title: The Scottish Landfill Tax (Standard Rate and Lower Rate) Order 2025 art.2
+          href: https://www.legislation.gov.uk/ssi/2025/41/made
+  2026-04-01:
+    value: 8.65
+    metadata:
+      reference:
+        - title: The Scottish Landfill Tax (Standard Rate and Lower Rate) Order 2026 art.2
+          href: https://www.legislation.gov.uk/ssi/2026/97/made
+  # Announced, not yet law: see standard.yaml.
+  2027-04-01:
+    value: 14.6
+    metadata:
+      reference:
+        - title: Scottish Budget 2027 to 2028, chapter 2, Scottish Landfill Tax (not yet law)
+          href: https://www.gov.scot/publications/scottish-budget-2027-to-2028/pages/2/
+        - title: Scottish Government, Scottish Landfill Tax rates from 1 April 2027 (not yet law)
+          href: https://www.gov.scot/policies/taxes/landfill-tax/
+metadata:
+  unit: currency-GBP
+  period: year
+  label: Scottish landfill tax lower rate per tonne
+  reference:
+    - title: Landfill Tax (Scotland) Act 2014 s.13(3)-(5)
+      href: https://www.legislation.gov.uk/asp/2014/2/section/13
+    - title: Revenue Scotland, SLfT rates and accounting periods
+      href: https://revenue.scot/taxes/scottish-landfill-tax/slft-rates-accounting-periods

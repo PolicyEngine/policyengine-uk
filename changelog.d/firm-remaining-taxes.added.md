@@ -1,0 +1,1 @@
+Added firm vehicle excise duty on vans, multinational top-up tax, stamp taxes on shares and land transaction taxes on company purchases of dwellings in all four nations (in `firm_tax` and `firm_only_tax`), and firm gambling duties (in `firm_tax` only, since household duty taxes the same money); every new input defaults to no liability.

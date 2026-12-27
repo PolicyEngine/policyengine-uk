@@ -1,0 +1,47 @@
+description: Vehicle excise duty annual rate for a light goods vehicle (up to 3,500kg) first registered on or after 1 March 2001 that is neither a lower-emission van nor a pre-2011 electric van. Only firm_vehicle_excise_duty reads it.
+# Each rate applies to licences taken out from 1 April and is read at 30 April.
+# Rates before 1 April 2023 are not stored, and
+# firm_vehicle_excise_duty has no rule before 2023-24.
+values:
+  2023-04-01:
+    value: 320
+    metadata:
+      reference:
+        - title: Finance (No. 2) Act 2023 s.324(9)
+          href: https://www.legislation.gov.uk/ukpga/2023/30/section/324
+  2024-04-01:
+    value: 335
+    metadata:
+      reference:
+        - title: Finance Act 2024 s.24(9)
+          href: https://www.legislation.gov.uk/ukpga/2024/3/section/24
+  2025-04-01:
+    value: 345
+    metadata:
+      reference:
+        - title: Finance Act 2025 s.66(13)
+          href: https://www.legislation.gov.uk/ukpga/2025/8/section/66
+  2026-04-01:
+    value: 360
+    metadata:
+      reference:
+        - title: Finance Act 2026 s.92(9)
+          href: https://www.legislation.gov.uk/ukpga/2026/11/section/92
+  # Announced, not yet law: Finance Bill 2026-27.
+  2027-04-01:
+    value: 375
+    metadata:
+      reference:
+        - title: Budget 2026 OOTLAR Annex A, Vehicle Excise Duty for vans registered on or after 1 March 2001, 2027 to 2028 (not yet law)
+          href: https://www.gov.uk/government/publications/budget-2026-overview-of-tax-legislation-and-rates-ootlar/annex-a-rates-and-allowances
+        - title: Budget 2026 OOTLAR para 1.78 (not yet law)
+          href: https://www.gov.uk/government/publications/budget-2026-overview-of-tax-legislation-and-rates-ootlar/budget-2026-overview-of-tax-legislation-and-rates-ootlar
+metadata:
+  unit: currency-GBP
+  period: year
+  label: Vehicle excise duty light goods vehicle rate
+  reference:
+    - title: Vehicle Excise and Registration Act 1994 Sch 1 para 1J(a)
+      href: https://www.legislation.gov.uk/ukpga/1994/22/schedule/1/part/IB
+    - title: DVLA, Other vehicle tax rates, Light goods vehicles (TC39)
+      href: https://www.gov.uk/vehicle-tax-rate-tables/other-vehicle-tax-rates

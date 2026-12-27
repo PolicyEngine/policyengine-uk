@@ -1,0 +1,262 @@
+# Stamp Duty Land Tax paid by firms on dwellings. A buyer that is not an
+# individual pays the higher rates (Finance Act 2003 Sch 4ZA paras 4, 7) from
+# £40,000: from 1 April 2025, 5% to £125,000, 7% to £250,000, 10% to £925,000,
+# 15% to £1.5 million and 17% above. Sch 4A flat rate: 17% of the whole price
+# from 31 October 2024, 15% before. Non-residents pay 2 points more (s.75ZA).
+# Firm variables are given directly, one array position per firm.
+- name: Case 1, the bands apply to the average of several purchases.
+  period: 2027
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [LONDON, NORTH_WEST, NORTHERN_IRELAND]
+    firm_residential_consideration: [1_200_000, 1_200_000, 1_200_000]
+    firm_n_residential_purchases: [4, 1, 0]
+  output:
+    # Four at 300,000: 6,250 + 8,750 + 10% x 50,000 = 20,000 each, 80,000.
+    # One: 6,250 + 8,750 + 67,500 + 15% x 275,000 = 123,750.
+    # A count below 1 counts as 1.
+    firm_residential_stamp_duty_land_tax: [80_000, 123_750, 123_750]
+    firm_stamp_duty_land_tax: [0, 0, 0]
+
+- name: Case 2, a non-resident firm pays two points more.
+  period: 2027
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [LONDON]
+    firm_residential_consideration: [1_200_000]
+    firm_n_residential_purchases: [4]
+    firm_is_non_resident_dwelling_buyer: [true]
+  output:
+    # 80,000 + 2% x 1,200,000 = 104,000.
+    firm_residential_stamp_duty_land_tax: [104_000]
+
+- name: Case 3, a £2 million house at the flat rate, by a non-resident, and relieved.
+  period: 2027
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [LONDON, LONDON, LONDON]
+    firm_residential_flat_rate_consideration: [2_000_000, 2_000_000, 0]
+    firm_is_non_resident_dwelling_buyer: [false, true, false]
+    firm_residential_consideration: [0, 0, 2_000_000]
+  output:
+    # 17% x 2,000,000 = 340,000. 19% x 2,000,000 = 380,000.
+    # Relieved, so at the ordinary rates: 6,250 + 8,750 + 67,500 + 86,250 +
+    # 17% x 500,000 = 253,750.
+    firm_residential_stamp_duty_land_tax: [340_000, 380_000, 253_750]
+
+- name: Case 4, model year 2024 uses the rates at 30 April 2024.
+  period: 2024
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [LONDON, LONDON]
+    firm_residential_flat_rate_consideration: [2_000_000, 0]
+    firm_residential_consideration: [0, 300_000]
+  output:
+    # 15% x 2,000,000 = 300,000. 3% x 250,000 + 8% x 50,000 = 11,500.
+    firm_residential_stamp_duty_land_tax: [300_000, 11_500]
+
+- name: Case 5, flat rate and ordinary purchases are added.
+  period: 2027
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [SOUTH_EAST]
+    firm_residential_flat_rate_consideration: [600_000]
+    firm_residential_consideration: [400_000]
+  output:
+    # The facts of SDLTM09535 at these rates: 17% x 600,000 = 102,000, plus
+    # 6,250 + 8,750 + 15,000 = 30,000.
+    firm_residential_stamp_duty_land_tax: [132_000]
+
+- name: Case 6, six or more dwellings in one purchase pay the non-residential rates.
+  period: 2027
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [LONDON]
+    firm_non_residential_consideration: [2_000_000]
+  output:
+    # Ten flats for 2,000,000 (s.116(7)): 2% x 100,000 + 5% x 1,750,000.
+    firm_stamp_duty_land_tax: [89_500]
+    firm_residential_stamp_duty_land_tax: [0]
+
+- name: Case 7, years before 2016-17 are not modelled.
+  period: 2015
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [LONDON, WALES]
+    firm_residential_consideration: [300_000, 300_000]
+    firm_residential_flat_rate_consideration: [2_000_000, 0]
+  output:
+    firm_residential_stamp_duty_land_tax: [0, 0]
+
+- name: Case 8, the higher rates and no surcharge in 2016.
+  period: 2016
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [LONDON, LONDON, LONDON]
+    firm_residential_consideration: [300_000, 300_000, 39_999]
+    firm_is_non_resident_dwelling_buyer: [false, true, true]
+  output:
+    # 3% x 125,000 + 5% x 125,000 + 8% x 50,000 = 14,000.
+    firm_residential_stamp_duty_land_tax: [14_000, 14_000, 0]
+
+- name: Case 9, the surcharge has not started in model year 2020.
+  period: 2020
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [LONDON, LONDON]
+    firm_residential_consideration: [300_000, 0]
+    firm_residential_flat_rate_consideration: [0, 1_000_000]
+    firm_is_non_resident_dwelling_buyer: [true, true]
+  output:
+    # The temporary bands from 8 July 2020 are not used: 14,000 as in 2016.
+    # 15% x 1,000,000.
+    firm_residential_stamp_duty_land_tax: [14_000, 150_000]
+
+- name: Case 10, model year 2021 uses the temporary bands and the surcharge.
+  period: 2021
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [LONDON, LONDON, LONDON]
+    firm_residential_consideration: [300_000, 600_000, 300_000]
+    firm_is_non_resident_dwelling_buyer: [false, false, true]
+  output:
+    # 3% to 500,000, then 8%: 9,000; 15,000 + 8,000 = 23,000;
+    # 9,000 + 2% x 300,000 = 15,000.
+    firm_residential_stamp_duty_land_tax: [9_000, 23_000, 15_000]
+
+- name: Case 11, model year 2023.
+  period: 2023
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [LONDON]
+    firm_residential_consideration: [300_000]
+  output:
+    # 3% x 250,000 + 8% x 50,000 = 11,500.
+    firm_residential_stamp_duty_land_tax: [11_500]
+
+- name: Case 12, the higher rates and the surcharge start at £40,000 a purchase.
+  period: 2027
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [LONDON, LONDON, LONDON, LONDON, LONDON]
+    firm_residential_consideration: [39_999, 40_000, 39_999, 40_000, 79_998]
+    firm_n_residential_purchases: [1, 1, 1, 1, 2]
+    firm_is_non_resident_dwelling_buyer: [false, false, true, true, false]
+  output:
+    # Below £40,000: the 0% band of the main table. At it: 5% x 40,000 =
+    # 2,000, and 7% x 40,000 = 2,800. Two purchases averaging 39,999: 0.
+    firm_residential_stamp_duty_land_tax: [0, 2_000, 0, 2_800, 0]
+
+- name: Case 13, a purchase below the higher rates minimum pays the main table, not 0.
+  period: 2027
+  absolute_error_margin: 0.01
+  input:
+    gov.hmrc.stamp_duty.residential.purchase.additional.min: 500_000
+    firm_region: [LONDON, LONDON, LONDON]
+    firm_residential_consideration: [300_000, 500_000, 300_000]
+    firm_is_non_resident_dwelling_buyer: [false, false, true]
+  output:
+    # Main table: 2% x 125,000 + 5% x 50,000 = 5,000. Higher rates at the
+    # minimum: 6,250 + 8,750 + 10% x 250,000 = 40,000. The surcharge has its
+    # own minimum: 5,000 + 2% x 300,000 = 11,000.
+    firm_residential_stamp_duty_land_tax: [5_000, 40_000, 11_000]
+
+- name: Case 14, switching the higher rates off charges the main table.
+  period: 2027
+  absolute_error_margin: 0.01
+  input:
+    gov.hmrc.stamp_duty.residential.purchase.additional.higher_rates_apply: false
+    firm_region: [LONDON]
+    firm_residential_consideration: [300_000]
+  output:
+    firm_residential_stamp_duty_land_tax: [5_000]
+
+- name: Case 15, sole traders pay nothing and other legal forms pay.
+  period: 2027
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [LONDON, LONDON, LONDON, LONDON]
+    firm_legal_form: [SOLE_TRADER, COMPANY, PARTNERSHIP, OTHER]
+    firm_residential_consideration: [300_000, 300_000, 300_000, 300_000]
+    firm_residential_flat_rate_consideration: [1_000_000, 0, 1_000_000, 0]
+  output:
+    # 20,000 ordinary; 17% x 1,000,000 = 170,000 flat.
+    firm_residential_stamp_duty_land_tax: [0, 20_000, 190_000, 20_000]
+
+- name: Case 16, a Welsh firm paid Stamp Duty Land Tax in 2017 and not from 2018.
+  period: 2017
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [WALES, WALES]
+    firm_residential_consideration: [300_000, 0]
+    firm_residential_flat_rate_consideration: [0, 1_000_000]
+  output:
+    # 3,750 + 6,250 + 4,000 = 14,000. 15% x 1,000,000.
+    firm_residential_stamp_duty_land_tax: [14_000, 150_000]
+    firm_residential_land_transaction_tax: [0, 0]
+
+- name: Case 17, the same Welsh firm in 2018.
+  period: 2018
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [WALES]
+    firm_residential_consideration: [300_000]
+  output:
+    # LTT: 3% x 180,000 + 6.5% x 70,000 + 8% x 50,000 = 13,950.
+    firm_residential_stamp_duty_land_tax: [0]
+    firm_residential_land_transaction_tax: [13_950]
+
+- name: Case 18, abolishing Stamp Duty Land Tax removes both charges.
+  period: 2027
+  absolute_error_margin: 0.01
+  input:
+    gov.hmrc.stamp_duty.abolish: true
+    firm_region: [LONDON]
+    firm_residential_consideration: [300_000]
+    firm_residential_flat_rate_consideration: [1_000_000]
+  output:
+    firm_residential_stamp_duty_land_tax: [0]
+
+- name: Case 19, only firms in England and Northern Ireland pay.
+  period: 2027
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [SCOTLAND, WALES, UNKNOWN]
+    firm_residential_consideration: [300_000, 300_000, 300_000]
+    firm_residential_flat_rate_consideration: [1_000_000, 1_000_000, 1_000_000]
+    firm_is_non_resident_dwelling_buyer: [true, true, true]
+  output:
+    firm_residential_stamp_duty_land_tax: [0, 0, 0]
+
+- name: Case 20, unset and negative inputs give 0.
+  period: 2027
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [LONDON, LONDON, SCOTLAND, WALES]
+    firm_residential_consideration: [0, -300_000, -300_000, -300_000]
+    firm_residential_flat_rate_consideration: [0, -1_000_000, 0, 0]
+    firm_is_non_resident_dwelling_buyer: [true, true, false, false]
+  output:
+    firm_residential_stamp_duty_land_tax: [0, 0, 0, 0]
+    firm_residential_land_and_buildings_transaction_tax: [0, 0, 0, 0]
+    firm_residential_land_transaction_tax: [0, 0, 0, 0]
+
+- name: Case 21, 2022-23, with the band at £125,000 back in force.
+  period: 2022
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [LONDON]
+    firm_residential_consideration: [300_000]
+  output:
+    # 3% x 125,000 + 5% x 125,000 + 8% x 50,000.
+    firm_residential_stamp_duty_land_tax: [14_000]
+
+- name: Case 22, 2025-26, with the band at £125,000 back in force.
+  period: 2025
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [LONDON]
+    firm_residential_consideration: [300_000]
+  output:
+    # 5% x 125,000 + 7% x 125,000 + 10% x 50,000.
+    firm_residential_stamp_duty_land_tax: [20_000]

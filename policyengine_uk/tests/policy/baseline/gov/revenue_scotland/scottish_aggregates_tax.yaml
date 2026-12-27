@@ -1,0 +1,41 @@
+# Scottish aggregates tax on 1,000 tonnes of taxable aggregate. It replaced the
+# UK aggregates levy in Scotland on 1 April 2026.
+- name: Case 1, 2025-26, before the tax started, UK levy charged.
+  period: 2025
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [SCOTLAND]
+    firm_aggregates_levy_tonnes: [1_000]
+  output:
+    scottish_aggregates_tax: [0]
+    # 1,000 x 2.08.
+    aggregates_levy: [2_080]
+
+- name: Case 2, 2026-27 by nation, in place of the UK levy in Scotland.
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [LONDON, WALES, NORTHERN_IRELAND, SCOTLAND]
+    firm_aggregates_levy_tonnes: [1_000, 1_000, 1_000, 1_000]
+  output:
+    # 1,000 x 2.16.
+    scottish_aggregates_tax: [0, 0, 0, 2_160]
+    aggregates_levy: [2_160, 2_160, 2_160, 0]
+
+- name: Case 3, 2027-28 announced rate of 2.26.
+  period: 2027
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [SCOTLAND]
+    firm_aggregates_levy_tonnes: [1_000]
+  output:
+    scottish_aggregates_tax: [2_260]
+
+- name: Case 4, no tonnes, and negative tonnes count as 0.
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [SCOTLAND, SCOTLAND]
+    firm_aggregates_levy_tonnes: [0, -1_000]
+  output:
+    scottish_aggregates_tax: [0, 0]

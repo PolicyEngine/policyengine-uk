@@ -1,0 +1,28 @@
+description: Scottish aggregates tax rate charged per tonne of taxable aggregate subjected to commercial exploitation in Scotland.
+# The tax starts on 1 April 2026, when the UK aggregates levy stopped in
+# Scotland, so the zero before then is the law. Rates change on 1 April and
+# are read at 30 April, so the rate from 1 April applies to the whole year.
+values:
+  0000-01-01: 0
+  2026-04-01:
+    value: 2.16
+    metadata:
+      reference:
+        - title: The Scottish Aggregates Tax (Applicable Rate of Tax) Regulations 2026 reg.2
+          href: https://www.legislation.gov.uk/ssi/2026/132/made
+  # Announced, not yet law.
+  2027-04-01:
+    value: 2.26
+    metadata:
+      reference:
+        - title: Scottish Budget 2027 to 2028, chapter 2, Scottish Aggregates Tax (not yet law)
+          href: https://www.gov.scot/publications/scottish-budget-2027-to-2028/pages/2/
+        - title: Scottish Government, SAT tax rate from 1 April 2027 (not yet law)
+          href: https://www.gov.scot/policies/taxes/aggregates-levy/
+metadata:
+  unit: currency-GBP
+  period: year
+  label: Scottish aggregates tax rate per tonne
+  reference:
+    - title: Aggregates Tax and Devolved Taxes Administration (Scotland) Act 2024 s.12
+      href: https://www.legislation.gov.uk/asp/2024/14/section/12

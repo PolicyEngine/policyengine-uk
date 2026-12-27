@@ -7,10 +7,19 @@ class firm_landfill_tonnes_standard_rate(Variable):
     entity = Firm
     label = "Landfill tonnes at the standard rate"
     documentation = (
-        "Tonnes of material in taxable disposals at the firm's landfill "
-        "sites in the year that bear the landfill tax standard rate (Finance "
-        "Act 1996 ss.40-42); the site operator is liable. Defaults to 0."
+        "Tonnes of material in taxable disposals at the firm's landfill sites "
+        "in the year that bear the standard rate of the landfill tax of the "
+        "firm's nation (firm_region): UK landfill tax (Finance Act 1996 "
+        "ss.40-42), Scottish landfill tax from 1 April 2015 (Landfill Tax "
+        "(Scotland) Act 2014 s.13) or Welsh landfill disposals tax from 1 April "
+        "2018 (Landfill Disposals Tax (Wales) Act 2017 s.14). Supply tonnes "
+        "taxable under that nation's law, after its exemptions, reliefs and any "
+        "water discount. The site operator is liable. Defaults to 0."
     )
     definition_period = YEAR
     hidden_input = True
-    reference = "https://www.legislation.gov.uk/ukpga/1996/8/section/42"
+    reference = (
+        "https://www.legislation.gov.uk/ukpga/1996/8/section/42",
+        "https://www.legislation.gov.uk/asp/2014/2/section/13",
+        "https://www.legislation.gov.uk/anaw/2017/3/section/14",
+    )

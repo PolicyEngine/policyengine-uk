@@ -1,0 +1,69 @@
+# Landfill disposals tax on 1,000 tonnes at the standard rate and 100 at the
+# lower rate. It replaced UK landfill tax in Wales on 1 April 2018.
+- name: Case 1, 2017-18, before the tax started, UK landfill tax charged.
+  period: 2017
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [WALES]
+    firm_landfill_tonnes_standard_rate: [1_000]
+    firm_landfill_tonnes_lower_rate: [100]
+  output:
+    landfill_disposals_tax: [0]
+    # 1,000 x 86.10 + 100 x 2.70 = 86,100 + 270 = 86,370.
+    landfill_tax: [86_370]
+
+- name: Case 2, 2018-19, the first year, in place of UK landfill tax.
+  period: 2018
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [WALES]
+    firm_landfill_tonnes_standard_rate: [1_000]
+    firm_landfill_tonnes_lower_rate: [100]
+  output:
+    # 1,000 x 88.95 + 100 x 2.80 = 88,950 + 280 = 89,230.
+    landfill_disposals_tax: [89_230]
+    landfill_tax: [0]
+
+- name: Case 3, 2025-26, the Welsh lower rate is above the UK rate.
+  period: 2025
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [WALES]
+    firm_landfill_tonnes_standard_rate: [1_000]
+    firm_landfill_tonnes_lower_rate: [100]
+  output:
+    # 1,000 x 126.15 + 100 x 6.30 = 126,150 + 630 = 126,780. The UK rates
+    # would give 126,555.
+    landfill_disposals_tax: [126_780]
+
+- name: Case 4, 2026-27 by nation.
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [LONDON, NORTHERN_IRELAND, SCOTLAND, WALES]
+    firm_landfill_tonnes_standard_rate: [1_000, 1_000, 1_000, 1_000]
+    firm_landfill_tonnes_lower_rate: [100, 100, 100, 100]
+  output:
+    # 1,000 x 130.75 + 100 x 8.65 = 130,750 + 865 = 131,615.
+    landfill_disposals_tax: [0, 0, 0, 131_615]
+
+- name: Case 5, 2027-28 announced rates.
+  period: 2027
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [WALES]
+    firm_landfill_tonnes_standard_rate: [1_000]
+    firm_landfill_tonnes_lower_rate: [100]
+  output:
+    # 1,000 x 136.70 + 100 x 14.60 = 136,700 + 1,460 = 138,160.
+    landfill_disposals_tax: [138_160]
+
+- name: Case 6, no tonnes, and negative tonnes count as 0.
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [WALES, WALES]
+    firm_landfill_tonnes_standard_rate: [0, -1_000]
+    firm_landfill_tonnes_lower_rate: [0, 100]
+  output:
+    landfill_disposals_tax: [0, 865]

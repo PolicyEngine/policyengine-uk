@@ -263,3 +263,201 @@ def test_household_results_are_unchanged(year, household, expected):
         for variable in HOUSEHOLD_VARIABLES
     ]
     assert actual == pytest.approx(expected, abs=0.01)
+
+
+# Dwellings. firm_residential_stamp_duty_land_tax pairs with the residential
+# receipts series, and the higher rates are shared with households.
+
+
+def dwelling_dataset(
+    residential=(0.0, 0.0, 0.0),
+    non_residential=(0.0, 0.0, 0.0),
+    flat_rate=(0.0, 0.0, 0.0),
+    non_resident=(False, False, False),
+) -> UKSingleYearDataset:
+    data = dataset(non_residential)
+    data.firm = data.firm.assign(
+        firm_residential_consideration=list(residential),
+        firm_residential_flat_rate_consideration=list(flat_rate),
+        firm_is_non_resident_dwelling_buyer=list(non_resident),
+    )
+    return data
+
+
+# Raise the 10% higher rate (£250,000 to £925,000) to 11%.
+HIGHER_RATES_REFORM = {
+    "gov.hmrc.stamp_duty.residential.purchase.additional.rate[2].rate": {
+        FAR_FUTURE: 0.11
+    }
+}
+FLAT_RATE_REFORM = {
+    "gov.hmrc.stamp_duty.residential.purchase.company_flat_rate": {FAR_FUTURE: 0.18}
+}
+SURCHARGE_REFORM = {
+    "gov.hmrc.stamp_duty.residential.non_resident_surcharge.rate": {FAR_FUTURE: 0.03}
+}
+RESIDENTIAL_OUTTURN_REFORM = {
+    "gov.hmrc.stamp_duty.statistics.residential.corporate.revenue": {FAR_FUTURE: 1e9}
+}
+OBR_RESIDENTIAL_GROWTH = {
+    "gov.economic_assumptions.yoy_growth.obr.stamp_duty_land_tax.residential": {
+        FAR_FUTURE: 0.10
+    }
+}
+# A London firm buying a dwelling for £300,000 pays 6,250 + 8,750 + 5,000 =
+# 20,000, and 500 more at 11%: 2,500 weighted.
+LONDON_DWELLING = (300_000.0, 0.0, 0.0)
+# A £1,000,000 dwelling at the flat rate: 1% is 10,000, 50,000 weighted.
+LONDON_FLAT_RATE = (1_000_000.0, 0.0, 0.0)
+
+
+def weighted_change(simulation):
+    return np.asarray(simulation.calculate("firm_tax_change_total", YEAR))
+
+
+def test_dwelling_taxes_are_in_the_firm_totals():
+    data = dwelling_dataset(residential=(300_000.0, 300_000.0, 300_000.0))
+    with_purchases = Microsimulation(dataset=data)
+    without = Microsimulation(dataset=dataset())
+    # SDLT 20,000; LBTT 4,600 + 8% x 300,000; LTT 9,000 + 5,950 + 5,000.
+    expected = [20_000, 28_600, 19_950]
+    assert np.asarray(
+        with_purchases.calculate("firm_property_transaction_tax", YEAR)
+    ) == pytest.approx(expected, abs=0.01)
+    for total in ("firm_tax", "firm_only_tax"):
+        change = np.asarray(with_purchases.calculate(total, YEAR)) - np.asarray(
+            without.calculate(total, YEAR)
+        )
+        assert change == pytest.approx(expected, abs=0.01), total
+
+
+def test_a_higher_rates_reform_reaches_households_through_firms():
+    """It also moves household SDLT on additional dwellings. The buyers
+    differ, so it does not raise."""
+    simulation = Microsimulation(
+        dataset=dwelling_dataset(LONDON_DWELLING), reform=HIGHER_RATES_REFORM
+    )
+    assert weighted_change(simulation) == pytest.approx([2_500, 2_500], abs=0.01)
+    # Capital share 1 by shareholding (0.002 and 0.004).
+    incidence = np.asarray(simulation.calculate("firm_tax_incidence", YEAR))
+    assert incidence == pytest.approx([5, 10], abs=0.01)
+
+
+@pytest.mark.parametrize(
+    "household_lever",
+    [RESIDENTIAL_OUTTURN_REFORM, OBR_RESIDENTIAL_GROWTH],
+    ids=["outturn", "obr_forecast"],
+)
+@pytest.mark.parametrize(
+    "firm_lever, purchases, change",
+    [
+        (HIGHER_RATES_REFORM, {"residential": LONDON_DWELLING}, 2_500),
+        (FLAT_RATE_REFORM, {"flat_rate": LONDON_FLAT_RATE}, 50_000),
+        # One point more on £300,000, weight 5.
+        (
+            SURCHARGE_REFORM,
+            {"residential": LONDON_DWELLING, "non_resident": (True, False, False)},
+            15_000,
+        ),
+    ],
+    ids=["higher_rates", "flat_rate", "surcharge"],
+)
+def test_moving_both_residential_levers_raises(
+    firm_lever, purchases, change, household_lever
+):
+    simulation = Microsimulation(
+        dataset=dwelling_dataset(**purchases),
+        reform={**firm_lever, **household_lever},
+    )
+    assert weighted_change(simulation) == pytest.approx([change, change], abs=0.01)
+    with pytest.raises(ValueError, match=r"statistics\.residential\.corporate"):
+        simulation.calculate("firm_tax_incidence", YEAR)
+
+
+@pytest.mark.parametrize(
+    "purchases",
+    [{"residential": LONDON_DWELLING}, {"flat_rate": LONDON_FLAT_RATE}],
+    ids=["ordinary", "flat_rate"],
+)
+def test_abolition_raises_with_dwelling_purchases_alone(purchases):
+    """The message names the rates only firms pay (non-residential land, the
+    company flat rate and the non-resident surcharge), and says that the
+    higher rates on dwellings have no firm-only lever."""
+    simulation = Microsimulation(
+        dataset=dwelling_dataset(**purchases), reform=SDLT_ABOLITION
+    )
+    with pytest.raises(ValueError, match="stamp_duty.abolish") as error:
+        simulation.calculate("firm_tax_incidence", YEAR)
+    message = str(error.value)
+    assert "gov.hmrc.stamp_duty.non_residential.purchase" in message
+    assert "no firm-only lever" in message
+    assert "residential.purchase.company_flat_rate" in message
+    assert "residential.non_resident_surcharge.rate" in message
+
+
+@pytest.mark.parametrize(
+    "reform, purchases, change",
+    [
+        # One receipts series with the other firm tax counts nothing twice.
+        (
+            {**HIGHER_RATES_REFORM, **SDLT_OUTTURN_REFORM},
+            {"residential": LONDON_DWELLING},
+            2_500,
+        ),
+        (
+            {**SDLT_RATE_REFORM, **RESIDENTIAL_OUTTURN_REFORM},
+            {"non_residential": LONDON_PURCHASE},
+            37_500,
+        ),
+        # The receipts cover England and Northern Ireland only. Supplement
+        # 8% to 10% for the Scottish firm (weight 7), and the Welsh 10% band
+        # to 11% (weight 11).
+        (
+            {
+                "gov.revenue_scotland.lbtt.residential."
+                "additional_residence_surcharge": {FAR_FUTURE: 0.10},
+                **RESIDENTIAL_OUTTURN_REFORM,
+            },
+            {"residential": (0.0, 300_000.0, 0.0)},
+            42_000,
+        ),
+        (
+            {
+                "gov.wra.land_transaction_tax.residential.higher_rate[2].rate": {
+                    FAR_FUTURE: 0.11
+                },
+                **RESIDENTIAL_OUTTURN_REFORM,
+            },
+            {"residential": (0.0, 0.0, 300_000.0)},
+            5_500,
+        ),
+        # The receipts series alone leaves the firm rules alone.
+        (RESIDENTIAL_OUTTURN_REFORM, {"residential": LONDON_DWELLING}, 0),
+        # Abolition changes no tax of a Scottish or Welsh buyer.
+        (SDLT_ABOLITION, {"residential": (0.0, 300_000.0, 300_000.0)}, 0),
+        # Abolition beside a Scottish change: the total moves, so the check
+        # runs, but no firm Stamp Duty Land Tax changes.
+        (
+            {
+                "gov.revenue_scotland.lbtt.residential."
+                "additional_residence_surcharge": {FAR_FUTURE: 0.10},
+                **SDLT_ABOLITION,
+            },
+            {"residential": (0.0, 300_000.0, 0.0)},
+            42_000,
+        ),
+    ],
+    ids=[
+        "higher_rates_with_non_residential_outturn",
+        "non_residential_rates_with_residential_outturn",
+        "scotland",
+        "wales",
+        "outturn_alone",
+        "abolition_outside_england",
+        "abolition_with_a_scottish_change",
+    ],
+)
+def test_dwelling_reforms_that_must_not_raise(reform, purchases, change):
+    simulation = Microsimulation(dataset=dwelling_dataset(**purchases), reform=reform)
+    assert weighted_change(simulation) == pytest.approx([change, change], abs=0.01)
+    simulation.calculate("firm_tax_incidence", YEAR)

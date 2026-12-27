@@ -6,11 +6,11 @@ brackets:
 - rate:
     2015-04-01: 0.02
     2020-07-15: null
-    2021-03-31: 0.02
+    2021-04-01: 0.02
   threshold:
     2015-04-01: 145000
     2020-07-15: null
-    2021-03-31: 145000
+    2021-04-01: 145000
 - rate:
     2015-04-01: 0.05
   threshold:
@@ -36,4 +36,7 @@ metadata:
   - href: https://www.legislation.gov.uk/ssi/2020/215/article/2/made
     title: The Land and Buildings Transaction Tax (Tax Rates and Tax Bands) (Scotland)
       Amendment (No. 2) (Coronavirus) Order 2020(2)
+  - href: https://www.gov.scot/publications/scottish-budget-2026-2027/pages/4/
+    title: Scottish Budget 2026 to 2027, Table 2.03, LBTT Rates and Bands for Residential
+      Conveyances (2026-27, unchanged)
   threshold_unit: currency-GBP
