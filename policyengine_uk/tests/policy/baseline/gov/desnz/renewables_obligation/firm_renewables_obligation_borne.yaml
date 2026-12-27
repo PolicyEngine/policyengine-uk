@@ -93,9 +93,10 @@
     firm_electricity_kwh: [100_000, 100_000]
     firm_eii_excluded_electricity_share: [0.5, 0.5]
   output:
-    # GB: 0.5 x 0.85 = 0.425 excluded, so 57.5 x 0.469 x 59.01 = 1,591.352.
+    # GB: 0.5 x 0.85 = 0.425, which the certificate rounds up to 0.43, so
+    # 57 x 0.469 x 59.01 = 1,577.514.
     # NI: 100 x 0.184 x 59.01 = 1,085.784.
-    firm_renewables_obligation_borne: [1_591.35, 1_085.78]
+    firm_renewables_obligation_borne: [1_577.51, 1_085.78]
 
 - name: Case 10, the EII exemption at 100% from 2024-25.
   period: 2024
@@ -153,3 +154,13 @@
     # and 50 x 0.0068 = 0.34, and AAHEDC on 100 MWh, 44.269, remain: 53.179.
     firm_renewables_obligation_borne: [0]
     firm_energy_levies_borne: [53.18]
+
+- name: Case 15, the EII certificate is rounded to the nearest hundredth.
+  period: 2020
+  absolute_error_margin: 0.01
+  input:
+    firm_electricity_kwh: [100_000]
+    firm_eii_excluded_electricity_share: [0.5]
+  output:
+    # 0.425 rounds up to 0.43: 57 x 0.471 x 50.05 = 1,343.692.
+    firm_renewables_obligation_borne: [1_343.69]
