@@ -1,5 +1,8 @@
 from policyengine_uk.model_api import *
-from policyengine_uk.utils.income_tax import income_tax_base
+from policyengine_uk.utils.income_tax import (
+    income_tax_base,
+    gift_rate_test_income,
+)
 
 
 class savings_allowance(Variable):
@@ -35,6 +38,11 @@ class savings_allowance(Variable):
             person, "net_income", period
         ) - income_tax_base(person, "allowances", period)
         gross_gift = person("gift_aid_grossed_up", period)
+        comparison = gift_rate_test_income(person, period)
+        if comparison is not None:
+            exact, income = comparison
+            taxable_income = where(exact, income, taxable_income)
+            gross_gift = where(exact, 0, gross_gift)
         basic_rate_limit = thresholds[1] + gross_gift
         higher_rate_limit = thresholds[2] + gross_gift
         # Income up to a limit is charged at the lower rate and only income
