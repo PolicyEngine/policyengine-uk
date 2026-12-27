@@ -11,6 +11,9 @@ class ltt_on_residential_property_transactions(Variable):
     reference = "https://www.legislation.gov.uk/anaw/2017/1/schedule/5/paragraph/3"
 
     def formula(household, period, parameters):
+        if period.start.year < 2018:
+            return household.filled_array(0)
+
         ltt = parameters(period).gov.wra.land_transaction_tax
         main_home_price = household("main_residential_property_purchased", period)
         primary_residential_purchase_tax = ltt.residential.primary.calc(main_home_price)
