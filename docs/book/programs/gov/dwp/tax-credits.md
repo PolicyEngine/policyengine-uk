@@ -64,8 +64,22 @@ child or other dependant do not count towards that total. The `min_age` and
 Native annual formula selection retains the earlier formula for a year whose
 start precedes 6 April 2012; this change does not certify all earlier rules.
 
-`is_disabled_for_benefits` remains a generic proxy for the statutory disabled
-worker conditions. Parents need only one partner's 16 hours where the other is
+From 2015, a positive PIP, DLA, Attendance Allowance or Armed Forces
+Independence Payment counts towards the worker’s own 16-hour route and
+disability element. Scottish Adult and Child Disability Payments count from
+9 December 2021 (first annual model year 2022). Enter the award on the worker
+who receives it. Multiple awards give one disability element per worker.
+
+[Regulation 9](https://www.legislation.gov.uk/uksi/2002/2005/regulation/9)
+requires both a qualifying case and a disability that puts the person at a
+disadvantage in getting a job. An award alone does not establish that fact.
+The model assumes `meets_wtc_schedule_1` is true. Set it to false for a
+worker who fails that test. Setting it to true alone cannot qualify a worker.
+`is_disabled_for_benefits` remains a proxy for a qualifying case, including
+where the model lacks the award or history needed to assess it. The model
+uses annual awards and does not match award dates to weeks worked.
+
+Parents need only one partner’s 16 hours where the other is
 incapacitated, in hospital, in prison or a carer (regulation 4(1)).
 `meets_wtc_childcare_partner_exception` reads the other partner's disability,
 incapacity and carer awards; enter it directly for a stay in hospital or
