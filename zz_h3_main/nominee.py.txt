@@ -1,0 +1,65 @@
+"""nominee.py SIDE YEAR : Universal Credit of drawn couples (each in both orders) for one year, as the checked-out model gives it (SIDE), or `law`: with the floor suspended, the first member nominated, the second nominated. `count YEAR` compares."""
+import json,os,random,sys
+import numpy as np
+import policyengine_uk as _p
+WHERE,side,Y=(sys.argv[1:2]*2+sys.argv[2:])[:3] if sys.argv[1]=='count' else sys.argv[1:4]
+assert sys.argv[1]=='count' or f'/h3/{WHERE}/' in _p.__file__,_p.__file__
+Y=int(Y); O='/tmp/fs/out'; os.makedirs(O,exist_ok=True)
+FLAGS=['uc_is_adopter_in_first_year','uc_is_responsible_foster_parent_of_child_under_one','uc_is_foster_parent_or_new_friend_or_family_carer']
+def homes():
+    r=random.Random(3381*100+Y); H=[]
+    for i in range(480):
+        def ad():
+            t=r.random()<.65; return {'age':r.choice([22,28,33,35,35,41,41,50,58]),'hours_worked':52*r.choice([0,0,10,16,20,30,30,37.5]),**({'self_employment_income':r.choice([500,2000,4000,6000,6000,9000,14000,20000])} if t else {}),**({'employment_income':r.choice([3000,8000,8000,12000,18000])} if not t or r.random()<.15 else {})}
+        a,b=ad(),ad()
+        if 'self_employment_income' not in a and 'self_employment_income' not in b: a['self_employment_income']=6000
+        if r.random()<.3: b=dict(a)
+        flag=None
+        if r.random()<.1: flag=r.choice(FLAGS); a[flag]=True
+        kids=[{'age':r.choice([0,1,1,2,3,4,6,9,12,14])} for _ in range(r.choice([1,1,1,2,3]) if flag else r.choice([0,1,1,1,2,3]))]
+        ho={'region':r.choice(['LONDON','NORTH_WEST','SCOTLAND','WALES','NORTHERN_IRELAND','SOUTH_WEST']),'tenure_type':'RENT_PRIVATELY','rent':r.choice([0,5200,7800,10400])}
+        for f,o in ((0,(a,b)),(1,(b,a))): H.append({'flag':flag,'at':f,'people':[dict(o[0]),dict(o[1]),*map(dict,kids)],'kids':len(kids),'in':dict(ho)})
+    return H
+H=homes()
+def award(mode):
+    from policyengine_uk import Simulation
+    P,B,K={},{},{}
+    for n,h in enumerate(H):
+        m=[]
+        for i,p in enumerate(h['people']):
+            q={**p}
+            if mode=='nofloor' and i<2: q['uc_mif_applies']=False
+            if mode in ('first','second') and h['kids']: q['uc_is_responsible_carer']=i==(mode=='second')
+            P[f'p{n}_{i}']={k:{str(Y):v} for k,v in q.items()}; m.append(f'p{n}_{i}')
+        B[f'b{n}']={'members':m,'would_claim_uc':{str(Y):True}}; K[f'h{n}']={'members':m,**{k:{str(Y):v} for k,v in h['in'].items()}}
+    s=Simulation(situation={'people':P,'benunits':B,'households':K}); return [round(float(x),2) for x in np.asarray(s.calculate('universal_credit',Y))]
+
+S3=['uc_is_adopter_in_first_year','uc_is_responsible_foster_parent_of_child_under_one','uc_is_foster_parent_or_new_friend_or_family_carer']
+if side=='count':
+    tot={}; worse=[]; w20=[]
+    print('year homes(none,adopter,foster,comb) | away: main none/ad/fo/coA/coB =totA totB | head same')
+    for Y in range(2015,2031):
+        H=homes(); r=lambda k: json.load(open(f'{O}/{k}-{Y}.json')); L=r('law'); A={'main':r('main'),'head':r('head')}
+        c={k:[0]*6 for k in A}; n=[0]*4
+        for i,h in enumerate(H):
+            z=L['nofloor'][i]; both=[L['first'][i],L['second'][i]]; g=S3.index(h['flag'])+1 if h['flag'] else 0; n[g]+=1
+            blend=lambda o:[z] if Y==2020 else [4/12*z+8/12*x for x in o] if Y==2021 else o
+            a=blend([both[h['at']]] if g else both); b=blend(both)
+            dA={k:min(abs(A[k][i]-x) for x in a) for k in A}; dB={k:min(abs(A[k][i]-x) for x in b) for k in A}
+            for k in A:
+                c[k][g]+=dA[k]>1; c[k][4]+=(g==3 and dB[k]>1); c[k][5]+=(g==2 and dB[k]>1)
+            if dA['head']>dA['main']+.01 or (g!=1 and dB['head']>dB['main']+.01):
+                rec=(dA['head']-dA['main'],Y,S3[g-1][6:16] if g else '-',h['at'],h['in']['region'],h['in']['rent'],[ {k[:9]:v for k,v in p.items()} for p in h['people']],A['main'][i],A['head'][i],'lawA',[round(x,2) for x in a],'lawB',[round(x,2) for x in b],dA['head']>dA['main']+.01,dB['head']>dB['main']+.01)
+                (w20 if Y==2020 else worse).append(rec)
+        row=[]
+        for k in A:
+            x=c[k]; tA=x[0]+x[1]+x[2]+x[3]; tB=x[0]+x[1]+x[2]+x[4]; row.append(f"{k} {x[0]}/{x[1]}/{x[2]}/{x[3]}/{x[4]} foB{x[5]} = {tA} {tB}")
+            for j,v in enumerate([*x,tA,tB]): tot.setdefault(k,[0]*8)[j]+=v
+        print(Y,n,' | '.join(row))
+    print('TOTAL',tot)
+    print('OUTSIDE 2020 further from law:',len(worse),'by A',sum(r[-2] for r in worse),'by B',sum(r[-1] for r in worse))
+    for r in sorted(worse,key=lambda r:-r[0])[:14]: print('W',str(r)[:385])
+    print('IN 2020 further:',len(w20),{f:sum(r[2]==f for r in w20) for f in {r[2] for r in w20}})
+    for r in sorted(w20,key=lambda r:-r[0])[:30]: print('T',str(r)[:385])
+else:
+    out={m:award(m) for m in('nofloor','first','second')} if side=='law' else award(side); json.dump(out,open(f'{O}/{side}-{Y}.json','w')); print(side,Y,len(H))
