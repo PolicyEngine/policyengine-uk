@@ -43,6 +43,7 @@ STATUTORY_PAY_INPUTS = (
     "firm_spbp_normal_weekly_earnings",
     "firm_sncp_weeks",
     "firm_sncp_normal_weekly_earnings",
+    "firm_sncp_employees_work_in_great_britain",
 )
 
 
@@ -430,6 +431,43 @@ def test_neonatal_weeks_before_it_starts_do_not_raise():
     so weeks without earnings do not raise."""
     simulation = firm_simulation({"a": {"firm_sncp_weeks": 2}}, year=2020)
     assert values(simulation, "firm_sncp_paid", 2020) == pytest.approx([0])
+
+
+def test_neonatal_pay_in_northern_ireland():
+    """12 weeks at 500 a week in 2025-26: 12 x 187.18 = 2,246.16, 92%
+    recovered (2,066.47), 179.69 net. A Northern Ireland firm has none of it
+    unless its weeks are for employees in Great Britain, or a reform starts
+    the payment there; its weeks then need no earnings either."""
+    pay = {"firm_sncp_weeks": 12, "firm_sncp_normal_weekly_earnings": 500}
+    ni = {**pay, "firm_region": "NORTHERN_IRELAND"}
+    override = "firm_sncp_employees_work_in_great_britain"
+    firms = {
+        "great_britain": {**pay, "firm_region": "SCOTLAND"},
+        "northern_ireland": ni,
+        "cross_border": {**ni, override: True},
+        "no_earnings": {**ni, "firm_sncp_normal_weekly_earnings": 0},
+    }
+    simulation = firm_simulation(firms, year=2025)
+    for variable, amount in (
+        ("firm_sncp_paid", 2_246.16),
+        ("firm_statutory_payments_recovered", 2_066.47),
+        ("firm_statutory_payments_net_cost", 179.69),
+    ):
+        assert values(simulation, variable, 2025) == pytest.approx(
+            [amount, 0, amount, 0], abs=0.01
+        )
+    reformed = firm_simulation(
+        {"a": ni},
+        year=2025,
+        reform={
+            "gov.hmrc.statutory_payments.family.in_force.sncp_northern_ireland": {
+                ALWAYS: True
+            }
+        },
+    )
+    assert values(reformed, "firm_sncp_paid", 2025) == pytest.approx(
+        [2_246.16], abs=0.01
+    )
 
 
 @pytest.mark.parametrize(

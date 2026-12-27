@@ -10,6 +10,9 @@ class firm_sncp_paid(Variable):
         "Statutory neonatal care pay the firm pays in the year. Supply it as an input where the "
         "amount paid is known. Otherwise it is firm_sncp_weeks times the lower "
         "of the prescribed rate and the earnings-related rate (family.earnings_rate) of firm_sncp_normal_weekly_earnings. It is 0 before the payment started on 6 April 2025. "
+        "It is also 0 for a firm whose firm_region is Northern Ireland, where "
+        "the payment is not available (family.in_force.sncp_northern_ireland), "
+        "unless firm_sncp_employees_work_in_great_britain is set. "
         "The weeks count only weeks for which the payment was due: the "
         "continuous employment and lower earnings limit tests are the "
         "user's, not the model's. The lower-of test is applied to the "
@@ -32,10 +35,21 @@ class firm_sncp_paid(Variable):
             title="The Statutory Neonatal Care Pay (General) Regulations 2025 (SI 2025/376) reg 25",
             href="https://www.legislation.gov.uk/uksi/2025/376/regulation/25",
         ),
+        dict(
+            title="HMRC Statutory Payments Manual SPM167100",
+            href="https://www.gov.uk/hmrc-internal-manuals/statutory-payments-manual/spm167100",
+        ),
     ]
 
     def formula(firm, period, parameters):
         family = parameters(period).gov.hmrc.statutory_payments.family
+        region = firm("firm_region", period)
+        available = (
+            (region != region.possible_values.NORTHERN_IRELAND)
+            | family.in_force.sncp_northern_ireland
+            | firm("firm_sncp_employees_work_in_great_britain", period)
+        )
+        applies = family.in_force.sncp & available
         weeks = firm("firm_sncp_weeks", period)
         earnings = firm("firm_sncp_normal_weekly_earnings", period)
         require_earnings(
@@ -43,7 +57,7 @@ class firm_sncp_paid(Variable):
             earnings,
             "firm_sncp_weeks",
             "firm_sncp_normal_weekly_earnings",
-            applies=family.in_force.sncp,
+            applies=applies,
         )
         pay = lower_rate_pay(
             family,
@@ -51,4 +65,4 @@ class firm_sncp_paid(Variable):
             weeks,
             earnings,
         )
-        return pay * family.in_force.sncp
+        return pay * applies
