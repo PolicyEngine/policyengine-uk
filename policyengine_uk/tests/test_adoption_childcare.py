@@ -94,7 +94,8 @@ FOSTER_BABY = "uc_is_responsible_foster_parent_of_child_under_one"
     ],
 )
 def test_a_childs_own_route_needs_no_income_test(fact, answer, place):
-    """SI 2014/2147 reg. 1(2): each gives the place whatever the parents have."""
+    """SI 2014/2147 reg. 1(2): these routes need no income test. NO rules out
+    care outside England and Wales."""
     people = family({}, {}, child_age=2, employment_income=80_000)
     people["child"].update(fact)
     if answer:
