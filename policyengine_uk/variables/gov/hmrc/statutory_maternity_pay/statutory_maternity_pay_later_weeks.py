@@ -13,7 +13,8 @@ class statutory_maternity_pay_later_weeks(Variable):
         "How many weeks of Statutory Maternity Pay after the first six, at "
         "most 33, fall in the tax year. They pay the flat rate, or 90% of "
         "average weekly earnings if that is lower. Enter part of a week in "
-        "sevenths. It applies only to the year it is entered for."
+        "sevenths. It applies only to the year it is entered for. "
+        "Enter one number for the year, not one for a month."
     )
     definition_period = YEAR
     unit = "week"

@@ -21,6 +21,7 @@ import pandas as pd
 import pytest
 import yaml
 from policyengine_core.data import Dataset
+from policyengine_core.enums import Enum
 from policyengine_core.model_api import Reform, Variable
 from policyengine_core.periods import MONTH, YEAR
 
@@ -97,14 +98,22 @@ def situation(person=None, benunit=None, region="SCOTLAND", partner=None):
 
 def values(simulation, name, years=YEARS):
     return {
-        year: [round(float(v), 2) for v in simulation.calculate(name, year)]
-        for year in years
+        year: [as_shown(v) for v in simulation.calculate(name, year)] for year in years
     }
 
 
 def entry(name):
     """A value unlike the default."""
-    return True if system.variables[name].value_type is bool else 7
+    variable = system.variables[name]
+    if variable.value_type is Enum:
+        return list(variable.possible_values)[-1].name
+    return True if variable.value_type is bool else 7
+
+
+def as_shown(value):
+    """An answer in words by its name, anything else as a number."""
+    value = getattr(value, "name", value)
+    return str(value) if isinstance(value, str) else round(float(value), 2)
 
 
 @pytest.mark.parametrize("name", STOPS)
@@ -113,9 +122,9 @@ def test_a_stopped_input_applies_to_its_own_year(name, years):
     variable = system.variables[name]
     table = "person" if variable.entity.key == "person" else "benunit"
     simulation = Simulation(situation=situation(**{table: {name: {2026: entry(name)}}}))
-    default = float(variable.default_value)
+    default = as_shown(variable.default_value)
     expected = {year: [default, default] for year in YEARS}
-    expected[2026] = [float(entry(name)), default]
+    expected[2026] = [as_shown(entry(name)), default]
     assert values(simulation, name, years) == expected
 
 

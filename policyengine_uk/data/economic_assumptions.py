@@ -260,7 +260,8 @@ BEREAVEMENT_SPLIT_INPUTS = frozenset(
 # Ireland's PIP supplementary payment belong to the tax year they are entered for;
 # one award can span two (#3378). A pregnancy and a Lifetime ISA withdrawal happen
 # once. A mortgage interest claim serves its waiting period once, insurance pays for
-# a spell, and ESA's assessment phase lasts 13 weeks (#436). Projection drops these
+# a spell, and ESA's assessment phase normally lasts 13 weeks (#436). A Young Carer
+# Grant application has its own 13 weeks before it (#3442). Projection drops these
 # inputs. Simulation._is_one_year_input keeps the earlier UC pregnancy behaviour for
 # 2020-21 and 2021-22.
 ONE_YEAR_FACTS = frozenset(
@@ -274,6 +275,7 @@ ONE_YEAR_FACTS = frozenset(
         "support_for_mortgage_interest_insurance_payments",
         "support_for_mortgage_interest_months_on_benefit",
         "uc_is_in_pregnancy_or_post_confinement_period",
+        "young_carer_grant_carer_benefit_bar",
     }
 )
 YEAR_SPECIFIC_INPUTS = ONE_YEAR_FACTS | frozenset(

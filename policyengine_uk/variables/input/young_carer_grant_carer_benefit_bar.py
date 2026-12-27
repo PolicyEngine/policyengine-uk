@@ -22,7 +22,8 @@ class young_carer_grant_carer_benefit_bar(Variable):
         "covering application day also bars payment unless already found "
         "ineligible for that day. Use CLEAR only when both bars are absent, "
         "including when payment ended before the relevant period. UNKNOWN "
-        "uses annual entitlement or payment as a proxy for either bar."
+        "uses annual entitlement or payment as a proxy for either bar. It "
+        "applies only to the year it is entered for."
     )
     reference = (
         "https://www.legislation.gov.uk/ssi/2019/324/regulation/7",

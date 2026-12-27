@@ -23,6 +23,7 @@ stops:
   - support_for_mortgage_interest_insurance_payments
   - support_for_mortgage_interest_months_on_benefit
   - uc_is_in_pregnancy_or_post_confinement_period
+  - young_carer_grant_carer_benefit_bar
 
 carries:
   # A state, choice, right or stock that lasts until something changes it.
@@ -281,7 +282,6 @@ carries:
     - would_evade_tv_licence_fee
     - would_receive_aa_or_dla_care_but_for_hospital_stay
     - would_receive_pip_adp_padp_or_scottish_adult_dla_but_for_hospital_stay
-    - young_carer_grant_carer_benefit_bar
   # A yearly amount or count: this year's is the best guess for next year's.
   yearly_amount:
     - a_and_e_visits
