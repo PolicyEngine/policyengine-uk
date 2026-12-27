@@ -270,6 +270,8 @@ YEAR_SPECIFIC_INPUTS = frozenset(
         "childcare_grant_assessed_dependants_income",
         "employment_income_tax_paid",
         "files_tax_return",
+        "has_other_housing_benefit_shared_rate_exemption",
+        "housing_benefit_unused_bedrooms",
         "in_plan_2_course_period",
         "student_loan_payroll_deductions",
         "uc_migration_claim",
