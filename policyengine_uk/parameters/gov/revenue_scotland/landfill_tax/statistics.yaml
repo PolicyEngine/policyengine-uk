@@ -2,7 +2,7 @@ description: Scottish landfill tax statistics.
 metadata:
   economy: false
   propagate_metadata_to_children: true
-# Outturn only, read by no rule: a reconciliation target for
+# net_tax_declared: outturn, read by no rule: a reconciliation target for
 # scottish_landfill_tax summed over firms with firm_weight. Dates are the first
 # calendar year of each fiscal year (2025-01-01 = 2025-26). The page calls the
 # figure net and does not say what is netted off. In 2025-26 it gives 451,700
@@ -19,3 +19,28 @@ net_tax_declared:
     reference:
       - title: Revenue Scotland, Scottish Landfill Tax statistics Q4 2025/26 and annual trends (4 August 2026), "In 2025/26 net Scottish Landfill Tax (SLfT) declared due was £56.0 million"
         href: https://revenue.scot/news-publications/publications/statistics/quarterly-slft-statistics/scottish-landfill-tax-slft-statistics-q4-202526
+# forecast: the OBR's October 2026 EFO forecast, 2026-27 to 2031-32, read by no
+# rule: a target for the firm total summed with firm_weight, pinned by
+# test_firm_receipts_targets.py. A forecast of one vintage, not outturn. Years
+# before 2026-27 read the 2026-27 value and years after 2031-32 the 2031-32
+# value.
+forecast:
+  description: OBR forecast of Scottish landfill tax receipts, October 2026 EFO.
+  # Compared with scottish_landfill_tax. Table 4.2 does not name its basis (cash
+  # or accruals). The Scottish Budget 2027-28 (3 December 2026) forecasts more:
+  # £43m, £32m, £25m, £22m, £24m and £24m for the same years.
+  values:
+    2026-01-01: 27_256_203
+    2027-01-01: 22_003_424
+    2028-01-01: 24_090_698
+    2029-01-01: 25_912_976
+    2030-01-01: 27_067_670
+    2031-01-01: 27_301_040
+  metadata:
+    unit: currency-GBP
+    label: Scottish landfill tax receipts, OBR forecast
+    reference:
+      - title: 'OBR, Economic and fiscal outlook, October 2026, detailed forecast tables: receipts, Table 4.2 "Other taxes", "Scottish landfill tax" line (£ billion), forecast years'
+        href: https://obr.uk/efo/economic-and-fiscal-outlook-october-2026/
+      - title: 'Scottish Government, Scottish Budget 2027 to 2028, Table 2.10, SLfT revenue forecasts (the later, higher forecast quoted above, not used)'
+        href: https://www.gov.scot/publications/scottish-budget-2027-to-2028/pages/2/

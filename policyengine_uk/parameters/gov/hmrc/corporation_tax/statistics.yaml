@@ -9,6 +9,12 @@ metadata:
 # firm_weight, pinned by test_firm_receipts_targets.py. A forecast of one
 # vintage, not outturn. Years before 2026-27 read the 2026-27 value and
 # years after 2031-32 the 2031-32 value.
+# Payable R&D credits are not netted off these receipts. HMRC's receipts are
+# "gross of company tax credits" (Corporation Tax statistics 2026, background and
+# guidance), and the OBR's 2025-26 outturn (£92.895bn onshore, £2.21bn offshore)
+# is HMRC's £92.9bn and £2.2bn. The OBR's own note on this was not read. HMRC
+# does not say whether "gross" also covers credit set against the tax, which
+# corporation_tax is net of.
 forecast:
   description: OBR forecast of corporation tax receipts, cash, October 2026 EFO.
   onshore:
@@ -29,6 +35,8 @@ forecast:
       reference:
         - title: 'OBR, Economic and fiscal outlook, October 2026, detailed forecast tables: receipts, Table 4.8 "Current receipts (on a cash basis)", "Onshore" line (£ billion), forecast years'
           href: https://obr.uk/efo/economic-and-fiscal-outlook-october-2026/
+        - title: HMRC, Background and guidance to interpreting Corporation Tax statistics 2026 (receipts are gross of company tax credits)
+          href: https://www.gov.uk/government/statistics/corporation-tax-statistics-2026/background-and-guidance-to-interpreting-corporation-tax-statistics-2026
   offshore:
     description: OBR forecast of offshore corporation tax receipts, cash, October 2026 EFO.
     # Ring fence corporation tax and the supplementary charge: compared with
@@ -46,3 +54,5 @@ forecast:
       reference:
         - title: 'OBR, Economic and fiscal outlook, October 2026, detailed forecast tables: receipts, Table 4.8 "Current receipts (on a cash basis)", "Offshore" line (£ billion), forecast years'
           href: https://obr.uk/efo/economic-and-fiscal-outlook-october-2026/
+        - title: HMRC, Background and guidance to interpreting Corporation Tax statistics 2026 (receipts are gross of company tax credits)
+          href: https://www.gov.uk/government/statistics/corporation-tax-statistics-2026/background-and-guidance-to-interpreting-corporation-tax-statistics-2026

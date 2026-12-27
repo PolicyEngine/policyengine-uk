@@ -1,0 +1,1 @@
+Added OBR receipts forecasts for Scottish landfill tax, Welsh landfill disposals tax, Scottish aggregates tax and betting and gaming duties, receipts lines for them and for company purchases of dwellings, and a note that the corporation tax forecasts are gross of payable R&D credits.
