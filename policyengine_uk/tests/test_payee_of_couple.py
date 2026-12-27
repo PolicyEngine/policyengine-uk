@@ -113,10 +113,11 @@ def test_entered_esa_keeps_support_component(reverse, year, region, ages, pay, h
 
 
 @pytest.mark.parametrize("reverse", [False, True])
-def test_entered_esa_follows_contributory_award(reverse):
+def test_entered_esa_stays_with_the_elder_beside_a_contributory_award(reverse):
+    # Either member could hold it, so the usual choice stands.
     sim = family({}, dict(esa_contrib=2_600), reverse, esa_income=3_000)
     assert sim.calculate("esa_income", 2025).tolist() == [3_000]
-    assert sim.calculate(ESA, 2025).tolist() == [reverse, not reverse]
+    assert sim.calculate(ESA, 2025).tolist() == [not reverse, reverse]
 
 
 @pytest.mark.parametrize("award,status", [("jsa_income", JSA), ("esa_income", ESA)])
