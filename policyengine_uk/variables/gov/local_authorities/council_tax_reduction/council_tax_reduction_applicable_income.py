@@ -318,13 +318,21 @@ class council_tax_reduction_applicable_income(Variable):
         )
         pensioner = benunit("council_tax_reduction_pensioner", period)
         # Newham paragraph 33 and the English default scheme paragraph 33
-        # count the applicant's and partner's income.
+        # count the applicant's and partner's income. An award that ends when
+        # the minimum income floor applies again counts apart, in the
+        # suspended months (_suspended_floor).
         counts_universal_credit = where(
             (country == Country.ENGLAND)
             & ~pensioner
             & ~uses_pre_appendix_3_oxford_ctr(benunit, period, parameters),
-            ctr_applicant_is_uc_claimant(benunit, period),
-            applicant_family,
+            benunit("council_tax_reduction_universal_credit_award", period),
+            applicant_family
+            & ~(
+                pensioner
+                & benunit(
+                    "council_tax_reduction_uc_award_only_in_suspended_months", period
+                )
+            ),
         )
         benefits += counts_universal_credit * benunit("universal_credit", period)
         # This income leaves out Child Benefit in Great Britain. Only Oxford
