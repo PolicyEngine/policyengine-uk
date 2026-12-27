@@ -303,6 +303,7 @@ YEAR_SPECIFIC_INPUTS = ONE_YEAR_FACTS | frozenset(
         "uc_migration_indicative_amount",
         "uc_migration_maximum_amount",
         "uc_migration_total_legacy_amount",
+        "uc_young_adult_housing_costs_excluded",
         "unused_pension_annual_allowance",
     }
 )
