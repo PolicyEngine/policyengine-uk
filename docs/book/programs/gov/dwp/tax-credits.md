@@ -168,8 +168,11 @@ do:
 The model treats the whole tax year as one period, so an award that starts or
 changes during the year is not rounded period by period.
 
-Crossing the £26 minimum can bring Scottish Child Payment or end Tax-Free
-Childcare. More tax credits can increase the benefit cap reduction.
+Crossing the £26 minimum can bring Scottish Child Payment. The model also stops
+Tax-Free Childcare once there is an award. By law a new award doesn't end it: a
+valid declaration of eligibility for Tax-Free Childcare ends the tax credit award
+([Childcare Payments Act 2014 section 30](https://www.legislation.gov.uk/ukpga/2014/28/section/30/2017-04-21)).
+More tax credits can increase the benefit cap reduction.
 For eligible Northern Ireland families, the supplementary payment replaces
 the Housing Benefit lost to the cap.
 
