@@ -29,3 +29,7 @@ class uc_benefit_cap_grace_period_months(Variable):
         "https://www.legislation.gov.uk/uksi/2013/376/regulation/82",
         "https://www.legislation.gov.uk/nisr/2016/216/regulation/82",
     )
+
+    def formula(benunit, period, parameters):
+        # Core YAML simulations do not use the UK one-year input handler.
+        return benunit.empty_array()

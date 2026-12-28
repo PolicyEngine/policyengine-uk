@@ -9,6 +9,8 @@ the home they occupy (reg. 80A(3); reg. 75CA(3)).
 
 from policyengine_core.model_api import MONTHS_IN_YEAR, clip, min_, select, where
 
+from policyengine_uk.utils.supplied_inputs import is_supplied_input
+
 
 def benefit_cap_annual_limit(benunit, period, parameters, single_claimant_rate):
     """The applicable annual limit for the single-claimant or other rate."""
@@ -87,9 +89,13 @@ def counted_carers_allowance(benunit, period, parameters, couple):
 def grace_period_share(benunit, period, variable, periods_in_year):
     """The share of the year a grace period lifts the cap, from ``variable``.
 
-    ONE_YEAR_FACTS keeps the count in the year it covers.
+    ``variable`` counts the months or weeks of this year. The engine carries
+    an input into later years that have none, and a grace period ends, so only
+    a count supplied for this year is used.
     """
     count = benunit(variable, period)
+    if not is_supplied_input(benunit, variable, period, count):
+        return benunit.empty_array()
     return clip(count, 0, periods_in_year) / periods_in_year
 
 
