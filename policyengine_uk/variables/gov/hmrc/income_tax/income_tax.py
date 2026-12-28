@@ -8,10 +8,10 @@ class income_tax(Variable):
     documentation = (
         "Total Income Tax liability: the liability before the winter fuel "
         "payment charge, plus the charge, which is additional tax added at "
-        "Step 7 after the reductions capped at the Step 5 tax. Finance Act "
-        "2026 Sch. 10 para. 4(3) adds the charge to ITA 2007 s. 30(1). It also "
+        "Step 7 after the reductions capped at the Step 5 tax (Finance Act "
+        "2026 Sch. 10 para. 4(3) adds it to ITA 2007 s. 30(1)). The model also "
         "adds the tax on Gift Aid donations that the donor's own tax does not "
-        "cover (ss. 423 and 424)."
+        "cover, under ITA 2007 ss. 423 and 424 (gift_aid_charge)."
     )
     definition_period = YEAR
     unit = GBP
