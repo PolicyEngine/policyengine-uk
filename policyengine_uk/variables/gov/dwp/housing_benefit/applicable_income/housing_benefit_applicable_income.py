@@ -11,6 +11,7 @@ from policyengine_uk.utils.part_2_tax import (
 from policyengine_uk.utils.single_precision import exact_amount
 from policyengine_uk.variables.gov.dwp.housing_benefit.applicable_income._net_earnings import (
     HB_STATUTORY_PAY,
+    without_excluded_basic_income,
     legacy_applicable_income_tax,
 )
 from policyengine_uk.variables.gov.dwp.legacy_benefits_home_letting_income import (
@@ -102,7 +103,8 @@ def hb_income_before_deductions(benunit, period, parameters):
         # The Carer Support Payment component only: the Scottish Carer
         # Supplement is disregarded (HB Regs 2006 Sch 5 para 75; HB (SPC)
         # Regs 2006 reg 29(1)(j)(xviiha)), so scottish_carer_supplement is
-        # not listed.
+        # not listed. Nor is carers_allowance_supplement (Sch 5 para 68; reg
+        # 29(1)(j)(xviib)).
         "carer_support_payment",
         "esa_contrib",
         "jsa_contrib",
@@ -184,14 +186,44 @@ def hb_income_before_deductions(benunit, period, parameters):
         + part_2_income_adjustment
     )
 
-    if not bi.interactions.include_in_means_tests:
-        # Basic income is already in personal benefits, deduct if needed
-        increased_income -= add_exactly(["basic_income"])
+    if bi.interactions.include_in_means_tests:
+        increased_income += add_exactly(["basic_income"])
     # Reduce increased income by pension contributions and tax
     p = parameters(period).gov.dwp.housing_benefit.means_test
     pension_contributions = (
         add_exactly(["pension_contributions"]) * p.pension_contribution_deduction_rate
     )
+
+    income_tax = hb_income_tax(
+        benunit,
+        period,
+        parameters,
+        counted,
+        pension_disregard,
+        miscellaneous_disregard,
+        pension_age,
+    )
+    tax = exact_amount(income_tax) + add_exactly(["national_insurance"])
+    increased_income_reduced_by_tax_and_pensions = (
+        increased_income - tax - pension_contributions
+    )
+    tariff_income = exact_amount(benunit("housing_benefit_tariff_income", period))
+    return increased_income_reduced_by_tax_and_pensions + tariff_income
+
+
+@without_excluded_basic_income()
+def hb_income_tax(
+    benunit,
+    period,
+    parameters,
+    counted,
+    pension_disregard,
+    miscellaneous_disregard,
+    pension_age,
+):
+    p = parameters(period).gov.dwp.housing_benefit.means_test
+    person = benunit.members
+    members = person("is_claimant_or_partner", period)
 
     def estimated_tax(people, adjustment=0):
         # The shared tax deduction uses the ordinary income sources and counts
@@ -242,12 +274,6 @@ def hb_income_before_deductions(benunit, period, parameters):
         return {
             **part_2,
             "taxable_pension_income": -pension_disregard,
-            # Not in PERSONAL_BENEFITS above. At either age the council counts
-            # every other benefit in taxable_social_security_income (widowed
-            # parent's allowance less a fixed amount).
-            "taxable_social_security_income": -person(
-                "scottish_carer_supplement", period
-            ),
             "taxable_miscellaneous_income": counted.get("miscellaneous_income", 0),
             "taxable_property_income": part_2.get("taxable_property_income", 0)
             - benunit.project(disregarded_rent)
@@ -256,7 +282,7 @@ def hb_income_before_deductions(benunit, period, parameters):
 
     # HB Regs 2006 Sch 5 para 1 and HB (SPC) Regs 2006 reg 33(12) disregard
     # tax on income the council takes into account.
-    income_tax = legacy_applicable_income_tax(
+    return legacy_applicable_income_tax(
         benunit,
         period,
         parameters,
@@ -265,12 +291,6 @@ def hb_income_before_deductions(benunit, period, parameters):
         estimated_tax=estimated_tax,
         counted_income_changes=counted_income_changes,
     )
-    tax = exact_amount(income_tax) + add_exactly(["national_insurance"])
-    increased_income_reduced_by_tax_and_pensions = (
-        increased_income - tax - pension_contributions
-    )
-    tariff_income = exact_amount(benunit("housing_benefit_tariff_income", period))
-    return increased_income_reduced_by_tax_and_pensions + tariff_income
 
 
 class housing_benefit_applicable_income(Variable):
