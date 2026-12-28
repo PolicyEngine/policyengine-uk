@@ -1,6 +1,6 @@
 from policyengine_uk.model_api import *
 from policyengine_uk.utils.capital_valuation import (
-    exact_amount,
+    exact_amount as exact_capital,
     exact_total,
     round_to_penny,
 )
@@ -8,7 +8,7 @@ from policyengine_uk.utils.part_2_capital import (
     part_2_capital_total,
     pension_credit_supplies_capital,
 )
-from policyengine_uk.utils.single_precision import exact_pence
+from policyengine_uk.utils.single_precision import exact_amount, exact_pence
 from policyengine_uk.variables.gov.dwp.housing_benefit.non_dep_deduction._non_dependants import (
     universal_credit_award,
 )
@@ -331,7 +331,7 @@ class simulated_council_tax_reduction_benunit(Variable):
         # income period.
         # Recover both amounts' pennies, so that binary noise can't put a total
         # of exactly the limit above it.
-        capital = exact_amount(capital) + where(
+        capital = exact_capital(capital) + where(
             scotland
             & has_pensioner
             & ~(applicant_family & pension_credit_supplies_capital(benunit, period)),

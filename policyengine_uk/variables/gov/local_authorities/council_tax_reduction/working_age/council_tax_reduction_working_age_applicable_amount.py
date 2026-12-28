@@ -1,4 +1,5 @@
 from policyengine_uk.model_api import *
+from policyengine_uk.utils.single_precision import exact_amount
 from policyengine_uk.variables.gov.local_authorities.council_tax_reduction.config import (
     is_wales_scheme,
 )
@@ -34,14 +35,15 @@ class council_tax_reduction_working_age_applicable_amount(Variable):
             "council_tax_reduction_working_age_has_universal_credit", period
         )
         universal_credit_route = wales & has_universal_credit
-        own_amount = add(
-            benunit,
-            period,
-            [
+        # Recover the pennies before summing. Adding stored floats first can
+        # move a half-penny award below the payment threshold.
+        own_amount = sum(
+            exact_amount(benunit(name, period))
+            for name in (
                 "council_tax_reduction_working_age_personal_allowance",
                 "council_tax_reduction_working_age_child_amounts",
                 "council_tax_reduction_working_age_adult_premiums",
-            ],
+            )
         )
         return where(
             universal_credit_route,

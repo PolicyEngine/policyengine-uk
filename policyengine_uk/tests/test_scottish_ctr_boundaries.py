@@ -1,0 +1,89 @@
+import pytest
+
+from policyengine_uk import Simulation
+
+
+def claim(year, people, families, country, bill):
+    def dated(values):
+        return {k: v if k == "members" else {year: v} for k, v in values.items()}
+
+    return Simulation(
+        situation={
+            "people": {k: dated(v) for k, v in people.items()},
+            "benunits": {
+                k: dated(
+                    dict(
+                        would_claim_pc=False,
+                        would_claim_uc=False,
+                        would_claim_council_tax_reduction=k == "head",
+                        liable_for_share_of_household_rent=k != "head",
+                        **v,
+                    )
+                )
+                for k, v in families.items()
+            },
+            "households": {
+                "home": dated(
+                    dict(
+                        members=list(people),
+                        country=country,
+                        region=country,
+                        council_tax_band="F",
+                        council_tax=bill,
+                        tenure_type="RENT_PRIVATELY",
+                        rent=12000,
+                        savings=0,
+                    )
+                )
+            },
+        }
+    )
+
+
+@pytest.mark.parametrize("delta", [-0.01, 0, 0.01])
+@pytest.mark.parametrize(
+    "year,country,bill,children,applicable,income,payment,amount",
+    [
+        # (150.15 + 3 * 109.85) * 52. Four liable adults.
+        (
+            2026,
+            "SCOTLAND",
+            2600.02,
+            3,
+            24944.40,
+            28194.40,
+            "household_energy_payment",
+            100,
+        ),
+        # (82.10 + 5 * 70.80 + 17.85) * 52. Two liable adults.
+        (2022, "WALES", 2000.01, 5, 23605.40, 28605.40, "ebr_council_tax_rebate", 150),
+    ],
+)
+def test_calculated_allowances_at_half_penny(
+    year, country, bill, children, applicable, income, payment, amount, delta
+):
+    people = {"a": dict(age=40, is_household_head=True), "b": dict(age=25)}
+    kids = [f"child{i}" for i in range(children)]
+    people.update({k: dict(age=5) for k in kids})
+    families = {
+        "head": dict(
+            members=["a", *kids],
+            council_tax_reduction_working_age_applicable_income=income + delta,
+        ),
+        "other": dict(members=["b"]),
+    }
+    if country == "SCOTLAND":
+        for name, family in [("c", "head"), ("d", "other")]:
+            people[name] = dict(age=40)
+            families[family]["members"].append(name)
+    sim = claim(year, people, families, country, bill)
+    assert sim.calculate("council_tax_reduction_working_age_applicable_amount", year)[
+        0
+    ] == pytest.approx(applicable, abs=0.01)
+    # The share less the taper leaves 0.7, 0.5 or 0.3 pence.
+    award = sim.calculate("council_tax_reduction", year)[0]
+    assert (award > 0) == (delta <= 0)
+    assert award == pytest.approx(0.005 - delta * 0.2 if delta <= 0 else 0, abs=0.01)
+    assert sim.calculate(payment, year)[0] == pytest.approx(
+        amount if delta <= 0 else 0, abs=0.01
+    )
