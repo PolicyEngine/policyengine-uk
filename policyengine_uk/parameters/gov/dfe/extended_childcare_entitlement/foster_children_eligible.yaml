@@ -1,0 +1,14 @@
+description: The Department for Education includes children placed with foster parents in England's working parent childcare entitlement when the local authority agrees to the work.
+metadata:
+  preserve_calendar_dates: true
+  label: Foster children eligible for working parent hours
+  unit: bool
+  period: year
+  reference:
+    - title: SI 2018/794, regulations 1, 15 and 17
+      href: https://www.legislation.gov.uk/uksi/2018/794/made
+    - title: SI 2022/1134, regulation 9(2)(b)
+      href: https://www.legislation.gov.uk/uksi/2022/1134/regulation/9
+values:
+  2015-01-01: false
+  2018-08-31: true
