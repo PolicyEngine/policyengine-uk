@@ -159,7 +159,7 @@ class simulated_council_tax_reduction_benunit(Variable):
         "for 365 or 366, and just above the income where a reduction ends it "
         "can still give a small award. "
         "A reduction under a national scheme that comes to less than half a "
-        "penny a year is nil. "
+        "penny a year is nil, except beside a reported fallback claim. "
         "The model doesn't simulate second adult rebate."
     )
     definition_period = YEAR
@@ -282,6 +282,32 @@ class simulated_council_tax_reduction_benunit(Variable):
             preliminary_award,
             0,
         )
+        # A paying pensioner claim can cap another family's reported award.
+        # Keep the original arithmetic on mixed bills: changing even a
+        # fraction of a penny can switch that cap on or off.
+        if england_pensioners.any():
+            fallback = is_household_head_benunit & ~benunit(
+                "council_tax_reduction_scheme_supported", period
+            )
+            reports = household_total_over_families(
+                benunit, benunit("council_tax_benefit_reported", period), fallback
+            )
+            if (reports > 0).any():
+                excess = max_(
+                    0,
+                    benunit("council_tax_reduction_applicable_income", period)
+                    - benunit("council_tax_reduction_applicable_amount", period),
+                )
+                preliminary_award = where(
+                    england_pensioners & (reports > 0),
+                    max_(
+                        0,
+                        bill * share * max_support
+                        - excess * withdrawal_rate
+                        - benunit("council_tax_reduction_non_dep_deductions", period),
+                    ),
+                    preliminary_award,
+                )
         capital = benunit("council_tax_reduction_assessable_capital", period)
         # Scottish councils count Part 2 capital for the reg 40 limit
         # under reg 41(2) and exclude it from tariff income under

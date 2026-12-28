@@ -82,11 +82,9 @@ someone enters them. This page sets out the wider scope, tracked in
     council's Appendix 5 does. For working-age applicants in
     other English councils, the model uses the reported reduction in place
     of a local income assessment. It caps the report at the claimant's share
-    of the bill only when that share is below the full bill and another
-    family liable for the bill comes under a scheme that the model
-    simulates, whatever that family gets. If someone counted in the share
-    may be an excluded student, it does so only when the household's
-    reductions together exceed the bill.
+    of the bill only when that share is below the full bill, another claim
+    in the household receives a positive simulated reduction, and the model
+    flags no one counted in the share as a possible excluded student.
 - `maintenance_income` counts in none of those, except on Oxford City
   Council's working-age Council Tax Reduction route for Universal Credit
   applicants from April 2025.

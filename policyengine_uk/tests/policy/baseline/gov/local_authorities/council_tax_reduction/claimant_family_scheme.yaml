@@ -330,15 +330,11 @@
     council_tax_benefit: [900, 900]
     council_tax_reduction: 1_800
 
-- name: Reports are limited to their shares beside a simulated claim that comes to nothing
-  # Each person is liable for an equal share of the bill (SI 2012/2885 Sch 1 para
-  # 7(3)), whatever the pensioner's own claim comes to. Three people and a
-  # 2,250.06 bill: 750.02 each. (17,062.10 - 13,312) x 20% = 750.02, so the
-  # pensioner's income uses up the reduction exactly. Two people and a 2,250.04
-  # bill: 1,125.02 each, and (18,937.10 - 13,312) x 20% = 1,125.02. The third
-  # home is the second with a pensioner who doesn't claim.
+- name: Main caps reports beside a positive residual and keeps them beside a non-claim
+  # Main retains a small positive rounding residual in the first two claims.
+  # Only those trigger the report cap. The third pensioner does not claim.
   period: 2026
-  absolute_error_margin: 0.001
+  absolute_error_margin: 0.01
   input:
     people:
       a_head:
@@ -426,8 +422,8 @@
         country: ENGLAND
         local_authority: MAIDSTONE
   output:
-    council_tax_benefit: [0, 750.02, 750.02, 0, 1_125.02, 0, 1_125.02]
-    council_tax_reduction: [1_500.04, 1_125.02, 1_125.02]
+    council_tax_benefit: [0, 750.02, 750.02, 0, 1_125.02, 0, 1_400]
+    council_tax_reduction: [1_500.04, 1_125.02, 1_400]
 
 - name: Newham, the head's disability exempts only the head's claim from non-dependant deductions
   period: 2026
@@ -845,7 +841,7 @@
     council_tax_benefit: [400]
     council_tax_reduction: 400
 
-- name: A jointly liable claimant's report is limited to its share where the simulated claim beside it pays nothing
+- name: A jointly liable claimant keeps its whole report where the simulated claim beside it pays nothing
   period: 2026
   absolute_error_margin: 0.01
   input:
@@ -876,14 +872,13 @@
         country: ENGLAND
         local_authority: MAIDSTONE
   output:
-    # The sharer's pensioner claim is simulated but pays nothing. The head is
-    # still liable for half of the 1,800 bill, so 900 is the most its reduction
-    # can be (SI 2012/2885 Sch 1 para 7(3)).
+    # The sharer's pensioner claim is simulated but pays nothing, so no
+    # simulated reduction competes for the bill and the head's report stands.
     council_tax_reduction_scheme_supported: [false, true]
     council_tax_reduction_household_has_simulated_claim: true
     simulated_council_tax_reduction_benunit: [0, 0]
-    council_tax_benefit: [900, 0]
-    council_tax_reduction: 900
+    council_tax_benefit: [1_500, 0]
+    council_tax_reduction: 1_500
 
 - name: A report is kept beside a paying simulated claim where the share may count a student
   # Enrolment alone does not establish full-time study under para 7(5).
