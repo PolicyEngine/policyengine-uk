@@ -7,15 +7,6 @@ def has_spare_bedroom(benunit, period):
     spare = benunit.household("housing_benefit_unused_bedrooms", period) != 0
     if spare.all():
         return spare
-    # The model treats a looked-after 16- or 17-year-old whom the Leaving Care
-    # Act excludes from benefits as placed. By HB Regs 2006 reg 19(2)(c) they
-    # are not a "young person", so they occupy a bedroom of their own (reg
-    # 13D(3)(b)). The extra bedroom stands in for it.
-    person = benunit.members
-    leaver = benunit.any(
-        person("is_child_or_young_person_placed_with_family", period)
-        & person("is_excluded_from_benefits_under_leaving_care_act", period)
-    )
     # In specified or temporary accommodation the model's rent limit can be too
     # low already. The law sets no maximum rent (LHA) for exempt accommodation
     # or a hostel (HB Regs 2006 reg 13C(5)(b) and (d)(ii); Northern Ireland reg
@@ -33,7 +24,7 @@ def has_spare_bedroom(benunit, period):
     reduced = (income > applicable_amount) | (
         benunit("housing_benefit_non_dep_deductions", period) > 0
     )
-    return spare | leaver | reduced | accommodation
+    return spare | reduced | accommodation
 
 
 class housing_benefit_unused_bedrooms(Variable):
@@ -51,8 +42,7 @@ class housing_benefit_unused_bedrooms(Variable):
         "during the year, model each arrangement separately for its share "
         "of the year. In any year without an entry (-1), the model assumes "
         "a spare bedroom. A count of zero leaves the extra bedroom in place "
-        "for a placed 16- or 17-year-old whom the Leaving Care Act excludes "
-        "from benefits, in specified or temporary accommodation, and wherever "
+        "in specified or temporary accommodation, and wherever "
         "income above the applicable amount or a non-dependant deduction "
         "reduces the award. With a count of zero, also enter "
         "is_excluded_from_benefits_under_leaving_care_act for a foster child "
