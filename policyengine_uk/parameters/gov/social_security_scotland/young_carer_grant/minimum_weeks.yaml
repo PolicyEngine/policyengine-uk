@@ -1,0 +1,9 @@
+description: Social Security Scotland requires care in at least this many weeks of the Young Carer Grant qualifying period.
+values:
+  2019-04-06: 10
+metadata:
+  unit: week
+  label: Young Carer Grant minimum weeks of care
+  reference:
+    - title: "The Carer's Assistance (Young Carer Grants) (Scotland) Regulations 2019, regulation 5(2)(b)"
+      href: https://www.legislation.gov.uk/ssi/2019/324/regulation/5
