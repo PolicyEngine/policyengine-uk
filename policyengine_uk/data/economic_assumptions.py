@@ -250,6 +250,7 @@ BEREAVEMENT_SPLIT_INPUTS = frozenset(
 # itself must delete them too, or use extend_single_year_dataset; otherwise the
 # copy keeps the earlier year's value. Unused annual allowance comes from a
 # moving window of three prior tax years (Finance Act 2004 s. 228A) (#2523).
+# Housing Benefit protects a former rent for 12 months at most (#3654).
 # A Childcare Grant assessment applies to one academic year. Without a
 # fresh assessment the grant uses the household income proxy (#2604). A
 # payroll tax report is the tax on that year's wages, so a projected year, with
@@ -260,7 +261,8 @@ BEREAVEMENT_SPLIT_INPUTS = frozenset(
 # Ireland's PIP supplementary payment belong to the tax year they are entered for;
 # one award can span two (#3378). A pregnancy and a Lifetime ISA withdrawal happen
 # once. A mortgage interest claim serves its waiting period once, insurance pays for
-# a spell, and ESA's assessment phase normally lasts 13 weeks (#436).
+# a spell, and ESA's assessment phase normally lasts 13 weeks (#436). A Young Carer
+# Grant application has its own 13 weeks before it (#3442).
 # A Plan 2 borrower's course period ends, so each tax year needs its own answer
 # (#3697). A tax return and the student loan deductions on a P60 are for one tax
 # year (#3696). Projection drops these inputs. Simulation._is_one_year_input keeps the
@@ -270,12 +272,15 @@ ONE_YEAR_FACTS = frozenset(
         "best_start_expected_babies",
         "best_start_foods_pregnancy_paid_weeks",
         "best_start_pregnancy_weeks",
+        "housing_benefit_protected_social_rent",
         "lifetime_isa_withdrawals",
         "lifetime_isa_withdrawals_towards_first_home",
         "smi_esa_assessment_phase",
         "support_for_mortgage_interest_insurance_payments",
         "support_for_mortgage_interest_months_on_benefit",
         "uc_is_in_pregnancy_or_post_confinement_period",
+        "young_carer_grant_care_weeks",
+        "young_carer_grant_carer_benefit_bar",
     }
 )
 YEAR_SPECIFIC_INPUTS = ONE_YEAR_FACTS | frozenset(
@@ -305,6 +310,7 @@ YEAR_SPECIFIC_INPUTS = ONE_YEAR_FACTS | frozenset(
         "uc_migration_indicative_amount",
         "uc_migration_maximum_amount",
         "uc_migration_total_legacy_amount",
+        "uc_young_adult_housing_costs_excluded",
         "unused_pension_annual_allowance",
     }
 )
