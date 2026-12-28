@@ -259,7 +259,9 @@ BEREAVEMENT_SPLIT_INPUTS = frozenset(
 # its own wages, uses the estimate too (#2108). A UC migration assessment
 # belongs to the year its first assessment period starts (#1912). The weeks of
 # a contributory ESA award are paid once, in the year they are entered for, and
-# the weekly pension that reduces it is the pension of that year (#3566).
+# the weekly pension that reduces it is the pension of that year (#3566). Earned
+# income in the assessment periods before a request for a two-year-old's place
+# belongs to that request (#3561).
 # The Child Maintenance Service assesses the facts behind a maintenance rate for
 # one year, so a later year needs all of its own (#669). The weeks of Northern
 # Ireland's PIP supplementary payment belong to the tax year they are entered for;
@@ -333,6 +335,9 @@ YEAR_SPECIFIC_INPUTS = ONE_YEAR_FACTS | frozenset(
         "statutory_paternity_pay_paid_weeks",
         "statutory_paternity_pay_qualifying_year",
         "student_loan_payroll_deductions",
+        "targeted_childcare_earned_income_latest_assessment_period",
+        "targeted_childcare_earned_income_second_latest_assessment_period",
+        "targeted_childcare_earned_income_third_latest_assessment_period",
         "uc_migration_claim",
         "uc_migration_first_assessment_start",
         "uc_migration_income_deduction",
