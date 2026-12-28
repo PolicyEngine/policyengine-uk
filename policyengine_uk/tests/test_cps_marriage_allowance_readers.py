@@ -526,6 +526,10 @@ REVIEWED_READERS = {
         "income_tax_allocation.py": 1,
         "makes_marriage_allowance_election.py": 1,
         "marriage_allowance_tax_reduction.py": 1,
+        # Looks only for an entered amount, to refuse it beside a claim for
+        # Married Couple's Allowance. No tax is worked out from it, and a
+        # reform's own amount is not an entry.
+        "married_couples_allowance_from_claim.py": 1,
     },
     "allowances": {
         # Route the raw aggregate, check its provenance for comparisons,
@@ -540,8 +544,10 @@ REVIEWED_READERS = {
         # for uncovered couples, and covered spouses have no transferable
         # amount to cut. The split reads its pooled aggregate separately.
         "makes_marriage_allowance_election.py": 4,
-        # Register and route the pooled aggregate to the shared reader.
-        "marriage_tax_reforms.py": 2,
+        # Register and route the pooled aggregate to the shared reader, and
+        # name the variable among those the expanded reform replaces only in
+        # its own years.
+        "marriage_tax_reforms.py": 3,
         # Both calculations read the aggregate through income_tax_base.
         "savings_allowance.py": 1,
         "tax_band.py": 3,

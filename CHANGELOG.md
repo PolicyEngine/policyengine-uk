@@ -1,3 +1,44 @@
+## [3.29.0] - 2026-12-28
+
+### Added
+
+- Added an input for each of the twelve Personal Independence Payment activities, which takes the descriptor that applies to the person and works out the daily living and mobility points for Personal Independence Payment and Adult Disability Payment.
+
+### Fixed
+
+- The model can now work out how much a State Pension goes up when somebody puts off claiming it.
+- Say what 3.23.1 left out: calculating `attendance_allowance` alone now stops with a message, as household net income already did, when a person's entered age and date of birth disagree.
+- From 2026-27, Scotland's Carer's Allowance Supplement on an entered Carer's Allowance award is paid only to people born on or before 27 October 1937, the youngest whose award was saved in 2002. The test of a whole year's award compares whole pence, and takes war widow's pension off only in the weeks it is paid for.
+
+
+## [3.28.0] - 2026-12-28
+
+### Added
+
+- Blind Person's Allowance and Married Couple's Allowance are now worked out for people who are entered as claiming them for the year, with the amounts for each year from 2015-16 and later years projected as the Income Tax Act raises them.
+
+### Fixed
+
+- `calculate_dependency_contributions` and its charts now work for monthly variables and keep the values that the caller's simulation holds. They raise an error where a formula puts another value in place of the zero.
+- Pension Credit now adds eligible housing costs that Housing Benefit doesn't cover, such as service charges on a leasehold flat, when they are entered, less the deductions for other adults in the home.
+
+
+## [3.27.6] - 2026-12-28
+
+### Fixed
+
+- Check entered birthdays against the Young Carer Grant upper age limit on the 21 October 2019 and 16 November 2025 opening dates.
+- Setting gov.dwp.universal_credit.elements.disabled.amount to £0 no longer removes the Universal Credit health element in active rebalancing years (2026-27 to 2032-33), where the Universal Credit Act 2025 rebalancing rates replace that single amount.
+
+
+## [3.27.5] - 2026-12-28
+
+### Fixed
+
+- The household-based High Income Child Benefit Charge, expanded Marriage Allowance, marriage-neutral income tax and Scottish Child Payment baby bonus reforms now apply only in the years for which the reform given to a new simulation switches them on, and a baby keeps the ordinary Scottish Child Payment in a year with no bonus amount.
+  The joint charge counts the claimant and partner, or, where a family has not entered who they are, everyone in the benefit unit who is not a dependent child; a child or young person the family can claim Child Benefit for, such as a pupil of 18, does not count unless entered as the claimant or partner.
+
+
 ## [3.27.4] - 2026-12-28
 
 ### Fixed

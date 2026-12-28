@@ -439,8 +439,9 @@ SUMS = {
 # The Personal Allowance is a whole number of pounds (``np.ceil`` in its
 # formula), which float32 holds exactly. Float32 rounding of adjusted net
 # income could move it by a pound only in the taper, above £100,000 of net
-# income, where ``_low_precision`` keeps the room anyway.
-EXACT = ("personal_allowance",)
+# income, where ``_low_precision`` keeps the room anyway. Blind Person's
+# Allowance from a claim is a whole number of pounds too.
+EXACT = ("personal_allowance", "blind_persons_allowance_from_claim")
 # The amounts the rate test reads beside net income and the allowances, which
 # hold them as parts: savings, dividends and property income in net income
 # with the trade loss relief taken off it, and pension relief in the
@@ -814,6 +815,19 @@ def _listed(person, period, variables):
     return tuple(variables or ())
 
 
+def _definition_in(variable, root, period):
+    """The definition the model uses for ``variable`` in ``period``. A reform
+    that applies only in some years gives the variable one formula, which
+    chooses the reform's definition or the original in each year
+    (``apply_period_aware_reform``)."""
+    while True:
+        formula = variable.get_formula(period)
+        choose = getattr(formula, "_period_aware_definition", None)
+        if choose is None:
+            return variable
+        variable = choose(root, period)
+
+
 def _held_error(person, period, income_tax, name, known):
     """A bound, in pounds, on how far the float32 amount the model holds for
     ``name`` can sit from the amount the entries give, or infinity where the
@@ -883,6 +897,9 @@ def _held_error(person, period, income_tax, name, known):
             entered_in_fractions(person, name, period), np.inf, _entry_error(held)
         )
         return known[name]
+    variable = _definition_in(
+        variable, person.simulation.tax_benefit_system.parameters, period
+    )
     plus, minus, floored, after = (), (), False, ()
     if name == "net_income_before_trade_loss_relief":
         plus = tuple(income_tax.adjusted_net_income_components)

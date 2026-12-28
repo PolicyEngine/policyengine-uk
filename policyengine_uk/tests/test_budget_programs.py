@@ -307,6 +307,7 @@ def test_household_benefit_variables_equal_main():
         "young_carer_grant",
         "northern_ireland_benefit_cap_payment",
         "carers_allowance_supplement",
+        "carer_additional_person_payment",
     ]
     expected.insert(expected.index("child_benefit") + 1, "guardians_allowance")
     assert HOUSEHOLD_BENEFIT_VARIABLES == expected
