@@ -1,6 +1,9 @@
 from policyengine_uk.model_api import *
 from policyengine_uk.utils.income_tax import supplied_tax_input
-from policyengine_uk.utils.legacy_means_test_tax import TAXED_BUT_NOT_COUNTED_BENEFITS
+from policyengine_uk.utils.legacy_means_test_tax import (
+    TAXED_BUT_NOT_COUNTED_BENEFITS,
+    tax_on_counted_income_from_withdrawn_allowance,
+)
 from policyengine_uk.utils.part_2_capital import PART_2_OTHER_SOURCES, ctr_part_2_income
 from policyengine_uk.utils.part_2_tax import calculated_tax, retained_receipts
 from policyengine_uk.variables.gov.dwp.pension_credit.pension_credit_earnings_income_tax import (
@@ -122,7 +125,10 @@ class council_tax_reduction_income_tax_on_other_counted_income(Variable):
         "and the second falls on pension contributions, so the formula "
         "treats neither as tax payable on income taken into account. This is "
         "the tax on the rest of the income the pensioner schemes count, with "
-        "the uncounted income above it. Each partner's share can be negative. "
+        "the uncounted income above it. The formula adds the tax that a Gift Aid "
+        "shortfall brings back on counted income, wages included, by "
+        "withdrawing allowances (ITA 2007 s. 423). Each partner's share can be "
+        "negative. "
         "The deduction floors their sum at zero."
     )
     definition_period = YEAR
@@ -203,4 +209,6 @@ class council_tax_reduction_income_tax_on_other_counted_income(Variable):
                     full = price(person, period, earnings)
                 excluded = full - price(person, period, inputs)
                 result = where(adjust, base - excluded, result)
-        return result
+        return result + tax_on_counted_income_from_withdrawn_allowance(
+            person, period, parameters
+        )
