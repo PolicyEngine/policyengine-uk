@@ -41,6 +41,17 @@ def other_member_of_single_claim(person, period):
     )
 
 
+def has_claimant_with_lcwra(benunit, period):
+    """Whether a claimant has limited capability for work and work-related
+    activity. Reg. 27(1) counts only claimants, and reg. 27(4)(a) gives joint
+    claimants one element."""
+    person = benunit.members
+    claimant = person(
+        "is_uc_assessed_claimant", period
+    ) & ~other_member_of_single_claim(person, period)
+    return benunit.any(claimant & person("uc_limited_capability_for_WRA", period))
+
+
 def may_be_carer_after_pregnancy(person, period, parameters):
     """A member of a couple with a child whose pregnancy was entered for an earlier
     year, while nothing says who the responsible carer is now.
