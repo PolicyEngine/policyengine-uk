@@ -585,3 +585,21 @@ def test_regulation_9_counts_payers_partner():
     simulation = simulate(host_home(payer, dict(age=29)))
     assert first(simulation, HB_PREMIUM) == 0
     assert first(simulation, IS_PREMIUM) == pytest.approx(SINGLE, abs=0.01)
+
+
+def test_rent_increase_does_not_turn_joint_tenant_into_lodger():
+    head = dict(HOST, is_household_head=True, is_liable_for_household_rent=True)
+    tenant = dict(
+        age=30,
+        is_liable_for_household_rent=True,
+        householder_rent_agreement_type="COMMERCIAL",
+    )
+    home = (
+        [([head], CLAIM), ([tenant], CLAIM)],
+        dict(rent=9_000, tenure_type="RENT_FROM_COUNCIL"),
+    )
+    simulation = simulate(
+        home, reform={"gov.contrib.policyengine.economy.rent": {str(YEAR): 0.1}}
+    )
+    assert first(simulation, HB_AMOUNT) == pytest.approx(WITHOUT, abs=0.01)
+    assert not simulation.calculate("pays_rent_to_householder", YEAR)[1]
