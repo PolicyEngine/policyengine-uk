@@ -76,8 +76,9 @@ def test_before_calculation_only_current_cash_replaces_carried_pay(current):
         statutory_maternity_pay_qualifying_year=2014,
     )
     sim = simulate_as_entered(2014, alone([parent]))
+    # The carried pay rises by consumer prices: £5,000 x 1.0147.
     assert values(sim, SMP + "_received", 2014) == pytest.approx(
-        [3178.14 if current else 5055.02], abs=0.01
+        [3178.14 if current else 5073.50], abs=0.01
     )
 
 

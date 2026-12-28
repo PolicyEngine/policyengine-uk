@@ -8,7 +8,10 @@ from policyengine_uk.utils.income_tax import (
     income_tax_base_name,
     supplied_tax_input,
 )
-from policyengine_uk.utils.legacy_means_test_tax import TAXED_BUT_NOT_COUNTED_BENEFITS
+from policyengine_uk.utils.legacy_means_test_tax import (
+    TAXED_BUT_NOT_COUNTED_BENEFITS,
+    tax_on_counted_income_from_withdrawn_allowance,
+)
 from policyengine_uk.utils.part_2_capital import PART_2_OTHER_SOURCES, ctr_part_2_income
 from policyengine_uk.utils.part_2_tax import (
     TAX_BASES_AND_LIABILITY,
@@ -411,7 +414,7 @@ def pensioner_income_tax_inputs(
     Without ``reliefs``, they are worked out again. Without an ``assessment``,
     the earnings stay."""
     excluded = (
-        (earnings_sources(parameters, period, assessment) if assessment else [])
+        earnings_sources(parameters, period, assessment)
         + PENSIONER_UNCOUNTED_INCOME
         + STEP_7_CHARGES
     )
@@ -424,7 +427,6 @@ def pensioner_income_tax_inputs(
             person("legacy_benefits_miscellaneous_income", period)
             + counted["miscellaneous_income"]
         )
-    inputs.update(reliefs)
     return inputs
 
 
@@ -455,16 +457,7 @@ class council_tax_reduction_income_tax_on_other_counted_income(Variable):
         "The model allocates known gross rent and shared expenses in "
         "proportion to retained property profit. "
         "The benefit unit's tax deduction removes "
-        "tax on a disregarded private-pension share separately. Leaving out "
-        "income cannot create any of three reliefs: the formula "
-        "keeps the Personal Allowance, the Marriage Allowance and the total "
-        "income that tapers the Pension Tax Allowance as they are without "
-        "those earnings. Under the CPS reforms it also keeps the Personal "
-        "Allowance passed between spouses and their choice to split income. "
-        "The savings allowance still follows the income "
-        "that is left. Nor can the tax on the rest exceed the tax without "
-        "those earnings, so a finance-cost reduction that goes with the "
-        "property income does not raise it. The formula "
+        "tax on a disregarded private-pension share separately. The formula "
         "leaves out the Step 7 charges of ITA 2007 s. 23 that "
         "income_tax_charges holds, the High Income Child Benefit Charge and "
         "the pension annual allowance charge: through the first, HMRC "
@@ -472,7 +465,10 @@ class council_tax_reduction_income_tax_on_other_counted_income(Variable):
         "and the second falls on pension contributions, so the formula "
         "treats neither as tax payable on income taken into account. This is "
         "the tax on the rest of the income the pensioner schemes count, with "
-        "the uncounted income above it. Each partner's share can be negative. "
+        "the uncounted income above it. The formula adds the tax that a Gift Aid "
+        "shortfall brings back on counted income, wages included, by "
+        "withdrawing allowances (ITA 2007 s. 423). Each partner's share can be "
+        "negative. "
         "The deduction floors their sum at zero."
     )
     definition_period = YEAR
@@ -508,7 +504,8 @@ class council_tax_reduction_income_tax_on_other_counted_income(Variable):
             [person(variable, period) != 0 for variable in sources]
         )
         # Removing another member's earnings can also move a Step 7
-        # charge onto the applicant. Compare the whole benefit unit.
+        # charge onto the applicant. Include both partners in each
+        # comparison because Marriage Allowance can move tax between them.
         earns = has_wages(person, period, parameters) | (
             person("self_employment_income", period) != 0
         )
@@ -516,6 +513,7 @@ class council_tax_reduction_income_tax_on_other_counted_income(Variable):
         pensioner = benunit.project(benunit("council_tax_reduction_pensioner", period))
         tagged = pensioner & benunit.project(
             benunit.any(members & (person("part_2_capital_income", period) > 0))
+            & benunit("council_tax_reduction_pensioner", period)
         )
         receipts, _ = ctr_part_2_income(benunit, period)
         result = person.empty_array()
@@ -569,4 +567,6 @@ class council_tax_reduction_income_tax_on_other_counted_income(Variable):
             )
             excluded = full - calculated_income_tax(person, period, inputs)
             result = where(others, base - excluded, result)
-        return result
+        return result + tax_on_counted_income_from_withdrawn_allowance(
+            person, period, parameters
+        )

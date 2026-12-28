@@ -1,6 +1,12 @@
 from policyengine_uk.model_api import *
+from policyengine_uk.utils.legacy_means_test_tax import (
+    tax_on_counted_income_from_withdrawn_allowance,
+)
+from policyengine_uk.variables.gov.dwp.housing_benefit.applicable_income._net_earnings import (
+    legacy_national_insurance,
+)
 from policyengine_uk.utils.part_2_capital import ctr_part_2_income
-from policyengine_uk.utils.part_2_tax import calculated_tax, tax_on_disregarded_income
+from policyengine_uk.utils.part_2_tax import tax_on_disregarded_income
 from policyengine_uk.utils.uc_income_tax import uc_payroll_report
 from policyengine_uk.variables.gov.dwp.housing_benefit.applicable_income._net_earnings import (
     without_excluded_basic_income,
@@ -14,7 +20,6 @@ from policyengine_uk.variables.gov.dwp.pension_credit.pension_credit_earnings_in
     PRE_CHARGE_TAX,
     assessed_tax,
     calculated_income_tax,
-    earnings_sources,
     employment_tax_change,
 )
 from policyengine_uk.variables.gov.local_authorities.council_tax_reduction._legacy import (
@@ -121,17 +126,7 @@ class council_tax_reduction_tax_deduction(Variable):
         "disregard the tax deducted from earnings and the tax payable on "
         "income taken into account, so the formula deducts T less T(E), "
         "never negative, plus T(E, U) when the claim includes wages "
-        "but no trade, or T(E, S, U) otherwise. Setting U, or a disregarded "
-        "pension, to nil keeps the income-tested reliefs of T(E) or T(E, S), "
-        "so it cannot create a relief. The tax on earnings and on other "
-        "income together cannot exceed T less the Step 7 charges that the "
-        "wages do not bring in; a supplied T can be below the calculated tax. "
-        "A supplied charge counts as the same charge calculated does: the part "
-        "that the wages bring in is tax on them. "
-        "Where keeping the reliefs changes the tax on the other income, the two "
-        "together also stop at the tax with only U left out, so a relief that U "
-        "uses up beside the wages isn't lost. "
-        "T(E, U) or T(E, S, U) is the tax on other income "
+        "but no trade, or T(E, S, U) otherwise. This is the tax on other income "
         "with the uncounted income above it and without the Step 7 charges in "
         "income_tax_charges (through the High Income Child Benefit Charge, "
         "HMRC recovers Child Benefit, which these schemes do not count, and "
@@ -175,10 +170,9 @@ class council_tax_reduction_tax_deduction(Variable):
         "Westminster uses "
         "council_tax_reduction_scotland_self_employment_deductions, which "
         "allows the same. Other families on the legacy calculation "
-        "deduct the adjusted tax floored at nil and all their National "
-        "Insurance, except that Oxford deducts no voluntary Class 3 where "
-        "the applicant has no Universal Credit (its paragraph 18 lists only "
-        "Class 1). For profit, Oxford's Annex 5 deducts appropriate income "
+        "deduct the adjusted tax floored at nil and their National "
+        "Insurance other than voluntary Class 3, which no scheme deducts. "
+        "For profit, Oxford's Annex 5 deducts appropriate income "
         "tax and National Insurance without saying how to work them out, so "
         "the formula deducts those charged. "
         "With an award of Universal Credit, those schemes do "
@@ -290,15 +284,11 @@ class council_tax_reduction_tax_deduction(Variable):
                     estimated = where(use_report, estimated - wage_tax, estimated)
                     payroll = total(where(use_report, reported, 0))
             deductible_tax = total(estimated) - uncounted_rent_tax
-            contributions = total(person("national_insurance", period))
+            # SI 2012/2886 Sch paras 52(3) and 62 cover employment and
+            # trading deductions. The general model deduction retains entered
+            # Class 2 and excludes voluntary Class 3.
+            contributions = total(legacy_national_insurance(person, period))
             area = benunit.household("local_authority", period)
-            # Oxford para 18 takes only Class 1 off pay, and nothing in the
-            # scheme takes voluntary Class 3 off other income.
-            contributions = where(
-                is_oxford_working_age(area, country, pensioner) & ~has_universal_credit,
-                contributions - total(person("ni_class_3", period)),
-                contributions,
-            )
             areas, _ = london_disregard_schemes(benunit, period, parameters)
             westminster = is_westminster_working_age(area, country, pensioner)
             london = (np.logical_or.reduce(areas) | westminster) & ~has_universal_credit
@@ -378,9 +368,8 @@ class council_tax_reduction_tax_deduction(Variable):
             deductible = person(
                 "council_tax_reduction_income_tax_on_other_counted_income", period
             )
-            # A supplied assessment can be less than the calculated tax on the
-            # income left out, so one partner's share can be negative. Apply
-            # the floor to the joint deduction.
+            # Marriage Allowance can move tax between partners. Apply the
+            # floor to the joint deduction after combining both effects.
             tax_on_other_counted_income = max_(0, total(deductible))
             counted, pension_disregard = ctr_part_2_income(benunit, period)
             if (pension_disregard > 0).any():
@@ -405,15 +394,17 @@ class council_tax_reduction_tax_deduction(Variable):
                         return min_(people(PRE_CHARGE_TAX, period), available)
 
                     inputs = pensioner_income_tax_inputs(
-                        person, period, parameters, counted, assessment, reliefs
+                        person, period, parameters, counted, assessment
                     )
                     disregarded_pension_tax = tax_on_disregarded_income(
                         person,
                         period,
                         inputs,
-                        {"private_pension_income": disregarded},
+                        {
+                            "private_pension_income": pension_disregard
+                            * benunit.project(claims)
+                        },
                         deductible,
-                        tax_payable,
                     )
                     tax_on_other_counted_income -= min_(
                         tax_on_other_counted_income,
@@ -441,24 +432,34 @@ class council_tax_reduction_tax_deduction(Variable):
                     + brought_in_by_pay,
                 )
             income_tax_payable = pensioner_earnings_tax + tax_on_other_counted_income
+            # The tax that a Gift Aid shortfall brings back is payable as well,
+            # but gift_aid_charge holds it and not the tax compared here.
+            brought_back = total(
+                tax_on_counted_income_from_withdrawn_allowance(
+                    person, period, parameters
+                )
+            )
             income_tax_payable = min_(
                 income_tax_payable,
-                tax_less_charges_left_out(
+                brought_back
+                + tax_less_charges_left_out(
                     benunit,
                     period,
                     parameters,
                     members,
                     tax,
-                    income_tax_payable * pensioner_scheme,
+                    (income_tax_payable - brought_back) * pensioner_scheme,
                     due_without_pay,
                     tax_on_pay_and_counted_income(benunit, period, parameters),
                 ),
             )
         else:
-            income_tax_payable = zeros
+            tax_on_other_counted_income = zeros
             england_and_wales_notional = zeros
         notional = where(scotland, scottish_notional, england_and_wales_notional)
-        pensioner_deduction = income_tax_payable + notional + class_1
+        pensioner_deduction = (
+            tax_on_employed_earnings + tax_on_other_counted_income + notional + class_1
+        )
 
         return select(
             [with_universal_credit, without_universal_credit, pensioner_scheme],

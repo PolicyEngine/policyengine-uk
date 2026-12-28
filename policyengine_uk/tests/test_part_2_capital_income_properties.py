@@ -900,7 +900,7 @@ def test_pension_share_tax_cannot_consume_partners_deduction():
     )
 
 
-def test_excluded_pension_share_and_partners_marriage_allowance():
+def test_pension_share_tax_keeps_partners_marriage_allowance_effect():
     year = 2026
     people = [
         pensioner(
@@ -915,17 +915,13 @@ def test_excluded_pension_share_and_partners_marriage_allowance():
     simulation = Simulation(
         situation=situation(year, [(LOCATIONS[0], people, 0, False)])
     )
-    # SI 2012/2885 Sch 1 para 17(13). The couple pays £148 on the pension
-    # share and £600 on the second partner's State Pension. There is no
-    # Marriage Allowance transfer, and leaving out the share cannot create
-    # one. Council Tax Reduction deducts £600: £26,880 - £600 = £26,280.
-    # Housing Benefit still prices a £1,260 transfer under ITA 2007 s.55B,
-    # which takes £252 off the second partner's tax.
+    # Without the pension share, the first partner can transfer £1,260
+    # under ITA 2007 s.55B. The second partner's tax falls by £252.
     for variable, expected in (
         ("income_tax", [148, 600]),
-        ("council_tax_reduction_tax_deduction", [600]),
+        ("council_tax_reduction_tax_deduction", [348]),
         (HB_INCOME, [26_532]),
-        (CTR_INCOME, [26_280]),
+        (CTR_INCOME, [26_532]),
     ):
         np.testing.assert_allclose(
             simulation.calculate(variable, year), expected, atol=0.01

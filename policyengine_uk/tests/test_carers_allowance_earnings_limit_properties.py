@@ -14,7 +14,7 @@ freely:
 
 1. Bounds: 0 <= carers_allowance_earnings <= pay + max(0, profit).
 2. Differential: the test is passed exactly when
-   carers_allowance_earnings / 52, with a fraction of a penny disregarded
+   net pay / 52 plus net profit x 7 / 365, with a fraction of a penny disregarded
    (Computation of Earnings Regulations 1996 reg. 5), is at most 204, and the
    allowance is the full rate then and nil otherwise.
 3. Monotonic: raising pay never lowers net earnings, so a person over the
@@ -72,11 +72,17 @@ def _person(pay, profit, pension, savings=0.0, private_pension=0.0):
     }
 
 
-def _over_limit(earnings):
+def _over_limit(earnings, profit):
     # Regulation 5 disregards a fraction of a penny. ``earnings`` is the stored
     # float32, whose text is the shortest decimal that identifies it: £10,608.52
     # is stored as 10,608.51953125 but prints as 10608.52.
-    return Decimal(str(earnings)) * 100 // WEEKS > LIMIT * 100
+    # Employee pensions only. Above £12,570 profit alone exceeds the
+    # limit even after tax and Class 4. Below it the entire profit counts.
+    trading = Decimal(str(max(0, profit)))
+    if trading > 12_570:
+        return True
+    weekly = (Decimal(str(earnings)) - trading) / WEEKS + trading * 7 / 365
+    return int(weekly * 100) > LIMIT * 100
 
 
 money = st.floats(min_value=0, max_value=60_000, allow_nan=False)
@@ -96,13 +102,14 @@ profit_money = st.floats(min_value=-20_000, max_value=60_000, allow_nan=False)
 @example(pay=10_608.52, profit=0.0, pension_share=0.0)
 # A trading loss, with earnings below the limit: the derandomized draws have
 # no real loss and no earnings between a few pence and the limit.
+@example(pay=0.0, profit=10_620.0, pension_share=0.0)
 @example(pay=8_000.0, profit=-5_000.0, pension_share=0.1)
 def test_bounds_and_differential(pay, profit, pension_share):
     pension = pay * pension_share
     result = _person(pay, profit, pension)
     earnings = result["carers_allowance_earnings"]
     assert -0.01 <= float(earnings) <= pay + max(0, profit) + 0.01
-    over = _over_limit(earnings)
+    over = _over_limit(earnings, profit)
     assert bool(result["is_gainfully_employed_for_carers_allowance"]) == over
     expected = 0 if over else RATE * WEEKS
     assert abs(float(result["carers_allowance"]) - expected) < 0.01

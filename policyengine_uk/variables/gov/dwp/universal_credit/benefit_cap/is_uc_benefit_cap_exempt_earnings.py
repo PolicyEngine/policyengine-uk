@@ -16,7 +16,9 @@ class is_uc_benefit_cap_exempt_earnings(Variable):
         "earnings. Income imputed by the minimum income floor (reg. 82(4)) "
         "and a dependant's earnings do not count. For a member of a couple "
         "claiming as a single person the couple's earnings combine. The "
-        "grace period (reg. 82(1)(b)) is not modelled. Housing Benefit has "
+        "grace period after earnings fall (reg. 82(1)(b)) covers part of a "
+        "year, so it is not here: uc_benefit_cap_grace_period_months enters "
+        "it. Housing Benefit has "
         "no earnings exception: its work exception is entitlement to working "
         "tax credit (HB Regs 2006 reg. 75E)."
     )

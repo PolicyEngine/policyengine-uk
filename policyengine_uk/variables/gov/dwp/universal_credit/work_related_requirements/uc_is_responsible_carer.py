@@ -5,6 +5,7 @@ from policyengine_uk.utils.supplied_inputs import supplied_input
 from policyengine_uk.utils.uc_work_related_requirements import (
     claimants,
     may_be_carer_after_pregnancy,
+    latest_year_true,
 )
 
 # Regs. 85, 86 and 89 identify a responsible or intended carer.
@@ -39,8 +40,10 @@ class uc_is_responsible_carer(Variable):
         "couple's choice: datasets and households should supply it where "
         "they know it. Without one, the model takes the claimant entered as "
         "a first-year adopter or responsible foster parent of a child under "
-        "one. The combined foster or kinship care input alone leaves the "
-        "choice open. For a new friend or family carer, enter "
+        "one, this year or else in the latest earlier year. An entry of this "
+        "input counts for its own year only, so enter a nominee of your own "
+        "for each year. The combined foster or kinship care input alone leaves "
+        "the choice open. For a new friend or family carer, enter "
         "uc_is_responsible_carer for both partners. Otherwise the default "
         "among equally ranked claimants is the one who works "
         "fewer hours as the main carer, and the elder where their hours are "
@@ -91,6 +94,11 @@ class uc_is_responsible_carer(Variable):
         if expected_hours is None:
             expected_hours = np.zeros(person.count)
         nominated = np.any([person(name, period) for name in NOMINATED], axis=0)
+        # The nomination outlasts the fact: it stands until the couple change it
+        # (reg. 86(4)).
+        nominated_in = np.max(
+            [latest_year_true(person, name, period) for name in NOMINATED], axis=0
+        )
         no_floor = np.any(
             [person(name, period) for name in NO_FLOOR]
             + [may_be_carer_after_pregnancy(person, period, parameters)],
@@ -101,6 +109,7 @@ class uc_is_responsible_carer(Variable):
             period,
             claimant,
             ~nominated,
+            -nominated_in,
             person("hours_worked", period),
             -person("age", period),
             person("uc_is_in_gainful_self_employment", period),
