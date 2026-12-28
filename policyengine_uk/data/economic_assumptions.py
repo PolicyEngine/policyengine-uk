@@ -1275,7 +1275,10 @@ def uprate_student_loan_plans(
 
     # Initialize output arrays
     new_plan = base_plan.copy()
-    repayments = person["student_loan_repayments"].values.copy()
+    # Data can hold a plan without a repayment, which the model then works out.
+    repayments = None
+    if "student_loan_repayments" in person.columns:
+        repayments = person["student_loan_repayments"].values.copy()
 
     # Whether each person takes up a loan as a new borrower: the dataset's
     # stored decision where it supplies one, else one draw per person, the
@@ -1292,7 +1295,8 @@ def uprate_student_loan_plans(
         """Assign the funding-nation plan to new borrowers who take it up."""
         sampled = mask & would_claim & (new_borrower_plan != "NONE")
         new_plan[sampled] = new_borrower_plan[sampled]
-        repayments[sampled] = 0.0
+        if repayments is not None:
+            repayments[sampled] = 0.0
 
     # === Step 1: Retain observed loan holders ===
     # Missing course and repayment dates do not establish a new plan or a
@@ -1357,7 +1361,8 @@ def uprate_student_loan_plans(
     # Write back to the person table (without the merged region column).
     person_out = current_year.person.copy()
     person_out["student_loan_plan"] = new_plan
-    person_out["student_loan_repayments"] = repayments
+    if repayments is not None:
+        person_out["student_loan_repayments"] = repayments
     current_year.person = person_out
 
     return current_year
