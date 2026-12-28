@@ -1,6 +1,9 @@
 from policyengine_uk.model_api import *
 from policyengine_uk.utils.contributed_rent import rent_multiplier
-from policyengine_uk.utils.uc_social_rent import is_uc_social_rent
+from policyengine_uk.utils.uc_social_rent import is_uc_social_rent, claims_fit_bill
+from policyengine_uk.variables.household.income.pays_rent_to_householder import (
+    household_total_over_families,
+)
 from policyengine_uk.variables.household.income._householder_rent import (
     rent_after_householder_liability_test,
 )
@@ -19,7 +22,11 @@ class uc_eligible_rent(Variable):
         "a relationship recorded as PARENT), or under a "
         "known noncommercial agreement. A joint tenant retains their separate "
         "share of the household rent. Northern Ireland counts all listed people "
-        "for shared social rent, up to the whole bill. A claim cannot cover another adult's "
+        "for shared social rent under paragraph 34(4). If the claims together exceed "
+        "the bill, the model uses the liable tenants' shares under paragraph 34(5). "
+        "For a £12,000 bill, a couple with one liable partner and a second tenant "
+        "claiming separately get £6,000 each instead of £12,000 and £6,000. "
+        "A claim cannot cover another adult's "
         "separate lodging bill. UNKNOWN facts retain the existing "
         "assumptions. Gross personal and family expense inputs remain recorded; "
         "supply this variable to override the eligible amount directly."
@@ -73,7 +80,8 @@ class uc_eligible_rent(Variable):
             & (listed_count > listed_payers)
             & (bill > 0)
         )
-        # NI Sch 4 para 34(4) counts every listed person. Model the
-        # discretion in (5) by limiting each claim to the whole bill.
-        share = min_(listed_count, payers) / max_(1, payers)
-        return where(shared, bill * share, rent)
+        # Count each family once, including other tenants on this bill but
+        # excluding anyone with a separate lodging agreement alone.
+        proposed = where(shared, bill * listed_count / max_(1, payers), rent)
+        total = household_total_over_families(benunit, proposed, benunit.any(liable))
+        return where(shared & claims_fit_bill(total, bill), proposed, rent)

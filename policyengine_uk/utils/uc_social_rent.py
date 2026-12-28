@@ -1,4 +1,5 @@
 from policyengine_uk.model_api import is_in, where
+from policyengine_uk.utils.single_precision import whole_pence
 from policyengine_uk.variables.household.income._householder_rent import (
     only_landlord_rent_remains,
     uc_disallowed_householder_rent,
@@ -18,3 +19,8 @@ def is_uc_social_rent(benunit, period, tenure_type):
     return where(
         landlord_only, is_in(household_tenure, *social), is_in(tenure_type, *social)
     )
+
+
+def claims_fit_bill(total, bill):
+    """Apply paragraph 34(5) only when the combined claims exceed the bill."""
+    return whole_pence(total) <= whole_pence(bill)

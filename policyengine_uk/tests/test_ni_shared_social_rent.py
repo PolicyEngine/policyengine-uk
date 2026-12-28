@@ -3,6 +3,7 @@
 import pytest
 
 from policyengine_uk import Simulation
+from policyengine_uk.utils.uc_social_rent import claims_fit_bill
 
 YEAR = 2026
 
@@ -54,22 +55,25 @@ def shared_rents(
 
 
 def test_couple_where_one_is_liable():
-    # £12,000 / 2 liable people × 2 listed people.
-    assert shared_rents("NORTHERN_IRELAND", [40, 39]) == [12_000, 6_000]
+    # £12,000 plus £6,000 exceeds the bill, so each tenant gets half.
+    assert shared_rents("NORTHERN_IRELAND", [40, 39]) == pytest.approx(
+        [6_000, 6_000], abs=0.01
+    )
 
 
 @pytest.mark.parametrize("ages", [[40, 8, 6], [40, 39, 6]])
-def test_three_listed_people_capped_at_whole_rent(ages):
+def test_three_listed_people_revert_to_equal_tenant_shares(ages):
     # £12,000 / 2 × 3 would exceed the bill.
-    assert shared_rents("NORTHERN_IRELAND", ages) == [12_000, 6_000]
+    assert shared_rents("NORTHERN_IRELAND", ages) == pytest.approx(
+        [6_000, 6_000], abs=0.01
+    )
 
 
-def test_housing_association_couple_with_two_other_tenants():
-    assert shared_rents("NORTHERN_IRELAND", [40, 39], "RENT_FROM_HA", 2) == [
-        8_000,
-        4_000,
-        4_000,
-    ]
+def test_housing_association_three_tenants_split_equally():
+    # Two thirds plus two single thirds would exceed the bill.
+    assert shared_rents(
+        "NORTHERN_IRELAND", [40, 39], "RENT_FROM_HA", 2
+    ) == pytest.approx([4_000, 4_000, 4_000], abs=0.01)
 
 
 def test_single_person():
@@ -94,3 +98,25 @@ def test_rent_increase_when_only_the_couple_claims():
     assert shared_rents(
         "NORTHERN_IRELAND", [40, 39], rate=0.1, other_claims=False
     ) == pytest.approx([13_200, 0], abs=0.01)
+
+
+@pytest.mark.usefixtures("cloned_uk_tax_benefit_system")
+def test_both_claims_split_the_raised_bill():
+    # £13,200 + £6,600 would exceed £13,200, so split it equally.
+    assert shared_rents("NORTHERN_IRELAND", [40, 39], rate=0.1) == pytest.approx(
+        [6_600, 6_600], abs=0.01
+    )
+
+
+@pytest.mark.parametrize(
+    "total, fits", [(11_999.99, True), (12_000, True), (12_000.01, False)]
+)
+def test_combined_claims_limit(total, fits):
+    assert claims_fit_bill(total, 12_000) == fits
+
+
+def test_couple_with_two_other_tenants_outside_the_claim():
+    # Two listed people out of three liable tenants. No other claim uses the bill.
+    assert shared_rents(
+        "NORTHERN_IRELAND", [40, 39], others=2, other_claims=False
+    ) == pytest.approx([8_000, 0, 0], abs=0.01)
