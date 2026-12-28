@@ -792,6 +792,30 @@ finding = "person.simulation.tax_benefit_system.variables[payment]"
 reason = "Shared helper. It asks whether a reform neutralised the payment or gave it a formula, because then the calculated amount must not replace it."
 
 [[include.exception]]
+rule = "core.formulas.formula-functions"
+path = "policyengine_uk/utils/partly_entered_inputs.py"
+function = "entered_or_worked_out"
+finding = "simulation._run_formula(variable, population, period)"
+reason = "A situation can give an input for one family only. Core then reads its default for the others, so this works the formula out for the rows that were left out."
+until = "Core keeps an input that a situation gives for some rows apart from the rows left out (#3350)"
+
+[[include.exception]]
+rule = "core.formulas.variable-definitions"
+path = "policyengine_uk/utils/partly_entered_inputs.py"
+function = "entered_or_worked_out"
+finding = "simulation.tax_benefit_system.get_variable(name)"
+reason = "It fetches the variable whose own formula fills the rows that a situation left out."
+until = "Core keeps an input that a situation gives for some rows apart from the rows left out (#3350)"
+
+[[include.exception]]
+rule = "core.formulas.variable-definitions"
+path = "policyengine_uk/utils/partly_entered_inputs.py"
+function = "switched_off"
+finding = "simulation.tax_benefit_system.get_variable(name)"
+reason = "It asks whether a reform neutralises the variable, which then stays zero for everyone."
+until = "Core keeps an input that a situation gives for some rows apart from the rows left out (#3350)"
+
+[[include.exception]]
 rule = "core.formulas.variable-definitions"
 path = "policyengine_uk/utils/statutory_parental_pay.py"
 function = "retain_leave_inputs"
