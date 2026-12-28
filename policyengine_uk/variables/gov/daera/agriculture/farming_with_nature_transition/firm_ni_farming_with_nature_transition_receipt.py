@@ -47,7 +47,12 @@ class firm_ni_farming_with_nature_transition_receipt(Variable):
         "on fencing, and the exclusion of designated land, so the firm enters "
         "only eligible quantities. The other Farming with Nature strands are "
         "the amount supplied firm_ni_farming_with_nature_receipt. Not netted "
-        "off any tax."
+        "off any tax. A revenue grant or payment is taxable income and is "
+        "already inside the profit the firm supplies "
+        "(firm_taxable_trading_profit), so do not add it there again. "
+        "Spending met by a public grant does not count for capital allowances "
+        "(Capital Allowances Act 2001 s.532(1)); firm_capital_allowances is "
+        "supplied, so the model does not adjust it."
     )
     definition_period = YEAR
     unit = GBP

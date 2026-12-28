@@ -21,8 +21,14 @@ class firm_other_housing_places_grants_receipt(Variable):
         "total it was paid. Enter a grant once, in the input for its purpose; "
         "where two fit, the input that names the scheme; if none does, the "
         "paying department decides. Leave out loans, guarantees, share "
-        "purchases and help in kind. It is not netted off any tax. Defaults "
-        "to 0."
+        "purchases and help in kind. It is not netted off any tax. A revenue "
+        "grant or payment is taxable income and is already inside the profit "
+        "the firm supplies (firm_taxable_trading_profit), so do not add it "
+        "there again. For a charity or other body not taxed on the grant, "
+        "nothing is in taxable profit. Spending met by a public grant does "
+        "not count for capital allowances (Capital Allowances Act 2001 "
+        "s.532(1)); firm_capital_allowances is supplied, so the model does "
+        "not adjust it. Defaults to 0."
     )
     definition_period = YEAR
     hidden_input = True

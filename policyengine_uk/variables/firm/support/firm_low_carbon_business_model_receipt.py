@@ -18,7 +18,9 @@ class firm_low_carbon_business_model_receipt(Variable):
         "Leave out firm_contracts_for_difference_receipt and "
         "firm_capacity_market_receipt. Leave out hydrogen contracts too: the "
         "government funds them directly, not by a levy. Not netted off any "
-        "tax. Defaults to 0."
+        "tax. A revenue grant or payment is taxable income and is already "
+        "inside the profit the firm supplies (firm_taxable_trading_profit), "
+        "so do not add it there again. Defaults to 0."
     )
     definition_period = YEAR
     hidden_input = True
