@@ -33,6 +33,16 @@ PUPIL = {
     "current_education": "UPPER_SECONDARY",
     "is_in_full_time_education": True,
 }
+STARTED_AT = "age_started_or_accepted_current_education_or_training"
+COLLEGE = {**PUPIL, "age": 19, "current_education": "POST_SECONDARY"}
+STUDENT = {
+    "age": 25,
+    "current_education": "TERTIARY",
+    "is_in_full_time_education": True,
+}
+WITH_WAGES = {"weekly_hours": 20, "employment_income": 300 * 52}
+# Universal Credit for somebody who also earns
+UC_AND_WAGES = {"universal_credit_reported": 520, "employment_income": 100 * 52}
 HEAD_ONLY = "HOUSEHOLD_HEAD_FAMILY"
 OTHERS_ONLY = "OTHER_JOINT_OCCUPIERS"
 
@@ -643,11 +653,7 @@ PARAGRAPH_14 = {
             claimant(),
             family(
                 {"age": 45, "is_parent": True},
-                {
-                    **PUPIL,
-                    "age": 19,
-                    "age_started_or_accepted_current_education_or_training": 17,
-                },
+                {**PUPIL, "age": 19, STARTED_AT: 17},
             ),
         ],
         40.80,
@@ -664,7 +670,101 @@ PARAGRAPH_14 = {
         20.40,
         167.60,
     ),
-    "7c pupil of 18 with no parent in the home": ([claimant(), family(PUPIL)], 0, 188),
+    # The definition is about his own age and course, so it is the same for a pupil
+    # who heads a family or is somebody's partner.
+    "7c pupil of 18 with no parent in the home": (
+        [claimant(), family(PUPIL)],
+        20.40,
+        167.60,
+    ),
+    "7c at college since 17, now 19, alone": (
+        [claimant(), family({**COLLEGE, STARTED_AT: 17})],
+        20.40,
+        167.60,
+    ),
+    "7c at college since 19, alone": (
+        [claimant(), family({**COLLEGE, STARTED_AT: 19})],
+        0,
+        188,
+    ),
+    "7c student and partner of 18 at school": (
+        [claimant(), family(STUDENT, PUPIL)],
+        20.40,
+        167.60,
+    ),
+    "7c student and partner of 18 at school with wages": (
+        [claimant(), family(STUDENT, {**PUPIL, **WITH_WAGES})],
+        64.35,
+        123.65,
+    ),
+    "7c the same with costs of 40": (
+        [claimant(40), family(STUDENT, {**PUPIL, **WITH_WAGES})],
+        40,
+        38,
+    ),
+    "7c student and partner of 18 at university with wages": (
+        [claimant(), family(STUDENT, {**STUDENT, "age": 18, **WITH_WAGES})],
+        0,
+        188,
+    ),
+    "7c worker and partner of 18 at school": (
+        [claimant(), family(worker(500, age=22, **LEFT_SCHOOL)[0]["a"], PUPIL)],
+        119.85,
+        68.15,
+    ),
+    # Someone with Universal Credit of their own is no qualifying young person. Under
+    # 19 only advanced education counts, and from 19 any full-time course does.
+    "7c pupil of 18 on Universal Credit with wages": (
+        [claimant(), family({**PUPIL, **UC_AND_WAGES})],
+        20.40,
+        167.60,
+    ),
+    "7c pupil of 19 on Universal Credit with wages": (
+        [claimant(), family({**COLLEGE, STARTED_AT: 17, **UC_AND_WAGES})],
+        0,
+        188,
+    ),
+    "7c trainee of 18 on Universal Credit with wages": (
+        [
+            claimant(),
+            friend(
+                age=18,
+                is_in_approved_training=True,
+                is_in_full_time_education=True,
+                **UC_AND_WAGES,
+            ),
+        ],
+        20.40,
+        167.60,
+    ),
+    "7c apprentice of 18 entered as at college": (
+        [
+            claimant(),
+            family({**COLLEGE, "age": 18, "is_apprentice": True, **WITH_WAGES}),
+        ],
+        64.35,
+        123.65,
+    ),
+    "7c on a higher national certificate at 18": (
+        [claimant(), family({**COLLEGE, "age": 18, "in_HE": True})],
+        0,
+        188,
+    ),
+    "7c left school and went to university this year": (
+        [
+            claimant(),
+            family(
+                {**STUDENT, "age": 18, "is_before_child_benefit_terminal_date": True}
+            ),
+        ],
+        0,
+        188,
+    ),
+    "7h pupil of 18 on Universal Credit": (
+        [claimant(), family({**PUPIL, "universal_credit_reported": 520})],
+        0,
+        188,
+    ),
     # 14(7)(d)
     "7d 24 on JSA": ([claimant(), friend(age=24, jsa_income_reported=520)], 0, 188),
     "7d 24 on JSA, in the owner's family": (
@@ -857,6 +957,8 @@ IN_SUPPORT_GROUP = {"esa_includes_support_component": True}
             60.95,
             107.20,
         ),
+        # 14(7)(c): a student's partner of 18 at school.
+        (2016, [POORER, family(STUDENT, PUPIL)], 14.65, 170.95),
         # 14(7)(c) and (cc) until December 2018: a student with a job.
         (
             2016,

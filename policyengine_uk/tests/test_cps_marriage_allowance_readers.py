@@ -510,6 +510,10 @@ REVIEWED_READERS = {
         # spouses, capped at the allowance.
         "makes_marriage_allowance_election.py": 3,
         "marriage_tax_reforms.py": 1,
+        # Whether a State Pension needed a tax return in 2015-16: the pensioner's
+        # own allowance, after any Marriage Allowance they give up. The CPS
+        # transfer doesn't change it.
+        "student_loan_repaid_through_tax_return.py": 1,
         "supplied_inputs.py": 1,
         "unused_personal_allowance.py": 1,
     },
@@ -521,8 +525,9 @@ REVIEWED_READERS = {
     },
     "allowances": {
         # Route the raw aggregate, check its provenance for comparisons,
-        # and read it through the effective or pooled allowance amount.
-        "income_tax.py": 4,
+        # and read it through the effective or pooled allowance amount. The
+        # starting rate limit for savings reads it through income_tax_base.
+        "income_tax.py": 5,
         # Four routed reads, three uses of the resulting allocation column,
         # and one rounding check of the raw aggregate and its components.
         "income_tax_allocation.py": 8,

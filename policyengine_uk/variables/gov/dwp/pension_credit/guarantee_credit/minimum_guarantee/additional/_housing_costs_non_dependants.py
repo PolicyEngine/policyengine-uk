@@ -295,10 +295,12 @@ def deduction_for_each_person(benunit, awards, period, limits, pays_costs):
     # training"
     training_allowance = exception == kinds.YOUTH_TRAINING_ALLOWANCE
     # 14(7)(c): "a full-time student", which regulation 1(2) takes from regulation
-    # 61(1) of the Income Support regulations: under pensionable age, and not a
-    # child or qualifying young person. So a pupil of 18 or 19 in another adult's
-    # family brings a deduction. Without an entry the model takes everyone of 18
-    # or 19 to be in advanced education. Until 5 December 2018 a student who
+    # 61(1) of the Income Support regulations: under pensionable age, not a child
+    # or qualifying young person, and under 19 only on a course of advanced
+    # education. That turns on the person's own age and course. So a pupil of 18 or
+    # 19 brings a deduction, also as somebody's partner or in a family of their own.
+    # Without an entry the model takes everyone of 18 or 19 to be in advanced
+    # education. Until 5 December 2018 a student who
     # worked in the summer vacation could count, and (cc) let out every student
     # whose claimant was 65: the model never counts one.
     # An entry says whether the course is full-time, and enrolment counts only
@@ -307,10 +309,27 @@ def deduction_for_each_person(benunit, awards, period, limits, pays_costs):
     name = "is_in_full_time_education"
     attendance = person(name, period)
     entered = is_supplied_input(person, name, period, attendance)
+    course = person("current_education", period)
+    levels = course.possible_values
+    below_advanced = person("is_in_approved_training", period) | (
+        (course != levels.TERTIARY) & (course != levels.NOT_IN_EDUCATION)
+    )
+    # is_child_or_qualifying_young_person_for_child_benefit is false for the head
+    # and the partner of a family, since nobody gets Child Benefit for themselves.
+    # Someone who left school and went to university in one year is a qualifying
+    # young person until 31 August only, so for the year they count as a student.
+    pupil = (
+        ~person("in_HE", period)
+        & below_advanced
+        & (
+            person("is_qualifying_young_person_for_child_benefit", period)
+            | (age < limits.advanced_education_age_limit)
+        )
+    )
     student = (
         where(entered, attendance, is_full_time_student_non_dep(person, period))
         & ~person("is_SP_age", period)
-        & ~person("is_child_or_qualifying_young_person_for_child_benefit", period)
+        & ~pupil
     )
     # 14(7)(d), (g) and (h) apply under the age of 25.
     young = age < limits.income_related_benefit_age_limit
