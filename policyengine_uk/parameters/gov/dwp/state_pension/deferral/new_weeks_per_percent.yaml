@@ -1,0 +1,9 @@
+description: The Department for Work and Pensions adds one percent of the new State Pension for this many qualifying weeks of deferral.
+values:
+  2016-04-06: 9
+metadata:
+  unit: week
+  label: New State Pension deferral weeks per percent
+  reference:
+    - title: State Pension Regulations 2015, regulation 10
+      href: https://www.legislation.gov.uk/uksi/2015/173/regulation/10

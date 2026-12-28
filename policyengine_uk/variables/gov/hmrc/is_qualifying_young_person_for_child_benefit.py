@@ -67,7 +67,7 @@ class is_qualifying_young_person_for_child_benefit(Variable):
             person("receives_benefits_in_own_right", period)
             | (person("universal_credit_reported", period) > 0)
             | (person("esa_income_reported", period) > 0)
-            | (person("esa_contrib_reported", period) > 0)
+            | (person("esa_contrib_reported_or_calculated", period) > 0)
             | (person("jsa_income_reported", period) > 0)
         )
         return (

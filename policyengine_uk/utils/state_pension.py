@@ -2,7 +2,7 @@ import warnings
 from typing import NamedTuple, Tuple
 
 import numpy as np
-from policyengine_core.holders.helpers import PERIOD_HANDLERS
+from policyengine_core.holders.helpers import PERIOD_HANDLERS, get_stored_input
 from policyengine_core.holders.holder import _selected_input_period
 from policyengine_core.periods import key_period_size, period as period_
 from policyengine_core.simulations._builder_mixed_inputs import (
@@ -22,6 +22,7 @@ from policyengine_uk.variables.gov.dwp.state_pension_age_addition import (
     state_pension_data_year,
 )
 
+SEPTEMBER_STATUS = "is_before_first_september_following_16th_birthday"
 FLAT_SHARE = "state_pension_flat_share"
 ADDON_WEEKLY_BASE = "state_pension_addon_weekly_base"
 SPLIT_TYPE = "state_pension_split_type"
@@ -119,24 +120,46 @@ def _abolished(simulation, name, period) -> bool:
         return False
 
 
-def record_split_omissions(person, situation, builder):
-    """Keep the row information lost when Core fills other people with zero."""
-    people = situation.get("people", {})
-    if len(people) < 2:
+def record_split_omissions(person, situation, builder, *, extra_names=()):
+    """Keep the row information lost when Core fills omitted amounts with zero."""
+    from policyengine_uk.utils.statutory_parental_pay import WEEKS
+
+    week_inputs = [name for names in WEEKS.values() for name in names]
+    _record_omissions(
+        person,
+        situation.get("people", {}),
+        builder,
+        (FLAT_SHARE, ADDON_WEEKLY_BASE, SEPTEMBER_STATUS, *week_inputs, *extra_names),
+    )
+    if "benunit_rent" in builder.input_buffer:
+        _record_omissions(
+            person.simulation.populations["benunit"],
+            situation.get("benunits", {}),
+            builder,
+            ("benunit_rent",),
+        )
+
+
+def _record_omissions(population, entities, builder, names):
+    if len(entities) < 2:
         return
-    for name in (FLAT_SHARE, ADDON_WEEKLY_BASE):
+    # UC childcare also needs to distinguish an explicit false from an
+    # omitted value. Record the same row information without changing the
+    # September input for any other benefit.
+    for name in names:
         if name not in builder.input_buffer:
             continue
         # Core reads every way of writing a period as the same one, so
         # month:2024-01:12 adds to the amounts others gave for 2024.
         supplied = {}
-        for row, inputs in enumerate(people.values()):
+        for row, inputs in enumerate(entities.values()):
             values = inputs.get(name, {})
             if not isinstance(values, dict):
                 values = {builder.default_period: values}
             for when, value in values.items():
                 if value is not None:
-                    supplied.setdefault(str(period_(when)), set()).add(row)
+                    key = str(period_(when))
+                    supplied.setdefault(key, set()).add(row)
         for group in builder.axes:
             for axis in group:
                 if axis["name"] == name:
@@ -145,9 +168,9 @@ def record_split_omissions(person, situation, builder):
 
         # Core's finalize_variables_init sorts the buffered periods with
         # key_period_size: by unit, then by the size as text.
-        holder = person.get_holder(name)
+        holder = population.get_holder(name)
         periods = sorted(map(period_, builder.input_buffer[name]), key=key_period_size)
-        own = _rows_set_by_group(person, holder, builder, periods)
+        own = _rows_set_by_group(population, holder, builder, periods)
         omitted = {}
         if own is not None:
             for when, rows in own.items():
@@ -158,14 +181,20 @@ def record_split_omissions(person, situation, builder):
             # expanded IDs can collide, for example p in cell 10 and p1 in
             # cell 0.
             for when, rows in _stored_rows(holder, periods, supplied).items():
-                if len(rows) < len(people):
-                    missing = np.ones(len(people), dtype=bool)
+                if len(rows) < len(entities):
+                    missing = np.ones(len(entities), dtype=bool)
                     missing[list(rows)] = False
                     omitted["default", when] = np.tile(
-                        missing, person.count // len(people)
+                        missing, population.count // len(entities)
                     )
         if omitted:
             holder._split_omissions = omitted
+            if name == SEPTEMBER_STATUS:
+                # A later full array replaces every row, even explicit zeros.
+                holder._september_inputs = {
+                    (branch, when): get_stored_input(holder, when, branch)
+                    for branch, when in omitted
+                }
 
 
 def _stored_rows(holder, periods, supplied):
@@ -291,6 +320,12 @@ def split_amount_rows(person, name, period, value):
             ) in simulation._user_input_keys and holder._stores_user_input(
                 period, branch
             ):
+                # Clones and branches can copy the original input array.
+                if name == SEPTEMBER_STATUS and not np.array_equal(
+                    get_stored_input(holder, period, branch),
+                    holder._september_inputs.get((branch, period)),
+                ):
+                    break
                 missing = omitted.get((branch, period))
                 if missing is not None:
                     return ~missing
