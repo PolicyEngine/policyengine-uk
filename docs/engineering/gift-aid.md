@@ -91,15 +91,22 @@ reads the charge for the tax on trade, so `universal_credit_pre_benefit_cap` and
 Otherwise the measurement can start deep inside the means tests and pass
 Python's limit on nested calls.
 
+The comparisons look only at donors. A reform that charges people who give
+nothing isn't compared, so enter the choices of such a couple.
+
 In 2015-16 enter qualifying UK dividends gross. The general dividend tax
 calculation retains the historical approximation. Only the Gift Aid
 comparison adds the 10% credit on taxable UK dividends (ITTOIA 2005 ss. 397–398)
 ([HMRC 3.5.2](https://www.gov.uk/government/publications/charities-detailed-guidance-notes/chapter-3-gift-aid)).
-From 6 April 2016 the dividend allowance carries no credit.
+The credit on dividends that an allowance covers isn't counted, although
+s. 423 can bring those dividends back into tax (issue 3831). From 6 April 2016
+the dividend allowance carries no credit.
 
 Section 425 excludes maintenance and foreign tax reductions. Section 29(4A)
 limits specified investment reliefs together to Step 5 tax less the reclaim.
-Other reductions can still leave a shortfall. The combined input
+Other reductions can still leave a shortfall. The basic rate relief that a
+pension provider reclaims for a saver with too little tax isn't in household
+income (issue 3831). The combined input
 `other_tax_credits` cannot distinguish these cases, so excluding it can
 understate the charge when it contains investment relief.
 

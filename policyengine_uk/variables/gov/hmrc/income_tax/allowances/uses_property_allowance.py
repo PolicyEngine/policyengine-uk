@@ -160,7 +160,7 @@ def compared_gift_aid_charge(branch, period, donors, weighed=True):
     nil for others. The branch holds the tax already, so most donors cost no more
     than a look at whether it covers the gift. Where the charge is supplied, or a
     reform switches it off or changes it in any way, read the variable for donors'
-    households.
+    households. A charge that a reform puts on people who give nothing isn't seen.
     """
     person = branch.populations["person"]
     if not donors.any():
