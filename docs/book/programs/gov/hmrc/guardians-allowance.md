@@ -146,8 +146,10 @@ The annual date switch retains false before 7 November 2016, so its first full
 annual true value is 2017 under the April convention. This does not reconstruct
 the 2016 part-year HB or UC assessment-period transition, or Northern Ireland's
 historical UC rollout. Validated NI UC interactions here are 2024–2026.
-Up to 2016–17 the allowance counts towards the cap, as Housing Benefit
-regulation 75G and UC regulation 79(4) said until 7 November 2016.
+Up to 2015–16 the allowance counts towards the cap, as Great Britain's Housing
+Benefit regulation 75G and UC regulation 79(4) said until 7 November 2016. In
+2016–17, the year of the change, the cap stays and the allowance isn't counted.
+Northern Ireland's Housing Benefit cap counted it from 31 May to 6 November 2016.
 
 ## Data coverage
 

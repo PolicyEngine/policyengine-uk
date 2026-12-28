@@ -50,7 +50,7 @@ non_single:
       2024-04-01: 22_020
       2025-04-01: 22_020
 guardians_allowance_exempt:
-  description: Guardian's Allowance entitlement exempts the statutory claimant group from the benefit cap under the annual model convention. While this is false, the allowance counts towards the cap.
+  description: Guardian's Allowance entitlement exempts the statutory claimant group from the benefit cap under the annual model convention. While this is false, the allowance counts towards the cap, except in the last year before it becomes true.
   values:
     0001-01-01: false
     2016-11-07: true

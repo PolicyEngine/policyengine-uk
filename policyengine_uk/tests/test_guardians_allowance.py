@@ -673,13 +673,16 @@ def capped_family(year, scheme, award, weeks):
 
 
 @pytest.mark.parametrize("scheme", CAP)
-@pytest.mark.parametrize("year", [2015, 2016])
-def test_the_allowance_counts_towards_the_cap_until_november_2016(year, scheme):
-    """HB reg 75G and UC reg 79(4) listed it. The limit was £26,000 a year.
+def test_the_allowance_counts_towards_the_old_cap(scheme):
+    """HB reg 75G and UC reg 79(4) listed it until 7 November 2016.
+
+    HB's limit was £500 a week, £26,000 a year. UC's was £2,167 a month, £26,004 a
+    year, and the model takes £26,000 for both.
 
     52 weeks at £16.55 are £860.60, so the cap takes £860.60 more from the
     award and the family gets no more in total.
     """
+    year = 2015
     names = (CAP[scheme][1], "guardians_allowance", "child_benefit")
     without = snapshot(capped_family(year, scheme, 30_000, 0), names, year)
     with_it = snapshot(capped_family(year, scheme, 30_000, 52), names, year)
@@ -689,6 +692,18 @@ def test_the_allowance_counts_towards_the_cap_until_november_2016(year, scheme):
     assert with_it[names[0]].tolist() == pytest.approx(
         [benefits + 860.60 - 26_000], abs=0.02
     )
+
+
+@pytest.mark.parametrize("scheme", CAP)
+def test_the_year_of_the_change_keeps_the_cap_and_leaves_the_allowance_out(scheme):
+    """By law HB's cap counted £16.55 in 30 weeks of 2016-17 and ended for the other
+    22. Counting it all year, or lifting the cap, would be further from that."""
+    names = (CAP[scheme][1], "guardians_allowance")
+    without = snapshot(capped_family(2016, scheme, 30_000, 0), names, 2016)
+    with_it = snapshot(capped_family(2016, scheme, 30_000, 52), names, 2016)
+    assert without[names[0]].sum() > 0
+    assert with_it[names[0]].tolist() == without[names[0]].tolist()
+    assert with_it["guardians_allowance"].sum() == pytest.approx(860.60, abs=0.01)
 
 
 @pytest.mark.parametrize("scheme", CAP)
