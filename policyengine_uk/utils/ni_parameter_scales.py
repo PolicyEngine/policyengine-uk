@@ -71,11 +71,40 @@ def _validate_ni_zero_bracket(scale):
 class NIParameterScale(ParameterScale):
     def _get_at_instant(self, instant):
         _validate_ni_zero_bracket(self)
-        scale = super()._get_at_instant(instant)
-        scale.components = tuple(
+        components = tuple(
             NIComponent(bracket.threshold(instant), bracket.rate(instant))
             for bracket in self.brackets
         )
+        scale = ParameterScale._get_at_instant(
+            self._without_empty_bands(components), instant
+        )
+        scale.components = components
+        return scale
+
+    def _without_empty_bands(self, components):
+        """This scale without each band that ends where it starts.
+
+        A reform can start two bands at one threshold. A personal allowance of
+        zero moves the primary threshold and the lower profits limit onto the
+        zero band once they follow the allowance (from 2031-32; see
+        ``create_threshold_indexation``), and no basic rate band moves the
+        upper earnings and profits limits onto them. No earnings then fall in
+        the lower band, so the upper band's rate alone applies from that
+        threshold. Cores before 3.49.26 added the two bands' rates together,
+        3.49.26 to 3.49.42 refuse two bands at one threshold
+        (policyengine-core#766), and from 3.49.43 core itself applies the upper
+        band's rate from that threshold (policyengine-core#864).
+        """
+        starts = [component.threshold for component in components]
+        kept = [
+            bracket
+            for index, bracket in enumerate(self.brackets)
+            if starts[index] not in starts[index + 1 :]
+        ]
+        if len(kept) == len(self.brackets):
+            return self
+        scale = empty_clone(self)
+        scale.__dict__ = {**self.__dict__, "brackets": kept}
         return scale
 
 

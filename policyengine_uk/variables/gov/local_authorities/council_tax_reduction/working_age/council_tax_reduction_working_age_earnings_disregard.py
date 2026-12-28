@@ -1,11 +1,17 @@
+from typing import NamedTuple
 from datetime import date
 
 from policyengine_uk.model_api import *
+from policyengine_uk.variables.gov.local_authorities.council_tax_reduction.working_age.council_tax_reduction_esa_component import (
+    selected_esa_component,
+)
 from policyengine_uk.variables.gov.dwp.num_disabled_claimants_or_partners_for_legacy_benefits import (
     meets_legacy_disability_premium_condition,
 )
 from policyengine_uk.variables.gov.local_authorities.council_tax_reduction.working_age._applicant import (
     applicant_family,
+    award_includes_limited_capability,
+    sole_claimant_has_limited_capability_element,
     has_trading_loss,
     working_age_adult_premium_conditions,
     working_age_applicant_or_partner,
@@ -149,7 +155,7 @@ def _london_childcare_charges(
     benunit,
     period,
     remunerative,
-    main_phase_esa,
+    esa_member,
     premium_member,
     london_rate,
     for_income,
@@ -176,7 +182,7 @@ def _london_childcare_charges(
         "adult_disability_payment",
     ]
     incapacitated = (
-        main_phase_esa
+        esa_member
         | premium_member
         | (add(person, period, incapacity_benefits) > 0)
         | _disability_payment_suspended_in_hospital(person, period)
@@ -249,14 +255,10 @@ class council_tax_reduction_working_age_earnings_disregard(Variable):
         "A lone parent gets £25 a week. Other families get £20 where the "
         "applicable amount includes a disability or severe disability "
         "premium. In the three London schemes either the ESA work-related "
-        "activity component or the support component also qualifies. The "
-        "model uses a contributory ESA award with a limited capability "
-        "decision or a support component to identify main-phase ESA. "
-        "When a partner's contributory ESA ends and only National Insurance "
-        "credits for limited capability for work remain, the model can give "
-        "the couple £10 a week instead of £20 under Schedule 3 paragraphs "
-        "18 and 21 and Schedule 7 paragraph 4(2). Such a partner counts "
-        "as incapacitated for the childcare charges only if "
+        "activity component or the support component also qualifies. See "
+        "council_tax_reduction_esa_component for past claims and credits. "
+        "A partner with only National Insurance credits for limited capability "
+        "for work counts as incapacitated for the childcare charges only if "
         "limited_capability_for_work_for_196_days is set (Merton paragraph "
         "58(10)(g), Newham 58B(11)(g) and Kingston 58(11)(g)). "
         "In Scotland the £20 also applies to an applicant on Universal "
@@ -329,6 +331,17 @@ class council_tax_reduction_working_age_earnings_disregard(Variable):
     )
 
     def formula(benunit, period, parameters):
+        return _Disregards.calculate(benunit, period, parameters).earnings
+
+
+class _Disregards(NamedTuple):
+    """The additional amount can come from earnings or WTC, never both."""
+
+    earnings: np.ndarray
+    working_tax_credit: np.ndarray
+
+    @classmethod
+    def calculate(cls, benunit, period, parameters):
         p = parameters(period).gov.local_authorities
         country = benunit.household("country", period)
         scotland = is_scotland_scheme(country)
@@ -376,10 +389,13 @@ class council_tax_reduction_working_age_earnings_disregard(Variable):
         )
         lcwra = person("uc_limited_capability_for_WRA", period)
         assessed = person("uc_limited_capability_for_work", period) | lcwra
-        applicant_has_assessment = benunit.any(eligible_uc_applicant & assessed)
+        # A sole claimant whose award includes the element has been assessed.
+        applicant_has_assessment = benunit.any(eligible_uc_applicant & assessed) | (
+            benunit.any(eligible_uc_applicant)
+            & sole_claimant_has_limited_capability_element(benunit, period)
+        )
         applicant_has_award_element = benunit.any(eligible_uc_applicant) & (
-            (benunit("uc_LCWRA_element", period) > 0)
-            | benunit("council_tax_reduction_working_age_uc_has_lcw_element", period)
+            award_includes_limited_capability(benunit, period)
         )
         qualifies_through_uc = where(
             uses_pre_2022_scottish_ctr(benunit, period, parameters),
@@ -397,8 +413,7 @@ class council_tax_reduction_working_age_earnings_disregard(Variable):
         has_disability_premium, _, has_severe_disability_premium, _ = (
             working_age_adult_premium_conditions(benunit, period, parameters)
         )
-        main_phase_esa = _main_phase_esa(benunit, period, london)
-        esa_component = main_phase_esa & ~benunit.project(has_disability_premium)
+        esa_component = person("council_tax_reduction_esa_component", period) > 0
         disability = (
             has_disability_premium
             | has_severe_disability_premium
@@ -485,17 +500,23 @@ class council_tax_reduction_working_age_earnings_disregard(Variable):
         )
         family = (children > 0) & (~(in_merton | in_kingston) | protected)
         # Paragraph 18(2)(a) requires an actual award with the element.
+        devolved = benunit("council_tax_reduction_devolved_working_age", period)
+        current_scheme = devolved & where(
+            scotland,
+            scotland_working_age.in_effect,
+            p.wales.council_tax_reduction.working_age.in_effect,
+        )
         wtc_worker = (
-            london
+            (london | (current_scheme & ~has_universal_credit))
             & parameters(period).gov.dwp.tax_credits.active
             & applicant_family(benunit, period)
             & (benunit("working_tax_credit", period) > 0)
             & (benunit("WTC_worker_element", period) > 0)
         )
         # Paragraph 18(2)(b)(iv)(bb) identifies the worker only for a couple.
-        disability_work = has_disability_premium & (
-            disabled_worker | (london & ~couple & in_work)
-        )
+        disability_work = (
+            has_disability_premium | (london & benunit.any(esa_component))
+        ) & (disabled_worker | (london & ~couple & in_work))
         work_condition = (
             wtc_worker
             | full_time_25_or_over
@@ -503,6 +524,14 @@ class council_tax_reduction_working_age_earnings_disregard(Variable):
             | (lone_parent & in_work)
             | disability_work
             | benunit.any(esa_component & remunerative)
+        )
+        # Paragraph 58(10) looks at the partner's incapacity even if the
+        # applicant's premium or component takes priority in Schedule 3.
+        main_phase_esa = (
+            benunit.project(london)
+            & claimant_or_partner
+            & (person("esa_contrib", period) > 0)
+            & (person("esa_includes_support_component", period) | assessed)
         )
         childcare = where(
             london,
@@ -516,17 +545,40 @@ class council_tax_reduction_working_age_earnings_disregard(Variable):
         )
         tested_earnings = where(employed_only, employed, earnings)
         required = (base + additional) * WEEKS_IN_YEAR + childcare
-        # Schedule 7 para 18 includes equality. Compare annual sums in pence.
-        covers_additional = (tested_earnings > 0) & where(
-            london,
-            np.round(tested_earnings.astype(float), 2) >= np.round(required, 2),
-            tested_earnings >= required,
+        # Earnings equal to the sum cover it. Compare annual sums in pence.
+        covers_additional = (tested_earnings > 0) & (
+            np.round(tested_earnings.astype(float), 2) >= np.round(required, 2)
         )
         additional_applies = work_condition & covers_additional & ~has_universal_credit
         weekly = base + additional * additional_applies
         # Schedule 7 para 14 exempts earnings on the legacy benefits.
         passported = benunit("council_tax_reduction_working_age_passported", period)
         weekly = where(has_universal_credit & ~scotland, 0, weekly)
-        devolved = benunit("council_tax_reduction_devolved_working_age", period)
         annual = where(london & passported, earnings, weekly * WEEKS_IN_YEAR)
-        return where(london | devolved, min_(earnings, annual), 0)
+        # SSI 2021/249 reg 57(5) and WSI 2013/3029 Sch 9 para 58
+        # exclude the earnings case even if the credit is smaller.
+        credit = where(
+            current_scheme
+            & work_condition
+            & ~covers_additional
+            & ~has_universal_credit,
+            min_(
+                max_(0, benunit("working_tax_credit", period)),
+                additional * WEEKS_IN_YEAR,
+            ),
+            0,
+        )
+        return cls(where(london | devolved, min_(earnings, annual), 0), credit)
+
+
+def working_age_counted_tax_credits(benunit, period, parameters):
+    """Share the net amount between unearned income and Welsh childcare."""
+    credits = applicant_family(benunit, period) * add(
+        benunit, period, ["working_tax_credit", "child_tax_credit"]
+    )
+    if not parameters(period).gov.dwp.tax_credits.active or not np.any(
+        benunit("working_tax_credit", period) > 0
+    ):
+        return credits
+    disregard = _Disregards.calculate(benunit, period, parameters).working_tax_credit
+    return credits - applicant_family(benunit, period) * disregard
