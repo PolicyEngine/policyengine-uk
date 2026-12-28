@@ -1,0 +1,36 @@
+- name: Merton leaver of a family that can claim, no entry
+  period: 2026
+  absolute_error_margin: 0.01
+  input: &leaver
+    people: &people
+      head: {age: 42, is_household_head: true, is_claimant_or_partner: true}
+      tenant: {age: 40, is_claimant_or_partner: true}
+      leaver: &one
+        age: 18
+        is_claimant_or_partner: false
+        current_education: NOT_IN_EDUCATION
+        is_before_child_benefit_terminal_date: true
+    benunits:
+      first: {members: [head], would_claim_uc: false, would_claim_council_tax_reduction: true}
+      second:
+        members: [tenant, leaver]
+        would_claim_uc: false
+        would_claim_council_tax_reduction: true
+        liable_for_share_of_household_rent: true
+        would_claim_child_benefit: false
+    households:
+      home: {members: [head, tenant, leaver], country: ENGLAND, local_authority: MERTON, council_tax: 1_800, savings: 0}
+  output:
+    simulated_council_tax_reduction_benunit: [900, 900]
+- name: Merton leaver of a family that can claim, eligibility entered
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    <<: *leaver
+    people:
+      <<: *people
+      leaver:
+        <<: *one
+        council_tax_reduction_individual_non_dep_deduction_eligible: true
+  output:
+    simulated_council_tax_reduction_benunit: [629.60, 900]
