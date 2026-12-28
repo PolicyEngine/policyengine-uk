@@ -7,6 +7,7 @@ both read this split, so the two cannot share the reductions differently.
 import numpy as np
 
 from policyengine_uk.model_api import add, max_, min_
+from policyengine_uk.utils.uc_income_tax import tax_from_withdrawn_allowance
 
 # Benefits that are taxed (ITEPA 2003 s.660(1) Table A) but that the means
 # tests do not count as the claimant's income: Income Support (IS Regs 1987
@@ -19,6 +20,32 @@ TAXED_BUT_NOT_COUNTED_BENEFITS = (
     "carers_allowance_supplement",
     "scottish_carer_supplement",
 )
+
+
+def tax_on_counted_income_from_withdrawn_allowance(person, period, parameters):
+    """Tax that a Gift Aid shortfall brings back on income the tests count.
+
+    From pension age the tests disregard tax payable on any counted income, wages
+    included (SPC Regs 2002 reg 17(10)(a); HB (SPC) Regs 2006 reg 33(12)). Below
+    it they take off only the tax deducted from pay, and nothing says that payroll
+    collects this, so only tax on pensions and taxable benefits counts. Notional
+    tax stands in for the tax on a trade. The trade, and wages that don't count
+    here, use the allowance first.
+    """
+    if not (person("gift_aid_charge", period) > 0).any():
+        return person.empty_array()
+    wages = person("taxable_employment_income", period)
+    counted_wages = wages * person(
+        "has_attained_state_pension_credit_qualifying_age", period
+    )
+    counted = (
+        counted_wages
+        + person("taxable_pension_income", period)
+        + person("taxable_social_security_income", period)
+        - add(person, period, list(TAXED_BUT_NOT_COUNTED_BENEFITS))
+    )
+    first = wages - counted_wages + person("taxable_self_employment_income", period)
+    return tax_from_withdrawn_allowance(person, period, parameters, counted, first)
 
 
 def legacy_means_test_tax_split(person, period, *, earned_income_first=False):
