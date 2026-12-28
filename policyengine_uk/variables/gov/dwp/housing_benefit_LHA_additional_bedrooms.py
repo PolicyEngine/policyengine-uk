@@ -77,7 +77,7 @@ class housing_benefit_LHA_additional_bedrooms(Variable):
         # reg 2(4)(b)), only the claimant and partner.
         p = parameters(period).gov.dwp.LHA
         claimant = person("is_claimant_or_partner", period)
-        placed = person("is_child_or_young_person_placed_with_family", period)
+        placed = person("is_placed_child_or_young_person_for_housing_benefit", period)
         # A placement establishes the placement route itself. A supplied
         # qualification for a different family can default this one to false,
         # so check the bedroom condition directly for the placed child.

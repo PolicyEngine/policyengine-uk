@@ -9,6 +9,7 @@ import numpy as np
 import pytest
 
 from policyengine_uk import Simulation
+from policyengine_uk.utils.household_subset import SHARED_CALCULATIONS
 
 PAYMENT = "low_earners_pension_payment"
 CONTRIBUTIONS = "employee_pension_contributions"
@@ -890,7 +891,8 @@ def test_the_comparison_keeps_no_arrays(monkeypatch):
 
     def recording(simulation, name="branch", *args, **kwargs):
         branch = get_branch(simulation, name, *args, **kwargs)
-        made.append((name, branch))
+        # A name in use gets underscores.
+        made.append((name.rstrip("_"), branch))
         return branch
 
     monkeypatch.setattr(Simulation, "get_branch", recording)
@@ -900,8 +902,16 @@ def test_the_comparison_keeps_no_arrays(monkeypatch):
         households=[["person_0"], ["person_1"]],
     )
     simulation.calculate("household_net_income", 2025)
+    # The simulation keeps the tax without wages, and without any earnings, for
+    # its means tests to share. The payment's own calculations are not kept.
+    shared = list(getattr(simulation, SHARED_CALCULATIONS).values())
+    assert len(shared) == 2
     for name in ("means_test_adjusted_inputs", "low_earners_pension_payment"):
-        branches = [branch for made_as, branch in made if made_as == name]
+        branches = [
+            branch
+            for made_as, branch in made
+            if made_as == name and not any(branch is kept for kept in shared)
+        ]
         assert branches
         for branch in branches:
             assert not any(p._holders for p in branch.populations.values()), name
