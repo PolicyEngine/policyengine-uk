@@ -84,12 +84,24 @@ def _scottish_bands_e_to_h_reduction(
     # them, a foster child included, though reg 11 keeps that child out of the
     # household for the applicable amount. Reg 7(8) of the 2021 scheme says
     # that a foster carer is not responsible.
+    # Both 2012 schemes exclude 16- and 17-year-olds covered by the
+    # Leaving Care Act from "young person" (reg 4(2)(b)), even if placed.
+    person = benunit.members
+    leaving_care = (
+        person("is_excluded_from_benefits_under_leaving_care_act", period)
+        & ~person("is_child_for_child_benefit", period)
+        & (
+            person("age", period)
+            < parameters(period).household.demographic.looked_after_child_age_limit
+        )
+    )
     has_child = benunit(
         "is_responsible_for_child_or_young_person_for_council_tax_reduction", period
     ) | (
         (pensioner | pre_2022)
         & benunit.any(
-            benunit.members("is_child_or_young_person_placed_with_family", period)
+            person("is_child_or_young_person_placed_with_family", period)
+            & ~leaving_care
         )
     )
     threshold = where(

@@ -87,3 +87,33 @@ def test_calculated_allowances_at_half_penny(
     assert sim.calculate(payment, year)[0] == pytest.approx(
         amount if delta <= 0 else 0, abs=0.01
     )
+
+
+@pytest.mark.parametrize("year,adult", [(2026, 72), (2021, 40)])
+@pytest.mark.parametrize(
+    "age,excluded,expected", [(16, True, 0), (17, True, 0), (17, False, 216.67)]
+)
+def test_placed_young_person(year, adult, age, excluded, expected):
+    # SSI 2012/319 and 2012/303 reg 4(2)(b). At £460 a week the
+    # £321 threshold exhausts the award, £479 leaves 1950 - 1950/1.125.
+    people = {
+        "a": dict(age=adult, is_claimant_or_partner=True),
+        "child": dict(
+            age=age,
+            is_claimant_or_partner=False,
+            in_FE=True,
+            is_looked_after_by_local_authority=True,
+            scottish_council_tax_reduction_child_placement="FOSTER_CARER",
+            is_excluded_from_benefits_under_leaving_care_act=excluded,
+        ),
+    }
+    route = "" if adult == 72 else "working_age_"
+    family = {
+        "members": list(people),
+        f"council_tax_reduction_{route}applicable_income": 23920,
+    }
+    sim = claim(year, people, {"head": family}, "SCOTLAND", 1950)
+    assert sim.calculate("is_child_or_young_person_placed_with_family", year)[1]
+    assert sim.calculate("council_tax_reduction", year)[0] == pytest.approx(
+        expected, abs=0.01
+    )
