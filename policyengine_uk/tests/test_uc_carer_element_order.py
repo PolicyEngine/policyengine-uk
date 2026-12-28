@@ -526,6 +526,79 @@ def test_childless_head_keeps_allowance(year, region, head, partner, expected):
         assert round(result["household_net_income"], 2) == expected
 
 
+def mixed_age_carers(state_pension, private_pension):
+    """A disabled head of 60 and a partner of 70 who care for one person."""
+    carer = {"care_hours": 35, "would_claim_carers_allowance": True}
+    pensions = {
+        "state_pension": state_pension,
+        "private_pension_income": private_pension,
+    }
+    return {
+        "head": {**carer, "age": 60, "is_benunit_head": True, **DISABLED},
+        "partner": {**carer, "age": 70, "is_benunit_head": False, **pensions},
+    }
+
+
+# £200 of winter fuel less the £180 television licence. The £100 Household
+# Energy Payment doesn't reach Northern Ireland.
+OTHER = {"NORTH_WEST": 120, "NORTHERN_IRELAND": 20}
+
+
+@pytest.mark.parametrize("region", list(OTHER))
+@pytest.mark.parametrize(
+    "private_pension, tax",
+    [
+        # 20% above £12,570 of pensions, less the £252 Marriage Allowance.
+        (1_000, 0),
+        (3_000, 386 - 252),
+        (4_000, 586 - 252),
+        (5_000, 786 - 252),
+    ],
+)
+def test_small_uc_award_does_not_take_the_allowance(region, private_pension, tax):
+    # The partner's State Pension would cancel the allowance. Moving it there
+    # gives Universal Credit of £4,173.32 less the private pension.
+    people = mixed_age_carers(11_500, private_pension)
+    variables = ["carers_allowance", "universal_credit", "household_net_income"]
+    allowance = 86.45 * 52
+    for result in in_every_order(people, variables, region=region):
+        assert result["carers_allowance"]["head"] == pytest.approx(allowance)
+        assert result["universal_credit"] == 0
+        assert result["household_net_income"] == pytest.approx(
+            11_500 + private_pension - tax + allowance + OTHER[region], abs=0.01
+        )
+
+
+@pytest.mark.parametrize("region", list(OTHER))
+@pytest.mark.parametrize(
+    "private_pension, credit",
+    [(177.91, 4_495.41), (177.92, 0), (177.93, 0)],
+)
+def test_the_larger_of_uc_and_the_allowance_decides(region, private_pension, credit):
+    # £666.97, £429.80 and £209.34 a month for the couple, limited capability
+    # and caring, less £11,000 and the private pension: £4,495.40 of Universal
+    # Credit at £177.92, as much as the allowance. A tie leaves it to the head.
+    people = mixed_age_carers(11_000, private_pension)
+    variables = ["carers_allowance", "universal_credit", "household_net_income"]
+    for result in in_every_order(people, variables, region=region):
+        assert result["universal_credit"] == pytest.approx(credit, abs=0.005)
+        allowance = 0 if credit else 86.45 * 52
+        assert result["carers_allowance"]["head"] == pytest.approx(allowance)
+        assert result["carers_allowance"]["partner"] == 0
+        assert result["household_net_income"] == pytest.approx(
+            11_000 + private_pension + allowance + credit + OTHER[region], abs=0.005
+        )
+
+
+def test_an_entered_uc_award_does_not_take_the_allowance():
+    # The election can't raise an award that is entered.
+    people = mixed_age_carers(11_500, 3_000)
+    for result in in_every_order(
+        people, ["carers_allowance"], family={"universal_credit": 1_000}
+    ):
+        assert result["carers_allowance"]["head"] == pytest.approx(86.45 * 52)
+
+
 def test_overlap_before_pay():
     carer = {"age": 60, "care_hours": 35, "would_claim_carers_allowance": True}
     people = {
