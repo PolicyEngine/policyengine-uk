@@ -228,6 +228,12 @@ def _restrict(branch, positions) -> bool:
                 holder._split_omissions = {
                     slot: missing[kept] for slot, missing in omissions.items()
                 }
+            # Compare later September writes with the same people as the mask.
+            september = getattr(holder, "_september_inputs", None)
+            if september:
+                holder._september_inputs = {
+                    slot: values[kept] for slot, values in september.items()
+                }
             # The branch's arrays are its own copies now, not views of its
             # parent's (see InMemoryStorage.clone).
             storage.__dict__.pop("_shared", None)
