@@ -1,3 +1,10 @@
+## [3.26.5] - 2026-12-28
+
+### Fixed
+
+- Working Tax Credit: a couple whose hours add up to exactly 24 or 30 a week no longer miss the award or the 30 hour element because of 32-bit rounding.
+
+
 ## [3.26.4] - 2026-12-27
 
 ### Changed
