@@ -1,3 +1,15 @@
+## [3.28.0] - 2026-12-28
+
+### Added
+
+- Blind Person's Allowance and Married Couple's Allowance are now worked out for people who are entered as claiming them for the year, with the amounts for each year from 2015-16 and later years projected as the Income Tax Act raises them.
+
+### Fixed
+
+- `calculate_dependency_contributions` and its charts now work for monthly variables and keep the values that the caller's simulation holds. They raise an error where a formula puts another value in place of the zero.
+- Pension Credit now adds eligible housing costs that Housing Benefit doesn't cover, such as service charges on a leasehold flat, when they are entered, less the deductions for other adults in the home.
+
+
 ## [3.27.6] - 2026-12-28
 
 ### Fixed
