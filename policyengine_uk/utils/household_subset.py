@@ -269,10 +269,6 @@ def _with_baselines(simulation) -> list:
 
 def _can_restrict(simulation) -> bool:
     """Whether a branch of ``simulation`` can hold some of its entities."""
-    # Alternate reported-benefit input arrays live outside the holders that
-    # _restrict slices.
-    if getattr(simulation, "_reported_benefit_inputs", None):
-        return False
     return all(
         holder._disk_storage is None
         and all(
@@ -342,6 +338,12 @@ def _restrict(branch, positions, copies) -> None:
                 holder._split_omissions = {
                     slot: missing[kept] for slot, missing in omissions.items()
                 }
+            # Compare later September writes with the same people as the mask.
+            september = getattr(holder, "_september_inputs", None)
+            if september:
+                holder._september_inputs = {
+                    slot: values[kept] for slot, values in september.items()
+                }
             # The branch's arrays are its own copies now, not views of its
             # parent's (see InMemoryStorage.clone).
             storage.__dict__.pop("_shared", None)
@@ -393,7 +395,7 @@ def _for_each_copy(values, kept, copies):
     return np.concatenate([values[kept[: len(kept) // copies]]] * copies)
 
 
-def _release_branch(branch) -> None:
+def release_branch(branch) -> None:
     """Free the arrays held by a dropped branch and by any branch left in it.
 
     policyengine-core records each new branch in every calculation then under
@@ -404,7 +406,7 @@ def _release_branch(branch) -> None:
     calculations, though nothing reads the branch again.
     """
     while branch.branches:
-        _release_branch(branch.branches.popitem()[1])
+        release_branch(branch.branches.popitem()[1])
     for key, population in branch.populations.items():
         population._holders.clear()
         population.ids = []
@@ -431,4 +433,4 @@ def _drop(made) -> None:
     arrays."""
     for simulation, branch in reversed(made):
         simulation.branches.pop(branch.branch_name, None)
-        _release_branch(branch)
+        release_branch(branch)

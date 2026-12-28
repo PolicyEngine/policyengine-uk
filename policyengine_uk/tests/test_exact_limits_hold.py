@@ -32,8 +32,6 @@ KNOWN_FAILURES = {
     "minimum income, Tax-Free Childcare, 2019": {"exact", "exact, undivided"},
     "minimum income, 30 hours": {"exact"},
     "benefit cap earnings exemption": {"exact"},
-    "Working Tax Credit, 24 joint hours": {"exact"},
-    "Working Tax Credit, 30 joint hours": {"exact"},
     "Parents' Learning Allowance income": {"exact", "exact, undivided"},
     "Adult Dependants' Grant income": {"exact", "exact, undivided"},
     "pension annual allowance threshold income": {"exact", "above"},
@@ -478,7 +476,8 @@ LIMITS = [
         43_857_28,
         "maintenance_loan",
         (True, False, False),
-        INCOMES,
+        # The student's own pay doesn't count (Sch. 4 para. 4(1)(a)).
+        ("private_pension_income", "savings_interest_income", "dividend_income"),
         person={"age": 65, "maintenance_loan_in_higher_education": True},
     ),
     # £203.50 a week.

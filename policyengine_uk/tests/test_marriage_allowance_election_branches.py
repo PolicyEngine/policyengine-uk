@@ -966,13 +966,13 @@ def test_no_case_proposes_a_receipt_to_children(monkeypatch):
 def test_the_cases_are_weighed_one_after_another_where_no_copies_can_be_made(
     monkeypatch,
 ):
-    # household_subset makes no branch of a simulation holding alternate
-    # reported benefits.
+    # household_subset makes no branch of a simulation keeping values on disk.
     year = 2026
     units = [ELECTING_COUPLE[0], NOT_CLAIMING_COUPLE, SINGLE]
     together = Simulation(situation=situation(units, year))
     one_by_one = together.clone(clone_tax_benefit_system=False)
-    one_by_one._reported_benefit_inputs = {str(year): True}
+    holder = one_by_one.get_holder("age")
+    holder._disk_storage = holder.create_disk_storage()
     outputs = [ELECTION, "marriage_allowance", *BRANCH_OUTPUTS]
     expected = calculate(together, year, outputs)
     calculated = []

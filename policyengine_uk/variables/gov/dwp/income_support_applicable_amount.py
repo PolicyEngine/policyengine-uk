@@ -56,4 +56,10 @@ class income_support_applicable_amount(Variable):
         # IS Regs 1987 Sch 2 Part III: the pension-age HB and CTR schedules
         # never apply to Income Support.
         premiums = benunit("working_age_benefits_premiums", period)
+        # Sch 2 paras 11 and 12(1)(a)(i). Keep the shared HB and CTR
+        # premium unchanged and never give the disability premium twice.
+        extra = benunit("income_support_disability_premium", period) - benunit(
+            "disability_premium", period
+        )
+        premiums = premiums + extra
         return personal_allowance + premiums
