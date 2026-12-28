@@ -420,6 +420,8 @@
         age: 30
         is_household_head: true
         is_approved_foster_parent_without_placement: true
+        # Assessed within 52 weeks as well as UC's 12 calendar months.
+        is_housing_benefit_approved_foster_parent_without_placement: true
     benunits:
       family:
         members: [foster_parent]
@@ -988,6 +990,8 @@
         age: 50
         is_household_head: true
         is_approved_foster_parent_without_placement: true
+        # Assessed within 52 weeks as well as UC's 12 calendar months.
+        is_housing_benefit_approved_foster_parent_without_placement: true
       non_dependant_1:
         age: 30
       non_dependant_2:
@@ -1531,6 +1535,8 @@
         age: 30
         is_household_head: true
         is_approved_foster_parent_without_placement: true
+        # Assessed within 52 weeks as well as UC's 12 calendar months.
+        is_housing_benefit_approved_foster_parent_without_placement: true
       child:
         age: 4
         is_placed_for_adoption: true

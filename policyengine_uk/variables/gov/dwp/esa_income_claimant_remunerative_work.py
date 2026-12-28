@@ -38,7 +38,12 @@ class esa_income_claimant_remunerative_work(Variable):
 
     def formula(person, period, parameters):
         exempt_work = parameters(period).gov.dwp.ESA.exempt_work
-        earnings = person("esa_exempt_work_earnings", period)
+        # Earnings of exactly a limit are within it. A stored 32-bit week's
+        # earnings can be a few hundred-thousandths of a pound off, and a penny
+        # a year is two ten-thousandths of a pound a week.
+        earnings = np.round(
+            person("esa_exempt_work_earnings", period).astype(np.float64), 4
+        )
         hours = person("esa_income_remunerative_work_hours", period)
         # Reg 45(2): earnings of no more than the lower limit (with no
         # earnings, any hours are unpaid or within it).

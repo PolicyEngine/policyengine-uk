@@ -1621,3 +1621,316 @@
     uc_non_dependant_claim: [0, 0]
     uc_non_dep_deductions: [0]
     uc_housing_costs_element: [10_860]
+
+- name: Ben keeps his son Noor who is away on operations
+  period: 2026
+  absolute_error_margin: 0.01
+  input: &son_away
+    <<: *inside
+    people:
+      ava: *ava
+      ben: &ben_at_48 {<<: *ben, age: 48}
+      noor: &away {<<: *noor, is_away_on_armed_forces_operations: true}
+  output: &ben_keeps_son
+    # Paras 11(5)(d) and 16(2)(j). Only the claim of Noor's own parent keeps
+    # his room, and he brings no contribution. Ben gets 1 + 1 rooms and
+    # £6,000. Ava gets the shared rate.
+    uc_non_dep_deductions: [0, 0]
+    LHA_allowed_bedrooms: [1, 2]
+    is_lha_shared_accommodation_rate_specified_renter: [true, false]
+    uc_housing_costs_element: [5_337.96, 6_000]
+    uc_non_dependant_claim: [0, 0, 2]
+
+- name: Ava cannot have counted Ben's son first while he is away on operations
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    <<: *son_away
+    people:
+      ava: *ava
+      ben: *ben_at_48
+      noor: {<<: *away, uc_non_dependant_first_treated_by: HOUSEHOLD_HEAD_FAMILY}
+  output: *ben_keeps_son
+
+- name: No claim counts Ben's son who is away on operations if Ben claims nothing
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    <<: *son_away
+    benunits:
+      a: *a
+      b: {<<: *b, claims_universal_credit: false}
+  output:
+    # Para 11(5)(d). Noor is not Ava's son, so she gets the shared rate. Ben is
+    # paid nothing. His element is what he would get if he claimed.
+    LHA_allowed_bedrooms: [1, 2]
+    uc_housing_costs_element: [5_337.96, 6_000]
+    uc_non_dependant_claim: [0, 0, 0]
+
+- name: Ben's son in a unit of his own is away on operations
+  period: 2026
+  absolute_error_margin: 0.01
+  input: &son_apart
+    <<: *ben_outside
+    people:
+      ava: *ava
+      ben: *ben_at_48
+      noor: {<<: *ben_parent, is_away_on_armed_forces_operations: true}
+  output:
+    # The history names the parent's claim. No contribution (para 16(2)(j)).
+    uc_non_dep_deductions: [0, 0, 0]
+    LHA_allowed_bedrooms: [1, 2, 1]
+    uc_housing_costs_element: [5_337.96, 6_000, 0]
+    uc_non_dependant_claim: [0, 0, 2]
+
+- name: No claim counts Ben's son in a unit of his own if Ben claims nothing
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    <<: *son_apart
+    benunits:
+      a: *a
+      b: {<<: *solo, claims_universal_credit: false}
+      n: *n
+  output:
+    # Para 11(5)(d). The history names Ben's family, so Noor is not Ava's son.
+    LHA_allowed_bedrooms: [1, 1, 1]
+    uc_non_dependant_claim: [0, 0, 0]
+
+- name: Ben counts Noor in 2017-18 when Ava, 21, gets no housing element
+  period: 2017
+  absolute_error_margin: 0.01
+  input: &under_22
+    <<: *outside
+    people:
+      ava: &under_22_ava {<<: *ava, age: 21}
+      ben: *ben
+      noor: *parent
+    benunits:
+      a: &under_22_a {<<: *a, uc_young_adult_housing_costs_excluded: true}
+      b: *solo
+      n: *n
+    households:
+      home: &low_rent {<<: *home, rent: 2_400}
+  output:
+    # Paras 4A to 4C, from 1 April 2017, give Ava nothing for housing, so her
+    # claim has treated nobody as a non-dependant (para 9(2)(f)). Ben gets
+    # £1,200 − £70.06 × 12 = £359.28.
+    uc_non_dep_deductions: [0, 840.72, 0]
+    uc_housing_costs_element: [0, 359.28, 0]
+    uc_non_dependant_claim: [0, 0, 2]
+
+- name: Ava at 22 is outside the rule for 18 to 21 and counts Noor
+  period: 2017
+  absolute_error_margin: 0.01
+  input:
+    <<: *under_22
+    people:
+      ava: {<<: *ava, age: 22}
+      ben: *ben
+      noor: *parent
+  output:
+    uc_housing_costs_element: [359.28, 1_200, 0]
+    uc_non_dependant_claim: [0, 0, 1]
+
+- name: Ava counted Noor before the rule began in the last week of 2016-17
+  period: 2016
+  input: *under_22
+  output:
+    uc_non_dependant_claim: [0, 0, 1]
+
+- name: The rule covers April to December 2018, so Ben counted Noor first
+  period: 2018
+  input: *under_22
+  output:
+    uc_non_dependant_claim: [0, 0, 2]
+
+- name: Ava alone rents and counts Noor when the rule ends in December 2018
+  period: 2018
+  absolute_error_margin: 0.01
+  input:
+    people:
+      ava: *under_22_ava
+      noor: *parent
+    benunits:
+      a: *under_22_a
+      n: *n
+    households:
+      home: {<<: *low_rent, members: [ava, noor]}
+  output:
+    # £2,400 − £72.16 × 12 = £1,534.08, for the 96 days from 31 December 2018.
+    uc_non_dep_deductions: [865.92, 0]
+    uc_housing_costs_element: [403.48, 0]
+    uc_non_dependant_claim: [0, 1]
+
+- name: Noor's child in Ava's family does not lift the rule for Ava
+  period: 2018
+  absolute_error_margin: 0.01
+  input:
+    people:
+      ava: *under_22_ava
+      noor: {<<: *noor, is_parent: true}
+      kim: {age: 3, is_claimant_or_partner: false, householder_relationship: NOT_CLOSE_RELATIVE}
+    benunits:
+      a: {<<: *under_22_a, members: [ava, noor, kim]}
+    households:
+      home: {<<: *low_rent, members: [ava, noor, kim]}
+  output:
+    # Noor is responsible for Kim, so she brings no contribution (para
+    # 16(2)(i)). £2,400 for the 96 days from 31 December 2018.
+    uc_non_dep_deductions: 0
+    uc_housing_costs_element: 631.23
+
+- name: Lodger Lee counts Noor from a unit of her own when his claim is entered
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    people:
+      ava: *ava
+      lee: *lee
+      noor: {<<: *parent, uc_non_dependant_claim: 2}
+    benunits:
+      a: {<<: *a, claims_universal_credit: false, would_claim_uc_housing_costs_element: false}
+      l: {<<: *a, members: [lee]}
+      n: *n
+    households:
+      home: {<<: *home, members: [ava, lee, noor]}
+  output:
+    # Para 9(1)(c). By default no claim counts Noor. £4,000 − £1,158.60.
+    uc_non_dep_deductions: [0, 1_158.60, 0]
+    LHA_allowed_bedrooms: [1, 2, 1]
+    uc_housing_costs_element: [0, 2_841.40, 0]
+
+- name: Ben does not count Ava's foster child of 16 when no claim is entered for her
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    <<: *with_ava
+    people:
+      ava: *ava
+      ben: *ben
+      noor: {<<: *foster, uc_non_dependant_claim: 0}
+  output:
+    # The law leaves open whether Ben can count her (para 9(2)(c) and (3)).
+    # Counting her, he would get his whole £6,000 instead of the shared rate.
+    LHA_allowed_bedrooms: [2, 1]
+    uc_housing_costs_element: [6_000, 5_337.96]
+
+- name: Ben pays Ava and cannot count the adult in her unit, whose relationship is not recorded
+  period: 2026
+  absolute_error_margin: 0.01
+  input: &ben_pays
+    <<: *with_ava
+    people:
+      ava: *ava48
+      ben: *paying
+      noor: *noor
+    benunits:
+      a: {<<: *pair, claims_universal_credit: false}
+      b: *solo
+  output:
+    # Para 9(2)(e). Noor lives in the household that Ben pays. Ava claims
+    # nothing, so no claim counts Noor. Ben gets £6,000 + £1,000.
+    uc_non_dep_deductions: [0, 0]
+    LHA_allowed_bedrooms: [2, 1]
+    uc_housing_costs_element: [6_000, 7_000]
+    uc_non_dependant_claim: [0, 0, 0]
+
+- name: Ben pays Ava, so he cannot have counted the adult in her unit first
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    <<: *ben_pays
+    people:
+      ava: *ava48
+      ben: *paying
+      noor: *ben_first
+    benunits:
+      a: *pair
+      b: *solo
+  output:
+    uc_housing_costs_element: [4_841.40, 7_000]
+    uc_non_dependant_claim: [0, 0, 1]
+
+- name: Ben pays Ava and counts the adult in her unit who is not her relative
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    <<: *ben_pays
+    people:
+      ava: *ava48
+      ben: *paying
+      noor: {<<: *noor, householder_relationship: NOT_CLOSE_RELATIVE}
+  output:
+    # Noor's entry puts her outside Ava's household. £7,000 − £1,158.60.
+    uc_non_dep_deductions: [0, 1_158.60]
+    uc_housing_costs_element: [6_000, 5_841.40]
+    uc_non_dependant_claim: [0, 0, 2]
+
+- name: The parent keeps the room of a son who is away, as in the example of issue 3425
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    people:
+      ava: {<<: *ava, age: 45}
+      ben: {<<: *ben, age: 45}
+      noor: {<<: *ben_parent, age: 22, is_away_on_armed_forces_operations: true}
+    benunits: {a: *a, b: *solo, n: *n}
+    households:
+      home: {<<: *home, rent: 18_720}
+  output:
+    # Para 11(5)(d). Each owes £180 × 52 = £9,360. One room is £172.60 a week,
+    # £750 × 12 = £9,000. Two rooms cost more than the rent.
+    LHA_allowed_bedrooms: [1, 2, 1]
+    uc_housing_costs_element: [9_000, 9_360, 0]
+
+- name: The parent keeps the room of a son who is away when only the tenants' roles are entered
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    people:
+      ava: {<<: *ava, age: 45}
+      ben: {<<: *ben, age: 45}
+      # Nobody says whether he is a claimant, so the model takes him for none.
+      noor: {age: 22, is_away_on_armed_forces_operations: true, uc_non_dependant_first_treated_by: OTHER_JOINT_OCCUPIERS}
+    benunits: {a: *a, b: *solo, n: *n}
+    households:
+      home: {<<: *home, rent: 18_720}
+  output:
+    # As in the case above: £750 × 12 = £9,000 and £180 × 52 = £9,360.
+    uc_housing_costs_element: [9_000, 9_360, 0]
+    uc_non_dependant_claim: [0, 0, 2]
+
+- name: A sole tenant keeps the room of a son who is away when only her role is entered
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    people:
+      ava: {<<: *ava, age: 45}
+      noor: {age: 22, is_away_on_armed_forces_operations: true}
+    benunits: {a: *a, n: *n}
+    households:
+      home: {<<: *home, members: [ava, noor], rent: 9_360}
+  output:
+    # Para 11(5)(d). Two rooms cost more than the rent. One room is £9,000.
+    uc_housing_costs_element: [9_360, 0]
+    uc_non_dependant_claim: [0, 1]
+
+- name: Ben counted Noor first in 2018-19 and neither he nor Ava is over 21
+  period: 2018
+  absolute_error_margin: 0.01
+  input:
+    <<: *under_22
+    people:
+      ava: *under_22_ava
+      ben: {<<: *ben, age: 21}
+      noor: *ben_parent
+    benunits:
+      a: *under_22_a
+      b: {<<: *solo, uc_young_adult_housing_costs_excluded: true}
+      n: *n
+  output:
+    # Para 9(2)(f). Paras 4A to 4C leave each of them 96 days. Ava gets
+    # £1,200 × 96/365 and Ben (£1,200 − £72.16 × 12) × 96/365.
+    uc_housing_costs_element: [315.62, 87.87, 0]
+    uc_non_dependant_claim: [0, 0, 2]

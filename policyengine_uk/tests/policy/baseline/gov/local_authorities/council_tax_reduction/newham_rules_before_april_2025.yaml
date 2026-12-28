@@ -1,0 +1,447 @@
+# Newham's working-age scheme before and after April 2025. The most it pays is
+# 80% of the bill from April 2013, 90% from April 2019, 80% from April 2025 and
+# 70% from April 2026 (paragraph 29). Until March 2025 the capital limit is
+# 16,000 (paragraph 23) and the taper is 20% (paragraph 17). From April 2025
+# they are 6,000 and 25%. Paragraph 72 treats capital above 6,000 as an income
+# of 1 a week for each 250 or part of 250.
+
+- name: Newham's 2017 scheme pays up to 80 percent and counts tariff income
+  # 80% of 2,000 is 1,600. 10,000 gives 4,000 / 250 = 16, so 16 x 52 = 832 a
+  # year, and 20% of that is 166.40. 1,600 - 166.40 = 1,433.60.
+  period: 2017
+  absolute_error_margin: 0.01
+  input:
+    people:
+      p1: {age: 35}
+      p2: {age: 35}
+      p3: {age: 35}
+    benunits:
+      p1:
+        members: [p1]
+        would_claim_uc: false
+        claims_all_entitled_benefits: true
+        council_tax_reduction_relevant_income_based_benefit: false
+        council_tax_reduction_applicable_amount: 0
+        council_tax_reduction_applicable_income: 0
+      p2:
+        members: [p2]
+        would_claim_uc: false
+        claims_all_entitled_benefits: true
+        council_tax_reduction_relevant_income_based_benefit: false
+        council_tax_reduction_applicable_amount: 0
+        council_tax_reduction_applicable_income: 0
+      p3:
+        members: [p3]
+        would_claim_uc: false
+        claims_all_entitled_benefits: true
+        council_tax_reduction_relevant_income_based_benefit: false
+        council_tax_reduction_applicable_amount: 0
+        council_tax_reduction_applicable_income: 0
+    households:
+      p1:
+        members: [p1]
+        country: ENGLAND
+        local_authority: NEWHAM
+        council_tax: 2_000
+        savings: 0
+      p2:
+        members: [p2]
+        country: ENGLAND
+        local_authority: NEWHAM
+        council_tax: 2_000
+        savings: 10_000
+      p3:
+        members: [p3]
+        country: ENGLAND
+        local_authority: NEWHAM
+        council_tax: 2_000
+        savings: 16_001
+  output:
+    newham_council_tax_reduction: [1_600, 1_433.60, 0]
+    council_tax_reduction: [1_600, 1_433.60, 0]
+
+- name: Newham pays up to 80 percent in 2018
+  # The council's report of February 2019: everyone pays at least 20%.
+  # 80% of 2,000 is 1,600.
+  period: 2018
+  absolute_error_margin: 0.01
+  input:
+    people:
+      p1: {age: 35}
+    benunits:
+      p1:
+        members: [p1]
+        would_claim_uc: false
+        claims_all_entitled_benefits: true
+        council_tax_reduction_relevant_income_based_benefit: false
+        council_tax_reduction_applicable_amount: 0
+        council_tax_reduction_applicable_income: 0
+    households:
+      p1:
+        members: [p1]
+        country: ENGLAND
+        local_authority: NEWHAM
+        council_tax: 2_000
+        savings: 0
+  output:
+    newham_council_tax_reduction: [1_600]
+    council_tax_reduction: [1_600]
+
+- name: Newham pays up to 90 percent from April 2019
+  # The council cut the least anyone pays to 10% from 1 April 2019.
+  # 90% of 2,000 is 1,800.
+  period: 2019
+  absolute_error_margin: 0.01
+  input:
+    people:
+      p1: {age: 35}
+    benunits:
+      p1:
+        members: [p1]
+        would_claim_uc: false
+        claims_all_entitled_benefits: true
+        council_tax_reduction_relevant_income_based_benefit: false
+        council_tax_reduction_applicable_amount: 0
+        council_tax_reduction_applicable_income: 0
+    households:
+      p1:
+        members: [p1]
+        country: ENGLAND
+        local_authority: NEWHAM
+        council_tax: 2_000
+        savings: 0
+  output:
+    newham_council_tax_reduction: [1_800]
+    council_tax_reduction: [1_800]
+
+- name: Newham's 2022 scheme pays up to 90 percent and counts tariff income
+  # 10,000 gives 16 x 52 = 832 a year. 1,800 - 20% x 832 = 1,633.60.
+  period: 2022
+  absolute_error_margin: 0.01
+  input:
+    people:
+      p1: {age: 35}
+      p2: {age: 35}
+      p3: {age: 35}
+    benunits:
+      p1:
+        members: [p1]
+        would_claim_uc: false
+        claims_all_entitled_benefits: true
+        council_tax_reduction_relevant_income_based_benefit: false
+        council_tax_reduction_applicable_amount: 0
+        council_tax_reduction_applicable_income: 0
+      p2:
+        members: [p2]
+        would_claim_uc: false
+        claims_all_entitled_benefits: true
+        council_tax_reduction_relevant_income_based_benefit: false
+        council_tax_reduction_applicable_amount: 0
+        council_tax_reduction_applicable_income: 0
+      p3:
+        members: [p3]
+        would_claim_uc: false
+        claims_all_entitled_benefits: true
+        council_tax_reduction_relevant_income_based_benefit: false
+        council_tax_reduction_applicable_amount: 0
+        council_tax_reduction_applicable_income: 0
+    households:
+      p1:
+        members: [p1]
+        country: ENGLAND
+        local_authority: NEWHAM
+        council_tax: 2_000
+        savings: 0
+      p2:
+        members: [p2]
+        country: ENGLAND
+        local_authority: NEWHAM
+        council_tax: 2_000
+        savings: 10_000
+      p3:
+        members: [p3]
+        country: ENGLAND
+        local_authority: NEWHAM
+        council_tax: 2_000
+        savings: 16_001
+  output:
+    newham_council_tax_reduction: [1_800, 1_633.60, 0]
+    council_tax_reduction: [1_800, 1_633.60, 0]
+
+- name: Newham counts tariff income up to a 16,000 limit in 2024
+  # 90% of 2,000 is 1,800. 6,001 gives 52 a year and 10.40 off. 10,000 gives
+  # 832 and 166.40 off. 16,000 gives 40 x 52 = 2,080 and 416 off. 16,001 is
+  # over the limit.
+  period: 2024
+  absolute_error_margin: 0.01
+  input:
+    people:
+      p1: {age: 35}
+      p2: {age: 35}
+      p3: {age: 35}
+      p4: {age: 35}
+      p5: {age: 35}
+    benunits:
+      p1:
+        members: [p1]
+        would_claim_uc: false
+        claims_all_entitled_benefits: true
+        council_tax_reduction_relevant_income_based_benefit: false
+        council_tax_reduction_applicable_amount: 0
+        council_tax_reduction_applicable_income: 0
+      p2:
+        members: [p2]
+        would_claim_uc: false
+        claims_all_entitled_benefits: true
+        council_tax_reduction_relevant_income_based_benefit: false
+        council_tax_reduction_applicable_amount: 0
+        council_tax_reduction_applicable_income: 0
+      p3:
+        members: [p3]
+        would_claim_uc: false
+        claims_all_entitled_benefits: true
+        council_tax_reduction_relevant_income_based_benefit: false
+        council_tax_reduction_applicable_amount: 0
+        council_tax_reduction_applicable_income: 0
+      p4:
+        members: [p4]
+        would_claim_uc: false
+        claims_all_entitled_benefits: true
+        council_tax_reduction_relevant_income_based_benefit: false
+        council_tax_reduction_applicable_amount: 0
+        council_tax_reduction_applicable_income: 0
+      p5:
+        members: [p5]
+        would_claim_uc: false
+        claims_all_entitled_benefits: true
+        council_tax_reduction_relevant_income_based_benefit: false
+        council_tax_reduction_applicable_amount: 0
+        council_tax_reduction_applicable_income: 0
+    households:
+      p1:
+        members: [p1]
+        country: ENGLAND
+        local_authority: NEWHAM
+        council_tax: 2_000
+        savings: 6_000
+      p2:
+        members: [p2]
+        country: ENGLAND
+        local_authority: NEWHAM
+        council_tax: 2_000
+        savings: 6_001
+      p3:
+        members: [p3]
+        country: ENGLAND
+        local_authority: NEWHAM
+        council_tax: 2_000
+        savings: 10_000
+      p4:
+        members: [p4]
+        country: ENGLAND
+        local_authority: NEWHAM
+        council_tax: 2_000
+        savings: 16_000
+      p5:
+        members: [p5]
+        country: ENGLAND
+        local_authority: NEWHAM
+        council_tax: 2_000
+        savings: 16_001
+  output:
+    newham_council_tax_reduction: [1_800, 1_789.60, 1_633.60, 1_384, 0]
+    council_tax_reduction: [1_800, 1_789.60, 1_633.60, 1_384, 0]
+
+- name: Newham's capital limit is 6,000 from April 2025
+  # 80% of 2,000 is 1,600 at the limit, and nothing above it.
+  period: 2025
+  absolute_error_margin: 0.01
+  input:
+    people:
+      p1: {age: 35}
+      p2: {age: 35}
+      p3: {age: 35}
+      p4: {age: 35}
+      p5: {age: 35}
+    benunits:
+      p1:
+        members: [p1]
+        would_claim_uc: false
+        claims_all_entitled_benefits: true
+        council_tax_reduction_relevant_income_based_benefit: false
+        council_tax_reduction_applicable_amount: 0
+        council_tax_reduction_applicable_income: 0
+      p2:
+        members: [p2]
+        would_claim_uc: false
+        claims_all_entitled_benefits: true
+        council_tax_reduction_relevant_income_based_benefit: false
+        council_tax_reduction_applicable_amount: 0
+        council_tax_reduction_applicable_income: 0
+      p3:
+        members: [p3]
+        would_claim_uc: false
+        claims_all_entitled_benefits: true
+        council_tax_reduction_relevant_income_based_benefit: false
+        council_tax_reduction_applicable_amount: 0
+        council_tax_reduction_applicable_income: 0
+      p4:
+        members: [p4]
+        would_claim_uc: false
+        claims_all_entitled_benefits: true
+        council_tax_reduction_relevant_income_based_benefit: false
+        council_tax_reduction_applicable_amount: 0
+        council_tax_reduction_applicable_income: 0
+      p5:
+        members: [p5]
+        would_claim_uc: false
+        claims_all_entitled_benefits: true
+        council_tax_reduction_relevant_income_based_benefit: false
+        council_tax_reduction_applicable_amount: 0
+        council_tax_reduction_applicable_income: 0
+    households:
+      p1:
+        members: [p1]
+        country: ENGLAND
+        local_authority: NEWHAM
+        council_tax: 2_000
+        savings: 6_000
+      p2:
+        members: [p2]
+        country: ENGLAND
+        local_authority: NEWHAM
+        council_tax: 2_000
+        savings: 6_001
+      p3:
+        members: [p3]
+        country: ENGLAND
+        local_authority: NEWHAM
+        council_tax: 2_000
+        savings: 10_000
+      p4:
+        members: [p4]
+        country: ENGLAND
+        local_authority: NEWHAM
+        council_tax: 2_000
+        savings: 16_000
+      p5:
+        members: [p5]
+        country: ENGLAND
+        local_authority: NEWHAM
+        council_tax: 2_000
+        savings: 16_001
+  output:
+    newham_council_tax_reduction: [1_600, 0, 0, 0, 0]
+    council_tax_reduction: [1_600, 0, 0, 0, 0]
+
+- name: Newham's taper is 20 percent in 2024
+  # Income is 1,000 over the applicable amount. 1,800 - 20% x 1,000 = 1,600.
+  period: 2024
+  absolute_error_margin: 0.01
+  input:
+    people:
+      p1: {age: 35}
+    benunits:
+      p1:
+        members: [p1]
+        would_claim_uc: false
+        claims_all_entitled_benefits: true
+        council_tax_reduction_relevant_income_based_benefit: false
+        council_tax_reduction_applicable_amount: 10_000
+        council_tax_reduction_applicable_income: 11_000
+    households:
+      p1:
+        members: [p1]
+        country: ENGLAND
+        local_authority: NEWHAM
+        council_tax: 2_000
+        savings: 0
+  output:
+    newham_council_tax_reduction: [1_600]
+    council_tax_reduction: [1_600]
+
+- name: Newham's taper is 25 percent from April 2025
+  # Income is 1,000 over the applicable amount. 1,600 - 25% x 1,000 = 1,350.
+  period: 2025
+  absolute_error_margin: 0.01
+  input:
+    people:
+      p1: {age: 35}
+    benunits:
+      p1:
+        members: [p1]
+        would_claim_uc: false
+        claims_all_entitled_benefits: true
+        council_tax_reduction_relevant_income_based_benefit: false
+        council_tax_reduction_applicable_amount: 10_000
+        council_tax_reduction_applicable_income: 11_000
+    households:
+      p1:
+        members: [p1]
+        country: ENGLAND
+        local_authority: NEWHAM
+        council_tax: 2_000
+        savings: 0
+  output:
+    newham_council_tax_reduction: [1_350]
+    council_tax_reduction: [1_350]
+
+- name: A single person in Newham with 10,000 of savings gets the full 90 percent in 2024
+  # Tariff income is 16 x 52 = 832 a year, below the applicable amount of
+  # 90.50 x 52 = 4,706, so there is no excess income. 90% x 2,000 = 1,800.
+  period: 2024
+  absolute_error_margin: 0.01
+  input:
+    people:
+      claimant: {age: 40}
+    benunits:
+      claimant:
+        members: [claimant]
+        would_claim_uc: false
+        claims_all_entitled_benefits: true
+        council_tax_reduction_relevant_income_based_benefit: false
+    households:
+      home:
+        members: [claimant]
+        country: ENGLAND
+        region: LONDON
+        local_authority: NEWHAM
+        tenure_type: OWNED_OUTRIGHT
+        council_tax: 2_000
+        savings: 10_000
+  output:
+    council_tax_reduction_applicable_amount: 4_706
+    newham_council_tax_reduction: 1_800
+    council_tax_reduction: 1_800
+
+- name: Newham adds no tariff income of its own for a Universal Credit claimant in 2024
+  # Paragraph 37 uses the Secretary of State's income figure, which
+  # already has Universal Credit's yield on 14,000: 32 x 4.35 x 12 = 1,670.40.
+  # 6,000 + 1,670.40 + the award of 2,500 = 10,170.40, which is 5,170.40 over
+  # the maximum amount of 5,000. 20% of that is 1,034.08. 1,800 - 1,034.08 =
+  # 765.92. The council's own tariff income would take off 332.80 more.
+  period: 2024
+  absolute_error_margin: 0.01
+  input:
+    people:
+      claimant: {age: 35}
+    benunits:
+      claimant:
+        members: [claimant]
+        would_claim_uc: true
+        claims_all_entitled_benefits: true
+        uc_maximum_amount: 5_000
+        uc_income_reduction: 2_500
+        uc_earned_income_before_work_allowance: 6_000
+        uc_unearned_income: 1_670.40
+    households:
+      claimant:
+        members: [claimant]
+        country: ENGLAND
+        local_authority: NEWHAM
+        council_tax: 2_000
+        savings: 14_000
+  output:
+    universal_credit: 2_500
+    newham_council_tax_reduction: 765.92
+    council_tax_reduction: 765.92

@@ -29,6 +29,7 @@ def simulate(year, inputs):
 
 
 @PROPERTY_SETTINGS
+@example(2014, 250_000.01)
 @example(2024, 625_000.01)
 @example(2026, 500_000.01)
 @given(YEARS, PRICE)

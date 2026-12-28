@@ -10,7 +10,8 @@ class tax_free_childcare_without_universal_credit(Variable):
     label = "Tax-Free Childcare top-up without a Universal Credit claim"
     documentation = (
         "The top-up this child would get from Tax-Free Childcare if the "
-        "family did not claim Universal Credit, for the whole year. It is "
+        "family did not claim Universal Credit, for as much of the year as the "
+        "scheme is open to the child. It is "
         "tax_free_childcare's amount on "
         "tax_free_childcare_eligible_without_universal_credit, and it is "
         "what forgoes_universal_credit_for_tax_free_childcare weighs "

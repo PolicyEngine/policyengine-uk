@@ -1,0 +1,524 @@
+# A 16- or 17-year-old to whom section 6 of the Children (Leaving Care) Act 2000
+# applies is not in the applicant's family for Council Tax Reduction.
+#
+# - Wales: WSI 2013/3029 reg 6(3)(b).
+# - England: SI 2012/2885 reg 6(3)(b) at pension age, and the same words in the
+#   Merton, Newham and Kingston upon Thames schemes.
+# - Scotland: SSI 2012/319 reg 4(2)(b) at pension age, and SSI 2012/303 reg
+#   4(2)(b) at working age until 31 March 2022. SSI 2021/249 reg 6, for working
+#   age since then, has no such rule.
+#
+# England and Wales leave this person out of the definition of family only. The
+# definitions of young person and lone parent (reg 2 of SI 2012/2885 and of WSI
+# 2013/3029, and the three London schemes) have no such exclusion, so an
+# applicant with no partner is still a lone parent. Scotland's reg 4(2) changes
+# the definition of young person itself, so there the applicant is not.
+#
+# The household in cases 1 to 10: an aunt aged 60 and her 17-year-old nephew, who
+# left care at 16 and studies at a sixth-form college. Her private pension is
+# below the 12,570 personal allowance, so she pays no tax. A year is 52 weeks,
+# and the reduction falls by 20% of income above the applicable amount. No
+# amount here comes from a model run.
+
+- name: Case 1, Wales leaves a young person excluded by the Leaving Care Act out of the family.
+  # Lone parent, with no child amount or family premium: 101.85 * 52 = 5,296.20.
+  # 2,000 - 20% * (12,000 - 5,296.20) = 659.24.
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    people:
+      aunt: &aunt
+        age: 60
+        is_claimant_or_partner: true
+        private_pension_income: 12_000
+      nephew: &nephew
+        age: 17
+        is_claimant_or_partner: false
+        current_education: UPPER_SECONDARY
+        is_excluded_from_benefits_under_leaving_care_act: true
+    benunits:
+      benunit: &claims_council_tax_reduction_only
+        members: [aunt, nephew]
+        would_claim_uc: false
+        would_claim_council_tax_reduction: true
+    households:
+      household: &welsh_home
+        members: [aunt, nephew]
+        country: WALES
+        region: WALES
+        local_authority: CARDIFF
+        tenure_type: OWNED_OUTRIGHT
+        council_tax: 2_000
+        savings: 0
+  output:
+    is_child_or_young_person_for_council_tax_reduction: [false, false]
+    is_responsible_for_child_or_young_person_for_council_tax_reduction: false
+    is_council_tax_reduction_lone_parent: true
+    council_tax_reduction_working_age_child_amounts: 0
+    council_tax_reduction_working_age_applicable_amount: 5_296.20
+    council_tax_reduction: 659.24
+
+- name: Case 2, Wales counts the same young person where the Act does not apply.
+  # (101.85 + 87.88 + 20.22) * 52 = 10,917.40: lone parent, child amount and
+  # family premium. 2,000 - 20% * (12,000 - 10,917.40) = 1,783.48.
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    people:
+      aunt: *aunt
+      nephew:
+        age: 17
+        is_claimant_or_partner: false
+        current_education: UPPER_SECONDARY
+    benunits:
+      benunit: *claims_council_tax_reduction_only
+    households:
+      household: *welsh_home
+  output:
+    is_child_or_young_person_for_council_tax_reduction: [false, true]
+    is_council_tax_reduction_lone_parent: true
+    council_tax_reduction_working_age_child_amounts: 5_621.20
+    council_tax_reduction_working_age_applicable_amount: 10_917.40
+    council_tax_reduction: 1_783.48
+
+- name: Case 3, Scotland's working-age scheme left the young person out before April 2022.
+  # Single: 74.70 * 52 = 3,884.40.
+  # 1,300 - 20% * (10,000 - 3,884.40) = 76.88.
+  period: 2021
+  absolute_error_margin: 0.01
+  input:
+    people:
+      aunt:
+        <<: *aunt
+        private_pension_income: 10_000
+      nephew: *nephew
+    benunits:
+      benunit: *claims_council_tax_reduction_only
+    households:
+      household: &scottish_home
+        members: [aunt, nephew]
+        country: SCOTLAND
+        region: SCOTLAND
+        local_authority: GLASGOW_CITY
+        tenure_type: OWNED_OUTRIGHT
+        council_tax: 1_300
+        savings: 0
+  output:
+    is_child_or_young_person_for_council_tax_reduction: [false, false]
+    is_council_tax_reduction_lone_parent: false
+    council_tax_reduction_working_age_applicable_amount: 3_884.40
+    council_tax_reduction: 76.88
+
+- name: Case 4, Scotland's working-age scheme counts the young person from April 2022.
+  # (95.55 + 109.85) * 52 = 10,680.80.
+  # 1,300 - 20% * (12,000 - 10,680.80) = 1,036.16.
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    people:
+      aunt: *aunt
+      nephew: *nephew
+    benunits:
+      benunit: *claims_council_tax_reduction_only
+    households:
+      household: *scottish_home
+  output:
+    is_child_or_young_person_for_council_tax_reduction: [false, true]
+    is_council_tax_reduction_lone_parent: true
+    council_tax_reduction_working_age_applicable_amount: 10_680.80
+    council_tax_reduction: 1_036.16
+
+- name: Case 5, England's pension-age scheme leaves the young person out.
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    people:
+      aunt:
+        <<: *aunt
+        age: 70
+      nephew: *nephew
+    benunits:
+      benunit: *claims_council_tax_reduction_only
+    households:
+      household:
+        <<: *welsh_home
+        country: ENGLAND
+        region: SOUTH_EAST
+        local_authority: MAIDSTONE
+  output:
+    council_tax_reduction_pensioner: true
+    is_child_or_young_person_for_council_tax_reduction: [false, false]
+    is_council_tax_reduction_lone_parent: true
+    council_tax_reduction_pensioner_child_amounts: 0
+    council_tax_reduction_pensioner_family_premium: 0
+
+- name: Case 6, Scotland's pension-age scheme leaves the young person out.
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    people:
+      aunt:
+        <<: *aunt
+        age: 70
+      nephew: *nephew
+    benunits:
+      benunit: *claims_council_tax_reduction_only
+    households:
+      household: *scottish_home
+  output:
+    council_tax_reduction_pensioner: true
+    is_child_or_young_person_for_council_tax_reduction: [false, false]
+    is_council_tax_reduction_lone_parent: false
+    council_tax_reduction_pensioner_child_amounts: 0
+
+- name: Case 7, Newham's working-age scheme leaves the young person out.
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    people:
+      aunt: *aunt
+      nephew: *nephew
+    benunits:
+      benunit: *claims_council_tax_reduction_only
+    households:
+      household:
+        <<: *welsh_home
+        country: ENGLAND
+        region: LONDON
+        local_authority: NEWHAM
+  output:
+    is_child_or_young_person_for_council_tax_reduction: [false, false]
+    is_responsible_for_child_or_young_person_for_council_tax_reduction: false
+    is_council_tax_reduction_lone_parent: true
+
+- name: Case 8, the input does not remove a child under 16.
+  # The Act covers 16- and 17-year-olds, and reg 6(3) only a young person.
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    people:
+      aunt: *aunt
+      nephew:
+        age: 15
+        is_claimant_or_partner: false
+        is_excluded_from_benefits_under_leaving_care_act: true
+    benunits:
+      benunit: *claims_council_tax_reduction_only
+    households:
+      household: *welsh_home
+  output:
+    is_child_or_young_person_for_council_tax_reduction: [false, true]
+    council_tax_reduction: 1_783.48
+
+- name: Case 9, the input does not remove an 18-year-old at college.
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    people:
+      aunt: *aunt
+      nephew:
+        <<: *nephew
+        age: 18
+    benunits:
+      benunit: *claims_council_tax_reduction_only
+    households:
+      household: *welsh_home
+  output:
+    is_child_or_young_person_for_council_tax_reduction: [false, true]
+    council_tax_reduction: 1_783.48
+
+- name: Case 10, the input does not change the young person test of Housing Benefit and the other legacy benefits.
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    people:
+      aunt: *aunt
+      nephew: *nephew
+    benunits:
+      benunit: *claims_council_tax_reduction_only
+    households:
+      household: *welsh_home
+  output:
+    is_child_or_young_person_for_legacy_benefits: [false, true]
+    is_child_or_qualifying_young_person_for_child_benefit: [false, true]
+
+# Cases 11 to 16: a sister aged 24 and her 17-year-old brother, who left care at
+# 16. She works 20 hours a week and pays no tax or National Insurance. A lone
+# parent has 25 a week of earnings disregarded, and 17.10 more for working at
+# least 16 hours: 42.10 * 52 = 2,189.20. A single applicant has 5: 5 * 52 = 260.
+# The 17.10 for people aged 25 or over who work 30 hours does not apply to her.
+
+- name: Case 11, a Welsh applicant under 25 is still a lone parent.
+  # Lone parent rate, not the 80.60 for a single person under 25:
+  # 101.85 * 52 = 5,296.20. Income: 10,000 - 2,189.20 = 7,810.80.
+  # 2,000 - 20% * (7,810.80 - 5,296.20) = 1,497.08.
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    people:
+      sister: &sister
+        age: 24
+        is_claimant_or_partner: true
+        employment_income: 10_000
+        weekly_hours: 20
+      brother: *nephew
+    benunits:
+      benunit: &siblings
+        members: [sister, brother]
+        would_claim_uc: false
+        would_claim_council_tax_reduction: true
+    households:
+      household: &siblings_welsh_home
+        members: [sister, brother]
+        country: WALES
+        region: WALES
+        local_authority: CARDIFF
+        tenure_type: OWNED_OUTRIGHT
+        council_tax: 2_000
+        savings: 0
+  output:
+    is_council_tax_reduction_lone_parent: true
+    council_tax_reduction_working_age_personal_allowance: 5_296.20
+    council_tax_reduction_working_age_child_amounts: 0
+    council_tax_reduction_working_age_earnings_disregard: 2_189.20
+    council_tax_reduction_working_age_applicable_income: 7_810.80
+    council_tax_reduction: 1_497.08
+
+- name: Case 12, Merton still gives a lone parent's earnings disregard and allowance.
+  # Lone parent aged 18 or over: 95.55 * 52 = 4,968.60.
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    people:
+      sister: *sister
+      brother: *nephew
+    benunits:
+      benunit: *siblings
+    households:
+      household: &siblings_london_home
+        <<: *siblings_welsh_home
+        country: ENGLAND
+        region: LONDON
+        local_authority: MERTON
+  output:
+    is_child_or_young_person_for_council_tax_reduction: [false, false]
+    is_council_tax_reduction_lone_parent: true
+    council_tax_reduction_applicable_amount: 4_968.60
+    council_tax_reduction_working_age_earnings_disregard: 2_189.20
+
+- name: Case 13, Newham still gives a lone parent's earnings disregard and allowance.
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    people:
+      sister: *sister
+      brother: *nephew
+    benunits:
+      benunit: *siblings
+    households:
+      household:
+        <<: *siblings_london_home
+        local_authority: NEWHAM
+  output:
+    is_council_tax_reduction_lone_parent: true
+    council_tax_reduction_applicable_amount: 4_968.60
+    council_tax_reduction_working_age_earnings_disregard: 2_189.20
+
+- name: Case 14, Kingston upon Thames still gives a lone parent's earnings disregard and allowance.
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    people:
+      sister: *sister
+      brother: *nephew
+    benunits:
+      benunit: *siblings
+    households:
+      household:
+        <<: *siblings_london_home
+        local_authority: KINGSTON_UPON_THAMES
+  output:
+    is_council_tax_reduction_lone_parent: true
+    council_tax_reduction_applicable_amount: 4_968.60
+    council_tax_reduction_working_age_earnings_disregard: 2_189.20
+
+- name: Case 15, Scotland's working-age scheme treated the applicant as single before April 2022.
+  # Single under 25: 59.20 * 52 = 3,078.40. Her earnings are below the 2021-22
+  # National Insurance primary threshold of 9,568.
+  period: 2021
+  absolute_error_margin: 0.01
+  input:
+    people:
+      sister:
+        <<: *sister
+        employment_income: 9_000
+      brother: *nephew
+    benunits:
+      benunit: *siblings
+    households:
+      household: &siblings_scottish_home
+        <<: *siblings_welsh_home
+        country: SCOTLAND
+        region: SCOTLAND
+        local_authority: GLASGOW_CITY
+  output:
+    is_council_tax_reduction_lone_parent: false
+    council_tax_reduction_working_age_personal_allowance: 3_078.40
+    council_tax_reduction_working_age_earnings_disregard: 260
+
+- name: Case 16, Scotland's working-age scheme treats the applicant as a lone parent from April 2022.
+  # 95.55 * 52 = 4,968.60.
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    people:
+      sister: *sister
+      brother: *nephew
+    benunits:
+      benunit: *siblings
+    households:
+      household: *siblings_scottish_home
+  output:
+    is_council_tax_reduction_lone_parent: true
+    council_tax_reduction_working_age_personal_allowance: 4_968.60
+    council_tax_reduction_working_age_earnings_disregard: 2_189.20
+
+# Cases 17 to 23: pension age, 16 hours of work a week and earnings of 5,000 a
+# year. A lone parent has 25 + 17.10 a week disregarded (2,189.20 a year), a
+# single applicant 5 (260) and a couple 10 (520). A couple has 17.10 more only
+# if the family includes a child or young person.
+
+- name: Case 17, England's pension-age scheme still gives a lone parent's earnings disregard.
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    people:
+      aunt: &working_aunt
+        age: 70
+        is_claimant_or_partner: true
+        employment_income: 5_000
+        weekly_hours: 16
+      nephew: *nephew
+    benunits:
+      benunit: *claims_council_tax_reduction_only
+    households:
+      household: &english_home
+        <<: *welsh_home
+        country: ENGLAND
+        region: SOUTH_EAST
+        local_authority: MAIDSTONE
+  output:
+    council_tax_reduction_pensioner: true
+    is_council_tax_reduction_lone_parent: true
+    council_tax_reduction_pensioner_earnings_disregard: 2_189.20
+
+- name: Case 18, Wales's pension-age scheme still gives a lone parent's earnings disregard.
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    people:
+      aunt: *working_aunt
+      nephew: *nephew
+    benunits:
+      benunit: *claims_council_tax_reduction_only
+    households:
+      household: *welsh_home
+  output:
+    council_tax_reduction_pensioner: true
+    is_council_tax_reduction_lone_parent: true
+    council_tax_reduction_pensioner_earnings_disregard: 2_189.20
+
+- name: Case 19, Scotland's pension-age scheme gives a single applicant's earnings disregard.
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    people:
+      aunt: *working_aunt
+      nephew: *nephew
+    benunits:
+      benunit: *claims_council_tax_reduction_only
+    households:
+      household: *scottish_home
+  output:
+    council_tax_reduction_pensioner: true
+    is_council_tax_reduction_lone_parent: false
+    council_tax_reduction_pensioner_earnings_disregard: 260
+
+- name: Case 20, a pension-age couple in England has no additional earnings disregard for the young person.
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    people:
+      aunt: *working_aunt
+      uncle: &uncle
+        age: 70
+        is_claimant_or_partner: true
+      nephew: *nephew
+    benunits:
+      benunit: &couple_benunit
+        members: [aunt, uncle, nephew]
+        would_claim_uc: false
+        would_claim_council_tax_reduction: true
+    households:
+      household: &couple_english_home
+        <<: *english_home
+        members: [aunt, uncle, nephew]
+  output:
+    council_tax_reduction_pensioner: true
+    is_council_tax_reduction_lone_parent: false
+    council_tax_reduction_pensioner_earnings_disregard: 520
+
+- name: Case 21, a pension-age couple in Wales has no additional earnings disregard for the young person.
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    people:
+      aunt: *working_aunt
+      uncle: *uncle
+      nephew: *nephew
+    benunits:
+      benunit: *couple_benunit
+    households:
+      household:
+        <<: *welsh_home
+        members: [aunt, uncle, nephew]
+  output:
+    council_tax_reduction_pensioner: true
+    council_tax_reduction_pensioner_earnings_disregard: 520
+
+- name: Case 22, a pension-age couple in Scotland has no additional earnings disregard for the young person.
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    people:
+      aunt: *working_aunt
+      uncle: *uncle
+      nephew: *nephew
+    benunits:
+      benunit: *couple_benunit
+    households:
+      household:
+        <<: *scottish_home
+        members: [aunt, uncle, nephew]
+  output:
+    council_tax_reduction_pensioner: true
+    council_tax_reduction_pensioner_earnings_disregard: 520
+
+- name: Case 23, the same couple in England has the additional disregard where the Act does not apply.
+  # (10 + 17.10) * 52 = 1,409.20.
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    people:
+      aunt: *working_aunt
+      uncle: *uncle
+      nephew:
+        <<: *nephew
+        is_excluded_from_benefits_under_leaving_care_act: false
+    benunits:
+      benunit: *couple_benunit
+    households:
+      household: *couple_english_home
+  output:
+    council_tax_reduction_pensioner: true
+    council_tax_reduction_pensioner_earnings_disregard: 1_409.20

@@ -9,6 +9,7 @@ class lbtt_on_residential_property_transactions(Variable):
     value_type = float
     unit = GBP
     reference = "https://www.legislation.gov.uk/asp/2013/11/schedule/2A/paragraph/2"
+    defined_for = "lbtt_liable"
 
     def formula(household, period, parameters):
         lbtt = parameters(period).gov.revenue_scotland.lbtt
@@ -17,10 +18,12 @@ class lbtt_on_residential_property_transactions(Variable):
         residential_purchase_qualifies_as_first_buy = household(
             "main_residential_property_purchased_is_first_home", period
         )
+        ordinary_tax = lbtt.residential.rate.calc(price)
+        # "Relief may be claimed" (Sch. 4A para. 1), so nobody pays more for it.
         main_residential_purchase_tax = where(
             residential_purchase_qualifies_as_first_buy,
-            lbtt.residential.first_time_buyer_rate.calc(price),
-            lbtt.residential.rate.calc(price),
+            min_(lbtt.residential.first_time_buyer_rate.calc(price), ordinary_tax),
+            ordinary_tax,
         )
         # Tax on second-home purchases
         second_home_price = household(

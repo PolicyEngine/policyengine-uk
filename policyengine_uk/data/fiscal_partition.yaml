@@ -135,6 +135,8 @@ totals:
         - council_tax
         - high_value_council_tax_surcharge
         - scottish_high_value_council_tax
+      gov.contrib.abolish_domestic_rates:
+        - domestic_rates
   household_tax:
     label: Taxes borne by the household
     description: >-
@@ -147,6 +149,8 @@ totals:
         - council_tax
         - high_value_council_tax_surcharge
         - scottish_high_value_council_tax
+      gov.contrib.abolish_domestic_rates:
+        - domestic_rates
   pre_budget_change_household_tax:
     label: Taxes borne by the household, pre-budget-change definition
     description: >-
@@ -158,6 +162,8 @@ totals:
     dropped_when:
       gov.contrib.abolish_council_tax:
         - council_tax
+      gov.contrib.abolish_domestic_rates:
+        - domestic_rates
 
   gov_spending:
     label: Government spending in respect of the household
@@ -1057,6 +1063,14 @@ spending_heads:
     report_group: disability_and_carers_benefits
     totals: [gov_spending, household_benefits]
     sign: nonnegative
+  - id: ni_pip_supplementary_payment
+    label: Northern Ireland PIP supplementary payment
+    variable: ni_pip_supplementary_payment
+    entity: person
+    report_group: disability_and_carers_benefits
+    totals: [gov_spending, household_benefits]
+    sign: nonnegative
+    zero_at_baseline: expected
   - id: dla
     label: Disability Living Allowance
     variable: dla
@@ -1085,6 +1099,13 @@ spending_heads:
     report_group: disability_and_carers_benefits
     totals: [gov_spending, household_benefits]
     sign: nonnegative
+  - id: carers_allowance_supplement
+    label: Carer's Allowance Supplement
+    variable: carers_allowance_supplement
+    entity: person
+    report_group: disability_and_carers_benefits
+    totals: [gov_spending, household_benefits]
+    sign: nonnegative
   - id: scottish_carer_supplement
     label: Scottish Carer Supplement
     variable: scottish_carer_supplement
@@ -1109,6 +1130,13 @@ spending_heads:
   - id: afcs
     label: Armed Forces Compensation Scheme
     variable: afcs
+    entity: person
+    report_group: disability_and_carers_benefits
+    totals: [gov_spending, household_benefits]
+    sign: nonnegative
+  - id: armed_forces_independence_payment
+    label: Armed Forces Independence Payment
+    variable: armed_forces_independence_payment
     entity: person
     report_group: disability_and_carers_benefits
     totals: [gov_spending, household_benefits]
@@ -1159,14 +1187,14 @@ spending_heads:
     sign: nonnegative
   - id: statutory_maternity_pay
     label: Statutory Maternity Pay
-    variable: statutory_maternity_pay
+    variable: statutory_maternity_pay_received
     entity: person
     report_group: child_and_family_benefits
     totals: [gov_spending, household_benefits]
     sign: nonnegative
   - id: statutory_paternity_pay
     label: Statutory Paternity Pay
-    variable: statutory_paternity_pay
+    variable: statutory_paternity_pay_received
     entity: person
     report_group: child_and_family_benefits
     totals: [gov_spending, household_benefits]
@@ -1197,6 +1225,14 @@ spending_heads:
     variable: widowed_parents_allowance
     entity: person
     report_group: child_and_family_benefits
+    totals: [gov_spending, household_benefits]
+    sign: nonnegative
+  # Pension support
+  - id: low_earners_pension_payment
+    label: Low earner's pension payment
+    variable: low_earners_pension_payment
+    entity: person
+    report_group: working_age_benefits
     totals: [gov_spending, household_benefits]
     sign: nonnegative
   # Childcare and education support
@@ -1318,6 +1354,14 @@ spending_heads:
     totals: [gov_spending, household_benefits]
     sign: nonnegative
     zero_at_baseline: expected
+  - id: northern_ireland_energy_payment
+    label: Northern Ireland Energy Payment
+    variable: northern_ireland_energy_payment
+    entity: benunit
+    report_group: cost_of_living_support
+    totals: [gov_spending, household_benefits]
+    sign: nonnegative
+    zero_at_baseline: expected
   - id: energy_bills_rebate
     label: Energy Bills Rebate
     variable: energy_bills_rebate
@@ -1326,7 +1370,7 @@ spending_heads:
     totals: [gov_spending, household_benefits]
     sign: nonnegative
     zero_at_baseline: expected
-  # Paid in 2026-27 only (Budget 2026 and Welsh Government), so not zero at current law.
+  # Paid in 2026-27 only (Budget 2026, Welsh and Scottish Governments), so not zero at current law.
   - id: household_energy_payment
     label: Household Energy Payment
     variable: household_energy_payment
@@ -1336,7 +1380,7 @@ spending_heads:
     sign: nonnegative
     reads:
       - head: council_tax_reduction
-        route: household_energy_payment -> council_tax_reduction -> council_tax_benefit (Welsh bands E to I eligibility)
+        route: household_energy_payment -> council_tax_reduction -> council_tax_benefit (Welsh bands E to I and Scottish bands E to H eligibility)
   - id: epg_subsidy
     label: Energy Price Guarantee subsidy
     variable: epg_subsidy
@@ -1373,6 +1417,13 @@ spending_heads:
     report_group: child_and_family_benefits
     totals: [gov_spending, household_benefits]
     sign: nonnegative
+  - id: young_carer_grant
+    label: Young Carer Grant
+    variable: young_carer_grant
+    entity: person
+    report_group: disability_and_carers_benefits
+    totals: [gov_spending, household_benefits]
+    sign: nonnegative
   - id: child_winter_heating_payment
     label: Child Winter Heating Payment
     variable: child_winter_heating_payment
@@ -1385,6 +1436,13 @@ spending_heads:
     variable: winter_heating_payment
     entity: benunit
     report_group: cost_of_living_support
+    totals: [gov_spending, household_benefits]
+    sign: nonnegative
+  - id: northern_ireland_benefit_cap_payment
+    label: Northern Ireland benefit cap payment
+    variable: northern_ireland_benefit_cap_payment
+    entity: benunit
+    report_group: working_age_benefits
     totals: [gov_spending, household_benefits]
     sign: nonnegative
   - id: scottish_benefit_cap_mitigation
@@ -1429,3 +1487,19 @@ spending_heads:
     sign: any
     zero_at_baseline: expected
     caseload: false
+  - id: tax_credit_covid_support_payment
+    label: Tax credit Covid-19 support payment
+    variable: tax_credit_covid_support_payment
+    entity: benunit
+    report_group: cost_of_living_support
+    totals: [gov_spending, household_benefits]
+    sign: nonnegative
+    zero_at_baseline: expected
+  - id: education_maintenance_allowance
+    label: Education Maintenance Allowance
+    variable: education_maintenance_allowance
+    entity: person
+    report_group: childcare_and_education
+    totals: [gov_spending, household_benefits]
+    sign: nonnegative
+    zero_at_baseline: expected

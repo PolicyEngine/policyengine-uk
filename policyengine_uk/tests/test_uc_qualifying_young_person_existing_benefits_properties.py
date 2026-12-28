@@ -20,7 +20,9 @@ age conditions. A claim for Universal Credit ends the claimant's and
 partner's own awards (SI 2014/1230 reg. 8(2) and (2A); SI 2013/983 art. 4),
 and the model ends the family's continuing Housing Benefit award and its
 Child Tax Credit, and the claimant's and partner's income-related ESA, when
-the family claims (claims_universal_credit). The oracle reads those closure
+the family claims (claims_universal_credit). It ends their Working Tax Credit
+too, unless every Universal Credit claimant has reached the qualifying age for
+State Pension Credit (wtc_terminated_by_universal_credit_claim). The oracle reads those closure
 variables from the model, and each family draws would_claim_uc. These tests
 check that:
 
@@ -365,24 +367,30 @@ def open_awards(sim, year, claim_limbs=True):
     claim_limbs, the family's Universal Credit claim leave the award on it
     open, person by person. The claim ends the claimant's and partner's own
     income-related ESA, Housing Benefit outside the Pension Credit age
-    conditions and Child Tax Credit, and nobody else's."""
+    conditions, Child Tax Credit and, unless every claimant has reached the
+    Pension Credit qualifying age, Working Tax Credit, and nobody else's."""
     own_open = ~sim.calculate("person_legacy_benefits_closed", year)
     family_closed = sim.calculate("legacy_benefits_closed", year, map_to="person")
     pension_age = sim.calculate(
         "meets_pension_credit_age_conditions", year, map_to="person"
     )
     claim_ends = np.zeros_like(own_open)
+    claim_ends_wtc = np.zeros_like(own_open)
     if claim_limbs:
-        claim_ends = sim.calculate(
+        claimant_or_partner = sim.calculate("is_claimant_or_partner", year)
+        claim_ends = claimant_or_partner & sim.calculate(
             "claims_universal_credit", year, map_to="person"
-        ) & sim.calculate("is_claimant_or_partner", year)
+        )
+        claim_ends_wtc = claimant_or_partner & sim.calculate(
+            "wtc_terminated_by_universal_credit_claim", year, map_to="person"
+        )
     return {
         "income_support_reported": own_open,
         "jsa_income_reported": own_open,
         "esa_income_reported": own_open & ~claim_ends,
         "housing_benefit_reported": pension_age | (~family_closed & ~claim_ends),
         "child_tax_credit_reported": ~family_closed & ~claim_ends,
-        "working_tax_credit_reported": ~family_closed,
+        "working_tax_credit_reported": ~family_closed & ~claim_ends_wtc,
     }
 
 
@@ -538,6 +546,26 @@ def test_a_young_persons_report_never_raises_the_parents_award(
     without = simulate(family(0.0), year).calculate("universal_credit", year)[0]
     with_report = simulate(family(report), year).calculate("universal_credit", year)[0]
     assert with_report <= without + 1e-6
+
+
+def test_a_claim_ends_a_young_claimants_working_tax_credit():
+    # A claimant aged 17 on a non-advanced course meets reg. 5. Their Working
+    # Tax Credit report excludes them (reg. 28) until a claim for Universal
+    # Credit ends the award (SI 2014/1230 reg. 8(2)).
+    claimant = {
+        **{name: 0.0 for name in REG_5_5_REPORTS + EXISTING_BENEFITS},
+        "age": 17,
+        "current_education": "UPPER_SECONDARY",
+        "is_in_approved_training": False,
+        "receives_benefits_in_own_right": False,
+        "is_claimant_or_partner": True,
+        "is_parent": True,
+        "working_tax_credit_reported": 1_000.0,
+    }
+    without_claim = predicate(simulate(claiming([[claimant]], False), 2024), 2024)
+    with_claim = predicate(simulate(claiming([[claimant]], True), 2024), 2024)
+    assert without_claim.tolist() == [False]
+    assert with_claim.tolist() == [True]
 
 
 @SETTINGS

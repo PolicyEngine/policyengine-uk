@@ -13,12 +13,18 @@ def _supplied_receipt(person, period, receipt_name, amount_name):
     return np.zeros(person.count, dtype=bool) if amount is None else amount > 0
 
 
-def unlimited_carer_benefit_entitlement(person, period):
+def unlimited_carer_benefit_entitlement(person, period, barred_by_education=0):
     """Keep the existing award inference independent of the couple limit.
 
     Direct inputs remain authoritative; cached formula results are not inputs.
     This mirrors the entitlement reader before the restriction, so the shared
     care-target default does not depend on the awards it now restricts.
+
+    barred_by_education is the Carer Support Payment that education or training
+    alone keeps out of each person's candidate amount (SSI 2023/302 reg 13).
+    Pass it to read the entitlement as if there were no such bar. It matters
+    only where the candidate decides the question. An input that supplies the
+    entitlement or a pre-overlap amount decides it instead.
     """
     supplied = supplied_input(person, "is_entitled_to_carer_benefit", period)
     if supplied is not None:
@@ -28,6 +34,8 @@ def unlimited_carer_benefit_entitlement(person, period):
         amount = supplied_input(person, name + "_pre_overlap", period)
         if amount is None:
             amount = person(name + "_pre_couple_limit", period)
+            if name == "carer_support_payment":
+                amount = amount + barred_by_education
         amounts.append(amount)
     receives = supplied_input(person, "receives_carer_benefit", period)
     if receives is None:

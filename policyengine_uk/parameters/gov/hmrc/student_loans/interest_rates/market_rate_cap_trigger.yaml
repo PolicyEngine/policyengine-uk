@@ -1,0 +1,17 @@
+description: Smallest excess over the market rate cap at which the cap applies to a student loan interest rate.
+values:
+  # Regulation 20B, and regulation 21A(2G) before it, capped any higher rate.
+  0001-01-01: 0
+  # Regulation 20BA(2): "exceeds by 0.1 per cent or more".
+  2023-12-01: 0.001
+metadata:
+  label: Student loan interest market rate cap trigger
+  unit: /1
+  period: year
+  # The interest rate formulas read each month of the tax year.
+  preserve_calendar_dates: true
+  reference:
+    - title: Education (Student Loans) (Repayment) Regulations 2009, regulation 20BA(2)
+      href: https://www.legislation.gov.uk/uksi/2009/470/regulation/20BA
+    - title: Education (Student Loans) (Repayment) (Amendment) (No. 3) Regulations 2023, regulation 2 (replaces regulation 20B from 1 December 2023)
+      href: https://www.legislation.gov.uk/uksi/2023/1184/regulation/2/made

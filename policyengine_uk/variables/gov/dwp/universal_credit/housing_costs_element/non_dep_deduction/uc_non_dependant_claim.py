@@ -3,6 +3,7 @@ from policyengine_uk.variables.gov.dwp.universal_credit.housing_costs_element.no
     child_responsibility,
     household_units,
     housing_claims,
+    young_adult_exclusion_share,
 )
 from policyengine_uk.variables.household.income._householder_rent import (
     close_relative_of_householder,
@@ -24,6 +25,13 @@ class uc_non_dependant_claim(Variable):
         "keeps the adults recorded in that family. For anyone else the "
         "model tries the household head's family first, then the other "
         "tenants in input order. A nil award does not rule out a claim. "
+        "A claimant aged 18 to 21 who gets no housing costs element for most "
+        "of the year (uc_young_adult_housing_costs_excluded) comes after "
+        "every other claim. Someone away on armed forces operations "
+        "(is_away_on_armed_forces_operations) keeps a place only with their "
+        "own parent. So they count only in the claim of the family they are "
+        "recorded in or, if they have a family of their own, the claim named "
+        "in uc_non_dependant_first_treated_by. "
         "Children and qualifying young people follow the responsible adult "
         "where the claim can count them. A child whose "
         "householder_relationship is PARENT stays with the householder if "
@@ -35,7 +43,9 @@ class uc_non_dependant_claim(Variable):
         "NOT_CLOSE_RELATIVE. If parents go to "
         "different claims, the child goes to the claim whose family comes "
         "first in the household, among those that can count the child. If "
-        "none can, no claim counts the child."
+        "none can, no claim counts the child. "
+        "If you enter this for one person, enter it for every non-dependant in "
+        "the simulation: anyone without an entry then counts in no claim."
     )
     definition_period = YEAR
     reference = (
@@ -87,8 +97,24 @@ class uc_non_dependant_claim(Variable):
             | (head[source] & claimant)
             | close_relative_of_householder(person, period)
         )
+        # An adult recorded in the head's own family lives in that household too,
+        # unless their relationship says otherwise.
+        relationship = person("householder_relationship", period)
+        with_head = head[source] & (
+            relationship == relationship.possible_values.UNKNOWN
+        )
         excluded = lodging[source] & payee_household
         keeps_own = local & separate[source] & ~excluded
+        # Para 11(5)(d). Only the parents' claim keeps a son or daughter who
+        # is away on operations. The parents' family contains them, or the
+        # history names it.
+        # Someone alone in a family without a claimant has no parent there.
+        away = person("is_away_on_armed_forces_operations", period)
+        in_family = local & person.benunit.any(claimant)
+        # Paras 4A to 4C. A claim without a housing element treats nobody as a
+        # non-dependant, so another claim comes first. In 2016-17 the rule
+        # began in the last week, after the claims had counted everyone.
+        barred = young_adult_exclusion_share(benunit, period, parameters) > 0.5
         claim = np.zeros_like(source)
         best = np.zeros_like(source)
         # Compare one family position at a time across all homes, without
@@ -96,16 +122,22 @@ class uc_non_dependant_claim(Variable):
         for slot in range(size.max(initial=0)):
             unit = order[start + np.minimum(slot, size - 1)]
             same = unit == source
-            shared = direct[unit] & ~(lodging[unit] & payee_household)
+            shared = direct[unit] & ~(lodging[unit] & (payee_household | with_head))
             shared &= ~((foster | claimant) & same)
             # Para 9(2)(f). The stated first claim, then a family's own
             # separate bill, then the head's family, then input order.
-            stated = shared & where(head[unit], head_first, other_first)
+            named = where(head[unit], head_first, other_first)
+            shared &= ~away | where(
+                in_family, same, named | ~(head_first | other_first)
+            )
+            stated = shared & named
+            keeps = keeps_own & same
             priority = select(
-                [stated, keeps_own & same, shared & head[unit], shared],
-                [4, 3, 2, 1],
+                [stated, keeps, shared & head[unit], shared],
+                [8, 7, 6, 5],
                 default=0,
             )
+            priority = where(barred[unit], max_(priority - 4, 0), priority)
             choose = pool & (slot < size) & (priority > best)
             claim[choose] = slot + 1
             best[choose] = priority[choose]

@@ -145,6 +145,38 @@ def child_responsibility(person, period):
     yield own, claimant
 
 
+def young_adult_exclusion_share(benunit, period, parameters):
+    """Share of the year for which paras 4A to 4C gave a single claimant aged
+    18 to 21 no housing costs element."""
+    flagged = benunit("uc_young_adult_housing_costs_excluded", period)
+    if not flagged.any():
+        return np.zeros(benunit.count)
+    person = benunit.members
+    claimant = person("is_uc_single_or_joint_claimant", period)
+    age = person("age", period)
+    # Another adult's child in the family is not the claimant's.
+    young = person(
+        "is_child_or_qualifying_young_person_for_universal_credit", period
+    ) & ~person("is_uc_claimant", period)
+    responsible = np.zeros(benunit.count, dtype=bool)
+    for children, adults in child_responsibility(person, period):
+        responsible |= benunit.any(children & young) & benunit.any(adults & claimant)
+    affected = (
+        flagged
+        & (benunit.sum(claimant) == 1)
+        & benunit.any(claimant & (age >= 18) & (age < 22))
+        & ~responsible
+    )
+    p = parameters(period).gov.dwp.universal_credit.elements.housing
+    country = benunit.household("country", period)
+    share = where(
+        country == country.possible_values.NORTHERN_IRELAND,
+        p.young_adult_exclusion.northern_ireland,
+        p.young_adult_exclusion.great_britain,
+    )
+    return affected * share
+
+
 def counts_in_own_family(benunit, period):
     """Whether each person counts in their own family's size criteria.
 

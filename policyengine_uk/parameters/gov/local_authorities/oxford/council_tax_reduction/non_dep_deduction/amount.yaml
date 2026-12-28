@@ -1,20 +1,31 @@
 description: Weekly working-age non-dependant deduction schedule under the Oxford Council Tax Reduction scheme.
+# Years before 2025-26 take the 2025-26 values, which backdate_parameters
+# carries back. The council set lower deductions and earnings limits in
+# earlier years (£4.90, £10.05, £12.60 and £15.10, from £256, £445 and £554 a
+# week, in 2024-25), which the model does not hold.
 brackets:
   - threshold:
-      2026-04-01: 0
+      2025-04-01: 0
     amount:
+      2025-04-01: 5
       2026-04-01: 5.2
   - threshold:
+      2025-04-01: 266
       2026-04-01: 279
     amount:
+      2025-04-01: 10.2
       2026-04-01: 10.6
   - threshold:
+      2025-04-01: 463
       2026-04-01: 485
     amount:
+      2025-04-01: 12.8
       2026-04-01: 13.3
   - threshold:
+      2025-04-01: 577
       2026-04-01: 605
     amount:
+      2025-04-01: 15.35
       2026-04-01: 15.95
 metadata:
   amount_unit: currency-GBP
@@ -23,5 +34,9 @@ metadata:
   type: single_amount
   label: Oxford Council Tax Reduction working-age non-dependant deduction schedule
   reference:
+    - title: Oxford City Council Council Tax Reduction Scheme 2025 to 2026, Part 1 para. 43 (non-dependant deductions)
+      href: https://www.oxford.gov.uk/council-tax-reduction/council-tax-reduction-scheme-2025-26
     - title: Oxford City Council Council Tax Reduction Scheme 2026 to 2027
       href: https://www.oxford.gov.uk/council-tax-reduction/council-tax-reduction-scheme-2026-27
+    - title: Oxford City Council Council Tax Reduction Scheme 2024-2025, Part 1 para. 43 (deductions the model does not hold) (archived copy)
+      href: https://web.archive.org/web/20250709161634/https://www.oxford.gov.uk/downloads/file/2330/council-tax-reduction-scheme-april-2024

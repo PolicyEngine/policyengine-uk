@@ -269,7 +269,7 @@ def test_a_branch_with_its_own_rules_is_still_compared_after_dropping_its_values
     apply_taper_cut_as_a_modifier(branch)
     assert branch.changed_from_baseline
     assert branch.calculate("household_net_income", YEAR)[0] == pytest.approx(
-        102_453.65, abs=0.01
+        102_448.15, abs=0.01
     )
 
 
@@ -286,7 +286,7 @@ def test_a_reform_applied_to_a_branch_is_still_compared_after_dropping_its_value
     assert not simulation.changed_from_baseline
     assert branch.changed_from_baseline
     assert branch.calculate("household_net_income", YEAR)[0] == pytest.approx(
-        102_453.65, abs=0.01
+        102_448.15, abs=0.01
     )
 
 

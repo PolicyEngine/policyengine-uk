@@ -11,8 +11,10 @@ policyengine_uk.programs. The tests check:
    total names the same terms as the registry.
 2. Differential: HOUSEHOLD_TAX_VARIABLES and HOUSEHOLD_BENEFIT_VARIABLES
    equal, in order, the lists the formula modules held as literals at commit
-   2da212abcf2086337fc088a4a1236f4ae7b6af63, and the council tax and
-   uprating rules match the ones those formulas applied.
+   2da212abcf2086337fc088a4a1236f4ae7b6af63, with the explicit issue #235
+   addition below; the council tax and uprating rules retain their stated
+   historical behavior, with that fixed one-off payment also excluded, and
+   the domestic rates switch added since drops domestic rates alone.
 3. budget_programs() returns the same records in a fresh interpreter,
    whichever module that interpreter imports first.
 4. Properties: every budget_programs() variable exists, none repeats, and
@@ -60,6 +62,7 @@ from policyengine_uk.variables.household.income.household_benefits import (
 SYSTEM = CountryTaxBenefitSystem()
 RAW = yaml.safe_load(REGISTRY_PATH.read_text())
 ABOLISH_COUNCIL_TAX = "gov.contrib.abolish_council_tax"
+ABOLISH_DOMESTIC_RATES = "gov.contrib.abolish_domestic_rates"
 LISTS = {"tax": HOUSEHOLD_TAX_VARIABLES, "benefit": HOUSEHOLD_BENEFIT_VARIABLES}
 TOTALS = {"tax": "household_tax", "benefit": "household_benefits"}
 
@@ -125,8 +128,8 @@ MAIN_HOUSEHOLD_BENEFIT_VARIABLES = [
     "state_pension",
     "maternity_allowance",
     "statutory_sick_pay",
-    "statutory_maternity_pay",
-    "statutory_paternity_pay",
+    "statutory_maternity_pay_received",
+    "statutory_paternity_pay_received",
     "ssmg",
     "basic_income",
     "epg_subsidy",
@@ -164,6 +167,10 @@ MAIN_HOUSEHOLD_BENEFIT_VARIABLES = [
     "winter_heating_payment",
     "scottish_benefit_cap_mitigation",
     "scottish_young_parent_top_up",
+    # Issue #235 adds this separate payment after the main-branch list.
+    "tax_credit_covid_support_payment",
+    # Added for issue 220 after the main-branch budget list.
+    "education_maintenance_allowance",
 ]
 
 # The rules those formulas applied: abolishing council tax removed these
@@ -175,7 +182,14 @@ MAIN_DROPPED_WHEN_ABOLISHING_COUNCIL_TAX = {
     "council_tax_benefit",
     "scottish_high_value_council_tax",
 }
-MAIN_UPRATING_EXCEPTIONS = {"state_pension": ("all",), "basic_income": ()}
+MAIN_UPRATING_EXCEPTIONS = {
+    "state_pension": ("all",),
+    "basic_income": (),
+    # Issue #235: the fixed historical GBP500 payment is not benefit-uprated.
+    "tax_credit_covid_support_payment": (),
+    # A refund of tax relief, which benefit uprating does not reach.
+    "low_earners_pension_payment": (),
+}
 
 
 def flagged(budget):
@@ -283,15 +297,33 @@ def test_household_tax_variables_equal_main():
 
 
 def test_household_benefit_variables_equal_main():
-    assert HOUSEHOLD_BENEFIT_VARIABLES == MAIN_HOUSEHOLD_BENEFIT_VARIABLES
-    assert budget_variables("benefit") == MAIN_HOUSEHOLD_BENEFIT_VARIABLES
+    assert HOUSEHOLD_BENEFIT_VARIABLES == MAIN_HOUSEHOLD_BENEFIT_VARIABLES + [
+        "armed_forces_independence_payment",
+        "northern_ireland_energy_payment",
+        "low_earners_pension_payment",
+        "ni_pip_supplementary_payment",
+        # Issue #3442.
+        "young_carer_grant",
+        "northern_ireland_benefit_cap_payment",
+        "carers_allowance_supplement",
+    ]
+    assert budget_variables("benefit") == MAIN_HOUSEHOLD_BENEFIT_VARIABLES + [
+        "armed_forces_independence_payment",
+        "northern_ireland_energy_payment",
+        "low_earners_pension_payment",
+        "ni_pip_supplementary_payment",
+        # Issue #3442.
+        "young_carer_grant",
+        "northern_ireland_benefit_cap_payment",
+        "carers_allowance_supplement",
+    ]
 
 
 def test_council_tax_and_uprating_rules_equal_main():
-    dropped = {p.variable for p in budget_programs() if p.dropped_when}
-    assert dropped == MAIN_DROPPED_WHEN_ABOLISHING_COUNCIL_TAX
-    assert {p.dropped_when for p in budget_programs() if p.dropped_when} == {
-        ABOLISH_COUNCIL_TAX
+    dropped = {p.variable: p.dropped_when for p in budget_programs() if p.dropped_when}
+    assert dropped == {
+        **dict.fromkeys(MAIN_DROPPED_WHEN_ABOLISHING_COUNCIL_TAX, ABOLISH_COUNCIL_TAX),
+        "domestic_rates": ABOLISH_DOMESTIC_RATES,
     }
     for program in budget_programs():
         if program.is_tax:

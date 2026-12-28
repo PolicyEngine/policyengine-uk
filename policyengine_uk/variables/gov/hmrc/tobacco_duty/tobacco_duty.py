@@ -10,7 +10,7 @@ class tobacco_duty(Variable):
     label = "Tobacco duty"
     reference = "https://www.legislation.gov.uk/ukpga/1979/7/schedule/1"
 
-    def formula_2024(household, period, parameters):
+    def formula_2015(household, period, parameters):
         cigarettes = max_(household("cigarettes_per_week", period), 0) * WEEKS_IN_YEAR
         pack_price = max_(household("cigarette_price_per_pack", period), 0)
         pack_size = parameters(period).household.consumption.tobacco.cigarettes_per_pack
