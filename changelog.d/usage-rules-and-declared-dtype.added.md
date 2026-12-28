@@ -1,1 +1,1 @@
-Pull request checks refuse a new replacement of a policyengine-core method or function, and the 7 variables that replaced core's constructor to keep fifteen digits declare `dtype` instead.
+Pull request checks refuse a new replacement of a policyengine-core method or function, and the 7 variables that replaced core's constructor to keep fifteen digits declare `dtype` instead. The package requires policyengine-core 3.63.0 or later, the first release that reads that declaration.
