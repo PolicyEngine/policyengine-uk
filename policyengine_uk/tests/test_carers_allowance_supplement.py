@@ -915,7 +915,7 @@ def test_saved_award_age_and_birthday_cutoffs():
 
     # 2027-28: September 2026 CPI 3.5% uprates £304.65 to £315.31275, rounded
     # to the nearest 5p = £315.30, so both payments are 2 × £315.30 = £630.60.
-    # Weekly CA £86.45 × 1.035 = £89.47575 (52 weeks = £4,652.739). Legal age
+    # Weekly CA is projected to about £89.48 (£4,652.73 for 52 weeks). Legal age
     # on 6 October 2027 for 27 and 28 October 1937 is 89; with only a whole age
     # entered, 90 (6 April 1937) qualifies and 89 (6 April 1938) does not.
     rate_2027 = system.parameters("2027-04-06").gov.dwp.carers_allowance.rate
@@ -941,7 +941,8 @@ def test_saved_award_age_and_birthday_cutoffs():
             atol=0.01,
         )
 
-    # 2025-26 is before SSI 2025/340 took effect (15 March 2026), so a
+    # Both qualifying dates of 2025-26 (14 April and 13 October 2025) come
+    # before SSI 2025/340 took effect (15 March 2026), so a
     # 45-year-old with a whole year's award (£83.30 × 52 = £4,331.60) keeps
     # both £293.50 payments (2 × £293.50 = £587.00).
     cases_2025 = [
@@ -1130,3 +1131,93 @@ def test_whole_year_margin_in_whole_pence():
         [expected for _, expected in cases_2023],
         atol=0.01,
     )
+
+
+def test_margin_a_penny_on_each_side_of_an_uneven_limit():
+    # 2025-26, 52 weeks = £4,331.60. State Pension of £4,305.59 leaves £26.01
+    # and a margin of 26.01p: £25.75 is 26p short, so it is a whole year's, and
+    # £25.74 isn't. £4,304.61 leaves £26.99 and a margin of 26.99p: £27.25 is
+    # 26p over and £27.26 is 27p over. £4,331.70 is 10p more than the award, so
+    # no award is left and 16p can't be a whole year's.
+    cases = [
+        (4_305.59, 25.74, 0),
+        (4_305.59, 25.75, 587),
+        (4_304.61, 27.25, 587),
+        (4_304.61, 27.26, 0),
+        (4_331.70, 0.16, 0),
+    ]
+    sim = simulate(
+        2025,
+        [
+            (
+                [
+                    {
+                        "care_hours": 0,
+                        "age": 90,
+                        "state_pension": pension,
+                        "carers_allowance": 0,
+                        "carer_support_payment": award,
+                    }
+                ],
+                {},
+                {},
+            )
+            for pension, award, _ in cases
+        ],
+    )
+    np.testing.assert_allclose(
+        sim.calculate("carers_allowance_supplement", 2025),
+        [expected for *_, expected in cases],
+        atol=0.01,
+    )
+
+
+def test_pension_paid_for_some_weeks_of_a_worked_out_award():
+    # SSI 2023/302 reg 16(2) takes an overlapping benefit off week by week, so
+    # a war widow's pension takes nothing off in the weeks it isn't paid for.
+    # 2025-26, £83.30 a week, 40 hours of care, awards that the model works out.
+    # 1. State Pension 50p a week, war widow's pension £124.61 in one week:
+    #    51 × (£83.30 - £0.50) = £4,222.80, both payments, 2 × £293.50 = £587.
+    # 2. State Pension £30.93 a week, war widow's pension £52.93 for 25 weeks:
+    #    27 × £52.37 = £1,413.99. 27 weeks can cover both dates: £587.
+    # 3. War widow's pension £100 a week for 25 weeks: 27 × £83.30 = £2,249.10,
+    #    £587. For 26 weeks: 26 × £83.30 = £2,165.80, too few for October: £0.
+    # The model has no dates, so entering the supplement settles the rest.
+    homes = [
+        (26, 124.61, 1, {}, 4_222.80, 587),
+        (1_608.36, 1_323.25, 25, {}, 1_413.99, 587),
+        (0, 2_500, 25, {}, 2_249.10, 587),
+        (0, 2_600, 26, {}, 2_165.80, 0),
+        (26, 124.61, 1, {"carers_allowance_supplement": 293.50}, 4_222.80, 293.50),
+    ]
+    for state, widows, weeks, entered, award, expected in homes:
+        sim = carer(
+            2025,
+            age=70,
+            state_pension=state,
+            war_widows_pension=widows,
+            war_widows_pension_weeks=weeks,
+            **entered,
+        )
+        paid = (
+            sim.calculate("carers_allowance", 2025)[0]
+            + sim.calculate("carer_support_payment", 2025)[0]
+        )
+        assert paid == pytest.approx(award, abs=0.01)
+        assert supplement(sim, 2025) == pytest.approx(expected, abs=0.01)
+
+
+def test_the_same_weeks_with_an_entered_award():
+    # As above, with the award entered: what the pension leaves, or £50 less.
+    for award, expected in ((4_222.80, 587), (4_172.80, 293.50)):
+        sim = carer(
+            2025,
+            age=70,
+            care_hours=0,
+            state_pension=26,
+            war_widows_pension=124.61,
+            war_widows_pension_weeks=1,
+            carers_allowance=0,
+            carer_support_payment=award,
+        )
+        assert supplement(sim, 2025) == pytest.approx(expected, abs=0.01)

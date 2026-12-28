@@ -1,6 +1,10 @@
 from policyengine_uk.model_api import *
 from policyengine_uk.utils.benefit_unit import HALF_PENNY
 from policyengine_uk.utils.dates import birth_day
+from policyengine_uk.utils.overlapping_benefits import (
+    award_after_overlap,
+    war_widows_pension_in,
+)
 from policyengine_uk.utils.single_precision import whole_pence
 from policyengine_uk.variables.household.demographic.country import Country
 
@@ -32,8 +36,10 @@ class carers_allowance_supplement(Variable):
         "The model has annual amounts and no dates. An award for the whole "
         "year counts as receipt on both qualifying dates: one that the model "
         "works out, or an entered one within 1% (or a halfpenny a week) of 52 "
-        "weeks at the weekly rate less any overlapping benefit. The dates are 26 weeks "
-        "apart, so an entered award worth more than 26 full "
+        "weeks at the weekly rate less any overlapping benefit. War widow's "
+        "pension comes off only in the weeks it is paid for "
+        "(war_widows_pension_weeks), and more than 26 weeks must be left to "
+        "pay. The dates are 26 weeks apart, so an entered award worth more than 26 full "
         "weeks but less than the year brings October's payment alone, and a "
         "smaller one brings none. Where the award covered only part of the "
         "year or had a break, enter carers_allowance_supplement: the payment "
@@ -60,15 +66,32 @@ class carers_allowance_supplement(Variable):
         rate = parameters(period).gov.dwp.carers_allowance.rate
         full_rate = WEEKS_IN_YEAR * rate
         full_pence = whole_pence(full_rate)
+        lists = {
+            "carers_allowance": parameters(period).gov.dwp.carers_allowance,
+            "carer_support_payment": parameters(
+                period
+            ).gov.social_security_scotland.carer_support_payment,
+        }
 
         def is_whole_year(paid, benefit):
-            overlapping = person(f"{benefit}_overlapping_benefits", period)
-            left = full_pence - whole_pence(overlapping)
-            # Weekly amounts are whole pence. The margin stays below what is left
-            # after an overlapping benefit, however little that is.
+            # What a full year's award leaves, week by week, as in the benefit.
+            overlapping = max_(person(f"{benefit}_overlapping_benefits", period), 0)
+            pension, share = war_widows_pension_in(
+                person, period, overlapping, lists[benefit].overlapping_benefits
+            )
+            left, share_left = award_after_overlap(
+                full_rate, overlapping, pension, share, 1
+            )
+            left = whole_pence(left)
+            # Weekly amounts are whole pence, so the margin is at least 26p.
             margin = max_(WEEKS_IN_YEAR * HALF_PENNY * 100, left / 100)
             paid_pence = whole_pence(paid)
-            return (paid_pence > 0) & (np.abs(paid_pence - left) <= margin)
+            return (
+                (paid_pence > 0)
+                & (left > 0)
+                & (WEEKS_IN_YEAR * share_left > 26 + HALF_PENNY)
+                & (np.abs(paid_pence - left) <= margin)
+            )
 
         # An award that the model works out is always a whole year's.
         april = is_whole_year(allowance, "carers_allowance")
