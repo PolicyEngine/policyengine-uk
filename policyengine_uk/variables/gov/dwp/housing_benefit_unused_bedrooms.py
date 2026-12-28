@@ -12,9 +12,9 @@ def has_spare_bedroom(benunit, period):
     # or a hostel (HB Regs 2006 reg 13C(5)(b) and (d)(ii); Northern Ireland reg
     # 14C(5)), but the model takes the LHA there too.
     accommodation = benunit("in_specified_or_temporary_accommodation", period)
-    # Elsewhere zero takes the room away only where the model pays the whole
-    # rent limit.
-    # Once income or a non-dependant reduces the award, an allowance, disregard
+    # Elsewhere zero takes the room away where the model pays the whole rent
+    # limit, or where the home has the young person described below.
+    # Otherwise, once income or a non-dependant reduces the award, an allowance, disregard
     # or exemption that the model leaves out may have made it too low already,
     # and losing the room could take it further from the law.
     income = exact_pence(benunit("housing_benefit_applicable_income", period))
@@ -52,11 +52,12 @@ class housing_benefit_unused_bedrooms(Variable):
         "Each entry applies for the whole tax year supplied. If use changes "
         "during the year, model each arrangement separately for its share "
         "of the year. In any year without an entry (-1), the model assumes "
-        "a spare bedroom. A count of zero leaves the extra bedroom in place "
-        "in specified or temporary accommodation, and wherever "
-        "income above the applicable amount or a non-dependant deduction "
-        "reduces the award, unless a looked-after young person whom the "
-        "Leaving Care Act excludes has a bedroom of their own. With a count of zero, also enter "
+        "a spare bedroom. A count of zero always leaves the extra bedroom in "
+        "place in specified or temporary accommodation. It also does so "
+        "wherever income above the applicable amount or a non-dependant "
+        "deduction reduces the award, except in a home with a looked-after "
+        "young person, or one placed for adoption, whom the Leaving Care Act "
+        "excludes. With a count of zero, also enter "
         "is_excluded_from_benefits_under_leaving_care_act for a foster child "
         "of 16 or 17 whom the Act excludes, and "
         "in_specified_or_temporary_accommodation where it applies. Both "
