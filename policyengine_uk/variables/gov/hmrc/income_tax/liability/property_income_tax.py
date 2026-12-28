@@ -18,20 +18,17 @@ class property_income_tax(Variable):
     from 2027-28.
     """
 
-    documentation = (
-        "Property income uses the UK main scale up to 2015-16. In 2016-17 a "
-        "Scottish taxpayer pays the Scottish rates within the UK limits. "
-        "From 2017-18, property income uses the applicable national main "
-        "scale until separate property rates apply from 2027-28. Property "
-        "income is stacked after other non-savings income."
-    )
-
     value_type = float
     entity = Person
     label = "Income tax on property income"
     documentation = (
         "If you override this amount for anyone, enter it for everyone for that year. "
-        "Omitted entries count as zero."
+        "Omitted entries count as zero. "
+        "Property income uses the UK main scale up to 2015-16. In 2016-17 a "
+        "Scottish taxpayer pays the Scottish rates within the UK limits. "
+        "From 2017-18, property income uses the applicable national main "
+        "scale until separate property rates apply from 2027-28. Property "
+        "income is stacked after other non-savings income."
     )
     definition_period = YEAR
     reference = (

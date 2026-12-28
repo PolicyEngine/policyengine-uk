@@ -52,19 +52,24 @@ def adults(year, countries=SCOTLAND_AND_ENGLAND, **inputs):
         # 2016-17: £11,000 allowance and £32,000 limit. Up to the limit the
         # contribution raises nothing. £500 of the limit is left at £42,500:
         # £500 x 20% + £19,500 x 40%.
+        (2016, 42_499.99, [7_900, 7_900]),
         (2016, 42_500.00, [7_900, 7_900]),
         (2016, 42_500.01, [7_900, 7_900]),
+        (2016, 42_999.99, [8_000, 8_000]),
         (2016, 43_000.00, [8_000, 8_000]),
         # A penny is taxed at 40%, so the limit rises to £52,000.
         (2016, 43_000.01, [4_000, 4_000]),
         # 2015-16: £10,600 and £31,785. £285 of the limit is left at £42,100:
         # £285 x 20% + £19,715 x 40%.
+        (2015, 42_099.99, [7_943, 7_943]),
         (2015, 42_100.00, [7_943, 7_943]),
         (2015, 42_100.01, [7_943, 7_943]),
+        (2015, 42_384.99, [8_000, 8_000]),
         (2015, 42_385.00, [8_000, 8_000]),
         (2015, 42_385.01, [4_000, 4_000]),
         # 2017-18: £11,500 and Scotland's own £31,500. England has £33,500:
         # £2,000 x 20% + £18,000 x 40%.
+        (2017, 42_999.99, [8_000, 7_600]),
         (2017, 43_000.00, [8_000, 7_600]),
         (2017, 43_000.01, [4_000, 7_600]),
     ],
@@ -80,6 +85,44 @@ def test_the_pension_charge_a_penny_each_side_of_the_limits(year, pay, charge):
     )
     np.testing.assert_allclose(
         sim.calculate("personal_pension_contributions_tax", year), charge, atol=0.02
+    )
+
+
+def test_a_couple_elects_the_lower_total_when_the_limits_move():
+    # 2016-17, one home in Scotland. The first spouse pays the UK rates on
+    # £21,000: £2,000, or £1,780 with the Marriage Allowance of £220 (ITA 2007
+    # ss. 55B and 55C). The second has £42,500 of pay, £15,000 of interest and a
+    # pension charge. Without the election they pay £2,000 + £12,000, with it
+    # £1,780 + £12,440, so they don't elect.
+    year = 2016
+    sim = Simulation(
+        situation={
+            "people": {
+                "uk_rates": {
+                    "age": {year: 45},
+                    "pays_scottish_income_tax": {year: False},
+                    "employment_income": {year: 21_000},
+                },
+                "scottish_rates": {
+                    "age": {year: 38},
+                    "pays_scottish_income_tax": {year: True},
+                    "employment_income": {year: 42_500},
+                    "savings_interest_income": {year: 15_000},
+                    "personal_pension_contributions": {year: 20_000},
+                    "employer_pension_contributions": {year: 40_000},
+                },
+            },
+            "benunits": {"couple": {"members": ["uk_rates", "scottish_rates"]}},
+            "households": {
+                "home": {
+                    "members": ["uk_rates", "scottish_rates"],
+                    "country": {year: "SCOTLAND"},
+                }
+            },
+        }
+    )
+    np.testing.assert_allclose(
+        sim.calculate("income_tax", year), [2_000, 12_000], atol=0.02
     )
 
 

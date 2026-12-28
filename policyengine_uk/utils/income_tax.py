@@ -685,6 +685,10 @@ def uk_or_scottish_basic_rate(person, period, rates):
     bracket of the Scottish scale, after the starter rate. Read it from the
     parameter tree, which keeps the null starter bracket of 2017-18 in place.
 
+    Where a reform removes that bracket, the law has no Scottish basic rate to
+    give. The band that then stands in its place counts: the lowest one left, or
+    the second from 2018-19, when Scotland has a starter rate.
+
     Always give one float64 rate a person. The benefit formulas multiply it by
     float32 amounts, and a plain number would leave the product in float32. A
     person's result would then depend on whether the simulation also holds a
@@ -699,6 +703,10 @@ def uk_or_scottish_basic_rate(person, period, rates):
     else:
         scottish_scale = person.simulation.tax_benefit_system.parameters.gov.hmrc.income_tax.rates.scotland.rates
         scottish_rate = scottish_scale.brackets[1].rate(period.start)
+        if scottish_rate is None:
+            in_force = rates.scotland.rates.rates
+            place = 1 if period.start.year >= 2018 else 0
+            scottish_rate = in_force[min(place, len(in_force) - 1)]
     return np.where(scottish, scottish_rate, uk_rate)
 
 

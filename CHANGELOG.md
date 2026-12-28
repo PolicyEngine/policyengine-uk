@@ -1,3 +1,12 @@
+## [3.29.1] - 2026-12-28
+
+### Fixed
+
+- Reuse net income when two steps of the gain to work have the same earnings, instead of calculating it again.
+- Carers in Scotland who look after more than one disabled person can now get the Carer Additional Person Payment, £540.80 a year for each additional person in 2026-27. It has been paid since 15 March 2026, and the model includes it from 2026-27. If the weeks aren't entered, a carer who qualifies for only part of the year can get up to £540.80 too much for each person: enter `carer_additional_person_weeks`.
+- Added an optional calculation of contributory Employment and Support Allowance for complete years from entered facts. The calculation keeps reported awards for incomplete years, missing conditions, certain hospital stays, unresolved pensions, overlapping allowances and, on Universal Credit, years with assessment weeks. The tax credit income test counts the calculated award where last year's income is entered, and otherwise keeps the reported one. Council Tax Reduction in Scotland and Wales adds the component of the calculated award's group.
+
+
 ## [3.29.0] - 2026-12-28
 
 ### Added

@@ -9,16 +9,14 @@ class earned_income_tax(Variable):
     documentation = (
         "If you override this amount for anyone, enter it for everyone for that year. "
         "An omitted entry or an explicit zero gives no low earner’s pension "
-        "payment when any income is left after the contributions."
-    )
-    definition_period = YEAR
-    documentation = (
+        "payment when any income is left after the contributions. "
         "Earned taxable income uses the UK main scale up to 2015-16. In "
         "2016-17 a Scottish taxpayer pays the Scottish rates within the UK "
         "limits. From 2017-18, taxpayers use the applicable national main "
         "scale. "
         "Gift Aid extends the applicable tax bands."
     )
+    definition_period = YEAR
     reference = (
         dict(
             title="Income Tax Act 2007, s. 10",
