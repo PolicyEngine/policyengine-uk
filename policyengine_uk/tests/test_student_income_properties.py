@@ -759,3 +759,35 @@ def test_five_percent_in_each_payable_period():
         np.testing.assert_allclose(
             sim.calculate("universal_credit", 2026), [before - debt], atol=0.002
         )
+
+
+@pytest.mark.parametrize("payment, income", [(0, 11890), (0.01, 12000), (0.02, 12000)])
+def test_scottish_student_disregard_depends_on_actual_award(payment, income):
+    # £13,320 less either 52 x £27.50 or 12 x £110 (reg 62 step 4).
+    family = {
+        "people": [
+            {
+                "age": 35,
+                "student_grant_counted_for_benefits": 13320,
+                "uc_student_income_assessment_periods": 12,
+                "council_tax_benefit_reported": 100,
+            },
+            {"age": 5},
+        ],
+        "benunit": {
+            "would_claim_uc": True,
+            "claims_all_entitled_benefits": True,
+            "uc_housing_costs_element": 0,
+            "uc_deduction_rate": 0,
+        },
+        "household": {
+            "region": "SCOTLAND",
+            "country": "SCOTLAND",
+            "council_tax": 1800,
+            "savings": 0,
+        },
+    }
+    sim = simulate([family], 2026, universal_credit=[payment])
+    assert sim.calculate("council_tax_reduction_working_age_unearned_income", 2026)[
+        0
+    ] == pytest.approx(income, abs=0.01)

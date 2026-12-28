@@ -56,12 +56,10 @@ class council_tax_reduction_working_age_unearned_income(Variable):
         "reg 39. Qualifying workers without the extra earnings disregard get "
         "up to the same amount disregarded from Working Tax Credit in Wales "
         "and, from April 2022, Scotland. "
-        "Student income counts for a Scottish applicant with Universal "
-        "Credit, for whom the scheme works it out as Universal Credit does "
-        "(uc_student_income; SSI 2021/249 regs 59 to 62), except that it does "
-        "not name a doctoral loan, which the model counts. That includes an "
-        "applicant whose award student income alone ends "
-        "(student_income_ends_uc_award). The model counts "
+        "Scotland uses UC student income while an award remains. From "
+        "April 2022, if student income alone ends the award, the weekly "
+        "disregard applies instead (SSI 2021/249 reg 62). Both routes can "
+        "include doctoral loans not named by regs 59 and 60. The model counts "
         "no student income for other applicants without Universal Credit, in "
         "Scotland or Wales, so their reduction can be too high. For a Welsh "
         "applicant with Universal Credit it is in the Secretary of State's "
@@ -252,15 +250,31 @@ class council_tax_reduction_working_age_unearned_income(Variable):
             benunit.sum(allowance * members),
             benunit.sum(allowance_after_disregard * members),
         )
-        # Reg 57(1)(f) counts student income. With an award of Universal
-        # Credit, regs 59 to 62 give the same amount as UC Regs 2013 regs 68
-        # to 71, after the same £110 for each assessment period. The exception
-        # is a doctoral loan, which regs 59 and 60 do not name and
-        # uc_student_income includes.
+        # The UC route retains student income when it ends the award.
+        # That routing decision is not an award for reg 62 step 4.
+        counted = person("uc_student_income", period)
+        scheme = parameters(
+            period
+        ).gov.local_authorities.scotland.council_tax_reduction.working_age
+        if scheme.in_effect:
+            ended = benunit("student_income_ends_uc_award", period)
+            if ended.any():
+                # The course-year inputs give gross amounts, before UC's
+                # monthly disregard and rounding. Approximate a full year
+                # without an award by 52 weeks for each student.
+                gross = max_(
+                    0, person("student_grant_counted_for_benefits", period)
+                ) + max_(0, person("student_loan_counted_for_benefits", period))
+                weekly_route = max_(
+                    0, gross - WEEKS_IN_YEAR * scheme.student_income_disregard
+                )
+                counted = where(
+                    benunit.project(ended) & (counted > 0), weekly_route, counted
+                )
         student_income = where(
             is_scotland_scheme(benunit.household("country", period))
             & benunit("council_tax_reduction_working_age_has_universal_credit", period),
-            add_for_members(benunit, period, ["uc_student_income"], members),
+            benunit.sum(counted * members),
             0,
         )
         return (

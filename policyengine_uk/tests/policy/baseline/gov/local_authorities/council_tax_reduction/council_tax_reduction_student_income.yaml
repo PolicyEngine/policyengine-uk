@@ -115,11 +115,9 @@
     council_tax_reduction_working_age_applicable_income: 8_746.08
     simulated_council_tax_reduction_benunit: 1_800
 
-- name: Scotland still counts student income that ends the award
-  # £13,320 - 12 x £110 = £12,000, over the £8,746.08 maximum amount, so there is
-  # no award. Income £12,000 less the applicable amount of £10,680.80 is
-  # £1,319.20. Reduction: £1,800 - 20% x £1,319.20 = £1,536.16. Leaving the
-  # student income out would give £1,800.
+- name: Scotland applies the weekly disregard when student income ends the award
+  # No UC remains. Reg 62 step 4 leaves £13,320 - 52 x £27.50 = £11,890.
+  # £1,800 - 20% x (£11,890 - £10,680.80) = £1,558.16.
   period: 2026
   absolute_error_margin: 0.01
   input:
@@ -148,8 +146,8 @@
   output:
     universal_credit: 0
     council_tax_reduction_working_age_has_universal_credit: true
-    council_tax_reduction_working_age_applicable_income: 12_000
-    simulated_council_tax_reduction_benunit: 1_536.16
+    council_tax_reduction_working_age_applicable_income: 11_890
+    simulated_council_tax_reduction_benunit: 1_558.16
 
 - name: Wales still counts student income that ends the award
   # Income £12,000 less the maximum amount of £8,746.08 is £3,253.92. Reduction:
