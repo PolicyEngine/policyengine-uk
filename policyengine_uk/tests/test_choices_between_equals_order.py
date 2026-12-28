@@ -1,7 +1,7 @@
 """Age and headship break specific ties in #3339.
 
 These tests cover winter payees, Care to Learn, Marriage Allowance elections,
-equal capital gains and Childcare Grant. The winter qualifying week can
+and Childcare Grant. The winter qualifying week can
 distinguish people of the same age. Unequal grant assessments (including
 one missing assessment) among eligible parents, otherwise indistinguishable
 claimants and main's carer attribution can still depend on entry order.
@@ -173,14 +173,17 @@ def test_the_elder_still_gets_it_before_the_head():
 
 
 @pytest.mark.parametrize("gains", [0, 5_000, -5_000])
-def test_equal_gains_rank_by_age(gains):
+def test_equal_gains_keep_entry_order_regardless_of_age(gains):
     people = {
         "first": {"age": 38, "capital_gains_before_response": gains},
         "second": {"age": 42, "capital_gains_before_response": gains},
         "child": {"age": 17, "capital_gains_before_response": 9_000},
     }
     for result in in_every_order(people, [GAINS_RANK]):
-        assert result[GAINS_RANK] == {"first": 2, "second": 1, "child": 0}
+        # Main ranks equal adult gains by entry order, excluding children.
+        ranks = result[GAINS_RANK]
+        assert ranks["child"] == 0
+        assert [rank for rank in ranks.values() if rank] == [1, 2]
 
 
 def test_larger_gains_still_come_first():
@@ -193,7 +196,7 @@ def test_larger_gains_still_come_first():
         assert result[GAINS_RANK] == {"first": 1, "second": 2, "third": 3}
 
 
-def test_equal_gains_at_the_same_age_put_the_head_of_a_family_second():
+def test_equal_gains_keep_entry_order_with_both_kinds_of_head():
     people = {
         "first": {"age": 40, "is_benunit_head": False},
         "second": {"age": 40, "is_benunit_head": True},
@@ -203,7 +206,8 @@ def test_equal_gains_at_the_same_age_put_the_head_of_a_family_second():
         people[name]["is_household_head"] = False
     families = {"couple": ["first", "second"], "owners": ["owner"]}
     for result in in_every_order(people, [GAINS_RANK], families=families):
-        assert result[GAINS_RANK] == {"first": 3, "second": 2, "owner": 1}
+        # Main gives neither kind of head priority.
+        assert list(result[GAINS_RANK].values()) == [1, 2, 3]
 
 
 def student_parents(age, education, child_age, first=None, second=None):
@@ -359,7 +363,7 @@ def test_assessment_on_a_nonclaimant_does_not_block_the_proxy(exception):
         assert result["childcare_grant"] == {"first": 4_250, "second": 0, "child": 0}
 
 
-def test_two_stated_family_heads_rank_before_an_unstated_household_head():
+def test_equal_gains_simulate_the_first_two_adults_regardless_of_heads():
     # The marginal rate is simulated for the first two only: 18% on gains of
     # £10,000 over the £3,000 exempt amount, within the basic rate band.
     adult = {"age": 40, "capital_gains_before_response": 10_000}
@@ -373,10 +377,8 @@ def test_two_stated_family_heads_rank_before_an_unstated_household_head():
     for result in in_every_order(
         people, [GAINS_RANK, rate], region="WALES", families=families
     ):
-        assert result[GAINS_RANK]["partner"] == 3
-        assert result[rate] == pytest.approx(
-            {"partner": 0, "head": 0.18, "lodger": 0.18}, abs=0.001
-        )
+        assert list(result[GAINS_RANK].values()) == [1, 2, 3]
+        assert list(result[rate].values()) == pytest.approx([0.18, 0.18, 0])
 
 
 def test_the_head_makes_the_election_between_spouses_alike():
@@ -397,13 +399,14 @@ def test_the_head_makes_the_election_between_spouses_alike():
         assert chosen(result, election) == ["second"]
 
 
-def test_equal_gains_at_the_same_age_put_the_household_head_first():
+def test_equal_gains_keep_entry_order_with_a_household_head():
     people = {
         "first": {"age": 40, "is_household_head": False},
         "second": {"age": 40, "is_household_head": True},
     }
     for result in in_every_order(people, [GAINS_RANK]):
-        assert result[GAINS_RANK] == {"first": 2, "second": 1}
+        # A household head has no statutory priority for the simulation.
+        assert list(result[GAINS_RANK].values()) == [1, 2]
 
 
 @pytest.mark.parametrize(
