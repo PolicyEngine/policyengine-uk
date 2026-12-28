@@ -82,6 +82,14 @@ class Microsimulation(CoreMicrosimulation, Simulation):
                 stacklevel=2,
             )
             use_weights = False
+        if self.tracer.stack and not use_weights:
+            # A formula reads the variable, and gets the plain array that core's
+            # method would give. Calling that method for each nested read would
+            # take a deep calculation past the number of nested function calls
+            # that Python allows.
+            return Simulation.calculate(
+                self, variable_name, period, map_to, decode_enums=bool(decode_enums)
+            )
         return super().calculate(
             variable_name,
             period,
