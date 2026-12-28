@@ -16,11 +16,17 @@ from policyengine_uk.utils.supplied_inputs import is_supplied_input, supplied_by
 
 YOUNGEST_PARENT = 15
 OLDEST_PARENT = 50
+# A grown member of the parents' family who isn't flagged as a parent is taken for
+# a brother or sister up to this many years older than the student. From here on
+# it is likelier the student's parent, with the grandparents.
+OLDEST_SIBLING = 20
 
 
 def _adults_and_others(person, period, claimant):
-    """Each family's youngest claimant or partner and its eldest other member,
-    by age. Where the roles are entered, no age can cast doubt on them."""
+    """Each family's youngest claimant or partner, and the eldest other member who
+    may be the student's parent instead, by age. A likely brother or sister counts
+    as five years younger, so that one limit of 15 years serves for all. Where the
+    roles are entered, no age can cast doubt on them."""
     age = person("age", period)
     family = person.benunit
     eldest = family.max(np.where(claimant, age, 0))
@@ -32,10 +38,27 @@ def _adults_and_others(person, period, claimant):
     flagged = person("is_parent", period)
     mixed = family.any(claimant & flagged) & family.any(claimant & ~flagged)
     unclear = mixed & (eldest - youngest >= 16)
-    return np.where(unclear, 0, youngest), family.max(np.where(claimant, 0, age))
+    grown_child = ~flagged & (youngest - age >= YOUNGEST_PARENT)
+    doubt = age - grown_child * (OLDEST_SIBLING - YOUNGEST_PARENT)
+    return np.where(unclear, 0, youngest), family.max(np.where(claimant, 0, doubt))
 
 
-def is_child_in_own_family(person, period):
+def has_unmarried_partner(person, period, independent_age):
+    """Whether a person under 25 lives in a couple that is entered as not married.
+
+    By law only a student of 25 or over has a partner without marriage or civil
+    partnership (Sch 4 para 1(1)(i)). Without an entry every couple is married.
+    """
+    family = person.benunit
+    return (
+        person("is_claimant_or_partner", period)
+        & family("is_couple", period)
+        & ~family("is_married", period)
+        & (person("age", period) < independent_age)
+    )
+
+
+def is_child_in_own_family(person, period, independent_age):
     """Whether the person is listed in the family of their own parents."""
     age = person("age", period)
     family = person.benunit
@@ -44,7 +67,18 @@ def is_child_in_own_family(person, period):
     if is_supplied_input(person, "is_claimant_or_partner", period, claimant):
         return child
     youngest, other = _adults_and_others(person, period, claimant)
-    child &= (youngest >= age + YOUNGEST_PARENT) & (other < age + YOUNGEST_PARENT)
+    eldest = family.max(np.where(claimant, age, 0))
+    # Two adults less than 15 years apart are a couple, so the younger may be a
+    # step-parent of any age.
+    parent = np.where(eldest - youngest < YOUNGEST_PARENT, eldest, youngest)
+    child &= (parent >= age + YOUNGEST_PARENT) & (other < age + YOUNGEST_PARENT)
+    # Two adults entered as not married, the elder at least 15 years older, are a
+    # lone parent and a grown child, whom is_claimant_or_partner reads as a couple.
+    child |= (
+        has_unmarried_partner(person, period, independent_age)
+        & ~person("is_parent", period)
+        & (eldest >= age + YOUNGEST_PARENT)
+    )
     return child | is_parent_in_grandparents_family(person, period)
 
 
