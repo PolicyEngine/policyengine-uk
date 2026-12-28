@@ -42,9 +42,9 @@
     LHA_eligible: false
 
 - name: The LHA doesn't apply to an owner-occupier of a caravan, who gets no Housing Benefit
-  # Housing Benefit can meet an owner's site payments and mooring charges
-  # (reg 12(1)(f) and (g)). The model doesn't cover them: an owner-occupier
-  # doesn't rent, so it pays no Housing Benefit.
+  # Owning the caravan alone does not establish a qualifying site or
+  # mooring payment. No qualifying payment-type input is supplied here,
+  # so this ordinary owner still gets no Housing Benefit.
   period: 2025
   input:
     age: 70
