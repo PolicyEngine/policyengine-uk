@@ -98,6 +98,7 @@ from policyengine_uk.utils.dated_reforms import (
 from policyengine_uk.utils.parameters import (
     add_removed_parameter_aliases,
     backdate_parameters,
+    check_reform_names_no_removed_parameter,
     convert_to_fiscal_year_parameters,
 )
 
@@ -310,10 +311,22 @@ class CountryTaxBenefitSystem(TaxBenefitSystem):
         check_reclaim_situation(situation, default_period)
         return situation
 
+    def apply_reform_set(self, reform) -> None:
+        """Apply a reform, unless it names a removed parameter."""
+        check_reform_names_no_removed_parameter(reform)
+        super().apply_reform_set(reform)
+
+    def modify_parameters(self, modifier_function):
+        """Change the parameters, unless a dictionary names a removed one."""
+        check_reform_names_no_removed_parameter(modifier_function)
+        return super().modify_parameters(modifier_function)
+
     def neutralize_variable(self, variable_name: str) -> None:
-        super().neutralize_variable(variable_name)
-        for part in self.variable_parts.get(variable_name, ()):
-            super().neutralize_variable(part)
+        for name in (variable_name, *self.variable_parts.get(variable_name, ())):
+            neutralized = self.variables.get(name)
+            super().neutralize_variable(name)
+            # Core's copy keeps no link to the variable it was made from.
+            self.variables[name].baseline_variable = neutralized
 
     def reset_parameter_caches(self):
         """Clear dated views through their Core owners, retaining the tree."""

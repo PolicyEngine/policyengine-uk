@@ -1,5 +1,8 @@
 description: Increase in percentage rates for non-primary residence purchases.
 values:
+  # The supplement began on 1 April 2016. Without this zero the model would carry
+  # the first rate back to 2015-16.
+  2015-04-01: 0
   2016-04-01: 0.03
   2019-01-25: 0.04
   2022-12-16: 0.06
@@ -20,3 +23,5 @@ metadata:
   reference:
     - title: Land and Buildings Transaction Tax (Scotland) Act 2013 Schedule 2A(4)(2)
       href: https://www.legislation.gov.uk/asp/2013/11/schedule/2A/part/3/crossheading/additional-amount/2022-12-16
+    - title: Land and Buildings Transaction Tax (Amendment) (Scotland) Act 2016 (asp 11)
+      href: https://www.legislation.gov.uk/asp/2016/11/contents/enacted

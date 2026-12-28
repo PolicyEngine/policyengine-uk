@@ -10,14 +10,17 @@ from concurrent.futures import ThreadPoolExecutor
 import copy
 import datetime
 import enum
+import functools
 from pathlib import Path, PurePath
 import json
 import os
 import pickle
 import shutil
+import sys
 import threading
 import types
 import warnings
+import weakref
 from tempfile import TemporaryDirectory
 from unittest.mock import Mock
 from importlib import metadata
@@ -177,8 +180,6 @@ def test_prepared_matches_fresh_ordinary_parameter(tmp_path):
     scenario = Scenario(parameter_changes={VAT: 0.22})
     fresh = Simulation(dataset=path, scenario=scenario)
     expected = snapshot(fresh)
-    # Keep the lookup inside the body: an absent API is a legitimate feature
-    # TDD failure, not a collection/import failure or a financial regression.
     prepared = Simulation.prepare_baseline(dataset=path)
     reused = Simulation(dataset=path, scenario=scenario, prepared_baseline=prepared)
     assert_same_snapshot(snapshot(reused), expected)
@@ -1359,3 +1360,248 @@ def test_a_simulation_that_cannot_be_copied_is_refused(tmp_path):
     path = local_data(tmp_path / "families.h5")
     with pytest.raises(ValueError, match="cannot be copied"):
         LockHolder.prepare_baseline(dataset=path)
+
+
+class AllowanceInASlot(Simulation):
+    """One slot refers to a parameter of its system, one to its inner baseline."""
+
+    __slots__ = ("allowance", "inner", "kept")
+
+    def __init__(self, *args, **kwargs):
+        super().__init__(*args, **kwargs)
+        system = self.tax_benefit_system
+        self.allowance = system.parameters.get_child(PERSONAL_ALLOWANCE)
+        self.inner = self.baseline
+        rates = system.parameters.gov.hmrc.income_tax.rates.uk
+        self.kept = {
+            "tree": system.parameters,
+            "values": [self.allowance.values_list],
+            "bracket": rates.brackets[1],
+            "variable": system.variables["income_tax"],
+            "entity": system.person_entity,
+            "holder": self.person.get_holder("age"),
+        }
+
+
+def test_a_slot_that_holds_a_parameter_changes_its_own_baseline(tmp_path):
+    """A parent earning £30,000, whose baseline's saved allowance becomes £10,000.
+
+    20% of (30,000 - 10,000) = £4,000, however the baseline was made. The next
+    consumer still has current law's 20% of (30,000 - 12,570) = £3,486.
+    """
+    path = local_data(tmp_path / "slot.h5", families=[(30_000, False)])
+    prepared = AllowanceInASlot.prepare_baseline(dataset=path)
+
+    def baseline(token):
+        return AllowanceInASlot(
+            dataset=path, scenario=LOWER_ALLOWANCE, prepared_baseline=token
+        ).baseline
+
+    for token in (None, prepared):
+        world = baseline(token)
+        # An update gives the parameter a new list.
+        assert world.kept["values"][0] is world.allowance.values_list
+        world.allowance.update(period="year:2026:1", value=10_000)
+        world.tax_benefit_system.reset_parameter_caches()
+        world.drop_computed_arrays()
+        assert values(world, "income_tax", 2026) == pytest.approx(4_000)
+
+        system, kept = world.tax_benefit_system, world.kept
+        rates = system.parameters.gov.hmrc.income_tax.rates.uk
+        assert world.inner is world.baseline
+        assert kept["tree"] is system.parameters
+        assert kept["bracket"] is rates.brackets[1]
+        assert kept["variable"] is system.variables["income_tax"]
+        assert kept["entity"].get_variable("age") is system.variables["age"]
+        assert kept["holder"] is world.person.get_holder("age")
+    assert values(baseline(prepared), "income_tax", 2026) == pytest.approx(3_486)
+
+
+def test_a_changed_bracket_history_stays_in_its_consumer(tmp_path):
+    """The thresholds a scale was loaded with settle which of two equal ones applies.
+
+    With the higher rate's threshold at zero, all taxable income pays it: 40% of
+    (30,000 - 12,570) = £6,972. A baseline whose basic rate was loaded with a
+    threshold of £50,000 takes the basic rate instead: £3,486.
+    """
+    path = local_data(tmp_path / "brackets.h5", families=[(30_000, False)])
+    prepared = Simulation.prepare_baseline(dataset=path)
+
+    def tax(*, change):
+        world = Simulation(
+            dataset=path, scenario=LOWER_ALLOWANCE, prepared_baseline=prepared
+        ).baseline
+        system = world.tax_benefit_system
+        basic, higher = system.parameters.gov.hmrc.income_tax.rates.uk.brackets[:2]
+        if change:
+            history = basic.loaded_values["threshold"]
+            history.update(dict.fromkeys(history, 50_000))
+        higher.threshold.update(period="year:2026:1", value=0)
+        system.reset_parameter_caches()
+        world.drop_computed_arrays()
+        return values(world, "income_tax", 2026)
+
+    assert tax(change=True) == pytest.approx(3_486)
+    assert tax(change=False) == pytest.approx(6_972)
+
+
+def test_a_token_is_held_until_the_microsimulation_is_built(tmp_path, monkeypatch):
+    """Its missing take-up warning comes last, and is still part of building it."""
+    path = local_data(tmp_path / "held.h5")
+    prepared = Microsimulation.prepare_baseline(dataset=path)
+
+    def consume(**options):
+        return Microsimulation(
+            dataset=path,
+            scenario=LOWER_ALLOWANCE,
+            prepared_baseline=prepared,
+            **options,
+        )
+
+    refused, places = [], []
+
+    def use_it_elsewhere(message, category, filename, *_):
+        if "take-up defaults" in str(message):
+            places.append(filename)
+            with ThreadPoolExecutor(1) as pool:
+                refused.append(
+                    pool.submit(consume, warn_on_missing_takeup_inputs=False)
+                )
+
+    with warnings.catch_warnings():
+        warnings.simplefilter("always")
+        monkeypatch.setattr(warnings, "showwarning", use_it_elsewhere)
+        consume()
+    assert [str(each.exception())[:60] for each in refused] == [
+        "Cannot use a prepared baseline: another thread is using it n"
+    ]
+    # The warning names the line that asked for the simulation.
+    assert places == [__file__]
+    consume(warn_on_missing_takeup_inputs=False)
+
+
+def held_by(kind, simulation):
+    allowance = simulation.tax_benefit_system.parameters.get_child(PERSONAL_ALLOWANCE)
+    variable = simulation.tax_benefit_system.variables["household_net_income"]
+    seen = []
+    return {
+        "function": lambda: allowance,
+        "function's own list": lambda: seen,
+        "function's variable": lambda: variable,
+        "function's default": lambda parameter=allowance: parameter,
+        "function in a partial": functools.partial(lambda: simulation),
+        "weak reference": weakref.ref(simulation),
+        "list's method": seen.append,
+        "dated view": simulation.tax_benefit_system.parameters("2026-01-01").gov,
+    }[kind]
+
+
+class Holder(Simulation):
+    kind = None
+
+    def __init__(self, *args, **kwargs):
+        super().__init__(*args, **kwargs)
+        self.held = held_by(self.kind, self)
+
+
+@pytest.mark.parametrize(
+    "kind",
+    [
+        "function",
+        "function's own list",
+        "function's variable",
+        "function's default",
+        "function in a partial",
+        "weak reference",
+        "list's method",
+        "dated view",
+    ],
+)
+def test_what_a_copy_cannot_make_its_own_is_refused(tmp_path, monkeypatch, kind):
+    """Python copies these by name, so a copy's would act on the original."""
+    path = local_data(tmp_path / "held.h5", families=[(30_000, False)])
+    monkeypatch.setattr(Holder, "kind", kind)
+    with pytest.raises(ValueError, match="cannot be copied"):
+        Holder.prepare_baseline(dataset=path)
+
+
+def test_what_a_copy_can_make_its_own_is_kept(tmp_path, monkeypatch):
+    path = local_data(tmp_path / "method.h5", families=[(30_000, False)])
+
+    def held(kind, simulation):
+        system = simulation.tax_benefit_system
+        allowance = system.parameters.get_child(PERSONAL_ALLOWANCE)
+        return [allowance.update, functools.partial(simulation.calculate), len, values]
+
+    monkeypatch.setattr(sys.modules[__name__], "held_by", held)
+    prepared = Holder.prepare_baseline(dataset=path)
+    world = Holder(
+        dataset=path, scenario=LOWER_ALLOWANCE, prepared_baseline=prepared
+    ).baseline
+    update, calculate, *_ = world.held
+    update(period="year:2026:1", value=10_000)
+    world.tax_benefit_system.reset_parameter_caches()
+    world.drop_computed_arrays()
+    assert np.asarray(calculate("income_tax", 2026)) == pytest.approx(4_000)
+
+
+class FormulaOverAllowance(Simulation):
+    """Its own variable's formula reads the allowance that the simulation saved."""
+
+    def __init__(self, *args, **kwargs):
+        super().__init__(*args, **kwargs)
+        allowance = self.tax_benefit_system.parameters.get_child(PERSONAL_ALLOWANCE)
+
+        class basic_rate_tax(Variable):
+            value_type = float
+            entity = Person
+            definition_period = YEAR
+            label = "basic rate tax"
+
+            def formula(person, period, parameters):
+                taxable = person("employment_income", period) - allowance(period.start)
+                return 0.2 * np.maximum(taxable, 0)
+
+        self.tax_benefit_system.add_variable(basic_rate_tax)
+
+
+class BranchKeeper(Simulation):
+    def __init__(self, *args, **kwargs):
+        super().__init__(*args, **kwargs)
+        self.get_branch("raise")
+
+
+@pytest.mark.parametrize(
+    "cls, reason",
+    [
+        (FormulaOverAllowance, "a function that refers to a Parameter"),
+        (BranchKeeper, "branches .raise."),
+    ],
+)
+def test_a_formula_or_branch_that_a_copy_would_lose_is_refused(tmp_path, cls, reason):
+    """A copy's formula would read the original's allowance; its branch would go."""
+    path = local_data(tmp_path / "own.h5", families=[(30_000, False)])
+    with pytest.raises(ValueError, match=reason):
+        cls.prepare_baseline(dataset=path)
+
+
+class RaisedWages(Simulation):
+    """Its constructor gives its own wages for 2026."""
+
+    def __init__(self, *args, **kwargs):
+        super().__init__(*args, **kwargs)
+        self.set_input("employment_income_before_lsr", 2026, np.array([50_000.0]))
+
+
+def test_a_subclass_may_set_an_input_in_its_constructor(tmp_path):
+    """Income tax is 20% of (50,000 - 12,570) = £7,486, however the baseline is made."""
+    path = local_data(tmp_path / "raised.h5", families=[(30_000, False)])
+    prepared = RaisedWages.prepare_baseline(dataset=path)
+    for token in (None, prepared, prepared):
+        baseline = RaisedWages(
+            dataset=path, scenario=LOWER_ALLOWANCE, prepared_baseline=token
+        ).baseline
+        assert values(baseline, "income_tax", 2026) == pytest.approx(7_486)
+        # The next consumer still has the wages that the constructor set.
+        baseline.set_input("employment_income_before_lsr", 2026, np.zeros(1))
+        assert values(baseline, "income_tax", 2026) == pytest.approx(0)

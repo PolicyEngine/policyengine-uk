@@ -1,0 +1,22 @@
+description: In Great Britain, a person entitled to any of these benefits is not entitled to Attendance Allowance.
+metadata:
+  economy: false
+  label: Attendance Allowance excluding benefits
+  period: year
+  unit: list
+  propagate_metadata_to_children: true
+  reference:
+    - title: Social Security Contributions and Benefits Act 1992 s. 64(1A)
+      href: https://www.legislation.gov.uk/ukpga/1992/4/section/64
+values:
+  # S. 64(1A) names the whole of personal independence payment and Adult
+  # Disability Payment, but only the care component of disability living
+  # allowance (and of Scottish Adult Disability Living Allowance, which DLA
+  # stands for in the model). Adult Disability Payment joined the list on 21
+  # March 2022. The model pays none of it before 2022-23, so one list serves
+  # every year. The model has no Pension Age Disability Payment: Attendance
+  # Allowance stands for it.
+  2013-04-08:
+    - pip
+    - adult_disability_payment
+    - dla_sc

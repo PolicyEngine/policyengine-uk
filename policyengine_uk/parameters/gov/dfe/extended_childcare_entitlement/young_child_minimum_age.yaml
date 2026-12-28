@@ -2,6 +2,8 @@ description: The Department for Education limits the extended childcare entitlem
 metadata:
   unit: year
   period: year
+  # Read once for each school term, so the 1 September change keeps its date.
+  preserve_calendar_dates: true
   label: Extended childcare entitlement young child minimum age
   reference:
     - title: The Childcare (Free of Charge for Working Parents) (England) Regulations 2016, regulation 3(1)(a)

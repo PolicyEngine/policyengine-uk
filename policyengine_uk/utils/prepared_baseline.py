@@ -4,18 +4,25 @@ from __future__ import annotations
 
 import copy
 from dataclasses import dataclass, fields, replace
+import datetime
+import enum
 import functools
+import gc
 import hashlib
 from importlib import metadata, util
 import os
-from pathlib import Path
+from pathlib import Path, PurePath
 import threading
 import types
 from typing import TYPE_CHECKING
+import weakref
 
 import h5py
+import numpy as np
+from policyengine_core.entities import Entity, Role
 from policyengine_core.enums import Enum
-from policyengine_core.parameters import ParameterNode
+from policyengine_core.parameters import ParameterNode, ParameterNodeAtInstant
+from policyengine_core.periods import Instant, Period
 from policyengine_core.variables import Variable
 
 if TYPE_CHECKING:
@@ -307,11 +314,15 @@ def _require_canonical(simulation, baseline_class) -> None:
     if (
         getattr(simulation, "_calculations_in_flight", 0)
         or getattr(simulation, "_construction_reform_state", None) is not None
-        or getattr(simulation, "_external_input_change_pending", False)
         or getattr(simulation, "memory_config", None) is not None
         or getattr(simulation, "_data_storage_dir", None) is not None
     ):
         raise _invalid("the prepared simulation has unsupported pending or disk state")
+    if simulation.branches:
+        # Core's clone starts without them, so a consumer would make them anew.
+        raise _invalid(
+            f"the prepared simulation has branches ({', '.join(simulation.branches)})"
+        )
 
 
 def prepare_current_law_baseline(
@@ -336,11 +347,14 @@ def prepare_current_law_baseline(
     # Own what the loaded system shares with the process, such as parameter
     # values that are lists, before anyone can change it.
     try:
-        simulation = _independent_copy(simulation)
+        memo = {}
+        copied = _independent_copy(simulation, memo)
+        _require_own_parts(copied, memo)
     except (TypeError, copy.Error) as error:
         raise _invalid(
             f"the simulation holds something that cannot be copied ({error})"
         ) from error
+    simulation = copied
     names = tuple(
         sorted(
             {
@@ -395,75 +409,30 @@ def _shared_code(simulation) -> dict:
     return state
 
 
-_CONTAINERS = (list, tuple, dict, set)
-
-
-def _own_containers(values: dict, memo) -> None:
-    """Replace each container among a dict's values with a copy of its own."""
-    for name, value in values.items():
-        if isinstance(value, _CONTAINERS):
-            values[name] = copy.deepcopy(value, memo)
-
-
-def _own_parameters(tree, memo):
-    """A clone of a parameter tree that also owns its nested values.
-
-    Core's clone copies every node and dated value, and shares what a metadata
-    entry or a value holds, such as a list of variable names.
-    """
-    if id(tree) not in memo:
-        clone = tree.clone()
-        _own_parameter_contents(clone, memo)
-        memo[id(tree)] = clone
-    return memo[id(tree)]
-
-
-def _own_parameter_contents(tree, memo) -> None:
-    pending = [tree]
-    while pending:
-        # Read the instance's own attributes: a compatibility alias forwards
-        # these names to its target, which this walk meets by itself.
-        own = vars(pending.pop())
-        _own_containers(own.get("metadata") or {}, memo)
-        for point in own.get("values_list") or ():
-            _own_containers(point.metadata, memo)
-            if isinstance(point.value, _CONTAINERS):
-                point.value = copy.deepcopy(point.value, memo)
-        pending.extend((own.get("children") or {}).values())
-        pending.extend(own.get("brackets") or ())
-
-
-def _own_variable(variable, memo) -> None:
-    """Give a cloned variable its own adds, subtracts, metadata and the rest."""
-    own = vars(variable)
-    for name, value in own.items():
-        # Core's clone already gave the variable its own formula index, and the
-        # formulas in it are functions.
-        if name != "formulas" and isinstance(value, _CONTAINERS):
-            own[name] = copy.deepcopy(value, memo)
-    replaced = variable.baseline_variable
-    if isinstance(replaced, Variable):
-        if id(replaced) not in memo:
-            memo[id(replaced)] = replaced.clone()
-            _own_variable(memo[id(replaced)], memo)
-        variable.baseline_variable = memo[id(replaced)]
-
-
-def _own_system(source, clone, memo) -> None:
-    """Detach what ``TaxBenefitSystem.clone`` shares with the system it copies."""
-    memo[id(source)] = clone
-    _own_parameter_contents(clone.parameters, memo)
-    for variable in clone.variables.values():
-        _own_variable(variable, memo)
-    own = vars(clone)
-    for name, value in own.items():
-        if value is not vars(source).get(name):
-            continue
-        own[name] = (
-            _own_parameters(value, memo)
-            if isinstance(value, ParameterNode)
-            else copy.deepcopy(value, memo)
-        )
+# What two simulations may share: the model's code, values that cannot change,
+# and the entities that variables name, with their roles.
+_SHARED = (
+    type(None),
+    str,
+    int,
+    float,
+    bytes,
+    type,
+    types.FunctionType,
+    types.BuiltinFunctionType,
+    types.ModuleType,
+    np.dtype,
+    np.generic,
+    datetime.date,
+    enum.Enum,
+    Instant,
+    Period,
+    PurePath,
+    Entity,
+    Role,
+)
+_PLAIN = frozenset({type(None), bool, int, float, str})
+_REFERRING_CODE = (types.FunctionType, types.BuiltinFunctionType)
 
 
 def _slots(cls):
@@ -476,75 +445,154 @@ def _slots(cls):
                 yield value
 
 
-def _detached_clone(source, memo):
-    clone = source.clone(clone_tax_benefit_system=True, trace=source.trace)
-    memo[id(source)] = clone
-    # What an attribute of the caller's own refers to must stay a part of the
-    # copy, not become a second copy of that part.
-    for name, population in clone.populations.items():
-        original = source.populations[name]
-        memo[id(original)] = population
-        for variable_name, holder in population._holders.items():
-            if variable_name in original._holders:
-                memo[id(original._holders[variable_name])] = holder
-    _own_system(source.tax_benefit_system, clone.tax_benefit_system, memo)
-    for name, variable in source.tax_benefit_system.variables.items():
-        memo[id(variable)] = clone.tax_benefit_system.variables[name]
-    # Core's clone copies the instance dictionary only.
-    for slot in _slots(type(source)):
-        try:
-            value = slot.__get__(source, type(source))
-        except AttributeError:
+def _keep_entity(source, clone, memo) -> None:
+    """A copy's roles are the model's own; its entities, its system's."""
+    memo.setdefault(id(source), clone)
+    for role in (source, *getattr(source, "roles", ())):
+        if isinstance(role, Role):
+            for each in (role, *(role.subroles or ())):
+                memo[id(each)] = each
+
+
+def _match(source, clone, memo) -> list:
+    """Enter each part of ``source`` in ``memo``, with the same part of its clone.
+
+    ``clone`` is what Core's own ``clone`` made. With every pair in one memo, a
+    reference to any part of the source, wherever it is kept, is copied as a
+    reference to that part of the clone. Returns the places in the clone that
+    still hold the source's own part, as (owner, key or slot, part).
+    """
+    places, pending, slots = [], [(source, clone)], {}
+    while pending:
+        before, after = pending.pop()
+        kind = type(before)
+        if id(before) in memo or kind is not type(after):
             continue
-        slot.__set__(clone, copy.deepcopy(value, memo))
-    # Core owns holder-array, input-key, invalidation and store-history
-    # copying; UK clone additionally preserves its model-input and CGT/ISA
-    # provenance records. Detach whatever else native clone shares, such as
-    # the dataset, only on this API's fresh clone.
-    own = vars(clone)
-    # A list on the class, until a simulation has one of its own.
-    own.setdefault("calculated_periods", copy.copy(clone.calculated_periods))
-    for name, value in own.items():
-        if name != "_current_law" and value is vars(source).get(name):
-            own[name] = copy.deepcopy(value, memo)
-    # Native clone gives this record its own index, over the same arrays.
-    if own.get("_model_values"):
-        own["_model_values"] = {
-            key: array.copy() for key, array in own["_model_values"].items()
-        }
-    for name, population in clone.populations.items():
-        original = source.populations[name]
-        population.ids = copy.deepcopy(original.ids, memo)
-        for attribute in (
-            "_members_entity_id",
-            "_members_role",
-            "_members_position",
-            "_ordered_members_map",
-        ):
-            if hasattr(original, attribute):
-                # Roles are canonical entity objects. Copy the array index,
-                # retaining those identities, rather than deep-copying roles.
-                value = getattr(original, attribute)
-                if id(value) not in memo:
-                    memo[id(value)] = copy.copy(value)
-                setattr(population, attribute, memo[id(value)])
-        # Core clones the system's variables, while existing holders can
-        # still point at the old variable object. Keep metadata edits local.
-        for variable_name, holder in population._holders.items():
-            holder.variable = clone.tax_benefit_system.get_variable(variable_name)
-    return clone
+        memo[id(before)] = after
+        held = []
+        if isinstance(before, dict):
+            held.append((after, before, after))
+        elif isinstance(before, list) and len(before) == len(after):
+            held.append((after, dict(enumerate(before)), dict(enumerate(after))))
+        if hasattr(before, "__dict__"):
+            held.append((vars(after), vars(before), vars(after)))
+        for owner, parts, twins in held:
+            for key, part in parts.items():
+                # Most parts are plain values: this test alone is the quickest.
+                if type(part) in _PLAIN or key not in twins:
+                    continue
+                twin = twins[key]
+                if isinstance(part, (Entity, Role)):
+                    _keep_entity(part, twin, memo)
+                elif isinstance(part, _SHARED):
+                    continue
+                elif twin is part:
+                    places.append((owner, key, part))
+                elif not isinstance(part, (tuple, frozenset, types.MethodType)):
+                    pending.append((part, twin))
+        # Core's clone copies the instance dictionary only.
+        if kind not in slots:
+            slots[kind] = tuple(_slots(kind))
+        for slot in slots[kind]:
+            try:
+                places.append((after, slot, slot.__get__(before, kind)))
+            except AttributeError:
+                continue
+    return places
 
 
-def _independent_copy(source):
+def _independent_copy(source, memo=None):
     """Copy a baseline and its inner current-law copy, sharing nothing mutable.
 
     One memo serves both, so what the two share with each other in the source
     they share in the copy.
     """
-    memo = {}
-    clone = _detached_clone(source, memo)
-    clone.baseline = _detached_clone(source.baseline, memo)
+    memo = {} if memo is None else memo
+    clone, clone_baseline = (
+        each.clone(clone_tax_benefit_system=True, trace=each.trace)
+        for each in (source, source.baseline)
+    )
+    clone.baseline = clone_baseline
+    for each in (clone, clone_baseline):
+        # A list on the class, until a simulation has one of its own.
+        vars(each).setdefault("calculated_periods", list(each.calculated_periods))
+    places = _match(source, clone, memo)
+    places += _match(source.baseline, clone_baseline, memo)
+    # Core's clone of a parameter tree is much faster than a deep copy, so a
+    # system's other trees are cloned before anything that may refer to them.
+    for _, _, part in places:
+        if (
+            isinstance(part, ParameterNode)
+            and part.parent is None
+            and id(part) not in memo
+        ):
+            places += _match(part, part.clone(), memo)
+    for owner, key, part in places:
+        part = copy.deepcopy(part, memo)
+        if isinstance(key, types.MemberDescriptorType):
+            key.__set__(owner, part)
+        else:
+            owner[key] = part
     return clone
+
+
+def _require_own_parts(clone, memo) -> None:
+    """Refuse a copy that can still reach the simulation it was made from.
+
+    ``copy.deepcopy`` keeps a function, a built-in method and a weak reference
+    as they are, with whatever they refer to. A dated view of the parameters is
+    copied as its values, and no longer follows them.
+    """
+    # The copy's own definitions: a function would keep to the original's.
+    current = {
+        id(variable)
+        for world in (clone, clone.baseline)
+        for variable in world.tax_benefit_system.variables.values()
+    }
+    # Core's record of what was stored when also names, weakly, the records
+    # merged into it. Without a name it merges that record again.
+    seen = {id(world._store_history) for world in (clone, clone.baseline)}
+    pending = [(clone, False)]
+    while pending:
+        part, in_code = pending.pop()
+        if isinstance(part, _REFERRING_CODE):
+            if id(part) in seen:
+                continue
+            referents = [
+                getattr(part, name, None)
+                for name in ("__closure__", "__defaults__", "__self__")
+            ]
+            for name in ("__kwdefaults__", "__dict__"):
+                referents += (getattr(part, name, None) or {}).values()
+            in_code = True
+        elif isinstance(part, _SHARED) or id(part) in seen:
+            continue
+        elif (
+            in_code
+            and isinstance(part, Variable)
+            and id(memo.get(id(part))) not in current
+        ):
+            # A formula may call the formulas of the definition it replaced, as
+            # the Universal Credit health element's does. Those are code too.
+            pending += [(formula, True) for formula in part.formulas.values()]
+            continue
+        elif isinstance(part, (tuple, frozenset, types.CellType)):
+            referents = gc.get_referents(part)
+        else:
+            kind = type(part).__name__
+            if in_code:
+                raise TypeError(f"a function that refers to a {kind}")
+            if memo.get(id(part), part) is not part:
+                raise TypeError(f"a reference to a {kind} that a copy would share")
+            if isinstance(part, ParameterNodeAtInstant):
+                raise TypeError("the parameters as read on one date")
+            referents = gc.get_referents(part)
+            if isinstance(part, weakref.ref):
+                referents.append(part())
+            elif isinstance(part, np.ndarray) and part.dtype.hasobject:
+                referents += part.ravel().tolist()
+        seen.add(id(part))
+        pending += [(referent, in_code) for referent in referents]
 
 
 def holds_prepared_baseline(construct):
