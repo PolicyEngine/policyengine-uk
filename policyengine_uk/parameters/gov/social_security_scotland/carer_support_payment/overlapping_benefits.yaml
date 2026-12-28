@@ -19,11 +19,13 @@ values:
   # widow's or widower's pension. Its other overlapping
   # benefits (unemployability supplement, the other widow's and bereavement
   # benefits, industrial death benefit, training
-  # allowance) are not listed.
+  # allowance) are not listed. Severe disablement allowance is taken before
+  # other benefits reduce it: annual amounts can't show the weeks in which it
+  # is paid, and its rate alone is more than Carer Support Payment.
   2023-11-19:
     - carer_support_payment_overlapping_state_pension
     - incapacity_benefit
-    - sda
+    - sda_pre_overlap
     - maternity_allowance
     - jsa_contrib
     - esa_contrib

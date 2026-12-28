@@ -177,6 +177,7 @@ SUPPLIED_INPUT_VARIABLES = frozenset(
         "receives_carer_support_payment",
         "receives_carers_allowance",
         "savings_credit",
+        "sda",
         "self_employment_income",
         "share_like_capital",
         "share_like_capital_with_sale_expenses",
