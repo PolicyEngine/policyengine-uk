@@ -2,12 +2,8 @@ from policyengine_uk.model_api import *
 from policyengine_uk.utils.capital_valuation import (
     exact_amount,
     round_to_penny,
-    household_capital_amounts,
-    valued_household_sources,
+    valued_capital,
     valued_person_capital,
-)
-from policyengine_uk.variables.gov.dwp.pension_credit.pension_credit_income import (
-    capital_after_class_3_exclusion,
 )
 
 
@@ -68,12 +64,7 @@ class housing_benefit_assessable_capital(Variable):
             "housing_benefit_pension_age_regulations_apply", period
         )
         p = parameters(period).gov.dwp.housing_benefit.means_test.capital
-        household = benunit.household
-        group = household.reference_entity
-        amounts = household_capital_amounts(group, period, parameters, p)
-        household_capital = household.transform_and_bubble_up(
-            valued_household_sources(group, period, p, amounts)
-        )
+        household_capital = valued_capital(benunit, period, parameters, p)
         claimant_or_partner = person("is_claimant_or_partner", period)
         person_capital = valued_person_capital(
             benunit, period, parameters, p, claimant_or_partner
