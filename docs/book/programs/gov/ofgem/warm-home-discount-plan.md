@@ -123,8 +123,11 @@ A rule on benefit receipt:
 The core group can be built from the same benefit variables plus
 Universal Credit's disabled child and limited capability for work
 assessments, whether the claimant is in work, whether there is a child
-under 5, and legacy-benefit premiums. ESA's pensioner premium and loans
-for mortgage interest have no variables yet.
+under 5, and legacy-benefit premiums. ESA's pensioner premium has no
+variable yet. `support_for_mortgage_interest_loan` gives the loan for
+mortgage interest. Enter the qualifying debt separately in
+`support_for_mortgage_interest_loan_capital`. The household’s `mortgage_debt`
+can include other property and does not populate this input.
 
 ### Phase 3: Scotland broader group
 

@@ -113,3 +113,81 @@ def test_contribution_at_first_excluded_penny(reformed, pay, pension, contributi
     assert sim.calculate("carers_allowance_weekly_earnings_above_limit", 2026)[
         0
     ] == pytest.approx(0.01)
+
+
+def carer(**inputs):
+    person = {"age": 35, "care_hours": 40, **inputs}
+    return {name: {2026: value} for name, value in person.items()}
+
+
+MATERNITY = {
+    "statutory_maternity_pay_average_weekly_earnings": 200,
+    "statutory_maternity_pay_continuous_employment": True,
+    "statutory_maternity_pay_qualifying_year": 2026,
+    "statutory_maternity_pay_earnings_related_weeks": 6,
+    "statutory_maternity_pay_later_weeks": 0,
+}
+PATERNITY = {
+    "statutory_paternity_pay_average_weekly_earnings": 200,
+    "statutory_paternity_pay_continuous_employment": True,
+    "statutory_paternity_pay_qualifying_year": 2026,
+    "statutory_paternity_pay_paid_weeks": 2,
+}
+
+
+@pytest.mark.parametrize(
+    "facts, entered, received",
+    [
+        # 90% of 200 for six weeks and for two.
+        (MATERNITY, "statutory_maternity_pay", 1_080),
+        (PATERNITY, "statutory_paternity_pay", 360),
+    ],
+    ids=["maternity", "paternity"],
+)
+def test_calculated_parental_pay_bears_the_same_contribution_as_entered(
+    facts, entered, received
+):
+    pay = {"employment_income": 13_000, "employee_pension_contributions": 4_680}
+    sim = Simulation(
+        situation=situation(
+            {
+                "facts": carer(**pay, **facts),
+                "amount": carer(**pay, **{entered: received}),
+            }
+        )
+    )
+    assert sim.calculate(f"{entered}_received", 2026) == pytest.approx([received] * 2)
+    # With maternity pay, (13,000 + 1,080 - 12,569.96) x 8% = 120.80 comes off
+    # with half the pension: (13,000 - 120.80 - 2,340) / 52 = 202.67.
+    assert sim.calculate("carers_allowance_weekly_earnings_above_limit", 2026) == (
+        pytest.approx([0, 0])
+    )
+    # 52 weeks at 86.45.
+    assert sim.calculate("carers_allowance", 2026) == pytest.approx(
+        [4_495.40] * 2, abs=0.01
+    )
+
+
+def test_an_upper_limit_below_the_threshold_leaves_no_negative_contribution():
+    scale = "gov.hmrc.national_insurance.class_1.employee_scale[2].threshold"
+    sim = Simulation(
+        situation=situation(
+            {
+                # Below the primary threshold nothing is due: 10,500 / 52 = 201.92.
+                "below": carer(employment_income=10_500),
+                # Only 2% of all pay is due: (14,400 - 288 - 3,600) / 52 = 202.15.
+                "above": carer(
+                    employment_income=14_400, employee_pension_contributions=7_200
+                ),
+                # 30,000 - 3,486 of tax - 600 = 25,914, so 498.34 a week.
+                "over": carer(employment_income=30_000),
+            }
+        ),
+        reform={scale: {"2026": 0}},
+    )
+    assert sim.calculate(
+        "carers_allowance_weekly_earnings_above_limit", 2026
+    ) == pytest.approx([0, 0, 294.34], abs=0.001)
+    assert sim.calculate("carers_allowance", 2026) == pytest.approx(
+        [4_495.40, 4_495.40, 0], abs=0.01
+    )

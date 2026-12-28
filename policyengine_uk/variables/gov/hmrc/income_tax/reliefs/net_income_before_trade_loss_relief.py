@@ -10,7 +10,10 @@ class net_income_before_trade_loss_relief(Variable):
         "The components of income left after the Step 2 reliefs the model "
         "deducts inside them (ITA 2007 s.23), before trade loss relief against "
         "general income: the income that relief can be deducted from "
-        "(s.25(4)). Includes basic income where a reform makes it taxable."
+        "(s.25(4)). Includes basic income where a reform makes it taxable. "
+        "If you override this amount for anyone, enter it for everyone for that year. "
+        "An omitted entry or an explicit zero gives no low earner’s pension "
+        "payment when any income is left after the contributions."
     )
     definition_period = YEAR
     unit = GBP

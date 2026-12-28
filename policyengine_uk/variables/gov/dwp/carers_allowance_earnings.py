@@ -1,7 +1,10 @@
 from policyengine_uk.model_api import *
 from policyengine_uk.utils.capital_valuation import exact_amount
 from policyengine_uk.utils.class_2 import class_2_liable
-from policyengine_uk.utils.employee_ni import employee_additional_rate
+from policyengine_uk.utils.employee_ni import (
+    employee_additional_rate,
+    monthly_primary_threshold,
+)
 from policyengine_uk.utils.income_tax import calc_main_income_tax
 from policyengine_uk.utils.supplied_inputs import replaces_definition
 from policyengine_uk.variables.gov.hmrc.national_insurance.class_1.ni_class_1_employee import (
@@ -121,25 +124,27 @@ def precise_class_1(person, period, parameters):
         )
         return where(annual_pennies, pennies, total)
 
-    pay = sum(
-        exact_amount(person(name, period))
-        for name in (
-            "employment_income",
-            "salary_sacrifice_pension_ni_excess",
-            "statutory_sick_pay",
-            "statutory_maternity_pay",
-            "statutory_paternity_pay",
-        )
-    )
+    # The same receipts as the contribution itself, whether entered or worked out.
+    pay = sum(exact_amount(person(name, period)) for name in ni_class_1_income.adds)
     scale = parameters(period).gov.hmrc.national_insurance.class_1.employee_scale
     lower, upper = [
         np.float64(scale.components[i].threshold) * WEEKS_IN_YEAR for i in (1, 2)
     ]
+    # A reform can put the upper limit below the threshold. The main band is then
+    # empty, and pay up to the threshold still bears no contribution.
     above = max_(0, pay - upper)
-    main = np.float64(scale.components[1].rate) * (max_(0, pay - lower) - above)
+    main = np.float64(scale.components[1].rate) * max_(0, max_(0, pay - lower) - above)
     worked_out = sum(
         person("ni_class_1_primary_liable", month)
-        * (main + np.float64(employee_additional_rate(parameters, month)) * above)
+        * (
+            main
+            + np.float64(employee_additional_rate(parameters, month))
+            * above
+            * (
+                pay / len(months)
+                > monthly_primary_threshold(month, scale.components[1].threshold)
+            )
+        )
         for month in months
     ) / len(months)
     directors = parameters(period).gov.hmrc.national_insurance.class_1.directors
