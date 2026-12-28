@@ -10,6 +10,7 @@ from policyengine_uk.variables.gov.local_authorities.council_tax_reduction.counc
     is_full_time_ctr_student,
     is_full_time_student_non_dep as is_full_time_student_non_dep,
     joint_liability_part,
+    liable_only_as_spouse,
     oxford_working_age_scheme,
     shares_council_tax_with_head,
 )
@@ -18,6 +19,8 @@ from policyengine_uk.variables.gov.local_authorities.council_tax_reduction.confi
 )
 from policyengine_uk.variables.household.consumption.rent.non_dependant_normally_resides_with import (
     council_tax_reduction_deductions_by_residence,
+    council_tax_reduction_young_person_deductions,
+    lives_only_with_occupier_not_liable_for_council_tax,
     resides_with_every_joint_occupier,
 )
 from policyengine_uk.variables.household.income._householder_rent import (
@@ -25,6 +28,11 @@ from policyengine_uk.variables.household.income._householder_rent import (
     ctr_commercial_payer,
     disallowed_householder_rent,
 )
+
+
+# The benefits that a deduction depends on have no values in the model before
+# 2015-16, so no applicant has a modelled reduction to take one from.
+FIRST_YEAR_OF_DEDUCTIONS = 2015
 
 
 def is_independent_ctr_joint_tenant(person, period):
@@ -57,12 +65,34 @@ def scottish_working_age_excludes_young_person(person, period, parameters):
     another family is responsible. Reg 8(3)(a) restores a person paying
     a close relative or paying under a non-commercial agreement.
     """
+    scotland = is_scotland_scheme(person.household("country", period))
     scheme = parameters(period).gov.local_authorities.scotland.council_tax_reduction
+    # The young person rule has no value before the first Scottish scheme.
+    if not (scotland.any() and scheme.working_age.in_effect):
+        return np.zeros_like(scotland)
     return (
-        is_scotland_scheme(person.household("country", period))
+        scotland
         & scheme.working_age.young_person_follows_universal_credit
         & person("is_qualifying_young_person_for_universal_credit", period)
         & ~disallowed_householder_rent(person, period)
+    )
+
+
+def young_person_of_claiming_family(person, period):
+    """A Child Benefit young person aged 18 or over whose own family can claim,
+    in a home where another family can claim too. They belong to their own
+    family (SI 2012/2885 reg 9(2)(a) and equivalents) and are a non-dependant
+    of every other applicant they live with. Someone liable for the council
+    tax, or paying the householder commercially, follows reg 9(2)(d) or (e)."""
+    claims = person.benunit("council_tax_reduction_claimant_benunit", period)
+    families = person.household.sum(person("is_benunit_head", period) * claims)
+    return (
+        claims
+        & (families > 1)
+        & person("is_child_or_qualifying_young_person_for_child_benefit", period)
+        & (person("age", period) >= 18)
+        & ~person("council_tax_reduction_liable_person", period)
+        & ~ctr_commercial_payer(person, period)
     )
 
 
@@ -148,7 +178,7 @@ def council_tax_reduction_joint_liability_non_dep_deductions(
     own_family = where(benunit.any(every), family_amount - own_in_unit, 0)
     # Oxford and spouse-only liability divide the deduction differently
     # from the bill. Otherwise an entered share of the bill covers both.
-    spouse_only = person("council_tax_liable_only_as_spouse", period)
+    spouse_only = liable_only_as_spouse(person, period)
     share = where(
         oxford_working_age_scheme(benunit, period)
         | benunit.any(person.household.any(spouse_only)),
@@ -173,6 +203,11 @@ def household_non_dep_deductions(benunit, period, amounts, both_members_of_coupl
     applicant they normally reside with, by default all of them, whether in
     the applicant's own benefit unit or another (reg 9(1))."""
     person = benunit.members
+    amounts = amounts * ~lives_only_with_occupier_not_liable_for_council_tax(
+        person, period
+    )
+    # Another family's school leaver has fewer people to share the deduction.
+    young_person = young_person_of_claiming_family(person, period)
 
     def per_family(counted):
         return deduction_per_family(
@@ -187,8 +222,8 @@ def household_non_dep_deductions(benunit, period, amounts, both_members_of_coupl
     # apportioning. Only the difference is exclusive to the other tenants when
     # the payer's partner is a non-dependant too.
     commercial = commercial_payer_to_head_only(person, period)
-    family_amount = per_family(~joint_tenant)
-    shared = per_family(~joint_tenant & ~commercial)
+    family_amount = per_family(~joint_tenant & ~young_person)
+    shared = per_family(~joint_tenant & ~young_person & ~commercial)
     # Members of the applicant's own family are not its non-dependants (reg
     # 9(2)(a)); the non-dependants in its benefit unit are. The other tenants
     # alone already bear the commercial payer's deduction, including when the
@@ -203,6 +238,12 @@ def household_non_dep_deductions(benunit, period, amounts, both_members_of_coupl
     return (
         council_tax_reduction_joint_liability_non_dep_deductions(
             benunit, period, shared, family_amount - shared, own_in_unit
+        )
+        + council_tax_reduction_young_person_deductions(
+            benunit,
+            period,
+            amounts * young_person,
+            benunit.any(shares_council_tax_with_head(person, period)),
         )
         + benunit("benunit_contains_household_head", period) * head_deduction
     )
@@ -394,6 +435,8 @@ def normal_gross_income_non_dep_deduction(
     (the claimant's own scheme) and whether the claimant is exempt from
     non-dependant deductions are decided per claimant family.
     """
+    if period.start.year < FIRST_YEAR_OF_DEDUCTIONS:
+        return np.zeros(person.count)
     gross_income_components = [
         "employment_income",
         "self_employment_income",
