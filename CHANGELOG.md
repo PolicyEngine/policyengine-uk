@@ -1,3 +1,10 @@
+## [3.26.4] - 2026-12-27
+
+### Changed
+
+- Split Python CI across 20 ordinary runners and three single-worker dataset runners, keeping each dataset file together and reporting peak sampled memory per runner.
+
+
 ## [3.26.3] - 2026-12-27
 
 ### Fixed
