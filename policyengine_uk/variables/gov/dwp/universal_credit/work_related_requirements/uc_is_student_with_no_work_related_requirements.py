@@ -13,8 +13,8 @@ class uc_is_student_with_no_work_related_requirements(Variable):
         "under reg. 14, with student income taken into account in the award; "
         "or a claimant under 21 in non-advanced education without parental "
         "support. A part-time postgraduate loan does not count as student "
-        "income here (reg. 89(4)). An input: the model does not assess "
-        "student income for Universal Credit."
+        "income here (reg. 89(4)). An input: the model does not derive it "
+        "from uc_student_income, so set both for such a student."
     )
     reference = "https://www.legislation.gov.uk/uksi/2013/376/regulation/89"
     definition_period = YEAR
