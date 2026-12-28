@@ -291,12 +291,13 @@ def exact_total(person, period, name):
     if isinstance(stored, ExactPounds):
         return stored
     system = person.simulation.tax_benefit_system
-    variable = system.variables[name]
+    variables = system.variables
+    variable = variables[name]
     parts = variable.adds or ()
     if isinstance(parts, str):
         parts = get_parameter(system.parameters, parts)(period.start)
     if (
-        not all(part in system.variables for part in parts)
+        not all(part in variables for part in parts)
         or variable.get_formula(period) is not None
         or is_supplied_input(person, name, period, stored)
     ):
@@ -305,7 +306,7 @@ def exact_total(person, period, name):
     total = sum(
         exact_amount_if_unique(
             exact_total(person, period, part)
-            if _adds_up_for_person(system.variables[part], period)
+            if _adds_up_for_person(variables[part], period)
             else add(person, period, [part])
         )
         for part in parts

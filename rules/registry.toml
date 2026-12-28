@@ -1167,6 +1167,30 @@ until = "The function reads the dated values from its parameters argument (https
 [[include.exception]]
 rule = "core.formulas.parameters-argument"
 path = "policyengine_uk/utils/income_tax.py"
+function = "exact_total"
+finding = "system.parameters"
+reason = "A sum such as pension_contributions names its parts through a dated parameter. Reconstructing its pennies must use the list in force under the installed reform."
+until = "Core supplies the resolved list of parts for the period or sums them in exact pence."
+
+[[include.exception]]
+rule = "core.formulas.variable-definitions"
+path = "policyengine_uk/utils/income_tax.py"
+function = "exact_total"
+finding = "system.variables"
+reason = "Reconstruct only plain sums of person variables. A reform can replace a sum with a formula or include a parameter among its parts."
+until = "Core exposes exact totals without reading the definitions of their parts."
+
+[[include.exception]]
+rule = "core.formulas.variable-definitions"
+path = "policyengine_uk/utils/income_tax.py"
+function = "add_exact_with_statutory_marriage_allowance"
+finding = "person.simulation.tax_benefit_system.variables"
+reason = "The reformed list can mix plain person sums with parameters and other entities. Only plain person sums can be expanded without changing how Core aggregates them."
+until = "Core adds listed amounts in exact pence while preserving its entity and parameter handling."
+
+[[include.exception]]
+rule = "core.formulas.parameters-argument"
+path = "policyengine_uk/utils/income_tax.py"
 function = "starting_rate_limit_used_by_relief_at_source"
 finding = "person.simulation.tax_benefit_system.parameters(str(period))"
 reason = "It is called with a person and a period, from formulas that differ in their arguments, so it takes the parameters from the simulation."
