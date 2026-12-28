@@ -26,8 +26,8 @@ def assessed_award_weeks(person, period):
         return (person.empty_array(),) * 3
 
     def entered(group):
-        # The engine carries an input into later years that have none, and an
-        # award's weeks belong to one year.
+        # An award's weeks belong to one year (ONE_YEAR_FACTS): count only those
+        # entered for this one.
         name = f"esa_contrib_assessed_{group}_weeks"
         weeks = person(name, period)
         if not is_supplied_input(person, name, period, weeks):

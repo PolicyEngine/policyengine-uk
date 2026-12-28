@@ -1,4 +1,5 @@
 from policyengine_uk.model_api import *
+from policyengine_uk.utils.contributed_rent import rent_multiplier
 from policyengine_uk.utils.single_precision import exact_pence
 from policyengine_uk.variables.household.income._householder_rent import (
     claim_share_of_direct_rent,
@@ -27,7 +28,10 @@ def eligible_rent_pence(benunit, period):
     worked_out = exact_pence(benunit.household("rent", period)) * share + benunit.sum(
         paid_to_householder * claimant * ~hb_excluded_householder_rent(person, period)
     )
-    return exact_pence(benunit("housing_benefit_eligible_rent", period), worked_out)
+    return exact_pence(
+        benunit("housing_benefit_eligible_rent", period),
+        worked_out * rent_multiplier(benunit, period),
+    )
 
 
 class housing_benefit_eligible_rent(Variable):

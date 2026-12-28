@@ -1,5 +1,4 @@
 from policyengine_uk.model_api import *
-from policyengine_uk.utils.supplied_inputs import is_supplied_input
 
 # The branch in which tax credits are paid without the income test.
 PENSION_CREDIT_PASSPORT_BRANCH = "tax_credits_pension_credit_passport"
@@ -56,9 +55,8 @@ class tax_credits_applicable_income(Variable):
     entity = BenUnit
     label = "Applicable income for Tax Credits"
     documentation = (
-        "Income for the taper. Enter relevant income after comparing years. "
-        "Otherwise use current income with reported contributory ESA, since "
-        "the prior income is unknown. The taper uses nil while a claimant is "
+        "The income the tax credit income test applies to: the relevant "
+        "income, or nil while the claimant or either joint claimant is "
         "entitled to a benefit prescribed for TCA 2002 s.7(2)."
     )
     definition_period = YEAR
@@ -69,37 +67,7 @@ class tax_credits_applicable_income(Variable):
     )
 
     def formula(benunit, period, parameters):
-        income = benunit("tax_credits_current_year_income", period)
-        # Without previous-year income we cannot tell how much of a
-        # calculated award changes relevant income (s.7(3)). Keep the
-        # report in the taper unless the user supplied the income.
-        person = benunit.members
-        assessed = benunit.any(
-            person("has_assessed_esa_contrib_award", period)
-            & person("is_claimant_or_partner", period)
-        )
-        if assessed.any() and not is_supplied_input(
-            benunit, "tax_credits_current_year_income", period, income
-        ):
-            # Use reported ESA throughout the income calculation so its
-            # overlap with carer benefits is consistent too (SI 1979/597 reg 12).
-            simulation = benunit.simulation
-            name = "tax_credits_reported_esa"
-            while name in simulation.branches or name == simulation.branch_name:
-                name += "_"
-            branch = simulation.get_branch(name)
-            try:
-                branch.set_input(
-                    "esa_contrib_use_assessed_award",
-                    period,
-                    person.empty_array().astype(bool),
-                )
-                reported = branch.populations[benunit.entity.key](
-                    "tax_credits_current_year_income", period
-                )
-                income = where(assessed, reported, income)
-            finally:
-                simulation.branches.pop(name, None)
+        income = benunit("tax_credits_relevant_income", period)
         # TCA 2002 s.7(2) and SI 2002/2008 reg 4(1): no income test while "the
         # person, or either of the persons" claiming is entitled to Income
         # Support, income-based JSA or income-related ESA. That is the claimant's

@@ -743,34 +743,193 @@ def test_partial_year_keeps_childcare():
     )
 
 
-@pytest.mark.parametrize(
-    "inputs, expected",
-    [
-        ({}, 1590.20),  # Reg 7 steps 1-2: round each element up daily for the 366 days.
-        (
-            {
-                "tax_credits_applicable_income": 15501.20,
-                "WTC_maximum_rate": 366 * (5.36 + 5.50 + 2.22),
+CURRENT = "tax_credits_current_year_income"
+PREVIOUS = "tax_credits_previous_year_income"
+RELEVANT = "tax_credits_relevant_income"
+APPLICABLE = "tax_credits_applicable_income"
+
+
+def tax_credit_families(year, *entries, pay=14_200, nation="ENGLAND", **facts):
+    """One home. Each family has a person with an award, a partner who works
+    and a child, and the inputs of its own entry."""
+    people, benunits = {}, {}
+    for f, entry in enumerate(entries):
+        family = {
+            f"person{f}": claimant(**{"work_related": 52, **facts}),
+            f"partner{f}": {
+                "age": 40,
+                "employment_income": pay,
+                "hours_worked": 1600,
+                "working_tax_credit_reported": 1,
             },
-            1063.99,
+            f"child{f}": {"age": 6},
+        }
+        people.update(family)
+        benunits[f"family{f}"] = {
+            "members": list(family),
+            "would_claim_WTC": True,
+            "would_claim_uc": False,
+            **entry,
+        }
+    return Simulation(
+        situation={
+            group: {
+                name: {k: v if k == "members" else {year: v} for k, v in inputs.items()}
+                for name, inputs in members.items()
+            }
+            for group, members in (
+                ("people", people),
+                ("benunits", benunits),
+                ("households", {"home": {"members": list(people), "country": nation}}),
+            )
+        }
+    )
+
+
+@pytest.mark.parametrize(
+    "entry, relevant, award",
+    [
+        # SI 2002/2008 reg 7: 366 days × (£5.36 + £5.50 + £2.22) = £4,787.28, less
+        # 41% of the income above £6,420, rounded down to the penny. This year's
+        # income is £14,200 + 52 × £73.10 = £18,001.20.
+        # Last year's is not entered: the reported allowance, £0. 41% of £7,780 is
+        # £3,189.80.
+        ({}, 14_200, 1_597.48),
+        ({PREVIOUS: -1}, 14_200, 1_597.48),
+        # A rise of £3,801.20, less the £2,500 ignored. 41% of £9,081.20 is
+        # £3,723.29.
+        ({PREVIOUS: 14_200}, 15_501.20, 1_063.99),
+        # An income of nothing last year is an entry.
+        ({PREVIOUS: 0}, 15_501.20, 1_063.99),
+        # A rise of £1,001.20 is ignored. 41% of £10,580 is £4,337.80.
+        ({PREVIOUS: 17_000}, 17_000, 449.48),
+        # After a fall of £3,998.80, £2,500 is added: 41% of £14,081.20 is more
+        # than the maximum.
+        ({PREVIOUS: 22_000}, 20_501.20, 0),
+        # An entered income stands. 41% of £5,580 is £2,287.80, of £8,080
+        # £3,312.80, and of £3,580 £1,467.80.
+        ({CURRENT: 12_000}, 12_000, 2_499.48),
+        ({CURRENT: 12_000, PREVIOUS: 20_000}, 14_500, 1_474.48),
+        ({RELEVANT: 10_000}, 10_000, 3_319.48),
+        ({RELEVANT: 10_000, PREVIOUS: 14_200}, 10_000, 3_319.48),
+        ({APPLICABLE: 15_501.20}, 14_200, 1_063.99),
+        ({APPLICABLE: 10_000, PREVIOUS: 14_200}, 15_501.20, 3_319.48),
+    ],
+)
+def test_tax_credits_compare_a_worked_out_award_with_last_year(entry, relevant, award):
+    sim = tax_credit_families(2019, entry)
+    assert sim.calculate("esa_contrib", 2019)[0] == pytest.approx(3_801.20, abs=0.01)
+    assert sim.calculate(RELEVANT, 2019)[0] == pytest.approx(relevant, abs=0.01)
+    assert sim.calculate("working_tax_credit_pre_minimum", 2019)[0] == pytest.approx(
+        award, abs=0.01
+    )
+
+
+@pytest.mark.parametrize(
+    "entries, incomes, awards",
+    [
+        (({PREVIOUS: 14_200}, {}), (15_501.20, 14_200), (1_063.99, 1_597.48)),
+        (({}, {PREVIOUS: 17_000}), (14_200, 17_000), (1_597.48, 449.48)),
+        (
+            ({}, {PREVIOUS: 0}, {}),
+            (14_200, 15_501.20, 14_200),
+            (1_597.48, 1_063.99, 1_597.48),
         ),
     ],
 )
-def test_tax_credit_income_needs_previous_year_comparison(inputs, expected):
-    # TCA s7(3): £14,200 + 52 × £73.10 less the £2,500 increase disregard.
-    family = [
-        claimant(work_related=52),
-        {"age": 40, "employment_income": 14200},
-        {"age": 6},
-    ]
-    sim = simulate(
+def test_each_familys_own_entry_of_last_years_income_decides(entries, incomes, awards):
+    sim = tax_credit_families(2019, *entries)
+    assert sim.calculate(CURRENT, 2019) == pytest.approx(18_001.20, abs=0.01)
+    assert sim.calculate(RELEVANT, 2019).tolist() == pytest.approx(incomes, abs=0.01)
+    assert sim.calculate(
+        "working_tax_credit_pre_minimum", 2019
+    ).tolist() == pytest.approx(awards, abs=0.01)
+
+
+@pytest.mark.parametrize(
+    "facts",
+    [
+        {"esa_contrib_use_assessed_award": False},
+        {"esa_contrib_assessed_conditions_met": False},
+        {"work_related": 51},
+    ],
+)
+def test_tax_credits_without_a_worked_out_award(facts):
+    # £14,200 of pay and a reported £1,000: £15,200, which is £1,200 more than
+    # last year's and £2,800 more. 41% of £8,780 is £3,599.80, of £7,580 £3,107.80
+    # and of £6,280 £2,574.80.
+    entries = ({}, {PREVIOUS: 14_000}, {PREVIOUS: 12_400})
+    sim = tax_credit_families(2019, *entries, esa_contrib_reported=1_000, **facts)
+    assert sim.calculate(RELEVANT, 2019).tolist() == [15_200, 14_000, 12_700]
+    assert sim.calculate(
+        "working_tax_credit_pre_minimum", 2019
+    ).tolist() == pytest.approx([1_187.48, 1_679.48, 2_212.48], abs=0.01)
+
+
+@pytest.mark.parametrize(
+    "year, weekly, compared",
+    [
+        # £14,200 + 52 weeks less the rise that is ignored: £5,000 in 2015-16 and
+        # £2,500 from 2016-17.
+        (2015, 102.15, 14_511.80),
+        (2016, 102.15, 17_011.80),
+        (2023, 84.80, 16_109.60),
+        (2024, 90.50, 16_406.00),
+    ],
+)
+def test_worked_out_award_and_the_rise_disregard_of_each_year(year, weekly, compared):
+    sim = tax_credit_families(year, {PREVIOUS: 14_200}, {})
+    assert sim.calculate(CURRENT, year) == pytest.approx(14_200 + 52 * weekly, abs=0.01)
+    assert sim.calculate(RELEVANT, year).tolist() == pytest.approx(
+        [compared, 14_200], abs=0.01
+    )
+
+
+def test_last_years_income_replaces_a_report_and_a_carers_benefit():
+    # Support group: 52 × £111.65 = £5,805.80 in place of a reported £3,000, and in
+    # place of Carer's Allowance of 52 × £66.15 = £3,439.80. £2,500 is ignored.
+    entries = ({PREVIOUS: 14_200}, {})
+    support = {"work_related": 0, "support": 52}
+    sim = tax_credit_families(2019, *entries, esa_contrib_reported=3_000, **support)
+    assert sim.calculate(RELEVANT, 2019).tolist() == pytest.approx(
+        [17_505.80, 17_200], abs=0.01
+    )
+    sim = tax_credit_families(
         2019,
-        [("ENGLAND", [family])],
-        family_inputs={"would_claim_WTC": True, "WTC_maximum_rate": 4780, **inputs},
+        *entries,
+        care_hours=40,
+        cares_for_severely_disabled_person=True,
+        would_claim_carers_allowance=True,
+        **support,
     )
-    assert sim.calculate("working_tax_credit_pre_minimum", 2019)[0] == pytest.approx(
-        expected, abs=0.01
+    assert sim.calculate(RELEVANT, 2019).tolist() == pytest.approx(
+        [17_505.80, 17_639.80], abs=0.01
     )
+
+
+def test_best_start_foods_follow_the_income_of_the_tax_credit_award():
+    # SSI 2019/193 reg 10(3) takes relevant income from s.7(3). In 2023-24 Child
+    # Tax Credit alone qualifies up to £18,725. £15,000 + 52 × £129.50 less £2,500 is
+    # £19,234. Without last year's income the reported allowance counts, £0.
+    family = {
+        "would_claim_CTC": True,
+        "would_claim_WTC": False,
+    }
+    sim = tax_credit_families(
+        2023,
+        {**family, PREVIOUS: 15_000},
+        family,
+        pay=15_000,
+        nation="SCOTLAND",
+        work_related=0,
+        support=52,
+        child_tax_credit_reported=1,
+    )
+    assert sim.calculate(RELEVANT, 2023).tolist() == pytest.approx([19_234, 15_000])
+    assert sim.calculate("best_start_foods_qualifying_benefit", 2023).tolist() == [
+        False,
+        True,
+    ]
 
 
 @pytest.mark.parametrize("year", [2016, 2019, 2023, 2025, 2026])
@@ -842,9 +1001,9 @@ def test_work_group_carer_keeps_reported_basis_for_working_tax_credit():
             "WTC_maximum_rate": 4780,
         },
     )
-    # £4,780 - 41% of (£9,000 + 52 × £66.15 - £6,420).
+    # £4,780 - 41% of (£9,000 + 52 × £66.15 - £6,420), rounded down to £2,468.11.
     assert sim.calculate("working_tax_credit", 2019)[0] == pytest.approx(
-        2311.88, abs=0.01
+        2311.89, abs=0.001
     )
     assert sim.calculate("esa_contrib", 2019)[0] == pytest.approx(3801.20, abs=0.01)
 
@@ -913,7 +1072,10 @@ def test_scottish_uc_tenant_keeps_full_reduction(year):
         # Both awards count as income, but only one component is due.
         ((52, 52), 0, True, 144.65 + 48.50 + 30.25, 1500 - 0.2 * 57.70 * 52),
         ((0,), 52, True, 92.05 + 43.20, 1500),
-        ((52,), 0, False, 92.05 + 43.20, None),
+        # The same component without Universal Credit: £140.55 a week of ESA is
+        # below £161.75.
+        ((52,), 0, False, 92.05 + 48.50 + 21.20, 1500),
+        ((0,), 52, False, 92.05 + 43.20, 1500),
     ],
 )
 def test_scottish_support_component_replaces_disability_premium(
@@ -935,9 +1097,110 @@ def test_scottish_support_component_replaces_disability_premium(
         family_inputs={"would_claim_uc": uc},
         home_inputs={**COUNCIL_TENANT, "council_tax": 1500, "savings": 0},
     )
-    if reduction is not None:
-        assert sim.calculate("council_tax_reduction", 2025)[0] == pytest.approx(
-            reduction, abs=0.01
-        )
+    assert sim.calculate("council_tax_reduction", 2025)[0] == pytest.approx(
+        reduction, abs=0.01
+    )
     amount = sim.calculate("council_tax_reduction_working_age_applicable_amount", 2025)
     assert amount[0] == pytest.approx(52 * weekly, abs=0.01)
+
+
+DISABLED = {"is_disabled_for_benefits": True}
+APPLICANT = {"is_council_tax_reduction_applicant": True}
+
+
+@pytest.mark.parametrize(
+    "family, weekly",
+    [
+        # The applicant's award: no disability premium (para 12(8)(a)), the
+        # enhanced premium (para 14(1)(a)) and the component (para 22).
+        ([claimant(52, **DISABLED, **APPLICANT), {"age": 50}], 48.50 + 30.25),
+        ([claimant(52, **APPLICANT), {"age": 50}], 48.50 + 30.25),
+        # Only the partner's: a disability premium that is due stays and rules
+        # the component out (para 20(1)).
+        ([claimant(52, **DISABLED), {"age": 50, **APPLICANT}], 61.65),
+        ([claimant(52), {"age": 50, **DISABLED, **APPLICANT}], 61.65),
+        # With no disability premium, the component alone.
+        ([claimant(52), {"age": 50, **APPLICANT}], 48.50),
+        # One component and one enhanced premium, whoever applies.
+        ([claimant(52, **DISABLED), claimant(52, **APPLICANT)], 48.50 + 30.25),
+        # Nobody is named, so the couple choose the better applicant.
+        ([claimant(52, **DISABLED), {"age": 50}], 48.50 + 30.25),
+        # The enhanced premium is already due. The disability premium of a
+        # partner who applies is worth more than the component.
+        (
+            [claimant(52, **DISABLED, pip_dl_category="ENHANCED"), {"age": 50}],
+            61.65 + 30.25,
+        ),
+        # The 13 assessment weeks keep main's premium.
+        (
+            [claimant(39, assessment=13, **DISABLED, **APPLICANT), {"age": 50}],
+            (39 * (48.50 + 30.25) + 13 * 61.65) / 52,
+        ),
+        # Only the partner reaches the support group, 13 weeks into the year.
+        ([claimant(39, assessment=13), {"age": 50, **APPLICANT}], 48.50 * 39 / 52),
+        # The applicant's own group counts (para 20(2)). The model has no
+        # work-related activity component for Scotland.
+        ([claimant(52), claimant(work_related=52, **APPLICANT)], 0),
+    ],
+)
+def test_scottish_couple_without_uc_follows_the_applicant(family, weekly):
+    # SSI 2021/249 Schedule 1 paragraphs 12(8), 14, 18, 20 and 22.
+    sim = simulate(
+        2025,
+        [("SCOTLAND", [family])],
+        family_inputs={"would_claim_uc": False},
+        home_inputs={**COUNCIL_TENANT, "council_tax": 1500},
+    )
+    amount = sim.calculate("council_tax_reduction_working_age_applicable_amount", 2025)
+    assert amount[0] == pytest.approx(52 * (144.65 + weekly), abs=0.01)
+
+
+@pytest.mark.parametrize("year", [2022, 2023, 2024, 2025, 2026])
+@pytest.mark.parametrize("nation", ["SCOTLAND", "WALES"])
+def test_component_without_uc_in_each_year(nation, year):
+    # Wales doesn't add the component here. Scotland's amount is the ESA rate.
+    homes = [
+        (nation, [[claimant(52, esa_contrib_use_assessed_award=switch)]])
+        for switch in (True, False)
+    ]
+    sim = simulate(year, homes, family_inputs={"would_claim_uc": False})
+    on, off = sim.calculate("council_tax_reduction_working_age_applicable_amount", year)
+    enhanced = {2022: 17.75, 2023: 19.55, 2024: 20.85, 2025: 21.20, 2026: 22.00}
+    due = RATES[year][2] + enhanced[year] if nation == "SCOTLAND" else 0
+    assert on - off == pytest.approx(52 * due, abs=0.01)
+
+
+@pytest.mark.parametrize(
+    "facts, component",
+    [({"support": 52}, 48.50), ({"work_related": 52}, 36.55), ({"assessment": 52}, 0)],
+)
+def test_london_component_follows_the_group_of_the_award(facts, component):
+    # Merton's Schedule 3 paragraphs 18 to 24, in 2025-26.
+    sim = simulate(
+        2025,
+        [("ENGLAND", [[claimant(**facts)]])],
+        family_inputs={"would_claim_uc": False},
+        home_inputs={"region": "LONDON", "local_authority": "MERTON"},
+    )
+    assert sim.calculate("council_tax_reduction_esa_component", 2025)[
+        0
+    ] == pytest.approx(52 * component, abs=0.01)
+
+
+def test_student_loan_leaves_a_worked_out_award_out():
+    # SI 2009/470 reg 29(4)(g): the allowance never counts, however it is known.
+    borrower = {
+        "student_loan_plan": "PLAN_2",
+        "files_tax_return": True,
+        "employment_income": 40_000,
+    }
+    people = [
+        claimant(52, **borrower),
+        {"age": 50, "esa_contrib_reported": 7_308.60, **borrower},
+        {"age": 50, **borrower},
+    ]
+    sim = simulate(2025, [("ENGLAND", [[person]]) for person in people])
+    # 9% of £40,000 - £28,470.
+    assert sim.calculate("student_loan_repayment", 2025).tolist() == pytest.approx(
+        [1_037.70] * 3, abs=0.01
+    )

@@ -19,7 +19,9 @@ class esa_includes_support_component(Variable):
         "Resources Survey 2024-25 about nine in ten ESA recipients who answer "
         "say they are in the support group. An award worked out from entered "
         "facts (esa_contrib_use_assessed_award) includes it only with weeks in "
-        "the support group in the year."
+        "the support group in the year. Enter false for the person who holds "
+        "the award if it has no support component. Once this is entered for one "
+        "person, anyone left out counts as without it."
     )
     definition_period = YEAR
     reference = (

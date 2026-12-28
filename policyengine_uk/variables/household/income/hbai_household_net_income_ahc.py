@@ -25,7 +25,7 @@ class hbai_household_net_income_ahc(Variable):
     # hbai_household_net_income_before_reset_to_zero.
     adds = ["hbai_household_net_income"]
     subtracts = [
-        "rent",
+        "rent_after_contributed_change",
         "water_and_sewerage_charges",
         "mortgage_interest_repayment",
         "structural_insurance_payments",

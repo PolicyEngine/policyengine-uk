@@ -80,6 +80,17 @@ weeks the enhanced disability premium applies once and the ordinary
 disability premium drops out (SSI 2021/249 Schedule 1 paragraphs 12, 14,
 18, 20 and 22).
 
+Without Universal Credit the applicant's own award does the same. A single
+tenant of 50 in Scotland with a disability premium has an applicable amount
+of £92.05 + £48.50 + £21.20 = £161.75 a week in 2025-26. The award of £140.55
+is below it, so £1,500 of council tax is reduced in full. Where only the
+applicant's partner has the award, a disability premium that is due stays and
+no component is added. If none is due, the component is added alone. A couple
+chooses who applies, so name the applicant with
+`is_council_tax_reduction_applicant` if it is known. The model has no
+work-related activity component for Scotland. In Merton, Newham and Kingston
+upon Thames, which do have one, a paid award's group decides the component.
+
 A positive calculated or reported payment excludes an otherwise qualifying
 young person for the year from Child Benefit and the child amounts of
 Universal Credit and Pension Credit. A nil payment alone does not.
@@ -91,11 +102,15 @@ lower health element. The work allowance follows the decision. Set
 `uc_limited_capability_for_WRA` or `uc_limited_capability_for_work` to
 enter a different decision.
 
-Tax credits include the payment in current-year income. Without a comparison
-with the previous year, the taper uses reported ESA and the carer benefits payable
-with that report. Enter
-`tax_credits_applicable_income` if the relevant income is known (Tax Credits
-Act 2002 section 7).
+Tax credits include the payment in this year's income. Enter last year's income
+as `tax_credits_previous_year_income`, and the income test compares the two
+years (Tax Credits Act 2002 section 7(3)). Without it the model can't tell how
+much of the award changes the income that counts, so the test keeps reported ESA
+and the carer benefits payable with that report. Each family is judged by its
+own entry. An income you enter as `tax_credits_relevant_income` or
+`tax_credits_applicable_income` is used as it stands. One you enter as
+`tax_credits_current_year_income` is still compared with last year's income
+where that is entered.
 
 From 6 April 2026, a person newly qualifying for the support group without
 protection also needs `uc_receives_new_claimant_health_element` set to
