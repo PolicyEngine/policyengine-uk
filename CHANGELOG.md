@@ -1,3 +1,11 @@
+## [3.27.6] - 2026-12-28
+
+### Fixed
+
+- Check entered birthdays against the Young Carer Grant upper age limit on the 21 October 2019 and 16 November 2025 opening dates.
+- Setting gov.dwp.universal_credit.elements.disabled.amount to £0 no longer removes the Universal Credit health element in active rebalancing years (2026-27 to 2032-33), where the Universal Credit Act 2025 rebalancing rates replace that single amount.
+
+
 ## [3.27.5] - 2026-12-28
 
 ### Fixed
