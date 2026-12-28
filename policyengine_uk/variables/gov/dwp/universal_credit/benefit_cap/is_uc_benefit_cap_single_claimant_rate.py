@@ -11,10 +11,10 @@ class is_uc_benefit_cap_single_claimant_rate(Variable):
         "not responsible for a child or qualifying young person (UC Regs 2013 "
         "reg. 80A(2)(a) and (c)). Joint claimants, and a single claimant "
         "responsible for a child or qualifying young person, have the other "
-        "rate. Couple status (is_couple) stands for joint-claim status, "
-        "except that where the claimants of the award are entered "
-        "(is_uc_claimant) and are not the benefit unit's claimant and "
-        "partner, the award's claimants decide. A member of a couple who "
+        "rate. The claimants are those the award assesses "
+        "(is_uc_assessed_claimant), as in the standard allowance: an entry "
+        "of is_couple or relation_type counts only through them. "
+        "A member of a couple who "
         "claims as a single person because the other member cannot be a "
         "joint claimant (reg. 3(3)) is a single claimant (ADM E5007 note 3), "
         "although the welfare benefits capped are still the couple's (regs. "
@@ -32,20 +32,9 @@ class is_uc_benefit_cap_single_claimant_rate(Variable):
 
     def formula(benunit, period, parameters):
         person = benunit.members
-        # Regulation 80A reads the award's claimants: a single claimant or
-        # joint claimants. Unless is_uc_claimant is entered, the claimants are
-        # the claimant and partner, and is_couple (relation_type, which can be
-        # entered) gives the couple. Where entered claimants are other
-        # members, they decide.
-        claimants = person("is_uc_assessed_claimant", period)
-        entered_claimants_differ = benunit.any(
-            claimants != person("is_claimant_or_partner", period)
-        )
-        couple = where(
-            entered_claimants_differ,
-            benunit.sum(claimants) >= 2,
-            benunit("is_couple", period),
-        )
+        # Regulation 80A reads the award's claimants, a single claimant or
+        # joint claimants, as regulation 36 does for the standard allowance.
+        couple = benunit.sum(person("is_uc_assessed_claimant", period)) >= 2
         single_claimant = ~couple | benunit(
             "uc_member_of_couple_claims_as_single_person", period
         )
