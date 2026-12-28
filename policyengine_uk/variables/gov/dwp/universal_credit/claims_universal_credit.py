@@ -8,8 +8,9 @@ class claims_universal_credit(Variable):
     documentation = (
         "Whether this family claims Universal Credit: it would claim it "
         "anyway (would_claim_uc), or it claims when DWP moves it off its "
-        "legacy benefits or the abolition of income-related ESA reaches its "
-        "award (claims_uc_at_legacy_closure). Working Tax Credit follows "
+        "legacy benefits or the abolition of income-related ESA or of "
+        "working-age Housing Benefit reaches its award "
+        "(claims_uc_at_legacy_closure). Working Tax Credit follows "
         "wtc_terminated_by_universal_credit_claim, retaining an award where "
         "all its claimants have attained the Pension Credit qualifying age. "
         "Universal Credit is "
