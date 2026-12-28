@@ -124,6 +124,122 @@ def _payable_award(pence, minimum):
     return where(weekly < minimum, 0, max_(0, pence / 100))
 
 
+def awards_with_and_without_size_criteria(benunit, period, parameters):
+    """The award, and what it would be on the whole social rent.
+
+    housing_benefit_spare_bedroom_reduction reads the difference, so both come
+    from the same rent, income, deductions and segments."""
+    # Where a maximum rent (LHA) is determined, it is the eligible rent
+    # (SI 2006/213 and SI 2006/214 reg 12D(2)(a); NI SR 2006/405 and
+    # SR 2006/406 reg 13C(2)(a)). LHA_cap is the LHA rate or, where the
+    # rent is lower, the rent (the cap rent: reg 13D(5); NI reg 14D(5)),
+    # or the rent less meals after a rent officer's board and attendance
+    # finding (reg 13C(5)(e), 13(7)). Otherwise charges for meals are not
+    # eligible (reg 12B(2)(b) and Sch 1 paras 1(a)(i) and 2).
+    # Work in the pence that the stored 32-bit amounts stand for, so that
+    # storage can't move an award across the minimum.
+    rent = eligible_rent_pence(benunit, period)
+    meals = exact_weekly_pence(benunit("housing_benefit_meals_deduction", period))
+    rent_less_meals = max_(0, rent - meals)
+    lha_rate = exact_weekly_pence(benunit("housing_benefit_LHA_rate", period))
+    lha_cap = exact_pence(
+        benunit("LHA_cap", period),
+        where(
+            benunit("housing_benefit_board_and_attendance_determination", period),
+            rent_less_meals,
+            min_(rent, lha_rate),
+        ),
+    )
+    social = benunit.any(benunit.members("in_social_housing", period))
+    non_lha_rent = rent_after_size_criteria(
+        benunit, period, parameters, rent_less_meals, social, uc=False
+    )
+    lha_eligible = benunit("LHA_eligible", period)
+    eligible_rent = where(lha_eligible, lha_cap, non_lha_rent)
+    rent_before_reduction = where(
+        lha_eligible, lha_cap, max_(non_lha_rent, rent_less_meals)
+    )
+    # The appropriate maximum Housing Benefit is the eligible rent less
+    # non-dependant deductions (SI 2006/213 reg 70, SI 2006/214 reg 50;
+    # NI regs 68 and 48).
+    deductions = exact_weekly_pence(
+        benunit("housing_benefit_non_dep_deductions", period)
+    )
+    # Where the applicable amount or an earnings disregard is too low, the
+    # taper already takes too much, and the spare bedroom reduction would
+    # usually take the award further from the law. Keep the whole rent
+    # above the applicable amount there until the children's amounts
+    # (#2825), the ESA components (#3742) and the premium (#3429) are added
+    # and the model works out the under-25 allowance and the disregards.
+    keeps_whole_rent = _applicable_amount_too_low(
+        benunit, period
+    ) | _earnings_disregard_too_low(benunit, period)
+    # 65% of the excess of income over the applicable amount is deducted
+    # from the maximum (SSCBA 1992 s.130(3)(b), SI 2006/213 reg 71,
+    # SI 2006/214 reg 51; NI: SSCB(NI)A 1992 s.129(3)(b), regs 69(b) and
+    # 49(b)).
+    applicable_amount = exact_weekly_pence(
+        benunit("housing_benefit_applicable_amount", period)
+    )
+    income = exact_pence(benunit("housing_benefit_applicable_income", period))
+    hb = parameters(period).gov.dwp.housing_benefit
+
+    def payable_award(assessed_income):
+        excess = max_(0, assessed_income - applicable_amount)
+        # Rounding to a millionth of a penny removes only 64-bit noise.
+        tapered = np.round(excess, 6) > 0
+        rent = where(keeps_whole_rent & tapered, rent_before_reduction, eligible_rent)
+        return np.stack(
+            [
+                _payable_award(
+                    maximum_rent - deductions - excess * hb.means_test.withdrawal_rate,
+                    hb.minimum_weekly_amount,
+                )
+                for maximum_rent in (rent, rent_before_reduction)
+            ]
+        )
+
+    segments = list(hb_accommodation_segments(benunit, period, parameters))
+    if len(segments) == 1 or hb_uses_annual_override(
+        benunit,
+        period,
+        "housing_benefit_applicable_income",
+        housing_benefit_applicable_income.formula,
+    ):
+        return payable_award(income)
+    income_before_deductions = hb_income_before_deductions(benunit, period, parameters)
+    retain_annual_income = benunit(
+        "housing_benefit_pension_age_regulations_apply", period
+    ) | benunit("housing_benefit_on_passporting_benefit", period)
+    annual_award = np.zeros((2, benunit.count))
+    for accommodation, share in segments:
+        disregard, wtc_disregard, childcare = hb_segment_deductions(
+            benunit, period, parameters, accommodation
+        )
+        # Reg 40(2), Sch 5 para 56: each segment's own WTC disregard,
+        # as for the annual income.
+        segment_income = where(
+            retain_annual_income,
+            income,
+            # In pounds, as a reform's default income is, then in pence.
+            100
+            * hb_apply_defined_for(
+                benunit,
+                period,
+                "housing_benefit_applicable_income",
+                max_(
+                    0,
+                    income_before_deductions
+                    - exact_amount(disregard)
+                    - exact_amount(wtc_disregard)
+                    - exact_amount(childcare),
+                ),
+            ),
+        )
+        annual_award = annual_award + share * payable_award(segment_income)
+    return annual_award
+
+
 class housing_benefit_entitlement(Variable):
     label = "Housing Benefit entitlement"
     documentation = (
@@ -197,111 +313,5 @@ class housing_benefit_entitlement(Variable):
     )
 
     def formula(benunit, period, parameters):
-        # Where a maximum rent (LHA) is determined, it is the eligible rent
-        # (SI 2006/213 and SI 2006/214 reg 12D(2)(a); NI SR 2006/405 and
-        # SR 2006/406 reg 13C(2)(a)). LHA_cap is the LHA rate or, where the
-        # rent is lower, the rent (the cap rent: reg 13D(5); NI reg 14D(5)),
-        # or the rent less meals after a rent officer's board and attendance
-        # finding (reg 13C(5)(e), 13(7)). Otherwise charges for meals are not
-        # eligible (reg 12B(2)(b) and Sch 1 paras 1(a)(i) and 2).
-        # Work in the pence that the stored 32-bit amounts stand for, so that
-        # storage can't move an award across the minimum.
-        rent = eligible_rent_pence(benunit, period)
-        meals = exact_weekly_pence(benunit("housing_benefit_meals_deduction", period))
-        rent_less_meals = max_(0, rent - meals)
-        lha_rate = exact_weekly_pence(benunit("housing_benefit_LHA_rate", period))
-        lha_cap = exact_pence(
-            benunit("LHA_cap", period),
-            where(
-                benunit("housing_benefit_board_and_attendance_determination", period),
-                rent_less_meals,
-                min_(rent, lha_rate),
-            ),
-        )
-        social = benunit.any(benunit.members("in_social_housing", period))
-        non_lha_rent = rent_after_size_criteria(
-            benunit, period, parameters, rent_less_meals, social, uc=False
-        )
-        lha_eligible = benunit("LHA_eligible", period)
-        eligible_rent = where(lha_eligible, lha_cap, non_lha_rent)
-        rent_before_reduction = where(
-            lha_eligible, lha_cap, max_(non_lha_rent, rent_less_meals)
-        )
-        # The appropriate maximum Housing Benefit is the eligible rent less
-        # non-dependant deductions (SI 2006/213 reg 70, SI 2006/214 reg 50;
-        # NI regs 68 and 48).
-        deductions = exact_weekly_pence(
-            benunit("housing_benefit_non_dep_deductions", period)
-        )
-        # Where the applicable amount or an earnings disregard is too low, the
-        # taper already takes too much, and the spare bedroom reduction would
-        # usually take the award further from the law. Keep the whole rent
-        # above the applicable amount there until the children's amounts
-        # (#2825), the ESA components (#3742) and the premium (#3429) are added
-        # and the model works out the under-25 allowance and the disregards.
-        keeps_whole_rent = _applicable_amount_too_low(
-            benunit, period
-        ) | _earnings_disregard_too_low(benunit, period)
-        # 65% of the excess of income over the applicable amount is deducted
-        # from the maximum (SSCBA 1992 s.130(3)(b), SI 2006/213 reg 71,
-        # SI 2006/214 reg 51; NI: SSCB(NI)A 1992 s.129(3)(b), regs 69(b) and
-        # 49(b)).
-        applicable_amount = exact_weekly_pence(
-            benunit("housing_benefit_applicable_amount", period)
-        )
-        income = exact_pence(benunit("housing_benefit_applicable_income", period))
-        hb = parameters(period).gov.dwp.housing_benefit
-
-        def payable_award(assessed_income):
-            excess = max_(0, assessed_income - applicable_amount)
-            # Rounding to a millionth of a penny removes only 64-bit noise.
-            tapered = np.round(excess, 6) > 0
-            rent = where(
-                keeps_whole_rent & tapered, rent_before_reduction, eligible_rent
-            )
-            return _payable_award(
-                rent - deductions - excess * hb.means_test.withdrawal_rate,
-                hb.minimum_weekly_amount,
-            )
-
-        segments = list(hb_accommodation_segments(benunit, period, parameters))
-        if len(segments) == 1 or hb_uses_annual_override(
-            benunit,
-            period,
-            "housing_benefit_applicable_income",
-            housing_benefit_applicable_income.formula,
-        ):
-            return payable_award(income)
-        income_before_deductions = hb_income_before_deductions(
-            benunit, period, parameters
-        )
-        retain_annual_income = benunit(
-            "housing_benefit_pension_age_regulations_apply", period
-        ) | benunit("housing_benefit_on_passporting_benefit", period)
-        annual_award = benunit.empty_array()
-        for accommodation, share in segments:
-            disregard, wtc_disregard, childcare = hb_segment_deductions(
-                benunit, period, parameters, accommodation
-            )
-            # Reg 40(2), Sch 5 para 56: each segment's own WTC disregard,
-            # as for the annual income.
-            segment_income = where(
-                retain_annual_income,
-                income,
-                # In pounds, as a reform's default income is, then in pence.
-                100
-                * hb_apply_defined_for(
-                    benunit,
-                    period,
-                    "housing_benefit_applicable_income",
-                    max_(
-                        0,
-                        income_before_deductions
-                        - exact_amount(disregard)
-                        - exact_amount(wtc_disregard)
-                        - exact_amount(childcare),
-                    ),
-                ),
-            )
-            annual_award = annual_award + share * payable_award(segment_income)
-        return annual_award
+        award, _ = awards_with_and_without_size_criteria(benunit, period, parameters)
+        return award

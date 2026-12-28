@@ -79,6 +79,7 @@ GOV_SPENDING_VARIABLES = [
     "low_earners_pension_payment",
     "ni_pip_supplementary_payment",
     "northern_ireland_benefit_cap_payment",
+    "scottish_spare_bedroom_payment",
 ]
 
 

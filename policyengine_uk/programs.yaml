@@ -964,6 +964,19 @@ programs:
     parameter_prefix: gov.social_security_scotland.scottish_child_payment
     verified_start_year: 2022
 
+  - id: scottish_spare_bedroom_payment
+    name: Discretionary Housing Payment for a spare bedroom
+    full_name: Discretionary Housing Payment for the spare bedroom reduction (Scotland)
+    category: Benefits
+    agency: Scottish local authorities
+    status: partial
+    coverage: Scotland
+    variable: scottish_spare_bedroom_payment
+    budget: benefit
+    parameter_prefix: gov.social_security_scotland.spare_bedroom_payment
+    verified_start_year: 2015
+    notes: Makes up the spare bedroom reduction in Universal Credit and Housing Benefit, paid in full from 2014-15. Other Discretionary Housing Payments, and the part payments of 2013-14, are not modelled.
+
   - id: pawhp
     name: Pension Age Winter Heating Payment
     full_name: Pension Age Winter Heating Payment
@@ -1557,3 +1570,4 @@ budget_order:
     - young_carer_grant
     - northern_ireland_benefit_cap_payment
     - carers_allowance_supplement
+    - scottish_spare_bedroom_payment

@@ -305,6 +305,7 @@ carries:
     - would_claim_marriage_allowance
     - would_claim_parents_learning_allowance
     - would_claim_pc
+    - would_claim_scottish_spare_bedroom_payment
     - would_claim_scp
     - would_claim_student_loan
     - would_claim_targeted_childcare

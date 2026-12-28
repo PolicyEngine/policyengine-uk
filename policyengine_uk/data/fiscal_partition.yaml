@@ -1445,6 +1445,13 @@ spending_heads:
     report_group: working_age_benefits
     totals: [gov_spending, household_benefits]
     sign: nonnegative
+  - id: scottish_spare_bedroom_payment
+    label: Scottish Discretionary Housing Payment for a spare bedroom
+    variable: scottish_spare_bedroom_payment
+    entity: benunit
+    report_group: working_age_benefits
+    totals: [gov_spending, household_benefits]
+    sign: nonnegative
   - id: scottish_benefit_cap_mitigation
     label: Scottish benefit cap mitigation
     variable: scottish_benefit_cap_mitigation

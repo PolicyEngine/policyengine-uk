@@ -36,6 +36,7 @@ PRE_BUDGET_CHANGE_HOUSEHOLD_BENEFIT_VARIABLES = [
     "northern_ireland_energy_payment",
     "ni_pip_supplementary_payment",
     "northern_ireland_benefit_cap_payment",
+    "scottish_spare_bedroom_payment",
     "energy_bills_rebate",
     "household_energy_payment",
     "carer_support_payment",
