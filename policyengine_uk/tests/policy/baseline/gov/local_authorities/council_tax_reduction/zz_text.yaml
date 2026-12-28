@@ -1,0 +1,27 @@
+- name: T1 friend lives only with a co-owner who does not claim, whose family has a leaver
+  period: 2026
+  absolute_error_margin: 0.01
+  input: &t1
+    people: &p1
+      head: {age: 42, is_household_head: true, is_claimant_or_partner: true, council_tax_reduction_liable_person: true}
+      owner: {age: 40, is_claimant_or_partner: true, council_tax_reduction_liable_person: true}
+      leaver: {age: 18, is_claimant_or_partner: false, current_education: NOT_IN_EDUCATION, is_before_child_benefit_terminal_date: true, council_tax_reduction_liable_person: false}
+      friend: {age: 30, is_claimant_or_partner: true, council_tax_reduction_liable_person: false}
+    benunits: &b1
+      first: {members: [head], would_claim_uc: false, would_claim_council_tax_reduction: true}
+      second: &s1 {members: [owner, leaver], would_claim_uc: false, would_claim_child_benefit: false, would_claim_council_tax_reduction: false}
+      third: {members: [friend], would_claim_uc: false, non_dependant_normally_resides_with: OTHER_JOINT_OCCUPIERS}
+    households:
+      home: {members: [head, owner, leaver, friend], country: ENGLAND, local_authority: MERTON, council_tax: 1_800, savings: 0}
+  output:
+    council_tax_reduction: 629.60
+- name: T2 the same, the co-owner claims
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    <<: *t1
+    benunits:
+      <<: *b1
+      second: {<<: *s1, would_claim_council_tax_reduction: true}
+  output:
+    simulated_council_tax_reduction_benunit: [629.60, 629.60, 0]
