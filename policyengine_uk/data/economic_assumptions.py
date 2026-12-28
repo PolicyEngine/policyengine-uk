@@ -251,6 +251,8 @@ BEREAVEMENT_SPLIT_INPUTS = frozenset(
 # copy keeps the earlier year's value. Unused annual allowance comes from a
 # moving window of three prior tax years (Finance Act 2004 s. 228A) (#2523).
 # Housing Benefit protects a former rent for 12 months at most (#3654).
+# Tax credits compare one year's income with the previous year's, so a later year
+# needs its own (#3464).
 # A Childcare Grant assessment applies to one academic year. Without a
 # fresh assessment the grant uses the household income proxy (#2604). A
 # payroll tax report is the tax on that year's wages, so a projected year, with
@@ -265,7 +267,9 @@ BEREAVEMENT_SPLIT_INPUTS = frozenset(
 # Grant application has its own 13 weeks before it (#3442).
 # A Plan 2 borrower's course period ends, so each tax year needs its own answer
 # (#3697). A tax return and the student loan deductions on a P60 are for one tax
-# year (#3696). Projection drops these inputs. Simulation._is_one_year_input keeps the
+# year (#3696). An award in the month to 25 February 2023 is a fact about the
+# 2023-24 Cost of Living Payment, so an entry for another year says nothing about it
+# (#3746). Projection drops these inputs. Simulation._is_one_year_input keeps the
 # earlier UC pregnancy behaviour for 2020-21 and 2021-22.
 ONE_YEAR_FACTS = frozenset(
     {
@@ -292,6 +296,7 @@ YEAR_SPECIFIC_INPUTS = ONE_YEAR_FACTS | frozenset(
         "child_maintenance_service_relevant_other_children",
         "child_maintenance_service_shared_care_nights",
         "childcare_grant_assessed_dependants_income",
+        "cost_of_living_payment_february_2023_award",
         "employment_income_tax_paid",
         "files_tax_return",
         "has_other_housing_benefit_shared_rate_exemption",
@@ -310,6 +315,7 @@ YEAR_SPECIFIC_INPUTS = ONE_YEAR_FACTS | frozenset(
         "uc_migration_indicative_amount",
         "uc_migration_maximum_amount",
         "uc_migration_total_legacy_amount",
+        "tax_credits_previous_year_income",
         "uc_young_adult_housing_costs_excluded",
         "unused_pension_annual_allowance",
         "war_widows_pension_weeks",
