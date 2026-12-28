@@ -11,6 +11,7 @@ from policyengine_core.tracers import SimpleTracer
 
 from .simulation import Simulation
 from .utils.data_source import built_from_data
+from .utils.prepared_baseline import holds_prepared_baseline
 
 
 class Microsimulation(Simulation):
@@ -24,6 +25,7 @@ class Microsimulation(Simulation):
     # does not repeat it.
     _baseline_options = {"warn_on_missing_takeup_inputs": False}
 
+    @holds_prepared_baseline
     def __init__(self, *args, warn_on_missing_takeup_inputs: bool = True, **kwargs):
         """Initialize a weighted simulation and its optional take-up diagnostic."""
         super().__init__(*args, **kwargs)
@@ -48,7 +50,8 @@ class Microsimulation(Simulation):
                     "certify take-up rates. Supply take-up inputs or set "
                     "warn_on_missing_takeup_inputs=False to suppress this warning.",
                     UserWarning,
-                    stacklevel=2,
+                    # Past the decorator, to the line that asked for the simulation.
+                    stacklevel=3,
                 )
 
     def get_weights(
