@@ -1,5 +1,6 @@
 from policyengine_uk.model_api import *
 from policyengine_uk.utils.child_benefit import charge_payer
+from policyengine_uk.utils.reform_roles import entered, reform_roles
 from policyengine_uk.utils.supplied_inputs import supplied_by
 
 
@@ -42,8 +43,15 @@ class is_liable_for_child_benefit_charge(Variable):
             period
         ).gov.hmrc.child_benefit.eligibility.qualifying_young_person_age_limit
         age = person("age", period)
-        can_be_charged = person("is_claimant_or_partner", period)
-        if not supplied_by(person, "is_claimant_or_partner", period):
+        # Where only another family entered roles, recover this family's
+        # inferred roles without overriding an explicit false entry.
+        can_be_charged, marked = reform_roles(person, period)
+        if not entered(person, "is_claimant_or_partner", period) and supplied_by(
+            person, "is_claimant_or_partner", period
+        ):
+            # Roles carried forward from an earlier year.
+            marked = np.ones(person.count, dtype=bool)
+        if not marked.all():
             claimant_count = person.benunit.sum(can_be_charged)
             no_parent = ~person.benunit.any(
                 can_be_charged & person("is_parent", period)
@@ -55,14 +63,16 @@ class is_liable_for_child_benefit_charge(Variable):
             youngest = person.benunit.min(where(can_be_charged, age, np.inf))
             not_their_child = youngest - age < presumed_child.minimum_age_gap_at_any_age
             can_be_charged = can_be_charged | (
-                ((claimant_count < 2) | (no_parent & not_their_child))
+                ~marked
+                & ((claimant_count < 2) | (no_parent & not_their_child))
                 & (age >= age_limit)
             )
             if not supplied_by(person, "is_hbai_dependent_child", period):
                 # As in household_based_hitc.charge_members, but compare
                 # with the sole inferred claimant, not the eldest adult.
                 can_be_charged = can_be_charged | (
-                    (claimant_count == 1)
+                    ~marked
+                    & (claimant_count == 1)
                     & (age >= demographic.hbai.dependent_child.age_limit)
                     & (youngest - age < presumed_child.minimum_age_gap)
                     & ~person(
@@ -70,9 +80,8 @@ class is_liable_for_child_benefit_charge(Variable):
                         period,
                     )
                 )
-        # A unit with no such person: those aged 20 or over, such as where only
-        # another household's claimants are supplied, or else anyone, such as a
-        # mother of 15 with a baby.
+        # With nobody identified, fall back to those aged 20 or over,
+        # or else anyone, such as a mother of 15 with a baby.
         can_be_charged = can_be_charged | (
             ~person.benunit.any(can_be_charged) & (age >= age_limit)
         )

@@ -366,9 +366,26 @@ def test_young_partner_charge(claimant_age, age, inputs, charge):
     if "is_claimant_or_partner" in inputs:
         claimant["is_claimant_or_partner"] = True
     other = dict(age=age, employment_income=90_000, **inputs)
+    other.setdefault("current_education", "NOT_IN_EDUCATION")
     result, _ = simulate(
         2026,
         [("LONDON", [[claimant, other, {"age": 0}]])],
         ["CB_HITC"],
     )
     assert result["CB_HITC"] == pytest.approx([0, charge, 0], abs=0.01)
+
+
+def test_another_familys_roles_do_not_exclude_a_young_partner():
+    """The second family's partner pays the full £1,406 on £90,000."""
+    partner = dict(
+        age=17, employment_income=90_000, current_education="NOT_IN_EDUCATION"
+    )
+    result, _ = simulate(
+        2026,
+        [
+            ("LONDON", [[parent(30_000), daughter(0)]]),
+            ("LONDON", [[dict(age=25, employment_income=20_000), partner, {"age": 0}]]),
+        ],
+        ["CB_HITC"],
+    )
+    assert result["CB_HITC"] == pytest.approx([0, 0, 0, 1_406, 0], abs=0.01)
