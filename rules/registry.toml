@@ -1603,8 +1603,8 @@ rule = "core.usage.replaced-methods"
 path = "policyengine_uk/simulation.py"
 function = "Simulation.__init__"
 finding = "Simulation.__init__"
-reason = "It builds the simulation without core's constructor. It applies a scenario before or after the data loads, builds from a situation or a dataset, installs the reforms that parameters switch on, stores which Universal Credit claimants count as new from 2026 and adds the formula for their health element, moves inputs, and builds the current-law simulation to compare with."
-until = "Core's own constructor, dataset loading, sampling, export and record of the inputs do this, and settings that say how results are given and which values and periods an input accepts (https://github.com/PolicyEngine/policyengine-uk/issues/3854)."
+reason = "It builds the simulation without core's constructor. It applies a scenario before or after the data loads, builds from a situation or a dataset, installs the reforms that parameters switch on, stores which Universal Credit claimants count as new from 2026 and adds the formula that pays new and earlier claimants their health element, moves inputs, and builds the current-law simulation to compare with."
+until = "Core's own constructor and dataset loading build the simulation, core applies the input moves that this package declares, applies the reforms that parameters switch on and compares with current law itself, and formulas in this package work out which Universal Credit claimants count as new (https://github.com/PolicyEngine/policyengine-uk/issues/3854)."
 
 [[include.exception]]
 rule = "core.usage.replaced-methods"
@@ -1620,7 +1620,7 @@ path = "policyengine_uk/simulation.py"
 function = "Simulation._invalidate_all_caches"
 finding = "Simulation._invalidate_all_caches"
 reason = "It also drops the stored decisions on how State Pensions are split, and the records of capital gains inputs that took their default."
-until = "Core's own constructor, dataset loading, sampling, export and record of the inputs do this, and settings that say how results are given and which values and periods an input accepts (https://github.com/PolicyEngine/policyengine-uk/issues/3854)."
+until = "Core's record of the inputs covers where capital gains came from, and this package no longer stores on the simulation how State Pensions are split (https://github.com/PolicyEngine/policyengine-uk/issues/3854)."
 
 [[include.exception]]
 rule = "core.usage.replaced-methods"
@@ -1636,15 +1636,15 @@ path = "policyengine_uk/simulation.py"
 function = "Simulation._user_input_keys"
 finding = "Simulation._user_input_keys"
 reason = "It makes core's record of the inputs one that also reports each input as it is stored, to follow what a reform stores and where capital gains inputs came from."
-until = "Core's own constructor, dataset loading, sampling, export and record of the inputs do this, and settings that say how results are given and which values and periods an input accepts (https://github.com/PolicyEngine/policyengine-uk/issues/3854)."
+until = "Core's record of the inputs covers where capital gains came from, no reform in this package sets inputs, and this package no longer stores on the simulation how State Pensions are split (https://github.com/PolicyEngine/policyengine-uk/issues/3854)."
 
 [[include.exception]]
 rule = "core.usage.replaced-methods"
 path = "policyengine_uk/simulation.py"
 function = "Simulation.apply_reform"
 finding = "Simulation.apply_reform"
-reason = "It refuses a reform that names a removed parameter, lets a reform set this simulation's inputs and records them, brings the growth series of capital gains up to date, and marks the simulation as changed from current law."
-until = "Core refuses a removed parameter in a reform, calculates again what depends on the reform, and compares with current law itself, and no reform in this package sets inputs (https://github.com/PolicyEngine/policyengine-uk/issues/3854)."
+reason = "It refuses a reform that names a removed parameter, lets a reform set this simulation's inputs and records them, brings the growth series of capital gains up to date, passes a sum that a reform class states on to the formulas that a switched-on reform installed, and marks the simulation as changed from current law."
+until = "Core refuses a removed parameter in a reform, applies the reforms that parameters switch on, calculates again what depends on the reform, and compares with current law itself, and no reform in this package sets inputs (https://github.com/PolicyEngine/policyengine-uk/issues/3854)."
 
 [[include.exception]]
 rule = "core.usage.replaced-methods"
@@ -1652,7 +1652,7 @@ path = "policyengine_uk/simulation.py"
 function = "Simulation.build_from_dataset"
 finding = "Simulation.build_from_dataset"
 reason = "It checks the identifiers and periods of a dataset in core's format, puts the values in the order of the groups, extends the data to later years, and builds the simulation from the result."
-until = "Core's own constructor, dataset loading, sampling, export and record of the inputs do this, and settings that say how results are given and which values and periods an input accepts (https://github.com/PolicyEngine/policyengine-uk/issues/3854)."
+until = "Core's own dataset loading checks the data, puts it in order and extends it to later years (https://github.com/PolicyEngine/policyengine-uk/issues/3854)."
 
 [[include.exception]]
 rule = "core.usage.replaced-methods"
@@ -1660,7 +1660,7 @@ path = "policyengine_uk/simulation.py"
 function = "Simulation.build_from_populations"
 finding = "Simulation.build_from_populations"
 reason = "It copies populations that belong to another simulation, drops calculated values of the replaced ones, and keeps only the records of inputs that the new ones hold."
-until = "Core's own constructor, dataset loading, sampling, export and record of the inputs do this, and settings that say how results are given and which values and periods an input accepts (https://github.com/PolicyEngine/policyengine-uk/issues/3854)."
+until = "Core copies populations that belong to another simulation, its record of the inputs covers where capital gains came from and which values are the model's own, and this package no longer stores on the simulation how State Pensions are split (https://github.com/PolicyEngine/policyengine-uk/issues/3854)."
 
 [[include.exception]]
 rule = "core.usage.replaced-methods"
@@ -1668,7 +1668,7 @@ path = "policyengine_uk/simulation.py"
 function = "Simulation.calculate"
 finding = "Simulation.calculate"
 reason = "It gives the names of categories, drops calculated values after an input changed, installs reforms that a scenario has switched on, and checks the periods of Universal Credit reclaims, the stored random draws and the years that a capital gains projection covers."
-until = "Core's own constructor, dataset loading, sampling, export and record of the inputs do this, and settings that say how results are given and which values and periods an input accepts (https://github.com/PolicyEngine/policyengine-uk/issues/3854)."
+until = "Settings say that results give the names of categories, which periods a variable and a parameter accept, and how a stored random draw can be read, core applies the reforms that parameters switch on, and this package no longer stores on the simulation how State Pensions are split (https://github.com/PolicyEngine/policyengine-uk/issues/3854)."
 
 [[include.exception]]
 rule = "core.usage.replaced-methods"
@@ -1676,7 +1676,7 @@ path = "policyengine_uk/simulation.py"
 function = "Simulation.calculate_add"
 finding = "Simulation.calculate_add"
 reason = "It refuses a sum of stored random draws and a period that a Universal Credit reclaim can't have, and counts the calculation as running, so that no stored draw is set during it."
-until = "Core's own constructor, dataset loading, sampling, export and record of the inputs do this, and settings that say how results are given and which values and periods an input accepts (https://github.com/PolicyEngine/policyengine-uk/issues/3854)."
+until = "Settings say which periods a variable accepts, how a stored random draw can be read, and that it can't change during a calculation (https://github.com/PolicyEngine/policyengine-uk/issues/3854)."
 
 [[include.exception]]
 rule = "core.usage.replaced-methods"
@@ -1684,7 +1684,7 @@ path = "policyengine_uk/simulation.py"
 function = "Simulation.calculate_divide"
 finding = "Simulation.calculate_divide"
 reason = "It refuses a part of a stored random draw, and counts the calculation as running, so that no stored draw is set during it."
-until = "Core's own constructor, dataset loading, sampling, export and record of the inputs do this, and settings that say how results are given and which values and periods an input accepts (https://github.com/PolicyEngine/policyengine-uk/issues/3854)."
+until = "Settings say how a stored random draw can be read, and that it can't change during a calculation (https://github.com/PolicyEngine/policyengine-uk/issues/3854)."
 
 [[include.exception]]
 rule = "core.usage.replaced-methods"
@@ -1692,15 +1692,15 @@ path = "policyengine_uk/simulation.py"
 function = "Simulation.calculate_output"
 finding = "Simulation.calculate_output"
 reason = "It refuses a stored random draw, and counts the calculation as running, so that no stored draw is set during it."
-until = "Core's own constructor, dataset loading, sampling, export and record of the inputs do this, and settings that say how results are given and which values and periods an input accepts (https://github.com/PolicyEngine/policyengine-uk/issues/3854)."
+until = "Settings say how a stored random draw can be read, and that it can't change during a calculation (https://github.com/PolicyEngine/policyengine-uk/issues/3854)."
 
 [[include.exception]]
 rule = "core.usage.replaced-methods"
 path = "policyengine_uk/simulation.py"
 function = "Simulation.clone"
 finding = "Simulation.clone"
-reason = "It gives the copy its own records of the model's own values, of where capital gains came from, and of how the dataset's savings income grows."
-until = "Core's own constructor, dataset loading, sampling, export and record of the inputs do this, and settings that say how results are given and which values and periods an input accepts (https://github.com/PolicyEngine/policyengine-uk/issues/3854)."
+reason = "It installs reforms that a scenario has switched on, and gives the copy its own records of the model's own values, of where capital gains came from, and of how the dataset's savings income grows."
+until = "Core keeps with a simulation what its dataset declares, which values are the model's own and where capital gains came from, and applies the reforms that parameters switch on (https://github.com/PolicyEngine/policyengine-uk/issues/3854)."
 
 [[include.exception]]
 rule = "core.usage.replaced-methods"
@@ -1708,7 +1708,7 @@ path = "policyengine_uk/simulation.py"
 function = "Simulation.delete_arrays"
 finding = "Simulation.delete_arrays"
 reason = "It drops the records of an input whose value is gone, and has the calculated values dropped before the next calculation when an input was deleted."
-until = "Core's own constructor, dataset loading, sampling, export and record of the inputs do this, and settings that say how results are given and which values and periods an input accepts (https://github.com/PolicyEngine/policyengine-uk/issues/3854)."
+until = "Core's record of the inputs covers where capital gains came from and which values are the model's own, and this package no longer stores on the simulation how State Pensions are split (https://github.com/PolicyEngine/policyengine-uk/issues/3854)."
 
 [[include.exception]]
 rule = "core.usage.replaced-methods"
@@ -1716,7 +1716,7 @@ path = "policyengine_uk/simulation.py"
 function = "Simulation.drop_computed_arrays"
 finding = "Simulation.drop_computed_arrays"
 reason = "It also drops the stored decisions on how State Pensions are split and the records of capital gains inputs that took their default, and marks the simulation as changed from current law."
-until = "Core's own constructor, dataset loading, sampling, export and record of the inputs do this, and settings that say how results are given and which values and periods an input accepts (https://github.com/PolicyEngine/policyengine-uk/issues/3854)."
+until = "Core's record of the inputs covers where capital gains came from, core compares with current law itself, and this package no longer stores on the simulation how State Pensions are split (https://github.com/PolicyEngine/policyengine-uk/issues/3854)."
 
 [[include.exception]]
 rule = "core.usage.replaced-methods"
@@ -1724,7 +1724,7 @@ path = "policyengine_uk/simulation.py"
 function = "Simulation.get_array"
 finding = "Simulation.get_array"
 reason = "It refuses a period that doesn't start on the first of a month for the variables of a Universal Credit reclaim, because core would read that month's value."
-until = "Core's own constructor, dataset loading, sampling, export and record of the inputs do this, and settings that say how results are given and which values and periods an input accepts (https://github.com/PolicyEngine/policyengine-uk/issues/3854)."
+until = "Settings say which periods a variable accepts (https://github.com/PolicyEngine/policyengine-uk/issues/3854)."
 
 [[include.exception]]
 rule = "core.usage.replaced-methods"
@@ -1732,7 +1732,7 @@ path = "policyengine_uk/simulation.py"
 function = "Simulation.set_input"
 finding = "Simulation.set_input"
 reason = "It checks inputs of Universal Credit reclaims, stored random draws and student loan take-up, records the value as supplied, has the values calculated from it dropped, and gives the simulation its identifiers for an earlier year."
-until = "Core's own constructor, dataset loading, sampling, export and record of the inputs do this, and settings that say how results are given and which values and periods an input accepts (https://github.com/PolicyEngine/policyengine-uk/issues/3854)."
+until = "Settings say which values and periods an input accepts and when it can change, core's record of the inputs covers which values are the model's own, core gives a simulation its identifiers for earlier years too, and this package no longer stores on the simulation how State Pensions are split (https://github.com/PolicyEngine/policyengine-uk/issues/3854)."
 
 [[include.exception]]
 rule = "core.usage.replaced-methods"
@@ -1740,7 +1740,7 @@ path = "policyengine_uk/simulation.py"
 function = "Simulation.subsample"
 finding = "Simulation.subsample"
 reason = "It draws households by their weight, keeps every supplied value and its record, keeps the total of the weights, and takes the same households in the current-law simulation."
-until = "Core's own constructor, dataset loading, sampling, export and record of the inputs do this, and settings that say how results are given and which values and periods an input accepts (https://github.com/PolicyEngine/policyengine-uk/issues/3854)."
+until = "Core's own sampling does this (https://github.com/PolicyEngine/policyengine-uk/issues/3854)."
 
 [[include.exception]]
 rule = "core.usage.replaced-methods"
@@ -1748,7 +1748,7 @@ path = "policyengine_uk/simulation.py"
 function = "Simulation.to_input_dataframe"
 finding = "Simulation.to_input_dataframe"
 reason = "It exports the supplied inputs without the model's own values, gives the identifiers for each year, and adds what the dataset declared about savings income. When calculated values are exported too, it first works out the missing parts of a State Pension."
-until = "Core's own constructor, dataset loading, sampling, export and record of the inputs do this, and settings that say how results are given and which values and periods an input accepts (https://github.com/PolicyEngine/policyengine-uk/issues/3854)."
+until = "Core's own export gives the inputs, and a separate function in this package adds what only this package needs (https://github.com/PolicyEngine/policyengine-uk/issues/3854)."
 
 # Weights, and the warning about missing take-up inputs.
 
@@ -1758,7 +1758,7 @@ path = "policyengine_uk/microsimulation.py"
 function = "Microsimulation.__init__"
 finding = "Simulation.__init__"
 reason = "It warns when a dataset doesn't supply an input that says whether someone would claim a benefit, because everyone then counts as claiming it."
-until = "This class is built on core's Microsimulation, and an input declares that survey data must supply it (https://github.com/PolicyEngine/policyengine-uk/issues/3855)."
+until = "An input declares that survey data must supply it, and core gives the warning (https://github.com/PolicyEngine/policyengine-uk/issues/3855)."
 
 [[include.exception]]
 rule = "core.usage.replaced-methods"
@@ -1774,7 +1774,7 @@ path = "policyengine_uk/microsimulation.py"
 function = "Microsimulation.calculate_dataframe"
 finding = "Simulation.calculate_dataframe"
 reason = "It returns the results with the survey weights, unless the caller asks for none."
-until = "This class is built on core's Microsimulation, and an input declares that survey data must supply it (https://github.com/PolicyEngine/policyengine-uk/issues/3855)."
+until = "This class is built on core's Microsimulation (https://github.com/PolicyEngine/policyengine-uk/issues/3855)."
 
 # The capital gains projection.
 
