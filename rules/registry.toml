@@ -906,6 +906,27 @@ reason = "It asks which tax results were entered. Calculating one to find out wo
 
 [[include.exception]]
 rule = "core.formulas.parameters-argument"
+path = "policyengine_uk/utils/exact_amounts.py"
+function = "is_abolished"
+finding = "simulation.tax_benefit_system.parameters(period)"
+reason = "Shared helper that adds amounts up again in 64 bits. It asks whether a reform abolishes one of them, as core does, from the simulation's own parameters."
+
+[[include.exception]]
+rule = "core.formulas.variable-definitions"
+path = "policyengine_uk/variables/gov/hmrc/high_value_council_tax_surcharge_deferral_eligible.py"
+function = "high_value_council_tax_surcharge_deferral_eligible.formula"
+finding = "household.simulation.tax_benefit_system.get_variable(source)"
+reason = "The parameters name the kinds of income and capital that count. Some belong to people and some to the home, and the formula adds each up accordingly."
+
+[[include.exception]]
+rule = "core.formulas.variable-definitions"
+path = "policyengine_uk/variables/gov/hmrc/high_value_council_tax_surcharge_deferral_eligible.py"
+function = "surcharge_abolished"
+finding = "system.get_variable(SURCHARGE)"
+reason = "A reform can switch the surcharge off by neutralising its variable. Nobody can defer it then."
+
+[[include.exception]]
+rule = "core.formulas.parameters-argument"
 path = "policyengine_uk/variables/gov/hmrc/pensions/low_earners_pension_payment.py"
 function = "tax_reductions"
 finding = "person.simulation.tax_benefit_system.parameters"
