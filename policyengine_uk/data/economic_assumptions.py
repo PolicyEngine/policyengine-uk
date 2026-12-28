@@ -1032,6 +1032,10 @@ def uprate_council_tax(
     # The Scottish inputs for 2025 and 2026 include weight growth so that
     # dividing it out gives the published Band D bill growth.
 
+    # Data without bills have none to grow: an export of a household whose bill
+    # nobody entered, for example. The model then works with its default.
+    if "council_tax" not in previous_year.household.columns:
+        return current_year
     council_tax = parameters.gov.economic_assumptions.yoy_growth.obr.council_tax
     region = pd.Series(np.asarray(current_year.household["region"]).astype(str))
     unrecognised = set(region) - set(_COUNCIL_TAX_GROWTH_SERIES)
@@ -1123,7 +1127,13 @@ def uprate_rent(
     parameters: ParameterNode,
 ):
     # Uprate rent for a single year dataset.
-    is_private_rented = current_year.household["tenure_type"] == "RENT_PRIVATELY"
+
+    # As with council tax: without a rent there is none to grow, and a home
+    # whose tenure nobody entered has the model's default, a private tenancy.
+    if "rent" not in previous_year.household.columns:
+        return current_year
+    tenure = current_year.household.get("tenure_type", "RENT_PRIVATELY")
+    is_private_rented = tenure == "RENT_PRIVATELY"
     region = current_year.household["region"]
     prev_rent = previous_year.household["rent"]
     growth = parameters.gov.economic_assumptions.yoy_growth

@@ -427,6 +427,14 @@ def _detached_from(
     return detached
 
 
+def _copy_or_share(value):
+    """A deep copy, or the value itself where Python can't copy it (a lock)."""
+    try:
+        return copy.deepcopy(value)
+    except TypeError:
+        return value
+
+
 def _separate_copy(dataset):
     """A copy of a UK dataset with year objects, tables, columns and metadata
     of its own.
@@ -434,6 +442,8 @@ def _separate_copy(dataset):
     Each column is copied in full. A shallow copy would share its memory, and
     a write through ``Series.array`` reaches shared memory in pandas 3 too.
     ``DataFrame.copy`` leaves the row labels shared, so those are copied as well.
+    It also copies a table's ``attrs`` and stops at one that can't be copied, so
+    they are copied here one by one, and such a one is shared.
     """
     if isinstance(dataset, UKMultiYearDataset):
         years = dataset.datasets.values()
@@ -443,8 +453,11 @@ def _separate_copy(dataset):
     tables = {}
     for year in years:
         for table in year.tables:
-            separate = table.copy()
+            separate = pd.DataFrame(table, copy=True)
             separate.index = table.index.copy(deep=True)
+            separate.attrs = {
+                key: _copy_or_share(note) for key, note in table.attrs.items()
+            }
             tables[id(table)] = separate
     return copy.deepcopy(dataset, tables)
 

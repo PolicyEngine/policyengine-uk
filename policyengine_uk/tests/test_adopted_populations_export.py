@@ -533,10 +533,81 @@ def test_branches_made_in_another_order_are_taken_if_they_read_the_same_inputs()
         reversed_branch().build_from_populations(y.populations)
 
 
-def test_an_error_while_copying_leaves_the_simulation_as_it_was():
+def test_a_note_that_cannot_be_copied_is_shared():
+    # A table's attrs are no data. A lock among them stopped the calculation.
     donor = pensioner(1, OBR_SAVINGS_INCOME_2022_2025, state_pension_reported=5_967.0)
-    # pandas copies a table's attributes with it, and a lock cannot be copied.
-    donor.dataset[DATA_YEAR].tables[0].attrs["lock"] = threading.Lock()
+    notes = donor.dataset[DATA_YEAR].tables[0].attrs
+    notes.update(lock=threading.Lock(), source=["survey"])
+    recipient = pensioner(2, GDP_PER_HEAD, state_pension_reported=5_200.0)
+    recipient.build_from_populations(donor.populations)
+    assert value(recipient, "state_pension", DATA_YEAR) == pytest.approx(5_967)
+    taken = recipient.dataset[DATA_YEAR].tables[0].attrs
+    assert taken["lock"] is notes["lock"]
+    assert taken["source"] == ["survey"] and taken["source"] is not notes["source"]
+
+
+@pytest.mark.parametrize(
+    "home",
+    [
+        {},
+        {"rent": {2024: 0}},
+        {"tenure_type": {2024: "OWNED_OUTRIGHT"}, "rent": {2024: 0}},
+    ],
+    ids=["region alone", "no tenure", "a bill left out"],
+)
+@pytest.mark.parametrize("entered", [True, False])
+def test_a_household_without_a_council_tax_bill_reloads(home, entered):
+    # 12 x (£393.45 + £416.19) = £9,715.68. Pay of £500 a month is below the
+    # work allowance of £673.
+    health = {"uc_LCWRA_element": {2024: 4_994.28}} if entered else {}
+    donor = Simulation(
+        situation={
+            "people": {
+                "claimant": {
+                    "person_id": {2024: 1},
+                    "person_benunit_id": {2024: 1},
+                    "person_household_id": {2024: 1},
+                    "age": {2024: 36},
+                    "employment_income": {2024: 6_000},
+                    "uc_limited_capability_for_WRA": {2024: True},
+                }
+            },
+            "benunits": {
+                "one": {
+                    "members": ["claimant"],
+                    "benunit_id": {2024: 1},
+                    "would_claim_uc": {2024: True},
+                    **health,
+                }
+            },
+            "households": {
+                "home": {
+                    "members": ["claimant"],
+                    "household_id": {2024: 1},
+                    "region": {2024: "LONDON"},
+                    **home,
+                }
+            },
+        }
+    )
+    recipient = pensioner(2, GDP_PER_HEAD)
+    recipient.build_from_populations(donor.populations)
+    for simulation in (donor, recipient):
+        exported = UKSingleYearDataset.from_simulation(simulation, 2024)
+        assert "council_tax" not in exported.household
+        reloaded = Simulation(dataset=exported)
+        for each in (simulation, reloaded):
+            award = value(each, "universal_credit", 2024)
+            assert award == pytest.approx(9_715.68, abs=0.01)
+
+
+def test_an_error_while_copying_leaves_the_simulation_as_it_was(monkeypatch):
+    donor = pensioner(1, OBR_SAVINGS_INCOME_2022_2025, state_pension_reported=5_967.0)
+
+    def stop(dataset):
+        raise TypeError("cannot pickle a lock")
+
+    monkeypatch.setattr(uk_simulation, "_separate_copy", stop)
     recipient = pensioner(2, GDP_PER_HEAD, state_pension_reported=5_200.0)
     before = recipient.__dict__.copy()
     keys = set(recipient._user_input_keys)
