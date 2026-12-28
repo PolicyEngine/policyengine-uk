@@ -282,7 +282,10 @@ def test_a_change_to_a_column_the_donor_reads_does_not_reach_the_other():
     table = donor.dataset[DATA_YEAR].tables[0]
     table[REPORT].array[0] = 5_200
     table["hours_worked"].array[0] = 104
-    donor.get_holder("age").get_array(DATA_YEAR)[0] = 40
+    # The ages are whole numbers in the table, so the donor holds an array of its
+    # own for them. Compare what each stores: reading it could make a copy.
+    age = ("person", "age", f"default:{DATA_YEAR}")
+    assert not np.shares_memory(arrays(recipient)[age], arrays(donor)[age])
     assert value(donor, REPORT, DATA_YEAR) == 5_200
     # None of these has been read yet.
     assert value(recipient, "state_pension", DATA_YEAR) == pytest.approx(5_967)
@@ -394,8 +397,7 @@ def test_a_branch_opened_before_reads_the_people_taken():
 
 @pytest.mark.parametrize("entered", [False, True])
 def test_a_universal_credit_health_element_is_exported_only_if_entered(entered):
-    # A simulation stores the element from 2026-27 when it is built, as the
-    # model's own value unless one was entered.
+    # Building a simulation no longer stores the health element.
     donor = pensioner(1, OBR_SAVINGS_INCOME_2022_2025)
     if entered:
         donor.set_input("uc_LCWRA_element", DATA_YEAR, [1_200])
@@ -561,15 +563,25 @@ def test_a_simulation_whose_reform_adds_a_variable_takes_other_populations():
         def apply(self):
             self.add_variable(made_up_amount)
 
-    donor = pensioner(1, OBR_SAVINGS_INCOME_2022_2025, state_pension_reported=5_967.0)
+    class StoreAmount(Reform):
+        def apply(self):
+            set_model_value(self.simulation, "adjusted_net_income", DATA_YEAR, [50_000])
+
+    donor = pensioner(
+        1,
+        OBR_SAVINGS_INCOME_2022_2025,
+        reform=StoreAmount,
+        state_pension_reported=5_967.0,
+    )
     recipient = pensioner(2, GDP_PER_HEAD, reform=AddVariable)
     assert "made_up_amount" in recipient.tax_benefit_system.variables
     recipient.build_from_populations(donor.populations)
-    # The health element is the model's own (above).
+    # The donor also lists the amount its reform stored, which nobody entered.
     assert set(donor.input_variables) - set(recipient.input_variables) == {
-        "uc_LCWRA_element"
+        "adjusted_net_income"
     }
     assert set(recipient.input_variables) < set(donor.input_variables)
+    assert recipient._user_input_keys == donor._user_input_keys
     assert value(recipient, "state_pension", DATA_YEAR) == pytest.approx(5_967)
 
 
