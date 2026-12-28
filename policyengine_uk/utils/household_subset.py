@@ -269,10 +269,13 @@ def _restrict(branch, positions) -> bool:
     return True
 
 
-def _release_branch(branch) -> None:
-    """Release a dropped branch and any remaining child branches."""
+def release_branch(branch) -> None:
+    """Release the arrays of a dropped branch and of any branches it still has.
+
+    policyengine-core keeps each branch until the outermost calculation under
+    way ends, so without this they would last as long."""
     for child in list(getattr(branch, "branches", {}).values()):
-        _release_branch(child)
+        release_branch(child)
     if hasattr(branch, "branches"):
         branch.branches.clear()
     for population in branch.populations.values():
@@ -297,4 +300,4 @@ def _drop(made) -> None:
     for simulation, name in reversed(made):
         branch = simulation.branches.pop(name, None)
         if branch is not None:
-            _release_branch(branch)
+            release_branch(branch)

@@ -11,7 +11,9 @@ class pension_annual_allowance(Variable):
         "the statutory adjusted-income and threshold-income limits are "
         "exceeded. The reduction rounds down to whole pounds before applying "
         "the tapered minimum. See docs/engineering/pension-annual-allowance.md "
-        "for income conventions and survey-data limitations."
+        "for income conventions and survey-data limitations. "
+        "If you override this amount for anyone, enter it for everyone for that year. "
+        "Omitted entries count as zero."
     )
     definition_period = YEAR
     unit = GBP
