@@ -1,6 +1,13 @@
 from policyengine_uk.model_api import *
-from policyengine_uk.utils.capital_valuation import SECURED_DEBT, exact_amount
+from policyengine_uk.utils.capital_valuation import (
+    SECURED_DEBT,
+    exact_amount,
+    household_capital_amounts,
+)
 from policyengine_uk.utils.part_2_capital import equitable_life_capital_total
+from policyengine_uk.variables.gov.dwp._person_capital_pool import (
+    counted_person_sources,
+)
 from policyengine_uk.variables.gov.local_authorities.council_tax_reduction.config import (
     is_scotland_scheme,
     is_wales_scheme,
@@ -38,14 +45,16 @@ class council_tax_reduction_assessable_capital(Variable):
         "Jobseeker's Allowance or income-related Employment and Support "
         "Allowance; the English local schemes that do the same apply it in "
         "their own formulas. Otherwise the household's capital stands in for "
-        "the applicant's: savings, land and property other than the home "
+        "the applicant's: savings, cash ISAs, land and property other than the home "
         "(gov.local_authorities.council_tax_reduction.capital.sources), with "
         "land and property valued at market value less 10% for the expenses "
         "of sale, then less any debt secured on that land or property (which "
-        "defaults to nil because the survey does not record it). "
+        "defaults to nil because the survey does not record it). A cash or "
+        "Lifetime ISA balance that names its holder counts only where the holder "
+        "is the applicant or partner. "
         "For pensioner claims in England, Wales or Scotland made by this "
         "benefit unit's claimant or partner, a recorded zero financial total "
-        "(benunit_reported_capital) replaces only the savings proxy. Positive, "
+        "(benunit_reported_capital) replaces only the savings and ISA proxy. Positive, "
         "unrecorded or nonfinite reports retain that proxy, as does a household "
         "head who applies alone. Land and property retain the valuation above. "
         "The schemes also "
@@ -140,9 +149,13 @@ class council_tax_reduction_assessable_capital(Variable):
         # expenses of sale, then less any encumbrance secured on it (SI
         # 2012/2885 Sch 1 para 32 and equivalents).
         household_capital = 0
-        for source in p.sources:
-            value = max_(0, exact_amount(benunit.household(source, period)))
-            if source == "savings":
+        household = benunit.household
+        amounts = household_capital_amounts(
+            household.reference_entity, period, parameters, p
+        )
+        for source, amount in amounts.items():
+            value = max_(0, household.transform_and_bubble_up(amount))
+            if source in ("savings", "cash_isa"):
                 value = where(known_zero_financial_capital, 0, value)
             if source in p.sale_expenses.sources:
                 value = value * (1 - p.sale_expenses.rate)
@@ -152,11 +165,19 @@ class council_tax_reduction_assessable_capital(Variable):
                 )
                 value = max_(0, value - debt)
             household_capital = household_capital + value
-        # Scottish councils count retained Equitable Life payments as ordinary
-        # capital under reg 41 on the pensioner general route.
         members = benunit.members(
             "is_council_tax_reduction_applicant_or_partner", period
         )
+        # The amounts above leave out the ISA balances that name their holder.
+        # Only the applicant's and partner's own count (SI 2012/2885 Sch 1
+        # para 11).
+        for source in counted_person_sources(p, parameters(period)):
+            held = exact_amount(benunit.members(source, period))
+            household_capital += where(
+                known_zero_financial_capital, 0, benunit.sum(held * members)
+            )
+        # Scottish councils count retained Equitable Life payments as ordinary
+        # capital under reg 41 on the pensioner general route.
         household_capital += where(
             scotland & ~working_age,
             equitable_life_capital_total(benunit, period, members),
