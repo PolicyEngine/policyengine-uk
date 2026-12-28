@@ -183,6 +183,8 @@ def test_new_welsh_cash_keeps_positive_housing_and_council_tax_support():
                 "members": ["person1", "person2"],
                 "would_claim_uc": {YEAR: False},
                 "would_claim_uc_at_legacy_closure": {YEAR: False},
+                # Payable all year, so that the benefit cap applies.
+                "housing_benefit_payable_share": {YEAR: 1},
             }
         },
         "households": {

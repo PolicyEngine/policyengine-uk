@@ -153,6 +153,7 @@ carries:
     - householder_relationship
     - householder_rent_agreement_type
     - housing_benefit_board_and_attendance_determination
+    - housing_benefit_claimant_is_saved_esa_claimant
     - housing_benefit_family_premium_category
     - housing_benefit_has_main_phase_esa
     - housing_benefit_report_is_rate_rebate_only
