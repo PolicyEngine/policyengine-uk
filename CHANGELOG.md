@@ -1,3 +1,15 @@
+## [3.27.1] - 2026-12-28
+
+### Changed
+
+- Release each simulation in the State Pension reform test before the next one is built, so that the test stays clear of the test machine's memory limit.
+
+### Fixed
+
+- Universal Credit no longer counts self-employed people as earning more than they did in 2020-21 and from April to July 2021, when the minimum income floor was suspended, and Council Tax Reduction in Wales, Merton, Newham, Westminster and Kingston upon Thames counts the same earnings.
+- Corrected the savings starting rate for pension contributions with relief at source, including contributions that reach the Scottish starter rate, except in some cases involving dividends.
+
+
 ## [3.27.0] - 2026-12-28
 
 ### Added
