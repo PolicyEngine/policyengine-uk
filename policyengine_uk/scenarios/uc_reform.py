@@ -4,7 +4,14 @@ from policyengine_uk.utils.data_source import built_from_data
 from policyengine_uk.data.economic_assumptions import PROJECTION_END_YEAR
 from policyengine_uk.utils.supplied_inputs import supplied_input
 from policyengine_uk.utils.stored_draws import input_source
+from policyengine_uk.utils.uc_work_related_requirements import (
+    other_member_of_single_claim,
+)
+from policyengine_uk.variables.gov.dwp.universal_credit.disability_element.limited_work_ability.uc_LCWRA_element import (
+    uc_LCWRA_element as _model_lcwra_element,
+)
 import numpy as np
+import os
 import warnings
 from weakref import WeakKeyDictionary
 from policyengine_core.periods import instant, period as period_
@@ -188,7 +195,11 @@ def warn_shadowed_lcwra_reform(sim) -> None:
             f"{', '.join(map(str, years))} by Universal Credit rebalancing amounts. "
             "For a health element reform in these years change "
             "gov.dwp.universal_credit.rebalancing.protected_health_element and "
-            "gov.dwp.universal_credit.rebalancing.new_claimant_health_element.",
+            "gov.dwp.universal_credit.rebalancing.new_claimant_health_element. "
+            "To abolish the health element, set "
+            "gov.dwp.universal_credit.rebalancing.protected_health_element and "
+            "gov.dwp.universal_credit.rebalancing.new_claimant_health_element "
+            "to zero.",
             UCHealthElementOverrideWarning,
             stacklevel=2,
         )
@@ -288,9 +299,26 @@ def lcwra_formula_origin(formula, period):
     return original.get_formula(period) if original is not None else formula
 
 
-def _at_rebalancing_amounts(simulation, year: int, element, is_new_claimant):
-    """The element of each benefit unit that has one, at the protected or the
-    new claimants' amount of an active rebalancing year."""
+def _is_model_lcwra_formula(formula) -> bool:
+    code = getattr(formula, "__code__", None)
+    model = _model_lcwra_element.formula.__code__
+    return code is not None and (
+        os.path.realpath(code.co_filename),
+        code.co_firstlineno,
+    ) == (os.path.realpath(model.co_filename), model.co_firstlineno)
+
+
+def _has_lcwra_entitlement(benunit, period):
+    person = benunit.members
+    claimant = person(
+        "is_uc_assessed_claimant", period
+    ) & ~other_member_of_single_claim(person, period)
+    return benunit.any(claimant & person("uc_limited_capability_for_WRA", period))
+
+
+def _at_rebalancing_amounts(simulation, year: int, entitled, is_new_claimant):
+    """The element of each benefit unit entitled to one, at the protected or
+    the new claimants' amount of an active rebalancing year."""
     rebalancing = (
         simulation.tax_benefit_system.parameters.gov.dwp.universal_credit.rebalancing
     )
@@ -302,7 +330,7 @@ def _at_rebalancing_amounts(simulation, year: int, element, is_new_claimant):
         # One protected amount for every pre-2026 claimant (reg. 36).
         _protected_existing_health_element_monthly(simulation, year),
     )
-    return np.where(element > 0, monthly_amount * 12, element)
+    return np.where(entitled, monthly_amount * 12, 0.0)
 
 
 def _add_rebalancing_formula(sim):
@@ -317,17 +345,23 @@ def _add_rebalancing_formula(sim):
 
     class uc_LCWRA_element(Variable):
         def formula(benunit, period, parameters):
-            current = original.get_formula(period)(benunit, period, parameters)
+            inner = original.get_formula(period)
             year = period.start.year
             if year not in REBALANCING_YEARS:
-                return current
+                return inner(benunit, period, parameters)
             simulation = benunit.simulation
             p = parameters(period).gov.dwp.universal_credit
             if p.rebalancing.active:
+                entitled = (
+                    _has_lcwra_entitlement(benunit, period)
+                    if _is_model_lcwra_formula(inner)
+                    else inner(benunit, period, parameters) > 0
+                )
                 is_new_claimant = benunit(NEW_CLAIMANT_STATUS, period)
                 return _at_rebalancing_amounts(
-                    simulation, year, current, is_new_claimant
+                    simulation, year, entitled, is_new_claimant
                 )
+            current = inner(benunit, period, parameters)
             if _lcwra_amount_is_overridden(simulation, year):
                 return current
             amount = p.elements.disabled.amount
@@ -397,7 +431,7 @@ def add_universal_credit_reform(sim: Microsimulation):
             sim.set_input(
                 HEALTH_ELEMENT,
                 year,
-                _at_rebalancing_amounts(sim, year, entered, is_new_claimant),
+                _at_rebalancing_amounts(sim, year, entered > 0, is_new_claimant),
             )
     if calculated_before:
         # Applied to a simulation that has calculated the element: whatever
