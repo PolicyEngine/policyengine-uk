@@ -10,6 +10,9 @@ https://www.legislation.gov.uk/ukpga/2007/3/section/58
 
 The differential integrates the model's rate schedules independently to
 isolate the effect of extending limits for Gift Aid.
+
+They read TAX, income tax before the charge on a donor whose own tax does not
+cover the gift (ss.423-424), which test_gift_aid_charge.py tests.
 """
 
 import numpy as np
@@ -22,6 +25,7 @@ from policyengine_uk import Simulation
 pytestmark = pytest.mark.usefixtures("cloned_uk_tax_benefit_system")
 
 YEAR = 2026
+TAX = "income_tax_before_winter_fuel_payment_charge"
 CASES = 12
 BASE_PEOPLE = 2 * CASES  # The same draws, once in rUK and once in Scotland.
 PEOPLE = 3 * BASE_PEOPLE  # Zero, drawn and larger gifts for each person.
@@ -122,7 +126,7 @@ def run(sim, drawn, *, earned_only=False):
             "gift_aid_grossed_up",
             "personal_allowance",
             "adjusted_net_income",
-            "income_tax",
+            TAX,
         )
     }
 
@@ -178,17 +182,14 @@ def test_earned_income_matches_independent_raised_limit_reference(sim, drawn):
             )
         ]
     )
-    assert (
-        np.abs(result["income_tax"] - expected)
-        <= tolerance(expected, result["income_tax"])
-    ).all()
+    assert (np.abs(result[TAX] - expected) <= tolerance(expected, result[TAX])).all()
 
 
 @PROPERTY_SETTINGS
 @given(mixed_cases)
 def test_relief_is_never_negative_for_mixed_income(sim, drawn):
     result = run(sim, drawn)
-    baseline, with_gift, _ = np.split(result["income_tax"], 3)
+    baseline, with_gift, _ = np.split(result[TAX], 3)
     assert (baseline - with_gift >= -tolerance(baseline, with_gift)).all()
 
 
@@ -196,7 +197,7 @@ def test_relief_is_never_negative_for_mixed_income(sim, drawn):
 @given(mixed_cases)
 def test_relief_is_non_decreasing_in_gift_for_mixed_income(sim, drawn):
     result = run(sim, drawn)
-    _, with_gift, with_more = np.split(result["income_tax"], 3)
+    _, with_gift, with_more = np.split(result[TAX], 3)
     assert (with_more <= with_gift + tolerance(with_gift, with_more)).all()
 
 
@@ -204,7 +205,7 @@ def test_relief_is_non_decreasing_in_gift_for_mixed_income(sim, drawn):
 @given(earned_cases)
 def test_earned_relief_is_bounded_by_rate_steps_and_allowance_taper(sim, drawn):
     result = run(sim, drawn, earned_only=True)
-    baseline, with_gift, _ = np.split(result["income_tax"], 3)
+    baseline, with_gift, _ = np.split(result[TAX], 3)
     allowance_before, allowance_after, _ = np.split(result["personal_allowance"], 3)
     _, gross_gift, _ = np.split(result["gift_aid_grossed_up"], 3)
     scales = schedules(sim)
@@ -228,7 +229,7 @@ def test_earned_relief_is_bounded_by_rate_steps_and_allowance_taper(sim, drawn):
 @given(basic_cases)
 def test_no_relief_within_unextended_basic_band_below_taper(sim, drawn):
     result = run(sim, drawn, earned_only=True)
-    baseline, with_gift, with_more = np.split(result["income_tax"], 3)
+    baseline, with_gift, with_more = np.split(result[TAX], 3)
     # £29,526 = £12,570 PA + £16,956 Scottish basic upper limit in 2026.
     # It is also below rUK's £50,270 basic upper limit and the £100k taper.
     np.testing.assert_array_equal(baseline, with_gift)
