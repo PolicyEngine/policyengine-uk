@@ -47,6 +47,13 @@ class meets_wtc_childcare_partner_exception(Variable):
         for benefit in INCAPACITY_BENEFITS:
             meets_exception = meets_exception | (person(benefit, period) > 0)
 
+        # Reg. 13(6)(h): contributory ESA counts once entitlement to it or to the
+        # allowance has lasted 28 weeks. ESA can reduce the allowance to nil.
+        meets_exception = meets_exception | (
+            (person("sda_pre_overlap", period) > 0)
+            & (person("esa_contrib", period) > 0)
+        )
+
         wtc = parameters(period).gov.dwp.tax_credits.working_tax_credit
         if wtc.scottish_disability_childcare_exception:
             meets_exception = (
