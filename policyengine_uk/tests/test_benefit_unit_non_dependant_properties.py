@@ -494,9 +494,23 @@ def test_deductions_match_the_oracle(population):
         calc(sim, "housing_benefit_individual_non_dep_deduction_eligible") > 0,
         everyone & ~hb_exempt,
     )
+    # SI 2012/2885 reg 9(2)(a) excepts only the applicant's own family, so where
+    # two families share the bill, one's young person counts for the other.
+    joint_occupiers = [f for f in family_rows if f["role"] in ("head", "sharer")]
+
+    def young_person_of_joint_occupier(row):
+        family = family_rows[row["family"]]
+        homes = [f["household"] for f in joint_occupiers]
+        return (
+            family in joint_occupiers
+            and homes.count(family["household"]) > 1
+            and row["kind"] in ("dependant", "looked_after")
+            and row["age"] >= 18
+        )
+
     assert np.array_equal(
         calc(sim, "council_tax_reduction_individual_non_dep_deduction_eligible") > 0,
-        everyone,
+        everyone | np.array([young_person_of_joint_occupier(r) for r in person_rows]),
     )
 
 
