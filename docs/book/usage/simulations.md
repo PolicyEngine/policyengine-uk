@@ -170,6 +170,47 @@ the model uses the rate in force on 30 April for the whole labelled year.
 This change does not introduce a pay-reference-period calculation or alter
 the dated rate parameters.
 
+## Plan 2 student loan interest during the course
+
+Until the end of the tax year in which a borrower completes or leaves the
+course, a Plan 2 loan bears interest at RPI plus 3 points at any income, subject
+to any cap in force
+([regulation 21A(2)(a)](https://www.legislation.gov.uk/uksi/2009/470/regulation/21A)).
+After that, interest depends on income from 6 April 2016. Before that date it was
+RPI alone. The model can't tell which borrowers are in the first period. Set
+`in_plan_2_course_period` to true for the person:
+
+```python
+"graduate": {
+    "age": {2025: 22},
+    "student_loan_plan": {2025: "PLAN_2"},
+    "in_plan_2_course_period": {2025: True},
+    "employment_income": {2025: 25_000},
+}
+```
+
+Their `student_loan_interest_rate` for 2025-26 is then 6.66%. Answer yes
+(`True`) during the course period and no (`False`) afterwards. Here a no gives
+3.66%. From April 2016, answer no for a part-time course after the tax year
+containing the fourth anniversary of its start, even if the course continues.
+
+Give a separate answer for each person and tax year. Leave it out if unknown.
+Without an answer the model keeps its previous income-based estimate, even
+when another borrower answers. This can differ from an explicit no because
+the estimate uses the old September thresholds and tapers even in 2015-16.
+In input arrays use 1 for yes, 0 for no and -1 for unknown. A yes/no column
+answers for everybody in it, so a person without a yes counts as a no.
+
+Also leave it out for any tax year in which another rule sets the rate. That is
+so, for example, if the borrower pays off the loan, repays by direct debit under
+regulation 18, defers the loan for teacher training under regulation 16(3) or
+lives abroad, or if the Student Loans Company charges the higher rate because it
+lacks their details (regulations 21A and 21AA).
+
+To reform both income calculations, set `upper_threshold` and
+`post_course_upper_threshold` together, and likewise `additional_rate` and
+`post_course_additional_rate`. The course period uses `course_period_additional_rate`.
+
 ## Foster parents between placements
 
 Housing Benefit and Universal Credit use separate annual person inputs:
@@ -225,6 +266,101 @@ See the [Housing Benefit rules](https://www.legislation.gov.uk/uksi/2006/213/reg
 [Northern Ireland equivalent](https://www.legislation.gov.uk/nisr/2006/405/regulation/2),
 [official first-approval guidance](https://www.gov.uk/housing-benefit/what-youll-get)
 and [Universal Credit rule](https://www.legislation.gov.uk/uksi/2013/376/schedule/4/paragraph/12).
+
+## Spare bedrooms in social housing
+
+For a council or housing association tenancy, enter the whole dwelling's
+`num_bedrooms` on the household. Zero means unknown and prevents a size reduction.
+One extra bedroom reduces the eligible social rent by 14%. Two or more
+reduce it by 25%. Gross rent stays on the household. Both benefits subtract
+non-dependant contributions after this calculation.
+
+Universal Credit uses `LHA_allowed_bedrooms`. Neither benefit applies the
+private four-bedroom limit. [Housing Benefit](https://www.legislation.gov.uk/uksi/2006/213/regulation/B13)
+counts everyone living in the dwelling, including adult joint tenants in
+the same family. For each claim, it leaves out children and young people
+[placed with that claimant or partner](https://www.legislation.gov.uk/uksi/2006/213/regulation/21)
+for adoption or fostering. Other joint tenants count those children.
+Housing Benefit applies the percentage before dividing the rent. From
+4 December 2013 to March 2017, each adult tenant who needed overnight care
+qualified for an extra bedroom, including a joint tenant in the same benefit
+unit. A couple who both qualified shared one extra room. From April 2017,
+allow at most one overnight care room for the claimant’s group and one for
+the other joint tenants and their partners.
+[Universal Credit](https://www.legislation.gov.uk/uksi/2013/376/schedule/4/paragraph/35)
+divides the unreduced rent when a person outside the listed family is liable.
+Where families enter separate `personal_rent` or `benunit_rent` amounts
+without joint liability, neither benefit makes a cut because the number of
+rooms each family rents is unknown.
+
+Supply `is_shared_ownership_tenancy` or `meets_sanctuary_scheme_exemption`
+on the benefit unit where applicable. Housing Benefit also exempts a claim
+if either partner has reached Pension Credit age. Only Housing Benefit
+exempts a council mobile home pitch or houseboat mooring. The model treats
+mobile accommodation as site or mooring charges. It uses the combined
+`in_specified_or_temporary_accommodation` flag as a proxy for exempt housing.
+Universal Credit excludes those accommodation costs altogether.
+It cannot distinguish all supported accommodation arrangements.
+
+For [Housing Benefit rent protection](https://www.legislation.gov.uk/uksi/2006/213/regulation/12BA),
+enter the family's annualised `housing_benefit_protected_social_rent` while
+protection applies, even if no bedroom is spare or the count is unknown. This can preserve a higher
+rent after a linked person's death for up to 12 months or at the start of a
+claim for up to 13 weeks.
+The amount counts only for the year you enter it for, and for the whole of
+that year. The model does not infer the protected period.
+
+The rent stays unreduced where the model leaves out another part of the
+award, or may do, because the reduction would usually take that award further from the
+law. In Housing Benefit this applies to working-age families with income above
+the applicable amount, in these cases:
+
+- The family has a child. The applicable amount leaves out the children's
+  amounts.
+- The claimant or partner has ESA in either group, or
+  `housing_benefit_claimant_has_limited_capability_for_work` is entered. The
+  applicable amount leaves out the ESA components. Work-related awards from
+  before 3 April 2017 still have one, and the model can't tell them from later
+  awards. A family with the disability premium has no work-related component.
+- A single claimant under 25 has ESA or limited capability for work. Enter
+  `housing_benefit_has_main_phase_esa` for the full allowance.
+- An award such as PIP or DLA, or blindness, is entered without
+  `is_disabled_for_benefits`.
+- A carer has pay, or either partner has pay beside ESA. Enter
+  `housing_benefit_special_earnings_disregard_eligible` for the £20 a week
+  disregard.
+- Someone with ESA, Severe Disablement Allowance, Incapacity Benefit or credits
+  for limited capability for work has pay of their own. Enter
+  `housing_benefit_permitted_work_disregard`.
+- `housing_benefit_applicable_amount` is entered for another family in the
+  simulation only. Enter it for every family.
+
+In Universal Credit it applies in these cases:
+
+- A child has DLA or PIP but no disabled child addition. Enter
+  `is_disabled_for_benefits` for the child.
+- A claimant has ESA with the support component. Enter
+  `uc_limited_capability_for_WRA`.
+- A claimant has work-related ESA. An award from before 3 April 2017 still
+  brings an element, which the model leaves out from 2017-18, and it can't tell
+  such an award from a later one. If the ESA began later, enter
+  `uc_limited_capability_for_work`.
+
+Each entry named here gives the missing amount, and the reduction then applies.
+For children's amounts and ESA components, enter the family's full
+`housing_benefit_applicable_amount`.
+
+The model leaves Northern Ireland rent unreduced in every year. Housing
+Benefit there had no reduction before 20 February 2017, and Universal Credit
+none before 27 September 2017. Since then supplementary payments have made it
+up: for [Housing Benefit](https://www.legislation.gov.uk/nisr/2017/35/made), under
+[budget powers](https://www.legislation.gov.uk/nia/2022/22/notes/division/2)
+after March 2020, and for
+[Universal Credit](https://www.legislation.gov.uk/nisr/2025/58/made).
+It does not check whether a positive award remains after the cut.
+Annual scenarios use the rules on 30 April. In Scotland, Discretionary
+Housing Payments make up the loss from the reduction. The model omits
+these payments, so simulated losses can exceed what tenants lose in practice.
 
 ## Simulating policy scenarios
 
@@ -1096,6 +1232,16 @@ A disregarded person is also left out of the count behind
 `council_tax_discount_rate`, in England, Wales and Scotland. For the statutory
 disregards with no category here, such as a resident carer, set
 `has_other_council_tax_discount_disregard` to true.
+
+`SEVERELY_MENTALLY_IMPAIRED` and `has_other_council_tax_discount_disregard` also
+mean that Council Tax Reduction makes no deduction for that person as another
+resident's non-dependant, except in Westminster's working-age scheme.
+`STUDENTS_ETC` doesn't, because
+[the rule](https://www.legislation.gov.uk/uksi/2012/2885/schedule/1/paragraph/8)
+leaves out students. For a non-dependant who is an apprentice, student nurse or
+youth trainee, set `has_other_council_tax_discount_disregard` too. Oxford's
+scheme has no exception for students, so set it there for a foreign language
+assistant as well.
 
 For a student, or someone treated like one, also set
 `is_relevant_person_for_council_tax_exemption`. A home where every adult is a

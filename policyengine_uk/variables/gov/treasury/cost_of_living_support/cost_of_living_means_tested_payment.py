@@ -11,7 +11,10 @@ class cost_of_living_means_tested_payment(Variable):
         "with a qualifying benefit, and HMRC pays one with a qualifying tax "
         "credit and no qualifying benefit. In 2022-23 HMRC pays a benefit "
         "unit on tax credits alone only where its yearly award of either "
-        "credit reaches minimum_tax_credit_award."
+        "credit reaches minimum_tax_credit_award. The model tests awards over "
+        "the year. The first 2023-24 payment (decided_before_year) goes by an "
+        "award in February 2023 instead where "
+        "cost_of_living_payment_february_2023_award is entered."
     )
     entity = BenUnit
     definition_period = YEAR
@@ -23,6 +26,7 @@ class cost_of_living_means_tested_payment(Variable):
         "https://www.legislation.gov.uk/ukpga/2022/38/section/4",
         "https://www.legislation.gov.uk/ukpga/2023/7/section/1",
         "https://www.legislation.gov.uk/ukpga/2023/7/section/3",
+        "https://www.legislation.gov.uk/uksi/2023/361/made",
     ]
 
     def formula(benunit, period, parameters):
@@ -40,32 +44,16 @@ class cost_of_living_means_tested_payment(Variable):
                 (award > 0) & (award >= p.minimum_tax_credit_award)
             )
         qualifies = on_benefit | on_tax_credit
-        total = p.amount * qualifies
-        first_payment = min_(p.first_payment, p.amount)
-        if not first_payment:
-            return total
-
-        # The UC assessment period ending in the month to 25 February
-        # precedes expiry. Use the prior annual award as a steady-claim
-        # proxy for those units. Keep the single-year estimate elsewhere.
-        previous = period.offset(-1)
-        expired = benunit.filled_array(False)
-        for name in (
-            "uc_is_in_startup_period",
-            "uc_is_adopter_in_first_year",
-            "uc_is_responsible_foster_parent_of_child_under_one",
-            "uc_is_in_pregnancy_or_post_confinement_period",
-            "tax_free_childcare_self_employment_start_up_period",
-            "tax_free_childcare_qualifying_temporary_absence",
-        ):
-            expired |= benunit.any(
-                benunit.members(name, previous) & ~benunit.members(name, period)
-            )
-        if not expired.any():
-            return total
-
-        prior_award = add(benunit, previous, p.qualifying_benefits) > 0
-        for credit in p.qualifying_tax_credits:
-            prior_award |= benunit(credit, previous) > 0
-        split = first_payment * prior_award + (p.amount - first_payment) * qualifies
-        return where(expired, split, total)
+        # The first 2023-24 payment goes by an award in February 2023. Without
+        # an entry the award for the year stands for that one too.
+        february_award = benunit("cost_of_living_payment_february_2023_award", period)
+        states = february_award.possible_values
+        qualified_before_year = (february_award == states.HAD_AWARD) | (
+            qualifies & (february_award != states.HAD_NO_AWARD)
+        )
+        # A reform can set the year's total below the part decided before it.
+        decided_before_year = min_(p.decided_before_year, p.amount)
+        return (
+            decided_before_year * qualified_before_year
+            + (p.amount - decided_before_year) * qualifies
+        )

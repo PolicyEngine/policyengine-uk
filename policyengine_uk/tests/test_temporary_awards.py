@@ -33,31 +33,36 @@ def singles(year, people, regions, reform=None):
 
 
 @pytest.mark.parametrize(
-    "fact",
+    "fact, award_2021",
     [
-        "uc_is_in_startup_period",
-        "uc_is_adopter_in_first_year",
-        "uc_is_responsible_foster_parent_of_child_under_one",
-        "uc_is_in_pregnancy_or_post_confinement_period",
+        # A start-up period running on 13 March 2020 kept its remaining months for
+        # after the floor returned (SI 2021/807 reg 2(2)(b)): the award lasts.
+        ("uc_is_in_startup_period", 12 * 324.84 + 6 * 86.67 - 0.63 * 4_000),
+        # Twelve months or less: only the suspended months, April to July.
+        ("uc_is_adopter_in_first_year", 4 * (324.84 + 86.67 - 0.63 * 4_000 / 12)),
+        (
+            "uc_is_responsible_foster_parent_of_child_under_one",
+            4 * (324.84 + 86.67 - 0.63 * 4_000 / 12),
+        ),
     ],
 )
-def test_floor_exemption_during_suspension(fact):
+def test_an_entry_for_2019_through_the_suspension_of_the_floor(fact, award_2021):
     regions = ["LONDON", "SCOTLAND", "WALES", "NORTHERN_IRELAND"]
     person = trader(2019, 4_000, {})
     del person["uc_is_in_startup_period"]
+    person["self_employment_income"] = dict.fromkeys(range(2019, 2023), 4_000)
     people = {region: {**person, fact: {2019: True}} for region in regions}
     sim = singles(2019, people, regions)
-    # SI 2020/371 reg 2 and SR 2020/53. No floor in 2020-21.
-    assert sim.calculate("universal_credit", 2020).tolist() == pytest.approx(
-        [12 * 409.89 - 0.63 * 4_000] * 4, abs=0.01
-    )
-    assert sim.calculate(fact, 2021).all()
-    assert not sim.calculate(fact, 2022).any()
-
-    explicit = {
-        region: {**person, fact: {2019: True, 2020: False}} for region in regions
-    }
-    assert not singles(2019, explicit, regions).calculate(fact, 2020).any()
+    # SI 2020/371 reg 2 and SR 2020/53: no floor in 2020-21. In 2022-23 the floor
+    # leaves no award.
+    awards = {2020: 12 * 409.89 - 0.63 * 4_000, 2021: award_2021, 2022: 0}
+    for year, award in awards.items():
+        assert sim.calculate("universal_credit", year).tolist() == pytest.approx(
+            [award] * 4, abs=0.01
+        )
+    # False, entered on purpose, ends it.
+    ended = {region: {**person, fact: {2019: True, 2020: False}} for region in regions}
+    assert not singles(2019, ended, regions).calculate(fact, 2021).any()
 
 
 @pytest.mark.parametrize("year, award", [(2026, 2_898.80), (2027, 3_047.45)])
@@ -70,47 +75,27 @@ def test_october_entry_preserves_other_homes_two_year_exemption(year, award):
     assert sim.calculate("universal_credit", year)[0] == pytest.approx(award, abs=0.01)
 
 
-def test_first_payment_uses_the_award_before_the_floor_returns():
+def test_the_february_2023_award_is_entered_where_the_exemption_has_ended():
+    # The floor returns in 2023-24, so there is no award for the £300 and £299
+    # payments. The £301 went by an award in February 2023 (2023 Act s. 1, SI
+    # 2023/361 reg 2), which an annual award can't show.
     people = {
         "ended": trader(2022, 1, {2022: True}),
-        "both": trader(2022, 1, {2022: True, 2023: True}),
-        "neither": trader(2022, 1, {2022: False}),
+        "ended, February entered": trader(2022, 1, {2022: True}),
+        "both years": trader(2022, 1, {2022: True, 2023: True}),
+        "never": trader(2022, 1, {2022: False}),
     }
-    simulation = singles(2022, people, ["SCOTLAND"] * 3)
-    # 2023 Act s1 and SI 2023/361 reg 2. Request the later year first.
-    assert simulation.calculate(
-        "cost_of_living_means_tested_payment", 2023
-    ).tolist() == [
-        301,
-        301 + 300 + 299,
-        0,
-    ]
+    simulation = singles(2022, people, ["SCOTLAND"] * 4)
+    february = "cost_of_living_payment_february_2023_award"
+    states = simulation.tax_benefit_system.variables[february].possible_values
+    entered = [states.NOT_ENTERED, states.HAD_AWARD, *[states.NOT_ENTERED] * 2]
+    simulation.set_input(february, 2023, [state.name for state in entered])
+    payment = simulation.calculate("cost_of_living_means_tested_payment", 2023)
+    assert payment.tolist() == [0, 301, 301 + 300 + 299, 0]
     assert simulation.calculate("universal_credit", 2022)[0] == pytest.approx(
         12 * 334.91 - 0.55, abs=0.01
     )
     assert simulation.calculate("universal_credit", 2023)[0] == 0
-
-
-@pytest.mark.parametrize(
-    "amount, expected",
-    [(0, [0, 0]), (300, [300, 0]), (301, [301, 0]), (302, [301, 1])],
-)
-def test_first_payment_cannot_exceed_the_reformed_total(amount, expected):
-    people = {
-        "leaving": trader(2022, 4_000, {2022: True}),
-        "joining": {
-            "age": {2022: 35},
-            "uc_is_in_startup_period": {2022: True},
-            "employment_income": {2022: 40_000, 2023: 0},
-        },
-    }
-    path = "gov.treasury.cost_of_living_support.means_tested_households.amount"
-    simulation = singles(2022, people, ["LONDON"] * 2, reform={path: {"2023": amount}})
-    # Only the first instalment for the trader, only the balance for the new claim.
-    assert (
-        simulation.calculate("cost_of_living_means_tested_payment", 2023).tolist()
-        == expected
-    )
 
 
 def test_student_foster_placement_ends_or_continues_after_first_birthday():

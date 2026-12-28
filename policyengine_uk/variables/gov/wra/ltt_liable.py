@@ -19,9 +19,8 @@ class ltt_liable(Variable):
     ]
 
     def formula(household, period, parameters):
-        # Before the Welsh switch's first value, neither SDLT (from
-        # 1 December 2003) nor Welsh LTT (from 1 April 2018) existed.
-        if period.start < (2003, 7, 10):
+        # LTT began on 1 April 2018 (WSI 2018/34, article 3).
+        if period.start.year < 2018:
             return household.filled_array(False)
 
         country = household("country", period)

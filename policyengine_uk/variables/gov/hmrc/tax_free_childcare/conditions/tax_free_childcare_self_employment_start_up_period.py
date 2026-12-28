@@ -6,18 +6,14 @@ class tax_free_childcare_self_employment_start_up_period(Variable):
     entity = Person
     label = "in a self-employment start-up period for Tax-Free Childcare"
     documentation = (
-        "Whether this self-employed person is excused the minimum income test. "
-        "The earlier Tax-Free Childcare rule referred to a first declaration "
-        "within the trade's first 12 months. From 1 December 2022 the exemption "
-        "covers the first declaration if made in those months and declarations "
-        "in the three entitlement periods immediately "
-        "after the start-up period (SI 2015/448 reg 11). England's working "
-        "parent hours previously covered a declaration in the start-up period "
-        "and the next three declarations (SI 2016/1257 reg 7). From that date "
-        "they cover 12 months from a declaration in the first year, provided "
-        "no self-employment began in the preceding five years (SI 2022/1134 "
-        "reg 17). Enter this flag again for each year it applies. It controls "
-        "both schemes and cannot represent different exemption periods."
+        "Whether this self-employed person is excused the minimum income. "
+        "Tax-Free Childcare excuses the first declaration made in the trade's "
+        "first 12 months, and those of the three entitlement periods after the "
+        "12 months (SI 2015/448 reg 11). England's working parent hours excuse "
+        "12 months from a declaration made in that first year (SI 2022/1134 reg "
+        "17(3)(b); SI 2016/1257 reg 7 before December 2022). True covers the "
+        "whole model year and no later one, in both schemes: enter it again for "
+        "each year in which the exemption lasts."
     )
     definition_period = YEAR
     default_value = False

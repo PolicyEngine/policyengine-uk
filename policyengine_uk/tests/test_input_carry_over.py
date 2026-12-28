@@ -21,6 +21,7 @@ import pandas as pd
 import pytest
 import yaml
 from policyengine_core.data import Dataset
+from policyengine_core.enums import Enum
 from policyengine_core.model_api import Reform, Variable
 from policyengine_core.periods import MONTH, YEAR
 
@@ -97,14 +98,22 @@ def situation(person=None, benunit=None, region="SCOTLAND", partner=None):
 
 def values(simulation, name, years=YEARS):
     return {
-        year: [round(float(v), 2) for v in simulation.calculate(name, year)]
-        for year in years
+        year: [as_shown(v) for v in simulation.calculate(name, year)] for year in years
     }
 
 
 def entry(name):
     """A value unlike the default."""
-    return True if system.variables[name].value_type is bool else 7
+    variable = system.variables[name]
+    if variable.value_type is Enum:
+        return list(variable.possible_values)[-1].name
+    return True if variable.value_type is bool else 7
+
+
+def as_shown(value):
+    """An answer in words by its name, anything else as a number."""
+    value = getattr(value, "name", value)
+    return str(value) if isinstance(value, str) else round(float(value), 2)
 
 
 @pytest.mark.parametrize("name", STOPS)
@@ -113,9 +122,9 @@ def test_a_stopped_input_applies_to_its_own_year(name, years):
     variable = system.variables[name]
     table = "person" if variable.entity.key == "person" else "benunit"
     simulation = Simulation(situation=situation(**{table: {name: {2026: entry(name)}}}))
-    default = float(variable.default_value)
+    default = as_shown(variable.default_value)
     expected = {year: [default, default] for year in YEARS}
-    expected[2026] = [float(entry(name)), default]
+    expected[2026] = [as_shown(entry(name)), default]
     assert values(simulation, name, years) == expected
 
 
@@ -334,6 +343,8 @@ def test_scottish_passport_after_pregnancy():
     case["people"]["child"] = {"age": {2026: 8}, "would_claim_scp": {2026: True}}
     case["benunits"]["one"]["members"].append("child")
     case["households"]["home one"]["council_tax"] = {2026: 1000}
+    for name, nominated in [("claimant", False), ("partner", True)]:
+        case["people"][name]["uc_is_responsible_carer"] = {2027: nominated}
     sim = Simulation(situation=case)
     assert sim.calculate("universal_credit", 2027)[0] == 0
     assert sum(sim.calculate("scottish_child_payment", 2027)) == 0
@@ -583,3 +594,153 @@ def test_a_projected_dataset_leaves_the_stopped_inputs_in_their_year():
 def test_the_stopped_inputs_stay_plain_inputs(name):
     # The web app offers only plain inputs when a user adds a household fact.
     assert system.variables[name].is_input_variable()
+
+
+@pytest.mark.parametrize(
+    "second, charged",
+    [({}, 0), ({2026: 0}, 0), ({2026: 20_000}, 5_000)],
+    ids=["left-blank", "no-second", "second-entered"],
+)
+def test_a_second_years_withdrawal_must_be_entered(second, charged):
+    # One saver withdraws £20,000 in 2025-26 only, another in both years. With
+    # 2026-27 left blank they look alike, and the input's text says that blank
+    # means none. Entered, the second withdrawal is charged 25% = £5,000.
+    case = situation(
+        {
+            "age": {2025: 35},
+            "employment_income": {2025: 24_000},
+            WITHDRAWN: {2025: 20_000, **second},
+        },
+        region="WALES",
+    )
+    charges = values(Simulation(situation=case), CHARGE, (2025, 2026, 2027))
+    assert charges == {2025: [5_000, 0], 2026: [charged, 0], 2027: [0, 0]}
+
+
+@pytest.mark.parametrize(
+    "nominated, award", [("partner", 8_771.88), ("trader", 12_284.20)]
+)
+@pytest.mark.parametrize("pregnant", [{}, {2025: True}], ids=["never", "in-2025"])
+def test_after_a_pregnancy_the_nomination_decides_the_floor(nominated, award, pregnant):
+    """A trader who had a baby in 2025-26, and a partner with fewer hours.
+
+    The responsible carer of a child under one has no work-related requirements
+    (Welfare Reform Act 2012 s. 19(2)(c)), so no floor. The couple choose the
+    carer. test_without_a_nomination_the_earlier_entry_stands has the blank case.
+
+    2026-27: allowance 12 x £666.97 and two children at 12 x £303.94 make
+    £15,298.20. Pay is £10,000 and the work allowance £8,520.
+    - Trader nominated: 55% of (£4,000 + £10,000 - £8,520) is £3,014.
+    - Partner nominated: the trader's floor is £23,132.20 less £2,112.44 tax and
+      £633.73 National Insurance, £20,386.03. The partner has no threshold, so
+      the couple's is the same (reg. 62(3)) and they count as earning it
+      between them. 55% of (£20,386.03 - £8,520) is £6,526.32.
+    """
+    years = (2025, 2026)
+
+    def person(**facts):
+        return {name: dict.fromkeys(years, value) for name, value in facts.items()}
+
+    people = {
+        "trader": {
+            **person(
+                age=30,
+                self_employment_income=4_000,
+                hours_worked=1_900,
+                employment_status="FT_SELF_EMPLOYED",
+            ),
+            CONFINED: pregnant,
+        },
+        "partner": person(age=30, employment_income=10_000, hours_worked=1_000),
+        "child": person(age=8),
+        "baby": person(age=0),
+    }
+    for name in ("trader", "partner"):
+        people[name]["uc_is_responsible_carer"] = {2026: name == nominated}
+    members = list(people)
+    sim = Simulation(
+        situation={
+            "people": people,
+            "benunits": {"one": {"members": members, **person(would_claim_uc=True)}},
+            "households": {
+                "home": {
+                    "members": members,
+                    **person(region="NORTH_WEST", rent=0, council_tax=0),
+                }
+            },
+        }
+    )
+    assert sim.calculate("universal_credit", 2026)[0] == pytest.approx(award, abs=0.01)
+
+
+@pytest.mark.parametrize("second, paid", [({}, 0), ({2026: 20}, 112)])
+def test_food_weeks_are_entered_for_each_year_of_one_pregnancy(second, paid):
+    # A pregnancy that runs over 5 April: 10 eligible weeks in 2025-26 and 20 in
+    # 2026-27, which pay 20 x £5.60 = £112. Blank means no weeks.
+    simulation = Simulation(situation=situation({FOOD_WEEKS: {2025: 10, **second}}))
+    paid_by_year = values(simulation, "best_start_foods", (2026, 2027))
+    assert paid_by_year == {2026: [paid, 0], 2027: [0, 0]}
+
+
+def couple_after_a_pregnancy(baby=0, second_year=None, nominated=None, profit=4_000):
+    """A trader who was pregnant in 2025-26, a partner with fewer hours and pay of
+    £10,000, a child of 8 and the baby, North West."""
+    years = (2025, 2026)
+    trader = {
+        "age": 30,
+        "self_employment_income": profit,
+        "hours_worked": 1_900,
+        "employment_status": "FT_SELF_EMPLOYED",
+    }
+    partner = {"age": 30, "employment_income": 10_000, "hours_worked": 1_000}
+    people = {
+        name: {fact: dict.fromkeys(years, value) for fact, value in facts.items()}
+        for name, facts in [
+            ("trader", trader),
+            ("partner", partner),
+            ("child", {"age": 8}),
+        ]
+    }
+    if baby is not None:
+        people["baby"] = {"age": {2025: 0, 2026: baby}}
+    people["trader"][CONFINED] = {2025: True}
+    if second_year is not None:
+        people["trader"][CONFINED][2026] = second_year
+    if nominated:
+        for name in ("trader", "partner"):
+            people[name]["uc_is_responsible_carer"] = {2026: name == nominated}
+    members = list(people)
+    home = {"region": "NORTH_WEST", "rent": 0, "council_tax": 0}
+    return {
+        "people": people,
+        "benunits": {"one": {"members": members, "would_claim_uc": {2026: True}}},
+        "households": {
+            "home": {
+                "members": members,
+                **{fact: dict.fromkeys(years, value) for fact, value in home.items()},
+            }
+        },
+    }
+
+
+@pytest.mark.parametrize(
+    "facts, award",
+    [
+        # Nobody says who the carer is: as if the trader is, as on main.
+        ({}, 12_284.20),
+        ({"baby": 1}, 12_284.20),
+        ({"baby": 2}, 12_284.20),
+        # Each answer is followed.
+        ({"nominated": "partner"}, 8_771.88),
+        ({"nominated": "partner", "baby": 2}, 3_271.88),
+        ({"nominated": "trader", "baby": 2}, 12_284.20),
+        ({"second_year": False}, 8_771.88),
+    ],
+)
+def test_without_a_nomination_the_earlier_entry_stands(facts, award):
+    # The sums are in test_after_a_pregnancy_the_nomination_decides_the_floor.
+    # With a baby of 1 or 2 the partner has a threshold of their own, 16 hours, so
+    # their £10,000 counts beside the trader's floor: 55% of £10,000 is £5,500.
+    simulation = Simulation(situation=couple_after_a_pregnancy(**facts))
+    result = simulation.calculate("universal_credit", 2026)[0]
+    assert result == pytest.approx(award, abs=0.01)
