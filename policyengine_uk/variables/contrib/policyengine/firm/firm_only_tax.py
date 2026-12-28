@@ -18,7 +18,8 @@ class firm_only_tax(Variable):
         "on non-residential land and dwellings, the domestic and multinational "
         "top-up taxes, vehicle excise duty on vans, vehicle excise duty on "
         "heavy goods vehicles as supplied by the firm, the heavy goods vehicle "
-        "road user levy, stamp taxes on shares at 0.5% and 1.5%, the annual "
+        "road user levy, stamp taxes on shares at 0.5% and 1.5%, stamp "
+        "duty on bearer instruments, the annual "
         "tax on enveloped dwellings, air passenger duty, Scottish air departure "
         "tax, diverted profits tax and the corporation tax charge on "
         "unassessed transfer pricing profits, the carbon border adjustment "
@@ -97,6 +98,7 @@ class firm_only_tax(Variable):
         "firm_stamp_tax_on_shares",
         "firm_annual_tax_on_enveloped_dwellings",
         "firm_stamp_tax_on_shares_higher_rate",
+        "firm_stamp_duty_on_bearer_instruments",
         "firm_vaping_products_duty",
         "firm_economic_crime_levy",
         "firm_gambling_levy",

@@ -2111,6 +2111,11 @@ What the rows leave out:
 | `financial_reporting_council.audit_regulation_costs` | Financial Reporting Council | variable (`firm_frc_audit_regulation_costs_paid`) | amount supplied | UK | 1 Apr 2026 | Companies Act 2006 Part 42 and Sch 10 |
 | `flood_re.levy_1` | Flood Re | variable (`firm_flood_re_levy`) | see the variable | UK | 1 Apr 2016 | SI 2015/1902 regs 6, 8 (as amended by SI 2022/383 and SI 2025/373); Water Act 2014 s66 |
 | `foreign_commonwealth_and_development_off.kimberley_certificate` | Foreign, Commonwealth and Development Office | flat | input: uK Kimberley Process certificates for rough diamond shipments exported | UK | 22 Jul 2014 | Kimberley Process (Fees) Regulations 2014 (SI 2014/1684) reg 3 and Schedule |
+| `foreign_commonwealth_and_development_off.document_legalisation_standard` | Foreign, Commonwealth and Development Office | flat | input: documents legalised by the standard service | UK | 1 Jan 2024 | SI 2012/798 Sch 1 Fee 1; SI 2023/1388 art 2 |
+| `foreign_commonwealth_and_development_off.document_legalisation_next_day` | Foreign, Commonwealth and Development Office | flat | input: documents legalised by the next day service | UK | 1 Jan 2024 | SI 2012/798 Sch 1 Fee 1; SI 2023/1388 art 2 |
+| `foreign_commonwealth_and_development_off.document_legalisation_e_apostille` | Foreign, Commonwealth and Development Office | flat | input: electronic documents legalised (e-Apostilles) | UK | 1 Jan 2024 | SI 2012/798 Sch 1 Fee 1; SI 2023/1388 art 2 |
+| `foreign_commonwealth_and_development_off.document_legalisation_urgent` | Foreign, Commonwealth and Development Office | flat | input: documents legalised by the urgent service | UK | 1 Jan 2024 | SI 2012/798 Sch 1 Fee 1; SI 2023/1388 art 2 |
+| `foreign_commonwealth_and_development_off.document_legalisation_overseas` | Foreign, Commonwealth and Development Office | flat | input: documents legalised by a consular officer abroad | UK | 1 Jan 2024 | SI 2012/798 Sch 1 Fee 1; SI 2023/1388 art 2 |
 | `gambling_commission.remote_casino_bingo_virtual_betting_annual_fee` | Gambling Commission | banded | input: remote casino, bingo or virtual event betting operating licences the firm holds (1 if so) | GB | 1 Oct 2026 | Gambling (Operating Licence and Single-Machine Permit Fees) Regulations 2017 as amended by SI 2026/828 |
 | `gambling_commission.remote_casino_bingo_virtual_betting_j1_extra` | Gambling Commission | flat | input: complete £200m of gross gambling yield above £1.6bn on a J1 remote casino, bingo or virtual event betting licence | GB | 1 Oct 2026 | SI 2017 Fees Regulations as amended by SI 2026/828 |
 | `gambling_commission.fees_other` | Gambling Commission | variable (`firm_gambling_commission_fees_other_paid`) | amount supplied | GB | 1 Oct 2026 | Gambling (Operating Licence and Single-Machine Permit Fees) Regulations 2017 as amended |
@@ -2411,6 +2416,10 @@ What the rows leave out:
 | `niea.hazardous_waste_consignment_batteries` | Northern Ireland Environment Agency | flat | input: consignment codes for loads of lead acid batteries only | Northern Ireland | 16 Jul 2005 | Hazardous Waste Regulations (NI) 2005 (SR 2005/300) reg 36 |
 | `niea.waste_carrier_upper_tier_new` | Northern Ireland Environment Agency | flat | input: new upper tier waste carrier or broker registrations | Northern Ireland | 2026-01-19 | DAERA, Registration of carriers and brokers (updated 20 November 2026), under the Waste (Fees and Charges) (Amendment No. 1) Regulations (Northern Ireland) 2026 (SR 2026/8), in operation 19 January 2026; SR 2026/228 regs 2(2)(a) and 3(2)(a), from 15 December 2026 |
 | `niea.waste_carrier_upper_tier_renewal` | Northern Ireland Environment Agency | flat | input: upper tier waste carrier or broker registration renewals | Northern Ireland | 2026-01-19 | DAERA, Registration of carriers and brokers (updated 20 November 2026), under the Waste (Fees and Charges) (Amendment No. 1) Regulations (Northern Ireland) 2026 (SR 2026/8), in operation 19 January 2026; SR 2026/228 regs 2(2)(b) and 3(2)(b), from 15 December 2026 |
+| `niea.weee_member_small_producer` | Northern Ireland Environment Agency | flat | input: small producer members of the firm's WEEE scheme approved in Northern Ireland | Northern Ireland | 25 Jul 2014 | SR 2014/202 reg 4(2); GOV.UK, WEEE scheme approval page |
+| `niea.weee_member_non_vat` | Northern Ireland Environment Agency | flat | input: members of the firm's WEEE scheme approved in Northern Ireland that are not VAT-registered | Northern Ireland | 25 Jul 2014 | SR 2014/202 reg 4(2); GOV.UK, WEEE scheme approval page |
+| `niea.weee_member_turnover_up_to_1m` | Northern Ireland Environment Agency | flat | input: VAT-registered members, turnover £1 million or less, of the firm's WEEE scheme approved in Northern Ireland | Northern Ireland | 25 Jul 2014 | SR 2014/202 reg 4(2); GOV.UK, WEEE scheme approval page |
+| `niea.weee_member_turnover_over_1m` | Northern Ireland Environment Agency | flat | input: members with turnover over £1 million of the firm's WEEE scheme approved in Northern Ireland | Northern Ireland | 25 Jul 2014 | SR 2014/202 reg 4(2); GOV.UK, WEEE scheme approval page |
 | `north_sea_transition_authority.levy_producing` | North Sea Transition Authority | flat | input: offshore producing licences the firm holds at 1 April | UK | 1 Apr 2026 | SI 2026/181 regs 2-5 (total £44,734,000) |
 | `north_sea_transition_authority.levy_non_producing` | North Sea Transition Authority | flat | input: other non-producing, Innovate Phase C and exploration licences held at 1 April | UK | 1 Apr 2026 | SI 2026/181 regs 2-5 (total £44,734,000) |
 | `north_sea_transition_authority.levy_micro_phase_b` | North Sea Transition Authority | flat | input: innovate Phase B licences held by a micro-business | UK | 1 Apr 2026 | SI 2026/181 regs 2-5 (total £44,734,000) |
@@ -3996,8 +4005,9 @@ chooses, or a person is liable, it is documented. These parts are not coded:
 - **Northern Ireland pass (second check)**: NIEA UK ETS charges, HSENI asbestos and
   explosives storage fees, petroleum-spirit, dog breeding and society lottery fees,
   firearms dealer certificates, the fish dealer's licence and the taxi operator
-  application fee are rows above. Not coded: NIEA WEEE and batteries charges (only
-  the 2014 and 2009 texts are published, and later changes were not checked),
+  application fee are rows above. NIEA WEEE charges per scheme member are rows too.
+  Not coded: other NIEA WEEE charges and all its batteries charges (only the 2014
+  and 2009 texts are published, and no page confirms the sums now),
   explosives manufacture and larger storage licences (an hourly charge), taxi
   operator grant fees (in a fee guide that was not read), and Street Works Register
   notice fees (£21.68 per notice, but nil when sent electronically, as notices now

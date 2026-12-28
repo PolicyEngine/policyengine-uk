@@ -2,7 +2,7 @@
 
 # No 'nothing before' case for rows whose year before in force is earlier than 2015
 # (hazardous_waste_consignment (from 2005-07-16), hazardous_waste_consignment_batteries
-# (from 2005-07-16)): the model backdates parameters only to 2015, so before such a date
+# (from 2005-07-16), the four weee_member rows (from 2014-07-25)): the model backdates parameters only to 2015, so before such a date
 # the amount has no value and the fee table formula, which reads the amount before
 # checking in_force, raises an error.
 
@@ -100,3 +100,151 @@
     firm_fee_units__niea__waste_carrier_upper_tier_renewal: [2]
   output:
     firm_fee__niea__waste_carrier_upper_tier_renewal: [192]
+
+- name: niea.weee_member_small_producer, 3 units in 2015, the first model year.
+  period: 2015
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [NORTHERN_IRELAND]
+    firm_fee_units__niea__weee_member_small_producer: [3]
+  output:
+    # 3 x 30 = 90.
+    firm_fee__niea__weee_member_small_producer: [90]
+
+- name: niea.weee_member_small_producer, carried forward to 2030.
+  period: 2030
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [NORTHERN_IRELAND]
+    firm_fee_units__niea__weee_member_small_producer: [3]
+  output:
+    # 3 x 30 = 90.
+    firm_fee__niea__weee_member_small_producer: [90]
+
+- name: niea.weee_member_small_producer, nothing for a firm in LONDON.
+  period: 2027
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [LONDON]
+    firm_fee_units__niea__weee_member_small_producer: [3]
+  output:
+    firm_fee__niea__weee_member_small_producer: [0]
+
+- name: niea.weee_member_small_producer, nothing by default.
+  period: 2027
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [NORTHERN_IRELAND]
+  output:
+    firm_fee__niea__weee_member_small_producer: [0]
+
+- name: niea.weee_member_non_vat, 3 units in 2015, the first model year.
+  period: 2015
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [NORTHERN_IRELAND]
+    firm_fee_units__niea__weee_member_non_vat: [3]
+  output:
+    # 3 x 30 = 90.
+    firm_fee__niea__weee_member_non_vat: [90]
+
+- name: niea.weee_member_non_vat, carried forward to 2030.
+  period: 2030
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [NORTHERN_IRELAND]
+    firm_fee_units__niea__weee_member_non_vat: [3]
+  output:
+    # 3 x 30 = 90.
+    firm_fee__niea__weee_member_non_vat: [90]
+
+- name: niea.weee_member_non_vat, nothing for a firm in LONDON.
+  period: 2027
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [LONDON]
+    firm_fee_units__niea__weee_member_non_vat: [3]
+  output:
+    firm_fee__niea__weee_member_non_vat: [0]
+
+- name: niea.weee_member_non_vat, nothing by default.
+  period: 2027
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [NORTHERN_IRELAND]
+  output:
+    firm_fee__niea__weee_member_non_vat: [0]
+
+- name: niea.weee_member_turnover_up_to_1m, 3 units in 2015, the first model year.
+  period: 2015
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [NORTHERN_IRELAND]
+    firm_fee_units__niea__weee_member_turnover_up_to_1m: [3]
+  output:
+    # 3 x 210 = 630.
+    firm_fee__niea__weee_member_turnover_up_to_1m: [630]
+
+- name: niea.weee_member_turnover_up_to_1m, carried forward to 2030.
+  period: 2030
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [NORTHERN_IRELAND]
+    firm_fee_units__niea__weee_member_turnover_up_to_1m: [3]
+  output:
+    # 3 x 210 = 630.
+    firm_fee__niea__weee_member_turnover_up_to_1m: [630]
+
+- name: niea.weee_member_turnover_up_to_1m, nothing for a firm in LONDON.
+  period: 2027
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [LONDON]
+    firm_fee_units__niea__weee_member_turnover_up_to_1m: [3]
+  output:
+    firm_fee__niea__weee_member_turnover_up_to_1m: [0]
+
+- name: niea.weee_member_turnover_up_to_1m, nothing by default.
+  period: 2027
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [NORTHERN_IRELAND]
+  output:
+    firm_fee__niea__weee_member_turnover_up_to_1m: [0]
+
+- name: niea.weee_member_turnover_over_1m, 3 units in 2015, the first model year.
+  period: 2015
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [NORTHERN_IRELAND]
+    firm_fee_units__niea__weee_member_turnover_over_1m: [3]
+  output:
+    # 3 x 445 = 1335.
+    firm_fee__niea__weee_member_turnover_over_1m: [1335]
+
+- name: niea.weee_member_turnover_over_1m, carried forward to 2030.
+  period: 2030
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [NORTHERN_IRELAND]
+    firm_fee_units__niea__weee_member_turnover_over_1m: [3]
+  output:
+    # 3 x 445 = 1335.
+    firm_fee__niea__weee_member_turnover_over_1m: [1335]
+
+- name: niea.weee_member_turnover_over_1m, nothing for a firm in LONDON.
+  period: 2027
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [LONDON]
+    firm_fee_units__niea__weee_member_turnover_over_1m: [3]
+  output:
+    firm_fee__niea__weee_member_turnover_over_1m: [0]
+
+- name: niea.weee_member_turnover_over_1m, nothing by default.
+  period: 2027
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [NORTHERN_IRELAND]
+  output:
+    firm_fee__niea__weee_member_turnover_over_1m: [0]

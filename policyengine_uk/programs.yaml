@@ -820,7 +820,7 @@ programs:
     variable: firm_stamp_tax_on_shares
     parameter_prefix: gov.hmrc.stamp_taxes_on_shares
     verified_start_year: 2015
-    notes: Firm-level 0.5% of supplied chargeable purchases of UK shares, buybacks included. Covers purchases by firms in the firm table only, so it is never comparable with total receipts. UK listing relief (firm_uk_listing_relief) and other exemptions (firm_stamp_tax_on_shares_exemptions) are memo lines in no total, already left out of chargeable purchases. The 1.5% charge on supplied transfers into depositary receipt schemes and clearance services, for which the firm is the liable person, is firm_stamp_tax_on_shares_higher_rate, from 2024-25. The Securities Transfer Tax (not yet law) is not modelled. Not in household_tax or gov_tax.
+    notes: Firm-level 0.5% of supplied chargeable purchases of UK shares, buybacks included. Covers purchases by firms in the firm table only, so it is never comparable with total receipts. UK listing relief (firm_uk_listing_relief) and other exemptions (firm_stamp_tax_on_shares_exemptions) are memo lines in no total, already left out of chargeable purchases. The 1.5% charge on supplied transfers into depositary receipt schemes and clearance services, for which the firm is the liable person, is firm_stamp_tax_on_shares_higher_rate, from 2024-25. Stamp duty on stock transferred by bearer instrument is firm_stamp_duty_on_bearer_instruments, from 2024-25. The Securities Transfer Tax (not yet law) is not modelled. Not in household_tax or gov_tax.
 
   - id: annual_tax_on_enveloped_dwellings
     name: Annual tax on enveloped dwellings
