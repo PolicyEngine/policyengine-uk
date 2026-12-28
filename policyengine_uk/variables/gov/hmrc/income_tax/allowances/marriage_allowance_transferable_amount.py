@@ -2,6 +2,14 @@ from policyengine_uk.model_api import *
 from policyengine_uk.utils.income_tax import personal_allowance_amount
 
 
+def rounded_up(amount, increment):
+    """``amount`` rounded up to a multiple of ``increment``. A reform that sets
+    the increment to nil (or below) takes the rounding away."""
+    if increment <= 0:
+        return amount
+    return np.ceil(amount / increment) * increment
+
+
 class marriage_allowance_transferable_amount(Variable):
     value_type = float
     entity = Person
@@ -23,7 +31,6 @@ class marriage_allowance_transferable_amount(Variable):
         gov = parameters(period).gov
         ma = gov.hmrc.income_tax.allowances.marriage_allowance
         amount = personal_allowance_amount(person, period, gov) * ma.max
-        increment = ma.rounding_increment
-        share = np.ceil(amount / increment) * increment
+        share = rounded_up(amount, ma.rounding_increment)
         # 2015-16 is a fixed amount (s. 55B(4)(a)), whatever the allowance.
         return share if ma.fixed_amount == 0 else ma.fixed_amount

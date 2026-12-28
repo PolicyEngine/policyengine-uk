@@ -1063,6 +1063,14 @@ spending_heads:
     report_group: disability_and_carers_benefits
     totals: [gov_spending, household_benefits]
     sign: nonnegative
+  - id: ni_pip_supplementary_payment
+    label: Northern Ireland PIP supplementary payment
+    variable: ni_pip_supplementary_payment
+    entity: person
+    report_group: disability_and_carers_benefits
+    totals: [gov_spending, household_benefits]
+    sign: nonnegative
+    zero_at_baseline: expected
   - id: dla
     label: Disability Living Allowance
     variable: dla
@@ -1087,6 +1095,13 @@ spending_heads:
   - id: carer_support_payment
     label: Carer Support Payment (Scotland)
     variable: carer_support_payment
+    entity: person
+    report_group: disability_and_carers_benefits
+    totals: [gov_spending, household_benefits]
+    sign: nonnegative
+  - id: carers_allowance_supplement
+    label: Carer's Allowance Supplement
+    variable: carers_allowance_supplement
     entity: person
     report_group: disability_and_carers_benefits
     totals: [gov_spending, household_benefits]
@@ -1172,14 +1187,14 @@ spending_heads:
     sign: nonnegative
   - id: statutory_maternity_pay
     label: Statutory Maternity Pay
-    variable: statutory_maternity_pay
+    variable: statutory_maternity_pay_received
     entity: person
     report_group: child_and_family_benefits
     totals: [gov_spending, household_benefits]
     sign: nonnegative
   - id: statutory_paternity_pay
     label: Statutory Paternity Pay
-    variable: statutory_paternity_pay
+    variable: statutory_paternity_pay_received
     entity: person
     report_group: child_and_family_benefits
     totals: [gov_spending, household_benefits]
@@ -1210,6 +1225,14 @@ spending_heads:
     variable: widowed_parents_allowance
     entity: person
     report_group: child_and_family_benefits
+    totals: [gov_spending, household_benefits]
+    sign: nonnegative
+  # Pension support
+  - id: low_earners_pension_payment
+    label: Low earner's pension payment
+    variable: low_earners_pension_payment
+    entity: person
+    report_group: working_age_benefits
     totals: [gov_spending, household_benefits]
     sign: nonnegative
   # Childcare and education support
@@ -1392,6 +1415,13 @@ spending_heads:
     variable: best_start_foods
     entity: person
     report_group: child_and_family_benefits
+    totals: [gov_spending, household_benefits]
+    sign: nonnegative
+  - id: young_carer_grant
+    label: Young Carer Grant
+    variable: young_carer_grant
+    entity: person
+    report_group: disability_and_carers_benefits
     totals: [gov_spending, household_benefits]
     sign: nonnegative
   - id: child_winter_heating_payment
