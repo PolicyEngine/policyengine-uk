@@ -1,9 +1,10 @@
 description: Yearly rate of interest HMRC pays on overpaid quarterly instalments of corporation tax.
 values:
-  # The page's table was read back to 15 August 2016. No earlier rate was read,
-  # so the rate is 0 before then, not because none was paid.
+  # The page's table gives rates back to 1999. The model starts in 2015-16, so
+  # the rate in force then is the first one held; it is 0 before, not because
+  # none was paid.
   2000-01-01: 0
-  2016-08-15: 0.005
+  2009-09-21: 0.005
   2022-05-16: 0.0075
   2022-06-27: 0.01
   2022-08-15: 0.015
