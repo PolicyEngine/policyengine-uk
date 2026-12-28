@@ -47,9 +47,8 @@ class uc_income_reduction(Variable):
         # used to limit the student deduction. Keep the annual calculation for
         # every other family, including those in a mixed simulation.
         monthly = monthly_award_before_student_income(benunit, period, parameters)
-        remaining = max_(
-            0, monthly * MONTHS_IN_YEAR - np.round(taken_off.astype(np.float64), 2)
-        )
+        before = monthly.sum(axis=0) if monthly.ndim == 2 else monthly * MONTHS_IN_YEAR
+        remaining = max_(0, before - np.round(taken_off.astype(np.float64), 2))
         with_student_income = max_(0, maximum_credit - remaining)
         return where(student_income > 0, with_student_income, reduction)
 

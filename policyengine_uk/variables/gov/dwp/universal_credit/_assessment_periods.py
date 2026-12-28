@@ -74,6 +74,30 @@ def monthly_award_before_student_income(benunit, period, parameters):
     other = unearned_income(
         benunit, period, parameters, leave_out=[STUDENT_INCOME]
     ).astype(np.float64)
+    suspended = p.minimum_income_floor.suspended_months
+    if 0 < suspended < MONTHS_IN_YEAR:
+        # In 2021-22 the first four months have no floor and the first
+        # six have the uplift. Align student periods from the year's start.
+        claimants = benunit.members("is_uc_assessed_claimant", period)
+        actual = add_for_members(
+            benunit, period, ["uc_individual_earned_income_before_mif"], claimants
+        )
+        floor = add_for_members(
+            benunit, period, ["uc_individual_earned_income"], claimants
+        )
+        months = np.arange(MONTHS_IN_YEAR)[:, None]
+        uplift = parameters(
+            period
+        ).gov.dwp.universal_credit.standard_allowance.temporary_increase
+        maximum = maximum + uplift.amount * (
+            MONTHS_IN_YEAR * (months < uplift.months) - uplift.months
+        )
+        split = where(months < suspended, actual, floor).astype(np.float64)
+        earnings = where(
+            floor > actual,
+            max_(0, split - benunit("uc_work_allowance", period)),
+            earnings,
+        )
     return max_(
         0,
         nearest_penny(maximum / MONTHS_IN_YEAR)

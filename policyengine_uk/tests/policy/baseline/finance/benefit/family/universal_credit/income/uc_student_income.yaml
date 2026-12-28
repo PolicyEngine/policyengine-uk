@@ -904,3 +904,23 @@
     universal_credit: 5_000
     uc_income_reduction: 11_181.45
     uc_student_income_reduction: 0
+
+- name: Student grant reduces only the four payable months during the 2021 floor suspension
+  # 4 x (£324.84 + £86.67 - 63% x £2,000 / 12 - £100). The floor exhausts the rest.
+  period: 2021
+  absolute_error_margin: 0.01
+  input:
+    age: 35
+    region: LONDON
+    savings: 0
+    would_claim_uc: true
+    claims_all_entitled_benefits: true
+    uc_housing_costs_element: 0
+    uc_deduction_rate: 0
+    uc_individual_earned_income_before_mif: 2_000
+    uc_individual_earned_income: 16_000
+    student_grant_counted_for_benefits: 2_520
+    uc_student_income_assessment_periods: 12
+  output:
+    uc_student_income_reduction: 400
+    universal_credit: 826.04
