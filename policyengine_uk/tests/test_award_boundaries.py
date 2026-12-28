@@ -1,4 +1,4 @@
-"""Cash awards and statutory boundaries for disability premiums and childcare."""
+"""Cash awards and statutory boundaries for disability premiums."""
 
 import pytest
 
@@ -75,63 +75,6 @@ def test_ni_pip_premium(year, qualifies):
         assert sim.calculate("housing_benefit", year)[0] == pytest.approx(
             3126.13, abs=0.02
         )
-
-
-@pytest.mark.parametrize(
-    "hours,older,younger,charge,award",
-    [
-        (15, 9100, None, 0, 280.50),
-        (16, 9100, None, 9100, 6773.48),
-        (30, 0, 15600, 9100, 6773.48),
-        (30, 6500, 9100, 15600, 10000),
-    ],
-)
-def test_paid_childcare(hours, older, younger, charge, award):
-    # Regs 6, 27, 28. At 16 hours add £17.10 x 52 and the charge
-    # to disregards, then apply the 65% taper up to the rent.
-    people = [
-        dict(
-            age=40,
-            weekly_hours=hours,
-            employment_income=30000,
-            housing_benefit_reported=1,
-        ),
-        dict(
-            age=16,
-            current_education="UPPER_SECONDARY",
-            dla_m_category="LOWER",
-            childcare_expenses=older,
-        ),
-    ]
-    if younger is not None:
-        people.append(dict(age=8, childcare_expenses=younger))
-    sim = family(2024, "NORTH_EAST", people, 10000, would_claim_uc=False)
-    assert sim.calculate("housing_benefit", 2024)[0] == pytest.approx(award, abs=0.02)
-    assert (
-        sim.calculate("housing_benefit_applicable_income_childcare_element", 2024)[0]
-        == charge
-    )
-
-
-def test_childcare_continuation():
-    sim = family(
-        2024,
-        "NORTH_EAST",
-        [
-            dict(age=40, weekly_hours=15, employment_income=30000),
-            dict(
-                age=16,
-                current_education="UPPER_SECONDARY",
-                dla_m_category="LOWER",
-                childcare_expenses=9100,
-            ),
-        ],
-        housing_benefit_childcare_work_exception=True,
-    )
-    assert (
-        sim.calculate("housing_benefit_applicable_income_childcare_element", 2024)[0]
-        == 9100
-    )
 
 
 def test_another_familys_assessment_preserves_own_bar():

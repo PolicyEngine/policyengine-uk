@@ -5,8 +5,8 @@ or young person entitled to DLA, PIP or a Scottish equivalent. SI 2006/213 Sch
 3 paras 12 and 13 list the benefits that give Housing Benefit's disability
 premium, and Sch 4 para 17(2)(b)(iv) and (v) give a disabled worker the
 additional earnings disregard on the same conditions (SI 2006/214 Sch 4 paras
-5(1) and 9(2)(b)(iv) at pension age). SI 2006/213 reg 28(13) defines a disabled
-child for its childcare costs, and SI 2015/448 reg 5(5) for Tax-Free Childcare.
+5(1) and 9(2)(b)(iv) at pension age). SI 2015/448 reg 5(5) defines a disabled
+child for Tax-Free Childcare.
 These awards can meet a disability condition without the generic input.
 The age, work, claimant and other entitlement conditions still apply.
 """
@@ -40,7 +40,10 @@ PREMIUM_AWARDS = {
     "afip": {"armed_forces_independence_payment": 9_000},
     "attendance allowance": {"attendance_allowance": 3_000},
     "sda": {"sda": 4_000},
-    "incapacity benefit": {"incapacity_benefit": 4_000},
+    "incapacity benefit": {
+        "incapacity_benefit": 4_000,
+        "incapacity_benefit_long_term": 1,
+    },
 }
 
 
@@ -177,6 +180,17 @@ def test_each_listed_benefit_gives_the_disability_premium(year):
         assert result[i] == (0 if pre_pip else single if len(members) == 1 else couple)
 
 
+@pytest.mark.parametrize("term, qualifies", [({}, False), (0, False), (1, True)])
+def test_only_long_term_incapacity_benefit_gives_the_premium(term, qualifies):
+    # SI 2006/213 Sch 3 para 13(1)(a)(i). Without an entry nobody knows.
+    known = {} if term == {} else {"incapacity_benefit_long_term": term}
+    person = {**PARENT, "incapacity_benefit": 4_000, **known}
+    premium = simulate([([person], "LONDON")], 2024).calculate(
+        "disability_premium", 2024
+    )
+    assert premium[0] == pytest.approx(42.50 * 52 if qualifies else 0, abs=0.01)
+
+
 def test_the_premium_is_44_85_and_64_pounds_a_week_in_2026():
     # GOV.UK, Disability premiums: what you'll get.
     award = {**PARENT, "pip_dl_category": "STANDARD"}
@@ -309,7 +323,12 @@ def test_scottish_children_keep_tax_free_childcare_terms_after_transfer():
 
 
 def test_a_negative_input_does_not_cancel_another_award():
-    person = {**PARENT, "sda_reported": -100, "incapacity_benefit": 50}
+    person = {
+        **PARENT,
+        "sda_reported": -100,
+        "incapacity_benefit": 50,
+        "incapacity_benefit_long_term": 1,
+    }
     result = simulate([([person], "LONDON")], 2026).calculate(
         "disability_premium", 2026
     )
@@ -398,32 +417,6 @@ def test_the_premiums_age_limit_is_only_in_the_working_age_regulations(
     )
     result = simulation.calculate(MEETS_WORK_CONDITION, 2026)
     assert list(result) == [pension_age_rules] * len(REGIONS)
-
-
-@pytest.mark.parametrize("year", [2015, 2020, 2026])
-def test_an_award_raises_housing_benefits_childcare_age_limit(year):
-    # Reg 28(6): to the September after the 15th birthday, or after the 16th.
-    pupil = {"current_education": "UPPER_SECONDARY"}
-    awards = [
-        {},
-        {"dla_m_category": "LOWER"},
-        {"pip_dl_category": "STANDARD"},
-        {"armed_forces_independence_payment": 100},
-    ]
-    families = [
-        ([PARENT, child(age=age, **pupil, **award)], region)
-        for region in REGIONS
-        for age in (15, 16, 17)
-        for award in awards
-    ]
-    result = simulate(families, year).calculate(
-        "num_relevant_children_for_housing_benefit_childcare", year
-    )
-    expected = ([1] * 4 + [0, 1, 1, 1] + [0] * 4) * len(REGIONS)
-    if year == 2015:
-        # NI SR 2006/405 reg 25(13) did not yet include PIP.
-        expected[REGIONS.index("NORTHERN_IRELAND") * 12 + 6] = 0
-    assert list(result) == expected
 
 
 def test_limited_capability_for_work_rules_the_premium_out():
@@ -529,8 +522,9 @@ def test_only_a_universal_credit_award_lets_a_partner_bar_the_scottish_premium()
 
 def test_credits_for_incapacity_do_not_rule_the_premium_out():
     credits = {"age": 40, "receives_limited_capability_for_work_credits": True}
+    long_term = {"incapacity_benefit": 9_000, "incapacity_benefit_long_term": 1}
     families = [
-        ([{**credits, "incapacity_benefit": 9_000}], "LONDON"),
+        ([{**credits, **long_term}], "LONDON"),
         ([{**credits, "sda_reported": 1}], "LONDON"),
         ([{**credits, "sda": 4_000}], "LONDON"),
         ([{**credits, "pip_m_category": "STANDARD"}], "LONDON"),

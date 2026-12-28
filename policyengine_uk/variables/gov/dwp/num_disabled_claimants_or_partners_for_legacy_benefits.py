@@ -10,6 +10,12 @@ def housing_benefit_award(person, period, parameters, benefit):
     ):
         country = person.household("country", period)
         paid = paid & (country != country.possible_values.NORTHERN_IRELAND)
+    if benefit == "incapacity_benefit":
+        # Only the long-term benefit counts (Sch 3 para 13(1)(a)(i)). The amount
+        # doesn't show which one is paid, so the person has to be entered as
+        # long term. That entry also covers the short-term exception of para
+        # 13(7) for people who are terminally ill.
+        paid = paid & (person("incapacity_benefit_long_term", period) == 1)
     return paid
 
 
