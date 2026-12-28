@@ -18,7 +18,8 @@ class council_tax_reduction_individual_non_dep_deduction(Variable):
         "including one on Income Support, income-based JSA or income-related "
         "ESA, the council deducts the lowest amount; for an exempt non-dependant it deducts nothing. English working-age local schemes have their own "
         "variables. The person-level variable reports the scheme of the household head's family; "
-        "each applicant's deductions follow their own scheme."
+        "each applicant's deductions follow their own scheme. The model's rules "
+        "for these schemes start in 2015-16, and the amount is nil before then."
     )
     definition_period = YEAR
     unit = GBP

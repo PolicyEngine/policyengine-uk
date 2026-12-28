@@ -3,6 +3,7 @@ from policyengine_uk.variables.gov.dwp.housing_benefit.non_dep_deduction._non_de
     is_on_legacy_income_related_benefit,
 )
 from policyengine_uk.variables.gov.local_authorities.council_tax_reduction.config import (
+    is_newham_area,
     is_newham_working_age,
     is_oxford_working_age,
 )
@@ -58,20 +59,59 @@ def _default_scheme_excludes_student(person, period):
 def is_student_excluded_from_council_tax_reduction(person, period):
     """Use the scheme of the student's benefit unit to test their exclusion."""
     excluded = _default_scheme_excludes_student(person, period)
-    if not excluded.any():
-        return excluded
     # Newham paras 24 and 29(5) refer to para 75, which is blank.
-    return excluded & ~is_newham_working_age(
+    newham = is_newham_area(
         person.household("local_authority", period),
         person.household("country", period),
-        person.benunit("council_tax_reduction_pensioner", period),
     )
+    if not (excluded & newham).any():
+        return excluded
+    pensioner = person.benunit("council_tax_reduction_pensioner", period)
+    return excluded & ~(newham & ~pensioner)
 
 
 def shares_council_tax_with_head(person, period):
     """Other liable occupiers, including students who cannot bear a deduction."""
     return ~person.benunit("benunit_contains_household_head", period) & person(
         "council_tax_reduction_liable_person", period
+    )
+
+
+def holds_interest_in_the_home(person, period):
+    """An entered interest under LGFA 1992 s 6(2)(a)-(d), not mere residence."""
+    interest = person("council_tax_resident_interest", period)
+    interests = interest.possible_values
+    return (interest != interests.UNKNOWN) & (interest != interests.RESIDENT_ONLY)
+
+
+def liable_only_as_spouse(person, period):
+    """Liability under LGFA 1992 s 9 (ss 77 and 77A in Scotland) alone, as
+    entered or because the person has no interest in the home and their partner
+    has one."""
+    interest = person("council_tax_resident_interest", period)
+    applicant = person("is_claimant_or_partner", period)
+    partner_holds = person.benunit.any(
+        applicant & holds_interest_in_the_home(person, period)
+    )
+    no_interest = interest == interest.possible_values.RESIDENT_ONLY
+    return person("council_tax_reduction_liable_person", period) & (
+        person("council_tax_liable_only_as_spouse", period)
+        | (applicant & no_interest & partner_holds)
+    )
+
+
+def _partners_hold_equal_interests(benunit, period, partners):
+    """Whether both partners are liable under LGFA 1992 s 6(3), because
+    each holds the same class of interest in the home."""
+    person = benunit.members
+    interest = person("council_tax_resident_interest", period)
+    partners = partners & holds_interest_in_the_home(person, period)
+    return np.any(
+        [
+            benunit.sum(partners & (interest == kind)) > 1
+            for kind in interest.possible_values
+        ],
+        axis=0,
     )
 
 
@@ -116,9 +156,10 @@ def joint_liability_part(benunit, period, joint_occupier=None, of_the_tax=False)
         return count
 
     counted_people = household_count(liable)
-    own_counted = benunit.sum(
+    own_people = (
         liable & applicant_or_partner & (~excluded_student | benunit.project(newham))
     )
+    own_counted = benunit.sum(own_people)
     jointly_with_others = benunit.any(liable & applicant_or_partner) & (
         counted_people > own_counted
     )
@@ -132,8 +173,15 @@ def joint_liability_part(benunit, period, joint_occupier=None, of_the_tax=False)
     else:
         # The other schemes exclude liability solely under LGFA
         # s 9 or ss 77 and 77A (Merton para 30(5), SSI 2021/249 reg 90(5)).
-        spouse_only = liable & person("council_tax_liable_only_as_spouse", period)
+        spouse_only = liable & liable_only_as_spouse(person, period)
         excluded = where(oxford, own_partner, household_count(spouse_only))
+        if joint_occupier is not None:
+            # Two owners who are a couple are two liable persons under para
+            # 8(5). Without their interests, one can be liable under s 9 alone,
+            # so a couple who are the only hosts bear the whole deduction.
+            jointly_with_others = jointly_with_others | _partners_hold_equal_interests(
+                benunit, period, own_people
+            )
     divisor = counted_people - excluded + applicant_is_student
     return where(jointly_with_others, 1 / max_(divisor, 1), 1)
 
@@ -169,7 +217,9 @@ class council_tax_reduction_joint_liability_share(Variable):
         "couples living together as if married or civil partners. "
         "Other schemes count a person liable solely through marriage or civil "
         "partnership for the bill and leave them out of the deduction divisor "
-        "when council_tax_liable_only_as_spouse is true."
+        "when council_tax_liable_only_as_spouse is true, or when they have no "
+        "interest in the home (council_tax_resident_interest) and their partner "
+        "has one."
     )
     definition_period = YEAR
     unit = "/1"

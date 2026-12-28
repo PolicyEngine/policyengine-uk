@@ -14,6 +14,7 @@ from policyengine_uk.variables.gov.dwp.housing_benefit.non_dep_deduction._non_de
     non_dependant_weekly_gross_income,
 )
 from policyengine_uk.variables.gov.local_authorities.council_tax_reduction._legacy import (
+    FIRST_YEAR_OF_DEDUCTIONS,
     disregarded_for_council_tax_discount_by_non_dep_rule,
     scottish_working_age_excludes_young_person,
 )
@@ -133,7 +134,9 @@ def individual_non_dep_deduction(person, period, parameters, pensioner_applicant
     scheme's own weekly scale; the band containing normal gross weekly income
     in remunerative work, bands including their lower edge ("not less than");
     the lowest amount otherwise (Sch 1 para 8(1)(b) and equivalents); nothing
-    if exempt."""
+    if exempt, and before FIRST_YEAR_OF_DEDUCTIONS."""
+    if period.start.year < FIRST_YEAR_OF_DEDUCTIONS:
+        return np.zeros(person.count)
     local_authorities = parameters(period).gov.local_authorities
     england = (
         local_authorities.england.council_tax_reduction.pensioners.non_dep_deduction

@@ -124,3 +124,94 @@ def test_shared_home_deductions(
     assert awards.sum() <= bill + 0.01
     assert deductions.sum() <= annual + 0.01
     assert (deductions >= 0).all()
+
+
+def test_school_leaver_costs_the_other_owner_by_their_pay():
+    """A penny below, at and above each limit. The leaver's own family pays none."""
+    people, families, homes, expected = {}, {}, {}, []
+    for council, (country, limits, rates) in SCALES.items():
+        for pay in [0.0] + [
+            limit + penny for limit in limits for penny in (-0.01, 0, 0.01)
+        ]:
+            n = len(homes)
+            people[f"head_{n}"] = {"age": {YEAR: 47}, "is_household_head": {YEAR: True}}
+            people[f"owner_{n}"] = {"age": {YEAR: 43}}
+            people[f"leaver_{n}"] = {
+                "age": {YEAR: 18},
+                "is_claimant_or_partner": {YEAR: False},
+                "current_education": {YEAR: "NOT_IN_EDUCATION"},
+                "is_before_child_benefit_terminal_date": {YEAR: True},
+                "employment_income": {YEAR: round(pay * 52, 2)},
+                "weekly_hours": {YEAR: 20 if pay else 0},
+            }
+            for name, members in (("head", ["head"]), ("owner", ["owner", "leaver"])):
+                people[f"{name}_{n}"]["is_claimant_or_partner"] = {YEAR: True}
+                families[f"{name}_{n}"] = {
+                    "members": [f"{member}_{n}" for member in members],
+                    "would_claim_council_tax_reduction": {YEAR: True},
+                    "would_claim_uc": {YEAR: False},
+                    "would_claim_child_benefit": {YEAR: False},
+                }
+            homes[f"home_{n}"] = {
+                "members": [f"head_{n}", f"owner_{n}", f"leaver_{n}"],
+                "country": {YEAR: country},
+                "local_authority": {YEAR: council},
+                "council_tax": {YEAR: 4_000},
+                "savings": {YEAR: 0},
+            }
+            band = bisect_right([round(limit, 2) for limit in limits], round(pay, 2))
+            expected += [2_000 - 52 * rates[band], 2_000]
+    for person in people:
+        people[person]["council_tax_reduction_liable_person"] = {
+            YEAR: not person.startswith("leaver")
+        }
+    sim = Simulation(
+        situation={"people": people, "benunits": families, "households": homes}
+    )
+    awards = sim.calculate("simulated_council_tax_reduction_benunit", YEAR)
+    assert awards.tolist() == pytest.approx(expected, abs=0.01)
+
+
+@pytest.mark.parametrize("council", ["MERTON", "NEWHAM", "CITY_OF_EDINBURGH"])
+@pytest.mark.parametrize("student", [False, True])
+def test_who_counts_has_an_answer_in_2012_to_2014(council, student):
+    """Pension Credit's mixed-age rules have no values in these years. Neither
+    the lodger's status nor their nil deduction may ask for them."""
+    situation = {
+        "people": {
+            "head": {"age": {2012: 52}, "is_household_head": {2012: True}},
+            "lodger": {
+                "age": {2012: 25},
+                "pays_rent_to_householder": {2012: True},
+                "householder_rent_agreement_type": {2012: "COMMERCIAL"},
+            },
+            "tenant": {"age": {2012: 70 if student else 42}, "in_HE": {2012: student}},
+        },
+        "benunits": {
+            "first": {"members": ["head", "lodger"]},
+            "second": {
+                "members": ["tenant"],
+                "liable_for_share_of_household_rent": {2012: True},
+            },
+        },
+        "households": {
+            "home": {
+                "members": ["head", "lodger", "tenant"],
+                "country": {2012: "SCOTLAND" if "CITY" in council else "ENGLAND"},
+                "local_authority": {2012: council},
+            }
+        },
+    }
+    for name, role in (("head", False), ("lodger", True), ("tenant", True)):
+        situation["people"][name]["is_claimant_or_partner"] = {2012: role}
+    sim = Simulation(situation=situation)
+    prefix = "" if "CITY" in council else f"{council.lower()}_"
+    for year in (2012, 2013, 2014):
+        for name, expected in (
+            ("is_benefit_unit_non_dependant_for_council_tax_reduction", [0, 1, 0]),
+            (f"{prefix}council_tax_reduction_individual_non_dep_deduction", [0, 0, 0]),
+        ):
+            assert sim.calculate(name, year).tolist() == expected
+        if not student:
+            name = "council_tax_reduction_individual_non_dep_deduction_eligible"
+            assert sim.calculate(name, year).tolist() == [0, 1, 0]
