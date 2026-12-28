@@ -4,6 +4,9 @@ import numpy as np
 
 from policyengine_uk.utils.single_precision import exact_pence
 from policyengine_uk.variables.gov.dwp.LHA_allowed_bedrooms import child_bedrooms
+from policyengine_uk.variables.household.consumption.rent._site_payment import (
+    liable_for_rent_or_site,
+)
 from policyengine_uk.variables.household.income.pays_rent_to_householder import (
     household_total_over_families,
 )
@@ -92,7 +95,7 @@ def rent_after_size_criteria(benunit, period, parameters, rent, social, *, uc):
         affected &= ~benunit("meets_sanctuary_scheme_exemption", period)
 
     person = benunit.members
-    liable = person("is_liable_for_household_rent", period)
+    liable = liable_for_rent_or_site(person, period)
     tenants = benunit.any(liable) | (benunit("share_of_household_rent", period) > 0)
     joint = household_total_over_families(benunit, 1, tenants) > 1
     # Separate rent bills do not tell us how many rooms each family rents.
