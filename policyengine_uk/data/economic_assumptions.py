@@ -257,9 +257,11 @@ BEREAVEMENT_SPLIT_INPUTS = frozenset(
 # fresh assessment the grant uses the household income proxy (#2604). A
 # payroll tax report is the tax on that year's wages, so a projected year, with
 # its own wages, uses the estimate too (#2108). A UC migration assessment
-# belongs to the year its first assessment period starts (#1912). Earned income
-# in the assessment periods before a request for a two-year-old's place belongs
-# to that request (#3561).
+# belongs to the year its first assessment period starts (#1912). The weeks of
+# a contributory ESA award are paid once, in the year they are entered for, and
+# the weekly pension that reduces it is the pension of that year (#3566). Earned
+# income in the assessment periods before a request for a two-year-old's place
+# belongs to that request (#3561).
 # The Child Maintenance Service assesses the facts behind a maintenance rate for
 # one year, so a later year needs all of its own (#669). The weeks of Northern
 # Ireland's PIP supplementary payment belong to the tax year they are entered for;
@@ -282,6 +284,10 @@ ONE_YEAR_FACTS = frozenset(
         "best_start_expected_babies",
         "best_start_foods_pregnancy_paid_weeks",
         "best_start_pregnancy_weeks",
+        "esa_contrib_assessed_assessment_phase_weeks",
+        "esa_contrib_assessed_support_group_weeks",
+        "esa_contrib_assessed_weekly_pension",
+        "esa_contrib_assessed_work_related_group_weeks",
         "housing_benefit_protected_social_rent",
         "lifetime_isa_withdrawals",
         "lifetime_isa_withdrawals_towards_first_home",

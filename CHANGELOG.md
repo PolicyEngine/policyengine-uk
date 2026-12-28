@@ -1,3 +1,25 @@
+## [3.29.1] - 2026-12-28
+
+### Fixed
+
+- Reuse net income when two steps of the gain to work have the same earnings, instead of calculating it again.
+- Carers in Scotland who look after more than one disabled person can now get the Carer Additional Person Payment, £540.80 a year for each additional person in 2026-27. It has been paid since 15 March 2026, and the model includes it from 2026-27. If the weeks aren't entered, a carer who qualifies for only part of the year can get up to £540.80 too much for each person: enter `carer_additional_person_weeks`.
+- Added an optional calculation of contributory Employment and Support Allowance for complete years from entered facts. The calculation keeps reported awards for incomplete years, missing conditions, certain hospital stays, unresolved pensions, overlapping allowances and, on Universal Credit, years with assessment weeks. The tax credit income test counts the calculated award where last year's income is entered, and otherwise keeps the reported one. Council Tax Reduction in Scotland and Wales adds the component of the calculated award's group.
+
+
+## [3.29.0] - 2026-12-28
+
+### Added
+
+- Added an input for each of the twelve Personal Independence Payment activities, which takes the descriptor that applies to the person and works out the daily living and mobility points for Personal Independence Payment and Adult Disability Payment.
+
+### Fixed
+
+- The model can now work out how much a State Pension goes up when somebody puts off claiming it.
+- Say what 3.23.1 left out: calculating `attendance_allowance` alone now stops with a message, as household net income already did, when a person's entered age and date of birth disagree.
+- From 2026-27, Scotland's Carer's Allowance Supplement on an entered Carer's Allowance award is paid only to people born on or before 27 October 1937, the youngest whose award was saved in 2002. The test of a whole year's award compares whole pence, and takes war widow's pension off only in the weeks it is paid for.
+
+
 ## [3.28.0] - 2026-12-28
 
 ### Added
