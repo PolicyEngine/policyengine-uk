@@ -1,4 +1,5 @@
 from policyengine_uk.model_api import *
+from policyengine_uk.utils.legacy_means_test_tax import TAXED_BUT_NOT_COUNTED_BENEFITS
 from policyengine_uk.variables.gov.dwp.housing_benefit.applicable_income._net_earnings import (
     legacy_applicable_income_tax,
 )
@@ -16,7 +17,9 @@ class income_support_applicable_income(Variable):
         "National Insurance, half of pension contributions, £10 a week of "
         "widowed parent's allowance and the Schedule 8 earnings disregard, "
         "which is capped at net earnings (income_support_earnings_disregard). "
-        "Child maintenance is disregarded. Income derived from capital, such "
+        "Child maintenance is disregarded, and so are Carer's Allowance "
+        "Supplement and the Scottish Carer Supplement. "
+        "Income derived from capital, such "
         "as rent from property, interest and dividends, is treated as capital "
         "from the date it is due (regulation 48(4)) and disregarded as income "
         "(Schedule 9 paragraph 22); the capital counts through the capital "
@@ -54,6 +57,7 @@ class income_support_applicable_income(Variable):
         "https://www.legislation.gov.uk/uksi/1987/1967/schedule/9/paragraph/19",
         "https://www.legislation.gov.uk/uksi/1987/1967/schedule/9/paragraph/22",
         "https://www.legislation.gov.uk/uksi/1987/1967/schedule/9/paragraph/73",
+        "https://www.legislation.gov.uk/uksi/1987/1967/schedule/9/paragraph/81",
     )
 
     def formula(benunit, period, parameters):
@@ -73,8 +77,8 @@ class income_support_applicable_income(Variable):
             "legacy_benefits_home_letting_income",
             # Employer statutory pay is other income (regs 35(2)(b), 40(1)).
             "statutory_sick_pay",
-            "statutory_maternity_pay",
-            "statutory_paternity_pay",
+            "statutory_maternity_pay_received",
+            "statutory_paternity_pay_received",
             # Reg 40 and Sch 9 para 15(3)(a): spousal maintenance is
             # non-earnings income, even when paid voluntarily. Child
             # maintenance (maintenance_income) is disregarded by para 73.
@@ -95,6 +99,11 @@ class income_support_applicable_income(Variable):
             benunit, period, ["national_insurance"], members
         )
         income += add_for_members(benunit, period, ["social_security_income"], members)
+        # IS Regs 1987 Sch 9 paras 81 and 88 disregard the Scottish carers'
+        # two supplements, which social_security_income holds for income tax.
+        income -= add_for_members(
+            benunit, period, list(TAXED_BUT_NOT_COUNTED_BENEFITS), members
+        )
         # IS Regs 1987 Sch 9 para 16(h): £10 a week of widowed parent's
         # allowance is disregarded; social_security_income counts it in full.
         # Not modelled: paras 36 and 37, which limit this and the war
