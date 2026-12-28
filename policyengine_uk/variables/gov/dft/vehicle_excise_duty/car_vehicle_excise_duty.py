@@ -1,7 +1,7 @@
 import numpy as np
 
 from policyengine_uk.model_api import *
-from policyengine_uk.utils.pip import pip_category
+from policyengine_uk.utils.pip import pip_category, with_descriptors
 from policyengine_uk.utils.supplied_inputs import supplied_input_periods
 
 
@@ -49,6 +49,24 @@ class car_vehicle_excise_duty(Variable):
                 if year.start <= period.start:
                     entered = person(name, year) == levels.STANDARD
                     standard = standard | (entered & (category != levels.ENHANCED))
+        # A person with activity descriptors or points has a category of their own,
+        # whatever another person's entry stores for them (#1069).
+        scottish = rates.social_security_scotland.adult_disability_payment.mobility
+        no_category = np.full(person.count, -1)
+        own = where(
+            person("uses_adp", period),
+            with_descriptors(
+                person,
+                period,
+                scottish.points_thresholds,
+                "m",
+                no_category,
+                adp_category="adp_mobility_category",
+            ),
+            with_descriptors(person, period, thresholds, "m", no_category),
+        )
+        standard = where(own >= 0, own == levels.STANDARD.index, standard)
+        enhanced = where(own >= 0, own == levels.ENHANCED.index, enhanced)
         # Any other mobility amount may be standard too: the component itself, or
         # what a total leaves after daily living. An ENHANCED category, which can
         # date from an earlier year or from PIP before a transfer, rules that out
