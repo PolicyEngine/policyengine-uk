@@ -10,7 +10,7 @@ class new_residential_lease_rent_net_present_value(Variable):
         "each year's rent discounted to the grant. It is the amount in "
         "new_residential_lease_rent_net_present_value_reported "
         "where the household gives one. Otherwise the formula takes this "
-        "year's rent as the rent for every year of the term, and "
+        "year's rent after the contributed change for every year of the term, and "
         "charges a part year at the end for that part of a year's rent. "
         "Enter a known value in the reported input and not here: an amount "
         "entered here for one household sets it to zero for every other "

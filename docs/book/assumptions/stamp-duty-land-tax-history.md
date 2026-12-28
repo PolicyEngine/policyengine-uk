@@ -65,7 +65,9 @@ from LBTT, and Wales charges no LTT on their rent.
 To charge a lease, enter its term in years for the year of the grant, in
 `new_residential_lease_term` or `new_non_residential_lease_term`, with the
 rent in `rent` or `non_residential_rent`. The model takes that rent as a whole
-year's rent, and as the rent for every year of the term.
+year's rent, and as the rent for every year of the term. For a home it uses
+`rent_after_contributed_change`, so a reform that raises rents applies once
+before discounting. It leaves a reported value unchanged.
 
 If this year's rent covers less than a year, or the rent changes during the
 term, enter the value itself instead, in
