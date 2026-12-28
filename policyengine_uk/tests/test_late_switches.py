@@ -1,5 +1,4 @@
 import pytest
-from policyengine_core.reforms import Reform, set_parameter
 
 from policyengine_uk import Simulation, system
 from policyengine_uk.utils.scenario import Scenario
@@ -78,42 +77,6 @@ def test_baby_bonus(route):
         )
         apply(simulation, changes, route)
     assert simulation.calculate("scottish_child_payment", 2027)[1] == 52 * 40
-
-
-@pytest.mark.parametrize("route", ["scenario", "runtime"])
-@pytest.mark.parametrize("path", [EXPANDED, NEUTRAL, REPORTED, BUDGET])
-def test_late_switch_requires_rebuild(path, route):
-    simulation = Simulation(situation=couple())
-    year = 2027 if path == BUDGET else 2026
-    value = system.parameters.gov.dhsc.spending(year) + 10 if path == BUDGET else True
-    with pytest.raises(
-        ValueError,
-        match=path + rf".*Simulation\(.*reform=.*{year if path == BUDGET else 2025}",
-    ):
-        apply(simulation, {path: {f"{year}-01-01": value}}, route)
-
-
-@pytest.mark.parametrize("route", ["day", "month", "set_parameter", "class"])
-@pytest.mark.parametrize("path,year", [(REPORTED, 2025), (BUDGET, 2027)])
-def test_input_switch_after_inputs_are_set(path, year, route):
-    value = system.parameters.gov.dhsc.spending(year) + 10 if path == BUDGET else True
-    if route == "class":
-
-        class change(Reform):
-            def apply(self):
-                self.parameters.get_child(path).update(period=str(year), value=value)
-
-        reform = change
-    elif route == "set_parameter":
-        reform = set_parameter(path, value, period=str(year))
-    else:
-        key = f"{year}-01-01" if route == "day" else f"{year}-01"
-        reform = {path: {key: value}}
-    with pytest.raises(
-        ValueError,
-        match=path + rf".*Simulation\(.*reform=.*{year if path == BUDGET else 2025}",
-    ):
-        Simulation(situation=couple(), reform=reform)
 
 
 def test_whole_year_inputs_still_work():

@@ -60,16 +60,7 @@ from policyengine_uk.utils.entered_fractions import (
     record_entered_fractions,
 )
 from policyengine_uk.utils.entity_ids import ENTITY_ID_VARIABLES, check_entity_ids
-from policyengine_uk.utils.scenario import (
-    ConstructionReformState,
-    Scenario,
-    _reforms_applied,
-)
-from policyengine_uk.utils.late_switches import (
-    check_switches,
-    switch_state,
-    validate_switches,
-)
+from policyengine_uk.utils.scenario import ConstructionReformState, Scenario
 from policyengine_uk.data.economic_assumptions import (
     BEREAVEMENT_SPLIT_INPUTS,
     STORED_HOUSEHOLD_TOTALS,
@@ -666,29 +657,13 @@ class Simulation(CoreSimulation):
 
         self.calculated_periods = []
 
-        if scenario is not None:
-            selected = switch_state(self, selecting=True)
         if after_data_load is not None:
             if self._construction_reform_state is not None:
                 self._construction_reform_state.refresh_framework(self)
             if after_data_load.simulation_modifier is not None:
-                self._variables_before_modifier = (
-                    self.tax_benefit_system.variables.copy()
-                )
-                self._definitions_before_modifier = {
-                    name: definition_state(variable)
-                    for name, variable in self._variables_before_modifier.items()
-                }
-                with self._preserve_stored_inputs():
+                with self._preserve_stored_inputs(), self._track_reform_switches():
                     after_data_load.simulation_modifier(self)
-                    self._install_switched_on_reforms()
-                self._variables_before_modifier = None
-                self._definitions_before_modifier = None
                 self._refresh_calculated_values()
-        if scenario is not None:
-            check_switches(
-                self, selected, _reforms_applied(scenario.simulation_modifier)
-            )
         self._refresh_capital_gains_projection()
         self._capture_cgt_supplied_inputs()
         self._update_split_exports()
@@ -754,6 +729,29 @@ class Simulation(CoreSimulation):
             if added:
                 self.input_variables = list(input_variables) + added
 
+    @contextmanager
+    def _track_reform_switches(self):
+        """Share one set of original definitions across a scenario or tuple."""
+        # The constructor selects structural reforms itself before it builds
+        # the baseline. Core calls apply_reform recursively for tuple entries.
+        if (
+            not hasattr(self, "baseline")
+            or getattr(self, "_variables_before_modifier", None) is not None
+        ):
+            yield
+            return
+        self._variables_before_modifier = self.tax_benefit_system.variables.copy()
+        try:
+            self._definitions_before_modifier = {
+                name: definition_state(variable)
+                for name, variable in self._variables_before_modifier.items()
+            }
+            yield
+            self._install_switched_on_reforms()
+        finally:
+            self._variables_before_modifier = None
+            self._definitions_before_modifier = None
+
     def apply_reform(self, reform: dict | tuple | Type[Reform]) -> None:
         """Apply a runtime reform while keeping generated CGT assumptions coherent."""
         check_reform_names_no_removed_parameter(reform)
@@ -765,30 +763,12 @@ class Simulation(CoreSimulation):
         linked = getattr(system, "simulation", None)
         system.simulation = self
         try:
-            with self._preserve_stored_inputs():
-                # Core recurses through self.apply_reform for tuple entries.
-                # Validate the complete tuple before its first write.
-                outer = hasattr(self, "baseline") and not getattr(
-                    self, "_applying_reform_tuple", False
-                )
-                if outer:
-                    before = switch_state(self)
-                    validate_switches(self, before, reform)
-                if outer and isinstance(reform, tuple):
-                    self._applying_reform_tuple = True
-                    try:
-                        super().apply_reform(reform)
-                    finally:
-                        del self._applying_reform_tuple
-                else:
-                    super().apply_reform(reform)
-                if outer:
-                    check_switches(self, before, reform)
+            with self._track_reform_switches(), self._preserve_stored_inputs():
+                super().apply_reform(reform)
                 self._refresh_capital_gains_projection()
         finally:
             if linked is not None:
                 system.simulation = linked
-        self._install_switched_on_reforms()
         use_restated_sums(self.tax_benefit_system.variables)
         self._update_split_exports()
         # A reform applied to a built simulation changes it from its baseline.
@@ -796,7 +776,7 @@ class Simulation(CoreSimulation):
             self.changed_from_baseline = True
 
     def _install_switched_on_reforms(self) -> None:
-        """Install the reforms that the scenario's modifier has switched on.
+        """Install the dated reforms switched on by a reform or scenario.
 
         The constructor installs the reforms its parameters switch on before
         it runs a scenario's modifier. A reform class, or a function that
@@ -807,10 +787,9 @@ class Simulation(CoreSimulation):
         updated without a formula of its own takes the reform's
         (``on_new_definition``). So the result is as if the reform had been
         switched on first, as a dictionary switches it on. Reforms that set
-        inputs run once, in the constructor, and nothing is installed on a
-        simulation that is already built. It runs at the end of the modifier,
-        after each reform the modifier applies, and before anything the
-        modifier calculates or branches, so that it reads reformed amounts.
+        inputs run once, in the constructor. Check at the end of the outer
+        application and before a modifier calculates or branches, so that
+        it reads reformed amounts.
         """
         before = getattr(self, "_variables_before_modifier", None)
         if before is None:
