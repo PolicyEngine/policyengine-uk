@@ -1,0 +1,12 @@
+description: Weeks in a row a claimant must be entitled to Income Support, income-based Jobseeker's Allowance or income-related Employment and Support Allowance before a Support for Mortgage Interest loan starts.
+values:
+  2018-04-06: 39
+metadata:
+  unit: week
+  period: year
+  label: Support for Mortgage Interest qualifying period on the older benefits
+  reference:
+    - title: The Loans for Mortgage Interest Regulations 2017 reg. 2(1)
+      href: https://www.legislation.gov.uk/uksi/2017/725/regulation/2
+    - title: The Loans for Mortgage Interest Regulations (Northern Ireland) 2017 reg. 2(1)
+      href: https://www.legislation.gov.uk/nisr/2017/176/regulation/2
