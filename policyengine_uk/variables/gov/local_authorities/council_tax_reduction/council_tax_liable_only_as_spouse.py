@@ -12,7 +12,9 @@ class council_tax_liable_only_as_spouse(Variable):
         "Local Government Finance Act 1992, or sections 77 and 77A in Scotland. "
         "They share liability for the bill. Schemes that exclude this form of "
         "liability leave them out when dividing a non-dependant deduction. "
-        "By default the model treats each liable person as independently liable."
+        "By default the model treats each liable person as independently liable, "
+        "unless council_tax_resident_interest says that they have no interest in "
+        "the home and their partner has one."
     )
     definition_period = YEAR
     reference = (

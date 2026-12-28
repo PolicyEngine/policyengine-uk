@@ -2,6 +2,7 @@
 
 from bisect import bisect_right
 
+import numpy as np
 import pytest
 from hypothesis import example, given, settings, strategies as st
 
@@ -124,3 +125,73 @@ def test_shared_home_deductions(
     assert awards.sum() <= bill + 0.01
     assert deductions.sum() <= annual + 0.01
     assert (deductions >= 0).all()
+
+
+def test_school_leaver_costs_the_other_owner_by_their_pay():
+    """A penny below, at and above each limit. The leaver's own family pays none."""
+    people, families, homes, expected = {}, {}, {}, []
+    for council, (country, limits, rates) in SCALES.items():
+        for pay in [0.0] + [
+            limit + penny for limit in limits for penny in (-0.01, 0, 0.01)
+        ]:
+            n = len(homes)
+            people[f"head_{n}"] = {"age": {YEAR: 47}, "is_household_head": {YEAR: True}}
+            people[f"owner_{n}"] = {"age": {YEAR: 43}}
+            people[f"leaver_{n}"] = {
+                "age": {YEAR: 18},
+                "is_claimant_or_partner": {YEAR: False},
+                "current_education": {YEAR: "NOT_IN_EDUCATION"},
+                "is_before_child_benefit_terminal_date": {YEAR: True},
+                "employment_income": {YEAR: round(pay * 52, 2)},
+                "weekly_hours": {YEAR: 20 if pay else 0},
+            }
+            for name, members in (("head", ["head"]), ("owner", ["owner", "leaver"])):
+                people[f"{name}_{n}"]["is_claimant_or_partner"] = {YEAR: True}
+                families[f"{name}_{n}"] = {
+                    "members": [f"{member}_{n}" for member in members],
+                    "would_claim_council_tax_reduction": {YEAR: True},
+                    "would_claim_uc": {YEAR: False},
+                    "would_claim_child_benefit": {YEAR: False},
+                }
+            homes[f"home_{n}"] = {
+                "members": [f"head_{n}", f"owner_{n}", f"leaver_{n}"],
+                "country": {YEAR: country},
+                "local_authority": {YEAR: council},
+                "council_tax": {YEAR: 4_000},
+                "savings": {YEAR: 0},
+            }
+            band = bisect_right([round(limit, 2) for limit in limits], round(pay, 2))
+            expected += [2_000 - 52 * rates[band], 2_000]
+    for person in people:
+        people[person]["council_tax_reduction_liable_person"] = {
+            YEAR: not person.startswith("leaver")
+        }
+    sim = Simulation(
+        situation={"people": people, "benunits": families, "households": homes}
+    )
+    awards = sim.calculate("simulated_council_tax_reduction_benunit", YEAR)
+    assert awards.tolist() == pytest.approx(expected, abs=0.01)
+
+
+@pytest.mark.parametrize("council", ["MERTON", "CITY_OF_EDINBURGH"])
+def test_eligibility_has_an_answer_before_pension_credit_mixed_age_rules(council):
+    """The pensioner test has no answer in 2012 to 2014, and nobody needs it here."""
+    sim = Simulation(
+        situation={
+            "people": {"head": {"age": {2012: 45}}, "adult": {"age": {2012: 25}}},
+            "benunits": {
+                "first": {"members": ["head"]},
+                "second": {"members": ["adult"]},
+            },
+            "households": {
+                "home": {
+                    "members": ["head", "adult"],
+                    "country": {2012: SCALES[council][0]},
+                    "local_authority": {2012: council},
+                }
+            },
+        }
+    )
+    name = "council_tax_reduction_individual_non_dep_deduction_eligible"
+    for year in (2012, 2013, 2014):
+        assert np.array_equal(sim.calculate(name, year), [False, True])
