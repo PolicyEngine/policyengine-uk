@@ -6,7 +6,8 @@
 # - 2026-2031: OBR forecast from the October 2026 EFO. Values come from the
 #   EFO economy supplementary tables — RPI/CPI/CPIH from Table 1.7, average
 #   earnings from Table 1.6.
-#   Exceptions are documented on each series: mortgage_interest 2030 is
+#   Exceptions are documented on each series: consumer_price_index and rpi
+#   for 2009-2021 are ONS calendar-year growth, mortgage_interest 2030 is
 #   carried over from the November 2025 EFO, consumer_price_index_ahc is
 #   derived rather than published by the OBR, and social_rent forecasts
 #   apply the England social rent cap.
@@ -49,20 +50,22 @@ obr:
   rpi:
     description: Retail price index year-on-year growth.
     values:
-      # Outturn (2009-2025)
-      2009-01-01: 0.018
-      2010-01-01: 0.008
-      2011-01-01: 0.016
-      2012-01-01: 0.007
-      2013-01-01: 0.047
-      2014-01-01: 0.006
-      2015-01-01: 0.020
-      2016-01-01: 0.024
-      2017-01-01: 0.032
-      2018-01-01: 0.026
-      2019-01-01: 0.022
-      2020-01-01: 0.003
-      2021-01-01: 0.059
+      # Outturn (2009-2021): growth in the calendar-year average of ONS's
+      # monthly RPI all items index, series CHAW (2008 average 214.8250).
+      2009-01-01: -0.0053
+      2010-01-01: 0.0462
+      2011-01-01: 0.0520
+      2012-01-01: 0.0321
+      2013-01-01: 0.0304
+      2014-01-01: 0.0237
+      2015-01-01: 0.0098
+      2016-01-01: 0.0174
+      2017-01-01: 0.0358
+      2018-01-01: 0.0334
+      2019-01-01: 0.0256
+      2020-01-01: 0.0150
+      2021-01-01: 0.0405
+      # Outturn (2022-2025)
       2022-01-01: 0.1158
       2023-01-01: 0.0969
       2024-01-01: 0.0359
@@ -125,6 +128,8 @@ obr:
           href: https://obr.uk/efo/economic-and-fiscal-outlook-october-2026/
         - title: OBR long-run RPI-CPI wedge methodology (2032+ values derived from this)
           href: https://obr.uk/box/the-long-run-difference-between-rpi-and-cpi-inflation/
+        - title: ONS, RPI all items index (CHAW), monthly, used for 2009 to 2021
+          href: https://www.ons.gov.uk/economy/inflationandpriceindices/timeseries/chaw/mm23
   average_earnings:
     description: Average earnings year-on-year growth.
     values:
@@ -293,20 +298,22 @@ obr:
   consumer_price_index:
     description: Consumer price index year-on-year growth.
     values:
-      # Outturn (2009-2025)
-      2009-01-01: 0.022
-      2010-01-01: 0.035
-      2011-01-01: 0.043
-      2012-01-01: 0.027
-      2013-01-01: 0.023
-      2014-01-01: 0.011
-      2015-01-01: 0.001
-      2016-01-01: 0.011
-      2017-01-01: 0.028
-      2018-01-01: 0.023
-      2019-01-01: 0.017
-      2020-01-01: 0.006
-      2021-01-01: 0.04
+      # Outturn (2009-2021): growth in the calendar-year average of ONS's
+      # monthly CPI all items index, series D7BT (2008 average 84.7250).
+      2009-01-01: 0.0218
+      2010-01-01: 0.0330
+      2011-01-01: 0.0446
+      2012-01-01: 0.0280
+      2013-01-01: 0.0257
+      2014-01-01: 0.0147
+      2015-01-01: 0.0005
+      2016-01-01: 0.0064
+      2017-01-01: 0.0269
+      2018-01-01: 0.0248
+      2019-01-01: 0.0178
+      2020-01-01: 0.0088
+      2021-01-01: 0.0258
+      # Outturn (2022-2025)
       2022-01-01: 0.0907
       2023-01-01: 0.0730
       2024-01-01: 0.025
@@ -369,6 +376,8 @@ obr:
           href: https://obr.uk/efo/economic-and-fiscal-outlook-october-2026/
         - title: Bank of England inflation target (2032+ assumes 2% target)
           href: https://www.bankofengland.co.uk/monetary-policy/inflation
+        - title: ONS, CPI all items index (D7BT), monthly, used for 2009 to 2021
+          href: https://www.ons.gov.uk/economy/inflationandpriceindices/timeseries/d7bt/mm23
 
   road_fuel_volume:
     description: UK road-fuel petrol and diesel clearances year-on-year growth.
