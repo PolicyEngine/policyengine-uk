@@ -803,14 +803,6 @@ until = "The function reads parameters.current_law(period), once core has it (ht
 [[include.exception]]
 rule = "core.formulas.dated-parameters"
 path = "policyengine_uk/utils/exact_parts.py"
-function = "_gift_aid_grossed_up"
-finding = "parameters.gov.hmrc.income_tax.rates.uk.rates[0]"
-reason = "It repeats the formula of gift_aid_grossed_up in 64 bits, with the same rate. The parameters it gets are those of the period."
-until = "The two formulas share one function that takes the year's parameters"
-
-[[include.exception]]
-rule = "core.formulas.dated-parameters"
-path = "policyengine_uk/utils/exact_parts.py"
 function = "_state_pension"
 finding = "contrib.abolish_state_pension"
 reason = "It repeats the formula of state_pension in 64 bits, with the same switch. The parameters it gets are those of the period."

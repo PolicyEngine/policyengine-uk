@@ -97,7 +97,7 @@ def test_a_fraction_of_a_penny_over_the_ceiling_is_over():
 
 def test_income_is_rounded_down_to_the_penny_for_the_taper():
     # Child Tax Credit alone tapers from £19,995 in 2024-25. Main takes no gift
-    # off, so it reduces each by 41% of about £100: £41.01 for the first.
+    # off, so it reduces each by 41% of about £100: £41.00 for the first.
     cases = [
         # 20,095.02 - 100.0125 = 19,995.0075, rounded down to the threshold.
         (donor(20_095.02, 80.01), 0),
