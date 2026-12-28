@@ -319,3 +319,36 @@ def test_warning_iff_a_reformed_window_reaches_an_active_rebalancing_year(
         assert len(health_warnings) == 1
         message = str(health_warnings[0].message)
         assert f"in {', '.join(map(str, expected_years))} by" in message
+
+
+def test_zero_amount_reform_warns_how_to_abolish_health_element():
+    with pytest.warns(_warning_type(), match="abolish") as caught:
+        Simulation(
+            situation=SITUATION,
+            reform={AMOUNT: {"2026-01-01.2028-12-31": 0}},
+        )
+
+    health_warnings = [w for w in caught if issubclass(w.category, _warning_type())]
+    assert len(health_warnings) == 1
+    message = str(health_warnings[0].message)
+    assert (
+        f"To abolish the health element, set {PROTECTED} and {NEW_CLAIMANT} to zero."
+    ) in message
+
+
+def test_zero_amount_reform_does_not_change_values():
+    baseline = Simulation(situation=SITUATION)
+    with pytest.warns(_warning_type(), match="abolish"):
+        reformed = Simulation(
+            situation=SITUATION,
+            reform={
+                AMOUNT: {
+                    f"{min(REBALANCING_YEARS)}-01-01.{max(REBALANCING_YEARS)}-12-31": 0
+                }
+            },
+        )
+    for year in REBALANCING_YEARS:
+        for variable in ("uc_LCWRA_element", "universal_credit"):
+            np.testing.assert_array_equal(
+                reformed.calculate(variable, year), baseline.calculate(variable, year)
+            )

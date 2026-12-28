@@ -1,16 +1,25 @@
 from policyengine_uk.model_api import *
+from policyengine_uk.utils.household_subset import household_subset
 from policyengine_uk.utils.income_tax import (
     CPS_RESTORED_STATUTORY_DEBIT,
     CPS_SPLIT_ELECTION,
     cps_debit_for_comparison,
+    cps_full_transfer_mask,
+    income_tax_base_name,
     supplied_tax_input,
 )
+from policyengine_uk.utils.legacy_means_test_tax import TAXED_BUT_NOT_COUNTED_BENEFITS
 from policyengine_uk.utils.part_2_capital import PART_2_OTHER_SOURCES, ctr_part_2_income
-from policyengine_uk.utils.part_2_tax import calculated_tax, retained_receipts
+from policyengine_uk.utils.part_2_tax import (
+    TAX_BASES_AND_LIABILITY,
+    calculated_tax,
+    retained_receipts,
+)
 from policyengine_uk.variables.gov.dwp.pension_credit.pension_credit_earnings_income_tax import (
     NO_EARNINGS,
     NO_WAGES,
     PRE_CHARGE_TAX,
+    adjusted_assessment,
     assessed_tax,
     calculated_income_tax,
     earnings_sources,
@@ -18,8 +27,9 @@ from policyengine_uk.variables.gov.dwp.pension_credit.pension_credit_earnings_in
 )
 
 # Taxed income that council_tax_reduction_applicable_income leaves out on the
-# pensioner schemes' general route: the Scottish Carer Supplement (SSI
-# 2012/319 reg 27(1)(j)(xxib)), benefits in kind (no
+# pensioner schemes' general route: Carer's Allowance Supplement and the
+# Scottish Carer Supplement (SSI 2012/319 reg 27(1)(j)(xxi) and (xxib)),
+# benefits in kind (no
 # scheme counts a payment in kind as earnings), and income from capital:
 # savings interest, other investment income, dividends and the profits of a
 # property business (property_income), such as rent from a property the
@@ -38,7 +48,7 @@ from policyengine_uk.variables.gov.dwp.pension_credit.pension_credit_earnings_in
 # rent is known, retained_receipts allocates it and shared expenses in
 # proportion to retained profit. Rent-a-room receipts remain separate.
 PENSIONER_UNCOUNTED_INCOME = [
-    "scottish_carer_supplement",
+    *TAXED_BUT_NOT_COUNTED_BENEFITS,
     "benefits_in_kind",
     *(source for source in PART_2_OTHER_SOURCES if source != "miscellaneous_income"),
 ]
@@ -61,13 +71,10 @@ STEP_7_CHARGES = ["income_tax_charges"]
 INCOME_TESTED_RELIEFS = (
     "personal_allowance",
     "marriage_allowance",
+    "married_couples_allowance_from_claim",
     "total_income",
     "marriage_allowance_reduction_at_stake",
 )
-
-# The same under the CPS reforms: the Personal Allowance one spouse passes to
-# the other, and the couple's choice to split their income.
-CPS_INCOME_TESTED_RELIEFS = ("cps_personal_allowance_transfer", CPS_SPLIT_ELECTION)
 
 
 def pensioner_assessments(benunit, period, parameters, members):
@@ -104,16 +111,59 @@ def tax_and_reliefs(person, period):
     tax = person(PRE_CHARGE_TAX, period)
     without_charges = max_(0, tax - step_7_charges(person, period))
     reliefs = {name: person(name, period) for name in INCOME_TESTED_RELIEFS}
-    installed = person.simulation.tax_benefit_system.variables
-    for name in CPS_INCOME_TESTED_RELIEFS:
-        if name in installed:
-            reliefs[name] = person(name, period)
+    # The same under the CPS reforms: the Personal Allowance one spouse passes to
+    # the other, and the couple's choice to split their income, which comes with
+    # pooled tax bases.
+    if cps_full_transfer_mask(person, period) is not None:
+        transfer = "cps_personal_allowance_transfer"
+        reliefs[transfer] = person(transfer, period)
+    if income_tax_base_name(person, "net_income") != "net_income":
+        reliefs[CPS_SPLIT_ELECTION] = person(CPS_SPLIT_ELECTION, period)
     # Under the CPS reforms, a fixed Personal Allowance would hide the
     # statutory debit behind a supplied total of allowances. Hold it as well.
     debit = cps_debit_for_comparison(person, period)
     if debit is not None:
         reliefs[CPS_RESTORED_STATUTORY_DEBIT] = debit
     return tax, without_charges, reliefs
+
+
+def assessment_and_reliefs(person, period, inputs, price):
+    """An assessment as ``price`` gives it, the same without the Step 7 charges,
+    and the reliefs to hold (see ``tax_and_reliefs``).
+
+    ``price`` limits the tax on the carers' supplements that the schemes leave
+    out, so the tax without the charges has to have the same limit."""
+    tax, without_charges, reliefs = price(person, period, inputs, tax_and_reliefs)
+    bases = TAX_BASES_AND_LIABILITY if price is calculated_tax else (PRE_CHARGE_TAX,)
+    assessed = adjusted_assessment(person, period, inputs, tax, bases)
+    return assessed, max_(0, without_charges + assessed - tax), reliefs
+
+
+def in_households_of(person, people, name, function, amounts, *arguments):
+    """``function`` for the households of ``people``, and nil for everyone else.
+
+    Each comparison works out income tax again, and only some households need
+    one. ``amounts`` holds a figure for each person under each name, and
+    ``function`` gets those of its own people."""
+    with household_subset(person.simulation, name, people) as homes:
+        those = homes.simulation.populations["person"]
+        taken = {key: homes.take(values) for key, values in amounts.items()}
+        return homes.expand(function(those, taken, *arguments))
+
+
+def tax_on_uncounted_income(person, receipts, period, parameters, assessment, price):
+    """The tax in an assessment that goes with the income a pensioner scheme
+    leaves out, with the reliefs held."""
+    earnings = dict.fromkeys(
+        earnings_sources(parameters, period, assessment), np.zeros(person.count)
+    )
+    tax, without_charges, reliefs = assessment_and_reliefs(
+        person, period, earnings, price
+    )
+    inputs = pensioner_income_tax_inputs(
+        person, period, parameters, receipts, assessment, reliefs
+    )
+    return tax - min_(price(person, period, inputs), without_charges)
 
 
 def _charges_without_pay(person, period, parameters, recalculate=()):
@@ -207,11 +257,27 @@ def _holding_reliefs_matters(
     return benunit.any(changed & members)
 
 
-def tax_on_pay_and_counted_income(
-    benunit, period, parameters, members, tax, counted, pension_disregard
-):
+def _has_pay_beside_uncounted_income(benunit, period, parameters):
+    """The pensioner claims with wages and income that the scheme leaves out."""
+    person = benunit.members
+    members = person("is_council_tax_reduction_applicant_or_partner", period)
+    uncounted = np.logical_or.reduce(
+        [
+            person(name, period) != 0
+            for name in (*PENSIONER_UNCOUNTED_INCOME, "part_2_capital_income")
+        ]
+    )
+    return (
+        benunit("council_tax_reduction_pensioner", period)
+        & benunit.any(members & has_wages(person, period, parameters))
+        & benunit.any(members & uncounted)
+    )
+
+
+def tax_on_pay_and_counted_income(benunit, period, parameters):
     """The applicant's and partner's tax with only the uncounted income left
-    out: pay stays, and so do the reliefs they have. Without Step 7 charges.
+    out: pay stays, and so do the reliefs they have. Without Step 7 charges, and
+    without a trade, which bears notional tax in the deduction instead.
 
     The deduction adds the tax on pay, taken with the uncounted income there, to
     the tax on the rest, taken with neither. An allowance or a reduction that
@@ -227,21 +293,31 @@ def tax_on_pay_and_counted_income(
     ``employment_tax_change``, and so does a supplied assessment of the tax
     without earnings that is below the calculated one.
     """
-    person = benunit.members
-    limit = np.full(benunit.count, np.inf)
-    uncounted = np.logical_or.reduce(
-        [
-            person(name, period) != 0
-            for name in (*PENSIONER_UNCOUNTED_INCOME, "part_2_capital_income")
-        ]
-    )
-    applies = (
-        benunit("council_tax_reduction_pensioner", period)
-        & benunit.any(members & has_wages(person, period, parameters))
-        & benunit.any(members & uncounted)
-    )
+    applies = _has_pay_beside_uncounted_income(benunit, period, parameters)
     if not applies.any():
-        return limit
+        return np.full(benunit.count, np.inf)
+
+    def limits(people, amounts):
+        units = people.simulation.populations["benunit"]
+        return units.project(_limit_beside_pay(units, period, parameters, **amounts))
+
+    counted, pension_disregard = ctr_part_2_income(benunit, period)
+    limit = in_households_of(
+        benunit.members,
+        benunit.project(applies),
+        "council_tax_reduction_pay",
+        limits,
+        {"pension_disregard": pension_disregard, **counted},
+    )
+    return where(applies, benunit.value_from_first_person(limit), np.inf)
+
+
+def _limit_beside_pay(benunit, period, parameters, pension_disregard, **counted):
+    """``tax_on_pay_and_counted_income`` for the households in ``benunit``."""
+    person = benunit.members
+    members = person("is_council_tax_reduction_applicant_or_partner", period)
+    limit = np.full(benunit.count, np.inf)
+    applies = _has_pay_beside_uncounted_income(benunit, period, parameters)
     tagged = benunit.any(members & (person("part_2_capital_income", period) > 0))
     applies = applies & _holding_reliefs_matters(
         person, period, parameters, applies, counted, members, tagged
@@ -252,6 +328,7 @@ def tax_on_pay_and_counted_income(
     def total(values):
         return benunit.sum(values * members)
 
+    tax = total(person(PRE_CHARGE_TAX, period))
     excess = 0
     if any(
         supplied_tax_input(person, name, period) is not None
@@ -277,6 +354,10 @@ def tax_on_pay_and_counted_income(
         inputs = pensioner_income_tax_inputs(
             person, period, parameters, receipts, None, reliefs
         )
+        # The schemes take notional tax off a trade, not the tax it bears.
+        profit = person("self_employment_income", period)
+        trades = benunit.project(benunit.any(members & (profit != 0)))
+        inputs["self_employment_income"] = where(trades, 0, profit)
         if (pension_disregard > 0).any():
             inputs["private_pension_income"] = (
                 person("private_pension_income", period) - pension_disregard
@@ -308,9 +389,16 @@ def tax_less_charges_left_out(
         return max_(0, without_charges)
     without_pay = entered
     if entered is None:
-        without_pay = benunit.sum(
-            _charges_without_pay(person, period, parameters) * members
+        # Elsewhere the deduction is within the limit with or without them.
+        concerned = benunit.project((charges > 0) & (deduction > without_charges))
+        due = in_households_of(
+            person,
+            concerned,
+            "council_tax_reduction_charges",
+            lambda those, _: _charges_without_pay(those, period, parameters),
+            {},
         )
+        without_pay = benunit.sum(due * members)
     left_out = min_(charges, max_(0, without_pay))
     return max_(0, min_(tax - left_out, limit + charges - left_out))
 
@@ -351,7 +439,7 @@ class council_tax_reduction_income_tax_on_other_counted_income(Variable):
         "used to calculate the tax on those wages. In each case "
         "deduct the difference between calculated taxes with and without "
         "the excluded sources from the assessment for those same earnings. "
-        "The excluded sources include the "
+        "The excluded sources include Carer's Allowance Supplement, the "
         "Scottish Carer Supplement, benefits in kind, "
         "savings interest, other investment income, dividends and the profits "
         "of a property business (property_income), with the finance-cost "
@@ -425,11 +513,11 @@ class council_tax_reduction_income_tax_on_other_counted_income(Variable):
             person("self_employment_income", period) != 0
         )
         reprice = benunit.project(benunit.any(has_source | (~members & earns)))
-        counted, _ = ctr_part_2_income(benunit, period)
         pensioner = benunit.project(benunit("council_tax_reduction_pensioner", period))
         tagged = pensioner & benunit.project(
             benunit.any(members & (person("part_2_capital_income", period) > 0))
         )
+        receipts, _ = ctr_part_2_income(benunit, period)
         result = person.empty_array()
         for assessment, claims in pensioner_assessments(
             benunit, period, parameters, members
@@ -442,27 +530,43 @@ class council_tax_reduction_income_tax_on_other_counted_income(Variable):
             )
             # Rebuild dependent tax bases on both sides for Part 2 receipts.
             # Other claims keep any supplied income components.
-            for selected, receipts, price in (
-                (tagged, counted, calculated_tax),
-                (~tagged, {}, calculated_income_tax),
+            for selected, counted, price in (
+                (tagged, receipts, calculated_tax),
+                (pensioner & ~tagged, {}, calculated_income_tax),
             ):
-                adjust = rows & reprice & selected
-                if not adjust.any():
+                chosen = rows & reprice & selected
+                if not chosen.any():
                     continue
-                tax, without_charges, reliefs = price(
-                    person, period, earnings, tax_and_reliefs
+                excluded = in_households_of(
+                    person,
+                    chosen,
+                    "council_tax_reduction_other_tax",
+                    tax_on_uncounted_income,
+                    counted,
+                    period,
+                    parameters,
+                    assessment,
+                    price,
                 )
-                # Only the pensioner schemes read this deduction, and only
-                # their rows hold the reliefs.
-                for held, those in ((reliefs, pensioner), ({}, ~pensioner)):
-                    chosen = adjust & those
-                    if not chosen.any():
-                        continue
-                    inputs = pensioner_income_tax_inputs(
-                        person, period, parameters, receipts, assessment, held
-                    )
-                    remaining = price(person, period, inputs)
-                    if held:
-                        remaining = min_(remaining, without_charges)
-                    result = where(chosen, base - (tax - remaining), result)
+                result = where(chosen, base - excluded, result)
+            # Only the pensioner schemes read this deduction, and only their
+            # rows hold the reliefs.
+            others = rows & reprice & ~pensioner
+            if not others.any():
+                continue
+            # The ordinary assessment already priced these earnings,
+            # including the limit on tax from disregarded supplements.
+            # Rebuild it for a supplied assessment.
+            if all(
+                supplied_tax_input(person, name, period) is None
+                for name in (PRE_CHARGE_TAX, NO_WAGES, NO_EARNINGS)
+            ):
+                full = base
+            else:
+                full = calculated_income_tax(person, period, earnings)
+            inputs = pensioner_income_tax_inputs(
+                person, period, parameters, {}, assessment, {}
+            )
+            excluded = full - calculated_income_tax(person, period, inputs)
+            result = where(others, base - excluded, result)
         return result

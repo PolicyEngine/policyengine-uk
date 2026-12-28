@@ -421,10 +421,27 @@ PARAMETERS_READ_BY_DATE = (
 )
 
 
+# Read once for each school term: on 30 April, 1 September and 1 January. A
+# single-day key misses most of the year, even one for 1 January.
+PARAMETERS_READ_BY_TERM = (
+    "gov.dfe.extended_childcare_entitlement.hours",
+    "gov.dfe.extended_childcare_entitlement.young_child_minimum_age",
+)
+
+
 def _warn_sub_year_key(path: str, key: str, calendar: bool = False) -> None:
     if path in PARAMETERS_READ_BY_DATE:
         return
     parsed = period(key)
+    if path.startswith(PARAMETERS_READ_BY_TERM):
+        _warn(
+            f"Reform key '{key}' for {path} changes that {parsed.unit} only, and "
+            "the model reads this parameter once for each school term, on 30 "
+            "April, 1 September and 1 January, so it may change nothing. For a "
+            f"change from that date use '{parsed.start}.{FLAT_STOP}'; for one "
+            "fiscal year use the bare year."
+        )
+        return
     if parsed.unit == "day" and str(parsed.start)[5:] == "01-01":
         return
     kind = "calendar" if calendar else "fiscal"

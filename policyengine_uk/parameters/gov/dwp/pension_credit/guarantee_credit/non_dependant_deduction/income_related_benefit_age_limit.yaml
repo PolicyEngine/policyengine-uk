@@ -1,0 +1,16 @@
+description: Pension Credit makes no deduction from housing costs for a non-dependant under this age who receives Income Support, income-based Jobseeker's Allowance, income-related Employment and Support Allowance without the support component, or Universal Credit calculated on no earned income.
+# An award of income-related ESA with the support component brings a deduction at
+# any age. Paragraph 14(7)(g) lets out someone who "is not a member of the
+# work-related activity group", and regulation 1(2) defines a member by limited
+# capability for work, which the support group has too. DWP's guide (DMG 78521) lets
+# the support group out: £19.65 a week less in 2025-26.
+values:
+  2002-01-01: 25
+metadata:
+  unit: year
+  label: Pension Credit non-dependant income-related benefit age limit
+  reference:
+    - title: State Pension Credit Regulations 2002, Schedule II, paragraph 14(7)(d), (g) and (h)
+      href: https://www.legislation.gov.uk/uksi/2002/1792/schedule/II/paragraph/14
+    - title: State Pension Credit Regulations 2002, regulation 1(2), "member of the work-related activity group"
+      href: https://www.legislation.gov.uk/uksi/2002/1792/regulation/1

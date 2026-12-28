@@ -2,6 +2,9 @@ from policyengine_uk.model_api import *
 from policyengine_uk.utils.part_2_capital import ctr_part_2_income
 from policyengine_uk.utils.part_2_tax import calculated_tax, tax_on_disregarded_income
 from policyengine_uk.utils.uc_income_tax import uc_payroll_report
+from policyengine_uk.variables.gov.dwp.housing_benefit.applicable_income._net_earnings import (
+    without_excluded_basic_income,
+)
 from policyengine_uk.variables.gov.dwp.legacy_benefits_home_letting_income import (
     tax_on_disregarded_non_dependant_rent,
 )
@@ -23,10 +26,10 @@ from policyengine_uk.variables.gov.local_authorities.council_tax_reduction.confi
     uses_pre_appendix_3_oxford_ctr,
 )
 from policyengine_uk.variables.gov.local_authorities.council_tax_reduction.council_tax_reduction_income_tax_on_other_counted_income import (
+    assessment_and_reliefs,
     entered_charges_without_pay,
     pensioner_assessments,
     pensioner_income_tax_inputs,
-    tax_and_reliefs,
     tax_less_charges_left_out,
     tax_on_pay_and_counted_income,
 )
@@ -219,6 +222,7 @@ class council_tax_reduction_tax_deduction(Variable):
         "https://www.legislation.gov.uk/wsi/2013/3029/schedule/1/paragraph/24",
     ]
 
+    @without_excluded_basic_income(ctr=True)
     def formula(benunit, period, parameters):
         person = benunit.members
         members = person("is_council_tax_reduction_applicant_or_partner", period)
@@ -391,8 +395,8 @@ class council_tax_reduction_tax_deduction(Variable):
                         earnings_sources(parameters, period, assessment),
                         np.zeros(person.count),
                     )
-                    _, available, reliefs = calculated_tax(
-                        person, period, earnings, tax_and_reliefs
+                    _, available, reliefs = assessment_and_reliefs(
+                        person, period, earnings, calculated_tax
                     )
 
                     def tax_payable(people, period, available=available):
@@ -447,15 +451,7 @@ class council_tax_reduction_tax_deduction(Variable):
                     tax,
                     income_tax_payable * pensioner_scheme,
                     due_without_pay,
-                    tax_on_pay_and_counted_income(
-                        benunit,
-                        period,
-                        parameters,
-                        members,
-                        tax,
-                        counted,
-                        pension_disregard,
-                    ),
+                    tax_on_pay_and_counted_income(benunit, period, parameters),
                 ),
             )
         else:
