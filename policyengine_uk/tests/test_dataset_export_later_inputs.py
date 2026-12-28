@@ -328,7 +328,8 @@ def test_every_reader_of_earlier_supplied_inputs_is_known():
         "utils/trading_allowance.py",
         # Each year's own entries.
         "utils/entered_couples.py",
-        # Only for a year without an entry of its own.
+        # A pregnancy, only for a year without an entry of its own. Adoptions and
+        # foster placements of any earlier year.
         "utils/uc_work_related_requirements.py",
     }
     root = Path(policyengine_uk.__file__).parent
