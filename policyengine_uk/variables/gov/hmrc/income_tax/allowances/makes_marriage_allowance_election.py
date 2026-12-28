@@ -17,6 +17,8 @@ from policyengine_uk.utils.supplied_inputs import is_supplied_input, set_model_v
 from policyengine_uk.variables.gov.hmrc.income_tax.allowances.uses_property_allowance import (
     INDEPENDENT_OF_ROUTE,
     ROUTE_INPUTS,
+    compared_gift_aid_charge,
+    hold_gains_fixed,
 )
 
 # The election is weighed on income tax before the winter fuel payment charge.
@@ -97,6 +99,9 @@ def tax_position(
         # private counterfactuals must compare formula tax at each allowance
         # cut. Deletion only changes the branch's private storage.
         branch.delete_arrays(COMPARED_TAX, period)
+        donors = held["gift_aid"] > 0
+        if donors.any():
+            hold_gains_fixed(branch, period)
         election = "makes_marriage_allowance_election"
         proposed = {"marriage_allowance_relinquished": relinquished}
         if receivable is not None:
@@ -116,7 +121,13 @@ def tax_position(
         route = "uses_property_allowance"
         hold_choice(branch, route, period, held[route], route_inputs)
         population = branch.populations["person"]
-        return {variable: population(variable, period) for variable in BRANCH_OUTPUTS}
+        result = {variable: population(variable, period) for variable in BRANCH_OUTPUTS}
+        # Either spouse's change in tax can be offset by their own shortfall.
+        if donors.any():
+            result[COMPARED_TAX] = result[COMPARED_TAX] + compared_gift_aid_charge(
+                branch, period, donors
+            )
+        return result
     finally:
         del simulation.branches[name]
         release(branch)
@@ -458,6 +469,7 @@ class makes_marriage_allowance_election(Variable):
         # law they are the Step 6 saving after the recipient's allocation and
         # the tax cost of the transferor's reduced personal allowance. A charge
         # or relief a reform gives either spouse for the election counts too.
+        # Both positions include any Gift Aid shortfall.
         # Only the changes and eligibility flags are zero outside the
         # comparison. The parent keeps its own tax and allowances.
         partner_saving = partner(
