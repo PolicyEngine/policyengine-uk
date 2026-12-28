@@ -6,6 +6,11 @@ class gift_aid(Variable):
     value_type = float
     entity = Person
     label = "Expenditure under Gift Aid"
+    documentation = (
+        "Net qualifying gifts covered by a Gift Aid declaration in the tax year. "
+        "Exclude gifts without a declaration. The donor's liability applies "
+        "whether or not the charity claims the tax."
+    )
     definition_period = YEAR
     unit = GBP
     reference = dict(
