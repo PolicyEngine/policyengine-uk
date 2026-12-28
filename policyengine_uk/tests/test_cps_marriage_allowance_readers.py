@@ -501,9 +501,7 @@ REVIEWED_READERS = {
         "allowances.py": 1,
         # Held at its settled value, transfers included, on a branch.
         "gift_aid_charge.py": 1,
-        # Pension and benefit income sheltered after the transfer.
-        "legacy_means_test_deducted_income_tax.py": 1,
-        # Trade profits sheltered after the transfer and use against wages.
+        # Trade profits, pensions and benefits sheltered after the transfer.
         "uc_income_tax.py": 1,
         "council_tax_reduction_scotland_self_employment_deductions.py": 1,
         # ESA's notional tax on profit, and its tax on pay (regs 96 and 99).

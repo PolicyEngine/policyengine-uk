@@ -40,18 +40,34 @@ income tax and capital gains tax, `gift_aid_charge` holds the difference.
 away the donor's allowances to make up the difference, and
 [s. 424](https://www.legislation.gov.uk/ukpga/2007/3/section/424) charges what
 is left. The model adds both once in `income_tax`. It leaves allowances
-unchanged. For people without earnings the legacy means tests deduct tax
-on pensions and taxable benefits exposed by allowance withdrawal (State
-Pension Credit Regulations 2002 reg. 17(10)(a)). Universal Credit deducts
-tax on trading profits exposed after employment has used the allowance
-(UC Regulations 2013 reg. 57(2), step 3). Both estimates cap the deduction
-at the basic rate times the income sheltered by the Personal Allowance.
-For employment, enter the actual employment
-tax in `employment_income_tax_paid`, excluding the residual s. 424 charge.
-The annual estimate cannot establish the month of payment.
+unchanged.
 
-Marriage Allowance compares both spouses' tax including the shortfall.
-Each property allowance route includes the shortfall under its own election.
+The means tests deduct the tax that s. 423 brings back on income they count.
+`tax_from_withdrawn_allowance` in `policyengine_uk/utils/uc_income_tax.py` works
+it out: other income uses the Personal Allowance first, the rest covers the
+counted income, and without that rest the top of the counted income is taxed at
+the rates of the donor's nation. The deduction is never more than the charge.
+What s. 424 adds falls on no income, so no test deducts it.
+
+- Pension Credit, Housing Benefit, Income Support and pension-age council tax
+  reduction count pensions and taxable benefits, and from pension age wages too:
+  they disregard any tax payable on income they take into account (State Pension
+  Credit Regulations 2002 reg. 17(10)(a), SI 2006/214 reg. 33(12), SI 2012/2885
+  Sch. 1 para. 17(13)). A trade uses the allowance first, because these tests
+  deduct notional tax from its profit.
+- Below pension age they deduct only the tax taken from pay, so wages use the
+  allowance first too.
+- Universal Credit counts the profit of a trade, after wages have used the
+  allowance (UC Regulations 2013 reg. 57(2), step 3).
+
+For employment below pension age, enter the actual employment tax in
+`employment_income_tax_paid`, excluding the residual s. 424 charge. The annual
+estimate cannot establish the month of payment.
+
+Marriage Allowance compares both spouses' tax including the shortfall. The
+property allowance comparison adds it to the tax on each route, with the Marriage
+Allowance election that goes with that route. Both count a gift entered as its
+gross amount in `gift_aid_grossed_up` too.
 Both comparisons hold gains before the behavioural response fixed. Measuring
 the response inside either comparison would repeat the same choices.
 Both comparisons work out the shortfall only for those whose choice it can
@@ -151,11 +167,8 @@ Several limitations remain relevant when interpreting mixed-income results:
 - Adjusted net income does not implement the s. 58 Step 4 add-back of relief
   for trade union or police organisation payments.
 - Gifts are assumed to qualify.
-- The legacy means tests deduct no tax exposed by a gift for a person with a wage
-  or a profit, even the part on a pension. Enter
-  `legacy_means_test_deducted_income_tax` for them.
-- Pension-age council tax reduction in England, Wales and Scotland doesn't deduct
-  tax exposed by a gift, though Housing Benefit does.
+- Working-age council tax reduction in Wales and Scotland doesn't deduct the tax
+  that a gift brings back on a pension.
 - A personal pension contribution gives no relief beyond the saver's own tax,
   though the provider reclaims basic rate tax on all of it (FA 2004 s. 192). The
   charge does not make up for that.
