@@ -16,7 +16,8 @@ def person(age, pay=0, **inputs):
     }
 
 
-def family(*units, region="NORTH_WEST", tenure=None):
+def family(*units, region="NORTH_WEST", tenure=None, married=None):
+    """One home. ``married`` holds an entry of is_married for each family."""
     people = {name: data for unit in units for name, data in unit.items()}
     home = {"members": list(people), "region": {2024: region}}
     # The input-frame round trip needs numeric identifiers for each entity.
@@ -25,15 +26,14 @@ def family(*units, region="NORTH_WEST", tenure=None):
     home["household_id"] = {2024: 1}
     if tenure:
         home["tenure_type"] = {2024: tenure}
+    benunits = {
+        str(i): {"members": list(unit), "benunit_id": {2024: i}}
+        for i, unit in enumerate(units, 1)
+    }
+    for benunit, value in zip(benunits.values(), married or []):
+        benunit["is_married"] = {2024: value}
     return Simulation(
-        situation={
-            "people": people,
-            "benunits": {
-                str(i): {"members": list(unit), "benunit_id": {2024: i}}
-                for i, unit in enumerate(units, 1)
-            },
-            "households": {"home": home},
-        }
+        situation={"people": people, "benunits": benunits, "households": {"home": home}}
     )
 
 
@@ -414,9 +414,9 @@ def test_parent_taxable_income_before_general_loss_relief(year, loss):
     assert sim.calculate(INCOME, year)[3] == pytest.approx(49000, abs=0.01)
 
 
-def loan_and_income(*units, tenure=None):
+def loan_and_income(*units, **options):
     """Of the person listed last."""
-    sim = family(*units, tenure=tenure)
+    sim = family(*units, **options)
     return [sim.calculate(key, 2024)[-1] for key in ("maintenance_loan", INCOME)]
 
 
@@ -590,3 +590,180 @@ def test_a_travel_grant_placement_counts_the_parents(apart):
     assert sim.calculate("travel_grant", 2024)[2] == pytest.approx(
         2697 - 10204 / 8.73, abs=0.01
     )
+
+
+@pytest.mark.parametrize(
+    "married,loan,income,travel",
+    [
+        # Married, so independent: the partner's £25,000 and no reduction.
+        (None, 8_610, 25_000, 2_197),
+        ([True, True], 8_610, 25_000, 2_197),
+        # Not married, so dependent on the parents (Sch 4 para 2(1)(b)). £2,500
+        # of fares less £303, less £1 for each £8.73 over £39,796.
+        ([True, False], 4_993, 50_000, 2_197 - 10_204 / 8.73),
+    ],
+)
+def test_an_unmarried_student_of_22_at_the_parents_home(married, loan, income, travel):
+    parents = dict(father=person(50, 50_000), mother=person(48))
+    student = person(
+        22,
+        15_000,
+        in_HE=True,
+        travel_grant_clinical_placement=True,
+        travel_grant_eligible_expenses=2_500,
+    )
+    sim = family(
+        parents, dict(partner=person(23, 25_000), student=student), married=married
+    )
+    assert sim.calculate(INCOME, 2024)[3] == income
+    assert sim.calculate("maintenance_loan", 2024)[3] == loan
+    assert sim.calculate("travel_grant", 2024)[3] == pytest.approx(travel, abs=0.01)
+
+
+@pytest.mark.parametrize(
+    "age,married,income,loan",
+    [
+        (24, None, 45_000, 7_304),
+        (24, [True], 45_000, 7_304),
+        # Under 25 a partner counts only in marriage or civil partnership.
+        (24, [False], 0, 10_227),
+        (25, [False], 45_000, 7_304),
+    ],
+)
+def test_a_partner_without_parents_in_the_home(age, married, income, loan):
+    couple = dict(partner=person(26, 45_000), student=person(age, 20_000, in_HE=True))
+    assert loan_and_income(couple, married=married) == [loan, income]
+
+
+def test_parents_who_live_elsewhere_are_entered_as_the_sponsor():
+    student = person(22, 20_000, in_HE=True, maintenance_loan_sponsor_income=50_000)
+    couple = dict(partner=person(23, 30_000), student=student)
+    # 10,227 - floor(25,000 / 6.84)
+    assert loan_and_income(couple, married=[False]) == [6_573, 50_000]
+
+
+@pytest.mark.parametrize(
+    "married,income,loan",
+    [
+        # £45,000 less £1,130: 11,658 - floor(17,875 / 4.42) - floor(995 / 6.84).
+        ([True], 43_870, 11_658 - 4_044 - 145),
+        # Independent with a child in their care (para 2(1)(j)), without a partner.
+        ([False], 0, 11_658),
+    ],
+)
+def test_an_unmarried_student_of_22_with_a_child(married, income, loan):
+    members = dict(
+        partner=person(24, 45_000, is_parent=True),
+        child=person(2),
+        student=person(22, in_HE=True, is_parent=True),
+    )
+    assert loan_and_income(members, married=married) == [loan, income]
+
+
+@pytest.mark.parametrize("flagged", [False, True])
+@pytest.mark.parametrize(
+    "mother,student,child,income,loan",
+    [
+        (38, 20, None, 30_000, 7_887),
+        # 30,000 - 1,130: 8,610 - floor(3,870 / 6.91).
+        (38, 20, 8, 28_870, 8_050),
+        (34, 19, None, 30_000, 7_887),
+    ],
+)
+def test_a_young_lone_parent_entered_as_not_married(
+    flagged, mother, student, child, income, loan
+):
+    members = dict(mother=person(mother, 30_000, is_parent=flagged))
+    if child:
+        members["child"] = person(child)
+    members["student"] = person(student, 8_000, in_HE=True)
+    assert loan_and_income(members, married=[False]) == [loan, income]
+
+
+def test_an_older_partner_entered_as_such_is_no_parent():
+    roles = dict(is_claimant_or_partner=True)
+    couple = dict(
+        partner=person(40, 45_000, **roles), student=person(22, in_HE=True, **roles)
+    )
+    assert loan_and_income(couple, married=[False]) == [10_227, 0]
+
+
+@pytest.mark.parametrize("apart", [False, True])
+@pytest.mark.parametrize("mother", [False, True])
+@pytest.mark.parametrize("age", [33, 34, 35])
+def test_a_much_older_brother_does_not_hide_the_parents(age, mother, apart):
+    parents = dict(father=person(55, 30_000))
+    if mother:
+        parents["mother"] = person(52)
+    parents["brother"] = person(age, 5_000)
+    student = dict(student=person(19, 8_000, in_HE=True))
+    units = [parents, student] if apart else [parents | student]
+    # The brother's pay doesn't count: 8,610 - floor(5,000 / 6.91).
+    assert loan_and_income(*units) == [7_887, 30_000]
+
+
+@pytest.mark.parametrize(
+    "age,loan,income",
+    [
+        (38, 7_887, 30_000),
+        # From 20 years older it is likelier the parent, beside the grandparents.
+        # The whole family's income: 10,227 - floor(10,000 / 6.84).
+        (39, 8_766, 35_000),
+    ],
+)
+def test_a_brother_is_less_than_20_years_older(age, loan, income):
+    members = dict(
+        father=person(60, 30_000),
+        mother=person(58),
+        brother=person(age, 5_000),
+        student=person(19, 8_000, in_HE=True),
+    )
+    assert loan_and_income(members) == [loan, income]
+
+
+def test_a_young_step_parent_in_the_students_family():
+    members = dict(
+        mother=person(40, 30_000),
+        stepfather=person(33, 20_000),
+        student=person(19, 8_000, in_HE=True),
+    )
+    assert loan_and_income(members) == [4_993, 50_000]
+
+
+@pytest.mark.parametrize(
+    "units,tenure",
+    [
+        ([dict(mother=person(50, 44_000))], "RENT_PRIVATELY"),
+        ([dict(mother=person(50, 44_000))], "OWNED_OUTRIGHT"),
+        (
+            [dict(mother=person(50, 44_000)), dict(brother=person(36, 9_000))],
+            "RENT_FROM_COUNCIL",
+        ),
+        ([dict(father=person(72, 44_000))], "RENT_FROM_COUNCIL"),
+    ],
+)
+@pytest.mark.parametrize(
+    "place,loan",
+    [
+        # 8,610 - floor(19,000 / 6.91) and 10,227 - floor(19,000 / 6.84).
+        (HOME, 5_861),
+        ("AWAY_OUTSIDE_LONDON", 7_450),
+    ],
+)
+def test_an_entered_sponsors_income_counts_in_every_home(units, tenure, place, loan):
+    inputs = {ARRANGEMENT: place, "maintenance_loan_sponsor_income": 44_000}
+    student = dict(student=person(21, 32_000, in_HE=True, **inputs))
+    assert loan_and_income(*units, student, tenure=tenure) == [loan, 44_000]
+
+
+def test_a_grandmother_without_income_is_no_dependent_child():
+    roles = dict(grandfather=False, grandmother=False, mother=True, student=False)
+    members = dict(
+        grandfather=person(58, private_pension_income=9_000),
+        grandmother=person(56),
+        mother=person(37, 45_000),
+        student=person(19, in_HE=True),
+    )
+    for name, role in roles.items():
+        members[name]["is_claimant_or_partner"] = {2024: role}
+    assert loan_and_income(members) == [5_716, 45_000]

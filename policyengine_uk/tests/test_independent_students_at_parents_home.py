@@ -14,6 +14,9 @@ from policyengine_uk.tests.test_maintenance_loan_at_parents_home import (
 )
 
 SELF = "maintenance_loan_self_supported"
+# The model holds the Parents' Learning Allowance from 2025/26, and uses that rate
+# for earlier years. Regulation 46(2) gives £1,963 for 2024/25.
+ALLOWANCE = 2024
 
 
 def loan(sim, index):
@@ -148,14 +151,14 @@ def test_childcare_grant_keeps_out_a_siblings_costs():
     assert sim.calculate("childcare_grant", 2024)[2] == 0
 
 
-def grants(*children, pay=0):
+def grants(*children, pay=0, age=34):
     """The student's Parents' Learning Allowance and Childcare Grant, 2024/25."""
     sim = family(
         dict(
             grandfather=person(58, 50000),
             grandmother=person(56),
             student=person(
-                34,
+                age,
                 pay,
                 in_HE=True,
                 is_parent=True,
@@ -176,17 +179,29 @@ def test_grants_leave_out_the_grandparents_income():
     # With so much pay the family gets Tax-Free Childcare, which rules out the
     # Childcare Grant.
     child = person(4, childcare_expenses=4000)
-    assert grants(child) == [2024, 3400]
-    assert grants(child, pay=30000) == [2024, 0]
+    assert grants(child) == [ALLOWANCE, 3400]
+    assert grants(child, pay=30000) == [ALLOWANCE, 0]
 
 
-def test_another_child_over_the_childcare_age_keeps_the_childcare_test():
-    # The £6,000 is for the student's brother of 8. The student's child is 16.
-    assert grants(person(16), person(8, childcare_expenses=6000))[1] == 0
+@pytest.mark.parametrize("age", [14, 16, 18, 20, 21, 23])
+def test_another_child_of_any_age_keeps_the_childcare_test(age):
+    # The £6,000 can be for the student's brother of 8, and not for the student's
+    # own child. Either way the allowance is due for a dependent child.
+    brother = person(8, childcare_expenses=6000)
+    assert grants(person(age), brother, age=38) == [ALLOWANCE, 0]
+
+
+def test_a_grown_child_with_income_keeps_both_tests():
+    # The child of 4 can be the student's brother, and the working one the
+    # student's child, who doesn't depend on anybody.
+    child = person(4, childcare_expenses=4000)
+    assert grants(child, person(20, 20000), age=38) == [0, 0]
+    # A brother of 24 is too old to be the student's child.
+    assert grants(child, person(24, 20000), age=38) == [ALLOWANCE, 3400]
 
 
 @pytest.mark.parametrize(
-    "interest,allowance,childcare", [(0, 2024, 3400), (30000, 0, 0)]
+    "interest,allowance,childcare", [(0, ALLOWANCE, 3400), (30000, 0, 0)]
 )
 def test_a_childs_own_income_keeps_both_tests(interest, allowance, childcare):
     # Even £24,000 after tax at 20% is over both limits of 2024/25, £18,835.98
@@ -228,7 +243,7 @@ def young_family(partner=None, student_age=30, **student):
         # Regulation 80B: 10,158 - floor(17,875 / 4.323) - floor(995 / 6.91).
         (person(32, 45000, is_parent=True), 43870, [5881, 0, 0]),
         # Without a partner nothing counts, and both grants are whole.
-        (None, 0, [10158, 2024, 3400]),
+        (None, 0, [10158, ALLOWANCE, 3400]),
     ],
 )
 def test_partner_counts_beside_the_grandparents(
@@ -246,6 +261,18 @@ def test_partner_counts_beside_the_grandparents(
             "childcare_grant",
         )
     ] == expected
+
+
+def test_an_unmarried_partner_beside_the_grandparents():
+    # Under 25 only a spouse or civil partner counts. The entry is for the young
+    # couple, whom is_claimant_or_partner takes for the couple of the family.
+    grandparents = dict(
+        grandfather=person(66, private_pension_income=9000), grandmother=person(64)
+    )
+    members = young_family(person(24, 45000, is_parent=True), student_age=22)
+    sim = family(grandparents | members, married=[False])
+    assert sim.calculate("maintenance_loan_household_income", 2024)[2] == 0
+    assert loan(sim, 2) == 10158
 
 
 def test_partner_counts_in_a_family_of_their_own():
