@@ -1,3 +1,17 @@
+## [3.27.2] - 2026-12-28
+
+### Fixed
+
+- Charged vehicle excise duty on cars from 2015-16, with each year's rates, the first-licence tables, the April 2017 change, the diesel bands from April 2018 and the rate for expensive electric cars from 2017 to 2020.
+  Added `car_has_no_emissions_certificate` to charge the general rate by engine size when a car never received an official CO2 figure. From April 2025 the missing figure of a zero-emission car counts as zero.
+  Added `car_is_motor_caravan` to charge the general rate on motor caravans first registered on or after 12 March 2020.
+  Added `car_ved_reduction` for the 50% disability reduction. An unanswered car keeps the previous charge if the entries for the household show that someone has, or may have, standard mobility. Some entries from an earlier year or for part of a year don't show it, so answer for every car.
+- In working-age families in Great Britain, Income Support now counts Industrial Injuries Disablement Benefit, Maternity Allowance, Severe Disablement Allowance and war pensions, with a shared £20 weekly limit on disregards for war pensions, Armed Forces guaranteed income payments and Widowed Parent’s Allowance. Income Support recognises SDA for the disability premium and exempts separately entered supplementary war widow’s pensions. Enter separate amounts for independently qualifying Armed Forces payments and exempt mobility supplements, and paid weeks for part-year Maternity Allowance. DLA and mobility supplements can qualify an adult for the disability premium. Affected disabled families can disregard up to £20 of weekly earnings.
+
+  Income Support also recognises PIP, Armed Forces Independence Payment, Attendance Allowance, certified blindness and identified long-term Incapacity Benefit for the disability premium in these families. Carers can disregard up to £20 of weekly earnings. Missing Maternity Allowance weeks are estimated at the flat weekly rate.
+- The reform setting that raises rents by a percentage now raises them: housing costs, income after housing costs, the rent that Universal Credit and Housing Benefit help with, and what boarders and lodgers pay the householder.
+
+
 ## [3.27.1] - 2026-12-28
 
 ### Changed
