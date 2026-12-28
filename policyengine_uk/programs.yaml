@@ -114,6 +114,20 @@ programs:
     verified_start_year: 2019
     notes: Includes High Income Child Benefit Charge
 
+  - id: guardians_allowance
+    name: Guardian's Allowance
+    full_name: Guardian's Allowance
+    category: Benefits
+    agency: HMRC
+    status: partial
+    coverage: UK
+    variable: guardians_allowance
+    budget: benefit
+    parameter_prefix: gov.hmrc.guardians_allowance
+    verified_start_year: 2024
+    verified_end_year: 2026
+    notes: Verified full-rate cash and tax/benefit interactions for source-qualified entitlement and payable child-weeks in 2024–2026. Published rates go back to April 2006. The announced 2027–28 rate is included; rates from 2028 are CPI projections. Calculated cash belongs to an entitled person who is also its recipient; a distinct lawful payee or exceptional payment requires authoritative direct cash. No automatic orphan eligibility or national data imputation. Cash must be disjoint from other reported income; the allowance counts towards the benefit cap up to 2015–16 and lifts it from 2017–18, for the whole year.
+
   - id: stamp_duty_land_tax
     name: Stamp Duty Land Tax
     full_name: Stamp Duty Land Tax
@@ -330,7 +344,7 @@ programs:
     budget_uprating: [all]
     parameter_prefix: gov.dwp.state_pension
     verified_start_year: 2022
-    notes: Reported new/basic State Pension and age addition; opt-in assessed Category D financial awards from 2026-27, with projected Category D rates in later years.
+    notes: Reported new/basic State Pension, age addition and optional deferral increase at claim for qualifying weeks (no lump sum). Weeks carry forward until you enter 0 for a later year. After 52 weeks in 2026, enter 0 weeks for a 2027 total of £13,670.65 that includes the increase. Omitting weeks gives £14,460.53. Opt-in assessed Category D financial awards from 2026-27, with projected Category D rates in later years.
 
   - id: category_d_state_pension
     name: Category D State Pension
@@ -700,7 +714,7 @@ programs:
     group: student_support
     parameter_prefix: gov.dfe.parents_learning_allowance
     verified_start_year: 2025
-    notes: First-pass England model using the published maximum amount and household-income cutoff, with higher-education evidence as the default course proxy and an explicit override for edge cases such as 120-credit or teacher-training routes
+    notes: First-pass England model using the maximum amount, the reduction for dependants' income and the income limit, with higher-education evidence as the default course proxy and an explicit override for edge cases such as 120-credit or teacher-training routes
 
   - id: adult_dependants_grant
     name: Adult Dependants' Grant
@@ -715,7 +729,7 @@ programs:
     group: student_support
     parameter_prefix: gov.dfe.adult_dependants_grant
     verified_start_year: 2025
-    notes: First-pass England model using the published maximum amount and household-income tests, with automatic 25-plus couple detection and explicit inputs for under-25 spouse/civil-partner and non-partner adult dependant cases
+    notes: First-pass England model using the maximum amount, the reduction for dependants' income and the income limits, with automatic 25-plus couple detection and explicit inputs for under-25 spouse/civil-partner and non-partner adult dependant cases
 
   - id: travel_grant
     name: Travel Grant
@@ -796,7 +810,7 @@ programs:
     variable: council_tax_reduction
     parameter_prefix: gov.local_authorities
     verified_start_year: 2013
-    notes: National support for the Scotland and Wales schemes (working-age rules including the Universal Credit routes, the income-related benefit passport and devolved applicable amounts) and the England pensioner scheme (including the Pension Credit guarantee credit disregard and savings-credit-only rules), and each scheme's own non-dependant deductions and exemptions, with reported CTB/CTR retained for unsupported English working-age local schemes.
+    notes: National support for the Scotland and Wales schemes (working-age rules including the Universal Credit routes, the income-related benefit passport and devolved applicable amounts) and the England pensioner scheme (including the Pension Credit guarantee credit disregard and savings-credit-only rules), each scheme's own non-dependant deductions and exemptions, and Scotland's separate reduction for council tax bands E to H, with reported CTB/CTR retained for unsupported English working-age local schemes.
 
   # --- Treasury programs ---
   - id: cost_of_living_support
@@ -850,7 +864,7 @@ programs:
       homes that councils charged at band D under the disabled band reduction
       in England when that reduction is supplied, but in Scotland and Wales
       only when they also receive Council Tax Reduction. It leaves out
-      Scotland's Council Tax Reduction for bands E to H, Scotland's rules for exempt dwellings,
+      second adult rebate, Scotland's rules for exempt dwellings,
       England's discretionary fund, Great Britain's Alternative Fuel Payment
       and the alternative funding schemes.
 
@@ -880,8 +894,7 @@ programs:
       so the model overstates recipients slightly in bands A to D and misses
       Scottish exempt groups in bands E to H). It reads Council Tax Reduction
       for the whole year, where Scotland tests it on 30 November 2026, and
-      does not simulate second adult rebate or Scotland's separate reduction
-      for bands E to H. It also omits local-authority
+      does not simulate second adult rebate. It also omits local-authority
       discretionary funds (£100 million in England and £8 million in Wales)
       and Northern Ireland's Home Heating Oil Support Scheme (no heating-fuel
       input).
@@ -951,6 +964,20 @@ programs:
     verified_start_year: 2018
     verified_end_year: 2026
     notes: Annual receipt approximates qualifying dates. Published payments through 2026-27 rise with September CPI thereafter.
+
+  - id: carer_additional_person_payment
+    name: Carer Additional Person Payment
+    full_name: Carer Additional Person Payment
+    category: Benefits
+    agency: Social Security Scotland
+    status: partial
+    coverage: Scotland
+    variable: carer_additional_person_payment
+    budget: benefit
+    group: carer_benefits
+    parameter_prefix: gov.social_security_scotland.carer_additional_person_payment
+    verified_start_year: 2026
+    notes: Uses a supplied count and either supplied or estimated award weeks. The annual snapshot omits the March 2026 launch weeks.
 
   - id: scottish_child_payment
     name: Scottish Child Payment
@@ -1484,6 +1511,7 @@ budget_order:
     - scottish_high_value_council_tax
   benefit:
     - child_benefit
+    - guardians_allowance
     - council_tax_benefit
     - esa_income
     - esa_contrib
@@ -1557,3 +1585,4 @@ budget_order:
     - young_carer_grant
     - northern_ireland_benefit_cap_payment
     - carers_allowance_supplement
+    - carer_additional_person_payment

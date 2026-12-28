@@ -689,7 +689,7 @@ def test_childcare_minimum_with_losses_up_to_120_000():
 def test_foster_pay_keeps_both_possible_pennies():
     from policyengine_core.periods import period
 
-    from policyengine_uk.utils.childcare import _FosterIncome
+    from policyengine_uk.utils.childcare import _ChildcareIncome
     from policyengine_uk.utils.single_precision import (
         exact_amount_if_unique,
         exact_difference,
@@ -699,7 +699,7 @@ def test_foster_pay_keeps_both_possible_pennies():
     sim = simulate(2026, [([{"employment_income_before_lsr": 150_000.01}], {})])
     person = sim.populations["person"]
     for lowest, penny in [(None, 2), ("employment_income_before_lsr", 1)]:
-        amounts = _FosterIncome(person, sim.tax_benefit_system.parameters, lowest)
+        amounts = _ChildcareIncome(person, sim.tax_benefit_system.parameters, lowest)
         pay = amounts("employment_income_before_lsr", period(2026))
         assert "employment_income_before_lsr" in amounts.open_pennies
         assert whole_pence(exact_amount_if_unique(pay))[0] == 15_000_000 + penny
