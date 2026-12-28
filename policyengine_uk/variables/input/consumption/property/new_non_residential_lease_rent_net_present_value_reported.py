@@ -50,7 +50,3 @@ class new_non_residential_lease_rent_net_present_value_reported(Variable):
         "https://www.legislation.gov.uk/anaw/2017/1/schedule/6/paragraph/10",
         "https://www.legislation.gov.uk/anaw/2017/1/schedule/6/paragraph/31",
     )
-
-    def formula(household, period, parameters):
-        # None reported, not a value carried over from an earlier year's input.
-        return household.filled_array(-1)

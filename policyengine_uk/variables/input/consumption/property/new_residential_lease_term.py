@@ -29,7 +29,3 @@ class new_residential_lease_term(Variable):
         "https://www.legislation.gov.uk/asp/2013/11/schedule/19",
         "https://www.legislation.gov.uk/anaw/2017/1/schedule/6",
     )
-
-    def formula(household, period, parameters):
-        # No lease, not a term carried over from an earlier year's input.
-        return household.empty_array()
