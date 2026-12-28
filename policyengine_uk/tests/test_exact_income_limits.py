@@ -656,3 +656,31 @@ def test_property_loss_offsets_rent_a_room_profit_before_the_zero_floor():
     profit = simulation.calculate("taxable_property_income", 2026)
     assert profit == pytest.approx([0, 0, 0, 0.01], abs=0.01)
     np.testing.assert_array_equal(profit > 0, [False, False, False, True])
+
+
+def test_childcare_minimum_with_losses_up_to_120_000():
+    # £10.42 x 16 x 52 = £8,669.44. Hold adjusted income below the separate
+    # £100,000 ceiling so that even the largest salaries test the minimum.
+    losses = np.random.default_rng(3292).integers(1, 12_000_001, size=999)
+    families = [
+        (
+            [
+                {
+                    "employment_income": (866_944 + loss + offset) / 100,
+                    "self_employment_income": -loss / 100,
+                    "adjusted_net_income": 50_000,
+                },
+                CHILD,
+            ],
+            {},
+        )
+        for loss in (*losses, 12_000_000)
+        for offset in (-1, 0, 1)
+    ]
+    simulation = simulate(2023, families)
+    for variable in (
+        "tax_free_childcare_meets_income_requirements",
+        "extended_childcare_entitlement_meets_minimum_income",
+    ):
+        result = of_first_members(simulation, variable, 2023, families)
+        np.testing.assert_array_equal(result, [False, True, True] * 1_000)
