@@ -515,6 +515,9 @@ carries:
     - uk_total_transport_consumption
   # The formula that reads it already checks the year itself.
   own_year_check:
+    - claims_blind_persons_allowance
+    - claims_married_couples_allowance
+    - married_couples_allowance_goes_to_husband
     - pension_input_share_before_9_july_2015
     - tax_credit_covid_support_payment_extension_eligible
     - tax_credit_covid_support_payment_initial_eligible
