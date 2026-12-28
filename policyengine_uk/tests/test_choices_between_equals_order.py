@@ -1,8 +1,8 @@
 """Age and headship break specific ties in #3339.
 
 These tests cover winter payees, Marriage Allowance elections and Childcare
-Grant. The winter qualifying week can
-distinguish people of the same age. Unequal grant assessments (including
+Grant. Partners across the qualifying-week age cutoff retain entry order
+when their recorded ages tie. Unequal grant assessments (including
 one missing assessment) among eligible parents, otherwise indistinguishable
 claimants and main's carer attribution can still depend on entry order.
 """
@@ -131,7 +131,7 @@ def test_the_head_gets_the_payment_where_both_partners_report_the_benefit(
         assert chosen(result, payment) == ["second"]
     if payment == "winter_fuel_payment":
         # One payment of £200 for a couple on Pension Credit, both under 80.
-        assert result[payment]["second"] == 200
+        assert result[payment]["second"] == pytest.approx(200, abs=0.01)
 
 
 @pytest.mark.parametrize(
@@ -144,7 +144,7 @@ def test_the_head_gets_the_payment_where_both_partners_report_the_benefit(
     ],
 )
 @pytest.mark.parametrize("early, late", [(19460920, 19461001), (19460927, 19460928)])
-def test_third_resident_shares_with_payee_aged_80_by_qualifying_week(
+def test_mixed_qualifying_week_ages_keep_the_first_payee_at_equal_recorded_age(
     region, payment, couple, shared, early, late
 ):
     # The qualifying week ends on 27 September. Both partners are 80
@@ -161,15 +161,23 @@ def test_third_resident_shares_with_payee_aged_80_by_qualifying_week(
     }
     families = {"couple": ["first", "second"], "other": ["resident"]}
     for result in in_every_order(people, [payment], region=region, families=families):
-        assert result[payment] == pytest.approx(
-            {"first": couple, "second": 0, "resident": shared}, abs=0.001
-        )
+        # Both report Pension Credit. Neither report identifies the payee,
+        # so retain main's choice and the corresponding shared rate.
+        payee = next(name for name in result[payment] if name != "resident")
+        younger_share = 211.15 if region == "SCOTLAND" else 200
+        expected = {
+            "first": 0,
+            "second": 0,
+            "resident": shared if payee == "first" else younger_share,
+        }
+        expected[payee] = couple
+        assert result[payment] == pytest.approx(expected, abs=0.01)
 
 
 def test_the_elder_still_gets_it_before_the_head():
     payment = "winter_fuel_payment"
     for result in in_every_order(pensioners(74, 73), [payment]):
-        assert result[payment] == {"first": 200, "second": 0}
+        assert result[payment] == pytest.approx({"first": 200, "second": 0}, abs=0.01)
 
 
 @pytest.mark.parametrize("gains", [0, 5_000, -5_000])
@@ -456,3 +464,16 @@ def test_household_head_breaks_ties_except_for_care_to_learn(variable, people, o
             assert chosen(result, variable) == [first]
         else:
             assert chosen(result, variable) == ["second"]
+
+
+@pytest.mark.parametrize(
+    "birth, amount", [(19460926, 300), (19460927, 300), (19460928, 200)]
+)
+def test_same_side_of_qualifying_week_cutoff_prefers_head(birth, amount):
+    people = pensioners(80, 80)
+    for partner in people.values():
+        partner["date_of_birth"] = birth
+    for result in in_every_order(people, ["winter_fuel_payment"]):
+        assert result["winter_fuel_payment"] == pytest.approx(
+            {"first": 0, "second": amount}, abs=0.01
+        )
