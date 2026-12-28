@@ -14,7 +14,8 @@ that called for special annual rates for directors:
 
 The explicit Person/year input `is_full_year_category_a_director` selects these
 rates for a person who was a director throughout the tax year, had one
-employment and was in category A throughout. The input defaults to `False`;
+employment and was in category A until State Pension age. The input defaults
+to `False` and
 the model does not infer it from salary, dividends or company ownership.
 In other model years, even an explicit `True` leaves the ordinary calculation
 unchanged. A value entered for one year carries forward to later years, like
@@ -146,6 +147,14 @@ Schedule paragraph 5, sets 14.53% for directors for the whole year, above the
 (£30,000 − £9,100) × 14.53% = £3,036.77. The measures of employer cost and of
 NI on salary sacrifice above the cap use the same rate.
 
+For the annual earnings period under regulation 8, the model uses age at
+each month end to split pay between employer thresholds. A director paid
+£60,000 who turns 21 on 6 October 2022 has six paydays in each band.
+The model charges 14.53% × ((£60,000 − £50,270) + (£60,000 − £9,100)) / 2
+= £4,404.77. The annual rate already accounts for November's cut. An election
+for a veteran or special tax site uses the same annual rate above the
+applicable whole-year limit.
+
 Where a reform changes employer NI, the model by default changes pay so that the
 employer's cost [stays the same][incidence], as far as it can. Pay can't fall
 below zero, and the parameter for employee incidence can pass on only a part. For
@@ -168,8 +177,10 @@ The additional rate is 3.25% for the seven paydays from April to October
 and 2% for the five from November to March. Full-year Category A directors
 use the annual schedules above.
 
-The model charges other employees the April rate for the whole year: 12% in
-2023–24, and 15.05% for their employers in 2022–23. An employee with even pay
+The model uses April's 12% main employee rate throughout 2023–24. In
+2022–23 it uses April's 15.05% employer rate for an ordinary employee in
+one band all year. When age splits the employer charge across paydays,
+it weights those paydays by the rates in force. An employee with even pay
 through the year really pays about the same as a director, because the change
 in rate covers part of their year too. So most of the gap between the two
 routes comes from the April rate, not from a tax advantage for directors.

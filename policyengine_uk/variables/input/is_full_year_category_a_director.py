@@ -5,7 +5,8 @@ class is_full_year_category_a_director(Variable):
     label = "Full-year category A director, one employment (2022–23 and 2023–24)"
     documentation = (
         "Declares directorship throughout the tax year, one employment and "
-        "category A throughout. Model year 2022 uses this fact for employee "
+        "category A until State Pension age. Model year 2022 uses this fact for "
+        "employee "
         "and employer National Insurance, and model year 2023 for employee "
         "National Insurance. Both years' employee rates also set the National "
         "Insurance that income-related ESA takes off the director's pay. In "
