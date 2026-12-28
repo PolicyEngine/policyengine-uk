@@ -951,6 +951,9 @@
 # inputs isolate the room-to-award path.
 # https://www.gov.scot/publications/local-housing-allowance-rates/pages/2026-to-2027/
 
+# housing_benefit_payable_share: 1 keeps the working-age awards here payable for
+# the whole of 2026-27. In law they end on 1 July 2026 (SI 2025/1148 art. 7),
+# which housing_benefit_working_age_abolition.yaml tests.
 - name: Native middle-rate CDP gives a separate bedroom for the head's claim
   period: 2026
   absolute_error_margin: 0.01
@@ -969,6 +972,7 @@
       head_family:
         members: [head]
         housing_benefit_eligible: true
+        housing_benefit_payable_share: 1
         would_claim_housing_benefit: true
         housing_benefit_applicable_income: 0
         housing_benefit_non_dep_deductions: 0
@@ -978,6 +982,7 @@
         liable_for_share_of_household_rent: true
         housing_benefit_shares_accommodation: true
         housing_benefit_eligible: true
+        housing_benefit_payable_share: 1
         would_claim_housing_benefit: true
         housing_benefit_applicable_income: 0
         housing_benefit_non_dep_deductions: 0
@@ -1045,6 +1050,7 @@
       head_family:
         members: [head]
         housing_benefit_eligible: true
+        housing_benefit_payable_share: 1
         would_claim_housing_benefit: true
         housing_benefit_applicable_income: 0
         housing_benefit_non_dep_deductions: 0
@@ -1054,6 +1060,7 @@
         liable_for_share_of_household_rent: true
         housing_benefit_shares_accommodation: true
         housing_benefit_eligible: true
+        housing_benefit_payable_share: 1
         would_claim_housing_benefit: true
         housing_benefit_applicable_income: 0
         housing_benefit_non_dep_deductions: 0
