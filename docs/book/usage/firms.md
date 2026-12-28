@@ -315,7 +315,9 @@ Most reliefs are a share of the bill. Where every relief is a share, the total i
 - a lower rateable value that would move the property into a different multiplier band or small business relief share;
 - the full reliefs. Under Schedule 4ZA paragraph 9, a full relief replaces the charitable and small business relief calculations. The model gives those reliefs first, and the full relief takes whatever is left. The bill is nil either way.
 
-Electric vehicle charging point relief comes last of all, after freeport, investment zone and film studios relief. The MHCLG guidance puts it after the other centrally funded reliefs.
+Electric vehicle charging point relief comes after freeport, investment zone and film studios relief. The MHCLG guidance puts it after the other centrally funded reliefs.
+
+**Local discretionary relief** (`firm_local_discretionary_rates_relief`) comes last of all. An amount supplied by the firm, not a computed rule: the council decides, so the firm gives the share of the bill, after every other relief, that it remitted (`firm_local_discretionary_rates_relief_share`). It covers hardship relief, local discretionary relief and Enterprise Zone relief in England and Wales, and hardship and empty property relief in Scotland. That each Scottish council sets its own empty property relief is not confirmed: the page could not be read. A site has Enterprise Zone relief or freeport relief, not both, so set one of the two shares. The Crossrail supplement falls by the same percentage (Business Rate Supplements Act 2009 s.13(7)).
 
 **England.**
 
@@ -350,9 +352,9 @@ Electric vehicle charging point relief comes last of all, after freeport, invest
 
 **Not modelled.**
 
-- **Enterprise Zone relief** (England, up to £55,000 a year). It is discretionary, and its open status was not confirmed. It is not modelled.
+- **Enterprise Zone relief cap** (England, up to £55,000 a year for 5 years). The council decides the relief and no dates are given, so the cap is not checked. Supply the relief in `firm_local_discretionary_rates_relief_share`.
 - **Exempt property** (farms, places of worship and others). It has no rateable value, so it is already outside `firm_rateable_value`.
-- **Scotland:** empty property relief, which each council has run as its own scheme since April 2023; renewable energy and hydro relief, which need a community-benefit test; disabled persons relief, which depends on the share of floor space the council accepts; and enterprise areas relief, which is closed.
+- **Scotland:** a rule for empty property relief (supply it in `firm_local_discretionary_rates_relief_share`); renewable energy and hydro relief, which need a community-benefit test; disabled persons relief, which depends on the share of floor space the council accepts; and enterprise areas relief, which is closed.
 - **Wales:** hydropower, heat network, charging point and Enterprise Zone relief. Their rates were not read.
 - **Northern Ireland:** freight transport derating, whose current status was not confirmed; sport and recreation relief, which needs the qualifying area; the post office bands of small business rate relief, for which no source could be read; the rural ATM exemption, whose cost is negligible and which no data could fill; and part-industrial apportionment.
 - **Years with no confirmed value:** English rural and lavatory relief before 2024-25; Scottish Fresh Start before 2026-27; Scottish day nursery and rural relief before 2026-27; and backdated charging point relief.

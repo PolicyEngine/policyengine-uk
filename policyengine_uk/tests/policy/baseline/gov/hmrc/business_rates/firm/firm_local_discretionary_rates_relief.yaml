@@ -1,0 +1,54 @@
+# Discretionary relief the council gave (LGFA 1988 ss.47 and 49), supplied as a
+# share of the bill left after every other relief.
+- name: England, with the reliefs before it and the Crossrail supplement
+  period: 2026
+  absolute_error_margin: 0.1
+  input:
+    firm_region: [LONDON, WEST_MIDLANDS, WEST_MIDLANDS, WEST_MIDLANDS, WEST_MIDLANDS, WEST_MIDLANDS]
+    firm_rateable_value: [100_000, 100_000, 100_000, 100_000, 100_000, 100_000]
+    firm_special_tax_site: [NONE, ENGLAND_FREEPORT, NONE, NONE, NONE, NONE]
+    firm_special_tax_site_rates_relief_share: [0, 0.4, 0, 0, 0, 0]
+    firm_is_ev_charging_point: [false, false, true, false, false, false]
+    firm_local_discretionary_rates_relief_share: [0.25, 0.5, 0.5, 1.5, -0.2, 0]
+  output:
+    # Gross 100,000 x 0.48 = 48,000.
+    # 1: 25% = 12,000; rates 36,000. Crossrail 2,000 x 75% = 1,500.
+    # 2: freeport 40% = 19,200; half of the 28,800 left = 14,400.
+    # 3: charging point relief takes all 48,000, so nothing is left.
+    # 4 and 5: the share is kept between 0 and 1. 6: the default.
+    firm_local_discretionary_rates_relief: [12_000, 14_400, 0, 48_000, 0, 0]
+    firm_business_rates_reliefs: [12_000, 33_600, 48_000, 48_000, 0, 0]
+    firm_business_rates: [36_000, 14_400, 0, 0, 48_000, 48_000]
+    firm_crossrail_business_rate_supplement: [1_500, 0, 0, 0, 0, 0]
+    firm_only_tax: [37_500, 14_400, 0, 0, 48_000, 48_000]
+
+- name: It comes after small business rate relief and on top of a supplement
+  period: 2025
+  absolute_error_margin: 0.1
+  input:
+    firm_region: [WEST_MIDLANDS, WEST_MIDLANDS]
+    firm_rateable_value: [13_500, 100_000]
+    firm_transitional_relief_supplement: [0, 1_000]
+    firm_local_discretionary_rates_relief_share: [0.4, 0.5]
+  output:
+    # 1: 13,500 x 0.499 = 6,736.50; small business relief takes half,
+    #    3,368.25; 40% of the 3,368.25 left = 1,347.30; rates 2,020.95.
+    # 2: 100,000 x 0.555 + 1,000 = 56,500; half = 28,250.
+    firm_small_business_rate_relief: [3_368.25, 0]
+    firm_local_discretionary_rates_relief: [1_347.3, 28_250]
+    firm_business_rates_reliefs: [4_715.55, 28_250]
+    firm_business_rates: [2_020.95, 28_250]
+
+- name: Scotland (an empty property), Wales and Northern Ireland
+  period: 2025
+  absolute_error_margin: 0.1
+  input:
+    firm_region: [SCOTLAND, WALES, NORTHERN_IRELAND]
+    firm_rateable_value: [40_000, 30_000, 30_000]
+    firm_property_occupied: [false, true, true]
+    firm_local_discretionary_rates_relief_share: [0.9, 0.25, 0.5]
+  output:
+    # Scotland: 40,000 x 0.498 = 19,920; 90% = 17,928.
+    # Wales: 30,000 x 0.568 = 17,040; 25% = 4,260.
+    # Northern Ireland uses firm_ni_hardship_rates_relief_share.
+    firm_local_discretionary_rates_relief: [17_928, 4_260, 0]
