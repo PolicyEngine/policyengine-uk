@@ -171,6 +171,7 @@ carries:
     - is_excluded_from_benefits_under_leaving_care_act
     - is_foster_parent
     - is_full_year_category_a_director
+    - is_housing_benefit_care_leaver
     - is_in_approved_training
     - is_in_full_time_education
     - is_in_full_time_education_for_carers_allowance
@@ -180,6 +181,7 @@ carries:
     - is_relevant_person_for_council_tax_exemption
     - is_shared_accommodation
     - is_shared_ownership_tenancy
+    - is_uc_care_leaver
     - jsa_contrib_assessed_conditions_met
     - jsa_contrib_use_assessed_award
     - legacy_prescribed_accommodation_capital_exception
