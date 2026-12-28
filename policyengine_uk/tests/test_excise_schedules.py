@@ -186,6 +186,7 @@ SEGMENTED_VARIABLES = {
     "housing_benefit_childcare_earnings_limit": ("housing_benefit", 2026),
     "housing_benefit_wtc_disregard": ("working_tax_credit", 2026),
     "housing_benefit_entitlement": ("housing_benefit", 2026),
+    "housing_benefit_spare_bedroom_reduction": ("housing_benefit", 2026),
     "tv_licence_free_licence_share": ("tv_licence", 2020),
     "support_for_mortgage_interest_loan": ("mortgage_interest", 2024),
 }
