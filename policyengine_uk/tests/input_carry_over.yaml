@@ -193,6 +193,7 @@ carries:
     - maintenance_loan_academic_year_before_august
     - maintenance_loan_care_leaver
     - maintenance_loan_final_year
+    - maintenance_loan_self_supported
     - max_free_entitlement_hours_used
     - maximum_extended_childcare_hours_usage
     - meals_included_in_rent
