@@ -1226,6 +1226,7 @@ def test_scottish_component_replaces_disability_premium(
 
 DISABLED = {"is_disabled_for_benefits": True}
 APPLICANT = {"is_council_tax_reduction_applicant": True}
+PIP = {"age": 50, "pip_dl_category": "STANDARD"}
 
 
 @pytest.mark.parametrize(
@@ -1289,6 +1290,30 @@ def test_scottish_couple_without_uc_follows_the_applicant(family, weekly):
     )
     amount = sim.calculate("council_tax_reduction_working_age_applicable_amount", 2025)
     assert amount[0] == pytest.approx(52 * (144.65 + weekly), abs=0.01)
+
+
+@pytest.mark.parametrize(
+    "nation, family, weekly",
+    [
+        # The applicant's own award rules the disability premium out, also the
+        # one that a partner's Personal Independence Payment would bring. The
+        # component of £50.35 and the enhanced premium of £31.40 are due.
+        ("SCOTLAND", (claimant(52, **APPLICANT), PIP), 150.15 + 50.35 + 31.40),
+        ("WALES", (claimant(52, **APPLICANT), PIP), 159.85 + 50.35 + 31.40),
+        # The applicant has the payment: a disability premium of £64, which
+        # rules the partner's component out.
+        ("SCOTLAND", (claimant(52), {**PIP, **APPLICANT}), 150.15 + 64),
+    ],
+)
+def test_pip_beside_an_assessed_award_without_uc(nation, family, weekly):
+    sim = simulate(
+        2026,
+        [(nation, [list(family)])],
+        family_inputs=NO_UC,
+        home_inputs={**COUNCIL_TENANT, "council_tax": 1500},
+    )
+    amount = sim.calculate("council_tax_reduction_working_age_applicable_amount", 2026)
+    assert amount[0] == pytest.approx(52 * weekly, abs=0.01)
 
 
 def test_scottish_uc_couple_gets_the_higher_component():

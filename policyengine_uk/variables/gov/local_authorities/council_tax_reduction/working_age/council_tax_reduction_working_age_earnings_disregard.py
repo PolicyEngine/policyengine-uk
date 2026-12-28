@@ -4,10 +4,8 @@ from policyengine_uk.model_api import *
 from policyengine_uk.variables.gov.local_authorities.council_tax_reduction.working_age.council_tax_reduction_esa_component import (
     selected_esa_component,
 )
-from policyengine_uk.variables.gov.dwp.num_disabled_claimants_or_partners_for_legacy_benefits import (
-    meets_legacy_disability_premium_condition,
-)
 from policyengine_uk.variables.gov.local_authorities.council_tax_reduction.working_age._applicant import (
+    ctr_disability_condition,
     applicant_family,
     award_includes_limited_capability,
     sole_claimant_has_limited_capability_element,
@@ -357,7 +355,7 @@ class _Disregards(NamedTuple):
         # para 18(2)(b)(v), Scotland Sch 3 para 15(2)(b)(iv)).
         disabled = where(
             benunit.project(london),
-            meets_legacy_disability_premium_condition(person, period),
+            ctr_disability_condition(benunit, period, parameters),
             person("is_disabled_for_benefits", period),
         )
         disabled_worker = benunit.any(claimant_or_partner & disabled & remunerative)

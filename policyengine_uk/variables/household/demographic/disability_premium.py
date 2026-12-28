@@ -7,8 +7,9 @@ class disability_premium(Variable):
     label = "Disability premium"
     documentation = (
         "Legacy benefit disability premium for the claimant or partner, using "
-        "the model's disability indicator or receipt of Adult or Child "
-        "Disability Payment. The separate disabled "
+        "the model's disability indicator or receipt of a qualifying benefit "
+        "(gov.dwp.disability_premia.disability_qualifying_benefits). The "
+        "separate disabled "
         "child premium is not modelled here."
     )
     definition_period = YEAR
@@ -32,3 +33,7 @@ class disability_premium(Variable):
         )
         weekly_amount = single_premium + couple_premium
         return weekly_amount * WEEKS_IN_YEAR * has_disabled_claimant_or_partner
+
+    # CTR substitutes its applicant test only for this formula. Reforms
+    # can replace it in place, including for just part of the timeline.
+    formula.uses_hb_claimant_test = True
