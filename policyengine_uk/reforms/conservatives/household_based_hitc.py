@@ -1,6 +1,6 @@
 from policyengine_uk.model_api import *
 from policyengine_uk.utils.rank_members import rank_members
-from policyengine_uk.utils.reform_roles import entered
+from policyengine_uk.utils.reform_roles import entered, reform_roles
 from policyengine_uk.utils.child_benefit import (
     child_benefit_charge_percentage,
     round_down_to_pounds,
@@ -12,9 +12,12 @@ def charge_members(person, period, parameters):
 
     They are the claimant and partner where a family entered them
     (`is_claimant_or_partner`), and otherwise everyone who is not a dependent
-    child. The head and parent flags do not say who the partner is, so they
-    leave nobody out. A false entry for the whole family counts as none,
-    because saving and reloading fills blanks with false.
+    child. A child or qualifying young person whom the family can claim Child
+    Benefit for (`is_child_or_qualifying_young_person_for_child_benefit`) is
+    such a child, for example a pupil of 18, however close in age to the
+    parent. A grown child who is neither counts. A false entry for the whole
+    family counts as none, because saving and reloading fills blanks with
+    false.
     """
     members = ~person("is_hbai_dependent_child", period)
     if not entered(person, "is_hbai_dependent_child", period):
@@ -28,6 +31,13 @@ def charge_members(person, period, parameters):
         members = members | (
             (age >= p.hbai.dependent_child.age_limit) & (eldest - age < gap)
         )
+    own_child = person("is_child_or_qualifying_young_person_for_child_benefit", period)
+    if entered(person, "is_claimant_or_partner", period):
+        # Another family's entry fills this family's blanks with false, and
+        # then the model takes a young partner in education for a child.
+        couple, _ = reform_roles(person, period)
+        own_child = own_child & ~couple
+    members = members & ~own_child
     if entered(person, "is_claimant_or_partner", period):
         marked = person("is_claimant_or_partner", period)
         members = where(person.benunit.any(marked), marked, members)
@@ -44,7 +54,9 @@ class CB_HITC(Variable):
     documentation = (
         "The proposed joint charge uses the claimant and partner, or all "
         "members who are not dependent children if the family supplied no "
-        "roles. The highest earner among those counted pays the charge."
+        "roles. A child or young person the family can claim Child Benefit "
+        "for counts only if entered as the claimant or partner. The highest "
+        "earner among those counted pays the charge."
     )
 
     def formula(person, period, parameters):
