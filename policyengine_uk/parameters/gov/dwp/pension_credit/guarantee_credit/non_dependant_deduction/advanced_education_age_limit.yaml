@@ -1,0 +1,11 @@
+description: Pension Credit counts a non-dependant below this age as a full-time student only on a course of advanced education.
+values:
+  2002-01-01: 19
+metadata:
+  unit: year
+  label: Pension Credit non-dependant advanced education age limit
+  reference:
+    - title: State Pension Credit Regulations 2002, regulation 1(2), "full-time student"
+      href: https://www.legislation.gov.uk/uksi/2002/1792/regulation/1
+    - title: Income Support (General) Regulations 1987, regulation 61(1), "full-time student"
+      href: https://www.legislation.gov.uk/uksi/1987/1967/regulation/61

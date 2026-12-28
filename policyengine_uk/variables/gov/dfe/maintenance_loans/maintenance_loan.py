@@ -24,7 +24,10 @@ class maintenance_loan(Variable):
         "complete step of household income over £25,000, to a smallest amount in pounds (Education (Student Support) "
         "Regulations 2011 regs 80A, 80B and 105). The higher special-support schedule (reg 80B) and the separate loan "
         "for students aged 60 or over, which is nil below £50 (reg 80C), are included. "
-        "Every year of a course is paid at the rates for years other than the final one, which are higher, and students "
+        "From 2026/27 a care leaver (maintenance_loan_care_leaver) gets the maximum whatever the income "
+        "(regs 80A(5), 80B(7) and 80C(4)). "
+        "Enter maintenance_loan_academic_year_before_august for starts before August. "
+        "Only exempt students with maintenance_loan_final_year set use final-year maxima. Other students use full-year rates. Students "
         "abroad are not told apart. Students of 2015/16 and those on courses begun before August 2016 had other rules, "
         "which the model does not hold: they are given these. "
         "It relies on proxy variables for eligibility, living arrangement, and assessed household income "
@@ -48,6 +51,16 @@ class maintenance_loan(Variable):
         benefits_schedule = person("maintenance_loan_entitled_to_benefits", period)
 
         p = parameters(period).gov.dfe.maintenance_loans
+        # Regs 80A(5), 80B(7) and 80C(4) take nothing off a care leaver's loan.
+        care_leaver = person("maintenance_loan_care_leaver", period)
+        early = person("maintenance_loan_academic_year_before_august", period)
+        previous = parameters(period.last_year).gov.dfe.maintenance_loans
+        exempt = care_leaver & where(
+            early,
+            getattr(previous, "care_leaver_income_ignored", False),
+            p.care_leaver_income_ignored,
+        )
+        income = where(exempt, 0, income)
         threshold = p.household_income.threshold
 
         full_time_maximum = p.full_time.maximum
@@ -129,6 +142,30 @@ class maintenance_loan(Variable):
                 benefit_maximum_amount - two_stage_reduction,
                 standard_maximum_amount - one_stage_reduction,
             ),
+        )
+
+        # Regs 80A(3) and 80B(4) use lower maxima for non-intensive final years.
+        final = p.full_time.final_year
+        final_amount = where(
+            benefits_schedule,
+            select(
+                [living_with_parents, away_in_london],
+                [
+                    final.special_support.living_with_parents,
+                    final.special_support.away_in_london,
+                ],
+                default=final.special_support.away_outside_london,
+            ),
+            select(
+                [living_with_parents, away_in_london],
+                [final.ordinary.living_with_parents, final.ordinary.away_in_london],
+                default=final.ordinary.away_outside_london,
+            ),
+        )
+        standard_amount = where(
+            exempt & person("maintenance_loan_final_year", period),
+            final_amount,
+            standard_amount,
         )
 
         over_60 = p.over_60

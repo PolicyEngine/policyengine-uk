@@ -31,7 +31,7 @@ class housing_benefit_special_earnings_disregard(Variable):
         p = parameters(period).gov.dwp.housing_benefit.means_test.income_disregard
         weekly = select(
             [
-                benunit("is_lone_parent", period),
+                benunit("is_housing_benefit_lone_parent", period),
                 benunit("housing_benefit_special_earnings_disregard_eligible", period),
                 benunit("is_couple", period),
             ],
