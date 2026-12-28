@@ -63,8 +63,9 @@ pull request. It also runs `policyengine-core rules guard`, which fails when a
 test file in `policyengine_uk/tests/code_health/` has no rule in that registry,
 so add a `[[rule]]` with a new file.
 
-A class in this package doesn't replace a method of policyengine-core's, and no
-code assigns onto a class or module of core's: declare what you need instead, as
+A class in this package doesn't replace a method of policyengine-core's, except
+one that core asks a package to write, such as `Reform.apply`, and no code
+assigns onto a class or module of core's: declare what you need instead, as
 [core's guide](https://github.com/PolicyEngine/policyengine-core/blob/master/docs/engineering/skills/usage-rules.md)
 shows. Where core has no declaration for it yet, open an issue in
 policyengine-core. A variable whose amounts need more than seven digits, such as
