@@ -1,4 +1,5 @@
-"""Losses, donations and group relief set against total profits."""
+"""Losses, donations and group relief set against total profits, and losses
+carried back to earlier years."""
 
 import numpy as np
 from policyengine_core.model_api import max_, min_, where
@@ -96,3 +97,70 @@ def reliefs_against_total_profits(firm, period, parameters, profits):
     )
     part_5a = where(own_fully_used, min_(claimed_5a, room), 0)
     return group_relief, losses_used, part_5a, ring_fence_used
+
+
+def trading_loss_available_to_carry_back(firm, period):
+    """The year's trading loss left to carry back (CTA 2010 s.37(3)(b)).
+
+    What is left after relief against the same year's other profits, group
+    relief and the loss surrendered for an SME R&D payable credit. Only the
+    ordinary trade: a ring fence loss is not in firm_profits_before_losses.
+    """
+    non_trading_deficit = min_(firm("firm_non_trading_profits", period), 0)
+    loss = max_(non_trading_deficit - firm("firm_profits_before_losses", period), 0)
+    surrendered = max_(firm("firm_trading_loss_surrendered", period), 0) + firm(
+        "firm_rd_surrenderable_loss", period
+    )
+    return max_(loss - surrendered, 0)
+
+
+def terminal_loss_set_against_earlier_years(firm, period):
+    """The terminal loss used 2 and 3 years before the loss-making year.
+
+    Later years come first (CTA 2010 s.37(4)), so this starts from what the
+    ordinary 12-month carry-back leaves.
+    """
+    left = max_(
+        trading_loss_available_to_carry_back(firm, period)
+        - firm("firm_trading_loss_carried_back", period),
+        0,
+    )
+    left = where(firm("firm_ceased_trade", period), left, 0)
+    two_years = min_(
+        left,
+        max_(
+            firm("firm_terminal_carry_back_profits_available_2_years_before", period), 0
+        ),
+    )
+    three_years = min_(
+        left - two_years,
+        max_(
+            firm("firm_terminal_carry_back_profits_available_3_years_before", period), 0
+        ),
+    )
+    return two_years, three_years
+
+
+def earlier_year_tax(firm, period, parameters, profits, years_before=1):
+    """Corporation tax on ``profits`` at an earlier year's rates and limits."""
+    # Read inside the financial year, which starts on 1 April: parameters
+    # before 2015 are not annualised, so 1 January 2014 has no value.
+    earlier_year = period.start.year - years_before
+    p = parameters(f"{earlier_year}-04-30").gov.hmrc.corporation_tax
+    main_rate_tax = p.main_rate * profits
+    if not p.small_profits_rate_applies:
+        return main_rate_tax
+    associates = firm("firm_n_associated_companies", period)
+    lower = p.marginal_relief.lower_limit / (1 + associates)
+    upper = p.marginal_relief.upper_limit / (1 + associates)
+    marginal_relief = p.marginal_relief.fraction * max_(upper - profits, 0)
+    excluded = firm("firm_small_profits_rate_excluded", period)
+    return where(
+        excluded,
+        main_rate_tax,
+        where(
+            profits <= lower,
+            p.small_profits_rate * profits,
+            main_rate_tax - marginal_relief,
+        ),
+    )

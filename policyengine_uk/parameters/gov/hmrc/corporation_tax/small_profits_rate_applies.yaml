@@ -1,7 +1,7 @@
 description: Whether the corporation tax small profits rate and marginal relief apply. They were abolished from 1 April 2015, when a single main rate took over, and reintroduced from 1 April 2023.
 values:
-  # Financial year 2014 is read only for a loss of 2015-16 carried back to it.
-  2014-04-01:
+  # Financial years 2012 to 2014 are read only for a loss carried back to them.
+  2012-04-01:
     value: true
     metadata:
       reference:

@@ -21,6 +21,8 @@
     firm_charitable_donations_relief: 0
     firm_trading_loss_carried_back: 0
     firm_trading_loss_carry_back_repayment: 0
+    firm_terminal_loss_carried_back: 0
+    firm_terminal_loss_carry_back_repayment: 0
     firm_community_investment_tax_relief: 0
     firm_zero_emission_first_year_allowances: 0
     firm_research_and_development_allowance: 0
@@ -43,3 +45,5 @@
     corporation_tax: 0
     firm_land_remediation_tax_credit: 0
     firm_trading_loss_carry_back_repayment: 0
+    firm_terminal_loss_carried_back: 0
+    firm_terminal_loss_carry_back_repayment: 0

@@ -1,4 +1,7 @@
 from policyengine_uk.model_api import *
+from policyengine_uk.utils.firm_loss_reliefs import (
+    trading_loss_available_to_carry_back,
+)
 
 
 class firm_trading_loss_carried_back(Variable):
@@ -20,9 +23,11 @@ class firm_trading_loss_carried_back(Variable):
         "firm_non_trading_profits absorb the loss first; a non-trading "
         "deficit is not a loss in the trade, so it is left out. Not "
         "modelled: the carry-back of a non-trading deficit, "
+        "and "
         "the extended 3-year carry-back for periods ending 1 April 2020 to "
-        "31 March 2022 (Finance Act 2021), and terminal loss relief "
-        "over 3 years on cessation (s.39)."
+        "31 March 2022 (Finance Act 2021). Where the trade has ceased, what "
+        "is left goes to the 2 years before that "
+        "(firm_terminal_loss_carried_back)."
     )
     definition_period = YEAR
     unit = GBP
@@ -33,11 +38,6 @@ class firm_trading_loss_carried_back(Variable):
     )
 
     def formula(firm, period, parameters):
-        non_trading_deficit = min_(firm("firm_non_trading_profits", period), 0)
-        loss = max_(non_trading_deficit - firm("firm_profits_before_losses", period), 0)
-        surrendered = max_(firm("firm_trading_loss_surrendered", period), 0) + firm(
-            "firm_rd_surrenderable_loss", period
-        )
-        available = max_(loss - surrendered, 0)
+        available = trading_loss_available_to_carry_back(firm, period)
         earlier_profits = max_(firm("firm_carry_back_profits_available", period), 0)
         return min_(available, earlier_profits)
