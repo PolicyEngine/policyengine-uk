@@ -3919,6 +3919,10 @@ and the start date were read in the law.
 | `rates_information_penalties.england_false_proposal_information_smaller` | Valuation officer (Consolidated Fund) | flat | input: false information penalties on rating proposals in England, smaller proposer | England | 2018-03-27 | SI 2009/2268 reg 9A(3)(a); in force 27 March 2018 |
 | `rates_information_penalties.wales_false_proposal_information` | Valuation officer (Welsh Consolidated Fund) | flat | input: false information penalties on rating proposals in Wales | Wales | 2023-04-01 | WSI 2023/350 reg 16(3); in force 1 April 2023 |
 | `oxfordshire_county_council.temporary_congestion_charge` | Oxfordshire County Council | flat | input: car-days charged the Oxford temporary congestion charge | England | 2025-10-29 | Oxfordshire County Council news releases; charged from 29 October 2025, and due to end on 28 September 2026 (announced on 6 August 2026) |
+| `valuation_tribunal_for_england.appeal_fee_kept` | Valuation Tribunal for England (Consolidated Fund) | flat | input: business rates appeals whose fee was kept in full, other proposer | England | 2017-04-01 | SI 2009/2268 regs 13D and 13E; SI 2026/1264 |
+| `valuation_tribunal_for_england.appeal_fee_part_kept` | Valuation Tribunal for England (Consolidated Fund) | flat | input: business rates appeals decided without a hearing whose fee was refunded in part, other proposer | England | 2017-04-01 | SI 2009/2268 regs 13D and 13E; SI 2026/1264 |
+| `valuation_tribunal_for_england.appeal_fee_kept_smaller` | Valuation Tribunal for England (Consolidated Fund) | flat | input: business rates appeals whose fee was kept in full, smaller proposer | England | 2017-04-01 | SI 2009/2268 regs 13D and 13E; SI 2026/1264 |
+| `valuation_tribunal_for_england.appeal_fee_part_kept_smaller` | Valuation Tribunal for England (Consolidated Fund) | flat | input: business rates appeals decided without a hearing whose fee was refunded in part, smaller proposer | England | 2017-04-01 | SI 2009/2268 regs 13D and 13E; SI 2026/1264 |
 
 ### Changes made by 2026 instruments
 
@@ -3946,6 +3950,14 @@ existing registration runs (regs 28 and 30), so the fee for adding a type and th
 penalty for not producing authority stay on. From that date, enter only cases under a
 registration that is still running. Wales keeps the £300 penalty. The new permit charges are
 not in the table.
+
+**Business rates appeals in England.** SI 2026/1264, in force on 25 December 2026, removes
+the £150 and £300 fees for appeals on rating lists compiled on or after 1 April 2026, and
+refunds in full every fee paid on those lists since that day. Appeals on the 2017 and 2023
+lists still bear the fee. It is refunded in full when the appeal succeeds and by £50 or £100
+when an appeal that fails is decided without a hearing, so the
+`valuation_tribunal_for_england` rows count appeals whose fee was kept, in full or in part.
+Enter nothing for the 2026 list.
 
 **Northern Ireland land registration.** SR 2026/224 also replaces the land registration
 scale fees from 28 June 2028. The 14 old scale rows end then, and 20 `scale_2028_` rows hold

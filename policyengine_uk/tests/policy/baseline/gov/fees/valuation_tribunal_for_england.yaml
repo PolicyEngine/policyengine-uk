@@ -1,0 +1,63 @@
+# Worked cases for the business rates appeal fee rows of the fee table.
+- name: Appeal fees kept, net of the refund for a decision without a hearing (SI 2009/2268 regs 13D and 13E).
+  period: 2023
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [LONDON, WALES]
+    firm_fee_units__valuation_tribunal_for_england__appeal_fee_kept: [2, 2]
+    firm_fee_units__valuation_tribunal_for_england__appeal_fee_part_kept: [1, 1]
+    firm_fee_units__valuation_tribunal_for_england__appeal_fee_kept_smaller: [3, 3]
+    firm_fee_units__valuation_tribunal_for_england__appeal_fee_part_kept_smaller: [1, 1]
+  output:
+    # The second firm is in Wales, outside the scheme.
+    # 2 x 300 = 600.
+    firm_fee__valuation_tribunal_for_england__appeal_fee_kept: [600, 0]
+    # 300 - 100 = 200.
+    firm_fee__valuation_tribunal_for_england__appeal_fee_part_kept: [200, 0]
+    # 3 x 150 = 450.
+    firm_fee__valuation_tribunal_for_england__appeal_fee_kept_smaller: [450, 0]
+    # 150 - 50 = 100.
+    firm_fee__valuation_tribunal_for_england__appeal_fee_part_kept_smaller: [100, 0]
+    # 600 + 200 + 450 + 100 = 1,350.
+    firm_fee_body__valuation_tribunal_for_england: [1_350, 0]
+    firm_statutory_fees: [1_350, 0]
+
+- name: No appeal fee before 1 April 2017.
+  period: 2016
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [LONDON]
+    firm_fee_units__valuation_tribunal_for_england__appeal_fee_kept: [2]
+    firm_fee_units__valuation_tribunal_for_england__appeal_fee_part_kept: [2]
+    firm_fee_units__valuation_tribunal_for_england__appeal_fee_kept_smaller: [2]
+    firm_fee_units__valuation_tribunal_for_england__appeal_fee_part_kept_smaller: [2]
+  output:
+    firm_fee_body__valuation_tribunal_for_england: [0]
+
+- name: The first year of the appeal fee.
+  period: 2017
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [LONDON]
+    firm_fee_units__valuation_tribunal_for_england__appeal_fee_kept: [1]
+  output:
+    firm_fee__valuation_tribunal_for_england__appeal_fee_kept: [300]
+
+- name: The fee on an earlier list stays after the 2026 change.
+  period: 2027
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [LONDON]
+    firm_fee_units__valuation_tribunal_for_england__appeal_fee_kept: [1]
+  output:
+    firm_fee__valuation_tribunal_for_england__appeal_fee_kept: [300]
+
+- name: No appeals entered, no fee.
+  period: 2025
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [LONDON]
+    firm_employees: [10]
+  output:
+    firm_fee_body__valuation_tribunal_for_england: [0]
+    firm_statutory_fees: [0]
