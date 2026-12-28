@@ -1,6 +1,7 @@
 from policyengine_uk.model_api import *
 from policyengine_uk.variables.gov.dwp.housing_benefit.applicable_income._net_earnings import (
     person_net_earnings,
+    without_excluded_basic_income,
 )
 
 
@@ -23,10 +24,10 @@ class housing_benefit_net_earnings(Variable):
         "pension age regulation 36(2)); for the self-employed, a notional "
         "basic-rate tax on the profit alone less personal reliefs (regulation "
         "39(1); pension age regulation 40(1)). In Great Britain, the model "
-        "uses reported payroll tax for both net earnings and applicable "
-        "income when employment is the person's only taxable source and "
-        "they have no self-employment income or charges included in the "
-        "tax estimate. When Housing Benefit uses the Pension Credit income "
+        "uses reported payroll tax for the pay in both net earnings and "
+        "applicable income when the person has no self-employment income. "
+        "Tax on their other income does not come off earnings. When "
+        "Housing Benefit uses the Pension Credit income "
         "assessment for a Savings Credit-only award, it keeps the estimate "
         "for the earnings disregard too. The fallback estimate "
         "attributes tax to earnings in proportion to their share of the "
@@ -54,13 +55,16 @@ class housing_benefit_net_earnings(Variable):
         "https://www.legislation.gov.uk/uksi/2006/214/regulation/40",
     )
 
+    @without_excluded_basic_income()
     def formula(benunit, period, parameters):
         p = parameters(period).gov.dwp.housing_benefit.means_test
         person = benunit.members
+        bi = parameters(period).gov.contrib.ubi_center.basic_income
         net_earnings = person_net_earnings(
             person,
             period,
             p.pension_contribution_deduction_rate,
+            include_taxable_basic_income=bi.interactions.include_in_taxable_income,
             use_reported_employment_tax=True,
             parameters=parameters,
         )

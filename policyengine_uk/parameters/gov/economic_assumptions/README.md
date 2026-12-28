@@ -19,6 +19,9 @@ reform that states growth in or before the base year (2020, say) moves the
 start: the index is 1 in the reform's first year, as for a series without the
 setting. A reform that starts later, in the first growth year, doesn't.
 
+Private pension income grows from 2020 by the previous year’s RPI growth,
+capped at 5%. The final rise uses the last available RPI rate one year later.
+
 The two `uk_totals` series combine a column's growth with population growth,
 each as its own index has it: no growth up to the year in which that index
 is 1. `uk_totals.consumer_price_index` therefore starts with CPI, in 2009, and
@@ -536,6 +539,28 @@ generator reads the ONS prices only to the end of `last_full_quarter` and
 such as one a reform sets to `None`, stops generation. A forecast quarter
 grows from the level a year earlier, so a reform to the ONS prices also moves
 the forecast levels, though not their growth.
+
+### Northern Ireland
+
+Northern Ireland households' energy spending moves with the same UK indices as
+everyone else's. This is a choice, not a finding that Northern Ireland's
+tariffs track the UK index:
+
+- The indices are UK series, not Great Britain ones. The CPI covers
+  [the economic territory of the UK, Northern Ireland included](https://www.ons.gov.uk/economy/inflationandpriceindices/methodologies/scopeandcoverageofconsumerpricesindices),
+  and the OBR's utilities path forecasts a component of it.
+- ONS does not yet produce a Northern Ireland CPI regularly. In October 2025 it
+  called its experimental estimates
+  ["not yet considered robust enough for regular experimental production"](https://www.ons.gov.uk/economy/inflationandpriceindices/articles/developinganorthernirelandconsumerpricesindex/october2025).
+- Ofgem's price cap is not used in its place: it sets maximum prices for
+  customers in Great Britain, and Northern Ireland has
+  [its own price regulation](https://www.uregni.gov.uk/price-regulation) under
+  the Utility Regulator.
+
+Northern Ireland's tariffs can therefore move at other times and by other
+amounts than the index, which mostly reflects prices in Great Britain. A
+reform cannot give Northern Ireland a path of its own: `fuel_growth` and
+`obr.utilities` apply to every household.
 
 ### Limits
 

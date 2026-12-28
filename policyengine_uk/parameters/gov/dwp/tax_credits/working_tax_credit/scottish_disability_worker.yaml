@@ -1,0 +1,10 @@
+description: Whether Scottish disability assistance qualifies a worker under Case C for the Working Tax Credit disability element and 16-hour work condition.
+values:
+  0001-01-01: false
+  2021-12-09: true
+metadata:
+  label: Scottish disability assistance qualifies under Working Tax Credit Case C
+  unit: bool
+  reference:
+    - title: The Tax Credits and Child Benefit (Miscellaneous Amendments) Regulations 2021, regulations 1 and 2(3)
+      href: https://www.legislation.gov.uk/uksi/2021/1286/regulation/2/made

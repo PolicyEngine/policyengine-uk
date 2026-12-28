@@ -55,7 +55,7 @@ class tax_credits_applicable_income(Variable):
     entity = BenUnit
     label = "Applicable income for Tax Credits"
     documentation = (
-        "The income the tax credit income test applies to: the current year "
+        "The income the tax credit income test applies to: the relevant "
         "income, or nil while the claimant or either joint claimant is "
         "entitled to a benefit prescribed for TCA 2002 s.7(2)."
     )
@@ -67,7 +67,7 @@ class tax_credits_applicable_income(Variable):
     )
 
     def formula(benunit, period, parameters):
-        income = benunit("tax_credits_current_year_income", period)
+        income = benunit("tax_credits_relevant_income", period)
         # TCA 2002 s.7(2) and SI 2002/2008 reg 4(1): no income test while "the
         # person, or either of the persons" claiming is entitled to Income
         # Support, income-based JSA or income-related ESA. That is the claimant's
