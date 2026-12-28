@@ -147,14 +147,20 @@ def hold_gains_fixed(branch, period):
             )
 
 
+def gives(branch, period, net_gift):
+    """Donors, by their net gift or by a gross amount entered in its place."""
+    gross_gift = branch.get_array("gift_aid_grossed_up", period)
+    return (net_gift > 0) | (False if gross_gift is None else gross_gift > 0)
+
+
 def compared_gift_aid_charge(branch, period, donors, weighed=True):
     """The charge on ``donors`` in a comparison's own branch.
 
     Only the charge on the people in ``weighed`` can change the choice, so it is
     nil for others. The branch holds the tax already, so most donors cost no more
     than a look at whether it covers the gift. Where the charge is supplied, or a
-    reform switches it off or replaces its formula, read the variable for donors'
-    households. A supplied gross gift can belong to somebody else in such a home.
+    reform switches it off or changes it in any way, read the variable for donors'
+    households.
     """
     person = branch.populations["person"]
     if not donors.any():
@@ -165,6 +171,9 @@ def compared_gift_aid_charge(branch, period, donors, weighed=True):
     if (
         branch.get_array("gift_aid_charge", period) is None
         and not _abolished(branch, "gift_aid_charge", period)
+        # Core sets the first for a variable that a reform updates.
+        and variable.baseline_variable is None
+        and variable.defined_for is None
         and formula is not None
         and "donors" in signature(formula).parameters
     ):
@@ -207,7 +216,7 @@ def with_route(
         name += "_"
     branch = simulation.get_branch(name)
     try:
-        donors = households.take(inputs["gift_aid"]) > 0
+        donors = gives(branch, period, households.take(inputs["gift_aid"]))
         if donors.any():
             hold_gains_fixed(branch, period)
         compare_route(
