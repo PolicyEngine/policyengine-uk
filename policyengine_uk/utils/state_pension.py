@@ -131,12 +131,13 @@ def record_split_omissions(person, situation, builder, *, extra_names=()):
         builder,
         (FLAT_SHARE, ADDON_WEEKLY_BASE, SEPTEMBER_STATUS, *week_inputs, *extra_names),
     )
-    if "benunit_rent" in builder.input_buffer:
+    family_inputs = ("benunit_rent", "benunit_is_rent_liable")
+    if any(name in builder.input_buffer for name in family_inputs):
         _record_omissions(
             person.simulation.populations["benunit"],
             situation.get("benunits", {}),
             builder,
-            ("benunit_rent",),
+            family_inputs,
         )
 
 
@@ -149,22 +150,33 @@ def _record_omissions(population, entities, builder, names):
     for name in names:
         if name not in builder.input_buffer:
             continue
+        # Which rows of the whole array each period's inputs set. A situation's
+        # entry is repeated in every cell of the axes, and Core sets an axis
+        # from its index onwards, one row in each cell. An index counted from
+        # the end can so leave out the first cells.
+        supplied = {}
+        cell = len(entities)
+
+        def mark(period_text, first):
+            rows = supplied.setdefault(
+                period_text, np.zeros(population.count, dtype=bool)
+            )
+            rows[first::cell] = True
+
         # Core reads every way of writing a period as the same one, so
         # month:2024-01:12 adds to the amounts others gave for 2024.
-        supplied = {}
         for row, inputs in enumerate(entities.values()):
             values = inputs.get(name, {})
             if not isinstance(values, dict):
                 values = {builder.default_period: values}
             for when, value in values.items():
                 if value is not None:
-                    key = str(period_(when))
-                    supplied.setdefault(key, set()).add(row)
+                    mark(str(period_(when)), row)
         for group in builder.axes:
             for axis in group:
                 if axis["name"] == name:
                     when = str(period_(axis.get("period") or builder.default_period))
-                    supplied.setdefault(when, set()).add(axis.get("index") or 0)
+                    mark(when, axis.get("index", 0))
 
         # Core's finalize_variables_init sorts the buffered periods with
         # key_period_size: by unit, then by the size as text.
@@ -181,12 +193,8 @@ def _record_omissions(population, entities, builder, names):
             # expanded IDs can collide, for example p in cell 10 and p1 in
             # cell 0.
             for when, rows in _stored_rows(holder, periods, supplied).items():
-                if len(rows) < len(entities):
-                    missing = np.ones(len(entities), dtype=bool)
-                    missing[list(rows)] = False
-                    omitted["default", when] = np.tile(
-                        missing, population.count // len(entities)
-                    )
+                if not rows.all():
+                    omitted["default", when] = ~rows
         if omitted:
             holder._split_omissions = omitted
             if name == SEPTEMBER_STATUS:
@@ -205,7 +213,8 @@ def _stored_rows(holder, periods, supplied):
     stores = {}
     for when in periods:
         rows = supplied[str(when)]
-        if when.unit == "year":
+        # A reform can make an input permanent. Core then keeps one array.
+        if when.unit in ("year", "eternity"):
             stores[holder._storage_period(when)] = rows
             continue
         # set_input_dispatch_by_period fills only empty years and
@@ -307,6 +316,7 @@ def split_amount_rows(person, name, period, value):
     if value is None:
         return np.zeros(person.count, dtype=bool)
     holder = person.get_holder(name)
+    period = holder._storage_period(period)
     omitted = getattr(holder, "_split_omissions", None)
     if omitted:
         # Use the same store as supplied_input. A cache on the child does
