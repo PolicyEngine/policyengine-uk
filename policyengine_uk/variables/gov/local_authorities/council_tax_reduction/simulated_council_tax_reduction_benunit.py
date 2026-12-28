@@ -4,6 +4,9 @@ from policyengine_uk.utils.part_2_capital import (
     part_2_capital_total,
     pension_credit_supplies_capital,
 )
+from policyengine_uk.variables.gov.local_authorities.council_tax_reduction._suspended_floor import (
+    add_suspended_floor_months,
+)
 from policyengine_uk.variables.gov.local_authorities.council_tax_reduction.config import (
     is_england_pensioner_scheme,
     is_newham_working_age,
@@ -159,6 +162,15 @@ class simulated_council_tax_reduction_benunit(Variable):
             * would_claim
             * capital_eligible
             * preliminary_award
+        )
+        national_ctr = add_suspended_floor_months(
+            benunit,
+            period,
+            parameters,
+            national_ctr,
+            liability * max_support - non_dep_deductions,
+            withdrawal_rate,
+            wales,
         )
         local_ctr = add(benunit, period, LOCAL_COUNCIL_TAX_REDUCTION_VARIABLES)
         award = national_ctr + local_ctr

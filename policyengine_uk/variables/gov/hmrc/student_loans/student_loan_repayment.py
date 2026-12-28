@@ -1,5 +1,5 @@
 from policyengine_uk.model_api import *
-from policyengine_uk.utils.student_loans import student_loan_income
+from policyengine_uk.utils.student_loans import payroll_repayment, student_loan_income
 from policyengine_uk.variables.gov.hmrc.student_loans.student_loan_plan import (
     StudentLoanPlan,
 )
@@ -13,23 +13,48 @@ class student_loan_repayment(Variable):
         "Annual student loan repayment calculated from income and plan type. "
         "Repayments are 9% of income above threshold for Plans 1/2/4/5, "
         "and 6% for Postgraduate loans, capped by the outstanding balance "
-        "when that balance is available. Plan 5 borrowers repay nothing "
-        "before 6 April 2026 (SI 2009/470 reg. 15(2BA) and (2BB)), so the "
-        "formula charges them nil for 2025-26 and earlier years. Payroll "
-        "Giving donations do not reduce repayments, as under PAYE (regs. 41 "
-        "and 44). Self Assessment takes total income after the donation "
-        "(reg. 29(4)). The model does not know who repays that way, so for "
-        "those borrowers it can overstate the repayment by up to the "
-        "repayment rate times the donation."
+        "when that balance is available. Nothing is due on a Plan 2 loan before "
+        "6 April 2016, on a postgraduate loan before 6 April 2019 (SI 2009/470 "
+        "reg. 15(2C) as it stood in 2015 and 2018) or on a Plan 5 loan before "
+        "6 April 2026 (reg. 15(2BA) and (2BB)), so the formula charges nil for "
+        "the years before. Nor is anything due on a Plan 2 loan in a tax year for "
+        "which in_plan_2_course_period is answered yes (reg. 15(2)): only "
+        "deductions that are entered count then. "
+        "A borrower who doesn't file a tax return repays through payroll: on "
+        "Class 1 earnings alone, in twelve equal months, with each month's "
+        "deduction cut to a whole pound (regs. 41 and 44). Pensions, savings, "
+        "dividends and rent don't count. A tax return works out a figure on the "
+        "year's total income, pay included (reg. 29(4)), less pension "
+        "contributions that get tax relief. The borrower pays what that figure is "
+        "above the payroll deductions (reg. 31(1)(b)). Where those are more they "
+        "stand, because only a borrower whose earnings for the year are within the "
+        "threshold can have them back (reg. 20(4)). So the year's repayment is the "
+        "larger of the two. Nothing is taken from the pay of an off-payroll worker "
+        "with a deemed employer, so theirs is the return's figure alone. Where "
+        "student_loan_payroll_deductions is entered, that is what payroll took. On "
+        "a return, unearned income (interest, dividends, rent, "
+        "miscellaneous income and contribution-based Jobseeker's Allowance) "
+        "counts only where it is over £2,000 in the year, and then all of it "
+        "does. Incapacity Benefit and Employment and Support Allowance never "
+        "count. student_loan_repaid_through_tax_return says whom the model takes "
+        "to file; enter files_tax_return for anyone else who does."
     )
     definition_period = YEAR
     unit = GBP
+    reference = [
+        "https://www.legislation.gov.uk/uksi/2009/470/regulation/15",
+        "https://www.legislation.gov.uk/uksi/2009/470/regulation/20",
+        "https://www.legislation.gov.uk/uksi/2009/470/regulation/29",
+        "https://www.legislation.gov.uk/uksi/2009/470/regulation/31",
+        "https://www.legislation.gov.uk/uksi/2009/470/regulation/44",
+        "https://www.gov.uk/hmrc-internal-manuals/employment-status-manual/esm10019",
+    ]
 
     def formula(person, period, parameters):
         plan = person("student_loan_plan", period)
-        # Net income before Payroll Giving, less benefits in kind (SI 2009/470
-        # regs. 29(4)(e), 41).
-        income = student_loan_income(person, period)
+        # Total income for a borrower who files a tax return, and Class 1
+        # earnings for any other (SI 2009/470 regs. 29(4) and 41).
+        income = student_loan_income(person, period, parameters)
         balance = max_(0, person("student_loan_balance", period))
         p = parameters(period).gov.hmrc.student_loans
 
@@ -53,10 +78,51 @@ class student_loan_repayment(Variable):
         )
 
         rate = person("student_loan_repayment_rate", period)
-        uncapped_repayment = rate * max_(0, income - threshold)
-        # SI 2009/470 reg. 15(2BA) and (2BB): no Plan 5 repayment is due on or
-        # before 5 April 2026.
-        repayment_due = (plan != StudentLoanPlan.PLAN_5) | p.repayments_due.plan_5
+        # The deemed employer of an off-payroll worker (ITEPA 2003 Part 2 Chapter
+        # 10) takes no deductions.
+        chapter = person("owned_company_intermediary_earnings_chapter", period)
+        has_deemed_employer = chapter == chapter.possible_values.CHAPTER_10
+        on_p60 = person("student_loan_payroll_deductions", period)
+        # SI 2009/470 reg. 15(2): nothing is due before the 6 April after the
+        # borrower completes or leaves the course.
+        on_course = (plan == StudentLoanPlan.PLAN_2) & (
+            person("in_plan_2_course_period", period) == 1
+        )
+        through_payroll = select(
+            [
+                plan == StudentLoanPlan.NONE,
+                on_p60 >= 0,
+                has_deemed_employer | on_course,
+            ],
+            [0, on_p60, 0],
+            default=payroll_repayment(
+                rate, person("ni_class_1_income", period), threshold
+            ),
+        )
+        # A return adds what its figure is above the payroll deductions (reg.
+        # 31(1)(b)). Deductions that are more than its figure stand: they are paid
+        # back only where the year's earnings are within the threshold (reg.
+        # 20(4)), and equal months take nothing from those.
+        uncapped_repayment = where(
+            person("student_loan_repaid_through_tax_return", period) & ~on_course,
+            max_(rate * max_(0, income - threshold), through_payroll),
+            through_payroll,
+        )
+        # SI 2009/470 reg. 15: no repayment is due before 6 April 2016 on Plan 2,
+        # 2019 on a postgraduate loan ((2C) as it stood) and 2026 on Plan 5 ((2BA)).
+        repayment_due = select(
+            [
+                plan == StudentLoanPlan.PLAN_2,
+                plan == StudentLoanPlan.PLAN_5,
+                plan == StudentLoanPlan.POSTGRADUATE,
+            ],
+            [
+                p.repayments_due.plan_2,
+                p.repayments_due.plan_5,
+                p.repayments_due.postgraduate,
+            ],
+            default=True,
+        )
         uncapped_repayment = where(repayment_due, uncapped_repayment, 0)
         return where(balance > 0, min_(uncapped_repayment, balance), uncapped_repayment)
 

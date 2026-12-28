@@ -6,6 +6,13 @@ the minimum income floor of the Universal Credit Regulations 2013 reg. 62
 apply to claimants.
 """
 
+import numpy as np
+
+from policyengine_uk.utils.supplied_inputs import (
+    supplied_input,
+    supplied_input_periods,
+)
+
 
 def claimants(person, period):
     """The single claimant or the joint claimants.
@@ -31,4 +38,52 @@ def other_member_of_single_claim(person, period):
     """
     return person("uc_is_ineligible_partner", period) & person.benunit(
         "uc_member_of_couple_claims_as_single_person", period
+    )
+
+
+def has_claimant_with_lcwra(benunit, period):
+    """Whether a claimant has limited capability for work and work-related
+    activity. Reg. 27(1) counts only claimants, and reg. 27(4)(a) gives joint
+    claimants one element."""
+    person = benunit.members
+    claimant = person(
+        "is_uc_assessed_claimant", period
+    ) & ~other_member_of_single_claim(person, period)
+    return benunit.any(claimant & person("uc_limited_capability_for_WRA", period))
+
+
+def may_be_carer_after_pregnancy(person, period, parameters):
+    """A member of a couple with a child whose pregnancy was entered for an earlier
+    year, while nothing says who the responsible carer is now.
+
+    The exemption for the pregnancy (reg. 89(1)(c)) has ended. But if the couple
+    nominated her, she has no floor, or a lower one, as the carer of the child
+    (Welfare Reform Act 2012 ss. 19 to 21, regs. 62 and 88). Without
+    `uc_is_responsible_carer`, two couples with different awards have the same
+    entries. Until it is entered she stays exempt. An answer for this year in the
+    pregnancy input itself counts too.
+    """
+    nobody = np.zeros(person.count, dtype=bool)
+    pregnancy = "uc_is_in_pregnancy_or_post_confinement_period"
+    year = period.start.year
+    entered = [
+        source
+        for source in supplied_input_periods(person, pregnancy)
+        if source.start.year <= year
+    ]
+    if not entered or entered[-1].start.year == year:
+        return nobody
+    if supplied_input(person, "uc_is_responsible_carer", period) is not None:
+        return nobody
+    # A nomination changes nothing once the youngest child has reached this age.
+    limit = parameters(
+        period
+    ).gov.dwp.universal_credit.work_requirements.responsible_carer
+    child = person.benunit("uc_youngest_child_age", period)
+    claimant = claimants(person, period)
+    return (
+        supplied_input(person, pregnancy, entered[-1]).astype(bool)
+        & claimant
+        & (person.benunit.sum(claimant) == 2)
+        & (child < limit.expected_hours.child_age_limit)
     )
