@@ -3911,6 +3911,10 @@ and the start date were read in the law.
 | `harbour_authorities.safe_working_class_a_over_50000` | The harbour authority | rate | input: gross tonnes above 50,000 tonnes of each class A ship, added over its entries surcharged for no safe working declaration | UK | 2026-12-01 | SI 2026/1160 Sch 2 para 2; in force 1 December 2026 |
 | `harbour_authorities.safe_working_class_b_to_50000` | The harbour authority | rate | input: gross tonnes up to 50,000 tonnes of each class B ship, added over its entries surcharged for no safe working declaration | UK | 2026-12-01 | SI 2026/1160 Sch 2 para 2; in force 1 December 2026 |
 | `harbour_authorities.safe_working_class_b_over_50000` | The harbour authority | rate | input: gross tonnes above 50,000 tonnes of each class B ship, added over its entries surcharged for no safe working declaration | UK | 2026-12-01 | SI 2026/1160 Sch 2 para 2; in force 1 December 2026 |
+| `dvla.untaxed_vehicle_clamp_release` | Driver and Vehicle Licensing Agency | flat | input: untaxed vehicles released from a wheel clamp | UK | 2008-10-01 | SI 2008/2266 reg 11(a), amending SI 1997/2439 Sch 1; in force 1 October 2008 |
+| `dvla.untaxed_vehicle_removal_within_24_hours` | Driver and Vehicle Licensing Agency | flat | input: untaxed vehicles removed and collected within 24 hours | UK | 2008-10-01 | SI 2008/2266 reg 11(a), amending SI 1997/2439 Sch 1; in force 1 October 2008 |
+| `dvla.untaxed_vehicle_removal_after_24_hours` | Driver and Vehicle Licensing Agency | flat | input: untaxed vehicles removed and collected after 24 hours | UK | 2008-10-01 | SI 2008/2266 reg 11(a), amending SI 1997/2439 Sch 1; in force 1 October 2008 |
+| `dvla.untaxed_vehicle_storage` | Driver and Vehicle Licensing Agency | flat | input: days (24-hour periods, part periods counted) removed untaxed vehicles were stored | UK | 2008-10-01 | SI 2008/2266 reg 11(a), amending SI 1997/2439 Sch 1; in force 1 October 2008 |
 
 ### Changes made by 2026 instruments
 
@@ -4043,9 +4047,9 @@ supply it in one of the seven inputs under
 - **Second check, not coded within built items**: the P11D(b) late return penalty (the
   provision was not read; employment-related securities late returns are rows of the
   seventh check); Pillar Two
-  penalties after six months; the Pensions Regulator's escalating daily penalty; DVLA
-  clamp, impound and storage fees (the regulations on legislation.gov.uk are shown
-  only as made, with lower sums); the charge certificate stage of London LEZ and Scottish
+  penalties after six months; the Pensions Regulator's escalating daily penalty; the
+  DVLA's £50 charge for disposing of a vehicle, seen only as made in 1997 (its clamp, removal and
+  storage charges are rows of 28 December); the charge certificate stage of London LEZ and Scottish
   LEZ penalties; the 2007 street works sums before 5 January 2026.
 - **Second check, documented only**: Civil Nuclear Constabulary charges are agreed
   for each nuclear operator, so they are an amount for the firm to supply; no row
