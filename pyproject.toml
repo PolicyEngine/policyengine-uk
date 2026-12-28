@@ -129,3 +129,9 @@ extend-exclude = [
 [tool.ruff.lint]
 select = ["E", "F"]
 ignore = ["E402", "E501", "E712", "E713", "E721", "E722", "E741", "F401", "F402", "F403", "F405", "F541", "F811", "F821", "F841"]
+# Firm is a root entity, which needs policyengine-core#786 (branch
+# root-populations). No release has it yet. This pins #786 at 21a3258c, which
+# has core 3.59.0 merged in. Before this merges, drop this source and raise the
+# floor above to the core release that includes #786.
+[tool.uv.sources]
+policyengine-core = { git = "https://github.com/PolicyEngine/policyengine-core", rev = "21a3258c95c3d9ad9cf5e75363d2b6a2faae8014" }
