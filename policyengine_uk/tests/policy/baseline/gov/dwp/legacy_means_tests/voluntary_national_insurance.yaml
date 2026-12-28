@@ -533,3 +533,62 @@
     savings_credit: 0
     housing_benefit_assessable_capital: 16000
     council_tax_reduction_assessable_capital: 16000
+
+- name: Class 3 on either side of supplied NI leaves only the balance deductible
+  # Deduct at most £150 from £8,000, excluding voluntary contributions first.
+  period: 2025
+  absolute_error_margin: 0.01
+  input:
+    age: [40, 40, 40]
+    private_pension_income: [8000, 8000, 8000]
+    national_insurance: [150, 150, 150]
+    ni_class_3: [149.99, 150, 150.01]
+    would_claim_uc: [false, false, false]
+  output:
+    housing_benefit_applicable_income: [7999.99, 8000, 8000]
+    income_support_applicable_income: [7999.99, 8000, 8000]
+
+- name: A shared home with only a family savings report after Savings Credit ends
+  # £11,500 plus £1,040 tariff income. The parent's £20,000 exceeds £16,000.
+  period: 2023
+  absolute_error_margin: 0.01
+  input:
+    people:
+      tenant: {age: 82, state_pension: 11500, ni_class_3: 907.40, is_household_head: true}
+      child: {age: 45, is_household_head: false}
+    benunits:
+      older: {members: [tenant], benunit_reported_capital: 20000, would_claim_pc: true, would_claim_uc: false, claims_all_entitled_benefits: true}
+      younger: {members: [child], benunit_reported_capital: 0, would_claim_uc: true}
+    households:
+      home: {members: [tenant, child], country: ENGLAND, region: NORTH_WEST, tenure_type: RENT_FROM_COUNCIL, rent: 12000, council_tax: 2000}
+  output:
+    benunits:
+      older:
+        pension_credit: 0
+        housing_benefit_applicable_income: 12540
+        housing_benefit_assessable_capital: 20000
+        council_tax_reduction_assessable_capital: 20000
+        housing_benefit: 0
+        simulated_council_tax_reduction_benunit: 0
+
+- name: Welsh independent assessments after Savings Credit ends include the capital limit
+  # £14,100 less £306 tax plus 12 x £52 at or below the limit.
+  # Rent less 65% and bill less 20% of (£14,418 - £244.40 x 52).
+  period: 2025
+  absolute_error_margin: 0.01
+  input:
+    age: [80, 80, 80]
+    state_pension: [14100, 14100, 14100]
+    ni_class_3: [907.40, 907.40, 907.40]
+    benunit_reported_capital: [15999.99, 16000, 16000.01]
+    would_claim_pc: [true, true, true]
+    would_claim_uc: [false, false, false]
+    claims_all_entitled_benefits: [true, true, true]
+    country: [WALES, WALES, WALES]
+    region: [WALES, WALES, WALES]
+    tenure_type: [RENT_FROM_COUNCIL, RENT_FROM_COUNCIL, RENT_FROM_COUNCIL]
+    rent: [7800, 7800, 7800]
+    council_tax: [2000, 2000, 2000]
+  output:
+    housing_benefit: [6689.02, 6689.02, 0]
+    simulated_council_tax_reduction_benunit: [1658.16, 1658.16, 0]

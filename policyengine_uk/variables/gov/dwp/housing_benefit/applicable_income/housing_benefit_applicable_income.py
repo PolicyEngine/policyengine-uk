@@ -204,7 +204,11 @@ def hb_income_before_deductions(benunit, period, parameters):
         miscellaneous_disregard,
         pension_age,
     )
-    tax = exact_amount(income_tax) + add_exactly(["national_insurance"])
+    # Exclude voluntary Class 3 for each claimant or partner before summing.
+    national_insurance = benunit.sum(
+        legacy_national_insurance(person, period, exact=True) * members
+    )
+    tax = exact_amount(income_tax) + national_insurance
     increased_income_reduced_by_tax_and_pensions = (
         increased_income - tax - pension_contributions
     )
