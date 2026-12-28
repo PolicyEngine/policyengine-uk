@@ -19,6 +19,7 @@ stops:
   - best_start_expected_babies
   - best_start_foods_pregnancy_paid_weeks
   - best_start_pregnancy_weeks
+  - coronavirus_critical_worker_extra_income
   - esa_contrib_assessed_assessment_phase_weeks
   - esa_contrib_assessed_support_group_weeks
   - esa_contrib_assessed_weekly_pension
@@ -197,10 +198,12 @@ carries:
     - is_council_tax_reduction_applicant
     - is_disabled_for_benefits
     - is_engaged_in_owned_company_trade
+    - is_entitled_to_guardians_allowance
     - is_excluded_from_benefits_under_leaving_care_act
     - is_foster_parent
     - is_full_year_category_a_director
     - is_in_approved_training
+    - is_in_contracted_out_pension_scheme
     - is_in_full_time_education
     - is_in_full_time_education_for_carers_allowance
     - is_looked_after_by_local_authority
@@ -297,6 +300,7 @@ carries:
     - trading_allowance_claim_status
     - travel_grant_receives_means_tested_nhs_bursary
     - uc_is_student_with_no_work_related_requirements
+    - uc_non_dependant_first_treated_by
     - uc_receives_new_claimant_health_element
     - unit_and_investment_trusts
     - uses_energy_prepayment_meter
@@ -398,6 +402,7 @@ carries:
     - gas_consumption
     - gas_consumption_kwh
     - gift_aid
+    - guardians_allowance_full_rate_child_weeks
     - hand_rolling_tobacco_grams_per_week
     - health_consumption
     - healthy_start_vouchers

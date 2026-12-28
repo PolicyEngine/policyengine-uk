@@ -13,8 +13,8 @@ def housing_benefit_award(person, period, parameters, benefit):
     if benefit == "incapacity_benefit":
         # Only the long-term benefit counts (Sch 3 para 13(1)(a)(i)). The amount
         # doesn't show which one is paid, so the person has to be entered as
-        # long term. That entry also covers the short-term exception of para
-        # 13(7) for people who are terminally ill.
+        # long term. Para 13(7) also counts the short-term benefit of someone who
+        # is terminally ill. The model has no input for that.
         paid = paid & (person("incapacity_benefit_long_term", period) == 1)
     return paid
 
