@@ -198,6 +198,7 @@ carries:
     - meals_included_in_rent
     - meets_northern_ireland_benefit_cap_payment_continuing_claimant_condition
     - meets_sanctuary_scheme_exemption
+    - meets_wtc_schedule_1
     - mortgage_debt
     - net_financial_wealth
     - ni_epg_full_rate_applies
