@@ -271,6 +271,10 @@ BEREAVEMENT_SPLIT_INPUTS = frozenset(
 # 2023-24 Cost of Living Payment, so an entry for another year says nothing about it
 # (#3746). Projection drops these inputs. Simulation._is_one_year_input keeps the
 # earlier UC pregnancy behaviour for 2020-21 and 2021-22.
+# The PIP descriptors and activity points carry forward by their own rule
+# (utils/pip.py), which reads what was entered for each year and would take a
+# copy in a later year for a new assessment (#1069). So a descriptor itself is
+# held for its own year only, and the points and the award go on from it.
 ONE_YEAR_FACTS = frozenset(
     {
         "best_start_expected_babies",
@@ -279,6 +283,18 @@ ONE_YEAR_FACTS = frozenset(
         "housing_benefit_protected_social_rent",
         "lifetime_isa_withdrawals",
         "lifetime_isa_withdrawals_towards_first_home",
+        "pip_dl_communicating_verbally",
+        "pip_dl_dressing_and_undressing",
+        "pip_dl_engaging_with_people",
+        "pip_dl_making_budgeting_decisions",
+        "pip_dl_managing_therapy",
+        "pip_dl_managing_toilet_needs",
+        "pip_dl_preparing_food",
+        "pip_dl_reading_and_understanding",
+        "pip_dl_taking_nutrition",
+        "pip_dl_washing_and_bathing",
+        "pip_m_moving_around",
+        "pip_m_planning_and_following_journeys",
         "smi_esa_assessment_phase",
         "support_for_mortgage_interest_insurance_payments",
         "support_for_mortgage_interest_months_on_benefit",
@@ -303,6 +319,8 @@ YEAR_SPECIFIC_INPUTS = ONE_YEAR_FACTS | frozenset(
         "housing_benefit_unused_bedrooms",
         "in_plan_2_course_period",
         "ni_pip_supplementary_payment_weeks",
+        "pip_dl_activity_points",
+        "pip_m_activity_points",
         "statutory_maternity_pay_earnings_related_weeks",
         "statutory_maternity_pay_later_weeks",
         "statutory_maternity_pay_qualifying_year",
