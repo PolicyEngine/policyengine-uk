@@ -15,4 +15,4 @@ class adult_dependants_grant_household_income(Variable):
     set_input = set_input_dispatch_by_period
 
     def formula(person, period, parameters):
-        return person("student_support_dependants_income", period)
+        return person("adult_dependants_grant_dependants_income", period)

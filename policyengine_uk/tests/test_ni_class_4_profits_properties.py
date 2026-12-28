@@ -198,11 +198,11 @@ def reference_losses(years, supplied=None):
 
 def statutory_class_4(profits, class_4):
     """s. 15(3) SSCBA 1992 in exact arithmetic."""
-    lpl = exact(class_4.thresholds.lower_profits_limit)
-    upl = exact(class_4.thresholds.upper_profits_limit)
-    return exact(class_4.rates.main) * min(max(profits - lpl, 0), upl - lpl) + exact(
-        class_4.rates.additional
-    ) * max(profits - upl, 0)
+    lpl = exact(class_4.contribution_scale.components[1].threshold)
+    upl = exact(class_4.contribution_scale.components[2].threshold)
+    return exact(class_4.contribution_scale.components[1].rate) * min(
+        max(profits - lpl, 0), upl - lpl
+    ) + exact(class_4.contribution_scale.components[2].rate) * max(profits - upl, 0)
 
 
 def tolerance(*amounts):

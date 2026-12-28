@@ -15,8 +15,12 @@ class adult_dependants_grant(Variable):
     definition_period = YEAR
     quantity_type = FLOW
     unit = GBP
-    reference = "https://www.legislation.gov.uk/uksi/2011/1986/regulation/47"
     defined_for = "adult_dependants_grant_eligible"
+    reference = (
+        "https://www.legislation.gov.uk/uksi/2011/1986/regulation/47/2026-08-01",
+        "https://www.legislation.gov.uk/uksi/2011/1986/regulation/103/2026-08-01",
+        "https://www.legislation.gov.uk/uksi/2011/1986/schedule/4/2026-08-01",
+    )
 
     def formula(person, period, parameters):
         # Reg 103(a): the contribution reduces this grant first.
