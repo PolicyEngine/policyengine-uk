@@ -1,0 +1,43 @@
+from policyengine_uk.model_api import *
+from policyengine_uk.utils.uc_work_related_requirements import claimants
+
+
+class targeted_childcare_eligible_child(Variable):
+    value_type = bool
+    entity = Person
+    label = "Targeted childcare eligibility before the birthday term test"
+    documentation = (
+        "Family means-tested eligibility, or a route of the child's own: "
+        "Disability Living Allowance, an education, health and care plan, or "
+        "care: a local authority in England or Wales looks after the child, or "
+        "did until one of the three orders in child_left_care_status. The award "
+        "applies age, term and participation rules separately."
+    )
+    definition_period = YEAR
+    reference = "https://www.legislation.gov.uk/uksi/2014/2147/regulation/1"
+
+    def formula(person, period, parameters):
+        family = person.benunit("targeted_childcare_entitlement_eligible", period)
+        country = person.household("country", period)
+        status = person("child_left_care_status", period)
+        adopter = claimants(person, period) & person(
+            "uc_is_adopter_in_first_year", period
+        )
+        # A child whom a local authority places for adoption stays looked after
+        # until the order (Adoption and Children Act 2002 s. 18(3)). Where no child
+        # is marked as placed, a first-year adopter's young children are assumed
+        # to have been in care.
+        placed = person("is_placed_for_adoption", period)
+        assumed = (person("age", period) < 4) & (
+            placed | (person.benunit.any(adopter) & ~person.benunit.any(placed))
+        )
+        care = (status == status.possible_values.YES) | (
+            (status == status.possible_values.UNKNOWN)
+            & (assumed | person("is_looked_after_child", period))
+        )
+        own_route = (
+            care
+            | (person("dla", period) > 0)
+            | person("has_education_health_and_care_plan", period)
+        )
+        return family | ((country == country.possible_values.ENGLAND) & own_route)
