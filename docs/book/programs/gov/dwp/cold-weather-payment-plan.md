@@ -63,17 +63,14 @@ Gainful self-employment is tested separately. Neither restriction applies when
 the award includes a disabled child amount.
 
 A couple's income-related Employment and Support Allowance counts the group of
-the member whose award it is. The model takes that to be the member who reports
-it (`esa_income_reported`). Where both report one, or neither does because the
-award was entered for the family (`esa_income`), it is the one who can be the
-claimant. That member is under pensionable age, doesn't work beyond the
-permitted limits, and has a partner who works less than 24 hours a week or is a
-carer (`is_carer_for_benefits`), whose hours don't count. If that leaves both
-members, or neither, the group of either counts where both report an award. An
-award entered for the family then goes to the head of the benefit unit, or else
-the elder. A member whose own award has ended (`esa_income_report_closed`) comes
-after one whose award hasn't. The model doesn't use contributory Employment and
-Support Allowance (`esa_contrib`) to decide whose an entered award is.
+the member who receives the award. The same payee rule applies here as for
+other benefits. It first looks for members below pensionable age who meet the
+claimant's work limits and whose partner works under 24 hours a week or is a
+carer. If neither qualifies, it still prefers someone below pensionable age.
+Among the remaining members, reports of the award take priority. If both
+report it, the payment disregards a closed report when the other is open.
+If neither reports it, the award goes to the head or else the elder.
+Contributory ESA does not determine who receives an entered family award.
 
 With no support group entered (`esa_includes_support_component`), the model puts
 the person who has the award in it. It can't do that where the family's award is
@@ -235,12 +232,6 @@ It pays one flat amount a year (£62.00 from April 2026) whatever the weather,
 and the model has it as `winter_heating_payment`. Pension Age Winter Heating
 Payment, which replaced Winter Fuel Payment there, is separate
 (`pension_age_winter_heating_payment`).
-
-The 2021-22 cutoff applies only to Cold Weather Payment. In later Scottish
-winters, who holds an income-related Employment and Support Allowance award
-entered for a couple can still affect other results. For example, an award
-without a support component can change which partner the model treats as
-having limited capability for work-related activity under Universal Credit.
 
 ## References
 

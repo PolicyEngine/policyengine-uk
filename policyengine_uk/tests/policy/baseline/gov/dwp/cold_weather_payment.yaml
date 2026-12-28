@@ -669,3 +669,29 @@
       h3: {members: [trader, c], region: NORTH_EAST}
   output:
     cold_weather_payment: [25, 0, 0]
+
+- name: Case 39, an entered ESA award follows the shared payee at the permitted work limit.
+  # The head's former report has ended but neither member reports the entered
+  # award. At 15 hours the head can claim through £195.50 a week (ESA Regs
+  # 2008 reg 45(4)). Above it the partner receives ESA without a component.
+  period: 2025
+  absolute_error_margin: 0.01
+  input:
+    people:
+      head0: {age: 45, is_claimant_or_partner: true, is_benunit_head: true, weekly_hours: 15, esa_exempt_work_earnings: 195.49, esa_income_report_closed: true, esa_includes_support_component: true}
+      partner0: {age: 42, is_claimant_or_partner: true, is_benunit_head: false, weekly_hours: 0, esa_exempt_work_earnings: 0, esa_income_report_closed: false, esa_includes_support_component: false}
+      head1: {age: 45, is_claimant_or_partner: true, is_benunit_head: true, weekly_hours: 15, esa_exempt_work_earnings: 195.50, esa_income_report_closed: true, esa_includes_support_component: true}
+      partner1: {age: 42, is_claimant_or_partner: true, is_benunit_head: false, weekly_hours: 0, esa_exempt_work_earnings: 0, esa_income_report_closed: false, esa_includes_support_component: false}
+      head2: {age: 45, is_claimant_or_partner: true, is_benunit_head: true, weekly_hours: 15, esa_exempt_work_earnings: 195.51, esa_income_report_closed: true, esa_includes_support_component: true}
+      partner2: {age: 42, is_claimant_or_partner: true, is_benunit_head: false, weekly_hours: 0, esa_exempt_work_earnings: 0, esa_income_report_closed: false, esa_includes_support_component: false}
+    benunits:
+      couple0: {members: [head0, partner0], esa_income: 4_000, would_claim_uc: false}
+      couple1: {members: [head1, partner1], esa_income: 4_000, would_claim_uc: false}
+      couple2: {members: [head2, partner2], esa_income: 4_000, would_claim_uc: false}
+    households:
+      home0: {members: [head0, partner0], region: NORTH_EAST}
+      home1: {members: [head1, partner1], region: NORTH_EAST}
+      home2: {members: [head2, partner2], region: NORTH_EAST}
+  output:
+    has_own_esa_award: [true, false, true, false, false, true]
+    cold_weather_payment: [25, 25, 0]

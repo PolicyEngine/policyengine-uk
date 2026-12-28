@@ -200,7 +200,8 @@ def expected_holder(ages, hours, carer, head):
         for i in (0, 1)
         if ages[i] < 66 and hours[i] < 16 and (hours[1 - i] < 24 or carer == 1 - i)
     ]
-    candidates = able or [0, 1]
+    # If work bars both, the shared ESA rule still prefers a working-age payee.
+    candidates = able or [i for i in (0, 1) if ages[i] < 66] or [0, 1]
     if head in candidates:
         return head
     return max(candidates, key=lambda i: ages[i])
@@ -210,7 +211,7 @@ def expected_holder(ages, hours, carer, head):
 @pytest.mark.parametrize(
     "region, payment", [("NORTH_EAST", 25), ("NORTHERN_IRELAND", 4.75)]
 )
-def test_an_entered_award_goes_to_the_member_who_can_claim_it(
+def test_entered_award_uses_the_shared_esa_payee_and_age_fallback(
     region, payment, components
 ):
     """Every couple has £4,000 entered and no report. The payment turns on the
