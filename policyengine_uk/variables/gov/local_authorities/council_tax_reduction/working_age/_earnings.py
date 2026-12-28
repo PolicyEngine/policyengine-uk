@@ -3,9 +3,13 @@ from policyengine_uk.variables.gov.dwp.housing_benefit.applicable_income._net_ea
     without_excluded_basic_income,
 )
 from policyengine_uk.utils.class_2 import class_2_liable
-from policyengine_uk.utils.legacy_means_test_tax import TAXED_BUT_NOT_COUNTED_BENEFITS
+from policyengine_uk.utils.legacy_means_test_tax import (
+    TAXED_BUT_NOT_COUNTED_BENEFITS,
+    tax_on_counted_income_from_withdrawn_allowance,
+)
 from policyengine_uk.utils.uc_income_tax import (
     earnings_tax_reductions,
+    tax_on_trade_from_withdrawn_allowance,
     uc_payroll_report,
 )
 from policyengine_uk.variables.gov.dwp.pension_credit.pension_credit_earnings_income_tax import (
@@ -259,13 +263,22 @@ def working_age_unearned_income_tax(person, period, parameters):
     pensions and benefits, shared pro rata with the taxable ones the schemes
     do not count (Carer's Allowance Supplement and the Scottish Carer
     Supplement). The tax on miscellaneous income, which the schemes count as
-    unearned income, is added (_pay_and_miscellaneous_tax).
+    unearned income, is added (_pay_and_miscellaneous_tax). earned_income_tax
+    leaves out the tax that a Gift Aid shortfall brings back. So the part on a
+    trade comes out of the tax on earnings here, and what the trade doesn't bear
+    is added as far as it falls on pensions and benefits.
     """
+    trade_tax = tax_on_trade_from_withdrawn_allowance(person, period, parameters)
+    earnings_tax = person("uc_income_tax_on_earnings", period) - trade_tax
+    withdrawn = min_(
+        tax_on_counted_income_from_withdrawn_allowance(person, period, parameters),
+        max_(0, person("gift_aid_charge", period) - trade_tax),
+    )
     other_non_savings_tax = max_(
         0,
         person("earned_income_tax", period)
         - earnings_tax_reductions(person, period, parameters)
-        - person("uc_income_tax_on_earnings", period),
+        - max_(0, earnings_tax),
     )
     base = add(
         person, period, ["taxable_pension_income", "taxable_social_security_income"]
@@ -278,4 +291,4 @@ def working_age_unearned_income_tax(person, period, parameters):
         where=base > 0,
     )
     _, _, miscellaneous_tax = _pay_and_miscellaneous_tax(person, period)
-    return other_non_savings_tax * counted_share + miscellaneous_tax
+    return other_non_savings_tax * counted_share + miscellaneous_tax + withdrawn
