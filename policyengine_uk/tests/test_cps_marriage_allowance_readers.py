@@ -508,6 +508,10 @@ REVIEWED_READERS = {
         # A branch output, the entitlement check and the cut the elector
         # makes. The cut is the masked transferable amount, zero for covered
         # spouses, capped at the allowance.
+        # Read in a branch and set again at the same value in a second one, so
+        # that only the rate limits differ. A CPS transfer is added to the
+        # allowances separately, the same way in both.
+        "low_earners_pension_payment.py": 1,
         "makes_marriage_allowance_election.py": 3,
         "marriage_tax_reforms.py": 1,
         # Whether a State Pension needed a tax return in 2015-16: the pensioner's
@@ -536,8 +540,10 @@ REVIEWED_READERS = {
         # for uncovered couples, and covered spouses have no transferable
         # amount to cut. The split reads its pooled aggregate separately.
         "makes_marriage_allowance_election.py": 4,
-        # Register and route the pooled aggregate to the shared reader.
-        "marriage_tax_reforms.py": 2,
+        # Register and route the pooled aggregate to the shared reader, and
+        # name the variable among those the expanded reform replaces only in
+        # its own years.
+        "marriage_tax_reforms.py": 3,
         # Both calculations read the aggregate through income_tax_base.
         "savings_allowance.py": 1,
         "tax_band.py": 3,

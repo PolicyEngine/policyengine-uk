@@ -258,8 +258,8 @@ BEREAVEMENT_SPLIT_INPUTS = frozenset(
 # payroll tax report is the tax on that year's wages, so a projected year, with
 # its own wages, uses the estimate too (#2108). A UC migration assessment
 # belongs to the year its first assessment period starts (#1912). The weeks of
-# a contributory ESA award are paid once, in the year they are entered for
-# (#3566).
+# a contributory ESA award are paid once, in the year they are entered for, and
+# the weekly pension that reduces it is the pension of that year (#3566).
 # The Child Maintenance Service assesses the facts behind a maintenance rate for
 # one year, so a later year needs all of its own (#669). The weeks of Northern
 # Ireland's PIP supplementary payment belong to the tax year they are entered for;
@@ -280,6 +280,7 @@ ONE_YEAR_FACTS = frozenset(
         "best_start_pregnancy_weeks",
         "esa_contrib_assessed_assessment_phase_weeks",
         "esa_contrib_assessed_support_group_weeks",
+        "esa_contrib_assessed_weekly_pension",
         "esa_contrib_assessed_work_related_group_weeks",
         "housing_benefit_protected_social_rent",
         "lifetime_isa_withdrawals",

@@ -18,11 +18,13 @@ CPS_RESTORED_STATUTORY_DEBIT = "cps_restored_statutory_debit"
 # Half a float32 step for values from £131,072 to £262,144.
 SOURCE_ALLOWANCE_ROUNDING = 2.0**-7
 CPS_SPLIT_ELECTION = "cps_elects_to_split_income"
+ALLOWANCES = "allowances"
+STATUTORY_MARRIAGE_ALLOWANCE = "marriage_allowance"
 STATUTORY_MARRIAGE_ALLOWANCE_VARIABLES = frozenset(
     {
         "is_marriage_allowance_spouse",
         "makes_marriage_allowance_election",
-        "marriage_allowance",
+        STATUTORY_MARRIAGE_ALLOWANCE,
         "marriage_allowance_appropriate_percentage",
         "marriage_allowance_if_income_conditions_met",
         "marriage_allowance_reduction_at_stake",
@@ -79,7 +81,7 @@ def supplied_tax_input(person, name, period):
 
 
 def _covered_supplied_allowances(person, period):
-    if supplied_tax_input(person, "allowances", period) is not None:
+    if supplied_tax_input(person, ALLOWANCES, period) is not None:
         return cps_full_transfer_mask(person, period)
     return None
 

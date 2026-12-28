@@ -5,7 +5,8 @@ user reports. To have the model work out the award instead, set
 `esa_contrib_use_assessed_award` to `true` and enter the facts below. The
 calculation only replaces the report for a complete year with the conditions
 met. A missing condition or an incomplete set of weeks leaves the report in
-place. No dataset supplies these facts.
+place. So do assessment weeks where the family claims Universal Credit. No
+dataset supplies these facts.
 
 | Input | Meaning | Default |
 | --- | --- | --- |
@@ -16,7 +17,8 @@ place. No dataset supplies these facts.
 | `esa_contrib_assessed_assessment_phase_weeks` | Whole weeks payable in the assessment phase. | `0` |
 | `esa_contrib_assessed_weekly_pension` | Weekly pension payments that can reduce the award. | Omitted (`-1`) |
 
-Enter weeks for each year separately. Enter 52 weeks in one phase or group,
+Enter weeks and the weekly pension for each year separately. An entry for an
+earlier year doesn't count. Enter 52 weeks in one phase or group,
 or 13 weeks of assessment followed by 39 in just one group. Extra weeks in
 that last phase are capped at 52 weeks overall. For example, 60 support weeks
 count as 52. Entering 40 weeks in each phase leaves the report unchanged.
@@ -30,7 +32,15 @@ is pension income, an assessment at age 24 or 25, or work-related activity
 from 2017 onwards. Without a report the calculation assumes a constant
 weekly pension, the age on 6 October and no protection.
 
-If the weekly pension is missing, the model assumes zero unless
+Where the family claims Universal Credit, a year with assessment weeks is left
+to the report, and so is a partner's award for that year. Universal Credit takes over the decision on limited capability only
+from the fourth monthly assessment period (SI 2013/376 regulation 28 and SI
+2013/381 regulation 35(9)(a)). The health elements, the work allowance and the
+exemption from the benefit cap then start part-way through the year, and the model
+works them out for whole years. `would_claim_uc` is `true` unless you change it.
+Set it to `false` for a family that doesn't claim, and the award is worked out.
+
+If the weekly pension is missing for the year, the model assumes zero unless
 `private_pension_income` exceeds £85 × 52. Above that limit it keeps the
 reported award. Enter zero explicitly if none of the pension counts.
 The report also stands if the person receives Widowed Parent's Allowance
@@ -73,23 +83,27 @@ still count the parent as unable to work.
 When disability payments stop in hospital, the model keeps the report for
 the support group and, before 2017, for every group. Housing Benefit lacks
 the support component and enhanced disability premium that would replace
-the disability premium for a support-group patient. Scotland's Council Tax
-Reduction includes one support component when either or both members
-of a Universal Credit claim have a calculated support award. For those
-weeks the enhanced disability premium applies once and the ordinary
-disability premium drops out (SSI 2021/249 Schedule 1 paragraphs 12, 14,
-18, 20 and 22).
+the disability premium for a support-group patient.
 
-Without Universal Credit the applicant's own award does the same. A single
+Council Tax Reduction for working-age people in Scotland and Wales adds one
+component to the applicable amount for the weeks in a group: £48.50 a week for the
+support group and £36.55 for the work-related group in 2025-26. The support group
+also brings the enhanced disability premium. An applicant with an award gets no
+disability premium, in the assessment phase either (SSI 2021/249 Schedule 1
+paragraphs 12, 14 and 18 to 24; WSI 2013/3029 Schedule 7 paragraphs 10, 12 and 18
+to 24). For a Scottish family on Universal Credit since 2022–23, either
+partner's group counts and the higher component applies. A Welsh family on
+Universal Credit has the Universal Credit maximum amount instead.
+
+A single
 tenant of 50 in Scotland with a disability premium has an applicable amount
 of £92.05 + £48.50 + £21.20 = £161.75 a week in 2025-26. The award of £140.55
 is below it, so £1,500 of council tax is reduced in full. Where only the
 applicant's partner has the award, a disability premium that is due stays and
 no component is added. If none is due, the component is added alone. A couple
 chooses who applies, so name the applicant with
-`is_council_tax_reduction_applicant` if it is known. The model has no
-work-related activity component for Scotland. In Merton, Newham and Kingston
-upon Thames, which do have one, a paid award's group decides the component.
+`is_council_tax_reduction_applicant` if it is known. In Merton, Newham and Kingston
+upon Thames a paid award's group decides the component.
 
 A positive calculated or reported payment excludes an otherwise qualifying
 young person for the year from Child Benefit and the child amounts of
@@ -131,7 +145,10 @@ own, which have not been checked, so enter a reported award there.
 The model doesn't test the contribution or capability conditions, and doesn't
 work out part weeks, sanctions, or the rules for hospital and prison. From April
 2017 it pays no work-related activity component, so it leaves out people who
-kept that component after 3 April 2017.
+kept that component after 3 April 2017. In 2017-18 the support component is £36.55
+a week for a claim from before 3 April 2017 and £36.20 for a later one. The model
+takes a year with assessment weeks as a later claim and one without as an earlier
+claim. Report the award if that is wrong.
 
 For claimants under 25 in the work-related group in 2017-18, the calculation
 uses the rate from 23 June. Report the award if earlier weeks need the lower
@@ -151,7 +168,8 @@ Some facts need their own input:
 - An award reduced to nil does not bring the earnings disregards or the higher
   allowance for people under 25 that Council Tax Reduction gives with the
   allowance. For the permitted-work disregard, set
-  `receives_limited_capability_for_work_credits`.
+  `receives_limited_capability_for_work_credits`. A paid award brings that higher
+  allowance in the assessment phase too, where by law it starts after it.
 
 ## Sources
 
@@ -159,5 +177,7 @@ Some facts need their own input:
 - Child Benefit (General) Regulations 2006, [regulation 8](https://www.legislation.gov.uk/uksi/2006/223/regulation/8), Universal Credit Regulations 2013, [regulation 5](https://www.legislation.gov.uk/uksi/2013/376/regulation/5) and State Pension Credit Regulations 2002, [regulation 4A](https://www.legislation.gov.uk/uksi/2002/1792/regulation/4A).
 - Welfare Reform Act 2007, [section 1A](https://www.legislation.gov.uk/ukpga/2007/5/section/1A) and [section 2](https://www.legislation.gov.uk/ukpga/2007/5/section/2).
 - Universal Credit Regulations 2013, [regulation 28](https://www.legislation.gov.uk/uksi/2013/376/regulation/28), [regulation 39](https://www.legislation.gov.uk/uksi/2013/376/regulation/39) and [regulation 40](https://www.legislation.gov.uk/uksi/2013/376/regulation/40).
+- Universal Credit etc. (Decisions and Appeals) Regulations 2013, [regulation 35](https://www.legislation.gov.uk/uksi/2013/381/regulation/35).
+- Council Tax Reduction (Scotland) Regulations 2021, [Schedule 1](https://www.legislation.gov.uk/ssi/2021/249/schedule/1), and 2012, [Schedule 1](https://www.legislation.gov.uk/ssi/2012/303/schedule/1/2021-04-01). Council Tax Reduction Schemes and Prescribed Requirements (Wales) Regulations 2013, [Schedule 7](https://www.legislation.gov.uk/wsi/2013/3029/schedule/7).
 - Social Security (Credits) Regulations 1975, [regulation 8B](https://www.legislation.gov.uk/uksi/1975/556/regulation/8B).
 - Employment and Support Allowance Regulations 2013, [regulation 62](https://www.legislation.gov.uk/uksi/2013/379/regulation/62) and [regulation 67](https://www.legislation.gov.uk/uksi/2013/379/regulation/67).

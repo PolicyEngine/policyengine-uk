@@ -1,3 +1,21 @@
+## [3.27.5] - 2026-12-28
+
+### Fixed
+
+- The household-based High Income Child Benefit Charge, expanded Marriage Allowance, marriage-neutral income tax and Scottish Child Payment baby bonus reforms now apply only in the years for which the reform given to a new simulation switches them on, and a baby keeps the ordinary Scottish Child Payment in a year with no bonus amount.
+  The joint charge counts the claimant and partner, or, where a family has not entered who they are, everyone in the benefit unit who is not a dependent child; a child or young person the family can claim Child Benefit for, such as a pupil of 18, does not count unless entered as the claimant or partner.
+
+
+## [3.27.4] - 2026-12-28
+
+### Fixed
+
+- Added the low earner's pension payment from 2024-25 (`low_earners_pension_payment`): the model compares net pay relief with relief at source, including changes to the annual allowance charge. It assumes full take-up in the contribution year. It counts in household net income and government spending, not in means tests or taxable income.
+- In England the maintenance loan and the Travel Grant no longer count the student's own pay from employment. Where the model can tell who the parents or the partner are, their income is now taken before trading losses and deficiency relief and after pension contributions that get tax relief, with £1,130 off for each other dependent child and for a parent or partner who is entered as a student, and a lone parent's income counts once. For a student under 25, a partner's income counts only if the couple are married, as every couple is unless is_married is entered.
+- In England the maintenance loan now counts the income of parents who live with a dependent student in a family of their own, if they are 15 to 50 years older than the student, also where they rent their home. A lone parent who rents privately still counts only where the student is entered as living with their parents. An amount entered as maintenance_loan_sponsor_income now counts for any dependent student.
+- In England the maintenance loan now uses the at-home rate where the ages and families in the home show that a student lives with their parents, also when the student is listed in the parents' family or is 25 or over, and when a student under 25 has a partner or a child. Parents' Learning Allowance and Childcare Grant no longer count the grandparents' income for a student who lives with their child in the grandparents' family, unless the child's other parent lives there too, somebody young enough to be the student's child has income or, for Childcare Grant, more than one person there is that young. A new input, maintenance_loan_self_supported, marks a student who supported themselves for three years before the course.
+
+
 ## [3.27.3] - 2026-12-28
 
 ### Fixed

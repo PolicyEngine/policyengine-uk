@@ -841,6 +841,48 @@ finding = "getattr(simulation, 'dataset', None)"
 reason = "Shared helper. Entries for several years need keeping only while the simulation is built from a dataset."
 
 [[include.exception]]
+rule = "core.formulas.stored-values"
+path = "policyengine_uk/variables/gov/hmrc/pensions/low_earners_pension_payment.py"
+function = "tax_results_entered"
+finding = "simulation.get_array(name, period)"
+reason = "It asks which tax results were entered. Calculating one to find out would work out results that nobody entered."
+
+[[include.exception]]
+rule = "core.formulas.parameters-argument"
+path = "policyengine_uk/variables/gov/hmrc/pensions/low_earners_pension_payment.py"
+function = "tax_reductions"
+finding = "person.simulation.tax_benefit_system.parameters"
+reason = "It also runs in the branches that work tax out again, where no parameters argument is passed on. It reads the simulation's own parameters, reforms included."
+
+[[include.exception]]
+rule = "core.formulas.stored-values"
+path = "policyengine_uk/utils/household_subset.py"
+function = "release_branch"
+finding = "population._holders"
+reason = "Shared helper. It frees the arrays of a branch that nothing reads any more, which core keeps until the outermost calculation ends."
+
+[[include.exception]]
+rule = "core.formulas.state-outside-values"
+path = "policyengine_uk/utils/household_subset.py"
+function = "release_branch"
+finding = "branch._fast_cache"
+reason = "Shared helper. It frees the arrays of a branch that nothing reads any more, which core keeps until the outermost calculation ends."
+
+[[include.exception]]
+rule = "core.formulas.state-outside-values"
+path = "policyengine_uk/utils/household_subset.py"
+function = "release_branch"
+finding = "branch._model_values"
+reason = "Shared helper. It frees the arrays of a branch that nothing reads any more, which core keeps until the outermost calculation ends."
+
+[[include.exception]]
+rule = "core.formulas.state-outside-values"
+path = "policyengine_uk/utils/household_subset.py"
+function = "release_branch"
+finding = "branch.__dict__.pop(WHOLE_POPULATION, None)"
+reason = "Shared helper. It drops the branch's link to the whole population, so that those arrays can be freed too."
+
+[[include.exception]]
 rule = "core.formulas.formula-functions"
 path = "policyengine_uk/utils/uc_childcare_charges.py"
 function = "uc_childcare_charges"
@@ -1222,6 +1264,62 @@ function = "_inputs_changed_since_built.drawn_at_another_share"
 finding = "each.tax_benefit_system.parameters(when)"
 reason = "It compares the share of new claimants in the simulation with the share under current law, for each year of an entry."
 until = "Core keeps a stored draw apart from an entry"
+
+[[include.exception]]
+rule = "core.formulas.current-law"
+path = "policyengine_uk/reforms/cps/marriage_tax_reforms.py"
+function = "create_expanded_ma_reform.meets_expanded_ma_conditions.formula"
+finding = "root.baseline(period)"
+reason = "It compares the reform's rate with the unreformed one, to tell whether the reform applies in the year. Core has no parameters.current_law(period) yet."
+until = "The function reads parameters.current_law(period), once core has it (https://github.com/PolicyEngine/policyengine-uk/issues/3450)"
+
+[[include.exception]]
+rule = "core.formulas.parameters-argument"
+path = "policyengine_uk/reforms/cps/marriage_tax_reforms.py"
+function = "create_expanded_ma_reform.meets_expanded_ma_conditions.formula"
+finding = "person.simulation.tax_benefit_system.parameters"
+reason = "It needs the parameter tree, to compare the reform's rate with the unreformed one."
+until = "The function reads this from its parameters argument (https://github.com/PolicyEngine/policyengine-uk/issues/3450)"
+
+[[include.exception]]
+rule = "core.formulas.parameters-argument"
+path = "policyengine_uk/reforms/cps/marriage_tax_reforms.py"
+function = "create_marriage_neutral_income_tax_reform.meets_ma_neutral_tax_conditions.formula"
+finding = "person.simulation.tax_benefit_system.parameters(period)"
+reason = "It reads the reform's switch and child age limit in the year."
+until = "The function reads this from its parameters argument (https://github.com/PolicyEngine/policyengine-uk/issues/3450)"
+
+[[include.exception]]
+rule = "core.formulas.parameters-argument"
+path = "policyengine_uk/utils/income_tax_allocation.py"
+function = "_held_error"
+finding = "person.simulation.tax_benefit_system.parameters"
+reason = "It asks which definition of a variable applies in the year, for a reform that applies only in some years."
+until = "The function reads this from its parameters argument (https://github.com/PolicyEngine/policyengine-uk/issues/3450)"
+
+[[include.exception]]
+rule = "core.formulas.parameters-argument"
+path = "policyengine_uk/utils/reform_roles.py"
+function = "reform_roles"
+finding = "system.parameters"
+reason = "It runs the formula of is_claimant_or_partner itself, which takes the parameters."
+until = "Core has a public call that runs a variable's own formula where some families entered an amount (https://github.com/PolicyEngine/policyengine-uk/issues/3350)"
+
+[[include.exception]]
+rule = "core.formulas.formula-functions"
+path = "policyengine_uk/utils/reform_roles.py"
+function = "reform_roles"
+finding = "infer(person, period, system.parameters)"
+reason = "It infers the roles of a family that entered none, where another family entered its own."
+until = "Core has a public call that runs a variable's own formula where some families entered an amount (https://github.com/PolicyEngine/policyengine-uk/issues/3350)"
+
+[[include.exception]]
+rule = "core.formulas.variable-definitions"
+path = "policyengine_uk/utils/reform_roles.py"
+function = "reform_roles"
+finding = "system.variables[name]"
+reason = "It gets the formula of is_claimant_or_partner, to run it for families that entered no roles."
+until = "Core has a public call that runs a variable's own formula where some families entered an amount (https://github.com/PolicyEngine/policyengine-uk/issues/3350)"
 
 [[include.exception]]
 rule = "core.formulas.parameters-argument"
