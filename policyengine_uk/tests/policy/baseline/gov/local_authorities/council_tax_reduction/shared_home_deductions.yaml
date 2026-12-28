@@ -751,3 +751,839 @@
     # Reg 90(1)(b) takes 52 × £5.55 = £288.60 for her alone.
     council_tax_reduction_non_dep_deductions: [288.60, 0]
     council_tax_reduction: 1_511.40
+
+- name: An Oxford boarder with meals pays one of two owners
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    people:
+      head:
+        age: 47
+        is_household_head: true
+        is_claimant_or_partner: true
+        council_tax_reduction_liable_person: true
+      owner:
+        age: 43
+        is_claimant_or_partner: true
+        council_tax_reduction_liable_person: true
+      boarder:
+        age: 26
+        is_claimant_or_partner: true
+        council_tax_reduction_liable_person: false
+        employment_income: 25_220
+        weekly_hours: 35
+        rent_paid_as_boarder: 2_600
+        householder_rent_agreement_type: COMMERCIAL
+    benunits:
+      first:
+        <<: *claim
+        members: [head]
+        would_claim_child_benefit: false
+      second:
+        <<: *claim
+        members: [owner]
+        would_claim_child_benefit: false
+      third:
+        <<: *claim
+        members: [boarder]
+        would_claim_child_benefit: false
+    households:
+      home:
+        <<: *merton
+        members: [head, owner, boarder]
+        local_authority: OXFORD
+  output:
+    # Annex 1 defines a boarder as a person who "makes payments to the
+    # applicant or their partner" for accommodation and some meals. The
+    # boarder pays the head alone, so counts in the other owner's claim.
+    # £25,220 / 52 = £485 a week: £900 - 52 × £13.30 = £208.40.
+    simulated_council_tax_reduction_benunit: [900, 208.40, 0]
+
+- name: An Oxford boarder with meals pays the only owner
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    people:
+      head:
+        age: 47
+        is_household_head: true
+        is_claimant_or_partner: true
+        council_tax_reduction_liable_person: true
+      boarder:
+        age: 26
+        is_claimant_or_partner: true
+        council_tax_reduction_liable_person: false
+        employment_income: 25_220
+        weekly_hours: 35
+        rent_paid_as_boarder: 2_600
+        householder_rent_agreement_type: COMMERCIAL
+    benunits:
+      first:
+        <<: *claim
+        members: [head]
+        would_claim_child_benefit: false
+      second:
+        <<: *claim
+        members: [boarder]
+        would_claim_child_benefit: false
+    households:
+      home:
+        <<: *merton
+        members: [head, boarder]
+        local_authority: OXFORD
+  output:
+    # Para 42 and Annex 1. The boarder pays the applicant.
+    simulated_council_tax_reduction_benunit: [1_800, 0]
+
+- name: Merton charges a school leaver to the other owner and not to their own family
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    people:
+      head:
+        age: 47
+        is_household_head: true
+        is_claimant_or_partner: true
+        council_tax_reduction_liable_person: true
+      leaver:
+        age: 18
+        is_claimant_or_partner: false
+        council_tax_reduction_liable_person: false
+        current_education: NOT_IN_EDUCATION
+        is_before_child_benefit_terminal_date: true
+      owner:
+        age: 43
+        is_claimant_or_partner: true
+        council_tax_reduction_liable_person: true
+      adult:
+        age: 26
+        is_claimant_or_partner: true
+        council_tax_reduction_liable_person: false
+    benunits:
+      first:
+        <<: *claim
+        members: [head, leaver]
+        would_claim_child_benefit: false
+      second:
+        <<: *claim
+        members: [owner]
+        would_claim_child_benefit: false
+      third:
+        <<: *claim
+        members: [adult]
+        would_claim_child_benefit: false
+        non_dependant_normally_resides_with: HOUSEHOLD_HEAD_FAMILY
+    households:
+      home:
+        <<: *merton
+        members: [head, leaver, owner, adult]
+  output:
+    # Para 9(2)(a) excepts only the applicant's own family. The leaver costs
+    # the owner 52 × £5.20 = £270.40, and the adult costs the head the same.
+    simulated_council_tax_reduction_benunit: [629.60, 629.60, 0]
+
+- name: A school leaver counts for the other owner when their own family does not apply
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    people:
+      head:
+        age: 48
+        is_household_head: true
+        is_claimant_or_partner: true
+        council_tax_reduction_liable_person: true
+      owner:
+        age: 45
+        is_claimant_or_partner: true
+        council_tax_reduction_liable_person: true
+      leaver:
+        age: 18
+        is_claimant_or_partner: false
+        council_tax_reduction_liable_person: false
+        current_education: NOT_IN_EDUCATION
+        is_before_child_benefit_terminal_date: true
+      friend:
+        age: 28
+        is_claimant_or_partner: true
+        council_tax_reduction_liable_person: false
+        employment_income: 15_860
+        weekly_hours: 16
+    benunits:
+      first:
+        <<: *claim
+        members: [head]
+        would_claim_child_benefit: false
+      second:
+        <<: *claim
+        members: [owner, leaver]
+        would_claim_child_benefit: false
+        would_claim_council_tax_reduction: false
+      third:
+        <<: *claim
+        members: [friend]
+        would_claim_child_benefit: false
+        non_dependant_normally_resides_with: OTHER_JOINT_OCCUPIERS
+    households:
+      home:
+        <<: *merton
+        members: [head, owner, leaver, friend]
+        council_tax: 2_520
+  output:
+    # The friend lives only with the second owner. The head bears the leaver:
+    # £2,520 / 2 - 52 × £5.20 = £989.60.
+    simulated_council_tax_reduction_benunit: [989.60, 0, 0]
+
+- name: Two Merton families each have a school leaver
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    people:
+      head:
+        age: 47
+        is_household_head: true
+        is_claimant_or_partner: true
+        council_tax_reduction_liable_person: true
+      leaver:
+        age: 18
+        is_claimant_or_partner: false
+        council_tax_reduction_liable_person: false
+        current_education: NOT_IN_EDUCATION
+        is_before_child_benefit_terminal_date: true
+      owner:
+        age: 43
+        is_claimant_or_partner: true
+        council_tax_reduction_liable_person: true
+      second_leaver:
+        age: 18
+        is_claimant_or_partner: false
+        council_tax_reduction_liable_person: false
+        current_education: NOT_IN_EDUCATION
+        is_before_child_benefit_terminal_date: true
+    benunits:
+      first:
+        <<: *claim
+        members: [head, leaver]
+        would_claim_child_benefit: false
+      second:
+        <<: *claim
+        members: [owner, second_leaver]
+        would_claim_child_benefit: false
+    households:
+      home:
+        <<: *merton
+        members: [head, leaver, owner, second_leaver]
+  output:
+    # Each family bears the other's leaver: £900 - 52 × £5.20 = £629.60.
+    simulated_council_tax_reduction_benunit: [629.60, 629.60]
+
+- name: Two other Merton owners share a school leaver's deduction
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    people:
+      head:
+        age: 47
+        is_household_head: true
+        is_claimant_or_partner: true
+        council_tax_reduction_liable_person: true
+      owner:
+        age: 43
+        is_claimant_or_partner: true
+        council_tax_reduction_liable_person: true
+      leaver:
+        age: 18
+        is_claimant_or_partner: false
+        council_tax_reduction_liable_person: false
+        current_education: NOT_IN_EDUCATION
+        is_before_child_benefit_terminal_date: true
+      third_owner:
+        age: 40
+        is_claimant_or_partner: true
+        council_tax_reduction_liable_person: true
+    benunits:
+      first:
+        <<: *claim
+        members: [head]
+        would_claim_child_benefit: false
+      second:
+        <<: *claim
+        members: [owner, leaver]
+        would_claim_child_benefit: false
+      third:
+        <<: *claim
+        members: [third_owner]
+        would_claim_child_benefit: false
+    households:
+      home:
+        <<: *merton
+        members: [head, owner, leaver, third_owner]
+  output:
+    # Para 30(5) divides it between the liable people whose non-dependant the
+    # leaver is: £600 - 52 × £5.20 / 2 = £464.80.
+    simulated_council_tax_reduction_benunit: [464.80, 600, 464.80]
+
+- name: A school leaver, their adult brother and their own family in Merton
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    people:
+      head:
+        age: 47
+        is_household_head: true
+        is_claimant_or_partner: true
+        council_tax_reduction_liable_person: true
+      owner:
+        age: 43
+        is_claimant_or_partner: true
+        council_tax_reduction_liable_person: true
+      leaver:
+        age: 18
+        is_claimant_or_partner: false
+        council_tax_reduction_liable_person: false
+        current_education: NOT_IN_EDUCATION
+        is_before_child_benefit_terminal_date: true
+      brother:
+        age: 25
+        is_claimant_or_partner: false
+        council_tax_reduction_liable_person: false
+    benunits:
+      first:
+        <<: *claim
+        members: [head]
+        would_claim_child_benefit: false
+      second:
+        <<: *claim
+        members: [owner, leaver, brother]
+        would_claim_child_benefit: false
+    households:
+      home:
+        <<: *merton
+        members: [head, owner, leaver, brother]
+  output:
+    # The brother counts for both families, 52 × £5.20 / 2 = £135.20 each. The
+    # leaver counts for the head alone: £900 - £135.20 - £270.40 = £494.40.
+    simulated_council_tax_reduction_benunit: [494.40, 764.80]
+
+- name: A school leaver who lives only with their own family
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    people:
+      head:
+        age: 47
+        is_household_head: true
+        is_claimant_or_partner: true
+        council_tax_reduction_liable_person: true
+      leaver:
+        age: 18
+        is_claimant_or_partner: false
+        council_tax_reduction_liable_person: false
+        current_education: NOT_IN_EDUCATION
+        is_before_child_benefit_terminal_date: true
+      owner:
+        age: 43
+        is_claimant_or_partner: true
+        council_tax_reduction_liable_person: true
+    benunits:
+      first:
+        <<: *claim
+        members: [head, leaver]
+        would_claim_child_benefit: false
+        non_dependant_normally_resides_with: HOUSEHOLD_HEAD_FAMILY
+      second:
+        <<: *claim
+        members: [owner]
+        would_claim_child_benefit: false
+    households:
+      home:
+        <<: *merton
+        members: [head, leaver, owner]
+  output:
+    # Para 9(1). The leaver does not normally reside with the other owner.
+    simulated_council_tax_reduction_benunit: [900, 900]
+
+- name: Newham charges a claiming student's school leaver to the other owner
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    people:
+      head:
+        age: 47
+        is_household_head: true
+        is_claimant_or_partner: true
+        council_tax_reduction_liable_person: true
+      student:
+        age: 43
+        is_claimant_or_partner: true
+        council_tax_reduction_liable_person: true
+        in_HE: true
+      leaver:
+        age: 18
+        is_claimant_or_partner: false
+        council_tax_reduction_liable_person: false
+        current_education: NOT_IN_EDUCATION
+        is_before_child_benefit_terminal_date: true
+    benunits:
+      first:
+        <<: *claim
+        members: [head]
+        would_claim_child_benefit: false
+      second:
+        <<: *claim
+        members: [student, leaver]
+        would_claim_child_benefit: false
+    households:
+      home:
+        <<: *merton
+        members: [head, student, leaver]
+        local_authority: NEWHAM
+  output:
+    # Students can claim. £1,800 × 70% / 2 = £630, less 52 × £7.54 = £392.08.
+    simulated_council_tax_reduction_benunit: [237.92, 630]
+
+- name: Edinburgh charges a school leaver in training to the pensioner alone
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    people:
+      pensioner:
+        age: 72
+        is_household_head: true
+        is_claimant_or_partner: true
+        council_tax_reduction_liable_person: true
+      owner:
+        age: 43
+        is_claimant_or_partner: true
+        council_tax_reduction_liable_person: true
+      trainee:
+        age: 18
+        is_claimant_or_partner: false
+        council_tax_reduction_liable_person: false
+        current_education: NOT_IN_EDUCATION
+        is_before_child_benefit_terminal_date: true
+        is_in_approved_training: true
+      third_owner:
+        age: 41
+        is_claimant_or_partner: true
+        council_tax_reduction_liable_person: true
+    benunits:
+      first:
+        <<: *claim
+        members: [pensioner]
+        would_claim_child_benefit: false
+      second:
+        <<: *claim
+        members: [owner, trainee]
+        would_claim_child_benefit: false
+      third:
+        <<: *claim
+        members: [third_owner]
+        would_claim_child_benefit: false
+    households:
+      home:
+        <<: *merton
+        members: [pensioner, owner, trainee, third_owner]
+        country: SCOTLAND
+        local_authority: CITY_OF_EDINBURGH
+  output:
+    # SSI 2021/249 reg 8(2)(b) leaves the trainee out of a working-age claim.
+    # SSI 2012/319 regs 3 and 48(5) keep half of 52 × £5.55 for the pensioner:
+    # £600 - £144.30 = £455.70.
+    simulated_council_tax_reduction_benunit: [455.70, 600, 600]
+
+- name: Cardiff charges a school leaver to the other owner
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    people:
+      head:
+        age: 47
+        is_household_head: true
+        is_claimant_or_partner: true
+        council_tax_reduction_liable_person: true
+      owner:
+        age: 43
+        is_claimant_or_partner: true
+        council_tax_reduction_liable_person: true
+      leaver:
+        age: 18
+        is_claimant_or_partner: false
+        council_tax_reduction_liable_person: false
+        current_education: NOT_IN_EDUCATION
+        is_before_child_benefit_terminal_date: true
+    benunits:
+      first:
+        <<: *claim
+        members: [head]
+        would_claim_child_benefit: false
+      second:
+        <<: *claim
+        members: [owner, leaver]
+        would_claim_child_benefit: false
+    households:
+      home:
+        <<: *merton
+        members: [head, owner, leaver]
+        country: WALES
+        local_authority: CARDIFF
+  output:
+    # WSI 2013/3029 reg 9(2)(a) and Sch 6 para 5: £900 - 52 × £6.70 = £551.60.
+    simulated_council_tax_reduction_benunit: [551.60, 900]
+
+- name: A worker lives only with a tenant whom LGFA 1992 s 6(4) takes out of liability
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    people:
+      head:
+        age: 42
+        is_household_head: true
+        is_claimant_or_partner: true
+        council_tax_resident_interest: STATUTORY_SECURE_OR_INTRODUCTORY_TENANT
+        council_tax_liability_disregard_category: NOT_DISREGARDED
+      student:
+        age: 35
+        is_claimant_or_partner: true
+        in_HE: true
+        council_tax_resident_interest: STATUTORY_SECURE_OR_INTRODUCTORY_TENANT
+        council_tax_liability_disregard_category: STUDENTS_ETC
+      worker:
+        age: 25
+        is_claimant_or_partner: true
+        employment_income: 30_000
+        weekly_hours: 37
+        council_tax_resident_interest: RESIDENT_ONLY
+        council_tax_liability_disregard_category: NOT_DISREGARDED
+    benunits:
+      first:
+        <<: *claim
+        members: [head]
+        would_claim_child_benefit: false
+      second:
+        <<: *claim
+        members: [student]
+        would_claim_child_benefit: false
+        liable_for_share_of_household_rent: true
+      third:
+        <<: *claim
+        members: [worker]
+        would_claim_child_benefit: false
+        non_dependant_normally_resides_with: OTHER_JOINT_OCCUPIERS
+    households:
+      home:
+        <<: *merton
+        members: [head, student, worker]
+  output:
+    # The head alone is liable, and the worker does not reside with the head
+    # (para 9(1)). Nobody bears the deduction.
+    council_tax_reduction_liable_person: [true, false, false]
+    simulated_council_tax_reduction_benunit: [1_800, 0, 0]
+
+- name: A worker lives with the head and a tenant whom LGFA 1992 s 6(4) takes out of liability
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    people:
+      head:
+        age: 42
+        is_household_head: true
+        is_claimant_or_partner: true
+        council_tax_resident_interest: STATUTORY_SECURE_OR_INTRODUCTORY_TENANT
+        council_tax_liability_disregard_category: NOT_DISREGARDED
+      student:
+        age: 35
+        is_claimant_or_partner: true
+        in_HE: true
+        council_tax_resident_interest: STATUTORY_SECURE_OR_INTRODUCTORY_TENANT
+        council_tax_liability_disregard_category: STUDENTS_ETC
+      worker:
+        age: 25
+        is_claimant_or_partner: true
+        employment_income: 30_000
+        weekly_hours: 37
+        council_tax_resident_interest: RESIDENT_ONLY
+        council_tax_liability_disregard_category: NOT_DISREGARDED
+    benunits:
+      first:
+        <<: *claim
+        members: [head]
+        would_claim_child_benefit: false
+      second:
+        <<: *claim
+        members: [student]
+        would_claim_child_benefit: false
+        liable_for_share_of_household_rent: true
+      third:
+        <<: *claim
+        members: [worker]
+        would_claim_child_benefit: false
+    households:
+      home:
+        <<: *merton
+        members: [head, student, worker]
+  output:
+    # The head bears all of it: £1,800 - 52 × £13.30 = £1,108.40.
+    simulated_council_tax_reduction_benunit: [1_108.40, 0, 0]
+
+- name: A worker lives only with a rent sharer under 18
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    people:
+      head:
+        age: 42
+        is_household_head: true
+        is_claimant_or_partner: true
+      sharer:
+        age: 17
+        is_claimant_or_partner: true
+      worker:
+        age: 25
+        is_claimant_or_partner: true
+        employment_income: 30_000
+        weekly_hours: 37
+    benunits:
+      first:
+        <<: *claim
+        members: [head]
+        would_claim_child_benefit: false
+      second:
+        <<: *claim
+        members: [sharer]
+        would_claim_child_benefit: false
+        liable_for_share_of_household_rent: true
+      third:
+        <<: *claim
+        members: [worker]
+        would_claim_child_benefit: false
+        non_dependant_normally_resides_with: OTHER_JOINT_OCCUPIERS
+    households:
+      home:
+        <<: *merton
+        members: [head, sharer, worker]
+  output:
+    # LGFA 1992 s 6(5). The sharer is too young to be liable, and the worker
+    # does not reside with the head.
+    simulated_council_tax_reduction_benunit: [1_800, 0, 0]
+
+- name: OTHER_JOINT_OCCUPIERS means the head where nobody else shares the home
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    people:
+      head:
+        age: 42
+        is_household_head: true
+        is_claimant_or_partner: true
+      worker:
+        age: 25
+        is_claimant_or_partner: true
+        employment_income: 30_000
+        weekly_hours: 37
+    benunits:
+      first:
+        <<: *claim
+        members: [head]
+        would_claim_child_benefit: false
+      second:
+        <<: *claim
+        members: [worker]
+        would_claim_child_benefit: false
+        non_dependant_normally_resides_with: OTHER_JOINT_OCCUPIERS
+    households:
+      home:
+        <<: *merton
+        members: [head, worker]
+  output:
+    # £1,800 - 52 × £13.30 = £1,108.40.
+    simulated_council_tax_reduction_benunit: [1_108.40, 0]
+
+- name: A friend lives only with two Merton owners who are married to each other
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    people:
+      head:
+        age: 48
+        is_household_head: true
+        is_claimant_or_partner: true
+        council_tax_resident_interest: FREEHOLDER
+      spouse:
+        age: 46
+        is_claimant_or_partner: true
+        council_tax_resident_interest: FREEHOLDER
+      owner:
+        age: 38
+        is_claimant_or_partner: true
+        council_tax_resident_interest: FREEHOLDER
+      friend:
+        age: 24
+        is_claimant_or_partner: true
+        employment_income: 28_600
+        weekly_hours: 16
+        council_tax_resident_interest: RESIDENT_ONLY
+    benunits:
+      first:
+        <<: *claim
+        members: [head, spouse]
+        would_claim_child_benefit: false
+        is_married: true
+      second:
+        <<: *claim
+        members: [owner]
+        would_claim_child_benefit: false
+      third:
+        <<: *claim
+        members: [friend]
+        would_claim_child_benefit: false
+        non_dependant_normally_resides_with: HOUSEHOLD_HEAD_FAMILY
+    households:
+      home:
+        <<: *merton
+        members: [head, spouse, owner, friend]
+        council_tax: 2_520
+  output:
+    # Both spouses are liable under LGFA 1992 s 6(3), so para 30(5) divides
+    # £550 a week's deduction between them: £2,520 / 3 - 52 × £13.30 / 2 = £494.20.
+    simulated_council_tax_reduction_benunit: [494.20, 840, 0]
+
+- name: A friend lives only with a Merton couple whose interests are not entered
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    people:
+      head:
+        age: 48
+        is_household_head: true
+        is_claimant_or_partner: true
+        council_tax_reduction_liable_person: true
+      spouse:
+        age: 46
+        is_claimant_or_partner: true
+        council_tax_reduction_liable_person: true
+      owner:
+        age: 38
+        is_claimant_or_partner: true
+        council_tax_reduction_liable_person: true
+      friend:
+        age: 24
+        is_claimant_or_partner: true
+        council_tax_reduction_liable_person: false
+        employment_income: 28_600
+        weekly_hours: 16
+    benunits:
+      first:
+        <<: *claim
+        members: [head, spouse]
+        would_claim_child_benefit: false
+        is_married: true
+      second:
+        <<: *claim
+        members: [owner]
+        would_claim_child_benefit: false
+      third:
+        <<: *claim
+        members: [friend]
+        would_claim_child_benefit: false
+        non_dependant_normally_resides_with: HOUSEHOLD_HEAD_FAMILY
+    households:
+      home:
+        <<: *merton
+        members: [head, spouse, owner, friend]
+        council_tax: 2_520
+  output:
+    # One of them can be liable under LGFA 1992 s 9 alone, so the model takes
+    # the whole deduction: £840 - £691.60 = £148.40.
+    simulated_council_tax_reduction_benunit: [148.40, 840, 0]
+
+- name: A lodger pays the head and the other Merton owners are a couple
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    people:
+      head:
+        age: 48
+        is_household_head: true
+        is_claimant_or_partner: true
+        council_tax_resident_interest: FREEHOLDER
+      owner:
+        age: 46
+        is_claimant_or_partner: true
+        council_tax_resident_interest: FREEHOLDER
+      spouse:
+        age: 45
+        is_claimant_or_partner: true
+        council_tax_resident_interest: FREEHOLDER
+      lodger:
+        age: 26
+        is_claimant_or_partner: true
+        employment_income: 30_000
+        weekly_hours: 37
+        council_tax_resident_interest: RESIDENT_ONLY
+        pays_rent_to_householder: true
+        householder_rent_agreement_type: COMMERCIAL
+    benunits:
+      first:
+        <<: *claim
+        members: [head]
+        would_claim_child_benefit: false
+      second:
+        <<: *claim
+        members: [owner, spouse]
+        would_claim_child_benefit: false
+        is_married: true
+      third:
+        <<: *claim
+        members: [lodger]
+        would_claim_child_benefit: false
+    households:
+      home:
+        <<: *merton
+        members: [head, owner, spouse, lodger]
+  output:
+    # The lodger is the non-dependant of both spouses and not of the head:
+    # £1,800 / 3 - 52 × £13.30 / 2 = £254.20.
+    simulated_council_tax_reduction_benunit: [600, 254.20, 0]
+
+- name: Entered property interests show that a spouse is liable only by marriage
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    people:
+      head:
+        age: 50
+        is_household_head: true
+        is_claimant_or_partner: true
+        council_tax_resident_interest: FREEHOLDER
+      spouse:
+        age: 52
+        is_claimant_or_partner: true
+        council_tax_resident_interest: RESIDENT_ONLY
+      child:
+        age: 25
+        is_claimant_or_partner: false
+        employment_income: 30_000
+        weekly_hours: 37
+        council_tax_resident_interest: RESIDENT_ONLY
+      tenant:
+        age: 42
+        is_claimant_or_partner: true
+        council_tax_resident_interest: FREEHOLDER
+    benunits:
+      first:
+        <<: *claim
+        members: [head, spouse, child]
+        would_claim_child_benefit: false
+      second:
+        <<: *claim
+        members: [tenant]
+        would_claim_child_benefit: false
+    households:
+      home:
+        <<: *merton
+        members: [head, spouse, child, tenant]
+  output:
+    # LGFA 1992 s 9 and Merton para 30(5). Three people divide the bill and two
+    # the deduction: £1,800 / 3 - 52 × £13.30 / 2 = £254.20 each.
+    council_tax_liable_only_as_spouse: [false, false, false, false]
+    simulated_council_tax_reduction_benunit: [254.20, 254.20]
