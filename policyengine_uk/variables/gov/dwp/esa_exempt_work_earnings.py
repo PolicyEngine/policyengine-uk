@@ -82,7 +82,13 @@ class esa_exempt_work_earnings(Variable):
         rates = income_tax.rates
         scottish = person("pays_scottish_income_tax", period)
         allowances = add(
-            person, period, ["personal_allowance", "blind_persons_allowance"]
+            person,
+            period,
+            [
+                "personal_allowance",
+                "blind_persons_allowance",
+                "blind_persons_allowance_from_claim",
+            ],
         )
         profit = max_(0, person("self_employment_income", period))
         personal_pension = person("personal_pension_contributions", period)
@@ -164,7 +170,15 @@ def esa_pay_deductions(person, period, parameters):
     p = parameters(period)
     income_tax = p.gov.hmrc.income_tax
     rates = income_tax.rates
-    allowances = add(person, period, ["personal_allowance", "blind_persons_allowance"])
+    allowances = add(
+        person,
+        period,
+        [
+            "personal_allowance",
+            "blind_persons_allowance",
+            "blind_persons_allowance_from_claim",
+        ],
+    )
     profit = max_(0, person("self_employment_income", period))
     personal_pension = person("personal_pension_contributions", period)
     personal_pension_from_profit = where(profit > 0, personal_pension, 0)
