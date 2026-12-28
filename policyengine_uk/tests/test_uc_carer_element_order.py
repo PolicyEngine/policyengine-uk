@@ -1,7 +1,8 @@
 """Which partner holds the carer element: by the facts, then listing order.
 
 Partners who care for the same person get one Universal Credit carer element
-between them. The model gives it to the elder; for partners of the same age the
+between them. Only a partner entitled to the carer benefit can have it. Between
+two who can, the model gives it to the elder; for partners of the same age the
 order they were entered used to decide, and with it extended childcare (#3339).
 """
 

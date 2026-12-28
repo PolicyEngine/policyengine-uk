@@ -112,6 +112,10 @@ recipient. It then applies these preferences among the remaining candidates.
    overlapping benefits would cost this partner more of the carer benefit
    than Universal Credit gains, the preference doesn't apply. For example,
    £173.32 of Universal Credit doesn't justify losing £4,495.40 of allowance.
+   The comparison takes the overlapping benefit for the whole year. It can
+   misjudge a war widow's pension paid for only some weeks, and 2030-31, when
+   the earnings taper starts partway through the year
+   ([#3882](https://github.com/PolicyEngine/policyengine-uk/issues/3882)).
 2. Prefer a stated benefit-unit head. If the family has a child who could
    receive extended hours in England or the Childcare Offer for Wales and
    only the head meets the earnings threshold, prefer the other partner.
