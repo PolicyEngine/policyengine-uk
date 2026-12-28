@@ -9,7 +9,8 @@
 # To stop a plain input, add it to ONE_YEAR_FACTS in
 # policyengine_uk/data/economic_assumptions.py and list it under `stops`. That
 # drops it from the years projected from a dataset too, so don't use it for an
-# input whose holders in the data stand for each later year's holders.
+# input whose holders in the data stand for each later year's holders. Add that
+# one to HOUSEHOLD_YEAR_SPECIFIC_INPUTS and `stops_in_a_household` instead.
 
 # In YEAR_SPECIFIC_INPUTS. The UC pregnancy and start-up flags still carry into
 # 2020-21 and 2021-22 in household simulations. A PIP descriptor stops because
@@ -53,6 +54,17 @@ stops:
   - uc_is_responsible_foster_parent_of_child_under_one
   - young_carer_grant_care_weeks
   - young_carer_grant_carer_benefit_bar
+
+# In HOUSEHOLD_YEAR_SPECIFIC_INPUTS: the same, but only in a household situation.
+# In a dataset this year's recipients stand for each later year's.
+stops_in_a_household:
+  - maternity_allowance_reported
+  - maternity_allowance_weeks
+  - ssmg_reported
+  - statutory_maternity_pay
+  - statutory_maternity_pay_weeks
+  - statutory_paternity_pay
+  - statutory_paternity_pay_weeks
 
 carries:
   # A state, choice, right or stock that lasts until something changes it.
@@ -597,15 +609,8 @@ known_faults:
     - jsa_contrib_reported
     - lifetime_isa_months_since_first_payment
     - lump_sum_income
-    - maternity_allowance_reported
-    - maternity_allowance_weeks
     - pension_annual_allowance_taxable_lump_sum_death_benefits
     - property_finance_costs_brought_forward
-    - ssmg_reported
-    - statutory_maternity_pay
-    - statutory_maternity_pay_weeks
-    - statutory_paternity_pay
-    - statutory_paternity_pay_weeks
     - statutory_sick_pay
     - travel_grant_abroad_placement
     - travel_grant_clinical_placement

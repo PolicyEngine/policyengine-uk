@@ -356,6 +356,22 @@ YEAR_SPECIFIC_INPUTS = ONE_YEAR_FACTS | frozenset(
     }
 )
 
+# Amounts paid once for each birth, which survey data report, and the weeks of
+# the pay. In a simulation of a household situation they apply only to the year
+# they are entered for. In a dataset this year's recipients stand for each later
+# year's, so there they are projected like other income (#3286).
+HOUSEHOLD_YEAR_SPECIFIC_INPUTS = frozenset(
+    {
+        "maternity_allowance_reported",
+        "maternity_allowance_weeks",
+        "ssmg_reported",
+        "statutory_maternity_pay",
+        "statutory_maternity_pay_weeks",
+        "statutory_paternity_pay",
+        "statutory_paternity_pay_weeks",
+    }
+)
+
 
 def stored_total_uprating(tax_benefit_system, name: str) -> str | None:
     """The index that grows a stored household total: its parts' ``uprating``.
