@@ -140,8 +140,11 @@ class income_support_eligible(Variable):
         # of either kind. Income-based JSA is tested below for both of them.
         no_contributory_jsa = person("jsa_contrib", period) <= 0
         # s.124(1)(h): the claimant is not entitled to an employment and
-        # support allowance of either kind ...
-        no_contributory_esa = person("esa_contrib", period) <= 0
+        # support allowance of either kind. One worked out from entered facts
+        # counts even where a pension reduces the payment to nil ...
+        no_contributory_esa = (person("esa_contrib", period) <= 0) & ~person(
+            "has_assessed_esa_contrib_award", period
+        )
         claimant = (
             has_award
             & prescribed_category

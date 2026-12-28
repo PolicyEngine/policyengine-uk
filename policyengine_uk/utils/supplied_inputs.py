@@ -77,6 +77,7 @@ from typing import List, Optional, Tuple
 
 import numpy as np
 from policyengine_core import periods
+from policyengine_core.data import Dataset
 from policyengine_core.holders.helpers import _is_input as _stored_as_input_in
 from policyengine_core.holders.helpers import get_stored_input
 from policyengine_core.periods import Period
@@ -86,6 +87,8 @@ from policyengine_uk.utils.unrelated_inputs import told_not_supplied, unrelated_
 
 
 # Variables that formulas ask about through the helpers below.
+# pension_credit_reported_capital and housing_benefit_reported_capital
+# distinguish missing (-1) from zero directly, without a supplied-value check.
 SUPPLIED_INPUT_VARIABLES = frozenset(
     {
         "additional_state_pension",
@@ -101,6 +104,7 @@ SUPPLIED_INPUT_VARIABLES = frozenset(
         "carer_support_payment_pre_couple_limit",
         "carer_support_payment_pre_overlap",
         "carers_allowance",
+        "carers_allowance_earnings",
         "carers_allowance_pre_couple_limit",
         "carers_allowance_pre_overlap",
         "cdp_care_category",
@@ -113,6 +117,7 @@ SUPPLIED_INPUT_VARIABLES = frozenset(
         "extended_childcare_entitlement_total_per_child",
         "gas_consumption_kwh",
         "guarantee_credit",
+        "housing_benefit_applicable_amount",
         "housing_benefit_applicable_income",
         "housing_benefit_applicable_income_childcare_element",
         "housing_benefit_applicable_income_disregard",
@@ -125,17 +130,27 @@ SUPPLIED_INPUT_VARIABLES = frozenset(
         "household_uc_reported_financial_capital",
         "in_HE",
         "is_entitled_to_carer_benefit",
+        "in_plan_2_course_period",
         "is_pension_credit_eligible",
         "lifetime_isa_countable_capital",
         "local_bus_trips",
         "local_bus_uncapped_single_fare",
+        "maintenance_loan_household_income",
+        "maintenance_loan_living_arrangement",
+        "maintenance_loan_sponsor_income",
         "miscellaneous_income_trading_allowance_deduction",
         "monthly_domestic_energy_consumption",
+        "national_insurance",
         "net_income",
         "new_state_pension",
+        "ni_class_1_employee",
+        "ni_class_1_employee_additional",
+        "ni_class_1_employee_primary",
+        "ni_class_1_income",
         "ni_class_4_losses_brought_forward",
         "ni_class_4_trading_loss",
         "ni_epg_full_rate_applies",
+        "ni_pip_supplementary_payment_weeks",
         "other_local_bus_trips",
         "pays_scottish_income_tax",
         "pays_welsh_income_tax",
@@ -143,14 +158,29 @@ SUPPLIED_INPUT_VARIABLES = frozenset(
         "pension_credit_deemed_income",
         "pension_credit_entitlement",
         "personal_allowance",
+        "pip_dl_activity_points",
         "pip_dl_category",
+        "pip_dl_communicating_verbally",
+        "pip_dl_dressing_and_undressing",
+        "pip_dl_engaging_with_people",
+        "pip_dl_making_budgeting_decisions",
+        "pip_dl_managing_therapy",
+        "pip_dl_managing_toilet_needs",
         "pip_dl_points",
+        "pip_dl_preparing_food",
+        "pip_dl_reading_and_understanding",
+        "pip_dl_taking_nutrition",
+        "pip_dl_washing_and_bathing",
+        "pip_m_activity_points",
         "pip_m_category",
+        "pip_m_moving_around",
+        "pip_m_planning_and_following_journeys",
         "pip_m_points",
         "receives_carer_benefit",
         "receives_carer_support_payment",
         "receives_carers_allowance",
         "savings_credit",
+        "sda",
         "self_employment_income",
         "share_like_capital",
         "share_like_capital_with_sale_expenses",
@@ -164,10 +194,18 @@ SUPPLIED_INPUT_VARIABLES = frozenset(
         "trading_loss",
         "uc_carer_element",
         "uc_childcare_element",
+        "uc_expected_hours",
+        "uc_is_adopter_in_first_year",
+        "uc_is_in_pregnancy_or_post_confinement_period",
+        "uc_is_responsible_carer",
+        "uc_is_responsible_foster_parent_of_child_under_one",
         "uc_LCWRA_element",
         "uc_maximum_childcare_element_amount",
+        "uc_young_adult_housing_costs_excluded",
         "universal_childcare_entitlement",
         "universal_credit",
+        "winter_fuel_allowance",
+        "winter_fuel_payment",
         # Stored inputs the dataset build assigns. Their readers ask whether a
         # dataset supplied them before they read them.
         "pip_phase_in_draw",
@@ -189,19 +227,45 @@ REQUIRED_STORED_INPUTS = frozenset(
 
 
 # Variables whose input for an earlier year a formula reads even in a year that
-# has an input of its own: an assessed year's PIP points, the Class 4 balance of
-# earlier losses, and the evidence of earlier study for a maintenance loan. A
-# dataset for one year cannot hold those earlier inputs, so its export names
-# them (exported_input). test_dataset_export_later_inputs.py lists the files that
+# has an input of its own: an assessed year's PIP points and an earlier year's
+# category of PIP or Adult Disability Payment, the Class 4 balance of
+# earlier losses, the evidence of earlier study for a maintenance loan, the
+# weeks already paid of Northern Ireland's PIP supplementary payment, the
+# mobility categories that vehicle excise duty reads for standard mobility, and
+# the adoptions and foster placements that name a couple's responsible carer. A
+# single-year export warns about earlier inputs supplied after construction
+# and about earlier supplementary weeks supplied at construction too.
+# test_dataset_export_later_inputs.py lists the files that
 # read earlier inputs, so a new one there is a prompt to add to this set.
 READS_EARLIER_INPUTS = frozenset(
     {
+        "adp_daily_living_category",
+        "adp_mobility_category",
         "current_education",
         "in_HE",
         "ni_class_4_trading_loss",
+        "ni_pip_supplementary_payment_weeks",
+        "pip_dl_activity_points",
+        "pip_dl_category",
+        "pip_dl_communicating_verbally",
+        "pip_dl_dressing_and_undressing",
+        "pip_dl_engaging_with_people",
+        "pip_dl_making_budgeting_decisions",
+        "pip_dl_managing_therapy",
+        "pip_dl_managing_toilet_needs",
         "pip_dl_points",
+        "pip_dl_preparing_food",
+        "pip_dl_reading_and_understanding",
+        "pip_dl_taking_nutrition",
+        "pip_dl_washing_and_bathing",
+        "pip_m_activity_points",
+        "pip_m_category",
+        "pip_m_moving_around",
+        "pip_m_planning_and_following_journeys",
         "pip_m_points",
         "trading_loss",
+        "uc_is_adopter_in_first_year",
+        "uc_is_responsible_foster_parent_of_child_under_one",
     }
 )
 
@@ -516,6 +580,13 @@ def supplied_input(
     period, or cached after a calculation, is not an input, including one
     cached over the input."""
     _check_registered(variable_name)
+    # During Core conversion the single-year snapshot reads supplied inputs
+    # before choosing its columns. Keep multi-year leave outside that snapshot.
+    simulation = population.simulation
+    if isinstance(getattr(simulation, "dataset", None), Dataset):
+        from policyengine_uk.utils.statutory_parental_pay import retain_leave_inputs
+
+        retain_leave_inputs(simulation, period)
     return _supplied_value(population, variable_name, period)
 
 
@@ -972,6 +1043,9 @@ def keep_population_records(simulation, adopted) -> None:
         if not legacy:
             holder._drop_computed()
         _match_storage(holder, simulation)
+    # Reinstall the observations once the new holders have their own records.
+    for name, when, values in simulation.__dict__.pop("_pending_leave_inputs", ()):
+        simulation.set_input(name, when, values)
 
 
 def copy_model_values(simulation, clone) -> None:

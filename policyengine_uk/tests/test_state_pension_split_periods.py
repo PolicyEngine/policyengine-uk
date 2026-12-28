@@ -5,12 +5,13 @@ from itertools import product
 import numpy as np
 import pytest
 from policyengine_core.holders.helpers import get_stored_input
+from policyengine_core.periods import period as period_
+from policyengine_core.simulations.simulation_builder import SimulationBuilder
 
 from policyengine_uk import Simulation
 from policyengine_uk.system import system
 from policyengine_uk.tests.test_state_pension_components import BSP, situation
 from policyengine_uk.utils import state_pension
-from policyengine_uk.utils.situation_builder import SituationBuilder
 
 pytestmark = pytest.mark.usefixtures("cloned_uk_tax_benefit_system")
 
@@ -48,6 +49,16 @@ def test_split_for_twelve_months_from_january(raise_basic_rate):
     )
 
 
+def test_overlapping_periods_keep_each_pensioners_own_amount():
+    # SSCBA 1992 s 44(3). Both basic shares are zero, leaving the full
+    # £160 and £150 per week as additional pension for 52 weeks.
+    data = household(pensioner("month:2024-01:24", 160), pensioner("2024-01", 150))
+    sim = Simulation(situation=data)
+    np.testing.assert_array_equal(
+        sim.calculate("additional_state_pension", 2024), [8320, 7800]
+    )
+
+
 def test_january_split_takes_precedence_over_twenty_four_months():
     # Core's set_input_dispatch_by_period keeps the January input for 2024.
     # The second person's £160 a week is all additional pension under
@@ -61,26 +72,47 @@ def test_january_split_takes_precedence_over_twenty_four_months():
 
 @pytest.mark.parametrize(
     "first, second",
-    [("2024", "month:2024-01:12"), ("month:2024-01:12", "month:2024-01:12")],
+    [
+        ("2024", "month:2024-01:12"),
+        ("month:2024-01:12", "month:2024-01:12"),
+        ("month:2024-01:12", "2024"),
+    ],
 )
-def test_a_later_spelling_keeps_an_earlier_split(first, second):
-    # Core's own builder stores the second person's month:2024-01:12 amounts
-    # as 2024 and discards the first person's. SituationBuilder keeps both.
-    # Each pays £160 × 52 = £8,320 of additional pension.
-    data = household(pensioner(first, 160), pensioner(second, 160))
+def test_each_way_of_writing_one_year_keeps_both_splits(first, second):
+    # Core reads month:2024-01:12 as 2024 and keeps both people's amounts.
+    # That is £160 × 52 = £8,320 and £150 × 52 = £7,800 of additional pension.
+    data = household(pensioner(first, 160), pensioner(second, 150))
     sim = Simulation(situation=data)
     np.testing.assert_array_equal(
-        sim.calculate("additional_state_pension", 2024), [8320, 8320]
+        sim.calculate("additional_state_pension", 2024), [8320, 7800]
     )
 
 
-def test_a_later_year_keeps_an_earlier_twelve_month_split():
-    # Core adds the second person's 2024 amounts to the stored 2024 array.
-    # Each pays £160 × 52 = £8,320 of additional pension.
-    data = household(pensioner("month:2024-01:12", 160), pensioner("2024", 160))
-    sim = Simulation(situation=data)
+@pytest.mark.parametrize(
+    "axis, stored_amounts",
+    [
+        ({"period": "2024"}, [100, 0, 160, 0]),
+        ({"period": "year:2024"}, [100, 0, 160, 0]),
+        ({"period": "month:2024-01:12"}, [100, 0, 160, 0]),
+        # Core reads no index as the first person.
+        ({"period": "2024", "index": None}, [100, 0, 160, 0]),
+        ({"period": "2024", "index": 1}, [0, 100, 0, 160]),
+    ],
+)
+def test_an_axis_on_a_split_marks_the_person_it_varies(axis, stored_amounts):
+    # Two cells of two people. Only the varied person has an amount in each.
+    data = {
+        "people": {"first": {}, "second": {}},
+        "axes": [[dict(name=ADDON, min=100, max=160, count=2, **axis)]],
+    }
+    builder = SimulationBuilder()
+    sim = builder.build_from_dict(system, data)
+    state_pension.record_split_omissions(sim.persons, data, builder)
+    stored = get_stored_input(sim.get_holder(ADDON), period_("2024"), "default")
+    np.testing.assert_array_equal(stored, stored_amounts)
     np.testing.assert_array_equal(
-        sim.calculate("additional_state_pension", 2024), [8320, 8320]
+        state_pension.split_amount_rows(sim.persons, ADDON, period_("2024"), stored),
+        np.array(stored_amounts) > 0,
     )
 
 
@@ -102,9 +134,9 @@ def test_supplied_rows_match_core_for_every_period_order():
                     f"p{i}": {ADDON: {when: i}} for i, when in enumerate(order, start=1)
                 }
             }
-            builder = SituationBuilder()
+            builder = SimulationBuilder()
             sim = builder.build_from_entities(system, data)
-            state_pension.record_split_omissions(sim.persons, builder)
+            state_pension.record_split_omissions(sim.persons, data, builder)
             holder = sim.get_holder(ADDON)
             years = holder.get_known_periods()
             assert years
