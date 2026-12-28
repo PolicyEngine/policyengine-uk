@@ -108,6 +108,8 @@ carries:
     - corporate_wealth
     - council_tax_band
     - council_tax_liability_disregard_category
+    - council_tax_reduction_claim_before_april_2017
+    - council_tax_reduction_family_premium_protected
     - council_tax_reduction_working_age_uc_has_lcw_element
     - council_tax_resident_interest
     - defined_benefit_pension_share
@@ -199,6 +201,7 @@ carries:
     - legacy_prescribed_accommodation_capital_exception
     - liable_for_share_of_household_rent
     - lifetime_isa_balance
+    - limited_capability_for_work_for_196_days
     - lives_in_tv_licence_residential_care_accommodation
     - local_authority
     - main_residence_land_value
@@ -355,6 +358,7 @@ carries:
     - company_car_private_use_payments
     - council_tax
     - council_tax_benefit_reported
+    - council_tax_reduction_eligible_childcare_expenses
     - covenanted_payments
     - dfe_education_spending
     - diesel_spending
