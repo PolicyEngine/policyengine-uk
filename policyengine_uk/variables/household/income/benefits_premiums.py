@@ -92,7 +92,9 @@ class benefits_premiums(Variable):
         "housing_benefit_severe_disability_premium, which leaves out "
         "commercial lodgers and resident landlords and applies the Great "
         "Britain pension-age couple hospital rules and the covered GB/NI "
-        "working-age couple rules. Otherwise it retains the appropriate "
+        "working-age couple rules. It also adds "
+        "housing_benefit_hospital_disability_premium in a working-age claim. "
+        "Otherwise it retains the appropriate "
         "shared schedule. This is the switch the personal allowance uses. Council "
         "Tax Reduction chooses the shared schedules separately with "
         "council_tax_reduction_pensioner, and Income Support uses the "
@@ -124,7 +126,7 @@ class benefits_premiums(Variable):
             & (hb_sdp != shared_sdp),
             shared_working_age - shared_sdp + hb_sdp,
             shared_working_age,
-        )
+        ) + benunit("housing_benefit_hospital_disability_premium", period)
         shared_pension_age = benunit("pension_age_benefits_premiums", period)
         pension_age_premiums = (
             shared_pension_age

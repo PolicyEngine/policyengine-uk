@@ -77,4 +77,10 @@ class income_support_applicable_amount(Variable):
                 benunit, "income_support_severe_disability_premium", period
             )
             premiums = where(severe != shared, premiums - shared + severe, premiums)
+        # Sch 2 paras 11 and 12(1)(a)(i). Keep the shared HB and CTR
+        # premium unchanged and never give the disability premium twice.
+        extra = benunit("income_support_disability_premium", period) - benunit(
+            "disability_premium", period
+        )
+        premiums = premiums + extra
         return personal_allowance + premiums

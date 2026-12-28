@@ -5,7 +5,8 @@
 # s.3); a claimant is responsible for children and QYPs under the Child Tax
 # Credit rules (SI 2002/2007 regs 3 and 5). Dependants are never claimants.
 # 2020-21 elements (SI 2002/2005 Sch 2): lone parent 2,045; couple 2,045;
-# disabled 3,220; severe disability 1,390. Hours: 16 for lone parents and
+# disabled 3,220; severe disability 1,390. By the
+# day they make 2,047.65, 3,222.95 and 1,390.65 for the year. Hours: 16 for lone parents and
 # disabled workers, 24 for a couple with children (one working 16+), 30 at 25+.
 
 - name: A couple with an 18-year-old QYP and a 10-year-old needs 24 hours, not 16
@@ -59,7 +60,7 @@
         members: [parent_1, parent_2, student]
   output:
     is_WTC_eligible: true
-    WTC_couple_element: 2_045
+    WTC_couple_element: 2_047.65
     WTC_lone_parent_element: 0
 
 - name: A lone parent whose only dependant is an 18-year-old QYP qualifies on 16 hours
@@ -83,7 +84,7 @@
         members: [parent, student]
   output:
     is_WTC_eligible: true
-    WTC_lone_parent_element: 2_045
+    WTC_lone_parent_element: 2_047.65
     WTC_couple_element: 0
 
 - name: A childless 17-year-old is not a lone parent and needs to be 25 for the 30-hour route
@@ -150,12 +151,12 @@
         would_claim_uc_at_legacy_closure: false
         members: [worker]
   output:
-    WTC_severely_disabled_element: 1_390
+    WTC_severely_disabled_element: 1_390.65
 
 - name: Childcare element counts children until the September after their 15th birthday
   # A 16-year-old is past the reg 14(3) limit, so only the 10-year-old counts:
-  # the one-child cap applies. Cap 175 x 52 = 9,100 (the limit has been 175 a
-  # week since 2005); 70% of that is 6,370 (the 20,000 of charges exceed the
+  # the one-child cap applies. Cap 175 / 7 x 365 = 9,125 (the limit has been
+  # 175 a week since 2005); 70% of that is 6,387.50 (the 20,000 of charges exceed the
   # cap). Previously the 16-year-old counted and the two-child cap applied.
   period: 2020
   absolute_error_margin: 0.01
@@ -178,7 +179,7 @@
         members: [parent, teenager, child]
   output:
     is_child_for_working_tax_credit_childcare_element: [false, false, true]
-    WTC_childcare_element: 6_370
+    WTC_childcare_element: 6_387.50
 
 - name: Childcare element counts a disabled child until the September after their 16th birthday
   period: 2020

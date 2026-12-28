@@ -82,7 +82,9 @@ class housing_benefit_special_earnings_disregard_eligible(Variable):
             "housing_benefit_severe_disability_premium_before_hospital_rules",
             period,
         )
-        disability = benunit("disability_premium", period) > 0
+        disability = (benunit("disability_premium", period) > 0) | (
+            benunit("housing_benefit_hospital_disability_premium", period) > 0
+        )
         working = disability | (where(covered, before, shared) > 0)
         if period.start.year >= FIRST_PREMIUM_RATE_YEAR:
             name = "working_age_benefits_premiums"
