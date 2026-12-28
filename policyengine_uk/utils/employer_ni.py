@@ -231,7 +231,9 @@ def cost_before_employer_ni(cost, bands, rate, offset):
             for share, threshold in bands
             if threshold <= kink
         ]
-        slope = 1 + rate * sum(share for share, _ in charged)
+        # Round only after adding one to the marginal rate.
+        share_total = sum(share for share, _ in charged)
+        slope = (1.0 + rate * share_total.astype(np.float64)).astype(np.float32)
         # An infinite threshold gives no finite solution, and is passed over.
         relief = sum(share * where(share > 0, start, 0) for share, start in charged)
         solution = nearest(solution, (cost + rate * relief) / slope)
