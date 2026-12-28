@@ -326,7 +326,8 @@ def test_every_reader_of_earlier_supplied_inputs_is_known():
         "variables/gov/dft/vehicle_excise_duty/car_vehicle_excise_duty.py",
         # Only for data with no years of their own.
         "utils/trading_allowance.py",
-        # Only for a year without an entry of its own.
+        # A pregnancy, only for a year without an entry of its own. Adoptions and
+        # foster placements of any earlier year.
         "utils/uc_work_related_requirements.py",
     }
     root = Path(policyengine_uk.__file__).parent
