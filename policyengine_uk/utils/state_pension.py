@@ -150,25 +150,33 @@ def _record_omissions(population, entities, builder, names):
     for name in names:
         if name not in builder.input_buffer:
             continue
+        # Which rows of the whole array each period's inputs set. A situation's
+        # entry is repeated in every cell of the axes, and Core sets an axis
+        # from its index onwards, one row in each cell. An index counted from
+        # the end can so leave out the first cells.
+        supplied = {}
+        cell = len(entities)
+
+        def mark(period_text, first):
+            rows = supplied.setdefault(
+                period_text, np.zeros(population.count, dtype=bool)
+            )
+            rows[first::cell] = True
+
         # Core reads every way of writing a period as the same one, so
         # month:2024-01:12 adds to the amounts others gave for 2024.
-        supplied = {}
         for row, inputs in enumerate(entities.values()):
             values = inputs.get(name, {})
             if not isinstance(values, dict):
                 values = {builder.default_period: values}
             for when, value in values.items():
                 if value is not None:
-                    key = str(period_(when))
-                    supplied.setdefault(key, set()).add(row)
+                    mark(str(period_(when)), row)
         for group in builder.axes:
             for axis in group:
                 if axis["name"] == name:
                     when = str(period_(axis.get("period") or builder.default_period))
-                    # Core counts the index along all the axis cells, and a
-                    # negative one from their end.
-                    row = (axis.get("index") or 0) % len(entities)
-                    supplied.setdefault(when, set()).add(row)
+                    mark(when, axis.get("index", 0))
 
         # Core's finalize_variables_init sorts the buffered periods with
         # key_period_size: by unit, then by the size as text.
@@ -185,12 +193,8 @@ def _record_omissions(population, entities, builder, names):
             # expanded IDs can collide, for example p in cell 10 and p1 in
             # cell 0.
             for when, rows in _stored_rows(holder, periods, supplied).items():
-                if len(rows) < len(entities):
-                    missing = np.ones(len(entities), dtype=bool)
-                    missing[list(rows)] = False
-                    omitted["default", when] = np.tile(
-                        missing, population.count // len(entities)
-                    )
+                if not rows.all():
+                    omitted["default", when] = ~rows
         if omitted:
             holder._split_omissions = omitted
             if name == SEPTEMBER_STATUS:

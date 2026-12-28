@@ -181,6 +181,27 @@ def test_an_axis_that_counts_back_to_the_first_family():
     assert support(sim) == [0, 2_600, 2_600, 2_600]
 
 
+def test_an_axis_that_starts_before_the_first_cell():
+    # Three families in two cells make six rows. Core starts at the first.
+    axis = {"name": LIABLE, "period": "2026", "min": False, "max": True, "count": 2}
+    homes = [home(family(42)) for _ in range(3)]
+    sim = simulate(*homes, axes=[[{**axis, "index": -7}]])
+    assert support(sim) == [0] + [2_600] * 5
+
+
+@pytest.mark.parametrize("age", [42, 74])
+def test_an_axis_that_supplies_only_the_last_cell(age):
+    # Core sets the last of the six rows. In the other cells nobody has a value.
+    point = {"name": LIABLE, "period": "2026", "min": True, "max": True, "count": 1}
+    pay = {"name": "employment_income", "period": "2026", "min": 0, "max": 1}
+    sim = simulate(
+        home(family(age)),
+        home(family(age)),
+        axes=[[{**point, "index": -1}], [{**pay, "count": 3, "index": 0}]],
+    )
+    assert support(sim) == [2_600] * 6
+
+
 def test_clones_and_branches_know_who_was_left_out():
     sim = simulate(home(family(42, False)), home(family(42)))
     clone, branch = sim.clone(), sim.get_branch("other")

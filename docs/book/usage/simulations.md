@@ -1165,11 +1165,11 @@ For example, when a tenant householder lets a room to a family with its own rent
 If you leave the input out for every family, the model works out liability from the tenancy
 and rent inputs.
 
-A supplied `False` has one exception. If the family rents, as a tenant, boarder or lodger, a
+A supplied `False` has two exceptions. If the family rents, as a tenant, boarder or lodger, a
 supplied `is_liable_for_household_rent` of `True` for the claimant or their partner still
 counts, so a council tenant with that input keeps their support. Universal Credit also counts
-the claimant's child or qualifying young person. The exception does not cover an owner's
-site or mooring payment. A supplied `False` also doesn't count for a family with a share of a
+the claimant's child or qualifying young person. This exception does not cover an owner's
+site or mooring payment. Second, a supplied `False` doesn't count for a family with a share of a
 rented home's rent, usually the household head's, if you supply `True` for another family
 there. The model doesn't pass the share to the other family, and nobody would get support for
 it, so the first family keeps it. Earlier versions of the model paid a renter who was supplied
