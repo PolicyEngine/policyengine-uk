@@ -2,7 +2,12 @@ from datetime import date
 
 from policyengine_uk.model_api import *
 from policyengine_uk.utils.capital_valuation import exact_amount, round_to_penny
+from policyengine_uk.utils.dates import birth_day
 from policyengine_uk.utils.supplied_inputs import replaces_definition
+from policyengine_uk.utils.uc_childcare_charges import (
+    possible_partner,
+    uc_childcare_charges,
+)
 from policyengine_uk.variables.gov.dwp.universal_credit.childcare_element.uc_childcare_element import (
     uc_childcare_element,
     uc_childcare_element_by_assessment_period,
@@ -17,6 +22,40 @@ from policyengine_uk.variables.gov.local_authorities.council_tax_reduction.worki
 from policyengine_uk.variables.gov.local_authorities.council_tax_reduction.config import (
     is_scotland_scheme,
 )
+
+
+def _within_childcare_age(person, period):
+    """Count the whole year containing the first September Monday after
+    birthday 15 (16 for a disabled child). SSI 2021/249 reg 77(7) and
+    WSI 2013/3029 Sch 6 para 21(6).
+    """
+    disabled = (
+        person("is_disabled_for_benefits", period)
+        | person("is_severely_disabled_for_benefits", period)
+        | person("is_blind", period)
+        | (person("attendance_allowance", period) > 0)
+        | person("would_receive_aa_or_dla_care_but_for_hospital_stay", period)
+        | person(
+            "would_receive_pip_adp_padp_or_scottish_adult_dla_but_for_hospital_stay",
+            period,
+        )
+        | (person("dla_sc", period) > 0)
+        | (person("pip_dl", period) > 0)
+        # SSI 2021/249 reg 77(15)(a) includes either component of PIP or DLA.
+        | (
+            is_scotland_scheme(person.household("country", period))
+            & ((person("pip_m", period) > 0) | (person("dla_m", period) > 0))
+        )
+        | (person("child_disability_payment", period) > 0)
+        | (person("adult_disability_payment", period) > 0)
+        | (person("armed_forces_independence_payment", period) > 0)
+    )
+    # The cutoff has passed only if the birthday preceded last September's
+    # first Monday. A birthday on that Monday qualifies until next year.
+    previous_year = period.start.year - 1
+    monday = 1 + (-date(previous_year, 9, 1).weekday()) % 7
+    birth_year_limit = previous_year - where(disabled, 16, 15)
+    return birth_day(person, period) >= birth_year_limit * 10_000 + 900 + monday
 
 
 def _uc_elements(benunit, period, parameters):
@@ -40,9 +79,9 @@ def _uc_elements(benunit, period, parameters):
             benunit, period, parameters
         )
     p = parameters(period).gov.dwp.universal_credit.elements.childcare
-    expenses = max_(exact_amount(benunit.members("childcare_expenses", period)), 0)
+    charges = uc_childcare_charges(benunit, period, reconstruct_pennies=True)
     elements = uc_childcare_element_by_assessment_period(
-        benunit, period, parameters, maximum, benunit.sum(expenses) * p.coverage_rate
+        benunit, period, parameters, maximum, charges * p.coverage_rate
     )
     claimed = benunit("uc_childcare_element_claimed", period)
     return [where(claimed, element, 0) for element in elements]
@@ -97,6 +136,10 @@ class council_tax_reduction_working_age_childcare_deduction(Variable):
     documentation = (
         "Annual relevant childcare charges deducted from a working-age "
         "applicant's income in Scotland or Wales. Without Universal Credit, "
+        "only the applicant's and partner's charges and those of their "
+        "eligible children count. The whole tax year containing the first "
+        "Monday in September after age 15 (16 if disabled) counts. "
+        "In this calculation, "
         "the formula deducts the charges, up to a weekly maximum, where a "
         "lone parent, or both members of a couple, work 16 hours or more a "
         "week (remunerative work). Wales deducts "
@@ -127,9 +170,10 @@ class council_tax_reduction_working_age_childcare_deduction(Variable):
         "State's income figure, which has no childcare deduction. Each cap "
         "depends on how many children in the family have relevant childcare "
         "charges paid in respect of them: the formula counts the children "
-        "with positive childcare_expenses, and takes the two-or-more-children "
+        "with positive childcare_expenses (within the age limit for the "
+        "non-UC calculation), and takes the two-or-more-children "
         "cap only where at least two of them have charges. Where the family's "
-        "charges sit on an adult rather than on any child, the formula still "
+        "charges sit on the applicant or partner instead, the formula still "
         "deducts them, at the one-child cap. The formula does not model the "
         "incapacity, hospital and "
         "prison cases for couples."
@@ -156,7 +200,7 @@ class council_tax_reduction_working_age_childcare_deduction(Variable):
         person = benunit.members
         claimant_or_partner = working_age_applicant_or_partner(person, period)
         child = working_age_child(person, period)
-        children = benunit.sum(child)
+        legacy_child = child & _within_childcare_age(person, period)
         # Each cap depends on the children "in respect of whom relevant
         # childcare charges are paid" (WSI 2013/3029 Sch 6 para 20(3); SSI
         # 2021/249 regs 38(4) and 42(4)), not on all the family's children.
@@ -177,16 +221,18 @@ class council_tax_reduction_working_age_childcare_deduction(Variable):
         )
         in_work = person("weekly_hours", period) >= benunit.project(hours_threshold)
         all_claimants_in_work = benunit.sum(claimant_or_partner & ~in_work) == 0
-        charges = benunit.sum(expenses)
+        payer = claimant_or_partner | possible_partner(person, period)
+        charges = benunit.sum(expenses * (payer | legacy_child))
+        legacy_two_or_more = benunit.sum(legacy_child & (expenses > 0)) >= 2
         weekly_cap = where(
             scotland,
             where(
-                two_or_more,
+                legacy_two_or_more,
                 scot.childcare.maximum_two_or_more_children,
                 scot.childcare.maximum_one_child,
             ),
             where(
-                two_or_more,
+                legacy_two_or_more,
                 wales.childcare.maximum_two_or_more_children,
                 wales.childcare.maximum_one_child,
             ),
@@ -197,7 +243,7 @@ class council_tax_reduction_working_age_childcare_deduction(Variable):
         # (3)(a) retains a (c) cross-reference. This reading keeps the
         # whole-deduction cap in SSI 2012/303 reg 27(1)(c) and (3).
         legacy = where(
-            (children > 0) & all_claimants_in_work,
+            benunit.any(legacy_child) & all_claimants_in_work,
             min_(charges, weekly_cap * WEEKS_IN_YEAR),
             0,
         )
