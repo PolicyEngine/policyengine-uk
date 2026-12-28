@@ -49,6 +49,7 @@ from policyengine_uk import CountryTaxBenefitSystem, Microsimulation, Simulation
 from policyengine_uk.data import UKMultiYearDataset, UKSingleYearDataset
 from policyengine_uk.utils.entered_fractions import entered_in_fractions
 from policyengine_uk.utils.household_subset import (
+    SHARED_CALCULATIONS,
     TAKEN_FROM_WHOLE_POPULATION,
     WHOLE_POPULATION,
     WHOLE_POPULATION_VARIABLES,
@@ -713,13 +714,24 @@ def test_a_dropped_subset_keeps_no_array(copies):
     with household_subset(simulation, "test", in_the_couple, copies) as subset:
         branch = subset.simulation
         branch.calculate("income_tax", 2026)
+        # Council Tax Reduction asks what the tax would be without some income.
+        # The branch keeps that calculation for other formulas to share.
+        branch.calculate("council_tax_benefit", 2026)
+        shared = list(getattr(branch, SHARED_CALCULATIONS).values())
+        assert shared
         # Read these, so that the branch holds them.
         benunit = branch.populations["benunit"]
         assert len(benunit.members_position) == len(benunit.ordered_members_map)
-        kept = [weakref.ref(array) for array in arrays_of(branch)]
+        kept = [
+            weakref.ref(array)
+            for simulation_dropped in (branch, *shared)
+            for array in arrays_of(simulation_dropped)
+        ]
         assert branch._entered_fractions
         assert len(kept) > 100
         del subset, benunit
     assert branch.branch_name == "test"
-    assert arrays_of(branch) == []
+    for simulation_dropped in (branch, *shared):
+        assert arrays_of(simulation_dropped) == []
+    assert SHARED_CALCULATIONS not in branch.__dict__
     assert [array().shape for array in kept if array() is not None] == []
