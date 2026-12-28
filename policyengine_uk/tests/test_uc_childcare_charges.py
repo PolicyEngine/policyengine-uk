@@ -149,7 +149,7 @@ def test_drawn_families(families, year):
     np.testing.assert_allclose(paid, expected, atol=0.01)
 
 
-def lone_parent(parent, children, region="LONDON"):
+def lone_parent(parent, children, region="LONDON", claims_uc=True):
     people = {
         str(i): {key: {YEAR: value} for key, value in facts.items()}
         for i, facts in enumerate([parent, *children])
@@ -158,7 +158,7 @@ def lone_parent(parent, children, region="LONDON"):
         situation={
             "people": people,
             "benunits": {
-                "family": {"members": list(people), "would_claim_uc": {YEAR: True}}
+                "family": {"members": list(people), "would_claim_uc": {YEAR: claims_uc}}
             },
             "households": {
                 "home": {
@@ -409,6 +409,7 @@ def test_non_uc_mobility_only_pip(region, expected):
             },
         ],
         region,
+        claims_uc=False,
     )
     assert sim.calculate("universal_credit", YEAR)[0] == 0
     deduction = "council_tax_reduction_working_age_childcare_deduction"

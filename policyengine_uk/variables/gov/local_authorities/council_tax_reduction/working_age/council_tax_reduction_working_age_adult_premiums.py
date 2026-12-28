@@ -45,10 +45,11 @@ class council_tax_reduction_working_age_adult_premiums(Variable):
         "mobility component, lowest rate care component or armed forces "
         "independence payment that stopped. They "
         "do not record the rate, so they add no enhanced disability premium. "
-        "The model does not apply the exclusion for limited capability for "
-        "work to any other disability premium, and leaves out the employment "
-        "and support allowance components. For an award worked out from entered "
-        "facts, council_tax_reduction_working_age_applicable_amount does both."
+        "The model also applies the exclusion to listed awards in payment. "
+        "For an award worked out from entered facts, "
+        "council_tax_reduction_working_age_applicable_amount removes any "
+        "remaining ordinary premium for excluded weeks and adds the "
+        "employment and support allowance components."
     )
     definition_period = YEAR
     unit = GBP

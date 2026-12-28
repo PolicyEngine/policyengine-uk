@@ -1,0 +1,10 @@
+description: Whether councils in Scotland refuse the working-age Council Tax Reduction disability premium to a couple on Universal Credit when either partner has limited capability for work, not only when the applicant has.
+values:
+  2022-04-01: false
+  2022-11-03: true
+metadata:
+  label: Scottish disability premium barred by a partner's limited capability for work
+  unit: bool
+  reference:
+    - title: The Council Tax Reduction and Council Tax (Discounts) (Miscellaneous Amendment) (No. 2) (Scotland) Regulations 2022 reg. 3(2)(c), paragraph 12(8)(b)
+      href: https://www.legislation.gov.uk/ssi/2022/271/regulation/3/made
