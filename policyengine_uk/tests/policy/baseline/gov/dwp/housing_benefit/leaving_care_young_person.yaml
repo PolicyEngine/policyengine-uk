@@ -889,3 +889,119 @@
   output:
     is_housing_benefit_single_claimant: true
     is_housing_benefit_benefit_cap_single_claimant_rate: true
+
+- name: No spare room, and income at the applicable amount
+  # £90.50 x 52 = £4,706. Two bedrooms: £208.27 x 52 = £10,830.04.
+  period: 2024
+  absolute_error_margin: 0.01
+  input:
+    people:
+      carer: {age: 40, is_household_head: true, housing_benefit_reported: 1, private_pension_income: 4_706}
+      young_person:
+        age: 17
+        current_education: UPPER_SECONDARY
+        is_looked_after_by_local_authority: true
+        is_excluded_from_benefits_under_leaving_care_act: true
+      foster_child: {age: 5, is_looked_after_by_local_authority: true}
+    benunits:
+      family:
+        members: [carer, young_person, foster_child]
+        claims_universal_credit: false
+    households:
+      home:
+        members: [carer, young_person, foster_child]
+        rent: 21_000
+        tenure_type: RENT_PRIVATELY
+        brma: MAIDSTONE
+        region: SOUTH_EAST
+        housing_benefit_unused_bedrooms: 0
+  output:
+    housing_benefit_LHA_allowed_bedrooms: 2
+    housing_benefit: 10_830.04
+
+- name: No spare room, and income a penny above the applicable amount
+  # 65% of a penny. Reg 2(1) needs a bedroom beyond those in use, whatever the income.
+  period: 2024
+  absolute_error_margin: 0.01
+  input:
+    people:
+      carer: {age: 40, is_household_head: true, housing_benefit_reported: 1, private_pension_income: 4_706.01}
+      young_person:
+        age: 17
+        current_education: UPPER_SECONDARY
+        is_looked_after_by_local_authority: true
+        is_excluded_from_benefits_under_leaving_care_act: true
+      foster_child: {age: 5, is_looked_after_by_local_authority: true}
+    benunits:
+      family:
+        members: [carer, young_person, foster_child]
+        claims_universal_credit: false
+    households:
+      home:
+        members: [carer, young_person, foster_child]
+        rent: 21_000
+        tenure_type: RENT_PRIVATELY
+        brma: MAIDSTONE
+        region: SOUTH_EAST
+        housing_benefit_unused_bedrooms: 0
+  output:
+    housing_benefit_LHA_allowed_bedrooms: 2
+    housing_benefit: 10_830.03
+
+- name: No spare room, and income £52 above the applicable amount
+  # £10,830.04 - 65% x £52 = £10,796.24.
+  period: 2024
+  absolute_error_margin: 0.01
+  input:
+    people:
+      carer: {age: 40, is_household_head: true, housing_benefit_reported: 1, private_pension_income: 4_758}
+      young_person:
+        age: 17
+        current_education: UPPER_SECONDARY
+        is_looked_after_by_local_authority: true
+        is_excluded_from_benefits_under_leaving_care_act: true
+      foster_child: {age: 5, is_looked_after_by_local_authority: true}
+    benunits:
+      family:
+        members: [carer, young_person, foster_child]
+        claims_universal_credit: false
+    households:
+      home:
+        members: [carer, young_person, foster_child]
+        rent: 21_000
+        tenure_type: RENT_PRIVATELY
+        brma: MAIDSTONE
+        region: SOUTH_EAST
+        housing_benefit_unused_bedrooms: 0
+  output:
+    housing_benefit_LHA_allowed_bedrooms: 2
+    housing_benefit: 10_796.24
+
+- name: One spare room, and income £52 above the applicable amount
+  # Three bedrooms: £276.16 x 52 = £14,360.32, less £33.80.
+  period: 2024
+  absolute_error_margin: 0.01
+  input:
+    people:
+      carer: {age: 40, is_household_head: true, housing_benefit_reported: 1, private_pension_income: 4_758}
+      young_person:
+        age: 17
+        current_education: UPPER_SECONDARY
+        is_looked_after_by_local_authority: true
+        is_excluded_from_benefits_under_leaving_care_act: true
+      foster_child: {age: 5, is_looked_after_by_local_authority: true}
+    benunits:
+      family:
+        members: [carer, young_person, foster_child]
+        claims_universal_credit: false
+    households:
+      home:
+        members: [carer, young_person, foster_child]
+        rent: 21_000
+        tenure_type: RENT_PRIVATELY
+        brma: MAIDSTONE
+        region: SOUTH_EAST
+        housing_benefit_unused_bedrooms: 1
+  output:
+    housing_benefit_LHA_allowed_bedrooms: 3
+    housing_benefit: 14_326.52
