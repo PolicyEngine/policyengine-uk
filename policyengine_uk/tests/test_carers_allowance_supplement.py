@@ -1179,15 +1179,20 @@ def test_pension_paid_for_some_weeks_of_a_worked_out_award():
     # 1. State Pension 50p a week, war widow's pension £124.61 in one week:
     #    51 × (£83.30 - £0.50) = £4,222.80, both payments, 2 × £293.50 = £587.
     # 2. State Pension £30.93 a week, war widow's pension £52.93 for 25 weeks:
-    #    27 × £52.37 = £1,413.99. 27 weeks can cover both dates: £587.
-    # 3. War widow's pension £100 a week for 25 weeks: 27 × £83.30 = £2,249.10,
-    #    £587. For 26 weeks: 26 × £83.30 = £2,165.80, too few for October: £0.
-    # The model has no dates, so entering the supplement settles the rest.
+    #    27 × £52.37 = £1,413.99.
+    # 3. War widow's pension £100 a week for 25 weeks: 27 × £83.30 = £2,249.10.
+    #    For 26 weeks: 26 × £83.30 = £2,165.80.
+    # In 2 and 3 nothing is left to pay in 25 or 26 weeks. The dates are 26
+    # weeks apart, so 27 of 28 positions of the 25 weeks cover one date, and
+    # every position of the 26 weeks does: one payment, £293.50. A pension
+    # from 20 April to 11 October 2025 covers neither date and leaves £587.
+    # The model has no dates, so entering the supplement settles it.
     homes = [
         (26, 124.61, 1, {}, 4_222.80, 587),
-        (1_608.36, 1_323.25, 25, {}, 1_413.99, 587),
-        (0, 2_500, 25, {}, 2_249.10, 587),
-        (0, 2_600, 26, {}, 2_165.80, 0),
+        (1_608.36, 1_323.25, 25, {}, 1_413.99, 293.50),
+        (0, 2_500, 25, {}, 2_249.10, 293.50),
+        (0, 2_600, 26, {}, 2_165.80, 293.50),
+        (0, 2_500, 25, {"carers_allowance_supplement": 587}, 2_249.10, 587),
         (26, 124.61, 1, {"carers_allowance_supplement": 293.50}, 4_222.80, 293.50),
     ]
     for state, widows, weeks, entered, award, expected in homes:
@@ -1221,3 +1226,63 @@ def test_the_same_weeks_with_an_entered_award():
             carer_support_payment=award,
         )
         assert supplement(sim, 2025) == pytest.approx(expected, abs=0.01)
+
+
+def most_common_payments(weeks, april_week):
+    """The payments that most positions of an unbroken gap in the award leave."""
+    counts = {(True, True): 0, (True, False): 0, (False, True): 0, (False, False): 0}
+    for start in range(1, 54 - weeks):
+        gap = range(start, start + weeks)
+        counts[april_week not in gap, april_week + 26 not in gap] += 1
+    most = max(counts.values())
+    return {payments for payments, count in counts.items() if count == most}
+
+
+@pytest.mark.parametrize("year", [2020, 2021, 2025])
+def test_a_pension_for_part_of_the_year_leaves_the_likeliest_payments(year):
+    # Social Security (Scotland) Act 2018 s 81(1)-(3) looks at each date. April's payment is
+    # £460.20 in 2020 and October's £462.80 in 2021 (s 81(4A) and (4B)).
+    amounts = {2020: (460.20, 230.10), 2021: (231.40, 462.80), 2025: (293.50, 293.50)}
+    april, october = amounts[year]
+    weeks = list(range(52))
+    sim = simulate(
+        year,
+        [
+            (
+                [
+                    {
+                        "age": 70,
+                        "care_hours": 40,
+                        "state_pension": 0,
+                        "war_widows_pension": 100 * n,
+                        "war_widows_pension_weeks": n,
+                    }
+                ],
+                {},
+                {},
+            )
+            for n in weeks
+        ],
+    )
+    paid = sim.calculate("carers_allowance_supplement", year)
+    for n in weeks:
+        # The first date falls in the first or second week of the tax year.
+        likely = most_common_payments(n, 1) | most_common_payments(n, 2)
+        assert min(abs(paid[n] - a * april - b * october) for a, b in likely) < 0.01, n
+
+
+@pytest.mark.parametrize("weeks, expected", [(17, 587), (18, 293.50), (49, 293.50)])
+def test_the_limits_between_two_payments_one_and_none(weeks, expected):
+    def paid(pension_weeks):
+        sim = carer(
+            2025,
+            age=70,
+            state_pension=0,
+            war_widows_pension=100 * pension_weeks,
+            war_widows_pension_weeks=pension_weeks,
+        )
+        return supplement(sim, 2025)
+
+    assert paid(weeks) == pytest.approx(expected, abs=0.01)
+    if weeks == 49:
+        assert paid(50) == 0

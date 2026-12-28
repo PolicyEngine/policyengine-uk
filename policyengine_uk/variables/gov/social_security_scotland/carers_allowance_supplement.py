@@ -8,6 +8,14 @@ from policyengine_uk.utils.overlapping_benefits import (
 from policyengine_uk.utils.single_precision import whole_pence
 from policyengine_uk.variables.household.demographic.country import Country
 
+# A war widow's pension can leave nothing to pay in some weeks, and the inputs
+# don't say which. Over all positions of an unbroken pension in the year, with
+# the dates in the first or second week and 26 weeks later, most leave both
+# payments up to 17 weeks, April's alone from 18 to 48 weeks and neither from
+# 51. At 49 and 50 weeks it depends on the first date.
+WEEKS_FOR_BOTH_PAYMENTS = 35
+WEEKS_FOR_ONE_PAYMENT = 3
+
 
 class carers_allowance_supplement(Variable):
     value_type = float
@@ -38,11 +46,15 @@ class carers_allowance_supplement(Variable):
         "works out, or an entered one within 1% (or a halfpenny a week) of 52 "
         "weeks at the weekly rate less any overlapping benefit. War widow's "
         "pension comes off only in the weeks it is paid for "
-        "(war_widows_pension_weeks), and more than 26 weeks must be left to "
-        "pay. The dates are 26 weeks apart, so an entered award worth more than 26 full "
+        "(war_widows_pension_weeks). Where it leaves nothing to pay in some "
+        "weeks, the model takes the payments that most positions of those "
+        "weeks in the year leave: both for up to 17 weeks, April's alone for "
+        "18 to 49, and none beyond. "
+        "The dates are 26 weeks apart, so an entered award worth more than 26 full "
         "weeks but less than the year brings October's payment alone, and a "
         "smaller one brings none. Where the award covered only part of the "
-        "year or had a break, enter carers_allowance_supplement: the payment "
+        "year or had a break, or a war widow's pension left nothing to pay in "
+        "some weeks, enter carers_allowance_supplement: the payment "
         "for the date or dates it covered, or 0 if it covered neither. It "
         "leaves out people who live abroad. The supplement is taxable from "
         "2018-19, and the income-related benefits don't count it."
@@ -73,7 +85,8 @@ class carers_allowance_supplement(Variable):
             ).gov.social_security_scotland.carer_support_payment,
         }
 
-        def is_whole_year(paid, benefit):
+        def payments(paid, benefit):
+            """Whether a whole year's award brings both payments, or one."""
             # What a full year's award leaves, week by week, as in the benefit.
             overlapping = max_(person(f"{benefit}_overlapping_benefits", period), 0)
             pension, share = war_widows_pension_in(
@@ -86,27 +99,30 @@ class carers_allowance_supplement(Variable):
             # Weekly amounts are whole pence, so the margin is at least 26p.
             margin = max_(WEEKS_IN_YEAR * HALF_PENNY * 100, left / 100)
             paid_pence = whole_pence(paid)
-            return (
-                (paid_pence > 0)
-                & (left > 0)
-                & (WEEKS_IN_YEAR * share_left > 26 + HALF_PENNY)
-                & (np.abs(paid_pence - left) <= margin)
+            whole_year = (
+                (paid_pence > 0) & (left > 0) & (np.abs(paid_pence - left) <= margin)
             )
+            weeks = WEEKS_IN_YEAR * share_left + HALF_PENNY
+            both = whole_year & (weeks >= WEEKS_FOR_BOTH_PAYMENTS)
+            return both, whole_year & ~both & (weeks >= WEEKS_FOR_ONE_PAYMENT)
 
         # An award that the model works out is always a whole year's.
-        april = is_whole_year(allowance, "carers_allowance")
+        both, one = payments(allowance, "carers_allowance")
         paid = allowance
         if year in (2024, 2025):
             paid = allowance + support
-            april |= is_whole_year(support, "carer_support_payment")
-            # One benefit and then the other.
-            april |= is_whole_year(paid, "carer_support_payment")
-        april |= (whole_pence(paid) > 0) & (
+            # The second: one benefit and then the other.
+            for award in (support, paid):
+                more_both, more_one = payments(award, "carer_support_payment")
+                both, one = both | more_both, one | more_one
+        both |= (whole_pence(paid) > 0) & (
             full_pence - whole_pence(paid) <= full_pence / 100
         )
+        one &= ~both
+        april = both | one
         # The dates are 26 weeks apart. An unbroken award of more than 26
         # weeks covers October's, but it can start after April's.
-        october = april | (paid - 26 * rate > HALF_PENNY)
+        october = both | (~one & (paid - 26 * rate > HALF_PENNY))
         if year >= 2026:
             # SI 2002/1457 art. 4 saved Carer's Allowance only for people who
             # had reached 65 before 28 October 2002 (born by 27 October 1937),
