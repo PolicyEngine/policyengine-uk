@@ -35,6 +35,7 @@ NEW_INPUTS = (
     "firm_electricity_supplied_to_customers_kwh",
     "firm_bics_excluded_electricity_supplied_kwh",
     "firm_gas_meter_points_served",
+    "firm_capacity_market_settlement_costs_levy_share",
 )
 TOTALS = ("firm_tax", "firm_only_tax", "firm_borne_tax")
 
@@ -265,7 +266,7 @@ def _components(system, name, seen):
 def test_no_aggregate_adds_a_supplier_obligation():
     system = CountryTaxBenefitSystem()
     memos = {name for name in system.variables if name.startswith(MEMO_PREFIX)}
-    assert len(memos) == 4
+    assert len(memos) == 5
     for name in system.variables:
         reached = _components(system, name, set())
         assert not reached & memos, name

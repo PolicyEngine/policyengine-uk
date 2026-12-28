@@ -590,7 +590,7 @@ programs:
     status: partial
     coverage: Great Britain
     variable: firm_capacity_market_charge_borne
-    notes: Firm-level charge borne in electricity bills at a rate the firm supplies, 0 by default, less the EII exempt share from 2024-25 and the BICS exempt share from 2027-28; a term of firm_borne_tax through firm_energy_levies_borne. Not in household_tax or gov_tax.
+    notes: Firm-level charge borne in electricity bills at a rate the firm supplies, 0 by default, less the EII exempt share from 2024-25 and the BICS exempt share from 2027-28; a term of firm_borne_tax through firm_energy_levies_borne. A supplier's own settlement costs levy (firm_supplier_obligation_capacity_market_settlement_costs_levy) is a memo line in no total. Not in household_tax or gov_tax.
 
   - id: feed_in_tariffs
     name: Feed-in Tariffs levelisation

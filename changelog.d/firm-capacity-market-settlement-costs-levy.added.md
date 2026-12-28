@@ -1,0 +1,1 @@
+Added the Capacity Market settlement costs levy a licensed electricity supplier owes (`firm_supplier_obligation_capacity_market_settlement_costs_levy`), the total the law sets for all suppliers from 2015-16 times the share the firm supplies. It is a memo line in no total, so no other result changes.
