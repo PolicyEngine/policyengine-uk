@@ -229,6 +229,7 @@ carries:
     - part_2_capital_income_disregarded_for_housing_benefit_supplied
     - part_2_capital_income_source
     - part_2_capital_value
+    - pension_credit_non_dependant_exception
     - pip_at_reassessment_weekly
     - pip_dl_points
     - pip_m_points
@@ -425,6 +426,7 @@ carries:
     - pension_contributions_via_bonus_sacrifice
     - pension_contributions_via_salary_sacrifice
     - pension_contributions_via_salary_sacrifice_pre_2015
+    - pension_credit_eligible_housing_costs
     - pension_credit_reported
     - pension_income
     - personal_pension_contributions
