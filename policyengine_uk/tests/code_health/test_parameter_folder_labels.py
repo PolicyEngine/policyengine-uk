@@ -15,7 +15,6 @@ folders ``gov.simulation`` and ``gov.dynamic`` are left out, because the app
 shows them apart from the policy tree.
 """
 
-from functools import lru_cache
 from pathlib import Path
 
 import pytest
@@ -134,21 +133,21 @@ def _shown_label(folder: ParameterNode | ParameterScale) -> str:
     return name[:1].upper() + name[1:]
 
 
-@lru_cache(maxsize=1)
-def _shown_labels() -> dict[str, str]:
+@pytest.fixture(scope="module")
+def shown_labels() -> dict[str, str]:
     """The shown label of each folder under ``gov``, as the files give it."""
     tree = ParameterNode("", directory_path=str(PARAMETERS))
     return {folder.name: _shown_label(folder) for folder in _folders(tree.gov)}
 
 
 @pytest.mark.parametrize("folder", FOLDER_LABELS)
-def test_folder_label_keeps_its_capitals(folder):
-    assert _shown_labels()[folder] == FOLDER_LABELS[folder]
+def test_folder_label_keeps_its_capitals(folder, shown_labels):
+    assert shown_labels[folder] == FOLDER_LABELS[folder]
 
 
-def test_no_policy_folder_label_starts_with_a_small_letter():
+def test_no_policy_folder_label_starts_with_a_small_letter(shown_labels):
     small = {
-        folder: label for folder, label in _shown_labels().items() if label[0].islower()
+        folder: label for folder, label in shown_labels.items() if label[0].islower()
     }
     assert not small, f"Folder labels that start with a small letter: {small}"
 
