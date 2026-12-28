@@ -121,6 +121,10 @@ from policyengine_uk.utils.measurement_branches import (
     drop_calculated_years,
     retained_input_variables,
 )
+from policyengine_uk.utils.partly_entered_inputs import (
+    PARTLY_ENTERED_INPUTS,
+    record_omitted_rows,
+)
 from policyengine_uk.utils.subsample import subsample_simulation
 from policyengine_uk.utils.uk_totals import PREFIX as UK_TOTAL_PREFIX
 from policyengine_uk.utils.uk_totals import uk_total_columns
@@ -1419,12 +1423,12 @@ class Simulation(CoreSimulation):
             period,
             self.__dict__.get("_entry_lost_fractions"),
         )
-        if variable in (
+        if variable in PARTLY_ENTERED_INPUTS | {
             FLAT_SHARE,
             ADDON_WEEKLY_BASE,
             "benunit_rent",
             "is_claimant_or_partner",
-        ):
+        }:
             # An accepted array write supplies every row, even for an
             # unchanged zero. Clones share the old mapping until a write.
             holder = self.get_holder(variable)
@@ -2021,6 +2025,7 @@ class Simulation(CoreSimulation):
         record_split_omissions(
             self.persons, situation, builder, extra_names=("is_claimant_or_partner",)
         )
+        record_omitted_rows(self, situation, builder)
         record_entered_fractions(self, situation, builder)
         self.has_axes = builder.has_axes
         self._capture_cgt_supplied_inputs()

@@ -175,6 +175,7 @@ carries:
     - housing_benefit_board_and_attendance_determination
     - housing_benefit_family_premium_category
     - housing_benefit_has_main_phase_esa
+    - housing_benefit_regulation_9_exclusion
     - housing_benefit_report_is_rate_rebate_only
     - housing_benefit_residential_capital_exception
     - in_FE
