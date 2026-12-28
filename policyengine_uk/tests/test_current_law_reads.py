@@ -114,11 +114,13 @@ READERS_UNDER_THE_FREEZE = [
 ]
 
 # The formulas here that make a subset of the reform simulation's households
-# (utils.household_subset): the property allowance choice and the Marriage
-# Allowance election.
+# (utils.household_subset): the property allowance choice, the Marriage
+# Allowance election and the limit on the tax that pensioner Council Tax
+# Reduction deducts, which compares only claims with pay beside other income.
 FORMULAS_SUBSETTING_THE_REFORM_SIMULATION = {
     "uses_property_allowance",
     "makes_marriage_allowance_election",
+    "council_tax_reduction_tax_deduction",
 }
 
 # Families that make each formula read current-law values, not only ask
