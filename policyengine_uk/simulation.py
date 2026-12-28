@@ -113,6 +113,7 @@ from policyengine_uk.data.capital_gains_projection import (
     add_capital_gains_projection,
     capital_gains_application_metadata,
 )
+from policyengine_uk.data.entity_contract import IDENTIFIER_COLUMNS
 from policyengine_uk.utils.dependencies import get_variable_dependencies
 from policyengine_uk.utils.data_source import built_from_data
 from policyengine_uk.utils.household_subset import WHOLE_POPULATION
@@ -176,6 +177,12 @@ from .tax_benefit_system import (
     parameter_reads_calendar_years,
     reform_parameter_defines,
 )
+
+
+# What loading a single-year dataset reads without asking whether it is there:
+# who lives where, and the region and age that bills, rents and student loans
+# grow by.
+NEEDED_TO_LOAD = (*IDENTIFIER_COLUMNS, "region", "age")
 
 
 def _projects_data(situation, dataset) -> bool:
@@ -1258,9 +1265,16 @@ class Simulation(CoreSimulation):
             donor, "_savings_income_projection", None
         )
         if getattr(self, "input_variables", None) is not None:
-            self.input_variables = self._adopted_input_names(donor)
+            names = self._adopted_input_names(donor)
             # Those names that stand for supplied values (delete_arrays).
-            self._adopted_names = frozenset(self.input_variables)
+            self._adopted_names = frozenset(names)
+            # Loading an export reads these whether or not the donor entered
+            # them. Without an entry the export holds the model's default.
+            self.input_variables = names + [
+                name
+                for name in NEEDED_TO_LOAD
+                if name not in names and name in self.tax_benefit_system.variables
+            ]
         # The marks of entries in fractions of a penny are one for each person
         # (utils.entered_fractions), so the replaced people's do not fit these.
         self._entered_fractions = {
@@ -1275,7 +1289,7 @@ class Simulation(CoreSimulation):
         self._update_split_exports()
 
     def _adopted_input_names(self, donor: "Simulation") -> List[str]:
-        """The names a single-year export writes as inputs: those the donor's
+        """The names a single-year export writes as entered: those the donor's
         export names, without any that this simulation did not take, that its
         tax-benefit system does not have, or that the model alone gave a value
         (``set_model_value``), which would come back as a supplied one."""
