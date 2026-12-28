@@ -22,7 +22,7 @@ def add_private_pension_uprating_factor(
         "gov.economic_assumptions.yoy_growth.obr.private_pension_index",
         data={
             "values": values,
-            # Anchor the index at 1 on 1 January 2014 so it includes the
+            # Start the index on 1 January 2014 so it includes the
             # 2015 growth, the first listed (#2692).
             "metadata": {"index_base_year": FIRST_YEAR - 1},
         },

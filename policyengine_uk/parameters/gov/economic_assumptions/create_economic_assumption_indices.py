@@ -11,7 +11,7 @@ UNROUNDED_INDICES = (
 )
 
 # The year and level some indices are counted from, forwards and backwards. An
-# index with no entry is 1 in its series' first year. Later levels are rounded,
+# index with no entry is 1 in its start year. Later levels are rounded,
 # so counting from another level shifts the ratios between them a little, and a
 # limit that moves by pence can move a person across it. These are the levels
 # the indices had before CPI and RPI growth to 2021 was corrected (#3244). A
@@ -20,9 +20,14 @@ UNROUNDED_INDICES = (
 INDEX_BASES = {
     "gov.economic_assumptions.yoy_growth.obr.consumer_price_index": (2021, 1.29848),
     "gov.economic_assumptions.yoy_growth.obr.rpi": (2021, 1.30407),
+    # UK spending combines CPI with population growth from 2021.
+    "gov.economic_assumptions.yoy_growth.uk_totals.consumer_price_index": (
+        2021,
+        1.30316,
+    ),
     # These two read the previous year's CPI or RPI growth.
     "gov.economic_assumptions.yoy_growth.obr.lagged_cpi": (2022, 1.29848),
-    "gov.economic_assumptions.yoy_growth.obr.private_pension_index": (2022, 1.05315),
+    "gov.economic_assumptions.yoy_growth.obr.private_pension_index": (2022, 1.07632),
 }
 
 
@@ -52,13 +57,12 @@ def growth_horizon(yoy_growth: ParameterNode) -> int:
 
 
 def index_start_year(parameter: Parameter) -> int:
-    """The year in which a growth series' index is 1. Its first step is the
-    growth of the year after.
+    """The index starts one year before its first growth step.
 
     By default the first growth year is the index base, so its growth is not in
     the index. A series can set `index_base_year` to an earlier year to anchor
-    the index there instead, so the first growth step is included. The anchor is
-    an index level of 1, not a growth observation. A reform can state growth in
+    the start there instead, so the first growth step is included. The start
+    level is 1 unless INDEX_BASES sets a later level. A reform can state growth in
     or before that year (an undated change starts in 2000); the index then
     starts in the reform's first year, as it does for a series without the
     setting.

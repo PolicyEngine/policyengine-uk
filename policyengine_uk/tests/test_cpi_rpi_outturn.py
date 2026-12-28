@@ -190,7 +190,7 @@ LEVELS_BEFORE = {
     "consumer_price_index": {2021: 1.29848, 2025: 1.61012},
     "rpi": {2021: 1.30407, 2025: 1.72166},
     "lagged_cpi": {2022: 1.29848, 2025: 1.55763},
-    "private_pension_index": {2022: 1.05315, 2025: 1.20278},
+    "private_pension_index": {2022: 1.07632, 2025: 1.22925},
 }
 
 
@@ -258,3 +258,10 @@ def test_a_reform_to_past_growth_leaves_a_later_housing_benefit_limit():
             "household_benefits_individual_non_dep_deduction", 2029
         )[0]
         assert deduction == pytest.approx(expected, abs=0.01)
+
+
+def test_uk_spending_keeps_its_later_levels():
+    # Main combines the 2020 level with CPI and population growth in 2021.
+    index = system.parameters.gov.economic_assumptions.indices.uk_totals.consumer_price_index
+    assert index("2021") == round(1.24854 * 1.04 * 1.0036, 5)
+    assert index("2025") == 1.67633

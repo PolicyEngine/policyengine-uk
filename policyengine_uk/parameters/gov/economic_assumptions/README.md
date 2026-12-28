@@ -8,23 +8,25 @@ generated from it by
 
 An index is 1 in its series' first listed year by default, so that year's
 growth is not in it. A series that sets `index_base_year` to the year before
-is 1 there instead, and its first step is the first listed growth (#2692).
+starts there instead, and its first step is the first listed growth (#2692).
+For series in `INDEX_BASES`, the starting level is worked back from the
+fixed level below. Other series start at 1.
 `obr.per_capita.gdp`, `obr.per_capita.mixed_income`, `obr.house_prices`,
 `obr.mortgage_interest`, `obr.petrol_spending_litre_proxy`,
 `obr.diesel_spending_litre_proxy`, `orr.per_capita.rail_passenger_journeys`,
 `ons.population` and `uk_totals.per_capita_gdp` set it to 2020,
-`obr.private_pension_index` to 2019 and `obr.lagged_average_earnings` to
+`obr.private_pension_index` to 2014 and `obr.lagged_average_earnings` to
 2021. Only an input dated before the first growth year reads that step. A
 reform that states growth in or before the base year (2020, say) moves the
-start: the index is 1 in the reform's first year, as for a series without the
-setting. A reform that starts later, in the first growth year, doesn't.
+start to the reform's first year. A reform that starts later, in the first
+growth year, doesn't.
 
-Private pension income grows from 2020 by the previous year’s RPI growth,
+Private pension income grows from 2015 by the previous year’s RPI growth,
 capped at 5%. The final rise uses the last available RPI rate one year later.
 
 The two `uk_totals` series combine a column's growth with population growth,
 each as its own index has it: no growth up to the year in which that index
-is 1. `uk_totals.consumer_price_index` therefore starts with CPI, in 2009, and
+starts. `uk_totals.consumer_price_index` therefore starts with CPI, in 2009, and
 population joins it from 2021. An input carried forward by the indices then
 keeps step with the household amounts and weights it sums, from any year and
 under any reform of the growth rates. Setting the level of an index itself,
@@ -191,9 +193,9 @@ Three horizons are stitched together for each OBR and ONS series (not
    detailed forecast tables. For 2009 to 2021, `consumer_price_index` and
    `rpi` come from ONS's monthly indices (D7BT and CHAW) instead: growth in
    the average of the twelve months from January to December, to four
-   decimals. The CPI and RPI indices are counted from a fixed level in 2021,
+   decimals. The CPI, RPI and UK spending indices use fixed levels in 2021,
    and the two that read the year before's growth, `lagged_cpi` and
-   `private_pension_index`, from one in 2022 (`INDEX_BASES`). Correcting the
+   `private_pension_index`, use fixed levels in 2022 (`INDEX_BASES`). Correcting the
    growth of earlier years therefore moves only earlier levels.
    `private_pension_index` growth starts in 2015, the first year the model
    covers. Each year's is the year before's RPI growth, up to 5%.
