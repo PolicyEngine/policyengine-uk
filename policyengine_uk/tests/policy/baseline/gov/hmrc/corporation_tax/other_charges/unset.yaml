@@ -14,6 +14,7 @@
     firm_tonnage_tax_payment_in_lieu_of_training: [0, 0]
     firm_reit_financing_cost_charge: [0, 0]
     firm_reit_excessive_rights_charge: [0, 0]
+    firm_reit_distribution_shortfall_charge: [0, 0]
     firm_authorised_surplus_payments_charge: [0, 0]
     firm_unauthorised_payments_charge: [0, 0]
     firm_unauthorised_payments_surcharge: [0, 0]

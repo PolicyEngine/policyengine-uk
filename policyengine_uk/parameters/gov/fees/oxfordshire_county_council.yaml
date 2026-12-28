@@ -1,7 +1,7 @@
-description: "The Oxford Zero Emission Zone charge, an amount the firm supplies."
+description: "Oxford road charges: the Zero Emission Zone charge, an amount the firm supplies, and the temporary congestion charge."
 metadata:
   label: "Oxfordshire County Council"
-# Variable row: computed by firm_oxford_zero_emission_zone_charge (variables/firm/sector_levies/roads).
+# The zero emission zone is a variable row: computed by firm_oxford_zero_emission_zone_charge (variables/firm/sector_levies/roads).
 zero_emission_zone:
   description: "Oxford Zero Emission Zone charge, computed by firm_oxford_zero_emission_zone_charge. This row puts it in firm_statutory_fees."
   metadata:
@@ -23,3 +23,42 @@ zero_emission_zone:
       reference:
         - title: "Oxfordshire County Council, charges for Oxford's ZEZ"
           href: https://www.oxfordshire.gov.uk/residents/roads-and-transport/oxford-zero-emission-zone-zez/charges-oxfords-zez
+temporary_congestion_charge:
+  description: "Oxford temporary congestion charge: £5 a day for a car without a permit driven through a charge location in charging hours, from 29 October 2025 until the traffic filter trial replaced it on 28 September 2026. Vans, lorries and other vehicles were not charged. The table is read at 30 April, so the charge shows in model year 2026 only: 2025 reads 0 although the last five months of 2025-26 were charged."
+  metadata:
+    label: "Oxford temporary congestion charge"
+    fee:
+      shape: flat
+      total: firm_statutory_fees
+      payee: "Oxfordshire County Council"
+      nations: ENGLAND
+      units:
+        input:
+          label: "Car-days charged the Oxford temporary congestion charge"
+          unit: day
+  in_force:
+    description: Whether the model has a verified amount for this charge.
+    values:
+      2000-01-01: false
+      2025-10-29: true
+      2026-09-28:
+        value: false
+        metadata:
+          reference:
+            - title: "Oxfordshire County Council, Traffic filter trial to start on 28 September: replaces the temporary congestion charge"
+              href: https://news.oxfordshire.gov.uk/traffic-filter-trial-to-start-on-28-september/
+    metadata:
+      unit: bool
+      label: "Oxford temporary congestion charge in force"
+  amount:
+    description: "Oxford temporary congestion charge."
+    values:
+      2025-10-29:
+        value: 5
+        metadata:
+          reference:
+            - title: "Oxfordshire County Council, Oxford temporary congestion charge starts tomorrow (28 October 2025): starts 29 October, £5 a day"
+              href: https://news.oxfordshire.gov.uk/oxford-temporary-congestion-charge-starts-tomorrow/
+    metadata:
+      unit: currency-GBP
+      label: "Oxford temporary congestion charge"

@@ -433,6 +433,14 @@ def test_every_firm_input_is_hidden_and_has_an_inert_default():
         "firm_ring_fence_relevant_income": 0,
         "firm_ring_fence_unactivated_allowance_brought_forward": 0,
         "firm_ring_fence_activated_allowance_brought_forward": 0,
+        "firm_ring_fence_losses_brought_forward": 0,
+        "firm_ring_fence_losses_brought_forward_financing_costs": 0,
+        "firm_claims_ring_fence_loss_against_other_profits": False,
+        "firm_ring_fence_losses_claimed_against_other_profits": 0,
+        "firm_claims_ring_fence_expenditure_supplement": False,
+        "firm_ring_fence_supplement_periods_claimed": 0,
+        "firm_ring_fence_supplement_pool_brought_forward": 0,
+        "firm_ring_fence_supplement_pool_reductions": 0,
         # An even spread over the year, not an inert value: it matters only
         # where there is new main-rate spend.
         "firm_main_rate_first_year_allowance_share_from_1_january": 90 / 365,

@@ -1,0 +1,15 @@
+description: Largest number of accounting periods for which a company can claim ring fence expenditure supplement.
+values:
+  2013-12-05:
+    value: 10
+    metadata:
+      reference:
+        - title: Finance Act 2015 Sch 11 paras 4 and 14 (10 periods, accounting periods ending on or after 5 December 2013)
+          href: https://www.legislation.gov.uk/ukpga/2015/11/schedule/11
+metadata:
+  unit: int
+  period: year
+  label: Ring fence expenditure supplement period limit
+  reference:
+    - title: Corporation Tax Act 2010 s 311(1)
+      href: https://www.legislation.gov.uk/ukpga/2010/4/section/311

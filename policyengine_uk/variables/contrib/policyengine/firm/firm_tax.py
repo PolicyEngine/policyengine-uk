@@ -38,7 +38,7 @@ class firm_tax(Variable):
         "charges outside the main computation "
         "(firm_corporation_tax_other_charges: the CFC charge, close company "
         "charges on loans and benefits to participators, restitution "
-        "interest, the policyholders' rate and the two REIT charges) and the "
+        "interest, the policyholders' rate and the three REIT charges) and the "
         "income tax and inheritance tax charges on the firm "
         "(firm_other_hmrc_charges: registered pension scheme charges and "
         "inheritance tax on close company transfers), less R&D tax credits "
@@ -49,8 +49,8 @@ class firm_tax(Variable):
         "paid out (Audio-Visual and Video Games Expenditure Credits above "
         "corporation tax, and theatre, orchestra and museums tax credits), the "
         "land remediation tax credit, and repayments of earlier years' tax "
-        "from carrying back a trading loss or a ring fence decommissioning "
-        "loss. This "
+        "from carrying back a trading loss, a terminal loss or a ring fence "
+        "decommissioning loss. This "
         "is liability, not incidence: summed over firms with firm_weight it is "
         "a receipts measure that must not be added to gov_tax, whose household "
         "terms already include employer National Insurance, VAT, business "
@@ -127,5 +127,6 @@ class firm_tax(Variable):
         "firm_cultural_payable_credit",
         "firm_land_remediation_tax_credit",
         "firm_trading_loss_carry_back_repayment",
+        "firm_terminal_loss_carry_back_repayment",
         "firm_ring_fence_decommissioning_repayment",
     ]

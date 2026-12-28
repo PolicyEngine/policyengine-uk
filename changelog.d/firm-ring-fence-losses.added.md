@@ -1,0 +1,1 @@
+Added ring fence loss relief for oil and gas companies: losses brought forward against ring fence profits and the supplementary charge, claims against other profits, and the ring fence expenditure supplement, each zero unless its inputs are supplied.

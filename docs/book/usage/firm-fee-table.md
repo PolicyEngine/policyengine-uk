@@ -3135,7 +3135,7 @@ by the facts, each sum is its own row.
 
 **Not coded:**
 
-- Right to rent penalties. The Immigration Act 2014 gives only a maximum: the sum is what the Secretary of State considers appropriate, up to £20,000 (ss.23(2) and 25(4)). The published sums are in a code of practice that lists the factors considered (s.32(2)). Penalties for employing someone without the right to work are out for the same reason: the notice names a sum up to a prescribed maximum (Immigration, Asylum and Nationality Act 2006 s.15(2)), with the factors in a code (s.19(1)).
+- Right to rent penalties. The Immigration Act 2014 gives only a maximum: the sum is what the Secretary of State considers appropriate, up to £20,000 (ss.23(2) and 25(4)). The published sums are in a code of practice that lists the factors considered (s.32(2)). Penalties for employing someone without the right to work are out for the same reason: the notice names a sum up to a prescribed maximum (Immigration, Asylum and Nationality Act 2006 s.15(2)), with the factors in a code (s.19(1)). The firm can supply either penalty, where it paid one, in `firm_home_office_civil_penalties_paid`.
 - The £60 vehicle exhaust emissions fixed penalty (SI 2002/1808 and the Welsh and Scottish versions): the notice goes to the person using the vehicle at a roadside test.
 - The Electoral Commission's £200 fixed monetary penalty (SI 2010/2860): no offence was read for which a business is the one liable.
 - Tobacco and vape retail licence fixed penalties at level 4 on the standard scale (Tobacco and Vapes Act 2026): no start date has been appointed.
@@ -3888,6 +3888,38 @@ and the start date were read in the law.
 - The £250 Climate Change Levy penalty for not telling HMRC of an end to taxable supplies (Finance Act 2000 Sch 6 para 57(2)): legislation.gov.uk shows the paragraph as prospective, with no start date.
 - The Landfill Tax penalty of half the tax for breaching a walking possession agreement (Finance Act 1996 Sch 5 para 24), a share of each case's tax that was not in this pass. The same penalties for the other levies were not read.
 
+### Rows added on 28 December 2026
+
+| Row | Payee | Shape | Units | Nations | First in force | Source |
+|---|---|---|---|---|---|---|
+| `employment_tribunals.other_awards` | The worker | variable (`firm_employment_tribunal_awards_paid`) | amount supplied | UK | 2015-04-01 | Employment Rights Act 1996 ss.117 and 123; Equality Act 2010 s.124 |
+| `regulatory_penalties.amount_supplied` | The regulator or the Consolidated Fund | variable (`firm_regulatory_penalties_paid`) | amount supplied | UK | 2015-04-01 | Data Protection Act 2018 s.157; Competition Act 1998 s.36; Financial Services and Markets Act 2000 s.206 |
+| `hmrc_penalties.other_penalties_supplied` | HM Revenue and Customs | variable (`firm_hmrc_other_penalties_paid`) | amount supplied | UK | 2015-04-01 | Finance Act 2007 Sch 24; Finance Act 2008 Sch 41; Finance Act 2003 s.26; Finance (No. 2) Act 2017 s.55 |
+| `home_office_penalties.amount_supplied` | Home Office | variable (`firm_home_office_civil_penalties_paid`) | amount supplied | UK | 2015-04-01 | Immigration, Asylum and Nationality Act 2006 s.15; Immigration and Asylum Act 1999 s.32 |
+| `local_housing_authorities.penalties_supplied` | The council, or the tenant | variable (`firm_housing_and_council_penalties_paid`) | amount supplied | UK | 2015-04-01 | Housing Act 2004 ss.214 and 249A; Housing and Planning Act 2016 s.40 |
+| `court_fines.amount_supplied` | The courts | variable (`firm_court_fines_paid`) | amount supplied | UK | 2015-04-01 | Health and Safety at Work etc. Act 1974 s.33; Employers' Liability (Compulsory Insurance) Act 1969 s.5 |
+| `customer_redress.other_statutory_compensation` | The customer, agent or employee | variable (`firm_other_statutory_compensation_paid`) | amount supplied | UK | 2015-04-01 | SI 1993/3053 reg 17; Consumer Credit Act 1974 s.75; Financial Services and Markets Act 2000 s.229; Patents Act 1977 s.40 |
+| `harbour_authorities.equivalence_class_a_to_50000` | The harbour authority | rate | input: gross tonnes up to 50,000 tonnes of each class A ship, added over its entries surcharged for no national minimum wage equivalence declaration | UK | 2024-12-01 | SI 2024/1015 Sch 2 para 1; in force 1 December 2024 |
+| `harbour_authorities.equivalence_class_a_over_50000` | The harbour authority | rate | input: gross tonnes above 50,000 tonnes of each class A ship, added over its entries surcharged for no national minimum wage equivalence declaration | UK | 2024-12-01 | SI 2024/1015 Sch 2 para 1; in force 1 December 2024 |
+| `harbour_authorities.equivalence_class_b_to_50000` | The harbour authority | rate | input: gross tonnes up to 50,000 tonnes of each class B ship, added over its entries surcharged for no national minimum wage equivalence declaration | UK | 2024-12-01 | SI 2024/1015 Sch 2 para 1; in force 1 December 2024 |
+| `harbour_authorities.equivalence_class_b_over_50000` | The harbour authority | rate | input: gross tonnes above 50,000 tonnes of each class B ship, added over its entries surcharged for no national minimum wage equivalence declaration | UK | 2024-12-01 | SI 2024/1015 Sch 2 para 1; in force 1 December 2024 |
+| `harbour_authorities.remuneration_class_a_to_50000` | The harbour authority | rate | input: gross tonnes up to 50,000 tonnes of each class A ship, added over its entries surcharged for no remuneration declaration | UK | 2026-12-01 | SI 2026/1160 Sch 2 para 1; in force 1 December 2026 |
+| `harbour_authorities.remuneration_class_a_over_50000` | The harbour authority | rate | input: gross tonnes above 50,000 tonnes of each class A ship, added over its entries surcharged for no remuneration declaration | UK | 2026-12-01 | SI 2026/1160 Sch 2 para 1; in force 1 December 2026 |
+| `harbour_authorities.remuneration_class_b_to_50000` | The harbour authority | rate | input: gross tonnes up to 50,000 tonnes of each class B ship, added over its entries surcharged for no remuneration declaration | UK | 2026-12-01 | SI 2026/1160 Sch 2 para 1; in force 1 December 2026 |
+| `harbour_authorities.remuneration_class_b_over_50000` | The harbour authority | rate | input: gross tonnes above 50,000 tonnes of each class B ship, added over its entries surcharged for no remuneration declaration | UK | 2026-12-01 | SI 2026/1160 Sch 2 para 1; in force 1 December 2026 |
+| `harbour_authorities.safe_working_class_a_to_50000` | The harbour authority | rate | input: gross tonnes up to 50,000 tonnes of each class A ship, added over its entries surcharged for no safe working declaration | UK | 2026-12-01 | SI 2026/1160 Sch 2 para 2; in force 1 December 2026 |
+| `harbour_authorities.safe_working_class_a_over_50000` | The harbour authority | rate | input: gross tonnes above 50,000 tonnes of each class A ship, added over its entries surcharged for no safe working declaration | UK | 2026-12-01 | SI 2026/1160 Sch 2 para 2; in force 1 December 2026 |
+| `harbour_authorities.safe_working_class_b_to_50000` | The harbour authority | rate | input: gross tonnes up to 50,000 tonnes of each class B ship, added over its entries surcharged for no safe working declaration | UK | 2026-12-01 | SI 2026/1160 Sch 2 para 2; in force 1 December 2026 |
+| `harbour_authorities.safe_working_class_b_over_50000` | The harbour authority | rate | input: gross tonnes above 50,000 tonnes of each class B ship, added over its entries surcharged for no safe working declaration | UK | 2026-12-01 | SI 2026/1160 Sch 2 para 2; in force 1 December 2026 |
+| `dvla.untaxed_vehicle_clamp_release` | Driver and Vehicle Licensing Agency | flat | input: untaxed vehicles released from a wheel clamp | UK | 2008-10-01 | SI 2008/2266 reg 11(a), amending SI 1997/2439 Sch 1; in force 1 October 2008 |
+| `dvla.untaxed_vehicle_removal_within_24_hours` | Driver and Vehicle Licensing Agency | flat | input: untaxed vehicles removed and collected within 24 hours | UK | 2008-10-01 | SI 2008/2266 reg 11(a), amending SI 1997/2439 Sch 1; in force 1 October 2008 |
+| `dvla.untaxed_vehicle_removal_after_24_hours` | Driver and Vehicle Licensing Agency | flat | input: untaxed vehicles removed and collected after 24 hours | UK | 2008-10-01 | SI 2008/2266 reg 11(a), amending SI 1997/2439 Sch 1; in force 1 October 2008 |
+| `dvla.untaxed_vehicle_storage` | Driver and Vehicle Licensing Agency | flat | input: days (24-hour periods, part periods counted) removed untaxed vehicles were stored | UK | 2008-10-01 | SI 2008/2266 reg 11(a), amending SI 1997/2439 Sch 1; in force 1 October 2008 |
+| `rates_information_penalties.england_false_proposal_information` | Valuation officer (Consolidated Fund) | flat | input: false information penalties on rating proposals in England, not a smaller proposer | England | 2018-03-27 | SI 2009/2268 reg 9A(3)(b); in force 27 March 2018 |
+| `rates_information_penalties.england_false_proposal_information_smaller` | Valuation officer (Consolidated Fund) | flat | input: false information penalties on rating proposals in England, smaller proposer | England | 2018-03-27 | SI 2009/2268 reg 9A(3)(a); in force 27 March 2018 |
+| `rates_information_penalties.wales_false_proposal_information` | Valuation officer (Welsh Consolidated Fund) | flat | input: false information penalties on rating proposals in Wales | Wales | 2023-04-01 | WSI 2023/350 reg 16(3); in force 1 April 2023 |
+| `oxfordshire_county_council.temporary_congestion_charge` | Oxfordshire County Council | flat | input: car-days charged the Oxford temporary congestion charge | England | 2025-10-29 | Oxfordshire County Council news releases; charged from 29 October 2025 to 27 September 2026 |
+
 ### Changes made by 2026 instruments
 
 Updated on 26 December 2026. Regulations made in 2026 changed some sums already in the
@@ -3929,7 +3961,9 @@ first batch, eleven of the twelve items ruled for the second, some in part, and
 most of the items ruled for later in the second and fourth checks are now rows above, as are most items of the fifth. A penalty is a
 row only where the law states the sum or a formula and a business is liable;
 where the law gives only a maximum or range, a court, regulator or council
-chooses, or a person is liable, it is documented. These parts are not coded:
+chooses, or a person is liable, it is documented. A firm that paid such a sum can
+supply it in one of the seven inputs under
+[Rows added on 28 December 2026](#rows-added-on-28-december-2026). These parts are not coded:
 
 - **Blocked until a person reads the source**, because the sites refused automated
   reading: Gas Safe Register registration fees, the Law Society of Scotland Client
@@ -3988,7 +4022,7 @@ chooses, or a person is liable, it is documented. These parts are not coded:
   waste duty of care and carrier penalties are rows above, with the England and Wales
   waste carrier penalty and DVSA CBT certificate books. Of the 28 items in that
   check, 9 were built in that pass and Northern Ireland HMO penalties are documented
-  (the council sets the sum); the later-items pass below covers the other 18.
+  (the council sets the sum; supply them in `firm_housing_and_council_penalties_paid`); the later-items pass below covers the other 18.
 - **Later-items pass (second and fourth checks)**: 25 items are rows above. From the
   second check: smoke-free sign penalties (England, Wales and Northern Ireland),
   carrier bag penalties in England, LBTT and Land Transaction Tax late return
@@ -4004,7 +4038,7 @@ chooses, or a person is liable, it is documented. These parts are not coded:
   penalty notices to providers, and the Northern Ireland commercial waste receptacle,
   planning, sunbed, vehicles on a road and abandoned vehicle penalties. Not coded:
   employment intermediary report penalties (the law sets only maxima; HMRC's £250,
-  £500 and £1,000 scale is practice), the Welsh minimum unit price penalty and the
+  £500 and £1,000 scale is practice; supply them in `firm_hmrc_other_penalties_paid`), the Welsh minimum unit price penalty and the
   night noise penalty for licensed premises (both go to a person, not the business),
   and Natural Resources Wales WEEE, batteries, shipment, UK ETS and species charges
   (the sums are in a PDF that was not opened, and the NRW site refused). Also not
@@ -4017,9 +4051,9 @@ chooses, or a person is liable, it is documented. These parts are not coded:
 - **Second check, not coded within built items**: the P11D(b) late return penalty (the
   provision was not read; employment-related securities late returns are rows of the
   seventh check); Pillar Two
-  penalties after six months; the Pensions Regulator's escalating daily penalty; DVLA
-  clamp, impound and storage fees (the regulations on legislation.gov.uk are shown
-  only as made, with lower sums); the charge certificate stage of London LEZ and Scottish
+  penalties after six months; the Pensions Regulator's escalating daily penalty; the
+  DVLA's £50 charge for disposing of a vehicle, seen only as made in 1997 (its clamp, removal and
+  storage charges are rows of 28 December); the charge certificate stage of London LEZ and Scottish
   LEZ penalties; the 2007 street works sums before 5 January 2026.
 - **Second check, documented only**: Civil Nuclear Constabulary charges are agreed
   for each nuclear operator, so they are an amount for the firm to supply; no row
@@ -4029,7 +4063,8 @@ chooses, or a person is liable, it is documented. These parts are not coded:
   the seventh check. DVSA graduated fixed penalties for drivers' hours and
   overloading are given to the driver. Companies House penalties for Companies Act
   offences are chosen by the registrar. Platform reporting, ESOS and single source
-  contract penalties set only maxima; such regimes are not searched further.
+  contract penalties set only maxima; such regimes are not searched further. Supply the
+  last two groups in `firm_regulatory_penalties_paid`.
 
 The list will be called checked only when the closed tasks are done (a text search
 of legislation.gov.uk for fixed and civil penalties, finished for all four nations; the
@@ -4096,10 +4131,9 @@ where the sum applies. Each case goes in one of the two. The model does not chec
 **Not coded:**
 - Variable monetary penalties, sums for individuals, and the early discount a Northern Ireland council may offer on the commercial waste receptacle penalty. The £100 itself is stated in art 22B(2) and stays built.
 - The Northern Ireland EU ETS excess emissions penalty: €100 per allowance, raised by the EU price index and converted at an official rate. Neither figure was read.
-- Business rates challenge false information penalties in England (£500, or £200 for a smaller proposer) and Wales (£200), not yet built. The valuation officer may remit them in full (SI 2009/2268 reg 9B(4); WSI 2023/350 reg 17(4)), which does not itself keep them out.
 - Fixed Penalty Order items 30 (the driver's haulage permit offence), 31 (obstructing an examiner) and 32 (breaching a prohibition notice, which is given to the driver), and the £60 Northern Ireland penalty for other breaches of Taxis Act s.3, which any person can owe.
 - The Care Quality Commission sums for registered managers.
-- Fulfilment house penalties: the Act sets only maxima, and the regulations were not identified.
+- Fulfilment house penalties: the Act sets only maxima, and the regulations were not identified. Supply them in `firm_hmrc_other_penalties_paid`.
 - The 12-month return penalties for these taxes where information is deliberately withheld, which are higher shares that depend on behaviour.
 - The VAT daily penalty for late returns and payments (Value Added Tax Act 1994 s.69(5)), whose daily rate can be a share of the VAT due; the penalty for other breaches is built.
 - SDLT late payment and alcohol duty under Finance Act 2009 Schedules 55 and 56: no source read shows them in force for that tax. Machine games duty is built for periods of more than 2 and less than 6 months; its penalties for shorter periods are not.

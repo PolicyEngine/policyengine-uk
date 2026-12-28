@@ -15,6 +15,14 @@
     firm_ring_fence_cluster_area_relevant_income: [0, 0, 0, 0, 0]
     firm_ring_fence_cluster_area_unactivated_allowance_brought_forward: [0, 0, 0, 0, 0]
     firm_epl_decarbonisation_expenditure: [0, 0, 0, 0, 0]
+    firm_ring_fence_losses_brought_forward: [0, 0, 0, 0, 0]
+    firm_ring_fence_losses_brought_forward_financing_costs: [0, 0, 0, 0, 0]
+    firm_claims_ring_fence_loss_against_other_profits: [false, false, false, false, false]
+    firm_ring_fence_losses_claimed_against_other_profits: [0, 0, 0, 0, 0]
+    firm_claims_ring_fence_expenditure_supplement: [false, false, false, false, false]
+    firm_ring_fence_supplement_periods_claimed: [0, 0, 0, 0, 0]
+    firm_ring_fence_supplement_pool_brought_forward: [0, 0, 0, 0, 0]
+    firm_ring_fence_supplement_pool_reductions: [0, 0, 0, 0, 0]
   output:
     # 19% x 50,000; 30% x 50,001 - 11/400 x 199,999; 45,000 - 2,750;
     # 30% above.
@@ -37,6 +45,14 @@
     firm_ring_fence_onshore_expenditure: [0, 0, 0, 0]
     firm_ring_fence_cluster_area_expenditure: [0, 0, 0, 0]
     firm_epl_decarbonisation_expenditure: [0, 0, 0, 0]
+    firm_ring_fence_losses_brought_forward: [0, 0, 0, 0]
+    firm_ring_fence_losses_brought_forward_financing_costs: [0, 0, 0, 0]
+    firm_claims_ring_fence_loss_against_other_profits: [false, false, false, false]
+    firm_ring_fence_losses_claimed_against_other_profits: [0, 0, 0, 0]
+    firm_claims_ring_fence_expenditure_supplement: [false, false, false, false]
+    firm_ring_fence_supplement_periods_claimed: [0, 0, 0, 0]
+    firm_ring_fence_supplement_pool_brought_forward: [0, 0, 0, 0]
+    firm_ring_fence_supplement_pool_reductions: [0, 0, 0, 0]
   output:
     # 19% x 300,000; 30% x 300,001 - 11/400 x 1,199,999; 30% above.
     corporation_tax: [57_000, 57_000.33, 450_000, 450_000.3]
@@ -59,6 +75,14 @@
     firm_ring_fence_onshore_relevant_income: [0, 0, 0, 0, 0]
     firm_ring_fence_cluster_area_expenditure: [0, 0, 0, 0, 0]
     firm_ring_fence_cluster_area_relevant_income: [0, 0, 0, 0, 0]
+    firm_ring_fence_losses_brought_forward: [0, 0, 0, 0, 0]
+    firm_ring_fence_losses_brought_forward_financing_costs: [0, 0, 0, 0, 0]
+    firm_claims_ring_fence_loss_against_other_profits: [false, false, false, false, false]
+    firm_ring_fence_losses_claimed_against_other_profits: [0, 0, 0, 0, 0]
+    firm_claims_ring_fence_expenditure_supplement: [false, false, false, false, false]
+    firm_ring_fence_supplement_periods_claimed: [0, 0, 0, 0, 0]
+    firm_ring_fence_supplement_pool_brought_forward: [0, 0, 0, 0, 0]
+    firm_ring_fence_supplement_pool_reductions: [0, 0, 0, 0, 0]
   output:
     # 10% of 1,200,000; of 1,000,000 - 300,000; of 1,000,000 - 200,000; of
     # nil; of -100,000 + 300,000.
@@ -78,6 +102,14 @@
     firm_ring_fence_plant_expenditure: 0
     firm_ring_fence_onshore_expenditure: 0
     firm_ring_fence_cluster_area_expenditure: 0
+    firm_ring_fence_losses_brought_forward: 0
+    firm_ring_fence_losses_brought_forward_financing_costs: 0
+    firm_claims_ring_fence_loss_against_other_profits: false
+    firm_ring_fence_losses_claimed_against_other_profits: 0
+    firm_claims_ring_fence_expenditure_supplement: false
+    firm_ring_fence_supplement_periods_claimed: 0
+    firm_ring_fence_supplement_pool_brought_forward: 0
+    firm_ring_fence_supplement_pool_reductions: 0
   output:
     # (275 x 20% + 91 x 10%) / 366 = 17.5137%. Corporation tax 300,000 -
     # 11/400 x 500,000.
@@ -96,6 +128,14 @@
     firm_ring_fence_financing_costs: 700_000
     firm_ring_fence_decommissioning_expenditure: 0
     firm_ring_fence_plant_expenditure: 0
+    firm_ring_fence_losses_brought_forward: 0
+    firm_ring_fence_losses_brought_forward_financing_costs: 0
+    firm_claims_ring_fence_loss_against_other_profits: false
+    firm_ring_fence_losses_claimed_against_other_profits: 0
+    firm_claims_ring_fence_expenditure_supplement: false
+    firm_ring_fence_supplement_periods_claimed: 0
+    firm_ring_fence_supplement_pool_brought_forward: 0
+    firm_ring_fence_supplement_pool_reductions: 0
   output:
     # The loss is 510,000 after the credit. The charge is on -1,000,000 +
     # 490,000 + 700,000 = 190,000. Payable 490,000 x 71%.
@@ -117,6 +157,14 @@
     firm_ring_fence_onshore_expenditure: [0, 0]
     firm_ring_fence_cluster_area_expenditure: [0, 0]
     firm_epl_decarbonisation_expenditure: [0, 0]
+    firm_ring_fence_losses_brought_forward: [0, 0]
+    firm_ring_fence_losses_brought_forward_financing_costs: [0, 0]
+    firm_claims_ring_fence_loss_against_other_profits: [false, false]
+    firm_ring_fence_losses_claimed_against_other_profits: [0, 0]
+    firm_claims_ring_fence_expenditure_supplement: [false, false]
+    firm_ring_fence_supplement_periods_claimed: [0, 0]
+    firm_ring_fence_supplement_pool_brought_forward: [0, 0]
+    firm_ring_fence_supplement_pool_reductions: [0, 0]
   output:
     # Company: 30% and 10% of 1,000,000, and 38% of 1,000,000 of levy profits.
     corporation_tax: [0, 300_000]

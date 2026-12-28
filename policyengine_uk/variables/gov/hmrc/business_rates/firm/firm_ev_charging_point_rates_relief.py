@@ -17,8 +17,8 @@ class firm_ev_charging_point_rates_relief(Variable):
         "transitional relief, other mandatory reliefs, then section 47 "
         "reliefs: Supporting Small Business, charitable top-ups, other "
         "centrally funded reliefs including freeports, then this relief. So "
-        "it comes last here, after freeport and investment zone relief and "
-        "film studios relief, and takes all that is left of the bill."
+        "it comes here after freeport and investment zone relief and film "
+        "studios relief, and takes all that is left of the bill."
     )
     definition_period = YEAR
     unit = GBP

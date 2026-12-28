@@ -188,3 +188,28 @@ union_inducement_northern_ireland:
     metadata:
       unit: currency-GBP
       label: "Union inducement award, Northern Ireland"
+other_awards:
+  description: "Other employment tribunal awards, supplied by the firm (firm_employment_tribunal_awards_paid): an amount supplied, not a computed rule. This row puts it in firm_penalties_and_awards."
+  metadata:
+    label: "Other employment tribunal awards"
+    fee:
+      shape: variable
+      variable: firm_employment_tribunal_awards_paid
+      total: firm_penalties_and_awards
+      payee: "The worker"
+      nations: UK
+  in_force:
+    description: "Whether this charge is modelled for the model year. A variable row is not switched by in_force: the supplied amount counts in any year, and the date is a placeholder."
+    values:
+      2000-01-01: false
+      2015-04-01: true
+    metadata:
+      unit: bool
+      label: "Other employment tribunal awards in force"
+      reference:
+        - title: "Employment Rights Act 1996 s.123 (compensatory award)"
+          href: https://www.legislation.gov.uk/ukpga/1996/18/section/123
+        - title: "Employment Rights Act 1996 s.117 (additional award)"
+          href: https://www.legislation.gov.uk/ukpga/1996/18/section/117
+        - title: "Equality Act 2010 s.124 (remedies)"
+          href: https://www.legislation.gov.uk/ukpga/2010/15/section/124

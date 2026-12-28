@@ -1,0 +1,28 @@
+# False information in a rating proposal: SI 2009/2268 reg 9A (England, from 27
+# March 2018) and WSI 2023/350 reg 16 (Wales, from 1 April 2023).
+- name: Case 1, one penalty of each kind, and a firm in Scotland.
+  period: 2026
+  absolute_error_margin: 0.01
+  input: &one_each
+    firm_region: [LONDON, LONDON, WALES, SCOTLAND]
+    firm_fee_units__rates_information_penalties__england_false_proposal_information: [1, 0, 0, 1]
+    firm_fee_units__rates_information_penalties__england_false_proposal_information_smaller: [0, 1, 0, 1]
+    firm_fee_units__rates_information_penalties__wales_false_proposal_information: [0, 0, 1, 1]
+  output:
+    # 500, 200 and 200. The rows cover firms in England or Wales only.
+    firm_fee_body__rates_information_penalties: [500, 200, 200, 0]
+    firm_penalties_and_awards: [500, 200, 200, 0]
+
+- name: Case 2, Wales starts in 2023-24.
+  period: 2022
+  absolute_error_margin: 0.01
+  input: *one_each
+  output:
+    firm_fee_body__rates_information_penalties: [500, 200, 0, 0]
+
+- name: Case 3, England starts in 2018-19.
+  period: 2017
+  absolute_error_margin: 0.01
+  input: *one_each
+  output:
+    firm_fee_body__rates_information_penalties: [0, 0, 0, 0]

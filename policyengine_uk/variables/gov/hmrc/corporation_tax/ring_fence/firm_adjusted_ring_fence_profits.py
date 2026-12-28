@@ -8,8 +8,10 @@ class firm_adjusted_ring_fence_profits(Variable):
     label = "Firm adjusted ring fence profits"
     documentation = (
         "Ring fence profits after R&D relief with no deduction for financing "
-        "costs, not below nil, before the investment allowance: the base of the "
-        "supplementary charge."
+        "costs, less ring fence losses brought forward worked out on the same "
+        "basis (firm_ring_fence_losses_brought_forward less its financing "
+        "costs), not below nil, before the investment allowance: the base of "
+        "the supplementary charge."
     )
     definition_period = YEAR
     unit = GBP
@@ -20,8 +22,16 @@ class firm_adjusted_ring_fence_profits(Variable):
     )
 
     def formula(firm, period, parameters):
-        return max_(
+        profits = max_(
             firm("firm_ring_fence_profits_after_rd_relief", period)
             + firm("firm_ring_fence_financing_costs", period),
             0,
         )
+        # s.330(3): the losses too leave financing costs out. The balance is
+        # an amount of its own, since other years' profits used it differently.
+        losses = max_(
+            firm("firm_ring_fence_losses_brought_forward", period)
+            - firm("firm_ring_fence_losses_brought_forward_financing_costs", period),
+            0,
+        )
+        return max_(profits - losses, 0)

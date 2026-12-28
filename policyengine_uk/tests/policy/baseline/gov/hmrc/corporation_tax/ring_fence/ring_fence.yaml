@@ -60,7 +60,7 @@
     firm_ring_fence_corporation_tax: [11_400, 18_000]
     corporation_tax: [28_500, 291_600.19]
 
-- name: A loss outside the ring fence does not reduce ring fence profits (s. 304); the model does not set a ring fence loss against other profits, which s. 37 allows.
+- name: A loss outside the ring fence does not reduce ring fence profits (s. 304); a ring fence loss goes against other profits only on a claim (s. 37).
   period: 2025
   absolute_error_margin: 0.1
   input:
@@ -69,7 +69,7 @@
     firm_losses_brought_forward: [1_000_000, 0]
   output:
     # First: 30,000 - 11/400 x 150,000 = 25,875. Second: ordinary tax
-    # 25,000 - 3/200 x 150,000 = 22,750; ring fence losses are not used.
+    # 25,000 - 3/200 x 150,000 = 22,750; the ring fence loss is not claimed.
     corporation_tax: [25_875, 22_750]
     supplementary_charge: [10_000, 0]
 

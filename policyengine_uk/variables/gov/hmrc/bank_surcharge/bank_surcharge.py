@@ -11,11 +11,13 @@ class bank_surcharge(Variable):
         "surcharge allowance. Surcharge profits are taxable total profits "
         "plus group relief surrendered by non-banking companies "
         "(firm_non_banking_group_relief_claimed, capped at the group relief "
-        "given), less the R&D expenditure credit brought in as a receipt of "
-        "the trade (s.269DA). Not modelled: the add-back of carried-forward "
-        "losses from non-banking or pre-2016 periods (s.269DC), the 25% cap "
-        "on a bank's pre-April 2015 trading losses (s.269CA), and the "
-        "transferred gains adjustments. A "
+        "given), plus the loss relief of non-banking or pre-2016 periods and "
+        "the net transferred gains the firm supplies "
+        "(firm_bank_surcharge_loss_relief_added_back and "
+        "firm_bank_surcharge_net_transferred_gains), less the R&D expenditure "
+        "credit brought in as a receipt of the trade (s.269DA). Not "
+        "modelled: the 25% cap on a bank's losses from before April 2015 "
+        "(s.269CA). A "
         "company in a group with other banking companies receives the share "
         "of the allowance in firm_bank_surcharge_allowance_share. The rate is "
         "day-weighted over each financial year from 1 April to 31 March, "
@@ -28,6 +30,8 @@ class bank_surcharge(Variable):
     defined_for = "firm_liable_to_corporation_tax"
     reference = (
         "https://www.legislation.gov.uk/ukpga/2010/4/section/269DA",
+        "https://www.legislation.gov.uk/ukpga/2010/4/section/269DC",
+        "https://www.legislation.gov.uk/ukpga/2010/4/section/269DD",
         "https://www.legislation.gov.uk/ukpga/2010/4/section/269DE",
         "https://www.legislation.gov.uk/ukpga/2010/4/section/269DJ",
     )
@@ -47,9 +51,16 @@ class bank_surcharge(Variable):
             max_(firm("firm_non_banking_group_relief_claimed", period), 0),
             group_relief,
         )
+        # s.269DC and s.269DCA: not capped at firm_losses_used, because
+        # capital and non-trading losses are inside firm_non_trading_profits.
+        loss_relief = max_(
+            firm("firm_bank_surcharge_loss_relief_added_back", period), 0
+        )
         profits = max_(
             firm("firm_taxable_profit", period)
             + non_banking
+            + loss_relief
+            + firm("firm_bank_surcharge_net_transferred_gains", period)
             - firm("firm_rd_expenditure_credit", period),
             0,
         )

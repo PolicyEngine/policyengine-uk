@@ -1,0 +1,23 @@
+# Release, removal and storage of untaxed vehicles (SI 1997/2439 Sch 1 as
+# amended by SI 2008/2266 reg 11 from 1 October 2008, before the first year the
+# fee table covers, so there is no earlier year to test).
+- name: Case 1, two vans clamped and a lorry removed.
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    firm_fee_units__dvla__untaxed_vehicle_clamp_release: [2, 0]
+    firm_fee_units__dvla__untaxed_vehicle_removal_after_24_hours: [1, 0]
+    firm_fee_units__dvla__untaxed_vehicle_storage: [3, 1]
+    firm_fee_units__dvla__untaxed_vehicle_removal_within_24_hours: [0, 1]
+  output:
+    # 1. 2 x 100 + 200 + 3 x 21 = 463. 2. 100 + 21 = 121.
+    firm_fee_body__dvla: [463, 121]
+    firm_penalties_and_awards: [463, 121]
+
+- name: Case 2, the first year of the firm model has the 2008 sums.
+  period: 2015
+  absolute_error_margin: 0.01
+  input:
+    firm_fee_units__dvla__untaxed_vehicle_clamp_release: 1
+  output:
+    firm_fee_body__dvla: 100

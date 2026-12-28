@@ -1,0 +1,61 @@
+# Interest on overpaid quarterly instalments: 2,000,000 overpaid for 3 months is
+# 500,000 pound-years. The rate is the one at 30 April of the model year.
+- name: Case 1, model year 2027.
+  period: 2027
+  absolute_error_margin: 0.01
+  input:
+    firm_legal_form: [COMPANY, COMPANY, SOLE_TRADER]
+    firm_ct_instalment_overpaid_pound_years: [500_000, 0, 500_000]
+  output:
+    # 3.75% (carried from 16 November 2026) x 500,000. Not a company: 0.
+    firm_ct_instalment_interest_received: [18_750, 0, 0]
+    firm_tax: [0, 0, 0]
+    firm_penalties_and_awards: [0, 0, 0]
+
+- name: Case 2, model year 2026.
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    firm_legal_form: [COMPANY, COMPANY, SOLE_TRADER]
+    firm_ct_instalment_overpaid_pound_years: [500_000, 0, 500_000]
+  output:
+    # 3.50% (from 29 December 2025) x 500,000. Not a company: 0.
+    firm_ct_instalment_interest_received: [17_500, 0, 0]
+    firm_tax: [0, 0, 0]
+    firm_penalties_and_awards: [0, 0, 0]
+
+- name: Case 3, model year 2025.
+  period: 2025
+  absolute_error_margin: 0.01
+  input:
+    firm_legal_form: [COMPANY, COMPANY, SOLE_TRADER]
+    firm_ct_instalment_overpaid_pound_years: [500_000, 0, 500_000]
+  output:
+    # 4.25% (from 17 February 2025; 4.00% starts on 19 May) x 500,000. Not a company: 0.
+    firm_ct_instalment_interest_received: [21_250, 0, 0]
+    firm_tax: [0, 0, 0]
+    firm_penalties_and_awards: [0, 0, 0]
+
+- name: Case 4, model year 2017.
+  period: 2017
+  absolute_error_margin: 0.01
+  input:
+    firm_legal_form: [COMPANY, COMPANY, SOLE_TRADER]
+    firm_ct_instalment_overpaid_pound_years: [500_000, 0, 500_000]
+  output:
+    # 0.50% (from 21 September 2009) x 500,000. Not a company: 0.
+    firm_ct_instalment_interest_received: [2_500, 0, 0]
+    firm_tax: [0, 0, 0]
+    firm_penalties_and_awards: [0, 0, 0]
+
+- name: Case 5, model year 2015.
+  period: 2015
+  absolute_error_margin: 0.01
+  input:
+    firm_legal_form: [COMPANY, COMPANY, SOLE_TRADER]
+    firm_ct_instalment_overpaid_pound_years: [500_000, 0, 500_000]
+  output:
+    # 0.50% (from 21 September 2009) x 500,000. Not a company: 0.
+    firm_ct_instalment_interest_received: [2_500, 0, 0]
+    firm_tax: [0, 0, 0]
+    firm_penalties_and_awards: [0, 0, 0]

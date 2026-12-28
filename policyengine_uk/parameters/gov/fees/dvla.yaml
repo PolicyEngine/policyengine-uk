@@ -1,4 +1,4 @@
-description: "Trade licence and first vehicle registration fees firms pay the DVLA."
+description: "Fees and penalties firms pay the DVLA: trade licences, first registration, untaxed vehicles."
 metadata:
   label: "Driver and Vehicle Licensing Agency"
 # GOV.UK gives no date for these amounts, so they are dated from 1 April 2026, the
@@ -371,3 +371,143 @@ continuous_insurance_fixed_penalty_reduced:
     metadata:
       unit: currency-GBP
       label: "Continuous insurance fixed penalty, paid early"
+untaxed_vehicle_clamp_release:
+  description: "Charge for releasing an untaxed vehicle from a wheel clamp: £100 (SI 1997/2439 Sch 1, as amended by SI 2008/2266 reg 11 from 1 October 2008; legislation.gov.uk still shows the 1997 sums on the page of the 1997 regulations). The refundable surety is not a cost and is left out. Carried forward, not a forecast."
+  metadata:
+    label: "Untaxed vehicle clamp release"
+    fee:
+      shape: flat
+      total: firm_penalties_and_awards
+      payee: "Driver and Vehicle Licensing Agency"
+      nations: UK
+      units:
+        input:
+          label: "Untaxed vehicles released from a wheel clamp"
+          unit: vehicle
+  in_force:
+    description: Whether the model has a verified amount for this charge.
+    values:
+      2000-01-01: false
+      2008-10-01: true
+    metadata:
+      unit: bool
+      label: "Untaxed vehicle clamp release in force"
+  amount:
+    description: "Untaxed vehicle clamp release."
+    values:
+      2008-10-01:
+        value: 100
+        metadata:
+          reference:
+            - title: "Vehicle Excise Duty (Immobilisation, Removal and Disposal of Vehicles) (Amendment) Regulations 2008 (SI 2008/2266) reg 11(a), in force 1 October 2008"
+              href: https://www.legislation.gov.uk/uksi/2008/2266/regulation/11/made
+            - title: "SI 1997/2439 Sch 1 Table I (the matters charged for; the page shows the 1997 sums)"
+              href: https://www.legislation.gov.uk/uksi/1997/2439/schedule/1
+    metadata:
+      unit: currency-GBP
+      label: "Untaxed vehicle clamp release"
+untaxed_vehicle_removal_within_24_hours:
+  description: "Charge for removing an untaxed vehicle, where possession is taken within the first 24 hours: £100 (SI 1997/2439 Sch 1, as amended by SI 2008/2266 reg 11 from 1 October 2008; legislation.gov.uk still shows the 1997 sums on the page of the 1997 regulations). The refundable surety is not a cost and is left out. Carried forward, not a forecast."
+  metadata:
+    label: "Untaxed vehicle removal, collected within 24 hours"
+    fee:
+      shape: flat
+      total: firm_penalties_and_awards
+      payee: "Driver and Vehicle Licensing Agency"
+      nations: UK
+      units:
+        input:
+          label: "Untaxed vehicles removed and collected within 24 hours"
+          unit: vehicle
+  in_force:
+    description: Whether the model has a verified amount for this charge.
+    values:
+      2000-01-01: false
+      2008-10-01: true
+    metadata:
+      unit: bool
+      label: "Untaxed vehicle removal, collected within 24 hours in force"
+  amount:
+    description: "Untaxed vehicle removal, collected within 24 hours."
+    values:
+      2008-10-01:
+        value: 100
+        metadata:
+          reference:
+            - title: "Vehicle Excise Duty (Immobilisation, Removal and Disposal of Vehicles) (Amendment) Regulations 2008 (SI 2008/2266) reg 11(a), in force 1 October 2008"
+              href: https://www.legislation.gov.uk/uksi/2008/2266/regulation/11/made
+            - title: "SI 1997/2439 Sch 1 Table I (the matters charged for; the page shows the 1997 sums)"
+              href: https://www.legislation.gov.uk/uksi/1997/2439/schedule/1
+    metadata:
+      unit: currency-GBP
+      label: "Untaxed vehicle removal, collected within 24 hours"
+untaxed_vehicle_removal_after_24_hours:
+  description: "Charge for removing an untaxed vehicle that is collected later: £200 (SI 1997/2439 Sch 1, as amended by SI 2008/2266 reg 11 from 1 October 2008; legislation.gov.uk still shows the 1997 sums on the page of the 1997 regulations). The refundable surety is not a cost and is left out. Carried forward, not a forecast."
+  metadata:
+    label: "Untaxed vehicle removal, collected after 24 hours"
+    fee:
+      shape: flat
+      total: firm_penalties_and_awards
+      payee: "Driver and Vehicle Licensing Agency"
+      nations: UK
+      units:
+        input:
+          label: "Untaxed vehicles removed and collected after 24 hours"
+          unit: vehicle
+  in_force:
+    description: Whether the model has a verified amount for this charge.
+    values:
+      2000-01-01: false
+      2008-10-01: true
+    metadata:
+      unit: bool
+      label: "Untaxed vehicle removal, collected after 24 hours in force"
+  amount:
+    description: "Untaxed vehicle removal, collected after 24 hours."
+    values:
+      2008-10-01:
+        value: 200
+        metadata:
+          reference:
+            - title: "Vehicle Excise Duty (Immobilisation, Removal and Disposal of Vehicles) (Amendment) Regulations 2008 (SI 2008/2266) reg 11(a), in force 1 October 2008"
+              href: https://www.legislation.gov.uk/uksi/2008/2266/regulation/11/made
+            - title: "SI 1997/2439 Sch 1 Table I (the matters charged for; the page shows the 1997 sums)"
+              href: https://www.legislation.gov.uk/uksi/1997/2439/schedule/1
+    metadata:
+      unit: currency-GBP
+      label: "Untaxed vehicle removal, collected after 24 hours"
+untaxed_vehicle_storage:
+  description: "Charge for storing a removed untaxed vehicle: £21 for each period of 24 hours or part of one (SI 1997/2439 Sch 1, as amended by SI 2008/2266 reg 11 from 1 October 2008; legislation.gov.uk still shows the 1997 sums on the page of the 1997 regulations). The refundable surety is not a cost and is left out. Carried forward, not a forecast."
+  metadata:
+    label: "Untaxed vehicle storage"
+    fee:
+      shape: flat
+      total: firm_penalties_and_awards
+      payee: "Driver and Vehicle Licensing Agency"
+      nations: UK
+      units:
+        input:
+          label: "Days (24-hour periods, part periods counted) removed untaxed vehicles were stored"
+          unit: day
+  in_force:
+    description: Whether the model has a verified amount for this charge.
+    values:
+      2000-01-01: false
+      2008-10-01: true
+    metadata:
+      unit: bool
+      label: "Untaxed vehicle storage in force"
+  amount:
+    description: "Untaxed vehicle storage."
+    values:
+      2008-10-01:
+        value: 21
+        metadata:
+          reference:
+            - title: "Vehicle Excise Duty (Immobilisation, Removal and Disposal of Vehicles) (Amendment) Regulations 2008 (SI 2008/2266) reg 11(a), in force 1 October 2008"
+              href: https://www.legislation.gov.uk/uksi/2008/2266/regulation/11/made
+            - title: "SI 1997/2439 Sch 1 Table I (the matters charged for; the page shows the 1997 sums)"
+              href: https://www.legislation.gov.uk/uksi/1997/2439/schedule/1
+    metadata:
+      unit: currency-GBP
+      label: "Untaxed vehicle storage"
