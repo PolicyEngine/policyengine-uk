@@ -5,6 +5,10 @@ class allowances(Variable):
     value_type = float
     entity = Person
     label = "Allowances and reliefs deducted from the income tax base"
+    documentation = (
+        "If you override this amount for anyone, enter it for everyone for that year. "
+        "Omitted entries count as zero."
+    )
     definition_period = YEAR
     unit = GBP
 
@@ -13,6 +17,7 @@ class allowances(Variable):
     adds = [
         "personal_allowance",
         "blind_persons_allowance",
+        "blind_persons_allowance_from_claim",
         "covenanted_payments",
         "charitable_investment_gifts",
         "other_deductions",

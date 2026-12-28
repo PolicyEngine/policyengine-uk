@@ -45,6 +45,7 @@ import pytest
 import yaml
 from hypothesis import HealthCheck, example, given, settings
 from hypothesis import strategies as st
+from policyengine_core.parameters import get_parameter
 
 import policyengine_uk
 from policyengine_uk import CountryTaxBenefitSystem, Simulation
@@ -68,11 +69,11 @@ STATUTORY_2026_27 = {
 }
 PATHS = {
     "lower_earnings_limit": "class_1.thresholds.lower_earnings_limit",
-    "primary_threshold": "class_1.thresholds.primary_threshold",
-    "secondary_threshold": "class_1.thresholds.secondary_threshold",
-    "upper_earnings_limit": "class_1.thresholds.upper_earnings_limit",
-    "lower_profits_limit": "class_4.thresholds.lower_profits_limit",
-    "upper_profits_limit": "class_4.thresholds.upper_profits_limit",
+    "primary_threshold": "class_1.employee_scale[1].threshold",
+    "secondary_threshold": "class_1.employer_scale[1].threshold",
+    "upper_earnings_limit": "class_1.employee_scale[2].threshold",
+    "lower_profits_limit": "class_4.contribution_scale[1].threshold",
+    "upper_profits_limit": "class_4.contribution_scale[2].threshold",
 }
 FROZEN = [name for name in PATHS if name != "lower_earnings_limit"]
 # 2026-27 rates, unchanged over the freeze.
@@ -90,16 +91,9 @@ def system():
     return CountryTaxBenefitSystem()
 
 
-def get_node(parameters, path):
-    node = parameters
-    for part in path.split("."):
-        node = getattr(node, part)
-    return node
-
-
 def threshold(system, name, year):
-    ni = system.get_parameters_at_instant(str(year)).gov.hmrc.national_insurance
-    return float(get_node(ni, PATHS[name]))
+    parameter = get_parameter(system.parameters, f"{NI}.{PATHS[name]}")
+    return float(parameter(str(year)))
 
 
 def cpi(system, year):

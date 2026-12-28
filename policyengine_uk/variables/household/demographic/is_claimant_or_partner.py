@@ -1,21 +1,5 @@
 from policyengine_uk.model_api import *
-from policyengine_uk.utils.supplied_inputs import supplied_input
-
-
-def is_entered_as_couple(benunit, period):
-    """Whether each benefit unit is entered as a couple.
-
-    Only entries count. Without one, these variables are worked out from
-    ``is_claimant_or_partner``, which reads this.
-    """
-    entered = np.zeros(benunit.count, dtype=bool)
-    for name in ("is_married", "is_couple", "relation_type"):
-        value = supplied_input(benunit, name, period)
-        if value is not None:
-            if name == "relation_type":
-                value = value == value.possible_values.COUPLE
-            entered |= np.asarray(value, dtype=bool)
-    return entered
+from policyengine_uk.utils.entered_couples import COUPLE_INPUTS, is_entered_as_couple
 
 
 class is_claimant_or_partner(Variable):
@@ -45,7 +29,13 @@ class is_claimant_or_partner(Variable):
       without relationships).
     - Where the benefit unit is entered as a couple (`is_married`, `is_couple`
       or `relation_type`) and these rules find no partner, the eldest other
-      adult is the partner, whatever the age gap.
+      adult is the partner, whatever the age gap. With no other adult, an
+      entry of `is_couple` or `relation_type` makes the eldest other member of
+      16 or over the partner. `is_married` doesn't: a married parent whose
+      spouse lives elsewhere can have a child of 16 or 17.
+    - An entry of `is_couple` or `relation_type` that says the family is not a
+      couple doesn't undo a partner these rules find. Enter two adults who
+      aren't a couple as two benefit units in one household.
     - The under-20 limit is lifted when the claimant is flagged as a parent
       and no member under 20 and at least 16 years younger is there to explain
       the flag. So a lone parent flagged `is_parent` who is the claimant and
@@ -131,11 +121,19 @@ class is_claimant_or_partner(Variable):
         other_adult = adult & ~claimant & ~presumed_child
         pool = where(person.benunit.any(other_parent), other_parent, other_adult)
         # A couple entered as one has a partner, whatever the age gap.
-        entered_as_couple = person.benunit.project(
-            is_entered_as_couple(person.benunit, period)
-        )
-        pool = where(
-            entered_as_couple & ~person.benunit.any(pool), adult & ~claimant, pool
-        )
+        child_age = parameters(
+            period
+        ).household.demographic.hbai.dependent_child.age_limit
+        entered = is_entered_as_couple(person.benunit, period)
+        as_a_couple = is_entered_as_couple(person.benunit, period, COUPLE_INPUTS)
+        for entry, candidate in (
+            (entered, adult),
+            (as_a_couple, age >= child_age),
+        ):
+            pool = where(
+                person.benunit.project(entry) & ~person.benunit.any(pool),
+                candidate & ~claimant,
+                pool,
+            )
         partner = pool & (person.get_rank(person.benunit, -age, condition=pool) == 0)
         return where(parents_are_couple, parent_couple, claimant | partner)
