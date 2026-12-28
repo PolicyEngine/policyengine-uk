@@ -1,5 +1,5 @@
 from policyengine_uk.model_api import *
-from policyengine_uk.utils.household_subset import household_subset
+from policyengine_uk.utils.household_subset import household_subset, release_branch
 from policyengine_uk.utils.income_tax import supplied_tax_input
 from policyengine_uk.utils.legacy_means_test_tax import TAXED_BUT_NOT_COUNTED_BENEFITS
 from policyengine_uk.utils.compared_choices import (
@@ -268,6 +268,7 @@ def person_variable_with_inputs(simulation, period, inputs, output, *, recalcula
         return people(output, period)
     finally:
         del simulation.branches[name]
+        release_branch(branch)
 
 
 class pension_credit_income_tax_without_employment_income(Variable):
