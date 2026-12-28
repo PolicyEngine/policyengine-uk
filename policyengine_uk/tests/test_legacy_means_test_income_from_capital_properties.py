@@ -698,7 +698,13 @@ def test_missing_assessment_for_a_partner_without_earnings(tax_results):
 
 
 def test_unsupplied_tax_and_awards_match_main(tax_results):
-    """Frozen results from 4144ce7131 without tax inputs."""
+    """Frozen results from 4144ce7131 without tax inputs.
+
+    The MARRIED couple's Council Tax Reduction is worked by hand instead. Their
+    £300 of tax is all on the second partner's pension, and the excluded
+    interest cannot create a Marriage Allowance transfer. Deduct £300:
+    £2,000 - 20% × (£26,070 - £300 - £19,934.20) = £832.84.
+    """
     pensioner = dict(age=72, private_pension_income=14_070)
     results = tax_results(
         [dict(pensioner, savings_interest_income=8_000)],
@@ -745,17 +751,17 @@ def test_unsupplied_tax_and_awards_match_main(tax_results):
             0,
             300,
             300,
-            138,
-            48,
+            0,
+            300,
             300,
             300,
             400,
         ],
-        "council_tax_reduction_tax_deduction": [300, 786, 600, 186, 800, 400],
+        "council_tax_reduction_tax_deduction": [300, 786, 600, 300, 800, 400],
         "rent_a_room_income_tax_without_earnings": [0] * 10 + [100],
         "pension_credit": [0] * 6,
         "housing_benefit": [6_702.30, 3_312.55, 2_576.23, 3_206.73, 1_302.23, 2_243.30],
-        "council_tax_reduction": [1_908.40, 1_729.60, 478.84, 810.04, 202.84, 536.40],
+        "council_tax_reduction": [1_908.40, 1_729.60, 478.84, 832.84, 202.84, 536.40],
         "income_support": [0] * 6,
     }
     for name, values in expected.items():
