@@ -245,8 +245,8 @@ def test_the_claimant_is_charged_when_incomes_are_equal():
 
 
 def test_the_household_income_reform_charges_a_parent():
-    """The reform adds up the family's incomes: £30,000 + £34,000 is £64,000, a
-    charge of 20% of £1,406 = £281, still paid by the parent."""
+    """The reform counts the parent's £30,000 and not the pupil's £34,000.
+    That is below £60,000, so there is no charge."""
     result, _ = simulate(
         2026,
         [("LONDON", [[parent(30_000), daughter(34_000)]])],
@@ -258,7 +258,23 @@ def test_the_household_income_reform_charges_a_parent():
             },
         ),
     )
-    assert result["CB_HITC"].tolist() == [281, 0]
+    assert result["CB_HITC"].tolist() == [0, 0]
+
+
+def test_joint_charge_on_the_parent_excludes_the_pupil():
+    """(£70,000 - £60,000) / £200 gives 50% of £1,406, or £703."""
+    result, _ = simulate(
+        2026,
+        [("LONDON", [[parent(70_000), daughter(34_000)]])],
+        ["CB_HITC"],
+        scenario=Scenario(
+            applied_before_data_load=True,
+            parameter_changes={
+                "gov.contrib.conservatives.cb_hitc_household": {"2025": True}
+            },
+        ),
+    )
+    assert result["CB_HITC"] == pytest.approx([703, 0], abs=0.01)
 
 
 @pytest.mark.parametrize("key", ("2026", "2026-01-01.2100-12-31"))
