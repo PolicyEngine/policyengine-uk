@@ -1,11 +1,14 @@
-"""The conftest hands freed memory back to the system after each test file.
+"""The conftest releases memory between tests.
 
 It calls glibc's malloc_trim(0) once a file's last test has been torn down,
 and only then. With glibc it must find the function, or the release would
-silently do nothing.
+silently do nothing. Before each test that needs the dataset, it frees the
+simulations that earlier tests have finished with.
 """
 
+import gc
 import platform
+import weakref
 from pathlib import Path
 from types import SimpleNamespace
 
@@ -41,3 +44,30 @@ def test_trims_only_after_a_files_last_test(request, monkeypatch, next_file, tri
     conftest.pytest_runtest_teardown(item, nextitem)
 
     assert calls == ([0] if trims else [])
+
+
+@pytest.mark.parametrize(
+    "marker, freed", [("microsimulation", True), (None, False)], ids=["data", "no data"]
+)
+def test_a_data_test_starts_with_finished_simulations_freed(
+    request, monkeypatch, marker, freed
+):
+    """A simulation refers to itself, so only the cycle collector frees it."""
+
+    class FinishedSimulation:
+        def __init__(self):
+            self.itself = self
+
+    conftest = _conftest(request)
+    plan = SimpleNamespace(action="skip", pinned=False)
+    monkeypatch.setattr(conftest, "TEST_DATA_PLAN", plan)
+    item = SimpleNamespace(
+        get_closest_marker=lambda name: name if name == marker else None
+    )
+    gc.disable()
+    try:
+        finished = weakref.ref(FinishedSimulation())
+        conftest.pytest_runtest_setup(item)
+        assert (finished() is None) == freed
+    finally:
+        gc.enable()

@@ -1,0 +1,10 @@
+description: Pension Credit treats a non-dependant working at least this many hours a week as in remunerative work, which puts them on the income-banded deduction from housing costs.
+values:
+  2002-01-01: 16
+metadata:
+  unit: hour
+  period: week
+  label: Pension Credit non-dependant remunerative work hours
+  reference:
+    - title: State Pension Credit Regulations 2002, Schedule II, paragraph 2(1)
+      href: https://www.legislation.gov.uk/uksi/2002/1792/schedule/II/paragraph/2

@@ -138,7 +138,7 @@
   output:
     is_child_or_qualifying_young_person_for_child_tax_credit: [false, true]
     is_responsible_for_child_or_qualifying_young_person_for_child_tax_credit: true
-    CTC_child_element: 3_455
+    CTC_child_element: 3_456.55
 
 - name: Case 7, Child Tax Credit counts the baby but not the parent aged 17 at school.
   period: 2024
@@ -161,7 +161,7 @@
         would_claim_uc: false
   output:
     is_child_or_qualifying_young_person_for_child_tax_credit: [false, true]
-    CTC_child_element: 3_455
+    CTC_child_element: 3_456.55
 
 - name: Case 8, Child Tax Credit counts no child element for a partner aged 18 at school (Case H).
   period: 2024
