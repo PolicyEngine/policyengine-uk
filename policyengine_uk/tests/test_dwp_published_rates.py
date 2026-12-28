@@ -100,8 +100,15 @@ def test_projection_continues_from_last_published_rate(name):
     index = node(uprating if isinstance(uprating, str) else uprating["parameter"])
     ratio = index(f"{last + 1}-01-01") / index(f"{last}-01-01")
     expected = PARAMETERS[name]["values"][last] * ratio
+    rounding = uprating.get("rounding") if isinstance(uprating, dict) else None
+    unit = None
     if name in ROUNDED_WEEKLY_RATES:
         unit = Decimal(repr(node(WEEKLY_RATE_ROUNDING)(f"{last + 1}-04-30")))
+    elif rounding:
+        # Contributory JSA, to the nearest 5p (#3284).
+        assert rounding["type"] == "nearest"
+        unit = Decimal(repr(rounding["interval"]))
+    if unit is not None:
         steps = (Decimal(repr(expected)) / unit).quantize(Decimal(1), ROUND_HALF_UP)
         expected = float(steps * unit)
     assert parameter(f"{last + 1}-04-30") == pytest.approx(expected, rel=1e-6)

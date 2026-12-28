@@ -25,10 +25,9 @@ class income_support_net_earnings(Variable):
         "deducted from the earnings (regulation 36(3)); for the self-employed, "
         "a notional basic-rate tax and Class 2 and 4 contributions on the profit "
         "alone (regulations 38(3) and 39). In Great Britain, the model uses "
-        "reported payroll tax for both net earnings and applicable income "
-        "when employment is the person's only taxable source and they have "
-        "no self-employment income, charges included in the tax estimate "
-        "or statutory sick or parental pay. "
+        "reported payroll tax for the pay in both net earnings and "
+        "applicable income when the person has no self-employment income or "
+        "statutory sick or parental pay. "
         "The fallback attributes tax to earnings in proportion to their "
         "share of the person's raw income, and Class 1 contributions to "
         "wages using the non-statutory share of "
@@ -57,17 +56,22 @@ class income_support_net_earnings(Variable):
     )
 
     def formula(benunit, period, parameters):
-        p = parameters(period).gov.dwp.income_support.means_test
-        person = benunit.members
-        net_earnings = person_net_earnings(
-            person,
-            period,
-            p.pension_contribution_deduction_rate,
-            statutory_pay_is_earnings=False,
-            use_reported_employment_tax=True,
-            parameters=parameters,
-        )
-        # The claimant and partner (reg 23(1)); a child's or young person's
-        # earnings are not the claimant's (reg 23(2)).
-        claimant_or_partner = person("is_claimant_or_partner", period)
-        return benunit.sum(net_earnings * claimant_or_partner)
+        return benunit.sum(income_support_member_earnings(benunit, period, parameters))
+
+
+def income_support_member_earnings(benunit, period, parameters):
+    """Return each adult's net earnings before any Schedule 8 disregard."""
+    p = parameters(period).gov.dwp.income_support.means_test
+    person = benunit.members
+    net_earnings = person_net_earnings(
+        person,
+        period,
+        p.pension_contribution_deduction_rate,
+        statutory_pay_is_earnings=False,
+        use_reported_employment_tax=True,
+        parameters=parameters,
+    )
+    # The claimant and partner (reg 23(1)); a child's or young person's
+    # earnings are not the claimant's (reg 23(2)).
+    claimant_or_partner = person("is_claimant_or_partner", period)
+    return net_earnings * claimant_or_partner

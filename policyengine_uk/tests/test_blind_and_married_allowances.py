@@ -667,6 +667,22 @@ def test_a_claim_beside_an_entered_marriage_allowance_is_refused(
         ).calculate("income_tax", 2026)
 
 
+@pytest.mark.parametrize("his_pension", [12_800, 12_150, 12_100])
+def test_a_claim_leaves_the_low_earners_pension_payment_alone(his_pension):
+    """FA 2004 s. 193A(2)(b): the tax that her contributions save is at least
+    what they save without Married Couple's Allowance. Without them she has the
+    higher income, 13,500, and so the allowance. With them she has 12,150, and
+    the allowance is his, nobody's or hers. Each time the payment is
+    1,350 x 20% - (13,500 - 12,570) x 20% = 84."""
+    simulation = couple_with(
+        2026,
+        {"employment_income": 13_500, "employee_pension_contributions": 1_350},
+        {"private_pension_income": his_pension},
+    )
+    got = simulation.calculate("low_earners_pension_payment", 2026)
+    np.testing.assert_allclose(got, [0, 84], atol=0.01)
+
+
 def test_entries_of_no_marriage_allowance_stand_beside_a_claim():
     """His tax: (30,000 - 12,570) x 20% - 1,170 = 2,316."""
     simulation = couple_with(

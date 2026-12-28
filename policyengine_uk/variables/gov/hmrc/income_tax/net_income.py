@@ -12,7 +12,10 @@ class net_income(Variable):
         "against general income and before pension relief, personal "
         "allowances and the Gift Aid adjustment to adjusted net income. "
         "Pension relief is deducted through allowances. Gift Aid extends rate limits and reduces "
-        "adjusted net income, but does not reduce the income charged to tax."
+        "adjusted net income, but does not reduce the income charged to tax. "
+        "If you override this amount for anyone, enter it for everyone for that year. "
+        "An omitted entry or an explicit zero gives no low earner’s pension "
+        "payment when any income is left after the contributions."
     )
     definition_period = YEAR
     reference = dict(
