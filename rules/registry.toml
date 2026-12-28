@@ -968,6 +968,30 @@ reason = "Core has no parameters.current_law(period) yet, so it reads the copy o
 until = "The function reads parameters.current_law(period), once core has it (https://github.com/PolicyEngine/policyengine-uk/issues/3450)"
 
 [[include.exception]]
+rule = "core.formulas.parameters-argument"
+path = "policyengine_uk/utils/contributed_rent.py"
+function = "rent_multiplier"
+finding = "population.simulation.tax_benefit_system.parameters(period)"
+reason = "It is called with a population and a period, from functions that have no parameters at hand, so it takes them from the simulation."
+until = "Every formula that raises a rent passes its parameters"
+
+[[include.exception]]
+rule = "core.formulas.formula-functions"
+path = "policyengine_uk/utils/contributed_rent.py"
+function = "_model_works_out"
+finding = "variable_class.formula"
+reason = "It asks whether the formula in force is the model's own or a reform's, by comparing their code. It does not run the formula."
+until = "Core says whether a reform has changed a variable's formula"
+
+[[include.exception]]
+rule = "core.formulas.variable-definitions"
+path = "policyengine_uk/utils/contributed_rent.py"
+function = "_model_works_out"
+finding = "simulation.tax_benefit_system.get_variable(variable_class.__name__)"
+reason = "It asks whether a reform has replaced or neutralized a rent, which only the variable's definition tells."
+until = "Core says whether a reform has changed a variable's formula"
+
+[[include.exception]]
 rule = "core.formulas.current-law"
 path = "policyengine_uk/utils/state_pension.py"
 function = "current_law_state_pension"
