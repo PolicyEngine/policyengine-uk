@@ -1,11 +1,18 @@
 from policyengine_uk.model_api import *
+from policyengine_uk.utils.dates import (
+    add_months_to_yyyymmdd,
+    birth_day,
+    birth_instant_from_age,
+    grid_months_to_yyyymmdd,
+)
 
 
 class young_carer_grant(Variable):
     label = "Young Carer Grant"
     documentation = (
         "One annual payment in Scotland assuming full take-up and age at "
-        "6 October, adjusted for the two later opening dates. Use care_hours "
+        "6 October, adjusted for the two later opening dates. An entered "
+        "birthday decides on those two dates. Use care_hours "
         "averaged over 13 weeks for up to three qualifying people, excluding "
         "voluntary work and disallowed contractual care. Care is assumed "
         "regular unless young_carer_grant_care_weeks is supplied. Annual "
@@ -51,7 +58,26 @@ class young_carer_grant(Variable):
         # Treat age as at 6 October, six months into the tax year. The
         # grant opened on 21 October 2019 and the age extension on
         # 16 November 2025. Check the upper limit on those dates.
-        days_to_opening = {2019: 15, 2025: 41}.get(period.start.year, 0)
+        year = period.start.year
+        days_to_opening = {2019: 15, 2025: 41}.get(year, 0)
+        under_maximum_age = age < p.maximum_age - days_to_opening / 365
+        opening = {2019: 20191021, 2025: 20251116}.get(year)
+        if opening is not None:
+            months = person("months_since_last_birthday", period)
+            inferred = grid_months_to_yyyymmdd(
+                birth_instant_from_age(year, age, months)
+            )
+            given = person("date_of_birth", period)
+            has_birthday = ((given != 0) & (given != inferred)) | (
+                (age == np.floor(age)) & (months != 6)
+            )
+            if np.any(has_birthday):
+                reaching_maximum_age = add_months_to_yyyymmdd(
+                    birth_day(person, period), MONTHS_IN_YEAR * p.maximum_age
+                )
+                under_maximum_age = where(
+                    has_birthday, reaching_maximum_age > opening, under_maximum_age
+                )
         # Regulation 6: each cared-for person gets a disability benefit that
         # would qualify their carer for Carer's Allowance or carer's assistance.
         cares = (person("care_hours", period) >= p.minimum_weekly_hours) & person(
@@ -76,7 +102,7 @@ class young_carer_grant(Variable):
         eligible = (
             (country == country.possible_values.SCOTLAND)
             & (age >= p.minimum_age)
-            & (age < p.maximum_age - days_to_opening / 365)
+            & under_maximum_age
             & cares
             & ~has_carer_benefit
         )

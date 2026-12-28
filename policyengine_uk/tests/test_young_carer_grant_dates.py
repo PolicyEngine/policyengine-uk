@@ -185,3 +185,238 @@ def test_last_grant_six_months_before_the_year_of_the_upper_age():
     ]
     assert totals[0] - totals[2] == pytest.approx(405.10, abs=0.02)
     assert totals[1] == pytest.approx(totals[2], abs=0.01)
+
+
+def test_entered_dates_of_birth_around_the_two_opening_dates():
+    # SSI 2019/324 regs 1, 4(1), 5(2) and 12(1) as made: applications opened on
+    # 21 October 2019 for carers aged at least 16 and under 19 on the application
+    # day, with 208 hours over 13 weeks (16 a week), paying £300. Under the Age of
+    # Legal Capacity (Scotland) Act 1991 s.6(1), age 19 is attained at the start of
+    # the 19th birthday: born 20 or 21 October 2000 is already 19 on 21 October 2019
+    # (£0); born 22 October 2000 is still 18 on 21 October 2019 (£300).
+    families_2019 = [
+        [carer(2019, age=18, hours=16, date_of_birth=born)]
+        for born in (20001020, 20001021, 20001022)
+    ]
+    np.testing.assert_allclose(
+        simulate(families_2019).calculate("young_carer_grant", 2019),
+        [0, 0, 300],
+        atol=0.01,
+    )
+    # SSI 2025/340 regs 1(3) and 2(2) raised the upper age in reg 4(1) from 19 to 20
+    # on 16 November 2025; SSI 2025/100 reg 6 set reg 12(1) to £390.25 from 1 April
+    # 2025. Carers born in November 2005 were already 19 from 6 April to 15 November
+    # 2025, so could not qualify before 16 November 2025. Born 15 or 16 November 2005
+    # is already 20 on 16 November 2025 (£0); born 17 November 2005 is still 19 on
+    # 16 November 2025 (£390.25).
+    families_2025 = [
+        [carer(2025, age=19, hours=16, date_of_birth=born)]
+        for born in (20051115, 20051116, 20051117)
+    ]
+    np.testing.assert_allclose(
+        simulate(families_2025).calculate("young_carer_grant", 2025),
+        [0, 0, 390.25],
+        atol=0.01,
+    )
+
+
+def test_months_since_last_birthday_around_the_two_opening_dates():
+    # On the model's 6th-of-the-month grid, 20, 21 and 22 October 2000 lie 14, 15
+    # and 16 days into the 31-day month from 6 October to 6 November 2000, so
+    # 11 + 17/31, 11 + 16/31 and 11 + 15/31 grid months before 6 October 2019.
+    # 15, 16 and 17 November 2005 lie 9, 10 and 11 days into the 30-day month from
+    # 6 November to 6 December 2005, so 10 + 21/30, 10 + 20/30 and 10 + 19/30 grid
+    # months before 6 October 2025. Whole months (only the 6th of a month), coarse
+    # decimals such as 11.5 or 10.7, or 12 * days / 365 (which shifts 21 October
+    # 2000 and 16 November 2005 a day later because calendar months vary in length)
+    # are not exact enough to separate adjacent days; exact grid months in float32
+    # are. Hand-worked statutory awards: [£0, £0, £300] and [£0, £0, £390.25].
+    families_2019 = [
+        [carer(2019, age=18, hours=16, months_since_last_birthday=11 + rest / 31)]
+        for rest in (17, 16, 15)
+    ]
+    np.testing.assert_allclose(
+        simulate(families_2019).calculate("young_carer_grant", 2019),
+        [0, 0, 300],
+        atol=0.01,
+    )
+    families_2025 = [
+        [carer(2025, age=19, hours=16, months_since_last_birthday=10 + rest / 30)]
+        for rest in (21, 20, 19)
+    ]
+    np.testing.assert_allclose(
+        simulate(families_2025).calculate("young_carer_grant", 2025),
+        [0, 0, 390.25],
+        atol=0.01,
+    )
+
+
+def test_same_age_without_an_entered_birthday():
+    # Without an entered birthday, whole age 18 in 2019-20 and whole age 19 in
+    # 2025-26 keep the mid-year default (6 April, under 19 on 21 October 2019 and
+    # under 20 on 16 November 2025): £300 and £390.25. Fractional ages right on the
+    # days-to-opening boundary without an entered birthday stay £0 too.
+    np.testing.assert_allclose(
+        simulate(
+            [
+                [carer(2019, age=18, hours=16)],
+                [carer(2019, age=19 - 15 / 365, hours=16)],
+            ]
+        ).calculate("young_carer_grant", 2019),
+        [300, 0],
+        atol=0.01,
+    )
+    np.testing.assert_allclose(
+        simulate(
+            [
+                [carer(2025, age=19, hours=16)],
+                [carer(2025, age=20 - 41 / 365, hours=16)],
+            ]
+        ).calculate("young_carer_grant", 2025),
+        [390.25, 0],
+        atol=0.01,
+    )
+
+
+def test_born_on_29_february():
+    # SSI 2019/324 reg 4(2): in a non-leap year, a 29 February birthday is taken to
+    # be 28 February.
+    # - Born 29 February 2000 in 2019-20: turned 19 on 28 February 2019, so aged 19
+    #   when applications opened on 21 October 2019 -> £0.
+    # - Born 29 February 2004 in 2022-23: aged 18 until 28 February 2023, eligible
+    #   for the 2022-23 grant of £326.65 (SSI 2022/129 reg 9(2)) -> £326.65.
+    # - Born 29 February 2004 in 2025-26: turned 20 on 29 February 2024, aged 21 on
+    #   6 October and 16 November 2025 -> £0.
+    # - Born 29 February 2008 in 2025-26: turned 17 on 28 February 2025, aged 17
+    #   (at least 16 and under 20) throughout 2025-26 -> £390.25.
+    np.testing.assert_allclose(
+        simulate([[carer(2019, age=19, hours=16, date_of_birth=20000229)]]).calculate(
+            "young_carer_grant", 2019
+        ),
+        [0],
+        atol=0.01,
+    )
+    np.testing.assert_allclose(
+        simulate([[carer(2022, age=18, hours=16, date_of_birth=20040229)]]).calculate(
+            "young_carer_grant", 2022
+        ),
+        [326.65],
+        atol=0.01,
+    )
+    np.testing.assert_allclose(
+        simulate(
+            [
+                [carer(2025, age=21, hours=16, date_of_birth=20040229)],
+                [carer(2025, age=17, hours=16, date_of_birth=20080229)],
+            ]
+        ).calculate("young_carer_grant", 2025),
+        [0, 390.25],
+        atol=0.01,
+    )
+
+
+def test_lower_age_of_sixteen_with_entered_birthday():
+    # SSI 2019/324 reg 4(1): aged at least 16 on the application day, attained at
+    # the start of the 16th birthday (1991 c.50 s.6(1)).
+    # - 2019-20: born 6 October 2003 is 16 on 6 October and 21 October 2019 (£300);
+    #   born 6 April 2004 turns 16 on 6 April 2020, after 2019-20 ends (£0).
+    # - 2025-26: born 6 October 2009 is 16 from 6 October 2025 (£390.25); born
+    #   6 April 2010 turns 16 on 6 April 2026, after 2025-26 ends (£0).
+    np.testing.assert_allclose(
+        simulate(
+            [
+                [carer(2019, age=16, hours=16, date_of_birth=20031006)],
+                [carer(2019, age=15, hours=16, date_of_birth=20040406)],
+                [carer(2019, age=16, hours=16, months_since_last_birthday=0)],
+            ]
+        ).calculate("young_carer_grant", 2019),
+        [300, 0, 300],
+        atol=0.01,
+    )
+    np.testing.assert_allclose(
+        simulate(
+            [
+                [carer(2025, age=16, hours=16, date_of_birth=20091006)],
+                [carer(2025, age=15, hours=16, date_of_birth=20100406)],
+                [carer(2025, age=16, hours=16, months_since_last_birthday=0)],
+            ]
+        ).calculate("young_carer_grant", 2025),
+        [390.25, 0, 390.25],
+        atol=0.01,
+    )
+
+
+def test_year_without_an_opening_date_2022_23():
+    # In 2022-23 the grant was open all year at £326.65 (SSI 2022/129 reg 9(2)) for
+    # carers aged at least 16 and under 19 (reg 4(1) as made). Someone born on
+    # 20 October 2003 was 18 from 6 April to 19 October 2022 and could apply before
+    # turning 19 (£326.65); someone born 6 April 2003 turned 19 on 6 April 2022 and
+    # was 19 throughout 2022-23 (£0); someone born 6 October 2006 turned 16 on
+    # 6 October 2022 (£326.65).
+    families = [
+        [carer(2022, age=18, hours=16, date_of_birth=20031020)],
+        [carer(2022, age=19, hours=16, date_of_birth=20030406)],
+        [carer(2022, age=16, hours=16, date_of_birth=20061006)],
+        [carer(2022, age=18, hours=16)],
+        [carer(2022, age=19, hours=16)],
+    ]
+    np.testing.assert_allclose(
+        simulate(families).calculate("young_carer_grant", 2022),
+        [326.65, 0, 326.65, 326.65, 0],
+        atol=0.01,
+    )
+
+
+def test_two_families_in_one_run_one_with_birthday_and_one_without():
+    # In one simulation, the carer whose entered birthday puts them at or above the
+    # upper age on the opening day gets £0 by law, while the carer of the same whole
+    # age with no birthday entered keeps the year's grant (£300 in 2019-20; £390.25
+    # in 2025-26).
+    np.testing.assert_allclose(
+        simulate(
+            [
+                [carer(2019, age=18, hours=16, date_of_birth=20001020)],
+                [carer(2019, age=18, hours=16)],
+            ]
+        ).calculate("young_carer_grant", 2019),
+        [0, 300],
+        atol=0.01,
+    )
+    np.testing.assert_allclose(
+        simulate(
+            [
+                [
+                    carer(
+                        2019, age=18, hours=16, months_since_last_birthday=11 + 17 / 31
+                    )
+                ],
+                [carer(2019, age=18, hours=16)],
+            ]
+        ).calculate("young_carer_grant", 2019),
+        [0, 300],
+        atol=0.01,
+    )
+    np.testing.assert_allclose(
+        simulate(
+            [
+                [carer(2025, age=19, hours=16, date_of_birth=20051115)],
+                [carer(2025, age=19, hours=16)],
+            ]
+        ).calculate("young_carer_grant", 2025),
+        [0, 390.25],
+        atol=0.01,
+    )
+    np.testing.assert_allclose(
+        simulate(
+            [
+                [
+                    carer(
+                        2025, age=19, hours=16, months_since_last_birthday=10 + 21 / 30
+                    )
+                ],
+                [carer(2025, age=19, hours=16)],
+            ]
+        ).calculate("young_carer_grant", 2025),
+        [0, 390.25],
+        atol=0.01,
+    )
