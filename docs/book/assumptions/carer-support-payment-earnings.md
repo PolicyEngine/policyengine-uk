@@ -108,7 +108,10 @@ recipient. It then applies these preferences among the remaining candidates.
 
 1. Prefer the partner without limited capability for work and work-related
    activity (LCWRA) if electing them gives them the carer element in a paid
-   Universal Credit award. A claim with a nil award does not qualify.
+   Universal Credit award. A claim with a nil award does not qualify. If
+   overlapping benefits would cost this partner more of the carer benefit
+   than Universal Credit gains, the preference doesn't apply. For example,
+   £173.32 of Universal Credit doesn't justify losing £4,495.40 of allowance.
 2. Prefer a stated benefit-unit head. If the family has a child who could
    receive extended hours in England or the Childcare Offer for Wales and
    only the head meets the earnings threshold, prefer the other partner.

@@ -849,6 +849,27 @@ reason = "It asks which tax results were entered. Calculating one to find out wo
 
 [[include.exception]]
 rule = "core.formulas.parameters-argument"
+path = "policyengine_uk/utils/couple_carer_award.py"
+function = "elder_then_less_work"
+finding = "system.parameters(period)"
+reason = "Shared helper of the carer benefit and the carer element. The first calls it from another helper, which has no parameters argument. It reads the simulation's own parameters, reforms included."
+
+[[include.exception]]
+rule = "core.formulas.branches"
+path = "policyengine_uk/utils/couple_carer_award.py"
+function = "_uc_under_election"
+finding = "simulation.get_branch(name)"
+reason = "A couple elect which of them has the carer benefit, and Universal Credit depends on that. Only a trial of each election shows the award."
+
+[[include.exception]]
+rule = "core.formulas.branches"
+path = "policyengine_uk/utils/couple_carer_award.py"
+function = "_uc_under_election"
+finding = "simulation.branches"
+reason = "It names the trial so that a trial inside another one cannot take its place, and drops it when the award is read."
+
+[[include.exception]]
+rule = "core.formulas.parameters-argument"
 path = "policyengine_uk/variables/gov/hmrc/pensions/low_earners_pension_payment.py"
 function = "tax_reductions"
 finding = "person.simulation.tax_benefit_system.parameters"
