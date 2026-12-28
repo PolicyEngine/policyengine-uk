@@ -1,5 +1,8 @@
 from policyengine_uk.model_api import *
-from policyengine_uk.utils.uc_work_related_requirements import claimants
+from policyengine_uk.utils.uc_work_related_requirements import (
+    claimants,
+    may_be_carer_after_pregnancy,
+)
 
 
 class UCWorkRelatedGroup(Enum):
@@ -79,6 +82,8 @@ class uc_work_related_group_apart_from_earnings(Variable):
             | person("has_attained_state_pension_credit_qualifying_age", period)
             # Reg. 89(1)(c): 11 weeks before to 15 weeks after confinement.
             | person("uc_is_in_pregnancy_or_post_confinement_period", period)
+            # ss. 19 to 21: perhaps the nominated carer of the child since.
+            | may_be_carer_after_pregnancy(person, period, parameters)
             # Reg. 89(1)(d): an adopter in the 12 months after placement.
             | person("uc_is_adopter_in_first_year", period)
             # Reg. 89(1)(da) and (e): students.

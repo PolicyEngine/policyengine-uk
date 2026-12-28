@@ -1,6 +1,6 @@
 from policyengine_uk.model_api import *
 from policyengine_uk.variables.gov.dwp._legacy_award_payee import (
-    holds_entered_esa_award,
+    is_payee_of_couple_award,
 )
 
 
@@ -17,10 +17,7 @@ class has_own_esa_award(Variable):
         "assessment behind it still stands. "
         "When the family's income-related award is entered directly "
         "(esa_income) rather than reported, it is attributed to one claimant: "
-        "the claimant or partner who can claim it, given their age, their "
-        "work and their partner's work, and whose award hasn't ended. Where "
-        "that leaves both, or neither, it is the head of the benefit unit, "
-        "or else the elder. The award's support component "
+        "the payee selected for income-related ESA. The award's support component "
         "(esa_includes_support_component) and the work capability assessment "
         "behind it belong to this person."
     )
@@ -38,8 +35,10 @@ class has_own_esa_award(Variable):
         entered_for_family = (person.benunit("esa_income", period) > 0) & (
             person.benunit.sum(income_related) == 0
         )
-        if not entered_for_family.any():
-            return own_report
-        return own_report | (
-            entered_for_family & holds_entered_esa_award(person, period)
+        attributed = is_payee_of_couple_award(
+            person,
+            period,
+            "esa_income_reported",
+            can_claim=~person("is_SP_age", period),
         )
+        return own_report | (entered_for_family & attributed)

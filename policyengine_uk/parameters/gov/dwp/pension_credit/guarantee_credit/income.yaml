@@ -7,6 +7,8 @@ metadata:
     title: State Pension Credit Act 2002 s. 15(1)
   - href: https://www.legislation.gov.uk/uksi/2002/1792/regulation/15
     title: State Pension Credit Regulations 2002 reg. 15
+  - href: https://www.legislation.gov.uk/uksi/2002/1792/regulation/18
+    title: State Pension Credit Regulations 2002 reg. 18 (notional income)
   - href: https://www.legislation.gov.uk/uksi/2026/246/article/17/made
     title: SI 2026/246 art. 17 (Scottish Carer Supplement excepted from reg. 15(1))
   - href: https://www.legislation.gov.uk/uksi/2002/1792/schedule/IV/paragraph/18
@@ -21,6 +23,8 @@ values:
   # week (Sch. IV para. 1).
   - pension_credit_war_pension_income
   - state_pension
+  # Reg. 18(1): State Pension the claimant or partner has not claimed.
+  - pension_credit_unclaimed_state_pension_income
   - private_pension_income
   # Reg 15(5)(f) includes royalties. The formula handles Part II receipts
   # separately. Reg 9 leaves this income in qualifying income for Savings Credit.

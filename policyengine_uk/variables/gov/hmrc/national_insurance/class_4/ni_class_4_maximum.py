@@ -13,6 +13,10 @@ class ni_class_4_maximum(Variable):
         ni = parameters(period).gov.hmrc.national_insurance
         upl = ni.class_4.contribution_scale.components[2].threshold
         lpl = ni.class_4.contribution_scale.components[1].threshold
+        # Regulation 100(3) defines its own limits as the lesser and greater
+        # monetary sums. Section 15 still charges the bands as written.
+        crossed = upl < lpl
+        lpl, upl = sorted((lpl, upl))
         step_1 = upl - lpl
         # Regulation 100 writes its percentages out, but in every year from
         # 2015-16 they match the Class 4 rates: 9% and 2% (Steps Two, Five,
@@ -30,7 +34,22 @@ class ni_class_4_maximum(Variable):
         class_2_weeks_addition = 53 * ni.class_2.flat_rate * includes_class_2
         step_3 = step_2 + class_2_weeks_addition
         class_2_contributions = person("ni_class_2", period) * includes_class_2
-        primary_class_1_contributions = person("ni_class_1_employee_primary", period)
+        # Step Four takes off contributions paid. The component leaves out the
+        # age test that ni_class_1_employee applies on each month's payday, so
+        # count only the months it is payable. With no such month and no
+        # Class 2 the maximum is not applied (ni_class_4), and this variable
+        # keeps the component.
+        months = period.get_subperiods(MONTH)
+        liable = [person("ni_class_1_primary_liable", month) for month in months]
+        neither_payable = ~np.logical_or.reduce(liable) & (
+            person("ni_class_2", period) == 0
+        )
+        # Add the months in float64 and round once, as core adds up a year.
+        primary_class_1_contributions = sum(
+            person("ni_class_1_employee_primary", month).astype(np.float64)
+            * (payable | neither_payable)
+            for payable, month in zip(liable, months)
+        ).astype(np.float32)
         step_4_raw = step_3 - class_2_contributions - primary_class_1_contributions
         step_4 = max_(step_4_raw, 0)
         # Case 1: Step Four exceeds primary Class 1 + Class 2 + main-rate
@@ -44,7 +63,10 @@ class ni_class_4_maximum(Variable):
         # band is exactly zero at or above the UPL, so that equality is now
         # decided exactly.
         profits = person("ni_class_4_profits", period)
-        unused_main_band = clip(upl - profits.astype(np.float64), 0, step_1)
+        # When crossed, section 15 charges no main-rate Class 4 at all.
+        unused_main_band = (
+            step_1 if crossed else clip(upl - profits.astype(np.float64), 0, step_1)
+        )
         case_1 = (step_4_raw >= 0) & (
             main_rate * unused_main_band + class_2_weeks_addition
             > 2

@@ -4,6 +4,7 @@ from policyengine_uk.variables.gov.local_authorities.council_tax_reduction.worki
     ctr_applicant_is_uc_claimant,
 )
 from policyengine_uk.variables.gov.local_authorities.council_tax_reduction.config import (
+    counts_floor_in_universal_credit_income,
     is_oxford_working_age,
     is_scotland_scheme,
     uses_pre_appendix_3_oxford_ctr,
@@ -245,8 +246,8 @@ class council_tax_reduction_applicable_income(Variable):
             # deducted below include the tax on them (employment_benefits,
             # ni_class_1_income).
             "statutory_sick_pay",
-            "statutory_maternity_pay",
-            "statutory_paternity_pay",
+            "statutory_maternity_pay_received",
+            "statutory_paternity_pay_received",
             "ssmg",
         ]
         # Every scheme the model runs counts these three benefits. At pension
@@ -318,7 +319,12 @@ class council_tax_reduction_applicable_income(Variable):
         )
         pensioner = benunit("council_tax_reduction_pensioner", period)
         # Newham paragraph 33 and the English default scheme paragraph 33
-        # count the applicant's and partner's income.
+        # count the applicant's and partner's income. An award that ends when
+        # the minimum income floor applies again counts apart, in the
+        # suspended months (_suspended_floor).
+        award_ends = benunit(
+            "council_tax_reduction_uc_award_only_in_suspended_months", period
+        ) & (pensioner | counts_floor_in_universal_credit_income(benunit, period))
         counts_universal_credit = where(
             (country == Country.ENGLAND)
             & ~pensioner
@@ -326,7 +332,9 @@ class council_tax_reduction_applicable_income(Variable):
             ctr_applicant_is_uc_claimant(benunit, period),
             applicant_family,
         )
-        benefits += counts_universal_credit * benunit("universal_credit", period)
+        benefits += (
+            counts_universal_credit * ~award_ends * benunit("universal_credit", period)
+        )
         # This income leaves out Child Benefit in Great Britain. Only Oxford
         # counts it, for applicants with Universal Credit under Appendix 3
         # (oxford_council_tax_reduction_universal_credit_other_income).
@@ -454,8 +462,8 @@ class council_tax_reduction_applicable_income(Variable):
             0,
         )
 
-        if not bi.interactions.include_in_means_tests:
-            increased_income -= add_for_members(
+        if bi.interactions.include_in_means_tests:
+            increased_income += add_for_members(
                 benunit, period, ["basic_income"], members
             )
 

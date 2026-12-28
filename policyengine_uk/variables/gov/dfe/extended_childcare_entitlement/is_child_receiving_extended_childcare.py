@@ -1,4 +1,5 @@
 from policyengine_uk.model_api import *
+from policyengine_uk.utils.childcare import working_parent_term_hours
 
 
 class is_child_receiving_extended_childcare(Variable):
@@ -26,13 +27,16 @@ class is_child_receiving_extended_childcare(Variable):
         calculated_family_amount = person.benunit.sum(child_amount)
 
         # A supplied family amount that no child's calculated hours account
-        # for: attribute it to every qualifying child with hours at its age,
-        # or at the minimum age for one who reaches it later in the year.
-        p = parameters(period).gov.dfe.extended_childcare_entitlement
-        hours_age = max_(person("age", period), p.young_child_minimum_age)
+        # for: attribute it to every qualifying child with hours at its age in
+        # at least one of the year's terms.
         qualifying_child = person(
             "extended_childcare_entitlement_qualifying_child", period
-        ) & (p.hours.calc(hours_age) > 0)
+        ) & np.logical_or.reduce(
+            [
+                hours > 0
+                for hours in working_parent_term_hours(person, period, parameters)
+            ]
+        )
         supplied_only = calculated_family_amount <= 0
 
         return (family_amount > 0) & (
