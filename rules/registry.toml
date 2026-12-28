@@ -1428,3 +1428,25 @@ function = "income_with_reported_esa"
 finding = "branch.set_input('esa_contrib_use_assessed_award', period, benunit.members.filled_array(False))"
 reason = "It switches the calculated award off in that branch only. It works out a family's income again with the reported Employment and Support Allowance, where a calculated award applies and last year's income isn't entered. The allowance also decides which carer benefits are paid."
 until = "Core has a public call that works out a variable again with another input changed"
+
+# --- Core's shared usage rules -------------------------------------------------
+#
+# How this package uses policyengine-core. The rows below name each method of
+# core's classes that this package still replaces, with what it does and what
+# ends it. A row goes together with its replacement, and a pull request can't
+# raise their number, also not with a new row. No row is needed for the private
+# names that main already uses. A pull request that uses more of them needs one
+# for each new use. core.usage.deprecated-names is left out for now.
+
+[[include]]
+package = "policyengine_uk"
+check = "check-usage"
+rules = [
+  "core.usage.replaced-methods",
+  "core.usage.swapped-functions",
+  "core.usage.private-names",
+]
+[[include.ci]]
+workflow = ".github/workflows/pr_code_changes.yaml"
+job = "Lint"
+invocation = "policyengine-core check-usage"
