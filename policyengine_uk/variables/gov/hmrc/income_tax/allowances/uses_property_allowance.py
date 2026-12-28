@@ -38,6 +38,7 @@ ROUTE_INPUTS = [
     "age",
     "gift_aid",
     "blind_persons_allowance",
+    "blind_persons_allowance_from_claim",
     "covenanted_payments",
     "charitable_investment_gifts",
     "other_deductions",
