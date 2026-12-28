@@ -24,7 +24,7 @@ zero_emission_zone:
         - title: "Oxfordshire County Council, charges for Oxford's ZEZ"
           href: https://www.oxfordshire.gov.uk/residents/roads-and-transport/oxford-zero-emission-zone-zez/charges-oxfords-zez
 temporary_congestion_charge:
-  description: "Oxford temporary congestion charge: £5 a day for a car without a permit driven through a charge location in charging hours, from 29 October 2025 until the traffic filter trial replaced it on 28 September 2026. Vans, lorries and other vehicles were not charged. The table is read at 30 April, so the charge shows in model year 2026 only: 2025 reads 0 although the last five months of 2025-26 were charged."
+  description: "Oxford temporary congestion charge: £5 a day for a car without a permit driven through a charge location in charging hours, from 29 October 2025 until the traffic filter trial that replaces it, due to start on 28 September 2026: the end date is the one the council announced on 6 August 2026. Vans, lorries and other vehicles were not charged. The table is read at 30 April, so the charge shows in model year 2026 only: 2025 reads 0 although the last five months of 2025-26 were charged."
   metadata:
     label: "Oxford temporary congestion charge"
     fee:
