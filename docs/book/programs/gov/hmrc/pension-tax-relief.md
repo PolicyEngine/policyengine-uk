@@ -62,6 +62,8 @@ The payment leaves taxable income, National Insurance and means tests unchanged.
 The comparison uses the larger tax saving with and without married couple's
 allowance and community investment tax relief. Include the latter in
 `other_tax_credits` and identify its share in `community_investment_tax_relief`.
+Without those two, other reductions such as the Marriage Allowance are set
+against the tax that they had covered.
 Both calculations include the claimant's or partner's Child Benefit charge,
 the winter fuel payment charge and the annual allowance charge. The pension
 excess stays fixed but its tax rate can change. Step 3 includes the saving
@@ -73,7 +75,10 @@ contribution from adjusted net income as if relief were given at source
 
 When a contributor also pays into a personal pension, the test for raising
 their rate limits allows the Personal Allowance to cover interest or
-dividends first where that saves more tax, in the tax with net pay relief only. From 2027-28, wages take priority
+dividends first where that saves more tax. The model uses that in the tax
+with net pay relief, and to decide whether they could have elected for the
+Marriage Allowance without the relief, but not in the tax without it. From
+2027-28, wages take priority
 ([ITA 2007 s. 25](https://www.legislation.gov.uk/ukpga/2007/3/section/25)).
 Step 3 does not model that earlier choice for the hypothetical contribution.
 
@@ -87,6 +92,14 @@ The payment calculation recomputes tax and the allocation of allowances
 with and without net pay relief. For example, entering the actual tax
 before charges leaves that bill in place for the household, while the
 comparison works out how much tax the contribution saved.
+If an entered income total or tax result differs from the model's own by
+more than a pound, or changes a couple's Marriage Allowance election or a
+landlord's property allowance, nothing is paid in that household. Enter net
+income and taxable employment income before the contributions, and adjusted
+net income after them.
+For someone who isn't entitled to a Personal Allowance, enter
+`personal_allowance` as 0. If their contributions leave no tax to pay, their
+tax alone can't show it.
 
 The original section 193A limited eligibility to income at or below the
 Personal Allowance and treated the payment as earnings.
