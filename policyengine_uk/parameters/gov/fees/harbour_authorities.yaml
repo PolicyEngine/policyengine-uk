@@ -4,11 +4,13 @@ metadata:
 # The tariff is per gross tonne of the ship and per entry to the harbour, with a
 # lower rate above 50,000 tonnes, so the firm supplies tonne-entries in each
 # slice. Rows are read at 30 April: a tariff that starts on 1 December first
-# shows in the next model year. Carried forward, not a forecast. The law on
-# whether surcharges for different missing declarations add up for one entry
-# was not settled, so each kind is its own row.
+# shows in the next model year. Carried forward, not a forecast. From 1 December
+# 2026 a service between the UK and France or the Channel Islands is outside the
+# equivalence surcharge (SI 2026/1160 reg 53), so one entry never belongs in both
+# an equivalence row and a row of the two 2026 tariffs. The remuneration and safe
+# working surcharges are separate (reg 47(1) and (2)): enter each one imposed.
 equivalence_class_a_to_50000:
-  description: "Surcharge on the operator of any service in scope, for each entry to a UK harbour without the national minimum wage equivalence declaration the harbour authority asked for (services with at least 120 entries a year): 5p a gross tonne on the part of the ship's tonnage up to 50,000 tonnes, for a ship certified to carry 12 or fewer passengers (class A). The Secretary of State may direct that a surcharge is not imposed, and some are refunded: enter only surcharges kept. The pay itself is not here: the hourly rates equal the minimum wage by age, so hours in scope go in the firm_low_paid inputs. Carried forward, not a forecast."
+  description: "Surcharge on the operator of a service in scope other than, from 1 December 2026, one between the UK and France or the Channel Islands (SI 2026/1160 reg 53), for each entry to a UK harbour without the national minimum wage equivalence declaration the harbour authority asked for (services with at least 120 entries a year): 5p a gross tonne on the part of the ship's tonnage up to 50,000 tonnes, for a ship certified to carry 12 or fewer passengers (class A). The Secretary of State may direct that a surcharge is not imposed, and some are refunded: enter only surcharges kept. The pay itself is not here: the hourly rates equal the minimum wage by age, so hours in scope go in the firm_low_paid inputs. Carried forward, not a forecast."
   metadata:
     label: "Seafarers' national minimum wage equivalence surcharge, class A, up to 50,000 tonnes"
     fee:
@@ -43,7 +45,7 @@ equivalence_class_a_to_50000:
       unit: currency-GBP
       label: "Seafarers' national minimum wage equivalence surcharge, class A, up to 50,000 tonnes"
 equivalence_class_a_over_50000:
-  description: "Surcharge on the operator of any service in scope, for each entry to a UK harbour without the national minimum wage equivalence declaration the harbour authority asked for (services with at least 120 entries a year): 1p a gross tonne on the part of the ship's tonnage above 50,000 tonnes, for a ship certified to carry 12 or fewer passengers (class A). The Secretary of State may direct that a surcharge is not imposed, and some are refunded: enter only surcharges kept. The pay itself is not here: the hourly rates equal the minimum wage by age, so hours in scope go in the firm_low_paid inputs. Carried forward, not a forecast."
+  description: "Surcharge on the operator of a service in scope other than, from 1 December 2026, one between the UK and France or the Channel Islands (SI 2026/1160 reg 53), for each entry to a UK harbour without the national minimum wage equivalence declaration the harbour authority asked for (services with at least 120 entries a year): 1p a gross tonne on the part of the ship's tonnage above 50,000 tonnes, for a ship certified to carry 12 or fewer passengers (class A). The Secretary of State may direct that a surcharge is not imposed, and some are refunded: enter only surcharges kept. The pay itself is not here: the hourly rates equal the minimum wage by age, so hours in scope go in the firm_low_paid inputs. Carried forward, not a forecast."
   metadata:
     label: "Seafarers' national minimum wage equivalence surcharge, class A, above 50,000 tonnes"
     fee:
@@ -78,7 +80,7 @@ equivalence_class_a_over_50000:
       unit: currency-GBP
       label: "Seafarers' national minimum wage equivalence surcharge, class A, above 50,000 tonnes"
 equivalence_class_b_to_50000:
-  description: "Surcharge on the operator of any service in scope, for each entry to a UK harbour without the national minimum wage equivalence declaration the harbour authority asked for (services with at least 120 entries a year): 10p a gross tonne on the part of the ship's tonnage up to 50,000 tonnes, for a ship certified to carry more than 12 passengers (class B). The Secretary of State may direct that a surcharge is not imposed, and some are refunded: enter only surcharges kept. The pay itself is not here: the hourly rates equal the minimum wage by age, so hours in scope go in the firm_low_paid inputs. Carried forward, not a forecast."
+  description: "Surcharge on the operator of a service in scope other than, from 1 December 2026, one between the UK and France or the Channel Islands (SI 2026/1160 reg 53), for each entry to a UK harbour without the national minimum wage equivalence declaration the harbour authority asked for (services with at least 120 entries a year): 10p a gross tonne on the part of the ship's tonnage up to 50,000 tonnes, for a ship certified to carry more than 12 passengers (class B). The Secretary of State may direct that a surcharge is not imposed, and some are refunded: enter only surcharges kept. The pay itself is not here: the hourly rates equal the minimum wage by age, so hours in scope go in the firm_low_paid inputs. Carried forward, not a forecast."
   metadata:
     label: "Seafarers' national minimum wage equivalence surcharge, class B, up to 50,000 tonnes"
     fee:
@@ -113,7 +115,7 @@ equivalence_class_b_to_50000:
       unit: currency-GBP
       label: "Seafarers' national minimum wage equivalence surcharge, class B, up to 50,000 tonnes"
 equivalence_class_b_over_50000:
-  description: "Surcharge on the operator of any service in scope, for each entry to a UK harbour without the national minimum wage equivalence declaration the harbour authority asked for (services with at least 120 entries a year): 2p a gross tonne on the part of the ship's tonnage above 50,000 tonnes, for a ship certified to carry more than 12 passengers (class B). The Secretary of State may direct that a surcharge is not imposed, and some are refunded: enter only surcharges kept. The pay itself is not here: the hourly rates equal the minimum wage by age, so hours in scope go in the firm_low_paid inputs. Carried forward, not a forecast."
+  description: "Surcharge on the operator of a service in scope other than, from 1 December 2026, one between the UK and France or the Channel Islands (SI 2026/1160 reg 53), for each entry to a UK harbour without the national minimum wage equivalence declaration the harbour authority asked for (services with at least 120 entries a year): 2p a gross tonne on the part of the ship's tonnage above 50,000 tonnes, for a ship certified to carry more than 12 passengers (class B). The Secretary of State may direct that a surcharge is not imposed, and some are refunded: enter only surcharges kept. The pay itself is not here: the hourly rates equal the minimum wage by age, so hours in scope go in the firm_low_paid inputs. Carried forward, not a forecast."
   metadata:
     label: "Seafarers' national minimum wage equivalence surcharge, class B, above 50,000 tonnes"
     fee:
@@ -148,7 +150,7 @@ equivalence_class_b_over_50000:
       unit: currency-GBP
       label: "Seafarers' national minimum wage equivalence surcharge, class B, above 50,000 tonnes"
 remuneration_class_a_to_50000:
-  description: "Surcharge on the operator of a service between the UK and France or the Channel Islands, for each entry to a UK harbour without the remuneration declaration the harbour authority asked for (services with at least 120 entries a year): 9p a gross tonne on the part of the ship's tonnage up to 50,000 tonnes, for a ship certified to carry 12 or fewer passengers (class A). Whether an entry with no declaration at all also bears the equivalence surcharge was not settled in the law read: enter each surcharge imposed. Enter only surcharges kept. The pay itself is not here: the hourly rates equal the minimum wage by age, so hours in scope go in the firm_low_paid inputs. Carried forward, not a forecast."
+  description: "Surcharge on the operator of a service between the UK and France or the Channel Islands, for each entry to a UK harbour without the remuneration declaration the harbour authority asked for (services with at least 120 entries a year): 9p a gross tonne on the part of the ship's tonnage up to 50,000 tonnes, for a ship certified to carry 12 or fewer passengers (class A). These services are outside the equivalence surcharge from 1 December 2026 (SI 2026/1160 reg 53), so do not enter the same entry in an equivalence row. The remuneration and safe working surcharges are separate (reg 47(1) and (2)): enter each one imposed. Enter only surcharges kept. The pay itself is not here: the hourly rates equal the minimum wage by age, so hours in scope go in the firm_low_paid inputs. Carried forward, not a forecast."
   metadata:
     label: "Seafarers' remuneration surcharge, class A, up to 50,000 tonnes"
     fee:
@@ -183,7 +185,7 @@ remuneration_class_a_to_50000:
       unit: currency-GBP
       label: "Seafarers' remuneration surcharge, class A, up to 50,000 tonnes"
 remuneration_class_a_over_50000:
-  description: "Surcharge on the operator of a service between the UK and France or the Channel Islands, for each entry to a UK harbour without the remuneration declaration the harbour authority asked for (services with at least 120 entries a year): 1p a gross tonne on the part of the ship's tonnage above 50,000 tonnes, for a ship certified to carry 12 or fewer passengers (class A). Whether an entry with no declaration at all also bears the equivalence surcharge was not settled in the law read: enter each surcharge imposed. Enter only surcharges kept. The pay itself is not here: the hourly rates equal the minimum wage by age, so hours in scope go in the firm_low_paid inputs. Carried forward, not a forecast."
+  description: "Surcharge on the operator of a service between the UK and France or the Channel Islands, for each entry to a UK harbour without the remuneration declaration the harbour authority asked for (services with at least 120 entries a year): 1p a gross tonne on the part of the ship's tonnage above 50,000 tonnes, for a ship certified to carry 12 or fewer passengers (class A). These services are outside the equivalence surcharge from 1 December 2026 (SI 2026/1160 reg 53), so do not enter the same entry in an equivalence row. The remuneration and safe working surcharges are separate (reg 47(1) and (2)): enter each one imposed. Enter only surcharges kept. The pay itself is not here: the hourly rates equal the minimum wage by age, so hours in scope go in the firm_low_paid inputs. Carried forward, not a forecast."
   metadata:
     label: "Seafarers' remuneration surcharge, class A, above 50,000 tonnes"
     fee:
@@ -218,7 +220,7 @@ remuneration_class_a_over_50000:
       unit: currency-GBP
       label: "Seafarers' remuneration surcharge, class A, above 50,000 tonnes"
 remuneration_class_b_to_50000:
-  description: "Surcharge on the operator of a service between the UK and France or the Channel Islands, for each entry to a UK harbour without the remuneration declaration the harbour authority asked for (services with at least 120 entries a year): 18p a gross tonne on the part of the ship's tonnage up to 50,000 tonnes, for a ship certified to carry more than 12 passengers (class B). Whether an entry with no declaration at all also bears the equivalence surcharge was not settled in the law read: enter each surcharge imposed. Enter only surcharges kept. The pay itself is not here: the hourly rates equal the minimum wage by age, so hours in scope go in the firm_low_paid inputs. Carried forward, not a forecast."
+  description: "Surcharge on the operator of a service between the UK and France or the Channel Islands, for each entry to a UK harbour without the remuneration declaration the harbour authority asked for (services with at least 120 entries a year): 18p a gross tonne on the part of the ship's tonnage up to 50,000 tonnes, for a ship certified to carry more than 12 passengers (class B). These services are outside the equivalence surcharge from 1 December 2026 (SI 2026/1160 reg 53), so do not enter the same entry in an equivalence row. The remuneration and safe working surcharges are separate (reg 47(1) and (2)): enter each one imposed. Enter only surcharges kept. The pay itself is not here: the hourly rates equal the minimum wage by age, so hours in scope go in the firm_low_paid inputs. Carried forward, not a forecast."
   metadata:
     label: "Seafarers' remuneration surcharge, class B, up to 50,000 tonnes"
     fee:
@@ -253,7 +255,7 @@ remuneration_class_b_to_50000:
       unit: currency-GBP
       label: "Seafarers' remuneration surcharge, class B, up to 50,000 tonnes"
 remuneration_class_b_over_50000:
-  description: "Surcharge on the operator of a service between the UK and France or the Channel Islands, for each entry to a UK harbour without the remuneration declaration the harbour authority asked for (services with at least 120 entries a year): 2p a gross tonne on the part of the ship's tonnage above 50,000 tonnes, for a ship certified to carry more than 12 passengers (class B). Whether an entry with no declaration at all also bears the equivalence surcharge was not settled in the law read: enter each surcharge imposed. Enter only surcharges kept. The pay itself is not here: the hourly rates equal the minimum wage by age, so hours in scope go in the firm_low_paid inputs. Carried forward, not a forecast."
+  description: "Surcharge on the operator of a service between the UK and France or the Channel Islands, for each entry to a UK harbour without the remuneration declaration the harbour authority asked for (services with at least 120 entries a year): 2p a gross tonne on the part of the ship's tonnage above 50,000 tonnes, for a ship certified to carry more than 12 passengers (class B). These services are outside the equivalence surcharge from 1 December 2026 (SI 2026/1160 reg 53), so do not enter the same entry in an equivalence row. The remuneration and safe working surcharges are separate (reg 47(1) and (2)): enter each one imposed. Enter only surcharges kept. The pay itself is not here: the hourly rates equal the minimum wage by age, so hours in scope go in the firm_low_paid inputs. Carried forward, not a forecast."
   metadata:
     label: "Seafarers' remuneration surcharge, class B, above 50,000 tonnes"
     fee:
@@ -288,7 +290,7 @@ remuneration_class_b_over_50000:
       unit: currency-GBP
       label: "Seafarers' remuneration surcharge, class B, above 50,000 tonnes"
 safe_working_class_a_to_50000:
-  description: "Surcharge on the operator of a service between the UK and France or the Channel Islands, for each entry to a UK harbour without the safe working declaration the harbour authority asked for (services with at least 120 entries a year): 20p a gross tonne on the part of the ship's tonnage up to 50,000 tonnes, for a ship certified to carry 12 or fewer passengers (class A). Whether an entry with no declaration at all also bears the other surcharges was not settled in the law read: enter each surcharge imposed. Enter only surcharges kept. The pay itself is not here: the hourly rates equal the minimum wage by age, so hours in scope go in the firm_low_paid inputs. Carried forward, not a forecast."
+  description: "Surcharge on the operator of a service between the UK and France or the Channel Islands, for each entry to a UK harbour without the safe working declaration the harbour authority asked for (services with at least 120 entries a year): 20p a gross tonne on the part of the ship's tonnage up to 50,000 tonnes, for a ship certified to carry 12 or fewer passengers (class A). These services are outside the equivalence surcharge from 1 December 2026 (SI 2026/1160 reg 53), so do not enter the same entry in an equivalence row. The remuneration and safe working surcharges are separate (reg 47(1) and (2)): enter each one imposed. Enter only surcharges kept. The pay itself is not here: the hourly rates equal the minimum wage by age, so hours in scope go in the firm_low_paid inputs. Carried forward, not a forecast."
   metadata:
     label: "Seafarers' safe working surcharge, class A, up to 50,000 tonnes"
     fee:
@@ -323,7 +325,7 @@ safe_working_class_a_to_50000:
       unit: currency-GBP
       label: "Seafarers' safe working surcharge, class A, up to 50,000 tonnes"
 safe_working_class_a_over_50000:
-  description: "Surcharge on the operator of a service between the UK and France or the Channel Islands, for each entry to a UK harbour without the safe working declaration the harbour authority asked for (services with at least 120 entries a year): 1p a gross tonne on the part of the ship's tonnage above 50,000 tonnes, for a ship certified to carry 12 or fewer passengers (class A). Whether an entry with no declaration at all also bears the other surcharges was not settled in the law read: enter each surcharge imposed. Enter only surcharges kept. The pay itself is not here: the hourly rates equal the minimum wage by age, so hours in scope go in the firm_low_paid inputs. Carried forward, not a forecast."
+  description: "Surcharge on the operator of a service between the UK and France or the Channel Islands, for each entry to a UK harbour without the safe working declaration the harbour authority asked for (services with at least 120 entries a year): 1p a gross tonne on the part of the ship's tonnage above 50,000 tonnes, for a ship certified to carry 12 or fewer passengers (class A). These services are outside the equivalence surcharge from 1 December 2026 (SI 2026/1160 reg 53), so do not enter the same entry in an equivalence row. The remuneration and safe working surcharges are separate (reg 47(1) and (2)): enter each one imposed. Enter only surcharges kept. The pay itself is not here: the hourly rates equal the minimum wage by age, so hours in scope go in the firm_low_paid inputs. Carried forward, not a forecast."
   metadata:
     label: "Seafarers' safe working surcharge, class A, above 50,000 tonnes"
     fee:
@@ -358,7 +360,7 @@ safe_working_class_a_over_50000:
       unit: currency-GBP
       label: "Seafarers' safe working surcharge, class A, above 50,000 tonnes"
 safe_working_class_b_to_50000:
-  description: "Surcharge on the operator of a service between the UK and France or the Channel Islands, for each entry to a UK harbour without the safe working declaration the harbour authority asked for (services with at least 120 entries a year): 40p a gross tonne on the part of the ship's tonnage up to 50,000 tonnes, for a ship certified to carry more than 12 passengers (class B). Whether an entry with no declaration at all also bears the other surcharges was not settled in the law read: enter each surcharge imposed. Enter only surcharges kept. The pay itself is not here: the hourly rates equal the minimum wage by age, so hours in scope go in the firm_low_paid inputs. Carried forward, not a forecast."
+  description: "Surcharge on the operator of a service between the UK and France or the Channel Islands, for each entry to a UK harbour without the safe working declaration the harbour authority asked for (services with at least 120 entries a year): 40p a gross tonne on the part of the ship's tonnage up to 50,000 tonnes, for a ship certified to carry more than 12 passengers (class B). These services are outside the equivalence surcharge from 1 December 2026 (SI 2026/1160 reg 53), so do not enter the same entry in an equivalence row. The remuneration and safe working surcharges are separate (reg 47(1) and (2)): enter each one imposed. Enter only surcharges kept. The pay itself is not here: the hourly rates equal the minimum wage by age, so hours in scope go in the firm_low_paid inputs. Carried forward, not a forecast."
   metadata:
     label: "Seafarers' safe working surcharge, class B, up to 50,000 tonnes"
     fee:
@@ -393,7 +395,7 @@ safe_working_class_b_to_50000:
       unit: currency-GBP
       label: "Seafarers' safe working surcharge, class B, up to 50,000 tonnes"
 safe_working_class_b_over_50000:
-  description: "Surcharge on the operator of a service between the UK and France or the Channel Islands, for each entry to a UK harbour without the safe working declaration the harbour authority asked for (services with at least 120 entries a year): 2p a gross tonne on the part of the ship's tonnage above 50,000 tonnes, for a ship certified to carry more than 12 passengers (class B). Whether an entry with no declaration at all also bears the other surcharges was not settled in the law read: enter each surcharge imposed. Enter only surcharges kept. The pay itself is not here: the hourly rates equal the minimum wage by age, so hours in scope go in the firm_low_paid inputs. Carried forward, not a forecast."
+  description: "Surcharge on the operator of a service between the UK and France or the Channel Islands, for each entry to a UK harbour without the safe working declaration the harbour authority asked for (services with at least 120 entries a year): 2p a gross tonne on the part of the ship's tonnage above 50,000 tonnes, for a ship certified to carry more than 12 passengers (class B). These services are outside the equivalence surcharge from 1 December 2026 (SI 2026/1160 reg 53), so do not enter the same entry in an equivalence row. The remuneration and safe working surcharges are separate (reg 47(1) and (2)): enter each one imposed. Enter only surcharges kept. The pay itself is not here: the hourly rates equal the minimum wage by age, so hours in scope go in the firm_low_paid inputs. Carried forward, not a forecast."
   metadata:
     label: "Seafarers' safe working surcharge, class B, above 50,000 tonnes"
     fee:
