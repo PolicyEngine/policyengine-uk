@@ -201,6 +201,7 @@ carries:
     - is_foster_parent
     - is_full_year_category_a_director
     - is_in_approved_training
+    - is_in_contracted_out_pension_scheme
     - is_in_full_time_education
     - is_in_full_time_education_for_carers_allowance
     - is_looked_after_by_local_authority
