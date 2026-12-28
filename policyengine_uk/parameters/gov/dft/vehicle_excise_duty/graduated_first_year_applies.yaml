@@ -1,0 +1,13 @@
+description: The first licence of a car on the graduated bands is charged from a table of its own if this is true.
+values:
+  '2015-04-01': true
+  '2017-04-01': false
+metadata:
+  unit: bool
+  period: year
+  label: Vehicle excise duty first licence graduated table applies
+  reference:
+  - title: Finance Act 2017, section 20
+    href: https://www.legislation.gov.uk/ukpga/2017/10/section/20
+  - title: Vehicle Excise and Registration Act 1994, Schedule 1, paragraph 1B
+    href: https://www.legislation.gov.uk/ukpga/1994/22/schedule/1/2017-04-28

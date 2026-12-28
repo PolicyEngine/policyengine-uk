@@ -29,7 +29,7 @@ class new_residential_lease_rent_net_present_value(Variable):
 
     def formula(household, period, parameters):
         worked_out = lease_rent_net_present_value(
-            annual_rent=household("rent", period),
+            annual_rent=household("rent_after_contributed_change", period),
             term=household("new_residential_lease_term", period),
             discount_rate=parameters(period).gov.lease_rent_discount_rate,
         )

@@ -16,6 +16,9 @@ class ltt_on_non_residential_property_rent(Variable):
     reference = "https://www.legislation.gov.uk/anaw/2017/1/schedule/6/paragraph/29"
 
     def formula(household, period, parameters):
+        if period.start.year < 2018:
+            return household.filled_array(0)
+
         ltt = parameters(period).gov.wra.land_transaction_tax
         rent_value = household(
             "new_non_residential_lease_rent_net_present_value", period
