@@ -1,3 +1,14 @@
+## [3.27.3] - 2026-12-28
+
+### Fixed
+
+- Tax Credit income now includes other investment income, deducts the claimants' own pension contributions and gross Gift Aid, and is no longer lowered by a negative entry of statutory sick pay.
+- A war widow's or widower's pension now reduces Carer's Allowance and Carer Support Payment. Enter `war_widows_pension_weeks` for a part-year pension, otherwise it covers all year. The pension reduces only known award weeks. Where both periods cover part of the year, dates are unknown and the pension is left out. Northern Ireland retains its existing pension treatment. A benefit entered as a negative amount no longer raises either payment, whether or not there is such a pension.
+- Tax credits can take the previous year's income (`tax_credits_previous_year_income`) and ignore a rise or fall of up to £2,500, or a rise of up to £5,000 in 2015-16. Enter last year's income after grossed-up Gift Aid and gross member pension contributions, as this year's is.
+- Working Tax Credit now counts a worker’s PIP, DLA, Attendance Allowance, Armed Forces Independence Payment or qualifying Scottish disability assistance for the disability element and 16-hour route, with an option to rule out the Schedule 1 condition.
+- Added the benefit unit input `cost_of_living_payment_february_2023_award`, which says whether the unit had an award in the month to 25 February 2023. It decides the first £301 of the 2023-24 means-tested Cost of Living Payment, so a unit whose award began later gets £599 and one whose award had ended gets £301. Results stay the same where it isn't entered.
+
+
 ## [3.27.2] - 2026-12-28
 
 ### Fixed
