@@ -197,6 +197,7 @@ carries:
     - is_council_tax_reduction_applicant
     - is_disabled_for_benefits
     - is_engaged_in_owned_company_trade
+    - is_entitled_to_guardians_allowance
     - is_excluded_from_benefits_under_leaving_care_act
     - is_foster_parent
     - is_full_year_category_a_director
@@ -399,6 +400,7 @@ carries:
     - gas_consumption
     - gas_consumption_kwh
     - gift_aid
+    - guardians_allowance_full_rate_child_weeks
     - hand_rolling_tobacco_grams_per_week
     - health_consumption
     - healthy_start_vouchers
