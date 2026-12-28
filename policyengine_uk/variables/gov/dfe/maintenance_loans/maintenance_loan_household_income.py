@@ -4,11 +4,16 @@ from policyengine_uk.utils.student_income import relatives_income, students_own_
 from policyengine_uk.utils.student_parents import (
     YOUNGEST_PARENT,
     ParentsInAnotherFamily,
+    has_unmarried_partner,
     is_child_in_own_family,
     is_parent_in_grandparents_family,
     parents_home_is_likely,
 )
-from policyengine_uk.utils.supplied_inputs import replaces_definition, supplied_by
+from policyengine_uk.utils.supplied_inputs import (
+    replaces_definition,
+    stored_as_input,
+    supplied_by,
+)
 from policyengine_uk.variables.gov.dfe.maintenance_loans.maintenance_loan_living_arrangement import (
     MaintenanceLoanLivingArrangement,
 )
@@ -88,13 +93,16 @@ class maintenance_loan_household_income(Variable):
         "for a parent or partner who is a student. £1,130 comes off for each other child who depends on the "
         "parents, or on the student and partner. An older child without income or in higher education counts. "
         "A student is dependent unless one of the tests the model can see makes them independent "
-        "(para 2(1)): aged 25 or over (a), in a couple (a proxy for (b)), a care leaver (f), caring for a child (j), "
+        "(para 2(1)): aged 25 or over (a), married (b), a care leaver (f), caring for a child (j), "
         "or three years of self-support (k), entered as maintenance_loan_self_supported. "
+        "A couple is taken to be married unless is_married is entered, and an entry for one family makes every couple "
+        "without one unmarried. An unmarried partner's income counts only for a student of 25 or over. "
         "The parents are the claimants of the student's own family, or of the one other family in the home "
-        "with a member at least 15 years older. Where the ages leave it unclear, enter is_claimant_or_partner for "
-        "everyone in the simulation: anyone left out counts as no claimant. Enter LIVING_WITH_PARENTS where a lone "
-        "parent rents privately. Where two families could be the parents', enter this income and LIVING_WITH_PARENTS. "
-        "There maintenance_loan_sponsor_income does nothing in a rented home or for parents more than 35 years older. "
+        "with a member at least 15 years older, where the ages show it. Where they don't, a dependent student is "
+        "assessed on the whole of their own family's income. Then enter is_claimant_or_partner for everyone in the "
+        "simulation (anyone left out counts as no claimant), or the parents' residual income as "
+        "maintenance_loan_sponsor_income, which counts for any dependent student. Enter LIVING_WITH_PARENTS too where "
+        "the model doesn't find the parents in the home, such as a lone parent who rents privately. "
         "The income is the simulated year's: the law counts an earlier year's for parents and partners. "
         "For people who are not students in England it is the family's net income."
     )
@@ -121,7 +129,8 @@ class maintenance_loan_household_income(Variable):
         # There is no age limit.
         young = is_young_dependant(person, period)
         older = ((net_income == 0) | in_higher_education) & ~is_parent & ~self_supported
-        dependant = ~claimant & (young | older)
+        younger_than_claimant = age < family.max(claimant * age)
+        dependant = ~claimant & (young | (older & younger_than_claimant))
         # A brother or sister in a family of their own.
         apart = (
             claimant
@@ -131,18 +140,21 @@ class maintenance_loan_household_income(Variable):
         )
 
         # Para 2(1): who is a dependent student.
-        has_child = is_parent | (claimant & family.any(young))
+        in_parents_family = is_child_in_own_family(
+            person, period, p.independent_student_age
+        )
+        has_child = is_parent | (claimant & ~in_parents_family & family.any(young))
+        married = family("is_couple", period) & family("is_married", period)
         dependent = (
             student
             & (age < p.independent_student_age)
-            & ~(claimant & family("is_couple", period))
+            & ~(claimant & married)
             & ~has_child
             & ~person("maintenance_loan_care_leaver", period)
             & ~self_supported
         )
 
         # Whose income counts (para 3(2)).
-        in_parents_family = is_child_in_own_family(person, period)
         parents = ParentsInAnotherFamily(person, period)
         arrangement = person("maintenance_loan_living_arrangement", period)
         parents_apart = (
@@ -166,18 +178,24 @@ class maintenance_loan_household_income(Variable):
             - parents.amount(apart)
             - (dependant | apart)
         )
+        others_counted = counted - claimant * relative
         parents_income = where(
-            in_parents_family, counted, parents.amount(counted)
+            in_parents_family, others_counted, parents.amount(counted)
         ) - whole_pence(siblings * allowance)
         sponsor_income = whole_pence(person("maintenance_loan_sponsor_income", period))
         if replaces_definition(person, maintenance_loan_sponsor_income, period):
             parents_income = sponsor_income
-        partner_income = (
-            counted - claimant * relative - whole_pence(children * allowance)
+        if stored_as_input(person, "maintenance_loan_sponsor_income", period):
+            # An entered amount counts wherever the parents live.
+            sponsor = sponsor | (sponsor_income > 0)
+        # Para 1(1)(i): no partner without marriage under 25.
+        has_partner = ~has_unmarried_partner(person, period, p.independent_student_age)
+        partner_income = has_partner * others_counted - whole_pence(
+            children * allowance
         )
         # Beside the grandparents, the child's other parent is the partner.
         has_child_here = is_parent_in_grandparents_family(person, period)
-        partner_beside_grandparents = has_child_here * (
+        partner_beside_grandparents = (has_child_here & has_partner) * (
             family.sum(has_child_here * relative) - relative
         )
         rest_of_family = whole_pence(
@@ -224,12 +242,16 @@ def income_of_student_among_grandparents(person, period, parameters, only_child)
     Regulation 47 counts neither the grandparents' income nor the student's. It
     counts the partner's and the child's, so the older estimate stays where the
     child's other parent lives there too or a child has income.
-    With ``only_child`` it also stays where the family has another child, who may
-    be the student's brother or sister.
+    With ``only_child`` it also stays where the family has another child, since
+    either may be the student's brother or sister. Nobody enters whose child is
+    whose, so anyone at least 15 years younger than the student counts as a
+    child, at any age (reg 42(1)(b) has no limit).
     """
     income = household_income_for_dependants_grants(person, period, parameters)
-    child = is_young_dependant(person, period)
     has_child_here = is_parent_in_grandparents_family(person, period)
+    age = person("age", period)
+    students_age = person.benunit.max(has_child_here * age)
+    child = is_young_dependant(person, period) | (age <= students_age - YOUNGEST_PARENT)
     alone = (
         has_child_here
         & (person.benunit.sum(has_child_here) == 1)
