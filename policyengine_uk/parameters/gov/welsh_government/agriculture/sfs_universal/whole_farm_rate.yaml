@@ -6,6 +6,9 @@ description: The Welsh Government pays the Sustainable Farming Scheme whole farm
 # the 2026 scheme year, so earlier years are 0. The 27 November 2026
 # statement keeps the 2026 rates for 2027. No 2028 rates are published, so
 # the 2027 value is carried forward, not a forecast.
+# Before the scheme's first year here the thresholds keep their first
+# values and every rate is 0, so nothing is paid; policyengine-core refuses
+# a scale with two equal thresholds.
 brackets:
   - threshold:
       metadata:
@@ -45,7 +48,7 @@ brackets:
       metadata:
         unit: ha
       values:
-        0000-01-01: 0
+        0000-01-01: 70
         2026-01-01:
           value: 70
           metadata:
