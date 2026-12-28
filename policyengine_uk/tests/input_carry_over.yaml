@@ -266,6 +266,7 @@ carries:
     - trading_allowance_claim_status
     - travel_grant_receives_means_tested_nhs_bursary
     - uc_is_student_with_no_work_related_requirements
+    - uc_non_dependant_first_treated_by
     - uc_receives_new_claimant_health_element
     - unit_and_investment_trusts
     - uses_energy_prepayment_meter

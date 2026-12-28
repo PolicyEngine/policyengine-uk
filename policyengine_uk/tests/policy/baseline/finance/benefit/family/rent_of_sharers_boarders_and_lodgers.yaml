@@ -362,7 +362,7 @@
     # in the co-tenant's claim. Bedrooms 1 + 1 = 2: C. Core rent 18,000 / 2
     # = 9,000, below the Maidstone two-bedroom rate (905 a month = 10,860);
     # less one contribution of 93.02 x 12 = 1,116.24: 7,883.76.
-    uc_non_dependants_counted: [false, true, false]
+    uc_non_dependant_claim: [0, 0, 2]
     LHA_allowed_bedrooms: [1, 2, 1]
     LHA_category: [B, C, A]
     uc_non_dep_deductions: [0, 1_116.24, 0]
