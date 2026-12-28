@@ -1,6 +1,8 @@
 # Gift Aid and income tax
 
-`gift_aid` is the net eligible donation. [Income Tax Act 2007
+`gift_aid` is the net eligible donation. Exclude gifts without a declaration
+([s. 416](https://www.legislation.gov.uk/ukpga/2007/3/section/416)).
+Section 424 applies whether or not the charity claims. [Income Tax Act 2007
 s. 414(2)(a)](https://www.legislation.gov.uk/ukpga/2007/3/section/414)
 treats the gift as made after deduction of basic-rate income tax, and
 [s. 415](https://www.legislation.gov.uk/ukpga/2007/3/section/415) defines its
@@ -31,6 +33,52 @@ For a stacked slice, subtracting the corrected tax at its bottom from the
 corrected tax at its top gives the tax on that slice. This preserves the
 original scale calculation when the gift is zero and handles gifts that cross
 several thresholds.
+
+Where the tax treated as deducted from the gifts is more than the donor's
+income tax and capital gains tax, `gift_aid_charge` holds the difference.
+[Section 423](https://www.legislation.gov.uk/ukpga/2007/3/section/423) takes
+away the donor's allowances to make up the difference, and
+[s. 424](https://www.legislation.gov.uk/ukpga/2007/3/section/424) charges what
+is left. The model adds both once in `income_tax`. It leaves allowances
+unchanged. For people without earnings the legacy means tests deduct tax
+on pensions and taxable benefits exposed by allowance withdrawal (State
+Pension Credit Regulations 2002 reg. 17(10)(a)). Universal Credit deducts
+tax on trading profits exposed after employment has used the allowance
+(UC Regulations 2013 reg. 57(2), step 3). Both estimates cap the deduction
+at the basic rate times the income sheltered by the Personal Allowance.
+For employment, enter the actual employment
+tax in `employment_income_tax_paid`, excluding the residual s. 424 charge.
+The annual estimate cannot establish the month of payment.
+
+Marriage Allowance compares both spouses' tax including the shortfall.
+Each property allowance route includes the shortfall under its own election.
+Both comparisons hold gains before the behavioural response fixed. Measuring
+the response inside either comparison would repeat the same choices.
+Both comparisons restrict the shortfall calculation to donor households.
+Outside these comparisons, if one donor falls short, the model reads
+everyone's CGT and counts
+only non-negative amounts against each person's own shortfall. For 2024-25
+the annual rate blends disposals before and from 30 October 2024. Supply
+`capital_gains_tax` for the actual liability when the dates are known
+([Finance Act 2025 s. 7](https://www.legislation.gov.uk/ukpga/2025/8/section/7)).
+
+Under a reform, reading CGT can measure how gains respond. Universal Credit
+reads the charge for the tax on trade, so `universal_credit_pre_benefit_cap` and
+`pension_credit_earnings_disregard` read the charge before anything else.
+Otherwise the measurement can start deep inside the means tests and pass
+Python's limit on nested calls.
+
+In 2015-16 enter qualifying UK dividends gross. The general dividend tax
+calculation retains the historical approximation. Only the Gift Aid
+comparison adds the 10% credit on taxable UK dividends (ITTOIA 2005 ss. 397–398)
+([HMRC 3.5.2](https://www.gov.uk/government/publications/charities-detailed-guidance-notes/chapter-3-gift-aid)).
+From 6 April 2016 the dividend allowance carries no credit.
+
+Section 425 excludes maintenance and foreign tax reductions. Section 29(4A)
+limits specified investment reliefs together to Step 5 tax less the reclaim.
+Other reductions can still leave a shortfall. The combined input
+`other_tax_credits` cannot distinguish these cases, so excluding it can
+understate the charge when it contains investment relief.
 
 `net_income` holds the model's income base before pension relief, personal
 allowances and Gift Aid adjustments. Taxable-income calculations and allowance
@@ -97,9 +145,15 @@ Several limitations remain relevant when interpreting mixed-income results:
 
 - Adjusted net income does not implement the s. 58 Step 4 add-back of relief
   for trade union or police organisation payments.
-- Gifts are assumed to qualify. The model does not charge the donor for a
-  shortfall in income tax and capital gains tax covering the tax attributed to
-  gifts under [ss. 423–424](https://www.legislation.gov.uk/ukpga/2007/3/section/424).
+- Gifts are assumed to qualify.
+- The legacy means tests deduct no tax exposed by a gift for a person with a wage
+  or a profit, even the part on a pension. Enter
+  `legacy_means_test_deducted_income_tax` for them.
+- Pension-age council tax reduction in England, Wales and Scotland doesn't deduct
+  tax exposed by a gift, though Housing Benefit does.
+- A personal pension contribution gives no relief beyond the saver's own tax,
+  though the provider reclaims basic rate tax on all of it (FA 2004 s. 192). The
+  charge does not make up for that.
 
 ## Relief bounds in tests
 
