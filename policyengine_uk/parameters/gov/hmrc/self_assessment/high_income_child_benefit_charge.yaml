@@ -1,0 +1,13 @@
+description: A person who owes the High Income Child Benefit Charge must send a tax return if this is true. From 2024-25 they can pay it through PAYE instead.
+values:
+  2015-04-06: true
+  2024-04-06: false
+metadata:
+  unit: bool
+  period: year
+  label: Tax return for the High Income Child Benefit Charge
+  reference:
+    - title: HMRC Self Assessment Manual SAM100060 (criteria for an SA record)
+      href: https://www.gov.uk/hmrc-internal-manuals/self-assessment-manual/sam100060
+    - title: GOV.UK - Pay the High Income Child Benefit Charge through PAYE
+      href: https://www.gov.uk/child-benefit-tax-charge/pay-tax-charge-paye

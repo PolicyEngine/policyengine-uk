@@ -32,8 +32,9 @@ class car_vehicle_excise_duty(Variable):
         answers = reduction.possible_values
         rates = parameters(period).gov
         # A category entered for one person gives everyone else NONE for that year.
-        # So a person's own points and any earlier STANDARD category still count,
-        # unless the category for the year is ENHANCED.
+        # So a person's points for the year and any earlier STANDARD category still
+        # count, unless the category for the year is ENHANCED. pip_category drops
+        # points from before another person's earlier category (#3786).
         pip = person("pip_m_category", period)
         adp = person("adp_mobility_category", period)
         levels = pip.possible_values

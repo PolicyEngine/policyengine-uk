@@ -192,9 +192,9 @@ Supply one car for each person who keeps a car:
   must be in their name or a permitted representative's name. Another car
   with the specified disability relief can disqualify it. Enter `NO` for
   full duty. Full exemptions still take priority.
-  If omitted (`UNKNOWN`), full duty applies unless anyone in the household
-  has, or may have, standard mobility. For that household each unanswered car
-  keeps the previous calculation. This gives zero before 2024/25 and thereafter
+  If omitted (`UNKNOWN`), full duty applies unless the award entries show that
+  anyone in the household has, or may have, standard mobility. For that
+  household each unanswered car keeps the previous calculation. This gives zero before 2024/25 and thereafter
   ignores the new certificate, motor caravan, taxi, automatic historic and
   certified-zero rules and uses the ordinary first band for non-RDE2 diesel at
   zero emissions. The table below says which award entries lead to it.
@@ -218,7 +218,7 @@ half rate.
 | None | Full duty | £375 |
 | `STANDARD` mobility category for this year, at any amount | Previous calculation | £200 |
 | `STANDARD` mobility category for an earlier year, not `ENHANCED` now | Previous calculation | £200 |
-| Mobility points at the standard level, not `ENHANCED` now | Previous calculation | £200 |
+| Mobility points at the standard level that still count (see below), not `ENHANCED` now | Previous calculation | £200 |
 | Mobility amount without a category, standard or enhanced | Previous calculation | £200 |
 | Total without its daily living part, even if it is all daily living | Previous calculation | £200 |
 | Daily living only, entered as such | Full duty | £375 |
@@ -233,11 +233,18 @@ The `ENHANCED` category can be that of either benefit, since a PIP category stay
 after a transfer to Adult Disability Payment. A category also carries forward
 from earlier years. This is why the amounts for the year decide whether an
 `ENHANCED` category still holds. A total must match it to within £1, since the
-total may cover part of a year and its daily living part may be old too.
+total may cover part of a year and its daily living part may be old too. A
+standard award for part of a year can still match by chance, and the car then
+gets full duty. Standard daily living and mobility for 272 days of 2025/26 come
+to £4,006.17, and enhanced mobility for 52 weeks to £4,006.60.
 
 A category entered for one person gives everyone else `NONE` for that year. This
-is why `NONE` doesn't cancel a person's points or their `STANDARD` category from
-an earlier year. If an award has ended, answer `NO`.
+is why `NONE` doesn't cancel a person's points for the same year or their
+`STANDARD` category from an earlier year. Points from an earlier year do stop
+counting if anyone has a category entered for that year or for a later one
+before the year of the charge. The car can then get full duty although the
+person still has standard mobility. Answer `YES` or `NO` for every car to avoid
+both cases. If an award has ended, answer `NO`.
 
 Without a registration date the result is zero. `num_vehicles` and
 `owns_vehicle` do not create a taxable car, since they cannot identify its
