@@ -89,6 +89,27 @@ def is_on_legacy_income_related_benefit(person, period):
     )
 
 
+def non_dependant_weekly_deduction(person, period, parameters):
+    """The Housing Benefit deduction a week for each person, if they are a
+    non-dependant who is not exempt."""
+    p = parameters(period).gov.dwp.housing_benefit.non_dep_deduction
+    weekly_income = non_dependant_weekly_gross_income(
+        person, period, parameters, "housing_benefit_non_dep_gross_income"
+    )
+    # Reg 6(6), or pension-age reg 6(6): a person on Income Support,
+    # income-based JSA or income-related ESA is not in remunerative work.
+    in_remunerative_work = (
+        person("weekly_hours", period) >= p.remunerative_work_hours
+    ) & ~is_on_legacy_income_related_benefit(person, period)
+    # Reg 74(2), or pension-age reg 55(2): each band runs from "not less
+    # than" its lower edge. Reg 74(1)(b), or reg 55(1)(b): for a non-dependant
+    # outside remunerative work the council deducts the scale's lowest
+    # amount whatever their income.
+    banded = p.amount.calc(weekly_income)
+    not_in_remunerative_work = p.amount.calc(np.zeros_like(weekly_income))
+    return where(in_remunerative_work, banded, not_in_remunerative_work)
+
+
 def deduction_per_family(benunit, period, deductions, both_members_of_couple):
     """One deduction for the claimant and partner, the higher of theirs (HB reg
     74(3); CTR Sch 1 para 8(3)), or both where both_members_of_couple; plus a

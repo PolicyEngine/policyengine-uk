@@ -31,7 +31,7 @@ from policyengine_uk.utils.compared_choices import (
     choice_to_keep,
     keep_compared_choice,
 )
-from policyengine_uk.utils.household_subset import SHARED_CALCULATIONS, _release_branch
+from policyengine_uk.utils.household_subset import SHARED_CALCULATIONS, release_branch
 
 
 class SharedCalculations(dict):
@@ -62,7 +62,7 @@ def shared_calculation(simulation, period, inputs, recalculate=(), keep_choices=
     branch = kept.pop(key, None)
     if branch is not None and branch.branch_name in simulation.branches:
         # A caller has since made a branch of its own with this name.
-        _release_branch(branch)
+        release_branch(branch)
         branch = None
     new = branch is None
     if new:
@@ -96,13 +96,13 @@ def shared_calculation(simulation, period, inputs, recalculate=(), keep_choices=
         if reusable and simulation.__dict__.get(SHARED_CALCULATIONS) is kept:
             _keep(kept, key, branch)
         else:
-            _release_branch(branch)
+            release_branch(branch)
 
 
 def forget_shared_calculations(simulation) -> None:
     """Release the branches ``simulation`` keeps for its formulas to share."""
     for branch in simulation.__dict__.pop(SHARED_CALCULATIONS, {}).values():
-        _release_branch(branch)
+        release_branch(branch)
 
 
 def _keep(kept, key, branch) -> None:
@@ -115,7 +115,7 @@ def _keep(kept, key, branch) -> None:
     forget_shared_calculations(branch)
     for other in list(kept):
         if other == key or other[:2] != key[:2]:
-            _release_branch(kept.pop(other))
+            release_branch(kept.pop(other))
     kept[key] = branch
 
 

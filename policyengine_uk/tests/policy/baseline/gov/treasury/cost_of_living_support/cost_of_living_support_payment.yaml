@@ -74,8 +74,7 @@
 # (2)), £900 in all, which the model pays in model year 2023. Under section
 # 5(1) of each Act the Secretary of State pays £150 to each individual with a
 # listed disability benefit. Neither Act covers the £300 pensioner payment:
-# pensioners/amount.yaml takes it from the May 2022 package announcement and
-# DWP's 2023-24 guidance.
+# SI 2022/813 and SI 2023/549 add it to a full Winter Fuel Payment.
 
 - name: 2021 a household qualifying for every strand gets no Cost of Living Payment
   # Model year 2021 runs from 6 April 2021 to 5 April 2022, before the 2022
@@ -469,3 +468,89 @@
     cost_of_living_means_tested_payment: 0
     cost_of_living_disability_payment: [150, 150]
     cost_of_living_support_payment: 300
+
+# The first payment under the 2023 Act, £301, is for an award in the month
+# ending on 25 February 2023 (section 1(1)(a) and (2)(a); SI 2023/361 reg. 2).
+# The other two, £300 + £299 = £599, are for awards later in 2023. In the cases
+# below cost_of_living_payment_february_2023_award says whether each benefit
+# unit had the earlier award. Each household holds two units with different
+# awards.
+
+- name: 2023 an award that began after February 2023 gets £599 and one that ended by April gets £301
+  # The first unit has Universal Credit in 2023-24 and had no award in
+  # February: £599. The second has nothing in 2023-24 and had an award in
+  # February: £301. Total: £900.
+  period: 2023
+  input:
+    people:
+      later_claimant:
+        age: 35
+      earlier_claimant:
+        age: 40
+    benunits:
+      later_unit:
+        members: [later_claimant]
+        cost_of_living_payment_february_2023_award: HAD_NO_AWARD
+        universal_credit: 1_000
+        pension_credit: 0
+        jsa_income: 0
+        esa_income: 0
+        income_support: 0
+        child_tax_credit: 0
+        working_tax_credit: 0
+      earlier_unit:
+        members: [earlier_claimant]
+        cost_of_living_payment_february_2023_award: HAD_AWARD
+        universal_credit: 0
+        pension_credit: 0
+        jsa_income: 0
+        esa_income: 0
+        income_support: 0
+        child_tax_credit: 0
+        working_tax_credit: 0
+    households:
+      household:
+        members: [later_claimant, earlier_claimant]
+        winter_fuel_allowance: 0
+  output:
+    cost_of_living_means_tested_payment: [599, 301]
+    cost_of_living_support_payment: 900
+
+- name: 2023 an award in both periods gets £900 and an award in neither gets nothing
+  # The first unit has Pension Credit in 2023-24 and had an award in
+  # February: £301 + £599 = £900. The second had neither: £0.
+  period: 2023
+  input:
+    people:
+      claimant:
+        age: 70
+      other_adult:
+        age: 40
+    benunits:
+      claimant_unit:
+        members: [claimant]
+        cost_of_living_payment_february_2023_award: HAD_AWARD
+        universal_credit: 0
+        pension_credit: 1_000
+        jsa_income: 0
+        esa_income: 0
+        income_support: 0
+        child_tax_credit: 0
+        working_tax_credit: 0
+      other_unit:
+        members: [other_adult]
+        cost_of_living_payment_february_2023_award: HAD_NO_AWARD
+        universal_credit: 0
+        pension_credit: 0
+        jsa_income: 0
+        esa_income: 0
+        income_support: 0
+        child_tax_credit: 0
+        working_tax_credit: 0
+    households:
+      household:
+        members: [claimant, other_adult]
+        winter_fuel_allowance: 0
+  output:
+    cost_of_living_means_tested_payment: [900, 0]
+    cost_of_living_support_payment: 900

@@ -17,6 +17,7 @@ from policyengine_uk.tests.test_marriage_allowance_election_reforms import (
     couple,
 )
 from policyengine_uk.tests.test_uc_non_dep_pension_credit import YEAR, mixed_families
+from policyengine_uk.utils.legacy_means_test_tax import TAXED_BUT_NOT_COUNTED_BENEFITS
 from policyengine_uk.utils.measurement_branches import drop_calculated_years
 from policyengine_uk.utils.scenario import Scenario
 from policyengine_uk.utils.shared_calculations import SharedCalculations
@@ -36,8 +37,8 @@ pytestmark = pytest.mark.usefixtures("cloned_uk_tax_benefit_system")
 EMPLOYED_EARNINGS = (
     "employment_income",
     "statutory_sick_pay",
-    "statutory_maternity_pay",
-    "statutory_paternity_pay",
+    "statutory_maternity_pay_received",
+    "statutory_paternity_pay_received",
 )
 
 
@@ -300,6 +301,11 @@ def replaced_inputs(calculations):
     return sorted((owner, tuple(sorted(inputs))) for owner, inputs in calculations)
 
 
+def with_supplements(inputs):
+    """Every calculation also sets the supplements to what people get."""
+    return {*inputs, *TAXED_BUT_NOT_COUNTED_BENEFITS}
+
+
 def test_council_tax_reduction_reuses_pension_credits_tax_without_earnings(
     monkeypatch,
 ):
@@ -310,7 +316,7 @@ def test_council_tax_reduction_reuses_pension_credits_tax_without_earnings(
     sim.calculate("universal_credit", CLAIM_YEAR)
     sim.calculate("household_benefits", CLAIM_YEAR)
     assert replaced_inputs(calculations.values()) == replaced_inputs(
-        ("default", inputs)
+        ("default", with_supplements(inputs))
         for inputs in (
             EMPLOYED_EARNINGS,
             ALL_EARNINGS,
@@ -341,7 +347,8 @@ def test_one_calculation_answers_every_output_for_the_same_inputs(monkeypatch):
         )
     # Pension Credit first takes tax without wages, for the people who trade.
     assert replaced_inputs(calculations.values()) == replaced_inputs(
-        [("default", EMPLOYED_EARNINGS), ("default", ALL_EARNINGS)]
+        ("default", with_supplements(inputs))
+        for inputs in (EMPLOYED_EARNINGS, ALL_EARNINGS)
     )
 
 
