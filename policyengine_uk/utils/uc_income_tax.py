@@ -166,17 +166,29 @@ def uc_income_tax_on_earnings_slice(person, period, parameters, include_trade=Tr
     return max_(0, tax - earnings_tax_reductions(person, period, parameters))
 
 
+def tax_from_withdrawn_allowance(person, period, parameters, income, first):
+    """Tax that ITA 2007 s. 423 brings back on ``income``.
+
+    A donor whose tax doesn't cover their gifts loses allowances until it does.
+    The income ``first`` uses the Personal Allowance first, and the rest covers
+    ``income``. Without it the top of ``income`` is taxed at the rates of the
+    donor's nation. What s. 424 adds falls on no income, so it isn't counted.
+    """
+    rates = parameters(period).gov.hmrc.income_tax.rates
+    gross_gift = person("gift_aid_grossed_up", period)
+    income = max_(0, income)
+    allowance = max_(0, person("personal_allowance", period) - max_(0, first))
+    covered, uncovered = (
+        calc_main_income_tax(person, period, rates, taxed, gross_gift)
+        for taxed in (income - min_(allowance, income), income)
+    )
+    return min_(person("gift_aid_charge", period), max_(0, uncovered - covered))
+
+
 def tax_on_trade_from_withdrawn_allowance(person, period, parameters):
     """UC reg. 57(2) step 3 includes s. 423 tax on profits only."""
-    charge = person("gift_aid_charge", period)
-    if not (charge > 0).any():
+    if not (person("gift_aid_charge", period) > 0).any():
         return person.empty_array()
-    # Employment uses the allowance first. Section 424 tax is never trade tax.
-    remaining = max_(
-        0,
-        person("personal_allowance", period)
-        - person("taxable_employment_income", period),
-    )
-    profit = max_(0, person("taxable_self_employment_income", period))
-    rate = parameters(period).gov.hmrc.income_tax.rates.uk.rates[0]
-    return min_(charge, rate * min_(remaining, profit))
+    profit = person("taxable_self_employment_income", period)
+    wages = person("taxable_employment_income", period)
+    return tax_from_withdrawn_allowance(person, period, parameters, profit, wages)
