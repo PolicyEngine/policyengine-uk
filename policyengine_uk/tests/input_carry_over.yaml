@@ -161,6 +161,7 @@ carries:
     - in_HE
     - in_rural_fuel_duty_relief_area
     - in_specified_or_temporary_accommodation
+    - incapacity_benefit_long_term
     - is_apprentice
     - is_barred_from_carer_support_payment_by_education
     - is_blind
@@ -308,6 +309,7 @@ carries:
     - admitted_patient_visits
     - adult_dependants_grant_other_adult_income
     - adult_ema
+    - afcs_guaranteed_income_payment
     - afcs_reported
     - alcohol_and_tobacco_consumption
     - armed_forces_independence_payment
@@ -456,7 +458,9 @@ carries:
     - transport_consumption
     - unclaimed_state_pension
     - universal_credit_reported
+    - war_pension_mobility_supplement
     - war_widows_pension_reported
+    - war_widows_supplementary_pension
     - water_and_sewerage_charges
     - widowed_parents_allowance_reported
     - wine_litres
@@ -555,6 +559,7 @@ known_faults:
     - lifetime_isa_months_since_first_payment
     - lump_sum_income
     - maternity_allowance_reported
+    - maternity_allowance_weeks
     - pension_annual_allowance_taxable_lump_sum_death_benefits
     - property_finance_costs_brought_forward
     - ssmg_reported
