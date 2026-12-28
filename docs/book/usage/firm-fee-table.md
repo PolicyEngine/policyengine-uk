@@ -3135,7 +3135,7 @@ by the facts, each sum is its own row.
 
 **Not coded:**
 
-- Right to rent penalties. The Immigration Act 2014 gives only a maximum: the sum is what the Secretary of State considers appropriate, up to £20,000 (ss.23(2) and 25(4)). The published sums are in a code of practice that lists the factors considered (s.32(2)). Penalties for employing someone without the right to work are out for the same reason: the notice names a sum up to a prescribed maximum (Immigration, Asylum and Nationality Act 2006 s.15(2)), with the factors in a code (s.19(1)). The firm can supply illegal working penalties it paid in `firm_home_office_civil_penalties_paid`.
+- Right to rent penalties. The Immigration Act 2014 gives only a maximum: the sum is what the Secretary of State considers appropriate, up to £20,000 (ss.23(2) and 25(4)). The published sums are in a code of practice that lists the factors considered (s.32(2)). Penalties for employing someone without the right to work are out for the same reason: the notice names a sum up to a prescribed maximum (Immigration, Asylum and Nationality Act 2006 s.15(2)), with the factors in a code (s.19(1)). The firm can supply either penalty, where it paid one, in `firm_home_office_civil_penalties_paid`.
 - The £60 vehicle exhaust emissions fixed penalty (SI 2002/1808 and the Welsh and Scottish versions): the notice goes to the person using the vehicle at a roadside test.
 - The Electoral Commission's £200 fixed monetary penalty (SI 2010/2860): no offence was read for which a business is the one liable.
 - Tobacco and vape retail licence fixed penalties at level 4 on the standard scale (Tobacco and Vapes Act 2026): no start date has been appointed.
@@ -4022,7 +4022,7 @@ supply it in one of the seven inputs under
   waste duty of care and carrier penalties are rows above, with the England and Wales
   waste carrier penalty and DVSA CBT certificate books. Of the 28 items in that
   check, 9 were built in that pass and Northern Ireland HMO penalties are documented
-  (the council sets the sum); the later-items pass below covers the other 18.
+  (the council sets the sum; supply them in `firm_housing_and_council_penalties_paid`); the later-items pass below covers the other 18.
 - **Later-items pass (second and fourth checks)**: 25 items are rows above. From the
   second check: smoke-free sign penalties (England, Wales and Northern Ireland),
   carrier bag penalties in England, LBTT and Land Transaction Tax late return
@@ -4038,7 +4038,7 @@ supply it in one of the seven inputs under
   penalty notices to providers, and the Northern Ireland commercial waste receptacle,
   planning, sunbed, vehicles on a road and abandoned vehicle penalties. Not coded:
   employment intermediary report penalties (the law sets only maxima; HMRC's £250,
-  £500 and £1,000 scale is practice), the Welsh minimum unit price penalty and the
+  £500 and £1,000 scale is practice; supply them in `firm_hmrc_other_penalties_paid`), the Welsh minimum unit price penalty and the
   night noise penalty for licensed premises (both go to a person, not the business),
   and Natural Resources Wales WEEE, batteries, shipment, UK ETS and species charges
   (the sums are in a PDF that was not opened, and the NRW site refused). Also not
@@ -4063,7 +4063,8 @@ supply it in one of the seven inputs under
   the seventh check. DVSA graduated fixed penalties for drivers' hours and
   overloading are given to the driver. Companies House penalties for Companies Act
   offences are chosen by the registrar. Platform reporting, ESOS and single source
-  contract penalties set only maxima; such regimes are not searched further.
+  contract penalties set only maxima; such regimes are not searched further. Supply the
+  last two groups in `firm_regulatory_penalties_paid`.
 
 The list will be called checked only when the closed tasks are done (a text search
 of legislation.gov.uk for fixed and civil penalties, finished for all four nations; the
@@ -4132,7 +4133,7 @@ where the sum applies. Each case goes in one of the two. The model does not chec
 - The Northern Ireland EU ETS excess emissions penalty: €100 per allowance, raised by the EU price index and converted at an official rate. Neither figure was read.
 - Fixed Penalty Order items 30 (the driver's haulage permit offence), 31 (obstructing an examiner) and 32 (breaching a prohibition notice, which is given to the driver), and the £60 Northern Ireland penalty for other breaches of Taxis Act s.3, which any person can owe.
 - The Care Quality Commission sums for registered managers.
-- Fulfilment house penalties: the Act sets only maxima, and the regulations were not identified.
+- Fulfilment house penalties: the Act sets only maxima, and the regulations were not identified. Supply them in `firm_hmrc_other_penalties_paid`.
 - The 12-month return penalties for these taxes where information is deliberately withheld, which are higher shares that depend on behaviour.
 - The VAT daily penalty for late returns and payments (Value Added Tax Act 1994 s.69(5)), whose daily rate can be a share of the VAT due; the penalty for other breaches is built.
 - SDLT late payment and alcohol duty under Finance Act 2009 Schedules 55 and 56: no source read shows them in force for that tax. Machine games duty is built for periods of more than 2 and less than 6 months; its penalties for shorter periods are not.
