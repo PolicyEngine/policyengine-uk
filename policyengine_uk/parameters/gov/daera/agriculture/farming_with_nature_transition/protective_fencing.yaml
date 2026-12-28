@@ -1,0 +1,37 @@
+description: DAERA pays this amount per metre of protective fencing under the Farming with Nature Transition Scheme.
+# Dated by scheme year, not by the date the rules came into operation. The
+# first scheme year is 19 June 2025 to 31 March 2026 and the second is
+# 1 April 2026 to 31 March 2027 (reg 2). So the 2025 rate (in operation from
+# 19 June 2025) covers 2025-26 and the 2026 rate (in operation from 25 June
+# 2026) covers 2026-27. Dated from 19 June and 25 June and read at 30 April,
+# the first would start a year late and the second would never apply.
+# The scheme ends on 31 March 2027 (reg 3), so the rate is 0 from 1 April 2027.
+values:
+  0000-01-01: 0
+  2025-04-01:
+    value: 6.52
+    metadata:
+      reference:
+        - title: The Farming with Nature Scheme Regulations (Northern Ireland) 2025 (SR 2025/101), Schedule 3
+          href: https://www.legislation.gov.uk/nisr/2025/101/made
+  2026-04-01:
+    value: 6.52
+    metadata:
+      reference:
+        - title: The Farming with Nature Scheme (Amendment) Regulations (Northern Ireland) 2026 (SR 2026/105), Schedule 3 as substituted
+          href: https://www.legislation.gov.uk/nisr/2026/105/made
+  2027-04-01:
+    value: 0
+    metadata:
+      reference:
+        - title: The Farming with Nature Scheme Regulations (Northern Ireland) 2025 (SR 2025/101), reg 3 (the scheme ends on 31 March 2027)
+          href: https://www.legislation.gov.uk/nisr/2025/101/made
+metadata:
+  unit: currency-GBP
+  period: year
+  label: Farming with Nature Transition Scheme rate for protective fencing
+  reference:
+    - title: The Farming with Nature Scheme Regulations (Northern Ireland) 2025 (SR 2025/101), reg 3, reg 8 and Schedule 3
+      href: https://www.legislation.gov.uk/nisr/2025/101/made
+    - title: The Farming with Nature Scheme (Amendment) Regulations (Northern Ireland) 2026 (SR 2026/105), reg 2, amending reg 8(2) and Schedule 3
+      href: https://www.legislation.gov.uk/nisr/2026/105/made

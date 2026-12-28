@@ -1,0 +1,29 @@
+from policyengine_uk.entities import Firm
+from policyengine_uk.model_api import *
+
+
+class firm_low_carbon_business_model_receipt(Variable):
+    value_type = float
+    entity = Firm
+    label = "Low carbon business model payments received by the firm"
+    documentation = (
+        "An amount supplied, not a computed rule: payments the firm received "
+        "in the year from the Low Carbon Contracts Company under a low carbon "
+        "support model that is funded by a levy on energy suppliers, other "
+        "than Contracts for Difference. It now holds one: the nuclear "
+        "regulated asset base payments to Sizewell C, whose levy on "
+        "electricity suppliers started on 1 November 2025. The suppliers' "
+        "side is firm_nuclear_rab_supplier_obligation_borne. The amount "
+        "follows from the project's own licence, so the firm supplies it. "
+        "Leave out firm_contracts_for_difference_receipt and "
+        "firm_capacity_market_receipt. Leave out hydrogen contracts too: the "
+        "government funds them directly, not by a levy. Not netted off any "
+        "tax. Defaults to 0."
+    )
+    definition_period = YEAR
+    hidden_input = True
+    unit = GBP
+    reference = [
+        "https://www.lowcarboncontracts.uk/news/nuclear-regulated-asset-based-bulletin/",
+        "https://www.gov.uk/government/publications/hydrogen-policy-update-december-2026/backing-uk-industry-a-focused-approach-to-hydrogen",
+    ]

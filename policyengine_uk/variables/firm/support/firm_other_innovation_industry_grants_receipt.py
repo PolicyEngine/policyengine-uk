@@ -1,0 +1,35 @@
+from policyengine_uk.entities import Firm
+from policyengine_uk.model_api import *
+
+
+class firm_other_innovation_industry_grants_receipt(Variable):
+    value_type = float
+    entity = Firm
+    label = "Other innovation, industry and digital network grants received"
+    documentation = (
+        "An amount supplied, not a computed rule: innovation, industry, "
+        "skills and digital network grants the firm received in the year that "
+        "have no variable of their own. They include Innovate UK grants, "
+        "Knowledge Transfer Partnerships (entered by the partner whose costs "
+        "the grant pays, not the company that contributes), DRIVE35, the "
+        "Aerospace Technology Institute Programme, UK SHORE, the Life "
+        "Sciences Innovative Manufacturing Fund, Catapult core funding, Made "
+        "Smarter Adoption, Project Gigabit, broadband vouchers (paid to the "
+        "supplier), the Shared Rural Network, Regional Selective Assistance "
+        "and Scottish Enterprise grants, Invest Northern Ireland assistance, "
+        "the Welsh Economy Futures Fund, the Welsh Flexible Skills Programme, "
+        "and Horizon Europe grants, which the European Commission pays. Leave "
+        "out firm_research_block_grant_receipt. Each award is set case by "
+        "case, so the firm enters the total it was paid. Enter a grant once, "
+        "in the input for its purpose; where two fit, the paying department "
+        "decides. Leave out loans, guarantees, share purchases and help in "
+        "kind. It is not netted off any tax. Defaults to 0."
+    )
+    definition_period = YEAR
+    hidden_input = True
+    unit = GBP
+    reference = [
+        "https://www.investni.com/media-centre/news/invest-ni-support-secures-ps764m-investment-highest-over-decade",
+        "https://www.gov.wales/decision-reports-2026",
+        "https://www.gov.uk/business-finance-support/horizon-europe-funding",
+    ]
