@@ -23,6 +23,7 @@ class uc_first_reclaim_surplus(Variable):
         "https://www.legislation.gov.uk/uksi/2013/376/regulation/54A/2022-07-01",
         "https://www.legislation.gov.uk/uksi/2015/345/regulation/5",
     )
+    dtype = np.float64
 
     def formula(benunit, period, parameters):
         if not is_reclaim_month(period):
@@ -42,7 +43,3 @@ class uc_first_reclaim_surplus(Variable):
         excess = max_(earnings - nil - round(p.surplus_earnings_disregard * 100), 0)
         stage = benunit("uc_reclaim_stage", period)
         return where(stage == stage.possible_values.FIRST_RECLAIM, excess / 100, 0)
-
-    def __init__(self, baseline_variable=None):
-        super().__init__(baseline_variable=baseline_variable)
-        self.dtype = np.float64

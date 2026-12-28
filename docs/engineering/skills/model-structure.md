@@ -63,6 +63,23 @@ pull request. It also runs `policyengine-core rules guard`, which fails when a
 test file in `policyengine_uk/tests/code_health/` has no rule in that registry,
 so add a `[[rule]]` with a new file.
 
+A class in this package doesn't replace a method of policyengine-core's, and no
+code assigns onto a class or module of core's: declare what you need instead, as
+[core's guide](https://github.com/PolicyEngine/policyengine-core/blob/master/docs/engineering/skills/usage-rules.md)
+shows. Where core has no declaration for it yet, open an issue in
+policyengine-core. A variable whose amounts need more than seven digits, such as
+pence on amounts above about £130,000, declares `dtype = np.float64`. After you
+change how the package uses core, run:
+
+```bash
+uv run policyengine-core check-usage --base-ref origin/main
+```
+
+The Lint job runs this check too. `rules/registry.toml` lists the replacements
+that are left. A new row doesn't let you raise their number, and a row goes
+together with its replacement. A new use of one of core's private names needs a
+row with the reason.
+
 ## Program Registry
 
 `policyengine_uk/programs.yaml` is the single source of truth for UK program

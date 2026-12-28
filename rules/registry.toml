@@ -2,11 +2,12 @@
 #
 # It names the source checks that pull requests to this repository must pass:
 # what each one says, the test or command that enforces it, and the CI job that
-# runs it. It also includes the formula rules that policyengine-core shares with
-# country packages, with the exceptions to them.
+# runs it. It also includes the rules on formulas, and on the use of
+# policyengine-core, that core shares with country packages, with the exceptions
+# to them.
 #
 # The checks come from the installed policyengine-core. The Lint job in
-# .github/workflows/pr_code_changes.yaml runs both on every pull request and
+# .github/workflows/pr_code_changes.yaml runs all three on every pull request and
 # merge queue group:
 #   policyengine-core rules guard      keeps this file true: every test file in
 #                                      policyengine_uk/tests/code_health has a
@@ -14,6 +15,10 @@
 #                                      exist
 #   policyengine-core check-formulas   fails when an included formula rule has
 #                                      more findings than in the base branch
+#   policyengine-core check-usage      fails when the package replaces more of
+#                                      core's methods or functions, or uses more
+#                                      of its private names, than in the base
+#                                      branch
 #
 # When to run them, and how to add an exception:
 # docs/engineering/skills/model-structure.md#formulas-and-policyengine-core
@@ -1450,3 +1455,333 @@ rules = [
 workflow = ".github/workflows/pr_code_changes.yaml"
 job = "Lint"
 invocation = "policyengine-core check-usage"
+
+# Building the tax-benefit system, and its old and removed parameter paths.
+
+[[include.exception]]
+rule = "core.usage.replaced-methods"
+path = "policyengine_uk/tax_benefit_system.py"
+function = "CountryTaxBenefitSystem.__init__"
+finding = "TaxBenefitSystem.__init__"
+reason = "It loads the variables, processes the parameters or copies ones that are already processed, adds the growth series of capital gains, and sets up the records that a rebuild of the parameters reads."
+until = "This package declares its folders, the steps that process its parameters, and its old and removed parameter paths, and core does the rest (https://github.com/PolicyEngine/policyengine-uk/issues/3852)."
+
+[[include.exception]]
+rule = "core.usage.replaced-methods"
+path = "policyengine_uk/utils/ni_parameter_scales.py"
+function = "LegacyNIParameter.__init__"
+finding = "Parameter.__init__"
+reason = "It stands at an old National Insurance path. It holds the path of the threshold or rate that the old path means now, and no values of its own."
+until = "This package declares its folders, the steps that process its parameters, and its old and removed parameter paths, and core does the rest (https://github.com/PolicyEngine/policyengine-uk/issues/3852)."
+
+[[include.exception]]
+rule = "core.usage.replaced-methods"
+path = "policyengine_uk/utils/ni_parameter_scales.py"
+function = "LegacyNIParameter._get_at_instant"
+finding = "Parameter._get_at_instant"
+reason = "It reads the threshold or rate that the old path means now."
+until = "This package declares its folders, the steps that process its parameters, and its old and removed parameter paths, and core does the rest (https://github.com/PolicyEngine/policyengine-uk/issues/3852)."
+
+[[include.exception]]
+rule = "core.usage.replaced-methods"
+path = "policyengine_uk/utils/ni_parameter_scales.py"
+function = "LegacyNIParameter.clone"
+finding = "Parameter.clone"
+reason = "It gives an ordinary parameter with the old name and a copy of the values, because this class has no values without the tree it belongs to."
+until = "This package declares its folders, the steps that process its parameters, and its old and removed parameter paths, and core does the rest (https://github.com/PolicyEngine/policyengine-uk/issues/3852)."
+
+[[include.exception]]
+rule = "core.usage.replaced-methods"
+path = "policyengine_uk/utils/ni_parameter_scales.py"
+function = "LegacyNIParameter.mark_as_modified"
+finding = "Parameter.mark_as_modified"
+reason = "It marks the threshold or rate that the old path means now as changed."
+until = "This package declares its folders, the steps that process its parameters, and its old and removed parameter paths, and core does the rest (https://github.com/PolicyEngine/policyengine-uk/issues/3852)."
+
+[[include.exception]]
+rule = "core.usage.replaced-methods"
+path = "policyengine_uk/utils/ni_parameter_scales.py"
+function = "LegacyNIParameter.update"
+finding = "Parameter.update"
+reason = "It changes the threshold or rate that the old path means now, so that a saved reform with the old path still works."
+until = "This package declares its folders, the steps that process its parameters, and its old and removed parameter paths, and core does the rest (https://github.com/PolicyEngine/policyengine-uk/issues/3852)."
+
+[[include.exception]]
+rule = "core.usage.replaced-methods"
+path = "policyengine_uk/utils/ni_parameter_scales.py"
+function = "LegacyNIParameter.values_list"
+finding = "Parameter.values_list"
+reason = "It reads and replaces the dated values of the threshold or rate that the old path means now."
+until = "This package declares its folders, the steps that process its parameters, and its old and removed parameter paths, and core does the rest (https://github.com/PolicyEngine/policyengine-uk/issues/3852)."
+
+[[include.exception]]
+rule = "core.usage.replaced-methods"
+path = "policyengine_uk/utils/ni_parameter_scales.py"
+function = "NICompatibilityNode._get_at_instant"
+finding = "ParameterNode._get_at_instant"
+reason = "It works out its values for a date again on each read, because a change to a threshold or rate doesn't clear what core has stored for the old path."
+until = "This package declares its folders, the steps that process its parameters, and its old and removed parameter paths, and core does the rest (https://github.com/PolicyEngine/policyengine-uk/issues/3852)."
+
+[[include.exception]]
+rule = "core.usage.replaced-methods"
+path = "policyengine_uk/utils/ni_parameter_scales.py"
+function = "NICompatibilityNode.clone"
+finding = "ParameterNode.clone"
+reason = "It gives the copy old paths of its own, which read the copy's thresholds and rates."
+until = "This package declares its folders, the steps that process its parameters, and its old and removed parameter paths, and core does the rest (https://github.com/PolicyEngine/policyengine-uk/issues/3852)."
+
+[[include.exception]]
+rule = "core.usage.replaced-methods"
+path = "policyengine_uk/utils/ni_parameter_scales.py"
+function = "NICompatibilityNode.get_descendants"
+finding = "ParameterNode.get_descendants"
+reason = "It lists each old path as a parameter that isn't for households or the economy, so that an app doesn't offer the same threshold or rate twice."
+until = "This package declares its folders, the steps that process its parameters, and its old and removed parameter paths, and core does the rest (https://github.com/PolicyEngine/policyengine-uk/issues/3852)."
+
+[[include.exception]]
+rule = "core.usage.replaced-methods"
+path = "policyengine_uk/utils/ni_parameter_scales.py"
+function = "NIParameterScale._get_at_instant"
+finding = "ParameterScale._get_at_instant"
+reason = "It refuses a first band that isn't zero, leaves out a band that ends where it starts, and keeps every band's threshold and rate with the result."
+until = "This package declares its folders, the steps that process its parameters, and its old and removed parameter paths, and core does the rest (https://github.com/PolicyEngine/policyengine-uk/issues/3852)."
+
+[[include.exception]]
+rule = "core.usage.replaced-methods"
+path = "policyengine_uk/utils/parameters.py"
+function = "RemovedParameterAtInstant.__getitem__"
+finding = "ParameterNodeAtInstant.__getitem__"
+reason = "It raises an error that says what replaces the removed parameter, when a formula looks something up in it."
+until = "This package declares its folders, the steps that process its parameters, and its old and removed parameter paths, and core does the rest (https://github.com/PolicyEngine/policyengine-uk/issues/3852)."
+
+[[include.exception]]
+rule = "core.usage.replaced-methods"
+path = "policyengine_uk/utils/parameters.py"
+function = "RemovedParameterNode._get_at_instant"
+finding = "ParameterNode._get_at_instant"
+reason = "It gives a removed parameter without children a value that raises an error when it is used, which says what replaces the parameter."
+until = "This package declares its folders, the steps that process its parameters, and its old and removed parameter paths, and core does the rest (https://github.com/PolicyEngine/policyengine-uk/issues/3852)."
+
+[[include.exception]]
+rule = "core.usage.replaced-methods"
+path = "policyengine_uk/utils/parameters.py"
+function = "RemovedParameterRoot.get_child"
+finding = "ParameterNode.get_child"
+reason = "It refuses the path of a removed parameter and says what replaces it, and finds an old National Insurance path under its present one."
+until = "This package declares its folders, the steps that process its parameters, and its old and removed parameter paths, and core does the rest (https://github.com/PolicyEngine/policyengine-uk/issues/3852)."
+
+# Changing a system after it is built.
+
+[[include.exception]]
+rule = "core.usage.replaced-methods"
+path = "policyengine_uk/tax_benefit_system.py"
+function = "CountryTaxBenefitSystem.apply_reform_set"
+finding = "TaxBenefitSystem.apply_reform_set"
+reason = "It refuses a reform that names a removed parameter, before any part of the reform applies."
+until = "Core checks a whole reform before it applies any part of it, applies it once, and calculates again what depends on it (https://github.com/PolicyEngine/policyengine-uk/issues/3853)."
+
+[[include.exception]]
+rule = "core.usage.replaced-methods"
+path = "policyengine_uk/tax_benefit_system.py"
+function = "CountryTaxBenefitSystem.modify_parameters"
+finding = "TaxBenefitSystem.modify_parameters"
+reason = "It refuses a dictionary of changes that names a removed parameter, before any of them applies."
+until = "Core checks a whole reform before it applies any part of it, applies it once, and calculates again what depends on it (https://github.com/PolicyEngine/policyengine-uk/issues/3853)."
+
+[[include.exception]]
+rule = "core.usage.replaced-methods"
+path = "policyengine_uk/tax_benefit_system.py"
+function = "CountryTaxBenefitSystem.neutralize_variable"
+finding = "TaxBenefitSystem.neutralize_variable"
+reason = "It also neutralizes the claimant's and partner's part of a benefit award, and records which variable each neutralized one took the place of."
+until = "Core checks a whole reform before it applies any part of it, applies it once, and calculates again what depends on it (https://github.com/PolicyEngine/policyengine-uk/issues/3853)."
+
+# Building a simulation, its inputs and its results.
+
+[[include.exception]]
+rule = "core.usage.replaced-methods"
+path = "policyengine_uk/simulation.py"
+function = "Simulation.__init__"
+finding = "Simulation.__init__"
+reason = "It builds the simulation without core's constructor. It applies a scenario before or after the data loads, builds from a situation or a dataset, installs the reforms that parameters switch on, moves inputs, and builds the current-law simulation to compare with."
+until = "Core's own constructor, dataset loading, sampling, export, record of the inputs, and settings for results do this (https://github.com/PolicyEngine/policyengine-uk/issues/3854)."
+
+[[include.exception]]
+rule = "core.usage.replaced-methods"
+path = "policyengine_uk/simulation.py"
+function = "Simulation._calculate"
+finding = "Simulation._calculate"
+reason = "It keeps a dataset's bereavement support at the same amount in later years, where the dataset also supplies the inputs that split it. Core would raise it with prices."
+until = "Core's own constructor, dataset loading, sampling, export, record of the inputs, and settings for results do this (https://github.com/PolicyEngine/policyengine-uk/issues/3854)."
+
+[[include.exception]]
+rule = "core.usage.replaced-methods"
+path = "policyengine_uk/simulation.py"
+function = "Simulation._invalidate_all_caches"
+finding = "Simulation._invalidate_all_caches"
+reason = "It also drops the stored decisions on how State Pensions are split, and the records of capital gains inputs that took their default."
+until = "Core's own constructor, dataset loading, sampling, export, record of the inputs, and settings for results do this (https://github.com/PolicyEngine/policyengine-uk/issues/3854)."
+
+[[include.exception]]
+rule = "core.usage.replaced-methods"
+path = "policyengine_uk/simulation.py"
+function = "Simulation._run_formula"
+finding = "Simulation._run_formula"
+reason = "It gives a fact about one year for that year only, and grows household totals that a dataset stores, totals for the UK in data without weights, and savings interest in older data."
+until = "Core's own constructor, dataset loading, sampling, export, record of the inputs, and settings for results do this (https://github.com/PolicyEngine/policyengine-uk/issues/3854)."
+
+[[include.exception]]
+rule = "core.usage.replaced-methods"
+path = "policyengine_uk/simulation.py"
+function = "Simulation._user_input_keys"
+finding = "Simulation._user_input_keys"
+reason = "It makes core's record of the inputs one that also reports each input as it is stored, to follow what a reform stores and where capital gains inputs came from."
+until = "Core's own constructor, dataset loading, sampling, export, record of the inputs, and settings for results do this (https://github.com/PolicyEngine/policyengine-uk/issues/3854)."
+
+[[include.exception]]
+rule = "core.usage.replaced-methods"
+path = "policyengine_uk/simulation.py"
+function = "Simulation.apply_reform"
+finding = "Simulation.apply_reform"
+reason = "It refuses a reform that names a removed parameter, lets a reform set this simulation's inputs and records them, brings the growth series of capital gains up to date, and marks the simulation as changed from current law."
+until = "Core's own constructor, dataset loading, sampling, export, record of the inputs, and settings for results do this (https://github.com/PolicyEngine/policyengine-uk/issues/3854)."
+
+[[include.exception]]
+rule = "core.usage.replaced-methods"
+path = "policyengine_uk/simulation.py"
+function = "Simulation.build_from_dataset"
+finding = "Simulation.build_from_dataset"
+reason = "It checks the identifiers and periods of a dataset in core's format, puts the values in the order of the groups, extends the data to later years, and builds the simulation from the result."
+until = "Core's own constructor, dataset loading, sampling, export, record of the inputs, and settings for results do this (https://github.com/PolicyEngine/policyengine-uk/issues/3854)."
+
+[[include.exception]]
+rule = "core.usage.replaced-methods"
+path = "policyengine_uk/simulation.py"
+function = "Simulation.build_from_populations"
+finding = "Simulation.build_from_populations"
+reason = "It copies populations that belong to another simulation, drops calculated values of the replaced ones, and keeps only the records of inputs that the new ones hold."
+until = "Core's own constructor, dataset loading, sampling, export, record of the inputs, and settings for results do this (https://github.com/PolicyEngine/policyengine-uk/issues/3854)."
+
+[[include.exception]]
+rule = "core.usage.replaced-methods"
+path = "policyengine_uk/simulation.py"
+function = "Simulation.calculate"
+finding = "Simulation.calculate"
+reason = "It gives the names of categories, drops calculated values after an input changed, installs reforms that a scenario has switched on, and checks the periods of Universal Credit reclaims, the stored random draws and the years that a capital gains projection covers."
+until = "Core's own constructor, dataset loading, sampling, export, record of the inputs, and settings for results do this (https://github.com/PolicyEngine/policyengine-uk/issues/3854)."
+
+[[include.exception]]
+rule = "core.usage.replaced-methods"
+path = "policyengine_uk/simulation.py"
+function = "Simulation.calculate_add"
+finding = "Simulation.calculate_add"
+reason = "It refuses a sum of stored random draws and a period that a Universal Credit reclaim can't have, and counts the calculation as running, so that no stored draw is set during it."
+until = "Core's own constructor, dataset loading, sampling, export, record of the inputs, and settings for results do this (https://github.com/PolicyEngine/policyengine-uk/issues/3854)."
+
+[[include.exception]]
+rule = "core.usage.replaced-methods"
+path = "policyengine_uk/simulation.py"
+function = "Simulation.calculate_divide"
+finding = "Simulation.calculate_divide"
+reason = "It refuses a part of a stored random draw, and counts the calculation as running, so that no stored draw is set during it."
+until = "Core's own constructor, dataset loading, sampling, export, record of the inputs, and settings for results do this (https://github.com/PolicyEngine/policyengine-uk/issues/3854)."
+
+[[include.exception]]
+rule = "core.usage.replaced-methods"
+path = "policyengine_uk/simulation.py"
+function = "Simulation.calculate_output"
+finding = "Simulation.calculate_output"
+reason = "It refuses a stored random draw, and counts the calculation as running, so that no stored draw is set during it."
+until = "Core's own constructor, dataset loading, sampling, export, record of the inputs, and settings for results do this (https://github.com/PolicyEngine/policyengine-uk/issues/3854)."
+
+[[include.exception]]
+rule = "core.usage.replaced-methods"
+path = "policyengine_uk/simulation.py"
+function = "Simulation.clone"
+finding = "Simulation.clone"
+reason = "It gives the copy its own records of the model's own values, of where capital gains came from, and of how the dataset's savings income grows."
+until = "Core's own constructor, dataset loading, sampling, export, record of the inputs, and settings for results do this (https://github.com/PolicyEngine/policyengine-uk/issues/3854)."
+
+[[include.exception]]
+rule = "core.usage.replaced-methods"
+path = "policyengine_uk/simulation.py"
+function = "Simulation.delete_arrays"
+finding = "Simulation.delete_arrays"
+reason = "It drops the records of an input whose value is gone, and has the calculated values dropped before the next calculation when an input was deleted."
+until = "Core's own constructor, dataset loading, sampling, export, record of the inputs, and settings for results do this (https://github.com/PolicyEngine/policyengine-uk/issues/3854)."
+
+[[include.exception]]
+rule = "core.usage.replaced-methods"
+path = "policyengine_uk/simulation.py"
+function = "Simulation.drop_computed_arrays"
+finding = "Simulation.drop_computed_arrays"
+reason = "It also drops the stored decisions on how State Pensions are split and the records of capital gains inputs that took their default, and marks the simulation as changed from current law."
+until = "Core's own constructor, dataset loading, sampling, export, record of the inputs, and settings for results do this (https://github.com/PolicyEngine/policyengine-uk/issues/3854)."
+
+[[include.exception]]
+rule = "core.usage.replaced-methods"
+path = "policyengine_uk/simulation.py"
+function = "Simulation.get_array"
+finding = "Simulation.get_array"
+reason = "It refuses a period that doesn't start on the first of a month for the variables of a Universal Credit reclaim, because core would read that month's value."
+until = "Core's own constructor, dataset loading, sampling, export, record of the inputs, and settings for results do this (https://github.com/PolicyEngine/policyengine-uk/issues/3854)."
+
+[[include.exception]]
+rule = "core.usage.replaced-methods"
+path = "policyengine_uk/simulation.py"
+function = "Simulation.set_input"
+finding = "Simulation.set_input"
+reason = "It checks inputs of Universal Credit reclaims, stored random draws and student loan take-up, records the value as supplied, has the values calculated from it dropped, and gives the simulation its identifiers for an earlier year."
+until = "Core's own constructor, dataset loading, sampling, export, record of the inputs, and settings for results do this (https://github.com/PolicyEngine/policyengine-uk/issues/3854)."
+
+[[include.exception]]
+rule = "core.usage.replaced-methods"
+path = "policyengine_uk/simulation.py"
+function = "Simulation.subsample"
+finding = "Simulation.subsample"
+reason = "It draws households by their weight, keeps every supplied value and its record, keeps the total of the weights, and takes the same households in the current-law simulation."
+until = "Core's own constructor, dataset loading, sampling, export, record of the inputs, and settings for results do this (https://github.com/PolicyEngine/policyengine-uk/issues/3854)."
+
+[[include.exception]]
+rule = "core.usage.replaced-methods"
+path = "policyengine_uk/simulation.py"
+function = "Simulation.to_input_dataframe"
+finding = "Simulation.to_input_dataframe"
+reason = "It exports the supplied inputs without the model's own values, gives the identifiers for each year, keeps the parts of a State Pension together, and adds what the dataset declared about savings income."
+until = "Core's own constructor, dataset loading, sampling, export, record of the inputs, and settings for results do this (https://github.com/PolicyEngine/policyengine-uk/issues/3854)."
+
+# Weights, and the warning about missing take-up inputs.
+
+[[include.exception]]
+rule = "core.usage.replaced-methods"
+path = "policyengine_uk/microsimulation.py"
+function = "Microsimulation.__init__"
+finding = "Simulation.__init__"
+reason = "It warns when a dataset doesn't supply an input that says whether someone would claim a benefit, because everyone then counts as claiming it."
+until = "This class is built on core's Microsimulation, and an input declares that survey data must supply it (https://github.com/PolicyEngine/policyengine-uk/issues/3855)."
+
+[[include.exception]]
+rule = "core.usage.replaced-methods"
+path = "policyengine_uk/microsimulation.py"
+function = "Microsimulation.calculate"
+finding = "Simulation.calculate"
+reason = "It returns the result with the survey weights, outside other calculations."
+until = "This class is built on core's Microsimulation, and an input declares that survey data must supply it (https://github.com/PolicyEngine/policyengine-uk/issues/3855)."
+
+[[include.exception]]
+rule = "core.usage.replaced-methods"
+path = "policyengine_uk/microsimulation.py"
+function = "Microsimulation.calculate_dataframe"
+finding = "Simulation.calculate_dataframe"
+reason = "It returns the results with the survey weights, unless the caller asks for none."
+until = "This class is built on core's Microsimulation, and an input declares that survey data must supply it (https://github.com/PolicyEngine/policyengine-uk/issues/3855)."
+
+# The capital gains projection.
+
+[[include.exception]]
+rule = "core.usage.replaced-methods"
+path = "policyengine_uk/data/capital_gains_projection.py"
+function = "_CapitalGainsProjectionParameter.update"
+finding = "Parameter.update"
+reason = "It refuses a change to the growth or the index of capital gains alone, because the two have to change together."
+until = "A parameter declares outside which dates it can't be used, and core refuses it there (https://github.com/PolicyEngine/policyengine-uk/issues/3856)."
