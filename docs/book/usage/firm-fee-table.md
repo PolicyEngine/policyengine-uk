@@ -3135,7 +3135,7 @@ by the facts, each sum is its own row.
 
 **Not coded:**
 
-- Right to rent penalties. The Immigration Act 2014 gives only a maximum: the sum is what the Secretary of State considers appropriate, up to £20,000 (ss.23(2) and 25(4)). The published sums are in a code of practice that lists the factors considered (s.32(2)). Penalties for employing someone without the right to work are out for the same reason: the notice names a sum up to a prescribed maximum (Immigration, Asylum and Nationality Act 2006 s.15(2)), with the factors in a code (s.19(1)).
+- Right to rent penalties. The Immigration Act 2014 gives only a maximum: the sum is what the Secretary of State considers appropriate, up to £20,000 (ss.23(2) and 25(4)). The published sums are in a code of practice that lists the factors considered (s.32(2)). Penalties for employing someone without the right to work are out for the same reason: the notice names a sum up to a prescribed maximum (Immigration, Asylum and Nationality Act 2006 s.15(2)), with the factors in a code (s.19(1)). The firm can supply illegal working penalties it paid in `firm_home_office_civil_penalties_paid`.
 - The £60 vehicle exhaust emissions fixed penalty (SI 2002/1808 and the Welsh and Scottish versions): the notice goes to the person using the vehicle at a roadside test.
 - The Electoral Commission's £200 fixed monetary penalty (SI 2010/2860): no offence was read for which a business is the one liable.
 - Tobacco and vape retail licence fixed penalties at level 4 on the standard scale (Tobacco and Vapes Act 2026): no start date has been appointed.
@@ -3888,6 +3888,18 @@ and the start date were read in the law.
 - The £250 Climate Change Levy penalty for not telling HMRC of an end to taxable supplies (Finance Act 2000 Sch 6 para 57(2)): legislation.gov.uk shows the paragraph as prospective, with no start date.
 - The Landfill Tax penalty of half the tax for breaching a walking possession agreement (Finance Act 1996 Sch 5 para 24), a share of each case's tax that was not in this pass. The same penalties for the other levies were not read.
 
+### Rows added on 28 December 2026
+
+| Row | Payee | Shape | Units | Nations | First in force | Source |
+|---|---|---|---|---|---|---|
+| `employment_tribunals.other_awards` | The worker | variable (`firm_employment_tribunal_awards_paid`) | amount supplied | UK | 2015-04-01 | Employment Rights Act 1996 ss.117 and 123; Equality Act 2010 s.124 |
+| `regulatory_penalties.amount_supplied` | The regulator or the Consolidated Fund | variable (`firm_regulatory_penalties_paid`) | amount supplied | UK | 2015-04-01 | Data Protection Act 2018 s.157; Competition Act 1998 s.36; Financial Services and Markets Act 2000 s.206 |
+| `hmrc_penalties.other_penalties_supplied` | HM Revenue and Customs | variable (`firm_hmrc_other_penalties_paid`) | amount supplied | UK | 2015-04-01 | Finance Act 2007 Sch 24; Finance Act 2008 Sch 41; Finance Act 2003 s.26; Finance (No. 2) Act 2017 s.55 |
+| `home_office_penalties.amount_supplied` | Home Office | variable (`firm_home_office_civil_penalties_paid`) | amount supplied | UK | 2015-04-01 | Immigration, Asylum and Nationality Act 2006 s.15; Immigration and Asylum Act 1999 s.32 |
+| `local_housing_authorities.penalties_supplied` | The council, or the tenant | variable (`firm_housing_and_council_penalties_paid`) | amount supplied | UK | 2015-04-01 | Housing Act 2004 ss.214 and 249A; Housing and Planning Act 2016 s.40 |
+| `court_fines.amount_supplied` | The courts | variable (`firm_court_fines_paid`) | amount supplied | UK | 2015-04-01 | Health and Safety at Work etc. Act 1974 s.33; Employers' Liability (Compulsory Insurance) Act 1969 s.5 |
+| `customer_redress.other_statutory_compensation` | The customer, agent or employee | variable (`firm_other_statutory_compensation_paid`) | amount supplied | UK | 2015-04-01 | SI 1993/3053 reg 17; Consumer Credit Act 1974 s.75; Financial Services and Markets Act 2000 s.229; Patents Act 1977 s.40 |
+
 ### Changes made by 2026 instruments
 
 Updated on 26 December 2026. Regulations made in 2026 changed some sums already in the
@@ -3929,7 +3941,9 @@ first batch, eleven of the twelve items ruled for the second, some in part, and
 most of the items ruled for later in the second and fourth checks are now rows above, as are most items of the fifth. A penalty is a
 row only where the law states the sum or a formula and a business is liable;
 where the law gives only a maximum or range, a court, regulator or council
-chooses, or a person is liable, it is documented. These parts are not coded:
+chooses, or a person is liable, it is documented. A firm that paid such a sum can
+supply it in one of the seven inputs under
+[Rows added on 28 December 2026](#rows-added-on-28-december-2026). These parts are not coded:
 
 - **Blocked until a person reads the source**, because the sites refused automated
   reading: Gas Safe Register registration fees, the Law Society of Scotland Client

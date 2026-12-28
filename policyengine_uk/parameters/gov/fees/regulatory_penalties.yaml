@@ -1,0 +1,29 @@
+description: "Penalties regulators set case by case, an amount the firm supplies."
+metadata:
+  label: "Regulatory penalties (amount supplied)"
+# An amount the firm supplies: the law gives a maximum, a range or a test, not a sum.
+amount_supplied:
+  description: "Penalties regulators set case by case, supplied by the firm (firm_regulatory_penalties_paid): an amount supplied, not a computed rule. This row puts it in firm_penalties_and_awards."
+  metadata:
+    label: "Penalties regulators set case by case"
+    fee:
+      shape: variable
+      variable: firm_regulatory_penalties_paid
+      total: firm_penalties_and_awards
+      payee: "The regulator or the Consolidated Fund"
+      nations: UK
+  in_force:
+    description: "Whether this charge is modelled for the model year. A variable row is not switched by in_force: the supplied amount counts in any year, and the date is a placeholder."
+    values:
+      2000-01-01: false
+      2015-04-01: true
+    metadata:
+      unit: bool
+      label: "Penalties regulators set case by case in force"
+      reference:
+        - title: "Data Protection Act 2018 s.157 (maximum penalty)"
+          href: https://www.legislation.gov.uk/ukpga/2018/12/section/157
+        - title: "Competition Act 1998 s.36 (penalties)"
+          href: https://www.legislation.gov.uk/ukpga/1998/41/section/36
+        - title: "Financial Services and Markets Act 2000 s.206 (financial penalties)"
+          href: https://www.legislation.gov.uk/ukpga/2000/8/section/206
