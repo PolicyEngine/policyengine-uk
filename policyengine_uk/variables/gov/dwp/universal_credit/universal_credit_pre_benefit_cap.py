@@ -17,6 +17,10 @@ class universal_credit_pre_benefit_cap(Variable):
     current_law_read = True
 
     def formula(benunit, period, parameters):
+        # The tax on trade deep inside the income reduction reads this, and
+        # under a reform it can measure how gains respond. Working it out here
+        # first keeps that measurement from nesting inside the means tests.
+        benunit.members("gift_aid_charge", period)
         award = benunit("uc_maximum_amount", period) - benunit(
             "uc_income_reduction", period
         )
