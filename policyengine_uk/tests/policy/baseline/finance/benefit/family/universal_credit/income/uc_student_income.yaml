@@ -727,6 +727,42 @@
     uc_benefit_cap_reduction: 2_601.93
     universal_credit: 19_781.46
 
+- name: A grace period takes its share of the cap in each assessment period
+  # The same family with three months of a grace period (reg 82(1)(b)). The cap
+  # takes 867.31 in 3 of the 12 periods, and the entry doesn't say which periods
+  # the grace covers. Each therefore keeps 9/12 of its reduction:
+  # 2,601.93 x 9 / 12 = 1,951.45. Payment: 22,383.39 - 1,951.45 = 20,431.94.
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    people:
+      parent1:
+        age: 35
+        student_loan_counted_for_benefits: 12_000
+      child1a:
+        age: 5
+      child1b:
+        age: 8
+    benunits:
+      benunit1:
+        members: [parent1, child1a, child1b]
+        would_claim_uc: true
+        claims_all_entitled_benefits: true
+        uc_benefit_cap_grace_period_months: 3
+        uc_deduction_rate: 0
+        uc_housing_costs_element: 21_000
+    households:
+      household1:
+        members: [parent1, child1a, child1b]
+        country: ENGLAND
+        savings: 0
+        region: LONDON
+  output:
+    universal_credit_pre_benefit_cap: 22_383.39
+    uc_benefit_cap_reduction: 2_601.93
+    uc_benefit_cap_reduction_after_floor: 1_951.45
+    universal_credit: 20_431.94
+
 - name: A supplied total of welfare benefits stands for the year
   # The same family, with an entered total of 20,000, under the London cap of
   # 25,323. The cap takes nothing.

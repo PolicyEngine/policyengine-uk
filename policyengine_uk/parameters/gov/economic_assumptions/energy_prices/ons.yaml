@@ -2,6 +2,7 @@
 # Rerun the importer on a new MM23 release; do not edit by hand.
 description: ONS consumer prices index series that the household energy price indices build on.
 metadata:
+  label: ONS
   # The last quarter ONS publishes all three months of in every series.
   # The indices use the prices to its end and the OBR forecast after it;
   # a reform to the prices cannot move it.
