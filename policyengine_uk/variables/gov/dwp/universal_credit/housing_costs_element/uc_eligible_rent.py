@@ -1,4 +1,5 @@
 from policyengine_uk.model_api import *
+from policyengine_uk.utils.contributed_rent import rent_multiplier
 from policyengine_uk.utils.uc_social_rent import is_uc_social_rent
 from policyengine_uk.variables.household.income._householder_rent import (
     rent_after_householder_liability_test,
@@ -61,7 +62,7 @@ class uc_eligible_rent(Variable):
         )
         payers = benunit.max(person.household.sum(liable))
         listed_payers = benunit.sum(listed & liable)
-        bill = benunit.household("rent", period)
+        bill = benunit.household("rent", period) * rent_multiplier(benunit, period)
         tenure = benunit("benunit_tenure_type", period)
         listed_count = benunit.sum(listed)
         shared = (

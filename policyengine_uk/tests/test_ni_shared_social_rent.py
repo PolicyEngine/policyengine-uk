@@ -7,7 +7,9 @@ from policyengine_uk import Simulation
 YEAR = 2026
 
 
-def shared_rents(country, ages, tenure="RENT_FROM_COUNCIL", others=1):
+def shared_rents(
+    country, ages, tenure="RENT_FROM_COUNCIL", others=1, *, rate=0, other_claims=True
+):
     family = [f"member{i}" for i in range(len(ages))]
     tenants = [f"lodger{i}" for i in range(others)]
     # Each lodger is jointly liable to the landlord on the same bill.
@@ -21,7 +23,13 @@ def shared_rents(country, ages, tenure="RENT_FROM_COUNCIL", others=1):
         }
         for name, age in zip(family + tenants, ages + [30] * others)
     }
+    if not other_claims:
+        for name, facts in people.items():
+            facts["is_uc_claimant"] = {YEAR: name in family}
     sim = Simulation(
+        reform={"gov.contrib.policyengine.economy.rent": {str(YEAR): rate}}
+        if rate
+        else None,
         situation={
             "people": people,
             "benunits": {
@@ -36,7 +44,7 @@ def shared_rents(country, ages, tenure="RENT_FROM_COUNCIL", others=1):
                     "rent": {YEAR: 12_000},
                 }
             },
-        }
+        },
     )
     rents = sim.calculate("uc_eligible_rent", YEAR).tolist()
     if tenure != "RENT_PRIVATELY":
@@ -78,3 +86,11 @@ def test_ni_private_rent_counts_only_liable_listed_people():
         6_000,
         6_000,
     ]
+
+
+@pytest.mark.usefixtures("cloned_uk_tax_benefit_system")
+def test_rent_increase_when_only_the_couple_claims():
+    # Two listed people and two liable tenants. The couple gets the raised bill.
+    assert shared_rents(
+        "NORTHERN_IRELAND", [40, 39], rate=0.1, other_claims=False
+    ) == pytest.approx([13_200, 0], abs=0.01)
