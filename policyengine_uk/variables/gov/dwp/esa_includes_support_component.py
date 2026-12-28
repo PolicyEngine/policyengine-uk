@@ -16,7 +16,9 @@ class esa_includes_support_component(Variable):
         "who has held an ESA award of their own (has_own_esa_award), including "
         "an income-related award its abolition has ended: in the Family "
         "Resources Survey 2024-25 about nine in ten ESA recipients who answer "
-        "say they are in the support group."
+        "say they are in the support group. Enter false for the person who holds "
+        "the award if it has no support component. Once this is entered for one "
+        "person, anyone left out counts as without it."
     )
     definition_period = YEAR
     reference = (

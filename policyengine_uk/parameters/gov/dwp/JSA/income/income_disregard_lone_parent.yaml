@@ -1,10 +1,11 @@
-description: Threshold in income for a lone parent, above which the income-based Jobseeker's
-  Allowance amount is reduced.
+description: Weekly earnings disregard in income-based Jobseeker's Allowance for a lone parent. It applies where Schedule 6 paragraph 5 does not.
 metadata:
   economy: false
   period: week
-  label: Jobseeker's Allowance income disregard (lone parent)
-  reference: https://www.iser.essex.ac.uk/files/projects/UKMOD/EUROMOD_country_report.pdf#page=33
+  label: Income-based JSA earnings disregard (lone parent)
+  reference:
+    - title: The Jobseeker's Allowance Regulations 1996, Schedule 6 paragraph 6
+      href: https://www.legislation.gov.uk/uksi/1996/207/schedule/6/paragraph/6
   unit: currency-GBP
 values:
   2015-04-01: 20

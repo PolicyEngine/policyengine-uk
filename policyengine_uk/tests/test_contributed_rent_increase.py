@@ -7,9 +7,13 @@ before rent is shared out and before any limit on benefits.
 
 import numpy as np
 import pytest
+from policyengine_core import periods
+from policyengine_core.parameters import ParameterNode
 from policyengine_core.reforms import Reform
+from policyengine_core.variables import Variable
 
 from policyengine_uk import Simulation
+from policyengine_uk.entities import BenUnit, Person
 
 pytestmark = pytest.mark.usefixtures("cloned_uk_tax_benefit_system")
 
@@ -408,23 +412,162 @@ def test_rents_supplied_to_the_penny_keep_their_split(supplied_for):
         )
 
 
-@pytest.mark.parametrize("neutralized", ["personal_rent", "benunit_rent"])
-def test_a_reform_that_removes_a_rent_still_removes_it(neutralized):
-    class no_rent_for_benefits(Reform):
-        def apply(self):
-            self.neutralize_variable(neutralized)
-            self.modify_parameters(raise_rents)
+def test_unequal_rents_keep_their_parts_of_a_non_dependants_deduction():
+    """Two tenants owe £3,000 and £9,000, entered for each family, and bear a
+    quarter and three quarters of the deduction for an adult who lives with
+    them. A percentage on both rents leaves those parts as they are."""
+    tenant = {"age": 40, "is_liable_for_household_rent": True}
+    home = (
+        {
+            "a": {**tenant, "is_household_head": True},
+            "b": tenant,
+            "adult": {"age": 30, "is_liable_for_household_rent": False},
+        },
+        [
+            (["a"], {"benunit_rent": 3_000}),
+            (["b"], {"benunit_rent": 9_000}),
+            (["adult"], {}),
+        ],
+        {"rent": 12_000, "tenure_type": "RENT_FROM_COUNCIL"},
+    )
+    before = simulate([home])
+    deductions = "housing_benefit_non_dep_deductions"
+    # £20.40 a week, a quarter and three quarters of it, for 52 weeks.
+    parts = [265.20, 795.60, 0]
+    np.testing.assert_allclose(values(before, deductions), parts, atol=0.005)
+    for rate, rents in [(0.1, [3_300, 9_900, 0]), (-0.2, [2_400, 7_200, 0])]:
+        after = simulate([home], change(rate))
+        np.testing.assert_allclose(values(after, deductions), parts, atol=0.005)
+        np.testing.assert_allclose(
+            values(after, "housing_benefit_eligible_rent"), rents, atol=0.005
+        )
 
-    def raise_rents(parameters):
-        rate = parameters.gov.contrib.policyengine.economy.rent
-        rate.update(period=f"year:{YEAR}:1", value=0.1)
+
+def reform_of(rate, alter):
+    """A reform that changes rents by ``rate`` and also does ``alter``."""
+
+    def set_rate(parameters):
+        parameters.gov.contrib.policyengine.economy.rent.update(
+            period=f"year:{YEAR}:1", value=rate
+        )
         return parameters
 
-    renter = one_adult(rent=6_000, tenure_type="RENT_FROM_COUNCIL")
-    after = simulate([renter], no_rent_for_benefits)
-    for variable in ("uc_eligible_rent", "housing_benefit_eligible_rent"):
+    class rents_and_more(Reform):
+        def apply(self):
+            alter(self)
+            self.modify_parameters(set_rate)
+
+    return rents_and_more
+
+
+def replace(name):
+    """Every home with a rent then owes £3,000."""
+
+    def owed(population, period):
+        return 3_000 * (population.household("rent", period) > 0)
+
+    class personal_rent(Variable):
+        value_type = float
+        entity = Person
+        definition_period = periods.YEAR
+
+        def formula(person, period):
+            return owed(person, period)
+
+    class benunit_rent(Variable):
+        value_type = float
+        entity = BenUnit
+        definition_period = periods.YEAR
+
+        def formula(benunit, period):
+            return owed(benunit, period)
+
+    replacement = {"personal_rent": personal_rent, "benunit_rent": benunit_rent}[name]
+    return lambda system: system.update_variable(replacement)
+
+
+def neutralize(name):
+    return lambda system: system.neutralize_variable(name)
+
+
+def switch_off(name):
+    """Through gov.abolitions, which current law doesn't hold."""
+    switch = {name: {"values": {"2000-01-01": True}}}
+    return lambda system: system.parameters.gov.add_child(
+        "abolitions", ParameterNode("gov.abolitions", data=switch)
+    )
+
+
+def council_tenant(rent):
+    return one_adult(
+        family={"would_claim_uc": True}, rent=rent, tenure_type="RENT_FROM_COUNCIL"
+    )
+
+
+ELIGIBLE_RENTS = ("uc_eligible_rent", "housing_benefit_eligible_rent")
+
+
+@pytest.mark.parametrize("name", ["personal_rent", "benunit_rent"])
+@pytest.mark.parametrize("rate", [-0.5, 0.1])
+@pytest.mark.parametrize("rents", [[6_000], [6_000, 8_000], [6_000, 6_000]])
+def test_a_rent_a_reform_replaces_is_changed_once(name, rate, rents):
+    """Half of £6,000 is the £3,000 that the reform puts in its place. That
+    match, in one home or in both, doesn't make it the model's own amount."""
+    homes = [council_tenant(rent) for rent in rents]
+    after = simulate(homes, reform_of(rate, replace(name)))
+    for variable in ELIGIBLE_RENTS:
+        np.testing.assert_allclose(
+            values(after, variable), 3_000 * (1 + rate), err_msg=variable
+        )
+    # Universal Credit's standard allowance is £424.90 a month: with rents down
+    # 50%, £5,098.80 + £1,500 = £6,598.80, whoever else is there.
+    np.testing.assert_allclose(
+        values(after, "universal_credit"), 5_098.80 + 3_000 * (1 + rate), atol=0.01
+    )
+    # The household's own rent isn't the reform's.
+    np.testing.assert_allclose(
+        values(after, "housing_costs"), np.multiply(rents, 1 + rate)
+    )
+
+
+@pytest.mark.parametrize("remove", [neutralize, switch_off])
+@pytest.mark.parametrize("name", ["personal_rent", "benunit_rent"])
+@pytest.mark.parametrize("rents", [[6_000], [6_000, 0], [6_000, 8_000]])
+def test_a_reform_that_removes_a_rent_still_removes_it(remove, name, rents):
+    homes = [council_tenant(rent) for rent in rents]
+    after = simulate(homes, reform_of(0.1, remove(name)))
+    for variable in ELIGIBLE_RENTS:
         np.testing.assert_allclose(values(after, variable), 0, err_msg=variable)
-    np.testing.assert_allclose(values(after, "housing_costs"), 6_600)
+    np.testing.assert_allclose(values(after, "housing_costs"), np.multiply(rents, 1.1))
+
+
+@pytest.mark.parametrize("name", ["personal_rent", "benunit_rent"])
+def test_a_reform_that_leaves_some_people_out_leaves_them_out(name):
+    """The model's formula stays, for people over State Pension age only."""
+
+    def for_pensioners(system):
+        limit = "is_SP_age" if name == "personal_rent" else "pensioners_only"
+        if name == "benunit_rent":
+
+            class pensioners_only(Variable):
+                value_type = bool
+                entity = BenUnit
+                label = "Family with somebody over State Pension age"
+                definition_period = periods.YEAR
+
+                def formula(benunit, period):
+                    return benunit.any(benunit.members("is_SP_age", period))
+
+            system.add_variable(pensioners_only)
+        system.update_variable(type(name, (Variable,), {"defined_for": limit}))
+
+    homes = [council_tenant(6_000), council_tenant(8_000)]
+    homes[1][0]["adult"]["age"] = 80
+    after = simulate(homes, reform_of(0.1, for_pensioners))
+    for variable in ELIGIBLE_RENTS:
+        np.testing.assert_allclose(
+            values(after, variable), [0, 8_800], err_msg=variable
+        )
 
 
 def test_without_a_change_a_rent_keeps_its_precision():

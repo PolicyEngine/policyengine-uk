@@ -16,8 +16,11 @@ class personal_rent(Variable):
         "family's head. Anything a person pays the householder as a boarder "
         "or lodger is their own. Where the household head's family is the "
         "only one liable, the household head carries the whole rent. "
-        "The contributed change to rents is included, unless this rent is "
-        "supplied: a supplied amount is the rent before that change."
+        "The contributed change to rents "
+        "(gov.contrib.policyengine.economy.rent) is included, unless this "
+        "rent is supplied or a reform gives it another formula. Both of those "
+        "give the rent before that change, so a formula put in place of this "
+        "one must not start from this one's result, which is already raised."
     )
     definition_period = YEAR
     unit = GBP
