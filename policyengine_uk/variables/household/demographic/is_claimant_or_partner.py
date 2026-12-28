@@ -1,4 +1,21 @@
 from policyengine_uk.model_api import *
+from policyengine_uk.utils.supplied_inputs import supplied_input
+
+
+def is_entered_as_couple(benunit, period):
+    """Whether each benefit unit is entered as a couple.
+
+    Only entries count. Without one, these variables are worked out from
+    ``is_claimant_or_partner``, which reads this.
+    """
+    entered = np.zeros(benunit.count, dtype=bool)
+    for name in ("is_married", "is_couple", "relation_type"):
+        value = supplied_input(benunit, name, period)
+        if value is not None:
+            if name == "relation_type":
+                value = value == value.possible_values.COUPLE
+            entered |= np.asarray(value, dtype=bool)
+    return entered
 
 
 class is_claimant_or_partner(Variable):
@@ -26,6 +43,9 @@ class is_claimant_or_partner(Variable):
       are under 20, and a member at least 20 years younger is presumed their
       child at any age (PolicyEngine presumptions for households entered
       without relationships).
+    - Where the benefit unit is entered as a couple (`is_married`, `is_couple`
+      or `relation_type`) and these rules find no partner, the eldest other
+      adult is the partner, whatever the age gap.
     - The under-20 limit is lifted when the claimant is flagged as a parent
       and no member under 20 and at least 16 years younger is there to explain
       the flag. So a lone parent flagged `is_parent` who is the claimant and
@@ -40,7 +60,8 @@ class is_claimant_or_partner(Variable):
       only when at least 20 years younger. In the Family Resources Survey,
       co-resident adults 20 or more years apart are mostly in separate benefit
       units, while those 16 to 19 years apart are mostly couples. A couple 20
-      or more years apart entered without roles, whose elder is the claimant
+      or more years apart entered neither with roles nor as a couple, whose
+      elder is the claimant
       (the head, or the eldest adult when no adult head is given), is
       therefore assessed as a single claimant unless the younger is flagged as
       a parent; supply `is_claimant_or_partner` for such a couple. Survey
@@ -109,5 +130,12 @@ class is_claimant_or_partner(Variable):
         )
         other_adult = adult & ~claimant & ~presumed_child
         pool = where(person.benunit.any(other_parent), other_parent, other_adult)
+        # A couple entered as one has a partner, whatever the age gap.
+        entered_as_couple = person.benunit.project(
+            is_entered_as_couple(person.benunit, period)
+        )
+        pool = where(
+            entered_as_couple & ~person.benunit.any(pool), adult & ~claimant, pool
+        )
         partner = pool & (person.get_rank(person.benunit, -age, condition=pool) == 0)
         return where(parents_are_couple, parent_couple, claimant | partner)
