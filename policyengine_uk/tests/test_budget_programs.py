@@ -306,6 +306,7 @@ def test_household_benefit_variables_equal_main():
         "young_carer_grant",
         "northern_ireland_benefit_cap_payment",
         "carers_allowance_supplement",
+        "carer_additional_person_payment",
         # Issue #3675.
         "scottish_spare_bedroom_payment",
     ]
@@ -318,6 +319,7 @@ def test_household_benefit_variables_equal_main():
         "young_carer_grant",
         "northern_ireland_benefit_cap_payment",
         "carers_allowance_supplement",
+        "carer_additional_person_payment",
         # Issue #3675.
         "scottish_spare_bedroom_payment",
     ]

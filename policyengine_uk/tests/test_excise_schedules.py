@@ -186,7 +186,7 @@ SEGMENTED_VARIABLES = {
     "housing_benefit_childcare_earnings_limit": ("housing_benefit", 2026),
     "housing_benefit_wtc_disregard": ("working_tax_credit", 2026),
     "housing_benefit_entitlement": ("housing_benefit", 2026),
-    "housing_benefit_spare_bedroom_reduction": ("housing_benefit", 2026),
+    "housing_benefit_spare_bedroom_reduction": ("housing_benefit_spare_bedroom", 2026),
     "tv_licence_free_licence_share": ("tv_licence", 2020),
     "support_for_mortgage_interest_loan": ("mortgage_interest", 2024),
 }
@@ -238,6 +238,25 @@ def traced_and_untraced(request):
                 "LHA_eligible": {2026: False},
             },
             {},
+        ),
+        # The size criteria leave out specified and temporary accommodation, so
+        # this tenant is in neither. 25% of the rent is 2,600.
+        "housing_benefit_spare_bedroom": (
+            {
+                "age": {2026: 32},
+                "employment_income": {2026: 10_000},
+                "weekly_hours": {2026: 35},
+            },
+            {
+                "claims_universal_credit": {2026: False},
+                "benunit_rent": {2026: 10_400},
+                "LHA_eligible": {2026: False},
+            },
+            {
+                "region": {2026: "SCOTLAND"},
+                "tenure_type": {2026: "RENT_FROM_COUNCIL"},
+                "num_bedrooms": {2026: 3},
+            },
         ),
         "working_tax_credit": (
             {

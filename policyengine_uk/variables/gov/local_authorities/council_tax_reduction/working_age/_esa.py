@@ -1,6 +1,7 @@
 """Schedule 3 decisions for working-age claims in the three London schemes."""
 
 from policyengine_uk.model_api import *
+from policyengine_uk.utils.assessed_esa_award import assessed_award_weeks
 from policyengine_uk.variables.gov.local_authorities.council_tax_reduction.working_age._earnings import (
     london_disregard_schemes,
 )
@@ -10,7 +11,10 @@ def esa_decisions(person, period):
     """A supplied decision stands for assessment completed or an exception.
 
     Only assume support for current awards without a positive work decision.
-    Disability-based UC defaults do not establish a decision.
+    Disability-based UC defaults do not establish a decision. An award worked
+    out from entered facts (esa_contrib_use_assessed_award) says which group it
+    is for, so one with weeks in the work-related activity group is a work
+    decision.
 
     If anyone supplies esa_includes_support_component, enter it for every
     ESA recipient in the simulation. Omitted values then default to False.
@@ -26,8 +30,12 @@ def esa_decisions(person, period):
     work_given = entered("uc_limited_capability_for_work")
     wra_given = entered("uc_limited_capability_for_WRA")
     converted = person("has_converted_esa_award", period)
-    current = (person("esa_contrib", period) > 0) | converted
-    work = work_given & person("uc_limited_capability_for_work", period)
+    paid = person("esa_contrib", period) > 0
+    current = paid | converted
+    _, work_related, _ = assessed_award_weeks(person, period)
+    work = (work_given & person("uc_limited_capability_for_work", period)) | (
+        paid & (work_related > 0)
+    )
     # An input period covers the whole population. Only positive capability
     # decisions distinguish this person from someone with no answer.
     typed = entered("esa_includes_support_component")

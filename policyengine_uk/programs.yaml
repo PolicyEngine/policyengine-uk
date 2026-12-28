@@ -952,6 +952,20 @@ programs:
     verified_end_year: 2026
     notes: Annual receipt approximates qualifying dates. Published payments through 2026-27 rise with September CPI thereafter.
 
+  - id: carer_additional_person_payment
+    name: Carer Additional Person Payment
+    full_name: Carer Additional Person Payment
+    category: Benefits
+    agency: Social Security Scotland
+    status: partial
+    coverage: Scotland
+    variable: carer_additional_person_payment
+    budget: benefit
+    group: carer_benefits
+    parameter_prefix: gov.social_security_scotland.carer_additional_person_payment
+    verified_start_year: 2026
+    notes: Uses a supplied count and either supplied or estimated award weeks. The annual snapshot omits the March 2026 launch weeks.
+
   - id: scottish_child_payment
     name: Scottish Child Payment
     full_name: Scottish Child Payment
@@ -1570,4 +1584,5 @@ budget_order:
     - young_carer_grant
     - northern_ireland_benefit_cap_payment
     - carers_allowance_supplement
+    - carer_additional_person_payment
     - scottish_spare_bedroom_payment
