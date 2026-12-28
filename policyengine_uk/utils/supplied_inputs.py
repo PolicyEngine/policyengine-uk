@@ -985,6 +985,11 @@ def _own_arrays(holder) -> None:
         holder._split_omissions = {
             slot: missing.copy() for slot, missing in omissions.items()
         }
+    september = getattr(holder, "_september_inputs", None)
+    if september:
+        holder._september_inputs = {
+            slot: values.copy() for slot, values in september.items()
+        }
 
 
 def _match_storage(holder, simulation) -> None:

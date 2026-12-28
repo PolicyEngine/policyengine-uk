@@ -121,6 +121,8 @@ def arrays(simulation):
                 found[key, name, slot] = array
             for slot, array in getattr(holder, "_split_omissions", {}).items():
                 found[key, name, "omissions", slot] = array
+            for slot, array in getattr(holder, "_september_inputs", {}).items():
+                found[key, name, "september", slot] = array
     dataset = simulation.dataset
     for year, single in getattr(dataset, "datasets", {0: dataset}).items():
         for key, table in zip(single.table_names, single.tables):
@@ -599,6 +601,92 @@ def test_a_household_without_a_council_tax_bill_reloads(home, entered):
         for each in (simulation, reloaded):
             award = value(each, "universal_credit", 2024)
             assert award == pytest.approx(9_715.68, abs=0.01)
+
+
+@pytest.mark.parametrize(
+    "bills",
+    [
+        {},
+        {"rent": 9_600},
+        {"council_tax": 1_500},
+        {"rent": 9_600, "council_tax": 1_500, "water_and_sewerage_charges": 500},
+    ],
+    ids=["no bills", "rent", "council tax", "three bills"],
+)
+@pytest.mark.parametrize("identified", [True, False])
+def test_a_home_without_a_region_or_identifiers_reloads(identified, bills):
+    # 20% of £30,000 less the £12,570 allowance is £3,486.
+    def ids(*names):
+        return {name: {2025: 1} for name in names} if identified else {}
+
+    donor = Simulation(
+        situation={
+            "people": {
+                "person": {
+                    **ids("person_id", "person_benunit_id", "person_household_id"),
+                    "age": {2025: 40},
+                    "employment_income": {2025: 30_000},
+                }
+            },
+            "benunits": {"one": {"members": ["person"], **ids("benunit_id")}},
+            "households": {
+                "home": {
+                    "members": ["person"],
+                    **ids("household_id"),
+                    **{name: {2025: bill} for name, bill in bills.items()},
+                }
+            },
+        }
+    )
+    recipient = pensioner(2, GDP_PER_HEAD)
+    recipient.build_from_populations(donor.populations)
+    exported = UKSingleYearDataset.from_simulation(recipient, 2025)
+    # The home isn't in the replaced pensioner's data, whose bills are zero.
+    assert {"council_tax", "rent"} & set(exported.household) == (
+        {"council_tax", "rent"} & set(bills)
+    )
+    reloaded = Simulation(dataset=exported)
+    for simulation in (recipient, reloaded):
+        assert value(simulation, "income_tax", 2025) == pytest.approx(3_486)
+        for name, bill in bills.items():
+            assert value(simulation, name, 2025) == pytest.approx(bill)
+
+
+def test_a_loan_without_an_age_or_region_reloads():
+    donor = Simulation(
+        situation={
+            "people": {
+                "person": {
+                    "employment_income": {2025: 30_000},
+                    "student_loan_plan": {2025: "PLAN_1"},
+                    "highest_education": {2025: "TERTIARY"},
+                }
+            }
+        }
+    )
+    recipient = pensioner(2, GDP_PER_HEAD)
+    recipient.build_from_populations(donor.populations)
+    reloaded = Simulation(dataset=UKSingleYearDataset.from_simulation(recipient, 2025))
+    for simulation in (recipient, reloaded):
+        assert simulation.calculate("student_loan_plan", 2025)[0] == "PLAN_1"
+        # 9% of the £327.92 a month above Plan 1's threshold of £26,065 a year,
+        # rounded down to £29.
+        assert value(simulation, "student_loan_repayment", 2025) == 348
+        assert value(simulation, "income_tax", 2025) == pytest.approx(3_486)
+
+
+def test_deleting_a_region_the_export_adds_keeps_its_column():
+    donor = Simulation(
+        situation={"people": {"person": {"employment_income": {2025: 30_000}}}}
+    )
+    recipient = pensioner(2, GDP_PER_HEAD)
+    recipient.build_from_populations(donor.populations)
+    recipient.set_input("region", 2025, np.array(["WALES"]))
+    exported = UKSingleYearDataset.from_simulation(recipient, 2025)
+    assert list(exported.household["region"]) == ["WALES"]
+    recipient.delete_arrays("region")
+    exported = UKSingleYearDataset.from_simulation(recipient, 2025)
+    assert list(exported.household["region"]) == ["LONDON"]
 
 
 def test_an_error_while_copying_leaves_the_simulation_as_it_was(monkeypatch):
