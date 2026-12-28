@@ -74,6 +74,23 @@ def benefit_cap_exempts_carers(benunit, period, parameters):
     return where(in_northern_ireland, True, exempt_in_great_britain)
 
 
+def counted_guardians_allowance(benunit, period, parameters, couple):
+    """The couple's Guardian's Allowance, where the cap counts it.
+
+    Great Britain's two caps counted it, and gave no exemption for it, until
+    7 November 2016 (HB Regs 2006 reg 75G and UC Regs 2013 reg 79(4) as first in
+    force), and so did Northern Ireland's Housing Benefit cap from its start on
+    31 May 2016 (SR 2006/405 reg 73G). Since then entitlement lifts the cap. The
+    model works by the year. 2016-17, the year of the change, keeps the cap and
+    leaves the allowance out of it: that is nearer to the law than counting it
+    in all 52 weeks.
+    """
+    for year in (period, period.offset(1, "year")):
+        if parameters(year).gov.dwp.benefit_cap.guardians_allowance_exempt:
+            return benunit.empty_array()
+    return benunit.sum(benunit.members("guardians_allowance", period) * couple)
+
+
 def counted_carers_allowance(benunit, period, parameters, couple):
     """The couple's Carer's Allowance, where the cap counts it."""
     exempt = benefit_cap_exempts_carers(benunit, period, parameters)
