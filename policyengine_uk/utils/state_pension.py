@@ -206,7 +206,8 @@ def _stored_rows(holder, periods, supplied):
     stores = {}
     for when in periods:
         rows = supplied[str(when)]
-        if when.unit == "year":
+        # A reform can make an input permanent. Core then keeps one array.
+        if when.unit in ("year", "eternity"):
             stores[holder._storage_period(when)] = rows
             continue
         # set_input_dispatch_by_period fills only empty years and
@@ -308,6 +309,7 @@ def split_amount_rows(person, name, period, value):
     if value is None:
         return np.zeros(person.count, dtype=bool)
     holder = person.get_holder(name)
+    period = holder._storage_period(period)
     omitted = getattr(holder, "_split_omissions", None)
     if omitted:
         # Use the same store as supplied_input. A cache on the child does

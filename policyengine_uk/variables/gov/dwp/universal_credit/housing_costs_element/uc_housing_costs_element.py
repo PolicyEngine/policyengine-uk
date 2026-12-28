@@ -81,7 +81,9 @@ class uc_housing_costs_element(Variable):
         "the existing social rent route, spare bedrooms included, when the "
         "independently supplied "
         "qualifying_site_or_mooring_provider_is_social is true; otherwise "
-        "the private capped-rent route applies. The existing council or "
+        "the private capped-rent route applies. In Northern Ireland that "
+        "starts in 2018-19, the first full year after Universal Credit began "
+        "there. The existing council or "
         "housing association tenure proxy retains priority. The provider "
         "fact alone does not open the qualifying-payment route or establish "
         "overall benefit eligibility, and it does not change tenure or "
@@ -135,7 +137,13 @@ class uc_housing_costs_element(Variable):
         # whatever the household's tenure (UC Regs 2013 Sch 4 para 20).
         tenure_type = benunit("benunit_tenure_type", period)
         tenure_types = tenure_type.possible_values
-        site_or_mooring = has_owner_site_payment(benunit, period)
+        country = benunit.household("country", period)
+        in_northern_ireland = country == country.possible_values.NORTHERN_IRELAND
+        housing = parameters(period).gov.dwp.universal_credit.elements.housing
+        # Universal Credit began in Northern Ireland on 27 September 2017.
+        site_or_mooring = has_owner_site_payment(benunit, period) & (
+            ~in_northern_ireland | housing.owner_site_payments_in_northern_ireland
+        )
         social_provider = benunit(
             "qualifying_site_or_mooring_provider_is_social", period
         )
@@ -222,12 +230,9 @@ class uc_housing_costs_element(Variable):
             & benunit.any(claimant & (age >= 18) & (age < 22))
             & ~responsible
         )
-        p = parameters(
-            period
-        ).gov.dwp.universal_credit.elements.housing.young_adult_exclusion
-        country = benunit.household("country", period)
+        p = housing.young_adult_exclusion
         share = where(
-            country == country.possible_values.NORTHERN_IRELAND,
+            in_northern_ireland,
             p.northern_ireland,
             p.great_britain,
         )

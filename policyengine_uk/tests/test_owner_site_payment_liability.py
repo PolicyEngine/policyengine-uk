@@ -6,8 +6,11 @@ import random
 
 import numpy as np
 import pytest
+from policyengine_core import periods
 
 from policyengine_uk import Simulation
+from policyengine_uk.model_api import BenUnit, Variable
+from policyengine_uk.utils.scenario import Scenario
 
 YEAR = 2026
 LONDON = {"country": "ENGLAND", "region": "LONDON", "brma": "INNER_SOUTH_EAST_LONDON"}
@@ -820,3 +823,123 @@ def test_a_site_payment_changes_nothing_in_other_homes():
             expected,
             err_msg=variable,
         )
+
+
+def owner(year, place, site, **facts):
+    """An owner of 42 who owes £5,200 to a social provider."""
+    people = {"p": {"age": {year: 42}, "state_pension": {year: 0}}}
+    family = {
+        "would_claim_uc": True,
+        "would_claim_housing_benefit": False,
+        "would_claim_pc": False,
+        "benunit_rent": 5_200,
+        "has_qualifying_site_or_mooring_liability": site,
+        "qualifying_site_or_mooring_provider_is_social": True,
+    }
+    home = {**place, "tenure_type": "OWNED_OUTRIGHT", "rent": 5_200, "num_bedrooms": 1}
+    return Simulation(
+        situation={
+            "people": people,
+            "benunits": {
+                "b": {"members": ["p"], **{k: {year: v} for k, v in family.items()}}
+            },
+            "households": {
+                "h": {"members": ["p"], **{k: {year: v} for k, v in home.items()}}
+            },
+        }
+    )
+
+
+@pytest.mark.parametrize(
+    "place, year, element",
+    [(BELFAST, year, 0) for year in (2015, 2016, 2017)]
+    + [(BELFAST, 2018, 5_200)]
+    + [(LONDON, year, 5_200) for year in (2015, 2016, 2017)],
+)
+def test_no_housing_costs_before_universal_credit_began(place, year, element):
+    # The first claims in Northern Ireland opened on 27 September 2017
+    # (SR 2017/190).
+    paid, plain = (owner(year, place, site) for site in (True, False))
+    assert paid.calculate("uc_housing_costs_element", year)[0] == pytest.approx(
+        element, abs=0.01
+    )
+    more = paid.calculate("universal_credit", year) - plain.calculate(
+        "universal_credit", year
+    )
+    assert more[0] == pytest.approx(element, abs=0.01)
+
+
+def test_housing_costs_bring_the_lower_work_allowance():
+    # A lone parent on £9,000. The site payment adds £1,158.60. The work
+    # allowance falls from £710 to £427 a month (UC Regs 2013 reg. 22), so
+    # 55% of £3,396 = £1,867.80 comes off: £709.20 less in all.
+    def award(site):
+        return Simulation(
+            situation={
+                "people": {
+                    "parent": {"age": {YEAR: 42}, "employment_income": {YEAR: 9_000}},
+                    "child": {"age": {YEAR: 9}},
+                },
+                "benunits": {
+                    "family": {
+                        "members": ["parent", "child"],
+                        "would_claim_uc": {YEAR: True},
+                        "would_claim_housing_benefit": {YEAR: False},
+                        "would_claim_pc": {YEAR: False},
+                        "benunit_rent": {YEAR: 1_158.60},
+                        "has_qualifying_site_or_mooring_liability": {YEAR: site},
+                    }
+                },
+                "households": {
+                    "home": {
+                        "members": ["parent", "child"],
+                        "tenure_type": {YEAR: "OWNED_OUTRIGHT"},
+                        "accommodation_type": {YEAR: "MOBILE"},
+                        "rent": {YEAR: 1_158.60},
+                        "num_bedrooms": {YEAR: 2},
+                        **{key: {YEAR: value} for key, value in LONDON.items()},
+                    }
+                },
+            }
+        ).calculate("universal_credit", YEAR)[0]
+
+    assert award(True) - award(False) == pytest.approx(-709.20, abs=0.01)
+
+
+@pytest.mark.parametrize("liable", [False, True])
+def test_a_reform_can_make_the_liability_permanent(liable):
+    # Two council tenants in homes of their own. The first family's answer has
+    # no date, so it isn't the year's and changes nothing. Building the homes
+    # again must not stop.
+    class benunit_is_rent_liable(Variable):
+        value_type = bool
+        entity = BenUnit
+        label = "Liable for rent"
+        definition_period = periods.ETERNITY
+
+    def modify(simulation):
+        simulation.tax_benefit_system.replace_variable(benunit_is_rent_liable)
+
+    def homes(answer):
+        people = {k: {"age": {YEAR: 42}, "state_pension": {YEAR: 0}} for k in "ab"}
+        benunits = {
+            f"family_{k}": {"members": [k], "would_claim_uc": {YEAR: True}}
+            for k in "ab"
+        }
+        if answer is not None:
+            benunits["family_a"]["benunit_is_rent_liable"] = {"ETERNITY": answer}
+        place = {**LONDON, "tenure_type": "RENT_FROM_COUNCIL", "rent": 2_600}
+        households = {
+            f"home_{k}": {"members": [k], **{x: {YEAR: y} for x, y in place.items()}}
+            for k in "ab"
+        }
+        return {"people": people, "benunits": benunits, "households": households}
+
+    simulation = Simulation(
+        situation=homes(None),
+        scenario=Scenario(simulation_modifier=modify, applied_before_data_load=True),
+    )
+    simulation.build_from_situation(homes(liable))
+    assert simulation.calculate("uc_housing_costs_element", YEAR) == pytest.approx(
+        [2_600, 2_600], abs=0.01
+    )
