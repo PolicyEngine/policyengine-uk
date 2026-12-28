@@ -1,4 +1,4 @@
-description: Include basic income as earned income in benefit means tests.
+description: Include basic income in benefit means tests. Housing Benefit and Council Tax Reduction count it as other income.
 metadata:
   label: Include basic income in means tests
   unit: bool

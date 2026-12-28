@@ -110,7 +110,11 @@
     # https://www.legislation.gov.uk/ukpga/2007/3/section/414
     # 20% x 5,430 = 1,086, matching the Step 5 tax on £5,430.
     property_finance_cost_relief: 1_086
-    income_tax: 0
+    income_tax_before_winter_fuel_payment_charge: 0
+    # The reduction counts in the tax that covers the gift (s. 425), so all of
+    # the tax treated as deducted from it is charged: 25% x 3,000.
+    gift_aid_charge: 750
+    income_tax: 750
 
 - name: A landlord within the personal allowance gets no relief and keeps the costs
   period: 2025
