@@ -1,0 +1,42 @@
+from policyengine_uk.model_api import *
+
+
+class pension_credit_eligible_housing_costs(Variable):
+    value_type = float
+    entity = BenUnit
+    label = "Eligible housing costs for Pension Credit"
+    definition_period = YEAR
+    unit = GBP
+    default_value = 0
+    reference = (
+        "https://www.legislation.gov.uk/uksi/2002/1792/schedule/II/paragraph/13",
+        "https://www.legislation.gov.uk/uksi/2002/1792/schedule/II/paragraph/14",
+    )
+    documentation = (
+        "The family's own yearly share of the housing costs that Pension Credit "
+        "can meet (State Pension Credit Regulations 2002, Schedule II, paragraph "
+        "13), such as eligible service charges and ground rent on a long lease. "
+        "Enter them after the exclusions in paragraph 13 and before any deduction "
+        "for other adults in the home. Leave out rent that Housing Benefit covers, "
+        "fuel and other ineligible services, repairs and improvements, mortgage "
+        "interest, and water charges in a Crown tenant's payments. Costs waived "
+        "because the claimant paid for the landlord's repairs count for up to 8 "
+        "weeks. The model doesn't take the amount from "
+        "housing_service_charges, which can include repairs. "
+        "Enter each joint owner's or joint tenant's own share for their own "
+        "family: the families that enter costs share the deductions for other "
+        "adults. If only the claimant's share is entered, the claimant bears the "
+        "whole deduction. "
+        "The model makes the deductions in paragraph 14 itself. Use "
+        "pension_credit_non_dependant_exception for people it can't recognise as "
+        "exempt. Don't list in the household someone who has been in hospital for "
+        "more than 52 weeks or is in prison, and enter a separate household for "
+        "someone who shares only a bathroom, lavatory or hallway. A husband or "
+        "wife who doesn't count as the claimant's partner, for example because of "
+        "immigration control, needs a benefit unit of their own. "
+        "Enter is_blind for the 28 weeks after someone stops being certified as "
+        "blind, and enter constant attendance allowance as attendance_allowance. "
+        "The model has no mortgage interest loans, so it doesn't lower the "
+        "deduction by the part that such a loan has already borne (paragraph "
+        "14(2A))."
+    )
