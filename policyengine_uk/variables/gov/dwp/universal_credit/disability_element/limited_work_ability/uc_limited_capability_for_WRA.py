@@ -20,9 +20,10 @@ class uc_limited_capability_for_WRA(Variable):
         "still in the ESA assessment phase may yet be found to. The model does "
         "not infer it the other way from a reported award, whose support "
         "component is an assumption. An award worked out from entered facts "
-        "covers the whole year. Weeks in the "
-        "support group in the year give it. There is then no three-month wait "
-        "for the element (reg 28(5)(b)). Users can set it directly."
+        "covers the whole year. In the support group it gives this. There is then "
+        "no three-month wait for the element (reg 28(5)(b)): a year that begins "
+        "in the assessment phase is left to the reported award where the family "
+        "claims Universal Credit. Users can set it directly."
     )
     definition_period = YEAR
     reference = (
