@@ -498,8 +498,8 @@
   input:
     # The Scottish rates of s. 11A start in 2016-17 (SI 2015/2000 art. 3), and
     # in 2015-16 Parliament allows the basic rate (s. 55B(2)(b)).
-    # 42,200 - 10,600 = 31,600, below the basic rate limit, though above the
-    # 31,500 the model reads from its 2017-18 Scottish scale.
+    # 42,200 - 10,600 = 31,600, below the basic rate limit, though above
+    # Scotland's 31,500 limit for 2017-18.
     employment_income: 42_200
     region: SCOTLAND
   output:
