@@ -62,7 +62,7 @@ def housing_benefit_occupiers_total(benunit, period):
     # boarder or lodger is one of the persons who occupy the claimant's
     # dwelling as their home (13D(12)) and counts in the claimant's size
     # criteria, while the carer's own claim leaves them out.
-    placed = person("is_child_or_young_person_placed_with_family", period)
+    placed = person("is_placed_child_or_young_person_for_housing_benefit", period)
 
     # A non-dependant shared by joint tenants counts in each one's size
     # criteria (LHA Guidance Manual para 2.110); one who lives with one joint

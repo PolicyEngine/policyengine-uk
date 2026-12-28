@@ -15,12 +15,17 @@ Scotland's working-age Council Tax Reduction route pays (SSI 2021/249 regs 13,
 Universal Credit child element) above the £10,680.80 applicable amount.
 
 The Scottish lone parent receives Best Start Grant's Early Learning Payment
-and 52 weeks of Best Start Foods from the model's 2024-25 coverage. The
+(£294.70 in 2023) and, from the model's 2024-25 coverage, 52 weeks of Best
+Start Foods. The
 Scottish pensioner qualifies for Winter Heating Payment through Pension
 Credit. These additions use their full rates under baseline and council tax
 abolition. The uprating and combined reforms scale them by 1.15 and 1.04,
 respectively. The 2028 rates use the model's annual benefit CPI projections
 and round to the nearest 5p each year.
+
+The 2028 totals include the TV licence at £185.50, the forecast fee from April
+2027 (#3284). That is £5.50 more tax and £5.50 less net income than at £180 for
+every household but the Scottish pensioner, whose licence is free.
 
 The Welsh working family, the Scottish lone parent and the Scottish pensioner
 also receive the £100 Household Energy Payment in 2026 (default band D),
@@ -30,6 +35,12 @@ The reforms switch on gov.contrib.abolish_council_tax, the two
 gov.contrib.benefit_uprating rates, and a flat basic income, which the
 uprating leaves out. The test compares with exact equality, because the
 totals add the same float32 terms in the same order.
+
+From policyengine-core 3.49.27, core adds the float32 terms of an ADD or
+annual total in a float64 running total and rounds once to float32. That
+moved 38 of these values, in 31 of the reform, year and household entries,
+by one or two units in float32's last place, so EXPECTED holds the values
+computed with core 3.50.2.
 """
 
 import pytest
@@ -216,7 +227,7 @@ def situation(year):
 # household_net_income), from commit 46a60678, except as the docstring says.
 EXPECTED = {
     ("baseline", 2023, "single_renter_london"): (
-        5636.60498046875,
+        5636.6044921875,
         201.0,
         19564.39453125,
     ),
@@ -228,11 +239,11 @@ EXPECTED = {
     ("baseline", 2023, "pensioner_couple"): (2259.0, 22177.880859375, 19918.880859375),
     ("baseline", 2023, "scottish_lone_parent"): (
         1259.0,
-        14866.3603515625,
-        22607.359375,
+        15161.060546875,
+        22902.060546875,
     ),
     ("baseline", 2023, "welsh_working_family"): (
-        14074.208984375,
+        14074.2099609375,
         6699.0,
         55624.7890625,
     ),
@@ -250,7 +261,7 @@ EXPECTED = {
         14021.2587890625,
     ),
     ("baseline", 2023, "large_family_yorkshire"): (
-        5064.60498046875,
+        5064.6044921875,
         19482.12109375,
         38417.515625,
     ),
@@ -267,7 +278,7 @@ EXPECTED = {
     ("baseline", 2025, "single_renter_london"): (5154.9033203125, 0.0, 19845.09765625),
     ("baseline", 2025, "couple_two_children_uc"): (
         2842.903076171875,
-        18652.060546875,
+        18652.0625,
         33809.16015625,
     ),
     ("baseline", 2025, "pensioner_couple"): (2274.5, 22106.400390625, 19831.900390625),
@@ -278,13 +289,13 @@ EXPECTED = {
     ),
     ("baseline", 2025, "welsh_working_family"): (
         12575.306640625,
-        8074.599609375,
+        8074.60009765625,
         58499.296875,
     ),
     ("baseline", 2025, "northern_ireland_owner"): (7466.703125, 0.0, 45533.296875),
     ("baseline", 2025, "high_earner_south_east"): (
         69039.1015625,
-        2251.599609375,
+        2251.60009765625,
         93212.4921875,
     ),
     ("baseline", 2025, "unemployed_contributory_jsa"): (1474.5, 3000.0, 1525.5),
@@ -350,49 +361,49 @@ EXPECTED = {
         100.0,
         103306.3984375,
     ),
-    ("baseline", 2028, "single_renter_london"): (5160.4033203125, 0.0, 19839.59765625),
+    ("baseline", 2028, "single_renter_london"): (5165.9033203125, 0.0, 19834.09765625),
     ("baseline", 2028, "couple_two_children_uc"): (
-        2848.403076171875,
+        2853.903076171875,
         21507.8984375,
-        36659.49609375,
+        36653.99609375,
     ),
-    ("baseline", 2028, "pensioner_couple"): (2280.0, 22573.318359375, 20293.318359375),
+    ("baseline", 2028, "pensioner_couple"): (2285.5, 22573.318359375, 20287.818359375),
     ("baseline", 2028, "scottish_lone_parent"): (
-        1280.0,
+        1285.5,
         17525.07421875,
-        25245.07421875,
+        25239.57421875,
     ),
     ("baseline", 2028, "welsh_working_family"): (
-        12580.806640625,
+        12586.306640625,
         8973.591796875,
-        59392.7890625,
+        59387.2890625,
     ),
-    ("baseline", 2028, "northern_ireland_owner"): (7472.203125, 0.0, 45527.796875),
+    ("baseline", 2028, "northern_ireland_owner"): (7477.703125, 0.0, 45522.296875),
     ("baseline", 2028, "high_earner_south_east"): (
-        69294.6015625,
+        69300.1015625,
         2501.4619140625,
-        93206.8671875,
+        93201.3671875,
     ),
-    ("baseline", 2028, "unemployed_contributory_jsa"): (1480.0, 3000.0, 1520.0),
-    ("baseline", 2028, "esa_and_reported_benefits"): (1380.0, 8500.0, 19120.0),
+    ("baseline", 2028, "unemployed_contributory_jsa"): (1485.5, 3000.0, 1514.5),
+    ("baseline", 2028, "esa_and_reported_benefits"): (1385.5, 8500.0, 19114.5),
     ("baseline", 2028, "scottish_pensioner"): (
         1600.0,
         15817.9716796875,
         14217.9716796875,
     ),
     ("baseline", 2028, "large_family_yorkshire"): (
-        4628.4033203125,
+        4633.9033203125,
         31807.14453125,
-        51178.7421875,
+        51173.2421875,
     ),
     ("baseline", 2028, "east_of_england_mixed"): (
-        8408.4033203125,
+        8413.9033203125,
         11700.0,
-        41291.59765625,
+        41286.09765625,
     ),
-    ("baseline", 2028, "london_high_value_owner"): (80293.6015625, 0.0, 99706.3984375),
+    ("baseline", 2028, "london_high_value_owner"): (80299.1015625, 0.0, 99700.8984375),
     ("abolish_council_tax", 2023, "single_renter_london"): (
-        4136.60498046875,
+        4136.6044921875,
         201.0,
         21064.39453125,
     ),
@@ -404,11 +415,11 @@ EXPECTED = {
     ("abolish_council_tax", 2023, "pensioner_couple"): (159.0, 20701.0, 20542.0),
     ("abolish_council_tax", 2023, "scottish_lone_parent"): (
         159.0,
-        14060.240234375,
-        22901.240234375,
+        14354.9404296875,
+        23195.94140625,
     ),
     ("abolish_council_tax", 2023, "welsh_working_family"): (
-        12274.208984375,
+        12274.2099609375,
         6699.0,
         57424.7890625,
     ),
@@ -438,7 +449,7 @@ EXPECTED = {
         14266.5615234375,
     ),
     ("abolish_council_tax", 2023, "large_family_yorkshire"): (
-        3564.60498046875,
+        3564.604736328125,
         19482.12109375,
         39917.515625,
     ),
@@ -458,8 +469,8 @@ EXPECTED = {
         21345.09765625,
     ),
     ("abolish_council_tax", 2025, "couple_two_children_uc"): (
-        1442.903076171875,
-        18652.060546875,
+        1442.9031982421875,
+        18652.0625,
         35209.16015625,
     ),
     ("abolish_council_tax", 2025, "pensioner_couple"): (174.5, 20200.0, 20025.5),
@@ -470,7 +481,7 @@ EXPECTED = {
     ),
     ("abolish_council_tax", 2025, "welsh_working_family"): (
         10775.306640625,
-        8074.599609375,
+        8074.60009765625,
         60299.296875,
     ),
     ("abolish_council_tax", 2025, "northern_ireland_owner"): (
@@ -480,7 +491,7 @@ EXPECTED = {
     ),
     ("abolish_council_tax", 2025, "high_earner_south_east"): (
         65839.1015625,
-        2251.599609375,
+        2251.60009765625,
         96412.4921875,
     ),
     ("abolish_council_tax", 2025, "unemployed_contributory_jsa"): (
@@ -499,7 +510,7 @@ EXPECTED = {
         13488.0263671875,
     ),
     ("abolish_council_tax", 2025, "large_family_yorkshire"): (
-        3122.903076171875,
+        3122.9033203125,
         21061.541015625,
         41938.63671875,
     ),
@@ -519,7 +530,7 @@ EXPECTED = {
         21439.59765625,
     ),
     ("abolish_council_tax", 2026, "couple_two_children_uc"): (
-        1448.403076171875,
+        1448.4031982421875,
         19863.220703125,
         36414.81640625,
     ),
@@ -560,7 +571,7 @@ EXPECTED = {
         13862.916015625,
     ),
     ("abolish_council_tax", 2026, "large_family_yorkshire"): (
-        3128.403076171875,
+        3128.4033203125,
         29562.759765625,
         50434.35546875,
     ),
@@ -575,49 +586,49 @@ EXPECTED = {
         107106.3984375,
     ),
     ("abolish_council_tax", 2028, "single_renter_london"): (
-        3660.403076171875,
+        3665.903076171875,
         0.0,
-        21339.59765625,
+        21334.09765625,
     ),
     ("abolish_council_tax", 2028, "couple_two_children_uc"): (
-        1448.403076171875,
+        1453.9031982421875,
         21507.8984375,
-        38059.49609375,
+        38053.99609375,
     ),
     ("abolish_council_tax", 2028, "pensioner_couple"): (
-        180.0,
+        185.5,
         20473.318359375,
-        20293.318359375,
+        20287.818359375,
     ),
     ("abolish_council_tax", 2028, "scottish_lone_parent"): (
-        180.0,
+        185.5,
         16459.6328125,
-        25279.6328125,
+        25274.1328125,
     ),
     ("abolish_council_tax", 2028, "welsh_working_family"): (
-        10780.806640625,
+        10786.306640625,
         8973.591796875,
-        61192.7890625,
+        61187.2890625,
     ),
     ("abolish_council_tax", 2028, "northern_ireland_owner"): (
-        7472.203125,
+        7477.703125,
         0.0,
-        45527.796875,
+        45522.296875,
     ),
     ("abolish_council_tax", 2028, "high_earner_south_east"): (
-        66094.6015625,
+        66100.1015625,
         2501.4619140625,
-        96406.8671875,
+        96401.3671875,
     ),
     ("abolish_council_tax", 2028, "unemployed_contributory_jsa"): (
-        180.0,
+        185.5,
         3000.0,
-        2820.0,
+        2814.5,
     ),
     ("abolish_council_tax", 2028, "esa_and_reported_benefits"): (
-        180.0,
+        185.5,
         8500.0,
-        20320.0,
+        20314.5,
     ),
     ("abolish_council_tax", 2028, "scottish_pensioner"): (
         0.0,
@@ -625,24 +636,24 @@ EXPECTED = {
         14217.9716796875,
     ),
     ("abolish_council_tax", 2028, "large_family_yorkshire"): (
-        3128.403076171875,
+        3133.9033203125,
         31807.14453125,
-        52678.7421875,
+        52673.2421875,
     ),
     ("abolish_council_tax", 2028, "east_of_england_mixed"): (
-        6408.4033203125,
+        6413.9033203125,
         11700.0,
-        43291.59765625,
+        43286.09765625,
     ),
     ("abolish_council_tax", 2028, "london_high_value_owner"): (
-        72993.6015625,
+        72999.1015625,
         0.0,
-        107006.3984375,
+        107000.8984375,
     ),
     ("uprating", 2023, "single_renter_london"): (
-        5636.60498046875,
+        5636.6044921875,
         231.14999389648438,
-        19594.544921875,
+        19594.546875,
     ),
     ("uprating", 2023, "couple_two_children_uc"): (
         3044.604736328125,
@@ -652,11 +663,11 @@ EXPECTED = {
     ("uprating", 2023, "pensioner_couple"): (2259.0, 23504.5625, 21245.5625),
     ("uprating", 2023, "scottish_lone_parent"): (
         1259.0,
-        17096.314453125,
-        24837.314453125,
+        17435.21875,
+        25176.21875,
     ),
     ("uprating", 2023, "welsh_working_family"): (
-        14074.208984375,
+        14074.2099609375,
         7703.85009765625,
         56629.640625,
     ),
@@ -682,7 +693,7 @@ EXPECTED = {
         15114.447265625,
     ),
     ("uprating", 2023, "large_family_yorkshire"): (
-        5064.60498046875,
+        5064.6044921875,
         22404.439453125,
         41339.83203125,
     ),
@@ -716,7 +727,7 @@ EXPECTED = {
     ("uprating", 2025, "northern_ireland_owner"): (7466.703125, 0.0, 45533.296875),
     ("uprating", 2025, "high_earner_south_east"): (
         69039.1015625,
-        2589.339599609375,
+        2589.340087890625,
         93550.2421875,
     ),
     ("uprating", 2025, "unemployed_contributory_jsa"): (1474.5, 3450.0, 1975.5),
@@ -786,49 +797,45 @@ EXPECTED = {
         115.0,
         103321.3984375,
     ),
-    ("uprating", 2028, "single_renter_london"): (5160.4033203125, 0.0, 19839.59765625),
+    ("uprating", 2028, "single_renter_london"): (5165.9033203125, 0.0, 19834.09765625),
     ("uprating", 2028, "couple_two_children_uc"): (
-        2848.403076171875,
+        2853.903076171875,
         24734.08203125,
-        39885.6796875,
+        39880.1796875,
     ),
-    ("uprating", 2028, "pensioner_couple"): (2280.0, 23959.31640625, 21679.31640625),
-    ("uprating", 2028, "scottish_lone_parent"): (
-        1280.0,
-        20153.8359375,
-        27873.8359375,
-    ),
+    ("uprating", 2028, "pensioner_couple"): (2285.5, 23959.31640625, 21673.81640625),
+    ("uprating", 2028, "scottish_lone_parent"): (1285.5, 20153.8359375, 27868.3359375),
     ("uprating", 2028, "welsh_working_family"): (
-        12580.806640625,
+        12586.306640625,
         10319.630859375,
-        60738.828125,
+        60733.328125,
     ),
-    ("uprating", 2028, "northern_ireland_owner"): (7472.203125, 0.0, 45527.796875),
+    ("uprating", 2028, "northern_ireland_owner"): (7477.703125, 0.0, 45522.296875),
     ("uprating", 2028, "high_earner_south_east"): (
-        69294.6015625,
+        69300.1015625,
         2876.68115234375,
-        93582.0859375,
+        93576.5859375,
     ),
-    ("uprating", 2028, "unemployed_contributory_jsa"): (1480.0, 3450.0, 1970.0),
-    ("uprating", 2028, "esa_and_reported_benefits"): (1380.0, 9775.0, 20395.0),
+    ("uprating", 2028, "unemployed_contributory_jsa"): (1485.5, 3450.0, 1964.5),
+    ("uprating", 2028, "esa_and_reported_benefits"): (1385.5, 9775.0, 20389.5),
     ("uprating", 2028, "scottish_pensioner"): (
         1600.0,
         16940.66796875,
         15340.66796875,
     ),
     ("uprating", 2028, "large_family_yorkshire"): (
-        4628.4033203125,
+        4633.9033203125,
         36578.21484375,
-        55949.8125,
+        55944.3125,
     ),
     ("uprating", 2028, "east_of_england_mixed"): (
-        8408.4033203125,
+        8413.9033203125,
         12405.0,
-        41996.59765625,
+        41991.09765625,
     ),
-    ("uprating", 2028, "london_high_value_owner"): (80293.6015625, 0.0, 99706.3984375),
+    ("uprating", 2028, "london_high_value_owner"): (80299.1015625, 0.0, 99700.8984375),
     ("abolish_uprating_basic_income", 2023, "single_renter_london"): (
-        4136.60498046875,
+        4136.6044921875,
         2289.0400390625,
         23152.43359375,
     ),
@@ -844,11 +851,11 @@ EXPECTED = {
     ),
     ("abolish_uprating_basic_income", 2023, "scottish_lone_parent"): (
         159.0,
-        18782.650390625,
-        27623.650390625,
+        19089.138671875,
+        27930.138671875,
     ),
     ("abolish_uprating_basic_income", 2023, "welsh_working_family"): (
-        12274.208984375,
+        12274.2099609375,
         13206.9599609375,
         63932.75,
     ),
@@ -878,7 +885,7 @@ EXPECTED = {
         16042.2236328125,
     ),
     ("abolish_uprating_basic_income", 2023, "large_family_yorkshire"): (
-        3564.60498046875,
+        3564.604736328125,
         32741.40625,
         53176.80078125,
     ),
@@ -898,9 +905,9 @@ EXPECTED = {
         23425.09765625,
     ),
     ("abolish_uprating_basic_income", 2025, "couple_two_children_uc"): (
-        1442.903076171875,
-        27718.142578125,
-        44275.23828125,
+        1442.9031982421875,
+        27718.14453125,
+        44275.2421875,
     ),
     ("abolish_uprating_basic_income", 2025, "pensioner_couple"): (
         174.5,
@@ -909,8 +916,8 @@ EXPECTED = {
     ),
     ("abolish_uprating_basic_income", 2025, "scottish_lone_parent"): (
         174.5,
-        19390.798828125,
-        28216.298828125,
+        19390.80078125,
+        28216.30078125,
     ),
     ("abolish_uprating_basic_income", 2025, "welsh_working_family"): (
         10775.306640625,
@@ -943,9 +950,9 @@ EXPECTED = {
         15232.546875,
     ),
     ("abolish_uprating_basic_income", 2025, "large_family_yorkshire"): (
-        3122.903076171875,
-        34384.0,
-        55261.09765625,
+        3122.9033203125,
+        34384.00390625,
+        55261.1015625,
     ),
     ("abolish_uprating_basic_income", 2025, "east_of_england_mixed"): (
         6402.9033203125,
@@ -963,7 +970,7 @@ EXPECTED = {
         23523.59765625,
     ),
     ("abolish_uprating_basic_income", 2026, "couple_two_children_uc"): (
-        1448.403076171875,
+        1448.4031982421875,
         28977.75,
         45529.34765625,
     ),
@@ -1008,7 +1015,7 @@ EXPECTED = {
         15622.4326171875,
     ),
     ("abolish_uprating_basic_income", 2026, "large_family_yorkshire"): (
-        3128.403076171875,
+        3128.4033203125,
         43225.26953125,
         64096.86328125,
     ),
@@ -1023,49 +1030,49 @@ EXPECTED = {
         109190.3984375,
     ),
     ("abolish_uprating_basic_income", 2028, "single_renter_london"): (
-        3660.403076171875,
+        3665.903076171875,
         2080.0,
-        23419.59765625,
+        23414.09765625,
     ),
     ("abolish_uprating_basic_income", 2028, "couple_two_children_uc"): (
-        1448.403076171875,
+        1453.9031982421875,
         30688.21484375,
-        47239.8125,
+        47234.3125,
     ),
     ("abolish_uprating_basic_income", 2028, "pensioner_couple"): (
-        180.0,
+        185.5,
         24052.251953125,
-        23872.251953125,
+        23866.751953125,
     ),
     ("abolish_uprating_basic_income", 2028, "scottish_lone_parent"): (
-        180.0,
+        185.5,
         21278.01953125,
-        30098.01953125,
+        30092.51953125,
     ),
     ("abolish_uprating_basic_income", 2028, "welsh_working_family"): (
-        10780.806640625,
+        10786.306640625,
         15572.53515625,
-        67791.7265625,
+        67786.2265625,
     ),
     ("abolish_uprating_basic_income", 2028, "northern_ireland_owner"): (
-        7472.203125,
+        7477.703125,
         4160.0,
-        49687.796875,
+        49682.296875,
     ),
     ("abolish_uprating_basic_income", 2028, "high_earner_south_east"): (
-        66094.6015625,
+        66100.1015625,
         8841.5205078125,
-        102746.9140625,
+        102741.4140625,
     ),
     ("abolish_uprating_basic_income", 2028, "unemployed_contributory_jsa"): (
-        180.0,
+        185.5,
         5200.0,
-        5020.0,
+        5014.5,
     ),
     ("abolish_uprating_basic_income", 2028, "esa_and_reported_benefits"): (
-        180.0,
+        185.5,
         13000.0,
-        24820.0,
+        24814.5,
     ),
     ("abolish_uprating_basic_income", 2028, "scottish_pensioner"): (
         0.0,
@@ -1073,19 +1080,19 @@ EXPECTED = {
         15991.6904296875,
     ),
     ("abolish_uprating_basic_income", 2028, "large_family_yorkshire"): (
-        3128.403076171875,
+        3133.9033203125,
         45559.4296875,
-        66431.0234375,
+        66425.5234375,
     ),
     ("abolish_uprating_basic_income", 2028, "east_of_england_mixed"): (
-        6408.4033203125,
+        6413.9033203125,
         15593.0,
-        47184.59765625,
+        47179.09765625,
     ),
     ("abolish_uprating_basic_income", 2028, "london_high_value_owner"): (
-        72993.6015625,
+        72999.1015625,
         2080.0,
-        109086.3984375,
+        109080.8984375,
     ),
 }
 
