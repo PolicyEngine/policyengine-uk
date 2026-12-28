@@ -42,10 +42,14 @@ class domestic_rates_less_reliefs(Variable):
         if period.start.year < 2007:
             return gross
         # A presumed adult child can instead be an earning partner. Keep
-        # the original charge until the family roles are known.
+        # the original charge until the family roles are known. The role of a
+        # qualifying young person, such as somebody of 18 still at school, is
+        # clear: Universal Credit pays their parent for them.
         person = household.members
         roles = person("is_claimant_or_partner", period)
-        adult = person("is_hbai_adult", period)
+        adult = person("is_hbai_adult", period) & ~person(
+            "is_child_or_qualifying_young_person_for_universal_credit", period
+        )
         if is_supplied_input(person, "is_claimant_or_partner", period, roles):
             ambiguous = household.any(adult & ~person.benunit.any(roles))
         else:

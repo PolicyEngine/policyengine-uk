@@ -7,9 +7,11 @@ from policyengine_uk.variables.gov.local_authorities.council_tax_reduction.confi
     is_scotland_scheme,
     is_wales_scheme,
 )
+from policyengine_uk.variables.gov.local_authorities.council_tax_reduction.working_age.council_tax_reduction_working_age_earnings_disregard import (
+    working_age_counted_tax_credits,
+)
 from policyengine_uk.variables.gov.local_authorities.council_tax_reduction.working_age._applicant import (
     working_age_applicant_or_partner,
-    working_age_counted_tax_credits,
 )
 from policyengine_uk.variables.household.income._householder_rent import (
     householder_rent_facts_known,
@@ -78,9 +80,7 @@ class council_tax_reduction_working_age_applicable_income(Variable):
         "1978 section 6(c) singular/plural default, applied to this "
         "instrument by section 23(1) unless a contrary intention appears; "
         "paragraph 20 gives no exclusive-credit priority. "
-        "Charges "
-        "never reduce other income. The separate Welsh Working Tax Credit "
-        "disregard remains unmodelled (#2932). From April 2022 Scotland deducts them from the "
+        "Charges never reduce other income. From April 2022 Scotland deducts them from the "
         "total of earned and unearned income, with or without Universal "
         "Credit (SSI 2021/249 regs 38(2) and 42(2)). The model applies that "
         "rule to earlier Scottish claims too, although SSI 2012/303 reg "
@@ -139,15 +139,12 @@ class council_tax_reduction_working_age_applicable_income(Variable):
         earnings_after_deductions = max_(
             0, earnings - disregard - where(wales_without_uc, childcare, 0)
         )
-        # Use the same credit amount as unearned income, including both
-        # received credits. #2932 will supply the separate WTC disregard in
-        # that shared calculation, rather than deducting disregarded credit
-        # again here.
+        # Only credits left after the Working Tax Credit disregard can meet charges.
         childcare_from_tax_credits = where(
             wales_without_uc,
             min_(
                 max_(0, childcare - max_(0, earnings - disregard)),
-                max_(0, working_age_counted_tax_credits(benunit, period)),
+                max_(0, working_age_counted_tax_credits(benunit, period, parameters)),
             ),
             0,
         )

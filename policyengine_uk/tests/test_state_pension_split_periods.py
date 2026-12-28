@@ -49,6 +49,16 @@ def test_split_for_twelve_months_from_january(raise_basic_rate):
     )
 
 
+def test_overlapping_periods_keep_each_pensioners_own_amount():
+    # SSCBA 1992 s 44(3). Both basic shares are zero, leaving the full
+    # £160 and £150 per week as additional pension for 52 weeks.
+    data = household(pensioner("month:2024-01:24", 160), pensioner("2024-01", 150))
+    sim = Simulation(situation=data)
+    np.testing.assert_array_equal(
+        sim.calculate("additional_state_pension", 2024), [8320, 7800]
+    )
+
+
 def test_january_split_takes_precedence_over_twenty_four_months():
     # Core's set_input_dispatch_by_period keeps the January input for 2024.
     # The second person's £160 a week is all additional pension under
