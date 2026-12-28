@@ -53,7 +53,7 @@ class YearSim:
             }
         )
 
-    def calculate(self, variable, period, map_to=None, unweighted=True):
+    def calculate(self, variable, period, map_to=None, use_weights=False):
         if variable == "household_weight":
             return np.ones(N)
         return np.full(N, self.balance[int(period)] / N)
@@ -187,10 +187,10 @@ class TargetSim(YearSim):
             entity=SimpleNamespace(key="household")
         )
 
-    def calculate(self, variable, period, map_to=None, unweighted=True):
+    def calculate(self, variable, period, map_to=None, use_weights=False):
         if variable == "universal_credit":
             return np.full(N, self.target[int(period)] / N)
-        return super().calculate(variable, period, map_to, unweighted)
+        return super().calculate(variable, period, map_to, use_weights)
 
 
 def test_responsiveness_is_recorded_per_year():
@@ -538,7 +538,7 @@ class StubSim:
             parameters=SimpleNamespace(),
         )
 
-    def calculate(self, variable, period, map_to=None, unweighted=True):
+    def calculate(self, variable, period, map_to=None, use_weights=False):
         if variable.endswith("_weight"):
             return np.ones(self.n)
         if variable == "household_id":
@@ -732,7 +732,7 @@ class ArraySim:
             variables={v: SimpleNamespace(entity=entity) for v in names}
         )
 
-    def calculate(self, variable, period, map_to=None, unweighted=True):
+    def calculate(self, variable, period, map_to=None, use_weights=False):
         if variable.endswith("_weight"):
             return np.ones(self.n)
         if variable == "gov_balance" and variable not in self.values:
@@ -932,7 +932,7 @@ class HbaiSim:
         }
         self.tax_benefit_system = SimpleNamespace(variables=self.values)
 
-    def calculate(self, variable, period, map_to=None, unweighted=True):
+    def calculate(self, variable, period, map_to=None, use_weights=False):
         return self.values.get(variable, np.zeros(2))
 
 

@@ -61,7 +61,7 @@ class FakeSim:
             }
         )
 
-    def calculate(self, variable, period, unweighted=True, map_to=None):
+    def calculate(self, variable, period, use_weights=False, map_to=None):
         key = (variable, str(period))
         if key in self.inputs:
             return self.inputs[key]

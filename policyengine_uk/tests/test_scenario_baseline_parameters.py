@@ -198,7 +198,7 @@ def test_before_load_spending_scenario_constructs_on_the_dataset():
     year = 2026
     parameters = sim.tax_benefit_system.parameters
     budget_change = 150 - parameters.baseline.gov.dfe.education_spending(year)
-    weights = np.asarray(sim.calculate("household_weight", year, unweighted=True))
+    weights = np.asarray(sim.calculate("household_weight", year, use_weights=False))
     reformed = np.asarray(sim.calculate("dfe_education_spending", year))
     # As for the reform above, take the values alone and weight them below.
     baseline = np.asarray(sim.baseline.calculate("dfe_education_spending", year))

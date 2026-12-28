@@ -148,7 +148,7 @@ class Recorder:
 def array(sim, variable: str, period, map_to: Optional[str] = None) -> np.ndarray:
     """A variable's raw values, without survey weights."""
     try:
-        result = sim.calculate(variable, period, map_to=map_to, unweighted=True)
+        result = sim.calculate(variable, period, map_to=map_to, use_weights=False)
     except TypeError:
         result = sim.calculate(variable, period, map_to=map_to)
     return np.asarray(getattr(result, "values", result))
