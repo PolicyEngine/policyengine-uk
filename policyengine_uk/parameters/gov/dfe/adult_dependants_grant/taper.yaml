@@ -1,0 +1,45 @@
+description: Reductions to Adult Dependants' Grant for eligible care leavers in England.
+disregard:
+  description: Student Finance England ignores this much combined dependant and partner income when assessing Adult Dependants' Grant for a care leaver.
+  metadata:
+    label: Dependant income disregard for Adult Dependants' Grant
+    period: year
+    unit: currency-GBP
+    reference:
+      - title: Education (Student Support) Regulations 2011, regulation 47
+        href: https://www.legislation.gov.uk/uksi/2011/1986/regulation/47/2026-08-01
+  values:
+    2025-01-01: 8746
+rate:
+  description: Student Finance England deducts this share of excess dependant and partner income when assessing Adult Dependants' Grant for a care leaver.
+  metadata:
+    label: Dependant income taper rate for Adult Dependants' Grant
+    period: year
+    unit: /1
+    reference:
+      - title: Education (Student Support) Regulations 2011, regulation 47
+        href: https://www.legislation.gov.uk/uksi/2011/1986/regulation/47/2026-08-01
+  values:
+    2025-01-01: 0.5
+threshold:
+  description: Student Finance England applies a contribution above this household income when assessing Adult Dependants' Grant for a care leaver.
+  metadata:
+    label: Household contribution threshold for Adult Dependants' Grant
+    period: year
+    unit: currency-GBP
+    reference:
+      - title: Education (Student Support) Regulations 2011, schedule 4
+        href: https://www.legislation.gov.uk/uksi/2011/1986/schedule/4/2026-08-01
+  values:
+    2025-01-01: 39796
+step:
+  description: Student Finance England deducts one pound for each complete step of excess household income of this size when assessing Adult Dependants' Grant for a care leaver.
+  metadata:
+    label: Household contribution step for Adult Dependants' Grant
+    period: year
+    unit: currency-GBP
+    reference:
+      - title: Education (Student Support) Regulations 2011, schedule 4
+        href: https://www.legislation.gov.uk/uksi/2011/1986/schedule/4/2026-08-01
+  values:
+    2025-01-01: 8.73

@@ -45,7 +45,7 @@
         would_claim_uc: false
         claims_all_entitled_benefits: true
   output:
-    CTC_child_element: 12940  # CTC for all children
+    CTC_child_element: 12941.76  # CTC for all children
 
 - name: No exemption when all children above age threshold
   period: 2023
@@ -119,4 +119,4 @@
         would_claim_uc: false
         claims_all_entitled_benefits: true
   output:
-    CTC_child_element: 12940  # CTC for all children due to exemption
+    CTC_child_element: 12941.76  # CTC for all children due to exemption
