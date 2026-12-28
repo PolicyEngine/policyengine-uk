@@ -293,7 +293,9 @@ def reference_terms(c, f, year, eligible):
             and school
         )
         targeted = (
-            f["targeted"]
+            # A child in care qualifies whatever the family's income (SI 2014/2147
+            # reg 1(2)), in England.
+            (f["targeted"] or (f["england"] and c["looked_after"]))
             and bool(
                 calendar_scale(p.targeted_childcare_entitlement.age_eligibility, start)
             )
