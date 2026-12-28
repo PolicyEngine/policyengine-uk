@@ -52,6 +52,7 @@ class firm_exchequer_support_received(Variable):
         "firm_ni_beef_carbon_reduction_receipt",
         "firm_ni_farm_sustainability_payment_receipt",
         "firm_ni_farming_with_nature_receipt",
+        "firm_ni_farming_with_nature_transition_receipt",
         "firm_ni_forest_expansion_receipt",
         "firm_ni_fruit_vegetable_aid_receipt",
         "firm_ni_non_domestic_rhi_receipt",

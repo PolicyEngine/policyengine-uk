@@ -1,0 +1,153 @@
+# Farming with Nature Transition Scheme, by scheme year. 2025-26: SR 2025/101
+# rates, cap £9,500. 2026-27: SR 2026/105 rates, cap £20,000. Ended 31 March 2027.
+- name: Case 1, no quantities give 0.
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    firm_ni_fwn_transition_new_hedgerow_metres: [0]
+  output:
+    firm_ni_farming_with_nature_transition_receipt: [0]
+
+- name: Case 2, 2025-26, each action and item in the 2025 rules, below the cap.
+  period: 2025
+  absolute_error_margin: 0.01
+  input:
+    firm_ni_fwn_transition_new_hedgerow_metres: [100]
+    firm_ni_fwn_transition_riparian_strip_2m_metres: [100]
+    firm_ni_fwn_transition_riparian_strip_7m_metres: [100]
+    firm_ni_fwn_transition_winter_stubble_hectares: [2]
+    firm_ni_fwn_transition_farmland_tree_planting_hectares: [0.5]
+    firm_ni_fwn_transition_winter_cover_crop_hectares: [2]
+    firm_ni_fwn_transition_protective_fencing_metres: [100]
+    firm_ni_fwn_transition_gates: [1]
+    firm_ni_fwn_transition_troughs: [1]
+    firm_ni_fwn_transition_pasture_pumps: [1]
+  output:
+    # 100 x 6.49 = 649; 100 x 1.41 = 141; 100 x 4.93 = 493; 2 x 93 = 186;
+    # 0.5 x 6,756 = 3,378; 2 x 225 = 450; 100 x 6.52 = 652; 310.29; 169.70;
+    # 239.06. Sum: 6,668.05.
+    firm_ni_farming_with_nature_transition_receipt: [6_668.05]
+    firm_exchequer_support_received: [6_668.05]
+
+- name: Case 3, 2025-26, just below and above the £9,500 cap.
+  period: 2025
+  absolute_error_margin: 0.01
+  input:
+    firm_ni_fwn_transition_new_hedgerow_metres: [1_463, 1_464]
+  output:
+    # 1,463 x 6.49 = 9,494.87; 1,464 x 6.49 = 9,501.36, capped at 9,500.
+    firm_ni_farming_with_nature_transition_receipt: [9_494.87, 9_500]
+
+- name: Case 4, 2025-26, the eight actions added in 2026 pay nothing.
+  period: 2025
+  absolute_error_margin: 0.01
+  input:
+    firm_ni_fwn_transition_flower_rich_grass_margin_hectares: [10]
+    firm_ni_fwn_transition_grass_margin_hectares: [10]
+    firm_ni_fwn_transition_unharvested_cereal_margin_hectares: [10]
+    firm_ni_fwn_transition_enhanced_herbal_ley_hectares: [10]
+    firm_ni_fwn_transition_herbal_ley_hectares: [10]
+    firm_ni_fwn_transition_tree_planting_management_hectares: [10]
+    firm_ni_fwn_transition_riparian_strip_7m_management_metres: [10]
+    firm_ni_fwn_transition_hedgerow_management_metres: [10]
+  output:
+    firm_ni_farming_with_nature_transition_receipt: [0]
+
+- name: Case 5, 2026-27, the per-hectare rates.
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    firm_ni_fwn_transition_flower_rich_grass_margin_hectares: [1]
+    firm_ni_fwn_transition_grass_margin_hectares: [1]
+    firm_ni_fwn_transition_unharvested_cereal_margin_hectares: [1]
+    firm_ni_fwn_transition_enhanced_herbal_ley_hectares: [1]
+    firm_ni_fwn_transition_herbal_ley_hectares: [1]
+    firm_ni_fwn_transition_farmland_tree_planting_hectares: [1]
+    firm_ni_fwn_transition_tree_planting_management_hectares: [1]
+    firm_ni_fwn_transition_winter_cover_crop_hectares: [1]
+    firm_ni_fwn_transition_winter_stubble_hectares: [1]
+  output:
+    # 1,422 + 1,308 + 1,170 + 521 + 467 + 6,756 + 112 + 226 + 99 = 12,081.
+    firm_ni_farming_with_nature_transition_receipt: [12_081]
+
+- name: Case 6, 2026-27, the per-metre rates and the items.
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    firm_ni_fwn_transition_riparian_strip_2m_metres: [100]
+    firm_ni_fwn_transition_riparian_strip_7m_metres: [100]
+    firm_ni_fwn_transition_riparian_strip_7m_management_metres: [100]
+    firm_ni_fwn_transition_hedgerow_management_metres: [100]
+    firm_ni_fwn_transition_new_hedgerow_metres: [100]
+    firm_ni_fwn_transition_protective_fencing_metres: [100]
+    firm_ni_fwn_transition_gates: [2]
+    firm_ni_fwn_transition_troughs: [2]
+    firm_ni_fwn_transition_pasture_pumps: [2]
+  output:
+    # 141 + 493 + 4 + 96 + 649 + 652 = 2,035;
+    # 2 x (310.29 + 169.70 + 239.06) = 1,438.10. Sum: 3,473.10.
+    firm_ni_farming_with_nature_transition_receipt: [3_473.10]
+
+- name: Case 7, 2026-27, just below and above the £20,000 cap.
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    firm_ni_fwn_transition_new_hedgerow_metres: [3_081, 3_082]
+  output:
+    # 3,081 x 6.49 = 19,995.69; 3,082 x 6.49 = 20,002.18, capped at 20,000.
+    firm_ni_farming_with_nature_transition_receipt: [19_995.69, 20_000]
+    firm_support_received: [19_995.69, 20_000]
+
+- name: Case 8, 2027-28, the scheme has ended, so every action and item pays 0.
+  period: 2027
+  absolute_error_margin: 0.01
+  input:
+    firm_ni_fwn_transition_flower_rich_grass_margin_hectares: [10]
+    firm_ni_fwn_transition_grass_margin_hectares: [10]
+    firm_ni_fwn_transition_unharvested_cereal_margin_hectares: [10]
+    firm_ni_fwn_transition_enhanced_herbal_ley_hectares: [10]
+    firm_ni_fwn_transition_herbal_ley_hectares: [10]
+    firm_ni_fwn_transition_farmland_tree_planting_hectares: [10]
+    firm_ni_fwn_transition_tree_planting_management_hectares: [10]
+    firm_ni_fwn_transition_winter_cover_crop_hectares: [10]
+    firm_ni_fwn_transition_winter_stubble_hectares: [10]
+    firm_ni_fwn_transition_riparian_strip_2m_metres: [10]
+    firm_ni_fwn_transition_riparian_strip_7m_metres: [10]
+    firm_ni_fwn_transition_riparian_strip_7m_management_metres: [10]
+    firm_ni_fwn_transition_hedgerow_management_metres: [10]
+    firm_ni_fwn_transition_new_hedgerow_metres: [10]
+    firm_ni_fwn_transition_protective_fencing_metres: [10]
+    firm_ni_fwn_transition_gates: [10]
+    firm_ni_fwn_transition_troughs: [10]
+    firm_ni_fwn_transition_pasture_pumps: [10]
+  output:
+    firm_ni_farming_with_nature_transition_receipt: [0]
+
+- name: Case 9, 2024-25, before the scheme.
+  period: 2024
+  absolute_error_margin: 0.01
+  input:
+    firm_ni_fwn_transition_new_hedgerow_metres: [100]
+  output:
+    firm_ni_farming_with_nature_transition_receipt: [0]
+
+- name: Case 10, a negative quantity counts as 0.
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    firm_ni_fwn_transition_new_hedgerow_metres: [-100]
+    firm_ni_fwn_transition_winter_stubble_hectares: [1]
+  output:
+    # 0 + 1 x 99 = 99.
+    firm_ni_farming_with_nature_transition_receipt: [99]
+
+- name: Case 11, the other strands are supplied and add up beside it once.
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    firm_ni_fwn_transition_winter_stubble_hectares: [10]
+    firm_ni_farming_with_nature_receipt: [500]
+  output:
+    # 10 x 99 = 990; 990 + 500 = 1,490.
+    firm_ni_farming_with_nature_transition_receipt: [990]
+    firm_exchequer_support_received: [1_490]
