@@ -830,6 +830,46 @@ finding = "ids.get_array(when, branch)"
 reason = "Shared helper. It reads who is in a later year, to line them up with the people of the first."
 
 [[include.exception]]
+rule = "core.formulas.branches"
+path = "policyengine_uk/variables/gov/dwp/pension_credit/pension_credit_income.py"
+function = "capital_after_class_3_exclusion"
+finding = "simulation.branch_name"
+reason = "It finds a name that no branch has. It works out the family's Pension Credit again without its Class 3 contributions, to see whether they alone ended the award."
+until = "Core has a public call that works out a variable again with another input changed"
+
+[[include.exception]]
+rule = "core.formulas.branches"
+path = "policyengine_uk/variables/gov/dwp/pension_credit/pension_credit_income.py"
+function = "capital_after_class_3_exclusion"
+finding = "simulation.branches"
+reason = "It finds a name that no branch has. It works out the family's Pension Credit again without its Class 3 contributions, to see whether they alone ended the award."
+until = "Core has a public call that works out a variable again with another input changed"
+
+[[include.exception]]
+rule = "core.formulas.branches"
+path = "policyengine_uk/variables/gov/dwp/pension_credit/pension_credit_income.py"
+function = "capital_after_class_3_exclusion"
+finding = "simulation.get_branch(name)"
+reason = "It works out the family's Pension Credit again without its Class 3 contributions, to see whether they alone ended the award."
+until = "Core has a public call that works out a variable again with another input changed"
+
+[[include.exception]]
+rule = "core.formulas.stores-values"
+path = "policyengine_uk/variables/gov/dwp/pension_credit/pension_credit_income.py"
+function = "capital_after_class_3_exclusion"
+finding = "branch.set_input('national_insurance', period, total)"
+reason = "It sets the amount in that branch only. It works out the family's Pension Credit again without its Class 3 contributions, to see whether they alone ended the award."
+until = "Core has a public call that works out a variable again with another input changed"
+
+[[include.exception]]
+rule = "core.formulas.stores-values"
+path = "policyengine_uk/variables/gov/dwp/pension_credit/pension_credit_income.py"
+function = "capital_after_class_3_exclusion"
+finding = "branch.set_input('ni_class_3', period, np.zeros_like(paid))"
+reason = "It sets the amount in that branch only. It works out the family's Pension Credit again without its Class 3 contributions, to see whether they alone ended the award."
+until = "Core has a public call that works out a variable again with another input changed"
+
+[[include.exception]]
 rule = "core.formulas.stored-values"
 path = "policyengine_uk/utils/statutory_parental_pay.py"
 function = "retain_leave_inputs"

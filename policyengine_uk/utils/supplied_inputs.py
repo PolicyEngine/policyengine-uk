@@ -138,6 +138,7 @@ SUPPLIED_INPUT_VARIABLES = frozenset(
         "maintenance_loan_sponsor_income",
         "miscellaneous_income_trading_allowance_deduction",
         "monthly_domestic_energy_consumption",
+        "national_insurance",
         "net_income",
         "new_state_pension",
         "ni_class_1_employee",
