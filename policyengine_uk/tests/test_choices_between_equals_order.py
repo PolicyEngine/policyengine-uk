@@ -477,3 +477,19 @@ def test_same_side_of_qualifying_week_cutoff_prefers_head(birth, amount):
         assert result["winter_fuel_payment"] == pytest.approx(
             {"first": 0, "second": amount}, abs=0.01
         )
+
+
+@pytest.mark.parametrize("children, limit", [(1, 20_107.24), (2, 28_914.48)])
+@pytest.mark.parametrize("offset", [-0.01, 0, 0.01])
+def test_equal_grant_assessments_at_exhaustion(children, limit, offset):
+    # Regs 45 and 47: £9,727 + 52 × £199.62 or £11,118 + 52 × £342.24.
+    assessment = {ASSESSMENT: limit + offset}
+    people = student_parents(30, "TERTIARY", 3, assessment, assessment)
+    people["child"]["childcare_expenses"] = 15_000
+    if children == 2:
+        people["other"] = {**people["child"], "age": 5}
+    for result in in_every_order(people, ["childcare_grant"]):
+        assert chosen(result, "childcare_grant") == (["second"] if offset < 0 else [])
+        assert sum(result["childcare_grant"].values()) == pytest.approx(
+            max(0, -offset), abs=0.01
+        )
