@@ -1,0 +1,12 @@
+description: Capital above this amount is disregarded for a former tax credit claimant with a Universal Credit transitional capital disregard.
+values:
+  2019-07-24: 16_000
+metadata:
+  label: Universal Credit transitional capital disregard threshold
+  period: year
+  unit: currency-GBP
+  reference:
+    - title: The Universal Credit (Transitional Provisions) Regulations 2014, regulation 51(1)
+      href: https://www.legislation.gov.uk/uksi/2014/1230/regulation/51
+    - title: The Universal Credit (Transitional Provisions) Regulations (Northern Ireland) 2016, regulation 52(1)
+      href: https://www.legislation.gov.uk/nisr/2016/226/regulation/52

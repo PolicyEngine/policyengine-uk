@@ -3,6 +3,7 @@ from policyengine_uk.utils.supplied_inputs import is_supplied_input
 from policyengine_uk.variables.household.consumption.rent._site_payment import (
     declared_not_rent_liable,
     has_owner_site_payment,
+    rent_liability,
 )
 from policyengine_uk.variables.household.income._householder_rent import (
     claim_share_of_direct_rent,
@@ -162,7 +163,7 @@ class housing_benefit_eligible(Variable):
         # award conditions. LHA_eligible only selects eligible rent.
         renting = benunit("benunit_is_renting", period)
         site_or_mooring = has_owner_site_payment(benunit, period)
-        payment_liable = benunit("benunit_is_rent_liable", period)
+        payment_liable, entered = rent_liability(benunit, period)
         pension_age_regulations = benunit(
             "housing_benefit_pension_age_regulations_apply", period
         )
@@ -182,11 +183,15 @@ class housing_benefit_eligible(Variable):
             person("is_claimant_or_partner", period)
             & (personal_liability | person("pays_rent_to_householder", period))
         )
-        # Family declarations take precedence over inferred liability.
+        # Family declarations take precedence over inferred liability. A family
+        # left out while another has one makes none (rent_liability).
         # An independently supplied claimant or partner tenancy can still
         # establish ordinary rental liability for the same period.
-        declared = is_supplied_input(
-            benunit, "benunit_is_rent_liable", period, payment_liable
+        declared = entered & is_supplied_input(
+            benunit,
+            "benunit_is_rent_liable",
+            period,
+            benunit("benunit_is_rent_liable", period),
         )
         inferred_liability = ((social | renting) & claimant_liable) | (
             site_or_mooring & payment_liable

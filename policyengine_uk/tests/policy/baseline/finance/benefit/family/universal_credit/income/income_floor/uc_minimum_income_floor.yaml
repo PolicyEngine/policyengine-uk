@@ -61,7 +61,7 @@
   input:
     age: 40
     gov.dwp.universal_credit.means_test.minimum_income_floor.self_employed_national_insurance: false
-    gov.hmrc.national_insurance.class_1.thresholds.upper_earnings_limit: 300
+    gov.hmrc.national_insurance.class_1.employee_scale[2].threshold: 300
   output:
     # £9.50 × 35 × 52 leaves £1,690 above the reformed annual limit of £15,600.
     uc_minimum_income_floor_gross: 17_290

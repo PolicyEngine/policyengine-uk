@@ -1,9 +1,15 @@
 from policyengine_uk.model_api import *
+from policyengine_uk.utils.contributed_rent import (
+    recorded_family_rent,
+    recorded_personal_rent,
+    rent_multiplier,
+)
 from policyengine_uk.utils.single_precision import exact_pence
 from policyengine_uk.variables.household.consumption.rent._site_payment import (
     has_owner_site_payment,
     liable_for_rent_or_site,
     owes_site_payment,
+    rent_liability,
 )
 from policyengine_uk.variables.household.consumption.rent.liable_for_share_of_household_rent import (
     shares_rent_with_head,
@@ -36,7 +42,7 @@ def site_payment_owed(benunit, period, direct):
     # Nobody rents an owned home, so its families never share the rent as joint
     # tenants. Their own amounts decide, including amounts of zero.
     amounts = exact_pence(max_(0, direct))
-    rent_liable = benunit("benunit_is_rent_liable", period)
+    rent_liable, _ = rent_liability(benunit, period)
     owes = (amounts > 0) & rent_liable & (site | (people > 0))
     in_home = household_total_over_families(benunit, 1, site) > 0
     people = where(
@@ -44,7 +50,9 @@ def site_payment_owed(benunit, period, direct):
     )
     total = household_total_over_families(benunit, amounts, owes)
     bill = benunit.household("rent", period)
-    one_bill = (bill > 0) & (np.rint(total) > np.rint(exact_pence(bill)))
+    # Parts entered to the nearest penny can pass the bill by half a penny each.
+    rounding = household_total_over_families(benunit, 1, owes) / 2
+    one_bill = (bill > 0) & (np.rint(total) > np.rint(exact_pence(bill)) + rounding)
     all_people = household_total_over_families(benunit, people, owes)
     share = bill * people / max_(1, all_people)
     return in_home, where(owes & one_bill, share, direct)
@@ -52,8 +60,8 @@ def site_payment_owed(benunit, period, direct):
 
 def _direct_rent(benunit, period, uc_listed=None):
     """Each family's rent beyond what its members pay the householder, and the
-    part of that lodging that the claim covers."""
-    gross = benunit("benunit_rent", period)
+    part of that lodging that the claim covers, both as recorded."""
+    gross = recorded_family_rent(benunit, period)
     lodging, covered = _lodging_rent(benunit, period, gross, uc_listed)
     # The head's family cannot add a member's payment to the head to
     # its own rent. Other families' independent bills stay separate.
@@ -190,7 +198,7 @@ def joint_tenant_outside_hb_family(person, period):
     return (
         liable_for_rent_or_site(person, period)
         & ~person("is_claimant_or_partner", period)
-        & ~person("is_child_or_young_person_for_legacy_benefits", period)
+        & ~person("is_child_or_young_person_for_housing_benefit", period)
     )
 
 
@@ -329,8 +337,8 @@ def direct_rent_weights(benunit, period, *, uc_listed=None):
         & (
             ~benunit.any(payer)
             | (
-                benunit("benunit_rent", period)
-                > benunit.sum(payer * person("personal_rent", period))
+                recorded_family_rent(benunit, period)
+                > benunit.sum(payer * recorded_personal_rent(person, period))
             )
             | (benunit("share_of_household_rent", period) > 0)
         )
@@ -390,7 +398,10 @@ def _lodging_rent(benunit, period, gross, uc_listed):
 
 
 def rent_after_householder_liability_test(benunit, period, *, uc_listed=None):
-    """Apply the claim's share to direct rent and add its eligible lodging."""
+    """Apply the claim's share to direct rent and add its eligible lodging.
+
+    Every amount here is as recorded. The contributed change to rents raises
+    the result."""
     direct, covered = _direct_rent(benunit, period, uc_listed)
     person = benunit.members
     liable = liable_for_rent_or_site(person, period)
@@ -431,7 +442,7 @@ def rent_after_householder_liability_test(benunit, period, *, uc_listed=None):
         )
     direct = where(pays_for_site, site_payment, direct)
     share = claim_share_of_direct_rent(benunit, period, uc_listed=uc_listed)
-    return direct * share + covered
+    return (direct * share + covered) * rent_multiplier(benunit, period)
 
 
 def householder_housing_claim_allowed(benunit, period, rent_variable, barred=None):

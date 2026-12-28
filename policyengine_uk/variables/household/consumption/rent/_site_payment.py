@@ -1,6 +1,9 @@
 """Who owes the payment for the site or mooring of a home the family owns."""
 
 from policyengine_uk.model_api import *
+from policyengine_uk.utils.contributed_rent import recorded_family_rent
+from policyengine_uk.utils.single_precision import exact_pence
+from policyengine_uk.utils.state_pension import split_amount_rows
 from policyengine_uk.utils.supplied_inputs import is_supplied_input
 from policyengine_uk.utils.tenure import is_renting_tenure
 from policyengine_uk.variables.household.consumption.rent.liable_for_share_of_household_rent import (
@@ -32,15 +35,39 @@ def has_owner_site_payment(benunit, period):
     return site & ~is_renting_tenure(benunit.value_from_first_person(tenure))
 
 
+def rent_liability(benunit, period):
+    """benunit_is_rent_liable, and the families that weren't left out of it.
+
+    Core fills false for a family left out while another has a value. Such a
+    family keeps the value the model works out: whether it has a rent amount."""
+    liable = benunit("benunit_is_rent_liable", period)
+    entered = split_amount_rows(benunit, "benunit_is_rent_liable", period, liable)
+    if entered.all():
+        return liable, entered
+    return where(entered, liable, benunit("benunit_rent", period) > 0), entered
+
+
+def _supplied_as_not_liable(benunit, period):
+    """Families supplied with benunit_is_rent_liable of false. A family left out
+    while another has a value isn't one of them."""
+    if not _is_supplied(benunit, "benunit_is_rent_liable", period):
+        return np.zeros(benunit.count, dtype=bool)
+    liable = benunit("benunit_is_rent_liable", period)
+    return ~liable & split_amount_rows(
+        benunit, "benunit_is_rent_liable", period, liable
+    )
+
+
 def declared_not_rent_liable(benunit, period):
-    """Families supplied as not liable (benunit_is_rent_liable of false).
+    """Families supplied as not liable, where that counts.
 
     In a rented home, the declaration doesn't count for a family with a share
     of the household's rent if another family there is supplied as liable: the
     model doesn't pass that share to the other family, so nobody would get
     support for it."""
-    if not _is_supplied(benunit, "benunit_is_rent_liable", period):
-        return np.zeros(benunit.count, dtype=bool)
+    not_liable = _supplied_as_not_liable(benunit, period)
+    if not not_liable.any():
+        return not_liable
     liable = benunit("benunit_is_rent_liable", period)
     person = benunit.members
     another_liable = benunit.any(person.household.any(benunit.project(liable)))
@@ -48,7 +75,7 @@ def declared_not_rent_liable(benunit, period):
     renting = is_renting_tenure(
         benunit.value_from_first_person(person.household("tenure_type", period))
     )
-    return ~liable & ~(renting & has_share & another_liable)
+    return not_liable & ~(renting & has_share & another_liable)
 
 
 def _amounts_supplied(benunit, period):
@@ -71,15 +98,16 @@ def owes_site_payment(benunit, period):
     if not site.any():
         return site
     person = benunit.members
-    if _is_supplied(benunit, "benunit_is_rent_liable", period):
-        site = site & benunit("benunit_is_rent_liable", period)
+    site = site & ~_supplied_as_not_liable(benunit, period)
     # What a boarder or lodger pays the householder isn't a site payment.
-    lodging = benunit.sum(add(person, period, LODGING_PAYMENTS)) * ~benunit(
-        "benunit_contains_household_head", period
-    )
+    # Compare whole pence, so that adding 32-bit payments can't leave a remainder.
+    lodging = benunit.sum(
+        sum(exact_pence(person(name, period)) for name in LODGING_PAYMENTS)
+    ) * ~benunit("benunit_contains_household_head", period)
     beyond_lodging = lodging <= 0
     if _amounts_supplied(benunit, period):
-        beyond_lodging = beyond_lodging | (benunit("benunit_rent", period) > lodging)
+        family_rent = exact_pence(recorded_family_rent(benunit, period))
+        beyond_lodging = beyond_lodging | (np.rint(family_rent) > np.rint(lodging))
     return site & beyond_lodging
 
 
@@ -115,7 +143,6 @@ def liable_for_rent_or_site(person, period):
     recorded = is_supplied_input(
         person, "is_liable_for_household_rent", period, liable
     ) | person.household.any(benunit.project(shares_rent_with_head(benunit, period)))
-    if _is_supplied(benunit, "benunit_is_rent_liable", period):
-        # A family supplied as not liable owes nothing for an owned home.
-        recorded = recorded & benunit.project(benunit("benunit_is_rent_liable", period))
+    # A family supplied as not liable owes nothing for an owned home.
+    recorded = recorded & ~benunit.project(_supplied_as_not_liable(benunit, period))
     return where(owes, payers, liable & (recorded | ~person.household.any(owes)))
