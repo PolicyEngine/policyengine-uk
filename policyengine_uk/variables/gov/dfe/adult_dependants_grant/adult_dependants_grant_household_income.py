@@ -15,4 +15,10 @@ class adult_dependants_grant_household_income(Variable):
     set_input = set_input_dispatch_by_period
 
     def formula(person, period, parameters):
-        return person("adult_dependants_grant_dependants_income", period)
+        # Preserve the care-leaver override without letting an entry for
+        # one of them displace another student's calculated income.
+        return where(
+            person("maintenance_loan_care_leaver", period),
+            person("adult_dependants_grant_dependants_income", period),
+            person("student_support_dependants_income", period),
+        )

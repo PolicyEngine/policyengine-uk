@@ -507,7 +507,13 @@ def awards_by_hand(student, partner, children, married):
     counts = partner is not None and (married or student["age"] >= 25)
     partner_income = residual(partner) if counts else 0
     income = partner_income + sum(map(net, children)) + student["maintenance_income"]
-    own = max(0, residual(student) - student["employment_income"])
+    # The loan already excludes the pay from which net pay contributions came.
+    own = max(
+        0,
+        student["self_employment_income"]
+        + student["savings_interest_income"]
+        - student["personal_pension_contributions"],
+    )
     over = own + partner_income - 1_130 * len(children) - 39_796
     left = min(6_210, max(0, round(over * 100)) // 873)
 
@@ -564,8 +570,8 @@ def test_drawn_families_match_the_regulations():
         families.append((adults + children, {"is_married": married}, {}))
         expected.append(awards_by_hand(student, partner, children, married))
     learning, adult = awards(families)
-    np.testing.assert_allclose(learning, [e[0] for e in expected], atol=0.02)
-    np.testing.assert_allclose(adult, [e[1] for e in expected], atol=0.02)
+    np.testing.assert_allclose(learning, [e[0] for e in expected], atol=0.01)
+    np.testing.assert_allclose(adult, [e[1] for e in expected], atol=0.01)
     # The draw reaches every part of the rules.
     assert 0 < np.mean(learning == 50) < np.mean(learning > 50) < 1
     assert np.mean(adult > 0) > 0.05
@@ -591,3 +597,83 @@ def test_a_reform_of_the_limit_and_the_maximum():
     families = [family({"employment_income": pay}) for pay in (20_000, 20_000.01)]
     learning, _ = awards(families, reform=reform)
     np.testing.assert_allclose(learning, [455, 0], atol=0.002)
+
+
+@pytest.mark.parametrize(
+    "sibling, care_leaver, assessed, contribution, grant",
+    [
+        (False, False, 60_000, 2_314, 1_231),
+        (True, False, 58_870, 2_184, 1_361),
+        (True, True, 0, 0, 3_545),
+    ],
+)
+def test_contribution_uses_the_loan_assessment(
+    sibling, care_leaver, assessed, contribution, grant
+):
+    # Sch 4 paras 2, 3 and 9. Only another dependent child attracts £1,130.
+    from policyengine_uk.tests.test_maintenance_loan_own_pay import calculate
+
+    parents = [{"age": 60, "employment_income": 60_000}, {"age": 62}]
+    if sibling:
+        parents.append({"age": 12})
+    student = {**PARENTS_CHILD, "age": 21, "maintenance_loan_care_leaver": care_leaver}
+    names = [
+        "maintenance_loan_household_income",
+        "student_support_contribution",
+        "adult_dependants_grant",
+    ]
+    results = calculate(names, [parents, [student]], year=2026)
+    assert [r[-1] for r in results] == pytest.approx(
+        [assessed, contribution, grant], abs=0.01
+    )
+
+
+def test_complete_steps_of_entered_household_income():
+    # The first step and the 6,210th, at £39,796 + 6,210 × £8.73.
+    incomes = [
+        39_804.72,
+        39_804.73,
+        39_804.74,
+        94_009.29,
+        94_009.30,
+        94_009.31,
+        100_000,
+    ]
+    families = [
+        family(student={"maintenance_loan_household_income": amount})
+        for amount in incomes
+    ]
+    results = of_first_members(
+        simulate(2026, families), "student_support_contribution", 2026, families
+    )
+    assert results == pytest.approx([0, 1, 1, 6_209, 6_210, 6_210, 6_210], abs=0.01)
+
+
+def test_care_leaver_uses_net_partner_income_at_each_threshold():
+    # The £3,000 pension contribution is deductible for both grants.
+    cases = [
+        (8_745.99, 3_545, 2_024),
+        (8_746, 3_545, 2_024),
+        (8_746.01, 3_544.995, 2_024),
+        (14_909.99, 463.005, 2_024),
+        (14_910, 463, 2_024),
+        (14_910.01, 462.995, 2_023.995),
+        (18_857.97, 0, 50.015),
+        (18_857.98, 0, 50.01),
+        (18_857.99, 0, 50.005),
+        (18_858, 0, 50),
+        (18_858.01, 0, 50),
+    ]
+    families = [
+        family(
+            {
+                "employment_income": income + 3_000,
+                "employee_pension_contributions": 3_000,
+            },
+            {"maintenance_loan_care_leaver": True},
+        )
+        for income, _, _ in cases
+    ]
+    learning, adult = awards(families)
+    assert adult == pytest.approx([a for _, a, _ in cases], abs=0.01)
+    assert learning == pytest.approx([p for _, _, p in cases], abs=0.01)

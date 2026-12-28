@@ -7,12 +7,9 @@ class maintenance_loan_uses_sponsor_income(Variable):
     entity = Person
     label = "Student assessed on a sponsor's income"
     documentation = (
-        "Whether the model counts the income of an older household member's "
-        "benefit unit as a student's parents' income. "
-        "A student is dependent only if none of the independence tests the model can see applies "
-        "(Education (Student Support) Regulations 2011 Sch 4 para 2(1)): aged under 25 on the first "
-        "day of the academic year (para 2(1)(a)), not in a couple (a proxy for para 2(1)(b)), and "
-        "not a parent (a proxy for para 2(1)(j))."
+        "Whether the older sponsor estimate applies, as a fallback when "
+        "the parents cannot be identified or for Childcare Grant. A care "
+        "leaver is independent (Sch 4 para 2(1)(f))."
     )
     definition_period = YEAR
     reference = "https://www.legislation.gov.uk/uksi/2011/1986/schedule/4"
@@ -42,5 +39,6 @@ class maintenance_loan_uses_sponsor_income(Variable):
             & np.logical_not(is_couple)
             & np.logical_not(is_household_head)
             & np.logical_not(is_parent)
+            & ~person("maintenance_loan_care_leaver", period)
             & np.logical_not(is_renting)
         )
