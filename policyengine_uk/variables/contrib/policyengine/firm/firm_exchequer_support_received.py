@@ -39,6 +39,7 @@ class firm_exchequer_support_received(Variable):
         "firm_early_years_degree_apprenticeship_grant_receipt",
         "firm_eii_indirect_cost_compensation_receipt",
         "firm_electric_car_grant_receipt",
+        "firm_england_fruit_vegetable_aid_receipt",
         "firm_england_woodland_creation_offer_receipt",
         "firm_farming_equipment_and_technology_fund_receipt",
         "firm_fmd_swine_fever_compensation_receipt",

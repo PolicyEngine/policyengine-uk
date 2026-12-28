@@ -1,0 +1,1 @@
+The Fruit and Vegetables Aid Scheme in England, `firm_england_fruit_vegetable_aid_receipt`: the lower of 50% of a producer organisation's operational programme spending and 4.1% of its marketed production, for the 2025 scheme year only, because the scheme closed on 31 December 2025. It is a term of `firm_exchequer_support_received`.

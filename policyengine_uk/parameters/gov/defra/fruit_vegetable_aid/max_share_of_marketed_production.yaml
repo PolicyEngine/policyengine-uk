@@ -1,0 +1,25 @@
+description: The Rural Payments Agency limits Fruit and Vegetables Aid Scheme aid in England to this share of the producer organisation's value of marketed production.
+# Dated as max_share_of_expenditure.yaml is, with 0 before 2025 and from 2026.
+# Not modelled: the ceiling of 4.6% where the extra 0.5% is approved for
+# crisis prevention and management measures.
+values:
+  0000-01-01: 0
+  2025-01-01:
+    value: 0.041
+    metadata:
+      reference:
+        - title: Rural Payments Agency, Fruit and Vegetables Aid Scheme guide (operational programmes up to 31 December 2025)
+          href: https://www.gov.uk/guidance/fruit-and-vegetables-aid-scheme-guide
+  2026-01-01:
+    value: 0
+    metadata:
+      reference:
+        - title: Rural Payments Agency, Fruit and Vegetables Aid Scheme guide (scheme closes on 31 December 2025)
+          href: https://www.gov.uk/guidance/fruit-and-vegetables-aid-scheme-guide
+metadata:
+  unit: /1
+  period: year
+  label: Fruit and Vegetables Aid Scheme (England) maximum share of marketed production
+  reference:
+    - title: Rural Payments Agency, Fruit and Vegetables Aid Scheme guide
+      href: https://www.gov.uk/guidance/fruit-and-vegetables-aid-scheme-guide
