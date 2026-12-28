@@ -36,6 +36,7 @@ NEW_INPUTS = (
     "firm_bics_excluded_electricity_supplied_kwh",
     "firm_gas_meter_points_served",
     "firm_capacity_market_settlement_costs_levy_share",
+    "firm_supplier_obligation_warm_home_discount",
 )
 TOTALS = ("firm_tax", "firm_only_tax", "firm_borne_tax")
 
@@ -223,6 +224,30 @@ def test_household_results_do_not_move():
     for variable in ("household_net_income", "household_tax", "gov_tax"):
         assert (
             values(with_inputs, variable).tolist() == values(without, variable).tolist()
+        ), variable
+
+
+def test_a_supplied_warm_home_discount_moves_no_result():
+    """10,000 rebates x £150 = £1,500,000, plus £200,000 of other spending."""
+    supplied = {"firm_supplier_obligation_warm_home_discount": [1_700_000.0, 0.0]}
+    with_input = Microsimulation(dataset=dataset(supplied))
+    without = Microsimulation(dataset=dataset())
+    memo = "firm_supplier_obligation_warm_home_discount"
+    assert values(with_input, memo).tolist() == [1_700_000, 0]
+    assert values(without, memo).tolist() == [0, 0]
+    for variable in (
+        *TOTALS,
+        "firm_energy_levies_borne",
+        "firm_statutory_cost",
+        "firm_statutory_levies",
+        "firm_tax_change_total",
+        "warm_home_discount",
+        "household_net_income",
+        "hbai_household_net_income",
+        "gov_tax",
+    ):
+        assert (
+            values(with_input, variable).tolist() == values(without, variable).tolist()
         ), variable
 
 

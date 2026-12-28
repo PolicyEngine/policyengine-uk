@@ -26,5 +26,5 @@
     firm_region: [SOUTH_EAST, SCOTLAND]
     firm_fee_units__oxfordshire_county_council__temporary_congestion_charge: [100, 100]
   output:
-    # Ended on 28 September 2026.
+    # Due to end on 28 September 2026.
     firm_fee__oxfordshire_county_council__temporary_congestion_charge: [0, 0]

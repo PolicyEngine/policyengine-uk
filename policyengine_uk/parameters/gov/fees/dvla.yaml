@@ -372,7 +372,7 @@ continuous_insurance_fixed_penalty_reduced:
       unit: currency-GBP
       label: "Continuous insurance fixed penalty, paid early"
 untaxed_vehicle_clamp_release:
-  description: "Charge for releasing an untaxed vehicle from a wheel clamp: £100 (SI 1997/2439 Sch 1, as amended by SI 2008/2266 reg 11 from 1 October 2008; legislation.gov.uk still shows the 1997 sums on the page of the 1997 regulations). The refundable surety is not a cost and is left out. Carried forward, not a forecast."
+  description: "Charge for releasing an untaxed vehicle from a wheel clamp: £100 (SI 1997/2439 Sch 1, as amended by SI 2008/2266 reg 11 from 1 October 2008; legislation.gov.uk still shows the 1997 sums on the page of the 1997 regulations). The 1997 regulations covered England and Wales and were extended to Northern Ireland by SI 1997/3063 and to Scotland by SI 1998/1217. The refundable surety is not a cost and is left out. Carried forward, not a forecast."
   metadata:
     label: "Untaxed vehicle clamp release"
     fee:
@@ -403,11 +403,15 @@ untaxed_vehicle_clamp_release:
               href: https://www.legislation.gov.uk/uksi/2008/2266/regulation/11/made
             - title: "SI 1997/2439 Sch 1 Table I (the matters charged for; the page shows the 1997 sums)"
               href: https://www.legislation.gov.uk/uksi/1997/2439/schedule/1
+            - title: "SI 1997/3063 regs 5 and 6 (extension to Northern Ireland), in force 2 February 1998"
+              href: https://www.legislation.gov.uk/uksi/1997/3063/made
+            - title: "SI 1998/1217 Sch paras 2 and 3 (extension to Scotland), in force 15 June 1998"
+              href: https://www.legislation.gov.uk/uksi/1998/1217/made
     metadata:
       unit: currency-GBP
       label: "Untaxed vehicle clamp release"
 untaxed_vehicle_removal_within_24_hours:
-  description: "Charge for removing an untaxed vehicle, where possession is taken within the first 24 hours: £100 (SI 1997/2439 Sch 1, as amended by SI 2008/2266 reg 11 from 1 October 2008; legislation.gov.uk still shows the 1997 sums on the page of the 1997 regulations). The refundable surety is not a cost and is left out. Carried forward, not a forecast."
+  description: "Charge for removing an untaxed vehicle, where possession is taken within the first 24 hours: £100 (SI 1997/2439 Sch 1, as amended by SI 2008/2266 reg 11 from 1 October 2008; legislation.gov.uk still shows the 1997 sums on the page of the 1997 regulations). The 1997 regulations covered England and Wales and were extended to Northern Ireland by SI 1997/3063 and to Scotland by SI 1998/1217. The refundable surety is not a cost and is left out. Carried forward, not a forecast."
   metadata:
     label: "Untaxed vehicle removal, collected within 24 hours"
     fee:
@@ -438,11 +442,15 @@ untaxed_vehicle_removal_within_24_hours:
               href: https://www.legislation.gov.uk/uksi/2008/2266/regulation/11/made
             - title: "SI 1997/2439 Sch 1 Table I (the matters charged for; the page shows the 1997 sums)"
               href: https://www.legislation.gov.uk/uksi/1997/2439/schedule/1
+            - title: "SI 1997/3063 regs 5 and 6 (extension to Northern Ireland), in force 2 February 1998"
+              href: https://www.legislation.gov.uk/uksi/1997/3063/made
+            - title: "SI 1998/1217 Sch paras 2 and 3 (extension to Scotland), in force 15 June 1998"
+              href: https://www.legislation.gov.uk/uksi/1998/1217/made
     metadata:
       unit: currency-GBP
       label: "Untaxed vehicle removal, collected within 24 hours"
 untaxed_vehicle_removal_after_24_hours:
-  description: "Charge for removing an untaxed vehicle that is collected later: £200 (SI 1997/2439 Sch 1, as amended by SI 2008/2266 reg 11 from 1 October 2008; legislation.gov.uk still shows the 1997 sums on the page of the 1997 regulations). The refundable surety is not a cost and is left out. Carried forward, not a forecast."
+  description: "Charge for removing an untaxed vehicle that is collected later: £200 (SI 1997/2439 Sch 1, as amended by SI 2008/2266 reg 11 from 1 October 2008; legislation.gov.uk still shows the 1997 sums on the page of the 1997 regulations). The 1997 regulations covered England and Wales and were extended to Northern Ireland by SI 1997/3063 and to Scotland by SI 1998/1217. The refundable surety is not a cost and is left out. Carried forward, not a forecast."
   metadata:
     label: "Untaxed vehicle removal, collected after 24 hours"
     fee:
@@ -473,11 +481,15 @@ untaxed_vehicle_removal_after_24_hours:
               href: https://www.legislation.gov.uk/uksi/2008/2266/regulation/11/made
             - title: "SI 1997/2439 Sch 1 Table I (the matters charged for; the page shows the 1997 sums)"
               href: https://www.legislation.gov.uk/uksi/1997/2439/schedule/1
+            - title: "SI 1997/3063 regs 5 and 6 (extension to Northern Ireland), in force 2 February 1998"
+              href: https://www.legislation.gov.uk/uksi/1997/3063/made
+            - title: "SI 1998/1217 Sch paras 2 and 3 (extension to Scotland), in force 15 June 1998"
+              href: https://www.legislation.gov.uk/uksi/1998/1217/made
     metadata:
       unit: currency-GBP
       label: "Untaxed vehicle removal, collected after 24 hours"
 untaxed_vehicle_storage:
-  description: "Charge for storing a removed untaxed vehicle: £21 for each period of 24 hours or part of one (SI 1997/2439 Sch 1, as amended by SI 2008/2266 reg 11 from 1 October 2008; legislation.gov.uk still shows the 1997 sums on the page of the 1997 regulations). The refundable surety is not a cost and is left out. Carried forward, not a forecast."
+  description: "Charge for storing a removed untaxed vehicle: £21 for each period of 24 hours or part of one (SI 1997/2439 Sch 1, as amended by SI 2008/2266 reg 11 from 1 October 2008; legislation.gov.uk still shows the 1997 sums on the page of the 1997 regulations). The 1997 regulations covered England and Wales and were extended to Northern Ireland by SI 1997/3063 and to Scotland by SI 1998/1217. The refundable surety is not a cost and is left out. Carried forward, not a forecast."
   metadata:
     label: "Untaxed vehicle storage"
     fee:
@@ -508,6 +520,10 @@ untaxed_vehicle_storage:
               href: https://www.legislation.gov.uk/uksi/2008/2266/regulation/11/made
             - title: "SI 1997/2439 Sch 1 Table I (the matters charged for; the page shows the 1997 sums)"
               href: https://www.legislation.gov.uk/uksi/1997/2439/schedule/1
+            - title: "SI 1997/3063 regs 5 and 6 (extension to Northern Ireland), in force 2 February 1998"
+              href: https://www.legislation.gov.uk/uksi/1997/3063/made
+            - title: "SI 1998/1217 Sch paras 2 and 3 (extension to Scotland), in force 15 June 1998"
+              href: https://www.legislation.gov.uk/uksi/1998/1217/made
     metadata:
       unit: currency-GBP
       label: "Untaxed vehicle storage"

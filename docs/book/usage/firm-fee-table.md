@@ -3940,14 +3940,18 @@ and the start date were read in the law.
 | `harbour_authorities.safe_working_class_a_over_50000` | The harbour authority | rate | input: gross tonnes above 50,000 tonnes of each class A ship, added over its entries surcharged for no safe working declaration | UK | 2026-12-01 | SI 2026/1160 Sch 2 para 2; in force 1 December 2026 |
 | `harbour_authorities.safe_working_class_b_to_50000` | The harbour authority | rate | input: gross tonnes up to 50,000 tonnes of each class B ship, added over its entries surcharged for no safe working declaration | UK | 2026-12-01 | SI 2026/1160 Sch 2 para 2; in force 1 December 2026 |
 | `harbour_authorities.safe_working_class_b_over_50000` | The harbour authority | rate | input: gross tonnes above 50,000 tonnes of each class B ship, added over its entries surcharged for no safe working declaration | UK | 2026-12-01 | SI 2026/1160 Sch 2 para 2; in force 1 December 2026 |
-| `dvla.untaxed_vehicle_clamp_release` | Driver and Vehicle Licensing Agency | flat | input: untaxed vehicles released from a wheel clamp | UK | 2008-10-01 | SI 2008/2266 reg 11(a), amending SI 1997/2439 Sch 1; in force 1 October 2008 |
-| `dvla.untaxed_vehicle_removal_within_24_hours` | Driver and Vehicle Licensing Agency | flat | input: untaxed vehicles removed and collected within 24 hours | UK | 2008-10-01 | SI 2008/2266 reg 11(a), amending SI 1997/2439 Sch 1; in force 1 October 2008 |
-| `dvla.untaxed_vehicle_removal_after_24_hours` | Driver and Vehicle Licensing Agency | flat | input: untaxed vehicles removed and collected after 24 hours | UK | 2008-10-01 | SI 2008/2266 reg 11(a), amending SI 1997/2439 Sch 1; in force 1 October 2008 |
-| `dvla.untaxed_vehicle_storage` | Driver and Vehicle Licensing Agency | flat | input: days (24-hour periods, part periods counted) removed untaxed vehicles were stored | UK | 2008-10-01 | SI 2008/2266 reg 11(a), amending SI 1997/2439 Sch 1; in force 1 October 2008 |
+| `dvla.untaxed_vehicle_clamp_release` | Driver and Vehicle Licensing Agency | flat | input: untaxed vehicles released from a wheel clamp | UK | 2008-10-01 | SI 2008/2266 reg 11(a), amending SI 1997/2439 Sch 1; in force 1 October 2008; extended to Northern Ireland by SI 1997/3063 and Scotland by SI 1998/1217 |
+| `dvla.untaxed_vehicle_removal_within_24_hours` | Driver and Vehicle Licensing Agency | flat | input: untaxed vehicles removed and collected within 24 hours | UK | 2008-10-01 | SI 2008/2266 reg 11(a), amending SI 1997/2439 Sch 1; in force 1 October 2008; extended to Northern Ireland by SI 1997/3063 and Scotland by SI 1998/1217 |
+| `dvla.untaxed_vehicle_removal_after_24_hours` | Driver and Vehicle Licensing Agency | flat | input: untaxed vehicles removed and collected after 24 hours | UK | 2008-10-01 | SI 2008/2266 reg 11(a), amending SI 1997/2439 Sch 1; in force 1 October 2008; extended to Northern Ireland by SI 1997/3063 and Scotland by SI 1998/1217 |
+| `dvla.untaxed_vehicle_storage` | Driver and Vehicle Licensing Agency | flat | input: days (24-hour periods, part periods counted) removed untaxed vehicles were stored | UK | 2008-10-01 | SI 2008/2266 reg 11(a), amending SI 1997/2439 Sch 1; in force 1 October 2008; extended to Northern Ireland by SI 1997/3063 and Scotland by SI 1998/1217 |
 | `rates_information_penalties.england_false_proposal_information` | Valuation officer (Consolidated Fund) | flat | input: false information penalties on rating proposals in England, not a smaller proposer | England | 2018-03-27 | SI 2009/2268 reg 9A(3)(b); in force 27 March 2018 |
 | `rates_information_penalties.england_false_proposal_information_smaller` | Valuation officer (Consolidated Fund) | flat | input: false information penalties on rating proposals in England, smaller proposer | England | 2018-03-27 | SI 2009/2268 reg 9A(3)(a); in force 27 March 2018 |
 | `rates_information_penalties.wales_false_proposal_information` | Valuation officer (Welsh Consolidated Fund) | flat | input: false information penalties on rating proposals in Wales | Wales | 2023-04-01 | WSI 2023/350 reg 16(3); in force 1 April 2023 |
-| `oxfordshire_county_council.temporary_congestion_charge` | Oxfordshire County Council | flat | input: car-days charged the Oxford temporary congestion charge | England | 2025-10-29 | Oxfordshire County Council news releases; charged from 29 October 2025 to 27 September 2026 |
+| `oxfordshire_county_council.temporary_congestion_charge` | Oxfordshire County Council | flat | input: car-days charged the Oxford temporary congestion charge | England | 2025-10-29 | Oxfordshire County Council news releases; charged from 29 October 2025, and due to end on 28 September 2026 (announced on 6 August 2026) |
+| `valuation_tribunal_for_england.appeal_fee_kept` | Valuation Tribunal for England (Consolidated Fund) | flat | input: business rates appeals whose fee was kept in full, other proposer | England | 2017-04-01 | SI 2009/2268 regs 13D and 13E; SI 2026/1264 |
+| `valuation_tribunal_for_england.appeal_fee_part_kept` | Valuation Tribunal for England (Consolidated Fund) | flat | input: business rates appeals decided without a hearing whose fee was refunded in part, other proposer | England | 2017-04-01 | SI 2009/2268 regs 13D and 13E; SI 2026/1264 |
+| `valuation_tribunal_for_england.appeal_fee_kept_smaller` | Valuation Tribunal for England (Consolidated Fund) | flat | input: business rates appeals whose fee was kept in full, smaller proposer | England | 2017-04-01 | SI 2009/2268 regs 13D and 13E; SI 2026/1264 |
+| `valuation_tribunal_for_england.appeal_fee_part_kept_smaller` | Valuation Tribunal for England (Consolidated Fund) | flat | input: business rates appeals decided without a hearing whose fee was refunded in part, smaller proposer | England | 2017-04-01 | SI 2009/2268 regs 13D and 13E; SI 2026/1264 |
 
 ### Changes made by 2026 instruments
 
@@ -3975,6 +3979,14 @@ existing registration runs (regs 28 and 30), so the fee for adding a type and th
 penalty for not producing authority stay on. From that date, enter only cases under a
 registration that is still running. Wales keeps the £300 penalty. The new permit charges are
 not in the table.
+
+**Business rates appeals in England.** SI 2026/1264, in force on 25 December 2026, removes
+the £150 and £300 fees for appeals on rating lists compiled on or after 1 April 2026, and
+refunds in full every fee paid on those lists since that day. Appeals on the 2017 and 2023
+lists still bear the fee. It is refunded in full when the appeal succeeds and by £50 or £100
+when an appeal that fails is decided without a hearing, so the
+`valuation_tribunal_for_england` rows count appeals whose fee was kept, in full or in part.
+Enter nothing for the 2026 list.
 
 **Northern Ireland land registration.** SR 2026/224 also replaces the land registration
 scale fees from 28 June 2028. The 14 old scale rows end then, and 20 `scale_2028_` rows hold
@@ -4159,6 +4171,7 @@ where the sum applies. Each case goes in one of the two. The model does not chec
 **Not coded:**
 - Variable monetary penalties, sums for individuals, and the early discount a Northern Ireland council may offer on the commercial waste receptacle penalty. The £100 itself is stated in art 22B(2) and stays built.
 - The Northern Ireland EU ETS excess emissions penalty: €100 per allowance, raised by the EU price index and converted at an official rate. Neither figure was read.
+- The £200 fixed penalty for not telling the police who was driving (Road Traffic Act 1988 s.172). A company keeping the vehicle can commit the offence, but no source read shows a company discharging it by the fixed penalty: the officer must first check the offender's driving record (Road Traffic Offenders Act 1988 ss.54 and 75), and the Sentencing Council guideline says a fine is the only penalty for a company. Enter the fine in `firm_court_fines_paid`.
 - Fixed Penalty Order items 30 (the driver's haulage permit offence), 31 (obstructing an examiner) and 32 (breaching a prohibition notice, which is given to the driver), and the £60 Northern Ireland penalty for other breaches of Taxis Act s.3, which any person can owe.
 - The Care Quality Commission sums for registered managers.
 - Fulfilment house penalties: the Act sets only maxima, and the regulations were not identified. Supply them in `firm_hmrc_other_penalties_paid`.

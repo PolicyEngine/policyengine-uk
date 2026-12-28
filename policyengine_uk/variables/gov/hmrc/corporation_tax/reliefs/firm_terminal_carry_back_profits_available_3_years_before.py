@@ -9,8 +9,11 @@ class firm_terminal_carry_back_profits_available_3_years_before(Variable):
         "Taxable total profits of the company's third accounting year before "
         "the loss-making year that are still available to absorb a terminal "
         "loss (CTA 2010 s.39): the profits charged in that year, less any "
-        "loss already set against it. Ring fence profits are left out. The "
-        "model takes the period to be an April-to-March year. Read only "
+        "loss already set against it. Ring fence profits are left out. Enter "
+        "0 for a year in which the company did not carry on the trade, or did "
+        "so wholly outside the United Kingdom (s.37(6)). Charitable donations "
+        "relief of the earlier year that the loss pushes out is not modelled. "
+        "The model takes the period to be an April-to-March year. Read only "
         "where firm_ceased_trade is true. Amount supplied. Defaults to 0."
     )
     definition_period = YEAR

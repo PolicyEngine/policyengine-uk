@@ -28,8 +28,9 @@ class firm_only_tax(Variable):
         "horserace betting levy, customs duty, firm_corporation_tax_other_charges "
         "and firm_other_hmrc_charges, less R&D, creative industry and land "
         "remediation tax credits paid out to the firm and repayments from "
-        "carrying back a trading loss, a terminal loss or a ring fence "
-        "decommissioning loss. "
+        "carrying back a trading loss, a terminal loss, a ring fence "
+        "decommissioning loss or an oil field loss under petroleum revenue "
+        "tax. "
         "The policyholders' rate tax in firm_corporation_tax_other_charges "
         "reads the household savings basic rate, but it is charged on a life "
         "company's policyholder profits, which no household variable holds, "
@@ -121,4 +122,5 @@ class firm_only_tax(Variable):
         "firm_trading_loss_carry_back_repayment",
         "firm_terminal_loss_carry_back_repayment",
         "firm_ring_fence_decommissioning_repayment",
+        "firm_petroleum_revenue_tax_repayment",
     ]

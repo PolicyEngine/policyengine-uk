@@ -22,6 +22,9 @@ class firm_local_discretionary_rates_relief_share(Variable):
     reference = (
         "https://www.legislation.gov.uk/ukpga/1988/41/section/47",
         "https://www.legislation.gov.uk/ukpga/1988/41/section/49",
+        "https://www.legislation.gov.uk/ukpga/1962/9/section/3A",
+        "https://www.legislation.gov.uk/ukpga/1962/9/section/4",
+        "https://www.legislation.gov.uk/ukpga/1966/51/section/25A",
         "https://www.gov.uk/apply-for-business-rate-relief/hardship-relief",
         "https://www.gov.uk/apply-for-business-rate-relief/enterprise-zones",
     )

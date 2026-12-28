@@ -32,7 +32,8 @@
     firm_fee_units__harbour_authorities__safe_working_class_b_over_50000: 1_000
   output:
     # Equivalence 50 + 10 + 100 + 20 = 180; remuneration 90 + 10 + 180 + 20
-    # = 300; safe working 200 + 10 + 400 + 20 = 630.
+    # = 300; safe working 200 + 10 + 400 + 20 = 630. The rows cover different
+    # services: no one entry is in both an equivalence row and a 2026 row.
     firm_fee__harbour_authorities__equivalence_class_a_to_50000: 50
     firm_fee__harbour_authorities__equivalence_class_a_over_50000: 10
     firm_fee__harbour_authorities__equivalence_class_b_to_50000: 100
