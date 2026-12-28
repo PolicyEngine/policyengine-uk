@@ -49,8 +49,9 @@ class firm_tax(Variable):
         "paid out (Audio-Visual and Video Games Expenditure Credits above "
         "corporation tax, and theatre, orchestra and museums tax credits), the "
         "land remediation tax credit, and repayments of earlier years' tax "
-        "from carrying back a trading loss, a terminal loss or a ring fence "
-        "decommissioning loss. This "
+        "from carrying back a trading loss, a terminal loss, a ring fence "
+        "decommissioning loss or an oil field loss under petroleum revenue "
+        "tax. This "
         "is liability, not incidence: summed over firms with firm_weight it is "
         "a receipts measure that must not be added to gov_tax, whose household "
         "terms already include employer National Insurance, VAT, business "
@@ -129,4 +130,5 @@ class firm_tax(Variable):
         "firm_trading_loss_carry_back_repayment",
         "firm_terminal_loss_carry_back_repayment",
         "firm_ring_fence_decommissioning_repayment",
+        "firm_petroleum_revenue_tax_repayment",
     ]

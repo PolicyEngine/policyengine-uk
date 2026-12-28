@@ -1,0 +1,42 @@
+- name: A supplied petroleum revenue tax repayment comes off the firm's tax once, and not below nil.
+  period: 2025
+  absolute_error_margin: 0.1
+  input:
+    firm_legal_form: [COMPANY, COMPANY, COMPANY]
+    firm_ring_fence_profits: [1_000_000, 1_000_000, 0]
+    firm_petroleum_revenue_tax_carry_back_repayment: [100_000, 0, -5]
+  output:
+    # Amount supplied. The third firm's negative entry gives nothing.
+    firm_petroleum_revenue_tax_repayment: [100_000, 0, 0]
+    # Ring fence corporation tax 30% x 1,000,000 = 300,000, and the
+    # supplementary charge 10% x 1,000,000 = 100,000: 400,000. The repayment
+    # is not added to profits, so neither charge moves.
+    corporation_tax: [300_000, 300_000, 0]
+    supplementary_charge: [100_000, 100_000, 0]
+    # 400,000 - 100,000 = 300,000.
+    firm_tax: [300_000, 400_000, 0]
+    firm_only_tax: [300_000, 400_000, 0]
+
+- name: Two repayments of earlier years' tax are each taken off once.
+  period: 2027
+  absolute_error_margin: 0.1
+  input:
+    firm_legal_form: [COMPANY]
+    firm_ring_fence_decommissioning_carry_back_repayment: [40_000]
+    firm_petroleum_revenue_tax_carry_back_repayment: [100_000]
+  output:
+    # 0 - 40,000 - 100,000 = -140,000.
+    firm_ring_fence_decommissioning_repayment: [40_000]
+    firm_petroleum_revenue_tax_repayment: [100_000]
+    firm_tax: [-140_000]
+    firm_only_tax: [-140_000]
+
+- name: No petroleum revenue tax repayment when nothing is entered.
+  period: 2025
+  absolute_error_margin: 0.1
+  input:
+    firm_legal_form: [COMPANY]
+    firm_ring_fence_profits: [1_000_000]
+  output:
+    firm_petroleum_revenue_tax_repayment: [0]
+    firm_tax: [400_000]
