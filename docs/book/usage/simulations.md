@@ -400,6 +400,112 @@ difference = reformed_uc - baseline_uc
 print(f"Average UC increase: £{difference:.2f} per year")
 ```
 
+## Reusing a prepared current-law baseline
+
+For several scenarios on the same verified local H5 dataset, prepare the
+current-law baseline once and pass its opaque token to each consumer:
+
+```python
+from policyengine_uk import Microsimulation, Scenario
+
+source = "/absolute/path/to/verified-local.h5"
+prepared = Microsimulation.prepare_baseline(dataset=source)
+scenario = Scenario(parameter_changes={"gov.hmrc.income_tax.rates.uk[0].rate": 0.25})
+reformed = Microsimulation(
+    dataset=source,
+    scenario=scenario,
+    prepared_baseline=prepared,
+)
+current_law_income = reformed.baseline.calculate("household_net_income", 2026)
+```
+
+`reformed.baseline` has the same class as `reformed`, as it does without a
+prepared baseline. Here it is a `Microsimulation`, so `current_law_income` is
+weighted and `current_law_income.sum()` is a population total. Don't apply the
+household weights yourself: that would count them twice. The baseline of a plain
+`Simulation` returns unweighted arrays.
+
+A token works only with the class that prepared it. Use
+`Microsimulation.prepare_baseline(...)` for `Microsimulation` scenarios and
+`Simulation.prepare_baseline(...)` for `Simulation` scenarios. Passing a token to
+the other class raises `ValueError`, because its baseline would be weighted where
+yours should not be, or the reverse.
+
+The factory builds the same baseline that ordinary scenario construction builds.
+It does not give the missing take-up warning; each reformed `Microsimulation`
+gives it as usual. The reform simulation still builds its own data and applies
+its scenario normally. Only its separate current-law baseline is cloned from the
+preparation. There is no automatic global baseline cache.
+
+Each use checks the token against the file, the code and the options, and
+raises `ValueError` if one of them differs from the preparation:
+
+- the resolved path and the digest of all the file's bytes;
+- the versions of the model and of Core, and a digest of each package's files;
+- the class, its default periods and the constructor options that it passes to
+  its baseline (`_baseline_options`), which must be `None`, numbers, text, or
+  lists, tuples and dicts of them;
+- the capital gains projection, the trace option and which parameters are read
+  by calendar year.
+
+The package digests leave out files that cannot change a result: tests,
+compiled Python (`__pycache__` and `.pyc`), the aggregate impact tool,
+`.DS_Store`, `Thumbs.db`, `desktop.ini`, and an editor's `.swp`, `.swo` and `~`
+files. A change to any other file in either package needs a new token.
+
+Reuse isn't a way to save time. Checking and copying take about as long as
+building the baseline. On made-up files of 200 to 20,000 homes most uses took
+about a second longer than an ordinary scenario; at 60,000 homes they took about
+the same, with the preparation on top. Each consumer also calculates its
+baseline's results itself.
+
+The H5 file must hold all its own data. HDF5 can also keep values in another
+file, through external storage, an external link or a virtual dataset. The
+digest would miss a change there, so a file that uses one of these is refused,
+both when you prepare a baseline and when you use it. Save the data as one
+self-contained file instead. The name you pass must end in `.h5`, in lower
+case; a symbolic link with such a name works, whatever its target is called.
+
+Each consumer receives its own baseline inputs, calculated arrays, trace,
+dataset, population layout, parameters and variable definitions, including the
+lists and metadata inside them, and the same for the baseline's inner
+current-law copy. Changing these on one consumer does not change the
+preparation or another consumer. With `trace=True` its trace starts empty,
+while a baseline built on the spot also holds the calculations made while it
+was built.
+
+The model's code is shared, as it cannot be copied: if a formula, or an Enum
+that a variable names, was changed in memory since the preparation, the token is
+refused. Other changes to
+Python objects in memory, such as a patched helper function, are not detected,
+so prepare a new token after one.
+
+Use a token serially: while one thread builds a simulation with it, a second
+thread that tries to gets a `ValueError`. The token is held until the
+constructor of `Simulation` or `Microsimulation` has finished; what a subclass's
+own constructor does after that isn't covered. A token cannot be copied, pickled
+or sent to another process, so each worker of a spawn-based process pool must
+prepare its own. Holding a token keeps the full preparation simulation and its
+inner current-law copy alive, so include both in memory planning.
+
+A subclass may keep references to parts of its own simulation, such as a
+parameter, a variable or its baseline. In a consumer's baseline they refer to
+the same parts of that baseline. `prepare_baseline` raises `ValueError` when the
+simulation holds something that can't be copied like that: a lock; a function, a
+formula included, or a weak reference that leads to the simulation or to anything
+else that can change; the parameters as read on one date; or a branch made in a
+subclass's constructor. A formula may still call the formulas of the definition
+it replaced.
+
+This first API supports explicit local `.h5` paths. It does not accept a raw
+`Simulation` as the preparation, a situation, a DataFrame, an in-memory dataset,
+a remote URL or the environment's default dataset. An explicit incompatible
+request raises `ValueError` before ordinary source loading; identity is checked
+again immediately before baseline reuse. Materialise a remote source through its normal
+loader first if a verified local file is available. A prepared token requires a
+scenario or reform. Omitting `prepared_baseline` retains existing fresh
+construction for every supported source.
+
 ## Working with families and children
 
 Family situations require more detailed setup:
