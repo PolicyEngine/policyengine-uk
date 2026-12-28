@@ -918,6 +918,13 @@ finding = "branch.get_holder('gift_aid_charge').put_in_cache(charge, period, bra
 reason = "It stores the charge on the comparison's own branch once the route is fixed, so that the winter fuel payment charge, which reads benefits, uses the same route's charge."
 
 [[include.exception]]
+rule = "core.formulas.stored-values"
+path = "policyengine_uk/variables/gov/hmrc/income_tax/allowances/uses_property_allowance.py"
+function = "gives"
+finding = "branch.get_array('gift_aid_grossed_up', period)"
+reason = "Shared helper of the Marriage Allowance and property allowance comparisons. It asks whether a gross gift is supplied, because then its donor counts too, without working the gross gift out where nobody gives."
+
+[[include.exception]]
 rule = "core.formulas.formula-functions"
 path = "policyengine_uk/variables/gov/hmrc/income_tax/allowances/uses_property_allowance.py"
 function = "compared_gift_aid_charge"
