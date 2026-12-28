@@ -26,6 +26,7 @@ from policyengine_core.model_api import MONTHS_IN_YEAR
 
 from policyengine_uk.utils.dates import add_months_to_yyyymmdd, birth_day, term_starts
 from policyengine_uk.utils.single_precision import (
+    ExactPounds,
     lower_bound,
     upper_bound,
     whole_pence,
@@ -100,7 +101,9 @@ class _FosterIncome:
         self.open_pennies = set()
 
     def __call__(self, name, period, options=None):
-        return self.pence(name, period) / 100
+        # Tell the shared tax helpers that we already chose a penny, even
+        # where two different pennies would have the same stored amount.
+        return (self.pence(name, period) / 100).view(ExactPounds)
 
     def stored(self, name, value):
         highest, lowest = _stored_pence(value), _lowest_stored_pence(value)

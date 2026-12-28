@@ -13,6 +13,10 @@ from policyengine_core.model_api import WEEKS_IN_YEAR
 STEPS = 4
 
 
+class ExactPounds(np.ndarray):
+    """Float64 pounds from chosen whole pennies. Never reinterpret as float32."""
+
+
 def whole_pence(amount):
     """Compare a calculated amount and its limit to the nearest penny."""
     return np.rint(np.asarray(amount, dtype=np.float64) * 100)
@@ -57,6 +61,8 @@ def exact_amount_if_unique(stored):
     within half a step of either. Use this for amounts that are added before a
     limit is tested, and exact_difference for amounts that are subtracted.
     """
+    if isinstance(stored, ExactPounds):
+        return stored
     stored = np.asarray(stored, dtype=np.float32)
     return np.where(
         _one_penny_fits(stored), exact_amount(stored), stored.astype(np.float64)
@@ -70,6 +76,10 @@ def exact_difference(amount, *deductions):
     in 32 bits as stored. Taking the pennies of the others alone would bring
     out the error in that one, which 32-bit rounding tends to absorb.
     """
+    if isinstance(amount, ExactPounds):
+        for deduction in deductions:
+            amount = amount - deduction
+        return amount
     exact = exact_amount_if_unique(amount)
     plain = np.asarray(amount, dtype=np.float32)
     every_one_fits = _one_penny_fits(amount)

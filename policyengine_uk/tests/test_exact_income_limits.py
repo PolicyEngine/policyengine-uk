@@ -684,3 +684,59 @@ def test_childcare_minimum_with_losses_up_to_120_000():
     ):
         result = of_first_members(simulation, variable, 2023, families)
         np.testing.assert_array_equal(result, [False, True, True] * 1_000)
+
+
+def test_foster_pay_keeps_both_possible_pennies():
+    from policyengine_core.periods import period
+
+    from policyengine_uk.utils.childcare import _FosterIncome
+    from policyengine_uk.utils.single_precision import (
+        exact_amount_if_unique,
+        exact_difference,
+        whole_pence,
+    )
+
+    sim = simulate(2026, [([{"employment_income_before_lsr": 150_000.01}], {})])
+    person = sim.populations["person"]
+    for lowest, penny in [(None, 2), ("employment_income_before_lsr", 1)]:
+        amounts = _FosterIncome(person, sim.tax_benefit_system.parameters, lowest)
+        pay = amounts("employment_income_before_lsr", period(2026))
+        assert "employment_income_before_lsr" in amounts.open_pennies
+        assert whole_pence(exact_amount_if_unique(pay))[0] == 15_000_000 + penny
+        assert whole_pence(exact_difference(pay, 50_000.01))[0] == 9_999_999 + penny
+
+
+def test_foster_pension_at_the_income_limit():
+    from policyengine_core.periods import period
+
+    from policyengine_uk.utils.childcare import foster_income_pence
+
+    # £150,000.01 and .02 share a float32. Reg 14 admits the higher
+    # reading after £50,000.03 or .02 of contributions, but not .01.
+    families = [
+        (
+            [
+                {
+                    "is_foster_parent": True,
+                    "employment_income": 150_000.01,
+                    "employee_pension_contributions": pension,
+                },
+                {
+                    "age": 3,
+                    "date_of_birth": 20230115,
+                    "is_looked_after_by_local_authority": True,
+                    "foster_child_work_agreed_for_free_hours": True,
+                },
+            ],
+            {},
+        )
+        for pension in (50_000.03, 50_000.02, 50_000.01)
+    ]
+    sim = simulate(2026, families)
+    low, high = foster_income_pence(
+        sim.populations["person"], period(2026), sim.tax_benefit_system.parameters
+    )
+    np.testing.assert_array_equal(low[::2], [9_999_998, 9_999_999, 10_000_000])
+    np.testing.assert_array_equal(high[::2], [9_999_999, 10_000_000, 10_000_001])
+    awards = sim.calculate("extended_childcare_entitlement_per_child", 2026)
+    assert awards[1::2] == pytest.approx([15 * 38 * 6.61] * 2 + [0], abs=0.01)

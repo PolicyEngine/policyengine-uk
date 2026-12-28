@@ -7,7 +7,11 @@ from policyengine_uk.utils.pensions import (
     pension_contributions_relief_amount,
     relevant_uk_earnings,
 )
-from policyengine_uk.utils.single_precision import STEPS, exact_amount_if_unique
+from policyengine_uk.utils.single_precision import (
+    STEPS,
+    ExactPounds,
+    exact_amount_if_unique,
+)
 from policyengine_uk.utils.supplied_inputs import is_supplied_input, supplied_input
 from policyengine_uk.variables.gov.hmrc.income_tax.allowances import (
     cps_baseline_marriage_allowance_debit as baseline_debit_input,
@@ -284,6 +288,8 @@ def exact_total(person, period, name):
     another way, and an amount that was entered is its own total: both stay as
     stored."""
     stored = person(name, period)
+    if isinstance(stored, ExactPounds):
+        return stored
     system = person.simulation.tax_benefit_system
     variable = system.variables[name]
     parts = variable.adds or ()
