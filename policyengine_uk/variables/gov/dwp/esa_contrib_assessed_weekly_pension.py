@@ -8,8 +8,10 @@ class esa_contrib_assessed_weekly_pension(Variable):
     documentation = (
         "The person's own weekly pension payments and Pension Protection Fund "
         "payments that can reduce the award, before the £85 disregard. The "
-        "same amount applies all year. If omitted for this year (-1), assume zero unless annual "
-        "private pension income exceeds £85 × 52, then keep the reported award. "
+        "same amount applies all year. Enter it for each year: an amount entered "
+        "for an earlier year doesn't count. If omitted (-1), it is taken as zero, "
+        "unless annual private pension income exceeds £85 × 52; then the reported "
+        "award stands. "
         "Report the award if the pension changes."
     )
     definition_period = YEAR
