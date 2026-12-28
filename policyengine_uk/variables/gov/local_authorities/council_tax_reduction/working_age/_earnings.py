@@ -1,5 +1,9 @@
 from policyengine_uk.model_api import *
+from policyengine_uk.variables.gov.dwp.housing_benefit.applicable_income._net_earnings import (
+    without_excluded_basic_income,
+)
 from policyengine_uk.utils.class_2 import class_2_liable
+from policyengine_uk.utils.legacy_means_test_tax import TAXED_BUT_NOT_COUNTED_BENEFITS
 from policyengine_uk.utils.uc_income_tax import (
     earnings_tax_reductions,
     uc_payroll_report,
@@ -16,14 +20,14 @@ from policyengine_uk.variables.gov.local_authorities.council_tax_reduction.confi
 
 STATUTORY_PAY = [
     "statutory_sick_pay",
-    "statutory_maternity_pay",
-    "statutory_paternity_pay",
+    "statutory_maternity_pay_received",
+    "statutory_paternity_pay_received",
 ]
 
 # Taxable income in earned_income_tax's base, other than earnings, that the
 # working-age schemes do not count as unearned income. Property income is
 # outside that base (property_income_tax), as are savings and dividends.
-NOT_COUNTED_TAXABLE_UNEARNED = ["scottish_carer_supplement"]
+NOT_COUNTED_TAXABLE_UNEARNED = list(TAXED_BUT_NOT_COUNTED_BENEFITS)
 
 
 def london_disregard_schemes(benunit, period, parameters):
@@ -140,13 +144,23 @@ def _pay_and_miscellaneous_tax(person, period):
     return income_tax - miscellaneous_tax, class_1, miscellaneous_tax
 
 
+@without_excluded_basic_income(ctr=True)
+def _london_pay_tax(benunit, period, parameters):
+    person = benunit.members
+    return person(PRE_CHARGE_TAX, period) - person(
+        "pension_credit_income_tax_without_employment_income", period
+    )
+
+
 def working_age_earnings(person, period, parameters):
     """Net earnings and the employed part of them, per person.
 
     With an award of Universal Credit:
     - Wales uses the Secretary of State's figure for the award, which is the
       model's Universal Credit earned income before the work allowance, after
-      the minimum income floor (WSI 2013/3029 Sch 6 para 9);
+      the minimum income floor (WSI 2013/3029 Sch 6 para 9). The floor's
+      extra earnings count only for the share of the year when the floor
+      isn't suspended;
     - Scotland calculates earnings on the Universal Credit basis (SSI 2021/249
       regs 49 and 51(2)): employed earnings including statutory sick,
       maternity and paternity pay, and self-employed profit, less the income
@@ -176,6 +190,14 @@ def working_age_earnings(person, period, parameters):
     )
     wales = is_wales_scheme(person.household("country", period))
     wales_universal_credit = person("uc_individual_earned_income", period)
+    actual = person("uc_individual_earned_income_before_mif", period)
+    suspended_months = parameters(
+        period
+    ).gov.dwp.universal_credit.means_test.minimum_income_floor.suspended_months
+    if suspended_months > 0:
+        wales_universal_credit = actual + (wales_universal_credit - actual) * (
+            1 - suspended_months / MONTHS_IN_YEAR
+        )
     pay_tax, class_1, miscellaneous_tax = _pay_and_miscellaneous_tax(person, period)
     miscellaneous = person("miscellaneous_income_before_trading_allowance", period)
     # A qualifying payroll report replaces the whole non-trade estimate.
@@ -184,8 +206,7 @@ def working_age_earnings(person, period, parameters):
     miscellaneous_tax = where(use_report, 0, miscellaneous_tax)
     scotland_universal_credit = max_(
         0,
-        person("uc_individual_earned_income_before_mif", period)
-        - (miscellaneous - miscellaneous_tax),
+        actual - (miscellaneous - miscellaneous_tax),
     )
 
     pay = person("employment_income", period) + add(person, period, STATUTORY_PAY)
@@ -194,8 +215,8 @@ def working_age_earnings(person, period, parameters):
     # Paragraph 52(3). The legacy means test attributes to pay the tax
     # that would fall away without it. Leave tax on other income in place.
     if london.any():
-        extra_tax = person(PRE_CHARGE_TAX, period) - person(
-            "pension_credit_income_tax_without_employment_income", period
+        extra_tax = _london_pay_tax(
+            person.simulation.populations["benunit"], period, parameters
         )
         pay_tax = where(london, max_(0, extra_tax), pay_tax)
         class_1 = where(london, person("ni_class_1_employee", period), class_1)
@@ -230,9 +251,9 @@ def working_age_unearned_income_tax(person, period, parameters):
     lowest slice) bears those reductions first, so the formula takes them off
     earned_income_tax too. Less the tax on earnings, the rest is tax on
     pensions and benefits, shared pro rata with the taxable ones the schemes
-    do not count (the Scottish Carer Supplement). The tax on miscellaneous
-    income, which the schemes count as unearned income, is added
-    (_pay_and_miscellaneous_tax).
+    do not count (Carer's Allowance Supplement and the Scottish Carer
+    Supplement). The tax on miscellaneous income, which the schemes count as
+    unearned income, is added (_pay_and_miscellaneous_tax).
     """
     other_non_savings_tax = max_(
         0,

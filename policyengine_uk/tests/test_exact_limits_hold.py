@@ -32,8 +32,6 @@ KNOWN_FAILURES = {
     "minimum income, Tax-Free Childcare, 2019": {"exact", "exact, undivided"},
     "minimum income, 30 hours": {"exact"},
     "benefit cap earnings exemption": {"exact"},
-    "Working Tax Credit, 24 joint hours": {"exact"},
-    "Working Tax Credit, 30 joint hours": {"exact"},
     "Parents' Learning Allowance income": {"exact", "exact, undivided"},
     "Adult Dependants' Grant income": {"exact", "exact, undivided"},
     "pension annual allowance threshold income": {"exact", "above"},
