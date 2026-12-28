@@ -1,4 +1,7 @@
 import re
+
+import numpy as np
+from policyengine_core import periods
 from policyengine_uk.system import system
 import plotly.express as px
 import pandas as pd
@@ -32,11 +35,22 @@ def find_variable_in_tree_recursive(variable_name, node):
     return None
 
 
+def direct_reads(node):
+    """The trace nodes of what a calculation read, looking through the periods
+    of its own that it adds up (a monthly variable calculated over a year)."""
+    for child in node.children:
+        own_part = child.name == node.name and periods.period(node.period).contains(
+            periods.period(child.period)
+        )
+        if own_part:
+            yield from direct_reads(child)
+        elif child.value is not None:
+            yield child
+
+
 def get_variable_dependencies(variable_name, sim):
     node = find_variable_in_trees(variable_name, sim.tracer)
-    if not node:
-        return []
-    return [child.name for child in node.children]
+    return list(dict.fromkeys(child.name for child in direct_reads(node)))
 
 
 def extract_variables_regex(formula_source):
@@ -46,44 +60,95 @@ def extract_variables_regex(formula_source):
     return matches
 
 
+def recalculate(sim, variable_name, period, map_to=None, dependency=None, reads=()):
+    """Run variable_name's formula again on a throwaway branch of sim, with
+    dependency zero over the periods it was read. Every other value sim holds
+    stays as it is. Returns the values, the same mapped to map_to, and the trace
+    nodes of what it read."""
+    name = "dependency_contribution"
+    while name in sim.branches or name == sim.branch_name:
+        name += "_"
+    branch = sim.get_branch(name, clone_system=True)
+    try:
+        branch.trace = True
+        branch.delete_arrays(variable_name, period)
+        if dependency is not None:
+            source, holder = sim.get_holder(dependency), branch.get_holder(dependency)
+            read_periods = [periods.period(r.period) for r in reads]
+            stored = {known for _, known in source.get_known_branch_periods()}
+            for held in stored:
+                if not any(p.contains(held) or held.contains(p) for p in read_periods):
+                    continue
+                on = source._branch_storing(held, sim.branch_name)
+                if on is None:
+                    continue
+                zeros = np.zeros_like(source.get_array(held, sim.branch_name))
+                branch.delete_arrays(dependency, held)
+                # Some formulas ask whether a value was supplied.
+                if source._is_input(held, on):
+                    holder._set(held, zeros, name, is_input=True)
+                else:
+                    holder.put_in_cache(zeros, held, name, derived=True)
+        # The deletions above must not make the branch drop what it holds.
+        branch._external_input_change_pending = False
+        branch.__dict__.pop("_state_pension_split_decisions", None)
+        values = branch.calculate(variable_name, period)
+        node = next(n for n in branch.tracer.trees if n.name == variable_name)
+        mapped = branch.calculate(variable_name, period, map_to=map_to)
+        return values, mapped, list(direct_reads(node))
+    finally:
+        sim.branches.pop(name, None)
+
+
 def calculate_dependency_contributions(
     sim, variable_name, year, top_n=None, filter=None, map_to=None
 ):
-    original_values = sim.calculate(variable_name, year)
+    """Mean change in variable_name from zeroing each variable it reads
+    directly, with the others held. sim keeps the values, inputs and branches it
+    has; calculating the target can store more values, as any calculation does.
 
-    if map_to is not None:
-        source_entity = sim.tax_benefit_system.get_variable(variable_name).entity.key
-        original_values_mapped = sim.map_result(
-            original_values,
-            source_entity,
-            map_to,
+    Only amounts (floats) are zeroed, so that contributions to a sum add up. A
+    flag or count is listed with 0, even where the target depends on it.
+
+    Raises ValueError if the formula does not give the values sim holds (a
+    target set as another amount, say), or puts another value in place of the
+    zero, as marginal_tax_rate does with earnings. It is made for the model's own
+    formulas: one that changes a variable's definition while it runs, or stores
+    a held value again as an input, can give a wrong contribution."""
+    period = periods.period(year)
+    original_values = sim.calculate(variable_name, period)
+    values, original_mapped, reads = recalculate(sim, variable_name, period, map_to)
+    if not np.array_equal(np.asarray(values), np.asarray(original_values)):
+        raise ValueError(
+            f"The formula of '{variable_name}' does not give the values the "
+            f"simulation holds over {period}, so nothing shows what they read."
         )
-    else:
-        original_values_mapped = original_values
 
     dependency_contributions = {}
-    first_level_dependencies = get_variable_dependencies(variable_name, sim)
-    for variable in first_level_dependencies:
+    for variable in dict.fromkeys(read.name for read in reads):
         if "weight" in variable:
             continue
-        sim.get_holder(variable_name).delete_arrays(year)
-        value_type = sim.tax_benefit_system.get_variable(variable).value_type
-        current_values = sim.calculate(variable, year)
-        if value_type == float:
-            sim.set_input(variable, year, (current_values * 0).astype(float))
-
-        new_values_mapped = sim.calculate(variable_name, year, map_to=map_to)
+        new_mapped = original_mapped
+        if sim.tax_benefit_system.get_variable(variable).value_type == float:
+            _, new_mapped, new_reads = recalculate(
+                sim,
+                variable_name,
+                period,
+                map_to,
+                variable,
+                [read for read in reads if read.name == variable],
+            )
+            if any(np.any(read.value) for read in new_reads if read.name == variable):
+                raise ValueError(
+                    f"'{variable}' can't be zero for '{variable_name}' over "
+                    f"{period}: the formula puts another value in its place."
+                )
+        change = original_mapped - new_mapped
         if filter is not None:
-            contribution = (
-                original_values_mapped[filter] - new_values_mapped[filter]
-            ).mean()
-        else:
-            contribution = (original_values_mapped - new_values_mapped).mean()
-        dependency_contributions[variable] = contribution
-        sim.set_input(variable_name, year, original_values)
-        sim.set_input(variable, year, current_values)
+            change = change[filter]
+        dependency_contributions[variable] = change.mean()
 
-    result = pd.Series(dependency_contributions)
+    result = pd.Series(dependency_contributions, dtype=float)
 
     if top_n is not None:
         # Keep the top N variables by absolute contribution

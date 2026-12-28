@@ -232,6 +232,7 @@ EARLIER = {
     "current_education": ["UPPER_SECONDARY", "TERTIARY"],
     "ni_class_4_losses_brought_forward": [1_000, 0],
     "pip_dl_category": ["ENHANCED", "NONE"],
+    "pip_m_category": ["STANDARD", "NONE"],
     "trading_loss": [10_000, 0],
 }
 
@@ -336,10 +337,15 @@ def test_every_reader_of_earlier_supplied_inputs_is_known():
         "variables/household/demographic/current_education.py",
         "variables/gov/hmrc/national_insurance/class_4/"
         "ni_class_4_losses_brought_forward.py",
+        "variables/input/uc_young_adult_housing_costs_excluded.py",
         # Earlier study.
         "variables/gov/dfe/maintenance_loans/maintenance_loan_in_higher_education.py",
+        # The STANDARD mobility categories that keep a car's previous charge.
+        "variables/gov/dft/vehicle_excise_duty/car_vehicle_excise_duty.py",
         # Only for data with no years of their own.
         "utils/trading_allowance.py",
+        # Only for a year without an entry of its own.
+        "utils/uc_work_related_requirements.py",
     }
     root = Path(policyengine_uk.__file__).parent
     readers = {
