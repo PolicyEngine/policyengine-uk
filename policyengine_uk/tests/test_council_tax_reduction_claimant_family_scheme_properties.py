@@ -393,9 +393,26 @@ OVER_BILL_STUDENT_REPORT = [
 ]
 
 
+# The pensioner's income is far too high for a reduction. The two reports are
+# kept at £1,400 each because main caps only beside a paying claim.
+NIL_AWARD_BESIDE_REPORTS = [
+    pinned_household(
+        "MAIDSTONE",
+        [
+            pinned_family("head", [75], [40_000.0]),
+            pinned_family("sharer", [40], [0.0], reported=1_400.0),
+            pinned_family("sharer", [40], [0.0], reported=1_400.0),
+        ],
+        [70] * 6,
+        council_tax=2_250.06,
+    )
+]
+
+
 @PROPERTY_SETTINGS
 @given(population)
 @example(population=OVER_BILL_STUDENT_REPORT)
+@example(population=NIL_AWARD_BESIDE_REPORTS)
 def test_scheme_follows_own_family(population):
     situation, facts = build(population)
     sim = Simulation(situation=situation)
