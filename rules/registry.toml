@@ -861,6 +861,13 @@ function = "foster_income_pence"
 finding = "person.simulation.tax_benefit_system.get_variable('adjusted_net_income')"
 reason = "Shared helper. It asks whether a reform replaced or neutralised the income, because then the income isn't worked out from its parts."
 
+[[include.exception]]
+rule = "core.formulas.parameters-argument"
+path = "policyengine_uk/utils/assessed_esa_award.py"
+function = "assessed_award_weeks"
+finding = "person.simulation.tax_benefit_system.parameters(period)"
+reason = "Shared helper of functions that have no parameters argument. It reads the simulation's own parameters, reforms included."
+
 # Reads that end as each row says. The pull request that ends one deletes its row.
 
 [[include.exception]]
@@ -1304,3 +1311,35 @@ path = "policyengine_uk/utils/household_subset.py"
 function = "release_branch"
 finding = "branch.__dict__.pop(WHOLE_POPULATION, None)"
 reason = "Shared helper. It drops the branch's link to the whole population, so that those arrays can be freed too."
+
+[[include.exception]]
+rule = "core.formulas.branches"
+path = "policyengine_uk/variables/gov/dwp/tax_credits_relevant_income.py"
+function = "income_with_reported_esa"
+finding = "simulation.branches"
+reason = "It finds a name that no branch has, and drops the branch afterwards. It works out a family's income again with the reported Employment and Support Allowance, where a calculated award applies and last year's income isn't entered. The allowance also decides which carer benefits are paid."
+until = "Core has a public call that works out a variable again with another input changed"
+
+[[include.exception]]
+rule = "core.formulas.branches"
+path = "policyengine_uk/variables/gov/dwp/tax_credits_relevant_income.py"
+function = "income_with_reported_esa"
+finding = "simulation.branch_name"
+reason = "It finds a name that no branch has. It works out a family's income again with the reported Employment and Support Allowance, where a calculated award applies and last year's income isn't entered. The allowance also decides which carer benefits are paid."
+until = "Core has a public call that works out a variable again with another input changed"
+
+[[include.exception]]
+rule = "core.formulas.branches"
+path = "policyengine_uk/variables/gov/dwp/tax_credits_relevant_income.py"
+function = "income_with_reported_esa"
+finding = "simulation.get_branch(name)"
+reason = "It works out a family's income again with the reported Employment and Support Allowance, where a calculated award applies and last year's income isn't entered. The allowance also decides which carer benefits are paid."
+until = "Core has a public call that works out a variable again with another input changed"
+
+[[include.exception]]
+rule = "core.formulas.stores-values"
+path = "policyengine_uk/variables/gov/dwp/tax_credits_relevant_income.py"
+function = "income_with_reported_esa"
+finding = "branch.set_input('esa_contrib_use_assessed_award', period, benunit.members.filled_array(False))"
+reason = "It switches the calculated award off in that branch only. It works out a family's income again with the reported Employment and Support Allowance, where a calculated award applies and last year's income isn't entered. The allowance also decides which carer benefits are paid."
+until = "Core has a public call that works out a variable again with another input changed"
