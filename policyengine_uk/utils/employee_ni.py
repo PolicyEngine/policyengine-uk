@@ -24,25 +24,56 @@ def employee_additional_rate(parameters, month):
     return class_1.employee_scale.components[2].rate
 
 
+# SI 2001/1004 reg 11(3)(a). Match the model's April weekly value to
+# the prescribed monthly amount. From 2027 assume the freeze continues
+# while the model still uses £241.73.
+_PRIMARY_THRESHOLDS = {
+    2015: (155, 672),
+    2016: (155, 672),
+    2017: (157, 680),
+    2018: (162, 702),
+    2019: (166, 719),
+    2020: (183, 792),
+    2021: (184, 797),
+    2022: (190, 823),
+}
+
+
+def monthly_primary_threshold(month, weekly):
+    """Section 6 liability threshold for an ordinary monthly payday."""
+    year = month.start.year
+    baseline, monthly = _PRIMARY_THRESHOLDS.get(year, (241.73, 1_048))
+    if weekly != baseline or year < 2015:
+        # A weekly reform supplies no monthly equivalent.
+        return weekly * WEEKS_IN_YEAR / 12
+    if year == 2022 and month.start.month not in (4, 5, 6):
+        return 1_048
+    return monthly
+
+
 def primary_class_1_on_pay(person, period, parameters, pay):
     """Primary Class 1 on annual pay spread evenly over the year's paydays,
     on those when the person's age makes it payable.
 
-    The main rate and thresholds are the year's, and the additional rate is
-    the one in force on each payday.
+    The main band uses annual amounts. Additional liability and its rate
+    are determined on each payday.
     """
     scale = parameters(period).gov.hmrc.national_insurance.class_1.employee_scale
     primary_threshold = scale.components[1].threshold * WEEKS_IN_YEAR
     upper_earnings_limit = scale.components[2].threshold * WEEKS_IN_YEAR
+    # A reform can put the limit below the threshold. The main band is then
+    # empty, and pay up to the threshold still bears no contribution.
     above_limit = max_(0, pay - upper_earnings_limit)
-    main_band = max_(0, pay - primary_threshold) - above_limit
+    main_band = max_(0, max_(0, pay - primary_threshold) - above_limit)
     months = period.get_subperiods(MONTH)
     liable = [person("ni_class_1_primary_liable", month) for month in months]
     # Weight the rates rather than add monthly amounts, in the pay's float32,
     # so that a full year is charged exactly as on annual pay.
     share = sum(liable_month.astype(int) for liable_month in liable) / len(months)
     additional_rate = sum(
-        liable_month * employee_additional_rate(parameters, month)
+        liable_month
+        * (pay / 12 > monthly_primary_threshold(month, scale.components[1].threshold))
+        * employee_additional_rate(parameters, month)
         for liable_month, month in zip(liable, months)
     ) / len(months)
     return (

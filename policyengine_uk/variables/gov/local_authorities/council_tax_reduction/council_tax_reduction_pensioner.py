@@ -13,7 +13,9 @@ class council_tax_reduction_pensioner(Variable):
         "on Income Support, income-based Jobseeker's Allowance or "
         "income-related Employment and Support Allowance, or has an award of "
         "Universal Credit. A mixed-age couple on Universal Credit is therefore "
-        "not a pensioner in England, Wales or Scotland. Wholly pension-age "
+        "not a pensioner in England, Wales or Scotland. The model keeps one "
+        "that has the award only while the minimum income floor is suspended "
+        "for part of the year a pensioner. Wholly pension-age "
         "tax credit migrants whose upper UC age limit is waived under "
         "regulation 60A retain pensioner treatment in England from the "
         "2025-26 scheme year and Wales from 2026-27; Scotland treats their "
@@ -129,6 +131,9 @@ class council_tax_reduction_pensioner(Variable):
             (
                 benunit("is_uc_entitled", period)
                 | (has_student_income & (benunit("universal_credit", period) > 0))
+            )
+            & ~benunit(
+                "council_tax_reduction_uc_award_only_in_suspended_months", period
             )
             & ~head_applies_alone
             & (
