@@ -21,7 +21,9 @@ from policyengine_uk import Simulation
         ("esa_contrib_reported", 0),
         ("carers_allowance", 0),
         ("carer_support_payment", 0),
-        ("scottish_carer_supplement", 0),
+        # Sch 9 paras 81 and 88 disregard the two Scottish supplements in full.
+        ("carers_allowance_supplement", float("inf")),
+        ("scottish_carer_supplement", float("inf")),
     ],
 )
 def test_income_support_counts_each_pound_once(benefit, disregard):
