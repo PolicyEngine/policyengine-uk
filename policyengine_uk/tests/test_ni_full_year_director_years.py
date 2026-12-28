@@ -518,34 +518,26 @@ def test_ordinary_rates_leave_directors_alone_to_the_last_bit(year, number):
 
 
 @pytest.mark.parametrize(
-    "birthday,claim,limits",
+    "birthday,claim,limit",
     [
-        # Six month ends under 21 and six from age 21. The annual rate
-        # already reflects the November cut, so each half has equal weight.
-        (20011006, None, (50_270, 9_100)),
-        (19821006, "claims_veteran_employer_ni_relief", (50_270,)),
-        (19821006, "claims_special_tax_site_employer_ni_relief", (25_000,)),
+        (19821006, "claims_veteran_employer_ni_relief", 50_270),
+        (19821006, "claims_special_tax_site_employer_ni_relief", 25_000),
     ],
 )
-def test_director_annual_employer_rate_after_zero_rate_relief(birthday, claim, limits):
+def test_director_annual_employer_rate_after_zero_rate_relief(birthday, claim, limit):
     """Reg 8 annual period, 2022 Repeal Act Sch para 5 and NIC Act 2022 s.8."""
-    payments = [60_000] + [
-        limit + delta for limit in limits for delta in (-0.01, 0, 0.01)
-    ]
+    payments = [60_000] + [limit + delta for delta in (-0.01, 0, 0.01)]
     people = [
         {
             "age": 2022 - birthday // 10_000,
             "date_of_birth": birthday,
             "is_full_year_category_a_director": True,
             "employment_income": pay,
-            **({claim: True} if claim else {}),
+            claim: True,
         }
         for pay in payments
     ]
-    expected = [
-        0.1453 * sum(max(pay - limit, 0) for limit in limits) / len(limits)
-        for pay in payments
-    ]
+    expected = [0.1453 * max(pay - limit, 0) for pay in payments]
     simulation = simulate(people, 2022)
     assert simulation.calculate("ni_class_1_employer", 2022) == pytest.approx(
         expected, abs=0.01

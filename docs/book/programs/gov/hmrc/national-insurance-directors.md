@@ -18,7 +18,8 @@ employment and was in category A until State Pension age. The input defaults
 to `False` and
 the model does not infer it from salary, dividends or company ownership.
 In other model years, even an explicit `True` leaves the ordinary calculation
-unchanged. A value entered for one year carries forward to later years, like
+unchanged, with one exception: in 2015–16 it gives a member of a contracted-out
+pension scheme the yearly limits of the rebate. A value entered for one year carries forward to later years, like
 other inputs, so enter `False` for a later year in which it is not so.
 
 Regulation 8(3) also gives the whole-year earnings period to a person who was a
@@ -147,13 +148,14 @@ Schedule paragraph 5, sets 14.53% for directors for the whole year, above the
 (£30,000 − £9,100) × 14.53% = £3,036.77. The measures of employer cost and of
 NI on salary sacrifice above the cap use the same rate.
 
-For the annual earnings period under regulation 8, the model uses age at
-each month end to split pay between employer thresholds. A director paid
-£60,000 who turns 21 on 6 October 2022 has six paydays in each band.
-The model charges 14.53% × ((£60,000 − £50,270) + (£60,000 − £9,100)) / 2
-= £4,404.77. The annual rate already accounts for November's cut. An election
-for a veteran or special tax site uses the same annual rate above the
-applicable whole-year limit.
+An election for a veteran or special tax site uses the same annual rate above
+the applicable whole-year limit.
+
+A director under 21 and an apprentice director under 25 are in other categories.
+Leave the input out for them, also in the year of that birthday. HMRC adds up the
+pay before and after it ([CA44 of November 2022][ca44], paragraphs 57 to 59),
+and the model does not
+([#3899](https://github.com/PolicyEngine/policyengine-uk/issues/3899)).
 
 Where a reform changes employer NI, the model by default changes pay so that the
 employer's cost [stays the same][incidence], as far as it can. Pay can't fall
@@ -236,6 +238,7 @@ encoded policy-parity claim.
 
 [rates]: https://www.gov.uk/guidance/rates-and-thresholds-for-employers-2022-to-2023
 [directors]: https://www.gov.uk/employee-directors
+[ca44]: https://assets.publishing.service.gov.uk/media/635117b4d3bf7f6183b857dc/CA44_Nov_2022.pdf
 [incidence]: ../../../assumptions/employer-ni-incidence.md
 [reg8]: https://www.legislation.gov.uk/uksi/2001/1004/regulation/8
 [reg11]: https://www.legislation.gov.uk/uksi/2001/1004/regulation/11/2020-04-06

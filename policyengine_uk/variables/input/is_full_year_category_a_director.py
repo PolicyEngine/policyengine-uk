@@ -15,8 +15,9 @@ class is_full_year_category_a_director(Variable):
         "other years the rates did not change during "
         "the year, so directors pay the ordinary rates and the fact changes no "
         "National Insurance. A value entered for one year carries forward to later years, "
-        "like other inputs. It does not describe appointment years, other "
-        "categories or payroll timing."
+        "like other inputs. It does not describe appointment years, payroll "
+        "timing or other categories, such as those of a director under 21 and "
+        "an apprentice director under 25."
     )
     entity = Person
     definition_period = YEAR

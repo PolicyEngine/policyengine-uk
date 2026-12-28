@@ -22,10 +22,10 @@ class ni_class_1_employer(Variable):
         "Freeport and Investment Zone employees, instead of the zero rate by age. "
         "A claim covers the year's pay: the model then applies one limit to all of "
         "it, the highest open to the employer at the year's age."
-        " For a full-year category A director in 2022–23 the model uses age "
-        "on each payday for the age split but applies 14.53% without payday "
-        "rate weights, reflecting the annual earnings period in regulation 8 "
-        "of the Social Security (Contributions) Regulations 2001. In 2015–16 the net "
+        " For a full-year category A director in 2022–23 the model applies "
+        "14.53% without payday rate weights, reflecting the annual earnings "
+        "period in regulation 8 of the Social Security (Contributions) "
+        "Regulations 2001. In 2015–16 the net "
         "amount includes any refundable contracted-out credit and can be negative."
     )
     definition_period = YEAR
