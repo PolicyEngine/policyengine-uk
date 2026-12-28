@@ -38,7 +38,7 @@ class housing_benefit_child_disability_premiums(Variable):
     def formula(benunit, period, parameters):
         p = parameters(period).gov.dwp.housing_benefit.premiums
         person = benunit.members
-        child = person("is_child_or_young_person_for_legacy_benefits", period)
+        child = person("is_child_or_young_person_for_housing_benefit", period)
         disabled, enhanced = child_disability_premium_benefit_conditions(person, period)
         # The formula counts AFIP for any child or young person in both premiums.
         afip = person("armed_forces_independence_payment", period) > 0

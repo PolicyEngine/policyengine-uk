@@ -1,0 +1,15 @@
+description: Number of years to count back from 1 January in the licence year to find the exclusive construction date for historic car exemption from vehicle excise duty.
+values:
+  '2015-04-01': 40
+metadata:
+  unit: year
+  period: year
+  label: Historic car exemption cutoff in years
+  note: The fixed cutoffs of 1 January 1975 and 1 January 1976 give the same offset as the rolling rule from April 2017.
+  reference:
+  - title: Vehicle Excise and Registration Act 1994, Schedule 2, paragraph 1A
+    href: https://www.legislation.gov.uk/ukpga/1994/22/schedule/2/paragraph/1A
+  - title: Finance Act 2015, section 59
+    href: https://www.legislation.gov.uk/ukpga/2015/11/section/59
+  - title: Finance Act 2016, section 151
+    href: https://www.legislation.gov.uk/ukpga/2016/24/section/151
