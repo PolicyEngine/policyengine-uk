@@ -153,6 +153,7 @@
       benunit:
         members: person
         would_claim_uc: false
+        would_claim_uc_at_legacy_closure: false
     households:
       household:
         members: person
