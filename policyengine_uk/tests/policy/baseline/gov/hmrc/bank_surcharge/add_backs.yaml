@@ -1,0 +1,32 @@
+# Loss relief and transferred gains in surcharge profits (CTA 2010 ss.269DA,
+# 269DC, 269DCA and 269DD).
+- name: Case 1, add-backs at 3% in 2025-26.
+  period: 2025
+  # Values are float32: near 10m one step is 1, so allow it.
+  absolute_error_margin: 1
+  input:
+    firm_legal_form: [COMPANY, COMPANY, COMPANY, COMPANY, COMPANY]
+    firm_is_bank: [true, true, true, true, false]
+    firm_taxable_trading_profit: [300_000_000, 300_000_000, 130_000_000, 90_000_000, 300_000_000]
+    firm_bank_surcharge_loss_relief_added_back: [20_000_000, 0, 0, 10_000_000, 20_000_000]
+    firm_bank_surcharge_net_transferred_gains: [5_000_000, 0, -10_000_000, 0, 5_000_000]
+  output:
+    # 1. 300m + 20m + 5m = 325m; less the 100m allowance, 225m x 3%.
+    # 2. Inputs at 0: 200m x 3%.
+    # 3. Gains transferred in: 130m - 10m = 120m; 20m x 3%.
+    # 4. 90m + 10m = 100m, exactly the allowance.
+    # 5. Not a bank.
+    bank_surcharge: [6_750_000, 6_000_000, 600_000, 0, 0]
+
+- name: Case 2, the same firm at 6% in 2027-28.
+  period: 2027
+  absolute_error_margin: 1
+  input:
+    firm_legal_form: [COMPANY, COMPANY]
+    firm_is_bank: [true, true]
+    firm_taxable_trading_profit: [300_000_000, 300_000_000]
+    firm_bank_surcharge_loss_relief_added_back: [20_000_000, 0]
+    firm_bank_surcharge_net_transferred_gains: [5_000_000, 0]
+  output:
+    # 225m x 6% and 200m x 6%.
+    bank_surcharge: [13_500_000, 12_000_000]
