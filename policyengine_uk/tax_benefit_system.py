@@ -67,6 +67,7 @@ from policyengine_uk.parameters.gov.economic_assumptions.create_statutory_uprati
     add_statutory_uprating_inputs,
 )
 from policyengine_uk.parameters.gov.hmrc.create_threshold_indexation import (
+    add_married_and_blind_allowance_indexation,
     add_threshold_indexation,
 )
 from policyengine_uk.parameters.gov.economic_assumptions.lag_average_earnings import (
@@ -98,6 +99,7 @@ from policyengine_uk.utils.dated_reforms import (
 from policyengine_uk.utils.parameters import (
     add_removed_parameter_aliases,
     backdate_parameters,
+    check_reform_names_no_removed_parameter,
     convert_to_fiscal_year_parameters,
 )
 
@@ -154,6 +156,7 @@ GENERATION_STEPS = (
     project_savings_credit_threshold,
     project_pension_age_allowances,
     add_threshold_indexation,
+    add_married_and_blind_allowance_indexation,
     add_uc_standard_allowance_uprating,
     add_uc_health_element_uprating,
     add_lsr_deprecation_aliases,
@@ -298,25 +301,36 @@ class CountryTaxBenefitSystem(TaxBenefitSystem):
     variables: Dict[str, Variable]
 
     # Variables that hold part of another variable's value: each award's
-    # claimant-or-partner part (CLAIMANT_OR_PARTNER_AWARDS), and the report
-    # and the entitlement that Severe Disablement Allowance and rules about it
-    # start from.
-    # Neutralizing a variable neutralizes its parts, so a value entered or set
-    # for a part (as disable_simulated_benefits sets the claimant's and partner's awards
-    # for each year) cannot outlive the award it is part of.
+    # claimant-or-partner part (CLAIMANT_OR_PARTNER_AWARDS). Neutralizing a
+    # variable neutralizes its parts, so a value entered or set for a part
+    # (as disable_simulated_benefits sets the claimant's and partner's awards
+    # for each year) cannot outlive the award it is part of. The entitlement to
+    # Severe Disablement Allowance ends with the allowance too.
     variable_parts: Dict[str, Tuple[str, ...]] = {
         **{award: (part,) for award, part in CLAIMANT_OR_PARTNER_AWARDS.items()},
-        "sda": ("sda_reported", "sda_pre_overlap"),
+        "sda": ("sda_pre_overlap",),
     }
 
     def preprocess_situation(self, situation: dict, default_period=None) -> dict:
         check_reclaim_situation(situation, default_period)
         return situation
 
+    def apply_reform_set(self, reform) -> None:
+        """Apply a reform, unless it names a removed parameter."""
+        check_reform_names_no_removed_parameter(reform)
+        super().apply_reform_set(reform)
+
+    def modify_parameters(self, modifier_function):
+        """Change the parameters, unless a dictionary names a removed one."""
+        check_reform_names_no_removed_parameter(modifier_function)
+        return super().modify_parameters(modifier_function)
+
     def neutralize_variable(self, variable_name: str) -> None:
-        super().neutralize_variable(variable_name)
-        for part in self.variable_parts.get(variable_name, ()):
-            super().neutralize_variable(part)
+        for name in (variable_name, *self.variable_parts.get(variable_name, ())):
+            neutralized = self.variables.get(name)
+            super().neutralize_variable(name)
+            # Core's copy keeps no link to the variable it was made from.
+            self.variables[name].baseline_variable = neutralized
 
     def reset_parameter_caches(self):
         """Clear dated views through their Core owners, retaining the tree."""

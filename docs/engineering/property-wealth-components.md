@@ -166,9 +166,15 @@ If a dataset stores a financial-only survey total in
 the formula treats that total as a complete override and counts none of the
 household's land or property for that unit. The data producer must move such a
 total to `benunit_reported_capital` before the formula can count the property.
-Ordinary Housing Benefit, Income Support, income-based JSA and income-related
-ESA do not replace their source pools with a financial-only report, so their
-existing routing is retained. Each of the six programmes' capital sources
+Housing Benefit uses a family's `benunit_reported_capital` only when the home
+has no land or property in its Housing Benefit capital sources. Otherwise the
+ordinary assessment shares the household pool by claimant and partner counts.
+A nonnegative `housing_benefit_reported_capital` replaces that family's whole
+assessment, including property, in either case. Neither entry reallocates
+capital to other families. Savings Credit alone and passports take precedence.
+Income Support, income-based JSA and income-related ESA do not replace their
+source pools with a financial-only report, so their existing routing is
+retained. Each of the six programmes' capital sources
 names `share_like_capital`'s two parts,
 `share_like_capital_with_sale_expenses` and
 `share_like_capital_without_sale_expenses`, which split its component-aware

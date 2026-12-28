@@ -14,8 +14,7 @@ values:
   # determination of limited capability is not a benefit, allowance or credit.
   2015-01-01:
     - incapacity_benefit
-    - sda_pre_overlap  # entitlement before overlapping benefits
-    - sda
+    - sda_pre_overlap
     - carers_allowance_pre_overlap
     - receives_carers_allowance
     - esa_contrib

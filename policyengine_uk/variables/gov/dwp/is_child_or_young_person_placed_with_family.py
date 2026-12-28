@@ -10,7 +10,9 @@ class is_child_or_young_person_placed_with_family(Variable):
         "the claimant or partner and is placed with their benefit unit by a "
         "local authority, such as a foster child (see "
         "is_looked_after_by_local_authority), or placed for adoption (see "
-        "is_placed_for_adoption). Under Income Support, income-based "
+        "is_placed_for_adoption). Enter housing_benefit_unused_bedrooms "
+        "to report the actual spare rooms for the Housing Benefit carer "
+        "condition. Under Income Support, income-based "
         "Jobseeker's Allowance, income-related Employment and Support "
         "Allowance and Housing Benefit they are not a member of the "
         "claimant's household, and under Housing Benefit they do not occupy "
@@ -25,11 +27,10 @@ class is_child_or_young_person_placed_with_family(Variable):
         "19(2)(c) excludes from 'young person' anyone to whom the Children "
         "(Leaving Care) Act 2000 s.6 applies, such as an eligible child aged "
         "16 or 17 who has been looked after for 13 weeks since age 14; such "
-        "a person is an occupier, not placed. Housing Benefit in the model "
-        "does not apply that exclusion "
-        "(is_excluded_from_benefits_under_leaving_care_act, which only Council "
-        "Tax Reduction reads) and treats every looked-after qualifying young "
-        "person as placed."
+        "a person is an occupier, not placed. The model applies that exclusion "
+        "only to someone who is not placed "
+        "(is_care_leaver_outside_housing_benefit_family), and treats every "
+        "looked-after qualifying young person as placed."
     )
     definition_period = YEAR
     reference = (
