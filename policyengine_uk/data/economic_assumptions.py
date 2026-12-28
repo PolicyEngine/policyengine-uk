@@ -270,6 +270,8 @@ YEAR_SPECIFIC_INPUTS = frozenset(
         "childcare_grant_assessed_dependants_income",
         "employment_income_tax_paid",
         "files_tax_return",
+        "has_other_housing_benefit_shared_rate_exemption",
+        "housing_benefit_unused_bedrooms",
         "in_plan_2_course_period",
         "student_loan_payroll_deductions",
         "uc_migration_claim",
@@ -340,7 +342,13 @@ RESIDENTIAL_PROPERTY_INPUTS = (
 
 def _uprating_index_map() -> dict:
     with open(Path(__file__).parent / "uprating_indices.yaml", "r") as f:
-        return yaml.safe_load(f)
+        uprating = yaml.safe_load(f)
+    # Project stored whole-family assessments together. Situation inputs
+    # still default to -1 in any year without a supplied assessment.
+    for variables in uprating.values():
+        if "pension_credit_reported_capital" in variables:
+            variables.append("housing_benefit_reported_capital")
+    return uprating
 
 
 def uprating_input_paths() -> list:
