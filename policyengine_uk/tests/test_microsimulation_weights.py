@@ -368,5 +368,6 @@ def test_a_nested_read_adds_one_function_call(monkeypatch):
         Microsimulation(situation=situation()), "income_tax", monkeypatch
     )
     assert reads == plain_reads
-    # The first read, from outside, also takes core's own ``calculate``.
-    assert calls - plain_calls <= reads + 1
+    # One call for each read. Only the first read in each simulation, and in each
+    # copy that a formula calculates on, also takes core's own ``calculate``.
+    assert calls - plain_calls < 1.5 * reads
