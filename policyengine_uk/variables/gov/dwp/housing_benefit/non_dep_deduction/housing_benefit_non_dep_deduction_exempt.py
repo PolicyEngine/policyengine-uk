@@ -1,6 +1,7 @@
 from policyengine_uk.model_api import *
 from policyengine_uk.variables.gov.dwp.housing_benefit.non_dep_deduction._non_dependants import (
     has_earned_income,
+    works_and_only_assumed_to_study,
 )
 from policyengine_uk.variables.gov.local_authorities.council_tax_reduction._legacy import (
     is_full_time_student_non_dep,
@@ -13,7 +14,9 @@ class housing_benefit_non_dep_deduction_exempt(Variable):
     label = "Exempt from Housing Benefit non-dependant deductions"
     documentation = (
         "Modelled exemptions: a full-time student (SI 2006/213 reg 74(7)(c)-(e); "
-        "SI 2006/214 reg 55(7)(e)); a non-dependant on State Pension Credit "
+        "SI 2006/214 reg 55(7)(e)), but not someone of 18 or 19 in work of "
+        "remunerative_work_hours or more with no education entered; "
+        "a non-dependant on State Pension Credit "
         "(reg 74(10); reg 55(9)); and a non-dependant under 25 on Income "
         "Support or income-based JSA, or entitled to Universal Credit "
         "calculated on no earned income (reg 74(8); reg 55(8)); and the "
@@ -36,7 +39,9 @@ class housing_benefit_non_dep_deduction_exempt(Variable):
 
     def formula(person, period, parameters):
         p = parameters(period).gov.dwp.housing_benefit.non_dep_deduction
-        full_time_student = is_full_time_student_non_dep(person, period)
+        full_time_student = is_full_time_student_non_dep(
+            person, period
+        ) & ~works_and_only_assumed_to_study(person, period, p.remunerative_work_hours)
         # IS, income-based JSA and SPC count for the person they are payable
         # to (reg 2(1), (3)); Universal Credit for both joint claimants.
         on_pension_credit = person("is_on_pension_credit", period)

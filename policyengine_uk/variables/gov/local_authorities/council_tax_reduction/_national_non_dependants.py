@@ -12,6 +12,7 @@ from policyengine_uk.variables.gov.dwp.housing_benefit.non_dep_deduction._non_de
     has_earned_income,
     is_on_legacy_income_related_benefit,
     non_dependant_weekly_gross_income,
+    works_and_only_assumed_to_study,
 )
 from policyengine_uk.variables.gov.local_authorities.council_tax_reduction._legacy import (
     disregarded_for_council_tax_discount_by_non_dep_rule,
@@ -70,6 +71,30 @@ def is_qualifying_income_related_benefit_claimant(
     )
 
 
+def _remunerative_work_hours(person, period, parameters, pensioner_applicant):
+    """The weekly hours of remunerative work in the scheme of an applicant who is
+    (pensioner_applicant) or is not a pensioner. Where no national scheme
+    deducts, no hours are enough."""
+    local_authorities = parameters(period).gov.local_authorities
+    country = person.household("country", period)
+    return select(
+        [
+            is_england_pensioner_scheme(country, pensioner_applicant),
+            is_scotland_scheme(country),
+            is_wales_scheme(country),
+        ],
+        [
+            scheme.non_dep_deduction.remunerative_work_hours
+            for scheme in (
+                local_authorities.england.council_tax_reduction.pensioners,
+                local_authorities.scotland.council_tax_reduction,
+                local_authorities.wales.council_tax_reduction,
+            )
+        ],
+        default=np.inf,
+    )
+
+
 def non_dep_deduction_exempt(person, period, parameters, pensioner_applicant):
     """Whether a national scheme makes no deduction for this person from the
     claim of an applicant who is (pensioner_applicant) or is not a pensioner."""
@@ -83,7 +108,13 @@ def non_dep_deduction_exempt(person, period, parameters, pensioner_applicant):
         is_scotland_scheme(country),
         is_wales_scheme(country),
     ]
-    full_time_student = is_full_time_ctr_student(person, period)
+    full_time_student = is_full_time_ctr_student(
+        person, period
+    ) & ~works_and_only_assumed_to_study(
+        person,
+        period,
+        _remunerative_work_hours(person, period, parameters, pensioner_applicant),
+    )
     # IS, income-based JSA, income-related ESA and SPC count for the person
     # they are payable to; Universal Credit for both joint claimants.
     on_pension_credit = person("is_on_pension_credit", period)
@@ -149,17 +180,9 @@ def individual_non_dep_deduction(person, period, parameters, pensioner_applicant
         person, period, parameters, "council_tax_reduction_non_dep_gross_income"
     )
     no_income = np.zeros_like(weekly_income)
-    remunerative_work_hours = select(
-        schemes,
-        [
-            england.remunerative_work_hours,
-            scotland.remunerative_work_hours,
-            wales.remunerative_work_hours,
-        ],
-        default=np.inf,
-    )
     in_remunerative_work = (
-        person("weekly_hours", period) >= remunerative_work_hours
+        person("weekly_hours", period)
+        >= _remunerative_work_hours(person, period, parameters, pensioner_applicant)
     ) & ~is_qualifying_income_related_benefit_claimant(
         person, period, parameters, pensioner_applicant
     )

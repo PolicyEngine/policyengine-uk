@@ -1,0 +1,1 @@
+Housing Benefit, Council Tax Reduction and Pension Credit housing costs now make a non-dependant deduction for someone of 18 or 19 who works 16 hours a week or more and has no education entered, instead of taking them to be a university student.

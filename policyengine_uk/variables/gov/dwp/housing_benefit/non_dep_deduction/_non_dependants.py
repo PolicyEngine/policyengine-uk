@@ -2,6 +2,10 @@
 non-dependant deductions."""
 
 from policyengine_uk.model_api import *
+from policyengine_uk.utils.supplied_inputs import supplied_by
+from policyengine_uk.variables.household.demographic.highest_education import (
+    EducationType,
+)
 
 # Family benefits counted in a couple's gross income, besides Universal Credit.
 # They are awarded to the benefit unit, so the person-level gross income
@@ -75,6 +79,45 @@ def has_earned_income(person, period):
     income to its owner (reg 77(3)); offsets trading losses (reg 57(2)); and
     applies the floor under reg 62, a couple's floor included."""
     return person("uc_individual_earned_income", period) > 0
+
+
+def works_and_only_assumed_to_study(person, period, remunerative_work_hours):
+    """Whether the model takes the person to be a student from their age alone,
+    though they work ``remunerative_work_hours`` a week or more.
+
+    With no enrolment entered, current_education puts everyone of 18 or 19 at
+    university. The law has no such rule: it asks whether the person attends or
+    undertakes a full-time course (HB Regs 2006 reg 53(1); SI 2012/2886 Sch para
+    73(1); Income Support Regs 1987 reg 61(1) for Pension Credit). So a
+    non-dependant deduction doesn't take someone with a job of these hours to be
+    a student on that assumption. This is the model's choice of default, not a
+    limit in the law: a student with such a job still brings no deduction, once
+    an entry says that they study.
+
+    An enrolment entered for anyone in the simulation is a value for everyone in
+    it, and whoever has none of their own is then not in education. A worker of
+    18 or 19 is no student either way, so another person's entry doesn't change
+    their deduction. The other entries are each person's own."""
+    if supplied_by(person, "current_education", period):
+        return np.zeros(person.count, dtype=bool)
+    assumed = person("current_education", period) == EducationType.TERTIARY
+    # From an assumed university course the model never works out that somebody is
+    # in non-advanced education, or so a qualifying young person: at 18 and 19
+    # these are true only through an entry. Before the terminal date a qualifying
+    # young person has left education, which is no entry for studying.
+    young_person = (
+        person("is_qualifying_young_person_for_child_benefit", period)
+        | person("is_child_or_qualifying_young_person_for_child_benefit", period)
+    ) & ~person("is_before_child_benefit_terminal_date", period)
+    entered_as_studying = (
+        person("in_HE", period)
+        | person("is_in_full_time_education", period)
+        | person("is_in_non_advanced_education", period)
+        | person("is_in_approved_training", period)
+        | young_person
+    )
+    works = person("weekly_hours", period) >= remunerative_work_hours
+    return assumed & works & ~entered_as_studying
 
 
 def is_on_legacy_income_related_benefit(person, period):

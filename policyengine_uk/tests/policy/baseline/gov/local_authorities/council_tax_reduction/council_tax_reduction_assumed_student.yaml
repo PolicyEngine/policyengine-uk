@@ -1,0 +1,206 @@
+# With no education entered the model puts everyone of 18 or 19 at university, and
+# a full-time student brings no non-dependant deduction (SI 2012/2885 Sch 1 para
+# 8(7)(d); Default Scheme, SI 2012/2886 Sch para 30(7)). It doesn't assume that for
+# somebody who works 16 hours a week or more. No person here has an education
+# entered: one entry would be a value for everyone.
+#
+# £300 a week in 2026-27 is in the bands of £10.60 (England's pensioner scheme,
+# Merton, Oxford and Westminster, from £279), £11.50 (Kingston upon Thames, from
+# £279), £14.96 (Newham, £183 to £315.99), £10.95 (Scotland, from £286) and £13.35
+# (Wales, from £279). A year is 52 weeks.
+
+- name: England's pensioner scheme deducts for a worker of 18 with no education entered
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    people:
+      claimant: &pensioner
+        age: 70
+        is_household_head: true
+      adult: &worker
+        age: 18
+        weekly_hours: 35
+        employment_income: 15_600
+    benunits: &families
+      claimant_family:
+        members: [claimant]
+      adult_family:
+        members: [adult]
+        would_claim_uc: false
+        universal_credit_pre_benefit_cap: 0
+    households:
+      home:
+        members: [claimant, adult]
+        council_tax: 2_000
+        country: ENGLAND
+        local_authority: MAIDSTONE
+  output:
+    council_tax_reduction_individual_non_dep_deduction: [0, 551.20]
+
+- name: Scotland deducts for a worker of 18 with no education entered
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    people:
+      claimant: *pensioner
+      adult: *worker
+    benunits: *families
+    households:
+      home:
+        members: [claimant, adult]
+        council_tax: 2_000
+        country: SCOTLAND
+  output:
+    council_tax_reduction_individual_non_dep_deduction: [0, 569.40]
+
+- name: Wales deducts for a worker of 18 with no education entered
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    people:
+      claimant: *pensioner
+      adult: *worker
+    benunits: *families
+    households:
+      home:
+        members: [claimant, adult]
+        council_tax: 2_000
+        country: WALES
+  output:
+    council_tax_reduction_individual_non_dep_deduction: [0, 694.20]
+
+- name: A worker of 19 with 16 hours a week brings a deduction, and with fewer hours none
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    people:
+      claimant: *pensioner
+      enough_hours:
+        age: 19
+        weekly_hours: 16
+        employment_income: 15_600
+      too_few_hours:
+        age: 19
+        weekly_hours: 15.5
+        employment_income: 15_600
+    benunits:
+      claimant_family:
+        members: [claimant]
+      first_family:
+        members: [enough_hours]
+        would_claim_uc: false
+        universal_credit_pre_benefit_cap: 0
+      second_family:
+        members: [too_few_hours]
+        would_claim_uc: false
+        universal_credit_pre_benefit_cap: 0
+    households:
+      home:
+        members: [claimant, enough_hours, too_few_hours]
+        council_tax: 2_000
+        country: ENGLAND
+        local_authority: MAIDSTONE
+  output:
+    council_tax_reduction_individual_non_dep_deduction: [0, 551.20, 0]
+
+- name: Merton deducts for a worker of 18
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    people:
+      claimant: &adult_claimant
+        age: 45
+        is_household_head: true
+      adult: *worker
+    benunits: *families
+    households:
+      home:
+        members: [claimant, adult]
+        council_tax: 2_000
+        country: ENGLAND
+        local_authority: MERTON
+  output:
+    merton_council_tax_reduction_individual_non_dep_deduction: [0, 551.20]
+
+- name: Westminster deducts for a worker of 18
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    people:
+      claimant: *adult_claimant
+      adult: *worker
+    benunits: *families
+    households:
+      home:
+        members: [claimant, adult]
+        council_tax: 2_000
+        country: ENGLAND
+        local_authority: WESTMINSTER
+  output:
+    westminster_council_tax_reduction_individual_non_dep_deduction: [0, 551.20]
+
+- name: Kingston upon Thames deducts for a worker of 18
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    people:
+      claimant: *adult_claimant
+      adult: *worker
+    benunits: *families
+    households:
+      home:
+        members: [claimant, adult]
+        council_tax: 2_000
+        country: ENGLAND
+        local_authority: KINGSTON_UPON_THAMES
+  output:
+    kingston_upon_thames_council_tax_reduction_individual_non_dep_deduction: [0, 598]
+
+- name: Newham deducts for a worker of 18
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    people:
+      claimant: *adult_claimant
+      adult: *worker
+    benunits: *families
+    households:
+      home:
+        members: [claimant, adult]
+        council_tax: 2_000
+        country: ENGLAND
+        local_authority: NEWHAM
+  output:
+    newham_council_tax_reduction_individual_non_dep_deduction: [0, 777.92]
+
+- name: Oxford deducts for a worker of 18, but not for one entered as in higher education
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    people:
+      claimant: *adult_claimant
+      adult: *worker
+      student:
+        age: 18
+        weekly_hours: 35
+        employment_income: 15_600
+        in_HE: true
+    benunits:
+      claimant_family:
+        members: [claimant]
+      adult_family:
+        members: [adult]
+        would_claim_uc: false
+        universal_credit_pre_benefit_cap: 0
+      student_family:
+        members: [student]
+        would_claim_uc: false
+        universal_credit_pre_benefit_cap: 0
+    households:
+      home:
+        members: [claimant, adult, student]
+        council_tax: 2_000
+        country: ENGLAND
+        local_authority: OXFORD
+  output:
+    oxford_council_tax_reduction_individual_non_dep_deduction: [0, 551.20, 0]

@@ -16,7 +16,17 @@ class current_education(Variable):
         "NOT_IN_EDUCATION if none). This is enrolment status, not attainment "
         "— see `highest_education` for the highest completed stage. A year "
         "with no input keeps the latest earlier input; with none, it is "
-        "imputed from age."
+        "imputed from age: a stage of school under 18, university "
+        "(TERTIARY) at 18 and 19, and NOT_IN_EDUCATION from 20. Non-dependant "
+        "deductions from Housing Benefit, Council Tax Reduction and Pension "
+        "Credit housing costs exempt full-time students. There, someone of 18 "
+        "or 19 who works at least the benefit's hours of remunerative work "
+        "(16 a week) does not count as a student from age alone, unless "
+        "in_HE, is_in_full_time_education, is_in_non_advanced_education, "
+        "is_in_approved_training or their status as a qualifying young person "
+        "for Child Benefit is true. With fewer hours or none they do: "
+        "enter NOT_IN_EDUCATION for someone who has left. An entry for one "
+        "person in a simulation makes everyone without one NOT_IN_EDUCATION."
     )
     definition_period = YEAR
 
