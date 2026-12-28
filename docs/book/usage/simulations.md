@@ -491,7 +491,9 @@ inner current-law copy alive, so include both in memory planning.
 
 A subclass may keep references to parts of its own simulation, such as a
 parameter, a variable or its baseline. In a consumer's baseline they refer to
-the same parts of that baseline. `prepare_baseline` raises `ValueError` when the
+the same parts of that baseline. A saved slice or other view of an array becomes
+an array of its own there: changing it no longer changes the simulation, so read
+the value again instead. `prepare_baseline` raises `ValueError` when the
 simulation holds something that can't be copied like that: a lock; a function, a
 formula included, that leads to the simulation or to anything else that can
 change; a weak reference to a part of the simulation; the parameters as read on one date; or a branch made in a

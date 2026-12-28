@@ -335,7 +335,10 @@ def prepare_current_law_baseline(
     )
     # The caller's own path, as in ordinary construction: the loaders read the
     # name's ending, which the target of a symbolic link need not have.
+    # A subclass can tell an omitted argument from None, so pass what it passes.
     simulation = baseline_class(
+        scenario=None,
+        situation=None,
         dataset=dataset,
         trace=trace,
         capital_gains_projection=capital_gains_projection,

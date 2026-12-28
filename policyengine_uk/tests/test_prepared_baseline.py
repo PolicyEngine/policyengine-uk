@@ -776,7 +776,7 @@ def mutable_parts(root):
 
 
 def test_a_consumer_shares_no_mutable_part_with_the_preparation(tmp_path):
-    """Whatever Core or the model later adds to a simulation is covered too."""
+    """Follows attributes, containers and arrays, not slots."""
     path = local_data(tmp_path / "shared.h5", gains=True)
     prepared = Microsimulation.prepare_baseline(dataset=path)
     consumer = Microsimulation(
@@ -1591,6 +1591,29 @@ class RaisedWages(Simulation):
     def __init__(self, *args, **kwargs):
         super().__init__(*args, **kwargs)
         self.set_input("employment_income_before_lsr", 2026, np.array([50_000.0]))
+
+
+class WagesWithoutScenario(Simulation):
+    """Raises the wages only where no scenario argument was given at all."""
+
+    def __init__(self, *args, **kwargs):
+        super().__init__(*args, **kwargs)
+        if "scenario" not in kwargs or "situation" not in kwargs:
+            self.set_input("employment_income_before_lsr", 2026, np.array([50_000.0]))
+
+
+def test_preparation_passes_the_arguments_that_ordinary_construction_passes(tmp_path):
+    """Income tax is 20% of (30,000 - 12,570) = £3,486, however the baseline is made."""
+    path = local_data(tmp_path / "arguments.h5", families=[(30_000, False)])
+    prepared = WagesWithoutScenario.prepare_baseline(dataset=path)
+    for token in (None, prepared):
+        baseline = WagesWithoutScenario(
+            dataset=path,
+            scenario=LOWER_ALLOWANCE,
+            situation=None,
+            prepared_baseline=token,
+        ).baseline
+        assert values(baseline, "income_tax", 2026) == pytest.approx(3_486)
 
 
 def test_a_subclass_may_set_an_input_in_its_constructor(tmp_path):
