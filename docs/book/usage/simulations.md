@@ -362,6 +362,32 @@ Annual scenarios use the rules on 30 April. In Scotland, Discretionary
 Housing Payments make up the loss from the reduction. The model omits
 these payments, so simulated losses can exceed what tenants lose in practice.
 
+## Benefit cap grace periods
+
+Enter only the part of a grace period that falls in each tax year, on the
+benefit unit. The model spreads the award evenly and applies the cap only
+outside that period. It cannot check past monthly earnings or work history.
+
+For Universal Credit, enter `uc_benefit_cap_grace_period_months`. Count
+assessment periods in which the grace period starts or ends as well as those
+wholly inside it. The nine months start on the most recent qualifying date
+under [regulation 82](https://www.legislation.gov.uk/uksi/2013/376/regulation/82).
+
+- For an existing claimant, use the first day of the assessment period in
+  which earnings fall below the threshold.
+- For a new claim, use the day after paid work ends, before entitlement begins.
+  For example, if work ends on 31 March, count from 1 April.
+
+Earnings must have reached the threshold in each of the preceding twelve
+months. Use combined earnings for a couple.
+
+For Housing Benefit, enter `housing_benefit_benefit_cap_grace_period_weeks`.
+Under [regulation 75E](https://www.legislation.gov.uk/uksi/2006/213/regulation/75E),
+count 39 weeks from the day after the last day of work. The claimant or
+partner must have worked without entitlement to Income Support, Jobseeker’s
+Allowance or Employment and Support Allowance in at least 50 of the 52 weeks
+before that last day. Count overlapping weeks only once.
+
 ## Simulating policy scenarios
 
 To test policy changes, create a scenario and apply it to your simulation. This example shows what happens when we increase Universal Credit's standard allowance for single people aged 25 or over from the current rate to £500 per month:
