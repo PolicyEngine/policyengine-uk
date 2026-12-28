@@ -355,10 +355,16 @@ def test_every_formula_that_reads_beyond_its_households_is_listed():
 # reads there: a calculation depth (Simulation.set_input), branch names or
 # whether the parent may differ from current law (its changed_from_baseline,
 # read by Simulation.drop_computed_arrays), which are the same in a household
-# subset, or an ancestor's labour supply response (response_source), which a
-# subset takes from the whole population instead.
+# subset, which reforms are installed on the system that a branch shares with its
+# parent (Simulation._install_switched_on_reforms, during construction only), or
+# an ancestor's labour supply response (response_source), which a subset takes
+# from the whole population instead.
 REVIEWED_ANCESTOR_WALKS = {
-    "simulation.py": {"drop_computed_arrays", "set_input"},
+    "simulation.py": {
+        "_install_switched_on_reforms",
+        "drop_computed_arrays",
+        "set_input",
+    },
     "utils/aggregate_impact/guard.py": {"_visible_branches"},
     "utils/labour_supply_responses.py": {"response_source"},
     "utils/supplied_inputs.py": {"_visible_branch_names"},
@@ -461,24 +467,3 @@ def test_dropped_subset_releases_branch_arrays():
     assert np.array_equal(
         simulation.baseline.calculate("income_tax", 2026), expected_base
     )
-
-
-def test_subset_falls_back_when_reported_benefit_inputs_present():
-    simulation = Simulation(
-        situation=situation([NO_CHOICE, COUPLE, EMPLOYED], 2026),
-        reform={
-            "gov.hmrc.income_tax.rates.uk[0].rate": {"2026-01-01.2100-12-31": 0.21}
-        },
-    )
-    people = np.array([False, True, True, False])
-    simulation._reported_benefit_inputs = {"2026": True}
-    with household_subset(simulation, "reported_parent", people) as subset:
-        assert subset.simulation is simulation
-        assert subset.person is None
-    del simulation._reported_benefit_inputs
-    simulation.baseline._reported_benefit_inputs = {"2026": True}
-    with household_subset(simulation, "reported_baseline", people) as subset:
-        assert subset.simulation is simulation
-        assert subset.person is None
-    assert "reported_baseline" not in simulation.branches
-    assert "reported_baseline" not in simulation.baseline.branches

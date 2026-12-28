@@ -1,0 +1,25 @@
+description: >-
+  Weekly hours at the national living wage that set the Universal Credit
+  administrative earnings threshold for a couple's combined earnings. The
+  Secretary of State must not impose a work search requirement on a claimant
+  in a couple whose earnings together reach it. Before 26 September 2022 the
+  threshold was an amount above a Jobseeker's Allowance personal allowance
+  instead.
+values:
+  2022-09-26: 19
+  2023-01-30: 24
+  2024-05-13: 29
+metadata:
+  unit: hour
+  period: week
+  preserve_calendar_dates: true
+  label: Universal Credit administrative earnings threshold hours (couple)
+  reference:
+    - title: The Universal Credit Regulations 2013 reg. 99(6)(b)
+      href: https://www.legislation.gov.uk/uksi/2013/376/regulation/99
+    - title: The Universal Credit (Administrative Earnings Threshold) (Amendment) Regulations 2022 reg. 2
+      href: https://www.legislation.gov.uk/uksi/2022/886/made
+    - title: The Universal Credit (Administrative Earnings Threshold) (Amendment) Regulations 2023 reg. 2
+      href: https://www.legislation.gov.uk/uksi/2023/7/made
+    - title: The Universal Credit (Administrative Earnings Threshold) (Amendment) (No. 2) Regulations 2024 reg. 2
+      href: https://www.legislation.gov.uk/uksi/2024/536/made

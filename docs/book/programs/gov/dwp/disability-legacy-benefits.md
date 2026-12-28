@@ -69,6 +69,73 @@ addition. This is a deliberate simplification: SDA was closed to new
 claims in 2001 and the remaining caseload is small and old enough that
 nearly all recipients qualify for the highest age-related addition.
 
+## Income Support income treatment
+
+These rules cover working-age families in Great Britain receiving one of
+the newly counted benefits. Where either adult has reached Pension Credit
+qualifying age, the model retains its previous calculation pending support
+for the pensioner premiums. In Northern Ireland it keeps the previous
+treatment. It counts Widowed Parent's Allowance above £10 a
+week and omits the other benefits listed below because current disregard
+amounts under SR 1987/459 have not been implemented here.
+
+Under [regulation 40](https://www.legislation.gov.uk/uksi/1987/1967/regulation/40)
+and [Schedule 9](https://www.legislation.gov.uk/uksi/1987/1967/schedule/9),
+Income Support counts the claimant's and partner's SDA, Industrial Injuries
+Disablement Benefit (IIDB) and Maternity Allowance in full. A child's own
+benefits do not count. Paragraphs 6 to 9 exclude DLA, Attendance Allowance
+and mobility supplements. Enter a mobility supplement included in `afcs`
+as `war_pension_mobility_supplement`. This defaults to zero. Attendance
+additions within a gross payment remain unidentified.
+
+The model estimates Maternity Allowance weeks by dividing the annual total
+by the year's flat weekly rate. More than 39 weeks implies multiple claims.
+Totals above 52 full-rate weeks are spread over the year. Enter the actual
+annual total and `maternity_allowance_weeks` for a lower rate.
+Only paid weeks can lose their entire award to that payment. Other income
+is treated as uniform across weeks. If both adults receive Maternity
+Allowance, the model assumes both spells end together.
+
+Under [Schedule 2 paragraphs 11 and 12](https://www.legislation.gov.uk/uksi/1987/1967/schedule/2),
+adult SDA, either component of DLA or PIP, Armed Forces Independence Payment,
+Attendance Allowance, certified blindness, long-term Incapacity Benefit or a
+separately identified war pension mobility supplement qualifies the family
+for one Income Support disability premium. Scottish Adult Disability Payment
+qualifies through the shared premium from 2022. Enter
+`incapacity_benefit_long_term` as 1 for long-term or 0 for short-term receipt.
+If the distinction determines the premium and the term is unknown, the
+previous means test applies. A child's
+payment does not qualify. For these working-age families with a disability
+premium, [Schedule 8 paragraph 4](https://www.legislation.gov.uk/uksi/1987/1967/schedule/8/paragraph/4)
+disregards up to £20 a week of net earnings separately from war pensions.
+
+Otherwise, [Schedule 8 paragraphs 6 to 6B](https://www.legislation.gov.uk/uksi/1987/1967/schedule/8)
+allow carers with a carer premium up to £20 a week of their own net earnings.
+Two carers share that limit. An ordinary working partner can contribute up
+to £5 within it. Couples retain at least their usual disregard, capped at
+net earnings. These allowances do not stack with the lone-parent or disability
+disregard. Regulation 38(11) prevents a self-employment loss from reducing
+earnings from another job.
+
+Paragraph 54 exempts the supplementary part of a war widow’s or widower’s
+pension in full. Include it in `war_widows_pension` and enter that part
+separately as `war_widows_supplementary_pension`. If omitted, it defaults
+to zero and the whole pension counts before the paragraph 16 disregard.
+
+Paragraph 16 disregards up to £10 a week from each adult's war disablement
+pension, Armed Forces guaranteed income payment, war widow's or widower's
+pension and Widowed Parent's Allowance. The last already enters taxable
+benefit income. As in Pension Credit, `afcs` combines the first two payments,
+which share one disregard unless the independently qualifying part is
+entered in `afcs_guaranteed_income_payment`. Leave payments sharing the
+paragraph 16(cc) disregard combined.
+
+Paragraph 36 limits the family's combined disregard to £20 a week (£1,040
+over 52 weeks). The model omits the student income disregards that share
+this limit. Annual totals cannot identify the paragraph 37 exception for
+same-source payments that fall in one week and cannot be assigned to their
+due weeks.
+
 ## Universal Credit income treatment
 
 Universal Credit counts a claimant's or assessed partner's Incapacity Benefit
