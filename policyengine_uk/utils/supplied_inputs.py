@@ -187,8 +187,10 @@ SUPPLIED_INPUT_VARIABLES = frozenset(
         "uc_childcare_element",
         "uc_expected_hours",
         "uc_income_reduction",
+        "uc_is_adopter_in_first_year",
         "uc_is_in_pregnancy_or_post_confinement_period",
         "uc_is_responsible_carer",
+        "uc_is_responsible_foster_parent_of_child_under_one",
         "uc_LCWRA_element",
         "uc_maximum_childcare_element_amount",
         "uc_young_adult_housing_costs_excluded",
@@ -221,8 +223,9 @@ REQUIRED_STORED_INPUTS = frozenset(
 # has an input of its own: an assessed year's PIP points and an earlier year's
 # category of PIP or Adult Disability Payment, the Class 4 balance of
 # earlier losses, the evidence of earlier study for a maintenance loan, the
-# weeks already paid of Northern Ireland's PIP supplementary payment, and the
-# mobility categories that vehicle excise duty reads for standard mobility. A
+# weeks already paid of Northern Ireland's PIP supplementary payment, the
+# mobility categories that vehicle excise duty reads for standard mobility, and
+# the adoptions and foster placements that name a couple's responsible carer. A
 # single-year export warns about earlier inputs supplied after construction
 # and about earlier supplementary weeks supplied at construction too.
 # test_dataset_export_later_inputs.py lists the files that
@@ -254,6 +257,8 @@ READS_EARLIER_INPUTS = frozenset(
         "pip_m_planning_and_following_journeys",
         "pip_m_points",
         "trading_loss",
+        "uc_is_adopter_in_first_year",
+        "uc_is_responsible_foster_parent_of_child_under_one",
     }
 )
 
