@@ -22,7 +22,7 @@ class income_support_counts_untaxed_benefits(Variable):
             person("is_claimant_or_partner", period)
             & (
                 (person("iidb", period) > 0)
-                | (person("sda", period) > 0)
+                | (person("sda_pre_overlap", period) > 0)
                 | (person("maternity_allowance", period) > 0)
                 | (person("afcs", period) > 0)
                 | (person("war_widows_pension", period) > 0)
