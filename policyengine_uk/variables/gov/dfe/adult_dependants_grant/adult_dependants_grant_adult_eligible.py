@@ -24,7 +24,12 @@ class adult_dependants_grant_adult_eligible(Variable):
 
         # The couple may be the student's parents, not the student and a partner.
         claimant_or_partner = person("student_support_is_claimant_or_partner", period)
-        partner_path = is_couple & claimant_or_partner & (age >= 25)
+        partner_path = (
+            is_couple
+            & claimant_or_partner
+            & (person.benunit.sum(claimant_or_partner) >= 2)
+            & (age >= 25)
+        )
         other_adult_path = has_other_adult_dependant & (
             other_adult_income <= p.other_adult_income_limit
         )
