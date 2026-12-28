@@ -391,8 +391,10 @@ def test_signed_tax_is_independent_of_an_unrelated_carer(country, age):
             assert sim.calculate("housing_benefit", 2025)[0] == pytest.approx(
                 6_932.48, abs=0.01
             )
+            # A refund leaves no tax payable to disregard, so the income is the
+            # £14,990 of Housing Benefit: £1,500 - 20% x (£14,990 - £11,809.20).
             assert sim.calculate("council_tax_reduction", 2025)[0] == pytest.approx(
-                961.04, abs=0.01
+                863.84, abs=0.01
             )
 
 
@@ -414,11 +416,13 @@ def test_projected_tenant_is_not_taxed_on_an_unpaid_weekly_supplement():
     # £5,000 taxable interest. Without pay the model recalculates ordinary
     # CSP (£89.50 a week), but must not invent the weekly supplement.
     # £8,200 + 52 × £89.50 - £12,570 = £284 above the allowance, reducing
-    # the savings starting band by £284. CTR also excludes its starter tax.
-    tax = 4_102.67 * 0.19 + (8_200 - 4_102.67) * 0.20 + 5_000 * 0.24
-    income = 12_570 + 500 + 8_200 - 52 * 5 - (tax - 284 * 0.24)
-    hb = 9_000 - 0.65 * (income - 12_858.66)
-    ctr = 1_500 - 0.20 * (income + 284 * 0.19 - 13_825.27)
+    # the savings starting band by £284.
+    counted_tax = 4_102.67 * 0.19 + (8_200 - 4_102.67) * 0.20
+    income = 12_570 + 500 + 8_200 - 52 * 5
+    hb = 9_000 - 0.65 * (income - (counted_tax + (5_000 - 284) * 0.24) - 12_858.66)
+    # CTR disregards the tax on the pay and pension it counts, not the tax on
+    # the interest that it leaves out (SSI 2012/319 reg 31(12)).
+    ctr = 1_500 - 0.20 * (income - counted_tax - 13_825.27)
     assert sim.calculate("housing_benefit", 2027)[0] == pytest.approx(hb, abs=0.01)
     assert sim.calculate("council_tax_reduction", 2027)[0] == pytest.approx(
         ctr, abs=0.01
