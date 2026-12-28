@@ -269,6 +269,7 @@ carries:
     - stands_as_sole_owner_or_partner_of_company
     - state_pension_split_type
     - state_pension_use_assessed_category_d
+    - state_pension_weeks_deferred
     - stocks_and_shares_isa_balance
     - student_loan_balance
     - student_loan_plan
