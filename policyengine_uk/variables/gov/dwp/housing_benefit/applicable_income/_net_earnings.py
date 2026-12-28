@@ -5,7 +5,10 @@ from policyengine_uk.utils.income_tax import (
     first_extended_scottish_threshold,
     supplied_tax_input,
 )
-from policyengine_uk.utils.legacy_means_test_tax import TAXED_BUT_NOT_COUNTED_BENEFITS
+from policyengine_uk.utils.legacy_means_test_tax import (
+    TAXED_BUT_NOT_COUNTED_BENEFITS,
+    tax_on_counted_income_from_withdrawn_allowance,
+)
 from policyengine_uk.utils.part_2_tax import calculated_tax
 from policyengine_uk.utils.pensions import pension_contributions_relief_amount
 from policyengine_uk.utils.supplied_inputs import set_model_value
@@ -443,7 +446,8 @@ def legacy_applicable_income_tax(
 
     A payroll report replaces the estimated tax on its person's pay only. The
     deduction adds the tax on their other counted income
-    (_tax_on_other_counted_income).
+    (_tax_on_other_counted_income), and the tax that a Gift Aid shortfall brings
+    back on counted income, as far as the payroll hasn't taken it.
     ``counted_income_changes`` returns a scheme's changes to that income, by
     taxable income variable. Housing Benefit passes one for Part 2 capital
     income and rent from non-dependants.
@@ -478,6 +482,12 @@ def legacy_applicable_income_tax(
     other_tax = _tax_on_other_counted_income(
         person, period, parameters, use_report, counted_income_changes
     )
+    withdrawn = tax_on_counted_income_from_withdrawn_allowance(
+        person, period, parameters
+    )
+    payroll = person("employment_income_tax_paid", period)
+    due = _income_tax_after_reductions(person, period) + withdrawn
+    other_tax = other_tax + min_(withdrawn, max_(0, due - payroll - other_tax))
     return estimated + benunit.sum(where(use_report, reported + other_tax, 0))
 
 
