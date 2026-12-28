@@ -43,13 +43,17 @@ invariant 4:
    (SI 2012/2885 Sch 1 para 13 and equivalents), Pension Credit income plus
    the savings credit where the award is savings credit only (para 14), and
    Pension Credit income otherwise.
-2. Raising IIDB or IB, or awarding SDA, raises income before tax, National
-   Insurance and the earnings disregard by exactly the added amount wherever
-   the general rules apply before and after and the zero floor does not bind.
-   The reduction never rises where the disregard and route (general rules,
-   savings credit only, guarantee credit) are unchanged. In the national
-   schemes, where both awards are strictly between nil and the liability,
-   it falls by 20% of the rise in assessed income.
+2. Raising IIDB or IB, or awarding SDA, raises income before the scheme's tax
+   deduction and the earnings disregard by exactly the rise in the three
+   benefits together wherever the general rules apply before and after and the
+   zero floor does not bind. One of them can lower another: IB comes off SDA
+   (SI 1979/597 reg 4(5)). The reduction never rises where the applicable
+   amount, the disregard and the route (general rules, savings credit only,
+   guarantee credit) are unchanged. IB and SDA can raise the applicable amount
+   of a person under pension age, through the disability premium. In the
+   national schemes, where both awards are strictly between nil and the
+   liability, the reduction falls by 20% of the rise in assessed income less
+   any rise in the applicable amount.
 3. War pensions: adding war pensions and Armed Forces Compensation Scheme
    payments leaves Council Tax Reduction income unchanged under the general
    rules, in every scheme.
@@ -101,7 +105,9 @@ WORKING_AGE_AREAS = {
 }
 NATIONAL_SCHEME_AREAS = {"MAIDSTONE", "CARDIFF", "GLASGOW_CITY"}
 BENUNIT_VARIABLES = [
+    "council_tax_reduction_applicable_amount",
     "council_tax_reduction_applicable_income",
+    "council_tax_reduction_tax_deduction",
     "council_tax_reduction_working_age_earnings_disregard",
     "council_tax_benefit",
     "council_tax_reduction_pensioner",
@@ -112,6 +118,7 @@ BENUNIT_VARIABLES = [
     "pension_credit",
 ]
 PERSON_TOTALS = ["income_tax_before_winter_fuel_payment_charge", "national_insurance"]
+COUNTED_BENEFITS = ["iidb", "incapacity_benefit", "sda"]
 
 
 def money(high):
@@ -289,6 +296,10 @@ def calculate(variants):
         np.asarray(simulation.calculate(v, YEAR, map_to="benunit"))
         for v in PERSON_TOTALS
     )
+    values["benefits"] = sum(
+        np.asarray(simulation.calculate(v, YEAR, map_to="benunit"))
+        for v in COUNTED_BENEFITS
+    )
     values["liability"] = np.asarray(
         simulation.calculate("council_tax_reduction_maximum_eligible_liability", YEAR)
     )
@@ -368,7 +379,11 @@ def test_each_benefit_counts_pound_for_pound_in_every_scheme(families, change):
         variants.append((fam, 5_000.0, {0: CHANGES[change](b)}))
     v = calculate(variants)
     base, plus = slice(0, None, 2), slice(1, None, 2)
-    added = np.array([ADDED[change](fam["benefits"][0]) for fam in families])
+    added = v["benefits"][plus] - v["benefits"][base]
+    entered = np.array([ADDED[change](fam["benefits"][0]) for fam in families])
+    assert np.all(added <= entered + 0.01), change
+    if change == "iidb":  # An industrial injuries benefit lowers no other.
+        assert np.allclose(added, entered, atol=0.01)
     income = v["council_tax_reduction_applicable_income"]
     r = route(v)
     passported = v["council_tax_reduction_relevant_income_based_benefit"].astype(bool)
@@ -376,7 +391,8 @@ def test_each_benefit_counts_pound_for_pound_in_every_scheme(families, change):
     # IB or SDA can exempt the recipient's own earnings. Add back the
     # disregard to check that the benefit itself still counts in full.
     disregard = v["council_tax_reduction_working_age_earnings_disregard"]
-    before_deductions = income + v["tax"] + disregard
+    # The scheme deducts tax on counted income only, so not the tax on rent.
+    before_deductions = income + v["council_tax_reduction_tax_deduction"] + disregard
     general = (r[base] == 0) & (r[plus] == 0) & ~passported[base] & ~passported[plus]
     unfloored = general & (income[base] > 0)
     assert np.allclose(
@@ -386,8 +402,13 @@ def test_each_benefit_counts_pound_for_pound_in_every_scheme(families, change):
     ), (change, [f for f, u in zip(families, unfloored) if u])
     ctr = v["council_tax_benefit"]
     same_disregard = np.isclose(disregard[base], disregard[plus], atol=0.01, rtol=0)
-    same_route = r[base] == r[plus]
-    assert np.all((ctr[plus] <= ctr[base] + 0.01)[same_route & same_disregard]), change
+    amount = v["council_tax_reduction_applicable_amount"]
+    # Benefits never lower the applicable amount, and only IB and SDA raise it.
+    assert np.all(amount[plus] >= amount[base] - 0.01), change
+    same_amount = np.isclose(amount[base], amount[plus], atol=0.01, rtol=0)
+    assert np.all(same_amount) or change != "iidb"
+    comparable = (r[base] == r[plus]) & same_disregard & same_amount
+    assert np.all((ctr[plus] <= ctr[base] + 0.01)[comparable]), change
     national = np.array([fam["area"] in NATIONAL_SCHEME_AREAS for fam in families])
     liability = v["liability"]
     partial = (
@@ -398,9 +419,10 @@ def test_each_benefit_counts_pound_for_pound_in_every_scheme(families, change):
         & (ctr[base] < liability[base] - 0.01)
         & (ctr[plus] < liability[plus] - 0.01)
     )
+    excess = income - amount
     assert np.allclose(
         (ctr[base] - ctr[plus])[partial],
-        (WITHDRAWAL_RATE * (income[plus] - income[base]))[partial],
+        (WITHDRAWAL_RATE * (excess[plus] - excess[base]))[partial],
         atol=0.01,
     ), change
     if PARTIAL_AWARD_PENSIONER in families:

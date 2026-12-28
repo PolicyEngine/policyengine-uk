@@ -85,8 +85,11 @@ def test_exact_award_categories_and_blindness_select_one_tier(
             reverse=reverse,
         )
     )
+    # Reg 24(2)(a): any award of either benefit gives the lower rate, "unless
+    # sub-paragraph (b) applies". The generic input gives it too.
     higher = blind or dla == "HIGHER" or pip == "ENHANCED"
-    expected = (LOWER if lower_flag and not higher else 0, HIGHER if higher else 0)
+    lower = lower_flag or dla != "NONE" or pip != "NONE"
+    expected = (LOWER if lower and not higher else 0, HIGHER if higher else 0)
     actual = child_additions(sim)
     np.testing.assert_allclose(actual, expected, atol=0.01, rtol=0)
     assert not (actual[0] > 0 and actual[1] > 0)

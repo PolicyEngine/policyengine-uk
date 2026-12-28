@@ -1,0 +1,13 @@
+description: Northern Ireland counts Personal Independence Payment for the Housing Benefit disability premium from its commencement. The annual April snapshot first includes this in 2017.
+values:
+  2006-01-01: false
+  2016-06-20: true
+metadata:
+  label: Northern Ireland PIP disability premium qualification
+  unit: bool
+  period: year
+  reference:
+    - title: Northern Ireland Housing Benefit Regulations, Schedule 4 paragraph 13(1)(a)(i)
+      href: https://www.legislation.gov.uk/nisr/2006/405/schedule/4/paragraph/13
+    - title: Personal Independence Payment consequential amendments, regulation 30(7)(b)(i)
+      href: https://www.legislation.gov.uk/nisr/2016/228/regulation/30

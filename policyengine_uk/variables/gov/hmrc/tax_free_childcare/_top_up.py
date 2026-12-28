@@ -3,6 +3,9 @@
 claim (tax_free_childcare_without_universal_credit)."""
 
 from policyengine_uk.model_api import *
+from policyengine_uk.variables.gov.hmrc.tax_free_childcare.conditions.tax_free_childcare_child_age_eligible import (
+    is_disabled_child_for_tax_free_childcare,
+)
 
 # The entries of gov.hmrc.tax_free_childcare.disqualifying_benefits that
 # are Universal Credit. A family can drop these by not claiming; the tax
@@ -42,12 +45,11 @@ def tax_free_childcare_top_up(person, period, parameters, eligible_periods):
     p = tax_free_childcare.contribution
 
     # Calculate per-person amounts
-    is_disabled = person("is_disabled_for_benefits", period)
-    is_blind = person("is_blind", period)
     is_qualifying_child = person("tax_free_childcare_qualifying_child", period)
 
-    # Person gets higher amount if either disabled or blind
-    qualifies_for_higher_amount = is_disabled | is_blind
+    qualifies_for_higher_amount = is_disabled_child_for_tax_free_childcare(
+        person, period, parameters
+    )
 
     childcare_expense = max_(person("childcare_expenses", period), 0)
     uses_qualifying_provider = person(
