@@ -110,3 +110,28 @@
     firm_residential_consideration: [300_000, 300_000, 300_000, 300_000]
   output:
     firm_residential_land_transaction_tax: [0, 19_950, 0, 0]
+
+- name: Case 11, multiple dwellings relief is the higher rates on the average price.
+  period: 2027
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [WALES, WALES]
+    firm_residential_consideration: [1_500_000, 1_200_000]
+    firm_n_residential_purchases: [10, 4]
+  output:
+    # Ten flats: 5% x 150,000 = 7,500 each, 75,000. The floor, 3% x 1,500,000
+    # = 45,000, is lower (Sch 13 para 6).
+    # Four at 300,000: 9,000 + 8.5% x 70,000 + 10% x 50,000 = 19,950 each,
+    # 79,800; the floor is 36,000.
+    firm_residential_land_transaction_tax: [75_000, 79_800]
+
+- name: Case 12, the relief before the 2026 floor.
+  period: 2018
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [WALES]
+    firm_residential_consideration: [1_500_000]
+    firm_n_residential_purchases: [10]
+  output:
+    # 3% x 150,000 = 4,500 each, 45,000. The floor was 1%, 15,000.
+    firm_residential_land_transaction_tax: [45_000]

@@ -289,7 +289,11 @@ A firm other than a sole trader pays the land transaction tax of its nation on t
 
 The relief from the flat rate (FA 2003 Sch 4A paras 5 to 5FA: letting, development, trading, opening to the public, employees, farmhouses and others) is already in the tax: relieved dwellings go in `firm_residential_consideration` and pay the ordinary rates. The memo `firm_residential_flat_rate_relief` shows its value: the flat rate on `firm_residential_flat_rate_relieved_consideration` less the higher rates on it, averaged over `firm_n_residential_flat_rate_relieved_purchases`. It is in no total. A £600,000 dwelling in 2026 saves 17% × £600,000 − £50,000 = £52,000.
 
-Multiple dwellings relief: enter the dwellings as the count, as before, so the tax is on the average price. Its minimum tax is not modelled, because the count cannot tell one relieved purchase from separate purchases: Stamp Duty Land Tax 1% of the price (the relief ended on 1 June 2024), Land and Buildings Transaction Tax 25% of the tax without the relief (SSI 2014/350 art 2), and Land Transaction Tax 3% of the consideration for the dwellings (LTT Act 2017 Sch 13 para 6(2), as amended in 2026).
+Multiple dwellings relief: enter the dwellings as the count, so the tax is on the average price.
+
+- **Wales:** this is the whole rule for a company, six or more dwellings in one deal included. The relief charges the higher rates on the average price (LTT Act 2017 Sch 5 para 21(5) and Sch 13 para 6). Its floor is 3% of the price from 13 February 2026 and 1% before, always below the lowest higher rate (5% now), so it changes nothing. An average price below £40,000 is the one case where the floor could matter, and it is not modelled.
+- **Scotland:** the minimum tax, 25% of the tax without the relief (SSI 2014/350 art 2), is not modelled, nor is the relief on six or more dwellings, which are free of the Additional Dwelling Supplement (2013 Act Sch 2A para 9). The Act prints the minimum's formula as an image, so its terms were not confirmed.
+- **England and Northern Ireland:** the relief ended on 1 June 2024. Its 1% minimum before then is not modelled.
 
 | Nation | Rates on a purchase of £40,000 or more | From |
 |---|---|---|
@@ -297,7 +301,7 @@ Multiple dwellings relief: enter the dwellings as the count, as before, so the t
 | Scotland: `firm_residential_land_and_buildings_transaction_tax` | The residential bands plus the Additional Dwelling Supplement on the whole price | 2016-17 |
 | Wales: `firm_residential_land_transaction_tax` | The higher residential rates; Stamp Duty Land Tax before 1 April 2018 | 2018-19 |
 
-Below £40,000 the main rates apply. Six or more dwellings bought in one transaction are non-residential: enter them in the non-residential inputs, less any that pay the flat rate. Rates are read at 30 April and apply to the whole year, so a year in which a rate changed part way through is approximate: 2018-19, 2020-21, 2021-22, 2022-23 and 2024-25, as each variable sets out.
+Below £40,000 the main rates apply. Six or more dwellings bought in one transaction are non-residential, unless the relief is claimed in Wales: enter them in the non-residential inputs, less any that pay the flat rate. Rates are read at 30 April and apply to the whole year, so a year in which a rate changed part way through is approximate: 2018-19, 2020-21, 2021-22, 2022-23 and 2024-25, as each variable sets out.
 
 Averaging lowers the tax where purchases fall in different bands: £100,000 and £900,000 in England owe £85,000, and the average gives £80,000. It gives 0 where the average is below £40,000, even if some purchases are not. It raises the tax only where some purchases are below £40,000 and the average is not: £30,000 and £60,000 owe £3,000, and the average gives £4,500. Split such a firm into rows if this matters.
 
