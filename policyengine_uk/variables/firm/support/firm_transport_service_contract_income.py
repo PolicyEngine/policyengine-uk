@@ -12,8 +12,9 @@ class firm_transport_service_contract_income(Variable):
         "public service obligation. It covers passenger rail contracts, the "
         "Clyde and Hebrides and Northern Isles ferry contracts, public "
         "service obligation air routes (including Derry to London), "
-        "council-tendered bus services, and the reimbursement of "
-        "concessionary fares in Northern Ireland. Leave out "
+        "council-tendered bus services (including those Welsh councils secure "
+        "with the Bus Network Grant), and the reimbursement of concessionary "
+        "fares in Northern Ireland. Leave out "
         "firm_england_concessionary_travel_income, "
         "firm_scotland_concessionary_travel_income, "
         "firm_england_bus_fare_cap_income, firm_scotland_bus_fare_cap_income "
@@ -28,6 +29,7 @@ class firm_transport_service_contract_income(Variable):
     hidden_input = True
     unit = GBP
     reference = [
+        "https://www.gov.wales/39m-boost-bus-passengers-wales",
         "https://www.transport.gov.scot/publication/transport-scotland-section-70-return-2025-26/clyde-and-hebrides-ferry-services/",
         "https://dataportal.orr.gov.uk/statistics/finance/rail-industry-finance/",
     ]

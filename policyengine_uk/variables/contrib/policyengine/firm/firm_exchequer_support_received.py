@@ -5,16 +5,17 @@ class firm_exchequer_support_received(Variable):
     label = "Support the firm receives from the Exchequer"
     documentation = (
         "Grants and payments the firm receives from UK, Scottish, Welsh or "
-        "Northern Ireland government money, or from another public body: farm "
-        "payments, bus grants, hiring and apprenticeship payments, vehicle "
-        "and energy grants, and disease compensation. It is support, not a "
-        "relief: it is never subtracted from any tax total, and reliefs and "
-        "payable tax credits are not in it. Payments the state makes for a "
-        "service the firm provides are revenue and sit in "
-        "firm_public_service_income instead. Some terms are computed from "
-        "published rates and some are amounts supplied for the firm; each "
-        "term's documentation says which. It is not a term of gov_spending. "
-        "To add a scheme, add its variable to the list."
+        "Northern Ireland government money, or from another public body, "
+        "including the European Commission for Horizon Europe: farm payments, "
+        "bus grants, hiring and apprenticeship payments, vehicle and energy "
+        "grants, and disease compensation. It is support, not a relief: it is "
+        "never subtracted from any tax total, and reliefs and payable tax "
+        "credits are not in it. Payments the state makes for a service the "
+        "firm provides are revenue and sit in firm_public_service_income "
+        "instead. Some terms are computed from published rates and some are "
+        "amounts supplied for the firm; each term's documentation says which. "
+        "It is not a term of gov_spending. To add a scheme, add its variable "
+        "to the list."
     )
     entity = Firm
     definition_period = YEAR

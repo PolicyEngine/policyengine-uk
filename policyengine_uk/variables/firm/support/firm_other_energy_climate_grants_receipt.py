@@ -32,4 +32,11 @@ class firm_other_energy_climate_grants_receipt(Variable):
     definition_period = YEAR
     hidden_input = True
     unit = GBP
-    reference = "https://www.gov.uk/government/publications/industrial-energy-transformation-fund-ietf-competition-winners/ietf-phase-3-spring-2024-competition-winners"
+    reference = [
+        "https://www.gov.uk/government/publications/heat-network-efficiency-scheme-hnes",
+        "https://www.gov.uk/government/publications/green-heat-network-fund-ghnf",
+        "https://www.gov.uk/government/publications/industrial-energy-transformation-fund-ietf-competition-winners/ietf-phase-3-spring-2024-competition-winners",
+        "https://www.gov.uk/government/publications/advanced-fuels-fund-competition-winners/advanced-fuels-fund-aff-competition-winners",
+        "https://www.investni.com/support-for-business/reduce-waste-and-save-energy/energy-efficiency-capital-grant",
+        "https://www.hie.co.uk/news-and-blogs/news/2026/march/23/6m-approved-for-offshore-wind-sites-in-highland-and-lewis/",
+    ]
