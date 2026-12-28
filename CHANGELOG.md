@@ -1,3 +1,10 @@
+## [3.29.2] - 2026-12-28
+
+### Fixed
+
+- Give a looked-after 16- or 17-year-old whom the Leaving Care Act excludes from benefits their own Housing Benefit bedroom.
+
+
 ## [3.29.1] - 2026-12-28
 
 ### Fixed
