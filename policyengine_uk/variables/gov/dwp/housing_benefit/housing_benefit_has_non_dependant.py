@@ -58,10 +58,11 @@ class housing_benefit_has_non_dependant(Variable):
         # is not a member of the household by virtue of reg 21, such as one
         # placed with the claimant or partner as a foster child or for
         # adoption (reg 21(3)), is not a non-dependant.
+        left_out = person("is_care_leaver_outside_housing_benefit_family", period)
         child_or_young_person = (
-            person("is_child_or_young_person_for_legacy_benefits", period)
+            person("is_child_or_young_person_for_housing_benefit", period)
             | person("is_child_or_young_person_placed_with_family", period)
-            | ((age >= 16) & (age < 17))
+            | ((age >= 16) & (age < 17) & ~left_out)
         )
         within_benefit_unit = benunit.any(in_unit & ~child_or_young_person)
         return within_benefit_unit | has_other_family_non_dependant(benunit, period)

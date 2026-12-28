@@ -54,12 +54,21 @@ Six variables under `gov/dwp/`:
 
 ## Claiming a State Pension late
 
-Leave `state_pension_weeks_deferred` at zero for survey receipts or a total
-that already includes the increase. To calculate a higher regular pension,
-enter the annual amount **before** the increase in `state_pension_reported`
-and give the person the qualifying weeks at claim. Entering `state_pension`
-directly overrides the whole calculation. Pension Credit and Universal Credit
-include the increase through the same State Pension total.
+What to enter depends on what you know about the pension:
+
+| You know | `state_pension_reported` | `state_pension_weeks_deferred` |
+|---|---|---|
+| The total in payment, as in a survey, or an amount whose parts you don't know | The total | 0, or nothing |
+| The pension before the increase, made up only of basic, additional or new State Pension | That amount for the year, with any age addition | The qualifying weeks at claim |
+| A pension with graduated retirement benefit or a Category D balance in it | The total in payment | 0 |
+| A pension whose rate changed during deferral other than by annual uprating | The total in payment | 0 |
+
+With zero weeks the model pays the reported amount as it stands. With weeks it
+adds an increase on the whole reported amount apart from the age addition, so
+weeks entered beside a total that already includes the increase count it
+twice. Entering `state_pension` directly overrides the whole calculation.
+Pension Credit and Universal Credit include the increase through the same
+State Pension total.
 
 For a new pension, count qualifying weeks after excluding days of Pension
 Credit, Income Support, income-related ESA, income-based JSA, Universal Credit,
@@ -86,7 +95,10 @@ benefit and custody exclusions, including the partner's Income Support,
 income-based JSA, Pension Credit, income-related ESA or Universal Credit.
 [Schedule 5](https://www.legislation.gov.uk/ukpga/1992/4/schedule/5)
 gives 1/5 of 1% per increment on the basic and additional pension, excluding
-the age addition. Round each increment to pennies, half up, then check
+the age addition. Before 6 April 2005 it gave
+[1/7 of 1%](https://www.legislation.gov.uk/ukpga/1992/4/schedule/5/enacted).
+The model uses the rate of the year for all the weeks entered, though weeks
+before that date keep 1/7 in a later award. Round each increment to pennies, half up, then check
 that the sum reaches 1%. After at least 12 months, enter weeks only if
 the claimant chose the increase. The model omits the alternative lump sum,
 arrears, changes of entitlement during deferral and graduated benefit
@@ -97,6 +109,8 @@ under [section 150](https://www.legislation.gov.uk/ukpga/1992/5/section/150).
 The model has no claim date or separate history of awards. **Weeks carry
 forward until you enter 0 for a later year.** The model recalculates the
 increase on each year’s pension, which can reflect triple-lock rises.
+In a year in which you enter weeks for one person, enter them for everybody:
+a person left out has zero weeks.
 
 For example, enter 52 weeks and £12,547.60 for 2026. With no new inputs in
 2027, the model again adds £724.88. If you report a 2027 total of £13,670.65
@@ -121,16 +135,11 @@ year: an amount carried into a later year is not uprated, while the D rate is,
 which would overstate the D balance. A reform to the full basic rate does not
 change them either.
 
-Two limits come from how the model stores inputs, not from this route:
-
-- Don't supply `basic_state_pension`, `additional_state_pension` or
-  `state_pension_age_addition` directly in a simulation that also has an
-  assessed person. An input given for some people is stored as zero for the
-  others, so the assessed person's own amount becomes zero and the total is too
-  low.
-- Write a year the same way for everyone. If two people give the same input for
-  one year in two spellings, such as `2026` and `month:2026-01:12`, the second
-  replaces the first person's value.
+One limit comes from how the model stores inputs, not from this route: don't
+supply `basic_state_pension`, `additional_state_pension` or
+`state_pension_age_addition` directly in a simulation that also has an assessed
+person. An input given for some people is stored as zero for the others, so the
+assessed person's own amount becomes zero and the total is too low.
 
 The separate `category_d_state_pension_assessed_conditions_met` input records an
 external assessment of prescribed residence, an effective claim or claim waiver,

@@ -3,6 +3,7 @@
 import pytest
 
 from policyengine_uk import Simulation
+from policyengine_uk.utils.exact_parts import exact_from_parts
 
 
 def pensioner(weekly, weeks=None, age=68):
@@ -88,3 +89,105 @@ def test_later_report_including_deferral_needs_explicit_zero(reset):
     assert sim.calculate("state_pension", 2027)[0] == pytest.approx(
         13_670.65 + extra, abs=0.005
     )
+
+
+def pensioners(year, *people):
+    """The pension of each (age, weekly pension, weeks) in one simulation."""
+    names = [f"p{i}" for i in range(len(people))]
+    simulation = Simulation(
+        situation={
+            "people": {
+                name: {
+                    "age": {year: age},
+                    "state_pension_reported": {year: weekly * 52},
+                    "state_pension_weeks_deferred": {year: weeks},
+                }
+                for name, (age, weekly, weeks) in zip(names, people)
+            },
+            "benunits": {f"b{name}": {"members": [name]} for name in names},
+            "households": {f"h{name}": {"members": [name]} for name in names},
+        }
+    )
+    return list(simulation.calculate("state_pension", year) / 52)
+
+
+@pytest.mark.parametrize(
+    "year,weekly,weeks,extra",
+    [
+        # 1/7 of 1% for six days before 6 April 2005, and at least 1% in all.
+        (2004, 105, 6, 0),  # 6 x 15p = 90p, short of £1.05.
+        (2004, 104.99, 7, 1.05),  # 7 x 15p, over £1.0499.
+        (2004, 105, 7, 1.05),
+        (2004, 105.01, 7, 0),  # £1.05 is short of £1.0501.
+        (2004, 100, 52, 7.28),  # 52 x 14p.
+        # 1/5 of 1% from that day, which the year 2005-06 starts on.
+        (2005, 100, 4, 0),
+        (2005, 100, 5, 1),
+        (2014, 149.99, 5, 1.50),  # 5 x 30p, over £1.4999.
+        (2014, 150, 5, 1.50),
+        (2014, 150.01, 5, 0),  # £1.50 is short of £1.5001.
+        (2014, 100, 6, 1.20),
+        (2015, 100, 6, 1.20),
+    ],
+)
+def test_award_before_the_new_state_pension(year, weekly, weeks, extra):
+    # The neighbour put nothing off and keeps £200.
+    assert pensioners(year, (72, weekly, weeks), (70, 200, 0)) == pytest.approx(
+        [weekly + extra, 200], abs=0.0001
+    )
+
+
+@pytest.mark.parametrize("year", range(2002, 2017))
+def test_weeks_entered_stop_no_year(year):
+    pension, neighbour = pensioners(year, (72, 100, 52), (70, 200, 0))
+    assert pension == pytest.approx(107.28 if year < 2005 else 110.40)
+    assert neighbour == 200
+
+
+def test_new_state_pension_entered_before_it_began():
+    # There was no new State Pension in 2014, so no rate for putting it off.
+    simulation = Simulation(
+        situation={
+            "people": {
+                "p": {
+                    "age": {2014: 70},
+                    "state_pension_type": {2014: "NEW"},
+                    "basic_state_pension": {2014: 0},
+                    "new_state_pension": {2014: 5_200},
+                    "additional_state_pension": {2014: 0},
+                    "state_pension_weeks_deferred": {2014: 52},
+                }
+            },
+            "benunits": {"b": {"members": ["p"]}},
+            "households": {"h": {"members": ["p"]}},
+        }
+    )
+    assert simulation.calculate("state_pension", 2014)[0] == 5_200
+
+
+def test_weeks_left_out_for_one_person_are_zero():
+    simulation = Simulation(
+        situation={
+            "people": {
+                "a": {
+                    "age": {2026: 70},
+                    "state_pension_weeks_deferred": {2026: 52, 2027: 0},
+                },
+                "b": {
+                    "age": {2026: 70},
+                    "state_pension_weeks_deferred": {2026: 52},
+                },
+            },
+            "benunits": {"b": {"members": ["a", "b"]}},
+            "households": {"h": {"members": ["a", "b"]}},
+        }
+    )
+    weeks = simulation.calculate("state_pension_weeks_deferred", 2027)
+    assert list(weeks) == [0, 0]
+
+
+def test_exact_total_has_the_increase():
+    # £241.30 + £13.94 = £255.24 a week, £13,272.48 a year.
+    simulation = pensioner(241.30, 52)
+    total = exact_from_parts(simulation.persons, "state_pension", 2026)
+    assert total[0] == 13_272.48
