@@ -83,7 +83,8 @@ are parameters in `gov.dwp.pip.{daily_living,mobility}.descriptor_points`:
 - A descriptor carries forward to later years until the person has a new one
   for that activity. So a new descriptor for one activity is added to the latest
   ones for the others, also where a total, a category or activity points for a
-  year in between had replaced them.
+  year in between had replaced them. The descriptor inputs themselves read
+  `NOT_GIVEN` in a year without an entry; the points and the award go on.
 - An amount can be entered too, as `pip_dl` or `pip_m`. As with any amount that
   the model works out, one entered for one person is stored as £0 for everyone
   else that year. Enter amounts for everyone or for nobody.

@@ -424,3 +424,25 @@
     non_residential_property_purchased: 20_000
   output:
     stamp_duty_land_tax: 100
+
+- name: SDLT has not begun on 1 January 2003 in any UK nation
+  # Finance Act 2003 Sch 19 para 2. SDLT starts on 1 December 2003.
+  period: 2003
+  input:
+    age: [30, 30, 30, 30]
+    region: [LONDON, WALES, SCOTLAND, NORTHERN_IRELAND]
+    main_residential_property_purchased: [200_000, 200_000, 200_000, 200_000]
+  output:
+    stamp_duty_land_tax: [0, 0, 0, 0]
+    sdlt_liable: [false, false, false, false]
+    ltt_liable: [false, false, false, false]
+
+- name: A £200,000 London home attracts SDLT on the whole price in 2004
+  # Finance Act 2003 s. 55 Table A. £60,000 < £200,000 <= £250,000.
+  period: 2004
+  input:
+    age: 30
+    region: LONDON
+    main_residential_property_purchased: 200_000
+  output:
+    stamp_duty_land_tax: 2_000  # 1% of £200,000

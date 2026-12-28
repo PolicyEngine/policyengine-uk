@@ -10,6 +10,11 @@ class adp_daily_living(Variable):
     definition_period = YEAR
     value_type = float
     unit = GBP
+    documentation = (
+        "The model works out this amount only for someone living in Scotland, "
+        "from 2022-23. An amount entered for someone living elsewhere means "
+        "one still paid after they moved from Scotland."
+    )
     reference = "https://www.legislation.gov.uk/ssi/2022/54/regulation/34"
 
     def formula(person, period, parameters):
