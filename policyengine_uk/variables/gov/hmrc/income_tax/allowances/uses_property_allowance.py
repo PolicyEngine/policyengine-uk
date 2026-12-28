@@ -1,6 +1,7 @@
 from pathlib import Path
 
 from policyengine_uk.model_api import *
+from policyengine_uk.utils.capital_gains import RESPONSE_VARIABLES
 from policyengine_uk.utils.compared_choices import (
     choice_being_compared,
     compare_choice,
@@ -49,16 +50,19 @@ ROUTE_INPUTS = [
 # Marriage Allowance, or a shared winter fuel payment and so its charge), so
 # a second round rarely changes anything.
 MAX_ROUNDS = 3
-# Income tax is tax before the winter fuel payment charge plus the charge.
+# Only the winter fuel payment charge is bounded separately. Each route
+# includes the Gift Aid shortfall under its own Marriage Allowance election.
 INCOME_TAX_PARTS = [
     "income_tax_before_winter_fuel_payment_charge",
     "winter_fuel_payment_charge",
+    "gift_aid_charge",
 ]
 # The tax before the charge, and the most the charge could be, need nobody's
 # benefits; the charge itself needs everyone's.
 CEILING = "winter_fuel_payment_charge_ceiling"
 BEFORE_CHARGE = [
     "income_tax_before_winter_fuel_payment_charge",
+    "gift_aid_charge",
     CEILING,
 ]
 # What the ceiling bounds: the charge, the payments it recovers and
@@ -131,6 +135,24 @@ def compare_route(branch, period, route, inputs, debit, *, fixed):
         compare_choice(branch, name, period, route, inputs)
 
 
+def hold_gains_fixed(branch, period):
+    """Measuring a response would repeat the allowance choices via CGT."""
+    for variable in RESPONSE_VARIABLES:
+        if not branch.tax_benefit_system.get_variable(variable).is_neutralized:
+            branch.set_input(
+                variable, period, branch.populations["person"].empty_array()
+            )
+
+
+def compared_gift_aid_charge(branch, period, donors):
+    """Keep the whole household for the election, but omit non-donor homes."""
+    if not donors.any():
+        return branch.populations["person"].empty_array()
+    with household_subset(branch, "compared_donors", donors) as homes:
+        person = homes.simulation.populations["person"]
+        return homes.expand(person("gift_aid_charge", period))
+
+
 def with_route(
     households,
     name,
@@ -158,6 +180,9 @@ def with_route(
         name += "_"
     branch = simulation.get_branch(name)
     try:
+        donors = households.take(inputs["gift_aid"]) > 0
+        if donors.any():
+            hold_gains_fixed(branch, period)
         compare_route(
             branch,
             period,
@@ -167,7 +192,21 @@ def with_route(
             fixed=fixed,
         )
         person = branch.populations["person"]
-        return [households.expand(person(variable, period)) for variable in variables]
+        # The full tax can also read the charge indirectly via benefits.
+        # Cache it after fixing the route so those reads use the same choice.
+        if "income_tax" in variables:
+            charge = compared_gift_aid_charge(branch, period, donors)
+            branch.get_holder("gift_aid_charge").put_in_cache(
+                charge, period, branch.branch_name, derived=True
+            )
+        return [
+            households.expand(
+                compared_gift_aid_charge(branch, period, donors)
+                if variable == "gift_aid_charge"
+                else person(variable, period)
+            )
+            for variable in variables
+        ]
     finally:
         del simulation.branches[name]
 
@@ -330,7 +369,7 @@ class uses_property_allowance(Variable):
                 using = route | deciding
                 not_using = route & ~deciding
                 if bounded:
-                    tax_using, most_charge_using = with_route(
+                    tax_using, gift_using, most_charge_using = with_route(
                         households,
                         "property_allowance_used",
                         period,
@@ -339,7 +378,7 @@ class uses_property_allowance(Variable):
                         restored_debit,
                         inputs,
                     )
-                    tax_not_using, most_charge_not_using = with_route(
+                    tax_not_using, gift_not_using, most_charge_not_using = with_route(
                         households,
                         "property_allowance_not_used",
                         period,
@@ -348,8 +387,8 @@ class uses_property_allowance(Variable):
                         restored_debit,
                         inputs,
                     )
-                    tax_using = benunit_total(tax_using)
-                    tax_not_using = benunit_total(tax_not_using)
+                    tax_using = benunit_total(tax_using + gift_using)
+                    tax_not_using = benunit_total(tax_not_using + gift_not_using)
                     most_charge_using = benunit_total(most_charge_using)
                     most_charge_not_using = benunit_total(most_charge_not_using)
                     # On each route the charge is between nothing and its
