@@ -1,4 +1,7 @@
 from policyengine_uk.model_api import *
+from policyengine_uk.variables.household.demographic.has_non_dependant_for_severe_disability_premium import (
+    counts_for_severe_disability_premium,
+)
 
 
 def _has_counted_resident(benunit, period, counted):
@@ -59,7 +62,6 @@ def _assessed_hospital_rates(
     benunit, period, parameters, hospital_receipt, hospital_carer
 ):
     """Assess the complete couple head without inferring rates from supplied cash."""
-    p = parameters(period).gov.dwp.disability_premia
     person = benunit.members
     claimant_or_partner = person("is_claimant_or_partner", period)
     actual_receipt = person(
@@ -67,11 +69,7 @@ def _assessed_hospital_rates(
     )
     actual_qualifying_member = claimant_or_partner & actual_receipt
     deemed_qualifying_member = claimant_or_partner & (actual_receipt | hospital_receipt)
-    actual_counted = (
-        (person("age", period) >= p.severe_non_dependant_age)
-        & ~actual_receipt
-        & ~person("is_blind", period)
-    )
+    actual_counted = counts_for_severe_disability_premium(person, period, parameters)
     actual_blocker = _has_counted_resident(benunit, period, actual_counted)
     deemed_blocker = _has_counted_resident(
         benunit, period, actual_counted & ~hospital_receipt

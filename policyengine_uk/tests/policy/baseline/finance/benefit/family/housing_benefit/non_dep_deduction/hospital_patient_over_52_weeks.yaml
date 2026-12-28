@@ -205,8 +205,8 @@
 - name: The same renter on Personal Independence Payment has the one-bedroom rate
   # Schedule 3 paragraph 14 applies when no non-dependant resides with the
   # claimant, and it rules out the shared rate (reg 13D(2)(a)(i)). The standard
-  # daily living component is 76.70 * 52 = 3,988.40. The amount of the premium
-  # still counts the brother as a resident, so it stays nil.
+  # daily living component is 76.70 * 52 = 3,988.40. The premium is
+  # 86.05 * 52 = 4,474.60.
   period: 2026
   input:
     people:
@@ -229,8 +229,8 @@
       home: *young_home
   output:
     housing_benefit_severe_disability_premium_applies: [true, false]
-    has_non_dependant_for_severe_disability_premium: [true, false]
-    housing_benefit_severe_disability_premium: [0, 0]
+    has_non_dependant_for_severe_disability_premium: [false, false]
+    housing_benefit_severe_disability_premium: [4_474.60, 0]
     housing_benefit_LHA_category: [B, A]
 
 - name: Universal Credit makes no housing cost contribution and gives no bedroom for the patient
