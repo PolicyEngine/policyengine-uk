@@ -32,7 +32,7 @@ def home(*families, tenure="RENT_FROM_COUNCIL", rent=2_600, country="ENGLAND"):
     return {"families": families, "tenure": tenure, "rent": rent, "country": country}
 
 
-def simulate(*homes, year=2026, **options):
+def simulate(*homes, year=2026, axes=None, **options):
     people, benunits, households = {}, {}, {}
     for h, drawn in enumerate(homes):
         members = []
@@ -68,6 +68,8 @@ def simulate(*homes, year=2026, **options):
             "rent": {year: drawn["rent"]},
         }
     situation = {"people": people, "benunits": benunits, "households": households}
+    if axes:
+        situation["axes"] = axes
     return Simulation(situation=situation, **options)
 
 
@@ -125,7 +127,7 @@ def test_a_council_tenant_and_a_lodger(tenant, lodger, paid):
 
 @pytest.mark.parametrize("age, contribution", [(42, 1_158.60), (74, 1_060.80)])
 @pytest.mark.parametrize(
-    "first, second", itertools.product((None, True, False), repeat=2)
+    "first, second", list(itertools.product((None, True, False), repeat=2))
 )
 def test_two_owners_who_each_pay_for_the_site(age, contribution, first, second):
     # An owner entered as not liable gets nothing, and is the other's
@@ -160,6 +162,23 @@ def test_a_column_set_later_supplies_every_family(column, paid):
     sim = simulate(home(family(42, True)), home(family(42)))
     sim.set_input(LIABLE, 2026, np.array(column))
     assert support(sim) == paid
+
+
+@pytest.mark.parametrize("index", [1, -3])
+def test_an_axis_supplies_its_family_wherever_it_counts_from(index):
+    # Two families in two cells make four rows. The third from the end is the
+    # second family of the first cell.
+    axis = {"name": LIABLE, "period": "2026", "min": False, "max": True, "count": 2}
+    sim = simulate(
+        home(family(42)), home(family(42)), axes=[[{**axis, "index": index}]]
+    )
+    assert support(sim) == [2_600, 0, 2_600, 2_600]
+
+
+def test_an_axis_that_counts_back_to_the_first_family():
+    axis = {"name": LIABLE, "period": "2026", "min": False, "max": True, "count": 2}
+    sim = simulate(home(family(42)), home(family(42)), axes=[[{**axis, "index": -4}]])
+    assert support(sim) == [0, 2_600, 2_600, 2_600]
 
 
 def test_clones_and_branches_know_who_was_left_out():
