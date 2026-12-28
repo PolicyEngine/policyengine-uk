@@ -3,11 +3,11 @@
 import numpy as np
 
 from policyengine_uk.utils.state_pension import split_amount_rows
+from policyengine_uk.utils.unrelated_inputs import entered_in_period
 
 
 def entered(population, name, period):
-    holder = population.get_holder(name)
-    return period in holder.get_input_periods(population.simulation.branch_name)
+    return entered_in_period(population, name, period)
 
 
 def reform_roles(person, period):

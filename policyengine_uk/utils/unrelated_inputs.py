@@ -365,6 +365,13 @@ def fill_rows(missing, value, stored):
     return _choose(missing, value, stored)
 
 
+def entered_in_period(population, name, period):
+    """Whether this formula's households entered the exact period."""
+    holder = population.get_holder(name)
+    periods = holder.get_input_periods(population.simulation.branch_name)
+    return period in periods and not told_not_supplied(population, name, period)
+
+
 def periods_told_of(population, variable_name, periods) -> list:
     """``periods``, those a formula read from the variable's holder, without
     the ones the households it is worked out for were given nothing for."""

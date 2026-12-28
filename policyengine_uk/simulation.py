@@ -2688,6 +2688,7 @@ class Simulation(CoreSimulation):
         cached for the previous one, so rebuilding in place (e.g. a clone)
         never reads arrays sized for the old population."""
         self.built_from_dataset = built_from_dataset
+        self.__dict__.pop("_has_unrelated_omissions", None)
         self.__dict__.pop("_state_pension_split_decisions", None)
         self.__dict__.pop("_entered_fractions", None)
         if getattr(self, "_fast_cache", None) is not None:

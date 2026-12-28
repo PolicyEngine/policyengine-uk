@@ -28,7 +28,7 @@ from policyengine_uk.utils.supplied_inputs import (
     replaces_definition,
     supplied_input,
 )
-from policyengine_uk.utils.unrelated_inputs import people_not_given
+from policyengine_uk.utils.unrelated_inputs import people_not_given, told_not_supplied
 from policyengine_uk.variables.gov.hmrc.income_tax.bases.savings_income.taxable_savings_interest_income import (
     taxable_savings_interest_income,
 )
@@ -139,9 +139,7 @@ def separate_amounts(names, person, period):
             and not variable.is_neutralized
             and variable.get_formula(period) is None
         )
-        if is_sum and not reads_nonderived_value(
-            person.get_holder(name), period, person.simulation.branch_name
-        ):
+        if is_sum and not entered_total(person, name, period):
             yield from separate_amounts(variable.adds, person, period)
         else:
             yield name
@@ -177,11 +175,18 @@ def lowest_net_pay_relief(pay, person, period):
     )
 
 
+def entered_total(person, name, period):
+    """An entered subtotal replaces the parts only in its own household."""
+    return reads_nonderived_value(
+        person.get_holder(name), period, person.simulation.branch_name
+    ) and not told_not_supplied(person, name, period)
+
+
 def is_replaced(variable, person, period):
     """Whether an amount was entered for ``variable``, or a reform redefines it."""
-    return reads_nonderived_value(
-        person.get_holder(variable.__name__), period, person.simulation.branch_name
-    ) or redefines(person, variable, period)
+    return entered_total(person, variable.__name__, period) or redefines(
+        person, variable, period
+    )
 
 
 def total_income_before_job_expenses_exceeds(limit, person, period, parameters):
