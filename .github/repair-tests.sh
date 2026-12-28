@@ -1,0 +1,10 @@
+#!/bin/bash
+set -u
+( uv run --no-sync policyengine-core test policyengine_uk/tests/policy/baseline/finance/benefit/family/income_support/benefits_counted.yaml policyengine_uk/tests/policy/baseline/gov/dfe/targeted_childcare_entitlement/meets_child_tax_credit_criteria_for_targeted_childcare_entitlement.yaml policyengine_uk/tests/policy/baseline/gov/dfe/targeted_childcare_entitlement/meets_working_tax_credit_criteria_for_targeted_childcare_entitlement.yaml policyengine_uk/tests/policy/baseline/gov/dft/vehicle_excise_duty/car_vehicle_excise_duty.yaml policyengine_uk/tests/policy/baseline/gov/dwp/tax_credits/tax_credits_income_deductions.yaml policyengine_uk/tests/policy/baseline/gov/dwp/tax_credits/tax_credits_rounding.yaml policyengine_uk/tests/policy/baseline/gov/hmrc/isa/isa_income.yaml policyengine_uk/tests/policy/baseline/gov/treasury/cost_of_living_support/cost_of_living_support_payment.yaml -c policyengine_uk ) > out0.txt 2>&1 & p0=$!
+( uv run --no-sync python -m pytest -q --maxfail=30 -n 4 --dist worksteal policyengine_uk/tests/test_basic_rate_of_100_percent.py policyengine_uk/tests/test_car_ved_reduction.py policyengine_uk/tests/test_child_benefit_charge_rounding_properties.py policyengine_uk/tests/test_contributed_rent_increase.py policyengine_uk/tests/test_cost_of_living_payment_february_2023_award.py policyengine_uk/tests/test_cps_marriage_allowance_readers.py policyengine_uk/tests/test_dataset_export_later_inputs.py policyengine_uk/tests/test_disable_simulated_benefits.py policyengine_uk/tests/test_household_subset.py policyengine_uk/tests/test_income_support_benefits_counted.py policyengine_uk/tests/test_income_support_premiums_and_spells.py policyengine_uk/tests/test_joint_charge_roles.py ) > out1.txt 2>&1 & p1=$!
+rc=0
+wait $p0 || rc=1
+wait $p1 || rc=1
+echo "@@@@ 0"; grep -v "Warning\|^$" out0.txt | tail -90; echo "-- failures"; grep -a "^FAILED\|^E  \|Error: " out0.txt | head -60
+echo "@@@@ 1"; grep -v "Warning\|^$" out1.txt | tail -90; echo "-- failures"; grep -a "^FAILED\|^E  \|Error: " out1.txt | head -60
+echo "@@@@ end"; exit $rc
