@@ -10,9 +10,8 @@ out from that income reduces the travel grant too (regs 99, 103 and 104).
 Losses don't come off any income that counts (para 1(1)(o)(i)), so leaving out
 the pay can't bring a loss into the open.
 
-Three other grants still count the student's pay, because the model doesn't have
-the reductions of reg 47 yet: the Adult Dependants' Grant, the Parents' Learning
-Allowance and the Childcare Grant.
+Only Childcare Grant still counts the student's pay in its income test.
+Regulation 47 reduces the other two grants on dependants' income alone.
 """
 
 import numpy as np
@@ -237,26 +236,27 @@ def grant_couple(student_income, partner_income, children):
 
 
 @pytest.mark.parametrize(
-    "grant, partner_income, children",
+    "grant, partner_income, children, expected",
     [
         # By law (reg 47) £3,545, £2,918, £1,668 and £418.
-        ("adult_dependants_grant", {"employment_income": 8_000}, []),
-        ("adult_dependants_grant", {"employment_income": 10_000}, []),
-        ("adult_dependants_grant", {"employment_income": 12_500}, []),
-        ("adult_dependants_grant", {"employment_income": 15_000}, []),
+        ("adult_dependants_grant", {"employment_income": 8_000}, [], 3_545),
+        ("adult_dependants_grant", {"employment_income": 10_000}, [], 2_918),
+        ("adult_dependants_grant", {"employment_income": 12_500}, [], 1_668),
+        ("adult_dependants_grant", {"employment_income": 15_000}, [], 418),
         # By law £229.
-        ("parents_learning_allowance", {"employment_income": 18_500}, [CHILD]),
+        ("parents_learning_allowance", {"employment_income": 18_500}, [CHILD], 229),
         # By law £1,107.24.
-        ("childcare_grant", {"private_pension_income": 19_000}, [CHILD]),
+        ("childcare_grant", {"private_pension_income": 19_000}, [CHILD], 0),
     ],
 )
-def test_the_three_grants_still_count_the_students_pay(grant, partner_income, children):
-    """2025/26. The model doesn't reduce these grants as reg 47 does: it pays
-    nothing or the whole grant. The student's £8,000 therefore stays in, and
-    each couple gets nothing, as before the pay was left out of the loan's
-    income. Expect the law's amounts here once the model has reg 47."""
+def test_only_childcare_grant_still_counts_pay(
+    grant, partner_income, children, expected
+):
+    """In 2025/26 deduct half the excess over £8,746 or £14,910 (reg 47)."""
     couple = grant_couple({"employment_income": 8_000}, partner_income, children)
-    assert calculate([grant], [couple], year=2025)[0] == 0
+    assert calculate([grant], [couple], year=2025)[0] == pytest.approx(
+        expected, abs=0.01
+    )
 
 
 @pytest.mark.parametrize(
@@ -270,35 +270,45 @@ def test_the_three_grants_still_count_the_students_pay(grant, partner_income, ch
 @pytest.mark.parametrize("pay", [0, 9_000])
 def test_either_side_of_the_three_grants_limits(grant, limit, amount, pay):
     """The couple's income in 2025/26, with the student's pay or without any."""
-    for total, expected in [(limit - 0.01, amount), (limit, 0)]:
+    # With £9,000 of pay the partner alone is below both taper thresholds.
+    awards = (amount, 0, 0)
+    if grant != "childcare_grant":
+        awards = (
+            (amount,) * 3
+            if pay
+            else (
+                (0.015, 0.01, 0) if grant == "adult_dependants_grant" else (50, 50, 0)
+            )
+        )
+    for total, expected in zip((limit - 0.01, limit, limit + 0.01), awards):
         partner = {"private_pension_income": round(total - pay, 2)}
         couple = grant_couple({"employment_income": pay}, partner, [CHILD])
         result = calculate([grant], [couple], year=2025)
-        assert result[0] == pytest.approx(expected), total
+        assert result[0] == pytest.approx(expected, abs=0.01), total
 
 
-def test_the_three_grants_use_an_entered_income_as_it_is():
-    """Nothing is added to it, so the grants are paid in full below their limits."""
+def test_only_childcare_tests_the_entered_loan_income():
+    """The dependants have no income and £15,000 brings no contribution."""
     entered = {"employment_income": 8_000, "maintenance_loan_household_income": 15_000}
     couple = grant_couple(entered, {"employment_income": 0}, [CHILD])
     results = calculate(GRANT_INCOMES + GRANTS, [couple], year=2025)
-    assert [r[0] for r in results] == [15_000] * 3 + [3_545, 2_024, 4_250]
+    assert [r[0] for r in results] == pytest.approx(
+        [0, 0, 15_000, 3_545, 2_024, 4_250], abs=0.01
+    )
 
 
 def test_the_three_grants_with_a_student_in_the_parents_family():
-    """The loan counts the parent's income once. The grants keep the older
-    estimate, which counts that family's income twice, the pay with it. An
-    entered sponsor's income is used as it is."""
+    """Parents and own pay are outside reg 47. Childcare keeps its estimate."""
     parent = {"age": 48, "in_HE": False, "employment_income": 30_000}
     student = {"age": 19, "in_HE": True, "employment_income": 7_000}
     names = ["maintenance_loan_household_income", *GRANT_INCOMES]
     family = calculate(names, [[parent, student]])
-    assert [r[1] for r in family] == [30_000, 74_000, 74_000, 74_000]
+    assert [r[1] for r in family] == pytest.approx([30_000, 0, 0, 74_000], abs=0.01)
     apart = calculate(names, [[parent], [student]])
-    assert [r[1] for r in apart] == [30_000, 37_000, 37_000, 37_000]
+    assert [r[1] for r in apart] == pytest.approx([30_000, 0, 0, 37_000], abs=0.01)
     student["maintenance_loan_sponsor_income"] = 20_000
     entered = calculate(names, [[parent, student]])
-    assert [r[1] for r in entered] == [20_000, 57_000, 57_000, 57_000]
+    assert [r[1] for r in entered] == pytest.approx([20_000, 0, 0, 57_000], abs=0.01)
 
 
 @pytest.mark.parametrize("evidence", ["in_HE", "travel_grant_abroad_placement"])

@@ -1,0 +1,13 @@
+description: Household income above which a student makes a contribution that reduces the grants for dependants.
+values:
+  2025-01-01: 39_796
+  2026-01-01: 39_796
+metadata:
+  unit: currency-GBP
+  period: year
+  label: Student support contribution threshold
+  reference:
+    - title: Education (Student Support) Regulations 2011, schedule 4, paragraph 9(1), 2025/26
+      href: https://www.legislation.gov.uk/uksi/2011/1986/schedule/4/2025-08-01
+    - title: Education (Student Support) Regulations 2011, schedule 4, paragraph 9(1), 2026/27
+      href: https://www.legislation.gov.uk/uksi/2011/1986/schedule/4/2026-08-01

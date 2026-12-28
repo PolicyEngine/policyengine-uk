@@ -11,7 +11,7 @@
 # drops it from the years projected from a dataset too, so don't use it for an
 # input whose holders in the data stand for each later year's holders.
 
-# In YEAR_SPECIFIC_INPUTS. The UC pregnancy flag still carries into
+# In YEAR_SPECIFIC_INPUTS. The UC pregnancy and start-up flags still carry into
 # 2020-21 and 2021-22 in household simulations. A PIP descriptor stops because
 # utils/pip.py carries it: it takes each person's latest entry into later years,
 # and would read a copy there as a new assessment. The award goes on.
@@ -19,6 +19,11 @@ stops:
   - best_start_expected_babies
   - best_start_foods_pregnancy_paid_weeks
   - best_start_pregnancy_weeks
+  - coronavirus_critical_worker_extra_income
+  - esa_contrib_assessed_assessment_phase_weeks
+  - esa_contrib_assessed_support_group_weeks
+  - esa_contrib_assessed_weekly_pension
+  - esa_contrib_assessed_work_related_group_weeks
   - housing_benefit_protected_social_rent
   - lifetime_isa_withdrawals
   - lifetime_isa_withdrawals_towards_first_home
@@ -37,7 +42,16 @@ stops:
   - smi_esa_assessment_phase
   - support_for_mortgage_interest_insurance_payments
   - support_for_mortgage_interest_months_on_benefit
+  - tax_free_childcare_on_adoption_leave
+  - tax_free_childcare_on_carers_leave
+  - tax_free_childcare_on_qualifying_leave
+  - tax_free_childcare_on_shared_parental_leave
+  - tax_free_childcare_qualifying_temporary_absence
+  - tax_free_childcare_self_employment_start_up_period
+  - uc_is_adopter_in_first_year
   - uc_is_in_pregnancy_or_post_confinement_period
+  - uc_is_in_startup_period
+  - uc_is_responsible_foster_parent_of_child_under_one
   - young_carer_grant_care_weeks
   - young_carer_grant_carer_benefit_bar
 
@@ -76,6 +90,7 @@ carries:
     - car_list_price
     - car_ved_reduction
     - care_hours
+    - carer_additional_people_count
     - carer_benefit_for_caring_for_this_person
     - cares_for_severely_disabled_person
     - cash_isa_balance
@@ -108,6 +123,8 @@ carries:
     - corporate_wealth
     - council_tax_band
     - council_tax_liability_disregard_category
+    - council_tax_reduction_claim_before_april_2017
+    - council_tax_reduction_family_premium_protected
     - council_tax_reduction_working_age_uc_has_lcw_element
     - council_tax_resident_interest
     - defined_benefit_pension_share
@@ -144,6 +161,7 @@ carries:
     - employment_sector
     - employment_status
     - equitable_life_payment_capital
+    - esa_contrib_use_assessed_award
     - esa_income_appointee_saving
     - foster_child_work_agreed_for_free_hours
     - foster_parent_work_agreed_for_free_hours
@@ -182,10 +200,12 @@ carries:
     - is_council_tax_reduction_applicant
     - is_disabled_for_benefits
     - is_engaged_in_owned_company_trade
+    - is_entitled_to_guardians_allowance
     - is_excluded_from_benefits_under_leaving_care_act
     - is_foster_parent
     - is_full_year_category_a_director
     - is_in_approved_training
+    - is_in_contracted_out_pension_scheme
     - is_in_full_time_education
     - is_in_full_time_education_for_carers_allowance
     - is_looked_after_by_local_authority
@@ -199,6 +219,7 @@ carries:
     - legacy_prescribed_accommodation_capital_exception
     - liable_for_share_of_household_rent
     - lifetime_isa_balance
+    - limited_capability_for_work_for_196_days
     - lives_in_tv_licence_residential_care_accommodation
     - local_authority
     - main_residence_land_value
@@ -269,6 +290,7 @@ carries:
     - stands_as_sole_owner_or_partner_of_company
     - state_pension_split_type
     - state_pension_use_assessed_category_d
+    - state_pension_weeks_deferred
     - stocks_and_shares_isa_balance
     - student_loan_balance
     - student_loan_plan
@@ -281,6 +303,7 @@ carries:
     - trading_allowance_claim_status
     - travel_grant_receives_means_tested_nhs_bursary
     - uc_is_student_with_no_work_related_requirements
+    - uc_non_dependant_first_treated_by
     - uc_receives_new_claimant_health_element
     - unit_and_investment_trusts
     - uses_energy_prepayment_meter
@@ -338,6 +361,7 @@ carries:
     - bus_in_london_trips
     - bus_subsidy_spending
     - capital_allowances
+    - carer_additional_person_weeks
     - carers_allowance_care_charges
     - carers_allowance_reported
     - cash_isa_subscriptions
@@ -354,6 +378,7 @@ carries:
     - company_car_private_use_payments
     - council_tax
     - council_tax_benefit_reported
+    - council_tax_reduction_eligible_childcare_expenses
     - covenanted_payments
     - dfe_education_spending
     - diesel_spending
@@ -381,6 +406,7 @@ carries:
     - gas_consumption
     - gas_consumption_kwh
     - gift_aid
+    - guardians_allowance_full_rate_child_weeks
     - hand_rolling_tobacco_grams_per_week
     - health_consumption
     - healthy_start_vouchers
@@ -541,6 +567,7 @@ carries:
   # Describes a purchase, withdrawal or birth, and does nothing in a year without one.
   # Enter it again with a new event.
   needs_its_event:
+    - esa_contrib_assessed_conditions_met
     - lifetime_isa_first_time_buyer
     - lifetime_isa_terminally_ill
     - main_residential_property_purchased_is_first_home
@@ -589,20 +616,11 @@ known_faults:
     - statutory_paternity_pay
     - statutory_paternity_pay_weeks
     - statutory_sick_pay
-    - tax_free_childcare_on_adoption_leave
-    - tax_free_childcare_on_carers_leave
-    - tax_free_childcare_on_qualifying_leave
-    - tax_free_childcare_on_shared_parental_leave
-    - tax_free_childcare_qualifying_temporary_absence
-    - tax_free_childcare_self_employment_start_up_period
     - travel_grant_abroad_placement
     - travel_grant_clinical_placement
     - travel_grant_eligible_expenses
     - uc_has_offer_of_paid_work_starting_by_end_of_next_assessment_period
-    - uc_is_adopter_in_first_year
     - uc_is_foster_parent_or_new_friend_or_family_carer
-    - uc_is_in_startup_period
-    - uc_is_responsible_foster_parent_of_child_under_one
     - uc_is_temporarily_absent_from_claimant_household
     - working_tax_credit_run_on
   3268:

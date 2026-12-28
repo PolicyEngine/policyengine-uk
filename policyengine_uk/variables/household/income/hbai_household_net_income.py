@@ -28,6 +28,7 @@ HBAI_HOUSEHOLD_NET_INCOME_ADDS = [
     "free_school_milk",
     "free_tv_licence_value",
     "child_benefit",
+    "guardians_allowance",
     "council_tax_benefit",
     "esa_income",
     "esa_contrib",
@@ -79,6 +80,7 @@ HBAI_HOUSEHOLD_NET_INCOME_ADDS = [
     "carer_support_payment",
     "carers_allowance_supplement",
     "scottish_carer_supplement",
+    "carer_additional_person_payment",
     # HBAI classifies the Warm Home Discount as miscellaneous income:
     # https://www.gov.uk/government/statistics/households-below-average-income-for-financial-years-ending-1995-to-2025/households-below-average-income-background-information-and-methodology-report-fye-2025
     "warm_home_discount",
