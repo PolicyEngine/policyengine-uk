@@ -14,7 +14,8 @@ class extended_childcare_entitlement_meets_income_requirements(Variable):
         "or to a self-employed person in a start-up period (reg 17(3)(b)), "
         "read from tax_free_childcare_self_employment_start_up_period. SI "
         "2016/1257 regs 7 and 8 said the same before December 2022. The "
-        "£100,000 limit applies to both."
+        "£100,000 limit applies to both, except as in "
+        "extended_childcare_entitlement_critical_worker_income_exception."
     )
     definition_period = YEAR
     reference = (
@@ -40,5 +41,8 @@ class extended_childcare_entitlement_meets_income_requirements(Variable):
         # Regs 14(3)(c)(i) and 15(3)(b)(i): the person must not expect adjusted
         # net income to exceed the limit.
         ani = person("adjusted_net_income", period)
+        within_income_limit = (ani <= p.income.limit) | person(
+            "extended_childcare_entitlement_critical_worker_income_exception", period
+        )
 
-        return minimum_income_met_or_waived & (ani <= p.income.limit)
+        return minimum_income_met_or_waived & within_income_limit
