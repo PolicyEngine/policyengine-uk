@@ -842,6 +842,13 @@ reason = "Shared helper. Entries for several years need keeping only while the s
 
 [[include.exception]]
 rule = "core.formulas.stored-values"
+path = "policyengine_uk/variables/household/consumption/rent/_site_payment.py"
+function = "_is_supplied"
+finding = "population.get_holder(variable).get_array(period, population.simulation.branch_name)"
+reason = "It asks whether a rent entry was made. Calculating the variable to find out would go round in a circle, since its formula asks this too."
+
+[[include.exception]]
+rule = "core.formulas.stored-values"
 path = "policyengine_uk/variables/gov/hmrc/pensions/low_earners_pension_payment.py"
 function = "tax_results_entered"
 finding = "simulation.get_array(name, period)"

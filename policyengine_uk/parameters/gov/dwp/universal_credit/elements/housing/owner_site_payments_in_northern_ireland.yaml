@@ -1,0 +1,15 @@
+description: The model counts an owner's site or mooring payment in Northern Ireland for the Universal Credit housing costs element if this is true. The first claims there opened on 27 September 2017, so the first full year is 2018-19.
+values:
+  2013-04-29: false
+  2017-09-27: true
+metadata:
+  label: Universal Credit pays owners' site and mooring payments in Northern Ireland
+  unit: bool
+  period: year
+  reference:
+    - title: Welfare Reform (Northern Ireland) Order 2015, article 6
+      href: https://www.legislation.gov.uk/nisi/2015/2006/article/6
+    - title: Universal Credit Regulations (Northern Ireland) 2016, regulation 1
+      href: https://www.legislation.gov.uk/nisr/2016/216/regulation/1
+    - title: SR 2017/190 commencement of Universal Credit
+      href: https://www.legislation.gov.uk/nisr/2017/190/made
