@@ -61,11 +61,14 @@ def personal_allowance_amount(person, period, gov):
     return np.where(person("is_SP_age", period), pensioner, ordinary)
 
 
-def personal_allowance_before_election(person, period, parameters, *, ani=None):
+def personal_allowance_before_election(
+    person, period, parameters, *, ani=None, amount=None
+):
     """The tapered s. 35 allowance, before any transfer."""
     gov = parameters(period).gov
     allowance = gov.hmrc.income_tax.allowances.personal_allowance
-    amount = personal_allowance_amount(person, period, gov)
+    if amount is None:
+        amount = personal_allowance_amount(person, period, gov)
     if ani is None:
         ani = person("adjusted_net_income", period)
     # The allowance falls by whole pounds (s. 35(3)), so income held a float32

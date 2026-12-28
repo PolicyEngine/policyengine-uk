@@ -172,3 +172,31 @@ def test_cps_marriage_allowance(child_age, rate, transfer, remaining, tax):
     assert sim.calculate("marriage_allowance_transferable_amount", 2026)[0] == transfer
     assert sim.calculate("personal_allowance", 2026)[0] == remaining
     assert sim.calculate("income_tax", 2026)[1] == tax
+
+
+@pytest.mark.parametrize("pension", [0, 7_429.99, 7_430, 7_430.01, 8_000])
+def test_cps_full_transfer_out_of_a_supplied_total(pension):
+    # The supplied £11,310 already holds the £1,260 given under s. 55B. The
+    # setting doesn't raise a supplied total, so the full transfer gives only
+    # what the pension leaves of £12,570, and the pensioner owes no tax.
+    from policyengine_uk.tests.test_cps_marriage_tax_reforms import (
+        BASELINE_DEBIT,
+        EXPANDED,
+        changes,
+        couple,
+    )
+
+    pensioner = dict(age=70, private_pension_income=pension, state_pension=0)
+    spouse = dict(age=55, employment_income=30_000)
+    sim = Simulation(
+        situation=couple(2026, pensioner, spouse),
+        reform={**PROPOSAL, **changes(EXPANDED)},
+    )
+    sim.set_input("allowances", 2026, [11_310, 12_570, 12_570])
+    sim.set_input("makes_marriage_allowance_election", 2026, [True, False, False])
+    sim.set_input("marriage_allowance_transferable_amount", 2026, [1_260] * 3)
+    sim.set_input(BASELINE_DEBIT, 2026, [1_260, 0, 0])
+    given = 12_570 - pension
+    assert sim.calculate("income_tax", 2026) == pytest.approx(
+        [0, 0.2 * (30_000 - 12_570 - given), 0], abs=0.01
+    )
