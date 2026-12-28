@@ -73,8 +73,11 @@ Allowance, and a war widow's or widower's pension. In Northern Ireland the
 model leaves the war widow's pension out, as it does for Carer's Allowance,
 until Northern Ireland's own regulations can be read.
 
-The rules work week by week. The model compares annual amounts, which gives
-the same result where each benefit is paid at one rate all year. A State
+The additional pension in Widowed Parent's Allowance doesn't overlap either,
+but the model has no separate amount for it and takes the whole benefit off.
+
+The rules work week by week. The model compares annual amounts. For the other
+benefits that gives the same result where each is paid at one rate all year. A State
 Pension that starts during the year takes nothing off the time before State
 Pension age. Enter `sda_overlapping_benefit_weeks` where the other benefits
 were paid for part of the year, and `war_widows_pension_weeks` for a war

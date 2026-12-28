@@ -393,6 +393,51 @@ def test_working_tax_credit_beside_contributory_esa(benefit, credit):
     )
 
 
+@pytest.mark.parametrize("premium, credit", [(3_151.20, 15_367.68), (0, 0)])
+def test_working_tax_credit_beside_a_premium_in_housing_benefit(premium, credit):
+    # The war widow's pension takes the whole allowance. Housing Benefit with a
+    # disability premium of 52 x £60.60 for the ill partner still lets 16 hours
+    # count (SI 2002/2005 reg. 13(5)). The most the credit can be is £15,858.45,
+    # and 41% of £9,152 - £7,955 comes off.
+    year = 2024
+    people = {
+        "worker": {
+            "age": 40,
+            "hours_worked": 16 * 52,
+            "employment_income": 9_152,
+            "working_tax_credit_reported": 1,
+        },
+        "ill": {"age": 45, "sda_reported": 1, "war_widows_pension": 5_881.20},
+        "older": {"age": 7, "childcare_expenses": 7_800},
+        "younger": {"age": 5, "childcare_expenses": 7_800},
+    }
+    members = list(people)
+    family = {
+        "would_claim_uc": False,
+        "housing_benefit": 6_000,
+        "disability_premium": premium,
+    }
+    simulation = Simulation(
+        situation={
+            "people": {
+                name: {key: {year: value} for key, value in person.items()}
+                for name, person in people.items()
+            },
+            "benunits": {
+                "family": {
+                    "members": members,
+                    **{key: {year: value} for key, value in family.items()},
+                }
+            },
+            "households": {"home": {"members": members, "region": {year: "LONDON"}}},
+        }
+    )
+    assert simulation.calculate("sda", year)[1] == 0
+    assert simulation.calculate("working_tax_credit", year)[0] == pytest.approx(
+        credit, abs=0.01
+    )
+
+
 def test_a_reform_to_the_list_or_the_rate():
     path = "gov.dwp.sda.overlapping_benefits"
     person = {"incapacity_benefit": 1_400}
