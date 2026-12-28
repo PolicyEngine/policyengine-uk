@@ -120,7 +120,7 @@ def _abolished(simulation, name, period) -> bool:
         return False
 
 
-def record_split_omissions(person, situation, builder):
+def record_split_omissions(person, situation, builder, *, extra_names=()):
     """Keep the row information lost when Core fills omitted amounts with zero."""
     from policyengine_uk.utils.statutory_parental_pay import WEEKS
 
@@ -129,7 +129,7 @@ def record_split_omissions(person, situation, builder):
         person,
         situation.get("people", {}),
         builder,
-        (FLAT_SHARE, ADDON_WEEKLY_BASE, SEPTEMBER_STATUS, *week_inputs),
+        (FLAT_SHARE, ADDON_WEEKLY_BASE, SEPTEMBER_STATUS, *week_inputs, *extra_names),
     )
     if "benunit_rent" in builder.input_buffer:
         _record_omissions(
