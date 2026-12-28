@@ -425,9 +425,9 @@ def calculate_gain_to_work(
     # Calculate both in-work and out-of-work income for each adult group
     original_employment = employment_income.copy()
 
-    # Net income by the earnings it was calculated on. Where no adult i works,
-    # taking away their earnings changes nothing, and where every adult i works,
-    # neither does giving them imputed ones, so the same earnings come up again.
+    # Net income by the earnings it was calculated on. Where every adult i has
+    # no pay, taking it away changes nothing, and where every adult i works,
+    # neither does giving them imputed pay, so the same earnings come up again.
     calculated = {}
 
     def net_income_on(earnings):

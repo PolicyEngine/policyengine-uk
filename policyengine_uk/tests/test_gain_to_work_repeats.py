@@ -102,10 +102,16 @@ def test_net_income_is_calculated_once_for_each_set_of_earnings(
 ):
     simulation = Simulation(situation=homes(2025, *pays))
     calculated = count(monkeypatch)
-    p.calculate_gain_to_work(
-        simulation, 2025, count_adults=2, imputed_wages=np.array(wages, float)
+    wages = np.array(wages, float)
+    now = p.calculate_gain_to_work(
+        simulation, 2025, count_adults=2, imputed_wages=wages
     )
     assert len(calculated) == runs
+    # The steps that reuse a result have to give the income of a fresh one.
+    before = calculated_every_time(
+        Simulation(situation=homes(2025, *pays)), 2025, 2, wages
+    )
+    pd.testing.assert_frame_equal(now[before.columns], before, check_exact=True)
 
 
 def test_a_participation_step_calculates_each_side_four_times(monkeypatch):
