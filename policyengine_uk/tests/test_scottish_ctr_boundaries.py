@@ -117,3 +117,36 @@ def test_placed_young_person(year, adult, age, excluded, expected):
     assert sim.calculate("council_tax_reduction", year)[0] == pytest.approx(
         expected, abs=0.01
     )
+
+
+@pytest.mark.parametrize("weekly", [321, 479])
+@pytest.mark.parametrize("delta", [-0.01, 0, 0.01])
+def test_full_reduction_income_threshold(weekly, delta):
+    people = {"adult": {"age": 40}}
+    if weekly == 479:
+        people["partner"] = {"age": 38}
+    family = {
+        "members": list(people),
+        "council_tax_reduction_working_age_applicable_income": (weekly + delta) * 52,
+    }
+    sim = claim(2026, people, {"head": family}, "SCOTLAND", 1950)
+    # A penny a week above the threshold withdraws 10.4 pence annually.
+    expected = 1950 - 1950 / 1.125 - (0.104 if delta > 0 else 0)
+    assert sim.calculate("council_tax_reduction", 2026)[0] == pytest.approx(
+        expected, abs=0.01
+    )
+
+
+@pytest.mark.parametrize(
+    "capital,expected", [(15999.99, 216.67), (16000, 216.67), (16000.01, 0)]
+)
+def test_capital_limit(capital, expected):
+    family = {
+        "members": ["adult"],
+        "council_tax_reduction_working_age_applicable_income": 16692,
+        "council_tax_reduction_assessable_capital": capital,
+    }
+    sim = claim(2026, {"adult": {"age": 40}}, {"head": family}, "SCOTLAND", 1950)
+    assert sim.calculate("council_tax_reduction", 2026)[0] == pytest.approx(
+        expected, abs=0.01
+    )
