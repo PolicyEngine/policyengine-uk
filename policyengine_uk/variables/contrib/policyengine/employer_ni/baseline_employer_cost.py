@@ -24,8 +24,8 @@ class baseline_employer_cost(Variable):
             period,
             [
                 "statutory_sick_pay",
-                "statutory_maternity_pay",
-                "statutory_paternity_pay",
+                "statutory_maternity_pay_received",
+                "statutory_paternity_pay_received",
             ],
         )
         employer_pension_contributions = person(
@@ -49,7 +49,6 @@ class baseline_employer_cost(Variable):
         baseline_parameters = person.simulation.current_law_system.parameters(period)
         baseline_class_1 = baseline_parameters.gov.hmrc.national_insurance.class_1
         r_b = baseline_class_1.employer_scale.components[1].rate
-        # The secondary threshold, or the UST/AUST where a zero rate applies.
         t_b = secondary_class_1_threshold(person, period, baseline_class_1)
         p_b = baseline_parameters.gov.contrib.policyengine.employer_ni.exempt_employer_pension_contributions
         pen_con_subtracted_b = employer_pension_contributions

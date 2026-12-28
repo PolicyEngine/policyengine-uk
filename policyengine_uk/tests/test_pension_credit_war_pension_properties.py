@@ -125,6 +125,11 @@ def family(draw, min_age=67):
     )
 
 
+# Taxed, but disregarded as income (HB (SPC) Regs 2006 reg 29(1)(j)(xviib) and
+# (xviiha); SPC Regs 2002 reg 15(1)(ra) and (ri)).
+SUPPLEMENTS = ("carers_allowance_supplement", "scottish_carer_supplement")
+
+
 def person_inputs(fam, j, a, private_pension, afcs, war_widows_pension):
     person = {
         "age": {YEAR: a["age"]},
@@ -158,11 +163,12 @@ def household(fam, names):
     }
 
 
-def simulate(rows):
+def simulate(rows, supplements=True):
     """One Simulation with one benefit unit per row.
 
     Each row is (family, private pension, [(afcs, war widow's pension) per
-    adult]). Returns a function giving a benefit-unit array per variable.
+    adult]). Without `supplements`, nobody gets the Scottish carers'
+    supplements. Returns a function giving a benefit-unit array per variable.
     """
     people, benunits, households = {}, {}, {}
     for r, (fam, private_pension, payments) in enumerate(rows):
@@ -170,6 +176,8 @@ def simulate(rows):
         for j, (a, (afcs, wwp)) in enumerate(zip(fam["adults"], payments)):
             name = f"p{r}_{j}"
             people[name] = person_inputs(fam, j, a, private_pension, afcs, wwp)
+            if not supplements:
+                people[name].update({v: {YEAR: 0} for v in SUPPLEMENTS})
             names.append(name)
         benunits[f"b{r}"] = {"members": names}
         households[f"h{r}"] = household(fam, names)
@@ -198,19 +206,25 @@ def reassigned_payments(fam):
     return [(moved[2 * j], moved[2 * j + 1]) for j in range(len(fam["adults"]))]
 
 
-def carer_benefit_after_tax(get, tax="income_tax_before_winter_fuel_payment_charge"):
-    """The carer benefits paid less the family's income tax. The two runs a
-    test compares have the same other taxed income, and war pensions aren't
-    taxed, so the difference is the change in the carer benefit after tax."""
-    return get("carers_allowance") + get("carer_support_payment") - get(tax)
-
-
-def pension_grid(families, payments=drawn_payments):
+def pension_grid(families, payments=drawn_payments, supplements=True):
     """Each family once per private pension on the PENSIONS grid."""
     rows = [(fam, pension, payments(fam)) for fam in families for pension in PENSIONS]
-    get = simulate(rows)
+    get = simulate(rows, supplements)
     shape = (len(families), len(PENSIONS))
     return lambda variable: get(variable).reshape(shape)
+
+
+def carer_benefit(get):
+    return get("carers_allowance") + get("carer_support_payment")
+
+
+def carer_benefit_after_tax(families, get, payments=drawn_payments):
+    """The carer benefits paid less the family's income tax, without the tax
+    that a disregarded supplement adds. The two runs a test compares have the
+    same other taxed income, and war pensions aren't taxed, so the difference
+    is the change in the carer benefit after tax."""
+    counted = pension_grid(families, payments, supplements=False)
+    return carer_benefit(get) - counted("income_tax_before_winter_fuel_payment_charge")
 
 
 @PROPERTY_SETTINGS
@@ -288,7 +302,9 @@ def test_guarantee_credit_does_not_rise_with_an_afcs_payment(families):
 def test_reassigning_payments_between_sources_and_partners(families):
     get = pension_grid(families)
     get_moved = pension_grid(families, payments=reassigned_payments)
-    carer_change = carer_benefit_after_tax(get_moved) - carer_benefit_after_tax(get)
+    carer_change = carer_benefit_after_tax(
+        families, get_moved, reassigned_payments
+    ) - carer_benefit_after_tax(families, get)
     income, moved_income = (g("pension_credit_income") for g in (get, get_moved))
     credit, moved_credit = (g("guarantee_credit") for g in (get, get_moved))
     for i, fam in enumerate(families):
@@ -343,15 +359,15 @@ def test_housing_benefit_and_ctr_disregard_war_pensions_on_every_route(families)
             == b["in_receipt_of_savings_credit_only"].astype(bool)
         )
     )
-    carer_change = carer_benefit_after_tax(with_payments) - carer_benefit_after_tax(
-        without
-    )
+    carer_change = carer_benefit_after_tax(
+        families, with_payments
+    ) - carer_benefit_after_tax(families, without, no_payments)
     credit_change = a["pension_credit"] - b["pension_credit"]
     # General CTR deducts only tax on counted income. Savings-credit-only
     # claims use the Pension Credit assessment, as Housing Benefit does.
     tax = "council_tax_reduction_tax_deduction"
-    ctr_change = carer_benefit_after_tax(with_payments, tax) - carer_benefit_after_tax(
-        without, tax
+    ctr_change = (carer_benefit(with_payments) - with_payments(tax)) - (
+        carer_benefit(without) - without(tax)
     )
     for income in [
         "housing_benefit_applicable_income",

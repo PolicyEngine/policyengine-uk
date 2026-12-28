@@ -1,5 +1,6 @@
 # SI 2017/387 regs 1 and 4(b): strict responsible-child DOB condition.
-# Existing 2024 child element 3455; family element 545; zero-income continuing claims.
+# Existing 2024 child element 3455 (3456.55 by the day); family element 545 (547.50);
+# zero-income continuing claims.
 - name: A child born on the family cutoff receives no family element
   period: 2024
   absolute_error_margin: 0.01
@@ -23,10 +24,10 @@
         - parent
         - child
   output:
-    child_tax_credit: 3455
-    tax_credits: 3455
+    child_tax_credit: 3456.55
+    tax_credits: 3456.55
     CTC_family_element: 0
-    CTC_child_element: 3455
+    CTC_child_element: 3456.55
 - name: A child born the day before the family cutoff retains one family element
   period: 2024
   absolute_error_margin: 0.01
@@ -50,10 +51,10 @@
         - parent
         - child
   output:
-    child_tax_credit: 4000
-    tax_credits: 4000
-    CTC_family_element: 545
-    CTC_child_element: 3455
+    child_tax_credit: 4004.05
+    tax_credits: 4004.05
+    CTC_family_element: 547.50
+    CTC_child_element: 3456.55
 - name: A child born after the family cutoff receives no family element
   period: 2024
   absolute_error_margin: 0.01
@@ -77,7 +78,7 @@
         - parent
         - child
   output:
-    child_tax_credit: 3455
-    tax_credits: 3455
+    child_tax_credit: 3456.55
+    tax_credits: 3456.55
     CTC_family_element: 0
-    CTC_child_element: 3455
+    CTC_child_element: 3456.55

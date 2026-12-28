@@ -212,20 +212,27 @@
   output:
     carer_premium: [2_412.80, 4_825.60]  # 46.40 and 2 x 46.40 a week
 
-- name: Attendance Allowance lower rate, DLA care middle and mobility lower rates, PIP standard rates
+- name: Attendance Allowance lower rate
+  period: 2025
+  absolute_error_margin: 0.01
+  input:
+    age: 70
+    aa_category: LOWER
+  output:
+    attendance_allowance: 73.90 * 52
+
+- name: DLA care middle and mobility lower rates, PIP standard rates
   period: 2025
   absolute_error_margin: 0.01
   input:
     people:
       person:
         age: 70
-        aa_category: LOWER
         dla_sc_category: MIDDLE
         dla_m_category: LOWER
         pip_dl_category: STANDARD
         pip_m_category: STANDARD
   output:
-    attendance_allowance: 73.90 * 52
     dla_sc: 73.90 * 52
     dla_m: 29.20 * 52
     pip_dl: 73.90 * 52

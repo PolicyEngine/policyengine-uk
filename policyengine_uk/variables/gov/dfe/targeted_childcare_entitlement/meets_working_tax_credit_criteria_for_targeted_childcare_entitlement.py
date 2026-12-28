@@ -12,6 +12,9 @@ class meets_working_tax_credit_criteria_for_targeted_childcare_entitlement(Varia
     )
 
     def formula(benunit, period, parameters):
+        # A supplied payment can bypass the award calculation after closure.
+        if not parameters(period).gov.dwp.tax_credits.active:
+            return benunit.filled_array(False)
         p = parameters(period).gov.dfe.targeted_childcare_entitlement
         working_tax_credit = benunit("working_tax_credit", period) > 0
         # "an award which is based on an annual income not exceeding £16,190"
