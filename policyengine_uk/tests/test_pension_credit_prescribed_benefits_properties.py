@@ -44,13 +44,11 @@ Invariants:
    Insurance (the model taxes IB), less any Carer's Allowance or Carer Support
    Payment the benefit displaces: SDA, IB and MA overlap with them (Social
    Security (Overlapping Benefits) Regulations 1979; carers_allowance_overlapping_benefits).
-   The income tax is the liability before the winter fuel payment charge
-   (ITEPA 2003 s. 681I), which Pension Credit income deducts: the charge
-   recovers a winter payment rather than taxing the income assessed. Here and
-   in invariant 3, "income tax" means that liability.
+   Income tax here means the deduction on counted income. It excludes
+   the winter fuel payment charge and tax on the Scottish Carer Supplement.
 3. Savings Credit income never exceeds Pension Credit income. Adding an amount
    of a reg 9 source (working tax credit, IB, SDA, MA, contribution-based JSA
-   or contributory ESA) changes Savings Credit income only through income tax
+   or contributory ESA) changes Savings Credit income only through deductible tax
    and National Insurance and through any Carer's Allowance or Carer Support
    Payment it displaces (as in invariant 2), and never raises Savings Credit.
    Draws for this invariant are aged 77 or over, old enough to have reached
@@ -77,9 +75,8 @@ YEAR = 2026
 PENSIONS = np.arange(0, 25_001, 500)
 AMOUNTS = np.arange(0, 15_001, 1_250)
 PRESCRIBED_BENEFITS = ("iidb", "sda", "incapacity_benefit", "maternity_allowance")
-# The income tax Pension Credit income deducts: the liability before the
-# winter fuel payment charge.
-INCOME_TAX = "income_tax_before_winter_fuel_payment_charge"
+# Tax on the disregarded supplement can disappear with the carer's award.
+INCOME_TAX = "legacy_means_test_deducted_income_tax"
 # Reg 9 sources and the input each is set through: the tax base reads
 # reported contribution-based JSA and contributory ESA.
 REG_9_INPUTS = {

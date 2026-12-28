@@ -14,8 +14,8 @@ class maintenance_loan_household_income(Variable):
         "plus their own benefit-unit income; otherwise the model uses benefit-unit net income before Gift Aid adjustments. "
         "A student is dependent only if none of the independence tests the model can see applies "
         "(Education (Student Support) Regulations 2011 Sch 4 para 2(1)): aged under 25 on the first "
-        "day of the academic year (para 2(1)(a)), not in a couple (a proxy for para 2(1)(b)), and "
-        "not a parent (a proxy for para 2(1)(j))."
+        "day of the academic year (para 2(1)(a)), not in a couple (a proxy for para 2(1)(b)), "
+        "not a care leaver (para 2(1)(f)), and not a parent (a proxy for para 2(1)(j))."
     )
     definition_period = YEAR
     unit = GBP
@@ -32,6 +32,7 @@ class maintenance_loan_household_income(Variable):
         is_couple = person.benunit("is_couple", period)
         is_household_head = person("is_resolved_household_head", period)
         is_parent = person("is_parent", period)
+        is_care_leaver = person("maintenance_loan_care_leaver", period)
         # Only a supplied tenure (for this year or carried forward from an
         # earlier one) shows renting; the default tenure is not evidence.
         has_explicit_tenure = supplied_by(person.household, "tenure_type", period)
@@ -50,6 +51,7 @@ class maintenance_loan_household_income(Variable):
             & np.logical_not(is_couple)
             & np.logical_not(is_household_head)
             & np.logical_not(is_parent)
+            & np.logical_not(is_care_leaver)
             & np.logical_not(is_renting)
         )
         return where(

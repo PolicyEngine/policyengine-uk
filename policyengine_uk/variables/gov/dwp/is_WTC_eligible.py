@@ -1,4 +1,5 @@
 from policyengine_uk.model_api import *
+from policyengine_uk.utils.working_hours import reaches_joint_hours
 
 
 class is_WTC_eligible(Variable):
@@ -82,7 +83,9 @@ class is_WTC_eligible(Variable):
         )
         joint_parents = benunit("is_couple", period) & responsible_for_child
         meets_joint_hours = (
-            benunit.sum(hours * claimant) >= WTC.min_hours.couple_with_children
+            reaches_joint_hours(
+                benunit, hours * claimant, WTC.min_hours.couple_with_children
+            )
         ) & benunit.any(working_at_minimum_age)
         # Reg 4(1), second condition, third variation (c): one works 16 hours
         # and the other is incapacitated under reg 13(4) to (12), in hospital,
