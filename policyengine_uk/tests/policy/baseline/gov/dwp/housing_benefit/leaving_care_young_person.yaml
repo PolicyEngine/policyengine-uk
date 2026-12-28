@@ -47,7 +47,9 @@
     is_housing_benefit_single_claimant: true
     housing_benefit_applicable_amount: 4_968.60
     housing_benefit_non_dep_deductions: 0
-    housing_benefit: 2_898.59
+    housing_benefit_entitlement: 2_898.59
+    # Paid until 30 June 2026 (SI 2025/1148 art. 7): 2_898.59 x 86/365.
+    housing_benefit: 682.95
     is_lone_parent: true
 
 - name: The same aunt where the Act does not apply
@@ -83,7 +85,9 @@
   output:
     is_housing_benefit_lone_parent: true
     housing_benefit_applicable_amount: 6_020.04
-    housing_benefit: 4_836.01
+    housing_benefit_entitlement: 4_836.01
+    # Paid until 30 June 2026 (SI 2025/1148 art. 7): 4_836.01 x 86/365.
+    housing_benefit: 1_139.44
 
 - name: Another child keeps the aunt a lone parent
   # The family premium is one amount: 6,020.04, as on main.
@@ -123,7 +127,9 @@
     is_housing_benefit_lone_parent: true
     is_housing_benefit_single_claimant: false
     housing_benefit_applicable_amount: 6_020.04
-    housing_benefit: 4_836.01
+    housing_benefit_entitlement: 4_836.01
+    # Paid until 30 June 2026 (SI 2025/1148 art. 7): 4_836.01 x 86/365.
+    housing_benefit: 1_139.44
 
 - name: A couple lose the family premium
   # Main 52 x (150.15 + 20.22) = 8,859.24. Without the premium 7,807.80.
