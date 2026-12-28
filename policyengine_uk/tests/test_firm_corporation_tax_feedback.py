@@ -107,6 +107,50 @@ def test_hand_cases_at_19_percent_marginal_25_percent_and_a_loss():
     )
 
 
+def test_ring_fence_reliefs_against_other_profits_follow_the_lower_profits():
+    """Other profits fall from 1,000,000 to 990,000, taxed at 25%."""
+    firms = [
+        # This year's loss claimed: 990,000 - 600,000 = 390,000.
+        firm(
+            1_000_000,
+            firm_ring_fence_profits=-600_000,
+            firm_claims_ring_fence_loss_against_other_profits=True,
+        ),
+        # The loss covers all other profits. 510,000 rather than 500,000 is
+        # left for the supplement's pool.
+        firm(
+            1_000_000,
+            firm_ring_fence_profits=-1_500_000,
+            firm_claims_ring_fence_loss_against_other_profits=True,
+            firm_claims_ring_fence_expenditure_supplement=True,
+        ),
+        # Not claimed: group relief is limited to 990,000 - 600,000, so
+        # 600,000 stays taxable.
+        firm(
+            1_000_000,
+            firm_ring_fence_profits=-600_000,
+            firm_group_relief_claimed=1_000_000,
+        ),
+        # Losses brought forward, no deductions allowance: 50% of 990,000.
+        firm(
+            1_000_000,
+            firm_ring_fence_losses_brought_forward=10_000_000,
+            firm_ring_fence_losses_claimed_against_other_profits=10_000_000,
+            firm_deductions_allowance_share=0,
+        ),
+    ]
+    sim = simulation(firms, {**RATES, **ON})
+    assert values(sim.baseline, "corporation_tax") == pytest.approx(
+        [100_000, 0, 150_000, 125_000], abs=0.5
+    )
+    assert values(sim, "corporation_tax") == pytest.approx(
+        [97_500, 0, 150_000, 123_750], abs=0.5
+    )
+    supplement = "firm_ring_fence_expenditure_supplement"
+    assert values(sim.baseline, supplement) == pytest.approx([0, 50_000, 0, 0])
+    assert values(sim, supplement) == pytest.approx([0, 51_000, 0, 0])
+
+
 def test_half_the_change_falls_on_capital():
     reform = {
         **RATES,
@@ -183,6 +227,7 @@ def test_no_term_is_counted_twice():
         "firm_property_transaction_tax",
         "firm_stamp_tax_on_shares",
         "firm_stamp_tax_on_shares_higher_rate",
+        "firm_stamp_duty_on_bearer_instruments",
         "firm_vat",
         "firm_protective_award_cost",
         "firm_penalties_and_awards",

@@ -1,5 +1,5 @@
-# CTA 2010 s.543 (profit to financing cost ratio) and ss.551-552 (holders of
-# excessive rights).
+# CTA 2010 s.543 (profit to financing cost ratio), ss.551-552 (holders of
+# excessive rights) and ss.564-565 (distribution shortfall).
 - name: Case 1, excess financing cost charge.
   period: 2026
   absolute_error_margin: 0.01
@@ -38,3 +38,30 @@
     # rate parameter holds 24% (Budget 2026's further 2 points, not yet
     # enacted): 800 x 24% / 25% = 768; x 25% = 192.
     firm_reit_excessive_rights_charge: [192]
+
+- name: Case 4, less than 90% of the property rental profits distributed.
+  period: 2027
+  absolute_error_margin: 0.1
+  input:
+    firm_legal_form: [COMPANY, COMPANY, COMPANY, COMPANY, SOLE_TRADER]
+    firm_taxable_trading_profit: [-500_000, 0, 0, 0, 0]
+    firm_reit_distributable_property_profits: [10_000_000, 10_000_000, 10_000_000, -1_000_000, 10_000_000]
+    firm_reit_property_distributions: [8_000_000, 9_000_000, 9_500_000, 0, 0]
+  output:
+    # 90% x 10,000,000 = 9,000,000; less 8,000,000 = 1,000,000; x 25%. The
+    # trading loss of 500,000 is not set against it. At 9,000,000 or above,
+    # and with no profits, nothing. A sole trader is not a REIT.
+    firm_reit_distribution_shortfall_charge: [250_000, 0, 0, 0, 0]
+    firm_corporation_tax_other_charges: [250_000, 0, 0, 0, 0]
+    corporation_tax: [0, 0, 0, 0, 0]
+
+- name: Case 5, the main rate of 2022-23 was 19%.
+  period: 2022
+  absolute_error_margin: 0.1
+  input:
+    firm_legal_form: COMPANY
+    firm_reit_distributable_property_profits: 1_000_000
+    firm_reit_property_distributions: 800_000
+  output:
+    # 900,000 - 800,000 = 100,000 x 19%.
+    firm_reit_distribution_shortfall_charge: 19_000

@@ -1,0 +1,156 @@
+description: "Fees kept on business rates appeals to the Valuation Tribunal for England."
+metadata:
+  label: "Business rates appeal fees, England"
+# SI 2009/2268 regs 13D and 13E, inserted from 1 April 2017 by SI 2017/155 reg 16, for lists
+# compiled on or after that day. SI 2026/1264 (in force 25 December 2026) removes the fee for
+# lists compiled on or after 1 April 2026 and refunds every fee paid on them, so those appeals
+# cost nothing. The fee and refund rule still apply to appeals on the 2017 and 2023 lists.
+# Each row is the fee net of its refund. Read 28 December 2026.
+appeal_fee_kept:
+  description: "Business rates appeal fee kept in full, any proposer other than a smaller one: £300 (reg 13D(1)), from 1 April 2017. Enter only appeals made after a valuation officer's decision on the 2017 or 2023 rating list. Leave out appeals made because no decision came in time (no fee) and appeals on the 2026 list, whose fees are refunded in full by SI 2026/1264. A fee refunded in full because a ground was made out, a consent order was made or reg 13E(1)(c) applied is not entered. Counted in the year entered. Carried forward, not a forecast."
+  metadata:
+    label: "Business rates appeal fee kept in full, other proposer, England"
+    fee:
+      shape: flat
+      total: firm_statutory_fees
+      payee: "Valuation Tribunal for England (Consolidated Fund)"
+      nations: ENGLAND
+      units:
+        input:
+          label: "Business rates appeals whose fee was kept in full, other proposer"
+          unit: appeal
+  in_force:
+    description: Whether the model has a verified amount for this charge.
+    values:
+      2000-01-01: false
+      2017-04-01: true
+    metadata:
+      unit: bool
+      label: "Business rates appeal fee kept in full, other proposer, England in force"
+  amount:
+    description: "Business rates appeal fee kept in full, other proposer, England."
+    values:
+      2017-04-01:
+        value: 300
+        metadata:
+          reference:
+            - title: "Non-Domestic Rating (Alteration of Lists and Appeals) (England) Regulations 2009 (SI 2009/2268) reg 13D, in force 1 April 2017"
+              href: https://www.legislation.gov.uk/uksi/2009/2268/regulation/13D
+            - title: "SI 2009/2268 reg 13E (refunds), as inserted by SI 2017/155 reg 16"
+              href: https://www.legislation.gov.uk/uksi/2017/155/regulation/16
+            - title: "SI 2026/1264 regs 2, 5 and 6 (no fee on lists compiled on or after 1 April 2026)"
+              href: https://www.legislation.gov.uk/uksi/2026/1264/regulation/6/made
+    metadata:
+      unit: currency-GBP
+      label: "Business rates appeal fee kept in full, other proposer, England"
+appeal_fee_part_kept:
+  description: "Business rates appeal fee kept in part, any proposer other than a smaller one: £200, the £300 fee less the £100 refund due when an appeal that did not succeed is decided without a hearing (reg 13E(2) and (3)), from 1 April 2017. Enter only appeals made after a valuation officer's decision on the 2017 or 2023 rating list. Leave out appeals made because no decision came in time (no fee) and appeals on the 2026 list, whose fees are refunded in full by SI 2026/1264. A fee refunded in full because a ground was made out, a consent order was made or reg 13E(1)(c) applied is not entered. Counted in the year entered. Carried forward, not a forecast."
+  metadata:
+    label: "Business rates appeal fee kept in part, other proposer, England"
+    fee:
+      shape: flat
+      total: firm_statutory_fees
+      payee: "Valuation Tribunal for England (Consolidated Fund)"
+      nations: ENGLAND
+      units:
+        input:
+          label: "Business rates appeals decided without a hearing whose fee was refunded in part, other proposer"
+          unit: appeal
+  in_force:
+    description: Whether the model has a verified amount for this charge.
+    values:
+      2000-01-01: false
+      2017-04-01: true
+    metadata:
+      unit: bool
+      label: "Business rates appeal fee kept in part, other proposer, England in force"
+  amount:
+    description: "Business rates appeal fee kept in part, other proposer, England."
+    values:
+      2017-04-01:
+        value: 200
+        metadata:
+          reference:
+            - title: "Non-Domestic Rating (Alteration of Lists and Appeals) (England) Regulations 2009 (SI 2009/2268) reg 13D, in force 1 April 2017"
+              href: https://www.legislation.gov.uk/uksi/2009/2268/regulation/13D
+            - title: "SI 2009/2268 reg 13E (refunds), as inserted by SI 2017/155 reg 16"
+              href: https://www.legislation.gov.uk/uksi/2017/155/regulation/16
+            - title: "SI 2026/1264 regs 2, 5 and 6 (no fee on lists compiled on or after 1 April 2026)"
+              href: https://www.legislation.gov.uk/uksi/2026/1264/regulation/6/made
+    metadata:
+      unit: currency-GBP
+      label: "Business rates appeal fee kept in part, other proposer, England"
+appeal_fee_kept_smaller:
+  description: "Business rates appeal fee kept in full, a smaller proposer (a micro business as reg 3A adapts it, or an individual who is not an undertaking): £150 (reg 13D(1)), from 1 April 2017. Enter only appeals made after a valuation officer's decision on the 2017 or 2023 rating list. Leave out appeals made because no decision came in time (no fee) and appeals on the 2026 list, whose fees are refunded in full by SI 2026/1264. A fee refunded in full because a ground was made out, a consent order was made or reg 13E(1)(c) applied is not entered. Counted in the year entered. Carried forward, not a forecast."
+  metadata:
+    label: "Business rates appeal fee kept in full, smaller proposer, England"
+    fee:
+      shape: flat
+      total: firm_statutory_fees
+      payee: "Valuation Tribunal for England (Consolidated Fund)"
+      nations: ENGLAND
+      units:
+        input:
+          label: "Business rates appeals whose fee was kept in full, smaller proposer"
+          unit: appeal
+  in_force:
+    description: Whether the model has a verified amount for this charge.
+    values:
+      2000-01-01: false
+      2017-04-01: true
+    metadata:
+      unit: bool
+      label: "Business rates appeal fee kept in full, smaller proposer, England in force"
+  amount:
+    description: "Business rates appeal fee kept in full, smaller proposer, England."
+    values:
+      2017-04-01:
+        value: 150
+        metadata:
+          reference:
+            - title: "Non-Domestic Rating (Alteration of Lists and Appeals) (England) Regulations 2009 (SI 2009/2268) reg 13D, in force 1 April 2017"
+              href: https://www.legislation.gov.uk/uksi/2009/2268/regulation/13D
+            - title: "SI 2009/2268 reg 13E (refunds), as inserted by SI 2017/155 reg 16"
+              href: https://www.legislation.gov.uk/uksi/2017/155/regulation/16
+            - title: "SI 2026/1264 regs 2, 5 and 6 (no fee on lists compiled on or after 1 April 2026)"
+              href: https://www.legislation.gov.uk/uksi/2026/1264/regulation/6/made
+    metadata:
+      unit: currency-GBP
+      label: "Business rates appeal fee kept in full, smaller proposer, England"
+appeal_fee_part_kept_smaller:
+  description: "Business rates appeal fee kept in part, a smaller proposer (a micro business as reg 3A adapts it, or an individual who is not an undertaking): £100, the £150 fee less the £50 refund due when an appeal that did not succeed is decided without a hearing (reg 13E(2) and (3)), from 1 April 2017. Enter only appeals made after a valuation officer's decision on the 2017 or 2023 rating list. Leave out appeals made because no decision came in time (no fee) and appeals on the 2026 list, whose fees are refunded in full by SI 2026/1264. A fee refunded in full because a ground was made out, a consent order was made or reg 13E(1)(c) applied is not entered. Counted in the year entered. Carried forward, not a forecast."
+  metadata:
+    label: "Business rates appeal fee kept in part, smaller proposer, England"
+    fee:
+      shape: flat
+      total: firm_statutory_fees
+      payee: "Valuation Tribunal for England (Consolidated Fund)"
+      nations: ENGLAND
+      units:
+        input:
+          label: "Business rates appeals decided without a hearing whose fee was refunded in part, smaller proposer"
+          unit: appeal
+  in_force:
+    description: Whether the model has a verified amount for this charge.
+    values:
+      2000-01-01: false
+      2017-04-01: true
+    metadata:
+      unit: bool
+      label: "Business rates appeal fee kept in part, smaller proposer, England in force"
+  amount:
+    description: "Business rates appeal fee kept in part, smaller proposer, England."
+    values:
+      2017-04-01:
+        value: 100
+        metadata:
+          reference:
+            - title: "Non-Domestic Rating (Alteration of Lists and Appeals) (England) Regulations 2009 (SI 2009/2268) reg 13D, in force 1 April 2017"
+              href: https://www.legislation.gov.uk/uksi/2009/2268/regulation/13D
+            - title: "SI 2009/2268 reg 13E (refunds), as inserted by SI 2017/155 reg 16"
+              href: https://www.legislation.gov.uk/uksi/2017/155/regulation/16
+            - title: "SI 2026/1264 regs 2, 5 and 6 (no fee on lists compiled on or after 1 April 2026)"
+              href: https://www.legislation.gov.uk/uksi/2026/1264/regulation/6/made
+    metadata:
+      unit: currency-GBP
+      label: "Business rates appeal fee kept in part, smaller proposer, England"

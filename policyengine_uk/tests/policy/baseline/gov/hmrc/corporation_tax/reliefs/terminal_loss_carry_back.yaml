@@ -1,0 +1,134 @@
+# Terminal loss relief (CTA 2010 s.39): on cessation the 12-month carry-back
+# reaches 3 years, later years first (s.37(4)).
+- name: Case 1, a loss of 2027-28 reaches 3 years only where the trade ceased.
+  period: 2027
+  absolute_error_margin: 0.1
+  input:
+    firm_legal_form: [COMPANY, COMPANY, SOLE_TRADER]
+    firm_n_associated_companies: [0, 0, 0]
+    firm_ceased_trade: [true, false, true]
+    firm_taxable_trading_profit: [-2_500_000, -2_500_000, -2_500_000]
+    firm_carry_back_profits_available: [1_000_000, 1_000_000, 1_000_000]
+    firm_terminal_carry_back_profits_available_2_years_before: [1_000_000, 1_000_000, 1_000_000]
+    firm_terminal_carry_back_profits_available_3_years_before: [1_000_000, 1_000_000, 1_000_000]
+  output:
+    # Every earlier year: 25% above 250,000.
+    # 1. The year before: 1,000,000, repaid 250,000. Two years before:
+    #    1,000,000, repaid 250,000. Three years before: 500,000 left; tax on
+    #    1,000,000 is 250,000 and on 500,000 is 125,000, repaid 125,000.
+    #    New rule 375,000; all repayments 625,000.
+    # 2. Not ceased: only the year before.
+    # 3. Not within corporation tax.
+    firm_trading_loss_carry_back_repayment: [250_000, 250_000, 0]
+    firm_terminal_loss_carried_back: [1_500_000, 0, 0]
+    firm_terminal_loss_carry_back_repayment: [375_000, 0, 0]
+    firm_tax: [-625_000, -250_000, 0]
+    firm_only_tax: [-625_000, -250_000, 0]
+
+- name: Case 2, a loss surrendered as group relief or for the R&D credit is not also carried back.
+  period: 2026
+  absolute_error_margin: 0.1
+  input:
+    firm_legal_form: [COMPANY, COMPANY, COMPANY]
+    firm_n_associated_companies: [0, 0, 0]
+    firm_ceased_trade: [true, true, true]
+    firm_profits_before_losses: [-600_000, -600_000, -400_000]
+    firm_trading_loss_surrendered: [100_000, 600_000, 0]
+    firm_rd_surrenderable_loss: [0, 0, 150_000]
+    firm_carry_back_profits_available: [200_000, 200_000, 100_000]
+    firm_terminal_carry_back_profits_available_2_years_before: [200_000, 200_000, 100_000]
+    firm_terminal_carry_back_profits_available_3_years_before: [500_000, 500_000, 100_000]
+  output:
+    # 1. 600,000 - 100,000 surrendered = 500,000: 200,000, 200,000, 100,000.
+    #    Tax on 200,000: 50,000 - 3/200 x 50,000 = 49,250. On 500,000 less
+    #    on 400,000: 25,000. Repaid 74,250.
+    # 2. Wholly surrendered: nothing left.
+    # 3. 400,000 - 150,000 = 250,000: 100,000, 100,000, 50,000. Tax on
+    #    100,000: 25,000 - 3/200 x 150,000 = 22,750. On 50,000: 19% = 9,500.
+    #    Repaid 22,750 + 13,250 = 36,000.
+    firm_trading_loss_carried_back: [200_000, 0, 100_000]
+    firm_terminal_loss_carried_back: [300_000, 0, 150_000]
+    firm_terminal_loss_carry_back_repayment: [74_250, 0, 36_000]
+
+- name: Case 3, a terminal loss carried back is not also surrendered for the land remediation credit.
+  period: 2026
+  absolute_error_margin: 0.1
+  input:
+    firm_legal_form: [COMPANY, COMPANY]
+    firm_n_associated_companies: [0, 0]
+    firm_ceased_trade: [true, false]
+    firm_profits_before_losses: [-100_000, -100_000]
+    firm_land_remediation_expenditure: [100_000, 100_000]
+    firm_carry_back_profits_available: [30_000, 30_000]
+    firm_terminal_carry_back_profits_available_2_years_before: [40_000, 40_000]
+  output:
+    # Cap 150% x 100,000. 100,000 - 30,000 - 40,000 = 30,000; not ceased,
+    # 100,000 - 30,000 = 70,000.
+    firm_terminal_loss_carried_back: [40_000, 0]
+    firm_land_remediation_loss: [30_000, 70_000]
+
+- name: Case 4, a ring fence loss does not enter, alone or beside an ordinary loss.
+  period: 2026
+  absolute_error_margin: 0.1
+  input:
+    firm_legal_form: [COMPANY, COMPANY]
+    firm_n_associated_companies: [0, 0]
+    firm_ceased_trade: [true, true]
+    firm_ring_fence_profits: [-500_000, -500_000]
+    firm_claims_ring_fence_loss_against_other_profits: [true, true]
+    firm_taxable_trading_profit: [0, -300_000]
+    firm_carry_back_profits_available: [100_000, 100_000]
+    firm_terminal_carry_back_profits_available_2_years_before: [1_000_000, 1_000_000]
+  output:
+    # 1. No ordinary loss. 2. Only the 300,000: 100,000 and then 200,000, not
+    # 800,000. Tax on 1,000,000 less on 800,000: 50,000.
+    firm_trading_loss_carried_back: [0, 100_000]
+    firm_terminal_loss_carried_back: [0, 200_000]
+    firm_terminal_loss_carry_back_repayment: [0, 50_000]
+
+- name: Case 5, each earlier year has its own rates.
+  period: 2025
+  absolute_error_margin: 0.1
+  input:
+    firm_legal_form: COMPANY
+    firm_n_associated_companies: 0
+    firm_ceased_trade: true
+    firm_profits_before_losses: -300_000
+    firm_terminal_carry_back_profits_available_2_years_before: 100_000
+    firm_terminal_carry_back_profits_available_3_years_before: 400_000
+  output:
+    # 2023-24: 100,000, tax 25,000 - 3/200 x 150,000 = 22,750. 2022-23, a
+    # single 19% rate: 200,000 x 19% = 38,000. Together 60,750.
+    firm_terminal_loss_carry_back_repayment: 60_750
+
+- name: Case 6, a trade that ceased in 2015-16 reads the financial years 2013 and 2012.
+  period: 2015
+  absolute_error_margin: 0.1
+  input:
+    firm_legal_form: [COMPANY, COMPANY]
+    firm_n_associated_companies: [0, 0]
+    firm_ceased_trade: [true, true]
+    firm_profits_before_losses: [-500_000, -200_000]
+    firm_terminal_carry_back_profits_available_2_years_before: [400_000, 0]
+    firm_terminal_carry_back_profits_available_3_years_before: [2_000_000, 500_000]
+  output:
+    # Limits 300,000 and 1,500,000; small profits rate 20%.
+    # 1. 2013 (23%, fraction 3/400): 92,000 - 3/400 x 1,100,000 = 83,750.
+    #    2012 (24%) above the upper limit: 100,000 x 24% = 24,000.
+    # 2. 2012 (fraction 1/100): on 500,000, 120,000 - 1/100 x 1,000,000 =
+    #    110,000; on 300,000, 60,000. Repaid 50,000.
+    firm_terminal_loss_carry_back_repayment: [107_750, 50_000]
+
+- name: Case 7, a trade that ceased in 2016-17 reads the financial years 2014 and 2013.
+  period: 2016
+  absolute_error_margin: 0.1
+  input:
+    firm_legal_form: COMPANY
+    firm_n_associated_companies: 0
+    firm_ceased_trade: true
+    firm_profits_before_losses: -150_000
+    firm_terminal_carry_back_profits_available_2_years_before: 100_000
+    firm_terminal_carry_back_profits_available_3_years_before: 100_000
+  output:
+    # 20% x 100,000 + 20% x 50,000 = 30,000.
+    firm_terminal_loss_carry_back_repayment: 30_000

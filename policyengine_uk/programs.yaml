@@ -301,7 +301,7 @@ programs:
     variable: supplementary_charge
     parameter_prefix: gov.hmrc.corporation_tax.ring_fence.supplementary_charge
     verified_start_year: 2015
-    notes: Firm-level charge on supplied oil and gas extraction profits before financing costs, less the investment allowance. Ring fence losses, decommissioning relief and the onshore and cluster area allowances are not modelled. Not in household_tax or gov_tax.
+    notes: Firm-level charge on supplied oil and gas extraction profits before financing costs, less the investment allowance. Ring fence losses come from a supplied balance. Not in household_tax or gov_tax.
 
   - id: apprenticeship_levy
     name: Apprenticeship levy
@@ -590,7 +590,7 @@ programs:
     status: partial
     coverage: Great Britain
     variable: firm_capacity_market_charge_borne
-    notes: Firm-level charge borne in electricity bills at a rate the firm supplies, 0 by default, less the EII exempt share from 2024-25 and the BICS exempt share from 2027-28; a term of firm_borne_tax through firm_energy_levies_borne. Not in household_tax or gov_tax.
+    notes: Firm-level charge borne in electricity bills at a rate the firm supplies, 0 by default, less the EII exempt share from 2024-25 and the BICS exempt share from 2027-28; a term of firm_borne_tax through firm_energy_levies_borne. A supplier's own settlement costs levy (firm_supplier_obligation_capacity_market_settlement_costs_levy) is a memo line in no total. Not in household_tax or gov_tax.
 
   - id: feed_in_tariffs
     name: Feed-in Tariffs levelisation
@@ -820,7 +820,7 @@ programs:
     variable: firm_stamp_tax_on_shares
     parameter_prefix: gov.hmrc.stamp_taxes_on_shares
     verified_start_year: 2015
-    notes: Firm-level 0.5% of supplied chargeable purchases of UK shares, buybacks included. Covers purchases by firms in the firm table only, so it is never comparable with total receipts. UK listing relief (firm_uk_listing_relief) and other exemptions (firm_stamp_tax_on_shares_exemptions) are memo lines in no total, already left out of chargeable purchases. The 1.5% charge on supplied transfers into depositary receipt schemes and clearance services, for which the firm is the liable person, is firm_stamp_tax_on_shares_higher_rate, from 2024-25. The Securities Transfer Tax (not yet law) is not modelled. Not in household_tax or gov_tax.
+    notes: Firm-level 0.5% of supplied chargeable purchases of UK shares, buybacks included. Covers purchases by firms in the firm table only, so it is never comparable with total receipts. UK listing relief (firm_uk_listing_relief) and other exemptions (firm_stamp_tax_on_shares_exemptions) are memo lines in no total, already left out of chargeable purchases. The 1.5% charge on supplied transfers into depositary receipt schemes and clearance services, for which the firm is the liable person, is firm_stamp_tax_on_shares_higher_rate, from 2024-25. Stamp duty on stock transferred by bearer instrument is firm_stamp_duty_on_bearer_instruments, from 2024-25. The Securities Transfer Tax (not yet law) is not modelled. Not in household_tax or gov_tax.
 
   - id: annual_tax_on_enveloped_dwellings
     name: Annual tax on enveloped dwellings
@@ -1015,7 +1015,7 @@ programs:
     coverage: UK
     variable: firm_support_received
     verified_start_year: 2026
-    notes: Firm-level grants and support payments, in two parts by payer, firm_exchequer_support_received (UK and devolved governments and other public bodies) and firm_levy_funded_support_received (schemes funded by levies on firms or energy bills). Farm payments in all four nations, bus, vehicle and chargepoint grants, energy and heat schemes, Renewables Obligation, Feed-in Tariffs, Contracts for Difference, Capacity Market, Green Gas Support and Network Charging Compensation. Some schemes are computed from published rates and some are amounts supplied by the firm. Never netted off tax; not in household_tax, gov_tax or gov_spending.
+    notes: Firm-level grants and support payments, in two parts by payer, firm_exchequer_support_received (UK and devolved governments and other public bodies) and firm_levy_funded_support_received (schemes funded by levies on firms or energy bills). Farm payments in all four nations, bus, vehicle and chargepoint grants, energy and heat schemes, Renewables Obligation, Feed-in Tariffs, Contracts for Difference, Capacity Market, Green Gas Support and Network Charging Compensation, plus six amounts supplied for other grants by purpose and two for ECITB grants and nuclear regulated asset base payments. Some schemes are computed from published rates and some are amounts supplied by the firm. Never netted off tax; not in household_tax, gov_tax or gov_spending.
 
   - id: firm_public_service_income
     name: Public service income (firms, memo)
@@ -1026,7 +1026,7 @@ programs:
     coverage: UK
     variable: firm_public_service_income
     verified_start_year: 2026
-    notes: A memo of what the state pays firms for services they provide, such as concessionary travel and bus fare cap reimbursements and the Air Discount Scheme. Sales, not support, so not in firm_support_received, and added to no total.
+    notes: A memo of what the state pays firms for services they provide, such as concessionary travel and bus fare cap reimbursements, the Air Discount Scheme, and amounts supplied for transport contracts, training providers and other public contracts. Sales, not support, so not in firm_support_received, and added to no total.
 
   - id: minimum_wage
     name: National Minimum Wage
@@ -1538,7 +1538,7 @@ programs:
     variable: warm_home_discount
     parameter_prefix: gov.ofgem.warm_home_discount
     verified_start_year: 2025
-    notes: Supplier-funded bill rebate, outside household_net_income and gov_spending. Benefit-receipt rule from winter 2025-26; Scottish scheme not modelled
+    notes: Supplier-funded bill rebate, outside household_net_income and gov_spending. Benefit-receipt rule from winter 2025-26; Scottish scheme not modelled. A licensed supplier's cost is a supplied memo, firm_supplier_obligation_warm_home_discount, in no total
 
   # --- Scotland programs ---
   - id: scottish_income_tax

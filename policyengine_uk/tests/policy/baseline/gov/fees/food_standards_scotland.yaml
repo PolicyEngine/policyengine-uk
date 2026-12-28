@@ -195,3 +195,43 @@
     firm_fee_units__food_standards_scotland__approvals_and_audit_hours: [3]
   output:
     firm_fee__food_standards_scotland__approvals_and_audit_hours: [0]
+
+- name: food_standards_scotland.meat_controls_determination_review, 3 units in 2010, the first model year.
+  period: 2010
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [SCOTLAND]
+    firm_fee_units__food_standards_scotland__meat_controls_determination_review: [3]
+  output:
+    # 3 x 250 = 750.
+    firm_fee__food_standards_scotland__meat_controls_determination_review: [750]
+
+- name: food_standards_scotland.meat_controls_determination_review, carried forward to 2030.
+  period: 2030
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [SCOTLAND]
+    firm_fee_units__food_standards_scotland__meat_controls_determination_review: [3]
+  output:
+    # 3 x 250 = 750.
+    firm_fee__food_standards_scotland__meat_controls_determination_review: [750]
+
+# No test for 2009, the year before this row starts: the model backdates parameters
+# only to 2015, so before 28 September 2009 the amount has no value and the formula,
+# which reads the amount before checking in_force, raises an error.
+- name: food_standards_scotland.meat_controls_determination_review, nothing for a firm in LONDON.
+  period: 2027
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [LONDON]
+    firm_fee_units__food_standards_scotland__meat_controls_determination_review: [3]
+  output:
+    firm_fee__food_standards_scotland__meat_controls_determination_review: [0]
+
+- name: food_standards_scotland.meat_controls_determination_review, nothing by default.
+  period: 2027
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [SCOTLAND]
+  output:
+    firm_fee__food_standards_scotland__meat_controls_determination_review: [0]

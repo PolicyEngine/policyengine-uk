@@ -8,6 +8,9 @@ description: LFASS counts eligible hectares in each band at these shares before 
 # verified from 2021, so earlier years stay 0 (not a finding that nothing was
 # paid). The same values apply to 2025 and 2026; nothing is published for
 # 2027, so they are carried forward, not a forecast.
+# Before the scheme's first year here the thresholds keep their first
+# values and every rate is 0, so nothing is paid; policyengine-core refuses
+# a scale with two equal thresholds.
 brackets:
   - threshold:
       metadata:
@@ -35,7 +38,7 @@ brackets:
       metadata:
         unit: ha
       values:
-        0000-01-01: 0
+        0000-01-01: 4000
         2021-01-01:
           value: 4000
           metadata:
@@ -57,7 +60,7 @@ brackets:
       metadata:
         unit: ha
       values:
-        0000-01-01: 0
+        0000-01-01: 10000
         2021-01-01:
           value: 10000
           metadata:

@@ -1,0 +1,26 @@
+description: The Rural Payments Agency limits Fruit and Vegetables Aid Scheme aid in England to this share of eligible operational programme expenditure.
+# The guide: aid is the lower of 50% of eligible expenditure and 4.1% of
+# marketed production. Dated by scheme year (calendar year). The guide read
+# covers the 2025 scheme year, so earlier years are 0 (not verified, not a
+# finding that no aid was paid). The scheme closed on 31 December 2025.
+values:
+  0000-01-01: 0
+  2025-01-01:
+    value: 0.5
+    metadata:
+      reference:
+        - title: Rural Payments Agency, Fruit and Vegetables Aid Scheme guide (operational programmes up to 31 December 2025)
+          href: https://www.gov.uk/guidance/fruit-and-vegetables-aid-scheme-guide
+  2026-01-01:
+    value: 0
+    metadata:
+      reference:
+        - title: Rural Payments Agency, Fruit and Vegetables Aid Scheme guide (scheme closes on 31 December 2025)
+          href: https://www.gov.uk/guidance/fruit-and-vegetables-aid-scheme-guide
+metadata:
+  unit: /1
+  period: year
+  label: Fruit and Vegetables Aid Scheme (England) maximum share of expenditure
+  reference:
+    - title: Rural Payments Agency, Fruit and Vegetables Aid Scheme guide
+      href: https://www.gov.uk/guidance/fruit-and-vegetables-aid-scheme-guide

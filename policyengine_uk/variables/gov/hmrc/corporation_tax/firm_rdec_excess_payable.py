@@ -95,7 +95,11 @@ class firm_rdec_excess_payable(Variable):
             )
             ring_fence_ex_credit = where(
                 in_ring_fence,
-                max_(firm("firm_ring_fence_profits_after_reliefs", period), 0),
+                max_(
+                    firm("firm_ring_fence_profits_after_reliefs", period)
+                    - max_(firm("firm_ring_fence_losses_brought_forward", period), 0),
+                    0,
+                ),
                 firm("firm_ring_fence_chargeable_profits", period),
             )
             # Added up, not taken off the total: single precision could leave a

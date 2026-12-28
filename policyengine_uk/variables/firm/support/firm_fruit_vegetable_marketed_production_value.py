@@ -9,10 +9,11 @@ class firm_fruit_vegetable_marketed_production_value(Variable):
         "Value of marketed production of a fruit and vegetable producer organisation"
     )
     documentation = (
-        "The value of marketed production of a recognised fruit and "
-        "vegetable producer organisation, the base of the aid ceiling in "
-        "Regulation (EU) No 1308/2013 art. 34. In Scotland, from 30 January "
-        "2026, only produce grown in Scotland counts. Read by "
+        "The value of marketed production of a recognised fruit and vegetable "
+        "producer organisation, the base of the aid ceiling in Regulation "
+        "(EU) No 1308/2013 art. 34. In Scotland, from 30 January 2026, only "
+        "produce grown in Scotland counts. Read by "
+        "firm_england_fruit_vegetable_aid_receipt, "
         "firm_scotland_fruit_vegetable_aid_receipt and "
         "firm_ni_fruit_vegetable_aid_receipt. Defaults to 0."
     )

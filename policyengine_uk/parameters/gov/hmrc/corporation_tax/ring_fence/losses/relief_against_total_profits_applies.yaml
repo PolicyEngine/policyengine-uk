@@ -1,0 +1,13 @@
+description: Whether a company can set ring fence losses brought forward, once its oil and gas extraction profits are used up, against its total profits. It can for accounting periods from 1 April 2017.
+values:
+  0000-01-01: false
+  2017-04-01: true
+metadata:
+  unit: bool
+  period: year
+  label: Ring fence losses brought forward can relieve total profits
+  reference:
+    - title: Corporation Tax Act 2010 s 303C
+      href: https://www.legislation.gov.uk/ukpga/2010/4/section/303C
+    - title: Finance (No. 2) Act 2017 Sch. 4 paras. 48 and 190 (accounting periods from 1 April 2017)
+      href: https://www.legislation.gov.uk/ukpga/2017/32/schedule/4/paragraph/190

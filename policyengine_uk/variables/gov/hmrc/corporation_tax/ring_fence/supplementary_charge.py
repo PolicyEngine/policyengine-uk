@@ -16,9 +16,11 @@ class supplementary_charge(Variable):
         "rate is day-weighted from 20% to 10% in 2015-16. The onshore and "
         "cluster area allowances "
         "(firm_ring_fence_onshore_and_cluster_area_allowances) come off with "
-        "the activated investment allowance. Not modelled: ring fence loss "
-        "relief, and decommissioning relief beyond the decommissioning "
-        "special allowance and the supplied carry-back repayment."
+        "the activated investment allowance. Ring fence losses brought "
+        "forward come off first, without the financing costs in them "
+        "(firm_adjusted_ring_fence_profits). Not modelled: decommissioning "
+        "relief beyond the decommissioning special allowance and the supplied "
+        "carry-back repayment."
     )
     definition_period = YEAR
     unit = GBP

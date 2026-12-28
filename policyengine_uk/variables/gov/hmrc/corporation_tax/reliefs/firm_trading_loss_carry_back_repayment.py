@@ -1,31 +1,7 @@
 import numpy as np
 
 from policyengine_uk.model_api import *
-
-
-def _earlier_year_tax(firm, period, parameters, profits):
-    """Corporation tax on ``profits`` at the previous year's rates and limits."""
-    # Read inside the financial year, which starts on 1 April: parameters
-    # before 2015 are not annualised, so 1 January 2014 has no value.
-    earlier_year = period.last_year.start.year
-    p = parameters(f"{earlier_year}-04-30").gov.hmrc.corporation_tax
-    main_rate_tax = p.main_rate * profits
-    if not p.small_profits_rate_applies:
-        return main_rate_tax
-    associates = firm("firm_n_associated_companies", period)
-    lower = p.marginal_relief.lower_limit / (1 + associates)
-    upper = p.marginal_relief.upper_limit / (1 + associates)
-    marginal_relief = p.marginal_relief.fraction * max_(upper - profits, 0)
-    excluded = firm("firm_small_profits_rate_excluded", period)
-    return where(
-        excluded,
-        main_rate_tax,
-        where(
-            profits <= lower,
-            p.small_profits_rate * profits,
-            main_rate_tax - marginal_relief,
-        ),
-    )
+from policyengine_uk.utils.firm_loss_reliefs import earlier_year_tax
 
 
 class firm_trading_loss_carry_back_repayment(Variable):
@@ -59,6 +35,6 @@ class firm_trading_loss_carry_back_repayment(Variable):
         carried_back = firm("firm_trading_loss_carried_back", period)
         if not (carried_back > 0).any():
             return np.zeros(firm.count)
-        before = _earlier_year_tax(firm, period, parameters, profits)
-        after = _earlier_year_tax(firm, period, parameters, profits - carried_back)
+        before = earlier_year_tax(firm, period, parameters, profits)
+        after = earlier_year_tax(firm, period, parameters, profits - carried_back)
         return max_(before - after, 0)

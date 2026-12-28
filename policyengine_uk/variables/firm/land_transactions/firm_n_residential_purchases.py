@@ -11,7 +11,7 @@ class firm_n_residential_purchases(Variable):
         "and minimums apply to each purchase, so the consideration is split "
         "equally between them. Count transactions, not dwellings, and linked "
         "purchases as one. The exception is a purchase of two to five dwellings "
-        "with multiple dwellings relief (repealed for Stamp Duty Land Tax from "
+        "(in Wales, two or more) with multiple dwellings relief (repealed for Stamp Duty Land Tax from "
         "1 June 2024; still available in Scotland and Wales): count its "
         "dwellings, as the relief taxes the average price. The £40,000 minimum "
         "is tested on the average purchase: outside Scotland the law tests each "

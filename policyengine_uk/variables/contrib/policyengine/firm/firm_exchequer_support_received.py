@@ -5,16 +5,17 @@ class firm_exchequer_support_received(Variable):
     label = "Support the firm receives from the Exchequer"
     documentation = (
         "Grants and payments the firm receives from UK, Scottish, Welsh or "
-        "Northern Ireland government money, or from another public body: farm "
-        "payments, bus grants, hiring and apprenticeship payments, vehicle "
-        "and energy grants, and disease compensation. It is support, not a "
-        "relief: it is never subtracted from any tax total, and reliefs and "
-        "payable tax credits are not in it. Payments the state makes for a "
-        "service the firm provides are revenue and sit in "
-        "firm_public_service_income instead. Some terms are computed from "
-        "published rates and some are amounts supplied for the firm; each "
-        "term's documentation says which. It is not a term of gov_spending. "
-        "To add a scheme, add its variable to the list."
+        "Northern Ireland government money, or from another public body, "
+        "including the European Commission for Horizon Europe: farm payments, "
+        "bus grants, hiring and apprenticeship payments, vehicle and energy "
+        "grants, and disease compensation. It is support, not a relief: it is "
+        "never subtracted from any tax total, and reliefs and payable tax "
+        "credits are not in it. Payments the state makes for a service the "
+        "firm provides are revenue and sit in firm_public_service_income "
+        "instead. Some terms are computed from published rates and some are "
+        "amounts supplied for the firm; each term's documentation says which. "
+        "It is not a term of gov_spending. To add a scheme, add its variable "
+        "to the list."
     )
     entity = Firm
     definition_period = YEAR
@@ -38,6 +39,7 @@ class firm_exchequer_support_received(Variable):
         "firm_early_years_degree_apprenticeship_grant_receipt",
         "firm_eii_indirect_cost_compensation_receipt",
         "firm_electric_car_grant_receipt",
+        "firm_england_fruit_vegetable_aid_receipt",
         "firm_england_woodland_creation_offer_receipt",
         "firm_farming_equipment_and_technology_fund_receipt",
         "firm_fmd_swine_fever_compensation_receipt",
@@ -52,6 +54,7 @@ class firm_exchequer_support_received(Variable):
         "firm_ni_beef_carbon_reduction_receipt",
         "firm_ni_farm_sustainability_payment_receipt",
         "firm_ni_farming_with_nature_receipt",
+        "firm_ni_farming_with_nature_transition_receipt",
         "firm_ni_forest_expansion_receipt",
         "firm_ni_fruit_vegetable_aid_receipt",
         "firm_ni_non_domestic_rhi_receipt",
@@ -61,6 +64,12 @@ class firm_exchequer_support_received(Variable):
         "firm_ni_sustainable_farming_investment_receipt",
         "firm_ni_tb_compensation_receipt",
         "firm_non_domestic_rhi_receipt",
+        "firm_other_culture_media_sport_grants_receipt",
+        "firm_other_energy_climate_grants_receipt",
+        "firm_other_farming_fishing_grants_receipt",
+        "firm_other_housing_places_grants_receipt",
+        "firm_other_innovation_industry_grants_receipt",
+        "firm_other_transport_grants_receipt",
         "firm_plug_in_truck_grant_receipt",
         "firm_plug_in_van_grant_receipt",
         "firm_poultry_biosecurity_review_receipt",

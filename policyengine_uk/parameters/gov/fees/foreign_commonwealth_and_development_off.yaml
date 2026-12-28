@@ -1,4 +1,4 @@
-description: "Kimberley Process certificate fees."
+description: "Kimberley Process certificate and document legalisation fees."
 metadata:
   label: "Foreign, Commonwealth and Development Office"
 # Carried forward, not a forecast.
@@ -41,3 +41,228 @@ kimberley_certificate:
       reference:
         - title: "The Kimberley Process (Fees) Regulations 2014 (SI 2014/1684)"
           href: https://www.legislation.gov.uk/uksi/2014/1684
+document_legalisation_standard:
+  description: "The £45 fee for legalising a signature or seal (an apostille), standard service, since 1 January 2024. Couriers and agents charge separately. Carried forward, not a forecast."
+  metadata:
+    label: "Document legalisation, standard service"
+    fee:
+      shape: flat
+      total: firm_statutory_fees
+      payee: "Foreign, Commonwealth and Development Office"
+      nations: UK
+      units:
+        input:
+          label: "Documents legalised by the standard service"
+          unit: document
+  in_force:
+    description: "Whether the model has a verified amount for this charge in the model year."
+    values:
+      2000-01-01: false
+      2024-01-01: true
+    metadata:
+      unit: bool
+      label: "Document legalisation, standard service in force"
+      reference:
+        - title: "Consular Fees (Amendment) Order 2023 (SI 2023/1388), art 2"
+          href: https://www.legislation.gov.uk/uksi/2023/1388/made
+        - title: "Consular Fees Order 2012 (SI 2012/798), Schedule 1 Part 1, Fee 1"
+          href: https://www.legislation.gov.uk/uksi/2012/798/schedule/1
+  amount:
+    description: "Document legalisation, standard service."
+    values:
+      2024-01-01:
+        value: 45
+        metadata:
+          reference:
+            - title: "Consular Fees (Amendment) Order 2023 (SI 2023/1388), art 2"
+              href: https://www.legislation.gov.uk/uksi/2023/1388/made
+            - title: "Consular Fees Order 2012 (SI 2012/798), Schedule 1 Part 1, Fee 1"
+              href: https://www.legislation.gov.uk/uksi/2012/798/schedule/1
+    metadata:
+      unit: currency-GBP
+      label: "Document legalisation, standard service"
+      reference:
+        - title: "Consular Fees (Amendment) Order 2023 (SI 2023/1388), art 2"
+          href: https://www.legislation.gov.uk/uksi/2023/1388/made
+        - title: "Consular Fees Order 2012 (SI 2012/798), Schedule 1 Part 1, Fee 1"
+          href: https://www.legislation.gov.uk/uksi/2012/798/schedule/1
+document_legalisation_next_day:
+  description: "The £40 fee for legalising a signature or seal (an apostille), next day service, since 1 January 2024. Couriers and agents charge separately. Carried forward, not a forecast."
+  metadata:
+    label: "Document legalisation, next day service"
+    fee:
+      shape: flat
+      total: firm_statutory_fees
+      payee: "Foreign, Commonwealth and Development Office"
+      nations: UK
+      units:
+        input:
+          label: "Documents legalised by the next day service"
+          unit: document
+  in_force:
+    description: "Whether the model has a verified amount for this charge in the model year."
+    values:
+      2000-01-01: false
+      2024-01-01: true
+    metadata:
+      unit: bool
+      label: "Document legalisation, next day service in force"
+      reference:
+        - title: "Consular Fees (Amendment) Order 2023 (SI 2023/1388), art 2"
+          href: https://www.legislation.gov.uk/uksi/2023/1388/made
+        - title: "Consular Fees Order 2012 (SI 2012/798), Schedule 1 Part 1, Fee 1"
+          href: https://www.legislation.gov.uk/uksi/2012/798/schedule/1
+  amount:
+    description: "Document legalisation, next day service."
+    values:
+      2024-01-01:
+        value: 40
+        metadata:
+          reference:
+            - title: "Consular Fees (Amendment) Order 2023 (SI 2023/1388), art 2"
+              href: https://www.legislation.gov.uk/uksi/2023/1388/made
+            - title: "Consular Fees Order 2012 (SI 2012/798), Schedule 1 Part 1, Fee 1"
+              href: https://www.legislation.gov.uk/uksi/2012/798/schedule/1
+    metadata:
+      unit: currency-GBP
+      label: "Document legalisation, next day service"
+      reference:
+        - title: "Consular Fees (Amendment) Order 2023 (SI 2023/1388), art 2"
+          href: https://www.legislation.gov.uk/uksi/2023/1388/made
+        - title: "Consular Fees Order 2012 (SI 2012/798), Schedule 1 Part 1, Fee 1"
+          href: https://www.legislation.gov.uk/uksi/2012/798/schedule/1
+document_legalisation_e_apostille:
+  description: "The £35 fee for legalising a signature or seal (an apostille), e-Apostille, since 1 January 2024. Couriers and agents charge separately. Carried forward, not a forecast."
+  metadata:
+    label: "Document legalisation, e-Apostille"
+    fee:
+      shape: flat
+      total: firm_statutory_fees
+      payee: "Foreign, Commonwealth and Development Office"
+      nations: UK
+      units:
+        input:
+          label: "Electronic documents legalised (e-Apostilles)"
+          unit: document
+  in_force:
+    description: "Whether the model has a verified amount for this charge in the model year."
+    values:
+      2000-01-01: false
+      2024-01-01: true
+    metadata:
+      unit: bool
+      label: "Document legalisation, e-Apostille in force"
+      reference:
+        - title: "Consular Fees (Amendment) Order 2023 (SI 2023/1388), art 2"
+          href: https://www.legislation.gov.uk/uksi/2023/1388/made
+        - title: "Consular Fees Order 2012 (SI 2012/798), Schedule 1 Part 1, Fee 1"
+          href: https://www.legislation.gov.uk/uksi/2012/798/schedule/1
+  amount:
+    description: "Document legalisation, e-Apostille."
+    values:
+      2024-01-01:
+        value: 35
+        metadata:
+          reference:
+            - title: "Consular Fees (Amendment) Order 2023 (SI 2023/1388), art 2"
+              href: https://www.legislation.gov.uk/uksi/2023/1388/made
+            - title: "Consular Fees Order 2012 (SI 2012/798), Schedule 1 Part 1, Fee 1"
+              href: https://www.legislation.gov.uk/uksi/2012/798/schedule/1
+    metadata:
+      unit: currency-GBP
+      label: "Document legalisation, e-Apostille"
+      reference:
+        - title: "Consular Fees (Amendment) Order 2023 (SI 2023/1388), art 2"
+          href: https://www.legislation.gov.uk/uksi/2023/1388/made
+        - title: "Consular Fees Order 2012 (SI 2012/798), Schedule 1 Part 1, Fee 1"
+          href: https://www.legislation.gov.uk/uksi/2012/798/schedule/1
+document_legalisation_urgent:
+  description: "The £100 fee for legalising a signature or seal (an apostille), urgent service, since 1 January 2024. Couriers and agents charge separately. Carried forward, not a forecast."
+  metadata:
+    label: "Document legalisation, urgent service"
+    fee:
+      shape: flat
+      total: firm_statutory_fees
+      payee: "Foreign, Commonwealth and Development Office"
+      nations: UK
+      units:
+        input:
+          label: "Documents legalised by the urgent service"
+          unit: document
+  in_force:
+    description: "Whether the model has a verified amount for this charge in the model year."
+    values:
+      2000-01-01: false
+      2024-01-01: true
+    metadata:
+      unit: bool
+      label: "Document legalisation, urgent service in force"
+      reference:
+        - title: "Consular Fees (Amendment) Order 2023 (SI 2023/1388), art 2"
+          href: https://www.legislation.gov.uk/uksi/2023/1388/made
+        - title: "Consular Fees Order 2012 (SI 2012/798), Schedule 1 Part 1, Fee 1"
+          href: https://www.legislation.gov.uk/uksi/2012/798/schedule/1
+  amount:
+    description: "Document legalisation, urgent service."
+    values:
+      2024-01-01:
+        value: 100
+        metadata:
+          reference:
+            - title: "Consular Fees (Amendment) Order 2023 (SI 2023/1388), art 2"
+              href: https://www.legislation.gov.uk/uksi/2023/1388/made
+            - title: "Consular Fees Order 2012 (SI 2012/798), Schedule 1 Part 1, Fee 1"
+              href: https://www.legislation.gov.uk/uksi/2012/798/schedule/1
+    metadata:
+      unit: currency-GBP
+      label: "Document legalisation, urgent service"
+      reference:
+        - title: "Consular Fees (Amendment) Order 2023 (SI 2023/1388), art 2"
+          href: https://www.legislation.gov.uk/uksi/2023/1388/made
+        - title: "Consular Fees Order 2012 (SI 2012/798), Schedule 1 Part 1, Fee 1"
+          href: https://www.legislation.gov.uk/uksi/2012/798/schedule/1
+document_legalisation_overseas:
+  description: "The £40 fee for legalising a signature or seal (an apostille), overseas service, since 1 January 2024. Direct costs charged on top are not included. Couriers and agents charge separately. Carried forward, not a forecast."
+  metadata:
+    label: "Document legalisation, overseas service"
+    fee:
+      shape: flat
+      total: firm_statutory_fees
+      payee: "Foreign, Commonwealth and Development Office"
+      nations: UK
+      units:
+        input:
+          label: "Documents legalised by a consular officer abroad"
+          unit: document
+  in_force:
+    description: "Whether the model has a verified amount for this charge in the model year."
+    values:
+      2000-01-01: false
+      2024-01-01: true
+    metadata:
+      unit: bool
+      label: "Document legalisation, overseas service in force"
+      reference:
+        - title: "Consular Fees (Amendment) Order 2023 (SI 2023/1388), art 2"
+          href: https://www.legislation.gov.uk/uksi/2023/1388/made
+        - title: "Consular Fees Order 2012 (SI 2012/798), Schedule 1 Part 1, Fee 1"
+          href: https://www.legislation.gov.uk/uksi/2012/798/schedule/1
+  amount:
+    description: "Document legalisation, overseas service."
+    values:
+      2024-01-01:
+        value: 40
+        metadata:
+          reference:
+            - title: "Consular Fees (Amendment) Order 2023 (SI 2023/1388), art 2"
+              href: https://www.legislation.gov.uk/uksi/2023/1388/made
+            - title: "Consular Fees Order 2012 (SI 2012/798), Schedule 1 Part 1, Fee 1"
+              href: https://www.legislation.gov.uk/uksi/2012/798/schedule/1
+    metadata:
+      unit: currency-GBP
+      label: "Document legalisation, overseas service"
+      reference:
+        - title: "Consular Fees (Amendment) Order 2023 (SI 2023/1388), art 2"
+          href: https://www.legislation.gov.uk/uksi/2023/1388/made
+        - title: "Consular Fees Order 2012 (SI 2012/798), Schedule 1 Part 1, Fee 1"
+          href: https://www.legislation.gov.uk/uksi/2012/798/schedule/1

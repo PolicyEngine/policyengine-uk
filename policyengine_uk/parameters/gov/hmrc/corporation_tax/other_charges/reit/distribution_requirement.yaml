@@ -1,0 +1,15 @@
+description: Share of its property rental profits for an accounting period that a UK real estate investment trust must distribute. A shortfall is charged to corporation tax at the main rate.
+values:
+  # In the enacted 2010 text, in force 1 April 2010.
+  2010-04-01: 0.9
+metadata:
+  unit: /1
+  period: year
+  label: REIT distribution requirement
+  reference:
+    - title: Corporation Tax Act 2010 s. 565 (P is 90% of the profits)
+      href: https://www.legislation.gov.uk/ukpga/2010/4/section/565
+    - title: Corporation Tax Act 2010 s. 530 (condition as to distribution of profits)
+      href: https://www.legislation.gov.uk/ukpga/2010/4/section/530
+    - title: Corporation Tax Act 2010 s. 565 as enacted
+      href: https://www.legislation.gov.uk/ukpga/2010/4/section/565/enacted

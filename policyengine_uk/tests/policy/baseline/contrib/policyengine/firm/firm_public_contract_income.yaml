@@ -1,0 +1,51 @@
+# Public contract income the firm supplies. It is a memo of sales, never support.
+- name: Case 1, transport service contract income goes to the memo only.
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    firm_transport_service_contract_income: [1000]
+  output:
+    firm_public_service_income: [1000]
+    firm_support_received: [0]
+
+- name: Case 2, training provider public funding income goes to the memo only.
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    firm_training_provider_public_funding_income: [2000]
+  output:
+    firm_public_service_income: [2000]
+    firm_support_received: [0]
+
+- name: Case 3, other public service contract income goes to the memo only.
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    firm_other_public_service_contract_income: [3000]
+  output:
+    firm_public_service_income: [3000]
+    firm_support_received: [0]
+
+- name: Case 4, the three inputs add up once, beside income with its own variable.
+  period: 2025
+  absolute_error_margin: 0.01
+  input:
+    firm_transport_service_contract_income: [1000]
+    firm_training_provider_public_funding_income: [2000]
+    firm_other_public_service_contract_income: [3000]
+    firm_england_adult_skills_fund_income: [500]
+  output:
+    # 1,000 + 2,000 + 3,000 + 500 = 6,500.
+    firm_public_service_income: [6_500]
+    firm_support_received: [0]
+
+- name: Case 5, no inputs give no income.
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    firm_turnover: [1_000_000]
+  output:
+    firm_transport_service_contract_income: [0]
+    firm_training_provider_public_funding_income: [0]
+    firm_other_public_service_contract_income: [0]
+    firm_public_service_income: [0]

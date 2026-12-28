@@ -13,8 +13,9 @@ class firm_contracts_for_difference_receipt(Variable):
         "when the market reference price is above the strike price the "
         "generator pays back, so the value may be negative. Supplied rather "
         "than computed because each contract has its own strike price, set "
-        "by auction or negotiation. Defaults to 0. It is not netted off any "
-        "tax."
+        "by auction or negotiation. Clean Industry Bonus payments, which are "
+        "made on top of a contract, are entered here too. Defaults to 0. It "
+        "is not netted off any tax."
     )
     definition_period = YEAR
     hidden_input = True

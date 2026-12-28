@@ -1,0 +1,1 @@
+Added the penalties for missed training to Northern Ireland's Farm Sustainability Payment (SR 2025/179): 10% then 15% of the gross payment for the Soil Nutrient Health Scheme from 2027 and for bovine genetics from 2028. Both conditions count as met by default.

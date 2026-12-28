@@ -1010,6 +1010,7 @@ What the rows leave out:
 | `food_standards_scotland.meat_hygiene_inspector_double_time_hours` | Food Standards Scotland | flat | input: meat hygiene inspector hours at double time | Scotland | 30 Mar 2026 | Assimilated Regulation (EU) 2017/625 arts 79-81 as applying in Scotland |
 | `food_standards_scotland.meat_hygiene_inspector_public_holiday_hours` | Food Standards Scotland | flat | input: meat hygiene inspector hours on public holidays | Scotland | 30 Mar 2026 | Assimilated Regulation (EU) 2017/625 arts 79-81 as applying in Scotland |
 | `food_standards_scotland.approvals_and_audit_hours` | Food Standards Scotland | flat | input: hours of approvals and audit work | Scotland | 30 Mar 2026 | Assimilated Regulation (EU) 2017/625 arts 79-81 as applying in Scotland |
+| `food_standards_scotland.meat_controls_determination_review` | Food Standards Scotland | flat | input: reviews of a meat controls determination where the payment was not refunded | Scotland | 28 Sep 2009 | SSI 2009/262 Sch 2 para 5(3), (4) and (9) |
 | `forestry_commission.wood_physical_check` | Forestry Commission (England) or Scottish Forestry | flat | input: wood consignments physically checked | England and Scotland | 6 Apr 2015 | SI 2015/350 reg 3, Schs 2-4 as amended |
 | `forestry_commission.wood_physical_check_extra_m3` | Forestry Commission (England) or Scottish Forestry | flat | input: cubic metres over 100 in wood consignments checked | England and Scotland | 6 Apr 2015 | SI 2015/350 reg 3, Schs 2-4 as amended |
 | `forestry_commission.bark_physical_check` | Forestry Commission (England) or Scottish Forestry | flat | input: bark, chip or sawdust consignments physically checked | England and Scotland | 6 Apr 2015 | SI 2015/350 reg 3, Schs 2-4 as amended |
@@ -1071,6 +1072,11 @@ What the rows leave out:
 | `health_and_safety_executive.gmo_class_3` | Health and Safety Executive | flat | input: gMO contained use class 3 notifications | GB | 2024-04-01 | Health and Safety and Nuclear (Fees) Regulations 2022 (SI 2022/1378) Schedule 9, sums substituted by SI 2024/322 from 1 April 2024 |
 | `health_and_safety_executive.gmo_class_4` | Health and Safety Executive | flat | input: gMO contained use class 4 notifications | GB | 2024-04-01 | Health and Safety and Nuclear (Fees) Regulations 2022 (SI 2022/1378) Schedule 9, sums substituted by SI 2024/322 from 1 April 2024 |
 | `health_and_safety_executive.gmo_change_or_agreement` | Health and Safety Executive | flat | input: gMO contained use change notifications or reg 19(2) applications | GB | 2024-04-01 | Health and Safety and Nuclear (Fees) Regulations 2022 (SI 2022/1378) Schedule 9, sums substituted by SI 2024/322 from 1 April 2024 |
+| `health_and_safety_executive.biocides_active_substance_days` | Health and Safety Executive | flat | input: person days HSE charged for biocides, active substance approval work | GB | 1 Apr 2024 | SI 2022/1378 reg 21, Sch 15 items (a) to (c), (f) and (i), as amended by SI 2024/322 |
+| `health_and_safety_executive.biocides_amendment_and_listing_days` | Health and Safety Executive | flat | input: person days HSE charged for biocides, amendment, listing and other assessment work | GB | 1 Apr 2024 | SI 2022/1378 reg 21, Sch 15 items (d), (e), (g), (h) and (p) to (t), as amended by SI 2024/322 |
+| `health_and_safety_executive.biocides_product_authorisation_days` | Health and Safety Executive | flat | input: person days HSE charged for biocides, product authorisation work | GB | 1 Apr 2024 | SI 2022/1378 reg 21, Sch 15 items (j) to (o) and (u), as amended by SI 2024/322 |
+| `health_and_safety_executive.clp_classification_proposal_days` | Health and Safety Executive | flat | input: person days HSE charged for a chemical classification proposal | GB | 1 Apr 2024 | SI 2022/1378 reg 22, Sch 16, as amended by SI 2024/322 and SI 2026/484 |
+| `health_and_safety_executive.pesticides_annual_charge` | Health and Safety Executive | variable (`firm_hse_pesticides_annual_charge_paid`) | amount supplied | UK | 24 Sep 2011 | SI 2011/2132 regs 7, 8; HSE, Annual charge |
 | `healthcare_improvement_scotland.hospital_application` | Healthcare Improvement Scotland | flat | input: independent hospital registration applications | Scotland | 1 Apr 2026 | SSI 2024/130 reg 2 and Sch (maxima); HIS fees booklet 2026/27 |
 | `healthcare_improvement_scotland.clinic_or_agency_application` | Healthcare Improvement Scotland | flat | input: independent clinic or medical agency registration applications | Scotland | 1 Apr 2026 | SSI 2024/130 reg 2 and Sch (maxima); HIS fees booklet 2026/27 |
 | `healthcare_improvement_scotland.hospital_place` | Healthcare Improvement Scotland | flat | input: surgical or inpatient places in the firm's registered independent hospitals | Scotland | 1 Apr 2026 | SSI 2024/130 reg 2 and Sch (maxima); HIS fees booklet 2026/27 |
@@ -1410,6 +1416,8 @@ What the rows leave out:
 | `ofsted.pmi_follow_up_under_151_per_student` | Ofsted | flat | input: students in schools with fewer than 151 students at a follow-up progress monitoring inspection | England | 1 Jan 2027 | SI 2026/1312 regs 4, 6-8, Schs 1-2 |
 | `ofsted.pmi_follow_up_151_plus` | Ofsted | flat | input: follow-up progress monitoring inspections of schools with 151 or more students | England | 1 Jan 2027 | SI 2026/1312 regs 4, 6-8, Schs 1-2 |
 | `ofwat.licence_fees` | Water Services Regulation Authority (Ofwat) | variable (`firm_ofwat_licence_fees_paid`) | amount supplied | England and Wales | 1 Jan 1991 | Water Industry Act 1991 s11(c) |
+| `civil_nuclear_police_authority.constabulary_charges` | Civil Nuclear Police Authority | variable (`firm_civil_nuclear_constabulary_charges_paid`) | amount supplied | GB | 1 Apr 2005 | Energy Act 2004 s.60 |
+| `office_for_nuclear_regulation.regulatory_charges` | Office for Nuclear Regulation | variable (`firm_onr_charges_paid`) | amount supplied | GB | 21 Dec 2022 | SI 2022/1378 reg 16; ONR, Our regulatory charges |
 | `panel_on_takeovers_and_mergers.offer_document_5m_to_10m` | The Panel on Takeovers and Mergers | flat | input: offer documents published by the firm (as offeror) for offers valued £5m to £10m; count a firm offer announced with no document as one half | UK | 1 Apr 2026 | Takeover Code; Companies Act 2006 s957 |
 | `panel_on_takeovers_and_mergers.offer_document_10m_to_25m` | The Panel on Takeovers and Mergers | flat | input: offer documents published by the firm (as offeror) for offers valued over £10m to £25m; count a firm offer announced with no document as one half | UK | 1 Apr 2026 | Takeover Code; Companies Act 2006 s957 |
 | `panel_on_takeovers_and_mergers.offer_document_25m_to_50m` | The Panel on Takeovers and Mergers | flat | input: offer documents published by the firm (as offeror) for offers valued over £25m to £50m; count a firm offer announced with no document as one half | UK | 1 Apr 2026 | Takeover Code; Companies Act 2006 s957 |
@@ -1863,6 +1871,7 @@ What the rows leave out:
 | `civil_aviation_authority.atol_renewal_standard_late` | Civil Aviation Authority | flat | input: standard or Standard Trade ATOL without both direct debits renewal applications submitted from 1 March | UK | 22 Dec 2026 | CAA Scheme of Charges (ATOL), ORS5 No 455; Civil Aviation Act 1982 s11 |
 | `civil_aviation_authority.orbital_operator_licence` | Civil Aviation Authority | flat | input: orbital operator licence applications the firm makes | UK | 1 Apr 2026 | CAA Scheme of Charges (Space), ORS5 No 458 |
 | `competition_and_markets_authority.merger_fee` | Competition and Markets Authority | banded | input: mergers on which the CMA issues a phase 1 decision, where the acquirer is not small or medium-sized (1 if so) | UK | 1 Apr 2026 | Enterprise Act 2002 s121; Merger Fees and Determination of Turnover Order 2003 (SI 2003/1370) arts 4, 5, 7 as amended |
+| `competition_and_markets_authority.digital_markets_levy` | Competition and Markets Authority | variable (`firm_sms_levy_paid`) | amount supplied | UK | 1 Jan 2025 | Digital Markets, Competition and Consumers Act 2024 s.110 |
 | `councils.part_b_application_standard` | Councils | flat | input: part B permit applications for standard processes | England | 1 Apr 2026 | Environmental Permitting (England and Wales) Regulations 2016 reg 66; Defra LAPPC Part B fees and charges scheme (England) 2026/27 |
 | `councils.part_b_application_pvr1_dry_cleaner` | Councils | flat | input: pVR I or dry cleaner permit applications | England | 1 Apr 2026 | Environmental Permitting (England and Wales) Regulations 2016 reg 66; Defra LAPPC Part B fees and charges scheme (England) 2026/27 |
 | `councils.part_b_application_pvr1_2` | Councils | flat | input: pVR I and II permit applications | England | 1 Apr 2026 | Environmental Permitting (England and Wales) Regulations 2016 reg 66; Defra LAPPC Part B fees and charges scheme (England) 2026/27 |
@@ -1971,6 +1980,7 @@ What the rows leave out:
 | `department_for_work_and_pensions.general_levy_personal_10000_to_499999` | Department for Work and Pensions | rate | input: members of each personal pension scheme with 10,000 to 499,999 members, counting a scheme at no fewer than £6,000 / £0.46 members so the £6,000 minimum applies | GB | 1 Apr 2026 | SI 2005/626 as amended by SI 2024/274 |
 | `department_for_work_and_pensions.general_levy_personal_500000_plus` | Department for Work and Pensions | rate | input: members of each personal pension scheme with 500,000 or more members, counting a scheme at no fewer than £230,000 / £0.34 members so the £230,000 minimum applies | GB | 1 Apr 2026 | SI 2005/626 as amended by SI 2024/274 |
 | `department_for_work_and_pensions.mesothelioma_levy` | Department for Work and Pensions | share | input: the insurer's relative market share: its UK employers' liability gross written premium in the calendar year two years before, over that of all active insurers (a fraction) | UK | 1 Apr 2025 | Mesothelioma Act 2014 s13; SI 2014/2904 regs 2-4 |
+| `department_for_work_and_pensions.recoverable_benefits` | Department for Work and Pensions (Compensation Recovery Unit) | variable (`firm_recoverable_benefits_paid`) | amount supplied | UK | 6 Oct 1997 | Social Security (Recovery of Benefits) Act 1997 ss.6, 8; SI 1997/1183 (NI 12) art 8 |
 | `department_of_agriculture_environment_an.bookmaker_licence_charge` | Department of Agriculture, Environment and Rural Affairs (Northern Ireland) | flat | input: bookmaker's licence grants or renewals applied for in Northern Ireland | Northern Ireland | 1 Jan 2015 | Horse Racing (Charges on Bookmakers) Order (NI) 2010 (SR 2010/51) art 2 |
 | `department_of_agriculture_environment_an.bookmaking_office_charge` | Department of Agriculture, Environment and Rural Affairs (Northern Ireland) | flat | input: bookmaking office licence grants, renewals or provisional grants declared final | Northern Ireland | 1 Jan 2015 | Horse Racing (Charges on Bookmakers) Order (NI) 2010 (SR 2010/51) art 2 |
 | `department_of_agriculture_environment_an.niphas_registration` | Department of Agriculture, Environment and Rural Affairs (Northern Ireland) | flat | input: establishments registering in NIPHAS | Northern Ireland | 1 Apr 2016 | NI Poultry Health Assurance Scheme (Fees) Order (NI) 2012 (SR 2012/305) Sch as substituted by SR 2016/118 |
@@ -2101,6 +2111,11 @@ What the rows leave out:
 | `financial_reporting_council.audit_regulation_costs` | Financial Reporting Council | variable (`firm_frc_audit_regulation_costs_paid`) | amount supplied | UK | 1 Apr 2026 | Companies Act 2006 Part 42 and Sch 10 |
 | `flood_re.levy_1` | Flood Re | variable (`firm_flood_re_levy`) | see the variable | UK | 1 Apr 2016 | SI 2015/1902 regs 6, 8 (as amended by SI 2022/383 and SI 2025/373); Water Act 2014 s66 |
 | `foreign_commonwealth_and_development_off.kimberley_certificate` | Foreign, Commonwealth and Development Office | flat | input: uK Kimberley Process certificates for rough diamond shipments exported | UK | 22 Jul 2014 | Kimberley Process (Fees) Regulations 2014 (SI 2014/1684) reg 3 and Schedule |
+| `foreign_commonwealth_and_development_off.document_legalisation_standard` | Foreign, Commonwealth and Development Office | flat | input: documents legalised by the standard service | UK | 1 Jan 2024 | SI 2012/798 Sch 1 Fee 1; SI 2023/1388 art 2 |
+| `foreign_commonwealth_and_development_off.document_legalisation_next_day` | Foreign, Commonwealth and Development Office | flat | input: documents legalised by the next day service | UK | 1 Jan 2024 | SI 2012/798 Sch 1 Fee 1; SI 2023/1388 art 2 |
+| `foreign_commonwealth_and_development_off.document_legalisation_e_apostille` | Foreign, Commonwealth and Development Office | flat | input: electronic documents legalised (e-Apostilles) | UK | 1 Jan 2024 | SI 2012/798 Sch 1 Fee 1; SI 2023/1388 art 2 |
+| `foreign_commonwealth_and_development_off.document_legalisation_urgent` | Foreign, Commonwealth and Development Office | flat | input: documents legalised by the urgent service | UK | 1 Jan 2024 | SI 2012/798 Sch 1 Fee 1; SI 2023/1388 art 2 |
+| `foreign_commonwealth_and_development_off.document_legalisation_overseas` | Foreign, Commonwealth and Development Office | flat | input: documents legalised by a consular officer abroad | UK | 1 Jan 2024 | SI 2012/798 Sch 1 Fee 1; SI 2023/1388 art 2 |
 | `gambling_commission.remote_casino_bingo_virtual_betting_annual_fee` | Gambling Commission | banded | input: remote casino, bingo or virtual event betting operating licences the firm holds (1 if so) | GB | 1 Oct 2026 | Gambling (Operating Licence and Single-Machine Permit Fees) Regulations 2017 as amended by SI 2026/828 |
 | `gambling_commission.remote_casino_bingo_virtual_betting_j1_extra` | Gambling Commission | flat | input: complete £200m of gross gambling yield above £1.6bn on a J1 remote casino, bingo or virtual event betting licence | GB | 1 Oct 2026 | SI 2017 Fees Regulations as amended by SI 2026/828 |
 | `gambling_commission.fees_other` | Gambling Commission | variable (`firm_gambling_commission_fees_other_paid`) | amount supplied | GB | 1 Oct 2026 | Gambling (Operating Licence and Single-Machine Permit Fees) Regulations 2017 as amended |
@@ -2207,6 +2222,14 @@ What the rows leave out:
 | `hmrc.customs_attendance_assistant_officer_weekday` | HM Revenue and Customs | flat | input: assistant Officer hours, Monday to Saturday | UK | 1 Jan 2021 | SI 2018/1248 regs 134-142; rates notice paras 69-70 |
 | `hmrc.customs_attendance_assistant_officer_sunday` | HM Revenue and Customs | flat | input: assistant Officer hours on Sundays and public holidays | UK | 1 Jan 2021 | SI 2018/1248 regs 134-142; rates notice paras 69-70 |
 | `hmrc.transit_parking` | HM Revenue and Customs | flat | input: vehicle parking periods over 2 hours: one for 2 to 24 hours plus one for each further 24 hours or part (the first 2 hours are free) | UK | 1 Jan 2021 | SI 2018/1248 regs 134-142; rates notice paras 69-70 |
+| `hmrc.aml_supervision_application` | HM Revenue and Customs | flat | input: money laundering supervision applications, leaving out those of a business with turnover under £5,000 | UK | 1 Dec 2025 | SI 2017/692 reg 102; HMRC fees page updated 10 Nov 2026 |
+| `hmrc.aml_supervision_premises` | HM Revenue and Customs | flat | input: premises the firm registers or declares for the year, leaving out those counted in the small business rows | UK | 1 Dec 2025 | SI 2017/692 reg 102; HMRC fees page updated 10 Nov 2026 |
+| `hmrc.aml_supervision_fit_and_proper_test` | HM Revenue and Customs | flat | input: people put through HMRC's fit and proper test | UK | 1 Dec 2025 | SI 2017/692 reg 102; HMRC fees page updated 10 Nov 2026 |
+| `hmrc.aml_supervision_approval_check` | HM Revenue and Customs | flat | input: people put through HMRC's approval process | UK | 1 Dec 2025 | SI 2017/692 reg 102; HMRC fees page updated 10 Nov 2026 |
+| `hmrc.aml_supervision_small_business_registration` | HM Revenue and Customs | flat | input: first registrations with turnover under £5,000 | UK | 1 Dec 2025 | SI 2017/692 reg 102; HMRC fees page updated 10 Nov 2026 |
+| `hmrc.aml_supervision_small_business_later_year` | HM Revenue and Customs | flat | input: later years of supervision with turnover under £5,000 | UK | 1 Dec 2025 | SI 2017/692 reg 102; HMRC fees page updated 10 Nov 2026 |
+| `hmrc.spirit_drinks_verification` | HM Revenue and Customs | flat | input: spirit drinks verifications: facilities times the geographical indication spirits at each | UK | 1 Jul 2025 | HMRC, Pay a spirit drinks verification fee, updated 27 Nov 2026 |
+| `hmrc.spirit_drinks_repeat_visit` | HM Revenue and Customs | flat | input: repeat verification visits to a spirit drinks facility | UK | 1 Jul 2025 | HMRC, Pay a spirit drinks verification fee, updated 27 Nov 2026 |
 | `human_fertilisation_and_embryology_autho.ivf_cycle` | Human Fertilisation and Embryology Authority | flat | input: iVF treatment cycles the clinic performs | UK | 1 Apr 2026 | Human Fertilisation and Embryology Act 1990 s35B |
 | `human_fertilisation_and_embryology_autho.di_cycle` | Human Fertilisation and Embryology Authority | flat | input: donor insemination cycles the clinic performs | UK | 1 Apr 2026 | Human Fertilisation and Embryology Act 1990 s35B |
 | `humber_bridge_board.humber_bridge_tolls` | Humber Bridge Board | variable (`firm_humber_bridge_tolls`) | see the variable | England | 1 Apr 2026 | Humber Bridge Acts 1959 and 2013; SI 2011/1516 |
@@ -2393,6 +2416,10 @@ What the rows leave out:
 | `niea.hazardous_waste_consignment_batteries` | Northern Ireland Environment Agency | flat | input: consignment codes for loads of lead acid batteries only | Northern Ireland | 16 Jul 2005 | Hazardous Waste Regulations (NI) 2005 (SR 2005/300) reg 36 |
 | `niea.waste_carrier_upper_tier_new` | Northern Ireland Environment Agency | flat | input: new upper tier waste carrier or broker registrations | Northern Ireland | 2026-01-19 | DAERA, Registration of carriers and brokers (updated 20 November 2026), under the Waste (Fees and Charges) (Amendment No. 1) Regulations (Northern Ireland) 2026 (SR 2026/8), in operation 19 January 2026; SR 2026/228 regs 2(2)(a) and 3(2)(a), from 15 December 2026 |
 | `niea.waste_carrier_upper_tier_renewal` | Northern Ireland Environment Agency | flat | input: upper tier waste carrier or broker registration renewals | Northern Ireland | 2026-01-19 | DAERA, Registration of carriers and brokers (updated 20 November 2026), under the Waste (Fees and Charges) (Amendment No. 1) Regulations (Northern Ireland) 2026 (SR 2026/8), in operation 19 January 2026; SR 2026/228 regs 2(2)(b) and 3(2)(b), from 15 December 2026 |
+| `niea.weee_member_small_producer` | Northern Ireland Environment Agency | flat | input: small producer members of the firm's WEEE scheme approved in Northern Ireland (registered office in Scotland, Wales or Northern Ireland) | Northern Ireland | 25 Jul 2014 | SR 2014/202 reg 4(2); GOV.UK, WEEE scheme approval page |
+| `niea.weee_member_non_vat` | Northern Ireland Environment Agency | flat | input: members of the firm's WEEE scheme approved in Northern Ireland (registered office in Scotland, Wales or Northern Ireland) that are not VAT-registered | Northern Ireland | 25 Jul 2014 | SR 2014/202 reg 4(2); GOV.UK, WEEE scheme approval page |
+| `niea.weee_member_turnover_up_to_1m` | Northern Ireland Environment Agency | flat | input: VAT-registered members, turnover £1 million or less, of the firm's WEEE scheme approved in Northern Ireland (registered office in Scotland, Wales or Northern Ireland) | Northern Ireland | 25 Jul 2014 | SR 2014/202 reg 4(2); GOV.UK, WEEE scheme approval page |
+| `niea.weee_member_turnover_over_1m` | Northern Ireland Environment Agency | flat | input: members with turnover over £1 million of the firm's WEEE scheme approved in Northern Ireland (registered office in Scotland, Wales or Northern Ireland) | Northern Ireland | 25 Jul 2014 | SR 2014/202 reg 4(2); GOV.UK, WEEE scheme approval page |
 | `north_sea_transition_authority.levy_producing` | North Sea Transition Authority | flat | input: offshore producing licences the firm holds at 1 April | UK | 1 Apr 2026 | SI 2026/181 regs 2-5 (total £44,734,000) |
 | `north_sea_transition_authority.levy_non_producing` | North Sea Transition Authority | flat | input: other non-producing, Innovate Phase C and exploration licences held at 1 April | UK | 1 Apr 2026 | SI 2026/181 regs 2-5 (total £44,734,000) |
 | `north_sea_transition_authority.levy_micro_phase_b` | North Sea Transition Authority | flat | input: innovate Phase B licences held by a micro-business | UK | 1 Apr 2026 | SI 2026/181 regs 2-5 (total £44,734,000) |
@@ -2571,6 +2598,8 @@ What the rows leave out:
 | `sepa.batteries_exporter_undertaking` | Scottish Environment Protection Agency | flat | input: battery exporter applications with the undertaking | Scotland | 1 Apr 2015 | Waste Batteries and Accumulators Fees and Charges (Scotland) Scheme 2015 cls 4.2-4.5 |
 | `sepa.batteries_exporter` | Scottish Environment Protection Agency | flat | input: battery exporter applications without the undertaking | Scotland | 1 Apr 2015 | Waste Batteries and Accumulators Fees and Charges (Scotland) Scheme 2015 cls 4.2-4.5 |
 | `sepa.batteries_approval_extension` | Scottish Environment Protection Agency | flat | input: extensions of approval | Scotland | 1 Apr 2015 | Waste Batteries and Accumulators Fees and Charges (Scotland) Scheme 2015 cls 4.2-4.5 |
+| `sepa.waste_carrier_registration` | Scottish Environment Protection Agency | flat | input: new SEPA registrations to carry other people's waste or to act as a waste broker or dealer | Scotland | 1 Apr 2026 | SEPA pages EASR-SC-035 and EASR-SC-036; SEPA charging schemes page (2026-27 fees) |
+| `sepa.waste_carrier_renewal` | Scottish Environment Protection Agency | flat | input: SEPA waste carrier, broker or dealer registrations renewed in the year (every three years) | Scotland | 1 Apr 2026 | SEPA pages EASR-SC-035 and EASR-SC-036; SEPA charging schemes page (2026-27 fees) |
 | `sepa.charges_other` | Scottish Environment Protection Agency | variable (`firm_sepa_charges_other_paid`) | amount supplied | Scotland | 1 Nov 2025 | Environmental Regulation (Scotland) Charging Scheme 2025; GHG ETS, TFS and PCB schemes |
 | `sheffield_city_council.clean_air_zone` | Sheffield City Council | variable (`firm_sheffield_clean_air_zone_charge`) | see the variable | England | 27 Feb 2023 | Sheffield Clean Air Zone charging scheme (Transport Act 2000 Part 3) |
 | `southampton_city_council.itchen_bridge_tolls` | Southampton City Council | variable (`firm_itchen_bridge_tolls`) | see the variable | England | 1 Apr 2026 | City of Southampton (Itchen Bridge Tolls) Order |
@@ -3135,7 +3164,7 @@ by the facts, each sum is its own row.
 
 **Not coded:**
 
-- Right to rent penalties. The Immigration Act 2014 gives only a maximum: the sum is what the Secretary of State considers appropriate, up to £20,000 (ss.23(2) and 25(4)). The published sums are in a code of practice that lists the factors considered (s.32(2)). Penalties for employing someone without the right to work are out for the same reason: the notice names a sum up to a prescribed maximum (Immigration, Asylum and Nationality Act 2006 s.15(2)), with the factors in a code (s.19(1)).
+- Right to rent penalties. The Immigration Act 2014 gives only a maximum: the sum is what the Secretary of State considers appropriate, up to £20,000 (ss.23(2) and 25(4)). The published sums are in a code of practice that lists the factors considered (s.32(2)). Penalties for employing someone without the right to work are out for the same reason: the notice names a sum up to a prescribed maximum (Immigration, Asylum and Nationality Act 2006 s.15(2)), with the factors in a code (s.19(1)). The firm can supply either penalty, where it paid one, in `firm_home_office_civil_penalties_paid`.
 - The £60 vehicle exhaust emissions fixed penalty (SI 2002/1808 and the Welsh and Scottish versions): the notice goes to the person using the vehicle at a roadside test.
 - The Electoral Commission's £200 fixed monetary penalty (SI 2010/2860): no offence was read for which a business is the one liable.
 - Tobacco and vape retail licence fixed penalties at level 4 on the standard scale (Tobacco and Vapes Act 2026): no start date has been appointed.
@@ -3888,6 +3917,42 @@ and the start date were read in the law.
 - The £250 Climate Change Levy penalty for not telling HMRC of an end to taxable supplies (Finance Act 2000 Sch 6 para 57(2)): legislation.gov.uk shows the paragraph as prospective, with no start date.
 - The Landfill Tax penalty of half the tax for breaching a walking possession agreement (Finance Act 1996 Sch 5 para 24), a share of each case's tax that was not in this pass. The same penalties for the other levies were not read.
 
+### Rows added on 28 December 2026
+
+| Row | Payee | Shape | Units | Nations | First in force | Source |
+|---|---|---|---|---|---|---|
+| `employment_tribunals.other_awards` | The worker | variable (`firm_employment_tribunal_awards_paid`) | amount supplied | UK | 2015-04-01 | Employment Rights Act 1996 ss.117 and 123; Equality Act 2010 s.124 |
+| `regulatory_penalties.amount_supplied` | The regulator or the Consolidated Fund | variable (`firm_regulatory_penalties_paid`) | amount supplied | UK | 2015-04-01 | Data Protection Act 2018 s.157; Competition Act 1998 s.36; Financial Services and Markets Act 2000 s.206 |
+| `hmrc_penalties.other_penalties_supplied` | HM Revenue and Customs | variable (`firm_hmrc_other_penalties_paid`) | amount supplied | UK | 2015-04-01 | Finance Act 2007 Sch 24; Finance Act 2008 Sch 41; Finance Act 2003 s.26; Finance (No. 2) Act 2017 s.55 |
+| `home_office_penalties.amount_supplied` | Home Office | variable (`firm_home_office_civil_penalties_paid`) | amount supplied | UK | 2015-04-01 | Immigration, Asylum and Nationality Act 2006 s.15; Immigration and Asylum Act 1999 s.32 |
+| `local_housing_authorities.penalties_supplied` | The council, or the tenant | variable (`firm_housing_and_council_penalties_paid`) | amount supplied | UK | 2015-04-01 | Housing Act 2004 ss.214 and 249A; Housing and Planning Act 2016 s.40 |
+| `court_fines.amount_supplied` | The courts | variable (`firm_court_fines_paid`) | amount supplied | UK | 2015-04-01 | Health and Safety at Work etc. Act 1974 s.33; Employers' Liability (Compulsory Insurance) Act 1969 s.5 |
+| `customer_redress.other_statutory_compensation` | The customer, agent or employee | variable (`firm_other_statutory_compensation_paid`) | amount supplied | UK | 2015-04-01 | SI 1993/3053 reg 17; Consumer Credit Act 1974 s.75; Financial Services and Markets Act 2000 s.229; Patents Act 1977 s.40 |
+| `harbour_authorities.equivalence_class_a_to_50000` | The harbour authority | rate | input: gross tonnes up to 50,000 tonnes of each class A ship, added over its entries surcharged for no national minimum wage equivalence declaration | UK | 2024-12-01 | SI 2024/1015 Sch 2 para 1; in force 1 December 2024 |
+| `harbour_authorities.equivalence_class_a_over_50000` | The harbour authority | rate | input: gross tonnes above 50,000 tonnes of each class A ship, added over its entries surcharged for no national minimum wage equivalence declaration | UK | 2024-12-01 | SI 2024/1015 Sch 2 para 1; in force 1 December 2024 |
+| `harbour_authorities.equivalence_class_b_to_50000` | The harbour authority | rate | input: gross tonnes up to 50,000 tonnes of each class B ship, added over its entries surcharged for no national minimum wage equivalence declaration | UK | 2024-12-01 | SI 2024/1015 Sch 2 para 1; in force 1 December 2024 |
+| `harbour_authorities.equivalence_class_b_over_50000` | The harbour authority | rate | input: gross tonnes above 50,000 tonnes of each class B ship, added over its entries surcharged for no national minimum wage equivalence declaration | UK | 2024-12-01 | SI 2024/1015 Sch 2 para 1; in force 1 December 2024 |
+| `harbour_authorities.remuneration_class_a_to_50000` | The harbour authority | rate | input: gross tonnes up to 50,000 tonnes of each class A ship, added over its entries surcharged for no remuneration declaration | UK | 2026-12-01 | SI 2026/1160 Sch 2 para 1; in force 1 December 2026 |
+| `harbour_authorities.remuneration_class_a_over_50000` | The harbour authority | rate | input: gross tonnes above 50,000 tonnes of each class A ship, added over its entries surcharged for no remuneration declaration | UK | 2026-12-01 | SI 2026/1160 Sch 2 para 1; in force 1 December 2026 |
+| `harbour_authorities.remuneration_class_b_to_50000` | The harbour authority | rate | input: gross tonnes up to 50,000 tonnes of each class B ship, added over its entries surcharged for no remuneration declaration | UK | 2026-12-01 | SI 2026/1160 Sch 2 para 1; in force 1 December 2026 |
+| `harbour_authorities.remuneration_class_b_over_50000` | The harbour authority | rate | input: gross tonnes above 50,000 tonnes of each class B ship, added over its entries surcharged for no remuneration declaration | UK | 2026-12-01 | SI 2026/1160 Sch 2 para 1; in force 1 December 2026 |
+| `harbour_authorities.safe_working_class_a_to_50000` | The harbour authority | rate | input: gross tonnes up to 50,000 tonnes of each class A ship, added over its entries surcharged for no safe working declaration | UK | 2026-12-01 | SI 2026/1160 Sch 2 para 2; in force 1 December 2026 |
+| `harbour_authorities.safe_working_class_a_over_50000` | The harbour authority | rate | input: gross tonnes above 50,000 tonnes of each class A ship, added over its entries surcharged for no safe working declaration | UK | 2026-12-01 | SI 2026/1160 Sch 2 para 2; in force 1 December 2026 |
+| `harbour_authorities.safe_working_class_b_to_50000` | The harbour authority | rate | input: gross tonnes up to 50,000 tonnes of each class B ship, added over its entries surcharged for no safe working declaration | UK | 2026-12-01 | SI 2026/1160 Sch 2 para 2; in force 1 December 2026 |
+| `harbour_authorities.safe_working_class_b_over_50000` | The harbour authority | rate | input: gross tonnes above 50,000 tonnes of each class B ship, added over its entries surcharged for no safe working declaration | UK | 2026-12-01 | SI 2026/1160 Sch 2 para 2; in force 1 December 2026 |
+| `dvla.untaxed_vehicle_clamp_release` | Driver and Vehicle Licensing Agency | flat | input: untaxed vehicles released from a wheel clamp | UK | 2008-10-01 | SI 2008/2266 reg 11(a), amending SI 1997/2439 Sch 1; in force 1 October 2008; extended to Northern Ireland by SI 1997/3063 and Scotland by SI 1998/1217 |
+| `dvla.untaxed_vehicle_removal_within_24_hours` | Driver and Vehicle Licensing Agency | flat | input: untaxed vehicles removed and collected within 24 hours | UK | 2008-10-01 | SI 2008/2266 reg 11(a), amending SI 1997/2439 Sch 1; in force 1 October 2008; extended to Northern Ireland by SI 1997/3063 and Scotland by SI 1998/1217 |
+| `dvla.untaxed_vehicle_removal_after_24_hours` | Driver and Vehicle Licensing Agency | flat | input: untaxed vehicles removed and collected after 24 hours | UK | 2008-10-01 | SI 2008/2266 reg 11(a), amending SI 1997/2439 Sch 1; in force 1 October 2008; extended to Northern Ireland by SI 1997/3063 and Scotland by SI 1998/1217 |
+| `dvla.untaxed_vehicle_storage` | Driver and Vehicle Licensing Agency | flat | input: days (24-hour periods, part periods counted) removed untaxed vehicles were stored | UK | 2008-10-01 | SI 2008/2266 reg 11(a), amending SI 1997/2439 Sch 1; in force 1 October 2008; extended to Northern Ireland by SI 1997/3063 and Scotland by SI 1998/1217 |
+| `rates_information_penalties.england_false_proposal_information` | Valuation officer (Consolidated Fund) | flat | input: false information penalties on rating proposals in England, not a smaller proposer | England | 2018-03-27 | SI 2009/2268 reg 9A(3)(b); in force 27 March 2018 |
+| `rates_information_penalties.england_false_proposal_information_smaller` | Valuation officer (Consolidated Fund) | flat | input: false information penalties on rating proposals in England, smaller proposer | England | 2018-03-27 | SI 2009/2268 reg 9A(3)(a); in force 27 March 2018 |
+| `rates_information_penalties.wales_false_proposal_information` | Valuation officer (Welsh Consolidated Fund) | flat | input: false information penalties on rating proposals in Wales | Wales | 2023-04-01 | WSI 2023/350 reg 16(3); in force 1 April 2023 |
+| `oxfordshire_county_council.temporary_congestion_charge` | Oxfordshire County Council | flat | input: car-days charged the Oxford temporary congestion charge | England | 2025-10-29 | Oxfordshire County Council news releases; charged from 29 October 2025, and due to end on 28 September 2026 (announced on 6 August 2026) |
+| `valuation_tribunal_for_england.appeal_fee_kept` | Valuation Tribunal for England (Consolidated Fund) | flat | input: business rates appeals whose fee was kept in full, other proposer | England | 2017-04-01 | SI 2009/2268 regs 13D and 13E; SI 2026/1264 |
+| `valuation_tribunal_for_england.appeal_fee_part_kept` | Valuation Tribunal for England (Consolidated Fund) | flat | input: business rates appeals decided without a hearing whose fee was refunded in part, other proposer | England | 2017-04-01 | SI 2009/2268 regs 13D and 13E; SI 2026/1264 |
+| `valuation_tribunal_for_england.appeal_fee_kept_smaller` | Valuation Tribunal for England (Consolidated Fund) | flat | input: business rates appeals whose fee was kept in full, smaller proposer | England | 2017-04-01 | SI 2009/2268 regs 13D and 13E; SI 2026/1264 |
+| `valuation_tribunal_for_england.appeal_fee_part_kept_smaller` | Valuation Tribunal for England (Consolidated Fund) | flat | input: business rates appeals decided without a hearing whose fee was refunded in part, smaller proposer | England | 2017-04-01 | SI 2009/2268 regs 13D and 13E; SI 2026/1264 |
+
 ### Changes made by 2026 instruments
 
 Updated on 26 December 2026. Regulations made in 2026 changed some sums already in the
@@ -3915,6 +3980,14 @@ penalty for not producing authority stay on. From that date, enter only cases un
 registration that is still running. Wales keeps the £300 penalty. The new permit charges are
 not in the table.
 
+**Business rates appeals in England.** SI 2026/1264, in force on 25 December 2026, removes
+the £150 and £300 fees for appeals on rating lists compiled on or after 1 April 2026, and
+refunds in full every fee paid on those lists since that day. Appeals on the 2017 and 2023
+lists still bear the fee. It is refunded in full when the appeal succeeds and by £50 or £100
+when an appeal that fails is decided without a hearing, so the
+`valuation_tribunal_for_england` rows count appeals whose fee was kept, in full or in part.
+Enter nothing for the 2026 list.
+
 **Northern Ireland land registration.** SR 2026/224 also replaces the land registration
 scale fees from 28 June 2028. The 14 old scale rows end then, and 20 `scale_2028_` rows hold
 the ten new bands, on paper and electronic. Because rows are read at 30 April, the new sums
@@ -3929,7 +4002,9 @@ first batch, eleven of the twelve items ruled for the second, some in part, and
 most of the items ruled for later in the second and fourth checks are now rows above, as are most items of the fifth. A penalty is a
 row only where the law states the sum or a formula and a business is liable;
 where the law gives only a maximum or range, a court, regulator or council
-chooses, or a person is liable, it is documented. These parts are not coded:
+chooses, or a person is liable, it is documented. A firm that paid such a sum can
+supply it in one of the seven inputs under
+[Rows added on 28 December 2026](#rows-added-on-28-december-2026). These parts are not coded:
 
 - **Blocked until a person reads the source**, because the sites refused automated
   reading: Gas Safe Register registration fees, the Law Society of Scotland Client
@@ -3939,7 +4014,7 @@ chooses, or a person is liable, it is documented. These parts are not coded:
   provision found in SSI 2016/432) and the Scottish property factor registration
   fee (£200 or £750 under SSI 2024/274, uprated by CPI each 1 April from 2025; the
   uprated sums are not on legislation.gov.uk); waste carrier registration in
-  Scotland and Wales (the SEPA page was not found and the NRW site refused); the
+  Wales (the NRW site refused; the Scottish charges are now rows of `gov.fees.sepa`); the
   Welsh mineral site monitoring fee (a sum the Welsh Ministers publish); Scottish
   seed potato fees (only the 2015 text is published) and the other lines of the
   Scottish seed fee schedules in SSI 2026/13 (three lines are coded); Scottish
@@ -3976,8 +4051,9 @@ chooses, or a person is liable, it is documented. These parts are not coded:
 - **Northern Ireland pass (second check)**: NIEA UK ETS charges, HSENI asbestos and
   explosives storage fees, petroleum-spirit, dog breeding and society lottery fees,
   firearms dealer certificates, the fish dealer's licence and the taxi operator
-  application fee are rows above. Not coded: NIEA WEEE and batteries charges (only
-  the 2014 and 2009 texts are published, and later changes were not checked),
+  application fee are rows above. NIEA WEEE charges per scheme member are rows too.
+  Not coded: other NIEA WEEE charges and all its batteries charges (only the 2014
+  and 2009 texts are published, and no page confirms the sums now),
   explosives manufacture and larger storage licences (an hourly charge), taxi
   operator grant fees (in a fee guide that was not read), and Street Works Register
   notice fees (£21.68 per notice, but nil when sent electronically, as notices now
@@ -3988,7 +4064,7 @@ chooses, or a person is liable, it is documented. These parts are not coded:
   waste duty of care and carrier penalties are rows above, with the England and Wales
   waste carrier penalty and DVSA CBT certificate books. Of the 28 items in that
   check, 9 were built in that pass and Northern Ireland HMO penalties are documented
-  (the council sets the sum); the later-items pass below covers the other 18.
+  (the council sets the sum; supply them in `firm_housing_and_council_penalties_paid`); the later-items pass below covers the other 18.
 - **Later-items pass (second and fourth checks)**: 25 items are rows above. From the
   second check: smoke-free sign penalties (England, Wales and Northern Ireland),
   carrier bag penalties in England, LBTT and Land Transaction Tax late return
@@ -4004,7 +4080,7 @@ chooses, or a person is liable, it is documented. These parts are not coded:
   penalty notices to providers, and the Northern Ireland commercial waste receptacle,
   planning, sunbed, vehicles on a road and abandoned vehicle penalties. Not coded:
   employment intermediary report penalties (the law sets only maxima; HMRC's £250,
-  £500 and £1,000 scale is practice), the Welsh minimum unit price penalty and the
+  £500 and £1,000 scale is practice; supply them in `firm_hmrc_other_penalties_paid`), the Welsh minimum unit price penalty and the
   night noise penalty for licensed premises (both go to a person, not the business),
   and Natural Resources Wales WEEE, batteries, shipment, UK ETS and species charges
   (the sums are in a PDF that was not opened, and the NRW site refused). Also not
@@ -4017,19 +4093,18 @@ chooses, or a person is liable, it is documented. These parts are not coded:
 - **Second check, not coded within built items**: the P11D(b) late return penalty (the
   provision was not read; employment-related securities late returns are rows of the
   seventh check); Pillar Two
-  penalties after six months; the Pensions Regulator's escalating daily penalty; DVLA
-  clamp, impound and storage fees (the regulations on legislation.gov.uk are shown
-  only as made, with lower sums); the charge certificate stage of London LEZ and Scottish
+  penalties after six months; the Pensions Regulator's escalating daily penalty; the
+  DVLA's £50 charge for disposing of a vehicle, seen only as made in 1997 (its clamp, removal and
+  storage charges are rows of 28 December); the charge certificate stage of London LEZ and Scottish
   LEZ penalties; the 2007 street works sums before 5 January 2026.
-- **Second check, documented only**: Civil Nuclear Constabulary charges are agreed
-  for each nuclear operator, so they are an amount for the firm to supply; no row
-  is added yet. Self
+- **Second check, documented only**: Self
   Assessment, partnership return and Making Tax Digital penalties fall on the owner
   (household side), apart from the £60 for a missing business start or end date, a row of
   the seventh check. DVSA graduated fixed penalties for drivers' hours and
   overloading are given to the driver. Companies House penalties for Companies Act
   offences are chosen by the registrar. Platform reporting, ESOS and single source
-  contract penalties set only maxima; such regimes are not searched further.
+  contract penalties set only maxima; such regimes are not searched further. Supply the
+  last two groups in `firm_regulatory_penalties_paid`.
 
 The list will be called checked only when the closed tasks are done (a text search
 of legislation.gov.uk for fixed and civil penalties, finished for all four nations; the
@@ -4096,10 +4171,10 @@ where the sum applies. Each case goes in one of the two. The model does not chec
 **Not coded:**
 - Variable monetary penalties, sums for individuals, and the early discount a Northern Ireland council may offer on the commercial waste receptacle penalty. The £100 itself is stated in art 22B(2) and stays built.
 - The Northern Ireland EU ETS excess emissions penalty: €100 per allowance, raised by the EU price index and converted at an official rate. Neither figure was read.
-- Business rates challenge false information penalties in England (£500, or £200 for a smaller proposer) and Wales (£200), not yet built. The valuation officer may remit them in full (SI 2009/2268 reg 9B(4); WSI 2023/350 reg 17(4)), which does not itself keep them out.
+- The £200 fixed penalty for not telling the police who was driving (Road Traffic Act 1988 s.172). A company keeping the vehicle can commit the offence, but no source read shows a company discharging it by the fixed penalty: the officer must first check the offender's driving record (Road Traffic Offenders Act 1988 ss.54 and 75), and the Sentencing Council guideline says a fine is the only penalty for a company on conviction. Enter the fine in `firm_court_fines_paid`.
 - Fixed Penalty Order items 30 (the driver's haulage permit offence), 31 (obstructing an examiner) and 32 (breaching a prohibition notice, which is given to the driver), and the £60 Northern Ireland penalty for other breaches of Taxis Act s.3, which any person can owe.
 - The Care Quality Commission sums for registered managers.
-- Fulfilment house penalties: the Act sets only maxima, and the regulations were not identified.
+- Fulfilment house penalties: the Act sets only maxima, and the regulations were not identified. Supply them in `firm_hmrc_other_penalties_paid`.
 - The 12-month return penalties for these taxes where information is deliberately withheld, which are higher shares that depend on behaviour.
 - The VAT daily penalty for late returns and payments (Value Added Tax Act 1994 s.69(5)), whose daily rate can be a share of the VAT due; the penalty for other breaches is built.
 - SDLT late payment and alcohol duty under Finance Act 2009 Schedules 55 and 56: no source read shows them in force for that tax. Machine games duty is built for periods of more than 2 and less than 6 months; its penalties for shorter periods are not.

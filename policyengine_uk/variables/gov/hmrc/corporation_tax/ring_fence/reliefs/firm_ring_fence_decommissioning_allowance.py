@@ -16,8 +16,9 @@ class firm_ring_fence_decommissioning_allowance(Variable):
         "apply while the charge is 20% or less. It is left out of energy "
         "profits levy profits, which disregard decommissioning costs. Not "
         "modelled: the limit to expenditure in proportion to the "
-        "decommissioning carried out (section 164(5B)), demolition receipts "
-        "and petroleum revenue tax relief."
+        "decommissioning carried out (section 164(5B)) and demolition "
+        "receipts. Petroleum revenue tax repaid because of decommissioning is "
+        "supplied in firm_petroleum_revenue_tax_carry_back_repayment."
     )
     definition_period = YEAR
     unit = GBP

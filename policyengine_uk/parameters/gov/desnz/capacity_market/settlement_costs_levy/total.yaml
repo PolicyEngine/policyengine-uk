@@ -1,0 +1,93 @@
+description: The Secretary of State sets this total for all electricity suppliers in Great Britain together under the Capacity Market settlement costs levy program.
+# Electricity Capacity (Supplier Payment etc.) Regulations 2014 (SI 2014/3354)
+# reg. 9(2). Each sum is for the financial year from 1 April. The first year the
+# levy covers is 2015-16 (reg. 2(1)): the 1,374,000 in the regulations as made
+# was replaced before that year began. The 2024 sum also covers 2025-26, and
+# the 2028 sum every later year, as the regulation says.
+values:
+  0000-01-01: 0
+  2015-04-01:
+    value: 3_891_000
+    metadata:
+      reference:
+        - title: SI 2015/875 Sch. 2 para. 2
+          href: https://www.legislation.gov.uk/uksi/2015/875/schedule/2/made
+  2016-04-01:
+    value: 4_283_000
+    metadata:
+      reference:
+        - title: SI 2016/363 reg. 24
+          href: https://www.legislation.gov.uk/uksi/2016/363/regulation/24/made
+  2017-04-01:
+    value: 6_241_000
+    metadata:
+      reference:
+        - title: SI 2017/502 reg. 19
+          href: https://www.legislation.gov.uk/uksi/2017/502/regulation/19/made
+  2018-04-01:
+    value: 7_629_000
+    metadata:
+      reference:
+        - title: SI 2018/449 reg. 3
+          href: https://www.legislation.gov.uk/uksi/2018/449/regulation/3/made
+  2019-04-01:
+    value: 7_554_000
+    metadata:
+      reference:
+        - title: SI 2018/449 reg. 3
+          href: https://www.legislation.gov.uk/uksi/2018/449/regulation/3/made
+  2020-04-01:
+    value: 7_502_000
+    metadata:
+      reference:
+        - title: SI 2018/449 reg. 3
+          href: https://www.legislation.gov.uk/uksi/2018/449/regulation/3/made
+  2021-04-01:
+    value: 7_472_000
+    metadata:
+      reference:
+        - title: SI 2021/235 reg. 3
+          href: https://www.legislation.gov.uk/uksi/2021/235/regulation/3/made
+  2022-04-01:
+    value: 6_954_000
+    metadata:
+      reference:
+        - title: SI 2022/401 reg. 3
+          href: https://www.legislation.gov.uk/uksi/2022/401/regulation/3/made
+  2023-04-01:
+    value: 7_382_000
+    metadata:
+      reference:
+        - title: SI 2022/401 reg. 3
+          href: https://www.legislation.gov.uk/uksi/2022/401/regulation/3/made
+  2024-04-01:
+    value: 7_734_000
+    metadata:
+      reference:
+        - title: SI 2022/401 reg. 3
+          href: https://www.legislation.gov.uk/uksi/2022/401/regulation/3/made
+  2026-04-01:
+    value: 9_112_000
+    metadata:
+      reference:
+        - title: SI 2026/359 reg. 3
+          href: https://www.legislation.gov.uk/uksi/2026/359/regulation/3/made
+  2027-04-01:
+    value: 10_346_000
+    metadata:
+      reference:
+        - title: SI 2026/359 reg. 3
+          href: https://www.legislation.gov.uk/uksi/2026/359/regulation/3/made
+  2028-04-01:
+    value: 11_474_000
+    metadata:
+      reference:
+        - title: SI 2026/359 reg. 3
+          href: https://www.legislation.gov.uk/uksi/2026/359/regulation/3/made
+metadata:
+  unit: currency-GBP
+  period: year
+  label: Capacity Market settlement costs levy total
+  reference:
+    - title: Electricity Capacity (Supplier Payment etc.) Regulations 2014 reg. 9
+      href: https://www.legislation.gov.uk/uksi/2014/3354/regulation/9

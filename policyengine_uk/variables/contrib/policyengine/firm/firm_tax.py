@@ -24,7 +24,7 @@ class firm_tax(Variable):
         "excise duty on heavy goods vehicles and on cars as supplied by the "
         "firm, the heavy goods vehicle road user levy, stamp taxes on shares (the 0.5% charge "
         "on purchases and the 1.5% charge on transfers into depositary receipt "
-        "and clearance services), the annual tax on enveloped dwellings, air "
+        "and clearance services), stamp duty on bearer instruments, the annual tax on enveloped dwellings, air "
         "passenger duty and, from 2027-28, Scottish air departure tax, "
         "diverted profits tax and, from 2026-27, the corporation tax charge on "
         "unassessed transfer pricing profits that replaces it, the carbon "
@@ -38,7 +38,7 @@ class firm_tax(Variable):
         "charges outside the main computation "
         "(firm_corporation_tax_other_charges: the CFC charge, close company "
         "charges on loans and benefits to participators, restitution "
-        "interest, the policyholders' rate and the two REIT charges) and the "
+        "interest, the policyholders' rate and the three REIT charges) and the "
         "income tax and inheritance tax charges on the firm "
         "(firm_other_hmrc_charges: registered pension scheme charges and "
         "inheritance tax on close company transfers), less R&D tax credits "
@@ -49,8 +49,9 @@ class firm_tax(Variable):
         "paid out (Audio-Visual and Video Games Expenditure Credits above "
         "corporation tax, and theatre, orchestra and museums tax credits), the "
         "land remediation tax credit, and repayments of earlier years' tax "
-        "from carrying back a trading loss or a ring fence decommissioning "
-        "loss. This "
+        "from carrying back a trading loss, a terminal loss, a ring fence "
+        "decommissioning loss or an oil field loss under petroleum revenue "
+        "tax. This "
         "is liability, not incidence: summed over firms with firm_weight it is "
         "a receipts measure that must not be added to gov_tax, whose household "
         "terms already include employer National Insurance, VAT, business "
@@ -110,6 +111,7 @@ class firm_tax(Variable):
         "firm_gambling_duty",
         "firm_annual_tax_on_enveloped_dwellings",
         "firm_stamp_tax_on_shares_higher_rate",
+        "firm_stamp_duty_on_bearer_instruments",
         "firm_vaping_products_duty",
         "firm_economic_crime_levy",
         "firm_gambling_levy",
@@ -127,5 +129,7 @@ class firm_tax(Variable):
         "firm_cultural_payable_credit",
         "firm_land_remediation_tax_credit",
         "firm_trading_loss_carry_back_repayment",
+        "firm_terminal_loss_carry_back_repayment",
         "firm_ring_fence_decommissioning_repayment",
+        "firm_petroleum_revenue_tax_repayment",
     ]

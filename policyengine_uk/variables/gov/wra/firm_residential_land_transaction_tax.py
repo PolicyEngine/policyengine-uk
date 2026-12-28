@@ -22,13 +22,16 @@ class firm_residential_land_transaction_tax(Variable):
         "moves both. Modelled from 2018-19, when the tax began; earlier years "
         "give 0. Rates are read at 30 April and apply to the whole year, so the "
         "one-point rises from 22 December 2020 and 11 December 2024 count from "
-        "the next year. Rent on residential leases is exempt. Not modelled: the "
-        "floor under multiple dwellings relief, that relief on six or more "
-        "dwellings, which can pay less than the non-residential rates charged "
-        "here, contracts protected from a rate rise, purchases by partnerships "
+        "the next year. Rent on residential leases is exempt. Not modelled: "
+        "contracts protected from a rate rise, purchases by partnerships "
         "of individuals, and the exception for homes costing £400,000 or less "
         "that are let to a local authority (Sch 5 para 20A, from 13 February "
-        "2026)."
+        "2026). With multiple dwellings relief (Sch 13), enter each dwelling "
+        "as a purchase, six or more in one deal included: Sch 13 para 6 "
+        "charges the higher rates on the average price. Its floor, 3% of the "
+        "price from 13 February 2026 and 1% before, is below the lowest "
+        "higher rate in every year, so it does not raise the tax where the "
+        "average is £40,000 or more; below that it is not modelled."
     )
     definition_period = YEAR
     unit = GBP
@@ -40,6 +43,10 @@ class firm_residential_land_transaction_tax(Variable):
         dict(
             title="Land Transaction Tax and Anti-avoidance of Devolved Taxes (Wales) Act 2017 Sch 5 para 20",
             href="https://www.legislation.gov.uk/anaw/2017/1/schedule/5/paragraph/20",
+        ),
+        dict(
+            title="Land Transaction Tax and Anti-avoidance of Devolved Taxes (Wales) Act 2017 Sch 13 para 6 (multiple dwellings relief)",
+            href="https://www.legislation.gov.uk/anaw/2017/1/schedule/13/paragraph/6",
         ),
     ]
 

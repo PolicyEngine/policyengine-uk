@@ -1,4 +1,4 @@
-description: "The Pensions Regulator general levy DWP sets on pension schemes and the mesothelioma levy on employers' liability insurers."
+description: "The Pensions Regulator general levy DWP sets on pension schemes and the mesothelioma levy on employers' liability insurers, and benefits recovered from firms that pay compensation."
 metadata:
   label: "Department for Work and Pensions"
 # 2026-27 general levy rates and the 2025-26 mesothelioma total, carried forward, not a forecast.
@@ -1158,3 +1158,26 @@ mesothelioma_levy:
           href: https://www.legislation.gov.uk/uksi/2014/2904/regulation/4
         - title: "DWP, Diffuse Mesothelioma Payment Scheme annual review 2025 to 2026"
           href: https://www.gov.uk/government/publications/diffuse-mesothelioma-payment-scheme-annual-review-2025-to-2026/diffuse-mesothelioma-payment-scheme-annual-review-2025-to-2026
+recoverable_benefits:
+  description: "Recoverable benefits repaid by a firm that paid compensation, only the part not taken off the compensation, supplied by the firm (firm_recoverable_benefits_paid): an amount supplied, not a computed rule. This row puts it in firm_statutory_fees."
+  metadata:
+    label: "Recoverable benefits repaid by compensators"
+    fee:
+      shape: variable
+      variable: firm_recoverable_benefits_paid
+      total: firm_statutory_fees
+      payee: "Department for Work and Pensions (Compensation Recovery Unit)"
+      nations: UK
+  in_force:
+    description: "Whether this charge is modelled for the model year. A variable row is not switched by in_force: the dates record the first model year the charge applies."
+    values:
+      1900-01-01: false
+      1997-10-06: true
+    metadata:
+      unit: bool
+      label: "Recoverable benefits repaid by compensators in force"
+      reference:
+        - title: "Social Security (Recovery of Benefits) Act 1997, section 6"
+          href: https://www.legislation.gov.uk/ukpga/1997/27/section/6
+        - title: "Social Security (Recovery of Benefits) Act 1997, section 8"
+          href: https://www.legislation.gov.uk/ukpga/1997/27/section/8

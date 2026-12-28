@@ -8,8 +8,9 @@ class firm_business_rates_reliefs_before_special_tax_site(Variable):
     label = "Business rates reliefs of the firm before special tax site relief"
     documentation = (
         "Business rates reliefs and exemptions of the firm other than "
-        "freeport and investment zone relief, film studios relief and "
-        "electric vehicle charging point relief: "
+        "freeport and investment zone relief, film studios relief, "
+        "electric vehicle charging point relief and local discretionary "
+        "relief: "
         "firm_business_rates_main_reliefs, and then, each on what is left "
         "of the bill after those before it, improvement relief, partly "
         "occupied property relief, the small business rate relief grace "

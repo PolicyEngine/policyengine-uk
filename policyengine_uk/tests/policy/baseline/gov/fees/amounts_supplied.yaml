@@ -1,0 +1,47 @@
+# Penalties, awards and compensation the firm supplies as amounts. Each counts
+# once, in firm_penalties_and_awards, and in no tax, cost or support total.
+- name: Case 1, each supplied amount is counted once.
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    firm_employment_tribunal_awards_paid: [100, 0, 0, 0, 0, 0, 0, 0]
+    firm_regulatory_penalties_paid: [0, 100, 0, 0, 0, 0, 0, 0]
+    firm_hmrc_other_penalties_paid: [0, 0, 100, 0, 0, 0, 0, 0]
+    firm_home_office_civil_penalties_paid: [0, 0, 0, 100, 0, 0, 0, 0]
+    firm_housing_and_council_penalties_paid: [0, 0, 0, 0, 100, 0, 0, 0]
+    firm_court_fines_paid: [0, 0, 0, 0, 0, 100, 0, 0]
+    firm_other_statutory_compensation_paid: [0, 0, 0, 0, 0, 0, 100, 0]
+  output:
+    # The last firm supplies nothing.
+    firm_penalties_and_awards: [100, 100, 100, 100, 100, 100, 100, 0]
+    firm_fee_body__employment_tribunals: [100, 0, 0, 0, 0, 0, 0, 0]
+    firm_fee_body__regulatory_penalties: [0, 100, 0, 0, 0, 0, 0, 0]
+    firm_fee_body__hmrc_penalties: [0, 0, 100, 0, 0, 0, 0, 0]
+    firm_fee_body__home_office_penalties: [0, 0, 0, 100, 0, 0, 0, 0]
+    firm_fee_body__local_housing_authorities: [0, 0, 0, 0, 100, 0, 0, 0]
+    firm_fee_body__court_fines: [0, 0, 0, 0, 0, 100, 0, 0]
+    firm_fee_body__customer_redress: [0, 0, 0, 0, 0, 0, 100, 0]
+    firm_tax: [0, 0, 0, 0, 0, 0, 0, 0]
+    firm_statutory_cost: [0, 0, 0, 0, 0, 0, 0, 0]
+    firm_support_received: [0, 0, 0, 0, 0, 0, 0, 0]
+
+- name: Case 2, two amounts add, and a supplied amount counts in an early year too.
+  period: 2015
+  absolute_error_margin: 0.01
+  input:
+    firm_employment_tribunal_awards_paid: 18_000
+    firm_court_fines_paid: 120_000
+  output:
+    # 18,000 + 120,000.
+    firm_penalties_and_awards: 138_000
+
+- name: Case 3, a Scottish fine and its victim surcharge are two amounts.
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    firm_scottish_court_fine: 20_000
+    firm_scottish_court_fined: true
+    firm_court_fines_paid: 20_000
+  output:
+    # 7.5% x 20,000 = 1,500, and the fine itself.
+    firm_penalties_and_awards: 21_500

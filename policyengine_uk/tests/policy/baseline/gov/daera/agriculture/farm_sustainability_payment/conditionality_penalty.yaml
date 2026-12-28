@@ -1,0 +1,61 @@
+# Penalties for a missed training condition (SR 2025/179 reg 11(4), Sch 3),
+# taken off the gross payment before capping.
+- name: Case 1, 2027, missed soil health training, below the capping threshold.
+  period: 2027
+  absolute_error_margin: 0.01
+  input:
+    firm_ni_fsp_gross_value: [40_000, 40_000]
+    firm_ni_fsp_missed_soil_health_training: [true, false]
+  output:
+    # 40,000 x (1 - 0.10) = 36,000.
+    firm_ni_farm_sustainability_payment_receipt: [36_000, 40_000]
+
+- name: Case 2, 2028, both missed, and the penalty comes before capping.
+  period: 2028
+  absolute_error_margin: 0.01
+  input:
+    firm_ni_fsp_gross_value: [100_000]
+    firm_ni_fsp_missed_soil_health_training: [true]
+    firm_ni_fsp_missed_bovine_genetics_training: [true]
+  output:
+    # 100,000 x (1 - 0.15 - 0.10) = 75,000. Capping: 20% x (75,000 - 60,000)
+    # = 3,000. 75,000 - 3,000 = 72,000.
+    firm_ni_farm_sustainability_payment_receipt: [72_000]
+
+- name: Case 3, 2029, both missed at the full rates.
+  period: 2029
+  absolute_error_margin: 0.01
+  input:
+    firm_ni_fsp_gross_value: [50_000]
+    firm_ni_fsp_missed_soil_health_training: [true]
+    firm_ni_fsp_missed_bovine_genetics_training: [true]
+  output:
+    # 50,000 x (1 - 0.15 - 0.15) = 35,000.
+    firm_ni_farm_sustainability_payment_receipt: [35_000]
+
+- name: Case 4, 2026, before either penalty starts.
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    firm_ni_fsp_gross_value: [40_000]
+    firm_ni_fsp_missed_soil_health_training: [true]
+    firm_ni_fsp_missed_bovine_genetics_training: [true]
+  output:
+    firm_ni_farm_sustainability_payment_receipt: [40_000]
+
+- name: Case 5, 2027, the bovine genetics penalty has not started.
+  period: 2027
+  absolute_error_margin: 0.01
+  input:
+    firm_ni_fsp_gross_value: [40_000]
+    firm_ni_fsp_missed_bovine_genetics_training: [true]
+  output:
+    firm_ni_farm_sustainability_payment_receipt: [40_000]
+
+- name: Case 6, nothing by default.
+  period: 2028
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [NORTHERN_IRELAND]
+  output:
+    firm_ni_farm_sustainability_payment_receipt: [0]

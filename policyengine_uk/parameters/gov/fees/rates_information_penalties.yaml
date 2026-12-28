@@ -2,7 +2,8 @@ description: "Penalties for not giving rating information that firms pay council
 metadata:
   label: "Non-domestic rates information penalties"
 # England and Wales: LGFA 1988 Sch 9 para 5A; Wales: change of circumstances penalty (WSI
-# 2026/15); Scotland: Non-Domestic Rates (Scotland) Act 2020 ss.30 and 33; read 24 December
+# 2026/15) and false information in a proposal (England SI 2009/2268, Wales WSI 2023/350);
+# Scotland: Non-Domestic Rates (Scotland) Act 2020 ss.30 and 33; read 24 December
 # 2026. Not coded: Scottish assessor penalties for property on the roll (the greater of a sum
 # and a share of rateable value) and the Non-Domestic Rating Act 2023 penalties (not in force,
 # maxima).
@@ -336,3 +337,102 @@ scotland_change_of_circumstances:
     metadata:
       unit: currency-GBP
       label: "Rates change of circumstances penalty, Scotland"
+england_false_proposal_information:
+  description: "Non-domestic rates, England: penalty for false information given knowingly, recklessly or carelessly in a proposal to change the rating list, or in connection with one: £500 for a person who is not a smaller proposer. The valuation officer may remit it in full. Enter only penalties charged in full. Carried forward, not a forecast."
+  metadata:
+    label: "False information in a rating proposal, England"
+    fee:
+      shape: flat
+      total: firm_penalties_and_awards
+      payee: "Valuation officer (Consolidated Fund)"
+      nations: ENGLAND
+      units:
+        input:
+          label: "False information penalties on rating proposals in England, not a smaller proposer"
+          unit: penalty
+  in_force:
+    description: Whether the model has a verified amount for this charge.
+    values:
+      2000-01-01: false
+      2018-03-27: true
+    metadata:
+      unit: bool
+      label: "False information in a rating proposal, England in force"
+  amount:
+    description: "False information in a rating proposal, England."
+    values:
+      2018-03-27:
+        value: 500
+        metadata:
+          reference:
+            - title: "Non-Domestic Rating (Alteration of Lists and Appeals) (England) Regulations 2009 (SI 2009/2268) reg 9A(3), inserted by SI 2018/398 from 27 March 2018"
+              href: https://www.legislation.gov.uk/uksi/2009/2268/regulation/9A
+    metadata:
+      unit: currency-GBP
+      label: "False information in a rating proposal, England"
+england_false_proposal_information_smaller:
+  description: "Non-domestic rates, England: penalty for false information given knowingly, recklessly or carelessly in a proposal to change the rating list, or in connection with one: £200 for a smaller proposer. The valuation officer may remit it in full. Enter only penalties charged in full. Carried forward, not a forecast."
+  metadata:
+    label: "False information in a rating proposal, England, smaller proposer"
+    fee:
+      shape: flat
+      total: firm_penalties_and_awards
+      payee: "Valuation officer (Consolidated Fund)"
+      nations: ENGLAND
+      units:
+        input:
+          label: "False information penalties on rating proposals in England, smaller proposer"
+          unit: penalty
+  in_force:
+    description: Whether the model has a verified amount for this charge.
+    values:
+      2000-01-01: false
+      2018-03-27: true
+    metadata:
+      unit: bool
+      label: "False information in a rating proposal, England, smaller proposer in force"
+  amount:
+    description: "False information in a rating proposal, England, smaller proposer."
+    values:
+      2018-03-27:
+        value: 200
+        metadata:
+          reference:
+            - title: "Non-Domestic Rating (Alteration of Lists and Appeals) (England) Regulations 2009 (SI 2009/2268) reg 9A(3), inserted by SI 2018/398 from 27 March 2018"
+              href: https://www.legislation.gov.uk/uksi/2009/2268/regulation/9A
+    metadata:
+      unit: currency-GBP
+      label: "False information in a rating proposal, England, smaller proposer"
+wales_false_proposal_information:
+  description: "Non-domestic rates, Wales: penalty for false information given knowingly, recklessly or carelessly in a proposal to change the rating list, or in connection with one: £200. The valuation officer may remit it in full. Enter only penalties charged in full. Carried forward, not a forecast."
+  metadata:
+    label: "False information in a rating proposal, Wales"
+    fee:
+      shape: flat
+      total: firm_penalties_and_awards
+      payee: "Valuation officer (Welsh Consolidated Fund)"
+      nations: WALES
+      units:
+        input:
+          label: "False information penalties on rating proposals in Wales"
+          unit: penalty
+  in_force:
+    description: Whether the model has a verified amount for this charge.
+    values:
+      2000-01-01: false
+      2023-04-01: true
+    metadata:
+      unit: bool
+      label: "False information in a rating proposal, Wales in force"
+  amount:
+    description: "False information in a rating proposal, Wales."
+    values:
+      2023-04-01:
+        value: 200
+        metadata:
+          reference:
+            - title: "Non-Domestic Rating (Alteration of Lists and Appeals) (Wales) Regulations 2023 (WSI 2023/350) reg 16(3), in force 1 April 2023"
+              href: https://www.legislation.gov.uk/wsi/2023/350/regulation/16
+    metadata:
+      unit: currency-GBP
+      label: "False information in a rating proposal, Wales"

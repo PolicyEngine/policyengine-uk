@@ -9,7 +9,8 @@ class firm_losses_brought_forward(Variable):
     documentation = (
         "Carried-forward losses available for relief against the firm's "
         "total profits in the year, before the deductions allowance "
-        "restriction."
+        "restriction. Ring fence losses go in "
+        "firm_ring_fence_losses_brought_forward instead."
     )
     definition_period = YEAR
     hidden_input = True

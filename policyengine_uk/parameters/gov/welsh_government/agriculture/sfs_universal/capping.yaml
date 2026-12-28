@@ -13,6 +13,9 @@ description: The Welsh Government reduces the Sustainable Farming Scheme Univers
 # the 2026 scheme year, so earlier years are 0. The 27 November 2026
 # statement keeps the 2026 rates for 2027. No 2028 rates are published, so
 # the 2027 value is carried forward, not a forecast.
+# Before the scheme's first year here the thresholds keep their first
+# values and every rate is 0, so nothing is paid; policyengine-core refuses
+# a scale with two equal thresholds.
 brackets:
   - threshold:
       metadata:
@@ -40,7 +43,7 @@ brackets:
       metadata:
         unit: currency-GBP
       values:
-        0000-01-01: 0
+        0000-01-01: 25000
         2026-01-01:
           value: 25000
           metadata:
@@ -62,7 +65,7 @@ brackets:
       metadata:
         unit: currency-GBP
       values:
-        0000-01-01: 0
+        0000-01-01: 50000
         2026-01-01:
           value: 50000
           metadata:
@@ -84,7 +87,7 @@ brackets:
       metadata:
         unit: currency-GBP
       values:
-        0000-01-01: 0
+        0000-01-01: 150000
         2026-01-01:
           value: 150000
           metadata:
@@ -106,7 +109,7 @@ brackets:
       metadata:
         unit: currency-GBP
       values:
-        0000-01-01: 0
+        0000-01-01: 200000
         2026-01-01:
           value: 200000
           metadata:
@@ -128,7 +131,7 @@ brackets:
       metadata:
         unit: currency-GBP
       values:
-        0000-01-01: 0
+        0000-01-01: 250000
         2026-01-01:
           value: 250000
           metadata:
@@ -150,7 +153,7 @@ brackets:
       metadata:
         unit: currency-GBP
       values:
-        0000-01-01: 0
+        0000-01-01: 300000
         2026-01-01:
           value: 300000
           metadata:

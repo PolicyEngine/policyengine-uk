@@ -885,3 +885,195 @@
     firm_fee__health_and_safety_executive__gmo_class_3: [0]
     firm_fee__health_and_safety_executive__gmo_class_4: [0]
     firm_fee__health_and_safety_executive__gmo_change_or_agreement: [0]
+
+- name: health_and_safety_executive.biocides_active_substance_days, 3 units in 2024, the first model year.
+  period: 2024
+  absolute_error_margin: 0.01
+  input:
+    firm_fee_units__health_and_safety_executive__biocides_active_substance_days: [3]
+  output:
+    # 3 x 509 = 1527.
+    firm_fee__health_and_safety_executive__biocides_active_substance_days: [1527]
+
+- name: health_and_safety_executive.biocides_active_substance_days, carried forward to 2030.
+  period: 2030
+  absolute_error_margin: 0.01
+  input:
+    firm_fee_units__health_and_safety_executive__biocides_active_substance_days: [3]
+  output:
+    # 3 x 509 = 1527.
+    firm_fee__health_and_safety_executive__biocides_active_substance_days: [1527]
+
+- name: health_and_safety_executive.biocides_active_substance_days, nothing in 2023, before the amount was verified.
+  period: 2023
+  absolute_error_margin: 0.01
+  input:
+    firm_fee_units__health_and_safety_executive__biocides_active_substance_days: [3]
+  output:
+    firm_fee__health_and_safety_executive__biocides_active_substance_days: [0]
+
+- name: health_and_safety_executive.biocides_active_substance_days, nothing for a firm in NORTHERN_IRELAND.
+  period: 2027
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [NORTHERN_IRELAND]
+    firm_fee_units__health_and_safety_executive__biocides_active_substance_days: [3]
+  output:
+    firm_fee__health_and_safety_executive__biocides_active_substance_days: [0]
+
+- name: health_and_safety_executive.biocides_active_substance_days, nothing by default.
+  period: 2027
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [LONDON]
+  output:
+    firm_fee__health_and_safety_executive__biocides_active_substance_days: [0]
+
+- name: health_and_safety_executive.biocides_amendment_and_listing_days, 3 units in 2024, the first model year.
+  period: 2024
+  absolute_error_margin: 0.01
+  input:
+    firm_fee_units__health_and_safety_executive__biocides_amendment_and_listing_days: [3]
+  output:
+    # 3 x 499 = 1497.
+    firm_fee__health_and_safety_executive__biocides_amendment_and_listing_days: [1497]
+
+- name: health_and_safety_executive.biocides_amendment_and_listing_days, carried forward to 2030.
+  period: 2030
+  absolute_error_margin: 0.01
+  input:
+    firm_fee_units__health_and_safety_executive__biocides_amendment_and_listing_days: [3]
+  output:
+    # 3 x 499 = 1497.
+    firm_fee__health_and_safety_executive__biocides_amendment_and_listing_days: [1497]
+
+- name: health_and_safety_executive.biocides_amendment_and_listing_days, nothing in 2023, before the amount was verified.
+  period: 2023
+  absolute_error_margin: 0.01
+  input:
+    firm_fee_units__health_and_safety_executive__biocides_amendment_and_listing_days: [3]
+  output:
+    firm_fee__health_and_safety_executive__biocides_amendment_and_listing_days: [0]
+
+- name: health_and_safety_executive.biocides_amendment_and_listing_days, nothing for a firm in NORTHERN_IRELAND.
+  period: 2027
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [NORTHERN_IRELAND]
+    firm_fee_units__health_and_safety_executive__biocides_amendment_and_listing_days: [3]
+  output:
+    firm_fee__health_and_safety_executive__biocides_amendment_and_listing_days: [0]
+
+- name: health_and_safety_executive.biocides_amendment_and_listing_days, nothing by default.
+  period: 2027
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [LONDON]
+  output:
+    firm_fee__health_and_safety_executive__biocides_amendment_and_listing_days: [0]
+
+- name: health_and_safety_executive.biocides_product_authorisation_days, 3 units in 2024, the first model year.
+  period: 2024
+  absolute_error_margin: 0.01
+  input:
+    firm_fee_units__health_and_safety_executive__biocides_product_authorisation_days: [3]
+  output:
+    # 3 x 448 = 1344.
+    firm_fee__health_and_safety_executive__biocides_product_authorisation_days: [1344]
+
+- name: health_and_safety_executive.biocides_product_authorisation_days, carried forward to 2030.
+  period: 2030
+  absolute_error_margin: 0.01
+  input:
+    firm_fee_units__health_and_safety_executive__biocides_product_authorisation_days: [3]
+  output:
+    # 3 x 448 = 1344.
+    firm_fee__health_and_safety_executive__biocides_product_authorisation_days: [1344]
+
+- name: health_and_safety_executive.biocides_product_authorisation_days, nothing in 2023, before the amount was verified.
+  period: 2023
+  absolute_error_margin: 0.01
+  input:
+    firm_fee_units__health_and_safety_executive__biocides_product_authorisation_days: [3]
+  output:
+    firm_fee__health_and_safety_executive__biocides_product_authorisation_days: [0]
+
+- name: health_and_safety_executive.biocides_product_authorisation_days, nothing for a firm in NORTHERN_IRELAND.
+  period: 2027
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [NORTHERN_IRELAND]
+    firm_fee_units__health_and_safety_executive__biocides_product_authorisation_days: [3]
+  output:
+    firm_fee__health_and_safety_executive__biocides_product_authorisation_days: [0]
+
+- name: health_and_safety_executive.biocides_product_authorisation_days, nothing by default.
+  period: 2027
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [LONDON]
+  output:
+    firm_fee__health_and_safety_executive__biocides_product_authorisation_days: [0]
+
+- name: health_and_safety_executive.clp_classification_proposal_days, 3 units in 2024, the first model year.
+  period: 2024
+  absolute_error_margin: 0.01
+  input:
+    firm_fee_units__health_and_safety_executive__clp_classification_proposal_days: [3]
+  output:
+    # 3 x 499 = 1497.
+    firm_fee__health_and_safety_executive__clp_classification_proposal_days: [1497]
+
+- name: health_and_safety_executive.clp_classification_proposal_days, carried forward to 2030.
+  period: 2030
+  absolute_error_margin: 0.01
+  input:
+    firm_fee_units__health_and_safety_executive__clp_classification_proposal_days: [3]
+  output:
+    # 3 x 499 = 1497.
+    firm_fee__health_and_safety_executive__clp_classification_proposal_days: [1497]
+
+- name: health_and_safety_executive.clp_classification_proposal_days, nothing in 2023, before the amount was verified.
+  period: 2023
+  absolute_error_margin: 0.01
+  input:
+    firm_fee_units__health_and_safety_executive__clp_classification_proposal_days: [3]
+  output:
+    firm_fee__health_and_safety_executive__clp_classification_proposal_days: [0]
+
+- name: health_and_safety_executive.clp_classification_proposal_days, nothing for a firm in NORTHERN_IRELAND.
+  period: 2027
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [NORTHERN_IRELAND]
+    firm_fee_units__health_and_safety_executive__clp_classification_proposal_days: [3]
+  output:
+    firm_fee__health_and_safety_executive__clp_classification_proposal_days: [0]
+
+- name: health_and_safety_executive.clp_classification_proposal_days, nothing by default.
+  period: 2027
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [LONDON]
+  output:
+    firm_fee__health_and_safety_executive__clp_classification_proposal_days: [0]
+
+- name: health_and_safety_executive.pesticides_annual_charge, the variable row puts firm_hse_pesticides_annual_charge_paid into firm_statutory_levies.
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    firm_hse_pesticides_annual_charge_paid: [1000]
+    firm_fee_units__companies_house__confirmation_statement: [0]
+  output:
+    # The supplied £1,000 and nothing else.
+    firm_statutory_levies: [1000]
+    firm_fee_body__health_and_safety_executive: [1000]
+
+- name: health_and_safety_executive.pesticides_annual_charge, nothing by default.
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    firm_fee_units__companies_house__confirmation_statement: [0]
+  output:
+    firm_hse_pesticides_annual_charge_paid: [0]
+    firm_statutory_levies: [0]

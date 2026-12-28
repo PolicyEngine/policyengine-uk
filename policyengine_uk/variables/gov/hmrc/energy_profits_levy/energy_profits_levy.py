@@ -18,7 +18,8 @@ class energy_profits_levy(Variable):
         "apportioned rate on the whole year's profits. Companies only. Not "
         "modelled: the allowances and "
         "levy loss relief (they are in the input), a link to "
-        "firm_ring_fence_profits, the energy security investment "
+        "firm_ring_fence_profits (its losses and expenditure supplement do "
+        "not reduce levy profits, section 1(5)(e)), the energy security investment "
         "mechanism (price floor) and exact apportionment of straddling "
         "periods."
     )
