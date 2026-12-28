@@ -1,8 +1,11 @@
+from functools import wraps
+
 from policyengine_uk.model_api import *
 from policyengine_uk.utils.income_tax import (
     first_extended_scottish_threshold,
     supplied_tax_input,
 )
+from policyengine_uk.utils.legacy_means_test_tax import TAXED_BUT_NOT_COUNTED_BENEFITS
 from policyengine_uk.utils.part_2_tax import calculated_tax
 from policyengine_uk.utils.pensions import pension_contributions_relief_amount
 from policyengine_uk.utils.supplied_inputs import set_model_value
@@ -16,8 +19,8 @@ from policyengine_uk.variables.household.demographic.country import Country
 
 HB_STATUTORY_PAY = [
     "statutory_sick_pay",
-    "statutory_maternity_pay",
-    "statutory_paternity_pay",
+    "statutory_maternity_pay_received",
+    "statutory_paternity_pay_received",
 ]
 
 # Taxable income other than earnings that the legacy means tests count. A test
@@ -25,6 +28,51 @@ HB_STATUTORY_PAY = [
 # Miscellaneous income and rent for letting part of the home are added
 # separately.
 COUNTED_TAXABLE_INCOME = ("taxable_pension_income", "taxable_social_security_income")
+
+
+def without_excluded_basic_income(*, ctr=False):
+    """Price both the tax deduction and net earnings on the same inputs.
+
+    Remove the payment before allocating tax between wages, counted income
+    and disregarded sources. Keep supplied tax and payroll reports intact.
+    """
+
+    def decorate(assessment):
+        @wraps(assessment)
+        def evaluate(benunit, period, parameters, *args):
+            bi = parameters(period).gov.contrib.ubi_center.basic_income
+            switches = bi.interactions
+            if (
+                switches.include_in_means_tests
+                or not switches.include_in_taxable_income
+            ):
+                return assessment(benunit, period, parameters, *args)
+
+            amount = benunit.members("basic_income", period)
+            if not amount.any():
+                return assessment(benunit, period, parameters, *args)
+            retained = np.zeros_like(amount)
+            if ctr:
+                # Scotland and Wales assess working-age claims separately.
+                devolved = benunit("council_tax_reduction_devolved_working_age", period)
+                retained = where(benunit.project(devolved), amount, 0)
+                if np.array_equal(amount, retained):
+                    return assessment(benunit, period, parameters, *args)
+
+            def adjusted(person, period):
+                # This callback runs inside the original formula. Keep its
+                # calculation stack so enum inputs stay encoded (Simulation.calculate).
+                person.simulation.tracer = benunit.simulation.tracer
+                units = person.simulation.populations["benunit"]
+                return assessment(units, period, parameters, *args)
+
+            return person_variable_with_inputs(
+                benunit.simulation, period, {"basic_income": retained}, adjusted
+            )
+
+        return evaluate
+
+    return decorate
 
 
 def _legacy_payroll_report(
@@ -198,6 +246,11 @@ def _tax_on_other_counted_income(
     counted = {
         name: taxable[name] for name in COUNTED_TAXABLE_INCOME if name in taxable
     }
+    if "taxable_social_security_income" in counted:
+        # Neither test counts the Scottish carers' two supplements.
+        counted["taxable_social_security_income"] = counted[
+            "taxable_social_security_income"
+        ] - add(person, period, list(TAXED_BUT_NOT_COUNTED_BENEFITS))
     # The tests leave out miscellaneous receipts matched to Part 2 capital. The
     # trading allowance then comes off the receipts that are left.
     counted["taxable_miscellaneous_income"] = person(
@@ -393,7 +446,7 @@ def legacy_applicable_income_tax(
     (_tax_on_other_counted_income).
     ``counted_income_changes`` returns a scheme's changes to that income, by
     taxable income variable. Housing Benefit passes one for Part 2 capital
-    income, rent from non-dependants and the Scottish Carer Supplement.
+    income and rent from non-dependants.
     """
     person = benunit.members
     members = person("is_claimant_or_partner", period)
@@ -434,6 +487,7 @@ def person_net_earnings(
     pension_contribution_deduction_rate,
     statutory_pay_is_earnings=True,
     *,
+    include_taxable_basic_income=False,
     use_reported_employment_tax=False,
     parameters=None,
 ):
@@ -469,8 +523,10 @@ def person_net_earnings(
 
     The fallback tax-attribution approximation uses earnings' share of an
     explicit raw income base including statutory pay, before losses, and tax
-    before the Winter Fuel Payment charge. This is independent of the income
-    tax definition of total_income and its component list. Benefits in kind
+    before the Winter Fuel Payment charge. The two supplements for carers in
+    Scotland, which no test counts, and the tax they add are left out of both.
+    This is independent of the income tax definition of total_income and its
+    component list. Benefits in kind
     are not earnings (reg 35(2)(a)), but PAYE collects the tax on them from
     the employment's pay, so they count with earnings in that share and in
     the base, though not in the earnings themselves. Housing Benefit
@@ -513,10 +569,16 @@ def person_net_earnings(
             "miscellaneous_income_before_trading_allowance",
         ]
     )
+    # In HB and CTR, taxable basic income bears its share of tax without
+    # becoming earnings. Excluded payments have already been removed.
+    if include_taxable_basic_income:
+        income_before_losses += max_(person("basic_income", period), 0)
     # Benefits in kind are taxed with the pay but are not earnings.
     benefits_in_kind = person("benefits_in_kind", period)
-    income_before_losses = income_before_losses + benefits_in_kind
     taxed_with_earnings = earnings + benefits_in_kind
+    # Leave out the two supplements that no test counts.
+    uncounted = add(person, period, list(TAXED_BUT_NOT_COUNTED_BENEFITS))
+    income_before_losses = max_(income_before_losses + benefits_in_kind - uncounted, 0)
     earnings_share = np.divide(
         taxed_with_earnings,
         income_before_losses,
@@ -526,6 +588,14 @@ def person_net_earnings(
     # Tax before the winter fuel payment charge: the charge recovers a
     # payment and is not deducted from earnings.
     tax = person("income_tax_before_winter_fuel_payment_charge", period)
+    household = person.household
+    supplement_beside_pay = household.any(uncounted != 0) & household.any(
+        taxed_with_earnings > 0
+    )
+    if supplement_beside_pay.any():
+        # And the tax they add. Supplied tax keeps its amount, less that.
+        added = person("legacy_means_test_uncounted_benefit_income_tax", period)
+        tax = where(supplement_beside_pay, max_(0, tax - added), tax)
     income_tax = tax * min_(earnings_share, 1)
     if use_reported_employment_tax:
         reported, use_report = _legacy_payroll_report(
