@@ -7,7 +7,8 @@ class young_carer_grant(Variable):
     documentation = (
         "One annual payment in Scotland assuming full take-up and age at "
         "6 October, adjusted for the two later opening dates. An entered "
-        "birthday decides on those two dates. Use care_hours "
+        "birthday decides whether a carer has reached the upper age on those two "
+        "dates. Use care_hours "
         "averaged over 13 weeks for up to three qualifying people, excluding "
         "voluntary work and disallowed contractual care. Care is assumed "
         "regular unless young_carer_grant_care_weeks is supplied. Annual "

@@ -288,7 +288,7 @@ def test_born_on_29_february():
     # - Born 29 February 2004 in 2025-26: turned 20 on 29 February 2024, aged 21 on
     #   6 October and 16 November 2025 -> £0.
     # - Born 29 February 2008 in 2025-26: turned 17 on 28 February 2025, aged 17
-    #   (at least 16 and under 20) throughout 2025-26 -> £390.25.
+    #   and 18 from 28 February 2026, so at least 16 and under 20 all year -> £390.25.
     np.testing.assert_allclose(
         simulate([[carer(2019, age=19, hours=16, date_of_birth=20000229)]]).calculate(
             "young_carer_grant", 2019
@@ -347,7 +347,8 @@ def test_lower_age_of_sixteen_with_entered_birthday():
 
 
 def test_year_without_an_opening_date_2022_23():
-    # In 2022-23 the grant was open all year at £326.65 (SSI 2022/129 reg 9(2)) for
+    # In 2022-23 the grant was open all year, at £326.65 for applications until
+    # 31 March 2023 (SSI 2022/129 reg 9(2); SSI 2023/111 reg 12(2) from then on), for
     # carers aged at least 16 and under 19 (reg 4(1) as made). Someone born on
     # 20 October 2003 was 18 from 6 April to 19 October 2022 and could apply before
     # turning 19 (£326.65); someone born 6 April 2003 turned 19 on 6 April 2022 and
@@ -420,3 +421,51 @@ def test_two_families_in_one_run_one_with_birthday_and_one_without():
         [0, 390.25],
         atol=0.01,
     )
+
+
+@pytest.mark.parametrize(
+    "year, age, too_old, young_enough",
+    [(2019, 18, 20001021, 20001022), (2025, 19, 20051116, 20051117)],
+)
+def test_carers_in_one_home_when_one_has_reached_the_upper_age(
+    year, age, too_old, young_enough
+):
+    # Regulations 7(4), 7(5) and 10: a home gets one grant, for the oldest carer who
+    # can have it. Partners who care for different people get one each if no other
+    # carer in the home can have it.
+    def grants(couple, *others):
+        people = {
+            f"p{i}": {**carer(year, hours=16, **who)}
+            for i, who in enumerate([*couple, *others])
+        }
+        names = list(people)
+        units = {
+            "couple": {
+                "members": names[: len(couple)],
+                "partners_care_for_same_severely_disabled_person": {year: False},
+            },
+            **{f"b{name}": {"members": [name]} for name in names[len(couple) :]},
+        }
+        simulation = Simulation(
+            situation={
+                "people": people,
+                "benunits": units,
+                "households": {
+                    "home": {"members": names, "region": {year: "SCOTLAND"}}
+                },
+            }
+        )
+        paid = simulation.calculate("young_carer_grant", year)
+        return list(np.round(paid / AMOUNT[year], 4))
+
+    older = {"age": age, "date_of_birth": too_old}
+    fits = {"age": age, "date_of_birth": young_enough}
+    # The grant passes to a younger carer in another family.
+    assert grants([older], {"age": 17}) == [0, 1]
+    # Partners: one, both or neither has reached the age.
+    assert grants([fits, older]) == [1, 0]
+    assert grants([older, older]) == [0, 0]
+    assert grants([fits, fits]) == [1, 1]
+    # A third carer who is too old no longer keeps the second partner from a grant.
+    assert grants([fits, fits], older) == [1, 1, 0]
+    assert grants([fits, older], older) == [1, 0, 0]
