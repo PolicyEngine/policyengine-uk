@@ -38,18 +38,29 @@ class firm_ni_farming_with_nature_transition_receipt(Variable):
         "rates and the £9,500 cap, 2026-27 the 2026 rates and the £20,000 "
         "cap, and the payment is 0 from 2027-28 because the scheme ends on 31 "
         "March 2027. The amount belongs to the year the work is done, not the "
-        "year the money arrives: DAERA announced the first year's payments in "
-        "June 2026. Not modelled: minimum areas and lengths, the 10 hectare "
-        "limit on herbal leys, the limits on fencing, and the exclusion of "
-        "designated land, so the firm enters only eligible quantities. The "
-        "other Farming with Nature strands are the amount supplied "
-        "firm_ni_farming_with_nature_receipt. Not netted off any tax."
+        "year the money arrives: the first year's payments began to issue on "
+        "23 June 2026. Year 1 work was approved and claimed under the 2025 "
+        "rules, so the £9,500 limit is used for 2025-26 although payment came "
+        "after the limit rose. Not modelled: the date by which work must be "
+        "finished (Year 2 work must be complete by 28 February 2027), minimum "
+        "areas and lengths, the 10 hectare limit on herbal leys, the limits "
+        "on fencing, and the exclusion of designated land, so the firm enters "
+        "only eligible quantities. The other Farming with Nature strands are "
+        "the amount supplied firm_ni_farming_with_nature_receipt. Not netted "
+        "off any tax. A revenue grant or payment is taxable income and is "
+        "already inside the profit the firm supplies "
+        "(firm_taxable_trading_profit), so do not add it there again. "
+        "Spending met by a public grant does not count for capital allowances "
+        "(Capital Allowances Act 2001 s.532(1)), so leave it out of the "
+        "spending inputs that firm_capital_allowances is computed from; the "
+        "model does not adjust them."
     )
     definition_period = YEAR
     unit = GBP
     reference = [
         "https://www.legislation.gov.uk/nisr/2025/101/made",
         "https://www.legislation.gov.uk/nisr/2026/105/made",
+        "https://www.daera-ni.gov.uk/news/minister-muir-announces-start-year-1-payments-under-farming-nature-transition-scheme",
     ]
 
     def formula(firm, period, parameters):

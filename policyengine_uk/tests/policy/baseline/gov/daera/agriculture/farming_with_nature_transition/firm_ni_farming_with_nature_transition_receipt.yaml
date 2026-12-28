@@ -151,3 +151,14 @@
     # 10 x 99 = 990; 990 + 500 = 1,490.
     firm_ni_farming_with_nature_transition_receipt: [990]
     firm_exchequer_support_received: [1_490]
+
+- name: Case 12, 2026-27, an action new in 2026 and one from 2025, above the cap together.
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    firm_ni_fwn_transition_flower_rich_grass_margin_hectares: [10]
+    firm_ni_fwn_transition_farmland_tree_planting_hectares: [1]
+  output:
+    # 10 x 1,422 = 14,220; 14,220 + 1 x 6,756 = 20,976, capped at 20,000.
+    firm_ni_farming_with_nature_transition_receipt: [20_000]
+    firm_exchequer_support_received: [20_000]
