@@ -21,9 +21,10 @@ class firm_other_transport_grants_receipt(Variable):
         "firm_depot_charging_scheme_receipt and the vehicle and chargepoint "
         "grants, which have their own variables. Each award is set case by "
         "case, so the firm enters the total it was paid. Enter a grant once, "
-        "in the input for its purpose; where two fit, the paying department "
-        "decides. Leave out loans, guarantees, share purchases and help in "
-        "kind. It is not netted off any tax. Defaults to 0."
+        "in the input for its purpose; where two fit, the input that names "
+        "the scheme; if none does, the paying department decides. Leave out "
+        "loans, guarantees, share purchases and help in kind. It is not "
+        "netted off any tax. Defaults to 0."
     )
     definition_period = YEAR
     hidden_input = True

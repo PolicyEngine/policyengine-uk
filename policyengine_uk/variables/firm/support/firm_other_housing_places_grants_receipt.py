@@ -19,9 +19,10 @@ class firm_other_housing_places_grants_receipt(Variable):
         "grant recipient; a firm that the council pays for work has a sale, "
         "not a grant. Each award is set case by case, so the firm enters the "
         "total it was paid. Enter a grant once, in the input for its purpose; "
-        "where two fit, the paying department decides. Leave out loans, "
-        "guarantees, share purchases and help in kind. It is not netted off "
-        "any tax. Defaults to 0."
+        "where two fit, the input that names the scheme; if none does, the "
+        "paying department decides. Leave out loans, guarantees, share "
+        "purchases and help in kind. It is not netted off any tax. Defaults "
+        "to 0."
     )
     definition_period = YEAR
     hidden_input = True

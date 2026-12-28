@@ -19,9 +19,9 @@ class firm_other_energy_climate_grants_receipt(Variable):
         "firm_non_domestic_rhi_receipt and firm_ni_non_domestic_rhi_receipt. "
         "Each award is set case by case, so the firm enters the total it was "
         "paid. Enter a grant once, in the input for its purpose; where two "
-        "fit, the paying department decides. Leave out loans, guarantees, "
-        "share purchases and help in kind. It is not netted off any tax. "
-        "Defaults to 0."
+        "fit, the input that names the scheme; if none does, the paying "
+        "department decides. Leave out loans, guarantees, share purchases and "
+        "help in kind. It is not netted off any tax. Defaults to 0."
     )
     definition_period = YEAR
     hidden_input = True
