@@ -1,5 +1,5 @@
 from policyengine_uk.model_api import *
-from policyengine_uk.utils.rank_members import rank_members
+from policyengine_uk.utils.child_benefit import charge_payer
 from policyengine_uk.utils.supplied_inputs import supplied_by
 
 
@@ -62,11 +62,4 @@ class is_liable_for_child_benefit_charge(Variable):
             ~person.benunit.any(can_be_charged) & (age >= age_limit)
         )
         can_be_charged = can_be_charged | ~person.benunit.any(can_be_charged)
-        # Compare whole pence. Equal incomes made up of different amounts can
-        # differ by a fraction of a penny as 32-bit sums.
-        income = np.rint(person("adjusted_net_income", period).astype(np.float64) * 100)
-        # Section 681B(3)(b) and (4)(c): neither of two equal incomes exceeds
-        # the other, so only the person entitled is liable.
-        no_award = person("child_benefit_reported", period) <= 0
-        rank = rank_members(person, period, can_be_charged, -income, no_award, -age)
-        return rank == 0
+        return charge_payer(person, period, can_be_charged)
