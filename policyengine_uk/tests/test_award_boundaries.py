@@ -204,3 +204,55 @@ def test_component_cancellation(components):
     assert sim.calculate("universal_credit", 2026)[0] == pytest.approx(
         (424.90 + 303.94 + 164.79) * 12, abs=0.02
     )
+
+
+@pytest.mark.parametrize(
+    "council,case,premiums,reduction",
+    [
+        ("MERTON", "applicant", 1632.80, 719.76),
+        ("MERTON", "partner", 4960.80, 861.72),
+        ("MERTON", "single", 1144.00, 1500.00),
+        ("KINGSTON_UPON_THAMES", "applicant", 1632.80, 719.76),
+        ("MERTON", "assessed", 1632.80, 202.40),
+    ],
+)
+def test_london_disability_premium_and_esa(council, case, premiums, reduction):
+    # Merton 2026-27 Sch 3 paras 10(8), 12, 17, 20 and 24. Kingston uses
+    # the same model rates (#2881). Support gives £22 single or £31.40
+    # couple enhanced premium. Only a partner on ESA leaves the applicant
+    # the £64 ordinary premium, in place of the £50.35 support component.
+    applicant = dict(age=40, is_council_tax_reduction_applicant=True)
+    worker = dict(age=40, employment_income=12000)
+    if case == "partner":
+        applicant.update(pip_dl_category="STANDARD")
+        worker.update(esa_contrib=5000)
+    else:
+        worker.update(pip_dl_category="STANDARD")
+        if case == "assessed":
+            applicant.update(
+                esa_contrib_use_assessed_award=True,
+                esa_contrib_assessed_conditions_met=True,
+                esa_contrib_assessed_support_group_weeks=52,
+            )
+        else:
+            applicant.update(esa_contrib=5000)
+
+    # £1,500 less 20% of excess over 52 × (£150.15 + £31.40 + component
+    # or ordinary premium). Income is £12,000 - 52 × £20 plus £5,000
+    # or 52 × (£95.55 + £50.35). The single applicant has no excess.
+    sim = family(
+        2026,
+        "LONDON",
+        [applicant] if case == "single" else [applicant, worker],
+        rent=9000,
+        would_claim_uc=False,
+        would_claim_council_tax_reduction=True,
+    )
+    sim.set_input("local_authority", 2026, [council])
+    sim.set_input("council_tax", 2026, [1500])
+    assert sim.calculate("council_tax_reduction_premiums", 2026)[0] == pytest.approx(
+        premiums, abs=0.01
+    )
+    assert sim.calculate("council_tax_reduction", 2026)[0] == pytest.approx(
+        reduction, abs=0.01
+    )
