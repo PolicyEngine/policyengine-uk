@@ -903,7 +903,58 @@ function = "foster_income_pence"
 finding = "person.simulation.tax_benefit_system.get_variable('adjusted_net_income')"
 reason = "Shared helper. It asks whether a reform replaced or neutralised the income, because then the income isn't worked out from its parts."
 
+[[include.exception]]
+rule = "core.formulas.variable-definitions"
+path = "policyengine_uk/utils/pip.py"
+function = "descriptor_points"
+finding = "system.get_variable(f'pip_{component}_{activity}')"
+reason = "Shared helper. It lists the descriptors that an activity offers, in their order, to match each with its points."
+
+[[include.exception]]
+rule = "core.formulas.variable-definitions"
+path = "policyengine_uk/utils/pip.py"
+function = "_switched_off"
+finding = "system.get_variable(name)"
+reason = "Shared helper. It asks whether a reform neutralized or abolished the category or the activity points, because then an entry must not pay an award."
+
+[[include.exception]]
+rule = "core.formulas.parameters-argument"
+path = "policyengine_uk/utils/pip.py"
+function = "_switched_off"
+finding = "system.parameters"
+reason = "Shared helper. The baseline has no `gov.abolitions`, so it asks the simulation's own parameter tree whether a reform added it."
+
+[[include.exception]]
+rule = "core.formulas.dated-parameters"
+path = "policyengine_uk/utils/pip.py"
+function = "_switched_off"
+finding = "abolitions.children"
+reason = "Shared helper. The parameters of a year don't say which abolitions a reform added, so it looks for the name in the tree."
+
+[[include.exception]]
+rule = "core.formulas.parameters-argument"
+path = "policyengine_uk/utils/pip.py"
+function = "_switched_off"
+finding = "system.parameters(period)"
+reason = "Shared helper of functions that have no parameters argument. It reads the simulation's own parameters, reforms included."
+
 # Reads that end as each row says. The pull request that ends one deletes its row.
+
+[[include.exception]]
+rule = "core.formulas.variable-definitions"
+path = "policyengine_uk/utils/pip.py"
+function = "_formula_result"
+finding = "simulation.tax_benefit_system.get_variable(name)"
+reason = "It gets the variable whose formula it runs for people left out of another person's entry."
+until = "Core has a public call that runs a variable's own formula where some families entered an amount (https://github.com/PolicyEngine/policyengine-uk/issues/3350)"
+
+[[include.exception]]
+rule = "core.formulas.formula-functions"
+path = "policyengine_uk/utils/pip.py"
+function = "_formula_result"
+finding = "simulation._run_formula(variable, person, period)"
+reason = "An entry for one person is stored for everyone, and then the others need the answer that the formula works out from their own entries."
+until = "Core has a public call that runs a variable's own formula where some families entered an amount (https://github.com/PolicyEngine/policyengine-uk/issues/3350)"
 
 [[include.exception]]
 rule = "core.formulas.variable-definitions"
