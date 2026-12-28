@@ -1032,6 +1032,10 @@ def uprate_council_tax(
     # The Scottish inputs for 2025 and 2026 include weight growth so that
     # dividing it out gives the published Band D bill growth.
 
+    # Data without bills have none to grow: an export of a household whose bill
+    # nobody entered, for example. The model then works with its default.
+    if "council_tax" not in previous_year.household.columns:
+        return current_year
     council_tax = parameters.gov.economic_assumptions.yoy_growth.obr.council_tax
     region = pd.Series(np.asarray(current_year.household["region"]).astype(str))
     unrecognised = set(region) - set(_COUNCIL_TAX_GROWTH_SERIES)
