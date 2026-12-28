@@ -1062,6 +1062,57 @@ relative. The payer's own housing support is barred for a known resident-close-r
 payment or noncommercial agreement. These rules leave actual payments, received rent,
 and gross personal/family rent expenses recorded.
 
+For shared homes, `uc_non_dependant_first_treated_by` records which UC claim
+first counted a person. Choose `HOUSEHOLD_HEAD_FAMILY` or `OTHER_JOINT_OCCUPIERS`
+(the first eligible joint tenant outside the household head's family; never a
+lodger or a family with its own separate rent). With `NOT_KNOWN` (default) or a
+claim that cannot count the person, a claiming lodger or separate-rent family
+keeps the adults recorded in its own family. For anyone else the model tries the
+head's family first, then other joint tenants in benefit unit order. This order
+is a modelling assumption. A family counts as claiming even if its earnings
+reduce the award to nil, so set `would_claim_uc` to `false` for a head who
+doesn't claim.
+[Schedule 4 paragraph 9(2)(f)](https://www.legislation.gov.uk/uksi/2013/376/schedule/4/paragraph/9)
+requires a single claim but gives no priority when the history is missing.
+Someone away on operations (`is_away_on_armed_forces_operations`) keeps a room only in
+their own parent's claim. Recorded in the parent's family, they count there or nowhere.
+Recorded alone, they count in the claim that the history names.
+
+`uc_non_dependant_claim` gives the selected unit's position in the home,
+starting at one. Zero or a position past the last unit means no claim counts
+the person as a non-dependant. A renter's own child still counts as a dependant.
+If a child is temporarily away in another adult's home, the model uses the
+claimant's home to locate the family's claim.
+
+Give explicit claimant roles and mark the non-dependant `is_parent` when
+recorded with their children in a renter's unit. If the householder is a
+claimant in that unit, set `householder_relationship: PARENT` on their own
+child to keep the child with them. A child marked `is_placed_for_adoption`
+stays with the adopter. Otherwise the model assumes the claimant and partner
+are responsible unless only other adults are marked as parents. If a claimant
+is marked as a parent too, a child with no recorded relationship stays with the
+claimant. If that claimant is the householder or their partner, set
+`householder_relationship: NOT_CLOSE_RELATIVE` on the non-dependant's child to
+keep the child with the non-dependant. A qualifying young person who is a
+dependant follows the responsible adult along with their own child. When
+parents count in different claims, the child goes to the claim whose family
+comes first in the household, among those that can count the child. If none can,
+or no claim counts the responsible adult, no claim counts the child. The same
+rules identify who qualifies for the
+[under-five exemption](https://www.legislation.gov.uk/uksi/2013/376/schedule/4/paragraph/16).
+They cover housing costs only. The child element, work allowance and benefit cap
+still treat every child in a unit as the claimant's.
+
+When a renter owes rent to someone in the home,
+[Schedule 4 paragraph 9(2)(e)](https://www.legislation.gov.uk/uksi/2013/376/schedule/4/paragraph/9)
+excludes the payee and members of the payee's household. The model includes
+the householder, their partner, resident close relatives and any other adult
+recorded in the householder's family. Use `householder_relationship` to record a
+relative in another unit, or `NOT_CLOSE_RELATIVE` for an adult in the
+householder's family who lives in another household.
+A payment to a resident parent does not create this liability under
+[Schedule 2 paragraph 5](https://www.legislation.gov.uk/uksi/2013/376/schedule/2/paragraph/5).
+
 For Housing Benefit and Council Tax Reduction, a known commercial agreement with
 the head excludes an unrelated lodger from the head's non-dependants. The lodger
 can still count for another joint tenant they normally live with, even as an adult
@@ -1283,6 +1334,30 @@ amounts, or where the reform also changes the pension-age reduction itself. A
 reform made by setting inputs, such as take-up, changes them on both sides, so
 a claim it moves still switches source. So does a claim that a labour supply
 response moves by changing pay.
+
+## Guardian's Allowance inputs
+
+Guardian's Allowance uses three annual Person variables. Supply
+`is_entitled_to_guardians_allowance` only for the actual legal holder whose claim
+and statutory conditions have been established. Child Benefit entitlement is
+required in law; Child Benefit cash can be zero after a payment opt-out. The
+model does not determine orphan eligibility from household relationships.
+
+For an entitled holder who also receives full-rate cash, supply
+`guardians_allowance_full_rate_child_weeks`: 52 is a steady one-child 52-week
+reference, 104 is two such children. Computed cash is verified for UK tax years
+2024–2026. The ordinary annual parameter convention uses the statutory rate in
+force on 30 April; this is not an exact weekly payment ledger.
+
+An authoritative direct `guardians_allowance` input, including zero, overrides
+calculation for the whole Person array. It can record a distinct lawful payee,
+prison-adjusted, frozen-abroad or mixed-rate cash. Record entitlement separately
+on its legal holder. This does not introduce sparse per-person mixing of
+reported and calculated cash. Do not include the same payment in
+`miscellaneous_income` or another income report.
+
+See [Guardian's Allowance](../programs/gov/hmrc/guardians-allowance.md) for the
+qualified-fact, rate-window and historical interaction limits.
 
 ## English council tax joint liability
 
