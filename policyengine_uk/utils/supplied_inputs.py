@@ -128,6 +128,7 @@ SUPPLIED_INPUT_VARIABLES = frozenset(
         "in_HE",
         "is_claimant_or_partner",
         "is_entitled_to_carer_benefit",
+        "is_hbai_dependent_child",
         "in_plan_2_course_period",
         "is_pension_credit_eligible",
         "lifetime_isa_countable_capital",
