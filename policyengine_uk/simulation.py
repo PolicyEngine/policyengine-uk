@@ -1141,8 +1141,11 @@ class Simulation(CoreSimulation):
             self._cgt_warned_unused = False
             # They hold the replaced populations, or results for them.
             self.branches = {}
-            if getattr(self, "tracer", None) is not None:
-                self.tracer = type(self.tracer)()
+            # A trace starts again, unless a formula takes the people while it
+            # runs: then the calculations around it still have to end in it.
+            tracer = getattr(self, "tracer", None)
+            if isinstance(tracer, FullTracer) and tracer.trees and not tracer.stack:
+                self.tracer = FullTracer()
         if isinstance(donor, Simulation):
             self._adopt_data_records(donor)
         self._capture_cgt_supplied_inputs(donor)

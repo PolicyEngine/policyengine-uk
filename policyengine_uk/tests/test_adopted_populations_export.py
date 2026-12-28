@@ -1076,6 +1076,25 @@ def test_a_trace_starts_again_for_the_people_taken():
         np.testing.assert_array_equal(value_traced, tax)
 
 
+def test_a_trace_goes_on_where_a_formula_takes_other_people():
+    donor = Simulation(situation={"age": 55})
+
+    class employment_income(Variable):
+        def formula_2025(person, period):
+            person.simulation.build_from_populations(donor.populations)
+            return person.filled_array(500)
+
+    class TakesOthers(Reform):
+        def apply(self):
+            self.update_variable(employment_income)
+
+    simulation = Simulation(situation={"age": 45}, reform=TakesOthers)
+    simulation.trace = True
+    kept = simulation.tracer
+    assert simulation.calculate("employment_income", 2025).tolist() == [500]
+    assert simulation.tracer is kept and not kept.stack
+
+
 @pytest.mark.parametrize("entered", [True, False])
 def test_pending_maternity_pay_follows_the_people(entered):
     from policyengine_core.periods import period
