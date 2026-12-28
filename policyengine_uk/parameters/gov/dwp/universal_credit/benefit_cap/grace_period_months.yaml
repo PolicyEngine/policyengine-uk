@@ -1,0 +1,17 @@
+description: >-
+  Length in months of the grace period in which the Universal Credit benefit
+  cap does not apply after earnings fall below the earnings exception's
+  threshold or paid work ends (regulation 82(2)). One year counts at most this
+  many assessment periods in a grace period.
+values:
+  2013-04-29: 9
+metadata:
+  unit: month
+  label: Universal Credit benefit cap grace period
+  reference:
+    - title: The Universal Credit Regulations 2013 reg. 82(1)(b) and (2)
+      href: https://www.legislation.gov.uk/uksi/2013/376/regulation/82
+    - title: The Universal Credit Regulations 2013 reg. 82(2), as made
+      href: https://www.legislation.gov.uk/uksi/2013/376/regulation/82/made
+    - title: The Universal Credit Regulations (Northern Ireland) 2016 reg. 82(1)(b) and (2)
+      href: https://www.legislation.gov.uk/nisr/2016/216/regulation/82
