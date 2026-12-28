@@ -1,5 +1,8 @@
 from policyengine_uk.model_api import *
 from policyengine_uk.utils.childcare import childcare_parents
+from policyengine_uk.variables.gov.dfe.extended_childcare_entitlement.extended_childcare_entitlement_qualifying_child import (
+    confirmed_foster_parent,
+)
 
 
 class extended_childcare_entitlement_eligible(Variable):
@@ -38,4 +41,9 @@ class extended_childcare_entitlement_eligible(Variable):
             | ~claimant_or_partner
         )
 
-        return has_qualifying_child & meets_parent_and_partner_conditions
+        # In fostering families the qualifying-child formula checks work
+        # for each child, as the minimum can differ between siblings.
+        has_foster_parent = benunit.any(confirmed_foster_parent(person, period))
+        return has_qualifying_child & (
+            has_foster_parent | meets_parent_and_partner_conditions
+        )

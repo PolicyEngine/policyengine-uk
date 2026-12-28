@@ -1,4 +1,5 @@
 from policyengine_uk.model_api import *
+from policyengine_uk.variables.gov.dwp._tax_credit_rates import element_for_year
 
 
 class WTC_severely_disabled_element(Variable):
@@ -18,5 +19,7 @@ class WTC_severely_disabled_element(Variable):
             person("is_claimant_or_partner", period)
             & person("is_severely_disabled_for_benefits", period)
         )
-        amount = severely_disabled_claimants * WTC.elements.severely_disabled
+        amount = severely_disabled_claimants * element_for_year(
+            WTC.elements.severely_disabled, period
+        )
         return benunit("is_WTC_eligible", period) * amount
