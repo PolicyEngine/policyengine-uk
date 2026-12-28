@@ -282,6 +282,7 @@ ONE_YEAR_FACTS = frozenset(
         "best_start_expected_babies",
         "best_start_foods_pregnancy_paid_weeks",
         "best_start_pregnancy_weeks",
+        "coronavirus_critical_worker_extra_income",
         "esa_contrib_assessed_assessment_phase_weeks",
         "esa_contrib_assessed_support_group_weeks",
         "esa_contrib_assessed_weekly_pension",
