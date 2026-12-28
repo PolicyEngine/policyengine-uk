@@ -15,9 +15,8 @@ def liable_only_at_marriage_allowance_rates(person, period, parameters):
 
     Parliament extends the rate limits by the grossed-up Gift Aid gift
     (s. 414(2)(b)); the gift does not reduce taxable income. Before 2017-18
-    this test uses the basic rate limit for Scottish taxpayers, even though
-    the model's historical Scottish liability currently reads the 2017-18
-    schedule. The test also follows the statute where the model's liability
+    this test uses the basic rate limit for Scottish taxpayers, as their
+    liability does. The test also follows the statute where the model's liability
     departs from it: it starts the dividend upper rate at the basic rate
     limit (ss. 10 and 13), counts no savings nil rate before 2016-17 (FA 2016
     s. 4(17)), and places the nil-rate slice above the starting rate limit
