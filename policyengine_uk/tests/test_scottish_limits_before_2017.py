@@ -206,9 +206,11 @@ def test_housing_benefit_raises_the_uk_limits_for_a_scottish_claimant(
         # interest is taxed: £200. The provider claims £400 of the relief.
         ({}, [800 - 400 + 200] * 2),
         # ITA 2007 s. 6A works the Scottish rate out from the UK one. A UK
-        # basic rate of 22% gives £880 on the pay and £440 of relief.
+        # basic rate of 22% gives £880 on the pay and £440 of relief. The law
+        # would tax the interest at 22% too, £220 (#3849).
         ({"uk[0].rate": 0.22}, [880 - 440 + 200] * 2),
-        # A Scottish basic rate of 19% gives £760 on the pay.
+        # A Scottish basic rate of 19% gives £760 on the pay. The law would take
+        # back £20 of the relief given at 20% (FA 2004 s. 192B, #3849).
         ({"scotland.rates[1].rate": 0.19}, [760 - 400 + 200, 800 - 400 + 200]),
     ],
     ids=["current_law", "uk_basic_rate", "scottish_basic_rate"],

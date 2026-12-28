@@ -687,7 +687,8 @@ def uk_or_scottish_basic_rate(person, period, rates):
 
     Where a reform removes that bracket, the law has no Scottish basic rate to
     give. The band that then stands in its place counts: the lowest one left, or
-    the second from 2018-19, when Scotland has a starter rate.
+    the second from 2018-19, when Scotland has a starter rate. If no band is left,
+    the UK basic rate counts.
 
     Always give one float64 rate a person. The benefit formulas multiply it by
     float32 amounts, and a plain number would leave the product in float32. A
@@ -707,7 +708,9 @@ def uk_or_scottish_basic_rate(person, period, rates):
         if scottish_rate is None or basic.threshold(period.start) is None:
             in_force = rates.scotland.rates.rates
             place = 1 if period.start.year >= 2018 else 0
-            scottish_rate = in_force[min(place, len(in_force) - 1)]
+            scottish_rate = (
+                in_force[min(place, len(in_force) - 1)] if in_force else uk_rate
+            )
     return np.where(scottish, scottish_rate, uk_rate)
 
 

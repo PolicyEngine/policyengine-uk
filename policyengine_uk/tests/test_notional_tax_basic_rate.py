@@ -144,6 +144,19 @@ def test_without_the_basic_band_the_next_one_counts_from_2018(removed):
     assert rate == pytest.approx(0.21)
 
 
+@pytest.mark.parametrize("year", [2016, 2017])
+def test_the_uk_basic_rate_counts_if_no_scottish_band_is_left(year):
+    sim = simulate(["SCOTLAND"], [21_000])
+    left = reform(
+        sim, year, {f"scotland.rates[{i}].threshold": None for i in (1, 3, 4)}
+    )
+    assert left.rates == []
+    rate = sim.calculate("marriage_allowance_appropriate_percentage", year)[0]
+    assert rate == pytest.approx(0.2)
+    for variable in ["earned_income_tax", "pension_credit_self_employment_deductions"]:
+        assert np.isfinite(sim.calculate(variable, year)).all(), variable
+
+
 @pytest.mark.parametrize("year", [2015, 2016])
 def test_a_uk_basic_rate_reform_reaches_scottish_traders(year):
     sim = simulate(["SCOTLAND", "ENGLAND"], [21_000])
