@@ -465,7 +465,7 @@ def starting_rate_limit_used_by_relief_at_source(person, period):
     hidden = in_law - np.maximum(0, left)
 
     income_tax = person.simulation.tax_benefit_system.parameters(
-        str(period)
+        period.start
     ).gov.hmrc.income_tax
     rates = income_tax.rates
     extra_band = 0

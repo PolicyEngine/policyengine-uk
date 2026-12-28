@@ -298,3 +298,22 @@ def test_a_scottish_saver_gets_the_whole_relief_at_every_savings_rate(
     assert tax(
         year, [[person] for person in people], region="SCOTLAND", reform=reform
     ) == pytest.approx([bill, bill - 1_000], abs=0.02)
+
+
+@pytest.mark.parametrize("region", ["LONDON", "SCOTLAND"])
+def test_a_year_that_starts_in_july(region):
+    """#3823: core writes this period as year:2026-07, which isn't a date. The
+    calendar year's inputs and April 2026 rates apply, so tax is the same. In
+    England £3,486 on £30,000 less 20% of £2,000 is £3,086."""
+    people = [
+        {WAGES: 30_000},
+        {WAGES: 30_000, AT_SOURCE: 2_000},
+        {**SAVER, AT_SOURCE: 5_000},
+    ]
+    sim = simulate(2026, [[person] for person in people], region=region)
+    calendar = np.asarray(sim.calculate("income_tax", 2026), dtype=float)
+    july = np.asarray(sim.calculate("income_tax", "year:2026-07"), dtype=float)
+    assert july == pytest.approx(calendar, abs=0.01)
+    if region == "LONDON":
+        assert july == pytest.approx([3_486, 3_086, 1_000], abs=0.01)
+    assert np.isfinite(sim.calculate("household_net_income", "year:2026-07")).all()
