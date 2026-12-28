@@ -68,6 +68,13 @@ def is_student_excluded_from_council_tax_reduction(person, period):
     )
 
 
+def shares_council_tax_with_head(person, period):
+    """Other liable occupiers, including students who cannot bear a deduction."""
+    return ~person.benunit("benunit_contains_household_head", period) & person(
+        "council_tax_reduction_liable_person", period
+    )
+
+
 def oxford_working_age_scheme(benunit, period):
     return is_oxford_working_age(
         benunit.household("local_authority", period),
@@ -80,8 +87,9 @@ def joint_liability_part(benunit, period, joint_occupier=None, of_the_tax=False)
     """Use the scheme of the claim being assessed to decide which students
     count when splitting the bill or a deduction. Split the amount among
     those jointly liable in the household, limited to the people marked by
-    ``joint_occupier`` if supplied. Oxford splits the tax (``of_the_tax``)
-    differently from a deduction."""
+    ``joint_occupier`` if supplied. ``of_the_tax`` is for the council tax.
+    A partner can share the bill without sharing a non-dependant
+    deduction."""
     # SI 2012/2885 Sch 1 para 7(3)-(4) and para 8(5); the Welsh and
     # Scottish schemes have the same wording.
     person = benunit.members
@@ -91,47 +99,42 @@ def joint_liability_part(benunit, period, joint_occupier=None, of_the_tax=False)
     applicant_or_partner = person(
         "is_council_tax_reduction_applicant_or_partner", period
     )
-    # Para 7(5): a student excluded from the scheme (Default Scheme Sch
-    # para 75(1)) is not counted among those jointly liable with the
-    # applicant. The applicant always counts.
-    counted = liable & ~_default_scheme_excludes_student(person, period)
-    counted_people = benunit.max(person.household.sum(counted))
-    own_counted = benunit.sum(counted & applicant_or_partner)
-    # Newham's working-age scheme counts all liable students. A pensioner
-    # sharing the same home uses SI 2012/2885 reg 14(2) and Sch 1 para 7(5).
+    # Newham paras 24, 29(5) and 75 count all liable students for a
+    # working-age claim. A pensioner in the same home uses the national
+    # exclusion under SI 2012/2885 reg 14(2) and Sch 1 para 7(5).
     newham = is_newham_working_age(
         benunit.household("local_authority", period),
         benunit.household("country", period),
         benunit("council_tax_reduction_pensioner", period),
     )
-    if newham.any():
-        counted_people = where(
-            newham, benunit.max(person.household.sum(liable)), counted_people
-        )
-        own_counted = where(
-            newham, benunit.sum(liable & applicant_or_partner), own_counted
-        )
+    excluded_student = _default_scheme_excludes_student(person, period)
+
+    def household_count(people):
+        count = benunit.max(person.household.sum(people & ~excluded_student))
+        if newham.any():
+            count = where(newham, benunit.max(person.household.sum(people)), count)
+        return count
+
+    counted_people = household_count(liable)
+    own_counted = benunit.sum(
+        liable & applicant_or_partner & (~excluded_student | benunit.project(newham))
+    )
     jointly_with_others = benunit.any(liable & applicant_or_partner) & (
         counted_people > own_counted
     )
     applicant_is_student = own_counted == 0
-    if of_the_tax:
-        # Oxford para. 41 leaves out "a partner of the applicant". Another
-        # family's couple are both among the people jointly liable.
-        partners = max_(own_counted - 1, 0)
-    else:
-        # Oxford para. 45 leaves out the joint liability between an applicant
-        # and their spouse or civil partner, so every couple counts once.
-        rank = person.get_rank(
-            person.benunit,
-            -person("age", period),
-            condition=counted & applicant_or_partner,
-        )
-        partners = benunit.max(
-            person.household.sum(counted & applicant_or_partner & (rank > 0))
-        )
     oxford = oxford_working_age_scheme(benunit, period)
-    divisor = counted_people - oxford * partners + applicant_is_student
+    # Oxford paras 41 and 45 exclude only this applicant's own partner.
+    # Other liable couples count as two people even if they also apply.
+    own_partner = max_(own_counted - 1, 0)
+    if of_the_tax:
+        excluded = oxford * own_partner
+    else:
+        # The other schemes exclude liability solely under LGFA
+        # s 9 or ss 77 and 77A (Merton para 30(5), SSI 2021/249 reg 90(5)).
+        spouse_only = liable & person("council_tax_liable_only_as_spouse", period)
+        excluded = where(oxford, own_partner, household_count(spouse_only))
+    divisor = counted_people - excluded + applicant_is_student
     return where(jointly_with_others, 1 / max_(divisor, 1), 1)
 
 
@@ -140,34 +143,33 @@ class council_tax_reduction_joint_liability_share(Variable):
     entity = BenUnit
     label = "Share of the council tax for a jointly liable Council Tax Reduction claim"
     documentation = (
-        "Where the claimant is jointly and severally liable for the council "
-        "tax with people other than their partner, the council tax used for "
-        "the maximum reduction is divided by the number of people jointly and "
-        "severally liable, leaving out students excluded from the scheme, and "
-        "a deduction for a non-dependant of two or more of them is apportioned "
-        "equally between them. The people jointly liable are those the model "
-        "treats as liable for the council tax "
-        "(council_tax_reduction_liable_person), including adults explicitly "
-        "identified as independent joint tenants. Newham's working-age "
-        "scheme counts students. Pensioner claims in Newham follow the "
-        "national student exclusion. A student must meet the Pension Credit "
-        "age test personally and satisfy the benefit conditions to count as "
-        "a pensioner. For a full-time student of Pension Credit age who is "
-        "an independent tenant, the model checks only their own benefits "
-        "and misses any benefits paid to their partner. For an applicant "
-        "or partner who studies full time, council_tax_reduction_pensioner "
-        "can ignore a Universal Credit award when all claimants have reached "
-        "Pension Credit age, even outside the statutory exceptions. For an "
-        "independent tenant, the model does not disregard Universal Credit "
-        "awards under regulation 60A or during the relevant period "
-        "(Merton paragraph 3(3)). The student exclusion covers higher "
-        "education (in_HE) and full-time study recorded through "
-        "current_education or in_FE. Oxford's "
-        "working-age scheme leaves the applicant's own partner out of the "
-        "number the tax is divided by, and counts every couple once when it "
-        "divides a deduction. The other schemes use a share per liable person "
-        "where there is joint liability with someone outside the applicant "
-        "and partner."
+        "When people outside the applicant and partner share council tax "
+        "liability, each claim covers one share of the bill. The divisor "
+        "counts liable people, including independent joint tenants, and "
+        "leaves out excluded full-time students. The model counts higher "
+        "education (in_HE) and confirmed full-time study recorded through "
+        "current_education or in_FE as full-time study. A student must reach "
+        "Pension Credit age personally and meet the benefit conditions to "
+        "count as a pensioner. For a full-time student of Pension Credit age "
+        "who is an independent tenant, the model checks only their own "
+        "benefits and misses any benefits paid to their partner. For an "
+        "applicant or partner who studies full time, "
+        "council_tax_reduction_pensioner can ignore a Universal Credit award "
+        "when all claimants have reached Pension Credit age, even outside the "
+        "statutory exceptions. For an independent tenant, the model does not "
+        "disregard Universal Credit awards under regulation 60A or during the "
+        "relevant period (Merton paragraph 3(3)). "
+        "Newham’s working-age scheme counts students. "
+        "Pensioner claims in Newham follow the national student exclusion. "
+        "Oxford’s working-age scheme counts the applicant and their own "
+        "partner once when dividing the bill (paragraph 41) and a shared "
+        "non-dependant deduction (paragraph 45). Each claim counts other "
+        "jointly liable people separately, even if they apply as a couple. "
+        "The model reads ‘spouse or civil partner’ in paragraph 45 to include "
+        "couples living together as if married or civil partners. "
+        "Other schemes count a person liable solely through marriage or civil "
+        "partnership for the bill and leave them out of the deduction divisor "
+        "when council_tax_liable_only_as_spouse is true."
     )
     definition_period = YEAR
     unit = "/1"
@@ -183,12 +185,12 @@ class council_tax_reduction_joint_liability_share(Variable):
         "https://www.legislation.gov.uk/uksi/2012/2886/schedule/paragraph/3",
         "https://www.legislation.gov.uk/uksi/2012/2886/schedule/paragraph/74",
         "https://www.legislation.gov.uk/uksi/2012/2886/schedule/paragraph/75",
-        "https://www.merton.gov.uk/sites/default/files/2026-03/Council%20Tax%20Reduction%20Scheme%20L%20B%20Merton%202026-27.pdf",
+        "https://www.merton.gov.uk/sites/default/files/2026-03/Council%20Tax%20Reduction%20Scheme%20L%20B%20Merton%202026-27.pdf#page=58",
         "https://www.newham.gov.uk/downloads/file/8575/council-tax-reduction-scheme-202526",
         "https://www.newham.gov.uk/downloads/file/10753/council-tax-reduction-scheme-2026",
         "https://www.legislation.gov.uk/wsi/2013/3029",
         "https://www.legislation.gov.uk/ssi/2021/249",
-        "https://www.oxford.gov.uk/council-tax-reduction/council-tax-reduction-scheme-2026-27",
+        "https://www.oxford.gov.uk/council-tax-reduction/council-tax-reduction-scheme-2026-27/1#section7",
     )
 
     def formula(benunit, period, parameters):
