@@ -1,0 +1,89 @@
+- name: T1 friend lives only with a co-owner who does not claim, whose family has a leaver
+  period: 2026
+  absolute_error_margin: 0.01
+  input: &t1
+    people: &p1
+      head: {age: 42, is_household_head: true, is_claimant_or_partner: true, council_tax_reduction_liable_person: true}
+      owner: {age: 40, is_claimant_or_partner: true, council_tax_reduction_liable_person: true}
+      leaver: {age: 18, is_claimant_or_partner: false, current_education: NOT_IN_EDUCATION, is_before_child_benefit_terminal_date: true, council_tax_reduction_liable_person: false}
+      friend: {age: 30, is_claimant_or_partner: true, council_tax_reduction_liable_person: false}
+    benunits: &b1
+      first: {members: [head], would_claim_uc: false}
+      second: &s1 {members: [owner, leaver], would_claim_uc: false, would_claim_child_benefit: false, would_claim_council_tax_reduction: false}
+      third: {members: [friend], would_claim_uc: false, non_dependant_normally_resides_with: OTHER_JOINT_OCCUPIERS}
+    households:
+      home: {members: [head, owner, leaver, friend], country: ENGLAND, local_authority: MERTON, council_tax: 1_800, savings: 0}
+  output:
+    council_tax_reduction: 629.60
+- name: T2 the same, the co-owner claims
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    <<: *t1
+    benunits:
+      <<: *b1
+      second: {<<: *s1, would_claim_council_tax_reduction: true}
+  output:
+    simulated_council_tax_reduction_benunit: [629.60, 629.60, 0]
+- name: T3 leaver, tenant and a working friend, no entry
+  period: 2026
+  absolute_error_margin: 0.01
+  input: &t3
+    people: &p3
+      head: {age: 42, is_household_head: true, is_claimant_or_partner: true}
+      tenant: {age: 40, is_claimant_or_partner: true}
+      leaver: &l3 {age: 18, is_claimant_or_partner: false, current_education: NOT_IN_EDUCATION, is_before_child_benefit_terminal_date: true}
+      friend: {age: 30, is_claimant_or_partner: true, employment_income: 30_000, weekly_hours: 37}
+    benunits: &b3
+      first: {members: [head], would_claim_uc: false}
+      second: &s3 {members: [tenant, leaver], would_claim_uc: false, liable_for_share_of_household_rent: true, would_claim_child_benefit: false}
+      third: {members: [friend], would_claim_uc: false}
+    households:
+      home: {members: [head, tenant, leaver, friend], country: ENGLAND, local_authority: MERTON, council_tax: 1_800, savings: 0}
+  output:
+    simulated_council_tax_reduction_benunit: [283.80, 554.20, 0]
+- name: T4 the same, both entries as the description gives them
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    <<: *t3
+    people:
+      <<: *p3
+      leaver: {<<: *l3, council_tax_reduction_individual_non_dep_deduction_eligible: true}
+    benunits:
+      <<: *b3
+      second: {<<: *s3, non_dependant_normally_resides_with: HOUSEHOLD_HEAD_FAMILY}
+  output:
+    simulated_council_tax_reduction_benunit: [283.80, 554.20, 0]
+- name: T5 leaver with a brother of 25, entries for both
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    people:
+      head: {age: 42, is_household_head: true, is_claimant_or_partner: true}
+      tenant: {age: 50, is_claimant_or_partner: true}
+      leaver: {<<: *l3, council_tax_reduction_individual_non_dep_deduction_eligible: true}
+      brother: {age: 25, is_claimant_or_partner: false, council_tax_reduction_individual_non_dep_deduction_eligible: true}
+    benunits:
+      first: {members: [head], would_claim_uc: false}
+      second: {members: [tenant, leaver, brother], would_claim_uc: false, liable_for_share_of_household_rent: true, would_claim_child_benefit: false, non_dependant_normally_resides_with: HOUSEHOLD_HEAD_FAMILY}
+    households:
+      home: {members: [head, tenant, leaver, brother], country: ENGLAND, local_authority: MERTON, council_tax: 1_800, savings: 0}
+  output:
+    simulated_council_tax_reduction_benunit: [494.40, 764.80]
+- name: T6 friend lives only with a rent sharer of 17
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    people:
+      head: {age: 42, is_household_head: true, is_claimant_or_partner: true}
+      sharer: {age: 17, is_claimant_or_partner: true}
+      friend: {age: 30, is_claimant_or_partner: true}
+    benunits:
+      first: {members: [head], would_claim_uc: false}
+      second: {members: [sharer], would_claim_uc: false, liable_for_share_of_household_rent: true}
+      third: {members: [friend], would_claim_uc: false, non_dependant_normally_resides_with: OTHER_JOINT_OCCUPIERS}
+    households:
+      home: {members: [head, sharer, friend], country: ENGLAND, local_authority: MERTON, council_tax: 1_800, savings: 0}
+  output:
+    council_tax_reduction: -1
