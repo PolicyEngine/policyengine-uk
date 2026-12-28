@@ -27,7 +27,7 @@
 #
 # Universal Credit is different: a non-dependant already treated as one in
 # another UC claim for the same accommodation is not one again (UC Sch 4 para
-# 9(2)(f)), so they count in one claim only (uc_non_dependants_counted), in
+# 9(2)(f)), so they count in one claim only (uc_non_dependant_claim), in
 # these cases the household head's family's.
 #
 # Rent: £20,800 a year (£400 a week), split by the people liable (HB reg
