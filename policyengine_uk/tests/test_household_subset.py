@@ -366,6 +366,7 @@ REVIEWED_ANCESTOR_WALKS = {
         "set_input",
     },
     "utils/aggregate_impact/guard.py": {"_visible_branches"},
+    "utils/dependencies.py": {"branch_chain"},
     "utils/labour_supply_responses.py": {"response_source"},
     "utils/supplied_inputs.py": {"_visible_branch_names"},
 }
