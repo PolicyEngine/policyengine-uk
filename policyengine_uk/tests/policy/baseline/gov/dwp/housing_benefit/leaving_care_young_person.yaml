@@ -977,6 +977,35 @@
     housing_benefit_LHA_allowed_bedrooms: 2
     housing_benefit: 10_796.24
 
+- name: No spare room, income £52 above the applicable amount and a 17-year-old who has left education
+  # £10,830.04 - 65% x £52 = £10,796.24.
+  period: 2024
+  absolute_error_margin: 0.01
+  input:
+    people:
+      carer: {age: 40, is_household_head: true, housing_benefit_reported: 1, private_pension_income: 4_758}
+      young_person:
+        age: 17
+        current_education: NOT_IN_EDUCATION
+        is_looked_after_by_local_authority: true
+        is_excluded_from_benefits_under_leaving_care_act: true
+      foster_child: {age: 5, is_looked_after_by_local_authority: true}
+    benunits:
+      family:
+        members: [carer, young_person, foster_child]
+        claims_universal_credit: false
+    households:
+      home:
+        members: [carer, young_person, foster_child]
+        rent: 21_000
+        tenure_type: RENT_PRIVATELY
+        brma: MAIDSTONE
+        region: SOUTH_EAST
+        housing_benefit_unused_bedrooms: 0
+  output:
+    housing_benefit_LHA_allowed_bedrooms: 2
+    housing_benefit: 10_796.24
+
 - name: One spare room, and income £52 above the applicable amount
   # Three bedrooms: £276.16 x 52 = £14,360.32, less £33.80.
   period: 2024

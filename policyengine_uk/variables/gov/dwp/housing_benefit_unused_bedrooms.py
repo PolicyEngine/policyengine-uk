@@ -26,11 +26,14 @@ def has_spare_bedroom(benunit, period):
     )
     # A looked-after young person whom the Leaving Care Act excludes has an
     # ordinary bedroom (is_care_leaver_outside_housing_benefit_family). The
-    # extra room doesn't stand in for theirs, so zero means none here.
+    # extra room doesn't stand in for theirs, so zero means none here, whether
+    # or not they are in education that counts for Child Benefit.
     person = benunit.members
+    looked_after = person("is_looked_after_child", period) | person(
+        "is_placed_for_adoption", period
+    )
     has_own_room = benunit.any(
-        person("is_child_or_young_person_placed_with_family", period)
-        & person("is_care_leaver_outside_housing_benefit_family", period)
+        looked_after & person("is_care_leaver_outside_housing_benefit_family", period)
     )
     return spare | (reduced & ~has_own_room) | accommodation
 
