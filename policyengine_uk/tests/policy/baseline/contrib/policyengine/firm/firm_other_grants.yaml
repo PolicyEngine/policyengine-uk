@@ -1,0 +1,108 @@
+# Grants the firm supplies, by purpose. Each input goes to Exchequer support
+# once, with no rate, cap or date.
+- name: Case 1, farming fishing grants go to Exchequer support.
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    firm_other_farming_fishing_grants_receipt: [1000]
+  output:
+    firm_exchequer_support_received: [1000]
+    firm_levy_funded_support_received: [0]
+    firm_support_received: [1000]
+    firm_public_service_income: [0]
+
+- name: Case 2, energy climate grants go to Exchequer support.
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    firm_other_energy_climate_grants_receipt: [2000]
+  output:
+    firm_exchequer_support_received: [2000]
+    firm_levy_funded_support_received: [0]
+    firm_support_received: [2000]
+    firm_public_service_income: [0]
+
+- name: Case 3, transport grants go to Exchequer support.
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    firm_other_transport_grants_receipt: [3000]
+  output:
+    firm_exchequer_support_received: [3000]
+    firm_levy_funded_support_received: [0]
+    firm_support_received: [3000]
+    firm_public_service_income: [0]
+
+- name: Case 4, innovation industry grants go to Exchequer support.
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    firm_other_innovation_industry_grants_receipt: [4000]
+  output:
+    firm_exchequer_support_received: [4000]
+    firm_levy_funded_support_received: [0]
+    firm_support_received: [4000]
+    firm_public_service_income: [0]
+
+- name: Case 5, housing places grants go to Exchequer support.
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    firm_other_housing_places_grants_receipt: [5000]
+  output:
+    firm_exchequer_support_received: [5000]
+    firm_levy_funded_support_received: [0]
+    firm_support_received: [5000]
+    firm_public_service_income: [0]
+
+- name: Case 6, culture media sport grants go to Exchequer support.
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    firm_other_culture_media_sport_grants_receipt: [6000]
+  output:
+    firm_exchequer_support_received: [6000]
+    firm_levy_funded_support_received: [0]
+    firm_support_received: [6000]
+    firm_public_service_income: [0]
+
+- name: Case 7, the six inputs add up once.
+  period: 2025
+  absolute_error_margin: 0.01
+  input:
+    firm_other_farming_fishing_grants_receipt: [1000]
+    firm_other_energy_climate_grants_receipt: [2000]
+    firm_other_transport_grants_receipt: [3000]
+    firm_other_innovation_industry_grants_receipt: [4000]
+    firm_other_housing_places_grants_receipt: [5000]
+    firm_other_culture_media_sport_grants_receipt: [6000]
+  output:
+    # 1,000 + 2,000 + 3,000 + 4,000 + 5,000 + 6,000 = 21,000.
+    firm_exchequer_support_received: [21_000]
+    firm_levy_funded_support_received: [0]
+    firm_support_received: [21_000]
+    firm_public_service_income: [0]
+
+- name: Case 8, a supplied grant sits beside one with its own variable.
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    firm_other_farming_fishing_grants_receipt: [1000]
+    firm_capital_grants_receipt: [500]
+  output:
+    # 1,000 + 500 = 1,500.
+    firm_exchequer_support_received: [1_500]
+
+- name: Case 9, no inputs give no support.
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    firm_turnover: [1_000_000]
+  output:
+    firm_other_farming_fishing_grants_receipt: [0]
+    firm_other_energy_climate_grants_receipt: [0]
+    firm_other_transport_grants_receipt: [0]
+    firm_other_innovation_industry_grants_receipt: [0]
+    firm_other_housing_places_grants_receipt: [0]
+    firm_other_culture_media_sport_grants_receipt: [0]
+    firm_support_received: [0]
