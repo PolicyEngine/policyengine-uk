@@ -11,7 +11,7 @@
 # drops it from the years projected from a dataset too, so don't use it for an
 # input whose holders in the data stand for each later year's holders.
 
-# In YEAR_SPECIFIC_INPUTS. The UC pregnancy flag still carries into
+# In YEAR_SPECIFIC_INPUTS. The UC pregnancy and start-up flags still carry into
 # 2020-21 and 2021-22 in household simulations. A PIP descriptor stops because
 # utils/pip.py carries it: it takes each person's latest entry into later years,
 # and would read a copy there as a new assessment. The award goes on.
@@ -37,7 +37,16 @@ stops:
   - smi_esa_assessment_phase
   - support_for_mortgage_interest_insurance_payments
   - support_for_mortgage_interest_months_on_benefit
+  - tax_free_childcare_on_adoption_leave
+  - tax_free_childcare_on_carers_leave
+  - tax_free_childcare_on_qualifying_leave
+  - tax_free_childcare_on_shared_parental_leave
+  - tax_free_childcare_qualifying_temporary_absence
+  - tax_free_childcare_self_employment_start_up_period
+  - uc_is_adopter_in_first_year
   - uc_is_in_pregnancy_or_post_confinement_period
+  - uc_is_in_startup_period
+  - uc_is_responsible_foster_parent_of_child_under_one
   - young_carer_grant_care_weeks
   - young_carer_grant_carer_benefit_bar
 
@@ -590,20 +599,11 @@ known_faults:
     - statutory_paternity_pay
     - statutory_paternity_pay_weeks
     - statutory_sick_pay
-    - tax_free_childcare_on_adoption_leave
-    - tax_free_childcare_on_carers_leave
-    - tax_free_childcare_on_qualifying_leave
-    - tax_free_childcare_on_shared_parental_leave
-    - tax_free_childcare_qualifying_temporary_absence
-    - tax_free_childcare_self_employment_start_up_period
     - travel_grant_abroad_placement
     - travel_grant_clinical_placement
     - travel_grant_eligible_expenses
     - uc_has_offer_of_paid_work_starting_by_end_of_next_assessment_period
-    - uc_is_adopter_in_first_year
     - uc_is_foster_parent_or_new_friend_or_family_carer
-    - uc_is_in_startup_period
-    - uc_is_responsible_foster_parent_of_child_under_one
     - uc_is_temporarily_absent_from_claimant_household
     - working_tax_credit_run_on
   3268:
