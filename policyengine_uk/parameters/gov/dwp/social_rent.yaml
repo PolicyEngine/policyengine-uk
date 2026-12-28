@@ -1,0 +1,49 @@
+description: Social sector size criteria for Housing Benefit and Universal Credit.
+one_spare:
+  description: Fraction of eligible social rent deducted for one excess bedroom.
+  values:
+    2013-04-01: 0.14
+  metadata:
+    label: Social rent reduction for one spare bedroom
+    unit: /1
+    reference:
+      - title: Housing Benefit Regulations 2006, B13(3)(a)
+        href: https://www.legislation.gov.uk/uksi/2006/213/regulation/B13
+      - title: Universal Credit Regulations 2013, Schedule 4 paragraph 36(3)
+        href: https://www.legislation.gov.uk/uksi/2013/376/schedule/4/paragraph/36
+two_or_more_spare:
+  description: Fraction of eligible social rent deducted for two or more excess bedrooms.
+  values:
+    2013-04-01: 0.25
+  metadata:
+    label: Social rent reduction for two or more spare bedrooms
+    unit: /1
+    reference:
+      - title: Housing Benefit Regulations 2006, B13(3)(b)
+        href: https://www.legislation.gov.uk/uksi/2006/213/regulation/B13
+      - title: Universal Credit Regulations 2013, Schedule 4 paragraph 36(4)
+        href: https://www.legislation.gov.uk/uksi/2013/376/schedule/4/paragraph/36
+uc_in_force:
+  description: Whether the Universal Credit social rent reduction applies in Great Britain.
+  values:
+    2013-04-01: false
+    2013-04-29: true
+  metadata:
+    label: Universal Credit social rent reduction in Great Britain
+    unit: bool
+    reference:
+      - title: Universal Credit Regulations 2013, regulation 1
+        href: https://www.legislation.gov.uk/uksi/2013/376/regulation/1
+sanctuary_exemption:
+  description: Whether qualifying sanctuary scheme homes are exempt from social rent size criteria.
+  values:
+    2013-04-01: false
+    2021-10-01: true
+  metadata:
+    label: Sanctuary scheme exemption from social rent reductions
+    unit: bool
+    reference:
+      - title: SI 2021/991, regulations 3 and 4
+        href: https://www.legislation.gov.uk/uksi/2021/991/made
+      - title: SR 2021/248, regulations 2 and 3
+        href: https://www.legislation.gov.uk/nisr/2021/248/made
