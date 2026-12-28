@@ -13,7 +13,9 @@ class taxable_property_income_after_allowances(Variable):
         "whatever allowances the other non-savings income leaves. From "
         "2027-28 that order is statutory: s. 25(3A) sets allowances against "
         "income other than property, savings and dividend income first, and "
-        "s. 16A places property income immediately below savings income."
+        "s. 16A places property income immediately below savings income. "
+        "If you override this amount for anyone, enter it for everyone for that year. "
+        "Omitted entries count as zero."
     )
     definition_period = YEAR
     reference = [
