@@ -1423,6 +1423,7 @@ class Simulation(CoreSimulation):
             FLAT_SHARE,
             ADDON_WEEKLY_BASE,
             "benunit_rent",
+            "benunit_is_rent_liable",
             "is_claimant_or_partner",
         ):
             # An accepted array write supplies every row, even for an
