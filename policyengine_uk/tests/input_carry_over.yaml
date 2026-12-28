@@ -62,6 +62,7 @@ carries:
     - car_list_price
     - car_ved_reduction
     - care_hours
+    - carer_additional_people_count
     - carer_benefit_for_caring_for_this_person
     - cares_for_severely_disabled_person
     - cash_isa_balance
@@ -323,6 +324,7 @@ carries:
     - bus_in_london_trips
     - bus_subsidy_spending
     - capital_allowances
+    - carer_additional_person_weeks
     - carers_allowance_care_charges
     - carers_allowance_reported
     - cash_isa_subscriptions
