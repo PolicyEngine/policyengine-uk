@@ -1,0 +1,115 @@
+- name: E1 leaver entry with a working friend, eligibility entered for the leaver only
+  period: 2026
+  absolute_error_margin: 0.01
+  input: &leaver
+    people: &people
+      head: {age: 42, is_household_head: true, is_claimant_or_partner: true}
+      tenant: {age: 40, is_claimant_or_partner: true}
+      leaver: &one
+        age: 18
+        is_claimant_or_partner: false
+        current_education: NOT_IN_EDUCATION
+        is_before_child_benefit_terminal_date: true
+        council_tax_reduction_individual_non_dep_deduction_eligible: true
+      friend: &friend {age: 30, is_claimant_or_partner: true, employment_income: 30_000, weekly_hours: 37}
+    benunits:
+      first: {members: [head], would_claim_uc: false}
+      second:
+        members: [tenant, leaver]
+        would_claim_uc: false
+        liable_for_share_of_household_rent: true
+        would_claim_child_benefit: false
+        non_dependant_normally_resides_with: HOUSEHOLD_HEAD_FAMILY
+      friend: {members: [friend], would_claim_uc: false}
+    households:
+      home: {members: [head, tenant, leaver, friend], country: ENGLAND, local_authority: MERTON, council_tax: 1_800, savings: 0}
+  output:
+    # head 900 - 345.80 - 270.40, tenant 900 - 345.80
+    simulated_council_tax_reduction_benunit: [283.80, 554.20, 0]
+- name: E2 the same, eligibility also entered for the friend
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    <<: *leaver
+    people:
+      <<: *people
+      friend: {<<: *friend, council_tax_reduction_individual_non_dep_deduction_eligible: true}
+  output:
+    simulated_council_tax_reduction_benunit: [283.80, 554.20, 0]
+- name: E3 leaver in the head's family, entry for the other tenant
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    people:
+      head: {age: 42, is_household_head: true, is_claimant_or_partner: true}
+      tenant: {age: 40, is_claimant_or_partner: true}
+      leaver: *one
+    benunits:
+      first: {members: [head, leaver], would_claim_uc: false, would_claim_child_benefit: false, non_dependant_normally_resides_with: OTHER_JOINT_OCCUPIERS}
+      second: {members: [tenant], would_claim_uc: false, liable_for_share_of_household_rent: true}
+    households:
+      home: {members: [head, tenant, leaver], country: ENGLAND, local_authority: MERTON, council_tax: 1_800, savings: 0}
+  output:
+    simulated_council_tax_reduction_benunit: [900, 629.60]
+- name: E4 interests with the spouse not entered, issue 2
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    people:
+      head: {age: 50, is_household_head: true, is_claimant_or_partner: true, council_tax_resident_interest: FREEHOLDER}
+      spouse: {age: 52, is_claimant_or_partner: true, council_tax_resident_interest: RESIDENT_ONLY}
+      child: {age: 25, is_claimant_or_partner: false, employment_income: 30_000, weekly_hours: 37, council_tax_resident_interest: RESIDENT_ONLY}
+      other: {age: 42, is_claimant_or_partner: true, council_tax_resident_interest: FREEHOLDER}
+    benunits:
+      first: {members: [head, spouse, child], would_claim_uc: false}
+      second: {members: [other], would_claim_uc: false}
+    households:
+      home: {members: [head, spouse, child, other], country: ENGLAND, local_authority: MERTON, council_tax: 1_800, savings: 0}
+  output:
+    merton_council_tax_reduction_non_dep_deductions: [230.53, 230.53]
+- name: E5 Newham student family's leaver, no entry, issue 1
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    people:
+      head: {age: 42, is_household_head: true, is_claimant_or_partner: true}
+      tenant: {age: 40, is_claimant_or_partner: true, in_HE: true}
+      leaver: {age: 18, is_claimant_or_partner: false, current_education: NOT_IN_EDUCATION, is_before_child_benefit_terminal_date: true}
+    benunits:
+      first: {members: [head], would_claim_uc: false}
+      second: {members: [tenant, leaver], would_claim_uc: false, liable_for_share_of_household_rent: true, would_claim_child_benefit: false}
+    households:
+      home: {members: [head, tenant, leaver], country: ENGLAND, local_authority: NEWHAM, council_tax: 1_800, savings: 0}
+  output:
+    newham_council_tax_reduction_non_dep_deductions: [0, 0]
+- name: E6 adult who lives only with a rent sharer aged 17
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    people:
+      head: {age: 42, is_household_head: true, is_claimant_or_partner: true}
+      sharer: {age: 17, is_claimant_or_partner: true}
+      friend: {age: 30, is_claimant_or_partner: true}
+    benunits:
+      first: {members: [head], would_claim_uc: false}
+      second: {members: [sharer], would_claim_uc: false, liable_for_share_of_household_rent: true}
+      friend: {members: [friend], would_claim_uc: false, non_dependant_normally_resides_with: OTHER_JOINT_OCCUPIERS}
+    households:
+      home: {members: [head, sharer, friend], country: ENGLAND, local_authority: MERTON, council_tax: 1_800, savings: 0}
+  output:
+    merton_council_tax_reduction_non_dep_deductions: [270.40, 0, 0]
+- name: E7 leaver with Child Benefit claimed
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    people:
+      head: {age: 42, is_household_head: true, is_claimant_or_partner: true}
+      tenant: {age: 40, is_claimant_or_partner: true, in_HE: true}
+      leaver: {age: 18, is_claimant_or_partner: false, current_education: NOT_IN_EDUCATION, is_before_child_benefit_terminal_date: true}
+    benunits:
+      first: {members: [head], would_claim_uc: false}
+      second: {members: [tenant, leaver], would_claim_uc: false, liable_for_share_of_household_rent: true, would_claim_child_benefit: true}
+    households:
+      home: {members: [head, tenant, leaver], country: ENGLAND, local_authority: MERTON, council_tax: 1_800, savings: 0}
+  output:
+    council_tax_reduction: 1_800
