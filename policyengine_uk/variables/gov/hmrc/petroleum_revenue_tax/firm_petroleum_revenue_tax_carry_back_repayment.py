@@ -16,9 +16,11 @@ class firm_petroleum_revenue_tax_carry_back_repayment(Variable):
         "no rule is applied. Leave out interest on the repayment, and any "
         "repayment of corporation tax or supplementary charge, which goes in "
         "firm_ring_fence_decommissioning_carry_back_repayment. The repayment "
-        "raises the firm's profits for corporation tax (Corporation Tax Act "
-        "2010 sections 300 and 301): include it in firm_ring_fence_profits, "
-        "since the model does not add it. Defaults to 0."
+        "is also income for corporation tax in the accounting period in which "
+        "the field loss arose (Corporation Tax Act 2010 section 301), which "
+        "may not be the year it is paid: include it in "
+        "firm_ring_fence_profits for that period, since the model does not "
+        "add it. Defaults to 0."
     )
     definition_period = YEAR
     hidden_input = True
