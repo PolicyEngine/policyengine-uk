@@ -43,7 +43,7 @@ def occupies_dwelling_in_own_claim(person, period):
     young person, whose own rules on absence (HB Regs 2006 reg 7(16)-(17))
     are not modelled."""
     own_family = person("is_claimant_or_partner", period) | person(
-        "is_child_or_qualifying_young_person_for_child_benefit", period
+        "is_child_or_young_person_for_housing_benefit", period
     )
     return own_family | ~lives_elsewhere(person, period)
 
@@ -77,7 +77,7 @@ def housing_benefit_occupiers_total(benunit, period):
     # boarder or lodger is one of the persons who occupy the claimant's
     # dwelling as their home (13D(12)) and counts in the claimant's size
     # criteria, while the carer's own claim leaves them out.
-    placed = person("is_child_or_young_person_placed_with_family", period)
+    placed = person("is_placed_child_or_young_person_for_housing_benefit", period)
 
     # A non-dependant shared by joint tenants counts in each one's size
     # criteria (LHA Guidance Manual para 2.110); one who lives with one joint

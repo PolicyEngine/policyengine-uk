@@ -7,6 +7,26 @@ from policyengine_uk.variables.household.income._householder_rent import (
 )
 
 
+def non_dependant_within_benefit_unit(person, period):
+    """Whether someone would be a non-dependant in their own family's claim if
+    they normally lived in the home."""
+    # UC Regs 2013 Sch 4 para 9(1)(a)-(b) and (2)(a), (b), (c), (g); WRA 2012 s.40.
+    not_a_child = ~person("is_child_for_universal_credit", period)
+    claimant_or_partner = person("is_uc_assessed_claimant", period)
+    qualifying_young_person = person(
+        "is_qualifying_young_person_for_universal_credit", period
+    )
+    # Para 9(2)(c) and (3): the claimant's or partner's foster child.
+    foster_child = person("is_lha_foster_child", period)
+    return (
+        not_a_child
+        & ~claimant_or_partner
+        & ~qualifying_young_person
+        & ~uc_commercial_payer(person, period)
+        & ~foster_child
+    )
+
+
 class is_benefit_unit_non_dependant_for_universal_credit(Variable):
     value_type = bool
     entity = Person
@@ -28,9 +48,9 @@ class is_benefit_unit_non_dependant_for_universal_credit(Variable):
         "para 9(2)(g). A child, under 16, is always one or the other. A "
         "foster child of the claimant or partner, aged 16 or 17 "
         "(is_lha_foster_child), is not a non-dependant of their foster "
-        "parent (para 9(2)(c) and (3)); the claim that counts the "
-        "household's non-dependants can count them (see "
-        "LHA_allowed_bedrooms). A person liable for the household rent or "
+        "parent (para 9(2)(c) and (3)); another renter's claim can count "
+        "them (uc_non_dependant_claim). A person liable for the household "
+        "rent or "
         "for commercial payments to the householder is excluded under "
         "para 9(2)(d), whoever heads the household. Where the renter claims as a "
         "single person under reg 3(3) (uc_is_ineligible_partner), "
@@ -51,19 +71,7 @@ class is_benefit_unit_non_dependant_for_universal_credit(Variable):
     )
 
     def formula(person, period, parameters):
-        # UC Regs 2013 Sch 4 para 9(1)(a)-(b) and (2)(a), (b), (c), (g); WRA 2012 s.40.
-        not_a_child = ~person("is_child_for_universal_credit", period)
-        claimant_or_partner = person("is_uc_assessed_claimant", period)
-        qualifying_young_person = person(
-            "is_qualifying_young_person_for_universal_credit", period
-        )
-        # Para 9(2)(c) and (3): the claimant's or partner's foster child.
-        foster_child = person("is_lha_foster_child", period)
-        return (
-            not_a_child
-            & ~claimant_or_partner
-            & ~qualifying_young_person
-            & ~uc_commercial_payer(person, period)
-            & ~foster_child
-            & ~lives_elsewhere(person, period)
+        # Paras 9(2) and 11(6): someone who has left the home is not one.
+        return non_dependant_within_benefit_unit(person, period) & ~lives_elsewhere(
+            person, period
         )
