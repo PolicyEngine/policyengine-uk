@@ -284,3 +284,30 @@ def test_extra_pay_does_not_turn_an_adult_son_into_a_partner():
         total = simulate([[[mother, son, kid]]])
         assert total(TOP_UP) == pytest.approx([YEAR], abs=0.01)
         assert total(HOURS) == pytest.approx([THREE_TERMS], abs=0.01)
+
+
+def test_foster_and_own_child_share_the_critical_worker_limit():
+    cases = [
+        (95_000, 0, THREE_TERMS),
+        (99_999.99, 0, THREE_TERMS),
+        (100_000, 0, THREE_TERMS),
+        (100_000.01, 0.01, TWO_TERMS),
+        (110_000, 4_999.99, 0),
+        (110_000, 5_000, 0),
+        (110_000, 5_000.01, TWO_TERMS),
+        (110_000, 15_000, TWO_TERMS),
+        (149_999.99, 50_000, TWO_TERMS),
+        (150_000, 50_000, TWO_TERMS),
+        (150_000.01, 50_000, 0),
+    ]
+    foster = child(
+        is_looked_after_by_local_authority=True,
+        foster_child_work_agreed_for_free_hours=True,
+    )
+    total = simulate(
+        [
+            [[adult(pay, extra, is_foster_parent=True), child(), foster]]
+            for pay, extra, _ in cases
+        ]
+    )
+    assert total(HOURS) == pytest.approx([2 * hours for _, _, hours in cases], abs=0.01)

@@ -81,7 +81,7 @@ _INCOME_TOTALS = {
 _PROJECTED_EMPLOYER_COST = "salary_sacrifice_broad_base_haircut"
 
 
-class _FosterIncome:
+class _ChildcareIncome:
     """Read the monetary parts of ITA 2007 ss.23 and 58 in whole pence.
 
     Use the ordinary person for all other calculations. The selected tax
@@ -102,7 +102,7 @@ class _FosterIncome:
     def __call__(self, name, period, options=None):
         return self.pence(name, period) / 100
 
-    def stored(self, name, value):
+    def stored(self, name, period, value):
         highest, lowest = _stored_pence(value), _lowest_stored_pence(value)
         if np.any(lowest < highest):
             self.open_pennies.add(name)
@@ -117,7 +117,7 @@ class _FosterIncome:
             or variable.is_neutralized
             or is_supplied_input(self.person, name, period, value)
         ):
-            return self.stored(name, value)
+            return self.stored(name, period, value)
         if name == "net_income":
             # Ignore the reverse calculation from a different family's
             # supplied ANI when reconstructing default zero rows (#3350).
@@ -137,7 +137,7 @@ class _FosterIncome:
             )
         formula = variable.get_formula(period)
         if formula is None:
-            return self.stored(name, value)
+            return self.stored(name, period, value)
         return whole_pence(formula(self, period, self.parameters))
 
 
@@ -163,12 +163,12 @@ def foster_income_pence(person, period, parameters):
         income = _stored_pence(person("adjusted_net_income", period))
         return income, income
     has_supplied = supplied is not None
-    amounts = _FosterIncome(person, parameters)
+    amounts = _ChildcareIncome(person, parameters)
     counted = _expected_income_pence(amounts, period, has_supplied)
     lowest, highest = counted, counted
     for name in sorted(amounts.open_pennies):
         # A lower penny of pay lowers the income, and one of a relief raises it.
-        lower = _FosterIncome(person, parameters, lowest=name)
+        lower = _ChildcareIncome(person, parameters, lowest=name)
         change = _expected_income_pence(lower, period, has_supplied) - counted
         lowest = lowest + np.minimum(0, change)
         highest = highest + np.maximum(0, change)
@@ -188,79 +188,35 @@ LEGACY_CHILDCARE_INPUTS = (
 )
 
 
-def critical_worker_income(person, period, parameters):
-    """Adjusted net income and the part earned through extra work, in pence."""
+class _CriticalWorkerIncome(_ChildcareIncome):
+    """Use the entered penny where float32 could represent two amounts."""
 
-    def pence(name):
-        held = person(name, period)
+    def stored(self, name, period, held):
+        person = self.person
         amount = whole_pence(held)
         pennies = getattr(person.simulation, "_childcare_pennies", {})
         entries = pennies.get((name, period))
-        # Simulation moves pay entered in a situation to the pre-response
-        # input. Recover its pennies only while the computed pay still agrees.
-        source = name
-        if (
-            pennies
-            and name == "employment_income"
-            and not is_supplied_input(person, name, period, held)
-        ):
-            source = "employment_income_before_lsr"
-            entries = entries or pennies.get((source, period))
-        if entries and is_supplied_input(
-            person, source, period, person(source, period)
-        ):
+        # Pay entered in a situation moves to the pre-response input.
+        if name == "employment_income_before_lsr":
+            entries = entries or pennies.get(("employment_income", period))
+        if entries and is_supplied_input(person, name, period, held):
             for row, value in entries.items():
                 if held[row] == np.float32(value):
                     amount[row] = round(value * 100)
         return amount
 
-    extra = pence("coronavirus_critical_worker_extra_income")
+
+def critical_worker_income(person, period, parameters):
+    """Adjusted net income and extra earnings in whole pence."""
+    amounts = _CriticalWorkerIncome(person, parameters)
+    extra = amounts.pence("coronavirus_critical_worker_extra_income", period)
     if period.start.year != 2020 or not (extra > 0).any():
         return np.zeros_like(extra), np.zeros_like(extra)
-
-    pay = pence("employment_income")
-    earnings = np.maximum(pay, 0) + np.maximum(pence("self_employment_income"), 0)
+    earnings = np.maximum(amounts.pence("employment_income", period), 0) + np.maximum(
+        amounts.pence("self_employment_income", period), 0
+    )
     extra = np.where((extra > 0) & (earnings >= extra), extra, 0)
-
-    def supplied(name):
-        return is_supplied_input(person, name, period, person(name, period))
-
-    # Follow ITA 2007 ss 23 and 58, respecting supplied intermediate totals.
-    if supplied("adjusted_net_income"):
-        return pence("adjusted_net_income"), extra
-    if supplied("net_income"):
-        net = pence("net_income")
-    else:
-        before_loss = "net_income_before_trade_loss_relief"
-        if supplied(before_loss):
-            gross = pence(before_loss)
-        else:
-            components = parameters(
-                period
-            ).gov.hmrc.income_tax.adjusted_net_income_components
-            gross = sum(pence(name) for name in components)
-            if "taxable_pension_income" in components and not supplied(
-                "taxable_pension_income"
-            ):
-                gross += pence("private_pension_income") - pence(
-                    "taxable_pension_income"
-                )
-            # Preserve pennies from pay before taxable earnings are stored.
-            if "taxable_employment_income" in components and not supplied(
-                "taxable_employment_income"
-            ):
-                taxable = np.maximum(
-                    0,
-                    pay
-                    + pence("employment_benefits")
-                    + pence("benefits_in_kind")
-                    - pence("employment_deductions"),
-                )
-                gross += taxable - pence("taxable_employment_income")
-        net = np.maximum(0, gross - pence("trade_loss_relief_against_general_income"))
-    return net - pence("gift_aid_grossed_up") - pence(
-        "pension_contributions_relief"
-    ), extra
+    return amounts.pence("adjusted_net_income", period), extra
 
 
 def uses_legacy_childcare_inputs(person, period) -> bool:
