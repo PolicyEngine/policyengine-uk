@@ -12,6 +12,9 @@ from policyengine_uk.utils.single_precision import exact_pence
 from policyengine_uk.variables.gov.dwp.housing_benefit.non_dep_deduction._non_dependants import (
     universal_credit_award,
 )
+from policyengine_uk.variables.gov.local_authorities.council_tax_reduction._suspended_floor import (
+    add_suspended_floor_months,
+)
 from policyengine_uk.variables.gov.local_authorities.council_tax_reduction.config import (
     is_england_pensioner_scheme,
     is_newham_working_age,
@@ -316,6 +319,15 @@ class simulated_council_tax_reduction_benunit(Variable):
             * would_claim
             * capital_eligible
             * preliminary_award
+        )
+        national_ctr = add_suspended_floor_months(
+            benunit,
+            period,
+            parameters,
+            national_ctr,
+            liability * max_support - non_dep_deductions,
+            withdrawal_rate,
+            wales,
         )
         local_ctr = add(benunit, period, LOCAL_COUNCIL_TAX_REDUCTION_VARIABLES)
         award = national_ctr + local_ctr

@@ -67,9 +67,11 @@ requests without credentials. So CI already catches *unintended* impact
 changes before they reach main. But the test itself is only pass or fail.
 The `Aggregate impact` workflow
 (`.github/workflows/aggregate-impact.yaml`) also costs these reforms on
-each pull request's base and head for 2025-26 to 2031-32 and posts the
-comparison as a pull request comment, but nothing keeps those results
-once the pull request is done. When a change is intended, someone reruns
+the base and head of each pull request from this repository that
+changes the package or its dependencies, for
+2025-26 to 2031-32, and posts the comparison as a pull request comment,
+but the run keeps its results for only 30 days. When a
+change is intended, someone reruns
 [`update_reform_impacts.py`](https://github.com/PolicyEngine/policyengine-uk/blob/main/policyengine_uk/tests/microsimulation/update_reform_impacts.py),
 which overwrites `expected_impact`. The earlier values survive only
 because each fixture also keeps a `receipts` list: the script does not

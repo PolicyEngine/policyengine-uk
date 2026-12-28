@@ -379,9 +379,9 @@ def rate_leaves(parameters):
     scale=st.floats(min_value=0.1, max_value=10, allow_nan=False),
 )
 def test_a_duty_rate_reform_moves_receipts_by_the_rate_alone(factor, year, scale):
-    """Scaling every alcohol and tobacco duty rate in a year from 2027-28,
-    when the current-law rates hold flat, leaves every projected quantity as
-    it was and multiplies each duty by the factor: each duty scales linearly
+    """Scaling every alcohol and tobacco duty rate in a year from 2027-28, on
+    each side of the 1 February when alcohol's change, leaves every projected
+    quantity as it was and multiplies each duty by the factor: each duty scales linearly
     with its rates, and the dataset projection reads no rate."""
     parameters = current_law()
     inputs = {
@@ -389,7 +389,13 @@ def test_a_duty_rate_reform_moves_receipts_by_the_rate_alone(factor, year, scale
         for name, value in SMOKER_AND_DRINKER.items()
     }
     changes = {
-        name: {str(year): parameters.get_child(name)(f"{year}-06-01") * factor}
+        name: {
+            f"{start}.{stop}": parameters.get_child(name)(start) * factor
+            for start, stop in (
+                (f"{year}-04-06", f"{year + 1}-01-31"),
+                (f"{year + 1}-02-01", f"{year + 1}-04-05"),
+            )
+        }
         for name in rate_leaves(parameters)
     }
     scenario = Scenario(parameter_changes=changes)

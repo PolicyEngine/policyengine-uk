@@ -1,0 +1,15 @@
+description: Benefits that qualified for Northern Ireland's Energy Payment of March 2022.
+values:
+  2015-01-01:
+    - esa_income
+    - income_support
+    - jsa_income
+    - pension_credit
+    - universal_credit
+metadata:
+  label: Northern Ireland Energy Payment qualifying benefits
+  unit: list
+  period: year
+  reference:
+    - title: The Energy Payment Support Scheme Regulations (Northern Ireland) 2022, Schedule paragraph 2(1)
+      href: https://www.legislation.gov.uk/nisr/2022/28/schedule/made

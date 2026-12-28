@@ -183,6 +183,40 @@ calculations retain them too. To undo an override, call
 variable's formula or default runs again. A reset alone no longer undoes an
 input supplied after construction.
 
+`UKSingleYearDataset.from_simulation(simulation, year)` exports the inputs set
+for that year after the build, in columns after the ones the simulation was
+built with. An input that was deleted again, or that belongs to a variable a
+reform neutralized, adds no column.
+
+The dataset holds one value for each input, for one year. So the results after a
+reload can differ from the original simulation's in these cases:
+
+- **An input set after the build only for an earlier year, or by month.** The
+  export leaves it out and an `InputLeftOutWarning` names it. The simulation may
+  carry the value into the exported year, but many formulas ask whether an input
+  was set for that year itself. A trading loss set for 2025 is not a new loss for
+  Class 4 in 2026, for example. If the input applies in the exported year, set it
+  for that year before you export.
+- **Results that build on earlier years.** Class 4 losses brought forward, PIP
+  points and evidence of earlier study read earlier years' inputs. The warning
+  names those set after the build, even if the exported year has its own.
+- **Rules that read the data year.** A simulation built from the export takes the
+  exported year as its data year. The model reads the State Pension report for
+  the data year. So a report set for a later year does not change the original
+  simulation's pension, but a dataset exported for that year uses it.
+- **Totals that the build moves.** The build treats `employment_income`,
+  `capital_gains`, `employee_pension_contributions` and `bus_fare_spending` as
+  amounts before the model's adjustments. A total set after the build is final in
+  the original simulation, but a reload adjusts it, as it would a total supplied
+  at the build. From 2029, when the salary sacrifice cap starts, this lowers
+  employment income slightly.
+- **Later years.** A simulation built from the export projects its columns to
+  later years, as it does for any dataset. A Child Benefit amount set for 2025
+  alone also applies from 2026, where the original runs the formula.
+
+`to_input_dataframe` exports each input for the period it was set for, months
+included.
+
 Every top-level `Simulation.set_input` on a built simulation queues
 dependent-cache cleanup before its next outermost read. This includes simulations with no modifier: a
 caller can read Child Benefit, add an amount and then obtain fresh income and
@@ -477,12 +511,12 @@ Some parameters hold one value per calendar year, dated 1 January, and are read 
 
 Processing also builds some parameters from others: the triple lock rate (`gov.economic_assumptions.yoy_growth.triple_lock`), the lagged and private pension series, the September CPI uprating rate and the indices. A change to one is written as soon as it is built, so everything built from it follows. `{"gov.economic_assumptions.yoy_growth.triple_lock": {"2028": 0.05}}` uprates the State Pension by 5% in April 2028, exactly as `gov.dwp.state_pension.triple_lock.outturn` set for that April does. A change to an index uprates whatever is uprated by it. The deprecated `gov.simulation.labor_supply_responses` paths change the `labour_supply_responses` parameters they copy.
 
-A dataset's later years are projected from its first by the economic assumptions as the simulation is built. Dated changes that change what that projection reads (a growth rate, say, through `parameter_changes`, `"start.stop"` or bare-year keys, or a 1 January key on a calendar-year series) are written before the data is built, so incomes, rents and council tax follow them, as with `applied_before_data_load=True`. Other dated changes come just after the data is built, before the steps that read parameters while the simulation is built: the Universal Credit rebalancing awards and the structural reforms that parameters switch on. Other single-day keys and a scenario's own simulation modifier run after those steps, as they always have, and leave the data as built. Datasets loaded from `hf://` or `gs://` are cached once projected, under current law only: a simulation whose projection inputs differ builds its own, so a scenario never reaches its baseline or a later simulation. A sum with a part applied before data load applies all its parameter changes before the data is built (see "Combining scenarios" above).
+A dataset's later years are projected from its first by the economic assumptions as the simulation is built. Dated changes that change what that projection reads (a growth rate, say, through `parameter_changes`, `"start.stop"` or bare-year keys, or a 1 January key on a calendar-year series) are written before the data is built, so incomes, rents and council tax follow them, as with `applied_before_data_load=True`. Other dated changes come just after the data is built, before the steps that read parameters while the simulation is built: the Universal Credit rebalancing, which stores who is a new claimant, and the structural reforms that parameters switch on. Other single-day keys and a scenario's own simulation modifier run after those steps, as they always have, and leave the data as built. Datasets loaded from `hf://` or `gs://` are cached once projected, under current law only: a simulation whose projection inputs differ builds its own, so a scenario never reaches its baseline or a later simulation. A sum with a part applied before data load applies all its parameter changes before the data is built (see "Combining scenarios" above).
 
 All of this applies when the scenario or reform is passed to `Simulation(...)`. `Scenario.apply(simulation)` on a simulation that is already built edits its annualised values instead, as it always has. It does not read period keys in `parameter_changes`, which raise an error there. For a scenario from `Scenario.from_reform`, a `"2027-04-06.2028-04-05"` key overrides those dates of the fiscal-year values, so it does not set fiscal year 2027, and the model logs a warning saying so. Pass the scenario when constructing the simulation for dated measures.
 The modifier returned by `Scenario.from_reform` behaves the same way on a built simulation for changes that are no longer effective, and raises if an external override key contains no 1 January annual value.
 
-During construction, the already-written statutory changes of an original dated reform keep the constructor's reading while their parameter paths remain untouched by foreign writes or direct parameter edits. This includes a value-equal reform called by a wrapper or a deep-copied scenario. The original modifiers still apply their single-day leftovers in order. If a user modifier edits those statutory paths and then requests the same reform, that request instead overrides the built, annualised values. An external composite replays its complete requested sequence; its children cannot skip a write merely because they equal an original constructor reform. Edits before data load remain foreign when a later modifier runs after data load. This boundary concerns parameter writes, not the different award values that Universal Credit rebalancing intentionally stores.
+During construction, the already-written statutory changes of an original dated reform keep the constructor's reading while their parameter paths remain untouched by foreign writes or direct parameter edits. This includes a value-equal reform called by a wrapper or a deep-copied scenario. The original modifiers still apply their single-day leftovers in order. If a user modifier edits those statutory paths and then requests the same reform, that request instead overrides the built, annualised values. An external composite replays its complete requested sequence; its children cannot skip a write merely because they equal an original constructor reform. Edits before data load remain foreign when a later modifier runs after data load. This boundary concerns parameter writes, not who the Universal Credit rebalancing stores as a new claimant.
 
 A pure statutory or pure legacy reform can be a no-op on a copy, clone or branch only when its complete write sequence matches the latest recorded writes on its paths, the other log has no writes on those paths, and its values remain current. Mixed statutory and legacy composites on a built simulation always replay in their requested order; this can append duplicate override-log entries and change the copy's original construction reading. For example, a dict with a basic-rate window `"2026-06-01.2027-03-31": 0.31` and a VAT single-day key `"2027-01-01": 0.25` gives the 2027 basic rate its unchanged 20% construction value. Replaying its modifier on a clone overrides 1 January 2027 with 31%; the original simulation stays unchanged. Relative `Reform` classes and custom modifiers still run when called on a copy; a modifier that multiplies a parameter by 1.1 applies that multiplication to the copy's current value. When changing policy parameters on a branch, request `get_branch("policy", clone_system=True)`; the default branch shares its tax-benefit system with its parent.
 

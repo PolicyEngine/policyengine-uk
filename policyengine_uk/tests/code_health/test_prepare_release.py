@@ -548,16 +548,37 @@ def test_a_release_waits_while_the_queue_tests_a_group(released, tmp_path, capsy
     assert run(clone(remote, tmp_path / "now"))["pushed"] == "true"
 
 
-def test_a_group_made_during_the_run_holds_the_push(released, tmp_path):
+def test_two_runs_that_make_the_same_commit_release_it_once(
+    remote, tmp_path, monkeypatch
+):
+    # Two runs in the same second make the same commit, byte for byte. Git
+    # accepts the second push, because main is already at that commit.
+    for name in ("GIT_AUTHOR_DATE", "GIT_COMMITTER_DATE"):
+        monkeypatch.setenv(name, "2026-12-24T00:00:00Z")
+    asked, automatic = (clone(remote, tmp_path / name) for name in ("asked", "auto"))
+    results = []
+
+    second = run(automatic, before_push=lambda: results.append(run(asked)))
+
+    assert results == [second] and second["pushed"] == "true"
+    assert git(remote, "rev-parse", "main") == second["sha"]
+    assert git(remote, "rev-parse", "main~1") == second["base"]
+    assert git(remote, "show", "main:CHANGELOG.md").count("Fixed one.") == 1
+
+
+def test_a_group_made_during_the_run_holds_the_push(released, tmp_path, monkeypatch):
     remote, work, at = released
     tip = git(remote, "rev-parse", "main")
     late = {"before_push": lambda: queue_a_group(work), "hold_hours": 6}
     held = run(clone(remote, tmp_path / "held"), now=lambda: at + 60, **late)
     assert (held["committed"], held["pushed"], held["sha"]) == ("false", "false", tip)
     assert git(remote, "rev-parse", "main") == tip
-    # The age is the last released version's, not this run's own commit's.
+    # The age is the last released version's, not this run's own commit's,
+    # which is made a minute later here.
+    monkeypatch.setenv("GIT_COMMITTER_DATE", f"{at + 60} +0000")
     old = run(clone(remote, tmp_path / "old"), now=lambda: at + 6 * 3600, **late)
-    assert old["pushed"] == "true"
+    assert (old["pushed"], old["version"]) == ("true", "1.2.5")
+    assert old["sha"] == git(remote, "rev-parse", "main")
 
 
 def test_a_release_waits_no_longer_than_the_limit(released, tmp_path):

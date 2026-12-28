@@ -28,7 +28,11 @@ the formulas in `policyengine_uk/variables/gov/dwp/`.
 WTC was paid to working-age adults whose hours and income met the
 eligibility test. PolicyEngine computes it via `wtc_entitlement`, which
 is the **maximum WTC amount** minus the shared `tax_credits_reduction`
-from the means test, gated by the `would_claim_WTC` take-up input.
+from the means test, gated by `would_claim_WTC` and by a reported award
+(`is_WTC_eligible` needs a positive `working_tax_credit_reported`). A
+Universal Credit claim ends the award, unless every claimant has reached
+the Pension Credit qualifying age. `would_claim_uc` defaults to true, so
+set it to false in a hand-entered household on tax credits.
 
 ### Elements (`gov.dwp.tax_credits.working_tax_credit.elements`)
 
@@ -37,7 +41,7 @@ from the means test, gated by the `would_claim_WTC` take-up input.
 | Basic | `basic.yaml` | Flat amount everyone meeting the hours test gets |
 | Couple | `couple.yaml` | Couple addition |
 | Lone parent | `lone_parent.yaml` | Lone-parent addition |
-| 30-hour | `worker.yaml` | Awarded when total hours hit the higher band |
+| 30-hour | `worker.yaml` | Awarded when one claimant works 30 hours, or a couple with children work 30 hours together and one works at least 16 |
 | Disabled worker | `disabled.yaml` | |
 | Severely disabled worker | `severely_disabled.yaml` | |
 | Childcare cap | `childcare_1.yaml`, `childcare_2.yaml`, `childcare_coverage.yaml` | 70% of approved childcare costs up to the weekly cap (one or two-plus children) |
@@ -60,18 +64,36 @@ child or other dependant do not count towards that total. The `min_age` and
 Native annual formula selection retains the earlier formula for a year whose
 start precedes 6 April 2012; this change does not certify all earlier rules.
 
-`is_disabled_for_benefits` remains a generic proxy for the statutory disabled
-worker conditions. For parents, the model also retains its existing proxy
-for an exception based on the other partner's disability. These flags do not
-encode all regulation 9 or regulation 13 tests, incapacity, hospital or prison
-status, carer's allowances, or the expected four-week and paid-work conditions.
+From 2015, a positive PIP, DLA, Attendance Allowance or Armed Forces
+Independence Payment counts towards the worker’s own 16-hour route and
+disability element. Scottish Adult and Child Disability Payments count from
+9 December 2021 (first annual model year 2022). Enter the award on the worker
+who receives it. Multiple awards give one disability element per worker.
+
+[Regulation 9](https://www.legislation.gov.uk/uksi/2002/2005/regulation/9)
+requires both a qualifying case and a disability that puts the person at a
+disadvantage in getting a job. An award alone does not establish that fact.
+The model assumes `meets_wtc_schedule_1` is true. Set it to false for a
+worker who fails that test. Setting it to true alone cannot qualify a worker.
+`is_disabled_for_benefits` remains a proxy for a qualifying case, including
+where the model lacks the award or history needed to assess it. The model
+uses annual awards and does not match award dates to weeks worked.
+
+Parents need only one partner’s 16 hours where the other is
+incapacitated, in hospital, in prison or a carer (regulation 4(1)).
+`meets_wtc_childcare_partner_exception` reads the other partner's disability,
+incapacity and carer awards; enter it directly for a stay in hospital or
+prison. These inputs do not encode all regulation 9 or regulation 13 tests, or
+the expected four-week and paid-work conditions.
 The reported-award, migration, take-up and scheme-closure rules remain separate.
 
 ## Child Tax Credit (CTC)
 
 CTC supported families with children regardless of whether anyone in the
 benunit worked. PolicyEngine computes it via `ctc_entitlement`, gated by
-`would_claim_CTC`.
+`would_claim_CTC` and by a reported award (`is_CTC_eligible` needs a
+positive `child_tax_credit_reported`). A Universal Credit claim ends the
+award.
 
 ### Elements (`gov.dwp.tax_credits.child_tax_credit.elements`)
 
@@ -96,7 +118,7 @@ looked-after-child and own-right-benefit approximations.
 `CTC_family_element` applies this condition separately from the individual
 child element's two-child limit. Its activation and cutoff parameters live
 under `child_tax_credit/eligibility/`; reforming them does not change the
-individual-element cutoff. The existing flat £545 amount is unchanged.
+individual-element cutoff. The annual rate stays £545.
 In 2015-16 and 2016-17, before the condition applies, the family element is
 the flat amount. The activation parameter is false from 6 April 2003, when
 CTC began; its 2015-01-01 entry anchors model coverage. Annual parameters
@@ -109,8 +131,7 @@ annual age and months-since-birthday fallback; `birth_year` is not a
 replacement. Those conventions are not exact birth-date observations.
 Explicit family-element and final-amount inputs retain the ordinary model
 override contract and are not evidence of legal entitlement. Continuing
-claims, income tests, minimum awards, other elements and 2025 closure are
-unchanged; this update does not audit daily statutory award rounding.
+claim conditions and the April 2025 closure date are unchanged.
 
 For 2003 to 2014 the family element is averaged over the fiscal year from
 the first qualifying birth, with the baby rate to 5 April 2011. The other
@@ -123,10 +144,12 @@ Since April 2017 the child element has been restricted to the first two
 qualifying children. The `child_count` parameter under
 `child_tax_credit/limit/` encodes this, and `born_before` (6 April 2017,
 Tax Credits Act 2002 s.9(3A)) sets which children it applies to: those
-born before it are exempt, compared on `date_of_birth`. A few specific
-exceptions (non-consensual conception, multiple births, kinship care)
-also apply in law but are not modelled; `gov/contrib/two_child_limit/`
-holds reform options such as an age-based exemption.
+born before it are exempt, compared on `date_of_birth`. The exceptions
+(multiple births, adoption, non-parental caring arrangements,
+non-consensual conception and continuation) apply through person inputs
+such as `child_limit_multiple_birth_exception`, which default to false.
+`gov/contrib/two_child_limit/` holds reform options such as an age-based
+exemption.
 
 ### Qualifying child tests
 
@@ -136,22 +159,93 @@ conditions. These tests are exposed as a family of `*_for_child_tax_credit`
 variables (`is_child_for_child_tax_credit`,
 `meets_qualifying_young_person_*_for_child_tax_credit`).
 
+## Rounding by the day, the week and the penny
+
+The parameters hold the annual rates in the regulations. From 2015-16 the
+model works out a whole year's award as
+[SI 2002/2008 regulations 7 to 9](https://www.legislation.gov.uk/uksi/2002/2008/regulation/7)
+do:
+
+- Each element's annual rate is divided by the 365 or 366 days in the tax
+  year, rounded up to the penny and multiplied by the days. In 2024-25 the
+  £3,455 child element is £9.47 a day, or £3,456.55.
+- The model divides annual childcare charges by 52 and rounds the total up
+  to a whole pound a week. Enter charges on each child who incurs them.
+  A total on the claimant alone uses the one-child cap even with two children.
+  In 2024-25, £20,800 on the claimant gives £6,387.50. Entering £10,400
+  on each of two eligible children gives £10,950.73.
+  The year's costs are limited to a seventh of the weekly limit, rounded up to the
+  penny, for each day. 70% of the lower is rounded up to the penny.
+- The model sums claimant income components in double precision before
+  rounding income and the reduction down to the penny.
+
+The model treats the whole tax year as one period, so an award that starts or
+changes during the year is not rounded period by period.
+
+Crossing the £26 minimum can bring Scottish Child Payment. The model also stops
+Tax-Free Childcare once there is an award. By law a new award doesn't end it: a
+valid declaration of eligibility for Tax-Free Childcare ends the tax credit award
+([Childcare Payments Act 2014 section 30](https://www.legislation.gov.uk/ukpga/2014/28/section/30/2017-04-21)).
+More tax credits can increase the benefit cap reduction.
+For eligible Northern Ireland families, the supplementary payment replaces
+the Housing Benefit lost to the cap.
+
 ## Shared means test
 
-WTC and CTC share a single income test in
-`gov.dwp.tax_credits.means_test`:
+WTC tapers first above the lower threshold. The model uses £7,955 for
+2024-25 under [regulation 7 as corrected](https://www.legislation.gov.uk/uksi/2002/2008/regulation/7/2024-04-16)
+by [SI 2024/510](https://www.legislation.gov.uk/uksi/2024/510/made).
+CTC tapers above the higher of its own threshold and the first income
+that exhausts WTC before the minimum-payment test.
 
-```python
-threshold = ctc_only ? income_threshold_CTC_only : income_threshold
-overage = max(0, tax_credits_applicable_income - threshold)
-reduction = overage * income_reduction_rate
-```
-
-`tax_credits_applicable_income` is the benunit's total income net of
-specific disregards (pension contributions, certain benefits). The
-non-earned disregard for unearned income is the
+`tax_credits_applicable_income` is the claimant's and partner's income,
+without the benefits the rules disregard and after their gross member pension
+contributions and grossed-up Gift Aid
+([SI 2002/2006 regulation 3(7)](https://www.legislation.gov.uk/uksi/2002/2006/regulation/3)).
+Last year's income changes it where it is entered (see below). It is zero while
+they receive Income Support, income-based JSA, income-related ESA or Pension
+Credit. The disregard for pension, investment and property income is the
 `means_test/non_earned_disregard.yaml` parameter. Awards below
-`min_benefit` (a £26-ish floor) are paid as zero.
+`min_benefit` (£26 for the combined award) are paid as zero.
+
+The income includes statutory sick pay in full, and statutory maternity and
+paternity pay above £100 for each week it was paid
+([SI 2002/2006 regulation 4(1)(g) and (h)](https://www.legislation.gov.uk/uksi/2002/2006/regulation/4)).
+For pay calculated from employment and leave facts, the model uses the
+weeks it paid in that tax year. For pay entered as an amount, enter the
+weeks as `statutory_maternity_pay_weeks` and
+`statutory_paternity_pay_weeks`. Without them the model assumes that every
+week was paid at the flat rate, up to 39 weeks and 2 weeks. Weeks carry to
+later years, as the pay does: when you enter pay for a later year, enter its
+weeks too, or -1 to have them estimated.
+
+### Previous year's income
+
+`tax_credits_current_year_income` is this year's income after the claimants'
+grossed-up Gift Aid and gross member pension contributions (including relief
+at source), whether or not last year's income is entered. Enter the donation as
+`gift_aid`. For example, £160 at a basic rate of 20% reduces the income by £200.
+Enter last year's income after both deductions for that year. If you supply
+`tax_credits_current_year_income` directly, enter it after both deductions
+too. The model uses that amount as entered.
+
+The test compares the income of the tax year with that of the year before it
+([Tax Credits Act 2002 section 7(3)](https://www.legislation.gov.uk/ukpga/2002/21/section/7)).
+Enter the claimants' income for the previous year, worked out by the same
+rules, as `tax_credits_previous_year_income`. `tax_credits_relevant_income` is
+then:
+
+| This year's income | Income used |
+|--------------------|-------------|
+| Higher by up to the rise disregard, or lower by up to the fall disregard | Previous year's |
+| Higher by more | This year's less the rise disregard |
+| Lower by more | This year's plus the fall disregard |
+
+`means_test/income_rise_disregard.yaml` is £5,000 in 2015-16 and £2,500 from
+2016-17. `means_test/income_fall_disregard.yaml` is £2,500
+([SI 2002/2008 regulation 5](https://www.legislation.gov.uk/uksi/2002/2008/regulation/5)).
+Without an entry the model uses this year's income alone. An entry applies to
+the year it is made for and does not carry to later years.
 
 ## One-off Covid-19 support payment
 
@@ -212,9 +306,10 @@ finalised on 5 April 2025.
 
 The reported variables (`working_tax_credit_reported`,
 `child_tax_credit_reported`) remain available for historical analysis,
-and the take-up flags (`would_claim_WTC`, `would_claim_CTC`) continue to
-be populated stochastically when the dataset is built so historical
-years still match published caseload aggregates.
+and the take-up flags (`would_claim_WTC`, `would_claim_CTC`) follow
+reported receipt in simulations built from data. In a hand-entered
+household they are also true if it reports none of the seven means-tested
+benefits (`claims_all_entitled_benefits`).
 
 ## References
 

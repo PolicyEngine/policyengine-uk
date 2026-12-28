@@ -8,10 +8,25 @@ values:
   2024-04-01: 169.5
   2025-04-01: 174.5
   2026-04-01: 180
+  # A forecast: no fee for 2027-28 was published by 24 December 2026.
+  # Replace it when the regulations for April 2027 are made.
+  2027-04-01:
+    value: 185.5
+    metadata:
+      note: Forecast. £180 raised by CPI growth in 2026 (3.11%) is £185.60, or £185.50 to the nearest 50p. The government raises the fee by average CPI over the twelve months to September, and the model has CPI by calendar year.
+      reference:
+        - title: Cost of TV licence fee set for 2026/27 (the fee "will also rise in line with CPI inflation in April 2027")
+          href: https://www.gov.uk/government/news/cost-of-tv-licence-fee-set-for-202627
+        - title: OBR EFO October 2026 (CPI forecast)
+          href: https://obr.uk/efo/economic-and-fiscal-outlook-october-2026/
 metadata:
   unit: currency-GBP
   period: year
   label: TV Licence fee
+  # The settlement ends on 31 March 2028 and nothing says what follows, so the
+  # model holds the last fee.
   reference:
     - title: The Communications (Television Licensing) Regulations 2004 sch. 1
       href: https://www.legislation.gov.uk/uksi/2004/692/schedule/1
+    - title: TV licence fee frozen for two years (settlement to 31 March 2028)
+      href: https://www.gov.uk/government/news/tv-licence-fee-frozen-for-two-years
