@@ -630,6 +630,7 @@ def _working_age_situation(country="ENGLAND", year=YEAR):
             "benunit": {
                 "members": list(people),
                 "would_claim_uc": {year: False},
+                "would_claim_uc_at_legacy_closure": {year: False},
                 "housing_benefit_claimant_has_limited_capability_for_work": {
                     year: True
                 },
