@@ -134,6 +134,7 @@ def deductions_and_awards(sim, year):
         ("POST_SECONDARY", False, 38),
         ("TERTIARY", True, 78),
         ("NOT_IN_EDUCATION", None, 38),
+        ("NOT_IN_EDUCATION", True, 38),
         ("TERTIARY", None, 78),
     ],
 )
@@ -736,6 +737,30 @@ PARAGRAPH_14 = {
         ],
         20.40,
         167.60,
+    ),
+    # Training outside a school, college or university is no course of study
+    "7c trainee of 18 who isn't in education, with wages": (
+        [
+            claimant(),
+            family(
+                {
+                    **LEFT_SCHOOL,
+                    "age": 18,
+                    "is_in_full_time_education": True,
+                    **WITH_WAGES,
+                }
+            ),
+        ],
+        64.35,
+        123.65,
+    ),
+    "7c full-time course of 18 with no level entered": (
+        [
+            claimant(),
+            family({"age": 18, "is_in_full_time_education": True, **WITH_WAGES}),
+        ],
+        0,
+        188,
     ),
     "7c apprentice of 18 entered as at college": (
         [

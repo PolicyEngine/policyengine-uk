@@ -11,7 +11,7 @@ Where nothing points to one, the general rule applies.
 
 from policyengine_uk.model_api import *
 from policyengine_uk.utils.single_precision import exact_pence, whole_pence
-from policyengine_uk.utils.supplied_inputs import is_supplied_input
+from policyengine_uk.utils.supplied_inputs import is_supplied_input, supplied_by
 from policyengine_uk.variables.gov.dwp.housing_benefit.non_dep_deduction._non_dependants import (
     universal_credit_award,
 )
@@ -300,7 +300,7 @@ def deduction_for_each_person(benunit, awards, period, limits, pays_costs):
     # education. That turns on the person's own age and course. So a pupil of 18 or
     # 19 brings a deduction, also as somebody's partner or in a family of their own.
     # Without an entry the model takes everyone of 18 or 19 to be in advanced
-    # education. Until 5 December 2018 a student who
+    # education. Before 6 December 2018 a student who
     # worked in the summer vacation could count, and (cc) let out every student
     # whose claimant was 65: the model never counts one.
     # An entry says whether the course is full-time, and enrolment counts only
@@ -326,10 +326,18 @@ def deduction_for_each_person(benunit, awards, period, limits, pays_costs):
             | (age < limits.advanced_education_age_limit)
         )
     )
+    # Somebody entered as not in education has training alone. Regulation 61(1) asks
+    # for a "course of study at an educational establishment".
+    training_only = (
+        supplied_by(person, "current_education", period)
+        & (course == levels.NOT_IN_EDUCATION)
+        & ~person("in_HE", period)
+    )
     student = (
         where(entered, attendance, is_full_time_student_non_dep(person, period))
         & ~person("is_SP_age", period)
         & ~pupil
+        & ~training_only
     )
     # 14(7)(d), (g) and (h) apply under the age of 25.
     young = age < limits.income_related_benefit_age_limit

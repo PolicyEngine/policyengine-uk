@@ -38,7 +38,7 @@ class pension_credit_eligible_housing_costs(Variable):
         "of immigration control, needs a benefit unit of their own. "
         "Enter is_blind for the 28 weeks after someone stops being certified as "
         "blind, and enter constant attendance allowance as attendance_allowance. "
-        "The model has no mortgage interest loans, so it doesn't lower the "
-        "deduction by the part that such a loan has already borne (paragraph "
-        "14(2A))."
+        "If the claimant also has a Support for Mortgage Interest loan, the model "
+        "takes the whole deduction from both. By law they share it (paragraph "
+        "14(2A)), so the two together come out too low."
     )
