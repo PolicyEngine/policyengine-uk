@@ -26,9 +26,9 @@ class firm_other_housing_places_grants_receipt(Variable):
         "(firm_taxable_trading_profit), so do not add it there again. For a "
         "charity or other body not taxed on the grant, nothing is in taxable "
         "profit. Spending met by a public grant does not count for capital "
-        "allowances (Capital Allowances Act 2001 s.532(1)); "
-        "firm_capital_allowances is supplied, so the model does not adjust "
-        "it. Defaults to 0."
+        "allowances (Capital Allowances Act 2001 s.532(1)), so leave it out "
+        "of the spending inputs that firm_capital_allowances is computed "
+        "from; the model does not adjust them. Defaults to 0."
     )
     definition_period = YEAR
     hidden_input = True
