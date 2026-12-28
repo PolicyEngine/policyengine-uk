@@ -317,3 +317,34 @@ def test_supplied_child_share_scales_the_three_periods():
     kid = child(tax_free_childcare_child_share_of_year=0.5)
     total = simulate([[[adult(110_000, 15_000), kid]]])
     assert total(TOP_UP) == pytest.approx([THREE_PERIODS / 2], abs=0.01)
+
+
+@pytest.mark.usefixtures("cloned_uk_tax_benefit_system")
+def test_taxable_basic_income_counts_towards_income_without_extra_work():
+    # £110,000 less £15,000 leaves room for £5,000 of taxable basic income.
+    people = {
+        name: {key: {2020: value} for key, value in facts.items()}
+        for name, facts in (("parent", adult(110_000, 15_000)), ("child", child()))
+    }
+    axis = dict(name="basic_income", min=4_999.99, max=5_000.01, count=3, period=2020)
+    simulation = Simulation(
+        situation={
+            "people": people,
+            "benunits": {"family": {"members": list(people)}},
+            "households": {
+                "home": {"members": list(people), "region": {2020: "LONDON"}}
+            },
+            "axes": [[axis]],
+        },
+        reform={
+            "gov.contrib.ubi_center.basic_income.interactions.include_in_taxable_income": {
+                "2020-01-01.2020-12-31": True
+            }
+        },
+    )
+    assert simulation.calculate(TOP_UP, 2020, map_to="benunit") == pytest.approx(
+        [THREE_PERIODS, THREE_PERIODS, 0], abs=0.01
+    )
+    assert simulation.calculate(HOURS, 2020, map_to="benunit") == pytest.approx(
+        [TWO_TERMS] * 3, abs=0.01
+    )
