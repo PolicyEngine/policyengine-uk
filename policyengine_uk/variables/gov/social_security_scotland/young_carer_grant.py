@@ -1,10 +1,5 @@
 from policyengine_uk.model_api import *
-from policyengine_uk.utils.dates import (
-    add_months_to_yyyymmdd,
-    birth_day,
-    birth_instant_from_age,
-    grid_months_to_yyyymmdd,
-)
+from policyengine_uk.utils.dates import add_months_to_yyyymmdd, birth_day
 
 
 class young_carer_grant(Variable):
@@ -58,26 +53,14 @@ class young_carer_grant(Variable):
         # Treat age as at 6 October, six months into the tax year. The
         # grant opened on 21 October 2019 and the age extension on
         # 16 November 2025. Check the upper limit on those dates.
-        year = period.start.year
-        days_to_opening = {2019: 15, 2025: 41}.get(year, 0)
-        under_maximum_age = age < p.maximum_age - days_to_opening / 365
-        opening = {2019: 20191021, 2025: 20251116}.get(year)
+        under_maximum_age = age < p.maximum_age
+        opening = {2019: 20191021, 2025: 20251116}.get(period.start.year)
         if opening is not None:
-            months = person("months_since_last_birthday", period)
-            inferred = grid_months_to_yyyymmdd(
-                birth_instant_from_age(year, age, months)
+            # Without a birthday, birth_day takes the middle of the year of age.
+            reaches_maximum_age = add_months_to_yyyymmdd(
+                birth_day(person, period), MONTHS_IN_YEAR * p.maximum_age
             )
-            given = person("date_of_birth", period)
-            has_birthday = ((given != 0) & (given != inferred)) | (
-                (age == np.floor(age)) & (months != 6)
-            )
-            if np.any(has_birthday):
-                reaching_maximum_age = add_months_to_yyyymmdd(
-                    birth_day(person, period), MONTHS_IN_YEAR * p.maximum_age
-                )
-                under_maximum_age = where(
-                    has_birthday, reaching_maximum_age > opening, under_maximum_age
-                )
+            under_maximum_age &= reaches_maximum_age > opening
         # Regulation 6: each cared-for person gets a disability benefit that
         # would qualify their carer for Carer's Allowance or carer's assistance.
         cares = (person("care_hours", period) >= p.minimum_weekly_hours) & person(
