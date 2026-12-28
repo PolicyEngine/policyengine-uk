@@ -36,6 +36,9 @@ from policyengine_core.errors import CycleError, SpiralError
 from policyengine_core.periods import period as period_
 from policyengine_core.simulations.simulation import _latest_input_key
 
+from policyengine_uk.utils.input_omissions import _record_omissions
+
+
 ATTRIBUTE = "_unrelated_omissions"
 
 # The State Pension split settles its inputs person by person, from its own
@@ -88,16 +91,32 @@ def _households_with(simulation, population, rows):
 
 
 def record_unrelated_omissions(simulation, builder) -> None:
-    """Put on each holder the rows ``utils.situation_builder`` found were
-    given nothing for an input that another household was given."""
-    for name, omissions in builder.unrelated_omissions.items():
+    """A household omitted an entry only if none of its rows supplied it."""
+    if builder.entity_counts.get("households", 0) < 2:
+        return
+    for name, periods in builder.input_rows.items():
+        entity = builder.get_variable_entity(name)
+        if all(
+            len(rows) == builder.entity_counts[entity.plural]
+            for _, rows in periods.values()
+        ):
+            continue
         holder = simulation.get_holder(name)
+        population = holder.population
+        omitted = getattr(holder, "_split_omissions", None)
+        if omitted is None:
+            omitted = _record_omissions(population, builder, name)
+        if not omitted:
+            continue
+        homes = _household_of_rows(simulation, population.entity.key)
         stored = set(holder.get_input_periods("default"))
-        kept = {
-            ("default", when): rows
-            for when, rows in omissions.items()
-            if when in stored
-        }
+        kept = {}
+        for slot, missing in omitted.items():
+            if slot[1] not in stored:
+                continue
+            absent = (homes >= 0) & ~np.isin(homes, homes[~missing])
+            if absent.any():
+                kept[slot] = absent
         if kept:
             setattr(holder, ATTRIBUTE, kept)
             simulation._has_unrelated_omissions = True

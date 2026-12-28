@@ -250,8 +250,9 @@ Benefit array takes precedence over the calculated default for that array.
 A situation that gives an input to one household leaves the others' values
 calculated, but anyone left out in the same household takes the variable's
 default. An array set with `set_input`, or in a dataset, covers everyone.
-Each household's inputs are stored as if it were simulated alone, so one can give
-a year where another gives a month.
+Core stores rows with different input periods separately, so one household can
+give a year where another gives a month. The model records which rows supplied
+each stored period, including explicit zeros and rows varied by an axis.
 `Simulation.dataset` keeps note of who gave nothing, but a copy of it or a saved
 file does not. Its unentered values then count as entered defaults. The frame
 `to_input_dataframe` returns holds the values worked out for them, so a later
