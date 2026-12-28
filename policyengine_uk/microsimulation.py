@@ -68,7 +68,8 @@ class Microsimulation(CoreMicrosimulation, Simulation):
             variable_name: Name of the variable to calculate
             period: Time period to calculate it for
             map_to: Optional entity key to map the result to
-            decode_enums: Whether to give an enum's names, not its codes
+            decode_enums: Whether a call made by a formula gives an enum's names,
+                not its codes. A call from outside always gives the names
             unweighted: Deprecated; pass ``use_weights=False`` instead
             use_weights: Whether to give a weighted series. ``False`` gives a
                 plain array. By default, a call from outside a calculation

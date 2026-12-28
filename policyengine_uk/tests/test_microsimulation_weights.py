@@ -19,7 +19,8 @@ from policyengine_core.simulations import Microsimulation as CoreMicrosimulation
 
 from policyengine_uk import Microsimulation, Simulation
 from policyengine_uk.data import UKSingleYearDataset
-from policyengine_uk.model_api import ADD, DIVIDE
+from policyengine_uk.model_api import ADD, DIVIDE, Person, Reform, Variable
+from policyengine_uk.model_api import YEAR as YEARLY
 
 pytestmark = [
     pytest.mark.usefixtures("cloned_uk_tax_benefit_system"),
@@ -45,7 +46,7 @@ def weights_of(entity, household_weights=HOUSEHOLD_WEIGHTS) -> list:
     return np.asarray(household_weights)[HOUSEHOLD_OF[entity]].tolist()
 
 
-def situation(person_weights=None) -> dict:
+def situation(person_weights=None, benunit_weights=None) -> dict:
     """A couple, two people who share a home, and one who lives alone."""
 
     def household(members, weight, region, rent):
@@ -66,17 +67,21 @@ def situation(person_weights=None) -> dict:
     if person_weights is not None:
         for person, weight in zip(people.values(), person_weights, strict=True):
             person["person_weight"] = weight
+    benunits = {
+        "couple": {"members": ["first_partner", "second_partner"]},
+        "low_earner_family": {"members": ["low_earner"]},
+        "pensioner_family": {"members": ["pensioner"]},
+        "single_person_family": {"members": ["single_person"]},
+    }
+    if benunit_weights is not None:
+        for benunit, weight in zip(benunits.values(), benunit_weights, strict=True):
+            benunit["benunit_weight"] = {YEAR: weight}
     return {
         "people": {
             name: {variable: {YEAR: value} for variable, value in person.items()}
             for name, person in people.items()
         },
-        "benunits": {
-            "couple": {"members": ["first_partner", "second_partner"]},
-            "low_earner_family": {"members": ["low_earner"]},
-            "pensioner_family": {"members": ["pensioner"]},
-            "single_person_family": {"members": ["single_person"]},
-        },
+        "benunits": benunits,
         "households": {
             "couple_home": household(
                 ["first_partner", "second_partner"], 1_200, "LONDON", 0
@@ -157,6 +162,25 @@ def test_a_supplied_person_weight_does_not_weight_results(plain):
     # A family's weight was the largest of its members' supplied weights.
     universal_credit = supplied.calculate("universal_credit", YEAR)
     assert universal_credit.weights.tolist() == weights_of("benunit")
+
+
+def test_a_supplied_benunit_weight_does_not_weight_results():
+    supplied = Microsimulation(situation=situation(benunit_weights=[1, 2, 3, 4]))
+    benunit_weight = np.asarray(supplied.calculate("benunit_weight", YEAR))
+    assert benunit_weight.tolist() == [1, 2, 3, 4]
+    family_pay = supplied.calculate("employment_income", YEAR, map_to="benunit")
+    assert family_pay.weights.tolist() == weights_of("benunit")
+
+
+def test_weights_are_not_stored_as_computed_values():
+    """An export with computed values doesn't gain a copy of the weights."""
+    simulation = Microsimulation(situation=situation())
+    simulation.calculate("employment_income", YEAR)
+    simulation.calculate("employment_income", YEAR, map_to="benunit")
+    exported = simulation.to_input_dataframe(include_computed_variables=True)
+    names = {column.split("__")[0] for column in exported.columns}
+    assert "household_weight" in names
+    assert names.isdisjoint({"person_weight", "benunit_weight"})
 
 
 @pytest.mark.parametrize("year", [YEAR, LATER_YEAR])
@@ -317,6 +341,41 @@ def test_a_population_reads_with_use_weights(plain, monkeypatch):
     assert passed_arguments[0] == {"use_weights": False, "decode_enums": False}
     assert len(passed_arguments) > 1
     assert not any("unweighted" in arguments for arguments in passed_arguments)
+
+
+def test_a_formula_reads_arrays_from_other_simulations():
+    """A formula uses the values of a baseline or a branch, not their weights."""
+    read = {}
+
+    class pay_in_other_simulations(Variable):
+        value_type = float
+        entity = Person
+        definition_period = YEARLY
+        label = "Pay in the baseline and in a branch"
+
+        def formula(person, period, parameters):
+            simulation = person.simulation
+            branch = simulation.get_branch("copy")
+            read["baseline"] = simulation.baseline.calculate(
+                "employment_income", period
+            )
+            read["branch"] = branch.calculate("employment_income", period)
+            return read["baseline"] + read["branch"]
+
+    class adds_the_variable(Reform):
+        def apply(self):
+            self.add_variable(pay_in_other_simulations)
+
+    simulation = Microsimulation(situation=situation(), reform=adds_the_variable)
+    result = simulation.calculate("pay_in_other_simulations", YEAR)
+    pay = [60_000, 18_000, 6_000, 0, 35_000]
+    assert {name: type(values) for name, values in read.items()} == {
+        "baseline": np.ndarray,
+        "branch": np.ndarray,
+    }
+    assert read["baseline"].tolist() == read["branch"].tolist() == pay
+    assert np.asarray(result).tolist() == [2 * amount for amount in pay]
+    assert result.weights.tolist() == weights_of("person")
 
 
 def test_unweighted_still_works(weighted, plain):

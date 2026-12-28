@@ -150,6 +150,7 @@ def array(sim, variable: str, period, map_to: Optional[str] = None) -> np.ndarra
     try:
         result = sim.calculate(variable, period, map_to=map_to, use_weights=False)
     except TypeError:
+        # The base commit's class may have no ``use_weights`` yet.
         result = sim.calculate(variable, period, map_to=map_to)
     return np.asarray(getattr(result, "values", result))
 
