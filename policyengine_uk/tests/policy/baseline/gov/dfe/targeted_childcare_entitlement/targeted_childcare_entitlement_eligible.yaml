@@ -16,7 +16,7 @@
   output:
     targeted_childcare_entitlement_eligible: true
 
-- name: Ordinary Working Tax Credit no longer qualifies after the 2018 amendment
+- name: Ordinary Working Tax Credit still qualifies after the 2018 amendment
   period: 2019
   input:
     people:
@@ -33,7 +33,8 @@
         meets_universal_credit_criteria_for_targeted_childcare_entitlement: false
         extended_childcare_entitlement_eligible: false
   output:
-    targeted_childcare_entitlement_eligible: false
+    meets_tax_credit_criteria_for_targeted_childcare_entitlement: true
+    targeted_childcare_entitlement_eligible: true
 
 - name: Working Tax Credit run-on qualifies after the 2018 amendment
   period: 2019

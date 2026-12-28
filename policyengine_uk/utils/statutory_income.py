@@ -16,6 +16,7 @@ Below that, the two are the same.
 import numpy as np
 from policyengine_core.parameters import get_parameter
 
+from policyengine_uk.utils.gift_aid import grossed_up_gift
 from policyengine_uk.utils.income_tax import STEP_2_RELIEFS, employee_pension_relief
 from policyengine_uk.utils.income_tax_allocation import SUMS, _listed
 from policyengine_uk.utils.single_precision import (
@@ -283,7 +284,7 @@ def _employee_relief(pence):
 def _gross_gift_pence(pence):
     if pence.is_entered("gift_aid_grossed_up"):
         return pence("gift_aid_grossed_up")
-    return pence("gift_aid") / (1 - pence.hmrc.income_tax.rates.uk.rates[0])
+    return grossed_up_gift(pence("gift_aid"), pence.hmrc.income_tax.rates.uk.rates[0])
 
 
 def statutory_income_pence(person, period, parameters):
