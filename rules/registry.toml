@@ -802,6 +802,13 @@ until = "The function reads parameters.current_law(period), once core has it (ht
 
 [[include.exception]]
 rule = "core.formulas.current-law"
+path = "policyengine_uk/variables/contrib/policyengine/firm/firm_tax_change_total.py"
+function = "_baseline_rows"
+finding = "firms.simulation.current_law_simulation()"
+reason = "Shared helper. It reads which firms the current-law population holds, and in which order, to line them up with the reform's by id. It calculates nothing."
+
+[[include.exception]]
+rule = "core.formulas.current-law"
 path = "policyengine_uk/variables/contrib/policyengine/firm/firm_tax_incidence.py"
 function = "_check_one_lever"
 finding = "simulation.current_law_system.parameters(period)"

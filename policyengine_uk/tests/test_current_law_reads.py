@@ -54,7 +54,6 @@ CURRENT_LAW_READS = {
     "salary_sacrifice_broad_base_haircut",
     "salary_sacrifice_pension_ni_excess",
     # Read by firm_tax_change_total and firm_tax_incidence.
-    "firm_id",
     "firm_weight",
     "firm_only_tax",
     "employment_allowance",

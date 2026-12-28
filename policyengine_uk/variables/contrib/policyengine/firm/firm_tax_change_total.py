@@ -12,12 +12,18 @@ def _firms(simulation):
     return firms
 
 
-def _baseline_rows(firms, period) -> np.ndarray:
+def _baseline_rows(firms) -> np.ndarray:
     """For each of the reform's firms, the row that holds the same firm under
-    current law, matched by firm id. The two simulations may give their
-    firms in different orders, but must give the same firms, each once."""
-    ids = pd.Index(np.asarray(firms("firm_id", period)))
-    baseline_ids = pd.Index(np.asarray(firms.current_law("firm_id", period)))
+    current law, matched by the ids the two populations were built with. The
+    two simulations may give their firms in different orders, but must give
+    the same firms, each once. The firm_id variable would not do: a situation
+    does not set it, and a year with no firm table gives every firm its
+    default."""
+    baseline_firms = _firms(firms.simulation.current_law_simulation())
+    ids = pd.Index(np.asarray(firms.ids))
+    baseline_ids = pd.Index(
+        [] if baseline_firms is None else np.asarray(baseline_firms.ids)
+    )
     if len(ids) != len(baseline_ids):
         raise ValueError(
             "The baseline holds a different number of firms from the "
@@ -52,7 +58,7 @@ def _weighted_difference(firms, values, baseline_values, period) -> float:
 
     reform = weighted(values, firms("firm_weight", period))
     baseline = weighted(baseline_values, firms.current_law("firm_weight", period))
-    return float((reform - baseline[_baseline_rows(firms, period)]).sum())
+    return float((reform - baseline[_baseline_rows(firms)]).sum())
 
 
 def _weighted_change(firms, variable: str, period) -> float:
@@ -72,7 +78,7 @@ def _vat_under_reform_rules_at_baseline_rates(firms, period, parameters) -> np.n
     flat rate scheme's leaving limit is tested on that turnover too. This
     repeats the two top-level choices in firm_vat and
     firm_vat_liability_if_registered; keep them in step."""
-    rows = _baseline_rows(firms, period)
+    rows = _baseline_rows(firms)
     registered = firms("firm_vat_registered", period)
     flat_rate_turnover = firms.current_law("firm_flat_rate_turnover", period)[rows]
     uses_flat_rate = firms(

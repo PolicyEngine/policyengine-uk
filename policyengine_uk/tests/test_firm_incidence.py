@@ -723,6 +723,70 @@ def test_a_baseline_with_other_firms_raises():
         simulation.calculate("firm_tax_change_total", YEAR)
 
 
+def test_one_firm_is_not_matched_to_another_in_a_year_before_the_data():
+    """In 2024 the 2026 firm table gives no firm_id, so both firms have its
+    default, 0. They are still two firms: 5 and 9."""
+    from policyengine_uk.variables.contrib.policyengine.firm.firm_tax_change_total import (
+        _baseline_rows,
+    )
+
+    def one_firm(firm_id):
+        data = vat_dataset()
+        data.firm = data.firm.iloc[:1].assign(firm_id=firm_id)
+        return data
+
+    simulation = Microsimulation(dataset=one_firm(5), reform=VAT_THRESHOLD_REFORM)
+    simulation.baseline = Microsimulation(dataset=one_firm(9))
+    for side in (simulation, simulation.baseline):
+        assert np.asarray(side.calculate("firm_id", 2024)).tolist() == [0]
+    with pytest.raises(ValueError, match="different firms"):
+        _baseline_rows(simulation.populations["firm"])
+
+
+def firms_situation(firms) -> dict:
+    """A household beside ``firms``, a dictionary of trading profits by name."""
+    return {
+        "people": {"person": {"age": {YEAR: 30}}},
+        "benunits": {"benunit": {"members": ["person"]}},
+        "households": {"household": {"members": ["person"]}},
+        "firms": {
+            name: {"firm_taxable_trading_profit": {YEAR: profit}}
+            for name, profit in firms.items()
+        },
+    }
+
+
+@pytest.mark.parametrize(
+    "baseline_firms, expected",
+    [
+        (["x", "y", "z"], [0, 1, 2]),
+        (["z", "x", "y"], [1, 2, 0]),
+        (["x", "y", "w"], "different firms"),
+        (["x", "y"], "different number"),
+        (["x", "y", "z", "w"], "different number"),
+    ],
+)
+def test_a_situation_matches_its_firms_by_name(baseline_firms, expected):
+    """A situation sets no firm_id, so its firms are told apart by name."""
+    from policyengine_uk.variables.contrib.policyengine.firm.firm_tax_change_total import (
+        _baseline_rows,
+    )
+
+    simulation = Simulation(
+        situation=firms_situation(dict.fromkeys("xyz", 1_000)),
+        reform=VAT_THRESHOLD_REFORM,
+    )
+    simulation.baseline = Simulation(
+        situation=firms_situation(dict.fromkeys(baseline_firms, 1_000))
+    )
+    firms = simulation.populations["firm"]
+    if isinstance(expected, str):
+        with pytest.raises(ValueError, match=expected):
+            _baseline_rows(firms)
+    else:
+        assert _baseline_rows(firms).tolist() == expected
+
+
 def large_total_dataset() -> UKSingleYearDataset:
     """About 100 billion of weighted corporation tax (25% x 4 million x
     100,000), which no plastic packaging reform changes, beside one producer
