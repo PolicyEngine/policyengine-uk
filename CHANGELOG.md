@@ -1,3 +1,43 @@
+## [3.27.0] - 2026-12-28
+
+### Added
+
+- The model now shows eligibility for a Support for Mortgage Interest loan and its yearly amount, when qualifying debt is entered in `support_for_mortgage_interest_loan_capital`. The broader `mortgage_debt` input does not populate it.
+
+### Fixed
+
+- Statutory Maternity Pay and Statutory Paternity Pay can now be worked out from average weekly earnings, continuous employment and the weeks of leave in the year. Enter the qualifying tax year for each year of payment or calculated pay is zero. A positive Maternity Allowance prevents calculated maternity pay for that year. A nonzero amount entered in `statutory_maternity_pay` or `statutory_paternity_pay` still wins for that person, and results now read `statutory_maternity_pay_received` and `statutory_paternity_pay_received`.
+- Count a hospital patient's stopped disability benefit, and their carer's stopped benefit, in the severe disability premium for pensioner couples on Council Tax Reduction in England, Wales and Scotland, where their scheme lists that benefit.
+- Housing Benefit now splits the deduction for a shared non-dependant by the rent that each joint tenant pays when the rents are entered for each family.
+- Stop a pregnancy or a Lifetime ISA withdrawal entered for one year from paying benefits or being charged again in later years. Keep earlier Universal Credit pregnancy entries for 2020–21 and 2021–22. Match entries separately for each person or family, and reject ambiguous Core row orders. A year left blank now counts as none: a second £20,000 Lifetime ISA withdrawal that isn't entered is charged £0, not £5,000.
+- Employer National Insurance now tests on each month's payday whether someone is under 16, under 21, or an apprentice under 25, instead of applying their age on 6 October to the whole year. Where relief for a veteran or a special tax site is claimed, the age on 6 October still counts for the whole year. Pay is taken as twelve equal months. If someone earns £4,000 a month until they turn 21 and £400 a month for the last five months of 2025-26, the law charges the employer £0, as the model did before; it now charges £1,562.50, because there is no entry for pay by payday yet.
+- People in Northern Ireland who got less when Personal Independence Payment replaced their Disability Living Allowance can now get the supplementary payment for the drop.
+- Universal Credit nominates a first-year adopter or the responsible foster parent of a child under one as the couple's one responsible carer, so their self-employed partner no longer gets a responsible carer's lower minimum income floor as well. In England, children whom an English or Welsh local authority looks after, who left its care through an adoption, special guardianship or child arrangements order, who get Disability Living Allowance or who have an education, health and care plan can receive targeted childcare regardless of family income.
+- Foster children in England can qualify for working-parent hours under their individual care plans, with targeted two-year-old hours counted first. From 2023–24 the earnings waiver also covers a working foster parent's own children. The model still requires the ordinary minimum earnings from a parent who only fosters outside a qualifying start-up period. With £0 or £1,000 of taxable fostering profit, their own three-year-old in London receives £0 for 2026–27 although the legal waiver would give £3,767.70.
+
+  From 2023–24, a parent who only fosters can answer no to outside work and enter the taxable profit left after qualifying care relief as self-employment income without losing ordinary eligibility for their own children. This includes start-up periods without a profit and partners who qualify through limited capability for work or a specified benefit. A foster parent whose outside job ended can also answer no without their own children losing hours, as long as every adult is within the £100,000 limit and a partner who does not foster still qualifies.
+
+  The partner exception resumes in April 2023. Projected pay reductions no longer bring foster families under the £100,000 limit. Enter `foster_parent_work_agreed_for_free_hours: false` on an adult whose job had ended, or who only fosters and has a taxable profit. Hours without pay, profit or a trading loss do not count as paid work.
+- The Pensioner Cost of Living Payment now goes to each person with a Winter Fuel Payment, £300 on a full payment and £150 on a shared one. A household with only one positive award entered keeps the full £300. A benefit paid in the year counts as paid for the qualifying week in September. If it wasn't, enter each person's `winter_fuel_payment`, or two unrelated people on Pension Credit who share a home get £600 instead of £300.
+- Carers in Scotland now get the taxable Carer's Allowance Supplement, paid twice a year since 2018. Income-related benefits disregard both this and the weekly Scottish Carer Supplement. Tax attributed to wages can still affect awards.
+- Added Scotland's Young Carer Grant, paid once a year to carers aged 16 to 18 since October 2019, and to 19-year-olds from November 2025: £405.10 in 2026-27. Care in fewer than 10 of the 13 weeks before the application, or an outstanding claim for a carer benefit that covers the day of the application, stops the grant only where it is entered.
+- Universal Credit now excludes charges recorded for foster children outside the claimant's responsibility and for dependants after the tax year containing the first 1 September after their 16th birthday. That whole year counts. Removing these charges doesn't open Childcare Grant for foster care unless student-support dependency is entered. Costs recorded for a claimant or partner count only if the family has an eligible child.
+  Without Universal Credit, the working-age Council Tax Reduction childcare deduction in Scotland and Wales now excludes costs for children outside the applicant’s family or past the scheme’s age limit.
+- Universal Credit can now leave out housing costs for single 18 to 21 year olds under the rule that applied from April 2017 to December 2018.
+- A reform's basic income counts once as other income in the ordinary Housing Benefit and Council Tax Reduction assessments when included. When excluded, it no longer reduces the earnings disregard or distorts the estimated tax deduction.
+- Welsh Land Transaction Tax and its purchase and rent components now return zero for years before 2018.
+- A couple's income-related Employment and Support Allowance or income-based Jobseeker's Allowance now goes to the member whose work lets them claim it. An entered ESA award keeps its inferred support component with the payee, preserving £20,000 of Housing Benefit for a couple aged 68 and 55 in the North East in 2025–26. For a couple aged 69 and 54 with £4,800 of ESA entered for the couple and £19,000 of Housing Benefit before the cap, Housing Benefit rises from £17,220 to £19,000 a year; enter esa_includes_support_component as false if the award has no support component.
+- Employee and Class 4 National Insurance no longer charge a negative main contribution when a reform puts the upper limit below the lower threshold, and ordinary employees then pay the additional rate only for months above the applicable primary threshold.
+- Housing Benefit and Universal Credit now reduce eligible council and housing association rent in Great Britain by 14% for one spare bedroom or 25% for two or more. Shared ownership and qualifying sanctuary schemes are exempt. Housing Benefit also exempts pension-age claims, mobile home pitches, moorings and specified or temporary housing. The model leaves rent unreduced in Northern Ireland, for separately billed families without joint liability, and for families whose award the model already sets too low or may do. In Housing Benefit those are families above the applicable amount who have a child, ESA whose component or full allowance may be missing, a disability award without the disability indicator, or pay whose £20 or permitted-work disregard isn't entered. In Universal Credit they are families with a child's DLA or PIP, or a claimant's ESA, that brings no addition, element or work allowance. It honours supplied Housing Benefit rent protection for the year it is entered and omits Scottish Discretionary Housing Payments.
+
+
+## [3.26.5] - 2026-12-28
+
+### Fixed
+
+- Working Tax Credit: a couple whose hours add up to exactly 24 or 30 a week no longer miss the award or the 30 hour element because of 32-bit rounding.
+
+
 ## [3.26.4] - 2026-12-27
 
 ### Changed
