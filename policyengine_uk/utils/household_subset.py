@@ -92,6 +92,10 @@ TAKEN_FROM_WHOLE_POPULATION = frozenset(
 # positions there of the people it holds.
 WHOLE_POPULATION = "_household_subset_of"
 
+# The attribute of a simulation holding the branches its formulas share (see
+# utils.shared_calculations).
+SHARED_CALCULATIONS = "_shared_calculations"
+
 
 class HouseholdSubset:
     """A simulation holding some of another's households, and where their
@@ -396,7 +400,8 @@ def _for_each_copy(values, kept, copies):
 
 
 def release_branch(branch) -> None:
-    """Free the arrays held by a dropped branch and by any branch left in it.
+    """Free the arrays held by a dropped branch, by any branch left in it and by
+    those its formulas share.
 
     policyengine-core records each new branch in every calculation then under
     way, which keeps the branch until they finish. Without this, a dropped
@@ -407,6 +412,8 @@ def release_branch(branch) -> None:
     """
     while branch.branches:
         release_branch(branch.branches.popitem()[1])
+    for shared in branch.__dict__.pop(SHARED_CALCULATIONS, {}).values():
+        release_branch(shared)
     for key, population in branch.populations.items():
         population._holders.clear()
         population.ids = []

@@ -433,6 +433,23 @@ job = "Python"
 invocation = 'pytest "$TESTS"'
 
 [[rule]]
+id = "uk.parameters.folder-labels-keep-capitals"
+category = "parameters"
+statement = "In the parameter files, no folder label under gov starts with a small letter, and the folders that the test lists have the labels it gives, with the capitals of abbreviations and of the names of places and organisations. A folder without a label is shown by its name, such as \"Vat\". The dynamics folders gov.simulation and gov.dynamic are left out."
+rationale = "docs/engineering/parameter-descriptions.md#labels-and-descriptions"
+scope = ["policyengine_uk/parameters/gov/**/*"]
+tier = "mechanical"
+status = "enforced"
+autofix = false
+[rule.enforcer]
+kind = "pytest"
+nodes = ["policyengine_uk/tests/code_health/test_parameter_folder_labels.py"]
+[[rule.ci]]
+workflow = ".github/workflows/test-suite.yaml"
+job = "Python"
+invocation = 'pytest "$TESTS"'
+
+[[rule]]
 id = "uk.parameters.parameters-have-references"
 category = "parameters"
 statement = "Every file under policyengine_uk/parameters/gov that has dated values, other than the proposals in gov/contrib and the files that the test lists, cites a source at some level: a link, or a law named with its year."
@@ -896,7 +913,58 @@ function = "foster_income_pence"
 finding = "person.simulation.tax_benefit_system.get_variable('adjusted_net_income')"
 reason = "Shared helper. It asks whether a reform replaced or neutralised the income, because then the income isn't worked out from its parts."
 
+[[include.exception]]
+rule = "core.formulas.variable-definitions"
+path = "policyengine_uk/utils/pip.py"
+function = "descriptor_points"
+finding = "system.get_variable(f'pip_{component}_{activity}')"
+reason = "Shared helper. It lists the descriptors that an activity offers, in their order, to match each with its points."
+
+[[include.exception]]
+rule = "core.formulas.variable-definitions"
+path = "policyengine_uk/utils/pip.py"
+function = "_switched_off"
+finding = "system.get_variable(name)"
+reason = "Shared helper. It asks whether a reform neutralized or abolished the category or the activity points, because then an entry must not pay an award."
+
+[[include.exception]]
+rule = "core.formulas.parameters-argument"
+path = "policyengine_uk/utils/pip.py"
+function = "_switched_off"
+finding = "system.parameters"
+reason = "Shared helper. The baseline has no `gov.abolitions`, so it asks the simulation's own parameter tree whether a reform added it."
+
+[[include.exception]]
+rule = "core.formulas.dated-parameters"
+path = "policyengine_uk/utils/pip.py"
+function = "_switched_off"
+finding = "abolitions.children"
+reason = "Shared helper. The parameters of a year don't say which abolitions a reform added, so it looks for the name in the tree."
+
+[[include.exception]]
+rule = "core.formulas.parameters-argument"
+path = "policyengine_uk/utils/pip.py"
+function = "_switched_off"
+finding = "system.parameters(period)"
+reason = "Shared helper of functions that have no parameters argument. It reads the simulation's own parameters, reforms included."
+
 # Reads that end as each row says. The pull request that ends one deletes its row.
+
+[[include.exception]]
+rule = "core.formulas.variable-definitions"
+path = "policyengine_uk/utils/pip.py"
+function = "_formula_result"
+finding = "simulation.tax_benefit_system.get_variable(name)"
+reason = "It gets the variable whose formula it runs for people left out of another person's entry."
+until = "Core has a public call that runs a variable's own formula where some families entered an amount (https://github.com/PolicyEngine/policyengine-uk/issues/3350)"
+
+[[include.exception]]
+rule = "core.formulas.formula-functions"
+path = "policyengine_uk/utils/pip.py"
+function = "_formula_result"
+finding = "simulation._run_formula(variable, person, period)"
+reason = "An entry for one person is stored for everyone, and then the others need the answer that the formula works out from their own entries."
+until = "Core has a public call that runs a variable's own formula where some families entered an amount (https://github.com/PolicyEngine/policyengine-uk/issues/3350)"
 
 [[include.exception]]
 rule = "core.formulas.variable-definitions"
@@ -1299,6 +1367,78 @@ reason = "It compares the share of new claimants in the simulation with the shar
 until = "Core keeps a stored draw apart from an entry"
 
 [[include.exception]]
+rule = "core.formulas.branches"
+path = "policyengine_uk/utils/shared_calculations.py"
+function = "shared_calculation"
+finding = "simulation.get_branch(_unused_name(simulation, kept))"
+reason = "Shared helper. The means tests need tax as it would be without earnings, which takes a calculation with other inputs. It makes one branch for each set of inputs, where each formula used to make its own."
+until = "Core calculates with replaced inputs itself, and keeps the result for formulas that replace the same ones"
+
+[[include.exception]]
+rule = "core.formulas.branches"
+path = "policyengine_uk/utils/shared_calculations.py"
+function = "shared_calculation"
+finding = "simulation.branches"
+reason = "The branch is one of the simulation's branches only while a formula uses it, so nothing else can use or release it then."
+until = "Core calculates with replaced inputs itself, and keeps the result for formulas that replace the same ones"
+
+[[include.exception]]
+rule = "core.formulas.branches"
+path = "policyengine_uk/utils/shared_calculations.py"
+function = "shared_calculation"
+finding = "branch.branch_name"
+reason = "It checks that no other branch has taken the name of the branch it kept."
+until = "Core calculates with replaced inputs itself, and keeps the result for formulas that replace the same ones"
+
+[[include.exception]]
+rule = "core.formulas.branches"
+path = "policyengine_uk/utils/shared_calculations.py"
+function = "_unused_name"
+finding = "simulation.branches"
+reason = "A new branch needs a name that no other branch has, because Core names stored files after it."
+until = "Core calculates with replaced inputs itself, and keeps the result for formulas that replace the same ones"
+
+[[include.exception]]
+rule = "core.formulas.state-outside-values"
+path = "policyengine_uk/utils/shared_calculations.py"
+function = "shared_calculation"
+finding = "simulation.__dict__.setdefault(SHARED_CALCULATIONS, SharedCalculations())"
+reason = "The simulation keeps the branches its formulas share, and forgets them when its inputs or rules change."
+until = "Core calculates with replaced inputs itself, and keeps the result for formulas that replace the same ones"
+
+[[include.exception]]
+rule = "core.formulas.state-outside-values"
+path = "policyengine_uk/utils/shared_calculations.py"
+function = "shared_calculation"
+finding = "kept.pop(key, None)"
+reason = "A formula takes the kept branch out while it uses it, so a calculation inside it can't use the same one."
+until = "Core calculates with replaced inputs itself, and keeps the result for formulas that replace the same ones"
+
+[[include.exception]]
+rule = "core.formulas.state-outside-values"
+path = "policyengine_uk/utils/shared_calculations.py"
+function = "shared_calculation"
+finding = "setattr(branch, COUNTERFACTUAL, True)"
+reason = "It marks a new branch as one with replaced inputs, which the property allowance and Marriage Allowance choices read (utils/compared_choices.py)."
+until = "Core calculates with replaced inputs itself, and keeps the result for formulas that replace the same ones"
+
+[[include.exception]]
+rule = "core.formulas.state-outside-values"
+path = "policyengine_uk/utils/shared_calculations.py"
+function = "forget_shared_calculations"
+finding = "simulation.__dict__.pop(SHARED_CALCULATIONS, {})"
+reason = "It drops the kept branches when the simulation's inputs or rules change, so no formula reads an old result."
+until = "Core calculates with replaced inputs itself, and keeps the result for formulas that replace the same ones"
+
+[[include.exception]]
+rule = "core.formulas.state-outside-values"
+path = "policyengine_uk/utils/household_subset.py"
+function = "release_branch"
+finding = "branch.__dict__.pop(SHARED_CALCULATIONS, {})"
+reason = "It empties a branch that no formula reads any more, so its arrays don't stay in memory until the outermost calculation ends."
+until = "Core frees the arrays of a dropped branch itself"
+
+[[include.exception]]
 rule = "core.formulas.current-law"
 path = "policyengine_uk/reforms/cps/marriage_tax_reforms.py"
 function = "create_expanded_ma_reform.meets_expanded_ma_conditions.formula"
@@ -1353,3 +1493,44 @@ function = "reform_roles"
 finding = "system.variables[name]"
 reason = "It gets the formula of is_claimant_or_partner, to run it for families that entered no roles."
 until = "Core has a public call that runs a variable's own formula where some families entered an amount (https://github.com/PolicyEngine/policyengine-uk/issues/3350)"
+
+[[include.exception]]
+rule = "core.formulas.parameters-argument"
+path = "policyengine_uk/utils/assessed_esa_award.py"
+function = "assessed_award_weeks"
+finding = "person.simulation.tax_benefit_system.parameters(period)"
+reason = "Shared helper of functions that have no parameters argument. It reads the simulation's own parameters, reforms included."
+
+# Reads that end as each row says. The pull request that ends one deletes its row.
+
+[[include.exception]]
+rule = "core.formulas.branches"
+path = "policyengine_uk/variables/gov/dwp/tax_credits_relevant_income.py"
+function = "income_with_reported_esa"
+finding = "simulation.branches"
+reason = "It finds a name that no branch has, and drops the branch afterwards. It works out a family's income again with the reported Employment and Support Allowance, where a calculated award applies and last year's income isn't entered. The allowance also decides which carer benefits are paid."
+until = "Core has a public call that works out a variable again with another input changed"
+
+[[include.exception]]
+rule = "core.formulas.branches"
+path = "policyengine_uk/variables/gov/dwp/tax_credits_relevant_income.py"
+function = "income_with_reported_esa"
+finding = "simulation.branch_name"
+reason = "It finds a name that no branch has. It works out a family's income again with the reported Employment and Support Allowance, where a calculated award applies and last year's income isn't entered. The allowance also decides which carer benefits are paid."
+until = "Core has a public call that works out a variable again with another input changed"
+
+[[include.exception]]
+rule = "core.formulas.branches"
+path = "policyengine_uk/variables/gov/dwp/tax_credits_relevant_income.py"
+function = "income_with_reported_esa"
+finding = "simulation.get_branch(name)"
+reason = "It works out a family's income again with the reported Employment and Support Allowance, where a calculated award applies and last year's income isn't entered. The allowance also decides which carer benefits are paid."
+until = "Core has a public call that works out a variable again with another input changed"
+
+[[include.exception]]
+rule = "core.formulas.stores-values"
+path = "policyengine_uk/variables/gov/dwp/tax_credits_relevant_income.py"
+function = "income_with_reported_esa"
+finding = "branch.set_input('esa_contrib_use_assessed_award', period, benunit.members.filled_array(False))"
+reason = "It switches the calculated award off in that branch only. It works out a family's income again with the reported Employment and Support Allowance, where a calculated award applies and last year's income isn't entered. The allowance also decides which carer benefits are paid."
+until = "Core has a public call that works out a variable again with another input changed"

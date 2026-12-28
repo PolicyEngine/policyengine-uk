@@ -330,7 +330,7 @@ programs:
     budget_uprating: [all]
     parameter_prefix: gov.dwp.state_pension
     verified_start_year: 2022
-    notes: Reported new/basic State Pension and age addition; opt-in assessed Category D financial awards from 2026-27, with projected Category D rates in later years.
+    notes: Reported new/basic State Pension, age addition and optional deferral increase at claim for qualifying weeks (no lump sum). Weeks carry forward until you enter 0 for a later year. After 52 weeks in 2026, enter 0 weeks for a 2027 total of £13,670.65 that includes the increase. Omitting weeks gives £14,460.53. Opt-in assessed Category D financial awards from 2026-27, with projected Category D rates in later years.
 
   - id: category_d_state_pension
     name: Category D State Pension
@@ -952,6 +952,20 @@ programs:
     verified_end_year: 2026
     notes: Annual receipt approximates qualifying dates. Published payments through 2026-27 rise with September CPI thereafter.
 
+  - id: carer_additional_person_payment
+    name: Carer Additional Person Payment
+    full_name: Carer Additional Person Payment
+    category: Benefits
+    agency: Social Security Scotland
+    status: partial
+    coverage: Scotland
+    variable: carer_additional_person_payment
+    budget: benefit
+    group: carer_benefits
+    parameter_prefix: gov.social_security_scotland.carer_additional_person_payment
+    verified_start_year: 2026
+    notes: Uses a supplied count and either supplied or estimated award weeks. The annual snapshot omits the March 2026 launch weeks.
+
   - id: scottish_child_payment
     name: Scottish Child Payment
     full_name: Scottish Child Payment
@@ -1557,3 +1571,4 @@ budget_order:
     - young_carer_grant
     - northern_ireland_benefit_cap_payment
     - carers_allowance_supplement
+    - carer_additional_person_payment
