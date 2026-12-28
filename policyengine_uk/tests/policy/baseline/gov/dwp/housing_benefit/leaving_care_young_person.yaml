@@ -1,0 +1,409 @@
+# A 16- or 17-year-old to whom section 6 of the Children (Leaving Care) Act 2000 applies
+# is not a "young person" for Housing Benefit (SI 2006/213 and 2006/214 reg 19(2)(c);
+# Northern Ireland SR 2006/405 and 2006/406, the 2002 Act). So they are not in the
+# family, but they live in the home as a non-dependant (reg 3(1)) and have a bedroom as
+# "a person who is not a child" (regs B13 and 13D). Reg 74 takes no deduction for a
+# non-dependant under 18. A claimant with nobody else in the family is a single claimant,
+# not a lone parent (reg 2(1)).
+#
+# 2026-27, 52 weeks. Each amount is worked by hand; no amount comes from a model run.
+# The families keep the family premium of 20.22 a week as protected claims.
+
+- name: An aunt who works is assessed as a single claimant
+  # Main: lone parent. 10,000 - 52 x (25 + 17.10) = 7,810.80, against 52 x (95.55 + 20.22)
+  # = 6,020.04: 6,000 - 65% x 1,790.76 = 4,836.01. The law: single. 10,000 - 52 x 5 =
+  # 9,740, against 52 x 95.55 = 4,968.60: 6,000 - 65% x 4,771.40 = 2,898.59.
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    people:
+      claimant:
+        age: 40
+        is_claimant_or_partner: true
+        employment_income: 10_000
+        weekly_hours: 16
+      nephew:
+        age: 17
+        is_claimant_or_partner: false
+        current_education: UPPER_SECONDARY
+        is_excluded_from_benefits_under_leaving_care_act: true
+    benunits:
+      family:
+        members: [claimant, nephew]
+        would_claim_uc: false
+        would_claim_housing_benefit: true
+        housing_benefit_eligible: true
+        housing_benefit_family_premium_category: ORDINARY_PROTECTED
+    households:
+      home:
+        members: [claimant, nephew]
+        country: ENGLAND
+        savings: 0
+        council_tax: 0
+        rent: 6_000
+        tenure_type: RENT_FROM_COUNCIL
+  output:
+    is_housing_benefit_lone_parent: false
+    is_housing_benefit_single_claimant: true
+    housing_benefit_applicable_amount: 4_968.60
+    housing_benefit_non_dep_deductions: 0
+    housing_benefit: 2_898.59
+    is_lone_parent: true
+
+- name: The same aunt where the Act does not apply
+  # Main's figure above, with the input left out.
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    people:
+      claimant:
+        age: 40
+        is_claimant_or_partner: true
+        employment_income: 10_000
+        weekly_hours: 16
+      nephew:
+        age: 17
+        is_claimant_or_partner: false
+        current_education: UPPER_SECONDARY
+    benunits:
+      family:
+        members: [claimant, nephew]
+        would_claim_uc: false
+        would_claim_housing_benefit: true
+        housing_benefit_eligible: true
+        housing_benefit_family_premium_category: ORDINARY_PROTECTED
+    households:
+      home:
+        members: [claimant, nephew]
+        country: ENGLAND
+        savings: 0
+        council_tax: 0
+        rent: 6_000
+        tenure_type: RENT_FROM_COUNCIL
+  output:
+    is_housing_benefit_lone_parent: true
+    housing_benefit_applicable_amount: 6_020.04
+    housing_benefit: 4_836.01
+
+- name: Another child keeps the aunt a lone parent
+  # The family premium is one amount: 6,020.04, as on main.
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    people:
+      claimant:
+        age: 40
+        is_claimant_or_partner: true
+        employment_income: 10_000
+        weekly_hours: 16
+      nephew:
+        age: 17
+        is_claimant_or_partner: false
+        current_education: UPPER_SECONDARY
+        is_excluded_from_benefits_under_leaving_care_act: true
+      child:
+        age: 8
+    benunits:
+      family:
+        members: [claimant, nephew, child]
+        would_claim_uc: false
+        would_claim_housing_benefit: true
+        housing_benefit_eligible: true
+        housing_benefit_family_premium_category: ORDINARY_PROTECTED
+    households:
+      home:
+        members: [claimant, nephew, child]
+        country: ENGLAND
+        savings: 0
+        council_tax: 0
+        rent: 6_000
+        tenure_type: RENT_FROM_COUNCIL
+  output:
+    is_child_or_young_person_for_housing_benefit: [false, false, true]
+    is_housing_benefit_lone_parent: true
+    is_housing_benefit_single_claimant: false
+    housing_benefit_applicable_amount: 6_020.04
+    housing_benefit: 4_836.01
+
+- name: A couple lose the family premium
+  # Main 52 x (150.15 + 20.22) = 8,859.24. Without the premium 7,807.80.
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    people:
+      claimant:
+        age: 40
+        is_claimant_or_partner: true
+      partner:
+        age: 42
+        is_claimant_or_partner: true
+      nephew:
+        age: 17
+        is_claimant_or_partner: false
+        current_education: UPPER_SECONDARY
+        is_excluded_from_benefits_under_leaving_care_act: true
+    benunits:
+      family:
+        members: [claimant, partner, nephew]
+        would_claim_uc: false
+        would_claim_housing_benefit: true
+        housing_benefit_eligible: true
+        housing_benefit_family_premium_category: ORDINARY_PROTECTED
+        relation_type: COUPLE
+    households:
+      home:
+        members: [claimant, partner, nephew]
+        country: ENGLAND
+        savings: 0
+        council_tax: 0
+  output:
+    housing_benefit_applicable_amount: 7_807.80
+    is_housing_benefit_single_claimant: false
+    is_housing_benefit_lone_parent: false
+
+- name: A pension-age claimant is a single claimant too
+  # 52 x 256 = 13,312. Main adds the family premium: 14,363.44.
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    people:
+      claimant:
+        age: 75
+        is_claimant_or_partner: true
+      nephew:
+        age: 17
+        is_claimant_or_partner: false
+        current_education: UPPER_SECONDARY
+        is_excluded_from_benefits_under_leaving_care_act: true
+    benunits:
+      family:
+        members: [claimant, nephew]
+        would_claim_uc: false
+        would_claim_housing_benefit: true
+        housing_benefit_eligible: true
+        housing_benefit_family_premium_category: ORDINARY_PROTECTED
+    households:
+      home:
+        members: [claimant, nephew]
+        country: ENGLAND
+        savings: 0
+        council_tax: 0
+  output:
+    is_housing_benefit_single_claimant: true
+    housing_benefit_applicable_amount: 13_312
+
+- name: The Act covers a 16-year-old, in education or not, but no child of 15 and nobody of 18
+  # Main says that no 16-year-old is a non-dependant, because one who has left school is a
+  # young person for part of the year. One whom the Act covers never is.
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    people:
+      claimant:
+        age: 40
+        is_claimant_or_partner: true
+      at_15:
+        age: 15
+        is_claimant_or_partner: false
+        current_education: LOWER_SECONDARY
+        is_excluded_from_benefits_under_leaving_care_act: true
+      at_16:
+        age: 16
+        is_claimant_or_partner: false
+        current_education: UPPER_SECONDARY
+        is_excluded_from_benefits_under_leaving_care_act: true
+      left_school:
+        age: 16
+        is_claimant_or_partner: false
+        current_education: NOT_IN_EDUCATION
+        is_excluded_from_benefits_under_leaving_care_act: true
+      at_18:
+        age: 18
+        is_claimant_or_partner: false
+        current_education: UPPER_SECONDARY
+        is_excluded_from_benefits_under_leaving_care_act: true
+    benunits:
+      family:
+        members: [claimant, at_15, at_16, left_school, at_18]
+        would_claim_uc: false
+        would_claim_housing_benefit: true
+        housing_benefit_eligible: true
+        housing_benefit_family_premium_category: ORDINARY_PROTECTED
+    households:
+      home:
+        members: [claimant, at_15, at_16, left_school, at_18]
+        country: ENGLAND
+        savings: 0
+        council_tax: 0
+  output:
+    is_care_leaver_outside_housing_benefit_family: [false, false, true, true, false]
+    is_child_or_young_person_for_housing_benefit: [false, true, false, false, true]
+    housing_benefit_has_non_dependant: true
+
+- name: A single claimant of 30 keeps the rate for two bedrooms
+  # Reg 13D(2)(a)(i): a young individual gets the shared rate only with no non-dependant.
+  # The nephew is one, so the two bedrooms decide, as on main.
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    people:
+      claimant:
+        age: 30
+        is_claimant_or_partner: true
+      nephew:
+        age: 16
+        is_claimant_or_partner: false
+        current_education: UPPER_SECONDARY
+        is_excluded_from_benefits_under_leaving_care_act: true
+    benunits:
+      family:
+        members: [claimant, nephew]
+        would_claim_uc: false
+        would_claim_housing_benefit: true
+        housing_benefit_eligible: true
+        housing_benefit_family_premium_category: ORDINARY_PROTECTED
+    households:
+      home:
+        members: [claimant, nephew]
+        country: ENGLAND
+        savings: 0
+        council_tax: 0
+        rent: 9_000
+        tenure_type: RENT_PRIVATELY
+  output:
+    is_housing_benefit_young_individual: true
+    housing_benefit_has_non_dependant: true
+    housing_benefit_LHA_allowed_bedrooms: 2
+    housing_benefit_LHA_category: C
+
+- name: The benefit cap for a single claimant applies
+  # Reg 75CA turns on a single claimant. Main uses the higher limit for a lone parent.
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    people:
+      claimant:
+        age: 40
+        is_claimant_or_partner: true
+      nephew:
+        age: 16
+        is_claimant_or_partner: false
+        current_education: UPPER_SECONDARY
+        is_excluded_from_benefits_under_leaving_care_act: true
+    benunits:
+      family:
+        members: [claimant, nephew]
+        would_claim_uc: false
+        would_claim_housing_benefit: true
+        housing_benefit_eligible: true
+        housing_benefit_family_premium_category: ORDINARY_PROTECTED
+    households:
+      home:
+        members: [claimant, nephew]
+        country: ENGLAND
+        savings: 0
+        council_tax: 0
+  output:
+    is_housing_benefit_benefit_cap_single_claimant_rate: true
+
+- name: The care leaver brings no premium, disregard or childcare
+  # Main adds 84.46 x 52 = 4,391.92 for the disabled young person, disregards 15 x 52 = 780
+  # of maintenance, and counts a disabled 16-year-old for childcare.
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    people:
+      claimant:
+        age: 40
+        is_claimant_or_partner: true
+        spousal_maintenance_income: 2_000
+      nephew:
+        age: 16
+        is_claimant_or_partner: false
+        current_education: UPPER_SECONDARY
+        is_excluded_from_benefits_under_leaving_care_act: true
+        is_disabled_for_benefits: true
+        pip_dl: 3_988.40
+    benunits:
+      family:
+        members: [claimant, nephew]
+        would_claim_uc: false
+        would_claim_housing_benefit: true
+        housing_benefit_eligible: true
+        housing_benefit_family_premium_category: ORDINARY_PROTECTED
+    households:
+      home:
+        members: [claimant, nephew]
+        country: ENGLAND
+        savings: 0
+        council_tax: 0
+  output:
+    housing_benefit_child_disability_premiums: 0
+    housing_benefit_maintenance_disregard: 0
+    num_relevant_children_for_housing_benefit_childcare: 0
+    housing_benefit_family_premium: 0
+
+- name: Northern Ireland leaves out the same young person
+  # SR 2006/405, with the Children (Leaving Care) Act (Northern Ireland) 2002: 4,968.60.
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    people:
+      claimant:
+        age: 40
+        is_claimant_or_partner: true
+      nephew:
+        age: 17
+        is_claimant_or_partner: false
+        current_education: UPPER_SECONDARY
+        is_excluded_from_benefits_under_leaving_care_act: true
+    benunits:
+      family:
+        members: [claimant, nephew]
+        would_claim_uc: false
+        would_claim_housing_benefit: true
+        housing_benefit_eligible: true
+        housing_benefit_family_premium_category: ORDINARY_PROTECTED
+    households:
+      home:
+        members: [claimant, nephew]
+        country: NORTHERN_IRELAND
+        savings: 0
+        council_tax: 0
+  output:
+    is_housing_benefit_single_claimant: true
+    housing_benefit_applicable_amount: 4_968.60
+
+- name: Someone placed by a local authority stays placed
+  # A limit, as on main: reg 19(2)(c) can cover them too, but the model treats them as placed.
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    people:
+      claimant:
+        age: 40
+        is_claimant_or_partner: true
+      nephew:
+        age: 17
+        is_claimant_or_partner: false
+        current_education: UPPER_SECONDARY
+        is_excluded_from_benefits_under_leaving_care_act: true
+        is_looked_after_by_local_authority: true
+    benunits:
+      family:
+        members: [claimant, nephew]
+        would_claim_uc: false
+        would_claim_housing_benefit: true
+        housing_benefit_eligible: true
+        housing_benefit_family_premium_category: ORDINARY_PROTECTED
+    households:
+      home:
+        members: [claimant, nephew]
+        country: ENGLAND
+        savings: 0
+        council_tax: 0
+  output:
+    is_care_leaver_outside_housing_benefit_family: [false, false]
+    is_child_or_young_person_placed_with_family: [false, true]
+    is_housing_benefit_single_claimant: true
+    housing_benefit_has_non_dependant: false

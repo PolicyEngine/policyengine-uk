@@ -1,0 +1,14 @@
+description: Part of the year's means-tested Cost of Living Payments whose qualifying period falls before the year starts, included in the yearly total. Parliament set the first payment under the Social Security (Additional Payments) Act 2023 at £301, for an award in the month ending on 25 February 2023, and the model pays it in 2023-24. The model pays this part on cost_of_living_payment_february_2023_award where that is entered, and otherwise on the award for the year, as it pays the rest. It pays no more than the yearly total.
+values:
+  0001-01-01: 0
+  2023-01-01: 301
+  2024-01-01: 0
+metadata:
+  unit: currency-GBP
+  period: year
+  label: Means-tested Cost-of-Living Payment decided before the year
+  reference:
+    - title: Social Security (Additional Payments) Act 2023, section 1(1)(a) and (2)(a)
+      href: https://www.legislation.gov.uk/ukpga/2023/7/section/1
+    - title: Social Security Additional Payments (First Qualifying Day) Regulations 2023, regulation 2
+      href: https://www.legislation.gov.uk/uksi/2023/361/made

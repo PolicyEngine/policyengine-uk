@@ -496,7 +496,7 @@
     region: [LONDON, LONDON, LONDON]
     local_authority: [NEWHAM, NEWHAM, NEWHAM]
   output:
-    WTC_worker_element: [950, 0, 950]
+    WTC_worker_element: [951.60, 0, 951.60]
     council_tax_reduction_working_age_earnings_disregard: [1_149.20, 260, 260]
 
 - name: Each of the three passporting benefits exempts all Newham earnings

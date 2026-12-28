@@ -529,20 +529,26 @@ def test_rate_probe_keeps_baseline_allowance_allocation(sim):
 
 
 @pytest.mark.parametrize(
-    "changes",
+    "changes, tax",
     [
-        # An intermediate band added, and the higher band taken away.
-        {"rates[2].threshold": 20_000, "rates[2].rate": 0.3},
-        {"rates[3].rate": None},
+        # An intermediate band added. £53,000 less £11,000 is £42,000:
+        # £20,000 x 20% + £11,500 x 30% + £10,500 x 40%.
+        ({"rates[2].threshold": 20_000, "rates[2].rate": 0.3}, 11_650),
+        # The higher band taken away: £42,000 x 20%.
+        ({"rates[3].rate": None}, 8_400),
     ],
 )
-def test_a_reform_cannot_add_or_remove_a_scottish_band_in_2016(mixed_sim, changes):
-    # In 2016-17 the three Scottish rates applied within the UK limits.
-    set_people(mixed_sim, NIL_RATE, 2016)
+def test_a_reform_that_adds_or_removes_a_scottish_band_sets_its_own_limits(
+    mixed_sim, changes, tax
+):
+    # In 2016-17 the three Scottish rates applied within the UK limits. Those
+    # limits have no place for another band, so the reform's own bands apply.
+    set_people(mixed_sim, [(53_000, 0, 0, 0, 0)] * PEOPLE, 2016)
     changes = {
         f"gov.hmrc.income_tax.rates.scotland.{name}": value
         for name, value in changes.items()
     }
     with law(mixed_sim, 2016, changes):
-        with pytest.raises(ValueError, match="not add or remove a Scottish band"):
-            mixed_sim.calculate("income_tax", 2016)
+        paid = mixed_sim.calculate("income_tax", 2016)
+    # England: £32,000 x 20% + £10,000 x 40%.
+    np.testing.assert_allclose(paid, [tax, 10_400] * (PEOPLE // 2), atol=0.01)

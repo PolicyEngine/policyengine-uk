@@ -27,9 +27,14 @@ Parliament raises the basic and higher rate limits by the contribution where
 higher or additional rate tax is chargeable (s. 192(4)), and for a Scottish
 taxpayer the Scottish basic rate limit and the Scottish rate limits above it
 where a Scottish rate above the Scottish basic rate is chargeable
-(s. 192(4A)). Deducting the contribution from the bottom of non-savings
+(s. 192(4A)). Section 192(4B) covers claims where Welsh higher or additional
+rate tax is chargeable. Deducting the contribution from the bottom of non-savings
 income moves every slice of income down against those limits, as raising
-them does. Neither arrangement gives a Step 2 deduction the taxpayer can set
+them does. It would move the income down against the starting rate limit for
+savings too, which s. 192 leaves alone. The search uses the same adjustment
+and exceptions as the final calculation
+(``starting_rate_limit_used_by_relief_at_source``). Neither arrangement
+gives a Step 2 deduction the taxpayer can set
 against savings or dividends, so the search holds
 ``min(pension relief, non-savings income)`` on non-savings income and shares
 only the rest.
@@ -327,6 +332,7 @@ from policyengine_core import periods
 from policyengine_core.parameters import get_parameter
 
 from policyengine_uk.utils.entered_fractions import entered_in_fractions
+from policyengine_uk.utils.gift_aid import grossed_up_gift
 from policyengine_uk.utils.income_tax import (
     CPS_FULL_TRANSFER,
     STATUTORY_MARRIAGE_ALLOWANCE_VARIABLES,
@@ -337,6 +343,7 @@ from policyengine_uk.utils.income_tax import (
     listed_statutory_marriage_allowance_value,
     scottish_property_tax_scale,
     scottish_rate_changes_2016_17,
+    starting_rate_limit_used_by_relief_at_source,
     statutory_marriage_allowance_value,
     uses_scottish_income_tax,
     uses_scottish_rates_on_uk_limits,
@@ -408,10 +415,10 @@ SUMS = {
         (),
     ),
     "taxable_property_income": (
-        ("property_income",),
+        ("property_income", "taxable_rent_a_room_income"),
         ("deductible_property_finance_costs", "property_allowance_deduction"),
         True,
-        ("taxable_rent_a_room_income",),
+        (),
     ),
     "taxable_savings_interest_income": (
         ("savings_interest_income", "other_investment_income"),
@@ -435,8 +442,9 @@ SUMS = {
 # The Personal Allowance is a whole number of pounds (``np.ceil`` in its
 # formula), which float32 holds exactly. Float32 rounding of adjusted net
 # income could move it by a pound only in the taper, above £100,000 of net
-# income, where ``_low_precision`` keeps the room anyway.
-EXACT = ("personal_allowance",)
+# income, where ``_low_precision`` keeps the room anyway. Blind Person's
+# Allowance from a claim is a whole number of pounds too.
+EXACT = ("personal_allowance", "blind_persons_allowance_from_claim")
 # The amounts the rate test reads beside net income and the allowances, which
 # hold them as parts: savings, dividends and property income in net income
 # with the trade loss relief taken off it, and pension relief in the
@@ -567,6 +575,9 @@ def _inputs(person, period, income_tax):
         pension=values("pension_contributions_relief"),
         earned_exclusions=earned_exclusions,
         gift=values("gift_aid_grossed_up"),
+        starting_limit_used=starting_rate_limit_used_by_relief_at_source(
+            person, period
+        ),
         scottish=np.asarray(uses_scottish_income_tax(person, period)),
         **{
             name: change * on_uk_limits
@@ -682,7 +693,14 @@ def _build(inputs, income_tax):
         ),
         savings_rates=savings_rates,
         property_rates=property_rates,
-        starting_limit=rates.savings_starter_rate.allowance,
+        # Relief at source moves non-savings income down against the other
+        # limits, as s. 192(4) raises them, but not against this one.
+        starting_limit=np.maximum(
+            0,
+            rates.savings_starter_rate.allowance
+            - columns.get("starting_limit_used", np.zeros_like(savings))
+            * rates.savings_starter_rate.phase_out,
+        ),
         phase_out=rates.savings_starter_rate.phase_out,
         savings_allowance=columns["savings_allowance"],
         dividend_allowance=income_tax.allowances.dividend_allowance,
@@ -835,6 +853,19 @@ def _listed(person, period, variables):
     return tuple(variables or ())
 
 
+def _definition_in(variable, root, period):
+    """The definition the model uses for ``variable`` in ``period``. A reform
+    that applies only in some years gives the variable one formula, which
+    chooses the reform's definition or the original in each year
+    (``apply_period_aware_reform``)."""
+    while True:
+        formula = variable.get_formula(period)
+        choose = getattr(formula, "_period_aware_definition", None)
+        if choose is None:
+            return variable
+        variable = choose(root, period)
+
+
 def _held_error(person, period, income_tax, name, known):
     """A bound, in pounds, on how far the float32 amount the model holds for
     ``name`` can sit from the amount the entries give, or infinity where the
@@ -904,6 +935,9 @@ def _held_error(person, period, income_tax, name, known):
             entered_in_fractions(person, name, period), np.inf, _entry_error(held)
         )
         return known[name]
+    variable = _definition_in(
+        variable, person.simulation.tax_benefit_system.parameters, period
+    )
     plus, minus, floored, after = (), (), False, ()
     if name == "net_income_before_trade_loss_relief":
         plus = tuple(income_tax.adjusted_net_income_components)
@@ -1033,7 +1067,7 @@ def _hidden_excess(person, period, income_tax, limits, earned_exclusions):
         bound = bound + _entry_error(held_gross)
     else:
         gift = np.asarray(person("gift_aid", period), dtype=np.float64)
-        gross = _whole_pence(gift) / (1 - income_tax.rates.uk.rates[0])
+        gross = grossed_up_gift(_whole_pence(gift), income_tax.rates.uk.rates[0])
         bound = bound + np.where(
             np.abs(gift) < INDISTINCT, np.abs(held_gross - gross), np.inf
         )

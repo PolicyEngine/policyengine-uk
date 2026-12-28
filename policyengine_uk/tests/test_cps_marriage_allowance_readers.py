@@ -508,8 +508,16 @@ REVIEWED_READERS = {
         # A branch output, the entitlement check and the cut the elector
         # makes. The cut is the masked transferable amount, zero for covered
         # spouses, capped at the allowance.
+        # Read in a branch and set again at the same value in a second one, so
+        # that only the rate limits differ. A CPS transfer is added to the
+        # allowances separately, the same way in both.
+        "low_earners_pension_payment.py": 1,
         "makes_marriage_allowance_election.py": 3,
         "marriage_tax_reforms.py": 1,
+        # Whether a State Pension needed a tax return in 2015-16: the pensioner's
+        # own allowance, after any Marriage Allowance they give up. The CPS
+        # transfer doesn't change it.
+        "student_loan_repaid_through_tax_return.py": 1,
         "supplied_inputs.py": 1,
         "unused_personal_allowance.py": 1,
     },
@@ -518,11 +526,16 @@ REVIEWED_READERS = {
         "income_tax_allocation.py": 1,
         "makes_marriage_allowance_election.py": 1,
         "marriage_allowance_tax_reduction.py": 1,
+        # Looks only for an entered amount, to refuse it beside a claim for
+        # Married Couple's Allowance. No tax is worked out from it, and a
+        # reform's own amount is not an entry.
+        "married_couples_allowance_from_claim.py": 1,
     },
     "allowances": {
         # Route the raw aggregate, check its provenance for comparisons,
-        # and read it through the effective or pooled allowance amount.
-        "income_tax.py": 4,
+        # and read it through the effective or pooled allowance amount. The
+        # starting rate limit for savings reads it through income_tax_base.
+        "income_tax.py": 5,
         # Four routed reads, three uses of the resulting allocation column,
         # and one rounding check of the raw aggregate and its components.
         "income_tax_allocation.py": 8,
@@ -531,8 +544,10 @@ REVIEWED_READERS = {
         # for uncovered couples, and covered spouses have no transferable
         # amount to cut. The split reads its pooled aggregate separately.
         "makes_marriage_allowance_election.py": 4,
-        # Register and route the pooled aggregate to the shared reader.
-        "marriage_tax_reforms.py": 2,
+        # Register and route the pooled aggregate to the shared reader, and
+        # name the variable among those the expanded reform replaces only in
+        # its own years.
+        "marriage_tax_reforms.py": 3,
         # Both calculations read the aggregate through income_tax_base.
         "savings_allowance.py": 1,
         "tax_band.py": 3,
