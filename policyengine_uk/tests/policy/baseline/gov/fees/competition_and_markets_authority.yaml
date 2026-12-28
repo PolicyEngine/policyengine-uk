@@ -18,3 +18,23 @@
     firm_cma_merger_target_uk_turnover: [20_000_000, 50_000_000, 500_000_000]
   output:
     firm_fee__competition_and_markets_authority__merger_fee: [0, 0, 0]
+
+- name: competition_and_markets_authority.digital_markets_levy, the variable row puts firm_sms_levy_paid into firm_statutory_levies.
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    firm_sms_levy_paid: [1000]
+    firm_fee_units__companies_house__confirmation_statement: [0]
+  output:
+    # The supplied £1,000 and nothing else.
+    firm_statutory_levies: [1000]
+    firm_fee_body__competition_and_markets_authority: [1000]
+
+- name: competition_and_markets_authority.digital_markets_levy, nothing by default.
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    firm_fee_units__companies_house__confirmation_statement: [0]
+  output:
+    firm_sms_levy_paid: [0]
+    firm_statutory_levies: [0]

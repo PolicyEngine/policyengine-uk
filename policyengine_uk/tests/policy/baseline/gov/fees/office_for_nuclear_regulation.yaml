@@ -1,0 +1,21 @@
+# Worked cases for the Office for Nuclear Regulation rows of the fee table.
+
+- name: office_for_nuclear_regulation.regulatory_charges, the variable row puts firm_onr_charges_paid into firm_statutory_fees.
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    firm_onr_charges_paid: [1000]
+    firm_fee_units__companies_house__confirmation_statement: [0]
+  output:
+    # The supplied £1,000 and nothing else.
+    firm_statutory_fees: [1000]
+    firm_fee_body__office_for_nuclear_regulation: [1000]
+
+- name: office_for_nuclear_regulation.regulatory_charges, nothing by default.
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    firm_fee_units__companies_house__confirmation_statement: [0]
+  output:
+    firm_onr_charges_paid: [0]
+    firm_statutory_fees: [0]

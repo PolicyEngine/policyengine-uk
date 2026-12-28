@@ -1,0 +1,22 @@
+# Recycling evidence (PRN and PERN) cost, a supplied memo in no total.
+- name: Case 1, the supplied cost reaches no total.
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    firm_packaging_recycling_evidence_cost: [80_000]
+    firm_fee_units__companies_house__confirmation_statement: [0]
+  output:
+    firm_statutory_cost: [0]
+    firm_statutory_fees: [0]
+    firm_statutory_levies: [0]
+    firm_borne_tax: [0]
+    firm_tax: [0]
+    firm_packaging_epr_fee: [0]
+
+- name: Case 2, nothing by default.
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [LONDON]
+  output:
+    firm_packaging_recycling_evidence_cost: [0]

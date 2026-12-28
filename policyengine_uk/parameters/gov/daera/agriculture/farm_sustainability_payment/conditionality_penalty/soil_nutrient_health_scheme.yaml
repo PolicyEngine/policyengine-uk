@@ -1,0 +1,15 @@
+description: The Department of Agriculture, Environment and Rural Affairs cuts the Farm Sustainability Payment by this share if the farm did not complete Soil Nutrient Health Scheme training by 15 May 2027.
+# Farm Sustainability Payments Regulations (Northern Ireland) 2025
+# (SR 2025/179) reg 11(4) and Sch 3 Table 1: 10% for 2027, 15% from 2028. In
+# operation 1 January 2026; carried forward, not a forecast.
+values:
+  0000-01-01: 0
+  2027-01-01: 0.1
+  2028-01-01: 0.15
+metadata:
+  unit: /1
+  period: year
+  label: Farm Sustainability Payment penalty for missing Soil Nutrient Health Scheme training
+  reference:
+    - title: SR 2025/179, regulation 3(1) and Schedule 3 Table 1
+      href: https://www.legislation.gov.uk/nisr/2025/179/made

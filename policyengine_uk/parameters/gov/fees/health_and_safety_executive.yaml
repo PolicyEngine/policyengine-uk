@@ -1,4 +1,4 @@
-description: "Charges the Health and Safety Executive makes for intervention, permissioning, licensing, UK REACH, biocides and chemical classification."
+description: "Charges the Health and Safety Executive makes for intervention, permissioning, licensing, UK REACH, biocides, chemical classification and pesticides."
 metadata:
   label: "Health and Safety Executive"
 # HSE hourly charges are £ an hour times the hours HSE invoices, which the firm
@@ -1516,3 +1516,26 @@ clp_classification_proposal_days:
       reference:
         - title: "Health and Safety and Nuclear (Fees) Regulations 2022 (SI 2022/1378) Schedule 16, sums substituted by SI 2024/322 from 1 April 2024"
           href: https://www.legislation.gov.uk/uksi/2022/1378/schedule/16
+pesticides_annual_charge:
+  description: "HSE annual charge on holders of pesticide authorisations and of biocide approvals under the Control of Pesticides Regulations, supplied by the firm (firm_hse_pesticides_annual_charge_paid): an amount supplied, not a computed rule. No current percentage is published. This row puts it in firm_statutory_levies."
+  metadata:
+    label: "HSE annual charge on pesticides and older biocides"
+    fee:
+      shape: variable
+      variable: firm_hse_pesticides_annual_charge_paid
+      total: firm_statutory_levies
+      payee: "Health and Safety Executive"
+      nations: UK
+  in_force:
+    description: "Whether this charge is modelled for the model year. A variable row is not switched by in_force: the dates record the first model year the charge applies."
+    values:
+      1900-01-01: false
+      2011-09-24: true
+    metadata:
+      unit: bool
+      label: "HSE annual charge on pesticides and older biocides in force"
+      reference:
+        - title: "HSE, Annual charge"
+          href: https://www.hse.gov.uk/pesticides/applicant-guide/annual-charge.htm
+        - title: "Plant Protection Products (Fees and Charges) Regulations 2011 (SI 2011/2132), reg 8"
+          href: https://www.legislation.gov.uk/uksi/2011/2132/regulation/8

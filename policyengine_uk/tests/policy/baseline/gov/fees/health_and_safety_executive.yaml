@@ -1057,3 +1057,23 @@
     firm_region: [LONDON]
   output:
     firm_fee__health_and_safety_executive__clp_classification_proposal_days: [0]
+
+- name: health_and_safety_executive.pesticides_annual_charge, the variable row puts firm_hse_pesticides_annual_charge_paid into firm_statutory_levies.
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    firm_hse_pesticides_annual_charge_paid: [1000]
+    firm_fee_units__companies_house__confirmation_statement: [0]
+  output:
+    # The supplied £1,000 and nothing else.
+    firm_statutory_levies: [1000]
+    firm_fee_body__health_and_safety_executive: [1000]
+
+- name: health_and_safety_executive.pesticides_annual_charge, nothing by default.
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    firm_fee_units__companies_house__confirmation_statement: [0]
+  output:
+    firm_hse_pesticides_annual_charge_paid: [0]
+    firm_statutory_levies: [0]
