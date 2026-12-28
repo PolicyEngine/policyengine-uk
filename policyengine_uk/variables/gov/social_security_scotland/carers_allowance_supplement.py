@@ -1,5 +1,7 @@
 from policyengine_uk.model_api import *
 from policyengine_uk.utils.benefit_unit import HALF_PENNY
+from policyengine_uk.utils.dates import birth_day
+from policyengine_uk.utils.single_precision import whole_pence
 from policyengine_uk.variables.household.demographic.country import Country
 
 
@@ -20,7 +22,8 @@ class carers_allowance_supplement(Variable):
         "(scottish_carer_supplement). Only people who still get Carer's "
         "Allowance itself, under a saving for people aged 65 or over in 2002, "
         "keep this payment, so from 2026-27 the model pays it only on "
-        "carers_allowance in Scotland with no Carer Support Payment. A few "
+        "carers_allowance in Scotland with no Carer Support Payment. The "
+        "person must have been born on or before 27 October 1937. A few "
         "people whose Carer Support Payment was running on after a death or a "
         "move on 14 March 2026 also keep it. For these saved awards in 2026-27, "
         "enter carers_allowance_supplement and set scottish_carer_supplement "
@@ -43,6 +46,7 @@ class carers_allowance_supplement(Variable):
         "https://www.legislation.gov.uk/ssi/2023/302/regulation/20/2023-11-19",
         "https://www.legislation.gov.uk/ssi/2025/340/schedule/1/paragraph/2/made",
         "https://www.legislation.gov.uk/ssi/2025/340/regulation/6/made",
+        "https://www.legislation.gov.uk/uksi/2002/1457/article/4/made",
         "https://www.legislation.gov.uk/ukpga/2019/1/section/12",
         "https://www.mygov.scot/carers-allowance-supplement",
     )
@@ -55,14 +59,16 @@ class carers_allowance_supplement(Variable):
         support = person("carer_support_payment", period)
         rate = parameters(period).gov.dwp.carers_allowance.rate
         full_rate = WEEKS_IN_YEAR * rate
+        full_pence = whole_pence(full_rate)
 
         def is_whole_year(paid, benefit):
             overlapping = person(f"{benefit}_overlapping_benefits", period)
-            left = full_rate - overlapping
+            left = full_pence - whole_pence(overlapping)
             # Weekly amounts are whole pence. The margin stays below what is left
             # after an overlapping benefit, however little that is.
-            margin = max_(WEEKS_IN_YEAR * HALF_PENNY, 0.01 * left)
-            return (paid > 0) & (np.abs(paid - left) <= margin)
+            margin = max_(WEEKS_IN_YEAR * HALF_PENNY * 100, left / 100)
+            paid_pence = whole_pence(paid)
+            return (paid_pence > 0) & (np.abs(paid_pence - left) <= margin)
 
         # An award that the model works out is always a whole year's.
         april = is_whole_year(allowance, "carers_allowance")
@@ -72,14 +78,17 @@ class carers_allowance_supplement(Variable):
             april |= is_whole_year(support, "carer_support_payment")
             # One benefit and then the other.
             april |= is_whole_year(paid, "carer_support_payment")
-        april |= paid > 0.99 * full_rate
+        april |= (whole_pence(paid) > 0) & (
+            full_pence - whole_pence(paid) <= full_pence / 100
+        )
         # The dates are 26 weeks apart. An unbroken award of more than 26
         # weeks covers October's, but it can start after April's.
         october = april | (paid - 26 * rate > HALF_PENNY)
         if year >= 2026:
-            # The two benefits aren't paid together, so someone with Carer
-            # Support Payment isn't one of the people kept on the other.
-            kept = ~(support > 0)
+            # SI 2002/1457 art. 4 saved Carer's Allowance only for people who
+            # had reached 65 before 28 October 2002 (born by 27 October 1937),
+            # and the two benefits aren't paid together.
+            kept = ~(support > 0) & (birth_day(person, period) <= 19371027)
             april, october = april & kept, october & kept
 
         def amount(month):
