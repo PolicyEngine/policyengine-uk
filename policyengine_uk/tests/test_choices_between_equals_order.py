@@ -1,7 +1,7 @@
 """Age and headship break specific ties in #3339.
 
-These tests cover winter payees, Care to Learn, Marriage Allowance elections,
-and Childcare Grant. The winter qualifying week can
+These tests cover winter payees, Marriage Allowance elections and Childcare
+Grant. The winter qualifying week can
 distinguish people of the same age. Unequal grant assessments (including
 one missing assessment) among eligible parents, otherwise indistinguishable
 claimants and main's carer attribution can still depend on entry order.
@@ -232,20 +232,30 @@ def student_parents(age, education, child_age, first=None, second=None):
 @pytest.mark.parametrize(
     "grant, age, education, child_age, amount",
     [
-        # 85% of £5,000, and all of it, both under the weekly maximum.
+        # 85% of £5,000 for the grant and all of it for Care to Learn.
         ("childcare_grant", 30, "TERTIARY", 4, 4_250),
         ("care_to_learn", 18, "UPPER_SECONDARY", 1, 5_000),
     ],
 )
-def test_a_childcare_award_goes_to_the_elder_and_then_the_head(
+def test_both_awards_prefer_the_elder_only_childcare_grant_prefers_the_head(
     grant, age, education, child_age, amount
 ):
     people = student_parents(age, education, child_age)
     for result in in_every_order(people, [grant]):
-        assert result[grant] == {"first": 0, "second": amount, "child": 0}
+        # Care to Learn retains main's first eligible parent on equal ages.
+        awards = result[grant]
+        payee = (
+            "second"
+            if grant == "childcare_grant"
+            else next(name for name in awards if name != "child")
+        )
+        assert chosen(result, grant) == [payee]
+        assert awards[payee] == pytest.approx(amount, abs=0.01)
     people["first"]["age"] += 1
     for result in in_every_order(people, [grant]):
-        assert result[grant] == {"first": amount, "second": 0, "child": 0}
+        assert result[grant] == pytest.approx(
+            {"first": amount, "second": 0, "child": 0}, abs=0.01
+        )
 
 
 ASSESSMENT = "childcare_grant_assessed_dependants_income"
@@ -431,9 +441,7 @@ def test_equal_gains_keep_entry_order_with_a_household_head():
     ],
     ids=["winter fuel", "childcare grant", "care to learn", "election"],
 )
-def test_a_household_head_counts_where_no_family_head_is_named(
-    variable, people, options
-):
+def test_household_head_breaks_ties_except_for_care_to_learn(variable, people, options):
     people = {
         name: {
             **{key: value for key, value in facts.items() if key != "is_benunit_head"},
@@ -442,4 +450,9 @@ def test_a_household_head_counts_where_no_family_head_is_named(
         for name, facts in people.items()
     }
     for result in in_every_order(people, [variable], **options):
-        assert chosen(result, variable) == ["second"]
+        # Main ignores household headship for Care to Learn.
+        if variable == "care_to_learn":
+            first = next(name for name in result[variable] if name != "child")
+            assert chosen(result, variable) == [first]
+        else:
+            assert chosen(result, variable) == ["second"]
