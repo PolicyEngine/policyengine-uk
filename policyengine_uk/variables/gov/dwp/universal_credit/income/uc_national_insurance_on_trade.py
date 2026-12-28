@@ -1,4 +1,5 @@
 from policyengine_uk.model_api import *
+from policyengine_uk.utils.carried_interest import assessed_without_carried_interest
 
 
 class uc_national_insurance_on_trade(Variable):
@@ -19,6 +20,11 @@ class uc_national_insurance_on_trade(Variable):
     )
 
     def formula(person, period, parameters):
+        without = assessed_without_carried_interest(
+            person, period, "uc_national_insurance_on_trade"
+        )
+        if without is not None:
+            return without
         trade = add(person, period, ["ni_class_2", "ni_class_4"])
         # Never more than the NI on earnings in use, which can be an input:
         # the rest of that figure is in respect of the employment.

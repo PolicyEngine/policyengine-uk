@@ -774,6 +774,34 @@ function = "rules_match_baseline"
 finding = "simulation.current_law_system"
 reason = "Shared helper. It compares the two systems' rules, to skip a measurement whose result is zero."
 
+[[include.exception]]
+rule = "core.formulas.current-law"
+path = "policyengine_uk/utils/capital_gains.py"
+function = "_carried_interest_changes_tax"
+finding = "person.simulation.current_law_system"
+reason = "The response compares the taxable share with current law. A switch between taxes must not trigger a gains response. The reform parameters alone cannot identify a switch."
+
+[[include.exception]]
+rule = "core.formulas.variable-definitions"
+path = "policyengine_uk/utils/capital_gains.py"
+function = "_may_have_carried_interest"
+finding = "simulation.tax_benefit_system.variables[name]"
+reason = "A reform can give carried interest a formula. Only a plain input can be ruled out because no positive amount is stored."
+
+[[include.exception]]
+rule = "core.formulas.stored-values"
+path = "policyengine_uk/utils/capital_gains.py"
+function = "_may_have_carried_interest"
+finding = "holder.get_known_periods()"
+reason = "An earlier entry can grow into the requested year. Check stored periods without asking for a gains projection that may end before that year."
+
+[[include.exception]]
+rule = "core.formulas.stored-values"
+path = "policyengine_uk/utils/capital_gains.py"
+function = "_may_have_carried_interest"
+finding = "holder.get_array(known, branch)"
+reason = "Only a positive amount on a visible branch can require a projection. has_any_input also counts zeros and entries on unrelated branches."
+
 # Shared helpers that ask what was entered or whether a reform replaced a
 # variable. These stay.
 

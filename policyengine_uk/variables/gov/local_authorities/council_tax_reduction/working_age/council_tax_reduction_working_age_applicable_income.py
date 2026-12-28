@@ -1,4 +1,5 @@
 from policyengine_uk.model_api import *
+from policyengine_uk.utils.carried_interest import assessed_without_carried_interest
 from policyengine_uk.utils.legacy_means_test_tax import legacy_means_test_tax_split
 from policyengine_uk.variables.gov.dwp.legacy_benefits_home_letting_income import (
     tax_on_disregarded_non_dependant_rent,
@@ -103,6 +104,11 @@ class council_tax_reduction_working_age_applicable_income(Variable):
     )
 
     def formula(benunit, period, parameters):
+        without = assessed_without_carried_interest(
+            benunit, period, "council_tax_reduction_working_age_applicable_income"
+        )
+        if without is not None:
+            return without
         country = benunit.household("country", period)
         wales = is_wales_scheme(country)
         scotland = is_scotland_scheme(country)

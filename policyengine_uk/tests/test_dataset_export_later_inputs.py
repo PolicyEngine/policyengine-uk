@@ -317,8 +317,8 @@ def test_every_reader_of_earlier_supplied_inputs_is_known():
         "utils/pip.py",
         # A year with its own input never runs these variables' formulas.
         "variables/household/demographic/current_education.py",
-        "variables/gov/hmrc/national_insurance/class_4/"
-        "ni_class_4_losses_brought_forward.py",
+        # Class 4 losses brought forward, likewise.
+        "utils/class_4_losses.py",
         "variables/input/uc_young_adult_housing_costs_excluded.py",
         # Earlier study.
         "variables/gov/dfe/maintenance_loans/maintenance_loan_in_higher_education.py",

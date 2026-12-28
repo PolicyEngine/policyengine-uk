@@ -89,4 +89,8 @@ class esa_income(Variable):
         reported_award = person("esa_income_reported", period) * ~person(
             "esa_income_report_closed", period
         )
+        if not (reported_award > 0).any():
+            # Every award starts from a report, so the work and capital tests
+            # need not run.
+            return benunit.empty_array()
         return income_related_esa_award_on_reports(benunit, period, reported_award)
