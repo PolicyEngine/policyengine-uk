@@ -221,6 +221,8 @@ def test_working_age_limit_and_tariff_income(country, own, eligible):
                 "tenant": {
                     "members": "tenant",
                     "would_claim_uc": {YEAR: False},
+                    # Payable all year, so that the abolition prompts no claim.
+                    "housing_benefit_payable_share": {YEAR: 1},
                     "benunit_reported_capital": {YEAR: own},
                 },
                 "lodger": {
@@ -587,6 +589,8 @@ def test_other_records_preserve_the_ordinary_assessment(
             "would_claim_uc": {year: False},
             "would_claim_pc": {year: False},
             "would_claim_housing_benefit": {year: True},
+            # Payable all year, so that the abolition prompts no claim.
+            "housing_benefit_payable_share": {year: 1},
         }
     # The child's £2,000 is included in the £16,500 household balance.
     savings = 16_500 if child else 18_000

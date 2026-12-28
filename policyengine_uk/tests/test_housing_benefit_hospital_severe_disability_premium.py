@@ -172,6 +172,7 @@ def test_a_native_partner_esa_award_keeps_the_working_age_route():
     for person in ordinary["people"].values():
         person["is_claimant_or_partner"] = {YEAR: True}
     ordinary["benunits"]["benunit"]["would_claim_uc"] = {YEAR: False}
+    ordinary["benunits"]["benunit"]["would_claim_uc_at_legacy_closure"] = {YEAR: False}
     hospital = copy.deepcopy(ordinary)
     hospital["people"]["person2"][HOSPITAL_FLAGS[1]] = {YEAR: True}
     hospital["people"]["person2"][DEEMED_CARER_FACT] = {YEAR: True}
@@ -547,6 +548,7 @@ def test_working_age_couple_hospital_deeming_reaches_hb_applicable_amount(countr
             {"age": {YEAR: 58}, "state_pension": {YEAR: 0}}
         )
     ordinary["benunits"]["benunit"]["would_claim_uc"] = {YEAR: False}
+    ordinary["benunits"]["benunit"]["would_claim_uc_at_legacy_closure"] = {YEAR: False}
     # Para 13(9): no disability premium, so only the severe one can change.
     ordinary["benunits"]["benunit"][
         "housing_benefit_claimant_has_limited_capability_for_work"
@@ -630,6 +632,7 @@ def _working_age_situation(country="ENGLAND", year=YEAR):
             "benunit": {
                 "members": list(people),
                 "would_claim_uc": {year: False},
+                "would_claim_uc_at_legacy_closure": {year: False},
                 "housing_benefit_claimant_has_limited_capability_for_work": {
                     year: True
                 },
