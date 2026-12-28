@@ -84,7 +84,6 @@ def test_ambiguous_adults_keep_main(year, separate, older, younger, pay):
 @pytest.mark.parametrize(
     "gap,spread,flag,home",
     [
-        (14, 5, False, False),
         (15, 5, False, True),
         (16, 5, False, True),
         (16, 15, True, True),
@@ -102,7 +101,9 @@ def test_age_evidence(year, separate, gap, spread, flag, home):
     if home:
         assert result == pytest.approx((standard(year), 50000), abs=0.01)
     elif separate:
-        assert result == (8610 if year == 2024 else 8877, 0)
+        # The flagged adult is a lone parent, and the other a grown child:
+        # 8,610 - floor(5,000 / 6.91), and 8,877 - floor(5,000 / 6.71).
+        assert result == (7887 if year == 2024 else 8132, 30000)
     else:
         assert result == (standard(year, False), 50000)
 
@@ -193,3 +194,18 @@ def test_child_in_students_own_unit(year):
     assert assess(year, adults, separate=True, baby=True) == pytest.approx(
         (8610 if year == 2024 else 8877, 0), abs=0.01
     )
+
+
+@pytest.mark.parametrize("separate", [False, True])
+def test_a_couple_whose_younger_member_is_14_years_older(year, separate):
+    adults = [
+        dict(age=38, employment_income=30000),
+        dict(age=33, employment_income=20000),
+    ]
+    result = assess(year, adults, separate=separate)
+    # In the student's own family the younger is a step-parent. Another family
+    # in a private let may be housemates.
+    if separate:
+        assert result == (8610 if year == 2024 else 8877, 0)
+    else:
+        assert result == pytest.approx((standard(year), 50000), abs=0.01)
