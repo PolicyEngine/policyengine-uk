@@ -784,10 +784,12 @@ weights = sim.get_weights("income_tax", 2025)
 modified_weights = weights * 1.1  # Increase all weights by 10%
 
 # Calculate population total with modified weights
-unweighted_values = sim.calculate("income_tax", 2025, unweighted=True)
-weighted_total = (unweighted_values * modified_weights).sum()
+values = sim.calculate("income_tax", 2025, use_weights=False)
+weighted_total = (values * modified_weights).sum()
 print(f"Total with 10% higher weights: £{weighted_total / 1e9:.1f}bn")
 ```
+
+`use_weights=False` gives a plain NumPy array, one value per person, benefit unit or household, in place of a weighted series.
 
 ### Subsampling a microsimulation
 
