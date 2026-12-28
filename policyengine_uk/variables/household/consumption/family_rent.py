@@ -1,4 +1,8 @@
 from policyengine_uk.model_api import *
+from policyengine_uk.utils.contributed_rent import (
+    recorded_personal_rent,
+    rent_multiplier,
+)
 
 
 class family_rent(Variable):
@@ -12,4 +16,6 @@ class family_rent(Variable):
     definition_period = YEAR
     unit = GBP
 
-    adds = ["personal_rent"]
+    def formula(benunit, period, parameters):
+        recorded = recorded_personal_rent(benunit.members, period)
+        return benunit.sum(recorded) * rent_multiplier(benunit, period)

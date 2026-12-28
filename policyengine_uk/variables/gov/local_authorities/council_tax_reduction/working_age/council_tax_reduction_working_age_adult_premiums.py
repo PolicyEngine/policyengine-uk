@@ -46,8 +46,10 @@ class council_tax_reduction_working_age_adult_premiums(Variable):
         "independence payment that stopped. They "
         "do not record the rate, so they add no enhanced disability premium. "
         "The model also applies the exclusion to listed awards in payment. "
-        "It leaves out the employment "
-        "and support allowance components."
+        "For an award worked out from entered facts, "
+        "council_tax_reduction_working_age_applicable_amount removes any "
+        "remaining ordinary premium for excluded weeks and adds the "
+        "employment and support allowance components."
     )
     definition_period = YEAR
     unit = GBP

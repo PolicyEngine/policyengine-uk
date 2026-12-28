@@ -5,6 +5,9 @@ from policyengine_uk.variables.gov.local_authorities.council_tax_reduction.worki
 from policyengine_uk.variables.gov.dwp.num_disabled_claimants_or_partners_for_legacy_benefits import (
     meets_legacy_disability_premium_condition,
 )
+from policyengine_uk.variables.gov.local_authorities.council_tax_reduction.working_age._esa import (
+    london_applicant_decisions,
+)
 
 
 class council_tax_reduction_premiums(Variable):
@@ -19,11 +22,16 @@ class council_tax_reduction_premiums(Variable):
         "qualifying child or young person in the family), anyone else the "
         "working-age schedule. Where the applicant is the benefit unit's "
         "claimant, these are the benefit unit's premiums: for a pensioner, "
-        "pension_age_benefits_premiums plus "
+        "pension_age_benefits_premiums, with the pensioner schemes' own severe "
+        "disability premium "
+        "(council_tax_reduction_pensioner_severe_disability_premium) in place "
+        "of the shared one, plus "
         "council_tax_reduction_pensioner_child_disability_premiums; otherwise "
         "working_age_benefits_premiums, with Council Tax Reduction's own "
         "severe disability, enhanced disability and carer premiums in place "
-        "of the shared ones. Where the household head applies "
+        "of the shared ones. In the three ESA schemes an applicant with "
+        "limited capability for work cannot receive the ordinary disability "
+        "premium. Where the household head applies "
         "alone (council_tax_reduction_head_applies_alone), they are the "
         "premiums of a single claimant on the head's own circumstances, under "
         "the same conditions: the disability premium on her own disability and "
@@ -61,6 +69,9 @@ class council_tax_reduction_premiums(Variable):
 
     def formula(benunit, period, parameters):
         pensioner = benunit("council_tax_reduction_pensioner", period)
+        applicant_lcw, applicant_support = london_applicant_decisions(
+            benunit, period, parameters
+        )
         # The working-age severe disability premium takes Council Tax
         # Reduction's own family test (council_tax_reduction_severe_disability_
         # premium), and the working-age carer premium its own caring test
@@ -73,16 +84,24 @@ class council_tax_reduction_premiums(Variable):
             # A pensioner's premiums include the disabled child and enhanced
             # disability premiums for the family's children and young persons
             # (SI 2012/2885 Sch 1 para 6(1)(d); WSI 2013/3029 Sch 1 para
-            # 1(1)(d); SSI 2012/319 reg 20(d)).
+            # 1(1)(d); SSI 2012/319 reg 20(d)). The severe disability premium
+            # follows the pensioner schemes' hospital rules
+            # (council_tax_reduction_pensioner_severe_disability_premium).
             benunit("pension_age_benefits_premiums", period)
+            + (
+                benunit(
+                    "council_tax_reduction_pensioner_severe_disability_premium", period
+                )
+                - benunit("pension_age_severe_disability_premium", period)
+            )
             + benunit(
                 "council_tax_reduction_pensioner_child_disability_premiums", period
             ),
             benunit("working_age_benefits_premiums", period)
-            + (
-                ctr_disability_premium(benunit, period, parameters)
-                - benunit("disability_premium", period)
-            )
+            # Replace the shared premium once. Only the CTR applicant's
+            # decision governs the replacement (London Sch 3 para 10(8)).
+            - benunit("disability_premium", period)
+            + ~applicant_lcw * ctr_disability_premium(benunit, period, parameters)
             + (
                 benunit("council_tax_reduction_severe_disability_premium", period)
                 - benunit("severe_disability_premium", period)
@@ -141,11 +160,14 @@ class council_tax_reduction_premiums(Variable):
             )
         )
         disability_premiums = ~pensioner * (
-            head_disabled * disability.disability_single
-            + head_has(
-                person(
-                    "meets_council_tax_reduction_enhanced_disability_premium_condition",
-                    period,
+            (head_disabled & ~applicant_lcw) * disability.disability_single
+            + (
+                applicant_support
+                | head_has(
+                    person(
+                        "meets_council_tax_reduction_enhanced_disability_premium_condition",
+                        period,
+                    )
                 )
             )
             * disability.enhanced_single
