@@ -11,9 +11,11 @@ class is_care_leaver_outside_housing_benefit_family(Variable):
         "young person for Housing Benefit, so not in the claimant's family. "
         "They still live in the home, as a non-dependant, and need a bedroom "
         "like anyone else aged 16 or over. There is no deduction for a "
-        "non-dependant under 18. A child under 16 stays in the family. The "
-        "model still treats someone placed with the claimant by a local "
-        "authority as placed (is_child_or_young_person_placed_with_family)."
+        "non-dependant under 18. The Act doesn't apply under 16, so the ordinary "
+        "rules for the family and for placed children do. This "
+        "also covers a looked-after 16- or 17-year-old placed with the "
+        "claimant, whom Housing Benefit does not treat as placed "
+        "(is_placed_child_or_young_person_for_housing_benefit)."
     )
     definition_period = YEAR
     reference = (
@@ -36,5 +38,4 @@ class is_care_leaver_outside_housing_benefit_family(Variable):
             & (person("age", period) < age_limit)
             & ~person("is_child_for_child_benefit", period)
             & ~person("is_claimant_or_partner", period)
-            & ~person("is_child_or_young_person_placed_with_family", period)
         )
