@@ -1139,8 +1139,10 @@ class Simulation(CoreSimulation):
         ):
             self._cgt_operation_inputs = set()
             self._cgt_warned_unused = False
-            # They hold the replaced populations.
+            # They hold the replaced populations, or results for them.
             self.branches = {}
+            if getattr(self, "tracer", None) is not None:
+                self.tracer = type(self.tracer)()
         if isinstance(donor, Simulation):
             self._adopt_data_records(donor)
         self._capture_cgt_supplied_inputs(donor)

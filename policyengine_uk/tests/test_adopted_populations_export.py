@@ -934,11 +934,11 @@ COPIED = {
     "_user_input_keys",
     "_model_values",
     "_cgt_input_provenance",
+}
+CLEARED = {
     "_cgt_calculation_provenance",
     "_cgt_default_cutoffs",
     "_cgt_defaulted_periods",
-}
-CLEARED = {
     "_fast_cache",
     "branches",
     "_state_pension_split_decisions",
@@ -968,6 +968,7 @@ ITS_OWN = {
     "memory_config",
     "opt_out_cache",
     "trace",
+    # A new one of the same kind: see test_a_trace_starts_again_for_the_people_taken.
     "tracer",
     "_cgt_calculation_depth",
     "_cgt_warning_enabled",
@@ -1054,6 +1055,25 @@ def test_the_records_of_the_people_taken_are_the_donors():
     assert donor._entered_fractions
     for name in CLEARED:
         assert not getattr(simulation, name, None), name
+
+
+def test_a_trace_starts_again_for_the_people_taken():
+    # Core's flat trace keeps the first result for each variable and year.
+    donor, simulation = couples(12), couples(3)
+    simulation.trace = True
+    simulation.calculate("income_tax", 2025)
+    kept = simulation.tracer
+    simulation.build_from_populations(donor.populations)
+    assert type(simulation.tracer) is type(kept) and simulation.tracer is not kept
+    tax = simulation.calculate("income_tax", 2025)
+    traced = [
+        step["value"]
+        for key, step in simulation.tracer.get_flat_trace().items()
+        if key.startswith("income_tax<2025")
+    ]
+    assert traced
+    for value_traced in traced:
+        np.testing.assert_array_equal(value_traced, tax)
 
 
 @pytest.mark.parametrize("entered", [True, False])
