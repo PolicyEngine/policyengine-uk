@@ -68,6 +68,7 @@
     housing_benefit_reported: [1, 1, 1, 1]
     would_claim_pc: [false, false, false, false]
     would_claim_uc: [false, false, false, false]
+    would_claim_uc_at_legacy_closure: [false, false, false, false]
     region: [SOUTH_EAST, WALES, NORTHERN_IRELAND, SCOTLAND]
     local_authority: [MAIDSTONE, CARDIFF, BELFAST, GLASGOW_CITY]
     tenure_type: [RENT_FROM_COUNCIL, RENT_FROM_COUNCIL, RENT_FROM_COUNCIL, RENT_FROM_COUNCIL]
@@ -250,12 +251,15 @@
     in_social_housing: [true, true]
     housing_benefit_reported: [1, 1]
     would_claim_uc: [false, false]
+    would_claim_uc_at_legacy_closure: [false, false]
     region: [LONDON, LONDON]
     local_authority: [MERTON, MERTON]
     tenure_type: [RENT_FROM_COUNCIL, RENT_FROM_COUNCIL]
     rent: [1_989.52, 1_989.52]
   output:
-    housing_benefit: [25.74, 25.74]
+    housing_benefit_entitlement: [25.74, 25.74]
+    # Paid until 30 June 2026 (SI 2025/1148 art. 7): 25.74 x 86/365.
+    housing_benefit: [6.06, 6.06]
 
 - name: A carer whose unmarked receipt equals the applicable amount gets no Income Support
   # £8,706.10 less £4,000.10 marked is £4,706, the whole £90.50 × 52. Any
@@ -382,12 +386,15 @@
     in_social_housing: true
     housing_benefit_reported: 1
     would_claim_uc: false
+    would_claim_uc_at_legacy_closure: false
     region: LONDON
     local_authority: MERTON
     tenure_type: RENT_FROM_COUNCIL
     rent: 2_003.04
   output:
-    housing_benefit: 25.74
+    housing_benefit_entitlement: 25.74
+    # Paid until 30 June 2026 (SI 2025/1148 art. 7): 25.74 x 86/365.
+    housing_benefit: 6.06
 
 - name: A carer at the Income Support limit has trust income from two sources
   # IS reg 40 and Sch 9 para 22 disregard £7,200.43 of income from capital.
