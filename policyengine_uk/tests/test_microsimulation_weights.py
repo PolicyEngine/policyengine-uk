@@ -377,6 +377,51 @@ def test_a_formula_reads_arrays_from_other_simulations():
     assert result.weights.tolist() == weights_of("person")
 
 
+def test_a_formula_can_build_a_simulation_with_a_spending_reform():
+    """A spending reform shares its increase out over all real households.
+
+    So it needs the weighted total of the spending, also while the simulation is
+    being built by a formula, whose own reads carry no weights.
+    """
+    spending = [5_000, 2_500, 8_000]
+    people = situation()
+    for household, amount in zip(people["households"].values(), spending, strict=True):
+        household["dfe_education_spending"] = {YEAR: amount}
+    budget = "gov.dfe.education_spending"
+    unreformed = Simulation(situation=people).tax_benefit_system.parameters
+    increase = 0.01  # £10 million, in the parameter's unit of £1 billion.
+    reform = {
+        budget: {str(YEAR): unreformed.get_child(budget)(str(YEAR)) + increase},
+    }
+    built = {}
+
+    def reformed_spending():
+        simulation = Microsimulation(situation=people, reform=reform)
+        return np.asarray(simulation.calculate("dfe_education_spending", YEAR))
+
+    class spending_after_a_reform(Variable):
+        value_type = float
+        entity = Person
+        definition_period = YEARLY
+        label = "Spending in a simulation that this formula builds"
+
+        def formula(person, period, parameters):
+            built["in a formula"] = reformed_spending()
+            return person("age", period)
+
+    class adds_the_variable(Reform):
+        def apply(self):
+            self.add_variable(spending_after_a_reform)
+
+    simulation = Microsimulation(situation=people, reform=adds_the_variable)
+    simulation.calculate("spending_after_a_reform", YEAR)
+    built["outside a formula"] = reformed_spending()
+    total = np.dot(spending, HOUSEHOLD_WEIGHTS)
+    expected = np.array(spending) * (1 + increase * 1e9 / total)
+    for place, amounts in built.items():
+        np.testing.assert_allclose(amounts, expected, rtol=1e-4, err_msg=place)
+
+
 def test_unweighted_still_works(weighted, plain):
     with pytest.warns(DeprecationWarning, match="use_weights=False") as caught:
         result = weighted.calculate("income_tax", YEAR, unweighted=True)
