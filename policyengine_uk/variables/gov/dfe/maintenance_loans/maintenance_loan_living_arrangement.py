@@ -27,7 +27,7 @@ class maintenance_loan_living_arrangement(Variable):
         "but it can be set explicitly in simulations. A student in England who lives with their parents gets the "
         "at-home category, whatever their age. The parents are the claimants of the student's own family, or of the "
         "one other family in the home with a member at least 15 years older. Enter it where that is wrong or can't be "
-        "seen, such as a lone parent who rents privately or a partner's parents. An older adult to whom the student "
+        "seen, such as a lone parent who rents privately, a parent more than 50 years older or a partner's parents. An older adult to whom the student "
         "pays rent (rent_paid_as_lodger or rent_paid_as_boarder) is no parent. "
         "The entry covers the whole academic year. An entry for one student makes the default of every other "
         "student in the simulation AWAY_OUTSIDE_LONDON, so enter it for all of them."
@@ -71,7 +71,7 @@ class maintenance_loan_living_arrangement(Variable):
             & in_england_system
             & np.logical_not(is_household_head)
             & (
-                is_child_in_own_family(person, period)
+                is_child_in_own_family(person, period, independent_age)
                 | (
                     person("is_claimant_or_partner", period)
                     & parents_home_is_likely(person, period, parents, independent_age)
