@@ -10,7 +10,14 @@ class uc_is_in_pregnancy_or_post_confinement_period(Variable):
         "her expected week of confinement, or was pregnant and it is 15 weeks "
         'or less since the date of her confinement". Such a claimant is '
         "subject to no work-related requirements. An input: the model has no "
-        "pregnancy data."
+        "pregnancy data. "
+        "Enter it for each year it applies. Only 2020-21 and 2021-22 "
+        "retain the previous behaviour of carrying an earlier entry forward. "
+        "In any other year left blank she is not exempt on this ground, except "
+        "in a couple with a child under 13 until somebody enters who is "
+        "nominated in `uc_is_responsible_carer`: she may be the child's "
+        "responsible carer, who has no minimum income floor, or a lower one. "
+        "Enter the child too."
     )
     reference = "https://www.legislation.gov.uk/uksi/2013/376/regulation/89"
     definition_period = YEAR
