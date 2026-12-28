@@ -9,6 +9,7 @@ class hbai_benefits(Variable):
     unit = GBP
     adds = [
         "child_benefit",
+        "guardians_allowance",
         "esa_income",
         "esa_contrib",
         "housing_benefit",
@@ -61,6 +62,7 @@ class hbai_benefits(Variable):
         "carer_support_payment",
         "carers_allowance_supplement",
         "scottish_carer_supplement",
+        "carer_additional_person_payment",
         "armed_forces_independence_payment",
         "northern_ireland_benefit_cap_payment",
     ]

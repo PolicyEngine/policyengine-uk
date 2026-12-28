@@ -19,6 +19,7 @@ values:
     - carers_allowance_pre_overlap  # (iv): entitlement to carer's allowance before overlapping benefits
     - receives_carers_allowance  # (iv): carer's allowance supplied as received
     - esa_contrib  # (v): contributory employment and support allowance
+    - has_assessed_esa_contrib_award  # the same allowance where a pension reduces it to nil
     - receives_limited_capability_for_work_credits  # (vi): credits for incapacity for work or limited capability for work
     - receives_uc_carer_element  # (vii): the carer element of Universal Credit
     - uc_limited_capability_for_WRA  # (viii): limited capability for work and work-related activity
@@ -38,6 +39,7 @@ values:
     - receives_uc_carer_element  # 11A(1)(c): the carer element under UC Regs reg 29, on an award (reg 14(5)(a) as made: "an award of universal credit [...] that includes the carer element")
     - receives_limited_capability_for_work_credits  # 11A(1)(d): credits for incapacity for work or limited capability for work
     - esa_contrib  # 11A(1)(e): employment and support allowance (contribution-based)
+    - has_assessed_esa_contrib_award
     - claimant_or_partner_esa_income  # 11A(1)(e): employment and support allowance (income-related)
     - incapacity_benefit  # 11A(1)(f)-(g): long-term, short-term and transitional incapacity benefit
     - sda  # 11A(1)(h): severe disablement allowance

@@ -10,9 +10,11 @@ class is_full_year_category_a_director(Variable):
         "and employer National Insurance, and model year 2023 for employee "
         "National Insurance. Both years' employee rates also set the National "
         "Insurance that income-related ESA takes off the director's pay. In "
+        "model year 2015 it gives a director in a contracted-out scheme, whose "
+        "category is another one, the yearly limits of the rebate. In "
         "other years the rates did not change during "
-        "the year, so directors pay the ordinary rates and the fact changes "
-        "nothing. A value entered for one year carries forward to later years, "
+        "the year, so directors pay the ordinary rates and the fact changes no "
+        "National Insurance. A value entered for one year carries forward to later years, "
         "like other inputs. It does not describe appointment years, other "
         "categories or payroll timing."
     )

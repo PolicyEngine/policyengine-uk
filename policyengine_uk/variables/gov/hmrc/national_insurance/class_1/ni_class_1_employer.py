@@ -25,11 +25,16 @@ class ni_class_1_employer(Variable):
         " For a full-year category A director in 2022–23 the model uses age "
         "on each payday for the age split but applies 14.53% without payday "
         "rate weights, reflecting the annual earnings period in regulation 8 "
-        "of the Social Security (Contributions) Regulations 2001."
+        "of the Social Security (Contributions) Regulations 2001. In 2015–16 the net "
+        "amount includes any refundable contracted-out credit and can be negative."
     )
     definition_period = YEAR
     unit = GBP
     reference = [
+        dict(
+            title="Pension Schemes Act 1993 s.41(1B)–(1D)",
+            href="https://www.legislation.gov.uk/ukpga/1993/48/section/41/2015-04-06",
+        ),
         dict(
             title="Social Security Contributions and Benefits Act 1992 s.9",
             href="https://www.legislation.gov.uk/ukpga/1992/4/section/9",
@@ -64,9 +69,22 @@ class ni_class_1_employer(Variable):
         # when the earner is under 21 or a relevant apprentice, bear the
         # secondary percentage (s.9A, s.9B).
         bands = secondary_class_1_bands(person, period, class_1)
-        return by_secondary_rate(
+        ordinary = by_secondary_rate(
             person,
             period,
             lambda rate: secondary_class_1(taxed_earnings, bands, rate),
             class_1,
         )
+        rebate = class_1.contracted_out
+        if not rebate.upper_accrual_point:
+            return ordinary
+
+        # Section 41(1C)–(1D): the employer can set off or reclaim both
+        # its own rebate and any part of R1 the employee could not use.
+        credit = 0
+        for month in period.get_subperiods(MONTH):
+            band = person("ni_class_1_contracted_out_earnings", month)
+            primary = person("ni_class_1_employee_primary", month)
+            unused = max_(band * rebate.employee_rate - primary, 0)
+            credit += band * rebate.employer_rate + unused
+        return ordinary - credit

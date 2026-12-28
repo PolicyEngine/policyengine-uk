@@ -1,1 +1,1 @@
-# Local Authorities
+# Local authorities
