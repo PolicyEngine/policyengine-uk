@@ -136,6 +136,7 @@ from policyengine_uk.utils.supplied_inputs import (
     keep_population_records,
     model_value_input_records,
 )
+from policyengine_uk.utils.entered_couples import join_couple_entries
 from policyengine_uk.utils.state_pension import (
     ADDON_WEEKLY_BASE,
     COMPONENTS as PENSION_COMPONENTS,
@@ -2022,6 +2023,7 @@ class Simulation(CoreSimulation):
             self.persons, situation, builder, extra_names=("is_claimant_or_partner",)
         )
         record_entered_fractions(self, situation, builder)
+        join_couple_entries(self)
         self.has_axes = builder.has_axes
         self._capture_cgt_supplied_inputs()
 
