@@ -17,17 +17,24 @@ EXCEPTION = "meets_wtc_childcare_partner_exception"
 # Basic and second adult elements, SI 2002/2005 Sch. 2. For 2020-21 the
 # Coronavirus Act 2020 s. 77 raised the basic element to £3,040.
 BASIC_AND_COUPLE = {
-    2015: 1_960 + 2_010,
-    2016: 1_960 + 2_010,
-    2017: 1_960 + 2_010,
-    2018: 1_960 + 2_010,
-    2019: 1_960 + 2_010,
-    2020: 3_040 + 2_045,
-    2021: 2_005 + 2_060,
-    2022: 2_070 + 2_125,
-    2023: 2_280 + 2_340,
-    2024: 2_435 + 2_500,
+    2015: (1_960, 2_010),
+    2016: (1_960, 2_010),
+    2017: (1_960, 2_010),
+    2018: (1_960, 2_010),
+    2019: (1_960, 2_010),
+    2020: (3_040, 2_045),
+    2021: (2_005, 2_060),
+    2022: (2_070, 2_125),
+    2023: (2_280, 2_340),
+    2024: (2_435, 2_500),
 }
+
+
+def by_day(rate, year):
+    """A year's element: the daily rate, rounded up to the penny, times the days
+    (SI 2002/2008 reg. 7(3), Steps 1 and 2)."""
+    days = 366 if year in (2015, 2019, 2023) else 365
+    return -(-rate * 100 // days) * days / 100
 
 
 def simulate(families, year=2024, together=False, regions=REGIONS, reform=None):
@@ -78,18 +85,17 @@ def test_household_in_the_issue():
     # One partner works 16 hours at £8. The other gets Carer's Allowance.
     carer = (0, {"receives_carers_allowance": True, "carers_allowance": 4_258.80})
     simulation = simulate([([(16, {}), carer], 0)], regions=["LONDON"])
-    # £4,935 - 41% x (£6,656 + £81.90 x 52 - £7,955) = £3,721.48.
+    # £4,938.45 - 41% x (£6,656 + £81.90 x 52 - £7,955) = £3,724.94.
     award = simulation.calculate("working_tax_credit", 2024)
-    assert award[0] == pytest.approx(3_721.48, abs=0.01)
+    assert award[0] == pytest.approx(3_724.94, abs=0.01)
 
 
 @pytest.mark.parametrize("year", range(2015, 2025))
 def test_every_year_and_nation(year):
     carer = (0, {"receives_carers_allowance": True})
     families = [([(16, {}), carer], 0)] * 4 + [([(16, {}), (0, {})], 0)] * 4
-    assert maximum(families, year) == pytest.approx(
-        [BASIC_AND_COUPLE[year]] * 4 + [0] * 4
-    )
+    expected = sum(by_day(rate, year) for rate in BASIC_AND_COUPLE[year])
+    assert maximum(families, year) == pytest.approx([expected] * 4 + [0] * 4)
 
 
 @pytest.mark.parametrize(
@@ -116,11 +122,12 @@ def test_every_year_and_nation(year):
     ],
 )
 def test_each_award_of_the_other_partner(facts, counted):
-    # With £4,000 of childcare the element adds 70%, £2,800.
+    # £4,000 of childcare is £77 a week, rounded up, so the element adds 70% of
+    # £4,004, £2,802.80.
     families = [([(16, {}), (0, facts)], 4_000), ([(0, facts), (16, {})], 4_000)]
-    expected = (4_935 + 2_800) if counted else 0
+    expected = (4_938.45 + 2_802.80) if counted else 0
     if "armed_forces_independence_payment" in facts:
-        expected += 1_705  # The severe disability element, reg. 17(4).
+        expected += 1_708.20  # The severe disability element, reg. 17(4).
     assert maximum(families) == pytest.approx([expected] * 2)
 
 
@@ -134,9 +141,11 @@ def test_who_the_exception_reaches():
         ([(16, {}), (0, carer)], None),  # No child.
         ([(16, {}), (8, {})], 0),  # 24 hours together.
         ([(16, {}), (7.9, {})], 0),
-        ([(16, {})], 0),  # A lone parent: £2,435 + £2,500.
+        ([(16, {})], 0),  # A lone parent: £2,438.20 + £2,500.25.
     ]
-    assert maximum(families) == pytest.approx([0, 0, 4_935, 0, 0, 4_935, 0, 4_935])
+    assert maximum(families) == pytest.approx(
+        [0, 0, 4_938.45, 0, 0, 4_938.45, 0, 4_938.45]
+    )
 
 
 def test_another_family_in_the_home_has_its_own_answer():
@@ -145,7 +154,7 @@ def test_another_family_in_the_home_has_its_own_answer():
         ([(16, {}), (0, {"receives_carers_allowance": True})], 0),
         ([(0, {"receives_carers_allowance": True})], None),
     ]
-    assert maximum(families, together=True) == pytest.approx([0, 4_935, 0])
+    assert maximum(families, together=True) == pytest.approx([0, 4_938.45, 0])
 
 
 def test_a_dependent_young_persons_award_is_not_the_partners():
@@ -187,7 +196,9 @@ def test_years_before_2015_keep_the_disability_input():
 def test_a_reform_to_the_lower_hours():
     path = "gov.dwp.tax_credits.working_tax_credit.min_hours.lower"
     families = [([(16, {}), (0, {"pip": 100})], 0), ([(20, {}), (0, {"pip": 100})], 0)]
-    assert maximum(families, reform={path: {"2024": 20}}) == pytest.approx([0, 4_935])
+    assert maximum(families, reform={path: {"2024": 20}}) == pytest.approx(
+        [0, 4_938.45]
+    )
 
 
 @settings(
