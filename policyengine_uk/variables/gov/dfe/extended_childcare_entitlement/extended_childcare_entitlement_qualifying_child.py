@@ -1,5 +1,4 @@
 from policyengine_uk.model_api import *
-from policyengine_uk.utils.childcare import childcare_parents
 from policyengine_uk.utils.childcare import foster_income_pence
 from policyengine_uk.utils.single_precision import whole_pence
 from policyengine_uk.variables.gov.dfe.extended_childcare_entitlement.extended_childcare_entitlement_term_share import (
@@ -81,9 +80,7 @@ class extended_childcare_entitlement_qualifying_child(Variable):
         # caused waives nothing for that child. It matters only for a parent
         # with no other way to meet the conditions.
         # Carer's leave is not for a child, so it waives the minimum for all.
-        claimant_or_partner = childcare_parents(
-            person, period, "extended_childcare_entitlement"
-        )
+        claimant_or_partner = person("is_claimant_or_partner", period)
         on_carers_leave = (
             person("tax_free_childcare_on_carers_leave", period)
             & parameters(period).gov.hmrc.tax_free_childcare.carers_leave_qualifies

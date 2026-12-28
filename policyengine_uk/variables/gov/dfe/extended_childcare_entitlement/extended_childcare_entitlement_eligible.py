@@ -1,5 +1,4 @@
 from policyengine_uk.model_api import *
-from policyengine_uk.utils.childcare import childcare_parents
 from policyengine_uk.variables.gov.dfe.extended_childcare_entitlement.extended_childcare_entitlement_qualifying_child import (
     confirmed_foster_parent,
 )
@@ -31,9 +30,7 @@ class extended_childcare_entitlement_eligible(Variable):
         # The parent and the parent's partner, if any, must meet the
         # conditions in regs 14 and 15 (Childcare Act 2016 s.1(2)(d)): the
         # claimant and partner of the benefit unit, not their children.
-        claimant_or_partner = childcare_parents(
-            person, period, "extended_childcare_entitlement"
-        )
+        claimant_or_partner = person("is_claimant_or_partner", period)
         meets_parent_and_partner_conditions = benunit.any(
             claimant_or_partner
         ) & benunit.all(

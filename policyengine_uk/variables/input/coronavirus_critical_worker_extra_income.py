@@ -15,8 +15,8 @@ class coronavirus_critical_worker_extra_income(Variable):
         "England's working parent hours read it, for a person with adjusted "
         "net income over £100,000. Enter the extra within employment or "
         "self-employment earnings. Tax-Free Childcare subtracts exactly this "
-        "amount and assumes no other income changed. For these exceptions "
-        "each adult in the benefit unit counts unless explicitly excluded. "
+        "amount and assumes no other income changed. The usual claimant "
+        "and partner rules apply. "
         "Set is_claimant_or_partner to false for a grown child or other "
         "adult who is neither the claimant nor their partner."
     )

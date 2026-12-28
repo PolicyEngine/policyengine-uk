@@ -180,21 +180,22 @@ def test_other_years_keep_the_ordinary_limit(year):
         assert extra == ordinary
 
 
-def test_adults_without_roles_and_an_identified_grown_child():
+def test_extra_pay_preserves_usual_family_roles():
     kid = child(is_disabled_for_benefits=True, childcare_expenses=20_000)
     del kid["is_claimant_or_partner"]
+    # The usual age gap rule treats the younger adult as a child only at 48.
     for age in (48, 42):
         parent = {"age": age, "employment_income": 110_000, EXTRA: 15_000}
         other = {"age": 23, "employment_income": 110_000}
         total = simulate([[[parent, other, kid]]])
-        assert total(TOP_UP)[0] == 0
-        assert total(HOURS)[0] == 0
+        assert total(TOP_UP)[0] == pytest.approx(3_000 if age == 48 else 0, abs=0.01)
+        assert total(HOURS)[0] == pytest.approx(TWO_TERMS if age == 48 else 0, abs=0.01)
 
-    # Only the grown child's role is supplied.
+    # Supplying only the son’s role leaves the claimant flag false too.
     other["is_claimant_or_partner"] = False
     total = simulate([[[parent, other, kid]]])
-    assert total(TOP_UP)[0] == 3_000
-    assert total(HOURS)[0] == pytest.approx(TWO_TERMS, abs=0.01)
+    assert total(TOP_UP)[0] == pytest.approx(0, abs=0.01)
+    assert total(HOURS)[0] == pytest.approx(0, abs=0.01)
 
 
 def test_income_parts_on_either_side_of_the_limits():
@@ -269,3 +270,17 @@ def test_a_parent_on_leave_from_critical_work():
     # the leave, and the new child has them too.
     hours = simulate(families)(HOURS)
     assert hours == pytest.approx([0, TWO_TERMS, TWO_TERMS], abs=0.01)
+
+
+def test_extra_pay_does_not_turn_an_adult_son_into_a_partner():
+    kid = child()
+    del kid["is_claimant_or_partner"]
+    mother = {"age": 48, "employment_income": 60_000}
+    son = {"age": 23, "employment_income": 110_000, EXTRA: 15_000}
+    for explicit in (False, True):
+        if explicit:
+            mother["is_claimant_or_partner"] = True
+            son["is_claimant_or_partner"] = False
+        total = simulate([[[mother, son, kid]]])
+        assert total(TOP_UP) == pytest.approx([YEAR], abs=0.01)
+        assert total(HOURS) == pytest.approx([THREE_TERMS], abs=0.01)

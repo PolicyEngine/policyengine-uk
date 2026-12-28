@@ -3,7 +3,6 @@
 claim (tax_free_childcare_without_universal_credit)."""
 
 from policyengine_uk.model_api import *
-from policyengine_uk.utils.childcare import childcare_parents
 from policyengine_uk.utils.dates import birth_day
 from policyengine_uk.variables.gov.hmrc.tax_free_childcare.conditions.tax_free_childcare_child_share_of_year import (
     _last_qualifying_day,
@@ -32,7 +31,7 @@ def meets_tax_free_childcare_family_conditions(benunit, period):
     )
     meets_income_condition = benunit.all(
         benunit.members("tax_free_childcare_meets_income_requirements", period)
-        | ~childcare_parents(benunit.members, period, "tax_free_childcare")
+        | ~benunit.members("is_claimant_or_partner", period)
     )
     work_eligible = benunit("tax_free_childcare_work_condition", period)
     return np.logical_and.reduce(
@@ -46,7 +45,7 @@ def tax_free_childcare_declaration_periods(benunit, period, parameters):
     income limit, which began on 21 July 2020 (SI 2020/656 reg 1)."""
     p = parameters(period).gov.hmrc.tax_free_childcare
     needs_critical_worker_limit = benunit.any(
-        childcare_parents(benunit.members, period, "tax_free_childcare")
+        benunit.members("is_claimant_or_partner", period)
         & benunit.members("tax_free_childcare_critical_worker_income_exception", period)
     )
     return where(
@@ -102,7 +101,7 @@ def tax_free_childcare_top_up(person, period, parameters, eligible_periods):
     # maximum. Only spending through the last qualifying day is eligible.
     # https://www.legislation.gov.uk/uksi/2015/522/regulation/12
     if period.start.year == 2020:
-        parents = childcare_parents(person, period, "tax_free_childcare")
+        parents = person("is_claimant_or_partner", period)
         needs_exception = person.benunit.any(
             parents
             & person("tax_free_childcare_critical_worker_income_exception", period)

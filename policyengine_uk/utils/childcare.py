@@ -263,26 +263,6 @@ def critical_worker_income(person, period, parameters):
     ), extra
 
 
-def childcare_parents(person, period, scheme):
-    """Only for a critical worker claim, count adults with omitted roles.
-
-    An input array normally specifies every role. A situation may supply
-    only some rows, e.g. False for an adult son or daughter.
-    """
-    name = "is_claimant_or_partner"
-    usual = person(name, period)
-    exception = person(f"{scheme}_critical_worker_income_exception", period)
-    if not exception.any():
-        return usual
-    adults = person("is_hbai_adult", period)
-    if is_supplied_input(person, name, period, usual):
-        entered = getattr(person.simulation, "_entered_childcare_roles", {}).get(period)
-        if entered is None:
-            return usual
-        adults = np.where(entered, usual, adults)
-    return np.where(person.benunit.any(adults & exception), adults, usual)
-
-
 def uses_legacy_childcare_inputs(person, period) -> bool:
     """Recognise genuine stored inputs, including zero, never calculated caches."""
     return any(
@@ -338,7 +318,7 @@ def working_parent_term_hours(person, period, parameters) -> tuple:
         if compulsory
     )
     needs_critical_worker_limit = person.benunit.any(
-        childcare_parents(person, period, "extended_childcare_entitlement")
+        person("is_claimant_or_partner", period)
         & person(
             "extended_childcare_entitlement_critical_worker_income_exception", period
         )
