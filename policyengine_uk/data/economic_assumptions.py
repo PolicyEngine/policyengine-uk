@@ -303,6 +303,7 @@ YEAR_SPECIFIC_INPUTS = ONE_YEAR_FACTS | frozenset(
         "housing_benefit_unused_bedrooms",
         "in_plan_2_course_period",
         "ni_pip_supplementary_payment_weeks",
+        "sda_overlapping_benefit_weeks",
         "statutory_maternity_pay_earnings_related_weeks",
         "statutory_maternity_pay_later_weeks",
         "statutory_maternity_pay_qualifying_year",
