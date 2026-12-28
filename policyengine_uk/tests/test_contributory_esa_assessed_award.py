@@ -15,7 +15,8 @@ from policyengine_uk import Simulation
 RATES = {
     2015: (73.10, 57.90, 36.20, 29.05),
     2016: (73.10, 57.90, 36.20, 29.05),
-    # SI 2017/260 art 27 uprated the saved support component.
+    # The saved support component (SI 2017/260 art 27). A claim that began in
+    # the year has £36.20 (SI 2017/204 reg 3(4)).
     2017: (73.10, 57.90, 36.55, 0),
     2018: (73.10, 57.90, 37.65, 0),
     2019: (73.10, 57.90, 38.55, 0),
@@ -28,6 +29,7 @@ RATES = {
     2026: (95.55, 75.65, 50.35, 0),
 }
 NATIONS = ("ENGLAND", "WALES", "SCOTLAND")
+NO_UC = {"would_claim_uc": False}
 
 
 def simulate(year, homes, family_inputs={}, home_inputs={}, **options):
@@ -71,9 +73,15 @@ def claimant(support=0, work_related=0, assessment=0, pension=0, age=50, **input
     }
 
 
+def with_pension(pension, **facts):
+    return claimant(pension=pension, private_pension_income=52 * pension, **facts)
+
+
 def award(year, *people, nation="ENGLAND", **options):
-    """Each person's award, each living alone."""
+    """Each person's award, each living alone without Universal Credit, which
+    leaves a year with assessment weeks to the report."""
     homes = [(nation, [[person]]) for person in people]
+    options = {"family_inputs": NO_UC, **options}
     return simulate(year, homes, **options).calculate("esa_contrib", year).tolist()
 
 
@@ -109,7 +117,8 @@ def test_rates_of_each_group(year):
             52 * main,
             52 * young,
             52 * main,
-            39 * (main + support) + 13 * young,
+            # Assessment weeks show a claim that began in the year.
+            39 * (main + (36.20 if year == 2017 else support)) + 13 * young,
             39 * (main + work_related) + 13 * young,
         ],
         abs=0.01,
@@ -390,10 +399,6 @@ def test_unsuccessful_claim_preserves_scottish_heating_payment():
 IN_HOSPITAL = "would_receive_pip_adp_padp_or_scottish_adult_dla_but_for_hospital_stay"
 
 
-def with_pension(pension, **facts):
-    return claimant(pension=pension, private_pension_income=52 * pension, **facts)
-
-
 def test_hospital_support_group_keeps_report_and_main_premiums():
     # In law the missing support component and enhanced premium replace the
     # disability premium (HB about £5,891 at £367 a week, SI 2006/213 Sch 3).
@@ -498,7 +503,10 @@ def test_a_nil_award_still_says_which_group_the_person_is_in():
 
 
 def test_universal_credit_has_the_lower_health_element_for_the_work_group():
-    # Exercise the lower element with complete years in the work group.
+    # Exercise the lower element with complete years in the work group. The two
+    # with 13 assessment weeks used to have it for twelve months. By law it
+    # starts in the fourth (SI 2013/376 reg 28, SI 2013/381 reg 35(9)(a)), so the
+    # year is left to the reported award, here none.
     homes = [
         ("SCOTLAND", [[claimant(age=35, **facts)]])
         for facts in (
@@ -518,7 +526,7 @@ def test_universal_credit_has_the_lower_health_element_for_the_work_group():
     simulation = simulate(2015, homes, home_inputs=COUNCIL_TENANT)
     element = 12 * 126.11
     assert simulation.calculate("uc_LCW_element", 2015).tolist() == pytest.approx(
-        [element, element, element, 0, element, 0, 0], abs=0.01
+        [element, element, 0, 0, 0, 0, 0], abs=0.01
     )
     # The award is 52 x (£73.10 + £29.05) = £5,311.80 and comes off in full.
     assert simulation.calculate("universal_credit", 2015).tolist()[:2] == (
@@ -532,7 +540,9 @@ def test_universal_credit_has_the_higher_health_element_for_the_support_group():
         ("ENGLAND", [[claimant(age=35, **facts)]])
         for facts in (
             {"support": 52},
-            # Assessment plus one group must cover the year.
+            # The report stands, with no element. This used to expect twelve
+            # months, but the decision counts in Universal Credit only from the
+            # fourth month (SI 2013/376 reg 28, SI 2013/381 reg 35(9)(a)).
             {"assessment": 13, "support": 39},
             {"support": 25},
             {"work_related": 52},
@@ -541,15 +551,78 @@ def test_universal_credit_has_the_higher_health_element_for_the_support_group():
     simulation = simulate(2025, homes)
     element = 12 * 423.27
     assert simulation.calculate("uc_LCWRA_element", 2025).tolist() == pytest.approx(
-        [element, element, 0, 0], abs=0.01
+        [element, 0, 0, 0], abs=0.01
     )
     # Either main group establishes limited capability for work.
     assert simulation.calculate("uc_limited_capability_for_work", 2025).tolist() == [
         True,
-        True,
+        False,
         False,
         True,
     ]
+
+
+@pytest.mark.parametrize(
+    "year, facts, uc",
+    [
+        # £12,000 + 12 × £400.14 - £8,320. By law ESA of £4,728.10 comes off and
+        # nine months of £423.27 go on: £7,563.01. Twelve months gave £8,832.82.
+        (2025, with_pension(160, support=39), 8_481.68),
+        # Permitted work: £12,000 + 12 × £400.14 - £5,200 - 55% of £10,166. By law
+        # £444.22 less: ESA of £6,288.10, nine months of the element and of a work
+        # allowance of £411. Nine months of the element with a year's work
+        # allowance would be £678.15 above the law.
+        (2025, with_pension(100, support=39, employment_income=10_166), 6_010.38),
+        # The lower element's year, and the rebalanced amounts.
+        (2015, claimant(work_related=39), 12_000 + 12 * 317.82),
+        (2026, with_pension(85, support=39), 12_000 + 12 * 424.90 - 4_420),
+    ],
+)
+def test_universal_credit_keeps_the_report_after_assessment_weeks(year, facts, uc):
+    homes = [
+        ("ENGLAND", [[{**facts, "esa_contrib_assessed_assessment_phase_weeks": 13}]]),
+        ("ENGLAND", [[{**facts, "esa_contrib_use_assessed_award": False}]]),
+    ]
+    sim = simulate(year, homes, home_inputs=COUNCIL_TENANT)
+    assert sim.calculate("esa_contrib", year).tolist() == [0, 0]
+    assert sim.calculate("universal_credit", year).tolist() == pytest.approx(
+        [uc] * 2, abs=0.01
+    )
+
+
+def test_each_familys_own_claim_decides_about_assessment_weeks():
+    # Two families in one home: £92.05 × 13 + £140.55 × 39 without a claim.
+    person = claimant(39, assessment=13, esa_contrib_reported=100)
+    partner = claimant(52)
+    homes = [("ENGLAND", [[person], [person], [person, partner]])]
+    sim = simulate(2025, homes)
+    sim.set_input("would_claim_uc", 2025, np.array([True, False, True]))
+    assert sim.calculate("esa_contrib", 2025).tolist() == pytest.approx(
+        [100, 6_678.10, 100, 7_308.60], abs=0.01
+    )
+    # The partner's full year brings the element for the year.
+    element = sim.calculate("uc_LCWRA_element", 2025)
+    assert element[[0, 2]].tolist() == pytest.approx([0, 12 * 423.27], abs=0.01)
+
+
+@pytest.mark.parametrize(
+    "year, decision, group, element, monthly",
+    [
+        (2025, "uc_limited_capability_for_WRA", "support", "uc_LCWRA_element", 423.27),
+        (2026, "uc_limited_capability_for_WRA", "support", "uc_LCWRA_element", 429.80),
+        (
+            2015,
+            "uc_limited_capability_for_work",
+            "work_related",
+            "uc_LCW_element",
+            126.11,
+        ),
+    ],
+)
+def test_an_entered_decision_counts_all_year(year, decision, group, element, monthly):
+    person = claimant(**{group: 39}, assessment=13, **{decision: True})
+    sim = simulate(year, [("ENGLAND", [[person]])])
+    assert sim.calculate(element, year)[0] == pytest.approx(12 * monthly, abs=0.01)
 
 
 @pytest.mark.parametrize(
@@ -974,6 +1047,48 @@ def test_prior_year_pension_cannot_resolve_this_years_deduction():
     assert award(2025, person) == pytest.approx([0], abs=0.01)
 
 
+@pytest.mark.parametrize(
+    "entries, annual",
+    [
+        # The pension ended before 2025-26. £12,000 + 12 × (£400.14 + £423.27) less
+        # ESA of £7,308.60 leaves Universal Credit of £14,572.32.
+        ({2024: 200}, 0),
+        ({2024: 200}, 4_420),
+        ({}, 0),
+        ({2024: 200, 2025: 0}, 0),
+    ],
+)
+def test_an_earlier_pension_takes_nothing_off(entries, annual):
+    person = claimant(52, private_pension_income=annual)
+    person["esa_contrib_assessed_weekly_pension"] = entries
+    sim = simulate(2025, [("ENGLAND", [[person]])], home_inputs=COUNCIL_TENANT)
+    assert sim.calculate("esa_contrib", 2025)[0] == pytest.approx(7_308.60, abs=0.01)
+    assert sim.calculate("universal_credit", 2025)[0] == pytest.approx(
+        14_572.32 - annual, abs=0.01
+    )
+
+
+def test_this_years_pension_counts_beside_an_earlier_one():
+    # Half of £15 over £85, not of £115.
+    person = claimant(52)
+    person["esa_contrib_assessed_weekly_pension"] = {2024: 200, 2025: 100}
+    assert award(2025, person) == pytest.approx([52 * 133.05], abs=0.01)
+
+
+def test_support_component_of_new_and_saved_claims_in_2017():
+    # A new claim: 52 × £73.10 + 39 × £36.20 = £5,213.00 (SI 2017/204 reg 3(4)).
+    # A year in the support group began before: 52 × (£73.10 + £36.55) (SI
+    # 2017/260 art 27). From April 2018 both have £37.65 (SI 2018/281 art 28).
+    people = claimant(39, assessment=13), claimant(52)
+    assert award(2017, *people) == pytest.approx([5_213.00, 5_701.80], abs=0.01)
+    assert award(2018, *people) == pytest.approx(
+        [52 * 73.10 + 39 * 37.65, 52 * 110.75], abs=0.01
+    )
+    # With Universal Credit the report stands, here the same amount.
+    person = claimant(39, assessment=13, esa_contrib_reported=5_213)
+    assert award(2017, person, family_inputs={}) == [5_213]
+
+
 def test_work_group_carer_keeps_reported_basis_for_working_tax_credit():
     family = [
         claimant(
@@ -1071,17 +1186,18 @@ def test_scottish_uc_tenant_keeps_full_reduction(year):
         ((0, 52), 0, True, 144.65 + 48.50 + 30.25, 1500),
         # Both awards count as income, but only one component is due.
         ((52, 52), 0, True, 144.65 + 48.50 + 30.25, 1500 - 0.2 * 57.70 * 52),
-        ((0,), 52, True, 92.05 + 43.20, 1500),
+        # The work-related group: £36.55, and no disability premium.
+        ((0,), 52, True, 92.05 + 36.55, 1500),
         # The same component without Universal Credit: £140.55 a week of ESA is
         # below £161.75.
         ((52,), 0, False, 92.05 + 48.50 + 21.20, 1500),
-        ((0,), 52, False, 92.05 + 43.20, 1500),
+        ((0,), 52, False, 92.05 + 36.55, 1500),
     ],
 )
-def test_scottish_support_component_replaces_disability_premium(
+def test_scottish_component_replaces_disability_premium(
     support_weeks, work_weeks, uc, weekly, reduction
 ):
-    # SSI 2021/249 Schedule 1 paragraphs 12(8), 14, 18, 20 and 22.
+    # SSI 2021/249 Schedule 1 paragraphs 12(8), 14 and 18 to 24.
     family = [
         claimant(
             support=weeks,
@@ -1131,20 +1247,36 @@ APPLICANT = {"is_council_tax_reduction_applicant": True}
             [claimant(52, **DISABLED, pip_dl_category="ENHANCED"), {"age": 50}],
             61.65 + 30.25,
         ),
-        # The 13 assessment weeks keep main's premium.
+        # No disability premium in the assessment phase either: the applicant is
+        # treated as having limited capability for work (SI 2013/379 reg 26).
         (
             [claimant(39, assessment=13, **DISABLED, **APPLICANT), {"age": 50}],
-            (39 * (48.50 + 30.25) + 13 * 61.65) / 52,
+            39 * (48.50 + 30.25) / 52,
         ),
+        ([claimant(assessment=52, **DISABLED, **APPLICANT), {"age": 50}], 0),
+        # A partner in that phase doesn't stop the applicant's premium.
+        ([claimant(assessment=52, **DISABLED), {"age": 50, **APPLICANT}], 61.65),
         # Only the partner reaches the support group, 13 weeks into the year.
         ([claimant(39, assessment=13), {"age": 50, **APPLICANT}], 48.50 * 39 / 52),
-        # The applicant's own group counts (para 20(2)). The model has no
-        # work-related activity component for Scotland.
-        ([claimant(52), claimant(work_related=52, **APPLICANT)], 0),
+        # The applicant's own group counts (para 20(2)).
+        ([claimant(52), claimant(work_related=52, **APPLICANT)], 36.55),
+        ([claimant(52, **APPLICANT), claimant(work_related=52)], 48.50 + 30.25),
+        # The work-related group: the component, no enhanced premium.
+        ([claimant(work_related=52, **DISABLED, **APPLICANT), {"age": 50}], 36.55),
+        ([claimant(work_related=52), {"age": 50, **APPLICANT}], 36.55),
+        ([claimant(work_related=52, **DISABLED), {"age": 50, **APPLICANT}], 61.65),
+        # Until the applicant reaches a group, the partner's component counts.
+        (
+            [
+                claimant(52),
+                claimant(work_related=39, assessment=13, **DISABLED, **APPLICANT),
+            ],
+            (13 * 48.50 + 39 * 36.55) / 52,
+        ),
     ],
 )
 def test_scottish_couple_without_uc_follows_the_applicant(family, weekly):
-    # SSI 2021/249 Schedule 1 paragraphs 12(8), 14, 18, 20 and 22.
+    # SSI 2021/249 Schedule 1 paragraphs 12(8), 14 and 18 to 24.
     sim = simulate(
         2025,
         [("SCOTLAND", [family])],
@@ -1155,19 +1287,110 @@ def test_scottish_couple_without_uc_follows_the_applicant(family, weekly):
     assert amount[0] == pytest.approx(52 * (144.65 + weekly), abs=0.01)
 
 
-@pytest.mark.parametrize("year", [2022, 2023, 2024, 2025, 2026])
-@pytest.mark.parametrize("nation", ["SCOTLAND", "WALES"])
+def test_scottish_uc_couple_gets_the_higher_component():
+    # Para 20(3): the support component, whoever applies.
+    for groups in ((52, 0), (0, 52)):
+        family = [claimant(support=s, work_related=52 - s) for s in groups]
+        family[0].update(APPLICANT)
+        sim = simulate(2025, [("SCOTLAND", [family])], home_inputs=COUNCIL_TENANT)
+        amount = sim.calculate(
+            "council_tax_reduction_working_age_applicable_amount", 2025
+        )
+        assert amount[0] == pytest.approx(52 * (144.65 + 48.50 + 30.25), abs=0.01)
+
+
+# Work-related activity component and enhanced premium for a single person, in
+# SSI 2012/303 and, from 2022-23, SSI 2021/249. Wales has the same premium (WSI
+# 2013/3029), and another component where a second one is given.
+COUNCIL_TAX_RATES = {
+    2015: (29.05, 15.75),
+    2016: (29.05, 15.75),
+    2017: (29.05, 15.90, 29.35),
+    2018: (29.05, 16.40, 29.35),
+    2019: (29.05, 16.80, 29.35),
+    2020: (29.55, 17.10, 29.35),
+    2021: (29.70, 17.20),
+    2022: (30.60, 17.75),
+    2023: (33.70, 19.55),
+    2024: (35.95, 20.85),
+    2025: (36.55, 21.20),
+    2026: (37.95, 22.00),
+}
+
+
+@pytest.mark.parametrize("year", list(COUNCIL_TAX_RATES))
+@pytest.mark.parametrize("nation", ["SCOTLAND", "WALES", "ENGLAND"])
 def test_component_without_uc_in_each_year(nation, year):
-    # Wales doesn't add the component here. Scotland's amount is the ESA rate.
+    # The support component is the same as the allowance's.
     homes = [
-        (nation, [[claimant(52, esa_contrib_use_assessed_award=switch)]])
-        for switch in (True, False)
+        (nation, [[claimant(**facts)]])
+        for facts in (
+            {"support": 52},
+            {"work_related": 52},
+            {"assessment": 52},
+            {"support": 39, "assessment": 13},
+            {},
+        )
     ]
-    sim = simulate(year, homes, family_inputs={"would_claim_uc": False})
-    on, off = sim.calculate("council_tax_reduction_working_age_applicable_amount", year)
-    enhanced = {2022: 17.75, 2023: 19.55, 2024: 20.85, 2025: 21.20, 2026: 22.00}
-    due = RATES[year][2] + enhanced[year] if nation == "SCOTLAND" else 0
-    assert on - off == pytest.approx(52 * due, abs=0.01)
+    sim = simulate(year, homes, family_inputs=NO_UC)
+    amounts = sim.calculate("council_tax_reduction_working_age_applicable_amount", year)
+    work, enhanced, *welsh_work = COUNCIL_TAX_RATES[year]
+    if nation == "WALES" and welsh_work:
+        [work] = welsh_work
+    support = RATES[year][2] + enhanced
+    due = [52 * support, 52 * work, 0, 39 * support, 0]
+    if nation == "ENGLAND":
+        due = [0] * 5
+    assert (amounts - amounts[-1]).tolist() == pytest.approx(due, abs=0.01)
+
+
+@pytest.mark.parametrize("uc", [False, True])
+@pytest.mark.parametrize(
+    "year, pension, reduction",
+    [
+        # £84.80 + £33.70 = £118.50 a week against £84.80 of ESA and the pension.
+        (2023, 30, 1_500),
+        (2023, 33.70, 1_500),
+        # £1 too much: 20% of £52.
+        (2023, 34.70, 1_489.60),
+        # 20% of (£60 - £36.55) × 52 = £243.88.
+        (2025, 60, 1_256.12),
+        (2025, 36.55, 1_500),
+        (2025, 37.55, 1_489.60),
+        # The rate of 2026-27 is £37.95.
+        (2026, 38.95, 1_489.60),
+    ],
+)
+def test_scottish_reduction_of_the_work_related_group(year, pension, reduction, uc):
+    person = with_pension(
+        pension, work_related=52, age=29, council_tax_benefit_reported=100
+    )
+    sim = simulate(
+        year,
+        [("SCOTLAND", [[person]])],
+        family_inputs={"would_claim_uc": uc},
+        home_inputs={**COUNCIL_TENANT, "council_tax": 1500, "savings": 0},
+    )
+    assert sim.calculate("council_tax_reduction", year)[0] == pytest.approx(
+        reduction, abs=0.01
+    )
+
+
+@pytest.mark.parametrize("nation", ["SCOTLAND", "WALES"])
+@pytest.mark.parametrize("group", ["support", "work_related"])
+def test_award_alone_keeps_the_full_reduction_in_earlier_years(nation, group):
+    # 2019-20, before Scotland's present scheme: the component covers what the
+    # award has above the personal allowance of £73.10.
+    person = claimant(**{group: 52}, council_tax_benefit_reported=100)
+    sim = simulate(
+        2019,
+        [(nation, [[person]])],
+        family_inputs=NO_UC,
+        home_inputs={"council_tax": 1500, "savings": 0},
+    )
+    assert sim.calculate("council_tax_reduction", 2019)[0] == pytest.approx(
+        1_500, abs=0.01
+    )
 
 
 @pytest.mark.parametrize(
