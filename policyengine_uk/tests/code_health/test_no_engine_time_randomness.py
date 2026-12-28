@@ -299,6 +299,13 @@ EXEMPT = {
         ("<module>", "hash library"): 1,
         ("fetch", "hash use"): 1,
     },
+    # SHA-256 of the model's and policyengine-core's own files, compared for
+    # equality to decide whether a prepared baseline still belongs to the code
+    # that uses it.
+    "utils/prepared_baseline.py": {
+        ("<module>", "hash library"): 1,
+        ("_package_fingerprint", "hash use"): 1,
+    },
     # Formula: hash of household_id (salt 4) that orders households of equal
     # wealth, so that their deciles do not follow id order. It sets no input
     # and is compared with no rate: it only breaks ties in a ranking.
