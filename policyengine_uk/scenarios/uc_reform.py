@@ -2,16 +2,16 @@ from policyengine_uk.model_api import Scenario, Variable
 from policyengine_uk import Microsimulation
 from policyengine_uk.utils.data_source import built_from_data
 from policyengine_uk.data.economic_assumptions import PROJECTION_END_YEAR
+from policyengine_uk.utils.formula_origin import calculated_by
 from policyengine_uk.utils.supplied_inputs import supplied_input
 from policyengine_uk.utils.stored_draws import input_source
 from policyengine_uk.utils.uc_work_related_requirements import (
-    other_member_of_single_claim,
+    has_claimant_with_lcwra,
 )
 from policyengine_uk.variables.gov.dwp.universal_credit.disability_element.limited_work_ability.uc_LCWRA_element import (
     uc_LCWRA_element as _model_lcwra_element,
 )
 import numpy as np
-import os
 import warnings
 from weakref import WeakKeyDictionary
 from policyengine_core.periods import instant, period as period_
@@ -299,23 +299,6 @@ def lcwra_formula_origin(formula, period):
     return original.get_formula(period) if original is not None else formula
 
 
-def _is_model_lcwra_formula(formula) -> bool:
-    code = getattr(formula, "__code__", None)
-    model = _model_lcwra_element.formula.__code__
-    return code is not None and (
-        os.path.realpath(code.co_filename),
-        code.co_firstlineno,
-    ) == (os.path.realpath(model.co_filename), model.co_firstlineno)
-
-
-def _has_lcwra_entitlement(benunit, period):
-    person = benunit.members
-    claimant = person(
-        "is_uc_assessed_claimant", period
-    ) & ~other_member_of_single_claim(person, period)
-    return benunit.any(claimant & person("uc_limited_capability_for_WRA", period))
-
-
 def _at_rebalancing_amounts(simulation, year: int, entitled, is_new_claimant):
     """The element of each benefit unit entitled to one, at the protected or
     the new claimants' amount of an active rebalancing year."""
@@ -352,9 +335,13 @@ def _add_rebalancing_formula(sim):
             simulation = benunit.simulation
             p = parameters(period).gov.dwp.universal_credit
             if p.rebalancing.active:
+                # The model's formula multiplies by the single amount, so £0 there
+                # says nothing about who has the element.
                 entitled = (
-                    _has_lcwra_entitlement(benunit, period)
-                    if _is_model_lcwra_formula(inner)
+                    has_claimant_with_lcwra(benunit, period)
+                    if calculated_by(
+                        benunit, HEALTH_ELEMENT, period, _model_lcwra_element
+                    )
                     else inner(benunit, period, parameters) > 0
                 )
                 is_new_claimant = benunit(NEW_CLAIMANT_STATUS, period)
