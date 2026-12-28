@@ -924,3 +924,27 @@
   output:
     uc_student_income_reduction: 400
     universal_credit: 826.04
+
+- name: Kingston counts an award paid only after the income floor returns
+  # The £556.67 monthly grant exhausts the first nine awards. The last
+  # three are £324.84 - 63% x £6,000 / 12 = £9.84 each.
+  period: 2021
+  absolute_error_margin: 0.01
+  input:
+    age: 35
+    region: LONDON
+    local_authority: KINGSTON_UPON_THAMES
+    council_tax: 1_800
+    savings: 0
+    would_claim_uc: true
+    claims_all_entitled_benefits: true
+    uc_housing_costs_element: 0
+    uc_deduction_rate: 0
+    uc_individual_earned_income_before_mif: 2_000
+    uc_individual_earned_income: 6_000
+    student_grant_counted_for_benefits: 6_000
+    uc_student_income_assessment_periods: 9
+  output:
+    universal_credit: 29.52
+    council_tax_reduction_uc_award_only_in_suspended_months: false
+    council_tax_reduction_universal_credit_award: true

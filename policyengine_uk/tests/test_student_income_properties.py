@@ -791,3 +791,48 @@ def test_scottish_student_disregard_depends_on_actual_award(payment, income):
     assert sim.calculate("council_tax_reduction_working_age_unearned_income", 2026)[
         0
     ] == pytest.approx(income, abs=0.01)
+
+
+@pytest.mark.parametrize(
+    "place", ["KINGSTON_UPON_THAMES", "MERTON", "NEWHAM", "WESTMINSTER"]
+)
+@pytest.mark.parametrize(
+    "grant, suspended_only", [(2478.00, False), (2478.12, True), (2478.24, True)]
+)
+def test_floor_and_student_income_in_london(place, grant, suspended_only):
+    # The uplift lasts two months beyond the suspension. August and September
+    # have £324.84 + £86.67 - £315 = £96.51 before £96.50, £96.51 or £96.52.
+    family = {
+        "people": [
+            {
+                "age": 35,
+                "uc_individual_earned_income_before_mif": 2000,
+                "uc_individual_earned_income": 6000,
+                "student_grant_counted_for_benefits": grant,
+                "uc_student_income_assessment_periods": 12,
+            }
+        ],
+        "benunit": {
+            "would_claim_uc": True,
+            "claims_all_entitled_benefits": True,
+            "uc_housing_costs_element": 0,
+            "uc_deduction_rate": 0,
+        },
+        "household": {
+            "region": "LONDON",
+            "local_authority": place,
+            "council_tax": 1800,
+            "savings": 0,
+        },
+    }
+    sim = simulate([family], 2021)
+    assert (
+        sim.calculate("council_tax_reduction_uc_award_only_in_suspended_months", 2021)[
+            0
+        ]
+        == suspended_only
+    )
+    assert (
+        sim.calculate("council_tax_reduction_universal_credit_award", 2021)[0]
+        != suspended_only
+    )
