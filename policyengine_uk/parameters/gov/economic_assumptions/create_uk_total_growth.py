@@ -48,7 +48,10 @@ def _index_growth(parameter: Parameter, year: int) -> float:
 def add_uk_total_growth(parameters: ParameterNode) -> ParameterNode:
     yoy_growth = parameters.gov.economic_assumptions.yoy_growth
     population = yoy_growth.ons.population
-    node = ParameterNode(name="gov.economic_assumptions.yoy_growth.uk_totals", data={})
+    node = ParameterNode(
+        name="gov.economic_assumptions.yoy_growth.uk_totals",
+        data={"metadata": {"label": "UK totals"}},
+    )
     for name, (path, label) in UK_TOTAL_GROWTH.items():
         per_household = yoy_growth.get_child(path)
         # A series that ends early holds its last rate, as the index pass reads

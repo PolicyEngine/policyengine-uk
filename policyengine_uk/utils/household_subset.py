@@ -67,6 +67,10 @@ TAKEN_FROM_WHOLE_POPULATION = frozenset(
 # positions there of the people it holds.
 WHOLE_POPULATION = "_household_subset_of"
 
+# The attribute of a simulation holding the branches its formulas share (see
+# utils.shared_calculations).
+SHARED_CALCULATIONS = "_shared_calculations"
+
 
 class HouseholdSubset:
     """A simulation holding some of another's households, and where their
@@ -266,12 +270,15 @@ def _restrict(branch, positions) -> bool:
 
 
 def release_branch(branch) -> None:
-    """Release the arrays of a dropped branch and of any branches it still has.
+    """Release the arrays of a dropped branch, of any branches it still has
+    and of those its formulas share.
 
     policyengine-core keeps each branch until the outermost calculation under
     way ends, so without this they would last as long."""
     for child in list(getattr(branch, "branches", {}).values()):
         release_branch(child)
+    for shared in branch.__dict__.pop(SHARED_CALCULATIONS, {}).values():
+        release_branch(shared)
     if hasattr(branch, "branches"):
         branch.branches.clear()
     for population in branch.populations.values():
