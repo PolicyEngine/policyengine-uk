@@ -14,7 +14,9 @@ class taxable_property_income(Variable):
         "on other lettings in the year comes off them. They are not relievable "
         "receipts for the property allowance. property_income also holds "
         "overseas lettings, a separate business; the model takes a loss in it "
-        "as a UK one."
+        "as a UK one. "
+        "If you override this amount for anyone, enter it for everyone for that year. "
+        "Omitted entries count as zero."
     )
     definition_period = YEAR
     reference = [
