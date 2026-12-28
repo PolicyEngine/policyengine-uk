@@ -62,6 +62,7 @@ What to enter depends on what you know about the pension:
 | The pension before the increase, made up only of basic, additional or new State Pension | That amount for the year, with any age addition | The qualifying weeks at claim |
 | A pension with graduated retirement benefit or a Category D balance in it | The total in payment | 0 |
 | A pension whose rate changed during deferral other than by annual uprating | The total in payment | 0 |
+| A pension put off partly before 6 April 2005 and calculated for a later year | The total in payment | 0 |
 
 With zero weeks the model pays the reported amount as it stands. With weeks it
 adds an increase on the whole reported amount apart from the age addition, so

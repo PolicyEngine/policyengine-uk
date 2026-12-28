@@ -20,7 +20,7 @@ def pensioner(weekly, weeks=None, age=68):
 
 
 def test_new_state_pension_put_off_for_52_weeks():
-    # £241.30 × 52 / 900 = £13.94266… a week.
+    # £241.30 × 52 / 900 = £13.94177… a week.
     sim = pensioner(241.30, 52)
     assert sim.calculate("state_pension_deferral_increase", 2026)[0] == pytest.approx(
         13.94 * 52
