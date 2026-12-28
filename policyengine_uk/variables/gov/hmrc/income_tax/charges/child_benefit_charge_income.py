@@ -7,7 +7,7 @@ class child_benefit_charge_income(Variable):
     label = "Income the High Income Child Benefit Charge is based on"
     documentation = (
         "The person's own adjusted net income (ITEPA 2003 s. 681B). Under the "
-        "household income reform, the whole benefit unit's. The charge and the "
+        "joint reform, the total for the members it counts. The charge and the "
         "opt-out from payment both read this for the person who would be "
         "charged, so they always go by the same income."
     )
@@ -16,7 +16,4 @@ class child_benefit_charge_income(Variable):
     reference = "https://www.legislation.gov.uk/ukpga/2003/1/section/681B"
 
     def formula(person, period, parameters):
-        income = person("adjusted_net_income", period)
-        if parameters(period).gov.contrib.conservatives.cb_hitc_household:
-            return person.benunit.sum(income)
-        return income
+        return person("adjusted_net_income", period)
