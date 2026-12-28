@@ -10,7 +10,9 @@ class received_allowances_dividend_income(Variable):
         "The part of the allowances and trade loss relief against general "
         "income that Income Tax deducts from dividend income, in the share "
         "that gives the least tax (ITA 2007 s. 25(2) and, from 2027-28, "
-        "s. 25(3A)). See received_allowances_savings_income."
+        "s. 25(3A)). See received_allowances_savings_income. "
+        "If you override this amount for anyone, enter it for everyone for that year. "
+        "Omitted entries count as zero."
     )
     unit = GBP
     definition_period = YEAR
