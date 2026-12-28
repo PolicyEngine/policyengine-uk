@@ -94,8 +94,14 @@ class extended_childcare_entitlement_qualifying_child(Variable):
             )
         )
         meets_without_parental_leave = works_without_parental_leave & (
-            person("adjusted_net_income", period)
-            <= p.extended_childcare_entitlement.income.limit
+            (
+                person("adjusted_net_income", period)
+                <= p.extended_childcare_entitlement.income.limit
+            )
+            | person(
+                "extended_childcare_entitlement_critical_worker_income_exception",
+                period,
+            )
         )
         partner_meets_without_parental_leave = (
             person.benunit.sum(meets_without_parental_leave)
@@ -195,7 +201,10 @@ def foster_family_meets_conditions(
     adult = person("is_claimant_or_partner", period)
     limit = whole_pence(p.income.limit)
     lowest_income, highest_income = foster_income_pence(person, period, parameters)
-    within_limit = highest_income <= limit
+    # SI 2020/712 reg 5 extends the same exception to reg 4A(10A).
+    within_limit = (highest_income <= limit) | person(
+        "extended_childcare_entitlement_critical_worker_income_exception", period
+    )
     # Where the stored amounts leave open which side of the limit the income
     # is, an own child keeps the test of every other working parent.
     own_child = ~person("is_looked_after_child", period)
