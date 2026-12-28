@@ -1186,6 +1186,22 @@ reason = "It calculates current law's award only for the households that hold on
 until = "Core has a public branch that holds chosen households, and this read uses it (https://github.com/PolicyEngine/policyengine-uk/issues/3450)"
 
 [[include.exception]]
+rule = "core.formulas.branches"
+path = "policyengine_uk/variables/gov/dwp/pension_credit/guarantee_credit/minimum_guarantee/additional/housing_costs_minimum_guarantee_addition.py"
+function = "housing_costs_minimum_guarantee_addition.formula"
+finding = "benunit.simulation.temporary_branch('pc_non_dependants')"
+reason = "The deductions depend on other families' benefit awards, and those awards can read this addition. It works them out as if nobody had the addition, so that the calculation doesn't come back to itself."
+until = "Core has a public call that works out a variable again with another input changed"
+
+[[include.exception]]
+rule = "core.formulas.stores-values"
+path = "policyengine_uk/variables/gov/dwp/pension_credit/guarantee_credit/minimum_guarantee/additional/housing_costs_minimum_guarantee_addition.py"
+function = "housing_costs_minimum_guarantee_addition.formula"
+finding = "branch.set_input('housing_costs_minimum_guarantee_addition', period, np.zeros(benunit.count))"
+reason = "It sets the addition to zero in that temporary branch only, before it works out the other families' awards."
+until = "Core has a public call that works out a variable again with another input changed"
+
+[[include.exception]]
 rule = "core.formulas.current-law"
 path = "policyengine_uk/variables/gov/dwp/council_tax_benefit.py"
 function = "_hold_at_current_law"
