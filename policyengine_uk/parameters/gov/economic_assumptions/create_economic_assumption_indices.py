@@ -77,9 +77,11 @@ def create_economic_assumption_indices(
         full_name = descendant.name
         child_name = full_name.split(".")[-1]
         if isinstance(descendant, ParameterNode):
+            # A group without a label is shown by its name, as "Obr".
+            label = descendant.metadata.get("label")
             mirror_node = ParameterNode(
                 name=descendant.name.replace("yoy_growth", "indices"),
-                data={},
+                data={"metadata": {"label": label}} if label else {},
             )
             parent_node.add_child(
                 child_name,

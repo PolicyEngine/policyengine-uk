@@ -62,6 +62,7 @@ def _state_pension(part, parameters):
         "new_state_pension",
         "state_pension_age_addition",
         "category_d_state_pension",
+        "state_pension_deferral_increase",
     )
     total = sum(map(part, components))
     # The model splits a reported pension into its parts in 32 bits, so a part

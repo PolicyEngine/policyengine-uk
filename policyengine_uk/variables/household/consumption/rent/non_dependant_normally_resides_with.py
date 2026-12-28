@@ -52,7 +52,8 @@ class non_dependant_normally_resides_with(Variable):
         "or not liable, nobody bears a deduction. "
         "For a commercial lodger paying the household head, this input "
         "identifies which other occupiers the lodger lives with. Universal "
-        "Credit counts a non-dependant in only one claim and ignores this input."
+        "Credit counts a non-dependant in only one claim "
+        "(uc_non_dependant_claim) and ignores this input."
     )
     definition_period = YEAR
     reference = (
