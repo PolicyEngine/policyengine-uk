@@ -1,8 +1,8 @@
-description: Optional Scottish Household Energy Payment.
+description: Optional Scottish Household Energy Payment, which replaces the current-law payment in Scotland (gov.treasury.household_energy_payment) in each year it is in effect.
 metadata:
   label: Scottish Household Energy Payment
 in_effect:
-  description: Whether the Scottish Household Energy Payment applies.
+  description: Whether the optional Scottish Household Energy Payment applies in place of the current-law payment in Scotland.
   values:
     0001-01-01: false
   metadata:

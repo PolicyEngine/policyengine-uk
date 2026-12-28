@@ -1,4 +1,5 @@
 from policyengine_uk.model_api import *
+from policyengine_uk.utils.single_precision import whole_pence
 
 
 class child_tax_credit_pre_minimum(Variable):
@@ -11,12 +12,9 @@ class child_tax_credit_pre_minimum(Variable):
     unit = GBP
 
     def formula(benunit, period, parameters):
-        reduction_left = max_(
-            0,
-            benunit("tax_credits_reduction", period)
-            - benunit("WTC_maximum_rate", period),
-        )
-        return max_(
-            0,
-            benunit("CTC_maximum_rate", period) - reduction_left,
-        )
+        # In whole pence, which the stored 32-bit amounts stand for.
+        reduction = whole_pence(benunit("tax_credits_reduction", period))
+        WTC_maximum = whole_pence(benunit("WTC_maximum_rate", period))
+        CTC_maximum = whole_pence(benunit("CTC_maximum_rate", period))
+        reduction_left = max_(0, reduction - WTC_maximum)
+        return max_(0, CTC_maximum - reduction_left) / 100

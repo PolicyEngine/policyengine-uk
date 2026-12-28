@@ -166,9 +166,15 @@ If a dataset stores a financial-only survey total in
 the formula treats that total as a complete override and counts none of the
 household's land or property for that unit. The data producer must move such a
 total to `benunit_reported_capital` before the formula can count the property.
-Ordinary Housing Benefit, Income Support, income-based JSA and income-related
-ESA do not replace their source pools with a financial-only report, so their
-existing routing is retained. Each of the six programmes' capital sources
+Housing Benefit uses a family's `benunit_reported_capital` only when the home
+has no land or property in its Housing Benefit capital sources. Otherwise the
+ordinary assessment shares the household pool by claimant and partner counts.
+A nonnegative `housing_benefit_reported_capital` replaces that family's whole
+assessment, including property, in either case. Neither entry reallocates
+capital to other families. Savings Credit alone and passports take precedence.
+Income Support, income-based JSA and income-related ESA do not replace their
+source pools with a financial-only report, so their existing routing is
+retained. Each of the six programmes' capital sources
 names `share_like_capital`'s two parts,
 `share_like_capital_with_sale_expenses` and
 `share_like_capital_without_sale_expenses`, which split its component-aware
@@ -219,6 +225,7 @@ citations. Paths are relative to `policyengine_uk/variables/`.
 | UK land and LVT | `household/wealth/household_land_value.py` estimates domestic household land; `land_value.py` adds corporate land; `contrib/ubi_center/land_value_tax.py` applies the configured combined, household and corporate rates |
 | Domestic property purchases | `household/consumption/main_residential_property_purchased.py`, `additional_residential_property_purchased.py` and `non_residential_property_purchased.py` retain their separate transaction routing |
 | SDLT | `gov/hmrc/sdlt_on_residential_property_transactions.py` and `sdlt_on_non_residential_property_transactions.py` read transactions; `stamp_duty_land_tax.py` aggregates liabilities and `expected_sdlt.py` carries the household liability |
+| Annualised main residence SDLT | `gov/hmrc/annualised_main_residence_sdlt.py` weights the charges on `main_residence_value` by `main_residence_purchase_probability` and `main_residence_first_purchase_share`. Both inputs default to zero. This estimate is independent of the purchase flags and is excluded from tax totals. |
 | High Value Council Tax Surcharge | `gov/hmrc/high_value_council_tax_surcharge.py` reads main residence and ownership tenure directly |
 | Benefit capital | `gov/dwp/universal_credit/uc_assessable_capital.py` and `uc_property_capital.py`; the assessable-capital variables for Housing Benefit, Pension Credit, Income Support, JSA and ESA use the configured programme sources; `gov/local_authorities/council_tax_reduction/council_tax_reduction_assessable_capital.py` uses the Secretary of State's Universal Credit or Pension Credit assessment where the schemes require it, and otherwise values the household's savings, land and property from the council tax reduction capital sources |
 | UC unearned income | `gov/dwp/universal_credit/income/uc_unearned_income.py` reads configured claimant income sources, without a property-income gate |

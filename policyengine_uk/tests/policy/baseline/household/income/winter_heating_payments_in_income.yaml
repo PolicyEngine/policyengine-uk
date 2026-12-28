@@ -89,6 +89,7 @@
         country: SCOTLAND
         council_tax: 0
         tv_licence: 0
+        household_energy_payment: 0
   output:
     pension_age_winter_heating_payment: [105.55, 105.55]
     pawhp: 211.10

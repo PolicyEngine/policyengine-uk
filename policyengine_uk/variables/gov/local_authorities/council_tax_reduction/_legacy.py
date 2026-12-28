@@ -3,10 +3,14 @@ from policyengine_uk.variables.gov.dwp.housing_benefit.non_dep_deduction._non_de
     deduction_per_family,
     has_earned_income,
 )
+from policyengine_uk.variables.gov.local_authorities.council_tax_reduction._suspended_floor import (
+    add_suspended_floor_months,
+)
 from policyengine_uk.variables.gov.local_authorities.council_tax_reduction.council_tax_reduction_joint_liability_share import (
     is_full_time_ctr_student,
     is_full_time_student_non_dep as is_full_time_student_non_dep,
     joint_liability_part,
+    oxford_working_age_scheme,
     shares_council_tax_with_head,
 )
 from policyengine_uk.variables.gov.local_authorities.council_tax_reduction.config import (
@@ -92,6 +96,26 @@ def disregarded_for_child_benefit(person, period):
     )
 
 
+def disregarded_for_council_tax_discount_by_non_dep_rule(person, period):
+    """Whether the rule for persons disregarded for the council tax discount
+    ends this non-dependant's deduction: SI 2012/2885 Sch 1 para 8(8)(b), WSI
+    2013/3029 Sch 1 para 3(8)(b) and Sch 6 para 5(8)(b), SSI 2012/319 reg
+    48(8)(b) and SSI 2021/249 reg 90(8)(b).
+
+    The rule leaves out "a student to whom paragraph 4 of that Schedule
+    refers", whom the full-time student exemption covers instead. STUDENTS_ETC
+    and is_relevant_person_for_council_tax_exemption put those students with
+    other people, so neither they nor is_disregarded_for_council_tax_discount
+    are read here. A foreign language assistant, for example, is such a student
+    (SI 1992/548 art 4) without being a full-time student."""
+    category = person("council_tax_liability_disregard_category", period)
+    return (
+        disregarded_for_child_benefit(person, period)
+        | (category == category.possible_values.SEVERELY_MENTALLY_IMPAIRED)
+        | person("has_other_council_tax_discount_disregard", period)
+    )
+
+
 def council_tax_reduction_joint_liability_non_dep_deductions(
     benunit, period, family_amount, other_only, own_in_unit=0
 ):
@@ -122,7 +146,15 @@ def council_tax_reduction_joint_liability_non_dep_deductions(
     # For a shared deduction, remove the applicant's own family but keep
     # their in-unit non-dependants. A restricted deduction is routed below.
     own_family = where(benunit.any(every), family_amount - own_in_unit, 0)
-    share = joint_liability_part(benunit, period)
+    # Oxford and spouse-only liability divide the deduction differently
+    # from the bill. Otherwise an entered share of the bill covers both.
+    spouse_only = person("council_tax_liable_only_as_spouse", period)
+    share = where(
+        oxford_working_age_scheme(benunit, period)
+        | benunit.any(person.household.any(spouse_only)),
+        joint_liability_part(benunit, period),
+        benunit("council_tax_reduction_joint_liability_share", period),
+    )
     of_every_joint_occupier = (in_household - own_family) * share
     of_some_joint_occupiers = council_tax_reduction_deductions_by_residence(
         benunit,
@@ -187,10 +219,12 @@ def applicant_has_universal_credit(benunit, period):
 def legacy_council_tax_reduction(
     benunit,
     period,
+    parameters,
     ctr,
     working_age,
     non_dep_deductions_variable,
     additional_applicable_income=0,
+    disregards_universal_credit_capital=False,
 ):
     is_household_head_benunit = benunit(
         "council_tax_reduction_claimant_benunit", period
@@ -255,23 +289,37 @@ def legacy_council_tax_reduction(
     # para 37(6)), including one the benefit cap or deductions reduce to nil.
     # Most councils keep the default scheme's disregard of the whole capital of
     # an applicant on Income Support, income-based JSA or income-related ESA
-    # (its Schedule 10 para 8); each scheme says whether it does.
+    # (its Schedule 10 para 8); each scheme says whether it does. Newham's
+    # para 8 also covered an applicant entitled to Universal Credit in some
+    # years (disregards_universal_credit_capital).
     passported_capital_disregarded = (
         relevant_income_based_benefit
         & ctr.means_test.disregards_passported_applicants_capital
     )
+    universal_credit_capital_disregarded = (
+        has_uc_award & disregards_universal_credit_capital
+    )
     capital = where(
-        passported_capital_disregarded,
+        passported_capital_disregarded | universal_credit_capital_disregarded,
         0,
         benunit("council_tax_reduction_assessable_capital", period),
     )
     capital_eligible = capital <= ctr.means_test.capital_limit
-    return (
+    reduction = (
         working_age
         * is_household_head_benunit
         * would_claim
         * capital_eligible
         * preliminary_award
+    )
+    return add_suspended_floor_months(
+        benunit,
+        period,
+        parameters,
+        reduction,
+        liability * ctr.maximum_support_rate - non_dep_deductions,
+        ctr.means_test.withdrawal_rate,
+        working_age,
     )
 
 
@@ -337,7 +385,7 @@ def normal_gross_income_non_dep_deduction(
     exempt_income_based_benefits=True,
     exempt_uc_no_earned_income=True,
     additional_gross_income=0,
-    exempt_for_child_benefit=True,
+    exempt_if_disregarded_for_discount=True,
     use_either_partners_work=False,
 ):
     """The deduction a non-dependant brings under one council's scheme.
@@ -421,7 +469,10 @@ def normal_gross_income_non_dep_deduction(
     # covers "a person disregarded for the purposes of council tax discount".
     exempt = (
         full_time_student
-        | (exempt_for_child_benefit & disregarded_for_child_benefit(person, period))
+        | (
+            exempt_if_disregarded_for_discount
+            & disregarded_for_council_tax_discount_by_non_dep_rule(person, period)
+        )
         | (exempt_income_based_benefits & income_based_benefit)
         | (exempt_uc_no_earned_income & universal_credit_without_earned_income)
     )

@@ -46,16 +46,16 @@ class DatasetPin:
     def problems(self) -> list[str]:
         """Every reason this pin is not an immutable, verifiable reference."""
         problems = []
-        if not _REPO_ID.match(self.repo_id or ""):
+        if not _REPO_ID.fullmatch(self.repo_id or ""):
             problems.append(f"repo_id {self.repo_id!r} is not 'owner/name'")
         if not self.path or "@" in self.path or self.path.startswith("/"):
             problems.append(f"path {self.path!r} is not a relative file path")
-        if not _HEX40.match(self.revision or ""):
+        if not _HEX40.fullmatch(self.revision or ""):
             problems.append(
                 f"revision {self.revision!r} is not a 40-character commit hash; "
                 "tags and branches can move"
             )
-        if not _HEX64.match(self.sha256 or ""):
+        if not _HEX64.fullmatch(self.sha256 or ""):
             problems.append(f"sha256 {self.sha256!r} is not a lowercase hex digest")
         if self.size_bytes is not None and self.size_bytes <= 0:
             problems.append(f"size_bytes {self.size_bytes!r} is not positive")

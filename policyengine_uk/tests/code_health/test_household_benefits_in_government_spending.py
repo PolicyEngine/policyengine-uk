@@ -10,9 +10,18 @@ Child Limit Payment were left out in that way.
 Invariant: every entry of HOUSEHOLD_BENEFIT_VARIABLES is in
 GOV_SPENDING_VARIABLES, or is in NOT_PAID_BY_GOVERNMENT below with the reason
 government does not pay it.
+
+The lists do not show what a formula adds beyond them: household_benefits pays
+each benefit uprating rate a reform sets, and gov_spending left that out. So the
+last test compares the two totals themselves, under each reform that changes
+what either formula adds.
 """
 
-from policyengine_uk import CountryTaxBenefitSystem
+import numpy as np
+import pytest
+
+from policyengine_uk import CountryTaxBenefitSystem, Simulation
+from policyengine_uk.tests.test_budget_totals_pinned import REFORMS, situation
 from policyengine_uk.variables.gov.gov_spending import GOV_SPENDING_VARIABLES
 from policyengine_uk.variables.household.income.household_benefits import (
     HOUSEHOLD_BENEFIT_VARIABLES,
@@ -83,4 +92,23 @@ def test_the_check_reports_a_benefit_left_out_of_government_spending():
             {"paid_by_employer": "the employer pays it"},
         )
         == []
+    )
+
+
+@pytest.mark.parametrize("reform_name", REFORMS)
+def test_government_spending_is_household_benefits_and_its_own_terms(reform_name):
+    """Under every reform, the totals differ only by what gov_spending alone lists."""
+    year = 2026
+    sim = Simulation(situation=situation(year), reform=REFORMS[reform_name] or None)
+    own_terms = [
+        name
+        for name in GOV_SPENDING_VARIABLES
+        if name not in HOUSEHOLD_BENEFIT_VARIABLES
+    ]
+    own = sum(sim.calculate(name, year, map_to="household") for name in own_terms)
+    np.testing.assert_allclose(
+        sim.calculate("gov_spending", year) - own,
+        sim.calculate("household_benefits", year),
+        rtol=0,
+        atol=0.01,
     )

@@ -19,8 +19,10 @@ class months_since_last_birthday(Variable):
         "years, so in simulations built from data each single year of age and "
         "sex is spread evenly over the year: records are ordered by a "
         "deterministic hash of the person id and placed by their share of the "
-        "group's weight. Datasets and situations can set this directly, "
-        "filter_dataset carries it into a household extracted from the data, "
+        "group's weight. Datasets and situations can set this directly. "
+        "With standard input carry-over settings, recorded values in data-backed "
+        "simulations continue beyond the projected dataset years. The "
+        "filter_dataset helper carries it into a household extracted from the data, "
         "and a branch holding only some households takes it from the whole "
         "population (utils.household_subset)."
     )
@@ -31,6 +33,24 @@ class months_since_last_birthday(Variable):
     default_value = 6
 
     def formula(person, period, parameters):
+        simulation = person.simulation
+        variable = simulation.tax_benefit_system.variables["months_since_last_birthday"]
+        if (
+            built_from_data(simulation)
+            and simulation.tax_benefit_system.auto_carry_over_input_variables
+            and variable.calculate_output is None
+            and variable.uprating is None
+            and any(
+                source.start <= period.start
+                for source in person.get_holder(
+                    "months_since_last_birthday"
+                ).get_input_periods(simulation.branch_name)
+            )
+        ):
+            # Core selects and carries the current branch's latest actual input.
+            # Returning None reaches that path only with the metadata above.
+            return None
+
         # A branch holding only some households (utils.household_subset)
         # keeps each person's place in the whole population's spread.
         whole = whole_population_value(person, "months_since_last_birthday", period)

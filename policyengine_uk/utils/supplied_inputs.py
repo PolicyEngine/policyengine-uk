@@ -77,6 +77,7 @@ from typing import List, Optional, Tuple
 
 import numpy as np
 from policyengine_core import periods
+from policyengine_core.data import Dataset
 from policyengine_core.holders.helpers import _is_input as _stored_as_input_in
 from policyengine_core.holders.helpers import get_stored_input
 from policyengine_core.periods import Period
@@ -84,6 +85,8 @@ from policyengine_core.simulations.simulation import _latest_input_key
 
 
 # Variables that formulas ask about through the helpers below.
+# pension_credit_reported_capital and housing_benefit_reported_capital
+# distinguish missing (-1) from zero directly, without a supplied-value check.
 SUPPLIED_INPUT_VARIABLES = frozenset(
     {
         "additional_state_pension",
@@ -96,6 +99,7 @@ SUPPLIED_INPUT_VARIABLES = frozenset(
         "bus_in_london_trips",
         "carbon_consumption",
         "carer_support_payment",
+        "carer_support_payment_pre_couple_limit",
         "carer_support_payment_pre_overlap",
         "carers_allowance",
         "carers_allowance_pre_couple_limit",
@@ -110,6 +114,7 @@ SUPPLIED_INPUT_VARIABLES = frozenset(
         "extended_childcare_entitlement_total_per_child",
         "gas_consumption_kwh",
         "guarantee_credit",
+        "housing_benefit_applicable_amount",
         "housing_benefit_applicable_income",
         "housing_benefit_applicable_income_childcare_element",
         "housing_benefit_applicable_income_disregard",
@@ -122,10 +127,14 @@ SUPPLIED_INPUT_VARIABLES = frozenset(
         "household_uc_reported_financial_capital",
         "in_HE",
         "is_entitled_to_carer_benefit",
+        "in_plan_2_course_period",
         "is_pension_credit_eligible",
         "lifetime_isa_countable_capital",
         "local_bus_trips",
         "local_bus_uncapped_single_fare",
+        "maintenance_loan_household_income",
+        "maintenance_loan_living_arrangement",
+        "maintenance_loan_sponsor_income",
         "miscellaneous_income_trading_allowance_deduction",
         "monthly_domestic_energy_consumption",
         "net_income",
@@ -133,6 +142,7 @@ SUPPLIED_INPUT_VARIABLES = frozenset(
         "ni_class_4_losses_brought_forward",
         "ni_class_4_trading_loss",
         "ni_epg_full_rate_applies",
+        "ni_pip_supplementary_payment_weeks",
         "other_local_bus_trips",
         "pays_scottish_income_tax",
         "pays_welsh_income_tax",
@@ -161,10 +171,16 @@ SUPPLIED_INPUT_VARIABLES = frozenset(
         "trading_loss",
         "uc_carer_element",
         "uc_childcare_element",
+        "uc_expected_hours",
+        "uc_is_in_pregnancy_or_post_confinement_period",
+        "uc_is_responsible_carer",
         "uc_LCWRA_element",
         "uc_maximum_childcare_element_amount",
+        "uc_young_adult_housing_costs_excluded",
         "universal_childcare_entitlement",
         "universal_credit",
+        "winter_fuel_allowance",
+        "winter_fuel_payment",
         # Stored inputs the dataset build assigns. Their readers ask whether a
         # dataset supplied them before they read them.
         "pip_phase_in_draw",
@@ -181,6 +197,30 @@ REQUIRED_STORED_INPUTS = frozenset(
         "pip_phase_in_draw",
         "uc_new_claimant_health_element_draw",
         "would_claim_student_loan",
+    }
+)
+
+
+# Variables whose input for an earlier year a formula reads even in a year that
+# has an input of its own: an assessed year's PIP points, the Class 4 balance of
+# earlier losses, the evidence of earlier study for a maintenance loan, the
+# weeks already paid of Northern Ireland's PIP supplementary payment, and the
+# mobility categories that vehicle excise duty reads for standard mobility. A
+# single-year export warns about earlier inputs supplied after construction
+# and about earlier supplementary weeks supplied at construction too.
+# test_dataset_export_later_inputs.py lists the files that
+# read earlier inputs, so a new one there is a prompt to add to this set.
+READS_EARLIER_INPUTS = frozenset(
+    {
+        "adp_mobility_category",
+        "current_education",
+        "in_HE",
+        "ni_class_4_trading_loss",
+        "ni_pip_supplementary_payment_weeks",
+        "pip_dl_points",
+        "pip_m_category",
+        "pip_m_points",
+        "trading_loss",
     }
 )
 
@@ -278,6 +318,11 @@ def supplied_input_periods(population, variable_name: str) -> List[Period]:
     earliest first. A period whose input a value carried over, calculated or
     cached in its place has replaced is left out."""
     _check_registered(variable_name)
+    return _supplied_periods(population, variable_name)
+
+
+def _supplied_periods(population, variable_name: str) -> List[Period]:
+    """``supplied_input_periods``, for any variable."""
     simulation = population.simulation
     branch_names = set(_visible_branch_names(simulation))
     input_keys = getattr(simulation, "_user_input_keys", None) or ()
@@ -473,6 +518,13 @@ def supplied_input(
     period, or cached after a calculation, is not an input, including one
     cached over the input."""
     _check_registered(variable_name)
+    # During Core conversion the single-year snapshot reads supplied inputs
+    # before choosing its columns. Keep multi-year leave outside that snapshot.
+    simulation = population.simulation
+    if isinstance(getattr(simulation, "dataset", None), Dataset):
+        from policyengine_uk.utils.statutory_parental_pay import retain_leave_inputs
+
+        retain_leave_inputs(simulation, period)
     return _supplied_value(population, variable_name, period)
 
 
@@ -528,6 +580,43 @@ def _supplied_value(population, variable_name: str, period: Period):
                     return holder.default_array()
                 return value
     return None
+
+
+def exported_input(
+    simulation, variable_name: str, period: Period
+) -> Tuple[bool, List[Period]]:
+    """Whether a dataset for the year ``period`` can hold the input supplied for
+    ``variable_name``, and the periods of the inputs it leaves out that the
+    simulation may read in that year, earliest first.
+
+    A dataset gives each value as the input for its own year, and many formulas
+    ask whether an input was supplied for exactly that year (``supplied_input``,
+    ``is_supplied_input``): a trading loss supplied for one year, for example, is
+    not a new Class 4 loss in the next. So only an input supplied for the whole
+    year itself can go in. One supplied for an earlier year, or for months, is
+    left out even where the simulation carries it into the year.
+
+    A neutralized or abolished variable reads as its default, so neither applies.
+    """
+    variable = simulation.tax_benefit_system.get_variable(variable_name)
+    if variable.is_neutralized or simulation._abolished(variable_name, period):
+        return False, []
+    population = simulation.get_variable_population(variable_name)
+    supplied = [
+        each
+        for each in _supplied_periods(population, variable_name)
+        if each.start.year <= period.start.year
+    ]
+    own = None
+    if variable.definition_period == period.unit:
+        # Core stores a year under its text, so it reads "month:2026-01:12" as 2026.
+        own = next((each for each in supplied if str(each) == str(period)), None)
+    exported = (
+        own is not None and _supplied_value(population, variable_name, own) is not None
+    )
+    if exported and variable_name not in READS_EARLIER_INPUTS:
+        return True, []
+    return exported, [each for each in supplied if each is not own]
 
 
 def supplied_input_arrays(simulation) -> List[Tuple[str, Period, np.ndarray]]:
@@ -879,6 +968,9 @@ def keep_population_records(simulation, adopted) -> None:
         if not legacy:
             holder._drop_computed()
         _match_storage(holder, simulation)
+    # Reinstall the observations once the new holders have their own records.
+    for name, when, values in simulation.__dict__.pop("_pending_leave_inputs", ()):
+        simulation.set_input(name, when, values)
 
 
 def copy_model_values(simulation, clone) -> None:

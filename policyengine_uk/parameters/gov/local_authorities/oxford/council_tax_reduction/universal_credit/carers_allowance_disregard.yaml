@@ -1,0 +1,18 @@
+description: Weekly amount of each Carer's Allowance award that Oxford City Council ignores in the income of a working-age Council Tax Reduction applicant who receives Universal Credit.
+values:
+  # The council lists this disregard in its 2025-26 Appendix 3 only. Its
+  # 2024-25 and 2026-27 lists do not include it.
+  2024-04-01: 0
+  2025-04-01: 46.40
+  2026-04-01: 0
+metadata:
+  unit: currency-GBP
+  period: week
+  label: Oxford Council Tax Reduction Carer's Allowance disregard for Universal Credit applicants
+  reference:
+    - title: Oxford City Council Council Tax Reduction Scheme 2024-2025, Appendix 3 (the income ignored) (archived copy)
+      href: https://web.archive.org/web/20250709161634/https://www.oxford.gov.uk/downloads/file/2330/council-tax-reduction-scheme-april-2024
+    - title: Oxford City Council Council Tax Reduction Scheme 2025 to 2026, Appendix 3 ("£46.40 of Carer’s Allowance")
+      href: https://www.oxford.gov.uk/council-tax-reduction/council-tax-reduction-scheme-2025-26/4
+    - title: Oxford City Council Council Tax Reduction Scheme 2026 to 2027, Appendix 3 (the income ignored)
+      href: https://www.oxford.gov.uk/council-tax-reduction/council-tax-reduction-scheme-2026-27/4

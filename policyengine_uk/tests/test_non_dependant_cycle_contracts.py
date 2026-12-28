@@ -463,7 +463,7 @@ def test_computed_universal_credit_and_local_schemes(system):
     """With nothing supplied, Universal Credit's traced calculation reads no
     Housing Benefit variable but the report of the award, and the national and
     local Council Tax Reduction schemes then read Universal Credit."""
-    # Each local scheme's parameters start in 2026-27.
+    # Every local scheme here has its own 2026-27 parameters.
     year = 2026
     template = situation("mixed", year=year, full_uc=True)
     template["people"]["uc"]["housing_benefit_reported"] = {year: 6_000.0}

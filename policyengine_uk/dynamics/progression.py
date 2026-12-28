@@ -100,7 +100,7 @@ def calculate_relative_income_change(
     simulation and the reform scenario to measure the income effect of the policy.
 
     Args:
-        sim: PolicyEngine simulation object (should have baseline attribute)
+        sim: PolicyEngine simulation built with a reform
         target_variable: Variable to measure changes in
         year: Year for calculation
 
@@ -108,7 +108,7 @@ def calculate_relative_income_change(
         DataFrame with baseline, scenario, relative change, and absolute change columns
     """
     # Get income values from baseline and reform scenarios
-    original_target_values = sim.baseline.calculate(
+    original_target_values = sim.current_law_simulation().calculate(
         target_variable, year, map_to="person"
     )
     reformed_target_values = sim.calculate(target_variable, year, map_to="person")
@@ -150,7 +150,7 @@ def calculate_derivative_change(
     in labour supply responses.
 
     Args:
-        sim: PolicyEngine simulation object (should have baseline attribute)
+        sim: PolicyEngine simulation built with a reform
         target_variable: Variable to measure marginal rates for
         input_variable: Variable to change for derivative calculation
         year: Year for calculation
@@ -162,7 +162,7 @@ def calculate_derivative_change(
     """
     # Calculate marginal rates under baseline and reform scenarios
     original_deriv = calculate_derivative(
-        sim=sim.baseline,
+        sim=sim.current_law_simulation(),
         target_variable=target_variable,
         input_variable=input_variable,
         year=year,

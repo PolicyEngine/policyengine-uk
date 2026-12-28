@@ -627,3 +627,127 @@
   output:
     council_tax_reduction: 738.93
     merton_council_tax_reduction_non_dep_deductions: [230.53, 230.53]
+
+- name: An entered share of the Merton bill also divides the deduction
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    people:
+      head:
+        age: 42
+        is_household_head: true
+        is_claimant_or_partner: true
+      friend:
+        age: 25
+        is_claimant_or_partner: true
+    benunits:
+      first:
+        <<: *claim
+        members: [head]
+        council_tax_reduction_joint_liability_share: 0.5
+      friend:
+        members: [friend]
+        would_claim_uc: false
+    households:
+      home: &two_person_merton
+        <<: *merton
+        members: [head, friend]
+  output:
+    # The other owner is not entered as a person. Paras 29(3) and 30(5)
+    # halve the bill and the deduction: (£1,800 - 52 × £5.20) / 2.
+    merton_council_tax_reduction_non_dep_deductions: [135.20, 0]
+    council_tax_reduction: 764.80
+
+- name: A spouse liable only by marriage under entered property interests shares only the bill
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    <<: *tenants
+    people:
+      head:
+        <<: *tenant_head
+        council_tax_resident_interest: FREEHOLDER
+      spouse:
+        <<: *spouse
+        council_tax_liable_only_as_spouse: true
+        council_tax_resident_interest: RESIDENT_ONLY
+      child:
+        age: 25
+        is_claimant_or_partner: false
+        employment_income: 30_000
+        weekly_hours: 37
+        council_tax_resident_interest: RESIDENT_ONLY
+      tenant:
+        age: 42
+        is_claimant_or_partner: true
+        council_tax_resident_interest: FREEHOLDER
+  output:
+    # LGFA 1992 ss 6(2)(a), 6(3) and 9 make three people liable, one of them
+    # only by marriage. The figures are those of the case without interests.
+    council_tax_reduction_liable_person: [true, true, false, true]
+    merton_council_tax_reduction_non_dep_deductions: [345.80, 345.80]
+    council_tax_reduction: 508.40
+
+- name: A rent sharer who is not liable for the council tax is the Merton tenant's non-dependant
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    people:
+      head:
+        age: 42
+        is_household_head: true
+        is_claimant_or_partner: true
+        council_tax_resident_interest: STATUTORY_SECURE_OR_INTRODUCTORY_TENANT
+      friend:
+        age: 25
+        is_claimant_or_partner: true
+        council_tax_resident_interest: RESIDENT_ONLY
+    benunits:
+      first:
+        <<: *claim
+        members: [head]
+      friend:
+        members: [friend]
+        would_claim_uc: false
+        liable_for_share_of_household_rent: true
+    households:
+      home: *two_person_merton
+  output:
+    # LGFA 1992 s 6(2) leaves the tenant alone liable. Para 9(2)(d) excepts
+    # only people liable for the council tax, so the tenant bears 52 × £5.20.
+    council_tax_reduction_liable_person: [true, false]
+    merton_council_tax_reduction_non_dep_deductions: [270.40, 0]
+    council_tax_reduction: 1_529.60
+
+- name: Edinburgh leaves out a trainee whose family does not share the head's bill
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    people:
+      head:
+        age: 42
+        is_household_head: true
+        is_claimant_or_partner: true
+      sister:
+        age: 40
+        is_claimant_or_partner: true
+      trainee:
+        <<: *leaver
+        is_in_approved_training: true
+    benunits:
+      first:
+        <<: *claim
+        members: [head]
+      sister:
+        members: [sister, trainee]
+        would_claim_uc: false
+        would_claim_child_benefit: false
+    households:
+      home:
+        <<: *edinburgh
+        members: [head, sister, trainee]
+  output:
+    # SSI 2021/249 reg 8(2)(b) excepts the trainee but not the sister.
+    # Reg 90(1)(b) takes 52 × £5.55 = £288.60 for her alone.
+    council_tax_reduction_non_dep_deductions: [288.60, 0]
+    council_tax_reduction: 1_511.40

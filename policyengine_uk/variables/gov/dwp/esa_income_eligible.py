@@ -60,7 +60,7 @@ def pension_credit_follows_model_formulas(benunit, period, parameters):
     simulation = benunit.simulation
     if (
         parameters(period).gov.contrib.freeze_pension_credit
-        and simulation.baseline is not None
+        and simulation.compares_with_current_law
     ):
         return False
     if any(

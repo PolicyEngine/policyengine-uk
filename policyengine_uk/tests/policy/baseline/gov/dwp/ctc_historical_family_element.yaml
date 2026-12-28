@@ -1,0 +1,160 @@
+# SI 2002/2007 reg7 as made; SI2011/1035 regs1–2.
+# Nominal annual maximum-rate contributions, not rounded daily paid awards.
+
+- name: Historical CTC family rate - full-leap-FY
+  period: 2007
+  absolute_error_margin: 0.001
+  input:
+    people:
+      parent:
+        age: 35
+        is_child_or_qualifying_young_person_for_child_tax_credit: false
+      child0:
+        age: 0
+        date_of_birth: 20070406
+        is_child_or_qualifying_young_person_for_child_tax_credit: true
+    benunits:
+      family:
+        members: [parent, child0]
+        is_CTC_eligible: true
+    households:
+      home:
+        members: [parent, child0]
+  output:
+    CTC_family_element: 1090.0
+
+- name: Historical CTC family rate - first-birthday-inside-FY
+  period: 2008
+  absolute_error_margin: 0.001
+  input:
+    people:
+      parent:
+        age: 35
+        is_child_or_qualifying_young_person_for_child_tax_credit: false
+      child0:
+        age: 1
+        date_of_birth: 20071006
+        is_child_or_qualifying_young_person_for_child_tax_credit: true
+    benunits:
+      family:
+        members: [parent, child0]
+        is_CTC_eligible: true
+    households:
+      home:
+        members: [parent, child0]
+  output:
+    CTC_family_element: 818.2465753424658
+
+- name: Historical CTC family rate - first-child-birth-inside-FY
+  period: 2008
+  absolute_error_margin: 0.001
+  input:
+    people:
+      parent:
+        age: 35
+        is_child_or_qualifying_young_person_for_child_tax_credit: false
+      child0:
+        age: 0
+        date_of_birth: 20081006
+        is_child_or_qualifying_young_person_for_child_tax_credit: true
+    benunits:
+      family:
+        members: [parent, child0]
+        is_CTC_eligible: true
+    households:
+      home:
+        members: [parent, child0]
+  output:
+    CTC_family_element: 543.5068493150685
+
+- name: Historical CTC family rate - birth-with-older-qualified-child
+  period: 2008
+  absolute_error_margin: 0.001
+  input:
+    people:
+      parent:
+        age: 35
+        is_child_or_qualifying_young_person_for_child_tax_credit: false
+      child0:
+        age: 8
+        date_of_birth: 20000101
+        is_child_or_qualifying_young_person_for_child_tax_credit: true
+      child1:
+        age: 0
+        date_of_birth: 20081006
+        is_child_or_qualifying_young_person_for_child_tax_credit: true
+    benunits:
+      family:
+        members: [parent, child0, child1]
+        is_CTC_eligible: true
+    households:
+      home:
+        members: [parent, child0, child1]
+  output:
+    CTC_family_element: 816.7534246575342
+
+- name: Historical CTC family rate - leap-born-first-birthday-March1
+  period: 2008
+  absolute_error_margin: 0.001
+  input:
+    people:
+      parent:
+        age: 35
+        is_child_or_qualifying_young_person_for_child_tax_credit: false
+      child0:
+        age: 0
+        date_of_birth: 20080229
+        is_child_or_qualifying_young_person_for_child_tax_credit: true
+    benunits:
+      family:
+        members: [parent, child0]
+        is_CTC_eligible: true
+    households:
+      home:
+        members: [parent, child0]
+  output:
+    CTC_family_element: 1036.2465753424658
+
+- name: Historical CTC family rate - baby-abolished-FY2011
+  period: 2011
+  absolute_error_margin: 0.001
+  input:
+    people:
+      parent:
+        age: 35
+        is_child_or_qualifying_young_person_for_child_tax_credit: false
+      child0:
+        age: 0
+        date_of_birth: 20110101
+        is_child_or_qualifying_young_person_for_child_tax_credit: true
+    benunits:
+      family:
+        members: [parent, child0]
+        is_CTC_eligible: true
+    households:
+      home:
+        members: [parent, child0]
+  output:
+    CTC_family_element: 545.0
+
+- name: Historical CTC family rate - model FY2003 reaches commencement
+  period: 2003
+  absolute_error_margin: 0.001
+  input:
+    people:
+      parent:
+        age: 35
+        is_child_or_qualifying_young_person_for_child_tax_credit: false
+      child:
+        age: 0
+        date_of_birth: 20030406
+        is_child_or_qualifying_young_person_for_child_tax_credit: true
+    benunits:
+      family:
+        members: [parent, child]
+        is_CTC_eligible: true
+    households:
+      home:
+        members: [parent, child]
+  output:
+    CTC_family_element: 1090

@@ -1,0 +1,479 @@
+# Oxford City Council Council Tax Reduction Scheme 2025 to 2026
+# (https://www.oxford.gov.uk/council-tax-reduction/council-tax-reduction-scheme-2025-26).
+#
+# Bands, weekly income (Part 1 para 9 and Appendix 3): up to 500.00 100%;
+# 500.01 to 575.00 75%; 575.01 to 650.00 50%; 650.01 to 700.00 25%; above
+# 700.00 nil. A weekly amount is a fifty-second of the yearly amount.
+#
+# Appendix 3 (page /4) adds DWP's net earned income, the Universal Credit
+# awarded and other unearned income, as in 2026-27. It ignores £46.40 a week of
+# Carer's Allowance. It does not ignore any of the carer or disabled child
+# element. The council ignores Child Benefit and child maintenance only for
+# applicants without Universal Credit (Appendix 5).
+#
+# DWP's 2025-26 monthly rates: standard allowance, single 25 or over 400.14,
+# couple 628.10; child born on or after 6 April 2017 292.81; disabled child
+# addition, lower rate 158.76; carer element 201.68; work allowance 411 with
+# housing costs and 684 without. The taper is 55%. Weekly rates: Carer's
+# Allowance 83.30, Child Benefit 26.05 for the eldest child and 17.25 for each
+# other. Income tax is 20% above 12,570 and National Insurance 8% above 12,570.
+
+- name: Oxford's 2025-26 bands end at 500, 575, 650 and 700 a week
+  # Yearly incomes of 52 times each limit, and one pound more.
+  period: 2025
+  absolute_error_margin: 0.01
+  input:
+    people:
+      person1:
+        age: 35
+      person2:
+        age: 35
+      person3:
+        age: 35
+      person4:
+        age: 35
+      person5:
+        age: 35
+      person6:
+        age: 35
+      person7:
+        age: 35
+      person8:
+        age: 35
+    benunits:
+      benunit1:
+        members: [person1]
+        would_claim_uc: false
+        claims_all_entitled_benefits: true
+        council_tax_reduction_applicable_income: 26000
+      benunit2:
+        members: [person2]
+        would_claim_uc: false
+        claims_all_entitled_benefits: true
+        council_tax_reduction_applicable_income: 26001
+      benunit3:
+        members: [person3]
+        would_claim_uc: false
+        claims_all_entitled_benefits: true
+        council_tax_reduction_applicable_income: 29900
+      benunit4:
+        members: [person4]
+        would_claim_uc: false
+        claims_all_entitled_benefits: true
+        council_tax_reduction_applicable_income: 29901
+      benunit5:
+        members: [person5]
+        would_claim_uc: false
+        claims_all_entitled_benefits: true
+        council_tax_reduction_applicable_income: 33800
+      benunit6:
+        members: [person6]
+        would_claim_uc: false
+        claims_all_entitled_benefits: true
+        council_tax_reduction_applicable_income: 33801
+      benunit7:
+        members: [person7]
+        would_claim_uc: false
+        claims_all_entitled_benefits: true
+        council_tax_reduction_applicable_income: 36400
+      benunit8:
+        members: [person8]
+        would_claim_uc: false
+        claims_all_entitled_benefits: true
+        council_tax_reduction_applicable_income: 36401
+    households:
+      household1:
+        members: [person1]
+        country: ENGLAND
+        local_authority: OXFORD
+        council_tax: 1_800
+        savings: 0
+      household2:
+        members: [person2]
+        country: ENGLAND
+        local_authority: OXFORD
+        council_tax: 1_800
+        savings: 0
+      household3:
+        members: [person3]
+        country: ENGLAND
+        local_authority: OXFORD
+        council_tax: 1_800
+        savings: 0
+      household4:
+        members: [person4]
+        country: ENGLAND
+        local_authority: OXFORD
+        council_tax: 1_800
+        savings: 0
+      household5:
+        members: [person5]
+        country: ENGLAND
+        local_authority: OXFORD
+        council_tax: 1_800
+        savings: 0
+      household6:
+        members: [person6]
+        country: ENGLAND
+        local_authority: OXFORD
+        council_tax: 1_800
+        savings: 0
+      household7:
+        members: [person7]
+        country: ENGLAND
+        local_authority: OXFORD
+        council_tax: 1_800
+        savings: 0
+      household8:
+        members: [person8]
+        country: ENGLAND
+        local_authority: OXFORD
+        council_tax: 1_800
+        savings: 0
+  output:
+    oxford_council_tax_reduction: [1_800, 1_350, 1_350, 900, 900, 450, 450, 0]
+
+- name: Oxford assumes 1 pound a week for each 250 of capital above 6,000 in 2025-26
+  # Part 1 paras 10 and 36. Savings of 6,000 add nothing to 500.00 a week
+  # (100%) and 6,001 add 1.00 (75%). Savings of 16,000 add 40.00: 460.00
+  # becomes 500.00 (100%) and 461.00 becomes 501.00 (75%). Savings of 16,001
+  # are over the limit.
+  period: 2025
+  absolute_error_margin: 0.01
+  input:
+    people:
+      person1:
+        age: 35
+      person2:
+        age: 35
+      person3:
+        age: 35
+      person4:
+        age: 35
+      person5:
+        age: 35
+    benunits:
+      benunit1:
+        members: [person1]
+        would_claim_uc: false
+        claims_all_entitled_benefits: true
+        council_tax_reduction_applicable_income: 26000
+      benunit2:
+        members: [person2]
+        would_claim_uc: false
+        claims_all_entitled_benefits: true
+        council_tax_reduction_applicable_income: 26000
+      benunit3:
+        members: [person3]
+        would_claim_uc: false
+        claims_all_entitled_benefits: true
+        council_tax_reduction_applicable_income: 23920
+      benunit4:
+        members: [person4]
+        would_claim_uc: false
+        claims_all_entitled_benefits: true
+        council_tax_reduction_applicable_income: 23972
+      benunit5:
+        members: [person5]
+        would_claim_uc: false
+        claims_all_entitled_benefits: true
+        council_tax_reduction_applicable_income: 23920
+    households:
+      household1:
+        members: [person1]
+        country: ENGLAND
+        local_authority: OXFORD
+        council_tax: 1_800
+        savings: 6_000
+      household2:
+        members: [person2]
+        country: ENGLAND
+        local_authority: OXFORD
+        council_tax: 1_800
+        savings: 6_001
+      household3:
+        members: [person3]
+        country: ENGLAND
+        local_authority: OXFORD
+        council_tax: 1_800
+        savings: 16_000
+      household4:
+        members: [person4]
+        country: ENGLAND
+        local_authority: OXFORD
+        council_tax: 1_800
+        savings: 16_000
+      household5:
+        members: [person5]
+        country: ENGLAND
+        local_authority: OXFORD
+        council_tax: 1_800
+        savings: 16_001
+  output:
+    oxford_council_tax_reduction: [1_800, 1_350, 1_800, 1_350, 0]
+
+- name: Oxford's 2025-26 non-dependant deductions change at 266, 463 and 577 a week
+  # Part 1 para 43, for work of 16 hours or more: 5.00 a week up to 265.99,
+  # 10.20 from 266.00, 12.80 from 463.00 and 15.35 from 577.00. The last
+  # friend earns 577.00 a week but works 15 hours, so the deduction is 5.00.
+  period: 2025
+  absolute_error_margin: 0.01
+  input:
+    people:
+      applicant:
+        age: 45
+        is_household_head: true
+      friend1:
+        age: 30
+        is_household_head: false
+        employment_income: 13_831.48
+        weekly_hours: 16
+      friend2:
+        age: 30
+        is_household_head: false
+        employment_income: 13_832
+        weekly_hours: 16
+      friend3:
+        age: 30
+        is_household_head: false
+        employment_income: 24_075.48
+        weekly_hours: 16
+      friend4:
+        age: 30
+        is_household_head: false
+        employment_income: 24_076
+        weekly_hours: 16
+      friend5:
+        age: 30
+        is_household_head: false
+        employment_income: 30_003.48
+        weekly_hours: 16
+      friend6:
+        age: 30
+        is_household_head: false
+        employment_income: 30_004
+        weekly_hours: 16
+      friend7:
+        age: 30
+        is_household_head: false
+        employment_income: 30_004
+        weekly_hours: 15
+    benunits:
+      applicant_family:
+        members: [applicant]
+        would_claim_uc: false
+        claims_all_entitled_benefits: true
+        council_tax_reduction_applicable_income: 0
+      family1:
+        members: [friend1]
+      family2:
+        members: [friend2]
+      family3:
+        members: [friend3]
+      family4:
+        members: [friend4]
+      family5:
+        members: [friend5]
+      family6:
+        members: [friend6]
+      family7:
+        members: [friend7]
+    households:
+      household:
+        members: [applicant, friend1, friend2, friend3, friend4, friend5, friend6, friend7]
+        country: ENGLAND
+        local_authority: OXFORD
+        council_tax: 5_000
+        savings: 0
+  output:
+    oxford_council_tax_reduction_individual_non_dep_deduction: [0, 260, 530.40, 530.40, 665.60, 665.60, 798.20, 260]
+    # 5,000 less 3,710.20.
+    oxford_council_tax_reduction: [1_289.80, 0, 0, 0, 0, 0, 0, 0]
+
+- name: Oxford deducts 10.20 a week for a non-dependant on 270 a week in 2025-26
+  # 1,800 - 10.20 x 52 = 1,269.60. The 2026-27 table would deduct 5.20.
+  period: 2025
+  absolute_error_margin: 0.01
+  input:
+    people:
+      applicant:
+        age: 45
+        is_household_head: true
+      friend:
+        age: 30
+        is_household_head: false
+        employment_income: 14_040
+        weekly_hours: 22
+    benunits:
+      applicant_family:
+        members: [applicant]
+        would_claim_uc: false
+        claims_all_entitled_benefits: true
+        council_tax_reduction_applicable_income: 0
+      friend_family:
+        members: [friend]
+    households:
+      household:
+        members: [applicant, friend]
+        country: ENGLAND
+        local_authority: OXFORD
+        council_tax: 1_800
+        savings: 0
+  output:
+    oxford_council_tax_reduction: [1_269.60, 0]
+
+- name: Oxford bands a 2025-26 Universal Credit claimant on DWP's net earned income
+  # A private renter whose rent, 875 a month, is within Oxford's one-bedroom
+  # Local Housing Allowance of 899.99 a month. Income tax 20% x (28,000 -
+  # 4,000 - 12,570) = 2,286 and National Insurance 8% x (28,000 - 12,570) =
+  # 1,234.40, so DWP's net earned income, after all the pension contributions,
+  # is 20,479.60. UC: 400.14 x 12 + 10,500 housing - 55% x 20,479.60 =
+  # 4,037.90. Appendix 3: 20,479.60 + 4,037.90 = 24,517.50 a year, 471.49 a
+  # week: 100%. Taking off only half of the pension contributions, as for an
+  # applicant without Universal Credit, would give 509.95 a week: 75%.
+  period: 2025
+  absolute_error_margin: 0.01
+  input:
+    people:
+      person1:
+        age: 35
+        employment_income: 28_000
+        employee_pension_contributions: 4_000
+    benunits:
+      benunit:
+        members: [person1]
+        would_claim_uc: true
+        claims_all_entitled_benefits: true
+        uc_housing_costs_element: 10_500
+        uc_deduction_rate: 0
+    households:
+      household:
+        members: [person1]
+        country: ENGLAND
+        local_authority: OXFORD
+        council_tax: 1_800
+        savings: 0
+  output:
+    uc_earned_income_before_work_allowance: 20_479.60
+    universal_credit: 4_037.90
+    oxford_council_tax_reduction_universal_credit_income: 24_517.50
+    oxford_council_tax_reduction: 1_800
+
+- name: Oxford counts a 2025-26 Universal Credit parent's Child Benefit and child maintenance
+  # Income tax 606 and National Insurance 242.40 on 15,600, so net earned
+  # income is 14,751.60. UC: (400.14 + 2 x 292.81) x 12 = 11,829.12 less 55% x
+  # (14,751.60 - 684 x 12) = 3,598.98: 8,230.14. Child Benefit (26.05 + 17.25)
+  # x 52 = 2,251.60. Appendix 3: 14,751.60 + 8,230.14 + 2,251.60 + 2,600 =
+  # 27,833.34 a year, 535.26 a week: 75%. Without Child Benefit and child
+  # maintenance it would be 441.96 a week, 100%.
+  period: 2025
+  absolute_error_margin: 0.01
+  input:
+    people:
+      person1:
+        age: 35
+        employment_income: 15_600
+        maintenance_income: 2_600
+      person2:
+        age: 3
+      person3:
+        age: 5
+    benunits:
+      benunit:
+        members: [person1, person2, person3]
+        would_claim_uc: true
+        claims_all_entitled_benefits: true
+        uc_housing_costs_element: 0
+        uc_deduction_rate: 0
+    households:
+      household:
+        members: [person1, person2, person3]
+        country: ENGLAND
+        local_authority: OXFORD
+        council_tax: 1_800
+        savings: 0
+  output:
+    universal_credit: 8_230.14
+    child_benefit: 2_251.60
+    oxford_council_tax_reduction_universal_credit_other_income: 4_851.60
+    oxford_council_tax_reduction_universal_credit_income: 27_833.34
+    oxford_council_tax_reduction: 1_350
+
+- name: Oxford ignores 46.40 a week of Carer's Allowance in 2025-26
+  # A couple. One earns 12,570, so pays no income tax or National Insurance.
+  # The other cares for 40 hours a week and gets Carer's Allowance of 83.30 x
+  # 52 = 4,331.60. Their rent, 875 a month, is within Oxford's one-bedroom
+  # Local Housing Allowance. UC: 628.10 x 12 + 201.68 x 12 + 10,500 housing =
+  # 20,457.36, less 55% x 12,570 = 6,913.50 and the 4,331.60: 9,212.26. Oxford
+  # counts 4,331.60 - 46.40 x 52 = 1,918.80 of the allowance and all of the
+  # award. Appendix 3: 12,570 + 9,212.26 + 1,918.80 = 23,701.06 a year, 455.79
+  # a week: 100%. Counting all the allowance it would be 502.19 a week, 75%.
+  period: 2025
+  absolute_error_margin: 0.01
+  input:
+    people:
+      person1:
+        age: 35
+        employment_income: 12_570
+      person2:
+        age: 36
+        care_hours: 40
+        is_carer_for_benefits: true
+        would_claim_carers_allowance: true
+    benunits:
+      benunit:
+        members: [person1, person2]
+        would_claim_uc: true
+        claims_all_entitled_benefits: true
+        uc_housing_costs_element: 10_500
+        uc_deduction_rate: 0
+    households:
+      household:
+        members: [person1, person2]
+        country: ENGLAND
+        local_authority: OXFORD
+        council_tax: 1_800
+        savings: 0
+  output:
+    carers_allowance: [0, 4_331.60]
+    uc_carer_element: 2_420.16
+    universal_credit: 9_212.26
+    oxford_council_tax_reduction_universal_credit_other_income: 1_918.80
+    oxford_council_tax_reduction_universal_credit_income: 23_701.06
+    oxford_council_tax_reduction: 1_800
+
+- name: Oxford counts the whole disabled child element in 2025-26
+  # UC: (400.14 + 292.81 + 158.76) x 12 + 7,000 housing = 17,220.52, less 55%
+  # x (15,839.60 - 411 x 12) = 5,999.18: 11,221.34. Child Benefit 1,354.60.
+  # Appendix 3: 15,839.60 + 11,221.34 + 1,354.60 = 28,415.54 a year, 546.45 a
+  # week: 75%.
+  period: 2025
+  absolute_error_margin: 0.01
+  input:
+    people:
+      person1:
+        age: 35
+        employment_income: 20_000
+        employee_pension_contributions: 2_600
+      person2:
+        age: 5
+        is_disabled_for_benefits: true
+    benunits:
+      benunit:
+        members: [person1, person2]
+        would_claim_uc: true
+        claims_all_entitled_benefits: true
+        uc_housing_costs_element: 7_000
+        uc_deduction_rate: 0
+    households:
+      household:
+        members: [person1, person2]
+        country: ENGLAND
+        local_authority: OXFORD
+        council_tax: 1_800
+        savings: 0
+  output:
+    uc_disability_elements: 1_905.12
+    universal_credit: 11_221.34
+    oxford_council_tax_reduction_universal_credit_income: 28_415.54
+    oxford_council_tax_reduction: 1_350

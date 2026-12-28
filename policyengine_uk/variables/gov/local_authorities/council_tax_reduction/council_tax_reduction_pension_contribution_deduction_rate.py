@@ -47,8 +47,8 @@ class council_tax_reduction_pension_contribution_deduction_rate(Variable):
         "the share here does not reach their awards. Oxford assesses them on "
         "its Appendix 3 income "
         "(oxford_council_tax_reduction_universal_credit_income) from April "
-        "2026, the scheme the model holds; in earlier years the share reaches "
-        "them too."
+        "2025, the first scheme the model holds; in earlier years the share "
+        "reaches them too."
     )
     definition_period = YEAR
     unit = "/1"

@@ -171,6 +171,9 @@ def test_housing_benefit_bedroom_dates(year, foster, cannot_share, overnight):
             "age": {year: 40},
             "is_household_head": {year: True},
             "is_approved_foster_parent_without_placement": {year: foster == "approved"},
+            "is_housing_benefit_approved_foster_parent_without_placement": {
+                year: foster == "approved"
+            },
             "meets_lha_overnight_care_condition": {year: overnight},
         }
         people[child] = {

@@ -5,7 +5,7 @@ class non_cash_isa_cash_interest(Variable):
     value_type = float
     entity = Person
     label = "Of which ISA interest: cash held in non-cash ISAs"
-    documentation = "Annual interest or alternative-finance returns on cash held in stocks-and-shares or innovative-finance ISAs. This is a component of total ISA interest, not an additional market-income amount; supplied totals must include it. The final manager charge starts in fiscal 2027-28."
+    documentation = "Annual interest or alternative-finance returns on cash held in stocks-and-shares or innovative-finance ISAs. This is a component of total ISA interest, not an additional market-income amount; supplied totals must include it. A reform can apply the final manager charge to it; current law has no such charge."
     definition_period = YEAR
     unit = GBP
     quantity_type = FLOW

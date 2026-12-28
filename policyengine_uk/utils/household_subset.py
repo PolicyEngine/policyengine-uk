@@ -224,6 +224,12 @@ def _restrict(branch, positions) -> bool:
                 holder._split_omissions = {
                     slot: missing[kept] for slot, missing in omissions.items()
                 }
+            # Compare later September writes with the same people as the mask.
+            september = getattr(holder, "_september_inputs", None)
+            if september:
+                holder._september_inputs = {
+                    slot: values[kept] for slot, values in september.items()
+                }
             # The branch's arrays are its own copies now, not views of its
             # parent's (see InMemoryStorage.clone).
             storage.__dict__.pop("_shared", None)
@@ -246,11 +252,48 @@ def _restrict(branch, positions) -> bool:
         for key, values in list(model_values.items()):
             entity = branch.tax_benefit_system.get_variable(key[0]).entity.key
             model_values[key] = values[positions[entity]]
+    # Entries whose fraction of a penny float32 dropped (see
+    # utils.entered_fractions).
+    marks = getattr(branch, "_entered_fractions", None)
+    if marks:
+        entities = branch.tax_benefit_system
+        branch._entered_fractions = {
+            key: lost[positions[entities.get_variable(key[0]).entity.key]]
+            for key, lost in marks.items()
+        }
     branch._fast_cache = {}
     return True
 
 
+def release_branch(branch) -> None:
+    """Release the arrays of a dropped branch and of any branches it still has.
+
+    policyengine-core keeps each branch until the outermost calculation under
+    way ends, so without this they would last as long."""
+    for child in list(getattr(branch, "branches", {}).values()):
+        release_branch(child)
+    if hasattr(branch, "branches"):
+        branch.branches.clear()
+    for population in branch.populations.values():
+        population._holders.clear()
+    if hasattr(branch, "_fast_cache"):
+        branch._fast_cache = {}
+    if hasattr(branch, "_model_values"):
+        branch._model_values = {}
+    branch.__dict__.pop(WHOLE_POPULATION, None)
+
+
 def _drop(made) -> None:
-    """Drop the branches made for a subset, the latest first."""
+    """Drop the branches made for a subset, the latest first, and release
+    their copied arrays immediately.
+
+    policyengine-core records each created branch in active calculations,
+    which keeps the branch object alive until the outer calculation ends.
+    Clearing the popped branch's holders (and any remaining child branches)
+    prevents sliced copies of large microsimulation arrays from remaining
+    pinned in memory.
+    """
     for simulation, name in reversed(made):
-        simulation.branches.pop(name, None)
+        branch = simulation.branches.pop(name, None)
+        if branch is not None:
+            release_branch(branch)

@@ -19,3 +19,9 @@
     age: 5
   output:
     birth_year: 2015
+- name: Exactly 16
+  period: 2020
+  input:
+    age: 16
+  output:
+    over_16: true

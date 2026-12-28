@@ -9,7 +9,7 @@ the workflows to that:
    its variable and today's label, so an unset variable keeps the label.
 2. Every other job keeps a literal GitHub-hosted label. The jobs that make
    the version commit, build and publish the release, check fix evidence
-   on pull_request_target, aggregate impact (household-level detail stays
+   on pull_request, aggregate impact (household-level detail stays
    on the runner) and deploy the docs never move.
 3. The expression picks the variable's runner exactly when the variable is
    set and CI_RUNNER_EVENTS is empty or lists the run's event, matched as a
@@ -20,6 +20,7 @@ the workflows to that:
    job ask GitHub for an OIDC token, which the tests use for GCP.
 """
 
+import subprocess
 from itertools import product
 from pathlib import Path
 
@@ -89,6 +90,29 @@ def test_covered_jobs_use_the_runner_expression():
     found = dict(jobs())
     for key, (variable, label) in COVERED.items():
         assert found[key] == runner_expression(variable, label), key
+
+
+def test_each_dataset_runner_uses_one_worker(tmp_path):
+    job = dict(documents())["test-suite.yaml"]["jobs"]["Python"]
+    shards = job["strategy"]["matrix"]["shard"]
+    [step] = [step for step in job["steps"] if step.get("id") == "workers"]
+    assert step["env"] == {
+        "NUMBER": "${{ matrix.shard }}",
+        "TOTAL": "${{ strategy.job-total }}",
+    }
+    output = tmp_path / "outputs"
+    for number in shards:
+        subprocess.run(
+            ["bash", "-eo", "pipefail", "-c", step["run"]],
+            env={
+                "DATASET_SHARDS": job["env"]["DATASET_SHARDS"],
+                "NUMBER": str(number),
+                "TOTAL": str(len(shards)),
+                "GITHUB_OUTPUT": str(output),
+            },
+            check=True,
+        )
+    assert output.read_text().splitlines() == ["count=4"] * 20 + ["count=1"] * 3
 
 
 # Invariant 2.

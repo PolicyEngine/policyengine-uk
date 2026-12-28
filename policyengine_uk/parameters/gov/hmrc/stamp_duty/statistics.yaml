@@ -302,7 +302,7 @@ residential:
           2020-01-01: 100
         threshold:
           2018-01-01: 80
-      description: Number of claims for First Time Buyer's Relief
+      description: Number of claims for First Time Buyer's Relief.
       metadata:
         reference:
         - href: https://www.gov.uk/government/statistics/uk-stamp-tax-statistics
@@ -365,7 +365,7 @@ residential:
           2020-01-01: 15400
         threshold:
           2018-01-01: 80
-      description: Number of transactions by age
+      description: Number of transactions by age.
       metadata:
         reference:
         - href: https://www.gov.uk/government/statistics/uk-stamp-tax-statistics

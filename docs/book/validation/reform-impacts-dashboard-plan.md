@@ -5,11 +5,13 @@
 [#806](https://github.com/PolicyEngine/policyengine-uk/issues/806),
 which asks for a dashboard tracking the budgetary impact of
 high-importance reforms over time and across model versions.
-The repo already has the **fixtures**, and each one now records its
-earlier values with the model and data that produced them; what's
-missing is a published view onto them. Updated October 2026: still not
-built, and the planned dataset move to Microcosm UK (below) makes it more
-useful.
+The [public receipt archive](reform-impacts-receipts.ipynb) now displays
+the existing fixture records, including legacy values and missing metadata.
+It is a static view of manually recorded history, with current fixture
+settings shown separately. Scheduled computation, append-only storage and
+a maintained version series remain planned; this page describes that broader
+work. Historical periods and counterfactuals are not independently established
+by the current runner's context.
 ```
 
 ## What exists today
@@ -65,9 +67,11 @@ requests without credentials. So CI already catches *unintended* impact
 changes before they reach main. But the test itself is only pass or fail.
 The `Aggregate impact` workflow
 (`.github/workflows/aggregate-impact.yaml`) also costs these reforms on
-each pull request's base and head for 2025-26 to 2031-32 and posts the
-comparison as a pull request comment, but nothing keeps those results
-once the pull request is done. When a change is intended, someone reruns
+the base and head of each pull request from this repository that
+changes the package or its dependencies, for
+2025-26 to 2031-32, and posts the comparison as a pull request comment,
+but the run keeps its results for only 30 days. When a
+change is intended, someone reruns
 [`update_reform_impacts.py`](https://github.com/PolicyEngine/policyengine-uk/blob/main/policyengine_uk/tests/microsimulation/update_reform_impacts.py),
 which overwrites `expected_impact`. The earlier values survive only
 because each fixture also keeps a `receipts` list: the script does not

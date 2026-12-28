@@ -25,14 +25,20 @@ def state_pension_overlapping_part(person, period, age_addition_overlaps: bool):
             "new_state_pension",
             "additional_state_pension",
             "state_pension_age_addition",
+            "category_d_state_pension",
         ],
     )
     pension_type = person("state_pension_type", period)
-    old_system = pension_type == pension_type.possible_values.BASIC
+    old_system = (pension_type == pension_type.possible_values.BASIC) | person(
+        "state_pension_use_assessed_category_d", period
+    )
     # A supplied split moves part of a report between the flat parts and the
     # add-on, so where it gives the components, the overlap uses the cap
     # split. Everywhere else it uses the components Core sums.
-    uses_split = state_pension_split_applies(person, period)
+    assessed = person("state_pension_use_assessed_category_d", period)
+    uses_split = np.zeros_like(assessed)
+    if not np.all(assessed):
+        uses_split = state_pension_split_applies(person, period, applies=~assessed)
     if uses_split.any():
         parameters = person.simulation.tax_benefit_system.parameters
         cap_basic, cap_new, cap_additional = state_pension_cap_components(

@@ -7,6 +7,7 @@ class pension_credit(Variable):
     definition_period = YEAR
     value_type = float
     unit = GBP
+    current_law_read = True
     documentation = (
         "State Pension Credit the family receives: its entitlement where it "
         "would claim (would_claim_pc), and nil where the claimant or partner "
@@ -43,8 +44,7 @@ class pension_credit(Variable):
         amount = where(couple_esa > 0, 0, entitlement * would_claim)
 
         freeze = parameters(period).gov.contrib.freeze_pension_credit
-        baseline = benunit.simulation.baseline
-        if freeze and baseline is not None:
-            return baseline.populations["benunit"]("pension_credit", period)
+        if freeze and benunit.simulation.compares_with_current_law:
+            return benunit.current_law("pension_credit", period)
         else:
             return amount
