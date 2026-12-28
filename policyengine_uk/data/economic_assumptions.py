@@ -280,6 +280,7 @@ ONE_YEAR_FACTS = frozenset(
         "best_start_expected_babies",
         "best_start_foods_pregnancy_paid_weeks",
         "best_start_pregnancy_weeks",
+        "coronavirus_critical_worker_extra_income",
         "housing_benefit_protected_social_rent",
         "lifetime_isa_withdrawals",
         "lifetime_isa_withdrawals_towards_first_home",
