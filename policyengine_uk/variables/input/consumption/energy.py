@@ -26,7 +26,7 @@ class electricity_consumption(Variable):
 
 class gas_consumption(Variable):
     label = "Gas consumption"
-    documentation = "Annual household gas spending, imputed from LCFS and calibrated to NEED 2023 admin data."
+    documentation = "Annual household spending on mains gas, imputed from LCFS and calibrated to NEED 2023 admin data. Enter bottled gas (LPG) in liquid_fuel_consumption instead."
     entity = Household
     definition_period = YEAR
     value_type = float

@@ -3,6 +3,7 @@ from policyengine_uk.utils.employee_ni import (
     director_paydays,
     employee_additional_rate,
     full_year_director_schedule,
+    monthly_primary_threshold,
 )
 
 
@@ -25,12 +26,20 @@ class ni_class_1_employee_additional(Variable):
     def formula(person, period, parameters):
         income = person("ni_class_1_income", period)
         class_1 = parameters(period).gov.hmrc.national_insurance.class_1
+        # SSCBA 1992 s. 6(1)(a): no contribution is payable on earnings that do
+        # not exceed the primary threshold, even where a reform puts the upper
+        # earnings limit below it.
+        primary_threshold = monthly_primary_threshold(
+            period, class_1.employee_scale.components[1].threshold
+        )
         upper_earnings_limit = (
             class_1.employee_scale.components[2].threshold
             * WEEKS_IN_YEAR
             / MONTHS_IN_YEAR
         )
-        upper_earnings_limit_income = max_(income - upper_earnings_limit, 0)
+        upper_earnings_limit_income = (income > primary_threshold) * max_(
+            income - upper_earnings_limit, 0
+        )
         ordinary = (
             employee_additional_rate(parameters, period) * upper_earnings_limit_income
         )

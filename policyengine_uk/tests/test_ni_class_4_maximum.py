@@ -96,8 +96,8 @@ def test_class_4_keeps_additional_rate_band_with_non_round_thresholds(
         year,
         profits,
         reform={
-            f"{CLASS_4}.thresholds.lower_profits_limit": lpl,
-            f"{CLASS_4}.thresholds.upper_profits_limit": upl,
+            f"{CLASS_4}.contribution_scale[1].threshold": lpl,
+            f"{CLASS_4}.contribution_scale[2].threshold": upl,
         },
     )
 
@@ -118,10 +118,10 @@ def test_class_4_at_default_2028_thresholds_matches_statute():
 
     expected = _statutory_class_4(
         profits,
-        class_4.thresholds.lower_profits_limit,
-        class_4.thresholds.upper_profits_limit,
-        class_4.rates.main,
-        class_4.rates.additional,
+        class_4.contribution_scale.components[1].threshold,
+        class_4.contribution_scale.components[2].threshold,
+        class_4.contribution_scale.components[1].rate,
+        class_4.contribution_scale.components[2].rate,
     )
 
     assert sim.calculate("ni_class_4", year)[0] == pytest.approx(expected, abs=0.01)
@@ -130,10 +130,14 @@ def test_class_4_at_default_2028_thresholds_matches_statute():
 def test_class_4_with_zero_main_rate_is_not_nan():
     year = 2028
     profits = 80_000
-    sim = _sole_trader_simulation(year, profits, reform={f"{CLASS_4}.rates.main": 0.0})
-    upl = sim.tax_benefit_system.parameters(
-        f"{year}-01-01"
-    ).gov.hmrc.national_insurance.class_4.thresholds.upper_profits_limit
+    sim = _sole_trader_simulation(
+        year, profits, reform={f"{CLASS_4}.contribution_scale[1].rate": 0.0}
+    )
+    upl = (
+        sim.tax_benefit_system.parameters(f"{year}-01-01")
+        .gov.hmrc.national_insurance.class_4.contribution_scale.components[2]
+        .threshold
+    )
 
     assert sim.calculate("ni_class_4", year)[0] == pytest.approx(
         0.02 * (profits - upl), abs=0.01
@@ -167,10 +171,10 @@ def test_class_2_counts_towards_annual_maximum_only_before_april_2024(year, expe
             "households": {"household": {"members": ["person"]}},
         },
         reform={
-            f"{CLASS_4}.thresholds.lower_profits_limit": {ALL_YEARS: 0},
-            f"{CLASS_4}.thresholds.upper_profits_limit": {ALL_YEARS: 100},
-            f"{CLASS_4}.rates.main": {ALL_YEARS: 0.06},
-            f"{CLASS_4}.rates.additional": {ALL_YEARS: 0.02},
+            f"{CLASS_4}.contribution_scale[1].threshold": {ALL_YEARS: 0},
+            f"{CLASS_4}.contribution_scale[2].threshold": {ALL_YEARS: 100},
+            f"{CLASS_4}.contribution_scale[1].rate": {ALL_YEARS: 0.06},
+            f"{CLASS_4}.contribution_scale[2].rate": {ALL_YEARS: 0.02},
             "gov.hmrc.national_insurance.class_2.flat_rate": {ALL_YEARS: 3.15},
         },
     )
@@ -197,10 +201,10 @@ def test_annual_maximum_case_1_requires_step_four_to_exceed_the_aggregate():
             "households": {"household": {"members": ["person"]}},
         },
         reform={
-            f"{CLASS_4}.thresholds.lower_profits_limit": {ALL_YEARS: 0},
-            f"{CLASS_4}.thresholds.upper_profits_limit": {ALL_YEARS: 1},
-            f"{CLASS_4}.rates.main": {ALL_YEARS: 0.1},
-            f"{CLASS_4}.rates.additional": {ALL_YEARS: 0.2},
+            f"{CLASS_4}.contribution_scale[1].threshold": {ALL_YEARS: 0},
+            f"{CLASS_4}.contribution_scale[2].threshold": {ALL_YEARS: 1},
+            f"{CLASS_4}.contribution_scale[1].rate": {ALL_YEARS: 0.1},
+            f"{CLASS_4}.contribution_scale[2].rate": {ALL_YEARS: 0.2},
             "gov.hmrc.national_insurance.class_2.flat_rate": {ALL_YEARS: 0.5},
         },
     )

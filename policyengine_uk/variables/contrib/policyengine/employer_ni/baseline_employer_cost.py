@@ -2,7 +2,8 @@ from policyengine_uk.model_api import *
 from policyengine_uk.utils.employer_ni import (
     salary_sacrifice_cost_terms,
     by_secondary_rate,
-    secondary_class_1_threshold,
+    secondary_class_1,
+    secondary_class_1_bands,
 )
 
 
@@ -25,8 +26,8 @@ class baseline_employer_cost(Variable):
             period,
             [
                 "statutory_sick_pay",
-                "statutory_maternity_pay",
-                "statutory_paternity_pay",
+                "statutory_maternity_pay_received",
+                "statutory_paternity_pay_received",
             ],
         )
         employer_pension_contributions = person(
@@ -49,8 +50,10 @@ class baseline_employer_cost(Variable):
         # Calculate baseline employer cost
         baseline_parameters = person.simulation.current_law_system.parameters(period)
         baseline_class_1 = baseline_parameters.gov.hmrc.national_insurance.class_1
-        # The secondary threshold, or the UST/AUST where a zero rate applies.
-        t_b = secondary_class_1_threshold(person, period, baseline_class_1)
+        # The secondary threshold, or the UST/AUST while a zero rate applies.
+        bands_b = secondary_class_1_bands(
+            person, period, baseline_class_1, current_law=True, employer_cost=True
+        )
         p_b = baseline_parameters.gov.contrib.policyengine.employer_ni.exempt_employer_pension_contributions
         pen_con_subtracted_b = employer_pension_contributions
         if p_b:
@@ -58,12 +61,10 @@ class baseline_employer_cost(Variable):
         else:
             pen_con_subtracted_b = 0
 
-        charged = max_(
-            0, ni_class_1_income - pen_con_subtracted_b + ni_only_earnings - t_b
-        )
+        earnings = ni_class_1_income - pen_con_subtracted_b + ni_only_earnings
         return by_secondary_rate(
             person,
             period,
-            lambda rate: ni_class_1_income + rate * charged,
+            lambda rate: ni_class_1_income + secondary_class_1(earnings, bands_b, rate),
             baseline_class_1,
         )

@@ -1,7 +1,8 @@
 from policyengine_uk.model_api import *
 from policyengine_uk.utils.employer_ni import (
     by_secondary_rate,
-    secondary_class_1_threshold,
+    secondary_class_1,
+    secondary_class_1_bands,
 )
 
 
@@ -14,13 +15,20 @@ class ni_class_1_employer(Variable):
         "earnings above the secondary threshold (SSCBA 1992 s.9). For an "
         "earner under 21 (s.9A) or a relevant apprentice under 25 (s.9B), "
         "earnings up to the upper secondary threshold, or the apprentice upper "
-        "secondary threshold, are zero-rated. A full-year category A director "
-        "in 2022–23 has the annual rate of 14.53%, because the rate changed "
-        "during that year."
+        "secondary threshold, are zero-rated. The model spreads pay evenly "
+        "over month ends from April to March and applies the earner's age on "
+        "each, so a 16th, 21st or 25th birthday changes the charge from then on. "
+        "Employers can also elect a zero rate for qualifying veterans or "
+        "Freeport and Investment Zone employees, instead of the zero rate by age. "
+        "A claim covers the year's pay: the model then applies one limit to all of "
+        "it, the highest open to the employer at the year's age."
+        " For a full-year category A director in 2022–23 the model uses age "
+        "on each payday for the age split but applies 14.53% without payday "
+        "rate weights, reflecting the annual earnings period in regulation 8 "
+        "of the Social Security (Contributions) Regulations 2001."
     )
     definition_period = YEAR
     unit = GBP
-    defined_for = "ni_class_1_secondary_liable"
     reference = [
         dict(
             title="Social Security Contributions and Benefits Act 1992 s.9",
@@ -52,9 +60,13 @@ class ni_class_1_employer(Variable):
             taxed_earnings = earnings + added_pension_contributions
         else:
             taxed_earnings = earnings
-        # Earnings above the secondary threshold, or the UST/AUST for an
-        # earner under 21 or a relevant apprentice, bear the secondary
-        # percentage (s.9A, s.9B).
-        threshold = secondary_class_1_threshold(person, period, class_1)
-        charged = max_(taxed_earnings - threshold, 0)
-        return by_secondary_rate(person, period, lambda rate: rate * charged, class_1)
+        # Earnings above the secondary threshold, or the UST/AUST on paydays
+        # when the earner is under 21 or a relevant apprentice, bear the
+        # secondary percentage (s.9A, s.9B).
+        bands = secondary_class_1_bands(person, period, class_1)
+        return by_secondary_rate(
+            person,
+            period,
+            lambda rate: secondary_class_1(taxed_earnings, bands, rate),
+            class_1,
+        )

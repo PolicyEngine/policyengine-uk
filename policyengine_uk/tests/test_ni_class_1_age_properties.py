@@ -88,11 +88,13 @@ def simulate(policy, people):
     all_years = "2000-01-01.2100-12-31"
     reform = {}
     if policy["secondary_threshold"] is not None:
-        reform[f"{CLASS_1}.thresholds.secondary_threshold"] = {
+        reform[f"{CLASS_1}.employer_scale[1].threshold"] = {
             all_years: policy["secondary_threshold"]
         }
     if policy["employer_rate"] is not None:
-        reform[f"{CLASS_1}.rates.employer"] = {all_years: policy["employer_rate"]}
+        reform[f"{CLASS_1}.employer_scale[1].rate"] = {
+            all_years: policy["employer_rate"]
+        }
     sim = Simulation(situation=situation, reform=reform or None)
     values = {
         variable: sim.calculate(variable, year)
@@ -107,9 +109,9 @@ def simulate(policy, people):
     class_1 = sim.tax_benefit_system.parameters(
         f"{year}-01-01"
     ).gov.hmrc.national_insurance.class_1
-    values["secondary_threshold"] = class_1.thresholds.secondary_threshold
+    values["secondary_threshold"] = class_1.employer_scale.components[1].threshold
     values["upper_secondary_threshold"] = class_1.thresholds.upper_secondary_threshold
-    values["employer_rate"] = class_1.rates.employer
+    values["employer_rate"] = class_1.employer_scale.components[1].rate
     return values
 
 
