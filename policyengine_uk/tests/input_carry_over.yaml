@@ -12,7 +12,9 @@
 # input whose holders in the data stand for each later year's holders.
 
 # In YEAR_SPECIFIC_INPUTS. The UC pregnancy and start-up flags still carry into
-# 2020-21 and 2021-22 in household simulations.
+# 2020-21 and 2021-22 in household simulations. A PIP descriptor stops because
+# utils/pip.py carries it: it takes each person's latest entry into later years,
+# and would read a copy there as a new assessment. The award goes on.
 stops:
   - best_start_expected_babies
   - best_start_foods_pregnancy_paid_weeks
@@ -20,6 +22,18 @@ stops:
   - housing_benefit_protected_social_rent
   - lifetime_isa_withdrawals
   - lifetime_isa_withdrawals_towards_first_home
+  - pip_dl_communicating_verbally
+  - pip_dl_dressing_and_undressing
+  - pip_dl_engaging_with_people
+  - pip_dl_making_budgeting_decisions
+  - pip_dl_managing_therapy
+  - pip_dl_managing_toilet_needs
+  - pip_dl_preparing_food
+  - pip_dl_reading_and_understanding
+  - pip_dl_taking_nutrition
+  - pip_dl_washing_and_bathing
+  - pip_m_moving_around
+  - pip_m_planning_and_following_journeys
   - smi_esa_assessment_phase
   - support_for_mortgage_interest_insurance_payments
   - support_for_mortgage_interest_months_on_benefit
@@ -238,6 +252,7 @@ carries:
     - part_2_capital_income_disregarded_for_housing_benefit_supplied
     - part_2_capital_income_source
     - part_2_capital_value
+    - pension_credit_non_dependant_exception
     - pip_at_reassessment_weekly
     - pip_dl_points
     - pip_m_points
@@ -434,6 +449,7 @@ carries:
     - pension_contributions_via_bonus_sacrifice
     - pension_contributions_via_salary_sacrifice
     - pension_contributions_via_salary_sacrifice_pre_2015
+    - pension_credit_eligible_housing_costs
     - pension_credit_reported
     - pension_income
     - personal_pension_contributions
@@ -524,6 +540,9 @@ carries:
     - uk_total_transport_consumption
   # The formula that reads it already checks the year itself.
   own_year_check:
+    - claims_blind_persons_allowance
+    - claims_married_couples_allowance
+    - married_couples_allowance_goes_to_husband
     - pension_input_share_before_9_july_2015
     - tax_credit_covid_support_payment_extension_eligible
     - tax_credit_covid_support_payment_initial_eligible

@@ -1,3 +1,23 @@
+## [3.28.0] - 2026-12-28
+
+### Added
+
+- Blind Person's Allowance and Married Couple's Allowance are now worked out for people who are entered as claiming them for the year, with the amounts for each year from 2015-16 and later years projected as the Income Tax Act raises them.
+
+### Fixed
+
+- `calculate_dependency_contributions` and its charts now work for monthly variables and keep the values that the caller's simulation holds. They raise an error where a formula puts another value in place of the zero.
+- Pension Credit now adds eligible housing costs that Housing Benefit doesn't cover, such as service charges on a leasehold flat, when they are entered, less the deductions for other adults in the home.
+
+
+## [3.27.6] - 2026-12-28
+
+### Fixed
+
+- Check entered birthdays against the Young Carer Grant upper age limit on the 21 October 2019 and 16 November 2025 opening dates.
+- Setting gov.dwp.universal_credit.elements.disabled.amount to £0 no longer removes the Universal Credit health element in active rebalancing years (2026-27 to 2032-33), where the Universal Credit Act 2025 rebalancing rates replace that single amount.
+
+
 ## [3.27.5] - 2026-12-28
 
 ### Fixed

@@ -219,6 +219,8 @@ half rate.
 | `STANDARD` mobility category for this year, at any amount | Previous calculation | £200 |
 | `STANDARD` mobility category for an earlier year, not `ENHANCED` now | Previous calculation | £200 |
 | Mobility points at the standard level that still count (see below), not `ENHANCED` now | Previous calculation | £200 |
+| Mobility activity descriptors or activity points whose latest entry gives the standard rate (see below) | Previous calculation | £200 |
+| The same, but giving the enhanced rate or none | Full duty | £375 |
 | Mobility amount without a category, standard or enhanced | Previous calculation | £200 |
 | Total without its daily living part, even if it is all daily living | Previous calculation | £200 |
 | Daily living only, entered as such | Full duty | £375 |
@@ -245,6 +247,11 @@ counting if anyone has a category entered for that year or for a later one
 before the year of the charge. The car can then get full duty although the
 person still has standard mobility. Answer `YES` or `NO` for every car to avoid
 both cases. If an award has ended, answer `NO`.
+
+A person with [mobility activity descriptors or activity points](../book/programs/gov/dwp/pip-points-plan.md)
+is judged on their own latest entry, of whatever kind. An earlier `STANDARD`
+category and another person's category then don't count. An amount entered for
+the person's mobility component is still judged by the rows on amounts.
 
 Without a registration date the result is zero. `num_vehicles` and
 `owns_vehicle` do not create a taxable car, since they cannot identify its
