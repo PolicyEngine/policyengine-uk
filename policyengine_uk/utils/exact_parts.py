@@ -11,6 +11,7 @@ import numpy as np
 from policyengine_core.model_api import max_, min_, where
 from policyengine_core.parameters import get_parameter
 
+from policyengine_uk.utils.gift_aid import grossed_up_gift
 from policyengine_uk.utils.single_precision import STEPS, exact_amount
 from policyengine_uk.utils.supplied_inputs import (
     is_supplied_input,
@@ -47,7 +48,8 @@ def _taxable_rent_a_room_income(part, parameters):
 
 
 def _gift_aid_grossed_up(part, parameters):
-    return part("gift_aid") / (1 - parameters.gov.hmrc.income_tax.rates.uk.rates[0])
+    basic_rate = parameters.gov.hmrc.income_tax.rates.uk.rates[0]
+    return grossed_up_gift(part("gift_aid"), basic_rate)
 
 
 def _state_pension(part, parameters):
