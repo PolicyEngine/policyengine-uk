@@ -3918,6 +3918,7 @@ and the start date were read in the law.
 | `rates_information_penalties.england_false_proposal_information` | Valuation officer (Consolidated Fund) | flat | input: false information penalties on rating proposals in England, not a smaller proposer | England | 2018-03-27 | SI 2009/2268 reg 9A(3)(b); in force 27 March 2018 |
 | `rates_information_penalties.england_false_proposal_information_smaller` | Valuation officer (Consolidated Fund) | flat | input: false information penalties on rating proposals in England, smaller proposer | England | 2018-03-27 | SI 2009/2268 reg 9A(3)(a); in force 27 March 2018 |
 | `rates_information_penalties.wales_false_proposal_information` | Valuation officer (Welsh Consolidated Fund) | flat | input: false information penalties on rating proposals in Wales | Wales | 2023-04-01 | WSI 2023/350 reg 16(3); in force 1 April 2023 |
+| `oxfordshire_county_council.temporary_congestion_charge` | Oxfordshire County Council | flat | input: car-days charged the Oxford temporary congestion charge | England | 2025-10-29 | Oxfordshire County Council news releases; charged from 29 October 2025 to 27 September 2026 |
 
 ### Changes made by 2026 instruments
 

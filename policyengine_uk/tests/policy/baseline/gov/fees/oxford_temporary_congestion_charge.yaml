@@ -1,0 +1,30 @@
+# Oxford temporary congestion charge: £5 a day, 29 October 2025 to 27 September 2026.
+- name: Case 1, model year 2026.
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [SOUTH_EAST, SCOTLAND]
+    firm_fee_units__oxfordshire_county_council__temporary_congestion_charge: [100, 100]
+  output:
+    # 100 car-days x 5. The rows cover firms in England.
+    firm_fee__oxfordshire_county_council__temporary_congestion_charge: [500, 0]
+
+- name: Case 2, model year 2025.
+  period: 2025
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [SOUTH_EAST, SCOTLAND]
+    firm_fee_units__oxfordshire_county_council__temporary_congestion_charge: [100, 100]
+  output:
+    # Not in force at 30 April 2025.
+    firm_fee__oxfordshire_county_council__temporary_congestion_charge: [0, 0]
+
+- name: Case 3, model year 2027.
+  period: 2027
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [SOUTH_EAST, SCOTLAND]
+    firm_fee_units__oxfordshire_county_council__temporary_congestion_charge: [100, 100]
+  output:
+    # Ended on 28 September 2026.
+    firm_fee__oxfordshire_county_council__temporary_congestion_charge: [0, 0]
