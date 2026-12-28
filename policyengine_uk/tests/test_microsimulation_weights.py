@@ -418,7 +418,8 @@ def test_a_nested_read_adds_one_function_call(monkeypatch):
 
     Income Tax nests more than 50 reads, and a reform can nest 100. So a read by
     a formula may take one more function call than in a ``Simulation``, for
-    ``Microsimulation.calculate``, and no more.
+    ``Microsimulation.calculate``. A read with ``ADD`` or ``DIVIDE`` also takes
+    core's ``calculate_add`` or ``calculate_divide``; few of those nest.
     """
     plain_reads, plain_calls = deepest_read(
         Simulation(situation=situation()), "income_tax", monkeypatch
