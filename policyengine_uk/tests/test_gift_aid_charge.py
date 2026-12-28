@@ -11,6 +11,7 @@ from policyengine_core.parameters import ParameterNode
 from policyengine_core.reforms import Reform
 
 from policyengine_uk import Simulation
+from policyengine_uk.model_api import Variable
 
 WAGES, GIFT, GAINS = "employment_income", "gift_aid", "capital_gains"
 NATIONS = ["LONDON", "SCOTLAND", "WALES", "NORTHERN_IRELAND"]
@@ -215,6 +216,51 @@ def test_a_supplied_gross_gift_counts_beside_another_donor():
     ]
     sim = simulate(2026, [couple], married=True)
     assert values(sim, "income_tax") == pytest.approx([252, 0.25], abs=0.01)
+
+
+@pytest.mark.parametrize(
+    "gross, expected",
+    # The election saves 20p. It costs a charge of 20% of the gross gift: 19p, then
+    # 21p, then £252.
+    [(0.95, [0.19, 251.80]), (1.05, [252, 0]), (1_260, [252, 0])],
+)
+def test_a_couple_weighs_a_gift_entered_only_as_its_gross_amount(gross, expected):
+    couple = [{WAGES: 13_830, "gift_aid_grossed_up": gross}, {WAGES: 12_569}]
+    sim = simulate(2026, [couple], married=True)
+    assert values(sim, "income_tax") == pytest.approx(expected, abs=0.004)
+
+
+@pytest.mark.parametrize("gift", [{GIFT: 800}, {"gift_aid_grossed_up": 1_000}])
+def test_a_landlords_couple_weighs_a_gross_gift_too(gift):
+    # Rent of £3,000 with £1,600 of finance costs beside wages of £11,000: £1,430 is
+    # taxed at 20%, and the relief covers all £286. The spouse's £286 covers the
+    # £200 reclaimed. Any transfer of allowance costs £418 with the charge.
+    landlord = {**LANDLORD, "property_finance_costs": 1_600, WAGES: 11_000}
+    sim = simulate(2026, [[landlord, {WAGES: 14_000, **gift}]], married=True)
+    assert values(sim, "income_tax") == pytest.approx([0, 286], abs=0.01)
+
+
+class ScottishCharge(Reform):
+    """Keeps the charge's formula, for Scottish taxpayers only."""
+
+    def apply(self):
+        class gift_aid_charge(Variable):
+            defined_for = "pays_scottish_income_tax"
+
+        self.update_variable(gift_aid_charge)
+
+
+@pytest.mark.parametrize("first", ["income_tax", "gift_aid_charge"])
+@pytest.mark.parametrize(
+    "region, expected", [("LONDON", [0, 251.80]), ("SCOTLAND", [252, 0])]
+)
+def test_the_choice_follows_a_reform_of_who_pays_the_charge(first, region, expected):
+    # In Scotland £13,830 bears 19%, £239.40. The election would take that away
+    # and add 19% of £1,259, £239.21, and the gift needs £252 either way.
+    couple = [{WAGES: 13_830, GIFT: 1_008}, {WAGES: 12_569}]
+    sim = simulate(2026, [couple], region, married=True, reform=ScottishCharge)
+    values(sim, first)
+    assert values(sim, "income_tax") == pytest.approx(expected, abs=0.01)
 
 
 def test_uk_dividend_credit_only_affects_gift_aid_before_abolition():
