@@ -104,11 +104,17 @@ def calculate_dependency_contributions(
     sim, variable_name, year, top_n=None, filter=None, map_to=None
 ):
     """Mean change in variable_name from zeroing each variable it reads
-    directly, with the others held. sim keeps its values.
+    directly, with the others held. sim keeps the values, inputs and branches it
+    has; calculating the target can store more values, as any calculation does.
+
+    Only amounts (floats) are zeroed, so that contributions to a sum add up. A
+    flag or count is listed with 0, even where the target depends on it.
 
     Raises ValueError if the formula does not give the values sim holds (a
-    target set as an input, say), or puts another value in place of the zero,
-    as marginal_tax_rate does with earnings."""
+    target set as another amount, say), or puts another value in place of the
+    zero, as marginal_tax_rate does with earnings. It is made for the model's own
+    formulas: one that changes a variable's definition while it runs, or stores
+    a held value again as an input, can give a wrong contribution."""
     period = periods.period(year)
     original_values = sim.calculate(variable_name, period)
     values, original_mapped, reads = recalculate(sim, variable_name, period, map_to)
