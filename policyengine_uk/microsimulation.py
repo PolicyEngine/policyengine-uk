@@ -68,9 +68,9 @@ class Microsimulation(CoreMicrosimulation, Simulation):
             variable_name: Name of the variable to calculate
             period: Time period to calculate it for
             map_to: Optional entity key to map the result to
-            decode_enums: Whether a formula that reads its own simulation gets
-                an enum's names, not its codes. Every other call always gives
-                the names
+            decode_enums: Whether a call made while this simulation is calculating
+                gives an enum's names, not its codes. A traced simulation and
+                its branches count as one. Any other call always gives the names
             unweighted: Deprecated; pass ``use_weights=False`` instead
             use_weights: Whether to give a weighted series. ``False`` gives a
                 plain array. By default, a call from outside a calculation
@@ -84,17 +84,6 @@ class Microsimulation(CoreMicrosimulation, Simulation):
                 stacklevel=2,
             )
             use_weights = False
-        if self.tracer.stack and not use_weights:
-            # A formula reads the variable, and gets the plain array that core's
-            # method would give. Calling that method for each nested read would
-            # take a deep calculation past the number of nested function calls
-            # that Python allows. The two can differ only in a thread that a
-            # formula starts, or after a calculation that failed at that limit:
-            # core keeps its own record of whether a calculation is running, and
-            # has no public function that reads it.
-            return Simulation.calculate(
-                self, variable_name, period, map_to, decode_enums=bool(decode_enums)
-            )
         return super().calculate(
             variable_name,
             period,
