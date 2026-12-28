@@ -1,4 +1,8 @@
 from policyengine_uk.model_api import *
+from policyengine_uk.utils.employer_ni import (
+    secondary_class_1,
+    secondary_class_1_bands,
+)
 
 
 class ni_class_1_employer(Variable):
@@ -10,13 +14,16 @@ class ni_class_1_employer(Variable):
         "earnings above the secondary threshold (SSCBA 1992 s.9). For an "
         "earner under 21 (s.9A) or a relevant apprentice under 25 (s.9B), "
         "earnings up to the upper secondary threshold, or the apprentice upper "
-        "secondary threshold, are zero-rated."
-        " Employers can also elect a zero rate for qualifying veterans or "
-        "Freeport and Investment Zone employees. Only the highest limit applies."
+        "secondary threshold, are zero-rated. The model spreads pay evenly "
+        "over month ends from April to March and applies the earner's age on "
+        "each, so a 16th, 21st or 25th birthday changes the charge from then on. "
+        "Employers can also elect a zero rate for qualifying veterans or "
+        "Freeport and Investment Zone employees, instead of the zero rate by age. "
+        "A claim covers the year's pay: the model then applies one limit to all of "
+        "it, the highest open to the employer at the year's age."
     )
     definition_period = YEAR
     unit = GBP
-    defined_for = "ni_class_1_secondary_liable"
     reference = [
         dict(
             title="Social Security Contributions and Benefits Act 1992 s.9",
@@ -44,7 +51,11 @@ class ni_class_1_employer(Variable):
             taxed_earnings = earnings + added_pension_contributions
         else:
             taxed_earnings = earnings
-        threshold = person("ni_class_1_employer_threshold", period)
-        return class_1.employer_scale.components[1].rate * max_(
-            taxed_earnings - threshold, 0
+        # Earnings above the secondary threshold, or the UST/AUST on paydays
+        # when the earner is under 21 or a relevant apprentice, bear the
+        # secondary percentage (s.9A, s.9B).
+        return secondary_class_1(
+            taxed_earnings,
+            secondary_class_1_bands(person, period, class_1),
+            class_1.employer_scale.components[1].rate,
         )
