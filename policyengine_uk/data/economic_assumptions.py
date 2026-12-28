@@ -259,9 +259,10 @@ BEREAVEMENT_SPLIT_INPUTS = frozenset(
 # its own wages, uses the estimate too (#2108). A UC migration assessment
 # belongs to the year its first assessment period starts (#1912). The weeks of
 # a contributory ESA award are paid once, in the year they are entered for, and
-# the weekly pension that reduces it is the pension of that year (#3566). Earned
-# income in the assessment periods before a request for a two-year-old's place
-# belongs to that request (#3561).
+# the weekly pension that reduces it is the pension of that year (#3566).
+# The part of a year that a benefit cap grace period covers is that year's
+# (#1818). Earned income in the assessment periods before a request for a
+# two-year-old's place belongs to that request (#3561).
 # The Child Maintenance Service assesses the facts behind a maintenance rate for
 # one year, so a later year needs all of its own (#669). The weeks of Northern
 # Ireland's PIP supplementary payment belong to the tax year they are entered for;
@@ -273,8 +274,9 @@ BEREAVEMENT_SPLIT_INPUTS = frozenset(
 # (#3697). A tax return and the student loan deductions on a P60 are for one tax
 # year (#3696). An award in the month to 25 February 2023 is a fact about the
 # 2023-24 Cost of Living Payment, so an entry for another year says nothing about it
-# (#3746). Projection drops these inputs. Simulation._is_one_year_input keeps the
-# earlier UC pregnancy behaviour for 2020-21 and 2021-22.
+# (#3746). A start-up period, an adopter's first year and leave from work end within
+# a year or so (#3286). Projection drops these inputs. Simulation._is_one_year_input
+# still carries a UC pregnancy or start-up period into 2020-21 and 2021-22.
 # The PIP descriptors and activity points carry forward by their own rule
 # (utils/pip.py), which reads what was entered for each year and would take a
 # copy in a later year for a new assessment (#1069). So a descriptor itself is
@@ -306,7 +308,16 @@ ONE_YEAR_FACTS = frozenset(
         "smi_esa_assessment_phase",
         "support_for_mortgage_interest_insurance_payments",
         "support_for_mortgage_interest_months_on_benefit",
+        "tax_free_childcare_on_adoption_leave",
+        "tax_free_childcare_on_carers_leave",
+        "tax_free_childcare_on_qualifying_leave",
+        "tax_free_childcare_on_shared_parental_leave",
+        "tax_free_childcare_qualifying_temporary_absence",
+        "tax_free_childcare_self_employment_start_up_period",
+        "uc_is_adopter_in_first_year",
         "uc_is_in_pregnancy_or_post_confinement_period",
+        "uc_is_in_startup_period",
+        "uc_is_responsible_foster_parent_of_child_under_one",
         "young_carer_grant_care_weeks",
         "young_carer_grant_carer_benefit_bar",
     }
@@ -322,6 +333,8 @@ YEAR_SPECIFIC_INPUTS = ONE_YEAR_FACTS | frozenset(
         "childcare_grant_assessed_dependants_income",
         "cost_of_living_payment_february_2023_award",
         "employment_income_tax_paid",
+        "housing_benefit_benefit_cap_grace_period_weeks",
+        "uc_benefit_cap_grace_period_months",
         "files_tax_return",
         "has_other_housing_benefit_shared_rate_exemption",
         "housing_benefit_unused_bedrooms",

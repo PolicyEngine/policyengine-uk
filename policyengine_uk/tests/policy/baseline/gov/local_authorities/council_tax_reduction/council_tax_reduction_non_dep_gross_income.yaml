@@ -759,3 +759,246 @@
     individual_savings_account_dividend_income: 30_000
   output:
     council_tax_reduction_non_dep_gross_income: 59_000
+
+# The rules list the payments left out of a non-dependant's gross income, and
+# Guardian's Allowance is not among them: England SI 2012/2885 Sch 1 para
+# 8(9), Scotland SSI 2021/249 reg 90(9) and SSI 2012/319 reg 48(9), Wales WSI
+# 2013/3029 Sch 1 para 3(9) and Sch 6 para 5(9).
+# Hand arithmetic: pay 270 x 52 = 14,040 and Guardian's Allowance 22.95 x 52 =
+# 1,193.40 (SI 2026/232) make 15,233.40, or 292.95 a week. That is in the band from 279
+# in England (10.60 a week) and Wales (13.35) and from 286 in Scotland (10.95).
+# Pay alone, 270 a week, is in each scheme's lowest band (5.20, 6.70 and 5.55).
+- name: council_tax_reduction_non_dep_gross_income includes guardians_allowance with ENGLAND claimant aged 70
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    people:
+      claimant:
+        age: 70
+        is_household_head: true
+        social_security_income: 0
+        council_tax_reduction_individual_non_dep_deduction_eligible: false
+      non_dependant:
+        age: 30
+        social_security_income: 0
+        employment_income: 14_040
+        hours_worked: 1_820 # 35 hours a week
+        is_entitled_to_guardians_allowance: true
+        guardians_allowance_full_rate_child_weeks: 52
+        council_tax_reduction_individual_non_dep_deduction_eligible: true
+    benunits:
+      claimant_family:
+        members: [claimant]
+        council_tax_reduction_claimant_benunit: true
+        would_claim_council_tax_reduction: true
+        council_tax_reduction_joint_liability_share: 1
+        council_tax_reduction_applicable_income: 0
+        council_tax_reduction_applicable_amount: 0
+        council_tax_reduction_assessable_capital: 0
+      non_dependant_family:
+        members: [non_dependant]
+        council_tax_reduction_claimant_benunit: false
+        would_claim_council_tax_reduction: false
+        council_tax_reduction_joint_liability_share: 0
+        council_tax_reduction_applicable_income: 0
+        council_tax_reduction_applicable_amount: 0
+        council_tax_reduction_assessable_capital: 0
+    households:
+      household:
+        members: [claimant, non_dependant]
+        country: ENGLAND
+        council_tax_reduction_maximum_eligible_liability: 4_000
+  output:
+    council_tax_reduction_non_dep_gross_income: [0, 15_233.40]
+    # 10.60 a week.
+    council_tax_reduction_individual_non_dep_deduction: [0, 551.20]
+    council_tax_reduction_non_dep_deductions: [551.20, 0]
+    simulated_council_tax_reduction_benunit: [3_448.80, 0]
+
+- name: council_tax_reduction_non_dep_gross_income includes guardians_allowance with SCOTLAND claimant aged 40
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    people:
+      claimant:
+        age: 40
+        is_household_head: true
+        social_security_income: 0
+        council_tax_reduction_individual_non_dep_deduction_eligible: false
+      non_dependant:
+        age: 30
+        social_security_income: 0
+        employment_income: 14_040
+        hours_worked: 1_820 # 35 hours a week
+        is_entitled_to_guardians_allowance: true
+        guardians_allowance_full_rate_child_weeks: 52
+        council_tax_reduction_individual_non_dep_deduction_eligible: true
+    benunits:
+      claimant_family:
+        members: [claimant]
+        council_tax_reduction_claimant_benunit: true
+        would_claim_council_tax_reduction: true
+        council_tax_reduction_joint_liability_share: 1
+        council_tax_reduction_applicable_income: 0
+        council_tax_reduction_applicable_amount: 0
+        council_tax_reduction_assessable_capital: 0
+      non_dependant_family:
+        members: [non_dependant]
+        council_tax_reduction_claimant_benunit: false
+        would_claim_council_tax_reduction: false
+        council_tax_reduction_joint_liability_share: 0
+        council_tax_reduction_applicable_income: 0
+        council_tax_reduction_applicable_amount: 0
+        council_tax_reduction_assessable_capital: 0
+    households:
+      household:
+        members: [claimant, non_dependant]
+        country: SCOTLAND
+        council_tax_reduction_maximum_eligible_liability: 4_000
+  output:
+    council_tax_reduction_non_dep_gross_income: [0, 15_233.40]
+    # 10.95 a week.
+    council_tax_reduction_individual_non_dep_deduction: [0, 569.40]
+    council_tax_reduction_non_dep_deductions: [569.40, 0]
+    simulated_council_tax_reduction_benunit: [3_430.60, 0]
+
+- name: council_tax_reduction_non_dep_gross_income includes guardians_allowance with SCOTLAND claimant aged 70
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    people:
+      claimant:
+        age: 70
+        is_household_head: true
+        social_security_income: 0
+        council_tax_reduction_individual_non_dep_deduction_eligible: false
+      non_dependant:
+        age: 30
+        social_security_income: 0
+        employment_income: 14_040
+        hours_worked: 1_820 # 35 hours a week
+        is_entitled_to_guardians_allowance: true
+        guardians_allowance_full_rate_child_weeks: 52
+        council_tax_reduction_individual_non_dep_deduction_eligible: true
+    benunits:
+      claimant_family:
+        members: [claimant]
+        council_tax_reduction_claimant_benunit: true
+        would_claim_council_tax_reduction: true
+        council_tax_reduction_joint_liability_share: 1
+        council_tax_reduction_applicable_income: 0
+        council_tax_reduction_applicable_amount: 0
+        council_tax_reduction_assessable_capital: 0
+      non_dependant_family:
+        members: [non_dependant]
+        council_tax_reduction_claimant_benunit: false
+        would_claim_council_tax_reduction: false
+        council_tax_reduction_joint_liability_share: 0
+        council_tax_reduction_applicable_income: 0
+        council_tax_reduction_applicable_amount: 0
+        council_tax_reduction_assessable_capital: 0
+    households:
+      household:
+        members: [claimant, non_dependant]
+        country: SCOTLAND
+        council_tax_reduction_maximum_eligible_liability: 4_000
+  output:
+    council_tax_reduction_non_dep_gross_income: [0, 15_233.40]
+    # 10.95 a week.
+    council_tax_reduction_individual_non_dep_deduction: [0, 569.40]
+    council_tax_reduction_non_dep_deductions: [569.40, 0]
+    simulated_council_tax_reduction_benunit: [3_430.60, 0]
+
+- name: council_tax_reduction_non_dep_gross_income includes guardians_allowance with WALES claimant aged 40
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    people:
+      claimant:
+        age: 40
+        is_household_head: true
+        social_security_income: 0
+        council_tax_reduction_individual_non_dep_deduction_eligible: false
+      non_dependant:
+        age: 30
+        social_security_income: 0
+        employment_income: 14_040
+        hours_worked: 1_820 # 35 hours a week
+        is_entitled_to_guardians_allowance: true
+        guardians_allowance_full_rate_child_weeks: 52
+        council_tax_reduction_individual_non_dep_deduction_eligible: true
+    benunits:
+      claimant_family:
+        members: [claimant]
+        council_tax_reduction_claimant_benunit: true
+        would_claim_council_tax_reduction: true
+        council_tax_reduction_joint_liability_share: 1
+        council_tax_reduction_applicable_income: 0
+        council_tax_reduction_applicable_amount: 0
+        council_tax_reduction_assessable_capital: 0
+      non_dependant_family:
+        members: [non_dependant]
+        council_tax_reduction_claimant_benunit: false
+        would_claim_council_tax_reduction: false
+        council_tax_reduction_joint_liability_share: 0
+        council_tax_reduction_applicable_income: 0
+        council_tax_reduction_applicable_amount: 0
+        council_tax_reduction_assessable_capital: 0
+    households:
+      household:
+        members: [claimant, non_dependant]
+        country: WALES
+        council_tax_reduction_maximum_eligible_liability: 4_000
+  output:
+    council_tax_reduction_non_dep_gross_income: [0, 15_233.40]
+    # 13.35 a week.
+    council_tax_reduction_individual_non_dep_deduction: [0, 694.20]
+    council_tax_reduction_non_dep_deductions: [694.20, 0]
+    simulated_council_tax_reduction_benunit: [3_305.80, 0]
+
+- name: council_tax_reduction_non_dep_gross_income includes guardians_allowance with WALES claimant aged 70
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    people:
+      claimant:
+        age: 70
+        is_household_head: true
+        social_security_income: 0
+        council_tax_reduction_individual_non_dep_deduction_eligible: false
+      non_dependant:
+        age: 30
+        social_security_income: 0
+        employment_income: 14_040
+        hours_worked: 1_820 # 35 hours a week
+        is_entitled_to_guardians_allowance: true
+        guardians_allowance_full_rate_child_weeks: 52
+        council_tax_reduction_individual_non_dep_deduction_eligible: true
+    benunits:
+      claimant_family:
+        members: [claimant]
+        council_tax_reduction_claimant_benunit: true
+        would_claim_council_tax_reduction: true
+        council_tax_reduction_joint_liability_share: 1
+        council_tax_reduction_applicable_income: 0
+        council_tax_reduction_applicable_amount: 0
+        council_tax_reduction_assessable_capital: 0
+      non_dependant_family:
+        members: [non_dependant]
+        council_tax_reduction_claimant_benunit: false
+        would_claim_council_tax_reduction: false
+        council_tax_reduction_joint_liability_share: 0
+        council_tax_reduction_applicable_income: 0
+        council_tax_reduction_applicable_amount: 0
+        council_tax_reduction_assessable_capital: 0
+    households:
+      household:
+        members: [claimant, non_dependant]
+        country: WALES
+        council_tax_reduction_maximum_eligible_liability: 4_000
+  output:
+    council_tax_reduction_non_dep_gross_income: [0, 15_233.40]
+    # 13.35 a week.
+    council_tax_reduction_individual_non_dep_deduction: [0, 694.20]
+    council_tax_reduction_non_dep_deductions: [694.20, 0]
+    simulated_council_tax_reduction_benunit: [3_305.80, 0]

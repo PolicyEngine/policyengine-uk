@@ -17,7 +17,7 @@ def social_hb_bedrooms(benunit, period, parameters, tenants):
     """
     person = benunit.members
 
-    placed = person("is_child_or_young_person_placed_with_family", period)
+    placed = person("is_placed_child_or_young_person_for_housing_benefit", period)
 
     def total(values):
         return benunit.max(person.household.sum(values))
