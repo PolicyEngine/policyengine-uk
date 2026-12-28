@@ -1146,7 +1146,14 @@ Keep total spending intact for other benefits. Enter the eligible portion as
 some care counts. Include only care before the first Monday in September
 following the fifteenth birthday (sixteenth if disabled). A supplied
 `date_of_birth` can establish that the whole year qualifies. Enter zero if
-none qualifies.
+none qualifies. A zero on an older child with no qualifying care does not
+make spending recorded on a parent count towards the £17.10 test.
+
+A non-working partner can qualify through the ESA component included in
+the applicable amount, even after contributory ESA ends. Enter the past
+main-phase claim and capability decision where applicable. Credits alone
+do not establish a decision. For the separate 196-day route, set
+`limited_capability_for_work_for_196_days` on the partner.
 
 Set `council_tax_reduction_claim_before_april_2017` for a continuous Newham
 claim starting before 6 April 2017. Through 2025–26 its two-child limit then

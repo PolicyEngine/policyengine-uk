@@ -139,12 +139,14 @@ def _london_eligible_childcare(benunit, period, london_rate, for_income):
     else:
         within = child & (age <= last_age)
         parent_entry_counts = adults
-    charged_child = child & (given | within)
     charges = where(
         given,
         min_(entered, spent) * (child | adults),
         spent * (within | parent_entry_counts),
     )
+    # An older child's entry cannot qualify a parent's separate spending
+    # unless that child has eligible charges after the spending cap.
+    charged_child = child & (within | (charges > 0))
     has_child = benunit.any(charged_child) | (
         benunit.any(adults & given & (charges > 0)) & benunit.any(child)
     )
@@ -233,7 +235,10 @@ def london_childcare_charges(benunit, period, parameters, for_income):
         period,
         person("weekly_hours", period)
         >= benunit.project(london_rate("remunerative_work_hours")),
-        _main_phase_esa(benunit, period, london),
+        # Paragraph 58(10) also covers current main-phase ESA even when
+        # the applicant's premium takes priority over the partner's component.
+        _main_phase_esa(benunit, period, london)
+        | (selected_esa_component(benunit, period) > 0),
         benunit.project(has_disability_premium)
         & meets_legacy_disability_premium_condition(person, period),
         london_rate,
@@ -257,8 +262,8 @@ class council_tax_reduction_working_age_earnings_disregard(Variable):
         "premium. In the three London schemes either the ESA work-related "
         "activity component or the support component also qualifies. See "
         "council_tax_reduction_esa_component for past claims and credits. "
-        "A partner with only National Insurance credits for limited capability "
-        "for work counts as incapacitated for the childcare charges only if "
+        "Where credits do not establish a component through a past ESA "
+        "claim, a partner can still qualify for childcare charges if "
         "limited_capability_for_work_for_196_days is set (Merton paragraph "
         "58(10)(g), Newham 58B(11)(g) and Kingston 58(11)(g)). "
         "In Scotland the £20 also applies to an applicant on Universal "
@@ -524,14 +529,6 @@ class _Disregards(NamedTuple):
             | (lone_parent & in_work)
             | disability_work
             | benunit.any(esa_component & remunerative)
-        )
-        # Paragraph 58(10) looks at the partner's incapacity even if the
-        # applicant's premium or component takes priority in Schedule 3.
-        main_phase_esa = (
-            benunit.project(london)
-            & claimant_or_partner
-            & (person("esa_contrib", period) > 0)
-            & (person("esa_includes_support_component", period) | assessed)
         )
         childcare = where(
             london,
