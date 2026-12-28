@@ -108,7 +108,12 @@ def test_excluded_taxable_payment_in_merton(weekly):
         "housing_benefit_applicable_income": [10_000, 0, 13_370],
         "council_tax_reduction_applicable_income": [10_000, 0, 13_370],
         "council_tax_reduction_tax_deduction": [0, 0, 200],
-        "housing_benefit_pre_benefit_cap": [9729.59, 13_000, 12353.90],
+        # The working-age awards end on 30 June 2026: 86 of 365 days.
+        "housing_benefit_pre_benefit_cap": [
+            9729.59 * 86 / 365,
+            13_000 * 86 / 365,
+            12353.90,
+        ],
         "council_tax_benefit": [1993.72, 3000, 2801.20],
     }
     actual = [simulation.calculate(name, 2026) for name in expected]
