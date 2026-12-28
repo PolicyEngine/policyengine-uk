@@ -19,6 +19,7 @@ stops:
   - best_start_expected_babies
   - best_start_foods_pregnancy_paid_weeks
   - best_start_pregnancy_weeks
+  - housing_benefit_benefit_cap_grace_period_weeks
   - housing_benefit_protected_social_rent
   - lifetime_isa_withdrawals
   - lifetime_isa_withdrawals_towards_first_home
@@ -37,6 +38,7 @@ stops:
   - smi_esa_assessment_phase
   - support_for_mortgage_interest_insurance_payments
   - support_for_mortgage_interest_months_on_benefit
+  - uc_benefit_cap_grace_period_months
   - uc_is_in_pregnancy_or_post_confinement_period
   - young_carer_grant_care_weeks
   - young_carer_grant_carer_benefit_bar
