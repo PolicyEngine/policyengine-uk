@@ -145,6 +145,7 @@ carries:
     - has_flexibly_accessed_pension
     - has_non_resident_overnight_carer
     - has_other_council_tax_discount_disregard
+    - has_qualifying_site_or_mooring_liability
     - has_transferred_to_adp
     - has_transferred_to_cdp
     - highest_education
@@ -234,6 +235,7 @@ carries:
     - pip_m_points
     - pre_transfer_dla_weekly
     - private_pension_wealth
+    - qualifying_site_or_mooring_provider_is_social
     - receives_benefits_in_own_right
     - receives_limited_capability_for_work_credits
     - region
