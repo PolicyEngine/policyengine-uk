@@ -702,8 +702,9 @@ def uk_or_scottish_basic_rate(person, period, rates):
         scottish_rate = scottish_rates_on_uk_limits(person, period, rates).rates[0]
     else:
         scottish_scale = person.simulation.tax_benefit_system.parameters.gov.hmrc.income_tax.rates.scotland.rates
-        scottish_rate = scottish_scale.brackets[1].rate(period.start)
-        if scottish_rate is None:
+        basic = scottish_scale.brackets[1]
+        scottish_rate = basic.rate(period.start)
+        if scottish_rate is None or basic.threshold(period.start) is None:
             in_force = rates.scotland.rates.rates
             place = 1 if period.start.year >= 2018 else 0
             scottish_rate = in_force[min(place, len(in_force) - 1)]

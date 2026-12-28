@@ -112,10 +112,11 @@ def test_a_starter_rate_reform_leaves_the_scottish_basic_rate(
         assert sim.calculate(variable, year)[0] == before[variable], variable
 
 
+@pytest.mark.parametrize("removed", ["rate", "threshold"])
 @pytest.mark.parametrize(
     "year, allowance, week", [(2016, 11_000, 301.73), (2017, 11_500, 305.70)]
 )
-def test_a_reform_that_removes_the_scottish_basic_band(year, allowance, week):
+def test_a_reform_that_removes_the_scottish_basic_band(year, allowance, week, removed):
     # The 40% band then starts at zero. For ESA (SI 2008/794 reg. 99) £21,000 of
     # profit less 40% of what is above the allowance, and Class 4 and Class 2:
     # 2016-17: (21,000 - 4,000 - 1,164.60 - 145.60) / 52 = £301.73;
@@ -125,7 +126,7 @@ def test_a_reform_that_removes_the_scottish_basic_band(year, allowance, week):
     reform(
         sim,
         year,
-        {"scotland.rates[1].rate": None, "scotland.rates[3].threshold": 0},
+        {f"scotland.rates[1].{removed}": None, "scotland.rates[3].threshold": 0},
     )
     weekly = sim.calculate("esa_exempt_work_earnings", year)[0]
     assert weekly == pytest.approx(week, abs=0.01)
@@ -133,10 +134,11 @@ def test_a_reform_that_removes_the_scottish_basic_band(year, allowance, week):
         assert np.isfinite(sim.calculate(variable, year)).all(), variable
 
 
-def test_without_the_basic_band_the_next_one_counts_from_2018():
+@pytest.mark.parametrize("removed", ["rate", "threshold"])
+def test_without_the_basic_band_the_next_one_counts_from_2018(removed):
     # Starter rate 19%, then the intermediate 21% in the basic band's place.
     sim = simulate(["SCOTLAND"], [20_000])
-    left = reform(sim, 2025, {"scotland.rates[1].rate": None})
+    left = reform(sim, 2025, {f"scotland.rates[1].{removed}": None})
     assert left.rates[:2] == [0.19, 0.21]
     rate = sim.calculate("marriage_allowance_appropriate_percentage", 2025)[0]
     assert rate == pytest.approx(0.21)
