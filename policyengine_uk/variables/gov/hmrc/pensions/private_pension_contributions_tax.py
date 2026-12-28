@@ -176,6 +176,8 @@ class personal_pension_contributions_tax(Variable):
                 scottish_ras_condition = scottish_ras_condition | (
                     non_savings > threshold + gross_gift
                 )
+        if period.start.year < 2017:
+            scottish_ras_condition = uk_ras_condition
         scottish_charge = _top_slice_charge(
             reduced_net_income,
             top_of_charge,
