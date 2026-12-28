@@ -1,8 +1,37 @@
 from policyengine_uk.model_api import *
+from policyengine_uk.utils.rank_members import rank_members
+from policyengine_uk.utils.reform_roles import entered
 from policyengine_uk.utils.child_benefit import (
     child_benefit_charge_percentage,
     round_down_to_pounds,
 )
+
+
+def charge_members(person, period, parameters):
+    """The people whose income the joint charge counts.
+
+    They are the claimant and partner where a family entered them
+    (`is_claimant_or_partner`), and otherwise everyone who is not a dependent
+    child. The head and parent flags do not say who the partner is, so they
+    leave nobody out. A false entry for the whole family counts as none,
+    because saving and reloading fills blanks with false.
+    """
+    members = ~person("is_hbai_dependent_child", period)
+    if not entered(person, "is_hbai_dependent_child", period):
+        # Without that entry, a partner aged 16 to 19 can be taken for a
+        # child. Someone too close in age to be the eldest adult's child is
+        # counted.
+        p = parameters(period).household.demographic
+        age = person("age", period)
+        eldest = person.benunit.max(where(members, age, 0))
+        gap = p.benefit_unit.presumed_child.minimum_age_gap
+        members = members | (
+            (age >= p.hbai.dependent_child.age_limit) & (eldest - age < gap)
+        )
+    if entered(person, "is_claimant_or_partner", period):
+        marked = person("is_claimant_or_partner", period)
+        members = where(person.benunit.any(marked), marked, members)
+    return members
 
 
 class CB_HITC(Variable):
@@ -12,19 +41,34 @@ class CB_HITC(Variable):
     definition_period = YEAR
     reference = "https://www.legislation.gov.uk/ukpga/2003/1/part/10/chapter/8"
     unit = GBP
-    defined_for = "is_higher_earner"
+    documentation = (
+        "The proposed joint charge uses the claimant and partner, or all "
+        "members who are not dependent children if the family supplied no "
+        "roles. The highest earner among those counted pays the charge."
+    )
 
     def formula(person, period, parameters):
         CB_received = person.benunit("child_benefit", period)
         hitc = parameters(period).gov.hmrc.income_tax.charges.CB_HITC
         personal_income = person("adjusted_net_income", period)
-        income = person.benunit.sum(personal_income)
+        adults = charge_members(person, period, parameters)
+        income = person.benunit.sum(where(adults, personal_income, 0))
+        # Keep the ordinary tie-breaks, but rank only the liable adults.
+        rank = rank_members(
+            person,
+            period,
+            adults,
+            -np.rint(personal_income.astype(np.float64) * 100),
+            person("child_benefit_reported", period) <= 0,
+            -person("age", period),
+        )
         # The same s. 681C(3) rounding as the baseline charge, on the
         # household's combined income.
         percentage = child_benefit_charge_percentage(
             income, hitc.phase_out_start, hitc.phase_out_end
         )
-        return round_down_to_pounds(percentage * round_down_to_pounds(CB_received))
+        charge = round_down_to_pounds(percentage * round_down_to_pounds(CB_received))
+        return where(rank == 0, charge, 0)
 
 
 class make_cb_hitc_household_based(Variable):
@@ -37,3 +81,25 @@ def create_household_based_hitc_reform(parameters, period):
         return make_cb_hitc_household_based
     else:
         return None
+
+
+def create_period_aware_household_hitc_reform(parameters, period):
+    from policyengine_uk.reforms.reforms import (
+        parameter_ever_true,
+        apply_period_aware_reform,
+    )
+
+    path = "gov.contrib.conservatives.cb_hitc_household"
+    if not parameter_ever_true(parameters, path):
+        return None
+
+    def active(root, year):
+        return root(year).gov.contrib.conservatives.cb_hitc_household
+
+    class reform(Reform):
+        def apply(self):
+            apply_period_aware_reform(
+                self, make_cb_hitc_household_based, ("CB_HITC",), active
+            )
+
+    return reform
