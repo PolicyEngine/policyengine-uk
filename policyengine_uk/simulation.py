@@ -1094,6 +1094,10 @@ class Simulation(CoreSimulation):
         populations, adopted = copy_other_populations(self, populations)
         if donor is not None:
             self._check_branch_inputs(donor, adopted)
+            # keep_population_records replays these observations for the new people.
+            self.__dict__.pop("_pending_leave_inputs", None)
+            if "_pending_leave_inputs" in donor.__dict__:
+                self._pending_leave_inputs = copy.deepcopy(donor._pending_leave_inputs)
         super().build_from_populations(populations)
         self.__dict__.pop("_state_pension_split_decisions", None)
         # Formulas read the fast cache, so drop what it holds for the replaced

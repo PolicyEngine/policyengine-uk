@@ -908,6 +908,8 @@ def test_income_tax_of_a_population_of_another_size(own, taken):
 # Anything new must be named here: decide whether it describes the people and
 # homes (copy it from the donor, or clear it) or the simulation itself.
 COPIED = {
+    # Entries follow the people. The simulation keeps its own rules.
+    "_pending_leave_inputs",
     "dataset",
     "built_from_dataset",
     "start_instant",
@@ -934,6 +936,9 @@ CLEARED = {
 }
 ITS_OWN = {
     # Its rules, and how they were built.
+    "_definitions_before_modifier",
+    "_installed_reforms",
+    "_variables_before_modifier",
     "baseline",
     "branch_name",
     "changed_from_baseline",
@@ -1037,3 +1042,37 @@ def test_the_records_of_the_people_taken_are_the_donors():
     assert donor._entered_fractions
     for name in CLEARED:
         assert not getattr(simulation, name, None), name
+
+
+@pytest.mark.parametrize("entered", [True, False])
+def test_pending_maternity_pay_follows_the_people(entered):
+    from policyengine_core.periods import period
+
+    from policyengine_uk.utils.statutory_parental_pay import retain_leave_inputs
+
+    pay = "statutory_maternity_pay"
+
+    def parent(identifier, payments):
+        person = {"person_id": {2023: identifier}, "age": {2023: 32}}
+        if payments:
+            person[pay] = payments
+        simulation = Simulation(situation={"people": {"parent": person}})
+        if payments:
+            # Pause at the point where conversion has retained both years.
+            retain_leave_inputs(simulation, period(2023))
+        return simulation
+
+    donor = parent(1, {2023: 1_200, 2024: 800} if entered else None)
+    recipient = parent(2, {2023: 300, 2024: 400})
+    recipient.build_from_populations(donor.populations)
+
+    def amounts(simulation):
+        return [value(simulation, pay, year) for year in (2023, 2024)]
+
+    expected = [1_200, 800] if entered else [0, 0]
+    assert amounts(recipient) == pytest.approx(expected, abs=0.01)
+    assert amounts(donor) == pytest.approx(expected, abs=0.01)
+    recipient.set_input(pay, 2024, [600])
+    assert amounts(donor) == pytest.approx(expected, abs=0.01)
+    donor.set_input(pay, 2023, [500])
+    assert amounts(recipient) == pytest.approx([expected[0], 600], abs=0.01)
