@@ -57,8 +57,9 @@ def test_housing_association(rooms, amount):
 
 @pytest.mark.parametrize("year", range(2015, 2027))
 def test_housing_benefit_history(year):
-    # A continuing claim, before migration to UC.
+    # A continuing claim, before migration to UC, payable all year.
     data = home(2, year, age=40)
+    data["benunits"]["family"]["housing_benefit_payable_share"] = {year: 1}
     data["people"]["tenant"]["housing_benefit_reported"] = {year: 9600}
     data["benunits"]["family"]["would_claim_uc"] = {year: False}
     sim = Simulation(situation=data)
