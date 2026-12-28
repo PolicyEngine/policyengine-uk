@@ -643,3 +643,16 @@ def test_the_benefit_cap_spares_a_couple_earning_exactly_the_threshold():
     reduction = simulation.calculate("benefit_cap_reduction", 2026)
     assert reduction[0] > 0
     assert reduction[1] == 0
+
+
+def test_property_loss_offsets_rent_a_room_profit_before_the_zero_floor():
+    # ITTOIA 2005 s. 797 brings the excess over £7,500 into the same
+    # business. After a £3,000 loss, only receipts above £10,500 leave profit.
+    families = [
+        ([{"property_income": -3_000, "rent_a_room_receipts": rent}], {})
+        for rent in (9_000, 10_499.99, 10_500, 10_500.01)
+    ]
+    simulation = simulate(2026, families)
+    profit = simulation.calculate("taxable_property_income", 2026)
+    assert profit == pytest.approx([0, 0, 0, 0.01], abs=0.01)
+    np.testing.assert_array_equal(profit > 0, [False, False, False, True])
