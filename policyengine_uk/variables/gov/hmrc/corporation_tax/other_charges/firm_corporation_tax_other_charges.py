@@ -13,7 +13,7 @@ class firm_corporation_tax_other_charges(Variable):
         "benefits to participators of a close company (CTA 2010 s.455, net "
         "of s.458 relief for repayments, so it can be negative, and "
         "s.464A), corporation tax on restitution interest, corporation tax "
-        "at the policyholders' rate, and the two charges on a real estate "
+        "at the policyholders' rate, and the three charges on a real estate "
         "investment trust. Each is a rule on supplied amounts and is 0 by "
         "default. Tonnage tax is not here: tonnage tax profits are part of "
         "taxable total profits (firm_tonnage_tax_profits). Repayments of "
@@ -30,4 +30,5 @@ class firm_corporation_tax_other_charges(Variable):
         "firm_policyholders_rate_tax",
         "firm_reit_financing_cost_charge",
         "firm_reit_excessive_rights_charge",
+        "firm_reit_distribution_shortfall_charge",
     ]

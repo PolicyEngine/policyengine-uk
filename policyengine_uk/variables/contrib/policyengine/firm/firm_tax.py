@@ -38,7 +38,7 @@ class firm_tax(Variable):
         "charges outside the main computation "
         "(firm_corporation_tax_other_charges: the CFC charge, close company "
         "charges on loans and benefits to participators, restitution "
-        "interest, the policyholders' rate and the two REIT charges) and the "
+        "interest, the policyholders' rate and the three REIT charges) and the "
         "income tax and inheritance tax charges on the firm "
         "(firm_other_hmrc_charges: registered pension scheme charges and "
         "inheritance tax on close company transfers), less R&D tax credits "
