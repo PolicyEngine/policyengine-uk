@@ -18,6 +18,14 @@ class is_dependent_child_for_student_support(Variable):
     value_type = bool
     entity = Person
     label = "Dependent child for student support"
+    documentation = (
+        "By default, everyone except the claimant and partner counts as "
+        "dependent. When excluding charges from Universal Credit opens "
+        "Childcare Grant, that grant assumes a looked-after child is not "
+        "financially dependent. Enter dependency for all family members "
+        "to override these assumptions for the year. Once it is entered for "
+        "anyone, whoever is left out, in any family, reads as not dependent."
+    )
     definition_period = YEAR
     reference = "https://www.legislation.gov.uk/uksi/2011/1986/regulation/42"
 

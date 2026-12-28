@@ -7,6 +7,8 @@ tax up to that amount, and s. 425 leaves out the Step 7 charges.
 
 import numpy as np
 import pytest
+from policyengine_core.parameters import ParameterNode
+from policyengine_core.reforms import Reform
 
 from policyengine_uk import Simulation
 
@@ -94,28 +96,125 @@ def test_elect_only_if_the_couple_saves_after_gift_aid(gift, expected):
     assert values(sim, "income_tax") == pytest.approx(expected, abs=0.01)
 
 
-def test_comparisons_only_calculate_shortfalls_for_donor_households(monkeypatch):
-    landlord = dict(
-        property_income=900, property_rental_income=900, property_finance_costs=600
-    )
-    sim = simulate(
-        2026,
-        [[{**landlord, GIFT: gift}, {WAGES: 20000}] for gift in (1000, 0)],
-        married=True,
-    )
-    formula = sim.tax_benefit_system.variables["gift_aid_charge"].get_formula()
-    original = formula.__globals__["section_425_tax"]
-    comparisons = []
+def branches_made(monkeypatch, sim, variable="income_tax", year=2026):
+    """Each branch of ``sim`` made while ``variable`` is calculated, by name. It
+    leaves out those the means tests make to see the household without its
+    earnings, where no tax covers a gift, and branches of the baseline."""
+    made = []
+    original = Simulation.get_branch
 
-    def record(person, period, income_tax):
-        if person.simulation is not sim:
-            comparisons.append(set(person.ids))
-        return original(person, period, income_tax)
+    def record(self, name, *args, **kwargs):
+        branch = original(self, name, *args, **kwargs)
+        ancestors = [self]
+        while getattr(ancestors[-1], "parent_branch", None) is not None:
+            ancestors.append(ancestors[-1].parent_branch)
+        names = {ancestor.branch_name.rstrip("_") for ancestor in ancestors}
+        if ancestors[-1] is sim and "means_test_adjusted_inputs" not in names:
+            made.append((name.rstrip("_"), branch))
+        return branch
 
-    monkeypatch.setitem(formula.__globals__, "section_425_tax", record)
-    values(sim, "income_tax")
-    assert comparisons
-    assert all(ids == {"p0_0", "p0_1"} for ids in comparisons)
+    with monkeypatch.context() as patch:
+        patch.setattr(Simulation, "get_branch", record)
+        values(sim, variable, year)
+    return made
+
+
+LANDLORD = dict(
+    property_income=3_000, property_rental_income=3_000, property_finance_costs=2_000
+)
+
+
+@pytest.mark.parametrize("contribution", [0, 500])
+def test_a_covered_gift_costs_the_comparisons_no_branch(monkeypatch, contribution):
+    """Two landlords weigh the property allowance and three couples the Marriage
+    Allowance. In two of the homes somebody gives £100. Their tax covers it, and
+    the comparisons see that without another branch."""
+
+    def names(gift):
+        donor = {GIFT: gift, "personal_pension_contributions": contribution}
+        homes = [
+            [{**LANDLORD, **donor, WAGES: 20_000}, {WAGES: 5_000, GIFT: 0}],
+            [{**donor, WAGES: 30_000}, {WAGES: 9_000}],
+            [{**LANDLORD, WAGES: 20_000}, {WAGES: 5_000}],
+        ]
+        made = branches_made(monkeypatch, simulate(2026, homes, married=True))
+        return [name for name, _ in made]
+
+    without = names(0)
+    assert "property_allowance_used" in without
+    assert "marriage_allowance_first_elects" in without
+    assert names(100) == without
+
+
+def test_the_tax_without_relief_is_worked_out_only_where_a_choice_needs_it(
+    monkeypatch,
+):
+    """Both donors' tax falls short, and each pays into a pension at source. So
+    their tax is worked out again: once for the charge itself, and once on each
+    route for the landlord. The other donor has no choice to weigh, and no spouse
+    here gains from the Marriage Allowance. Core keeps removed branches until the
+    calculation ends, so they must hold no arrays."""
+    donor = {WAGES: 9_000, GIFT: 1_000, "personal_pension_contributions": 400}
+    homes = [[{**LANDLORD, **donor}, {WAGES: 9_000}], [donor, {WAGES: 9_000}]]
+    sim = simulate(2026, homes, married=True)
+    made = branches_made(monkeypatch, sim)
+    names = [name for name, _ in made]
+    assert "marriage_allowance_first_elects" in names
+    assert names.count("without_relief_at_source") == 3
+    assert "compared_donors" not in names
+    for name, branch in made:
+        if name.startswith(("property_allowance_", "without_relief")):
+            held = [p._holders for p in branch.populations.values()]
+            assert not any(held), name
+
+
+def test_a_supplied_charge_is_compared_as_it_is():
+    """A supplied charge takes the place of the formula in the comparisons too."""
+    couple = [{WAGES: 13_830, GIFT: 1, "gift_aid_charge": 5}, {WAGES: 12_569}]
+    sim = simulate(2026, [couple], married=True)
+    # The same £252 saving for £251.80 as above, and the £5 whichever they choose.
+    assert values(sim, "income_tax") == pytest.approx([5, 251.80], abs=0.01)
+
+
+class NoCharge(Reform):
+    """Turns the charge off through ``gov.abolitions``."""
+
+    def apply(self):
+        data = {"gift_aid_charge": {"values": {"2010-01-01": True}}}
+        node = ParameterNode("gov.abolitions", data=data)
+        self.parameters.gov.add_child("abolitions", node)
+
+
+def test_a_charge_that_a_reform_switches_off_decides_no_choice():
+    # Without the charge the couple elects: 20% of £1,260 off the first tax
+    # bill, 20% of £1,259 on the second.
+    couple = [{WAGES: 13_830, GIFT: 1_008}, {WAGES: 12_569}]
+    sim = simulate(2026, [couple], married=True, reform=NoCharge)
+    assert values(sim, "income_tax") == pytest.approx([0, 251.80], abs=0.01)
+
+
+def test_a_switched_off_charge_leaves_a_landlords_choice_alone():
+    # The spouse's gift decides nothing once the charge is off.
+    landlord = {**LANDLORD, "property_finance_costs": 2_600, WAGES: 11_000}
+
+    def net_income(gift):
+        couple = [landlord, {WAGES: 13_500, GIFT: gift}]
+        sim = simulate(2026, [couple], married=True, reform=NoCharge)
+        return values(sim, "household_net_income")
+
+    assert net_income(700) == pytest.approx(net_income(0), abs=0.01)
+
+
+def test_a_supplied_gross_gift_counts_beside_another_donor():
+    # The first spouse's gross gift of £1,260 is supplied without a gift. An
+    # election would save 20p and cost them a charge of £252. The other spouse pays
+    # no tax and owes 25p for the £1 gift.
+    couple = [
+        {WAGES: 13_830, GIFT: 0, "gift_aid_grossed_up": 1_260},
+        {WAGES: 12_569, GIFT: 1, "gift_aid_grossed_up": 1.25},
+    ]
+    sim = simulate(2026, [couple], married=True)
+    assert values(sim, "income_tax") == pytest.approx([252, 0.25], abs=0.01)
 
 
 def test_uk_dividend_credit_only_affects_gift_aid_before_abolition():
@@ -440,3 +539,92 @@ def test_landlord_gifts_with_gains_in_another_benefit_unit(
         assert tax[2] > 0
     if london:
         assert tax[-2:] == pytest.approx([900 / divisor, 600 / divisor], abs=0.01)
+
+
+def three_homes(reform):
+    """A Welsh couple aged 60 and 70 on income-related ESA; a London trader on
+    Universal Credit who gives £1,000, with two families lodging; and a Scottish
+    couple with £20,000 of gains."""
+    reported = {"esa": "esa_income_reported", "pension": "state_pension_reported"}
+    people = {
+        "esa": {"age": 60, reported["esa"]: 5_000, "pip_dl_category": "ENHANCED"},
+        "older": {"age": 70, reported["pension"]: 5_000},
+        "trader": {
+            "age": 40,
+            "self_employment_income": 12_570,
+            GIFT: 1_000,
+            "personal_pension_contributions": 300,
+        },
+        "landlord": {
+            "age": 39,
+            "property_income": 3_000,
+            "property_rental_income": 3_000,
+            "property_finance_costs": 2_000,
+            GIFT: 600,
+        },
+        "baby": {"age": 1},
+        "lodger": {"age": 45, WAGES: 9_000},
+        "pensioner": {"age": 72, reported["pension"]: 8_000},
+        "seller": {
+            "age": 50,
+            WAGES: 30_000,
+            "capital_gains_before_response": 20_000,
+            "self_employment_income": -1_000,
+        },
+        "carer": {"age": 49, "care_hours": 40, "carers_allowance_reported": 4_000},
+        "pupil": {"age": 18, "current_education": "UPPER_SECONDARY"},
+    }
+    units = {
+        "mixed_age": (["esa", "older"], True, False),
+        "family": (["trader", "landlord", "baby"], True, True),
+        "lodger": (["lodger"], False, True),
+        "pensioner": (["pensioner"], False, False),
+        "gains": (["seller", "carer", "pupil"], True, True),
+    }
+    homes = {
+        "WALES": ["mixed_age"],
+        "LONDON": ["family", "lodger", "pensioner"],
+        "SCOTLAND": ["gains"],
+    }
+    # Give everyone each fact, so that no default replaces a blank.
+    blank = {fact: 0 for facts in people.values() for fact in facts}
+    blank |= {"pip_dl_category": "NONE", "current_education": "NOT_IN_EDUCATION"}
+    return Simulation(
+        situation=dict(
+            people={
+                name: {fact: {2025: value} for fact, value in (blank | facts).items()}
+                for name, facts in people.items()
+            },
+            benunits={
+                f"{name}_unit": {
+                    "members": members,
+                    "is_married": {2025: married},
+                    "would_claim_uc": {2025: claims},
+                }
+                for name, (members, married, claims) in units.items()
+            },
+            households={
+                region: {
+                    "members": [name for unit in names for name in units[unit][0]],
+                    "region": {2025: region},
+                    "rent": {2025: 8_000},
+                    "council_tax": {2025: 1_400},
+                    "tenure_type": {2025: "RENT_FROM_COUNCIL"},
+                }
+                for region, names in homes.items()
+            },
+        ),
+        reform=reform,
+    )
+
+
+@pytest.mark.parametrize("first", ["gov_balance", "tv_licence"])
+def test_a_reform_does_not_nest_the_gains_response_in_the_means_tests(first):
+    """The tax on trade in Universal Credit reads the charge, which reads capital
+    gains tax. A reform measures how gains respond, so asking for either variable
+    first reached Python's limit of 1,000 nested calls."""
+    sim = three_homes({"gov.contrib.cec.state_pension_increase": -0.1})
+    assert np.isfinite(values(sim, first, 2025)).all()
+    # The trader's £250 and the landlord's £150 are not covered by any tax.
+    charge = values(sim, "gift_aid_charge", 2025)
+    assert charge == pytest.approx([0, 0, 250, 150, 0, 0, 0, 0, 0, 0], abs=0.01)

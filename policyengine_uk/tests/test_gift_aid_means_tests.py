@@ -132,3 +132,16 @@ def test_residual_charge_is_not_pension_tax(gift, deduction):
     sim = homes(2026, "LONDON", dict(age=72, state_pension=1000), gift)
     before, after = sim.calculate("pension_credit", 2026)
     assert after - before == pytest.approx(deduction, abs=0.01)
+
+
+@pytest.mark.parametrize(
+    "supplement", ["carers_allowance_supplement", "scottish_carer_supplement"]
+)
+def test_tax_on_a_carers_supplement_is_not_deducted(supplement):
+    # The tests don't count the two Scottish supplements, so only the tax on
+    # the £5,000 pension comes off: £1,000, not £1,120.
+    donor = {"age": 72, "state_pension": 5000, supplement: 600}
+    sim = homes(2026, "SCOTLAND", donor, 8000)
+    assert sim.calculate("gift_aid_charge", 2026) == pytest.approx([0, 2000], abs=0.01)
+    deduction = sim.calculate("legacy_means_test_deducted_income_tax", 2026)
+    assert deduction == pytest.approx([0, 1000], abs=0.01)

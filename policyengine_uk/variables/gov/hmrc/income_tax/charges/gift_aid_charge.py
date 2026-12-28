@@ -1,5 +1,5 @@
 from policyengine_uk.model_api import *
-from policyengine_uk.utils.household_subset import household_subset
+from policyengine_uk.utils.household_subset import household_subset, release_branch
 from policyengine_uk.utils.income_tax import income_tax_base
 from policyengine_uk.utils.income_tax_reductions import add_step_6_reductions
 
@@ -61,7 +61,8 @@ def tax_without_relief_at_source(person, period, income_tax, at_source, people):
             donor("net_income", period)
             return donors.expand(section_425_tax(donor, period, income_tax))
         finally:
-            del source.branches[name]
+            # Core keeps a removed branch until the outermost calculation ends.
+            release_branch(source.branches.pop(name))
 
 
 class gift_aid_charge(Variable):
@@ -112,10 +113,12 @@ class gift_aid_charge(Variable):
         ),
     ]
 
-    def formula(person, period, parameters):
+    def formula(person, period, parameters, donors=True):
+        # A comparison of allowance choices asks for some donors' charge only
+        # (compared_gift_aid_charge). It is then nil for everyone else.
         income_tax = parameters(period).gov.hmrc.income_tax
         treated_as_deducted = income_tax.rates.uk.rates[0] * max_(
-            0, person("gift_aid_grossed_up", period)
+            0, person("gift_aid_grossed_up", period) * donors
         )
         if not (treated_as_deducted > 0).any():
             return person.empty_array()

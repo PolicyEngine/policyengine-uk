@@ -1,5 +1,7 @@
 from policyengine_uk.model_api import *
+from policyengine_uk.utils.household_subset import household_subset, release_branch
 from policyengine_uk.utils.income_tax import supplied_tax_input
+from policyengine_uk.utils.legacy_means_test_tax import TAXED_BUT_NOT_COUNTED_BENEFITS
 from policyengine_uk.utils.compared_choices import (
     COUNTERFACTUAL,
     keep_compared_choice,
@@ -44,6 +46,9 @@ def has_wages(person, period, parameters):
 
 def assessed_tax(person, period, parameters, assessment):
     """Read the requested assessment, resolving Core's supplied arrays by household."""
+    # The assessment reads this too. Working it out here first keeps the
+    # calculation from nesting one level deeper.
+    person("legacy_means_test_uncounted_benefit_income_tax", period)
     tax = person(assessment, period)
     if supplied_tax_input(person, assessment, period) is None:
         return tax
@@ -56,11 +61,92 @@ def assessed_tax(person, period, parameters, assessment):
     return where(earnings, tax, person(PRE_CHARGE_TAX, period))
 
 
-def calculated_income_tax(person, period, inputs):
-    """Price a changed tax base without inheriting a fixed liability."""
+def supplement_households(person, period, inputs):
+    """Select whole households so a change can move tax between partners."""
+    benefits = [name for name in TAXED_BUT_NOT_COUNTED_BENEFITS if name not in inputs]
+    if not benefits:
+        return None
+    paid = np.logical_or.reduce([person(name, period) != 0 for name in benefits])
+    if not paid.any():
+        return None
+    return household_subset(person.simulation, "supplement_tax", paid)
+
+
+def without_supplements(homes, period, inputs, output, recalculate=(PRE_CHARGE_TAX,)):
+    """Remove only supplements not already set by the assessment."""
+    zeros = np.zeros(homes.simulation.populations["person"].count)
+    changed = dict.fromkeys(TAXED_BUT_NOT_COUNTED_BENEFITS, zeros)
+    changed.update({key: homes.take(value) for key, value in inputs.items()})
     return person_variable_with_inputs(
+        homes.simulation, period, changed, output, recalculate=recalculate
+    )
+
+
+def supplement_tax_change(person, period, output, tax=None):
+    """A supplied liability does not identify the tax on a supplement."""
+    selected = supplement_households(person, period, {})
+    if selected is None:
+        return person.empty_array()
+    supplied = supplied_tax_input(person, PRE_CHARGE_TAX, period) is not None
+    if not supplied and tax is None:
+        tax = person(PRE_CHARGE_TAX, period)
+    with selected as homes:
+        if supplied:
+            full = person_variable_with_inputs(
+                homes.simulation, period, {}, output, recalculate=(PRE_CHARGE_TAX,)
+            )
+        else:
+            full = homes.take(tax)
+        return homes.expand(full - without_supplements(homes, period, {}, output))
+
+
+def replace_selected(homes, original, replacement):
+    """Keep the ordinary assessment outside the selected households."""
+    if homes.person is None:
+        return replacement
+    result = original.copy()
+    result[homes.person] = replacement
+    return result
+
+
+def limit_uncounted_benefit_tax(person, period, added):
+    """Limit the tax these benefits add without pay to the tax they do add.
+
+    Without pay they can also use up the starting rate for savings, or an
+    allowance, that the pay uses up anyway. Counting that would make the pay
+    seem to cause less tax, and so lower an award. Compare whole households,
+    because Marriage Allowance and Step 7 charges move between people.
+    """
+    actual = person("legacy_means_test_uncounted_benefit_income_tax", period)
+    household = person.household
+    return where(household.sum(added) > household.sum(actual), actual, added)
+
+
+def calculated_income_tax(person, period, inputs):
+    """Price a changed tax base without inheriting a fixed liability.
+
+    The benefits that the legacy tests don't count add no more than they add to
+    the actual tax.
+    """
+    tax = person_variable_with_inputs(
         person.simulation, period, inputs, PRE_CHARGE_TAX, recalculate=(PRE_CHARGE_TAX,)
     )
+    if not inputs:
+        return tax
+    return adjusted_assessment(person, period, inputs, tax)
+
+
+def adjusted_assessment(person, period, inputs, tax, recalculate=(PRE_CHARGE_TAX,)):
+    """Limit the supplement tax in a changed earnings or Part 2 assessment."""
+    selected = supplement_households(person, period, inputs)
+    if selected is None:
+        return tax
+    with selected as homes:
+        reduced = without_supplements(
+            homes, period, inputs, PRE_CHARGE_TAX, recalculate
+        )
+        without = replace_selected(homes, tax, reduced)
+    return without + limit_uncounted_benefit_tax(person, period, tax - without)
 
 
 def employment_tax_change(person, period, parameters):
@@ -142,9 +228,19 @@ def person_variable_with_inputs(simulation, period, inputs, output, *, recalcula
     """Evaluate a person variable or function on a branch with replaced inputs.
 
     Inputs that remove all of a person's employed earnings also remove their
-    Payroll Giving donation.
+    Payroll Giving donation. Everyone keeps the Scottish carers' supplements
+    they get. Without this, a carer whose pay is over the Carer's Allowance
+    limit would be taxed, with the pay removed, on one that nobody pays them.
     """
     inputs = without_unpaid_payroll_giving(simulation, period, inputs)
+    person = simulation.populations["person"]
+    inputs = {
+        **{
+            benefit: person(benefit, period)
+            for benefit in TAXED_BUT_NOT_COUNTED_BENEFITS
+        },
+        **inputs,
+    }
     # Core uses the branch name in filenames when it spills arrays to disk.
     name = "means_test_adjusted_inputs"
     # Reusing an ancestor's name can hide a nearer override of the same input.
@@ -172,6 +268,7 @@ def person_variable_with_inputs(simulation, period, inputs, output, *, recalcula
         return people(output, period)
     finally:
         del simulation.branches[name]
+        release_branch(branch)
 
 
 class pension_credit_income_tax_without_employment_income(Variable):

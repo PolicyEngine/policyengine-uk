@@ -1,4 +1,7 @@
 from policyengine_uk.model_api import *
+from policyengine_uk.variables.gov.local_authorities.council_tax_reduction.working_age.council_tax_reduction_esa_component import (
+    selected_esa_component,
+)
 from policyengine_uk.variables.household.demographic.country import Country
 
 
@@ -8,7 +11,10 @@ class council_tax_reduction_applicable_amount(Variable):
     label = "applicable Council Tax Reduction amount"
     documentation = (
         "We add the personal allowance for the applicant, or for the "
-        "applicant and partner, and council_tax_reduction_premiums. We take "
+        "applicant and partner, and council_tax_reduction_premiums. "
+        "For working-age claims without Universal Credit in Merton, Newham and "
+        "Kingston upon Thames we also include one qualifying ESA component. "
+        "We take "
         "their ages, couple status and lone-parent status from "
         "is_council_tax_reduction_applicant_or_partner. When the household "
         "head applies alone (council_tax_reduction_head_applies_alone), we "
@@ -89,8 +95,12 @@ class council_tax_reduction_applicable_amount(Variable):
             lone_parent_aged = where(
                 lower, p.lone_parent.aged_from_cutoff, lone_parent_aged
             )
+        # Schedule 3 paragraphs 1 and 2 give a single main-phase claimant the older rate.
+        esa = benunit.sum(selected_esa_component(benunit, period))
         single_personal_allowance = (
-            u_25 * p.single.younger + o_25 * p.single.older + pensioner * single_aged
+            u_25 * where(esa > 0, p.single.older, p.single.younger)
+            + o_25 * p.single.older
+            + pensioner * single_aged
         )
         couple_personal_allowance = (
             u_18 * p.couple.younger + o_18 * p.couple.older + pensioner * couple_aged
@@ -126,4 +136,4 @@ class council_tax_reduction_applicable_amount(Variable):
                 "council_tax_reduction_local_working_age_child_amounts",
             ],
         )
-        return personal_allowance + premiums + child_amounts
+        return personal_allowance + premiums + child_amounts + esa

@@ -1,3 +1,4 @@
+from inspect import signature
 from pathlib import Path
 
 from policyengine_uk.model_api import *
@@ -6,11 +7,12 @@ from policyengine_uk.utils.compared_choices import (
     choice_being_compared,
     compare_choice,
 )
-from policyengine_uk.utils.household_subset import household_subset
+from policyengine_uk.utils.household_subset import household_subset, release_branch
 from policyengine_uk.utils.income_tax import (
     CPS_RESTORED_STATUTORY_DEBIT,
     cps_debit_for_comparison,
 )
+from policyengine_uk.utils.state_pension import _abolished
 from policyengine_uk.utils.supplied_inputs import set_model_value
 
 # Inputs to income tax that do not depend on how property profits are
@@ -39,6 +41,7 @@ ROUTE_INPUTS = [
     "age",
     "gift_aid",
     "blind_persons_allowance",
+    "blind_persons_allowance_from_claim",
     "covenanted_payments",
     "charitable_investment_gifts",
     "other_deductions",
@@ -144,10 +147,30 @@ def hold_gains_fixed(branch, period):
             )
 
 
-def compared_gift_aid_charge(branch, period, donors):
-    """Keep the whole household for the election, but omit non-donor homes."""
+def compared_gift_aid_charge(branch, period, donors, weighed=True):
+    """The charge on ``donors`` in a comparison's own branch.
+
+    Only the charge on the people in ``weighed`` can change the choice, so it is
+    nil for others. The branch holds the tax already, so most donors cost no more
+    than a look at whether it covers the gift. Where the charge is supplied, or a
+    reform switches it off or replaces its formula, read the variable for donors'
+    households. A supplied gross gift can belong to somebody else in such a home.
+    """
+    person = branch.populations["person"]
     if not donors.any():
-        return branch.populations["person"].empty_array()
+        return person.empty_array()
+    system = branch.tax_benefit_system
+    variable = system.get_variable("gift_aid_charge")
+    formula = variable.get_formula(period)
+    if (
+        branch.get_array("gift_aid_charge", period) is None
+        and not _abolished(branch, "gift_aid_charge", period)
+        and formula is not None
+        and "donors" in signature(formula).parameters
+    ):
+        homes = person.household.any(donors)
+        charge = formula(person, period, system.parameters, homes & weighed)
+        return charge.astype(variable.dtype)
     with household_subset(branch, "compared_donors", donors) as homes:
         person = homes.simulation.populations["person"]
         return homes.expand(person("gift_aid_charge", period))
@@ -162,6 +185,7 @@ def with_route(
     restored_debit,
     inputs,
     fixed=False,
+    deciding=None,
 ):
     """Each person's values of the variables with the given choices of
     property allowance, worked out in a branch of the households subset
@@ -174,6 +198,9 @@ def with_route(
     (``compare_route``). The branch shares the
     subset's cached arrays until it writes, and is dropped afterwards so
     a later period starts from a fresh branch.
+
+    ``deciding`` marks the people whose route is being decided. Only their
+    benefit units weigh ``gift_aid_charge``, so it is nil for everyone else.
     """
     simulation = households.simulation
     while name in simulation.branches or name == simulation.branch_name:
@@ -199,16 +226,20 @@ def with_route(
             branch.get_holder("gift_aid_charge").put_in_cache(
                 charge, period, branch.branch_name, derived=True
             )
+        weighed = True
+        if deciding is not None:
+            weighed = person.benunit.any(households.take(deciding))
         return [
             households.expand(
-                compared_gift_aid_charge(branch, period, donors)
+                compared_gift_aid_charge(branch, period, donors, weighed)
                 if variable == "gift_aid_charge"
                 else person(variable, period)
             )
             for variable in variables
         ]
     finally:
-        del simulation.branches[name]
+        # Core keeps a removed branch until the outermost calculation ends.
+        release_branch(simulation.branches.pop(name))
 
 
 class uses_property_allowance(Variable):
@@ -377,6 +408,8 @@ class uses_property_allowance(Variable):
                         BEFORE_CHARGE,
                         restored_debit,
                         inputs,
+                        False,
+                        deciding,
                     )
                     tax_not_using, gift_not_using, most_charge_not_using = with_route(
                         households,
@@ -386,6 +419,8 @@ class uses_property_allowance(Variable):
                         BEFORE_CHARGE,
                         restored_debit,
                         inputs,
+                        False,
+                        deciding,
                     )
                     tax_using = benunit_total(tax_using + gift_using)
                     tax_not_using = benunit_total(tax_not_using + gift_not_using)

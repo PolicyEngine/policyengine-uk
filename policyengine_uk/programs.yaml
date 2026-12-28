@@ -187,9 +187,9 @@ programs:
     variable: vehicle_excise_duty
     budget: tax
     parameter_prefix: gov.dft.vehicle_excise_duty
-    verified_start_year: 2024
+    verified_start_year: 2015
     verified_end_year: 2026
-    notes: One car per person with supplied vehicle characteristics. Excludes vans, motorcycles, eVED and population imputation.
+    notes: One car per person with supplied vehicle characteristics. Cars without a certified CO2 figure use the general rate, except zero-emission cars from April 2025, whose missing figure counts as zero. Motor caravans first registered from 12 March 2020 use the general rate. Excludes vans, motorcycles, eVED and population imputation.
 
   - id: gambling_duty
     name: Gambling duties
@@ -215,6 +215,20 @@ programs:
     variable: student_loan_repayment
     parameter_prefix: gov.hmrc.student_loans
     verified_start_year: 2022
+
+  - id: low_earners_pension_payment
+    name: Low earner's pension payment
+    full_name: Low earner's pension payment for net pay arrangements
+    category: Benefits
+    agency: HMRC
+    status: complete
+    coverage: UK
+    variable: low_earners_pension_payment
+    budget: benefit
+    budget_uprating: []
+    parameter_prefix: gov.hmrc.pensions.low_earners_pension_payment
+    verified_start_year: 2024
+    notes: The relief that people in net pay pension schemes miss compared with relief at source (Finance Act 2004 s. 193A). Counted in the year of the contributions, though HMRC pays it later, and assumes everyone claims.
 
   - id: tax_free_childcare
     name: Tax-Free Childcare
@@ -291,6 +305,18 @@ programs:
     parameter_prefix: gov.dwp.pension_credit
     verified_start_year: 2022
     notes: Guarantee Credit and Savings Credit
+
+  - id: support_for_mortgage_interest
+    name: Support for Mortgage Interest
+    full_name: Support for Mortgage Interest loans
+    category: Benefits
+    agency: DWP
+    status: partial
+    coverage: UK
+    variable: support_for_mortgage_interest_loan
+    parameter_prefix: gov.dwp.support_for_mortgage_interest
+    verified_start_year: 2018
+    notes: The yearly loan for a family whose home loan debt is entered, from the qualifying benefits, waiting period, capital limits and standard interest rate. A loan, so it is outside household income, benefits and government spending. Survey households have none, because the data do not identify qualifying loans. The help paid as part of the benefits before 6 April 2018 is not modelled.
 
   - id: state_pension
     name: State Pension
@@ -417,6 +443,20 @@ programs:
     budget: benefit
     parameter_prefix: gov.dwp.pip
     verified_start_year: 2022
+
+  - id: ni_pip_supplementary_payment
+    name: Northern Ireland PIP supplementary payment
+    full_name: Welfare Supplementary Payment (Loss of Disability Living Allowance), Part 3
+    category: Benefits
+    agency: Department for Communities
+    status: partial
+    coverage: Northern Ireland
+    variable: ni_pip_supplementary_payment
+    budget: benefit
+    parameter_prefix: gov.dfc.pip_supplementary_payment
+    verified_start_year: 2016
+    verified_end_year: 2027
+    notes: Requires the former weekly DLA award, the original weekly PIP award at reassessment and qualifying weeks. Without the original PIP award the payment is zero. Covers lower PIP awards only, through 31 March 2028.
 
   - id: benefit_cap
     name: Benefit cap
@@ -778,10 +818,16 @@ programs:
       at least £26 of either credit for the year), the disability payment to
       each person on PIP, DLA, Attendance Allowance, Armed Forces
       Independence Payment, Adult Disability Payment or Child Disability
-      Payment, and the pensioner payment to each household with a Winter Fuel
-      Payment. It tests receipt over the year, not in the month ending with
-      each qualifying day, and has no variables for constant attendance
-      allowance or the mobility supplement.
+      Payment, and the pensioner payment to each person with a Winter Fuel
+      Payment, half of it on a shared one. An entered household allowance
+      alone gives one full increase if positive. A single positive individual
+      award also gives a full increase. With multiple recipients, entered
+      awards identify sharing. Otherwise the model tests receipt over the year,
+      not in the month ending with each qualifying day, except that the first
+      2023-24 means-tested payment follows
+      cost_of_living_payment_february_2023_award where that is entered. It has
+      no variables for constant attendance allowance or the mobility
+      supplement.
 
   - id: energy_bills_rebate
     name: Energy Bills Rebate
@@ -891,6 +937,21 @@ programs:
     parameter_prefix: gov.revenue_scotland.lbtt
     verified_start_year: 2022
 
+  - id: carers_allowance_supplement
+    name: Carer's Allowance Supplement
+    full_name: Carer's Allowance Supplement
+    category: Benefits
+    agency: Social Security Scotland
+    status: partial
+    coverage: Scotland
+    variable: carers_allowance_supplement
+    budget: benefit
+    group: carer_benefits
+    parameter_prefix: gov.social_security_scotland.carers_allowance_supplement
+    verified_start_year: 2018
+    verified_end_year: 2026
+    notes: Annual receipt approximates qualifying dates. Published payments through 2026-27 rise with September CPI thereafter.
+
   - id: scottish_child_payment
     name: Scottish Child Payment
     full_name: Scottish Child Payment
@@ -966,6 +1027,19 @@ programs:
     parameter_prefix: gov.social_security_scotland.best_start_foods
     verified_start_year: 2019
     notes: Annual value of restricted food support from August 2019, with the income limits that applied until February 2024.
+
+  - id: young_carer_grant
+    name: Young Carer Grant
+    full_name: Young Carer Grant
+    category: Benefits
+    agency: Social Security Scotland
+    status: partial
+    coverage: Scotland
+    variable: young_carer_grant
+    budget: benefit
+    parameter_prefix: gov.social_security_scotland.young_carer_grant
+    verified_start_year: 2019
+    notes: Annual award assuming regular care and full take-up. Care weeks and carer benefit timing can be supplied. A home gets one grant unless partners care for different people. Previous grants are outside the model.
 
   - id: child_winter_heating_payment
     name: Child Winter Heating Payment
@@ -1241,14 +1315,14 @@ budget_terms:
     group: statutory_pay
     notes: Not yet in the coverage list.
 
-  - variable: statutory_maternity_pay
+  - variable: statutory_maternity_pay_received
     name: Statutory Maternity Pay
     budget: benefit
     kind: programme
     group: statutory_pay
     notes: Not yet in the coverage list.
 
-  - variable: statutory_paternity_pay
+  - variable: statutory_paternity_pay_received
     name: Statutory Paternity Pay
     budget: benefit
     kind: programme
@@ -1342,11 +1416,11 @@ budget_terms:
     notes: Scotland's replacement for Carer's Allowance. Not yet in the coverage list.
 
   - variable: scottish_carer_supplement
-    name: Carer's Allowance Supplement
+    name: Scottish Carer Supplement
     budget: benefit
     kind: programme
     group: carer_benefits
-    notes: Scotland's supplement to Carer's Allowance. Not yet in the coverage list.
+    notes: Weekly supplement to Carer Support Payment from 15 March 2026.
 
   - variable: disability_basic_income
     name: Disability basic income
@@ -1435,8 +1509,8 @@ budget_order:
     - state_pension
     - maternity_allowance
     - statutory_sick_pay
-    - statutory_maternity_pay
-    - statutory_paternity_pay
+    - statutory_maternity_pay_received
+    - statutory_paternity_pay_received
     - ssmg
     - basic_income
     - epg_subsidy
@@ -1478,4 +1552,8 @@ budget_order:
     - education_maintenance_allowance
     - armed_forces_independence_payment
     - northern_ireland_energy_payment
+    - low_earners_pension_payment
+    - ni_pip_supplementary_payment
+    - young_carer_grant
     - northern_ireland_benefit_cap_payment
+    - carers_allowance_supplement

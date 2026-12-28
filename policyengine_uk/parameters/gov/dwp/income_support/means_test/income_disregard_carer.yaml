@@ -1,0 +1,10 @@
+description: Maximum weekly earnings disregarded for carers in the Income Support means test, shared by both partners.
+values:
+  2015-04-01: 20
+metadata:
+  label: Income Support earnings disregard for carers
+  period: week
+  unit: currency-GBP
+  reference:
+    - title: Income Support (General) Regulations 1987, Schedule 8 paragraphs 6A and 6B
+      href: https://www.legislation.gov.uk/uksi/1987/1967/schedule/8/paragraph/6A
