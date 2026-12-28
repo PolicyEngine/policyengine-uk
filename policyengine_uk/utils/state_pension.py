@@ -131,12 +131,13 @@ def record_split_omissions(person, situation, builder, *, extra_names=()):
         builder,
         (FLAT_SHARE, ADDON_WEEKLY_BASE, SEPTEMBER_STATUS, *week_inputs, *extra_names),
     )
-    if "benunit_rent" in builder.input_buffer:
+    family_inputs = ("benunit_rent", "benunit_is_rent_liable")
+    if any(name in builder.input_buffer for name in family_inputs):
         _record_omissions(
             person.simulation.populations["benunit"],
             situation.get("benunits", {}),
             builder,
-            ("benunit_rent",),
+            family_inputs,
         )
 
 
@@ -205,7 +206,8 @@ def _stored_rows(holder, periods, supplied):
     stores = {}
     for when in periods:
         rows = supplied[str(when)]
-        if when.unit == "year":
+        # A reform can make an input permanent. Core then keeps one array.
+        if when.unit in ("year", "eternity"):
             stores[holder._storage_period(when)] = rows
             continue
         # set_input_dispatch_by_period fills only empty years and
@@ -307,6 +309,7 @@ def split_amount_rows(person, name, period, value):
     if value is None:
         return np.zeros(person.count, dtype=bool)
     holder = person.get_holder(name)
+    period = holder._storage_period(period)
     omitted = getattr(holder, "_split_omissions", None)
     if omitted:
         # Use the same store as supplied_input. A cache on the child does

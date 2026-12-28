@@ -1,5 +1,10 @@
 from policyengine_uk.model_api import *
 from policyengine_uk.utils.social_rent import rent_after_size_criteria
+from policyengine_uk.utils.supplied_inputs import is_supplied_input
+from policyengine_uk.variables.household.consumption.rent._site_payment import (
+    declared_not_rent_liable,
+    has_owner_site_payment,
+)
 from policyengine_uk.variables.household.income._householder_rent import (
     only_landlord_rent_remains,
     uc_disallowed_householder_rent,
@@ -63,7 +68,27 @@ class uc_housing_costs_element(Variable):
         "non-dependant deductions. Social rent stays unreduced where the model "
         "leaves out the disabled child addition for DLA or PIP, or the "
         "element or work allowance that an ESA claimant's limited capability "
-        "gives. The Secretary of State "
+        "gives. "
+        "A joint tenant's share "
+        "counts even if they pay nothing towards the rent. A supplied "
+        "benunit_is_rent_liable of false makes the element nil, unless "
+        "is_liable_for_household_rent is also supplied as true for a claimant, "
+        "their partner or a child or qualifying young person they are "
+        "responsible for in a rented home, or another family in the rented "
+        "home is supplied as liable and this one has a share of its rent. An owner with qualifying site or "
+        "mooring payment liability "
+        "(has_qualifying_site_or_mooring_liability) uses "
+        "the existing social rent route, spare bedrooms included, when the "
+        "independently supplied "
+        "qualifying_site_or_mooring_provider_is_social is true; otherwise "
+        "the private capped-rent route applies. In Northern Ireland that "
+        "starts in 2018-19, the first full year after Universal Credit began "
+        "there. The existing council or "
+        "housing association tenure proxy retains priority. The provider "
+        "fact alone does not open the qualifying-payment route or establish "
+        "overall benefit eligibility, and it does not change tenure or "
+        "allocate mixed private and social payments. "
+        "The Secretary of State "
         "excludes payments for specified or temporary accommodation from "
         "rent payments (UC Regs 2013 Sch 1 paras 3(h), 3(i), 3A and 3B; NI: "
         "SR 2016/216 Sch 1 paras 3(e), 3(ea), 4 and 4A), so the element is "
@@ -78,8 +103,10 @@ class uc_housing_costs_element(Variable):
     reference = (
         "https://www.legislation.gov.uk/uksi/2013/376/schedule/4/paragraph/36",
         "https://www.legislation.gov.uk/uksi/2013/376/regulation/25",
+        "https://www.legislation.gov.uk/uksi/2013/376/schedule/2/paragraph/1",
         "https://www.legislation.gov.uk/uksi/2013/376/schedule/2/paragraph/5",
         "https://www.legislation.gov.uk/nisr/2016/216/regulation/26",
+        "https://www.legislation.gov.uk/nisr/2016/216/schedule/2/paragraph/1",
         "https://www.legislation.gov.uk/nisr/2016/216/schedule/2/paragraph/5",
         "https://www.legislation.gov.uk/uksi/2013/376/schedule/1/paragraph/3",
         "https://www.legislation.gov.uk/uksi/2013/376/schedule/1/paragraph/3A",
@@ -87,6 +114,22 @@ class uc_housing_costs_element(Variable):
         "https://www.legislation.gov.uk/nisr/2016/216/schedule/1/paragraph/3",
         "https://www.legislation.gov.uk/nisr/2016/216/schedule/1/paragraph/4",
         "https://www.legislation.gov.uk/nisr/2016/216/schedule/1/paragraph/4A",
+        "https://www.legislation.gov.uk/uksi/2013/376/schedule/1/paragraph/2",
+        "https://www.legislation.gov.uk/nisr/2016/216/schedule/1/paragraph/2",
+        "https://www.legislation.gov.uk/uksi/2013/376/schedule/4/paragraph/2",
+        "https://www.legislation.gov.uk/uksi/2013/376/schedule/4/paragraph/30",
+        "https://www.legislation.gov.uk/uksi/2013/376/schedule/4/paragraph/33",
+        "https://www.legislation.gov.uk/uksi/2013/376/schedule/4/paragraph/34",
+        "https://www.legislation.gov.uk/nisr/2016/216/schedule/4/paragraph/2",
+        "https://www.legislation.gov.uk/nisr/2016/216/schedule/4/paragraph/29",
+        "https://www.legislation.gov.uk/nisr/2016/216/schedule/4/paragraph/32",
+        "https://www.legislation.gov.uk/nisr/2016/216/schedule/4/paragraph/33",
+        "https://www.legislation.gov.uk/uksi/2013/376/schedule/4/paragraph/20",
+        "https://www.legislation.gov.uk/uksi/2013/376/schedule/4/paragraph/22",
+        "https://www.legislation.gov.uk/uksi/2013/376/schedule/4/paragraph/25",
+        "https://www.legislation.gov.uk/nisr/2016/216/schedule/4/paragraph/19",
+        "https://www.legislation.gov.uk/nisr/2016/216/schedule/4/paragraph/21",
+        "https://www.legislation.gov.uk/nisr/2016/216/schedule/4/paragraph/24",
     )
 
     def formula(benunit, period, parameters):
@@ -94,6 +137,16 @@ class uc_housing_costs_element(Variable):
         # whatever the household's tenure (UC Regs 2013 Sch 4 para 20).
         tenure_type = benunit("benunit_tenure_type", period)
         tenure_types = tenure_type.possible_values
+        country = benunit.household("country", period)
+        in_northern_ireland = country == country.possible_values.NORTHERN_IRELAND
+        housing = parameters(period).gov.dwp.universal_credit.elements.housing
+        # Universal Credit began in Northern Ireland on 27 September 2017.
+        site_or_mooring = has_owner_site_payment(benunit, period) & (
+            ~in_northern_ireland | housing.owner_site_payments_in_northern_ireland
+        )
+        social_provider = benunit(
+            "qualifying_site_or_mooring_provider_is_social", period
+        )
         # UC Sch 2 para 5 can also bar lodging because of a child's
         # relationship to a non-parent. Only the joint tenancy remains for UC,
         # even if HB still recognises the private agreement.
@@ -110,16 +163,27 @@ class uc_housing_costs_element(Variable):
         # set independently of the weekly Housing Benefit one.
         rent_cap = benunit("uc_LHA_cap", period)
         capped_rent_amount = min_(rent_cap, rent)
+        # Part 5 covers every rent payment to a provider of social housing
+        # (Sch 4 para 30), an owner's site or mooring payment included.
+        social_payment = social_rent | (site_or_mooring & social_provider)
         social_amount = rent_after_size_criteria(
-            benunit, period, parameters, rent, social_rent, uc=True
+            benunit, period, parameters, rent, social_payment, uc=True
         )
         social_amount = where(
             _disability_amount_missing(benunit, period), rent, social_amount
         )
+        # Qualifying site and mooring payments are rent payments even where
+        # the family owns its home (Sch 1 para 2(c)-(d); NI: the same).
+        # Their provider is established separately under Sch 4 para 2:
+        # social payments use Part 5 (GB para 30; NI para 29), with its
+        # reduction for spare bedrooms (GB para 36), while private
+        # payments keep the LHA cap (GB paras 20, 22, 25; NI 19, 21, 24).
+        # Keep the existing social-tenure proxy first; the provider fact
+        # alone cannot admit an otherwise non-qualifying owner payment.
         max_housing_costs = select(
             [
-                social_rent,
-                tenure_type == tenure_types.RENT_PRIVATELY,
+                social_payment,
+                (tenure_type == tenure_types.RENT_PRIVATELY) | site_or_mooring,
             ],
             [social_amount, capped_rent_amount],
             default=0,
@@ -129,9 +193,31 @@ class uc_housing_costs_element(Variable):
         # payments (Sch 1 para 3(h) and (i); NI: SR 2016/216 Sch 1 para 3(e)
         # and (ea)), so they bring no housing costs element.
         excluded = benunit("in_specified_or_temporary_accommodation", period)
+        # By default benunit_is_rent_liable only says whether the family has a
+        # rent amount. A joint tenant who pays nothing has none, but still
+        # owes a share of the bill (Sch 4 paras 24(4) and 35(4)), which
+        # uc_eligible_rent includes. So only a supplied false denies the
+        # element (reg 25).
+        declared_not_liable = declared_not_rent_liable(benunit, period)
+        # A supplied tenancy still counts in a rented home, as in
+        # housing_benefit_eligible. For Universal Credit, the claimant is also
+        # treated as liable where their child or qualifying young person is
+        # (Sch 2 para 1(1)(a); NI: the same).
+        person = benunit.members
+        personal_liability = person("is_liable_for_household_rent", period)
+        personal_declared = is_supplied_input(
+            person, "is_liable_for_household_rent", period, personal_liability
+        )
+        listed = person("is_uc_assessed_claimant", period) | person(
+            "is_child_or_qualifying_young_person_for_universal_credit", period
+        )
+        renting = social_rent | (tenure_type == tenure_types.RENT_PRIVATELY)
+        personal_tenancy = (
+            renting & personal_declared & benunit.any(listed & personal_liability)
+        )
+        denied = declared_not_liable & ~personal_tenancy
         element = max_(max_housing_costs - non_dependent_deductions, 0)
         flagged = benunit("uc_young_adult_housing_costs_excluded", period)
-        person = benunit.members
         claimant = person("is_uc_single_or_joint_claimant", period)
         age = person("age", period)
         responsible = benunit(
@@ -144,13 +230,12 @@ class uc_housing_costs_element(Variable):
             & benunit.any(claimant & (age >= 18) & (age < 22))
             & ~responsible
         )
-        p = parameters(
-            period
-        ).gov.dwp.universal_credit.elements.housing.young_adult_exclusion
-        country = benunit.household("country", period)
+        p = housing.young_adult_exclusion
         share = where(
-            country == country.possible_values.NORTHERN_IRELAND,
+            in_northern_ireland,
             p.northern_ireland,
             p.great_britain,
         )
-        return where(excluded, 0, where(affected, element * (1 - share), element))
+        return where(
+            excluded | denied, 0, where(affected, element * (1 - share), element)
+        )
