@@ -16,7 +16,8 @@ class childcare_grant_household_income(Variable):
         "estimate with the student's own pay. The grandparents' income is left "
         "out for a student whose only child lives with them in the "
         "grandparents' family and has no income, if the child's other parent "
-        "doesn't live there."
+        "doesn't live there and nobody else there is young enough to be the "
+        "student's child."
     )
     definition_period = YEAR
     unit = GBP
