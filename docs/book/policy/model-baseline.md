@@ -12,6 +12,10 @@ Budget 2025 keeps the income tax personal allowance and basic rate limit, and th
 
 From 2031-32 the model indexes these thresholds by September CPI, in [`create_threshold_indexation.py`](https://github.com/PolicyEngine/policyengine-uk/blob/main/policyengine_uk/parameters/gov/hmrc/create_threshold_indexation.py). The personal allowance and basic rate limit follow Income Tax Act 2007 ss.57 and 21 year by year: each rises by the CPI increase to the previous September, with the allowance's increase rounded up to a multiple of £10 and the limit rounded up to a multiple of £100. The government says the National Insurance thresholds will also be uprated by September CPI after 2030-31 (Explanatory Memorandum to SI 2026/231, para 5.1), and it has kept them aligned with income tax through the freeze (HMRC's Budget 2025 policy paper on the threshold freeze; Explanatory Memorandum to SI 2026/231, paras 5.14 and 5.15). The model assumes the alignment continues, round-ups included: the primary threshold and lower profits limit equal the personal allowance, and the upper earnings and profits limits equal the higher rate threshold (the personal allowance plus the basic rate limit). It also assumes the secondary threshold rises by September CPI, unrounded; the Autumn Budget 2024 policy paper says only that it will be increased in line with CPI. None of these National Insurance rules after 2030-31 is law.
 
+### Business Asset Disposal Relief lifetime limit (Budget 2026)
+
+Budget 2026 cuts the [lifetime limit](https://github.com/PolicyEngine/policyengine-uk/blob/main/policyengine_uk/parameters/gov/hmrc/cgt/badr/lifetime_limit.yaml) for Business Asset Disposal Relief from £1 million to £500,000 for disposals from 6 April 2027. The model applies it from 2027-28, before the Finance Bill 2026 is enacted. The founders' relief announced with it is not modelled.
+
 ## 2025 reforms
 
 ### Autumn Budget 2024
@@ -80,7 +84,7 @@ The government reduced the [Universal Credit taper rate from 63% to 55%](https:/
 
 ### End of COVID-19 support
 
-The government ended the [Universal Credit £20 weekly uplift](https://github.com/PolicyEngine/policyengine-uk/blob/2da212abcf2086337fc088a4a1236f4ae7b6af63/policyengine_uk/parameters/gov/dwp/universal_credit/standard_allowance/amount.yaml) in October 2021. The model reads the standard allowance at 30 April, so 2021-22 keeps the uplift for the whole year.
+The government ended the [Universal Credit £20 weekly uplift](https://github.com/PolicyEngine/policyengine-uk/blob/2da212abcf2086337fc088a4a1236f4ae7b6af63/policyengine_uk/parameters/gov/dwp/universal_credit/standard_allowance/amount.yaml) in October 2021. The 2021-22 standard allowance adds the uplift, £86.67 a month, for the six assessment periods that end before 6 October 2021 (`standard_allowance/temporary_increase`).
 
 ### Stamp duty holiday extension
 

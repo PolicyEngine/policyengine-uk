@@ -1,0 +1,85 @@
+description: >-
+  Monthly Universal Credit work allowances before 11 April 2016, when they
+  depended on whether the claim was single or joint and everyone had one. A
+  family in more than one group has the highest amount that applies.
+metadata:
+  label: Universal Credit work allowances before April 2016
+  period: month
+  unit: currency-GBP
+  propagate_metadata_to_children: true
+  reference:
+    - title: The Universal Credit Regulations 2013 reg. 22, as in force on 15 April 2015
+      href: https://www.legislation.gov.uk/uksi/2013/376/regulation/22/2015-04-15
+    - title: The Universal Credit (Work Allowance) Amendment Regulations 2015 (SI 2015/1649), which replaced the table
+      href: https://www.legislation.gov.uk/uksi/2015/1649/made
+in_effect:
+  description: Whether Universal Credit uses the work allowances that depended on single or joint claims.
+  metadata:
+    label: Universal Credit work allowances before April 2016 in effect
+    unit: bool
+    period: year
+  values:
+    2015-04-06: true
+    2016-04-11: false
+without_housing:
+  single_without_children:
+    description: Universal Credit provides this monthly work allowance to a single claimant with no child or qualifying young person, before 11 April 2016, where the award has no housing costs element (the higher work allowance).
+    metadata:
+      label: Universal Credit work allowance before April 2016, single, no child, without housing
+    values:
+      2015-04-06: 111
+  single_with_children:
+    description: Universal Credit provides this monthly work allowance to a single claimant responsible for a child or qualifying young person, before 11 April 2016, where the award has no housing costs element (the higher work allowance).
+    metadata:
+      label: Universal Credit work allowance before April 2016, single, with a child, without housing
+    values:
+      2015-04-06: 734
+  couple_without_children:
+    description: Universal Credit provides this monthly work allowance to joint claimants with no child or qualifying young person, before 11 April 2016, where the award has no housing costs element (the higher work allowance).
+    metadata:
+      label: Universal Credit work allowance before April 2016, couple, no child, without housing
+    values:
+      2015-04-06: 111
+  couple_with_children:
+    description: Universal Credit provides this monthly work allowance to joint claimants responsible for a child or qualifying young person, before 11 April 2016, where the award has no housing costs element (the higher work allowance).
+    metadata:
+      label: Universal Credit work allowance before April 2016, couple, with a child, without housing
+    values:
+      2015-04-06: 536
+  limited_capability_for_work:
+    description: Universal Credit provides this monthly work allowance to a claimant, or either joint claimant, with limited capability for work, before 11 April 2016, where the award has no housing costs element (the higher work allowance).
+    metadata:
+      label: Universal Credit work allowance before April 2016, limited capability for work, without housing
+    values:
+      2015-04-06: 647
+with_housing:
+  single_without_children:
+    description: Universal Credit provides this monthly work allowance to a single claimant with no child or qualifying young person, before 11 April 2016, where the award has a housing costs element (the lower work allowance).
+    metadata:
+      label: Universal Credit work allowance before April 2016, single, no child, with housing
+    values:
+      2015-04-06: 111
+  single_with_children:
+    description: Universal Credit provides this monthly work allowance to a single claimant responsible for a child or qualifying young person, before 11 April 2016, where the award has a housing costs element (the lower work allowance).
+    metadata:
+      label: Universal Credit work allowance before April 2016, single, with a child, with housing
+    values:
+      2015-04-06: 263
+  couple_without_children:
+    description: Universal Credit provides this monthly work allowance to joint claimants with no child or qualifying young person, before 11 April 2016, where the award has a housing costs element (the lower work allowance).
+    metadata:
+      label: Universal Credit work allowance before April 2016, couple, no child, with housing
+    values:
+      2015-04-06: 111
+  couple_with_children:
+    description: Universal Credit provides this monthly work allowance to joint claimants responsible for a child or qualifying young person, before 11 April 2016, where the award has a housing costs element (the lower work allowance).
+    metadata:
+      label: Universal Credit work allowance before April 2016, couple, with a child, with housing
+    values:
+      2015-04-06: 222
+  limited_capability_for_work:
+    description: Universal Credit provides this monthly work allowance to a claimant, or either joint claimant, with limited capability for work, before 11 April 2016, where the award has a housing costs element (the lower work allowance).
+    metadata:
+      label: Universal Credit work allowance before April 2016, limited capability for work, with housing
+    values:
+      2015-04-06: 192

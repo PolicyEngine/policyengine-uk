@@ -1,4 +1,15 @@
 description: Student Finance England household income parameters for full-time maintenance loan assessment in England.
+dependent_child_deduction:
+  description: Student Finance England deducts this amount from household income for each other dependent child.
+  metadata:
+    unit: currency-GBP
+    period: year
+    label: Maintenance loan deduction per other dependent child
+    reference:
+      - title: Education (Student Support) Regulations 2011, Schedule 4 paragraph 3(3)
+        href: https://www.legislation.gov.uk/uksi/2011/1986/schedule/4/paragraph/3
+  values:
+    2016-01-01: 1_130
 threshold:
   description: Household income up to this amount receives the full-rate maintenance loan.
   metadata:
@@ -6,11 +17,24 @@ threshold:
     period: year
     label: Maintenance loan full-rate income threshold
     reference:
+      - title: Education (Student Support) Regulations 2011, regulation 80B, 2016/17
+        href: https://www.legislation.gov.uk/uksi/2011/1986/regulation/80B/2016-08-01
+      - title: Education (Student Support) Regulations 2011, regulation 80B, 2026/27
+        href: https://www.legislation.gov.uk/uksi/2011/1986/regulation/80B/2026-08-01
       - title: "Student finance: how you're assessed and paid 2025 to 2026"
         href: https://www.gov.uk/government/publications/student-finance-how-youre-assessed-and-paid/student-finance-how-youre-assessed-and-paid-2025-to-2026
       - title: "Student finance: how you're assessed and paid 2026 to 2027"
         href: https://www.gov.uk/government/publications/student-finance-how-youre-assessed-and-paid/student-finance-how-youre-assessed-and-paid-2026-to-2027
   values:
+    2016-01-01: 25_000
+    2017-01-01: 25_000
+    2018-01-01: 25_000
+    2019-01-01: 25_000
+    2020-01-01: 25_000
+    2021-01-01: 25_000
+    2022-01-01: 25_000
+    2023-01-01: 25_000
+    2024-01-01: 25_000
     2025-01-01: 25_000
     2026-01-01: 25_000
 higher_threshold:
@@ -20,10 +44,23 @@ higher_threshold:
     period: year
     label: Maintenance loan higher taper threshold
     reference:
+      - title: Education (Student Support) Regulations 2011, regulation 80B, 2016/17
+        href: https://www.legislation.gov.uk/uksi/2011/1986/regulation/80B/2016-08-01
+      - title: Education (Student Support) Regulations 2011, regulation 80B, 2026/27
+        href: https://www.legislation.gov.uk/uksi/2011/1986/regulation/80B/2026-08-01
       - title: "Student finance: how you're assessed and paid 2025 to 2026"
         href: https://www.gov.uk/government/publications/student-finance-how-youre-assessed-and-paid/student-finance-how-youre-assessed-and-paid-2025-to-2026
       - title: "Student finance: how you're assessed and paid 2026 to 2027"
         href: https://www.gov.uk/government/publications/student-finance-how-youre-assessed-and-paid/student-finance-how-youre-assessed-and-paid-2026-to-2027
   values:
+    2016-01-01: 42_875
+    2017-01-01: 42_875
+    2018-01-01: 42_875
+    2019-01-01: 42_875
+    2020-01-01: 42_875
+    2021-01-01: 42_875
+    2022-01-01: 42_875
+    2023-01-01: 42_875
+    2024-01-01: 42_875
     2025-01-01: 42_875
     2026-01-01: 42_875
