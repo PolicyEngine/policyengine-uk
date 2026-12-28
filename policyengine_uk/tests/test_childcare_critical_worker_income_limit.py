@@ -311,3 +311,9 @@ def test_foster_and_own_child_share_the_critical_worker_limit():
         ]
     )
     assert total(HOURS) == pytest.approx([2 * hours for _, _, hours in cases], abs=0.01)
+
+
+def test_supplied_child_share_scales_the_three_periods():
+    kid = child(tax_free_childcare_child_share_of_year=0.5)
+    total = simulate([[[adult(110_000, 15_000), kid]]])
+    assert total(TOP_UP) == pytest.approx([THREE_PERIODS / 2], abs=0.01)

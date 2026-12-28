@@ -3,10 +3,7 @@
 claim (tax_free_childcare_without_universal_credit)."""
 
 from policyengine_uk.model_api import *
-from policyengine_uk.utils.dates import birth_day
-from policyengine_uk.variables.gov.hmrc.tax_free_childcare.conditions.tax_free_childcare_child_share_of_year import (
-    _last_qualifying_day,
-)
+from policyengine_uk.utils.supplied_inputs import is_supplied_input
 
 # The entries of gov.hmrc.tax_free_childcare.disqualifying_benefits that
 # are Universal Credit. A family can drop these by not claiming; the tax
@@ -100,7 +97,12 @@ def tax_free_childcare_top_up(person, period, parameters, eligible_periods):
     # SI 2015/522 reg 12(3) counts through the following day for the
     # maximum. Only spending through the last qualifying day is eligible.
     # https://www.legislation.gov.uk/uksi/2015/522/regulation/12
-    if period.start.year == 2020:
+    if period.start.year == 2020 and not is_supplied_input(
+        person,
+        "tax_free_childcare_child_share_of_year",
+        period,
+        person("tax_free_childcare_child_share_of_year", period),
+    ):
         parents = person("is_claimant_or_partner", period)
         needs_exception = person.benunit.any(
             parents
@@ -113,13 +115,14 @@ def tax_free_childcare_top_up(person, period, parameters, eligible_periods):
             & (share_of_year < 1)
         )
         if partial.any():
-            age = tax_free_childcare.age
-            last = _last_qualifying_day(
-                birth_day(person, period),
-                where(qualifies_for_higher_amount, age.disability, age.standard),
-            )
+            # By 2020 the scheme was open from 6 April. The calculated
+            # share counts days from then through the last qualifying day.
+            year_start = np.datetime64("2020-04-06")
             start = np.datetime64("2020-07-21")
-            days = (last - start).astype(np.int64) + 1
+            year_days = (np.datetime64("2021-04-06") - year_start).astype(np.int64)
+            days = np.rint(share_of_year * year_days) - (start - year_start).astype(
+                np.int64
+            )
             quarter = (np.datetime64("2020-10-21") - start).astype(np.int64)
             annual_days = quarter * tax_free_childcare.declaration_periods_per_year
             eligible_fraction = where(
