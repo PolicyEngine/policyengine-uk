@@ -171,7 +171,7 @@ waste_carrier_upper_tier_renewal:
       unit: currency-GBP
       label: "NI upper tier waste carrier registration, renewal"
 weee_member_small_producer:
-  description: "The £30 a year an electrical waste (WEEE) producer compliance scheme approved in Northern Ireland pays for each small producer member, since 25 July 2014. GOV.UK gave the same sum on 16 September 2025. Carried forward, not a forecast."
+  description: "The £30 a year an electrical waste (WEEE) producer compliance scheme approved in Northern Ireland pays for each small producer member, since 25 July 2014. GOV.UK gave the same sum on 16 September 2025. Count only members whose registered office is in Scotland, Wales or Northern Ireland; members with an office in England or overseas pay the Environment Agency rates (the environment_agency weee_member rows). Carried forward, not a forecast."
   metadata:
     label: "NI WEEE scheme charge per small producer member"
     fee:
@@ -181,7 +181,7 @@ weee_member_small_producer:
       nations: [NORTHERN_IRELAND]
       units:
         input:
-          label: "Small producer members of the firm's WEEE scheme approved in Northern Ireland"
+          label: "Small producer members of the firm's WEEE scheme approved in Northern Ireland (registered office in Scotland, Wales or Northern Ireland)"
           unit: member
   in_force:
     description: "Whether the model has a verified amount for this charge in the model year."
@@ -216,7 +216,7 @@ weee_member_small_producer:
         - title: "GOV.UK, WEEE: apply for approval as a producer compliance scheme (annual charges for schemes approved by DAERA)"
           href: https://www.gov.uk/guidance/weee-producer-compliance-scheme-apply-for-approval
 weee_member_non_vat:
-  description: "The £30 a year an electrical waste (WEEE) producer compliance scheme approved in Northern Ireland pays for each non-VAT-registered member, since 25 July 2014. GOV.UK gave the same sum on 16 September 2025. Carried forward, not a forecast."
+  description: "The £30 a year an electrical waste (WEEE) producer compliance scheme approved in Northern Ireland pays for each non-VAT-registered member, since 25 July 2014. GOV.UK gave the same sum on 16 September 2025. Count only members whose registered office is in Scotland, Wales or Northern Ireland; members with an office in England or overseas pay the Environment Agency rates (the environment_agency weee_member rows). Carried forward, not a forecast."
   metadata:
     label: "NI WEEE scheme charge per non-VAT-registered member"
     fee:
@@ -226,7 +226,7 @@ weee_member_non_vat:
       nations: [NORTHERN_IRELAND]
       units:
         input:
-          label: "Members of the firm's WEEE scheme approved in Northern Ireland that are not VAT-registered"
+          label: "Members of the firm's WEEE scheme approved in Northern Ireland (registered office in Scotland, Wales or Northern Ireland) that are not VAT-registered"
           unit: member
   in_force:
     description: "Whether the model has a verified amount for this charge in the model year."
@@ -261,7 +261,7 @@ weee_member_non_vat:
         - title: "GOV.UK, WEEE: apply for approval as a producer compliance scheme (annual charges for schemes approved by DAERA)"
           href: https://www.gov.uk/guidance/weee-producer-compliance-scheme-apply-for-approval
 weee_member_turnover_up_to_1m:
-  description: "The £210 a year an electrical waste (WEEE) producer compliance scheme approved in Northern Ireland pays for each VAT-registered member with turnover of £1 million or less, since 25 July 2014. GOV.UK gave the same sum on 16 September 2025. Carried forward, not a forecast."
+  description: "The £210 a year an electrical waste (WEEE) producer compliance scheme approved in Northern Ireland pays for each VAT-registered member with turnover of £1 million or less, since 25 July 2014. GOV.UK gave the same sum on 16 September 2025. Count only members whose registered office is in Scotland, Wales or Northern Ireland; members with an office in England or overseas pay the Environment Agency rates (the environment_agency weee_member rows). Carried forward, not a forecast."
   metadata:
     label: "NI WEEE scheme charge per VAT-registered member with turnover of £1 million or less"
     fee:
@@ -271,7 +271,7 @@ weee_member_turnover_up_to_1m:
       nations: [NORTHERN_IRELAND]
       units:
         input:
-          label: "VAT-registered members, turnover £1 million or less, of the firm's WEEE scheme approved in Northern Ireland"
+          label: "VAT-registered members, turnover £1 million or less, of the firm's WEEE scheme approved in Northern Ireland (registered office in Scotland, Wales or Northern Ireland)"
           unit: member
   in_force:
     description: "Whether the model has a verified amount for this charge in the model year."
@@ -306,7 +306,7 @@ weee_member_turnover_up_to_1m:
         - title: "GOV.UK, WEEE: apply for approval as a producer compliance scheme (annual charges for schemes approved by DAERA)"
           href: https://www.gov.uk/guidance/weee-producer-compliance-scheme-apply-for-approval
 weee_member_turnover_over_1m:
-  description: "The £445 a year an electrical waste (WEEE) producer compliance scheme approved in Northern Ireland pays for each member with turnover over £1 million, since 25 July 2014. GOV.UK gave the same sum on 16 September 2025. Carried forward, not a forecast."
+  description: "The £445 a year an electrical waste (WEEE) producer compliance scheme approved in Northern Ireland pays for each member with turnover over £1 million, since 25 July 2014. GOV.UK gave the same sum on 16 September 2025. Count only members whose registered office is in Scotland, Wales or Northern Ireland; members with an office in England or overseas pay the Environment Agency rates (the environment_agency weee_member rows). Carried forward, not a forecast."
   metadata:
     label: "NI WEEE scheme charge per member with turnover over £1 million"
     fee:
@@ -316,7 +316,7 @@ weee_member_turnover_over_1m:
       nations: [NORTHERN_IRELAND]
       units:
         input:
-          label: "Members with turnover over £1 million of the firm's WEEE scheme approved in Northern Ireland"
+          label: "Members with turnover over £1 million of the firm's WEEE scheme approved in Northern Ireland (registered office in Scotland, Wales or Northern Ireland)"
           unit: member
   in_force:
     description: "Whether the model has a verified amount for this charge in the model year."

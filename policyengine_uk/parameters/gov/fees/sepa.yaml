@@ -2371,7 +2371,7 @@ reservoir_non_compliance_other:
       unit: currency-GBP
       label: "Reservoir non-compliance penalty, other reservoir"
 waste_carrier_registration:
-  description: "SEPA waste carrier, broker or dealer registration: £304.10 for each new registration (charge band 5), for transporting other people's waste or acting as a waste broker or dealer in Scotland. Read on SEPA's pages on 28 December 2026. The pages give no start date, so the row starts on the day they were read, which is not a legal date. Carried forward, not a forecast. Carrying only the firm's own waste is not this activity."
+  description: "SEPA waste carrier, broker or dealer registration: £304.10 for each new registration (charge band 5), for transporting other people's waste or acting as a waste broker or dealer in Scotland. Read on SEPA's pages on 28 December 2026. SEPA's 2026-27 charges, from 1 April 2026. Carried forward, not a forecast. Carrying only the firm's own waste is not this activity."
   metadata:
     label: "SEPA waste carrier, broker or dealer registration"
     fee:
@@ -2387,11 +2387,13 @@ waste_carrier_registration:
     description: "Whether the model has a verified amount for this charge in the model year."
     values:
       2000-01-01: false
-      2026-12-28: true
+      2026-04-01: true
     metadata:
       unit: bool
       label: "SEPA waste carrier, broker or dealer registration in force"
       reference:
+        - title: "SEPA, Charging schemes (fees for 1 April 2026 to 31 March 2027)"
+          href: https://www.sepa.org.uk/regulation/charging-information/sepa-charging-schemes/
         - title: "SEPA, Transporting waste (EASR-SC-035)"
           href: https://www.sepa.org.uk/regulation/authorisations-and-compliance/easr-authorisations/waste-activities/transporting-waste/transporting-waste-easr-sc-035/
         - title: "SEPA, Acting as a broker or dealer of waste (EASR-SC-036)"
@@ -2399,10 +2401,12 @@ waste_carrier_registration:
   amount:
     description: "SEPA waste carrier, broker or dealer registration."
     values:
-      2026-12-28:
+      2026-04-01:
         value: 304.1
         metadata:
           reference:
+            - title: "SEPA, Charging schemes (fees for 1 April 2026 to 31 March 2027)"
+              href: https://www.sepa.org.uk/regulation/charging-information/sepa-charging-schemes/
             - title: "SEPA, Transporting waste (EASR-SC-035)"
               href: https://www.sepa.org.uk/regulation/authorisations-and-compliance/easr-authorisations/waste-activities/transporting-waste/transporting-waste-easr-sc-035/
             - title: "SEPA, Acting as a broker or dealer of waste (EASR-SC-036)"
@@ -2411,12 +2415,14 @@ waste_carrier_registration:
       unit: currency-GBP
       label: "SEPA waste carrier, broker or dealer registration"
       reference:
+        - title: "SEPA, Charging schemes (fees for 1 April 2026 to 31 March 2027)"
+          href: https://www.sepa.org.uk/regulation/charging-information/sepa-charging-schemes/
         - title: "SEPA, Transporting waste (EASR-SC-035)"
           href: https://www.sepa.org.uk/regulation/authorisations-and-compliance/easr-authorisations/waste-activities/transporting-waste/transporting-waste-easr-sc-035/
         - title: "SEPA, Acting as a broker or dealer of waste (EASR-SC-036)"
           href: https://www.sepa.org.uk/regulation/authorisations/easr-authorisations/waste-activities/acting-as-a-broker-or-dealer-of-waste-easr-sc-036/
 waste_carrier_renewal:
-  description: "SEPA waste carrier, broker or dealer renewal: £198.55 for each renewal, due every three years (charge band 3), for transporting other people's waste or acting as a waste broker or dealer in Scotland. Read on SEPA's pages on 28 December 2026. The pages give no start date, so the row starts on the day they were read, which is not a legal date. Carried forward, not a forecast. Carrying only the firm's own waste is not this activity."
+  description: "SEPA waste carrier, broker or dealer renewal: £198.55 for each renewal, due every three years (charge band 3), for transporting other people's waste or acting as a waste broker or dealer in Scotland. Read on SEPA's pages on 28 December 2026. SEPA's 2026-27 charges, from 1 April 2026. Carried forward, not a forecast. Carrying only the firm's own waste is not this activity."
   metadata:
     label: "SEPA waste carrier, broker or dealer renewal"
     fee:
@@ -2432,11 +2438,13 @@ waste_carrier_renewal:
     description: "Whether the model has a verified amount for this charge in the model year."
     values:
       2000-01-01: false
-      2026-12-28: true
+      2026-04-01: true
     metadata:
       unit: bool
       label: "SEPA waste carrier, broker or dealer renewal in force"
       reference:
+        - title: "SEPA, Charging schemes (fees for 1 April 2026 to 31 March 2027)"
+          href: https://www.sepa.org.uk/regulation/charging-information/sepa-charging-schemes/
         - title: "SEPA, Transporting waste (EASR-SC-035)"
           href: https://www.sepa.org.uk/regulation/authorisations-and-compliance/easr-authorisations/waste-activities/transporting-waste/transporting-waste-easr-sc-035/
         - title: "SEPA, Acting as a broker or dealer of waste (EASR-SC-036)"
@@ -2444,10 +2452,12 @@ waste_carrier_renewal:
   amount:
     description: "SEPA waste carrier, broker or dealer renewal."
     values:
-      2026-12-28:
+      2026-04-01:
         value: 198.55
         metadata:
           reference:
+            - title: "SEPA, Charging schemes (fees for 1 April 2026 to 31 March 2027)"
+              href: https://www.sepa.org.uk/regulation/charging-information/sepa-charging-schemes/
             - title: "SEPA, Transporting waste (EASR-SC-035)"
               href: https://www.sepa.org.uk/regulation/authorisations-and-compliance/easr-authorisations/waste-activities/transporting-waste/transporting-waste-easr-sc-035/
             - title: "SEPA, Acting as a broker or dealer of waste (EASR-SC-036)"
@@ -2456,6 +2466,8 @@ waste_carrier_renewal:
       unit: currency-GBP
       label: "SEPA waste carrier, broker or dealer renewal"
       reference:
+        - title: "SEPA, Charging schemes (fees for 1 April 2026 to 31 March 2027)"
+          href: https://www.sepa.org.uk/regulation/charging-information/sepa-charging-schemes/
         - title: "SEPA, Transporting waste (EASR-SC-035)"
           href: https://www.sepa.org.uk/regulation/authorisations-and-compliance/easr-authorisations/waste-activities/transporting-waste/transporting-waste-easr-sc-035/
         - title: "SEPA, Acting as a broker or dealer of waste (EASR-SC-036)"

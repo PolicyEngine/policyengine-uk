@@ -291,7 +291,7 @@ def _components(system, name, seen):
 def test_no_aggregate_adds_a_supplier_obligation():
     system = CountryTaxBenefitSystem()
     memos = {name for name in system.variables if name.startswith(MEMO_PREFIX)}
-    assert len(memos) == 5
+    assert len(memos) == 6
     for name in system.variables:
         reached = _components(system, name, set())
         assert not reached & memos, name

@@ -906,8 +906,8 @@
   output:
     firm_fee__sepa__reservoir_non_compliance_other: [0]
 
-- name: sepa.waste_carrier_registration, 3 units in 2027, the first model year.
-  period: 2027
+- name: sepa.waste_carrier_registration, 3 units in 2026, the first model year.
+  period: 2026
   absolute_error_margin: 0.01
   input:
     firm_region: [SCOTLAND]
@@ -926,8 +926,8 @@
     # 3 x 304.1 = 912.3.
     firm_fee__sepa__waste_carrier_registration: [912.3]
 
-- name: sepa.waste_carrier_registration, nothing in 2026, before the amount was verified.
-  period: 2026
+- name: sepa.waste_carrier_registration, nothing in 2025, before the amount was verified.
+  period: 2025
   absolute_error_margin: 0.01
   input:
     firm_region: [SCOTLAND]
@@ -952,8 +952,8 @@
   output:
     firm_fee__sepa__waste_carrier_registration: [0]
 
-- name: sepa.waste_carrier_renewal, 3 units in 2027, the first model year.
-  period: 2027
+- name: sepa.waste_carrier_renewal, 3 units in 2026, the first model year.
+  period: 2026
   absolute_error_margin: 0.01
   input:
     firm_region: [SCOTLAND]
@@ -972,8 +972,8 @@
     # 3 x 198.55 = 595.65.
     firm_fee__sepa__waste_carrier_renewal: [595.65]
 
-- name: sepa.waste_carrier_renewal, nothing in 2026, before the amount was verified.
-  period: 2026
+- name: sepa.waste_carrier_renewal, nothing in 2025, before the amount was verified.
+  period: 2025
   absolute_error_margin: 0.01
   input:
     firm_region: [SCOTLAND]

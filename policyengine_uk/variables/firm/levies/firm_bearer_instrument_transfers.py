@@ -13,7 +13,10 @@ class firm_bearer_instrument_transfers(Variable):
         "with any broker or agent (para 23(4)); enter only transfers on which "
         "this firm bears the duty. Leave out what the Schedule exempts, such "
         "as non-sterling loans and stock, and stock exempt from duty on "
-        "transfer (paras 12A to 17). Do not enter the same transfer in "
+        "transfer (paras 12A to 17). Leave out transfers of an instrument "
+        "issued before 1 January 2024 in the UK, or outside the UK by or for "
+        "a UK company, if duty was chargeable when it was issued (Finance Act "
+        "2024 Sch 11 para 28). Do not enter the same transfer in "
         "firm_chargeable_share_purchases. Negative values count as 0. "
         "Defaults to 0."
     )
@@ -24,4 +27,5 @@ class firm_bearer_instrument_transfers(Variable):
         "https://www.legislation.gov.uk/ukpga/1999/16/schedule/15/paragraph/2",
         "https://www.legislation.gov.uk/ukpga/1999/16/schedule/15/paragraph/17",
         "https://www.legislation.gov.uk/ukpga/1999/16/schedule/15/paragraph/23",
+        "https://www.legislation.gov.uk/ukpga/2024/3/schedule/11/paragraph/28",
     )

@@ -7,8 +7,8 @@ class firm_supplier_obligation_warm_home_discount(Variable):
     label = "Warm Home Discount cost met by the firm as a licensed supplier (memo)"
     documentation = (
         "Amount supplied, not a computed rule: what the Warm Home Discount "
-        "cost the firm in the year as a licensed electricity supplier in "
-        "Great Britain. It is the rebates it gave its customers (£150 each, "
+        "cost the firm in the year as a scheme electricity supplier, or a gas "
+        "supplier connected to one, in Great Britain. It is the rebates it gave its customers (£150 each, "
         "on the notices the Secretary of State gives it) plus its spending on "
         "the scheme's other support for customers, after payments to or from "
         "other suppliers under the scheme's reconciliation. Memo only: "
