@@ -24,7 +24,7 @@ class firm_tax(Variable):
         "excise duty on heavy goods vehicles and on cars as supplied by the "
         "firm, the heavy goods vehicle road user levy, stamp taxes on shares (the 0.5% charge "
         "on purchases and the 1.5% charge on transfers into depositary receipt "
-        "and clearance services), the annual tax on enveloped dwellings, air "
+        "and clearance services), stamp duty on bearer instruments, the annual tax on enveloped dwellings, air "
         "passenger duty and, from 2027-28, Scottish air departure tax, "
         "diverted profits tax and, from 2026-27, the corporation tax charge on "
         "unassessed transfer pricing profits that replaces it, the carbon "
@@ -110,6 +110,7 @@ class firm_tax(Variable):
         "firm_gambling_duty",
         "firm_annual_tax_on_enveloped_dwellings",
         "firm_stamp_tax_on_shares_higher_rate",
+        "firm_stamp_duty_on_bearer_instruments",
         "firm_vaping_products_duty",
         "firm_economic_crime_levy",
         "firm_gambling_levy",

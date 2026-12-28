@@ -1,0 +1,16 @@
+description: HM Revenue and Customs charges stamp duty at this share of the market value of stock transferred by a bearer instrument.
+# Finance Act 1999 s.113(4): Schedule 15 applies to bearer instruments issued
+# on or after 1 October 1999. Unchanged since, so carried forward, not a
+# forecast. The separate charge on the issue of an instrument was repealed by
+# Finance Act 2024 Sch 11.
+values:
+  1999-10-01: 0.015
+metadata:
+  unit: /1
+  period: year
+  label: Stamp duty rate on bearer instruments
+  reference:
+    - title: Finance Act 1999, Schedule 15 paragraph 4
+      href: https://www.legislation.gov.uk/ukpga/1999/16/schedule/15/paragraph/4
+    - title: Finance Act 1999, section 113
+      href: https://www.legislation.gov.uk/ukpga/1999/16/section/113

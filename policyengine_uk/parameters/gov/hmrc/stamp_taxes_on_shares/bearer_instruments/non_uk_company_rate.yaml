@@ -1,0 +1,16 @@
+description: HM Revenue and Customs charges stamp duty at this lower share of market value on a deposit certificate for the stock of a single non-UK company, or a bearer instrument by usage that a non-UK company issued.
+# Finance Act 1999 s.113(4): Schedule 15 applies to bearer instruments issued
+# on or after 1 October 1999. Unchanged since, so carried forward, not a
+# forecast. The separate charge on the issue of an instrument was repealed by
+# Finance Act 2024 Sch 11.
+values:
+  1999-10-01: 0.002
+metadata:
+  unit: /1
+  period: year
+  label: Stamp duty rate on certain bearer instruments of non-UK companies
+  reference:
+    - title: Finance Act 1999, Schedule 15 paragraph 5
+      href: https://www.legislation.gov.uk/ukpga/1999/16/schedule/15/paragraph/5
+    - title: Finance Act 1999, section 113
+      href: https://www.legislation.gov.uk/ukpga/1999/16/section/113

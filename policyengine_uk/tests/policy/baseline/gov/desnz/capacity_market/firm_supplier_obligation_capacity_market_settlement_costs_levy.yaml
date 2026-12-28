@@ -1,0 +1,90 @@
+# Capacity Market settlement costs levy (SI 2014/3354 reg. 9): the total for all
+# suppliers times the share the firm supplies.
+- name: Case 1, a supplier with 5% of demand in 2026-27.
+  period: 2026
+  absolute_error_margin: 1
+  input:
+    firm_region: [LONDON]
+    firm_capacity_market_settlement_costs_levy_share: [0.05]
+  output:
+    # 0.05 x 9,112,000 = 455,600.
+    firm_supplier_obligation_capacity_market_settlement_costs_levy: [455600]
+    # A memo line: it is in no total.
+    firm_borne_tax: [0]
+    firm_only_tax: [0]
+    firm_statutory_levies: [0]
+
+- name: Case 2, the total rises in 2027-28.
+  period: 2027
+  absolute_error_margin: 1
+  input:
+    firm_region: [SCOTLAND]
+    firm_capacity_market_settlement_costs_levy_share: [0.05]
+  output:
+    # 0.05 x 10,346,000 = 517,300.
+    firm_supplier_obligation_capacity_market_settlement_costs_levy: [517300]
+
+- name: Case 3, 2025-26 keeps the 2024-25 total.
+  period: 2025
+  absolute_error_margin: 1
+  input:
+    firm_region: [WALES]
+    firm_capacity_market_settlement_costs_levy_share: [0.05]
+  output:
+    # 0.05 x 7,734,000 = 386,700.
+    firm_supplier_obligation_capacity_market_settlement_costs_levy: [386700]
+
+- name: Case 4, years after 2028-29 keep its total.
+  period: 2031
+  absolute_error_margin: 1
+  input:
+    firm_region: [LONDON]
+    firm_capacity_market_settlement_costs_levy_share: [0.05]
+  output:
+    # 0.05 x 11,474,000 = 573,700.
+    firm_supplier_obligation_capacity_market_settlement_costs_levy: [573700]
+
+- name: Case 5, the first year of the levy.
+  period: 2015
+  absolute_error_margin: 1
+  input:
+    firm_region: [LONDON]
+    firm_capacity_market_settlement_costs_levy_share: [0.05]
+  output:
+    # 0.05 x 3,891,000 = 194,550.
+    firm_supplier_obligation_capacity_market_settlement_costs_levy: [194550]
+
+- name: Case 6, nothing in Northern Ireland.
+  period: 2026
+  absolute_error_margin: 1
+  input:
+    firm_region: [NORTHERN_IRELAND]
+    firm_capacity_market_settlement_costs_levy_share: [0.05]
+  output:
+    firm_supplier_obligation_capacity_market_settlement_costs_levy: [0]
+
+- name: Case 7, a share above 1 counts as 1.
+  period: 2026
+  absolute_error_margin: 1
+  input:
+    firm_region: [LONDON]
+    firm_capacity_market_settlement_costs_levy_share: [1.5]
+  output:
+    firm_supplier_obligation_capacity_market_settlement_costs_levy: [9112000]
+
+- name: Case 8, a negative share counts as 0.
+  period: 2026
+  absolute_error_margin: 1
+  input:
+    firm_region: [LONDON]
+    firm_capacity_market_settlement_costs_levy_share: [-0.5]
+  output:
+    firm_supplier_obligation_capacity_market_settlement_costs_levy: [0]
+
+- name: Case 9, nothing by default.
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [LONDON]
+  output:
+    firm_supplier_obligation_capacity_market_settlement_costs_levy: [0]

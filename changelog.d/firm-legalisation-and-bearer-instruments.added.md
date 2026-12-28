@@ -1,0 +1,1 @@
+Added the document legalisation (apostille) fees firms pay, from 1 January 2024, the Northern Ireland charges per member of an electrical waste scheme, and stamp duty on stock transferred by bearer instrument (1.5%, or 0.2% for certain instruments of non-UK companies), a term of `firm_tax` and `firm_only_tax` from 2024-25.

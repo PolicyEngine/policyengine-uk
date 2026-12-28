@@ -227,6 +227,7 @@ def test_no_term_is_counted_twice():
         "firm_property_transaction_tax",
         "firm_stamp_tax_on_shares",
         "firm_stamp_tax_on_shares_higher_rate",
+        "firm_stamp_duty_on_bearer_instruments",
         "firm_vat",
         "firm_protective_award_cost",
         "firm_penalties_and_awards",

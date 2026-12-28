@@ -1,0 +1,21 @@
+# Worked cases for the Civil Nuclear Police Authority rows of the fee table.
+
+- name: civil_nuclear_police_authority.constabulary_charges, the variable row puts firm_civil_nuclear_constabulary_charges_paid into firm_statutory_fees.
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    firm_civil_nuclear_constabulary_charges_paid: [1000]
+    firm_fee_units__companies_house__confirmation_statement: [0]
+  output:
+    # The supplied £1,000 and nothing else.
+    firm_statutory_fees: [1000]
+    firm_fee_body__civil_nuclear_police_authority: [1000]
+
+- name: civil_nuclear_police_authority.constabulary_charges, nothing by default.
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    firm_fee_units__companies_house__confirmation_statement: [0]
+  output:
+    firm_civil_nuclear_constabulary_charges_paid: [0]
+    firm_statutory_fees: [0]

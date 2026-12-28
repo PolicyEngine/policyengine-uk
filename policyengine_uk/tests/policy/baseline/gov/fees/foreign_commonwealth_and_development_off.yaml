@@ -13,3 +13,173 @@
   output:
     # 3 x 37 = 111.
     firm_fee__foreign_commonwealth_and_development_off__kimberley_certificate: [111]
+
+- name: foreign_commonwealth_and_development_off.document_legalisation_standard, 3 units in 2024, the first model year.
+  period: 2024
+  absolute_error_margin: 0.01
+  input:
+    firm_fee_units__foreign_commonwealth_and_development_off__document_legalisation_standard: [3]
+  output:
+    # 3 x 45 = 135.
+    firm_fee__foreign_commonwealth_and_development_off__document_legalisation_standard: [135]
+
+- name: foreign_commonwealth_and_development_off.document_legalisation_standard, carried forward to 2030.
+  period: 2030
+  absolute_error_margin: 0.01
+  input:
+    firm_fee_units__foreign_commonwealth_and_development_off__document_legalisation_standard: [3]
+  output:
+    # 3 x 45 = 135.
+    firm_fee__foreign_commonwealth_and_development_off__document_legalisation_standard: [135]
+
+- name: foreign_commonwealth_and_development_off.document_legalisation_standard, nothing in 2023, before the amount was verified.
+  period: 2023
+  absolute_error_margin: 0.01
+  input:
+    firm_fee_units__foreign_commonwealth_and_development_off__document_legalisation_standard: [3]
+  output:
+    firm_fee__foreign_commonwealth_and_development_off__document_legalisation_standard: [0]
+
+- name: foreign_commonwealth_and_development_off.document_legalisation_standard, nothing by default.
+  period: 2027
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [LONDON]
+  output:
+    firm_fee__foreign_commonwealth_and_development_off__document_legalisation_standard: [0]
+
+- name: foreign_commonwealth_and_development_off.document_legalisation_next_day, 3 units in 2024, the first model year.
+  period: 2024
+  absolute_error_margin: 0.01
+  input:
+    firm_fee_units__foreign_commonwealth_and_development_off__document_legalisation_next_day: [3]
+  output:
+    # 3 x 40 = 120.
+    firm_fee__foreign_commonwealth_and_development_off__document_legalisation_next_day: [120]
+
+- name: foreign_commonwealth_and_development_off.document_legalisation_next_day, carried forward to 2030.
+  period: 2030
+  absolute_error_margin: 0.01
+  input:
+    firm_fee_units__foreign_commonwealth_and_development_off__document_legalisation_next_day: [3]
+  output:
+    # 3 x 40 = 120.
+    firm_fee__foreign_commonwealth_and_development_off__document_legalisation_next_day: [120]
+
+- name: foreign_commonwealth_and_development_off.document_legalisation_next_day, nothing in 2023, before the amount was verified.
+  period: 2023
+  absolute_error_margin: 0.01
+  input:
+    firm_fee_units__foreign_commonwealth_and_development_off__document_legalisation_next_day: [3]
+  output:
+    firm_fee__foreign_commonwealth_and_development_off__document_legalisation_next_day: [0]
+
+- name: foreign_commonwealth_and_development_off.document_legalisation_next_day, nothing by default.
+  period: 2027
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [LONDON]
+  output:
+    firm_fee__foreign_commonwealth_and_development_off__document_legalisation_next_day: [0]
+
+- name: foreign_commonwealth_and_development_off.document_legalisation_e_apostille, 3 units in 2024, the first model year.
+  period: 2024
+  absolute_error_margin: 0.01
+  input:
+    firm_fee_units__foreign_commonwealth_and_development_off__document_legalisation_e_apostille: [3]
+  output:
+    # 3 x 35 = 105.
+    firm_fee__foreign_commonwealth_and_development_off__document_legalisation_e_apostille: [105]
+
+- name: foreign_commonwealth_and_development_off.document_legalisation_e_apostille, carried forward to 2030.
+  period: 2030
+  absolute_error_margin: 0.01
+  input:
+    firm_fee_units__foreign_commonwealth_and_development_off__document_legalisation_e_apostille: [3]
+  output:
+    # 3 x 35 = 105.
+    firm_fee__foreign_commonwealth_and_development_off__document_legalisation_e_apostille: [105]
+
+- name: foreign_commonwealth_and_development_off.document_legalisation_e_apostille, nothing in 2023, before the amount was verified.
+  period: 2023
+  absolute_error_margin: 0.01
+  input:
+    firm_fee_units__foreign_commonwealth_and_development_off__document_legalisation_e_apostille: [3]
+  output:
+    firm_fee__foreign_commonwealth_and_development_off__document_legalisation_e_apostille: [0]
+
+- name: foreign_commonwealth_and_development_off.document_legalisation_e_apostille, nothing by default.
+  period: 2027
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [LONDON]
+  output:
+    firm_fee__foreign_commonwealth_and_development_off__document_legalisation_e_apostille: [0]
+
+- name: foreign_commonwealth_and_development_off.document_legalisation_urgent, 3 units in 2024, the first model year.
+  period: 2024
+  absolute_error_margin: 0.01
+  input:
+    firm_fee_units__foreign_commonwealth_and_development_off__document_legalisation_urgent: [3]
+  output:
+    # 3 x 100 = 300.
+    firm_fee__foreign_commonwealth_and_development_off__document_legalisation_urgent: [300]
+
+- name: foreign_commonwealth_and_development_off.document_legalisation_urgent, carried forward to 2030.
+  period: 2030
+  absolute_error_margin: 0.01
+  input:
+    firm_fee_units__foreign_commonwealth_and_development_off__document_legalisation_urgent: [3]
+  output:
+    # 3 x 100 = 300.
+    firm_fee__foreign_commonwealth_and_development_off__document_legalisation_urgent: [300]
+
+- name: foreign_commonwealth_and_development_off.document_legalisation_urgent, nothing in 2023, before the amount was verified.
+  period: 2023
+  absolute_error_margin: 0.01
+  input:
+    firm_fee_units__foreign_commonwealth_and_development_off__document_legalisation_urgent: [3]
+  output:
+    firm_fee__foreign_commonwealth_and_development_off__document_legalisation_urgent: [0]
+
+- name: foreign_commonwealth_and_development_off.document_legalisation_urgent, nothing by default.
+  period: 2027
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [LONDON]
+  output:
+    firm_fee__foreign_commonwealth_and_development_off__document_legalisation_urgent: [0]
+
+- name: foreign_commonwealth_and_development_off.document_legalisation_overseas, 3 units in 2024, the first model year.
+  period: 2024
+  absolute_error_margin: 0.01
+  input:
+    firm_fee_units__foreign_commonwealth_and_development_off__document_legalisation_overseas: [3]
+  output:
+    # 3 x 40 = 120.
+    firm_fee__foreign_commonwealth_and_development_off__document_legalisation_overseas: [120]
+
+- name: foreign_commonwealth_and_development_off.document_legalisation_overseas, carried forward to 2030.
+  period: 2030
+  absolute_error_margin: 0.01
+  input:
+    firm_fee_units__foreign_commonwealth_and_development_off__document_legalisation_overseas: [3]
+  output:
+    # 3 x 40 = 120.
+    firm_fee__foreign_commonwealth_and_development_off__document_legalisation_overseas: [120]
+
+- name: foreign_commonwealth_and_development_off.document_legalisation_overseas, nothing in 2023, before the amount was verified.
+  period: 2023
+  absolute_error_margin: 0.01
+  input:
+    firm_fee_units__foreign_commonwealth_and_development_off__document_legalisation_overseas: [3]
+  output:
+    firm_fee__foreign_commonwealth_and_development_off__document_legalisation_overseas: [0]
+
+- name: foreign_commonwealth_and_development_off.document_legalisation_overseas, nothing by default.
+  period: 2027
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [LONDON]
+  output:
+    firm_fee__foreign_commonwealth_and_development_off__document_legalisation_overseas: [0]

@@ -800,3 +800,23 @@
     firm_fee_units__department_for_work_and_pensions__mesothelioma_levy: [0.05]
   output:
     firm_fee__department_for_work_and_pensions__mesothelioma_levy: [0]
+
+- name: department_for_work_and_pensions.recoverable_benefits, the variable row puts firm_recoverable_benefits_paid into firm_statutory_fees.
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    firm_recoverable_benefits_paid: [1000]
+    firm_fee_units__companies_house__confirmation_statement: [0]
+  output:
+    # The supplied £1,000 and nothing else.
+    firm_statutory_fees: [1000]
+    firm_fee_body__department_for_work_and_pensions: [1000]
+
+- name: department_for_work_and_pensions.recoverable_benefits, nothing by default.
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    firm_fee_units__companies_house__confirmation_statement: [0]
+  output:
+    firm_recoverable_benefits_paid: [0]
+    firm_statutory_fees: [0]
