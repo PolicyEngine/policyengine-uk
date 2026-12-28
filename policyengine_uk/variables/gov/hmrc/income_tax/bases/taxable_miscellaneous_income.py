@@ -11,7 +11,9 @@ class taxable_miscellaneous_income(Variable):
         "counts as nil, less the trading allowance's relief on income not "
         "otherwise charged (miscellaneous_income_trading_allowance_deduction). "
         "Income tax reads this figure; means tests and gross income bases read "
-        "the figure before the allowance."
+        "the figure before the allowance. "
+        "If you override this amount for anyone, enter it for everyone for that year. "
+        "Omitted entries count as zero."
     )
     definition_period = YEAR
     reference = [

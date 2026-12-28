@@ -1,4 +1,5 @@
 from policyengine_uk.model_api import *
+from policyengine_uk.utils.carer_support_payment import ceded_csp_to_partner
 from policyengine_uk.utils.uc_work_related_requirements import (
     other_member_of_single_claim,
 )
@@ -16,7 +17,10 @@ class uc_carer_element_included_for_claimant(Variable):
         "severely disabled person "
         "(`uc_has_regular_and_substantial_caring_responsibilities`) "
         "qualifies, so a child or qualifying young person who cares does "
-        "not. A claimant in respect of whom the award's LCWRA element is "
+        "not. Where the education bar transfers Carer Support "
+        "Payment for the same person, the model keeps that election and "
+        "excludes the former recipient from the carer element. "
+        "A claimant in respect of whom the award's LCWRA element is "
         "included has only that element. The LCWRA element is one per award; "
         "where it is included "
         "(`uc_LCWRA_element` positive) and more than one claimant has limited "
@@ -38,7 +42,7 @@ class uc_carer_element_included_for_claimant(Variable):
             href="https://www.legislation.gov.uk/ukpga/2012/5/section/12",
         ),
         dict(
-            title="Universal Credit Regulations 2013 reg. 29(1) to (4)",
+            title="Universal Credit Regulations 2013 reg. 29(1) to (6)",
             href="https://www.legislation.gov.uk/uksi/2013/376/regulation/29",
         ),
         dict(
@@ -62,6 +66,9 @@ class uc_carer_element_included_for_claimant(Variable):
         carer = claimant & person(
             "uc_has_regular_and_substantial_caring_responsibilities", period
         )
+        # Reg. 29(5)-(6): keep the transferred CSP entitlement and
+        # exclude the former recipient before allocating the LCWRA element.
+        carer = carer & ~ceded_csp_to_partner(person, period, parameters)
         limited_capability = claimant & person("uc_limited_capability_for_WRA", period)
         # Reg. 29(4): a carer with limited capability "(and, in the case of
         # joint claimants, the LCWRA element has not been included in respect

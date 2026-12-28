@@ -76,8 +76,8 @@
     gov_spending: [1087.85, 721]
     hbai_benefits: [1087.85, 721]
 
-- name: Scottish survey awards are retained before the Best Start model coverage
-  period: 2023
+- name: Scottish survey awards are retained before Best Start began
+  period: 2017
   input:
     region: SCOTLAND
     ssmg_reported: 500

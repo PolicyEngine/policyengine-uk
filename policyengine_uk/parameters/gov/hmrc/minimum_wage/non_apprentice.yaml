@@ -581,6 +581,10 @@ metadata:
   household: false
   label: Non-apprentice minimum wage
   propagate_metadata_to_children: true
+  # Rates changed on 1 October until 2016. The yearly figure is the rate on 30
+  # April; read_on_6_october also keeps the rate then in force for the Universal
+  # Credit earnings thresholds, which are read on 6 October.
+  read_on_6_october: true
   threshold_unit: year
   type: single_amount
   reference:

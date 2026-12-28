@@ -19,6 +19,7 @@ from policyengine_uk.data.dataset_schema import (
     UKSingleYearDataset,
 )
 from policyengine_uk.data.economic_assumptions import YEAR_SPECIFIC_INPUTS
+from policyengine_uk.tests.test_car_ved_reduction import NO_CATEGORY, duty
 from policyengine_uk.utils.pip import ACTIVITIES, latest_descriptors
 from policyengine_uk.utils.supplied_inputs import set_model_value
 
@@ -749,3 +750,46 @@ def test_a_scenario_that_stores_the_points_it_read_changes_nothing():
 def test_no_descriptor_arrays_are_built_when_none_is_given(given):
     person = _simulation({"person": given}).populations["person"]
     assert latest_descriptors(person, period("2026"), "dl") == ({}, {})
+
+
+@pytest.mark.parametrize("country", ["NORTHERN_IRELAND", "SCOTLAND"])
+@pytest.mark.parametrize("theirs", [None, "STANDARD", "ENHANCED"])
+@pytest.mark.parametrize(
+    "entries, expected",
+    [
+        ({"pip_m_moving_around": "C"}, 200),  # 8 points, the standard rate
+        ({"pip_m_moving_around": "B"}, 375),  # 4 points, no award
+        ({"pip_m_moving_around": "E"}, 375),  # 12 points, the enhanced rate
+        ({"pip_m_activity_points": 8}, 200),
+        ({"pip_m_activity_points": 12}, 375),
+        # The latest entry replaces an earlier one, of whatever kind.
+        ({"pip_m_moving_around": {2024: "C"}}, 200),
+        ({"pip_m_moving_around": {2024: "C"}, "pip_m_points": 12}, 375),
+        ({"pip_m_moving_around": "E", "pip_m_points": {2024: 9}}, 375),
+        ({"pip_m_moving_around": "B", "pip_m_category": {2024: "STANDARD"}}, 375),
+        ({"pip_m_moving_around": "C", "pip_m_category": {2024: "ENHANCED"}}, 200),
+        # Daily living descriptors say nothing about mobility.
+        ({"pip_dl_communicating_verbally": "E"}, 375),
+    ],
+)
+def test_descriptors_decide_an_unanswered_cars_duty(entries, expected, theirs, country):
+    # A car that costs £375 in 2026-27, or £200 by the calculation kept for a
+    # home with standard mobility. The other adult lives in another home.
+    other = {"age": 42} | ({"pip_m_category": theirs} if theirs else {})
+    people = {"driver": NO_CATEGORY | entries, "other": other}
+    homes = [["driver"], ["other"]]
+    assert duty(2026, people, country, homes) == [expected, 0]
+    for answer, amount in [("YES", 187.50), ("NO", 375)]:
+        people["driver"] = NO_CATEGORY | entries | {"car_ved_reduction": answer}
+        assert duty(2026, people, country, homes) == pytest.approx([amount, 0])
+
+
+def test_a_descriptor_is_held_for_its_own_year_and_the_award_goes_on():
+    # D for engaging with other people scores 8, the standard rate.
+    simulation = _simulation({"a": {"pip_dl_engaging_with_people": {"2025": "D"}}})
+    for year, letter in [(2027, "NOT_GIVEN"), (2025, "D"), (2026, "NOT_GIVEN")]:
+        assert list(simulation.calculate("pip_dl_engaging_with_people", year)) == [
+            letter
+        ]
+        assert simulation.calculate("pip_dl_activity_points", year).tolist() == [8]
+        assert list(simulation.calculate("pip_dl_category", year)) == ["STANDARD"]

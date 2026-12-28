@@ -19,9 +19,10 @@ The model accepts annual purchase amounts, not individual transaction dates.
 Annual labels before 2015 read the parameters on 1 January. From 2015 onward
 the existing fiscal-year conversion samples 30 April. Thus annual 2014 uses
 the slab regime; raw dated parameter tests separately cover 3 and 4 December.
-Annual 2003 precedes SDLT's 1 December commencement and returns zero for
-this residential SDLT component. This does not calculate predecessor stamp
-duty or establish complete historical UK tax coverage.
+The 1 January 2003 snapshot precedes SDLT's start on 1 December 2003.
+Total SDLT is therefore zero in all four UK nations for annual 2003 and
+earlier years. The model does not calculate predecessor stamp duty or
+provide complete historical UK tax coverage.
 
 For ordinary Scottish transactions, SDLT applies from 1 December 2003 through
 31 March 2015. Land and Buildings Transaction Tax (LBTT) applies from
@@ -45,8 +46,12 @@ gives no relief before then, so annual 2015 to 2017 pay the ordinary charge.
 The separate relief for qualifying purchases from 25 March 2010 through
 24 March 2012 remains unmodelled. The ordinary historical rates do not cover
 that relief, disadvantaged-area relief, linked transactions, contractual
-transitional elections, or distinct corporate, non-resident and short-lease
-rules. The Wales liability switch, lease-rent schedules and component
+transitional elections, or distinct corporate and short-lease rules.
+From 1 April 2021 a residential purchase of £40,000 or more by someone who is
+not resident in the UK bears 2 percentage points more on every rate (section
+75ZA). Set `residential_property_purchased_by_non_uk_resident` for it. The
+model leaves out the same surcharge on rent, and the exception for contracts
+made before 11 March 2020. The Wales liability switch, lease-rent schedules and component
 arithmetic are unchanged.
 The program registry's verified-year range is unchanged.
 
