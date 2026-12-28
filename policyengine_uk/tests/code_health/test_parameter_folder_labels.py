@@ -8,11 +8,12 @@ its name, with underscores as spaces and the first letter in capitals, which
 loses the capitals of abbreviations and names: "Vat", "Northern ireland".
 
 Labels are in sentence case (docs/engineering/parameter-descriptions.md). The
-first test lists the folders whose name alone gives the wrong capitals, or
-whose label had them. Add a folder there when its name holds an abbreviation or
-a proper name. The second test covers every folder under ``gov``. The dynamics
-folders ``gov.simulation`` and ``gov.dynamic`` are left out, because the app
-shows them apart from the policy tree.
+first test lists folders whose label or name once gave the wrong capitals, not
+every folder that needs a label. Add a new folder there when its name holds an
+abbreviation or the name of a place or organisation. The second test covers
+every folder under ``gov`` that the files hold. The dynamics folders
+``gov.simulation`` and ``gov.dynamic`` are left out, because the app shows them
+apart from the policy tree.
 """
 
 from pathlib import Path

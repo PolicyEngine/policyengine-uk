@@ -435,7 +435,7 @@ invocation = 'pytest "$TESTS"'
 [[rule]]
 id = "uk.parameters.folder-labels-keep-capitals"
 category = "parameters"
-statement = "No folder label under gov starts with a small letter, and the folders that the test lists, whose names hold an abbreviation or a proper name, keep its capitals. A folder without a label is shown by its name, such as \"Vat\". The dynamics folders gov.simulation and gov.dynamic are left out."
+statement = "In the parameter files, no folder label under gov starts with a small letter, and the folders that the test lists have the labels it gives, with the capitals of abbreviations and of the names of places and organisations. A folder without a label is shown by its name, such as \"Vat\". The dynamics folders gov.simulation and gov.dynamic are left out."
 rationale = "docs/engineering/parameter-descriptions.md#labels-and-descriptions"
 scope = ["policyengine_uk/parameters/gov/**/*"]
 tier = "mechanical"

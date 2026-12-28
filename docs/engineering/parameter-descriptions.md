@@ -29,14 +29,14 @@ parameter path. Include the programme name and relevant scope when the short
 label leaves them unclear.
 
 A folder of parameters needs a label too when its name holds an abbreviation or
-a proper name. A folder without one is shown by its name, with underscores as
-spaces and only the first letter in capitals, such as "Vat" or "Northern
-ireland". Write the label as `metadata.label` in the folder's `index.yaml` or,
-for a group inside a YAML file, in the group's own `metadata`. Give a top-level
-folder of `gov` its full name with the abbreviation after it, such as "Welsh
-Revenue Authority (WRA)".
-`policyengine_uk/tests/code_health/test_parameter_folder_labels.py` lists these
-folders.
+the name of a place or organisation. A folder without one is shown by its name,
+with underscores as spaces and only the first letter in capitals, such as "Vat"
+or "Northern ireland". Write the label as `metadata.label` in the folder's
+`index.yaml` or, for a group inside a YAML file, in the group's own `metadata`.
+Don't label a top-level folder of `gov` with an abbreviation alone: write the
+full name, such as "Welsh Revenue Authority (WRA)".
+`policyengine_uk/tests/code_health/test_parameter_folder_labels.py` checks the
+labels it lists. Add a new folder's label there.
 
 These wording examples illustrate the distinction without defining policy rules:
 
