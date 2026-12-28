@@ -201,7 +201,7 @@ def _pays_above_basic_rate(person, period, parameters, gross_gift):
     scale = rates.scotland.rates
     limit = scale.thresholds[first_extended_scottish_threshold(scale)]
     return where(
-        person("pays_scottish_income_tax", period),
+        person("pays_scottish_income_tax", period) & (period.start.year >= 2017),
         non_savings > limit + gross_gift,
         above,
     )
