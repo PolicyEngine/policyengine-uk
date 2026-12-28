@@ -1,0 +1,46 @@
+# Levy-funded support the firm supplies.
+- name: Case 1, ECITB grants are levy-funded support.
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    firm_ecitb_grant_receipt: [1000]
+  output:
+    firm_levy_funded_support_received: [1_000]
+    firm_exchequer_support_received: [0]
+    firm_support_received: [1_000]
+    firm_public_service_income: [0]
+
+- name: Case 2, nuclear regulated asset base payments are levy-funded support.
+  period: 2025
+  absolute_error_margin: 0.01
+  input:
+    firm_low_carbon_business_model_receipt: [2000]
+  output:
+    firm_levy_funded_support_received: [2_000]
+    firm_exchequer_support_received: [0]
+    firm_support_received: [2_000]
+    firm_public_service_income: [0]
+
+- name: Case 3, both add up once, beside a Contract for Difference receipt.
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    firm_ecitb_grant_receipt: [1000]
+    firm_low_carbon_business_model_receipt: [2000]
+    firm_contracts_for_difference_receipt: [500]
+  output:
+    # 1,000 + 2,000 + 500 = 3,500.
+    firm_levy_funded_support_received: [3_500]
+    firm_exchequer_support_received: [0]
+    firm_support_received: [3_500]
+    firm_public_service_income: [0]
+
+- name: Case 4, no inputs give no support.
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    firm_turnover: [1_000_000]
+  output:
+    firm_ecitb_grant_receipt: [0]
+    firm_low_carbon_business_model_receipt: [0]
+    firm_levy_funded_support_received: [0]

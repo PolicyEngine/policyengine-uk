@@ -1,0 +1,1 @@
+Two inputs for levy-funded support a firm receives: ECITB training grants (`firm_ecitb_grant_receipt`) and nuclear regulated asset base payments (`firm_low_carbon_business_model_receipt`). Each is an amount supplied, defaults to 0 and is a term of `firm_levy_funded_support_received`.
