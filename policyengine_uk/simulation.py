@@ -1289,11 +1289,13 @@ class Simulation(CoreSimulation):
 
     def _is_one_year_input(self, variable, period) -> bool:
         # Preserve existing UC awards in these two years until the model
-        # can determine the minimum income floor by assessment period.
-        if (
-            variable.name == "uc_is_in_pregnancy_or_post_confinement_period"
-            and period.start.year in (2020, 2021)
-        ):
+        # can determine the minimum income floor by assessment period. A
+        # start-up period running on 13 March 2020 kept its remaining months for
+        # after the floor returned in August 2021 (SI 2021/807 reg 2(2)(b)).
+        if variable.name in {
+            "uc_is_in_pregnancy_or_post_confinement_period",
+            "uc_is_in_startup_period",
+        } and period.start.year in (2020, 2021):
             return False
         # A year-specific input that no formula decides in this period: neither
         # its own nor one a reform gives it.
