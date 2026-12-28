@@ -433,6 +433,23 @@ job = "Python"
 invocation = 'pytest "$TESTS"'
 
 [[rule]]
+id = "uk.parameters.folder-labels-keep-capitals"
+category = "parameters"
+statement = "In the parameter files, no folder label under gov starts with a small letter, and the folders that the test lists have the labels it gives, with the capitals of abbreviations and of the names of places and organisations. A folder without a label is shown by its name, such as \"Vat\". The dynamics folders gov.simulation and gov.dynamic are left out."
+rationale = "docs/engineering/parameter-descriptions.md#labels-and-descriptions"
+scope = ["policyengine_uk/parameters/gov/**/*"]
+tier = "mechanical"
+status = "enforced"
+autofix = false
+[rule.enforcer]
+kind = "pytest"
+nodes = ["policyengine_uk/tests/code_health/test_parameter_folder_labels.py"]
+[[rule.ci]]
+workflow = ".github/workflows/test-suite.yaml"
+job = "Python"
+invocation = 'pytest "$TESTS"'
+
+[[rule]]
 id = "uk.parameters.parameters-have-references"
 category = "parameters"
 statement = "Every file under policyengine_uk/parameters/gov that has dated values, other than the proposals in gov/contrib and the files that the test lists, cites a source at some level: a link, or a law named with its year."
