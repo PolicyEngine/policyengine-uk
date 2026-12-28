@@ -1,0 +1,33 @@
+description: Yearly rate of interest HMRC pays on overpaid quarterly instalments of corporation tax.
+values:
+  # The page's table was read back to 15 August 2016. No earlier rate was read,
+  # so the rate is 0 before then, not because none was paid.
+  2000-01-01: 0
+  2016-08-15: 0.005
+  2022-05-16: 0.0075
+  2022-06-27: 0.01
+  2022-08-15: 0.015
+  2022-10-03: 0.02
+  2022-11-14: 0.0275
+  2022-12-26: 0.0325
+  2023-02-13: 0.0375
+  2023-04-03: 0.04
+  2023-05-22: 0.0425
+  2023-07-03: 0.0475
+  2023-08-14: 0.05
+  2024-08-12: 0.0475
+  2024-11-18: 0.045
+  2025-02-17: 0.0425
+  2025-05-19: 0.04
+  2025-08-18: 0.0375
+  2025-12-29: 0.035
+  2026-11-16: 0.0375
+  # The newest rate on the page (updated 6 November 2026) is carried forward, not
+  # a forecast.
+metadata:
+  unit: /1
+  period: year
+  label: Interest rate on overpaid corporation tax instalments
+  reference:
+    - title: "HMRC, Rates and allowances: HMRC interest rates for late and early payments, interest paid on overpaid quarterly instalment payments and on early payments of Corporation Tax not due by instalments"
+      href: https://www.gov.uk/government/publications/rates-and-allowances-hmrc-interest-rates-for-late-and-early-payments/rates-and-allowances-hmrc-interest-rates

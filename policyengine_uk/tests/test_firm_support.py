@@ -107,6 +107,7 @@ RECEIVING_MEMOS = (
     "firm_gift_aid_repayment_received",
     "firm_public_lending_right_received",
     "firm_riot_compensation_received",
+    "firm_ct_instalment_interest_received",
 )
 
 
