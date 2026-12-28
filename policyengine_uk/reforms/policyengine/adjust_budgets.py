@@ -1,4 +1,5 @@
 from policyengine_core.model_api import *
+from policyengine_core.simulations import Microsimulation
 
 
 def adjust_budgets(parameters, period):
@@ -58,13 +59,21 @@ def adjust_budget(baseline_parameter, parameter, budget_variable):
     class adjust_budget_reform(Reform):
         def apply(self):
             simulation = self.simulation
+            # The budget is shared between all real households, so the total below
+            # needs their weights. Asking for them by name gives them also when a
+            # formula builds the simulation.
+            weights = (
+                {"use_weights": True} if isinstance(simulation, Microsimulation) else {}
+            )
 
             # Read every year's allocation before writing any. Each write is
             # an input that carries over to later years without their own
             # input, so reading a later year after writing an earlier one
             # would stack the earlier year's change on top of its own.
             spending_by_year = {
-                time_period: simulation.calculate(budget_variable, time_period)
+                time_period: simulation.calculate(
+                    budget_variable, time_period, **weights
+                )
                 for time_period in change_by_year
             }
 
