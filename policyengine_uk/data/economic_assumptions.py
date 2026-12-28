@@ -311,6 +311,8 @@ YEAR_SPECIFIC_INPUTS = ONE_YEAR_FACTS | frozenset(
         "uc_migration_maximum_amount",
         "uc_migration_total_legacy_amount",
         "uc_young_adult_housing_costs_excluded",
+        "tax_credits_previous_year_income",
+        "cost_of_living_payment_february_2023_award",
         "unused_pension_annual_allowance",
     }
 )
