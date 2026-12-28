@@ -155,3 +155,71 @@ def test_esa_permitted_work(sick_pay):
         (9_000 - 68.448 - 3_480) / 52, abs=0.0001
     )
     assert sim.calculate("esa_income_claimant_remunerative_work", 2015)[0]
+
+
+@pytest.mark.parametrize(
+    "pay, cost, new_pay",
+    [
+        (7_000, 7_000 - 0.048 * 1_168, 7_000),
+        # P + 20% (P - 8,112) - 3.4% (P - 5,832) = 32,198.832.
+        (30_000, 32_198.832, 28_836.14),
+        (
+            45_000,
+            45_000 + 0.138 * 36_888 - 0.034 * 34_212,
+            45_000 - 0.062 * 36_888 / 1.2,
+        ),
+    ],
+)
+def test_member_cost_under_rate_reform(pay, cost, new_pay):
+    sim = simulation(pay)
+    assert sim.calculate("adjusted_employer_cost", 2015)[0] == pytest.approx(
+        cost, abs=0.01
+    )
+    sim = Simulation(
+        situation={
+            "people": {
+                "worker": {
+                    "age": {2015: 40},
+                    "employment_income": {2015: pay},
+                    "is_in_contracted_out_pension_scheme": {2015: True},
+                }
+            },
+            "benunits": {"family": {"members": ["worker"]}},
+            "households": {"home": {"members": ["worker"]}},
+        },
+        reform={
+            "gov.hmrc.national_insurance.class_1.employer_scale[1].rate": {"2015": 0.20}
+        },
+    )
+    assert sim.calculate("employment_income", 2015)[0] == pytest.approx(
+        new_pay, abs=0.01
+    )
+    for name in ("baseline_employer_cost", "adjusted_employer_cost", "employer_cost"):
+        assert sim.calculate(name, 2015)[0] == pytest.approx(cost, abs=0.01)
+
+
+@pytest.mark.parametrize(
+    "director, lower, upper", [(False, 5832, 40044), (True, 5824, 40040)]
+)
+@pytest.mark.parametrize("offset", [-0.01, 0, 0.01])
+def test_member_cost_limits(director, lower, upper, offset):
+    # At the crossover the main contribution absorbs the entire employee rebate.
+    crossover = (0.12 * 8060 - 0.014 * lower) / 0.106
+    for limit in (lower, 8060, 8112, crossover, upper, 42380):
+        pay = limit + offset
+        band = min(pay, upper) - min(pay, lower)
+        unused = max(0.014 * band - 0.12 * max(pay - 8060, 0), 0)
+        cost = pay + 0.138 * max(pay - 8112, 0) - 0.034 * band - unused
+        sim = simulation(pay, director=director)
+        assert sim.calculate("adjusted_employer_cost", 2015)[0] == pytest.approx(
+            cost, abs=0.01
+        )
+
+
+def test_member_turns_21_in_october():
+    sim = simulation(30_000, age=21)
+    sim.set_input("date_of_birth", 2015, [19941006])
+    # Six paydays above the ordinary threshold, twelve qualifying for credit.
+    cost = 30_000 + 0.138 * (30_000 - 8_112) / 2 - 0.034 * 24_168
+    for name in ("employer_cost", "adjusted_employer_cost"):
+        assert sim.calculate(name, 2015)[0] == pytest.approx(cost, abs=0.01)
