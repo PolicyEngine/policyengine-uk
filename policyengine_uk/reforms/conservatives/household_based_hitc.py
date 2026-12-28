@@ -7,22 +7,29 @@ from policyengine_uk.utils.child_benefit import (
 )
 
 
-def charge_members(person, period):
-    """Resolve roles per family, including after blank flags reload as False."""
+def charge_members(person, period, parameters):
+    """The people whose income the joint charge counts.
+
+    They are the claimant and partner where a family entered them
+    (`is_claimant_or_partner`), and otherwise everyone who is not a dependent
+    child. The head and parent flags do not say who the partner is, so they
+    leave nobody out. A false entry for the whole family counts as none,
+    because saving and reloading fills blanks with false.
+    """
     members = ~person("is_hbai_dependent_child", period)
-    name = "is_claimant_or_partner"
-    identified = person("is_parent", period)
-    if entered(person, "is_benunit_head", period):
-        identified = identified | person("is_benunit_head", period)
-    if identified.any():
-        # A different family may have supplied claimant flags, suppressing
-        # the normal inference from this family's parent or head flags.
-        system = person.simulation.tax_benefit_system
-        infer = system.variables[name].get_formula(period)
-        inferred = infer(person, period, system.parameters)
-        members = where(person.benunit.any(identified), inferred, members)
-    if entered(person, name, period):
-        marked = person(name, period)
+    if not entered(person, "is_hbai_dependent_child", period):
+        # Without that entry, a partner aged 16 to 19 can be taken for a
+        # child. Someone too close in age to be the eldest adult's child is
+        # counted.
+        p = parameters(period).household.demographic
+        age = person("age", period)
+        eldest = person.benunit.max(where(members, age, 0))
+        gap = p.benefit_unit.presumed_child.minimum_age_gap
+        members = members | (
+            (age >= p.hbai.dependent_child.age_limit) & (eldest - age < gap)
+        )
+    if entered(person, "is_claimant_or_partner", period):
+        marked = person("is_claimant_or_partner", period)
         members = where(person.benunit.any(marked), marked, members)
     return members
 
@@ -44,7 +51,7 @@ class CB_HITC(Variable):
         CB_received = person.benunit("child_benefit", period)
         hitc = parameters(period).gov.hmrc.income_tax.charges.CB_HITC
         personal_income = person("adjusted_net_income", period)
-        adults = charge_members(person, period)
+        adults = charge_members(person, period, parameters)
         income = person.benunit.sum(where(adults, personal_income, 0))
         # Keep the ordinary tie-breaks, but rank only the liable adults.
         rank = rank_members(
