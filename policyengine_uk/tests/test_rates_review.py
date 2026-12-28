@@ -74,3 +74,69 @@ def test_pensioner_tax_includes_tv_licence():
     assert simulation.calculate("household_net_income", 2025)[0] == pytest.approx(
         25579.50, abs=0.01
     )
+
+
+@pytest.mark.parametrize("partner", [False, True])
+@pytest.mark.parametrize(
+    "age, education, bill",
+    [
+        (17, "UPPER_SECONDARY", 0),
+        (18, "UPPER_SECONDARY", 0),
+        # Somebody of 25 can be a partner, so the charge stands.
+        (25, "NOT_IN_EDUCATION", 1_200),
+    ],
+)
+def test_a_child_still_at_school_is_not_an_unclear_adult(partner, age, education, bill):
+    # Nobody earns, so income is not above the Universal Credit maximum and the
+    # relief covers the whole £1,200 (SR 2017/184 regulation 10(3)(a)).
+    year = 2026
+    people = {
+        "parent": {"age": {year: 45}},
+        "child": {"age": {year: age}, "current_education": {year: education}},
+    }
+    family = {"would_claim_uc": {year: True}}
+    if partner:
+        people["partner"] = {"age": {year: 45}}
+        family["is_married"] = {year: True}
+    sim = Simulation(
+        situation={
+            "people": people,
+            "benunits": {"family": {"members": list(people), **family}},
+            "households": {
+                "home": {
+                    "members": list(people),
+                    "region": {year: "NORTHERN_IRELAND"},
+                    "domestic_rates": {year: 1_200},
+                }
+            },
+        }
+    )
+    assert sim.calculate("domestic_rates_less_reliefs", year)[0] == bill
+
+
+def test_an_assessment_counts_for_its_own_year_only():
+    # 15% of 12 x £315 is £567 in 2026-27. Without earnings the next year has no
+    # excess, unless somebody enters one.
+    sim = Simulation(
+        situation={
+            "people": {"parent": {"age": {2026: 45}}, "child": {"age": {2026: 8}}},
+            "benunits": {
+                "family": {
+                    "members": ["parent", "child"],
+                    "would_claim_uc": {2026: True},
+                    "rate_relief_assessed_excess": {2026: 315},
+                }
+            },
+            "households": {
+                "home": {
+                    "members": ["parent", "child"],
+                    "region": {2026: "NORTHERN_IRELAND"},
+                    "domestic_rates": {2026: 1_200, 2027: 1_200},
+                }
+            },
+        }
+    )
+    left = [
+        sim.calculate("domestic_rates_less_reliefs", year)[0] for year in (2026, 2027)
+    ]
+    assert left == pytest.approx([567, 0], abs=0.01)

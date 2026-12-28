@@ -46,6 +46,13 @@ class domestic_rates_less_reliefs(Variable):
         person = household.members
         roles = person("is_claimant_or_partner", period)
         adult = person("is_hbai_adult", period)
+        if period.start.year >= 2017:
+            # Rate Relief starts in 2017. The role of a qualifying young
+            # person, such as somebody of 18 still at school, is clear:
+            # Universal Credit pays their parent for them.
+            adult = adult & ~person(
+                "is_child_or_qualifying_young_person_for_universal_credit", period
+            )
         if is_supplied_input(person, "is_claimant_or_partner", period, roles):
             ambiguous = household.any(adult & ~person.benunit.any(roles))
         else:

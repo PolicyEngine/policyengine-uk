@@ -61,7 +61,7 @@ class housing_benefit_has_non_dependant(Variable):
         left_out = person("is_care_leaver_outside_housing_benefit_family", period)
         child_or_young_person = (
             person("is_child_or_young_person_for_housing_benefit", period)
-            | person("is_child_or_young_person_placed_with_family", period)
+            | person("is_placed_child_or_young_person_for_housing_benefit", period)
             | ((age >= 16) & (age < 17) & ~left_out)
         )
         within_benefit_unit = benunit.any(in_unit & ~child_or_young_person)

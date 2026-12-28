@@ -6,7 +6,7 @@ description: Passenger receipts divided by priced boardings in 2024-25, includin
 metadata:
   unit: currency-GBP
   period: year
-  label: bus yield per boarding
+  label: Bus yield per boarding
   reference:
   - title: DfT bus statistics, BUS01a journeys, BUS01c older and disabled concessions, and BUS05ai receipts, 2024-25
     href: https://www.gov.uk/government/statistical-data-sets/bus-statistics-data-tables

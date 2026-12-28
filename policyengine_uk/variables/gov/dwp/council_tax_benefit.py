@@ -28,7 +28,9 @@ def _select_council_tax_benefit(
 def _inputs_changed_since_built(simulation, baseline, period):
     """The inputs ``simulation`` reads that its current-law copy was not given,
     such as the pay a marginal rate or a gain to work is measured at. Values
-    the model stored itself (``set_model_value``) are the reform's, not inputs."""
+    the model stored itself (``set_model_value``) are the reform's, not inputs.
+    So is who the model draws as a new claimant of Universal Credit's health
+    element, where the reform changes the share it draws at."""
     changed = {}
     # The nearest branch comes first, and its input is the one read.
     for branch in simulation._get_visible_branch_names():
@@ -53,10 +55,22 @@ def _inputs_changed_since_built(simulation, baseline, period):
         )
         return held is not None and np.array_equal(held, values)
 
+    def drawn_at_another_share(name, when):
+        if name != "uc_receives_new_claimant_health_element":
+            return False
+        share, current_law_share = (
+            each.tax_benefit_system.parameters(
+                when
+            ).gov.dwp.universal_credit.rebalancing.new_claimant_share
+            for each in (simulation, baseline)
+        )
+        return share != current_law_share
+
     changed = {
         (name, when): values
         for (name, when), values in changed.items()
         if not given_to_current_law(name, when, values)
+        and not drawn_at_another_share(name, when)
     }
     # Pay after any labour supply response, which marginal rates enter as pay.
     pay = simulation.calculate("employment_income", period)
