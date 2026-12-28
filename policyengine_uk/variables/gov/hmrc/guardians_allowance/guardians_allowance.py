@@ -31,11 +31,11 @@ class guardians_allowance(Variable):
         payable_child_weeks = where(entitled, max_(child_weeks, 0), 0)
         if not np.any(payable_child_weeks > 0):
             return payable_child_weeks
-        # Earlier rates are not included in this implementation.
-        if period.start.year < 2024:
+        # The first rate in the parameters is the one from 10 April 2006.
+        if period.start.year < 2007:
             raise ValueError(
-                "Guardian's Allowance computed cash before 2024 requires "
-                "authoritative direct cash."
+                "The model has Guardian's Allowance rates from April 2006. "
+                "Enter guardians_allowance for a year before 2007."
             )
         rate = parameters(period).gov.hmrc.guardians_allowance.weekly_rate
         return rate * payable_child_weeks

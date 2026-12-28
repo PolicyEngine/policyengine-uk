@@ -3,8 +3,8 @@
 Guardian's Allowance is a tax-free weekly payment for qualifying children or
 young people whose parental circumstances meet the statutory conditions. This
 model calculates full-rate cash from explicit, source-qualified facts. Verified
-enacted rates and tax/benefit interactions cover UK tax years 2024–2026. The
-model also includes the announced 2027–28 rate and projects rates from 2028
+enacted rates go back to April 2006, and tax/benefit interactions are verified
+for UK tax years 2024–2026. The model also includes the announced 2027–28 rate and projects rates from 2028
 using CPI. It does not adjudicate orphan eligibility or infer it from household
 relationships.
 
@@ -62,13 +62,31 @@ and weekly maintenance or living-with conditions are also external facts.
 
 | Tax year | Weekly full rate | Statutory commencement | Source |
 | --- | --- | --- | --- |
+| 2006 | £12.50 | 10 April 2006 | [SI 2006/957](https://www.legislation.gov.uk/uksi/2006/957/made) |
+| 2007 | £12.95 | 9 April 2007 | [SI 2007/1054](https://www.legislation.gov.uk/uksi/2007/1054/made) |
+| 2008 | £13.45 | 7 April 2008 | [SI 2008/798](https://www.legislation.gov.uk/uksi/2008/798/made) |
+| 2009 | £14.10 | 6 April 2009 | [SI 2009/797](https://www.legislation.gov.uk/uksi/2009/797/made) |
+| 2010 | £14.30 | 12 April 2010 | [SI 2010/978](https://www.legislation.gov.uk/uksi/2010/978/made) |
+| 2011 | £14.75 | 11 April 2011 | [SI 2011/1029](https://www.legislation.gov.uk/uksi/2011/1029/made) |
+| 2012 | £15.55 | 9 April 2012 | [SI 2012/834](https://www.legislation.gov.uk/uksi/2012/834/made) |
+| 2013 | £15.90 | 8 April 2013 | [SI 2013/716](https://www.legislation.gov.uk/uksi/2013/716/made) |
+| 2014 | £16.35 | 7 April 2014 | [SI 2014/828](https://www.legislation.gov.uk/uksi/2014/828/made) |
+| 2015 | £16.55 | 6 April 2015 | [SI 2015/439](https://www.legislation.gov.uk/uksi/2015/439/made) |
+| 2016 | £16.55 | No new order | The 2015 order |
+| 2017 | £16.70 | 10 April 2017 | [SI 2017/406](https://www.legislation.gov.uk/uksi/2017/406/made) |
+| 2018 | £17.20 | 9 April 2018 | [SI 2018/344](https://www.legislation.gov.uk/uksi/2018/344/made) |
+| 2019 | £17.60 | 8 April 2019 | [SI 2019/252](https://www.legislation.gov.uk/uksi/2019/252/made) |
+| 2020 | £17.90 | 6 April 2020 | [SI 2020/298](https://www.legislation.gov.uk/uksi/2020/298/made) |
+| 2021 | £18.00 | 12 April 2021 | [SI 2021/156](https://www.legislation.gov.uk/uksi/2021/156/made) |
+| 2022 | £18.55 | 11 April 2022 | [SI 2022/231](https://www.legislation.gov.uk/uksi/2022/231/made) |
+| 2023 | £20.40 | 10 April 2023 | [SI 2023/237](https://www.legislation.gov.uk/uksi/2023/237/made) |
 | 2024 | £21.75 | 8 April 2024 | [SI 2024/247](https://www.legislation.gov.uk/uksi/2024/247/made) |
 | 2025 | £22.10 | 7 April 2025 | [SI 2025/292](https://www.legislation.gov.uk/uksi/2025/292/made) |
 | 2026 | £22.95 | 6 April 2026 | [SI 2026/232](https://www.legislation.gov.uk/uksi/2026/232/made) |
 
 The parameter keeps these enacted statutory dates. The existing annual tax-year
 processor selects the rate at 30 April and exposes it at the tax year's January
-label. It does not blend weeks at different rates.
+label. Years before 2015 use the rate in force on 1 January. It does not blend weeks at different rates.
 
 [HMRC's Budget 2026 Annex A](https://www.gov.uk/government/publications/budget-2026-overview-of-tax-legislation-and-rates-ootlar/annex-a-rates-and-allowances#child-benefit-and-guardians-allowance)
 announces £23.75 a week for 2027–28.
@@ -82,8 +100,8 @@ child-weeks give £1,235. Rates from 2028 are projections using
 `gov.benefit_uprating_cpi`, which follows the previous September's CPI.
 They do not extend verified statutory coverage beyond 2026.
 
-Positive computed exposure before 2024 still requires authoritative direct
-cash. Direct cash, including zero, remains authoritative in every year. A
+For a year before 2007, enter the cash in `guardians_allowance`: weeks alone
+stop the calculation with an error. Direct cash, including zero, remains authoritative in every year. A
 historical cash entry alone makes no claim that historical programme
 interactions have been validated.
 
@@ -128,8 +146,8 @@ The annual date switch retains false before 7 November 2016, so its first full
 annual true value is 2017 under the April convention. This does not reconstruct
 the 2016 part-year HB or UC assessment-period transition, or Northern Ireland's
 historical UC rollout. Validated NI UC interactions here are 2024–2026.
-Guardian's Allowance is outside the current capped welfare-benefit basket;
-this change does not reconstruct the pre-2016 basket.
+Up to 2016–17 the allowance counts towards the cap, as Housing Benefit
+regulation 75G and UC regulation 79(4) said until 7 November 2016.
 
 ## Data coverage
 

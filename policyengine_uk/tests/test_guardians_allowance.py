@@ -332,8 +332,8 @@ def test_ga_does_not_reduce_a_positive_uncapped_means_tested_award(
         np.testing.assert_allclose(after[name], before[name], rtol=0, atol=0.01)
 
 
-def test_positive_computed_exposure_before_2024_requires_direct_cash():
-    year = 2023
+def test_weeks_before_the_first_rate_need_direct_cash():
+    year = 2006
     situation = family(
         [guardian(guardians_allowance_full_rate_child_weeks=52), child()], year=year
     )
@@ -343,7 +343,7 @@ def test_positive_computed_exposure_before_2024_requires_direct_cash():
     with pytest.raises(ValueError) as error:
         simulation.calculate("guardians_allowance", year)
     message = str(error.value).lower()
-    assert "2024" in message and "direct" in message
+    assert "2007" in message and "guardians_allowance" in message
 
 
 @pytest.mark.parametrize("year", [2023, 2027])
@@ -386,6 +386,23 @@ def test_enacted_dates_announced_rate_and_annual_labels():
         for date, value in rates["values"].items()
     }
     assert raw == {
+        "2006-04-10": 12.50,
+        "2007-04-09": 12.95,
+        "2008-04-07": 13.45,
+        "2009-04-06": 14.10,
+        "2010-04-12": 14.30,
+        "2011-04-11": 14.75,
+        "2012-04-09": 15.55,
+        "2013-04-08": 15.90,
+        "2014-04-07": 16.35,
+        "2015-04-06": 16.55,
+        "2017-04-10": 16.70,
+        "2018-04-09": 17.20,
+        "2019-04-08": 17.60,
+        "2020-04-06": 17.90,
+        "2021-04-12": 18.00,
+        "2022-04-11": 18.55,
+        "2023-04-10": 20.40,
         "2024-04-08": 21.75,
         "2025-04-07": 22.10,
         "2026-04-06": 22.95,
@@ -406,6 +423,24 @@ def test_enacted_dates_announced_rate_and_annual_labels():
     assert any(date < "2016-11-07" and value is False for date, value in values.items())
     system = CountryTaxBenefitSystem()
     for year, amount in [
+        # Years before 2015 read the rate in force on 1 January.
+        (2007, 12.50),
+        (2008, 12.95),
+        (2009, 13.45),
+        (2010, 14.10),
+        (2011, 14.30),
+        (2012, 14.75),
+        (2013, 15.55),
+        (2014, 15.90),
+        (2015, 16.55),
+        (2016, 16.55),
+        (2017, 16.70),
+        (2018, 17.20),
+        (2019, 17.60),
+        (2020, 17.90),
+        (2021, 18.00),
+        (2022, 18.55),
+        (2023, 20.40),
         (2024, 21.75),
         (2025, 22.10),
         (2026, 22.95),
@@ -577,3 +612,104 @@ def test_announced_2027_rate_uses_existing_annual_fiscal_labels():
     system = CountryTaxBenefitSystem()
     for date in ["2027-04-05", "2027-04-11", "2027-04-12", "2027-04-29"]:
         assert system.parameters(date).gov.hmrc.guardians_allowance.weekly_rate == 23.75
+
+
+@pytest.mark.parametrize("year", range(2015, 2024))
+def test_weeks_alone_give_an_award_in_every_year_from_2015(year):
+    """The published rates: no year may stop the household's calculation."""
+    rates = dict(
+        zip(
+            range(2015, 2024),
+            (16.55, 16.55, 16.70, 17.20, 17.60, 17.90, 18.00, 18.55, 20.40),
+        )
+    )
+    situation = family(
+        [
+            guardian(guardians_allowance_full_rate_child_weeks=52),
+            child(),
+        ],
+        year=year,
+    )
+    for person in situation["people"].values():
+        person.pop("guardians_allowance")
+    values = snapshot(situation, ("guardians_allowance", *TOTALS), year)
+    assert values["guardians_allowance"].tolist() == pytest.approx(
+        [52 * rates[year], 0], abs=0.01
+    )
+
+
+CAP = {
+    "housing_benefit": (
+        "housing_benefit_pre_benefit_cap",
+        "housing_benefit_benefit_cap_reduction",
+    ),
+    "universal_credit": (
+        "universal_credit_pre_benefit_cap",
+        "uc_benefit_cap_reduction",
+    ),
+}
+
+
+def capped_family(year, scheme, award, weeks):
+    """A lone guardian of one child, with the award before the cap entered."""
+    situation = family(
+        [
+            guardian(
+                is_entitled_to_guardians_allowance=weeks > 0,
+                guardians_allowance_full_rate_child_weeks=weeks,
+            ),
+            child(),
+        ],
+        year=year,
+        benunit={
+            before: {year: award if name == scheme else 0}
+            for name, (before, _) in CAP.items()
+        },
+        household={"region": "SOUTH_EAST"},
+    )
+    for person in situation["people"].values():
+        person.pop("guardians_allowance")
+    return situation
+
+
+@pytest.mark.parametrize("scheme", CAP)
+@pytest.mark.parametrize("year", [2015, 2016])
+def test_the_allowance_counts_towards_the_cap_until_november_2016(year, scheme):
+    """HB reg 75G and UC reg 79(4) listed it. The limit was £26,000 a year.
+
+    52 weeks at £16.55 are £860.60, so the cap takes £860.60 more from the
+    award and the family gets no more in total.
+    """
+    names = (CAP[scheme][1], "guardians_allowance", "child_benefit")
+    without = snapshot(capped_family(year, scheme, 30_000, 0), names, year)
+    with_it = snapshot(capped_family(year, scheme, 30_000, 52), names, year)
+    benefits = 30_000 + without["child_benefit"].sum()
+    assert without[names[0]].tolist() == pytest.approx([benefits - 26_000], abs=0.02)
+    assert with_it["guardians_allowance"].sum() == pytest.approx(860.60, abs=0.01)
+    assert with_it[names[0]].tolist() == pytest.approx(
+        [benefits + 860.60 - 26_000], abs=0.02
+    )
+
+
+@pytest.mark.parametrize("scheme", CAP)
+def test_the_allowance_lifts_the_cap_from_2017(scheme):
+    """SI 2016/909 made entitlement an exemption."""
+    names = (CAP[scheme][1], "guardians_allowance")
+    without = snapshot(capped_family(2017, scheme, 30_000, 0), names, 2017)
+    with_it = snapshot(capped_family(2017, scheme, 30_000, 52), names, 2017)
+    assert without[names[0]].sum() > 0
+    assert with_it[names[0]].tolist() == [0]
+    assert with_it["guardians_allowance"].sum() == pytest.approx(868.40, abs=0.01)
+
+
+@pytest.mark.parametrize("scheme", CAP)
+@pytest.mark.parametrize("extra,reduction", [(-0.01, 0), (0, 0), (0.01, 0.01)])
+def test_the_old_cap_starts_a_penny_above_the_limit(scheme, extra, reduction):
+    names = (CAP[scheme][1], "child_benefit")
+    year = 2015
+    benefit = snapshot(capped_family(year, scheme, 0, 52), names, year)
+    room = 26_000 - 860.60 - float(benefit["child_benefit"].sum())
+    values = snapshot(
+        capped_family(year, scheme, round(room, 2) + extra, 52), names, year
+    )
+    assert values[names[0]].tolist() == pytest.approx([reduction], abs=0.006)
