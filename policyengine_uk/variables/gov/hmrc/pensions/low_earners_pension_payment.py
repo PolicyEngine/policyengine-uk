@@ -3,6 +3,7 @@ from policyengine_uk.utils.child_benefit import (
     child_benefit_charge_percentage,
     round_down_to_pounds,
 )
+from policyengine_uk.utils.entries_for_one_year import entered_for
 from policyengine_uk.utils.household_subset import household_subset
 from policyengine_uk.utils.rank_members import rank_members
 from policyengine_uk.utils.supplied_inputs import is_supplied_input
@@ -409,8 +410,12 @@ def payment_to(
         investment = clip(
             person("community_investment_tax_relief", period), 0, max_(0, credits)
         )
-        couple = person("married_couples_allowance_deduction", period)
-        if (contributor & ((couple > 0) | (investment > 0))).any():
+        # Under a claim, the contributions can decide which spouse has the
+        # allowance: a contributor without it could have it in ``before``.
+        couple = (
+            person("married_couples_allowance_deduction", period) > 0
+        ) | entered_for(person.benunit, "claims_married_couples_allowance", period)
+        if (contributor & (couple | (investment > 0))).any():
             neither = dict(
                 married_couples_allowance_deduction=nil,
                 other_tax_credits=credits - investment,
