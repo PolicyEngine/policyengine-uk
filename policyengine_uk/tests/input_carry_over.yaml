@@ -19,6 +19,10 @@ stops:
   - best_start_expected_babies
   - best_start_foods_pregnancy_paid_weeks
   - best_start_pregnancy_weeks
+  - esa_contrib_assessed_assessment_phase_weeks
+  - esa_contrib_assessed_support_group_weeks
+  - esa_contrib_assessed_weekly_pension
+  - esa_contrib_assessed_work_related_group_weeks
   - housing_benefit_protected_social_rent
   - lifetime_isa_withdrawals
   - lifetime_isa_withdrawals_towards_first_home
@@ -145,6 +149,7 @@ carries:
     - employment_sector
     - employment_status
     - equitable_life_payment_capital
+    - esa_contrib_use_assessed_award
     - esa_income_appointee_saving
     - foster_child_work_agreed_for_free_hours
     - foster_parent_work_agreed_for_free_hours
@@ -544,6 +549,7 @@ carries:
   # Describes a purchase, withdrawal or birth, and does nothing in a year without one.
   # Enter it again with a new event.
   needs_its_event:
+    - esa_contrib_assessed_conditions_met
     - lifetime_isa_first_time_buyer
     - lifetime_isa_terminally_ill
     - main_residential_property_purchased_is_first_home
