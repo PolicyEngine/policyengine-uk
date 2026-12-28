@@ -8,6 +8,7 @@ whole year, whichever period the caller asks for.
 All data here are made up: five people in four families and three households.
 """
 
+import sys
 import warnings
 
 import numpy as np
@@ -324,3 +325,48 @@ def test_unweighted_still_works(weighted, plain):
     assert caught[0].filename == __file__
     assert type(result) is np.ndarray
     np.testing.assert_array_equal(result, plain.calculate("income_tax", YEAR))
+
+
+def deepest_read(simulation, variable, monkeypatch) -> tuple[int, int]:
+    """Calculate a variable; return the most reads that ran inside each other.
+
+    The second number is how many Python function calls were running then.
+    """
+    running, deepest = 0, (0, 0)
+    calculate = Simulation.calculate
+
+    def counted_calculate(self, *args, **kwargs):
+        nonlocal running, deepest
+        running += 1
+        if running > deepest[0]:
+            frame, function_calls = sys._getframe(), 0
+            while frame is not None:
+                frame, function_calls = frame.f_back, function_calls + 1
+            deepest = (running, function_calls)
+        try:
+            return calculate(self, *args, **kwargs)
+        finally:
+            running -= 1
+
+    with monkeypatch.context() as patch:
+        patch.setattr(Simulation, "calculate", counted_calculate)
+        simulation.calculate(variable, YEAR)
+    return deepest
+
+
+def test_a_nested_read_adds_one_function_call(monkeypatch):
+    """Python stops a calculation that nests about 1,000 function calls.
+
+    Income Tax nests more than 50 reads, and a reform can nest 100. So a read by
+    a formula may take one more function call than in a ``Simulation``, for
+    ``Microsimulation.calculate``, and no more.
+    """
+    plain_reads, plain_calls = deepest_read(
+        Simulation(situation=situation()), "income_tax", monkeypatch
+    )
+    reads, calls = deepest_read(
+        Microsimulation(situation=situation()), "income_tax", monkeypatch
+    )
+    assert reads == plain_reads
+    # The first read, from outside, also takes core's own ``calculate``.
+    assert calls - plain_calls <= reads + 1
