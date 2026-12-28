@@ -1,0 +1,1 @@
+The firm fee table adds HMRC money laundering supervision and spirit drinks verification fees, Health and Safety Executive daily charges for biocides and chemical classification work, the Scottish meat controls review payment, and Scottish waste carrier, broker and dealer registration and renewal.

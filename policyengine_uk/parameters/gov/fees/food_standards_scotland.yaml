@@ -1,4 +1,4 @@
-description: "Charges Food Standards Scotland makes for official controls in approved meat establishments."
+description: "Charges Food Standards Scotland makes for official controls in approved meat establishments and for reviewing a determination of them."
 metadata:
   label: "Food Standards Scotland"
 # Hourly rates for 2026-27, gross of the discount by livestock units.
@@ -317,3 +317,42 @@ approvals_and_audit_hours:
           href: https://www.foodstandards.gov.scot/business-guidance/running-a-food-business/publications/charges-for-official-controls-in-approved-meat-establishments-for-2026-27/section-3
         - title: "Food Standards Scotland, charges 2026-27, section 2"
           href: https://www.foodstandards.gov.scot/business-guidance/running-a-food-business/publications/charges-for-official-controls-in-approved-meat-establishments-for-2026-27/section-2
+meat_controls_determination_review:
+  description: "Review of a determination of the inspectors and hours needed at a meat plant: £250 paid by the operator with the request (SSI 2009/262 Sch 2 para 5(3)). It is paid back if the review, or the person later nominated to decide, finds the determination was wrong (para 5(4) and (9)), so units are the reviews where the payment was kept. The sum has stood since 28 September 2009, when it was paid to the body Food Standards Scotland replaced. Carried forward, not a forecast."
+  metadata:
+    label: "Review of a meat controls determination"
+    fee:
+      shape: flat
+      total: firm_statutory_fees
+      payee: "Food Standards Scotland"
+      nations: [SCOTLAND]
+      units:
+        input:
+          label: "Reviews of a meat controls determination where the payment was not refunded"
+          unit: review
+  in_force:
+    description: "Whether the model has a verified amount for this charge in the model year."
+    values:
+      2000-01-01: false
+      2009-09-28: true
+    metadata:
+      unit: bool
+      label: "Review of a meat controls determination in force"
+      reference:
+        - title: "The Meat (Official Controls Charges) (Scotland) Regulations 2009 (SSI 2009/262), Schedule 2 paragraph 5"
+          href: https://www.legislation.gov.uk/ssi/2009/262/schedule/2
+  amount:
+    description: "Review of a meat controls determination."
+    values:
+      2009-09-28:
+        value: 250
+        metadata:
+          reference:
+            - title: "The Meat (Official Controls Charges) (Scotland) Regulations 2009 (SSI 2009/262), Schedule 2 paragraph 5"
+              href: https://www.legislation.gov.uk/ssi/2009/262/schedule/2
+    metadata:
+      unit: currency-GBP
+      label: "Review of a meat controls determination"
+      reference:
+        - title: "The Meat (Official Controls Charges) (Scotland) Regulations 2009 (SSI 2009/262), Schedule 2 paragraph 5"
+          href: https://www.legislation.gov.uk/ssi/2009/262/schedule/2

@@ -1,4 +1,4 @@
-description: "Charges the Health and Safety Executive makes for intervention, permissioning, licensing and UK REACH."
+description: "Charges the Health and Safety Executive makes for intervention, permissioning, licensing, UK REACH, biocides and chemical classification."
 metadata:
   label: "Health and Safety Executive"
 # HSE hourly charges are £ an hour times the hours HSE invoices, which the firm
@@ -1360,3 +1360,159 @@ gmo_change_or_agreement:
     metadata:
       unit: currency-GBP
       label: "GMO contained use, change notification under reg 15(1) or application under reg 19(2)"
+biocides_active_substance_days:
+  description: "Biocides, active substance approval work: £509 for each person and day HSE works on applications to approve or renew an active substance, requests to list a simplified active substance, and meetings with applicants (SI 2022/1378 reg 21 and Sch 15 items (a) to (c), (f) and (i)). HSE bills an estimate, then charges more or pays back once the work is done; part days count in half hours of a 7.4 hour day. Units are the person days finally charged. No later change shown on 28 December 2026, so carried forward, not a forecast."
+  metadata:
+    label: "Biocides, active substance approval work"
+    fee:
+      shape: flat
+      total: firm_statutory_fees
+      payee: "Health and Safety Executive"
+      nations: GB
+      units:
+        input:
+          label: "Person days HSE charged for biocides, active substance approval work"
+          unit: person-day
+  in_force:
+    description: "Whether the model has a verified amount for this charge in the model year."
+    values:
+      2000-01-01: false
+      2024-04-01: true
+    metadata:
+      unit: bool
+      label: "Biocides, active substance approval work in force"
+      reference:
+        - title: "Health and Safety and Nuclear (Fees) Regulations 2022 (SI 2022/1378) Schedule 15, sums substituted by SI 2024/322 from 1 April 2024"
+          href: https://www.legislation.gov.uk/uksi/2022/1378/schedule/15
+  amount:
+    description: "Biocides, active substance approval work."
+    values:
+      2024-04-01:
+        value: 509
+        metadata:
+          reference:
+            - title: "Health and Safety and Nuclear (Fees) Regulations 2022 (SI 2022/1378) Schedule 15, sums substituted by SI 2024/322 from 1 April 2024"
+              href: https://www.legislation.gov.uk/uksi/2022/1378/schedule/15
+    metadata:
+      unit: currency-GBP
+      label: "Biocides, active substance approval work"
+      reference:
+        - title: "Health and Safety and Nuclear (Fees) Regulations 2022 (SI 2022/1378) Schedule 15, sums substituted by SI 2024/322 from 1 April 2024"
+          href: https://www.legislation.gov.uk/uksi/2022/1378/schedule/15
+biocides_amendment_and_listing_days:
+  description: "Biocides, amendment, listing and other assessment work: £499 for each person and day HSE works on applications to amend the conditions of an active substance, the Article 95 supplier list, confidentiality requests, classifying a product change, joining a review and technical equivalence (SI 2022/1378 reg 21 and Sch 15 items (d), (e), (g), (h) and (p) to (t)). HSE bills an estimate, then charges more or pays back once the work is done; part days count in half hours of a 7.4 hour day. Units are the person days finally charged. No later change shown on 28 December 2026, so carried forward, not a forecast."
+  metadata:
+    label: "Biocides, amendment, listing and other assessment work"
+    fee:
+      shape: flat
+      total: firm_statutory_fees
+      payee: "Health and Safety Executive"
+      nations: GB
+      units:
+        input:
+          label: "Person days HSE charged for biocides, amendment, listing and other assessment work"
+          unit: person-day
+  in_force:
+    description: "Whether the model has a verified amount for this charge in the model year."
+    values:
+      2000-01-01: false
+      2024-04-01: true
+    metadata:
+      unit: bool
+      label: "Biocides, amendment, listing and other assessment work in force"
+      reference:
+        - title: "Health and Safety and Nuclear (Fees) Regulations 2022 (SI 2022/1378) Schedule 15, sums substituted by SI 2024/322 from 1 April 2024"
+          href: https://www.legislation.gov.uk/uksi/2022/1378/schedule/15
+  amount:
+    description: "Biocides, amendment, listing and other assessment work."
+    values:
+      2024-04-01:
+        value: 499
+        metadata:
+          reference:
+            - title: "Health and Safety and Nuclear (Fees) Regulations 2022 (SI 2022/1378) Schedule 15, sums substituted by SI 2024/322 from 1 April 2024"
+              href: https://www.legislation.gov.uk/uksi/2022/1378/schedule/15
+    metadata:
+      unit: currency-GBP
+      label: "Biocides, amendment, listing and other assessment work"
+      reference:
+        - title: "Health and Safety and Nuclear (Fees) Regulations 2022 (SI 2022/1378) Schedule 15, sums substituted by SI 2024/322 from 1 April 2024"
+          href: https://www.legislation.gov.uk/uksi/2022/1378/schedule/15
+biocides_product_authorisation_days:
+  description: "Biocides, product authorisation work: £448 for each person and day HSE works on applications to authorise, renew or amend a biocidal product, emergency use permits and essential use applications (SI 2022/1378 reg 21 and Sch 15 items (j) to (o) and (u)). HSE bills an estimate, then charges more or pays back once the work is done; part days count in half hours of a 7.4 hour day. Units are the person days finally charged. No later change shown on 28 December 2026, so carried forward, not a forecast."
+  metadata:
+    label: "Biocides, product authorisation work"
+    fee:
+      shape: flat
+      total: firm_statutory_fees
+      payee: "Health and Safety Executive"
+      nations: GB
+      units:
+        input:
+          label: "Person days HSE charged for biocides, product authorisation work"
+          unit: person-day
+  in_force:
+    description: "Whether the model has a verified amount for this charge in the model year."
+    values:
+      2000-01-01: false
+      2024-04-01: true
+    metadata:
+      unit: bool
+      label: "Biocides, product authorisation work in force"
+      reference:
+        - title: "Health and Safety and Nuclear (Fees) Regulations 2022 (SI 2022/1378) Schedule 15, sums substituted by SI 2024/322 from 1 April 2024"
+          href: https://www.legislation.gov.uk/uksi/2022/1378/schedule/15
+  amount:
+    description: "Biocides, product authorisation work."
+    values:
+      2024-04-01:
+        value: 448
+        metadata:
+          reference:
+            - title: "Health and Safety and Nuclear (Fees) Regulations 2022 (SI 2022/1378) Schedule 15, sums substituted by SI 2024/322 from 1 April 2024"
+              href: https://www.legislation.gov.uk/uksi/2022/1378/schedule/15
+    metadata:
+      unit: currency-GBP
+      label: "Biocides, product authorisation work"
+      reference:
+        - title: "Health and Safety and Nuclear (Fees) Regulations 2022 (SI 2022/1378) Schedule 15, sums substituted by SI 2024/322 from 1 April 2024"
+          href: https://www.legislation.gov.uk/uksi/2022/1378/schedule/15
+clp_classification_proposal_days:
+  description: "Chemical classification proposal: £499 for each person and day HSE works on a proposal for harmonised classification and labelling under Article 37(6)(b) of the GB CLP Regulation (SI 2022/1378 reg 22 and Sch 16; the wording changed on 21 May 2026 under SI 2026/484, the sum did not). The first estimate HSE sends is at least £5,000, which is not a minimum for the final fee. HSE bills an estimate, then charges more or pays back once the work is done; part days count in half hours of a 7.4 hour day. Units are the person days finally charged. No later change shown on 28 December 2026, so carried forward, not a forecast."
+  metadata:
+    label: "Chemical classification proposal work"
+    fee:
+      shape: flat
+      total: firm_statutory_fees
+      payee: "Health and Safety Executive"
+      nations: GB
+      units:
+        input:
+          label: "Person days HSE charged for a chemical classification proposal"
+          unit: person-day
+  in_force:
+    description: "Whether the model has a verified amount for this charge in the model year."
+    values:
+      2000-01-01: false
+      2024-04-01: true
+    metadata:
+      unit: bool
+      label: "Chemical classification proposal work in force"
+      reference:
+        - title: "Health and Safety and Nuclear (Fees) Regulations 2022 (SI 2022/1378) Schedule 16, sums substituted by SI 2024/322 from 1 April 2024"
+          href: https://www.legislation.gov.uk/uksi/2022/1378/schedule/16
+  amount:
+    description: "Chemical classification proposal work."
+    values:
+      2024-04-01:
+        value: 499
+        metadata:
+          reference:
+            - title: "Health and Safety and Nuclear (Fees) Regulations 2022 (SI 2022/1378) Schedule 16, sums substituted by SI 2024/322 from 1 April 2024"
+              href: https://www.legislation.gov.uk/uksi/2022/1378/schedule/16
+    metadata:
+      unit: currency-GBP
+      label: "Chemical classification proposal work"
+      reference:
+        - title: "Health and Safety and Nuclear (Fees) Regulations 2022 (SI 2022/1378) Schedule 16, sums substituted by SI 2024/322 from 1 April 2024"
+          href: https://www.legislation.gov.uk/uksi/2022/1378/schedule/16

@@ -1,7 +1,7 @@
-description: "Customs attendance and transit parking fees HMRC charges."
+description: "Fees HMRC charges for customs attendance, transit parking, money laundering supervision and spirit drinks verification."
 metadata:
   label: "HM Revenue and Customs"
-# Rates from 1 January 2021, carried forward, not a forecast.
+# Customs rates from 1 January 2021; each other row gives its own start. All carried forward, not a forecast.
 customs_attendance_flat:
   description: "Customs attendance flat rate charge: £60.00. Rates with effect from 1 January 2021; capped at HMRC's costs and may be reduced or waived (regs 140-141). No change published, so carried forward, not a forecast."
   metadata:
@@ -452,3 +452,351 @@ transit_parking:
           href: https://www.gov.uk/government/publications/notices-to-be-made-under-the-customs-import-duty-eu-exit-regulations-2018/notices-made-under-the-customs-import-duty-eu-exit-regulations-2018
         - title: "The Customs (Import Duty) (EU Exit) Regulations 2018 (SI 2018/1248), Part 14"
           href: https://www.legislation.gov.uk/uksi/2018/1248/part/14
+aml_supervision_application:
+  description: "HMRC money laundering supervision, application fee: £300 once, when a business first registers or registers again. HMRC waives it for a business with turnover under £5,000, which uses aml_supervision_small_business_registration instead. Sums in force at 1 December 2025, when HMRC last changed its fees; sums before that date are not coded. No 2027-28 sum is published, so carried forward, not a forecast."
+  metadata:
+    label: "Money laundering supervision application fee"
+    fee:
+      shape: flat
+      total: firm_statutory_fees
+      payee: "HM Revenue and Customs"
+      nations: UK
+      units:
+        input:
+          label: "Money laundering supervision applications, leaving out those of a business with turnover under £5,000"
+          unit: application
+  in_force:
+    description: "Whether the model has a verified amount for this charge in the model year."
+    values:
+      2000-01-01: false
+      2025-12-01: true
+    metadata:
+      unit: bool
+      label: "Money laundering supervision application fee in force"
+      reference:
+        - title: "HMRC, Fees for money laundering supervision (updated 10 November 2026)"
+          href: https://www.gov.uk/guidance/money-laundering-regulations-registration-fees
+        - title: "The Money Laundering, Terrorist Financing and Transfer of Funds (Information on the Payer) Regulations 2017 (SI 2017/692), reg 102 (the power to charge)"
+          href: https://www.legislation.gov.uk/uksi/2017/692/regulation/102
+  amount:
+    description: "Money laundering supervision application fee."
+    values:
+      2025-12-01:
+        value: 300
+        metadata:
+          reference:
+            - title: "HMRC, Fees for money laundering supervision (updated 10 November 2026)"
+              href: https://www.gov.uk/guidance/money-laundering-regulations-registration-fees
+            - title: "The Money Laundering, Terrorist Financing and Transfer of Funds (Information on the Payer) Regulations 2017 (SI 2017/692), reg 102 (the power to charge)"
+              href: https://www.legislation.gov.uk/uksi/2017/692/regulation/102
+    metadata:
+      unit: currency-GBP
+      label: "Money laundering supervision application fee"
+      reference:
+        - title: "HMRC, Fees for money laundering supervision (updated 10 November 2026)"
+          href: https://www.gov.uk/guidance/money-laundering-regulations-registration-fees
+        - title: "The Money Laundering, Terrorist Financing and Transfer of Funds (Information on the Payer) Regulations 2017 (SI 2017/692), reg 102 (the power to charge)"
+          href: https://www.legislation.gov.uk/uksi/2017/692/regulation/102
+aml_supervision_premises:
+  description: "HMRC money laundering supervision, premises fee: £400 for each premises, at registration and at each yearly declaration. A premises added in the second six months of the year pays half: enter 0.5. Sums in force at 1 December 2025, when HMRC last changed its fees; sums before that date are not coded. No 2027-28 sum is published, so carried forward, not a forecast."
+  metadata:
+    label: "Money laundering supervision premises fee"
+    fee:
+      shape: flat
+      total: firm_statutory_fees
+      payee: "HM Revenue and Customs"
+      nations: UK
+      units:
+        input:
+          label: "Premises the firm registers or declares for the year, leaving out those counted in the small business rows"
+          unit: premises
+  in_force:
+    description: "Whether the model has a verified amount for this charge in the model year."
+    values:
+      2000-01-01: false
+      2025-12-01: true
+    metadata:
+      unit: bool
+      label: "Money laundering supervision premises fee in force"
+      reference:
+        - title: "HMRC, Fees for money laundering supervision (updated 10 November 2026)"
+          href: https://www.gov.uk/guidance/money-laundering-regulations-registration-fees
+        - title: "The Money Laundering, Terrorist Financing and Transfer of Funds (Information on the Payer) Regulations 2017 (SI 2017/692), reg 102 (the power to charge)"
+          href: https://www.legislation.gov.uk/uksi/2017/692/regulation/102
+  amount:
+    description: "Money laundering supervision premises fee."
+    values:
+      2025-12-01:
+        value: 400
+        metadata:
+          reference:
+            - title: "HMRC, Fees for money laundering supervision (updated 10 November 2026)"
+              href: https://www.gov.uk/guidance/money-laundering-regulations-registration-fees
+            - title: "The Money Laundering, Terrorist Financing and Transfer of Funds (Information on the Payer) Regulations 2017 (SI 2017/692), reg 102 (the power to charge)"
+              href: https://www.legislation.gov.uk/uksi/2017/692/regulation/102
+    metadata:
+      unit: currency-GBP
+      label: "Money laundering supervision premises fee"
+      reference:
+        - title: "HMRC, Fees for money laundering supervision (updated 10 November 2026)"
+          href: https://www.gov.uk/guidance/money-laundering-regulations-registration-fees
+        - title: "The Money Laundering, Terrorist Financing and Transfer of Funds (Information on the Payer) Regulations 2017 (SI 2017/692), reg 102 (the power to charge)"
+          href: https://www.legislation.gov.uk/uksi/2017/692/regulation/102
+aml_supervision_fit_and_proper_test:
+  description: "HMRC money laundering supervision, fit and proper test: £500 for each person tested in a money service business or a trust or company service provider. Sums in force at 1 December 2025, when HMRC last changed its fees; sums before that date are not coded. No 2027-28 sum is published, so carried forward, not a forecast."
+  metadata:
+    label: "Money laundering supervision fit and proper test fee"
+    fee:
+      shape: flat
+      total: firm_statutory_fees
+      payee: "HM Revenue and Customs"
+      nations: UK
+      units:
+        input:
+          label: "People put through HMRC's fit and proper test"
+          unit: person
+  in_force:
+    description: "Whether the model has a verified amount for this charge in the model year."
+    values:
+      2000-01-01: false
+      2025-12-01: true
+    metadata:
+      unit: bool
+      label: "Money laundering supervision fit and proper test fee in force"
+      reference:
+        - title: "HMRC, Fees for money laundering supervision (updated 10 November 2026)"
+          href: https://www.gov.uk/guidance/money-laundering-regulations-registration-fees
+        - title: "The Money Laundering, Terrorist Financing and Transfer of Funds (Information on the Payer) Regulations 2017 (SI 2017/692), reg 102 (the power to charge)"
+          href: https://www.legislation.gov.uk/uksi/2017/692/regulation/102
+  amount:
+    description: "Money laundering supervision fit and proper test fee."
+    values:
+      2025-12-01:
+        value: 500
+        metadata:
+          reference:
+            - title: "HMRC, Fees for money laundering supervision (updated 10 November 2026)"
+              href: https://www.gov.uk/guidance/money-laundering-regulations-registration-fees
+            - title: "The Money Laundering, Terrorist Financing and Transfer of Funds (Information on the Payer) Regulations 2017 (SI 2017/692), reg 102 (the power to charge)"
+              href: https://www.legislation.gov.uk/uksi/2017/692/regulation/102
+    metadata:
+      unit: currency-GBP
+      label: "Money laundering supervision fit and proper test fee"
+      reference:
+        - title: "HMRC, Fees for money laundering supervision (updated 10 November 2026)"
+          href: https://www.gov.uk/guidance/money-laundering-regulations-registration-fees
+        - title: "The Money Laundering, Terrorist Financing and Transfer of Funds (Information on the Payer) Regulations 2017 (SI 2017/692), reg 102 (the power to charge)"
+          href: https://www.legislation.gov.uk/uksi/2017/692/regulation/102
+aml_supervision_approval_check:
+  description: "HMRC money laundering supervision, approval process: £40 for each person checked in an accountancy service provider, art market participant, estate or letting agency business or high value dealer. Sums in force at 1 December 2025, when HMRC last changed its fees; sums before that date are not coded. No 2027-28 sum is published, so carried forward, not a forecast."
+  metadata:
+    label: "Money laundering supervision approval process fee"
+    fee:
+      shape: flat
+      total: firm_statutory_fees
+      payee: "HM Revenue and Customs"
+      nations: UK
+      units:
+        input:
+          label: "People put through HMRC's approval process"
+          unit: person
+  in_force:
+    description: "Whether the model has a verified amount for this charge in the model year."
+    values:
+      2000-01-01: false
+      2025-12-01: true
+    metadata:
+      unit: bool
+      label: "Money laundering supervision approval process fee in force"
+      reference:
+        - title: "HMRC, Fees for money laundering supervision (updated 10 November 2026)"
+          href: https://www.gov.uk/guidance/money-laundering-regulations-registration-fees
+        - title: "The Money Laundering, Terrorist Financing and Transfer of Funds (Information on the Payer) Regulations 2017 (SI 2017/692), reg 102 (the power to charge)"
+          href: https://www.legislation.gov.uk/uksi/2017/692/regulation/102
+  amount:
+    description: "Money laundering supervision approval process fee."
+    values:
+      2025-12-01:
+        value: 40
+        metadata:
+          reference:
+            - title: "HMRC, Fees for money laundering supervision (updated 10 November 2026)"
+              href: https://www.gov.uk/guidance/money-laundering-regulations-registration-fees
+            - title: "The Money Laundering, Terrorist Financing and Transfer of Funds (Information on the Payer) Regulations 2017 (SI 2017/692), reg 102 (the power to charge)"
+              href: https://www.legislation.gov.uk/uksi/2017/692/regulation/102
+    metadata:
+      unit: currency-GBP
+      label: "Money laundering supervision approval process fee"
+      reference:
+        - title: "HMRC, Fees for money laundering supervision (updated 10 November 2026)"
+          href: https://www.gov.uk/guidance/money-laundering-regulations-registration-fees
+        - title: "The Money Laundering, Terrorist Financing and Transfer of Funds (Information on the Payer) Regulations 2017 (SI 2017/692), reg 102 (the power to charge)"
+          href: https://www.legislation.gov.uk/uksi/2017/692/regulation/102
+aml_supervision_small_business_registration:
+  description: "HMRC money laundering supervision, first registration of a business with turnover under £5,000 and one premises: £200 in all, being the £300 application fee and £400 premises fee less the £500 HMRC pays back. Sums in force at 1 December 2025, when HMRC last changed its fees; sums before that date are not coded. No 2027-28 sum is published, so carried forward, not a forecast."
+  metadata:
+    label: "Money laundering supervision registration, turnover under £5,000"
+    fee:
+      shape: flat
+      total: firm_statutory_fees
+      payee: "HM Revenue and Customs"
+      nations: UK
+      units:
+        input:
+          label: "First registrations with turnover under £5,000"
+          unit: registration
+  in_force:
+    description: "Whether the model has a verified amount for this charge in the model year."
+    values:
+      2000-01-01: false
+      2025-12-01: true
+    metadata:
+      unit: bool
+      label: "Money laundering supervision registration, turnover under £5,000 in force"
+      reference:
+        - title: "HMRC, Fees for money laundering supervision (updated 10 November 2026)"
+          href: https://www.gov.uk/guidance/money-laundering-regulations-registration-fees
+        - title: "The Money Laundering, Terrorist Financing and Transfer of Funds (Information on the Payer) Regulations 2017 (SI 2017/692), reg 102 (the power to charge)"
+          href: https://www.legislation.gov.uk/uksi/2017/692/regulation/102
+  amount:
+    description: "Money laundering supervision registration, turnover under £5,000."
+    values:
+      2025-12-01:
+        value: 200
+        metadata:
+          reference:
+            - title: "HMRC, Fees for money laundering supervision (updated 10 November 2026)"
+              href: https://www.gov.uk/guidance/money-laundering-regulations-registration-fees
+            - title: "The Money Laundering, Terrorist Financing and Transfer of Funds (Information on the Payer) Regulations 2017 (SI 2017/692), reg 102 (the power to charge)"
+              href: https://www.legislation.gov.uk/uksi/2017/692/regulation/102
+    metadata:
+      unit: currency-GBP
+      label: "Money laundering supervision registration, turnover under £5,000"
+      reference:
+        - title: "HMRC, Fees for money laundering supervision (updated 10 November 2026)"
+          href: https://www.gov.uk/guidance/money-laundering-regulations-registration-fees
+        - title: "The Money Laundering, Terrorist Financing and Transfer of Funds (Information on the Payer) Regulations 2017 (SI 2017/692), reg 102 (the power to charge)"
+          href: https://www.legislation.gov.uk/uksi/2017/692/regulation/102
+aml_supervision_small_business_later_year:
+  description: "HMRC money laundering supervision, each later year of a business with turnover under £5,000 and one premises: £200, being the £400 premises fee less the £200 HMRC pays back. Sums in force at 1 December 2025, when HMRC last changed its fees; sums before that date are not coded. No 2027-28 sum is published, so carried forward, not a forecast."
+  metadata:
+    label: "Money laundering supervision later year, turnover under £5,000"
+    fee:
+      shape: flat
+      total: firm_statutory_fees
+      payee: "HM Revenue and Customs"
+      nations: UK
+      units:
+        input:
+          label: "Later years of supervision with turnover under £5,000"
+          unit: year
+  in_force:
+    description: "Whether the model has a verified amount for this charge in the model year."
+    values:
+      2000-01-01: false
+      2025-12-01: true
+    metadata:
+      unit: bool
+      label: "Money laundering supervision later year, turnover under £5,000 in force"
+      reference:
+        - title: "HMRC, Fees for money laundering supervision (updated 10 November 2026)"
+          href: https://www.gov.uk/guidance/money-laundering-regulations-registration-fees
+        - title: "The Money Laundering, Terrorist Financing and Transfer of Funds (Information on the Payer) Regulations 2017 (SI 2017/692), reg 102 (the power to charge)"
+          href: https://www.legislation.gov.uk/uksi/2017/692/regulation/102
+  amount:
+    description: "Money laundering supervision later year, turnover under £5,000."
+    values:
+      2025-12-01:
+        value: 200
+        metadata:
+          reference:
+            - title: "HMRC, Fees for money laundering supervision (updated 10 November 2026)"
+              href: https://www.gov.uk/guidance/money-laundering-regulations-registration-fees
+            - title: "The Money Laundering, Terrorist Financing and Transfer of Funds (Information on the Payer) Regulations 2017 (SI 2017/692), reg 102 (the power to charge)"
+              href: https://www.legislation.gov.uk/uksi/2017/692/regulation/102
+    metadata:
+      unit: currency-GBP
+      label: "Money laundering supervision later year, turnover under £5,000"
+      reference:
+        - title: "HMRC, Fees for money laundering supervision (updated 10 November 2026)"
+          href: https://www.gov.uk/guidance/money-laundering-regulations-registration-fees
+        - title: "The Money Laundering, Terrorist Financing and Transfer of Funds (Information on the Payer) Regulations 2017 (SI 2017/692), reg 102 (the power to charge)"
+          href: https://www.legislation.gov.uk/uksi/2017/692/regulation/102
+spirit_drinks_verification:
+  description: "Spirit Drinks Verification Scheme: £250 for each facility and each geographical indication spirit made or bottled there, so a facility that bottles two such spirits pays twice. The page gives the sum for verifications from 1 July 2025 to 30 June 2031. No law read ends the charge then, so the sum is carried forward, not a forecast. The sum before 1 July 2025 was not read."
+  metadata:
+    label: "Spirit drinks verification fee"
+    fee:
+      shape: flat
+      total: firm_statutory_fees
+      payee: "HM Revenue and Customs"
+      nations: UK
+      units:
+        input:
+          label: "Spirit drinks verifications: facilities times the geographical indication spirits at each"
+          unit: verification
+  in_force:
+    description: "Whether the model has a verified amount for this charge in the model year."
+    values:
+      2000-01-01: false
+      2025-07-01: true
+    metadata:
+      unit: bool
+      label: "Spirit drinks verification fee in force"
+      reference:
+        - title: "HMRC, Pay a spirit drinks verification fee (updated 27 November 2026)"
+          href: https://www.gov.uk/guidance/pay-spirits-drinks-verification-fee
+  amount:
+    description: "Spirit drinks verification fee."
+    values:
+      2025-07-01:
+        value: 250
+        metadata:
+          reference:
+            - title: "HMRC, Pay a spirit drinks verification fee (updated 27 November 2026)"
+              href: https://www.gov.uk/guidance/pay-spirits-drinks-verification-fee
+    metadata:
+      unit: currency-GBP
+      label: "Spirit drinks verification fee"
+      reference:
+        - title: "HMRC, Pay a spirit drinks verification fee (updated 27 November 2026)"
+          href: https://www.gov.uk/guidance/pay-spirits-drinks-verification-fee
+spirit_drinks_repeat_visit:
+  description: "Spirit Drinks Verification Scheme: £250 for each facility HMRC visits again, for a new process or a compliance check. The page gives the sum for verifications from 1 July 2025 to 30 June 2031. No law read ends the charge then, so the sum is carried forward, not a forecast. The sum before 1 July 2025 was not read."
+  metadata:
+    label: "Spirit drinks verification repeat visit fee"
+    fee:
+      shape: flat
+      total: firm_statutory_fees
+      payee: "HM Revenue and Customs"
+      nations: UK
+      units:
+        input:
+          label: "Repeat verification visits to a spirit drinks facility"
+          unit: visit
+  in_force:
+    description: "Whether the model has a verified amount for this charge in the model year."
+    values:
+      2000-01-01: false
+      2025-07-01: true
+    metadata:
+      unit: bool
+      label: "Spirit drinks verification repeat visit fee in force"
+      reference:
+        - title: "HMRC, Pay a spirit drinks verification fee (updated 27 November 2026)"
+          href: https://www.gov.uk/guidance/pay-spirits-drinks-verification-fee
+  amount:
+    description: "Spirit drinks verification repeat visit fee."
+    values:
+      2025-07-01:
+        value: 250
+        metadata:
+          reference:
+            - title: "HMRC, Pay a spirit drinks verification fee (updated 27 November 2026)"
+              href: https://www.gov.uk/guidance/pay-spirits-drinks-verification-fee
+    metadata:
+      unit: currency-GBP
+      label: "Spirit drinks verification repeat visit fee"
+      reference:
+        - title: "HMRC, Pay a spirit drinks verification fee (updated 27 November 2026)"
+          href: https://www.gov.uk/guidance/pay-spirits-drinks-verification-fee
