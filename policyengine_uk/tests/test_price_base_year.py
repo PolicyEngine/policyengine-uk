@@ -140,7 +140,10 @@ def test_ahc_adjustment_uses_one_index():
     # Both indices start in 2009, so neither prices an earlier year.
     for index in (CPI, CPI_AHC):
         assert index("2008-01-01") is None
-        assert index("2009-01-01") == 1
+    assert CPI_AHC("2009-01-01") == 1
+    # CPI is counted back from its level in 2021 (INDEX_BASES), 1.29848, over
+    # ONS's growth from 2009 to 2021.
+    assert CPI("2009-01-01") == pytest.approx(1.00774, abs=1e-5)
     for base_year in (2012, 2015, 2021):
         early_base = simulation_at_base_year(base_year)
         actual = early_base.calculate("inflation_adjustment_ahc", 2026)[0]

@@ -362,6 +362,32 @@ Annual scenarios use the rules on 30 April. In Scotland, Discretionary
 Housing Payments make up the loss from the reduction. The model omits
 these payments, so simulated losses can exceed what tenants lose in practice.
 
+## Benefit cap grace periods
+
+Enter only the part of a grace period that falls in each tax year, on the
+benefit unit. The model spreads the award evenly and applies the cap only
+outside that period. It cannot check past monthly earnings or work history.
+
+For Universal Credit, enter `uc_benefit_cap_grace_period_months`. Count
+assessment periods in which the grace period starts or ends as well as those
+wholly inside it. The nine months start on the most recent qualifying date
+under [regulation 82](https://www.legislation.gov.uk/uksi/2013/376/regulation/82).
+
+- For an existing claimant, use the first day of the assessment period in
+  which earnings fall below the threshold.
+- For a new claim, use the day after paid work ends, before entitlement begins.
+  For example, if work ends on 31 March, count from 1 April.
+
+Earnings must have reached the threshold in each of the preceding twelve
+months. Use combined earnings for a couple.
+
+For Housing Benefit, enter `housing_benefit_benefit_cap_grace_period_weeks`.
+Under [regulation 75E](https://www.legislation.gov.uk/uksi/2006/213/regulation/75E),
+count 39 weeks from the day after the last day of work. The claimant or
+partner must have worked without entitlement to Income Support, Jobseeker’s
+Allowance or Employment and Support Allowance in at least 50 of the 52 weeks
+before that last day. Count overlapping weeks only once.
+
 ## Simulating policy scenarios
 
 To test policy changes, create a scenario and apply it to your simulation. This example shows what happens when we increase Universal Credit's standard allowance for single people aged 25 or over from the current rate to £500 per month:
@@ -1178,6 +1204,40 @@ the enum names above. Supported H5 files, copies, input frames and household ext
 retain the supplied facts. This change does not infer `RELHRP`, classify agreements in
 survey records, migrate existing releases, or measure population effects. Producers must
 supply verified relationship and agreement classifications for those uses.
+
+## Childcare charges for London Council Tax Reduction
+
+In Newham from 2023–24 and Merton and Kingston upon Thames from 2025–26,
+record `childcare_expenses` **on each child receiving care**. A parent total
+alone gets the one-child limit of £175 a week. The £300 limit requires
+positive charges on at least two children. Avoid counting the same spending twice.
+
+For example, a 35-year-old lone parent in Merton earns £34,000 working 35 hours
+a week in 2026–27, has children aged three and five, pays £2,000 council tax
+and claims no Universal Credit. Entering £15,600 on the parent deducts £9,100
+and gives £1,479.54 of reduction. Entering £7,800 on each child deducts £15,600
+and covers the full £2,000 bill.
+
+Keep total spending intact for other benefits. Enter the eligible portion as
+`council_tax_reduction_eligible_childcare_expenses` on the same person if only
+some care counts. Include only care before the first Monday in September
+following the fifteenth birthday (sixteenth if disabled). A supplied
+`date_of_birth` can establish that the whole year qualifies. Enter zero if
+none qualifies. A zero on an older child with no qualifying care does not
+make spending recorded on a parent count towards the £17.10 test.
+
+A non-working partner can qualify through the ESA component included in
+the applicable amount, even after contributory ESA ends. Enter the past
+main-phase claim and capability decision where applicable. Credits alone
+do not establish a decision. For the separate 196-day route, set
+`limited_capability_for_work_for_196_days` on the partner.
+
+Set `council_tax_reduction_claim_before_april_2017` for a continuous Newham
+claim starting before 6 April 2017. Through 2025–26 its two-child limit then
+applies to births from 1 April 2018. Set family premium protection separately.
+Families where either applicant or partner has a trading loss retain the
+previous assessment pending #3536.
+
 
 ## Comparing Council Tax Reduction sources
 

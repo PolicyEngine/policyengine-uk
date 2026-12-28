@@ -830,6 +830,46 @@ finding = "ids.get_array(when, branch)"
 reason = "Shared helper. It reads who is in a later year, to line them up with the people of the first."
 
 [[include.exception]]
+rule = "core.formulas.branches"
+path = "policyengine_uk/variables/gov/dwp/pension_credit/pension_credit_income.py"
+function = "capital_after_class_3_exclusion"
+finding = "simulation.branch_name"
+reason = "It finds a name that no branch has. It works out the family's Pension Credit again without its Class 3 contributions, to see whether they alone ended the award."
+until = "Core has a public call that works out a variable again with another input changed"
+
+[[include.exception]]
+rule = "core.formulas.branches"
+path = "policyengine_uk/variables/gov/dwp/pension_credit/pension_credit_income.py"
+function = "capital_after_class_3_exclusion"
+finding = "simulation.branches"
+reason = "It finds a name that no branch has. It works out the family's Pension Credit again without its Class 3 contributions, to see whether they alone ended the award."
+until = "Core has a public call that works out a variable again with another input changed"
+
+[[include.exception]]
+rule = "core.formulas.branches"
+path = "policyengine_uk/variables/gov/dwp/pension_credit/pension_credit_income.py"
+function = "capital_after_class_3_exclusion"
+finding = "simulation.get_branch(name)"
+reason = "It works out the family's Pension Credit again without its Class 3 contributions, to see whether they alone ended the award."
+until = "Core has a public call that works out a variable again with another input changed"
+
+[[include.exception]]
+rule = "core.formulas.stores-values"
+path = "policyengine_uk/variables/gov/dwp/pension_credit/pension_credit_income.py"
+function = "capital_after_class_3_exclusion"
+finding = "branch.set_input('national_insurance', period, total)"
+reason = "It sets the amount in that branch only. It works out the family's Pension Credit again without its Class 3 contributions, to see whether they alone ended the award."
+until = "Core has a public call that works out a variable again with another input changed"
+
+[[include.exception]]
+rule = "core.formulas.stores-values"
+path = "policyengine_uk/variables/gov/dwp/pension_credit/pension_credit_income.py"
+function = "capital_after_class_3_exclusion"
+finding = "branch.set_input('ni_class_3', period, np.zeros_like(paid))"
+reason = "It sets the amount in that branch only. It works out the family's Pension Credit again without its Class 3 contributions, to see whether they alone ended the award."
+until = "Core has a public call that works out a variable again with another input changed"
+
+[[include.exception]]
 rule = "core.formulas.stored-values"
 path = "policyengine_uk/utils/statutory_parental_pay.py"
 function = "retain_leave_inputs"
@@ -905,6 +945,62 @@ path = "policyengine_uk/utils/uc_childcare_charges.py"
 function = "possible_partner"
 finding = "person.simulation.tax_benefit_system.parameters(period)"
 reason = "Shared helper of functions that have no parameters argument. It reads the simulation's own parameters, reforms included."
+
+[[include.exception]]
+rule = "core.formulas.stores-values"
+path = "policyengine_uk/variables/gov/hmrc/income_tax/allowances/uses_property_allowance.py"
+function = "hold_gains_fixed"
+finding = "branch.set_input(variable, period, branch.populations['person'].empty_array())"
+reason = "Shared helper of the Marriage Allowance and property allowance comparisons. On the comparison's own branch it sets the response of gains to nil, because measuring the response would start both comparisons again."
+
+[[include.exception]]
+rule = "core.formulas.variable-definitions"
+path = "policyengine_uk/variables/gov/hmrc/income_tax/allowances/uses_property_allowance.py"
+function = "hold_gains_fixed"
+finding = "branch.tax_benefit_system.get_variable(variable)"
+reason = "Shared helper of the same two comparisons. It asks whether a measurement has already neutralised the response, because a neutralised variable takes no input."
+
+[[include.exception]]
+rule = "core.formulas.stores-values"
+path = "policyengine_uk/variables/gov/hmrc/income_tax/allowances/uses_property_allowance.py"
+function = "with_route"
+finding = "branch.get_holder('gift_aid_charge').put_in_cache(charge, period, branch.branch_name, derived=True)"
+reason = "It stores the charge on the comparison's own branch once the route is fixed, so that the winter fuel payment charge, which reads benefits, uses the same route's charge."
+
+[[include.exception]]
+rule = "core.formulas.stored-values"
+path = "policyengine_uk/variables/gov/hmrc/income_tax/allowances/uses_property_allowance.py"
+function = "gives"
+finding = "branch.get_array('gift_aid_grossed_up', period)"
+reason = "Shared helper of the Marriage Allowance and property allowance comparisons. It asks whether a gross gift is supplied, because then its donor counts too, without working the gross gift out where nobody gives."
+
+[[include.exception]]
+rule = "core.formulas.formula-functions"
+path = "policyengine_uk/variables/gov/hmrc/income_tax/allowances/uses_property_allowance.py"
+function = "compared_gift_aid_charge"
+finding = "formula(person, period, system.parameters, homes & weighed)"
+reason = "Shared helper of the Marriage Allowance and property allowance comparisons. It asks the charge's own formula for the donors whose charge can change the choice, in the comparison's branch. Reading the variable would need a branch of its own for them in each comparison."
+
+[[include.exception]]
+rule = "core.formulas.parameters-argument"
+path = "policyengine_uk/variables/gov/hmrc/income_tax/allowances/uses_property_allowance.py"
+function = "compared_gift_aid_charge"
+finding = "system.parameters"
+reason = "The same helper. The formula takes the parameters of the comparison's branch, reforms included."
+
+[[include.exception]]
+rule = "core.formulas.stored-values"
+path = "policyengine_uk/variables/gov/hmrc/income_tax/allowances/uses_property_allowance.py"
+function = "compared_gift_aid_charge"
+finding = "branch.get_array('gift_aid_charge', period)"
+reason = "The same helper. It asks whether the charge is supplied, because then the comparison takes it as it is."
+
+[[include.exception]]
+rule = "core.formulas.variable-definitions"
+path = "policyengine_uk/variables/gov/hmrc/income_tax/allowances/uses_property_allowance.py"
+function = "compared_gift_aid_charge"
+finding = "system.get_variable('gift_aid_charge')"
+reason = "The same helper. It finds the charge's formula, and asks whether a reform replaced it, because then the comparison reads the variable."
 
 [[include.exception]]
 rule = "core.formulas.variable-definitions"
@@ -1085,6 +1181,46 @@ function = "baseline_private_school_vat.formula"
 finding = "parameters.baseline"
 reason = "Core has no parameters.current_law(period) yet, so it reads the copy of current law's parameters kept on the parameter tree."
 until = "The function reads parameters.current_law(period), once core has it (https://github.com/PolicyEngine/policyengine-uk/issues/3450)"
+
+[[include.exception]]
+rule = "core.formulas.branches"
+path = "policyengine_uk/variables/gov/hmrc/income_tax/charges/gift_aid_charge.py"
+function = "tax_without_relief_at_source"
+finding = "source.branch_name"
+reason = "It checks that the name of the new branch isn't the one it starts from, because the function can run inside another comparison."
+until = "Core has a public branch that holds chosen households, and this calculation uses it (https://github.com/PolicyEngine/policyengine-uk/issues/3450)"
+
+[[include.exception]]
+rule = "core.formulas.branches"
+path = "policyengine_uk/variables/gov/hmrc/income_tax/charges/gift_aid_charge.py"
+function = "tax_without_relief_at_source"
+finding = "source.branches"
+reason = "It picks a branch name that no other branch has, so the calculation never reads another one's values."
+until = "Core has a public branch that holds chosen households, and this calculation uses it (https://github.com/PolicyEngine/policyengine-uk/issues/3450)"
+
+[[include.exception]]
+rule = "core.formulas.branches"
+path = "policyengine_uk/variables/gov/hmrc/income_tax/charges/gift_aid_charge.py"
+function = "tax_without_relief_at_source"
+finding = "source.branches"
+reason = "It removes the branch once the tax is known, to free its memory."
+until = "Core has a public branch that holds chosen households, and this calculation uses it (https://github.com/PolicyEngine/policyengine-uk/issues/3450)"
+
+[[include.exception]]
+rule = "core.formulas.branches"
+path = "policyengine_uk/variables/gov/hmrc/income_tax/charges/gift_aid_charge.py"
+function = "tax_without_relief_at_source"
+finding = "source.get_branch(name)"
+reason = "It works out the donors' tax again with the pension contribution left in income, for the donors' households only, to save time."
+until = "Core has a public branch that holds chosen households, and this calculation uses it (https://github.com/PolicyEngine/policyengine-uk/issues/3450)"
+
+[[include.exception]]
+rule = "core.formulas.stores-values"
+path = "policyengine_uk/variables/gov/hmrc/income_tax/charges/gift_aid_charge.py"
+function = "tax_without_relief_at_source"
+finding = "branch.set_input(variable, period, donors.take(values))"
+reason = "It enters no personal pension contribution on its own branch, and holds the allowances and elections at the values already settled. The simulation keeps its inputs."
+until = "Core has a public branch that holds chosen households, and this calculation uses it (https://github.com/PolicyEngine/policyengine-uk/issues/3450)"
 
 [[include.exception]]
 rule = "core.formulas.current-law"

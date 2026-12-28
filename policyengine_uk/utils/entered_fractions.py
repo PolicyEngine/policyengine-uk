@@ -75,12 +75,23 @@ def record_entered_fractions(simulation, situation, builder):
     person = simulation.populations["person"]
     if builder.has_axes or len(people) != person.count:
         return
+    # Above £131,072 even whole pennies can coincide in float32.
+    pennies = {}
+    simulation._childcare_pennies = pennies
     marks = {}
     for row, inputs in enumerate(people.values()):
         for name, values in (inputs or {}).items():
             if not isinstance(values, dict):
                 values = {builder.default_period: values}
             for when, value in values.items():
+                if (
+                    isinstance(value, float)
+                    and value >= 131_072
+                    and np.isfinite(value)
+                    and round(value, 2) != round(float(np.float32(value)), 2)
+                ):
+                    key = (name, period(str(when)))
+                    pennies.setdefault(key, {})[row] = value
                 if isinstance(value, float) and lost_fractions(value) is not None:
                     key = (name, "default", period(str(when)))
                     marks.setdefault(key, np.zeros(len(people), dtype=bool))[row] = True

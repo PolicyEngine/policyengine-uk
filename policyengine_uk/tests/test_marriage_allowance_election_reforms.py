@@ -656,6 +656,13 @@ LANDLORD_ON_THE_BORDER = [
     ),
     dict(age=38, employment_income=9_000.0),
 ]
+# Donors whose Income Tax may not cover the 25p reclaimed on each £1 they give.
+SMALL_GIFT = adults([40, 38], incomes=(13_830.0, 12_569.0))
+SMALL_GIFT[0]["gift_aid"] = 0.40
+LARGER_GIFT = [dict(SMALL_GIFT[0], gift_aid=1.20), SMALL_GIFT[1]]
+GIFT_WITHOUT_TAX = adults([40, 38], second=dict(gift_aid=1_200.0))
+GIFT_AND_PENSION = adults([40, 38], incomes=(15_000.0, 9_000.0))
+GIFT_AND_PENSION[0].update(gift_aid=800.0, personal_pension_contributions=1_500.0)
 
 
 def couple(people_inputs, reform, election=None):
@@ -919,6 +926,20 @@ EXPANDED_MARRIAGE_ALLOWANCE = {
             [True, False],
             [138, 3_234],
         ),
+        # Nobody lets property, so this reform charges none of these donors.
+        # The election takes the first spouse's tax from 252 to nil and costs the
+        # second (12,569 - 11,310) x 20% = 251.80. No tax is left to cover the
+        # 10p reclaimed on the gift, so the first pays it. The couple saves 10p.
+        (ChargeOnALettingGap, SMALL_GIFT, [False, True], [0.10, 251.80]),
+        # The same with 30p reclaimed, more than the 20p saved.
+        (ChargeOnALettingGap, LARGER_GIFT, [False, False], [252, 0]),
+        # The second spouse has no tax, so they pay the 300 reclaimed on their
+        # gift whoever elects. Electing saves the first 252.
+        (ChargeOnALettingGap, GIFT_WITHOUT_TAX, [False, True], [3_234, 300]),
+        # The first spouse's tax is (13,500 - 12,570) x 20% = 186, or 486 with
+        # the pension contribution left in their income. The election leaves
+        # 486 - 252 = 234 of that, which covers the 200 reclaimed.
+        (ChargeOnALettingGap, GIFT_AND_PENSION, [False, True], [0, 0]),
     ],
     ids=[
         "letting gap",
@@ -938,6 +959,10 @@ EXPANDED_MARRIAGE_ALLOWANCE = {
         "charge on the wealthiest",
         "charge on what each would receive",
         "charge on the election with half the pay",
+        "small gift",
+        "gift that costs more than the election saves",
+        "gift by a spouse with no tax",
+        "gift by a spouse who pays into a pension",
     ],
 )
 @pytest.mark.parametrize("together", [False, True], ids=["one by one", "together"])
@@ -974,12 +999,14 @@ def test_the_least_tax_election_by_hand(
     [
         (None, OLDER),
         (None, LANDLORD),
+        (None, GIFT_WITHOUT_TAX),
         (HIGHER_BASIC_RATE, OLDER),
         (EXPANDED_MARRIAGE_ALLOWANCE, OLDER),
     ],
     ids=[
         "current law",
         "with a landlord's route",
+        "with a donor whose tax doesn't cover the gift",
         "with a higher basic rate",
         "with the model's own reform formulas",
     ],

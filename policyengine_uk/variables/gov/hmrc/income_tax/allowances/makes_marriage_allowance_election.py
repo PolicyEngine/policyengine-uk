@@ -26,6 +26,9 @@ from policyengine_uk.utils.supplied_inputs import (
 from policyengine_uk.variables.gov.hmrc.income_tax.allowances.uses_property_allowance import (
     INDEPENDENT_OF_ROUTE,
     ROUTE_INPUTS,
+    compared_gift_aid_charge,
+    gives,
+    hold_gains_fixed,
 )
 
 # The election is weighed on income tax before the winter fuel payment charge.
@@ -99,7 +102,8 @@ def tax_positions(homes, period, cases, held, route_inputs):
     Where ``homes`` holds the households once for each case, each case is
     set on a copy of its own and one calculation gives them all. Where it
     holds them once (see ``copies_for``, or a subset could not be made), the
-    cases are calculated one after another.
+    cases are calculated one after another. The case with no election comes last,
+    since it needs the others' reductions (see ``with_gift_aid_charge``).
     """
     if homes.copies == len(cases):
         return calculate_cases(
@@ -114,11 +118,12 @@ def tax_positions(homes, period, cases, held, route_inputs):
             {name: case},
             held,
             route_inputs,
+            earlier=list(positions.values()),
         )
     return positions
 
 
-def calculate_cases(homes, name, period, cases, held, route_inputs):
+def calculate_cases(homes, name, period, cases, held, route_inputs, earlier=()):
     """Calculate ``cases`` in one branch, each on its own copy in ``homes``.
 
     The people with a positive ``relinquished`` amount elect. The branch cuts
@@ -141,6 +146,10 @@ def calculate_cases(homes, name, period, cases, held, route_inputs):
     for the counterfactual it represents. The branch reads the simulation's
     cached arrays, copying each as it first reads it, and is dropped
     afterwards so a later period starts from a fresh branch.
+
+    The tax includes any Gift Aid shortfall (see ``with_gift_aid_charge``).
+    ``earlier`` holds the results of the cases calculated before, each with an
+    election.
     """
     relinquished = homes.take_each([case.relinquished for case in cases.values()])
     proposed = {RELINQUISHED: relinquished}
@@ -166,6 +175,9 @@ def calculate_cases(homes, name, period, cases, held, route_inputs):
         # private counterfactuals must compare formula tax at each allowance
         # cut. Deletion only changes the branch's private storage.
         branch.delete_arrays(COMPARED_TAX, period)
+        donors = gives(branch, period, held["gift_aid"])
+        if donors.any():
+            hold_gains_fixed(branch, period)
         election = "makes_marriage_allowance_election"
         # Setting an input drops the values that may have been calculated from
         # another election. Then each is held as a value the branch calculated,
@@ -185,6 +197,10 @@ def calculate_cases(homes, name, period, cases, held, route_inputs):
         outputs = {
             variable: population(variable, period) for variable in BRANCH_OUTPUTS
         }
+        if donors.any():
+            outputs[COMPARED_TAX] = with_gift_aid_charge(
+                homes, branch, period, cases, outputs, donors, earlier
+            )
     finally:
         del simulation.branches[name]
         release_branch(branch)
@@ -195,6 +211,38 @@ def calculate_cases(homes, name, period, cases, held, route_inputs):
         }
         for copy, case_name in enumerate(cases)
     }
+
+
+def with_gift_aid_charge(homes, branch, period, cases, outputs, donors, earlier):
+    """The compared tax in ``branch``, with the Gift Aid shortfall
+    (``gift_aid_charge``) of the ``donors`` whose couple the election could save
+    tax.
+
+    Either spouse's change in tax can be offset by their own shortfall. In a case
+    with an election, the shortfall counts for the couples it gives a tax
+    reduction. With no election, it counts for those that any election gives one,
+    here or in the ``earlier`` cases. No other couple may elect, so theirs is
+    never weighed.
+    """
+    reduced = [
+        homes.one_copy(outputs[REDUCTION], copy) > 0 for copy in range(len(cases))
+    ]
+    elections = [position[REDUCTION] > 0 for position in earlier] + [
+        gains
+        for case, gains in zip(cases.values(), reduced)
+        if case.receivable is not None
+    ]
+    by_any_election = sum(elections) > 0
+    gaining = homes.take_each(
+        [
+            homes.expand(by_any_election if case.receivable is None else gains)
+            for case, gains in zip(cases.values(), reduced)
+        ]
+    )
+    weighed = branch.populations["person"].benunit.any(gaining)
+    return outputs[COMPARED_TAX] + compared_gift_aid_charge(
+        branch, period, donors, weighed
+    )
 
 
 def copies_for(cases, person, period):
@@ -486,9 +534,9 @@ class makes_marriage_allowance_election(Variable):
             return Case(relinquished=given_up, receivable=spouse * partner(given_up))
 
         cases = {
-            "without_election": Case(relinquished=np.zeros_like(transferable)),
             "first_elects": electing(first),
             "second_elects": electing(spouse & ~first),
+            "without_election": Case(relinquished=np.zeros_like(transferable)),
         }
         with household_subset(
             simulation,
@@ -497,7 +545,7 @@ class makes_marriage_allowance_election(Variable):
             copies=copies_for(cases, person, period),
         ) as homes:
             positions = tax_positions(homes, period, cases, held, route_inputs)
-        without, first_elects, second_elects = positions.values()
+        first_elects, second_elects, without = positions.values()
         # Each spouse's position in the case in which they elect, and in the
         # case in which their partner does. One pair of cases gives both
         # directions for every couple.
@@ -530,6 +578,7 @@ class makes_marriage_allowance_election(Variable):
         # law they are the Step 6 saving after the recipient's allocation and
         # the tax cost of the transferor's reduced personal allowance. A charge
         # or relief a reform gives either spouse for the election counts too.
+        # Both positions include any Gift Aid shortfall.
         # Only the changes and eligibility flags are zero outside the
         # comparison. The simulation keeps its own tax and allowances.
         partner_saving = partner(
