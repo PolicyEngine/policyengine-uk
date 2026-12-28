@@ -1,4 +1,7 @@
 from policyengine_uk.model_api import *
+from policyengine_uk.variables.household.consumption.rent._site_payment import (
+    liable_for_rent_or_site,
+)
 from policyengine_uk.variables.household.income._householder_rent import (
     commercial_payer_to_head_only,
     hb_commercial_payer,
@@ -62,7 +65,7 @@ class is_benefit_unit_non_dependant_for_legacy_benefits(Variable):
             "is_child_or_qualifying_young_person_for_child_benefit", period
         ) & ~person("is_care_leaver_outside_housing_benefit_family", period)
         # Reg 3(2)(d)-(e) and (3): joint tenants and commercial payers.
-        liable = person("is_liable_for_household_rent", period)
+        liable = liable_for_rent_or_site(person, period)
         lives_with_other_tenant = (
             person.benunit.any(liable)
             & ~person.benunit("benunit_contains_household_head", period)
