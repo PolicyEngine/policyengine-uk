@@ -1,3 +1,6 @@
+import sys
+from contextlib import contextmanager
+
 from policyengine_uk.model_api import *
 from policyengine_uk.utils.compared_choices import (
     choice_being_compared,
@@ -220,6 +223,21 @@ def same_bits(a, b):
     )
 
 
+@contextmanager
+def room_for_nested_tax():
+    """Raise Python's recursion limit while tax is worked out inside tax.
+
+    With labour supply responses, the calculation can already be close to the
+    default of 1,000 frames when it reaches the election.
+    """
+    limit = sys.getrecursionlimit()
+    try:
+        sys.setrecursionlimit(max(limit, 1_200))
+        yield
+    finally:
+        sys.setrecursionlimit(limit)
+
+
 def release(branch):
     """Free the arrays a deleted branch holds.
 
@@ -394,7 +412,10 @@ class makes_marriage_allowance_election(Variable):
             person.get_rank(person.benunit, np.zeros(person.count), condition=spouse)
             == 0
         )
-        with household_subset(simulation, "electing_households", compare) as homes:
+        with (
+            room_for_nested_tax(),
+            household_subset(simulation, "electing_households", compare) as homes,
+        ):
             subset_held = {name: homes.take(value) for name, value in held.items()}
             route_inputs = {
                 name: homes.take(value) for name, value in route_inputs.items()
