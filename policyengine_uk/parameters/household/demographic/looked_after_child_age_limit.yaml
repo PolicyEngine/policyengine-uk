@@ -1,6 +1,6 @@
 description: Age below which a person can be a child looked after by a local authority, and so a foster child.
 values:
-  2010-01-01: 18
+  1991-10-14: 18
 metadata:
   unit: year
   label: looked-after child age limit

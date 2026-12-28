@@ -1,0 +1,312 @@
+# Child Support Act 1991 Schedule 1 paragraphs 2 to 5 and SI 2012/2677 regulations 43 to 45.
+# https://www.legislation.gov.uk/ukpga/1991/48/schedule/1
+# https://www.legislation.gov.uk/uksi/2012/2677/part/4/chapter/2
+# Reduced rate = 7 + (income - 100) x the regulation 43 percentage.
+
+# 7 + 56 x 25% = 21.
+- name: "Case 1, income of 156 pays the reduced rate for two children."
+  period: 2026
+  absolute_error_margin: 0.001
+  relative_error_margin: 0
+  input:
+    child_maintenance_service_assessed_route: INCOME
+    child_maintenance_service_assessed_gross_weekly_income: 156
+    child_maintenance_service_qualifying_children: 2
+    child_maintenance_service_relevant_other_children: 0
+    country: "ENGLAND"
+  output:
+    child_maintenance_service_weekly_rate_available: true
+    child_maintenance_service_weekly_rate: 21
+
+# DWP guide: 7 + 73 x 21.2% = 22.476; the guide rounds it to 22.48.
+- name: "Case 2, DWP's Ian example, with one other child."
+  period: 2026
+  absolute_error_margin: 0.001
+  relative_error_margin: 0
+  input:
+    child_maintenance_service_assessed_route: INCOME
+    child_maintenance_service_assessed_gross_weekly_income: 173
+    child_maintenance_service_qualifying_children: 2
+    child_maintenance_service_relevant_other_children: 1
+    country: "ENGLAND"
+  output:
+    child_maintenance_service_weekly_rate_available: true
+    child_maintenance_service_weekly_rate: 22.476
+
+# Paragraph 5(b): below 7.
+- name: "Case 3, no income is the nil rate."
+  period: 2026
+  absolute_error_margin: 0.001
+  relative_error_margin: 0
+  input:
+    child_maintenance_service_assessed_route: INCOME
+    child_maintenance_service_assessed_gross_weekly_income: 0
+    child_maintenance_service_qualifying_children: 1
+    child_maintenance_service_relevant_other_children: 0
+    country: "ENGLAND"
+  output:
+    child_maintenance_service_weekly_rate_available: true
+    child_maintenance_service_weekly_rate: 0
+
+# Paragraph 5(b): below 7.
+- name: "Case 4, income a penny below the nil-rate limit is the nil rate."
+  period: 2026
+  absolute_error_margin: 0.001
+  relative_error_margin: 0
+  input:
+    child_maintenance_service_assessed_route: INCOME
+    child_maintenance_service_assessed_gross_weekly_income: 6.99
+    child_maintenance_service_qualifying_children: 1
+    child_maintenance_service_relevant_other_children: 0
+    country: "ENGLAND"
+  output:
+    child_maintenance_service_weekly_rate_available: true
+    child_maintenance_service_weekly_rate: 0
+
+# Paragraph 5(b) says below 7, so 7 is not nil.
+- name: "Case 5, income of exactly 7 is the flat rate."
+  period: 2026
+  absolute_error_margin: 0.001
+  relative_error_margin: 0
+  input:
+    child_maintenance_service_assessed_route: INCOME
+    child_maintenance_service_assessed_gross_weekly_income: 7
+    child_maintenance_service_qualifying_children: 1
+    child_maintenance_service_relevant_other_children: 0
+    country: "ENGLAND"
+  output:
+    child_maintenance_service_weekly_rate_available: true
+    child_maintenance_service_weekly_rate: 7
+
+# Paragraph 4(1)(a): 100 or less.
+- name: "Case 6, income of exactly 100 is the flat rate."
+  period: 2026
+  absolute_error_margin: 0.001
+  relative_error_margin: 0
+  input:
+    child_maintenance_service_assessed_route: INCOME
+    child_maintenance_service_assessed_gross_weekly_income: 100
+    child_maintenance_service_qualifying_children: 3
+    child_maintenance_service_relevant_other_children: 0
+    country: "ENGLAND"
+  output:
+    child_maintenance_service_weekly_rate_available: true
+    child_maintenance_service_weekly_rate: 7
+
+# 7 + 50 x 17% = 15.50.
+- name: "Case 7, the reduced rate starts above 100."
+  period: 2026
+  absolute_error_margin: 0.001
+  relative_error_margin: 0
+  input:
+    child_maintenance_service_assessed_route: INCOME
+    child_maintenance_service_assessed_gross_weekly_income: 150
+    child_maintenance_service_qualifying_children: 1
+    child_maintenance_service_relevant_other_children: 0
+    country: "ENGLAND"
+  output:
+    child_maintenance_service_weekly_rate_available: true
+    child_maintenance_service_weekly_rate: 15.5
+
+# 7 + 50 x 13.2% = 13.60.
+- name: "Case 8, the reduced rate for one child and two other children."
+  period: 2026
+  absolute_error_margin: 0.001
+  relative_error_margin: 0
+  input:
+    child_maintenance_service_assessed_route: INCOME
+    child_maintenance_service_assessed_gross_weekly_income: 150
+    child_maintenance_service_qualifying_children: 1
+    child_maintenance_service_relevant_other_children: 2
+    country: "ENGLAND"
+  output:
+    child_maintenance_service_weekly_rate_available: true
+    child_maintenance_service_weekly_rate: 13.6
+
+# 7 + 50 x 26.4% = 20.20.
+- name: "Case 9, the reduced rate for four children uses the three-or-more row."
+  period: 2026
+  absolute_error_margin: 0.001
+  relative_error_margin: 0
+  input:
+    child_maintenance_service_assessed_route: INCOME
+    child_maintenance_service_assessed_gross_weekly_income: 150
+    child_maintenance_service_qualifying_children: 4
+    child_maintenance_service_relevant_other_children: 1
+    country: "ENGLAND"
+  output:
+    child_maintenance_service_weekly_rate_available: true
+    child_maintenance_service_weekly_rate: 20.2
+
+# 7 + 50 x 23.8% = 18.90.
+- name: "Case 10, four other children use the three-or-more column."
+  period: 2026
+  absolute_error_margin: 0.001
+  relative_error_margin: 0
+  input:
+    child_maintenance_service_assessed_route: INCOME
+    child_maintenance_service_assessed_gross_weekly_income: 150
+    child_maintenance_service_qualifying_children: 3
+    child_maintenance_service_relevant_other_children: 4
+    country: "ENGLAND"
+  output:
+    child_maintenance_service_weekly_rate_available: true
+    child_maintenance_service_weekly_rate: 18.9
+
+# Paragraph 3(1)(b): less than 200. 7 + 99 x 31% = 37.69.
+- name: "Case 11, the reduced rate applies up to 200."
+  period: 2026
+  absolute_error_margin: 0.001
+  relative_error_margin: 0
+  input:
+    child_maintenance_service_assessed_route: INCOME
+    child_maintenance_service_assessed_gross_weekly_income: 199
+    child_maintenance_service_qualifying_children: 3
+    child_maintenance_service_relevant_other_children: 0
+    country: "ENGLAND"
+  output:
+    child_maintenance_service_weekly_rate_available: true
+    child_maintenance_service_weekly_rate: 37.69
+
+# Paragraph 2: 200 x 89% x 12% = 21.36. The reduced rate would give 7 + 100 x 14.1% = 21.10.
+- name: "Case 12, income of exactly 200 is the basic rate."
+  period: 2026
+  absolute_error_margin: 0.001
+  relative_error_margin: 0
+  input:
+    child_maintenance_service_assessed_route: INCOME
+    child_maintenance_service_assessed_gross_weekly_income: 200
+    child_maintenance_service_qualifying_children: 1
+    child_maintenance_service_relevant_other_children: 1
+    country: "ENGLAND"
+  output:
+    child_maintenance_service_weekly_rate_available: true
+    child_maintenance_service_weekly_rate: 21.36
+
+# Paragraph 2: 600 x 16% = 96.
+- name: "Case 13, the income route also makes the basic-rate component available."
+  period: 2026
+  absolute_error_margin: 0.001
+  relative_error_margin: 0
+  input:
+    child_maintenance_service_assessed_route: INCOME
+    child_maintenance_service_assessed_gross_weekly_income: 600
+    child_maintenance_service_qualifying_children: 2
+    child_maintenance_service_relevant_other_children: 0
+    country: "ENGLAND"
+  output:
+    child_maintenance_service_basic_rate_component_available: true
+    child_maintenance_service_basic_rate_weekly_component: 96
+    child_maintenance_service_weekly_rate_available: true
+    child_maintenance_service_weekly_rate: 96
+
+# Paragraph 2: 600 x 16% = 96.
+- name: "Case 14, a confirmed basic-rate assessment gives the same amount without a route."
+  period: 2026
+  absolute_error_margin: 0.001
+  relative_error_margin: 0
+  input:
+    child_maintenance_service_basic_rate_assessment_confirmed: true
+    child_maintenance_service_assessed_gross_weekly_income: 600
+    child_maintenance_service_qualifying_children: 2
+    child_maintenance_service_relevant_other_children: 0
+    country: "ENGLAND"
+  output:
+    child_maintenance_service_weekly_rate_available: true
+    child_maintenance_service_weekly_rate: 96
+
+# Paragraph 4(1)(b) and (c).
+- name: "Case 15, a prescribed benefit sets the flat rate without any income."
+  period: 2026
+  absolute_error_margin: 0.001
+  relative_error_margin: 0
+  input:
+    child_maintenance_service_assessed_route: FLAT_RATE_BENEFIT
+    child_maintenance_service_qualifying_children: 2
+    country: "ENGLAND"
+  output:
+    child_maintenance_service_weekly_rate_available: true
+    child_maintenance_service_weekly_rate: 7
+
+# Paragraph 4(1)(b) has no income limit, and the basic rate does not apply.
+- name: "Case 16, a prescribed benefit sets the flat rate whatever the income."
+  period: 2026
+  absolute_error_margin: 0.001
+  relative_error_margin: 0
+  input:
+    child_maintenance_service_basic_rate_assessment_confirmed: true
+    child_maintenance_service_assessed_route: FLAT_RATE_BENEFIT
+    child_maintenance_service_assessed_gross_weekly_income: 600
+    child_maintenance_service_qualifying_children: 2
+    child_maintenance_service_relevant_other_children: 0
+    country: "ENGLAND"
+  output:
+    child_maintenance_service_basic_rate_component_available: false
+    child_maintenance_service_basic_rate_weekly_component: 0
+    child_maintenance_service_weekly_rate_available: true
+    child_maintenance_service_weekly_rate: 7
+
+# Paragraph 4(2) and regulation 44(3): 7 / 2 = 3.50.
+- name: "Case 17, half the flat rate if the partner also pays."
+  period: 2026
+  absolute_error_margin: 0.001
+  relative_error_margin: 0
+  input:
+    child_maintenance_service_assessed_route: FLAT_RATE_BENEFIT_PARTNER_ALSO_PAYS
+    child_maintenance_service_qualifying_children: 1
+    country: "ENGLAND"
+  output:
+    child_maintenance_service_weekly_rate_available: true
+    child_maintenance_service_weekly_rate: 3.5
+
+# Paragraph 5(a) and regulation 45(1); paragraph 1(1).
+- name: "Case 18, the nil rate comes before every other rate."
+  period: 2026
+  absolute_error_margin: 0.001
+  relative_error_margin: 0
+  input:
+    child_maintenance_service_basic_rate_assessment_confirmed: true
+    child_maintenance_service_assessed_route: NIL_RATE
+    child_maintenance_service_assessed_gross_weekly_income: 600
+    child_maintenance_service_qualifying_children: 2
+    child_maintenance_service_relevant_other_children: 0
+    country: "ENGLAND"
+  output:
+    child_maintenance_service_basic_rate_component_available: false
+    child_maintenance_service_basic_rate_weekly_component: 0
+    child_maintenance_service_weekly_rate_available: true
+    child_maintenance_service_weekly_rate: 0
+
+# Each paying parent has their own route: 156 gives 7 + 56 x 25% = 21; a benefit gives 7.
+- name: "Case 19, two paying parents in one household keep their own rates."
+  period: 2026
+  absolute_error_margin: 0.001
+  relative_error_margin: 0
+  input:
+    people:
+      person1:
+        age: 35
+        child_maintenance_service_assessed_route: INCOME
+        child_maintenance_service_assessed_gross_weekly_income: 156
+        child_maintenance_service_qualifying_children: 2
+        child_maintenance_service_relevant_other_children: 0
+      person2:
+        age: 40
+        child_maintenance_service_assessed_route: FLAT_RATE_BENEFIT
+        child_maintenance_service_qualifying_children: 1
+      person3:
+        age: 40
+    benunits:
+      benunit1:
+        members: [person1]
+      benunit2:
+        members: [person2]
+      benunit3:
+        members: [person3]
+    households:
+      household:
+        members: [person1, person2, person3]
+        country: ENGLAND
+  output:
+    child_maintenance_service_weekly_rate_available: [true, true, false]
+    child_maintenance_service_weekly_rate: [21, 7, 0]

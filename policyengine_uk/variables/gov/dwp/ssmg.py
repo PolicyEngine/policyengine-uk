@@ -7,7 +7,8 @@ class ssmg(Variable):
     documentation = (
         "The survey reports Sure Start Maternity Grant and Best Start Grant "
         "under the same benefit code. The model counts grants in Scotland "
-        "through Best Start Grant from 2024."
+        "through Best Start Grant from 2019-20, and in 2018-19 where the "
+        "family gets Best Start Grant for a birth it covers."
     )
     entity = Person
     definition_period = YEAR
@@ -19,6 +20,13 @@ class ssmg(Variable):
         reported_receipt = person("ssmg_reported", period) > 0
         return reported_receipt * parameters(period).gov.dwp.ssmg.rate
 
-    def formula_2024(person, period, parameters):
+    def formula_2018(person, period, parameters):
+        in_scotland = person.household("country", period) == Country.SCOTLAND
+        best_start = person.benunit("best_start_pregnancy_and_baby_payment", period) > 0
+        return where(
+            in_scotland & best_start, 0, ssmg.formula(person, period, parameters)
+        )
+
+    def formula_2019(person, period, parameters):
         in_scotland = person.household("country", period) == Country.SCOTLAND
         return where(in_scotland, 0, ssmg.formula(person, period, parameters))

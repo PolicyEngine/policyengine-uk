@@ -228,6 +228,12 @@ def _restrict(branch, positions) -> bool:
                 holder._split_omissions = {
                     slot: missing[kept] for slot, missing in omissions.items()
                 }
+            # Compare later September writes with the same people as the mask.
+            september = getattr(holder, "_september_inputs", None)
+            if september:
+                holder._september_inputs = {
+                    slot: values[kept] for slot, values in september.items()
+                }
             # The branch's arrays are its own copies now, not views of its
             # parent's (see InMemoryStorage.clone).
             storage.__dict__.pop("_shared", None)
@@ -250,14 +256,26 @@ def _restrict(branch, positions) -> bool:
         for key, values in list(model_values.items()):
             entity = branch.tax_benefit_system.get_variable(key[0]).entity.key
             model_values[key] = values[positions[entity]]
+    # Entries whose fraction of a penny float32 dropped (see
+    # utils.entered_fractions).
+    marks = getattr(branch, "_entered_fractions", None)
+    if marks:
+        entities = branch.tax_benefit_system
+        branch._entered_fractions = {
+            key: lost[positions[entities.get_variable(key[0]).entity.key]]
+            for key, lost in marks.items()
+        }
     branch._fast_cache = {}
     return True
 
 
-def _release_branch(branch) -> None:
-    """Release a dropped branch and any remaining child branches."""
+def release_branch(branch) -> None:
+    """Release the arrays of a dropped branch and of any branches it still has.
+
+    policyengine-core keeps each branch until the outermost calculation under
+    way ends, so without this they would last as long."""
     for child in list(getattr(branch, "branches", {}).values()):
-        _release_branch(child)
+        release_branch(child)
     if hasattr(branch, "branches"):
         branch.branches.clear()
     for population in branch.populations.values():
@@ -282,4 +300,4 @@ def _drop(made) -> None:
     for simulation, name in reversed(made):
         branch = simulation.branches.pop(name, None)
         if branch is not None:
-            _release_branch(branch)
+            release_branch(branch)

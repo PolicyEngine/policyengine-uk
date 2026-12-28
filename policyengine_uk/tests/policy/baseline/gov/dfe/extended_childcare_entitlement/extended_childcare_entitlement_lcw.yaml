@@ -198,10 +198,7 @@
     - false
     - false
     - false
-    claimant_or_partner_esa_income:
-    - 0
-    - 0
-    - 0
+    claimant_or_partner_esa_income: 0
     esa_income: 0
 - name: Case 4, LCWRA remains sufficient with a working partner in 2025.
   period: 2025

@@ -1,5 +1,6 @@
 from policyengine_uk.model_api import *
 from policyengine_uk.utils.category_d_state_pension import assessed_category_d_mode
+from policyengine_uk.utils.parameters import uk_fiscal_year_period
 from policyengine_uk.utils.state_pension import COMPONENTS
 
 
@@ -27,20 +28,24 @@ class state_pension_deferral_increase(Variable):
 
         pension_type = person("state_pension_type", period)
         types = pension_type.possible_values
-        p = parameters(period).gov.dwp.state_pension.deferral
+        deferral = parameters.gov.dwp.state_pension.deferral
+        start = str(uk_fiscal_year_period(period.start.year).start)
+        # Before a pension's first rate, no number of weeks brings an increase.
+        new_weeks_per_percent = deferral.new_weeks_per_percent(start) or np.inf
+        basic_weeks_per_percent = deferral.basic_weeks_per_percent(start) or np.inf
         annual = add(person, period, COMPONENTS)
         pence = np.rint(max_(annual, 0).astype(float) * 100 / WEEKS_IN_YEAR)
 
         # New pension: test the unrounded percentage before rounding the award.
         # Rounding the weekly increase to the nearest penny is a modelling choice.
         new = where(
-            weeks >= p.new_weeks_per_percent,
-            np.floor(pence * weeks / (100 * p.new_weeks_per_percent) + 0.5),
+            weeks >= new_weeks_per_percent,
+            np.floor(pence * weeks / (100 * new_weeks_per_percent) + 0.5),
             0,
         )
         # Sundays do not count. Each week supplies one six-day increment.
         # Schedule 5 para 2(4) rounds each increment before aggregation.
-        increment = np.floor(pence / (100 * p.basic_weeks_per_percent) + 0.5)
+        increment = np.floor(pence / (100 * basic_weeks_per_percent) + 0.5)
         total = weeks * increment
         basic = where(total * 100 >= pence, total, 0)
         weekly = select(
