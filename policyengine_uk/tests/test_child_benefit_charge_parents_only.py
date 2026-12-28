@@ -339,3 +339,36 @@ def test_a_reform_to_the_threshold_reads_the_parent():
         reform={band + "start": {"2026": 20_000}, band + "end": {"2026": 40_000}},
     )
     assert result["CB_HITC"].tolist() == [703, 0]
+
+
+@pytest.mark.parametrize(
+    "claimant_age, age, inputs, charge",
+    [
+        (25, 15, {}, 0),
+        # At 16 the September rule normally still qualifies the young person.
+        (25, 16, {}, 0),
+        (25, 16, {"is_before_first_september_following_16th_birthday": False}, 1_406),
+        (25, 17, {}, 1_406),
+        (25, 18, {}, 1_406),
+        (25, 19, {}, 1_406),
+        (32, 17, {}, 1_406),
+        (33, 17, {}, 0),
+        (34, 17, {}, 0),
+        (25, 17, {"current_education": "UPPER_SECONDARY"}, 0),
+        (25, 17, {"is_claimant_or_partner": True}, 1_406),
+        (25, 17, {"is_claimant_or_partner": False}, 0),
+        (25, 17, {"is_hbai_dependent_child": True}, 0),
+    ],
+)
+def test_young_partner_charge(claimant_age, age, inputs, charge):
+    """At £90,000 a partner pays the full £27.05 × 52 rounded down."""
+    claimant = dict(age=claimant_age, employment_income=20_000)
+    if "is_claimant_or_partner" in inputs:
+        claimant["is_claimant_or_partner"] = True
+    other = dict(age=age, employment_income=90_000, **inputs)
+    result, _ = simulate(
+        2026,
+        [("LONDON", [[claimant, other, {"age": 0}]])],
+        ["CB_HITC"],
+    )
+    assert result["CB_HITC"] == pytest.approx([0, charge, 0], abs=0.01)

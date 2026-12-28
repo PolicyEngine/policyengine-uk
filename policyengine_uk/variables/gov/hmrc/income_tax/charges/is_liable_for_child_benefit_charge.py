@@ -15,7 +15,10 @@ class is_liable_for_child_benefit_charge(Variable):
         "charged for the family's Child Benefit, whatever their income, unless "
         "they are its claimant or partner. Where the model infers a single "
         "claimant, or a couple neither of whom is flagged as a parent, anyone "
-        "else aged 20 or over in the benefit unit counts too, because the "
+        "else aged 20 or over in the benefit unit counts too. Beside a single "
+        "claimant, without entered roles or dependency, someone aged 16 to 19 "
+        "also counts if less than 16 years younger and not a child or qualifying "
+        "young person for Child Benefit. This is because the "
         "inference can take a much younger partner for the claimant's child, "
         "or a grandparent for a partner. Beside "
         "such a couple, someone at least 20 years younger than both is taken "
@@ -41,20 +44,32 @@ class is_liable_for_child_benefit_charge(Variable):
         age = person("age", period)
         can_be_charged = person("is_claimant_or_partner", period)
         if not supplied_by(person, "is_claimant_or_partner", period):
-            one_claimant = person.benunit.sum(can_be_charged) < 2
+            claimant_count = person.benunit.sum(can_be_charged)
             no_parent = ~person.benunit.any(
                 can_be_charged & person("is_parent", period)
             )
             # Someone this much younger than both of the couple is presumed to be
             # their child, as is_claimant_or_partner presumes.
-            presumed_child = parameters(
-                period
-            ).household.demographic.benefit_unit.presumed_child
+            demographic = parameters(period).household.demographic
+            presumed_child = demographic.benefit_unit.presumed_child
             youngest = person.benunit.min(where(can_be_charged, age, np.inf))
             not_their_child = youngest - age < presumed_child.minimum_age_gap_at_any_age
             can_be_charged = can_be_charged | (
-                (one_claimant | (no_parent & not_their_child)) & (age >= age_limit)
+                ((claimant_count < 2) | (no_parent & not_their_child))
+                & (age >= age_limit)
             )
+            if not supplied_by(person, "is_hbai_dependent_child", period):
+                # As in household_based_hitc.charge_members, but compare
+                # with the sole inferred claimant, not the eldest adult.
+                can_be_charged = can_be_charged | (
+                    (claimant_count == 1)
+                    & (age >= demographic.hbai.dependent_child.age_limit)
+                    & (youngest - age < presumed_child.minimum_age_gap)
+                    & ~person(
+                        "is_child_or_qualifying_young_person_for_child_benefit",
+                        period,
+                    )
+                )
         # A unit with no such person: those aged 20 or over, such as where only
         # another household's claimants are supplied, or else anyone, such as a
         # mother of 15 with a baby.
