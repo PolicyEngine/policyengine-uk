@@ -1,4 +1,5 @@
 from policyengine_uk.model_api import *
+from policyengine_uk.utils.entries_for_one_year import calculate_without_carrying_over
 
 
 class new_non_residential_lease_rent_net_present_value_reported(Variable):
@@ -38,6 +39,7 @@ class new_non_residential_lease_rent_net_present_value_reported(Variable):
     )
     entity = Household
     definition_period = YEAR
+    calculate_output = calculate_without_carrying_over
     value_type = float
     default_value = -1
     unit = GBP

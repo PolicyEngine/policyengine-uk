@@ -1,4 +1,5 @@
 from policyengine_uk.model_api import *
+from policyengine_uk.utils.entries_for_one_year import calculate_without_carrying_over
 
 
 class new_residential_lease_term(Variable):
@@ -20,6 +21,7 @@ class new_residential_lease_term(Variable):
     )
     entity = Household
     definition_period = YEAR
+    calculate_output = calculate_without_carrying_over
     value_type = float
     unit = "year"
     quantity_type = STOCK
