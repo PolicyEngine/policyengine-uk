@@ -19,6 +19,7 @@ from policyengine_uk.variables.gov.hmrc.income_tax.allowances.uses_property_allo
     INDEPENDENT_OF_ROUTE,
     ROUTE_INPUTS,
     compared_gift_aid_charge,
+    gives,
     hold_gains_fixed,
 )
 
@@ -114,7 +115,7 @@ def tax_position(
         # private counterfactuals must compare formula tax at each allowance
         # cut. Deletion only changes the branch's private storage.
         branch.delete_arrays(COMPARED_TAX, period)
-        donors = held["gift_aid"] > 0
+        donors = gives(branch, period, held["gift_aid"])
         if donors.any():
             hold_gains_fixed(branch, period)
         election = "makes_marriage_allowance_election"
