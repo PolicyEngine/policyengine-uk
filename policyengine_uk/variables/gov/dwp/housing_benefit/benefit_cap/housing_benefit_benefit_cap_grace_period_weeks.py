@@ -20,7 +20,11 @@ class housing_benefit_benefit_cap_grace_period_weeks(Variable):
         "what it would take from an even share of the year's award. In "
         "Northern Ireland in 2016-17, where the cap started on 31 May 2016, "
         "enter only the weeks from that day on. The "
-        "weeks count only in the year they are entered for."
+        "weeks count only in the year they are entered for. For Universal "
+        "Credit use uc_benefit_cap_grace_period_months instead. Its nine "
+        "months start on the first day of the assessment period in which "
+        "earnings fall below the threshold for an existing claimant, or "
+        "the day after paid work ends for a new claim (UC reg. 82(2))."
     )
     definition_period = YEAR
     unit = "week"
