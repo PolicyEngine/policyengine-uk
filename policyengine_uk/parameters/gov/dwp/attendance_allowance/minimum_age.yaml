@@ -1,0 +1,10 @@
+description: The Department for Work and Pensions pays Attendance Allowance only to people of this age or over, until the test becomes pensionable age.
+values:
+  2013-04-08: 65
+metadata:
+  unit: year
+  period: year
+  label: Attendance Allowance minimum age
+  reference:
+    - title: Social Security Contributions and Benefits Act 1992 s. 64(1), as at 6 April 2015
+      href: https://www.legislation.gov.uk/ukpga/1992/4/section/64/2015-04-06

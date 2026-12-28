@@ -102,7 +102,10 @@ Three tests of another kind do count the cash as income:
   Benefit or Council Tax Reduction. The rules list the payments to leave out,
   and Guardian's Allowance is not on the lists for either age group in any
   nation, for example [HB regulation 74(9)](https://www.legislation.gov.uk/uksi/2006/213/regulation/74)
-  and [pension-age regulation 55(10)](https://www.legislation.gov.uk/uksi/2006/214/regulation/55);
+  and [pension-age regulation 55(10)](https://www.legislation.gov.uk/uksi/2006/214/regulation/55).
+  The model's working-age schemes for Kingston upon Thames, Merton, Newham,
+  Oxford and Westminster work out a non-dependant's income separately and don't
+  count it yet;
 - the [Childcare Offer for Wales £100,000 limit](https://www.gov.wales/sites/default/files/publications/2023-04/atisn17333doc1.pdf#page=7),
   whose guidance names guardianship allowance;
 - [Oxford's Council Tax Reduction](https://www.oxford.gov.uk/council-tax-reduction/council-tax-reduction-scheme-2026-27/4)

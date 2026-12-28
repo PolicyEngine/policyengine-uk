@@ -165,3 +165,45 @@
   output:
     # 52 × the explicitly supplied £30 scenario weekly rate.
     guardians_allowance: [1_560, 0]
+
+# Northern Ireland pays families with children back what the benefit cap takes
+# off. A family that the cap no longer reaches must not get that payment too.
+# Hand arithmetic, 2026-27: Universal Credit before the cap is
+# 12 x (666.97 + 2 x 303.94) + 12,000 = 27,298.20 and Child Benefit is
+# 52 x (27.05 + 17.90) = 2,337.40. Together 29,635.60, or 7,615.60 above the
+# 22,020 cap.
+- name: Case 13, no entitlement, so the cap applies and Northern Ireland pays it back.
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    people:
+      person1: {age: 40}
+      person2: {age: 38}
+      person3: {age: 5}
+      person4: {age: 4}
+    benunits:
+      family: {members: [person1, person2, person3, person4], would_claim_uc: true, would_claim_child_benefit: true}
+    households:
+      home: {members: [person1, person2, person3, person4], region: NORTHERN_IRELAND, tenure_type: RENT_FROM_COUNCIL, rent: 12_000}
+  output:
+    child_benefit: 2_337.40
+    universal_credit: 19_682.60
+    northern_ireland_benefit_cap_payment: 7_615.60
+
+- name: Case 14, entitlement lifts the cap, so there is nothing to pay back.
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    people:
+      person1: {age: 40, is_entitled_to_guardians_allowance: true, guardians_allowance_full_rate_child_weeks: 52}
+      person2: {age: 38}
+      person3: {age: 5}
+      person4: {age: 4}
+    benunits:
+      family: {members: [person1, person2, person3, person4], would_claim_uc: true, would_claim_child_benefit: true}
+    households:
+      home: {members: [person1, person2, person3, person4], region: NORTHERN_IRELAND, tenure_type: RENT_FROM_COUNCIL, rent: 12_000}
+  output:
+    guardians_allowance: [1_193.40, 0, 0, 0]
+    universal_credit: 27_298.20
+    northern_ireland_benefit_cap_payment: 0
