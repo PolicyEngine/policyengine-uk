@@ -104,6 +104,31 @@ def monthly_primary_threshold(month, weekly):
 
 def contracted_out_primary(person, period, class_1, paydays):
     """Unreduced main Class 1 on liable paydays for regulation 100(4)."""
+    months = period.get_subperiods(MONTH)
+    paid = sum(
+        person("ni_class_1_primary_liable", month)
+        * (
+            person("ni_class_1_employee", month).astype(np.float64)
+            - person("ni_class_1_employee_additional", month)
+        )
+        for month in months
+    )
+    qualifying = sum(
+        person("ni_class_1_contracted_out_earnings", month) for month in months
+    )
+    return matching_primary(
+        person,
+        period,
+        class_1,
+        paydays,
+        person("ni_class_1_income", period),
+        paid,
+        qualifying,
+    )
+
+
+def matching_primary(person, period, class_1, paydays, pay, paid, qualifying):
+    """Rebuild one evenly paid job only if it explains the net payment."""
     scale = class_1.employee_scale.components
     main, upper = scale[1], scale[2]
     director = person("is_full_year_category_a_director", period)
@@ -113,14 +138,21 @@ def contracted_out_primary(person, period, class_1, paydays):
         main.threshold * WEEKS_IN_YEAR,
         monthly_primary_threshold(period, main.threshold) * 12,
     )
-    pay = person("ni_class_1_income", period)
     # Regulation 8(3): apply the full annual limits to a director's pay
     # on liable paydays. Ordinary employees have a separate period each month.
     share = paydays / 12
     earnings = where(director, pay * share, pay)
-    band = max_(np.minimum(earnings, upper.threshold * WEEKS_IN_YEAR) - threshold, 0)
+    # Regulation 11(2A)(a) prescribes £3,532 per month in 2015–16.
+    limit = upper.threshold * WEEKS_IN_YEAR
+    if period.start.year == 2015 and upper.threshold == 815:
+        limit = where(director, limit, 12 * 3_532)
+    band = max_(np.minimum(earnings, limit) - threshold, 0)
     member = person("is_in_contracted_out_pension_scheme", period)
-    return member * main.rate * band * where(director, 1, share)
+    charge = member * main.rate * band * where(director, 1, share)
+    net = max_(charge - class_1.contracted_out.employee_rate * qualifying, 0)
+    # Reg 12(1)(b): at most half a penny per payday, hence 6p over
+    # twelve months. Allow another 0.05p for float32 storage at the UEL.
+    return where(abs(net - paid) <= 0.0605, charge, 0)
 
 
 def primary_class_1_on_pay(person, period, parameters, pay):

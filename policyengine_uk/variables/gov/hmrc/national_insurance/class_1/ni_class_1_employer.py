@@ -1,8 +1,9 @@
 from policyengine_uk.model_api import *
+from policyengine_uk.utils.employee_ni import contracted_out_primary, director_paydays
 from policyengine_uk.utils.employer_ni import (
     by_secondary_rate,
     monthly_contracted_out_credit,
-    monthly_main_contribution,
+    primary_for_credit,
     secondary_class_1,
     secondary_class_1_bands,
 )
@@ -85,10 +86,18 @@ class ni_class_1_employer(Variable):
         # Section 41(1C)–(1D): the employer can set off or reclaim both
         # its own rebate and any part of R1 the employee could not use.
         credit = 0
+        own = None
         for month in period.get_subperiods(MONTH):
             band = person("ni_class_1_contracted_out_earnings", month)
             primary = person("ni_class_1_employee_primary", month)
             if is_supplied_input(person, "ni_class_1_employee_primary", month, primary):
-                primary = monthly_main_contribution(earnings, class_1)
+                if own is None:
+                    paydays = director_paydays(person, period)
+                    own = contracted_out_primary(person, period, class_1, paydays)
+                    own = own / max_(paydays, 1)
+                    member = person("is_in_contracted_out_pension_scheme", period)
+                primary = primary_for_credit(own, primary, member)
+            else:
+                primary = max_(primary, 0)
             credit += monthly_contracted_out_credit(primary, band, rebate)
         return ordinary - credit

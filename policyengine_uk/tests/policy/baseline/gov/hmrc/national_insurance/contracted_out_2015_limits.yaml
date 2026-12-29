@@ -52,7 +52,8 @@
     ni_class_1_employee_primary: 0
   output:
     ni_class_4: 3221.33
-    ni_class_1_employer: -84.72
+    # 13.8% × 88 - 4.8% × 2,368 + 12% × (8,200 - 12 × 672).
+    ni_class_1_employer: -85.20
 
 # Directors have an annual threshold of £8,060. Monthly workers
 # need more than £672 x 12. At £8,200 this gives 12% x £136 = £16.32.

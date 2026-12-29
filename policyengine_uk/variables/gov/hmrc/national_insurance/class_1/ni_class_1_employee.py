@@ -4,6 +4,13 @@ from policyengine_uk.utils.supplied_inputs import is_supplied_input
 
 class ni_class_1_employee(Variable):
     label = "NI Class 1 employee-side contributions"
+    documentation = (
+        "Enter ni_class_1_employee_primary as the main contribution actually "
+        "paid after any contracted-out rebate, excluding additional NI. "
+        "The calculated primary component is before the rebate. In 2015–16 "
+        "the model reconstructs unreduced liability from one job paid evenly "
+        "all year only when the net payment agrees with the entry."
+    )
     entity = Person
     definition_period = MONTH
     value_type = float
