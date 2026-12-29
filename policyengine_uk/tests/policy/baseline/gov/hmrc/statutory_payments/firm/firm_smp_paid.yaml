@@ -75,3 +75,16 @@
   output:
     # Day-weighted prescribed rate for 2023-24: 172.48.
     firm_smp_paid: [172.48]
+
+- name: Case 8, 2025 maternity earnings whose 90% is between the year's two prescribed rates.
+  period: 2025
+  absolute_error_margin: 0.01
+  input:
+    firm_smp_weeks_at_prescribed_rate: [200]
+    firm_smp_normal_weekly_earnings: [208]
+  output:
+    # 90% of 208 = 187.20. The year's rate is (364 x 187.18 + 194.32) / 365 =
+    # 187.19956, which is lower: 200 x 187.19956 = 37,439.91. Known
+    # approximation: rate by rate it is 200 x (364 x 187.18 + 187.20) / 365 =
+    # 37,436.01.
+    firm_smp_paid: [37_439.91]

@@ -1,0 +1,1 @@
+Fixed the documentation of firm statutory family pay: applying the average weekly rate is not exact in a year in which the prescribed rate changes part-way if 90% of earnings is between the two rates. For maternity pay in 2025-26 that is earnings between £207.98 and £215.91 a week.
