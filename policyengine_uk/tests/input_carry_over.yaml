@@ -61,6 +61,7 @@ stops:
   - uc_is_responsible_foster_parent_of_child_under_one
   - young_carer_grant_care_weeks
   - young_carer_grant_carer_benefit_bar
+  - young_carer_grant_last_application
 
 carries:
   # A state, choice, right or stock that lasts until something changes it.

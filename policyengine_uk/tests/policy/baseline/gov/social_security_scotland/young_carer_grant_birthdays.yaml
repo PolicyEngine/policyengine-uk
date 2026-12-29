@@ -1,0 +1,305 @@
+# SSI 2019/324 regs 4, 5, 7 and 12. 13 x 16 = 208 hours.
+# One qualifying day pays the full annual award. The upper birthday is excluded.
+- name: Born 20001020, must still be under the upper age on the first available day
+  period: 2019
+  input:
+    region: SCOTLAND
+    age: 18
+    care_hours: 16
+    date_of_birth: 20001020
+  output:
+    young_carer_grant: 0
+  absolute_error_margin: 0.01
+
+- name: Born 20001021, must still be under the upper age on the first available day
+  period: 2019
+  input:
+    region: SCOTLAND
+    age: 18
+    care_hours: 16
+    date_of_birth: 20001021
+  output:
+    young_carer_grant: 0
+  absolute_error_margin: 0.01
+
+- name: Born 20001022, must still be under the upper age on the first available day
+  period: 2019
+  input:
+    region: SCOTLAND
+    age: 18
+    care_hours: 16
+    date_of_birth: 20001022
+  output:
+    young_carer_grant: 300
+  absolute_error_margin: 0.01
+
+- name: Born 20051115, must still be under the upper age on the first available day
+  period: 2025
+  input:
+    region: SCOTLAND
+    age: 19
+    care_hours: 16
+    date_of_birth: 20051115
+  output:
+    young_carer_grant: 0
+  absolute_error_margin: 0.01
+
+- name: Born 20051116, must still be under the upper age on the first available day
+  period: 2025
+  input:
+    region: SCOTLAND
+    age: 19
+    care_hours: 16
+    date_of_birth: 20051116
+  output:
+    young_carer_grant: 0
+  absolute_error_margin: 0.01
+
+- name: Born 20051117, must still be under the upper age on the first available day
+  period: 2025
+  input:
+    region: SCOTLAND
+    age: 19
+    care_hours: 16
+    date_of_birth: 20051117
+  output:
+    young_carer_grant: 390.25
+  absolute_error_margin: 0.01
+
+- name: Born 20050405, must still be under the upper age on the first available day
+  period: 2024
+  input:
+    region: SCOTLAND
+    age: 19
+    care_hours: 16
+    date_of_birth: 20050405
+  output:
+    young_carer_grant: 0
+  absolute_error_margin: 0.01
+
+- name: Born 20050406, must still be under the upper age on the first available day
+  period: 2024
+  input:
+    region: SCOTLAND
+    age: 19
+    care_hours: 16
+    date_of_birth: 20050406
+  output:
+    young_carer_grant: 0
+  absolute_error_margin: 0.01
+
+- name: Born 20050407, must still be under the upper age on the first available day
+  period: 2024
+  input:
+    region: SCOTLAND
+    age: 19
+    care_hours: 16
+    date_of_birth: 20050407
+  output:
+    young_carer_grant: 383.75
+  absolute_error_margin: 0.01
+
+- name: Born 20060405, must still be under the upper age on the first available day
+  period: 2026
+  input:
+    region: SCOTLAND
+    age: 20
+    care_hours: 16
+    date_of_birth: 20060405
+  output:
+    young_carer_grant: 0
+  absolute_error_margin: 0.01
+
+- name: Born 20060406, must still be under the upper age on the first available day
+  period: 2026
+  input:
+    region: SCOTLAND
+    age: 20
+    care_hours: 16
+    date_of_birth: 20060406
+  output:
+    young_carer_grant: 0
+  absolute_error_margin: 0.01
+
+- name: Born 20060407, must still be under the upper age on the first available day
+  period: 2026
+  input:
+    region: SCOTLAND
+    age: 20
+    care_hours: 16
+    date_of_birth: 20060407
+  output:
+    young_carer_grant: 405.1
+  absolute_error_margin: 0.01
+
+- name: Born 20110404, must turn 16 by 5 April
+  period: 2026
+  input:
+    region: SCOTLAND
+    age: 15
+    care_hours: 16
+    date_of_birth: 20110404
+  output:
+    young_carer_grant: 405.1
+  absolute_error_margin: 0.01
+
+- name: Born 20110405, must turn 16 by 5 April
+  period: 2026
+  input:
+    region: SCOTLAND
+    age: 15
+    care_hours: 16
+    date_of_birth: 20110405
+  output:
+    young_carer_grant: 405.1
+  absolute_error_margin: 0.01
+
+- name: Born 20110406, must turn 16 by 5 April
+  period: 2026
+  input:
+    region: SCOTLAND
+    age: 15
+    care_hours: 16
+    date_of_birth: 20110406
+  output:
+    young_carer_grant: 0
+  absolute_error_margin: 0.01
+
+- name: Turns 16 in December
+  period: 2026
+  input:
+    region: SCOTLAND
+    age: 15
+    care_hours: 16
+    date_of_birth: 20101201
+  output:
+    young_carer_grant: 405.1
+  absolute_error_margin: 0.01
+
+- name: Turns 20 in June
+  period: 2026
+  input:
+    region: SCOTLAND
+    age: 20
+    care_hours: 16
+    date_of_birth: 20060601
+  output:
+    young_carer_grant: 405.1
+  absolute_error_margin: 0.01
+
+- name: Ten months since turning 15 puts the next birthday in December
+  period: 2026
+  input:
+    region: SCOTLAND
+    age: 15
+    care_hours: 16
+    months_since_last_birthday: 10
+  output:
+    young_carer_grant: 405.1
+  absolute_error_margin: 0.01
+
+- name: Four months since turning 20 leaves April and May
+  period: 2026
+  input:
+    region: SCOTLAND
+    age: 20
+    care_hours: 16
+    months_since_last_birthday: 4
+  output:
+    young_carer_grant: 405.1
+  absolute_error_margin: 0.01
+
+- name: A claim bars the only available application day
+  period: 2026
+  input:
+    region: SCOTLAND
+    age: 15
+    care_hours: 16
+    date_of_birth: 20110405
+    young_carer_grant_carer_benefit_bar: CLAIM
+  output:
+    young_carer_grant: 0
+  absolute_error_margin: 0.01
+
+- name: Nine weeks of care cannot qualify even on the last available day
+  period: 2026
+  input:
+    region: SCOTLAND
+    age: 20
+    care_hours: 16
+    date_of_birth: 20060407
+    young_carer_grant_care_weeks: 9
+  output:
+    young_carer_grant: 0
+  absolute_error_margin: 0.01
+
+- name: Application on 20231209, turns 19 on 10 December 2024
+  period: 2024
+  input:
+    region: SCOTLAND
+    age: 18
+    care_hours: 16
+    date_of_birth: 20051210
+    young_carer_grant_last_application: 20231209
+  output:
+    young_carer_grant: 383.75
+  absolute_error_margin: 0.01
+
+- name: Application on 20231210, turns 19 on 10 December 2024
+  period: 2024
+  input:
+    region: SCOTLAND
+    age: 18
+    care_hours: 16
+    date_of_birth: 20051210
+    young_carer_grant_last_application: 20231210
+  output:
+    young_carer_grant: 0
+  absolute_error_margin: 0.01
+
+- name: Application on 20231211, turns 19 on 10 December 2024
+  period: 2024
+  input:
+    region: SCOTLAND
+    age: 18
+    care_hours: 16
+    date_of_birth: 20051210
+    young_carer_grant_last_application: 20231211
+  output:
+    young_carer_grant: 0
+  absolute_error_margin: 0.01
+
+- name: Leap birthday reaches 19 on 28 February 2023
+  period: 2022
+  input:
+    region: SCOTLAND
+    age: 18
+    care_hours: 16
+    date_of_birth: 20040229
+    young_carer_grant_last_application: 20220228
+  output:
+    young_carer_grant: 0
+  absolute_error_margin: 0.01
+
+- name: Leap birthday still under 19 on 27 February 2023
+  period: 2022
+  input:
+    region: SCOTLAND
+    age: 18
+    care_hours: 16
+    date_of_birth: 20040229
+    young_carer_grant_last_application: 20220227
+  output:
+    young_carer_grant: 326.65
+  absolute_error_margin: 0.01
+
+- name: The same carer can apply on their sixteenth birthday and a year later
+  input:
+    region: {2025: SCOTLAND, 2026: SCOTLAND}
+    age: {2025: 15, 2026: 16}
+    date_of_birth: {2025: 20091201, 2026: 20091201}
+    care_hours: {2025: 16, 2026: 16}
+    young_carer_grant_last_application: {2026: 20251201}
+  output:
+    young_carer_grant: {2025: 390.25, 2026: 405.10}
+  absolute_error_margin: 0.01

@@ -1,14 +1,17 @@
 from policyengine_uk.model_api import *
 from policyengine_uk.utils.dates import add_months_to_yyyymmdd, birth_day
+from policyengine_uk.utils.reform_roles import entered
 
 
 class young_carer_grant(Variable):
     label = "Young Carer Grant"
     documentation = (
-        "One annual payment in Scotland assuming full take-up and age at "
-        "6 October, adjusted for the two later opening dates. An entered "
-        "birthday decides whether a carer has reached the upper age on those two "
-        "dates. Use care_hours "
+        "One annual payment in Scotland assuming full take-up. With "
+        "date_of_birth or months_since_last_birthday entered, any eligible "
+        "day from 6 April to 5 April counts. Otherwise use age on 6 October "
+        "adjusted for the two later opening dates. Report care, residence "
+        "and benefit status for the same possible application day. Annual "
+        "inputs cannot establish when these conditions coincide. Use care_hours "
         "averaged over 13 weeks for up to three qualifying people, excluding "
         "voluntary work and disallowed contractual care. Care is assumed "
         "regular unless young_carer_grant_care_weeks is supplied. Annual "
@@ -21,12 +24,12 @@ class young_carer_grant(Variable):
         "else in the home is an eligible carer. If a partner is under 18, "
         "enter is_claimant_or_partner for both. For other carers in one home "
         "who look after different people, enter young_carer_grant for "
-        "everyone. Applications from outside the home, "
-        "spacing and lifetime limits are outside the model. "
-        "A carer whose last grant was in the previous tax year can apply "
-        "again a year after that application. If they reach the upper age "
-        "first, enter young_carer_grant as 0 for the year, and enter it for "
-        "everyone in the simulation. "
+        "everyone. If a younger carer applied first for the same person, "
+        "enter young_carer_grant for everyone, including zero for the others. "
+        "Enter young_carer_grant_last_application to enforce a year between "
+        "successful applications. Otherwise assume no previous application "
+        "prevents payment. Other applicants outside the home and lifetime "
+        "limits are outside the model. "
         "For UC, if gross savings include a grant received in the last 52 "
         "weeks, enter the unit's complete capital excluding the retained "
         "grant in uc_reported_capital. No saving is assumed automatically."
@@ -51,19 +54,33 @@ class young_carer_grant(Variable):
             return 0
         country = person.household("country", period)
         age = person("age", period)
-        # Treat age as at 6 October, six months into the tax year. The
-        # grant opened on 21 October 2019 and the age extension on
-        # 16 November 2025. Check the upper limit on those dates.
-        days_to_opening = {2019: 15, 2025: 41}.get(period.start.year, 0)
-        under_maximum_age = age < p.maximum_age - days_to_opening / 365
-        opening = {2019: 20191021, 2025: 20251116}.get(period.start.year)
-        if opening is not None:
-            # A whole age doesn't say when the birthday is. Without an entry,
-            # birth_day puts it halfway through the year of age.
-            reaches_maximum_age = add_months_to_yyyymmdd(
-                birth_day(person, period), MONTHS_IN_YEAR * p.maximum_age
-            )
-            under_maximum_age &= reaches_maximum_age > opening
+        year = period.start.year
+        # Preserve the October estimate, including fractional ages and the
+        # existing opening-day check, when the model inferred the birthday.
+        days_to_opening = {2019: 15, 2025: 41}.get(year, 0)
+        age_ok = (age >= p.minimum_age) & (age < p.maximum_age - days_to_opening / 365)
+        opening = {2019: 20191021, 2025: 20251116}.get(year, year * 10000 + 406)
+        last = person("young_carer_grant_last_application", period)
+        given = np.zeros(person.count, dtype=bool)
+        if entered(person, "date_of_birth", period):
+            given |= person("date_of_birth", period) > 0
+        if entered(person, "months_since_last_birthday", period):
+            # An omitted row gets six months. For whole ages that places
+            # the birthday on 6 April and gives the October result anyway.
+            given |= person("months_since_last_birthday", period) != 6
+
+        if days_to_opening or given.any() or last.any():
+            born = birth_day(person, period)
+            upper = add_months_to_yyyymmdd(born, MONTHS_IN_YEAR * p.maximum_age)
+            if days_to_opening:
+                age_ok &= upper > opening
+            # SSI 2019/324 regs 4 and 7(3). Anyone under 19 earlier in
+            # 2025-26 was still under 20 on 16 November (SSI 2025/340).
+            lower = add_months_to_yyyymmdd(born, MONTHS_IN_YEAR * p.minimum_age)
+            next_year = (year + 1) * 10000 + 406
+            age_ok = where(given, (lower < next_year) & (upper > opening), age_ok)
+            anniversary = add_months_to_yyyymmdd(last, MONTHS_IN_YEAR)
+            age_ok &= (last == 0) | ((anniversary < upper) & (anniversary < next_year))
         # Regulation 6: each cared-for person gets a disability benefit that
         # would qualify their carer for Carer's Allowance or carer's assistance.
         cares = (person("care_hours", period) >= p.minimum_weekly_hours) & person(
@@ -87,8 +104,7 @@ class young_carer_grant(Variable):
         )
         eligible = (
             (country == country.possible_values.SCOTLAND)
-            & (age >= p.minimum_age)
-            & under_maximum_age
+            & age_ok
             & cares
             & ~has_carer_benefit
         )
