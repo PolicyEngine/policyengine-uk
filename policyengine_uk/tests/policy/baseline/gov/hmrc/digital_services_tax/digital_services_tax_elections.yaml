@@ -140,3 +140,34 @@
     #   0.8 x 5/75 x 64,285,714 = 3,428,571.43.
     # Search: net 100m x (1 - 25/175) = 85,714,286; 0.8 x 1% = 685,714.29.
     digital_services_tax: 4_114_285.71
+
+- name: Case 10, inputs that elect and claim nothing leave the ordinary charge exact.
+  period: 2026
+  absolute_error_margin: 0
+  input:
+    firm_uk_digital_services_revenues: [43_068_000, 37_602_000, 47_369_000]
+    firm_group_digital_services_revenues: [600_000_000, 600_000_000, 600_000_000]
+    # Expenses without an election, or without cross-border revenues.
+    firm_group_dst_search_engine_relevant_operating_expenses: [10_000_000, 0, 0]
+    firm_group_dst_cross_border_expenses: [0, 10_000_000, 0]
+    # A negative election is none.
+    firm_group_dst_search_engine_alternative_charge_revenues: [0, 0, -10_000_000]
+  output:
+    # 2% x 18,068,000; 2% x 12,602,000; 2% x 22,369,000.
+    digital_services_tax: [361_360, 252_040, 447_380]
+
+- name: Case 11, a cross-border claim or an election at awkward revenues.
+  period: 2026
+  absolute_error_margin: 0.03
+  input:
+    firm_uk_digital_services_revenues: [43_068_000, 43_068_000]
+    firm_group_digital_services_revenues: [600_000_000, 600_000_000]
+    firm_group_dst_cross_border_revenues: [2_000, 0]
+    firm_group_dst_search_engine_alternative_charge_revenues: [0, 10_000_000]
+    firm_group_dst_search_engine_relevant_operating_expenses: [0, 9_000_000]
+  output:
+    # 1. Total 43,068,000 - 1,000 = 43,067,000; 2% x 18,067,000 = 361,340.
+    # 2. Share of the allowance kept: 1 - 25,000,000 / 43,068,000 =
+    #    0.41952261. Search: 0.8 x 10% x 10,000,000 x 0.41952261 =
+    #    335,618.0923. Other: 2% x 33,068,000 x 0.41952261 = 277,455.4769.
+    digital_services_tax: [361_340, 613_073.5692]

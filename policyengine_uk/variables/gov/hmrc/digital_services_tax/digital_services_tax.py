@@ -48,67 +48,97 @@ class digital_services_tax(Variable):
         p = parameters(period).gov.hmrc.digital_services_tax
         own = max_(firm("firm_uk_digital_services_revenues", period), 0)
         group_uk = max_(firm("firm_group_uk_digital_services_revenues", period), own)
-        # The election per category (s.48(1) to (3)): 0 where not elected.
-        elected_before = {
-            category: clip(
-                firm(f"firm_group_dst_{category}_alternative_charge_revenues", period),
-                0,
-                group_uk,
-            )
-            for category in CATEGORIES
-        }
-        elected_total = sum(elected_before.values())
-        group_uk = max_(group_uk, elected_total)
         group_world = max_(
             firm("firm_group_digital_services_revenues", period), group_uk
         )
         liable = (group_world > p.threshold.worldwide_revenues) & (
             group_uk > p.threshold.uk_revenues
         )
-        disregard = p.cross_border_relief.disregarded_share
-        # s.50(2): half of the cross-border marketplace revenues is left out of
-        # step 1, from the marketplace category if elected and otherwise from
-        # the revenues outside the election.
-        marketplace = elected_before["online_marketplace"]
-        marketplace_elected = marketplace > 0
-        cross_border = clip(
-            firm("firm_group_dst_cross_border_revenues", period),
-            0,
-            where(marketplace_elected, marketplace, group_uk - elected_total),
-        )
-        total = group_uk - disregard * cross_border
-        allowance_share = np.divide(
-            p.allowance, total, out=np.zeros_like(total), where=total > 0
-        )
-        group_amount = np.zeros_like(total)
-        elected_after = np.zeros_like(total)
-        for category, revenues in elected_before.items():
-            expenses = max_(
-                firm(f"firm_group_dst_{category}_relevant_operating_expenses", period),
-                0,
-            )
-            if category == "online_marketplace":
-                revenues = revenues - disregard * where(
-                    marketplace_elected, cross_border, 0
-                )
-                expenses = expenses - disregard * clip(
-                    firm("firm_group_dst_cross_border_expenses", period), 0, expenses
-                )
-            # Step 3: revenues less the category's share of the allowance.
-            net_revenues = max_(revenues - allowance_share * revenues, 0)
-            # Step 4: the operating margin, nil where expenses reach revenues.
-            margin = np.divide(
-                revenues - expenses,
-                revenues,
-                out=np.zeros_like(total),
-                where=revenues > expenses,
-            )
-            # Step 5.
-            group_amount += (
-                p.alternative_charge.margin_multiplier * margin * net_revenues
-            )
-            elected_after += revenues
-        other = max_(total - elected_after, 0)
-        group_amount += p.rate * max_(other - allowance_share * other, 0)
         share = np.divide(own, group_uk, out=np.zeros_like(own), where=group_uk > 0)
-        return where(liable, group_amount * share, 0)
+        # s.47, the charge with no election and no cross-border claim.
+        ordinary = where(liable, p.rate * max_(group_uk - p.allowance, 0) * share, 0)
+        with_election_or_claim, amount = _charge_with_election_or_claim(
+            firm, period, p, own, group_uk, group_world
+        )
+        return where(with_election_or_claim, amount, ordinary)
+
+
+def _charge_with_election_or_claim(firm, period, p, own, group_uk, group_world):
+    """The charge under s.48 and s.50, and the firms that elect or claim.
+
+    It is worked out in double precision: sharing the allowance between the
+    categories divides and multiplies by revenues of hundreds of millions,
+    which moves a single-precision charge by pennies.
+    """
+    own, group_uk, group_world = (
+        amount.astype(np.float64) for amount in (own, group_uk, group_world)
+    )
+    # The election per category (s.48(1) to (3)): 0 where not elected.
+    elected_before = {
+        category: clip(
+            firm(
+                f"firm_group_dst_{category}_alternative_charge_revenues", period
+            ).astype(np.float64),
+            0,
+            group_uk,
+        )
+        for category in CATEGORIES
+    }
+    elected_total = sum(elected_before.values())
+    group_uk = max_(group_uk, elected_total)
+    group_world = max_(group_world, group_uk)
+    liable = (group_world > p.threshold.worldwide_revenues) & (
+        group_uk > p.threshold.uk_revenues
+    )
+    disregard = p.cross_border_relief.disregarded_share
+    # s.50(2): half of the cross-border marketplace revenues is left out of
+    # step 1, from the marketplace category if elected and otherwise from
+    # the revenues outside the election.
+    marketplace = elected_before["online_marketplace"]
+    marketplace_elected = marketplace > 0
+    cross_border = clip(
+        firm("firm_group_dst_cross_border_revenues", period).astype(np.float64),
+        0,
+        where(marketplace_elected, marketplace, group_uk - elected_total),
+    )
+    total = group_uk - disregard * cross_border
+
+    def net_of_allowance(revenues):
+        # Step 3: revenues less the category's share of the allowance.
+        allowance = np.divide(
+            p.allowance * revenues, total, out=np.zeros_like(total), where=total > 0
+        )
+        return max_(revenues - allowance, 0)
+
+    group_amount = np.zeros_like(total)
+    elected_after = np.zeros_like(total)
+    for category, revenues in elected_before.items():
+        expenses = max_(
+            firm(
+                f"firm_group_dst_{category}_relevant_operating_expenses", period
+            ).astype(np.float64),
+            0,
+        )
+        if category == "online_marketplace":
+            revenues = revenues - disregard * where(
+                marketplace_elected, cross_border, 0
+            )
+            expenses = expenses - disregard * clip(
+                firm("firm_group_dst_cross_border_expenses", period), 0, expenses
+            )
+        # Step 4: the operating margin, nil where expenses reach revenues.
+        margin = np.divide(
+            revenues - expenses,
+            revenues,
+            out=np.zeros_like(total),
+            where=revenues > expenses,
+        )
+        # Step 5.
+        group_amount += (
+            p.alternative_charge.margin_multiplier * margin * net_of_allowance(revenues)
+        )
+        elected_after += revenues
+    group_amount += p.rate * net_of_allowance(max_(total - elected_after, 0))
+    share = np.divide(own, group_uk, out=np.zeros_like(own), where=group_uk > 0)
+    amount = where(liable, group_amount * share, 0)
+    return (elected_total > 0) | (cross_border > 0), amount
