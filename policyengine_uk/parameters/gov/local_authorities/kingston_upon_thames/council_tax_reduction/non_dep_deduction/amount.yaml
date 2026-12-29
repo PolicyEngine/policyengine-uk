@@ -1,20 +1,38 @@
 description: Weekly working-age non-dependant deduction schedule under the Kingston upon Thames Council Tax Reduction scheme.
+# Keep the previous 2026-27 proxy for 2015-16 to 2024-25 where earlier
+# schemes are unavailable. Otherwise the model backdates the 2025-26 rates.
 brackets:
   - threshold:
+      2015-04-01: 0
+      2025-04-01: 0
       2026-04-01: 0
     amount:
+      2015-04-01: 5.64
+      2025-04-01: 5.32
       2026-04-01: 5.64
   - threshold:
+      2015-04-01: 279
+      2025-04-01: 256
       2026-04-01: 279
     amount:
+      2015-04-01: 11.50
+      2025-04-01: 10.90
       2026-04-01: 11.50
   - threshold:
+      2015-04-01: 485
+      2025-04-01: 445
       2026-04-01: 485
     amount:
+      2015-04-01: 14.43
+      2025-04-01: 13.67
       2026-04-01: 14.43
   - threshold:
+      2015-04-01: 605
+      2025-04-01: 554
       2026-04-01: 605
     amount:
+      2015-04-01: 17.31
+      2025-04-01: 16.38
       2026-04-01: 17.31
 metadata:
   amount_unit: currency-GBP
@@ -23,5 +41,7 @@ metadata:
   type: single_amount
   label: Kingston upon Thames Council Tax Reduction non-dependant deduction schedule
   reference:
+    - title: Kingston upon Thames Council Tax Reduction Scheme 2025-26, para. 30A(1)-(2)
+      href: https://www.kingston.gov.uk/sites/default/files/2025-04/Council_Tax_Reduction_Scheme_2025_26.pdf
     - title: Council Tax Reduction Scheme 2026 - 2027
       href: https://www.kingston.gov.uk/sites/default/files/2026-03/Council%20Tax%20Reduction%20Scheme%202026%20-%202027.pdf
