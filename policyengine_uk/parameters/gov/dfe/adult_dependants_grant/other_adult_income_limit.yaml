@@ -4,8 +4,13 @@ metadata:
   unit: currency-GBP
   period: year
   reference:
+    - title: Education (Student Support) Regulations 2011, Part 5 Chapter 4, as in force on 1 August 2015
+      href: https://www.legislation.gov.uk/uksi/2011/1986/part/5/chapter/4/2015-08-01
+    - title: Education (Student Support) Regulations 2011, regulation 44(2), 2016/17
+      href: https://www.legislation.gov.uk/uksi/2011/1986/part/5/chapter/4/2016-08-01
     - title: Adult Dependants' Grant
       href: https://www.gov.uk/adult-dependants-grant/eligibility
 values:
+  2015-01-01: 3_796
   2025-01-01: 3_796
   2026-01-01: 3_796

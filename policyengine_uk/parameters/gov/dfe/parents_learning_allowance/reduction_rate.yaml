@@ -1,5 +1,7 @@
 description: Reduction in Parents' Learning Allowance for each pound of dependants' income above the reduction threshold.
 values:
+  2015-01-01: 1
+  2019-01-01: 0.5
   2025-01-01: 0.5
   2026-01-01: 0.5
 metadata:
@@ -7,6 +9,12 @@ metadata:
   period: year
   label: Parents' Learning Allowance reduction rate
   reference:
+    - title: Education (Student Support) Regulations 2011, Part 5 Chapter 4, as in force on 1 August 2015
+      href: https://www.legislation.gov.uk/uksi/2011/1986/part/5/chapter/4/2015-08-01
+    - title: Education (Student Support) Regulations 2011, regulations 44 to 47, 2016/17
+      href: https://www.legislation.gov.uk/uksi/2011/1986/part/5/chapter/4/2016-08-01
+    - title: Student support amendments, SI 2019/142
+      href: https://www.legislation.gov.uk/uksi/2019/142/made
     - title: Education (Student Support) Regulations 2011, regulation 47(3A), 2025/26
       href: https://www.legislation.gov.uk/uksi/2011/1986/regulation/47/2025-08-01
     - title: Education (Student Support) Regulations 2011, regulation 47(3A), 2026/27

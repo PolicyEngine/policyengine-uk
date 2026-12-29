@@ -15,7 +15,9 @@ class adult_dependants_grant_adult_eligible(Variable):
 
     def formula(person, period, parameters):
         p = parameters(period).gov.dfe.adult_dependants_grant
-        is_couple = person.benunit("is_couple", period)
+        is_couple = person.benunit("is_couple", period) | person.benunit(
+            "student_support_entered_couple", period
+        )
         age = person("age", period)
         has_other_adult_dependant = person(
             "adult_dependants_grant_has_other_adult_dependant", period

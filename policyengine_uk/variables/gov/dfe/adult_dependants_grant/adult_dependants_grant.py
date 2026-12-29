@@ -7,7 +7,8 @@ class adult_dependants_grant(Variable):
     label = "Adult Dependants' Grant"
     documentation = (
         "Student Finance England Adult Dependants' Grant. "
-        "The maximum is reduced by 50p for each pound of the dependants' income above a threshold, and nothing "
+        "Before 2019/20 each pound above the family disregard reduces this grant first. "
+        "From 2019/20 the maximum falls by 50p per pound above a separate threshold, and nothing "
         "is paid above the income limit (Education (Student Support) Regulations 2011 reg 47(1A) to (1B)). The "
         "student's contribution from a high household income then reduces it (reg 103(a)). The "
         "protection for students who began before August 2019 (reg 47(1C)) is not modelled."

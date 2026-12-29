@@ -6,8 +6,10 @@ class adult_dependants_grant_household_income(Variable):
     entity = Person
     label = "Dependants' income for Adult Dependants' Grant"
     documentation = (
-        "Income of the student's partner, adult dependants and children used for the Adult Dependants' Grant "
-        "assessment. This can be set explicitly in simulations. The student's own income does not count."
+        "The partner's and adult dependants' residual income plus dependent "
+        "children's net income for regulation 47. Enter this total to override "
+        "the estimate. The student's own income is excluded here. Household "
+        "income for the separate contribution comes from maintenance_loan_household_income."
     )
     definition_period = YEAR
     unit = GBP
