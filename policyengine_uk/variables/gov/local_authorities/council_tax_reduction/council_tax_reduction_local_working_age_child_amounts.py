@@ -48,8 +48,8 @@ class council_tax_reduction_local_working_age_child_amounts(Variable):
         "It does not model the protection Westminster gave existing "
         "applicants when it ended the family premium, or the higher premium for "
         "some lone parents on benefit since April 1998. Kingston upon "
-        "Thames's Schedule 3 paragraph 4(1A) ends the ordinary premium "
-        "from May 2016. "
+        "Thames's Schedule 3 paragraph 4(1A) pays the ordinary premium "
+        "only for weeks beginning in April in 2016-17, even on existing claims. "
         "An applicant with Universal Credit has the Universal Credit maximum "
         "amount instead of the applicable amount this variable feeds "
         "(legacy_council_tax_reduction), so the amount here has no effect on "
@@ -159,13 +159,13 @@ class council_tax_reduction_local_working_age_child_amounts(Variable):
             # While a council pays every family the premium, a protected one
             # gets it once.
             family_premium = max_(p.family_premium, protected * protected_premium)
-            # Main used the previous April rate for Kingston. Preserve the
-            # entire assessment for families outside this change (#3536).
-            if p is kingston and period.start.year == 2016:
-                previous = parameters(
-                    period.last_year
-                ).gov.local_authorities.kingston_upon_thames.council_tax_reduction.working_age.applicable_amount
-                family_premium = where(loss, previous.family_premium, family_premium)
+            if p is kingston and p.family_premium_week_starts:
+                # Count a week once, even if several children qualify.
+                weeks = sum(
+                    benunit.any(child & (born <= start)).astype(int)
+                    for start in p.family_premium_week_starts
+                )
+                family_premium = family_premium * weeks / WEEKS_IN_YEAR
             return benunit.sum(child * each_child) + has_child * family_premium
 
         weekly = select(

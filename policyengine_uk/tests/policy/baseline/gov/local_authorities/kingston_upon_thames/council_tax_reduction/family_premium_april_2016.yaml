@@ -1,0 +1,87 @@
+- name: Kingston lone parent gets four weeks of family premium in 2016
+  # Schedule 3 para 4(1A). 52 x (73.10 + 66.90) + 4 x 17.60 = 7,350.40.
+  # 2,000 - 20% x (9,000 - 7,350.40) = 1,670.08.
+  period: 2016
+  absolute_error_margin: 0.01
+  input:
+    people:
+      parent: {age: 35, private_pension_income: 9_000}
+      child: {age: 6}
+    benunits:
+      family: {members: [parent, child], would_claim_uc: false, would_claim_council_tax_reduction: true}
+    households:
+      home: {members: [parent, child], region: LONDON, local_authority: KINGSTON_UPON_THAMES, council_tax: 2_000}
+  output:
+    council_tax_reduction_applicable_amount: 7_350.40
+    council_tax_reduction: 1_670.08
+
+- name: Kingston counts one premium per family for April weeks with a child
+  # Each child adds 52 x 66.90. The couple has two children and a trading loss.
+  # Four Mondays count for them, two for a first birth on 18 April, none in May.
+  period: 2016
+  absolute_error_margin: 0.01
+  input:
+    people:
+      a: {age: 36, self_employment_income: -500}
+      b: {age: 35}
+      c: {age: 5}
+      d: {age: 0, date_of_birth: 20160501}
+      e: {age: 28}
+      f: {age: 0, date_of_birth: 20160418}
+      g: {age: 32}
+      h: {age: 0, date_of_birth: 20160501}
+    benunits:
+      couple: {members: [a, b, c, d]}
+      april: {members: [e, f]}
+      may: {members: [g, h]}
+    households:
+      one: {members: [a, b, c, d], region: LONDON, local_authority: KINGSTON_UPON_THAMES}
+      two: {members: [e, f], region: LONDON, local_authority: KINGSTON_UPON_THAMES}
+      three: {members: [g, h], region: LONDON, local_authority: KINGSTON_UPON_THAMES}
+  output:
+    council_tax_reduction_local_working_age_child_amounts: [7_028, 3_514, 3_478.80]
+
+- name: Kingston 2015 retains the full weekly premium
+  # 52 x (66.90 + 17.45).
+  period: 2015
+  absolute_error_margin: 0.01
+  input:
+    people:
+      parent: {age: 35}
+      child: {age: 6}
+    benunits:
+      family: {members: [parent, child]}
+    households:
+      home: {members: [parent, child], region: LONDON, local_authority: KINGSTON_UPON_THAMES}
+  output:
+    council_tax_reduction_local_working_age_child_amounts: 4_386.20
+
+- name: Kingston 2017 retains no ordinary premium
+  # 52 x 66.90.
+  period: 2017
+  absolute_error_margin: 0.01
+  input:
+    people:
+      parent: {age: 35}
+      child: {age: 6}
+    benunits:
+      family: {members: [parent, child]}
+    households:
+      home: {members: [parent, child], region: LONDON, local_authority: KINGSTON_UPON_THAMES}
+  output:
+    council_tax_reduction_local_working_age_child_amounts: 3_478.80
+
+- name: Merton 2016 retains the full weekly premium
+  # 52 x (66.90 + 17.45).
+  period: 2016
+  absolute_error_margin: 0.01
+  input:
+    people:
+      parent: {age: 35}
+      child: {age: 6}
+    benunits:
+      family: {members: [parent, child]}
+    households:
+      home: {members: [parent, child], region: LONDON, local_authority: MERTON}
+  output:
+    council_tax_reduction_local_working_age_child_amounts: 4_386.20
