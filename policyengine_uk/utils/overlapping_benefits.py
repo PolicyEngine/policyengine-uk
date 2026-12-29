@@ -53,6 +53,34 @@ def war_widows_pension_in(person, period, overlapping, benefits):
     return min_(pension, overlapping), share
 
 
+def carer_maternity_overlap(
+    person, period, award, overlapping, pension, share, award_year, share_paid, annual
+):
+    """Apply regs 4 and 12 over the intersecting spells, shortest first."""
+    weeks = person("maternity_allowance_weeks", period)
+    maternity = min_(
+        max_(0, person("maternity_allowance", period)), overlapping - pension
+    )
+    partial = (weeks > 0) & (weeks < WEEKS_IN_YEAR) & (maternity > 0)
+    if not partial.any():
+        return annual
+    duration = where(award_year > 0, award_year, 1)
+    fraction = where(partial, weeks / WEEKS_IN_YEAR, 1)
+    base = award - share_paid * (overlapping - pension - maternity)
+    pension_share = where((award_year == 1) | (share == 1), share, 0)
+    pension_rate = award_year * pension / where(pension_share > 0, pension_share, 1)
+    maternity_rate = maternity / fraction
+    fraction = min_(1, fraction / duration)
+    both = min_(pension_share, fraction)
+    left = (
+        both * max_(0, base - pension_rate - maternity_rate)
+        + (fraction - both) * max_(0, base - maternity_rate)
+        + (pension_share - both) * max_(0, base - pension_rate)
+        + (1 - max_(fraction, pension_share)) * max_(0, base)
+    )
+    return where(partial, left, annual)
+
+
 def award_share(award, rate):
     """Infer whole weeks at the standard rate. Zero also denotes unknown duration."""
     weeks = np.rint(award / np.where(rate > 0, rate, 1))
