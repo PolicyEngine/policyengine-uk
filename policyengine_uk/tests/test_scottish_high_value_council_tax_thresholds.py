@@ -1,8 +1,8 @@
 """A Scottish home worth exactly a threshold in April 2026 keeps its band (#3572).
 
 Bands I and J of the proposed table take homes worth more than £1 million and
-£2 million. The value grows with house prices, in two steps for a dataset, and
-the thresholds have to take the same steps.
+£2 million. A value is compared as it was entered, with the thresholds in the
+prices of that year, so no rounding of a projected value moves it.
 """
 
 import math
