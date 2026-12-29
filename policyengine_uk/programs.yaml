@@ -114,6 +114,20 @@ programs:
     verified_start_year: 2019
     notes: Includes High Income Child Benefit Charge
 
+  - id: guardians_allowance
+    name: Guardian's Allowance
+    full_name: Guardian's Allowance
+    category: Benefits
+    agency: HMRC
+    status: partial
+    coverage: UK
+    variable: guardians_allowance
+    budget: benefit
+    parameter_prefix: gov.hmrc.guardians_allowance
+    verified_start_year: 2024
+    verified_end_year: 2026
+    notes: Verified full-rate cash and tax/benefit interactions for source-qualified entitlement and payable child-weeks in 2024–2026. Published rates go back to April 2006. The announced 2027–28 rate is included; rates from 2028 are CPI projections. Calculated cash belongs to an entitled person who is also its recipient; a distinct lawful payee or exceptional payment requires authoritative direct cash. No automatic orphan eligibility or national data imputation. Cash must be disjoint from other reported income; the allowance counts towards the benefit cap up to 2015–16 and lifts it from 2017–18, for the whole year.
+
   - id: stamp_duty_land_tax
     name: Stamp Duty Land Tax
     full_name: Stamp Duty Land Tax
@@ -529,6 +543,19 @@ programs:
     verified_start_year: 2022
     notes: Great Britain to winter 2023-24, then England and Wales; Northern Ireland's mirror scheme uses the same parameters. The Scottish Government replaced it with Pension Age Winter Heating Payment from winter 2024-25. From winter 2025-26 HMRC recovers payments from higher-income recipients through the winter fuel payment charge (income tax)
 
+  - id: cold_weather_payment
+    name: Cold Weather Payment
+    full_name: Cold Weather Payment
+    category: Benefits
+    agency: DWP and Department for Communities
+    status: partial
+    coverage: England, Wales and Northern Ireland
+    variable: cold_weather_payment
+    budget: benefit
+    parameter_prefix: gov.dwp.cold_weather_payment
+    verified_start_year: 2019
+    notes: Pays £25 times the region's average number of cold periods in the winter. Winters from 2019-20 are the first with a published count for every nation in the scheme. England and Wales have counts from 2015-16 to 2025-26 and Northern Ireland from 2019-20 to 2023-24; other winters take the region's plain average, as Northern Ireland's do before 2019-20. No reader has checked the counts of any winter against the departments' tables. Uses annual awards, work and premiums as proxies for the days of each cold period and does not model care homes. Scotland was covered until winter 2021-22, when Winter Heating Payment replaced it.
+
   - id: bsp
     name: Bereavement Support Payment
     full_name: Bereavement Support Payment
@@ -700,7 +727,7 @@ programs:
     group: student_support
     parameter_prefix: gov.dfe.parents_learning_allowance
     verified_start_year: 2025
-    notes: First-pass England model using the published maximum amount and household-income cutoff, with higher-education evidence as the default course proxy and an explicit override for edge cases such as 120-credit or teacher-training routes
+    notes: First-pass England model using the maximum amount, the reduction for dependants' income and the income limit, with higher-education evidence as the default course proxy and an explicit override for edge cases such as 120-credit or teacher-training routes
 
   - id: adult_dependants_grant
     name: Adult Dependants' Grant
@@ -715,7 +742,7 @@ programs:
     group: student_support
     parameter_prefix: gov.dfe.adult_dependants_grant
     verified_start_year: 2025
-    notes: First-pass England model using the published maximum amount and household-income tests, with automatic 25-plus couple detection and explicit inputs for under-25 spouse/civil-partner and non-partner adult dependant cases
+    notes: First-pass England model using the maximum amount, the reduction for dependants' income and the income limits, with automatic 25-plus couple detection and explicit inputs for under-25 spouse/civil-partner and non-partner adult dependant cases
 
   - id: travel_grant
     name: Travel Grant
@@ -796,7 +823,7 @@ programs:
     variable: council_tax_reduction
     parameter_prefix: gov.local_authorities
     verified_start_year: 2013
-    notes: National support for the Scotland and Wales schemes (working-age rules including the Universal Credit routes, the income-related benefit passport and devolved applicable amounts) and the England pensioner scheme (including the Pension Credit guarantee credit disregard and savings-credit-only rules), and each scheme's own non-dependant deductions and exemptions, with reported CTB/CTR retained for unsupported English working-age local schemes.
+    notes: National support for the Scotland and Wales schemes (working-age rules including the Universal Credit routes, the income-related benefit passport and devolved applicable amounts) and the England pensioner scheme (including the Pension Credit guarantee credit disregard and savings-credit-only rules), each scheme's own non-dependant deductions and exemptions, and Scotland's separate reduction for council tax bands E to H, with reported CTB/CTR retained for unsupported English working-age local schemes.
 
   # --- Treasury programs ---
   - id: cost_of_living_support
@@ -850,7 +877,7 @@ programs:
       homes that councils charged at band D under the disabled band reduction
       in England when that reduction is supplied, but in Scotland and Wales
       only when they also receive Council Tax Reduction. It leaves out
-      Scotland's Council Tax Reduction for bands E to H, Scotland's rules for exempt dwellings,
+      second adult rebate, Scotland's rules for exempt dwellings,
       England's discretionary fund, Great Britain's Alternative Fuel Payment
       and the alternative funding schemes.
 
@@ -880,8 +907,7 @@ programs:
       so the model overstates recipients slightly in bands A to D and misses
       Scottish exempt groups in bands E to H). It reads Council Tax Reduction
       for the whole year, where Scotland tests it on 30 November 2026, and
-      does not simulate second adult rebate or Scotland's separate reduction
-      for bands E to H. It also omits local-authority
+      does not simulate second adult rebate. It also omits local-authority
       discretionary funds (£100 million in England and £8 million in Wales)
       and Northern Ireland's Home Heating Oil Support Scheme (no heating-fuel
       input).
@@ -1498,6 +1524,7 @@ budget_order:
     - scottish_high_value_council_tax
   benefit:
     - child_benefit
+    - guardians_allowance
     - council_tax_benefit
     - esa_income
     - esa_contrib
@@ -1566,6 +1593,7 @@ budget_order:
     - education_maintenance_allowance
     - armed_forces_independence_payment
     - northern_ireland_energy_payment
+    - cold_weather_payment
     - low_earners_pension_payment
     - ni_pip_supplementary_payment
     - young_carer_grant

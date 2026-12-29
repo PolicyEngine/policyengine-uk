@@ -80,11 +80,16 @@ def test_private_pension_growth_tracks_capped_rpi():
     last_year = _last_year(growth.rpi) + 1
     assert _last_year(pension) == last_year
 
-    level = 1.0
-    for year in range(2015, 2020):
-        assert index(str(year)) == level
-        assert pension(str(year)) == growth.rpi("2019")
-    for year in range(2020, last_year + 1):
+    # Keep main's 2022 level and undo each year's capped rise back to 2014.
+    level = 1.07632
+    assert index("2022") == level
+    for year in range(2022, 2014, -1):
+        rate = min(growth.rpi(str(year - 1)), 0.05)
+        assert pension(str(year)) == rate
+        level /= 1 + rate
+        assert index(str(year - 1)) == level
+    level = 1.07632
+    for year in range(2023, last_year + 1):
         rate = min(growth.rpi(str(year - 1)), 0.05)
         assert pension(str(year)) == rate
         level = round(level * (1 + rate), 5)

@@ -30,11 +30,10 @@ Support Payment (Scotland), renting from the council in 2026:
    The draws have no earnings, no pension contributions and capital of at
    most £10,000, so neither tariff income nor the earnings rules apply.
 2. Boundary: on the private-pension step where Guarantee Credit ends,
-   household net income, excluding the TV licence fee, does not fall by more
-   than the rise in the tax on the Scottish Carer Supplement, which none of
-   the awards make up as they don't count the supplement. The
-   free TV licence for over-75s on Pension Credit is a genuine statutory
-   cliff, so it is excluded.
+   household net income, adjusted for tax on the Scottish Carer Supplement,
+   does not fall. The awards ignore that supplement, so they do not offset
+   its tax. Exclude the free TV licence and Cold Weather Payment because
+   both can end with Pension Credit (SI 1988/1724 reg 1A(2)(a) for the latter).
 3. Metamorphic: setting the Scottish Carer Supplement to zero changes
    neither Pension Credit income nor Housing Benefit applicable income. The
    supplement isn't counted, and the law disregards tax only on income taken
@@ -191,6 +190,7 @@ def grid(families, reform=None):
         for variable in [
             "household_net_income",
             "tv_licence",
+            "cold_weather_payment",
             "guarantee_credit",
             "pension_credit_income",
             "pension_credit",
@@ -250,7 +250,12 @@ def test_net_income_does_not_fall_where_guarantee_credit_ends_for_carers(familie
     g = grid(families)
     tax = "income_tax_before_winter_fuel_payment_charge"
     supplement_tax = g[tax] - grid(families, reform=NO_SCOTTISH_CARER_SUPPLEMENT)[tax]
-    net = g["household_net_income"] + g["tv_licence"] + supplement_tax
+    net = (
+        g["household_net_income"]
+        + g["tv_licence"]
+        + supplement_tax
+        - g["cold_weather_payment"]
+    )
     step = np.diff(net, axis=1)
     gc = g["guarantee_credit"]
     ends = (gc[:, :-1] > 0) & (gc[:, 1:] <= 0)

@@ -100,7 +100,7 @@
 "policyengine_uk/tests/test_subsample.py::test_subsample_properties" = 121
 "policyengine_uk/tests/test_process_time_reforms.py::test_the_state_pension_is_non_decreasing_in_the_minimum_rate" = 120
 "policyengine_uk/tests/test_state_pension_components.py::test_full_rate_reforms_never_move_the_add_on" = 120
-"policyengine_uk/tests/test_lbtt_ltt_lease_rent_properties.py::test_rent_charged_over_two_years_telescopes" = 120
+"policyengine_uk/tests/test_lbtt_ltt_lease_rent_properties.py::test_a_lease_is_charged_only_in_the_year_of_its_grant" = 120
 "policyengine_uk/tests/test_council_tax_reduction_carer_income_properties.py::test_council_tax_reduction_income_ignores_the_scottish_carer_supplement" = 119
 "policyengine_uk/tests/test_best_start_foods_early_years.py::test_reported_vouchers_are_not_counted_twice" = 118
 "policyengine_uk/tests/test_pension_credit_reported_capital_properties.py::test_comparing_awards_only_where_deemed_income_moves_changes_nothing" = 118
