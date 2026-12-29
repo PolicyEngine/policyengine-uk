@@ -1,7 +1,10 @@
-"""Cash carried from a previous year when leave facts are incomplete."""
+"""Earlier parental pay stops in households and can carry in data."""
 
+import numpy as np
 import pytest
 
+from policyengine_uk import Simulation
+from policyengine_uk.tests.test_parental_pay_periods import Leave
 from policyengine_uk.tests.test_statutory_parental_pay_calculated import (
     SMP,
     SPP,
@@ -14,11 +17,11 @@ from policyengine_uk.tests.test_statutory_parental_pay_calculated import (
 
 
 @pytest.mark.parametrize(
-    "pay,suffix,weeks,cash,carried",
-    [(SMP, "_later_weeks", 23, 5000, 5155.49), (SPP, "_paid_weeks", 1, 187.18, 193)],
+    "pay,suffix,weeks,cash",
+    [(SMP, "_later_weeks", 23, 5000), (SPP, "_paid_weeks", 1, 187.18)],
 )
-def test_neighbours_earnings_do_not_erase_carried_pay(
-    pay, suffix, weeks, cash, carried
+def test_only_complete_current_facts_pay_after_household_cash_expires(
+    pay, suffix, weeks, cash
 ):
     earnings = pay + "_average_weekly_earnings"
     employed = pay + "_continuous_employment"
@@ -46,25 +49,26 @@ def test_neighbours_earnings_do_not_erase_carried_pay(
         ],
     ]
     sim = simulate_as_entered(2026, alone(people))
-    # Complete facts below the earnings limit establish nil entitlement.
+    # Missing employment, earnings or a valid year pays nothing. At £129,
+    # 90% is £116.10. At £500 the £194.32 weekly maximum applies.
     assert values(sim, pay + "_received", 2026) == pytest.approx(
         [
-            carried,
-            carried,
+            0,
+            0,
             weeks * 194.32,
             0,
             weeks * 116.10,
-            carried,
-            carried,
-            carried,
-            carried,
+            0,
+            0,
+            0,
+            0,
         ],
         abs=0.01,
     )
 
 
 @pytest.mark.parametrize("current", [False, True])
-def test_before_calculation_only_current_cash_replaces_carried_pay(current):
+def test_before_calculation_only_current_cash_is_paid(current):
     cash = {2013: 5000}
     if current:
         cash[2014] = 23 * 138.18
@@ -76,13 +80,13 @@ def test_before_calculation_only_current_cash_replaces_carried_pay(current):
         statutory_maternity_pay_qualifying_year=2014,
     )
     sim = simulate_as_entered(2014, alone([parent]))
-    # The carried pay rises by consumer prices: £5,000 x 1.0147.
+    # Before 2015 only entered cash counts, here 23 x £138.18 or nothing.
     assert values(sim, SMP + "_received", 2014) == pytest.approx(
-        [3178.14 if current else 5073.50], abs=0.01
+        [3178.14 if current else 0], abs=0.01
     )
 
 
-def test_carried_allowance_prevents_replacing_cash():
+def test_last_years_allowance_does_not_block_this_years_pay():
     parent = mother(
         500,
         first=0,
@@ -92,7 +96,10 @@ def test_carried_allowance_prevents_replacing_cash():
         maternity_allowance_reported={2025: 7300.02},
     )
     sim = simulate_as_entered(2026, alone([parent]))
-    assert values(sim, SMP + "_received", 2026) == pytest.approx([5155.49], abs=0.01)
+    # Only the 23 later weeks at the 2026 flat rate are due.
+    assert values(sim, SMP + "_received", 2026) == pytest.approx(
+        [23 * 194.32], abs=0.01
+    )
 
 
 @pytest.mark.parametrize("pay,parent,weeks", [(SMP, mother, 39), (SPP, father, 2)])
@@ -104,3 +111,57 @@ def test_unsupported_qualifying_year_is_missing(pay, parent, weeks):
     assert values(sim, pay + "_received", 2026) == pytest.approx(
         [0, 0, weeks * 108], abs=0.01
     )
+
+
+class ReportedLeave(Leave):
+    """Two employees with cash in 2025 and leave details in 2026."""
+
+    def __init__(self, pay, cash, earnings, allowance):
+        super().__init__()
+        self.pay = pay
+        self.cash = cash
+        self.earnings = earnings
+        self.allowance = allowance
+
+    def load_dataset(self):
+        data = {
+            name: rows
+            for name, rows in super().load_dataset().items()
+            if not name.startswith(SMP)
+        }
+        pay = self.pay
+        data[pay] = {"2025": np.array(self.cash)}
+        data["maternity_allowance_reported"] = {"2025": np.array(self.allowance)}
+        data[pay + "_average_weekly_earnings"] = {"2026": np.array(self.earnings)}
+        data[pay + "_continuous_employment"] = {"2026": np.array([True, True])}
+        data[pay + "_qualifying_year"] = {"2026": np.array([2026, 2026])}
+        if pay == SMP:
+            data[pay + "_earnings_related_weeks"] = {"2026": np.array([0, 0])}
+            data[pay + "_later_weeks"] = {"2026": np.array([23, 23])}
+        else:
+            data[pay + "_paid_weeks"] = {"2026": np.array([1, 1])}
+        return data
+
+
+@pytest.mark.parametrize(
+    "pay,cash,carried,weeks", [(SMP, 5000, 5155.49, 23), (SPP, 187.18, 193, 1)]
+)
+def test_in_data_neighbours_earnings_do_not_erase_carried_pay(
+    pay, cash, carried, weeks
+):
+    data = ReportedLeave(pay, [cash, cash], [0, 500], [0, 0])
+    sim = Simulation(dataset=data)
+    # CPI grows the first employee's cash. Only the second has complete facts.
+    assert values(sim, pay + "_received", 2026) == pytest.approx(
+        [carried, weeks * 194.32], abs=0.01
+    )
+
+
+def test_in_data_carried_allowance_blocks_calculation_and_preserves_cash():
+    data = ReportedLeave(SMP, [5000, 0], [500, 500], [7300.02, 7300.02])
+    sim = Simulation(dataset=data)
+    # Both amounts rise with CPI. Neither employee gets calculated pay.
+    assert values(sim, "maternity_allowance", 2026) == pytest.approx(
+        [7527.03, 7527.03], abs=0.01
+    )
+    assert values(sim, SMP + "_received", 2026) == pytest.approx([5155.49, 0], abs=0.01)

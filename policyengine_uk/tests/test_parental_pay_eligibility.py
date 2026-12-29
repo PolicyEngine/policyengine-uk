@@ -76,12 +76,14 @@ def test_qualification_is_personal_and_allowance_only_blocks_maternity():
     "prior,current,later,expected",
     [
         (7300.02, 7578.48, 33, 7578.48),
-        (7300.02, None, 32, 7527.03),
-        (187.18, None, 33, 193.00),
+        (7300.02, None, 32, 0),
+        (187.18, None, 33, 0),
     ],
 )
 @pytest.mark.parametrize("clear", [False, True])
-def test_allowance_precedes_calculated_pay(prior, current, later, expected, clear):
+def test_only_the_current_allowance_precedes_calculated_pay(
+    prior, current, later, expected, clear
+):
     allowance = {2025: prior}
     if clear or current is not None:
         allowance[2026] = 0 if clear else current
@@ -95,5 +97,6 @@ def test_allowance_precedes_calculated_pay(prior, current, later, expected, clea
     assert values(sim, "maternity_allowance", 2026) == pytest.approx(
         [0 if clear else expected], abs=0.01
     )
-    pay = 6 * 450 + later * 194.32 if clear else 0
+    # Without a current allowance, six weeks at 90% of £500 plus flat weeks.
+    pay = 6 * 450 + later * 194.32 if clear or current is None else 0
     assert values(sim, SMP + "_received", 2026) == pytest.approx([pay], abs=0.01)
