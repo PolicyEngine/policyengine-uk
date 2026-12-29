@@ -7,7 +7,6 @@ from policyengine_uk.utils.entries_for_one_year import entered_for
 from policyengine_uk.utils.exact_amounts import ExactAmounts
 from policyengine_uk.utils.exact_parts import exact_from_parts
 from policyengine_uk.utils.household_subset import household_subset
-from policyengine_uk.utils.single_precision import whole_pence
 from policyengine_uk.utils.supplied_inputs import is_supplied_input
 from policyengine_uk.utils.income_tax import (
     ALLOWANCES,
@@ -35,6 +34,10 @@ MARRIAGE_ALLOWANCE = "marriage_allowance_tax_reduction"
 PERSONAL_ALLOWANCE = "personal_allowance"
 # Income stored in 32 bits can pass a limit that it only reaches.
 HALF_PENNY = 0.005
+# An income in whole or half pennies and a limit raised by Gift Aid are equal or
+# at least 0.25p apart. Storage moves a fraction of a penny by at most 0.2p at
+# these incomes.
+STORED_FRACTION = 0.0022
 # Choices the model makes from the tax position. They stay as made when tax is
 # worked out again without the contributions, except an election the person
 # could not then have made (see ``payment_to``).
@@ -120,12 +123,11 @@ def tax_results_entered(person, period):
 
 
 def entries_conflict(person, period, entered):
-    """Whether each person has an income total of their own, and whether an
-    entry conflicts with a result, choice or allowance in the household.
+    """Whether an entered result is another than the model's own for someone
+    in the household, or changes a choice or an allowance there.
 
     The comparison leaves the entries out, so it would then measure another
-    household's tax, which can't show a shortfall. An entry less than that away
-    can hold a small expense or pension that has no entry of its own."""
+    household's tax, which can't show a shortfall."""
     names = [*dict.fromkeys((*CHOICES, *HELD_ALLOWANCES, *entered))]
     calculated = person_variable_with_inputs(
         person.simulation,
@@ -135,15 +137,12 @@ def entries_conflict(person, period, entered):
         recalculate=COMPARED,
     )
     conflict = np.zeros(person.count, dtype=bool)
-    own_total = np.zeros(person.count, dtype=bool)
     for name, value in zip(names, calculated):
         held = person(name, period)
         difference = np.abs(held.astype(np.float64) - value)
         # Allow a pound for rounding: allowances are stored in 32 bits.
         conflict |= difference > (0 if held.dtype == bool else 1)
-        if name in INCOME_AND_TAX_TOTALS:
-            own_total |= difference > HALF_PENNY
-    return own_total, person.household.any(conflict)
+    return person.household.any(conflict)
 
 
 def tax_reductions(person, period, excluded=()):
@@ -232,7 +231,7 @@ def income_charges(person, period, parameters):
 
 
 def exact_rate_income(person, period, allowance_on_savings=False):
-    """Rebuild the taxable slice in pounds from its parts before comparing pence."""
+    """The taxable slice in pounds, added up again from its parts."""
     amounts = ExactAmounts(
         person, period, person.simulation.tax_benefit_system.parameters
     )
@@ -272,7 +271,8 @@ def exact_rate_income(person, period, allowance_on_savings=False):
                 gross - loss - allowances,
             ),
         )
-    return whole_pence(max_(0, income)) / 100
+    # Half of an odd penny of rent is taxable too, so don't round to pennies.
+    return np.round(max_(0, income), 4)
 
 
 def rate_position(person, period):
@@ -343,7 +343,7 @@ def payment_to(
     contributions,
     rate,
     basic_rate_limit,
-    own_total,
+    total_entered,
 ):
     """The payment to each ``contributor``, at most one in a household."""
     relief = person("pension_contributions_relief", period)
@@ -418,18 +418,14 @@ def payment_to(
             income, allowance, tax = rate_position(people, year)
             if allowance_on_savings:
                 income = income_for_personal_pension_extension(people, year, income)
-            # Only redo sums close to the boundary. An entered total stands,
-            # with half a penny for its 32-bit storage: its parts can miss
-            # something it holds.
+            # Only redo sums close to the boundary. An entered total stands:
+            # its parts can miss something it holds.
             local_limit = homes.take(limit)
             above = income > local_limit + HALF_PENNY
-            near = (np.abs(income - local_limit) <= 1) & ~homes.take(own_total)
-            if near.any():
+            near = np.abs(income - local_limit) <= 1
+            if near.any() and not total_entered:
                 exact = exact_rate_income(people, year, allowance_on_savings)
-                # A penny of Gift Aid raises the limit by 1.25p, so compare
-                # in hundredths of a penny.
-                pence_apart = whole_pence((exact - local_limit) * 100) / 100
-                above = where(near, pence_apart > 0, above)
+                above = where(near, exact - local_limit > STORED_FRACTION, above)
             return above, allowance, tax
 
         def raised_by_relief_at_source(net_pay, allowance_on_savings=False):
@@ -598,17 +594,15 @@ class low_earners_pension_payment(Variable):
                 parameters(period).gov.hmrc.income_tax.adjusted_net_income_components,
             )
             may_be_paid = may_be_paid & (~supplied_zero | (income <= contributions))
-        own_total = np.zeros(person.count, dtype=bool)
         entered = tax_results_entered(person, period) if may_be_paid.any() else []
         if entered:
             with household_subset(
                 person.simulation, "low_earners_entered_results", may_be_paid
             ) as homes:
-                differs, conflict = entries_conflict(
+                conflict = entries_conflict(
                     homes.simulation.populations["person"], period, entered
                 )
                 may_be_paid = may_be_paid & ~homes.expand(conflict)
-                own_total = homes.expand(differs)
         if not may_be_paid.any():
             return nil
         payment = nil
@@ -628,7 +622,7 @@ class low_earners_pension_payment(Variable):
                     contributions,
                     rate,
                     basic_rate_limit,
-                    own_total,
+                    any(name in INCOME_AND_TAX_TOTALS for name in entered),
                 ),
                 0,
             )

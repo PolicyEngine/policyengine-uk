@@ -898,6 +898,27 @@ finding = "getattr(simulation, 'dataset', None)"
 reason = "Shared helper. Entries for several years need keeping only while the simulation is built from a dataset."
 
 [[include.exception]]
+rule = "core.formulas.parameters-argument"
+path = "policyengine_uk/variables/gov/hmrc/high_value_council_tax_surcharge_liability.py"
+function = "thresholds_in_the_prices_of"
+finding = "simulation.tax_benefit_system.parameters"
+reason = "It needs the house price index itself, not its value for one date, because the thresholds take the same steps between years as the stored value of the home."
+
+[[include.exception]]
+rule = "core.formulas.outside-data"
+path = "policyengine_uk/variables/gov/hmrc/high_value_council_tax_surcharge_liability.py"
+function = "thresholds_in_the_prices_of"
+finding = "simulation.dataset"
+reason = "It asks for which year a dataset gave the value of the home. It reads no amount from it."
+
+[[include.exception]]
+rule = "core.formulas.stored-values"
+path = "policyengine_uk/variables/gov/hmrc/high_value_council_tax_surcharge_liability.py"
+function = "thresholds_in_the_prices_of"
+finding = "holder.get_array(latest, simulation.branch_name)"
+reason = "It compares the stored value with the dataset's own, to see whether a later entry replaced it. Nothing is worked out from it."
+
+[[include.exception]]
 rule = "core.formulas.stored-values"
 path = "policyengine_uk/variables/gov/hmrc/pensions/low_earners_pension_payment.py"
 function = "tax_results_entered"
