@@ -244,3 +244,91 @@
         council_tax: 1800
   output:
     council_tax_reduction_relevant_universal_credit_payments: 5470.92
+
+# £424.90 + 2 x £303.94 + £2,000 = £3,032.78. Eleven awards lose
+# £2,325.91 - £110 each. Total before cap £12,018.35. Share the balance
+# B = £12,018.35 - (total - £22,020) in proportion. Debt leaves 11 pennies
+# plus B x £3,032.78 / £12,018.35 - £42.49 in the last period.
+- name: Annual welfare total of £33,641.34 with eleven student periods
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    people:
+      parent:
+        age: 35
+        student_loan_counted_for_benefits: 25585.02
+        uc_student_income_assessment_periods: 11
+      a: {age: 5}
+      b: {age: 5}
+    benunits:
+      family:
+        members: [parent, a, b]
+        would_claim_uc: true
+        claims_all_entitled_benefits: true
+        uc_housing_costs_element: 24000
+        uc_deduction_rate: 0.1
+        uc_benefit_cap_welfare_benefits: 33641.34
+    households:
+      home:
+        members: [parent, a, b]
+        country: ENGLAND
+        region: NORTH_EAST
+        savings: 0
+  output:
+    universal_credit: 57.80
+
+- name: Annual welfare total of £33,641.40 with eleven student periods
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    people:
+      parent:
+        age: 35
+        student_loan_counted_for_benefits: 25585.02
+        uc_student_income_assessment_periods: 11
+      a: {age: 5}
+      b: {age: 5}
+    benunits:
+      family:
+        members: [parent, a, b]
+        would_claim_uc: true
+        claims_all_entitled_benefits: true
+        uc_housing_costs_element: 24000
+        uc_deduction_rate: 0.1
+        uc_benefit_cap_welfare_benefits: 33641.40
+    households:
+      home:
+        members: [parent, a, b]
+        country: ENGLAND
+        region: NORTH_EAST
+        savings: 0
+  output:
+    universal_credit: 57.79
+
+- name: Annual welfare total of £33,641.46 with eleven student periods
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    people:
+      parent:
+        age: 35
+        student_loan_counted_for_benefits: 25585.02
+        uc_student_income_assessment_periods: 11
+      a: {age: 5}
+      b: {age: 5}
+    benunits:
+      family:
+        members: [parent, a, b]
+        would_claim_uc: true
+        claims_all_entitled_benefits: true
+        uc_housing_costs_element: 24000
+        uc_deduction_rate: 0.1
+        uc_benefit_cap_welfare_benefits: 33641.46
+    households:
+      home:
+        members: [parent, a, b]
+        country: ENGLAND
+        region: NORTH_EAST
+        savings: 0
+  output:
+    universal_credit: 57.77

@@ -14,6 +14,7 @@ from policyengine_uk.variables.gov.dwp.universal_credit._assessment_periods impo
     benefit_cap_reductions_by_period,
     nearest_penny,
     spread_over_awards,
+    supplied,
 )
 
 
@@ -124,13 +125,13 @@ def uc_reductions_by_period(benunit, period, parameters, *, apply_grace=True):
         return None
     p = parameters(period).gov.dwp.universal_credit.deductions
     known, awards = by_period
-    capped = benefit_cap_reductions_by_period(benunit, period, awards)
     cap_reduction = benunit("uc_benefit_cap_reduction", period)
-    capped = where(
-        adds_up(capped, cap_reduction),
-        capped,
-        spread_over_awards(cap_reduction, awards),
-    )
+    capped = spread_over_awards(cap_reduction, awards)
+    # An entered annual total says nothing about individual periods,
+    # even if their modelled reductions happen to sum to the same amount.
+    if not supplied(benunit, period, ["uc_benefit_cap_welfare_benefits"]):
+        modelled = benefit_cap_reductions_by_period(benunit, period, awards)
+        capped = where(adds_up(modelled, cap_reduction), modelled, capped)
     deductions, cap_reductions = allocate_uc_reductions(
         awards,
         capped,
