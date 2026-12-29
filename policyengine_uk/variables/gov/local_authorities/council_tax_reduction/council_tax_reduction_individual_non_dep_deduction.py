@@ -1,4 +1,7 @@
 from policyengine_uk.model_api import *
+from policyengine_uk.variables.gov.local_authorities.council_tax_reduction._legacy import (
+    FIRST_YEAR_OF_DEDUCTIONS,
+)
 from policyengine_uk.variables.gov.local_authorities.council_tax_reduction._national_non_dependants import (
     household_head_family_is_pensioner,
     individual_non_dep_deduction,
@@ -18,7 +21,8 @@ class council_tax_reduction_individual_non_dep_deduction(Variable):
         "including one on Income Support, income-based JSA or income-related "
         "ESA, the council deducts the lowest amount; for an exempt non-dependant it deducts nothing. English working-age local schemes have their own "
         "variables. The person-level variable reports the scheme of the household head's family; "
-        "each applicant's deductions follow their own scheme."
+        "each applicant's deductions follow their own scheme. The model's rules "
+        "for these schemes start in 2015-16, and the amount is nil before then."
     )
     definition_period = YEAR
     unit = GBP
@@ -36,6 +40,8 @@ class council_tax_reduction_individual_non_dep_deduction(Variable):
     )
 
     def formula(person, period, parameters):
+        if period.start.year < FIRST_YEAR_OF_DEDUCTIONS:
+            return np.zeros(person.count)
         return individual_non_dep_deduction(
             person,
             period,

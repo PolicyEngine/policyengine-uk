@@ -135,6 +135,7 @@ carries:
     - council_tax_liability_disregard_category
     - council_tax_reduction_claim_before_april_2017
     - council_tax_reduction_family_premium_protected
+    - council_tax_liable_only_as_spouse
     - council_tax_reduction_working_age_uc_has_lcw_element
     - council_tax_resident_interest
     - defined_benefit_pension_share
