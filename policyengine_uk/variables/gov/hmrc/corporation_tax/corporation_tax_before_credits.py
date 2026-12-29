@@ -11,7 +11,9 @@ class corporation_tax_before_credits(Variable):
         "where augmented profits do not exceed the lower limit, otherwise the "
         "main rate less marginal relief. A close investment-holding company "
         "or a non-UK-resident company (firm_small_profits_rate_excluded) "
-        "pays the main rate throughout. Each firm is treated as having an "
+        "pays the main rate throughout. Ring fence profits are charged at their "
+        "own rates instead (firm_ring_fence_corporation_tax, included here). "
+        "Each firm is treated as having an "
         "April-to-March accounting period, so no apportionment between "
         "financial years is needed."
     )
@@ -27,15 +29,16 @@ class corporation_tax_before_credits(Variable):
 
     def formula(firm, period, parameters):
         p = parameters(period).gov.hmrc.corporation_tax
-        taxable = firm("firm_taxable_profit", period)
+        taxable = firm("firm_taxable_profit_outside_ring_fence", period)
+        ring_fence_tax = firm("firm_ring_fence_corporation_tax", period)
         main_rate_tax = taxable * p.main_rate
         if not p.small_profits_rate_applies:
-            return main_rate_tax
+            return main_rate_tax + ring_fence_tax
         augmented = firm("firm_augmented_profits", period)
         lower = firm("firm_corporation_tax_lower_limit", period)
         marginal_relief = firm("firm_marginal_relief", period)
         excluded = firm("firm_small_profits_rate_excluded", period)
-        return where(
+        standard_tax = where(
             excluded,
             main_rate_tax,
             where(
@@ -44,3 +47,4 @@ class corporation_tax_before_credits(Variable):
                 main_rate_tax - marginal_relief,
             ),
         )
+        return standard_tax + ring_fence_tax

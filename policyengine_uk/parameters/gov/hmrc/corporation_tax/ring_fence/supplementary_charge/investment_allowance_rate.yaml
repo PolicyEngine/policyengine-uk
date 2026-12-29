@@ -1,0 +1,12 @@
+description: Investment allowance as a share of a company's relievable investment expenditure on oil fields, which reduces the profits that bear the supplementary charge once it is activated by income from the field.
+values:
+  2015-04-01: 0.625
+metadata:
+  unit: /1
+  period: year
+  label: Supplementary charge investment allowance rate
+  reference:
+    - title: Corporation Tax Act 2010 s 332C(2) (62.5%)
+      href: https://www.legislation.gov.uk/ukpga/2010/4/section/332C
+    - title: Finance Act 2015 Sch 12 (investment expenditure from 1 April 2015)
+      href: https://www.legislation.gov.uk/ukpga/2015/11/schedule/12

@@ -22,12 +22,17 @@ class firm_rdec_excess_payable(Variable):
         "ring fence trade (firm_rd_in_ring_fence_trade) the rate is the main "
         "or small ring fence profits rate, 30% or 19%, plus the "
         "supplementary charge (section 1042K(6)-(8)); before April 2024 it "
-        "is always the main one (section 104N(3)). Ring fence corporation "
-        "tax and the supplementary charge on profits are not modelled, so "
-        "step 1 sets the credit against tax at the ordinary rates, and the "
-        "main ring fence rate applies where the firm also has a trading "
-        "profit after capital allowances. Profits "
-        "ignoring the credit are taxable total profits less the credit, "
+        "is always the main one (section 104N(3)). From April 2024 the main "
+        "one applies where supplied ring fence profits are chargeable at it "
+        "ignoring the credit. Where no ring fence figures are supplied, step "
+        "1 sets the credit against tax at the ordinary rates, and the main "
+        "ring fence rate applies where the firm also has a trading profit "
+        "after capital allowances, as an approximation. Step 1 does not "
+        "count the supplementary charge: HMRC's CT600L guidance settles it "
+        "at step 6, though section 332(1) of the Corporation Tax Act 2010 "
+        "can be read the other way. The result is before step 6, so part of "
+        "it may settle other liabilities rather than be paid in cash. "
+        "Profits ignoring the credit are taxable total profits less the credit, "
         "with no recalculation of the carried-forward loss restriction. The "
         "notional tax deduction is not paid: it is set against later "
         "corporation tax or surrendered (section 1042L), which is not "
@@ -75,11 +80,24 @@ class firm_rdec_excess_payable(Variable):
             rate = p.main_rate
             ring_fence_rate = ring_fence.main_rate
         else:
-            taxable_ex_credit = max_(firm("firm_taxable_profit", period) - credit, 0)
-            # Added up, not taken off the total: in single precision that could
-            # put a company at the lower limit on the wrong side of it.
-            augmented_ex_credit = taxable_ex_credit + firm(
-                "firm_exempt_distributions", period
+            in_ring_fence = firm("firm_rd_relief_in_ring_fence", period)
+            # The credit is a receipt of the ring fence or of another trade.
+            taxable_ex_credit = max_(
+                firm("firm_taxable_profit_outside_ring_fence", period)
+                - where(in_ring_fence, 0, credit),
+                0,
+            )
+            ring_fence_ex_credit = where(
+                in_ring_fence,
+                max_(firm("firm_ring_fence_profits", period), 0),
+                firm("firm_ring_fence_chargeable_profits", period),
+            )
+            # Added up, not taken off the total: single precision could leave a
+            # company at the lower limit just above it.
+            augmented_ex_credit = (
+                taxable_ex_credit
+                + ring_fence_ex_credit
+                + firm("firm_exempt_distributions", period)
             )
             lower = firm("firm_corporation_tax_lower_limit", period)
             # A company barred from the small profits rate has all its
@@ -93,12 +111,22 @@ class firm_rdec_excess_payable(Variable):
                 if p.small_profits_rate_applies
                 else p.main_rate
             )
-            # Only trading profits are ring fence profits.
+            ring_fence_lower = ring_fence.marginal_relief.lower_limit / (
+                1 + firm("firm_n_associated_companies", period)
+            )
+            main_rate_ring_fence_profits = (ring_fence_ex_credit > 0) & (
+                (augmented_ex_credit > ring_fence_lower) | excluded
+            )
+            # With no ring fence figures, trading profits stand in for them.
             trading_profit = firm("firm_taxable_trading_profit", period) - firm(
                 "firm_capital_allowances", period
             )
             ring_fence_rate = where(
-                main_rate_profits & (trading_profit > 0),
+                where(
+                    in_ring_fence,
+                    main_rate_ring_fence_profits,
+                    main_rate_profits & (trading_profit > 0),
+                ),
                 ring_fence.main_rate,
                 ring_fence.small_profits_rate,
             )
