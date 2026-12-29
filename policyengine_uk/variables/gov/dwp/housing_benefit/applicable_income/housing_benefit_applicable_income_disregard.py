@@ -1,4 +1,7 @@
 from policyengine_uk.model_api import *
+from policyengine_uk.variables.gov.dwp.housing_benefit.applicable_income.meets_housing_benefit_additional_earnings_disregard_conditions import (
+    additional_disregard_amount,
+)
 from policyengine_uk.variables.gov.dwp.housing_benefit.applicable_income.housing_benefit_childcare_earnings_limit import (
     hb_covers_additional_disregard,
     hb_standard_earnings_disregard,
@@ -39,7 +42,6 @@ def hb_segment_earnings_disregard(benunit, period, parameters, accommodation):
         benunit, period, name, housing_benefit_applicable_income_disregard.formula
     ):
         return benunit(name, period), childcare
-    p = parameters(period).gov.dwp.housing_benefit.means_test.income_disregard
     additional = where(
         benunit(
             "meets_housing_benefit_additional_earnings_disregard_conditions", period
@@ -47,7 +49,7 @@ def hb_segment_earnings_disregard(benunit, period, parameters, accommodation):
         & hb_covers_additional_disregard(
             benunit, period, parameters, accommodation, childcare
         ),
-        p.worker * WEEKS_IN_YEAR,
+        additional_disregard_amount(benunit, period, parameters),
         0,
     )
     disregard = where(

@@ -1,4 +1,7 @@
 from policyengine_uk.model_api import *
+from policyengine_uk.variables.gov.dwp.housing_benefit.applicable_income.meets_housing_benefit_additional_earnings_disregard_conditions import (
+    additional_disregard_amount,
+)
 from policyengine_uk.variables.gov.dwp.housing_benefit.applicable_income.housing_benefit_applicable_income_childcare_element import (
     hb_capped_childcare_charges,
 )
@@ -25,8 +28,7 @@ def hb_covers_additional_disregard(
     additional amount."""
     net = benunit("housing_benefit_net_earnings", period)
     standard = hb_standard_earnings_disregard(benunit, period)
-    p = parameters(period).gov.dwp.housing_benefit.means_test.income_disregard
-    additional = p.worker * WEEKS_IN_YEAR
+    additional = additional_disregard_amount(benunit, period, parameters)
     return np.round(net.astype(float), 2) >= np.round(
         (standard + accommodation + childcare + additional).astype(float), 2
     )
@@ -44,7 +46,7 @@ def hb_wtc_disregard(benunit, period, parameters, accommodation, childcare):
     ) & ~hb_covers_additional_disregard(
         benunit, period, parameters, accommodation, childcare
     )
-    additional = p.housing_benefit.means_test.income_disregard.worker * WEEKS_IN_YEAR
+    additional = additional_disregard_amount(benunit, period, parameters)
     return where(
         applies,
         min_(max_(benunit("working_tax_credit", period), 0), additional),

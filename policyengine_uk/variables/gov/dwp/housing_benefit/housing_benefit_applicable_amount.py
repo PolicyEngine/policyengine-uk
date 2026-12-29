@@ -1,4 +1,9 @@
 from policyengine_uk.model_api import *
+from policyengine_uk.variables.gov.dwp.housing_benefit._esa_components import (
+    excluded_premium,
+    has_disability_premium,
+    main_phase_weeks,
+)
 
 
 class housing_benefit_applicable_amount(Variable):
@@ -9,6 +14,7 @@ class housing_benefit_applicable_amount(Variable):
     unit = GBP
     defined_for = "housing_benefit_eligible"
     reference = (
+        "https://www.legislation.gov.uk/uksi/2006/213/regulation/22",
         "https://www.legislation.gov.uk/uksi/2006/213/schedule/3",
         "https://www.legislation.gov.uk/uksi/2006/214/schedule/3",
         "https://www.legislation.gov.uk/uksi/2017/1187/regulation/7",
@@ -95,6 +101,24 @@ class housing_benefit_applicable_amount(Variable):
             + lone_parent * lone_parent_personal_allowance
         ) * WEEKS_IN_YEAR
         premiums = benunit("benefits_premiums", period)
+        if period.start.year >= 2015:
+            dwp = parameters(period).gov.dwp
+            support, work = main_phase_weeks(benunit, period)
+            # Sch 3 para 22: one component, never alongside the ordinary
+            # disability premium. With no claimant identifier prefer support
+            # where the two partners are in different groups.
+            support_weeks = benunit.max(support)
+            work_weeks = max_(benunit.max(work) - support_weeks, 0)
+            component = (
+                support_weeks * dwp.housing_benefit.support_component
+                + work_weeks * dwp.ESA.contrib.work_related_activity_component
+            )
+            premiums = premiums + where(
+                pension_age_regulations,
+                0,
+                where(has_disability_premium(benunit, period), 0, component)
+                - excluded_premium(benunit, period),
+            )
         family_premium = benunit("housing_benefit_family_premium", period)
         child_premiums = benunit("housing_benefit_child_disability_premiums", period)
         esa_adjustment = benunit(

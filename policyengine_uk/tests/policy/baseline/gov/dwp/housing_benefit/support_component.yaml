@@ -1,0 +1,228 @@
+- name: Mobility PIP and support ESA replace the ordinary disability premium (#3742)
+  period: 2024
+  absolute_error_margin: 0.01
+  input:
+    age: 45
+    country: ENGLAND
+    tenure_type: RENT_FROM_COUNCIL
+    rent: 6000
+    housing_benefit_reported: 1
+    would_claim_uc: false
+    esa_contrib: 138.20 * 52
+    esa_includes_support_component: true
+    pip_m: 28.70 * 52
+    is_disabled_for_benefits: true
+  output:
+    # SI 2006/213 Sch 3 paras 1, 13(9), 24 and 26.
+    housing_benefit_applicable_amount: (90.50 + 47.70) * 52
+    housing_benefit: 6000
+
+- name: A full assessed year of support ESA leaves no excess income
+  period: 2025
+  absolute_error_margin: 0.01
+  input:
+    age: 50
+    country: ENGLAND
+    tenure_type: RENT_FROM_COUNCIL
+    rent: 12000
+    housing_benefit_reported: 1
+    would_claim_uc: false
+    esa_contrib_use_assessed_award: true
+    esa_contrib_assessed_conditions_met: true
+    esa_contrib_assessed_support_group_weeks: 52
+  output:
+    housing_benefit_applicable_amount: (92.05 + 48.50) * 52
+    housing_benefit: 12000
+
+- name: Only the 39 weeks after assessment count for support
+  period: 2025
+  absolute_error_margin: 0.01
+  input:
+    age: 50
+    housing_benefit_eligible: true
+    would_claim_uc: false
+    esa_contrib_use_assessed_award: true
+    esa_contrib_assessed_conditions_met: true
+    esa_contrib_assessed_support_group_weeks: 39
+    esa_contrib_assessed_assessment_phase_weeks: 13
+  output:
+    housing_benefit_applicable_amount: 92.05 * 52 + 48.50 * 39
+
+- name: Northern Ireland partner qualifies but the other worker cannot use their hours
+  period: 2024
+  absolute_error_margin: 0.01
+  input:
+    people:
+      a:
+        age: 45
+        esa_contrib: 0
+        weekly_hours: 16
+      b:
+        age: 44
+        esa_contrib: 7186.40
+        weekly_hours: 15
+    benunits:
+      family:
+        members: [a, b]
+        housing_benefit_eligible: true
+        housing_benefit_net_earnings: 3000
+    households:
+      home:
+        members: [a, b]
+        country: NORTHERN_IRELAND
+  output:
+    # SR 2006/405 Sch 4 and Sch 5 paras 3 and 17.
+    housing_benefit_applicable_amount: (142.25 + 47.70) * 52
+    housing_benefit_special_earnings_disregard: 20 * 52
+    meets_housing_benefit_additional_earnings_disregard_conditions: false
+
+- name: Either member qualifies but two awards give only one component
+  period: 2024
+  absolute_error_margin: 0.01
+  input:
+    people:
+      a:
+        age: 45
+        esa_contrib: 7186.40
+        weekly_hours: 16
+      b:
+        age: 44
+        esa_contrib: 7186.40
+        weekly_hours: 0
+    benunits:
+      family:
+        members: [a, b]
+        housing_benefit_eligible: true
+  output:
+    housing_benefit_applicable_amount: (142.25 + 47.70) * 52
+    meets_housing_benefit_additional_earnings_disregard_conditions: true
+
+- name: Paragraph 22 preserves the premium when the other partner claims
+  period: 2024
+  absolute_error_margin: 0.01
+  input:
+    people:
+      a:
+        age: 45
+        esa_contrib: 7186.40
+        is_disabled_for_benefits: true
+      b:
+        age: 44
+        esa_contrib: 0
+        is_disabled_for_benefits: false
+    benunits:
+      family:
+        members: [a, b]
+        housing_benefit_eligible: true
+  output:
+    housing_benefit_applicable_amount: (142.25 + 60.60) * 52
+
+- name: The member with limited capability claims instead
+  period: 2024
+  absolute_error_margin: 0.01
+  input:
+    people:
+      a:
+        age: 45
+        esa_contrib: 7186.40
+        is_disabled_for_benefits: true
+      b:
+        age: 44
+        esa_contrib: 0
+        is_disabled_for_benefits: false
+    benunits:
+      family:
+        members: [a, b]
+        housing_benefit_eligible: true
+        housing_benefit_claimant_has_limited_capability_for_work: true
+  output:
+    housing_benefit_applicable_amount: (142.25 + 47.70) * 52
+
+- name: Assessment alone excludes the premium without giving either component
+  period: 2024
+  absolute_error_margin: 0.01
+  input:
+    age: 45
+    housing_benefit_eligible: true
+    is_disabled_for_benefits: true
+    weekly_hours: 16
+    esa_contrib_use_assessed_award: true
+    esa_contrib_assessed_conditions_met: true
+    esa_contrib_assessed_assessment_phase_weeks: 52
+    would_claim_uc: false
+  output:
+    housing_benefit_applicable_amount: 90.50 * 52
+    housing_benefit_special_earnings_disregard_eligible: false
+    meets_housing_benefit_additional_earnings_disregard_conditions: false
+
+- name: Work-related group in 2016 gets both disregards and the component
+  period: 2016
+  absolute_error_margin: 0.01
+  input:
+    age: 45
+    housing_benefit_eligible: true
+    weekly_hours: 16
+    would_claim_uc: false
+    esa_contrib_use_assessed_award: true
+    esa_contrib_assessed_conditions_met: true
+    esa_contrib_assessed_work_related_group_weeks: 52
+  output:
+    housing_benefit_applicable_amount: (73.10 + 29.05) * 52
+    housing_benefit_special_earnings_disregard_eligible: true
+    meets_housing_benefit_additional_earnings_disregard_conditions: true
+
+- name: Work-related group in 2017 gets both disregards without a new component
+  period: 2017
+  absolute_error_margin: 0.01
+  input:
+    age: 45
+    housing_benefit_eligible: true
+    weekly_hours: 16
+    would_claim_uc: false
+    esa_contrib_use_assessed_award: true
+    esa_contrib_assessed_conditions_met: true
+    esa_contrib_assessed_work_related_group_weeks: 52
+  output:
+    housing_benefit_applicable_amount: 73.10 * 52
+    housing_benefit_special_earnings_disregard_eligible: true
+    meets_housing_benefit_additional_earnings_disregard_conditions: true
+
+- name: Main-phase support also raises the under-25 single allowance
+  period: 2024
+  absolute_error_margin: 0.01
+  input:
+    age: 22
+    housing_benefit_eligible: true
+    esa_contrib: 138.20 * 52
+  output:
+    # Sch 3 paras 1 and 1A.
+    housing_benefit_applicable_amount: (90.50 + 47.70) * 52
+
+- name: Assessment weeks keep the ordinary disregard before the support group
+  period: 2025
+  absolute_error_margin: 0.01
+  input:
+    age: 45
+    housing_benefit_eligible: true
+    would_claim_uc: false
+    esa_contrib_use_assessed_award: true
+    esa_contrib_assessed_conditions_met: true
+    esa_contrib_assessed_assessment_phase_weeks: 13
+    esa_contrib_assessed_support_group_weeks: 39
+    housing_benefit_net_earnings: 5200
+    weekly_hours: 16
+  output:
+    housing_benefit_special_earnings_disregard: 5 * 13 + 20 * 39
+    housing_benefit_applicable_income_disregard: 5 * 13 + (20 + 17.10) * 39
+
+- name: Pension-age regulations have no ESA component
+  period: 2025
+  absolute_error_margin: 0.01
+  input:
+    age: 70
+    housing_benefit_eligible: true
+    housing_benefit_pension_age_regulations_apply: true
+    esa_income_reported: 2000
+    housing_benefit_attained_pension_age_before_cutoff: false
+  output:
+    housing_benefit_applicable_amount: 227.10 * 52
