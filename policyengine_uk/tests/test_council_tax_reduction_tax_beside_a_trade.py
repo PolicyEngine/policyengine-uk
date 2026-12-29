@@ -148,3 +148,32 @@ def test_uncounted_interest_does_not_raise_a_married_couples_allowance():
     )
     assert sim.calculate("married_couples_allowance_from_claim", YEAR)[0] == 4_530
     assert sim.calculate(DEDUCTION, YEAR)[0] == pytest.approx(1_033, abs=0.01)
+
+
+def test_a_pensioner_couple_reuses_the_tax_with_pay(monkeypatch):
+    # Without the dividends the couple could transfer an allowance. Include
+    # another home so the two comparisons use distinct household subsets.
+    earner = {"age": 76, "employment_income": 6_500, "state_pension": 10_236}
+    investor = {"age": 76, "private_pension_income": 28_870, "dividend_income": 31_000}
+    sim = simulation(
+        ("NORTH_WEST", [earner, investor]),
+        ("WALES", [{"age": 40, "employment_income": 20_000}]),
+    )
+    tax = "income_tax_before_winter_fuel_payment_charge"
+    formulas = sim.tax_benefit_system.variables[tax].formulas
+    [(start, original)] = formulas.items()
+    runs = []
+
+    def record(person, period, parameters):
+        runs.append(person.simulation.branch_name)
+        return original(person, period, parameters)
+
+    monkeypatch.setitem(formulas, start, record)
+    deduction = sim.calculate(DEDUCTION, YEAR)
+    # (£10,236 + £6,500 + £28,870 - 2 × £12,570) × 20%.
+    assert deduction[0] == pytest.approx(4_093.20, abs=0.01)
+    # Without wages, without earnings, held, free, and counted with pay.
+    comparisons = [
+        name for name in runs if name.startswith("means_test_adjusted_inputs")
+    ]
+    assert len(comparisons) <= 5, runs
