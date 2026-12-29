@@ -40,7 +40,7 @@
       members: [parent, partner, child, lone, younger]
       country: ENGLAND
   output:
-    is_higher_earner: [true, false, false, true, false]
+    is_liable_for_child_benefit_charge: [true, false, false, true, false]
     CB_HITC: [0, 0, 0, 550, 0]
 
 - name: Parents can resume payment despite a child's full charge level of income
@@ -62,17 +62,21 @@
     child_benefit: 1_100
     CB_HITC: [0, 0, 0]
 
-- name: A lone parent's payment also resumes in later years
+- name: A married partner 21 years younger pays the full 2026 charge
   period: 2026
+  absolute_error_margin: 0.01
   input:
     people:
-      parent: {age: 40, employment_income: 20_000}
-      child: {age: 7, dividend_income: 80_000}
+      older: {age: 50, employment_income: 20_000}
+      younger: {age: 29, employment_income: 90_000}
+      child: {age: 5}
     benunit:
-      members: [parent, child]
+      members: [older, younger, child]
+      is_married: true
       would_claim_child_benefit: true
-      child_benefit_opts_out: true
-      child_benefit_entitlement: 1_100
+    household:
+      members: [older, younger, child]
+      region: LONDON
   output:
-    child_benefit: 1_100
-    CB_HITC: [0, 0]
+    # Section 681C floors 52 weeks at £27.05 before applying 100%.
+    CB_HITC: [0, 1_406, 0]

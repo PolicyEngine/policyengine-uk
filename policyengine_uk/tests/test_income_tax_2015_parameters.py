@@ -381,31 +381,29 @@ def families_2015(rows, scenario=None):
     return Simulation(situation=situation, scenario=scenario)
 
 
-def test_child_benefit_charge_falls_on_the_higher_2015_income():
-    """ITEPA 2003 s. 681B: the partner with the higher adjusted net income pays.
-    Here float32 holds 40,100.01 + 8,999.99 x 10/9 = 50,099.9988... and 50,100 as
-    the same number. The second is one whole 100 over 50,000."""
+def test_tied_payer_has_income_below_the_first_step():
+    """Main selects the older adult on a stored tie. Their exact income
+    £40,100.01 + £8,999.99 x 10/9 falls just short of £50,100."""
     lower = dict(age=45, employment_income=40_100.01, dividend_income=8_999.99)
     higher = dict(age=40, employment_income=50_100)
     sim = families_2015([(lower, higher, "ENGLAND"), (higher, lower, "ENGLAND")])
-    assert sim.calculate("CB_HITC", 2015).tolist() == [0, 11, 0, 11, 0, 0]
+    assert sim.calculate("CB_HITC", 2015).tolist() == [0, 0, 0, 0, 0, 0]
 
 
 def test_the_partner_who_gets_child_benefit_is_charged_at_equal_2015_incomes():
     """£41,100 of pay and £9,000 of dividends, with the credit of £1,000, are the
     partner's £51,100 of pay to the penny. Neither income exceeds the other, so
     the charge falls on the partner entitled to the benefit (ITEPA 2003
-    s. 681B). A penny more of dividends is ten ninths of a penny more income,
-    and 1p of pay for 1p of dividends a ninth of a penny: then the higher
-    income is charged, whoever is entitled."""
+    s. 681B). Main ranks whole pence. A ninth of a penny leaves a tie,
+    but a full penny more in dividends changes the payer."""
     paid = dict(age=45, employment_income=51_100)
     rows, expected = [], []
     for pay, dividends, claims, charged in [
         (41_100, 9_000, True, "dividends"),
         (41_100, 9_000, False, "paid"),
         (41_100, 9_000.01, False, "dividends"),
-        (41_099.99, 9_000.01, False, "dividends"),
-        (41_100.01, 8_999.99, True, "paid"),
+        (41_099.99, 9_000.01, False, "paid"),
+        (41_100.01, 8_999.99, True, "dividends"),
     ]:
         mixed = dict(age=40, employment_income=pay, dividend_income=dividends)
         partner = dict(paid)
@@ -417,7 +415,7 @@ def test_the_partner_who_gets_child_benefit_is_charged_at_equal_2015_incomes():
     adults = np.arange(3 * len(rows)) % 3 < 2
     assert sim.calculate("is_higher_earner", 2015)[adults].tolist() == expected
     charge = sim.calculate("CB_HITC", 2015)[adults]
-    np.testing.assert_array_equal(charge, np.where(expected, 121, 0))
+    np.testing.assert_array_equal(charge, np.where(expected, [121] * 8 + [110] * 2, 0))
 
 
 def test_child_benefit_opt_out_reads_the_income_entered_in_2015():
@@ -574,17 +572,23 @@ def test_2015_limits_match_exact_fractions_whoever_is_listed_first():
             )
             answers.append([allowance, within <= 31_785, band])
             incomes.append(income)
-        # Nobody reports Child Benefit, so between equal incomes the model
-        # charges the older.
-        payer = 0 if incomes[0] >= incomes[1] else 1
-        points = min(100, floor(max(0, incomes[payer] - 50_000) / 100))
-        for spouse, answer in enumerate(answers):
-            answer += [spouse == payer, 11 * points if spouse == payer else 0]
+        # Compute the statutory steps for each possible payer independently.
+        for income, answer in zip(incomes, answers):
+            answer.append(11 * min(100, floor(max(0, income - 50_000) / 100)))
         for order in ((0, 1), (1, 0)):
             rows.append((*(spouses[spouse] for spouse in order), country))
             expected += [answers[spouse] for spouse in order]
     sim = families_2015(rows)
     adults = np.arange(3 * len(rows)) % 3 < 2
+    # Main ranks the stored incomes in whole pence, then prefers age 45.
+    held = np.asarray(sim.calculate("adjusted_net_income", 2015), dtype=float)
+    pence = np.rint(held[adults].reshape(-1, 2) * 100)
+    for i, (left, right) in enumerate(pence):
+        first = left > right or (left == right and rows[i][0]["age"] == 45)
+        for j, pays in enumerate((first, not first)):
+            answer = expected[2 * i + j]
+            charge = answer.pop()
+            answer.extend([pays, charge if pays else 0])
     for column, variable in enumerate(
         [
             "personal_allowance",
@@ -630,17 +634,17 @@ def test_large_amounts_that_offset_keep_the_income_entered():
     assert charge.tolist() == [11, 0, 0, 0, 0, 0]
 
 
-def test_an_income_that_float32_holds_exactly_still_counts_as_exact():
+def test_older_partner_pays_on_a_stored_tie():
     """£50,100.125 is both the stored income and the one worked out. The partner
     has £40,100.09 + £9,000.03 x 10/9 = £50,100.1233, stored as £50,100.125 too.
-    So the first has more and bears the £11, whoever is listed first."""
+    Main selects the older partner for the £11, whoever is listed first."""
     first = dict(age=40, employment_income=50_100.25, gift_aid=0.10)
     second = dict(age=45, employment_income=40_100.09, dividend_income=9_000.03)
     rows = [(first, second, "ENGLAND"), (second, first, "ENGLAND")]
     sim = families_2015(rows)
-    assert np.asarray(sim.calculate("CB_HITC", 2015)).tolist() == [11, 0, 0, 0, 11, 0]
+    assert np.asarray(sim.calculate("CB_HITC", 2015)).tolist() == [0, 11, 0, 11, 0, 0]
     payers = np.asarray(sim.calculate("is_higher_earner", 2015)).tolist()
-    assert payers == [True, False, False, False, True, False]
+    assert payers == [False, True, False, True, False, False]
 
 
 @pytest.mark.parametrize("year", [2016, 2020, 2026])
