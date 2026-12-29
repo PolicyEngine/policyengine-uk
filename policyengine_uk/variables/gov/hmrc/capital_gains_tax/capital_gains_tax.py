@@ -178,6 +178,16 @@ class capital_gains_tax(Variable):
             "main": main,
             "badr": relieved,
         }
+        # Work the bands and the exemption out for people with gains only. The
+        # others pay nothing, and the exemption passes below cost more than the
+        # rest of the formula. Amounts that are not a number count as gains, so
+        # they still show in the result.
+        has_gains = np.isnan(remaining_basic_rate_band + remaining_higher_rate_band)
+        for amount in amounts.values():
+            has_gains = has_gains | (amount != 0)
+        amounts = {name: amount[has_gains] for name, amount in amounts.items()}
+        remaining_basic_rate_band = remaining_basic_rate_band[has_gains]
+        remaining_higher_rate_band = remaining_higher_rate_band[has_gains]
         # Basic rate band. Relief gains take it first, TCGA 1992 s. 1I(4)-(6).
         # The taxpayer then allocates the rest, s. 1I(7)-(9), which saves most
         # on the schedule with the widest higher-minus-basic gap. Carried
@@ -311,9 +321,12 @@ class capital_gains_tax(Variable):
         # Relief gains are charged at their own flat rate whatever the band.
         main_tax = schedule_tax("main")
         badr_tax = after_aea["badr"] * cgt.badr.rate
-        return (
+        tax = (
             main_tax
             + badr_tax
             + schedule_tax("residential_property")
             + schedule_tax("carried_interest")
         )
+        result = np.zeros(person.count, dtype=tax.dtype)
+        result[has_gains] = tax
+        return result
