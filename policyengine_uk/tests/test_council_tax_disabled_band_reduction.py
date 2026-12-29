@@ -7,9 +7,11 @@ one band lower, and a band A home is charged five ninths of band D.
 
 import random
 
+import pandas as pd
 import pytest
 
 from policyengine_uk import Simulation
+from policyengine_uk.data import UKSingleYearDataset
 
 REDUCED = "has_council_tax_disabled_band_reduction"
 TAX = "simulated_council_tax"
@@ -212,3 +214,40 @@ def test_a_neighbours_charged_band_pays_no_band_e_home(
         }
     )
     assert list(simulation.calculate(variable, year)) == [amount, 0]
+
+
+@pytest.mark.parametrize("region", ["SCOTLAND", "WALES"])
+@pytest.mark.parametrize(
+    "variable, year, amount",
+    [("ebr_council_tax_rebate", 2022, 150), ("household_energy_payment", 2026, 100)],
+)
+def test_a_charged_band_alone_pays_no_band_e_home(region, variable, year, amount):
+    """A copied dataset gives a home that enters no charged band the default, D."""
+    ids = [1, 2, 3]
+    dataset = UKSingleYearDataset(
+        person=pd.DataFrame(
+            {
+                "person_id": ids,
+                "person_benunit_id": ids,
+                "person_household_id": ids,
+                "age": [40] * 3,
+            }
+        ),
+        benunit=pd.DataFrame({"benunit_id": ids}),
+        household=pd.DataFrame(
+            {
+                "household_id": ids,
+                "household_weight": [1.0] * 3,
+                "region": [region] * 3,
+                "council_tax": [1_500.0] * 3,
+                "rent": [0.0] * 3,
+                "council_tax_reduction": [0.0] * 3,
+                "council_tax_band": ["D", "E", "E"],
+                "council_tax_band_after_disabled_band_reduction": ["D"] * 3,
+                REDUCED: [False, False, True],
+            }
+        ),
+        fiscal_year=year,
+    )
+    payments = Simulation(dataset=dataset).calculate(variable, year)
+    assert list(payments) == [amount, 0, amount]

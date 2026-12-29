@@ -67,9 +67,13 @@ class household_energy_payment(Variable):
         charged_band = household(
             "council_tax_band_after_disabled_band_reduction", period
         )
+        # Outside England the reduction itself has to be entered: a copied
+        # dataset gives a home without a charged band the default, band D.
+        reduced = household("has_council_tax_disabled_band_reduction", period)
         in_band = np.isin(
             where(
-                np.isin(country_str, list(p.disabled_band_reduction_countries)),
+                np.isin(country_str, list(p.disabled_band_reduction_countries))
+                & (reduced | (country == country.possible_values.ENGLAND)),
                 charged_band.decode_to_str(),
                 band.decode_to_str(),
             ),
@@ -79,9 +83,9 @@ class household_energy_payment(Variable):
         pays_reduction_recipients = in_country & np.isin(
             country_str, list(p.council_tax_reduction_countries)
         )
-        reduced_in_any_band = np.isin(
+        reduced_in_any_band = reduced & np.isin(
             country_str, list(p.reduced_in_any_band_countries)
-        ) & household("has_council_tax_disabled_band_reduction", period)
+        )
         eligible = in_country & (in_band | reduced_in_any_band)
         needs_reduction_check = pays_reduction_recipients & ~eligible
         if p.amount and np.any(needs_reduction_check):
