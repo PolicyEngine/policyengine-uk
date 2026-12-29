@@ -206,12 +206,7 @@ def joint_liability_part(benunit, period, joint_occupier=None, of_the_tax=False)
             "liable_for_share_of_household_rent", period
         )
         excluded_unit = (
-            tenant
-            & benunit.any(
-                confirmed_full_time_student(person, period) & applicant_or_partner
-            )
-            & ~benunit.any(liable & applicant_or_partner)
-            & (counted_people > 0)
+            tenant & ~benunit.any(liable & applicant_or_partner) & (counted_people > 0)
         )
         share = where(area & excluded_unit, 0, share)
     return share

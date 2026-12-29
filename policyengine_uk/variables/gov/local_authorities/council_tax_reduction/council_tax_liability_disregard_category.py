@@ -49,8 +49,10 @@ class council_tax_liability_disregard_category(Variable):
         "leaves out: set is_relevant_person_for_council_tax_exemption too. "
         "SEVERELY_MENTALLY_IMPAIRED also means that no non-dependant deduction "
         "is made for the person from another resident's Council Tax Reduction, "
-        "except in Westminster's working-age scheme. STUDENTS_ETC does not: "
-        "see has_other_council_tax_discount_disregard. "
+        "except in Westminster's working-age scheme. STUDENTS_ETC does so only "
+        "with is_apprentice: see has_other_council_tax_discount_disregard. "
+        "In a shared Newham home the category also decides who is liable when "
+        "the residents' interests aren't all known. "
         "The category does not change a benefit "
         "scheme's student exclusion, or liability outside England."
     )
