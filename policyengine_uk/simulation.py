@@ -2295,7 +2295,8 @@ class Simulation(CoreSimulation):
 
         Export supplied values, including overrides of variables with formulas,
         for the periods they were set for. Calculated caches and values stored
-        by the model itself are not supplied inputs.
+        by the model itself are not supplied inputs. The new claimants the model
+        draws are exported all the same (``EXPORTED_MODEL_VALUES``).
         The identifiers are also given for every whole year a column names,
         where a simulation built from the frame holds them, so that the
         default export loads back to a simulation that exports the same
