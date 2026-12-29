@@ -22,14 +22,12 @@ class household_energy_payment(Variable):
         "and empty properties do not arise, but the model can't tell which "
         "households have a landlord liable for council tax (council tax in the "
         "rent) or an exemption that rules out the payment, so it pays them, which "
-        "slightly overstates recipients. Wales also pays homes receiving a "
-        "disabled band reduction in any band, and Scotland pays homes that the "
-        "reduction brings down to band D; the model pays those homes in "
-        "bands E to I only when they also receive Council Tax Reduction. In "
-        "England it pays a band E home charged at band D when "
-        "has_council_tax_disabled_band_reduction is supplied; the factsheet "
-        "doesn't say whether homes in higher bands with the reduction "
-        "qualify, so it doesn't pay them. It also leaves out Scottish exempt "
+        "slightly overstates recipients. When "
+        "has_council_tax_disabled_band_reduction is supplied, it pays that "
+        "home in any band in Wales, and a band E home charged at band D in "
+        "Scotland and England. England's factsheet doesn't say whether homes "
+        "in higher bands with the reduction qualify, so the model doesn't "
+        "pay them. It also leaves out Scottish exempt "
         "households in bands E to H. Scotland tests receipt of Council Tax "
         "Reduction on 30 November 2026, but the model reads council_tax_reduction "
         "for the whole year, so it also pays a household whose reduction ended "
@@ -81,8 +79,11 @@ class household_energy_payment(Variable):
         pays_reduction_recipients = in_country & np.isin(
             country_str, list(p.council_tax_reduction_countries)
         )
-        eligible = in_country & in_band
-        needs_reduction_check = pays_reduction_recipients & ~in_band
+        reduced_in_any_band = np.isin(
+            country_str, list(p.reduced_in_any_band_countries)
+        ) & household("has_council_tax_disabled_band_reduction", period)
+        eligible = in_country & (in_band | reduced_in_any_band)
+        needs_reduction_check = pays_reduction_recipients & ~eligible
         if p.amount and np.any(needs_reduction_check):
             receives_reduction = household("council_tax_reduction", period) > 0
             eligible |= needs_reduction_check & receives_reduction
