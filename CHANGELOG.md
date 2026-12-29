@@ -1,3 +1,10 @@
+## [3.33.1] - 2026-12-29
+
+### Fixed
+
+- The report on certified data frees each year's results while it costs reforms, so it needs less memory.
+
+
 ## [3.33.0] - 2026-12-29
 
 ### Added
