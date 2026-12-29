@@ -1,0 +1,1 @@
+The British Industrial Competitiveness Scheme exemption tier for firms (`firm_bics_exempt_electricity_share`) is now set by the share of the electricity not on an EII certificate, as the scheme guidance does, instead of the share of all the electricity. Firms with no EII certificate are unchanged.

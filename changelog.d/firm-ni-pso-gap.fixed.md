@@ -1,0 +1,1 @@
+Added the Northern Ireland public service obligation (`firm_ni_public_service_obligation_borne`) for 2025-26 and 2026-27, refunds of £5.09 and £1.31 a megawatt hour. The 0 in 2024-25 and earlier is a gap in the model, not a zero charge.

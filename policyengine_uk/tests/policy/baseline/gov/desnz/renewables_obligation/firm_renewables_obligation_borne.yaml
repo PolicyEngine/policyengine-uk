@@ -1,0 +1,210 @@
+# Renewables Obligation borne by a firm buying 100,000 kWh (100 MWh): MWh x
+# obligation level (ROCs per MWh) x buy-out price (£ per ROC).
+- name: Case 1, 2026-27 in Great Britain and Northern Ireland.
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [LONDON, SCOTLAND, NORTHERN_IRELAND]
+    firm_electricity_kwh: [100_000, 100_000, 100_000]
+  output:
+    # GB: 100 x 0.472 x 69.34 = 3,272.848. NI: 100 x 0.184 x 69.34 = 1,275.856.
+    firm_renewables_obligation_borne: [3_272.85, 3_272.85, 1_275.86]
+    # GB adds the CfD and nuclear RAB operational costs levies and the AAHEDC
+    # charge: 100 x 0.1463 = 14.63, 100 x 0.0063 = 0.63 and 100 x 0.44269 =
+    # 44.269, so 3,332.377.
+    # Northern Ireland: 1,275.856 less a public service obligation refund of 131.
+    firm_energy_levies_borne: [3_332.38, 3_332.38, 1_144.86]
+    firm_borne_tax: [3_332.38, 3_332.38, 1_144.86]
+    firm_tax: [0, 0, 0]
+    firm_only_tax: [0, 0, 0]
+
+- name: Case 2, 2027-28 level with the 2026-27 buy-out price carried forward.
+  period: 2027
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [WALES, NORTHERN_IRELAND]
+    firm_electricity_kwh: [100_000, 100_000]
+  output:
+    # GB: 100 x 0.369 x 69.34 = 2,558.646. NI: 100 x 0.143 x 69.34 = 991.562.
+    firm_renewables_obligation_borne: [2_558.65, 991.56]
+
+- name: Case 3, 2019-20.
+  period: 2019
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [LONDON, NORTHERN_IRELAND]
+    firm_electricity_kwh: [100_000, 100_000]
+  output:
+    # GB: 100 x 0.484 x 48.78 = 2,360.952. NI: 100 x 0.190 x 48.78 = 926.82.
+    firm_renewables_obligation_borne: [2_360.95, 926.82]
+
+- name: Case 4, 2020-21 to 2022-23 in Great Britain.
+  period: 2021
+  absolute_error_margin: 0.01
+  input:
+    firm_electricity_kwh: [100_000]
+  output:
+    # 100 x 0.492 x 50.80 = 2,499.36.
+    firm_renewables_obligation_borne: [2_499.36]
+
+- name: Case 5, 2024-25 uses the level revised for the 100% EII exemption.
+  period: 2024
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [LONDON, NORTHERN_IRELAND]
+    firm_electricity_kwh: [100_000, 100_000]
+  output:
+    # GB: 100 x 0.491 x 64.73 = 3,178.243. NI: 100 x 0.192 x 64.73 = 1,242.816.
+    firm_renewables_obligation_borne: [3_178.24, 1_242.82]
+
+- name: Case 6, 2025-26.
+  period: 2025
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [LONDON, NORTHERN_IRELAND]
+    firm_electricity_kwh: [100_000, 100_000]
+  output:
+    # GB: 100 x 0.493 x 67.06 = 3,306.058. NI: 100 x 0.193 x 67.06 = 1,294.258.
+    firm_renewables_obligation_borne: [3_306.06, 1_294.26]
+
+- name: Case 7, no levy modelled before 2015-16 and none without electricity.
+  period: 2014
+  absolute_error_margin: 0.01
+  input:
+    firm_electricity_kwh: [100_000, 0]
+  output:
+    firm_renewables_obligation_borne: [0, 0]
+    firm_energy_levies_borne: [0, 0]
+
+- name: Case 8, negative electricity counts as 0.
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    firm_electricity_kwh: [-100_000]
+  output:
+    firm_renewables_obligation_borne: [0]
+    firm_energy_levies_borne: [0]
+
+- name: Case 9, the EII exemption at 85% before 1 April 2024 and 100% after; none in Northern Ireland.
+  period: 2023
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [LONDON, NORTHERN_IRELAND]
+    firm_electricity_kwh: [100_000, 100_000]
+    firm_eii_excluded_electricity_share: [0.5, 0.5]
+  output:
+    # GB: 0.5 x 0.85 = 0.425, which the certificate rounds up to 0.43, so
+    # 57 x 0.469 x 59.01 = 1,577.514.
+    # NI: 100 x 0.184 x 59.01 = 1,085.784.
+    firm_renewables_obligation_borne: [1_577.51, 1_085.78]
+
+- name: Case 10, the EII exemption at 100% from 2024-25.
+  period: 2024
+  absolute_error_margin: 0.01
+  input:
+    firm_electricity_kwh: [100_000, 100_000]
+    firm_eii_excluded_electricity_share: [0.5, 1]
+  output:
+    # 50 x 0.491 x 64.73 = 1,589.1215, and nothing on a fully certified firm.
+    firm_renewables_obligation_borne: [1_589.12, 0]
+
+- name: Case 11, BICS from 2027-28 in England and Wales and in Scotland.
+  period: 2027
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [WALES, LONDON, SCOTLAND]
+    firm_electricity_kwh: [100_000, 100_000, 100_000]
+    firm_bics_relevant_electricity_share: [0.4, 0.6, 0.6]
+  output:
+    # Wales: 50% tier, 50 x 0.369 x 69.34 = 1,279.323. London and Scotland
+    # (SSI 2026/338): 100% tier, 0.
+    firm_renewables_obligation_borne: [1_279.32, 0, 0]
+
+- name: Case 12, no BICS exemption before 2027-28.
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    firm_electricity_kwh: [100_000]
+    firm_bics_relevant_electricity_share: [0.6]
+  output:
+    firm_renewables_obligation_borne: [3_272.85]
+
+- name: Case 13, BICS applies only to electricity not on an EII certificate.
+  period: 2027
+  absolute_error_margin: 0.01
+  input:
+    firm_electricity_kwh: [100_000, 100_000]
+    firm_eii_excluded_electricity_share: [0.5, 0.2]
+    firm_bics_relevant_electricity_share: [0.6, 0.3]
+  output:
+    # First: EII 0.5 plus BICS 1 x (1 - 0.5) = 1, so 0. Second: EII 0.2 plus
+    # BICS 0.5 x 0.8 = 0.4, so 0.6 excluded: 40 x 0.369 x 69.34 = 1,023.4584.
+    firm_renewables_obligation_borne: [0, 1_023.46]
+
+- name: Case 14, the BICS tier is tested on the electricity left after the EII certificate.
+  period: 2027
+  absolute_error_margin: 0.01
+  input:
+    firm_electricity_kwh: [100_000]
+    firm_eii_excluded_electricity_share: [0.5]
+    firm_bics_relevant_electricity_share: [0.25]
+  output:
+    # 25 of the remaining 50 MWh is 50%, the full tier, so no Renewables
+    # Obligation. The operational costs levies on 50 MWh, 50 x 0.1714 = 8.57
+    # and 50 x 0.0068 = 0.34, and AAHEDC on 100 MWh, 44.269, remain: 53.179.
+    firm_renewables_obligation_borne: [0]
+    firm_energy_levies_borne: [53.18]
+
+- name: Case 15, the EII certificate is rounded to the nearest hundredth.
+  period: 2020
+  absolute_error_margin: 0.01
+  input:
+    firm_electricity_kwh: [100_000]
+    firm_eii_excluded_electricity_share: [0.5]
+  output:
+    # 0.425 rounds up to 0.43: 57 x 0.471 x 50.05 = 1,343.692.
+    firm_renewables_obligation_borne: [1_343.69]
+
+- name: Case 16, 2015-16, the first modelled year.
+  period: 2015
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [LONDON, SCOTLAND, NORTHERN_IRELAND, LONDON]
+    firm_electricity_kwh: [100_000, 100_000, 100_000, 0]
+  output:
+    # GB: 100 x 0.290 x 44.33 = 1,285.57. NI: 100 x 0.119 x 44.33 = 527.527.
+    firm_renewables_obligation_borne: [1_285.57, 1_285.57, 527.53, 0]
+    firm_energy_levies_borne: [1_285.57, 1_285.57, 527.53, 0]
+
+- name: Case 17, 2016-17.
+  period: 2016
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [LONDON, NORTHERN_IRELAND]
+    firm_electricity_kwh: [100_000, 100_000]
+  output:
+    # GB: 100 x 0.348 x 44.77 = 1,557.996. NI: 100 x 0.142 x 44.77 = 635.734.
+    firm_renewables_obligation_borne: [1_558.00, 635.73]
+
+- name: Case 18, 2017-18, with no EII exemption.
+  period: 2017
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [LONDON, NORTHERN_IRELAND]
+    firm_electricity_kwh: [100_000, 100_000]
+    firm_eii_excluded_electricity_share: [0.5, 0]
+  output:
+    # GB: 100 x 0.409 x 45.58 = 1,864.222. NI: 100 x 0.167 x 45.58 = 761.186.
+    firm_renewables_obligation_borne: [1_864.22, 761.19]
+
+- name: Case 19, 2018-19, the first year of the EII exemption.
+  period: 2018
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [LONDON, NORTHERN_IRELAND, SCOTLAND]
+    firm_electricity_kwh: [100_000, 100_000, 100_000]
+    firm_eii_excluded_electricity_share: [0, 0, 0.5]
+  output:
+    # GB: 100 x 0.468 x 47.22 = 2,209.896. NI: 100 x 0.185 x 47.22 = 873.57.
+    # EII: 0.425 rounds to 0.43, so 57 x 0.468 x 47.22 = 1,259.641.
+    firm_renewables_obligation_borne: [2_209.90, 873.57, 1_259.64]

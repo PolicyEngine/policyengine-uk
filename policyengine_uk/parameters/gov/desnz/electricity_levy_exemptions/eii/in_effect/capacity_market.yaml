@@ -1,0 +1,15 @@
+description: The Secretary of State applies the energy-intensive industries exemption to the Capacity Market supplier charge under the Capacity Market program.
+# SI 2024/434 brings the exemption into force on 1 April 2024; the 2023
+# government response planned October 2024. The first winter charging period
+# after either date (November to February) falls in 2024-25, so the model
+# applies it from 2024-25.
+values:
+  0000-01-01: false
+  2024-04-01: true
+metadata:
+  unit: bool
+  period: year
+  label: Energy-intensive industries exemption from the Capacity Market charge
+  reference:
+    - title: Electricity Capacity (Supplier Payment etc.) (Amendment) Regulations 2024, SI 2024/434
+      href: https://www.legislation.gov.uk/uksi/2024/434/contents/made

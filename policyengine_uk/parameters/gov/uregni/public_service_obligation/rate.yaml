@@ -1,0 +1,47 @@
+description: The Utility Regulator approves this charge per megawatt hour of electricity supplied in Northern Ireland, averaged over the April to March year, under the Northern Ireland public service obligation program.
+# The charge runs from 1 October to 30 September and is published in p/kWh; it
+# is stored here in £ per MWh (p/kWh x 10) as the average over the model's
+# April to March year, half at each October-to-September rate. It can be
+# negative, a refund to customers: never floor it at 0. Each approval letter
+# gives one p/kWh rate. The schedule of charges it cites was not in the file,
+# so whether the charge differs by customer class is not known; the model
+# applies the one rate to all electricity.
+# Approved, in p/kWh, from 1 October to 30 September: 2024-25 (0.682), a refund
+# of £49.355m; 2025-26 (0.336), a refund of £24.285m; 2026-27 0.074, recovering
+# £5.399m. So 2025-26 is (-6.82 - 3.36) / 2 = -5.09 £/MWh and 2026-27 is
+# (-3.36 + 0.74) / 2 = -1.31. 2024-25 needs the rate for 1 October 2023 to 30
+# September 2024, which was not read: the 0 there and in earlier years means not
+# modelled, not a zero charge. 2027-28 is April to September 2027 at 0.074 p/kWh
+# and October 2027 to March 2028 carried forward at the same rate (not a
+# forecast), so 0.74 £/MWh; later years carry it forward.
+values:
+  0000-01-01: 0
+  2025-04-01:
+    value: -5.09
+    metadata:
+      reference:
+        - title: Utility Regulator, approval of PSO charges, 1 October 2024 to 30 September 2025 ((0.682) p/kWh)
+          href: https://www.uregni.gov.uk/files/uregni/documents/2024-09/PSO%20Charges%20from%201%20October%202024%20to%2030%20September%202025.pdf
+        - title: Utility Regulator, approval of PSO charges, 1 October 2025 to 30 September 2026 ((0.336) p/kWh)
+          href: https://www.uregni.gov.uk/files/uregni/documents/2025-09/NIE%20Networks%20PSO%20Charges%20from%201%20October%202025%20to%2030%20September%202026.pdf
+  2026-04-01:
+    value: -1.31
+    metadata:
+      reference:
+        - title: Utility Regulator, approval of PSO charges, 1 October 2025 to 30 September 2026 ((0.336) p/kWh)
+          href: https://www.uregni.gov.uk/files/uregni/documents/2025-09/NIE%20Networks%20PSO%20Charges%20from%201%20October%202025%20to%2030%20September%202026.pdf
+        - title: Utility Regulator, approval of PSO charges, 1 October 2026 to 30 September 2027 (0.074 p/kWh)
+          href: https://www.uregni.gov.uk/files/uregni/documents/2026-09/PSO%20-%20Schedule%20of%20Charges%20-%20Oct%2026%20to%20Sept%2027.pdf
+  2027-04-01:
+    value: 0.74
+    metadata:
+      reference:
+        - title: Utility Regulator, approval of PSO charges, 1 October 2026 to 30 September 2027 (0.074 p/kWh)
+          href: https://www.uregni.gov.uk/files/uregni/documents/2026-09/PSO%20-%20Schedule%20of%20Charges%20-%20Oct%2026%20to%20Sept%2027.pdf
+metadata:
+  unit: currency-GBP
+  period: year
+  label: Northern Ireland public service obligation charge per megawatt hour
+  reference:
+    - title: Utility Regulator, approval of PSO charges, 1 October 2024 to 30 September 2025 ((0.682) p/kWh)
+      href: https://www.uregni.gov.uk/files/uregni/documents/2024-09/PSO%20Charges%20from%201%20October%202024%20to%2030%20September%202025.pdf

@@ -200,6 +200,8 @@ def test_where_each_new_tax_lands():
     assert values(with_inputs, "firm_uk_ets_cost") == pytest.approx(
         [29_646, 0], abs=0.01
     )
+    # The energy bill levies need firm_electricity_kwh, which is not supplied.
+    assert values(with_inputs, "firm_energy_levies_borne").tolist() == [0, 0]
     assert values(with_inputs, "firm_borne_tax") == pytest.approx([30_447, 0], abs=0.01)
     for variable in TOTALS:
         assert values(with_inputs, variable) - values(

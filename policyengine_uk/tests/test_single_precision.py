@@ -1,6 +1,7 @@
 """The exact amounts that a stored 32-bit number stands for."""
 
 import warnings
+from decimal import Decimal
 
 import numpy as np
 from hypothesis import given
@@ -10,7 +11,9 @@ from policyengine_uk.utils.single_precision import (
     exact_pence,
     exact_weekly_pence,
     lower_bound,
+    round_half_up,
     upper_bound,
+    written_decimal,
 )
 
 
@@ -70,3 +73,32 @@ def test_zero_raises_no_underflow_warning():
         assert exact_pence(np.float32(0), 0) == 0
     assert low < 0 < high
     assert np.float32(low) == 0 and np.float32(high) == 0
+
+
+@given(st.integers(0, 999_999), st.integers(-6, 6))
+def test_a_number_of_six_figures_comes_back_as_written(figures, power):
+    written = Decimal(figures).scaleb(power)
+    assert written_decimal(np.float32(float(written))) == written
+
+
+def test_written_decimal_reads_the_32_bit_number():
+    # As a 64-bit number the stored 0.7 is 0.699999988..., and x 0.85 would
+    # fall below 0.595.
+    share = written_decimal(np.float32([0.7]))
+    assert share.tolist() == [Decimal("0.7")]
+    assert round_half_up(share * Decimal("0.85") * 100).tolist() == [60]
+
+
+def test_the_nearest_stored_numbers_to_a_half_stay_on_their_side():
+    half = np.float32(0.5)
+    around = [
+        np.nextafter(half, np.float32(0)),
+        half,
+        np.nextafter(half, np.float32(1)),
+    ]
+    assert round_half_up(written_decimal(around)).tolist() == [0, 1, 1]
+
+
+def test_written_decimal_keeps_the_shape_and_takes_no_firms():
+    assert written_decimal(np.float32([[1, 2], [2, 1]])).tolist() == [[1, 2], [2, 1]]
+    assert round_half_up(written_decimal(np.float32([]))).shape == (0,)

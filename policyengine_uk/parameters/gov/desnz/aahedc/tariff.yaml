@@ -1,0 +1,45 @@
+description: The National Energy System Operator charges this tariff per megawatt hour of electricity supplied in Great Britain under the Assistance for Areas with High Electricity Distribution Costs program.
+# The Total Scheme Energy Consumption Tariff, published by NESO in p/kWh and
+# stored here in £ per MWh (p/kWh x 10). Licensed suppliers pay it on all the
+# electricity they supply in Great Britain, gross of export from 1 April 2023
+# (Energy Act 2004 s.184; National Grid ESO's transmission licence conditions
+# C20 to C23 for 2023-24 and 2024-25, the Electricity System Operator Licence
+# condition F8 from 2025-26). NESO's letters name no exemption and the EII and BICS
+# instruments do not amend it, so the model applies none; only
+# interconnector users' units are left out. Each tariff runs from 1 April. The scheme is
+# older, but the model starts in 2023-24, the first statement read. 2025-26 is
+# the tariff NESO's letter calls a forecast. 2027-28 and later years carry the
+# 2026-27 tariff forward: carried forward, not a forecast.
+values:
+  0000-01-01: 0
+  2023-04-01:
+    value: 0.42038
+    metadata:
+      reference:
+        - title: NESO, Final 2023-24 AAHEDC Tariff (0.042038 p/kWh)
+          href: https://www.neso.energy/document/283451/download
+  2024-04-01:
+    value: 0.42145
+    metadata:
+      reference:
+        - title: NESO, AAHEDC Tariff Final 2024-25 (0.042145 p/kWh)
+          href: https://www.neso.energy/document/321341/download
+  2025-04-01:
+    value: 0.40984
+    metadata:
+      reference:
+        - title: NESO, 2025-26 AAHEDC tariff letter, forecast (0.040984 p/kWh)
+          href: https://www.neso.energy/document/364851/download
+  2026-04-01:
+    value: 0.44269
+    metadata:
+      reference:
+        - title: NESO, AAHEDC Charging Statement Issue 21, Schedule 1 (0.044269 p/kWh)
+          href: https://www.neso.energy/document/384481/download
+metadata:
+  unit: currency-GBP
+  period: year
+  label: AAHEDC tariff per megawatt hour
+  reference:
+    - title: Energy Act 2004 s.184
+      href: https://www.legislation.gov.uk/ukpga/2004/20/section/184

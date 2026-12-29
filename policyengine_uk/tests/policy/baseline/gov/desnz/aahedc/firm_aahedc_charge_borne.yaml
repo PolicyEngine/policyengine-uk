@@ -1,0 +1,53 @@
+# AAHEDC charge on 100,000 kWh (100 MWh): MWh x tariff in £ per MWh.
+- name: Case 1, each tariff from 2023-24, none in Northern Ireland.
+  period: 2023
+  absolute_error_margin: 0.001
+  input:
+    firm_region: [SCOTLAND, NORTHERN_IRELAND]
+    firm_electricity_kwh: [100_000, 100_000]
+  output:
+    # 100 x 0.42038 = 42.038.
+    firm_aahedc_charge_borne: [42.038, 0]
+
+- name: Case 2, 2024-25.
+  period: 2024
+  absolute_error_margin: 0.001
+  input:
+    firm_electricity_kwh: [100_000]
+  output:
+    firm_aahedc_charge_borne: [42.145]
+
+- name: Case 3, 2025-26, the forecast tariff.
+  period: 2025
+  absolute_error_margin: 0.001
+  input:
+    firm_electricity_kwh: [100_000]
+  output:
+    firm_aahedc_charge_borne: [40.984]
+
+- name: Case 4, 2026-27, and 2027-28 carries it forward.
+  period: 2027
+  absolute_error_margin: 0.001
+  input:
+    firm_electricity_kwh: [100_000]
+  output:
+    # 100 x 0.44269 = 44.269.
+    firm_aahedc_charge_borne: [44.269]
+
+- name: Case 5, no EII or BICS exemption, and none before 2023-24.
+  period: 2026
+  absolute_error_margin: 0.001
+  input:
+    firm_electricity_kwh: [100_000]
+    firm_eii_excluded_electricity_share: [1]
+    firm_bics_relevant_electricity_share: [0.6]
+  output:
+    firm_aahedc_charge_borne: [44.269]
+
+- name: Case 6, none before 2023-24.
+  period: 2022
+  absolute_error_margin: 0.001
+  input:
+    firm_electricity_kwh: [100_000]
+  output:
+    firm_aahedc_charge_borne: [0]

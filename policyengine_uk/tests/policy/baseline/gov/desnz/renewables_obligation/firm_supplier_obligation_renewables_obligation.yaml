@@ -1,0 +1,57 @@
+# A licensed supplier's Renewables Obligation, a memo line in no total.
+- name: Case 1, a supplier's obligation in Great Britain and Northern Ireland.
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [LONDON, NORTHERN_IRELAND]
+    firm_electricity_supplied_to_customers_kwh: [1_000_000, 1_000_000]
+  output:
+    # GB: 1,000 x 0.472 x 69.34 = 32,728.48. NI: 1,000 x 0.184 x 69.34 = 12,758.56.
+    firm_supplier_obligation_renewables_obligation: [32_728.48, 12_758.56]
+    firm_renewables_obligation_borne: [0, 0]
+    firm_energy_levies_borne: [0, 0]
+    firm_borne_tax: [0, 0]
+    firm_tax: [0, 0]
+
+- name: Case 2, the amount is for a whole number of certificates, halves rounded up.
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [LONDON, SCOTLAND, NORTHERN_IRELAND, LONDON, LONDON]
+    firm_electricity_supplied_to_customers_kwh: [100_000, 100_000, 100_000, 62_500, 1_000]
+  output:
+    # GB: 47.2 rounds to 47 x 69.34 = 3,258.98. NI: 18.4 rounds to 18 x 69.34
+    # = 1,248.12. 62.5 x 0.472 = 29.5 rounds up to 30 x 69.34 = 2,080.20, and
+    # 0.472 of a certificate rounds to none.
+    firm_supplier_obligation_renewables_obligation: [3_258.98, 3_258.98, 1_248.12, 2_080.2, 0]
+
+- name: Case 3, the customer's share of the cost is not rounded.
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    firm_electricity_kwh: [100_000]
+  output:
+    # 47.2 x 69.34 = 3,272.848.
+    firm_renewables_obligation_borne: [3_272.85]
+
+- name: Case 4, one kWh either side of half a certificate in Great Britain.
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    firm_electricity_supplied_to_customers_kwh: [13_770, 13_771, 13_772, 62_499, 62_500, 62_501, 1_059.32, 1_059.33]
+  output:
+    # x 0.472 / 1,000 = 6.49944, 6.499912, 6.500384, 29.499528, 29.5,
+    # 29.500472, 0.49999904 and 0.50000376: 6, 6, 7, 29, 30, 30, 0 and 1
+    # certificates at 69.34.
+    firm_supplier_obligation_renewables_obligation: [416.04, 416.04, 485.38, 2_010.86, 2_080.2, 2_080.2, 0, 69.34]
+
+- name: Case 5, the same in Northern Ireland.
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [NORTHERN_IRELAND, NORTHERN_IRELAND, NORTHERN_IRELAND, NORTHERN_IRELAND]
+    firm_electricity_supplied_to_customers_kwh: [62_499, 62_500, 62_501, -62_500]
+  output:
+    # x 0.184 / 1,000 = 11.499816, 11.5 and 11.500184: 11, 12 and 12
+    # certificates. Negative electricity counts as 0.
+    firm_supplier_obligation_renewables_obligation: [762.74, 832.08, 832.08, 0]

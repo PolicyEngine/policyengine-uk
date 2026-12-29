@@ -1,0 +1,66 @@
+# The total of the energy bill levies, a term of firm_borne_tax.
+- name: Case 1, every levy at once in 2026-27.
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    firm_electricity_kwh: [100_000]
+    firm_gas_meter_points: [10]
+    firm_cfd_supplier_obligation_rate: [10]
+    firm_capacity_market_charge_rate: [5]
+    firm_fit_levelisation_rate: [20]
+    firm_nuclear_rab_supplier_obligation_rate: [3]
+    firm_eii_support_levy_rate: [1.4]
+    firm_ccl_electricity_kwh: [100_000]
+  output:
+    # Law: 3,272.848 + 14.63 + 0.63 + 38.179 (gas) = 3,326.287.
+    # AAHEDC tariff: 100 x 0.44269 = 44.269.
+    # Supplied rates on 100 MWh: 1,000 + 500 + 2,000 + 300 + 140 = 3,940.
+    firm_energy_levies_borne: [7_310.556]
+    # Climate change levy: 100,000 x 0.801p = 801.
+    firm_borne_tax: [8_111.556]
+    firm_tax: [0]
+
+- name: Case 2, the climate change levy input alone charges no bill levies.
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    firm_ccl_electricity_kwh: [100_000]
+  output:
+    firm_electricity_kwh: [0]
+    firm_energy_levies_borne: [0]
+    # The climate change levy of 801.
+    firm_borne_tax: [801]
+
+- name: Case 2b, 2020-21, a private-wire supply from an unlicensed generator, then a licensed supply.
+  period: 2020
+  absolute_error_margin: 0.001
+  input:
+    firm_region: [LONDON, LONDON]
+    firm_ccl_electricity_kwh: [100_000, 100_000]
+    firm_electricity_kwh: [0, 100_000]
+  output:
+    # Climate change levy: 100,000 x 0.811p = 811.
+    firm_climate_change_levy_borne: [811, 811]
+    # 100 x 0.471 x 50.05 = 2,357.355.
+    firm_renewables_obligation_borne: [0, 2_357.355]
+    firm_borne_tax: [811, 3_168.355]
+
+- name: Case 3, the levies follow firm_electricity_kwh, not the climate change levy input.
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    firm_ccl_electricity_kwh: [100_000]
+    firm_electricity_kwh: [200_000]
+  output:
+    firm_energy_levies_borne: [6_664.75]
+
+- name: Case 4, a firm with default inputs bears no levies in 2015-16, the first modelled year.
+  period: 2015
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [LONDON]
+  output:
+    firm_energy_levies_borne: [0]
+    firm_borne_tax: [0]
+    firm_tax: [0]
+    firm_only_tax: [0]

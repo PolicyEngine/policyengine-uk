@@ -1,0 +1,15 @@
+description: The Secretary of State charges the levy from this date, given as year, month and day, under the Green Gas Levy program.
+# Green Gas Support Scheme Regulations 2021 reg. 40(1): the first levy payment
+# counts each day of the period beginning with 30 November 2021 and ending with
+# 31 March 2022, 122 days. The regulations came into force on that day (reg. 1).
+values:
+  0000-01-01: [2021, 11, 30]
+metadata:
+  unit: date
+  period: year
+  label: Green Gas Levy first day
+  reference:
+    - title: Green Gas Support Scheme Regulations 2021 reg. 40
+      href: https://www.legislation.gov.uk/uksi/2021/1335/regulation/40
+    - title: Green Gas Support Scheme Regulations 2021 reg. 1
+      href: https://www.legislation.gov.uk/uksi/2021/1335/regulation/1

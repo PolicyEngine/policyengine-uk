@@ -1,0 +1,69 @@
+# The BICS tier (SI 2026/1171 reg. 8): none at 25% or less, 50% above 25% and
+# below 50%, 100% at 50% or more, times 1 less the EII certificate share. The
+# tier is set by the relevant share of the electricity not on that certificate.
+- name: Case 1, the thresholds.
+  period: 2027
+  absolute_error_margin: 0.0001
+  input:
+    firm_bics_relevant_electricity_share: [0.25, 0.26, 0.49, 0.5, 1, 0]
+  output:
+    firm_bics_exempt_electricity_share: [0, 0.5, 0.5, 1, 1, 0]
+
+- name: Case 2, the EII certificate share comes off first; Northern Ireland has none; inputs are clipped.
+  period: 2027
+  absolute_error_margin: 0.0001
+  input:
+    firm_region: [LONDON, NORTHERN_IRELAND, LONDON]
+    firm_bics_relevant_electricity_share: [0.6, 0.6, 1.5]
+    firm_eii_excluded_electricity_share: [0.3, 0, -1]
+  output:
+    firm_bics_exempt_electricity_share: [0.7, 0, 1]
+    firm_eii_exempt_electricity_share: [0.3, 0, 0]
+
+- name: Case 3, the tier is set on the electricity not on an EII certificate; no division by zero when all of it is.
+  period: 2027
+  absolute_error_margin: 0.0001
+  input:
+    firm_eii_excluded_electricity_share: [0.5, 0.5, 0.5, 1, 1, 0.9, 0.8]
+    firm_bics_relevant_electricity_share: [0.25, 0.24, 0.125, 0, 0.5, 0.05, 0.05]
+  output:
+    # Of the remainder: 0.25 / 0.5 = 50%, 0.24 / 0.5 = 48%, 0.125 / 0.5 = 25%,
+    # none left twice, 0.05 / 0.1 = 50% and 0.05 / 0.2 = 25%.
+    firm_bics_exempt_electricity_share: [0.5, 0.25, 0, 0, 0, 0.1, 0]
+
+- name: Case 4, one kWh in a million either side of each threshold (London, 2027-28, 1,000 MWh).
+  period: 2027
+  absolute_error_margin: 0.01
+  input:
+    firm_electricity_kwh: [1_000_000, 1_000_000, 1_000_000, 1_000_000, 1_000_000, 1_000_000]
+    firm_bics_relevant_electricity_share: [0.249999, 0.25, 0.250001, 0.499999, 0.5, 0.500001]
+  output:
+    # 1,000 x 0.369 x 69.34 = 25,586.46 with no exemption; half is 12,793.23.
+    firm_renewables_obligation_borne: [25_586.46, 25_586.46, 12_793.23, 12_793.23, 0, 0]
+
+- name: Case 5, the same with half the electricity on an EII certificate, so the thresholds are 0.125 and 0.25.
+  period: 2027
+  absolute_error_margin: 0.01
+  input:
+    firm_electricity_kwh: [1_000_000, 1_000_000, 1_000_000, 1_000_000, 1_000_000, 1_000_000]
+    firm_eii_excluded_electricity_share: [0.5, 0.5, 0.5, 0.5, 0.5, 0.5]
+    firm_bics_relevant_electricity_share: [0.124999, 0.125, 0.125001, 0.249999, 0.25, 0.250001]
+    firm_capacity_market_charge_rate: [10, 10, 10, 10, 10, 10]
+    firm_fit_levelisation_rate: [8, 8, 8, 8, 8, 8]
+  output:
+    # 0, half or all of the other 0.5: 1,000 x (0.5 - 0.25) = 250 MWh are left
+    # to charge at the 50% tier.
+    firm_bics_exempt_electricity_share: [0, 0, 0.25, 0.25, 0.5, 0.5]
+    firm_renewables_obligation_borne: [12_793.23, 12_793.23, 6_396.615, 6_396.615, 0, 0]
+    firm_capacity_market_charge_borne: [5_000, 5_000, 2_500, 2_500, 0, 0]
+    firm_fit_levelisation_borne: [4_000, 4_000, 2_000, 2_000, 0, 0]
+
+- name: Case 6, thresholds that 32-bit numbers do not hold exactly.
+  period: 2027
+  absolute_error_margin: 0.0001
+  input:
+    # The remainder is 0.58: 0.25 x 0.58 = 0.145 and 0.5 x 0.58 = 0.29.
+    firm_eii_excluded_electricity_share: [0.42, 0.42, 0.42, 0.42]
+    firm_bics_relevant_electricity_share: [0.145, 0.145001, 0.289999, 0.29]
+  output:
+    firm_bics_exempt_electricity_share: [0, 0.29, 0.29, 0.58]

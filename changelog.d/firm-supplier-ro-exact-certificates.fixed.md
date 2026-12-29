@@ -1,0 +1,1 @@
+The certificates in a licensed electricity supplier's Renewables Obligation memo line (`firm_supplier_obligation_renewables_obligation`) are now worked out exactly before rounding to a whole number. Before, a supply just below half a certificate could be rounded up.

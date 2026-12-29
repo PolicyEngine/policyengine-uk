@@ -1,0 +1,13 @@
+description: The Secretary of State sets this exempt share for a meter whose share of electricity used in the specified activity is at or above the upper threshold under the British Industrial Competitiveness Scheme program.
+# SI 2026/1171 reg. 8. The value is stated from the start so the rule can be
+# read in any year; the exemption applies only where in_effect is true for the
+# levy, from 2027-28.
+values:
+  0000-01-01: 1
+metadata:
+  unit: /1
+  period: year
+  label: BICS full exemption
+  reference:
+    - title: Renewables Obligation and Electricity Capacity (Amendment) (BICS Excluded Electricity) Regulations 2026 reg. 8
+      href: https://www.legislation.gov.uk/uksi/2026/1171/regulation/8/made

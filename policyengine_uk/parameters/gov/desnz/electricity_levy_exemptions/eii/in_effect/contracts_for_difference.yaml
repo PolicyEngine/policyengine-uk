@@ -1,0 +1,19 @@
+description: The Secretary of State applies the energy-intensive industries exemption to the Contracts for Difference supplier obligation and operational costs levy under the Contracts for Difference program.
+# The exemption from Contracts for Difference costs began in 2017-18; whether
+# in April or on 31 October 2017 (when SI 2017/1051 substituted regs 8 to 13A
+# of SI 2015/721) was not settled on an official page, so the model applies it
+# from 2018-19, the first whole year, and not in 2017-18. The operational
+# costs levy is charged on supply less EII excluded electricity (SI 2014/2014
+# reg. 23(2)).
+values:
+  0000-01-01: false
+  2018-04-01: true
+metadata:
+  unit: bool
+  period: year
+  label: Energy-intensive industries exemption from Contracts for Difference levies
+  reference:
+    - title: Electricity Supplier Obligations (Amendment & Excluded Electricity) Regulations 2015 reg. 11
+      href: https://www.legislation.gov.uk/uksi/2015/721/regulation/11
+    - title: Contracts for Difference (Electricity Supplier Obligations) Regulations 2014 reg. 23
+      href: https://www.legislation.gov.uk/uksi/2014/2014/regulation/23

@@ -1,0 +1,16 @@
+description: The Scottish Ministers apply the British Industrial Competitiveness Scheme exemption to the Renewables Obligation in Scotland under the Renewables Obligation program.
+# Scotland has its own Renewables Obligation order. The Renewables Obligation
+# (Scotland) Amendment (No. 2) Order 2026, SSI 2026/338 (made 11 November
+# 2026, in force 12 November 2026), takes BICS excluded electricity out of
+# the obligation (art. 3(1)(b), a new limb (aa) of "relevant electricity") for
+# periods beginning on or after 1 April 2027 (art. 12D).
+values:
+  0000-01-01: false
+  2027-04-01: true
+metadata:
+  unit: bool
+  period: year
+  label: BICS exemption from the Renewables Obligation in Scotland
+  reference:
+    - title: Renewables Obligation (Scotland) Amendment (No. 2) Order 2026, SSI 2026/338
+      href: https://www.legislation.gov.uk/ssi/2026/338/contents/made
