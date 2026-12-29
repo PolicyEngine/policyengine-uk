@@ -816,6 +816,27 @@ finding = "holder.variable"
 reason = "Shared helper. A person who isn't in a later year's data gets the input's default value."
 
 [[include.exception]]
+rule = "core.formulas.dated-parameters"
+path = "policyengine_uk/utils/council_tax_projection.py"
+function = "band_d_base_years"
+finding = "history.values_list"
+reason = "The value alone cannot distinguish a published Band D freeze from a carried-forward charge. The dates identify the last publication for each authority."
+
+[[include.exception]]
+rule = "core.formulas.outside-data"
+path = "policyengine_uk/data/economic_assumptions.py"
+function = "_uprating_index_map"
+finding = "open(Path(__file__).parent / 'uprating_indices.yaml', 'r')"
+reason = "Projected Band D charges use the same packaged mapping as stored bills to identify the household weight growth series."
+
+[[include.exception]]
+rule = "core.formulas.outside-data"
+path = "policyengine_uk/data/economic_assumptions.py"
+function = "_uprating_index_map"
+finding = "yaml.safe_load(f)"
+reason = "Parsing the packaged uprating configuration keeps the divisor for projected council tax in step with the series that grows household weights."
+
+[[include.exception]]
 rule = "core.formulas.stored-values"
 path = "policyengine_uk/utils/statutory_parental_pay.py"
 function = "retain_leave_inputs"
