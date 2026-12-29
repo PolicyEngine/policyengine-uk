@@ -552,3 +552,32 @@ def test_neighbours_total_leaves_a_penny_limit_alone(first, entered, dividend, w
         "high_value_council_tax_surcharge_deferral_eligible", 2028
     )
     assert eligible[0 if first else 1] == within
+
+
+def test_neighbours_pay_leaves_carried_pay_without_a_bound():
+    """Pay entered for 2025 grows to 2026 in fractions of a penny, so nothing
+    bounds its distance from an entry. Pay entered for 2026 in whole pence is
+    exact, and pay with a lost fraction of a penny has no bound."""
+    from policyengine_core.periods import period
+
+    from policyengine_uk.utils.income_tax_allocation import _held_error
+
+    pay = [{2025: 40_200}, {2026: 40_200}, {2026: 40_200.001}, {}]
+    simulation = Simulation(
+        situation={
+            "people": {
+                f"p{i}": {"age": {2026: 40}, "employment_income_before_lsr": entry}
+                for i, entry in enumerate(pay)
+            },
+            "benunits": {f"b{i}": {"members": [f"p{i}"]} for i in range(4)},
+            "households": {f"h{i}": {"members": [f"p{i}"]} for i in range(4)},
+        }
+    )
+    bound = _held_error(
+        simulation.persons,
+        period(2026),
+        simulation.tax_benefit_system.parameters("2026-04-30").gov.hmrc.income_tax,
+        "employment_income_before_lsr",
+        {},
+    )
+    assert bound.tolist() == [np.inf, 0, np.inf, 0]
