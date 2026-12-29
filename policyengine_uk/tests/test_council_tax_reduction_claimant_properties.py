@@ -161,6 +161,11 @@ def build(population, age_override=None):
                 }
                 if house["head_flags"] != "unset":
                     person["is_household_head"] = flagged
+                # The pinned cap case requires four liable adults. Under
+                # s 6(4) the two students would drop out of inferred liability.
+                if house.get("bill_limit_binds", False):
+                    person["council_tax_reduction_liable_person"] = True
+                    person["is_in_full_time_education"] = fam["students"][i]
                 people[pid] = person
                 ids.append(pid)
                 facts["flagged"].append(flagged)
@@ -346,6 +351,10 @@ def test_claimant_invariants(population):
     )
     newham = np.array(
         [house["scheme"] == ("ENGLAND", "NEWHAM") for house in population]
+    )
+    # Newham counts part-time students in the pensioner's divisor.
+    default_excluded &= ~newham[person_household] | calc(
+        sim, "is_in_full_time_education"
     )
     newham_working_age = newham[unit_household] & ~pensioner
     excluded_student = (

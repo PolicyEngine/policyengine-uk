@@ -27,12 +27,23 @@ def is_full_time_ctr_student(person, period):
     )
 
 
+def confirmed_full_time_student(person, period):
+    return is_full_time_ctr_student(person, period) & person(
+        "is_in_full_time_education", period
+    )
+
+
 def _default_scheme_excludes_student(person, period):
     """SI 2012/2886 Sch paras 3(2), 74 and 75(1)(a)."""
     # Enrolment alone can include part-time courses. For shared liability
     # require higher education or confirmation that the course is full time.
-    student = is_full_time_ctr_student(person, period) & (
-        person("in_HE", period) | person("is_in_full_time_education", period)
+    # In Newham a part-time higher education tenant also counts in a
+    # pensioner's divisor (SI 2012/2885 Sch 1 para 7(5)).
+    newham = is_newham_area(
+        person.household("local_authority", period), person.household("country", period)
+    )
+    student = confirmed_full_time_student(person, period) | (
+        person("in_HE", period) & ~newham
     )
     if not student.any():
         return student
@@ -183,7 +194,27 @@ def joint_liability_part(benunit, period, joint_occupier=None, of_the_tax=False)
                 benunit, period, own_people
             )
     divisor = counted_people - excluded + applicant_is_student
-    return where(jointly_with_others, 1 / max_(divisor, 1), 1)
+    share = where(jointly_with_others, 1 / max_(divisor, 1), 1)
+    if of_the_tax:
+        # An excluded tenant has no share, even if the other tenant
+        # is now solely liable. Keep the deduction calculation separate.
+        area = is_newham_area(
+            benunit.household("local_authority", period),
+            benunit.household("country", period),
+        )
+        tenant = benunit("benunit_contains_household_head", period) | benunit(
+            "liable_for_share_of_household_rent", period
+        )
+        excluded_unit = (
+            tenant
+            & benunit.any(
+                confirmed_full_time_student(person, period) & applicant_or_partner
+            )
+            & ~benunit.any(liable & applicant_or_partner)
+            & (counted_people > 0)
+        )
+        share = where(area & excluded_unit, 0, share)
+    return share
 
 
 class council_tax_reduction_joint_liability_share(Variable):
@@ -207,7 +238,8 @@ class council_tax_reduction_joint_liability_share(Variable):
         "statutory exceptions. For an independent tenant, the model does not "
         "disregard Universal Credit awards under regulation 60A or during the "
         "relevant period (Merton paragraph 3(3)). "
-        "Newham’s working-age scheme counts students. "
+        "Newham’s working-age scheme counts liable students. In Newham "
+        "higher education alone does not establish full-time study. "
         "Pensioner claims in Newham follow the national student exclusion. "
         "Oxford’s working-age scheme counts the applicant and their own "
         "partner once when dividing the bill (paragraph 41) and a shared "
