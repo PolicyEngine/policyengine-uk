@@ -1,5 +1,5 @@
 from policyengine_uk.model_api import *
-from policyengine_uk.utils.single_precision import exact_amount
+from policyengine_uk.utils.single_precision import exact_amount, exact_difference
 
 
 class taxable_dividend_income(Variable):
@@ -31,10 +31,12 @@ class taxable_dividend_income(Variable):
 
     def formula(person, period, parameters):
         dividends = person("dividend_income", period)
+        deficiency = person("deficiency_relief", period)
         # Nil from 2016-17.
         credit = parameters(period).gov.hmrc.income_tax.rates.dividend_tax_credit
         if credit:
             # In 64 bits from the dividend entered, so that the total is stored as
             # the nearest number to the exact one.
-            dividends = exact_amount(dividends) * (1 + credit)
-        return max_(0, dividends - person("deficiency_relief", period))
+            gross = exact_amount(dividends) * (1 + credit)
+            return max_(0, gross - exact_amount(deficiency))
+        return max_(0, exact_difference(dividends, deficiency))
