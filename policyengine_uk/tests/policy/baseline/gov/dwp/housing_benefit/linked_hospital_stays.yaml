@@ -177,7 +177,9 @@
   absolute_error_margin: 0.01
   input:
     people:
-      parent: *parent
+      parent:
+        <<: *parent
+        is_claimant_or_partner: true
       son:
         <<: *son
         is_claimant_or_partner: true
