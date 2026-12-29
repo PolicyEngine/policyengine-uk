@@ -30,7 +30,8 @@ class uc_assessable_capital(Variable):
         "benunit_reported_capital replaces financial household and person-level "
         "proxies; it does not replace separately valued domestic, overseas or "
         "unclassified other property. The formula subtracts "
-        "complete overrides, otherwise observed financial totals, from the household "
+        "complete overrides, otherwise observed financial totals, net of "
+        "person-level capital held outside the pool, from the household "
         "financial pool, and allocates the financial remainder by claimant and partner "
         "counts among units without either report. Under this inherited convention, "
         "another unit's financial report or complete override can change a "
@@ -78,9 +79,9 @@ class uc_assessable_capital(Variable):
         p = parameters(period).gov.dwp.universal_credit.means_test.capital
         person = benunit.members
         claimant_or_partner = person("is_uc_claimant", period)
-        # For a unit with a report or complete override, leave its claimant's
-        # and partner's ISAs in the pool and subtract the report, as for their
-        # company holdings. Subtract every other person's ISA here.
+        # Leave reporting claimants' cash and stocks and shares ISAs in
+        # the pool for the report deduction. Lifetime ISAs are outside
+        # the pool and reduce that deduction instead.
         covered = reported_company_holders(person, period)
         group = household.reference_entity
         amounts = household_capital_amounts(group, period, parameters, p, ~covered)

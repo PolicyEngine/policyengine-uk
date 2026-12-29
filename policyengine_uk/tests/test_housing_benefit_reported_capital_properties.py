@@ -342,18 +342,7 @@ def without_records(home):
 @PROPERTY_SETTINGS
 @given(st.lists(homes(), min_size=5, max_size=30))
 def test_reported_savings_and_investments_count_as_for_universal_credit(population):
-    # No Lifetime ISAs: Universal Credit takes a whole record off the home's
-    # savings, the family's Lifetime ISA included.
-    sim = simulate(
-        [
-            {
-                **home,
-                "owned_land": 0,
-                "families": [{**f, "lifetime_isas": [0, 0]} for f in home["families"]],
-            }
-            for home in population
-        ]
-    )
+    sim = simulate([{**home, "owned_land": 0} for home in population])
     records = sim.calculate("benunit_reported_capital", YEAR)
     uc = sim.calculate("uc_assessable_capital", YEAR)
     actual = sim.calculate("housing_benefit_assessable_capital", YEAR)
