@@ -32,3 +32,18 @@
       country: ENGLAND
   output:
     personal_allowance: [10_600, 10_600, 10_600]
+
+- name: The dividend credit covers part of a dividend-only donor's gift
+  period: 2015
+  absolute_error_margin: 0.01
+  input:
+    age: 40
+    dividend_income: 18_000
+    gift_aid: 4_000
+    region: LONDON
+  output:
+    # £18,000 x 10/9 less £10,600 leaves £9,400 taxed at 10%.
+    # The £940 covered by the credit counts once against £4,000 / 4.
+    dividend_income_tax: 940
+    gift_aid_charge: 60
+    income_tax: 60
