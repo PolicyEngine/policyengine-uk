@@ -1,15 +1,16 @@
 """Growth indices include their first listed year's growth (#2692).
 
-The index generator puts an index of 1 in a series' first listed year and
+By default the generator sets the index to 1 in the first listed year and
 multiplies growth only from the next year, so the first listed growth was
 never in the index. Each series below sets ``index_base_year`` to the year
-before, so the index is 1 there and its first step is that growth. Only an
+before, so its first step is that growth. Fixed levels in INDEX_BASES
+change the starting level but preserve the first step. Only an
 input dated before the first growth year reads that step.
 Dataset projection reads ``yoy_growth`` directly, except for residential
 property, which reads the five-decimal ``obr.house_prices`` index, so its
 yearly ratios can move slightly.
 
-A reform can state growth in or before the base year. The index is then 1 in
+A reform can state growth in or before the base year. The index then starts in
 the reform's first year and grows by the reform's rate from the next.
 """
 
@@ -48,12 +49,12 @@ FIRST_GROWTH_YEAR = {
     "obr.diesel_spending_litre_proxy": 2021,
     "orr.per_capita.rail_passenger_journeys": 2021,
     "ons.population": 2021,
-    # Generated: min(RPI in the previous year, 5%) from 2020.
-    "obr.private_pension_index": 2020,
+    # Generated: min(RPI in the previous year, 5%) from 2015.
+    "obr.private_pension_index": 2015,
     # Generated: the previous year's earnings growth from 2022.
     "obr.lagged_average_earnings": 2022,
     # Generated: the UK totals' growth, from the first year in which either of
-    # the two indices they combine moves. CPI's index is 1 in 2009.
+    # the two indices they combine moves. CPI's index starts in 2009.
     "uk_totals.per_capita_gdp": 2021,
     "uk_totals.consumer_price_index": 2010,
 }
@@ -96,7 +97,35 @@ def test_each_base_year_is_the_year_before_the_first_growth():
 def test_index_includes_the_first_growth_year(series):
     # For example rail: 2021 / 2020 = 2.5433, not 1.
     first = FIRST_GROWTH_YEAR[series]
-    assert index(series, first - 1) == 1
+    # Work back from the fixed levels using the rounded ONS growth rates.
+    # Private pensions include 2014 RPI (256.0333 / 250.1083 - 1 = 2.37%).
+    expected_base = {
+        "obr.private_pension_index": 1.07632
+        / (1.0237 * 1.0098 * 1.0174 * 1.0358 * 1.0334 * 1.0256 * 1.015 * 1.0405),
+        # CPI from 2010 to 2021 and population growth in 2021.
+        "uk_totals.consumer_price_index": 1.30316
+        / (
+            1.033
+            * 1.0446
+            * 1.028
+            * 1.0257
+            * 1.0147
+            * 1.0005
+            * 1.0064
+            * 1.0269
+            * 1.0248
+            * 1.0178
+            * 1.0088
+            * 1.0258
+            * 1.0036
+        ),
+    }
+    if series in expected_base:
+        assert index(series, first - 1) == pytest.approx(
+            expected_base[series], rel=1e-12
+        )
+    else:
+        assert index(series, first - 1) == 1
     assert growth(series, first) != 0
     assert index(series, first) / index(series, first - 1) == pytest.approx(
         1 + growth(series, first), rel=ROUNDING
@@ -105,9 +134,11 @@ def test_index_includes_the_first_growth_year(series):
 
 @pytest.mark.parametrize("series", FIRST_GROWTH_YEAR)
 def test_index_is_flat_before_its_base_year(series):
-    # Backdating carries the base year's 1 back, so no growth is invented
+    # Backdating carries the base level back, so no growth is invented
     # before the first listed year.
     first = FIRST_GROWTH_YEAR[series]
+    if first <= 2015:
+        assert index(series, first - 2) is None
     for year in range(2015, first):
         assert index(series, year) == 1
 
@@ -243,7 +274,7 @@ def test_uk_totals_grow_as_the_columns_and_weights_they_sum(reform):
                 levels = tree.get_child(INDICES + series)
                 return levels(f"{year + 1}-01-01") / levels(f"{year}-01-01")
 
-            # Each of the three levels is rounded to five decimals.
+            # The three levels may each be rounded to five decimals.
             assert step(total) == pytest.approx(
                 step(column) * step("ons.population"), rel=3 * ROUNDING
             ), (total, year)
@@ -252,10 +283,10 @@ def test_uk_totals_grow_as_the_columns_and_weights_they_sum(reform):
 @pytest.mark.parametrize(
     "reform, wealth, weight, health",
     [
-        # CPI grew 0.6% in 2020. The other two indices start that year.
-        ("current law", 100, 1_000, 100.6),
-        ("population from its base year", 100, 1_000, 100.6),
-        ("GDP and population from their base year", 100, 1_000, 100.6),
+        # D7BT annual means: 108.7500 / 107.8000 - 1 rounds to 0.0088.
+        ("current law", 100, 1_000, 100.88),
+        ("population from its base year", 100, 1_000, 100.88),
+        ("GDP and population from their base year", 100, 1_000, 100.88),
     ],
 )
 def test_uk_totals_dated_2019_stay_in_step_in_2020(reform, wealth, weight, health):
@@ -266,12 +297,12 @@ def test_uk_totals_dated_2019_stay_in_step_in_2020(reform, wealth, weight, healt
 
     assert value("corporate_wealth") == pytest.approx(wealth, rel=1e-4)
     assert value("household_weight") == pytest.approx(weight, rel=1e-4)
-    assert value("health_consumption") == pytest.approx(health, rel=1e-4)
+    assert value("health_consumption") == pytest.approx(health, abs=0.01)
     assert value("uk_total_corporate_wealth") == pytest.approx(
         wealth * weight, rel=1e-4
     )
     assert value("uk_total_health_consumption") == pytest.approx(
-        health * weight, rel=1e-4
+        health * weight, abs=0.01
     )
 
 
@@ -374,26 +405,26 @@ def test_a_projected_datasets_uk_totals_stay_the_sums_of_its_columns(
 @pytest.mark.parametrize(
     "reform, weights, total",
     [
-        # £100 grows to £100.60. Weights that add up to 1,000 grow by 0.36%.
-        ("current law", 1_003.6, 100_962.16),
-        # The reform makes that 3%: 1,030 x £100.60.
-        ("population from its base year", 1_030, 103_618),
+        # £100 grows to £100.88. Weights that add up to 1,000 grow by 0.36%.
+        ("current law", 1_003.6, 101_243.168),
+        # The reform makes that 3%: 1,030 x £100.88.
+        ("population from its base year", 1_030, 103_906.40),
     ],
 )
 def test_a_2019_datasets_spending_total_grows_with_its_weights(reform, weights, total):
     household = projected_households(reform, 2019)[2020]
     assert household["household_weight"].sum() == pytest.approx(weights, rel=1e-6)
     assert household[total_name("health_consumption")].iloc[0] == pytest.approx(
-        total, rel=1e-6
+        total, abs=0.01
     )
 
 
 @pytest.mark.parametrize("reform", ["current law", "population from its base year"])
 def test_a_2019_dataset_without_weights_leaves_population_out_of_its_total(reform):
-    # Two households with £100 each, which grows to £100.60: £201.20 in all.
+    # Two households with £100 each, which grows to £100.88: £201.76 in all.
     household = projected_households(reform, 2019, None)[2020]
     assert household[total_name("health_consumption")].iloc[0] == pytest.approx(
-        201.2, rel=1e-6
+        201.76, rel=1e-6
     )
 
 
@@ -430,7 +461,7 @@ def test_a_simulations_weighted_shares_of_uk_totals_add_up_to_one(
         ),
     )
     # After PROJECTION_END_YEAR the indices carry the columns, the weights and
-    # the totals, each index rounded to five decimals.
+    # the totals, with later levels rounded to five decimals.
     assert_uk_totals_match(
         simulation, range(year, PROJECTION_END_YEAR + 5), rel=3 * ROUNDING
     )

@@ -499,6 +499,10 @@ def test_pension_credit_reads_current_personal_reliefs_after_profit_changes():
 REVIEWED_READERS = {
     "personal_allowance": {
         "allowances.py": 1,
+        # Held at its settled value, transfers included, on a branch.
+        "gift_aid_charge.py": 1,
+        # Trade profits, pensions and benefits sheltered after the transfer.
+        "uc_income_tax.py": 1,
         # The allowance without earnings, held while CTR leaves out income.
         # Its tax still reads the total through the signed CPS transfer.
         "council_tax_reduction_income_tax_on_other_counted_income.py": 1,

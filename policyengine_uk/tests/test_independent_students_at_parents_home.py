@@ -191,11 +191,13 @@ def test_another_child_of_any_age_keeps_the_childcare_test(age):
     assert grants(person(age), brother, age=38) == [ALLOWANCE, 0]
 
 
-def test_a_grown_child_with_income_keeps_both_tests():
-    # The child of 4 can be the student's brother, and the working one the
-    # student's child, who doesn't depend on anybody.
+def test_a_grown_dependants_net_income_reduces_the_allowance():
+    # A dependent aged 20 has £20,000 - 28% of £7,430 = £17,919.60.
+    # At the model's rates £2,024 - (£17,919.60 - £14,910) / 2 = £519.20.
     child = person(4, childcare_expenses=4000)
-    assert grants(child, person(20, 20000), age=38) == [0, 0]
+    assert grants(child, person(20, 20000), age=38) == pytest.approx(
+        [519.20, 0], abs=0.01
+    )
     # A brother of 24 is too old to be the student's child.
     assert grants(child, person(24, 20000), age=38) == [ALLOWANCE, 3400]
 
