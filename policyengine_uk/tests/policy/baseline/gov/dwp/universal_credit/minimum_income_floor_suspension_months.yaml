@@ -1,0 +1,240 @@
+- name: An August decision restores the floor in September
+  period: 2021
+  absolute_error_margin: 0.01
+  input:
+    age: 40
+    self_employment_income: 2000
+    hours_worked: 1820
+    would_claim_uc: true
+  output:
+    # Five months at £411.51 less 63% of £2,000/12.
+    universal_credit: 1532.55
+
+- name: Entered earnings survive the full suspension for a trader
+  period: 2020
+  absolute_error_margin: 0.01
+  input:
+    age: 40
+    hours_worked: 1820
+    self_employment_income: 2000
+    uc_individual_earned_income: 6000
+    would_claim_uc: true
+  output:
+    # 12 x (£409.89 - £315).
+    universal_credit: 1138.68
+
+- name: Entered earnings replace pay for a Welsh employee
+  period: 2020
+  absolute_error_margin: 0.01
+  input:
+    age: 40
+    region: WALES
+    employment_income: 9000
+    uc_individual_earned_income: 6000
+    would_claim_uc: true
+  output:
+    universal_credit: 1138.68
+
+- name: Entered earnings count all year in Wales without a trade
+  period: 2021
+  absolute_error_margin: 0.01
+  input:
+    age: 40
+    region: WALES
+    council_tax: 1400
+    tenure_type: OWNED_OUTRIGHT
+    uc_individual_earned_income: 6000
+    would_claim_uc: true
+  output:
+    # Six months each at £96.51 and £9.84. CTR loses 20% of 37% of £6,000.
+    universal_credit: 638.10
+    council_tax_benefit: 956
+
+- name: A start-up trader keeps the entered earnings throughout 2020
+  period: 2020
+  absolute_error_margin: 0.01
+  input:
+    age: 40
+    uc_is_in_startup_period: true
+    self_employment_income: 2000
+    uc_individual_earned_income: 6000
+    would_claim_uc: true
+  output:
+    universal_credit: 1138.68
+
+- name: The floor exhausts the award before the Northern Ireland qualifying week
+  period: 2021
+  absolute_error_margin: 0.01
+  input:
+    age: 53
+    region: NORTHERN_IRELAND
+    self_employment_income: 5364
+    hours_worked: 1820
+    would_claim_uc: true
+  output:
+    northern_ireland_energy_payment: 0
+    universal_credit: 649.50  # 5 x (£411.51 - £281.61)
+
+- name: A Glasgow couple with one trader qualifies for 22 weeks
+  period: 2021
+  absolute_error_margin: 0.01
+  input:
+    people:
+      trader:
+        age: 40
+        self_employment_income: 2000
+        hours_worked: 1820
+      partner:
+        age: 40
+        employment_income: 18000
+      child:
+        age: 5
+        would_claim_scp: true
+    benunits:
+      family:
+        members: [trader, partner, child]
+        would_claim_uc: true
+    households:
+      home:
+        members: [trader, partner, child]
+        region: SCOTLAND
+        local_authority: GLASGOW_CITY
+        tenure_type: OWNED_OUTRIGHT
+        council_tax: 1400
+  output:
+    # 5 x round(£879.08 - 63% x (£18,175.13/12 - £515), 2).
+    universal_credit: 1246.70
+    scottish_child_payment: [0, 0, 220]
+
+- name: Income exactly exhausting the increased maximum leaves no award in Wales
+  period: 2021
+  absolute_error_margin: 0.01
+  input:
+    age: 40
+    region: WALES
+    self_employment_income: 8197.60
+    hours_worked: 1820
+    rent: 126.45
+    tenure_type: RENT_FROM_COUNCIL
+    council_tax: 1400
+    would_claim_uc: true
+  output:
+    # 63% of £8,039 equals 12 x £411.51 plus £126.45.
+    is_uc_entitled: false
+    universal_credit: 0
+    council_tax_benefit: 849.88
+
+- name: September still has the temporary increase when the floor returns
+  period: 2021
+  absolute_error_margin: 0.01
+  input:
+    age: 40
+    region: WALES
+    self_employment_income: 2000
+    hours_worked: 1820
+    rent: 4600
+    tenure_type: RENT_FROM_COUNCIL
+    would_claim_uc: true
+  output:
+    # Five months at £689.84. September has £794.84 less £773.33, £21.51:
+    # reg. 6(1) rounds the maximum and the deduction for earnings.
+    universal_credit: 3470.71
+
+- name: Entered earnings alone reduce both awards in Wales
+  period: 2020
+  absolute_error_margin: 0.01
+  input:
+    age: 40
+    region: WALES
+    tenure_type: OWNED_OUTRIGHT
+    council_tax: 1400
+    uc_individual_earned_income: 6000
+    would_claim_uc: true
+  output:
+    # £409.89 less £315 per month. CTR loses 20% of £2,220.
+    universal_credit: 1138.68
+    council_tax_benefit: 956
+
+- name: An entered annual payment covers December in Northern Ireland
+  period: 2021
+  absolute_error_margin: 0.01
+  input:
+    age: 53
+    region: NORTHERN_IRELAND
+    self_employment_income: 5364
+    hours_worked: 1820
+    universal_credit: 1000
+  output:
+    northern_ireland_energy_payment: 200
+
+- name: The Scottish childcare comparison includes only 22 qualifying weeks
+  period: 2021
+  absolute_error_margin: 0.01
+  input:
+    people:
+      trader:
+        age: 40
+        self_employment_income: 2000
+        hours_worked: 1820
+      partner:
+        age: 40
+        employment_income: 18000
+      child:
+        age: 5
+        would_claim_scp: true
+        tax_free_childcare_without_universal_credit: 1500
+    benunits:
+      family:
+        members: [trader, partner, child]
+        would_claim_uc: true
+    households:
+      home:
+        members: [trader, partner, child]
+        region: SCOTLAND
+        tenure_type: OWNED_OUTRIGHT
+  output:
+    # £1,246.70 + £220 is less than the £1,500 top-up.
+    forgoes_universal_credit_for_tax_free_childcare: true
+    universal_credit: 0
+
+- name: A Northern Ireland student whose award starts in December gets the energy payment
+  # The £640 monthly grant exhausts eight awards. December to March are £9.84 each.
+  period: 2021
+  absolute_error_margin: 0.01
+  input:
+    age: 35
+    region: NORTHERN_IRELAND
+    savings: 0
+    would_claim_uc: true
+    claims_all_entitled_benefits: true
+    uc_housing_costs_element: 0
+    uc_deduction_rate: 0
+    uc_individual_earned_income_before_mif: 2_000
+    uc_mif_applies: true
+    uc_minimum_income_floor: 6_000
+    student_grant_counted_for_benefits: 6_000
+    uc_student_income_assessment_periods: 8
+  output:
+    universal_credit: 39.36
+    northern_ireland_energy_payment: 200
+
+- name: A Northern Ireland student whose award starts in January gets no energy payment
+  # The £556.67 monthly grant exhausts nine awards. January to March are £9.84 each.
+  period: 2021
+  absolute_error_margin: 0.01
+  input:
+    age: 35
+    region: NORTHERN_IRELAND
+    savings: 0
+    would_claim_uc: true
+    claims_all_entitled_benefits: true
+    uc_housing_costs_element: 0
+    uc_deduction_rate: 0
+    uc_individual_earned_income_before_mif: 2_000
+    uc_mif_applies: true
+    uc_minimum_income_floor: 6_000
+    student_grant_counted_for_benefits: 6_000
+    uc_student_income_assessment_periods: 9
+  output:
+    universal_credit: 29.52
+    northern_ireland_energy_payment: 0

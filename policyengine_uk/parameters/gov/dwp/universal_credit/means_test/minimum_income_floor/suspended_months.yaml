@@ -1,10 +1,10 @@
 description: Number of monthly Universal Credit assessment periods in the tax year when the general coronavirus suspension of the minimum income floor applies.
 # Use assessment periods ending in April to March. Individual extensions
-# after July 2021 depend on decisions the annual model cannot observe.
+# vary. For an August 2021 decision the floor resumes in September.
 values:
   2013-04-29: 0
   2020-04-06: 12
-  2021-04-06: 4
+  2021-04-06: 5
   2022-04-06: 0
 metadata:
   label: Universal Credit minimum income floor suspension months

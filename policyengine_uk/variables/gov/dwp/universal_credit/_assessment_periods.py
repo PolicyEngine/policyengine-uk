@@ -1,16 +1,20 @@
 """Universal Credit in each assessment period, for families with student
-income.
+income and for 2021-22, when the minimum income floor came back.
 
 Student income counts in some assessment periods and not in others (Universal
 Credit Regulations 2013 reg. 68(1)). The benefit cap, deductions for debts and
 Scotland's Council Tax Reduction each compare an amount with the award of one
 period, so for these families the model works them out period by period and
 adds them up. It takes everything else to be the same in every period. A
-family with no student income keeps the yearly calculation.
+family with no student income keeps the yearly calculation, except in 2021-22,
+when the floor and the temporary increase changed within the year.
 """
 
 from policyengine_uk.model_api import *
+from policyengine_uk.utils.benefit_unit import HALF_PENNY
+from policyengine_uk.utils.single_precision import exact_amount
 from policyengine_uk.utils.supplied_inputs import is_supplied_input, supplied_input
+from policyengine_uk.utils.uc_suspension import claimant_earnings, suspended_months
 from policyengine_uk.variables.gov.dwp.pension_credit.pension_credit_earnings_income_tax import (
     person_variable_with_inputs,
 )
@@ -71,17 +75,19 @@ def monthly_award_before_student_income(benunit, period, parameters):
     p = parameters(period).gov.dwp.universal_credit.means_test
     maximum = benunit("uc_maximum_amount", period).astype(np.float64)
     earnings = benunit("uc_earned_income", period).astype(np.float64)
-    other = unearned_income(
-        benunit, period, parameters, leave_out=[STUDENT_INCOME]
-    ).astype(np.float64)
-    suspended = p.minimum_income_floor.suspended_months
+    # A total that a caller supplies stands, and holds no student income.
+    counted = benunit.sum(counted_student_income(benunit, period, parameters))
+    other = where(
+        counted > 0,
+        unearned_income(benunit, period, parameters, leave_out=[STUDENT_INCOME]),
+        exact_amount(benunit("uc_unearned_income", period)),
+    )
+    suspended = suspended_months(parameters, period)
     if 0 < suspended < MONTHS_IN_YEAR:
-        # In 2021-22 the first four months have no floor and the first
+        # In 2021-22 the first five months have no floor and the first
         # six have the uplift. Align student periods from the year's start.
         claimants = benunit.members("is_uc_assessed_claimant", period)
-        actual = add_for_members(
-            benunit, period, ["uc_individual_earned_income_before_mif"], claimants
-        )
+        actual = claimant_earnings(benunit, period)
         floor = add_for_members(
             benunit, period, ["uc_individual_earned_income"], claimants
         )
@@ -93,17 +99,24 @@ def monthly_award_before_student_income(benunit, period, parameters):
             MONTHS_IN_YEAR * (months < uplift.months) - uplift.months
         )
         split = where(months < suspended, actual, floor).astype(np.float64)
-        earnings = where(
-            floor > actual,
-            max_(0, split - benunit("uc_work_allowance", period)),
-            earnings,
-        )
+        if not supplied(benunit, period, ["uc_earned_income"]):
+            earnings = where(
+                floor > actual,
+                max_(0, split - benunit("uc_work_allowance", period)),
+                earnings,
+            )
     return max_(
         0,
         nearest_penny(maximum / MONTHS_IN_YEAR)
         - nearest_penny(p.reduction_rate * earnings / MONTHS_IN_YEAR)
         - nearest_penny(other / MONTHS_IN_YEAR),
     )
+
+
+def award_before_student_income(benunit, period, parameters):
+    """The year's award before student income: the sum of its periods."""
+    monthly = monthly_award_before_student_income(benunit, period, parameters)
+    return monthly.sum(axis=0) if monthly.ndim == 2 else monthly * MONTHS_IN_YEAR
 
 
 def award_and_student_income(benunit, period, parameters):
@@ -121,6 +134,26 @@ def award_and_student_income(benunit, period, parameters):
         [benunit.sum(income * (periods > number)) for number in range(MONTHS_IN_YEAR)]
     )
     return award, income
+
+
+def periods_with_an_award(benunit, period, parameters):
+    """Whether each assessment period, April's first, has an award before the
+    benefit cap and deductions."""
+    award, income = award_and_student_income(benunit, period, parameters)
+    return award - income > HALF_PENNY
+
+
+def periods_in_payment(benunit, period, parameters):
+    """Whether Universal Credit is in payment in each assessment period of a
+    year. Only a year in which the income floor came back needs the periods. A
+    payment that a caller enters stands for the whole year."""
+    payment = benunit("universal_credit", period)
+    whole_year = np.repeat((payment > 0)[None, :], MONTHS_IN_YEAR, axis=0)
+    if not 0 < suspended_months(parameters, period) < MONTHS_IN_YEAR or supplied(
+        benunit, period, ["universal_credit"]
+    ):
+        return whole_year
+    return whole_year & periods_with_an_award(benunit, period, parameters)
 
 
 def adds_up(amounts, total):

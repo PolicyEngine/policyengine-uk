@@ -1,5 +1,10 @@
 from policyengine_uk.model_api import *
-from policyengine_uk.utils.scottish_child_payment import annual_scottish_child_payment
+from policyengine_uk.utils.uc_suspension import suspended_months
+from policyengine_uk.utils.scottish_child_payment import (
+    annual_scottish_child_payment,
+    other_qualifying_benefit,
+    uc_weeks,
+)
 
 
 class scottish_child_payment(Variable):
@@ -26,6 +31,13 @@ class scottish_child_payment(Variable):
         # Get SCP parameters
         p = parameters(period).gov.social_security_scotland.scottish_child_payment
         annual_amount = annual_scottish_child_payment(p, person("age", period))
+
+        if 0 < suspended_months(parameters, period) < MONTHS_IN_YEAR:
+            months = person.benunit("num_uc_award_months", period)
+            other = other_qualifying_benefit(
+                person.benunit, period, p.qualifying_benefits
+            )
+            annual_amount = where(other, annual_amount, p.amount * uc_weeks(months))
 
         # Child-level take-up (generated stochastically in dataset)
         would_claim = person("would_claim_scp", period)

@@ -746,7 +746,8 @@
   # model uses other figures for it before April 2022 (#2937): 6,104.80 (117.40 a
   # week) and 22,480 (23,000 less 10 a week), and 20% of the difference is 3,275.04.
   # The award is entered as the amount paid. The second couple have 300 taken
-  # from theirs for a third party, and the model would give the third one of 1,300.
+  # from theirs for a third party, and the model would give the third one of 1,300.02
+  # (6 x 151.67 with the temporary increase and 6 x 65.00, months in whole pence).
   period: 2021
   absolute_error_margin: 0.01
   input:
@@ -817,7 +818,7 @@
         council_tax: 1_640
         savings: 0
   output:
-    universal_credit_pre_benefit_cap: [0, 0, 1_300]
+    universal_credit_pre_benefit_cap: [0, 0, 1_300.02]
     council_tax_reduction: [36.02, 36.02, 36.02]
 
 - name: The separate reduction alone brings a band F couple the 2022 Council Tax Rebate

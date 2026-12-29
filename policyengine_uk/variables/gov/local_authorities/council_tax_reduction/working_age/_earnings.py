@@ -1,4 +1,5 @@
 from policyengine_uk.model_api import *
+from policyengine_uk.utils.uc_suspension import suspended_months, suspended_earnings
 from policyengine_uk.variables.gov.dwp.housing_benefit.applicable_income._net_earnings import (
     without_excluded_basic_income,
 )
@@ -231,13 +232,12 @@ def working_age_earnings(person, period, parameters):
     wales = is_wales_scheme(person.household("country", period))
     wales_universal_credit = person("uc_individual_earned_income", period)
     actual = person("uc_individual_earned_income_before_mif", period)
-    suspended_months = parameters(
-        period
-    ).gov.dwp.universal_credit.means_test.minimum_income_floor.suspended_months
-    if suspended_months > 0:
-        wales_universal_credit = actual + (wales_universal_credit - actual) * (
-            1 - suspended_months / MONTHS_IN_YEAR
-        )
+    months = suspended_months(parameters, period)
+    if months > 0:
+        without_floor = suspended_earnings(person, period)
+        wales_universal_credit = without_floor + (
+            wales_universal_credit - without_floor
+        ) * (1 - months / MONTHS_IN_YEAR)
     _, _, miscellaneous_tax = _pay_and_miscellaneous_tax(person, period)
     miscellaneous = person("miscellaneous_income_before_trading_allowance", period)
     # A qualifying payroll report replaces the whole non-trade estimate.
