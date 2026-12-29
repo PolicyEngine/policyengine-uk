@@ -1,0 +1,213 @@
+# SSI 2023/302 regs 14A, 14B and 16. The 2026 snapshot uses £86.45
+# per award week, £11.70 per payable week and £10.40 per additional person.
+
+- name: ESA cancels 26 of 52 weeks
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    country: SCOTLAND
+    age: 39
+    carer_support_payment_pre_overlap: 52 * 86.45
+    carer_support_payment: 26 * 86.45
+    esa_contrib_reported: 2484.30
+  output:
+    scottish_carer_supplement: 26 * 11.70
+
+- name: ESA cancels ten of twenty weeks
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    country: SCOTLAND
+    age: 39
+    carer_support_payment_pre_overlap: 20 * 86.45
+    carer_support_payment: 10 * 86.45
+    esa_contrib_reported: 955.50
+  output:
+    scottish_carer_supplement: 10 * 11.70
+
+- name: One week of ESA cancels both payments for that week
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    country: SCOTLAND
+    age: 39
+    carer_support_payment_pre_overlap: 52 * 86.45
+    carer_support_payment: 51 * 86.45
+    esa_contrib_reported: 95.55
+    carer_additional_people_count: 1
+  output:
+    scottish_carer_supplement: 51 * 11.70
+    carer_additional_person_payment: 51 * 10.40
+
+- name: Maternity Allowance at £86.46 for 26 weeks cancels those weeks
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    country: SCOTLAND
+    age: 39
+    carer_support_payment_pre_overlap: 52 * 86.45
+    carer_support_payment: 26 * 86.45
+    maternity_allowance: 2247.96
+    carer_additional_people_count: 1
+  output:
+    scottish_carer_supplement: 26 * 11.70
+    carer_additional_person_payment: 26 * 10.40
+
+- name: Maternity Allowance at £64.22 for 35 weeks leaves every week payable
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    country: SCOTLAND
+    age: 39
+    carer_support_payment_pre_overlap: 52 * 86.45
+    carer_support_payment: 2247.70
+    maternity_allowance: 2247.70
+  output:
+    scottish_carer_supplement: 52 * 11.70
+
+- name: At exact equality the annual total also fits a partial reduction throughout
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    country: SCOTLAND
+    age: 39
+    carer_support_payment_pre_overlap: 52 * 86.45
+    carer_support_payment: 26 * 86.45
+    maternity_allowance: 2247.70
+  output:
+    scottish_carer_supplement: 52 * 11.70
+
+- name: A steady £50 State Pension leaves all thirteen weeks payable
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    country: SCOTLAND
+    age: 72
+    carer_support_payment_pre_overlap: 13 * 86.45
+    carer_support_payment: 473.85
+    state_pension: 2600
+  output:
+    scottish_carer_supplement: 13 * 11.70
+
+- name: A £241.30 State Pension starts in the second of thirteen weeks
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    country: SCOTLAND
+    age: 72
+    carer_support_payment_pre_overlap: 13 * 86.45
+    carer_support_payment: 1 * 86.45
+    state_pension: 2895.60
+  output:
+    scottish_carer_supplement: 1 * 11.70
+
+- name: A £50 State Pension starts in the sixth of thirteen weeks
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    country: SCOTLAND
+    age: 72
+    carer_support_payment_pre_overlap: 13 * 86.45
+    carer_support_payment: 723.85
+    state_pension: 400
+  output:
+    scottish_carer_supplement: 13 * 11.70
+
+- name: Before the March 2026 start the annual snapshot pays no supplement
+  period: 2025
+  absolute_error_margin: 0.01
+  input:
+    country: SCOTLAND
+    age: 39
+    carer_support_payment_pre_overlap: 52 * 83.30
+    carer_support_payment: 26 * 83.30
+    esa_contrib_reported: 2399.80
+  output:
+    scottish_carer_supplement: 0
+
+- name: One week of Maternity Allowance a penny above the rate cancels one additional payment
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    country: SCOTLAND
+    age: 39
+    carer_support_payment_pre_overlap: 4495.40
+    carer_support_payment: 4408.95
+    maternity_allowance: 86.46
+    carer_additional_people_count: 1
+  output:
+    carer_additional_person_payment: 51 * 10.40
+    scottish_carer_supplement: 51 * 11.70
+
+- name: One week of Maternity Allowance a penny below the rate leaves both payments intact
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    country: SCOTLAND
+    age: 39
+    carer_support_payment_pre_overlap: 4495.40
+    carer_support_payment: 4408.96
+    maternity_allowance: 86.44
+    carer_additional_people_count: 1
+  output:
+    carer_additional_person_payment: 52 * 10.40
+    scottish_carer_supplement: 52 * 11.70
+
+- name: Entered payable weeks resolve the ambiguous £86.45 overlap
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    country: SCOTLAND
+    age: 39
+    carer_support_payment_pre_overlap: 4495.40
+    carer_support_payment: 2247.70
+    maternity_allowance: 2247.70
+    carer_support_payment_weeks: 26
+    carer_additional_people_count: 1
+  output:
+    scottish_carer_supplement: 26 * 11.70
+    carer_additional_person_payment: 26 * 10.40
+
+- name: Shorter care for a second person does not shorten the supplement
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    country: SCOTLAND
+    age: 39
+    carer_support_payment_pre_overlap: 4495.40
+    carer_support_payment: 2247.70
+    carer_support_payment_weeks: 26
+    carer_additional_people_count: 1
+    carer_additional_person_weeks: 3
+  output:
+    scottish_carer_supplement: 26 * 11.70
+    carer_additional_person_payment: 3 * 10.40
+
+- name: Known war pension weeks still count when the resulting payment is supplied
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    country: SCOTLAND
+    age: 50
+    carer_support_payment_pre_overlap: 4495.40
+    carer_support_payment: 28 * 86.45
+    war_widows_pension: 24 * 86.45
+    war_widows_pension_weeks: 24
+  output:
+    scottish_carer_supplement: 28 * 11.70
+
+- name: A steady pension and a second overlap can also leave whole multiples of the rate
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    country: SCOTLAND
+    age: 72
+    carer_support_payment_pre_overlap: 4495.40
+    # £17.29 leaves £69.16 each week. Two weeks with a second benefit
+    # leave 50 x £69.16, which also equals 40 x £86.45.
+    state_pension: 52 * 17.29
+    incapacity_benefit: 2 * 100
+    carer_support_payment: 50 * 69.16
+  output:
+    # Annual totals cannot split the two spells. Keep the prior 52 weeks.
+    scottish_carer_supplement: 52 * 11.70
