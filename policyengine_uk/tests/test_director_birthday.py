@@ -1,3 +1,4 @@
+import numpy as np
 import pytest
 
 from policyengine_uk.utils import employer_ni
@@ -40,3 +41,35 @@ def test_director_rate_reform_preserves_cost_across_bands():
     assert sim.calculate("adjusted_employer_cost", 2022) == pytest.approx(
         costs, abs=0.01
     )
+
+
+@pytest.mark.usefixtures("cloned_uk_tax_benefit_system")
+def test_a_higher_first_age_limit_covers_an_apprentice_turning_25():
+    from policyengine_uk.tests.test_ni_full_year_director_years import simulate
+
+    limit = (
+        "gov.hmrc.national_insurance.class_1.secondary_zero_rate_age_limits."
+        "under_21_group"
+    )
+    director = {
+        "age": 25,
+        "date_of_birth": 19971006,
+        "is_full_year_category_a_director": True,
+        "is_apprentice": True,
+        "employment_income": 30_000,
+    }
+    # The employer pays £2,179.50 today and nothing if the limit is 30. The
+    # cost stays the same, so pay rises by that amount.
+    sim = simulate([director], 2022, {limit: 30})
+    assert sim.calculate("ni_class_1_employer", 2022)[0] == 0
+    assert sim.calculate("employment_income", 2022)[0] == pytest.approx(
+        32_179.50, abs=0.01
+    )
+
+
+def test_no_rate_leaves_the_cost_as_pay():
+    bands = employer_ni._DirectorBands(
+        [], np.array([True]), np.array([0.5]), 9_100, np.array([np.inf])
+    )
+    cost = np.array([32_179.50])
+    assert bands.solve(cost, 0, 0).tolist() == cost.tolist()

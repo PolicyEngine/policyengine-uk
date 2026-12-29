@@ -224,7 +224,10 @@ the thresholds in proportion to the weeks. That lowers the thresholds in every
 year, not only the two above. The model would need the number of weeks and the
 pay before and after the appointment. Do not set the input for that year.
 
-Other category changes and multiple employments remain outside it. An
+Other category changes and multiple employments remain outside it. The annual
+rule for a director's 21st or 25th birthday holds in other years, too, but the
+model applies it in 2022–23 only: at £30,000 with a birthday on 6 October 2023
+the employer owes £2,070.00, and the model gives £1,442.10. An
 explicit contribution output supplied by a user retains the existing input
 override contract; the new fact does not validate that supplied amount.
 
