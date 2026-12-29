@@ -8,14 +8,15 @@ from policyengine_uk import Simulation
 YEAR = 2025
 
 
-def homes(entries):
+def homes(entries, entered_for=YEAR):
     """Homes of a pensioner and a student who share an £1,800 bill. Each entry
-    is the student's ``is_in_full_time_education``, or None to leave it out."""
+    is the student's ``is_in_full_time_education`` for the year ``entered_for``, or
+    None to leave it out."""
     people, benunits, households = {}, {}, {}
     for i, full_time in enumerate(entries):
         student = {"age": 40, "in_HE": True, "private_pension_income": 7_000}
         if full_time is not None:
-            student["is_in_full_time_education"] = full_time
+            student["is_in_full_time_education"] = {entered_for: full_time}
         people |= {
             f"pensioner_{i}": {"age": 75, "is_household_head": True},
             f"student_{i}": student,
@@ -58,6 +59,13 @@ def test_somebody_elses_entry_changes_no_home(others):
     entries = [None, *others]
     np.testing.assert_allclose(
         pensioners_reduction(homes(entries)), [expected[e] for e in entries], atol=0.01
+    )
+
+
+def test_an_entry_for_the_year_before_holds_for_its_own_student_only():
+    simulation = homes([None, False], entered_for=YEAR - 1)
+    np.testing.assert_allclose(
+        pensioners_reduction(simulation), [1_800, 900], atol=0.01
     )
 
 

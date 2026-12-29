@@ -1,3 +1,26 @@
+## [3.34.0] - 2026-12-29
+
+### Added
+
+- Add an input for a non-dependant who has been away in hospital for one unbroken stay of more than 52 weeks, for whom Housing Benefit, Universal Credit and Council Tax Reduction make no non-dependant deduction and the size criteria count no bedroom. Nor do they stop a severe disability premium in Housing Benefit, Council Tax Reduction or income-related Employment and Support Allowance, or the severe disability addition of Pension Credit.
+
+### Changed
+
+- Rewrote the National Insurance page against the model, with thresholds and rates read from the current parameters, and returned it to the documentation site.
+
+### Fixed
+
+- Income-related ESA with a support component exempts Housing Benefit from the benefit cap only while the award lasts.
+- Housing Benefit now applies the single person's benefit cap to a lone carer whose only 16-year-old is placed with them for fostering or adoption.
+
+
+## [3.33.2] - 2026-12-29
+
+### Fixed
+
+- The release checks no longer stop at a lease rent test that reads a documentation page, which the installed package doesn't have.
+
+
 ## [3.33.1] - 2026-12-29
 
 ### Fixed

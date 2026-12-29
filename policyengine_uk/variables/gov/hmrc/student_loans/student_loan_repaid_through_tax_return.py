@@ -18,6 +18,7 @@ class student_loan_repaid_through_tax_return(Variable):
         "true for anyone entered with files_tax_return, and for anyone who meets "
         "a test that HMRC publishes and the model can apply: a trade with receipts "
         "above the trading allowance, or a trading loss set against other income; "
+        "carried interest taxed as the profits of a trade, from 2026-27; "
         "rent over £2,500 after expenses or £10,000 before them, or from a lodger "
         "over the rent-a-room limit; other untaxed income, such as tips, of £2,500 "
         "or more together with any rent after expenses; interest and dividends of "
@@ -59,6 +60,7 @@ class student_loan_repaid_through_tax_return(Variable):
             (receipts > whole_pence(hmrc.income_tax.allowances.trading_allowance))
             | (trading_profits_before_losses(person, period, hmrc) > 0)
             | (person("trade_loss_relief_against_general_income", period) > 0)
+            | (person("carried_interest_profits", period) > 0)
         )
         # The property allowance is no expense, so it doesn't come off here.
         lodger_rent = pence("taxable_rent_a_room_income")

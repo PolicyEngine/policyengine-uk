@@ -8,7 +8,7 @@ from policyengine_uk.variables.gov.local_authorities.council_tax_reduction.confi
     is_oxford_working_age,
 )
 from policyengine_uk.utils.state_pension import split_amount_rows
-from policyengine_uk.utils.supplied_inputs import supplied_by
+from policyengine_uk.utils.supplied_inputs import latest_supplied_input_period
 from policyengine_uk.variables.household.demographic.highest_education import (
     EducationType,
 )
@@ -46,10 +46,12 @@ def _default_scheme_excludes_student(person, period):
         person.household("local_authority", period), person.household("country", period)
     )
     full_time = "is_in_full_time_education"
-    if supplied_by(person, full_time, period):
+    entered = latest_supplied_input_period(person, full_time, period.offset(1))
+    if entered is not None:
         # Only the people who have an entry themselves, not all of the simulation.
+        # An entry for an earlier year holds until the next one.
         part_time = part_time & split_amount_rows(
-            person, full_time, period, person(full_time, period)
+            person, full_time, entered, person(full_time, period)
         )
     else:
         part_time = np.zeros_like(part_time)
