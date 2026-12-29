@@ -29,7 +29,9 @@
   output:
     low_earners_pension_payment: 0
 
-- name: An entered penny does not extend the limits
+# The penny can be a small pension without an entry of its own. It is taxed
+# above the limit, so relief at source would have saved £4,000 of the charge.
+- name: An entered total can hold a penny that is above the limit
   period: 2025
   absolute_error_margin: 0.01
   input:
@@ -40,9 +42,24 @@
     employer_pension_contributions: 29_730
     net_income: 50_270.01
   output:
+    low_earners_pension_payment: 2_514
+
+# The penny can be an expense without an entry of its own.
+- name: An entered total can hold an expense that ends at the limit
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    region: LONDON
+    age: 40
+    employment_income: 50_270.01
+    employee_pension_contributions: 50_270
+    employer_pension_contributions: 29_730
+    net_income: 50_270
+  output:
     low_earners_pension_payment: 0
 
-- name: All £600 above £12,570 saves tax despite a pound of rounding
+# Of the £600, £599 is above £12,570: £120 less £119.80.
+- name: An entered total can be a pound below the wages
   period: 2025
   absolute_error_margin: 0.01
   input:
@@ -52,4 +69,4 @@
     employee_pension_contributions: 600
     net_income: 13_169
   output:
-    low_earners_pension_payment: 0
+    low_earners_pension_payment: 0.20

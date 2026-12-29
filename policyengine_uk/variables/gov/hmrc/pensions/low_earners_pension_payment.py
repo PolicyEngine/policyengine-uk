@@ -120,28 +120,30 @@ def tax_results_entered(person, period):
 
 
 def entries_conflict(person, period, entered):
-    """Return calculated income and whether an entry conflicts with a result,
-    choice or allowance in the household.
+    """Whether each person has an income total of their own, and whether an
+    entry conflicts with a result, choice or allowance in the household.
 
     The comparison leaves the entries out, so it would then measure another
-    household's tax, which can't show a shortfall."""
+    household's tax, which can't show a shortfall. An entry less than that away
+    can hold a small expense or pension that has no entry of its own."""
     names = [*dict.fromkeys((*CHOICES, *HELD_ALLOWANCES, *entered))]
     calculated = person_variable_with_inputs(
         person.simulation,
         period,
         {},
-        lambda people, period: [
-            people(name, period) for name in (*names, "net_income")
-        ],
+        lambda people, period: [people(name, period) for name in names],
         recalculate=COMPARED,
     )
     conflict = np.zeros(person.count, dtype=bool)
+    own_total = np.zeros(person.count, dtype=bool)
     for name, value in zip(names, calculated):
         held = person(name, period)
         difference = np.abs(held.astype(np.float64) - value)
         # Allow a pound for rounding: allowances are stored in 32 bits.
         conflict |= difference > (0 if held.dtype == bool else 1)
-    return calculated[-1], person.household.any(conflict)
+        if name in INCOME_AND_TAX_TOTALS:
+            own_total |= difference > HALF_PENNY
+    return own_total, person.household.any(conflict)
 
 
 def tax_reductions(person, period, excluded=()):
@@ -341,7 +343,7 @@ def payment_to(
     contributions,
     rate,
     basic_rate_limit,
-    income_before_relief,
+    own_total,
 ):
     """The payment to each ``contributor``, at most one in a household."""
     relief = person("pension_contributions_relief", period)
@@ -350,6 +352,7 @@ def payment_to(
     # adjusted net income (ITA 2007 s. 58) and raises the rate limits of
     # someone taxed above the basic rate (s. 192(4) to (4B)), as Gift Aid does.
     at_source = where(contributor, max_(0, relief - contributions), 0)
+    income_before_relief = person("net_income", period)
     gift = person("gift_aid_grossed_up", period)
     limit = basic_rate_limit + exact_from_parts(person, "gift_aid_grossed_up", period)
     nil = np.zeros(person.count)
@@ -396,9 +399,7 @@ def payment_to(
             }
             # Keep pre-relief income fixed even when adjusted income was
             # supplied. A partner's own supplied income stays as given.
-            inputs["net_income"] = where(
-                contributor, income_before_relief, person("net_income", period)
-            )
+            inputs["net_income"] = income_before_relief
             inputs["adjusted_net_income"] = where(
                 contributor,
                 income_before_relief - gift - net_pay - at_source - assumed_ras,
@@ -409,7 +410,7 @@ def payment_to(
                 period,
                 {name: homes.take(value) for name, value in inputs.items()},
                 output,
-                recalculate=(*TAX_RESULTS, "net_income_before_trade_loss_relief"),
+                recalculate=TAX_RESULTS,
             )
             return [homes.expand(value) for value in values]
 
@@ -418,8 +419,9 @@ def payment_to(
             if allowance_on_savings:
                 income = income_for_personal_pension_extension(people, year, income)
             # Only redo sums close to the boundary. The test itself is strict.
+            # An entered total stands: its parts can miss something it holds.
             local_limit = homes.take(limit)
-            near = np.abs(income - local_limit) <= 1
+            near = (np.abs(income - local_limit) <= 1) & ~homes.take(own_total)
             if near.any():
                 exact = exact_rate_income(people, year, allowance_on_savings)
                 income = where(near, exact, income)
@@ -591,21 +593,17 @@ class low_earners_pension_payment(Variable):
                 parameters(period).gov.hmrc.income_tax.adjusted_net_income_components,
             )
             may_be_paid = may_be_paid & (~supplied_zero | (income <= contributions))
-        income_before_relief = person("net_income", period)
+        own_total = np.zeros(person.count, dtype=bool)
         entered = tax_results_entered(person, period) if may_be_paid.any() else []
         if entered:
             with household_subset(
                 person.simulation, "low_earners_entered_results", may_be_paid
             ) as homes:
-                calculated, conflict = entries_conflict(
+                differs, conflict = entries_conflict(
                     homes.simulation.populations["person"], period, entered
                 )
                 may_be_paid = may_be_paid & ~homes.expand(conflict)
-                # The pound is for validating an entry only. Price both
-                # tax bills on the same calculated income.
-                income_before_relief = where(
-                    may_be_paid, homes.expand(calculated), income_before_relief
-                )
+                own_total = homes.expand(differs)
         if not may_be_paid.any():
             return nil
         payment = nil
@@ -625,7 +623,7 @@ class low_earners_pension_payment(Variable):
                     contributions,
                     rate,
                     basic_rate_limit,
-                    income_before_relief,
+                    own_total,
                 ),
                 0,
             )
