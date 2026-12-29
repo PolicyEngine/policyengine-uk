@@ -1,8 +1,12 @@
 """Compare each English home with the 2026 bands in its entry year's prices."""
 
+import math
+
 import pytest
 
+from policyengine_uk import Microsimulation
 from policyengine_uk.tests.test_high_value_council_tax_surcharge_additional_home import (
+    from_dataset,
     from_situation,
     house_price_reform,
 )
@@ -40,6 +44,8 @@ def charges(values, entered, year, path, additional):
         # Just below the £3.5m band. £3,500 uprated by lagged CPI.
         (2028, 2034, {}, [3_685_074.245365156], [3_949.71]),
         (2027, 2027, {}, [8_000_000], [0]),
+        # An index of zero in the charge year too: the published limits.
+        (2028, 2028, {2028: 0}, [900_000, 2_000_000], [0, 2_500]),
     ],
 )
 def test_entry_year_band(entered, year, path, values, expected, additional):
@@ -62,3 +68,59 @@ def test_falling_index_at_each_limit(additional):
     ]
     actual = charges(values, 2028, 2028, {2026: 1, 2028: 0.8}, additional)
     assert actual == pytest.approx(expected, abs=0.01)
+
+
+def projected(value):
+    """The years that the model projects from one London home of 2026."""
+    home = {
+        "region": ["LONDON"],
+        "tenure_type": ["OWNED_OUTRIGHT"],
+        "main_residence_value": [float(value)],
+    }
+    return from_dataset(home).dataset
+
+
+def charge(dataset, year, reform=None):
+    simulation = Microsimulation(dataset=dataset, reform=reform)
+    return simulation.calculate("high_value_council_tax_surcharge", year).tolist()
+
+
+@pytest.mark.parametrize(
+    "value_2026, value_2028, expected",
+    # £3m in 2028 is about £2.85m in 2026 prices.
+    [(0, 3_000_000, 3_500), (3_000_000, 1_500_000, 0)],
+)
+def test_an_edited_year_of_a_dataset_stands_for_itself(
+    value_2026, value_2028, expected
+):
+    dataset = projected(value_2026)
+    dataset.datasets[2028].household["main_residence_value"] = float(value_2028)
+    assert charge(dataset, 2028) == [expected]
+
+
+def test_an_edited_first_year_leaves_the_later_years_alone():
+    dataset = projected(3_000_000)
+    dataset.datasets[2026].household["main_residence_value"] = 1_500_000.0
+    assert charge(dataset, 2028) == [3_500]
+
+
+def test_a_home_given_for_a_later_year_only():
+    dataset = projected(0)
+    home = dataset.datasets[2028].household
+    home["additional_home_value"] = 3_000_000.0
+    home["additional_home_country"] = "ENGLAND"
+    assert charge(dataset, 2028) == [3_500]
+
+
+@pytest.mark.parametrize("value", [2_500_000, 3_500_000, 5_000_000])
+def test_a_single_projected_year_keeps_the_band(value):
+    dataset = projected(value)
+    # The same home with £1 more is in the band without any doubt.
+    above = projected(value + 1)
+    assert charge(dataset.datasets[2030], 2030) == charge(above, 2030)
+
+
+def test_a_reform_can_remove_the_highest_limit():
+    top = "gov.hmrc.council_tax.high_value_surcharge.amount[4].threshold"
+    reform = {top: {"2028-01-01.2100-12-31": math.inf}}
+    assert charge(projected(6_000_000), 2028, reform) == [5_000]
