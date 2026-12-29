@@ -111,6 +111,48 @@ def test_the_constructor_applies_a_tuple_in_order(switch):
     assert payment == pytest.approx(0.5 * 52 * 40)
 
 
+def test_a_later_class_that_appends_to_the_sum_in_place():
+    class LongerList(Reform):
+        def apply(self):
+            self.variables["allowances"].adds.append(ALLOWANCE)
+
+    simulation = Simulation(situation=family(70_000, 0, None))
+    simulation.apply_reform({EXPANDED: {"2026": True}})
+    simulation.apply_reform(LongerList)
+    assert simulation.calculate("income_tax", 2026).sum() == pytest.approx(10_152)
+
+
+def test_a_later_class_that_leaves_the_sum_alone():
+    class NewLabel(Reform):
+        def apply(self):
+            class allowances(Variable):
+                label = "allowances under another name"
+
+            self.update_variable(allowances)
+
+    simulation = Simulation(situation=family(70_000, 0, None))
+    simulation.apply_reform({EXPANDED: {"2026": True}})
+    tax = simulation.calculate("income_tax", 2026).sum()
+    simulation.apply_reform(NewLabel)
+    assert simulation.calculate("income_tax", 2026).sum() == tax
+    assert simulation.tax_benefit_system.variables["allowances"].adds is None
+
+
+def test_a_tuple_on_a_branch_made_while_the_simulation_is_built():
+    paid = []
+
+    def modifier(simulation):
+        branch = simulation.get_branch("trial")
+        switch = set_parameter(BONUS, True, period="year:2027:1")
+        branch.apply_reform((switch, HalfThePayment))
+        paid.append(branch.calculate("scottish_child_payment", 2027).sum())
+
+    Simulation(
+        situation=scottish_family(), scenario=Scenario(simulation_modifier=modifier)
+    )
+    assert paid == [pytest.approx(0.5 * 52 * 40)]
+
+
 def test_a_failed_call_changes_nothing_by_itself():
     class Broken(Reform):
         def apply(self):
@@ -122,8 +164,9 @@ def test_a_failed_call_changes_nothing_by_itself():
     assert simulation.calculate("CB_HITC", 2026).sum() == 0
 
 
-@pytest.mark.parametrize("switch_first", [True, False])
-def test_a_late_switch_beside_a_class_that_extends_a_sum(switch_first):
+# The class first and the switch in a later call is point 2 of #3914.
+@pytest.mark.parametrize("switch_first, calls", [(True, 1), (True, 2), (False, 1)])
+def test_a_late_switch_beside_a_class_that_extends_a_sum(switch_first, calls):
     class LongerList(Reform):
         def apply(self):
             terms = [*self.variables["allowances"].adds, ALLOWANCE]
@@ -135,7 +178,9 @@ def test_a_late_switch_beside_a_class_that_extends_a_sum(switch_first):
 
     changes = ({EXPANDED: {"2026": True}}, LongerList)
     simulation = Simulation(situation=family(70_000, 0, None))
-    simulation.apply_reform(changes if switch_first else changes[::-1])
+    changes = changes if switch_first else changes[::-1]
+    for change in [changes] if calls == 1 else changes:
+        simulation.apply_reform(change)
     # Two allowances leave £44,860: £37,700 x 20% + £7,160 x 40% = £10,404. The
     # other spouse gives up £1,260 at 20%.
     assert simulation.calculate("income_tax", 2026).sum() == pytest.approx(10_152)
