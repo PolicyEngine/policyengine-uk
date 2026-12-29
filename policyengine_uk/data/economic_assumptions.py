@@ -261,7 +261,8 @@ BEREAVEMENT_SPLIT_INPUTS = frozenset(
 # a contributory ESA award are paid once, in the year they are entered for, and
 # the weekly pension that reduces it is the pension of that year (#3566).
 # The part of a year that a benefit cap grace period covers is that year's
-# (#1818).
+# (#1818). Earned income in the assessment periods before a request for a
+# two-year-old's place belongs to that request (#3561).
 # The Child Maintenance Service assesses the facts behind a maintenance rate for
 # one year, so a later year needs all of its own (#669). The weeks of Northern
 # Ireland's PIP supplementary payment belong to the tax year they are entered for;
@@ -280,6 +281,7 @@ BEREAVEMENT_SPLIT_INPUTS = frozenset(
 # (utils/pip.py), which reads what was entered for each year and would take a
 # copy in a later year for a new assessment (#1069). So a descriptor itself is
 # held for its own year only, and the points and the award go on from it.
+# Lease terms and rent values apply only in the year of grant (#2332).
 ONE_YEAR_FACTS = frozenset(
     {
         "best_start_expected_babies",
@@ -292,8 +294,14 @@ ONE_YEAR_FACTS = frozenset(
         "esa_contrib_assessed_weekly_pension",
         "esa_contrib_assessed_work_related_group_weeks",
         "housing_benefit_protected_social_rent",
+        "is_before_child_benefit_terminal_date",
+        "is_in_child_benefit_extension_period",
         "lifetime_isa_withdrawals",
         "lifetime_isa_withdrawals_towards_first_home",
+        "new_non_residential_lease_rent_net_present_value_reported",
+        "new_non_residential_lease_term",
+        "new_residential_lease_rent_net_present_value_reported",
+        "new_residential_lease_term",
         "pip_dl_communicating_verbally",
         "pip_dl_dressing_and_undressing",
         "pip_dl_engaging_with_people",
@@ -307,6 +315,8 @@ ONE_YEAR_FACTS = frozenset(
         "pip_m_moving_around",
         "pip_m_planning_and_following_journeys",
         "smi_esa_assessment_phase",
+        "student_grant_counted_for_benefits",
+        "student_loan_counted_for_benefits",
         "support_for_mortgage_interest_insurance_payments",
         "support_for_mortgage_interest_months_on_benefit",
         "tax_free_childcare_on_adoption_leave",
@@ -315,7 +325,9 @@ ONE_YEAR_FACTS = frozenset(
         "tax_free_childcare_on_shared_parental_leave",
         "tax_free_childcare_qualifying_temporary_absence",
         "tax_free_childcare_self_employment_start_up_period",
+        "travel_grant_eligible_expenses",
         "uc_is_adopter_in_first_year",
+        "uc_student_income_assessment_periods",
         "uc_is_in_pregnancy_or_post_confinement_period",
         "uc_is_in_startup_period",
         "uc_is_responsible_foster_parent_of_child_under_one",
@@ -340,6 +352,8 @@ YEAR_SPECIFIC_INPUTS = ONE_YEAR_FACTS | frozenset(
         "has_other_housing_benefit_shared_rate_exemption",
         "housing_benefit_unused_bedrooms",
         "in_plan_2_course_period",
+        "new_non_residential_lease_rent_net_present_value",
+        "new_residential_lease_rent_net_present_value",
         "ni_pip_supplementary_payment_weeks",
         "pip_dl_activity_points",
         "pip_m_activity_points",
@@ -350,6 +364,9 @@ YEAR_SPECIFIC_INPUTS = ONE_YEAR_FACTS | frozenset(
         "statutory_paternity_pay_paid_weeks",
         "statutory_paternity_pay_qualifying_year",
         "student_loan_payroll_deductions",
+        "targeted_childcare_earned_income_latest_assessment_period",
+        "targeted_childcare_earned_income_second_latest_assessment_period",
+        "targeted_childcare_earned_income_third_latest_assessment_period",
         "uc_migration_claim",
         "uc_migration_first_assessment_start",
         "uc_migration_income_deduction",
