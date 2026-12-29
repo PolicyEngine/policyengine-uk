@@ -17,9 +17,7 @@ def marriage_allowance_rate_limits(person, period, income_tax):
 
     Parliament extends the rate limits by the grossed-up Gift Aid gift
     (s. 414(2)(b)); the gift does not reduce taxable income. Before 2017-18
-    this test uses the basic rate limit for Scottish taxpayers, even though
-    the model's historical Scottish liability currently reads the 2017-18
-    schedule.
+    this test uses the UK basic rate limit for Scottish taxpayers.
     """
     rates = income_tax.rates
     # In float64, so a limit raised by a gift keeps the gift's pence.
@@ -30,8 +28,7 @@ def marriage_allowance_rate_limits(person, period, income_tax):
     # limit. The Scottish rates of s. 11A start in 2016-17 (FA 2014 Sch. 38
     # para. 12, SI 2015/2000 art. 3). That year Parliament charged the Scottish
     # basic rate on income that would otherwise bear the basic rate
-    # (s. 11A(1)). The model reads its Scottish scale's 2017-18 values in
-    # earlier years too, so the test sets the limit by the year.
+    # (s. 11A(1)).
     scottish = rates.scotland.rates
     basic_rate_limit = rates.uk.thresholds[1] + gross_gift
     if period.start.year < 2017 or len(scottish.rates) < 3:

@@ -61,6 +61,18 @@ brackets:
       2018-04-06: 0.21 # Intermediate rate: paragraph (c) from S5M-10397
   - threshold:
       values:
+        2015-04-06:
+          value: 31_785
+          metadata:
+            reference:
+              - title: Finance Act 2014 s. 2(1)(a)
+                href: https://www.legislation.gov.uk/ukpga/2014/26/section/2/enacted
+        2016-04-06:
+          value: 32_000
+          metadata:
+            reference:
+              - title: Finance Act 2015 s. 4(1)(a), as amended by Finance (No. 2) Act 2015 s. 6(a)
+                href: https://www.legislation.gov.uk/ukpga/2015/33/section/6/enacted
         2017-04-06: 31_500 # S5M-03912 (a)
         2018-04-06: 31_580 # S5M-10397 (c)
         2019-04-06: 30_930 # S5M-15879 (c)

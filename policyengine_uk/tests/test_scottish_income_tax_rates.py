@@ -191,15 +191,19 @@ def test_each_resolution_holds_for_its_whole_tax_year(year, statutory_scottish_r
 
 
 def test_scottish_rates_take_effect_on_6_april_2017(statutory_scottish_rates):
-    """The scale starts with S5M-03912, Parliament's resolution for 2017-18,
-    and that tax year starts on 6 April 2017 (ITA 2007 s. 4(3)). The scale
-    dates no rate or limit earlier."""
+    """Only the UK basic rate limits precede S5M-03912 (ITA 2007 s. 4(3))."""
+    start = f"{YEARS[0]}-04-06"
     numeric = [
-        date
+        (date, value)
         for date, value in dated_values(statutory_scottish_rates)
         if value is not None
     ]
-    assert min(numeric) == f"{YEARS[0]}-04-06"
+    # FA 2014 s. 2(1)(a) and FA 2015 s. 4(1)(a) as amended by
+    # F(No. 2)A 2015 s. 6(a) set the limits before Scotland set its own.
+    earlier = sorted((date, value) for date, value in numeric if date < start)
+    assert [date for date, _ in earlier] == ["2015-04-06", "2016-04-06"]
+    assert [value for _, value in earlier] == pytest.approx([31_785, 32_000], abs=0.01)
+    assert min(date for date, _ in numeric if date >= start) == start
 
 
 @pytest.mark.parametrize("year", YEARS)
