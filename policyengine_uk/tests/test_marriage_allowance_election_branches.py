@@ -790,10 +790,10 @@ def test_each_branch_represents_an_election_the_couple_could_make(monkeypatch):
     # left out of the branch, which holds the others once for each case.
     nobody = [0, 0, 0, 0, 0]
     first, second = [1_260, 0, 0, 1_260, 0], [0, 1_260, 0, 0, 1_260]
-    assert [branch[given_up] for branch in seen] == [nobody + first + second]
-    assert [branch[received] for branch in seen] == [nobody + second + first]
+    assert [branch[given_up] for branch in seen] == [first + second + nobody]
+    assert [branch[received] for branch in seen] == [second + first + nobody]
     assert [branch[ELECTION] for branch in seen] == [
-        [amount > 0 for amount in nobody + first + second]
+        [amount > 0 for amount in first + second + nobody]
     ]
 
 
@@ -830,13 +830,13 @@ def test_each_copy_keeps_the_election_of_its_own_case(monkeypatch):
     [(of_everyone, of_the_older_couple, their_route)] = read
     for settled, _ in (of_everyone, of_the_older_couple, their_route):
         assert settled.all()
-    # Nobody elects, then the first of each couple, then the second.
+    # The first of each couple elects, then the second, then nobody.
     assert of_everyone[1].reshape(3, -1).astype(int).tolist() == [
-        [0, 0, 0, 0, 0],
         [1, 0, 0, 1, 0],
         [0, 1, 0, 0, 1],
+        [0, 0, 0, 0, 0],
     ]
-    assert of_the_older_couple[1].astype(int).tolist() == [0, 0, 1, 0, 0, 1]
+    assert of_the_older_couple[1].astype(int).tolist() == [1, 0, 0, 1, 0, 0]
     assert their_route[1].astype(int).tolist() == [0, 1] * 3
 
 
@@ -949,14 +949,14 @@ def test_no_case_proposes_a_receipt_to_children(monkeypatch):
         if variable_name == "marriage_allowance_if_income_conditions_met" and (
             self.branch_name.startswith("marriage_allowance_")
         ):
-            # One row for each case: no election, then each spouse's.
+            # One row for each case: each spouse electing, then no election.
             proposed.append(np.asarray(value).reshape(3, -1))
         return set_input(self, variable_name, period, value)
 
     monkeypatch.setattr(type(simulation), "set_input", recording_set_input)
     simulation.calculate(ELECTION, year)
     assert proposed
-    for without, first_elects, second_elects in proposed:
+    for first_elects, second_elects, without in proposed:
         assert not without.any()
         # The elector's spouse is the only one to receive anything.
         assert (first_elects > 0).tolist() == [False, True, False]
@@ -988,9 +988,9 @@ def test_the_cases_are_weighed_one_after_another_where_no_copies_can_be_made(
     monkeypatch.setattr(Simulation, "_run_formula", record)
     actual = calculate(one_by_one, year, outputs)
     assert [name for name in calculated if name.startswith("marriage")] == [
-        "marriage_allowance_without_election",
         "marriage_allowance_first_elects",
         "marriage_allowance_second_elects",
+        "marriage_allowance_without_election",
     ]
     assert expected[ELECTION].any()
     assert_identical(expected, actual, "weighed one after another")

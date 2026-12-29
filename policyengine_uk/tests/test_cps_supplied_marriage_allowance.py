@@ -629,15 +629,15 @@ def test_statutory_counterfactuals_mask_supplied_transferable_amounts(monkeypatc
     )
     relinquished = "marriage_allowance_relinquished"
     conditional_receipt = "marriage_allowance_if_income_conditions_met"
-    # One branch holds everyone once for each case: no election, the first
-    # spouse electing and the second.
+    # One branch holds everyone once for each case: the first spouse electing,
+    # the second and no election.
     nothing = [0] * 6
     expected = {
-        # The second-listed spouse elects in the last case, and the first has
+        # The second-listed spouse elects in the second case, and the first has
         # nothing to give up. A case proposes a receipt only to the elector's
         # spouse, so the uncovered couple's child gets none.
-        relinquished: nothing + nothing + [0, 0, 0, 0, 1_260, 0],
-        conditional_receipt: nothing + nothing + [0, 0, 0, 1_260, 0, 0],
+        relinquished: nothing + [0, 0, 0, 0, 1_260, 0] + nothing,
+        conditional_receipt: nothing + [0, 0, 0, 1_260, 0, 0] + nothing,
     }
     seen = []
     set_input = type(simulation).set_input
@@ -677,8 +677,8 @@ def test_cps_off_election_counterfactual_keeps_the_childs_tax(monkeypatch):
             self.branch_name == "marriage_allowance_cases"
             and variable_name == "income_tax_before_winter_fuel_payment_charge"
         ):
-            # The second spouse elects in the last of the three copies.
-            _, _, second_elects = value.reshape(3, -1)
+            # The second spouse elects in the second of the three copies.
+            _, second_elects, _ = value.reshape(3, -1)
             receiving_tax.append(second_elects[2])
         return value
 
