@@ -1,5 +1,5 @@
 from policyengine_uk.model_api import *
-from policyengine_uk.utils.benefit_cap import benefit_cap_exempts_carers
+from policyengine_uk.utils.benefit_cap import benefit_cap_exempts_carers, guardian_share
 from policyengine_uk.utils.benefit_unit import award_of_couple
 from policyengine_uk.variables.gov.dwp._legacy_award_payee import (
     is_payee_of_couple_award,
@@ -161,12 +161,7 @@ class is_housing_benefit_benefit_cap_exempt_specified_benefit(Variable):
         ) & (benunit("housing_benefit_pre_benefit_cap", period) > 0)
 
         # Reg 75F(1)(i), NI reg 73F(1)(ha): entitlement, not cash receipt.
-        guardians_allowance = parameters(
-            period
-        ).gov.dwp.benefit_cap.guardians_allowance_exempt & benunit.any(
-            (claimant_or_partner | young_person)
-            & person("is_entitled_to_guardians_allowance", period)
-        )
+        guardians_allowance = guardian_share(benunit, period, parameters, uc=False) == 1
 
         return (
             guardians_allowance

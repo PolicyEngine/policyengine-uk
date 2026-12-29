@@ -19,6 +19,7 @@ stops:
   - best_start_expected_babies
   - best_start_foods_pregnancy_paid_weeks
   - best_start_pregnancy_weeks
+  - carer_support_payment_weeks
   - coronavirus_critical_worker_extra_income
   - esa_contrib_assessed_assessment_phase_weeks
   - esa_contrib_assessed_support_group_weeks
@@ -70,6 +71,8 @@ carries:
   lasting:
     - aa_category
     - accommodation_type
+    - additional_home_country
+    - additional_home_value
     - adopter_is_foster_parent_or_close_relative
     - adp_daily_living_category
     - adp_mobility_category
@@ -451,6 +454,9 @@ carries:
     - married_couples_allowance
     - miscellaneous_consumption
     - miscellaneous_income
+    - miscellaneous_income_from_overseas_pensions
+    - miscellaneous_income_from_royalties
+    - miscellaneous_income_from_trusts
     - mortgage_capital_repayment
     - mortgage_interest_repayment
     - national_lottery_ticket_spending
