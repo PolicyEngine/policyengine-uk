@@ -52,3 +52,43 @@
     # 100 tonnes of amber plastic at £505: 50,500.
     firm_is_large_packaging_producer: [false, true]
     firm_packaging_epr_fee: [0, 50_500]
+
+# Amounts are single precision, whose steps are 12.5p just above £2 million, so
+# turnover of up to 6p over the threshold is stored as £2,000,000.00. The two
+# cases marked "known limit" pin that: the law gives a fee of 50,500 there.
+
+- name: Case 5, 2026 fee a few pence above the turnover threshold.
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [LONDON, LONDON, LONDON, LONDON, LONDON, LONDON]
+    firm_packaging_threshold_turnover: [1_999_999.99, 2_000_000, 2_000_000.01, 2_000_000.06, 2_000_000.07, 2_000_001]
+    firm_packaging_household_tonnes_plastic: [100, 100, 100, 100, 100, 100]
+  output:
+    # 100 tonnes of amber plastic at £505: 50,500. The third and fourth firms
+    # are the known limit.
+    firm_is_large_packaging_producer: [false, false, false, false, true, true]
+    firm_packaging_epr_fee: [0, 0, 0, 0, 50_500, 50_500]
+
+- name: Case 6, 2026, setting the flag gives the fee a penny above the threshold.
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [LONDON]
+    firm_packaging_threshold_turnover: [2_000_000.01]
+    firm_packaging_household_tonnes_plastic: [100]
+    firm_is_large_packaging_producer: [true]
+  output:
+    firm_packaging_epr_fee: [50_500]
+
+- name: Case 7, 2025, setting the flag gives the fee a penny above the threshold.
+  period: 2025
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [LONDON]
+    firm_packaging_threshold_turnover: [2_000_000.01]
+    firm_packaging_household_tonnes_plastic: [100]
+    firm_is_large_packaging_producer: [true]
+  output:
+    # 100 tonnes of plastic at £423: 42,300.
+    firm_packaging_epr_fee: [42_300]
