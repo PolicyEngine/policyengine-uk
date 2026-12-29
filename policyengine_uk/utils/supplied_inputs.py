@@ -638,9 +638,33 @@ EXPORTED_MODEL_VALUES = frozenset({"uc_receives_new_claimant_health_element"})
 
 def _supplied_value(population, variable_name: str, period: Period):
     """``supplied_input``, for any variable."""
-    simulation = population.simulation
     if told_not_supplied(population, variable_name, period):
         return None
+    return _supplied_in_store(population, variable_name, period)
+
+
+def supplied_rows(population, variable_name: str, period: Period) -> np.ndarray:
+    """The rows that hold an input supplied for ``period``.
+
+    ``is_supplied_input`` gives one answer for everybody, so a formula that asks
+    it runs again for the households with another answer. This answers row by
+    row, and the formula runs once."""
+    simulation = population.simulation
+    if (
+        simulation.tax_benefit_system.get_variable(variable_name).is_neutralized
+        or _supplied_in_store(population, variable_name, period) is None
+    ):
+        return np.zeros(population.count, dtype=bool)
+    missing = unrelated_rows(
+        population.get_holder(variable_name), period, simulation.branch_name
+    )
+    return np.ones(population.count, dtype=bool) if missing is None else ~missing
+
+
+def _supplied_in_store(population, variable_name: str, period: Period):
+    """The supplied value, whichever households the formula now running is
+    worked out for."""
+    simulation = population.simulation
     input_keys = getattr(simulation, "_user_input_keys", None) or ()
     holder = population.get_holder(variable_name)
     for branch_name in _visible_branch_names(simulation):
