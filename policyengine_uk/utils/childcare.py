@@ -257,13 +257,16 @@ def term_parameter_instants(year: int) -> tuple:
     return (f"{year}-04-30", f"{year}-09-01", f"{year + 1}-01-01")
 
 
-def working_parent_term_hours(person, period, parameters) -> tuple:
+def working_parent_term_hours(
+    person, period, parameters, *, family_income=True
+) -> tuple:
     """Weekly working-parent hours a child is old enough for, term by term.
 
     Zero before the child reaches the minimum age in force for the term, or
     where the law gives no hours at its age. A family that needs the critical
     worker income limit has no hours in a term that began before that limit
-    did (SI 2020/712 reg 1). School, compulsory school age, nation and other
+    did (SI 2020/712 reg 1), unless ``family_income`` is false: then only the
+    child's age decides. School, compulsory school age, nation and other
     family conditions are applied elsewhere.
     """
     born = birth_day(person, period)
@@ -273,12 +276,15 @@ def working_parent_term_hours(person, period, parameters) -> tuple:
         for threshold, compulsory in zip(school_ages.thresholds, school_ages.amounts)
         if compulsory
     )
-    needs_critical_worker_limit = person.benunit.any(
-        person("is_claimant_or_partner", period)
-        & person(
-            "extended_childcare_entitlement_critical_worker_income_exception", period
+    needs_critical_worker_limit = np.zeros(person.count, dtype=bool)
+    if family_income:
+        needs_critical_worker_limit = person.benunit.any(
+            person("is_claimant_or_partner", period)
+            & person(
+                "extended_childcare_entitlement_critical_worker_income_exception",
+                period,
+            )
         )
-    )
     hours = []
     for start, instant in zip(
         term_starts(period.start.year), term_parameter_instants(period.start.year)

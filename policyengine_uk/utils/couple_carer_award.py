@@ -5,6 +5,7 @@ from contextvars import ContextVar
 import numpy as np
 
 from policyengine_uk.utils.benefit_unit import HALF_PENNY
+from policyengine_uk.utils.childcare import working_parent_term_hours
 from policyengine_uk.utils.household_subset import household_subset
 from policyengine_uk.utils.rank_members import rank_members
 from policyengine_uk.utils.stated_heads import stated_heads
@@ -84,16 +85,26 @@ def elder_then_less_work(person, period):
         "self_employment_income", period
     )
     system = person.simulation.tax_benefit_system
-    hours = system.parameters(period).gov.dfe.extended_childcare_entitlement
+    parameters = system.parameters
+    hours = parameters(period).gov.dfe.extended_childcare_entitlement
     enough = person("minimum_wage", period) * hours.minimum_weekly_hours * 13
     # The full English qualification formula reads the carer element itself.
     # Use the child's term, school and residence conditions before election.
+    # The parents' income decides some terms of 2020-21, and it includes the
+    # carer benefit, so the child's age alone decides here.
+    terms = supplied_input(person, "extended_childcare_entitlement_term_share", period)
+    if terms is None:
+        terms = sum(
+            working_parent_term_hours(
+                person, period, parameters, family_income=False
+            )
+        )
     country = person.household("country", period)
     in_england = country == country.possible_values.ENGLAND
     qualifying_child = (
         in_england
         & (person("age", period) < 5)
-        & (person("extended_childcare_entitlement_term_share", period) > 0)
+        & (terms > 0)
         & (person("early_years_term_share_before_school", period) > 0)
         & ~person("is_looked_after_by_local_authority", period)
     ) | person("wales_childcare_offer_qualifying_child", period)
