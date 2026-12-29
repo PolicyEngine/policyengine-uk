@@ -4,7 +4,10 @@ from policyengine_uk.utils.child_benefit import (
     round_down_to_pounds,
 )
 from policyengine_uk.utils.entries_for_one_year import entered_for
+from policyengine_uk.utils.exact_amounts import ExactAmounts
+from policyengine_uk.utils.exact_parts import exact_from_parts
 from policyengine_uk.utils.household_subset import household_subset
+from policyengine_uk.utils.single_precision import whole_pence
 from policyengine_uk.utils.supplied_inputs import is_supplied_input
 from policyengine_uk.utils.income_tax import (
     ALLOWANCES,
@@ -117,8 +120,8 @@ def tax_results_entered(person, period):
 
 
 def entries_conflict(person, period, entered):
-    """Whether an entered result is another than the model's own for someone
-    in the household, or changes a choice or an allowance there.
+    """Return calculated income and whether an entry conflicts with a result,
+    choice or allowance in the household.
 
     The comparison leaves the entries out, so it would then measure another
     household's tax, which can't show a shortfall."""
@@ -127,7 +130,9 @@ def entries_conflict(person, period, entered):
         person.simulation,
         period,
         {},
-        lambda people, period: [people(name, period) for name in names],
+        lambda people, period: [
+            people(name, period) for name in (*names, "net_income")
+        ],
         recalculate=COMPARED,
     )
     conflict = np.zeros(person.count, dtype=bool)
@@ -136,7 +141,7 @@ def entries_conflict(person, period, entered):
         difference = np.abs(held.astype(np.float64) - value)
         # Allow a pound for rounding: allowances are stored in 32 bits.
         conflict |= difference > (0 if held.dtype == bool else 1)
-    return person.household.any(conflict)
+    return calculated[-1], person.household.any(conflict)
 
 
 def tax_reductions(person, period, excluded=()):
@@ -224,6 +229,46 @@ def income_charges(person, period, parameters):
     return charged
 
 
+def exact_rate_income(person, period, allowance_on_savings=False):
+    """Rebuild the taxable slice in pounds from its parts before comparing pence."""
+    amounts = ExactAmounts(
+        person, period, person.simulation.tax_benefit_system.parameters
+    )
+    gross = amounts("net_income_before_trade_loss_relief", period)
+    loss = amounts("trade_loss_relief_against_general_income", period)
+    non_savings = (
+        gross
+        - amounts("taxable_savings_interest_income", period)
+        - amounts("taxable_dividend_income", period)
+    )
+    allowances = amounts("allowances", period)
+    # Keep the allocation chosen for this tax bill. Relief and allowances
+    # set against savings or dividends did not come off the wages.
+    income = (
+        non_savings
+        - loss
+        - allowances
+        + amounts("received_allowances_savings_income", period)
+        + amounts("received_allowances_dividend_income", period)
+    )
+    if period.start.year >= 2027:
+        income -= where(
+            person("pays_scottish_income_tax", period),
+            0,
+            amounts("taxable_property_income", period),
+        )
+    elif allowance_on_savings:
+        # ITA 2007 s. 25(2) permits moving the allowances, but not net pay.
+        income = max_(
+            income,
+            min_(
+                non_savings - amounts("pension_contributions_relief", period),
+                gross - loss - allowances,
+            ),
+        )
+    return whole_pence(max_(0, income)) / 100
+
+
 def rate_position(person, period):
     """Income that the named rates can reach, the Personal Allowance, and
     income tax including the annual allowance charge."""
@@ -244,8 +289,7 @@ def rate_position(person, period):
     )
 
 
-def income_for_personal_pension_extension(person, period):
-    income, _, _ = rate_position(person, period)
+def income_for_personal_pension_extension(person, period, income):
     # ITA 2007 s. 25(2) maximises tax saved; s. 25(3A) ends the choice in 2027-28.
     if period.start.year < 2027:
         total = person("net_income", period)
@@ -259,7 +303,7 @@ def income_for_personal_pension_extension(person, period):
         )
         allowances = effective_income_tax_allowances(person, period)
         income = max_(income, min_(non_savings, total - allowances))
-    return (income,)
+    return income
 
 
 def relief_at_source_rules(person, period, parameters):
@@ -286,7 +330,14 @@ def relief_at_source_rules(person, period, parameters):
 
 
 def payment_to(
-    person, period, parameters, contributor, contributions, rate, basic_rate_limit
+    person,
+    period,
+    parameters,
+    contributor,
+    contributions,
+    rate,
+    basic_rate_limit,
+    income_before_relief,
 ):
     """The payment to each ``contributor``, at most one in a household."""
     relief = person("pension_contributions_relief", period)
@@ -295,8 +346,8 @@ def payment_to(
     # adjusted net income (ITA 2007 s. 58) and raises the rate limits of
     # someone taxed above the basic rate (s. 192(4) to (4B)), as Gift Aid does.
     at_source = where(contributor, max_(0, relief - contributions), 0)
-    income_before_relief = person("net_income", period)
     gift = person("gift_aid_grossed_up", period)
+    limit = basic_rate_limit + exact_from_parts(person, "gift_aid_grossed_up", period)
     nil = np.zeros(person.count)
     held = {name: person(name, period) for name in CHOICES}
     # What the contributor would have chosen without the relief.
@@ -341,7 +392,9 @@ def payment_to(
             }
             # Keep pre-relief income fixed even when adjusted income was
             # supplied. A partner's own supplied income stays as given.
-            inputs["net_income"] = income_before_relief
+            inputs["net_income"] = where(
+                contributor, income_before_relief, person("net_income", period)
+            )
             inputs["adjusted_net_income"] = where(
                 contributor,
                 income_before_relief - gift - net_pay - at_source - assumed_ras,
@@ -352,9 +405,21 @@ def payment_to(
                 period,
                 {name: homes.take(value) for name, value in inputs.items()},
                 output,
-                recalculate=TAX_RESULTS,
+                recalculate=(*TAX_RESULTS, "net_income_before_trade_loss_relief"),
             )
             return [homes.expand(value) for value in values]
+
+        def position(people, year, allowance_on_savings=False):
+            income, allowance, tax = rate_position(people, year)
+            if allowance_on_savings:
+                income = income_for_personal_pension_extension(people, year, income)
+            # Only redo sums close to the boundary. The test itself is strict.
+            local_limit = homes.take(limit)
+            near = np.abs(income - local_limit) <= 1
+            if near.any():
+                exact = exact_rate_income(people, year, allowance_on_savings)
+                income = where(near, exact, income)
+            return whole_pence(income) > whole_pence(local_limit), allowance, tax
 
         def raised_by_relief_at_source(net_pay, allowance_on_savings=False):
             if not at_source.any():
@@ -363,11 +428,11 @@ def payment_to(
             # A limit raised in the tax without it could bring that tax below what
             # s. 25(2) allows, and the payment would be for relief that the person
             # already has.
-            if not allowance_on_savings:
-                income, _, _ = outcomes(net_pay, rate_position)
-            else:
-                (income,) = outcomes(net_pay, income_for_personal_pension_extension)
-            return at_source * (income > basic_rate_limit + gift + HALF_PENNY)
+            extends, _, _ = outcomes(
+                net_pay,
+                lambda people, year: position(people, year, allowance_on_savings),
+            )
+            return at_source * extends
 
         raised = raised_by_relief_at_source(nil)
         elects = contributor & (held["marriage_allowance_relinquished"] > 0)
@@ -424,12 +489,10 @@ def payment_to(
             # FA 2004 s. 193A(3) assumes relief at source throughout Step 3.
             # Deduct the gross contribution from adjusted net income in both
             # cases (ITA 2007 s. 58), leaving taxable pay intact.
-            income, allowance, tax = outcomes(
-                nil, rate_position, raised, assumed_ras=contributions
+            above, allowance, tax = outcomes(
+                nil, position, raised, assumed_ras=contributions
             )
-            extends = (
-                contributor & named & (income > basic_rate_limit + gift + HALF_PENNY)
-            )
+            extends = contributor & named & above
             if extends.any():
                 _, _, tax_extended = outcomes(
                     nil,
@@ -524,15 +587,21 @@ class low_earners_pension_payment(Variable):
                 parameters(period).gov.hmrc.income_tax.adjusted_net_income_components,
             )
             may_be_paid = may_be_paid & (~supplied_zero | (income <= contributions))
+        income_before_relief = person("net_income", period)
         entered = tax_results_entered(person, period) if may_be_paid.any() else []
         if entered:
             with household_subset(
                 person.simulation, "low_earners_entered_results", may_be_paid
             ) as homes:
-                conflict = entries_conflict(
+                calculated, conflict = entries_conflict(
                     homes.simulation.populations["person"], period, entered
                 )
                 may_be_paid = may_be_paid & ~homes.expand(conflict)
+                # The pound is for validating an entry only. Price both
+                # tax bills on the same calculated income.
+                income_before_relief = where(
+                    may_be_paid, homes.expand(calculated), income_before_relief
+                )
         if not may_be_paid.any():
             return nil
         payment = nil
@@ -552,6 +621,7 @@ class low_earners_pension_payment(Variable):
                     contributions,
                     rate,
                     basic_rate_limit,
+                    income_before_relief,
                 ),
                 0,
             )

@@ -1,0 +1,55 @@
+# FA 2004 ss. 192(4) and 193A. At £37,700 taxable there is no
+# extension. The £20,000 annual allowance excess saves another £4,000.
+- name: A loss leaves exactly £50,270 before net pay
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    region: LONDON
+    age: 40
+    employment_income: 90_000.02
+    benefits_in_kind: 10_268.02
+    trading_loss: 49_998.04
+    employee_pension_contributions: 50_270
+    employer_pension_contributions: 29_730
+  output:
+    low_earners_pension_payment: 0
+
+# £51,270.04 less £1,000.03 leaves £50,270.01. The £2,000
+# extension still applies, so net pay saves at least the basic rate.
+- name: A penny above the limit after net pay
+  period: 2027
+  absolute_error_margin: 0.01
+  input:
+    region: LONDON
+    age: 40
+    employment_income: 51_270.04
+    employee_pension_contributions: 1_000.03
+    personal_pension_contributions: 2_000
+    dividend_income: 20_000.09
+  output:
+    low_earners_pension_payment: 0
+
+- name: An entered penny does not extend the limits
+  period: 2025
+  absolute_error_margin: 0.01
+  input:
+    region: LONDON
+    age: 40
+    employment_income: 50_270
+    employee_pension_contributions: 50_270
+    employer_pension_contributions: 29_730
+    net_income: 50_270.01
+  output:
+    low_earners_pension_payment: 0
+
+- name: All £600 above £12,570 saves tax despite a pound of rounding
+  period: 2025
+  absolute_error_margin: 0.01
+  input:
+    region: LONDON
+    age: 40
+    employment_income: 13_170
+    employee_pension_contributions: 600
+    net_income: 13_169
+  output:
+    low_earners_pension_payment: 0
