@@ -3,6 +3,8 @@
 - name: A sole student owner with a non-working adult son gets neither band G relief nor the energy payment
   # Ordinary relief is exhausted after the deduction. Band G would pay
   # 2350 - 2350 / 1.175 - 52 * 5.55 = 61.40 before the student exclusion.
+  # Schedule 2 gives 15% of £2,350 = £352.50. Circular 11/2026
+  # includes second adult rebate in the £100 energy payment.
   period: 2026
   absolute_error_margin: 0.01
   input:
@@ -27,8 +29,8 @@
         council_tax_band: G
         council_tax: 2350
   output:
-    council_tax_reduction: 0
-    household_energy_payment: 0
+    council_tax_reduction: 352.50
+    household_energy_payment: 100
 
 - name: A sole full-time student gets no ordinary reduction
   period: 2026
@@ -432,7 +434,7 @@
     age: 40
     in_HE: true
     is_in_full_time_education: true
-    council_tax_reduction_applicant_has_limited_capability_for_work: true
+    limited_capability_for_work_for_196_days: true
     would_claim_uc: false
     council_tax_reduction_working_age_applicable_income: 0
     region: SCOTLAND
@@ -523,3 +525,77 @@
   output:
     council_tax_reduction: 0
     ebr_council_tax_rebate: 0
+
+- name: A student couple on disability Working Tax Credit gets the disability premium
+  # SSI 2012/303 Sch 1 para 10. (£117.40 + £50.05) x 52 = £8,707.40,
+  # above £7,310.95. Only the adult's £4.30 x 52 comes off £1,760.
+  period: 2021
+  absolute_error_margin: 0.01
+  input:
+    people:
+      first:
+        age: 45
+        is_claimant_or_partner: true
+        in_HE: true
+        is_in_full_time_education: true
+        weekly_hours: 16
+        self_employment_income: 500
+        meets_wtc_disability_conditions: true
+        working_tax_credit_reported: 1
+      second:
+        age: 43
+        is_claimant_or_partner: true
+        in_HE: true
+        is_in_full_time_education: true
+      son:
+        age: 24
+        is_claimant_or_partner: false
+    benunits:
+      family:
+        members: [first, second, son]
+        would_claim_uc: false
+        would_claim_WTC: true
+        would_claim_council_tax_reduction: true
+    households:
+      home:
+        members: [first, second, son]
+        region: SCOTLAND
+        council_tax_band: D
+        council_tax: 1760
+  output:
+    council_tax_reduction: 1536.40
+
+- name: Second adults in a couple count both incomes and one family award
+  # £6,000 + £6,000 + £4,000 = £16,000, between £282 and £383
+  # per week. Schedule 2 gives 7.5% of £1,200 = £90.
+  period: 2026
+  input:
+    people:
+      owner:
+        age: 55
+        in_HE: true
+        is_in_full_time_education: true
+        council_tax_reduction_liable_person: true
+      son:
+        age: 30
+        employment_income: 6000
+        council_tax_reduction_liable_person: false
+      partner:
+        age: 29
+        employment_income: 6000
+        council_tax_reduction_liable_person: false
+    benunits:
+      student:
+        members: [owner]
+        would_claim_uc: false
+        universal_credit: 0
+      couple:
+        members: [son, partner]
+        universal_credit: 4000
+    households:
+      home:
+        members: [owner, son, partner]
+        council_tax: 1200
+        region: SCOTLAND
+  output:
+    council_tax_reduction: 90
