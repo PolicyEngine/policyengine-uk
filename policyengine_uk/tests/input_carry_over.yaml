@@ -196,6 +196,7 @@ carries:
     - firm_is_wales_higher_multiplier_excluded
     - firm_is_wales_retail_property
     - firm_legal_form
+    - firm_main_rate_first_year_allowance_share_from_1_january
     - firm_n_associated_companies
     - firm_n_properties
     - firm_northern_ireland_district
@@ -478,7 +479,6 @@ carries:
     - firm_low_paid_paybill
     - firm_low_paid_under_18_hours
     - firm_low_paid_under_18_paybill
-    - firm_main_rate_first_year_allowance_share_from_1_january
     - firm_non_banking_group_relief_claimed
     - firm_non_trading_profits
     - firm_off_payroll_deemed_payments
