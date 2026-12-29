@@ -1456,6 +1456,7 @@ class Simulation(CoreSimulation):
             ADDON_WEEKLY_BASE,
             "benunit_rent",
             "is_claimant_or_partner",
+            "is_in_full_time_education",
             *COUPLE_INPUTS,
         ):
             # An accepted array write supplies every row, even for an
@@ -2052,7 +2053,10 @@ class Simulation(CoreSimulation):
         builder.build_from_dict(self.tax_benefit_system, situation, self)
         self._join_one_year_rows(builder)
         record_split_omissions(
-            self.persons, situation, builder, extra_names=("is_claimant_or_partner",)
+            self.persons,
+            situation,
+            builder,
+            extra_names=("is_claimant_or_partner", "is_in_full_time_education"),
         )
         record_entered_fractions(self, situation, builder)
         join_couple_entries(self)
