@@ -637,6 +637,8 @@ jobs:
           path: report
           if-no-files-found: ignore
           retention-days: 30
+          # The report job run again replaces its earlier upload.
+          overwrite: true
 
       - name: Fail on a structural failure
         if: steps.compare.outputs.status != '0'

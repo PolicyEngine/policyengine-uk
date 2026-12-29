@@ -192,7 +192,11 @@ def cmd_merge(args) -> int:
         return 0 if current_law.get("status") == "skipped" else 1
     problems, parts = [], []
     for directory in args.parts:
-        result, _ = read_result(directory)
+        try:
+            result, _ = read_result(directory)
+        except ValueError as read_error:  # not JSON: a part stopped while writing
+            problems.append(f"{Path(directory).name} cannot be read: {read_error}")
+            continue
         if result is None:
             problems.append(f"{Path(directory).name} has no result")
         else:
