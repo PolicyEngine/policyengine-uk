@@ -67,7 +67,7 @@ class maintenance_loan_living_arrangement(Variable):
         in_england_system = person("maintenance_loan_in_england_system", period)
         living_with_parents_proxy &= ~(in_england_system & parents.found)
         living_with_parents_proxy |= (
-            in_higher_education
+            (in_higher_education | person("maintenance_loan_eligible", period))
             & in_england_system
             & np.logical_not(is_household_head)
             & (
