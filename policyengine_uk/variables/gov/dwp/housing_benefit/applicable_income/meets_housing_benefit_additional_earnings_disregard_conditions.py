@@ -3,6 +3,9 @@ from policyengine_uk.variables.gov.dwp.num_disabled_claimants_or_partners_for_le
     has_award_for_legacy_disability_premium,
     meets_legacy_disability_premium_condition,
 )
+from policyengine_uk.variables.gov.dwp.housing_benefit._esa_components import (
+    main_phase_weeks,
+)
 
 
 def meets_additional_earnings_disregard_conditions(
@@ -30,17 +33,60 @@ def meets_additional_earnings_disregard_conditions(
     return aged_worker | family_worker | disabled_worker
 
 
-def meets_housing_benefit_conditions(benunit, period, parameters, disabled):
-    """The work conditions with Housing Benefit's own family with a child."""
-    has_child = benunit.any(
-        benunit.members("is_child_or_young_person_for_housing_benefit", period)
+def disabled_for_work_condition(benunit, period, parameters):
+    """Who meets paragraph 17(2)(b)(iv) or (v), or 9(2)(b)(iv) and 5(1)."""
+    person = benunit.members
+    pension_age = benunit.project(
+        benunit("housing_benefit_pension_age_regulations_apply", period)
     )
-    family_with_child = (benunit("is_couple", period) & has_child) | benunit(
+    barred = benunit.project(
+        benunit("housing_benefit_claimant_has_limited_capability_for_work", period)
+    )
+    if period.start.year < 2015:
+        # The model has no rates of the disability awards before 2015.
+        disabled = person("is_disabled_for_benefits", period)
+    else:
+        disabled = meets_legacy_disability_premium_condition(
+            person, period, parameters
+        ) | (
+            pension_age
+            & has_award_for_legacy_disability_premium(person, period, parameters)
+        )
+    # Sch 3 para 13(9) rules the premium out at working age only.
+    return disabled & (pension_age | ~barred)
+
+
+def additional_disregard_weeks(benunit, period, parameters):
+    """The worker must personally qualify. Other routes last all year."""
+    person = benunit.members
+    has_child = benunit.any(
+        person("is_child_or_young_person_for_housing_benefit", period)
+    )
+    family = (benunit("is_couple", period) & has_child) | benunit(
         "is_housing_benefit_lone_parent", period
     )
-    return meets_additional_earnings_disregard_conditions(
-        benunit, period, parameters, family_with_child, disabled
+    full = meets_additional_earnings_disregard_conditions(
+        benunit,
+        period,
+        parameters,
+        family,
+        disabled_for_work_condition(benunit, period, parameters),
     )
+    if period.start.year < 2015:
+        return full * WEEKS_IN_YEAR
+    p = parameters(period).gov.dwp.housing_benefit.means_test.income_disregard
+    support, work = main_phase_weeks(benunit, period)
+    hours = person("weekly_hours", period)
+    weeks = benunit.max((hours >= p.worker_hours_lower) * (support + work))
+    working_age = ~benunit("housing_benefit_pension_age_regulations_apply", period)
+    return where(full, WEEKS_IN_YEAR, working_age * weeks)
+
+
+def additional_disregard_amount(benunit, period, parameters):
+    """Keep the full annual amount for an externally supplied qualification."""
+    p = parameters(period).gov.dwp.housing_benefit.means_test.income_disregard
+    weeks = additional_disregard_weeks(benunit, period, parameters)
+    return p.worker * where(weeks > 0, weeks, WEEKS_IN_YEAR)
 
 
 class meets_housing_benefit_additional_earnings_disregard_conditions(Variable):
@@ -56,11 +102,12 @@ class meets_housing_benefit_additional_earnings_disregard_conditions(Variable):
         "lone parent, with someone working at least 16 hours; or a disabled "
         "claimant or partner working at least 16 hours. At working age that "
         "person must meet the disability premium's own conditions (paragraph "
-        "17(2)(b)(iv) and (v)). Under the pension-age regulations the same "
+        "17(2)(b)(iv) and (v)), subject to the claimant's limited capability "
+        "exclusion. Under the pension-age regulations the same "
         "awards count without the premium's age limit (paragraphs 9(2)(b)(iv) "
-        "and 5(1)). Membership of the "
-        "work-related activity group and the support component are not "
-        "modelled. Nor is the Working Tax Credit 30 hour element route "
+        "and 5(1)). Working-age claimants and "
+        "partners also qualify for their own weeks in either ESA group. "
+        "The model omits the Working Tax Credit 30 hour element route "
         "(paragraph 17(2)(a) and 9(2)(a)); beyond the routes above it covers "
         "only a couple whose 30-hour worker is under 25 and whose partner is "
         "aged at least 60 and works 16 hours, and a disability that meets the "
@@ -82,23 +129,4 @@ class meets_housing_benefit_additional_earnings_disregard_conditions(Variable):
     )
 
     def formula(benunit, period, parameters):
-        # The model has no rates of the disability awards before 2015.
-        return meets_housing_benefit_conditions(
-            benunit,
-            period,
-            parameters,
-            benunit.members("is_disabled_for_benefits", period),
-        )
-
-    def formula_2015(benunit, period, parameters):
-        person = benunit.members
-        pension_age_regulations = benunit.project(
-            benunit("housing_benefit_pension_age_regulations_apply", period)
-        )
-        disabled = meets_legacy_disability_premium_condition(
-            person, period, parameters
-        ) | (
-            pension_age_regulations
-            & has_award_for_legacy_disability_premium(person, period, parameters)
-        )
-        return meets_housing_benefit_conditions(benunit, period, parameters, disabled)
+        return additional_disregard_weeks(benunit, period, parameters) > 0
