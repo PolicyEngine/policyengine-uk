@@ -269,12 +269,12 @@
     housing_benefit_benefit_cap_reduction: 247
     benefit_cap_reduction: 247
 
-# The rate's couple: is_couple (relation_type, which can be entered), unless,
-# for Universal Credit, the entered claimants of the award are other members
-# (is_uc_benefit_cap_single_claimant_rate). Housing Benefit reads its own
-# claimant and partner (is_housing_benefit_benefit_cap_single_claimant_rate).
+# The rate's couple: for Universal Credit the claimants of the award, as in its
+# standard allowance (is_uc_benefit_cap_single_claimant_rate). Housing Benefit
+# reads its own claimant and partner
+# (is_housing_benefit_benefit_cap_single_claimant_rate).
 
-- name: On Housing Benefit alone, a couple entered as such has the couple limit though the model would presume the younger member a child
+- name: On Housing Benefit alone, a couple entered as such has the couple limit though the younger member is 22 years younger
   period: 2025
   input:
     people:
@@ -294,7 +294,9 @@
         members: [claimant, partner]
         region: NORTH_EAST
   output:
-    is_claimant_or_partner: [true, false]
+    # Entered as a couple, both are partners, whatever their ages (WRA 2012 s.
+    # 39; HB Regs 2006 reg 2(1)).
+    is_claimant_or_partner: [true, true]
     is_couple: true
     # A couple outside London: 22,020 (HB Regs 2006 reg 75CA(2)), as
     # relation_type gives (is_single_person).

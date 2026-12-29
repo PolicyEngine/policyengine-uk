@@ -18,7 +18,13 @@ class has_other_council_tax_discount_disregard(Variable):
         "in England still follows council_tax_liability_disregard_category. "
         "It stays "
         "false until a user or dataset sets it, once the category's full "
-        "conditions are verified. It doesn't change who is liable."
+        "conditions are verified. It doesn't change who is liable. It also "
+        "means that no non-dependant deduction is made for the person from "
+        "another resident's Council Tax Reduction, except in Westminster's "
+        "working-age scheme. For that rule, set it too for an apprentice, "
+        "student nurse, youth trainee, recent school leaver, care leaver or "
+        "student's partner who is disregarded: the other inputs hold them "
+        "together with students, whom the rule leaves out."
     )
     definition_period = YEAR
     default_value = False
@@ -28,4 +34,5 @@ class has_other_council_tax_discount_disregard(Variable):
         "https://www.legislation.gov.uk/uksi/1992/552",
         "https://www.legislation.gov.uk/uksi/1992/1409",
         "https://www.legislation.gov.uk/wsi/2026/8/made",
+        "https://www.legislation.gov.uk/uksi/2012/2885/schedule/1/paragraph/8",
     )

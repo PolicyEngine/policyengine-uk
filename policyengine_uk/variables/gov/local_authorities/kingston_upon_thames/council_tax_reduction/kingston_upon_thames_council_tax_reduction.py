@@ -35,6 +35,7 @@ class kingston_upon_thames_council_tax_reduction(Variable):
         return legacy_council_tax_reduction(
             benunit,
             period,
+            parameters,
             ctr,
             working_age,
             "kingston_upon_thames_council_tax_reduction_non_dep_deductions",

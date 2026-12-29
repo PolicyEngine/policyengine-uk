@@ -320,8 +320,8 @@ MARRIED_ONE_EARNER = {
     },
     "households": {"household": {"members": ["earner", "partner"]}},
 }
-# Gates a structural reform built from parameters during Simulation.__init__
-# (sampled at the default input period, so the change must cover 2025).
+# Switches on a structural reform that Simulation.__init__ builds from the
+# parameters, in the years the change covers.
 REMOVE_MA_INCOME_CONDITION = {
     "gov.contrib.cps.marriage_tax_reforms.expanded_ma.remove_income_condition": {
         "2025-01-01.2030-12-31": True

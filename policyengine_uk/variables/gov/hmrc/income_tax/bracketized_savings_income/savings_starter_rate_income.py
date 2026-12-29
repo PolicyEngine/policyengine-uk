@@ -1,5 +1,5 @@
 from policyengine_uk.model_api import *
-from policyengine_uk.utils.income_tax import income_tax_base
+from policyengine_uk.utils.income_tax import income_tax_base, starting_rate_limit
 
 
 class savings_starter_rate_income(Variable):
@@ -10,7 +10,11 @@ class savings_starter_rate_income(Variable):
         "Savings within the annual starting-rate band left after taxable "
         "non-savings income, including property income. The non-savings "
         "base already reflects allowance deductions; dividends sit above "
-        "savings and do not directly reduce the starting-rate band."
+        "savings and do not directly reduce the starting-rate band. The model "
+        "normally offsets its deduction for relief at source when computing "
+        "the band. The offset accounts for the Scottish starter rate and "
+        "excludes cases where relief may fall on taxable dividends or the "
+        "historical dividend credit applies."
     )
     definition_period = YEAR
     reference = list(
@@ -33,7 +37,8 @@ class savings_starter_rate_income(Variable):
 
     def formula(person, period, parameters):
         p = parameters(period).gov.hmrc.income_tax
-        limit = p.rates.savings_starter_rate.allowance
+        # Less what relief at source hides of the income that uses the limit.
+        limit = starting_rate_limit(person, period, p)
         phase_out_rate = p.rates.savings_starter_rate.phase_out
 
         savings_income = min_(

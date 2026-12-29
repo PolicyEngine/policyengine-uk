@@ -1,0 +1,39 @@
+description: >
+  Land and property sources that prevent a financial report alone from
+  replacing the ordinary Housing Benefit assessment. Use
+  `housing_benefit_reported_capital` for a complete assessment including
+  countable property. UK capital falls under regulations 47 and 45
+  (Northern Ireland 44 and 43), overseas capital under 48 and 46 (Northern
+  Ireland 45 and 44), working age and pension age respectively. For overseas
+  property enter the local market or surrender value, or the price a willing
+  buyer in the UK would pay if transfer is prohibited. The model does not
+  infer transfer restrictions. It shares the sources also present in
+  `sources` among all claimants and partners in the home.
+metadata:
+  label: Housing Benefit property capital sources
+  period: year
+  unit: list
+  reference:
+    - title: The Housing Benefit Regulations 2006 reg. 47
+      href: https://www.legislation.gov.uk/uksi/2006/213/regulation/47
+    - title: The Housing Benefit (Persons who have attained the qualifying age for state pension credit) Regulations 2006 reg. 45
+      href: https://www.legislation.gov.uk/uksi/2006/214/regulation/45
+    - title: The Housing Benefit Regulations (Northern Ireland) 2006 reg. 44
+      href: https://www.legislation.gov.uk/nisr/2006/405/regulation/44
+    - title: The Housing Benefit (Persons who have attained the qualifying age for state pension credit) Regulations (Northern Ireland) 2006 reg. 43
+      href: https://www.legislation.gov.uk/nisr/2006/406/regulation/43
+    - title: The Housing Benefit Regulations 2006 reg. 48
+      href: https://www.legislation.gov.uk/uksi/2006/213/regulation/48
+    - title: The Housing Benefit (Pension Age) Regulations 2006 reg. 46
+      href: https://www.legislation.gov.uk/uksi/2006/214/regulation/46
+    - title: The Housing Benefit Regulations (Northern Ireland) 2006 reg. 45
+      href: https://www.legislation.gov.uk/nisr/2006/405/regulation/45
+    - title: The Housing Benefit (Pension Age) Regulations (Northern Ireland) 2006 reg. 44
+      href: https://www.legislation.gov.uk/nisr/2006/406/regulation/44
+values:
+  2006-04-10:
+    - owned_land
+    - other_residential_property_value
+    - non_residential_property_value
+    - overseas_property_value
+    - other_property_value

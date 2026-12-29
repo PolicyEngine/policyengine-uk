@@ -79,8 +79,8 @@ def test_no_gift_leaves_the_tax_finite_in_other_years(year, tax):
         (0, 800, 3_572),
         # 37,700 + 1,000 at 20%, and the other 8,730 at 40%.
         (0.2, 1_000, 11_232),
-        # The gross gift takes the limit past the whole 47,430.
-        (0.99, 80_000, 46_955.70),
+        # ITA 2007 s. 424 brings £46,955.70 up to 99% of the gross gift.
+        (0.99, 80_000, 79_200),
         # No grossed up amount: 37,700 at 100%, and the other 9,730 at 40%.
         (1, 0, 41_592),
         # The same at 120%.
@@ -116,6 +116,30 @@ def test_a_couple_with_marriage_allowance(pay, gift, tax):
     np.testing.assert_allclose(
         simulation.calculate("income_tax", 2026), [tax, 0], atol=0.01
     )
+
+
+@pytest.mark.parametrize(
+    "rate, income",
+    [
+        # £30,000 less the grossed up gift: 800 / 0.8 = 1,000 and 800 / 0.5 = 1,600.
+        (0.2, 29_000),
+        (0.5, 28_400),
+        # 800 / 0.01 = 80,000 is more than the income, which stops at nil.
+        (0.99, 0),
+        # No grossed up amount, so nothing comes off.
+        (1, 30_000),
+        (1.2, 30_000),
+    ],
+)
+def test_a_gift_in_tax_credit_income_at_each_basic_rate(rate, income):
+    people = {
+        "donor": {"employment_income": 30_000, "gift_aid": 800},
+        "other": {"employment_income": 30_000},
+    }
+    simulation = simulate(people, 2024, rate)
+    with np.errstate(divide="raise", invalid="raise"):
+        result = simulation.calculate("tax_credits_current_year_income", 2024)
+    np.testing.assert_allclose(result, [income, 30_000], atol=0.01)
 
 
 def test_a_rate_below_100_percent_divides_as_before():

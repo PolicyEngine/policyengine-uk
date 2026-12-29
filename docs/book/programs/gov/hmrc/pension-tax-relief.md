@@ -50,6 +50,64 @@ Statutory Maternity Pay were added to relevant earnings by
 20 October 2026, applied the same relief-at-source-only rule to the pension
 uplift in adjusted total income.
 
+A net pay arrangement gives little or no relief to someone with little or no
+tax to save. From 2024-25 HMRC pays them the difference from relief at source
+(`low_earners_pension_payment`;
+[Finance Act 2004 s. 193A](https://www.legislation.gov.uk/ukpga/2004/12/section/193A)):
+on wages of £12,000 and £600 paid in, £600 × 20% = £120. In England in
+2025-26, wages of £13,000 instead save £86 of tax, leaving £34 to pay.
+The model assumes full take-up in the contribution year. HMRC pays later.
+The payment leaves taxable income, National Insurance and means tests unchanged.
+
+The comparison uses the larger tax saving with and without married couple's
+allowance and community investment tax relief. Include the latter in
+`other_tax_credits` and identify its share in `community_investment_tax_relief`.
+Without those two, other reductions such as the Marriage Allowance are set
+against the tax that they had covered.
+Both calculations include the claimant's or partner's Child Benefit charge,
+the winter fuel payment charge and the annual allowance charge. The pension
+excess stays fixed but its tax rate can change. Step 3 includes the saving
+on that charge when section 192(4) increases the rate limits. The model
+applies this step to England and Northern Ireland only.
+Both sides of Step 3 use the Personal Allowance after deducting the gross
+contribution from adjusted net income as if relief were given at source
+([ITA 2007 s. 58](https://www.legislation.gov.uk/ukpga/2007/3/section/58)).
+
+When a contributor also pays into a personal pension, the test for raising
+their rate limits allows the Personal Allowance to cover interest or
+dividends first where that saves more tax. The model uses that in the tax
+with net pay relief, and to decide whether they could have elected for the
+Marriage Allowance without the relief, but not in the tax without it. From
+2027-28, wages take priority
+([ITA 2007 s. 25](https://www.legislation.gov.uk/ukpga/2007/3/section/25)).
+Step 3 does not model that earlier choice for the hypothetical contribution.
+
+If you override an income or tax total for anyone, enter it for everyone
+for that year. Missing entries read as zero. For adjusted net income, net
+income before or after trade loss relief, non-savings income after allowances,
+earned taxable income, earned income tax and income tax before charges,
+a supplied zero prevents a payment when any income remains after net pay
+contributions. A calculated zero does not trigger this restriction.
+The payment calculation recomputes tax and the allocation of allowances
+with and without net pay relief. For example, entering the actual tax
+before charges leaves that bill in place for the household, while the
+comparison works out how much tax the contribution saved.
+If an entered income total or tax result differs from the model's own by
+more than a pound, or changes a couple's Marriage Allowance election or a
+landlord's property allowance, nothing is paid in that household. Enter net
+income and taxable employment income before the contributions, and adjusted
+net income after them.
+For someone who isn't entitled to a Personal Allowance, enter
+`personal_allowance` as 0. If their contributions leave no tax to pay, their
+tax alone can't show it.
+
+The original section 193A limited eligibility to income at or below the
+Personal Allowance and treated the payment as earnings.
+[SI 2026/671](https://www.legislation.gov.uk/uksi/2026/671/made) replaced
+that rule on 14 July 2026 without specifying which tax years it covers.
+The model follows [HMRC guidance](https://www.gov.uk/government/publications/low-earners-pension-payment/low-earners-pension-payment-what-you-need-to-know)
+and applies the untaxed payment from 2024-25.
+
 The annual allowance does not limit the relief. `pension_annual_allowance`
 is the standard annual allowance (£60,000 from 6 April 2023). From 2016-17 it
 is tapered only when both the statutory adjusted income
@@ -211,6 +269,31 @@ income tax in the model in 2025-26, against £2,000 of relief at source in law
 £2,000 plus £2,500 less tax on dividends moved from the 33.75% upper rate to
 the 8.75% ordinary rate). With £12,000 of earnings and £40,000 of dividends,
 the same contribution saves £1,308 in the model, below the £2,000 in law.
+
+Relief at source leaves the statutory starting rate limit for savings
+unchanged. To offset its deduction, the model normally lowers the £5,000 limit
+([Income Tax Act 2007 s. 12](https://www.legislation.gov.uk/ukpga/2007/3/section/12))
+by as much of the contribution as it takes off income above their allowance.
+A single saver in London with £17,570 of wages and £6,000 of interest who pays
+£5,000 gross into a personal pension saves £1,000 in 2026-27.
+
+In Scotland from 2018-19, deducting a contribution from the starter band
+saves 19% while the provider claims 20%. The model offsets the missing
+relief against tax on interest where possible. For the same saver in Scotland
+in 2026-27, £3,967 of the contribution saves only 19%. The £39.67 shortfall
+divided by 20% leaves £198.35 of the starting band available. The model
+charges 20% on £4,801.65 of interest, giving £960.33 after relief.
+
+Until the model includes the 2015-16 dividend credit, it keeps the previous
+starting band for savers with dividends that year. From 2016-17 it keeps
+that band if dividends exceed the dividend allowance and taxable non-savings
+income plus taxed interest cannot cover the contribution and any Scottish
+adjustment. Relief can then fall on dividends at a lower rate. This can
+cause a sharp drop in modelled tax. With £17,570 of wages, £6,000 of
+interest and £6,000 of dividends in London in 2026-27, increasing a gross
+contribution from £10,000 to £10,001 cuts tax from £591.25 to £53.64,
+a £537.61 fall instead of the 20p of extra provider relief.
+
 Otherwise this matches HMRC's published
 statistics on the *fiscal cost of pension tax relief*, which also report the
 total across both mechanisms.

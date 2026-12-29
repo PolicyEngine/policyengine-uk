@@ -1,0 +1,11 @@
+description: Share of a claimant's weekly pension above the disregard that comes off contributory Employment and Support Allowance.
+metadata:
+  label: Contributory ESA pension reduction rate
+  unit: /1
+  period: year
+  economy: false
+  reference:
+    - title: Employment and Support Allowance Regulations 2013 (SI 2013/379) reg. 67
+      href: https://www.legislation.gov.uk/uksi/2013/379/regulation/67
+values:
+  2013-04-29: 0.5

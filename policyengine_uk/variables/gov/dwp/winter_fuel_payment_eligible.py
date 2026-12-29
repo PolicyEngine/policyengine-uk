@@ -26,7 +26,11 @@ class winter_fuel_payment_eligible(Variable):
         "(winter_fuel_payment_charge); entitlement, and so the shared "
         "amounts, are unaffected by it. The deprecated household income test "
         "in gov.dwp.winter_fuel_payment.eligibility.taxable_income_test "
-        "applies only in a reform that requires a relevant benefit."
+        "applies only in a reform that requires a relevant benefit. In "
+        "2022-23 and 2023-24 the model assumes age-qualified residents "
+        "qualify, subject to the couple rule. If a long hospital stay, "
+        "prison or a care home prevents payment, enter false for that "
+        "person and true for each eligible person."
     )
     definition_period = YEAR
     reference = (

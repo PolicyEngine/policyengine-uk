@@ -1,7 +1,9 @@
 description: >-
-  The High Income Child Benefit Charge goes by the combined adjusted net income of everyone in
-  the benefit unit (a single adult or a couple, with their dependent children) instead of the
-  higher earner's own. The income of other benefit units in the same home does not count.
+  The High Income Child Benefit Charge goes by the combined adjusted net income of the claimant
+  and partner, or, where they are not entered, everyone in the benefit unit who isn't a
+  dependent child, instead of the higher earner's own. A child or young person the family can
+  claim Child Benefit for, such as a pupil of 18, does not count unless entered as the claimant
+  or partner. The income of other benefit units in the same home does not count.
 values:
   2000-01-01: false
 metadata:

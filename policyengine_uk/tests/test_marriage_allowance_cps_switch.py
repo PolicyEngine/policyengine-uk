@@ -1,8 +1,9 @@
 """The CPS expanded Marriage Allowance switches on from its own parameters only.
 
-``create_marriage_tax_reform`` adds the CPS expanded Marriage Allowance
-(``gov.contrib.cps.marriage_tax_reforms.expanded_ma``) to a simulation whose
-parameters switch it on. It used to switch on whenever the CPS rate differed
+``create_period_aware_marriage_tax_reform`` adds the CPS expanded Marriage
+Allowance (``gov.contrib.cps.marriage_tax_reforms.expanded_ma``) to a
+simulation whose parameters switch it on at any date, and applies it in the
+years they do. It used to switch on whenever the CPS rate differed
 from the statutory Marriage Allowance rate
 (``gov.hmrc.income_tax.allowances.marriage_allowance.max``), so changing the
 statutory rate ran the reform (#2551). A statutory rate of 0 then kept a 10%
@@ -51,15 +52,15 @@ from policyengine_uk import Simulation
 from policyengine_uk.reforms.cps.marriage_tax_reforms import (
     create_expanded_ma_reform,
     create_marriage_neutral_income_tax_reform,
-    create_marriage_tax_reform,
+    create_period_aware_marriage_tax_reform,
     expanded_ma_reform,
 )
 from policyengine_uk.utils.scenario import Scenario
 
 pytestmark = pytest.mark.usefixtures("cloned_uk_tax_benefit_system")
 
-# The 2025-26 tax year. The switch reads the parameters at the simulation's
-# default input period, 2025, so every change below covers it.
+# The 2025-26 tax year. The reform applies only in the years its parameters
+# switch it on, so every change below covers this one.
 YEAR = 2025
 SPAN = "2025-01-01.2030-12-31"
 STATUTORY_RATE = "gov.hmrc.income_tax.allowances.marriage_allowance.max"
@@ -253,13 +254,14 @@ def set_value(parameters, path, value):
     parameter.update(period=periods.period("year:2000:60"), value=value)
 
 
-def switched_on(parameters, year=YEAR):
-    return create_marriage_tax_reform(parameters, periods.period(year)) is not None
+def switched_on(parameters):
+    # On if the parameters switch the reform on at any date in their history.
+    reform = create_period_aware_marriage_tax_reform(parameters, periods.period(YEAR))
+    return reform is not None
 
 
-@pytest.mark.parametrize("year", range(2016, 2036))
-def test_the_reform_is_off_at_current_law_in_every_year(parameters, year):
-    assert not switched_on(parameters, year)
+def test_the_reform_is_off_at_current_law_in_every_year(parameters):
+    assert not switched_on(parameters)
 
 
 rate = st.one_of(
@@ -581,8 +583,8 @@ def test_both_cps_reforms_switched_on_by_parameters_apply_in_order(route):
     """Switching on both CPS reforms applies the expanded allowance, then the
     marriage-neutral income tax, as passing the two reforms does.
 
-    create_marriage_tax_reform returns the two reforms as a tuple; building a
-    simulation from parameters used to call ``apply`` on that tuple and fail.
+    Building a simulation from parameters used to call ``apply`` on a tuple of
+    the two reforms and fail.
     """
     situation = couples((60_000, 4), (60_000, None), (30_000, 4))
     by_parameters = ROUTES[route](BOTH_SWITCHED_ON, situation)

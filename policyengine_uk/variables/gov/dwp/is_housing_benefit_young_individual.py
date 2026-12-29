@@ -1,4 +1,7 @@
 from policyengine_uk.model_api import *
+from policyengine_uk.variables.gov.dwp.housing_benefit_unused_bedrooms import (
+    has_spare_bedroom,
+)
 
 
 class is_housing_benefit_young_individual(Variable):
@@ -11,7 +14,8 @@ class is_housing_benefit_young_individual(Variable):
         "need overnight care. Qualifying parents and carers are also "
         "exempt from 4 December 2013 in Great Britain and 20 February 2017 "
         "in Northern Ireland. These dates also apply when the user supplies "
-        "the carer's status. The model does not apply the exceptions for "
+        "the carer's status. Use has_other_housing_benefit_shared_rate_exemption "
+        "for separately assessed exceptions. The model does not infer them for "
         "a housing association landlord, care leavers, former hostel "
         "residents, offenders under multi-agency management, and victims of "
         "domestic violence and modern slavery."
@@ -46,5 +50,6 @@ class is_housing_benefit_young_individual(Variable):
             benunit("is_housing_benefit_single_claimant", period)
             & (benunit("eldest_claimant_or_partner_age", period) < threshold)
             & ~requires_overnight_care
-            & ~carer_exempt
+            & ~(carer_exempt & has_spare_bedroom(benunit, period))
+            & ~benunit("has_other_housing_benefit_shared_rate_exemption", period)
         )

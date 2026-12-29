@@ -2,8 +2,14 @@ from policyengine_uk.model_api import *
 from policyengine_uk.utils.part_2_capital import ctr_part_2_income
 from policyengine_uk.variables.gov.local_authorities.council_tax_reduction.working_age._applicant import (
     ctr_applicant_is_uc_claimant,
+    has_trading_loss,
+)
+from policyengine_uk.variables.gov.local_authorities.council_tax_reduction.working_age._earnings import (
+    london_disregard_schemes,
+    deductible_pension_contributions,
 )
 from policyengine_uk.variables.gov.local_authorities.council_tax_reduction.config import (
+    counts_floor_in_universal_credit_income,
     is_oxford_working_age,
     is_scotland_scheme,
     uses_pre_appendix_3_oxford_ctr,
@@ -29,8 +35,9 @@ class council_tax_reduction_applicable_income(Variable):
         "Britain disregard Child Benefit, for pensioners and for working-age "
         "applicants without Universal Credit, and count statutory sick and "
         "maternity pay as earnings. We omit the other "
-        "adjustments these provisions allow (childcare charges, the £20 "
-        "earnings disregards and the rest). Spousal maintenance counts less one "
+        "adjustments these provisions allow (childcare charges in other "
+        "schemes, the £20 earnings disregards and the rest). Spousal "
+        "maintenance counts less one "
         "£15 weekly disregard where the applicant's family includes a child "
         "or young person (the statutory family-premium condition in England's "
         "default and Welsh schemes). Oxford also applies the disregard to "
@@ -54,7 +61,12 @@ class council_tax_reduction_applicable_income(Variable):
         "to its single or joint claimants. Merton, Newham and Kingston upon "
         "Thames deduct the Schedule 7 working-age earnings disregard from "
         "net earnings where paragraph 37's Universal Credit assessment "
-        "does not apply. Oxford's fallback before the "
+        "does not apply, and then relevant childcare charges from what is "
+        "left of the earnings and from tax credits. The model limits pension "
+        "deductions to each contributor’s net earnings in this calculation. "
+        "Where either adult has a trading loss the previous income calculation "
+        "still applies, without the childcare deduction. Oxford's fallback before "
+        "the "
         "modelled Appendix 3 rules and other routes through this income "
         "calculation treat it as a benefit unit award. Industrial injuries disablement "
         "benefit, severe disablement allowance and incapacity benefit count "
@@ -245,8 +257,8 @@ class council_tax_reduction_applicable_income(Variable):
             # deducted below include the tax on them (employment_benefits,
             # ni_class_1_income).
             "statutory_sick_pay",
-            "statutory_maternity_pay",
-            "statutory_paternity_pay",
+            "statutory_maternity_pay_received",
+            "statutory_paternity_pay_received",
             "ssmg",
         ]
         # Every scheme the model runs counts these three benefits. At pension
@@ -318,7 +330,12 @@ class council_tax_reduction_applicable_income(Variable):
         )
         pensioner = benunit("council_tax_reduction_pensioner", period)
         # Newham paragraph 33 and the English default scheme paragraph 33
-        # count the applicant's and partner's income.
+        # count the applicant's and partner's income. An award that ends when
+        # the minimum income floor applies again counts apart, in the
+        # suspended months (_suspended_floor).
+        award_ends = benunit(
+            "council_tax_reduction_uc_award_only_in_suspended_months", period
+        ) & (pensioner | counts_floor_in_universal_credit_income(benunit, period))
         counts_universal_credit = where(
             (country == Country.ENGLAND)
             & ~pensioner
@@ -326,7 +343,9 @@ class council_tax_reduction_applicable_income(Variable):
             ctr_applicant_is_uc_claimant(benunit, period),
             applicant_family,
         )
-        benefits += counts_universal_credit * benunit("universal_credit", period)
+        benefits += (
+            counts_universal_credit * ~award_ends * benunit("universal_credit", period)
+        )
         # This income leaves out Child Benefit in Great Britain. Only Oxford
         # counts it, for applicants with Universal Credit under Appendix 3
         # (oxford_council_tax_reduction_universal_credit_other_income).
@@ -454,8 +473,8 @@ class council_tax_reduction_applicable_income(Variable):
             0,
         )
 
-        if not bi.interactions.include_in_means_tests:
-            increased_income -= add_for_members(
+        if bi.interactions.include_in_means_tests:
+            increased_income += add_for_members(
                 benunit, period, ["basic_income"], members
             )
 
@@ -478,11 +497,43 @@ class council_tax_reduction_applicable_income(Variable):
             benunit("council_tax_reduction_working_age_earnings_disregard", period),
             benunit("council_tax_reduction_pensioner_earnings_disregard", period),
         )
+        # Merton, Newham and Kingston para 57(1)(c): the childcare charges come
+        # off "any earnings which form part of the average weekly income", net
+        # and after the disregard. Where those are less than the charges, para
+        # 57(2) lets the rest come off tax credits. They never reduce other
+        # income or the tariff income. As in the Welsh scheme, whose words are
+        # the same, the model reads the singular "credit" as covering both.
+        areas, _ = london_disregard_schemes(benunit, period, parameters)
+        london = np.logical_or.reduce(areas) & ~has_trading_loss(benunit, period)
+        pension_contributions = where(
+            london & ~universal_credit_route,
+            benunit.sum(
+                deductible_pension_contributions(person, period, parameters) * members
+            ),
+            pension_contributions,
+        )
+        childcare_charges = london * benunit(
+            "council_tax_reduction_working_age_childcare_deduction", period
+        )
+        earnings_after_disregard = max_(
+            0,
+            benunit("council_tax_reduction_working_age_earned_income", period)
+            - earnings_disregard,
+        )
+        childcare_deduction = min_(
+            childcare_charges,
+            earnings_after_disregard + max_(0, credits),
+        )
         # The national schemes also treat capital as yielding a tariff income
         # (council_tax_reduction_tariff_income); the English local schemes for
         # people under pension age add their own.
         income_under_general_rules = max_(
-            0, increased_income - tax - pension_contributions - earnings_disregard
+            0,
+            increased_income
+            - tax
+            - pension_contributions
+            - earnings_disregard
+            - childcare_deduction,
         ) + benunit("council_tax_reduction_tariff_income", period)
         # SI 2012/2885 Sch 1 para 13, WSI 2013/3029 Sch 1 para 7 and SSI
         # 2012/319 reg 24: a guarantee credit recipient's whole income is

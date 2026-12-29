@@ -1,0 +1,1036 @@
+# Maidstone 2020 weekly rates in lha_published_rates.csv.gz, paid for 52 weeks.
+- name: A single approved parent between placements has no spare bedroom
+  period: 2020
+  absolute_error_margin: 0.01
+  input: &single
+    age: 40
+    is_housing_benefit_approved_foster_parent_without_placement: true
+    housing_benefit_shares_accommodation: false
+    tenure_type: RENT_PRIVATELY
+    brma: MAIDSTONE
+    region: SOUTH_EAST
+    num_bedrooms: 1
+    housing_benefit_unused_bedrooms: 0
+  output:
+    housing_benefit_LHA_rate: 7778.68  # B, 149.59 x 52
+    housing_benefit_LHA_category: B
+    housing_benefit_LHA_allowed_bedrooms: 1
+    housing_benefit_LHA_additional_bedrooms: 0
+    is_housing_benefit_qualifying_parent_or_carer: false
+
+- name: A second bedroom qualifies the single approved parent
+  period: 2020
+  absolute_error_margin: 0.01
+  input:
+    <<: *single
+    num_bedrooms: 2
+    housing_benefit_unused_bedrooms: 1
+  output:
+    housing_benefit_LHA_rate: 9753.12  # C, 187.56 x 52
+    housing_benefit_LHA_category: C
+    housing_benefit_LHA_allowed_bedrooms: 2
+    housing_benefit_LHA_additional_bedrooms: 1
+    is_housing_benefit_qualifying_parent_or_carer: true
+
+- name: A claimant under 35 without a spare bedroom gets the shared rate
+  period: 2020
+  input:
+    <<: *single
+    age: 30
+  output:
+    is_housing_benefit_young_individual: true
+    housing_benefit_LHA_category: A
+
+- name: A claimant under 35 with a spare bedroom keeps the exemption
+  period: 2020
+  input:
+    <<: *single
+    age: 30
+    num_bedrooms: 2
+    housing_benefit_unused_bedrooms: 1
+  output:
+    is_housing_benefit_young_individual: false
+    housing_benefit_LHA_category: C
+
+- name: Northern Ireland also requires a spare bedroom for both effects
+  period: 2020
+  input:
+    <<: *single
+    age: 30
+    region: NORTHERN_IRELAND
+    brma: BELFAST
+  output:
+    is_housing_benefit_young_individual: true
+    housing_benefit_LHA_additional_bedrooms: 0
+
+- name: A spare bedroom in Northern Ireland keeps both effects
+  period: 2020
+  input:
+    <<: *single
+    age: 30
+    region: NORTHERN_IRELAND
+    brma: BELFAST
+    num_bedrooms: 2
+    housing_benefit_unused_bedrooms: 1
+  output:
+    is_housing_benefit_young_individual: false
+    housing_benefit_LHA_additional_bedrooms: 1
+
+- name: A placement alone cannot qualify a one-bedroom home
+  period: 2020
+  input: &placement
+    people:
+      carer:
+        age: 40
+        is_household_head: true
+      child:
+        age: 5
+        is_looked_after_by_local_authority: true
+    benunits:
+      family:
+        members: [carer, child]
+    households:
+      home:
+        members: [carer, child]
+        num_bedrooms: 1
+        housing_benefit_unused_bedrooms: 0
+  output:
+    is_housing_benefit_qualifying_parent_or_carer: false
+    housing_benefit_LHA_allowed_bedrooms: 1
+
+- name: The placed child's own bedroom can qualify the carer
+  period: 2020
+  input:
+    <<: *placement
+    households:
+      home:
+        members: [carer, child]
+        num_bedrooms: 2
+        housing_benefit_unused_bedrooms: 1
+  output:
+    is_housing_benefit_qualifying_parent_or_carer: true
+    housing_benefit_LHA_allowed_bedrooms: 2
+
+- name: A couple who share one of two bedrooms have a spare one
+  period: 2020
+  input: &couple
+    people:
+      claimant:
+        age: 40
+        is_household_head: true
+      partner:
+        age: 41
+        is_housing_benefit_approved_foster_parent_without_placement: true
+    benunits:
+      family:
+        members: [claimant, partner]
+    households:
+      home:
+        members: [claimant, partner]
+        num_bedrooms: 2
+        housing_benefit_unused_bedrooms: 1
+  output:
+    is_housing_benefit_qualifying_parent_or_carer: true
+    housing_benefit_LHA_allowed_bedrooms: 2
+
+- name: A couple in a one-bedroom home have no spare bedroom
+  period: 2020
+  input:
+    <<: *couple
+    households:
+      home:
+        members: [claimant, partner]
+        num_bedrooms: 1
+        housing_benefit_unused_bedrooms: 0
+  output:
+    is_housing_benefit_qualifying_parent_or_carer: false
+    housing_benefit_LHA_allowed_bedrooms: 1
+
+- name: A couple with a placed child in a two-bedroom home keep the carer's bedroom
+  period: 2020
+  input:
+    people:
+      claimant: {age: 40, is_household_head: true}
+      partner: {age: 41}
+      child: {age: 5, is_looked_after_by_local_authority: true}
+    benunits:
+      family: {members: [claimant, partner, child]}
+    households:
+      home: {members: [claimant, partner, child], num_bedrooms: 2, housing_benefit_unused_bedrooms: 1}
+  output:
+    is_housing_benefit_qualifying_parent_or_carer: true
+    housing_benefit_LHA_allowed_bedrooms: 2
+
+- name: Two sons under 10 share a room, so a third bedroom is spare
+  period: 2020
+  input: &sons
+    people: &sons_people
+      parent: {age: 40, is_household_head: true, is_housing_benefit_approved_foster_parent_without_placement: true}
+      older: {age: 9, is_male: true}
+      younger: {age: 7, is_male: true}
+    benunits:
+      family: {members: [parent, older, younger]}
+    households:
+      home: {members: [parent, older, younger], num_bedrooms: 3, housing_benefit_unused_bedrooms: 1}
+  output:
+    is_housing_benefit_qualifying_parent_or_carer: true
+    housing_benefit_LHA_allowed_bedrooms: 3
+
+- name: The same family with two bedrooms has none to spare
+  period: 2020
+  input:
+    <<: *sons
+    households:
+      home: {members: [parent, older, younger], num_bedrooms: 2, housing_benefit_unused_bedrooms: 0}
+  output:
+    is_housing_benefit_qualifying_parent_or_carer: false
+    housing_benefit_LHA_allowed_bedrooms: 2
+
+- name: A son and a daughter who are 10 or over use a bedroom each
+  period: 2020
+  input:
+    <<: *sons
+    households:
+      home: {members: [parent, older, younger], num_bedrooms: 3, housing_benefit_unused_bedrooms: 0}
+    people:
+      <<: *sons_people
+      older: {age: 12, is_male: true}
+      younger: {age: 10, is_male: false}
+  output:
+    is_housing_benefit_qualifying_parent_or_carer: false
+    housing_benefit_LHA_allowed_bedrooms: 3
+
+- name: A joint tenant's bedroom is not spare
+  period: 2020
+  input: &tenants
+    people:
+      carer: {age: 40, is_household_head: true, is_housing_benefit_approved_foster_parent_without_placement: true}
+      tenant: {age: 42}
+    benunits:
+      family: {members: [carer]}
+      joint: {members: [tenant], liable_for_share_of_household_rent: true}
+    households:
+      home: {members: [carer, tenant], num_bedrooms: 2, housing_benefit_unused_bedrooms: 0}
+  output:
+    is_housing_benefit_qualifying_parent_or_carer: [false, false]
+
+- name: Two joint tenants with three bedrooms have a spare one
+  period: 2020
+  input:
+    <<: *tenants
+    households:
+      home: {members: [carer, tenant], num_bedrooms: 3, housing_benefit_unused_bedrooms: 1}
+  output:
+    is_housing_benefit_qualifying_parent_or_carer: [true, false]
+
+- name: Without a count both families retain qualification
+  period: 2020
+  input:
+    people:
+      renter:
+        age: 60
+        is_household_head: true
+        is_housing_benefit_approved_foster_parent_without_placement: true
+      daughter:
+        age: 32
+      child:
+        age: 5
+        is_looked_after_by_local_authority: true
+    benunits:
+      renter_family:
+        members: [renter]
+      daughter_family:
+        members: [daughter, child]
+    households:
+      home:
+        members: [renter, daughter, child]
+        num_bedrooms: 3
+  output:
+    is_housing_benefit_qualifying_parent_or_carer: [true, true]
+
+- name: Unreported bedrooms preserve the existing foster room and exemption
+  period: 2020
+  input:
+    age: 30
+    is_housing_benefit_approved_foster_parent_without_placement: true
+  output:
+    is_housing_benefit_qualifying_parent_or_carer: true
+    is_housing_benefit_young_individual: false
+    housing_benefit_LHA_additional_bedrooms: 1
+
+# Maidstone 2024 category B, £172.60 x 52.
+- name: A placed child cannot give a non-qualifying parent an overnight room
+  period: 2024
+  absolute_error_margin: 0.01
+  input:
+    people:
+      parent:
+        age: 40
+        is_household_head: true
+        housing_benefit_reported: 1
+      child:
+        age: 5
+        is_looked_after_by_local_authority: true
+        dla_sc_middle_plus: true
+        has_non_resident_overnight_carer: true
+    benunits:
+      family: {members: [parent, child], claims_universal_credit: false}
+    households:
+      home:
+        members: [parent, child]
+        rent: 21000
+        tenure_type: RENT_PRIVATELY
+        brma: MAIDSTONE
+        region: SOUTH_EAST
+        num_bedrooms: 1
+        housing_benefit_unused_bedrooms: 0
+  output:
+    meets_lha_overnight_care_condition: [false, true]
+    housing_benefit_LHA_additional_bedrooms: 0
+    housing_benefit: 8975.20
+
+- name: A separate domestic violence exemption survives loss of the foster room
+  period: 2024
+  absolute_error_margin: 0.01
+  input:
+    <<: *single
+    age: 30
+    housing_benefit_reported: 1
+    claims_universal_credit: false
+    rent: 21000
+    has_other_housing_benefit_shared_rate_exemption: true
+  output:
+    is_housing_benefit_qualifying_parent_or_carer: false
+    is_housing_benefit_young_individual: false
+    housing_benefit: 8975.20
+
+# Maidstone categories D and E, £276.16 and £356.71 x 52.
+- name: Two older sons can share even without an unused bedroom count
+  period: 2024
+  absolute_error_margin: 0.01
+  input: &older_sons
+    people:
+      parent:
+        age: 40
+        is_household_head: true
+        housing_benefit_reported: 1
+        is_housing_benefit_approved_foster_parent_without_placement: true
+      elder: {age: 17, is_male: true, current_education: UPPER_SECONDARY}
+      younger: {age: 16, is_male: true, current_education: UPPER_SECONDARY}
+    benunits:
+      family: {members: [parent, elder, younger], claims_universal_credit: false}
+    households:
+      home: &three_rooms
+        rent: 21000
+        tenure_type: RENT_PRIVATELY
+        brma: MAIDSTONE
+        region: SOUTH_EAST
+        members: [parent, elder, younger]
+        num_bedrooms: 3
+  output:
+    housing_benefit: 18548.92
+
+- name: Two older sons sharing leave a bedroom for fostering
+  period: 2024
+  absolute_error_margin: 0.01
+  input:
+    <<: *older_sons
+    households:
+      home:
+        <<: *three_rooms
+        housing_benefit_unused_bedrooms: 1
+  output:
+    housing_benefit: 18548.92
+
+- name: Zero unused bedrooms prevents qualification even with two bedrooms
+  period: 2024
+  input:
+    <<: *single
+    num_bedrooms: 2
+    housing_benefit_unused_bedrooms: 0
+  output:
+    is_housing_benefit_qualifying_parent_or_carer: false
+
+# Lothian 2024 category C, £223.23 x 52, less 65% x (£13,718.90 - £4,706).
+- name: With earnings above the applicable amount a count of zero leaves HB and both Scottish pregnancy payments
+  period: 2024
+  absolute_error_margin: 0.01
+  input: &lothian
+    <<: *single
+    age: 30
+    housing_benefit_reported: 1
+    claims_universal_credit: false
+    rent: 21000
+    region: SCOTLAND
+    brma: LOTHIAN
+    employment_income: 14500
+    best_start_pregnancy_weeks: 26
+    best_start_foods_pregnancy_paid_weeks: 20
+  output:
+    # Main and now £5,749.58. By law the shared rate gives nothing.
+    housing_benefit: 5749.58
+    best_start_grant: 754.65
+    best_start_foods: 106  # £5.30 x 20
+
+- name: A spare room preserves HB and both pregnancy payments in Lothian
+  period: 2024
+  absolute_error_margin: 0.01
+  input:
+    <<: *lothian
+    num_bedrooms: 2
+    housing_benefit_unused_bedrooms: 1
+  output:
+    housing_benefit: 5749.58
+    best_start_grant: 754.65
+    best_start_foods: 106
+
+- name: Older sons in Lothian retain the foster room without a count
+  period: 2023
+  input:
+    <<: *older_sons
+    households:
+      home:
+        <<: *three_rooms
+        region: SCOTLAND
+        brma: LOTHIAN
+  output:
+    housing_benefit_LHA_allowed_bedrooms: 4
+
+- name: An approved carer under 35 retains the exemption without a count
+  period: 2024
+  absolute_error_margin: 0.01
+  input: &young_carer
+    age: 31
+    is_housing_benefit_approved_foster_parent_without_placement: true
+    housing_benefit_reported: 1
+    claims_universal_credit: false
+    tenure_type: RENT_PRIVATELY
+    brma: MAIDSTONE
+    region: SOUTH_EAST
+    rent: 8500
+    num_bedrooms: 1
+  output:
+    housing_benefit: 8500
+
+- name: Zero spare rooms and no separate exemption give the shared rate
+  period: 2024
+  absolute_error_margin: 0.01
+  input:
+    <<: *young_carer
+    housing_benefit_unused_bedrooms: 0
+  output:
+    housing_benefit: 5323.24  # £102.37 x 52
+
+- name: A separate exemption with zero spare rooms covers the full rent
+  period: 2024
+  absolute_error_margin: 0.01
+  input:
+    <<: *young_carer
+    housing_benefit_unused_bedrooms: 0
+    has_other_housing_benefit_shared_rate_exemption: true
+  output:
+    housing_benefit: 8500
+
+- name: A qualification supplied elsewhere cannot remove a placed child’s overnight room
+  period: 2024
+  absolute_error_margin: 0.01
+  input:
+    people:
+      first: {age: 31, is_household_head: true}
+      second: {age: 40, is_household_head: true, housing_benefit_reported: 1}
+      child:
+        age: 5
+        is_looked_after_by_local_authority: true
+        dla_sc_middle_plus: true
+        has_non_resident_overnight_carer: true
+    benunits:
+      one:
+        members: [first]
+        is_housing_benefit_qualifying_parent_or_carer: true
+      two:
+        members: [second, child]
+        claims_universal_credit: false
+    households:
+      flat:
+        members: [first]
+        housing_benefit_unused_bedrooms: 0
+      house:
+        members: [second, child]
+        num_bedrooms: 3
+        rent: 21000
+        tenure_type: RENT_PRIVATELY
+        brma: MAIDSTONE
+        region: SOUTH_EAST
+  output:
+    is_housing_benefit_young_individual: [true, false]
+    housing_benefit_LHA_additional_bedrooms: [0, 1]
+    housing_benefit: [0, 10830.04]  # Second family retains £208.27 x 52.
+
+# A count of zero takes the extra bedroom away only where the model pays the
+# whole rent limit. It leaves main's result once income or a non-dependant
+# reduces the award, and in specified or temporary accommodation.
+# Maidstone 2024: B £8,975.20, C £10,830.04, D £14,360.32.
+# Each comment gives main, a count of zero now, and the law.
+- name: Income at the applicable amount takes the extra bedroom away
+  period: 2024
+  absolute_error_margin: 0.01
+  input: &pension
+    age: 40
+    is_housing_benefit_approved_foster_parent_without_placement: true
+    housing_benefit_reported: 1
+    claims_universal_credit: false
+    private_pension_income: 4706  # £90.50 x 52
+    housing_benefit_shares_accommodation: false
+    tenure_type: RENT_PRIVATELY
+    brma: MAIDSTONE
+    region: SOUTH_EAST
+    rent: 21000
+    num_bedrooms: 1
+    housing_benefit_unused_bedrooms: 0
+  output:
+    # Main £10,830.04, now £8,975.20, law £8,975.20.
+    housing_benefit: 8975.20
+
+- name: Income a penny above the applicable amount keeps main's award
+  period: 2024
+  absolute_error_margin: 0.005
+  input:
+    <<: *pension
+    private_pension_income: 4706.01
+  output:
+    # Main and now £10,830.03, law £8,975.19.
+    housing_benefit: 10830.03
+
+- name: A carer without a missing amount and with income above the applicable amount keeps main's award
+  period: 2024
+  absolute_error_margin: 0.01
+  input:
+    <<: *pension
+    private_pension_income: 0
+    employment_income: 14500
+  output:
+    # Main and now £10,830.04 - 65% x (£13,699.60 - £4,706) = £4,984.20, law
+    # £8,975.20 - £5,845.84 = £3,129.36.
+    housing_benefit: 4984.20
+
+- name: A deduction for a son on assessment-phase ESA keeps main's award
+  period: 2020
+  absolute_error_margin: 0.01
+  input: &son_at_home
+    people:
+      carer: &son_at_home_carer
+        age: 45
+        is_household_head: true
+        housing_benefit_reported: 1
+        is_housing_benefit_approved_foster_parent_without_placement: true
+      son: &son_at_home_son
+        age: 22
+        is_household_head: false
+        current_education: NOT_IN_EDUCATION
+        esa_income_reported: 3062.80  # £58.90 x 52
+    benunits:
+      family: {members: [carer], claims_universal_credit: false}
+      sons_family: {members: [son], claims_universal_credit: false}
+    households:
+      home:
+        members: [carer, son]
+        rent: 21000
+        tenure_type: RENT_PRIVATELY
+        brma: BELFAST
+        region: NORTHERN_IRELAND
+        num_bedrooms: 2
+        housing_benefit_unused_bedrooms: 0
+  output:
+    # The law makes no deduction for someone under 25 on income-related ESA
+    # without a component (NI reg 72(8)(a)). The model takes £15.85 a week.
+    # Main and now £120.91 x 52 - £824.20 = £5,463.12, law £106.48 x 52 =
+    # £5,536.96. Without the bedroom it would be £4,712.76.
+    housing_benefit_non_dep_deductions: [824.20, 0]
+    housing_benefit: [5463.12, 0]
+
+- name: A son who is a full-time student brings no deduction, so the extra bedroom goes
+  period: 2020
+  absolute_error_margin: 0.01
+  input:
+    <<: *son_at_home
+    people:
+      carer: *son_at_home_carer
+      son:
+        <<: *son_at_home_son
+        current_education: TERTIARY
+        esa_income_reported: 0
+  output:
+    # Main £6,287.32, now and by law £5,536.96.
+    housing_benefit_non_dep_deductions: [0, 0]
+    housing_benefit: [5536.96, 0]
+
+- name: A carer with Severe Disablement Allowance and permitted work keeps main's award
+  period: 2018
+  absolute_error_margin: 0.01
+  input: &permitted_work
+    <<: *pension
+    private_pension_income: 0
+    sda_reported: 4641
+    is_disabled_for_benefits: true
+    employment_income: 5200
+    hours_worked: 520
+  output:
+    # The law disregards the £100 a week (Sch 4 para 10A), so £127.29 x 52 =
+    # £6,619.08. Main and now £157.56 x 52 - 65% x (£8,801 - £5,545.80) =
+    # £6,077.24. Without the bedroom it would be £4,503.20.
+    housing_benefit: 6077.24
+
+- name: With the permitted-work disregard entered the extra bedroom goes
+  period: 2018
+  absolute_error_margin: 0.01
+  input:
+    <<: *permitted_work
+    housing_benefit_permitted_work_disregard: 5200
+  output:
+    # Main £8,193.12, now and by law £6,619.08.
+    housing_benefit: 6619.08
+
+- name: A foster child of 17 whom the Leaving Care Act excludes from benefits occupies the second bedroom
+  period: 2024
+  absolute_error_margin: 0.01
+  input: &leaving_care
+    people:
+      carer: &leaving_care_carer
+        age: 40
+        is_household_head: true
+        housing_benefit_reported: 1
+      young_person: &leaving_care_young_person
+        age: 17
+        current_education: UPPER_SECONDARY
+        is_looked_after_by_local_authority: true
+        is_excluded_from_benefits_under_leaving_care_act: true
+    benunits:
+      family: {members: [carer, young_person], claims_universal_credit: false}
+    households:
+      home:
+        members: [carer, young_person]
+        rent: 21000
+        tenure_type: RENT_PRIVATELY
+        brma: MAIDSTONE
+        region: SOUTH_EAST
+        num_bedrooms: 2
+        housing_benefit_unused_bedrooms: 0
+  output:
+    # Main £10,830.04, now £10,830.04, law £10,830.04: not a "young person"
+    # (reg 19(2)(c)), so a bedroom each (reg 13D(3)(b)).
+    housing_benefit: 10830.04
+
+- name: A carer of 31 with that young person keeps the second bedroom too
+  period: 2024
+  absolute_error_margin: 0.01
+  input:
+    <<: *leaving_care
+    people:
+      carer:
+        <<: *leaving_care_carer
+        age: 31
+      young_person: *leaving_care_young_person
+  output:
+    # Main £10,830.04, now £10,830.04, law £10,830.04.
+    housing_benefit: 10830.04
+
+- name: A foster child of 17 outside the Leaving Care Act gives no second bedroom with a count of zero
+  period: 2024
+  absolute_error_margin: 0.01
+  input:
+    <<: *leaving_care
+    people:
+      carer: *leaving_care_carer
+      young_person:
+        <<: *leaving_care_young_person
+        is_excluded_from_benefits_under_leaving_care_act: false
+  output:
+    # Main £10,830.04, now £8,975.20, law £8,975.20.
+    housing_benefit: 8975.20
+
+- name: A carer with an own child and income above the applicable amount keeps main's award
+  period: 2024
+  absolute_error_margin: 0.01
+  input: &own_child
+    people:
+      carer: &own_child_carer
+        age: 40
+        is_household_head: true
+        housing_benefit_reported: 1
+        is_housing_benefit_approved_foster_parent_without_placement: true
+        employment_income: 14500
+      child: &own_child_child {age: 8}
+    benunits:
+      family: {members: [carer, child], claims_universal_credit: false}
+    households:
+      home:
+        members: [carer, child]
+        rent: 21000
+        tenure_type: RENT_PRIVATELY
+        brma: MAIDSTONE
+        region: SOUTH_EAST
+        num_bedrooms: 2
+        housing_benefit_unused_bedrooms: 0
+  output:
+    # Main £9,190.48, now £9,190.48, law £8,473.71. The model leaves out the
+    # child's £83.24 a week (#2825). Without the bedroom it would give
+    # £10,830.04 - £5,169.84 = £5,660.20.
+    housing_benefit: 9190.48
+
+- name: The same carer without earnings loses the extra bedroom
+  period: 2024
+  absolute_error_margin: 0.01
+  input:
+    <<: *own_child
+    people:
+      carer:
+        <<: *own_child_carer
+        employment_income: 0
+      child: *own_child_child
+  output:
+    # Main £14,360.32, now £10,830.04, law £10,830.04.
+    housing_benefit: 10830.04
+
+- name: A carer in the ESA support group with income above the applicable amount keeps main's award
+  period: 2024
+  absolute_error_margin: 0.01
+  input: &support_group
+    age: 40
+    is_housing_benefit_approved_foster_parent_without_placement: true
+    housing_benefit_reported: 1
+    claims_universal_credit: false
+    esa_contrib_reported: 7186.40  # (£90.50 + £47.70) x 52
+    esa_includes_support_component: true
+    housing_benefit_shares_accommodation: false
+    tenure_type: RENT_PRIVATELY
+    brma: MAIDSTONE
+    region: SOUTH_EAST
+    rent: 21000
+    num_bedrooms: 1
+    housing_benefit_unused_bedrooms: 0
+  output:
+    # Main £9,217.78, now £9,217.78, law £8,975.20. The model leaves out the
+    # support component of £47.70 a week. Without the bedroom it would give
+    # £8,975.20 - 65% x £2,480.40 = £7,362.94.
+    housing_benefit: 9217.78
+
+- name: A carer in the support group at the applicable amount loses the extra bedroom
+  period: 2024
+  absolute_error_margin: 0.01
+  input:
+    <<: *support_group
+    esa_contrib_reported: 4706  # £90.50 x 52
+  output:
+    # Main £10,830.04, now £8,975.20, law £8,975.20.
+    housing_benefit: 8975.20
+
+- name: One pound a week above the applicable amount keeps main's award
+  period: 2024
+  absolute_error_margin: 0.01
+  input:
+    <<: *support_group
+    esa_contrib_reported: 4758  # £91.50 x 52
+  output:
+    # Main and now £10,830.04 - 65% x £52 = £10,796.24, law £8,975.20.
+    housing_benefit: 10796.24
+
+- name: A carer with PIP but no disability indicator and income above the applicable amount keeps main's award
+  period: 2024
+  absolute_error_margin: 0.01
+  input: &pip_mobility
+    age: 40
+    is_housing_benefit_approved_foster_parent_without_placement: true
+    housing_benefit_reported: 1
+    claims_universal_credit: false
+    employment_income: 14500
+    pip_m_category: STANDARD
+    is_disabled_for_benefits: false
+    housing_benefit_shares_accommodation: false
+    tenure_type: RENT_PRIVATELY
+    brma: MAIDSTONE
+    region: SOUTH_EAST
+    rent: 21000
+    num_bedrooms: 1
+    housing_benefit_unused_bedrooms: 0
+  output:
+    # Main £4,984.20, now £4,984.20, law £5,072.86 (see the next case). Without
+    # the bedroom it would be £3,129.36.
+    housing_benefit: 4984.20
+
+- name: With the disability indicator the same carer still keeps main's award
+  period: 2024
+  absolute_error_margin: 0.01
+  input:
+    <<: *pip_mobility
+    is_disabled_for_benefits: true
+  output:
+    # Main and now £4,984.20 plus 65% x 52 weeks of the £42.50 premium and £15
+    # more of disregarded earnings = £6,927.70. Law £5,072.86, the same on
+    # £8,975.20.
+    housing_benefit: 6927.70
+
+# Weekly rates in the cases below. Maidstone: 2016 B £123.58; 2018 B £127.29,
+# C £157.56; 2024 as above. Belfast 2024 to 2026: B £139.34, C £155.77.
+- name: A carer with Severe Disablement Allowance and income above the applicable amount keeps main's award
+  period: 2018
+  absolute_error_margin: 0.01
+  input: &severe_disablement
+    <<: *pip_mobility
+    pip_m_category: NONE
+    employment_income: 0
+    sda_reported: 4500  # paid at the maximum, £4,641 a year
+    private_pension_income: 4000
+  output:
+    # Main and now £8,193.12 - 65% x (£8,641 - £3,801.20) = £5,047.25, law
+    # £4,607.20 (see the next case). Without the bedroom it would be £3,473.21.
+    housing_benefit: 5047.25
+
+- name: With the disability indicator that carer still keeps main's award
+  period: 2018
+  absolute_error_margin: 0.01
+  input:
+    <<: *severe_disablement
+    is_disabled_for_benefits: true
+  output:
+    # Main and now £8,193.12 - 65% x (£8,641 - £3,801.20 - 52 x £33.55), law
+    # the same on £6,619.08 = £4,607.20.
+    housing_benefit: 6181.24
+
+- name: A carer with Incapacity Benefit and income above the applicable amount keeps main's award
+  period: 2016
+  absolute_error_margin: 0.01
+  input: &incapacity
+    <<: *pip_mobility
+    pip_m_category: NONE
+    employment_income: 0
+    incapacity_benefit_reported: 5400
+    private_pension_income: 4000
+  output:
+    # Main £4,553.90, now £4,553.90, law £3,876.99 (see the next case). Without
+    # the bedroom it would be £6,426.16 - 65% x (£9,400 - £3,801.20) =
+    # £2,786.94.
+    housing_benefit: 4553.90
+
+- name: With the disability indicator the carer on Incapacity Benefit still keeps main's award
+  period: 2016
+  absolute_error_margin: 0.01
+  input:
+    <<: *incapacity
+    is_disabled_for_benefits: true
+  output:
+    # Main and now £8,193.12 - 65% x (£9,400 - £3,801.20 - 52 x £32.25), law
+    # the same on £6,426.16 = £3,876.99.
+    housing_benefit: 5643.95
+
+- name: A blind carer with income above the applicable amount keeps main's award
+  period: 2024
+  absolute_error_margin: 0.01
+  input: &blind
+    <<: *pip_mobility
+    pip_m_category: NONE
+    is_blind: true
+  output:
+    # The same amounts as for PIP mobility.
+    housing_benefit: 4984.20
+
+- name: With the disability indicator the blind carer still keeps main's award
+  period: 2024
+  absolute_error_margin: 0.01
+  input:
+    <<: *blind
+    is_disabled_for_benefits: true
+  output:
+    # Main and now £6,927.70, law £5,072.86.
+    housing_benefit: 6927.70
+
+- name: A carer with Disability Living Allowance and income above the applicable amount keeps main's award
+  period: 2024
+  absolute_error_margin: 0.01
+  input:
+    <<: *pip_mobility
+    pip_m_category: NONE
+    dla_sc_category: LOWER
+  output:
+    # The same amounts as for PIP mobility.
+    housing_benefit: 4984.20
+
+- name: A carer with Armed Forces Independence Payment and income above the applicable amount keeps main's award
+  period: 2024
+  absolute_error_margin: 0.01
+  input:
+    <<: *pip_mobility
+    pip_m_category: NONE
+    armed_forces_independence_payment: 9000
+  output:
+    # The model gives the severe and enhanced premiums, £81.50 and £20.85 a
+    # week, but not the disability premium of £42.50. Main and now £10,830.04 -
+    # 65% x (£12,919.60 - £10,028.20) = £8,950.63, law £8,975.20 - 65% x
+    # (£12,919.60 - £12,238.20) = £8,532.29. Without the bedroom it would be
+    # £7,095.79.
+    housing_benefit: 8950.63
+
+- name: A foster carer with a placed child and income above the applicable amount keeps main's award
+  period: 2024
+  absolute_error_margin: 0.01
+  input:
+    people:
+      carer:
+        age: 40
+        is_household_head: true
+        housing_benefit_reported: 1
+        employment_income: 14500
+      child:
+        age: 5
+        is_looked_after_by_local_authority: true
+        dla_sc_category: LOWER
+    benunits:
+      family:
+        members: [carer, child]
+        claims_universal_credit: false
+        housing_benefit_shares_accommodation: false
+    households:
+      home:
+        members: [carer, child]
+        rent: 21000
+        tenure_type: RENT_PRIVATELY
+        brma: MAIDSTONE
+        region: SOUTH_EAST
+        num_bedrooms: 1
+        housing_benefit_unused_bedrooms: 0
+  output:
+    # Main and now £4,984.20. Law £8,975.20 - 65% x (£13,699.60 - £4,706) =
+    # £3,129.36.
+    housing_benefit: 4984.20
+
+- name: A carer in the work-related activity group with income above the applicable amount keeps main's award
+  period: 2015
+  absolute_error_margin: 0.01
+  input:
+    <<: *support_group
+    region: WALES
+    brma: CARDIFF
+    esa_contrib_reported: 5311.80  # (£73.10 + £29.05) x 52
+    esa_includes_support_component: false
+  output:
+    # Main and now £126.92 x 52 - 65% x (£5,311.80 - £3,801.20) = £5,617.95.
+    # Law £103.56 x 52 = £5,385.12: the model leaves out the component of
+    # £29.05 a week. Without the bedroom it would be £4,403.23.
+    housing_benefit: 5617.95
+
+- name: A carer with National Insurance credits for limited capability for work keeps main's award above the applicable amount
+  period: 2024
+  absolute_error_margin: 0.01
+  input: &credits_only
+    <<: *pip_mobility
+    pip_m_category: NONE
+    employment_income: 0
+    private_pension_income: 8000
+    housing_benefit_claimant_has_limited_capability_for_work: true
+  output:
+    # Main and now £10,830.04 - 65% x (£8,000 - £4,706) = £8,688.94. Law
+    # £8,049.21 with the work-related activity component of £35.95 a week, for
+    # a period that began before 3 April 2017. Without the bedroom it would be
+    # £6,834.10.
+    housing_benefit: 8688.94
+
+- name: At the applicable amount the carer with credits loses the extra bedroom
+  period: 2024
+  absolute_error_margin: 0.01
+  input:
+    <<: *credits_only
+    private_pension_income: 4706
+  output:
+    # Main £10,830.04, now £8,975.20, law £8,975.20.
+    housing_benefit: 8975.20
+
+- name: A foster carer with Carer's Allowance and earnings keeps main's award
+  period: 2024
+  absolute_error_margin: 0.01
+  input: &cares_for_someone
+    <<: *pip_mobility
+    region: NORTHERN_IRELAND
+    brma: BELFAST
+    pip_m_category: NONE
+    care_hours: 40
+    employment_income: 7800  # £150 a week, under the £151 limit
+  output:
+    # Income £7,800 + £4,258.80 - £260. The law disregards £1,040 of earnings
+    # (Sch 4 para 5), so main £5,031.00, now £5,031.00, law £4,683.64. Without
+    # the bedroom it would be £7,245.68 - 65% x (£11,798.80 - £7,077.20) =
+    # £4,176.64.
+    housing_benefit: 5031.00
+
+- name: Without earnings the same carer loses the extra bedroom
+  period: 2024
+  absolute_error_margin: 0.01
+  input:
+    <<: *cares_for_someone
+    employment_income: 0
+  output:
+    # Main £8,100.04, now £7,245.68, law £7,245.68.
+    housing_benefit: 7245.68
+
+- name: A taper that ends in October 2026 keeps main's award
+  period: 2026
+  absolute_error_margin: 0.01
+  input: &temporary_accommodation
+    <<: *blind
+    region: NORTHERN_IRELAND
+    brma: BELFAST
+    employment_income: 7100
+    in_specified_or_temporary_accommodation: true
+  output:
+    # Until 4 October income of £6,840 is above the £4,968.60 applicable
+    # amount. Main and now £8,100.04 - 65% x £1,871.40 x 182/365 = £7,493.50.
+    # In exempt accommodation the law has no LHA limit (NI reg 14C(5)(b)) and
+    # the disability premium ends the taper, so it gives the £21,000 rent
+    # unless the Housing Executive finds that unreasonable. Without the
+    # bedroom it would be £6,639.14.
+    housing_benefit: 7493.50
+
+- name: With the disability indicator there is no taper and the extra bedroom stays
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    <<: *temporary_accommodation
+    is_disabled_for_benefits: true
+  output:
+    # Main and now £155.77 x 52 = £8,100.04, law the £21,000 rent. Without the
+    # bedroom it would be £7,245.68.
+    housing_benefit: 8100.04
+
+# The law has no LHA limit in exempt accommodation or a hostel (reg 13C(5)(b)
+# and (d)(ii)). It gives the £21,000 rent unless the council finds that
+# unreasonable. The model takes the LHA there too.
+- name: A carer of 40 in specified accommodation keeps the extra bedroom
+  period: 2024
+  absolute_error_margin: 0.01
+  input: &specified_accommodation
+    <<: *pension
+    private_pension_income: 0
+    in_specified_or_temporary_accommodation: true
+  output:
+    # Main and now £10,830.04, law £21,000. Without the bedroom it would be
+    # £8,975.20.
+    housing_benefit: 10830.04
+
+- name: A carer of 30 in specified accommodation keeps the extra bedroom
+  period: 2024
+  absolute_error_margin: 0.01
+  input:
+    <<: *specified_accommodation
+    age: 30
+  output:
+    # Main and now £10,830.04, law £21,000. Without the bedroom it would be
+    # the shared rate, £5,323.24.
+    housing_benefit: 10830.04
+
+- name: Without the accommodation entered the carer of 40 loses the extra bedroom
+  period: 2024
+  absolute_error_margin: 0.01
+  input:
+    <<: *specified_accommodation
+    in_specified_or_temporary_accommodation: false
+  output:
+    # Main £10,830.04, now £8,975.20.
+    housing_benefit: 8975.20

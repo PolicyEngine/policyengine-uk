@@ -52,6 +52,8 @@ from policyengine_uk.utils.dates import (
     grid_month,
     yyyymmdd_to_grid_months,
 )
+from policyengine_uk.utils.rank_members import rank_members
+from policyengine_uk.utils.stated_heads import stated_heads
 
 # The reported award behind each relevant-benefit receipt variable: the
 # member who reports it is the one the benefit is paid to.
@@ -152,6 +154,13 @@ def reports_paid_relevant_benefit(person, period, eligibility):
     return reports | tax_credits
 
 
+def reached_higher_age(person, period, higher_age):
+    """Use the same qualifying-week cutoff for choosing and paying a claimant."""
+    return (person("age", period) >= higher_age) & ~attains_after_qualifying_week(
+        person, period, higher_age
+    )
+
+
 def is_excluded_relevant_benefit_partner(
     person, period, qualifies, on_relevant_benefit, eligibility
 ):
@@ -167,8 +176,10 @@ def is_excluded_relevant_benefit_partner(
     The payment goes to the member a relevant benefit is paid to. Where it is
     paid to both (a joint award), or to neither of those who qualify, the
     model takes the claimant to be the member who reports the award paid to
-    them; failing that, the benefit-unit head; failing that, the elder. A
-    report of an award that is not paid does not count. The choice matters
+    them; failing that, the benefit-unit head; failing that, the elder. Where
+    both report it and tie on age, prefer the head only if both or neither
+    reached the higher age by the end of the qualifying week. A report of
+    an award that is not paid does not count. The choice matters
     beyond the couple: whether someone else in the household lives with an
     entitled person aged 80 or over depends on whom the couple's payment is
     made to (SI 2000/729 reg 2(2)(b); SI 2025/969 reg 3(5) and (6); SSI
@@ -188,9 +199,22 @@ def is_excluded_relevant_benefit_partner(
         [0, 1, 2],
         default=3,
     )
+    higher = reached_higher_age(person, period, eligibility.higher_age_requirement)
+    mixed_ages = person.benunit.any(couple_member & higher) & person.benunit.any(
+        couple_member & ~higher
+    )
+    # Keep the original order across the cutoff: the payee's age can
+    # change another resident's entitlement. Only break reported ties.
+    keep_order = mixed_ages | (precedence != 0)
     payee = couple_member & (
-        person.get_rank(
-            person.benunit, precedence * 1_000 - age, condition=couple_member
+        rank_members(
+            person,
+            period,
+            couple_member,
+            precedence,
+            -age,
+            where(keep_order, np.arange(person.count), 0),
+            *stated_heads(person, period),
         )
         == 0
     )
@@ -211,9 +235,7 @@ def winter_heating_payment_amount(
     age receives ``higher_shared_with_80_or_over`` even if they also live with
     one who has not (SI 2025/969 reg 3(5) is subject to reg 3(6)).
     """
-    aged_80 = (person("age", period) >= higher_age) & ~attains_after_qualifying_week(
-        person, period, higher_age
-    )
+    aged_80 = reached_higher_age(person, period, higher_age)
     claimant_or_partner = person("is_claimant_or_partner", period)
     couple_aged_80 = claimant_or_partner & person.benunit.any(
         claimant_or_partner & aged_80

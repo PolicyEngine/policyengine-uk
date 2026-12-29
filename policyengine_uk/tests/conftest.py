@@ -10,7 +10,7 @@ import tomllib
 import weakref
 from dataclasses import dataclass
 from pathlib import Path
-from typing import Mapping, Optional
+from typing import Iterable, Mapping, Optional
 
 import pytest
 from policyengine_core.taxbenefitsystems import TaxBenefitSystem
@@ -194,10 +194,8 @@ def cloned_uk_tax_benefit_system():
 # in exactly one of them, including a test added later. The Test job checks that
 # on each run (.github/check_test_shards.py).
 #
-# The last shard runs the tests that need the dataset, which build simulations
-# of all of it, and the other shards share the rest. CI gives the last shard
-# one worker, so only one of those simulations runs at a time
-# (.github/workflows/test-suite.yaml has the measurements).
+# The last D shards each run one dataset simulation at a time. Keep marked
+# tests from the same file together so they share the module's fixture.
 #
 # Most other tests are placed by a hash of their node id. A hash spreads thousands
 # of short tests evenly, but not a few long ones: on 24 October 2026 one
@@ -214,15 +212,17 @@ SHARD_DURATIONS = (
 )
 
 
-def read_shard_durations(path: Path = SHARD_DURATIONS) -> dict[str, float]:
-    """Seconds each listed test took on CI, by node id; empty without a table."""
+def read_shard_durations(
+    path: Path = SHARD_DURATIONS, *, table="seconds"
+) -> dict[str, float]:
+    """Seconds on CI by node id or dataset file. Empty without a table."""
     try:
         text = path.read_text(encoding="utf-8")
     except FileNotFoundError:
         return {}
     return {
         nodeid: float(seconds)
-        for nodeid, seconds in tomllib.loads(text).get("seconds", {}).items()
+        for nodeid, seconds in tomllib.loads(text).get(table, {}).items()
     }
 
 
@@ -258,15 +258,45 @@ def shard_of(nodeid: str, shards: int) -> int:
     return int.from_bytes(digest[:8], "big") % shards + 1
 
 
-def item_shard(item, shards: int) -> int:
-    """The shard, from 1 to ``shards``, that runs a collected test.
+# Seconds for a dataset file the table does not name yet: about the median of
+# the files it names. Above zero, so that no dataset shard stays empty while
+# another has two files.
+NEW_DATASET_FILE_SECONDS = 100.0
 
-    The last of two or more shards runs the tests that need the dataset, and
-    ``shard_of`` places the others on the remaining shards.
+
+def dataset_file_shards(files: Iterable[str], shards: int) -> dict[str, int]:
+    """Deal the collected dataset files to shards, the longest on its own.
+
+    Only files in the collection count. An entry for a file since renamed or
+    removed would otherwise hold a shard with no tests, and pytest fails when
+    it collects none.
+    """
+    recorded = read_shard_durations(table="dataset_seconds")
+    times = {path: recorded.get(path, NEW_DATASET_FILE_SECONDS) for path in files}
+    if not times or shards == 1:
+        return dict.fromkeys(times, 1)
+    longest = min(times, key=lambda path: (-times[path], path))
+    del times[longest]
+    placed = balanced_shards(times, shards - 1)
+    return {longest: 1, **{path: k + 1 for path, k in placed.items()}}
+
+
+def collection_shards(items, shards: int, dataset_shards: int = 1) -> list[int]:
+    """Each test's shard: ordinary tests by node id, dataset tests by file.
+
+    Every runner collects the same tests, so every runner gets the same answer.
     """
     if shards == 1:
-        return 1
-    return shards if needs_data(item) else shard_of(item.nodeid, shards - 1)
+        return [1] * len(items)
+    ordinary = shards - dataset_shards
+    paths = [item.nodeid.partition("::")[0] for item in items]
+    files = dataset_file_shards(
+        {path for item, path in zip(items, paths) if needs_data(item)}, dataset_shards
+    )
+    return [
+        ordinary + files[path] if needs_data(item) else shard_of(item.nodeid, ordinary)
+        for item, path in zip(items, paths)
+    ]
 
 
 def parse_shard(value: str) -> tuple[int, int]:
@@ -289,6 +319,29 @@ def pytest_addoption(parser):
         metavar="K/N",
         help="Run only shard K of N. Every test is in exactly one shard.",
     )
+    parser.addoption(
+        "--dataset-shards",
+        type=int,
+        help="Reserve the last D of N shards for dataset tests (default 1).",
+    )
+
+
+def check_shard_workers(config):
+    """Catch a workflow mismatch before xdist starts any simulations."""
+    count = config.getoption("dataset_shards", default=None)
+    if count is None or hasattr(config, "workerinput"):
+        return
+    shard = config.getoption("shard")
+    if not shard or not 1 <= count < shard[1]:
+        raise pytest.UsageError("--dataset-shards needs --shard K/N and 1 <= D < N")
+    k, n = shard
+    workers = config.getoption("numprocesses", default=None)
+    expected = 1 if k > n - count else 4
+    # -n 0 runs without xdist, so it is a mismatch too. None: no -n given.
+    if workers is not None and workers != expected:
+        raise pytest.UsageError(
+            f"shard {k}/{n} with {count} dataset shards needs -n {expected}, got -n {workers}"
+        )
 
 
 def pytest_collection_modifyitems(config, items):
@@ -296,9 +349,11 @@ def pytest_collection_modifyitems(config, items):
     shard = config.getoption("shard", default=None)
     if shard is not None:
         this_shard, shards = shard
+        dataset_shards = config.getoption("dataset_shards", default=None) or 1
         selected, deselected = [], []
-        for item in items:
-            if item_shard(item, shards) == this_shard:
+        placed = collection_shards(items, shards, dataset_shards)
+        for item, item_shard in zip(items, placed):
+            if item_shard == this_shard:
                 selected.append(item)
             else:
                 deselected.append(item)
@@ -325,6 +380,13 @@ def pytest_runtest_setup(item):
     """
     if not needs_data(item):
         return
+    # Free the simulations of the whole dataset that earlier tests have
+    # finished with. Each refers to itself, so it stays until a full
+    # collection, which may not come while this test builds its own. In run
+    # 51915225192 the last shard's runner shut down that way, with 15.3 GiB
+    # used. Done here because pytest holds a test's fixtures until its
+    # teardown hooks have run.
+    gc.collect()
     plan = TEST_DATA_PLAN
     if plan.action == "fail":
         pytest.fail(
@@ -412,6 +474,7 @@ def _ignore_hypothesis_local_constants():
 
 def pytest_configure(config):
     global _threshold_before
+    check_shard_workers(config)
     _ignore_hypothesis_local_constants()
     _owners_at_start.update(_variable_module_owners())
     _threshold_before = gc.get_threshold()
@@ -564,7 +627,8 @@ def _remove_variable_hooks():
 # still referenced once they were deleted (tracemalloc). So after each test
 # file's fixtures are torn down, ask glibc to return free heap memory to the
 # system (malloc_trim(0)); memory still awaiting the cycle collector goes back
-# at a later file. Elsewhere this does nothing. With this, and
+# at a later file, or before the next test that needs the dataset. Elsewhere
+# this does nothing. With this, and
 # test_latest_data_smoke.py no longer keeping its dataset cached, the shards
 # peaked at 8.0 to 8.2 GiB instead of 10.0 to 10.4, in about the same time
 # (pytest wall 776 / 952 / 637 s against 788 / 902 / 581), and two shards

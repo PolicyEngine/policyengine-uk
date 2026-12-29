@@ -1,5 +1,6 @@
 from policyengine_uk.model_api import *
 from policyengine_uk.utils.dates import MONTHS_FROM_TAX_YEAR_START_TO_MID_YEAR
+from policyengine_uk.utils.income_tax import personal_allowance_amount
 from policyengine_uk.utils.income_tax_reductions import (
     tax_left_after_earlier_reductions,
 )
@@ -40,14 +41,15 @@ class pension_tax_allowance(Variable):
     ]
 
     def formula(person, period, parameters):
-        income_tax = parameters(period).gov.hmrc.income_tax
+        gov = parameters(period).gov
+        income_tax = gov.hmrc.income_tax
         p = income_tax.reliefs.pension_tax_allowance
         # The explainer's threshold is the full annual value of the new State
         # Pension, "the total income you are entitled to receive within the
         # tax year": 52 weeks at the weekly rate.
-        new_state_pension = parameters(period).gov.dwp.state_pension.new_state_pension
+        new_state_pension = gov.dwp.state_pension.new_state_pension
         threshold = WEEKS_IN_YEAR * new_state_pension.amount
-        personal_allowance = income_tax.allowances.personal_allowance.amount
+        personal_allowance = personal_allowance_amount(person, period, gov)
         # The explainer rounds 20% of £466.40 (£93.28) up to £94, and tapers
         # from £94: Jonathan, £150 above the threshold, gets £94 - £50 = £44.
         # Rounding to a millionth first keeps a whole-pound value whole.

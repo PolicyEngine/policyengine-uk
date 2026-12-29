@@ -1,4 +1,5 @@
 from policyengine_uk.model_api import *
+from policyengine_uk.utils.pip import award_category
 from policyengine_uk.variables.gov.dwp.pip.pip import PIPCategory
 
 
@@ -16,13 +17,13 @@ class pip_dl(Variable):
     def formula(person, period, parameters):
         p = parameters(period).gov.dwp.pip
         pip_dl = p.daily_living
-        category = person("pip_dl_category", period)
+        category = award_category(person, period, "dl")
         annual = (
             select(
                 [
-                    category == PIPCategory.ENHANCED,
-                    category == PIPCategory.STANDARD,
-                    category == PIPCategory.NONE,
+                    category == PIPCategory.ENHANCED.index,
+                    category == PIPCategory.STANDARD.index,
+                    category == PIPCategory.NONE.index,
                 ],
                 [
                     pip_dl.enhanced,

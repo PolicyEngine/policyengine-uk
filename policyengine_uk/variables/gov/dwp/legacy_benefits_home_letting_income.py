@@ -1,4 +1,5 @@
 from policyengine_uk.model_api import *
+from policyengine_uk.utils.contributed_rent import raised_rent, rent_multiplier
 from policyengine_uk.variables.gov.local_authorities.council_tax_reduction._legacy import (
     in_other_non_liable_family,
     joint_tenant_non_dependant_of_head,
@@ -52,7 +53,7 @@ def tax_on_disregarded_non_dependant_rent(
     if not payers.any():
         return benunit.empty_array()
     paid = add(person, period, ["rent_paid_as_boarder", "rent_paid_as_lodger"])
-    disregarded = person.household.sum(paid * payers)
+    disregarded = person.household.sum(paid * payers) * rent_multiplier(person, period)
     receipts = person("rent_a_room_receipts", period)
     head = person("is_resolved_household_head", period) & counted
     # The rules do not specify how to split the tax on mixed receipts.
@@ -103,8 +104,12 @@ def home_letting_income(
     pays_head = ~person.benunit("benunit_contains_household_head", period)
     if disregard_non_dependants is not None:
         pays_head = pays_head & ~disregard_non_dependants
-    boarder = person("rent_paid_as_boarder", period) / WEEKS_IN_YEAR * pays_head
-    lodger = person("rent_paid_as_lodger", period) / WEEKS_IN_YEAR * pays_head
+    boarder = (
+        raised_rent(person, "rent_paid_as_boarder", period) / WEEKS_IN_YEAR * pays_head
+    )
+    lodger = (
+        raised_rent(person, "rent_paid_as_lodger", period) / WEEKS_IN_YEAR * pays_head
+    )
     counted_board = (1 - board.excess_rate) * max_(0, boarder - board.amount)
     counted_lodger_pension_age = max_(0, lodger - sub_tenant.pension_age)
     family_lodger = person.benunit.sum(lodger)

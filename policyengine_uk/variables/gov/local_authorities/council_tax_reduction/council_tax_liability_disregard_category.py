@@ -47,6 +47,10 @@ class council_tax_liability_disregard_category(Variable):
         "is_council_tax_exempt_dwelling, in England, Wales and Scotland. "
         "STUDENTS_ETC does not, because it includes people the exemption "
         "leaves out: set is_relevant_person_for_council_tax_exemption too. "
+        "SEVERELY_MENTALLY_IMPAIRED also means that no non-dependant deduction "
+        "is made for the person from another resident's Council Tax Reduction, "
+        "except in Westminster's working-age scheme. STUDENTS_ETC does not: "
+        "see has_other_council_tax_discount_disregard. "
         "The category does not change a benefit "
         "scheme's student exclusion, or liability outside England."
     )

@@ -1,6 +1,7 @@
 from policyengine_uk.model_api import *
 from policyengine_uk.variables.gov.dwp.housing_benefit.applicable_income._net_earnings import (
     person_net_earnings,
+    without_excluded_basic_income,
 )
 
 
@@ -35,12 +36,24 @@ class council_tax_reduction_net_earnings(Variable):
         "https://www.legislation.gov.uk/ssi/2012/319/regulation/36",
     )
 
+    @without_excluded_basic_income(ctr=True)
     def formula(benunit, period, parameters):
         person = benunit.members
         rate = benunit(
             "council_tax_reduction_pension_contribution_deduction_rate", period
         )
-        net_earnings = person_net_earnings(person, period, benunit.project(rate))
+        bi = parameters(period).gov.contrib.ubi_center.basic_income
+        net_earnings = person_net_earnings(
+            person,
+            period,
+            benunit.project(rate),
+            # The separate devolved working-age routes retain excluded
+            # payments in their inputs. Leave this estimate alone for them.
+            include_taxable_basic_income=(
+                bi.interactions.include_in_means_tests
+                and bi.interactions.include_in_taxable_income
+            ),
+        )
         # The applicant and partner (SI 2012/2885 Sch 1 para 11 and the
         # Welsh and Scottish equivalents).
         applicant_or_partner = person(

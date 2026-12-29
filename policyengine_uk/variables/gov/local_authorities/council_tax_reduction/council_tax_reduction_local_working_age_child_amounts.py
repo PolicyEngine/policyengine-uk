@@ -1,5 +1,8 @@
 from policyengine_uk.model_api import *
 from policyengine_uk.utils.dates import birth_day
+from policyengine_uk.variables.gov.local_authorities.council_tax_reduction.working_age._applicant import (
+    has_trading_loss,
+)
 from policyengine_uk.variables.gov.dwp.housing_benefit._child_disability_premiums import (
     child_disability_premium_benefit_conditions,
 )
@@ -21,11 +24,14 @@ class council_tax_reduction_local_working_age_child_amounts(Variable):
         "family includes a child or young person: a weekly amount for each "
         "one, the disabled child premium and the enhanced disability premium "
         "for each one who qualifies, and the family premium while the council "
-        "still pays it to new applicants. "
+        "still pays it to new applicants. Merton and Newham also pay it on a "
+        "claim they protect "
+        "(council_tax_reduction_family_premium_protected). "
         "Kingston upon Thames leaves out the weekly amount for a third or "
         "later child born after 1 April 2017, and names no exceptions. Newham "
         "left it out from 2017-18 to 2025-26 for a child born on or after 6 "
-        "April 2017, unless (para 26(1)(bb)) the family had not more than one "
+        "April 2017 (1 April 2018 for claims running since before 6 April "
+        "2017), unless (para 26(1)(bb)) the family had not more than one "
         "other child or young person, or a Child Tax Credit exception "
         "applied. From 28 November 2018 the exceptions (Child Tax Credit "
         "Regulations 2002, reg 9(1)) cover every first and second child in "
@@ -39,9 +45,11 @@ class council_tax_reduction_local_working_age_child_amounts(Variable):
         "Council Tax Reduction, so there a child placed for adoption takes no "
         "place. Newham's exceptions are Child Tax Credit's own, which count "
         "the children in that credit's family. "
-        "It does not model the protection each council gave existing "
-        "applicants when it ended the family premium, or Newham's for "
-        "children born before 1 April 2018 to existing applicants. "
+        "It does not model the protection Westminster gave existing "
+        "applicants when it ended the family premium, or the higher premium for "
+        "some lone parents on benefit since April 1998. Kingston upon "
+        "Thames's Schedule 3 paragraph 4(1A) ends the ordinary premium "
+        "from May 2016. "
         "An applicant with Universal Credit has the Universal Credit maximum "
         "amount instead of the applicable amount this variable feeds "
         "(legacy_council_tax_reduction), so the amount here has no effect on "
@@ -107,9 +115,16 @@ class council_tax_reduction_local_working_age_child_amounts(Variable):
         ctc_exception = ((ctc_position > 0) & (ctc_position <= ctc_child_limit)) | (
             person("is_CTC_child_limit_exception", period)
         )
-        counted_in_newham = (
-            (born < newham.child_limit_born_from) | small_family | ctc_exception
+        loss = has_trading_loss(benunit, period)
+        existing_claim = (
+            benunit("council_tax_reduction_claim_before_april_2017", period) & ~loss
         )
+        born_from = where(
+            benunit.project(existing_claim),
+            newham.existing_claim_child_limit_born_from,
+            newham.child_limit_born_from,
+        )
+        counted_in_newham = (born < born_from) | small_family | ctc_exception
 
         disabled, _ = child_disability_premium_benefit_conditions(person, period)
         # Newham's Sch 3 para 13(d) adds a young person, but not a child,
@@ -131,13 +146,27 @@ class council_tax_reduction_local_working_age_child_amounts(Variable):
             "is_responsible_for_child_or_young_person_for_council_tax_reduction", period
         )
 
-        def weekly_amount(p, counted, disabled, enhanced):
+        protected = (
+            benunit("council_tax_reduction_family_premium_protected", period) & ~loss
+        )
+
+        def weekly_amount(p, counted, disabled, enhanced, protected_premium=0):
             each_child = (
                 counted * p.child_or_young_person
                 + disabled * p.disabled_child_premium
                 + enhanced * p.child_enhanced_disability_premium
             )
-            return benunit.sum(child * each_child) + has_child * p.family_premium
+            # While a council pays every family the premium, a protected one
+            # gets it once.
+            family_premium = max_(p.family_premium, protected * protected_premium)
+            # Main used the previous April rate for Kingston. Preserve the
+            # entire assessment for families outside this change (#3536).
+            if p is kingston and period.start.year == 2016:
+                previous = parameters(
+                    period.last_year
+                ).gov.local_authorities.kingston_upon_thames.council_tax_reduction.working_age.applicable_amount
+                family_premium = where(loss, previous.family_premium, family_premium)
+            return benunit.sum(child * each_child) + has_child * family_premium
 
         weekly = select(
             [
@@ -149,7 +178,13 @@ class council_tax_reduction_local_working_age_child_amounts(Variable):
                 is_westminster_working_age(local_authority, country, pensioner),
             ],
             [
-                weekly_amount(merton, True, disabled, enhanced),
+                weekly_amount(
+                    merton,
+                    True,
+                    disabled,
+                    enhanced,
+                    merton.protected_family_premium,
+                ),
                 weekly_amount(
                     kingston, counted_in_kingston, disabled, kingston_enhanced
                 ),
@@ -158,6 +193,7 @@ class council_tax_reduction_local_working_age_child_amounts(Variable):
                     counted_in_newham,
                     newham_disabled,
                     enhanced,
+                    newham.protected_family_premium,
                 ),
                 weekly_amount(westminster, True, disabled, enhanced),
             ],

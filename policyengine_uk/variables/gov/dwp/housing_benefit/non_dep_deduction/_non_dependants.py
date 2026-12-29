@@ -38,6 +38,27 @@ def non_dependant_weekly_gross_income(person, period, parameters, own_gross_inco
     # claimant and partner unless is_uc_claimant names someone else.
     universal_credit = benunit.project(universal_credit_award(benunit, period))
     uc_claimant = person("is_uc_assessed_claimant", period)
+    # HB reg 74 and Welsh CTR Sch 6 para 5 use gross receipts. Where
+    # student support reduces UC, include the grant once, before the UC
+    # disregard. education_grants can describe the same payment. Only
+    # count loan money actually received, never an undrawn maximum.
+    grant = max_(0, person("student_grant_counted_for_benefits", period))
+    loan = max_(
+        0,
+        min_(
+            person("student_loans", period),
+            person("student_loan_counted_for_benefits", period),
+        ),
+    )
+    if ((grant + loan) > 0).any():
+        replaces_uc = person.benunit("claims_universal_credit", period) & (
+            person.benunit("uc_student_income_reduction", period) > 0
+        )
+        own_income = own_income + where(
+            replaces_uc & uc_claimant & (person("uc_student_income", period) > 0),
+            grant + loan,
+            0,
+        )
     couple_claims_universal_credit = person.benunit.any(
         uc_claimant & claimant_or_partner
     )
@@ -87,6 +108,27 @@ def is_on_legacy_income_related_benefit(person, period):
         | person("is_on_income_based_jsa", period)
         | person("is_on_income_related_esa", period)
     )
+
+
+def non_dependant_weekly_deduction(person, period, parameters):
+    """The Housing Benefit deduction a week for each person, if they are a
+    non-dependant who is not exempt."""
+    p = parameters(period).gov.dwp.housing_benefit.non_dep_deduction
+    weekly_income = non_dependant_weekly_gross_income(
+        person, period, parameters, "housing_benefit_non_dep_gross_income"
+    )
+    # Reg 6(6), or pension-age reg 6(6): a person on Income Support,
+    # income-based JSA or income-related ESA is not in remunerative work.
+    in_remunerative_work = (
+        person("weekly_hours", period) >= p.remunerative_work_hours
+    ) & ~is_on_legacy_income_related_benefit(person, period)
+    # Reg 74(2), or pension-age reg 55(2): each band runs from "not less
+    # than" its lower edge. Reg 74(1)(b), or reg 55(1)(b): for a non-dependant
+    # outside remunerative work the council deducts the scale's lowest
+    # amount whatever their income.
+    banded = p.amount.calc(weekly_income)
+    not_in_remunerative_work = p.amount.calc(np.zeros_like(weekly_income))
+    return where(in_remunerative_work, banded, not_in_remunerative_work)
 
 
 def deduction_per_family(benunit, period, deductions, both_members_of_couple):
