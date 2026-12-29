@@ -101,7 +101,7 @@
     lifetime_isa_bonus: [1000, 1000]
     lifetime_isa_withdrawal_charge: [1000, 0]
 
-- name: A partner's withdrawal leaves the other bonus and both surrender values intact
+- name: A partner's withdrawal leaves the other bonus and surrender value intact
   period: 2017
   absolute_error_margin: 0.01
   input:
@@ -110,7 +110,8 @@
         age: 30
         lifetime_isa_payments: 4000
         lifetime_isa_withdrawals: 100
-        lifetime_isa_balance: 3900
+        # The account is no Lifetime ISA any more. What is left is savings.
+        lifetime_isa_balance: 0
       saving:
         age: 30
         lifetime_isa_payments: 4000
@@ -124,6 +125,6 @@
   output:
     lifetime_isa_bonus: [0, 1000]
     lifetime_isa_withdrawal_charge: [0, 0]
-    # Capital still counts 75% of each supplied balance.
-    lifetime_isa_countable_capital: [2925, 3000]
-    household_lifetime_isa_balance: 7900
+    # 75% of the balance that is still a Lifetime ISA.
+    lifetime_isa_countable_capital: [0, 3000]
+    household_lifetime_isa_balance: 4000
