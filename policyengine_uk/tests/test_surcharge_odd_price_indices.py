@@ -10,6 +10,7 @@ from policyengine_uk.data import UKSingleYearDataset
 from policyengine_uk.data.economic_assumptions import extend_single_year_dataset
 from policyengine_uk.system import system
 from policyengine_uk.tests.test_high_value_council_tax_surcharge_additional_home import (
+    from_dataset,
     from_situation,
     house_price_reform,
 )
@@ -135,12 +136,31 @@ def test_a_home_given_for_a_later_year_only():
     assert charge(dataset, 2028) == [3_500]
 
 
-@pytest.mark.parametrize("value", [2_500_000, 3_500_000, 5_000_000])
+@pytest.mark.parametrize("value", [2_000_000, 2_500_000, 3_500_000, 5_000_000])
 def test_a_single_projected_year_keeps_the_band(value):
-    dataset = projected(value)
     # The same home with £1 more is in the band without any doubt.
-    above = projected(value + 1)
-    assert charge(dataset.datasets[2030], 2030) == charge(above, 2030)
+    exact = Microsimulation(dataset=projected(value).datasets[2030])
+    above = Microsimulation(dataset=projected(value + 1))
+    for year in range(2030, 2039):
+        name = "high_value_council_tax_surcharge"
+        assert exact.calculate(name, year)[0] == above.calculate(name, year)[0], year
+
+
+def test_no_growth_to_a_zero_index_in_a_dataset():
+    # The dataset stores each home as nil for 2028. The published limits hold
+    # for the values of 2026.
+    values = [900_000, 3_500_000, 5_000_000]
+    home = {
+        "region": ["LONDON"] * 3,
+        "tenure_type": ["OWNED_OUTRIGHT"] * 3,
+        "main_residence_value": [float(value) for value in values],
+    }
+    simulation = from_dataset(home, house_price_reform({2028: 0}))
+    assert simulation.calculate("high_value_council_tax_surcharge", 2028).tolist() == [
+        0,
+        5_000,
+        7_500,
+    ]
 
 
 def test_a_reform_can_remove_the_highest_limit():

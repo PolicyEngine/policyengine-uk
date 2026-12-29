@@ -7,6 +7,10 @@ from policyengine_core.simulations.simulation import _uprating_index_value
 from policyengine_uk.model_api import *
 
 HOUSE_PRICES = "gov.economic_assumptions.indices.obr.house_prices"
+# The mark of a dataset's projected years (uprate_residential_property).
+SOURCE_YEAR = "residential_property_source_year"
+# In pounds: far more than float64 rounds off a home, far less than a penny.
+ROUNDING = 1e-6
 
 
 def thresholds_in_the_prices_of(period, thresholds, household, value_name):
@@ -36,6 +40,7 @@ def thresholds_in_the_prices_of(period, thresholds, household, value_name):
     values = None
     given = level(latest.start) if latest else None
     grown = 1
+    projected = False
     if latest:
         values = holder.get_array(latest, simulation.branch_name)
         years = getattr(simulation.dataset, "datasets", {})
@@ -47,21 +52,27 @@ def thresholds_in_the_prices_of(period, thresholds, household, value_name):
             # the same household order as the simulation's dataset loader.
             order = np.argsort(table["household_id"].to_numpy())
             if np.array_equal(values, table[value_name].to_numpy()[order]):
-                source = table.attrs.get("residential_property_source_year")
+                source = table.attrs.get(SOURCE_YEAR)
         source_level = level(f"{source}-01-01") if source is not None else None
-        if source_level and given:
-            # The dataset grew these values from an earlier year, so the limits
-            # grow in the same step. Without rounding, the original values say
-            # the same: use them if the dataset still holds them and they
-            # grow to exactly these. An edited year stands for itself.
-            grown = given / source_level
-            given = source_level
+        if source_level and given is not None:
+            # The dataset grew these values from an earlier year. The original
+            # values say the same without rounding: use them if the dataset
+            # still holds them and they grow to exactly these. An edited year
+            # stands for itself, and the limits grow in the same step.
+            projected = True
+            step = given / source_level
             original = years[source].household if source in years else {}
+            matches = False
             if value_name in original:
                 order = np.argsort(original["household_id"].to_numpy())
                 entered = original[value_name].to_numpy(dtype=values.dtype)[order]
-                if np.array_equal(values, entered * grown):
-                    values, grown = entered, 1
+                matches = np.array_equal(values, entered * step)
+            if matches:
+                values, given = entered, source_level
+                # A year cut out of a projection was itself grown before.
+                projected = SOURCE_YEAR in original.attrs
+            elif step:
+                given, grown = source_level, step
 
     # Core carries a value forward unchanged from a zero index. Compare
     # in the requested year's prices when there is no usable entry basis.
@@ -82,7 +93,8 @@ def thresholds_in_the_prices_of(period, thresholds, household, value_name):
         # rounds down onto a whole penny strictly below the exact limit.
         if pence > floor(pence) and boundary == floor(pence) / 100:
             boundary = nextafter(boundary, inf)
-        return boundary * grown
+        # Growth can round a home worth exactly a limit to just below it.
+        return boundary * grown - (ROUNDING if projected else 0)
 
     return values, [move(threshold) for threshold in thresholds]
 
