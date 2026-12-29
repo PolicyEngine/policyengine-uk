@@ -7,9 +7,20 @@ itself who is a single claimant. Both place a claimant in Greater London by
 the home they occupy (reg. 80A(3); reg. 75CA(3)).
 """
 
-from policyengine_core.model_api import MONTHS_IN_YEAR, clip, min_, select, where
+from policyengine_core.model_api import (
+    MONTHS_IN_YEAR,
+    WEEKS_IN_YEAR,
+    clip,
+    max_,
+    min_,
+    select,
+    where,
+)
 
 from policyengine_uk.utils.supplied_inputs import is_supplied_input
+from policyengine_uk.utils.uc_work_related_requirements import (
+    other_member_of_single_claim,
+)
 
 
 def benefit_cap_annual_limit(benunit, period, parameters, single_claimant_rate):
@@ -103,6 +114,34 @@ def counted_carers_allowance(benunit, period, parameters, couple):
     return where(exempt, 0, paid)
 
 
+def guardian_share(benunit, period, parameters, *, uc):
+    """Share exempt under UC reg 83(1)(k) or HB reg 75F(1)(i).
+
+    Positive child-weeks proxy weeks of entitlement, capped at a year.
+    Zero gives no duration information for a legal holder (cash can be
+    nil). Without dates assume different holders' weeks overlap fully.
+    """
+    person = benunit.members
+    entitled = person("is_entitled_to_guardians_allowance", period)
+    if (
+        not entitled.any()
+        or not parameters(period).gov.dwp.benefit_cap.guardians_allowance_exempt
+    ):
+        return benunit.empty_array()
+    if uc:
+        eligible = person(
+            "is_uc_assessed_claimant", period
+        ) & ~other_member_of_single_claim(person, period)
+    else:
+        eligible = person("is_claimant_or_partner", period) | (
+            person("is_child_or_young_person_for_housing_benefit", period)
+            & person("is_qualifying_young_person_for_child_benefit", period)
+        )
+    weeks = person("guardians_allowance_full_rate_child_weeks", period)
+    duration = where(weeks > 0, min_(weeks, WEEKS_IN_YEAR), WEEKS_IN_YEAR)
+    return benunit.max(where(entitled & eligible, duration, 0)) / WEEKS_IN_YEAR
+
+
 def grace_period_share(benunit, period, variable, periods_in_year):
     """The share of the year a grace period lifts the cap, from ``variable``.
 
@@ -128,3 +167,11 @@ def uc_grace_period_share(benunit, period, parameters):
         period
     ).gov.dwp.universal_credit.benefit_cap.grace_period_months
     return min_(share, longest / MONTHS_IN_YEAR)
+
+
+def uc_cap_exempt_share(benunit, period, parameters):
+    """Approximate assessment periods by weeks, assuming maximum overlap
+    with grace. Whole-year exemptions already set the cap to infinity."""
+    grace = uc_grace_period_share(benunit, period, parameters)
+    guardian = guardian_share(benunit, period, parameters, uc=True)
+    return max_(grace, where(guardian < 1, guardian, 0))

@@ -7,7 +7,7 @@ graph acyclic.
 """
 
 from policyengine_uk.model_api import *
-from policyengine_uk.utils.benefit_cap import uc_grace_period_share
+from policyengine_uk.utils.benefit_cap import uc_cap_exempt_share
 from policyengine_uk.variables.gov.dwp.universal_credit._assessment_periods import (
     adds_up,
     awards_by_period,
@@ -39,7 +39,8 @@ def allocate_uc_reductions(
     minimum_payable: the one-penny rule of Schedule 6 paragraph 3(1)(a) of
         SI 2013/380, annualised.
     grace_period_share: the share of the year in which a grace period lifts
-        the cap (regulation 82(1)(b)). The other amounts are a whole year's,
+        the cap (regulation 82(1)(b)) or Guardian's Allowance exempts
+        the claimant (regulation 83). The other amounts are a whole year's,
         except the cap reduction in Northern Ireland's first year (2016-17),
         which is already a part year's.
 
@@ -140,15 +141,16 @@ def uc_reductions_by_period(benunit, period, parameters, *, apply_grace=True):
         p.minimum_payable,
         # The entry counts the months of a grace period and doesn't say which
         # they are, so each period has the year's share of it.
-        uc_grace_period_share(benunit, period, parameters) if apply_grace else 0,
+        uc_cap_exempt_share(benunit, period, parameters) if apply_grace else 0,
     )
     return known, awards, deductions, cap_reductions
 
 
-def uc_reductions(benunit, period, parameters):
+def uc_reductions(benunit, period, parameters, *, apply_grace=True):
     """The year's (deductions, applied cap reduction). A family with student
     income can have an award in some assessment periods only, and debts come
-    out of those, so its reductions are worked out in each and added up."""
+    out of those, so its reductions are worked out in each and added up.
+    ``apply_grace`` as in uc_reductions_by_period."""
     p = parameters(period).gov.dwp.universal_credit.deductions
     deductions, cap_reduction = allocate_uc_reductions(
         benunit("universal_credit_pre_benefit_cap", period),
@@ -156,9 +158,11 @@ def uc_reductions(benunit, period, parameters):
         _deduction_demand(benunit, period),
         benunit("uc_maximum_reduction", period),
         p.minimum_payable * MONTHS_IN_YEAR,
-        uc_grace_period_share(benunit, period, parameters),
+        uc_cap_exempt_share(benunit, period, parameters) if apply_grace else 0,
     )
-    by_period = uc_reductions_by_period(benunit, period, parameters)
+    by_period = uc_reductions_by_period(
+        benunit, period, parameters, apply_grace=apply_grace
+    )
     if by_period is None:
         return deductions, cap_reduction
     known, _, period_deductions, period_cap_reductions = by_period

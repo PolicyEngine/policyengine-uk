@@ -1,5 +1,6 @@
 """Salary-related contracting out, Pension Schemes Act 1993 s.41, 6 April 2015."""
 
+import numpy as np
 import pytest
 
 from policyengine_uk import Simulation
@@ -223,3 +224,20 @@ def test_member_turns_21_in_october():
     cost = 30_000 + 0.138 * (30_000 - 8_112) / 2 - 0.034 * 24_168
     for name in ("employer_cost", "adjusted_employer_cost"):
         assert sim.calculate(name, 2015)[0] == pytest.approx(cost, abs=0.01)
+
+
+@pytest.mark.parametrize("contracted", [False, True])
+def test_carers_allowance_counts_the_lower_contribution(contracted):
+    """A smaller contribution leaves more pay against the limit of £110 a week.
+
+    £13,000 less income tax of 20% x (13,000 - 10,600) = £480, half of £12,466
+    of pension contributions, and Class 1 of 12% x (13,000 - 8,060) = £592.80 is
+    £5,694.20, or £109.50 a week. The rebate of 1.4% x (13,000 - 5,832) =
+    £100.35 makes it £5,794.55, or £111.43, and the allowance of £62.10 a week
+    ends.
+    """
+    sim = simulation(13_000, contracted=contracted)
+    sim.set_input("personal_pension_contributions", 2015, np.array([12_466.0]))
+    sim.set_input("care_hours", 2015, np.array([40.0]))
+    allowance = sim.calculate("carers_allowance", 2015)[0]
+    assert allowance == pytest.approx(0 if contracted else 62.10 * 52, abs=0.01)

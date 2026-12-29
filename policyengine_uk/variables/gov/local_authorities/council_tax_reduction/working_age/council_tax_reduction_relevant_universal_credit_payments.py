@@ -1,5 +1,5 @@
 from policyengine_uk.model_api import *
-from policyengine_uk.utils.benefit_cap import uc_grace_period_share
+from policyengine_uk.utils.benefit_cap import uc_cap_exempt_share
 from policyengine_uk.variables.gov.local_authorities.council_tax_reduction.config import (
     is_scotland_scheme,
 )
@@ -7,8 +7,23 @@ from policyengine_uk.variables.gov.dwp.universal_credit._assessment_periods impo
     spread_over_awards,
 )
 from policyengine_uk.variables.gov.dwp.universal_credit.deductions._reduction_allocation import (
+    uc_reductions,
     uc_reductions_by_period,
 )
+
+
+def counted_with_and_without_cap(elements, counted, award, before, reduction, share):
+    """``counted``, or where the elements lie between the award with the cap
+    and without it, each kind of month on its own (reg 57(2)(d)).
+
+    ``before`` and ``reduction`` are the award before the cap and what the cap
+    takes from it in a month with the cap. ``share`` is the share of months
+    without it. Both awards are scaled to the ``award`` that is paid."""
+    average = before - (1 - share) * reduction
+    scale = award / where(average > 0, average, 1)
+    capped = scale * (before - reduction)
+    between = (average > 0) & (capped < elements) & (elements < scale * before)
+    return where(between, (1 - share) * capped + share * elements, counted)
 
 
 class council_tax_reduction_relevant_universal_credit_payments(Variable):
@@ -21,9 +36,11 @@ class council_tax_reduction_relevant_universal_credit_payments(Variable):
         "including the disabled child additions, plus the childcare costs "
         "element, or the whole award if lower. An award with no child element "
         "counts nothing. The standard allowance and the housing, carer and "
-        "limited capability elements are never income. For a family with "
-        "student income, which can end the award in some assessment periods "
-        "only, the elements are compared with the award in each period."
+        "limited capability elements are never income. The benefit cap "
+        "can lower the award in some months only (a grace period, weeks of "
+        "Guardian's Allowance). The elements are then compared with each kind "
+        "of award. For a family with student income, which can end the award "
+        "in some assessment periods only, they are compared in each period."
     )
     definition_period = YEAR
     unit = GBP
@@ -46,6 +63,27 @@ class council_tax_reduction_relevant_universal_credit_payments(Variable):
         has_child_element = child_element > 0
         elements = child_element + disabled_child_additions + childcare_element
         counted = min_(elements, award)
+        share = uc_cap_exempt_share(benunit, period, parameters)
+        scotland = parameters(period).gov.local_authorities.scotland
+        split = (
+            is_scotland_scheme(benunit.household("country", period))
+            & scotland.council_tax_reduction.working_age.in_effect
+            & (share > 0)
+        )
+        if split.any():
+            _, reduction = uc_reductions(benunit, period, parameters, apply_grace=False)
+            counted = where(
+                split,
+                counted_with_and_without_cap(
+                    elements,
+                    counted,
+                    award,
+                    benunit("universal_credit_pre_benefit_cap", period),
+                    reduction,
+                    share,
+                ),
+                counted,
+            )
         by_period = uc_reductions_by_period(
             benunit, period, parameters, apply_grace=False
         )
@@ -53,26 +91,16 @@ class council_tax_reduction_relevant_universal_credit_payments(Variable):
             known, awards, _, cap_reductions = by_period
             # A supplied payment can differ from the award after the cap. It
             # belongs to the periods that have an award.
-            grace = uc_grace_period_share(benunit, period, parameters)
-            average = awards - (1 - grace) * cap_reductions
+            average = awards - (1 - share) * cap_reductions
             payments = spread_over_awards(award, average)
             monthly = elements / MONTHS_IN_YEAR
             relevant = min_(monthly, payments)
-            scotland = parameters(period).gov.local_authorities.scotland
-            split = (
-                is_scotland_scheme(benunit.household("country", period))
-                & scotland.council_tax_reduction.working_age.in_effect
-                & (grace > 0)
-            )
-            # Reg 57(2)(d): only a limit between the two awards changes
-            # the result. Scale both parts to the same supplied annual total.
-            year = average.sum(axis=0)
-            divisor = where(year > 0, year, 1)
-            capped = award * (awards - cap_reductions) / divisor
-            uncapped = award * awards / divisor
+            # The payment of each period in proportion to its average award.
             relevant = where(
-                split & (capped < monthly) & (monthly < uncapped),
-                (1 - grace) * capped + grace * monthly,
+                split,
+                counted_with_and_without_cap(
+                    monthly, relevant, payments, awards, cap_reductions, share
+                ),
                 relevant,
             )
             counted = where(
