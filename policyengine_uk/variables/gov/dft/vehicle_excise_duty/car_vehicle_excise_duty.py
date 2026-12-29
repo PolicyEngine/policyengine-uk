@@ -44,9 +44,6 @@ class car_vehicle_excise_duty(Variable):
         thresholds = rates.dwp.pip.mobility.points_thresholds
         points = pip_category(person, period, thresholds, "m")
         standard = (points == levels.STANDARD.index) & (pip != levels.ENHANCED)
-        recovered = (pip == levels.NONE) & standard_mobility_points_for_duty(
-            person, period, thresholds
-        )
         enhanced = False
         for name, category in [("pip_m_category", pip), ("adp_mobility_category", adp)]:
             levels = category.possible_values
@@ -59,6 +56,9 @@ class car_vehicle_excise_duty(Variable):
         # whatever another person's entry stores for them (#1069).
         scottish = rates.social_security_scotland.adult_disability_payment
         uses_adp = person("uses_adp", period)
+        recovered = (pip == levels.NONE) & standard_mobility_points_for_duty(
+            person, period, rates.dwp.pip, scottish, uses_adp
+        )
         pip_own, pip_capped = mobility_for_duty(person, period, rates.dwp.pip, points)
         adp_own, adp_capped = mobility_for_duty(
             person, period, scottish, points, "adp_mobility_category"

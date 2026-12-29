@@ -4,6 +4,7 @@ import numpy as np
 from policyengine_core.periods import Period
 
 from policyengine_uk.model_api import select
+from policyengine_uk.utils.state_pension import split_amount_rows
 from policyengine_uk.utils.supplied_inputs import (
     reads_nonderived_value,
     redefines,
@@ -65,22 +66,56 @@ def entries(person, variable: str, period: Period, missing) -> dict:
     return by_start
 
 
-def standard_mobility_points_for_duty(person, period, thresholds):
+def _valid_assessment(person, period, start, assessed):
+    # SR 2016/215 art 3: earlier NI scores cannot establish an award.
+    if start.year < 2016:
+        country = person.household("country", period)
+        return assessed & (country != country.possible_values.NORTHERN_IRELAND)
+    return assessed
+
+
+def standard_mobility_points_for_duty(person, period, pip, adp, uses_adp):
     """Whose latest own mobility entry is a standard points assessment?"""
     points = entries(person, "pip_m_points", period, NOT_ASSESSED)
     if not points:
         return False
-    none = PIPCategory.NONE.index
-    categories = entries(person, "pip_m_category", period, none)
+    # Only duty distinguishes an entered NONE from an omitted category.
+    categories = {}
+    for name in ("pip_m_category", "adp_mobility_category"):
+        for year in supplied_input_periods(person, name):
+            if year.start > period.start:
+                break
+            values = supplied_input(person, name, year)
+            rows = split_amount_rows(person, name, year, values)
+            categories[year.start] = categories.get(year.start, False) | rows
     latest = np.full(person.count, NOT_ASSESSED)
     for start in sorted(points.keys() | categories.keys()):
         if start in points:
             values = points[start]
-            latest = np.where(values != NOT_ASSESSED, values, latest)
-        # A category wins a tie. NONE can be another person's default.
+            assessed = _valid_assessment(person, period, start, values != NOT_ASSESSED)
+            latest = np.where(assessed, values, latest)
         if start in categories:
-            latest = np.where(categories[start] != none, NOT_ASSESSED, latest)
-    return category_from_points(latest, thresholds) == PIPCategory.STANDARD.index
+            latest = np.where(categories[start], NOT_ASSESSED, latest)
+    standard = PIPCategory.STANDARD.index
+
+    def eligible(schedule, adp_category):
+        thresholds = schedule.mobility.points_thresholds
+        level = category_from_points(latest, thresholds)
+        if not (level == standard).any():
+            return False
+        limited = _mobility_limit(
+            person,
+            period,
+            thresholds,
+            level,
+            adp_category,
+            schedule.daily_living.points_thresholds,
+        )
+        return (level == standard) & (limited == standard)
+
+    return np.where(
+        uses_adp, eligible(adp, "adp_mobility_category"), eligible(pip, None)
+    )
 
 
 def latest_descriptors(person, period: Period, component: str):
@@ -384,10 +419,7 @@ def _assessments(person, period, component, thresholds, adp_category):
     for start, assessed, total, entered in _award_entries(
         person, period, component, adp_category
     ):
-        # Before commencement NI scores cannot establish an earlier award.
-        if start.year < 2016:
-            country = person.household("country", period)
-            assessed = assessed & (country != country.possible_values.NORTHERN_IRELAND)
+        assessed = _valid_assessment(person, period, start, assessed)
         year = period.offset(start.year - period.start.year)
         evidence = activity_evidence(person, year, component)
         score = evidence[0] if evidence is not None else NOT_ASSESSED
