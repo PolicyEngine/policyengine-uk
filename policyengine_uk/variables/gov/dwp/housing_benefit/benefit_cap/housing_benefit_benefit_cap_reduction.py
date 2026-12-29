@@ -17,7 +17,9 @@ class housing_benefit_benefit_cap_reduction(Variable):
         "Ireland's first year the reduction covers only the share of the year "
         "after the cap started (benefit_cap_share_of_year_in_operation). The "
         "cap takes nothing in the weeks a grace period covers "
-        "(housing_benefit_benefit_cap_grace_period_weeks, reg. 75E(3))."
+        "(housing_benefit_benefit_cap_grace_period_weeks, reg. 75E(3)). "
+        "After income-related ESA with support ends, the cap compares "
+        "the other benefits, spread evenly over the year, with the limit."
     )
     definition_period = YEAR
     unit = GBP
@@ -29,8 +31,16 @@ class housing_benefit_benefit_cap_reduction(Variable):
     )
 
     def formula(benunit, period, parameters):
+        # Reg 75F(1)(a) covers only weeks of receipt. The income-related
+        # award is wholly in those weeks, so none counts in the remainder.
+        share = benunit("housing_benefit_esa_support_share", period)
+        partial = where((share > 0) & (share < 1), share, 0)
+        expired = where(
+            partial > 0, benunit("claimant_or_partner_esa_income", period), 0
+        )
         excess = max_(
             benunit("benefit_cap_welfare_benefits", period)
+            - expired
             - benunit("housing_benefit_benefit_cap", period),
             0,
         )
@@ -51,4 +61,4 @@ class housing_benefit_benefit_cap_reduction(Variable):
         # Both are shares of the whole year, and the weeks entered are weeks
         # in which the cap would otherwise run, so they come off its share.
         in_operation = benunit("benefit_cap_share_of_year_in_operation", period)
-        return reduction * max_(in_operation - grace_period, 0)
+        return reduction * max_(in_operation - partial - grace_period, 0)

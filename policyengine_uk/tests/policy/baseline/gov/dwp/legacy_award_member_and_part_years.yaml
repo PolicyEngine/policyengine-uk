@@ -28,6 +28,26 @@
     has_own_esa_award: [false, true]
     uc_limited_capability_for_WRA: [false, false]
 
+- name: Temporary accommodation after income-related ESA ends on 1 July
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    people:
+      claimant: {age: 36, esa_includes_support_component: true}
+      partner: {age: 35, employment_income: 5700}
+    benunits:
+      family:
+        members: [claimant, partner]
+        in_specified_or_temporary_accommodation: true
+        esa_income: 1200
+        universal_credit_pre_benefit_cap: 0
+        housing_benefit_pre_benefit_cap: 30000
+    households:
+      home: {members: [claimant, partner], rent: 30000, region: NORTH_EAST}
+  output:
+    # After ESA ends only HB counts. (30000 - 22020) * 279 / 365.
+    housing_benefit_benefit_cap_reduction: 6099.78
+
 - name: With 15 ordinary hours the head keeps the award
   period: 2024
   input:
@@ -124,6 +144,63 @@
   output:
     uc_limited_capability_for_WRA: true
 
+- name: The NI exemption ends on 1 October
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    people:
+      partner: {age: 35}
+      claimant: {age: 36, esa_includes_support_component: true}
+    benunits:
+      family:
+        members: [partner, claimant]
+        esa_income: 1200
+        universal_credit_pre_benefit_cap: 0
+        housing_benefit_pre_benefit_cap: 30000
+    households:
+      home: {members: [partner, claimant], region: NORTHERN_IRELAND}
+  output:
+    # Without a further exemption the excess is 7980 for 187 of 365 days.
+    housing_benefit_benefit_cap_reduction: 4088.38
+
+- name: A separate full-year benefit still exempts the couple
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    people:
+      partner: {age: 35, pip_dl: 2000}
+      claimant: {age: 36, esa_includes_support_component: true}
+    benunits:
+      family:
+        members: [partner, claimant]
+        esa_income: 1200
+        universal_credit_pre_benefit_cap: 0
+        housing_benefit_pre_benefit_cap: 30000
+    households:
+      home: {members: [partner, claimant], region: NORTHERN_IRELAND}
+  output:
+    # Without a further exemption the excess is 7980 for 187 of 365 days.
+    housing_benefit_benefit_cap_reduction: 0.00
+
+- name: Contributory ESA with support continues
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    people:
+      partner: {age: 35, esa_contrib: 2000, esa_includes_support_component: true}
+      claimant: {age: 36, esa_includes_support_component: true}
+    benunits:
+      family:
+        members: [partner, claimant]
+        esa_income: 1200
+        universal_credit_pre_benefit_cap: 0
+        housing_benefit_pre_benefit_cap: 30000
+    households:
+      home: {members: [partner, claimant], region: NORTHERN_IRELAND}
+  output:
+    # Without a further exemption the excess is 7980 for 187 of 365 days.
+    housing_benefit_benefit_cap_reduction: 0.00
+
 - name: A reported ESA award leaves the other partner's disability proxy alone
   period: 2025
   input:
@@ -134,3 +211,58 @@
       family: {members: [claimant, partner], would_claim_uc: false}
   output:
     uc_limited_capability_for_WRA: [false, true]
+
+- name: A single claimant's unsaved ESA ends before the remaining capped days
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    age: 40
+    region: NORTH_EAST
+    esa_income_reported: 5000
+    would_claim_uc: false
+    would_claim_uc_at_legacy_closure: false
+    housing_benefit_pre_benefit_cap: 18403
+    universal_credit_pre_benefit_cap: 0
+  output:
+    # 5000 * 86/365. The excess after abolition is (18403 - 14753) * 279/365.
+    esa_income: 1178.08
+    housing_benefit_benefit_cap_reduction: 2790
+
+- name: An appointee saving protects the whole year
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    age: 40
+    region: NORTH_EAST
+    esa_income_reported: 5000
+    esa_income_appointee_saving: true
+    would_claim_uc: false
+    housing_benefit_pre_benefit_cap: 18403
+    universal_credit_pre_benefit_cap: 0
+  output:
+    esa_income: 5000
+    housing_benefit_benefit_cap_reduction: 0
+
+- name: The expired ESA cannot push the remaining weeks over the limit
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    age: 40
+    region: NORTH_EAST
+    esa_income: 1200
+    housing_benefit_pre_benefit_cap: 14753
+    universal_credit_pre_benefit_cap: 0
+  output:
+    housing_benefit_benefit_cap_reduction: 0
+
+- name: A positive award entered after abolition still overrides closure
+  period: 2027
+  absolute_error_margin: 0.01
+  input:
+    age: 40
+    region: NORTH_EAST
+    esa_income: 1200
+    housing_benefit_pre_benefit_cap: 18403
+    universal_credit_pre_benefit_cap: 0
+  output:
+    housing_benefit_benefit_cap_reduction: 0
