@@ -1,3 +1,10 @@
+## [3.31.1] - 2026-12-29
+
+### Fixed
+
+- Read a family entered as married or as a couple as a couple whatever the age gap, where a partner 20 or more years younger was taken for the claimant's child, and give joint Universal Credit claimants the joint benefit cap unless their own family is entered as single.
+
+
 ## [3.31.0] - 2026-12-29
 
 ### Added

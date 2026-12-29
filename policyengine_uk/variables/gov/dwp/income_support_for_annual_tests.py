@@ -1,4 +1,5 @@
 from policyengine_uk.model_api import *
+from policyengine_uk.utils.supplied_inputs import is_supplied_input
 
 
 class income_support_for_annual_tests(Variable):
@@ -11,13 +12,17 @@ class income_support_for_annual_tests(Variable):
         "For a yes/no test with no qualifying date, keep the annual statutory "
         "pay assessment. An award arising only in weeks without statutory "
         "pay cannot establish receipt on a particular date or throughout "
-        "the year. Cash totals and the mortgage loan use the actual award."
+        "the year. An award that somebody entered passes every test. The "
+        "amount of Income Support itself and the mortgage loan use the award "
+        "for the weeks it is due."
     )
     reference = "https://www.legislation.gov.uk/uksi/1987/1967/regulation/32"
 
     def formula(benunit, period, parameters):
         paid = benunit("income_support", period)
-        if not (paid > 0).any():
+        if not (paid > 0).any() or is_supplied_input(
+            benunit, "income_support", period, paid
+        ):
             return paid
         person = benunit.members
         timed = person.empty_array() > 0

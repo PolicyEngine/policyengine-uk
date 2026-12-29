@@ -6,15 +6,18 @@ from policyengine_uk.model_api import WEEKS_IN_YEAR
 
 
 def income_periods(family, period, parameters):
-    """Yield start, end and annualised income. Spells end together.
+    """Yield start, end and annualised income.
 
-    A family has at most two claimants. Only the shortest and longest
-    duration of each payment can therefore change its weekly income.
+    The adults' spells end together. One person's payments follow one another,
+    because nobody gets two of them for the same week. A family has at most
+    two claimants, so the first and last start and end of each payment are all
+    the points at which its weekly income can change.
     """
     person = family.members
     member = person("is_claimant_or_partner", period)
     income = family("income_support_applicable_income", period)
     spells = []
+    taken = person.empty_array().astype(float)
     for name in (
         "statutory_maternity_pay",
         "statutory_paternity_pay",
@@ -53,12 +56,10 @@ def income_periods(family, period, parameters):
                 paid = np.where(explicit, np.maximum(0, paid - displaced), paid)
         partial = (paid > 0) & (weeks > 0) & (weeks < WEEKS_IN_YEAR)
         if partial.any():
-            spells.append(
-                (
-                    np.where(partial, paid, 0),
-                    np.where(partial, weeks, WEEKS_IN_YEAR).astype(float),
-                )
-            )
+            length = np.where(partial, weeks, 0).astype(float) / WEEKS_IN_YEAR
+            finish = np.maximum(1 - taken, length)
+            taken = taken + length
+            spells.append((np.where(partial, paid, 0), partial, length, finish))
 
     start = family.empty_array()
     end = start + 1
@@ -67,14 +68,12 @@ def income_periods(family, period, parameters):
         return
     boundaries = [end]
     base = income.astype(float)
-    for paid, weeks in spells:
+    for paid, partial, length, finish in spells:
         base -= family.sum(paid)
-        boundaries.extend(
-            [
-                1 - family.min(weeks) / WEEKS_IN_YEAR,
-                1 - family.max(weeks) / WEEKS_IN_YEAR,
-            ]
-        )
+        # Children and others without the payment have no boundary.
+        for point in (finish - length, finish):
+            boundaries.append(family.min(np.where(partial, point, 1)))
+            boundaries.append(family.max(np.where(partial, point, 0)))
     # If the timed payments alone exceed net assessable income, the
     # deductions belong to their paid weeks. Preserve the annual total.
     gross = income - base
@@ -82,10 +81,11 @@ def income_periods(family, period, parameters):
     for stop in np.sort(boundaries, axis=0):
         if (stop > start).any():
             current = np.maximum(0, base)
-            for paid, weeks in spells:
-                active = family.project(start) >= 1 - weeks / WEEKS_IN_YEAR
+            middle = family.project((start + stop) / 2)
+            for paid, partial, length, finish in spells:
+                active = partial & (middle > finish - length) & (middle < finish)
                 current = current + net_share * family.sum(
-                    active * paid * WEEKS_IN_YEAR / weeks
+                    active * paid / np.where(partial, length, 1)
                 )
             yield start, stop, current
         start = stop
