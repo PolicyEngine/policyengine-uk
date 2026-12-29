@@ -108,3 +108,37 @@ def test_an_amount_given_to_a_spouse_is_added_back(supplied):
     )
     assert sim.calculate("pension_tax_allowance", 2027)[0] == 0
     assert sim.calculate("income_tax", 2027)[0] == pytest.approx(170, abs=0.01)
+
+
+@pytest.mark.parametrize("country, rate", [("ENGLAND", 0.20), ("SCOTLAND", 0.19)])
+def test_a_gift_that_a_full_transfer_gives_back(country, rate):
+    # Entered totals of a run in which she gave £1,300 of £13,000. The tax puts
+    # it back for this couple, so £186.40 is taxed and no reduction is left.
+    year = 2027
+    situation = couple(
+        year,
+        dict(
+            age=70,
+            private_pension_income=13_186.40,
+            state_pension=0,
+            allowances=11_700,
+            makes_marriage_allowance_election=True,
+            cps_baseline_marriage_allowance_debit=1_300,
+        ),
+        dict(
+            age=55,
+            employment_income=30_000,
+            allowances=12_570,
+            cps_baseline_marriage_allowance_debit=0,
+        ),
+    )
+    for home in situation["households"].values():
+        home["country"] = {year: country}
+    reform = {f"{CPS}.{k}": {str(year): v} for k, v in EXPANDED.items()}
+    sim = Simulation(
+        situation=situation, reform={**reform, PENSIONER: {str(year): 13_000}}
+    )
+    assert sim.calculate("pension_tax_allowance", year)[0] == 0
+    assert sim.calculate("income_tax", year)[0] == pytest.approx(
+        186.40 * rate, abs=0.01
+    )
