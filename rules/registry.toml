@@ -1894,6 +1894,14 @@ until = "Core checks a whole reform before it applies any part of it, applies it
 [[include.exception]]
 rule = "core.usage.replaced-methods"
 path = "policyengine_uk/tax_benefit_system.py"
+function = "CountryTaxBenefitSystem.clone"
+finding = "TaxBenefitSystem.clone"
+reason = "It gives a copied system lists of its own for the variables that a variable adds up or subtracts, because core's copy of a variable shares them with the original."
+until = "Core's copy of a variable copies these lists too, and keeps their type (https://github.com/PolicyEngine/policyengine-uk/issues/3997)."
+
+[[include.exception]]
+rule = "core.usage.replaced-methods"
+path = "policyengine_uk/tax_benefit_system.py"
 function = "CountryTaxBenefitSystem.modify_parameters"
 finding = "TaxBenefitSystem.modify_parameters"
 reason = "It refuses a dictionary of changes that names a removed parameter, before any of them applies."
