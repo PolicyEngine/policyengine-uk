@@ -1,4 +1,6 @@
 from policyengine_uk.model_api import *
+from policyengine_uk.utils.entries_for_one_year import calculate_without_carrying_over
+from policyengine_uk.utils.monthly_facts import set_monthly_fact
 
 
 class is_before_child_benefit_terminal_date(Variable):
@@ -14,9 +16,11 @@ class is_before_child_benefit_terminal_date(Variable):
         "for one (Child Benefit (General) Regulations 2006 reg. 7(2), Cases 1 "
         "and 2). The model holds one education status for the year and no "
         "leaving date, so this is false unless set. "
-        "It applies only to the year it is entered for. Enter it again for "
-        "any later year it is true of."
+        "Enter true for a whole year or for individual months. "
+        "Each month counts its Mondays from April to the following March."
     )
     definition_period = YEAR
+    calculate_output = calculate_without_carrying_over
+    set_input = set_monthly_fact
     default_value = False
     reference = "https://www.legislation.gov.uk/uksi/2006/223/regulation/7"
