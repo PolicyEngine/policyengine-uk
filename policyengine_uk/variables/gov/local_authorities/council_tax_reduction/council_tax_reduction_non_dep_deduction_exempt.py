@@ -11,7 +11,9 @@ class council_tax_reduction_non_dep_deduction_exempt(Variable):
     label = "Exempt from national Council Tax Reduction non-dependant deductions"
     documentation = (
         "Modelled exemptions in the England pensioner, Scottish and Welsh "
-        "schemes: a full-time student; a non-dependant on Income Support, "
+        "schemes: a full-time student, but not someone of 18 or 19 in "
+        "remunerative work with no education entered; "
+        "a non-dependant on Income Support, "
         "income-based JSA, income-related ESA or State Pension Credit (any "
         "age), and in Scotland's working-age scheme from April 2022 one whose "
         "partner is on Income Support, income-based JSA or income-related ESA "

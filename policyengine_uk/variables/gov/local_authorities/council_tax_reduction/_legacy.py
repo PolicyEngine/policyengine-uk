@@ -2,6 +2,7 @@ from policyengine_uk.model_api import *
 from policyengine_uk.variables.gov.dwp.housing_benefit.non_dep_deduction._non_dependants import (
     deduction_per_family,
     has_earned_income,
+    works_and_only_assumed_to_study,
 )
 from policyengine_uk.variables.gov.local_authorities.council_tax_reduction._suspended_floor import (
     add_suspended_floor_months,
@@ -479,7 +480,11 @@ def normal_gross_income_non_dep_deduction(
         ctr.non_dep_deduction.amount.calc(max_(0, weekly_gross_income)),
         ctr.non_dep_deduction.amount.calc(0),
     )
-    full_time_student = is_full_time_ctr_student(person, period)
+    full_time_student = is_full_time_ctr_student(
+        person, period
+    ) & ~works_and_only_assumed_to_study(
+        person, period, ctr.non_dep_deduction.remunerative_work_hours
+    )
     # No deduction for a non-dependant "who is on" Income Support, State
     # Pension Credit, income-based JSA or income-related ESA (para 30(8)(a)).
     # A person is on income-based JSA or income-related ESA when it is payable

@@ -14,6 +14,7 @@ from policyengine_uk.utils.single_precision import exact_pence, whole_pence
 from policyengine_uk.utils.supplied_inputs import is_supplied_input, supplied_by
 from policyengine_uk.variables.gov.dwp.housing_benefit.non_dep_deduction._non_dependants import (
     universal_credit_award,
+    works_and_only_assumed_to_study,
 )
 from policyengine_uk.variables.gov.local_authorities.council_tax_reduction.council_tax_reduction_joint_liability_share import (
     is_full_time_student_non_dep,
@@ -295,17 +296,17 @@ def deduction_for_each_person(benunit, awards, period, limits, pays_costs):
     # training"
     training_allowance = exception == kinds.YOUTH_TRAINING_ALLOWANCE
     # 14(7)(c): "a full-time student", which regulation 1(2) takes from regulation
-    # 61(1) of the Income Support regulations: under pensionable age, not a child
-    # or qualifying young person, and under 19 only on a course of advanced
-    # education. That turns on the person's own age and course. So a pupil of 18 or
-    # 19 brings a deduction, also as somebody's partner or in a family of their own.
-    # Without an entry the model takes everyone of 18 or 19 to be in advanced
-    # education. Before 6 December 2018 a student who
-    # worked in the summer vacation could count, and (cc) let out every student
-    # whose claimant was 65: the model never counts one.
-    # An entry says whether the course is full-time, and enrolment counts only
-    # without one. An entry for anyone in the simulation counts for everyone in it
-    # (issue #3350): whoever has none then counts as not studying.
+    # 61(1) of the Income Support regulations: under pensionable age, not a child or
+    # qualifying young person, and under 19 only on a course of advanced education.
+    # That turns on the person's own age and course. So a pupil of 18 or 19 brings a
+    # deduction, also as somebody's partner or in a family of their own. Without an
+    # entry the model takes everyone of 18 or 19 to be in advanced education, unless
+    # they work remunerative hours. Before 6 December 2018 a student who worked in the
+    # summer vacation could count, and (cc) let out every student whose claimant was
+    # 65: the model never counts one. An entry says whether the course is full-time,
+    # and enrolment counts only without one. An entry for anyone in the simulation
+    # counts for everyone in it (issue #3350): whoever has none then counts as not
+    # studying.
     name = "is_in_full_time_education"
     attendance = person(name, period)
     entered = is_supplied_input(person, name, period, attendance)
@@ -334,7 +335,14 @@ def deduction_for_each_person(benunit, awards, period, limits, pays_costs):
         & ~person("in_HE", period)
     )
     student = (
-        where(entered, attendance, is_full_time_student_non_dep(person, period))
+        where(
+            entered,
+            attendance,
+            is_full_time_student_non_dep(person, period)
+            & ~works_and_only_assumed_to_study(
+                person, period, limits.remunerative_work_hours
+            ),
+        )
         & ~person("is_SP_age", period)
         & ~pupil
         & ~training_only
