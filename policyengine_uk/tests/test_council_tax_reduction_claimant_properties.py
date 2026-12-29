@@ -352,8 +352,11 @@ def test_claimant_invariants(population):
     newham = np.array(
         [house["scheme"] == ("ENGLAND", "NEWHAM") for house in population]
     )
-    # Newham counts part-time students in the pensioner's divisor.
-    default_excluded &= ~newham[person_household] | calc(
+    # Newham counts part-time students in the pensioner's divisor. Without an
+    # entry of full-time study a student counts as full-time. Only the homes
+    # with bill_limit_binds have one.
+    entered = np.array([house.get("bill_limit_binds", False) for house in population])
+    default_excluded &= ~(newham & entered)[person_household] | calc(
         sim, "is_in_full_time_education"
     )
     newham_working_age = newham[unit_household] & ~pensioner
