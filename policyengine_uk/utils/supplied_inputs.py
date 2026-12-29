@@ -183,7 +183,6 @@ SUPPLIED_INPUT_VARIABLES = frozenset(
         "receives_carer_support_payment",
         "receives_carers_allowance",
         "relation_type",
-        "savings",
         "savings_credit",
         "sda",
         "self_employment_income",
@@ -418,14 +417,6 @@ def latest_supplied_input_period(
         key=lambda period: _latest_input_key(period, definition_period),
         default=None,
     )
-
-
-def has_newer_input(population, name, other_population, other_name, period):
-    """Compare the two inputs' latest observations through the assessment year."""
-    before = period.offset(1)
-    latest = latest_supplied_input_period(population, name, before)
-    other = latest_supplied_input_period(other_population, other_name, before)
-    return latest is not None and other is not None and latest.start > other.start
 
 
 def supplied_by(population, variable_name: str, period: Period) -> bool:
