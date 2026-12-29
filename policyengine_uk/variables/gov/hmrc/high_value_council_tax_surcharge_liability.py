@@ -35,6 +35,10 @@ def thresholds_in_the_prices_of(period, thresholds, household, value_name):
         key=lambda stored: stored.start,
         default=None,
     )
+    variable = simulation.tax_benefit_system.get_variable(value_name)
+    if latest and latest.start < period.start and variable.get_formula(period):
+        # A reform that values homes by a formula comes before an older entry.
+        latest = None
     values = None
     given = level(latest.start) if latest else None
     grown = 1
