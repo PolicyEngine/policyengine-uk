@@ -1,0 +1,218 @@
+- name: April and May cover eight Mondays
+  period: 2025
+  absolute_error_margin: 0.01
+  input:
+    people:
+      parent:
+        age: 45
+      leaver:
+        age: 18
+        current_education: NOT_IN_EDUCATION
+        is_before_child_benefit_terminal_date: {2025-04: true, 2025-05: true}
+    benunits:
+      family:
+        members: [parent, leaver]
+        would_claim_child_benefit: true
+    households:
+      home:
+        members: [parent, leaver]
+        region: LONDON
+  output:
+    # 8 x £26.05
+    child_benefit:
+      2025: 208.40
+      2026: 0
+
+- name: Extension in June covers five Mondays
+  period: 2025
+  absolute_error_margin: 0.01
+  input:
+    people:
+      parent:
+        age: 45
+      leaver:
+        age: 17
+        current_education: NOT_IN_EDUCATION
+        is_in_child_benefit_extension_period: {2025-06: true}
+    benunits:
+      family:
+        members: [parent, leaver]
+        would_claim_child_benefit: true
+    households:
+      home:
+        members: [parent, leaver]
+        region: LONDON
+  output:
+    # 5 x £26.05
+    child_benefit:
+      2025: 130.25
+      2026: 0
+
+- name: March belongs to the year starting the previous April
+  period: 2025
+  absolute_error_margin: 0.01
+  input:
+    people:
+      parent:
+        age: 45
+      leaver:
+        age: 18
+        current_education: NOT_IN_EDUCATION
+        is_before_child_benefit_terminal_date: {2026-03: true}
+    benunits:
+      family:
+        members: [parent, leaver]
+        would_claim_child_benefit: true
+    households:
+      home:
+        members: [parent, leaver]
+        region: LONDON
+  output:
+    # 5 x £26.05
+    child_benefit:
+      2025: 130.25
+      2026: 0
+
+- name: Twelve months include 52 Mondays
+  period: 2025
+  absolute_error_margin: 0.01
+  input:
+    people:
+      parent:
+        age: 45
+      leaver:
+        age: 18
+        current_education: NOT_IN_EDUCATION
+        is_before_child_benefit_terminal_date: {2025-04: true, 2025-05: true, 2025-06: true, 2025-07: true, 2025-08: true, 2025-09: true, 2025-10: true, 2025-11: true, 2025-12: true, 2026-01: true, 2026-02: true, 2026-03: true}
+    benunits:
+      family:
+        members: [parent, leaver]
+        would_claim_child_benefit: true
+    households:
+      home:
+        members: [parent, leaver]
+        region: LONDON
+  output:
+    # 52 x £26.05
+    child_benefit:
+      2025: 1354.60
+      2026: 0
+
+- name: A whole year keeps 52 weeks
+  period: 2025
+  absolute_error_margin: 0.01
+  input:
+    people:
+      parent:
+        age: 45
+      leaver:
+        age: 18
+        current_education: NOT_IN_EDUCATION
+        is_before_child_benefit_terminal_date: {2025: true}
+    benunits:
+      family:
+        members: [parent, leaver]
+        would_claim_child_benefit: true
+    households:
+      home:
+        members: [parent, leaver]
+        region: LONDON
+  output:
+    # 52 x £26.05
+    child_benefit:
+      2025: 1354.60
+      2026: 0
+
+- name: A younger child receives the higher rate outside May
+  period: 2025
+  absolute_error_margin: 0.01
+  input:
+    people:
+      parent:
+        age: 45
+      leaver:
+        age: 18
+        current_education: NOT_IN_EDUCATION
+        is_before_child_benefit_terminal_date: {2025-05: true}
+      younger:
+        age: 10
+    benunits:
+      family:
+        members: [parent, leaver, younger]
+        would_claim_child_benefit: true
+    households:
+      home:
+        members: [parent, leaver, younger]
+        region: LONDON
+  output:
+    # 52 x £26.05 + 4 x £17.25
+    child_benefit:
+      2025: 1423.60
+      2026: 1406.60
+
+- name: No entry gives no award
+  period: 2025
+  absolute_error_margin: 0.01
+  input:
+    people:
+      parent:
+        age: 45
+      leaver:
+        age: 18
+        current_education: NOT_IN_EDUCATION
+    benunits:
+      family:
+        members: [parent, leaver]
+        would_claim_child_benefit: true
+    households:
+      home:
+        members: [parent, leaver]
+        region: LONDON
+  output:
+    # 0 x £26.05
+    child_benefit:
+      2025: 0.00
+      2026: 0
+
+- name: An annual sibling keeps 52 weeks in a year with 53 Mondays
+  period: 2024
+  absolute_error_margin: 0.01
+  input:
+    people:
+      parent:
+        age: 45
+      leaver:
+        age: 17
+        current_education: NOT_IN_EDUCATION
+        is_before_child_benefit_terminal_date: {2024-05: true}
+        is_in_child_benefit_extension_period: {2024-05: true, 2024-06: true}
+      younger:
+        age: 10
+    benunits:
+      family:
+        members: [parent, leaver, younger]
+  output:
+    # May and June have four Mondays each. May counts only once.
+    # 52 x £25.60 + 8 x £16.95.
+    child_benefit_entitlement: 1466.80
+
+- name: The high income charge follows the weeks actually paid
+  period: 2025
+  absolute_error_margin: 0.01
+  input:
+    people:
+      parent:
+        age: 45
+        adjusted_net_income: 70000
+      leaver:
+        age: 18
+        current_education: NOT_IN_EDUCATION
+        is_before_child_benefit_terminal_date: {2025-04: true, 2025-05: true}
+    benunits:
+      family:
+        members: [parent, leaver]
+        would_claim_child_benefit: true
+        child_benefit_opts_out: false
+  output:
+    # ITEPA s.681C. (£70,000 - £60,000) / £200 = 50%, on £208.
+    CB_HITC: [104, 0]
