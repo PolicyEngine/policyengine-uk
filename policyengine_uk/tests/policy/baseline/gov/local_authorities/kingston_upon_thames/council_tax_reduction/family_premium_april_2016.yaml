@@ -21,12 +21,13 @@
 
 
 - name: A trading loss does not change the premium in 2016
-  # 2,000 - 20% x (8,500 - 8,187.40) = 1,937.48.
+  # A loss doesn't come off other income (para 61(10)).
+  # 2,000 - 20% x (9,000 - 8,187.40) = 1,837.48.
   period: 2016
   absolute_error_margin: 0.01
   input:
     people:
-      parent: {age: 35, private_pension_income: 9_000, self_employment_income: -500}
+      parent: {age: 35, private_pension_income: 9_000, trading_loss: 500}
       child: {age: 6}
     benunits:
       family: {members: [parent, child], would_claim_uc: false, would_claim_council_tax_reduction: true}
@@ -34,7 +35,7 @@
       home: {members: [parent, child], region: LONDON, local_authority: KINGSTON_UPON_THAMES, council_tax: 2_000}
   output:
     council_tax_reduction_applicable_amount: 8_187.40
-    council_tax_reduction: 1_937.48
+    council_tax_reduction: 1_837.48
 
 
 - name: A claim from before May 2016 keeps the premium in 2017
@@ -72,12 +73,13 @@
 
 
 - name: A protected claim with a trading loss keeps the premium in 2017
-  # 2,000 - 20% x (8,500 - 8,187.40) = 1,937.48.
+  # A loss doesn't come off other income (para 61(10)).
+  # 2,000 - 20% x (9,000 - 8,187.40) = 1,837.48.
   period: 2017
   absolute_error_margin: 0.01
   input:
     people:
-      parent: {age: 35, private_pension_income: 9_000, self_employment_income: -500}
+      parent: {age: 35, private_pension_income: 9_000, trading_loss: 500}
       child: {age: 6}
     benunits:
       family: {members: [parent, child], would_claim_uc: false, would_claim_council_tax_reduction: true, council_tax_reduction_family_premium_protected: true}
@@ -85,7 +87,7 @@
       home: {members: [parent, child], region: LONDON, local_authority: KINGSTON_UPON_THAMES, council_tax: 2_000}
   output:
     council_tax_reduction_applicable_amount: 8_187.40
-    council_tax_reduction: 1_937.48
+    council_tax_reduction: 1_837.48
 
 
 - name: A protected claim keeps the uprated premium in 2026
