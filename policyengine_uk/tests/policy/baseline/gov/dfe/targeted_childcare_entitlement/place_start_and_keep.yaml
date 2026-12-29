@@ -259,3 +259,51 @@
         income_support: 1000
   output:
     targeted_childcare_entitlement: [0, 5073, 1691]
+
+# An entered annual share alone would bring all three terms, £4,719.60.
+- name: A first start next April brings nothing beside an entered annual share
+  period: 2017
+  absolute_error_margin: 0.01
+  input:
+    <<: *old
+    date_of_birth: 20150331
+    early_years_term_share_before_school: 1
+    targeted_childcare_first_term: 4
+  output:
+    targeted_childcare_entitlement: 0
+
+# The start decides (SI 2014/2147 reg 4(3)).
+- name: A first start in January brings one term beside an entered annual share
+  period: 2017
+  absolute_error_margin: 0.01
+  input:
+    <<: *old
+    date_of_birth: 20150331
+    early_years_term_share_before_school: 1
+    targeted_childcare_first_term: 3
+  output:
+    targeted_childcare_entitlement: 1573.20
+
+# The child is two after 1 September, so the first term is January (reg 3(4)).
+- name: A birthday on 1 September leaves one term beside an entered annual share
+  period: 2017
+  absolute_error_margin: 0.01
+  input:
+    <<: *old
+    date_of_birth: 20150901
+    early_years_term_share_before_school: 1
+    targeted_childcare_first_term: 1
+  output:
+    targeted_childcare_entitlement: 1573.20
+
+# The child is three in December, so only September to December is left.
+- name: The hours for three-year-olds end the place beside an entered annual share
+  period: 2017
+  absolute_error_margin: 0.01
+  input:
+    <<: *old
+    date_of_birth: 20141201
+    early_years_term_share_before_school: 1
+    targeted_childcare_first_term: 2
+  output:
+    targeted_childcare_entitlement: 1573.20
