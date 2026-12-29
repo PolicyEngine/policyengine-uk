@@ -1,4 +1,6 @@
-- name: A partner's later enhanced category leaves the driver's standard points intact
+# The YAML builder supplies the whole category array, including NONE for
+# the driver. Simulation(situation=...) preserves omissions in the Python cases.
+- name: A complete category array ends the driver's earlier standard points
   period: 2025
   absolute_error_margin: 0.01
   input:
@@ -20,7 +22,7 @@
       home:
         members: [driver, partner]
   output:
-    vehicle_excise_duty: 110  # Schedule 1 paragraphs 1 and 1ZA, £220 x 50%.
+    vehicle_excise_duty: 220  # Schedule 1 para 1, up to 1,549 cc. No current award for para 1ZA.
 
 # Section 62(1C), UK registration on 1 December after over 6,000 km.
 # Schedule 1, standard £180 in 2023 and £190 in 2024, first rate £2,605.
