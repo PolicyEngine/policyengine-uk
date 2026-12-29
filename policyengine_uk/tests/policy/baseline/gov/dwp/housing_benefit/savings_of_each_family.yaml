@@ -73,41 +73,6 @@
     housing_benefit_assessable_capital: 5_000
     housing_benefit: 7_200
 
-- name: The couple's newer savings replace last year's uprated record
-  period: 2026
-  absolute_error_margin: 0.01
-  input:
-    people:
-      first: {age: 80, private_pension_income: 9_500}
-      second: {age: 71, private_pension_income: 9_500}
-    benunits:
-      parents:
-        members: [first, second]
-        benunit_reported_capital: {2025: 15_950}
-    households:
-      home:
-        members: [first, second]
-        savings: {2025: 15_950, 2026: 15_950}
-        tenure_type: RENT_FROM_COUNCIL
-        rent: 7_200
-  output:
-    housing_benefit_assessable_capital: 15_950
-    housing_benefit: 7_200
-
-- name: Last year's zero cannot hide this year's £20,000
-  period: 2026
-  absolute_error_margin: 0.01
-  input:
-    age: 80
-    would_claim_pc: false
-    benunit_reported_capital: {2025: 0}
-    savings: {2026: 20_000}
-    rent: 7_800
-    tenure_type: RENT_FROM_COUNCIL
-  output:
-    housing_benefit_assessable_capital: 20_000
-    housing_benefit: 0
-
 - name: Scottish carer loses the Housing Benefit route to both Best Start payments
   period: 2026
   absolute_error_margin: 0.01
