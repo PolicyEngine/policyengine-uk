@@ -301,6 +301,7 @@ def test_household_benefit_variables_equal_main():
     expected = MAIN_HOUSEHOLD_BENEFIT_VARIABLES + [
         "armed_forces_independence_payment",
         "northern_ireland_energy_payment",
+        "cold_weather_payment",
         "low_earners_pension_payment",
         "ni_pip_supplementary_payment",
         # Issue #3442.
