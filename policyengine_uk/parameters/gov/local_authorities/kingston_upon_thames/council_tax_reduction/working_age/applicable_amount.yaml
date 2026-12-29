@@ -173,8 +173,10 @@ protected_family_premium:
   values:
     # The introduction to every text from 2023-24 to 2026-27 says that the end of
     # the premium affects only new claims and new births from 1 May 2016. The note
-    # to Sch. 3 para. 4(1A) cites reg. 3 of SI 2015/2041, which keeps the premium
-    # on earlier awards. The texts also say that the council uprates its premiums
+    # to Sch. 3 para. 4(1A) names the regulations that ended the premium by their
+    # title and as "No 2014 of 2015". The title is the one of SI 2015/2041, whose
+    # reg. 3 keeps the premium on earlier awards. Para. 4(1A) itself prints nil
+    # from 1 May 2016 without that exception. The texts also say that the council uprates its premiums
     # with the prescribed ones, so these are the Housing Benefit amounts. The
     # working-age tables still print the 17.60 of 2020-21.
     2016-05-01: 17.45
