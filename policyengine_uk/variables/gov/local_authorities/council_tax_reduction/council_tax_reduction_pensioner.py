@@ -3,8 +3,16 @@ from policyengine_uk.variables.household.demographic.country import Country
 
 
 def younger_partner_applies(benunit, period, partners, over_age):
-    named = partners & benunit.members("is_council_tax_reduction_applicant", period)
-    return benunit.any(named & ~over_age) & ~benunit.any(named & over_age)
+    """Whether only a partner under the qualifying age can be the applicant.
+
+    Somebody liable for the council tax applies: the one named, if one is, or
+    else either liable partner.
+    """
+    person = benunit.members
+    liable = partners & person("council_tax_reduction_liable_person", period)
+    named = liable & person("is_council_tax_reduction_applicant", period)
+    applicant = liable & (named | ~benunit.project(benunit.sum(named) == 1))
+    return benunit.any(applicant & ~over_age) & ~benunit.any(applicant & over_age)
 
 
 def welsh_mixed_age_applicant(benunit, period):
@@ -40,8 +48,9 @@ class council_tax_reduction_pensioner(Variable):
     documentation = (
         "Whether this family's claim falls under the pension-age Council Tax "
         "Reduction rules. In England and Wales the applicant must have "
-        "reached the qualifying age for State Pension Credit. If both or "
-        "neither partner is named, the model assumes the older one applies. "
+        "reached the qualifying age for State Pension Credit. Only a partner "
+        "liable for the council tax can apply. If both are liable and both or "
+        "neither is named, the model assumes the older one applies. "
         "In Scotland either partner reaching that age suffices. In each "
         "case neither partner may be "
         "on Income Support, income-based Jobseeker's Allowance or "
