@@ -244,3 +244,92 @@ def test_the_report_runs_after_a_failed_part_but_not_after_a_cancelled_run():
     )
     assert chosen["env"]["COMMITS"] == "${{ needs.commits.result }}"
     assert report["steps"].index(chosen) == 0
+
+
+# Stands in for a side's Python in a part job: records where it ran and its
+# arguments, writes a result unless told not to, and exits with EXIT_CODE.
+PART_STAND_IN = """#!/bin/bash
+echo "$PWD" > "$RUNNER_TEMP/directory"
+echo "$*" > "$RUNNER_TEMP/arguments"
+if [ -z "$NO_RESULT" ]; then
+  echo '{}' > "$GITHUB_WORKSPACE/measured/$(basename "$PWD")/result.json"
+fi
+exit "${EXIT_CODE:-0}"
+"""
+
+
+def run_share(tmp_path, side, **env):
+    from policyengine_uk.tests.code_health.test_aggregate_impact_workflow import (
+        git,
+        run_step,
+    )
+
+    (tmp_path / "head" / "policyengine_uk" / "utils" / "aggregate_impact").mkdir(
+        parents=True, exist_ok=True
+    )
+    (tmp_path / "runner_temp").mkdir(exist_ok=True)
+    python = tmp_path / side / ".venv" / "bin" / "python"
+    python.parent.mkdir(parents=True, exist_ok=True)
+    python.write_text(PART_STAND_IN)
+    python.chmod(0o755)
+    git(tmp_path / side, "init", "-q")
+    git(tmp_path / side, "commit", "-q", "--allow-empty", "-m", side)
+    sha = git(tmp_path / side, "rev-parse", "HEAD")
+    process, _ = run_step(
+        "Measure the share",
+        tmp_path,
+        HUGGING_FACE_TOKEN="not-a-token",
+        SIDE=side,
+        PART="counted-once",
+        SHARE="2/5",
+        BASE_NAME="main",
+        HEAD_NAME="#4000 merged into main",
+        GITHUB_WORKSPACE=str(tmp_path),
+        RUNNER_TEMP=str(tmp_path / "runner_temp"),
+        **env,
+    )
+    return process, sha
+
+
+@pytest.mark.parametrize(
+    "side, name", [("base", "main"), ("head", "#4000 merged into main")]
+)
+def test_a_part_job_measures_its_share_of_its_side(tmp_path, side, name):
+    """With the commit and name that the report job's current-law
+    measurement of the side records, which merge checks."""
+    process, sha = run_share(tmp_path, side)
+
+    assert process.returncode == 0, process.stdout + process.stderr
+    runner_temp = tmp_path / "runner_temp"
+    assert (runner_temp / "directory").read_text().strip() == str(tmp_path / side)
+    arguments = (runner_temp / "arguments").read_text().strip()
+    workspace = str(tmp_path)
+    assert arguments == (
+        f"-m pe_uk_aggregate_impact measure --label {side} --part counted-once "
+        f"--share 2/5 --pin {workspace}/head/policyengine_uk/tests/certified_dataset.yaml "
+        f"--fallback-partition {workspace}/head/policyengine_uk/data/fiscal_partition.yaml "
+        f"--git-sha {sha} --git-ref {name} --out {workspace}/measured/{side}"
+    )
+    assert (runner_temp / "tool" / "pe_uk_aggregate_impact").is_dir()
+
+
+@pytest.mark.parametrize(
+    "env, returncode, no_result",
+    [
+        ({"EXIT_CODE": "1"}, 1, False),
+        ({"EXIT_CODE": "137", "NO_RESULT": "1"}, 137, True),
+    ],
+)
+def test_a_part_job_fails_when_its_measurement_fails(
+    tmp_path, env, returncode, no_result
+):
+    """A crash fails the job, and its recorded result is still uploaded; a
+    measurement killed before it wrote one is named."""
+    process, _ = run_share(tmp_path, "base", **env)
+
+    assert process.returncode == returncode
+    named = "::error::The base counted-once share 2/5 wrote no result." in (
+        process.stdout
+    )
+    assert named == no_result
+    assert (tmp_path / "measured" / "base" / "result.json").exists() != no_result

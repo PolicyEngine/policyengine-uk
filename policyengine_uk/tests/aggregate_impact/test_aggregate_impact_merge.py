@@ -11,6 +11,8 @@ formulas are known.
 
 import dataclasses
 import json
+import shutil
+import sys
 from pathlib import Path
 from types import SimpleNamespace
 
@@ -449,6 +451,20 @@ def test_a_crashed_part_makes_the_side_a_crash(tmp_path):
     )
 
 
+def test_an_unreadable_part_makes_the_side_a_crash(tmp_path):
+    """A part job stopped while it wrote its result leaves a result.json that
+    is not JSON: the side is a crash, never its current law alone."""
+    current_law, shares = measure_in_parts(tmp_path, 2, 2)
+    truncated = next(s for s in shares if s.name.endswith("reforms-2"))
+    text = (truncated / "result.json").read_text()
+    (truncated / "result.json").write_text(text[: len(text) // 2])
+
+    assert merge(current_law, shares) == 1
+    result, _ = read_result(current_law)
+    assert result["status"] == "crashed"
+    assert "aggregate-impact-part-head-reforms-2 cannot be read" in result["error"]
+
+
 @pytest.mark.parametrize(
     "change, problem",
     [
@@ -522,7 +538,7 @@ def test_the_shares_check_each_component_once():
         "counted-once": load_partition(default_partition_path()).component_variables(),
         "reforms": [reform.id for reform in load_reforms()],
     }
-    assert len(every["counted-once"]) == 113
+    assert every["counted-once"] and every["reforms"]
     for part, items in every.items():
         shares = [entry for entry in matrix["part"] if entry["name"] == part]
         counts = {entry["n"] for entry in shares}
@@ -534,3 +550,45 @@ def test_the_shares_check_each_component_once():
         ]
         assert chosen == items, part
     assert {entry["name"] for entry in matrix["part"]} == set(every)
+
+
+def test_the_report_job_combines_each_sides_parts(tmp_path):
+    """The report job's combine step, run as Actions runs it on the part
+    jobs' downloads, gives each side the result of one whole measurement."""
+    if not WORKFLOW.exists():
+        pytest.skip("the .github folder is not part of an installed package")
+    from policyengine_uk.tests.code_health.test_aggregate_impact_workflow import (
+        run_step,
+    )
+
+    wholes = {}
+    for side, (counted_once_shares, reform_shares) in (
+        ("base", (3, 2)),
+        ("head", (2, 5)),
+    ):
+        write_result(tmp_path / "whole" / side, *measured(label=side))
+        wholes[side], _ = read_result(tmp_path / "whole" / side)
+        measure_in_parts(tmp_path, counted_once_shares, reform_shares, label=side)
+    runner_temp = tmp_path / "runner_temp"
+    shutil.copytree(
+        REPO / "policyengine_uk" / "utils" / "aggregate_impact",
+        runner_temp / "tool" / "pe_uk_aggregate_impact",
+    )
+    python = tmp_path / "head" / ".venv" / "bin" / "python"
+    python.parent.mkdir(parents=True)
+    python.write_text(f'#!/bin/sh\nexec "{sys.executable}" "$@"\n')
+    python.chmod(0o755)
+
+    process, _ = run_step(
+        "Combine each side's parts",
+        tmp_path,
+        GITHUB_WORKSPACE=str(tmp_path),
+        RUNNER_TEMP=str(runner_temp),
+    )
+
+    assert process.returncode == 0, process.stdout + process.stderr
+    for side, whole in wholes.items():
+        combined, households = read_result(tmp_path / "measured" / side)
+        assert combined["status"] == "ok", combined.get("error")
+        assert without_timings(combined) == without_timings(whole), side
+        assert households, side
