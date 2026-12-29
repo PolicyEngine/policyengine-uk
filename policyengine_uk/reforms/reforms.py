@@ -314,6 +314,45 @@ def on_new_definition(variable, old, new):
     return variable
 
 
+def show_replaced_sums(system):
+    """Let a caller's reform read the sum a switched reform has replaced.
+
+    A variable with a ``period_aware_formula`` holds no ``adds`` of its own. A
+    reform class that extends the list would find none, where it finds one
+    before the switch. The system remembers what it shows, for the branches
+    that share it.
+    """
+    shown = {}
+    for name, variable in system.variables.items():
+        original = variable
+        while original.adds is None and original.subtracts is None:
+            parts = [
+                formula._period_aware_parts
+                for formula in original.formulas.values()
+                if hasattr(formula, "_period_aware_parts")
+            ]
+            if not parts:
+                break
+            original = parts[0][0]
+        if original is not variable and (original.adds or original.subtracts):
+            shown[name] = {
+                key: copy.copy(getattr(original, key)) for key in ("adds", "subtracts")
+            }
+            vars(variable).update(shown[name])
+    if shown:
+        system.replaced_sums_shown = shown
+
+
+def hide_replaced_sums(system):
+    """Take back the sums shown, where the caller's reform left them alone."""
+    for name, sums in vars(system).pop("replaced_sums_shown", {}).items():
+        variable = system.variables.get(name)
+        if variable is not None and all(
+            getattr(variable, key) == value for key, value in sums.items()
+        ):
+            variable.adds = variable.subtracts = None
+
+
 def use_restated_sums(variables):
     """Give a sum that a later update states to the definitions it updates.
 

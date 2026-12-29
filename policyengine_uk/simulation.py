@@ -166,7 +166,9 @@ from policyengine_uk.reforms.reforms import (
     HELPER_VARIABLES,
     as_it_was,
     definition_state,
+    hide_replaced_sums,
     on_new_definition,
+    show_replaced_sums,
     switched_on_reforms,
     updates,
     use_restated_sums,
@@ -536,6 +538,7 @@ class Simulation(CoreSimulation):
         self._tracks_reform_switches = False
         self._variables_before_modifier = None
         self._definitions_before_modifier = None
+        self._installs_each_reform = False
         self._installed_reforms = frozenset()
 
         self.branch_name = "default"
@@ -773,16 +776,26 @@ class Simulation(CoreSimulation):
             if self._installs_each_reform:
                 self._install_switched_on_reforms()
             return
+        # A branch that shares the system follows the constructor it is made in.
+        parent = getattr(self, "parent_branch", None)
+        self._installs_each_reform = install_each or (
+            parent is not None
+            and parent.tax_benefit_system is self.tax_benefit_system
+            and parent._variables_before_modifier is not None
+            and parent._installs_each_reform
+        )
         self._variables_before_modifier = self.tax_benefit_system.variables.copy()
-        self._installs_each_reform = install_each
         try:
             self._definitions_before_modifier = {
                 name: definition_state(variable)
                 for name, variable in self._variables_before_modifier.items()
             }
+            if not self._installs_each_reform:
+                show_replaced_sums(self.tax_benefit_system)
             yield
             self._install_switched_on_reforms()
         finally:
+            hide_replaced_sums(self.tax_benefit_system)
             self._variables_before_modifier = None
             self._definitions_before_modifier = None
 
@@ -845,6 +858,7 @@ class Simulation(CoreSimulation):
                     self._invalidate_all_caches()
             return
         system = self.tax_benefit_system
+        hide_replaced_sums(system)
         # Sums the modifier states apply with or without a new reform.
         use_restated_sums(system.variables)
         switched_on = switched_on_reforms(
