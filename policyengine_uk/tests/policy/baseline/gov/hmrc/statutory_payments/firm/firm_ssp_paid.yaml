@@ -118,3 +118,13 @@
   output:
     # 1 x 109.40 = 109.40.
     firm_ssp_paid: [109.40]
+
+- name: Case 12, 2025 pays the flat rate whatever the earnings, negative ones included.
+  period: 2025
+  absolute_error_margin: 0.01
+  input:
+    firm_ssp_weeks: [1, 1]
+    firm_ssp_normal_weekly_earnings: [-1, 0]
+  output:
+    # No earnings cap before 6 April 2026: 1 x 118.75 = 118.75.
+    firm_ssp_paid: [118.75, 118.75]

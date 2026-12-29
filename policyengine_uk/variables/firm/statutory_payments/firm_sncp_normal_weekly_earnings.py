@@ -8,8 +8,8 @@ class firm_sncp_normal_weekly_earnings(Variable):
     documentation = (
         "Average normal weekly earnings of the employees paid statutory "
         "neonatal care pay, weighted by their weeks. "
-        "Must be above 0 where the weeks are: the formula raises an error "
-        "otherwise. Defaults to 0."
+        "Must be above 0 where the weeks are and the payment is in force: the "
+        "formula raises an error otherwise. Defaults to 0."
     )
     definition_period = YEAR
     hidden_input = True

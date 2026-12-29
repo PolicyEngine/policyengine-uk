@@ -1,1 +1,1 @@
-Fixed the documentation of the firm statutory pay variables: negative weeks count as 0, but positive weeks with earnings of 0 or less raise an error.
+Fixed the documentation of the firm statutory pay variables: negative weeks count as 0, and positive weeks with earnings of 0 or less raise an error where the earnings enter the calculation. That is family pay in the years and places the payment exists, and sick pay from 6 April 2026; earlier sick pay does not depend on earnings.

@@ -19,8 +19,9 @@ class firm_spbp_paid(Variable):
         "weeks, the daily rate and rounding up to a penny are in the "
         "inputs, not the formula. The prescribed rate "
         "(family.prescribed_rate_other) is day-weighted over the fiscal year. "
-        "Negative weeks count as 0; weeks above 0 need earnings above 0, or "
-        "the formula raises an error. The rules are Great Britain's."
+        "Negative weeks count as 0; where the payment is in force, weeks above "
+        "0 need earnings above 0, or the formula raises an error. The rules "
+        "are Great Britain's."
     )
     definition_period = YEAR
     unit = GBP
