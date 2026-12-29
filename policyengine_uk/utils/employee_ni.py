@@ -61,6 +61,29 @@ def by_employee_schedule(person, period, parameters, amount):
     )
 
 
+def annual_director_ni(scale, earnings, *, split=False):
+    """Annual primary Class 1, optionally split into main and additional amounts."""
+    _, main, additional = scale.components
+    if not split and main.threshold < additional.threshold:
+        # Preserve the scale's double-precision total for ESA and sacrifice.
+        return scale.calc(earnings)
+
+    if not split:
+        earnings = earnings.astype(np.float64)
+
+    # SSCBA 1992 s. 6(1)(a) gates the whole charge. Under s. 8(1) a
+    # crossed upper limit leaves the main band empty, but still starts
+    # the additional band once the earner is liable.
+    width = max(additional.threshold - main.threshold, 0)
+    primary = main.rate * np.minimum(max_(earnings - main.threshold, 0), width)
+    extra = where(
+        earnings > main.threshold,
+        additional.rate * max_(earnings - additional.threshold, 0),
+        0,
+    )
+    return (primary, extra) if split else primary + extra
+
+
 def director_paydays(person, year):
     """How many of the year's 12 paydays a director's annual charge covers.
 
