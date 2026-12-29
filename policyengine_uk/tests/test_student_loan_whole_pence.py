@@ -3,7 +3,10 @@
 from random import Random
 
 import pytest
+from policyengine_core.reforms import Reform
+from policyengine_core.variables import Variable
 
+from policyengine_uk.entities import Person
 from policyengine_uk.tests.test_student_loan_tax_return import alone, borrower
 
 
@@ -58,6 +61,59 @@ def test_pay_entered_for_twelve_months():
         statutory_maternity_pay=3_000.01,
     )
     assert alone([person], 2025) == pytest.approx([2_880], abs=0.01)
+
+
+@pytest.mark.parametrize("condition", [None, "employment_income"])
+def test_reformed_earnings_on_a_return(condition):
+    class earnings(Reform):
+        def apply(self):
+            class taxable_employment_income(Variable):
+                value_type = float
+                entity = Person
+                label = "Net taxable earnings"
+                definition_period = "year"
+                adds = ["employment_income", "employment_benefits"]
+                defined_for = condition
+
+            self.replace_variable(taxable_employment_income)
+
+    # Reg 29. With no wages the condition excludes sick pay from the return.
+    person = borrower(
+        0,
+        "PLAN_2",
+        statutory_sick_pay=2_000,
+        private_pension_income=149_000,
+        files_tax_return=True,
+    )
+    income = 149_000 if condition else 151_000
+    assert alone([person], 2023, reform=earnings) == pytest.approx(
+        [0.09 * (income - 27_295)], abs=0.01
+    )
+
+
+def test_only_an_eligible_borrowers_statutory_pay_triggers_filing():
+    class restricted_benefits(Reform):
+        def apply(self):
+            class employment_benefits(Variable):
+                defined_for = "is_apprentice"
+
+            self.update_variable(employment_benefits)
+
+    # Only the second borrower has income over £150,000 in 2023.
+    # The first has no payroll deduction on £2,000 and no return.
+    people = [
+        borrower(
+            0,
+            "PLAN_2",
+            statutory_sick_pay=2_000,
+            private_pension_income=149_000,
+            is_apprentice=eligible,
+        )
+        for eligible in (False, True)
+    ]
+    assert alone(people, 2023, reform=restricted_benefits) == pytest.approx(
+        [0, 0.09 * (151_000 - 27_295)], abs=0.01
+    )
 
 
 def test_a_penny_short_of_69000():
