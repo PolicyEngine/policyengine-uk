@@ -536,10 +536,10 @@ REVIEWED_READERS = {
         "married_couples_allowance_from_claim.py": 1,
     },
     "allowances": {
-        # Route the raw aggregate, check its provenance for comparisons,
+        # Route the raw aggregate, check its provenance and household,
         # and read it through the effective or pooled allowance amount. The
         # starting rate limit for savings reads it through income_tax_base.
-        "income_tax.py": 5,
+        "income_tax.py": 6,
         # Four routed reads, three uses of the resulting allocation column,
         # and one rounding check of the raw aggregate and its components.
         "income_tax_allocation.py": 8,

@@ -3,6 +3,7 @@ from decimal import Decimal
 import numpy as np
 
 from policyengine_uk.model_api import *
+from policyengine_uk.utils.unrelated_inputs import periods_told_of
 
 # The scheme began on 20 July 2016, in the tax year 2016-17.
 FIRST_YEAR = 2016
@@ -14,7 +15,9 @@ def latest_award(person, name, period, missing):
     """Keep each person's last entry when another person transfers later."""
     periods = person.get_holder(name).get_input_periods(person.simulation.branch_name)
     award = person.empty_array()
-    for year in sorted(periods, key=lambda year: year.start):
+    for year in sorted(
+        periods_told_of(person, name, periods), key=lambda year: year.start
+    ):
         if year.start <= period.start:
             entered = person(name, year)
             award = where(entered == missing, award, entered)

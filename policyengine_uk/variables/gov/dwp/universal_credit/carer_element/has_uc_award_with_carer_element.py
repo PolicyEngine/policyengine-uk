@@ -1,14 +1,14 @@
 from policyengine_uk.model_api import *
-from policyengine_uk.utils.supplied_inputs import stored_as_input
+from policyengine_uk.utils.supplied_inputs import rows_given
 
 
 def award_reads_no_other_variable(simulation, period):
     """Whether reading universal_credit for this period reads no other
     variable: a reform neutralized it, or an input or a scenario stored its
-    value for the period."""
+    value for the period, for every family."""
     variable = simulation.tax_benefit_system.get_variable("universal_credit")
-    return variable.is_neutralized or stored_as_input(
-        simulation.populations["benunit"], "universal_credit", period
+    return variable.is_neutralized or bool(
+        rows_given(simulation.populations["benunit"], "universal_credit", period).all()
     )
 
 
@@ -87,6 +87,13 @@ class has_uc_award_with_carer_element(Variable):
         # The award before the cap: DWP exempts a carer-element award from
         # the cap, and universal_credit's cap reads Pension Credit.
         award = benunit("universal_credit_pre_benefit_cap", period)
+        # An award entered for some households is theirs; reading
+        # universal_credit here would work out everyone else's.
+        family = person.simulation.populations["benunit"]
+        given = rows_given(family, "universal_credit", period)
+        if given.any():
+            entered = person.simulation.get_array("universal_credit", period)
+            award = where(benunit.project(given), benunit.project(entered), award)
         includes_carer_element = benunit("uc_carer_element", period) > 0
         included = person("uc_carer_element_included_for_claimant", period)
         return included & includes_carer_element & (award > 0)

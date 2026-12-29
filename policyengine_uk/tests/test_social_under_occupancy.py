@@ -804,10 +804,10 @@ def test_applicable_amount_entered_for_one_home_of_two():
                 facts["members"] = ["second tenant"]
             data[group][f"second {name}"] = facts
     # £6,880 - 65% x (£9,740 - £4,706) for the first. The second's omitted
-    # amount becomes 0 (#3350): £8,000 - 65% x £9,740, as on main.
+    # amount is worked out, and is the same.
     amounts = Simulation(situation=data).calculate(HB, 2024)
-    np.testing.assert_allclose(amounts, [3_607.90, 1_669], atol=0.01)
-    # With its amount entered too, it gets what the law gives.
+    np.testing.assert_allclose(amounts, [3_607.90, 3_607.90], atol=0.01)
+    # So it is with the amount entered too.
     data["benunits"]["second family"]["housing_benefit_applicable_amount"] = {
         2024: 4_706
     }

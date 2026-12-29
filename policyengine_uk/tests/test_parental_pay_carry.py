@@ -47,20 +47,25 @@ def test_neighbours_earnings_do_not_erase_carried_pay(
     ]
     sim = simulate_as_entered(2026, alone(people))
     # Complete facts below the earnings limit establish nil entitlement.
-    assert values(sim, pay + "_received", 2026) == pytest.approx(
-        [
-            carried,
-            carried,
-            weeks * 194.32,
-            0,
-            weeks * 116.10,
-            carried,
-            carried,
-            carried,
-            carried,
-        ],
-        abs=0.01,
-    )
+    # The first two keep 2025 earnings or continuous employment for the same
+    # birth (input_carry_over.yaml), so both have complete facts for 2026.
+    expected = [
+        weeks * 194.32,
+        weeks * 194.32,
+        weeks * 194.32,
+        0,
+        weeks * 116.10,
+        carried,
+        carried,
+        carried,
+        carried,
+    ]
+    assert values(sim, pay + "_received", 2026) == pytest.approx(expected, abs=0.01)
+    for person, amount in zip(people, expected, strict=True):
+        single = simulate_as_entered(2026, alone([person]))
+        assert values(single, pay + "_received", 2026) == pytest.approx(
+            [amount], abs=0.01
+        )
 
 
 @pytest.mark.parametrize("current", [False, True])

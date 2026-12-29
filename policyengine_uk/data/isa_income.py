@@ -19,6 +19,7 @@ from policyengine_core.simulations.simulation import (
 )
 
 from policyengine_uk.data.entity_contract import align_years
+from policyengine_uk.utils.unrelated_inputs import periods_told_of
 
 
 ISA_INCOME_CONTRACT_KEY = "policyengine_uk.isa_income_contract"
@@ -39,13 +40,18 @@ MISSING_CONTRACT = object()
 
 
 def latest_input(simulation, name, period, *, earlier=False):
-    """Core's branch-readable input selection, excluding calculated caches."""
+    """Core's branch-readable input selection, excluding calculated caches and,
+    in a formula, what the households it is worked out for were not given."""
     period = period_(period)
     holder = simulation.get_holder(name)
     definition_period = simulation.tax_benefit_system.variables[name].definition_period
     candidates = [
         source
-        for source in holder.get_input_periods(simulation.branch_name)
+        for source in periods_told_of(
+            simulation.get_variable_population(name),
+            name,
+            holder.get_input_periods(simulation.branch_name),
+        )
         if (source.start < period.start if earlier else source.start <= period.start)
         and holder.get_array(source, simulation.branch_name) is not None
     ]

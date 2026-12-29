@@ -20,6 +20,7 @@ from policyengine_uk.utils.income_tax import (
 from policyengine_uk.utils.rank_members import rank_members
 from policyengine_uk.utils.stated_heads import stated_heads
 from policyengine_uk.utils.supplied_inputs import is_supplied_input, set_model_value
+from policyengine_uk.utils.unrelated_inputs import unrelated_rows
 from policyengine_uk.variables.gov.hmrc.income_tax.allowances.uses_property_allowance import (
     INDEPENDENT_OF_ROUTE,
     ROUTE_INPUTS,
@@ -203,7 +204,13 @@ def hold(branch, period, held):
         variable
         for variable in held
         if branch.get_array(variable, period) is not None
-        and not holds(branch, variable, period, held[variable])
+        and not holds(
+            branch,
+            variable,
+            period,
+            held[variable],
+            rows_held(branch, variable, period),
+        )
     )
     if different:
         # Core keeps an input the branch reads in place of a calculated
@@ -229,11 +236,18 @@ def store_calculated(branch, variable, period, value):
     )
 
 
-def holds(branch, variable, period, value):
+def holds(branch, variable, period, value, rows=slice(None)):
     """Whether ``branch`` holds ``value``, bit for bit, for the variable and
-    period."""
+    period, in ``rows``."""
     current = branch.get_array(variable, period)
-    return current is not None and same_bits(current, value)
+    return current is not None and same_bits(current[rows], np.asanyarray(value)[rows])
+
+
+def rows_held(branch, variable, period):
+    """The rows an input the branch reads was given for. The branch works out
+    the others as the simulation does (see ``utils.unrelated_inputs``)."""
+    missing = unrelated_rows(branch.get_holder(variable), period, branch.branch_name)
+    return slice(None) if missing is None else ~missing
 
 
 def same_bits(a, b):

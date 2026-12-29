@@ -688,6 +688,11 @@ def _family_readers_never_change(drawn, enter_is_mixed_age_couple=False):
     with_other = [(*family, other) for family, other in drawn]
     units = without + with_other
     inputs = situation(units)
+    # An enrolment entered for the other member gives the rest of their
+    # household the default, so enter it for the household without them too.
+    if any("current_education" in person for person in inputs["people"].values()):
+        for person in inputs["people"].values():
+            person.setdefault("current_education", {YEAR: "NOT_IN_EDUCATION"})
     if enter_is_mixed_age_couple:
         for i, (adults, _, _, _) in enumerate(units):
             pension_age = [a["age"] >= PENSION_AGE for a in adults]
