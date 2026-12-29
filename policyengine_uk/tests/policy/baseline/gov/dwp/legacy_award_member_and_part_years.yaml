@@ -14,6 +14,20 @@
     is_on_income_based_jsa: [false, true, false]
     housing_benefit_non_dep_deduction_exempt: [false, true, false]
 
+- name: A disabled worker moving to UC has no determination from the partner's entered ESA
+  period: 2025
+  input:
+    people:
+      worker: {age: 35, weekly_hours: 16, employment_income: 6000, is_disabled_for_benefits: true}
+      partner: {age: 36, esa_includes_support_component: false}
+    benunits:
+      family: {members: [worker, partner], esa_income: 1200, would_claim_uc: true}
+    households:
+      home: {members: [worker, partner], rent: 30000, tenure_type: RENT_FROM_COUNCIL, region: NORTH_EAST}
+  output:
+    has_own_esa_award: [false, true]
+    uc_limited_capability_for_WRA: [false, false]
+
 - name: With 15 ordinary hours the head keeps the award
   period: 2024
   input:
@@ -57,3 +71,66 @@
       family: {members: [partner, worker], jsa_income: 4000, would_claim_uc: false}
   output:
     is_on_income_based_jsa: [false, true]
+
+- name: The partner has no support component with the ESA recipient first
+  period: 2025
+  input:
+    people:
+      partner: {age: 36, esa_includes_support_component: false}
+      worker: {age: 35, weekly_hours: 16, is_disabled_for_benefits: true}
+    benunits:
+      family: {members: [partner, worker], esa_income: 1200, would_claim_uc: true}
+  output:
+    uc_limited_capability_for_WRA: [false, false]
+
+- name: The partner has a support component with the ESA recipient first
+  period: 2025
+  input:
+    people:
+      partner: {age: 36, esa_includes_support_component: true}
+      worker: {age: 35, weekly_hours: 16, is_disabled_for_benefits: true}
+    benunits:
+      family: {members: [partner, worker], esa_income: 1200, would_claim_uc: true}
+  output:
+    uc_limited_capability_for_WRA: [false, true]
+
+- name: An explicit determination stands with the ESA recipient first
+  period: 2025
+  input:
+    people:
+      partner: {age: 36, esa_includes_support_component: false}
+      worker: {age: 35, weekly_hours: 16, is_disabled_for_benefits: true, uc_limited_capability_for_WRA: true}
+    benunits:
+      family: {members: [partner, worker], esa_income: 1200, would_claim_uc: true}
+  output:
+    uc_limited_capability_for_WRA: [false, true]
+
+- name: An explicit negative determination stands with the ESA recipient first
+  period: 2025
+  input:
+    people:
+      partner: {age: 36, esa_includes_support_component: true}
+      worker: {age: 35, weekly_hours: 16, is_disabled_for_benefits: true, uc_limited_capability_for_WRA: false}
+    benunits:
+      family: {members: [partner, worker], esa_income: 1200, would_claim_uc: true}
+  output:
+    uc_limited_capability_for_WRA: [false, false]
+
+- name: A single disabled claimant without ESA keeps the disability proxy
+  period: 2027
+  input:
+    age: 35
+    is_disabled_for_benefits: true
+  output:
+    uc_limited_capability_for_WRA: true
+
+- name: A reported ESA award leaves the other partner's disability proxy alone
+  period: 2025
+  input:
+    people:
+      claimant: {age: 40, esa_income_reported: 5000, esa_includes_support_component: false}
+      partner: {age: 35, is_disabled_for_benefits: true}
+    benunits:
+      family: {members: [claimant, partner], would_claim_uc: false}
+  output:
+    uc_limited_capability_for_WRA: [false, true]
