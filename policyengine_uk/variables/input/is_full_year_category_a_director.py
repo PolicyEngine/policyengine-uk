@@ -16,8 +16,10 @@ class is_full_year_category_a_director(Variable):
         "the year, so directors pay the ordinary rates and the fact changes no "
         "National Insurance. A value entered for one year carries forward to later years, "
         "like other inputs. It does not describe appointment years, payroll "
-        "timing or other categories, such as those of a director under 21 and "
-        "an apprentice director under 25."
+        "timing or a whole year in category M (under 21) or H (apprentice "
+        "under 25). For employer NI in 2022–23, set it for a full-year "
+        "director moving from M or H to A on their birthday. Earlier "
+        "month-end payments use the annual bands first."
     )
     entity = Person
     definition_period = YEAR

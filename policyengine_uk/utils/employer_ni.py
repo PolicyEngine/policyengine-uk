@@ -201,7 +201,66 @@ def secondary_class_1_bands(
         and person("is_in_contracted_out_pension_scheme", period).any()
     ):
         return _ContractedOutBands(bands, person, period, class_1, system)
+    if class_1.directors.full_year_category_a_2022_23.in_effect:
+        # An apprentice stays in H at 21. A birthday on 1-5 April falls
+        # after the last payday. On the birthday itself category A applies.
+        birthday = where(apprentice, turns_25, turns_21)
+        changes = (
+            director
+            & over_16
+            & ~claimed
+            & (birthday > dates[0])
+            & (birthday <= (period.start.year + 1) * 10_000 + 405)
+        )
+        if changes.any():
+            before = sum(day < birthday for day in dates) / MONTHS_IN_YEAR
+            upper = where(
+                apprentice,
+                thresholds.apprentice_upper_secondary_threshold,
+                thresholds.upper_secondary_threshold,
+            )
+            # Weekly parameters store the annual limits divided by 52 to
+            # two decimals. Recover regulation 11's whole-pound limits.
+            return _DirectorBands(
+                bands,
+                changes,
+                before,
+                secondary_threshold * WEEKS_IN_YEAR,
+                np.rint(upper * WEEKS_IN_YEAR),
+            )
     return bands
+
+
+def director_chargeable_pay(pay, before, secondary, upper):
+    """CA44 (November 2022), paras 57-59. Earlier earnings fill the bands first."""
+    return max_(before - upper, 0) + max_(pay - max_(before, secondary), 0)
+
+
+class _DirectorBands(list):
+    """Keep the payday bands for other earners and schedule comparisons."""
+
+    def __init__(self, bands, changes, before, secondary, upper):
+        super().__init__(bands)
+        self.changes = changes
+        self.before = before
+        self.secondary = secondary
+        self.upper = np.maximum(secondary, upper)
+
+    def charged(self, pay):
+        return director_chargeable_pay(
+            pay, pay * self.before, self.secondary, self.upper
+        )
+
+    def solve(self, cost, rate, offset):
+        # For pay P and earlier fraction f, the base is
+        # max(0, min(P - S, max((1-f)P, P - U))). Inverting the cost
+        # reverses the extrema for a positive rate. Work in NI earnings.
+        low, high = (np.minimum, np.maximum) if rate >= 0 else (np.maximum, np.minimum)
+        gross = cost.astype(np.float64) - offset
+        full = (gross + rate * self.secondary) / (1 + rate)
+        later = gross / (1 + rate * (1 - self.before))
+        above = (gross + rate * self.upper) / (1 + rate)
+        return offset + low(gross, high(full, low(later, above)))
 
 
 class _ContractedOutBands(list):
@@ -278,6 +337,10 @@ def secondary_class_1(earnings, bands, rate):
     )
     if isinstance(bands, _ContractedOutBands):
         return ordinary - bands.credit(earnings)
+    if isinstance(bands, _DirectorBands):
+        return where(bands.changes, rate * bands.charged(earnings), ordinary).astype(
+            ordinary.dtype
+        )
     return ordinary
 
 
@@ -313,6 +376,10 @@ def cost_before_employer_ni(cost, bands, rate, offset):
         # An infinite threshold gives no finite solution, and is passed over.
         relief = sum(share * where(share > 0, start, 0) for share, start in charged)
         solution = nearest(solution, (cost + rate * relief) / slope)
+    if isinstance(bands, _DirectorBands):
+        return where(bands.changes, bands.solve(cost, rate, offset), solution).astype(
+            solution.dtype
+        )
     return solution
 
 
