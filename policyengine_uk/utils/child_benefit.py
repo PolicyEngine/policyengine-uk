@@ -2,6 +2,32 @@ import numpy as np
 from policyengine_uk.utils.rank_members import rank_members
 
 
+def charge_income(person, period, parameters, members=None):
+    """Preserve whole-pound charge steps when Core stores income in float32."""
+    tax = parameters(period).gov.hmrc.income_tax
+    if not tax.rates.dividend_tax_credit:
+        income = person("adjusted_net_income", period)
+        if members is None:
+            return income
+        return person.benunit.sum(np.where(members, income, 0))
+
+    from policyengine_uk.utils.income_tax_allocation import (
+        adjusted_net_income_for_thresholds,
+    )
+
+    income = adjusted_net_income_for_thresholds(person, period, tax)
+    if members is not None:
+        income = np.round(person.benunit.sum(np.where(members, income, 0)), 6)
+    # A ninth of a penny below a step can store as the step itself.
+    # Use the preceding float only where that would change the whole pounds.
+    stored = income.astype(np.float32)
+    return np.where(
+        np.floor(stored) > np.floor(income),
+        np.nextafter(stored, np.float32(-np.inf)),
+        stored,
+    )
+
+
 def charge_payer(person, period, members):
     """Rank eligible members by whole pence, then recipient, age and head."""
     income = np.rint(person("adjusted_net_income", period).astype(np.float64) * 100)

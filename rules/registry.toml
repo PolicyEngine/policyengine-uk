@@ -830,6 +830,55 @@ finding = "ids.get_array(when, branch)"
 reason = "Shared helper. It reads who is in a later year, to line them up with the people of the first."
 
 [[include.exception]]
+rule = "core.formulas.parameters-argument"
+path = "policyengine_uk/utils/income_tax.py"
+function = "dividend_tax_credit_on_taxed_dividends"
+finding = "person.simulation.tax_benefit_system.parameters(str(period))"
+reason = "The shared tax split needs the dividend credit for the calculation year, including in means tests that pass only a person and period."
+
+[[include.exception]]
+rule = "core.formulas.parameters-argument"
+path = "policyengine_uk/utils/income_tax_allocation.py"
+function = "_from_entries"
+finding = "system.parameters"
+reason = "Resolve the definition active in this year before tracing a period-specific reform."
+
+[[include.exception]]
+rule = "core.formulas.parameters-argument"
+path = "policyengine_uk/utils/income_tax_allocation.py"
+function = "_from_entries.values"
+finding = "system.parameters"
+reason = "A listed component may be a scalar parameter. Read its value at the start of this tax year."
+
+[[include.exception]]
+rule = "core.formulas.variable-definitions"
+path = "policyengine_uk/utils/income_tax_allocation.py"
+function = "_from_entries"
+finding = "system.variables"
+reason = "Stop tracing at scalar parameters, which have no underlying income entries."
+
+[[include.exception]]
+rule = "core.formulas.variable-definitions"
+path = "policyengine_uk/utils/income_tax_allocation.py"
+function = "_from_entries"
+finding = "system.variables[name]"
+reason = "Use the active variable definition to distinguish an input from a sum and recover its components before adding the credit."
+
+[[include.exception]]
+rule = "core.formulas.variable-definitions"
+path = "policyengine_uk/utils/income_tax_allocation.py"
+function = "_from_entries.values"
+finding = "system.variables"
+reason = "Distinguish variable names in a sum from paths to scalar parameters."
+
+[[include.exception]]
+rule = "core.formulas.variable-definitions"
+path = "policyengine_uk/utils/income_tax_allocation.py"
+function = "_parts"
+finding = "person.simulation.tax_benefit_system.variables"
+reason = "The full transfer reform changes the pension components. Check whether it is installed before following its list."
+
+[[include.exception]]
 rule = "core.formulas.branches"
 path = "policyengine_uk/variables/gov/dwp/pension_credit/pension_credit_income.py"
 function = "capital_after_class_3_exclusion"

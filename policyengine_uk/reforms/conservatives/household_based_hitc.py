@@ -1,6 +1,6 @@
 from policyengine_uk.model_api import *
 from policyengine_uk.utils.reform_roles import entered, reform_roles
-from policyengine_uk.utils.child_benefit import charge_payer
+from policyengine_uk.utils.child_benefit import charge_income, charge_payer
 from policyengine_uk.variables.gov.hmrc.income_tax.charges.child_benefit_hitc import (
     CB_HITC,
 )
@@ -52,9 +52,7 @@ class child_benefit_charge_income(Variable):
 
     def formula(person, period, parameters):
         adults = charge_members(person, period, parameters)
-        return person.benunit.sum(
-            where(adults, person("adjusted_net_income", period), 0)
-        )
+        return charge_income(person, period, parameters, adults)
 
 
 class is_liable_for_child_benefit_charge(Variable):

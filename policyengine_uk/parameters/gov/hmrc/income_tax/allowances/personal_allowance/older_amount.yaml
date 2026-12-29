@@ -1,0 +1,13 @@
+description: Personal allowance for people born before 6 April 1938.
+metadata:
+  label: Personal allowance for people born before 6 April 1938
+  period: year
+  unit: currency-GBP
+  reference:
+    - title: Income Tax Act 2007 s. 37
+      href: https://www.legislation.gov.uk/ukpga/2007/3/section/37/2015-04-06
+    - title: Finance Act 2015 s. 5(5), (11)
+      href: https://www.legislation.gov.uk/ukpga/2015/11/section/5/enacted
+values:
+  2015-04-06: 10_660
+  2016-04-06: 0

@@ -1,4 +1,5 @@
 from policyengine_uk.model_api import *
+from policyengine_uk.utils.child_benefit import charge_income
 
 
 class child_benefit_charge_income(Variable):
@@ -16,4 +17,4 @@ class child_benefit_charge_income(Variable):
     reference = "https://www.legislation.gov.uk/ukpga/2003/1/section/681B"
 
     def formula(person, period, parameters):
-        return person("adjusted_net_income", period)
+        return charge_income(person, period, parameters)

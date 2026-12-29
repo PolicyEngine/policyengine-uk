@@ -101,12 +101,32 @@ def test_basic_rate_savers_get_twenty_per_cent(year, allowance, region):
     assert model == pytest.approx(np.maximum(0, law - 0.2 * paid), abs=0.02)
 
 
-def test_2015_dividend_credit_regime_keeps_the_unadjusted_limit():
-    # Preserve (£5,000 - £500) × 20% on wages, (£6,000 - £500) × 20%
-    # on interest and (£9,000 - £5,000) × 7.5% on dividends. The historical
-    # credit would instead give £1,000 + £1,200 + £0 - £100 = £2,100.
-    person = {WAGES: 15_600, INTEREST: 6_000, DIVIDENDS: 9_000, AT_SOURCE: 500}
-    assert tax(2015, [[person]])[0] == pytest.approx(2_300, abs=0.01)
+@pytest.mark.parametrize(
+    "wages, interest, paid, expected",
+    [
+        # Wages use the whole £5,000 band: £1,000 and £1,200, less £100.
+        (15_600, 6_000, 0, 2_200),
+        (15_600, 6_000, 500, 2_100),
+        # Wages use £2,000 of it: £400 and 20% x (£6,000 - £3,000), less £200.
+        (12_600, 6_000, 0, 1_000),
+        (12_600, 6_000, 1_000, 800),
+        # Relief of £800 is more than the £400 on wages.
+        (12_600, 0, 4_000, 0),
+    ],
+)
+@pytest.mark.parametrize("dividends", [0, 9_000])
+def test_2015_dividends_leave_the_starting_rate_alone(
+    wages, interest, paid, expected, dividends
+):
+    """£9,000 of dividends carry a credit of £1,000, which is the 10% due on
+    £10,000. So they add no tax beside income in the basic rate band."""
+    person = {
+        WAGES: wages,
+        INTEREST: interest,
+        DIVIDENDS: dividends,
+        AT_SOURCE: paid,
+    }
+    assert tax(2015, [[person]])[0] == pytest.approx(expected, abs=0.01)
 
 
 @pytest.mark.parametrize(

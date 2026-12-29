@@ -499,10 +499,12 @@ def test_deductions_entered_from_the_p60():
 
 @pytest.mark.parametrize("year", range(2015, 2031))
 def test_the_amounts_are_the_same_in_every_year(year):
+    """HMRC counts dividends before tax. Until 2015-16 that includes a tax credit
+    of one-ninth, so £9,000 paid is £10,000 (SAM100060)."""
     amounts = {
         "property_income": (2_500, 2_501),
         "savings_interest_income": (9_999, 10_000),
-        "dividend_income": (9_999, 10_000),
+        "dividend_income": (8_999, 9_000) if year == 2015 else (9_999, 10_000),
         "miscellaneous_income": (2_499, 2_500),
     }
     people = [
@@ -959,3 +961,29 @@ def test_scottish_loans_had_the_plan_1_threshold_until_april_2021(year, threshol
     assert alone([person], year, region="SCOTLAND")[0] == 12 * monthly
     if year == 2020:
         assert 12 * monthly == 1_812
+
+
+@pytest.mark.parametrize(
+    "dividend, interest, due",
+    [
+        # A ninth of a penny under £10,000 with the credit: no return.
+        (8_999.99, 0.01, 0),
+        (8_999.98, 0.02, 0),
+        (8_999.97, 0.03, 0),
+        # 9% of £26,000 less £17,335.
+        (9_000, 0, 779.85),
+        (8_999.99, 0.02, 779.85),
+    ],
+)
+def test_the_dividend_credit_beside_the_limit_in_2015(dividend, interest, due):
+    people = [
+        {
+            "age": 35,
+            "employment_income": 16_000,
+            "dividend_income": dividend,
+            "savings_interest_income": interest,
+            "student_loan_plan": "PLAN_1",
+            "student_loan_balance": 25_000,
+        }
+    ]
+    assert alone(people, 2015)[0] == close(due)
