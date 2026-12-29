@@ -12,7 +12,7 @@ metadata:
   label: Qualifying benefits for targeted childcare entitlement
 values:
   2014-01-01:
-    - income_support
+    - income_support_for_annual_tests
     - claimant_or_partner_jsa_income
     - claimant_or_partner_esa_income
     - in_receipt_of_guarantee_credit

@@ -35,7 +35,7 @@ class in_receipt_of_income_support_jsa_ib_or_esa_ir(Variable):
         # Income Support already needs the claimant's or partner's own award
         # (income_support_eligible).
         return (
-            (benunit("income_support", period) > 0)
+            (benunit("income_support_for_annual_tests", period) > 0)
             | (benunit("claimant_or_partner_jsa_income", period) > 0)
             | (benunit("claimant_or_partner_esa_income", period) > 0)
         )

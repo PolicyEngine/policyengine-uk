@@ -56,7 +56,7 @@ class best_start_foods_qualifying_benefit(Variable):
             | housing_benefit
             | tax_credits
             | (benunit("pension_credit", period) > 0)
-            | (benunit("income_support", period) > 0)
+            | (benunit("income_support_for_annual_tests", period) > 0)
             | (benunit("claimant_or_partner_jsa_income", period) > 0)
             | (benunit("claimant_or_partner_esa_income", period) > 0)
         )

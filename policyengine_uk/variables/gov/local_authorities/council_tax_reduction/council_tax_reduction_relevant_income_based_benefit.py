@@ -26,7 +26,7 @@ class council_tax_reduction_relevant_income_based_benefit(Variable):
                 benunit,
                 period,
                 [
-                    "income_support",
+                    "income_support_for_annual_tests",
                     "claimant_or_partner_jsa_income",
                     "claimant_or_partner_esa_income",
                 ],

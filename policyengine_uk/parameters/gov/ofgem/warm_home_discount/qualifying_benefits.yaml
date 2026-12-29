@@ -8,7 +8,7 @@ values:
       - housing_benefit
       - esa_income
       - jsa_income
-      - income_support
+      - income_support_for_annual_tests
     metadata:
       reference:
         - title: "Warm Home Discount: eligibility statement, England and Wales, 2025 to 2026"

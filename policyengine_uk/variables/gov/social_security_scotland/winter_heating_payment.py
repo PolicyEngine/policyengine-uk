@@ -70,7 +70,7 @@ class winter_heating_payment(Variable):
             | (benunit("CTC_severely_disabled_child_element", period) > 0)
         )
         is_or_jsa_qualifies = (
-            (benunit("income_support", period) > 0)
+            (benunit("income_support_for_annual_tests", period) > 0)
             | (benunit("claimant_or_partner_jsa_income", period) > 0)
         ) & (
             young_child
