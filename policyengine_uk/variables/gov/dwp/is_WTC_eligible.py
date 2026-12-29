@@ -101,8 +101,12 @@ class is_WTC_eligible(Variable):
             working_at_minimum_age & partner_has_exception
         )
         parents = joint_parents & (meets_joint_hours | one_works_beside_exception)
+        reported = add(benunit, period, ["working_tax_credit_reported"]) > 0
+        new_claim = benunit("can_claim_tax_credits_before_uc", period) & benunit(
+            "would_claim_WTC", period
+        )
         already_claiming = (
-            (add(benunit, period, ["working_tax_credit_reported"]) > 0)
+            (reported | new_claim)
             & ~benunit("legacy_benefits_closed", period)
             & ~benunit("wtc_terminated_by_universal_credit_claim", period)
         )
