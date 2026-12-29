@@ -23,7 +23,7 @@ class firm_bics_exempt_electricity_share(Variable):
         "and below the upper threshold (50%), and the full exemption (100%) at "
         "or above it. The test is exact: the relevant share against the threshold "
         "times the electricity not on an EII certificate, on the share as "
-        "written, to about seven significant figures. If all the electricity is on an EII certificate it is 0. In "
+        "written, to at least six significant figures. If all the electricity is on an EII certificate it is 0. In "
         "law the tier is set per manufacturing site (reg. 8(2)); the model "
         "treats the firm as one site. Each levy takes it off its base where "
         "gov.desnz.electricity_levy_exemptions.bics.in_effect is true for that "

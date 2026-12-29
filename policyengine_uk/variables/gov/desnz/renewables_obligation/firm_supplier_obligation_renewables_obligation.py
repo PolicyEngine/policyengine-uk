@@ -17,7 +17,7 @@ class firm_supplier_obligation_renewables_obligation(Variable):
         "art. 5(4) and Renewables Obligation Order (Northern Ireland) 2009 "
         "art. 5(4)), times the buy-out price. The certificates are worked out "
         "exactly on the kilowatt hours as written; the model stores every whole "
-        "number of kilowatt hours up to 16,777,216 and larger ones to about seven "
+        "number of kilowatt hours up to 16,777,216 and larger ones to at least six "
         "significant figures. The customers who buy the "
         "electricity bear the same pounds but for that rounding "
         "(firm_renewables_obligation_borne for firms, which is not rounded), so this is never a "

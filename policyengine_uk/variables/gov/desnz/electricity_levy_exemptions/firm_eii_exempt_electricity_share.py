@@ -17,7 +17,7 @@ class firm_eii_exempt_electricity_share(Variable):
         "(the British Industry Supercharger). The result is rounded to the "
         "nearest hundredth, with 0.005 rounded upwards, as the certificate must "
         "state it (SI 2015/721 reg. 11(1)(a)). The product is worked out exactly on "
-        "the share as written, to about seven significant figures. The rounding still applies from 1 "
+        "the share as written, to at least six significant figures. The rounding still applies from 1 "
         "April 2024: SI 2024/419 reg. 6 removed only the 0.85 factor, in reg. "
         "11(2). In law each certified meter has its own rounded proportion; the "
         "model treats a firm with several as having one. Each Great Britain levy takes it "
