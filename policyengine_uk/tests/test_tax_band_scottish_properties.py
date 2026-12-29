@@ -321,11 +321,9 @@ def test_savings_allowance_does_not_read_the_band():
 # The Marriage Allowance income conditions against the liability, with the
 # baseline nil-rate amounts and with reformed limits and amounts: people
 # alternate between Scotland and England, from 2016-17, the first year of the
-# savings and dividend nil rates. Before 2017-18 the model charges a Scottish
-# taxpayer's non-savings income on its 2017-18 Scottish scale, where Parliament
-# charged it on the rest-of-UK limits (s. 11A(1)). The Marriage Allowance test
-# uses the basic rate limit there, as Parliament did, so this test leaves those
-# people out.
+# savings and dividend nil rates. Before 2017-18 Scottish taxpayers have the
+# rest-of-UK limits (s. 11A(1)), so this test of Scottish limits starts with
+# FIRST_SCOTTISH_LIMITS_YEAR.
 MA_YEARS = list(range(2016, 2027))
 MA_COUNTRIES = ["SCOTLAND", "ENGLAND"]
 FIRST_SCOTTISH_LIMITS_YEAR = 2017
