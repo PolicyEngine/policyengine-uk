@@ -10,7 +10,7 @@ from policyengine_core.model_api import (
 )
 
 from policyengine_uk.utils.dates import add_months_to_yyyymmdd, birth_day
-from policyengine_uk.utils.employee_ni import matching_primary
+from policyengine_uk.utils.employee_ni import matches_entries, unreduced_primary
 from policyengine_uk.utils.supplied_inputs import _supplied_value
 from policyengine_uk.variables.gov.hmrc.national_insurance.class_1.ni_class_1_contracted_out_earnings import (
     monthly_rebate_band,
@@ -226,28 +226,21 @@ class _ContractedOutBands(list):
             )
             for month in period.get_subperiods(MONTH)
         ]
+        self.matches = None
+        if any(paid is not None for _, paid in self.paydays):
+            self.matches = matches_entries(person, period, self.paydays)
 
     def credit(self, earnings):
         pay = earnings - self.pension
         band = monthly_rebate_band(self.person, self.period, self.class_1, pay)
         primary = max_(monthly_main_contribution(pay, self.class_1), 0)
         rebate = self.class_1.contracted_out
-        if all(paid is None for _, paid in self.paydays):
+        if self.matches is None:
             credit = monthly_contracted_out_credit(primary, band, rebate)
             return sum(liable * credit for liable, _ in self.paydays)
         count = sum(liable for liable, _ in self.paydays)
-        paid_total = sum(
-            liable
-            * (
-                paid.astype(np.float64)
-                if paid is not None
-                else max_(primary - band * rebate.employee_rate, 0)
-            )
-            for liable, paid in self.paydays
-        )
-        own = matching_primary(
-            self.person, self.period, self.class_1, count, pay, paid_total, count * band
-        ) / max_(count, 1)
+        charge = unreduced_primary(self.person, self.period, self.class_1, count, pay)
+        own = where(self.matches, charge / max_(count, 1), 0)
         member = self.person("is_in_contracted_out_pension_scheme", self.period)
         return sum(
             liable
@@ -328,7 +321,7 @@ def cost_before_employer_ni(cost, bands, rate, offset):
     """
     if isinstance(bands, _ContractedOutBands):
         # Solve x + ordinary(x - offset) = cost + credit(x - offset).
-        # Recheck any entered payment at each candidate pay.
+        # Only the charge changes with candidate pay.
         ordinary = list(bands)
         pay = cost_before_employer_ni(cost, ordinary, rate, offset)
         for _ in range(8):

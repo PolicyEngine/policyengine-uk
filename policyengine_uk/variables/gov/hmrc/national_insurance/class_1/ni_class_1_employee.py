@@ -9,7 +9,9 @@ class ni_class_1_employee(Variable):
         "paid after any contracted-out rebate, excluding additional NI. "
         "The calculated primary component is before the rebate. In 2015–16 "
         "the model reconstructs unreduced liability from one job paid evenly "
-        "all year only when the net payment agrees with the entry."
+        "all year when the net payment and any qualifying earnings agree "
+        "with the original pay. For two jobs, also enter the combined "
+        "qualifying earnings in ni_class_1_contracted_out_earnings."
     )
     entity = Person
     definition_period = MONTH

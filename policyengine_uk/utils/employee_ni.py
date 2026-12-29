@@ -2,6 +2,11 @@ import numpy as np
 from policyengine_core.model_api import WEEKS_IN_YEAR, max_, where
 from policyengine_core.periods import MONTH, YEAR
 
+from policyengine_uk.utils.supplied_inputs import _supplied_value
+from policyengine_uk.variables.gov.hmrc.national_insurance.class_1.ni_class_1_contracted_out_earnings import (
+    monthly_rebate_band,
+)
+
 
 def model_payday(month):
     """The last day of the month a model month stands for.
@@ -105,30 +110,79 @@ def monthly_primary_threshold(month, weekly):
 def contracted_out_primary(person, period, class_1, paydays):
     """Unreduced main Class 1 on liable paydays for regulation 100(4)."""
     months = period.get_subperiods(MONTH)
+    entries = [
+        (
+            person("ni_class_1_primary_liable", month),
+            _supplied_value(person, "ni_class_1_employee_primary", month),
+        )
+        for month in months
+    ]
+    pay = person("ni_class_1_income", period)
+    charge = unreduced_primary(person, period, class_1, paydays, pay)
+    if any(paid is not None for _, paid in entries):
+        return where(matches_entries(person, period, entries), charge, 0)
+
+    # With no payment entered, keep the comparison with calculated NI.
     paid = sum(
-        person("ni_class_1_primary_liable", month)
+        liable
         * (
             person("ni_class_1_employee", month).astype(np.float64)
             - person("ni_class_1_employee_additional", month)
         )
-        for month in months
+        for month, (liable, _) in zip(months, entries)
     )
     qualifying = sum(
-        person("ni_class_1_contracted_out_earnings", month) for month in months
+        person("ni_class_1_contracted_out_earnings", month).astype(np.float64)
+        for month in months
     )
-    return matching_primary(
-        person,
-        period,
-        class_1,
-        paydays,
-        person("ni_class_1_income", period),
-        paid,
-        qualifying,
+    even = paydays * monthly_rebate_band(person, period, class_1, pay)
+    net = max_(charge - class_1.contracted_out.employee_rate * qualifying, 0)
+    return where(
+        (abs(net - paid) <= 0.0605) & (abs(qualifying - even) <= 0.065), charge, 0
     )
 
 
-def matching_primary(person, period, class_1, paydays, pay, paid, qualifying):
-    """Rebuild one evenly paid job only if it explains the net payment."""
+def matches_entries(person, period, entries):
+    """Test one even job at entered pay, before any employer response."""
+    class_1 = person.simulation.current_law_system.parameters(
+        period
+    ).gov.hmrc.national_insurance.class_1
+    pay = sum(
+        person(name, period).astype(np.float64)
+        for name in (
+            "employment_income_before_lsr",
+            "statutory_sick_pay",
+            "statutory_maternity_pay_received",
+            "statutory_paternity_pay_received",
+        )
+    )
+    count = sum(liable for liable, _ in entries)
+    band = monthly_rebate_band(person, period, class_1, pay)
+    charge = unreduced_primary(person, period, class_1, count, pay)
+    net = max_(charge / max_(count, 1) - class_1.contracted_out.employee_rate * band, 0)
+    paid_total = 0
+    expected = 0
+    band_difference = 0
+    for month, (liable, paid) in zip(period.get_subperiods(MONTH), entries):
+        if paid is not None:
+            paid_total += liable * paid.astype(np.float64)
+            expected += liable * net
+        entered = _supplied_value(person, "ni_class_1_contracted_out_earnings", month)
+        if entered is not None:
+            band_difference += liable * (entered - band)
+
+    # Reg 12(1): the 1.4% rebate and 10.6% or 12% band can each
+    # round by half a penny. Above £3,337 the full 10.6% band is
+    # exactly £282.49. Twelve times 2 × 0.5p = 12p, or 6p for one
+    # qualifying amount. Allow for float32 storage at the upper limits.
+    # A nil payment needs no wider window. The £2.604 rebate rounds
+    # down to £2.60. Widening would admit two jobs totalling £8,359.56.
+    tolerance = where(paid_total > 0, 0.1205, 0.0605)
+    return (abs(paid_total - expected) <= tolerance) & (abs(band_difference) <= 0.065)
+
+
+def unreduced_primary(person, period, class_1, paydays, pay):
+    """Charge on the actual or candidate pay after deciding the match."""
     scale = class_1.employee_scale.components
     main, upper = scale[1], scale[2]
     director = person("is_full_year_category_a_director", period)
@@ -148,11 +202,7 @@ def matching_primary(person, period, class_1, paydays, pay, paid, qualifying):
         limit = where(director, limit, 12 * 3_532)
     band = max_(np.minimum(earnings, limit) - threshold, 0)
     member = person("is_in_contracted_out_pension_scheme", period)
-    charge = member * main.rate * band * where(director, 1, share)
-    net = max_(charge - class_1.contracted_out.employee_rate * qualifying, 0)
-    # Reg 12(1)(b): at most half a penny per payday, hence 6p over
-    # twelve months. Allow another 0.05p for float32 storage at the UEL.
-    return where(abs(net - paid) <= 0.0605, charge, 0)
+    return member * main.rate * band * where(director, 1, share)
 
 
 def primary_class_1_on_pay(person, period, parameters, pay):

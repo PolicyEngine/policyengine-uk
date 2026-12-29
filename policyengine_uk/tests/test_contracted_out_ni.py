@@ -298,7 +298,7 @@ def test_two_jobs_below_threshold():
     sim = simulation(12_000, profits=60_000)
     sim.set_input("ni_class_1_employee_primary", 2015, [0.0])
     sim.set_input("ni_class_2", 2015, [0.0])
-    # No maximum. Keep the combined employer base and full credit.
+    # £240.48 is main's known error. Unrelated employers have separate thresholds.
     assert sim.calculate("ni_class_4", 2015)[0] == pytest.approx(3_441.55, abs=0.01)
     assert sim.calculate("ni_class_1_employer", 2015)[0] == pytest.approx(
         0.138 * 3_888 - 0.048 * 6_168, abs=0.01
@@ -401,3 +401,93 @@ def test_two_jobs_under_employer_rate_reform():
     assert sim.calculate("employment_income", 2015)[0] == pytest.approx(pay, abs=0.01)
     for name in ("baseline_employer_cost", "adjusted_employer_cost", "employer_cost"):
         assert sim.calculate(name, 2015)[0] == pytest.approx(12_240.48, abs=0.01)
+
+
+@pytest.mark.parametrize(
+    "band, class_2, class_4, employer, cost",
+    [
+        (2_232, None, 3_441.55, -88.92, 8_146.44),
+        (2_232, 0, 3_441.55, -88.92, 8_146.44),
+        (None, None, 3_426.93, -75.96, 8_168.04),
+    ],
+)
+def test_two_small_jobs(band, class_2, class_4, employer, cost):
+    # £672 and £15 give no primary liability. Without the band this looks
+    # like one £687 job with £21.60 primary and Step Four of £3,070.45.
+    sim = simulation(8_244, age=35, profits=60_000)
+    sim.set_input("ni_class_1_employee_primary", 2015, [0.0])
+    if band is not None:
+        sim.set_input("ni_class_1_contracted_out_earnings", 2015, [band])
+    if class_2 is not None:
+        sim.set_input("ni_class_2", 2015, [class_2])
+    assert sim.calculate("ni_class_4", 2015)[0] == pytest.approx(class_4, abs=0.01)
+    assert sim.calculate("ni_class_1_employer", 2015)[0] == pytest.approx(
+        employer, abs=0.01
+    )
+    assert sim.calculate("adjusted_employer_cost", 2015)[0] == pytest.approx(
+        cost, abs=0.01
+    )
+
+
+def test_two_jobs_at_pension_age():
+    sim = simulation(8_250, age=65, profits=60_000)
+    sim.set_input("date_of_birth", 2015, [19501006])
+    sim.set_input("is_male", 2015, [True])
+    sim.set_input("ni_class_1_employee_primary", 2015, [0.0])
+    sim.set_input("ni_class_1_contracted_out_earnings", 2015, [2_232])
+    sim.set_input("ni_class_2", 2015, [70])
+    # Neither job exceeds £672. Case 1 gives £3,237.65 less £70.
+    assert sim.calculate("ni_class_4", 2015)[0] == pytest.approx(3_167.65, abs=0.01)
+
+
+@pytest.mark.parametrize("rate", [0.138, 0.1381, 0.20, 0.13])
+@pytest.mark.parametrize("pay, paid", [(8_400, 4.32), (30_000, 2_293.92)])
+def test_match_before_employer_response(rate, pay, paid):
+    sim = Simulation(
+        situation={
+            "people": {
+                "worker": {
+                    "age": {2015: 35},
+                    "employment_income": {2015: pay},
+                    "self_employment_income": {2015: 60_000},
+                    "is_in_contracted_out_pension_scheme": {2015: True},
+                }
+            },
+            "benunits": {"family": {"members": ["worker"]}},
+            "households": {"home": {"members": ["worker"], "region": {2015: "LONDON"}}},
+        },
+        reform={
+            "gov.hmrc.national_insurance.class_1.employer_scale[1].rate": {"2015": rate}
+        },
+    )
+    sim.set_input("ni_class_1_employee_primary", 2015, [paid])
+    # Hold pay + secondary less 3.4% of qualifying earnings fixed.
+    new_pay = pay - (rate - 0.138) * (pay - 8_112) / (1 + rate - 0.034)
+    step = 3_092.05 - 0.12 * (new_pay - 8_064)
+    expected = step + 0.02 * (34_325 - step / 0.09) + 352.30
+    assert sim.calculate("employment_income", 2015)[0] == pytest.approx(
+        new_pay, abs=0.01
+    )
+    assert sim.calculate("ni_class_4", 2015)[0] == pytest.approx(expected, abs=0.01)
+
+
+@pytest.mark.parametrize(
+    "pay, paid, result, expected",
+    [
+        (8_400, 12 * (2.97 - 2.60), "ni_class_1_employer", -47.57),
+        (30_000, 12 * (193.77 - 2.60), "ni_class_4", 1_396.37),
+        (30_000, 2_294.24, "ni_class_4", 1_659.32),  # Weekly fallback.
+    ],
+)
+def test_payroll_rounding(pay, paid, result, expected):
+    sim = simulation(pay, age=35, profits=60_000)
+    sim.set_input("ni_class_1_employee_primary", 2015, [paid])
+    assert sim.calculate(result, 2015)[0] == pytest.approx(expected, abs=0.01)
+
+
+def test_zero_payment_outside_single_rounding_window():
+    # Two unrelated jobs at £672 and £24.63. A single job would give
+    # £35.4672 less £35.38584. Neither actual job incurs primary NI.
+    sim = simulation(8_359.56, profits=60_000)
+    sim.set_input("ni_class_1_employee_primary", 2015, [0.0])
+    assert sim.calculate("ni_class_4", 2015)[0] == pytest.approx(3_441.55, abs=0.01)
