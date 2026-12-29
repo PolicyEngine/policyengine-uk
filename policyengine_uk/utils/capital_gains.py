@@ -167,10 +167,15 @@ def income_taxed_carried_interest(person, period, parameters) -> np.ndarray:
     capital_gains, a component of it as before: what the person's other
     schedules leave of their total gains before any response. It has no
     realisation response, which is a response to the tax on gains. Nil while
-    gov.hmrc.income_tax.carried_interest.taxable_share is zero.
+    gov.hmrc.income_tax.carried_interest.taxable_share is zero, and in a year
+    that a selected gains projection doesn't reach.
     """
     share = parameters(period).gov.hmrc.income_tax.carried_interest.taxable_share
-    if share == 0 or not _may_have_carried_interest(person):
+    if (
+        share == 0
+        or not _may_have_carried_interest(person)
+        or person.simulation._carried_interest_beyond_projection(period)
+    ):
         return np.zeros(person.count, dtype=np.float32)
     carried = person("capital_gains_carried_interest", period)
     if not np.any(carried > 0):

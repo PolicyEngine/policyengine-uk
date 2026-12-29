@@ -6,11 +6,16 @@ is a chargeable gain, at a flat 32% in 2025-26. The amounts are worked out by
 hand.
 """
 
+import warnings
+
 import numpy as np
 import pytest
 
 from policyengine_uk import Simulation
-from policyengine_uk.data.capital_gains_projection import CapitalGainsProjection
+from policyengine_uk.data.capital_gains_projection import (
+    CapitalGainsProjection,
+    UnprojectedCarriedInterestWarning,
+)
 
 SHARE = "gov.hmrc.income_tax.carried_interest.taxable_share"
 STATIC = {"gov.simulation.capital_gains_responses.elasticity": {"2026": 0}}
@@ -435,9 +440,9 @@ def test_mixed_age_couples_esa_ignores_carried_interest():
     np.testing.assert_allclose(limit(30_000), limit(0), atol=0.05)
 
 
-def test_later_years_need_no_gains_projection_without_carried_interest():
-    # A projection that ends in 2027 cannot give 2028 gains. Income Tax needs
-    # them only for someone with carried interest.
+def test_income_tax_goes_on_where_the_gains_projection_ends():
+    # A projection that ends in 2027 cannot give 2028 gains. Income Tax then
+    # leaves carried interest out and says so. Capital Gains Tax stops.
     projection = CapitalGainsProjection(
         name="ends-in-2027",
         base_year=2026,
@@ -447,7 +452,7 @@ def test_later_years_need_no_gains_projection_without_carried_interest():
         assumptions="None",
     )
 
-    def income_tax_2028(carried):
+    def simulation(carried, entered=None):
         situation = {
             "people": {
                 "person": {
@@ -460,13 +465,35 @@ def test_later_years_need_no_gains_projection_without_carried_interest():
             "benunits": {"benunit": {"members": ["person"]}},
             "households": {"household": {"members": ["person"]}},
         }
-        return Simulation(
-            situation=situation, capital_gains_projection=projection
-        ).calculate("income_tax", 2028)[0]
+        if entered is not None:
+            person = situation["people"]["person"]
+            person["capital_gains_before_response"][2028] = entered
+            person["capital_gains_carried_interest"][2028] = entered
+        return Simulation(situation=situation, capital_gains_projection=projection)
 
-    assert income_tax_2028(0) == pytest.approx(3_486, abs=0.05)
+    with warnings.catch_warnings():
+        warnings.simplefilter("error", UnprojectedCarriedInterestWarning)
+        without = simulation(0).calculate("income_tax", 2028)
+    # £17,430 at 20%.
+    assert without[0] == pytest.approx(3_486, abs=0.05)
+
+    beyond = simulation(20_000)
+    with pytest.warns(UnprojectedCarriedInterestWarning, match="ends-in-2027"):
+        assert beyond.calculate("income_tax", 2028)[0] == pytest.approx(3_486, abs=0.05)
     with pytest.raises(ValueError, match="ends-in-2027"):
-        income_tax_2028(20_000)
+        beyond.calculate("capital_gains_tax", 2028)
+
+    # Within the projection it counts: 72.5% of £20,000 with a year's growth of
+    # 10% for everybody's gains together, so less for one person's.
+    population = beyond.tax_benefit_system.parameters(
+        "2027-01-01"
+    ).gov.economic_assumptions.yoy_growth.ons.population
+    assert beyond.calculate("carried_interest_profits", 2027)[0] == pytest.approx(
+        14_500 * 1.1 / (1 + population), abs=0.05
+    )
+    # The year's own amounts need no projection: 72.5% of £20,000 at 20%.
+    supplied = simulation(20_000, entered=20_000)
+    assert supplied.calculate("income_tax", 2028)[0] == pytest.approx(6_386, abs=0.05)
 
 
 def test_drawn_people_are_taxed_as_if_the_profits_were_a_trade():
