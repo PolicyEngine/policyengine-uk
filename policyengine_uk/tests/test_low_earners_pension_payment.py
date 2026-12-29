@@ -1053,11 +1053,14 @@ def test_step_three_at_the_limit_for_both_spouses():
         ("adjusted_net_income", 12_400),
     ],
 )
-def test_only_accepted_income_entries_use_the_calculated_total(name, own):
-    # £120 less £430 x 20%. Beyond £1 the entry still conflicts.
-    people = [worker(13_000, **{name: own + d}) for d in (-2, -1, 1, 2)]
-    sim = simulate(2025, people, households=[[f"person_{i}"] for i in range(4)])
-    assert sim.calculate(PAYMENT, 2025) == pytest.approx([0, 34, 34, 0], abs=0.01)
+def test_an_entered_income_stands_within_a_pound(name, own):
+    # £120 less £430 x 20%, a pound of income less or more. An expense or a
+    # small pension can be in the total only. Beyond £1 the entry conflicts.
+    people = [worker(13_000, **{name: own + d}) for d in (-2, -1, 0, 1, 2)]
+    sim = simulate(2025, people, households=[[f"person_{i}"] for i in range(5)])
+    assert sim.calculate(PAYMENT, 2025) == pytest.approx(
+        [0, 34.20, 34, 33.80, 0], abs=0.01
+    )
 
 
 def test_dividend_rate_limit_after_net_pay():
