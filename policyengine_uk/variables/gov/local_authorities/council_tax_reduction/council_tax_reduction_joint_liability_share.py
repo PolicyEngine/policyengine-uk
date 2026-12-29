@@ -7,6 +7,7 @@ from policyengine_uk.variables.gov.local_authorities.council_tax_reduction.confi
     is_newham_working_age,
     is_oxford_working_age,
 )
+from policyengine_uk.utils.supplied_inputs import supplied_by
 from policyengine_uk.variables.household.demographic.highest_education import (
     EducationType,
 )
@@ -37,13 +38,14 @@ def _default_scheme_excludes_student(person, period):
     """SI 2012/2886 Sch paras 3(2), 74 and 75(1)(a)."""
     # Enrolment alone can include part-time courses. For shared liability
     # require higher education or confirmation that the course is full time.
-    # In Newham a part-time higher education tenant also counts in a
-    # pensioner's divisor (SI 2012/2885 Sch 1 para 7(5)).
-    newham = is_newham_area(
+    # In Newham somebody in higher education who is entered as not in full-time
+    # education also counts in a pensioner's divisor (SI 2012/2885 Sch 1 para
+    # 7(5)). Most students there are full-time, so without an entry they are.
+    part_time = is_newham_area(
         person.household("local_authority", period), person.household("country", period)
-    )
+    ) & supplied_by(person, "is_in_full_time_education", period)
     student = confirmed_full_time_student(person, period) | (
-        person("in_HE", period) & ~newham
+        person("in_HE", period) & ~part_time
     )
     if not student.any():
         return student
@@ -206,12 +208,7 @@ def joint_liability_part(benunit, period, joint_occupier=None, of_the_tax=False)
             "liable_for_share_of_household_rent", period
         )
         excluded_unit = (
-            tenant
-            & benunit.any(
-                confirmed_full_time_student(person, period) & applicant_or_partner
-            )
-            & ~benunit.any(liable & applicant_or_partner)
-            & (counted_people > 0)
+            tenant & ~benunit.any(liable & applicant_or_partner) & (counted_people > 0)
         )
         share = where(area & excluded_unit, 0, share)
     return share
@@ -239,7 +236,8 @@ class council_tax_reduction_joint_liability_share(Variable):
         "disregard Universal Credit awards under regulation 60A or during the "
         "relevant period (Merton paragraph 3(3)). "
         "Newham’s working-age scheme counts liable students. In Newham "
-        "higher education alone does not establish full-time study. "
+        "somebody in higher education who is entered as not in full-time "
+        "education (is_in_full_time_education) counts as part-time. "
         "Pensioner claims in Newham follow the national student exclusion. "
         "Oxford’s working-age scheme counts the applicant and their own "
         "partner once when dividing the bill (paragraph 41) and a shared "
