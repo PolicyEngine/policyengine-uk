@@ -246,9 +246,10 @@
     council_tax_reduction_relevant_universal_credit_payments: 5470.92
 
 # £424.90 + 2 x £303.94 + £2,000 = £3,032.78. Eleven awards lose
-# £2,325.91 - £110 each. Total before cap £12,018.35. Share the balance
-# B = £12,018.35 - (total - £22,020) in proportion. Debt leaves 11 pennies
-# plus B x £3,032.78 / £12,018.35 - £42.49 in the last period.
+# £2,325.91 - £110 each. Total before cap £12,018.35. The rest of the entered
+# total is £1,801.92 a month (£1,801.93 for the last), so the monthly cap of
+# £1,835 leaves £33.08 of each award. Debts of £42.49 leave a penny of it,
+# 12 x £0.01. A few pence of the total change nothing.
 - name: Annual welfare total of £33,641.34 with eleven student periods
   period: 2026
   absolute_error_margin: 0.01
@@ -275,7 +276,7 @@
         region: NORTH_EAST
         savings: 0
   output:
-    universal_credit: 57.80
+    universal_credit: 0.12
 
 - name: Annual welfare total of £33,641.40 with eleven student periods
   period: 2026
@@ -303,7 +304,7 @@
         region: NORTH_EAST
         savings: 0
   output:
-    universal_credit: 57.79
+    universal_credit: 0.12
 
 - name: Annual welfare total of £33,641.46 with eleven student periods
   period: 2026
@@ -331,4 +332,35 @@
         region: NORTH_EAST
         savings: 0
   output:
-    universal_credit: 57.77
+    universal_credit: 0.12
+
+# Five children: £303.94 x 5 = £1,519.70. The loanless periods have £3,444.60 of
+# Universal Credit and the eight others £1,794.60. Child Benefit is £427.48 a
+# month. The cap leaves £1,407.52 in each period, less than the child elements:
+# 12 x £1,407.52, with the total entered or not.
+- name: An entered total equal to the family's own benefits changes nothing in Scotland
+  period: 2026
+  absolute_error_margin: 0.05
+  input:
+    people:
+      parent: {age: 35, student_grant_counted_for_benefits: 14080, uc_student_income_assessment_periods: 8}
+      a: {age: 1}
+      b: {age: 2}
+      c: {age: 3}
+      d: {age: 4}
+      e: {age: 5}
+    benunits:
+      family:
+        members: [parent, a, b, c, d, e]
+        would_claim_uc: true
+        claims_all_entitled_benefits: true
+        uc_housing_costs_element: 18000
+        uc_deduction_rate: 0
+        uc_benefit_cap_welfare_benefits: 33264.96
+    households:
+      home:
+        members: [parent, a, b, c, d, e]
+        country: SCOTLAND
+        region: SCOTLAND
+  output:
+    council_tax_reduction_relevant_universal_credit_payments: 16890.24

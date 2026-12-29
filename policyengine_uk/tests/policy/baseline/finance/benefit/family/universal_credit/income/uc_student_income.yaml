@@ -763,9 +763,11 @@
     uc_benefit_cap_reduction_after_floor: 1_951.45
     universal_credit: 20_431.94
 
-- name: A supplied total of welfare benefits stands for the year
-  # The same family, with an entered total of 20,000, under the London cap of
-  # 25,323. The cap takes nothing.
+- name: The cap counts in each period with a supplied total of welfare benefits too
+  # The same family, with an entered total of 25,000. That is under the London cap
+  # of 25,323 for the year. Beside Universal Credit it holds 2,616.61, 218.05 a
+  # month. The three periods without the loan have 2,782.78 + 218.05 - 2,110.25 =
+  # 890.58 over the monthly cap, and 3 x 890.58 = 2,671.74 (reg. 81).
   period: 2026
   absolute_error_margin: 0.01
   input:
@@ -784,7 +786,7 @@
         claims_all_entitled_benefits: true
         uc_deduction_rate: 0
         uc_housing_costs_element: 21_000
-        uc_benefit_cap_welfare_benefits: 20_000
+        uc_benefit_cap_welfare_benefits: 25_000
     households:
       household1:
         members: [parent1, child1a, child1b]
@@ -793,18 +795,18 @@
         region: LONDON
   output:
     universal_credit_pre_benefit_cap: 22_383.39
-    uc_benefit_cap_reduction: 0
-    universal_credit: 22_383.39
+    uc_benefit_cap_reduction: 2_671.74
+    universal_credit: 19_711.65
 
 - name: Debts still come out of the periods that have an award beside a supplied total of welfare benefits
   # Maximum amount 33,393.36, 2,782.78 a period. The loan takes (30,000 - 990) / 9 =
   # 3,223.33 in each of 9 periods, so only 3 have an award: 8,348.34. The first
-  # family enters 10,685.74, which is under the London cap of 25,323, so the cap
-  # takes nothing in any period. Debts take 10% of 424.90 in each of the 3 periods,
-  # 127.47, and leave 8,220.87. The second enters 27,323, 2,000 over the cap: the
-  # cap takes 2,000 and debts 127.47. The third enters 40,000: the excess of
-  # 14,677 is more than the award, so the cap takes it all. main has no loan input:
-  # it pays each of them for the whole year.
+  # family enters 10,685.74, so 2,337.40 beside Universal Credit, 194.78 a month.
+  # Each of the 3 periods is 2,782.78 + 194.78 - 2,110.25 = 867.31 over the London
+  # cap: 2,601.93. Debts take 10% of 424.90 in each, 127.47, and leave 5,618.94.
+  # The second enters 27,323, so 1,581.22 a month: 3 x 2,253.75 = 6,761.25, and
+  # 1,459.62 is left. The third enters 40,000, so 2,637.64 a month: 3 x 3,310.17 =
+  # 9,930.51 is more than the award, and the cap takes it all.
   period: 2026
   absolute_error_margin: 0.01
   input:
@@ -870,10 +872,10 @@
         region: LONDON
   output:
     universal_credit_pre_benefit_cap: [8_348.34, 8_348.34, 8_348.34]
-    uc_benefit_cap_reduction: [0, 2_000, 14_677]
-    uc_benefit_cap_reduction_after_floor: [0, 2_000, 8_348.34]
+    uc_benefit_cap_reduction: [2_601.93, 6_761.25, 9_930.51]
+    uc_benefit_cap_reduction_after_floor: [2_601.93, 6_761.25, 8_348.34]
     uc_deductions: [127.47, 127.47, 0]
-    universal_credit: [8_220.87, 6_220.87, 0]
+    universal_credit: [5_618.94, 1_459.62, 0]
 
 - name: Student income takes nothing off a supplied income reduction or award
   # The parent who earns 26,000 and can borrow 6,000. With an income reduction of
