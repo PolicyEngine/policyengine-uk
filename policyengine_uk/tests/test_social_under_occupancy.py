@@ -553,8 +553,9 @@ PIP = dict(employment_income=10_000, hours_worked=10 * 52, pip_m_category="STAND
         (WORK, CHILD, 4_681.88),
         # £8,000 - 65% x (£6,000 + £8,942.50 of tax credits - £2,189.20 - £4,706).
         (CREDITS, CHILD, 2_769.26),
-        # The support component of £47.70 is in the allowance, so £7,186.40 is
-        # the whole of it and the rent of £6,000 is reduced by 14%.
+        # The support component of £47.70 and the enhanced premium of £20.85
+        # make the applicable amount £8,270.60, over the income of £7,186.40.
+        # The rent of £6,000 is reduced by 14%.
         (ESA, dict(rent=6_000), 5_160),
     ],
     ids=["child", "child and tax credits", "ESA support component"],

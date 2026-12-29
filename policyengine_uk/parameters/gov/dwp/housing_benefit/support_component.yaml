@@ -24,3 +24,152 @@ values:
   2024-04-01: 47.70
   2025-04-01: 48.50
   2026-04-01: 50.35
+
+- name: A couple that names no claimant gets one claim, not the best of both
+  # Personal allowance 144.65. The one on support: 48.50 + 30.25, and £20 off the
+  # worker's pay. The worker: the premium of 61.65, and £20 + £17.10 off it.
+  # Income of 16,668.60 over 11,616.80, or 15,779.40 over 10,727.60: 5,051.80.
+  # 3,500 - 65% x 5,051.80 = 216.33.
+  period: 2025
+  absolute_error_margin: 0.01
+  input:
+    people:
+      on_support:
+        age: 45
+        esa_contrib: 7_308.60
+        esa_includes_support_component: true
+        housing_benefit_reported: 1
+      worker:
+        age: 44
+        is_disabled_for_benefits: true
+        employment_income: 10_400
+        hours_worked: 832
+    benunits:
+      couple:
+        members: [on_support, worker]
+        is_married: true
+        would_claim_uc: false
+    households:
+      home:
+        members: [on_support, worker]
+        region: LONDON
+        tenure_type: RENT_FROM_COUNCIL
+        num_bedrooms: 1
+        rent: 3_500
+  output:
+    housing_benefit: 216.33
+
+- name: The same couple with the partner on support as the claimant
+  # As above.
+  period: 2025
+  absolute_error_margin: 0.01
+  input:
+    people:
+      on_support:
+        age: 45
+        esa_contrib: 7_308.60
+        esa_includes_support_component: true
+        housing_benefit_reported: 1
+        is_housing_benefit_claimant: true
+      worker:
+        age: 44
+        is_disabled_for_benefits: true
+        employment_income: 10_400
+        hours_worked: 832
+    benunits:
+      couple:
+        members: [on_support, worker]
+        is_married: true
+        would_claim_uc: false
+    households:
+      home:
+        members: [on_support, worker]
+        region: LONDON
+        tenure_type: RENT_FROM_COUNCIL
+        num_bedrooms: 1
+        rent: 3_500
+  output:
+    housing_benefit: 216.33
+
+- name: The same couple with the working partner as the claimant
+  # As above.
+  period: 2025
+  absolute_error_margin: 0.01
+  input:
+    people:
+      on_support:
+        age: 45
+        esa_contrib: 7_308.60
+        esa_includes_support_component: true
+        housing_benefit_reported: 1
+      worker:
+        age: 44
+        is_disabled_for_benefits: true
+        employment_income: 10_400
+        hours_worked: 832
+        is_housing_benefit_claimant: true
+    benunits:
+      couple:
+        members: [on_support, worker]
+        is_married: true
+        would_claim_uc: false
+    households:
+      home:
+        members: [on_support, worker]
+        region: LONDON
+        tenure_type: RENT_FROM_COUNCIL
+        num_bedrooms: 1
+        rent: 3_500
+  output:
+    housing_benefit: 216.33
+
+- name: A lower rent leaves the couple nothing
+  # 65% of 5,051.80 is 3,283.67, over the rent.
+  period: 2025
+  absolute_error_margin: 0.01
+  input:
+    people:
+      on_support:
+        age: 45
+        esa_contrib: 7_308.60
+        esa_includes_support_component: true
+        housing_benefit_reported: 1
+      worker:
+        age: 44
+        is_disabled_for_benefits: true
+        employment_income: 10_400
+        hours_worked: 832
+    benunits:
+      couple:
+        members: [on_support, worker]
+        is_married: true
+        would_claim_uc: false
+    households:
+      home:
+        members: [on_support, worker]
+        region: LONDON
+        tenure_type: RENT_FROM_COUNCIL
+        num_bedrooms: 1
+        rent: 3_200
+  output:
+    housing_benefit: 0
+
+- name: A disabled worker of 16 hours before 2015 meets the work condition
+  # The model has no rates of the disability awards before 2015.
+  period: 2014
+  input:
+    age: 45
+    weekly_hours: 16
+    is_disabled_for_benefits: true
+  output:
+    meets_housing_benefit_additional_earnings_disregard_conditions: true
+
+- name: A worker of 16 hours before 2015 without a disability does not
+  # The model has no rates of the disability awards before 2015.
+  period: 2014
+  input:
+    age: 45
+    weekly_hours: 16
+    is_disabled_for_benefits: false
+  output:
+    meets_housing_benefit_additional_earnings_disregard_conditions: false
