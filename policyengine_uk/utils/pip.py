@@ -217,6 +217,13 @@ def pip_category(
         )
 
     from_points = category_from_points(points, thresholds)
+    if period.start.year < 2016 and not include_current_category:
+        country = person.household("country", period)
+        from_points = np.where(
+            country == country.possible_values.NORTHERN_IRELAND,
+            PIPCategory.NONE.index,
+            from_points,
+        )
     if category_period is None:
         return from_points
     carried = np.asarray(supplied_input(person, category_variable, category_period))
@@ -309,7 +316,181 @@ def activity_evidence(person, period: Period, component: str):
     return points, years
 
 
+def _award_entries(person, period, component, adp_category=None):
+    """Per-person assessment years and explicit overrides, oldest first."""
+    evidence = activity_evidence(person, period, component)
+    activities = evidence[1] if evidence is not None else {}
+    totals = entries(person, f"pip_{component}_points", period, NOT_ASSESSED)
+    none = PIPCategory.NONE.index
+    categories = entries(person, f"pip_{component}_category", period, none)
+    if adp_category:
+        for start, values in entries(person, adp_category, period, none).items():
+            categories[start] = np.where(
+                values != none, values, categories.get(start, none)
+            )
+    for start in sorted({*activities, *totals, *categories}):
+        total = totals.get(start, NOT_ASSESSED)
+        category = categories.get(start, none)
+        assessed = activities.get(start, False) | (total != NOT_ASSESSED)
+        yield start, assessed, total, category
+
+
+def _from_assessment(person, period, component, adp_category=None):
+    """A positive category wins over points entered for the same year."""
+    assessed = np.zeros(person.count, dtype=bool)
+    for _, given, _, category in _award_entries(
+        person, period, component, adp_category
+    ):
+        assessed = (assessed | given) & (category == PIPCategory.NONE.index)
+    return assessed
+
+
+def ni_assessment(person, period, component):
+    """SR 2016/215 art 3 brought Part 5 into force on 20 June 2016."""
+    country = person.household("country", period)
+    return (country == country.possible_values.NORTHERN_IRELAND) & _from_assessment(
+        person, period, component
+    )
+
+
+def pip_weeks(person, period, component, full_year):
+    """Count complete weeks from 20 June 2016 through 5 April 2017 in NI."""
+    if period.start.year == 2016:
+        return np.where(ni_assessment(person, period, component), 41, full_year)
+    return full_year
+
+
+def _assessments(person, period, component, thresholds, adp_category):
+    """Score each year's own descriptors before applying later changes."""
+    none = PIPCategory.NONE.index
+    for start, assessed, total, entered in _award_entries(
+        person, period, component, adp_category
+    ):
+        # Before commencement NI scores cannot establish an earlier award.
+        if start.year < 2016:
+            country = person.household("country", period)
+            assessed = assessed & (country != country.possible_values.NORTHERN_IRELAND)
+        year = period.offset(start.year - period.start.year)
+        evidence = activity_evidence(person, year, component)
+        score = evidence[0] if evidence is not None else NOT_ASSESSED
+        points = np.where(total != NOT_ASSESSED, total, score)
+        level = category_from_points(points, thresholds)
+        yield (
+            start.year,
+            assessed & (entered == none),
+            np.where(entered != none, entered, np.where(assessed, level, none)),
+        )
+
+
+def _mobility_limit(
+    person, period, thresholds, category, adp_category, daily_thresholds
+):
+    """Limit later increases under SI 2013/377 regs 25-27 and SSI 2022/54 reg 25."""
+    if not _from_assessment(person, period, "m", adp_category).any():
+        return category
+    # Welfare Reform Act 2012 s83(2) and SSI 2022/54 reg 22(2).
+    months = person("months_since_state_pension_age", period) - 12 * np.maximum(
+        65 - person("state_pension_age", period), 0
+    )
+    if not (months >= 0).any():
+        return category
+
+    none = PIPCategory.NONE.index
+    standard = PIPCategory.STANDARD.index
+    enhanced = PIPCategory.ENHANCED.index
+    daily = "adp_daily_living_category" if adp_category else None
+    living = list(_assessments(person, period, "dl", daily_thresholds, daily))
+    previous = np.full(person.count, -1)
+    limit = np.full(person.count, -1)
+    ended = np.full(person.count, -1)
+    former = np.full(person.count, none)
+    for year, assessed, level in _assessments(
+        person, period, "m", thresholds, adp_category
+    ):
+        # A prior daily living award alone is evidence of no mobility.
+        # Missing entries, including other people's defaults, are not.
+        for earlier, _, award in living:
+            if earlier < year:
+                previous = np.where((previous == -1) & (award != none), none, previous)
+
+        # Date the change, not the year a pre-pension increase carries into.
+        after = months >= 12 * (period.start.year - year)
+        given = assessed | (level != none)
+        # Regs 27(4) and 25(4) link an award ending within one year.
+        # At annual resolution use the first zero assessment as its end.
+        linked = (previous == none) & (year == ended + 1)
+        ceiling = np.where(linked, former, previous)
+        limit = np.where(given, np.where(assessed & after, ceiling, -1), limit)
+        stopping = (
+            assessed
+            & (level == none)
+            & ((previous == standard) | (previous == enhanced))
+        )
+        ended = np.where(stopping, year, ended)
+        former = np.where(stopping, previous, former)
+        level = np.where((limit == standard) & (level == enhanced), standard, level)
+        previous = np.where(given, np.where(limit == none, none, level), previous)
+
+    capped = np.where((limit == standard) & (category == enhanced), standard, category)
+    return np.where(limit == none, none, capped)
+
+
 def with_descriptors(
+    person,
+    period,
+    thresholds,
+    component,
+    category,
+    *,
+    adp_category=None,
+    daily_thresholds=None,
+):
+    """Apply the dates and mobility restrictions only to assessed awards."""
+    result = _with_descriptors(
+        person, period, thresholds, component, category, adp_category=adp_category
+    )
+    if component == "m":
+        result = _mobility_limit(
+            person, period, thresholds, result, adp_category, daily_thresholds
+        )
+    if period.start.year < 2016 and not adp_category:
+        return np.where(
+            ni_assessment(person, period, component) & (result != -1),
+            PIPCategory.NONE.index,
+            result,
+        )
+    return result
+
+
+def mobility_for_duty(person, period, schedule, points, adp_category=None):
+    """Return the person's own activity award and whether only the age cap
+    made it standard. An unanswered car must not become exempt just because
+    a reassessment now keeps the previous standard rate.
+    """
+    thresholds = schedule.mobility.points_thresholds
+    missing = np.full(person.count, -1)
+    daily = schedule.daily_living.points_thresholds
+    if period.start.year < 2016:
+        return with_descriptors(
+            person,
+            period,
+            thresholds,
+            "m",
+            missing,
+            adp_category=adp_category,
+            daily_thresholds=daily,
+        ), np.zeros(person.count, dtype=bool)
+    own = _with_descriptors(
+        person, period, thresholds, "m", missing, adp_category=adp_category
+    )
+    raw = np.where(own >= 0, own, points)
+    award = _mobility_limit(person, period, thresholds, raw, adp_category, daily)
+    capped = (raw == PIPCategory.ENHANCED.index) & (award == PIPCategory.STANDARD.index)
+    # Keep the existing treatment of other people's category defaults.
+    return np.where((own >= 0) | (raw != award), award, missing), capped
+
+
+def _with_descriptors(
     person,
     period: Period,
     thresholds,
