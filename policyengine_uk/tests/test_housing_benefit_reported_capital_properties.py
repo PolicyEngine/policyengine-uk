@@ -690,7 +690,7 @@ def test_property_only_reform_ignores_financial_report():
 
 @pytest.mark.parametrize("savings, tariff", [(6_000, 0), (10_000, 0), (10_000.01, 52)])
 def test_pension_tariff_on_the_remainder(savings, tariff):
-    sim = parents_and_son(savings + 5_000, {"son": 5_000})
+    sim = parents_and_son(savings + 9_000, {"son": 9_000})
     assert sim.calculate("housing_benefit_tariff_income", YEAR)[0] == pytest.approx(
         tariff, abs=0.01
     )
@@ -742,3 +742,51 @@ def test_mixed_homes_in_memory():
     assert sim.calculate("housing_benefit_assessable_capital", YEAR) == pytest.approx(
         [26_000, 13_000, 12_000, 27_000], abs=0.01
     )
+
+
+def pensioner(name, savings, reported=None, **home):
+    """A single tenant of 80 with £7,800 of rent and no Pension Credit."""
+    benunit = {"members": [name], "would_claim_pc": {YEAR: False}}
+    if reported is not None:
+        benunit["benunit_reported_capital"] = reported
+    return {
+        "people": {name: {"age": {YEAR: 80}}},
+        "benunits": {name: benunit},
+        "households": {
+            name: {
+                "members": [name],
+                "tenure_type": {YEAR: "RENT_FROM_COUNCIL"},
+                "rent": {YEAR: 7_800},
+                "savings": savings,
+                **{key: {YEAR: amount} for key, amount in home.items()},
+            }
+        },
+    }
+
+
+def test_a_report_of_last_year_does_not_divide_later_savings():
+    """£20,000 of savings and £900 of land count, whatever last year's zero."""
+    sim = Simulation(
+        situation=pensioner(
+            "tenant", {YEAR: 20_000}, reported={YEAR - 1: 0}, owned_land=1_000
+        )
+    )
+    assert capital_and_award(sim) == pytest.approx([20_900, 0], abs=0.01)
+
+
+def test_a_son_who_reported_last_year_leaves_the_couple_their_share():
+    """Two thirds of £26,100. The son's £10,000 is a year older."""
+    sim = parents_and_son(26_100, {})
+    sim.set_input("savings", YEAR - 1, [26_100])
+    sim.set_input("benunit_reported_capital", YEAR - 1, [-1, 10_000])
+    assert capital_and_award(sim) == pytest.approx([17_400, 0], abs=0.01)
+
+
+def test_later_savings_in_one_home_never_empty_a_report_in_another():
+    """The first tenant's £20,000 of last year stays over the limit."""
+    first = pensioner("first", {YEAR - 1: 20_000}, reported={YEAR - 1: 20_000})
+    second = pensioner("second", {YEAR: 2_000})
+    alone = Simulation(situation=first).calculate("housing_benefit", YEAR)
+    both = Simulation(situation={key: {**first[key], **second[key]} for key in first})
+    assert alone[0] == 0
+    assert both.calculate("housing_benefit", YEAR) == pytest.approx([0, 7_800])
