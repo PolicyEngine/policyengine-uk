@@ -378,7 +378,7 @@
   output:
     adult_dependants_grant: [1,0]
 
-- name: Preserve inferred couple amounts after 2019
+- name: 2024 amounts for a couple that nobody entered
   period: 2024
   absolute_error_margin: 0.01
   input:
@@ -400,8 +400,8 @@
         members: [student, partner, child]
         region: LONDON
   output:
-    adult_dependants_grant: [3545,0,0]
-    parents_learning_allowance: [2024,0,0]
+    adult_dependants_grant: [3438,0,0]
+    parents_learning_allowance: [1963,0,0]
 
 - name: A lone parent with one child has a 9627 disregard
   period: 2016
@@ -544,3 +544,141 @@
   output:
     adult_dependants_grant: [3545, 0]
     parents_learning_allowance: [0, 0]
+
+- name: One child in 2015 - excess 3000 takes 2757 and then 243 of 1573
+  period: 2015
+  absolute_error_margin: 0.01
+  input:
+    people:
+      student:
+        age: 38
+        current_education: TERTIARY
+        is_parent: true
+      partner:
+        age: 31
+        employment_income: 11473
+      child:
+        age: 5
+    benunits:
+      family:
+        members: [student, partner, child]
+        is_married: true
+    households:
+      home:
+        members: [student, partner, child]
+        region: LONDON
+  output:
+    adult_dependants_grant: [0, 0, 0]
+    parents_learning_allowance: [1330, 0, 0]
+
+- name: 2021 maximum awards
+  period: 2021
+  absolute_error_margin: 0.01
+  input:
+    people:
+      student:
+        age: 38
+        current_education: TERTIARY
+        is_parent: true
+      partner:
+        age: 31
+        employment_income: 0
+      child:
+        age: 5
+    benunits:
+      family:
+        members: [student, partner, child]
+        is_married: true
+    households:
+      home:
+        members: [student, partner, child]
+        region: LONDON
+  output:
+    adult_dependants_grant: [3190, 0, 0]
+    parents_learning_allowance: [1821, 0, 0]
+
+- name: 2021 partner two pounds under the limit of 15125.98 - 3190 less half of 6378
+  period: 2021
+  absolute_error_margin: 0.01
+  input:
+    people:
+      student:
+        age: 38
+        current_education: TERTIARY
+      partner:
+        age: 31
+        employment_income: 15124
+    benunits:
+      family:
+        members: [student, partner]
+        is_married: true
+    households:
+      home:
+        members: [student, partner]
+        region: LONDON
+  output:
+    adult_dependants_grant: [1, 0]
+
+- name: 2021 partner two pence over the limit
+  period: 2021
+  absolute_error_margin: 0.01
+  input:
+    people:
+      student:
+        age: 38
+        current_education: TERTIARY
+      partner:
+        age: 31
+        employment_income: 15126
+    benunits:
+      family:
+        members: [student, partner]
+        is_married: true
+    households:
+      home:
+        members: [student, partner]
+        region: LONDON
+  output:
+    adult_dependants_grant: [0, 0]
+
+- name: A lone parent in 2022 gets the allowance of 2022
+  period: 2022
+  absolute_error_margin: 0.01
+  input:
+    people:
+      student:
+        age: 38
+        current_education: TERTIARY
+        is_parent: true
+      child:
+        age: 5
+    benunits:
+      family:
+        members: [student, child]
+    households:
+      home:
+        members: [student, child]
+        region: LONDON
+  output:
+    parents_learning_allowance: [1863, 0]
+
+- name: A lone parent in 2019 gets the allowance of 2019
+  period: 2019
+  absolute_error_margin: 0.01
+  input:
+    people:
+      student:
+        age: 38
+        current_education: TERTIARY
+        is_parent: true
+      child:
+        age: 5
+    benunits:
+      family:
+        members: [student, child]
+    households:
+      home:
+        members: [student, child]
+        region: LONDON
+  output:
+    parents_learning_allowance: [1716, 0]
