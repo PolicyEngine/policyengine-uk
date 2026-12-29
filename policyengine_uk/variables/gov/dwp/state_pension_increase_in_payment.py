@@ -7,7 +7,6 @@ class state_pension_increase_in_payment(Variable):
     entity = Person
     definition_period = YEAR
     unit = GBP
-    uprating = "gov.economic_assumptions.indices.september_cpi_uprating"
     label = "State Pension deferral increase already in payment"
     documentation = (
         "Annual deferral increase included in state_pension_reported. "

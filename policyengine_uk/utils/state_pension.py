@@ -16,6 +16,7 @@ from policyengine_uk.utils.supplied_inputs import (
     _visible_branch_names,
     reads_nonderived_value,
     redefines,
+    stored_as_input,
     supplied_input,
 )
 from policyengine_uk.variables.gov.dwp.state_pension_age_addition import (
@@ -438,6 +439,28 @@ def _uprating(parameters, period, data_year):
         return 1.0
     september_cpi = parameters.gov.economic_assumptions.indices.september_cpi_uprating
     return september_cpi(period) / september_cpi(data_year)
+
+
+def increase_in_payment(person, period, parameters):
+    """Price a carried increase from its entry year, after capping it there.
+
+    The input itself carries the amount originally entered. A stored value
+    (including a projected column) is already in the prices of its year.
+    The September CPI index starts in 2010.
+    """
+    name = "state_pension_increase_in_payment"
+    amount = person(name, period)
+    if not np.any(amount > 0):
+        return amount
+    origin = period
+    while origin.start.year > 2010 and not stored_as_input(person, name, origin):
+        origin = origin.last_year
+    if origin == period:
+        return amount
+    report = person("state_pension_reported", origin)
+    return np.minimum(amount, np.maximum(report, 0)) * _uprating(
+        parameters, period, origin.start.year
+    )
 
 
 def _cap_component(person, period, parameters, report, component):

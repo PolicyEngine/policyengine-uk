@@ -1,4 +1,5 @@
 from policyengine_uk.model_api import *
+from policyengine_uk.utils.state_pension import increase_in_payment
 
 
 class state_pension_reported(Variable):
@@ -35,7 +36,7 @@ class state_pension_reported(Variable):
         report = person("state_pension_reported", period.last_year)
         # A carried total contains last year's increase. Only that part
         # grows with prices. A fresh total bypasses this formula.
-        previous = person("state_pension_increase_in_payment", period.last_year)
+        previous = increase_in_payment(person, period.last_year, parameters)
         if not np.any(previous > 0):
             return report
         rise = parameters(

@@ -443,6 +443,11 @@ def _uprating_index_map() -> dict:
     for variables in uprating.values():
         if "pension_credit_reported_capital" in variables:
             variables.append("housing_benefit_reported_capital")
+    # A projected column already includes each year's increase. For a
+    # household entry the pension calculation caps it before applying CPI.
+    uprating.setdefault(
+        "gov.economic_assumptions.yoy_growth.september_cpi_uprating", []
+    ).append("state_pension_increase_in_payment")
     return uprating
 
 
