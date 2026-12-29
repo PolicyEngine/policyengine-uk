@@ -121,18 +121,22 @@ def limit_uncounted_benefit_tax(person, period, added):
     return where(household.sum(added) > household.sum(actual), actual, added)
 
 
-def calculated_income_tax(person, period, inputs):
-    """Price a changed tax base without inheriting a fixed liability.
+def calculated_income_tax(
+    person, period, inputs, output=PRE_CHARGE_TAX, recalculate=()
+):
+    """Price a changed tax base without inheriting a fixed liability, or a
+    fixed value of the variables in ``recalculate``.
 
     The benefits that the legacy tests don't count add no more than they add to
-    the actual tax.
+    the actual tax. An ``output`` other than the tax comes without that limit.
     """
+    recalculate = (PRE_CHARGE_TAX, *recalculate)
     tax = person_variable_with_inputs(
-        person.simulation, period, inputs, PRE_CHARGE_TAX, recalculate=(PRE_CHARGE_TAX,)
+        person.simulation, period, inputs, output, recalculate=recalculate
     )
-    if not inputs:
+    if output != PRE_CHARGE_TAX or not inputs:
         return tax
-    return adjusted_assessment(person, period, inputs, tax)
+    return adjusted_assessment(person, period, inputs, tax, recalculate)
 
 
 def adjusted_assessment(person, period, inputs, tax, recalculate=(PRE_CHARGE_TAX,)):
