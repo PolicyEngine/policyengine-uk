@@ -2,7 +2,7 @@
 paras 3 and 17. In Northern Ireland see SR 2006/405 Schs 4 and 5.
 """
 
-from policyengine_core.model_api import WEEKS_IN_YEAR, max_, where
+from policyengine_core.model_api import WEEKS_IN_YEAR, where
 
 from policyengine_uk.utils.assessed_esa_award import assessed_award_weeks
 
@@ -38,8 +38,9 @@ def has_disability_premium(benunit, period):
     ) | (benunit("housing_benefit_hospital_disability_premium", period) > 0)
 
 
-def support_group_adjustment(benunit, period, parameters, support):
-    """What an award with support adds beside the shared premiums.
+def _support_claim(benunit, period, parameters, extra_disregard):
+    """What a claim through the support award and the other claim are worth
+    beside the shared premiums, and whether the first one is made.
 
     The component can come from either member, but a claimant entitled to the
     ordinary premium gets none (Sch 3 para 22(1)). Only the claimant's own
@@ -47,8 +48,13 @@ def support_group_adjustment(benunit, period, parameters, support):
     claimant has no ordinary premium (para 13(9)). So the choice is between
     the ordinary premium alone and the component with any enhanced premium.
     In Northern Ireland see SR 2006/405 Sch 4.
+
+    One member claims for a couple (reg 82(1)). ``extra_disregard`` is the
+    additional earnings disregard that only the ordinary premium's claim
+    brings. It counts here, so that no couple gets the best of both claims.
     """
     person = benunit.members
+    support, _ = main_phase_weeks(benunit, period)
     member = person("is_claimant_or_partner", period)
     named = member & person("is_housing_benefit_claimant", period)
     candidate = where(benunit.project(benunit.any(named)), named, member)
@@ -71,4 +77,22 @@ def support_group_adjustment(benunit, period, parameters, support):
     # With a named claimant on support the ordinary route is unavailable.
     # Without a name, take the better of the two.
     ordinary = where(excluded | (benunit.any(named) & (weeks > 0)), 0, included)
-    return max_(ordinary, component + extra) - included
+    unnamed = ~benunit.any(named) & (weeks > 0) & ~excluded
+    on_support = component + extra > ordinary + unnamed * extra_disregard
+    return component + extra, ordinary, included, on_support, unnamed
+
+
+def claims_on_support(benunit, period, parameters, extra_disregard):
+    """Whether a couple that names no claimant claims through its support award."""
+    *_, on_support, unnamed = _support_claim(
+        benunit, period, parameters, extra_disregard
+    )
+    return on_support & unnamed
+
+
+def support_group_adjustment(benunit, period, parameters, extra_disregard):
+    """What an award with support adds beside the shared premiums."""
+    with_support, ordinary, included, on_support, _ = _support_claim(
+        benunit, period, parameters, extra_disregard
+    )
+    return where(on_support, with_support, ordinary) - included
