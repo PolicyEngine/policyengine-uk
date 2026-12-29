@@ -81,7 +81,7 @@ _INCOME_TOTALS = {
 _PROJECTED_EMPLOYER_COST = "salary_sacrifice_broad_base_haircut"
 
 
-class _FosterIncome:
+class _ChildcareIncome:
     """Read the monetary parts of ITA 2007 ss.23 and 58 in whole pence.
 
     Use the ordinary person for all other calculations. The selected tax
@@ -102,7 +102,7 @@ class _FosterIncome:
     def __call__(self, name, period, options=None):
         return self.pence(name, period) / 100
 
-    def stored(self, name, value):
+    def stored(self, name, period, value):
         highest, lowest = _stored_pence(value), _lowest_stored_pence(value)
         if np.any(lowest < highest):
             self.open_pennies.add(name)
@@ -117,7 +117,7 @@ class _FosterIncome:
             or variable.is_neutralized
             or is_supplied_input(self.person, name, period, value)
         ):
-            return self.stored(name, value)
+            return self.stored(name, period, value)
         if name == "net_income":
             # Ignore the reverse calculation from a different family's
             # supplied ANI when reconstructing default zero rows (#3350).
@@ -137,7 +137,7 @@ class _FosterIncome:
             )
         formula = variable.get_formula(period)
         if formula is None:
-            return self.stored(name, value)
+            return self.stored(name, period, value)
         return whole_pence(formula(self, period, self.parameters))
 
 
@@ -163,12 +163,12 @@ def foster_income_pence(person, period, parameters):
         income = _stored_pence(person("adjusted_net_income", period))
         return income, income
     has_supplied = supplied is not None
-    amounts = _FosterIncome(person, parameters)
+    amounts = _ChildcareIncome(person, parameters)
     counted = _expected_income_pence(amounts, period, has_supplied)
     lowest, highest = counted, counted
     for name in sorted(amounts.open_pennies):
         # A lower penny of pay lowers the income, and one of a relief raises it.
-        lower = _FosterIncome(person, parameters, lowest=name)
+        lower = _ChildcareIncome(person, parameters, lowest=name)
         change = _expected_income_pence(lower, period, has_supplied) - counted
         lowest = lowest + np.minimum(0, change)
         highest = highest + np.maximum(0, change)
@@ -186,6 +186,37 @@ LEGACY_CHILDCARE_INPUTS = (
     "targeted_childcare_entitlement",
     "extended_childcare_entitlement_total_per_child",
 )
+
+
+class _CriticalWorkerIncome(_ChildcareIncome):
+    """Use the entered penny where float32 could represent two amounts."""
+
+    def stored(self, name, period, held):
+        person = self.person
+        amount = whole_pence(held)
+        pennies = getattr(person.simulation, "_childcare_pennies", {})
+        entries = pennies.get((name, period))
+        # Pay entered in a situation moves to the pre-response input.
+        if name == "employment_income_before_lsr":
+            entries = entries or pennies.get(("employment_income", period))
+        if entries and is_supplied_input(person, name, period, held):
+            for row, value in entries.items():
+                if held[row] == np.float32(value):
+                    amount[row] = round(value * 100)
+        return amount
+
+
+def critical_worker_income(person, period, parameters):
+    """Adjusted net income and extra earnings in whole pence."""
+    amounts = _CriticalWorkerIncome(person, parameters)
+    extra = amounts.pence("coronavirus_critical_worker_extra_income", period)
+    if period.start.year != 2020 or not (extra > 0).any():
+        return np.zeros_like(extra), np.zeros_like(extra)
+    earnings = np.maximum(amounts.pence("employment_income", period), 0) + np.maximum(
+        amounts.pence("self_employment_income", period), 0
+    )
+    extra = np.where((extra > 0) & (earnings >= extra), extra, 0)
+    return amounts.pence("adjusted_net_income", period), extra
 
 
 def uses_legacy_childcare_inputs(person, period) -> bool:
@@ -230,8 +261,10 @@ def working_parent_term_hours(person, period, parameters) -> tuple:
     """Weekly working-parent hours a child is old enough for, term by term.
 
     Zero before the child reaches the minimum age in force for the term, or
-    where the law gives no hours at its age. School, compulsory school age,
-    nation and family conditions are applied elsewhere.
+    where the law gives no hours at its age. A family that needs the critical
+    worker income limit has no hours in a term that began before that limit
+    did (SI 2020/712 reg 1). School, compulsory school age, nation and other
+    family conditions are applied elsewhere.
     """
     born = birth_day(person, period)
     school_ages = parameters(period).gov.dfe.compulsory_school_age
@@ -239,6 +272,12 @@ def working_parent_term_hours(person, period, parameters) -> tuple:
         threshold
         for threshold, compulsory in zip(school_ages.thresholds, school_ages.amounts)
         if compulsory
+    )
+    needs_critical_worker_limit = person.benunit.any(
+        person("is_claimant_or_partner", period)
+        & person(
+            "extended_childcare_entitlement_critical_worker_income_exception", period
+        )
     )
     hours = []
     for start, instant in zip(
@@ -251,6 +290,7 @@ def working_parent_term_hours(person, period, parameters) -> tuple:
         hours.append(
             _scale_in_term(p.hours, born, start, below=school_age)
             * (attains_minimum_age < start)
+            * (~needs_critical_worker_limit | (p.income.critical_worker_limit > 0))
         )
     return tuple(hours)
 

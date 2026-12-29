@@ -34,7 +34,12 @@ class council_tax_reduction_non_dep_deduction_exempt(Variable):
         "Sch 1 para 4 refers and that category also holds apprentices, student "
         "nurses and youth trainees: enter "
         "has_other_council_tax_discount_disregard for those. Not modelled: "
-        "youth training allowances and a normal home elsewhere."
+        "youth training allowances and a normal home elsewhere. "
+        "The model has no course end date, so enter "
+        "has_other_council_tax_discount_disregard for the English Class C "
+        "disregard through 31 October for people under 20 who finish a "
+        "qualifying or full-time course between 1 May and 31 October "
+        "(SI 1992/552 regulation 3)."
     )
     definition_period = YEAR
     reference = (
@@ -45,6 +50,7 @@ class council_tax_reduction_non_dep_deduction_exempt(Variable):
         "https://www.legislation.gov.uk/ssi/2021/249/regulation/90",
         "https://www.legislation.gov.uk/ssi/2021/249/regulation/4",
         "https://www.legislation.gov.uk/ukpga/1992/14/schedule/1",
+        "https://www.legislation.gov.uk/uksi/1992/552/regulation/3",
         "https://www.legislation.gov.uk/wsi/2026/8/made",
     )
 

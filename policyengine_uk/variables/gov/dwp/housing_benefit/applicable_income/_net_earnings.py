@@ -1,14 +1,18 @@
 from functools import wraps
 
 from policyengine_uk.model_api import *
+from policyengine_uk.utils.single_precision import exact_amount
 from policyengine_uk.utils.income_tax import (
     first_extended_scottish_threshold,
     supplied_tax_input,
 )
-from policyengine_uk.utils.legacy_means_test_tax import TAXED_BUT_NOT_COUNTED_BENEFITS
+from policyengine_uk.utils.legacy_means_test_tax import (
+    TAXED_BUT_NOT_COUNTED_BENEFITS,
+    tax_on_counted_income_from_withdrawn_allowance,
+)
 from policyengine_uk.utils.part_2_tax import calculated_tax
 from policyengine_uk.utils.pensions import pension_contributions_relief_amount
-from policyengine_uk.utils.supplied_inputs import set_model_value
+from policyengine_uk.utils.supplied_inputs import set_model_value, stored_as_input
 from policyengine_uk.variables.gov.dwp.pension_credit.pension_credit_earnings_income_tax import (
     NO_EARNINGS,
     PRE_CHARGE_TAX,
@@ -73,6 +77,25 @@ def without_excluded_basic_income(*, ctr=False):
         return evaluate
 
     return decorate
+
+
+def legacy_national_insurance(person, period, *, exact=False):
+    """Exclude voluntary Class 3 before combining members' deductions."""
+    total = person("national_insurance", period)
+    class_3 = person("ni_class_3", period)
+    if exact:
+        total = exact_amount(total)
+        class_3 = exact_amount(class_3)
+    # A calculated total includes the signed component. An entered total
+    # is a ceiling, so a negative entry must never increase it.
+    if not class_3.any():
+        return total
+    excluded = (
+        max_(0, class_3)
+        if stored_as_input(person, "national_insurance", period)
+        else class_3
+    )
+    return where(class_3 == 0, total, max_(0, total - excluded))
 
 
 def _legacy_payroll_report(
@@ -443,7 +466,8 @@ def legacy_applicable_income_tax(
 
     A payroll report replaces the estimated tax on its person's pay only. The
     deduction adds the tax on their other counted income
-    (_tax_on_other_counted_income).
+    (_tax_on_other_counted_income), and the tax that a Gift Aid shortfall brings
+    back on counted income, as far as the payroll hasn't taken it.
     ``counted_income_changes`` returns a scheme's changes to that income, by
     taxable income variable. Housing Benefit passes one for Part 2 capital
     income and rent from non-dependants.
@@ -478,6 +502,12 @@ def legacy_applicable_income_tax(
     other_tax = _tax_on_other_counted_income(
         person, period, parameters, use_report, counted_income_changes
     )
+    withdrawn = tax_on_counted_income_from_withdrawn_allowance(
+        person, period, parameters
+    )
+    payroll = person("employment_income_tax_paid", period)
+    due = _income_tax_after_reductions(person, period) + withdrawn
+    other_tax = other_tax + min_(withdrawn, max_(0, due - payroll - other_tax))
     return estimated + benunit.sum(where(use_report, reported + other_tax, 0))
 
 

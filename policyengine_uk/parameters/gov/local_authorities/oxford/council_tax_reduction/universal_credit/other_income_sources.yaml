@@ -63,9 +63,11 @@ values:
     - maintenance_income
     # The receipts DWP counts as Universal Credit unearned income (reg 66(1)):
     # all of gov.dwp.universal_credit.means_test.income_definitions.unearned
-    # except uc_tariff_income. Oxford City Council gives no £15 disregard for
-    # spousal maintenance or Widowed Parent's Allowance in Appendix 3; it gives
-    # its Appendix 5 ones only to applicants without Universal Credit.
+    # except uc_tariff_income and uc_student_income. The council has its own
+    # rules for student income (Annex 8), which the model does not hold.
+    # Oxford City Council gives no £15 disregard for spousal maintenance or
+    # Widowed Parent's Allowance in Appendix 3; it gives its Appendix 5 ones
+    # only to applicants without Universal Credit.
     - spousal_maintenance_income
     - private_pension_income
     - state_pension
@@ -96,7 +98,9 @@ values:
     # payments as capital (Appendix 6). The formula takes a calculated first
     # month's payment off bsp. The model reads the rest of bsp, and afcs, as
     # regular payments.
+    # The council ignores Guardian's Allowance only in Appendix 5.
     - bsp
+    - guardians_allowance
     - afcs
     - war_widows_pension
     - armed_forces_independence_payment

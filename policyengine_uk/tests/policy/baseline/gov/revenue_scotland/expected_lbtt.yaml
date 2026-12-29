@@ -192,8 +192,8 @@
     main_residential_property_purchased: [300_000, 300_000, 300_000, 300_000, 300_000]
     main_residential_property_purchased_is_first_home: [false, false, false, false, false]
     non_residential_property_purchased: [300_000, 300_000, 300_000, 300_000, 300_000]
-    rent: [200_000, 200_000, 200_000, 200_000, 200_000]
-    non_residential_rent: [2_100_000, 2_100_000, 2_100_000, 2_100_000, 2_100_000]
+    new_residential_lease_rent_net_present_value: [200_000, 200_000, 200_000, 200_000, 200_000]
+    new_non_residential_lease_rent_net_present_value: [2_100_000, 2_100_000, 2_100_000, 2_100_000, 2_100_000]
   output:
     lbtt_on_transactions: [0, 0, 0, 0, 0]
 
@@ -204,8 +204,8 @@
     main_residential_property_purchased: [300_000, 300_000, 300_000, 300_000, 300_000]
     main_residential_property_purchased_is_first_home: [false, false, false, false, false]
     non_residential_property_purchased: [300_000, 300_000, 300_000, 300_000, 300_000]
-    rent: [200_000, 200_000, 200_000, 200_000, 200_000]
-    non_residential_rent: [2_100_000, 2_100_000, 2_100_000, 2_100_000, 2_100_000]
+    new_residential_lease_rent_net_present_value: [200_000, 200_000, 200_000, 200_000, 200_000]
+    new_non_residential_lease_rent_net_present_value: [2_100_000, 2_100_000, 2_100_000, 2_100_000, 2_100_000]
   output:
     lbtt_on_rent: [0, 0, 0, 0, 0]
 
@@ -216,8 +216,8 @@
     main_residential_property_purchased: [300_000, 300_000, 300_000, 300_000, 300_000]
     main_residential_property_purchased_is_first_home: [false, false, false, false, false]
     non_residential_property_purchased: [300_000, 300_000, 300_000, 300_000, 300_000]
-    rent: [200_000, 200_000, 200_000, 200_000, 200_000]
-    non_residential_rent: [2_100_000, 2_100_000, 2_100_000, 2_100_000, 2_100_000]
+    new_residential_lease_rent_net_present_value: [200_000, 200_000, 200_000, 200_000, 200_000]
+    new_non_residential_lease_rent_net_present_value: [2_100_000, 2_100_000, 2_100_000, 2_100_000, 2_100_000]
   output:
     lbtt_on_residential_property_transactions: [0, 0, 0, 0, 0]
 
@@ -228,8 +228,8 @@
     main_residential_property_purchased: [300_000, 300_000, 300_000, 300_000, 300_000]
     main_residential_property_purchased_is_first_home: [false, false, false, false, false]
     non_residential_property_purchased: [300_000, 300_000, 300_000, 300_000, 300_000]
-    rent: [200_000, 200_000, 200_000, 200_000, 200_000]
-    non_residential_rent: [2_100_000, 2_100_000, 2_100_000, 2_100_000, 2_100_000]
+    new_residential_lease_rent_net_present_value: [200_000, 200_000, 200_000, 200_000, 200_000]
+    new_non_residential_lease_rent_net_present_value: [2_100_000, 2_100_000, 2_100_000, 2_100_000, 2_100_000]
   output:
     lbtt_on_non_residential_property_transactions: [0, 0, 0, 0, 0]
 
@@ -240,8 +240,8 @@
     main_residential_property_purchased: [300_000, 300_000, 300_000, 300_000, 300_000]
     main_residential_property_purchased_is_first_home: [false, false, false, false, false]
     non_residential_property_purchased: [300_000, 300_000, 300_000, 300_000, 300_000]
-    rent: [200_000, 200_000, 200_000, 200_000, 200_000]
-    non_residential_rent: [2_100_000, 2_100_000, 2_100_000, 2_100_000, 2_100_000]
+    new_residential_lease_rent_net_present_value: [200_000, 200_000, 200_000, 200_000, 200_000]
+    new_non_residential_lease_rent_net_present_value: [2_100_000, 2_100_000, 2_100_000, 2_100_000, 2_100_000]
   output:
     lbtt_on_residential_property_rent: [0, 0, 0, 0, 0]
 
@@ -252,8 +252,8 @@
     main_residential_property_purchased: [300_000, 300_000, 300_000, 300_000, 300_000]
     main_residential_property_purchased_is_first_home: [false, false, false, false, false]
     non_residential_property_purchased: [300_000, 300_000, 300_000, 300_000, 300_000]
-    rent: [200_000, 200_000, 200_000, 200_000, 200_000]
-    non_residential_rent: [2_100_000, 2_100_000, 2_100_000, 2_100_000, 2_100_000]
+    new_residential_lease_rent_net_present_value: [200_000, 200_000, 200_000, 200_000, 200_000]
+    new_non_residential_lease_rent_net_present_value: [2_100_000, 2_100_000, 2_100_000, 2_100_000, 2_100_000]
   output:
     lbtt_on_non_residential_property_rent: [0, 0, 0, 0, 0]
 
@@ -264,8 +264,8 @@
     main_residential_property_purchased: [300_000, 300_000, 300_000, 300_000]
     main_residential_property_purchased_is_first_home: [false, false, false, false]
     non_residential_property_purchased: [300_000, 300_000, 300_000, 300_000]
-    rent: [200_000, 200_000, 200_000, 200_000]
-    non_residential_rent: [2_100_000, 2_100_000, 2_100_000, 2_100_000]
+    new_residential_lease_rent_net_present_value: [200_000, 200_000, 200_000, 200_000]
+    new_non_residential_lease_rent_net_present_value: [2_100_000, 2_100_000, 2_100_000, 2_100_000]
   output:
     lbtt_on_transactions: [0, 0, 0, 0]
     lbtt_on_rent: [0, 0, 0, 0]
@@ -285,8 +285,8 @@
     main_residential_property_purchased: [300_000, 300_000, 300_000, 300_000, 300_000]
     main_residential_property_purchased_is_first_home: [false, false, false, false, false]
     non_residential_property_purchased: [300_000, 300_000, 300_000, 300_000, 300_000]
-    rent: [200_000, 200_000, 200_000, 200_000, 200_000]
-    non_residential_rent: [2_100_000, 2_100_000, 2_100_000, 2_100_000, 2_100_000]
+    new_residential_lease_rent_net_present_value: [200_000, 200_000, 200_000, 200_000, 200_000]
+    new_non_residential_lease_rent_net_present_value: [2_100_000, 2_100_000, 2_100_000, 2_100_000, 2_100_000]
   output:
     lbtt_on_transactions: [8100, 0, 0, 0, 0]
     lbtt_on_rent: [20500, 0, 0, 0, 0]
