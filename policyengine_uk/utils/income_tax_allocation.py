@@ -692,7 +692,7 @@ def _from_entries(person, period, income_tax, name):
         parts = [values(part) for part in plus + minus + after]
         follows = _comes_from(held, total_of(values), parts)
         return np.where(follows, total_of(again), np.nan)
-    if system.variables[name].is_input_variable():
+    if variable.is_input_variable():
         return _only_entry(held)
     return np.where(held == 0, 0.0, np.nan)
 
