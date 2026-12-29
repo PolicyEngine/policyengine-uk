@@ -568,7 +568,7 @@ programs:
     variable: firm_nuclear_rab_operational_costs_levy_borne
     parameter_prefix: gov.desnz.nuclear_rab
     verified_start_year: 2026
-    notes: Firm-level levies borne in electricity bills, less the EII exempt share. The operational costs levy at the rate in law from 2026-27, and the supplier obligation (firm_nuclear_rab_supplier_obligation_borne) at a rate the firm supplies, 0 by default; terms of firm_borne_tax through firm_energy_levies_borne. Not in household_tax or gov_tax.
+    notes: Firm-level levies borne in electricity bills, less the EII exempt share. The operational costs levy at the rate in law from 2026-27, and the supplier obligation (firm_nuclear_rab_supplier_obligation_borne) from 2025-26 at a rate the firm supplies, 0 by default; terms of firm_borne_tax through firm_energy_levies_borne. Not in household_tax or gov_tax.
 
   - id: green_gas_levy
     name: Green Gas Levy

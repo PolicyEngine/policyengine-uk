@@ -1,0 +1,21 @@
+description: The Secretary of State charges electricity suppliers this obligation where this is true, under the nuclear regulated asset base program.
+# Ofgem's first charging year for Sizewell C runs from 4 November 2025 to 31
+# March 2027. DESNZ's accounts show £361m of nuclear RAB income in 2025-26 and
+# none in 2024-25 (energy_levies.statistics.nuclear_rab_income). The first day
+# suppliers paid was not read, so this is known by year only. It is dated 1
+# April 2025 because a yes or no value is read at 30 April: dated 4 November it
+# would read as false for 2025-26. While this is false the charge is 0 whatever
+# rate a firm supplies; a reform that charges it in an earlier year must set
+# this to true.
+values:
+  0000-01-01: false
+  2025-04-01: true
+metadata:
+  unit: bool
+  period: year
+  label: Nuclear regulated asset base supplier obligation in force
+  reference:
+    - title: Ofgem, Allowed Revenue for Sizewell C for the First Charging Year (4 November 2025 to 31 March 2027)
+      href: https://www.ofgem.gov.uk/transparency-document/allowed-revenue-sizewell-c-first-charging-year
+    - title: DESNZ annual report and accounts 2025 to 2026, financial statements, note 5.1 (RAB income of £361m)
+      href: https://www.gov.uk/government/publications/desnz-annual-report-and-accounts-2025-to-2026/financial-statements

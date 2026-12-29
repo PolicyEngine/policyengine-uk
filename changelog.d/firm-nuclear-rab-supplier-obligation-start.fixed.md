@@ -1,0 +1,1 @@
+The nuclear RAB supplier obligation a firm bears (`firm_nuclear_rab_supplier_obligation_borne`) is now 0 before 2025-26, even if a rate is supplied (`gov.desnz.nuclear_rab.supplier_obligation.in_force`). A reform can set the parameter for an earlier year.
