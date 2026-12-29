@@ -26,8 +26,5 @@ class additional_home_value(Variable):
     quantity_type = STOCK
     default_value = 0
     uprating = "gov.economic_assumptions.indices.obr.house_prices"
-
-    def __init__(self, baseline_variable=None):
-        super().__init__(baseline_variable=baseline_variable)
-        # Match main_residence_value, so both homes meet the bands alike.
-        self.dtype = np.float64
+    # Match main_residence_value, so both homes meet the bands alike.
+    dtype = np.float64
