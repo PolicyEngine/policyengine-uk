@@ -88,10 +88,13 @@ jobs:
           else
             base_name="${INPUT_BASE:-main}"; head_name="${INPUT_HEAD:-$GITHUB_REF_NAME}"
             # A branch can move while the parts start, or before one is rerun.
-            base=$(gh api "repos/$GITHUB_REPOSITORY/commits/$base_name" --jq .sha)
+            # Encoded, because gh drops everything after a "#" in a name.
+            encoded=$(jq -rn --arg name "$base_name" '$name | @uri')
+            base=$(gh api "repos/$GITHUB_REPOSITORY/commits/$encoded" --jq .sha)
             head="$GITHUB_SHA"
             if [ -n "$INPUT_HEAD" ]; then
-              head=$(gh api "repos/$GITHUB_REPOSITORY/commits/$INPUT_HEAD" --jq .sha)
+              encoded=$(jq -rn --arg name "$INPUT_HEAD" '$name | @uri')
+              head=$(gh api "repos/$GITHUB_REPOSITORY/commits/$encoded" --jq .sha)
             fi
           fi
           {

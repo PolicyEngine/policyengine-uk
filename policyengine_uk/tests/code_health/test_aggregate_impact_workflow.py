@@ -435,12 +435,12 @@ def test_a_pull_request_head_is_its_merge_commit(tmp_path):
             {"base": "sha-main", "head": SHA, "base_name": "main", "head_name": "dev"},
         ),
         (
-            {"INPUT_BASE": "2.139.0", "INPUT_HEAD": "fix"},
+            {"INPUT_BASE": "2.139.0", "INPUT_HEAD": "me/fix#12"},
             {
                 "base": "sha-2.139.0",
-                "head": "sha-fix",
+                "head": "sha-me%2Ffix%2312",
                 "base_name": "2.139.0",
-                "head_name": "fix",
+                "head_name": "me/fix#12",
             },
         ),
     ],
