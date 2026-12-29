@@ -1,6 +1,9 @@
 from policyengine_uk.model_api import *
 from policyengine_uk.utils.dates import birth_instant, yyyymmdd_to_grid_months
 from policyengine_uk.utils.qualifying_week import qualifying_week
+from policyengine_uk.variables.gov.dwp._legacy_award_payee import (
+    is_payee_of_couple_award,
+)
 
 
 class winter_heating_payment(Variable):
@@ -81,11 +84,29 @@ class winter_heating_payment(Variable):
         esa_is_current = benunit.any(
             claimant & (person("esa_income_payable_share", period) == 1)
         )
+        paid = benunit("claimant_or_partner_esa_income", period) > 0
+        # Regulation 4(3)(e)(ii) asks about the individual awarded ESA.
+        # The reform holds the couple's amount without its original payee.
+        settings = parameters(benunit.simulation.default_input_period or period)
+        holder = claimant
+        if not settings.gov.contrib.policyengine.disable_simulated_benefits:
+            holder = claimant & person("is_on_income_related_esa", period)
+            # An input for another family can leave both members unmarked.
+            missing = paid & ~benunit.any(holder)
+            if missing.any():
+                payee = is_payee_of_couple_award(
+                    person,
+                    period,
+                    "esa_income_reported",
+                    can_claim=~person("is_SP_age", period),
+                )
+                holder = where(benunit.project(missing), payee, holder)
+            holder = holder & ~person("esa_income_report_closed", period)
         esa_group = benunit.any(
-            claimant & person("esa_includes_support_component", period)
+            holder & person("esa_includes_support_component", period)
         ) | benunit("winter_heating_payment_esa_work_related_activity_group", period)
         esa_qualifies = (
-            (benunit("claimant_or_partner_esa_income", period) > 0)
+            paid
             & esa_is_current
             & (
                 young_child

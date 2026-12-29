@@ -294,8 +294,8 @@ def test_part_2_and_ordinary_claims_keep_their_own_rows():
             93.20,
             3,
         ),
-        # The £600 pension share left out needs the reliefs again, and the
-        # tax with and without it.
+        # The £600 pension share left out needs one more: the tax without it.
+        # The reliefs and the tax with it are the two calculations above.
         (
             {
                 "private_pension_income": 13_636,
@@ -305,7 +305,7 @@ def test_part_2_and_ordinary_claims_keep_their_own_rows():
             },
             DEDUCTION,
             93.20,
-            5,
+            3,
         ),
     ],
     ids=["nothing_left_out", "interest", "wages_and_interest", "pension_share"],

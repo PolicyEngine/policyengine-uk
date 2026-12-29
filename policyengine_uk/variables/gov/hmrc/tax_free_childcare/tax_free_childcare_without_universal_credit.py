@@ -1,5 +1,6 @@
 from policyengine_uk.model_api import *
 from policyengine_uk.variables.gov.hmrc.tax_free_childcare._top_up import (
+    tax_free_childcare_declaration_periods,
     tax_free_childcare_top_up,
 )
 
@@ -22,9 +23,9 @@ class tax_free_childcare_without_universal_credit(Variable):
     defined_for = "tax_free_childcare_eligible_without_universal_credit"
 
     def formula(person, period, parameters):
-        periods = parameters(
-            period
-        ).gov.hmrc.tax_free_childcare.declaration_periods_per_year
+        periods = tax_free_childcare_declaration_periods(
+            person.benunit, period, parameters
+        )
         eligible = person.benunit(
             "tax_free_childcare_eligible_without_universal_credit", period
         )
