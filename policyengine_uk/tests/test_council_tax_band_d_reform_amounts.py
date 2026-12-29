@@ -76,7 +76,8 @@ def test_expired_charge_resumes_both_years_growth():
 def test_late_reform_overrides_then_restores_the_first():
     sim = home({MAIDSTONE: {"2027-01-01.2031-12-31": 2600}})
     assert charge(sim, 2027) == 2600
-    sim.apply_reform({MAIDSTONE: {"2028-04-01.2029-03-31": 2700}})
+    # Core applies runtime changes to the already annualised January values.
+    sim.apply_reform({MAIDSTONE: {"year:2028:1": 2700}})
     assert charge(sim, 2028) == 2700
     assert charge(sim, 2029) == 2600
 
@@ -108,3 +109,15 @@ def test_new_publication_at_the_same_price_restarts_growth(monkeypatch):
     assert charge(sim, 2027) == pytest.approx(2502.59, abs=0.001)
     # £2,502.59 × 1.0561 / 1.0017
     assert charge(sim, 2028) == pytest.approx(2638.50, abs=0.001)
+
+
+def test_second_april_window_in_a_reform_package():
+    sim = home(
+        (
+            {MAIDSTONE: {"2027-01-01.2031-12-31": 2600}},
+            {MAIDSTONE: {"2028-04-01.2029-03-31": 2700}},
+        )
+    )
+    assert charge(sim, 2027) == 2600
+    assert charge(sim, 2028) == 2700
+    assert charge(sim, 2029) == 2600
