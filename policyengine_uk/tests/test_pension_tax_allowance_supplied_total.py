@@ -86,3 +86,25 @@ def test_other_reliefs_in_the_total_do_not_raise_the_allowance():
     assert sim.calculate("pension_tax_allowance", 2027)[0] == pytest.approx(
         3.28, abs=0.01
     )
+
+
+@pytest.mark.parametrize("supplied", [False, True])
+def test_an_amount_given_to_a_spouse_is_added_back(supplied):
+    # She holds £13,500 and gives 10%: £12,150 left, tax (£13,000 - £12,150) x
+    # 20% = £170. The maximum follows the £13,500, so there is no reduction. The
+    # supplied totals are the amounts that the model works out itself.
+    pensioner = dict(
+        age=70,
+        private_pension_income=13_000,
+        state_pension=0,
+        makes_marriage_allowance_election=True,
+    )
+    spouse = dict(age=55, employment_income=30_000)
+    if supplied:
+        pensioner["allowances"] = 12_150
+        spouse["allowances"] = 12_570
+    sim = Simulation(
+        situation=couple(2027, pensioner, spouse), reform={PENSIONER: {"2027": 13_500}}
+    )
+    assert sim.calculate("pension_tax_allowance", 2027)[0] == 0
+    assert sim.calculate("income_tax", 2027)[0] == pytest.approx(170, abs=0.01)
