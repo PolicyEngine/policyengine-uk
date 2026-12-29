@@ -1,5 +1,8 @@
 from policyengine_uk.model_api import *
-from policyengine_uk.utils.student_parents import is_parent_in_grandparents_family
+from policyengine_uk.utils.student_parents import (
+    YOUNGEST_PARENT,
+    is_parent_in_grandparents_family,
+)
 from policyengine_uk.utils.supplied_inputs import is_supplied_input
 
 
@@ -10,10 +13,9 @@ class student_support_is_claimant_or_partner(Variable):
     documentation = (
         "Whether the person is the benefit unit's claimant or partner, rather "
         "than a child living with parents. Two entered roles take priority. "
-        "For an entered marriage the two members marked as parents count, or else "
-        "the two oldest of 16 or over. Otherwise in a couple the two oldest adults "
-        "count unless the parents live with grandparents. In that case only the "
-        "younger generation of parents counts."
+        "In a couple the two oldest adults count unless the parents live with "
+        "grandparents. In that case only the younger generation of parents counts. "
+        "A partner whom an entered marriage shows is found as for benefits."
     )
     definition_period = YEAR
 
@@ -23,19 +25,17 @@ class student_support_is_claimant_or_partner(Variable):
         couple = person.benunit("is_couple", period) & two_oldest & (age >= 18)
         parent = is_parent_in_grandparents_family(person, period)
         roles = person("is_claimant_or_partner", period)
+        # The grown child of an entered couple is no third adult, so the older
+        # of the two is the spouse and not a grandparent.
+        married = person.benunit("student_support_entered_couple", period)
+        oldest_child = person.benunit.max(parent * age) - YOUNGEST_PARENT
+        adult = (age >= 18) & ~(married & (age <= oldest_child))
         inferred = where(
-            person.benunit.any(parent) & (person.benunit.sum(age >= 18) > 2),
+            person.benunit.any(parent) & (person.benunit.sum(adult) > 2),
             parent,
             roles | couple,
         )
         named = is_supplied_input(person, "is_claimant_or_partner", period, roles) & (
             person.benunit.sum(roles) == 2
         )
-        # Beside a grandparent the two parents are the couple, not the two oldest.
-        marked = person("is_parent", period)
-        spouses = where(person.benunit.sum(marked) == 2, marked, two_oldest)
-        return where(
-            person.benunit("student_support_entered_couple", period),
-            where(named, roles, spouses),
-            inferred,
-        )
+        return where(named, roles, inferred)
