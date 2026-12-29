@@ -15,16 +15,26 @@ from policyengine_uk.variables.gov.local_authorities.council_tax_reduction.confi
 
 
 def _payment_weeks(person, period, csp, amount, rate, *, additional=False):
+    """The award weeks that ``amount`` was paid for.
+
+    Weeks that were entered hold. Otherwise the amount settles them, because an
+    award week always brings the full weekly rate. Without a count of the people
+    cared for, ``rate`` is the one for a single person. The amount can then only
+    shorten the weeks of Carer Support Payment.
+    """
     weeks = carer_support_payable_weeks(person, period, csp, additional=additional)
-    # A directly supplied component can have no underlying CSP amount.
-    # Use entered weeks then, or infer them at the full weekly rate.
     entered = person("carer_support_payment_weeks", period)
+    counted = True
     if additional:
         care = person("carer_additional_person_weeks", period)
         entered = where(care >= 0, care, entered)
-    inferred = amount / where(rate > 0, rate, 1)
-    fallback = where(entered > 0, entered, inferred)
-    return where(amount > 0, min_(WEEKS_IN_YEAR, where(weeks > 0, weeks, fallback)), 0)
+        counted = person("carer_additional_people_count", period) > 0
+    # Without a rate for the year, spread the amount over the year.
+    paid = where(rate > 0, amount / where(rate > 0, rate, 1), WEEKS_IN_YEAR)
+    settled = (rate > 0) & (counted | (paid < weeks))
+    weeks = where(weeks > 0, where(settled, paid, weeks), paid)
+    weeks = where(entered > 0, entered, weeks)
+    return where(amount > 0, min_(WEEKS_IN_YEAR, weeks), 0)
 
 
 def _carer_award(
@@ -70,7 +80,7 @@ def _carer_award(
             weekly = weekly + benunit.sum(
                 where(active, amount / where(active, weeks, 1), 0)
             )
-        rate = bands.calc(whole_pence(weekly) / 100)
+        rate = bands.calc(max_(0, whole_pence(weekly)) / 100)
         total = total + (end - start) * max_(0, liability * rate - deductions)
         start = end
         if (start == WEEKS_IN_YEAR).all():
