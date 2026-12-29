@@ -10,7 +10,12 @@ HOUSE_PRICES = "gov.economic_assumptions.indices.obr.house_prices"
 
 
 def thresholds_in_the_prices_of(period, thresholds, household, value_name):
-    """Return the home and the 2026 limits in the same entry-year prices."""
+    """The value of the home and the bands' 2026 limits in the same prices.
+
+    Growing a home's value with the price index rounds it, which can put a home
+    worth exactly a limit in the band below. So the value is taken as it was
+    entered, and the 2026 limits are moved to the prices of that year.
+    """
     simulation = household.simulation
     index = simulation.tax_benefit_system.parameters.get_child(HOUSE_PRICES)
 
@@ -30,41 +35,54 @@ def thresholds_in_the_prices_of(period, thresholds, household, value_name):
     )
     values = None
     given = level(latest.start) if latest else None
+    grown = 1
     if latest:
         values = holder.get_array(latest, simulation.branch_name)
         years = getattr(simulation.dataset, "datasets", {})
         projection = years.get(latest.start.year)
         table = projection.household if projection is not None else None
+        source = None
         if table is not None and value_name in table:
-            source = table.attrs.get("residential_property_source_year")
             # A later set_input can replace even a projected year. Compare in
             # the same household order as the simulation's dataset loader.
             order = np.argsort(table["household_id"].to_numpy())
-            if source in years and np.array_equal(
-                values, table[value_name].to_numpy()[order]
-            ):
-                # Use the original observation, even beyond the last projection.
-                original = years[source].household
-                values = original[value_name].to_numpy()[
-                    np.argsort(original["household_id"].to_numpy())
-                ]
-                given = level(f"{source}-01-01")
+            if np.array_equal(values, table[value_name].to_numpy()[order]):
+                source = table.attrs.get("residential_property_source_year")
+        source_level = level(f"{source}-01-01") if source is not None else None
+        if source_level and given:
+            # The dataset grew these values from an earlier year, so the limits
+            # grow in the same step. Without rounding, the original values say
+            # the same: use them if the dataset still holds them and they
+            # grow to exactly these. An edited year stands for itself.
+            grown = given / source_level
+            given = source_level
+            original = years[source].household if source in years else {}
+            if value_name in original:
+                order = np.argsort(original["household_id"].to_numpy())
+                entered = original[value_name].to_numpy(dtype=values.dtype)[order]
+                if np.array_equal(values, entered * grown):
+                    values, grown = entered, 1
 
     # Core carries a value forward unchanged from a zero index. Compare
     # in the requested year's prices when there is no usable entry basis.
     if values is None or not given > 0:
         values = household(value_name, period)
         given = level(period.start)
-    ratio = Fraction(str(given)) / Fraction(str(valuation)) if valuation else 1
+        grown = 1
+    ratio = (
+        Fraction(str(given)) / Fraction(str(valuation)) if valuation and given else 1
+    )
 
     def move(threshold):
+        if not np.isfinite(threshold):
+            return threshold
         pence = Fraction(str(threshold)) * 100 * ratio
         boundary = float(pence / 100)
         # Keep the stored boundary for sub-penny inputs, except when it
         # rounds down onto a whole penny strictly below the exact limit.
         if pence > floor(pence) and boundary == floor(pence) / 100:
-            return nextafter(boundary, inf)
-        return boundary
+            boundary = nextafter(boundary, inf)
+        return boundary * grown
 
     return values, [move(threshold) for threshold in thresholds]
 
