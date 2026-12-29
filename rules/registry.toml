@@ -767,6 +767,48 @@ workflow = ".github/workflows/pr_code_changes.yaml"
 job = "Lint"
 invocation = "policyengine-core check-formulas"
 
+[[include.exception]]
+rule = "core.formulas.stored-values"
+path = "policyengine_uk/variables/gov/dwp/universal_credit/carer_element/has_uc_award_with_carer_element.py"
+function = "has_uc_award_with_carer_element.formula"
+finding = "person.simulation.get_array('universal_credit', period)"
+reason = "Use an entered UC award only for the households that gave it. Recalculating the award here would loop through the benefit cap and Pension Credit."
+
+[[include.exception]]
+rule = "core.formulas.stored-values"
+path = "policyengine_uk/variables/gov/hmrc/income_tax/allowances/uses_property_allowance.py"
+function = "people_bounded_by_the_ceiling"
+finding = "simulation.get_array(name, period)"
+reason = "An entered charge or tax can exceed the calculated ceiling. Exclude just those households before comparing property allowance routes."
+
+[[include.exception]]
+rule = "core.formulas.variable-definitions"
+path = "policyengine_uk/variables/gov/hmrc/income_tax/allowances/uses_property_allowance.py"
+function = "people_bounded_by_the_ceiling"
+finding = "system.get_variable('income_tax')"
+reason = "The ceiling bounds the comparison only while income tax still adds the standard parts."
+
+[[include.exception]]
+rule = "core.formulas.variable-definitions"
+path = "policyengine_uk/variables/gov/hmrc/income_tax/allowances/uses_property_allowance.py"
+function = "people_bounded_by_the_ceiling"
+finding = "system.get_variable(CEILING)"
+reason = "A neutralised ceiling cannot bound a household's charge."
+
+[[include.exception]]
+rule = "core.formulas.variable-definitions"
+path = "policyengine_uk/variables/gov/hmrc/income_tax/allowances/uses_property_allowance.py"
+function = "people_bounded_by_the_ceiling"
+finding = "system.get_variable(name)"
+reason = "A reform replacing the charge or the payments it recovers can invalidate the ceiling."
+
+[[include.exception]]
+rule = "core.formulas.variable-definitions"
+path = "policyengine_uk/variables/household/BRMA.py"
+function = "brma.formula.latest_readable"
+finding = "holder.variable"
+reason = "Identify the region or rental area whose periods must be filtered for each household."
+
 # Shared helpers that recalculate current law with some inputs held fixed, or
 # compare the two systems' rules. These stay.
 
@@ -790,6 +832,34 @@ path = "policyengine_uk/utils/capital_gains.py"
 function = "rules_match_baseline"
 finding = "simulation.current_law_system"
 reason = "Shared helper. It compares the two systems' rules, to skip a measurement whose result is zero."
+
+[[include.exception]]
+rule = "core.formulas.current-law"
+path = "policyengine_uk/utils/capital_gains.py"
+function = "_carried_interest_changes_tax"
+finding = "person.simulation.current_law_system"
+reason = "The response compares the taxable share with current law. A switch between taxes must not trigger a gains response. The reform parameters alone cannot identify a switch."
+
+[[include.exception]]
+rule = "core.formulas.variable-definitions"
+path = "policyengine_uk/utils/capital_gains.py"
+function = "_may_have_carried_interest"
+finding = "simulation.tax_benefit_system.variables[name]"
+reason = "A reform can give carried interest a formula. Only a plain input can be ruled out because no positive amount is stored."
+
+[[include.exception]]
+rule = "core.formulas.stored-values"
+path = "policyengine_uk/utils/capital_gains.py"
+function = "_may_have_carried_interest"
+finding = "holder.get_known_periods()"
+reason = "An earlier entry can grow into the requested year. Check stored periods without asking for a gains projection that may end before that year."
+
+[[include.exception]]
+rule = "core.formulas.stored-values"
+path = "policyengine_uk/utils/capital_gains.py"
+function = "_may_have_carried_interest"
+finding = "holder.get_array(known, branch)"
+reason = "Only a positive amount on a visible branch can require a projection. has_any_input also counts zeros and entries on unrelated branches."
 
 # Shared helpers that ask what was entered or whether a reform replaced a
 # variable. These stay.
@@ -828,6 +898,55 @@ path = "policyengine_uk/utils/statutory_parental_pay.py"
 function = "retain_leave_inputs"
 finding = "ids.get_array(when, branch)"
 reason = "Shared helper. It reads who is in a later year, to line them up with the people of the first."
+
+[[include.exception]]
+rule = "core.formulas.parameters-argument"
+path = "policyengine_uk/utils/income_tax.py"
+function = "dividend_tax_credit_on_taxed_dividends"
+finding = "person.simulation.tax_benefit_system.parameters(str(period))"
+reason = "The shared tax split needs the dividend credit for the calculation year, including in means tests that pass only a person and period."
+
+[[include.exception]]
+rule = "core.formulas.parameters-argument"
+path = "policyengine_uk/utils/income_tax_allocation.py"
+function = "_from_entries"
+finding = "system.parameters"
+reason = "Resolve the definition active in this year before tracing a period-specific reform."
+
+[[include.exception]]
+rule = "core.formulas.parameters-argument"
+path = "policyengine_uk/utils/income_tax_allocation.py"
+function = "_from_entries.values"
+finding = "system.parameters"
+reason = "A listed component may be a scalar parameter. Read its value at the start of this tax year."
+
+[[include.exception]]
+rule = "core.formulas.variable-definitions"
+path = "policyengine_uk/utils/income_tax_allocation.py"
+function = "_from_entries"
+finding = "system.variables"
+reason = "Stop tracing at scalar parameters, which have no underlying income entries."
+
+[[include.exception]]
+rule = "core.formulas.variable-definitions"
+path = "policyengine_uk/utils/income_tax_allocation.py"
+function = "_from_entries"
+finding = "system.variables[name]"
+reason = "Use the active variable definition to distinguish an input from a sum and recover its components before adding the credit."
+
+[[include.exception]]
+rule = "core.formulas.variable-definitions"
+path = "policyengine_uk/utils/income_tax_allocation.py"
+function = "_from_entries.values"
+finding = "system.variables"
+reason = "Distinguish variable names in a sum from paths to scalar parameters."
+
+[[include.exception]]
+rule = "core.formulas.variable-definitions"
+path = "policyengine_uk/utils/income_tax_allocation.py"
+function = "_parts"
+finding = "person.simulation.tax_benefit_system.variables"
+reason = "The full transfer reform changes the pension components. Check whether it is installed before following its list."
 
 [[include.exception]]
 rule = "core.formulas.branches"
