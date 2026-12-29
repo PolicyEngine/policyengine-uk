@@ -191,6 +191,7 @@ SUPPLIED_INPUT_VARIABLES = frozenset(
         "state_pension_addon_weekly_base",
         "state_pension_flat_share",
         "state_pension_increase_in_payment",
+        "state_pension_reported",
         "state_pension_split_type",
         "targeted_childcare_entitlement",
         "tenure_type",

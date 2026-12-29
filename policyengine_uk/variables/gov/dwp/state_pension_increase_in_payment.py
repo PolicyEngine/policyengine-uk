@@ -10,7 +10,8 @@ class state_pension_increase_in_payment(Variable):
     label = "State Pension deferral increase already in payment"
     documentation = (
         "Annual deferral increase included in state_pension_reported. "
-        "It is capped at the report and rises with prices until replaced. "
+        "It is capped at the report. In later years it rises with prices until "
+        "replaced, while the rest of the report stays as entered. "
         "Leave it out to calculate from state_pension_weeks_deferred. "
         "Use weeks only with a pension before the increase. For a total in "
         "payment, enter the annual increase it contains, including zero if "
