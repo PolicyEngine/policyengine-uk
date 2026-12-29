@@ -11,8 +11,8 @@ from policyengine_uk.utils.single_precision import whole_pence
 from policyengine_uk.variables.household.demographic.country import Country
 
 # Qualifying Mondays, distinct from the dates money reached bank accounts.
-# Reference for 2018-24. The dates for 2019 and 2022-24 are provisional
-# (the Monday pattern between the dated examples in the regression tests).
+# Social Security Scotland prints the dates from April 2020 to April 2025.
+# Those for 2018 and 2019 follow the same Monday pattern.
 # https://www.socialsecurity.gov.scot/publications/2025/02/summary-statistics-for-carers-allowance-supplement-to-october-eligibility-date-2024
 QUALIFYING_DATES = {
     2018: ("2018-04-16", "2018-10-15"),
@@ -22,7 +22,7 @@ QUALIFYING_DATES = {
     2022: ("2022-04-11", "2022-10-10"),
     2023: ("2023-04-10", "2023-10-09"),
     2024: ("2024-04-08", "2024-10-07"),
-    # October 2026 is projected 26 weeks after the April date.
+    # Both dates of 2026 are published.
     # https://www.mygov.scot/carers-allowance-supplement
     2025: ("2025-04-14", "2025-10-13"),
     2026: ("2026-04-13", "2026-10-12"),
