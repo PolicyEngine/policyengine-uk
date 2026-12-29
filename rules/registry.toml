@@ -898,6 +898,27 @@ finding = "getattr(simulation, 'dataset', None)"
 reason = "Shared helper. Entries for several years need keeping only while the simulation is built from a dataset."
 
 [[include.exception]]
+rule = "core.formulas.parameters-argument"
+path = "policyengine_uk/variables/gov/hmrc/high_value_council_tax_surcharge_liability.py"
+function = "thresholds_in_the_prices_of"
+finding = "simulation.tax_benefit_system.parameters"
+reason = "It needs the house price index itself, not its value for one date, because the thresholds take the same steps between years as the stored value of the home."
+
+[[include.exception]]
+rule = "core.formulas.outside-data"
+path = "policyengine_uk/variables/gov/hmrc/high_value_council_tax_surcharge_liability.py"
+function = "thresholds_in_the_prices_of"
+finding = "simulation.dataset"
+reason = "It asks for which year a dataset gave the value of the home. It reads no amount from it."
+
+[[include.exception]]
+rule = "core.formulas.stored-values"
+path = "policyengine_uk/variables/gov/hmrc/high_value_council_tax_surcharge_liability.py"
+function = "thresholds_in_the_prices_of"
+finding = "holder.get_array(latest, simulation.branch_name)"
+reason = "It compares the stored value with the dataset's own, to see whether a later entry replaced it. Nothing is worked out from it."
+
+[[include.exception]]
 rule = "core.formulas.stored-values"
 path = "policyengine_uk/variables/gov/hmrc/pensions/low_earners_pension_payment.py"
 function = "tax_results_entered"
@@ -1337,6 +1358,30 @@ function = "taper_rate"
 finding = "policyengine_uk.tax_benefit_system.projected_timelines"
 reason = "It reads the taper rate on the day a month starts. The parameters argument holds one value for each year, so it takes the dates from the simulation's own system, or from the package's unreformed parameters when that system has no dates of its own."
 until = "The function reads the dated values from its parameters argument (https://github.com/PolicyEngine/policyengine-uk/issues/3450)"
+
+[[include.exception]]
+rule = "core.formulas.parameters-argument"
+path = "policyengine_uk/utils/income_tax.py"
+function = "exact_total"
+finding = "system.parameters"
+reason = "A sum such as pension_contributions names its parts through a dated parameter. Reconstructing its pennies must use the list in force under the installed reform."
+until = "Core supplies the resolved list of parts for the period or sums them in exact pence."
+
+[[include.exception]]
+rule = "core.formulas.variable-definitions"
+path = "policyengine_uk/utils/income_tax.py"
+function = "exact_total"
+finding = "system.variables"
+reason = "Reconstruct only plain sums of person variables. A reform can replace a sum with a formula or include a parameter among its parts."
+until = "Core exposes exact totals without reading the definitions of their parts."
+
+[[include.exception]]
+rule = "core.formulas.variable-definitions"
+path = "policyengine_uk/utils/income_tax.py"
+function = "add_exact_with_statutory_marriage_allowance"
+finding = "person.simulation.tax_benefit_system.variables"
+reason = "The reformed list can mix plain person sums with parameters and other entities. Only plain person sums can be expanded without changing how Core aggregates them."
+until = "Core adds listed amounts in exact pence while preserving its entity and parameter handling."
 
 [[include.exception]]
 rule = "core.formulas.parameters-argument"

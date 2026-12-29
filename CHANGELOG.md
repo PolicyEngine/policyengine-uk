@@ -1,3 +1,30 @@
+## [3.33.0] - 2026-12-29
+
+### Added
+
+- Add `additional_home_value` and `additional_home_country`, so that the High Value Council Tax Surcharge can be charged on one second home or let home in England as well as on the main home.
+
+### Fixed
+
+- Universal Credit now counts overseas pensions, trust income and royalties within miscellaneous income as unearned income, through three new inputs that are nil by default.
+- The Scottish Carer Supplement now stops for the weeks in which another benefit cancels Carer Support Payment, where that payment or its weeks are entered.
+
+
+## [3.32.0] - 2026-12-29
+
+### Added
+
+- Full-year company directors can have their own National Insurance rates for employees in 2023–24 (11.5%) and for employers in 2022–23 (14.53%), and income-related ESA takes a director’s own contributions off their pay.
+
+### Fixed
+
+- A company director who turns 16 or reaches State Pension age during 2022–23 or 2023–24 now pays employee National Insurance only on earnings paid while liable. Both employee components are zero in months outside liability. The Carer’s Allowance earnings test takes off the lower contribution of a member of a contracted-out pension scheme in 2015–16.
+- Amounts that add up to exactly a limit no longer count as a fraction of a penny over or under it in the £100,000 childcare limit, the minimum earnings tests for childcare support, the benefit cap's earnings exemption, the High Income Child Benefit Charge, the Winter Fuel Payment charge, the Personal Savings Allowance and the tapered pension annual allowance.
+- Council Tax Reduction in England and Wales now follows the working-age scheme where a couple's partner under pension age is named as the applicant.
+- The benefit cap is now lifted only for the share of the year in which somebody is entitled to Guardian's Allowance.
+  Northern Ireland supplementary payments reflect the cap loss shown by entered awards.
+
+
 ## [3.31.1] - 2026-12-29
 
 ### Fixed
