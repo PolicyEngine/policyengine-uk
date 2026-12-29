@@ -1,5 +1,6 @@
 import copy
 import logging
+from contextlib import nullcontext
 
 from pydantic import BaseModel, ConfigDict, PrivateAttr
 from typing import Any, Literal, List, Optional, Callable, Dict, Tuple, Type, Union
@@ -695,6 +696,11 @@ class Scenario(BaseModel):
         Args:
             simulation: The simulation to modify
         """
+        track = getattr(simulation, "_track_reform_switches", nullcontext)
+        with track():
+            self._apply(simulation)
+
+    def _apply(self, simulation: Simulation) -> None:
         # The modifier keeps the reforms it was made with, which can be edited
         # since, and a copy of the scenario has fields of its own.
         for reform in (

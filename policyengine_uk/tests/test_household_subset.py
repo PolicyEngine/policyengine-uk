@@ -356,12 +356,12 @@ def test_every_formula_that_reads_beyond_its_households_is_listed():
 # whether the parent may differ from current law (its changed_from_baseline,
 # read by Simulation.drop_computed_arrays), which are the same in a household
 # subset, which reforms are installed on the system that a branch shares with its
-# parent (Simulation._install_switched_on_reforms, during construction only), or
-# an ancestor's labour supply response (response_source), which a subset takes
+# parent (Simulation._install_switched_on_reforms and _track_reform_switches), or an ancestor's labour supply response (response_source), which a subset takes
 # from the whole population instead.
 REVIEWED_ANCESTOR_WALKS = {
     "simulation.py": {
         "_install_switched_on_reforms",
+        "_track_reform_switches",
         "drop_computed_arrays",
         "set_input",
     },
