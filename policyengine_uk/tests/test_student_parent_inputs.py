@@ -86,6 +86,24 @@ def test_one_students_entry_keeps_the_parents_income_of_another():
     )
 
 
+def test_a_later_array_replaces_the_parents_income_of_every_student():
+    """£8,610 less 560 complete £6.91 steps on £28,870 - £25,000."""
+    student = dict(in_HE=True, **{ARRANGEMENT: HOME})
+    sim = family(
+        dict(
+            father=person(55, 30000),
+            mother=person(47, 20000),
+            younger=person(19, maintenance_loan_sponsor_income=48870, **student),
+            older=person(20, **student),
+        ),
+        tenure="RENT_FROM_COUNCIL",
+    )
+    sim.set_input("maintenance_loan_sponsor_income", 2024, [0, 0, 28870, 28870])
+    assert sim.calculate("maintenance_loan", 2024)[[2, 3]] == pytest.approx(
+        [8050, 8050], abs=0.01
+    )
+
+
 def test_an_entry_in_another_home_keeps_the_parents_income():
     people, units, homes = {}, {}, {}
     for i in range(2):

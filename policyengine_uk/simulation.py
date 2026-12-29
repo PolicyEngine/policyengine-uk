@@ -1517,6 +1517,7 @@ class Simulation(CoreSimulation):
             ADDON_WEEKLY_BASE,
             "benunit_rent",
             "is_claimant_or_partner",
+            "maintenance_loan_sponsor_income",
             *COUPLE_INPUTS,
         ):
             # An accepted array write supplies every row, even for an
