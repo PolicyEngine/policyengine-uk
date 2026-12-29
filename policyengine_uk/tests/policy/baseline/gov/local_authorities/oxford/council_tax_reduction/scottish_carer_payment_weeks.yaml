@@ -142,6 +142,7 @@
     oxford_council_tax_reduction: 1774.04
 
 - name: Oxford holds to weeks that were entered
+  # A rule of the model: entered weeks win over the amount, which fits 13 weeks.
   # 152.10 over 26 weeks is 5.85 a week: 475 + 5.85 = 480.85, over 480.
   # (26 x 1,800 + 26 x 1,350) / 52 = 1,575.
   period: 2026
@@ -159,8 +160,8 @@
   output:
     oxford_council_tax_reduction: 1575
 
-- name: Oxford spreads a payment without a rate or weeks over the year
-  # 499.50 + 11.29 / 52 = 499.72 a week, within 500 (100% in 2025-26).
+- name: Oxford counts one March 2026 supplement in one week
+  # 499.50 + 11.29 = 510.79, over 500. (51 x 1,800 + 1,350) / 52 = 1,791.35.
   period: 2025
   absolute_error_margin: 0.01
   input:
@@ -172,4 +173,55 @@
     oxford_council_tax_reduction_universal_credit_income: 25985.29
     scottish_carer_supplement: 11.29
   output:
-    oxford_council_tax_reduction: 1800
+    oxford_council_tax_reduction: 1791.35
+
+- name: Oxford counts three March 2026 weeks beside 13 weeks of Carer Support Payment
+  # 13 weeks from January, but the supplement began on 15 March: 3 x 11.29 = 33.87.
+  # 498 + 11.29 = 509.29, over 500. (49 x 1,800 + 3 x 1,350) / 52 = 1,774.04.
+  period: 2025
+  absolute_error_margin: 0.01
+  input:
+    age: 35
+    country: ENGLAND
+    local_authority: OXFORD
+    council_tax: 1800
+    council_tax_reduction_universal_credit_award: true
+    oxford_council_tax_reduction_universal_credit_income: 25929.87
+    carer_support_payment: 1082.9
+    scottish_carer_supplement: 33.87
+  output:
+    oxford_council_tax_reduction: 1774.04
+
+- name: Oxford counts them the same with the 13 weeks entered
+  # As above.
+  period: 2025
+  absolute_error_margin: 0.01
+  input:
+    age: 35
+    country: ENGLAND
+    local_authority: OXFORD
+    council_tax: 1800
+    council_tax_reduction_universal_credit_award: true
+    oxford_council_tax_reduction_universal_credit_income: 25929.87
+    carer_support_payment: 1082.9
+    carer_support_payment_weeks: 13
+    scottish_carer_supplement: 33.87
+  output:
+    oxford_council_tax_reduction: 1774.04
+
+- name: Oxford counts both March 2026 payments in one week
+  # 499.70 + 11.29 + 10 = 520.99, over 500. (51 x 1,800 + 1,350) / 52 = 1,791.35.
+  period: 2025
+  absolute_error_margin: 0.01
+  input:
+    age: 35
+    country: ENGLAND
+    local_authority: OXFORD
+    council_tax: 1800
+    council_tax_reduction_universal_credit_award: true
+    oxford_council_tax_reduction_universal_credit_income: 25995.69
+    scottish_carer_supplement: 11.29
+    carer_additional_person_payment: 10
+    carer_additional_people_count: 1
+  output:
+    oxford_council_tax_reduction: 1791.35
