@@ -88,4 +88,9 @@ class state_pension_age_addition(Variable):
                 & (assessed_components > 0)
             )
             receives = where(assessed, assessed_receives, receives)
-        return receives * p.amount * WEEKS_IN_YEAR
+        addition = receives * p.amount * WEEKS_IN_YEAR
+        embedded = person("state_pension_increase_in_payment", period)
+        if not np.any(embedded >= 0):
+            return addition
+        remaining = max_(0, person("state_pension_reported", period) - embedded)
+        return where((embedded >= 0) & ~assessed, min_(addition, remaining), addition)

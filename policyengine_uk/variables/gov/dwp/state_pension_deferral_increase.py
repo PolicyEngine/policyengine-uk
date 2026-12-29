@@ -11,7 +11,7 @@ class state_pension_deferral_increase(Variable):
     unit = GBP
     label = "State Pension deferral increase"
     documentation = (
-        "Annualised increase at claim for qualifying deferral of a new or "
+        "Declared increase in payment or annualised increase at claim for qualifying deferral of a new or "
         "Category A/B State Pension. Excludes lump sums and assessed Category D."
     )
     reference = (
@@ -22,9 +22,19 @@ class state_pension_deferral_increase(Variable):
     )
 
     def formula(person, period, parameters):
-        weeks = max_(0, person("state_pension_weeks_deferred", period))
+        paid = person("state_pension_increase_in_payment", period)
+        declared = paid >= 0
+        weeks = where(
+            declared, 0, max_(0, person("state_pension_weeks_deferred", period))
+        )
+        if np.any(declared):
+            report = person("state_pension_reported", period)
+            eligible = person("is_SP_age", period) & ~assessed_category_d_mode(
+                person, period
+            )
+            paid = where(eligible, max_(0, min_(paid, report)), 0)
         if not np.any(weeks):
-            return 0
+            return paid if np.any(declared) else 0
 
         pension_type = person("state_pension_type", period)
         types = pension_type.possible_values
@@ -53,6 +63,7 @@ class state_pension_deferral_increase(Variable):
             [new, basic],
             default=0,
         )
-        return where(
+        calculated = where(
             assessed_category_d_mode(person, period), 0, weekly * WEEKS_IN_YEAR / 100
         )
+        return where(declared, paid, calculated)

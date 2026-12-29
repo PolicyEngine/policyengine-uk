@@ -38,6 +38,7 @@ SPLIT_CACHE_INPUTS = frozenset(
     {
         *COMPONENTS,
         *SPLIT_INPUTS,
+        "state_pension_increase_in_payment",
         "state_pension_use_assessed_category_d",
         "state_pension_reported",
         "state_pension_reported_excluding_age_addition",
