@@ -178,7 +178,8 @@ household's land or property for that unit. The data producer must move such a
 total to `benunit_reported_capital` before the formula can count the property.
 Housing Benefit adds each family's share of net property to its financial
 capital. All claimants and partners share property. Only those in families
-without a financial record share the remaining savings. Each family's
+without a financial record share the remaining savings, in the year the record
+was entered for. Each family's
 `benunit_reported_capital` reduces the pool by its excess over that family's
 counted ISAs. A nonnegative `housing_benefit_reported_capital` replaces that
 family's whole assessment without changing this allocation. Savings Credit

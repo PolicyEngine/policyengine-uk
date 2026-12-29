@@ -195,7 +195,8 @@ land and property. It replaces only that family's total before Savings Credit
 and passport rules. Housing
 Benefit also accepts the family's financial total in `benunit_reported_capital`
 including its claimant's and partner's valued ISAs. Only the excess over those
-ISAs reduces the savings shared among families without financial entries.
+ISAs reduces the savings shared among families without financial entries, and
+only in the year the total was entered for.
 Neither deduction can leave a negative balance. All families share property
 by claimant and partner counts. Only the complete Housing Benefit total leaves
 other families' shares unchanged when entered on its own.
