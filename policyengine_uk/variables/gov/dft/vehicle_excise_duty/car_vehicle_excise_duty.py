@@ -111,15 +111,19 @@ class car_vehicle_excise_duty(Variable):
             - registration_year.astype(int)
             + (registration_month < april)
         )
+        imported = person("car_is_used_import", period)
+        # Use the actual vehicle class for an import's first ordinary licence,
+        # even when the household has not answered the reduction question.
+        previous_class = previous & ~((licence_year == 0) & imported)
         # Schedule 1 paragraphs 1A and 1GA both require a certified figure. Since
         # the exemption ended, a zero-emission car's missing figure counts as zero.
         certified = (
-            previous
+            previous_class
             | ~person("car_has_no_emissions_certificate", period)
             | ((electric | (reported == 0)) & (not p.zero_emission_exempt))
         )
         motor_caravan = (
-            ~previous
+            ~previous_class
             & person("car_is_motor_caravan", period)
             & (registration >= np.datetime64(date(*p.motor_caravan_registration_start)))
         )
@@ -148,13 +152,13 @@ class car_vehicle_excise_duty(Variable):
             p.expensive_car_threshold,
         )
         taxi_exemption = (
-            ~previous
+            ~previous_class
             & p.taxi_exemption_applies
             & person("car_is_qualifying_taxi", period)
         )
         # VERA 1994 s62(1C). The foreign registration still dates the
         # six-year window for the higher rate (Schedule 1 paragraph 1GE).
-        first_licence = (licence_year == 0) & ~person("car_is_used_import", period)
+        first_licence = (licence_year == 0) & ~imported
         expensive = (
             (price > threshold) & ~first_licence & (licence_year <= p.supplement_years)
         )

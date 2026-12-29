@@ -11,6 +11,8 @@ class car_is_used_import(Variable):
         "Enter true only if the car was first registered abroad more than "
         "six months before UK registration and had travelled more than "
         "6,000 km under its own power before UK registration. Enter the "
-        "foreign registration date in car_first_registration_date."
+        "foreign registration date in car_first_registration_date. This entry "
+        "carries into later years. Enter false when replacing the import "
+        "with a new UK car."
     )
     reference = "https://www.legislation.gov.uk/ukpga/1994/22/section/62"
