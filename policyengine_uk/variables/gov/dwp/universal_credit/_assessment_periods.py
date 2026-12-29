@@ -1,13 +1,13 @@
 """Universal Credit in each assessment period, for families with student
-income and for the years in which the minimum income floor was suspended.
+income and for 2021-22, when the minimum income floor came back.
 
 Student income counts in some assessment periods and not in others (Universal
 Credit Regulations 2013 reg. 68(1)). The benefit cap, deductions for debts and
 Scotland's Council Tax Reduction each compare an amount with the award of one
 period, so for these families the model works them out period by period and
 adds them up. It takes everything else to be the same in every period. A
-family with no student income keeps the yearly calculation, except in 2020-21
-and 2021-22, when the floor and the temporary increase changed within a year.
+family with no student income keeps the yearly calculation, except in 2021-22,
+when the floor and the temporary increase changed within the year.
 """
 
 from policyengine_uk.model_api import *
