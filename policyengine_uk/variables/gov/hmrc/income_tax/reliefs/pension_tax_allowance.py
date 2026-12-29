@@ -52,17 +52,15 @@ class pension_tax_allowance(Variable):
         # tax year": 52 weeks at the weekly rate.
         new_state_pension = gov.dwp.state_pension.new_state_pension
         threshold = WEEKS_IN_YEAR * new_state_pension.amount
-        # A supplied total displaces the pensioner increase, as for CPS
-        # transfers. The Step 6 maximum uses the ordinary Personal Allowance,
-        # not the total of all reliefs or the amount after a transfer.
+        personal_allowance = personal_allowance_amount(person, period, gov)
+        # A supplied total of allowances replaces the pensioner increase. The
+        # increase counts here only as far as that total holds it, and other
+        # reliefs in the total never raise the Step 6 maximum's allowance.
         ordinary = income_tax.allowances.personal_allowance.amount
-        if (
-            gov.contrib.conservatives.pensioner_personal_allowance > ordinary
-            and supplied_tax_input(person, "allowances", period) is not None
-        ):
-            personal_allowance = ordinary
-        else:
-            personal_allowance = personal_allowance_amount(person, period, gov)
+        if gov.contrib.conservatives.pensioner_personal_allowance > ordinary:
+            supplied = supplied_tax_input(person, "allowances", period)
+            if supplied is not None:
+                personal_allowance = min_(personal_allowance, max_(ordinary, supplied))
         # The explainer rounds 20% of £466.40 (£93.28) up to £94, and tapers
         # from £94: Jonathan, £150 above the threshold, gets £94 - £50 = £44.
         # Rounding to a millionth first keeps a whole-pound value whole.
