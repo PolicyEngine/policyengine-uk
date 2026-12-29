@@ -39,8 +39,10 @@ class student_support_dependants_income(Variable):
         # sibling. Use the same minimum age gap as the loan assessment.
         parent = is_parent_in_grandparents_family(person, period)
         age = person("age", period)
-        is_child &= ~person.benunit.any(parent) | (
-            age <= person.benunit.max(parent * age) - YOUNGEST_PARENT
+        is_child &= (
+            person.benunit("student_support_entered_couple", period)
+            | ~person.benunit.any(parent)
+            | (age <= person.benunit.max(parent * age) - YOUNGEST_PARENT)
         )
         # Add the exact pence that the stored amounts stand for.
         child_income = (
