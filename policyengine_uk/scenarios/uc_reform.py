@@ -144,8 +144,9 @@ NEW_CLAIMANT_STATUS = "uc_receives_new_claimant_health_element"
 NEW_CLAIMANT_DRAW = "uc_new_claimant_health_element_draw"
 HEALTH_ELEMENT = "uc_LCWRA_element"
 LCWRA_AMOUNT = "gov.dwp.universal_credit.elements.disabled.amount"
-# A reform that reaches this year is taken to have no end.
-LAST_WARNED_YEAR = 2100
+# A reform that reaches this year is taken to have no end: one given without
+# dates in Scenario.parameter_changes ends here.
+LAST_WARNED_YEAR = 2099
 
 
 class UCHealthElementOverrideWarning(UserWarning):
@@ -193,11 +194,16 @@ def warn_shadowed_lcwra_reform(sim) -> None:
         ) or any(start <= annual_sample <= stop for start, stop in override_windows)
 
     years = [year for year in REBALANCING_YEARS if superseded(year)]
-    # The amounts stay in force after the projection. Name those years together.
-    after = range(REBALANCING_YEARS[-1] + 1, LAST_WARNED_YEAR + 1)
-    later = [year for year in after if superseded(year)]
-    if later:
-        first, last = later[0], later[-1]
+    # The amounts stay in force after the projection. Name each span of years.
+    spans = []
+    for year in range(REBALANCING_YEARS[-1] + 1, LAST_WARNED_YEAR + 1):
+        if not superseded(year):
+            continue
+        if spans and spans[-1][1] == year - 1:
+            spans[-1][1] = year
+        else:
+            spans.append([year, year])
+    for first, last in spans:
         if last == LAST_WARNED_YEAR:
             years.append(f"{first} onwards")
         else:
