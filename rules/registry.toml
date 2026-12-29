@@ -1962,8 +1962,8 @@ rule = "core.usage.replaced-methods"
 path = "policyengine_uk/simulation.py"
 function = "Simulation.apply_reform"
 finding = "Simulation.apply_reform"
-reason = "It refuses a reform that names a removed parameter, lets a reform set this simulation's inputs and records them, brings the growth series of capital gains up to date, installs the contributed reforms that the reform switches on, passes a sum that a reform class states on to the formulas that a switched-on reform installed, keeps a State Pension split that the reform abolishes out of the saved dataset, and marks the simulation as changed from current law."
-until = "Core refuses a removed parameter in a reform, applies the reforms that parameters switch on, calculates again what depends on the reform and compares with current law itself, no reform in this package sets inputs, and the code that saves a dataset leaves out an abolished State Pension split (https://github.com/PolicyEngine/policyengine-uk/issues/3854)."
+reason = "It refuses a reform that names a removed parameter, lets a reform set this simulation's inputs and records them, brings the growth series of capital gains up to date, installs the contributed reforms that the reform switches on, except those that set inputs, passes a sum that a reform class states on to the formulas that a switched-on reform installed, keeps a State Pension split that the reform abolishes out of the saved dataset, and marks the simulation as changed from current law."
+until = "Core refuses a removed parameter in a reform, applies the reforms that parameters switch on, links the system to the simulation that a reform is applied to, records the inputs that a reform sets, calculates again what depends on the reform and compares with current law itself, and the code that saves a dataset leaves out an abolished State Pension split (https://github.com/PolicyEngine/policyengine-uk/issues/3854)."
 
 [[include.exception]]
 rule = "core.usage.replaced-methods"
@@ -1986,8 +1986,8 @@ rule = "core.usage.replaced-methods"
 path = "policyengine_uk/simulation.py"
 function = "Simulation.calculate"
 finding = "Simulation.calculate"
-reason = "It gives the names of categories, drops calculated values after an input changed, installs reforms that a scenario or a reform has switched on, and checks the periods of Universal Credit reclaims, the stored random draws and the years that a capital gains projection covers. It records whether a calculated capital gains amount was projected, warns when the projection wasn't applied, and counts the calculation as running, so that no stored draw is set during it."
-until = "Settings say that results give the names of categories, which periods a variable and a parameter accept, how a stored random draw can be read, and that it can't change during a calculation, core applies the reforms that parameters switch on and records where calculated capital gains came from, this package warns about an unused projection outside `calculate`, and this package no longer stores on the simulation how State Pensions are split (https://github.com/PolicyEngine/policyengine-uk/issues/3854)."
+reason = "It gives the names of categories, drops calculated values after an input changed, forgets the record of a supplied input whose value is gone, installs reforms that a scenario or a reform has switched on, and checks the periods of Universal Credit reclaims, the stored random draws and the years that a capital gains projection covers. It records whether a calculated capital gains amount was projected, warns when the projection wasn't applied, and counts the calculation as running, so that no stored draw is set during it."
+until = "Settings say that results give the names of categories, which periods a variable and a parameter accept, how a stored random draw can be read, and that it can't change during a calculation, core applies the reforms that parameters switch on, forgets the record of an input together with its value and records where calculated capital gains came from, this package warns about an unused projection outside `calculate`, and this package no longer stores on the simulation how State Pensions are split (https://github.com/PolicyEngine/policyengine-uk/issues/3854)."
 
 [[include.exception]]
 rule = "core.usage.replaced-methods"
@@ -2018,8 +2018,8 @@ rule = "core.usage.replaced-methods"
 path = "policyengine_uk/simulation.py"
 function = "Simulation.clone"
 finding = "Simulation.clone"
-reason = "It installs reforms that a scenario or a reform has switched on, and gives the copy its own records of the model's own values, of where capital gains came from, and of how the dataset's savings income grows."
-until = "Core keeps with a simulation what its dataset declares, which values are the model's own and where capital gains came from, and applies the reforms that parameters switch on (https://github.com/PolicyEngine/policyengine-uk/issues/3854)."
+reason = "It installs reforms that a scenario or a reform has switched on, and gives the copy its own records of the model's own values, of where capital gains came from, of how the dataset's savings income grows, and of the reform changes that the constructor wrote. It leaves out the branches that this simulation keeps for its formulas to share."
+until = "Core's own constructor builds the simulation, core keeps with a simulation what its dataset declares, which values are the model's own and where capital gains came from, and applies the reforms that parameters switch on, and this package no longer keeps on the simulation the branches that its formulas share (https://github.com/PolicyEngine/policyengine-uk/issues/3854)."
 
 [[include.exception]]
 rule = "core.usage.replaced-methods"
@@ -2077,7 +2077,7 @@ path = "policyengine_uk/microsimulation.py"
 function = "Microsimulation.__init__"
 finding = "Simulation.__init__"
 reason = "It warns when a dataset doesn't supply an input that says whether someone would claim a benefit, because everyone then counts as claiming it."
-until = "An input declares that survey data must supply it, and core gives the warning (https://github.com/PolicyEngine/policyengine-uk/issues/3855)."
+until = "An input declares that survey data must supply it, core gives the warning, and callers no longer pass `warn_on_missing_takeup_inputs` (https://github.com/PolicyEngine/policyengine-uk/issues/3855)."
 
 [[include.exception]]
 rule = "core.usage.replaced-methods"
