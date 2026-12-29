@@ -1,7 +1,7 @@
 from policyengine_uk.model_api import *
 from policyengine_uk.utils.category_d_state_pension import assessed_category_d_mode
 from policyengine_uk.utils.parameters import uk_fiscal_year_period
-from policyengine_uk.utils.state_pension import COMPONENTS, increase_in_payment
+from policyengine_uk.utils.state_pension import COMPONENTS, declared_increase
 
 
 class state_pension_deferral_increase(Variable):
@@ -22,17 +22,16 @@ class state_pension_deferral_increase(Variable):
     )
 
     def formula(person, period, parameters):
-        paid = increase_in_payment(person, period, parameters)
+        _, paid = declared_increase(person, period, parameters)
         declared = paid >= 0
         weeks = where(
             declared, 0, max_(0, person("state_pension_weeks_deferred", period))
         )
         if np.any(declared):
-            report = person("state_pension_reported", period)
             eligible = person("is_SP_age", period) & ~assessed_category_d_mode(
                 person, period
             )
-            paid = where(eligible, max_(0, min_(paid, report)), 0)
+            paid = where(eligible, max_(0, paid), 0)
         if not np.any(weeks):
             return paid if np.any(declared) else 0
 

@@ -176,3 +176,76 @@
         members: [first, second]
   output:
     state_pension_deferral_increase: [527.82, 519]
+
+- name: A pension entered eleven years earlier without an increase is still paid
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    age: {2026: 81}
+    state_pension_reported: {2015: 6029.40}
+  output:
+    state_pension_age_addition: 13
+    state_pension: 6029.40
+
+- name: An increase entered eleven years earlier has risen with every September's prices
+  # £533 x 1.01 x 1.03 x 1.024 x 1.017 x 1.005 x 1.031 x 1.101 x 1.067 x 1.017
+  # x 1.038 = £742.00. Prices fell in
+  # September 2015, so nothing rose in April 2016.
+  period: 2026
+  absolute_error_margin: 0.05
+  input:
+    age: {2026: 81}
+    state_pension_reported: {2015: 6562.40}
+    state_pension_increase_in_payment: {2015: 533}
+    state_pension_weeks_deferred: {2015: 45}
+  output:
+    state_pension_deferral_increase: 742.00
+    state_pension: 6029.40 + 742.00
+
+- name: A zero for the next year ends the increase and its yearly rise
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    age: 79
+    state_pension_reported: {2025: 10138.96}
+    state_pension_increase_in_payment: {2025: 963.56, 2026: 0}
+  output:
+    state_pension_deferral_increase: 0
+    state_pension: 10138.96
+
+- name: An increase that is the whole pension rises with prices in the next year
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    age: 69
+    state_pension_reported: {2025: 7800}
+    state_pension_increase_in_payment: {2025: 7801}
+  output:
+    new_state_pension: 0
+    state_pension_deferral_increase: 7800 * 1.038
+    state_pension: 7800 * 1.038
+
+- name: A report with only part of the age addition left pays that part
+  # £520.01 less £520 leaves a penny.
+  period: 2026
+  absolute_error_margin: 0.001
+  input:
+    age: 82
+    state_pension_reported: 520.01
+    state_pension_increase_in_payment: 520
+  output:
+    state_pension_age_addition: 0.01
+    state_pension: 520.01
+
+- name: A larger age addition under a reform is paid in full
+  # £988 of pension, £104 of increase and £20 a week instead of 25p.
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    gov.dwp.state_pension.age_addition.amount: 20
+    age: 81
+    state_pension_reported: 1105
+    state_pension_increase_in_payment: 104
+  output:
+    state_pension_age_addition: 1040
+    state_pension: 988 + 104 + 1040

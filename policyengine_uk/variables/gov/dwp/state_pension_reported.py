@@ -1,5 +1,4 @@
 from policyengine_uk.model_api import *
-from policyengine_uk.utils.state_pension import increase_in_payment
 
 
 class state_pension_reported(Variable):
@@ -32,14 +31,5 @@ class state_pension_reported(Variable):
     definition_period = YEAR
     unit = GBP
 
-    def formula_2011(person, period, parameters):
-        report = person("state_pension_reported", period.last_year)
-        # A carried total contains last year's increase. Only that part
-        # grows with prices. A fresh total bypasses this formula.
-        previous = increase_in_payment(person, period.last_year, parameters)
-        if not np.any(previous > 0):
-            return report
-        rise = parameters(
-            period
-        ).gov.economic_assumptions.yoy_growth.september_cpi_uprating
-        return report + max_(0, min_(report, previous)) * rise
+    def formula_2022(person, period, parameters):
+        return person("state_pension_reported", period.last_year)

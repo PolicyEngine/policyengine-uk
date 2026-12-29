@@ -1,7 +1,7 @@
 from policyengine_uk.model_api import *
 from policyengine_uk.utils.state_pension import (
     current_law_state_pension,
-    increase_in_payment,
+    declared_increase,
 )
 from policyengine_uk.variables.gov.dwp.state_pension_age_addition import (
     over_age_on_basic_state_pension,
@@ -27,8 +27,8 @@ class state_pension_reported_excluding_age_addition(Variable):
 
     def formula(person, period, parameters):
         reported = person("state_pension_reported", period)
-        paid = increase_in_payment(person, period, parameters)
-        reported = reported - max_(paid, 0)
+        increase, _ = declared_increase(person, period, parameters)
+        reported = reported - max_(increase, 0)
         # state_pension_reported was observed under the legislated rules, so
         # take off the legislated age addition, not a reformed one, as the
         # components split it at the legislated full rate
