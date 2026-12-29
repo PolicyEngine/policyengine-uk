@@ -14,7 +14,6 @@ from policyengine_uk.variables.gov.dwp.universal_credit._assessment_periods impo
     benefit_cap_reductions_by_period,
     nearest_penny,
     spread_over_awards,
-    supplied,
 )
 
 
@@ -116,8 +115,8 @@ def uc_reductions_by_period(benunit, period, parameters, *, apply_grace=True):
     before the cap, the deductions and the cap reduction applied. None if
     nobody has student income.
 
-    Where a supplied total of welfare benefits, or a reform, fixes another cap
-    reduction for the year, that is shared out in proportion to the awards.
+    Where a caller or a reform fixes another cap reduction for the year, that
+    is shared out in proportion to the awards.
     Debts still come only out of the periods that have an award. Scotland
     needs the capped amounts before weighting them by the grace share."""
     by_period = awards_by_period(benunit, period, parameters)
@@ -126,12 +125,12 @@ def uc_reductions_by_period(benunit, period, parameters, *, apply_grace=True):
     p = parameters(period).gov.dwp.universal_credit.deductions
     known, awards = by_period
     cap_reduction = benunit("uc_benefit_cap_reduction", period)
-    capped = spread_over_awards(cap_reduction, awards)
-    # An entered annual total says nothing about individual periods,
-    # even if their modelled reductions happen to sum to the same amount.
-    if not supplied(benunit, period, ["uc_benefit_cap_welfare_benefits"]):
-        modelled = benefit_cap_reductions_by_period(benunit, period, awards)
-        capped = where(adds_up(modelled, cap_reduction), modelled, capped)
+    capped = benefit_cap_reductions_by_period(benunit, period, awards)
+    capped = where(
+        adds_up(capped, cap_reduction),
+        capped,
+        spread_over_awards(cap_reduction, awards),
+    )
     deductions, cap_reductions = allocate_uc_reductions(
         awards,
         capped,
