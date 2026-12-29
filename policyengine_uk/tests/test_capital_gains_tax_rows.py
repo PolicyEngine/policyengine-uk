@@ -1,18 +1,20 @@
-"""capital_gains_tax works its bands out for people with gains only.
+"""capital_gains_tax works its bands out for one of the people without gains.
 
 Most people have no gains, and the exemption passes cost far more than the rest
-of the formula. The Gift Aid charge reads this tax in every comparison of
-allowance choices, so the cost counts many times over. All households here are
-made up.
+of the formula. Where donors' own tax falls short of their gifts, the Gift Aid
+charge reads this tax in each comparison of allowance choices, so the cost can
+count many times over. All households here are made up.
 
 Invariants:
 
 1. A person's tax has the same bits whoever else is in the simulation, with
-   people without gains around them or not.
-2. A person without gains pays exactly nothing.
-3. The passes see only the people with gains.
+   people without gains around them or not, and under reforms with rates that
+   are infinite or below nothing.
+2. Under current law a person without gains pays exactly nothing.
+3. The passes see the people with gains and one person without.
 4. An income that is not a number still gives a tax that is not a number, with
    or without gains, so checks for broken values keep seeing it.
+5. A reform can set the exempt amount or the relief rate person by person.
 """
 
 import numpy as np
@@ -50,7 +52,7 @@ def where_drawn(rng, share, values):
     return np.where(rng.random(len(values)) < share, values, 0).round(2)
 
 
-def simulate(people):
+def simulate(people, reform=None):
     """One adult per household, from arrays."""
     count = len(people["employment_income"])
     situation = {
@@ -64,11 +66,12 @@ def simulate(people):
         "benunits": {f"b{i}": {"members": [f"p{i}"]} for i in range(count)},
         "households": {f"h{i}": {"members": [f"p{i}"]} for i in range(count)},
     }
-    return Simulation(situation=situation)
+    return Simulation(situation=situation, reform=reform)
 
 
-def tax(people):
-    return np.asarray(simulate(people).calculate("capital_gains_tax", YEAR))
+def tax(people, reform=None):
+    simulation = simulate(people, reform)
+    return np.asarray(simulation.calculate("capital_gains_tax", YEAR))
 
 
 def with_people_without_gains(people, copies):
@@ -100,7 +103,7 @@ def test_nobody_with_gains_gives_nil_for_everyone():
     assert tax(people).tolist() == [0] * 5
 
 
-def test_the_exemption_passes_see_only_people_with_gains(monkeypatch):
+def test_the_exemption_passes_see_one_person_without_gains(monkeypatch):
     people = made_up_people(4, 0)
     simulation = simulate(with_people_without_gains(people, 9))
     variable = simulation.tax_benefit_system.get_variable("capital_gains_tax")
@@ -113,7 +116,7 @@ def test_the_exemption_passes_see_only_people_with_gains(monkeypatch):
 
     monkeypatch.setitem(module, "_take", counted)
     simulation.calculate("capital_gains_tax", YEAR)
-    assert sizes == {4}
+    assert sizes == {5}
 
 
 def test_an_income_that_is_not_a_number_still_shows():
@@ -130,3 +133,59 @@ def test_an_income_that_is_not_a_number_still_shows():
     )
     result = np.asarray(simulation.calculate("capital_gains_tax", YEAR))
     assert np.isnan(result).tolist() == [True, False, True, False]
+
+
+CGT = "gov.hmrc.cgt."
+BELOW_NOTHING = {
+    CGT + path: {str(YEAR): -0.1}
+    for path in (
+        "basic_rate",
+        "higher_rate",
+        "additional_rate",
+        "badr.rate",
+        *(
+            f"{schedule}.{rate}_rate"
+            for schedule in ("carried_interest", "residential_property")
+            for rate in ("basic", "higher", "additional")
+        ),
+    )
+}
+
+
+@pytest.mark.parametrize(
+    "reform",
+    [None, {CGT + "badr.rate": {str(YEAR): float("inf")}}, BELOW_NOTHING],
+    ids=("current-law", "infinite-rate", "rates-below-nothing"),
+)
+def test_everyone_gets_the_bits_they_would_get_alone(reform):
+    """Alone, a person is always worked out, with gains or without."""
+    people = {
+        "employment_income": np.array([30_000.0, 60_000, 0, 20_000]),
+        "capital_gains_before_response": np.array([0.0, 40_000, 0, 9_000]),
+    }
+    alone = [
+        tax({name: values[[i]] for name, values in people.items()}, reform)
+        for i in range(4)
+    ]
+    assert tax(people, reform).tobytes() == np.concatenate(alone).tobytes()
+
+
+@pytest.mark.parametrize(
+    "path,values,gain_input,expected",
+    [
+        # £60,000 of pay, so gains bear 24%: £7,000 and £5,000 after the exemption.
+        ("annual_exempt_amount", [0.0, 3_000, 5_000], None, [0, 1_680, 1_200]),
+        # £7,000 of relief gains after the exemption, at 10% and 20%.
+        ("badr.rate", [0.0, 0.1, 0.2], "capital_gains_badr", [0, 700, 1_400]),
+    ],
+)
+def test_a_reform_can_set_a_value_for_each_person(path, values, gain_input, expected):
+    gains = np.array([0.0, 10_000, 10_000])
+    people = {
+        "employment_income": np.full(3, 60_000.0),
+        "capital_gains_before_response": gains,
+    }
+    if gain_input:
+        people[gain_input] = gains
+    result = tax(people, {CGT + path: {str(YEAR): values}})
+    assert result == pytest.approx(expected)

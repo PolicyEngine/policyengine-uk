@@ -1,1 +1,1 @@
-Capital gains tax works out its rate bands and annual exemption only for people with gains, which makes every calculation faster. No amount changes.
+Capital gains tax works its rate bands and annual exemption out for people with gains and one person without, instead of everybody. Calculations on survey data get faster. No amount changes.
