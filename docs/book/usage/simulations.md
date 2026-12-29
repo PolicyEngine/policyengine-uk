@@ -307,7 +307,9 @@ benefit unit if the dwelling qualifies under regulation 75H in Great Britain
 or 73H in Northern Ireland. With both flags true, the calculated Housing
 Benefit cap total counts Housing Benefit as zero. Leave the second flag
 false for ordinary temporary accommodation. The second flag alone has no
-effect. Universal Credit already excludes Housing Benefit from its own cap.
+effect. Both flags carry into later years, so enter false for the year the
+family moves out. Universal Credit already excludes Housing Benefit from its
+own cap.
 
 For [Housing Benefit rent protection](https://www.legislation.gov.uk/uksi/2006/213/regulation/12BA),
 enter the family's annualised `housing_benefit_protected_social_rent` while
