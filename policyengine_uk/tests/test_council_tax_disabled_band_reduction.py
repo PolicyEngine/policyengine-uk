@@ -174,3 +174,41 @@ def test_scottish_high_value_bands_also_drop_one_band():
     assert list(additions[True]) == pytest.approx(
         [1_800 * (h - g), 1_800 * (i - g)], abs=0.02
     )
+
+
+@pytest.mark.parametrize(
+    "region, authority",
+    [("SCOTLAND", "CITY_OF_EDINBURGH"), ("WALES", "CARDIFF")],
+)
+@pytest.mark.parametrize(
+    "variable, year, amount",
+    [("ebr_council_tax_rebate", 2022, 150), ("household_energy_payment", 2026, 100)],
+)
+def test_a_neighbours_charged_band_pays_no_band_e_home(
+    region, authority, variable, year, amount
+):
+    """Only the first home enters the band it is charged."""
+    home = {
+        "region": {year: region},
+        "local_authority": {year: authority},
+        "council_tax_reduction": {year: 0},
+    }
+    simulation = Simulation(
+        situation={
+            "people": {name: {"age": {year: 40}} for name in "ab"},
+            "households": {
+                "first": {
+                    **home,
+                    "members": ["a"],
+                    "council_tax_band": {year: "D"},
+                    "council_tax_band_after_disabled_band_reduction": {year: "D"},
+                },
+                "second": {
+                    **home,
+                    "members": ["b"],
+                    "council_tax_band": {year: "E"},
+                },
+            },
+        }
+    )
+    assert list(simulation.calculate(variable, year)) == [amount, 0]
