@@ -28,7 +28,10 @@ description: >
   user enters a lump sum in either input, the model counts it as income.
   Oxford City Council counts the same sources in 2025-26 and 2026-27. In
   2025-26 it also ignores part of Carer's Allowance, which the model takes off
-  through carers_allowance_disregard.
+  through carers_allowance_disregard. The model leaves out Scotland's Carer
+  Additional Person Payment. The council counts it by the week, and a carer
+  who moves to Oxford keeps it for 13 weeks. Spread over the year, it would
+  take support away in the other weeks too.
 metadata:
   economy: false
   label: Oxford Council Tax Reduction Universal Credit applicant other income sources
@@ -47,6 +50,8 @@ metadata:
       href: https://www.legislation.gov.uk/uksi/2013/376/regulation/66
     - title: The Carer's Assistance (Carer Support Payment) (Scotland) Regulations 2023 reg. 14A (Scottish Carer Supplement for each award week of Carer Support Payment)
       href: https://www.legislation.gov.uk/ssi/2023/302/regulation/14A
+    - title: The Carer’s Assistance (Carer Support Payment) (Scotland) Regulations 2023 reg. 14B (Carer Additional Person Payment)
+      href: https://www.legislation.gov.uk/ssi/2023/302/regulation/14B
     - title: The Carer's Assistance (Carer Support Payment) (Scotland) Regulations 2023 reg. 42 (13 weeks of Carer Support after a move to another part of the United Kingdom)
       href: https://www.legislation.gov.uk/ssi/2023/302/regulation/42
 values:
@@ -72,7 +77,9 @@ values:
     # Social Security Scotland pays the supplement for each week it pays the
     # carer support payment (SSI 2023/302 reg 14A). That includes the 13 weeks
     # after a carer moves to another part of the United Kingdom (reg 42). DWP
-    # does not count it, and Oxford City Council does not ignore it.
+    # does not count it, and Oxford City Council does not ignore it. The Carer
+    # Additional Person Payment (reg 14B) isn't on this list: see the
+    # description.
     - scottish_carer_supplement
     - jsa_contrib
     - esa_contrib
@@ -89,7 +96,9 @@ values:
     # payments as capital (Appendix 6). The formula takes a calculated first
     # month's payment off bsp. The model reads the rest of bsp, and afcs, as
     # regular payments.
+    # The council ignores Guardian's Allowance only in Appendix 5.
     - bsp
+    - guardians_allowance
     - afcs
     - war_widows_pension
     - armed_forces_independence_payment

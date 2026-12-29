@@ -8,20 +8,25 @@ generated from it by
 
 An index is 1 in its series' first listed year by default, so that year's
 growth is not in it. A series that sets `index_base_year` to the year before
-is 1 there instead, and its first step is the first listed growth (#2692).
+starts there instead, and its first step is the first listed growth (#2692).
+For series in `INDEX_BASES`, the starting level is worked back from the
+fixed level below. Other series start at 1.
 `obr.per_capita.gdp`, `obr.per_capita.mixed_income`, `obr.house_prices`,
 `obr.mortgage_interest`, `obr.petrol_spending_litre_proxy`,
 `obr.diesel_spending_litre_proxy`, `orr.per_capita.rail_passenger_journeys`,
 `ons.population` and `uk_totals.per_capita_gdp` set it to 2020,
-`obr.private_pension_index` to 2019 and `obr.lagged_average_earnings` to
+`obr.private_pension_index` to 2014 and `obr.lagged_average_earnings` to
 2021. Only an input dated before the first growth year reads that step. A
 reform that states growth in or before the base year (2020, say) moves the
-start: the index is 1 in the reform's first year, as for a series without the
-setting. A reform that starts later, in the first growth year, doesn't.
+start to the reform's first year. A reform that starts later, in the first
+growth year, doesn't.
+
+Private pension income grows from 2015 by the previous year’s RPI growth,
+capped at 5%. The final rise uses the last available RPI rate one year later.
 
 The two `uk_totals` series combine a column's growth with population growth,
 each as its own index has it: no growth up to the year in which that index
-is 1. `uk_totals.consumer_price_index` therefore starts with CPI, in 2009, and
+starts. `uk_totals.consumer_price_index` therefore starts with CPI, in 2009, and
 population joins it from 2021. An input carried forward by the indices then
 keeps step with the household amounts and weights it sums, from any year and
 under any reform of the growth rates. Setting the level of an index itself,
@@ -64,10 +69,10 @@ GDP and population assumptions remain supported.
 
 | Series                  | What it measures                                         | OBR/ONS source          |
 |-------------------------|----------------------------------------------------------|-------------------------|
-| `consumer_price_index`  | CPI year-on-year growth                                  | EFO Table 1.7           |
+| `consumer_price_index`  | CPI year-on-year growth                                  | ONS D7BT for 2009 to 2021, then EFO Table 1.7 |
 | `cpih`                  | CPI including owner-occupiers' housing costs             | EFO Table 1.7           |
 | `consumer_price_index_ahc` | CPI excluding rents/maintenance/water (AHC measure)   | ONS ad hoc 2863 to April 2025, then 3582; forecast derived by `utils/create_ahc_deflator.py` |
-| `rpi`                   | Retail Price Index year-on-year growth                   | EFO Table 1.7           |
+| `rpi`                   | Retail Price Index year-on-year growth                   | ONS CHAW for 2009 to 2021, then EFO Table 1.7 |
 | `average_earnings`      | Average weekly earnings growth                           | EFO Table 1.6           |
 | `national_living_wage`  | National living wage growth, for April of each year      | EFO economy Table 1.13  |
 | `non_labour_income`     | Non-labour household income growth                       | derived from EFO        |
@@ -185,7 +190,15 @@ Three horizons are stitched together for each OBR and ONS series (not
 `finance_ni.domestic_rates`, which has its own method, below):
 
 1. **Outturn** (history through 2025): ONS published data, copied from OBR
-   detailed forecast tables.
+   detailed forecast tables. For 2009 to 2021, `consumer_price_index` and
+   `rpi` come from ONS's monthly indices (D7BT and CHAW) instead: growth in
+   the average of the twelve months from January to December, to four
+   decimals. The CPI, RPI and UK spending indices use fixed levels in 2021,
+   and the two that read the year before's growth, `lagged_cpi` and
+   `private_pension_index`, use fixed levels in 2022 (`INDEX_BASES`). Correcting the
+   growth of earlier years therefore moves only earlier levels.
+   `private_pension_index` growth starts in 2015, the first year the model
+   covers. Each year's is the year before's RPI growth, up to 5%.
 2. **EFO forecast** (2026-2031): latest OBR Economic and Fiscal Outlook
    supplementary tables. The version currently checked in is **October
    2026**; refresh after each new EFO.
@@ -528,6 +541,28 @@ generator reads the ONS prices only to the end of `last_full_quarter` and
 such as one a reform sets to `None`, stops generation. A forecast quarter
 grows from the level a year earlier, so a reform to the ONS prices also moves
 the forecast levels, though not their growth.
+
+### Northern Ireland
+
+Northern Ireland households' energy spending moves with the same UK indices as
+everyone else's. This is a choice, not a finding that Northern Ireland's
+tariffs track the UK index:
+
+- The indices are UK series, not Great Britain ones. The CPI covers
+  [the economic territory of the UK, Northern Ireland included](https://www.ons.gov.uk/economy/inflationandpriceindices/methodologies/scopeandcoverageofconsumerpricesindices),
+  and the OBR's utilities path forecasts a component of it.
+- ONS does not yet produce a Northern Ireland CPI regularly. In October 2025 it
+  called its experimental estimates
+  ["not yet considered robust enough for regular experimental production"](https://www.ons.gov.uk/economy/inflationandpriceindices/articles/developinganorthernirelandconsumerpricesindex/october2025).
+- Ofgem's price cap is not used in its place: it sets maximum prices for
+  customers in Great Britain, and Northern Ireland has
+  [its own price regulation](https://www.uregni.gov.uk/price-regulation) under
+  the Utility Regulator.
+
+Northern Ireland's tariffs can therefore move at other times and by other
+amounts than the index, which mostly reflects prices in Great Britain. A
+reform cannot give Northern Ireland a path of its own: `fuel_growth` and
+`obr.utilities` apply to every household.
 
 ### Limits
 

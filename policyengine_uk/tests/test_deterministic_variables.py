@@ -125,11 +125,19 @@ class TestDefaultValues:
                         "age": {2024: 30},
                         "dla_sc_category": {2024: "MIDDLE"},
                         "dla_m_category": {2024: "HIGHER"},
+                    },
+                    # DLA care rules Attendance Allowance out, so another
+                    # person, over pension age, has it.
+                    "pensioner": {
+                        "age": {2024: 70},
                         "aa_category": {2024: "LOWER"},
-                    }
+                    },
                 },
-                "benunits": {"benunit": {"members": ["person"]}},
-                "households": {"household": {"members": ["person"]}},
+                "benunits": {
+                    "benunit": {"members": ["person"]},
+                    "pensioner": {"members": ["pensioner"]},
+                },
+                "households": {"household": {"members": ["person", "pensioner"]}},
             }
         )
         parameters = sim.tax_benefit_system.parameters(2024).gov.dwp
@@ -139,7 +147,7 @@ class TestDefaultValues:
         expected_aa = parameters.attendance_allowance.lower * 52
 
         assert sim.calculate("dla", 2024)[0] == pytest.approx(expected_dla)
-        assert sim.calculate("attendance_allowance", 2024)[0] == pytest.approx(
+        assert sim.calculate("attendance_allowance", 2024)[1] == pytest.approx(
             expected_aa
         )
 

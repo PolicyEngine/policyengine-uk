@@ -12,4 +12,9 @@ class married_couples_allowance_deduction(Variable):
         rate = parameters(
             period
         ).gov.hmrc.income_tax.allowances.married_couples_allowance.deduction_rate
-        return person("married_couples_allowance", period) * rate
+        amount = add(
+            person,
+            period,
+            ["married_couples_allowance", "married_couples_allowance_from_claim"],
+        )
+        return amount * rate
