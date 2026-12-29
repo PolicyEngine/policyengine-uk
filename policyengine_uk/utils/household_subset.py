@@ -23,7 +23,7 @@ uses_outside_definition).
 """
 
 from contextlib import contextmanager
-from typing import Optional
+from typing import NamedTuple, Optional
 
 import numpy as np
 
@@ -96,6 +96,14 @@ WHOLE_POPULATION = "_household_subset_of"
 SHARED_CALCULATIONS = "_shared_calculations"
 
 
+class _Taking(NamedTuple):
+    """What to take from a whole simulation's values, for a branch's entities."""
+
+    whole: np.ndarray  # the whole simulation's array
+    kept: np.ndarray  # the positions there of the branch's entities, in order
+    copies: int  # how many times over ``kept`` names them
+
+
 class _TakenWhenRead(np.ndarray):
     """The whole simulation's values of a variable, in a branch holding some of
     its entities, which has not read them yet.
@@ -105,20 +113,26 @@ class _TakenWhenRead(np.ndarray):
     stored array's ``copy``. Here that takes the values of the branch's
     entities. A comparison reads few of the values its branch holds, so taking
     them all at the start would need more memory than the comparison itself.
+
+    Until then, read as any other array, this is the whole simulation's values.
     """
 
-    # The whole simulation's array, the positions to take from it and how many
-    # copies they name.
-    taking = None
+    taking: Optional[_Taking] = None
 
     @classmethod
-    def of(cls, values, kept, copies):
+    def of(cls, values, kept, copies, kept_of_whole):
+        """What stands for ``values`` at ``kept``. ``kept_of_whole`` is a
+        dictionary that the values of one entity share."""
         if isinstance(values, cls):
             # A subset of a subset takes its values from the whole simulation.
+            # Its values share the positions there, which take up more memory
+            # than most values do.
             values, earlier, _ = values.taking
-            kept, copies = earlier[kept], 1
+            if id(earlier) not in kept_of_whole:
+                kept_of_whole[id(earlier)] = earlier[kept]
+            kept = kept_of_whole[id(earlier)]
         waiting = values.view(cls)
-        waiting.taking = (values, kept, copies)
+        waiting.taking = _Taking(values, kept, copies)
         return waiting
 
     def __array_finalize__(self, source):
@@ -126,8 +140,7 @@ class _TakenWhenRead(np.ndarray):
         self.taking = getattr(source, "taking", None)
 
     def copy(self, order="C"):
-        whole, kept, copies = self.taking
-        return _for_each_copy(whole, kept, copies)
+        return _for_each_copy(*self.taking)
 
 
 class HouseholdSubset:
@@ -286,7 +299,7 @@ def _with_baselines(simulation) -> list:
 
 def _length(values) -> int:
     """How many entities an array a simulation stores is for."""
-    return len(values.taking[1] if isinstance(values, _TakenWhenRead) else values)
+    return len(values.taking.kept if isinstance(values, _TakenWhenRead) else values)
 
 
 def _can_restrict(simulation) -> bool:
@@ -346,13 +359,14 @@ def _restrict(branch, positions, copies) -> None:
     people = positions["person"]
     for key, population in branch.populations.items():
         kept = positions[key]
+        kept_of_whole = {}
         for holder in population._holders.values():
             storage = holder._memory_storage
             for storage_key, values in list(storage._arrays.items()):
                 # Core copies an array at its first read only where the branch
                 # shares it with its parent, so take any other's values now.
                 storage._arrays[storage_key] = (
-                    _TakenWhenRead.of(values, kept, copies)
+                    _TakenWhenRead.of(values, kept, copies, kept_of_whole)
                     if storage_key in storage._shared
                     else _for_each_copy(values, kept, copies)
                 )

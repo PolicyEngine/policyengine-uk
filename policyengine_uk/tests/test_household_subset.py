@@ -55,6 +55,7 @@ from policyengine_uk.utils.household_subset import (
     TAKEN_FROM_WHOLE_POPULATION,
     WHOLE_POPULATION,
     WHOLE_POPULATION_VARIABLES,
+    _TakenWhenRead,
     household_subset,
 )
 from policyengine_uk.variables.gov.hmrc.income_tax.allowances.makes_marriage_allowance_election import (
@@ -525,6 +526,33 @@ def test_a_branch_or_subset_of_a_subset_holds_its_peoples_values(read_first):
             assert inner.person.tolist() == [3, 4, 3, 4]
             values = inner.simulation.get_array("income_tax", 2026)
             assert same_bits(values, tax[[1, 2, 1, 2]])
+
+
+@pytest.mark.parametrize("copies", [1, 3])
+def test_a_subset_of_a_subset_holds_positions_once_for_each_entity(copies):
+    # Positions take up more than most values do, so holding them again for each
+    # value would need more memory than copying the values.
+    simulation = Simulation(
+        situation=situation([NO_CHOICE, COUPLE, EMPLOYED, COUPLE], 2026)
+    )
+    simulation.calculate("household_net_income", 2026)
+    outer_people = np.array([False, True, True, True, False, False])
+    couple = np.array([True, True, False])
+    with household_subset(simulation, "outer", outer_people) as outer:
+        with household_subset(outer.simulation, "inner", couple, copies) as inner:
+            for branch, enough in (
+                (inner.simulation, 100),
+                (inner.simulation.baseline, 0),
+            ):
+                for population in branch.populations.values():
+                    unread = [
+                        values
+                        for holder in population._holders.values()
+                        for values in holder._memory_storage._arrays.values()
+                        if isinstance(values, _TakenWhenRead)
+                    ]
+                    assert len(unread) > enough
+                    assert len({id(values.taking.kept) for values in unread}) == 1
 
 
 def test_core_copies_a_value_shared_with_a_branch_by_its_copy_method():
