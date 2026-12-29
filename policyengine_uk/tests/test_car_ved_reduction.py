@@ -408,3 +408,23 @@ def test_older_mobility_points(country, reverse, points):
         people = dict(reversed(people.items()))
         expected.reverse()
     assert duty(2025, people, country) == pytest.approx(expected, abs=0.01)
+
+
+@pytest.mark.parametrize(
+    "changes, expected",
+    [
+        ({"car_first_registration_date": "1960-05-01"}, 0),
+        ({"car_list_price": 60000}, 180),
+        ({"car_ved_reduction": "YES"}, 180),
+        ({"car_ved_reduction": "NO"}, 360),
+        ({"pip_m_points": {2023: 8, 2024: 0}}, 360),
+        ({"pip_m_category": {2023: "ENHANCED"}}, 360),
+    ],
+)
+def test_recovered_points_keep_exemptions_and_own_answers(changes, expected):
+    # No certificate, 1,550 cc in 2025. General rate £360, half £180.
+    driver = NO_CATEGORY | {"pip_m_points": {2023: 8}} | changes
+    partner = {"age": 42, "pip_m_category": {2024: "ENHANCED"}}
+    assert duty(2025, {"driver": driver, "partner": partner}) == pytest.approx(
+        [expected, 0], abs=0.01
+    )

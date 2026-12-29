@@ -43,7 +43,7 @@ class car_vehicle_excise_duty(Variable):
         thresholds = rates.dwp.pip.mobility.points_thresholds
         points = pip_category(person, period, thresholds, "m")
         standard = (points == levels.STANDARD.index) & (pip != levels.ENHANCED)
-        standard |= (pip == levels.NONE) & standard_mobility_points_for_duty(
+        recovered = (pip == levels.NONE) & standard_mobility_points_for_duty(
             person, period, thresholds
         )
         enhanced = False
@@ -215,5 +215,16 @@ class car_vehicle_excise_duty(Variable):
         exempt = person("car_is_ved_exempt", period) | where(
             previous, period.start.year < 2024, registration < np.datetime64(cutoff)
         )
-        charge = where(reduction == answers.YES, charge / 2, charge)
+        # When another person's category hid the driver's points, use the
+        # actual rate for their sole car. The previous calculation can lose
+        # exemptions or treat a missing certificate as zero emissions.
+        inferred = (
+            recovered
+            & (own < 0)
+            & ~enhanced
+            & ~previous
+            & (reduction == answers.UNKNOWN)
+            & (person.household.sum(registration < year_end) == 1)
+        )
+        charge = where((reduction == answers.YES) | inferred, charge / 2, charge)
         return where((registration < year_end) & ~exempt, charge, 0)
