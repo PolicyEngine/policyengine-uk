@@ -109,7 +109,7 @@ def _deduction_demand(benunit, period):
     )
 
 
-def uc_reductions_by_period(benunit, period, parameters):
+def uc_reductions_by_period(benunit, period, parameters, *, apply_grace=True):
     """For families with student income: whether their awards in the twelve
     assessment periods add up to the year's, and in each period the award
     before the cap, the deductions and the cap reduction applied. None if
@@ -117,7 +117,8 @@ def uc_reductions_by_period(benunit, period, parameters):
 
     Where a supplied total of welfare benefits, or a reform, fixes another cap
     reduction for the year, that is shared out in proportion to the awards.
-    Debts still come only out of the periods that have an award."""
+    Debts still come only out of the periods that have an award. Scotland
+    needs the capped amounts before weighting them by the grace share."""
     by_period = awards_by_period(benunit, period, parameters)
     if by_period is None:
         return None
@@ -139,7 +140,7 @@ def uc_reductions_by_period(benunit, period, parameters):
         p.minimum_payable,
         # The entry counts the months of a grace period and doesn't say which
         # they are, so each period has the year's share of it.
-        uc_grace_period_share(benunit, period, parameters),
+        uc_grace_period_share(benunit, period, parameters) if apply_grace else 0,
     )
     return known, awards, deductions, cap_reductions
 

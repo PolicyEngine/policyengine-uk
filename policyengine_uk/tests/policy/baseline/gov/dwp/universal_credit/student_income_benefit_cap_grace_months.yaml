@@ -1,0 +1,246 @@
+# SSI 2021/249 reg 57(2)(d). Six children aged five give 6 x £303.94.
+# The £1,835 cap less £6,060.60 / 12 Child Benefit leaves £1,329.95.
+# Even with the grant over nine or twelve periods the uncapped award
+# exceeds £1,823.64. Count £15,959.40 + £493.69 per grace month (max 9).
+# Over one period the grant ends one award, leaving 11/12 of that sum.
+- name: Scotland with 3 grace months entered and 12 student periods
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    people:
+      parent:
+        age: 35
+        student_grant_counted_for_benefits: 20000
+        uc_student_income_assessment_periods: 12
+        council_tax_benefit_reported: 100
+      a: {age: 5}
+      b: {age: 5}
+      c: {age: 5}
+      d: {age: 5}
+      e: {age: 5}
+      f: {age: 5}
+    benunits:
+      family:
+        members: [parent, a, b, c, d, e, f]
+        would_claim_uc: true
+        claims_all_entitled_benefits: true
+        uc_housing_costs_element: 36000
+        uc_deduction_rate: 0
+        uc_benefit_cap_grace_period_months: 3
+    households:
+      home:
+        members: [parent, a, b, c, d, e, f]
+        country: SCOTLAND
+        region: SCOTLAND
+        savings: 0
+        council_tax: 1800
+  output:
+    council_tax_reduction_relevant_universal_credit_payments: 17440.47
+    # £18,680.04 + £17,440.47 is below the applicable amount.
+    simulated_council_tax_reduction_benunit: 1800
+
+- name: Scotland with 0 grace months entered and 9 student periods
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    people:
+      parent:
+        age: 35
+        student_grant_counted_for_benefits: 20000
+        uc_student_income_assessment_periods: 9
+        council_tax_benefit_reported: 100
+      a: {age: 5}
+      b: {age: 5}
+      c: {age: 5}
+      d: {age: 5}
+      e: {age: 5}
+      f: {age: 5}
+    benunits:
+      family:
+        members: [parent, a, b, c, d, e, f]
+        would_claim_uc: true
+        claims_all_entitled_benefits: true
+        uc_housing_costs_element: 36000
+        uc_deduction_rate: 0
+        uc_benefit_cap_grace_period_months: 0
+    households:
+      home:
+        members: [parent, a, b, c, d, e, f]
+        country: SCOTLAND
+        region: SCOTLAND
+        savings: 0
+        council_tax: 1800
+  output:
+    council_tax_reduction_relevant_universal_credit_payments: 15959.40
+
+- name: Scotland with 1 grace months entered and 9 student periods
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    people:
+      parent:
+        age: 35
+        student_grant_counted_for_benefits: 20000
+        uc_student_income_assessment_periods: 9
+        council_tax_benefit_reported: 100
+      a: {age: 5}
+      b: {age: 5}
+      c: {age: 5}
+      d: {age: 5}
+      e: {age: 5}
+      f: {age: 5}
+    benunits:
+      family:
+        members: [parent, a, b, c, d, e, f]
+        would_claim_uc: true
+        claims_all_entitled_benefits: true
+        uc_housing_costs_element: 36000
+        uc_deduction_rate: 0
+        uc_benefit_cap_grace_period_months: 1
+    households:
+      home:
+        members: [parent, a, b, c, d, e, f]
+        country: SCOTLAND
+        region: SCOTLAND
+        savings: 0
+        council_tax: 1800
+  output:
+    council_tax_reduction_relevant_universal_credit_payments: 16453.09
+
+- name: Scotland with 9 grace months entered and 12 student periods
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    people:
+      parent:
+        age: 35
+        student_grant_counted_for_benefits: 20000
+        uc_student_income_assessment_periods: 12
+        council_tax_benefit_reported: 100
+      a: {age: 5}
+      b: {age: 5}
+      c: {age: 5}
+      d: {age: 5}
+      e: {age: 5}
+      f: {age: 5}
+    benunits:
+      family:
+        members: [parent, a, b, c, d, e, f]
+        would_claim_uc: true
+        claims_all_entitled_benefits: true
+        uc_housing_costs_element: 36000
+        uc_deduction_rate: 0
+        uc_benefit_cap_grace_period_months: 9
+    households:
+      home:
+        members: [parent, a, b, c, d, e, f]
+        country: SCOTLAND
+        region: SCOTLAND
+        savings: 0
+        council_tax: 1800
+  output:
+    council_tax_reduction_relevant_universal_credit_payments: 20402.61
+
+- name: Scotland with 12 grace months entered and 12 student periods
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    people:
+      parent:
+        age: 35
+        student_grant_counted_for_benefits: 20000
+        uc_student_income_assessment_periods: 12
+        council_tax_benefit_reported: 100
+      a: {age: 5}
+      b: {age: 5}
+      c: {age: 5}
+      d: {age: 5}
+      e: {age: 5}
+      f: {age: 5}
+    benunits:
+      family:
+        members: [parent, a, b, c, d, e, f]
+        would_claim_uc: true
+        claims_all_entitled_benefits: true
+        uc_housing_costs_element: 36000
+        uc_deduction_rate: 0
+        uc_benefit_cap_grace_period_months: 12
+    households:
+      home:
+        members: [parent, a, b, c, d, e, f]
+        country: SCOTLAND
+        region: SCOTLAND
+        savings: 0
+        council_tax: 1800
+  output:
+    council_tax_reduction_relevant_universal_credit_payments: 20402.61
+
+- name: Scotland with 3 grace months entered and 1 student periods
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    people:
+      parent:
+        age: 35
+        student_grant_counted_for_benefits: 20000
+        uc_student_income_assessment_periods: 1
+        council_tax_benefit_reported: 100
+      a: {age: 5}
+      b: {age: 5}
+      c: {age: 5}
+      d: {age: 5}
+      e: {age: 5}
+      f: {age: 5}
+    benunits:
+      family:
+        members: [parent, a, b, c, d, e, f]
+        would_claim_uc: true
+        claims_all_entitled_benefits: true
+        uc_housing_costs_element: 36000
+        uc_deduction_rate: 0
+        uc_benefit_cap_grace_period_months: 3
+    households:
+      home:
+        members: [parent, a, b, c, d, e, f]
+        country: SCOTLAND
+        region: SCOTLAND
+        savings: 0
+        council_tax: 1800
+  output:
+    council_tax_reduction_relevant_universal_credit_payments: 15987.10
+
+- name: Two parents with the cap exhausting only capped awards (3 x £1,823.64)
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    people:
+      parent:
+        age: 35
+        student_grant_counted_for_benefits: 20000
+        uc_student_income_assessment_periods: 9
+        council_tax_benefit_reported: 100
+      partner: {age: 35}
+      a: {age: 5}
+      b: {age: 5}
+      c: {age: 5}
+      d: {age: 5}
+      e: {age: 5}
+      f: {age: 5}
+    benunits:
+      family:
+        members: [parent, partner, a, b, c, d, e, f]
+        would_claim_uc: true
+        claims_all_entitled_benefits: true
+        uc_housing_costs_element: 36000
+        uc_deduction_rate: 0
+        uc_benefit_cap_grace_period_months: 3
+        uc_benefit_cap: 6000  # Below Child Benefit alone.
+    households:
+      home:
+        members: [parent, partner, a, b, c, d, e, f]
+        country: SCOTLAND
+        region: SCOTLAND
+        savings: 0
+        council_tax: 1800
+  output:
+    council_tax_reduction_relevant_universal_credit_payments: 5470.92

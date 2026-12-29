@@ -1,4 +1,8 @@
 from policyengine_uk.model_api import *
+from policyengine_uk.utils.benefit_cap import uc_grace_period_share
+from policyengine_uk.variables.gov.local_authorities.council_tax_reduction.config import (
+    is_scotland_scheme,
+)
 from policyengine_uk.variables.gov.dwp.universal_credit._assessment_periods import (
     spread_over_awards,
 )
@@ -42,15 +46,38 @@ class council_tax_reduction_relevant_universal_credit_payments(Variable):
         has_child_element = child_element > 0
         elements = child_element + disabled_child_additions + childcare_element
         counted = min_(elements, award)
-        by_period = uc_reductions_by_period(benunit, period, parameters)
+        by_period = uc_reductions_by_period(
+            benunit, period, parameters, apply_grace=False
+        )
         if by_period is not None:
             known, awards, _, cap_reductions = by_period
             # A supplied payment can differ from the award after the cap. It
             # belongs to the periods that have an award.
-            awards = spread_over_awards(award, awards - cap_reductions)
+            grace = uc_grace_period_share(benunit, period, parameters)
+            average = awards - (1 - grace) * cap_reductions
+            payments = spread_over_awards(award, average)
+            monthly = elements / MONTHS_IN_YEAR
+            relevant = min_(monthly, payments)
+            scotland = parameters(period).gov.local_authorities.scotland
+            split = (
+                is_scotland_scheme(benunit.household("country", period))
+                & scotland.council_tax_reduction.working_age.in_effect
+                & (grace > 0)
+            )
+            # Reg 57(2)(d): only a limit between the two awards changes
+            # the result. Scale both parts to the same supplied annual total.
+            year = average.sum(axis=0)
+            divisor = where(year > 0, year, 1)
+            capped = award * (awards - cap_reductions) / divisor
+            uncapped = award * awards / divisor
+            relevant = where(
+                split & (capped < monthly) & (monthly < uncapped),
+                (1 - grace) * capped + grace * monthly,
+                relevant,
+            )
             counted = where(
-                known & (awards.sum(axis=0) > 0),
-                min_(elements / MONTHS_IN_YEAR, awards).sum(axis=0),
+                known & (payments.sum(axis=0) > 0),
+                relevant.sum(axis=0),
                 counted,
             )
         has_universal_credit = benunit(
