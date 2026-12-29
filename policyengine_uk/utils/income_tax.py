@@ -10,7 +10,6 @@ from policyengine_uk.utils.pensions import (
 from policyengine_uk.utils.supplied_inputs import is_supplied_input, supplied_input
 from policyengine_uk.variables.gov.hmrc.income_tax.allowances import (
     cps_baseline_marriage_allowance_debit as baseline_debit_input,
-    marriage_allowance_transferable_amount as statutory_transfer,
 )
 
 CPS_FULL_TRANSFER = "cps_uses_full_personal_allowance_transfer"
@@ -54,9 +53,23 @@ def income_tax_base(person, name, period):
     return person(income_tax_base_name(person, name), period)
 
 
-def personal_allowance_before_election(person, period, parameters, *, ani=None):
-    """The tapered personal allowance, before any transfer."""
-    allowance = parameters(period).gov.hmrc.income_tax.allowances.personal_allowance
+def personal_allowance_amount(person, period, gov):
+    """Section 35(1) amount before taper or Marriage Allowance."""
+    ordinary = gov.hmrc.income_tax.allowances.personal_allowance.amount
+    pensioner = gov.contrib.conservatives.pensioner_personal_allowance
+    if pensioner <= ordinary:
+        return ordinary
+    return np.where(person("is_SP_age", period), pensioner, ordinary)
+
+
+def personal_allowance_before_election(
+    person, period, parameters, *, ani=None, amount=None
+):
+    """The tapered s. 35 or s. 37 allowance, before any transfer."""
+    gov = parameters(period).gov
+    allowance = gov.hmrc.income_tax.allowances.personal_allowance
+    if amount is None:
+        amount = personal_allowance_amount(person, period, gov)
     if ani is None:
         # Imported here because that module imports this one.
         from policyengine_uk.utils.income_tax_allocation import (
@@ -78,7 +91,7 @@ def personal_allowance_before_election(person, period, parameters, *, ani=None):
     ani = np.where(exact, held, np.where(np.abs(held - pence) <= step, pence, held))
     excess = max_(0, ani - allowance.maximum_ANI)
     reduction = excess * allowance.reduction_rate
-    standard = max_(0, np.ceil(allowance.amount - reduction))
+    standard = max_(0, np.ceil(amount - reduction))
     if period.start.year == 2015 and allowance.older_amount:
         # ITA 2007 s. 37(2) tapers the higher amount down to the s. 35
         # allowance. Only the latter has the whole-pound rounding rule.
@@ -146,6 +159,10 @@ def validated_cps_baseline_marriage_allowance_debit(person, period):
                 person, "marriage_allowance_transferable_amount", period
             )
             if transferable is None:
+                from policyengine_uk.variables.gov.hmrc.income_tax.allowances import (
+                    marriage_allowance_transferable_amount as statutory_transfer,
+                )
+
                 # The statutory formula includes the fixed 2015–16 amount.
                 # The CPS replacement is nil on the covered rows.
                 formula = (
