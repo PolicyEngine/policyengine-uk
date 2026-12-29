@@ -79,7 +79,9 @@ def test_the_inputs_listed_as_stopping_are_the_ones_that_stop():
     assert set(STOPS_IN_A_HOUSEHOLD) == HOUSEHOLD_YEAR_SPECIFIC_INPUTS
 
 
-def situation(person=None, benunit=None, region="SCOTLAND", partner=None):
+def situation(
+    person=None, benunit=None, region="SCOTLAND", partner=None, household=None
+):
     """Family one holds the entries. Family two has none of them."""
     first = ["claimant"] + (["partner"] if partner is not None else [])
     people = {"claimant": {"age": {2026: 25}, **(person or {})}}
@@ -98,7 +100,7 @@ def situation(person=None, benunit=None, region="SCOTLAND", partner=None):
             "two": {"members": ["neighbour"], "would_claim_uc": {2026: True}},
         },
         "households": {
-            "home one": {"members": first, **home},
+            "home one": {"members": first, **home, **(household or {})},
             "home two": {"members": ["neighbour"], **home},
         },
     }
@@ -128,7 +130,7 @@ def as_shown(value):
 @pytest.mark.parametrize("years", [YEARS, YEARS[::-1]], ids=["forwards", "backwards"])
 def test_a_stopped_input_applies_to_its_own_year(name, years):
     variable = system.variables[name]
-    table = "person" if variable.entity.key == "person" else "benunit"
+    table = variable.entity.key
     simulation = Simulation(situation=situation(**{table: {name: {2026: entry(name)}}}))
     default = as_shown(variable.default_value)
     expected = {year: [default, default] for year in YEARS}

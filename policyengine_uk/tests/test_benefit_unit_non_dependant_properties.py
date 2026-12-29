@@ -40,11 +40,10 @@ population of households:
    Westminster, and the household's pool charged to each
    claiming family by its share, less its own applicant, partner and
    children, unless the applicant is exempt. Every other council's variables
-   are zero. The claiming families together bear the whole pool except
-   where a couple shares liability with others outside Oxford.
-   Oxford leaves the applicant's own partner
-   out of the number the tax is divided by (para. 41), and counts every
-   couple once when it divides a deduction (para. 45).
+   are zero. When a couple shares liability with another claimant, the
+   claims together cover the sum of their shares of the pool. Oxford
+   excludes only the applicant's own partner when dividing both the tax
+   (para. 41) and the deduction (para. 45).
 6. Local independence: zeroing the extra adults' earnings leaves the
    individual deductions of each claimant and partner unchanged.
 7. Setting the rent-sharing flag on the head's own unit leaves all Council
@@ -494,9 +493,23 @@ def test_deductions_match_the_oracle(population):
         calc(sim, "housing_benefit_individual_non_dep_deduction_eligible") > 0,
         everyone & ~hb_exempt,
     )
+    # SI 2012/2885 reg 9(2)(a) excepts only the applicant's own family, so where
+    # two families share the bill, one's young person counts for the other.
+    joint_occupiers = [f for f in family_rows if f["role"] in ("head", "sharer")]
+
+    def young_person_of_joint_occupier(row):
+        family = family_rows[row["family"]]
+        homes = [f["household"] for f in joint_occupiers]
+        return (
+            family in joint_occupiers
+            and homes.count(family["household"]) > 1
+            and row["kind"] in ("dependant", "looked_after")
+            and row["age"] >= 18
+        )
+
     assert np.array_equal(
         calc(sim, "council_tax_reduction_individual_non_dep_deduction_eligible") > 0,
-        everyone,
+        everyone | np.array([young_person_of_joint_occupier(r) for r in person_rows]),
     )
 
 
@@ -932,7 +945,7 @@ def legal_claims_and_shares(family_rows):
                 if i in liable:
                     own_partner = family_rows[i]["n_liable"] - 1
                     tax_shares[i] = 1 / (people - oxford * own_partner)
-                    shares[i] = 1 / (len(liable) if oxford else people)
+                    shares[i] = tax_shares[i]
             else:
                 claims[i] = family_rows[i]["role"] == "head"
     return claims, tax_shares, shares
@@ -978,7 +991,7 @@ def test_local_scheme_deductions_match_the_oracle(population):
             np.where(family_council == council, totals, 0),
             atol=0.01,
         ), name
-    # Without an exempt applicant the claims must cover the whole pool.
+    # Check how much of the pool the claims cover when no applicant is exempt.
     family_totals = sum(
         calc_local(sim, f"{scheme['name']}_council_tax_reduction_non_dep_deductions")
         for scheme in LOCAL_SCHEMES.values()
@@ -990,13 +1003,10 @@ def test_local_scheme_deductions_match_the_oracle(population):
             continue
         borne = sum(family_totals[i] for i in families)
         expected = pools[families[0]]
-        # Only a couple sharing the bill with someone else can have a
-        # second person's share with no separate claim. Oxford counts the
-        # couple once, so even then the full deduction must be represented.
-        if (
-            len(claimants) > 1
-            and any(family_rows[i]["n_liable"] == 2 for i in claimants)
-            and family_council[claimants[0]] != "OXFORD"
+        # A couple makes one claim. Even in Oxford, other claimants count
+        # both partners, so the shares can add up to less than the whole pool.
+        if len(claimants) > 1 and any(
+            family_rows[i]["n_liable"] == 2 for i in claimants
         ):
             expected *= sum(ctr_share[i] for i in claimants)
         assert np.isclose(borne, expected, atol=0.01)

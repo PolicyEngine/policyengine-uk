@@ -6,7 +6,8 @@ class statutory_maternity_pay_qualifying_year(Variable):
     entity = Person
     label = "Tax year of the lower earnings limit for Statutory Maternity Pay"
     documentation = (
-        "In a dataset, enter zero to clear a carried Maternity Allowance. "
+        "In a dataset, enter zero in maternity_allowance_reported to clear a "
+        "carried Maternity Allowance. "
         "A positive allowance "
         "blocks calculation for the whole year. For separate periods enter both "
         "actual annual amounts. "

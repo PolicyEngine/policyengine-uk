@@ -18,12 +18,8 @@ def section_425_tax(person, period, income_tax):
     ]
     reductions = add_step_6_reductions(person, period, step_6) if step_6 else 0
     tax = person("income_tax_pre_charges", period)
-    # HMRC Gift Aid guidance 3.5.2. Count the UK credit here only,
-    # leaving the historical dividend tax approximation unchanged.
-    if period.start.year == 2015:
-        gross = income_tax_base(person, "taxable_dividend_income", period)
-        taxable = max_(0, gross - person("received_allowances_dividend_income", period))
-        tax = tax + taxable * 0.10
+    # HMRC Gift Aid guidance 3.5.2: count the UK dividend credit once.
+    # Step 5 already includes the tax covered by it in 2015-16.
     return max_(0, tax - max_(0, reductions))
 
 

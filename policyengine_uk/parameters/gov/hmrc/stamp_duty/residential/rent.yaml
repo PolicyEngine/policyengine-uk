@@ -45,8 +45,8 @@ brackets:
           title: Stamp Duty Land Tax (Temporary Relief) Act 2023 s. 1(1)(b)
         - href: https://www.legislation.gov.uk/ukpga/2003/14/schedule/5/paragraph/2
           title: Finance Act 2003 schedule 5 paragraph 2(3) Table A
-description: Stamp Duty Land Tax progressive rates for cumulative rents on residential
-  property.
+description: HMRC charges Stamp Duty Land Tax at these rates on the net present value
+  of the rent payable over the term of a residential lease (Table A).
 metadata:
   economy: false
   label: SDLT residential lease rent rates

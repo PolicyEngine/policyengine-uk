@@ -49,22 +49,17 @@ def test_only_complete_current_facts_pay_after_household_cash_expires(
         ],
     ]
     sim = simulate_as_entered(2026, alone(people))
-    # Missing employment, earnings or a valid year pays nothing. At £129,
-    # 90% is £116.10. At £500 the £194.32 weekly maximum applies.
-    assert values(sim, pay + "_received", 2026) == pytest.approx(
-        [
-            0,
-            0,
-            weeks * 194.32,
-            0,
-            weeks * 116.10,
-            0,
-            0,
-            0,
-            0,
-        ],
-        abs=0.01,
-    )
+    # Employment and earnings can carry over from 2025 for the same leave
+    # (input_carry_over.yaml), so the first two have complete facts too. A
+    # missing qualifying year pays nothing, and neither do earnings below the
+    # limit. At £129, 90% is £116.10. At £500 the £194.32 weekly maximum applies.
+    expected = [weeks * 194.32] * 3 + [0, weeks * 116.10, 0, 0, 0, 0]
+    assert values(sim, pay + "_received", 2026) == pytest.approx(expected, abs=0.01)
+    for person, amount in zip(people, expected, strict=True):
+        single = simulate_as_entered(2026, alone([person]))
+        assert values(single, pay + "_received", 2026) == pytest.approx(
+            [amount], abs=0.01
+        )
 
 
 @pytest.mark.parametrize("current", [False, True])

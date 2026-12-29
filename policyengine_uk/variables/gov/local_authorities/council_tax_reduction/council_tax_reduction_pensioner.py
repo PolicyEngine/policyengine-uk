@@ -2,16 +2,59 @@ from policyengine_uk.model_api import *
 from policyengine_uk.variables.household.demographic.country import Country
 
 
+def younger_partner_applies(benunit, period, partners, over_age):
+    """Whether only a partner under the qualifying age can be the applicant.
+
+    Somebody liable for the council tax applies: the one named, if one is, or
+    else either liable partner.
+    """
+    person = benunit.members
+    liable = partners & person("council_tax_reduction_liable_person", period)
+    named = liable & person("is_council_tax_reduction_applicant", period)
+    applicant = liable & (named | ~benunit.project(benunit.sum(named) == 1))
+    return benunit.any(applicant & ~over_age) & ~benunit.any(applicant & over_age)
+
+
+def welsh_mixed_age_applicant(benunit, period):
+    """The younger Welsh applicant whose choice determines the scheme."""
+    person = benunit.members
+    partners = person("is_council_tax_reduction_applicant_or_partner", period)
+    over_age = person("has_attained_state_pension_credit_qualifying_age", period)
+    chosen = (
+        (benunit.household("country", period) == Country.WALES)
+        & benunit.any(partners & over_age)
+        & younger_partner_applies(benunit, period, partners, over_age)
+    )
+    if not chosen.any():
+        return benunit.project(chosen)
+    # Passporting benefits and ordinary UC awards already determine the scheme.
+    chosen = (
+        chosen
+        & ~benunit("council_tax_reduction_relevant_income_based_benefit", period)
+        & ~(
+            benunit("is_uc_entitled", period)
+            & ~benunit(
+                "council_tax_reduction_uc_award_only_in_suspended_months", period
+            )
+        )
+    )
+    return benunit.project(chosen) & partners & ~over_age
+
+
 class council_tax_reduction_pensioner(Variable):
     value_type = bool
     entity = BenUnit
     label = "Pensioner for Council Tax Reduction"
     documentation = (
         "Whether this family's claim falls under the pension-age Council Tax "
-        "Reduction rules: the applicant or the applicant's partner has reached "
-        "the qualifying age for State Pension Credit, and neither of them is "
+        "Reduction rules. In England and Wales the applicant must have "
+        "reached the qualifying age for State Pension Credit. Only a partner "
+        "liable for the council tax can apply. If both are liable and both or "
+        "neither is named, the model assumes the older one applies. "
+        "In Scotland either partner reaching that age suffices. In each "
+        "case neither partner may be "
         "on Income Support, income-based Jobseeker's Allowance or "
-        "income-related Employment and Support Allowance, or has an award of "
+        "income-related Employment and Support Allowance, or have an award of "
         "Universal Credit. A mixed-age couple on Universal Credit is therefore "
         "not a pensioner in England, Wales or Scotland. The model keeps one "
         "that has the award only while the minimum income floor is suspended "
@@ -59,12 +102,16 @@ class council_tax_reduction_pensioner(Variable):
         applicant_or_partner = person(
             "is_council_tax_reduction_applicant_or_partner", period
         )
-        # Either member of a couple can claim, so the older one can claim as a
-        # pensioner: "has attained the qualifying age for state pension credit"
-        # (SI 2012/2885 reg 3(1)(a)(i), WSI 2013/3029 reg 3(1)(a)(i),
-        # SSI 2012/319 reg 12(1)). The benefit conditions still apply.
+        # SI 2012/2885 and WSI 2013/3029 reg 3(1)(a)(i) test the applicant's
+        # age. Keep the older partner as the default if the choice is unclear.
         over_qualifying_age = person(
             "has_attained_state_pension_credit_qualifying_age", period
+        )
+        country = benunit.household("country", period)
+        younger_applies = (
+            (country == Country.ENGLAND) | (country == Country.WALES)
+        ) & younger_partner_applies(
+            benunit, period, applicant_or_partner, over_qualifying_age
         )
         attained_qualifying_age = benunit.any(
             applicant_or_partner & over_qualifying_age
@@ -107,7 +154,6 @@ class council_tax_reduction_pensioner(Variable):
             )
             & ~working_age_applicant
         )
-        country = benunit.household("country", period)
         # Commencement alone does not determine the scheme: SI 2025/39
         # reg 1(3) applies from the financial year beginning April 2025;
         # WSI 2026/13 reg 1(3) from April 2026. Model years represent those
@@ -118,8 +164,20 @@ class council_tax_reduction_pensioner(Variable):
         # Other awards with no working-age applicant retain the existing
         # approximation for a final UC assessment-period run-on or an award
         # made in error (SI 2012/2885 reg 3(2); SSI 2021/249 reg 3(2)).
+        # With student income a supplied payment is an award too, as in
+        # council_tax_reduction_universal_credit_award. Without it, a payment
+        # supplied for a family that the model finds no award for counts as
+        # it did before student income was modelled.
+        has_student_income = benunit.any(
+            applicant_or_partner
+            & person("is_uc_assessed_claimant", period)
+            & (person("uc_student_income", period) > 0)
+        )
         universal_credit_award = (
-            benunit("is_uc_entitled", period)
+            (
+                benunit("is_uc_entitled", period)
+                | (has_student_income & (benunit("universal_credit", period) > 0))
+            )
             & ~benunit(
                 "council_tax_reduction_uc_award_only_in_suspended_months", period
             )
@@ -130,5 +188,8 @@ class council_tax_reduction_pensioner(Variable):
             )
         )
         return (
-            attained_qualifying_age & ~income_related_benefit & ~universal_credit_award
+            attained_qualifying_age
+            & ~younger_applies
+            & ~income_related_benefit
+            & ~universal_credit_award
         )

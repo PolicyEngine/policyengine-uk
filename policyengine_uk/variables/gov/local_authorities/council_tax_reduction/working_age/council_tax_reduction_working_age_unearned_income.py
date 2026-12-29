@@ -55,12 +55,22 @@ class council_tax_reduction_working_age_unearned_income(Variable):
         "Sch 4 para 3, which disregards tax paid on income counted under "
         "reg 39. Qualifying workers without the extra earnings disregard get "
         "up to the same amount disregarded from Working Tax Credit in Wales "
-        "and, from April 2022, Scotland."
+        "and, from April 2022, Scotland. "
+        "Scotland uses UC student income while an award remains. From "
+        "April 2022, if student income alone ends the award, the weekly "
+        "disregard applies instead (SSI 2021/249 reg 62). Both routes can "
+        "include doctoral loans not named by regs 59 and 60. The model counts "
+        "no student income for other applicants without Universal Credit, in "
+        "Scotland or Wales, so their reduction can be too high. For a Welsh "
+        "applicant with Universal Credit it is in the Secretary of State's "
+        "income figure instead."
     )
     definition_period = YEAR
     unit = GBP
     reference = (
         "https://www.legislation.gov.uk/ssi/2021/249/regulation/57",
+        "https://www.legislation.gov.uk/ssi/2021/249/regulation/59",
+        "https://www.legislation.gov.uk/ssi/2021/249/regulation/62",
         "https://www.legislation.gov.uk/ssi/2021/249/regulation/63",
         "https://www.legislation.gov.uk/ssi/2023/302/regulation/16",
         "https://www.legislation.gov.uk/asp/2018/9/section/24",
@@ -220,7 +230,7 @@ class council_tax_reduction_working_age_unearned_income(Variable):
         # disregard, which a lawful award rules out (the allowance ends on
         # remarriage or a new civil or cohabiting partnership, and is not paid
         # while the recipient lives with someone as a couple: SSCBA 1992
-        # s.39A(4) to (5)). This route models no student income and, like
+        # s.39A(4) to (5)). This route models no student disregard and, like
         # housing_benefit_widowed_parents_allowance_income, counts no war
         # pension, so only synthetic couples reach a cap. WSI 2013/3029 reg
         # 34(5) makes only the para 20(a) and (b) amounts minima.
@@ -240,8 +250,36 @@ class council_tax_reduction_working_age_unearned_income(Variable):
             benunit.sum(allowance * members),
             benunit.sum(allowance_after_disregard * members),
         )
+        # The UC route retains student income when it ends the award.
+        # That routing decision is not an award for reg 62 step 4.
+        counted = person("uc_student_income", period)
+        scheme = parameters(
+            period
+        ).gov.local_authorities.scotland.council_tax_reduction.working_age
+        if scheme.in_effect:
+            ended = benunit("student_income_ends_uc_award", period)
+            if ended.any():
+                # The course-year inputs give gross amounts, before UC's
+                # monthly disregard and rounding. Approximate a full year
+                # without an award by 52 weeks for each student.
+                gross = max_(
+                    0, person("student_grant_counted_for_benefits", period)
+                ) + max_(0, person("student_loan_counted_for_benefits", period))
+                weekly_route = max_(
+                    0, gross - WEEKS_IN_YEAR * scheme.student_income_disregard
+                )
+                counted = where(
+                    benunit.project(ended) & (counted > 0), weekly_route, counted
+                )
+        student_income = where(
+            is_scotland_scheme(benunit.household("country", period))
+            & benunit("council_tax_reduction_working_age_has_universal_credit", period),
+            benunit.sum(counted * members),
+            0,
+        )
         return (
             income
+            + student_income
             + tax_credits
             + basic_income
             + maintenance

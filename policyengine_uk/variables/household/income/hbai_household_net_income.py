@@ -70,6 +70,9 @@ HBAI_HOUSEHOLD_NET_INCOME_ADDS = [
     "ni_pip_supplementary_payment",
     "winter_fuel_allowance",
     "pawhp",
+    # A social fund benefit, so it counts under DWP's general definition of
+    # income. The HBAI report doesn't name it among the payments DWP imputes.
+    "cold_weather_payment",
     # Reference for tax-free-childcare: https://assets.publishing.service.gov.uk/media/5e7b191886650c744175d08b/households-below-average-income-1994-1995-2018-2019.pdf
     "tax_free_childcare",
     "healthy_start_vouchers_in_income",
@@ -105,6 +108,9 @@ HBAI_HOUSEHOLD_NET_INCOME_ADDS = [
     # https://www.gov.uk/government/statistics/households-below-average-income-for-financial-years-ending-1995-to-2025/households-below-average-income-background-information-and-methodology-report-fye-2025#income-definition
     # https://questions-statements.parliament.uk/written-questions/detail/2025-06-30/63965
     "armed_forces_independence_payment",
+    # HBAI leaves capital gains out. Carried interest is trading income for
+    # tax from 2026-27, and the tax on it is deducted below, so count it.
+    "carried_interest_taxed_as_income",
     "northern_ireland_benefit_cap_payment",
 ]
 

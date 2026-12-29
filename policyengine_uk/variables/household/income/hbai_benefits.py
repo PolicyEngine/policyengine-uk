@@ -48,6 +48,7 @@ class hbai_benefits(Variable):
         "ni_pip_supplementary_payment",
         "winter_fuel_allowance",
         "pawhp",
+        "cold_weather_payment",
         "tax_free_childcare",
         "childcare_grant",
         "parents_learning_allowance",

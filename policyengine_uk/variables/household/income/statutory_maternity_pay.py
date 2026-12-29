@@ -10,7 +10,8 @@ class statutory_maternity_pay(Variable):
     documentation = (
         "In a household, enter the amount for each tax year it is paid in. "
         "Only in a dataset does an earlier amount carry forward. "
-        "In a dataset, enter zero to clear a carried Maternity Allowance. "
+        "In a dataset, enter zero in maternity_allowance_reported to clear a "
+        "carried Maternity Allowance. "
         "A positive allowance "
         "blocks calculation for the whole year. For separate periods enter both "
         "actual annual amounts. "

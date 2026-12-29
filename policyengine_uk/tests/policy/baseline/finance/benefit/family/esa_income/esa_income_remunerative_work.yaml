@@ -1415,3 +1415,58 @@
     legacy_benefits_closed: false
     esa_income: 5_000
     claimant_or_partner_esa_income: 5_000
+
+# A full-year category A director in 2023-24 pays 11.5% above £12,570 (National
+# Insurance Contributions (Reduction in Rates) Act 2023 Sch para 1), and reg
+# 96(3) takes off what they pay. 13,000 of pay less (13,000 - 12,570) x 20% = 86
+# of income tax and half of 8,360 of pension contributions, 4,180. The limit is
+# 16 x £10.42 = £166.72, rounded up to £167.
+
+- name: A director's own contributions take their pay over the higher limit
+  period: 2023
+  absolute_error_margin: 0.002
+  input:
+    people:
+      claimant:
+        age: 40
+        esa_income_reported: 5_000
+        hours_worked: 780
+        employment_income: 13_000
+        personal_pension_contributions: 8_360
+        is_full_year_category_a_director: true
+    benunits:
+      benunit:
+        members: [claimant]
+        would_claim_uc: false
+    households:
+      household:
+        members: [claimant]
+  output:
+    # (13,000 - 86 - 430 x 11.5% - 4,180) / 52, a penny over the limit.
+    esa_exempt_work_earnings: 167.0106
+    esa_income_claimant_remunerative_work: true
+    esa_income: 0
+
+- name: The same pay stays under the higher limit for an employee who is not a director
+  period: 2023
+  absolute_error_margin: 0.002
+  input:
+    people:
+      claimant:
+        age: 40
+        esa_income_reported: 5_000
+        hours_worked: 780
+        employment_income: 13_000
+        personal_pension_contributions: 8_360
+    benunits:
+      benunit:
+        members: [claimant]
+        would_claim_uc: false
+    households:
+      household:
+        members: [claimant]
+  output:
+    # (13,000 - 86 - 430.04 x 12% - 4,180) / 52.
+    esa_exempt_work_earnings: 166.9691
+    esa_income_claimant_remunerative_work: false
+    esa_income: 5_000
