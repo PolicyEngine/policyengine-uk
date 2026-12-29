@@ -34,7 +34,12 @@ Invariants, for any generated households or dates:
    on a grid of purchases equal the values `main` (2da212abc) gave, pinned in
    tests/fixtures/sdlt_ltt_main_grid_2018_2030.csv. For Welsh additional
    dwellings below the higher-rates minimum, expect the statutory nil main
-   rate instead of the historical grid's higher-rate amount.
+   rate instead of the historical grid's higher-rate amount. A lease's price
+   is the net present value of its rent, charged in full in the year it is
+   granted (Sch 5 paras 2 and 3). The non_residential_lease_above_5m rows are
+   worth £5,000,000 more than their price, so their pinned tax is what `main`
+   gave on the price plus the tax on the first £5,000,000: £48,500 of SDLT, or
+   LTT of £78,500 to model year 2020 and £77,750 from 2022.
 5. On any date from 1 January 2015, the raw dated parameters hold the
    statutory switches and tables: SDLT applies in Wales before 1 April 2018;
    HMRC charges a non-residential purchase on the whole price at Table B's
@@ -97,9 +102,9 @@ purchase_strategy = st.fixed_dictionaries(
         "additional_residential_property_purchased": st.integers(0, 3_000_000),
         "non_residential_property_purchased": st.integers(0, 3_000_000),
         "rent": st.integers(0, 2_000_000),
-        "cumulative_residential_rent": st.integers(0, 2_000_000),
+        "new_residential_lease_term": st.integers(0, 30),
         "non_residential_rent": st.integers(0, 8_000_000),
-        "cumulative_non_residential_rent": st.integers(0, 8_000_000),
+        "new_non_residential_lease_term": st.integers(0, 30),
     }
 )
 
@@ -133,9 +138,9 @@ def _calculate(simulation, variable, year):
             "additional_residential_property_purchased": 300_000,
             "non_residential_property_purchased": 1_000_000,
             "rent": 0,
-            "cumulative_residential_rent": 0,
+            "new_residential_lease_term": 0,
             "non_residential_rent": 0,
-            "cumulative_non_residential_rent": 0,
+            "new_non_residential_lease_term": 0,
         }
     ]
 )
@@ -262,18 +267,18 @@ GRID_INPUTS = {
     "first": ("main_residential_property_purchased",),
     "additional": ("additional_residential_property_purchased",),
     "non_residential": ("non_residential_property_purchased",),
-    "residential_lease": ("rent",),
-    "non_residential_lease": ("non_residential_rent",),
-    "non_residential_lease_above_5m": ("non_residential_rent",),
+    "residential_lease": ("new_residential_lease_rent_net_present_value",),
+    "non_residential_lease": ("new_non_residential_lease_rent_net_present_value",),
+    "non_residential_lease_above_5m": (
+        "new_non_residential_lease_rent_net_present_value",
+    ),
 }
 ZERO_INPUTS = (
     "main_residential_property_purchased",
     "additional_residential_property_purchased",
     "non_residential_property_purchased",
-    "rent",
-    "cumulative_residential_rent",
-    "non_residential_rent",
-    "cumulative_non_residential_rent",
+    "new_residential_lease_rent_net_present_value",
+    "new_non_residential_lease_rent_net_present_value",
 )
 
 
@@ -284,7 +289,7 @@ def _grid_household(row):
     for variable in GRID_INPUTS[row.kind]:
         household[variable] = row.price
     if row.kind == "non_residential_lease_above_5m":
-        household["cumulative_non_residential_rent"] = 5_000_000
+        household["new_non_residential_lease_rent_net_present_value"] += 5_000_000
     return household
 
 

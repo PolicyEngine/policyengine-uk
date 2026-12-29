@@ -95,7 +95,8 @@ def _span(periods) -> str:
 
 def _later_inputs_for_export(simulation, year) -> list:
     """The inputs supplied since the simulation was built that a dataset for
-    ``year`` can hold, in the tax-benefit system's order.
+    ``year`` can hold, in the tax-benefit system's order, with any of
+    ``EXPORTED_MODEL_VALUES`` stored since.
 
     ``simulation.input_variables`` names the inputs of the build only. The
     State Pension split is left to ``_split_for_export``. Warns of the inputs
@@ -376,7 +377,8 @@ class UKSingleYearDataset:
         supplied since for ``fiscal_year`` itself (with ``set_input``, or by
         adopting another simulation's populations). An input deleted again, one
         for a variable a reform neutralized, and a value the model stored itself
-        (``set_model_value``) add no column. Nor does an input supplied since
+        (``set_model_value``) add no column, except the new claimants it draws
+        (``EXPORTED_MODEL_VALUES``). Nor does an input supplied since
         only for an earlier year, or by month: an ``InputLeftOutWarning`` names
         each, as it can change the results after a reload.
 

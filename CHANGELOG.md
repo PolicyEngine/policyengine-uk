@@ -1,3 +1,59 @@
+## [3.31.0] - 2026-12-29
+
+### Added
+
+- Cold Weather Payment in England, Wales and Northern Ireland is now modelled, at £25 for each cold period with regional counts of past winters, and it counts in household income.
+- Count student loans and grants, entered through new inputs that are nil by default, as income for Universal Credit in the assessment periods in which the student has them, and use the model’s Universal Credit income calculation as an approximation for Council Tax Reduction in Scotland, Wales, Kingston upon Thames, Merton, Newham and Westminster.
+
+### Fixed
+
+- Council Tax Reduction follows a new claimant status of Universal Credit's health element entered after a simulation is built, also where a reform changes the share of new claimants. Before, it kept the status the model had drawn, while Universal Credit followed the one entered.
+- Stop a young person's terminal date or extension period, entered for the year they left education, from paying Child Benefit in later years.
+- Stop travel costs entered for one year from being repaid by the Travel Grant in every later year.
+- Charged Stamp Duty Land Tax, Land and Buildings Transaction Tax and Land Transaction Tax on lease rent once, in the year a lease is granted, on the net present value of the rent over its term: enter the term in `new_residential_lease_term` or `new_non_residential_lease_term`, which replace `cumulative_residential_rent` and `cumulative_non_residential_rent`, or a known value in the matching input that ends in `_reported`.
+- Council Tax Reduction now charges a commercial lodger’s or boarder’s deduction to the joint owners they live with and do not pay. If a non-dependant lives only with an occupier who cannot claim or is not liable for the council tax, such as a student or a tenant under 18, no other occupier bears the deduction.
+- You can now set `council_tax_liable_only_as_spouse` when a person is liable for council tax solely through marriage or civil partnership, and property interests entered for a couple show it too. They still share the bill. Schemes that exclude this kind of liability leave them out when dividing a non-dependant deduction.
+- Council Tax Reduction now counts a school leaver as a non-dependant of the other families who share the council tax, and never of their own family, where the applicant’s scheme allows it. A commercial lodger can count for another tenant even if the lodger claims benefits in the household head’s benefit unit.
+  Oxford’s working-age scheme now counts a jointly liable couple once only in their own claim when dividing a non-dependant deduction. Other applicants count both partners separately whether or not the couple applies.
+- In Northern Ireland, Universal Credit now counts everyone on the claim when it splits the rent of a shared social tenancy unless the combined claims would exceed the bill, in which case it splits the rent between liable tenants.
+- Test a two-year-old's place on earned income in the latest one, two or three Universal Credit assessment periods, where those amounts are supplied.
+
+
+## [3.30.0] - 2026-12-29
+
+### Added
+
+- Add Guardian's Allowance cash from supplied entitlement and payable weeks, count it in household income, HBAI income, government spending and the income tests that do not disregard it, and exempt its legal holders from the benefit cap.
+- Add inputs for the part of a year that the benefit cap's grace period covers after work ends, for Universal Credit and Housing Benefit.
+- Add who can defer the High Value Council Tax Surcharge and how much they defer, with an off-by-default option to take deferred amounts out of tax in the year.
+- Scottish households in council tax bands E to H now get the larger of ordinary Council Tax Reduction and Scotland's separate reduction for those bands, from 2017-18.
+
+### Changed
+
+- Work out income tax without earnings, or without the income a means test leaves out, once for each set of replaced inputs, and share it between Pension Credit, the legacy benefits and Council Tax Reduction, so that a run takes less time with the same results.
+- Register Guardian's Allowance in household benefit totals and both benefit-uprating groups.
+
+### Fixed
+
+- Folder labels in the parameter tree keep the capitals of abbreviations and proper names, such as "HM Treasury" and "Scottish Government", and start with a capital.
+- When both partners report a qualifying benefit and both or neither reached 80 by the end of the qualifying week, winter payments prefer the elder, then the head. Marriage Allowance uses headship after saving, income and age tie. Childcare Grant still pays one eligible parent. For equally old eligible parents, the stated family head, then the household head, breaks ties when assessments match or both are missing. Entry order still decides when assessments differ or only one is supplied.
+- Parents' Learning Allowance and Adult Dependants' Grant now fall by 50p for each pound of the partner's, adult dependants' and children's income above the threshold, are still paid at exactly the income limit, and are reduced by the student's contribution where household income passes £39,796. The student's own pay no longer counts.
+- Universal Credit now counts each shared non-dependant in one renter's claim for housing costs, bedrooms, overnight care and the shared accommodation rate.
+- Working-age Council Tax Reduction in Merton, Newham and Kingston upon Thames now takes childcare charges off earnings, with council_tax_reduction_eligible_childcare_expenses for eligible spending on each child, and Merton and Newham keep the family premium on protected claims. In Newham, set council_tax_reduction_claim_before_april_2017 for continuous claims predating 6 April 2017 to apply the later birth threshold. Families with a trading loss keep their previous assessment.
+- Carer’s Allowance now spreads net trading profit over the days in the tax year when testing weekly earnings, after deducting eligible care charges from pay first and then profit, and uses entered or reformed Class 1 contributions when calculating net pay.
+- Council Tax Reduction now treats national awards below half a penny a year as nil, except where a reported claim shares the bill.
+- Store ONS calendar-year CPI and RPI growth for 2009 to 2021 and start private pension growth in 2015, correcting historical real incomes before housing costs and amounts carried forward from earlier years.
+- Stop taking voluntary Class 3 National Insurance contributions off income in the means tests for Pension Credit, Housing Benefit and Income Support and in the general Council Tax Reduction deduction.
+  Preserve reported family financial capital when this ends Pension Credit and triggers separate Housing Benefit and Council Tax Reduction assessments.
+- Scotland’s Winter Heating Payment now checks the support component of the person receiving income-related Employment and Support Allowance when benefits are simulated.
+- Employees in contracted-out salary-related pension schemes, and their employers, can now have the lower National Insurance rates of 2015-16.
+- The High Income Child Benefit Charge now falls on the parent who claims Child Benefit or their partner, and the income of a child under 20 no longer triggers it or the payment opt-out. The household income reform uses the same members for the charge and for the opt-out.
+- Severe Disablement Allowance is now reduced by State Pension, the other contributory benefits and, outside Northern Ireland, a war widow's or widower's pension. Enter `sda_overlapping_benefit_weeks` where those were paid for part of the year.
+- Allow UK critical workers with adjusted net income over £100,000 and up to £150,000 in 2020-21 to receive Tax-Free Childcare if they would have had at most £100,000 without extra coronavirus work. In England, allow 30 hours if that work accounted for more than half the excess.
+- The reform setting for a higher personal allowance for pensioners now changes their income tax.
+- Charged Gift Aid donors the tax treated as deducted from donations that their own income tax and capital gains tax do not cover. Included the charge in Marriage Allowance and property allowance decisions and counted the 2015-16 credits on taxable UK dividends. Deducted the tax that a withdrawn allowance brings back on counted income in the legacy means tests and pension-age council tax reduction, and on trading profits in Universal Credit.
+
+
 ## [3.29.3] - 2026-12-28
 
 ### Fixed

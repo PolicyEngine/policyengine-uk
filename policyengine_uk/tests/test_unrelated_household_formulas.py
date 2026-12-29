@@ -520,3 +520,35 @@ def test_neighbours_income_subtotal_leaves_loan_interest_alone():
     assert alone[1] < alone[0]
     assert rates(borrower, neighbour) == alone
     assert rates(neighbour, borrower) == alone[::-1]
+
+
+@pytest.mark.parametrize("first", [True, False])
+@pytest.mark.parametrize("entered", ["total_income", "taxable_dividend_income"])
+@pytest.mark.parametrize("dividend, within", [(97.69, True), (97.70, False)])
+def test_neighbours_total_leaves_a_penny_limit_alone(first, entered, dividend, within):
+    """£33,756.94 + £112.19 + £1,015.42 + £17.76 + £97.69 is £35,000.00, the
+    surcharge deferral's income limit. Stored in 32 bits it is £35,000.0078."""
+    home = {
+        "region": "LONDON",
+        "tenure_type": "OWNED_OUTRIGHT",
+        "main_residence_value": 2_300_000,
+        "savings": 100_000,
+    }
+    at_the_limit = (
+        [
+            adult(
+                employment_income=33_756.94,
+                private_pension_income=112.19,
+                property_income=1_015.42,
+                savings_interest_income=17.76,
+                dividend_income=dividend,
+            )
+        ],
+        home,
+    )
+    neighbour = ([adult(employment_income=30_000, **{entered: 20_000})], home)
+    homes = [at_the_limit, neighbour] if first else [neighbour, at_the_limit]
+    eligible = simulate(2028, *homes).calculate(
+        "high_value_council_tax_surcharge_deferral_eligible", 2028
+    )
+    assert eligible[0 if first else 1] == within
