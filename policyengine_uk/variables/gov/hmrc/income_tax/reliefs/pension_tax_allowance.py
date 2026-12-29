@@ -1,6 +1,7 @@
 from policyengine_uk.model_api import *
 from policyengine_uk.utils.dates import MONTHS_FROM_TAX_YEAR_START_TO_MID_YEAR
 from policyengine_uk.utils.income_tax import (
+    cps_debit_for_comparison,
     personal_allowance_amount,
     supplied_tax_input,
     statutory_marriage_allowance_value,
@@ -65,6 +66,10 @@ class pension_tax_allowance(Variable):
                 held = supplied + statutory_marriage_allowance_value(
                     person, "marriage_allowance_relinquished", period
                 )
+                # The tax gives the gift back to a couple with a full transfer.
+                restored = cps_debit_for_comparison(person, period)
+                if restored is not None:
+                    held = held + restored
                 personal_allowance = min_(personal_allowance, max_(ordinary, held))
         # The explainer rounds 20% of £466.40 (£93.28) up to £94, and tapers
         # from £94: Jonathan, £150 above the threshold, gets £94 - £50 = £44.
