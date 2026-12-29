@@ -295,10 +295,10 @@
     council_tax_reduction_carer_premium: 48.15 * 52
     council_tax_reduction_working_age_carers: 1
 
-- name: Scottish partners caring for the same person get one premium, whichever holds the carer element
+- name: Scottish partners caring for the same person get one premium, with the benefit and the carer element for the same partner
   # Both care 35 hours. The younger receives Carer Support Payment and the
-  # joint award includes the carer element for the elder (UC Regs 2013 reg
-  # 29(3)). Councils include one premium under para 5(3) and (4), in respect
+  # joint award includes the carer element for them too, as only one partner
+  # may have either for one person (SSCBA 1992 s.70(7ZC)). Councils include one premium under para 5(3) and (4), in respect
   # of the one whose award includes the carer element: 48.15 x 52 =
   # 2,503.80.
   period: 2026
@@ -324,7 +324,7 @@
   output:
     partners_care_for_same_severely_disabled_person: true
     receives_carer_benefit: [false, true]
-    receives_uc_carer_element: [true, false]
+    receives_uc_carer_element: [false, true]
     council_tax_reduction_carer_premium: 48.15 * 52
     council_tax_reduction_working_age_carers: 1
 

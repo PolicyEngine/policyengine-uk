@@ -419,7 +419,9 @@
     receives_uc_carer_element: [false, true]
     uc_carer_element: 2_512.08
 
-- name: Joint carers who both have LCWRA - the LCWRA element is the elder's, the carer element the younger's
+- name: Joint carers who both have LCWRA - the carer element is the elder's, who has Carer's Allowance, the LCWRA element the younger's
+  # Both care for one person and the model gives the elder the allowance. Only
+  # they can then have the carer element (SSCBA 1992 s.70(7ZA) and (7A)).
   period: 2026
   absolute_error_margin: 0.01
   input:
@@ -436,8 +438,8 @@
       benunit:
         members: [claimant, partner]
   output:
-    uc_carer_element_included_for_claimant: [false, true]
-    receives_uc_carer_element: [false, true]
+    uc_carer_element_included_for_claimant: [true, false]
+    receives_uc_carer_element: [true, false]
     uc_carer_element: 2_512.08
 
 - name: A carer with LCWRA whose partner has LCWRA but does not care - the LCWRA element is the partner's
