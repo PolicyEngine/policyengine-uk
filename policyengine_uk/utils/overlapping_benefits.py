@@ -52,23 +52,45 @@ def war_widows_pension_in(person, period, overlapping, benefits):
     return min_(pension, overlapping), share
 
 
+def carer_award_duration(award, rate, award_year, tapered):
+    """The share of the year a carer award covers. Zero means unknown.
+
+    A projected rate isn't rounded as the published one is, so weeks at up to
+    5p from it count. No award covers more than a year. A tapered award can be
+    a full year at less than the rate, so only a full year is inferred."""
+    weeks = np.rint(award / np.where(rate > 0, rate, 1))
+    weekly = award / np.where(weeks > 0, weeks, 1)
+    near = np.where(
+        (weeks > 0) & (weeks <= WEEKS_IN_YEAR) & (np.abs(weekly - rate) < 0.05),
+        weeks / WEEKS_IN_YEAR,
+        0,
+    )
+    near = np.where((rate > 0) & (award >= rate * WEEKS_IN_YEAR), 1, near)
+    if tapered:
+        near = np.where(near == 1, 1, 0)
+    return np.where(award_year > 0, award_year, near)
+
+
 def carer_maternity_overlap(
-    person, period, award, overlapping, pension, share, award_year, share_paid, annual
+    person, period, award, overlapping, pension, share, duration, share_paid, annual
 ):
-    """Apply regs 4 and 12 over the intersecting spells, shortest first."""
+    """Apply regs 4 and 12 over the intersecting spells, shortest first.
+
+    Amounts are totals over the weeks of the award (``duration``). Where those
+    are unknown, the ``annual`` comparison stays."""
     weeks = person("maternity_allowance_weeks", period)
     maternity = min_(
         max_(0, person("maternity_allowance", period)), overlapping - pension
     )
-    partial = (weeks > 0) & (weeks < WEEKS_IN_YEAR) & (maternity > 0)
+    partial = (weeks > 0) & (weeks < WEEKS_IN_YEAR) & (maternity > 0) & (duration > 0)
     if not partial.any():
         return annual
-    duration = where(award_year > 0, award_year, 1)
+    duration = where(duration > 0, duration, 1)
     fraction = where(partial, weeks / WEEKS_IN_YEAR, 1)
     base = award - share_paid * (overlapping - pension - maternity)
-    pension_share = where((award_year == 1) | (share == 1), share, 0)
-    pension_rate = award_year * pension / where(pension_share > 0, pension_share, 1)
-    maternity_rate = maternity / fraction
+    pension_share = where((duration == 1) | (share == 1), share, 0)
+    pension_rate = duration * pension / where(pension_share > 0, pension_share, 1)
+    maternity_rate = duration * maternity / fraction
     fraction = min_(1, fraction / duration)
     both = min_(pension_share, fraction)
     left = (

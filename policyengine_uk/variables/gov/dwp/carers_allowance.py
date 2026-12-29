@@ -1,6 +1,7 @@
 from policyengine_uk.model_api import *
 from policyengine_uk.utils.overlapping_benefits import (
     award_after_overlap,
+    carer_award_duration,
     carer_maternity_overlap,
     award_share,
     in_northern_ireland,
@@ -127,7 +128,9 @@ class carers_allowance(Variable):
                 overlapping,
                 pension,
                 share,
-                award_year,
+                carer_award_duration(
+                    pre_overlap, ca.rate, award_year, ca.earnings_taper.applies
+                ),
                 share_paid,
                 paid,
             )
