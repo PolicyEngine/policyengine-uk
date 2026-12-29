@@ -133,12 +133,13 @@ def record_split_omissions(person, situation, builder, *, extra_names=()):
         builder,
         (FLAT_SHARE, ADDON_WEEKLY_BASE, SEPTEMBER_STATUS, *week_inputs, *extra_names),
     )
-    if "benunit_rent" in builder.input_buffer:
+    family_inputs = ("benunit_rent", "is_couple", "relation_type")
+    if any(name in builder.input_buffer for name in family_inputs):
         _record_omissions(
             person.simulation.populations["benunit"],
             situation.get("benunits", {}),
             builder,
-            ("benunit_rent",),
+            family_inputs,
         )
 
 
@@ -442,25 +443,34 @@ def _uprating(parameters, period, data_year):
 
 
 def increase_in_payment(person, period, parameters):
-    """Price a carried increase from its entry year, after capping it there.
+    """Price each person's latest increase from its entry year, after capping it
+    there. Negative where the person has none.
 
-    The input itself carries the amount originally entered. A stored value
-    (including a projected column) is already in the prices of its year.
-    The September CPI index starts in 2010.
+    A year's input holds the negative default for those who left it out, so an
+    entry for one person doesn't end what another entered for an earlier year.
+    A stored value (including a projected column) is already in the prices of
+    its year. The September CPI index starts in 2010.
     """
     name = "state_pension_increase_in_payment"
-    amount = person(name, period)
-    if not np.any(amount > 0):
-        return amount
+    latest = person(name, period)
+    if np.all(latest < 0):
+        return latest
+    increase = np.full_like(latest, -1)
     origin = period
-    while origin.start.year > 2010 and not stored_as_input(person, name, origin):
+    while True:
+        first = origin.start.year <= 2010
+        if first or stored_as_input(person, name, origin):
+            entry = person(name, origin)
+            new = (increase < 0) & (entry >= 0)
+            if origin != period and new.any():
+                report = person("state_pension_reported", origin)
+                entry = np.minimum(entry, np.maximum(report, 0)) * _uprating(
+                    parameters, period, origin.start.year
+                )
+            increase = np.where(new, entry, increase)
+        if first or np.all(increase >= 0):
+            return increase
         origin = origin.last_year
-    if origin == period:
-        return amount
-    report = person("state_pension_reported", origin)
-    return np.minimum(amount, np.maximum(report, 0)) * _uprating(
-        parameters, period, origin.start.year
-    )
 
 
 def _cap_component(person, period, parameters, report, component):
