@@ -9,7 +9,8 @@ except in the formulas that read beyond their own households
 The branch starts from every value the simulation holds for those
 households, inputs and calculated values alike, so what the simulation has
 already worked out is not worked out again, and a value calculated in the
-subset is the one the whole simulation would calculate.
+subset is the one the whole simulation would calculate. It takes each when it
+first reads it (_TakenWhenRead).
 
 A branch can also hold its households several times over, one copy after
 another (``copies``), so that several cases, each set on a copy of its own,
@@ -93,6 +94,40 @@ WHOLE_POPULATION = "_household_subset_of"
 # The attribute of a simulation holding the branches its formulas share (see
 # utils.shared_calculations).
 SHARED_CALCULATIONS = "_shared_calculations"
+
+
+class _TakenWhenRead(np.ndarray):
+    """The whole simulation's values of a variable, in a branch holding some of
+    its entities, which has not read them yet.
+
+    policyengine-core shares a new branch's values with its parent, and copies
+    each when the branch first reads it (Simulation.get_branch), by calling the
+    stored array's ``copy``. Here that takes the values of the branch's
+    entities. A comparison reads few of the values its branch holds, so taking
+    them all at the start would need more memory than the comparison itself.
+    """
+
+    # The whole simulation's array, the positions to take from it and how many
+    # copies they name.
+    taking = None
+
+    @classmethod
+    def of(cls, values, kept, copies):
+        if isinstance(values, cls):
+            # A subset of a subset takes its values from the whole simulation.
+            values, earlier, _ = values.taking
+            kept, copies = earlier[kept], 1
+        waiting = values.view(cls)
+        waiting.taking = (values, kept, copies)
+        return waiting
+
+    def __array_finalize__(self, source):
+        # A branch of the branch gets a view, which stands for the same values.
+        self.taking = getattr(source, "taking", None)
+
+    def copy(self, order="C"):
+        whole, kept, copies = self.taking
+        return _for_each_copy(whole, kept, copies)
 
 
 class HouseholdSubset:
@@ -249,12 +284,17 @@ def _with_baselines(simulation) -> list:
     return found
 
 
+def _length(values) -> int:
+    """How many entities an array a simulation stores is for."""
+    return len(values.taking[1] if isinstance(values, _TakenWhenRead) else values)
+
+
 def _can_restrict(simulation) -> bool:
     """Whether a branch of ``simulation`` can hold some of its entities."""
     return all(
         holder._disk_storage is None
         and all(
-            np.ndim(values) == 1 and len(values) == population.count
+            np.ndim(values) == 1 and _length(values) == population.count
             for values in holder._memory_storage._arrays.values()
         )
         for population in simulation.populations.values()
@@ -309,7 +349,13 @@ def _restrict(branch, positions, copies) -> None:
         for holder in population._holders.values():
             storage = holder._memory_storage
             for storage_key, values in list(storage._arrays.items()):
-                storage._arrays[storage_key] = _for_each_copy(values, kept, copies)
+                # Core copies an array at its first read only where the branch
+                # shares it with its parent, so take any other's values now.
+                storage._arrays[storage_key] = (
+                    _TakenWhenRead.of(values, kept, copies)
+                    if storage_key in storage._shared
+                    else _for_each_copy(values, kept, copies)
+                )
             omissions = getattr(holder, "_split_omissions", None)
             if omissions:
                 holder._split_omissions = {
@@ -321,9 +367,6 @@ def _restrict(branch, positions, copies) -> None:
                 holder._september_inputs = {
                     slot: values[kept] for slot, values in september.items()
                 }
-            # The branch's arrays are its own copies now, not views of its
-            # parent's (see InMemoryStorage.clone).
-            storage.__dict__.pop("_shared", None)
         if key != "person":
             size = len(kept) // copies
             new_position = np.full(population.count, -1)

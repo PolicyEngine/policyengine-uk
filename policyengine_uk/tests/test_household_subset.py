@@ -27,6 +27,8 @@ through the formulas that read beyond their own households
 5. A subset can hold its households several times over (``copies``). Each
    copy gives the values its own inputs give a whole simulation, whatever the
    other copies hold.
+6. A subset takes its households' share of a value when the value is first
+   read. Until then it holds the whole simulation's array and no copy of it.
 
 test_household_subset_current_law.py tests how a subset reads current law.
 """
@@ -468,6 +470,81 @@ def test_a_subset_holds_every_value_its_people_have(copies):
             assert getattr(actual, "possible_values", None) is getattr(
                 values, "possible_values", None
             ), name
+
+
+def stored_array(simulation, name):
+    """The array ``simulation`` stores for a variable in 2026, as it stands."""
+    storage = simulation.get_holder(name)._memory_storage
+    (values,) = [
+        array for key, array in storage._arrays.items() if key.endswith(":2026")
+    ]
+    return values
+
+
+@pytest.mark.parametrize("copies", [1, 3])
+def test_a_subset_copies_a_value_only_when_it_is_read(copies):
+    reform = {"gov.hmrc.income_tax.rates.uk[0].rate": {"2026": 0.21}}
+    simulation = Simulation(
+        situation=situation([NO_CHOICE, COUPLE, EMPLOYED], 2026), reform=reform
+    )
+    for whole in (simulation, simulation.baseline):
+        whole.calculate("income_tax", 2026)
+    kept = np.array([False, True, True, False])
+    with household_subset(simulation, "test", kept, copies=copies) as subset:
+        for whole, branch in (
+            (simulation, subset.simulation),
+            (simulation.baseline, subset.simulation.baseline),
+        ):
+            held = stored_array(whole, "income_tax")
+            assert np.shares_memory(stored_array(branch, "income_tax"), held)
+            read = branch.get_array("income_tax", 2026)
+            assert same_bits(read, held[[1, 2] * copies])
+            assert stored_array(branch, "income_tax") is read
+            # What the branch reads is its own, to write into.
+            before = held.copy()
+            read[:] = -1
+            assert same_bits(stored_array(whole, "income_tax"), before)
+
+
+@pytest.mark.parametrize("read_first", [False, True], ids=["unread", "read"])
+def test_a_branch_or_subset_of_a_subset_holds_its_peoples_values(read_first):
+    simulation = Simulation(
+        situation=situation([NO_CHOICE, COUPLE, EMPLOYED, COUPLE], 2026)
+    )
+    tax = simulation.calculate("income_tax", 2026)
+    assert len(set(tax.tolist())) > 2
+    kept = np.array([False, True, True, True, False, False])
+    with household_subset(simulation, "outer", kept, copies=3) as outer:
+        if read_first:
+            outer.simulation.get_array("income_tax", 2026)
+        branch = outer.simulation.get_branch("branch")
+        assert same_bits(branch.get_array("income_tax", 2026), tax[[1, 2, 3] * 3])
+        # The couple of the second copy.
+        couple = np.isin(np.arange(9), [3, 4])
+        with household_subset(outer.simulation, "inner", couple, copies=2) as inner:
+            assert inner.person.tolist() == [3, 4, 3, 4]
+            values = inner.simulation.get_array("income_tax", 2026)
+            assert same_bits(values, tax[[1, 2, 1, 2]])
+
+
+def test_core_copies_a_value_shared_with_a_branch_by_its_copy_method():
+    # A subset relies on it (household_subset._TakenWhenRead): what core stores
+    # for a branch at the first read is what the shared array's copy() returns.
+    class Recorded(np.ndarray):
+        def copy(self, order="C"):
+            return np.array([7.0, 8.0])
+
+    simulation = Simulation(situation=situation([COUPLE], 2026))
+    shared = np.array([1.0, 2.0]).view(Recorded)
+    simulation.set_input("gift_aid", 2026, np.array([1.0, 2.0]))
+    storage = simulation.get_holder("gift_aid")._memory_storage
+    (key,) = [key for key in storage._arrays if key.endswith(":2026")]
+    storage._arrays[key] = shared
+    branch = simulation.get_branch("branch")
+    # And of a branch's branch, which gets a view of the view.
+    for reader in (branch.get_branch("another"), branch):
+        assert reader.get_array("gift_aid", 2026).tolist() == [7.0, 8.0]
+    assert storage._arrays[key] is shared
 
 
 @pytest.mark.parametrize("left_out", [[NO_CHOICE], []], ids=["some", "every"])
