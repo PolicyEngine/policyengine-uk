@@ -371,6 +371,9 @@ def changed_by_order(seed, count, year, equal_ages, skip):
         if name in IDENTIFIERS | TOO_SLOW | skip:
             continue
         entity = variable.entity.key
+        if entity not in places:
+            # Firms belong to no household, and these situations have none.
+            continue
         period = f"{year}-06" if variable.definition_period == "month" else str(year)
         before = np.asarray(listed.calculate(name, period))
         after = np.asarray(relisted.calculate(name, period))[places[entity]]

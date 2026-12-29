@@ -131,6 +131,42 @@ carries:
     - employment_status
     - equitable_life_payment_capital
     - esa_income_appointee_saving
+    - firm_aia_share
+    - firm_applies_partial_exemption_de_minimis
+    - firm_apprenticeship_levy_allowance_share
+    - firm_bank_surcharge_allowance_share
+    - firm_claims_employment_allowance
+    - firm_deductions_allowance_share
+    - firm_flat_rate_scheme_continuing_member
+    - firm_in_england
+    - firm_in_freeport
+    - firm_is_bank
+    - firm_is_charity
+    - firm_is_industrial_property
+    - firm_is_limited_cost_trader
+    - firm_is_live_music_venue
+    - firm_is_pub_or_live_music_venue
+    - firm_is_public_body
+    - firm_is_rhl_property
+    - firm_is_single_director_company
+    - firm_is_sme
+    - firm_is_wales_higher_multiplier_excluded
+    - firm_is_wales_retail_property
+    - firm_legal_form
+    - firm_n_associated_companies
+    - firm_n_properties
+    - firm_northern_ireland_district
+    - firm_property_occupied
+    - firm_rateable_value
+    - firm_rd_in_ring_fence_trade
+    - firm_rdec_paye_nic_cap_supplied
+    - firm_region
+    - firm_retail_hospitality_leisure_cap_share
+    - firm_rpdt_allowance_share
+    - firm_sic_section
+    - firm_small_profits_rate_excluded
+    - firm_uses_flat_rate_scheme
+    - firm_vat_voluntarily_registered
     - foster_child_work_agreed_for_free_hours
     - foster_parent_work_agreed_for_free_hours
     - full_rate_vat_expenditure_rate
@@ -360,6 +396,66 @@ carries:
     - esa_income_reported
     - external_child_payments
     - financial_spread_betting_net_losses
+    - firm_capex_main_pool_new
+    - firm_capex_main_pool_new_for_leasing
+    - firm_capex_main_pool_used
+    - firm_capex_special_rate_new
+    - firm_capex_special_rate_used
+    - firm_capex_structures
+    - firm_class_1a_benefits
+    - firm_connected_companies_rd_expenditure
+    - firm_connected_companies_total_relevant_expenditure
+    - firm_employees
+    - firm_employees_above_auto_enrolment_upper_limit
+    - firm_employees_below_auto_enrolment_earnings_trigger
+    - firm_employees_below_secondary_threshold
+    - firm_epl_profits
+    - firm_exempt_distributions
+    - firm_exempt_supplies
+    - firm_group_digital_services_revenues
+    - firm_group_relief_claimed
+    - firm_group_relief_for_carried_forward_losses_claimed
+    - firm_group_uk_digital_services_revenues
+    - firm_input_costs
+    - firm_input_vat
+    - firm_input_vat_attributable_to_exempt_supplies
+    - firm_input_vat_attributable_to_taxable_supplies
+    - firm_low_paid_18_to_20_hours
+    - firm_low_paid_18_to_20_paybill
+    - firm_low_paid_apprentice_hours
+    - firm_low_paid_apprentice_paybill
+    - firm_low_paid_hours
+    - firm_low_paid_paybill
+    - firm_low_paid_under_18_hours
+    - firm_low_paid_under_18_paybill
+    - firm_main_rate_first_year_allowance_share_from_1_january
+    - firm_non_banking_group_relief_claimed
+    - firm_non_trading_profits
+    - firm_off_payroll_deemed_payments
+    - firm_off_payroll_deemed_workers
+    - firm_paybill
+    - firm_paybill_above_auto_enrolment_upper_limit
+    - firm_paybill_below_auto_enrolment_earnings_trigger
+    - firm_paybill_below_secondary_threshold
+    - firm_plastic_packaging_tonnes_chargeable
+    - firm_psa_chargeable_earnings
+    - firm_psa_income_tax
+    - firm_qualifying_rd_expenditure
+    - firm_rd_staff_paye_nic
+    - firm_reduced_rated_supplies
+    - firm_relevant_ip_profits
+    - firm_relevant_paye_nic_liabilities
+    - firm_rpd_profits
+    - firm_sdil_litres_higher_rate
+    - firm_sdil_litres_lower_rate
+    - firm_standard_rated_supplies
+    - firm_taxable_trading_profit
+    - firm_total_relevant_expenditure
+    - firm_trading_loss_surrendered
+    - firm_turnover
+    - firm_uk_digital_services_revenues
+    - firm_zero_rated_class_1_earnings
+    - firm_zero_rated_supplies
     - food_and_non_alcoholic_beverages_consumption
     - free_school_fruit_veg
     - free_school_meals
@@ -481,6 +577,8 @@ carries:
     - benunit_id
     - cps_baseline_marriage_allowance_debit
     - families
+    - firm_id
+    - firm_weight
     - household_id
     - household_weight
     - households
@@ -506,6 +604,7 @@ carries:
     - uk_total_communication_consumption
     - uk_total_corporate_wealth
     - uk_total_education_consumption
+    - uk_total_employment_income
     - uk_total_food_and_non_alcoholic_beverages_consumption
     - uk_total_health_consumption
     - uk_total_household_furnishings_consumption
@@ -519,6 +618,7 @@ carries:
   own_year_check:
     - claims_blind_persons_allowance
     - claims_married_couples_allowance
+    - firm_aia_transition_restricted_share
     - married_couples_allowance_goes_to_husband
     - pension_input_share_before_9_july_2015
     - tax_credit_covid_support_payment_extension_eligible
@@ -527,6 +627,7 @@ carries:
   # Describes a purchase, withdrawal or birth, and does nothing in a year without one.
   # Enter it again with a new event.
   needs_its_event:
+    - firm_sba_first_year_use_share
     - lifetime_isa_first_time_buyer
     - lifetime_isa_terminally_ill
     - main_residential_property_purchased_is_first_home
@@ -554,6 +655,15 @@ known_faults:
     - early_years_school_start_deferred
     - ema_payable_weeks
     - ema_qualifying_bonus_count
+    - firm_disposal_proceeds_full_expensing
+    - firm_disposal_proceeds_main_pool
+    - firm_losses_brought_forward
+    - firm_main_pool_brought_forward
+    - firm_months_empty
+    - firm_sba_qualifying_cost_brought_forward
+    - firm_special_rate_pool_brought_forward
+    - firm_termination_award_recipients
+    - firm_termination_awards
     - is_about_to_start_paid_work
     - is_approved_foster_parent_without_placement
     - is_away_on_armed_forces_operations
