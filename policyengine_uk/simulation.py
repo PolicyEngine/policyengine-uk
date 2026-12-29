@@ -166,9 +166,7 @@ from policyengine_uk.reforms.reforms import (
     HELPER_VARIABLES,
     as_it_was,
     definition_state,
-    hide_replaced_sums,
     on_new_definition,
-    show_replaced_sums,
     switched_on_reforms,
     updates,
     use_restated_sums,
@@ -771,10 +769,7 @@ class Simulation(CoreSimulation):
             yield
             return
         if self._variables_before_modifier is not None:
-            # Core calls apply_reform again for each entry of a tuple. A
-            # calculation since the last one has hidden the sums again.
-            if not self._installs_each_reform:
-                show_replaced_sums(self.tax_benefit_system)
+            # Core calls apply_reform again for each entry of a tuple.
             yield
             if self._installs_each_reform:
                 self._install_switched_on_reforms()
@@ -793,12 +788,9 @@ class Simulation(CoreSimulation):
                 name: definition_state(variable)
                 for name, variable in self._variables_before_modifier.items()
             }
-            if not self._installs_each_reform:
-                show_replaced_sums(self.tax_benefit_system)
             yield
             self._install_switched_on_reforms()
         finally:
-            hide_replaced_sums(self.tax_benefit_system)
             self._variables_before_modifier = None
             self._definitions_before_modifier = None
 
@@ -861,7 +853,6 @@ class Simulation(CoreSimulation):
                     self._invalidate_all_caches()
             return
         system = self.tax_benefit_system
-        hide_replaced_sums(system)
         # Sums the modifier states apply with or without a new reform.
         use_restated_sums(system.variables)
         switched_on = switched_on_reforms(

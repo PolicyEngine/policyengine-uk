@@ -135,7 +135,6 @@ def test_a_later_class_that_leaves_the_sum_alone():
     tax = simulation.calculate("income_tax", 2026).sum()
     simulation.apply_reform(NewLabel)
     assert simulation.calculate("income_tax", 2026).sum() == tax
-    assert simulation.tax_benefit_system.variables["allowances"].adds is None
 
 
 def test_a_tuple_on_a_branch_made_while_the_simulation_is_built():
@@ -197,3 +196,30 @@ def test_a_later_call_after_a_branch_switched_its_shared_system(setting, expecte
     simulation.get_branch("trial").apply_reform(setting)
     simulation.apply_reform({"gov.hmrc.income_tax.rates.uk[0].rate": 0.2})
     assert simulation.calculate("income_tax", 2026).sum() == pytest.approx(expected)
+
+
+# The proposal moves the unused £12,570 to the earner: 20% x (£30,000 - £25,140).
+@pytest.mark.parametrize("how", ["dictionary", "tuple", "pair", "scenario"])
+def test_an_unrelated_later_change_keeps_the_full_transfer(how):
+    class NewLabel(Reform):
+        def apply(self):
+            class allowances(Variable):
+                label = "allowances under another name"
+
+            self.update_variable(allowances)
+
+    simulation = Simulation(
+        situation=family(30_000, 0, None),
+        reform={EXPANDED: {"2026": True}, RATE: {"2026": 1.0}},
+    )
+    assert simulation.calculate("income_tax", 2026).sum() == pytest.approx(972)
+    same = {"gov.hmrc.income_tax.rates.uk[0].rate": 0.2}
+    if how == "scenario":
+        Scenario(simulation_modifier=lambda sim: sim.apply_reform(NewLabel)).apply(
+            simulation
+        )
+    else:
+        simulation.apply_reform(
+            {"dictionary": same, "tuple": (same,), "pair": (same, same)}[how]
+        )
+    assert simulation.calculate("income_tax", 2026).sum() == pytest.approx(972)
