@@ -13,7 +13,7 @@
     firm_borne_tax: [0, 0]
     firm_tax: [0, 0]
 
-- name: Case 2, the obligation is a whole number of certificates, halves rounded up.
+- name: Case 2, the amount is for a whole number of certificates, halves rounded up.
   period: 2026
   absolute_error_margin: 0.01
   input:
