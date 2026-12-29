@@ -1,5 +1,10 @@
 from policyengine_uk.model_api import *
-from policyengine_uk.utils.income_tax import income_tax_base
+from policyengine_uk.utils.income_tax import (
+    exact_total,
+    income_tax_base,
+    income_tax_base_name,
+)
+from policyengine_uk.utils.single_precision import exact_difference
 
 
 class savings_allowance(Variable):
@@ -31,17 +36,23 @@ class savings_allowance(Variable):
         # Net income, not adjusted net income: adjusted net income deducts
         # the grossed-up Gift Aid gift (s. 58), which instead raises the rate
         # limits (s. 414(2)(b)) that decide the band.
-        taxable_income = income_tax_base(
-            person, "net_income", period
-        ) - income_tax_base(person, "allowances", period)
-        gross_gift = person("gift_aid_grossed_up", period)
-        basic_rate_limit = thresholds[1] + gross_gift
-        higher_rate_limit = thresholds[2] + gross_gift
+        # Take the gift off the income, which comes to the same, and work to the
+        # penny: a 32-bit sum can put income exactly at a limit above it.
+        income_above_gift = exact_difference(
+            income_tax_base(person, "net_income", period),
+            exact_total(person, period, income_tax_base_name(person, "allowances")),
+            person("gift_aid_grossed_up", period),
+        ).astype(np.float32)
+        basic_rate_limit = np.float32(thresholds[1])
+        higher_rate_limit = np.float32(thresholds[2])
         # Income up to a limit is charged at the lower rate and only income
         # above it at the higher one (ITA 2007 s. 10(2)-(3)), so taxable
         # income exactly at a limit has none in the band above.
         return select(
-            [taxable_income > higher_rate_limit, taxable_income > basic_rate_limit],
+            [
+                income_above_gift > higher_rate_limit,
+                income_above_gift > basic_rate_limit,
+            ],
             [amounts.additional, amounts.higher],
             default=amounts.basic,
         )

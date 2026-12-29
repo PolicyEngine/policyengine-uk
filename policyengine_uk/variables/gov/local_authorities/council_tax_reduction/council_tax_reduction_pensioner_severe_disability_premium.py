@@ -32,7 +32,8 @@ class council_tax_reduction_pensioner_severe_disability_premium(Variable):
         "The rules never help a single applicant, and they do not reach another "
         "resident. The schemes disregard only a resident who is receiving a "
         "qualifying benefit or is blind, so one whose benefit stopped in "
-        "hospital can bar the premium "
+        "hospital can bar the premium until they have been a patient for more "
+        "than 52 weeks (is_hospital_patient_for_over_52_weeks) "
         "(has_non_dependant_for_severe_disability_premium). "
         "The rules read Housing Benefit's three hospital inputs, which default "
         "to false. For a couple they apply to, a benefit counts only if the "
@@ -49,9 +50,9 @@ class council_tax_reduction_pensioner_severe_disability_premium(Variable):
         "Where they don't, one that stopped is taken to be one that the scheme "
         "lists. In England and Wales, where only a partner under pension age can "
         "apply, because they alone are named as the applicant or are liable for the "
-        "council tax, the couple belong in the working-age scheme "
-        "(council_tax_reduction_pensioner doesn't read who applies), so the "
-        "hospital rules never raise their premium. The model holds Pension Age Disability Payment and Scottish "
+        "council tax, the couple belong in the working-age scheme, "
+        "so the pensioner hospital rules never raise their premium. "
+        "The model holds Pension Age Disability Payment and Scottish "
         "Adult Disability Living Allowance in payment as the benefits that they "
         "replaced, so it counts those everywhere. "
         "The shared premium does not make these distinctions, and everyone else "
@@ -81,25 +82,28 @@ class council_tax_reduction_pensioner_severe_disability_premium(Variable):
 
     def formula(benunit, period, parameters):
         baseline = benunit("pension_age_severe_disability_premium", period)
-        person = benunit.members
-        claimant_or_partner = person("is_claimant_or_partner", period)
-        aa_or_dla_stopped = person(
-            "would_receive_aa_or_dla_care_but_for_hospital_stay", period
-        )
-        other_benefit_stopped = person(
-            "would_receive_pip_adp_padp_or_scottish_adult_dla_but_for_hospital_stay",
-            period,
-        )
-        carer_award_stopped = person(
-            "would_be_cared_for_by_carer_benefit_recipient_but_for_hospital_stay",
-            period,
-        )
-        in_hospital = claimant_or_partner & (
-            aa_or_dla_stopped | other_benefit_stopped | carer_award_stopped
-        )
-        if not np.any(in_hospital):
-            return baseline
+        return hospital_premium(benunit, period, parameters, baseline)
 
+
+def hospital_premium(benunit, period, parameters, baseline, *, welsh_working_age=False):
+    """WSI 2013/3029 Sch 7 para 11(5) mirrors the pensioner hospital rule."""
+    person = benunit.members
+    claimant_or_partner = person("is_claimant_or_partner", period)
+    aa_or_dla_stopped = person(
+        "would_receive_aa_or_dla_care_but_for_hospital_stay", period
+    )
+    other_benefit_stopped = person(
+        "would_receive_pip_adp_padp_or_scottish_adult_dla_but_for_hospital_stay",
+        period,
+    )
+    carer_award_stopped = person(
+        "would_be_cared_for_by_carer_benefit_recipient_but_for_hospital_stay",
+        period,
+    )
+    in_hospital = claimant_or_partner & (
+        aa_or_dla_stopped | other_benefit_stopped | carer_award_stopped
+    )
+    if np.any(in_hospital):
         country = person.household("country", period)
         countries = country.possible_values
         england = country == countries.ENGLAND
@@ -194,13 +198,17 @@ class council_tax_reduction_pensioner_severe_disability_premium(Variable):
         # hospital still bars the premium.
         p = parameters(period).gov.dwp.disability_premia
         barred_by_resident = benunit(
-            "has_non_dependant_for_severe_disability_premium", period
+            "has_non_dependant_for_council_tax_reduction_severe_disability_premium"
+            if welsh_working_age
+            else "has_non_dependant_for_severe_disability_premium",
+            period,
         ) | _has_counted_resident(
             benunit,
             period,
             unlisted_only
             & (person("age", period) >= p.severe_non_dependant_age)
-            & ~person("is_blind", period),
+            & ~person("is_blind", period)
+            & ~person("is_hospital_patient_for_over_52_weeks", period),
         )
         # The pensioner schemes of England and Wales cover only an applicant who has
         # reached the qualifying age (SI 2012/2885 and WSI 2013/3029 reg 3), and
@@ -250,6 +258,8 @@ class council_tax_reduction_pensioner_severe_disability_premium(Variable):
             0,
             p.severe_single * WEEKS_IN_YEAR,
         )
+        if welsh_working_age:
+            return where(both_partners_qualify & rules_apply, amount, baseline)
         return where(
             benunit("council_tax_reduction_pensioner", period)
             & benunit.any(england | scotland | wales)
@@ -258,3 +268,4 @@ class council_tax_reduction_pensioner_severe_disability_premium(Variable):
             where(working_age_partner_applies, min_(amount, baseline), amount),
             baseline,
         )
+    return baseline

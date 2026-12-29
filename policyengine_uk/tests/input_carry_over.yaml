@@ -135,6 +135,7 @@ carries:
     - council_tax_liability_disregard_category
     - council_tax_reduction_claim_before_april_2017
     - council_tax_reduction_family_premium_protected
+    - council_tax_liable_only_as_spouse
     - council_tax_reduction_working_age_uc_has_lcw_element
     - council_tax_resident_interest
     - defined_benefit_pension_share
@@ -214,6 +215,7 @@ carries:
     - is_excluded_from_benefits_under_leaving_care_act
     - is_foster_parent
     - is_full_year_category_a_director
+    - is_hospital_patient_for_over_52_weeks
     - is_housing_benefit_claimant
     - is_in_approved_training
     - is_in_contracted_out_pension_scheme
