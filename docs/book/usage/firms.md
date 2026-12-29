@@ -360,7 +360,7 @@ These are paid by firms and are not modelled.
 
 ## Statutory costs that are not taxes
 
-Some costs the law puts on a firm are not taxes. `firm_statutory_cost` sums five of them: the minimum wage cost (see [National Minimum Wage](#national-minimum-wage)), the auto-enrolment contribution, statutory pay less what the firm recovers, protective awards and packaging extended producer responsibility fees. None of them is in `firm_tax`, `firm_only_tax`, `firm_borne_tax`, `firm_tax_change_total` or `firm_tax_incidence`, and `firm_statutory_cost` has no incidence split. Three points about the total:
+Some costs the law puts on a firm are not taxes. `firm_statutory_cost` sums five of them: the minimum wage cost (see [National Minimum Wage](#national-minimum-wage)), the auto-enrolment contribution, statutory pay less what the firm recovers, protective awards and packaging extended producer responsibility fees. None of them is in `firm_tax`, `firm_only_tax`, `firm_borne_tax`, `firm_tax_change_total` or `firm_tax_incidence`, and `firm_statutory_cost` has no incidence split. Four points about the total:
 
 - The terms do not stand in the same relation to the paybill. `firm_minimum_wage_cost` is pay on top of `firm_paybill`. Statutory pay is part of `firm_paybill`, so `firm_statutory_payments_net_cost` is the part of that pay the firm cannot recover, not an addition to it. Do not add `firm_statutory_cost` to the paybill. Since statutory pay is earnings, include it in `firm_paybill`: employer National Insurance on it is then in `firm_employer_ni`.
 - `firm_protective_award_cost` arises only where the firm failed to consult on collective redundancies. It is an award for a breach, not a cost of complying.
