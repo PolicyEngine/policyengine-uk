@@ -143,6 +143,7 @@ def results(year, scale, everyone_in=None):
     names = [
         *RESULTS,
         "uc_maximum_amount",
+        "uc_earned_income",
         "uc_benefit_cap",
         "uc_benefit_cap_welfare_benefits",
         "uc_childcare_element",
@@ -152,7 +153,10 @@ def results(year, scale, everyone_in=None):
         "oxford_council_tax_reduction",
         "council_tax_reduction_universal_credit_award",
     ]
-    return {name: np.array(sim.calculate(name, year)) for name in names}
+    values = {name: np.array(sim.calculate(name, year)) for name in names}
+    # Reg. 22 taper for the years in this draw (2015-16 and 2023, 2026).
+    values["taper"] = np.full(FAMILIES, 0.65 if year <= 2016 else 0.55)
+    return values
 
 
 @pytest.fixture(scope="module", autouse=True)
@@ -166,6 +170,29 @@ def to_the_penny(amount):
     return math.floor(round(amount * 100, 6) + 0.5) / 100
 
 
+def uses_monthly_awards(family):
+    for person in family["people"]:
+        periods = person.get("uc_student_income_assessment_periods", 0)
+        amount = sum(
+            person.get(key, 0)
+            for key in (
+                "student_loan_counted_for_benefits",
+                "student_grant_counted_for_benefits",
+            )
+        )
+        if periods and to_the_penny(amount / periods) > 110:
+            return True
+    return False
+
+
+def monthly_debt(family, plain, i):
+    rate = family["benunit"]["uc_deduction_rate"]
+    demand = rate * float(plain["uc_standard_allowance"][i]) / 12
+    if uses_monthly_awards(family):
+        return to_the_penny(round(demand, 4))
+    return demand
+
+
 def reference_payment(family, plain, i):
     """The year's award before the cap and payment, period by period, and the
     child-free part of the reference: nothing is read from the model's
@@ -173,22 +200,15 @@ def reference_payment(family, plain, i):
     month = {name: float(values[i]) / 12 for name, values in plain.items()}
     award = month["universal_credit_pre_benefit_cap"]
     other = month["uc_benefit_cap_welfare_benefits"] - award
-    demand = family["benunit"]["uc_deduction_rate"] * month["uc_standard_allowance"]
+    if uses_monthly_awards(family):
+        other = to_the_penny(round(other, 4))
+        for name in ("uc_benefit_cap", "uc_childcare_element"):
+            if math.isfinite(month[name]):
+                month[name] = to_the_penny(round(month[name], 4))
+    demand = monthly_debt(family, plain, i)
     capped_share = plain["benefit_cap_share_of_year_in_operation"][i]
     year_award = year_payment = 0
-    for number in range(12):
-        income = 0
-        for person in family["people"]:
-            periods = person.get("uc_student_income_assessment_periods", 0)
-            if number < periods:
-                amount = (
-                    person["student_loan_counted_for_benefits"]
-                    + person["student_grant_counted_for_benefits"]
-                )
-                income += to_the_penny(max(0, amount / periods - 110))
-        paid = max(0, award - income)
-        if income > 0 and to_the_penny(award) <= income:
-            paid = 0
+    for paid in awards_in_each_period(family, plain, i):
         year_award += paid
         excess = max(0, other + paid - month["uc_benefit_cap"])
         excess = max(0, excess - month["uc_childcare_element"])
@@ -253,8 +273,35 @@ def test_student_income_never_raises_an_award(year):
         assert (award >= 0).all() and (award <= maximum).all()
         assert (now["universal_credit"] <= award).all()
         if previous is not None:
-            for name in ("universal_credit_pre_benefit_cap", "universal_credit"):
-                assert (now[name] <= previous[name] + 0.01).all(), name
+            assert (award <= previous["universal_credit_pre_benefit_cap"] + 0.01).all()
+            before, after = previous["universal_credit"], now["universal_credit"]
+            # Only the first switch from annual to monthly rounding can
+            # increase a fully capped payment. Check every such pair to
+            # the penny, including the number of households affected.
+            expected = []
+            if scale == 0.5 and year == 2023:
+                child_benefit = 52 * (24 + 2 * 15.90)
+                expected = [
+                    (
+                        22020 - child_benefit - 12 * 0.1 * 368.74,
+                        12 * (1835 - 241.80 - 36.87),
+                    )
+                ]
+            if year == 2026:
+                child_benefit = 52 * (27.05 + 17.90)
+                two_children = (22020 - child_benefit, 12 * (1835 - 194.78))
+                if scale == 0.5:
+                    expected = [(14753, 12 * 1229.42), two_children, two_children]
+                elif scale == 1:
+                    # A 1,500 loan over 12 periods exceeds the disregard
+                    # only at full scale.
+                    expected = [two_children]
+            rising = after > before + 0.01
+            assert (now["uc_benefit_cap_reduction"][rising] > 0).all()
+            increases = sorted(
+                zip(before[rising].astype(float), after[rising].astype(float))
+            )
+            np.testing.assert_allclose(increases, expected, atol=0.003, rtol=0)
         previous = now
 
 
@@ -327,10 +374,10 @@ def test_a_supplied_total_stands_as_supplied(supplied, factor):
     ).all()
 
 
-def awards_in_each_period(family, award):
+def awards_in_each_period(family, plain, i):
     """The award in each of the twelve periods, from the year's award with no
     student income."""
-    awards = []
+    incomes = []
     for number in range(12):
         income = 0
         for person in family["people"]:
@@ -341,9 +388,19 @@ def awards_in_each_period(family, award):
                     + person["student_grant_counted_for_benefits"]
                 )
                 income += to_the_penny(max(0, amount / periods - 110))
-        ends = income > 0 and to_the_penny(award / 12) <= income
-        awards.append(0 if ends else max(0, award / 12 - income))
-    return awards
+        incomes.append(income)
+    annual = float(plain["universal_credit_pre_benefit_cap"][i])
+    if not any(incomes) or not annual:
+        return [annual / 12] * 12
+    maximum = float(plain["uc_maximum_amount"][i]) / 12
+    earnings = plain["taper"][i] * float(plain["uc_earned_income"][i]) / 12
+    other = float(plain["uc_unearned_income"][i]) / 12
+    award = (
+        to_the_penny(maximum)
+        - to_the_penny(round(earnings, 4))
+        - to_the_penny(round(other, 4))
+    )
+    return [max(0, award - income) for income in incomes]
 
 
 def test_debts_come_out_of_periods_with_an_award_beside_a_supplied_welfare_total():
@@ -363,19 +420,13 @@ def test_debts_come_out_of_periods_with_an_award_beside_a_supplied_welfare_total
     for i, family in enumerate(families):
         if not keep[i]:
             continue
-        awards = awards_in_each_period(
-            family, float(plain["universal_credit_pre_benefit_cap"][i])
-        )
+        awards = awards_in_each_period(family, plain, i)
         if sum(awards) < 0.01:
             assert result["universal_credit"][i] == 0
             continue
         excess = max(0, totals[i] - plain["uc_benefit_cap"][i])
         taken = max(0, excess - plain["uc_childcare_element"][i]) / sum(awards)
-        demand = (
-            family["benunit"]["uc_deduction_rate"]
-            * plain["uc_standard_allowance"][i]
-            / 12
-        )
+        demand = monthly_debt(family, plain, i)
         left = [award * max(0, 1 - taken) for award in awards]
         debts = [min(demand, max(0, paid - 0.01)) for paid in left]
         assert result["uc_deductions"][i] == pytest.approx(sum(debts), abs=0.02)
@@ -404,7 +455,7 @@ def test_a_negative_loan_or_grant_is_not_set_against_the_other():
     np.testing.assert_allclose(got, [1_280.04, 1_280.04, 1_280.04, 0], atol=0.01)
 
 
-def lone_parent(grant, periods):
+def lone_parent(grant, periods, housing=0):
     """A Scottish lone parent of 35 with a child of 5 and no other income. The
     maximum amount is 424.90 + 303.94 = 728.84 a month in 2026-27."""
     return Simulation(
@@ -423,7 +474,7 @@ def lone_parent(grant, periods):
                     "members": ["parent", "child"],
                     "would_claim_uc": {2026: True},
                     "claims_all_entitled_benefits": {2026: True},
-                    "uc_housing_costs_element": {2026: 0},
+                    "uc_housing_costs_element": {2026: housing},
                     "uc_deduction_rate": {2026: 0},
                 }
             },
@@ -501,3 +552,287 @@ def test_a_supplied_payment_without_student_income_keeps_the_pensioner_scheme():
     assert simulation.calculate("council_tax_reduction_pensioner", 2026)[0]
     got = simulation.calculate("council_tax_reduction", 2026).sum()
     assert got == pytest.approx(1_800, abs=0.01)
+
+
+@pytest.mark.parametrize("grant", [0, 990, 2_600])
+def test_child_grant_preserves_parents_pensioner_scheme(grant):
+    family = {
+        "people": [
+            {"age": 70, "state_pension": 13_000, "employment_income": 6_000},
+            {"age": 60},
+            {"age": 17, "student_grant_counted_for_benefits": grant},
+        ],
+        "benunit": {
+            "is_married": True,
+            "would_claim_uc": True,
+            "claims_all_entitled_benefits": True,
+            "uc_housing_costs_element": 0,
+            "universal_credit": 1_200,
+        },
+        "household": {**PLACES[3], "council_tax": 1_800, "savings": 0},
+    }
+    sim = simulate([family], 2026)
+    assert sim.calculate("uc_unearned_income", 2026)[0] == 13_000
+    assert sim.calculate("universal_credit", 2026)[0] == 1_200
+    assert sim.calculate("council_tax_reduction_pensioner", 2026)[0]
+    assert sim.calculate("council_tax_reduction", 2026).sum() == 1_800
+
+
+@pytest.mark.parametrize(
+    "grant, income, award, child_payment",
+    [
+        (16_384.61, 15_064.56, 0.12, 1_466.40),
+        (16_384.62, 15_064.68, 0, 0),
+        (16_384.63, 15_064.68, 0, 0),
+    ],
+)
+def test_half_penny_ends_scottish_award(grant, income, award, child_payment):
+    # 728.84 + 526.55 = 1,255.39. At the tie, 1,255.385 rounds up.
+    sim = lone_parent(grant, 12, housing=6_318.60)
+    assert sim.calculate("uc_student_income", 2026)[0] == pytest.approx(
+        income, abs=0.002
+    )
+    assert sim.calculate("universal_credit", 2026)[0] == pytest.approx(award, abs=0.002)
+    assert sim.calculate("scottish_child_payment", 2026).sum() == pytest.approx(
+        child_payment, abs=0.002
+    )
+
+
+def shared_home(grant, country="WALES", age=58, pension_credit=0, **student_inputs):
+    people = {
+        "owner": {"age": age, "council_tax_benefit_reported": 100},
+        "worker": {
+            "age": 30,
+            "employment_income": 13000,
+            "weekly_hours": 20,
+            "student_grant_counted_for_benefits": grant,
+            "uc_student_income_assessment_periods": 12,
+            **student_inputs,
+        },
+        "child": {"age": 5},
+    }
+    return Simulation(
+        situation={
+            "people": {
+                name: {k: {2026: v} for k, v in values.items()}
+                for name, values in people.items()
+            },
+            "benunits": {
+                "owner_family": {
+                    "members": ["owner"],
+                    "pension_credit": {2026: pension_credit},
+                },
+                "worker_family": {
+                    "members": ["worker", "child"],
+                    "claims_all_entitled_benefits": {2026: True},
+                    "would_claim_uc": {2026: True},
+                    "uc_deduction_rate": {2026: 0},
+                    "uc_housing_costs_element": {2026: 0},
+                    "child_benefit": {2026: 1406.60},
+                },
+            },
+            "households": {
+                "home": {
+                    "members": list(people),
+                    "country": {2026: country},
+                    "region": {2026: "LONDON" if country == "ENGLAND" else country},
+                    "council_tax": {2026: 1800},
+                    "savings": {2026: 0},
+                }
+            },
+        }
+    )
+
+
+@pytest.mark.parametrize(
+    "grant, weekly",
+    [
+        # WSI 2013/3029 Sch 6 para 5. Earnings and Child Benefit total
+        # 14,406.60. The next band starts at 485 x 52 = 25,220.
+        (8400, 13.35),
+        (10812.40, 13.35),
+        (10814.40, 16.80),
+    ],
+)
+def test_welsh_shared_home(grant, weekly):
+    sim = shared_home(grant)
+    assert sim.calculate("universal_credit", 2026)[1] == 0
+    assert sim.calculate("simulated_council_tax_reduction_benunit", 2026)[
+        0
+    ] == pytest.approx(1800 - 52 * weekly, abs=0.002)
+
+
+@pytest.mark.parametrize(
+    "country, age, weekly",
+    [
+        ("SCOTLAND", 58, 10.95),
+        ("ENGLAND", 70, 10.60),
+        ("WALES", 70, 13.35),
+    ],
+)
+def test_shared_home_national_bands(country, age, weekly):
+    # 22,806.60 / 52 = 438.59. The same grant recorded twice counts once.
+    sim = shared_home(8400, country, age, education_grants=8400)
+    assert sim.calculate("council_tax_reduction_non_dep_deductions", 2026)[
+        0
+    ] == pytest.approx(52 * weekly, abs=0.002)
+
+
+@pytest.mark.parametrize(
+    "grant, received, weekly",
+    [
+        (8400, 0, 105.20),
+        (0, 0, 46.85),
+        (0, 5000, 105.20),
+    ],
+)
+def test_shared_home_housing_benefit(grant, received, weekly):
+    # HB reg 74. A deemed loan alone leaves 14,406.60 / 52 below 279.
+    # Either receipt takes gross income into the 365 to 485 band.
+    sim = shared_home(
+        grant,
+        student_loans=received,
+        student_loan_counted_for_benefits=0 if grant else 8400,
+    )
+    assert sim.calculate("household_benefits_individual_non_dep_deduction", 2026)[
+        1
+    ] == pytest.approx(52 * weekly, abs=0.002)
+
+
+def test_shared_home_pension_credit_recipient():
+    # Pension Credit passports the householder. The English pensioner
+    # scheme still deducts 10.60 a week for the working non-dependant.
+    sim = shared_home(8400, "ENGLAND", 70, pension_credit=2000)
+    assert sim.calculate("simulated_council_tax_reduction_benunit", 2026)[
+        0
+    ] == pytest.approx(1800 - 52 * 10.60, abs=0.002)
+
+
+def test_scottish_income_thresholds():
+    # 728.84 - 550.04 - 100.00 leaves 78.80. Only 78.79 preserves UC.
+    # 728.84 - 550.06 - 100.01 - 78.77 exhausts UC exactly.
+    families = [
+        {
+            "people": [
+                {
+                    "age": 35,
+                    "would_claim_scp": True,
+                    "student_grant_counted_for_benefits": grant,
+                    "uc_student_income_assessment_periods": 12,
+                    "spousal_maintenance_income": maintenance,
+                },
+                {"age": 5},
+            ],
+            "benunit": {
+                "would_claim_uc": True,
+                "claims_all_entitled_benefits": True,
+                "uc_housing_costs_element": 0,
+                "uc_deduction_rate": 0,
+                "uc_earned_income": earned,
+            },
+            "household": {"country": "SCOTLAND", "region": "SCOTLAND", "savings": 0},
+        }
+        for earned, maintenance, grant in [
+            (12000.96, 1200.05, 2265.48),
+            (12000.96, 1200.05, 2265.96),
+            (12001.20, 1200.06, 2265.24),
+        ]
+    ]
+    sim = simulate(families, 2026)
+    np.testing.assert_allclose(
+        sim.calculate("universal_credit", 2026), [0.12, 0, 0], atol=0.002
+    )
+    scp = sim.calculate("scottish_child_payment", 2026).reshape(3, -1).sum(axis=1)
+    np.testing.assert_allclose(scp, [1466.40, 0, 0], atol=0.002)
+
+
+def test_five_percent_in_each_payable_period():
+    # 424.90 x 5% = 21.245, rounded before summing. The smaller grant
+    # takes 178.89 in nine periods, leaving all twelve payable.
+    for grant, periods, before in [(12990, 3, 2186.52), (2600, 12, 7136.07)]:
+        sim = lone_parent(grant, 9)
+        sim.set_input("uc_deduction_rate", 2026, [0.05])
+        debt = 21.25 * periods
+        np.testing.assert_allclose(
+            sim.calculate("uc_deductions", 2026), [debt], atol=0.002
+        )
+        np.testing.assert_allclose(
+            sim.calculate("universal_credit", 2026), [before - debt], atol=0.002
+        )
+
+
+@pytest.mark.parametrize("payment, income", [(0, 11890), (0.01, 12000), (0.02, 12000)])
+def test_scottish_student_disregard_depends_on_actual_award(payment, income):
+    # £13,320 less either 52 x £27.50 or 12 x £110 (reg 62 step 4).
+    family = {
+        "people": [
+            {
+                "age": 35,
+                "student_grant_counted_for_benefits": 13320,
+                "uc_student_income_assessment_periods": 12,
+                "council_tax_benefit_reported": 100,
+            },
+            {"age": 5},
+        ],
+        "benunit": {
+            "would_claim_uc": True,
+            "claims_all_entitled_benefits": True,
+            "uc_housing_costs_element": 0,
+            "uc_deduction_rate": 0,
+        },
+        "household": {
+            "region": "SCOTLAND",
+            "country": "SCOTLAND",
+            "council_tax": 1800,
+            "savings": 0,
+        },
+    }
+    sim = simulate([family], 2026, universal_credit=[payment])
+    assert sim.calculate("council_tax_reduction_working_age_unearned_income", 2026)[
+        0
+    ] == pytest.approx(income, abs=0.01)
+
+
+@pytest.mark.parametrize(
+    "place", ["KINGSTON_UPON_THAMES", "MERTON", "NEWHAM", "WESTMINSTER"]
+)
+@pytest.mark.parametrize(
+    "grant, suspended_only", [(2478.00, False), (2478.12, True), (2478.24, True)]
+)
+def test_floor_and_student_income_in_london(place, grant, suspended_only):
+    # The uplift lasts two months beyond the suspension. August and September
+    # have £324.84 + £86.67 - £315 = £96.51 before £96.50, £96.51 or £96.52.
+    family = {
+        "people": [
+            {
+                "age": 35,
+                "uc_individual_earned_income_before_mif": 2000,
+                "uc_individual_earned_income": 6000,
+                "student_grant_counted_for_benefits": grant,
+                "uc_student_income_assessment_periods": 12,
+            }
+        ],
+        "benunit": {
+            "would_claim_uc": True,
+            "claims_all_entitled_benefits": True,
+            "uc_housing_costs_element": 0,
+            "uc_deduction_rate": 0,
+        },
+        "household": {
+            "region": "LONDON",
+            "local_authority": place,
+            "council_tax": 1800,
+            "savings": 0,
+        },
+    }
+    sim = simulate([family], 2021)
+    assert (
+        sim.calculate("council_tax_reduction_uc_award_only_in_suspended_months", 2021)[
+            0
+        ]
+        == suspended_only
+    )
+    assert (
+        sim.calculate("council_tax_reduction_universal_credit_award", 2021)[0]
+        != suspended_only
+    )

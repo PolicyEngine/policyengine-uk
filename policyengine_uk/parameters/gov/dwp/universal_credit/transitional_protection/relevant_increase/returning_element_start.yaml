@@ -1,0 +1,12 @@
+description: From this date, given as year, month and day, an element included again after a break reduces the Universal Credit transitional element in full.
+values:
+  0001-01-01: [2025, 6, 1]
+metadata:
+  label: Universal Credit returning element start date
+  period: year
+  unit: date
+  reference:
+    - title: The Social Security (Miscellaneous Amendments) Regulations 2025, regulations 1(4) and 6(8)
+      href: https://www.legislation.gov.uk/uksi/2025/3/regulation/6
+    - title: The Universal Credit (Transitional Provisions) Regulations (Northern Ireland) 2016, regulation 56
+      href: https://www.legislation.gov.uk/nisr/2016/226/regulation/56

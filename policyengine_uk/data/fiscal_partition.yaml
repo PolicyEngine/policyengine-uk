@@ -135,6 +135,8 @@ totals:
         - council_tax
         - high_value_council_tax_surcharge
         - scottish_high_value_council_tax
+      gov.contrib.abolish_domestic_rates:
+        - domestic_rates
   household_tax:
     label: Taxes borne by the household
     description: >-
@@ -147,6 +149,8 @@ totals:
         - council_tax
         - high_value_council_tax_surcharge
         - scottish_high_value_council_tax
+      gov.contrib.abolish_domestic_rates:
+        - domestic_rates
   pre_budget_change_household_tax:
     label: Taxes borne by the household, pre-budget-change definition
     description: >-
@@ -158,6 +162,8 @@ totals:
     dropped_when:
       gov.contrib.abolish_council_tax:
         - council_tax
+      gov.contrib.abolish_domestic_rates:
+        - domestic_rates
 
   gov_spending:
     label: Government spending in respect of the household
@@ -749,6 +755,7 @@ exclusions:
   - {variable: income_tax_reductions, kind: component, head: income_tax, note: "Step 6 tax reductions, subtracted inside income_tax."}
   - {variable: income_tax_charges, kind: component, head: income_tax, note: "Step 7 charges (CB_HITC and the annual allowance charge), added inside income_tax."}
   - {variable: CB_HITC, kind: component, head: income_tax}
+  - {variable: gift_aid_charge, kind: component, head: income_tax, note: "The donor's tax on Gift Aid donations that their own tax does not cover, added inside income_tax. If any donor has a shortfall, each person's non-negative capital gains tax counts against their own shortfall."}
   - {variable: personal_pension_contributions_tax, kind: component, head: income_tax}
   - {variable: capped_mcad, kind: component, head: income_tax, note: "A tax reduction, subtracted inside income_tax."}
   - {variable: married_couples_allowance_deduction, kind: component, head: income_tax, note: "Inside capped_mcad."}
@@ -807,6 +814,9 @@ exclusions:
   - {variable: bingo_duty, kind: component, head: gambling_duty}
   - {variable: lottery_duty, kind: component, head: gambling_duty}
   - {variable: car_vehicle_excise_duty, kind: component, head: vehicle_excise_duty}
+  # High Value Council Tax Surcharge
+  - {variable: high_value_council_tax_surcharge_liability, kind: component, head: high_value_council_tax_surcharge, note: "The amount owed for the year, deferred or not; equal to the head unless gov.hmrc.council_tax.high_value_surcharge.deferral.deduct_from_tax is true."}
+  - {variable: high_value_council_tax_surcharge_deferred, kind: measure_within, head: high_value_council_tax_surcharge, note: "The part of the amount owed that is deferred. The head includes it and does not read it at current law; the head subtracts it only when deduct_from_tax is true."}
   # Council tax net of a benefit
   - {variable: council_tax_less_benefit, kind: composite, spans: [council_tax], note: "Council tax net of Council Tax Reduction (the OBR's basis). The totals count gross council tax and credit the reduction as spending, so adding this would count council tax twice."}
 
@@ -1057,6 +1067,14 @@ spending_heads:
     report_group: disability_and_carers_benefits
     totals: [gov_spending, household_benefits]
     sign: nonnegative
+  - id: ni_pip_supplementary_payment
+    label: Northern Ireland PIP supplementary payment
+    variable: ni_pip_supplementary_payment
+    entity: person
+    report_group: disability_and_carers_benefits
+    totals: [gov_spending, household_benefits]
+    sign: nonnegative
+    zero_at_baseline: expected
   - id: dla
     label: Disability Living Allowance
     variable: dla
@@ -1085,9 +1103,23 @@ spending_heads:
     report_group: disability_and_carers_benefits
     totals: [gov_spending, household_benefits]
     sign: nonnegative
+  - id: carers_allowance_supplement
+    label: Carer's Allowance Supplement
+    variable: carers_allowance_supplement
+    entity: person
+    report_group: disability_and_carers_benefits
+    totals: [gov_spending, household_benefits]
+    sign: nonnegative
   - id: scottish_carer_supplement
     label: Scottish Carer Supplement
     variable: scottish_carer_supplement
+    entity: person
+    report_group: disability_and_carers_benefits
+    totals: [gov_spending, household_benefits]
+    sign: nonnegative
+  - id: carer_additional_person_payment
+    label: Carer Additional Person Payment
+    variable: carer_additional_person_payment
     entity: person
     report_group: disability_and_carers_benefits
     totals: [gov_spending, household_benefits]
@@ -1135,6 +1167,13 @@ spending_heads:
     report_group: child_and_family_benefits
     totals: [gov_spending, household_benefits]
     sign: nonnegative
+  - id: guardians_allowance
+    label: Guardian's Allowance
+    variable: guardians_allowance
+    entity: person
+    report_group: child_and_family_benefits
+    totals: [gov_spending, household_benefits]
+    sign: nonnegative
   - id: scottish_child_payment
     label: Scottish Child Payment
     variable: scottish_child_payment
@@ -1166,14 +1205,14 @@ spending_heads:
     sign: nonnegative
   - id: statutory_maternity_pay
     label: Statutory Maternity Pay
-    variable: statutory_maternity_pay
+    variable: statutory_maternity_pay_received
     entity: person
     report_group: child_and_family_benefits
     totals: [gov_spending, household_benefits]
     sign: nonnegative
   - id: statutory_paternity_pay
     label: Statutory Paternity Pay
-    variable: statutory_paternity_pay
+    variable: statutory_paternity_pay_received
     entity: person
     report_group: child_and_family_benefits
     totals: [gov_spending, household_benefits]
@@ -1204,6 +1243,14 @@ spending_heads:
     variable: widowed_parents_allowance
     entity: person
     report_group: child_and_family_benefits
+    totals: [gov_spending, household_benefits]
+    sign: nonnegative
+  # Pension support
+  - id: low_earners_pension_payment
+    label: Low earner's pension payment
+    variable: low_earners_pension_payment
+    entity: person
+    report_group: working_age_benefits
     totals: [gov_spending, household_benefits]
     sign: nonnegative
   # Childcare and education support
@@ -1388,6 +1435,13 @@ spending_heads:
     report_group: child_and_family_benefits
     totals: [gov_spending, household_benefits]
     sign: nonnegative
+  - id: young_carer_grant
+    label: Young Carer Grant
+    variable: young_carer_grant
+    entity: person
+    report_group: disability_and_carers_benefits
+    totals: [gov_spending, household_benefits]
+    sign: nonnegative
   - id: child_winter_heating_payment
     label: Child Winter Heating Payment
     variable: child_winter_heating_payment
@@ -1400,6 +1454,20 @@ spending_heads:
     variable: winter_heating_payment
     entity: benunit
     report_group: cost_of_living_support
+    totals: [gov_spending, household_benefits]
+    sign: nonnegative
+  - id: cold_weather_payment
+    label: Cold Weather Payment
+    variable: cold_weather_payment
+    entity: benunit
+    report_group: cost_of_living_support
+    totals: [gov_spending, household_benefits]
+    sign: nonnegative
+  - id: northern_ireland_benefit_cap_payment
+    label: Northern Ireland benefit cap payment
+    variable: northern_ireland_benefit_cap_payment
+    entity: benunit
+    report_group: working_age_benefits
     totals: [gov_spending, household_benefits]
     sign: nonnegative
   - id: scottish_benefit_cap_mitigation

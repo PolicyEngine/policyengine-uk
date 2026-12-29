@@ -7,16 +7,23 @@ graph acyclic.
 """
 
 from policyengine_uk.model_api import *
+from policyengine_uk.utils.benefit_cap import uc_grace_period_share
 from policyengine_uk.variables.gov.dwp.universal_credit._assessment_periods import (
     adds_up,
     awards_by_period,
     benefit_cap_reductions_by_period,
+    nearest_penny,
     spread_over_awards,
 )
 
 
 def allocate_uc_reductions(
-    pre_cap_award, gross_cap_reduction, deduction_demand, max_reduction, minimum_payable
+    pre_cap_award,
+    gross_cap_reduction,
+    deduction_demand,
+    max_reduction,
+    minimum_payable,
+    grace_period_share=0,
 ):
     """Return (deductions, applied cap reduction) for each benefit unit.
 
@@ -31,6 +38,10 @@ def allocate_uc_reductions(
         in force (current law).
     minimum_payable: the one-penny rule of Schedule 6 paragraph 3(1)(a) of
         SI 2013/380, annualised.
+    grace_period_share: the share of the year in which a grace period lifts
+        the cap (regulation 82(1)(b)). The other amounts are a whole year's,
+        except the cap reduction in Northern Ireland's first year (2016-17),
+        which is already a part year's.
 
     Current law: regulation 81 reduces the award by the cap first, and
     deductions come out of what is left, leaving at least a penny payable
@@ -45,6 +56,11 @@ def allocate_uc_reductions(
     than the current-law deduction matters for heavily capped awards: there
     the penny rule had already squeezed the deduction under the gross cap,
     but the floor removes most of that cap.
+
+    A grace period splits the year into months with the cap and months
+    without it. Each part has its share of a whole year's split at its own
+    cap reduction, so an award, the penny rule and a floor in one part do not
+    offset the other.
     """
     floor_active = np.isfinite(max_reduction)
 
@@ -64,9 +80,22 @@ def allocate_uc_reductions(
         min_(gross_cap_reduction, max_(max_reduction - floor_deductions, 0)),
         max_(pre_cap_award - floor_deductions - penny, 0),
     )
+    deductions = where(binds, floor_deductions, deductions)
+    cap_reduction = where(binds, floor_cap_reduction, cap_reduction)
+    if not np.any(grace_period_share > 0):
+        return deductions, cap_reduction
+
+    uncapped_deductions, _ = allocate_uc_reductions(
+        pre_cap_award,
+        np.zeros_like(gross_cap_reduction),
+        deduction_demand,
+        max_reduction,
+        minimum_payable,
+    )
+    capped_share = 1 - grace_period_share
     return (
-        where(binds, floor_deductions, deductions),
-        where(binds, floor_cap_reduction, cap_reduction),
+        capped_share * deductions + grace_period_share * uncapped_deductions,
+        capped_share * cap_reduction,
     )
 
 
@@ -104,9 +133,13 @@ def uc_reductions_by_period(benunit, period, parameters):
     deductions, cap_reductions = allocate_uc_reductions(
         awards,
         capped,
-        _deduction_demand(benunit, period) / MONTHS_IN_YEAR,
+        # SI 2013/380 Sch 6 para 1(2), before the penny floor.
+        nearest_penny(_deduction_demand(benunit, period) / MONTHS_IN_YEAR),
         benunit("uc_maximum_reduction", period) / MONTHS_IN_YEAR,
         p.minimum_payable,
+        # The entry counts the months of a grace period and doesn't say which
+        # they are, so each period has the year's share of it.
+        uc_grace_period_share(benunit, period, parameters),
     )
     return known, awards, deductions, cap_reductions
 
@@ -122,6 +155,7 @@ def uc_reductions(benunit, period, parameters):
         _deduction_demand(benunit, period),
         benunit("uc_maximum_reduction", period),
         p.minimum_payable * MONTHS_IN_YEAR,
+        uc_grace_period_share(benunit, period, parameters),
     )
     by_period = uc_reductions_by_period(benunit, period, parameters)
     if by_period is None:

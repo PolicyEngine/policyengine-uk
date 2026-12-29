@@ -299,6 +299,12 @@ EXEMPT = {
         ("<module>", "hash library"): 1,
         ("fetch", "hash use"): 1,
     },
+    # BLAKE2b of the input arrays a calculation replaces, which a simulation
+    # compares for equality to find a calculation it already made.
+    "utils/shared_calculations.py": {
+        ("<module>", "hash library"): 1,
+        ("_digest", "hash use"): 1,
+    },
     # Formula: hash of household_id (salt 4) that orders households of equal
     # wealth, so that their deciles do not follow id order. It sets no input
     # and is compared with no rate: it only breaks ties in a ranking.

@@ -25,9 +25,12 @@ class uc_benefit_cap_reduction(Variable):
         "further. That applied amount is the Universal Credit part of "
         "benefit_cap_reduction. It is multiplied by the share of the year the "
         "cap is in operation where the family lives "
-        "(benefit_cap_share_of_year_in_operation). For a family with student "
-        "income, which counts in some assessment periods only, it is the sum "
-        "of the reductions in each period."
+        "(benefit_cap_share_of_year_in_operation). Where a grace period "
+        "covers part of the year (reg. 82(1)(b), "
+        "uc_benefit_cap_grace_period_months), this still includes the months "
+        "the period covers, and the applied amount leaves them out. For a "
+        "family with student income, which counts in some assessment periods "
+        "only, it is the sum of the reductions in each period."
     )
     definition_period = YEAR
     unit = GBP

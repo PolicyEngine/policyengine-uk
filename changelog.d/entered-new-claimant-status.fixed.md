@@ -1,0 +1,1 @@
+Council Tax Reduction follows a new claimant status of Universal Credit's health element entered after a simulation is built, also where a reform changes the share of new claimants. Before, it kept the status the model had drawn, while Universal Credit followed the one entered.

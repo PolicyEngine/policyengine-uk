@@ -1,5 +1,9 @@
+import sys
+
 from policyengine_uk.model_api import *
+from policyengine_uk.utils.reform_roles import entered, reform_roles
 from policyengine_uk.utils.income_tax import (
+    ALLOWANCES,
     CPS_RESTORED_STATUTORY_DEBIT,
     add_with_statutory_marriage_allowance,
     cps_debit_for_comparison,
@@ -8,9 +12,11 @@ from policyengine_uk.utils.income_tax import (
     employee_pension_relief,
     has_supplied_income_base,
     non_pension_reliefs_at_step_3,
+    personal_allowance_amount,
     personal_allowance_before_election,
     reliefs_before_personal_allowance,
     step_3_income,
+    supplied_tax_input,
     validated_cps_baseline_marriage_allowance_debit,
 )
 from policyengine_uk.utils.supplied_inputs import (
@@ -29,6 +35,9 @@ from policyengine_uk.variables.gov.hmrc.income_tax.allowances.allowances import 
 from policyengine_uk.variables.gov.hmrc.income_tax.allowances.marriage_allowance_tax_reduction import (
     marriage_allowance_tax_reduction as baseline_marriage_allowance_tax_reduction,
 )
+from policyengine_uk.variables.gov.hmrc.income_tax.allowances.marriage_allowance_transferable_amount import (
+    rounded_up,
+)
 from policyengine_uk.variables.gov.hmrc.income_tax.net_income import (
     net_income as baseline_net_income,
 )
@@ -45,12 +54,34 @@ CPS_PROPOSAL = (
 )
 
 
-def eligible_cps_spouses(person, period, max_child_age, child_education_levels):
+def eligible_cps_spouses(
+    person, period, max_child_age, child_education_levels, *, splitting=False
+):
     benunit = person.benunit
     couple_member = person("is_claimant_or_partner", period)
     eligible = benunit("is_married", period) & person(
         "is_marriage_allowance_spouse", period
     )
+    if splitting and not entered(person, "is_marriage_allowance_spouse", period):
+        roles, supplied = reform_roles(person, period)
+        # In the absence of role inputs, two married adults can identify
+        # themselves as spouses even across the presumed parent/child age gap.
+        married = benunit("is_married", period)
+        units = person.simulation.populations["benunit"]
+        if not entered(units, "is_married", period) and not entered(
+            units, "relation_type", period
+        ):
+            married = benunit.sum(roles) == 2
+        if entered(person, "marital_status", period):
+            status = person("marital_status", period)
+            spouses = (status == status.possible_values.MARRIED) & person(
+                "is_hbai_adult", period
+            )
+            roles = where(married & (benunit.sum(spouses) == 2), spouses, roles)
+            married = married & spouses
+        couple_member = where(supplied, couple_member, roles)
+        pair = married & couple_member
+        eligible = where(supplied, eligible, pair & (benunit.sum(pair) == 2))
     if max_child_age is not None:
         return eligible & benunit.any(
             ~couple_member & (person("age", period) < max_child_age)
@@ -67,7 +98,15 @@ def create_expanded_ma_reform(
     max_child_age: Optional[int] = None,
     child_education_levels: Optional[List[str]] = None,
     remove_income_condition: bool = True,
+    _parameter_driven: bool = False,
 ) -> Reform:
+    def removes_income_condition(parameters, period):
+        if _parameter_driven:
+            return parameters(
+                period
+            ).gov.contrib.cps.marriage_tax_reforms.expanded_ma.remove_income_condition
+        return remove_income_condition
+
     class meets_expanded_ma_conditions(Variable):
         label = "Qualifies for an expanded Marriage Allowance"
         entity = Person
@@ -75,8 +114,24 @@ def create_expanded_ma_reform(
         value_type = bool
 
         def formula(person, period):
+            child_age_limit = max_child_age
+            if _parameter_driven:
+                root = person.simulation.tax_benefit_system.parameters
+                expanded_ma = root(
+                    period
+                ).gov.contrib.cps.marriage_tax_reforms.expanded_ma
+                baseline = root.baseline(
+                    period
+                ).gov.contrib.cps.marriage_tax_reforms.expanded_ma
+                if not (
+                    expanded_ma.remove_income_condition
+                    or expanded_ma.ma_rate != baseline.ma_rate
+                ):
+                    return False
+                cap = expanded_ma.max_child_age
+                child_age_limit = cap if cap > 0 else None
             return eligible_cps_spouses(
-                person, period, max_child_age, child_education_levels
+                person, period, child_age_limit, child_education_levels
             )
 
     class meets_marriage_allowance_income_conditions(Variable):
@@ -95,7 +150,7 @@ def create_expanded_ma_reform(
             conditions = liable_only_at_marriage_allowance_rates(
                 person, period, parameters
             )
-            if not remove_income_condition:
+            if not removes_income_condition(parameters, period):
                 return conditions
             return conditions | person("meets_expanded_ma_conditions", period)
 
@@ -110,7 +165,10 @@ def create_expanded_ma_reform(
             expanded_ma = parameters(
                 period
             ).gov.contrib.cps.marriage_tax_reforms.expanded_ma
-            if not remove_income_condition or expanded_ma.ma_rate != 1:
+            if (
+                not removes_income_condition(parameters, period)
+                or expanded_ma.ma_rate != 1
+            ):
                 return False
             return person("meets_expanded_ma_conditions", period)
 
@@ -130,8 +188,17 @@ def create_expanded_ma_reform(
             # needs at Step 3, without invoking the statutory election.
             own_allowance = supplied_input(person, "personal_allowance", period)
             if own_allowance is None:
+                # A supplied total of allowances takes precedence over the
+                # pensioner setting, so the transfer out of it does too.
+                supplied = supplied_tax_input(person, ALLOWANCES, period)
+                gov = parameters(period).gov
                 own_allowance = personal_allowance_before_election(
-                    person, period, parameters
+                    person,
+                    period,
+                    parameters,
+                    amount=None
+                    if supplied is None
+                    else gov.hmrc.income_tax.allowances.personal_allowance.amount,
                 )
             income = step_3_income(person, period, parameters)
             unused = where(eligible, max_(0, own_allowance - income), 0)
@@ -220,9 +287,9 @@ def create_expanded_ma_reform(
                 p.gov.contrib.cps.marriage_tax_reforms.expanded_ma.ma_rate,
                 allowances.marriage_allowance.max,
             )
-            amount = allowances.personal_allowance.amount * share
+            amount = personal_allowance_amount(person, period, p.gov) * share
             increment = allowances.marriage_allowance.rounding_increment
-            rounded = np.ceil(amount / increment) * increment
+            rounded = rounded_up(amount, increment)
             # 2015-16 is a fixed amount (ITA 2007 s. 55B(4)(a)) unless the
             # reform's expansion applies.
             fixed = allowances.marriage_allowance.fixed_amount
@@ -243,15 +310,18 @@ def create_expanded_ma_reform(
         entity = Person
         label = "Marriage Allowance tax reduction at stake in the share of deductions"
         documentation = (
-            "Nil for a person who meets the reform's expansion conditions, "
-            "who receives the allowance at any share of reliefs and allowances."
+            "Nil in a year when the reform removes the income condition, for a "
+            "person who meets its expansion conditions: they receive the "
+            "allowance at any share of reliefs and allowances. A reform that "
+            "changes only the rate keeps the income condition, so an amount "
+            "can still be at stake."
         )
         definition_period = YEAR
         unit = GBP
 
         def formula(person, period, parameters):
             return where(
-                remove_income_condition
+                removes_income_condition(parameters, period)
                 & person("meets_expanded_ma_conditions", period),
                 0,
                 reduction_at_stake(person, period, parameters),
@@ -302,6 +372,7 @@ def create_expanded_ma_reform(
 def create_marriage_neutral_income_tax_reform(
     max_child_age: Optional[int] = None,
     child_education_levels: Optional[List[str]] = None,
+    _parameter_driven: bool = False,
 ) -> Reform:
     class meets_ma_neutral_tax_conditions(Variable):
         label = "Qualifies to split income under the CPS proposal"
@@ -310,8 +381,17 @@ def create_marriage_neutral_income_tax_reform(
         value_type = bool
 
         def formula(person, period):
+            child_age_limit = max_child_age
+            if _parameter_driven:
+                neutral = person.simulation.tax_benefit_system.parameters(
+                    period
+                ).gov.contrib.cps.marriage_tax_reforms.marriage_neutral_it
+                if not neutral.neutralise_income_tax:
+                    return False
+                cap = neutral.max_child_age
+                child_age_limit = cap if cap > 0 else None
             return eligible_cps_spouses(
-                person, period, max_child_age, child_education_levels
+                person, period, child_age_limit, child_education_levels, splitting=True
             )
 
     class unadjusted_net_income(Variable):
@@ -362,8 +442,17 @@ def create_marriage_neutral_income_tax_reform(
                     simulation.branches.pop(name, None)
                     release(branch)
 
-            original_tax = joint_tax("cps_separate_income", np.zeros_like(eligible))
-            split_tax = joint_tax("cps_split_income", eligible)
+            # The 2017 winter fuel calculation can already be close to the
+            # default depth when it reaches these two nested tax calculations.
+            limit = sys.getrecursionlimit()
+            try:
+                if limit < 1_100:
+                    sys.setrecursionlimit(1_100)
+                original_tax = joint_tax("cps_separate_income", np.zeros_like(eligible))
+                split_tax = joint_tax("cps_split_income", eligible)
+            finally:
+                if limit < 1_100:
+                    sys.setrecursionlimit(limit)
             return eligible & (split_tax <= original_tax)
 
     def pool(person, period, parameters, name):
@@ -548,3 +637,108 @@ def create_marriage_tax_reform(parameters, period):
 expanded_ma_reform = create_expanded_ma_reform()
 expanded_ma_reform_rate_only = create_expanded_ma_reform(remove_income_condition=False)
 marriage_neutral_it_reform = create_marriage_neutral_income_tax_reform()
+
+
+def create_period_aware_expanded_ma_reform(parameters, period):
+    """The expanded Marriage Allowance, applied only in the years its switch is
+    on or its rate differs from the unreformed one."""
+    from policyengine_uk.reforms.reforms import (
+        finite_parameter_activation,
+        apply_period_aware_reform,
+    )
+
+    prefix = "gov.contrib.cps.marriage_tax_reforms.expanded_ma."
+    leaves = [
+        parameters.get_child(prefix + "remove_income_condition"),
+        parameters.get_child(prefix + "ma_rate"),
+        parameters.baseline.get_child(prefix + "ma_rate"),
+    ]
+    if not finite_parameter_activation(
+        leaves, lambda values: bool(values[0]) or values[1] != values[2]
+    ):
+        return None
+
+    def active(root, year):
+        p = root(year).gov.contrib.cps.marriage_tax_reforms.expanded_ma
+        return (
+            p.remove_income_condition
+            or p.ma_rate
+            != root.baseline(
+                year
+            ).gov.contrib.cps.marriage_tax_reforms.expanded_ma.ma_rate
+        )
+
+    class reform(Reform):
+        def apply(self):
+            apply_period_aware_reform(
+                self,
+                create_expanded_ma_reform(_parameter_driven=True),
+                (
+                    "allowances",
+                    "marriage_allowance_tax_reduction",
+                    "meets_marriage_allowance_income_conditions",
+                    "marriage_allowance_transferable_amount",
+                    "marriage_allowance_reduction_at_stake",
+                    "income_tax_pre_charges",
+                    "income_tax_charges",
+                    "pension_contributions",
+                ),
+                active,
+            )
+
+    return reform
+
+
+def create_period_aware_marriage_neutral_reform(parameters, period):
+    """The marriage-neutral income tax, applied only in the years its switch
+    is on."""
+    from policyengine_uk.reforms.reforms import (
+        parameter_ever_true,
+        apply_period_aware_reform,
+    )
+
+    path = (
+        "gov.contrib.cps.marriage_tax_reforms.marriage_neutral_it.neutralise_income_tax"
+    )
+    if not parameter_ever_true(parameters, path):
+        return None
+
+    def active(root, year):
+        return root(
+            year
+        ).gov.contrib.cps.marriage_tax_reforms.marriage_neutral_it.neutralise_income_tax
+
+    class reform(Reform):
+        def apply(self):
+            apply_period_aware_reform(
+                self,
+                create_marriage_neutral_income_tax_reform(_parameter_driven=True),
+                ("net_income", "adjusted_net_income"),
+                active,
+            )
+
+    return reform
+
+
+def create_period_aware_marriage_tax_reform(parameters, period):
+    """The CPS reforms whose parameters switch them on in any year, each
+    applied only in the years they do. ``create_marriage_tax_reform`` reads
+    the parameters for ``period`` alone and applies the reforms in every year.
+    """
+    reforms = [
+        reform
+        for reform in (
+            create_period_aware_expanded_ma_reform(parameters, period),
+            create_period_aware_marriage_neutral_reform(parameters, period),
+        )
+        if reform is not None
+    ]
+    if not reforms:
+        return None
+
+    class reform(Reform):
+        def apply(self):
+            for part in reforms:
+                part.apply(self)
+
+    return reform

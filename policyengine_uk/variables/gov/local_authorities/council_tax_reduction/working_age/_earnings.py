@@ -1,8 +1,16 @@
 from policyengine_uk.model_api import *
-from policyengine_uk.utils.class_2 import class_2_contribution_weeks, class_2_liable
+from policyengine_uk.variables.gov.dwp.housing_benefit.applicable_income._net_earnings import (
+    without_excluded_basic_income,
+)
+from policyengine_uk.utils.class_2 import class_2_liable
+from policyengine_uk.utils.legacy_means_test_tax import (
+    TAXED_BUT_NOT_COUNTED_BENEFITS,
+    tax_on_counted_income_from_withdrawn_allowance,
+)
 from policyengine_uk.utils.uc_income_tax import (
     earnings_tax_reductions,
     uc_earned_miscellaneous_income,
+    tax_on_trade_from_withdrawn_allowance,
     uc_payroll_report,
     uc_taxable_earned_miscellaneous_income,
     uc_taxable_unearned_miscellaneous_income,
@@ -19,14 +27,14 @@ from policyengine_uk.variables.gov.local_authorities.council_tax_reduction.confi
 
 STATUTORY_PAY = [
     "statutory_sick_pay",
-    "statutory_maternity_pay",
-    "statutory_paternity_pay",
+    "statutory_maternity_pay_received",
+    "statutory_paternity_pay_received",
 ]
 
 # Taxable income in earned_income_tax's base, other than earnings, that the
 # working-age schemes do not count as unearned income. Property income is
 # outside that base (property_income_tax), as are savings and dividends.
-NOT_COUNTED_TAXABLE_UNEARNED = ["scottish_carer_supplement"]
+NOT_COUNTED_TAXABLE_UNEARNED = list(TAXED_BUT_NOT_COUNTED_BENEFITS)
 
 
 def london_disregard_schemes(benunit, period, parameters):
@@ -74,7 +82,13 @@ def _self_employed_net_profit(person, period, parameters, london):
     profit = max_(0, person("self_employment_income", period))
     wales = is_wales_scheme(person.household("country", period))
     allowances = income_tax.allowances.personal_allowance.amount + where(
-        wales, person("blind_persons_allowance", period), 0
+        wales,
+        add(
+            person,
+            period,
+            ["blind_persons_allowance", "blind_persons_allowance_from_claim"],
+        ),
+        0,
     )
     # The basic rate is the first band of the rest-of-UK scale (ITA 2007
     # s. 6(2)) and the second of the Scottish scale, after the starter rate,
@@ -88,20 +102,19 @@ def _self_employed_net_profit(person, period, parameters, london):
     notional_tax = basic_rate * max_(0, profit - allowances)
     notional_class_4 = (
         person("ni_class_4_liable", period)
-        * class_4.rates.main
+        * class_4.contribution_scale.components[1].rate
         * max_(
             0,
-            min_(profit, class_4.thresholds.upper_profits_limit)
-            - class_4.thresholds.lower_profits_limit,
+            min_(profit, class_4.contribution_scale.components[2].threshold)
+            - class_4.contribution_scale.components[1].threshold,
         )
     )
     # Omitted from 6 April 2024 (SI 2024/377); the flat rate is nil from
     # 2024-25.
     notional_class_2 = (
-        person("ni_liable", period)
+        person("ni_class_2_weeks", period)
         * class_2_liable(profit, class_2)
         * class_2.flat_rate
-        * class_2_contribution_weeks(period.start.year)
     )
     # ITA 2007 Part 3 Chapters 2, 3 and 3A, including the blind person's
     # allowance and marriage reliefs, as in pension-age CTR.
@@ -147,13 +160,53 @@ def _pay_and_miscellaneous_tax(person, period):
     return income_tax - miscellaneous_tax, class_1, miscellaneous_tax
 
 
+@without_excluded_basic_income(ctr=True)
+def _london_pay_tax(benunit, period, parameters):
+    person = benunit.members
+    return person(PRE_CHARGE_TAX, period) - person(
+        "pension_credit_income_tax_without_employment_income", period
+    )
+
+
+def _legacy_earnings(person, period, parameters):
+    """Net pay, net profit and the pension contributions to take off them, per
+    person, without Universal Credit (see working_age_earnings)."""
+    pay_tax, class_1, _ = _pay_and_miscellaneous_tax(person, period)
+    pay = person("employment_income", period) + add(person, period, STATUTORY_PAY)
+    masks, _ = london_disregard_schemes(person.benunit, period, parameters)
+    london = np.logical_or.reduce(masks)
+    # Paragraph 52(3). The legacy means test attributes to pay the tax
+    # that would fall away without it. Leave tax on other income in place.
+    if london.any():
+        extra_tax = _london_pay_tax(
+            person.simulation.populations["benunit"], period, parameters
+        )
+        pay_tax = where(london, max_(0, extra_tax), pay_tax)
+        class_1 = where(london, person("ni_class_1_employee", period), class_1)
+    employed = max_(0, pay - pay_tax - class_1)
+    self_employed = _self_employed_net_profit(person, period, parameters, london)
+    pension_rate = person.benunit(
+        "council_tax_reduction_pension_contribution_deduction_rate", period
+    )
+    pension = pension_rate * person("pension_contributions", period)
+    return employed, self_employed, pension
+
+
+def deductible_pension_contributions(person, period, parameters):
+    """Paragraph 52(3) limits the deduction to the contributor's own earnings."""
+    employed, self_employed, pension = _legacy_earnings(person, period, parameters)
+    return min_(pension, employed + self_employed)
+
+
 def working_age_earnings(person, period, parameters):
     """Net earnings and the employed part of them, per person.
 
     With an award of Universal Credit:
     - Wales uses the Secretary of State's figure for the award, which is the
       model's Universal Credit earned income before the work allowance, after
-      the minimum income floor (WSI 2013/3029 Sch 6 para 9);
+      the minimum income floor (WSI 2013/3029 Sch 6 para 9). The floor's
+      extra earnings count only for the share of the year when the floor
+      isn't suspended;
     - Scotland calculates earnings on the Universal Credit basis (SSI 2021/249
       regs 49 and 51(2)): employed earnings including statutory sick,
       maternity and paternity pay, and self-employed profit, less the income
@@ -184,7 +237,15 @@ def working_age_earnings(person, period, parameters):
     )
     wales = is_wales_scheme(person.household("country", period))
     wales_universal_credit = person("uc_individual_earned_income", period)
-    pay_tax, class_1, miscellaneous_tax = _pay_and_miscellaneous_tax(person, period)
+    actual = person("uc_individual_earned_income_before_mif", period)
+    suspended_months = parameters(
+        period
+    ).gov.dwp.universal_credit.means_test.minimum_income_floor.suspended_months
+    if suspended_months > 0:
+        wales_universal_credit = actual + (wales_universal_credit - actual) * (
+            1 - suspended_months / MONTHS_IN_YEAR
+        )
+    _, _, miscellaneous_tax = _pay_and_miscellaneous_tax(person, period)
     miscellaneous = uc_earned_miscellaneous_income(person, period)
     # A qualifying payroll report replaces the whole non-trade estimate.
     # UC then deducted tax on pay alone, even if a reform excluded other income.
@@ -192,27 +253,10 @@ def working_age_earnings(person, period, parameters):
     miscellaneous_tax = where(use_report, 0, miscellaneous_tax)
     scotland_universal_credit = max_(
         0,
-        person("uc_individual_earned_income_before_mif", period)
-        - (miscellaneous - miscellaneous_tax),
+        actual - (miscellaneous - miscellaneous_tax),
     )
 
-    pay = person("employment_income", period) + add(person, period, STATUTORY_PAY)
-    masks, _ = london_disregard_schemes(person.benunit, period, parameters)
-    london = np.logical_or.reduce(masks)
-    # Paragraph 52(3). The legacy means test attributes to pay the tax
-    # that would fall away without it. Leave tax on other income in place.
-    if london.any():
-        extra_tax = person(PRE_CHARGE_TAX, period) - person(
-            "pension_credit_income_tax_without_employment_income", period
-        )
-        pay_tax = where(london, max_(0, extra_tax), pay_tax)
-        class_1 = where(london, person("ni_class_1_employee", period), class_1)
-    employed = max_(0, pay - pay_tax - class_1)
-    self_employed = _self_employed_net_profit(person, period, parameters, london)
-    pension_rate = person.benunit(
-        "council_tax_reduction_pension_contribution_deduction_rate", period
-    )
-    pension = pension_rate * person("pension_contributions", period)
+    employed, self_employed, pension = _legacy_earnings(person, period, parameters)
     legacy = max_(0, employed + self_employed - pension)
     legacy_employed = np.divide(
         legacy * employed,
@@ -239,15 +283,24 @@ def working_age_unearned_income_tax(person, period, parameters):
     earned_income_tax too. Less the tax on earnings, the rest is tax on
     pensions, benefits and the miscellaneous income Universal Credit counts as
     unearned, shared pro rata with the taxable ones the schemes do not count
-    (the Scottish Carer Supplement). The tax on the other miscellaneous
-    income, which the schemes also count as unearned income, is added
-    (_pay_and_miscellaneous_tax).
+    (Carer's Allowance Supplement and the Scottish Carer Supplement). The tax
+    on the other miscellaneous income, which the schemes also count as unearned
+    income, is added (_pay_and_miscellaneous_tax). earned_income_tax
+    leaves out the tax that a Gift Aid shortfall brings back. So the part on a
+    trade comes out of the tax on earnings here, and what the trade doesn't bear
+    is added as far as it falls on pensions and benefits.
     """
+    trade_tax = tax_on_trade_from_withdrawn_allowance(person, period, parameters)
+    earnings_tax = person("uc_income_tax_on_earnings", period) - trade_tax
+    withdrawn = min_(
+        tax_on_counted_income_from_withdrawn_allowance(person, period, parameters),
+        max_(0, person("gift_aid_charge", period) - trade_tax),
+    )
     other_non_savings_tax = max_(
         0,
         person("earned_income_tax", period)
         - earnings_tax_reductions(person, period, parameters)
-        - person("uc_income_tax_on_earnings", period),
+        - max_(0, earnings_tax),
     )
     base = add(
         person, period, ["taxable_pension_income", "taxable_social_security_income"]
@@ -260,4 +313,4 @@ def working_age_unearned_income_tax(person, period, parameters):
         where=base > 0,
     )
     _, _, miscellaneous_tax = _pay_and_miscellaneous_tax(person, period)
-    return other_non_savings_tax * counted_share + miscellaneous_tax
+    return other_non_savings_tax * counted_share + miscellaneous_tax + withdrawn

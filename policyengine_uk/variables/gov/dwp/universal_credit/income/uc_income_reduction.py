@@ -1,7 +1,7 @@
 from policyengine_uk.model_api import *
 from policyengine_uk.variables.gov.dwp.universal_credit._assessment_periods import (
     counted_student_income,
-    income_reduction_without_student_income,
+    monthly_award_before_student_income,
     stands_as_supplied,
     student_income_reduction,
 )
@@ -22,9 +22,13 @@ class uc_income_reduction(Variable):
         unearned_income_reduction = benunit("uc_unearned_income", period)
         maximum_credit = benunit("uc_maximum_amount", period)
         total_reduction = earned_income_reduction + unearned_income_reduction
-        reduction = min_(
+        reduction = annual_reduction(
+            benunit,
+            period,
+            parameters,
             maximum_credit,
             total_reduction,
+            unearned_income_reduction,
         )
         student_income = benunit.sum(
             counted_student_income(benunit, period, parameters)
@@ -39,16 +43,58 @@ class uc_income_reduction(Variable):
             taken_off = student_income_reduction(benunit, period, parameters)
         else:
             taken_off = benunit("uc_student_income_reduction", period)
-        with_student_income = min_(
-            maximum_credit,
-            income_reduction_without_student_income(benunit, period, parameters)
-            + taken_off,
-        )
-        # Where student income uses up the award in every period, 32-bit storage
-        # can leave a fraction of a penny. That is not an award.
-        with_student_income = where(
-            maximum_credit - with_student_income < 0.005,
-            maximum_credit,
-            with_student_income,
-        )
+        # Reconcile the yearly reduction with the same rounded monthly award
+        # used to limit the student deduction. Keep the annual calculation for
+        # every other family, including those in a mixed simulation.
+        monthly = monthly_award_before_student_income(benunit, period, parameters)
+        before = monthly.sum(axis=0) if monthly.ndim == 2 else monthly * MONTHS_IN_YEAR
+        remaining = max_(0, before - np.round(taken_off.astype(np.float64), 2))
+        with_student_income = max_(0, maximum_credit - remaining)
         return where(student_income > 0, with_student_income, reduction)
+
+
+def annual_reduction(
+    benunit,
+    period,
+    parameters,
+    maximum_credit,
+    total_reduction,
+    unearned_income_reduction,
+):
+    p = parameters(period).gov.dwp.universal_credit.means_test
+    annual = min_(maximum_credit, total_reduction)
+    suspended = p.minimum_income_floor.suspended_months
+    # Only a partial suspension needs two earnings calculations.
+    if not 0 < suspended < MONTHS_IN_YEAR:
+        return annual
+
+    claimants = benunit.members("is_uc_assessed_claimant", period)
+    actual = add_for_members(
+        benunit, period, ["uc_individual_earned_income_before_mif"], claimants
+    )
+    with_floor = add_for_members(
+        benunit, period, ["uc_individual_earned_income"], claimants
+    )
+    active = MONTHS_IN_YEAR - suspended
+    allowance = benunit("uc_work_allowance", period)
+    uplift = parameters(
+        period
+    ).gov.dwp.universal_credit.standard_allowance.temporary_increase
+    base = (maximum_credit - uplift.amount * uplift.months) / MONTHS_IN_YEAR
+
+    def award(earnings, months, uplift_months):
+        tapered = p.reduction_rate * max_(0, earnings - allowance)
+        monthly = (tapered + unearned_income_reduction) / MONTHS_IN_YEAR
+        return uplift_months * max_(0, base + uplift.amount - monthly) + (
+            months - uplift_months
+        ) * max_(0, base - monthly)
+
+    # Both the suspension and the temporary increase start the tax
+    # year in force. In 2021-22 they overlap for April through July.
+    overlap = min_(suspended, uplift.months)
+    split = award(actual, suspended, overlap) + award(
+        with_floor, active, uplift.months - overlap
+    )
+    # Subtracting the award leaves exactly nil when no month has one.
+    # Adding up the monthly reductions could leave a fraction of a penny.
+    return where(with_floor > actual, maximum_credit - split, annual)

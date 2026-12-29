@@ -125,7 +125,7 @@ from policyengine_uk import Simulation
 YEAR = 2026
 SPAN = "2026-01-01.2026-12-31"
 INCIDENCE = "gov.contrib.policyengine.employer_ni."
-RATE = "gov.hmrc.national_insurance.class_1.rates.employer"
+RATE = "gov.hmrc.national_insurance.class_1.employer_scale[1].rate"
 VARIABLES = [
     "ni_employer",
     "income_tax",

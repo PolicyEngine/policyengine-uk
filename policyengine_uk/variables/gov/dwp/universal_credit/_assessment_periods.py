@@ -66,10 +66,43 @@ def counted_student_income(benunit, period, parameters):
     return counted * benunit.project(benunit("uc_unearned_income", period) == modelled)
 
 
-def income_reduction_without_student_income(benunit, period, parameters):
+def monthly_award_before_student_income(benunit, period, parameters):
+    """Round each reg. 22 deduction separately under regs. 6 and 73."""
     p = parameters(period).gov.dwp.universal_credit.means_test
-    return p.reduction_rate * benunit("uc_earned_income", period) + unearned_income(
+    maximum = benunit("uc_maximum_amount", period).astype(np.float64)
+    earnings = benunit("uc_earned_income", period).astype(np.float64)
+    other = unearned_income(
         benunit, period, parameters, leave_out=[STUDENT_INCOME]
+    ).astype(np.float64)
+    suspended = p.minimum_income_floor.suspended_months
+    if 0 < suspended < MONTHS_IN_YEAR:
+        # In 2021-22 the first four months have no floor and the first
+        # six have the uplift. Align student periods from the year's start.
+        claimants = benunit.members("is_uc_assessed_claimant", period)
+        actual = add_for_members(
+            benunit, period, ["uc_individual_earned_income_before_mif"], claimants
+        )
+        floor = add_for_members(
+            benunit, period, ["uc_individual_earned_income"], claimants
+        )
+        months = np.arange(MONTHS_IN_YEAR)[:, None]
+        uplift = parameters(
+            period
+        ).gov.dwp.universal_credit.standard_allowance.temporary_increase
+        maximum = maximum + uplift.amount * (
+            MONTHS_IN_YEAR * (months < uplift.months) - uplift.months
+        )
+        split = where(months < suspended, actual, floor).astype(np.float64)
+        earnings = where(
+            floor > actual,
+            max_(0, split - benunit("uc_work_allowance", period)),
+            earnings,
+        )
+    return max_(
+        0,
+        nearest_penny(maximum / MONTHS_IN_YEAR)
+        - nearest_penny(p.reduction_rate * earnings / MONTHS_IN_YEAR)
+        - nearest_penny(other / MONTHS_IN_YEAR),
     )
 
 
@@ -80,24 +113,14 @@ def award_and_student_income(benunit, period, parameters):
     periods = np.clip(
         person("uc_student_income_assessment_periods", period), 1, MONTHS_IN_YEAR
     )
-    income = nearest_penny(
-        counted_student_income(benunit, period, parameters).astype(np.float64) / periods
-    )
-    maximum = benunit("uc_maximum_amount", period).astype(np.float64)
-    reduction = income_reduction_without_student_income(
-        benunit, period, parameters
-    ).astype(np.float64)
-    award = max_(0, maximum - reduction) / MONTHS_IN_YEAR
+    # The yearly student amount already consists of whole monthly pennies.
+    annual = counted_student_income(benunit, period, parameters)
+    income = np.rint(annual.astype(np.float64) * 100 / periods) / 100
+    award = monthly_award_before_student_income(benunit, period, parameters)
     income = np.stack(
         [benunit.sum(income * (periods > number)) for number in range(MONTHS_IN_YEAR)]
     )
-    # The rest of the model leaves fractions of a penny in the year's award.
-    # Student income ends the award of a period where it does so to the penny.
-    award_in_pence = nearest_penny(maximum / MONTHS_IN_YEAR) - nearest_penny(
-        reduction / MONTHS_IN_YEAR
-    )
-    ends = (income > 0) & (np.round(income - award_in_pence, 4) >= 0)
-    return award, where(ends, max_(income, award), income)
+    return award, income
 
 
 def adds_up(amounts, total):
@@ -156,10 +179,14 @@ def benefit_cap_reductions_by_period(benunit, period, awards):
     other_benefits = benunit("uc_benefit_cap_welfare_benefits", period).astype(
         np.float64
     ) - benunit("universal_credit_pre_benefit_cap", period)
+    cap = benunit("uc_benefit_cap", period).astype(np.float64)
+    childcare = benunit("uc_childcare_element", period).astype(np.float64)
     excess = (
-        other_benefits - benunit("uc_benefit_cap", period)
-    ) / MONTHS_IN_YEAR + awards
-    childcare = benunit("uc_childcare_element", period) / MONTHS_IN_YEAR
+        awards
+        + nearest_penny(other_benefits / MONTHS_IN_YEAR)
+        - nearest_penny(cap / MONTHS_IN_YEAR)
+    )
+    childcare = nearest_penny(childcare / MONTHS_IN_YEAR)
     reductions = where(awards > 0, max_(excess - childcare, 0), 0)
     share = benunit("benefit_cap_share_of_year_in_operation", period)
     return where(share < 1, min_(reductions, awards) * share, reductions)

@@ -14,13 +14,14 @@
 # Child Benefit: (27.05 + 17.90) x 52 = 2,337.40 in 2026-27.
 
 - name: A grant that lowers Universal Credit leaves Oxford's reduction as it was
-  # Net earned income 19,500 - 1,386 - 554.40 = 17,559.60. The award before
-  # student income is 7,421.58, and 3,500 - 9 x 110 = 2,510 of the grant comes off
-  # it: 4,911.58. Income with no student income: 17,559.60 + 7,421.58 + 2,337.40 =
+  # 55% x (17,559.5968 - 8,520) / 12 rounds to 414.31. Each award starts
+  # at 1,032.78 - 414.31 = 618.47. The grant counts for 3,500 / 9 - 110,
+  # rounded to 278.89. 12 x 618.47 - 9 x 278.89 = 4,911.63. Without student
+  # income the annual calculation gives 17,559.60 + 7,421.58 + 2,337.40 =
   # 27,318.58, 525.36 a week: 75%. The lower award would give 477.09 a week, below
   # 480: 100%, or 1,800.
   period: 2026
-  absolute_error_margin: 0.01
+  absolute_error_margin: 0.003
   input:
     people:
       student:
@@ -46,16 +47,16 @@
         local_authority: OXFORD
         council_tax: 1_800
   output:
-    universal_credit: 4_911.58
+    universal_credit: 4_911.63
     oxford_council_tax_reduction: 1_350
 
 - name: A loan that ends the award in term time leaves Oxford's reduction as it was
   # Net earned income 26,000 - 2,686 - 1,074.40 = 22,239.60. The award before
   # student income is 4,847.58, and a loan of 6,000 leaves 3 of its 12 periods:
-  # 1,211.90. Income with no student income: 22,239.60 + 4,847.58 + 2,337.40 =
+  # 3 x 403.97 = 1,211.91. Income with no student income: 22,239.60 + 4,847.58 + 2,337.40 =
   # 29,424.58, 565.86 a week: 50%.
   period: 2026
-  absolute_error_margin: 0.01
+  absolute_error_margin: 0.003
   input:
     people:
       student:
@@ -81,7 +82,7 @@
         local_authority: OXFORD
         council_tax: 1_800
   output:
-    universal_credit: 1_211.90
+    universal_credit: 1_211.91
     oxford_council_tax_reduction: 900
 
 - name: A loan that ends the award all year leaves Oxford's reduction as it was
@@ -123,11 +124,12 @@
   # Model reform, not current law: the route the model keeps before April 2025,
   # which counts net earnings and the award but not Child Benefit. Net earned
   # income 25,000 - 2,486 - 994.40 = 21,519.60. Award before student income:
-  # 11,829.12 - 55% x (21,519.60 - 8,208) = 4,507.74. Less 1,610 of the grant:
-  # 2,897.74. Income with no student income: 26,027.34, 500.53 a week: 75% under
-  # the 2025-26 bands. The lower award would give 469.56 a week: 100%.
+  # 985.76 - 610.11 = 375.65 per month using net pay of 21,519.5968.
+  # 12 x 375.65 - 9 x 178.89 = 2,897.79. Without student income the annual
+  # calculation gives 21,519.60 + 4,507.74 = 26,027.34, 500.53 a week: 75% under
+  # the 2025-26 bands. The lower award would give 469.57 a week: 100%.
   period: 2025
-  absolute_error_margin: 0.01
+  absolute_error_margin: 0.003
   input:
     gov.local_authorities.oxford.council_tax_reduction.universal_credit.in_effect: false
     people:
@@ -154,7 +156,7 @@
         local_authority: OXFORD
         council_tax: 1_800
   output:
-    universal_credit: 2_897.74
+    universal_credit: 2_897.79
     oxford_council_tax_reduction: 1_350
 
 - name: A large loan beside a payroll report leaves Oxford's reduction as it was

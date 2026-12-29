@@ -13,7 +13,9 @@ class is_before_child_benefit_terminal_date(Variable):
         "left, or after their last external examination if they were entered "
         "for one (Child Benefit (General) Regulations 2006 reg. 7(2), Cases 1 "
         "and 2). The model holds one education status for the year and no "
-        "leaving date, so this is false unless set."
+        "leaving date, so this is false unless set. "
+        "It applies only to the year it is entered for. Enter it again for "
+        "any later year it is true of."
     )
     definition_period = YEAR
     default_value = False

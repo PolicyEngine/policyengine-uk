@@ -1,7 +1,10 @@
 from policyengine_uk.model_api import *
-from policyengine_uk.utils.employee_ni import average_employee_additional_rate
+from policyengine_uk.utils.employee_ni import primary_class_1_on_pay
 from policyengine_uk.utils.income_tax import calc_main_income_tax
 from policyengine_uk.utils.single_precision import exact_amount, whole_pence
+from policyengine_uk.variables.gov.hmrc.national_insurance.class_1.ni_class_1_contracted_out_earnings import (
+    monthly_rebate_band,
+)
 
 
 class esa_exempt_work_earnings(Variable):
@@ -32,7 +35,8 @@ class esa_exempt_work_earnings(Variable):
         "the main and additional primary rates on the pay between the primary "
         "threshold and the upper earnings limit and above it. The model "
         "spreads pay evenly across month ends from April to March and uses "
-        "the additional rate in force on each payday. Statutory "
+        "the additional rate in force on each payday, and leaves out paydays "
+        "outside the ages of liability (ni_class_1_primary_liable). Statutory "
         "sick, maternity and paternity pay are not earnings (reg 95(2)(b)), "
         "so they add neither to the pay nor to the tax and contributions "
         "taken off it. A second job taxed at the basic "
@@ -78,7 +82,13 @@ class esa_exempt_work_earnings(Variable):
         rates = income_tax.rates
         scottish = person("pays_scottish_income_tax", period)
         allowances = add(
-            person, period, ["personal_allowance", "blind_persons_allowance"]
+            person,
+            period,
+            [
+                "personal_allowance",
+                "blind_persons_allowance",
+                "blind_persons_allowance_from_claim",
+            ],
         )
         profit = max_(0, person("self_employment_income", period))
         personal_pension = person("personal_pension_contributions", period)
@@ -138,9 +148,10 @@ class esa_exempt_work_earnings(Variable):
         notional_class_2 = (
             class_2_rule.deducted
             * class_2_due
-            * person("ni_liable", period)
+            # The weeks the person's age leaves payable (SSCBA 1992 s.11(7)),
+            # up to the 52 this weekly figure is averaged over.
+            * min_(person("ni_class_2_weeks", period), WEEKS_IN_YEAR)
             * nics.class_2.flat_rate
-            * WEEKS_IN_YEAR
         )
         net_profit = max_(
             0,
@@ -159,7 +170,15 @@ def esa_pay_deductions(person, period, parameters):
     p = parameters(period)
     income_tax = p.gov.hmrc.income_tax
     rates = income_tax.rates
-    allowances = add(person, period, ["personal_allowance", "blind_persons_allowance"])
+    allowances = add(
+        person,
+        period,
+        [
+            "personal_allowance",
+            "blind_persons_allowance",
+            "blind_persons_allowance_from_claim",
+        ],
+    )
     profit = max_(0, person("self_employment_income", period))
     personal_pension = person("personal_pension_contributions", period)
     personal_pension_from_profit = where(profit > 0, personal_pension, 0)
@@ -183,19 +202,23 @@ def esa_pay_deductions(person, period, parameters):
     # and losses move.
     mca_reduction = person("married_couples_allowance_deduction", period)
     tax_on_pay = max_(0, tax_on_pay - mca_reduction)
-    nics = p.gov.hmrc.national_insurance
-    class_1 = nics.class_1
-    primary_threshold = class_1.employee_scale.components[1].threshold * WEEKS_IN_YEAR
-    upper_earnings_limit = (
-        class_1.employee_scale.components[2].threshold * WEEKS_IN_YEAR
-    )
-    pay_above_upper_limit = max_(0, pay - upper_earnings_limit)
-    additional_rate = average_employee_additional_rate(parameters, period)
-    class_1_on_pay = person("ni_liable", period) * (
-        class_1.employee_scale.components[1].rate
-        * (max_(0, pay - primary_threshold) - pay_above_upper_limit)
-        + additional_rate * pay_above_upper_limit
-    )
+    class_1_on_pay = primary_class_1_on_pay(person, period, parameters, pay)
+    class_1 = p.gov.hmrc.national_insurance.class_1
+    rate = class_1.contracted_out.employee_rate
+    if rate:
+        # Use actual contributions where the bases agree. Otherwise keep
+        # statutory pay out of both the ordinary charge and the rebate.
+        member = person("is_in_contracted_out_pension_scheme", period)
+        band = monthly_rebate_band(person, period, class_1, pay)
+        months = sum(
+            person("ni_class_1_primary_liable", month)
+            for month in period.get_subperiods(MONTH)
+        )
+        class_1_on_pay = where(
+            member & (pay == person("ni_class_1_income", period)),
+            person("ni_class_1_employee", period),
+            max_(0, class_1_on_pay - months * band * rate),
+        )
     pension_from_pay = (
         employee_pension + personal_pension - personal_pension_from_profit
     )

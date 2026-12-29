@@ -1,7 +1,4 @@
 from policyengine_uk.model_api import *
-from policyengine_uk.variables.gov.dwp.universal_credit._assessment_periods import (
-    nearest_penny,
-)
 
 
 class uc_student_income(Variable):
@@ -35,13 +32,23 @@ class uc_student_income(Variable):
 
     def formula(person, period, parameters):
         p = parameters(period).gov.dwp.universal_credit.means_test
+
         # Each counts as at least nil, so one is never set against the other.
-        yearly_amount = max_(
-            0, person("student_loan_counted_for_benefits", period)
-        ) + max_(0, person("student_grant_counted_for_benefits", period))
-        periods = person("uc_student_income_assessment_periods", period)
+        # Recover the entered pennies separately before float32 addition can
+        # lose a half-penny tie in the monthly amount.
+        def pennies(name):
+            amount = person(name, period).astype(np.float64)
+            return np.rint(max_(0, amount) * 100).astype(np.int64)
+
+        yearly_pence = pennies("student_loan_counted_for_benefits") + pennies(
+            "student_grant_counted_for_benefits"
+        )
+        periods = person("uc_student_income_assessment_periods", period).astype(
+            np.int64
+        )
         # Reg. 71 steps 3 and 4: (amount / periods - 110) in each period, to
         # the penny (reg. 6(1); in Northern Ireland reg. 7(1)).
-        yearly_amount = yearly_amount.astype(np.float64)
-        monthly_amount = yearly_amount / max_(periods, 1) - p.student_income_disregard
-        return periods * nearest_penny(max_(0, monthly_amount)) * (periods > 0)
+        divisor = max_(periods, 1)
+        disregard = np.rint(p.student_income_disregard * 100)
+        monthly_pence = (yearly_pence + divisor // 2) // divisor
+        return max_(0, periods) * max_(0, monthly_pence - disregard) / 100
