@@ -25,7 +25,7 @@
     adult_dependants_grant: [3545,0,0]
     parents_learning_allowance: [2024,0,0]
 
-- name: A married partner of 17 counts even without adult status
+- name: A partner of 17 counts where the family is entered as a couple
   period: 2026
   absolute_error_margin: 0.01
   input:
@@ -40,6 +40,7 @@
       family:
         members: [student, partner]
         is_married: true
+        is_couple: true
     households:
       home:
         members: [student, partner]
@@ -1060,3 +1061,119 @@
   output:
     adult_dependants_grant: [0, 3545, 0, 0]
     parents_learning_allowance: [0, 2024, 0, 0]
+
+# The mother's £30,000 is not the student's partner's.
+- name: A student at the home of a mother and a stepfather
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    people:
+      stepfather:
+        age: 47
+      mother:
+        age: 45
+        is_parent: true
+        employment_income: 30000
+      student:
+        current_education: TERTIARY
+        is_parent: true
+        age: 20
+      child:
+        age: 1
+    benunits:
+      family:
+        members: [stepfather, mother, student, child]
+        is_married: true
+    households:
+      home:
+        members: [stepfather, mother, student, child]
+        region: LONDON
+  output:
+    adult_dependants_grant: [0, 0, 0, 0]
+    parents_learning_allowance: [0, 0, 2024, 0]
+
+- name: A daughter of 16 with a child of her own is not the spouse
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    people:
+      student:
+        current_education: TERTIARY
+        is_parent: true
+        age: 38
+      spouse:
+        age: 40
+        employment_income: 16000
+      daughter:
+        age: 16
+        is_parent: true
+      baby:
+        age: 1
+    benunits:
+      family:
+        members: [student, spouse, daughter, baby]
+        is_married: true
+    households:
+      home:
+        members: [student, spouse, daughter, baby]
+        region: LONDON
+  output:
+    adult_dependants_grant: [0, 0, 0, 0]
+    parents_learning_allowance: [1479, 0, 0, 0]
+
+- name: A married student couple beside grandparents who are marked as parents
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    people:
+      grandfather:
+        age: 66
+        is_parent: true
+      grandmother:
+        age: 64
+        is_parent: true
+      student:
+        current_education: TERTIARY
+        is_parent: true
+        age: 30
+      spouse:
+        age: 32
+        is_parent: true
+      child:
+        age: 5
+    benunits:
+      family:
+        members: [grandfather, grandmother, student, spouse, child]
+        is_married: true
+    households:
+      home:
+        members: [grandfather, grandmother, student, spouse, child]
+        region: LONDON
+  output:
+    adult_dependants_grant: [0, 0, 3545, 0, 0]
+    parents_learning_allowance: [0, 0, 2024, 0, 0]
+
+# A married parent whose spouse lives elsewhere can have a child of 17.
+- name: Marriage alone leaves a member of 17 a child
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    people:
+      student:
+        age: 38
+        current_education: TERTIARY
+        is_parent: true
+      child:
+        age: 17
+        current_education: UPPER_SECONDARY
+    benunits:
+      family:
+        members: [student, child]
+        is_married: true
+    households:
+      home:
+        members: [student, child]
+        region: LONDON
+  output:
+    adult_dependants_grant: [0, 0]
+    parents_learning_allowance: [2024, 0]
