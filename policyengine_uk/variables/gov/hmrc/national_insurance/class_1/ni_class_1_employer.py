@@ -1,9 +1,12 @@
 from policyengine_uk.model_api import *
 from policyengine_uk.utils.employer_ni import (
     by_secondary_rate,
+    monthly_contracted_out_credit,
+    monthly_main_contribution,
     secondary_class_1,
     secondary_class_1_bands,
 )
+from policyengine_uk.utils.supplied_inputs import is_supplied_input
 
 
 class ni_class_1_employer(Variable):
@@ -85,6 +88,7 @@ class ni_class_1_employer(Variable):
         for month in period.get_subperiods(MONTH):
             band = person("ni_class_1_contracted_out_earnings", month)
             primary = person("ni_class_1_employee_primary", month)
-            unused = max_(band * rebate.employee_rate - primary, 0)
-            credit += band * rebate.employer_rate + unused
+            if is_supplied_input(person, "ni_class_1_employee_primary", month, primary):
+                primary = monthly_main_contribution(earnings, class_1)
+            credit += monthly_contracted_out_credit(primary, band, rebate)
         return ordinary - credit

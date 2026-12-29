@@ -2,7 +2,7 @@ from policyengine_uk.model_api import *
 
 
 class is_full_year_category_a_director(Variable):
-    label = "Full-year category A director, one employment (2022–23 and 2023–24)"
+    label = "Full-year director, one employment (2015–16, 2022–23 and 2023–24)"
     documentation = (
         "Declares directorship throughout the tax year, one employment and "
         "category A until State Pension age. Model year 2022 uses this fact for "
@@ -10,8 +10,9 @@ class is_full_year_category_a_director(Variable):
         "and employer National Insurance, and model year 2023 for employee "
         "National Insurance. Both years' employee rates also set the National "
         "Insurance that income-related ESA takes off the director's pay. In "
-        "model year 2015 it gives a director in a contracted-out scheme, whose "
-        "category is another one, the yearly limits of the rebate. In "
+        "2015–16 a director in a contracted-out scheme can also use this "
+        "input despite being outside category A. Annual limits then apply "
+        "to the rebate and the Class 1 threshold for the Class 4 maximum. In "
         "other years the rates did not change during "
         "the year, so directors pay the ordinary rates and the fact changes no "
         "National Insurance. A value entered for one year carries forward to later years, "

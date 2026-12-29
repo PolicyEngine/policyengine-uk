@@ -26,4 +26,6 @@ class ni_class_1_employee(Variable):
         ):
             return primary + additional
         band = person("ni_class_1_contracted_out_earnings", period)
-        return primary - min_(primary, band * rebate.employee_rate) + additional
+        return (
+            primary - min_(max_(primary, 0), band * rebate.employee_rate) + additional
+        )

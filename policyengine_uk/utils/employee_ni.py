@@ -102,6 +102,27 @@ def monthly_primary_threshold(month, weekly):
     return monthly
 
 
+def contracted_out_primary(person, period, class_1, paydays):
+    """Unreduced main Class 1 on liable paydays for regulation 100(4)."""
+    scale = class_1.employee_scale.components
+    main, upper = scale[1], scale[2]
+    director = person("is_full_year_category_a_director", period)
+    # Regulation 11(3): £672 monthly, £8,060 annually in 2015–16.
+    threshold = where(
+        director,
+        main.threshold * WEEKS_IN_YEAR,
+        monthly_primary_threshold(period, main.threshold) * 12,
+    )
+    pay = person("ni_class_1_income", period)
+    # Regulation 8(3): apply the full annual limits to a director's pay
+    # on liable paydays. Ordinary employees have a separate period each month.
+    share = paydays / 12
+    earnings = where(director, pay * share, pay)
+    band = max_(np.minimum(earnings, upper.threshold * WEEKS_IN_YEAR) - threshold, 0)
+    member = person("is_in_contracted_out_pension_scheme", period)
+    return member * main.rate * band * where(director, 1, share)
+
+
 def primary_class_1_on_pay(person, period, parameters, pay):
     """Primary Class 1 on annual pay spread evenly over the year's paydays,
     on those when the person's age makes it payable.

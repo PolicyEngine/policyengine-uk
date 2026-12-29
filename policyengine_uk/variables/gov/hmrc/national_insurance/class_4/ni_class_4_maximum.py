@@ -1,4 +1,6 @@
 from policyengine_uk.model_api import *
+from policyengine_uk.utils.employee_ni import contracted_out_primary
+from policyengine_uk.utils.supplied_inputs import is_supplied_input
 
 
 class ni_class_4_maximum(Variable):
@@ -50,6 +52,29 @@ class ni_class_4_maximum(Variable):
             * (payable | neither_payable)
             for payable, month in zip(liable, months)
         ).astype(np.float32)
+        if period.start.year == 2015:
+            # Reconstruct the unreduced main charge when the rebate hid
+            # liability or the entered payment may already include the rebate.
+            entered = any(
+                is_supplied_input(
+                    person,
+                    "ni_class_1_employee_primary",
+                    month,
+                    person("ni_class_1_employee_primary", month),
+                )
+                for month in months
+            )
+            hidden = (person("ni_class_1_employee", period) == 0) & (
+                class_2_contributions == 0
+            )
+            unreduced = contracted_out_primary(
+                person, period, ni.class_1, np.sum(liable, axis=0)
+            )
+            primary_class_1_contributions = where(
+                (unreduced > 0) & (hidden | entered),
+                unreduced,
+                primary_class_1_contributions,
+            ).astype(np.float32)
         step_4_raw = step_3 - class_2_contributions - primary_class_1_contributions
         step_4 = max_(step_4_raw, 0)
         # Case 1: Step Four exceeds primary Class 1 + Class 2 + main-rate

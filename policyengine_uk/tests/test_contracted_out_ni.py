@@ -241,3 +241,35 @@ def test_carers_allowance_counts_the_lower_contribution(contracted):
     sim.set_input("care_hours", 2015, np.array([40.0]))
     allowance = sim.calculate("carers_allowance", 2015)[0]
     assert allowance == pytest.approx(0 if contracted else 62.10 * 52, abs=0.01)
+
+
+def test_negative_primary_rate_outside_scheme():
+    sim = Simulation(
+        situation={
+            "people": {
+                "worker": {"age": {2015: 40}, "employment_income": {2015: 30_000}}
+            },
+            "benunits": {"family": {"members": ["worker"]}},
+            "households": {"home": {"members": ["worker"]}},
+        },
+        reform={
+            "gov.hmrc.national_insurance.class_1.employee_scale[1].rate": {
+                "2015": -0.01
+            }
+        },
+    )
+    # No s.41 set-off. The two rates apply above £8,060 and £8,112.
+    assert sim.calculate("ni_class_1_employee", 2015)[0] == pytest.approx(
+        -219.40, abs=0.01
+    )
+    assert sim.calculate("ni_class_1_employer", 2015)[0] == pytest.approx(
+        3_020.544, abs=0.01
+    )
+
+
+def test_reduced_entry_does_not_replace_regulation_100_primary():
+    sim = simulation(8_400, profits=60_000)
+    sim.set_input("ni_class_2", 2015, [0.0])
+    sim.set_input("ni_class_1_employee_primary", 2015, [4.32])
+    # Step Four uses £3,237.65 less 12% of (£8,400 - 12 x £672).
+    assert sim.calculate("ni_class_4", 2015)[0] == pytest.approx(3_197.33, abs=0.01)

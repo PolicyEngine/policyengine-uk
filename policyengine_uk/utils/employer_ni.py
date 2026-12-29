@@ -10,7 +10,6 @@ from policyengine_core.model_api import (
 )
 
 from policyengine_uk.utils.dates import add_months_to_yyyymmdd, birth_day
-from policyengine_uk.utils.supplied_inputs import _supplied_value
 from policyengine_uk.variables.gov.hmrc.national_insurance.class_1.ni_class_1_contracted_out_earnings import (
     monthly_rebate_band,
 )
@@ -216,40 +215,40 @@ class _ContractedOutBands(list):
             if policy.exempt_employer_pension_contributions
             else person("employer_pension_contributions", period)
         )
-        # Reading calculated primary NI here would depend on the pay being solved.
         self.paydays = [
-            (
-                person("ni_class_1_primary_liable", month),
-                _supplied_value(person, "ni_class_1_employee_primary", month),
-            )
+            person("ni_class_1_primary_liable", month)
             for month in period.get_subperiods(MONTH)
         ]
 
     def credit(self, earnings):
         pay = earnings - self.pension
-        rebate = self.class_1.contracted_out
         band = monthly_rebate_band(self.person, self.period, self.class_1, pay)
-        scale = self.class_1.employee_scale.components
-        main, upper = scale[1], scale[2]
-        primary = (
-            main.rate
-            * max_(
-                0,
-                np.minimum(pay, upper.threshold * WEEKS_IN_YEAR)
-                - main.threshold * WEEKS_IN_YEAR,
-            )
-            / MONTHS_IN_YEAR
+        primary = monthly_main_contribution(pay, self.class_1)
+        credit = monthly_contracted_out_credit(
+            primary, band, self.class_1.contracted_out
         )
-        return sum(
-            liable
-            * (
-                band * rebate.employer_rate
-                + max_(
-                    band * rebate.employee_rate - (primary if paid is None else paid), 0
-                )
-            )
-            for liable, paid in self.paydays
+        return sum(liable * credit for liable in self.paydays)
+
+
+def monthly_main_contribution(pay, class_1):
+    """Main NI before any rebate on evenly spread annual pay."""
+    scale = class_1.employee_scale.components
+    main, upper = scale[1], scale[2]
+    return (
+        main.rate
+        * max_(
+            0,
+            np.minimum(pay, upper.threshold * WEEKS_IN_YEAR)
+            - main.threshold * WEEKS_IN_YEAR,
         )
+        / MONTHS_IN_YEAR
+    )
+
+
+def monthly_contracted_out_credit(primary, band, rebate):
+    """Section 41(1C): only unused employee rebate augments the employer rebate."""
+    unused = max_(band * rebate.employee_rate - max_(primary, 0), 0)
+    return band * rebate.employer_rate + unused
 
 
 def elected_limits(person, period, thresholds):
