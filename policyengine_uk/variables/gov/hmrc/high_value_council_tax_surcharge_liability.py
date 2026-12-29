@@ -9,8 +9,6 @@ from policyengine_uk.model_api import *
 HOUSE_PRICES = "gov.economic_assumptions.indices.obr.house_prices"
 # The mark of a dataset's projected years (uprate_residential_property).
 SOURCE_YEAR = "residential_property_source_year"
-# In pounds: far more than float64 rounds off a home, far less than a penny.
-ROUNDING = 1e-6
 
 
 def thresholds_in_the_prices_of(period, thresholds, household, value_name):
@@ -40,7 +38,7 @@ def thresholds_in_the_prices_of(period, thresholds, household, value_name):
     values = None
     given = level(latest.start) if latest else None
     grown = 1
-    projected = False
+    root_level = None
     if latest:
         values = holder.get_array(latest, simulation.branch_name)
         years = getattr(simulation.dataset, "datasets", {})
@@ -59,7 +57,6 @@ def thresholds_in_the_prices_of(period, thresholds, household, value_name):
             # values say the same without rounding: use them if the dataset
             # still holds them and they grow to exactly these. An edited year
             # stands for itself, and the limits grow in the same step.
-            projected = True
             step = given / source_level
             original = years[source].household if source in years else {}
             matches = False
@@ -70,7 +67,8 @@ def thresholds_in_the_prices_of(period, thresholds, household, value_name):
             if matches:
                 values, given = entered, source_level
                 # A year cut out of a projection was itself grown before.
-                projected = SOURCE_YEAR in original.attrs
+                root = original.attrs.get(SOURCE_YEAR)
+                root_level = level(f"{root}-01-01") if root is not None else None
             elif step:
                 given, grown = source_level, step
 
@@ -80,21 +78,32 @@ def thresholds_in_the_prices_of(period, thresholds, household, value_name):
         values = household(value_name, period)
         given = level(period.start)
         grown = 1
-    ratio = (
-        Fraction(str(given)) / Fraction(str(valuation)) if valuation and given else 1
-    )
+        root_level = None
 
-    def move(threshold):
-        if not np.isfinite(threshold):
-            return threshold
+    def limit(threshold, given, grown):
+        """The threshold in the prices of ``given``, times ``grown``."""
+        ratio = (
+            Fraction(str(given)) / Fraction(str(valuation))
+            if valuation and given
+            else 1
+        )
         pence = Fraction(str(threshold)) * 100 * ratio
         boundary = float(pence / 100)
         # Keep the stored boundary for sub-penny inputs, except when it
         # rounds down onto a whole penny strictly below the exact limit.
         if pence > floor(pence) and boundary == floor(pence) / 100:
             boundary = nextafter(boundary, inf)
-        # Growth can round a home worth exactly a limit to just below it.
-        return boundary * grown - (ROUNDING if projected else 0)
+        return boundary * grown
+
+    def move(threshold):
+        if not np.isfinite(threshold):
+            return threshold
+        moved = limit(threshold, given, grown)
+        if root_level:
+            # The home was entered for an earlier year still. Growing that
+            # year's limit in the same step rounds it as it rounded the home.
+            moved = min(moved, limit(threshold, root_level, given / root_level))
+        return moved
 
     return values, [move(threshold) for threshold in thresholds]
 
