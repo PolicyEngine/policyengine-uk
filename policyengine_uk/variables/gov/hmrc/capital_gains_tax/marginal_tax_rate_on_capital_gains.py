@@ -1,4 +1,5 @@
 from policyengine_uk.model_api import *
+from policyengine_uk.utils.capital_gains import income_taxed_carried_interest
 from policyengine_core.simulations import *
 from policyengine_uk.utils.measurement_branches import (
     held_behavioural_responses,
@@ -25,7 +26,7 @@ class marginal_tax_rate_on_capital_gains(Variable):
         "interest) in proportion to their pre-response shares: this is a "
         "share-weighted marginal rate. Carried interest taxed as income, from "
         "2026-27, takes no part of the marginal gains. The marginal gains are £1,000, or 0.1% "
-        "of the gains where that is larger, and the rise in tax is divided by "
+        "of the other gains where that is larger, and the rise in tax is divided by "
         "the rise in gains as stored, so that float32 rounding stays "
         "negligible at any size of gain. Above £1m of gains the rate is "
         "therefore averaged over the larger step."
@@ -39,7 +40,9 @@ class marginal_tax_rate_on_capital_gains(Variable):
         mtr_values = np.zeros(person.count, dtype=np.float32)
         simulation = person.simulation
         gains = person("capital_gains", period)
-        step = marginal_rate_step(gains, minimum=1_000)
+        # Carried interest taxed as income doesn't make the step larger.
+        taxed_as_income = income_taxed_carried_interest(person, period, parameters)
+        step = marginal_rate_step(gains - taxed_as_income, minimum=1_000)
         adult_index_values = person("adult_index_cg", period)
         # Hold every behavioural response at this simulation's values, so each
         # branch reads its schedule split, and its earnings, instead of

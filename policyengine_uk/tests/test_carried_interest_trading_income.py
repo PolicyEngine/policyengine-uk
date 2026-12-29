@@ -290,6 +290,66 @@ def test_a_capital_gains_reform_moves_only_the_other_gains():
         )
 
 
+def test_the_marginal_step_leaves_out_carried_interest_taxed_as_income():
+    # £2,000 of other gains and a step of £1,000 come to the exempt £3,000. The
+    # £2 million of carried interest would make a step of £2,002.
+    reform = {
+        "gov.hmrc.cgt.higher_rate": {"2026": 0.4},
+        "gov.hmrc.cgt.additional_rate": {"2026": 0.4},
+    }
+    people = [manager(200_000, 2_000_000, 2_000), manager(200_000, 0, 2_000)]
+    simulation = simulate(2026, people, reform=reform)
+    rates = simulation.calculate("marginal_tax_rate_on_capital_gains", 2026)
+    np.testing.assert_allclose(rates, 0, atol=1e-6)
+    response = simulation.calculate("capital_gains_behavioural_response", 2026)
+    np.testing.assert_allclose(response, 0, atol=1e-3)
+
+
+@pytest.mark.parametrize("over, award", [(-0.01, 1_600), (0, 1_600), (0.01, 0)])
+@pytest.mark.parametrize(
+    "wages, carried", [(18_799.13, 112_001.20), (57_998.50, 57_933.10)]
+)
+def test_income_up_to_100_000_keeps_tax_free_childcare(wages, carried, over, award):
+    # 72.5% of £112,001.20 is £81,200.87, which makes £100,000.00. Of £57,933.10 it
+    # is £42,001.4975, which makes a quarter of a penny less.
+    simulation = Simulation(
+        situation={
+            "people": {
+                "parent": {
+                    "age": {2026: 45},
+                    **{
+                        name: {2026: value}
+                        for name, value in manager(wages + over, carried).items()
+                    },
+                },
+                "child": {"age": {2026: 5}, "childcare_expenses": {2026: 8_000}},
+            },
+            "benunits": {
+                "family": {
+                    "members": ["parent", "child"],
+                    "would_claim_uc": {2026: False},
+                }
+            },
+            "households": {
+                "home": {"members": ["parent", "child"], "region": {2026: "LONDON"}}
+            },
+        }
+    )
+    # 20% of £8,000, up to and including £100,000 of income.
+    assert simulation.calculate("tax_free_childcare", 2026).sum() == award
+
+
+@pytest.mark.parametrize("carried, repaid", [(0, 444), (2_000, 580.5), (4_000, 711)])
+def test_carried_interest_brings_a_borrower_into_self_assessment(carried, repaid):
+    # Plan 5, 9% above £25,000: £30,000 of wages and 72.5% of the carried interest.
+    # Without a return, 12 months of £37 on the wages alone.
+    borrower = manager(30_000, carried, student_loan_plan="PLAN_5")
+    simulation = simulate(2026, [borrower])
+    assert simulation.calculate("student_loan_repayment", 2026)[0] == pytest.approx(
+        repaid, abs=0.01
+    )
+
+
 def test_hbai_income_counts_what_it_deducts_the_tax_on():
     # £100,000 less £32,625 of Income Tax and £1,198.60 of Class 4.
     received = simulate(2026, [manager(200_000, 100_000)])

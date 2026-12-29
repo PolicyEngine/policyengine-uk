@@ -20,6 +20,7 @@ WORKED_OUT = frozenset(
     {
         # Income
         "capital_allowances",
+        "carried_interest_profits",
         "deductible_property_finance_costs",
         "deficiency_relief",
         "dividend_income",
@@ -116,7 +117,7 @@ TAKEN_AS_STORED = frozenset(
         "carer_support_payment",
         "carers_allowance",
         "carers_allowance_supplement",
-        "carried_interest_profits",
+        "carried_interest_taxed_as_income",
         "category_d_state_pension",
         "company_car_benefit",
         "employer_ni_fixed_employer_cost_change",
