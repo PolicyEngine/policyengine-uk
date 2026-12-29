@@ -51,3 +51,53 @@
     # Taxable total profits are nil, so the Patent Box rate is the small
     # profits rate.
     firm_patent_box_applicable_rate: [0.19, 0.19]
+
+- name: The model's order before April 2017 differs from the law's, 2015-16.
+  period: 2015
+  absolute_error_margin: 0.01
+  input:
+    firm_legal_form: COMPANY
+    firm_taxable_trading_profit: 100_000
+    firm_losses_brought_forward: 80_000
+    firm_charitable_donations: 30_000
+    firm_group_relief_claimed: 50_000
+  output:
+    # The model: donations 30,000, group relief 50,000, then losses 20,000.
+    # The law (CTA 2010 s.45(4) as enacted, s.189(2)): losses 80,000 first,
+    # donations 20,000, group relief 0. Taxable profits are nil either way.
+    firm_losses_used: 20_000
+    firm_charitable_donations_relief: 30_000
+    firm_group_relief: 50_000
+    corporation_tax: 0
+
+- name: The model's order before April 2017 differs from the law's, 2016-17.
+  period: 2016
+  absolute_error_margin: 0.01
+  input:
+    firm_legal_form: COMPANY
+    firm_taxable_trading_profit: 100_000
+    firm_losses_brought_forward: 80_000
+    firm_charitable_donations: 30_000
+    firm_group_relief_claimed: 50_000
+  output:
+    # The model: donations 30,000, group relief 50,000, then losses 20,000.
+    # The law (CTA 2010 s.45(4) as enacted, s.189(2)): losses 80,000 first,
+    # donations 20,000, group relief 0. Taxable profits are nil either way.
+    firm_losses_used: 20_000
+    firm_charitable_donations_relief: 30_000
+    firm_group_relief: 50_000
+    corporation_tax: 0
+
+- name: The law's amounts before April 2017 can be entered directly, 2015-16.
+  period: 2015
+  absolute_error_margin: 0.01
+  input:
+    firm_legal_form: COMPANY
+    firm_taxable_trading_profit: 110_000
+    firm_losses_used: 80_000
+    firm_charitable_donations_relief: 20_000
+    firm_group_relief: 0
+  output:
+    # 110,000 - 80,000 - 20,000 = 10,000; 20% = 2,000.
+    firm_taxable_profit: 10_000
+    corporation_tax: 2_000

@@ -16,7 +16,11 @@ class firm_group_relief(Variable):
         "not it has claimed to. It is deducted "
         "after all other deductions except carried-forward losses and Part "
         "5A relief (s.137(4)-(5)), so it also reduces the profits against "
-        "which carried-forward losses are restricted (s.269ZFA). Consortium "
+        "which carried-forward losses are restricted (s.269ZFA). Before 1 "
+        "April 2017 the law set carried-forward losses first, against the "
+        "profits of their own source, then donations, then group relief; the "
+        "model keeps its order in those years, so group relief can be too "
+        "high and firm_losses_used too low (see firm_losses_used). Consortium "
         "limits, overlapping periods and the surrenderer's matching "
         "surrender are not modelled."
     )
