@@ -1,0 +1,14 @@
+description: Share of the spare bedroom reduction that councils in Scotland pay back to social tenants as a Discretionary Housing Payment. The whole of it has been funded since 1 April 2014. In 2013-14 the Scottish Government added £20 million towards a loss of up to £50 million a year. The model has no rule for who got that money, so it pays nothing for that year.
+values:
+  0001-01-01: 0
+  2014-04-01: 1
+metadata:
+  label: Scottish spare bedroom payment share
+  unit: /1
+  reference:
+    - title: Discretionary Housing Payments (Limit on Total Expenditure) Revocation (Scotland) Order 2014 (no limit on councils' spending from 1 April 2014)
+      href: https://www.legislation.gov.uk/ssi/2014/298/made
+    - title: Scottish Parliament Official Report, 7 May 2014, statement on the bedroom tax and discretionary housing payments
+      href: https://www.parliament.scot/chamber-and-committees/official-report/search-what-was-said-in-parliament/chamber-and-committees/official-report/what-was-said-in-parliament/meeting-of-parliament-07-05-2014?meeting=9153&iob=88850
+    - title: Social Security (Scotland) Act 2018, section 88 (the councils' power from 1 April 2024)
+      href: https://www.legislation.gov.uk/asp/2018/9/section/88

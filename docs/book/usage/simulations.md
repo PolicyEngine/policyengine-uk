@@ -358,9 +358,42 @@ up: for [Housing Benefit](https://www.legislation.gov.uk/nisr/2017/35/made), und
 after March 2020, and for
 [Universal Credit](https://www.legislation.gov.uk/nisr/2025/58/made).
 It does not check whether a positive award remains after the cut.
-Annual scenarios use the rules on 30 April. In Scotland, Discretionary
-Housing Payments make up the loss from the reduction. The model omits
-these payments, so simulated losses can exceed what tenants lose in practice.
+Annual scenarios use the rules on 30 April.
+
+### Discretionary Housing Payments in Scotland
+
+In Scotland both benefits are reduced, and councils pay the money back as a
+Discretionary Housing Payment. The model gives it as a benefit of its own,
+`scottish_spare_bedroom_payment`. It equals the fall in the award paid. It has been funded in full
+[since 1 April 2014](https://www.legislation.gov.uk/ssi/2014/298/made). In 2013-14
+only part of the loss was funded, and the model pays nothing for that year.
+
+Councils pay under
+[section 88 of the Social Security (Scotland) Act 2018](https://www.legislation.gov.uk/asp/2018/9/section/88)
+from 1 April 2024, and paid under the
+[Discretionary Financial Assistance Regulations 2001](https://www.legislation.gov.uk/uksi/2001/1167)
+before. Both have two conditions that the model follows:
+
+- The tenant must still have Housing Benefit, or Universal Credit that includes
+  help with rent. A tenant whose award the reduction takes to nil gets no
+  payment and keeps the loss.
+- The tenant must apply. The model assumes that everyone does. Set
+  `would_claim_scottish_spare_bedroom_payment` to false on the benefit unit for a
+  tenant who doesn't get the payment.
+
+A family under the benefit cap gets only what the cap would have left it on the
+whole rent, which may be nothing. The model doesn't pay the separate
+Discretionary Housing Payment for the cap unless a scenario switches on
+`scottish_benefit_cap_mitigation`. That scenario doesn't make up the part of the
+reduction left out here.
+
+The payment is in household net income, HBAI income and government spending. No
+benefit, Council Tax Reduction or the benefit cap counts it as income.
+
+The model treats Scotland and Northern Ireland differently. In Northern Ireland, the payment that
+makes up the reduction is inside the award, because the rent stays whole. In
+Scotland, it is separate, so a Scottish award is lower than the same award in
+Northern Ireland, and only Scotland checks that a positive award remains.
 
 ## Benefit cap grace periods
 

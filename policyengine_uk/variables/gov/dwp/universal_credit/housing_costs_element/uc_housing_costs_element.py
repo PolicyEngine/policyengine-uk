@@ -49,6 +49,49 @@ def _disability_amount_missing(benunit, period):
     return child_addition | lcwra_element | lcw_amount
 
 
+def elements_with_and_without_size_criteria(benunit, period, parameters):
+    """The element, and what it would be on the whole social rent.
+
+    uc_spare_bedroom_reduction reads the difference, so both come from the
+    same rent, contributions and exclusions."""
+    # The family's own tenure: a boarder or lodger is a private renter
+    # whatever the household's tenure (UC Regs 2013 Sch 4 para 20).
+    tenure_type = benunit("benunit_tenure_type", period)
+    tenure_types = tenure_type.possible_values
+    social_rent = is_uc_social_rent(benunit, period, tenure_type)
+    rent = benunit("uc_eligible_rent", period)
+    # Universal Credit has its own monthly national maximum, which is
+    # set independently of the weekly Housing Benefit one.
+    rent_cap = benunit("uc_LHA_cap", period)
+    capped_rent_amount = min_(rent_cap, rent)
+    social_amount = rent_after_size_criteria(
+        benunit, period, parameters, rent, social_rent, uc=True
+    )
+    social_amount = where(
+        _disability_amount_missing(benunit, period), rent, social_amount
+    )
+    non_dependent_deductions = benunit("uc_non_dep_deductions", period)
+    # Payments for specified or temporary accommodation aren't rent
+    # payments (Sch 1 para 3(h) and (i); NI: SR 2016/216 Sch 1 para 3(e)
+    # and (ea)), so they bring no housing costs element.
+    excluded = benunit("in_specified_or_temporary_accommodation", period)
+    barred = young_adult_exclusion_share(benunit, period, parameters)
+
+    def element(social_rent_amount):
+        max_housing_costs = select(
+            [
+                social_rent,
+                tenure_type == tenure_types.RENT_PRIVATELY,
+            ],
+            [social_rent_amount, capped_rent_amount],
+            default=0,
+        )
+        amount = max_(max_housing_costs - non_dependent_deductions, 0)
+        return where(excluded, 0, amount * (1 - barred))
+
+    return element(social_amount), element(rent)
+
+
 class uc_housing_costs_element(Variable):
     value_type = float
     entity = BenUnit
@@ -90,35 +133,7 @@ class uc_housing_costs_element(Variable):
     )
 
     def formula(benunit, period, parameters):
-        # The family's own tenure: a boarder or lodger is a private renter
-        # whatever the household's tenure (UC Regs 2013 Sch 4 para 20).
-        tenure_type = benunit("benunit_tenure_type", period)
-        tenure_types = tenure_type.possible_values
-        social_rent = is_uc_social_rent(benunit, period, tenure_type)
-        rent = benunit("uc_eligible_rent", period)
-        # Universal Credit has its own monthly national maximum, which is
-        # set independently of the weekly Housing Benefit one.
-        rent_cap = benunit("uc_LHA_cap", period)
-        capped_rent_amount = min_(rent_cap, rent)
-        social_amount = rent_after_size_criteria(
-            benunit, period, parameters, rent, social_rent, uc=True
+        element, _ = elements_with_and_without_size_criteria(
+            benunit, period, parameters
         )
-        social_amount = where(
-            _disability_amount_missing(benunit, period), rent, social_amount
-        )
-        max_housing_costs = select(
-            [
-                social_rent,
-                tenure_type == tenure_types.RENT_PRIVATELY,
-            ],
-            [social_amount, capped_rent_amount],
-            default=0,
-        )
-        non_dependent_deductions = benunit("uc_non_dep_deductions", period)
-        # Payments for specified or temporary accommodation aren't rent
-        # payments (Sch 1 para 3(h) and (i); NI: SR 2016/216 Sch 1 para 3(e)
-        # and (ea)), so they bring no housing costs element.
-        excluded = benunit("in_specified_or_temporary_accommodation", period)
-        element = max_(max_housing_costs - non_dependent_deductions, 0)
-        barred = young_adult_exclusion_share(benunit, period, parameters)
-        return where(excluded, 0, element * (1 - barred))
+        return element

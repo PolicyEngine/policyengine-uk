@@ -109,6 +109,7 @@ HBAI_HOUSEHOLD_NET_INCOME_ADDS = [
     # https://questions-statements.parliament.uk/written-questions/detail/2025-06-30/63965
     "armed_forces_independence_payment",
     "northern_ireland_benefit_cap_payment",
+    "scottish_spare_bedroom_payment",
 ]
 
 HBAI_HOUSEHOLD_NET_INCOME_SUBTRACTS = [
