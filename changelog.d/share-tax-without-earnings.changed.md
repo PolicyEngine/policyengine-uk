@@ -1,1 +1,0 @@
-Work out income tax without earnings, or without the income a means test leaves out, once for each set of replaced inputs, and share it between Pension Credit, the legacy benefits and Council Tax Reduction, so that a run takes less time with the same results.
