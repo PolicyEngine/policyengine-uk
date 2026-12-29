@@ -3,7 +3,10 @@
 import pandas as pd
 from policyengine_core.populations import GroupPopulation
 
-from policyengine_uk.utils.supplied_inputs import _is_model_value
+from policyengine_uk.utils.supplied_inputs import (
+    EXPORTED_MODEL_VALUES,
+    _is_model_value,
+)
 
 
 def _recorded_array(simulation, variable, period, branch_names, input_keys):
@@ -18,7 +21,10 @@ def _recorded_array(simulation, variable, period, branch_names, input_keys):
         # Core's reader chooses this same first surviving branch. Match the
         # model marker to that source, not another branch whose input happens
         # to have the same numeric value.
-        if values is None or _is_model_value(simulation, key, values):
+        if values is None or (
+            variable not in EXPORTED_MODEL_VALUES
+            and _is_model_value(simulation, key, values)
+        ):
             return None
         return values
     return None
@@ -28,7 +34,8 @@ def input_dataframe(simulation):
     """Project actual supplied arrays to people, including formula overrides.
 
     The simulation's existing input record, storage marks and UK model-value
-    markers remain authoritative. Export neither calculates nor records data.
+    markers remain authoritative, except that ``EXPORTED_MODEL_VALUES`` are
+    exported too. Export neither calculates nor records data.
     """
     branch_names = simulation._get_visible_branch_names()
     input_keys = getattr(simulation, "_user_input_keys", set())

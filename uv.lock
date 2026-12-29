@@ -2159,7 +2159,7 @@ dependencies = [
 
 [[package]]
 name = "policyengine-uk"
-version = "3.28.0"
+version = "3.31.1"
 source = { editable = "." }
 dependencies = [
     { name = "microdf-python" },

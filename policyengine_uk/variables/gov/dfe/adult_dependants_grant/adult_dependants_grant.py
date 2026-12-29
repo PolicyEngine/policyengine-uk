@@ -1,7 +1,4 @@
-import numpy as np
-
 from policyengine_uk.model_api import *
-from policyengine_uk.utils.single_precision import whole_pence
 
 
 class adult_dependants_grant(Variable):
@@ -10,8 +7,10 @@ class adult_dependants_grant(Variable):
     label = "Adult Dependants' Grant"
     documentation = (
         "Student Finance England Adult Dependants' Grant. "
-        "For care leavers apply the dependant income taper then the household contribution. "
-        "For other eligible students the model pays the maximum."
+        "The maximum is reduced by 50p for each pound of the dependants' income above a threshold, and nothing "
+        "is paid above the income limit (Education (Student Support) Regulations 2011 reg 47(1A) to (1B)). The "
+        "student's contribution from a high household income then reduces it (reg 103(a)). The "
+        "protection for students who began before August 2019 (reg 47(1C)) is not modelled."
     )
     definition_period = YEAR
     quantity_type = FLOW
@@ -24,16 +23,9 @@ class adult_dependants_grant(Variable):
     )
 
     def formula(person, period, parameters):
-        p = parameters(period).gov.dfe.adult_dependants_grant
-        taper = p.taper
-        dependants = person("adult_dependants_grant_dependants_income", period)
-        reduction = max_(0, dependants - taper.disregard) * taper.rate
-        # Reg 103 applies the Part 8 contribution to this grant first.
-        household = person("adult_dependants_grant_household_income", period)
-        excess = max_(0, whole_pence(household) - whole_pence(taper.threshold))
-        contribution = np.floor(excess / whole_pence(taper.step))
-        return where(
-            person("maintenance_loan_care_leaver", period),
-            max_(0, p.maximum - reduction - contribution),
-            p.maximum,
+        # Reg 103(a): the contribution reduces this grant first.
+        return max_(
+            0,
+            person("adult_dependants_grant_before_contribution", period)
+            - person("student_support_contribution", period),
         )

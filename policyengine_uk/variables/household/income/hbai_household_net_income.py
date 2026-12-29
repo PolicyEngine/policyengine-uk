@@ -28,6 +28,7 @@ HBAI_HOUSEHOLD_NET_INCOME_ADDS = [
     "free_school_milk",
     "free_tv_licence_value",
     "child_benefit",
+    "guardians_allowance",
     "council_tax_benefit",
     "esa_income",
     "esa_contrib",
@@ -69,6 +70,9 @@ HBAI_HOUSEHOLD_NET_INCOME_ADDS = [
     "ni_pip_supplementary_payment",
     "winter_fuel_allowance",
     "pawhp",
+    # A social fund benefit, so it counts under DWP's general definition of
+    # income. The HBAI report doesn't name it among the payments DWP imputes.
+    "cold_weather_payment",
     # Reference for tax-free-childcare: https://assets.publishing.service.gov.uk/media/5e7b191886650c744175d08b/households-below-average-income-1994-1995-2018-2019.pdf
     "tax_free_childcare",
     "healthy_start_vouchers_in_income",
@@ -79,6 +83,7 @@ HBAI_HOUSEHOLD_NET_INCOME_ADDS = [
     "carer_support_payment",
     "carers_allowance_supplement",
     "scottish_carer_supplement",
+    "carer_additional_person_payment",
     # HBAI classifies the Warm Home Discount as miscellaneous income:
     # https://www.gov.uk/government/statistics/households-below-average-income-for-financial-years-ending-1995-to-2025/households-below-average-income-background-information-and-methodology-report-fye-2025
     "warm_home_discount",
