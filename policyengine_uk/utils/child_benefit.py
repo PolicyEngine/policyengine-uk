@@ -29,8 +29,21 @@ def charge_income(person, period, parameters, members=None):
 
 
 def charge_payer(person, period, members):
-    """Rank eligible members by whole pence, then recipient, age and head."""
+    """Rank eligible members by income, then recipient, age and head.
+
+    Incomes are compared in whole pence. Before 2016-17 the dividend tax credit
+    can part two of them by a ninth of a penny, so a family's incomes are
+    compared exactly where all of them are known exactly."""
     income = np.rint(person("adjusted_net_income", period).astype(np.float64) * 100)
+    tax = person.simulation.tax_benefit_system.parameters(period).gov.hmrc.income_tax
+    if tax.rates.dividend_tax_credit:
+        from policyengine_uk.utils.income_tax_allocation import (
+            adjusted_net_income_and_whether_exact,
+        )
+
+        worked_out, exact = adjusted_net_income_and_whether_exact(person, period, tax)
+        all_exact = ~person.benunit.any(members & ~exact)
+        income = np.where(all_exact, np.round(worked_out * 100, 4), income)
     # ITEPA 2003 s. 681B: a partner must exceed the recipient’s income.
     no_award = person("child_benefit_reported", period) <= 0
     return (

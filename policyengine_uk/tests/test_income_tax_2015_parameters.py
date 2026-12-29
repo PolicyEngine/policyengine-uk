@@ -740,3 +740,59 @@ def test_older_pensioner_at_the_2015_income_limit():
     )
     # (£20,000 - £10,660) x 20%.
     assert sim.calculate("income_tax", 2015)[0] == pytest.approx(1_868, abs=0.01)
+
+
+@pytest.mark.parametrize("order", [(0, 1), (1, 0)])
+@pytest.mark.parametrize(
+    "claimant_pay, payer, charge",
+    [
+        # £40,100.01 and £8,999.99 x 10/9 are a ninth of a penny under £50,100.
+        (40_100.01, "partner", 10),
+        # The credit now takes the claimant past the partner.
+        (40_100.02, "claimant", 10),
+    ],
+)
+def test_a_ninth_of_a_penny_decides_who_owes_the_child_benefit_charge(
+    claimant_pay, payer, charge, order
+):
+    adults = [
+        (
+            "claimant",
+            {
+                "age": 45,
+                "employment_income": claimant_pay,
+                "dividend_income": 8_999.99,
+                "child_benefit_reported": 1_076.40,
+            },
+        ),
+        ("partner", {"age": 40, "employment_income": 50_100}),
+    ]
+    people = {name: values for name, values in (adults[i] for i in order)}
+    people["child"] = {"age": 6}
+    members = list(people)
+    sim = Simulation(
+        situation={
+            "people": {
+                name: {key: {2015: value} for key, value in values.items()}
+                for name, values in people.items()
+            },
+            "benunits": {"family": {"members": members, "is_married": {2015: True}}},
+            "households": {"home": {"members": members}},
+        }
+    )
+    charges = dict(zip(members, sim.calculate("CB_HITC", 2015)))
+    assert charges[payer] == pytest.approx(charge, abs=0.01)
+    assert sum(charges.values()) == pytest.approx(charge, abs=0.01)
+
+
+@pytest.mark.parametrize(
+    "year, taxable",
+    [(1999, 9_000), (2000, 10_000), (2004, 10_000), (2005, 10_000), (2014, 10_000)],
+)
+def test_the_dividend_credit_from_april_1999(year, taxable):
+    """Finance (No. 2) Act 1997 s. 30. Years before 2015 read the rules at 1
+    January, so 1999 has none."""
+    sim = Simulation(
+        situation={"people": {"person": {"dividend_income": {year: 9_000}}}}
+    )
+    assert sim.calculate("taxable_dividend_income", year)[0] == pytest.approx(taxable)
