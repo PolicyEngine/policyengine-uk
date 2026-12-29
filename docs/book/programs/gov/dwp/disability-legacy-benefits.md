@@ -61,8 +61,35 @@ Eligibility is treated as binary and read straight from the dataset
 input `sda_reported`:
 
 ```python
-sda = (sda_reported > 0) * gov.dwp.sda.maximum * WEEKS_IN_YEAR
+sda_pre_overlap = (sda_reported > 0) * gov.dwp.sda.maximum * WEEKS_IN_YEAR
+sda = max(sda_pre_overlap - overlapping benefits, 0)
 ```
+
+The [Overlapping Benefits Regulations 1979](https://www.legislation.gov.uk/uksi/1979/597/contents)
+(regulations 4, 6 and 12) take these off (`gov.dwp.sda.overlapping_benefits`):
+State Pension without its additional pension or age addition, Incapacity
+Benefit, Maternity Allowance, contributory JSA and ESA, Widowed Parent's
+Allowance, and a war widow's or widower's pension. In Northern Ireland the
+model leaves the war widow's pension out, as it does for Carer's Allowance,
+until Northern Ireland's own regulations can be read.
+
+The additional pension in Widowed Parent's Allowance doesn't overlap either,
+but the model has no separate amount for it and takes the whole benefit off.
+
+The rules work week by week. The model compares annual amounts. For the other
+benefits that gives the same result where each is paid at one rate all year. A State
+Pension that starts during the year takes nothing off the time before State
+Pension age. Enter `sda_overlapping_benefit_weeks` where the other benefits
+were paid for part of the year, and `war_widows_pension_weeks` for a war
+widow's pension. In 2026-27, 24 weeks of Incapacity Benefit at £247.25 leave
+28 × £119.35 = £3,341.80 with the weeks entered, and £272.20 without them.
+
+Rules that ask about entitlement read `sda_pre_overlap`: childcare support and
+the Income Support disability premium. So do Carer's Allowance and Carer
+Support Payment, which the allowance alone reduces to nil. Rules that ask
+whether the allowance is received or payable read `sda`, among them the higher
+earnings disregard in Pension Credit and the £20 disregard in pension-age
+Housing Benefit.
 
 The model assumes recipients are entitled to the **maximum** age-related
 addition. This is a deliberate simplification: SDA was closed to new
@@ -141,9 +168,10 @@ due weeks.
 Universal Credit counts a claimant's or assessed partner's Incapacity Benefit
 (`incapacity_benefit`) and modeled SDA award (`sda`) as unearned income, reducing
 the award pound for pound up to the maximum UC award. A positive `sda_reported`
-input therefore counts the modeled maximum SDA amount, not the reported cash
-amount. Other benefit units' income and same-unit nonclaimants' income remain
-outside the existing assessed-claimant aggregation.
+input therefore counts the modeled maximum SDA amount less any overlapping
+benefits, not the reported cash amount. Other benefit units' income and
+same-unit nonclaimants' income remain outside the existing assessed-claimant
+aggregation.
 
 [GB transitional regulation 25(1)](https://www.legislation.gov.uk/uksi/2014/1230/regulation/25)
 adds both benefits from 16 June 2014. The model preserves the original 2013

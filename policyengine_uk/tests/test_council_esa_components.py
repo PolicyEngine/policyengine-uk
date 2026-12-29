@@ -494,7 +494,19 @@ def test_childcare_with_unselected_main_phase_partner():
     )
     assert sim.calculate("simulated_council_tax_reduction_benunit", 2026)[
         0
-    ] == pytest.approx(1022.47, abs=0.01)
+    ] == pytest.approx(1500, abs=0.01)
+    # Paragraph 57 takes all remaining pay, leaving £8,000 pension and
+    # £4,000 ESA below the applicable amount. Check the pre-care award too.
+    income = sim.calculate("council_tax_reduction_applicable_income", 2026)[0]
+    amount = sim.calculate("council_tax_reduction_applicable_amount", 2026)[0]
+    pay = sim.calculate("council_tax_reduction_working_age_earned_income", 2026)[0]
+    disregard = sim.calculate(
+        "council_tax_reduction_working_age_earnings_disregard", 2026
+    )[0]
+    assert disregard == pytest.approx(52 * 20, abs=0.01)
+    assert income == pytest.approx(12000, abs=0.01)
+    before = 1500 - 0.2 * (income + pay - disregard - amount)
+    assert before == pytest.approx(1022.47, abs=0.01)
 
 
 @pytest.mark.parametrize(

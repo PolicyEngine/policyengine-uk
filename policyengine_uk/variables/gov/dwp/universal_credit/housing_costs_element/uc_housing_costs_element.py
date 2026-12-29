@@ -1,5 +1,8 @@
 from policyengine_uk.model_api import *
 from policyengine_uk.utils.social_rent import rent_after_size_criteria
+from policyengine_uk.variables.gov.dwp.universal_credit.housing_costs_element.non_dep_deduction._uc_claims import (
+    young_adult_exclusion_share,
+)
 from policyengine_uk.variables.household.income._householder_rent import (
     only_landlord_rent_remains,
     uc_disallowed_householder_rent,
@@ -85,29 +88,7 @@ def elements_with_and_without_size_criteria(benunit, period, parameters):
     # payments (Sch 1 para 3(h) and (i); NI: SR 2016/216 Sch 1 para 3(e)
     # and (ea)), so they bring no housing costs element.
     excluded = benunit("in_specified_or_temporary_accommodation", period)
-    flagged = benunit("uc_young_adult_housing_costs_excluded", period)
-    person = benunit.members
-    claimant = person("is_uc_single_or_joint_claimant", period)
-    age = person("age", period)
-    responsible = benunit(
-        "is_responsible_for_child_or_qualifying_young_person_for_universal_credit",
-        period,
-    )
-    affected = (
-        flagged
-        & (benunit.sum(claimant) == 1)
-        & benunit.any(claimant & (age >= 18) & (age < 22))
-        & ~responsible
-    )
-    p = parameters(
-        period
-    ).gov.dwp.universal_credit.elements.housing.young_adult_exclusion
-    country = benunit.household("country", period)
-    share = where(
-        country == country.possible_values.NORTHERN_IRELAND,
-        p.northern_ireland,
-        p.great_britain,
-    )
+    barred = young_adult_exclusion_share(benunit, period, parameters)
 
     def element(social_rent_amount):
         max_housing_costs = select(
@@ -119,7 +100,7 @@ def elements_with_and_without_size_criteria(benunit, period, parameters):
             default=0,
         )
         amount = max_(max_housing_costs - non_dependent_deductions, 0)
-        return where(excluded, 0, where(affected, amount * (1 - share), amount))
+        return where(excluded, 0, amount * (1 - barred))
 
     return element(social_amount), element(rent)
 

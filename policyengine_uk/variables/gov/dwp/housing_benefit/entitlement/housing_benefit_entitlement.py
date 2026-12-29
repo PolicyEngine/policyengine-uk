@@ -68,7 +68,7 @@ def _applicable_amount_too_low(benunit, period):
         "pip",
         "dla",
         "armed_forces_independence_payment",
-        "sda",
+        "sda_pre_overlap",
         "incapacity_benefit",
     ]
     qualifies = (add(person, period, awards) > 0) | person("is_blind", period)
