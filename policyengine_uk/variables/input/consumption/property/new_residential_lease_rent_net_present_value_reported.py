@@ -35,7 +35,8 @@ class new_residential_lease_rent_net_present_value_reported(Variable):
         "£200,000 / 1.035 = £193,236.72. Zero is a reported value. The "
         "default of -1, like any negative amount, means that none is "
         "reported. The value belongs to the year it is entered for and "
-        "doesn't carry into later years, so the lease is charged once."
+        "doesn't carry into later years. For a continuation, report the "
+        "extended value in the grant year with the value already charged."
     )
     entity = Household
     definition_period = YEAR

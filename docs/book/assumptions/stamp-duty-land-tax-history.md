@@ -56,7 +56,7 @@ The program registry's verified-year range is unchanged.
 
 ## Lease rent
 
-A lease pays tax on its rent once, in the year it is granted. The bands apply
+A new lease is assessed in the year it is granted. The bands apply
 to the net present value of the rent payable over the term, with each year's
 rent discounted at 3.5% a year (`gov.lease_rent_discount_rate`). This holds for
 SDLT, LBTT and Land Transaction Tax (LTT). Scotland exempts residential leases
@@ -121,12 +121,42 @@ Other rules can change the rent that counts, and a value entered should follow
 them too. One is the reduction where a new lease replaces an old one of the same
 premises before the old one was due to end.
 
-The bands are those the model reads for that year, as for a purchase. A
-household with neither a term nor a value entered pays nothing on its rent. No
-survey household has either, because the survey data have no lease terms.
+### When a lease runs on
 
-The model doesn't work out LBTT's three-yearly returns, the extra tax when a
-tenancy runs on past its term, or the rules for linked leases. In Scotland and
+For a fixed term that runs on, extend the term by one year at a time. For an
+indefinite lease start at one year. To calculate just the extra tax, use a
+separate calculation for the **original grant year**. Enter the full extended
+term and level annual rent, or the full revised reported value. Enter the
+previous net present value, including the part in the nil band, in
+`new_residential_lease_rent_net_present_value_already_charged` or
+`new_non_residential_lease_rent_net_present_value_already_charged`.
+The model applies the same bands to both values and subtracts the earlier tax,
+with a minimum of zero. It does not schedule payments or remember earlier returns.
+
+For a Leeds shop let from June 2015 at £60,000 a year, use 2015, a term of
+11 and a previous value of £498,996.32 for the first extension after ten years.
+The extra tax is 1% of £60,000 divided by 1.035 eleven times, or £410.97.
+During an unchanged 25-year term enter nothing again. Without a term or
+reported value there is no charge.
+
+### Which bands apply
+
+As for purchases, annual calculations use 30 April from 2015 onwards and
+1 January for earlier years. There is no grant date input. The £175,000
+residential rent threshold from 3 September 2008 through 31 December 2009
+therefore applies to annual 2009 only. Changes within a year can matter.
+
+| Grant | Rent value | Annual model | At grant |
+|---|---:|---:|---:|
+| London home after 17 March 2005 | £120,000 | £600 | £0 |
+| London home after 23 March 2006 | £125,000 | £50 | £0 |
+| London home from 8 July 2020 | £500,000 | £3,750 | £0 |
+| Welsh shop from 22 December 2020 | £225,000 | £750 | £0 |
+| London home in November 2021, £600,000 for one year | £579,710.14 | £797.10 | £4,547.10 |
+| London home from 23 September 2022 | £250,000 | £1,250 | £0 |
+
+The model doesn't work out LBTT's three-yearly returns or the rules for
+linked leases. In Scotland and
 Wales a premium paid with a business lease can lose its nil band because of the
 rent; the model doesn't apply that rule either.
 
