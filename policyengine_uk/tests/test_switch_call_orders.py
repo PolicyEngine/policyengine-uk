@@ -13,6 +13,8 @@ from policyengine_uk.utils.scenario import Scenario
 
 CHARGE = "gov.contrib.conservatives.cb_hitc_household"
 CPS = "gov.contrib.cps.marriage_tax_reforms."
+ALLOWANCE = "gov.hmrc.income_tax.allowances.personal_allowance.amount"
+EXPANDED = CPS + "expanded_ma.remove_income_condition"
 RATE = CPS + "expanded_ma.ma_rate"
 NEUTRAL = CPS + "marriage_neutral_it.neutralise_income_tax"
 
@@ -31,19 +33,29 @@ def family(first=45_000, second=45_000, age=5):
     }
 
 
-class HalfTheCharge(Reform):
-    """Halves whatever charge stands when it is applied."""
+BONUS = "gov.contrib.scotland.scottish_child_payment.in_effect"
+
+
+def scottish_family():
+    members = ["parent", "baby"]
+    return {
+        "people": {"parent": {"age": {2027: 30}}, "baby": {"age": {2027: 0}}},
+        "benunits": {"family": {"members": members, "universal_credit": {2027: 5_000}}},
+        "households": {"home": {"members": members, "region": {2027: "SCOTLAND"}}},
+    }
+
+
+class HalfThePayment(Reform):
+    """Halves whatever payment stands when it is applied."""
 
     def apply(self):
-        earlier = self.variables["CB_HITC"].get_formula("2026")
+        earlier = self.variables["scottish_child_payment"].get_formula("2027")
 
-        class CB_HITC(Variable):
-            defined_for = "is_liable_for_child_benefit_charge"
-
+        class scottish_child_payment(Variable):
             def formula(person, period, parameters):
                 return 0.5 * earlier(person, period, parameters)
 
-        self.update_variable(CB_HITC)
+        self.update_variable(scottish_child_payment)
 
 
 # Half of £12,570, rounded up to £10, moves to the higher earner: 20% x
@@ -85,27 +97,58 @@ def test_a_scenario_applied_before_the_data_loads(switch, situation, name, expec
     assert simulation.calculate(name, 2026).sum() == pytest.approx(expected)
 
 
-SWITCH_CLASS = set_parameter(CHARGE, True, period="year:2026:1")
-
-
-@pytest.mark.parametrize("late", [False, True])
 @pytest.mark.parametrize(
-    "switch", [{CHARGE: {"2026": True}}, SWITCH_CLASS], ids=["dictionary", "class"]
+    "switch",
+    [{BONUS: {"2027": True}}, set_parameter(BONUS, True, period="year:2027:1")],
+    ids=["dictionary", "class"],
 )
-def test_a_tuple_applies_in_order(switch, late):
-    changes = (switch, HalfTheCharge)
-    simulation = Simulation(situation=family(), reform=None if late else changes)
-    if late:
-        simulation.apply_reform(changes)
-    # 52 x £27.05 in whole pounds is £1,406, and half of it £703.
-    assert simulation.calculate("CB_HITC", 2026).sum() == pytest.approx(703)
+def test_the_constructor_applies_a_tuple_in_order(switch):
+    simulation = Simulation(
+        situation=scottish_family(), reform=(switch, HalfThePayment)
+    )
+    # Half of the proposed £40 a week. Half of the ordinary £29.20 is £759.20.
+    payment = simulation.calculate("scottish_child_payment", 2027).sum()
+    assert payment == pytest.approx(0.5 * 52 * 40)
 
 
+def test_a_failed_call_changes_nothing_by_itself():
+    class Broken(Reform):
+        def apply(self):
+            raise RuntimeError("interrupted")
+
+    simulation = Simulation(situation=family())
+    with pytest.raises(RuntimeError, match="interrupted"):
+        simulation.apply_reform(({CHARGE: {"2026": True}}, Broken))
+    assert simulation.calculate("CB_HITC", 2026).sum() == 0
+
+
+@pytest.mark.parametrize("switch_first", [True, False])
+def test_a_late_switch_beside_a_class_that_extends_a_sum(switch_first):
+    class LongerList(Reform):
+        def apply(self):
+            terms = [*self.variables["allowances"].adds, ALLOWANCE]
+
+            class allowances(Variable):
+                adds = terms
+
+            self.update_variable(allowances)
+
+    changes = ({EXPANDED: {"2026": True}}, LongerList)
+    simulation = Simulation(situation=family(70_000, 0, None))
+    simulation.apply_reform(changes if switch_first else changes[::-1])
+    # Two allowances leave £44,860: £37,700 x 20% + £7,160 x 40% = £10,404. The
+    # other spouse gives up £1,260 at 20%.
+    assert simulation.calculate("income_tax", 2026).sum() == pytest.approx(10_152)
+
+
+# £2,228 as above, and 2 x (£15,000 - £12,570) x 20%.
 @pytest.mark.parametrize(
-    "setting", [{RATE: 0.5}, {NEUTRAL: True}], ids=["expanded", "neutral"]
+    "setting, expected",
+    [({RATE: 0.5}, 2_228), ({NEUTRAL: True}, 972)],
+    ids=["expanded", "neutral"],
 )
-def test_a_later_call_after_a_branch_switched_its_shared_system(setting):
+def test_a_later_call_after_a_branch_switched_its_shared_system(setting, expected):
     simulation = Simulation(situation=family(30_000, 0, None))
     simulation.get_branch("trial").apply_reform(setting)
     simulation.apply_reform({"gov.hmrc.income_tax.rates.uk[0].rate": 0.2})
-    assert simulation.calculate("income_tax", 2026).sum() >= 0
+    assert simulation.calculate("income_tax", 2026).sum() == pytest.approx(expected)
