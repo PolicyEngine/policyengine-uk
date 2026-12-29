@@ -342,16 +342,24 @@ def show_replaced_sums(system):
             vars(variable).update(
                 {key: copy.copy(value) for key, value in shown[name].items()}
             )
-    if shown:
-        system.replaced_sums_shown = shown
+    system.replaced_sums_shown = {
+        **vars(system).get("replaced_sums_shown", {}),
+        **shown,
+    }
 
 
 def hide_replaced_sums(system):
-    """Take back the sums shown, where the caller's reform left them alone."""
+    """Take back the sums shown, where the caller's reform left them alone and
+    the switched formula still stands."""
     for name, sums in vars(system).pop("replaced_sums_shown", {}).items():
         variable = system.variables.get(name)
-        if variable is not None and all(
-            getattr(variable, key) == value for key, value in sums.items()
+        if (
+            variable is not None
+            and any(
+                hasattr(formula, "_period_aware_parts")
+                for formula in variable.formulas.values()
+            )
+            and all(getattr(variable, key) == value for key, value in sums.items())
         ):
             variable.adds = variable.subtracts = None
 

@@ -538,7 +538,6 @@ class Simulation(CoreSimulation):
         self._tracks_reform_switches = False
         self._variables_before_modifier = None
         self._definitions_before_modifier = None
-        self._before_first_call = None
         self._installs_each_reform = False
         self._installed_reforms = frozenset()
 
@@ -772,7 +771,10 @@ class Simulation(CoreSimulation):
             yield
             return
         if self._variables_before_modifier is not None:
-            # Core calls apply_reform again for each entry of a tuple.
+            # Core calls apply_reform again for each entry of a tuple. A
+            # calculation since the last one has hidden the sums again.
+            if not self._installs_each_reform:
+                show_replaced_sums(self.tax_benefit_system)
             yield
             if self._installs_each_reform:
                 self._install_switched_on_reforms()
@@ -785,28 +787,18 @@ class Simulation(CoreSimulation):
             and parent._variables_before_modifier is not None
             and parent._installs_each_reform
         )
-        # Later calls count as further entries of the first one. So a definition
-        # that a caller supplied in an earlier call stands beside a new switch.
-        if self._before_first_call is None:
-            variables = self.tax_benefit_system.variables.copy()
-            definitions = {
-                name: definition_state(variable) for name, variable in variables.items()
-            }
-            self._before_first_call = variables, definitions
-        self._variables_before_modifier, self._definitions_before_modifier = (
-            self._before_first_call
-        )
+        self._variables_before_modifier = self.tax_benefit_system.variables.copy()
         try:
+            self._definitions_before_modifier = {
+                name: definition_state(variable)
+                for name, variable in self._variables_before_modifier.items()
+            }
             if not self._installs_each_reform:
                 show_replaced_sums(self.tax_benefit_system)
             yield
             self._install_switched_on_reforms()
         finally:
             hide_replaced_sums(self.tax_benefit_system)
-            self._before_first_call = (
-                self._variables_before_modifier,
-                self._definitions_before_modifier,
-            )
             self._variables_before_modifier = None
             self._definitions_before_modifier = None
 
@@ -1219,7 +1211,6 @@ class Simulation(CoreSimulation):
         )
         clone._variables_before_modifier = None
         clone._definitions_before_modifier = None
-        clone._before_first_call = None
         copy_model_values(self, clone)
         clone.__dict__.pop("_state_pension_split_ignored_warned", None)
         # The branches this simulation's formulas share stay its own.
