@@ -28,8 +28,10 @@ class is_council_tax_exempt_dwelling(Variable):
         "residence, visiting forces, diplomats and homes for Ukrainian "
         "guests; a Welsh care leaver who lives with both a severely mentally "
         "impaired person and a child; Welsh medical impairment without the "
-        "disregard category; the start of Classes S and U on 1 April 1995, "
-        "so earlier years are exempt too."
+        "disregard category; an absent owner who is a student or severely "
+        "mentally impaired, which keeps Class U; the start of Classes S and U "
+        "on 1 April 1995, so earlier years are exempt too, unless every adult "
+        "is entered as not liable."
     )
     definition_period = YEAR
     reference = (
