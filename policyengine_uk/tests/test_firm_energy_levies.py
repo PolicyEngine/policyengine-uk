@@ -16,7 +16,12 @@ from policyengine_core.periods import period
 
 from policyengine_uk import CountryTaxBenefitSystem, Microsimulation, Simulation
 from policyengine_uk.data import UKSingleYearDataset
-from policyengine_uk.utils.energy_levies import days_in_levy_year
+from policyengine_uk.utils.energy_levies import (
+    bics_tier,
+    certificate_hundredths,
+    days_in_levy_year,
+    whole_certificates,
+)
 
 YEAR = 2026
 ALWAYS = "2020-01-01.2035-12-31"
@@ -355,3 +360,38 @@ def test_eii_exemption_rises_to_100_percent_from_2024_25():
     eii = eii.electricity_levy_exemptions.eii.exempt_proportion
     assert eii("2023-06-01") == 0.85
     assert eii("2024-06-01") == 1
+
+
+# Rounding and thresholds, against whole-number arithmetic
+
+MILLIONTHS = np.arange(1_000_001, dtype=np.int64)
+SHARES = (MILLIONTHS / 1_000_000).astype(np.float32)
+
+
+@pytest.mark.parametrize("percent", [85, 100])
+def test_every_millionth_of_a_share_rounds_as_the_certificate_does(percent):
+    # n millionths x percent% is n x percent / 1,000,000 hundredths.
+    expected = (MILLIONTHS * percent + 500_000) // 1_000_000
+    hundredths = certificate_hundredths(SHARES, percent / 100)
+    assert (hundredths.astype(np.int64) == expected).all()
+
+
+@pytest.mark.parametrize("certified", [0, 42, 50, 99, 100])
+def test_every_millionth_of_a_share_has_its_bics_tier(certified):
+    bics = CountryTaxBenefitSystem().parameters.gov.desnz
+    bics = bics.electricity_levy_exemptions.bics("2027-06-01")
+    remainder = 100 - certificate_hundredths(np.float32([certified / 100]))
+    assert remainder.tolist() == [100 - certified]
+    # 25% and 50% of a remainder of r hundredths are 2,500r and 5,000r millionths.
+    half = MILLIONTHS > 2_500 * (100 - certified)
+    full = MILLIONTHS >= 5_000 * (100 - certified)
+    expected = np.where(full, 1, np.where(half, 0.5, 0))
+    assert (bics_tier(SHARES, remainder, bics) == expected).all()
+
+
+@pytest.mark.parametrize("level", [472, 184, 369, 143])
+def test_every_whole_kwh_to_a_million_rounds_to_whole_certificates(level):
+    # n kWh x level / 1,000 per MWh is n x level / 1,000,000 certificates.
+    expected = (MILLIONTHS * level + 500_000) // 1_000_000
+    certificates = whole_certificates(MILLIONTHS.astype(np.float32), level / 1_000)
+    assert (certificates == expected).all()
