@@ -800,14 +800,15 @@ def test_scottish_student_disregard_depends_on_actual_award(payment, income):
     "grant, suspended_only", [(2478.00, False), (2478.12, True), (2478.24, True)]
 )
 def test_floor_and_student_income_in_london(place, grant, suspended_only):
-    # The uplift lasts two months beyond the suspension. August and September
-    # have £324.84 + £86.67 - £315 = £96.51 before £96.50, £96.51 or £96.52.
+    # The uplift lasts one month beyond the suspension. September has
+    # £324.84 + £86.67 - £315 = £96.51 before £96.50, £96.51 or £96.52.
     family = {
         "people": [
             {
                 "age": 35,
                 "uc_individual_earned_income_before_mif": 2000,
-                "uc_individual_earned_income": 6000,
+                "uc_mif_applies": True,
+                "uc_minimum_income_floor": 6000,
                 "student_grant_counted_for_benefits": grant,
                 "uc_student_income_assessment_periods": 12,
             }

@@ -165,3 +165,90 @@ def test_an_entered_award_counts_as_received(year):
         income_support=950.30,
     )
     assert sim.calculate("is_on_income_support", year).tolist() == [True, False]
+
+
+def test_a_fathers_wages_fall_outside_his_paternity_leave():
+    """50 weeks at £130, then £117 for two weeks. By the year, £7,521.80 less
+    £6,500 and £234, of which £520 of earnings doesn't count. The weekly rates
+    give £1,287.80: £10 doesn't count in 50 weeks only."""
+    sim = couple(
+        2025,
+        dict(
+            care_hours=40, would_claim_carers_allowance=False, income_support_reported=1
+        ),
+        partner=dict(
+            employment_income=6500,
+            weekly_hours=10,
+            statutory_paternity_pay=234,
+            statutory_paternity_pay_weeks=2,
+        ),
+        children=1,
+        would_claim_IS=True,
+        would_claim_uc=False,
+        support_for_mortgage_interest_loan_capital=200000,
+        support_for_mortgage_interest_months_on_benefit=12,
+    )
+    assert sim.calculate("income_support", 2025)[0] == pytest.approx(1307.80, abs=0.01)
+    assert sim.calculate("support_for_mortgage_interest_loan", 2025)[
+        0
+    ] == pytest.approx(7320, abs=0.01)
+
+
+def test_a_mothers_wages_fall_outside_her_leave():
+    """13 weeks at £125, 26 at £112.50 and 13 with nothing. By the year, £4,786.60
+    less £1,625 and £2,925, of which £1,040 of earnings doesn't count. The weekly
+    rates give 13 x £92.05 = £1,196.65."""
+    facts = dict(
+        employment_income=1625,
+        weekly_hours=10,
+        statutory_maternity_pay=2925,
+        statutory_maternity_pay_weeks=26,
+        income_support_reported=1,
+    )
+    people = {
+        "a": {"age": {2025: 35}, **{k: {2025: v} for k, v in facts.items()}},
+        "child": {"age": {2025: 0}},
+    }
+    family = dict(would_claim_IS={2025: True}, would_claim_uc={2025: False})
+    sim = Simulation(
+        situation={
+            "people": people,
+            "benunits": {"family": {"members": list(people), **family}},
+            "households": {"home": {"members": list(people)}},
+        }
+    )
+    assert sim.calculate("income_support", 2025)[0] == pytest.approx(1276.60, abs=0.01)
+
+
+def test_a_partners_wages_leave_the_mothers_leave_in_its_weeks():
+    """26 weeks at £120 beside £20 of the other parent's pay that counts."""
+    sim = couple(
+        2025,
+        dict(statutory_maternity_pay=3120, statutory_maternity_pay_weeks=26),
+        partner=dict(employment_income=1560),
+        children=1,
+        income_support_applicable_amount=130 * 52,
+        income_support_applicable_income=3120 + 20 * 52,
+        income_support_counts_untaxed_benefits=False,
+        income_support_eligible=True,
+    )
+    assert sim.calculate("income_support_entitlement", 2025)[0] == pytest.approx(
+        26 * 110, abs=0.01
+    )
+
+
+@pytest.mark.parametrize("name", ["income_support", "income_support_entitlement"])
+def test_an_entered_award_keeps_the_whole_loan(name):
+    sim = couple(
+        2025,
+        dict(iidb=15000, income_support_reported=1),
+        children=1,
+        would_claim_IS=True,
+        would_claim_uc=False,
+        support_for_mortgage_interest_loan_capital=200000,
+        support_for_mortgage_interest_months_on_benefit=12,
+        **{name: 3000},
+    )
+    assert sim.calculate("support_for_mortgage_interest_loan", 2025)[
+        0
+    ] == pytest.approx(7320, abs=0.01)

@@ -941,8 +941,8 @@
     uc_income_reduction: 11_181.45
     uc_student_income_reduction: 0
 
-- name: Student grant reduces only the four payable months during the 2021 floor suspension
-  # 4 x (£324.84 + £86.67 - 63% x £2,000 / 12 - £100). The floor exhausts the rest.
+- name: Student grant reduces only the five payable months during the 2021 floor suspension
+  # 5 x (£324.84 + £86.67 - 63% x £2,000 / 12 - £100). The floor exhausts the rest.
   period: 2021
   absolute_error_margin: 0.01
   input:
@@ -954,12 +954,14 @@
     uc_housing_costs_element: 0
     uc_deduction_rate: 0
     uc_individual_earned_income_before_mif: 2_000
-    uc_individual_earned_income: 16_000
+    uc_mif_applies: true
+    uc_minimum_income_floor: 16_000
     student_grant_counted_for_benefits: 2_520
     uc_student_income_assessment_periods: 12
   output:
-    uc_student_income_reduction: 400
-    universal_credit: 826.04
+    uc_student_income_reduction: 500
+    universal_credit: 1_032.55
+    num_uc_award_months: 5
 
 - name: Kingston counts an award paid only after the income floor returns
   # The £556.67 monthly grant exhausts the first nine awards. The last
@@ -977,10 +979,12 @@
     uc_housing_costs_element: 0
     uc_deduction_rate: 0
     uc_individual_earned_income_before_mif: 2_000
-    uc_individual_earned_income: 6_000
+    uc_mif_applies: true
+    uc_minimum_income_floor: 6_000
     student_grant_counted_for_benefits: 6_000
     uc_student_income_assessment_periods: 9
   output:
     universal_credit: 29.52
+    num_uc_award_months: 3
     council_tax_reduction_uc_award_only_in_suspended_months: false
     council_tax_reduction_universal_credit_award: true

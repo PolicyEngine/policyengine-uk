@@ -5,6 +5,17 @@ import numpy as np
 from policyengine_uk.model_api import WEEKS_IN_YEAR
 
 
+def statutory_pay_weeks(person, name, period):
+    """The entered weeks of a person's statutory pay, or the whole year where
+    the person also has wages.
+
+    Statutory pay isn't due for a week with work for the employer (SSCBA 1992
+    ss. 165(4) and 171ZE(5)), so the wages belong to other weeks. No entry says
+    how many, so the family's income is then compared by the year."""
+    weeks = person(name + "_weeks", period)
+    return np.where(person("employment_income", period) > 0, WEEKS_IN_YEAR, weeks)
+
+
 def income_periods(family, period, parameters):
     """Yield start, end and annualised income.
 
@@ -23,8 +34,12 @@ def income_periods(family, period, parameters):
         "statutory_paternity_pay",
         "maternity_allowance",
     ):
-        weeks = person(name + "_weeks", period)
         maternity = name == "maternity_allowance"
+        weeks = (
+            person(name + "_weeks", period)
+            if maternity
+            else statutory_pay_weeks(person, name, period)
+        )
         paid = (
             np.maximum(0, person(name if maternity else name + "_received", period))
             * member
