@@ -1,0 +1,1 @@
+Fixed the documentation of firm statutory parental bereavement pay for Northern Ireland, where it covers children who die on or after 6 April 2022 (not 6 April 2020) and has needed no minimum service since 6 April 2026.
