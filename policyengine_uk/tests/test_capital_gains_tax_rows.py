@@ -14,14 +14,17 @@ Invariants:
    nothing. Rates below nothing give minus nothing, as the full formula does.
 3. The passes see the people with gains and one person without. They see
    everybody where a rate is infinite, an income is not a number, or a reform
-   sets a value person by person.
+   sets the exemption or a rate person by person.
 4. An income that is not a number still gives a tax that is not a number, with
    or without gains, so checks for broken values keep seeing it.
 5. A reform can set the exempt amount or the relief rate person by person, also
    with several people without gains. A calculation on some of the households
    refuses such a rate instead of taking another person's. Whole numbers too
    large for numpy still work.
-6. Bands near the largest number that fits don't overflow.
+6. The shortcut gives the bits that working everybody out gives, also for a
+   gain of minus nothing, gains in a masked array, and lifetime limits set
+   person by person or in two dimensions.
+7. Bands near the largest number that fits don't overflow.
 """
 
 import numpy as np
@@ -282,3 +285,56 @@ def test_bands_near_the_largest_number_do_not_overflow():
     simulation.calculate("net_income", YEAR)
     with np.errstate(over="raise"):
         assert simulation.calculate("capital_gains_tax", YEAR).tolist() == [0, 0]
+
+
+MINUS_NOTHING = np.array([0.0, -0.0, 10_000.0, 0.0], dtype=np.float32)
+MASKED = np.ma.array([0.0, 10_000.0, 0.0, 15_000.0], mask=[False, True, False, False])
+LIMIT = CGT + "badr.lifetime_limit"
+
+
+@pytest.mark.parametrize(
+    "gains,reform",
+    [
+        (MINUS_NOTHING, BELOW_NOTHING),
+        (MASKED, {}),
+        (None, {LIMIT: {str(YEAR): [1_000.0, 2_000.0, 5_000.0, 10_000.0]}}),
+        (None, {LIMIT: {str(YEAR): [[0.0], [5_000.0], [10_000.0], [15_000.0]]}}),
+    ],
+    ids=(
+        "minus-nothing",
+        "masked",
+        "limit-for-each-person",
+        "limits-in-two-dimensions",
+    ),
+)
+def test_the_shortcut_gives_what_working_everybody_out_gives(
+    monkeypatch, gains, reform
+):
+    def result(usual_size):
+        simulation = simulate(
+            fixed_gains([0, 10_000, 0, 15_000], "capital_gains_badr"), reform
+        )
+        if gains is not None:
+            simulation.set_input("capital_gains", YEAR, gains.copy())
+            simulation.set_input("net_income", YEAR, np.zeros(4))
+        variable = simulation.tax_benefit_system.get_variable("capital_gains_tax")
+        module = variable.get_formula(YEAR).__globals__
+        if usual_size is not None:
+            monkeypatch.setitem(module, "_USUAL_SIZE", usual_size)
+        tax = simulation.calculate("capital_gains_tax", YEAR)
+        monkeypatch.undo()
+        return np.ma.getmaskarray(tax), np.ma.getdata(tax)
+
+    # No number is under a usual size of nothing, so everybody is worked out.
+    for values, expected in zip(result(None), result(0)):
+        assert values.shape == expected.shape
+        assert values.tobytes() == expected.tobytes()
+
+
+def test_the_exemption_comes_off_the_highest_rate_first():
+    # £5,000 of relief gains at 50% and £5,000 of others at 24%. The £3,000
+    # exemption comes off the relief gains: £2,000 × 50% + £5,000 × 24%.
+    people = fixed_gains([0, 10_000])
+    people["capital_gains_badr"] = np.array([0.0, 5_000.0])
+    reform = {CGT + "badr.rate": {str(YEAR): 0.5}}
+    assert tax(people, reform) == pytest.approx([0, 2_200])
