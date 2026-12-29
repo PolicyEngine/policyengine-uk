@@ -560,7 +560,7 @@ invocation = 'pytest "$TESTS"'
 [[rule]]
 id = "uk.ci.aggregate-impact-workflow"
 category = "ci"
-statement = "The aggregate impact job compares a pull request's merge commit with that commit's first parent, and only totals leave the job, never household-level data."
+statement = "The aggregate impact jobs compare a pull request's merge commit with that commit's first parent, a pull request that changes only tests starts no run, and only totals leave any runner: household-level data stays on the report job's runner."
 rationale = "policyengine_uk/tests/code_health/test_aggregate_impact_workflow.py"
 scope = [".github/workflows/aggregate-impact.yaml"]
 tier = "mechanical"
@@ -568,7 +568,10 @@ status = "enforced"
 autofix = false
 [rule.enforcer]
 kind = "pytest"
-nodes = ["policyengine_uk/tests/code_health/test_aggregate_impact_workflow.py"]
+nodes = [
+  "policyengine_uk/tests/code_health/test_aggregate_impact_workflow.py",
+  "policyengine_uk/tests/code_health/test_aggregate_impact_parts.py",
+]
 [[rule.ci]]
 workflow = ".github/workflows/test-suite.yaml"
 job = "Python"

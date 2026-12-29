@@ -22,11 +22,12 @@ measures nothing. The comparison still runs, reports the run as skipped and
 passes. (It used to fail every Dependabot pull request: the measure step
 stopped before it set up the tool the comparison runs.)
 
-Data protection. Only aggregates may leave the job. The certified dataset
+Data protection. Only aggregates may leave a runner. The certified dataset
 is licensed survey microdata. The measurement keeps household-level detail
-for the decile comparison under ``private/``; these tests fail if the
-workflow could publish it, or could put the dataset where other workflows
-can read it.
+for the decile comparison under ``private/``, which only the report job
+writes; these tests fail if the workflow could publish it, or could put the
+dataset where other workflows can read it. test_aggregate_impact_parts.py
+holds the part jobs to the same rule.
 """
 
 import json
@@ -60,6 +61,8 @@ if not WORKFLOW.exists():
         allow_module_level=True,
     )
 ALLOWED_UPLOAD_PATHS = {"report"}
+# The report job's step that measures current law on both sides.
+MEASURE = "Measure current law on base and head"
 
 
 def steps():
@@ -68,11 +71,19 @@ def steps():
 
 
 def test_only_the_aggregate_report_is_uploaded():
-    uploads = [s for s in steps() if "upload-artifact" in str(s.get("uses", ""))]
-    assert uploads, "the report should be uploaded"
-    for step in uploads:
+    """The report job uploads only the report. Each part job uploads its
+    own result.json (test_aggregate_impact_parts.py), and no other job
+    uploads anything."""
+    jobs = yaml.safe_load(WORKFLOW.read_text())["jobs"]
+    uploads = {
+        name: [s for s in job["steps"] if "upload-artifact" in str(s.get("uses", ""))]
+        for name, job in jobs.items()
+    }
+    assert uploads["report"], "the report should be uploaded"
+    for step in uploads["report"]:
         paths = {p.strip() for p in str(step["with"]["path"]).splitlines() if p.strip()}
         assert paths <= ALLOWED_UPLOAD_PATHS, paths
+    assert {name for name, found in uploads.items() if found} == {"parts", "report"}
 
 
 def test_the_dataset_is_never_cached():
@@ -93,12 +104,17 @@ def test_nothing_private_is_copied_into_the_report():
 
 
 def test_the_job_runs_both_sides_itself():
-    workflow = yaml.safe_load(WORKFLOW.read_text())
-    assert list(workflow["jobs"]) == ["report"], (
-        "base and head must be measured in one job, so that household detail "
-        "never has to travel between jobs as an artifact"
-    )
-    assert not [s for s in steps() if "download-artifact" in str(s.get("uses", ""))]
+    """The report job measures current law for both sides itself, so that
+    household detail never has to travel between jobs as an artifact. It
+    downloads only the part jobs' totals."""
+    jobs = yaml.safe_load(WORKFLOW.read_text())["jobs"]
+    assert list(jobs) == ["commits", "parts", "report"]
+    measure = step_named(MEASURE)
+    assert measure in jobs["report"]["steps"]
+    assert "(measure base " in measure["run"] and "(measure head " in measure["run"]
+    downloads = [s for s in steps() if "download-artifact" in str(s.get("uses", ""))]
+    assert [s["with"]["pattern"] for s in downloads] == ["aggregate-impact-part-*"]
+    assert all(s in jobs["report"]["steps"] for s in downloads)
 
 
 def test_household_detail_is_written_only_under_private(tmp_path):
@@ -374,9 +390,16 @@ def test_no_commit_of_the_base_branch_counts_as_the_pull_requests(before, events
 def test_a_dependabot_run_is_reported_as_skipped_and_passes(tmp_path):
     """Dependabot gets no secrets, so nothing is measured, and the job passes.
 
-    Runs the measure and compare steps as a Dependabot run does, with the
-    head's own tool and a Python that can import its dependencies.
+    Runs the data access check, which starts no part job, then the report
+    job's measure, combine and compare steps as a Dependabot run does, with
+    the head's own tool and a Python that can import its dependencies.
     """
+    access, outputs = run_step("Check data access", tmp_path, ACTOR="dependabot[bot]")
+    assert access.returncode == 0, access.stdout + access.stderr
+    assert outputs == {"measure": "false"}
+    parts = yaml.safe_load(WORKFLOW.read_text())["jobs"]["parts"]
+    assert parts["if"] == "needs.commits.outputs.measure == 'true'"
+
     head = tmp_path / "head"
     shutil.copytree(
         REPO / "policyengine_uk" / "utils" / "aggregate_impact",
@@ -395,11 +418,21 @@ def test_a_dependabot_run_is_reported_as_skipped_and_passes(tmp_path):
         "GITHUB_RUN_ID": "1",
     }
 
-    measured, _ = run_step(
-        "Measure base and head", tmp_path, ACTOR="dependabot[bot]", **runner
-    )
+    measured, _ = run_step(MEASURE, tmp_path, ACTOR="dependabot[bot]", **runner)
     assert measured.returncode == 0, measured.stdout + measured.stderr
     assert "Dependabot runs have no data access" in measured.stdout
+
+    # No part job ran, so there is nothing to combine, and the skipped head
+    # stays as the measure step wrote it.
+    skipped = (tmp_path / "measured" / "head" / "result.json").read_text()
+    combined, _ = run_step(
+        "Combine each side's parts",
+        tmp_path,
+        GITHUB_WORKSPACE=str(tmp_path),
+        **runner,
+    )
+    assert combined.returncode == 0, combined.stdout + combined.stderr
+    assert (tmp_path / "measured" / "head" / "result.json").read_text() == skipped
 
     compared, outputs = run_step("Compare base with head", tmp_path, **runner)
     assert compared.returncode == 0, compared.stdout + compared.stderr
@@ -419,7 +452,7 @@ def test_only_dependabot_may_skip_a_run_with_no_data_access(tmp_path):
     )
     (tmp_path / "runner_temp").mkdir()
     measured, _ = run_step(
-        "Measure base and head",
+        MEASURE,
         tmp_path,
         ACTOR="a-maintainer",
         RUNNER_TEMP=str(tmp_path / "runner_temp"),
@@ -437,6 +470,7 @@ STAND_IN = """#!/bin/bash
 side=$(basename "$PWD")
 [ "$side" = base ] && other=head || other=base
 echo "$side" >> "$RUNNER_TEMP/starts"
+echo "$*" >> "$RUNNER_TEMP/arguments"
 for _ in $(seq 100); do
   grep -q "$other" "$RUNNER_TEMP/starts" && break
   sleep 0.1
@@ -464,7 +498,7 @@ def test_both_sides_run_at_once_and_a_killed_one_runs_again(tmp_path, killed):
         git(tmp_path / side, "commit", "-q", "--allow-empty", "-m", side)
 
     measured, _ = run_step(
-        "Measure base and head",
+        MEASURE,
         tmp_path,
         HUGGING_FACE_TOKEN="not-a-token",
         GITHUB_WORKSPACE=str(tmp_path),
@@ -476,6 +510,12 @@ def test_both_sides_run_at_once_and_a_killed_one_runs_again(tmp_path, killed):
     starts = (tmp_path / "runner_temp" / "starts").read_text().split()
     assert sorted(starts[:2]) == ["base", "head"]
     assert starts[2:] == killed.split()
+    # Each run, the first or again, measures current law only.
+    arguments = (tmp_path / "runner_temp" / "arguments").read_text().splitlines()
+    assert len(arguments) == len(starts)
+    assert all(
+        "measure " in line and "--part current-law" in line for line in arguments
+    )
     for side in ("base", "head"):
         assert (tmp_path / "measured" / side / "result.json").exists()
         warned = f"The {side} measurement was killed" in measured.stdout
@@ -486,12 +526,16 @@ def test_both_sides_run_at_once_and_a_killed_one_runs_again(tmp_path, killed):
 
 
 def test_timeout_covers_parallel_plus_single_side_fallback_under_github_limit():
-    """Worst case: 173 min parallel + ~120 min single-side rerun + 15 min other
-    steps = 308 min, while staying below GitHub-hosted runners' 360-min cap."""
-    workflow = yaml.safe_load(WORKFLOW.read_text())
-    timeout = workflow["jobs"]["report"]["timeout-minutes"]
-    worst_case_min = 173 + 120 + 15
-    assert worst_case_min <= timeout < 360
+    """The report job measures only current law: seven years of about 37
+    seconds on the slowest runner, so about 10 min with both sides at once
+    and swapping, ~5 min to measure a killed side again alone, and ~15 min
+    for setup, combining, comparing and uploading = 30 min. A part job
+    measures one share of one side: the slowest counted-once share measured
+    about 42 min, plus ~10 min of setup. Both stay well below GitHub-hosted
+    runners' 360-min cap."""
+    jobs = yaml.safe_load(WORKFLOW.read_text())["jobs"]
+    assert 10 + 5 + 15 <= jobs["report"]["timeout-minutes"] < 360
+    assert 42 + 10 <= jobs["parts"]["timeout-minutes"] < 360
 
 
 def test_workflow_never_sets_test_override_env_vars():
@@ -505,7 +549,7 @@ def test_workflow_never_sets_test_override_env_vars():
             env_keys |= set(step.get("env", {}))
     assert not [k for k in env_keys if k.startswith("AGGREGATE_IMPACT_")], env_keys
     assert "GITHUB_ENV" not in text
-    measure_script = step_named("Measure base and head")["run"]
+    measure_script = step_named(MEASURE)["run"]
     assert "${AGGREGATE_IMPACT_PROC_DIR:-/proc}" in measure_script
     assert "${AGGREGATE_IMPACT_WATCHDOG_INTERVAL:-2}" in measure_script
     assert "${AGGREGATE_IMPACT_WATCHDOG_MIN_KIB:-2097152}" in measure_script
@@ -581,7 +625,7 @@ def test_watchdog_kills_nothing_when_memory_is_plentiful(tmp_path):
     )
 
     measured, _ = run_step(
-        "Measure base and head",
+        MEASURE,
         tmp_path,
         HUGGING_FACE_TOKEN="not-a-token",
         GITHUB_WORKSPACE=str(tmp_path),
@@ -624,7 +668,7 @@ def test_watchdog_kills_one_side_on_low_memory_and_never_kills_survivor_or_fallb
     )
 
     measured, _ = run_step(
-        "Measure base and head",
+        MEASURE,
         tmp_path,
         HUGGING_FACE_TOKEN="not-a-token",
         GITHUB_WORKSPACE=str(tmp_path),
