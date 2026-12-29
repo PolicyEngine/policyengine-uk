@@ -13,7 +13,9 @@ class is_counted_resident_for_severe_disability_addition(Variable):
         "exceptions: a recipient of a qualifying disability benefit (para "
         "2(2)(a)), a person certified blind or severely sight impaired (para "
         "2(2)(b)), and a qualifying young person within regulation 4A (para "
-        "2(2)(f); a child under 16 is below the age limit anyway). Not "
+        "2(2)(f); a child under 16 is below the age limit anyway). A hospital "
+        "patient of more than 52 weeks (is_hospital_patient_for_over_52_weeks) "
+        "no longer normally resides with the claimant (para 1(1)(a)(ii)). Not "
         "modelled, because the data do not identify them: sight regained "
         "within 28 weeks (2(2)(c)), a carer engaged by a charity and their "
         "partner (2(2)(d)-(e)), a carer in their first 12 weeks in the "
@@ -39,5 +41,6 @@ class is_counted_resident_for_severe_disability_addition(Variable):
             person("receives_severe_disability_addition_qualifying_benefit", period)
             | person("is_blind", period)
             | person("is_qualifying_young_person_for_pension_credit", period)
+            | person("is_hospital_patient_for_over_52_weeks", period)
         )
         return adult & ~ignored
