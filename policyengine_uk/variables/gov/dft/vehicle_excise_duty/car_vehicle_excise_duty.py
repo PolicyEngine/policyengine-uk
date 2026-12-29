@@ -1,7 +1,7 @@
 import numpy as np
 
 from policyengine_uk.model_api import *
-from policyengine_uk.utils.pip import pip_category, with_descriptors
+from policyengine_uk.utils.pip import mobility_for_duty, pip_category, pip_weeks
 from policyengine_uk.utils.supplied_inputs import supplied_input_periods
 
 
@@ -51,26 +51,20 @@ class car_vehicle_excise_duty(Variable):
                     standard = standard | (entered & (category != levels.ENHANCED))
         # A person with activity descriptors or points has a category of their own,
         # whatever another person's entry stores for them (#1069).
-        scottish = rates.social_security_scotland.adult_disability_payment.mobility
-        no_category = np.full(person.count, -1)
-        own = where(
-            person("uses_adp", period),
-            with_descriptors(
-                person,
-                period,
-                scottish.points_thresholds,
-                "m",
-                no_category,
-                adp_category="adp_mobility_category",
-            ),
-            with_descriptors(person, period, thresholds, "m", no_category),
+        scottish = rates.social_security_scotland.adult_disability_payment
+        uses_adp = person("uses_adp", period)
+        pip_own, pip_capped = mobility_for_duty(person, period, rates.dwp.pip, points)
+        adp_own, adp_capped = mobility_for_duty(
+            person, period, scottish, points, "adp_mobility_category"
         )
+        own = where(uses_adp, adp_own, pip_own)
+        capped = where(uses_adp, adp_capped, pip_capped)
         standard = where(own >= 0, own == levels.STANDARD.index, standard)
         enhanced = where(own >= 0, own == levels.ENHANCED.index, enhanced)
         # Any other mobility amount may be standard too: the component itself, or
         # what a total leaves after daily living. An ENHANCED category, which can
         # date from an earlier year or from PIP before a transfer, rules that out
-        # only at the enhanced rate: within a tenth for the component, and for 52
+        # only at the enhanced rate: within a tenth for the component, and for all
         # weeks for the rest of a total, whose daily living part may be old too.
         for total, component, daily_living, rate in [
             ("pip", "pip_m", "pip_dl", rates.dwp.pip.mobility.enhanced),
@@ -86,11 +80,18 @@ class car_vehicle_excise_duty(Variable):
             rest = award - person(daily_living, period)
             # Another person's total leaves this person's own at zero.
             unexplained = (award > 0.01) & (np.abs(rest - mobility) > 0.01)
-            full = rate * WEEKS_IN_YEAR
+            weeks = (
+                pip_weeks(person, period, "m", WEEKS_IN_YEAR)
+                if total == "pip"
+                else WEEKS_IN_YEAR
+            )
+            full = rate * weeks
             for amount, margin in [(mobility, full / 10), (rest * unexplained, 1)]:
                 at_enhanced_rate = enhanced & (np.abs(amount - full) < margin)
                 standard = standard | ((np.abs(amount) > 0.01) & ~at_enhanced_rate)
-        previous = (reduction == answers.UNKNOWN) & person.household.any(standard)
+        previous = (reduction == answers.UNKNOWN) & person.household.any(
+            standard & ~capped
+        )
 
         # One twelve-month licence per VED rate year (1 April to 31 March),
         # with uninterrupted annual renewals since first registration.
@@ -206,8 +207,10 @@ class car_vehicle_excise_duty(Variable):
         # Registration proves construction by that date. A later registration
         # can still qualify through the explicit exemption input.
         cutoff = date(period.start.year - int(p.historic_vehicle_cutoff), 1, 1)
-        exempt = person("car_is_ved_exempt", period) | where(
-            previous, period.start.year < 2024, registration < np.datetime64(cutoff)
+        exempt = (
+            person("car_is_ved_exempt", period)
+            | (registration < np.datetime64(cutoff))
+            | (previous & (period.start.year < 2024))
         )
         charge = where(reduction == answers.YES, charge / 2, charge)
         return where((registration < year_end) & ~exempt, charge, 0)
