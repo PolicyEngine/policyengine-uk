@@ -41,8 +41,8 @@ the standard allowance. Income includes the dividend tax credit.
 
 ## The dividend tax credit before 2016–17
 
-Until 5 April 2016 a dividend carried a tax credit of one-ninth of the amount
-paid ([ITTOIA 2005 s. 397](https://www.legislation.gov.uk/ukpga/2005/5/section/397/2015-04-06)).
+From 6 April 1999 to 5 April 2016 a qualifying dividend carried a tax credit of
+one-ninth of the amount paid ([ITTOIA 2005 s. 397](https://www.legislation.gov.uk/ukpga/2005/5/section/397/2015-04-06)).
 The dividend plus the credit counted as income for all income tax purposes
 ([s. 398](https://www.legislation.gov.uk/ukpga/2005/5/section/398/2015-04-06)),
 was taxed at 10%, 32.5% or 37.5%

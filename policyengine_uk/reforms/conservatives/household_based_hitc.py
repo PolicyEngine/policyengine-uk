@@ -62,7 +62,8 @@ class is_liable_for_child_benefit_charge(Variable):
     definition_period = YEAR
 
     def formula(person, period, parameters):
-        return charge_payer(person, period, charge_members(person, period, parameters))
+        members = charge_members(person, period, parameters)
+        return charge_payer(person, period, parameters, members)
 
 
 class make_cb_hitc_household_based(Variable):

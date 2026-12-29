@@ -86,4 +86,4 @@ class is_liable_for_child_benefit_charge(Variable):
             ~person.benunit.any(can_be_charged) & (age >= age_limit)
         )
         can_be_charged = can_be_charged | ~person.benunit.any(can_be_charged)
-        return charge_payer(person, period, can_be_charged)
+        return charge_payer(person, period, parameters, can_be_charged)
