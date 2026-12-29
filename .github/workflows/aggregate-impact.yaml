@@ -3,23 +3,38 @@
 # inequality, deciles and the standard reform costings, 2025-26 to 2031-32.
 # For a pull request, the head is GitHub's merge commit and the base is that
 # commit's first parent, so the report is exactly what merging would change.
+# A pull request that changes only tests (policyengine_uk/tests/, apart from
+# the dataset pin) starts no run: the measurement runs none of them.
 #
 # Both sides run the pull request head's copy of the measurement tool
 # (policyengine_uk/utils/aggregate_impact), each in an environment synced
 # from its own uv.lock, on the dataset pinned in
 # policyengine_uk/tests/certified_dataset.yaml (bytes verified on each side).
-# Each side reads its own fiscal partition. The job fails on a crash, a
+# Each side reads its own fiscal partition. The report fails on a crash, a
 # different dataset, non-finite figures or a check the head breaks that the
 # base passes; moves above the flag thresholds are listed, not failed.
 #
-# DATA PROTECTION. The dataset is licensed survey microdata. Only aggregates
-# may leave this job: the two result.json files, the comment and the summary.
-# Never upload the measurement's private/ directory (household-level detail
-# for the decile comparison), and never put the dataset in the Actions cache.
-# Both sides are measured in one job so that detail stays on the runner.
-# test_aggregate_impact_workflow.py enforces this.
+# Three jobs:
+# - commits chooses the two commits, so that every job measures the same
+#   ones even if a branch moves during the run, and checks for data access.
+# - parts measures each side's long parts, a share of one part on each
+#   runner: the counted-once check, which raises each of the partition's
+#   components in turn, and the standard reforms. Each uploads only its
+#   result.json, the share's totals.
+# - report measures current law on both sides at once, combines each side's
+#   parts with it (the tool's merge command) into the result that one
+#   measurement of the side gives, compares the two sides and posts the
+#   comment. It runs after a failed part, which it reports as a crash of
+#   that side.
 #
-# The two sides run at once: each is a single process of close to two hours.
+# DATA PROTECTION. The dataset is licensed survey microdata. It is read on
+# each part job's runner and on the report job's, and never put in the
+# Actions cache. Household-level detail (a measurement's private/ directory,
+# for the decile comparison) is written only on the report job's runner, for
+# both sides there, and never uploaded. Only aggregates leave any runner:
+# each part's result.json, kept for one day, and the report job's two
+# result.json files, comment and summary. test_aggregate_impact_workflow.py
+# and test_aggregate_impact_parts.py enforce this.
 
 name: Aggregate impact
 
@@ -27,8 +42,12 @@ on:
   pull_request:
     branches:
       - main
+    # GitHub reads these in order: a changed file starts a run when the last
+    # pattern it matches is not a "!" one.
     paths:
       - policyengine_uk/**
+      - "!policyengine_uk/tests/**"
+      - policyengine_uk/tests/certified_dataset.yaml
       - pyproject.toml
       - uv.lock
       - .github/workflows/aggregate-impact.yaml
@@ -53,24 +72,20 @@ env:
   PYTHONUNBUFFERED: "1"
 
 jobs:
-  report:
-    name: Aggregate impact
+  commits:
+    name: Choose the commits
     # Fork pull requests cannot read the private certified dataset.
     if: >-
       github.event_name != 'pull_request' ||
       github.event.pull_request.head.repo.full_name == github.repository
     runs-on: ubuntu-24.04-arm
-    # Worst case: longest parallel measurement seen (173 min, #3173) plus
-    # measuring one killed side again by itself (~120 min, from #3095's
-    # 224 min two-side sequential median; tails can run longer) plus setup,
-    # compare and upload (~15 min) = 308 min (or ~345 min if both sides were
-    # stopped around 90 min and each ran alone). 345 min covers both cases
-    # while staying under GitHub-hosted runners' 360-minute hard limit.
-    timeout-minutes: 345
-    permissions:
-      contents: read
-      issues: write
-      pull-requests: write
+    timeout-minutes: 10
+    outputs:
+      base: ${{ steps.shas.outputs.base }}
+      head: ${{ steps.shas.outputs.head }}
+      base_name: ${{ steps.commits.outputs.base_name }}
+      head_name: ${{ steps.commits.outputs.head_name }}
+      measure: ${{ steps.access.outputs.measure }}
     steps:
       - name: Choose the commits
         id: commits
@@ -137,26 +152,97 @@ jobs:
           ref: ${{ steps.base.outputs.sha }}
           path: base
 
-      - name: Install uv
+      - name: Name both commits
+        id: shas
+        # By their SHAs, so that a branch or tag that moves during the run
+        # does not change what the later jobs measure.
+        run: |
+          echo "base=$(git -C base rev-parse HEAD)" >> "$GITHUB_OUTPUT"
+          echo "head=$(git -C head rev-parse HEAD)" >> "$GITHUB_OUTPUT"
+
+      - name: Check data access
+        id: access
+        # With no token (Dependabot runs, which get no secrets), no part job
+        # runs: the report job's measure step says why, and fails unless the
+        # run is Dependabot's.
+        env:
+          HUGGING_FACE_TOKEN: ${{ secrets.HUGGING_FACE_TOKEN }}
+        run: |
+          if [ -n "$HUGGING_FACE_TOKEN" ]; then
+            echo "measure=true" >> "$GITHUB_OUTPUT"
+          else
+            echo "::notice::HUGGING_FACE_TOKEN is not available, so no part job runs."
+            echo "measure=false" >> "$GITHUB_OUTPUT"
+          fi
+
+  parts:
+    name: Measure ${{ matrix.side }} ${{ matrix.part.name }} ${{ matrix.part.k }} of ${{ matrix.part.n }}
+    needs: commits
+    if: needs.commits.outputs.measure == 'true'
+    runs-on: ubuntu-24.04-arm
+    # The slowest share, estimated from 2026-12-29's runs scaled to 37 s per
+    # current-law year, takes about 42 min (a fifth of the counted-once
+    # check, or two reforms and the check of a rebuilt current law), plus
+    # about 10 min of setup.
+    timeout-minutes: 90
+    strategy:
+      # Every share runs, so that the report names every one that failed.
+      fail-fast: false
+      matrix:
+        side: [base, head]
+        # Each share k of n measures the consecutive k-th n-th of the
+        # partition's components (counted-once) or of the standard reforms
+        # (measure.py's share_of). test_the_shares_check_each_component_once
+        # checks that the shares cover each exactly once.
+        part:
+          - {name: counted-once, k: 1, n: 5}
+          - {name: counted-once, k: 2, n: 5}
+          - {name: counted-once, k: 3, n: 5}
+          - {name: counted-once, k: 4, n: 5}
+          - {name: counted-once, k: 5, n: 5}
+          - {name: reforms, k: 1, n: 5}
+          - {name: reforms, k: 2, n: 5}
+          - {name: reforms, k: 3, n: 5}
+          - {name: reforms, k: 4, n: 5}
+          - {name: reforms, k: 5, n: 5}
+    steps:
+      # The head has the tool and the dataset pin that both sides use.
+      - name: Check out the head
+        uses: actions/checkout@v6
+        with:
+          ref: ${{ needs.commits.outputs.head }}
+          path: head
+
+      - name: Check out the base
+        if: matrix.side == 'base'
+        uses: actions/checkout@v6
+        with:
+          ref: ${{ needs.commits.outputs.base }}
+          path: base
+
+      - &install-uv
+        name: Install uv
         uses: astral-sh/setup-uv@v8.1.0
 
-      - name: Sync each side's environment from its own lock
-        run: |
-          (cd base && uv sync --frozen --no-dev)
-          (cd head && uv sync --frozen --no-dev)
+      - name: Sync the side's environment from its own lock
+        env:
+          SIDE: ${{ matrix.side }}
+        run: (cd "$SIDE" && uv sync --frozen --no-dev)
 
-      - name: Add swap space
+      - &swap
+        name: Add swap space
         # Swap pages can hold the licensed dataset's records. They stay on this
         # job's own ephemeral runner, just as the dataset and measured/private/
         # already do, and are never uploaded or cached.
         #
-        # Size swap from free disk after both checkouts and virtual environments
+        # Size swap from free disk after the checkouts and virtual environments
         # are already on disk. Reserve 6 GiB (6144 MiB) for the estimated
         # certified dataset download (~1 GiB, one shared Hugging Face cache
         # copy on /), measured/ (~0.5 GiB), report/, and runner headroom, and
-        # cap swap at 8 GiB (8192 MiB): two 7.5-8.5 GiB peaks plus OS on a
-        # 16 GB runner overshoot RAM by 1-3 GiB, so 8 GiB absorbs peak overlaps
-        # with room to grow. Never fail the job if swap cannot be enabled.
+        # cap swap at 8 GiB (8192 MiB): in the report job, two 7.5-8.5 GiB
+        # peaks plus OS on a 16 GB runner overshoot RAM by 1-3 GiB, so 8 GiB
+        # absorbs peak overlaps with room to grow. Never fail the job if swap
+        # cannot be enabled.
         continue-on-error: true
         timeout-minutes: 5
         run: |
@@ -219,13 +305,108 @@ jobs:
           echo "After adding swap:"
           show_resources
 
-      - name: Measure base and head
+      - name: Measure the share
+        env:
+          HUGGING_FACE_TOKEN: ${{ secrets.HUGGING_FACE_TOKEN }}
+          SIDE: ${{ matrix.side }}
+          PART: ${{ matrix.part.name }}
+          SHARE: ${{ matrix.part.k }}/${{ matrix.part.n }}
+          BASE_NAME: ${{ needs.commits.outputs.base_name }}
+          HEAD_NAME: ${{ needs.commits.outputs.head_name }}
+        run: |
+          mkdir -p "measured/$SIDE"
+          tool="$RUNNER_TEMP/tool"
+          mkdir -p "$tool"
+          cp -R head/policyengine_uk/utils/aggregate_impact "$tool/pe_uk_aggregate_impact"
+          # The same commit and name as the report job's current-law
+          # measurement of this side, which merge checks.
+          if [ "$SIDE" = base ]; then name="$BASE_NAME"; else name="$HEAD_NAME"; fi
+          sha=$(git -C "$SIDE" rev-parse HEAD)
+          # A crash is recorded in result.json for the report to name.
+          rc=0
+          (cd "$SIDE" && PYTHONPATH="$tool" .venv/bin/python -m pe_uk_aggregate_impact measure \
+            --label "$SIDE" \
+            --part "$PART" \
+            --share "$SHARE" \
+            --pin "$GITHUB_WORKSPACE/head/policyengine_uk/tests/certified_dataset.yaml" \
+            --fallback-partition "$GITHUB_WORKSPACE/head/policyengine_uk/data/fiscal_partition.yaml" \
+            --git-sha "$sha" \
+            --git-ref "$name" \
+            --out "$GITHUB_WORKSPACE/measured/$SIDE") || rc=$?
+          if [ ! -f "measured/$SIDE/result.json" ]; then
+            echo "::error::The $SIDE $PART share $SHARE wrote no result."
+          fi
+          exit "$rc"
+
+      - name: Upload the share's totals
+        # Even after a crash, whose result.json records it. Totals only: a
+        # share writes no household detail.
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: aggregate-impact-part-${{ matrix.side }}-${{ matrix.part.name }}-${{ matrix.part.k }}
+          path: measured/${{ matrix.side }}/result.json
+          if-no-files-found: ignore
+          retention-days: 1
+          # A part job run again replaces its earlier upload.
+          overwrite: true
+
+  report:
+    name: Aggregate impact
+    needs: [commits, parts]
+    # After failed parts too, so that the comment reports them, but not
+    # after a cancelled run (a newer push to the pull request).
+    if: >-
+      ${{ !cancelled() && (github.event_name != 'pull_request' ||
+      github.event.pull_request.head.repo.full_name == github.repository) }}
+    runs-on: ubuntu-24.04-arm
+    # Current law on both sides at once: seven years of about 37 s each on
+    # the slowest runner, so about 10 min with swapping, about 5 min to
+    # measure a killed side again by itself, and about 15 min for setup,
+    # combining, comparing and uploading = 30 min, doubled for slower runs.
+    timeout-minutes: 60
+    permissions:
+      contents: read
+      issues: write
+      pull-requests: write
+    steps:
+      - name: Check that the commits were chosen
+        env:
+          COMMITS: ${{ needs.commits.result }}
+        run: |
+          if [ "$COMMITS" != "success" ]; then
+            echo "::error::The commits job did not finish ($COMMITS), so there are no commits to measure."
+            exit 1
+          fi
+
+      - name: Check out the head
+        uses: actions/checkout@v6
+        with:
+          ref: ${{ needs.commits.outputs.head }}
+          path: head
+
+      - name: Check out the base
+        uses: actions/checkout@v6
+        with:
+          ref: ${{ needs.commits.outputs.base }}
+          path: base
+
+      - *install-uv
+
+      - name: Sync each side's environment from its own lock
+        run: |
+          (cd base && uv sync --frozen --no-dev)
+          (cd head && uv sync --frozen --no-dev)
+
+      - *swap
+
+      - name: Measure current law on base and head
         id: measure
         env:
           HUGGING_FACE_TOKEN: ${{ secrets.HUGGING_FACE_TOKEN }}
           ACTOR: ${{ github.actor }}
-          BASE_NAME: ${{ steps.commits.outputs.base_name }}
-          HEAD_NAME: ${{ steps.commits.outputs.head_name }}
+          BASE_NAME: ${{ needs.commits.outputs.base_name }}
+          HEAD_NAME: ${{ needs.commits.outputs.head_name }}
         run: |
           mkdir -p measured/base measured/head
           # The comparison runs the tool even when nothing is measured, so set
@@ -253,6 +434,7 @@ jobs:
             cd "$side" || exit 1
             PYTHONPATH="$tool" exec .venv/bin/python -m pe_uk_aggregate_impact measure \
               --label "$side" \
+              --part current-law \
               --pin "$GITHUB_WORKSPACE/head/policyengine_uk/tests/certified_dataset.yaml" \
               --fallback-partition "$GITHUB_WORKSPACE/head/policyengine_uk/data/fiscal_partition.yaml" \
               --git-sha "$sha" \
@@ -361,6 +543,30 @@ jobs:
             echo "::error::The head measurement wrote no result."
             exit 1
           fi
+
+      - name: Download the part results
+        # Each part's result.json, into parts/<artifact name>/. None when no
+        # part job ran.
+        continue-on-error: true
+        uses: actions/download-artifact@v4
+        with:
+          pattern: aggregate-impact-part-*
+          path: parts
+
+      - name: Combine each side's parts
+        run: |
+          # Into the result one measurement of the side gives. A missing or
+          # crashed part, or one of another measurement, makes the side a
+          # crash, which the comparison reports. A side that was not
+          # measured (a Dependabot run) is left as it is.
+          shopt -s nullglob
+          for side in base head; do
+            [ -f "measured/$side/result.json" ] || continue
+            PYTHONPATH="$RUNNER_TEMP/tool" head/.venv/bin/python -m pe_uk_aggregate_impact merge \
+              --current-law "measured/$side" \
+              --parts "$GITHUB_WORKSPACE"/parts/aggregate-impact-part-"$side"-* \
+              --out "measured/$side" || true
+          done
 
       - name: Compare base with head
         id: compare

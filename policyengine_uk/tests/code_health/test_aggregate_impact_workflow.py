@@ -530,8 +530,8 @@ def test_timeout_covers_parallel_plus_single_side_fallback_under_github_limit():
     seconds on the slowest runner, so about 10 min with both sides at once
     and swapping, ~5 min to measure a killed side again alone, and ~15 min
     for setup, combining, comparing and uploading = 30 min. A part job
-    measures one share of one side: the slowest counted-once share measured
-    about 42 min, plus ~10 min of setup. Both stay well below GitHub-hosted
+    measures one share of one side: the slowest share is estimated at about
+    42 min, plus ~10 min of setup. Both stay well below GitHub-hosted
     runners' 360-min cap."""
     jobs = yaml.safe_load(WORKFLOW.read_text())["jobs"]
     assert 10 + 5 + 15 <= jobs["report"]["timeout-minutes"] < 360

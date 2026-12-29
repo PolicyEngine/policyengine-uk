@@ -14,7 +14,8 @@ The report covers:
 - the standard reform costings.
 
 The `Aggregate impact` workflow (`.github/workflows/aggregate-impact.yaml`)
-runs it on every pull request and keeps one comment on the PR up to date.
+runs it on every pull request that changes more than tests, and keeps one
+comment on the PR up to date.
 
 ## Data protection
 
@@ -23,8 +24,11 @@ published: `result.json`, the comment and the comparison summary. `measure`
 also writes household-level detail for the decile comparison to
 `private/households.npz`. Never upload, attach, commit or share anything
 under `private/`, and never put the dataset in a shared cache. The workflow
-measures both sides in one job so that this detail stays on the runner, and
-`test_aggregate_impact_workflow.py` fails if the workflow could publish it.
+measures current law for both sides in one job so that this detail stays on
+that runner. Its other jobs measure only parts that write no household
+detail (see "Measuring in parts"), and upload only their `result.json`.
+`test_aggregate_impact_workflow.py` and `test_aggregate_impact_parts.py` fail
+if the workflow could publish household detail.
 Check details give counts and weighted totals, never one household's value.
 
 Small cells (`privacy.py`):
@@ -64,6 +68,35 @@ does. The tool imports only its own modules and `policyengine_uk`'s public
 cp -R policyengine_uk/utils/aggregate_impact /tmp/tool/pe_uk_aggregate_impact
 cd ../base-checkout && PYTHONPATH=/tmp/tool .venv/bin/python -m pe_uk_aggregate_impact measure ...
 ```
+
+### Measuring in parts
+
+The counted-once check and the standard reforms take most of a measurement's
+time, and need no household detail from the other side, so the workflow
+measures them in shares on runners of their own. `--part` chooses what one
+process measures:
+
+- `all` (the default): everything, as above.
+- `current-law`: current law over the horizon, with its household detail.
+- `counted-once --share K/N`: the K-th of N consecutive shares of the
+  partition's components, each raised in turn by the counted-once check.
+- `reforms --share K/N`: the K-th of N shares of the standard reforms, with
+  the current law their small-cell rules read. Share 1 also checks that a
+  rebuilt current law gives the same balance.
+
+A share writes only `result.json`. `merge` combines one side's parts into
+the `result.json` that one `--part all` measurement gives, with the same
+figures, checks and verdicts, apart from timings:
+
+```bash
+python -m policyengine_uk.utils.aggregate_impact merge \
+    --current-law out/head --parts parts/head-* --out out/head
+```
+
+It writes a crashed result, and exits 1, when a share is missing or crashed,
+or when the parts are not of one measurement: the same side, provenance,
+years, partition, installed packages and model. `compare` then reports the
+side as crashed, naming each problem.
 
 ### Comparing two datasets on one model
 

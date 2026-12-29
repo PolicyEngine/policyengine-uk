@@ -8,6 +8,17 @@
 ``measure`` exits 1 if the measurement crashed, after writing a result that
 records the crash; ``compare`` exits 1 when the change fails the report.
 
+``measure --part`` measures one part of that on a runner of its own:
+``current-law``, or share K of N (``--share K/N``) of the counted-once check
+(``counted-once``) or of the standard reforms (``reforms``). ``merge``
+combines one side's parts into the result of measuring it in one process:
+
+    python -m policyengine_uk.utils.aggregate_impact merge \
+        --current-law out/head --parts parts/head-* --out out/head
+
+It exits 1, after writing a result that records a crash, when the parts are
+not every part of one measurement or one of them crashed.
+
     python -m policyengine_uk.utils.aggregate_impact calibrate \
         out/2.130.1/result.json out/head/result.json
 
@@ -123,10 +134,13 @@ def cmd_measure(args) -> int:
             run_guard=not args.no_guard,
             provenance=provenance,
             fingerprint_at_start=fingerprint_at_start,
+            part=args.part,
+            share=args.share,
         )
         write_result(args.out, result, households)
+        measured = "" if args.part == "all" else f" ({part_name(args)})"
         print(
-            f"{args.label}: measured {len(result['metrics'])} figures in "
+            f"{args.label}{measured}: measured {len(result['metrics'])} figures in "
             f"{result['timings']['total']}s, peak memory {peak_memory()}"
         )
         return 0
@@ -138,9 +152,80 @@ def cmd_measure(args) -> int:
             "provenance": provenance,
             "error": traceback.format_exc(),
         }
+        if args.part != "all":
+            # So that merge can name the part that crashed.
+            crash["part"] = {"name": args.part, "share": list(args.share)}
         write_result(args.out, crash)
         print(crash["error"], file=sys.stderr)
         return 1
+
+
+def part_name(args) -> str:
+    k, n = args.share
+    return args.part if args.part in ("all", "current-law") else f"{args.part} {k}/{n}"
+
+
+def share_argument(text: str) -> tuple:
+    """``K/N`` as ``(K, N)``; ``measure`` checks that 1 <= K <= N."""
+    k, separator, n = text.partition("/")
+    try:
+        if separator:
+            return int(k), int(n)
+    except ValueError:
+        pass
+    raise argparse.ArgumentTypeError(f"a share is K/N, such as 2/5, not {text!r}")
+
+
+def cmd_merge(args) -> int:
+    from .measure import read_result, write_result
+    from .parts import PartsError, merge_parts
+
+    current_law, households = read_result(args.current_law)
+    if current_law is None:
+        print(f"{args.current_law} holds no result to combine", file=sys.stderr)
+        return 1
+    if current_law.get("status") != "ok":
+        # Not measured (a Dependabot run), or crashed: compare reports it.
+        print(f"{current_law.get('label')}: {current_law.get('status')}, not combined")
+        if Path(args.out) != Path(args.current_law):
+            write_result(args.out, current_law)
+        return 0 if current_law.get("status") == "skipped" else 1
+    problems, parts = [], []
+    for directory in args.parts:
+        result, _ = read_result(directory)
+        if result is None:
+            problems.append(f"{Path(directory).name} has no result")
+        else:
+            parts.append(result)
+    side = current_law.get("label")
+    error = ""
+    try:
+        merged = merge_parts(current_law, parts)
+    except PartsError as parts_error:
+        problems.append(str(parts_error))
+    except Exception:  # noqa: BLE001 - recorded for the comparison, then reported
+        error = traceback.format_exc()
+    if problems or error:
+        # The problems on one line, so that the report's crash message, the
+        # error's last line, shows them all.
+        problems_line = (
+            f"The {side} side's parts were not combined: " + "; ".join(problems)
+            if problems
+            else ""
+        )
+        crash = {
+            "schema": TOOL_SCHEMA,
+            "status": "crashed",
+            "label": side,
+            "provenance": current_law.get("provenance"),
+            "error": "\n".join(text for text in (problems_line, error) if text),
+        }
+        write_result(args.out, crash)
+        print(crash["error"], file=sys.stderr)
+        return 1
+    write_result(args.out, merged, households)
+    print(f"{merged['label']}: combined {len(parts)} parts with current law")
+    return 0
 
 
 def peak_memory() -> str:
@@ -236,8 +321,34 @@ def main(argv=None) -> int:
     m.add_argument(
         "--no-guard", action="store_true", help="skip the counted-once check"
     )
+    m.add_argument(
+        "--part",
+        choices=("all", "current-law", "counted-once", "reforms"),
+        default="all",
+        help="measure one part, for merge to combine: current law over the "
+        "horizon, or a share of the counted-once check or of the reforms",
+    )
+    m.add_argument(
+        "--share",
+        type=share_argument,
+        default=(1, 1),
+        help="K/N: the share of the counted-once check or of the reforms to measure",
+    )
     m.add_argument("--out", required=True)
     m.set_defaults(func=cmd_measure)
+
+    g = sub.add_parser("merge", help="combine one side's parts into one measurement")
+    g.add_argument(
+        "--current-law", required=True, help="the side's current-law measurement"
+    )
+    g.add_argument(
+        "--parts",
+        nargs="*",
+        default=[],
+        help="the side's counted-once and reforms shares' measurements",
+    )
+    g.add_argument("--out", required=True)
+    g.set_defaults(func=cmd_merge)
 
     c = sub.add_parser("compare", help="compare a base and a head measurement")
     c.add_argument("--base")

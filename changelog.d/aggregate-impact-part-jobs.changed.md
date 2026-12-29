@@ -1,0 +1,1 @@
+The Aggregate impact workflow now measures the counted-once check and the standard reforms in shares on parallel jobs, combines each side's parts with the measurement tool's new `merge` command, and starts no run for a pull request that changes only tests.

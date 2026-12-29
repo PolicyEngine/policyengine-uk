@@ -330,11 +330,14 @@ def test_merged_parts_equal_one_measurement(
     assert "part" not in combined
     assert without_timings(combined) == without_timings(whole)
     assert set(combined["timings"]) == set(whole["timings"])
+    assert combined_households.keys() == households.keys()
     for year, columns in households.items():
+        assert combined_households[year].keys() == columns.keys()
         for name, values in columns.items():
-            assert np.array_equal(
-                combined_households[year][name], values, equal_nan=True
-            ), (year, name)
+            # NaN equals NaN here, and text columns compare as text.
+            np.testing.assert_array_equal(
+                combined_households[year][name], values, err_msg=f"{year} {name}"
+            )
 
 
 def test_the_parts_cover_the_paths_that_merging_must_keep(tmp_path):

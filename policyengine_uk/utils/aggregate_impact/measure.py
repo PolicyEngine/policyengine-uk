@@ -348,17 +348,25 @@ def stable_runtime(rec: "Recorder", fingerprint_at_start: Optional[str]) -> dict
     """
     runtime = runtime_identity()
     unchanged = runtime["policyengine_uk_fingerprint"] == fingerprint_at_start
+    record_model_unchanged(rec, unchanged)
+    if not unchanged:
+        runtime["policyengine_uk_fingerprint"] = None
+    return runtime
+
+
+MODEL_UNCHANGED = "model:unchanged"
+
+
+def record_model_unchanged(rec: "Recorder", unchanged: bool) -> None:
+    """Record whether the model's files stayed the same while it was measured."""
     rec.check(
-        "model:unchanged",
+        MODEL_UNCHANGED,
         "The policyengine_uk files did not change during the measurement",
         unchanged,
         "the model's files changed while it was measured",
         section="data",
         scope="",
     )
-    if not unchanged:
-        runtime["policyengine_uk_fingerprint"] = None
-    return runtime
 
 
 def runtime_identity() -> dict:
@@ -1293,8 +1301,13 @@ def component_guard_diagnostic(row: Mapping, partition: Partition) -> dict:
     }
 
 
-def record_guard_checks(rec: Recorder, guard: dict) -> None:
-    """Record the counted-once result (``guard.counted_once``) as checks."""
+def record_guard_checks(rec: Recorder, guard: dict, published: bool = False) -> None:
+    """Record the counted-once result (``guard.counted_once``) as checks.
+
+    ``published`` says the guard is already ``publishable_guard``'s, as a
+    result.json holds it. The checks are the same either way: they read only
+    what the published guard keeps.
+    """
     for result in guard.get("components", []):
         check_id = f"counted_once:{result['variable']}"
         label = (
@@ -1332,7 +1345,8 @@ def record_guard_checks(rec: Recorder, guard: dict) -> None:
                 scope=f"{item['total']}:{item['head']}:{item['kind']}",
             )
     # Details from the published guard, with small cells removed.
-    for result in publishable_guard(guard).get("double_counts", []):
+    shown = guard if published else publishable_guard(guard)
+    for result in shown.get("double_counts", []):
         rec.check(
             f"double_count_present:{result['variable']}",
             f"{result['variable']} is still contained in {result['contained_in']}",
@@ -1583,38 +1597,10 @@ def as_standard_reforms(reforms) -> list:
     return parse_reforms({"reforms": reforms})
 
 
-def measure_reforms(
-    factory: Callable,
-    baseline_parameters,
-    baseline_balance: Mapping[int, float],
-    baseline_targets: Mapping[int, Mapping[str, float]],
-    reforms: Sequence[StandardReform],
-    years: Sequence[int],
-    rec: Recorder,
-    baseline: Optional[Mapping[int, Mapping]] = None,
-    components: Sequence[str] = (),
-) -> list:
-    """Cost each reform against the baseline run, and check it responds.
-
-    Records each reform's change in gov_balance by year and, where the
-    reform declares what it must move, the change in that variable's total
-    and whether it moved enough in the right direction every year.
-
-    ``baseline`` gives, for each year, the baseline's records
-    (``baseline_records``), and ``components`` the partition's component
-    variables. A year whose figures would come from a small cell
-    (``reform_withheld``) publishes neither the costing nor the target
-    change, and its responsiveness detail gives no amount: a 10% uplift's
-    cost of £100 would give back a suppressed £1,000 (Sol re-reviews 6 and 7
-    of #2335). Without ``baseline``, every year is withheld. Both figures
-    keep each withheld year's reasons (``withheld_reasons``) under
-    ``withheld_because``, and a failing responsiveness detail gives them.
-
-    First rebuilds an unreformed simulation the same way, which must
-    reproduce the baseline exactly: otherwise reform costings would include
-    differences that no reform caused.
-    """
-    outcomes = []
+def _check_rebuilt_baseline(
+    factory: Callable, baseline_balance: Mapping[int, float], years, rec: Recorder
+) -> None:
+    """A rebuilt unreformed simulation must reproduce the baseline exactly."""
     try:
         fresh = factory(reform=None)
         for year in years:
@@ -1640,6 +1626,56 @@ def measure_reforms(
             f"{type(error).__name__}: {error}",
             section="determinism",
         )
+
+
+def record_reform_runs(rec: Recorder, outcomes: Sequence[Mapping]) -> None:
+    """Record whether each reform ran, after all of them were costed."""
+    for outcome in outcomes:
+        rec.check(
+            f"reform_runs:{outcome['id']}",
+            f"The reform '{outcome['name']}' runs",
+            outcome["error"] is None,
+            outcome["error"] or "",
+            section="reforms",
+        )
+
+
+def measure_reforms(
+    factory: Callable,
+    baseline_parameters,
+    baseline_balance: Mapping[int, float],
+    baseline_targets: Mapping[int, Mapping[str, float]],
+    reforms: Sequence[StandardReform],
+    years: Sequence[int],
+    rec: Recorder,
+    baseline: Optional[Mapping[int, Mapping]] = None,
+    components: Sequence[str] = (),
+    rebuild_check: bool = True,
+) -> list:
+    """Cost each reform against the baseline run, and check it responds.
+
+    Records each reform's change in gov_balance by year and, where the
+    reform declares what it must move, the change in that variable's total
+    and whether it moved enough in the right direction every year.
+
+    ``baseline`` gives, for each year, the baseline's records
+    (``baseline_records``), and ``components`` the partition's component
+    variables. A year whose figures would come from a small cell
+    (``reform_withheld``) publishes neither the costing nor the target
+    change, and its responsiveness detail gives no amount: a 10% uplift's
+    cost of £100 would give back a suppressed £1,000 (Sol re-reviews 6 and 7
+    of #2335). Without ``baseline``, every year is withheld. Both figures
+    keep each withheld year's reasons (``withheld_reasons``) under
+    ``withheld_because``, and a failing responsiveness detail gives them.
+
+    First rebuilds an unreformed simulation the same way, which must
+    reproduce the baseline exactly: otherwise reform costings would include
+    differences that no reform caused. ``rebuild_check=False`` leaves that
+    to another share of the reforms (``measure``'s ``part``).
+    """
+    outcomes = []
+    if rebuild_check:
+        _check_rebuilt_baseline(factory, baseline_balance, years, rec)
     gc.collect()
     for reform in reforms:
         outcome = {
@@ -1749,6 +1785,28 @@ def measure_reforms(
     return outcomes
 
 
+# What one process can measure (``measure``'s ``part``): everything, or one
+# part of it for a runner of its own. Current law over the horizon is the part
+# that writes household detail; the counted-once check and the standard
+# reforms are the long parts, measured in shares, and need only totals.
+PARTS = ("all", "current-law", "counted-once", "reforms")
+SHARED_PARTS = ("counted-once", "reforms")
+GUARD_NOT_REQUESTED = {"status": "skipped", "reason": "not requested"}
+
+
+def share_of(items: Sequence, share) -> list:
+    """Share ``k`` of ``n`` of ``items``, for ``share = (k, n)``.
+
+    The shares are ``n`` runs of consecutive items, in order, as near equal
+    in length as can be, so that shares 1 to ``n`` hold every item once.
+    """
+    k, n = share
+    if not (type(k) is int and type(n) is int and 1 <= k <= n):
+        raise ValueError(f"a share is k of n, with 1 <= k <= n, not {k} of {n}")
+    items = list(items)
+    return items[(k - 1) * len(items) // n : k * len(items) // n]
+
+
 def measure(
     sim,
     factory: Callable,
@@ -1761,15 +1819,40 @@ def measure(
     provenance: Optional[Mapping] = None,
     guard_variables: Optional[Sequence[str]] = None,
     fingerprint_at_start: Optional[str] = None,
+    part: str = "all",
+    share: Sequence[int] = (1, 1),
 ) -> tuple:
     """Measure a simulation over the spec's horizon.
 
     ``sim`` is a fresh simulation on the dataset; ``factory(reform=None)``
     builds another on the same dataset. Returns ``(result, households)``.
+
+    ``part`` measures one part of that, on a runner of its own:
+    ``current-law`` measures the horizon and keeps its households, and runs
+    neither the counted-once check nor the reforms; ``counted-once`` and
+    ``reforms`` measure share ``(k, n)`` of the components the check raises
+    or of the reforms (``share_of``), and keep no household detail. A part's
+    result holds only its own figures and checks, and under ``part`` what it
+    measured, so that ``parts.merge_parts`` can combine a side's parts into
+    the result that ``part="all"`` gives.
     """
+    if part not in PARTS:
+        raise ValueError(f"part must be one of {', '.join(PARTS)}, not {part!r}")
+    share = tuple(share)
+    if part in SHARED_PARTS:
+        share_of((), share)
+    elif share != (1, 1):
+        raise ValueError(
+            f"only {' and '.join(SHARED_PARTS)} are measured in shares, not {part}"
+        )
+    if part == "counted-once" and guard_variables is not None:
+        raise ValueError("a share of the counted-once check chooses its own components")
     started = time.time()
     timings = {}
     rec = Recorder()
+    # A share records the current law it measures in a recorder of its own,
+    # left out of its result: the side's current-law part records that.
+    current_law = rec if part in ("all", "current-law") else Recorder()
     # Taken again when the result is assembled: a model whose files change
     # during the measurement (a branch switched in a shared checkout) has no
     # single identity (Sol review of #2425).
@@ -1777,49 +1860,62 @@ def measure(
     # it reads the model's files (Sol re-review 5 of #2425).
     if fingerprint_at_start is None:
         fingerprint_at_start = model_fingerprint()
-    model_lists, list_problems = read_model_lists(partition)
-    problems = list_problems + closure_problems(
-        partition, model_lists, sim.tax_benefit_system.variables
-    )
-    closure_label = (
-        "Each model total's components are exactly the partition's heads and "
-        "declared double counts"
-    )
-    rec.check("closure", closure_label, True, section="partition", scope="")
-    # One scope per problem: its text names the total and the variable.
-    for problem_text in problems:
-        rec.check(
-            "closure",
-            closure_label,
-            False,
-            problem_text,
-            section="partition",
-            scope=problem_text,
+    if part in ("all", "current-law"):
+        model_lists, list_problems = read_model_lists(partition)
+        problems = list_problems + closure_problems(
+            partition, model_lists, sim.tax_benefit_system.variables
         )
-    snapshot = snapshot_inputs(sim, partition.component_variables())
+        closure_label = (
+            "Each model total's components are exactly the partition's heads and "
+            "declared double counts"
+        )
+        rec.check("closure", closure_label, True, section="partition", scope="")
+        # One scope per problem: its text names the total and the variable.
+        for problem_text in problems:
+            rec.check(
+                "closure",
+                closure_label,
+                False,
+                problem_text,
+                section="partition",
+                scope=problem_text,
+            )
+    snapshot = None
+    if part in ("all", "counted-once"):
+        snapshot = snapshot_inputs(sim, partition.component_variables())
 
     reforms = as_standard_reforms(reforms)
     target_variables = sorted({r.responds.variable for r in reforms if r.responds})
     households = {}
     baseline_balance, baseline_targets, baseline = {}, {}, {}
-    for year in spec.years:
+    # A share of the counted-once check measures no year: the check reads
+    # current law itself, and measuring a year only reads the simulation.
+    # A share of the reforms measures the horizon, which their small-cell
+    # rules and costings read.
+    for year in [] if part == "counted-once" else spec.years:
         t = time.time()
-        rec.scope = str(year)
-        measure_year(sim, partition, spec, year, rec, households)
-        rec.scope = ""
+        current_law.scope = str(year)
+        measure_year(sim, partition, spec, year, current_law, households)
+        current_law.scope = ""
         baseline_balance[year] = weighted_total(sim, "gov_balance", year)
         baseline_targets[year] = {
             variable: weighted_total(sim, variable, year)
             for variable in target_variables
         }
         # So that reform figures from a small cell are withheld.
-        baseline[year] = baseline_records(sim, partition, rec, year, target_variables)
+        baseline[year] = baseline_records(
+            sim, partition, current_law, year, target_variables
+        )
         timings[f"year_{year}"] = round(time.time() - t, 2)
         # Keep memory flat across the horizon.
         free_results(sim)
+    if part in SHARED_PARTS:
+        # Household-level detail leaves no runner but the one that compares
+        # the two sides (the workflow's data protection).
+        households = {}
 
-    guard = {"status": "skipped", "reason": "not requested"}
-    if run_guard:
+    guard = dict(GUARD_NOT_REQUESTED)
+    if run_guard and part in ("all", "counted-once"):
         t = time.time()
         guard = counted_once(
             sim,
@@ -1828,35 +1924,36 @@ def measure(
             spec.counted_once_tolerance,
             snapshot,
             active=active_parameters(sim, partition, spec.guard_year),
-            variables_to_check=guard_variables,
+            variables_to_check=guard_variables
+            if part == "all"
+            else share_of(partition.component_variables(), share),
         )
         timings["counted_once"] = round(time.time() - t, 2)
         record_guard_checks(rec, guard)
         free_results(sim)
 
-    t = time.time()
-    reform_outcomes = measure_reforms(
-        factory,
-        sim.tax_benefit_system.parameters,
-        baseline_balance,
-        baseline_targets,
-        reforms,
-        spec.years,
-        rec,
-        baseline=baseline,
-        components=partition.component_variables(),
-    )
-    timings["reforms"] = round(time.time() - t, 2)
-    for outcome in reform_outcomes:
-        rec.check(
-            f"reform_runs:{outcome['id']}",
-            f"The reform '{outcome['name']}' runs",
-            outcome["error"] is None,
-            outcome["error"] or "",
-            section="reforms",
+    reform_outcomes = []
+    if part in ("all", "reforms"):
+        t = time.time()
+        reform_outcomes = measure_reforms(
+            factory,
+            sim.tax_benefit_system.parameters,
+            baseline_balance,
+            baseline_targets,
+            reforms if part == "all" else share_of(reforms, share),
+            spec.years,
+            rec,
+            baseline=baseline,
+            components=partition.component_variables(),
+            # One rebuilt baseline is enough: the first share checks it.
+            rebuild_check=share[0] == 1,
         )
-    # After the reform costings, so that they are covered too.
-    _finite_metrics_check(rec)
+        timings["reforms"] = round(time.time() - t, 2)
+    if part == "all":
+        # A side measured in parts records these when its parts are combined.
+        record_reform_runs(rec, reform_outcomes)
+        # After the reform costings, so that they are covered too.
+        _finite_metrics_check(rec)
     runtime = stable_runtime(rec, fingerprint_at_start)
     timings["total"] = round(time.time() - started, 2)
 
@@ -1881,7 +1978,23 @@ def measure(
         "reforms": reform_outcomes,
         "timings": timings,
     }
+    if part != "all":
+        result["part"] = describe_part(part, share, partition, reforms)
     return result, households
+
+
+def describe_part(part: str, share, partition: Partition, reforms=()) -> dict:
+    """What a part measured: its name and share, and for a share, every
+    component or reform it is a share of (``of``) and its own (``items``)."""
+    described = {"name": part, "share": list(share)}
+    if part in SHARED_PARTS:
+        every = (
+            partition.component_variables()
+            if part == "counted-once"
+            else [reform.id for reform in as_standard_reforms(reforms)]
+        )
+        described.update(of=every, items=share_of(every, share))
+    return described
 
 
 PRIVATE_DIRECTORY = "private"
