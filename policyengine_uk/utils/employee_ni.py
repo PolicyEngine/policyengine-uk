@@ -144,9 +144,6 @@ def contracted_out_primary(person, period, class_1, paydays):
 
 def matches_entries(person, period, entries):
     """Test one even job at entered pay, before any employer response."""
-    class_1 = person.simulation.current_law_system.parameters(
-        period
-    ).gov.hmrc.national_insurance.class_1
     # Core policy cases can supply employment income directly. Read only
     # the stored value here because calculated pay depends on the solver.
     entered_pay = _supplied_value(person, "employment_income", period)
@@ -161,9 +158,19 @@ def matches_entries(person, period, entries):
         )
     )
     count = sum(liable for liable, _ in entries)
-    band = monthly_rebate_band(person, period, class_1, pay)
-    charge = unreduced_primary(person, period, class_1, count, pay)
-    net = max_(charge / max_(count, 1) - class_1.contracted_out.employee_rate * band, 0)
+    # The entry describes 2015–16 payroll even under a reform. Use the
+    # original limits here (regs 8 and 11), retaining the model's 52-week
+    # director ceiling. Only unreduced_primary uses the reformed schedule.
+    director = person("is_full_year_category_a_director", period)
+    member = person("is_in_contracted_out_pension_scheme", period)
+    lower = where(director, 5_824, 12 * 486)
+    upper = where(director, 40_040, 12 * 3_337)
+    band = max_(np.minimum(pay, upper) - lower, 0) / 12
+    monthly = max_(np.minimum(pay / 12, 3_532) - 672, 0)
+    annual = max_(np.minimum(pay * count / 12, 42_380) - 8_060, 0)
+    # SSCBA s.8 and Pension Schemes Act s.41(1A).
+    main = where(director, annual / max_(count, 1), monthly)
+    net = member * max_(0.12 * main - 0.014 * band, 0)
     paid_total = 0
     expected = 0
     band_difference = 0
