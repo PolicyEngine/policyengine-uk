@@ -14,6 +14,9 @@ from policyengine_uk.model_api import *
 from policyengine_uk.variables.gov.local_authorities.council_tax_reduction.council_tax_reduction_pensioner import (
     welsh_mixed_age_applicant,
 )
+from policyengine_uk.variables.household.demographic.has_non_dependant_for_severe_disability_premium import (
+    counts_for_severe_disability_premium,
+)
 from policyengine_uk.variables.gov.local_authorities.council_tax_reduction.working_age._esa import (
     london_applicant_decisions,
 )
@@ -330,12 +333,8 @@ def working_age_adult_premium_conditions(benunit, period, parameters):
     # The severe disability premium's non-dependants, as in
     # council_tax_reduction_premiums: every resident aged 18 or over outside
     # the head's family (the head alone) who neither receives a qualifying
-    # benefit nor is blind.
-    counted = (
-        (person("age", period) >= dwp.severe_non_dependant_age)
-        & ~person("receives_severe_disability_premium_qualifying_benefit", period)
-        & ~person("is_blind", period)
-    )
+    # benefit nor is blind, and has not been in hospital for over 52 weeks.
+    counted = counts_for_severe_disability_premium(person, period, parameters)
     others_counted = benunit.max(person.household.sum(counted)) - benunit.sum(
         counted & head
     )

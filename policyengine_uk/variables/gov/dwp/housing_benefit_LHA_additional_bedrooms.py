@@ -2,8 +2,12 @@ from policyengine_uk.model_api import *
 from policyengine_uk.variables.gov.dwp.housing_benefit_unused_bedrooms import (
     has_spare_bedroom,
 )
+from policyengine_uk.variables.gov.dwp.housing_benefit.non_dep_deduction._non_dependants import (
+    lives_elsewhere,
+)
 from policyengine_uk.variables.gov.dwp.housing_benefit_LHA_allowed_bedrooms import (
     housing_benefit_other_occupiers,
+    occupies_dwelling_in_own_claim,
 )
 from policyengine_uk.variables.household.income._householder_rent import (
     joint_tenant_outside_hb_family,
@@ -46,7 +50,10 @@ class housing_benefit_LHA_additional_bedrooms(Variable):
 
     def formula(benunit, period, parameters):
         person = benunit.members
+        # Reg 13D(3A)(a)(iii) counts someone who occupies the dwelling as
+        # their home.
         overnight_care = person("meets_lha_overnight_care_condition", period)
+        own_care = overnight_care & occupies_dwelling_in_own_claim(person, period)
         # HB Regs 2006 reg 13D(3A)(a)(iii): "a person (other than the
         # claimant or the claimant's partner) who occupies the claimant's
         # dwelling as their home". The model counts the occupiers of the
@@ -63,7 +70,7 @@ class housing_benefit_LHA_additional_bedrooms(Variable):
         liable_family = person.benunit.any(
             person("is_liable_for_household_rent", period)
         )
-        other = overnight_care & ~liable_family
+        other = overnight_care & ~liable_family & ~lives_elsewhere(person, period)
         is_liable_claim = benunit.any(person("is_liable_for_household_rent", period))
         # A non-dependant counts for each joint occupier they normally reside
         # with (see housing_benefit_other_occupiers).
@@ -85,10 +92,10 @@ class housing_benefit_LHA_additional_bedrooms(Variable):
         qualifying = benunit("is_housing_benefit_qualifying_parent_or_carer", period)
         own = where(
             p.overnight_care_beyond_claimant,
-            overnight_care
+            own_care
             & ~joint_tenant_outside_hb_family(person, period)
             & (~placed | benunit.project(spare)),
-            overnight_care & claimant,
+            own_care & claimant,
         )
         others = others * p.overnight_care_beyond_claimant
         overnight_room = benunit.any(own) | (others > 0)

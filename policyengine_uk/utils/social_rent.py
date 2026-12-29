@@ -4,6 +4,12 @@ import numpy as np
 
 from policyengine_uk.utils.single_precision import exact_pence
 from policyengine_uk.variables.gov.dwp.LHA_allowed_bedrooms import child_bedrooms
+from policyengine_uk.variables.gov.dwp.housing_benefit.non_dep_deduction._non_dependants import (
+    lives_elsewhere,
+)
+from policyengine_uk.variables.gov.dwp.housing_benefit_LHA_allowed_bedrooms import (
+    occupies_dwelling_in_own_claim,
+)
 from policyengine_uk.variables.household.income.pays_rent_to_householder import (
     household_total_over_families,
 )
@@ -19,8 +25,16 @@ def social_hb_bedrooms(benunit, period, parameters, tenants):
 
     placed = person("is_placed_child_or_young_person_for_housing_benefit", period)
 
+    # B13(5) counts those who occupy the dwelling as their home. A patient does
+    # so for up to 52 weeks of absence (reg 7(17)). After that another family's
+    # claim leaves them out, whoever they are.
+    away = lives_elsewhere(person, period)
+    in_own_claim = occupies_dwelling_in_own_claim(person, period)
+
     def total(values):
-        return benunit.max(person.household.sum(values))
+        here = values & ~away
+        others = benunit.max(person.household.sum(here)) - benunit.sum(here)
+        return others + benunit.sum(values & in_own_claim)
 
     age = person("age", period)
     partner = person("is_claimant_or_partner", period)
@@ -31,9 +45,13 @@ def social_hb_bedrooms(benunit, period, parameters, tenants):
 
     def occupants(group):
         # Reg 21(3) excludes placements with this claimant or partner only.
-        return total(group) - benunit.sum(group & placed)
+        return total(group) - benunit.sum(group & placed & in_own_claim)
 
-    adults = occupants(age >= 16) - total(couple & ~separate) / 2
+    # A couple shares a room in another family's claim only while both live here.
+    sharing_couple = couple & ~separate
+    split = person.benunit.any(partner & away)
+    couples = (total(sharing_couple & ~split) + benunit.sum(sharing_couple & split)) / 2
+    adults = occupants(age >= 16) - couples
     child = age < 16
     own = person("is_child_who_cannot_share_bedroom", period)
     sharing = child & ~own
@@ -55,7 +73,10 @@ def social_hb_bedrooms(benunit, period, parameters, tenants):
     other_tenant = ~partner & person("is_liable_for_household_rent", period)
     # A qualifying claimant and partner share one overnight care room.
     tenant_care = benunit.any(care & liable_partner)
-    care_rooms = household_total_over_families(benunit, tenant_care, tenants)
+    care_here = benunit.any(care & liable_partner & ~away)
+    care_rooms = household_total_over_families(benunit, care_here, tenants) + (
+        tenant_care & ~care_here
+    )
     if parameters(period).gov.dwp.LHA.overnight_care_beyond_claimant:
         # From April 2017, one room per group under B13(6)(a) and (ab).
         other_care = (care_rooms > tenant_care) | (total(care & other_tenant) > 0)

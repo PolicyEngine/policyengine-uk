@@ -32,7 +32,8 @@ class council_tax_reduction_pensioner_severe_disability_premium(Variable):
         "The rules never help a single applicant, and they do not reach another "
         "resident. The schemes disregard only a resident who is receiving a "
         "qualifying benefit or is blind, so one whose benefit stopped in "
-        "hospital can bar the premium "
+        "hospital can bar the premium until they have been a patient for more "
+        "than 52 weeks (is_hospital_patient_for_over_52_weeks) "
         "(has_non_dependant_for_severe_disability_premium). "
         "The rules read Housing Benefit's three hospital inputs, which default "
         "to false. For a couple they apply to, a benefit counts only if the "
@@ -206,7 +207,8 @@ def hospital_premium(benunit, period, parameters, baseline, *, welsh_working_age
             period,
             unlisted_only
             & (person("age", period) >= p.severe_non_dependant_age)
-            & ~person("is_blind", period),
+            & ~person("is_blind", period)
+            & ~person("is_hospital_patient_for_over_52_weeks", period),
         )
         # The pensioner schemes of England and Wales cover only an applicant who has
         # reached the qualifying age (SI 2012/2885 and WSI 2013/3029 reg 3), and
