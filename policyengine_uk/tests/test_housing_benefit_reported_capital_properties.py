@@ -9,8 +9,8 @@ family's savings and investments; -1 means no record.
 Rules, for homes of one to three families:
 
 1. A complete record replaces the family's whole assessment.
-2. A financial record counts only in a home without property. Other families
-   keep the same shares as if nobody reported.
+2. Financial records leave only the balance for families without records.
+   All claimants and partners still share property.
 3. A home with no record keeps the shares by claimants and partners.
 4. A record in one home changes nothing in another home.
 """
@@ -97,11 +97,9 @@ def test_parents_with_less_than_their_share(own):
     """The parents have £6,000 of the home's £30,000. Two thirds, £20,000,
     would be over the limit."""
     sim = parents_and_son(30_000, own)
-    expected = [6_000, FULL_AWARD] if "parents" in own else [20_000, 0]
-    assert capital_and_award(sim) == pytest.approx(expected, abs=0.005)
-    assert sim.calculate("housing_benefit_assessable_capital", YEAR)[1] == own.get(
-        "son", 10_000
-    )
+    # £30,000 less either record leaves the other family's savings.
+    assert capital_and_award(sim) == pytest.approx([6_000, FULL_AWARD], abs=0.01)
+    assert sim.calculate("housing_benefit_assessable_capital", YEAR)[1] == 24_000
 
 
 @pytest.mark.parametrize(
@@ -111,9 +109,7 @@ def test_a_sons_lifetime_isa_leaves_the_parents_savings_alone(savings, award):
     """The parents hold all the savings and have no record. The son has only
     a £12,000 Lifetime ISA, which pays out 75% before 60: £9,000."""
     sim = parents_and_son(savings, {"son": 9_000}, lifetime_isa_balance=12_000)
-    assert capital_and_award(sim) == pytest.approx(
-        [savings * 2 / 3, 0 if savings == 25_000 else FULL_AWARD], abs=0.005
-    )
+    assert capital_and_award(sim) == pytest.approx([savings, award], abs=0.01)
     sim = parents_and_son(
         savings, {"parents": savings, "son": 9_000}, lifetime_isa_balance=12_000
     )
@@ -124,7 +120,9 @@ def test_a_sons_lifetime_isa_leaves_the_parents_savings_alone(savings, award):
 def test_a_sons_savings_and_lifetime_isa_leave_the_parents_share_alone():
     """The son has £14,000 of the home's £24,000, and the Lifetime ISA."""
     sim = parents_and_son(24_000, {"son": 23_000}, lifetime_isa_balance=12_000)
-    assert capital_and_award(sim) == pytest.approx([16_000, FULL_AWARD], abs=0.005)
+    assert capital_and_award(sim) == pytest.approx(
+        [24_000 - (23_000 - 9_000), FULL_AWARD], abs=0.01
+    )
     assert sim.calculate("housing_benefit_assessable_capital", YEAR)[1] == 23_000
 
 
@@ -168,9 +166,7 @@ def test_each_lifetime_isa_pays_out_whole_pence(savings, award):
     sim.set_input("would_claim_uc", YEAR, [False, False])
     np.testing.assert_array_equal(
         sim.calculate("housing_benefit_assessable_capital", YEAR),
-        np.array(
-            [8_500 if savings == 17_000 else 8_500.01, 2_500.04], dtype=np.float32
-        ),
+        np.array([savings - (2_500.04 - 2 * 750.02), 2_500.04], dtype=np.float32),
     )
     sim.set_input("housing_benefit_reported_capital", YEAR, [savings - 1_000, -1])
     assert capital_and_award(sim) == pytest.approx([savings - 1_000, award], abs=0.004)
@@ -357,14 +353,40 @@ def test_reported_savings_and_investments_count_as_for_universal_credit(populati
     records = sim.calculate("benunit_reported_capital", YEAR)
     uc = sim.calculate("uc_assessable_capital", YEAR)
     actual = sim.calculate("housing_benefit_assessable_capital", YEAR)
-    sim.set_input("benunit_reported_capital", YEAR, np.full_like(records, -1))
-    ordinary = sim.calculate("housing_benefit_assessable_capital", YEAR)
-    np.testing.assert_array_equal(actual, np.where(records >= 0, uc, ordinary))
+    # A record below the holder's ISA cannot put that ISA back in the pool.
+    expected = expected_capital(population, financial_only=True)
+    np.testing.assert_array_equal(actual[records >= 0], uc[records >= 0])
+    np.testing.assert_allclose(actual, expected, rtol=0, atol=0.01)
+
+
+def expected_capital(population, financial_only=False):
+    expected = []
+    for home in population:
+        families = home["families"]
+        adults = sum(len(f["ages"]) for f in families)
+        missing = sum(len(f["ages"]) for f in families if f["own"] < 0)
+        # The draw offers only £5,000.15 land and £3,000.45 shares or zero.
+        # 90% gives £4,500.135 and £2,700.405, both rounded up at half a penny.
+        property_value = 4_500.14 if home["owned_land"] and not financial_only else 0
+        balances = [f["cash_isa"] if financial_only else isas(f) for f in families]
+        pool = (
+            home["savings"]
+            + home["unit_and_investment_trusts"]
+            + (2_700.41 if home["directly_held_shares"] else 0)
+            - sum(max(0, f["own"] - isa) for f, isa in zip(families, balances))
+        )
+        for family, isa in zip(families, balances):
+            count = len(family["ages"])
+            amount = family["own"]
+            if amount < 0:
+                amount = isa + max(0, pool) * count / missing
+            expected.append(amount + property_value * count / adults)
+    return expected
 
 
 @PROPERTY_SETTINGS
 @given(st.lists(homes(), min_size=5, max_size=30))
-def test_the_only_family_without_a_record_keeps_its_share(population):
+def test_the_only_family_without_a_record_keeps_its_own_savings_and_isas(population):
     # One family has no record. All others report their own financial assets.
     known, expected = [], []
     for home in population:
@@ -372,28 +394,17 @@ def test_the_only_family_without_a_record_keeps_its_share(population):
         for family in home["families"]:
             own = max(0, family["own"]) + isas(family)
             families.append({**family, "own": own if families else -1})
-            expected.append(own if len(families) > 1 else -1)
+            expected.append(own)  # All other savings are accounted for.
         savings = sum(max(0, family["own"]) for family in home["families"])
         known.append({"families": families, "savings": savings})
-    ordinary = hb_capital([without_records(home) for home in known])
-    expected = np.where(np.array(expected) < 0, ordinary, expected)
     np.testing.assert_allclose(hb_capital(known), expected, rtol=0, atol=0.004)
 
 
 @PROPERTY_SETTINGS
 @given(st.lists(homes(), min_size=5, max_size=30))
-def test_financial_records_leave_property_homes_unchanged(population):
-    ordinary = hb_capital([without_records(home) for home in population])
-    expected = [
-        f["own"] if not home["owned_land"] else -1
-        for home in population
-        for f in home["families"]
-    ]
-    np.testing.assert_array_equal(
-        hb_capital(population),
-        np.where(
-            np.array(expected) < 0, ordinary, np.array(expected, dtype=np.float32)
-        ),
+def test_financial_records_add_each_familys_property_share(population):
+    np.testing.assert_allclose(
+        hb_capital(population), expected_capital(population), rtol=0, atol=0.01
     )
 
 
@@ -428,15 +439,15 @@ def test_a_record_changes_nothing_in_another_home(home, others):
 
 
 @pytest.mark.parametrize(
-    "asset, savings, son_total, ordinary_share",
+    "asset, savings, son_total, remainder",
     [
-        ("directly_held_shares", 16_500, 10_000, 17_000),
-        ("lifetime_isa_balance", 25_000, 40_000, 16_666.67),
+        ("directly_held_shares", 16_500, 10_000, 15_500),
+        ("lifetime_isa_balance", 25_000, 40_000, 15_000),
     ],
 )
 @pytest.mark.parametrize("case", ["ordinary", "charge_free", "parents_report"])
 def test_same_entries_can_describe_two_owners(
-    asset, savings, son_total, ordinary_share, case
+    asset, savings, son_total, remainder, case
 ):
     # Ordinary sale expenses or withdrawal charge: the son also owns £1,000
     # or £10,000 of savings. With no costs (including terminal illness for
@@ -449,8 +460,8 @@ def test_same_entries_can_describe_two_owners(
         sim.set_input("housing_benefit_reported_capital", YEAR, [savings, -1])
         expected = [savings, 0]
     else:
-        # Two thirds of the ordinary household value in either case.
-        expected = [ordinary_share, 0]
+        # £16,500 + £9,000 - £10,000 or £25,000 - (£40,000 - £30,000).
+        expected = [remainder, FULL_AWARD]
     assert capital_and_award(sim) == pytest.approx(expected, abs=0.005)
     assert sim.calculate("housing_benefit_assessable_capital", YEAR)[1] == son_total
 
@@ -458,7 +469,7 @@ def test_same_entries_can_describe_two_owners(
 @pytest.mark.parametrize(
     "total, capital, award",
     [
-        (-1, 13_000, FULL_AWARD),
+        (-1, 16_500, 0),  # £10,500 plus two thirds of £9,000.
         (0, 0, FULL_AWARD),
         (10_500, 10_500, FULL_AWARD),
         (16_000, 16_000, FULL_AWARD),
@@ -472,8 +483,8 @@ def test_complete_capital_replaces_land_and_savings_for_one_family(
     sim.set_input("owned_land", YEAR, [10_000])
     sim.set_input("housing_benefit_reported_capital", YEAR, [total, -1])
     assert capital_and_award(sim) == pytest.approx([capital, award], abs=0.005)
-    # The son's fallback remains one third of £19,500 in every case.
-    assert sim.calculate("housing_benefit_assessable_capital", YEAR)[1] == 6_500
+    # The son's zero plus one third of £9,000 in every case.
+    assert sim.calculate("housing_benefit_assessable_capital", YEAR)[1] == 3_000
     assert list(sim.calculate("housing_benefit_reported_capital", YEAR + 1)) == [-1, -1]
 
 
@@ -526,14 +537,14 @@ def ni_tenant():
 @pytest.mark.parametrize("reported", [False, True])
 def test_two_missing_entries_share_savings_owned_by_one_adult(reported):
     sim = ni_tenant()
-    # Both £250 and £6,712.50 are below the pension-age tariff threshold.
+    # £25,850 / 2 + £250 = £13,175. Seven £1 steps cost 65% of £364.
     if reported:
         sim.set_input("housing_benefit_reported_capital", 2018, [250, -1, -1])
     assert sim.calculate("housing_benefit_assessable_capital", 2018)[0] == (
-        250 if reported else 6_712.50
+        250 if reported else 13_175
     )
     assert sim.calculate("housing_benefit", 2018)[0] == pytest.approx(
-        8_201.32, abs=0.005
+        8_201.32 if reported else 8_201.32 - 0.65 * 7 * 52, abs=0.01
     )
 
 
@@ -554,7 +565,7 @@ def test_two_missing_entries_share_savings_owned_by_one_adult(reported):
         (2026, "ENGLAND", 40, 1, "child"),
     ],
 )
-def test_other_records_preserve_the_ordinary_assessment(
+def test_other_records_leave_only_unreported_savings_to_share(
     year, country, age, adults, feature
 ):
     """Reconstruct the review's household types with simple hand sums."""
@@ -608,13 +619,26 @@ def test_other_records_preserve_the_ordinary_assessment(
     for entries in records:
         sim = Simulation(situation=situation)
         sim.set_input("benunit_reported_capital", year, entries)
-        unchanged = np.array(entries) < 0 if not land else np.ones(units, dtype=bool)
-        for variable in ("housing_benefit_assessable_capital", "housing_benefit"):
-            actual = sim.calculate(variable, year)
-            ordinary = baseline.calculate(variable, year)
-            if variable == "housing_benefit_assessable_capital":
-                np.testing.assert_array_equal(ordinary, expected)
-            np.testing.assert_array_equal(actual[unchanged], ordinary[unchanged])
+        # The last family reports zero. Divide savings among the rest,
+        # and the £9,000 land value among all adults.
+        weights = np.array([adults] + [1] * (units - 1))
+        missing = weights * (np.array(entries) < 0)
+        amounts = np.maximum(entries, 0) + savings * missing / max(1, missing.sum())
+        if land:
+            amounts += 9_000 * weights / weights.sum()
+        capital = "housing_benefit_assessable_capital"
+        np.testing.assert_array_equal(baseline.calculate(capital, year), expected)
+        np.testing.assert_allclose(
+            sim.calculate(capital, year), amounts, rtol=0, atol=0.01
+        )
+        # An explicit complete assessment gives the same award.
+        award = sim.calculate("housing_benefit", year)
+        complete = Simulation(situation=situation)
+        complete.set_input("benunit_reported_capital", year, entries)
+        complete.set_input("housing_benefit_reported_capital", year, amounts)
+        np.testing.assert_allclose(
+            award, complete.calculate("housing_benefit", year), rtol=0, atol=0.01
+        )
     if child:
         sim.set_input("benunit_reported_capital", year, [14_500, 0])
         assert sim.calculate("housing_benefit_assessable_capital", year)[0] == 14_500
@@ -631,3 +655,99 @@ def test_stored_complete_assessments_use_the_same_projection_index():
     pension = paths("pension_credit_reported_capital")
     assert len(pension) == 1
     assert paths("housing_benefit_reported_capital") == pension
+
+
+def test_property_only_reform_ignores_financial_report():
+    prefix = "gov.dwp.housing_benefit.means_test.capital."
+    reform = {
+        prefix + key: {"2026-01-01.2100-12-31": sources}
+        for key, sources in (("sources", ["owned_land"]), ("person_sources", []))
+    }
+    situation = {
+        "people": {"tenant": {"age": {YEAR: 80}}},
+        "benunits": {
+            "family": {
+                "members": ["tenant"],
+                "would_claim_pc": {YEAR: False},
+                "benunit_reported_capital": {YEAR: 20_000},
+            }
+        },
+        "households": {
+            "home": {
+                "members": ["tenant"],
+                "tenure_type": {YEAR: "RENT_FROM_COUNCIL"},
+                "rent": {YEAR: 7_200},
+                "savings": {YEAR: 20_000},
+            }
+        },
+    }
+    assert capital_and_award(Simulation(situation=situation)) == pytest.approx(
+        [20_000, 0], abs=0.01
+    )
+    sim = Simulation(situation=situation, reform=reform)
+    assert capital_and_award(sim) == pytest.approx([0, 7_200], abs=0.01)
+
+
+@pytest.mark.parametrize("savings, tariff", [(6_000, 0), (10_000, 0), (10_000.01, 52)])
+def test_pension_tariff_on_the_remainder(savings, tariff):
+    sim = parents_and_son(savings + 5_000, {"son": 5_000})
+    assert sim.calculate("housing_benefit_tariff_income", YEAR)[0] == pytest.approx(
+        tariff, abs=0.01
+    )
+
+
+@pytest.mark.parametrize(
+    "asset,savings,holding",
+    [
+        ("directly_held_shares", 16_500, 10_000),
+        ("lifetime_isa_balance", 25_000, 40_000),
+    ],
+)
+def test_parents_financial_report_settles_charge_free_case(asset, savings, holding):
+    sim = parents_and_son(savings, {"parents": savings, "son": holding})
+    sim.set_input(asset, YEAR, [0, 0, holding] if "isa" in asset else [holding])
+    assert capital_and_award(sim) == pytest.approx([savings, 0], abs=0.01)
+
+
+def test_mixed_homes_in_memory():
+    """Identical homes except the second couple's £6,000 report."""
+    from policyengine_core.data import Dataset
+
+    class Homes(Dataset):
+        def __init__(self):
+            pass
+
+        def load_dataset(self):
+            return {
+                "person_id": {YEAR: [1, 2, 3, 4, 5, 6]},
+                "person_benunit_id": {YEAR: [1, 1, 2, 3, 3, 4]},
+                "person_household_id": {YEAR: [1, 1, 1, 2, 2, 2]},
+                "benunit_id": {YEAR: [1, 2, 3, 4]},
+                "household_id": {YEAR: [1, 2]},
+                "household_weight": {YEAR: [1.0, 1.0]},
+                "region": {YEAR: ["WALES"] * 2},
+                "council_tax": {YEAR: [0, 0]},
+                "rent": {YEAR: [7_200] * 2},
+                "tenure_type": {YEAR: ["RENT_FROM_COUNCIL"] * 2},
+                "age": {YEAR: [80, 71, 40] * 2},
+                "would_claim_uc": {YEAR: [False] * 4},
+                "would_claim_pc": {YEAR: [False] * 4},
+                "benunit_reported_capital": {YEAR: [-1, -1, 6_000, -1]},
+                "savings": {YEAR: [30_000] * 2},
+                "owned_land": {YEAR: [10_000] * 2},
+            }
+
+    sim = Simulation(dataset=Homes())
+    # £39,000 in thirds, then £6,000 and £24,000 plus land in thirds.
+    assert sim.calculate("housing_benefit_assessable_capital", YEAR) == pytest.approx(
+        [26_000, 13_000, 12_000, 27_000], abs=0.01
+    )
+
+
+def test_newer_savings_still_supersede_a_report_in_the_following_year():
+    sim = parents_and_son(30_000, {"son": 24_000})
+    sim.set_input("savings", YEAR + 1, [0])
+    # Both inputs carry forward. The newer balance is still zero.
+    assert sim.calculate(
+        "housing_benefit_assessable_capital", YEAR + 2
+    ) == pytest.approx([0, 0], abs=0.01)
