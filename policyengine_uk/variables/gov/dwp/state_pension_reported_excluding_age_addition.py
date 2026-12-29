@@ -1,14 +1,17 @@
 from policyengine_uk.model_api import *
-from policyengine_uk.utils.state_pension import current_law_state_pension
+from policyengine_uk.utils.state_pension import (
+    current_law_state_pension,
+    declared_increase,
+)
 from policyengine_uk.variables.gov.dwp.state_pension_age_addition import (
     over_age_on_basic_state_pension,
 )
 
 
 class state_pension_reported_excluding_age_addition(Variable):
-    label = "reported State Pension excluding the age addition"
+    label = "reported State Pension excluding the age addition and declared deferral increase"
     documentation = (
-        "state_pension_reported less the age addition it is taken to include. "
+        "state_pension_reported less any declared increase and included age addition. "
         "The survey records the State Pension a person receives, which for a "
         "basic State Pension recipient over 80 includes the 25p a week age "
         "addition. basic_state_pension, new_state_pension and "
@@ -24,6 +27,8 @@ class state_pension_reported_excluding_age_addition(Variable):
 
     def formula(person, period, parameters):
         reported = person("state_pension_reported", period)
+        increase, _ = declared_increase(person, period, parameters)
+        reported = reported - max_(increase, 0)
         # state_pension_reported was observed under the legislated rules, so
         # take off the legislated age addition, not a reformed one, as the
         # components split it at the legislated full rate
