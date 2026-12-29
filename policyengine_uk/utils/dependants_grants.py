@@ -34,12 +34,14 @@ def grant_terms(person, period, parameters, *, learning=False):
     )
     if learning:
         # Reg 47(1): only the excess left after the first two elements
-        # reaches the allowance. Childcare Grant itself is assessed separately.
+        # reaches the allowance. They take their basic amounts, and the income
+        # limit that ends Childcare Grant today did not exist. Childcare Grant
+        # itself is assessed separately.
         threshold = (
             threshold
             + person("adult_dependants_grant_eligible", period)
             * dfe.adult_dependants_grant.maximum
-            + exact_amount(person("childcare_grant", period))
+            + exact_amount(person("childcare_grant_basic_amount", period))
         )
     # An exhausted adult grant still absorbs its share before the allowance.
     limit = threshold + p.maximum - 0.01 if learning else np.inf

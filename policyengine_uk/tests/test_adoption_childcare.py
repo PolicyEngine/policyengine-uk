@@ -107,14 +107,16 @@ def test_a_childs_own_route_needs_no_income_test(fact, answer, place):
 
 def test_disabled_child_keeps_the_place_beside_a_foster_baby():
     """Universal Credit: 11,650.92 + 12 x 164.79 - 55% x (20,386.03 - 8,520)
-    = 7,102.09. The place no longer follows it: two terms are 3,382."""
+    = 7,102.09. The place no longer follows it: two terms are 3,382. The disabled
+    child amount brings the Cold Weather Payment, 25 x 0.52 periods in the North
+    West = 13."""
     trader = {"self_employment_income": 6_000}
     people = family({**trader, FOSTER_BABY: True}, trader, child_age=2)
     people["child"].update(DLA)
     for result in in_every_order(people, [AWARD, TARGETED, NET]):
         assert result[AWARD] == pytest.approx(7_102.09, abs=0.01)
         assert result[TARGETED]["child"] == pytest.approx(3_382, abs=0.01)
-        assert result[NET] == pytest.approx(25_386.29, abs=0.01)
+        assert result[NET] == pytest.approx(25_386.29 + 13, abs=0.01)
 
 
 def test_disabled_child_beside_an_older_adopted_child():

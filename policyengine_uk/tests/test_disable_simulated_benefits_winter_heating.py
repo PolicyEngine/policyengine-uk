@@ -70,6 +70,8 @@ NOT_IN_BENEFITS = {
     "employee_pension_contributions": "not a benefit",
     "tax": "not a benefit",
     "bus_fare_spending": "not a benefit (household bus and coach spending)",
+    "new_residential_lease_rent_net_present_value": "not a benefit (lease rent)",
+    "new_non_residential_lease_rent_net_present_value": "not a benefit (lease rent)",
 }
 PROPERTY_SETTINGS = settings(
     max_examples=4,
