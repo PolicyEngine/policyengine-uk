@@ -1,5 +1,12 @@
 from policyengine_uk.model_api import *
-from policyengine_uk.utils.scottish_child_payment import annual_scottish_child_payment
+from policyengine_uk.utils.uc_suspension import suspended_months
+from policyengine_uk.utils.scottish_child_payment import (
+    annual_scottish_child_payment,
+    uc_weeks,
+)
+from policyengine_uk.variables.gov.dwp.universal_credit._assessment_periods import (
+    periods_with_an_award,
+)
 from policyengine_uk.variables.gov.hmrc.tax_free_childcare._top_up import (
     UNIVERSAL_CREDIT_AWARDS,
 )
@@ -59,8 +66,8 @@ class forgoes_universal_credit_for_tax_free_childcare(Variable):
         # Any award qualifies the family for Scottish Child Payment
         # (is_scp_eligible). A family that could forgo has no other
         # qualifying benefit: the rest are legacy awards, which keep the
-        # claim, or Pension Credit, which rules Universal Credit out. So the
-        # claim brings the family's whole payment. It is built from the
+        # claim, or Pension Credit, which rules Universal Credit out. The
+        # claim brings the payment for its qualifying weeks. Use the
         # payment's own conditions, since scottish_child_payment reads
         # universal_credit.
         scp = parameters(period).gov.social_security_scotland.scottish_child_payment
@@ -75,6 +82,9 @@ class forgoes_universal_credit_for_tax_free_childcare(Variable):
             )
             * scp.qualifying_benefits.universal_credit
         )
+        if 0 < suspended_months(parameters, period) < MONTHS_IN_YEAR:
+            months = periods_with_an_award(benunit, period, parameters).sum(axis=0)
+            scp_from_claim = scp_from_claim * uc_weeks(months) / WEEKS_IN_YEAR
         top_up = add(benunit, period, ["tax_free_childcare_without_universal_credit"])
         esa_payable = person("esa_income_payable_share", period) > 0
         esa_award = benunit.sum(person("esa_income_reported", period) * esa_payable)

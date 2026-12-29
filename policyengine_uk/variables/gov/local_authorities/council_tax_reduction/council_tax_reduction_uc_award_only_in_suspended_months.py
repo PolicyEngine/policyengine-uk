@@ -1,4 +1,5 @@
 from policyengine_uk.model_api import *
+from policyengine_uk.utils.uc_suspension import suspended_months, claimant_earnings
 from policyengine_uk.utils.benefit_unit import HALF_PENNY
 from policyengine_uk.variables.gov.dwp.universal_credit._assessment_periods import (
     awards_by_period,
@@ -16,9 +17,9 @@ class council_tax_reduction_uc_award_only_in_suspended_months(Variable):
     documentation = (
         "Whether the Council Tax Reduction applicant or partner has an award "
         "of Universal Credit only because the minimum income floor is "
-        "suspended for part of the year, as it was from April to July 2021. "
-        "With the floor all year the family's income would use up the award. "
-        "Such a family has no award once the floor applies again. A payment "
+        "suspended from April to August 2021. This annual comparison can "
+        "include a family whose temporary increase still leaves a September "
+        "award after the floor returns. A payment "
         "entered for the year doesn't depend on the floor, so it counts as an "
         "award for the whole year."
     )
@@ -31,12 +32,10 @@ class council_tax_reduction_uc_award_only_in_suspended_months(Variable):
 
     def formula(benunit, period, parameters):
         p = parameters(period).gov.dwp.universal_credit.means_test
-        if not 0 < p.minimum_income_floor.suspended_months < MONTHS_IN_YEAR:
+        if not 0 < suspended_months(parameters, period) < MONTHS_IN_YEAR:
             return benunit.empty_array()
         claimants = benunit.members("is_uc_assessed_claimant", period)
-        actual = add_for_members(
-            benunit, period, ["uc_individual_earned_income_before_mif"], claimants
-        )
+        actual = claimant_earnings(benunit, period)
         with_floor = add_for_members(
             benunit, period, ["uc_individual_earned_income"], claimants
         )
@@ -49,7 +48,7 @@ class council_tax_reduction_uc_award_only_in_suspended_months(Variable):
         monthly = awards_by_period(benunit, period, parameters)
         if monthly is not None:
             known, awards = monthly
-            active = awards[int(p.minimum_income_floor.suspended_months) :]
+            active = awards[int(suspended_months(parameters, period)) :]
             exhausted = where(known, ~(active > HALF_PENNY).any(axis=0), exhausted)
         entered = supplied_input(benunit, "universal_credit", period)
         payment_entered = False if entered is None else entered > 0

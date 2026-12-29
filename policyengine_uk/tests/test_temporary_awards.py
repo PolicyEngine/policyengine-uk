@@ -38,11 +38,12 @@ def singles(year, people, regions, reform=None):
         # A start-up period running on 13 March 2020 kept its remaining months for
         # after the floor returned (SI 2021/807 reg 2(2)(b)): the award lasts.
         ("uc_is_in_startup_period", 12 * 324.84 + 6 * 86.67 - 0.63 * 4_000),
-        # Twelve months or less: only the suspended months, April to July.
-        ("uc_is_adopter_in_first_year", 4 * (324.84 + 86.67 - 0.63 * 4_000 / 12)),
+        # SI 2021/807 and SR 2021/209 reg 2(2): both exemptions have ended.
+        # An August decision leaves April to August at 5 x (£411.51 - £210).
+        ("uc_is_adopter_in_first_year", 5 * (324.84 + 86.67 - 0.63 * 4_000 / 12)),
         (
             "uc_is_responsible_foster_parent_of_child_under_one",
-            4 * (324.84 + 86.67 - 0.63 * 4_000 / 12),
+            5 * (324.84 + 86.67 - 0.63 * 4_000 / 12),
         ),
     ],
 )
