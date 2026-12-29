@@ -14,25 +14,16 @@ INCAPACITY_BENEFITS = [
 ]
 
 
-def has_housing_benefit_claim(benunit, period):
-    """Whether the family has a Housing Benefit award entered or reported or,
-    with neither, claims it for a rent for which it can still make a new claim.
+def has_working_age_housing_benefit_award(benunit, period):
+    """Whether the family has a Housing Benefit award, entered or reported, under
+    the working-age regulations. Those for pension age have no disability premium.
 
-    housing_benefit_eligible asks more, but its capital test reads Pension
-    Credit, which counts Working Tax Credit as income."""
-    entered = supplied_input(benunit, "housing_benefit", period)
-    if entered is not None:
-        return entered > 0
-    reported = add(benunit, period, ["housing_benefit_reported"]) > 0
-    new_claim = (
-        benunit("would_claim_housing_benefit", period)
-        & (benunit("housing_benefit_eligible_rent", period) > 0)
-        & (
-            benunit("meets_pension_credit_age_conditions", period)
-            | benunit("in_specified_or_temporary_accommodation", period)
-        )
-    )
-    return reported | new_claim
+    Without an entry this is False, not a guess: Housing Benefit counts Working
+    Tax Credit as income, so the calculated award can't be read here."""
+    award = supplied_input(benunit, "housing_benefit", period)
+    if award is None:
+        award = add(benunit, period, ["housing_benefit_reported"])
+    return (award > 0) & ~benunit("meets_pension_credit_age_conditions", period)
 
 
 class meets_wtc_childcare_partner_exception(Variable):
@@ -51,10 +42,9 @@ class meets_wtc_childcare_partner_exception(Variable):
         "after contributory Employment and Support Allowance has ended, or that "
         "allowance after 28 weeks of entitlement. Beside an entitlement to "
         "Severe Disablement Allowance the formula counts the premium "
-        "(disability_premium) of a family with a Housing Benefit claim, and "
-        "the contributory allowance itself. The claim is an entered or "
-        "reported award, or a new claim for a rent, without the test of "
-        "capital. Before "
+        "(disability_premium) of a family with an entered or reported Housing "
+        "Benefit award under the working-age regulations, and the contributory "
+        "allowance itself. Before "
         "2015, for which the model has no rates of these benefits, it is the "
         "generic disability input."
     )
@@ -85,12 +75,12 @@ class meets_wtc_childcare_partner_exception(Variable):
         # An entitlement to Severe Disablement Allowance brings the premium, and
         # it stays when other benefits take the allowance to nil (SI 2006/213
         # Sch. 3 paras 7 and 13). Housing Benefit counts tax credits as income,
-        # so this reads the claim and not the calculated award.
+        # so this reads an entered or reported award, not the calculated one.
         benunit = person.simulation.populations["benunit"]
         meets_exception = meets_exception | (
             (person("sda_pre_overlap", period) > 0)
             & (person.benunit("disability_premium", period) > 0)
-            & benunit.project(has_housing_benefit_claim(benunit, period))
+            & benunit.project(has_working_age_housing_benefit_award(benunit, period))
         )
 
         wtc = parameters(period).gov.dwp.tax_credits.working_tax_credit

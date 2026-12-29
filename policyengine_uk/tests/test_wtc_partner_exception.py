@@ -230,3 +230,79 @@ def test_drawn_couples_with_a_child(year, couples):
     ] + [
         max(h1, h2) >= 16 and (h1 + h2 >= 24 or e1 or e2) for h1, e1, h2, e2 in couples
     ]
+
+
+# A partner entitled to Severe Disablement Allowance that a war widow's pension
+# takes to nil. The premium in Housing Benefit then makes the exception (reg.
+# 13(5)), and Housing Benefit counts Working Tax Credit as income.
+def award_beside_a_nil_allowance(year, ages=(40, 50), **family):
+    pension = {2018: 4_641, 2024: 5_881.20}[year]
+    people = {
+        "worker": {
+            "age": {year: ages[0]},
+            "hours_worked": {year: 832},
+            "employment_income": {year: 9_152},
+            "working_tax_credit_reported": {year: 1},
+        },
+        "partner": {
+            "age": {year: ages[1]},
+            "sda_reported": {year: 1},
+            "war_widows_pension": {year: pension},
+        },
+        "child": {"age": {year: 7}, "childcare_expenses": {year: 7_800}},
+    }
+    simulation = Simulation(
+        situation={
+            "people": people,
+            "benunits": {
+                "family": {
+                    "members": list(people),
+                    "would_claim_uc": {year: False},
+                    **{key: {year: value} for key, value in family.items()},
+                }
+            },
+            "households": {
+                "home": {
+                    "members": list(people),
+                    "region": {year: "LONDON"},
+                    "tenure_type": {year: "RENT_FROM_COUNCIL"},
+                    "rent": {year: 7_800},
+                }
+            },
+        }
+    )
+    assert simulation.calculate("sda", year).sum() == 0
+    return simulation.calculate("working_tax_credit", year)[0]
+
+
+@pytest.mark.parametrize("entry", ["housing_benefit_reported", "housing_benefit"])
+def test_a_housing_benefit_award_brings_the_premium(entry):
+    # £2,438.20 + £2,500.25 + 70% x £7,800 - 41% x (£9,152 - £7,955).
+    award = award_beside_a_nil_allowance(2024, **{entry: 1_000})
+    assert award == pytest.approx(9_907.68, abs=0.01)
+
+
+def test_no_housing_benefit_award_brings_no_premium():
+    # A claim that income or capital rules out has no premium either.
+    assert award_beside_a_nil_allowance(2024) == 0
+    assert award_beside_a_nil_allowance(2024, housing_benefit=0) == 0
+    claim = {
+        "would_claim_housing_benefit": True,
+        "in_specified_or_temporary_accommodation": True,
+    }
+    assert award_beside_a_nil_allowance(2024, **claim) == 0
+
+
+def test_the_pension_age_rules_have_no_disability_premium():
+    # SI 2006/214 Sch. 3. The worker of 66 needs only 16 hours:
+    # £3,971.20 - 41% x (£9,152 - £6,420), without the childcare element.
+    award = award_beside_a_nil_allowance(2018, (66, 50), housing_benefit_reported=1)
+    assert award == pytest.approx(2_851.08, abs=0.01)
+
+
+def test_the_earnings_disregard_before_2015_keeps_the_disability_input():
+    condition = "meets_housing_benefit_additional_earnings_disregard_conditions"
+    for disabled in [True, False]:
+        partner = (16, {"is_disabled_for_benefits": disabled, "dla": 1_000})
+        simulation = simulate([([partner], None)], 2014, regions=["LONDON"])
+        assert simulation.calculate(condition, 2014)[0] == disabled

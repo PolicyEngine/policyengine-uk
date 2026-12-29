@@ -70,6 +70,8 @@ carries:
   lasting:
     - aa_category
     - accommodation_type
+    - additional_home_country
+    - additional_home_value
     - adopter_is_foster_parent_or_close_relative
     - adp_daily_living_category
     - adp_mobility_category
