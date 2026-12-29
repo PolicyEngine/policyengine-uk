@@ -184,6 +184,9 @@ def test_a_reform_can_set_a_value_for_each_person(path, values, gain_input, expe
     people = {
         "employment_income": np.full(3, 60_000.0),
         "capital_gains_before_response": gains,
+        # Hold the gains, which otherwise respond to the change in tax rates.
+        "capital_gains_behavioural_response": np.zeros(3),
+        "capital_gains_badr_behavioural_response": np.zeros(3),
     }
     if gain_input:
         people[gain_input] = gains
