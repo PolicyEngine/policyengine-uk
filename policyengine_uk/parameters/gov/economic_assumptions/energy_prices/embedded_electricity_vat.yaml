@@ -1,4 +1,6 @@
 description: VAT rates on domestic electricity that the published ONS prices and the OBR utilities forecast include. The energy price indices divide them out, so the indices price electricity at the energy input VAT basis rate. This describes the source data, not policy; a reform to VAT is a change to gov.hmrc.vat, not to this.
+metadata:
+  label: Embedded electricity VAT
 great_britain:
   description: VAT rate on domestic electricity in Great Britain included in the ONS prices and the OBR forecast.
   metadata:

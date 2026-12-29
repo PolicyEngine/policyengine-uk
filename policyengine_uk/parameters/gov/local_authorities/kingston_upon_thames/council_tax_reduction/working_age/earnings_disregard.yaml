@@ -159,7 +159,7 @@ disabled_childcare_last_age:
       - title: Kingston upon Thames Council Tax Reduction Scheme 2026, para. 58(6) and (14)
         href: *scheme_2026
 childcare_one_child:
-  description: Kingston upon Thames limits the weekly childcare charges in the additional earnings disregard test to this amount when the family pays for care for one child.
+  description: Kingston upon Thames deducts weekly childcare charges from income, and counts them in the additional earnings disregard test, up to this amount when the family pays for care for one child.
   values:
     2025-04-01: 175
   metadata:
@@ -172,7 +172,7 @@ childcare_one_child:
       - title: Kingston upon Thames Council Tax Reduction Scheme 2026, paras. 57(3), 58(1) and (11) and Sch. 7 para. 18(3)(b)
         href: *scheme_2026
 childcare_two_or_more_children:
-  description: Kingston upon Thames limits the weekly childcare charges in the additional earnings disregard test to this amount when the family pays for care for two or more children.
+  description: Kingston upon Thames deducts weekly childcare charges from income, and counts them in the additional earnings disregard test, up to this amount when the family pays for care for two or more children.
   values:
     2025-04-01: 300
   metadata:

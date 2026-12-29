@@ -1,6 +1,9 @@
 from policyengine_uk.model_api import *
 from policyengine_uk.utils.carried_interest import assessed_without_carried_interest
-from policyengine_uk.utils.uc_income_tax import uc_income_tax_on_earnings_slice
+from policyengine_uk.utils.uc_income_tax import (
+    tax_on_trade_from_withdrawn_allowance,
+    uc_income_tax_on_earnings_slice,
+)
 
 
 class uc_income_tax_on_trade(Variable):
@@ -8,6 +11,7 @@ class uc_income_tax_on_trade(Variable):
     entity = Person
     label = "Universal Credit deduction for income tax on the person's trade"
     documentation = (
+        "Includes tax on profits from Gift Aid allowance withdrawal. "
         "The part of uc_income_tax_on_earnings paid in respect of the "
         "person's trade, profession or vocation, which reg. 57(2) step 3 "
         "deducts inside the self-employed earnings calculation: the tax on "
@@ -42,5 +46,8 @@ class uc_income_tax_on_trade(Variable):
         # Never more than the tax on earnings in use, which can be an input:
         # the rest of that figure is in respect of the employment.
         return min_(
-            with_trade - without_trade, person("uc_income_tax_on_earnings", period)
+            with_trade
+            - without_trade
+            + tax_on_trade_from_withdrawn_allowance(person, period, parameters),
+            person("uc_income_tax_on_earnings", period),
         )

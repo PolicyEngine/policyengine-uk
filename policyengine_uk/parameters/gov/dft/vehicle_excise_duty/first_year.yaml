@@ -186,7 +186,7 @@ metadata:
   type: single_amount
   unit: currency-GBP
   period: year
-  label: vehicle excise duty first year
+  label: Vehicle excise duty first year
   note: The rates from 1 April 2027 are those Budget 2026 announced for the next Finance Bill. No later rates were announced, so the model holds them.
   reference:
   - title: HM Treasury, Budget 2026 Overview of Tax Legislation and Rates, Annex A (rates from 1 April 2027)
