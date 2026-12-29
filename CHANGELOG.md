@@ -1,3 +1,10 @@
+## [3.33.2] - 2026-12-29
+
+### Fixed
+
+- The release checks no longer stop at a lease rent test that reads a documentation page, which the installed package doesn't have.
+
+
 ## [3.33.1] - 2026-12-29
 
 ### Fixed
