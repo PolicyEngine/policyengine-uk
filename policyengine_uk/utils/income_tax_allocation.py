@@ -353,7 +353,7 @@ from policyengine_uk.utils.marriage_allowance import (
     marriage_allowance_rate_limits,
     meets_marriage_allowance_rate_test,
 )
-from policyengine_uk.utils.supplied_inputs import is_supplied_input
+from policyengine_uk.utils.supplied_inputs import is_supplied_input, supplied_rows
 
 # A share replaces the order non-savings, savings, dividends only where it
 # saves more than this (in pounds). So float32 rounding moves a deduction only
@@ -890,6 +890,17 @@ def _held_error(person, period, income_tax, name, known):
 
     variable = system.variables[name]
     held = values(name)
+    if variable.is_input_variable() and name not in EXACT and name not in SUMS:
+        bound = np.where(
+            entered_in_fractions(person, name, period), np.inf, _entry_error(held)
+        )
+        if getattr(variable, "uprating", None) is not None:
+            # Not supplied for this year, so carried over from an earlier year's
+            # entry. Growth leaves an amount in fractions of a penny.
+            entered = supplied_rows(person, name, period)
+            bound = np.where(entered, bound, unless_nil(held, np.inf))
+        known[name] = bound
+        return bound
     if is_supplied_input(person, name, period, held):
         # The model reads this amount as supplied and never works out its
         # parts, so neither does this function: a part can be a formula the
@@ -964,11 +975,6 @@ def _held_error(person, period, income_tax, name, known):
         bound = np.abs(held - total) + sum(
             read_part(part, error) for part in plus + minus + after
         )
-    elif variable.is_input_variable():
-        # Not supplied for this year, so carried over from an earlier year's
-        # entry. Growth leaves an amount in fractions of a penny.
-        grown = getattr(variable, "uprating", None) is not None
-        bound = unless_nil(held, np.inf) if grown else _entry_error(held)
     else:
         bound = np.where(
             (held == 0) & _nil_is_certain(person, period, income_tax, name),

@@ -767,6 +767,48 @@ workflow = ".github/workflows/pr_code_changes.yaml"
 job = "Lint"
 invocation = "policyengine-core check-formulas"
 
+[[include.exception]]
+rule = "core.formulas.stored-values"
+path = "policyengine_uk/variables/gov/dwp/universal_credit/carer_element/has_uc_award_with_carer_element.py"
+function = "has_uc_award_with_carer_element.formula"
+finding = "person.simulation.get_array('universal_credit', period)"
+reason = "Use an entered UC award only for the households that gave it. Recalculating the award here would loop through the benefit cap and Pension Credit."
+
+[[include.exception]]
+rule = "core.formulas.stored-values"
+path = "policyengine_uk/variables/gov/hmrc/income_tax/allowances/uses_property_allowance.py"
+function = "people_bounded_by_the_ceiling"
+finding = "simulation.get_array(name, period)"
+reason = "An entered charge or tax can exceed the calculated ceiling. Exclude just those households before comparing property allowance routes."
+
+[[include.exception]]
+rule = "core.formulas.variable-definitions"
+path = "policyengine_uk/variables/gov/hmrc/income_tax/allowances/uses_property_allowance.py"
+function = "people_bounded_by_the_ceiling"
+finding = "system.get_variable('income_tax')"
+reason = "The ceiling bounds the comparison only while income tax still adds the standard parts."
+
+[[include.exception]]
+rule = "core.formulas.variable-definitions"
+path = "policyengine_uk/variables/gov/hmrc/income_tax/allowances/uses_property_allowance.py"
+function = "people_bounded_by_the_ceiling"
+finding = "system.get_variable(CEILING)"
+reason = "A neutralised ceiling cannot bound a household's charge."
+
+[[include.exception]]
+rule = "core.formulas.variable-definitions"
+path = "policyengine_uk/variables/gov/hmrc/income_tax/allowances/uses_property_allowance.py"
+function = "people_bounded_by_the_ceiling"
+finding = "system.get_variable(name)"
+reason = "A reform replacing the charge or the payments it recovers can invalidate the ceiling."
+
+[[include.exception]]
+rule = "core.formulas.variable-definitions"
+path = "policyengine_uk/variables/household/BRMA.py"
+function = "brma.formula.latest_readable"
+finding = "holder.variable"
+reason = "Identify the region or rental area whose periods must be filtered for each household."
+
 # Shared helpers that recalculate current law with some inputs held fixed, or
 # compare the two systems' rules. These stay.
 
