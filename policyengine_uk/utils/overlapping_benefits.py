@@ -8,6 +8,18 @@ from policyengine_uk.model_api import *
 HALF_PENNY = 0.005
 
 
+def underlying_incapacity_benefit(person, period):
+    """Regs 12 and 16 preserve entitlement before the reg 6 adjustment."""
+    paid = person("incapacity_benefit", period)
+    reported = person("incapacity_benefit_reported", period)
+    pension = person("war_widows_pension", period)
+    return where(
+        (pension > 0) & ~in_northern_ireland(person, period),
+        max_(paid, reported),
+        paid,
+    )
+
+
 def total_above_nil(person, period, benefits):
     """The benefits each person has, added up, each counted from nil up, so a
     negative input for one doesn't offset another. A list can name a family's
@@ -16,7 +28,12 @@ def total_above_nil(person, period, benefits):
     for benefit in benefits:
         entity = person.entity.get_variable(benefit, check_existence=True).entity
         holder = person if entity.is_person else getattr(person, entity.key)
-        total = total + max_(holder(benefit, period), 0)
+        amount = (
+            underlying_incapacity_benefit(person, period)
+            if benefit == "incapacity_benefit"
+            else holder(benefit, period)
+        )
+        total = total + max_(amount, 0)
     return total
 
 

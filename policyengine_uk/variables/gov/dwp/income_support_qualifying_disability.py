@@ -1,4 +1,5 @@
 from policyengine_uk.model_api import *
+from policyengine_uk.utils.overlapping_benefits import underlying_incapacity_benefit
 
 
 class income_support_qualifying_disability(Variable):
@@ -24,7 +25,7 @@ class income_support_qualifying_disability(Variable):
                 | (person("attendance_allowance", period) > 0)
                 | person("is_blind", period)
                 | (
-                    (person("incapacity_benefit", period) > 0)
+                    (underlying_incapacity_benefit(person, period) > 0)
                     & (person("incapacity_benefit_long_term", period) == 1)
                 )
                 | (
