@@ -16,9 +16,7 @@ class uc_limited_capability_for_WRA(Variable):
         "40(1)(a)(ii)). So a person whose own ESA award (has_own_esa_award), "
         "current or ended, did not include the support component "
         "(esa_includes_support_component) counts as not having it, whatever "
-        "the flag. For a directly entered family award without that component, "
-        "the flag alone also cannot establish the other partner's entitlement. "
-        "A person "
+        "the flag, though someone "
         "still in the ESA assessment phase may yet be found to. The model does "
         "not infer it the other way from a reported award, whose support "
         "component is an assumption. An award worked out from entered facts "
@@ -35,25 +33,10 @@ class uc_limited_capability_for_WRA(Variable):
     )
 
     def formula(person, period, parameters):
-        own_award = person("has_own_esa_award", period)
-        esa_without_support_component = own_award & ~person(
+        esa_without_support_component = person("has_own_esa_award", period) & ~person(
             "esa_includes_support_component", period
-        )
-        # Match has_own_esa_award's attribution of a direct family entry.
-        # A member's own report is evidence only about that member.
-        member = person("is_claimant_or_partner", period)
-        entered = (person.benunit("esa_income", period) > 0) & (
-            person.benunit.sum(person("esa_income_reported", period)) == 0
-        )
-        partner_without_support = (
-            member
-            & ~own_award
-            & entered
-            & person.benunit.any(member & esa_without_support_component)
         )
         support, _, _ = assessed_award_weeks(person, period)
         return (
-            person("is_disabled_for_benefits", period)
-            & ~esa_without_support_component
-            & ~partner_without_support
+            person("is_disabled_for_benefits", period) & ~esa_without_support_component
         ) | (support > 0)
