@@ -3,7 +3,10 @@
 # Universal Credit (#3225).
 # Each scheme's para 26(1) and Schedule 3 set them. The parameter files under
 # gov/local_authorities/<council>/council_tax_reduction/working_age cite the
-# texts for each year.
+# schemes that were read: Merton 2023, 2025 and 2026, Newham 2014, 2017, 2023,
+# 2025 and 2026, Kingston upon Thames 2023 to 2026, and Westminster 2025 and
+# 2026. Amounts for other years follow the national ones (SI 2012/2885 Sch. 2 and
+# the Housing Benefit Regulations 2006), or what a later scheme or the council says.
 #
 # Weekly amounts used below. Kingston upon Thames's scheme says that its
 # allowances are uprated with the prescribed ones, so it has them in every year.
@@ -12,6 +15,7 @@
 #   disabled child premium                                             84.46
 #   enhanced disability premium, child                                 33.99
 #   family premium, while payable        17.45
+# Kingston's April 2016 ordinary family premium was 17.60 (Sch 3 para 4(1A)).
 #   lone parent, or single 25 or over              90.50     92.05     95.55
 
 - name: A working lone parent in Merton has an amount for her child
@@ -1059,6 +1063,7 @@
 
 - name: The family premium was payable in all four councils in April 2016
   # 52 x (66.90 + 17.45) = 4,386.20.
+  # Kingston alone uses 52 x (66.90 + 17.60) = 4,394.
   period: 2016
   absolute_error_margin: 0.01
   input:
@@ -1118,7 +1123,7 @@
         council_tax: 2_000
         savings: 0
   output:
-    council_tax_reduction_local_working_age_child_amounts: [4_386.20, 4_386.20, 4_386.20, 4_386.20]
+    council_tax_reduction_local_working_age_child_amounts: [4_386.20, 4_394.00, 4_386.20, 4_386.20]
 
 - name: Westminster alone still paid new applicants the family premium in 2017
   # Merton and Kingston ended it in May 2016, and Newham in April 2017. 52 x 66.90 =
@@ -1350,3 +1355,49 @@
     newham_council_tax_reduction: [0, 0, 480]
     council_tax_benefit: [900, 0, 480]
     council_tax_reduction: 1_380
+
+- name: Newham uses 1 April 2018 for a claim running since before 6 April 2017
+  # Para 26(1)(ba). The third child adds 52 x 84.66. Deduct 25% of income (20,770.40) above the applicable amount from 1,600.
+  period: 2025
+  absolute_error_margin: 0.01
+  input:
+    people:
+      p00: {age: 40, employment_income: 27_000, weekly_hours: 35}
+      p01: {age: 12}
+      p02: {age: 10}
+      p03: {age: 7, date_of_birth: 20180331}
+      p10: {age: 40, employment_income: 27_000, weekly_hours: 35}
+      p11: {age: 12}
+      p12: {age: 10}
+      p13: {age: 7, date_of_birth: 20180401}
+      p20: {age: 40, employment_income: 27_000, weekly_hours: 35}
+      p21: {age: 12}
+      p22: {age: 10}
+      p23: {age: 7, date_of_birth: 20180331}
+    benunits:
+      f0: {members: [p00, p01, p02, p03], would_claim_uc: false, would_claim_council_tax_reduction: true, council_tax_reduction_family_premium_protected: true, council_tax_reduction_claim_before_april_2017: true}
+      f1: {members: [p10, p11, p12, p13], would_claim_uc: false, would_claim_council_tax_reduction: true, council_tax_reduction_family_premium_protected: true, council_tax_reduction_claim_before_april_2017: true}
+      f2: {members: [p20, p21, p22, p23], would_claim_uc: false, would_claim_council_tax_reduction: true, council_tax_reduction_family_premium_protected: true}
+    households:
+      h0: {members: [p00, p01, p02, p03], region: LONDON, local_authority: NEWHAM, council_tax: 2_000}
+      h1: {members: [p10, p11, p12, p13], region: LONDON, local_authority: NEWHAM, council_tax: 2_000}
+      h2: {members: [p20, p21, p22, p23], region: LONDON, local_authority: NEWHAM, council_tax: 2_000}
+  output:
+    council_tax_reduction_applicable_amount: [18_900.96, 14_498.64, 14_498.64]
+    council_tax_reduction: [1_132.64, 32.06, 32.06]
+
+- name: Kingston annualises the April 2016 premium for a family on the taper
+  # 52 x (73.10 + 66.90 + 17.60). Deduct 20% of the excess of 11,327.20 over that amount.
+  period: 2016
+  absolute_error_margin: 0.01
+  input:
+    people:
+      p00: {age: 40, employment_income: 12_000, weekly_hours: 25}
+      p01: {age: 7}
+    benunits:
+      f0: {members: [p00, p01], would_claim_uc: false, would_claim_council_tax_reduction: true}
+    households:
+      h0: {members: [p00, p01], region: LONDON, local_authority: KINGSTON_UPON_THAMES, council_tax: 2_000}
+  output:
+    council_tax_reduction_applicable_amount: 8_195.20
+    council_tax_reduction: 1_373.60

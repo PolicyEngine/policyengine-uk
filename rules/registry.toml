@@ -858,20 +858,6 @@ finding = "getattr(simulation, 'dataset', None)"
 reason = "Shared helper. Entries for several years need keeping only while the simulation is built from a dataset."
 
 [[include.exception]]
-rule = "core.formulas.variable-definitions"
-path = "policyengine_uk/utils/disability_awards.py"
-function = "positive_award"
-finding = "person.simulation.tax_benefit_system.get_variable(benefit)"
-reason = "Shared helper. It asks whether a reform replaced or neutralized the award, because then its parts don't decide whether it is paid."
-
-[[include.exception]]
-rule = "core.formulas.variable-definitions"
-path = "policyengine_uk/variables/gov/local_authorities/council_tax_reduction/working_age/_applicant.py"
-function = "ctr_disability_premium"
-finding = "benunit.simulation.tax_benefit_system.get_variable('disability_premium')"
-reason = "Shared helper. It asks whether a reform replaced or neutralized the premium, because then Council Tax Reduction follows the reform."
-
-[[include.exception]]
 rule = "core.formulas.stored-values"
 path = "policyengine_uk/variables/gov/hmrc/pensions/low_earners_pension_payment.py"
 function = "tax_results_entered"
@@ -947,6 +933,20 @@ path = "policyengine_uk/utils/pip.py"
 function = "_switched_off"
 finding = "system.get_variable(name)"
 reason = "Shared helper. It asks whether a reform neutralized or abolished the category or the activity points, because then an entry must not pay an award."
+
+[[include.exception]]
+rule = "core.formulas.variable-definitions"
+path = "policyengine_uk/utils/disability_awards.py"
+function = "positive_award"
+finding = "person.simulation.tax_benefit_system.get_variable(benefit)"
+reason = "Shared helper. It asks whether a reform replaced or neutralized the award, because then its parts don't decide whether it is paid."
+
+[[include.exception]]
+rule = "core.formulas.variable-definitions"
+path = "policyengine_uk/variables/gov/local_authorities/council_tax_reduction/working_age/_applicant.py"
+function = "ctr_disability_premium"
+finding = "benunit.simulation.tax_benefit_system.get_variable('disability_premium')"
+reason = "Shared helper. It asks whether a reform replaced or neutralized the premium, because then Council Tax Reduction follows the reform."
 
 [[include.exception]]
 rule = "core.formulas.parameters-argument"
