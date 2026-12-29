@@ -467,3 +467,14 @@ def test_dropped_subset_releases_branch_arrays():
     assert np.array_equal(
         simulation.baseline.calculate("income_tax", 2026), expected_base
     )
+
+
+def test_empty_holders_are_created_only_when_the_subset_needs_them():
+    simulation = Simulation(situation=situation([NO_CHOICE, COUPLE], 2026))
+    name = "gift_aid_charge"
+    original = simulation.get_holder(name)
+    people = np.array([False, True, True])
+    with household_subset(simulation, "couple", people) as homes:
+        assert name not in homes.simulation.populations["person"]._holders
+        assert np.array_equal(homes.simulation.calculate(name, 2026), [0, 0])
+    assert simulation.get_holder(name) is original

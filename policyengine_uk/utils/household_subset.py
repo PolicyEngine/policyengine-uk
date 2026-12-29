@@ -217,8 +217,20 @@ def _restrict(branch, positions) -> bool:
     people = positions["person"]
     for key, population in branch.populations.items():
         kept = positions[key]
-        for holder in population._holders.values():
+        # Core creates holders on demand. A simulation built from tables can
+        # have an empty one for nearly every variable. Leave those out so
+        # each election and Gift Aid branch need not clone them all again.
+        holders = population._holders
+        for name, holder in list(holders.items()):
             storage = holder._memory_storage
+            if not (
+                storage._arrays
+                or getattr(holder, "_user_input_storage", None)
+                or getattr(holder, "_split_omissions", None)
+                or getattr(holder, "_september_inputs", None)
+            ):
+                del holders[name]
+                continue
             for storage_key, values in list(storage._arrays.items()):
                 if np.ndim(values) != 1 or len(values) != population.count:
                     return False
