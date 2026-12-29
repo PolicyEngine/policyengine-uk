@@ -317,6 +317,8 @@ income where that is larger) and measures the share of the rise that
 does not reach `household_net_income`. Re-run in October 2026, it returns
 20% for both £30,000 cases and 40% for both £60,000 cases, so the 0%
 reported in #704 no longer reproduces in the model.
+Higher pay for one partner can change the couple's Marriage Allowance
+election and, through it, the other partner's low earner's pension payment.
 
 ## References
 

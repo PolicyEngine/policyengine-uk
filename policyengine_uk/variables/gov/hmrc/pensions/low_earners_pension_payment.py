@@ -4,6 +4,8 @@ from policyengine_uk.utils.child_benefit import (
     round_down_to_pounds,
 )
 from policyengine_uk.utils.entries_for_one_year import entered_for
+from policyengine_uk.utils.exact_amounts import ExactAmounts
+from policyengine_uk.utils.exact_parts import exact_from_parts
 from policyengine_uk.utils.household_subset import household_subset
 from policyengine_uk.utils.supplied_inputs import is_supplied_input
 from policyengine_uk.utils.income_tax import (
@@ -32,6 +34,10 @@ MARRIAGE_ALLOWANCE = "marriage_allowance_tax_reduction"
 PERSONAL_ALLOWANCE = "personal_allowance"
 # Income stored in 32 bits can pass a limit that it only reaches.
 HALF_PENNY = 0.005
+# An income in whole or half pennies and a limit raised by Gift Aid are equal or
+# at least 0.25p apart. Storage moves a fraction of a penny by at most 0.2p at
+# these incomes.
+STORED_FRACTION = 0.0022
 # Choices the model makes from the tax position. They stay as made when tax is
 # worked out again without the contributions, except an election the person
 # could not then have made (see ``payment_to``).
@@ -224,6 +230,51 @@ def income_charges(person, period, parameters):
     return charged
 
 
+def exact_rate_income(person, period, allowance_on_savings=False):
+    """The taxable slice in pounds, added up again from its parts."""
+    amounts = ExactAmounts(
+        person, period, person.simulation.tax_benefit_system.parameters
+    )
+    gross = amounts("net_income_before_trade_loss_relief", period)
+    loss = amounts("trade_loss_relief_against_general_income", period)
+    non_savings = (
+        gross
+        - amounts("taxable_savings_interest_income", period)
+        - amounts("taxable_dividend_income", period)
+    )
+    # An entered total leaves out a transfer between the spouses.
+    transferred = effective_income_tax_allowances(person, period) - person(
+        "allowances", period
+    )
+    allowances = amounts("allowances", period) + transferred
+    # Keep the allocation chosen for this tax bill. Relief and allowances
+    # set against savings or dividends did not come off the wages.
+    income = (
+        non_savings
+        - loss
+        - allowances
+        + amounts("received_allowances_savings_income", period)
+        + amounts("received_allowances_dividend_income", period)
+    )
+    if period.start.year >= 2027:
+        income -= where(
+            person("pays_scottish_income_tax", period),
+            0,
+            amounts("taxable_property_income", period),
+        )
+    elif allowance_on_savings:
+        # ITA 2007 s. 25(2) permits moving the allowances, but not net pay.
+        income = max_(
+            income,
+            min_(
+                non_savings - amounts("pension_contributions_relief", period),
+                gross - loss - allowances,
+            ),
+        )
+    # Half of an odd penny of rent is taxable too, so don't round to pennies.
+    return np.round(max_(0, income), 4)
+
+
 def rate_position(person, period):
     """Income that the named rates can reach, the Personal Allowance, and
     income tax including the annual allowance charge."""
@@ -244,8 +295,7 @@ def rate_position(person, period):
     )
 
 
-def income_for_personal_pension_extension(person, period):
-    income, _, _ = rate_position(person, period)
+def income_for_personal_pension_extension(person, period, income):
     # ITA 2007 s. 25(2) maximises tax saved; s. 25(3A) ends the choice in 2027-28.
     if period.start.year < 2027:
         total = person("net_income", period)
@@ -259,7 +309,7 @@ def income_for_personal_pension_extension(person, period):
         )
         allowances = effective_income_tax_allowances(person, period)
         income = max_(income, min_(non_savings, total - allowances))
-    return (income,)
+    return income
 
 
 def relief_at_source_rules(person, period, parameters):
@@ -286,7 +336,14 @@ def relief_at_source_rules(person, period, parameters):
 
 
 def payment_to(
-    person, period, parameters, contributor, contributions, rate, basic_rate_limit
+    person,
+    period,
+    parameters,
+    contributor,
+    contributions,
+    rate,
+    basic_rate_limit,
+    total_entered,
 ):
     """The payment to each ``contributor``, at most one in a household."""
     relief = person("pension_contributions_relief", period)
@@ -297,6 +354,7 @@ def payment_to(
     at_source = where(contributor, max_(0, relief - contributions), 0)
     income_before_relief = person("net_income", period)
     gift = person("gift_aid_grossed_up", period)
+    limit = basic_rate_limit + exact_from_parts(person, "gift_aid_grossed_up", period)
     nil = np.zeros(person.count)
     held = {name: person(name, period) for name in CHOICES}
     # What the contributor would have chosen without the relief.
@@ -356,6 +414,20 @@ def payment_to(
             )
             return [homes.expand(value) for value in values]
 
+        def position(people, year, allowance_on_savings=False):
+            income, allowance, tax = rate_position(people, year)
+            if allowance_on_savings:
+                income = income_for_personal_pension_extension(people, year, income)
+            # Only redo sums close to the boundary. An entered total stands:
+            # its parts can miss something it holds.
+            local_limit = homes.take(limit)
+            above = income > local_limit + HALF_PENNY
+            near = np.abs(income - local_limit) <= 1
+            if near.any() and not total_entered:
+                exact = exact_rate_income(people, year, allowance_on_savings)
+                above = where(near, exact - local_limit > STORED_FRACTION, above)
+            return above, allowance, tax
+
         def raised_by_relief_at_source(net_pay, allowance_on_savings=False):
             if not at_source.any():
                 return np.zeros(person.count)
@@ -363,11 +435,11 @@ def payment_to(
             # A limit raised in the tax without it could bring that tax below what
             # s. 25(2) allows, and the payment would be for relief that the person
             # already has.
-            if not allowance_on_savings:
-                income, _, _ = outcomes(net_pay, rate_position)
-            else:
-                (income,) = outcomes(net_pay, income_for_personal_pension_extension)
-            return at_source * (income > basic_rate_limit + gift + HALF_PENNY)
+            extends, _, _ = outcomes(
+                net_pay,
+                lambda people, year: position(people, year, allowance_on_savings),
+            )
+            return at_source * extends
 
         raised = raised_by_relief_at_source(nil)
         elects = contributor & (held["marriage_allowance_relinquished"] > 0)
@@ -424,12 +496,10 @@ def payment_to(
             # FA 2004 s. 193A(3) assumes relief at source throughout Step 3.
             # Deduct the gross contribution from adjusted net income in both
             # cases (ITA 2007 s. 58), leaving taxable pay intact.
-            income, allowance, tax = outcomes(
-                nil, rate_position, raised, assumed_ras=contributions
+            above, allowance, tax = outcomes(
+                nil, position, raised, assumed_ras=contributions
             )
-            extends = (
-                contributor & named & (income > basic_rate_limit + gift + HALF_PENNY)
-            )
+            extends = contributor & named & above
             if extends.any():
                 _, _, tax_extended = outcomes(
                     nil,
@@ -552,6 +622,7 @@ class low_earners_pension_payment(Variable):
                     contributions,
                     rate,
                     basic_rate_limit,
+                    any(name in INCOME_AND_TAX_TOTALS for name in entered),
                 ),
                 0,
             )

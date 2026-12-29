@@ -194,6 +194,13 @@ class ExactAmounts:
         that went into each. A variable that isn't an amount is given as it is."""
         stored = self._population(name, self._period)
         if not _is_amount(stored):
+            # A separate tax calculation can read enum names outside the
+            # simulation tree. Formulas expect the corresponding enum array.
+            if np.asarray(stored).dtype.kind == "U":
+                variable = self._population.get_holder(name).variable
+                enum = getattr(variable, "possible_values", None)
+                if enum is not None:
+                    stored = enum.encode(stored)
             return stored, 0, 0
         if name not in self._known:
             self._known[name] = self._work_out(name, stored)

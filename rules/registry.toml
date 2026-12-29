@@ -927,6 +927,13 @@ reason = "It asks which tax results were entered. Calculating one to find out wo
 
 [[include.exception]]
 rule = "core.formulas.parameters-argument"
+path = "policyengine_uk/variables/gov/hmrc/pensions/low_earners_pension_payment.py"
+function = "exact_rate_income"
+finding = "person.simulation.tax_benefit_system.parameters"
+reason = "The pension comparison runs on a separate tax calculation. ExactAmounts reruns the component formulas with that calculation's own parameters, including reforms."
+
+[[include.exception]]
+rule = "core.formulas.parameters-argument"
 path = "policyengine_uk/utils/exact_amounts.py"
 function = "is_abolished"
 finding = "simulation.tax_benefit_system.parameters(period)"
