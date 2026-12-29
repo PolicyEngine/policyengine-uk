@@ -65,6 +65,24 @@ def entries(person, variable: str, period: Period, missing) -> dict:
     return by_start
 
 
+def standard_mobility_points_for_duty(person, period, thresholds):
+    """Whose latest own mobility entry is a standard points assessment?"""
+    points = entries(person, "pip_m_points", period, NOT_ASSESSED)
+    if not points:
+        return False
+    none = PIPCategory.NONE.index
+    categories = entries(person, "pip_m_category", period, none)
+    latest = np.full(person.count, NOT_ASSESSED)
+    for start in sorted(points.keys() | categories.keys()):
+        if start in points:
+            values = points[start]
+            latest = np.where(values != NOT_ASSESSED, values, latest)
+        # A category wins a tie. NONE can be another person's default.
+        if start in categories:
+            latest = np.where(categories[start] != none, NOT_ASSESSED, latest)
+    return category_from_points(latest, thresholds) == PIPCategory.STANDARD.index
+
+
 def latest_descriptors(person, period: Period, component: str):
     """Each person's descriptors for ``component`` ("dl" or "m") in ``period``.
 

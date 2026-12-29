@@ -1,7 +1,11 @@
 import numpy as np
 
 from policyengine_uk.model_api import *
-from policyengine_uk.utils.pip import pip_category, with_descriptors
+from policyengine_uk.utils.pip import (
+    pip_category,
+    standard_mobility_points_for_duty,
+    with_descriptors,
+)
 from policyengine_uk.utils.supplied_inputs import supplied_input_periods
 
 
@@ -32,15 +36,16 @@ class car_vehicle_excise_duty(Variable):
         answers = reduction.possible_values
         rates = parameters(period).gov
         # A category entered for one person gives everyone else NONE for that year.
-        # So a person's points for the year and any earlier STANDARD category still
-        # count, unless the category for the year is ENHANCED. pip_category drops
-        # points from before another person's earlier category (#3786).
+        # Recover standard points hidden by that default for duty only.
         pip = person("pip_m_category", period)
         adp = person("adp_mobility_category", period)
         levels = pip.possible_values
         thresholds = rates.dwp.pip.mobility.points_thresholds
         points = pip_category(person, period, thresholds, "m")
         standard = (points == levels.STANDARD.index) & (pip != levels.ENHANCED)
+        standard |= (pip == levels.NONE) & standard_mobility_points_for_duty(
+            person, period, thresholds
+        )
         enhanced = False
         for name, category in [("pip_m_category", pip), ("adp_mobility_category", adp)]:
             levels = category.possible_values

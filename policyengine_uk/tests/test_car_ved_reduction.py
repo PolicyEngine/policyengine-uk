@@ -387,3 +387,24 @@ def test_total_beside_categories_from_an_earlier_year(total, country, award, exp
     car = NO_CATEGORY | old | {total: award}
     car["has_transferred_to_adp"] = country == "SCOTLAND"
     assert duty(2026, {"driver": car}, country) == [expected]
+
+
+@pytest.mark.parametrize(
+    "country", ["ENGLAND", "WALES", "SCOTLAND", "NORTHERN_IRELAND"]
+)
+@pytest.mark.parametrize("reverse", [False, True])
+@pytest.mark.parametrize("points", [7, 8, 10, 11, 12])
+def test_older_mobility_points(country, reverse, points):
+    driver = NO_CATEGORY | {
+        "car_first_registration_date": "2025-05-01",
+        "car_engine_size": 1549,
+        "pip_m_points": {2023: points},
+    }
+    partner = {"age": 42, "pip_m_category": {2024: "ENHANCED"}}
+    people = {"driver": driver, "partner": partner}
+    # Schedule 1 paragraphs 1 and 1ZA. Standard mobility halves £220.
+    expected = [110 if 8 <= points < 12 else 220, 0]
+    if reverse:
+        people = dict(reversed(people.items()))
+        expected.reverse()
+    assert duty(2025, people, country) == pytest.approx(expected, abs=0.01)
