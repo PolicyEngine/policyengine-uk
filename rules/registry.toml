@@ -1499,14 +1499,6 @@ reason = "The floor of section 4 needs the standard allowances of two years."
 until = "The protected amount for a later year is a parameter that Core projects"
 
 [[include.exception]]
-rule = "core.formulas.parameters-argument"
-path = "policyengine_uk/variables/gov/dwp/council_tax_benefit.py"
-function = "_inputs_changed_since_built.drawn_at_another_share"
-finding = "each.tax_benefit_system.parameters(when)"
-reason = "It compares the share of new claimants in the simulation with the share under current law, for each year of an entry."
-until = "Core keeps a stored draw apart from an entry"
-
-[[include.exception]]
 rule = "core.formulas.branches"
 path = "policyengine_uk/utils/shared_calculations.py"
 function = "shared_calculation"
