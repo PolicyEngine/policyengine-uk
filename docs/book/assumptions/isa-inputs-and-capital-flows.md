@@ -188,14 +188,22 @@ share-like part that holds the ISAs, from `sources` drops the balances with it.
 For a Universal Credit unit that reports its capital
 (`benunit_reported_capital` or `uc_reported_capital`, zero or more), the formula
 leaves the unit's claimant's and partner's ISAs in the pool and subtracts the
-report, as it does for their company holdings. A nonnegative
+report less their Lifetime ISAs at surrender value, as it does for their company
+holdings. At least their own ISAs leave the pool: a report can be lower because
+some capital is disregarded, and the ISAs still aren't another family's. If a
+Lifetime ISA itself is disregarded, enter 0 as `lifetime_isa_countable_capital`.
+A nonnegative
 `pension_credit_reported_capital` replaces the unit's calculated Pension Credit
 capital. Likewise, `housing_benefit_reported_capital` includes countable ISAs,
 land and property. It replaces only that family's total before Savings Credit
-and passport rules. In a home without land or property, Housing
+and passport rules. Housing
 Benefit also accepts the family's financial total in `benunit_reported_capital`
-when there is no complete entry. Neither report changes the ordinary allocation
-for other families.
+including its claimant's and partner's valued ISAs. Only the excess over those
+ISAs reduces the savings shared among families without financial entries, and
+only in the year the total was entered for.
+Neither deduction can leave a negative balance. All families share property
+by claimant and partner counts. Only the complete Housing Benefit total leaves
+other families' shares unchanged when entered on its own.
 
 Ordinary accessible cash ISA balances enter the capital sources for Universal
 Credit, Housing Benefit, Pension Credit, Income Support, income-based JSA and
