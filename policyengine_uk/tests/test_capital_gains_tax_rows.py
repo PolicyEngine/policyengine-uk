@@ -7,17 +7,21 @@ are made up.
 
 Invariants:
 
-1. A person's tax has the same bits whoever else is in the simulation, with
-   people without gains around them or not, and under reforms with rates that
-   are infinite or below nothing.
+1. Under current law a person's tax has the same bits whoever else is in the
+   simulation, with people without gains around them or not. So it does under a
+   reform with an infinite relief rate or with rates below nothing.
 2. Under current law a person without gains pays exactly nothing, not minus
    nothing. Rates below nothing give minus nothing, as the full formula does.
-3. The passes see the people with gains and one person without.
+3. The passes see the people with gains and one person without. They see
+   everybody where a rate is infinite, an income is not a number, or a reform
+   sets a value person by person.
 4. An income that is not a number still gives a tax that is not a number, with
    or without gains, so checks for broken values keep seeing it.
 5. A reform can set the exempt amount or the relief rate person by person, also
    with several people without gains. A calculation on some of the households
-   refuses such a rate instead of taking another person's.
+   refuses such a rate instead of taking another person's. Whole numbers too
+   large for numpy still work.
+6. Bands near the largest number that fits don't overflow.
 """
 
 import numpy as np
@@ -78,6 +82,9 @@ def tax(people, reform=None):
     return np.asarray(simulation.calculate("capital_gains_tax", YEAR))
 
 
+CGT = "gov.hmrc.cgt."
+
+
 def with_people_without_gains(people, copies):
     """The same people, with ``copies`` of them who have no gains between each."""
     spread = {}
@@ -108,9 +115,8 @@ def test_nobody_with_gains_gives_nil_for_everyone():
     assert result.tobytes() == np.zeros_like(result).tobytes()
 
 
-def test_the_exemption_passes_see_one_person_without_gains(monkeypatch):
-    people = made_up_people(4, 0)
-    simulation = simulate(with_people_without_gains(people, 9))
+def rows_worked_out(monkeypatch, simulation):
+    """How many people the exemption passes see."""
     variable = simulation.tax_benefit_system.get_variable("capital_gains_tax")
     module = variable.get_formula(YEAR).__globals__
     take, sizes = module["_take"], set()
@@ -121,7 +127,29 @@ def test_the_exemption_passes_see_one_person_without_gains(monkeypatch):
 
     monkeypatch.setitem(module, "_take", counted)
     simulation.calculate("capital_gains_tax", YEAR)
-    assert sizes == {5}
+    (size,) = sizes
+    return size
+
+
+def test_the_exemption_passes_see_one_person_without_gains(monkeypatch):
+    people = with_people_without_gains(made_up_people(4, 0), 9)
+    assert rows_worked_out(monkeypatch, simulate(people)) == 5
+
+
+@pytest.mark.parametrize(
+    "path,value",
+    [
+        ("badr.rate", float("inf")),
+        ("higher_rate", float("inf")),
+        ("annual_exempt_amount", 10**20),
+        ("annual_exempt_amount", [3_000.0] * 40),
+    ],
+    ids=("relief-rate", "band-rate", "huge-exemption", "for-each-person"),
+)
+def test_the_exemption_passes_see_everybody_in_unusual_cases(monkeypatch, path, value):
+    people = with_people_without_gains(made_up_people(4, 0), 9)
+    simulation = simulate(people, {CGT + path: {str(YEAR): value}})
+    assert rows_worked_out(monkeypatch, simulation) == 40
 
 
 def test_an_income_that_is_not_a_number_still_shows():
@@ -140,7 +168,6 @@ def test_an_income_that_is_not_a_number_still_shows():
     assert np.isnan(result).tolist() == [True, False, True, False]
 
 
-CGT = "gov.hmrc.cgt."
 BELOW_NOTHING = {
     CGT + path: {str(YEAR): -0.1}
     for path in (
@@ -229,3 +256,29 @@ def test_some_of_the_households_never_get_another_persons_rate():
         assert homes.simulation.populations["person"].count == 1
         with pytest.raises(ValueError, match="length is 2 while there are 1"):
             homes.simulation.calculate("capital_gains_tax", YEAR)
+
+
+def test_whole_numbers_too_large_for_numpy_still_work():
+    people = fixed_gains([0, 10_000, 10_000])
+    assert (
+        tax(people, {CGT + "annual_exempt_amount": {str(YEAR): 10**20}}).tolist()
+        == [0] * 3
+    )
+    # £7,000 of relief gains after the exemption at 14%, both under their limit.
+    people = fixed_gains([0, 10_000, 10_000], "capital_gains_badr")
+    limits = {CGT + "badr.lifetime_limit": {str(YEAR): [0, 10_000, 10**20]}}
+    assert tax(people, limits) == pytest.approx([0, 980, 980])
+
+
+def test_bands_near_the_largest_number_do_not_overflow():
+    thresholds = [3.0 * 2**103, float(np.finfo(np.float32).max), 2.0**128]
+    people = fixed_gains([0, 0])
+    people["employment_income"][:] = 0
+    reform = {
+        f"gov.hmrc.income_tax.rates.uk[{i}].threshold": {str(YEAR): threshold}
+        for i, threshold in enumerate(thresholds, start=1)
+    }
+    simulation = simulate(people, reform)
+    simulation.calculate("net_income", YEAR)
+    with np.errstate(over="raise"):
+        assert simulation.calculate("capital_gains_tax", YEAR).tolist() == [0, 0]

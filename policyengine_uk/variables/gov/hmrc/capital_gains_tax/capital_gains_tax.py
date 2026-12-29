@@ -26,6 +26,9 @@ def _take(amount, band_left):
 # most twelve boundaries.
 _MAX_EXEMPTION_PASSES = 16
 
+# No real exemption or rate comes near this, in pounds or as a share.
+_USUAL_SIZE = 1e12
+
 
 class capital_gains_tax(Variable):
     label = "capital gains tax"
@@ -182,8 +185,10 @@ class capital_gains_tax(Variable):
         # than the rest of the formula. Everybody without gains gets the same
         # result, so work it out for one of them and for the people with gains.
         # An amount of minus zero counts as a gain: it can change a zero's sign.
-        # Work everybody out where a value isn't a number, or where a reform
-        # sets the exemption or a rate person by person or without a limit.
+        # Do so only in the ordinary case: the exemption and the rates are plain
+        # numbers of a usual size, and there is one amount or band for each
+        # person, none of them not a number. Work everybody out in any other,
+        # for example where a reform sets a rate person by person.
         settings = [aea, cgt.badr.rate]
         for schedule in rates.values():
             settings += [
@@ -197,8 +202,15 @@ class capital_gains_tax(Variable):
             remaining_higher_rate_band,
         ]
         position = None
-        if all(np.ndim(value) == 0 and np.isfinite(value) for value in settings) and (
-            not any(np.isnan(values).any() for values in by_person)
+        if all(
+            isinstance(value, (int, float)) and abs(value) < _USUAL_SIZE
+            for value in settings
+        ) and all(
+            isinstance(values, np.ndarray)
+            and values.dtype.kind == "f"
+            and values.shape == (person.count,)
+            and not np.isnan(values).any()
+            for values in by_person
         ):
             calculated = np.zeros(person.count, dtype=bool)
             for amount in amounts.values():
