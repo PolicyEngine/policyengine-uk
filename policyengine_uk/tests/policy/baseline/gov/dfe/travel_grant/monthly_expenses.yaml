@@ -1,0 +1,47 @@
+- name: Travel Grant deducts the contribution once for two monthly costs
+  period: 2025
+  absolute_error_margin: 0.01
+  input:
+    age: 21
+    region: LONDON
+    travel_grant_abroad_placement: true
+    would_claim_travel_grant: true
+    travel_grant_household_income: 0
+    travel_grant_eligible_expenses: {2025-05: 800, 2025-09: 1200}
+  output:
+    # £2,000 less £303.
+    travel_grant:
+      2025: 1697
+      2026: 0
+
+- name: Travel Grant deducts the contribution once for annual costs
+  period: 2025
+  absolute_error_margin: 0.01
+  input:
+    age: 21
+    region: LONDON
+    travel_grant_abroad_placement: true
+    would_claim_travel_grant: true
+    travel_grant_household_income: 0
+    travel_grant_eligible_expenses: {2025: 2000}
+  output:
+    # £2,000 less £303.
+    travel_grant:
+      2025: 1697
+      2026: 0
+
+- name: Travel Grant deducts the contribution once for January costs
+  period: 2025
+  absolute_error_margin: 0.01
+  input:
+    age: 21
+    region: LONDON
+    travel_grant_abroad_placement: true
+    would_claim_travel_grant: true
+    travel_grant_household_income: 0
+    travel_grant_eligible_expenses: {2026-01: 2000}
+  output:
+    # £2,000 less £303.
+    travel_grant:
+      2025: 1697
+      2026: 0
