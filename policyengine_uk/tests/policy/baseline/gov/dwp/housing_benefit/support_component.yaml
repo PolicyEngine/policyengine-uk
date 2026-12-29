@@ -1,4 +1,4 @@
-- name: Mobility PIP and support ESA replace the ordinary disability premium (#3742)
+- name: Support ESA brings the enhanced premium instead of the ordinary premium (#3742)
   period: 2024
   absolute_error_margin: 0.01
   input:
@@ -14,10 +14,11 @@
     is_disabled_for_benefits: true
   output:
     # SI 2006/213 Sch 3 paras 1, 13(9), 24 and 26.
-    housing_benefit_applicable_amount: (90.50 + 47.70) * 52
+    # Paragraphs 6 and 15(1)(a) add the claimant's enhanced premium once.
+    housing_benefit_applicable_amount: (90.50 + 47.70 + 20.85) * 52
     housing_benefit: 6000
 
-- name: A full assessed year of support ESA leaves no excess income
+- name: Full-year support ESA includes the single enhanced premium
   period: 2025
   absolute_error_margin: 0.01
   input:
@@ -31,10 +32,11 @@
     esa_contrib_assessed_conditions_met: true
     esa_contrib_assessed_support_group_weeks: 52
   output:
-    housing_benefit_applicable_amount: (92.05 + 48.50) * 52
+    # Paragraphs 6 and 15(1)(a) add the claimant's enhanced premium once.
+    housing_benefit_applicable_amount: (92.05 + 48.50 + 21.20) * 52
     housing_benefit: 12000
 
-- name: Only the 39 weeks after assessment count for support
+- name: Only the 39 support weeks bring the component and enhanced premium
   period: 2025
   absolute_error_margin: 0.01
   input:
@@ -46,9 +48,10 @@
     esa_contrib_assessed_support_group_weeks: 39
     esa_contrib_assessed_assessment_phase_weeks: 13
   output:
-    housing_benefit_applicable_amount: 92.05 * 52 + 48.50 * 39
+    # Paragraphs 6 and 15(1)(a) add the claimant's enhanced premium once.
+    housing_benefit_applicable_amount: 92.05 * 52 + (48.50 + 21.20) * 39
 
-- name: Northern Ireland partner qualifies but the other worker cannot use their hours
+- name: Northern Ireland support claimant gets the enhanced premium but cannot use partner hours
   period: 2024
   absolute_error_margin: 0.01
   input:
@@ -72,11 +75,12 @@
         country: NORTHERN_IRELAND
   output:
     # SR 2006/405 Sch 4 and Sch 5 paras 3 and 17.
-    housing_benefit_applicable_amount: (142.25 + 47.70) * 52
+    # Paragraphs 6 and 15(1)(a) add the claimant's enhanced premium once.
+    housing_benefit_applicable_amount: (142.25 + 47.70 + 29.75) * 52
     housing_benefit_special_earnings_disregard: 20 * 52
     meets_housing_benefit_additional_earnings_disregard_conditions: false
 
-- name: Either member qualifies but two awards give only one component
+- name: Two support awards give one component and one enhanced couple premium
   period: 2024
   absolute_error_margin: 0.01
   input:
@@ -94,10 +98,11 @@
         members: [a, b]
         housing_benefit_eligible: true
   output:
-    housing_benefit_applicable_amount: (142.25 + 47.70) * 52
+    # Paragraphs 6 and 15(1)(a) add the claimant's enhanced premium once.
+    housing_benefit_applicable_amount: (142.25 + 47.70 + 29.75) * 52
     meets_housing_benefit_additional_earnings_disregard_conditions: true
 
-- name: Paragraph 22 preserves the premium when the other partner claims
+- name: The higher ordinary premium applies when the other partner can claim
   period: 2024
   absolute_error_margin: 0.01
   input:
@@ -115,9 +120,10 @@
         members: [a, b]
         housing_benefit_eligible: true
   output:
-    housing_benefit_applicable_amount: (142.25 + 60.60) * 52
+    # The able partner retains the ordinary premium under the claimant-choice decision.
+    housing_benefit_applicable_amount: (142.25 + 60.60 + 47.70) * 52
 
-- name: The member with limited capability claims instead
+- name: The claimant with limited capability receives the enhanced couple premium
   period: 2024
   absolute_error_margin: 0.01
   input:
@@ -136,7 +142,8 @@
         housing_benefit_eligible: true
         housing_benefit_claimant_has_limited_capability_for_work: true
   output:
-    housing_benefit_applicable_amount: (142.25 + 47.70) * 52
+    # Paragraphs 6 and 15(1)(a) add the claimant's enhanced premium once.
+    housing_benefit_applicable_amount: (142.25 + 47.70 + 29.75) * 52
 
 - name: Assessment alone excludes the premium without giving either component
   period: 2024
@@ -187,7 +194,7 @@
     housing_benefit_special_earnings_disregard_eligible: true
     meets_housing_benefit_additional_earnings_disregard_conditions: true
 
-- name: Main-phase support also raises the under-25 single allowance
+- name: Under-25 support claimant gets the higher allowance and enhanced premium
   period: 2024
   absolute_error_margin: 0.01
   input:
@@ -196,7 +203,8 @@
     esa_contrib: 138.20 * 52
   output:
     # Sch 3 paras 1 and 1A.
-    housing_benefit_applicable_amount: (90.50 + 47.70) * 52
+    # Paragraphs 6 and 15(1)(a) add the claimant's enhanced premium once.
+    housing_benefit_applicable_amount: (90.50 + 47.70 + 20.85) * 52
 
 - name: Assessment weeks keep the ordinary disregard before the support group
   period: 2025
@@ -226,3 +234,157 @@
     housing_benefit_attained_pension_age_before_cutoff: false
   output:
     housing_benefit_applicable_amount: 227.10 * 52
+
+- name: Two support awards and mobility PIP leave a weekly excess of 56.70
+  period: 2024
+  absolute_error_margin: 0.01
+  input:
+    people:
+      a:
+        age: 45
+        esa_contrib: 138.20 * 52
+        pip_m: 28.70 * 52
+        is_disabled_for_benefits: true
+        housing_benefit_reported: 1
+      b:
+        age: 43
+        esa_contrib: 138.20 * 52
+    benunits:
+      family:
+        members: [a, b]
+        would_claim_uc: false
+    households:
+      home:
+        members: [a, b]
+        country: ENGLAND
+        tenure_type: RENT_FROM_COUNCIL
+        rent: 12000
+  output:
+    housing_benefit_applicable_amount: (142.25 + 47.70 + 29.75) * 52
+    housing_benefit: 12000 - 0.65 * 56.70 * 52
+
+- name: No named claimant selects the higher mobility PIP partner award
+  period: 2024
+  absolute_error_margin: 0.01
+  input:
+    people:
+      worker:
+        age: 45
+        pip_m: 28.70 * 52
+      recipient:
+        age: 43
+        esa_contrib: 138.20 * 52
+    benunits:
+      family:
+        members: [worker, recipient]
+        housing_benefit_eligible: true
+  output:
+    # One claimant determines both premiums. Only the component is common.
+    housing_benefit_applicable_amount: (142.25 + 47.70 + 60.60) * 52
+    enhanced_disability_premium: 0
+
+- name: The working partner on mobility PIP claims with the ordinary premium
+  period: 2024
+  absolute_error_margin: 0.01
+  input:
+    people:
+      worker:
+        age: 45
+        pip_m: 28.70 * 52
+        is_housing_benefit_claimant: true
+      recipient:
+        age: 43
+        esa_contrib: 138.20 * 52
+    benunits:
+      family:
+        members: [worker, recipient]
+        housing_benefit_eligible: true
+  output:
+    # One claimant determines both premiums. Only the component is common.
+    housing_benefit_applicable_amount: (142.25 + 47.70 + 60.60) * 52
+    enhanced_disability_premium: 0
+
+- name: The partner on ESA claims with the enhanced premium
+  period: 2024
+  absolute_error_margin: 0.01
+  input:
+    people:
+      worker:
+        age: 45
+        pip_m: 28.70 * 52
+      recipient:
+        age: 43
+        esa_contrib: 138.20 * 52
+        is_housing_benefit_claimant: true
+    benunits:
+      family:
+        members: [worker, recipient]
+        housing_benefit_eligible: true
+  output:
+    # One claimant determines both premiums. Only the component is common.
+    housing_benefit_applicable_amount: (142.25 + 47.70 + 29.75) * 52
+    enhanced_disability_premium: 0
+
+- name: One penny a week below the single support threshold
+  period: 2024
+  absolute_error_margin: 0.01
+  input:
+    age: 45
+    country: ENGLAND
+    tenure_type: RENT_FROM_COUNCIL
+    rent: 6000
+    housing_benefit_reported: 1
+    would_claim_uc: false
+    esa_contrib: 138.20 * 52
+    housing_benefit_applicable_income: 159.04 * 52
+  output:
+    housing_benefit_applicable_amount: (90.50 + 47.70 + 20.85) * 52
+    housing_benefit: 6000
+
+- name: One penny a week above the single support threshold
+  period: 2024
+  absolute_error_margin: 0.01
+  input:
+    age: 45
+    country: ENGLAND
+    tenure_type: RENT_FROM_COUNCIL
+    rent: 6000
+    housing_benefit_reported: 1
+    would_claim_uc: false
+    esa_contrib: 138.20 * 52
+    housing_benefit_applicable_income: 159.06 * 52
+  output:
+    housing_benefit_applicable_amount: (90.50 + 47.70 + 20.85) * 52
+    housing_benefit: 6000 - 0.65 * 0.01 * 52
+
+- name: Enhanced PIP daily living and support ESA give just one enhanced premium
+  period: 2024
+  absolute_error_margin: 0.01
+  input:
+    age: 45
+    housing_benefit_eligible: true
+    esa_contrib: 138.20 * 52
+    pip_dl: 108.55 * 52
+    housing_benefit_severe_disability_premium: 0
+    severe_disability_premium: 0
+  output:
+    enhanced_disability_premium: 20.85 * 52
+    housing_benefit_applicable_amount: (90.50 + 47.70 + 20.85) * 52
+
+- name: A named partner without support gets the component alone
+  period: 2024
+  absolute_error_margin: 0.01
+  input:
+    people:
+      a:
+        age: 45
+        is_housing_benefit_claimant: true
+      b:
+        age: 43
+        esa_contrib: 138.20 * 52
+    benunits:
+      family:
+        members: [a, b]
+        housing_benefit_eligible: true
+  output:
+    housing_benefit_applicable_amount: (142.25 + 47.70) * 52

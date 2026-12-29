@@ -2,7 +2,7 @@
 paras 3 and 17. In Northern Ireland see SR 2006/405 Schs 4 and 5.
 """
 
-from policyengine_core.model_api import WEEKS_IN_YEAR, where
+from policyengine_core.model_api import WEEKS_IN_YEAR, max_, where
 
 from policyengine_uk.utils.assessed_esa_award import assessed_award_weeks
 
@@ -36,3 +36,41 @@ def has_disability_premium(benunit, period):
     return (
         benunit("disability_premium", period) > excluded_premium(benunit, period)
     ) | (benunit("housing_benefit_hospital_disability_premium", period) > 0)
+
+
+def support_premium_adjustment(benunit, period, parameters, support):
+    """Compare whole claimant choices, keeping the shared premiums intact.
+
+    The support component can come from either member. Only the claimant's
+    own support weeks bring the extra premium (Sch 3 paras 6 and 15(1)(a);
+    NI Sch 4). That claimant cannot also bring the ordinary premium.
+    """
+    person = benunit.members
+    member = person("is_claimant_or_partner", period)
+    named = member & person("is_housing_benefit_claimant", period)
+    candidate = where(benunit.project(benunit.any(named)), named, member)
+    weeks = benunit.max(candidate * support)
+    rates = parameters(period).gov.dwp.disability_premia
+    couple = benunit("is_couple", period)
+    enhanced = weeks * where(couple, rates.enhanced_couple, rates.enhanced_single)
+    # An existing award through a disability benefit covers all 52 weeks.
+    extra = where(benunit("enhanced_disability_premium", period) > 0, 0, enhanced)
+
+    included = benunit("disability_premium", period) + benunit(
+        "housing_benefit_hospital_disability_premium", period
+    )
+    # The shared calculation does not yet recognise PIP mobility on its
+    # own. Count it for the other claimant in a support couple, once.
+    mobility = benunit.any(member & (person("pip_m", period) > 0))
+    ordinary = where(
+        couple & mobility & (included == 0),
+        rates.disability_couple * WEEKS_IN_YEAR,
+        included,
+    )
+    excluded = benunit(
+        "housing_benefit_claimant_has_limited_capability_for_work", period
+    )
+    # With a named claimant on support the ordinary route is unavailable.
+    # Without a name, compare the two alternatives instead of adding them.
+    ordinary = where(excluded | (benunit.any(named) & (weeks > 0)), 0, ordinary)
+    return max_(ordinary, extra) - included

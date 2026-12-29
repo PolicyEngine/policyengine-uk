@@ -3,6 +3,7 @@ from policyengine_uk.variables.gov.dwp.housing_benefit._esa_components import (
     excluded_premium,
     has_disability_premium,
     main_phase_weeks,
+    support_premium_adjustment,
 )
 
 
@@ -104,20 +105,26 @@ class housing_benefit_applicable_amount(Variable):
         if period.start.year >= 2015:
             dwp = parameters(period).gov.dwp
             support, work = main_phase_weeks(benunit, period)
-            # Sch 3 para 22: one component, never alongside the ordinary
-            # disability premium. With no claimant identifier prefer support
-            # where the two partners are in different groups.
+            # One support component for either member. The claimant choice
+            # determines the premium separately. The legacy work component
+            # remains excluded where the ordinary premium is payable.
             support_weeks = benunit.max(support)
             work_weeks = max_(benunit.max(work) - support_weeks, 0)
-            component = (
+            work_component = where(
+                has_disability_premium(benunit, period),
+                0,
+                work_weeks * dwp.ESA.contrib.work_related_activity_component,
+            )
+            adjustment = where(
+                support_weeks > 0,
                 support_weeks * dwp.housing_benefit.support_component
-                + work_weeks * dwp.ESA.contrib.work_related_activity_component
+                + support_premium_adjustment(benunit, period, parameters, support),
+                -excluded_premium(benunit, period),
             )
             premiums = premiums + where(
                 pension_age_regulations,
                 0,
-                where(has_disability_premium(benunit, period), 0, component)
-                - excluded_premium(benunit, period),
+                adjustment + work_component,
             )
         family_premium = benunit("housing_benefit_family_premium", period)
         child_premiums = benunit("housing_benefit_child_disability_premiums", period)
