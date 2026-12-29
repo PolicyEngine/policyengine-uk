@@ -1,5 +1,5 @@
 - name: A London carer with an excluded 17-year-old and a 16-year-old in foster care gets the single cap
-  # Reg 75CA: £16,967 / 52 rounds to £326.29 a week.
+  # Reg 75CA(2): £16,967 a year. The model applies the annual limit.
   period: 2024
   absolute_error_margin: 0.01
   input:
@@ -28,12 +28,12 @@
         brma: INNER_NORTH_LONDON
         region: LONDON
   output:
-    housing_benefit: 16_967.08
+    housing_benefit: 16_967
     is_housing_benefit_benefit_cap_single_claimant_rate: true
     housing_benefit_LHA_allowed_bedrooms: 3
 
 - name: A London carer with an excluded 17-year-old and a 16-year-old placed for adoption gets the single cap
-  # Reg 75CA: £16,967 / 52 rounds to £326.29 a week, less £25.60 Child Benefit.
+  # Reg 75CA(2): £16,967 a year, less 52 x £25.60 of Child Benefit.
   period: 2024
   absolute_error_margin: 0.01
   input:
@@ -62,7 +62,7 @@
         brma: INNER_NORTH_LONDON
         region: LONDON
   output:
-    housing_benefit: 15_635.88
+    housing_benefit: 15_635.80
     is_housing_benefit_benefit_cap_single_claimant_rate: true
     housing_benefit_LHA_allowed_bedrooms: 3
 
@@ -96,7 +96,7 @@
     housing_benefit_LHA_additional_bedrooms: 1
     housing_benefit_LHA_allowed_bedrooms: 3
 
-- name: Only the foster placement takes a lone 16-year-old out of the annual age rule in these two homes
+- name: A 16-year-old placed for fostering or adoption leaves the single cap, and an own child brings the family cap
   period: 2024
   absolute_error_margin: 0.01
   input:
@@ -107,6 +107,20 @@
       foster:
         age: 16
         is_looked_after_by_local_authority: true
+      adopter:
+        age: 40
+        is_household_head: true
+      adopted:
+        age: 16
+        is_placed_for_adoption: true
+      carer_and_parent:
+        age: 40
+        is_household_head: true
+      placed:
+        age: 16
+        is_looked_after_by_local_authority: true
+      own_child:
+        age: 5
       parent:
         age: 40
         is_household_head: true
@@ -116,6 +130,12 @@
       first:
         members: [carer, foster]
         is_housing_benefit_benefit_cap_exempt: false
+      adoption:
+        members: [adopter, adopted]
+        is_housing_benefit_benefit_cap_exempt: false
+      both:
+        members: [carer_and_parent, placed, own_child]
+        is_housing_benefit_benefit_cap_exempt: false
       second:
         members: [parent, child]
         is_housing_benefit_benefit_cap_exempt: false
@@ -123,10 +143,16 @@
       first_home:
         members: [carer, foster]
         region: LONDON
+      adoption_home:
+        members: [adopter, adopted]
+        region: LONDON
+      both_home:
+        members: [carer_and_parent, placed, own_child]
+        region: LONDON
       second_home:
         members: [parent, child]
         region: LONDON
   output:
-    # Reg 75CA(2) annual limits, before weekly rounding under paragraph (1).
-    housing_benefit_benefit_cap: [16_967, 25_323]
-    is_housing_benefit_benefit_cap_single_claimant_rate: [true, false]
+    # Reg 75CA(2) and reg 21(3).
+    housing_benefit_benefit_cap: [16_967, 16_967, 25_323, 25_323]
+    is_housing_benefit_benefit_cap_single_claimant_rate: [true, true, false, false]

@@ -47,22 +47,6 @@ def add_for_members(benunit, period, variables, members, exact=False):
     return total
 
 
-def housing_benefit_cap_placements(benunit, period):
-    """Reg 21(3) placements in families with a looked-after 16- or 17-year-old.
-
-    Keep the existing annual age rule for adoption-only families outside
-    this group. Within it, both foster and adoption placements are outside
-    the household, even if another teenager occupies their own bedroom.
-    """
-    person = benunit.members
-    teenager = person("is_looked_after_child", period) & ~person(
-        "is_child_for_child_benefit", period
-    )
-    return benunit.project(benunit.any(teenager)) & person(
-        "is_placed_child_or_young_person_for_housing_benefit", period
-    )
-
-
 def has_sixteen_year_old_dependant(benunit, period, excluded=False):
     """Whether a member aged 16 who is not the claimant or partner is present.
 
