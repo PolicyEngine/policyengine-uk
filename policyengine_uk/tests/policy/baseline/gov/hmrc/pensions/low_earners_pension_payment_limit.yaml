@@ -70,3 +70,78 @@
     net_income: 13_169
   output:
     low_earners_pension_payment: 0.20
+
+# £0.22 / 0.8 = £0.275 raises the limit to £37,700.275. £37,700.28 is taxable.
+# Relief at source: £50,269 x 20% + £20,000 x 20% + £0.005 x 20% = £14,053.80.
+# Net pay: £37,700.275 x 20% + £0.005 x 40% + £4,000 = £11,540.06.
+- name: Gift Aid of 22p leaves half a penny above the raised limit
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    region: LONDON
+    age: 35
+    employment_income: 50_270.28
+    employee_pension_contributions: 50_269
+    employer_pension_contributions: 29_731
+    capital_gains: 10_000
+    gift_aid: 0.22
+  output:
+    low_earners_pension_payment: 2_513.74
+
+- name: A penny less is below the limit that 22p raises
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    region: LONDON
+    age: 35
+    employment_income: 50_270.27
+    employee_pension_contributions: 50_269
+    employer_pension_contributions: 29_731
+    capital_gains: 10_000
+    gift_aid: 0.22
+  output:
+    low_earners_pension_payment: 0
+
+# £0.06 / 0.8 = £0.075: £37,700.08 is above £37,700.075.
+- name: Gift Aid of 6p leaves half a penny above the raised limit
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    region: LONDON
+    age: 35
+    employment_income: 50_270.08
+    employee_pension_contributions: 50_269
+    employer_pension_contributions: 29_731
+    capital_gains: 10_000
+    gift_aid: 0.06
+  output:
+    low_earners_pension_payment: 2_513.78
+
+- name: Gift Aid of 8p raises the limit by exactly 10p
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    region: LONDON
+    age: 35
+    employment_income: 50_270.10
+    employee_pension_contributions: 50_269
+    employer_pension_contributions: 29_731
+    capital_gains: 10_000
+    gift_aid: 0.08
+  output:
+    low_earners_pension_payment: 0
+
+- name: An entered total stands beside Gift Aid of 22p
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    region: LONDON
+    age: 35
+    employment_income: 50_270.27
+    employee_pension_contributions: 50_269
+    employer_pension_contributions: 29_731
+    capital_gains: 10_000
+    gift_aid: 0.22
+    net_income: 50_270.28
+  output:
+    low_earners_pension_payment: 2_513.74

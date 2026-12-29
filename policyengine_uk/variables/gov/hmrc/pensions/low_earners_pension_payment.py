@@ -418,14 +418,19 @@ def payment_to(
             income, allowance, tax = rate_position(people, year)
             if allowance_on_savings:
                 income = income_for_personal_pension_extension(people, year, income)
-            # Only redo sums close to the boundary. The test itself is strict.
-            # An entered total stands: its parts can miss something it holds.
+            # Only redo sums close to the boundary. An entered total stands,
+            # with half a penny for its 32-bit storage: its parts can miss
+            # something it holds.
             local_limit = homes.take(limit)
+            above = income > local_limit + HALF_PENNY
             near = (np.abs(income - local_limit) <= 1) & ~homes.take(own_total)
             if near.any():
                 exact = exact_rate_income(people, year, allowance_on_savings)
-                income = where(near, exact, income)
-            return whole_pence(income) > whole_pence(local_limit), allowance, tax
+                # A penny of Gift Aid raises the limit by 1.25p, so compare
+                # in hundredths of a penny.
+                pence_apart = whole_pence((exact - local_limit) * 100) / 100
+                above = where(near, pence_apart > 0, above)
+            return above, allowance, tax
 
         def raised_by_relief_at_source(net_pay, allowance_on_savings=False):
             if not at_source.any():
