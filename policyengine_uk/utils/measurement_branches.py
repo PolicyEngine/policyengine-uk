@@ -11,6 +11,8 @@ from typing import Dict, Iterable
 
 import numpy as np
 
+from policyengine_uk.utils.shared_calculations import forget_shared_calculations
+
 # Every behavioural response. Each is measured from the position before any
 # response, so one response's measurement does not include another response,
 # and does not recompute it inside its own branches: the labour supply
@@ -63,9 +65,11 @@ def drop_calculated_years(
     ``drop_computed_arrays`` does. Core then calculates the other years again.
     Formulas read Core's cache of results by variable and period, so this
     function drops its entries for ``names`` too, and the simulation's
-    records of the defaults it calculated for them.
+    records of the defaults it calculated for them. The calculations with
+    replaced inputs that its formulas share go as well.
     """
     names = set(names)
+    forget_shared_calculations(simulation)
     for name in names:
         holder = simulation.get_holder(name)
         if name in keep_overrides:

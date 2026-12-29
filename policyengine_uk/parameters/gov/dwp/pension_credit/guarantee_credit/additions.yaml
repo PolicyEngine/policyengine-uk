@@ -9,9 +9,12 @@ metadata:
     href: https://www.legislation.gov.uk/uksi/2002/1792/schedule/I
   - title: State Pension Credit Regulations 2002, Sch IIA (amounts for a child or qualifying young person, from 1 February 2019)
     href: https://www.legislation.gov.uk/uksi/2002/1792/schedule/IIA
+  - title: State Pension Credit Regulations 2002, Sch II (housing costs)
+    href: https://www.legislation.gov.uk/uksi/2002/1792/schedule/II
   unit: currency-GBP
 values:
   2002-01-01:
   - severe_disability_minimum_guarantee_addition
   - carer_minimum_guarantee_addition
   - child_minimum_guarantee_addition
+  - housing_costs_minimum_guarantee_addition

@@ -374,8 +374,9 @@
     is_housing_benefit_single_claimant: true
     housing_benefit_applicable_amount: 4_968.60
 
-- name: Someone placed by a local authority stays placed
-  # A limit, as on main: reg 19(2)(c) can cover them too, but the model treats them as placed.
+- name: Someone placed by a local authority whom the Act excludes is outside the family too
+  # Reg 19(2)(c) covers them whether or not they are placed, so reg 21(3) doesn't take them
+  # out of the home: they are a non-dependant. Other benefits still treat them as placed.
   period: 2026
   absolute_error_margin: 0.01
   input:
@@ -403,7 +404,633 @@
         savings: 0
         council_tax: 0
   output:
-    is_care_leaver_outside_housing_benefit_family: [false, false]
+    is_care_leaver_outside_housing_benefit_family: [false, true]
+    is_placed_child_or_young_person_for_housing_benefit: [false, false]
     is_child_or_young_person_placed_with_family: [false, true]
     is_housing_benefit_single_claimant: true
+    housing_benefit_has_non_dependant: true
+
+- name: A looked-after young person excluded by the Leaving Care Act has a bedroom of their own
+  # Maidstone 2024-25, private rent 21,000, no income. By HB Regs 2006 reg 19(2)(c) the
+  # 17-year-old is not a "young person", so reg 21(3) does not take them out of the
+  # occupiers and reg 13D(3)(b) gives one bedroom each to the carer and the 17-year-old.
+  # The placed 5-year-old makes the carer a qualifying parent or carer (reg 2(1)), adding
+  # one bedroom under reg 13D(3A)(b): 3 bedrooms (Category D), 276.16 x 52 = 14,360.32.
+  period: 2024
+  absolute_error_margin: 0.01
+  input:
+    people:
+      carer:
+        age: 40
+        is_household_head: true
+        housing_benefit_reported: 1
+      young_person:
+        age: 17
+        current_education: UPPER_SECONDARY
+        is_looked_after_by_local_authority: true
+        is_excluded_from_benefits_under_leaving_care_act: true
+      foster_child:
+        age: 5
+        is_looked_after_by_local_authority: true
+    benunits:
+      family:
+        members: [carer, young_person, foster_child]
+        claims_universal_credit: false
+    households:
+      home:
+        members: [carer, young_person, foster_child]
+        rent: 21_000
+        tenure_type: RENT_PRIVATELY
+        brma: MAIDSTONE
+        region: SOUTH_EAST
+  output:
+    housing_benefit_LHA_allowed_bedrooms: 3
+    housing_benefit_LHA_category: D
+    housing_benefit: 14_360.32
+    housing_benefit_LHA_additional_bedrooms: 1
+    is_housing_benefit_qualifying_parent_or_carer: true
+    housing_benefit_has_non_dependant: true
+    is_care_leaver_outside_housing_benefit_family: [false, true, false]
+    is_placed_child_or_young_person_for_housing_benefit: [false, false, true]
+    is_child_or_young_person_placed_with_family: [false, true, true]
+    income_support: 0
+    jsa_income: 0
+    esa_income: 0
+    council_tax_reduction: 0
+
+- name: The same Maidstone home without the child of 5 keeps two bedrooms
+  # Without the 5-year-old, nobody is placed for Housing Benefit under reg 21(3), so the
+  # carer is not a qualifying carer (reg 2(1)), while the carer and the 17-year-old each
+  # occupy a bedroom under reg 13D(3)(b): 2 bedrooms (Category C), 208.27 x 52 = 10,830.04.
+  period: 2024
+  absolute_error_margin: 0.01
+  input:
+    people:
+      carer:
+        age: 40
+        is_household_head: true
+        housing_benefit_reported: 1
+      young_person:
+        age: 17
+        current_education: UPPER_SECONDARY
+        is_looked_after_by_local_authority: true
+        is_excluded_from_benefits_under_leaving_care_act: true
+    benunits:
+      family:
+        members: [carer, young_person]
+        claims_universal_credit: false
+    households:
+      home:
+        members: [carer, young_person]
+        rent: 21_000
+        tenure_type: RENT_PRIVATELY
+        brma: MAIDSTONE
+        region: SOUTH_EAST
+  output:
+    is_housing_benefit_qualifying_parent_or_carer: false
+    housing_benefit_LHA_additional_bedrooms: 0
+    housing_benefit_LHA_allowed_bedrooms: 2
+    housing_benefit: 10_830.04
+
+- name: The same Maidstone home without the child of 5 and zero unused bedrooms keeps two bedrooms
+  # Both bedrooms are occupied under reg 13D(3)(b), so housing_benefit_unused_bedrooms: 0
+  # still gives 2 bedrooms: 208.27 x 52 = 10,830.04.
+  period: 2024
+  absolute_error_margin: 0.01
+  input:
+    people:
+      carer:
+        age: 40
+        is_household_head: true
+        housing_benefit_reported: 1
+      young_person:
+        age: 17
+        current_education: UPPER_SECONDARY
+        is_looked_after_by_local_authority: true
+        is_excluded_from_benefits_under_leaving_care_act: true
+    benunits:
+      family:
+        members: [carer, young_person]
+        claims_universal_credit: false
+    households:
+      home:
+        members: [carer, young_person]
+        rent: 21_000
+        tenure_type: RENT_PRIVATELY
+        brma: MAIDSTONE
+        region: SOUTH_EAST
+        num_bedrooms: 2
+        housing_benefit_unused_bedrooms: 0
+  output:
+    is_housing_benefit_qualifying_parent_or_carer: false
+    housing_benefit_LHA_allowed_bedrooms: 2
+    housing_benefit: 10_830.04
+
+- name: The same Maidstone home where the Act does not exclude the 17-year-old keeps two bedrooms
+  # Without s.6 of the Leaving Care Act, the 17-year-old is a "young person" (reg 19(1)),
+  # so reg 21(3) excludes both foster placements from occupation and reg 13D(3A)(b) gives
+  # one carer bedroom in all: 2 bedrooms (Category C), 208.27 x 52 = 10,830.04.
+  period: 2024
+  absolute_error_margin: 0.01
+  input:
+    people:
+      carer:
+        age: 40
+        is_household_head: true
+        housing_benefit_reported: 1
+      young_person:
+        age: 17
+        current_education: UPPER_SECONDARY
+        is_looked_after_by_local_authority: true
+        is_excluded_from_benefits_under_leaving_care_act: false
+      foster_child:
+        age: 5
+        is_looked_after_by_local_authority: true
+    benunits:
+      family:
+        members: [carer, young_person, foster_child]
+        claims_universal_credit: false
+    households:
+      home:
+        members: [carer, young_person, foster_child]
+        rent: 21_000
+        tenure_type: RENT_PRIVATELY
+        brma: MAIDSTONE
+        region: SOUTH_EAST
+  output:
+    is_placed_child_or_young_person_for_housing_benefit: [false, true, true]
     housing_benefit_has_non_dependant: false
+    housing_benefit_LHA_allowed_bedrooms: 2
+    housing_benefit: 10_830.04
+
+- name: The same Maidstone home where the Act does not exclude the 17-year-old has one bedroom with zero unused bedrooms
+  # With no spare bedroom beyond occupiers (reg 2(1)), the carer gets no extra bedroom under
+  # reg 13D(3A)(b), leaving 1 bedroom (Category B): 172.60 x 52 = 8,975.20.
+  period: 2024
+  absolute_error_margin: 0.01
+  input:
+    people:
+      carer:
+        age: 40
+        is_household_head: true
+        housing_benefit_reported: 1
+      young_person:
+        age: 17
+        current_education: UPPER_SECONDARY
+        is_looked_after_by_local_authority: true
+        is_excluded_from_benefits_under_leaving_care_act: false
+      foster_child:
+        age: 5
+        is_looked_after_by_local_authority: true
+    benunits:
+      family:
+        members: [carer, young_person, foster_child]
+        claims_universal_credit: false
+    households:
+      home:
+        members: [carer, young_person, foster_child]
+        rent: 21_000
+        tenure_type: RENT_PRIVATELY
+        brma: MAIDSTONE
+        region: SOUTH_EAST
+        housing_benefit_unused_bedrooms: 0
+  output:
+    is_housing_benefit_qualifying_parent_or_carer: false
+    housing_benefit_LHA_allowed_bedrooms: 1
+    housing_benefit: 8_975.20
+
+- name: Looked-after young people aged 15, 16, 17 and 18 with the Leaving Care Act exclusion entered
+  # Age 15 is a child under 16 (SSCBA 1992 s.137(1)), so reg 21(3) still excludes them (2
+  # bedrooms with the 5-year-old: 208.27 x 52 = 10,830.04). Ages 16 and 17 fall under reg
+  # 19(2)(c) and occupy a bedroom under reg 13D(3)(b) (3 bedrooms: 276.16 x 52 = 14,360.32).
+  # At 18 a person cannot be looked after (Children Act 1989 s.105(1)) and s.6 ends; in
+  # upper-secondary education they are a young person in the family (reg 19(1)) and not a
+  # child, so they also have a bedroom under reg 13D(3)(b) (3 bedrooms: 14,360.32).
+  period: 2024
+  absolute_error_margin: 0.01
+  input:
+    people:
+      carer_15: {age: 40, is_household_head: true, housing_benefit_reported: 1}
+      person_15:
+        age: 15
+        current_education: LOWER_SECONDARY
+        is_looked_after_by_local_authority: true
+        is_excluded_from_benefits_under_leaving_care_act: true
+      child_15: {age: 5, is_looked_after_by_local_authority: true}
+      carer_16: {age: 40, is_household_head: true, housing_benefit_reported: 1}
+      person_16:
+        age: 16
+        current_education: UPPER_SECONDARY
+        is_looked_after_by_local_authority: true
+        is_excluded_from_benefits_under_leaving_care_act: true
+      child_16: {age: 5, is_looked_after_by_local_authority: true}
+      carer_17: {age: 40, is_household_head: true, housing_benefit_reported: 1}
+      person_17:
+        age: 17
+        current_education: UPPER_SECONDARY
+        is_looked_after_by_local_authority: true
+        is_excluded_from_benefits_under_leaving_care_act: true
+      child_17: {age: 5, is_looked_after_by_local_authority: true}
+      carer_18: {age: 40, is_household_head: true, housing_benefit_reported: 1}
+      person_18:
+        age: 18
+        current_education: UPPER_SECONDARY
+        is_looked_after_by_local_authority: true
+        is_excluded_from_benefits_under_leaving_care_act: true
+      child_18: {age: 5, is_looked_after_by_local_authority: true}
+    benunits:
+      family_15: {members: [carer_15, person_15, child_15], claims_universal_credit: false}
+      family_16: {members: [carer_16, person_16, child_16], claims_universal_credit: false}
+      family_17: {members: [carer_17, person_17, child_17], claims_universal_credit: false}
+      family_18: {members: [carer_18, person_18, child_18], claims_universal_credit: false}
+    households:
+      home_15:
+        members: [carer_15, person_15, child_15]
+        rent: 21_000
+        tenure_type: RENT_PRIVATELY
+        brma: MAIDSTONE
+        region: SOUTH_EAST
+      home_16:
+        members: [carer_16, person_16, child_16]
+        rent: 21_000
+        tenure_type: RENT_PRIVATELY
+        brma: MAIDSTONE
+        region: SOUTH_EAST
+      home_17:
+        members: [carer_17, person_17, child_17]
+        rent: 21_000
+        tenure_type: RENT_PRIVATELY
+        brma: MAIDSTONE
+        region: SOUTH_EAST
+      home_18:
+        members: [carer_18, person_18, child_18]
+        rent: 21_000
+        tenure_type: RENT_PRIVATELY
+        brma: MAIDSTONE
+        region: SOUTH_EAST
+  output:
+    housing_benefit_LHA_allowed_bedrooms: [2, 3, 3, 3]
+    housing_benefit: [10_830.04, 14_360.32, 14_360.32, 14_360.32]
+
+- name: Northern Ireland in 2016-17 gives a bedroom to a looked-after 17-year-old excluded by the Leaving Care Act
+  # SR 2006/405 reg 17(2)(b) excludes a 16- or 17-year-old covered by s.6 of the Children
+  # (Leaving Care) Act (Northern Ireland) 2002 from "young person", so reg 19(3) does not
+  # exclude them from occupying the home. Before 20 February 2017 (SR 2016/326, amended by
+  # SR 2016/432 reg 7) Northern Ireland had no carer bedroom, so a placed young person got
+  # 1 bedroom in all (Belfast 2016-17 Category B: 83.65 x 52 = 4,349.80). As an occupier
+  # under reg 14D(3)(b) they get a second bedroom (Category C: 92.44 x 52 = 4,806.88).
+  period: 2016
+  absolute_error_margin: 0.01
+  input:
+    people:
+      carer:
+        age: 40
+        is_household_head: true
+        housing_benefit_reported: 1
+      young_person:
+        age: 17
+        current_education: UPPER_SECONDARY
+        is_looked_after_by_local_authority: true
+        is_excluded_from_benefits_under_leaving_care_act: true
+    benunits:
+      family:
+        members: [carer, young_person]
+        claims_universal_credit: false
+    households:
+      home:
+        members: [carer, young_person]
+        country: NORTHERN_IRELAND
+        region: NORTHERN_IRELAND
+        brma: BELFAST
+        rent: 6_000
+        tenure_type: RENT_PRIVATELY
+  output:
+    housing_benefit_LHA_additional_bedrooms: 0
+    housing_benefit_LHA_allowed_bedrooms: 2
+    housing_benefit_LHA_category: C
+    housing_benefit: 4_806.88
+
+- name: A social-rent home with a looked-after 17-year-old excluded by the Leaving Care Act and a foster child of 5 gets three bedrooms
+  # Council rent 150 x 52 = 7,800 in a 3-bedroom home, no income. Reg B13(5)(b) gives one
+  # bedroom each to the carer and the 17-year-old (not excluded by reg 21(3) because of reg
+  # 19(2)(c)), and reg B13(6)(b) gives one carer bedroom for the placed 5-year-old: 3
+  # bedrooms, no 14% reduction under reg B13(3)(a) (which would reduce 7,800 to 6,708).
+  period: 2024
+  absolute_error_margin: 0.01
+  input:
+    people:
+      carer:
+        age: 40
+        is_household_head: true
+        housing_benefit_reported: 1
+      young_person:
+        age: 17
+        current_education: UPPER_SECONDARY
+        is_looked_after_by_local_authority: true
+        is_excluded_from_benefits_under_leaving_care_act: true
+      foster_child:
+        age: 5
+        is_looked_after_by_local_authority: true
+    benunits:
+      family:
+        members: [carer, young_person, foster_child]
+        claims_universal_credit: false
+    households:
+      home:
+        members: [carer, young_person, foster_child]
+        country: ENGLAND
+        rent: 7_800
+        num_bedrooms: 3
+        tenure_type: RENT_FROM_COUNCIL
+  output:
+    housing_benefit: 7_800
+
+- name: Income Support, Jobseeker's Allowance, Employment and Support Allowance and Council Tax Reduction stay the same
+  # IS Regs 1987 Sch 1B para 2 and reg 16(4): single claimant aged 40 with a placed child
+  # under 16 gets 90.50 x 52 = 4,706.00 in 2024-25. Reported income-based JSA and
+  # income-related ESA of 4,706.00 with no capital or work stay 4,706.00. In Wales (WSI
+  # 2013/3029 reg 8(3) and Sch 7 para 1(1), WSI 2024/56 reg 8(a)(i)), both placements are
+  # outside the household, so a carer with 10,000 of pension income and 2,000 of council
+  # tax is a single applicant: 96.45 x 52 = 5,015.40, and 2,000 - 20% x (10,000 - 5,015.40)
+  # = 1,003.08 whether or not the Leaving Care Act excludes the 17-year-old.
+  period: 2024
+  absolute_error_margin: 0.01
+  input:
+    people:
+      is_carer: {age: 40, is_household_head: true, income_support_reported: 1}
+      is_yp:
+        age: 17
+        current_education: UPPER_SECONDARY
+        is_looked_after_by_local_authority: true
+        is_excluded_from_benefits_under_leaving_care_act: true
+      is_child: {age: 5, is_looked_after_by_local_authority: true}
+      jsa_carer: {age: 40, is_household_head: true, jsa_income_reported: 4_706}
+      jsa_yp:
+        age: 17
+        current_education: UPPER_SECONDARY
+        is_looked_after_by_local_authority: true
+        is_excluded_from_benefits_under_leaving_care_act: true
+      jsa_child: {age: 5, is_looked_after_by_local_authority: true}
+      esa_carer: {age: 40, is_household_head: true, esa_income_reported: 4_706}
+      esa_yp:
+        age: 17
+        current_education: UPPER_SECONDARY
+        is_looked_after_by_local_authority: true
+        is_excluded_from_benefits_under_leaving_care_act: true
+      esa_child: {age: 5, is_looked_after_by_local_authority: true}
+      ctr_carer: {age: 40, is_household_head: true, private_pension_income: 10_000}
+      ctr_yp:
+        age: 17
+        current_education: UPPER_SECONDARY
+        is_looked_after_by_local_authority: true
+        is_excluded_from_benefits_under_leaving_care_act: true
+      ctr_child: {age: 5, is_looked_after_by_local_authority: true}
+    benunits:
+      is_family:
+        members: [is_carer, is_yp, is_child]
+        claims_universal_credit: false
+        would_claim_IS: true
+      jsa_family:
+        members: [jsa_carer, jsa_yp, jsa_child]
+        claims_universal_credit: false
+      esa_family:
+        members: [esa_carer, esa_yp, esa_child]
+        claims_universal_credit: false
+      ctr_family:
+        members: [ctr_carer, ctr_yp, ctr_child]
+        would_claim_uc: false
+        would_claim_council_tax_reduction: true
+    households:
+      is_home: {members: [is_carer, is_yp, is_child], country: ENGLAND, savings: 0}
+      jsa_home: {members: [jsa_carer, jsa_yp, jsa_child], country: ENGLAND, savings: 0}
+      esa_home: {members: [esa_carer, esa_yp, esa_child], country: ENGLAND, savings: 0}
+      ctr_home:
+        members: [ctr_carer, ctr_yp, ctr_child]
+        country: WALES
+        region: WALES
+        local_authority: CARDIFF
+        tenure_type: OWNED_OUTRIGHT
+        council_tax: 2_000
+        savings: 0
+  output:
+    income_support: [4_706, 0, 0, 0]
+    jsa_income: [0, 4_706, 0, 0]
+    esa_income: [0, 0, 4_706, 0]
+    is_council_tax_reduction_lone_parent: [false, false, false, false]
+    council_tax_reduction: [0, 0, 0, 1_003.08]
+
+- name: Two Maidstone homes in one run, one with the Leaving Care Act exclusion and one without
+  # Vectorised batch with and without s.6 of the Leaving Care Act: 3 bedrooms (276.16 x 52
+  # = 14,360.32) where s.6 excludes the 17-year-old, and 2 bedrooms (208.27 x 52 = 10,830.04)
+  # where it does not.
+  period: 2024
+  absolute_error_margin: 0.01
+  input:
+    people:
+      carer_ex: {age: 40, is_household_head: true, housing_benefit_reported: 1}
+      yp_ex:
+        age: 17
+        current_education: UPPER_SECONDARY
+        is_looked_after_by_local_authority: true
+        is_excluded_from_benefits_under_leaving_care_act: true
+      child_ex: {age: 5, is_looked_after_by_local_authority: true}
+      carer_in: {age: 40, is_household_head: true, housing_benefit_reported: 1}
+      yp_in:
+        age: 17
+        current_education: UPPER_SECONDARY
+        is_looked_after_by_local_authority: true
+        is_excluded_from_benefits_under_leaving_care_act: false
+      child_in: {age: 5, is_looked_after_by_local_authority: true}
+    benunits:
+      family_ex: {members: [carer_ex, yp_ex, child_ex], claims_universal_credit: false}
+      family_in: {members: [carer_in, yp_in, child_in], claims_universal_credit: false}
+    households:
+      home_ex:
+        members: [carer_ex, yp_ex, child_ex]
+        rent: 21_000
+        tenure_type: RENT_PRIVATELY
+        brma: MAIDSTONE
+        region: SOUTH_EAST
+      home_in:
+        members: [carer_in, yp_in, child_in]
+        rent: 21_000
+        tenure_type: RENT_PRIVATELY
+        brma: MAIDSTONE
+        region: SOUTH_EAST
+  output:
+    is_care_leaver_outside_housing_benefit_family: [false, true, false, false, false, false]
+    is_placed_child_or_young_person_for_housing_benefit: [false, false, true, false, true, true]
+    housing_benefit_LHA_allowed_bedrooms: [3, 2]
+    housing_benefit: [14_360.32, 10_830.04]
+
+- name: A lone carer of a looked-after 16-year-old whom the Act excludes has the single person's benefit cap
+  # HB Regs 2006 reg 75CA(2)(a): the lower amount is for a single claimant. By reg 2(1) a lone
+  # parent is responsible for a child or young person, and by reg 19(2)(c) this person is neither.
+  period: 2024
+  input:
+    people:
+      carer: {age: 40, is_household_head: true, housing_benefit_reported: 1}
+      young_person:
+        age: 16
+        current_education: UPPER_SECONDARY
+        is_looked_after_by_local_authority: true
+        is_excluded_from_benefits_under_leaving_care_act: true
+    benunits:
+      family:
+        members: [carer, young_person]
+        claims_universal_credit: false
+    households:
+      home:
+        members: [carer, young_person]
+        rent: 21_000
+        tenure_type: RENT_PRIVATELY
+        brma: MAIDSTONE
+        region: SOUTH_EAST
+  output:
+    is_housing_benefit_single_claimant: true
+    is_housing_benefit_benefit_cap_single_claimant_rate: true
+
+- name: No spare room, and income at the applicable amount
+  # £90.50 x 52 = £4,706. Two bedrooms: £208.27 x 52 = £10,830.04.
+  period: 2024
+  absolute_error_margin: 0.01
+  input:
+    people:
+      carer: {age: 40, is_household_head: true, housing_benefit_reported: 1, private_pension_income: 4_706}
+      young_person:
+        age: 17
+        current_education: UPPER_SECONDARY
+        is_looked_after_by_local_authority: true
+        is_excluded_from_benefits_under_leaving_care_act: true
+      foster_child: {age: 5, is_looked_after_by_local_authority: true}
+    benunits:
+      family:
+        members: [carer, young_person, foster_child]
+        claims_universal_credit: false
+    households:
+      home:
+        members: [carer, young_person, foster_child]
+        rent: 21_000
+        tenure_type: RENT_PRIVATELY
+        brma: MAIDSTONE
+        region: SOUTH_EAST
+        housing_benefit_unused_bedrooms: 0
+  output:
+    housing_benefit_LHA_allowed_bedrooms: 2
+    housing_benefit: 10_830.04
+
+- name: No spare room, and income a penny above the applicable amount
+  # 65% of a penny. Reg 2(1) needs a bedroom beyond those in use, whatever the income.
+  period: 2024
+  absolute_error_margin: 0.01
+  input:
+    people:
+      carer: {age: 40, is_household_head: true, housing_benefit_reported: 1, private_pension_income: 4_706.01}
+      young_person:
+        age: 17
+        current_education: UPPER_SECONDARY
+        is_looked_after_by_local_authority: true
+        is_excluded_from_benefits_under_leaving_care_act: true
+      foster_child: {age: 5, is_looked_after_by_local_authority: true}
+    benunits:
+      family:
+        members: [carer, young_person, foster_child]
+        claims_universal_credit: false
+    households:
+      home:
+        members: [carer, young_person, foster_child]
+        rent: 21_000
+        tenure_type: RENT_PRIVATELY
+        brma: MAIDSTONE
+        region: SOUTH_EAST
+        housing_benefit_unused_bedrooms: 0
+  output:
+    housing_benefit_LHA_allowed_bedrooms: 2
+    housing_benefit: 10_830.03
+
+- name: No spare room, and income £52 above the applicable amount
+  # £10,830.04 - 65% x £52 = £10,796.24.
+  period: 2024
+  absolute_error_margin: 0.01
+  input:
+    people:
+      carer: {age: 40, is_household_head: true, housing_benefit_reported: 1, private_pension_income: 4_758}
+      young_person:
+        age: 17
+        current_education: UPPER_SECONDARY
+        is_looked_after_by_local_authority: true
+        is_excluded_from_benefits_under_leaving_care_act: true
+      foster_child: {age: 5, is_looked_after_by_local_authority: true}
+    benunits:
+      family:
+        members: [carer, young_person, foster_child]
+        claims_universal_credit: false
+    households:
+      home:
+        members: [carer, young_person, foster_child]
+        rent: 21_000
+        tenure_type: RENT_PRIVATELY
+        brma: MAIDSTONE
+        region: SOUTH_EAST
+        housing_benefit_unused_bedrooms: 0
+  output:
+    housing_benefit_LHA_allowed_bedrooms: 2
+    housing_benefit: 10_796.24
+
+- name: No spare room, income £52 above the applicable amount and a 17-year-old who has left education
+  # £10,830.04 - 65% x £52 = £10,796.24.
+  period: 2024
+  absolute_error_margin: 0.01
+  input:
+    people:
+      carer: {age: 40, is_household_head: true, housing_benefit_reported: 1, private_pension_income: 4_758}
+      young_person:
+        age: 17
+        current_education: NOT_IN_EDUCATION
+        is_looked_after_by_local_authority: true
+        is_excluded_from_benefits_under_leaving_care_act: true
+      foster_child: {age: 5, is_looked_after_by_local_authority: true}
+    benunits:
+      family:
+        members: [carer, young_person, foster_child]
+        claims_universal_credit: false
+    households:
+      home:
+        members: [carer, young_person, foster_child]
+        rent: 21_000
+        tenure_type: RENT_PRIVATELY
+        brma: MAIDSTONE
+        region: SOUTH_EAST
+        housing_benefit_unused_bedrooms: 0
+  output:
+    housing_benefit_LHA_allowed_bedrooms: 2
+    housing_benefit: 10_796.24
+
+- name: One spare room, and income £52 above the applicable amount
+  # Three bedrooms: £276.16 x 52 = £14,360.32, less £33.80.
+  period: 2024
+  absolute_error_margin: 0.01
+  input:
+    people:
+      carer: {age: 40, is_household_head: true, housing_benefit_reported: 1, private_pension_income: 4_758}
+      young_person:
+        age: 17
+        current_education: UPPER_SECONDARY
+        is_looked_after_by_local_authority: true
+        is_excluded_from_benefits_under_leaving_care_act: true
+      foster_child: {age: 5, is_looked_after_by_local_authority: true}
+    benunits:
+      family:
+        members: [carer, young_person, foster_child]
+        claims_universal_credit: false
+    households:
+      home:
+        members: [carer, young_person, foster_child]
+        rent: 21_000
+        tenure_type: RENT_PRIVATELY
+        brma: MAIDSTONE
+        region: SOUTH_EAST
+        housing_benefit_unused_bedrooms: 1
+  output:
+    housing_benefit_LHA_allowed_bedrooms: 3
+    housing_benefit: 14_326.52

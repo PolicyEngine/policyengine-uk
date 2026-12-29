@@ -1,0 +1,80 @@
+# The default follows spending on mains gas only. Bottled gas (LPG) for heating
+# is in liquid_fuel_consumption; lpg_kg and natural_gas_kg are road fuel (#2890).
+- name: A home that spends on mains gas has mains gas
+  period: 2026
+  input:
+    gas_consumption: 900
+  output:
+    has_mains_gas: true
+
+- name: A home that heats with bottled gas only does not have mains gas
+  period: 2026
+  input:
+    gas_consumption: 0
+    electricity_consumption: 800
+    domestic_energy_consumption: 800
+    liquid_fuel_consumption: 1_200
+  output:
+    has_mains_gas: false
+
+- name: Road fuel gas does not count as mains gas
+  period: 2026
+  input:
+    gas_consumption: 0
+    lpg_kg: 500
+    natural_gas_kg: 500
+  output:
+    has_mains_gas: false
+
+- name: A home with no gas does not have mains gas
+  period: 2026
+  input:
+    gas_consumption: 0
+    electricity_consumption: 1_500
+  output:
+    has_mains_gas: false
+
+- name: A home with no energy inputs does not have mains gas
+  period: 2026
+  input:
+    age: 40
+  output:
+    has_mains_gas: false
+
+- name: A connected home that spends nothing on gas can be set to true
+  period: 2026
+  input:
+    gas_consumption: 0
+    has_mains_gas: true
+  output:
+    has_mains_gas: true
+
+- name: A home with gas spending can be set to false
+  period: 2026
+  input:
+    gas_consumption: 900
+    has_mains_gas: false
+  output:
+    has_mains_gas: false
+
+- name: Each household is assessed on its own mains gas spending
+  period: 2026
+  input:
+    people:
+      mains: {}
+      bottled: {}
+    benunits:
+      mains_benunit:
+        members: [mains]
+      bottled_benunit:
+        members: [bottled]
+    households:
+      mains_home:
+        members: [mains]
+        gas_consumption: 900
+      bottled_home:
+        members: [bottled]
+        gas_consumption: 0
+        liquid_fuel_consumption: 1_200
+  output:
+    has_mains_gas: [true, false]

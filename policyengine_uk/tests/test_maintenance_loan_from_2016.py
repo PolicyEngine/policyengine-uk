@@ -204,7 +204,9 @@ def test_only_england_and_only_students():
 
 def test_two_families_and_a_couple_of_students():
     """2020/21, one home in London: two student partners with £28,000 between
-    them, and a lodger who studies, on £12,000. 402 complete steps of £7.46."""
+    them, and a lodger who studies, on £12,000. £1,130 comes off for a partner
+    with an award (Sch. 4 paras 6(1) and 5(2)(c)), which leaves £26,870: 250
+    complete steps of £7.46."""
     year = 2020
     people = {
         "first": {"age": 24, "adjusted_net_income": 20_000},
@@ -226,7 +228,7 @@ def test_two_families_and_a_couple_of_students():
         "households": {"home": {"members": list(people), "region": {year: "LONDON"}}},
     }
     result = Simulation(situation=situation).calculate("maintenance_loan", year)
-    assert result.tolist() == [12_010 - 402, 12_010 - 402, 12_010]
+    assert result.tolist() == [12_010 - 250, 12_010 - 250, 12_010]
 
 
 def test_a_reform_to_one_year():

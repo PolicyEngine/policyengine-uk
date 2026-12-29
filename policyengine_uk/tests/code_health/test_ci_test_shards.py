@@ -40,9 +40,9 @@ the pieces to the invariants the Test job relies on:
     the least loaded shard, whatever order the table lists them in, so no
     shard's listed load exceeds another's by more than the longest test; the
     table parses and each entry names a test function that exists.
-13. With two or more shards, the last runs exactly the tests that need the
-    dataset, and ``shard_of`` over one shard fewer places the others. The
-    workflow numbers its shards from 1 to N and gives the last one one worker.
+13. With two or more shards, the last D run exactly the tests that need
+    the dataset, keeping files together. D defaults to one. The workflow
+    numbers the shards from 1 to N and gives each dataset shard one worker.
 """
 
 import ast
@@ -53,6 +53,7 @@ import os
 import re
 import subprocess
 import sys
+import tomllib
 from collections import Counter
 from pathlib import Path
 
@@ -248,11 +249,38 @@ def test_a_missing_table_leaves_every_test_to_the_hash(conftest, tmp_path):
     assert conftest.read_shard_durations(tmp_path / "absent.toml") == {}
 
 
-# Invariant 13: the last shard runs the tests that need the dataset.
+def test_log_timings_include_the_first_fixture_and_every_dataset_case(tmp_path, capsys):
+    spec = importlib.util.spec_from_file_location(
+        "test_durations", GITHUB_DIR / "test_durations.py"
+    )
+    timings = importlib.util.module_from_spec(spec)
+    spec.loader.exec_module(timings)
+    ordinary = tmp_path / "ordinary.log"
+    ordinary.write_text(
+        "2026-12-27T10:00:00Z created: 4/4 workers\n"
+        "2026-12-27T10:00:21Z [gw1] [ 50%] PASSED a.py::test_slow\n"
+        "2026-12-27T10:00:22Z [gw1] [100%] PASSED a.py::test_fast\n"
+    )
+    dataset = tmp_path / "dataset.log"
+    module = "policyengine_uk/tests/test_data.py"
+    path = f"../../venv/lib/python3.13/site-packages/{module}"
+    dataset.write_text(
+        "2026-12-27T10:00:00Z 1 worker [2 items]\n"
+        f"2026-12-27T10:30:00Z [gw0] [ 50%] PASSED {path}::test_a\n"
+        f"2026-12-27T10:30:02Z [gw0] [100%] PASSED {path}::test_b[one::two]\n"
+    )
+    assert timings.main([str(ordinary), "--dataset-logs", str(dataset)]) == 0
+    assert tomllib.loads(capsys.readouterr().out) == {
+        "seconds": {"a.py::test_slow": 21},
+        "dataset_seconds": {module: 1802},
+    }
+
+
+# Invariant 13: only the last D shards run tests that need the dataset.
 
 
 class _CollectedTest:
-    """What item_shard reads from a pytest item."""
+    """What collection_shards reads from a pytest item."""
 
     def __init__(self, nodeid, needs_data):
         self.nodeid = nodeid
@@ -270,8 +298,9 @@ class _CollectedTest:
 def test_the_last_shard_runs_exactly_the_tests_that_need_the_dataset(
     conftest, collection, shards
 ):
-    for nodeid, needs_data in collection.items():
-        shard = conftest.item_shard(_CollectedTest(nodeid, needs_data), shards)
+    items = [_CollectedTest(*entry) for entry in collection.items()]
+    placed = conftest.collection_shards(items, shards)
+    for (nodeid, needs_data), shard in zip(collection.items(), placed, strict=True):
         if needs_data:
             assert shard == shards
         else:
@@ -281,7 +310,156 @@ def test_the_last_shard_runs_exactly_the_tests_that_need_the_dataset(
 @PROPERTY_SETTINGS
 @given(nodeid=nodeids, needs_data=st.booleans())
 def test_one_shard_runs_every_test(conftest, nodeid, needs_data):
-    assert conftest.item_shard(_CollectedTest(nodeid, needs_data), 1) == 1
+    assert conftest.collection_shards([_CollectedTest(nodeid, needs_data)], 1) == [1]
+
+
+@pytest.mark.parametrize("total, dataset", [(2, 1), (5, 2), (4, 3), (23, 3), (12, 5)])
+def test_dataset_shards_partition_marked_and_unmarked_tests(conftest, total, dataset):
+    recorded = conftest.read_shard_durations(table="dataset_seconds")
+    files = [*recorded, "new/test_added.py", "renamed/test_moved.py"]
+    items = [
+        _CollectedTest(f"{path}::{name}", marked)
+        for path in files
+        for name, marked in (
+            ("test_plain", False),
+            ("test_data", True),
+            ("TestClass::test_more[a::b]", True),
+        )
+    ]
+    placed = conftest.collection_shards(items, total, dataset)
+    members = {
+        k: [item for item, shard in zip(items, placed, strict=True) if shard == k]
+        for k in range(1, total + 1)
+    }
+    assert Counter(item for group in members.values() for item in group) == Counter(
+        items
+    )
+    owners = {}
+    for k, group in members.items():
+        for item in group:
+            assert item.needs_data == (k > total - dataset)
+            if item.needs_data:
+                path = item.nodeid.partition("::")[0]
+                assert owners.setdefault(path, k) == k
+            else:
+                assert k == conftest.shard_of(item.nodeid, total - dataset)
+    assert set(owners) == set(files)
+
+
+def test_certified_fixture_runs_alone_and_other_dataset_files_follow_the_table(
+    conftest,
+):
+    times = conftest.read_shard_durations(table="dataset_seconds")
+    certified = (
+        "policyengine_uk/tests/aggregate_impact/test_aggregate_impact_certified.py"
+    )
+    assert all(
+        (REPO_ROOT / path).is_file() and seconds > 0 for path, seconds in times.items()
+    )
+    placements = conftest.dataset_file_shards(list(times), 3)
+    assert placements[certified] == 1
+    del times[certified]
+    expected = conftest.balanced_shards(times, 2)
+    assert placements == {certified: 1, **{path: k + 1 for path, k in expected.items()}}
+    with_new = conftest.dataset_file_shards([certified, *times, "new.py"], 3)
+    assert with_new[certified] == 1 and with_new["new.py"] in (2, 3)
+
+
+@pytest.mark.parametrize("change", ["renamed", "removed", "all renamed", "no table"])
+def test_a_stale_table_leaves_no_dataset_shard_empty(conftest, monkeypatch, change):
+    """pytest exits 5 when a shard collects nothing, which would fail CI."""
+    recorded = conftest.read_shard_durations(table="dataset_seconds")
+    longest = max(recorded, key=recorded.get)
+    files = [path for path in recorded if path != longest]
+    if change == "renamed":
+        files.append("moved/test_certified.py")
+    elif change == "all renamed":
+        files = [f"moved/{number}.py" for number in range(len(recorded))]
+    elif change == "no table":
+        monkeypatch.setattr(conftest, "read_shard_durations", lambda **_: {})
+    for dataset in range(1, len(files) + 1):
+        items = [_CollectedTest(f"{path}::test_data", True) for path in files]
+        placed = conftest.collection_shards(items, 20 + dataset, dataset)
+        assert set(placed) == set(range(21, 21 + dataset))
+
+
+@pytest.mark.parametrize(
+    "shard, count, workers",
+    [
+        (None, 3, 4),
+        ((2, 5), 0, 4),
+        ((2, 5), 5, 1),
+        ((20, 23), 3, 1),
+        ((21, 23), 3, 4),
+        ((1, 23), 3, 0),
+        ((23, 23), 3, 0),
+    ],
+)
+def test_reject_a_mismatched_dataset_split(conftest, shard, count, workers):
+    from types import SimpleNamespace
+
+    options = dict(shard=shard, dataset_shards=count, numprocesses=workers)
+    config = SimpleNamespace(
+        getoption=lambda name, default=None: options.get(name, default)
+    )
+    with pytest.raises(pytest.UsageError):
+        conftest.check_shard_workers(config)
+
+
+@pytest.mark.parametrize(
+    "shard, workers", [(1, 4), (20, 4), (21, 1), (23, 1), (1, None)]
+)
+def test_accept_the_workflows_workers_and_a_run_without_n(conftest, shard, workers):
+    from types import SimpleNamespace
+
+    options = dict(shard=(shard, 23), dataset_shards=3, numprocesses=workers)
+    config = SimpleNamespace(
+        getoption=lambda name, default=None: options.get(name, default)
+    )
+    conftest.check_shard_workers(config)
+
+
+@pytest.mark.parametrize("status", [0, 1, 7])
+@pytest.mark.parametrize("fault", ["none", "unwritable summary", "no samples"])
+def test_the_memory_report_keeps_the_tests_exit_status(tmp_path, status, fault):
+    """Run the workflow's own exit trap, as GitHub runs a bash step."""
+    import yaml
+
+    workflow = GITHUB_DIR / "workflows" / "test-suite.yaml"
+    job = yaml.safe_load(workflow.read_text(encoding="utf-8"))["jobs"]["Python"]
+    [step] = [step for step in job["steps"] if step.get("name") == "Run the tests"]
+    trap = "trap report_peak EXIT\n"
+    start, end = step["run"].index("samples="), step["run"].index(trap) + len(trap)
+    summary = tmp_path / "summary"
+    if fault == "unwritable summary":
+        summary.mkdir()
+    script = step["run"][start:end] + "wait_for_sample\n"
+    lose = 'rm -f "$samples"; ' if fault == "no samples" else ""
+    script = (
+        "free() { printf 'x\\nMem: 100 42 1 1 1 58\\n'; }\n"
+        # The sampler's minute pause would hold this test's output open.
+        "sleep() { command sleep 0.05; }\n"
+        'wait_for_sample() { until [ -s "$samples" ]; do sleep 0.05; done; }\n'
+        + script
+        + f"{lose}exit {status}\n"
+    )
+    result = subprocess.run(
+        ["bash", "--noprofile", "--norc", "-eo", "pipefail", "-c", script],
+        env={
+            "PATH": os.environ["PATH"],
+            "RUNNER_TEMP": str(tmp_path),
+            "GITHUB_STEP_SUMMARY": str(summary),
+            "SHARD": "1/23",
+        },
+        capture_output=True,
+        text=True,
+        timeout=30,
+    )
+    assert result.returncode == status, result.stderr
+    if fault != "no samples":
+        assert "peak sampled memory 42 MiB" in result.stdout
+    if fault == "none":
+        assert "peak sampled memory 42 MiB" in summary.read_text()
 
 
 def test_the_workflow_gives_the_last_shard_one_worker():
@@ -292,10 +470,33 @@ def test_the_workflow_gives_the_last_shard_one_worker():
     shards = job["strategy"]["matrix"]["shard"]
     assert shards == list(range(1, len(shards) + 1))
     [step] = [step for step in job["steps"] if step.get("name") == "Run the tests"]
-    assert step["env"]["WORKERS"] == (
-        "${{ matrix.shard == strategy.job-total && 1 || 4 }}"
-    )
+    assert step["env"]["WORKERS"] == "${{ steps.workers.outputs.count }}"
     assert '-n "$WORKERS"' in step["run"]
+    assert '--dataset-shards "$DATASET_SHARDS"' in step["run"]
+    assert step["env"]["SHARD"] == "${{ matrix.shard }}/${{ strategy.job-total }}"
+    assert len(shards) - int(job["env"]["DATASET_SHARDS"]) == 20
+    assert int(job["env"]["DATASET_SHARDS"]) == 3
+
+
+def test_result_detects_a_missing_repeated_or_failed_dataset_case(conftest):
+    items = [
+        _CollectedTest(f"{path}::test_sample", True)
+        for path in conftest.read_shard_durations(table="dataset_seconds")
+    ]
+    items.append(_CollectedTest("new.py::test_plain", False))
+    collected = [item.nodeid for item in items]
+    logs = [[] for _ in range(23)]
+    for item, k in zip(items, conftest.collection_shards(items, 23, 3), strict=True):
+        logs[k - 1].append(checker.Record(item.nodeid, "passed"))
+
+    assert not checker.check(collected, logs).problems
+    for group in logs[-3:]:
+        case = group.pop()
+        assert checker.check(collected, logs).problems
+        group.append(checker.Record(case.nodeid, "failed"))
+        assert checker.check(collected, logs).problems
+        group[-1] = case
+        assert checker.check(collected, [*logs, [case]]).problems
 
 
 # Invariant 4: the collection listing.

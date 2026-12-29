@@ -43,8 +43,8 @@ class uc_gross_employed_earnings(Variable):
             for name in (
                 "employment_income",
                 "statutory_sick_pay",
-                "statutory_maternity_pay",
-                "statutory_paternity_pay",
+                "statutory_maternity_pay_received",
+                "statutory_paternity_pay_received",
             )
         )
         deductions = sum(

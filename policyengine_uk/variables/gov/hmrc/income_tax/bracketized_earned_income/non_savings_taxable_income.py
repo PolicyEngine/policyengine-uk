@@ -15,7 +15,9 @@ class non_savings_taxable_income(Variable):
         "s. 16A places it immediately below savings income). It equals "
         "non_savings_income_after_allowances. The Marriage Allowance does not "
         "reduce it: marriage_allowance_tax_reduction gives the allowance as a "
-        "tax reduction at Step 6 (s. 55B(1))."
+        "tax reduction at Step 6 (s. 55B(1)). "
+        "If you override this amount for anyone, enter it for everyone for that year. "
+        "Omitted entries count as zero."
     )
     definition_period = YEAR
     reference = [

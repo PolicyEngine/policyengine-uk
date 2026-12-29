@@ -1,0 +1,122 @@
+# has_ever_worked is true when the person has a SOC 2020 major group for their
+# main or last job, or is in work in the year. NONE means none or unknown, so a
+# person not in work and described without an occupation reads false.
+
+- name: A person not in work with a last job's major group has worked
+  period: 2026
+  input:
+    age: 70
+    employment_status: RETIRED
+    soc2020_major_group: ELEMENTARY
+  output:
+    in_work: false
+    has_ever_worked: true
+
+- name: The first major group counts as an occupation
+  period: 2026
+  input:
+    age: 40
+    soc2020_major_group: MANAGERS_DIRECTORS_AND_SENIOR_OFFICIALS
+  output:
+    has_ever_worked: true
+
+- name: An employee without an occupation code has worked
+  period: 2026
+  input:
+    age: 21
+    soc2020_major_group: NONE
+    employment_income: 12_000
+  output:
+    has_ever_worked: true
+
+- name: A self-employed person without an occupation code has worked
+  period: 2026
+  input:
+    age: 21
+    soc2020_major_group: NONE
+    self_employment_income: 12_000
+  output:
+    has_ever_worked: true
+
+- name: A person with hours but no earnings or occupation code has worked
+  period: 2026
+  input:
+    age: 40
+    soc2020_major_group: NONE
+    hours_worked: 500
+  output:
+    has_ever_worked: true
+
+- name: A person with neither an occupation nor work has not worked
+  period: 2026
+  input:
+    age: 21
+    soc2020_major_group: NONE
+  output:
+    has_ever_worked: false
+
+- name: A retired person described without an occupation reads false
+  period: 2026
+  input:
+    age: 70
+    employment_status: RETIRED
+  output:
+    has_ever_worked: false
+
+- name: An employed status without hours or earnings is not read
+  period: 2026
+  input:
+    age: 40
+    employment_status: FT_EMPLOYED
+  output:
+    has_ever_worked: false
+
+- name: The default household reads false
+  period: 2026
+  input: {}
+  output:
+    has_ever_worked: false
+
+- name: Each person in a household is read on their own
+  period: 2026
+  input:
+    people:
+      worker:
+        age: 45
+        employment_income: 30_000
+      former_worker:
+        age: 45
+        soc2020_major_group: SKILLED_TRADES
+      young_person:
+        age: 19
+      child:
+        age: 8
+    benunits:
+      benunit:
+        members: [worker, former_worker, young_person, child]
+    households:
+      household:
+        members: [worker, former_worker, young_person, child]
+  output:
+    has_ever_worked: [true, true, false, false]
+
+- name: An input of true overrides the formula
+  period: 2026
+  input:
+    age: 70
+    has_ever_worked: true
+  output:
+    soc2020_major_group: NONE
+    in_work: false
+    has_ever_worked: true
+
+- name: An input of false overrides the formula
+  period: 2026
+  input:
+    age: 40
+    soc2020_major_group: PROFESSIONAL
+    employment_income: 30_000
+    has_ever_worked: false
+  output:
+    in_work: true
+    has_ever_worked: false

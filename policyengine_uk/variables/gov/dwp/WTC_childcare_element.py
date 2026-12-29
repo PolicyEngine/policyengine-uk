@@ -1,4 +1,9 @@
 from policyengine_uk.model_api import *
+from policyengine_uk.utils.single_precision import whole_pence
+from policyengine_uk.variables.gov.dwp._tax_credit_rates import (
+    days_in_tax_year,
+    rounded_up,
+)
 
 
 class WTC_childcare_element(Variable):
@@ -6,16 +11,20 @@ class WTC_childcare_element(Variable):
     entity = BenUnit
     label = "Working Tax Credit childcare element"
     documentation = (
-        "Annual qualifying charges are capped by the number of eligible children "
-        "with paid charges. Charges entered on a claimant are treated as "
-        "unallocated family charges and use the one-child cap unless at least "
+        "The family's average weekly charge, a fifty-second of its annual "
+        "qualifying charges, is rounded up to a whole pound. The year's costs are "
+        "capped by the number of eligible children with paid charges, at a daily "
+        "limit rounded up to the penny. Charges entered on a claimant are treated "
+        "as unallocated family charges and use the one-child cap unless at least "
         "two eligible children have their own charges."
     )
     definition_period = YEAR
     reference = (
         "https://www.legislation.gov.uk/uksi/2002/2005/regulation/13",
         "https://www.legislation.gov.uk/uksi/2002/2005/regulation/14",
+        "https://www.legislation.gov.uk/uksi/2002/2005/regulation/15",
         "https://www.legislation.gov.uk/uksi/2002/2005/regulation/20",
+        "https://www.legislation.gov.uk/uksi/2002/2008/regulation/7",
     )
     unit = GBP
     defined_for = "is_WTC_eligible"
@@ -43,10 +52,14 @@ class WTC_childcare_element(Variable):
             WTC.elements.childcare_2,
             WTC.elements.childcare_1,
         )
-        eligible_expenses = benunit.sum(where(child | claimant, charges, 0))
-        return (
-            meets_work_test
-            * benunit.any(child)
-            * WTC.elements.childcare_coverage
-            * min_(weekly_cap * WEEKS_IN_YEAR, eligible_expenses)
-        )
+        pence_a_year = benunit.sum(where(child | claimant, whole_pence(charges), 0))
+        # SI 2002/2005 reg 15(1): the total average weekly charge, "rounding up
+        # the total to the nearest whole pound". SI 2002/2008 reg 7(3) Step 8
+        # multiplies it by 52.
+        costs = rounded_up(pence_a_year / WEEKS_IN_YEAR / 100) * WEEKS_IN_YEAR * 100
+        # Step 9: a seventh of the weekly limit, rounded up to the penny, for
+        # each day.
+        limit = rounded_up(weekly_cap * 100 / 7) * days_in_tax_year(period)
+        # Step 10: the lesser, times 70%, rounded up to the penny.
+        element = rounded_up(WTC.elements.childcare_coverage * min_(costs, limit)) / 100
+        return meets_work_test * benunit.any(child) * element

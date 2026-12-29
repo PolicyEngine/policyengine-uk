@@ -25,7 +25,9 @@ class tax_free_childcare_qualifying_temporary_absence(Variable):
         "including the adjusted net income limit, still apply. England's "
         "working parent hours (extended_childcare_entitlement) read the same "
         "status, and leave out the child whose birth or adoption caused the "
-        "leave (is_child_parental_leave_is_for)."
+        "leave (is_child_parental_leave_is_for). "
+        "It applies only to the year it is entered for. Enter it again for "
+        "any later year it is true of."
     )
     definition_period = YEAR
     default_value = False

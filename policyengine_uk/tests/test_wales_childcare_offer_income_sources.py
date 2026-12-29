@@ -71,6 +71,7 @@ REVIEWED = {
         "war_widows_pension",
         "armed_forces_independence_payment",
         "bsp",
+        "guardians_allowance",
         "winter_fuel_payment",
         "private_transfer_income",
         "adult_ema",
@@ -169,5 +170,5 @@ def test_listed_sources_expand_to_disjoint_variables():
         for second in list(closures)[i + 1 :]
         if closures[first] & closures[second]
     }
-    assert len(closures) == 40
+    assert len(closures) == 41
     assert not overlaps, overlaps

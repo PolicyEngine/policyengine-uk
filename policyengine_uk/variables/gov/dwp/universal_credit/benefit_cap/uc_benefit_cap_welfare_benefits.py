@@ -2,6 +2,7 @@ from policyengine_uk.model_api import *
 from policyengine_uk.utils.benefit_cap import (
     benefit_cap_couple,
     counted_carers_allowance,
+    counted_guardians_allowance,
 )
 from policyengine_uk.utils.benefit_unit import award_of_couple
 from policyengine_uk.utils.supplied_inputs import supplied_input
@@ -114,4 +115,5 @@ class uc_benefit_cap_welfare_benefits(Variable):
                 couple,
             )
             + counted_carers_allowance(benunit, period, parameters, couple)
+            + counted_guardians_allowance(benunit, period, parameters, couple)
         )

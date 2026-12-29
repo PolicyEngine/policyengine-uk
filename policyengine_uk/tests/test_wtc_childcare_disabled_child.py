@@ -58,19 +58,20 @@ def child(age=16, cost=4_000, **facts):
 
 
 def test_household_in_the_issue():
-    # 70% of £4,000. The award is £2,435 + £2,500 + £2,800: £7,000 of pay is
-    # under the threshold of £7,955.
+    # £4,000 is £77 a week, rounded up, so 70% of £4,004. The award is
+    # £2,438.20 + £2,500.25 + £2,802.80: £7,000 of pay is under the threshold of
+    # £7,955.
     simulation = simulate([[[child(dla_sc_category="LOWER")]]])
-    assert simulation.calculate(ELEMENT, 2024)[0] == pytest.approx(2_800)
+    assert simulation.calculate(ELEMENT, 2024)[0] == pytest.approx(2_802.80)
     award = simulation.calculate("working_tax_credit", 2024)[0]
-    assert award == pytest.approx(7_735)
+    assert award == pytest.approx(7_741.25)
 
 
 @pytest.mark.parametrize("year", range(2015, 2025))
 def test_every_year_and_nation(year):
     homes = [[[child(dla_m_category="LOWER")]]] * 4 + [[[child()]]] * 4
     element = simulate(homes, year).calculate(ELEMENT, year)
-    assert element.tolist() == pytest.approx([2_800] * 4 + [0] * 4)
+    assert element.tolist() == pytest.approx([2_802.80] * 4 + [0] * 4)
 
 
 @pytest.mark.parametrize(
@@ -100,12 +101,12 @@ def test_each_benefit_by_itself(facts, counted):
         **facts,
     }
     element = simulate([[[child(**facts)]]]).calculate(ELEMENT, 2024)
-    assert element[0] == pytest.approx(2_800 * counted)
+    assert element[0] == pytest.approx(2_802.80 * counted)
 
 
 def test_child_disability_payment_joined_in_april_2020():
     benefits = {"child_disability_payment": 100}
-    for year, counted in [(2019, 0), (2020, 2_800)]:
+    for year, counted in [(2019, 0), (2020, 2_802.80)]:
         element = simulate([[[child(**benefits)]]], year).calculate(ELEMENT, year)
         assert element[0] == pytest.approx(counted)
 
@@ -115,23 +116,24 @@ def test_ages_at_the_limits():
     ages = [15, 16, 17]
     homes = [[[child(age, **award)]] for age in ages] + [[[child(age)]] for age in ages]
     element = simulate(homes).calculate(ELEMENT, 2024)
-    assert element.tolist() == pytest.approx([2_800, 2_800, 0, 2_800, 0, 0])
+    assert element.tolist() == pytest.approx([2_802.80, 2_802.80, 0, 2_802.80, 0, 0])
 
 
 def test_the_award_counts_for_that_child_and_that_family_only():
     home = [
-        # Two children with charges, so up to £300 a week: 70% of £15,600.
+        # Two children with charges, so up to £300 / 7 = £42.86 a day: 70%
+        # of £15,643.90.
         [child(16, 10_000, dla=100), child(10, 10_000)],
         # The brother's award does not make this child of 16 disabled.
         [child(16, 10_000), child(10, 0, dla=100)],
         [child(16, 10_000)],
     ]
     element = simulate([home]).calculate(ELEMENT, 2024)
-    assert element.tolist() == pytest.approx([10_920, 0, 0])
+    assert element.tolist() == pytest.approx([10_950.73, 0, 0])
 
 
 def test_a_reform_to_the_age_limit():
     path = "gov.dwp.tax_credits.working_tax_credit.childcare_child_age_limit.disabled"
     homes = [[[child(16, dla=100)]], [[child(15)]]]
     element = simulate(homes, reform={path: {"2024": 16}}).calculate(ELEMENT, 2024)
-    assert element.tolist() == pytest.approx([0, 2_800])
+    assert element.tolist() == pytest.approx([0, 2_802.80])

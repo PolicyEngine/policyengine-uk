@@ -17,7 +17,10 @@ UNEARNED_INCOME = (
     "jsa_contrib",
 )
 # Reg. 29(4)(d) and (g).
-BENEFITS_NEVER_COUNTED = ("incapacity_benefit", "esa_contrib_reported")
+BENEFITS_NEVER_COUNTED = (
+    "incapacity_benefit",
+    "esa_contrib_reported_or_calculated",
+)
 
 
 def student_loan_income(person, period, parameters, pence=whole_pence):

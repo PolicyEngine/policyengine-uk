@@ -82,10 +82,17 @@ def keep_compared_choice(branch, variable):
     deeper than Python allows. A comparison that ``branch`` later makes for
     itself is a new one, and is not affected. Nor is a choice held outside any
     comparison of it (``hold_choice``)."""
-    compared = getattr(branch, COMPARED, {})
-    if variable in compared and compared[variable].nested:
+    if choice_to_keep(branch, variable):
+        compared = getattr(branch, COMPARED)
         kept = SimpleNamespace(**{**vars(compared[variable]), "kept": True})
         setattr(branch, COMPARED, {**compared, variable: kept})
+
+
+def choice_to_keep(simulation, variable):
+    """Whether ``keep_compared_choice`` changes a branch made from ``simulation``:
+    the choice is being compared, and is not kept already."""
+    this = getattr(simulation, COMPARED, {}).get(variable)
+    return this is not None and this.nested > 0 and not this.kept
 
 
 def choice_being_compared(person, variable, period):

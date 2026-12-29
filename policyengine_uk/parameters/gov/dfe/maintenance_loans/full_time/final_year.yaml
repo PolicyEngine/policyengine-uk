@@ -1,0 +1,71 @@
+description: Maximum maintenance loans for exempt care leavers in the final year of non-intensive courses in England.
+ordinary:
+  description: Final-year maximum on the ordinary schedule.
+  living_with_parents:
+    description: Student Finance England pays this maximum to eligible care leavers living with parents in the final year on the ordinary schedule.
+    metadata:
+      unit: currency-GBP
+      period: year
+      label: Final-year ordinary maintenance loan living with parents
+      reference:
+        - title: Education (Student Support) Regulations 2011, regulation 80A(3)
+          href: https://www.legislation.gov.uk/uksi/2011/1986/regulation/80A/2026-08-01
+    values:
+      2026-01-01: 8579
+  away_in_london:
+    description: Student Finance England pays this maximum to eligible care leavers away in london in the final year on the ordinary schedule.
+    metadata:
+      unit: currency-GBP
+      period: year
+      label: Final-year ordinary maintenance loan away in london
+      reference:
+        - title: Education (Student Support) Regulations 2011, regulation 80A(3)
+          href: https://www.legislation.gov.uk/uksi/2011/1986/regulation/80A/2026-08-01
+    values:
+      2026-01-01: 13096
+  away_outside_london:
+    description: Student Finance England pays this maximum to eligible care leavers away outside london in the final year on the ordinary schedule.
+    metadata:
+      unit: currency-GBP
+      period: year
+      label: Final-year ordinary maintenance loan away outside london
+      reference:
+        - title: Education (Student Support) Regulations 2011, regulation 80A(3)
+          href: https://www.legislation.gov.uk/uksi/2011/1986/regulation/80A/2026-08-01
+    values:
+      2026-01-01: 10242
+special_support:
+  description: Final-year maximum on the special support schedule.
+  living_with_parents:
+    description: Student Finance England pays this maximum to eligible care leavers living with parents in the final year on the special support schedule.
+    metadata:
+      unit: currency-GBP
+      period: year
+      label: Final-year special support maintenance loan living with parents
+      reference:
+        - title: Education (Student Support) Regulations 2011, regulation 80B(4)
+          href: https://www.legislation.gov.uk/uksi/2011/1986/regulation/80B/2026-08-01
+    values:
+      2026-01-01: 10255
+  away_in_london:
+    description: Student Finance England pays this maximum to eligible care leavers away in london in the final year on the special support schedule.
+    metadata:
+      unit: currency-GBP
+      period: year
+      label: Final-year special support maintenance loan away in london
+      reference:
+        - title: Education (Student Support) Regulations 2011, regulation 80B(4)
+          href: https://www.legislation.gov.uk/uksi/2011/1986/regulation/80B/2026-08-01
+    values:
+      2026-01-01: 14447
+  away_outside_london:
+    description: Student Finance England pays this maximum to eligible care leavers away outside london in the final year on the special support schedule.
+    metadata:
+      unit: currency-GBP
+      period: year
+      label: Final-year special support maintenance loan away outside london
+      reference:
+        - title: Education (Student Support) Regulations 2011, regulation 80B(4)
+          href: https://www.legislation.gov.uk/uksi/2011/1986/regulation/80B/2026-08-01
+    values:
+      2026-01-01: 11800

@@ -6,6 +6,11 @@ class earned_income_tax(Variable):
     value_type = float
     entity = Person
     label = "Income tax on earned income"
+    documentation = (
+        "If you override this amount for anyone, enter it for everyone for that year. "
+        "An omitted entry or an explicit zero gives no low earner’s pension "
+        "payment when any income is left after the contributions."
+    )
     definition_period = YEAR
     reference = dict(
         title="Income Tax Act 2007, s. 10",

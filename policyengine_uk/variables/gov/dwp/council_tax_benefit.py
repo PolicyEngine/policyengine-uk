@@ -28,7 +28,9 @@ def _select_council_tax_benefit(
 def _inputs_changed_since_built(simulation, baseline, period):
     """The inputs ``simulation`` reads that its current-law copy was not given,
     such as the pay a marginal rate or a gain to work is measured at. Values
-    the model stored itself (``set_model_value``) are the reform's, not inputs."""
+    the model stored itself (``set_model_value``), such as who it draws as a
+    new claimant of Universal Credit's health element, are the reform's, not
+    inputs."""
     changed = {}
     # The nearest branch comes first, and its input is the one read.
     for branch in simulation._get_visible_branch_names():

@@ -86,17 +86,22 @@ the same suite,
 tree; a release tests the wheel it is about to publish, installed on its own.
 
 The suite runs the YAML policy tests in one job and splits the Python tests
-over ten runners. Each runner runs one shard:
+over 23 runners. Each runner runs one shard. The last three run the tests that
+need the dataset, with `-n 1` instead of `-n 4`:
 
 ```bash
-pytest policyengine_uk/tests -n 4 --dist worksteal --shard K/10 -o xfail_strict=true
+pytest policyengine_uk/tests -n 4 --dist worksteal --shard K/23 --dataset-shards 3 -o xfail_strict=true
 ```
 
-`--shard K/N` is defined in `policyengine_uk/tests/conftest.py`. Shard N of N
-keeps the tests with the `microsimulation` marker, which need the dataset, and
-CI runs it with one worker. Every other shard keeps the remaining tests whose
-node id hashes to it, so every test is in exactly one shard, including a test
-added later. Each shard records every test's outcome
+`--shard K/N` and `--dataset-shards D` are defined in
+`policyengine_uk/tests/conftest.py`. The last D shards (one without the option)
+keep the tests with the `microsimulation` marker, which need the dataset. A
+file's dataset tests stay together on one shard, and the longest file has the
+first of these shards to itself. Every other shard keeps its share of
+the remaining tests: the slowest are dealt out by the times in
+`policyengine_uk/tests/shard_durations.toml`, and the rest go by a hash of their
+node id. So every test is in exactly one shard, including a test added later.
+Each shard records every test's outcome
 with `.github/pytest_outcome_log.py`. The final job, `Test / Result`, runs
 `.github/check_test_shards.py`. It fails unless every collected test ran in
 exactly one shard and passed. The exceptions are outcomes accepted in
@@ -115,7 +120,11 @@ exactly one shard and passed. The exceptions are outcomes accepted in
 
 To reproduce CI's check locally on the whole suite, run `make test-ci`.
 
-- To rerun what one CI shard ran, pass the same `--shard K/N` locally.
-- To make CI faster, add a shard to the `shard` matrix in `test-suite.yaml`.
+- To rerun what one CI shard ran, pass `--shard K/23 --dataset-shards 3`, with
+  `-n 1` for shards 21 to 23 and `-n 4` for the others. Without
+  `--dataset-shards 3`, a shard holds other tests than on CI.
+- To make CI faster, add a shard to the `shard` matrix in `test-suite.yaml`, and
+  update the counts in `test_ci_runner_variables.py` and
+  `test_ci_test_shards.py`.
 - Do not split tests by file or directory in a workflow: a test outside the
   listed paths would silently not run.

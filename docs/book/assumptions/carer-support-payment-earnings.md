@@ -32,7 +32,7 @@ notional tax and contributions on self-employment profits, and half the
 individual's pension contributions. Partner and cared-for-person earnings do
 not enter the carer's test. Employer pension contributions are not deducted.
 
-Annual net earnings are spread evenly over 52 weeks. Constant-through-year
+For CSP, annual net earnings are spread evenly over 52 weeks. Constant-through-year
 inputs match the weekly comparison; varying earnings may not. Originally,
 regulation 14 assessed that award week's earnings. From 16 November 2025 it
 assesses the immediately preceding award week. Annual inputs cannot distinguish
@@ -42,6 +42,54 @@ The shared reader approximates employment tax using PAYE on pay alone with a
 standard code, rather than actual withholding. It does not represent all
 statutory care-charge deductions and disregards. Reusing it does not certify
 that every schedule 2 calculation is implemented.
+
+In Great Britain the model deducts qualifying care charges once, after tax,
+National Insurance and pension deductions. It uses up to half of net pay
+first, then up to half of net profit. Regulations [10(3)(b)](https://www.legislation.gov.uk/uksi/1996/2745/regulation/10)
+and [13(3)(b)](https://www.legislation.gov.uk/uksi/1996/2745/regulation/13)
+set separate caps. The input gives one total, so using pay first is a model
+assumption. The model excludes Northern Ireland from this deduction.
+
+## How Carer's Allowance differs
+
+The Carer's Allowance earnings test and its Budget 2026 taper spread net
+pay over 52 weeks and multiply net trading profit by seven divided by the
+days in the tax year. The tax year stands in for the business assessment
+period in [DWP Decision Makers Guide chapter 15](https://assets.publishing.service.gov.uk/media/69a04ed307d7bff3604d6dc3/dmgch15.pdf)
+(paragraphs 15473, 15492–15494 and 15533). A year beginning on 6 April has
+366 days when the following February has 29 days, as in 2023–24 and
+2027–28. Other years, including 2024–25, have 365 days.
+
+The model assigns the employee pension deduction to pay and the rest of
+the deduction to profit first. This treats personal premiums as business
+deductions when both sources are present, since the inputs do not identify
+which income funded them. The total contribution controls the deduction.
+Any excess deduction against one source reduces the other. The model adds
+the two weekly amounts before dropping a fraction of a penny. For example,
+£4,000 of pay and £3,852.52 of profit in 2024–25 count as £150.80 a week.
+The weekly test uses the separate amounts before they are stored as a yearly
+total. It recalculates ordinary employee Class 1 contributions in higher
+precision. If an input or a reform replaces the calculation, the test adds
+the monthly contributions instead. It recovers annual pennies when dividing
+them equally reproduces the stored monthly amounts. Pay alone can therefore
+count for a penny a week more or less than the stored total divided by 52.
+
+An annual net amount that is entered, or that a reform works out in its own
+way, has no split between pay and profit. All of it is divided by 52, for
+everyone in the simulation. A reform works it out in its own way when it
+changes the formula, the people it applies to, what it adds up or its default
+value, or neutralises it. A reform of a rate, an allowance or the earnings
+limit keeps the split. CSP continues to use the annual amount throughout.
+
+Dividing profit by the days of the year never makes a trader's weekly
+earnings higher, so it never lowers a carer's own award before the couple
+rule. What a couple receives can fall. Where both partners care for the same
+person, one of them has the award. The model gives it to the partner with the
+larger award and, between equal awards, to one with a reported award, then the
+head, then the elder. A trader who now has an award can take the place of
+their partner, and a State Pension or another overlapping benefit then comes
+off it. The couple in the tests loses all of its £4,258.80 a year in this way.
+A real couple could choose the other partner.
 
 ## Coverage and other conditions
 

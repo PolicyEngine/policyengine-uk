@@ -1,4 +1,5 @@
 from policyengine_uk.model_api import *
+from policyengine_uk.utils.single_precision import exact_difference
 
 
 class taxable_property_income(Variable):
@@ -14,7 +15,9 @@ class taxable_property_income(Variable):
         "on other lettings in the year comes off them. They are not relievable "
         "receipts for the property allowance. property_income also holds "
         "overseas lettings, a separate business; the model takes a loss in it "
-        "as a UK one."
+        "as a UK one. "
+        "If you override this amount for anyone, enter it for everyone for that year. "
+        "Omitted entries count as zero."
     )
     definition_period = YEAR
     reference = [
@@ -40,8 +43,10 @@ class taxable_property_income(Variable):
     def formula(person, period, parameters):
         return max_(
             0,
-            person("property_income", period)
-            + person("taxable_rent_a_room_income", period)
-            - person("deductible_property_finance_costs", period)
-            - person("property_allowance_deduction", period),
+            exact_difference(
+                person("property_income", period),
+                -person("taxable_rent_a_room_income", period),
+                person("deductible_property_finance_costs", period),
+                person("property_allowance_deduction", period),
+            ),
         )

@@ -7,6 +7,11 @@ class ni_class_1_employer_threshold(Variable):
     entity = Person
     definition_period = YEAR
     label = "Annual threshold above which the employer pays Class 1 NI"
+    documentation = (
+        "The threshold at the age that age gives for the year. "
+        "ni_class_1_employer tests the age on each payday, so in the year of a "
+        "16th, 21st or 25th birthday its charge can use two thresholds."
+    )
     unit = GBP
     reference = [
         "https://www.legislation.gov.uk/ukpga/2022/9/section/1",

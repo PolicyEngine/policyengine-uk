@@ -95,7 +95,8 @@ def _span(periods) -> str:
 
 def _later_inputs_for_export(simulation, year) -> list:
     """The inputs supplied since the simulation was built that a dataset for
-    ``year`` can hold, in the tax-benefit system's order.
+    ``year`` can hold, in the tax-benefit system's order, with any of
+    ``EXPORTED_MODEL_VALUES`` stored since.
 
     ``simulation.input_variables`` names the inputs of the build only. The
     State Pension split is left to ``_split_for_export``. Warns of the inputs
@@ -106,6 +107,14 @@ def _later_inputs_for_export(simulation, year) -> list:
         simulation.input_variables, SPLIT_INPUTS
     )
     names, left_out = [], []
+    # Earlier weeks reduce the remaining entitlement even when the current
+    # year has its own entry. Check construction inputs without adding the
+    # column a second time.
+    weeks = "ni_pip_supplementary_payment_weeks"
+    if weeks in simulation.input_variables:
+        _, periods = exported_input(simulation, weeks, period)
+        if periods:
+            left_out.append(f"{weeks} ({_span(periods)})")
     for name in simulation.tax_benefit_system.variables:
         if name not in later:
             continue
@@ -117,11 +126,9 @@ def _later_inputs_for_export(simulation, year) -> list:
     if left_out:
         warnings.warn(
             f"The dataset for {year} holds only inputs set for that whole year. "
-            "It leaves out these, which were set after the simulation was built "
-            f"and which the simulation may read in {year}, so results can differ "
-            f"after a reload: {', '.join(left_out)}. Set a yearly input for "
-            f"{year} if it applies then, or use Simulation.to_input_dataframe, "
-            "which exports each input for the period it was set for.",
+            f"It leaves out these inputs which the simulation may read in {year}, "
+            f"so results can differ after a reload: {', '.join(left_out)}. "
+            "Use Simulation.to_input_dataframe to keep each input in its own period.",
             InputLeftOutWarning,
             stacklevel=3,
         )
@@ -370,7 +377,8 @@ class UKSingleYearDataset:
         supplied since for ``fiscal_year`` itself (with ``set_input``, or by
         adopting another simulation's populations). An input deleted again, one
         for a variable a reform neutralized, and a value the model stored itself
-        (``set_model_value``) add no column. Nor does an input supplied since
+        (``set_model_value``) add no column, except the new claimants it draws
+        (``EXPORTED_MODEL_VALUES``). Nor does an input supplied since
         only for an earlier year, or by month: an ``InputLeftOutWarning`` names
         each, as it can change the results after a reload.
 

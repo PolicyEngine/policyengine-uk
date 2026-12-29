@@ -1,6 +1,8 @@
 from calendar import isleap
 
 from policyengine_uk.model_api import *
+from policyengine_uk.utils.employee_ni import by_employee_schedule
+from policyengine_uk.utils.legacy_means_test_tax import TAXED_BUT_NOT_COUNTED_BENEFITS
 from policyengine_uk.utils.single_precision import exact_amount, whole_pence
 from policyengine_uk.variables.gov.dwp.esa_exempt_work_earnings import (
     esa_pay_deductions,
@@ -83,11 +85,12 @@ def partner_earnings(family, period, parameters, claimant, partner):
 def other_income_deductions(person, period, parameters):
     """Schedule 8 paragraphs 1, 4 and 5, without repeating earnings deductions."""
     # Reg 99 already deducts notional tax from profit. Schedule 8 paras
-    # 1, 22 and 76 exclude tax on income in kind and the Scottish supplement.
+    # 1, 22, 69 and 76 exclude tax on income in kind and the Scottish carers'
+    # two supplements.
     excluded = (
         "self_employment_income",
-        "scottish_carer_supplement",
         "benefits_in_kind",
+        *TAXED_BUT_NOT_COUNTED_BENEFITS,
     )
     inputs = {
         source: person.empty_array()
@@ -110,16 +113,26 @@ def other_income_deductions(person, period, parameters):
 
     # Reg 96 takes PAYE, Class 1 and half of pension contributions off
     # wages. Only the balance of those deductions belongs to other income.
-    pay_tax, pay_ni, pension = esa_pay_deductions(person, period, parameters)
     statutory = add(
         person,
         period,
-        ["statutory_sick_pay", "statutory_maternity_pay", "statutory_paternity_pay"],
+        [
+            "statutory_sick_pay",
+            "statutory_maternity_pay_received",
+            "statutory_paternity_pay_received",
+        ],
     )
-    extra_ni = max_(0, add(person, period, ["ni_class_1_employee"]) - pay_ni)
-    available_pay = max_(0, person("employment_income", period) - pay_tax - pay_ni)
-    unused_pension = max_(0, pension / 2 - available_pay)
-    return max_(0, tax - pay_tax) + min_(statutory, extra_ni + unused_pension)
+
+    def balance(directors):
+        pay_tax, pay_ni, pension = esa_pay_deductions(
+            person, period, parameters, directors
+        )
+        extra_ni = max_(0, add(person, period, ["ni_class_1_employee"]) - pay_ni)
+        available_pay = max_(0, person("employment_income", period) - pay_tax - pay_ni)
+        unused_pension = max_(0, pension / 2 - available_pay)
+        return max_(0, tax - pay_tax) + min_(statutory, extra_ni + unused_pension)
+
+    return by_employee_schedule(person, period, parameters, balance)
 
 
 def student_income(person, period, rules):
@@ -154,8 +167,8 @@ def other_income(family, period, parameters, couple):
         "miscellaneous_income_before_trading_allowance",
         "spousal_maintenance_income",
         "statutory_sick_pay",
-        "statutory_maternity_pay",
-        "statutory_paternity_pay",
+        "statutory_maternity_pay_received",
+        "statutory_paternity_pay_received",
         "incapacity_benefit",
         "iidb",
         "sda",

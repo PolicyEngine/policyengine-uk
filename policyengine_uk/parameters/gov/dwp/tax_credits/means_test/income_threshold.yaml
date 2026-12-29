@@ -4,6 +4,9 @@ values:
   2020-04-06: 6_530
   2021-04-06: 6_565
   2022-04-01: 6_770
+  # SI 2023/237 regulation 4 put £7,455 into regulation 3 of SI 2002/2008, but Step 4
+  # of regulation 7(3), where the reduction is worked out, kept £6,770 until SI 2024/247
+  # regulation 4 replaced it for 2024-25. HMRC published £7,455 for 2023-24.
   2023-04-01: 7_455
   2024-04-01: 7_955
   2025-04-01: 8_080

@@ -56,17 +56,22 @@ class income_support_net_earnings(Variable):
     )
 
     def formula(benunit, period, parameters):
-        p = parameters(period).gov.dwp.income_support.means_test
-        person = benunit.members
-        net_earnings = person_net_earnings(
-            person,
-            period,
-            p.pension_contribution_deduction_rate,
-            statutory_pay_is_earnings=False,
-            use_reported_employment_tax=True,
-            parameters=parameters,
-        )
-        # The claimant and partner (reg 23(1)); a child's or young person's
-        # earnings are not the claimant's (reg 23(2)).
-        claimant_or_partner = person("is_claimant_or_partner", period)
-        return benunit.sum(net_earnings * claimant_or_partner)
+        return benunit.sum(income_support_member_earnings(benunit, period, parameters))
+
+
+def income_support_member_earnings(benunit, period, parameters):
+    """Return each adult's net earnings before any Schedule 8 disregard."""
+    p = parameters(period).gov.dwp.income_support.means_test
+    person = benunit.members
+    net_earnings = person_net_earnings(
+        person,
+        period,
+        p.pension_contribution_deduction_rate,
+        statutory_pay_is_earnings=False,
+        use_reported_employment_tax=True,
+        parameters=parameters,
+    )
+    # The claimant and partner (reg 23(1)); a child's or young person's
+    # earnings are not the claimant's (reg 23(2)).
+    claimant_or_partner = person("is_claimant_or_partner", period)
+    return net_earnings * claimant_or_partner

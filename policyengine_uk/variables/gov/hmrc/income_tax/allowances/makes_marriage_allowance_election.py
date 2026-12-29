@@ -1,9 +1,13 @@
+import sys
+from contextlib import contextmanager
+
 from policyengine_uk.model_api import *
 from policyengine_uk.utils.compared_choices import (
     choice_being_compared,
     compare_choice,
     hold_choice,
 )
+from policyengine_uk.utils.entries_for_one_year import entered_for
 from policyengine_uk.utils.household_subset import household_subset
 from policyengine_uk.utils.income_tax import (
     CPS_RESTORED_STATUTORY_DEBIT,
@@ -13,10 +17,15 @@ from policyengine_uk.utils.income_tax import (
     cps_income_split_choice,
     statutory_marriage_allowance_value,
 )
+from policyengine_uk.utils.rank_members import rank_members
+from policyengine_uk.utils.stated_heads import stated_heads
 from policyengine_uk.utils.supplied_inputs import is_supplied_input, set_model_value
 from policyengine_uk.variables.gov.hmrc.income_tax.allowances.uses_property_allowance import (
     INDEPENDENT_OF_ROUTE,
     ROUTE_INPUTS,
+    compared_gift_aid_charge,
+    gives,
+    hold_gains_fixed,
 )
 
 # The election is weighed on income tax before the winter fuel payment charge.
@@ -49,6 +58,7 @@ INDEPENDENT_OF_ELECTION = [
     "gift_aid_grossed_up",
     "gift_aid",
     "blind_persons_allowance",
+    "blind_persons_allowance_from_claim",
     "covenanted_payments",
     "charitable_investment_gifts",
     "other_deductions",
@@ -60,11 +70,20 @@ INDEPENDENT_OF_ELECTION = [
     "CB_HITC",
     "other_tax_credits",
     "married_couples_allowance",
+    "married_couples_allowance_from_claim",
 ]
 
 
 def tax_position(
-    simulation, name, period, relinquished, held, route_inputs, *, receivable=None
+    simulation,
+    name,
+    period,
+    relinquished,
+    held,
+    route_inputs,
+    *,
+    receivable=None,
+    gaining=None,
 ):
     """Calculate tax with a given election, or with none.
 
@@ -88,6 +107,10 @@ def tax_position(
     for the counterfactual it represents. The branch reads the simulation's
     cached arrays, copying each as it first reads it, and is dropped
     afterwards so a later period starts from a fresh branch.
+
+    The tax includes any Gift Aid shortfall (``gift_aid_charge``) of the people
+    in ``gaining``: by default, the couples where the election gives a tax
+    reduction here. No other couple may elect, so theirs is never weighed.
     """
     while name in simulation.branches or name == simulation.branch_name:
         name += "_"
@@ -97,6 +120,9 @@ def tax_position(
         # private counterfactuals must compare formula tax at each allowance
         # cut. Deletion only changes the branch's private storage.
         branch.delete_arrays(COMPARED_TAX, period)
+        donors = gives(branch, period, held["gift_aid"])
+        if donors.any():
+            hold_gains_fixed(branch, period)
         election = "makes_marriage_allowance_election"
         proposed = {"marriage_allowance_relinquished": relinquished}
         if receivable is not None:
@@ -116,7 +142,15 @@ def tax_position(
         route = "uses_property_allowance"
         hold_choice(branch, route, period, held[route], route_inputs)
         population = branch.populations["person"]
-        return {variable: population(variable, period) for variable in BRANCH_OUTPUTS}
+        result = {variable: population(variable, period) for variable in BRANCH_OUTPUTS}
+        # Either spouse's change in tax can be offset by their own shortfall.
+        if gaining is None:
+            gaining = population.benunit.any(result[REDUCTION] > 0)
+        if donors.any():
+            result[COMPARED_TAX] = result[COMPARED_TAX] + compared_gift_aid_charge(
+                branch, period, donors, gaining
+            )
+        return result
     finally:
         del simulation.branches[name]
         release(branch)
@@ -220,6 +254,21 @@ def same_bits(a, b):
     )
 
 
+@contextmanager
+def room_for_nested_tax():
+    """Raise Python's recursion limit while tax is worked out inside tax.
+
+    With labour supply responses, the calculation can already be close to the
+    default of 1,000 frames when it reaches the election.
+    """
+    limit = sys.getrecursionlimit()
+    try:
+        sys.setrecursionlimit(max(limit, 1_200))
+        yield
+    finally:
+        sys.setrecursionlimit(limit)
+
+
 def release(branch):
     """Free the arrays a deleted branch holds.
 
@@ -318,7 +367,11 @@ class makes_marriage_allowance_election(Variable):
             # The other spouse's value, for each spouse.
             return person.benunit.sum(spouse * values) - spouse * values
 
-        married_couples_allowance_claimed = person.benunit.any(
+        # A claim for Married Couple's Allowance rules the transfer out, even if
+        # it gives nothing (s. 55B(2)(d)). An entered amount stands for a claim.
+        married_couples_allowance_claimed = entered_for(
+            person.benunit, "claims_married_couples_allowance", period
+        ) | person.benunit.any(
             spouse & (person("married_couples_allowance", period) > 0)
         )
         # The couple's take-up: an election is made only where the spouse who
@@ -394,20 +447,15 @@ class makes_marriage_allowance_election(Variable):
             person.get_rank(person.benunit, np.zeros(person.count), condition=spouse)
             == 0
         )
-        with household_subset(simulation, "electing_households", compare) as homes:
+        with (
+            room_for_nested_tax(),
+            household_subset(simulation, "electing_households", compare) as homes,
+        ):
             subset_held = {name: homes.take(value) for name, value in held.items()}
             route_inputs = {
                 name: homes.take(value) for name, value in route_inputs.items()
             }
             amount = homes.take(transferable)
-            without = tax_position(
-                homes.simulation,
-                "marriage_allowance_without_election",
-                period,
-                np.zeros_like(amount),
-                subset_held,
-                route_inputs,
-            )
 
             def with_elector(name, elector):
                 # The elector gives up the transferable amount, and their
@@ -426,6 +474,16 @@ class makes_marriage_allowance_election(Variable):
             first_elects = with_elector("marriage_allowance_first_elects", first)
             second_elects = with_elector(
                 "marriage_allowance_second_elects", spouse & ~first
+            )
+            reduced = (first_elects[REDUCTION] > 0) | (second_elects[REDUCTION] > 0)
+            without = tax_position(
+                homes.simulation,
+                "marriage_allowance_without_election",
+                period,
+                np.zeros_like(amount),
+                subset_held,
+                route_inputs,
+                gaining=homes.simulation.populations["person"].benunit.any(reduced),
             )
         # Each spouse's position in the branch in which they elect, and in the
         # branch in which their partner does. One pair of branches gives both
@@ -458,6 +516,7 @@ class makes_marriage_allowance_election(Variable):
         # law they are the Step 6 saving after the recipient's allocation and
         # the tax cost of the transferor's reduced personal allowance. A charge
         # or relief a reform gives either spouse for the election counts too.
+        # Both positions include any Gift Aid shortfall.
         # Only the changes and eligibility flags are zero outside the
         # comparison. The parent keeps its own tax and allowances.
         partner_saving = partner(
@@ -493,11 +552,17 @@ class makes_marriage_allowance_election(Variable):
         saving_if_allowed = where(allowed & (saving > 0), saving, 0)
         other_saving = partner(saving_if_allowed)
         # On a tie the spouse with the lower adjusted net income elects, then
-        # the elder, then the first listed.
+        # the elder, then the head of the family.
         income = person("adjusted_net_income", period)
         other_income = partner(income)
         elder = (
-            person.get_rank(person.benunit, -person("age", period), condition=spouse)
+            rank_members(
+                person,
+                period,
+                spouse,
+                -person("age", period),
+                *stated_heads(person, period),
+            )
             == 0
         )
         first_on_tie = (income < other_income) | ((income == other_income) & elder)

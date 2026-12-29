@@ -345,7 +345,7 @@
         members: ["student", "child"]
         country: ENGLAND
   output:
-    WTC_childcare_element: [4_200]
+    WTC_childcare_element: [4_222.40]
     childcare_grant_eligible: [false, false]
     childcare_grant: [0, 0]
 

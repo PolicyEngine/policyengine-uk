@@ -2,6 +2,7 @@ import numpy as np
 
 from policyengine_uk.model_api import *
 from policyengine_uk.utils.dates import birth_day
+from policyengine_uk.variables.gov.dwp._tax_credit_rates import element_for_year
 
 
 def _calendar_days(date_numbers):
@@ -108,7 +109,8 @@ class CTC_family_element(Variable):
         "Annual eligibility, claim and responsibility assessments are held "
         "constant while each child exists. This is not a rounded historical "
         "daily monetary award or a certification of the historical taper. "
-        "Model years 2015 onward retain their existing annual-status calculation."
+        "Model years 2015 onward use the family's status for the year and the "
+        "daily rate rounded up to the penny."
     )
     definition_period = YEAR
     reference = [
@@ -129,7 +131,7 @@ class CTC_family_element(Variable):
             return _historical_family_rate(benunit, period, parameters)
         p = parameters(period).gov.dwp.tax_credits.child_tax_credit
         if not p.eligibility.family_element_birth_date_condition_applies:
-            return p.elements.family_element
+            return element_for_year(p.elements.family_element, period)
 
         person = benunit.members
         qualifying_child = person(
@@ -138,4 +140,6 @@ class CTC_family_element(Variable):
         born_before = (
             birth_day(person, period) < p.eligibility.family_element_born_before
         )
-        return p.elements.family_element * benunit.any(qualifying_child & born_before)
+        return element_for_year(p.elements.family_element, period) * benunit.any(
+            qualifying_child & born_before
+        )

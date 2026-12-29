@@ -63,15 +63,15 @@ def test_the_household_of_issue_3271():
 
 
 def test_sick_pay_reduces_child_tax_credit():
-    # 2024-25: £545 + £3,455 = £4,000 for a child born before 6 April 2017.
+    # 2024-25: £547.50 + £3,456.55 = £4,004.05 for a child born before 6 April 2017.
     # The threshold is £19,995 and the rate 41%. £20,000 of pay takes off
     # £2.05; with £1,000 of sick pay, 41% of £1,005 = £412.05.
     pay = {"employment_income": 20_000, "hours_worked": 0}
     plain = simulate(pay, would_claim_CTC=True)
     sick = simulate({**pay, "statutory_sick_pay": 1_000}, would_claim_CTC=True)
     name = "child_tax_credit"
-    assert plain.calculate(name, 2024)[0] == pytest.approx(3_997.95, abs=0.01)
-    assert sick.calculate(name, 2024)[0] == pytest.approx(3_587.95, abs=0.01)
+    assert plain.calculate(name, 2024)[0] == pytest.approx(4_002.00, abs=0.01)
+    assert sick.calculate(name, 2024)[0] == pytest.approx(3_592.00, abs=0.01)
 
 
 @pytest.mark.parametrize(

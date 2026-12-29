@@ -700,26 +700,26 @@
     # reached pensionable age, so pays no primary Class 1 contributions
     # (SSCBA 1992 s.6(3)), and 10_000 is under the £11,000 personal
     # allowance, so his earnings count in full.
-    # Working tax credit: the basic and couple elements, 1_960 + 2_010 =
-    # 3_970 (WTC (Entitlement and Maximum Rate) Regs 2002 Sch 2), which counts
+    # Working tax credit: the basic and couple elements, 1_960.05 +
+    # 2_011.15 = 3_971.20 (WTC (Entitlement and Maximum Rate) Regs 2002 Sch 2), which counts
     # as Pension Credit income (SPCA 2002 s.15(1)(b)).
     # B(e): with the award HMRC pays working tax credit without its income
-    # test (TCA 2002 s.7(2)), so working tax credit comes to 3_970, and
-    # 10_000 + 3_970 - 1_040 = 12_930, over 12_352.60: nil. DWP counts no
+    # test (TCA 2002 s.7(2)), so working tax credit comes to 3_971.20, and
+    # 10_000 + 3_971.20 - 1_040 = 12_931.20, over 12_352.60: nil. DWP counts no
     # working tax credit in the savings credit's qualifying income (SPC Regs
     # 2002 reg 9(a); savings_credit_income): 10_000 - 1_040 = 8_960, 172.31 a
     # week, under the £212.97 couple threshold: nil.
-    # B(0): the couple would get no Pension Credit on 3_970 either, so it has
+    # B(0): the couple would get no Pension Credit on 3_971.20 either, so it has
     # no passport, and HMRC applies the income test: 41% of income over £6,420
-    # comes off, 3_970 - 0.41 x (10_000 - 6_420) = 2_502.20. Then 10_000 +
-    # 2_502.20 - 520 = 11_982.20, so 12_352.60 - 11_982.20 = 370.40. B(0)
+    # comes off, 3_971.20 - 0.41 x (10_000 - 6_420) = 2_503.40. Then 10_000 +
+    # 2_503.40 - 520 = 11_983.40, so 12_352.60 - 11_983.40 = 369.20. B(0)
     # exceeds nil, so the younger member fails para 6(1)(d), and the couple
     # gets B(0).
     esa_income_eligible: false
     esa_income: 0
     claimant_or_partner_esa_income: 0
-    working_tax_credit: 2_502.20
-    pension_credit: 370.40
+    working_tax_credit: 2_503.40
+    pension_credit: 369.20
 
 - name: Case 20, in 2018 a couple aged 66 and 58 to whom DWP would pay no Pension Credit on their income keep support-group ESA and both benefit cap exceptions.
   period: 2018

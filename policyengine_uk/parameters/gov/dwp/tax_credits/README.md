@@ -17,3 +17,10 @@ awards and applies the shared minimum-payment rule. Housing Benefit and Council
 Tax Reduction read this combined award as income. Gating each element prevents
 an ineligible family's child element from reducing those benefits through tax
 credit income that the family does not receive.
+
+The element parameters hold the annual rates in the regulations. The element
+variables hold the maximum for the tax year under [regulations 7 and 8 of the Tax
+Credits (Income Thresholds and Determination of Rates) Regulations
+2002](https://www.legislation.gov.uk/uksi/2002/2008/regulation/7): the annual rate
+divided by 365 or 366 days, rounded up to the penny and multiplied by the days.
+In 2024-25 the £3,455 child element is £9.47 a day, or £3,456.55.

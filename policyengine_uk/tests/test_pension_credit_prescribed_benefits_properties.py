@@ -44,23 +44,22 @@ Invariants:
    Insurance (the model taxes IB), less any Carer's Allowance or Carer Support
    Payment the benefit displaces: SDA, IB and MA overlap with them (Social
    Security (Overlapping Benefits) Regulations 1979; carers_allowance_overlapping_benefits).
-   The income tax is the liability before the winter fuel payment charge
-   (ITEPA 2003 s. 681I), which Pension Credit income deducts: the charge
-   recovers a winter payment rather than taxing the income assessed. Here and
-   in invariant 3, "income tax" means that liability.
+   Income tax here means the deduction on counted income. It excludes
+   the winter fuel payment charge and tax on the Scottish Carer Supplement.
 3. Savings Credit income never exceeds Pension Credit income. Adding an amount
    of a reg 9 source (working tax credit, IB, SDA, MA, contribution-based JSA
-   or contributory ESA) changes Savings Credit income only through income tax
+   or contributory ESA) changes Savings Credit income only through deductible tax
    and National Insurance and through any Carer's Allowance or Carer Support
    Payment it displaces (as in invariant 2), and never raises Savings Credit.
    Draws for this invariant are aged 77 or over, old enough to have reached
    State Pension age, on the model's timetable by date of birth, before the
    April 2016 Savings Credit cutoff.
 4. Boundary: on the private-pension step where Guarantee Credit ends,
-   household net income, excluding the TV licence fee and Winter Heating
-   Payment, does not fall. The free TV licence for over-75s on Pension Credit
-   and Scotland's Winter Heating Payment, which goes to anyone on it (SSI
-   2023/16 reg 4), are genuine statutory cliffs, so they are excluded, as in
+   household net income, excluding the TV licence fee, Winter Heating Payment
+   and Cold Weather Payment, does not fall. The free TV licence for over-75s
+   on Pension Credit, Scotland's Winter Heating Payment, which goes to anyone
+   on it (SSI 2023/16 reg 4), and Cold Weather Payment elsewhere (SI 1988/1724
+   reg 1A) are genuine statutory cliffs, so they are excluded, as in
    test_housing_benefit_savings_credit_only_properties.py.
    This includes families whose Carer Support Payment an overlapping benefit
    cuts: Pension Credit (SPC Regs reg 15(4)(g)), Housing Benefit and Council
@@ -77,9 +76,8 @@ YEAR = 2026
 PENSIONS = np.arange(0, 25_001, 500)
 AMOUNTS = np.arange(0, 15_001, 1_250)
 PRESCRIBED_BENEFITS = ("iidb", "sda", "incapacity_benefit", "maternity_allowance")
-# The income tax Pension Credit income deducts: the liability before the
-# winter fuel payment charge.
-INCOME_TAX = "income_tax_before_winter_fuel_payment_charge"
+# Tax on the disregarded supplement can disappear with the carer's award.
+INCOME_TAX = "legacy_means_test_deducted_income_tax"
 # Reg 9 sources and the input each is set through: the tax base reads
 # reported contribution-based JSA and contributory ESA.
 REG_9_INPUTS = {
@@ -377,15 +375,19 @@ def test_net_income_does_not_fall_where_guarantee_credit_ends(families):
             "guarantee_credit",
             "household_net_income",
             "tv_licence",
+            "cold_weather_payment",
             "winter_heating_payment",
             "housing_benefit",
             "council_tax_benefit",
         ],
     )
-    step = np.diff(
-        g["household_net_income"] + g["tv_licence"] - g["winter_heating_payment"],
-        axis=1,
+    net = (
+        g["household_net_income"]
+        + g["tv_licence"]
+        - g["winter_heating_payment"]
+        - g["cold_weather_payment"]
     )
+    step = np.diff(net, axis=1)
     gc = g["guarantee_credit"]
     ends = (gc[:, :-1] > 0) & (gc[:, 1:] <= 0)
     for i, fam in enumerate(families):
