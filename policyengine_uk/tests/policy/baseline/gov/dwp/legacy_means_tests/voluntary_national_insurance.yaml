@@ -1,0 +1,594 @@
+# Voluntary National Insurance does not reduce income in the legacy means tests.
+# - Pension Credit: SPC Regs 2002 reg 17(10)(b) disregards "any amount deducted
+#   by way of National Insurance Contributions" from income taken into account.
+#   Class 3 is paid by choice (SSCBA 1992 s. 13) and deducted from nothing. For
+#   traders, reg 17(11) applies Computation of Earnings Regs 1996 reg 14(2)
+#   instead: Class 4, and before 6 April 2024 Class 2 under s. 11(2) or (8) but not under s. 11(6),
+#   which is the one paid by choice.
+# - Housing Benefit: SI 2006/214 reg 36 deducts primary Class 1 from pay, and
+#   reg 33(12) disregards tax alone. SI 2006/213 reg 36 and Sch 5 para 1 match.
+# - Income Support: SI 1987/1967 reg 36(3) and Sch 9 para 1 match them.
+# - Council Tax Reduction: SI 2012/2886 Sch para 52(3) deducts Class 1 from pay.
+#
+# 907.40 is 52 weeks of Class 3 at 17.45, the rate for both 2023-24 and 2024-25.
+# Paid in either of the next two years, a contribution costs what it did in its
+# own year (SSCBA 1992 s. 13(4) and (6)).
+# https://www.legislation.gov.uk/uksi/2002/1792/regulation/17
+# https://www.legislation.gov.uk/uksi/1996/2745/regulation/14/2023-04-06
+# https://www.legislation.gov.uk/ukpga/1992/4/section/11/2023-04-06
+# https://www.legislation.gov.uk/ukpga/1992/4/section/13
+# https://www.legislation.gov.uk/uksi/2006/214/regulation/36
+# https://www.legislation.gov.uk/uksi/1987/1967/regulation/36
+
+- name: Pension Credit counts the whole pension of someone paying Class 3
+  period: 2025
+  absolute_error_margin: 0.01
+  input:
+    people:
+      pensioner:
+        age: 67
+        state_pension: 7_800
+        private_pension_income: 2_080
+        ni_class_3: 907.40
+    benunits:
+      benunit:
+        members: [pensioner]
+    households:
+      household:
+        members: [pensioner]
+        tenure_type: OWNED_OUTRIGHT
+        savings: 0
+  output:
+    national_insurance: 907.40
+    # 7,800 + 2,080. No tax is due below 12,570.
+    pension_credit_income: 9_880
+    # 227.10 x 52 = 11,809.20, less 9,880.
+    guarantee_credit: 1_929.20
+
+- name: Pension Credit takes a partner's Class 1 off income but not their Class 3
+  # Income only. SI 2019/37 art 4 protects entitlement to Pension Credit
+  # or qualifying Housing Benefit on 14 May 2019 while entitlement to at
+  # least one continues as part of the same mixed-age couple.
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    people:
+      claimant:
+        age: 75
+        state_pension: 5_200
+        would_claim_marriage_allowance: false
+      partner:
+        age: 62
+        employment_income: 13_000
+        ni_class_3: 907.40
+        would_claim_marriage_allowance: false
+    benunits:
+      benunit:
+        members: [claimant, partner]
+    households:
+      household:
+        members: [claimant, partner]
+        savings: 0
+  output:
+    # Class 1: (13,000 - 52 x 241.73) x 8% = 34.40. Class 3: 907.40.
+    national_insurance: [0, 941.80]
+    # 5,200 + 13,000, less tax of (13,000 - 12,570) x 20% = 86, Class 1 of
+    # 34.40 and the couple's earnings disregard of 10 x 52 = 520.
+    pension_credit_income: 17_559.60
+
+- name: Pension Credit takes nothing off for Class 2 paid by choice
+  # A profit of 5,000 is below 2023-24's small profits threshold of 6,725, so
+  # the trader need pay no Class 2 but may pay 3.45 x 52 = 179.40.
+  period: 2023
+  absolute_error_margin: 0.01
+  input:
+    people:
+      claimant:
+        age: 75
+        state_pension: 5_200
+      trader:
+        age: 62
+        self_employment_income: 5_000
+        ni_class_2: 179.40
+    benunits:
+      benunit:
+        members: [claimant, trader]
+    households:
+      household:
+        members: [claimant, trader]
+        savings: 0
+  output:
+    pension_credit_self_employment_deductions: [0, 0]
+    # 5,200 + 5,000 - 520.
+    pension_credit_income: 9_680
+
+- name: Entering no National Insurance beside Class 3 does not raise Pension Credit income
+  period: 2025
+  absolute_error_margin: 0.01
+  input:
+    people:
+      pensioner:
+        age: 67
+        state_pension: 7_800
+        national_insurance: 0
+        ni_class_3: 907.40
+    benunits:
+      benunit:
+        members: [pensioner]
+    households:
+      household:
+        members: [pensioner]
+        savings: 0
+  output:
+    pension_credit_income: 7_800
+
+- name: Pension-age Housing Benefit takes no Class 3 off income
+  period: 2025
+  absolute_error_margin: 0.01
+  input:
+    people:
+      pensioner:
+        age: 67
+        state_pension: 11_000
+        private_pension_income: 6_000
+        ni_class_3: 907.40
+    benunits:
+      benunit:
+        members: [pensioner]
+    households:
+      household:
+        members: [pensioner]
+        rent: 7_800
+        tenure_type: RENT_FROM_COUNCIL
+        savings: 0
+  output:
+    pension_credit: 0
+    # 17,000, less tax of (17,000 - 12,570) x 20% = 886.
+    housing_benefit_applicable_income: 16_114
+    # Pension age reached after 1 April 2021: 227.10 x 52 = 11,809.20.
+    housing_benefit_applicable_amount: 11_809.20
+    # 7,800 - 65% x (16,114 - 11,809.20).
+    housing_benefit: 5_001.88
+
+- name: Income Support takes no Class 3 off income
+  period: 2025
+  absolute_error_margin: 0.01
+  input:
+    people:
+      parent:
+        age: 30
+        is_parent: true
+        is_claimant_or_partner: true
+        income_support_reported: 1_000
+        hours_worked: 208
+        employment_income: 3_000
+        social_security_income: 0
+        ni_class_3: 907.40
+      child:
+        age: 3
+        is_claimant_or_partner: false
+    benunits:
+      benunit:
+        members: [parent, child]
+        would_claim_IS: true
+        would_claim_uc: false
+        income_support_assessable_capital: 0
+    households:
+      household:
+        members: [parent, child]
+  output:
+    # 3,000 of pay less the lone parent's 20 x 52 = 1,040 disregard.
+    income_support_applicable_income: 1_960
+    # 92.05 x 52 = 4,786.60, less 1,960.
+    income_support_entitlement: 2_826.60
+
+- name: The general Council Tax Reduction deduction takes off no Class 3
+  # The deduction alone. No award here depends on it: the model uses the
+  # reported reduction in North West England and Northern Ireland, and works
+  # out the Welsh one from other variables, which already left Class 3 out.
+  # Tax of (20,000 - 12,570) x 20% = 1,486 and Class 1 of
+  # 8% x (20,000 - 52 x 241.73) = 594.40.
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    age: [40, 40, 40]
+    employment_income: [20_000, 20_000, 20_000]
+    ni_class_3: [907.40, 907.40, 907.40]
+    would_claim_uc: [false, false, false]
+    region: [NORTH_WEST, WALES, NORTHERN_IRELAND]
+  output:
+    council_tax_reduction_tax_deduction: [2_080.40, 2_080.40, 2_080.40]
+
+- name: Merton's 2024-25 reduction takes no Class 3 off income
+  # Before 2025-26 the model works out an award in Merton without Universal
+  # Credit from the general deduction. Pay of 8,000 bears no tax or Class 1. The
+  # applicable amount is 90.50 x 52 = 4,706: 1,800 - 20% x (8,000 - 4,706) =
+  # 1,141.20. With the 907.40 off income it would be 1,322.68.
+  period: 2024
+  absolute_error_margin: 0.01
+  input:
+    people:
+      worker:
+        age: 40
+        employment_income: 8_000
+        ni_class_3: 907.40
+    benunits:
+      benunit:
+        members: [worker]
+        would_claim_uc: false
+        claims_all_entitled_benefits: true
+    households:
+      household:
+        members: [worker]
+        country: ENGLAND
+        local_authority: MERTON
+        council_tax: 1_800
+        savings: 0
+  output:
+    council_tax_reduction_tax_deduction: 0
+    simulated_council_tax_reduction_benunit: 1_141.20
+
+- name: Entering no National Insurance beside Class 3 adds nothing to income in Oxford
+  # Tax of (20,000 - 12,570) x 20% = 1,486 comes off. The contributions entered
+  # are nil, so Class 3 has nothing to come out of.
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    people:
+      worker:
+        age: 40
+        employment_income: 20_000
+        national_insurance: 0
+        ni_class_3: 907.40
+    benunits:
+      benunit:
+        members: [worker]
+        would_claim_uc: false
+    households:
+      household:
+        members: [worker]
+        country: ENGLAND
+        local_authority: OXFORD
+        savings: 0
+  output:
+    council_tax_reduction_tax_deduction: 1_486
+
+- name: Counting Class 3 as income can raise Savings Credit
+  # Aged 80, so State Pension age came before April 2016. Income is 11,600 +
+  # 1,200 = 12,800, over the guarantee of 227.10 x 52 = 11,809.20. Savings Credit
+  # does not count the maintenance as qualifying income: 60% x (11,600 - 198.27 x
+  # 52) = 773.98, less 40% x (12,800 - 11,809.20) = 396.32. With the 907.40 off
+  # both incomes it would be 229.54 - 33.36 = 196.18.
+  period: 2025
+  absolute_error_margin: 0.01
+  input:
+    people:
+      pensioner:
+        age: 80
+        state_pension: 11_600
+        spousal_maintenance_income: 1_200
+        ni_class_3: 907.40
+    benunits:
+      benunit:
+        members: [pensioner]
+        would_claim_pc: true
+        claims_all_entitled_benefits: true
+    households:
+      household:
+        members: [pensioner]
+        savings: 0
+  output:
+    pension_credit_income: 12_800
+    guarantee_credit: 0
+    savings_credit: 377.66
+
+- name: Counting Class 3 as income can end Savings Credit and raise Housing Benefit
+  # Aged 80. Income for Pension Credit is 7,000 + 7,320 less the 5 x 52 = 260
+  # earnings disregard = 14,060. The most Savings Credit is 60% x (11,809.20 -
+  # 198.27 x 52) = 899.50, less 40% x (14,060 - 11,809.20) = 900.32, which leaves
+  # nothing. With the 174.50 off income it would be 899.50 - 830.52 = 68.98, and
+  # the council would start from the Pension Service's income: 13,885.50 + 68.98
+  # = 13,954.48. Without Savings Credit it works out income itself and takes off
+  # the tax payable, 20% x (14,320 - 12,570) = 350: 14,320 - 350 - 260 = 13,710.
+  # Housing Benefit is 7,800 - 65% x (13,710 - 244.40 x 52) = 7,149.22. It would
+  # be 6,990.31 with Savings Credit.
+  period: 2025
+  absolute_error_margin: 0.01
+  input:
+    people:
+      trader:
+        age: 80
+        state_pension: 7_000
+        self_employment_income: 7_320
+        ni_class_3: 174.50
+    benunits:
+      benunit:
+        members: [trader]
+        would_claim_pc: true
+        would_claim_uc: false
+        claims_all_entitled_benefits: true
+    households:
+      household:
+        members: [trader]
+        country: WALES
+        region: WALES
+        tenure_type: RENT_FROM_COUNCIL
+        rent: 7_800
+        savings: 0
+  output:
+    pension_credit_income: 14_060
+    savings_credit: 0
+    housing_benefit_applicable_income: 13_710
+    housing_benefit: 7_149.22
+
+- name: Losing Guarantee Credit ends an English pensioner's full Council Tax Reduction
+  # Aged 67. Savings of 20,000 count as (20,000 - 10,000) / 500 = 20 a week, so
+  # income is 11,000 + 1,040 = 12,040, over the guarantee of 11,809.20. With the
+  # 907.40 off, Guarantee Credit would be 676.60 and the reduction the whole
+  # 2,000. Without it, savings over 16,000 rule the reduction out.
+  period: 2025
+  absolute_error_margin: 0.01
+  input:
+    people:
+      pensioner:
+        age: 67
+        state_pension: 11_000
+        ni_class_3: 907.40
+    benunits:
+      benunit:
+        members: [pensioner]
+        would_claim_pc: true
+        would_claim_uc: false
+        claims_all_entitled_benefits: true
+    households:
+      household:
+        members: [pensioner]
+        country: ENGLAND
+        region: NORTH_WEST
+        council_tax: 2_000
+        savings: 20_000
+  output:
+    guarantee_credit: 0
+    simulated_council_tax_reduction_benunit: 0
+
+- name: Supplied NI caps each deduction and negative Class 3 counts as zero
+  # Untaxed pension of £8,000. The first four totals leave nothing.
+  # Of £150, subtract only positive Class 3 and at most £150.
+  period: 2025
+  input:
+    age: [40, 40, 40, 40, 40, 40, 40, 40]
+    private_pension_income: [8000, 8000, 8000, 8000, 8000, 8000, 8000, 8000]
+    national_insurance: [0, 0, 0, 0, 150, 150, 150, 150]
+    ni_class_3: [-100, 0, 100, 200, -100, 0, 100, 200]
+    would_claim_uc: [false, false, false, false, false, false, false, false]
+    region: [NORTH_WEST, NORTH_WEST, NORTH_WEST, NORTH_WEST, NORTH_WEST, NORTH_WEST, NORTH_WEST, NORTH_WEST]
+  output:
+    pension_credit_income: [8000, 8000, 8000, 8000, 7850, 7850, 7950, 8000]
+    housing_benefit_applicable_income: [8000, 8000, 8000, 8000, 7850, 7850, 7950, 8000]
+    income_support_applicable_income: [8000, 8000, 8000, 8000, 7850, 7850, 7950, 8000]
+    council_tax_reduction_tax_deduction: [0, 0, 0, 0, 150, 150, 50, 0]
+
+- name: Welsh pensioner leaving Savings Credit with 16001 reported only by the family
+  # £14,100 less £306 tax plus £52 per £500 or part above £10,000.
+  # At £16,000 HB is £7,800 less 65% of (£14,418 - £244.40 x 52).
+  period: 2025
+  absolute_error_margin: 0.01
+  input:
+    age: 80
+    state_pension: 14100
+    ni_class_3: 907.40
+    benunit_reported_capital: 16001
+    would_claim_pc: true
+    would_claim_uc: false
+    claims_all_entitled_benefits: true
+    region: WALES
+    country: WALES
+    tenure_type: RENT_FROM_COUNCIL
+    rent: 7800
+    council_tax: 2000
+    tv_licence_required: true
+    would_evade_tv_licence_fee: false
+    would_receive_warm_home_discount: true
+  output:
+    pension_credit_income: 14470
+    savings_credit: 0
+    housing_benefit_assessable_capital: 16001
+    council_tax_reduction_assessable_capital: 16001
+    housing_benefit: 0
+    simulated_council_tax_reduction_benunit: 0
+    tv_licence: 174.50
+    warm_home_discount: 0
+
+- name: Welsh pensioner leaving Savings Credit with 16000 reported only by the family
+  # £14,100 less £306 tax plus £52 per £500 or part above £10,000.
+  # At £16,000 HB is £7,800 less 65% of (£14,418 - £244.40 x 52).
+  period: 2025
+  absolute_error_margin: 0.01
+  input:
+    age: 80
+    state_pension: 14100
+    ni_class_3: 907.40
+    benunit_reported_capital: 16000
+    would_claim_pc: true
+    would_claim_uc: false
+    claims_all_entitled_benefits: true
+    region: WALES
+    country: WALES
+    tenure_type: RENT_FROM_COUNCIL
+    rent: 7800
+    council_tax: 2000
+    tv_licence_required: true
+    would_evade_tv_licence_fee: false
+    would_receive_warm_home_discount: true
+  output:
+    pension_credit_income: 14418
+    savings_credit: 0
+    housing_benefit_assessable_capital: 16000
+    council_tax_reduction_assessable_capital: 16000
+    housing_benefit: 6689.02
+
+- name: Welsh pensioner leaving Savings Credit with 16001 also in household savings
+  # £14,100 less £306 tax plus £52 per £500 or part above £10,000.
+  # At £16,000 HB is £7,800 less 65% of (£14,418 - £244.40 x 52).
+  period: 2025
+  absolute_error_margin: 0.01
+  input:
+    age: 80
+    state_pension: 14100
+    ni_class_3: 907.40
+    benunit_reported_capital: 16001
+    savings: 16001
+    would_claim_pc: true
+    would_claim_uc: false
+    claims_all_entitled_benefits: true
+    region: WALES
+    country: WALES
+    tenure_type: RENT_FROM_COUNCIL
+    rent: 7800
+    council_tax: 2000
+    tv_licence_required: true
+    would_evade_tv_licence_fee: false
+    would_receive_warm_home_discount: true
+  output:
+    pension_credit_income: 14470
+    savings_credit: 0
+    housing_benefit_assessable_capital: 16001
+    council_tax_reduction_assessable_capital: 16001
+    housing_benefit: 0
+    simulated_council_tax_reduction_benunit: 0
+    tv_licence: 174.50
+    warm_home_discount: 0
+
+- name: A pensioner's capital does not belong half to an adult child when Savings Credit ends
+  period: 2025
+  input:
+    people:
+      tenant: {age: 80, state_pension: 14100, ni_class_3: 907.40, is_household_head: true}
+      child: {age: 32, is_household_head: false}
+    benunits:
+      older: {members: [tenant], benunit_reported_capital: 16001, would_claim_pc: true, would_claim_uc: false, claims_all_entitled_benefits: true}
+      younger: {members: [child], benunit_reported_capital: 0, would_claim_uc: false}
+    households:
+      home: {members: [tenant, child], country: WALES, region: WALES, savings: 16001, tenure_type: RENT_FROM_COUNCIL, rent: 7800}
+  output:
+    benunits:
+      older:
+        savings_credit: 0
+        housing_benefit_assessable_capital: 16001
+        housing_benefit: 0
+
+- name: A parent's loss of Pension Credit removes the tenant's UC non-dependant exemption
+  # SI 2013/376 Sch 4 paras 14 and 16. £400.14 x 12 + rent - £93.02 x 12.
+  period: 2025
+  absolute_error_margin: 0.01
+  input:
+    people:
+      tenant: {age: 32, is_household_head: true}
+      parent: {age: 68, state_pension: 12000, ni_class_3: 907.40, is_household_head: false}
+    benunits:
+      younger: {members: [tenant], would_claim_uc: true, claims_all_entitled_benefits: true}
+      older: {members: [parent], would_claim_pc: true, would_claim_uc: false}
+    households:
+      home: {members: [tenant, parent], country: ENGLAND, region: NORTH_WEST, tenure_type: RENT_FROM_COUNCIL, rent: 7800}
+  output:
+    benunits:
+      older:
+        guarantee_credit: 0
+      younger:
+        uc_non_dep_deductions: 1116.24
+        universal_credit: 11485.44
+
+- name: A Scottish pensioner above the guarantee loses the qualifying award for Winter Heating Payment
+  period: 2025
+  input:
+    age: 68
+    state_pension: 12000
+    ni_class_3: 907.40
+    would_claim_pc: true
+    would_claim_uc: false
+    country: SCOTLAND
+    region: SCOTLAND
+  output:
+    guarantee_credit: 0
+    winter_heating_payment: 0
+
+- name: The independent assessments still value property and deduct its secured debt
+  # £15,000 financial report plus 90% of £2,000 less £800 secured on it.
+  # The £15,000 cash is already in the report.
+  period: 2025
+  absolute_error_margin: 0.01
+  input:
+    age: 80
+    state_pension: 14100
+    ni_class_3: 907.40
+    benunit_reported_capital: 15000
+    savings: 15000
+    other_residential_property_value: 2000
+    other_residential_property_secured_debt: 800
+    would_claim_pc: true
+    would_claim_uc: false
+    region: WALES
+    country: WALES
+  output:
+    savings_credit: 0
+    housing_benefit_assessable_capital: 16000
+    council_tax_reduction_assessable_capital: 16000
+
+- name: Class 3 on either side of supplied NI leaves only the balance deductible
+  # Deduct at most £150 from £8,000, excluding voluntary contributions first.
+  period: 2025
+  absolute_error_margin: 0.01
+  input:
+    age: [40, 40, 40]
+    private_pension_income: [8000, 8000, 8000]
+    national_insurance: [150, 150, 150]
+    ni_class_3: [149.99, 150, 150.01]
+    would_claim_uc: [false, false, false]
+  output:
+    housing_benefit_applicable_income: [7999.99, 8000, 8000]
+    income_support_applicable_income: [7999.99, 8000, 8000]
+
+- name: A shared home with only a family savings report after Savings Credit ends
+  # £11,500 plus £1,040 tariff income. The parent's £20,000 exceeds £16,000.
+  period: 2023
+  absolute_error_margin: 0.01
+  input:
+    people:
+      tenant: {age: 82, state_pension: 11500, ni_class_3: 907.40, is_household_head: true}
+      child: {age: 45, is_household_head: false}
+    benunits:
+      older: {members: [tenant], benunit_reported_capital: 20000, would_claim_pc: true, would_claim_uc: false, claims_all_entitled_benefits: true}
+      younger: {members: [child], benunit_reported_capital: 0, would_claim_uc: true}
+    households:
+      home: {members: [tenant, child], country: ENGLAND, region: NORTH_WEST, tenure_type: RENT_FROM_COUNCIL, rent: 12000, council_tax: 2000}
+  output:
+    benunits:
+      older:
+        pension_credit: 0
+        housing_benefit_applicable_income: 12540
+        housing_benefit_assessable_capital: 20000
+        council_tax_reduction_assessable_capital: 20000
+        housing_benefit: 0
+        simulated_council_tax_reduction_benunit: 0
+
+- name: Welsh independent assessments after Savings Credit ends include the capital limit
+  # £14,100 less £306 tax plus 12 x £52 at or below the limit.
+  # Rent less 65% and bill less 20% of (£14,418 - £244.40 x 52).
+  period: 2025
+  absolute_error_margin: 0.01
+  input:
+    age: [80, 80, 80]
+    state_pension: [14100, 14100, 14100]
+    ni_class_3: [907.40, 907.40, 907.40]
+    benunit_reported_capital: [15999.99, 16000, 16000.01]
+    would_claim_pc: [true, true, true]
+    would_claim_uc: [false, false, false]
+    claims_all_entitled_benefits: [true, true, true]
+    country: [WALES, WALES, WALES]
+    region: [WALES, WALES, WALES]
+    tenure_type: [RENT_FROM_COUNCIL, RENT_FROM_COUNCIL, RENT_FROM_COUNCIL]
+    rent: [7800, 7800, 7800]
+    council_tax: [2000, 2000, 2000]
+  output:
+    housing_benefit: [6689.02, 6689.02, 0]
+    simulated_council_tax_reduction_benunit: [1658.16, 1658.16, 0]

@@ -1,4 +1,5 @@
 from policyengine_uk.model_api import *
+from policyengine_uk.utils.benefit_cap import uc_grace_period_share
 from policyengine_uk.variables.gov.dwp.universal_credit.deductions._reduction_allocation import (
     allocate_uc_reductions,
 )
@@ -11,7 +12,9 @@ class uc_benefit_cap_reduction_after_floor(Variable):
         "Universal Credit award. Under current law this is "
         "uc_benefit_cap_reduction (the regulation 81 amount), bounded by the "
         "award: a cap reduction larger than the award takes the award to "
-        "zero and no further. Where a protected minimum floor binds, "
+        "zero and no further. The cap takes nothing in the months a grace "
+        "period covers (uc_benefit_cap_grace_period_months). "
+        "Where a protected minimum floor binds, "
         "deductions are met first, up to the floor allowance, and this takes "
         "whatever allowance is left. benefit_cap_reduction reports this "
         "amount, the reduction DWP's benefit cap statistics record. "
@@ -39,5 +42,6 @@ class uc_benefit_cap_reduction_after_floor(Variable):
             * benunit("uc_award_carries_deductions", period),
             benunit("uc_maximum_reduction", period),
             p.minimum_payable * MONTHS_IN_YEAR,
+            uc_grace_period_share(benunit, period, parameters),
         )
         return cap_reduction

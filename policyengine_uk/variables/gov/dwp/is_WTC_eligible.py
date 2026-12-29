@@ -1,4 +1,5 @@
 from policyengine_uk.model_api import *
+from policyengine_uk.utils.working_hours import reaches_joint_hours
 
 
 class is_WTC_eligible(Variable):
@@ -60,7 +61,7 @@ class is_WTC_eligible(Variable):
         claimant = person("is_claimant_or_partner", period)
         age = person("age", period)
         hours = person("weekly_hours", period)
-        disabled = person("is_disabled_for_benefits", period)
+        disabled = person("meets_wtc_disability_conditions", period)
         works_lower_hours = claimant & (hours >= WTC.min_hours.lower)
         working_at_minimum_age = works_lower_hours & (age >= WTC.min_age)
         disabled_worker = benunit.any(working_at_minimum_age & disabled)
@@ -82,7 +83,9 @@ class is_WTC_eligible(Variable):
         )
         joint_parents = benunit("is_couple", period) & responsible_for_child
         meets_joint_hours = (
-            benunit.sum(hours * claimant) >= WTC.min_hours.couple_with_children
+            reaches_joint_hours(
+                benunit, hours * claimant, WTC.min_hours.couple_with_children
+            )
         ) & benunit.any(working_at_minimum_age)
         # Reg 4(1), second condition, third variation (c): one works 16 hours
         # and the other is incapacitated under reg 13(4) to (12), in hospital,

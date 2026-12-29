@@ -499,6 +499,10 @@ def test_pension_credit_reads_current_personal_reliefs_after_profit_changes():
 REVIEWED_READERS = {
     "personal_allowance": {
         "allowances.py": 1,
+        # Held at its settled value, transfers included, on a branch.
+        "gift_aid_charge.py": 1,
+        # Trade profits, pensions and benefits sheltered after the transfer.
+        "uc_income_tax.py": 1,
         "council_tax_reduction_scotland_self_employment_deductions.py": 1,
         # ESA's notional tax on profit, and its tax on pay (regs 96 and 99).
         "esa_exempt_work_earnings.py": 2,
@@ -508,8 +512,16 @@ REVIEWED_READERS = {
         # A branch output, the entitlement check and the cut the elector
         # makes. The cut is the masked transferable amount, zero for covered
         # spouses, capped at the allowance.
+        # Read in a branch and set again at the same value in a second one, so
+        # that only the rate limits differ. A CPS transfer is added to the
+        # allowances separately, the same way in both.
+        "low_earners_pension_payment.py": 1,
         "makes_marriage_allowance_election.py": 3,
         "marriage_tax_reforms.py": 1,
+        # Whether a State Pension needed a tax return in 2015-16: the pensioner's
+        # own allowance, after any Marriage Allowance they give up. The CPS
+        # transfer doesn't change it.
+        "student_loan_repaid_through_tax_return.py": 1,
         "supplied_inputs.py": 1,
         "unused_personal_allowance.py": 1,
     },
@@ -518,11 +530,16 @@ REVIEWED_READERS = {
         "income_tax_allocation.py": 1,
         "makes_marriage_allowance_election.py": 1,
         "marriage_allowance_tax_reduction.py": 1,
+        # Looks only for an entered amount, to refuse it beside a claim for
+        # Married Couple's Allowance. No tax is worked out from it, and a
+        # reform's own amount is not an entry.
+        "married_couples_allowance_from_claim.py": 1,
     },
     "allowances": {
         # Route the raw aggregate, check its provenance for comparisons,
-        # and read it through the effective or pooled allowance amount.
-        "income_tax.py": 4,
+        # and read it through the effective or pooled allowance amount. The
+        # starting rate limit for savings reads it through income_tax_base.
+        "income_tax.py": 5,
         # Four routed reads, three uses of the resulting allocation column, one
         # rounding check of the raw aggregate and its components, and two for the
         # 2015-16 limits: they work the raw aggregate from the amounts entered,
@@ -533,8 +550,10 @@ REVIEWED_READERS = {
         # for uncovered couples, and covered spouses have no transferable
         # amount to cut. The split reads its pooled aggregate separately.
         "makes_marriage_allowance_election.py": 4,
-        # Register and route the pooled aggregate to the shared reader.
-        "marriage_tax_reforms.py": 2,
+        # Register and route the pooled aggregate to the shared reader, and
+        # name the variable among those the expanded reform replaces only in
+        # its own years.
+        "marriage_tax_reforms.py": 3,
         # Both calculations read the aggregate through income_tax_base.
         "savings_allowance.py": 1,
         "tax_band.py": 3,

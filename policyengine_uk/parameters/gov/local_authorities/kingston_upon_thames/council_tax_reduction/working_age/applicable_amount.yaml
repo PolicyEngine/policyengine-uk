@@ -149,9 +149,10 @@ child_enhanced_disability_premium_benefits:
       - title: Kingston upon Thames Council Tax Reduction Scheme 2026, Sch. 3 para. 12(1)(b) and (c)
         href: *scheme_2026
 family_premium:
-  description: Weekly family premium for a family with a child or young person in Kingston upon Thames's working-age Council Tax Reduction scheme. The council sets it at nil from 1 May 2016.
+  description: Weekly family premium for a family with a child or young person in Kingston upon Thames's working-age Council Tax Reduction scheme. The council sets the ordinary premium at nil from 1 May 2016.
   values:
     2015-04-01: 17.45
+    2016-04-01: 17.60
     2016-05-01: 0
   metadata:
     label: Kingston upon Thames working-age CTR family premium
@@ -166,5 +167,5 @@ family_premium:
         href: *scheme_2025
       - title: Kingston upon Thames Council Tax Reduction Scheme 2026, Sch. 3 para. 4
         href: *scheme_2026
-      - title: The Housing Benefit Regulations 2006, Sch. 3 para. 3 (the amount for 2015-16 and later)
+      - title: The Housing Benefit Regulations 2006, Sch. 3 para. 3 (the amount for 2015-16)
         href: &housing_benefit https://www.legislation.gov.uk/uksi/2006/213/schedule/3

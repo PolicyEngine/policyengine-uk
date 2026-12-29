@@ -1,4 +1,16 @@
 import numpy as np
+from policyengine_uk.utils.rank_members import rank_members
+
+
+def charge_payer(person, period, members):
+    """Rank eligible members by whole pence, then recipient, age and head."""
+    income = np.rint(person("adjusted_net_income", period).astype(np.float64) * 100)
+    # ITEPA 2003 s. 681B: a partner must exceed the recipient’s income.
+    no_award = person("child_benefit_reported", period) <= 0
+    return (
+        rank_members(person, period, members, -income, no_award, -person("age", period))
+        == 0
+    )
 
 
 def child_benefit_charge_share(

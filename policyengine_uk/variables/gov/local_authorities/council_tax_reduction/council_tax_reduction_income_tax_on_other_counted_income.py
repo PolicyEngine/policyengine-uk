@@ -1,9 +1,15 @@
 from policyengine_uk.model_api import *
+from policyengine_uk.utils.income_tax import supplied_tax_input
+from policyengine_uk.utils.legacy_means_test_tax import (
+    TAXED_BUT_NOT_COUNTED_BENEFITS,
+    tax_on_counted_income_from_withdrawn_allowance,
+)
 from policyengine_uk.utils.part_2_capital import PART_2_OTHER_SOURCES, ctr_part_2_income
 from policyengine_uk.utils.part_2_tax import calculated_tax, retained_receipts
 from policyengine_uk.variables.gov.dwp.pension_credit.pension_credit_earnings_income_tax import (
     NO_EARNINGS,
     NO_WAGES,
+    PRE_CHARGE_TAX,
     assessed_tax,
     calculated_income_tax,
     earnings_sources,
@@ -11,8 +17,9 @@ from policyengine_uk.variables.gov.dwp.pension_credit.pension_credit_earnings_in
 )
 
 # Taxed income that council_tax_reduction_applicable_income leaves out on the
-# pensioner schemes' general route: the Scottish Carer Supplement (SSI
-# 2012/319 reg 27(1)(j)(xxib)), benefits in kind (no
+# pensioner schemes' general route: Carer's Allowance Supplement and the
+# Scottish Carer Supplement (SSI 2012/319 reg 27(1)(j)(xxi) and (xxib)),
+# benefits in kind (no
 # scheme counts a payment in kind as earnings), and income from capital:
 # savings interest, other investment income, dividends and the profits of a
 # property business (property_income), such as rent from a property the
@@ -31,7 +38,7 @@ from policyengine_uk.variables.gov.dwp.pension_credit.pension_credit_earnings_in
 # rent is known, retained_receipts allocates it and shared expenses in
 # proportion to retained profit. Rent-a-room receipts remain separate.
 PENSIONER_UNCOUNTED_INCOME = [
-    "scottish_carer_supplement",
+    *TAXED_BUT_NOT_COUNTED_BENEFITS,
     "benefits_in_kind",
     *(source for source in PART_2_OTHER_SOURCES if source != "miscellaneous_income"),
 ]
@@ -94,7 +101,7 @@ class council_tax_reduction_income_tax_on_other_counted_income(Variable):
         "used to calculate the tax on those wages. In each case "
         "deduct the difference between calculated taxes with and without "
         "the excluded sources from the assessment for those same earnings. "
-        "The excluded sources include the "
+        "The excluded sources include Carer's Allowance Supplement, the "
         "Scottish Carer Supplement, benefits in kind, "
         "savings interest, other investment income, dividends and the profits "
         "of a property business (property_income), with the finance-cost "
@@ -118,7 +125,10 @@ class council_tax_reduction_income_tax_on_other_counted_income(Variable):
         "and the second falls on pension contributions, so the formula "
         "treats neither as tax payable on income taken into account. This is "
         "the tax on the rest of the income the pensioner schemes count, with "
-        "the uncounted income above it. Each partner's share can be negative. "
+        "the uncounted income above it. The formula adds the tax that a Gift Aid "
+        "shortfall brings back on counted income, wages included, by "
+        "withdrawing allowances (ITA 2007 s. 423). Each partner's share can be "
+        "negative. "
         "The deduction floors their sum at zero."
     )
     definition_period = YEAR
@@ -187,8 +197,18 @@ class council_tax_reduction_income_tax_on_other_counted_income(Variable):
                 inputs = pensioner_income_tax_inputs(
                     person, period, parameters, receipts, assessment
                 )
-                excluded = price(person, period, earnings) - price(
-                    person, period, inputs
-                )
+                # The ordinary assessment already priced these earnings,
+                # including the limit on tax from disregarded supplements.
+                # Rebuild it for tagged receipts or a supplied assessment.
+                if price is calculated_income_tax and all(
+                    supplied_tax_input(person, name, period) is None
+                    for name in (PRE_CHARGE_TAX, NO_WAGES, NO_EARNINGS)
+                ):
+                    full = base
+                else:
+                    full = price(person, period, earnings)
+                excluded = full - price(person, period, inputs)
                 result = where(adjust, base - excluded, result)
-        return result
+        return result + tax_on_counted_income_from_withdrawn_allowance(
+            person, period, parameters
+        )

@@ -62,7 +62,8 @@ class is_housing_benefit_benefit_cap_exempt_specified_benefit(Variable):
         "forces independence payment, or entitlement to carer's allowance or "
         "carer support payment, which gave no exemption in Great Britain "
         "before 7 November 2016 "
-        "(gov.dwp.benefit_cap_carer_exemption_in_great_britain); or a Housing Benefit claimant is receiving "
+        "(gov.dwp.benefit_cap_carer_exemption_in_great_britain), or to "
+        "Guardian's Allowance; or a Housing Benefit claimant is receiving "
         "Universal Credit (reg. 75F(1)(g)), whose own cap applies instead. "
         "Housing Benefit has no claim by a member of a couple as a single "
         "person, so the partner's benefits always count. Another member of "
@@ -102,7 +103,7 @@ class is_housing_benefit_benefit_cap_exempt_specified_benefit(Variable):
         # Benefit (General) Regulations 2006 reg. 4), as the cap rate counts
         # them (has_sixteen_year_old_dependant).
         child_or_young_person = person(
-            "is_child_or_young_person_for_legacy_benefits", period
+            "is_child_or_young_person_for_housing_benefit", period
         )
         young_person = child_or_young_person & person(
             "is_qualifying_young_person_for_child_benefit", period
@@ -159,8 +160,17 @@ class is_housing_benefit_benefit_cap_exempt_specified_benefit(Variable):
             benunit("universal_credit_pre_benefit_cap", period) > 0
         ) & (benunit("housing_benefit_pre_benefit_cap", period) > 0)
 
+        # Reg 75F(1)(i), NI reg 73F(1)(ha): entitlement, not cash receipt.
+        guardians_allowance = parameters(
+            period
+        ).gov.dwp.benefit_cap.guardians_allowance_exempt & benunit.any(
+            (claimant_or_partner | young_person)
+            & person("is_entitled_to_guardians_allowance", period)
+        )
+
         return (
-            receiving_universal_credit
+            guardians_allowance
+            | receiving_universal_credit
             | esa_support_component
             | received_by(CLAIMANT_OR_PARTNER_BENEFITS, claimant_or_partner)
             | received_by(

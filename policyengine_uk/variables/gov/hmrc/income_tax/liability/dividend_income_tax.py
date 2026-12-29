@@ -12,7 +12,9 @@ class dividend_income_tax(Variable):
     documentation = (
         "Income tax at the dividend rates, part of the Step 5 tax. Before "
         "2016-17 this is before the dividend tax credit, which comes off after "
-        "the tax reductions (income_tax_before_winter_fuel_payment_charge)."
+        "the tax reductions (income_tax_before_winter_fuel_payment_charge). "
+        "If you override this amount for anyone, enter it for everyone for that year. "
+        "Omitted entries count as zero."
     )
     definition_period = YEAR
     reference = dict(

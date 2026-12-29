@@ -12,7 +12,9 @@ class taxable_dividend_income(Variable):
         "income tax purposes (ITTOIA 2005 s. 398(1)); the credit then comes "
         "off the tax, after any tax reductions. dividend_income is the dividend "
         "paid, without the credit. The model treats every dividend as one "
-        "that carries the credit."
+        "that carries the credit. "
+        "If you override this amount for anyone, enter it for everyone for that year. "
+        "Omitted entries count as zero."
     )
     definition_period = YEAR
     reference = [
