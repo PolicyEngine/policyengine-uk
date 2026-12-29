@@ -133,6 +133,23 @@ def test_the_warning_reaches_years_after_the_projection(window, named):
     assert named in str(health_warnings[0].message)
 
 
+def test_the_warning_leaves_out_years_without_the_rebalancing():
+    changes = {
+        AMOUNT: {"2033-01-01.2100-12-31": 600},
+        ACTIVE: {"2035-01-01.2035-12-31": False},
+    }
+    with pytest.warns(_warning_type(), match="in 2033 to 2034, 2036 onwards by"):
+        Simulation(situation=SITUATION, reform=changes)
+
+
+def test_no_warning_when_the_rebalancing_is_switched_off_without_dates():
+    changes = {AMOUNT: {"2033-01-01.2100-12-31": 600}, ACTIVE: False}
+    with warnings.catch_warnings(record=True) as caught:
+        warnings.simplefilter("always")
+        Simulation(situation=SITUATION, scenario=Scenario(parameter_changes=changes))
+    assert not [w for w in caught if issubclass(w.category, _warning_type())]
+
+
 def test_parameter_changes_apply_warns_on_the_built_simulation():
     sim = Simulation(situation=SITUATION)
     with pytest.warns(_warning_type(), match=", ".join(map(str, REBALANCING_YEARS))):
