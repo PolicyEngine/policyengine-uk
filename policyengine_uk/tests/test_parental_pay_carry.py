@@ -116,7 +116,7 @@ def test_unsupported_qualifying_year_is_missing(pay, parent, weeks):
 class ReportedLeave(Leave):
     """Two employees with cash in 2025 and leave details in 2026."""
 
-    def __init__(self, pay, cash, earnings, allowance):
+    def __init__(self, pay, cash, earnings, allowance=None):
         super().__init__()
         self.pay = pay
         self.cash = cash
@@ -131,7 +131,8 @@ class ReportedLeave(Leave):
         }
         pay = self.pay
         data[pay] = {"2025": np.array(self.cash)}
-        data["maternity_allowance_reported"] = {"2025": np.array(self.allowance)}
+        if self.allowance is not None:
+            data["maternity_allowance_reported"] = {"2025": np.array(self.allowance)}
         data[pay + "_average_weekly_earnings"] = {"2026": np.array(self.earnings)}
         data[pay + "_continuous_employment"] = {"2026": np.array([True, True])}
         data[pay + "_qualifying_year"] = {"2026": np.array([2026, 2026])}
@@ -158,10 +159,22 @@ def test_in_data_neighbours_earnings_do_not_erase_carried_pay(
 
 
 def test_in_data_carried_allowance_blocks_calculation_and_preserves_cash():
-    data = ReportedLeave(SMP, [5000, 0], [500, 500], [7300.02, 7300.02])
+    data = ReportedLeave(SMP, [5000, 0], [500, 500])
     sim = Simulation(dataset=data)
-    # Both amounts rise with CPI. Neither employee gets calculated pay.
+    # Enter the receipt after the build so Core uses the same CPI index
+    # ratio as for the earlier household entry, without a projected column.
+    sim.set_input("maternity_allowance_reported", 2025, [7300.02, 7300.02])
     assert values(sim, "maternity_allowance", 2026) == pytest.approx(
         [7527.03, 7527.03], abs=0.01
+    )
+    assert values(sim, SMP + "_received", 2026) == pytest.approx([5155.49, 0], abs=0.01)
+
+
+def test_projected_allowance_column_also_prevents_calculated_pay():
+    data = ReportedLeave(SMP, [5000, 0], [500, 500], [7300.02, 7300.02])
+    sim = Simulation(dataset=data)
+    # Dataset columns use the 2026 year-on-year CPI projection of 3.11%.
+    assert values(sim, "maternity_allowance", 2026) == pytest.approx(
+        [7300.02 * 1.0311] * 2, abs=0.01
     )
     assert values(sim, SMP + "_received", 2026) == pytest.approx([5155.49, 0], abs=0.01)
