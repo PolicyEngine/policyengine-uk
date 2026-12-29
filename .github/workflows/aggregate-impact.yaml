@@ -22,6 +22,8 @@ name: Aggregate impact
 
 on:
   pull_request:
+    # A draft skips this check. Marking it ready starts it.
+    types: [opened, synchronize, reopened, ready_for_review]
     branches:
       - main
     paths:
@@ -51,17 +53,20 @@ env:
 
 jobs:
   measure:
-    name: ${{ matrix.part }}
+    name: Measure ${{ matrix.part }}
     strategy:
       fail-fast: false
       matrix:
         part: [model, reforms]
     outputs:
       head_sha: ${{ steps.head.outputs.commit }}
-    # Fork pull requests cannot read the private certified dataset.
+    # Fork pull requests cannot read the private certified dataset. Drafts
+    # change too often for a report that takes hours. Start one by hand:
+    # gh workflow run aggregate-impact.yaml --ref <branch> -f base=<commit>
     if: >-
       github.event_name != 'pull_request' ||
-      github.event.pull_request.head.repo.full_name == github.repository
+      (!github.event.pull_request.draft &&
+      github.event.pull_request.head.repo.full_name == github.repository)
     runs-on: ubuntu-24.04-arm
     # Leave room to rerun a killed side on its own.
     timeout-minutes: 345
@@ -398,7 +403,8 @@ jobs:
     needs: measure
     if: >-
       always() && (github.event_name != 'pull_request' ||
-      github.event.pull_request.head.repo.full_name == github.repository)
+      (!github.event.pull_request.draft &&
+      github.event.pull_request.head.repo.full_name == github.repository))
     runs-on: ubuntu-24.04-arm
     timeout-minutes: 15
     permissions:
@@ -448,8 +454,10 @@ jobs:
           COMPLETE: ${{ needs.measure.result == 'success' && steps.model.outcome == 'success' && steps.reforms.outcome == 'success' }}
         run: |
           mkdir report
-          export PYTHONPATH="$PWD/head/policyengine_uk/utils"
-          tool=(head/.venv/bin/python -m aggregate_impact)
+          mkdir -p "$RUNNER_TEMP/tool"
+          cp -R head/policyengine_uk/utils/aggregate_impact "$RUNNER_TEMP/tool/pe_uk_aggregate_impact"
+          export PYTHONPATH="$RUNNER_TEMP/tool"
+          tool=(head/.venv/bin/python -m pe_uk_aggregate_impact)
           # A failed join writes a crash for compare to report. Dependabot
           # supplies two skipped heads and no base.
           for side in base head; do
@@ -489,8 +497,6 @@ jobs:
         # Always, so a failed run replaces an earlier passing comment, even
         # when it failed before the comparison could write one.
         if: always() && github.event_name == 'pull_request'
-        # A skipped Dependabot run can have a read-only GitHub token.
-        continue-on-error: ${{ github.actor == 'dependabot[bot]' && steps.compare.outputs.status == '0' }}
         env:
           GH_TOKEN: ${{ github.token }}
           PR: ${{ github.event.pull_request.number }}

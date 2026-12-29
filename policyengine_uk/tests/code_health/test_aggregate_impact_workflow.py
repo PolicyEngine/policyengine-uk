@@ -61,9 +61,10 @@ if not WORKFLOW.exists():
         allow_module_level=True,
     )
 PARTS = ("model", "reforms")
-FORK_CONDITION = (
+RUN_CONDITION = (
     "github.event_name != 'pull_request' || "
-    "github.event.pull_request.head.repo.full_name == github.repository"
+    "(!github.event.pull_request.draft && "
+    "github.event.pull_request.head.repo.full_name == github.repository)"
 )
 
 
@@ -111,6 +112,7 @@ def test_nothing_private_is_copied_into_the_report():
         "cp measured/base/result.json transfer/base/result.json",
         "cp measured/head/result.json transfer/head/result.json",
         "cp deciles.json transfer/deciles.json",
+        'cp -R head/policyengine_uk/utils/aggregate_impact "$RUNNER_TEMP/tool/pe_uk_aggregate_impact"',
     ]
     assert f"{PRIVATE_DIRECTORY}/" not in "\n".join(copies)
     assert HOUSEHOLDS_FILE not in "\n".join(copies)
@@ -136,10 +138,10 @@ def test_each_part_runs_both_sides_itself():
     workflow = yaml.safe_load(WORKFLOW.read_text())
     assert set(workflow["jobs"]) == {"measure", "report"}
     measure, report = (workflow["jobs"][name] for name in ("measure", "report"))
-    assert measure["name"] == "${{ matrix.part }}"
+    assert measure["name"] == "Measure ${{ matrix.part }}"
     assert measure["strategy"] == {"fail-fast": False, "matrix": {"part": list(PARTS)}}
     assert "needs" not in measure
-    assert measure["if"] == FORK_CONDITION
+    assert measure["if"] == RUN_CONDITION
     assert measure["runs-on"] == "ubuntu-24.04-arm"
     for name in (
         "Choose the commits",
@@ -155,7 +157,7 @@ def test_each_part_runs_both_sides_itself():
     assert step_named("Stage aggregates")["env"]["PART"] == "${{ matrix.part }}"
     assert report["name"] == "Aggregate impact"
     assert report["needs"] == "measure"
-    assert report["if"] == f"always() && ({FORK_CONDITION})"
+    assert report["if"] == f"always() && ({RUN_CONDITION})"
     assert report["timeout-minutes"] == 15
     assert step_named("Compare base with head") in report["steps"]
     assert step_named("Compare base with head")["env"]["COMPLETE"] == (
@@ -168,6 +170,42 @@ def test_each_part_runs_both_sides_itself():
     )
     assert measure["outputs"] == {"head_sha": "${{ steps.head.outputs.commit }}"}
     assert step_named("Check out the head")["id"] == "head"
+
+
+def runs(job, event, draft=False, fork=False):
+    """Whether a job's condition holds for an event, as Actions reads it."""
+    text = yaml.safe_load(WORKFLOW.read_text())["jobs"][job]["if"]
+    for name, value in {
+        "always()": True,
+        "github.event_name": event,
+        "github.event.pull_request.draft": draft,
+        "github.event.pull_request.head.repo.full_name": "a" if fork else "us",
+        "github.repository": "us",
+    }.items():
+        text = re.sub(re.escape(name) + r"(?![\w.])", repr(value), text)
+    assert "github." not in text, text
+    text = text.replace("&&", " and ").replace("||", " or ")
+    return bool(eval(re.sub(r"!(?!=)", " not ", text)))  # noqa: S307
+
+
+def test_a_draft_has_no_report_until_it_is_ready():
+    """Marking a draft ready starts the report, and nothing else is skipped."""
+    # PyYAML reads the bare key "on" as True.
+    triggers = yaml.safe_load(WORKFLOW.read_text())[True]
+    assert set(triggers) == {"pull_request", "workflow_dispatch"}
+    # The three that GitHub uses by default, and the one a ready draft sends.
+    assert set(triggers["pull_request"]["types"]) == {
+        "opened",
+        "synchronize",
+        "reopened",
+        "ready_for_review",
+    }
+    for job in ("measure", "report"):
+        assert runs(job, "pull_request")
+        assert not runs(job, "pull_request", draft=True)
+        assert not runs(job, "pull_request", fork=True)
+        # Somebody who asks for a report by hand gets it, on a draft's branch too.
+        assert runs(job, "workflow_dispatch", draft=None, fork=True)
 
 
 def test_the_survey_token_and_comment_permissions_are_separate():
@@ -216,9 +254,7 @@ def test_a_failed_run_always_replaces_an_earlier_comment():
         s for s in steps("report") if s.get("name", "").startswith("Post or update")
     ]
     assert post["if"] == "always() && github.event_name == 'pull_request'"
-    assert post["continue-on-error"] == (
-        "${{ github.actor == 'dependabot[bot]' && steps.compare.outputs.status == '0' }}"
-    )
+    assert "continue-on-error" not in post
     assert "if [ ! -s report/comment.md ]" in post["run"]
     assert "FAIL" in post["run"]
 

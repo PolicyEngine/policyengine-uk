@@ -15,7 +15,15 @@ The report covers:
 
 The `Aggregate impact` workflow (`.github/workflows/aggregate-impact.yaml`)
 runs on relevant pull requests within the repository and keeps one comment
-on the PR up to date. It also accepts a manual base and head.
+on the PR up to date. A draft has no report: marking it ready starts one. To
+measure a draft, start the workflow by hand on its branch, with the main commit
+that the branch contains as the base. The result is then in the run's summary,
+not in a comment:
+
+```bash
+gh workflow run aggregate-impact.yaml --ref my-branch \
+    -f base="$(git merge-base origin/main my-branch)"
+```
 
 ## Data protection
 
