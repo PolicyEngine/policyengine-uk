@@ -1205,22 +1205,6 @@ retain the supplied facts. This change does not infer `RELHRP`, classify agreeme
 survey records, migrate existing releases, or measure population effects. Producers must
 supply verified relationship and agreement classifications for those uses.
 
-## Kingston upon Thames family premium
-
-In 2016–17, working-age Council Tax Reduction includes £17.60 for each
-Monday in April on which the family already has a qualifying child or young
-person. Supply `date_of_birth` for a baby born around that month. The four
-weeks add at most £70.40 per family. The child allowance stays annual.
-
-The introductions to Kingston’s [2025–26](https://www.kingston.gov.uk/sites/default/files/2025-04/Council_Tax_Reduction_Scheme_2025_26.pdf)
-and [2026–27](https://www.kingston.gov.uk/sites/default/files/2026-03/Council%20Tax%20Reduction%20Scheme%202026%20-%202027.pdf)
-schemes say removal affects only new claims and births from 1 May 2016.
-Paragraph 26(1)(c) directs families to Schedule 3, where paragraph 4(1A)
-sets the ordinary amount at nil for weeks beginning after 1 May without
-an exception for existing claims. The model follows that rule even when
-`council_tax_reduction_family_premium_protected` is true. It does not model
-the separate £22.20 rate for certain long-standing lone parents.
-
 ## Childcare charges for London Council Tax Reduction
 
 In Newham from 2023–24 and Merton and Kingston upon Thames from 2025–26,
