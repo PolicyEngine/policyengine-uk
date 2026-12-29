@@ -1,0 +1,10 @@
+description: The horserace betting levy is charged only on a person's profits on leviable bets above this exempt amount for a levy period, shared by a parent undertaking and its subsidiaries.
+values:
+  2017-04-26: 500_000
+metadata:
+  unit: currency-GBP
+  period: year
+  label: Horserace betting levy exempt amount
+  reference:
+    - title: Betting, Gaming and Lotteries Act 1963 s.27D
+      href: https://www.legislation.gov.uk/ukpga/1963/2/section/27D

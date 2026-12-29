@@ -21,12 +21,13 @@ class firm_stamp_tax_on_shares(Variable):
         "rate, abolition included, scores only the part those firms pay. The "
         "Securities Transfer Tax (Finance Bill 2026-27, not yet law), due to "
         "replace both taxes from late 2027, has a main charge of 0.5% and "
-        "would not change the rate. Not modelled: the 1.5% charge on "
-        "transfers to depositary receipt issuers and clearance services "
-        "(ss.93, 96), the stamp duty exemption for paper transfers of £1,000 "
-        "or under certified at £1,000 (leave them out of the input; "
-        "electronic purchases of that size pay the reserve tax and stay in), "
-        "and rounding."
+        "would not change the rate. The 1.5% charge on transfers into "
+        "depositary receipt schemes and clearance services (ss.67, 70, 93, "
+        "96) is firm_stamp_tax_on_shares_higher_rate. Not modelled: the stamp "
+        "duty exemption for paper transfers of £1,000 or under certified at "
+        "£1,000 "
+        "(leave them out of the input; electronic purchases of that size pay "
+        "the reserve tax and stay in), and rounding."
     )
     definition_period = YEAR
     unit = GBP

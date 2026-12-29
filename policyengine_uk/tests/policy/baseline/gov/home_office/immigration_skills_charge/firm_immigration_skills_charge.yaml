@@ -1,0 +1,123 @@
+# Immigration skills charge: certificates times the first-12-months amount plus
+# further 6-month periods times the each-further-6-months amount, at the small
+# or charitable amounts or the other amounts (SI 2017/499 reg. 3 and Schedule).
+# Amounts: small 364 + 182 and other 1,000 + 500 from 6 April 2017; small
+# 480 + 240 and other 1,320 + 660 from 16 December 2025.
+- name: Case 1, 2027-28, large sponsor with 10 certificates of 36 months and 4 of 12 months.
+  period: 2027
+  absolute_error_margin: 0.01
+  input:
+    firm_employees: [300]
+    firm_skills_charge_certificates: [14]
+    # 10 certificates x 4 further periods (36 months) + 4 x 0.
+    firm_skills_charge_further_six_month_periods: [40]
+  output:
+    # 14 x 1,320 + 40 x 660 = 18,480 + 26,400 = 44,880
+    # (the Schedule: 10 x 3,960 + 4 x 1,320 = 44,880).
+    firm_immigration_skills_charge: [44_880]
+
+- name: Case 2, 2027-28, small sponsor with 3 certificates of 60 months and 1 of 30 months.
+  period: 2027
+  absolute_error_margin: 0.01
+  input:
+    firm_employees: [20]
+    firm_skills_charge_certificates: [4]
+    # 3 certificates x 8 further periods (60 months) + 1 x 3 (30 months).
+    firm_skills_charge_further_six_month_periods: [27]
+  output:
+    # 4 x 480 + 27 x 240 = 1,920 + 6,480 = 8,400
+    # (the Schedule: 3 x 2,400 + 1,200 = 8,400).
+    firm_immigration_skills_charge: [8_400]
+
+- name: Case 3, 2025-26 is day-weighted, one 12-month certificate, large and small sponsor.
+  period: 2025
+  absolute_error_margin: 0.01
+  input:
+    firm_employees: [300, 20]
+    firm_skills_charge_certificates: [1, 1]
+    firm_skills_charge_further_six_month_periods: [0, 0]
+  output:
+    # 6 April to 15 December 2025 is 254 days, 16 December 2025 to 5 April
+    # 2026 is 111 days, of 365.
+    # Large: 1,000 x 254 / 365 + 1,320 x 111 / 365 = 400,520 / 365 = 1,097.32.
+    # Small: 364 x 254 / 365 + 480 x 111 / 365 = 145,736 / 365 = 399.28.
+    firm_immigration_skills_charge: [1_097.32, 399.28]
+
+- name: Case 4, 2016-17, before the charge started on 6 April 2017, gives 0.
+  period: 2016
+  absolute_error_margin: 0.01
+  input:
+    firm_employees: [300]
+    firm_skills_charge_certificates: [10]
+    firm_skills_charge_further_six_month_periods: [20]
+  output:
+    firm_immigration_skills_charge: [0]
+
+- name: Case 5, 2017-18, the first year, at the amounts as made.
+  period: 2017
+  absolute_error_margin: 0.01
+  input:
+    firm_employees: [300, 20]
+    firm_skills_charge_certificates: [1, 1]
+    # One certificate of 24 months: 2 further periods.
+    firm_skills_charge_further_six_month_periods: [2, 2]
+  output:
+    # Large: 1,000 + 2 x 500 = 2,000. Small: 364 + 2 x 182 = 728.
+    firm_immigration_skills_charge: [2_000, 728]
+
+- name: Case 6, 2024-25 at the amounts as made.
+  period: 2024
+  absolute_error_margin: 0.01
+  input:
+    firm_employees: [300, 20]
+    firm_skills_charge_certificates: [1, 1]
+    firm_skills_charge_further_six_month_periods: [2, 2]
+  output:
+    # Large: 1,000 + 2 x 500 = 2,000. Small: 364 + 2 x 182 = 728.
+    firm_immigration_skills_charge: [2_000, 728]
+
+- name: Case 7, 2026-27, 50 employees is small and 51 is not.
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    firm_employees: [50, 51]
+    firm_skills_charge_certificates: [1, 1]
+    firm_skills_charge_further_six_month_periods: [0, 0]
+  output:
+    # 50: 1 x 480. 51: 1 x 1,320.
+    firm_immigration_skills_charge: [480, 1_320]
+
+- name: Case 8, 2026-27, a charity with 300 employees and a company in the small companies regime with 300 employees pay the small amounts.
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    firm_employees: [300, 300, 300]
+    firm_is_charity: [true, false, false]
+    firm_in_small_companies_regime: [false, true, false]
+    firm_skills_charge_certificates: [1, 1, 1]
+    firm_skills_charge_further_six_month_periods: [2, 2, 2]
+  output:
+    # Charity and regime: 480 + 2 x 240 = 960. Neither: 1,320 + 2 x 660 = 2,640.
+    firm_immigration_skills_charge: [960, 960, 2_640]
+
+- name: Case 9, 2026-27, a firm with no headcount supplied reads 0 employees and pays the small amounts.
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    firm_skills_charge_certificates: [10]
+    firm_skills_charge_further_six_month_periods: [40]
+  output:
+    # 10 x 480 + 40 x 240 = 4,800 + 9,600 = 14,400 (other sponsors would pay
+    # 10 x 1,320 + 40 x 660 = 39,600).
+    firm_immigration_skills_charge: [14_400]
+
+- name: Case 10, 2026-27, negative inputs count as 0 and no certificates give 0.
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    firm_employees: [300, 300, 300]
+    firm_skills_charge_certificates: [-5, 2, 0]
+    firm_skills_charge_further_six_month_periods: [4, -4, 0]
+  output:
+    # 0 x 1,320 + 4 x 660 = 2,640; 2 x 1,320 + 0 x 660 = 2,640; 0.
+    firm_immigration_skills_charge: [2_640, 2_640, 0]

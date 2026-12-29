@@ -1,8 +1,8 @@
 """The taxes added after air passenger duty, in the firm totals.
 
 The devolved landfill and aggregates taxes, the multinational top-up tax,
-van duty and the stamp taxes on shares are terms of ``firm_tax`` and
-``firm_only_tax``, as are the land transaction taxes on dwellings, through
+van duty, the stamp taxes on shares and Scottish air departure tax are terms
+of ``firm_tax`` and ``firm_only_tax``, as are the land transaction taxes on dwellings, through
 ``firm_property_transaction_tax``. Gambling duties are in ``firm_tax`` only, since household
 ``gambling_duty`` taxes the same money. With the new inputs unset, every total
 is what it was before these taxes were added.
@@ -26,6 +26,7 @@ BOTH_TOTALS = (
     "firm_multinational_top_up_tax",
     "firm_vehicle_excise_duty",
     "firm_stamp_tax_on_shares",
+    "scottish_air_departure_tax",
 )
 DWELLINGS = (
     "firm_residential_stamp_duty_land_tax",
@@ -46,8 +47,10 @@ INPUTS = {
     "firm_pillar_two_in_scope": [False, False, True],
     "firm_pillar_two_multinational_excess_profit": [0.0, 0.0, 30_000_000.0],
     "firm_pillar_two_multinational_effective_tax_rate": [np.nan, np.nan, 0.05],
+    "firm_adt_passengers_band_a_standard": [0.0, 0.0, 1_000.0],
 }
 # 1,000 x 136.70 + 100 x 14.60 = 138,160; Wales twice that; 500 x 2.26 = 1,130.
+# Air departure tax: 1,000 band A standard passengers x £15.49, announced.
 EXPECTED = {
     "scottish_landfill_tax": [138_160, 0, 0],
     "landfill_disposals_tax": [0, 276_320, 0],
@@ -55,6 +58,7 @@ EXPECTED = {
     "firm_multinational_top_up_tax": [0, 0, 3_000_000],
     "firm_vehicle_excise_duty": [0, 0, 15_000],
     "firm_stamp_tax_on_shares": [0, 0, 100_000],
+    "scottish_air_departure_tax": [0, 0, 15_490],
 }
 
 
@@ -146,6 +150,8 @@ def test_the_taxes_reach_both_totals(supplied, unset):
         ("gov.hmrc.stamp_taxes_on_shares.rate", 0, -1_100_000),
         # One point more on £30m.
         ("gov.hmrc.pillar_two.minimum_rate", 0.16, 3_300_000),
+        # £10 more on 1,000 band A standard passengers, weight 11.
+        ("gov.revenue_scotland.air_departure_tax.rate.band_a.standard", 25.49, 110_000),
         (
             "gov.hmrc.pillar_two.in_effect.multinational_top_up_tax",
             False,

@@ -1,0 +1,93 @@
+description: Economic crime levy charged for a financial year on a person carrying on a regulated business, by the band of its UK revenue.
+# Bands are "more than X but not more than Y" (Finance Act 2022 s.55(1)), so
+# thresholds sit at band tops and are read with calc(x, right=True): UK
+# revenue of exactly £36 million is in band A. The levy is charged from the
+# financial year beginning with April 2022 (s.66). Amounts change on 1 April
+# and are read at 30 April.
+# Until 2025-26 the band above £36 million (large) ran to £1 billion, so the
+# £500 million bracket repeats the £36,000 large amount before 2026. Finance
+# Act 2026 s.113 split it into band B (to £500 million) and band C (to £1
+# billion) from 2026-27.
+# The GOV.UK guidance page "Pay your Economic Crime Levy" prints the band A
+# amounts reversed; the statute is used.
+brackets:
+  - threshold:
+      2022-04-01: -.inf
+    amount:
+      2022-04-01: 0
+  # Medium, then band A: more than £10.2 million, not more than £36 million.
+  - threshold:
+      2022-04-01: 10_200_000
+    amount:
+      2022-04-01:
+        value: 10_000
+        metadata:
+          reference:
+            - title: Finance Act 2022 s.54(2)(a), as enacted
+              href: https://www.legislation.gov.uk/ukpga/2022/3/section/54/enacted
+      2026-04-01:
+        value: 10_200
+        metadata:
+          reference:
+            - title: Finance Act 2022 s.54(2)(a), as amended by Finance Act 2026 s.113(1)(b)(i) and (4)
+              href: https://www.legislation.gov.uk/ukpga/2026/11/section/113
+  # Large, then band B: more than £36 million, not more than £1 billion
+  # (to 2025-26) or £500 million (from 2026-27).
+  - threshold:
+      2022-04-01: 36_000_000
+    amount:
+      2022-04-01:
+        value: 36_000
+        metadata:
+          reference:
+            - title: Finance Act 2022 s.54(2)(b), as enacted
+              href: https://www.legislation.gov.uk/ukpga/2022/3/section/54/enacted
+  # Band C from 2026-27: more than £500 million, not more than £1 billion.
+  # Before then this revenue was large, at £36,000.
+  - threshold:
+      2022-04-01: 500_000_000
+    amount:
+      2022-04-01:
+        value: 36_000
+        metadata:
+          reference:
+            - title: Finance Act 2022 s.54(2)(b) and s.55(1)(b), as enacted (large, to £1 billion)
+              href: https://www.legislation.gov.uk/ukpga/2022/3/section/55/enacted
+      2026-04-01:
+        value: 500_000
+        metadata:
+          reference:
+            - title: Finance Act 2022 s.54(2)(ba), inserted by Finance Act 2026 s.113(1)(b)(iii) and (4)
+              href: https://www.legislation.gov.uk/ukpga/2026/11/section/113
+  # Very large, then band D: more than £1 billion.
+  - threshold:
+      2022-04-01: 1_000_000_000
+    amount:
+      2022-04-01:
+        value: 250_000
+        metadata:
+          reference:
+            - title: Finance Act 2022 s.54(2)(c), as enacted
+              href: https://www.legislation.gov.uk/ukpga/2022/3/section/54/enacted
+      2024-04-01:
+        value: 500_000
+        metadata:
+          reference:
+            - title: Finance Act 2022 s.54(2)(c), as amended by Finance (No. 2) Act 2024 s.21
+              href: https://www.legislation.gov.uk/ukpga/2022/3/section/54/2025-04-01
+      2026-04-01:
+        value: 1_000_000
+        metadata:
+          reference:
+            - title: Finance Act 2022 s.54(2)(c), as amended by Finance Act 2026 s.113(1)(b)(iv) and (4)
+              href: https://www.legislation.gov.uk/ukpga/2026/11/section/113
+metadata:
+  type: single_amount
+  unit: currency-GBP
+  period: year
+  label: Economic crime levy amount by UK revenue
+  reference:
+    - title: Finance Act 2022 s.54
+      href: https://www.legislation.gov.uk/ukpga/2022/3/section/54
+    - title: Finance Act 2022 s.55
+      href: https://www.legislation.gov.uk/ukpga/2022/3/section/55

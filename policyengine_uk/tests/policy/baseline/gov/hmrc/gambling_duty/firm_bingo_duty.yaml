@@ -1,0 +1,46 @@
+# Bingo duty: 10% of bingo promotion profits (Betting and Gaming Duties Act
+# 1981 s.17(1)(b)), negative profits treated as nil, day-weighted over 6 April
+# to 5 April. Abolished from 1 April 2026 (Finance Act 2026 s.88).
+- name: Case 1, 2024-25 at 10% for the whole year, with zero and negative profits.
+  period: 2024
+  absolute_error_margin: 0.01
+  input:
+    firm_bingo_promotion_profits: [500_000, 0, -100_000]
+  output:
+    # 500,000 x 10% = 50,000.
+    firm_bingo_duty: [50_000, 0, 0]
+
+- name: Case 2, 2025-26 charges 360 of 365 days.
+  period: 2025
+  absolute_error_margin: 0.05 # Single precision at about £100,000.
+  input:
+    firm_bingo_promotion_profits: [1_000_000]
+  output:
+    # 6 April 2025 to 31 March 2026 = 360 days at 10%, then 5 days at 0:
+    # 1,000,000 x 10% x 360 / 365 = 98,630.137.
+    firm_bingo_duty: [98_630.14]
+
+- name: Case 3, no duty after abolition.
+  period: 2026
+  input:
+    firm_bingo_promotion_profits: [1_000_000]
+  output:
+    firm_bingo_duty: [0]
+
+- name: Case 4, years before 2024-25 are not modelled.
+  period: 2023
+  input:
+    firm_bingo_promotion_profits: [1_000_000]
+  output:
+    firm_bingo_duty: [0]
+
+- name: Case 5, bingo duty is part of firm_gambling_duty.
+  period: 2024
+  absolute_error_margin: 0.01
+  input:
+    firm_bingo_promotion_profits: [500_000]
+    firm_pool_betting_profits: [100_000]
+  output:
+    # 500,000 x 10% + 100,000 x 15% (pool betting) = 50,000 + 15,000.
+    firm_bingo_duty: [50_000]
+    firm_gambling_duty: [65_000]

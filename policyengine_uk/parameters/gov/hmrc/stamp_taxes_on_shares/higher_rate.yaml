@@ -1,0 +1,31 @@
+description: Rate of stamp duty reserve tax and stamp duty on UK securities transferred to a depositary receipt issuer, or to a clearance service that has not elected under Finance Act 1986 s.97A, or to their nominees. Only firm_stamp_tax_on_shares_higher_rate reads it.
+# Stamp duty reserve tax: "1.5 per cent." replaced £1.50 for every £100 or part
+# of £100 in Finance Act 1986 ss.93(4) and 96(2) for securities transferred or
+# issued on or after 1 July 1996 (Finance Act 1996 s.194(2)(a), (4)(a),
+# (7)(b), (d)). Stamp duty on the instrument is 1.5% under ss.67(2), (3) and
+# 70(2), (3), as substituted by Finance Act 1999 with effect under its s.112(6)
+# (instruments executed on or after 1 October 1999), and is credited against
+# the reserve tax (ss.93(7), 96(5)).
+# Finance Act 2024 Sch 11 put into statute, from 1 January 2024 (para 25), the
+# exemption for issues and transfers integral to capital raising that HMRC
+# had applied since the 2009 and 2012 court decisions, so
+# firm_stamp_tax_on_shares_higher_rate has no rule before 2024-25.
+values:
+  1996-07-01: 0.015
+metadata:
+  unit: /1
+  period: year
+  label: Stamp taxes on shares higher rate
+  reference:
+    - title: Finance Act 1986 s.93(4) (depositary receipts, 1.5 per cent)
+      href: https://www.legislation.gov.uk/ukpga/1986/41/section/93
+    - title: Finance Act 1986 s.96(2) (clearance services, 1.5 per cent)
+      href: https://www.legislation.gov.uk/ukpga/1986/41/section/96
+    - title: Finance Act 1986 s.67(2), (3) (stamp duty on transfers to depositary receipt issuers, 1.5%)
+      href: https://www.legislation.gov.uk/ukpga/1986/41/section/67
+    - title: Finance Act 1986 s.70(2), (3) (stamp duty on transfers to clearance services, 1.5%)
+      href: https://www.legislation.gov.uk/ukpga/1986/41/section/70
+    - title: Finance Act 1996 s.194(2)(a), (4)(a), (7) (1.5 per cent from 1 July 1996)
+      href: https://www.legislation.gov.uk/ukpga/1996/8/section/194/enacted
+    - title: Finance Act 2024 Sch 11 para 25 (exemptions in statute from 1 January 2024)
+      href: https://www.legislation.gov.uk/ukpga/2024/3/schedule/11/paragraph/25

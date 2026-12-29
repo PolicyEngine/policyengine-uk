@@ -1,0 +1,120 @@
+description: Heavy goods vehicle road user levy yearly rates for a vehicle that meets the Euro 6 emissions standard, by weight band.
+metadata:
+  label: HGV road user levy yearly rates, Euro 6
+band_a:
+  description: Heavy goods vehicle road user levy yearly rate for a vehicle in band A (a revenue weight over 11,999kg up to 31,000kg) that meets the Euro 6 emissions standard.
+  values:
+    2023-08-01:
+      value: 150
+      metadata:
+        reference:
+          - title: Finance (No. 2) Act 2023 Sch 22 para 10 (HGV Road User Levy Act 2013 Sch 1 para 5, Table 1), in force 1 August 2023 (para 12)
+            href: https://www.legislation.gov.uk/ukpga/2023/30/schedule/22/paragraph/10/enacted
+    2025-04-01:
+      value: 155
+      metadata:
+        reference:
+          - title: Finance Act 2025 s.72 (HGV Road User Levy Act 2013 Sch 1 para 5, Table 1)
+            href: https://www.legislation.gov.uk/ukpga/2025/8/section/72
+    2026-04-01:
+      value: 161
+      metadata:
+        reference:
+          - title: Finance Act 2026 s.98 (HGV Road User Levy Act 2013 Sch 1 para 5, Table 1)
+            href: https://www.legislation.gov.uk/ukpga/2026/11/section/98
+    # Announced, not yet law: Finance Bill 2026-27.
+    2027-04-01:
+      value: 168
+      metadata:
+        reference:
+          - title: Budget 2026 OOTLAR Annex A, Heavy Goods Vehicle (HGV) levy, Newest, cleanest vehicles (EURO VI or later), From 12 tonnes, and up to 31 tonnes (not yet law)
+            href: https://www.gov.uk/government/publications/budget-2026-overview-of-tax-legislation-and-rates-ootlar/annex-a-rates-and-allowances
+          - title: Budget 2026 OOTLAR para 1.79 (not yet law)
+            href: https://www.gov.uk/government/publications/budget-2026-overview-of-tax-legislation-and-rates-ootlar/budget-2026-overview-of-tax-legislation-and-rates-ootlar
+  metadata:
+    unit: currency-GBP
+    period: year
+    label: HGV road user levy yearly rate, Euro 6, band A
+    reference:
+      - title: HGV Road User Levy Act 2013 Sch 1 para 5, Table 1
+        href: https://www.legislation.gov.uk/ukpga/2013/7/schedule/1
+      - title: HGV Road User Levy Act 2013 s.5
+        href: https://www.legislation.gov.uk/ukpga/2013/7/section/5
+band_b:
+  description: Heavy goods vehicle road user levy yearly rate for a vehicle in band B (a revenue weight over 31,000kg up to 38,000kg) that meets the Euro 6 emissions standard.
+  values:
+    2023-08-01:
+      value: 360
+      metadata:
+        reference:
+          - title: Finance (No. 2) Act 2023 Sch 22 para 10 (HGV Road User Levy Act 2013 Sch 1 para 5, Table 1), in force 1 August 2023 (para 12)
+            href: https://www.legislation.gov.uk/ukpga/2023/30/schedule/22/paragraph/10/enacted
+    2025-04-01:
+      value: 373
+      metadata:
+        reference:
+          - title: Finance Act 2025 s.72 (HGV Road User Levy Act 2013 Sch 1 para 5, Table 1)
+            href: https://www.legislation.gov.uk/ukpga/2025/8/section/72
+    2026-04-01:
+      value: 387
+      metadata:
+        reference:
+          - title: Finance Act 2026 s.98 (HGV Road User Levy Act 2013 Sch 1 para 5, Table 1)
+            href: https://www.legislation.gov.uk/ukpga/2026/11/section/98
+    # Announced, not yet law: Finance Bill 2026-27.
+    2027-04-01:
+      value: 405
+      metadata:
+        reference:
+          - title: Budget 2026 OOTLAR Annex A, Heavy Goods Vehicle (HGV) levy, Newest, cleanest vehicles (EURO VI or later), Above 31 tonnes and up to 38 tonnes (not yet law)
+            href: https://www.gov.uk/government/publications/budget-2026-overview-of-tax-legislation-and-rates-ootlar/annex-a-rates-and-allowances
+          - title: Budget 2026 OOTLAR para 1.79 (not yet law)
+            href: https://www.gov.uk/government/publications/budget-2026-overview-of-tax-legislation-and-rates-ootlar/budget-2026-overview-of-tax-legislation-and-rates-ootlar
+  metadata:
+    unit: currency-GBP
+    period: year
+    label: HGV road user levy yearly rate, Euro 6, band B
+    reference:
+      - title: HGV Road User Levy Act 2013 Sch 1 para 5, Table 1
+        href: https://www.legislation.gov.uk/ukpga/2013/7/schedule/1
+      - title: HGV Road User Levy Act 2013 s.5
+        href: https://www.legislation.gov.uk/ukpga/2013/7/section/5
+band_c:
+  description: Heavy goods vehicle road user levy yearly rate for a vehicle in band C (a revenue weight over 38,000kg) that meets the Euro 6 emissions standard.
+  values:
+    2023-08-01:
+      value: 576
+      metadata:
+        reference:
+          - title: Finance (No. 2) Act 2023 Sch 22 para 10 (HGV Road User Levy Act 2013 Sch 1 para 5, Table 1), in force 1 August 2023 (para 12)
+            href: https://www.legislation.gov.uk/ukpga/2023/30/schedule/22/paragraph/10/enacted
+    2025-04-01:
+      value: 597
+      metadata:
+        reference:
+          - title: Finance Act 2025 s.72 (HGV Road User Levy Act 2013 Sch 1 para 5, Table 1)
+            href: https://www.legislation.gov.uk/ukpga/2025/8/section/72
+    2026-04-01:
+      value: 619
+      metadata:
+        reference:
+          - title: Finance Act 2026 s.98 (HGV Road User Levy Act 2013 Sch 1 para 5, Table 1)
+            href: https://www.legislation.gov.uk/ukpga/2026/11/section/98
+    # Announced, not yet law: Finance Bill 2026-27.
+    2027-04-01:
+      value: 647
+      metadata:
+        reference:
+          - title: Budget 2026 OOTLAR Annex A, Heavy Goods Vehicle (HGV) levy, Newest, cleanest vehicles (EURO VI or later), Above 38 tonnes (not yet law)
+            href: https://www.gov.uk/government/publications/budget-2026-overview-of-tax-legislation-and-rates-ootlar/annex-a-rates-and-allowances
+          - title: Budget 2026 OOTLAR para 1.79 (not yet law)
+            href: https://www.gov.uk/government/publications/budget-2026-overview-of-tax-legislation-and-rates-ootlar/budget-2026-overview-of-tax-legislation-and-rates-ootlar
+  metadata:
+    unit: currency-GBP
+    period: year
+    label: HGV road user levy yearly rate, Euro 6, band C
+    reference:
+      - title: HGV Road User Levy Act 2013 Sch 1 para 5, Table 1
+        href: https://www.legislation.gov.uk/ukpga/2013/7/schedule/1
+      - title: HGV Road User Levy Act 2013 s.5
+        href: https://www.legislation.gov.uk/ukpga/2013/7/section/5

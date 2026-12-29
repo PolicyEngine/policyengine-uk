@@ -1,0 +1,24 @@
+description: Vaping products duty charged on each volume unit of vaping liquid produced in, or imported into, the UK.
+# The duty is charged from 1 October 2026 (Finance Act 2026 s.141(1)), so the
+# model states a zero before then. The rate is stored as the Act prints it,
+# per 10 millilitres (gov.hmrc.vaping_products_duty.volume_unit), and is
+# day-weighted over the fiscal year by firm_vaping_products_duty, so the
+# calendar date is kept.
+values:
+  0000-01-01: 0
+  2026-10-01:
+    value: 2.2
+    metadata:
+      reference:
+        - title: Finance Act 2026 s.115(2) (£2.20 per 10 millilitres)
+          href: https://www.legislation.gov.uk/ukpga/2026/11/section/115
+        - title: Finance Act 2026 s.141(1) (section 115 comes into force on 1 October 2026)
+          href: https://www.legislation.gov.uk/ukpga/2026/11/section/141
+metadata:
+  unit: currency-GBP
+  period: year
+  label: Vaping products duty rate per volume unit
+  reference:
+    - title: Finance Act 2026 s.115
+      href: https://www.legislation.gov.uk/ukpga/2026/11/section/115
+  preserve_calendar_dates: true

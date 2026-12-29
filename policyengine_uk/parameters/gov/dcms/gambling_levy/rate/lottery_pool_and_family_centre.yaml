@@ -1,0 +1,16 @@
+description: The Gambling Commission charges this statutory gambling levy rate on the leviable amount of family entertainment centre, gaming machine technical, lottery operating and pool betting operating licences, under the Gambling Levy Regulations 2025.
+values:
+  0000-01-01: 0
+  # The first levy period began on 1 April 2024 for society lottery licences
+  # and on 1 July 2024 for the other licences in this group (reg 2(1)). It is
+  # not modelled, so the 1 July 2024 date serves the whole group.
+  2024-07-01: 0.001
+metadata:
+  unit: /1
+  period: year
+  label: Statutory gambling levy rate, lottery, pool betting and family centre licences
+  reference:
+    - title: The Gambling Levy Regulations 2025 (SI 2025/213), regulation 4(5)
+      href: https://www.legislation.gov.uk/uksi/2025/213/regulation/4/made
+    - title: The Gambling Levy Regulations 2025 (SI 2025/213), regulation 2 (levy period and leviable amount)
+      href: https://www.legislation.gov.uk/uksi/2025/213/regulation/2/made

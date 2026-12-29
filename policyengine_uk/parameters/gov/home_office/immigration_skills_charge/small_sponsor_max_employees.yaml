@@ -1,0 +1,10 @@
+description: The Home Office treats a sponsor that employs no more than this many employees as a small or charitable sponsor under the Immigration Skills Charge Regulations 2017.
+values:
+  2017-04-06: 50
+metadata:
+  unit: person
+  period: year
+  label: Immigration skills charge small sponsor maximum employees
+  reference:
+    - title: Immigration Skills Charge Regulations 2017 (SI 2017/499) reg. 2, definition of small or charitable sponsor, limb (c)
+      href: https://www.legislation.gov.uk/uksi/2017/499/regulation/2

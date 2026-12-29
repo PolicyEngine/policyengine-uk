@@ -1,0 +1,10 @@
+description: Heavy goods vehicle road user levy yearly rates, by Euro emissions class and weight band.
+# Bands since 1 August 2023 (HGV Road User Levy Act 2013 Sch 1 Table 1B):
+# band A is a revenue weight over 11,999kg up to 31,000kg, band B over
+# 31,000kg up to 38,000kg and band C over 38,000kg. Each rate is in force
+# from its date and is read at 30 April.
+# Rates before 1 August 2023 (11 bands, and an exempt period from 1 August
+# 2020 to 31 July 2023) are not stored, and firm_hgv_road_user_levy has no
+# rule before 2024-25.
+metadata:
+  label: HGV road user levy yearly rates
