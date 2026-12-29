@@ -2,6 +2,7 @@ from policyengine_uk.model_api import *
 from policyengine_uk.utils.legacy_means_test_tax import TAXED_BUT_NOT_COUNTED_BENEFITS
 from policyengine_uk.variables.gov.dwp.housing_benefit.applicable_income._net_earnings import (
     legacy_applicable_income_tax,
+    legacy_national_insurance,
 )
 
 
@@ -14,7 +15,8 @@ class income_support_applicable_income(Variable):
         "statutory sick, maternity and paternity pay, spousal maintenance, "
         "miscellaneous income outside Part 2 capital and "
         "tariff income from capital, less the income tax on that income, "
-        "National Insurance, half of pension contributions, the Schedule 9 "
+        "National Insurance other than voluntary Class 3, half of pension "
+        "contributions, the Schedule 9 "
         "disregard for widowed parent's allowance and, in Great Britain, "
         "war pensions and guaranteed income payments, "
         "and the Schedule 8 earnings disregard, "
@@ -53,6 +55,7 @@ class income_support_applicable_income(Variable):
         "https://www.legislation.gov.uk/uksi/1987/1967/schedule/8",
         "https://www.legislation.gov.uk/uksi/1987/1967/regulation/36",
         "https://www.legislation.gov.uk/uksi/1987/1967/regulation/38",
+        "https://www.legislation.gov.uk/uksi/1987/1967/regulation/39",
         "https://www.legislation.gov.uk/uksi/1987/1967/regulation/35",
         "https://www.legislation.gov.uk/uksi/1987/1967/regulation/40",
         "https://www.legislation.gov.uk/uksi/1987/1967/regulation/48",
@@ -133,9 +136,11 @@ class income_support_applicable_income(Variable):
             IS.means_test.pension_contribution_deduction_rate,
             statutory_pay_is_earnings=False,
         )
-        tax = income_tax + add_for_members(
-            benunit, period, ["national_insurance"], members
-        )
+        # Reg 36(3) and Sch 9 para 4 cover Class 1 and reg 39(2) covers
+        # Class 4. The model still deducts entered Class 2 after its removal
+        # on 6 April 2024. Voluntary Class 3 is excluded.
+        national_insurance = legacy_national_insurance(person, period)
+        tax = income_tax + benunit.sum(national_insurance * members)
         income += add_for_members(benunit, period, ["social_security_income"], members)
         # IS Regs 1987 Sch 9 paras 81 and 88 disregard the Scottish carers'
         # two supplements, which social_security_income holds for income tax.

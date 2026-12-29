@@ -1,4 +1,5 @@
-"""The annual limits of the benefit cap, and whose benefits it counts.
+"""The annual limits of the benefit cap, whose benefits it counts, and the
+share of the year a grace period lifts it.
 
 Universal Credit and Housing Benefit apply the same four annual limits (UC
 Regs 2013 reg. 80A(2); HB Regs 2006 reg. 75CA(2)), each scheme deciding for
@@ -6,7 +7,9 @@ itself who is a single claimant. Both place a claimant in Greater London by
 the home they occupy (reg. 80A(3); reg. 75CA(3)).
 """
 
-from policyengine_core.model_api import select, where
+from policyengine_core.model_api import MONTHS_IN_YEAR, clip, min_, select, where
+
+from policyengine_uk.utils.supplied_inputs import is_supplied_input
 
 
 def benefit_cap_annual_limit(benunit, period, parameters, single_claimant_rate):
@@ -74,6 +77,23 @@ def benefit_cap_exempts_carers(benunit, period, parameters):
     return where(in_northern_ireland, True, exempt_in_great_britain)
 
 
+def counted_guardians_allowance(benunit, period, parameters, couple):
+    """The couple's Guardian's Allowance, where the cap counts it.
+
+    Great Britain's two caps counted it, and gave no exemption for it, until
+    7 November 2016 (HB Regs 2006 reg 75G and UC Regs 2013 reg 79(4) as first in
+    force), and so did Northern Ireland's Housing Benefit cap from its start on
+    31 May 2016 (SR 2006/405 reg 73G). Since then entitlement lifts the cap. The
+    model works by the year. 2016-17, the year of the change, keeps the cap and
+    leaves the allowance out of it: that is nearer to the law than counting it
+    in all 52 weeks.
+    """
+    for year in (period, period.offset(1, "year")):
+        if parameters(year).gov.dwp.benefit_cap.guardians_allowance_exempt:
+            return benunit.empty_array()
+    return benunit.sum(benunit.members("guardians_allowance", period) * couple)
+
+
 def counted_carers_allowance(benunit, period, parameters, couple):
     """The couple's Carer's Allowance, where the cap counts it."""
     exempt = benefit_cap_exempts_carers(benunit, period, parameters)
@@ -81,3 +101,30 @@ def counted_carers_allowance(benunit, period, parameters, couple):
         return benunit.empty_array()
     paid = benunit.sum(benunit.members("carers_allowance", period) * couple)
     return where(exempt, 0, paid)
+
+
+def grace_period_share(benunit, period, variable, periods_in_year):
+    """The share of the year a grace period lifts the cap, from ``variable``.
+
+    ``variable`` counts the months or weeks of this year. The engine carries
+    an input into later years that have none, and a grace period ends, so only
+    a count supplied for this year is used.
+    """
+    count = benunit(variable, period)
+    if not is_supplied_input(benunit, variable, period, count):
+        return benunit.empty_array()
+    return clip(count, 0, periods_in_year) / periods_in_year
+
+
+def uc_grace_period_share(benunit, period, parameters):
+    """The share of the year's assessment periods in a grace period (UC Regs
+    2013 reg. 82(1)(b)), at most one grace period's length."""
+    share = grace_period_share(
+        benunit, period, "uc_benefit_cap_grace_period_months", MONTHS_IN_YEAR
+    )
+    if not share.any():
+        return share
+    longest = parameters(
+        period
+    ).gov.dwp.universal_credit.benefit_cap.grace_period_months
+    return min_(share, longest / MONTHS_IN_YEAR)
