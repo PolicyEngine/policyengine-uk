@@ -240,3 +240,21 @@
     net_income: 50_270.06
   output:
     low_earners_pension_payment: 2_513.39
+
+# £13,107.29 / 0.8 = £16,384.1125 raises the limit to £54,084.1125, and
+# £54,084.12 is taxable. Relief at source would save £13,200 + £4,000.
+# Net pay saves £10,816.83 + £4,000. The gains cover the tax on the gift.
+- name: A large gift beside an entered total
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    region: LONDON
+    age: 35
+    employment_income: 66_654.12
+    net_income: 66_654.12
+    employee_pension_contributions: 66_000
+    employer_pension_contributions: 14_000
+    capital_gains: 30_000
+    gift_aid: 13_107.29
+  output:
+    low_earners_pension_payment: 2_383.18

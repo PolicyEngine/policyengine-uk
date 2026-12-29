@@ -354,7 +354,12 @@ def payment_to(
     at_source = where(contributor, max_(0, relief - contributions), 0)
     income_before_relief = person("net_income", period)
     gift = person("gift_aid_grossed_up", period)
-    limit = basic_rate_limit + exact_from_parts(person, "gift_aid_grossed_up", period)
+    # An entered total is compared as it is stored, so the gift is too.
+    limit = basic_rate_limit + (
+        gift
+        if total_entered
+        else exact_from_parts(person, "gift_aid_grossed_up", period)
+    )
     nil = np.zeros(person.count)
     held = {name: person(name, period) for name in CHOICES}
     # What the contributor would have chosen without the relief.
