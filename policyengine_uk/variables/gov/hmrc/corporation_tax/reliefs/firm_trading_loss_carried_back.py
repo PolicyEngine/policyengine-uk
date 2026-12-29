@@ -1,4 +1,5 @@
 from policyengine_uk.model_api import *
+from policyengine_uk.utils.firm_loss_sources import unrelieved_trading_loss
 
 
 class firm_trading_loss_carried_back(Variable):
@@ -10,15 +11,17 @@ class firm_trading_loss_carried_back(Variable):
         "12 months (CTA 2010 s.37(3)(b)): the lower of the loss left after "
         "relief against the same year's other profits and the earlier "
         "year's profits still available (firm_carry_back_profits_available). "
-        "The loss is the negative part of firm_profits_before_losses, "
-        "leaving out a negative firm_non_trading_profits, less "
+        "The loss is that of the trade alone, after every deduction of the "
+        "trade, less "
         "the loss surrendered as group relief (firm_trading_loss_surrendered) "
         "and the loss surrendered for an SME R&D payable credit "
         "(firm_rd_surrenderable_loss), which the model takes to come first. "
         "The model assumes every company that can carry a loss back does "
         "so, ahead of any land remediation tax credit. Positive "
-        "firm_non_trading_profits absorb the loss first; a non-trading "
-        "deficit is not a loss in the trade, so it is left out. Not "
+        "firm_non_trading_profits absorb the loss first, less what a UK "
+        "property business loss takes of them. A UK property business loss "
+        "(s.62) and a non-trading deficit are not losses in the trade, so "
+        "they are left out. Not "
         "modelled: the carry-back of a non-trading deficit, "
         "the extended 3-year carry-back for periods ending 1 April 2020 to "
         "31 March 2022 (Finance Act 2021), and terminal loss relief "
@@ -30,11 +33,11 @@ class firm_trading_loss_carried_back(Variable):
     reference = (
         "https://www.legislation.gov.uk/ukpga/2010/4/section/37",
         "https://www.legislation.gov.uk/ukpga/2010/4/section/39",
+        "https://www.legislation.gov.uk/ukpga/2010/4/section/62",
     )
 
     def formula(firm, period, parameters):
-        non_trading_deficit = min_(firm("firm_non_trading_profits", period), 0)
-        loss = max_(non_trading_deficit - firm("firm_profits_before_losses", period), 0)
+        loss = unrelieved_trading_loss(firm, period, parameters)
         surrendered = max_(firm("firm_trading_loss_surrendered", period), 0) + firm(
             "firm_rd_surrenderable_loss", period
         )

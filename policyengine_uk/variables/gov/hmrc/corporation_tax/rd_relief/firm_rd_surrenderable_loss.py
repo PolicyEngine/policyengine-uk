@@ -1,4 +1,5 @@
 from policyengine_uk.model_api import *
+from policyengine_uk.utils.firm_loss_sources import profits_relieving_trading_loss
 
 
 class firm_rd_surrenderable_loss(Variable):
@@ -15,7 +16,8 @@ class firm_rd_surrenderable_loss(Variable):
         "period under section 37(3)(a) of the Corporation Tax Act 2010 "
         "(section 1056(2)(a)), so the loss is reduced by the company's "
         "positive non-trading profits, against which firm_profits_before_losses "
-        "already sets it. A ring fence loss is reduced by all the company's "
+        "already sets it, less what a UK property business loss takes of "
+        "them first (section 62(3)). A ring fence loss is reduced by all the company's "
         "other profits, though the model still taxes those in full. Losses "
         "brought forward are ignored, as section "
         "1056(3) requires. The loss is also reduced by any "
@@ -41,7 +43,7 @@ class firm_rd_surrenderable_loss(Variable):
             where(
                 firm("firm_rd_relief_in_ring_fence", period),
                 firm("firm_profits_before_losses", period),
-                firm("firm_non_trading_profits", period),
+                profits_relieving_trading_loss(firm, period, parameters),
             ),
             0,
         )

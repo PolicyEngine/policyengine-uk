@@ -664,3 +664,24 @@
     # 109,928.55 / 139,928.55) = 63,743.50.
     # Second: one penny over, so 671,776.54 x (1 - 30% - 10%).
     firm_rdec_excess_payable: [63_743.5, 403_065.92]
+
+- name: A UK property business loss takes other profits before the R&D loss does, 2022.
+  period: 2022
+  absolute_error_margin: 0.01
+  input:
+    firm_legal_form: [COMPANY, COMPANY]
+    firm_is_sme: [true, true]
+    firm_qualifying_rd_expenditure: [100_000, 100_000]
+    firm_total_relevant_expenditure: [1_000_000, 1_000_000]
+    firm_taxable_trading_profit: [-100_000, -100_000]
+    firm_non_trading_profits: [50_000, 50_000]
+    firm_uk_property_business_profit: [10_000, 10_000]
+    firm_land_remediation_expenditure_property_business: [40_000, 0]
+  output:
+    # 1. Property result 10,000 - 50% x 40,000 = -10,000; the 40,000 of other
+    #    profits relieves it first, leaving 30,000 for the trading loss of
+    #    100,000 + 130,000 = 230,000: 200,000.
+    # 2. With no property loss all 50,000 relieves it, as in Case 21: 180,000.
+    firm_rd_surrenderable_loss: [200_000, 180_000]
+    # 1. The property loss is fully relieved: no land remediation credit.
+    firm_land_remediation_tax_credit: [0, 0]
