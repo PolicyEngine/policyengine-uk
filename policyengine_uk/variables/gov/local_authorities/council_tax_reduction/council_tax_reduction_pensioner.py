@@ -13,7 +13,9 @@ class council_tax_reduction_pensioner(Variable):
         "on Income Support, income-based Jobseeker's Allowance or "
         "income-related Employment and Support Allowance, or has an award of "
         "Universal Credit. A mixed-age couple on Universal Credit is therefore "
-        "not a pensioner in England, Wales or Scotland. Wholly pension-age "
+        "not a pensioner in England, Wales or Scotland. The model keeps one "
+        "that has the award only while the minimum income floor is suspended "
+        "for part of the year a pensioner. Wholly pension-age "
         "tax credit migrants whose upper UC age limit is waived under "
         "regulation 60A retain pensioner treatment in England from the "
         "2025-26 scheme year and Wales from 2026-27; Scotland treats their "
@@ -116,8 +118,23 @@ class council_tax_reduction_pensioner(Variable):
         # Other awards with no working-age applicant retain the existing
         # approximation for a final UC assessment-period run-on or an award
         # made in error (SI 2012/2885 reg 3(2); SSI 2021/249 reg 3(2)).
+        # With student income a supplied payment is an award too, as in
+        # council_tax_reduction_universal_credit_award. Without it, a payment
+        # supplied for a family that the model finds no award for counts as
+        # it did before student income was modelled.
+        has_student_income = benunit.any(
+            applicant_or_partner
+            & person("is_uc_assessed_claimant", period)
+            & (person("uc_student_income", period) > 0)
+        )
         universal_credit_award = (
-            benunit("is_uc_entitled", period)
+            (
+                benunit("is_uc_entitled", period)
+                | (has_student_income & (benunit("universal_credit", period) > 0))
+            )
+            & ~benunit(
+                "council_tax_reduction_uc_award_only_in_suspended_months", period
+            )
             & ~head_applies_alone
             & (
                 working_age_applicant

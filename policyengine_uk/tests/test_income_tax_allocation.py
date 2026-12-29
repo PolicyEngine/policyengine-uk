@@ -1531,10 +1531,12 @@ def test_search_keeps_a_rounding_within_half_a_penny_of_the_shared_allowances():
     them: 10.75% above the £500 allowance, £3,566.28, or £3,314.28 after the
     £252 reduction. With no property income the two deductions must take the
     whole shared amount, and float32 cannot hold the deduction from dividends.
-    The nearest value, £18,935.298828125, leaves income over the limit;
-    ``main`` stores it and charges £3,566.29. The next value up,
-    £18,935.30078125, sets 0.08p more than the shared amount, within
-    ``OVER_DEDUCTION``, and meets the rate test, so the search keeps it."""
+    The nearest value, £18,935.298828125, leaves income 0.12p over the limit. An
+    entry over it would sit a penny over, and the model bounds its float32 error
+    well under half of that, so the rate test reads the rounding as income at
+    the limit (#2924, ``_hidden_excess``). The next value up, £18,935.30078125,
+    meets the test too, but leaves no less tax, so the search keeps the nearest.
+    """
     year = 2027
     sim = explicit_couples(
         year,
@@ -1548,7 +1550,8 @@ def test_search_keeps_a_rounding_within_half_a_penny_of_the_shared_allowances():
     )
     assert sim.calculate("meets_marriage_allowance_income_conditions", year)[0]
     to_dividends = sim.calculate("received_allowances_dividend_income", year)[0]
-    assert to_dividends == 18_935.30078125
+    assert to_dividends == 18_935.298828125
+    assert sim.calculate("marriage_allowance_tax_reduction", year)[0] == 252
     tax = sim.calculate("income_tax", year).astype(float)[0]
     assert tax == pytest.approx(3_314.28, abs=0.01)
 
@@ -2081,7 +2084,7 @@ def test_search_finds_the_share_at_the_limit_less_the_room():
     rate test allows. Net income is over £65,536, so the test keeps 3.9p of
     room under the threshold. The share that leaves £31,091.96 of property
     income and £1,000.03 of savings lies on the line the search adds at the
-    limit less the room, and it sets £20,499.96 against savings. Without that
+    limit less the room, and it sets £20,499.97 against savings. Without that
     line the search sets £20,000 against savings, which leaves £500 more of
     savings at 24% and £500 less of property income at 21%, and the tax is
     £15 more. The test pins the share and not the tax, since the model
@@ -2103,7 +2106,9 @@ def test_search_finds_the_share_at_the_limit_less_the_room():
     )
     assert sim.calculate("meets_marriage_allowance_income_conditions", year)[0]
     to_savings = sim.calculate("received_allowances_savings_income", year)[0]
-    assert to_savings == 20_499.96484375
+    # £31,092 less £0.0387 of room is £31,091.9613 of property income. The other
+    # £1,000.0287 of the £32,091.99 is savings.
+    assert to_savings == pytest.approx(21_500 - 1_000.0287, abs=0.004)
     property_left = sim.calculate("non_savings_income_after_allowances", year)[0]
     assert property_left == pytest.approx(31_092 - 0.0387, abs=0.01)
 

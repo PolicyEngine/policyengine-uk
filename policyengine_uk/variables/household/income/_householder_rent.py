@@ -1,7 +1,12 @@
 from policyengine_uk.model_api import *
+from policyengine_uk.utils.contributed_rent import (
+    recorded_family_rent,
+    recorded_personal_rent,
+    rent_multiplier,
+)
 from policyengine_uk.utils.single_precision import exact_pence
-from policyengine_uk.variables.household.consumption.rent.liable_for_share_of_household_rent import (
-    shares_rent_with_head,
+from policyengine_uk.variables.gov.local_authorities.council_tax_reduction.council_tax_reduction_joint_liability_share import (
+    shares_council_tax_with_head,
 )
 from policyengine_uk.variables.household.income.pays_rent_to_householder import (
     householder_rent_pence,
@@ -107,7 +112,7 @@ def joint_tenant_outside_hb_family(person, period):
     return (
         person("is_liable_for_household_rent", period)
         & ~person("is_claimant_or_partner", period)
-        & ~person("is_child_or_young_person_for_legacy_benefits", period)
+        & ~person("is_child_or_young_person_for_housing_benefit", period)
     )
 
 
@@ -123,23 +128,26 @@ def hb_tenant_other_than_householder(person, period, *, claimants_only=True):
 def commercial_payer_to_head_only(person, period, *, housing_benefit=False):
     """HB reg 3(2)(e)(i), SSI 2012/319 reg 3(2)(e) and SI 2012/2885
     reg 9(2)(e) exclude a commercial payer only for the person they pay.
-    A joint tenant personally liable for rent stays excluded under (d).
+    The joint liability exclusion in (d) concerns rent for HB and council
+    tax for CTR (also Merton para 9(2)(d)-(e)).
     """
     known = householder_rent_facts_known(person, period)
     if not known.any():
         return known
-    commercial = hb_commercial_payer if housing_benefit else ctr_commercial_payer
-    residence = person.benunit("non_dependant_normally_resides_with", period)
-    liable = person("is_liable_for_household_rent", period)
     if housing_benefit:
+        commercial = hb_commercial_payer(person, period)
+        liable = person("is_liable_for_household_rent", period)
         sharer = hb_tenant_other_than_householder(person, period)
         # HB reg 3(2)(a). A tenant's own partner belongs to their claim.
         claimant = person("is_claimant_or_partner", period)
         liable = liable | (claimant & person.benunit.any(claimant & liable))
     else:
-        sharer = shares_rent_with_head(person.benunit, period)
+        commercial = ctr_commercial_payer(person, period)
+        liable = person("council_tax_reduction_liable_person", period)
+        sharer = shares_council_tax_with_head(person, period)
+    residence = person.benunit("non_dependant_normally_resides_with", period)
     return (
-        commercial(person, period)
+        commercial
         & known
         & ~liable
         & person.household.any(sharer)
@@ -245,8 +253,8 @@ def direct_rent_weights(benunit, period, *, uc_listed=None):
         & (
             ~benunit.any(payer)
             | (
-                benunit("benunit_rent", period)
-                > benunit.sum(payer * person("personal_rent", period))
+                recorded_family_rent(benunit, period)
+                > benunit.sum(payer * recorded_personal_rent(person, period))
             )
             | (benunit("share_of_household_rent", period) > 0)
         )
@@ -306,8 +314,11 @@ def _lodging_rent(benunit, period, gross, uc_listed):
 
 
 def rent_after_householder_liability_test(benunit, period, *, uc_listed=None):
-    """Apply the claim's share to direct rent and add its eligible lodging."""
-    gross = benunit("benunit_rent", period)
+    """Apply the claim's share to direct rent and add its eligible lodging.
+
+    Every amount here is as recorded. The contributed change to rents raises
+    the result."""
+    gross = recorded_family_rent(benunit, period)
     lodging, covered = _lodging_rent(benunit, period, gross, uc_listed)
     person = benunit.members
     liable = person("is_liable_for_household_rent", period)
@@ -352,7 +363,7 @@ def rent_after_householder_liability_test(benunit, period, *, uc_listed=None):
             direct,
         )
     share = claim_share_of_direct_rent(benunit, period, uc_listed=uc_listed)
-    return direct * share + covered
+    return (direct * share + covered) * rent_multiplier(benunit, period)
 
 
 def householder_housing_claim_allowed(benunit, period, rent_variable, barred=None):

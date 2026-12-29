@@ -1,5 +1,6 @@
 from policyengine_uk.model_api import *
 from policyengine_uk.utils.income_tax import net_income_from_adjusted_net_income
+from policyengine_uk.utils.single_precision import exact_difference
 from policyengine_uk.utils.supplied_inputs import supplied_input
 
 
@@ -12,7 +13,10 @@ class net_income(Variable):
         "against general income and before pension relief, personal "
         "allowances and the Gift Aid adjustment to adjusted net income. "
         "Pension relief is deducted through allowances. Gift Aid extends rate limits and reduces "
-        "adjusted net income, but does not reduce the income charged to tax."
+        "adjusted net income, but does not reduce the income charged to tax. "
+        "If you override this amount for anyone, enter it for everyone for that year. "
+        "An omitted entry or an explicit zero gives no low earner’s pension "
+        "payment when any income is left after the contributions."
     )
     definition_period = YEAR
     reference = dict(
@@ -33,6 +37,8 @@ class net_income(Variable):
         # personal allowances, Gift Aid's ANI adjustment and tax rate limits.
         return max_(
             0,
-            person("net_income_before_trade_loss_relief", period)
-            - person("trade_loss_relief_against_general_income", period),
+            exact_difference(
+                person("net_income_before_trade_loss_relief", period),
+                person("trade_loss_relief_against_general_income", period),
+            ),
         )

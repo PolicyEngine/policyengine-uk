@@ -2,8 +2,8 @@
 
 ``land_transaction_tax`` (Wales) and ``land_and_buildings_transaction_tax``
 (Scotland) are already annual: they charge the prices of properties bought
-in the year and the tax on each year's addition to cumulative rent. Their
-expected values, ``expected_ltt`` and ``expected_lbtt``, are what
+in the year and the rent of a lease granted in the year. Their expected
+values, ``expected_ltt`` and ``expected_lbtt``, are what
 ``household_tax``, ``gov_tax`` and ``pre_budget_change_household_tax`` sum,
 so the expected value must be the liability itself. Issue 2246: both used to
 be multiplied by a 4.5% property sale rate, discounting the purchase draw a
@@ -19,7 +19,7 @@ it twice:
 The population varies the year (2022 to 2030), each household's region
 (all four nations), purchases of main, additional and non-residential
 property (or none), first-home status, residential and non-residential
-rent with cumulative rent, earnings and positive weights. "Equal" means
+rent with the terms of new leases, earnings and positive weights. "Equal" means
 equal up to the float32 rounding of the totals (32 float32 ulps of the
 largest value compared, per household); "exactly" means bit-equal.
 
@@ -85,7 +85,7 @@ ULPS = 32
 
 purchase = st.one_of(st.just(0.0), st.floats(40_000, 5_000_000))
 rent = st.one_of(st.just(0.0), st.floats(1_000, 400_000))
-cumulative_rent = st.one_of(st.just(0.0), st.floats(1_000, 3_000_000))
+new_lease_term = st.one_of(st.just(0.0), st.integers(1, 30))
 
 household = st.fixed_dictionaries(
     {
@@ -95,9 +95,9 @@ household = st.fixed_dictionaries(
         "additional_residential_property_purchased": purchase,
         "non_residential_property_purchased": purchase,
         "rent": rent,
-        "cumulative_residential_rent": cumulative_rent,
+        "new_residential_lease_term": new_lease_term,
         "non_residential_rent": rent,
-        "cumulative_non_residential_rent": cumulative_rent,
+        "new_non_residential_lease_term": new_lease_term,
         "household_weight": st.floats(1, 10_000),
         "employment_income": st.floats(0, 200_000),
     }

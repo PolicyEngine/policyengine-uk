@@ -1,4 +1,5 @@
 from policyengine_uk.model_api import *
+from policyengine_uk.utils.single_precision import exact_difference
 
 
 class adjusted_net_income(Variable):
@@ -10,7 +11,11 @@ class adjusted_net_income(Variable):
         "adjustments in ITA 2007 s.58. The model's net_income is before "
         "pension relief, so both relieved employee and personal contributions "
         "are deducted here. Pension relief separately enters allowances once "
-        "when calculating the income charged to tax."
+        "when calculating the income charged to tax. If you override adjusted "
+        "net income for anyone, enter it for everyone for that year. The "
+        "model cannot distinguish an omitted entry from an explicit zero. "
+        "Either gives no low earner’s pension payment when any income "
+        "is left after the contributions."
     )
     definition_period = YEAR
     reference = dict(
@@ -24,8 +29,8 @@ class adjusted_net_income(Variable):
         # employee contributions gross in net_income, with their relief in
         # allowances, so deduct that relief here too. Taxable-income bases
         # continue to use net_income and allowances: no second deduction.
-        return (
-            person("net_income", period)
-            - person("gift_aid_grossed_up", period)
-            - person("pension_contributions_relief", period)
+        return exact_difference(
+            person("net_income", period),
+            person("gift_aid_grossed_up", period),
+            person("pension_contributions_relief", period),
         )

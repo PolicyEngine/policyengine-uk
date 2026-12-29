@@ -1,15 +1,20 @@
 import numpy as np
 from policyengine_core.errors import CycleError
 from policyengine_core.model_api import add, max_
+from policyengine_core.parameters import get_parameter
 
 from policyengine_uk.utils.pensions import (
     pension_contributions_relief_amount,
     relevant_uk_earnings,
 )
+from policyengine_uk.utils.single_precision import (
+    STEPS,
+    ExactPounds,
+    exact_amount_if_unique,
+)
 from policyengine_uk.utils.supplied_inputs import is_supplied_input, supplied_input
 from policyengine_uk.variables.gov.hmrc.income_tax.allowances import (
     cps_baseline_marriage_allowance_debit as baseline_debit_input,
-    marriage_allowance_transferable_amount as statutory_transfer,
 )
 
 CPS_FULL_TRANSFER = "cps_uses_full_personal_allowance_transfer"
@@ -18,11 +23,13 @@ CPS_RESTORED_STATUTORY_DEBIT = "cps_restored_statutory_debit"
 # Half a float32 step for values from £131,072 to £262,144.
 SOURCE_ALLOWANCE_ROUNDING = 2.0**-7
 CPS_SPLIT_ELECTION = "cps_elects_to_split_income"
+ALLOWANCES = "allowances"
+STATUTORY_MARRIAGE_ALLOWANCE = "marriage_allowance"
 STATUTORY_MARRIAGE_ALLOWANCE_VARIABLES = frozenset(
     {
         "is_marriage_allowance_spouse",
         "makes_marriage_allowance_election",
-        "marriage_allowance",
+        STATUTORY_MARRIAGE_ALLOWANCE,
         "marriage_allowance_appropriate_percentage",
         "marriage_allowance_if_income_conditions_met",
         "marriage_allowance_reduction_at_stake",
@@ -51,14 +58,35 @@ def income_tax_base(person, name, period):
     return person(income_tax_base_name(person, name), period)
 
 
-def personal_allowance_before_election(person, period, parameters, *, ani=None):
+def personal_allowance_amount(person, period, gov):
+    """Section 35(1) amount before taper or Marriage Allowance."""
+    ordinary = gov.hmrc.income_tax.allowances.personal_allowance.amount
+    pensioner = gov.contrib.conservatives.pensioner_personal_allowance
+    if pensioner <= ordinary:
+        return ordinary
+    return np.where(person("is_SP_age", period), pensioner, ordinary)
+
+
+def personal_allowance_before_election(
+    person, period, parameters, *, ani=None, amount=None
+):
     """The tapered s. 35 allowance, before any transfer."""
-    allowance = parameters(period).gov.hmrc.income_tax.allowances.personal_allowance
+    gov = parameters(period).gov
+    allowance = gov.hmrc.income_tax.allowances.personal_allowance
+    if amount is None:
+        amount = personal_allowance_amount(person, period, gov)
     if ani is None:
         ani = person("adjusted_net_income", period)
+    # The allowance falls by whole pounds (s. 35(3)), so income held a float32
+    # step under £50,770, say, can miss a pound of the reduction. Read income
+    # within a step of a whole penny as that penny.
+    held = np.asarray(ani, dtype=np.float64)
+    pence = np.round(held, 2)
+    step = np.spacing(np.abs(held).astype(np.float32)).astype(np.float64)
+    ani = np.where(np.abs(held - pence) <= step, pence, held)
     excess = max_(0, ani - allowance.maximum_ANI)
     reduction = excess * allowance.reduction_rate
-    return max_(0, np.ceil(allowance.amount - reduction))
+    return max_(0, np.ceil(amount - reduction))
 
 
 def supplied_tax_input(person, name, period):
@@ -72,7 +100,7 @@ def supplied_tax_input(person, name, period):
 
 
 def _covered_supplied_allowances(person, period):
-    if supplied_tax_input(person, "allowances", period) is not None:
+    if supplied_tax_input(person, ALLOWANCES, period) is not None:
         return cps_full_transfer_mask(person, period)
     return None
 
@@ -118,6 +146,10 @@ def validated_cps_baseline_marriage_allowance_debit(person, period):
                 person, "marriage_allowance_transferable_amount", period
             )
             if transferable is None:
+                from policyengine_uk.variables.gov.hmrc.income_tax.allowances import (
+                    marriage_allowance_transferable_amount as statutory_transfer,
+                )
+
                 # The statutory formula includes the fixed 2015–16 amount.
                 # The CPS replacement is nil on the covered rows.
                 formula = (
@@ -255,6 +287,73 @@ def listed_statutory_marriage_allowance_value(person, period, name, list_name):
         ) from error
 
 
+def _adds_up_for_person(variable, period):
+    """Whether a person's variable is only the sum of the ones it lists."""
+    return (
+        bool(variable.adds)
+        and not variable.subtracts
+        and variable.entity.key == "person"
+        and variable.get_formula(period) is None
+    )
+
+
+def exact_total(person, period, name):
+    """The stored total ``name``, as the pennies its parts add up to.
+
+    Core adds a variable's ``adds`` in 32 bits, so whole pennies can come out a
+    few 32-bit steps from their total. An amount further from it was worked out
+    another way, and an amount that was entered is its own total: both stay as
+    stored."""
+    stored = person(name, period)
+    if isinstance(stored, ExactPounds):
+        return stored
+    system = person.simulation.tax_benefit_system
+    variables = system.variables
+    variable = variables[name]
+    parts = variable.adds or ()
+    if isinstance(parts, str):
+        parts = get_parameter(system.parameters, parts)(period.start)
+    if (
+        not all(part in variables for part in parts)
+        or variable.get_formula(period) is not None
+        or is_supplied_input(person, name, period, stored)
+    ):
+        return stored
+    # A part can be a total of its own.
+    total = sum(
+        exact_amount_if_unique(
+            exact_total(person, period, part)
+            if _adds_up_for_person(variables[part], period)
+            else add(person, period, [part])
+        )
+        for part in parts
+    )
+    # The step at zero is subnormal, which numpy reports as an underflow, and an
+    # infinite amount has none.
+    with np.errstate(invalid="ignore", under="ignore"):
+        near = np.abs(total - stored) <= STEPS * np.spacing(np.abs(stored))
+    return np.where(near, total, stored)
+
+
+def add_exact_with_statutory_marriage_allowance(person, period, names, list_name):
+    """The same sum, added in 64 bits from the amounts the stored 32-bit
+    numbers stand for, so that whole pennies add up to whole pennies. A reform
+    can list a yes-or-no variable, which Core's sum treats in its own way, so
+    a list with one keeps that sum."""
+    variables = person.simulation.tax_benefit_system.variables
+    amounts = [
+        exact_total(person, period, name)
+        if name not in STATUTORY_MARRIAGE_ALLOWANCE_VARIABLES
+        and name in variables
+        and _adds_up_for_person(variables[name], period)
+        else add_with_statutory_marriage_allowance(person, period, [name], list_name)
+        for name in names
+    ]
+    if any(np.asarray(amount).dtype == bool for amount in amounts):
+        return add_with_statutory_marriage_allowance(person, period, names, list_name)
+    return sum(exact_amount_if_unique(amount) for amount in amounts)
+
+
 def add_with_statutory_marriage_allowance(person, period, names, list_name):
     """Sum listed amounts while masking statutory Marriage Allowance terms."""
     statutory = STATUTORY_MARRIAGE_ALLOWANCE_VARIABLES.intersection(names)
@@ -282,7 +381,11 @@ def personal_reliefs_for_income_tax(
     A notional tax may also count the statutory receipt where it remains in
     force. The signed CPS amount includes the receipt and the donor's deduction.
     """
-    allowances = ["personal_allowance", "blind_persons_allowance"]
+    allowances = [
+        "personal_allowance",
+        "blind_persons_allowance",
+        "blind_persons_allowance_from_claim",
+    ]
     transfer = "cps_personal_allowance_transfer"
     if transfer not in person.simulation.tax_benefit_system.variables:
         if include_marriage_allowance:
@@ -296,9 +399,13 @@ def personal_reliefs_for_income_tax(
     return reliefs
 
 
+# The Step 2 reliefs (ITA 2007 s. 23) still held in net income. Trade loss relief
+# is already deducted there.
+STEP_2_RELIEFS = ("charitable_investment_gifts", "other_deductions")
+
+
 def step_2_reliefs(person, period):
-    # Trade loss relief is already deducted in net income.
-    return add(person, period, ["charitable_investment_gifts", "other_deductions"])
+    return add(person, period, list(STEP_2_RELIEFS))
 
 
 def non_pension_reliefs_at_step_3(person, period):
@@ -409,6 +516,97 @@ def first_extended_scottish_threshold(scale):
     return 1 if len(scale.thresholds) == 3 else 2
 
 
+def starting_rate_limit_used_by_relief_at_source(person, period):
+    """How much of the starting rate limit for savings relief at source hides.
+
+    The model takes a personal pension contribution off non-savings income,
+    which gives basic rate relief on it. In law the relief is given at source
+    (FA 2004 s. 192(1)) and that income stays in place. A qualifying claim
+    can raise rate limits (s. 192(4)–(4B)) but never the starting rate limit
+    for savings (ITA 2007 s. 12(3)). So the non-savings income left after
+    allowances sits higher in law than in the model, by up to the
+    contribution, and uses up that much more of the limit. A net pay
+    contribution does come off employment income (s. 193(2)), so it counts
+    first and hides nothing. The formula sets allowances against non-savings
+    income first; a share that moves some of them to savings or dividends
+    raises both positions by the same amount.
+    """
+    relief = np.asarray(person("pension_contributions_relief", period), np.float64)
+    at_source = np.clip(person("personal_pension_contributions", period), 0, relief)
+    if not (at_source > 0).any():
+        return np.zeros(person.count)
+
+    def base(name):
+        return np.asarray(income_tax_base(person, name, period), dtype=np.float64)
+
+    loss_relief = base("trade_loss_relief_against_general_income")
+    allowances = base("allowances")
+    savings = np.maximum(0, base("taxable_savings_interest_income"))
+    dividends = np.maximum(0, base("taxable_dividend_income"))
+    non_savings = np.maximum(
+        0,
+        base("net_income") + loss_relief - savings - dividends,
+    )
+    # As the allocation holds pension relief on non-savings income.
+    held = np.clip(relief, 0, np.minimum(np.maximum(0, allowances), non_savings))
+    held_at_source = np.maximum(0, held - (relief - at_source))
+    left = non_savings - (loss_relief + allowances)
+    in_law = np.maximum(0, left + held_at_source)
+    hidden = in_law - np.maximum(0, left)
+
+    income_tax = person.simulation.tax_benefit_system.parameters(
+        str(period)
+    ).gov.hmrc.income_tax
+    rates = income_tax.rates
+    extra_band = 0
+    scale = rates.scotland.rates
+    basic_rate = rates.uk.rates[0]
+    savings_rate = rates.savings.basic
+    if len(scale.rates) > 1 and scale.rates[0] < basic_rate and savings_rate > 0:
+        # The Scottish starter slice saves only 19% through the deduction.
+        # Give the missing percentage point through the savings band, which is
+        # worth the savings rate (24% from 2027-28), up to the interest
+        # available. Only the restored band can be removed,
+        # even when the contribution exceeds the whole £5,000 limit.
+        remaining = np.maximum(0, left)
+        starter_slice = np.minimum(
+            hidden, np.maximum(0, scale.thresholds[1] - remaining)
+        )
+        missing = starter_slice * (basic_rate - scale.rates[0])
+        restored = np.maximum(0, rates.savings_starter_rate.allowance - remaining)
+        adjusted = np.maximum(0, np.minimum(hidden, restored) - missing / savings_rate)
+        # Round towards relief at the model's float32 precision so a
+        # rounded-up tax charge cannot eat into the starter-rate credit.
+        adjusted = np.nextafter(adjusted.astype(np.float32), np.float32(0))
+        applies = person("pays_scottish_income_tax", period) & (missing > 0)
+        hidden = np.where(applies, adjusted, hidden)
+        # Once taxed interest runs out, extra band can release allowances
+        # against dividends at less than basic rate too.
+        extra_band = np.where(applies, missing / savings_rate, 0)
+
+    # Only the excess over taxable wages, pension, rent and taxed interest
+    # risks giving relief at a lower dividend rate (#3346). The savings
+    # allowance sits above the unused starting band (ITA 2007 ss. 12–12B).
+    if period.start.year < 2016:
+        # Until #3598 models the 2015-16 dividend credit, keep the old limit.
+        dividend_shortfall = dividends > 0
+    else:
+        starter = rates.savings_starter_rate
+        unused = np.maximum(0, starter.allowance - in_law * starter.phase_out)
+        taxed_interest = np.maximum(0, savings - unused - base("savings_allowance"))
+        dividend_shortfall = (dividends > income_tax.allowances.dividend_allowance) & (
+            at_source + extra_band > in_law + taxed_interest
+        )
+    return np.where(dividend_shortfall, 0, hidden)
+
+
+def starting_rate_limit(person, period, income_tax):
+    """The starting rate limit for savings, in the model's income positions."""
+    starting_rate = income_tax.rates.savings_starter_rate
+    hidden = starting_rate_limit_used_by_relief_at_source(person, period)
+    return np.maximum(0, starting_rate.allowance - hidden * starting_rate.phase_out)
+
+
 def taxable_savings_income_in_band(
     person,
     period,
@@ -440,7 +638,7 @@ def taxable_savings_income_in_band(
     starting_end = other_income + person("savings_starter_rate_income", period)
     starting_in_band = np.maximum(0, np.minimum(band_end, starting_end) - band_start)
     nil_start = np.maximum(
-        np.maximum(other_income, income_tax.rates.savings_starter_rate.allowance),
+        np.maximum(other_income, starting_rate_limit(person, period, income_tax)),
         starting_end,
     )
     nil_end = np.minimum(savings_end, nil_start + person("savings_allowance", period))

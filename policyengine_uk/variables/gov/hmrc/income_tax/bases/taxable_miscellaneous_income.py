@@ -1,4 +1,5 @@
 from policyengine_uk.model_api import *
+from policyengine_uk.utils.single_precision import exact_difference
 
 
 class taxable_miscellaneous_income(Variable):
@@ -11,7 +12,9 @@ class taxable_miscellaneous_income(Variable):
         "counts as nil, less the trading allowance's relief on income not "
         "otherwise charged (miscellaneous_income_trading_allowance_deduction). "
         "Income tax reads this figure; means tests and gross income bases read "
-        "the figure before the allowance."
+        "the figure before the allowance. "
+        "If you override this amount for anyone, enter it for everyone for that year. "
+        "Omitted entries count as zero."
     )
     definition_period = YEAR
     reference = [
@@ -31,6 +34,7 @@ class taxable_miscellaneous_income(Variable):
     unit = GBP
 
     def formula(person, period, parameters):
-        return person("miscellaneous_income_before_trading_allowance", period) - person(
-            "miscellaneous_income_trading_allowance_deduction", period
+        return exact_difference(
+            person("miscellaneous_income_before_trading_allowance", period),
+            person("miscellaneous_income_trading_allowance_deduction", period),
         )

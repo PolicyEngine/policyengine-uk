@@ -42,7 +42,18 @@ in a household is taken to share it as their mutual home. Residential care,
 long hospital stays and custody are not modelled.
 """
 
+import datetime
+
+import numpy as np
 from policyengine_core.model_api import add, select, where
+
+from policyengine_uk.utils.dates import (
+    birth_instant,
+    grid_month,
+    yyyymmdd_to_grid_months,
+)
+from policyengine_uk.utils.rank_members import rank_members
+from policyengine_uk.utils.stated_heads import stated_heads
 
 # The reported award behind each relevant-benefit receipt variable: the
 # member who reports it is the one the benefit is paid to.
@@ -54,6 +65,38 @@ REPORTED_AWARDS = {
     "is_on_universal_credit": ["universal_credit_reported"],
 }
 TAX_CREDIT_REPORTS = ["child_tax_credit_reported", "working_tax_credit_reported"]
+
+
+def last_day_of_qualifying_week(year: int) -> int:
+    """The Sunday that ends the week beginning on the third Monday in
+    September, as a YYYYMMDD number (SI 2000/729 reg 1(2); SI 2024/869 reg
+    1(4); SI 2025/969 reg 1(3); SSI 2024/351 reg 2)."""
+    first = datetime.date(year, 9, 1)
+    third_monday = 1 + (7 - first.weekday()) % 7 + 14
+    return year * 10_000 + 900 + third_monday + 6
+
+
+def attains_after_qualifying_week(person, period, attained_age):
+    """Whether the person attains ``attained_age``, in years, after the
+    qualifying week but by 6 October, when the model reads age.
+
+    Both schemes ask whether an age is reached "in or before the qualifying
+    week", so these people are too late for this winter's payment. Measured
+    from the person's instant of birth, as state_pension_age is. A person
+    entered with a whole age and no date of birth had their birthday six
+    months before, so is never one of them.
+    """
+    year = period.start.year
+    attained = birth_instant(person, period) + 12 * np.asarray(
+        attained_age, dtype=np.float64
+    )
+    # An age is attained at the commencement of a day, so attaining it on the
+    # week's last day is in time. Rounding to a thousandth of a month (under
+    # an hour) removes float error.
+    last_day = yyyymmdd_to_grid_months(last_day_of_qualifying_week(year))
+    after_week = np.round(attained - last_day, 3) > 0
+    by_october = np.round(grid_month(year, 10) - attained, 3) >= 0
+    return after_week & by_october
 
 
 def couple_receipt(person, period, receipt):
@@ -111,6 +154,13 @@ def reports_paid_relevant_benefit(person, period, eligibility):
     return reports | tax_credits
 
 
+def reached_higher_age(person, period, higher_age):
+    """Use the same qualifying-week cutoff for choosing and paying a claimant."""
+    return (person("age", period) >= higher_age) & ~attains_after_qualifying_week(
+        person, period, higher_age
+    )
+
+
 def is_excluded_relevant_benefit_partner(
     person, period, qualifies, on_relevant_benefit, eligibility
 ):
@@ -126,8 +176,10 @@ def is_excluded_relevant_benefit_partner(
     The payment goes to the member a relevant benefit is paid to. Where it is
     paid to both (a joint award), or to neither of those who qualify, the
     model takes the claimant to be the member who reports the award paid to
-    them; failing that, the benefit-unit head; failing that, the elder. A
-    report of an award that is not paid does not count. The choice matters
+    them; failing that, the benefit-unit head; failing that, the elder. Where
+    both report it and tie on age, prefer the head only if both or neither
+    reached the higher age by the end of the qualifying week. A report of
+    an award that is not paid does not count. The choice matters
     beyond the couple: whether someone else in the household lives with an
     entitled person aged 80 or over depends on whom the couple's payment is
     made to (SI 2000/729 reg 2(2)(b); SI 2025/969 reg 3(5) and (6); SSI
@@ -147,9 +199,22 @@ def is_excluded_relevant_benefit_partner(
         [0, 1, 2],
         default=3,
     )
+    higher = reached_higher_age(person, period, eligibility.higher_age_requirement)
+    mixed_ages = person.benunit.any(couple_member & higher) & person.benunit.any(
+        couple_member & ~higher
+    )
+    # Keep the original order across the cutoff: the payee's age can
+    # change another resident's entitlement. Only break reported ties.
+    keep_order = mixed_ages | (precedence != 0)
     payee = couple_member & (
-        person.get_rank(
-            person.benunit, precedence * 1_000 - age, condition=couple_member
+        rank_members(
+            person,
+            period,
+            couple_member,
+            precedence,
+            -age,
+            where(keep_order, np.arange(person.count), 0),
+            *stated_heads(person, period),
         )
         == 0
     )
@@ -161,6 +226,8 @@ def winter_heating_payment_amount(
 ):
     """The amount payable to each eligible person.
 
+    A person has reached the higher age if they reach it in or before the
+    qualifying week, the week beginning on the third Monday in September.
     ``amount`` is the scheme's amount parameter node, with ``lower`` and
     ``higher`` (full amounts under and over the higher age), ``lower_shared``,
     ``higher_shared_with_under_80`` and ``higher_shared_with_80_or_over``.
@@ -168,8 +235,7 @@ def winter_heating_payment_amount(
     age receives ``higher_shared_with_80_or_over`` even if they also live with
     one who has not (SI 2025/969 reg 3(5) is subject to reg 3(6)).
     """
-    age = person("age", period)
-    aged_80 = age >= higher_age
+    aged_80 = reached_higher_age(person, period, higher_age)
     claimant_or_partner = person("is_claimant_or_partner", period)
     couple_aged_80 = claimant_or_partner & person.benunit.any(
         claimant_or_partner & aged_80
