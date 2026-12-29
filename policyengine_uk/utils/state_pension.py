@@ -122,19 +122,20 @@ def record_split_omissions(person, situation, builder, *, extra_names=()):
     from policyengine_uk.utils.statutory_parental_pay import WEEKS
 
     week_inputs = [name for names in WEEKS.values() for name in names]
+    family_inputs = ("benunit_rent", "is_couple", "relation_type")
     for name in (
         FLAT_SHARE,
         ADDON_WEEKLY_BASE,
         SEPTEMBER_STATUS,
         *week_inputs,
         *extra_names,
-        "benunit_rent",
+        *family_inputs,
     ):
         if name not in builder.input_buffer:
             continue
         population = (
             person.simulation.populations["benunit"]
-            if name == "benunit_rent"
+            if name in family_inputs
             else person
         )
         omitted = _record_omissions(population, builder, name)
