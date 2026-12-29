@@ -1,0 +1,29 @@
+- name: London home in 2008-09
+  # 1% above £125,000 on 1 January.
+  period: 2008
+  absolute_error_margin: 0.01
+  input:
+    region: [LONDON, LONDON, LONDON]
+    new_residential_lease_rent_net_present_value_reported: [174999, 175000, 175001]
+  output:
+    stamp_duty_land_tax: [499.99, 500, 500.01]
+
+- name: London home in 2009-10
+  # 1% above £175,000 on 1 January.
+  period: 2009
+  absolute_error_margin: 0.01
+  input:
+    region: [LONDON, LONDON, LONDON]
+    new_residential_lease_rent_net_present_value_reported: [174999, 175000, 175001]
+  output:
+    stamp_duty_land_tax: [0, 0, 0.01]
+
+- name: London home in 2010-11
+  # 1% above £125,000 on 1 January.
+  period: 2010
+  absolute_error_margin: 0.01
+  input:
+    region: [LONDON, LONDON, LONDON]
+    new_residential_lease_rent_net_present_value_reported: [174999, 175000, 175001]
+  output:
+    stamp_duty_land_tax: [499.99, 500, 500.01]
