@@ -1,4 +1,5 @@
-from decimal import Decimal
+from fractions import Fraction
+from math import floor, inf, nextafter
 
 import numpy as np
 from policyengine_core.simulations.simulation import _uprating_index_value
@@ -9,24 +10,12 @@ HOUSE_PRICES = "gov.economic_assumptions.indices.obr.house_prices"
 
 
 def thresholds_in_the_prices_of(period, thresholds, household, value_name):
-    """The bands' 2026 thresholds, moved to the year's prices as the value was.
-
-    A value entered for one year grows with house prices to the year asked
-    for. A dataset's grows in two steps after its last projected year: from
-    the year it was given for to its last year, and from there. In binary
-    arithmetic two steps and one can differ in the last digit, which would
-    put a home worth exactly a threshold in the band below. So the thresholds
-    take the steps that the value took. No margin is added to them.
-    """
+    """Return the home and the 2026 limits in the same entry-year prices."""
     simulation = household.simulation
     index = simulation.tax_benefit_system.parameters.get_child(HOUSE_PRICES)
 
     def level(instant):
         return _uprating_index_value(index, instant)
-
-    def growth(start, end):
-        # As Core's uprating has it: an index at zero grows nothing.
-        return end / start if start else 1
 
     valuation = level("2026-01-01")
     holder = simulation.get_holder(value_name)
@@ -39,9 +28,10 @@ def thresholds_in_the_prices_of(period, thresholds, household, value_name):
         key=lambda stored: stored.start,
         default=None,
     )
-    last = level(latest.start) if latest else valuation
-    given = last
+    values = None
+    given = level(latest.start) if latest else None
     if latest:
+        values = holder.get_array(latest, simulation.branch_name)
         years = getattr(simulation.dataset, "datasets", {})
         projection = years.get(latest.start.year)
         table = projection.household if projection is not None else None
@@ -50,19 +40,33 @@ def thresholds_in_the_prices_of(period, thresholds, household, value_name):
             # A later set_input can replace even a projected year. Compare in
             # the same household order as the simulation's dataset loader.
             order = np.argsort(table["household_id"].to_numpy())
-            if source is not None and np.array_equal(
-                holder.get_array(latest, simulation.branch_name),
-                table[value_name].to_numpy()[order],
+            if source in years and np.array_equal(
+                values, table[value_name].to_numpy()[order]
             ):
+                # Use the original observation, even beyond the last projection.
+                original = years[source].household
+                values = original[value_name].to_numpy()[
+                    np.argsort(original["household_id"].to_numpy())
+                ]
                 given = level(f"{source}-01-01")
 
-    def move(threshold):
-        exact = float(
-            Decimal(str(threshold)) * Decimal(str(given)) / Decimal(str(valuation))
-        )
-        return exact * growth(given, last) * growth(last, level(period.start))
+    # Core carries a value forward unchanged from a zero index. Compare
+    # in the requested year's prices when there is no usable entry basis.
+    if values is None or not given > 0:
+        values = household(value_name, period)
+        given = level(period.start)
+    ratio = Fraction(str(given)) / Fraction(str(valuation)) if valuation else 1
 
-    return [move(threshold) for threshold in thresholds]
+    def move(threshold):
+        pence = Fraction(str(threshold)) * 100 * ratio
+        boundary = float(pence / 100)
+        # Keep the stored boundary for sub-penny inputs, except when it
+        # rounds down onto a whole penny strictly below the exact limit.
+        if pence > floor(pence) and boundary == floor(pence) / 100:
+            return nextafter(boundary, inf)
+        return boundary
+
+    return values, [move(threshold) for threshold in thresholds]
 
 
 def surcharge_on_home(household, value_name, country_name, period, parameters):
@@ -75,12 +79,12 @@ def surcharge_on_home(household, value_name, country_name, period, parameters):
     charge_scale = parameters(
         period
     ).gov.hmrc.council_tax.high_value_surcharge.amount.copy()
-    charge_scale.thresholds = thresholds_in_the_prices_of(
+    values, charge_scale.thresholds = thresholds_in_the_prices_of(
         period, charge_scale.thresholds, household, value_name
     )
     country = household(country_name, period)
     in_england = country == country.possible_values.ENGLAND
-    return where(in_england, charge_scale.calc(household(value_name, period)), 0)
+    return where(in_england, charge_scale.calc(values), 0)
 
 
 class high_value_council_tax_surcharge_liability(Variable):

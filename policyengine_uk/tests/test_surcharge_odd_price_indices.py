@@ -1,0 +1,64 @@
+"""Compare each English home with the 2026 bands in its entry year's prices."""
+
+import pytest
+
+from policyengine_uk.tests.test_high_value_council_tax_surcharge_additional_home import (
+    from_situation,
+    house_price_reform,
+)
+
+pytestmark = pytest.mark.usefixtures("cloned_uk_tax_benefit_system")
+
+
+def charges(values, entered, year, path, additional):
+    facts = {
+        "region": ["LONDON"] * len(values),
+        "tenure_type": ["OWNED_OUTRIGHT"] * len(values),
+        "main_residence_value": values,
+    }
+    if additional:
+        facts["additional_home_value"] = values
+        facts["additional_home_country"] = ["ENGLAND"] * len(values)
+    sim = from_situation(facts, house_price_reform(path), entered)
+    return sim.calculate("high_value_council_tax_surcharge", year)
+
+
+@pytest.mark.parametrize("additional", [False, True])
+@pytest.mark.parametrize(
+    "entered, year, path, values, expected",
+    [
+        # No growth from zero. £900,000 is below the 2028 first band.
+        (2027, 2028, {2027: 0, 2028: 1.2}, [900_000], [0]),
+        # £2m * 112132703 / 110000049 is strictly between these pence.
+        (
+            2028,
+            2028,
+            {2026: 1.10000049, 2028: 1.12132703},
+            [2_038_775.51, 2_038_775.52],
+            [0, 2_500],
+        ),
+        # Just below the £3.5m band. £3,500 uprated by lagged CPI.
+        (2028, 2034, {}, [3_685_074.245365156], [3_949.71]),
+        (2027, 2027, {}, [8_000_000], [0]),
+    ],
+)
+def test_entry_year_band(entered, year, path, values, expected, additional):
+    actual = charges(values, entered, year, path, additional)
+    assert actual == pytest.approx(
+        [amount * (1 + additional) for amount in expected], abs=0.01
+    )
+
+
+@pytest.mark.parametrize("additional", [False, True])
+def test_falling_index_at_each_limit(additional):
+    # Prices fall by a fifth, so the published limits fall by a fifth too.
+    limits = [1_600_000, 2_000_000, 2_800_000, 4_000_000]
+    values = [limit + delta for limit in limits for delta in (-0.01, 0, 0.01)]
+    bands = [0, 2_500, 3_500, 5_000, 7_500]
+    expected = [
+        charge * (1 + additional)
+        for low, high in zip(bands, bands[1:])
+        for charge in (low, high, high)
+    ]
+    actual = charges(values, 2028, 2028, {2026: 1, 2028: 0.8}, additional)
+    assert actual == pytest.approx(expected, abs=0.01)
