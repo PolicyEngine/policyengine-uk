@@ -1,3 +1,24 @@
+## [3.31.0] - 2026-12-29
+
+### Added
+
+- Cold Weather Payment in England, Wales and Northern Ireland is now modelled, at £25 for each cold period with regional counts of past winters, and it counts in household income.
+- Count student loans and grants, entered through new inputs that are nil by default, as income for Universal Credit in the assessment periods in which the student has them, and use the model’s Universal Credit income calculation as an approximation for Council Tax Reduction in Scotland, Wales, Kingston upon Thames, Merton, Newham and Westminster.
+
+### Fixed
+
+- Council Tax Reduction follows a new claimant status of Universal Credit's health element entered after a simulation is built, also where a reform changes the share of new claimants. Before, it kept the status the model had drawn, while Universal Credit followed the one entered.
+- Stop a young person's terminal date or extension period, entered for the year they left education, from paying Child Benefit in later years.
+- Stop travel costs entered for one year from being repaid by the Travel Grant in every later year.
+- Charged Stamp Duty Land Tax, Land and Buildings Transaction Tax and Land Transaction Tax on lease rent once, in the year a lease is granted, on the net present value of the rent over its term: enter the term in `new_residential_lease_term` or `new_non_residential_lease_term`, which replace `cumulative_residential_rent` and `cumulative_non_residential_rent`, or a known value in the matching input that ends in `_reported`.
+- Council Tax Reduction now charges a commercial lodger’s or boarder’s deduction to the joint owners they live with and do not pay. If a non-dependant lives only with an occupier who cannot claim or is not liable for the council tax, such as a student or a tenant under 18, no other occupier bears the deduction.
+- You can now set `council_tax_liable_only_as_spouse` when a person is liable for council tax solely through marriage or civil partnership, and property interests entered for a couple show it too. They still share the bill. Schemes that exclude this kind of liability leave them out when dividing a non-dependant deduction.
+- Council Tax Reduction now counts a school leaver as a non-dependant of the other families who share the council tax, and never of their own family, where the applicant’s scheme allows it. A commercial lodger can count for another tenant even if the lodger claims benefits in the household head’s benefit unit.
+  Oxford’s working-age scheme now counts a jointly liable couple once only in their own claim when dividing a non-dependant deduction. Other applicants count both partners separately whether or not the couple applies.
+- In Northern Ireland, Universal Credit now counts everyone on the claim when it splits the rent of a shared social tenancy unless the combined claims would exceed the bill, in which case it splits the rent between liable tenants.
+- Test a two-year-old's place on earned income in the latest one, two or three Universal Credit assessment periods, where those amounts are supplied.
+
+
 ## [3.30.0] - 2026-12-29
 
 ### Added

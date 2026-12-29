@@ -195,6 +195,7 @@ SUPPLIED_INPUT_VARIABLES = frozenset(
         "uc_carer_element",
         "uc_childcare_element",
         "uc_expected_hours",
+        "uc_income_reduction",
         "uc_is_adopter_in_first_year",
         "uc_is_in_pregnancy_or_post_confinement_period",
         "uc_is_responsible_carer",
@@ -204,6 +205,7 @@ SUPPLIED_INPUT_VARIABLES = frozenset(
         "uc_young_adult_housing_costs_excluded",
         "universal_childcare_entitlement",
         "universal_credit",
+        "universal_credit_pre_benefit_cap",
         "winter_fuel_allowance",
         "winter_fuel_payment",
         # Stored inputs the dataset build assigns. Their readers ask whether a
