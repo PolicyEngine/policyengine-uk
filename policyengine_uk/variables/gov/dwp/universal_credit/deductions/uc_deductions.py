@@ -1,4 +1,5 @@
 from policyengine_uk.model_api import *
+from policyengine_uk.utils.uc_september import september_amount
 from policyengine_uk.variables.gov.dwp.universal_credit.deductions._reduction_allocation import (
     uc_reductions,
 )
@@ -28,6 +29,9 @@ class uc_deductions(Variable):
     defined_for = "claims_universal_credit"
 
     def formula(benunit, period, parameters):
+        split = september_amount(benunit, period, "uc_deductions")
+        if split is not None:
+            return split
         # Shared with uc_benefit_cap_reduction_after_floor. Under current law
         # the cap reduces the award first and deductions leave a penny of
         # what is left. Where a protected minimum floor binds, deductions are met

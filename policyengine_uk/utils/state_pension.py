@@ -23,6 +23,13 @@ from policyengine_uk.variables.gov.dwp.state_pension_age_addition import (
 )
 
 SEPTEMBER_STATUS = "is_before_first_september_following_16th_birthday"
+# UC needs to distinguish a school leaver from another family's omitted
+# education, which the household model otherwise infers from age.
+SEPTEMBER_INPUTS = (
+    SEPTEMBER_STATUS,
+    "current_education",
+    "is_in_non_advanced_education",
+)
 FLAT_SHARE = "state_pension_flat_share"
 ADDON_WEEKLY_BASE = "state_pension_addon_weekly_base"
 SPLIT_TYPE = "state_pension_split_type"
@@ -129,7 +136,7 @@ def record_split_omissions(person, situation, builder, *, extra_names=()):
         person,
         situation.get("people", {}),
         builder,
-        (FLAT_SHARE, ADDON_WEEKLY_BASE, SEPTEMBER_STATUS, *week_inputs, *extra_names),
+        (FLAT_SHARE, ADDON_WEEKLY_BASE, *SEPTEMBER_INPUTS, *week_inputs, *extra_names),
     )
     family_inputs = ("benunit_rent", "is_couple", "relation_type")
     if any(name in builder.input_buffer for name in family_inputs):
@@ -190,7 +197,7 @@ def _record_omissions(population, entities, builder, names):
                     )
         if omitted:
             holder._split_omissions = omitted
-            if name == SEPTEMBER_STATUS:
+            if name in SEPTEMBER_INPUTS:
                 # A later full array replaces every row, even explicit zeros.
                 holder._september_inputs = {
                     (branch, when): get_stored_input(holder, when, branch)
@@ -322,7 +329,7 @@ def split_amount_rows(person, name, period, value):
                 period, branch
             ):
                 # Clones and branches can copy the original input array.
-                if name == SEPTEMBER_STATUS and not np.array_equal(
+                if name in SEPTEMBER_INPUTS and not np.array_equal(
                     get_stored_input(holder, period, branch),
                     holder._september_inputs.get((branch, period)),
                 ):

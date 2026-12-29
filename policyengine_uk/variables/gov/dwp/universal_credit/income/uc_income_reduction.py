@@ -1,4 +1,5 @@
 from policyengine_uk.model_api import *
+from policyengine_uk.utils.uc_september import period_total, september_amount
 from policyengine_uk.variables.gov.dwp.universal_credit._assessment_periods import (
     counted_student_income,
     monthly_award_before_student_income,
@@ -16,6 +17,9 @@ class uc_income_reduction(Variable):
     defined_for = "is_uc_eligible"
 
     def formula(benunit, period, parameters):
+        split = september_amount(benunit, period, "uc_income_reduction")
+        if split is not None:
+            return split
         p = parameters(period).gov.dwp.universal_credit.means_test
         earned_income = benunit("uc_earned_income", period)
         earned_income_reduction = p.reduction_rate * earned_income
@@ -47,7 +51,11 @@ class uc_income_reduction(Variable):
         # used to limit the student deduction. Keep the annual calculation for
         # every other family, including those in a mixed simulation.
         monthly = monthly_award_before_student_income(benunit, period, parameters)
-        before = monthly.sum(axis=0) if monthly.ndim == 2 else monthly * MONTHS_IN_YEAR
+        before = (
+            period_total(benunit, period, monthly)
+            if monthly.ndim == 2
+            else monthly * MONTHS_IN_YEAR
+        )
         remaining = max_(0, before - np.round(taken_off.astype(np.float64), 2))
         with_student_income = max_(0, maximum_credit - remaining)
         return where(student_income > 0, with_student_income, reduction)

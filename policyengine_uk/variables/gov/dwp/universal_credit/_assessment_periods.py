@@ -11,6 +11,7 @@ family with no student income keeps the yearly calculation.
 
 from policyengine_uk.model_api import *
 from policyengine_uk.utils.supplied_inputs import is_supplied_input, supplied_input
+from policyengine_uk.utils.uc_september import period_total
 from policyengine_uk.variables.gov.dwp.pension_credit.pension_credit_earnings_income_tax import (
     person_variable_with_inputs,
 )
@@ -123,10 +124,12 @@ def award_and_student_income(benunit, period, parameters):
     return award, income
 
 
-def adds_up(amounts, total):
+def adds_up(amounts, total, benunit, period):
     """Whether the amounts for the periods add up to the year's total, but for
     32-bit storage. They need not where a reform works out the total."""
-    return np.isclose(amounts.sum(axis=0), total, rtol=1e-6, atol=0.01)
+    return np.isclose(
+        period_total(benunit, period, amounts), total, rtol=1e-6, atol=0.01
+    )
 
 
 # A caller who supplies one of these fixes the award for the year.
@@ -145,7 +148,7 @@ def stands_as_supplied(benunit, period, variables):
 def student_income_reduction(benunit, period, parameters):
     """What student income takes off the award the model works out."""
     award, income = award_and_student_income(benunit, period, parameters)
-    return min_(award, income).sum(axis=0)
+    return period_total(benunit, period, min_(award, income))
 
 
 def spread_over_awards(total, awards):
@@ -166,7 +169,7 @@ def awards_by_period(benunit, period, parameters):
     award, income = award_and_student_income(benunit, period, parameters)
     awards = max_(0, award - income)
     known = (benunit.sum(student_income) > 0) & adds_up(
-        awards, benunit("universal_credit_pre_benefit_cap", period)
+        awards, benunit("universal_credit_pre_benefit_cap", period), benunit, period
     )
     return known, awards
 
