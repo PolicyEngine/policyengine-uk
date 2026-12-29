@@ -3016,6 +3016,27 @@ class Simulation(CoreSimulation):
                         return self.calculate(variable_name, source)
         return super()._calculate(variable_name, period)
 
+    def _capital_gains_projection_span(self, variable_name: str, period: Period):
+        """The years a selected projection has to cover to give this input: the
+        last one entered and the one asked for. None where it isn't needed."""
+        if (
+            self.tax_benefit_system.capital_gains_projection is None
+            or variable_name not in CGT_INPUTS
+        ):
+            return None
+        holder = self.get_holder(variable_name)
+        annual_period = period.this_year
+        if holder.get_array(annual_period, self.branch_name) is not None:
+            return None
+        entered = [
+            p.start.year
+            for p in holder.get_input_periods(self.branch_name)
+            if p.unit == "year"
+            and p.start < annual_period.start
+            and holder.get_array(p, self.branch_name) is not None
+        ]
+        return (max(entered), annual_period.start.year) if entered else None
+
     def calculate(
         self,
         variable_name: str,
@@ -3049,21 +3070,10 @@ class Simulation(CoreSimulation):
         if variable_name in RECLAIM_VARIABLES:
             check_reclaim_calculation(variable_name, period)
 
-        projection = self.tax_benefit_system.capital_gains_projection
-        if projection is not None and variable_name in CGT_INPUTS:
-            holder = self.get_holder(variable_name)
-            annual_period = period.this_year
-            if holder.get_array(annual_period, self.branch_name) is None:
-                earlier_inputs = [
-                    p
-                    for p in holder.get_input_periods(self.branch_name)
-                    if p.unit == "year"
-                    and p.start < annual_period.start
-                    and holder.get_array(p, self.branch_name) is not None
-                ]
-                if earlier_inputs:
-                    source_year = max(p.start.year for p in earlier_inputs)
-                    projection.validate_span(source_year, annual_period.start.year)
+        span = self._capital_gains_projection_span(variable_name, period)
+        if span is not None:
+            projection = self.tax_benefit_system.capital_gains_projection
+            projection.validate_span(*span)
 
         if variable_name in SUPPLIED_INPUT_VARIABLES:
             # Rebuilding the populations leaves the input records of the

@@ -11,6 +11,10 @@ import numpy as np
 from policyengine_core import periods
 from policyengine_core.simulations import Simulation
 
+from policyengine_uk.data.capital_gains_projection import (
+    CGT_INPUTS,
+    UnprojectedCarriedInterestWarning,
+)
 from policyengine_uk.utils.measurement_branches import measurement_branch
 from policyengine_uk.utils.rule_comparison import same_rules
 
@@ -159,6 +163,32 @@ def _may_have_carried_interest(person) -> bool:
     return False
 
 
+def _projection_ends_before(person, period) -> bool:
+    """Whether a gains projection the caller selected can't give this year.
+
+    Capital Gains Tax stops there. Income Tax didn't read gains before 2026-27
+    and goes on without the carried interest, with a warning.
+    """
+    simulation = person.simulation
+    projection = simulation.tax_benefit_system.capital_gains_projection
+    if projection is None:
+        return False
+    spans = [
+        simulation._capital_gains_projection_span(name, period) for name in CGT_INPUTS
+    ]
+    if all(span is None or projection.covers(*span) for span in spans):
+        return False
+    warnings.warn(
+        f"Capital gains projection {projection.name!r} ends in "
+        f"{projection.end_year}. Income Tax and National Insurance for "
+        f"{period.start.year} leave out carried interest. Enter the year's gains "
+        "or select a projection that covers it.",
+        UnprojectedCarriedInterestWarning,
+        stacklevel=2,
+    )
+    return True
+
+
 def income_taxed_carried_interest(person, period, parameters) -> np.ndarray:
     """Carried interest charged to Income Tax rather than Capital Gains Tax.
 
@@ -167,10 +197,15 @@ def income_taxed_carried_interest(person, period, parameters) -> np.ndarray:
     capital_gains, a component of it as before: what the person's other
     schedules leave of their total gains before any response. It has no
     realisation response, which is a response to the tax on gains. Nil while
-    gov.hmrc.income_tax.carried_interest.taxable_share is zero.
+    gov.hmrc.income_tax.carried_interest.taxable_share is zero, and in a year
+    that a selected gains projection doesn't reach.
     """
     share = parameters(period).gov.hmrc.income_tax.carried_interest.taxable_share
-    if share == 0 or not _may_have_carried_interest(person):
+    if (
+        share == 0
+        or not _may_have_carried_interest(person)
+        or _projection_ends_before(person, period)
+    ):
         return np.zeros(person.count, dtype=np.float32)
     carried = person("capital_gains_carried_interest", period)
     if not np.any(carried > 0):
