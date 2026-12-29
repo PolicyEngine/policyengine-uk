@@ -5,7 +5,6 @@ from policyengine_uk.utils.child_benefit import (
 )
 from policyengine_uk.utils.entries_for_one_year import entered_for
 from policyengine_uk.utils.household_subset import household_subset
-from policyengine_uk.utils.rank_members import rank_members
 from policyengine_uk.utils.supplied_inputs import is_supplied_input
 from policyengine_uk.utils.income_tax import (
     ALLOWANCES,
@@ -177,22 +176,11 @@ def tax_after_reductions(person, period):
 def tax_measures(person, period):
     """Tax including the annual allowance charge, and the inputs to the
     benefit charges."""
-    # ITEPA 2003 s. 681B compares the claimant and partner only.
-    # As in is_higher_earner, ties go to the reported recipient first.
-    adjusted = person("adjusted_net_income", period)
-    rank = rank_members(
-        person,
-        period,
-        person("is_claimant_or_partner", period),
-        -np.rint(adjusted.astype(np.float64) * 100),
-        person("child_benefit_reported", period) <= 0,
-        -person("age", period),
-    )
     charge = person("personal_pension_contributions_tax", period)
     return (
         tax_after_reductions(person, period) + charge,
-        rank == 0,
-        adjusted,
+        person("is_liable_for_child_benefit_charge", period),
+        person("child_benefit_charge_income", period),
         person("total_income", period),
     )
 
@@ -224,12 +212,12 @@ def income_charges(person, period, parameters):
         )
         winter_payment = add(person, period, WINTER_FUEL_PAYMENTS) * ~exempt
 
-    def charged(is_higher_earner, adjusted_net_income, total_income):
+    def charged(liable, charge_income, total_income):
         percentage = child_benefit_charge_percentage(
-            adjusted_net_income, child.phase_out_start, child.phase_out_end
+            charge_income, child.phase_out_start, child.phase_out_end
         )
         return (
-            round_down_to_pounds(percentage * child_benefit) * (is_higher_earner > 0)
+            round_down_to_pounds(percentage * child_benefit) * (liable > 0)
             + (total_income > winter.income_threshold) * winter_payment
         )
 

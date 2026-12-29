@@ -1,3 +1,10 @@
+## [3.29.3] - 2026-12-28
+
+### Fixed
+
+- Count a start-up period, an adopter's first year, fostering a child under one, and leave from work only in the year they are entered for, in Universal Credit, Tax-Free Childcare and England's working parent hours: enter them again for each further year in which they apply. The adopter or foster parent stays the couple's nominated carer, and an adopted child keeps the free place of a child who left care.
+
+
 ## [3.29.2] - 2026-12-28
 
 ### Fixed
