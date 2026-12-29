@@ -18,7 +18,10 @@ class firm_patent_box_applicable_rate(Variable):
         "total profits, after charitable donations, Part 5 group relief, "
         "carried-forward losses "
         "and Part 5A group relief (CTA 2010 s.4(2), s.18A and s.18L), plus "
-        "exempt distributions and ring fence profits. The model follows HMRC's manual (CIRD201020) "
+        "tonnage tax profits, exempt distributions and ring fence profits. "
+        "They count the corporate interest restriction's adjustment "
+        "(firm_cir_profit_adjustment), which is added before the reliefs. "
+        "The model follows HMRC's manual (CIRD201020) "
         "and takes those profits before the Patent Box deduction, with the "
         "reliefs worked out again against them (a model construction: where "
         "the 50% loss restriction binds, this can differ from adding the "
@@ -38,6 +41,7 @@ class firm_patent_box_applicable_rate(Variable):
         "https://www.legislation.gov.uk/ukpga/2010/4/section/4",
         "https://www.legislation.gov.uk/ukpga/2010/4/section/18A",
         "https://www.legislation.gov.uk/ukpga/2010/4/section/18L",
+        "https://www.legislation.gov.uk/ukpga/2000/17/schedule/22/paragraph/3",
         "https://www.gov.uk/hmrc-internal-manuals/corporate-intangibles-research-and-development-manual/cird201020",
     )
 
@@ -45,7 +49,11 @@ class firm_patent_box_applicable_rate(Variable):
         p = parameters(period).gov.hmrc.corporation_tax
         if not p.small_profits_rate_applies:
             return np.full(firm.count, p.main_rate)
-        profits = firm("firm_profits_before_patent_box", period)
+        # The interest adjustment and the tonnage tax profits depend only on
+        # supplied inputs, not on the Patent Box deduction, so no cycle forms.
+        profits = firm("firm_profits_before_patent_box", period) + firm(
+            "firm_cir_profit_adjustment", period
+        )
         group_relief, losses_used, part_5a = reliefs_against_total_profits(
             firm, period, parameters, profits
         )
@@ -53,6 +61,7 @@ class firm_patent_box_applicable_rate(Variable):
         taxable = max_(profits - donations - group_relief - losses_used - part_5a, 0)
         augmented = (
             taxable
+            + firm("firm_tonnage_tax_profits", period)
             + firm("firm_exempt_distributions", period)
             + firm("firm_ring_fence_chargeable_profits", period)
         )
