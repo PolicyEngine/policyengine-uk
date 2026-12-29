@@ -1,6 +1,6 @@
 `Microsimulation` now takes its survey weights from policyengine-core's `Microsimulation`. Results for a whole year keep their values and weights, except where a person or family had a weight of its own. These change:
 - A result for one month carries the household's weight for the whole year, and `get_weights` for a month gives that weight. Both were a twelfth of it, so a month's weighted total was a twelfth of what it should be, and is now 12 times larger. Remove any factor of 12 that made up for this. Only `calculate_divide` for a month already carried the whole weight.
-- `calculate_add` gives weighted results again. Over several years, such as `"year:2025:2"`, it raises an error unless it is given `use_weights=False`, because the weights differ between the years.
+- `calculate_add` gives weighted results again. Over several years, such as `"year:2025:2"`, it raises an error unless it is given `use_weights=False`, because the weights differ between the years. A run of months that goes into a new year, such as `"month:2025-04:12"`, raises no error: every month has the weight of the year that the first month is in.
 - People and families have their household's weight. A `person_weight` or `benunit_weight` that a dataset, a situation or a reform supplies no longer weights results, and a family whose members live in two households has its first member's household's weight.
 - A formula that calls `calculate`, `calculate_divide` or `calculate_output` on a branch, on `simulation.baseline` or on another `Microsimulation` gets a plain array, as it does when it reads its own simulation. Such a result carried weights, so a reform formula that adds one up now gets a total without weights, unless it passes `use_weights=True` to `calculate` or `calculate_divide`.
 - `calculate_dataframe` on a formula's own simulation gives the names of a text variable such as `region`, not its codes, as it does everywhere else.
@@ -8,3 +8,4 @@
 - `get_weights` needs a period, and gives weights only for a month or a year.
 - `to_input_dataframe` and `to_input_dict` with `include_computed_variables=True` no longer hold `benunit_weight`, nor `person_weight` unless a formula read it.
 - `unweighted=True` is deprecated. It still gives a plain array, with a `DeprecationWarning`; pass `use_weights=False` instead.
+- A subclass that replaces `calculate` has to accept `use_weights`, or `**kwargs`, and pass it on. Without it, building the subclass from a situation, or asking it for a weighted result, raises a `TypeError`.
