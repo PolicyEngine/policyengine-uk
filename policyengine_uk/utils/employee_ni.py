@@ -147,10 +147,14 @@ def matches_entries(person, period, entries):
     class_1 = person.simulation.current_law_system.parameters(
         period
     ).gov.hmrc.national_insurance.class_1
-    pay = sum(
+    # Core policy cases can supply employment income directly. Read only
+    # the stored value here because calculated pay depends on the solver.
+    entered_pay = _supplied_value(person, "employment_income", period)
+    if entered_pay is None:
+        entered_pay = person("employment_income_before_lsr", period)
+    pay = entered_pay.astype(np.float64) + sum(
         person(name, period).astype(np.float64)
         for name in (
-            "employment_income_before_lsr",
             "statutory_sick_pay",
             "statutory_maternity_pay_received",
             "statutory_paternity_pay_received",
