@@ -1,0 +1,546 @@
+- name: Marriage keeps the older partner when only the student is a parent
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    people:
+      student:
+        age: 38
+        current_education: TERTIARY
+        is_parent: true
+      partner:
+        age: 59
+        employment_income: 8000
+      child:
+        age: 18
+        current_education: UPPER_SECONDARY
+    benunits:
+      family:
+        members: [student, partner, child]
+        is_married: true
+    households:
+      home:
+        members: [student, partner, child]
+        region: LONDON
+  output:
+    adult_dependants_grant: [3545,0,0]
+    parents_learning_allowance: [2024,0,0]
+
+- name: A married partner of 17 counts even without adult status
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    people:
+      student:
+        age: 25
+        current_education: TERTIARY
+      partner:
+        age: 17
+        employment_income: 0
+    benunits:
+      family:
+        members: [student, partner]
+        is_married: true
+    households:
+      home:
+        members: [student, partner]
+        region: LONDON
+  output:
+    adult_dependants_grant: [3545,0]
+
+- name: Entered roles keep a partner of 17 in secondary education
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    people:
+      student:
+        age: 25
+        current_education: TERTIARY
+        is_claimant_or_partner: true
+      partner:
+        age: 17
+        employment_income: 10000
+        is_claimant_or_partner: true
+        current_education: UPPER_SECONDARY
+    benunits:
+      family:
+        members: [student, partner]
+    households:
+      home:
+        members: [student, partner]
+        region: LONDON
+  output:
+    adult_dependants_grant: [2918,0]
+
+- name: One child in 2016 - excess 4527 exhausts 2757 then 1573
+  period: 2016
+  absolute_error_margin: 0.01
+  input:
+    people:
+      student:
+        age: 38
+        current_education: TERTIARY
+        is_parent: true
+        employment_income: 10000
+      partner:
+        age: 31
+        employment_income: 13000
+      child:
+        age: 5
+    benunits:
+      family:
+        members: [student, partner, child]
+        is_married: true
+    households:
+      home:
+        members: [student, partner, child]
+        region: LONDON
+  output:
+    adult_dependants_grant: [0,0,0]
+    parents_learning_allowance: [0,0,0]
+
+- name: One child in 2016 - excess 3000 leaves 1573 less 243
+  period: 2016
+  absolute_error_margin: 0.01
+  input:
+    people:
+      student:
+        age: 38
+        current_education: TERTIARY
+        is_parent: true
+        employment_income: 10000
+      partner:
+        age: 31
+        employment_income: 11473
+      child:
+        age: 5
+    benunits:
+      family:
+        members: [student, partner, child]
+        is_married: true
+    households:
+      home:
+        members: [student, partner, child]
+        region: LONDON
+  output:
+    adult_dependants_grant: [0,0,0]
+    parents_learning_allowance: [1330,0,0]
+
+- name: One child in 2016 - last pound before the allowance floor
+  period: 2016
+  absolute_error_margin: 0.01
+  input:
+    people:
+      student:
+        age: 38
+        current_education: TERTIARY
+        is_parent: true
+        employment_income: 10000
+      partner:
+        age: 31
+        employment_income: 12753
+      child:
+        age: 5
+    benunits:
+      family:
+        members: [student, partner, child]
+        is_married: true
+    households:
+      home:
+        members: [student, partner, child]
+        region: LONDON
+  output:
+    adult_dependants_grant: [0,0,0]
+    parents_learning_allowance: [50,0,0]
+
+- name: One child in 2016 - exhaustion at 8473 plus 2757 plus 1573
+  period: 2016
+  absolute_error_margin: 0.01
+  input:
+    people:
+      student:
+        age: 38
+        current_education: TERTIARY
+        is_parent: true
+        employment_income: 10000
+      partner:
+        age: 31
+        employment_income: 12803
+      child:
+        age: 5
+    benunits:
+      family:
+        members: [student, partner, child]
+        is_married: true
+    households:
+      home:
+        members: [student, partner, child]
+        region: LONDON
+  output:
+    adult_dependants_grant: [0,0,0]
+    parents_learning_allowance: [0,0,0]
+
+- name: Two children in 2017 - excess 1000 over 9627
+  period: 2017
+  absolute_error_margin: 0.01
+  input:
+    people:
+      student:
+        age: 38
+        current_education: TERTIARY
+        is_parent: true
+      partner:
+        age: 31
+        employment_income: 10627
+      child:
+        age: 2
+      second:
+        age: 7
+    benunits:
+      family:
+        members: [student, partner, child, second]
+        is_married: true
+    households:
+      home:
+        members: [student, partner, child, second]
+        region: LONDON
+  output:
+    adult_dependants_grant: [1834,0,0,0]
+    parents_learning_allowance: [1617,0,0,0]
+
+- name: No child in 2018 - excess 1000 over 6159
+  period: 2018
+  absolute_error_margin: 0.01
+  input:
+    people:
+      student:
+        age: 38
+        current_education: TERTIARY
+      partner:
+        age: 31
+        employment_income: 7159
+    benunits:
+      family:
+        members: [student, partner]
+        is_married: true
+    households:
+      home:
+        members: [student, partner]
+        region: LONDON
+  output:
+    adult_dependants_grant: [1925,0]
+
+- name: Separate half reductions from 2019
+  period: 2019
+  absolute_error_margin: 0.01
+  input:
+    people:
+      student:
+        age: 38
+        current_education: TERTIARY
+        is_parent: true
+      partner:
+        age: 31
+        employment_income: 13000
+      child:
+        age: 5
+    benunits:
+      family:
+        members: [student, partner, child]
+        is_married: true
+    households:
+      home:
+        members: [student, partner, child]
+        region: LONDON
+  output:
+    adult_dependants_grant: [880,0,0]
+    parents_learning_allowance: [1716,0,0]
+
+- name: 2020 maximum awards with explicit partners
+  period: 2020
+  absolute_error_margin: 0.01
+  input:
+    people:
+      student:
+        age: 38
+        current_education: TERTIARY
+        is_claimant_or_partner: true
+        is_parent: true
+      partner:
+        age: 31
+        employment_income: 0
+        is_claimant_or_partner: true
+      child:
+        age: 5
+    benunits:
+      family:
+        members: [student, partner, child]
+    households:
+      home:
+        members: [student, partner, child]
+        region: LONDON
+  output:
+    adult_dependants_grant: [3094,0,0]
+    parents_learning_allowance: [1766,0,0]
+
+- name: 2022 maximum awards
+  period: 2022
+  absolute_error_margin: 0.01
+  input:
+    people:
+      student:
+        age: 38
+        current_education: TERTIARY
+        is_parent: true
+      partner:
+        age: 31
+        employment_income: 0
+      child:
+        age: 5
+    benunits:
+      family:
+        members: [student, partner, child]
+        is_married: true
+    households:
+      home:
+        members: [student, partner, child]
+        region: LONDON
+  output:
+    adult_dependants_grant: [3263,0,0]
+    parents_learning_allowance: [1863,0,0]
+
+- name: 2023 maximum awards
+  period: 2023
+  absolute_error_margin: 0.01
+  input:
+    people:
+      student:
+        age: 38
+        current_education: TERTIARY
+        is_parent: true
+      partner:
+        age: 31
+        employment_income: 0
+      child:
+        age: 5
+    benunits:
+      family:
+        members: [student, partner, child]
+        is_married: true
+    households:
+      home:
+        members: [student, partner, child]
+        region: LONDON
+  output:
+    adult_dependants_grant: [3354,0,0]
+    parents_learning_allowance: [1915,0,0]
+
+- name: 2024 partner above 15621.98
+  period: 2024
+  absolute_error_margin: 0.01
+  input:
+    people:
+      student:
+        age: 38
+        current_education: TERTIARY
+      partner:
+        age: 31
+        employment_income: 15700
+    benunits:
+      family:
+        members: [student, partner]
+        is_married: true
+    households:
+      home:
+        members: [student, partner]
+        region: LONDON
+  output:
+    adult_dependants_grant: [0,0]
+
+- name: 2024 partner just below the limit
+  period: 2024
+  absolute_error_margin: 0.01
+  input:
+    people:
+      student:
+        age: 38
+        current_education: TERTIARY
+      partner:
+        age: 31
+        employment_income: 15620
+    benunits:
+      family:
+        members: [student, partner]
+        is_married: true
+    households:
+      home:
+        members: [student, partner]
+        region: LONDON
+  output:
+    adult_dependants_grant: [1,0]
+
+- name: Preserve inferred couple amounts after 2019
+  period: 2024
+  absolute_error_margin: 0.01
+  input:
+    people:
+      student:
+        age: 38
+        current_education: TERTIARY
+        is_parent: true
+      partner:
+        age: 31
+        employment_income: 0
+      child:
+        age: 5
+    benunits:
+      family:
+        members: [student, partner, child]
+    households:
+      home:
+        members: [student, partner, child]
+        region: LONDON
+  output:
+    adult_dependants_grant: [3545,0,0]
+    parents_learning_allowance: [2024,0,0]
+
+- name: A lone parent with one child has a 9627 disregard
+  period: 2016
+  absolute_error_margin: 0.01
+  input:
+    people:
+      student:
+        age: 35
+        current_education: TERTIARY
+        is_parent: true
+        maintenance_income: 10627
+      child:
+        age: 4
+    benunits:
+      family:
+        members: [student, child]
+    households:
+      home:
+        members: [student, child]
+        region: LONDON
+  output:
+    parents_learning_allowance: [573, 0]
+
+- name: A lone parent with two children has a 10792 disregard
+  period: 2016
+  absolute_error_margin: 0.01
+  input:
+    people:
+      student:
+        age: 35
+        current_education: TERTIARY
+        is_parent: true
+        maintenance_income: 11792
+      child:
+        age: 4
+      sibling:
+        age: 8
+    benunits:
+      family:
+        members: [student, child, sibling]
+    households:
+      home:
+        members: [student, child, sibling]
+        region: LONDON
+  output:
+    parents_learning_allowance: [573, 0, 0]
+
+- name: One penny remains so the allowance rises to 50
+  period: 2016
+  absolute_error_margin: 0.01
+  input:
+    people:
+      student:
+        age: 35
+        current_education: TERTIARY
+        is_parent: true
+        maintenance_income: 11199.99
+      child:
+        age: 4
+    benunits:
+      family:
+        members: [student, child]
+    households:
+      home:
+        members: [student, child]
+        region: LONDON
+  output:
+    parents_learning_allowance: [50, 0]
+
+- name: At 9627 plus 1573 the allowance is exhausted
+  period: 2016
+  absolute_error_margin: 0.01
+  input:
+    people:
+      student:
+        age: 35
+        current_education: TERTIARY
+        is_parent: true
+        maintenance_income: 11200
+      child:
+        age: 4
+    benunits:
+      family:
+        members: [student, child]
+    households:
+      home:
+        members: [student, child]
+        region: LONDON
+  output:
+    parents_learning_allowance: [0, 0]
+
+- name: Named partners take priority over the older child at home
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    people:
+      student:
+        age: 38
+        current_education: TERTIARY
+        is_parent: true
+        is_claimant_or_partner: true
+      partner:
+        age: 19
+        is_claimant_or_partner: true
+        employment_income: 10000
+      child:
+        age: 20
+        is_claimant_or_partner: false
+    benunits:
+      family:
+        members: [student, partner, child]
+    households:
+      home:
+        members: [student, partner, child]
+        region: LONDON
+  output:
+    student_support_is_claimant_or_partner: [true, true, false]
+    adult_dependants_grant: [2918, 0, 0]
+
+- name: An entered young partner is not also a dependent child
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    people:
+      student:
+        age: 38
+        current_education: TERTIARY
+        is_parent: true
+      partner:
+        age: 17
+        current_education: UPPER_SECONDARY
+    benunits:
+      family:
+        members: [student, partner]
+        is_married: true
+    households:
+      home:
+        members: [student, partner]
+        region: LONDON
+  output:
+    adult_dependants_grant: [3545, 0]
+    parents_learning_allowance: [0, 0]
