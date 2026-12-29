@@ -315,14 +315,19 @@ def test_council_tax_reduction_reuses_pension_credits_tax_without_earnings(
     # (with Pension Credit's tax) finishes before Council Tax Reduction starts.
     sim.calculate("universal_credit", CLAIM_YEAR)
     sim.calculate("household_benefits", CLAIM_YEAR)
-    assert replaced_inputs(calculations.values()) == replaced_inputs(
+    calculated = replaced_inputs(calculations.values())
+    # Council Tax Reduction takes a pensioner's uncounted income out in copies
+    # of the households concerned. No copy does the same calculation twice.
+    assert len(calculated) == len(set(calculated))
+    assert {owner for owner, _ in calculated} == {
+        "default",
+        "council_tax_reduction_other_tax",
+        "council_tax_reduction_pay",
+    }
+    shared = [(owner, inputs) for owner, inputs in calculated if owner == "default"]
+    assert shared == replaced_inputs(
         ("default", with_supplements(inputs))
-        for inputs in (
-            EMPLOYED_EARNINGS,
-            ALL_EARNINGS,
-            EMPLOYED_EARNINGS + UNCOUNTED_INCOME,
-            ALL_EARNINGS + UNCOUNTED_INCOME,
-        )
+        for inputs in (EMPLOYED_EARNINGS, ALL_EARNINGS)
     )
     assert sim.branches == {}
 
