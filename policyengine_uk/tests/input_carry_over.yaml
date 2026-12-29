@@ -646,7 +646,6 @@ known_faults:
     - bsp_higher_instalments
     - bsp_instalments_received_before_year
     - bsp_standard_instalments
-    - jsa_contrib_assessed_payable_weeks
   2087:
     - loss_relief
     - trading_loss

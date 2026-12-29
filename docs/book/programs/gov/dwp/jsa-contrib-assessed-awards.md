@@ -51,6 +51,12 @@ assessed zero, not missing information. The conditions input records the
 assessed NI and non-financial result, and the receipt input records whether
 the person would claim. A zero payable-week count pays nothing.
 
+Enter `jsa_contrib_assessed_payable_weeks` separately for each year.
+The assessed switch and other facts carry forward. Omitted weeks count as
+zero. For example, if 25 weeks are payable in one year and the last week
+falls in the next, enter 25 and then 1. The model does not subtract earlier
+weeks from a later entry.
+
 Leave assessed mode off when any required assessment fact is unknown or
 incomplete. The model does not detect missing monetary facts, infer
 qualification, or complete an assessment from those zeros.
