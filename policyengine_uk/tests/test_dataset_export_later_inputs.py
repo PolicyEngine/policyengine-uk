@@ -346,6 +346,8 @@ def test_every_reader_of_earlier_supplied_inputs_is_known():
         "utils/trading_allowance.py",
         # Each year's own entries.
         "utils/entered_couples.py",
+        # Only whether a family's savings total was entered for the year itself.
+        "variables/gov/dwp/housing_benefit/housing_benefit_assessable_capital.py",
         # A pregnancy, only for a year without an entry of its own. Adoptions and
         # foster placements of any earlier year.
         "utils/uc_work_related_requirements.py",

@@ -212,7 +212,8 @@
         members: [parent_1, parent_2, adult_child]
         savings: 9_000
   output:
-    # The override stands. At surrender value (reg 49), the ISA covers it:
+    # The override stands. The entries don't say why it is below the ISA. The
+    # rule assumes it covers the ISA first, at surrender value (reg 49):
     # max(0, £2,000 - 75% of £10,000) = £0 taken from the parents' £9,000.
     uc_assessable_capital: [9_000, 2_000]
 
