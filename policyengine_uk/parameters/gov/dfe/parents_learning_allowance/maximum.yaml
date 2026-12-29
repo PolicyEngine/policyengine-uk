@@ -1,14 +1,11 @@
 description: Maximum Parents' Learning Allowance for full-time undergraduate students with dependent children.
 values:
-  # No verified figure for 2015. Preserve the model's previous default.
-  2015-01-01: 2024
-  2016-01-01: 1573
+  2015-01-01: 1573
   2017-01-01: 1617
   2018-01-01: 1669
   2019-01-01: 1716
   2020-01-01: 1766
-  # No verified figure for 2021. Preserve the model's previous default.
-  2021-01-01: 2024
+  2021-01-01: 1821
   2022-01-01: 1863
   2023-01-01: 1915
   2024-01-01: 1963
@@ -19,6 +16,10 @@ metadata:
   period: year
   label: Parents' Learning Allowance maximum amount
   reference:
+    - title: Education (Student Support) Regulations 2011, Part 5 Chapter 4, as in force on 1 August 2015
+      href: https://www.legislation.gov.uk/uksi/2011/1986/part/5/chapter/4/2015-08-01
+    - title: Education (Student Support) Regulations 2011, Part 5 Chapter 4, as in force on 1 August 2021
+      href: https://www.legislation.gov.uk/uksi/2011/1986/part/5/chapter/4/2021-08-01
     - title: Education (Student Support) Regulations 2011, regulations 44 to 47, 2016/17
       href: https://www.legislation.gov.uk/uksi/2011/1986/part/5/chapter/4/2016-08-01
     - title: Student support amendments, SI 2017/114

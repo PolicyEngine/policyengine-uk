@@ -4,6 +4,10 @@ metadata:
   unit: currency-GBP
   period: year
   reference:
+    - title: Education (Student Support) Regulations 2011, Part 5 Chapter 4, as in force on 1 August 2015
+      href: https://www.legislation.gov.uk/uksi/2011/1986/part/5/chapter/4/2015-08-01
+    - title: Education (Student Support) Regulations 2011, Part 5 Chapter 4, as in force on 1 August 2021
+      href: https://www.legislation.gov.uk/uksi/2011/1986/part/5/chapter/4/2021-08-01
     - title: Education (Student Support) Regulations 2011, regulations 44 to 47, 2016/17
       href: https://www.legislation.gov.uk/uksi/2011/1986/part/5/chapter/4/2016-08-01
     - title: Student support amendments, SI 2017/114
@@ -25,15 +29,12 @@ metadata:
     - title: Adult Dependants' Grant
       href: https://www.gov.uk/adult-dependants-grant/what-youll-get
 values:
-  # No verified figure for 2015. Preserve the model's previous default.
-  2015-01-01: 3545
-  2016-01-01: 2757
+  2015-01-01: 2757
   2017-01-01: 2834
   2018-01-01: 2925
   2019-01-01: 3007
   2020-01-01: 3094
-  # No verified figure for 2021. Preserve the model's previous default.
-  2021-01-01: 3545
+  2021-01-01: 3190
   2022-01-01: 3263
   2023-01-01: 3354
   2024-01-01: 3438

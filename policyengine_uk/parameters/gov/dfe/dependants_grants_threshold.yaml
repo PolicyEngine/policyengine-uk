@@ -2,6 +2,8 @@ description: Dependants' income disregarded before the shared reduction for stud
 metadata:
   label: Grants for dependants shared income thresholds
   reference:
+    - title: Education (Student Support) Regulations 2011, Part 5 Chapter 4, as in force on 1 August 2015
+      href: https://www.legislation.gov.uk/uksi/2011/1986/part/5/chapter/4/2015-08-01
     - title: Education (Student Support) Regulations 2011, regulation 47(7)
       href: https://www.legislation.gov.uk/uksi/2011/1986/part/5/chapter/4/2016-08-01
 no_child:
@@ -11,7 +13,7 @@ no_child:
     unit: currency-GBP
     period: year
   values:
-    2016-01-01: 6_159
+    2015-01-01: 6_159
 one_child:
   description: Income disregarded for a couple with one dependent child.
   metadata:
@@ -19,7 +21,7 @@ one_child:
     unit: currency-GBP
     period: year
   values:
-    2016-01-01: 8_473
+    2015-01-01: 8_473
 two_children_or_lone_parent:
   description: Income disregarded for a couple with multiple children or a lone parent with one child.
   metadata:
@@ -27,7 +29,7 @@ two_children_or_lone_parent:
     unit: currency-GBP
     period: year
   values:
-    2016-01-01: 9_627
+    2015-01-01: 9_627
 lone_parent_multiple_children:
   description: Income disregarded for a lone parent with multiple dependent children.
   metadata:
@@ -35,4 +37,4 @@ lone_parent_multiple_children:
     unit: currency-GBP
     period: year
   values:
-    2016-01-01: 10_792
+    2015-01-01: 10_792

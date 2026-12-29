@@ -4,6 +4,8 @@ metadata:
   unit: currency-GBP
   period: year
   reference:
+    - title: Education (Student Support) Regulations 2011, Part 5 Chapter 4, as in force on 1 August 2021
+      href: https://www.legislation.gov.uk/uksi/2011/1986/part/5/chapter/4/2021-08-01
     - title: Student support amendments, SI 2019/142
       href: https://www.legislation.gov.uk/uksi/2019/142/made
     - title: Student support amendments, SI 2020/48
@@ -25,8 +27,7 @@ metadata:
 values:
   2019-01-01: 14759.98
   2020-01-01: 14933.98
-  # No verified figure for 2021. Preserve the model's previous default.
-  2021-01-01: 15835.98
+  2021-01-01: 15125.98
   2022-01-01: 15271.98
   2023-01-01: 15453.98
   2024-01-01: 15621.98
