@@ -212,3 +212,6 @@ def test_a_neighbours_charged_band_pays_no_band_e_home(
         }
     )
     assert list(simulation.calculate(variable, year)) == [amount, 0]
+    # A copy no longer knows that the second home left its charged band out.
+    copied = Simulation(dataset=simulation.dataset.copy())
+    assert list(copied.calculate(variable, year)) == [amount, 0]
