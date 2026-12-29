@@ -511,7 +511,7 @@ class council_tax_reduction_tax_with_held_reliefs(Variable):
                 # Restricting a reform would also copy its current-law
                 # simulation through the deprecated baseline alias. Keep
                 # both populations aligned and select the result instead.
-                if person.simulation.compares_with_current_law:
+                if getattr(person.simulation, "changed_from_baseline", False):
                     amounts = price(person, period, inputs)
                 else:
                     amounts = in_households_of(
