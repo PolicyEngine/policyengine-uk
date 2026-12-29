@@ -4,6 +4,7 @@ from policyengine_uk.variables.gov.dwp.num_disabled_claimants_or_partners_for_le
     meets_legacy_disability_premium_condition,
 )
 from policyengine_uk.variables.gov.dwp.housing_benefit._esa_components import (
+    claims_on_support,
     main_phase_weeks,
 )
 
@@ -36,28 +37,28 @@ def meets_additional_earnings_disregard_conditions(
 def disabled_for_work_condition(benunit, period, parameters):
     """Who meets paragraph 17(2)(b)(iv) or (v), or 9(2)(b)(iv) and 5(1)."""
     person = benunit.members
+    if period.start.year < 2015:
+        # The model has no rates of the disability awards before 2015, and no
+        # pension-age rules.
+        return person("is_disabled_for_benefits", period)
     pension_age = benunit.project(
         benunit("housing_benefit_pension_age_regulations_apply", period)
     )
     barred = benunit.project(
         benunit("housing_benefit_claimant_has_limited_capability_for_work", period)
     )
-    if period.start.year < 2015:
-        # The model has no rates of the disability awards before 2015.
-        disabled = person("is_disabled_for_benefits", period)
-    else:
-        disabled = meets_legacy_disability_premium_condition(
-            person, period, parameters
-        ) | (
-            pension_age
-            & has_award_for_legacy_disability_premium(person, period, parameters)
-        )
+    disabled = meets_legacy_disability_premium_condition(person, period, parameters) | (
+        pension_age
+        & has_award_for_legacy_disability_premium(person, period, parameters)
+    )
     # Sch 3 para 13(9) rules the premium out at working age only.
     return disabled & (pension_age | ~barred)
 
 
-def additional_disregard_weeks(benunit, period, parameters):
-    """The worker must personally qualify. Other routes last all year."""
+def _weeks_by_claim(benunit, period, parameters):
+    """The weeks of the additional disregard with the disabled worker's route,
+    which needs a claim with the disability premium, and without it. The
+    worker must personally qualify. Other routes last all year."""
     person = benunit.members
     has_child = benunit.any(
         person("is_child_or_young_person_for_housing_benefit", period)
@@ -65,21 +66,45 @@ def additional_disregard_weeks(benunit, period, parameters):
     family = (benunit("is_couple", period) & has_child) | benunit(
         "is_housing_benefit_lone_parent", period
     )
-    full = meets_additional_earnings_disregard_conditions(
-        benunit,
-        period,
-        parameters,
-        family,
-        disabled_for_work_condition(benunit, period, parameters),
+    disabled = disabled_for_work_condition(benunit, period, parameters)
+    every_route, other_routes = (
+        meets_additional_earnings_disregard_conditions(
+            benunit, period, parameters, family, disabled & route
+        )
+        for route in (True, False)
     )
     if period.start.year < 2015:
-        return full * WEEKS_IN_YEAR
+        return every_route * WEEKS_IN_YEAR, other_routes * WEEKS_IN_YEAR
     p = parameters(period).gov.dwp.housing_benefit.means_test.income_disregard
     support, work = main_phase_weeks(benunit, period)
     hours = person("weekly_hours", period)
     weeks = benunit.max((hours >= p.worker_hours_lower) * (support + work))
     working_age = ~benunit("housing_benefit_pension_age_regulations_apply", period)
-    return where(full, WEEKS_IN_YEAR, working_age * weeks)
+    return tuple(
+        where(route, WEEKS_IN_YEAR, working_age * weeks)
+        for route in (every_route, other_routes)
+    )
+
+
+def disregard_with_the_premium_only(benunit, period, parameters):
+    """The additional disregard that a claim through a support award loses."""
+    p = parameters(period).gov.dwp.housing_benefit.means_test.income_disregard
+    every_route, other_routes = _weeks_by_claim(benunit, period, parameters)
+    return p.worker * (every_route - other_routes)
+
+
+def additional_disregard_weeks(benunit, period, parameters):
+    """The weeks of the additional disregard in the claim that is made."""
+    every_route, other_routes = _weeks_by_claim(benunit, period, parameters)
+    if period.start.year < 2015:
+        return every_route
+    on_support = claims_on_support(
+        benunit,
+        period,
+        parameters,
+        disregard_with_the_premium_only(benunit, period, parameters),
+    ) & ~benunit("housing_benefit_pension_age_regulations_apply", period)
+    return where(on_support, other_routes, every_route)
 
 
 def additional_disregard_amount(benunit, period, parameters):
