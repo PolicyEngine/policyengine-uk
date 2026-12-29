@@ -1,0 +1,13 @@
+description: Married Couple's Allowance falls by this share of adjusted net income above the income limit.
+values:
+  2015-04-06: 0.5
+metadata:
+  economy: false
+  unit: /1
+  period: year
+  label: Married Couple's Allowance reduction rate
+  reference:
+    - title: Income Tax Act 2007 s. 45(4)
+      href: https://www.legislation.gov.uk/ukpga/2007/3/section/45
+    - title: Income Tax Act 2007 s. 46(4)
+      href: https://www.legislation.gov.uk/ukpga/2007/3/section/46

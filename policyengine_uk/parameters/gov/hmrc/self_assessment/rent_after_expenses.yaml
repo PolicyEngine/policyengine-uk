@@ -1,0 +1,12 @@
+description: A person must send a tax return if their rent from property, less expenses, is more than this in the year.
+values:
+  2015-04-06: 2_500
+metadata:
+  unit: currency-GBP
+  period: year
+  label: Rent after expenses for a tax return
+  reference:
+    - title: HMRC Self Assessment Manual SAM100060 (criteria for an SA record)
+      href: https://www.gov.uk/hmrc-internal-manuals/self-assessment-manual/sam100060
+    - title: GOV.UK - Renting out a property (paying tax)
+      href: https://www.gov.uk/renting-out-a-property/paying-tax

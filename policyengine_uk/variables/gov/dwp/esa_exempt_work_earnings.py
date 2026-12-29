@@ -1,4 +1,16 @@
+import numpy as np
+
 from policyengine_uk.model_api import *
+from policyengine_uk.utils.employee_ni import (
+    by_employee_schedule,
+    director_paydays,
+    primary_class_1_on_pay,
+)
+from policyengine_uk.utils.income_tax import calc_main_income_tax
+from policyengine_uk.utils.single_precision import exact_amount, whole_pence
+from policyengine_uk.variables.gov.hmrc.national_insurance.class_1.ni_class_1_contracted_out_earnings import (
+    monthly_rebate_band,
+)
 
 
 class esa_exempt_work_earnings(Variable):
@@ -15,8 +27,9 @@ class esa_exempt_work_earnings(Variable):
         "occupational and personal pension contributions. The regulation "
         "takes the tax and contributions actually deducted, which the "
         "model's inputs do not record. The model approximates them on the "
-        "pay alone. Income tax: the rates on the pay less employment "
-        "expenses and employee pension contributions (net pay arrangements), "
+        "pay alone. Income tax: the rates on the pay less allowable "
+        "employment deductions (expenses and Payroll Giving donations) and "
+        "employee pension contributions (net pay arrangements), "
         "above the personal and blind person's allowances, less the married "
         "couple's allowance reduction up to that tax. The allowances are the "
         "person's own, so other income, and anything else that moves adjusted "
@@ -26,7 +39,13 @@ class esa_exempt_work_earnings(Variable):
         "deducted from the pay, and credits settled through a tax return "
         "(such as foreign tax credit relief) are not taken off it. Class 1: "
         "the main and additional primary rates on the pay between the primary "
-        "threshold and the upper earnings limit and above it. Statutory "
+        "threshold and the upper earnings limit and above it. The model "
+        "spreads pay evenly across month ends from April to March and uses "
+        "the additional rate in force on each payday, and leaves out paydays "
+        "outside the ages of liability (ni_class_1_primary_liable). A full-year "
+        "category A director pays the annual rates for directors in the years "
+        "that have them (2022-23 and 2023-24), on the pay of the same paydays. "
+        "Statutory "
         "sick, maternity and paternity pay are not earnings (reg 95(2)(b)), "
         "so they add neither to the pay nor to the tax and contributions "
         "taken off it. A second job taxed at the basic "
@@ -47,8 +66,11 @@ class esa_exempt_work_earnings(Variable):
         "and (d), and (11)), so the Class 4 profits the shared "
         "ni_class_4_main is charged on are not used. The notional "
         "National Insurance reads the model's Class 2 and Class 4 parameters "
-        "for the year. The transferable (marriage) allowance and other "
-        "reliefs reg 99(1) allows are not applied. Enter this variable directly for actual net "
+        "for the year. A spouse who gives up part of their personal "
+        "allowance to the other (ITA 2007 s. 55B(6)) has the reduced "
+        "allowance applied; the other spouse's Marriage Allowance tax "
+        "reduction and the other reliefs reg 99(1) allows are not applied. "
+        "Enter this variable directly for actual net "
         "earnings, for example where PAYE deducted a different amount or the "
         "regulations' averaging periods give a different figure."
     )
@@ -69,61 +91,35 @@ class esa_exempt_work_earnings(Variable):
         rates = income_tax.rates
         scottish = person("pays_scottish_income_tax", period)
         allowances = add(
-            person, period, ["personal_allowance", "blind_persons_allowance"]
+            person,
+            period,
+            [
+                "personal_allowance",
+                "blind_persons_allowance",
+                "blind_persons_allowance_from_claim",
+            ],
         )
         profit = max_(0, person("self_employment_income", period))
         personal_pension = person("personal_pension_contributions", period)
         personal_pension_from_profit = where(profit > 0, personal_pension, 0)
-        employee_pension = person("employee_pension_contributions", period)
 
-        # Employment, reg 96(3): PAYE and primary Class 1 on the pay alone.
-        # Statutory sick, maternity and paternity pay are not earnings (reg
-        # 95(2)(b)), so the shared bases are not used: taxable employment
-        # income includes statutory sick and maternity pay, and the Class 1
-        # base (ni_class_1_income) includes all three.
         pay = person("employment_income", period)
-        taxable_pay = max_(0, pay - person("employment_deductions", period))
-        taxable_pay_after_pension = max_(
-            0, taxable_pay - min_(employee_pension, taxable_pay)
-        )
-        taxed_pay = max_(0, taxable_pay_after_pension - allowances)
-        tax_on_pay = where(
-            scottish,
-            rates.scotland.rates.calc(taxed_pay),
-            rates.uk.calc(taxed_pay),
-        )
-        # The married couple's allowance reduction, given through the tax
-        # code, up to the tax on the pay itself. The shared capped_mcad is
-        # capped against the person's whole liability, which other income
-        # and losses move.
-        mca_reduction = person("married_couples_allowance_deduction", period)
-        tax_on_pay = max_(0, tax_on_pay - mca_reduction)
         nics = p.gov.hmrc.national_insurance
-        class_1 = nics.class_1
-        primary_threshold = (
-            class_1.employee_scale.components[1].threshold * WEEKS_IN_YEAR
-        )
-        upper_earnings_limit = (
-            class_1.employee_scale.components[2].threshold * WEEKS_IN_YEAR
-        )
-        pay_above_upper_limit = max_(0, pay - upper_earnings_limit)
-        class_1_on_pay = person("ni_liable", period) * (
-            class_1.employee_scale.components[1].rate
-            * (max_(0, pay - primary_threshold) - pay_above_upper_limit)
-            + class_1.employee_scale.components[2].rate * pay_above_upper_limit
-        )
-        pension_from_pay = (
-            employee_pension + personal_pension - personal_pension_from_profit
-        )
-        net_pay = max_(
-            0,
-            pay - tax_on_pay - class_1_on_pay - pension_from_pay / 2,
-        )
+
+        def net_pay(directors):
+            tax_on_pay, class_1_on_pay, pension_from_pay = esa_pay_deductions(
+                person, period, parameters, directors
+            )
+            net = max_(0, pay - tax_on_pay - class_1_on_pay - pension_from_pay / 2)
+            # Add the exact pence that the stored 32-bit amounts stand for.
+            return exact_amount(net)
 
         # Self-employment, reg 98(3) and reg 99. Reg 99(1): tax at the basic
         # rate on the profit less the personal reliefs. The UK basic rate is
         # the first UK band; the Scottish basic rate is the first Scottish
         # band, or the second once the starter rate came in on 6 April 2018.
+        # Welsh PAYE applies to pay, but reg. 99 names only a Scottish
+        # exception to the UK basic rate for trading profits.
         scottish_rates = rates.scotland.rates.rates
         scottish_basic_rate = (
             scottish_rates[1] if period.start.year >= 2018 else scottish_rates[0]
@@ -153,17 +149,19 @@ class esa_exempt_work_earnings(Variable):
         # s.11(4)(a)), which SI 2022/1329 wrote into reg 99(3)(a) with effect
         # from 6 April 2022 (reg 1).
         class_2_rule = p.gov.dwp.ESA.income.self_employment_class_2
+        profit_pence = whole_pence(profit)
         class_2_due = where(
             class_2_rule.above_lower_profits_threshold,
-            profit > nics.class_2.lower_profits_threshold,
-            profit >= nics.class_2.small_profits_threshold,
+            profit_pence > whole_pence(nics.class_2.lower_profits_threshold),
+            profit_pence >= whole_pence(nics.class_2.small_profits_threshold),
         )
         notional_class_2 = (
             class_2_rule.deducted
             * class_2_due
-            * person("ni_liable", period)
+            # The weeks the person's age leaves payable (SSCBA 1992 s.11(7)),
+            # up to the 52 this weekly figure is averaged over.
+            * min_(person("ni_class_2_weeks", period), WEEKS_IN_YEAR)
             * nics.class_2.flat_rate
-            * WEEKS_IN_YEAR
         )
         net_profit = max_(
             0,
@@ -173,4 +171,73 @@ class esa_exempt_work_earnings(Variable):
             - notional_class_2
             - personal_pension_from_profit / 2,
         )
-        return (net_pay + net_profit) / WEEKS_IN_YEAR
+        exact_net_pay = by_employee_schedule(person, period, parameters, net_pay)
+        return (exact_net_pay + exact_amount(net_profit)) / WEEKS_IN_YEAR
+
+
+def esa_pay_deductions(person, period, parameters, directors=None):
+    """PAYE, employee Class 1 and pension contributions allocated to wages.
+
+    ``directors`` is the annual schedule for full-year category A directors, or
+    None for the ordinary employee rates (see by_employee_schedule)."""
+    p = parameters(period)
+    income_tax = p.gov.hmrc.income_tax
+    rates = income_tax.rates
+    allowances = add(
+        person,
+        period,
+        [
+            "personal_allowance",
+            "blind_persons_allowance",
+            "blind_persons_allowance_from_claim",
+        ],
+    )
+    profit = max_(0, person("self_employment_income", period))
+    personal_pension = person("personal_pension_contributions", period)
+    personal_pension_from_profit = where(profit > 0, personal_pension, 0)
+    employee_pension = person("employee_pension_contributions", period)
+
+    # Employment, reg 96(3): PAYE and primary Class 1 on the pay alone.
+    # Statutory sick, maternity and paternity pay are not earnings (reg
+    # 95(2)(b)), so the shared bases are not used: taxable employment
+    # income includes statutory sick and maternity pay, and the Class 1
+    # base (ni_class_1_income) includes all three.
+    pay = person("employment_income", period)
+    taxable_pay = max_(0, pay - person("employment_deductions", period))
+    taxable_pay_after_pension = max_(
+        0, taxable_pay - min_(employee_pension, taxable_pay)
+    )
+    taxed_pay = max_(0, taxable_pay_after_pension - allowances)
+    tax_on_pay = calc_main_income_tax(person, period, rates, taxed_pay)
+    # The married couple's allowance reduction, given through the tax
+    # code, up to the tax on the pay itself. The shared capped_mcad is
+    # capped against the person's whole liability, which other income
+    # and losses move.
+    mca_reduction = person("married_couples_allowance_deduction", period)
+    tax_on_pay = max_(0, tax_on_pay - mca_reduction)
+    if directors is None:
+        class_1_on_pay = primary_class_1_on_pay(person, period, parameters, pay)
+        class_1 = p.gov.hmrc.national_insurance.class_1
+        rate = class_1.contracted_out.employee_rate
+        if rate:
+            # Use actual contributions where the bases agree. Otherwise keep
+            # statutory pay out of both the ordinary charge and the rebate.
+            member = person("is_in_contracted_out_pension_scheme", period)
+            band = monthly_rebate_band(person, period, class_1, pay)
+            months = sum(
+                person("ni_class_1_primary_liable", month)
+                for month in period.get_subperiods(MONTH)
+            )
+            class_1_on_pay = where(
+                member & (pay == person("ni_class_1_income", period)),
+                person("ni_class_1_employee", period),
+                max_(0, class_1_on_pay - months * band * rate),
+            )
+    else:
+        # A director's contributions come off the pay at the director's own rates.
+        share = director_paydays(person, period) / MONTHS_IN_YEAR
+        class_1_on_pay = directors.employee_scale.calc(pay * share).astype(np.float32)
+    pension_from_pay = (
+        employee_pension + personal_pension - personal_pension_from_profit
+    )
+    return tax_on_pay, class_1_on_pay, pension_from_pay

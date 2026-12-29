@@ -1,0 +1,9 @@
+description: Pension Credit does not count a person below this age as a non-dependant of a claimant who is responsible for them.
+values:
+  2002-01-01: 20
+metadata:
+  unit: year
+  label: Pension Credit own-family non-dependant age limit
+  reference:
+    - title: State Pension Credit Regulations 2002, Schedule II, paragraph 1(5)(a)
+      href: https://www.legislation.gov.uk/uksi/2002/1792/schedule/II/paragraph/1

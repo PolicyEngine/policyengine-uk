@@ -3,6 +3,8 @@ Script to update the expected impacts in reforms_config.yaml with current model 
 This should be run when you want to update the baseline expectations after model changes.
 """
 
+import importlib.util
+
 import yaml
 from pathlib import Path
 from policyengine_uk import Microsimulation
@@ -154,6 +156,18 @@ def update_impacts(config_path: Path, dry_run: bool = False, verbose: bool = Tru
         # Write updated config
         with open(config_path, "w") as f:
             yaml.dump(config, f, default_flow_style=False, sort_keys=False)
+
+        # Custom configurations do not publish into the canonical notebook.
+        canonical_config = Path(__file__).with_name("reforms_config.yaml")
+        if config_path.resolve() == canonical_config.resolve():
+            helper = (
+                Path(__file__).resolve().parents[3]
+                / "docs/book/validation/reform_impacts_dashboard.py"
+            )
+            spec = importlib.util.spec_from_file_location("public_receipt_view", helper)
+            dashboard = importlib.util.module_from_spec(spec)
+            spec.loader.exec_module(dashboard)
+            dashboard.refresh_after_update(config_path, dry_run=dry_run)
 
         console.print(
             Panel.fit(

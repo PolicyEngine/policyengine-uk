@@ -1,0 +1,10 @@
+description: Whether the model applies the proposed Scottish council tax Bands I and J to owner-occupied main residences.
+values:
+  0001-01-01: false
+metadata:
+  unit: bool
+  period: year
+  label: Scottish high-value council tax bands in effect
+  reference:
+    - title: Council Tax (High Value Dwellings etc.) (Scotland) Bill, sections 1 to 3 and 10
+      href: https://www.parliament.scot/bills-and-laws/bills/s7/council-tax-high-value-dwellings-etc-scotland-bill

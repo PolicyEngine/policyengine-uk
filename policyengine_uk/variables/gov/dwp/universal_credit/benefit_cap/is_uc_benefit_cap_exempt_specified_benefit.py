@@ -1,7 +1,7 @@
-import os
-
 from policyengine_uk.model_api import *
+from policyengine_uk.utils.benefit_cap import benefit_cap_exempts_carers, guardian_share
 from policyengine_uk.utils.benefit_unit import award_of_couple
+from policyengine_uk.utils.formula_origin import calculated_by
 from policyengine_uk.utils.supplied_inputs import supplied_input
 from policyengine_uk.utils.uc_work_related_requirements import (
     other_member_of_single_claim,
@@ -22,14 +22,17 @@ from policyengine_uk.variables.gov.dwp.universal_credit.disability_element.limit
 # UC Regs 2013 reg 83(1) names, for each benefit, whose receipt (or
 # entitlement) lifts the cap.
 
-# "a claimant is receiving" (reg 83(1)(b)-(e)): industrial injuries benefit,
-# attendance allowance, which reg 2 defines to include armed forces
-# independence payment, and a war pension, which includes the Armed Forces
-# Compensation Scheme's guaranteed income payments.
+# "a claimant is receiving" (GB reg 83(1)(b)-(e)): industrial injuries
+# benefit; attendance allowance, which reg 2 defines to include armed
+# forces independence payment; a war pension (GB reg 83(1)(d), NI reg
+# 83(1)(e)), including a widow's, widower's or surviving civil partner's
+# pension ((2)(a)(i) in both); and a guaranteed income payment under the
+# Armed Forces Compensation Scheme (GB reg 83(1)(e), NI reg 83(1)(f)).
 CLAIMANT_BENEFITS = [
     "attendance_allowance",
     "armed_forces_independence_payment",
     "iidb",
+    "war_widows_pension",
     "afcs",
 ]
 
@@ -37,6 +40,7 @@ CLAIMANT_BENEFITS = [
 # responsible" (reg 83(1)(f)).
 CHILD_OR_QUALIFYING_YOUNG_PERSON_BENEFITS = [
     "dla",
+    "child_disability_payment",
 ]
 
 # "a claimant, or a qualifying young person for whom a claimant is
@@ -45,25 +49,13 @@ CHILD_OR_QUALIFYING_YOUNG_PERSON_BENEFITS = [
 # to" them, even if an overlapping benefit reduces the payment to nil.
 QUALIFYING_YOUNG_PERSON_BENEFITS = [
     "pip",
-    "is_entitled_to_carer_benefit",
+    "adult_disability_payment",
 ]
 
-
-def calculated_by(population, variable_name, period, model_variable):
-    """Whether the simulation calculates ``variable_name`` with the model's own
-    formula (``model_variable``'s), rather than one a reform put in its place.
-    The tax-benefit system loads each variable file as its own module, so the
-    formula is matched by where its code is, not by identity."""
-    from policyengine_uk.scenarios.uc_reform import lcwra_formula_origin
-
-    variable = population.simulation.tax_benefit_system.get_variable(variable_name)
-    formula = lcwra_formula_origin(variable.get_formula(period), period)
-    code = getattr(formula, "__code__", None)
-    model = model_variable.formula.__code__
-    return code is not None and (
-        os.path.realpath(code.co_filename),
-        code.co_firstlineno,
-    ) == (os.path.realpath(model.co_filename), model.co_firstlineno)
+# Reg 83(1)(i) and (j) apply in Great Britain from 7 November 2016 and, for
+# carer support payment, (ia) from 19 November 2023
+# (benefit_cap_exempts_carers).
+CARER_BENEFITS = ["is_entitled_to_carer_benefit"]
 
 
 class is_uc_benefit_cap_exempt_specified_benefit(Variable):
@@ -79,18 +71,26 @@ class is_uc_benefit_cap_exempt_specified_benefit(Variable):
         "allowance (including armed forces independence payment, reg. 2), a "
         "war pension or armed forces compensation, disability living "
         "allowance, personal independence payment, carer's allowance or "
-        "carer support payment. A claimant is the single claimant or each "
+        "carer support payment, or a claimant is entitled to Guardian's "
+        "Allowance. War pensions include a widow's, widower's "
+        "or surviving civil partner's pension (GB reg. 83(1)(d) and "
+        "(2)(a)(i); NI UC Regs 2016 reg. 83(1)(e) and (2)(a)(i)). "
+        "A claimant is the single claimant or each "
         "joint claimant (is_uc_assessed_claimant): a partner who cannot be a "
         "joint claimant, so that the other member claims as a single person "
         "(reg. 3(3)), is not one, and another member of the benefit unit, "
         "such as a non-dependent adult, does not lift the cap with their own "
         "benefit. Working tax credit, which cannot be paid with Universal "
         "Credit, is Housing Benefit's exception (HB Regs 2006 reg. 75E), not "
-        "this one."
+        "this one. The carer element and carer's allowance gave no exemption "
+        "in Great Britain before 7 November 2016 "
+        "(gov.dwp.benefit_cap_carer_exemption_in_great_britain)."
     )
     definition_period = YEAR
     reference = (
+        "https://www.legislation.gov.uk/uksi/2022/177/contents",
         "https://www.legislation.gov.uk/uksi/2013/376/regulation/83",
+        "https://www.legislation.gov.uk/nisr/2016/216/regulation/83",
         "https://www.legislation.gov.uk/uksi/2013/376/regulation/2",
         "https://www.legislation.gov.uk/uksi/2013/376/regulation/3",
         "https://www.gov.uk/benefit-cap/when-youre-not-affected",
@@ -152,7 +152,12 @@ class is_uc_benefit_cap_exempt_specified_benefit(Variable):
         receiving_income_related_esa = benunit.project(
             couple_esa_award > 0
         ) & is_payee_of_couple_award(
-            person, period, "esa_income_reported", couple=couple
+            person,
+            period,
+            "esa_income_reported",
+            # WRA 2007 s.1(3)(c): not a member who has reached pensionable age.
+            can_claim=~person("is_SP_age", period),
+            couple=couple,
         )
         receiving_esa = (person("esa_contrib", period) > 0) | (
             receiving_income_related_esa
@@ -200,8 +205,12 @@ class is_uc_benefit_cap_exempt_specified_benefit(Variable):
             person("is_carer_for_benefits", period),
         )
 
+        # Reg 83(1)(k) follows legal entitlement, including nil cash.
+        guardians_allowance = guardian_share(benunit, period, parameters, uc=True) == 1
+
         return (
-            esa_support_component
+            guardians_allowance
+            | esa_support_component
             | received_by(CLAIMANT_BENEFITS, claimant)
             | received_by(
                 CHILD_OR_QUALIFYING_YOUNG_PERSON_BENEFITS,
@@ -209,5 +218,8 @@ class is_uc_benefit_cap_exempt_specified_benefit(Variable):
             )
             | received_by(QUALIFYING_YOUNG_PERSON_BENEFITS, claimant | young_person)
             | lcwra_element
-            | carer_element
+            | (
+                (received_by(CARER_BENEFITS, claimant | young_person) | carer_element)
+                & benefit_cap_exempts_carers(benunit, period, parameters)
+            )
         )

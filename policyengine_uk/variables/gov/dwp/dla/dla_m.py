@@ -17,7 +17,7 @@ class dla_m(Variable):
         category = person("dla_m_category", period)
         categories = category.possible_values
         age = person("age", period)
-        return (
+        annual = (
             select(
                 [
                     (category == categories.HIGHER) & (age >= dla_m.higher_min_age),
@@ -32,3 +32,4 @@ class dla_m(Variable):
             )
             * WEEKS_IN_YEAR
         )
+        return where(person("uses_cdp", period), 0, annual)

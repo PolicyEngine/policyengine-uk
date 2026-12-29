@@ -1,0 +1,561 @@
+# Ordinary GB assessed awards only: whole benefit weeks for one NI-year pair.
+# Conditions, claim choice, net earnings and qualifying pensions are supplied facts.
+# No NI history, claim calendar, special-service disregard or part-week assessment.
+# Sources: https://www.legislation.gov.uk/uksi/2013/378/regulation/49
+# https://www.legislation.gov.uk/uksi/2013/378/regulation/51
+# https://www.legislation.gov.uk/uksi/2013/378/regulation/52
+# https://www.legislation.gov.uk/uksi/2013/378/schedule
+# https://www.legislation.gov.uk/ukpga/1995/18/section/5
+# 2026 rates: https://www.gov.uk/jobseekers-allowance
+# Tax: https://www.gov.uk/income-tax/taxfree-and-taxable-state-benefits
+# https://www.gov.uk/income-tax-rates
+# UC: https://www.gov.uk/guidance/new-style-jobseekers-allowance
+
+- name: "Case 1, under-25 claimant receives 26 assessed whole weeks."
+  period: 2026
+  absolute_error_margin: 0.01
+  # 75.65 x 26 = 1,966.90; reg. 49 and the 182-day limit for one NI pair.
+  input:
+    age: 24
+    jsa_contrib_use_assessed_award: true
+    jsa_contrib_assessed_conditions_met: true
+    would_claim_jsa_contrib: true
+    jsa_contrib_assessed_weekly_net_earnings: 0
+    jsa_contrib_assessed_weekly_pension: 0
+    jsa_contrib_assessed_payable_weeks: 26
+  output:
+    jsa_contrib_calculated: 1966.9
+    jsa_contrib: 1966.9
+    jsa_contrib_reported: 0
+
+- name: "Case 2, age 25 starts the higher weekly rate."
+  period: 2026
+  absolute_error_margin: 0.01
+  # 95.55 x 26 = 2,484.30; no statutory minimum-age rule is inferred here.
+  input:
+    age: 25
+    jsa_contrib_use_assessed_award: true
+    jsa_contrib_assessed_conditions_met: true
+    would_claim_jsa_contrib: true
+    jsa_contrib_assessed_weekly_net_earnings: 0
+    jsa_contrib_assessed_weekly_pension: 0
+    jsa_contrib_assessed_payable_weeks: 26
+  output:
+    jsa_contrib_calculated: 2484.3
+    jsa_contrib: 2484.3
+
+- name: "Case 3, earnings and pension disregards apply at their exact limits."
+  period: 2026
+  absolute_error_margin: 0.01
+  # Schedule para. 5 disregards 5; reg. 51 disregards 50 a week.
+  input:
+    age: 25
+    jsa_contrib_use_assessed_award: true
+    jsa_contrib_assessed_conditions_met: true
+    would_claim_jsa_contrib: true
+    jsa_contrib_assessed_weekly_net_earnings: 5
+    jsa_contrib_assessed_weekly_pension: 50
+    jsa_contrib_assessed_payable_weeks: 26
+  output:
+    jsa_contrib_calculated: 2484.3
+    jsa_contrib: 2484.3
+
+- name: "Case 4, income below each disregard does not raise the award."
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    age: 25
+    jsa_contrib_use_assessed_award: true
+    jsa_contrib_assessed_conditions_met: true
+    would_claim_jsa_contrib: true
+    jsa_contrib_assessed_weekly_net_earnings: 4.99
+    jsa_contrib_assessed_weekly_pension: 49.99
+    jsa_contrib_assessed_payable_weeks: 26
+  output:
+    jsa_contrib_calculated: 2484.3
+    jsa_contrib: 2484.3
+
+- name: "Case 5, one penny above each disregard reduces every payable week."
+  period: 2026
+  absolute_error_margin: 0.01
+  # (95.55 - 0.01 - 0.01) x 26 = 2,483.78.
+  input:
+    age: 25
+    jsa_contrib_use_assessed_award: true
+    jsa_contrib_assessed_conditions_met: true
+    would_claim_jsa_contrib: true
+    jsa_contrib_assessed_weekly_net_earnings: 5.01
+    jsa_contrib_assessed_weekly_pension: 50.01
+    jsa_contrib_assessed_payable_weeks: 26
+  output:
+    jsa_contrib_calculated: 2483.78
+    jsa_contrib: 2483.78
+
+- name: "Case 6, ordinary net earnings reduce the weekly award."
+  period: 2026
+  absolute_error_margin: 0.01
+  # (95.55 - (20 - 5)) x 26 = 2,094.30.
+  input:
+    age: 25
+    jsa_contrib_use_assessed_award: true
+    jsa_contrib_assessed_conditions_met: true
+    would_claim_jsa_contrib: true
+    jsa_contrib_assessed_weekly_net_earnings: 20
+    jsa_contrib_assessed_weekly_pension: 0
+    jsa_contrib_assessed_payable_weeks: 26
+  output:
+    jsa_contrib_calculated: 2094.3
+    jsa_contrib: 2094.3
+
+- name: "Case 7, qualifying own pension reduces the weekly award."
+  period: 2026
+  absolute_error_margin: 0.01
+  # (95.55 - (70 - 50)) x 26 = 1,964.30; death-derived pensions are excluded from the input.
+  input:
+    age: 60
+    jsa_contrib_use_assessed_award: true
+    jsa_contrib_assessed_conditions_met: true
+    would_claim_jsa_contrib: true
+    jsa_contrib_assessed_weekly_net_earnings: 0
+    jsa_contrib_assessed_weekly_pension: 70
+    jsa_contrib_assessed_payable_weeks: 26
+  output:
+    jsa_contrib_calculated: 1964.3
+    jsa_contrib: 1964.3
+
+- name: "Case 8, earnings and pension deductions combine before whole-week payment."
+  period: 2026
+  absolute_error_margin: 0.01
+  # (95.55 - 15 - 20) x 26 = 1,574.30.
+  input:
+    age: 60
+    jsa_contrib_use_assessed_award: true
+    jsa_contrib_assessed_conditions_met: true
+    would_claim_jsa_contrib: true
+    jsa_contrib_assessed_weekly_net_earnings: 20
+    jsa_contrib_assessed_weekly_pension: 70
+    jsa_contrib_assessed_payable_weeks: 26
+  output:
+    jsa_contrib_calculated: 1574.3
+    jsa_contrib: 1574.3
+
+- name: "Case 9, a weekly award of exactly ten pence remains payable."
+  period: 2026
+  absolute_error_margin: 0.001
+  # Reg. 52 excludes amounts below 10p, not amounts equal to 10p.
+  input:
+    age: 25
+    jsa_contrib_use_assessed_award: true
+    jsa_contrib_assessed_conditions_met: true
+    would_claim_jsa_contrib: true
+    jsa_contrib_assessed_weekly_net_earnings: 100.45
+    jsa_contrib_assessed_weekly_pension: 0
+    jsa_contrib_assessed_payable_weeks: 1
+  output:
+    jsa_contrib_calculated: 0.1
+    jsa_contrib: 0.1
+
+- name: "Case 10, a weekly award of nine pence is not payable."
+  period: 2026
+  absolute_error_margin: 0.01
+  # 95.55 - (100.46 - 5) = 0.09; the weekly minimum applies before multiplication.
+  input:
+    age: 25
+    jsa_contrib_use_assessed_award: true
+    jsa_contrib_assessed_conditions_met: true
+    would_claim_jsa_contrib: true
+    jsa_contrib_assessed_weekly_net_earnings: 100.46
+    jsa_contrib_assessed_weekly_pension: 0
+    jsa_contrib_assessed_payable_weeks: 26
+  output:
+    jsa_contrib_calculated: 0
+    jsa_contrib: 0
+
+- name: "Case 11, deductions that exhaust the weekly amount cannot produce debt."
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    age: 25
+    jsa_contrib_use_assessed_award: true
+    jsa_contrib_assessed_conditions_met: true
+    would_claim_jsa_contrib: true
+    jsa_contrib_assessed_weekly_net_earnings: 200
+    jsa_contrib_assessed_weekly_pension: 200
+    jsa_contrib_assessed_payable_weeks: 26
+  output:
+    jsa_contrib_calculated: 0
+    jsa_contrib: 0
+
+- name: "Case 12, negative assessed money cannot increase the personal allowance."
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    age: 25
+    jsa_contrib_use_assessed_award: true
+    jsa_contrib_assessed_conditions_met: true
+    would_claim_jsa_contrib: true
+    jsa_contrib_assessed_weekly_net_earnings: -20
+    jsa_contrib_assessed_weekly_pension: -70
+    jsa_contrib_assessed_payable_weeks: 26
+  output:
+    jsa_contrib_calculated: 2484.3
+    jsa_contrib: 2484.3
+
+- name: "Case 13, no payable weeks gives no calculated cash."
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    age: 25
+    jsa_contrib_use_assessed_award: true
+    jsa_contrib_assessed_conditions_met: true
+    would_claim_jsa_contrib: true
+    jsa_contrib_assessed_weekly_net_earnings: 0
+    jsa_contrib_assessed_weekly_pension: 0
+    jsa_contrib_assessed_payable_weeks: 0
+  output:
+    jsa_contrib_calculated: 0
+    jsa_contrib: 0
+
+- name: "Case 14, negative whole-week counts cannot create negative cash."
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    age: 25
+    jsa_contrib_use_assessed_award: true
+    jsa_contrib_assessed_conditions_met: true
+    would_claim_jsa_contrib: true
+    jsa_contrib_assessed_weekly_net_earnings: 0
+    jsa_contrib_assessed_weekly_pension: 0
+    jsa_contrib_assessed_payable_weeks: -1
+  output:
+    jsa_contrib_calculated: 0
+    jsa_contrib: 0
+
+- name: "Case 15, one NI qualification pair cannot pay more than 26 whole weeks."
+  period: 2026
+  absolute_error_margin: 0.01
+  # Act 1995 s. 5 limits this same-pair entitlement to 182 days; this is not a cap across distinct pairs.
+  input:
+    age: 25
+    jsa_contrib_use_assessed_award: true
+    jsa_contrib_assessed_conditions_met: true
+    would_claim_jsa_contrib: true
+    jsa_contrib_assessed_weekly_net_earnings: 0
+    jsa_contrib_assessed_weekly_pension: 0
+    jsa_contrib_assessed_payable_weeks: 27
+  output:
+    jsa_contrib_calculated: 2484.3
+    jsa_contrib: 2484.3
+
+- name: "Case 16, failed assessed conditions suppress the selected award."
+  period: 2026
+  absolute_error_margin: 0.01
+  # Explicit calculated mode replaces the report even when the calculated award is zero.
+  input:
+    age: 25
+    jsa_contrib_use_assessed_award: true
+    jsa_contrib_assessed_conditions_met: false
+    would_claim_jsa_contrib: true
+    jsa_contrib_assessed_weekly_net_earnings: 0
+    jsa_contrib_assessed_weekly_pension: 0
+    jsa_contrib_assessed_payable_weeks: 26
+    jsa_contrib_reported: 1200
+  output:
+    jsa_contrib_calculated: 0
+    jsa_contrib: 0
+    jsa_contrib_reported: 1200
+
+- name: "Case 17, missing assessed conditions do not establish eligibility."
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    age: 25
+    jsa_contrib_use_assessed_award: true
+    would_claim_jsa_contrib: true
+    jsa_contrib_assessed_weekly_net_earnings: 0
+    jsa_contrib_assessed_weekly_pension: 0
+    jsa_contrib_assessed_payable_weeks: 26
+  output:
+    jsa_contrib_calculated: 0
+    jsa_contrib: 0
+
+- name: "Case 18, a claimant who would not claim receives no calculated cash."
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    age: 25
+    jsa_contrib_use_assessed_award: true
+    jsa_contrib_assessed_conditions_met: true
+    would_claim_jsa_contrib: false
+    jsa_contrib_assessed_weekly_net_earnings: 0
+    jsa_contrib_assessed_weekly_pension: 0
+    jsa_contrib_assessed_payable_weeks: 26
+  output:
+    jsa_contrib_calculated: 0
+    jsa_contrib: 0
+
+- name: "Case 19, missing claim choice does not imply receipt."
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    age: 25
+    jsa_contrib_use_assessed_award: true
+    jsa_contrib_assessed_conditions_met: true
+    jsa_contrib_assessed_weekly_net_earnings: 0
+    jsa_contrib_assessed_weekly_pension: 0
+    jsa_contrib_assessed_payable_weeks: 26
+  output:
+    jsa_contrib_calculated: 0
+    jsa_contrib: 0
+
+- name: "Case 20, reported mode remains the default despite supplied assessment facts."
+  period: 2026
+  absolute_error_margin: 0.01
+  # Assessment facts alone do not switch observed receipts to calculated cash.
+  input:
+    age: 25
+    jsa_contrib_assessed_conditions_met: true
+    would_claim_jsa_contrib: true
+    jsa_contrib_assessed_weekly_net_earnings: 0
+    jsa_contrib_assessed_weekly_pension: 0
+    jsa_contrib_assessed_payable_weeks: 26
+    jsa_contrib_reported: 1200
+  output:
+    jsa_contrib: 1200
+    jsa_contrib_reported: 1200
+
+- name: "Case 21, explicit reported mode preserves an observed zero."
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    age: 25
+    jsa_contrib_use_assessed_award: false
+    jsa_contrib_assessed_conditions_met: true
+    would_claim_jsa_contrib: true
+    jsa_contrib_assessed_weekly_net_earnings: 0
+    jsa_contrib_assessed_weekly_pension: 0
+    jsa_contrib_assessed_payable_weeks: 26
+    jsa_contrib_reported: 0
+  output:
+    jsa_contrib: 0
+    jsa_contrib_reported: 0
+
+- name: "Case 22, selected assessed mode replaces an explicitly reported zero."
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    age: 25
+    jsa_contrib_use_assessed_award: true
+    jsa_contrib_assessed_conditions_met: true
+    would_claim_jsa_contrib: true
+    jsa_contrib_assessed_weekly_net_earnings: 0
+    jsa_contrib_assessed_weekly_pension: 0
+    jsa_contrib_assessed_payable_weeks: 26
+    jsa_contrib_reported: 0
+  output:
+    jsa_contrib_calculated: 2484.3
+    jsa_contrib: 2484.3
+    jsa_contrib_reported: 0
+
+- name: "Case 23, selected assessed mode replaces rather than adds a positive report."
+  period: 2026
+  absolute_error_margin: 0.01
+  # The observed 1,200 remains a report; selected cash is 2,484.30, not 3,684.30.
+  input:
+    age: 25
+    jsa_contrib_use_assessed_award: true
+    jsa_contrib_assessed_conditions_met: true
+    would_claim_jsa_contrib: true
+    jsa_contrib_assessed_weekly_net_earnings: 0
+    jsa_contrib_assessed_weekly_pension: 0
+    jsa_contrib_assessed_payable_weeks: 26
+    jsa_contrib_reported: 1200
+  output:
+    jsa_contrib_calculated: 2484.3
+    jsa_contrib: 2484.3
+    jsa_contrib_reported: 1200
+    jsa: 2484.3
+    social_security_income: 2484.3
+    taxable_social_security_income: 2484.3
+    uc_unearned_income: 2484.3
+
+- name: "Case 24, absent assessment and report facts give no award."
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    age: 25
+  output:
+    jsa_contrib_calculated: 0
+    jsa_contrib: 0
+    jsa_contrib_reported: 0
+
+- name: "Case 25, individual modes and age bands stay separate across benefit units."
+  period: 2026
+  absolute_error_margin: 0.01
+  # Each adult has their own assessed NI award. A report excluded by one person's mode must not leak to another.
+  input:
+    people:
+      person1:
+        age: 24
+        jsa_contrib_use_assessed_award: true
+        jsa_contrib_assessed_conditions_met: true
+        would_claim_jsa_contrib: true
+        jsa_contrib_assessed_weekly_net_earnings: 0
+        jsa_contrib_assessed_weekly_pension: 0
+        jsa_contrib_assessed_payable_weeks: 26
+      person2:
+        age: 25
+        jsa_contrib_use_assessed_award: true
+        jsa_contrib_assessed_conditions_met: true
+        would_claim_jsa_contrib: true
+        jsa_contrib_assessed_weekly_net_earnings: 0
+        jsa_contrib_assessed_weekly_pension: 0
+        jsa_contrib_assessed_payable_weeks: 26
+      person3:
+        age: 40
+        jsa_contrib_use_assessed_award: true
+        jsa_contrib_assessed_conditions_met: false
+        would_claim_jsa_contrib: true
+        jsa_contrib_assessed_weekly_net_earnings: 0
+        jsa_contrib_assessed_weekly_pension: 0
+        jsa_contrib_assessed_payable_weeks: 26
+        jsa_contrib_reported: 1000
+      person4:
+        age: 40
+        jsa_contrib_use_assessed_award: false
+        jsa_contrib_assessed_conditions_met: true
+        would_claim_jsa_contrib: true
+        jsa_contrib_assessed_weekly_net_earnings: 0
+        jsa_contrib_assessed_weekly_pension: 0
+        jsa_contrib_assessed_payable_weeks: 26
+        jsa_contrib_reported: 500
+    benunits:
+      benunit1:
+        members: ["person1", "person2"]
+      benunit2:
+        members: ["person3", "person4"]
+    households:
+      household1:
+        members: ["person1", "person2", "person3", "person4"]
+        region: "LONDON"
+  output:
+    jsa_contrib: [1966.9, 2484.3, 0, 500]
+    jsa_contrib_reported: [0, 0, 1000, 500]
+    jsa: [4451.2, 500]
+    social_security_income: [1966.9, 2484.3, 0, 500]
+    uc_unearned_income: [4451.2, 500]
+
+- name: "Case 26, earlier employment and a later assessed claim feed taxable income once."
+  period: 2026
+  absolute_error_margin: 0.01
+  # Wages were earned before the assessed claim weeks. JSA is taxable: (20,000 + 2,484.30 - 12,570) x 20% = 1,982.86. The assessed weekly net earnings remain zero, avoiding an income-tax/JSA cycle.
+  input:
+    age: 40
+    jsa_contrib_use_assessed_award: true
+    jsa_contrib_assessed_conditions_met: true
+    would_claim_jsa_contrib: true
+    jsa_contrib_assessed_weekly_net_earnings: 0
+    jsa_contrib_assessed_weekly_pension: 0
+    jsa_contrib_assessed_payable_weeks: 26
+    employment_income: 20000
+    region: "LONDON"
+    jsa_contrib_reported: 1200
+  output:
+    jsa_contrib_calculated: 2484.3
+    jsa_contrib: 2484.3
+    jsa_contrib_reported: 1200
+    social_security_income: 2484.3
+    taxable_social_security_income: 2484.3
+    income_tax: 1982.86
+    uc_unearned_income: 2484.3
+
+- name: "Case 27, a non-UC claimant has assessed JSA counted by Housing Benefit."
+  period: 2026
+  absolute_error_margin: 0.01
+  # Contributory JSA is counted income, unlike an income-based JSA passport. No earnings or pension tax deductions arise below the personal allowance.
+  input:
+    age: 40
+    jsa_contrib_use_assessed_award: true
+    jsa_contrib_assessed_conditions_met: true
+    would_claim_jsa_contrib: true
+    jsa_contrib_assessed_weekly_net_earnings: 0
+    jsa_contrib_assessed_weekly_pension: 0
+    jsa_contrib_assessed_payable_weeks: 26
+    region: "LONDON"
+    would_claim_uc: false
+  output:
+    jsa_contrib_calculated: 2484.3
+    jsa_contrib: 2484.3
+    jsa: 2484.3
+    social_security_income: 2484.3
+    housing_benefit_applicable_income: 2484.3
+
+- name: "Case 28, Tax Credits count the assessed contribution-based award."
+  period: 2024
+  absolute_error_margin: 0.01
+  # SI 2002/2006 reg. 7 counts payable JSA, not the unselected reported cash.
+  # Reg. 49 as at 8 April 2024: 90.50 x 26 whole weeks = 2,353.
+  # https://www.legislation.gov.uk/uksi/2002/2006/regulation/7
+  # https://www.legislation.gov.uk/uksi/2013/378/regulation/49/2024-04-08
+  input:
+    age: 40
+    jsa_contrib_use_assessed_award: true
+    jsa_contrib_assessed_conditions_met: true
+    would_claim_jsa_contrib: true
+    jsa_contrib_assessed_weekly_net_earnings: 0
+    jsa_contrib_assessed_weekly_pension: 0
+    jsa_contrib_assessed_payable_weeks: 26
+    jsa_contrib_reported: 1_200
+  output:
+    jsa_contrib: 2_353
+    jsa_contrib_reported: 1_200
+    tax_credits_current_year_income: 2_353
+
+- name: "Case 29, UC young-person status follows canonical JSA receipt."
+  period: 2026
+  # Reg. 5(5) excludes a young person receiving contribution-based JSA.
+  # Canonical cash is an assessed receipt fact, not an assertion that this
+  # partial ordinary-award engine establishes a young person's NI eligibility.
+  # The zero control proves that the canonical receipt, not age alone, excludes.
+  # https://www.legislation.gov.uk/uksi/2013/376/regulation/5
+  input:
+    age: [16, 16]
+    current_education: [NOT_IN_EDUCATION, NOT_IN_EDUCATION]
+    receives_benefits_in_own_right: [false, false]
+    jsa_contrib_reported: [0, 0]
+    jsa_contrib: [0, 0.01]
+  output:
+    is_qualifying_young_person_under_universal_credit_regulation_5: [true, false]
+    is_qualifying_young_person_for_universal_credit: [true, false]
+
+- name: "Case 30, Pension Credit young-person status follows canonical JSA receipt."
+  period: 2026
+  # Reg. 4A(5) applies the receipt exclusion to the education route as well.
+  # This direct assessed-receipt fact does not simulate entitlement for a
+  # student or presume an ordinary-case exception to JSA education conditions.
+  # https://www.legislation.gov.uk/uksi/2002/1792/regulation/4A
+  input:
+    age: [18, 18]
+    current_education: [UPPER_SECONDARY, UPPER_SECONDARY]
+    receives_benefits_in_own_right: [false, false]
+    jsa_contrib_reported: [0, 0]
+    jsa_contrib: [0, 0.01]
+  output:
+    is_qualifying_young_person_for_pension_credit: [true, false]
+
+- name: "Case 31, assessed weekly money and whole-week facts retain their units in a monthly query."
+  period: 2026-01
+  absolute_error_margin: 0.01
+  # These are annual-held facts about a claim, not annual money flows.
+  # A monthly API query must preserve the weekly amounts and whole-week count.
+  input:
+    jsa_contrib_assessed_weekly_net_earnings:
+      2026: 20
+    jsa_contrib_assessed_weekly_pension:
+      2026: 70
+    jsa_contrib_assessed_payable_weeks:
+      2026: 26
+  output:
+    jsa_contrib_assessed_weekly_net_earnings: 20
+    jsa_contrib_assessed_weekly_pension: 70
+    jsa_contrib_assessed_payable_weeks: 26

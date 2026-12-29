@@ -1,0 +1,306 @@
+# Oxford Council Tax Reduction for applicants with Universal Credit before
+# April 2025, and with Appendix 3 switched off.
+#
+# The model holds Oxford's 2025-26 and 2026-27 schemes, which use Appendix 3's
+# income (gov.local_authorities.oxford.council_tax_reduction.universal_credit.
+# in_effect, true from April 2025). Before then a working-age applicant with a
+# Universal Credit award stays on the paragraphs 14 to 27 income, which deducts
+# half of pension contributions (para 18), counts the award, leaves out Child
+# Benefit and child maintenance, and adds no tariff income from capital.
+#
+# Oxford's 2024-25 scheme had lower bands (100% up to 184.00 a week) and
+# another income rule for these applicants. The model holds neither, so the
+# 2024 cases check the income the model uses and not the reduction. The 2025
+# and 2026 cases below switch Appendix 3 off by reform to check the same route,
+# so their reductions are not current law. They read each year's own bands: in
+# 2025-26, 100% up to 500.00 a week, 75% to 575.00, 50% to 650.00 and 25% to
+# 700.00. oxford_council_tax_reduction_2025_26.yaml holds the 2025-26 scheme.
+#
+# The applicant, 35, earns 20,000 and pays 2,600 into an occupational
+# pension, or earns 15,600 with no contributions. Income tax 20% above the
+# 12,570 personal allowance and National Insurance 8% above the 12,570
+# primary threshold in both 2024-25 and 2025-26: on 20,000 less 2,600, tax
+# 966 and National Insurance 594.40, so DWP net earned income is 15,839.60
+# and the paragraphs 14 to 27 earnings are 20,000 - 966 - 594.40 - 1,300 =
+# 17,139.60; on 15,600, tax 606 and National Insurance 242.40, so both are
+# 14,751.60. DWP's monthly rates: standard allowance, single 25 or over,
+# 393.45 (2024-25) and 400.14 (2025-26); child born on or after 6 April 2017
+# 287.92 and 292.81; higher work allowance 673 and 684. Child Benefit a week:
+# 25.60 and 16.95 (2024-25), 26.05 and 17.25 (2025-26). Council tax 1,800,
+# no capital and no non-dependants.
+
+- name: Before April 2025 the model keeps a single Universal Credit claimant on the paragraphs 14 to 27 income
+  # UC: 393.45 x 12 + 12,500 housing - 55% x 15,839.60 = 8,509.62.
+  # Paragraphs 14 to 27: 17,139.60 + 8,509.62 = 25,649.22 a year. The
+  # 2025-26 Appendix 3 rule would give 24,349.22.
+  period: 2024
+  absolute_error_margin: 0.01
+  input:
+    people:
+      person1:
+        age: 35
+        employment_income: 20_000
+        employee_pension_contributions: 2_600
+    benunits:
+      benunit:
+        members: [person1]
+        would_claim_uc: true
+        claims_all_entitled_benefits: true
+        uc_housing_costs_element: 12_500
+        uc_deduction_rate: 0
+    households:
+      household:
+        members: [person1]
+        country: ENGLAND
+        local_authority: OXFORD
+        council_tax: 1_800
+        savings: 0
+  output:
+    universal_credit: 8_509.62
+    council_tax_reduction_applicable_income: 25_649.22
+
+- name: Before April 2025 the model leaves Child Benefit out of an Oxford Universal Credit parent's income
+  # Children aged 3 and 5, no housing costs. UC: (393.45 + 2 x 287.92) x 12
+  # = 11,631.48 less 55% x (15,839.60 - 673 x 12) = 4,269.98: 7,361.50.
+  # Paragraphs 14 to 27 leave out the Child Benefit of 2,212.60:
+  # 17,139.60 + 7,361.50 = 24,501.10 a year. The 2025-26 Appendix 3
+  # rule would give 25,413.70.
+  period: 2024
+  absolute_error_margin: 0.01
+  input:
+    people:
+      person1:
+        age: 35
+        employment_income: 20_000
+        employee_pension_contributions: 2_600
+      person2:
+        age: 3
+      person3:
+        age: 5
+    benunits:
+      benunit:
+        members: [person1, person2, person3]
+        would_claim_uc: true
+        claims_all_entitled_benefits: true
+        uc_housing_costs_element: 0
+        uc_deduction_rate: 0
+    households:
+      household:
+        members: [person1, person2, person3]
+        country: ENGLAND
+        local_authority: OXFORD
+        council_tax: 1_800
+        savings: 0
+  output:
+    universal_credit: 7_361.50
+    child_benefit: 2_212.60
+    council_tax_reduction_applicable_income: 24_501.10
+
+- name: Before April 2025 the model leaves child maintenance out of an Oxford Universal Credit parent's income
+  # Earnings 15,600, child maintenance 2,600. UC: 11,631.48 less 55% x
+  # (14,751.60 - 8,076) = 3,671.58: 7,959.90. Paragraphs 14 to 27 exclude
+  # child maintenance: 14,751.60 + 7,959.90 = 22,711.50 a year. The
+  # 2025-26 Appendix 3 rule would give 27,524.10.
+  period: 2024
+  absolute_error_margin: 0.01
+  input:
+    people:
+      person1:
+        age: 35
+        employment_income: 15_600
+        maintenance_income: 2_600
+      person2:
+        age: 3
+      person3:
+        age: 5
+    benunits:
+      benunit:
+        members: [person1, person2, person3]
+        would_claim_uc: true
+        claims_all_entitled_benefits: true
+        uc_housing_costs_element: 0
+        uc_deduction_rate: 0
+    households:
+      household:
+        members: [person1, person2, person3]
+        country: ENGLAND
+        local_authority: OXFORD
+        council_tax: 1_800
+        savings: 0
+  output:
+    universal_credit: 7_959.90
+    council_tax_reduction_applicable_income: 22_711.50
+
+- name: A reform that brings Appendix 3 forward counts a 2024 parent's child maintenance
+  # Model reform, not the 2024-25 scheme. As the case above, with the 2025-26
+  # bands the model carries back. Appendix 3: 14,751.60 + 7,959.90 + 2,212.60
+  # Child Benefit + 2,600 child maintenance = 27,524.10 a year, 529.31 a week:
+  # 75%. Without the reform the income is 436.76 a week, 100%.
+  period: 2024
+  absolute_error_margin: 0.01
+  input:
+    gov.local_authorities.oxford.council_tax_reduction.universal_credit.in_effect: true
+    people:
+      person1:
+        age: 35
+        employment_income: 15_600
+        maintenance_income: 2_600
+      person2:
+        age: 3
+      person3:
+        age: 5
+    benunits:
+      benunit:
+        members: [person1, person2, person3]
+        would_claim_uc: true
+        claims_all_entitled_benefits: true
+        uc_housing_costs_element: 0
+        uc_deduction_rate: 0
+    households:
+      household:
+        members: [person1, person2, person3]
+        country: ENGLAND
+        local_authority: OXFORD
+        council_tax: 1_800
+        savings: 0
+  output:
+    oxford_council_tax_reduction_universal_credit_income: 27_524.10
+    oxford_council_tax_reduction: 1_350
+
+- name: A reform that switches Appendix 3 off returns a 2026 Universal Credit claimant to the paragraphs 14 to 27 income
+  # Model reform, not current law. UC 2026: 424.90 x 12 + 12,500 - 8,711.78
+  # = 8,887.02. Paragraphs 14 to 27: 20,000 - 966 - 594.40 - 1,300 +
+  # 8,887.02 = 26,026.62 a year, 500.51 a week: band 2, 75%.
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    gov.local_authorities.oxford.council_tax_reduction.universal_credit.in_effect: false
+    people:
+      person1:
+        age: 35
+        employment_income: 20_000
+        employee_pension_contributions: 2_600
+    benunits:
+      benunit:
+        members: [person1]
+        would_claim_uc: true
+        claims_all_entitled_benefits: true
+        uc_housing_costs_element: 12_500
+        uc_deduction_rate: 0
+    households:
+      household:
+        members: [person1]
+        country: ENGLAND
+        local_authority: OXFORD
+        council_tax: 1_800
+        savings: 0
+  output:
+    universal_credit: 8_887.02
+    council_tax_reduction_applicable_income: 26_026.62
+    oxford_council_tax_reduction: 1_350
+
+- name: With Appendix 3 off Oxford keeps tax on private pension income alongside reported payroll tax
+  period: 2025
+  absolute_error_margin: 0.01
+  input:
+    gov.local_authorities.oxford.council_tax_reduction.universal_credit.in_effect: false
+    people:
+      parent:
+        age: 55
+        employment_income: 4_000
+        employment_income_tax_paid: 100
+        private_pension_income: 13_570
+      younger:
+        age: 3
+      older:
+        age: 5
+    benunits:
+      family:
+        members: [parent, younger, older]
+        would_claim_uc: true
+        claims_all_entitled_benefits: true
+        uc_housing_costs_element: 9_400
+        uc_deduction_rate: 0
+    households:
+      household:
+        members: [parent, younger, older]
+        country: ENGLAND
+        local_authority: OXFORD
+        council_tax: 1_800
+        savings: 0
+  output:
+    # £100 withheld on pay plus 20% of the pension above £12,570.
+    pension_credit_income_tax_without_employment_income: [200, 0, 0]
+    council_tax_reduction_tax_deduction: 300
+
+- name: With Appendix 3 off Oxford keeps the other spouse's wages when estimating pension tax
+  period: 2025
+  absolute_error_margin: 0.01
+  input:
+    gov.local_authorities.oxford.council_tax_reduction.universal_credit.in_effect: false
+    people:
+      pension_recipient:
+        age: 55
+        private_pension_income: 14_000
+        employment_income: 100
+        employment_income_tax_paid: 20
+      spouse:
+        age: 56
+        employment_income: 14_000
+    benunits:
+      family:
+        members: [pension_recipient, spouse]
+        is_married: true
+        would_claim_uc: true
+        claims_all_entitled_benefits: true
+        uc_housing_costs_element: 14_100
+        uc_deduction_rate: 0
+    households:
+      household:
+        members: [pension_recipient, spouse]
+        country: ENGLAND
+        local_authority: OXFORD
+        council_tax: 1_800
+        savings: 0
+  output:
+    universal_credit: 113.42
+    # Both spouses exceed the personal allowance, so neither can transfer it.
+    # £20 withheld + £286 on the pension + £286 on wages + £114.40 Class 1.
+    council_tax_reduction_tax_deduction: 706.40
+    council_tax_reduction_applicable_income: 27_507.02
+    # 528.98 a week: 75%.
+    oxford_council_tax_reduction: 1_350
+
+- name: With Appendix 3 off Oxford counts payroll tax on a company car only once
+  period: 2025
+  absolute_error_margin: 0.01
+  input:
+    gov.local_authorities.oxford.council_tax_reduction.universal_credit.in_effect: false
+    people:
+      worker:
+        age: 35
+        employment_income: 17_570
+        company_car_benefit: 14_000
+        employment_income_tax_paid: 3_800
+    benunits:
+      family:
+        members: [worker]
+        would_claim_uc: true
+        claims_all_entitled_benefits: true
+        uc_housing_costs_element: 14_200
+        uc_deduction_rate: 0
+    households:
+      household:
+        members: [worker]
+        country: ENGLAND
+        local_authority: OXFORD
+        council_tax: 1_800
+        savings: 0
+  output:
+    ni_class_1_employee: 400
+    universal_credit: 11_648.18
+    # Payroll already includes the tax on the car, which is not cash earnings.
+    council_tax_reduction_tax_deduction: 4_200
+    council_tax_reduction_applicable_income: 25_018.18
+    # 481.12 a week: 100% under the 2025-26 bands.
+    oxford_council_tax_reduction: 1_800

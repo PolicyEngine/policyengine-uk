@@ -1,4 +1,5 @@
 from policyengine_uk.model_api import *
+from policyengine_uk.utils.income_tax import exact_total
 from policyengine_uk.utils.pensions import (
     pension_contributions_relief_amount,
     relevant_uk_earnings,
@@ -18,7 +19,8 @@ class pension_contributions_relief(Variable):
         "contributions as relief at source and employee contributions as a "
         "net pay arrangement. The annual allowance does not limit relief. "
         "Relevant UK earnings (s. 189(2)) are employment income, including "
-        "employer-paid taxable statutory pay, less allowable expenses but "
+        "employer-paid taxable statutory pay and taxable benefits in kind, "
+        "less allowable expenses but "
         "before pension deductions, and trading profits after capital "
         "allowances and the trading allowance but before losses. "
         "Contributions above it can be relieved here and separately attract "
@@ -52,7 +54,7 @@ class pension_contributions_relief(Variable):
 
     def formula(person, period, parameters):
         hmrc = parameters(period).gov.hmrc
-        contributions = person("pension_contributions", period)
+        contributions = exact_total(person, period, "pension_contributions")
         return pension_contributions_relief_amount(
             contributions,
             relevant_uk_earnings(person, period, hmrc),

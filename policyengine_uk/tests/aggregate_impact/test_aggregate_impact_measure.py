@@ -17,8 +17,10 @@ from policyengine_uk.utils.aggregate_impact.measure import (
     _finite_metrics_check,
     _digest_tool_files,
     definitions_digest,
+    free_results,
     measure_reforms,
     tool_digest,
+    weighted_total,
 )
 from policyengine_uk.utils.aggregate_impact.reforms import load_reforms, parse_reforms
 from policyengine_uk.utils.aggregate_impact.spec import load_spec
@@ -240,6 +242,99 @@ def test_responsiveness_is_recorded_per_year():
         "fail", "fail", False, one_year["failing"], both_years["failing"]
     )
     assert verdict == "regression"
+
+
+class KeepingSim(YearSim):
+    """Records the years whose results it holds, until they are dropped."""
+
+    def __init__(self, balance_by_year, baseline=None):
+        super().__init__(balance_by_year)
+        self.baseline = baseline
+        self.held = set()
+        self.most_held = 0
+
+    def calculate(self, variable, period, map_to=None, unweighted=True):
+        self.held.add(int(period))
+        self.most_held = max(self.most_held, len(self.held))
+        if self.baseline is not None:
+            self.baseline.calculate(variable, period)
+        return super().calculate(variable, period, map_to, unweighted)
+
+    def _invalidate_all_caches(self):
+        self.held.clear()
+
+
+def test_the_reform_costings_hold_one_year_at_a_time():
+    baseline = {2025: 10.0, 2026: 20.0}
+    reform = parse_reforms({"reforms": [{"name": "Any", "parameters": {"a": 1}}]})
+    built = []
+
+    def factory(reform=None):
+        built.append(KeepingSim(baseline, KeepingSim(baseline)))
+        return built[-1]
+
+    rec = Recorder()
+    measure_reforms(
+        factory,
+        None,
+        baseline,
+        {},
+        reform,
+        YEARS,
+        rec,
+        baseline=_baseline(YearSim(baseline), YEARS),
+    )
+    # The rebuilt baseline and the reform, each with its own current-law copy.
+    assert len(built) == 2
+    for sim in built:
+        assert sim.most_held == sim.baseline.most_held == 1
+        assert not sim.held and not sim.baseline.held
+
+
+def test_dropping_a_year_changes_no_later_figure():
+    """The model's own reformed simulation, with and without the drop."""
+    from policyengine_uk import Microsimulation
+
+    situation = {
+        "people": {
+            "parent": {
+                "age": {year: 35 for year in YEARS},
+                "employment_income": {2025: 14_000, 2026: 15_000},
+            },
+            "child": {"age": {year: 6 for year in YEARS}},
+        },
+        "benunits": {"family": {"members": ["parent", "child"]}},
+        "households": {
+            "home": {
+                "members": ["parent", "child"],
+                "rent": {year: 9_000 for year in YEARS},
+            }
+        },
+    }
+    parameters = {
+        "gov.dwp.universal_credit.standard_allowance.amount.SINGLE_OLD": {
+            "2025-01-01.2030-12-31": 500
+        }
+    }
+
+    def figures(drop):
+        sim = Microsimulation(situation=situation, reform=parameters)
+        out = []
+        for year in YEARS:
+            for variable in ("gov_balance", "universal_credit"):
+                out.append(weighted_total(sim, variable, year))
+                out.append(weighted_total(sim.baseline, variable, year))
+            if drop:
+                free_results(sim)
+                for side in (sim, sim.baseline):
+                    holder = side.get_holder("universal_credit")
+                    assert not holder.get_known_periods()
+        return out
+
+    kept = figures(False)
+    assert figures(True) == kept
+    # The reform moves both figures, so the two sides are told apart.
+    assert all(kept[i] != kept[i + 1] for i in range(0, len(kept), 2))
 
 
 @settings(max_examples=100, deadline=None)
@@ -1096,3 +1191,201 @@ def test_the_published_guard_strips_a_few_unit_double_count_coefficient():
         assert shown in text and "NO LONGER contained" in text
         if units == 3:
             assert "0.43" not in text
+
+
+def test_certified_guard_failure_message_excludes_private_fields():
+    """A failed invariant stays failed, with no raw survey detail in its message."""
+    from policyengine_uk.tests.aggregate_impact import test_aggregate_impact_certified
+    from policyengine_uk.utils.aggregate_impact.partition import (
+        default_partition_path,
+        load_partition,
+    )
+
+    partition = load_partition(default_partition_path())
+    row = {
+        "variable": partition.tax_heads[0].variable,
+        "status": "fail",
+        "problems": [
+            {
+                "total": "gov_tax",
+                "head": "income_tax",
+                "kind": "own_head",
+                "households": 3,
+                "where": np.array([True, False]),
+                "share": 0.123456,
+            }
+        ],
+        "detail": "SECRET_C4_household_amount",
+        "household_id": "SECRET_C4_household_id",
+        "responses": {"SECRET_C4_response": 1_234.5},
+    }
+    measured = (
+        {
+            "guard": {
+                "status": "ran",
+                "reset_reproduces_baseline": True,
+                "components": [row],
+            }
+        },
+        None,
+        partition,
+        None,
+    )
+    with pytest.raises(AssertionError) as error:
+        test_aggregate_impact_certified.test_every_tax_component_is_counted_exactly_once(
+            measured
+        )
+    message = str(error.value)
+    assert "SECRET_C4" not in message
+    assert "income_tax" in message and "own_head" in message
+    assert "where" not in message and "share" not in message
+
+
+@pytest.mark.parametrize(
+    "slot", ["variable", "status", "total", "head", "kind", "households"]
+)
+def test_guard_component_diagnostic_rejects_untrusted_slot_values(slot):
+    """An allowed key cannot smuggle an object or an arbitrary private string."""
+    import json
+
+    from policyengine_uk.utils.aggregate_impact.measure import (
+        component_guard_diagnostic,
+    )
+    from policyengine_uk.utils.aggregate_impact.partition import (
+        default_partition_path,
+        load_partition,
+    )
+
+    class Unprintable:
+        def __str__(self):
+            raise AssertionError("SECRET_C4_str_was_called")
+
+        __repr__ = __str__
+        __hash__ = __str__
+
+        def __eq__(self, other):
+            raise AssertionError("SECRET_C4_eq_was_called")
+
+        def __int__(self):
+            raise AssertionError("SECRET_C4_int_was_called")
+
+    class UntrustedString(str):
+        def __str__(self):
+            raise AssertionError("SECRET_C4_subclass_was_printed")
+
+    partition = load_partition(default_partition_path())
+    for value in ("SECRET_C4", Unprintable(), UntrustedString("income_tax")):
+        problem = {
+            "total": "gov_tax",
+            "head": "income_tax",
+            "kind": "own_head",
+            "households": 10,
+        }
+        row = {"variable": "income_tax", "status": "fail", "problems": [problem]}
+        if slot in ("variable", "status"):
+            row[slot] = value
+        else:
+            problem[slot] = value
+        diagnostic = component_guard_diagnostic(row, partition)
+        rendered = json.dumps(diagnostic)
+        assert "SECRET_C4" not in rendered
+        field = (
+            diagnostic[slot]
+            if slot in ("variable", "status")
+            else diagnostic["problems"][0][slot]
+        )
+        assert field == (None if slot == "households" else "unknown")
+
+
+@pytest.mark.parametrize(
+    "count,shown",
+    [
+        (0, 0),
+        (3, None),
+        (9, None),
+        (10, 10),
+        (100, 100),
+        (None, None),
+        (True, None),
+        (3.5, None),
+    ],
+)
+def test_guard_component_diagnostic_preserves_suppressed_counts(count, shown):
+    from policyengine_uk.utils.aggregate_impact.measure import (
+        component_guard_diagnostic,
+    )
+    from policyengine_uk.utils.aggregate_impact.partition import (
+        default_partition_path,
+        load_partition,
+    )
+
+    partition = load_partition(default_partition_path())
+    row = {
+        "variable": "income_tax",
+        "status": "fail",
+        "units": 100,
+        "problems": [
+            {
+                "total": "gov_tax",
+                "head": "income_tax",
+                "kind": "own_head",
+                "households": count,
+            }
+        ],
+    }
+    diagnostic = component_guard_diagnostic(row, partition)
+    assert diagnostic == {
+        "variable": "income_tax",
+        "status": "fail",
+        "problems": [
+            {
+                "total": "gov_tax",
+                "head": "income_tax",
+                "kind": "own_head",
+                "households": shown,
+            }
+        ],
+    }
+
+
+@pytest.mark.parametrize("units", [3, 500])
+def test_a_double_count_whose_container_is_not_finite_is_not_called_stale(units):
+    """Issue #2759: the check cannot show a container that is not finite
+    still contains the component, and its detail holds no figures."""
+    from policyengine_uk.utils.aggregate_impact.measure import publishable_guard
+    from policyengine_uk.utils.aggregate_impact.render import _guard
+
+    detail = (
+        "expected_sdlt is not finite when corporate_sdlt rises, so the check "
+        "cannot show that expected_sdlt still contains corporate_sdlt"
+    )
+    guard = {
+        "status": "ran",
+        "year": 2026,
+        "components": [
+            {"variable": "corporate_sdlt", "units": units, "status": "fail"}
+        ],
+        "double_counts": [
+            {
+                "variable": "corporate_sdlt",
+                "contained_in": "expected_sdlt",
+                "coefficient": float("nan"),
+                "issue": "#2159",
+                "status": "fail",
+                "not_finite": True,
+                "detail": detail,
+            }
+        ],
+    }
+    published = publishable_guard(guard)
+    (row,) = published["double_counts"]
+    assert row["status"] == "fail" and row["detail"] == detail
+    if units == 3:
+        assert row["coefficient"] is None
+    text = _guard({"head": {"guard": {**published, "components": []}}})
+    assert (
+        "- declared double count `corporate_sdlt`: `expected_sdlt` is NOT FINITE "
+        "when `corporate_sdlt` rises, so the check cannot show that "
+        "`expected_sdlt` still contains `corporate_sdlt` (#2159)"
+    ) in text
+    assert "NO LONGER contained" not in text and "fewer than 10 units" not in text

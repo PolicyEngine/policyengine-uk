@@ -1,0 +1,10 @@
+description: Weekly amount of each qualifying war pension, guaranteed income payment or widowed parent's allowance disregarded for income-related ESA.
+metadata:
+  label: Income-related ESA war pension and widowhood benefit disregard
+  period: week
+  unit: currency-GBP
+  reference:
+    - title: Employment and Support Allowance Regulations 2008, Schedule 8 paragraph 17
+      href: https://www.legislation.gov.uk/uksi/2008/794/schedule/8/paragraph/17
+values:
+  2008-10-27: 10

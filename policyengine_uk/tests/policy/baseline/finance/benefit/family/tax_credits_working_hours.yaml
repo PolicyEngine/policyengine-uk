@@ -23,6 +23,8 @@
         is_claimant_or_partner: true
     benunits:
       family:
+        would_claim_uc: false
+        would_claim_uc_at_legacy_closure: false
         members:
         - adult_0
         - adult_1
@@ -52,13 +54,15 @@
         is_claimant_or_partner: true
     benunits:
       family:
+        would_claim_uc: false
+        would_claim_uc_at_legacy_closure: false
         members:
         - adult_0
         - adult_1
   output:
     relation_type: COUPLE
     is_WTC_eligible: true
-    working_tax_credit: 4935
+    working_tax_credit: 4938.45
 - name: A thirty hour worker cannot borrow a partners age twenty five
   period: 2024
   absolute_error_margin: 0.01
@@ -79,6 +83,8 @@
         is_disabled_for_benefits: false
     benunits:
       family:
+        would_claim_uc: false
+        would_claim_uc_at_legacy_closure: false
         members:
         - adult_0
         - adult_1
@@ -105,12 +111,14 @@
         is_disabled_for_benefits: false
     benunits:
       family:
+        would_claim_uc: false
+        would_claim_uc_at_legacy_closure: false
         members:
         - adult_0
         - adult_1
   output:
     is_WTC_eligible: true
-    working_tax_credit: 5950
+    working_tax_credit: 5956.80
 - name: Two childless fifteen hour workers do not make one thirty hour worker
   period: 2024
   absolute_error_margin: 0.01
@@ -131,6 +139,8 @@
         is_disabled_for_benefits: false
     benunits:
       family:
+        would_claim_uc: false
+        would_claim_uc_at_legacy_closure: false
         members:
         - adult_0
         - adult_1
@@ -157,6 +167,8 @@
         is_disabled_for_benefits: false
     benunits:
       family:
+        would_claim_uc: false
+        would_claim_uc_at_legacy_closure: false
         members:
         - adult_0
         - adult_1
@@ -183,12 +195,14 @@
         is_disabled_for_benefits: false
     benunits:
       family:
+        would_claim_uc: false
+        would_claim_uc_at_legacy_closure: false
         members:
         - adult_0
         - adult_1
   output:
     is_WTC_eligible: true
-    working_tax_credit: 8870
+    working_tax_credit: 8876.80
 - name: A worker aged fifty nine still needs thirty hours without children
   period: 2024
   absolute_error_margin: 0.01
@@ -209,6 +223,8 @@
         is_disabled_for_benefits: false
     benunits:
       family:
+        would_claim_uc: false
+        would_claim_uc_at_legacy_closure: false
         members:
         - adult_0
         - adult_1
@@ -239,13 +255,15 @@
         employment_income: 0
     benunits:
       family:
+        would_claim_uc: false
+        would_claim_uc_at_legacy_closure: false
         members:
         - adult_0
         - adult_1
         - child_0
   output:
     is_WTC_eligible: true
-    working_tax_credit: 4935
+    working_tax_credit: 4938.45
 - name: Joint parents twelve hours each do not meet the individual sixteen hour limb
   period: 2024
   absolute_error_margin: 0.01
@@ -270,6 +288,8 @@
         employment_income: 0
     benunits:
       family:
+        would_claim_uc: false
+        would_claim_uc_at_legacy_closure: false
         members:
         - adult_0
         - adult_1
@@ -301,6 +321,8 @@
         employment_income: 0
     benunits:
       family:
+        would_claim_uc: false
+        would_claim_uc_at_legacy_closure: false
         members:
         - adult_0
         - adult_1
@@ -332,13 +354,15 @@
         employment_income: 0
     benunits:
       family:
+        would_claim_uc: false
+        would_claim_uc_at_legacy_closure: false
         members:
         - adult_0
         - adult_1
         - child_0
   output:
     is_WTC_eligible: true
-    working_tax_credit: 4935
+    working_tax_credit: 4938.45
 - name: A childs eight hours cannot complete the parents twenty four hours
   period: 2024
   absolute_error_margin: 0.01
@@ -363,6 +387,8 @@
         employment_income: 1000
     benunits:
       family:
+        would_claim_uc: false
+        would_claim_uc_at_legacy_closure: false
         members:
         - adult_0
         - adult_1
@@ -390,6 +416,8 @@
         is_disabled_for_benefits: false
     benunits:
       family:
+        would_claim_uc: false
+        would_claim_uc_at_legacy_closure: false
         members:
         - adult_0
         - adult_1
@@ -416,6 +444,8 @@
         is_disabled_for_benefits: false
     benunits:
       family:
+        would_claim_uc: false
+        would_claim_uc_at_legacy_closure: false
         members:
         - adult_0
         - adult_1
@@ -436,11 +466,13 @@
         is_parent: false
     benunits:
       family:
+        would_claim_uc: false
+        would_claim_uc_at_legacy_closure: false
         members:
         - worker
   output:
     is_WTC_eligible: true
-    working_tax_credit: 3450
+    working_tax_credit: 3456.55
 - name: A lone parent retains the sixteen hour route
   period: 2024
   absolute_error_margin: 0.01
@@ -456,12 +488,14 @@
         age: 10
     benunits:
       family:
+        would_claim_uc: false
+        would_claim_uc_at_legacy_closure: false
         members:
         - worker
         - child_0
   output:
     is_WTC_eligible: true
-    working_tax_credit: 4935
+    working_tax_credit: 4938.45
 - name: A single worker below the own age threshold does not qualify
   period: 2024
   absolute_error_margin: 0.01
@@ -475,6 +509,8 @@
         is_parent: false
     benunits:
       family:
+        would_claim_uc: false
+        would_claim_uc_at_legacy_closure: false
         members:
         - worker
   output:

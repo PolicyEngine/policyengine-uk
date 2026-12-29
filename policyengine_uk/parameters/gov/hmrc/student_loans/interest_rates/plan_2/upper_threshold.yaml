@@ -8,6 +8,10 @@ metadata:
     - title: Education (Student Loans) (Repayment) Regulations 2009, Regulation 21AA
       href: https://www.legislation.gov.uk/uksi/2009/470/regulation/21AA
   documentation: |
+    Retains the previous income calculation when course status is unknown.
+    Reform both this parameter and post_course_upper_threshold to cover
+    unanswered and explicit post-course cases.
+
     Upper income threshold for Plan 2 interest rate tapering (H in the formula).
     Above this income, borrowers pay the maximum rate (RPI + 3%).
     Between the lower and upper thresholds, the rate is tapered.

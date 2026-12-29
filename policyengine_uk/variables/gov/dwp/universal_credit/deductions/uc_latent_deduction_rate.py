@@ -3,9 +3,9 @@ from policyengine_uk.model_api import *
 # Band edges of the DWP deductions distribution (Table 2 of the deductions
 # supplementary tables), as fractions of the standard allowance. Bands where
 # the lower and upper edges are equal are point masses at institutional rates.
-# The final band holds above-cap deductions (last resort and child
-# maintenance categories); the DWP tables top-code it, so 30% is a modeling
-# assumption for its upper edge.
+# The final band holds above-cap deductions (last resort deductions for rent,
+# service charge and fuel arrears); the DWP tables top-code it, so 30% is a
+# modeling assumption for its upper edge.
 BAND_LOWER = np.array([0.0, 0.05, 0.05, 0.10, 0.10, 0.15, 0.15, 0.20, 0.20, 0.25, 0.25])
 BAND_UPPER = np.array(
     [0.05, 0.05, 0.10, 0.10, 0.15, 0.15, 0.20, 0.20, 0.25, 0.25, 0.30]
@@ -24,7 +24,9 @@ class uc_latent_deduction_rate(Variable):
         "same distribution under the higher caps then in force. Demand is "
         "held fixed as the cap moves, so cuts below the 15% cap overstate "
         "the constrained population while cap increases toward 25% stay "
-        "inside the observed window."
+        "inside the observed window. The rate is conditional on "
+        "uc_has_deduction: uc_deduction_rate counts it only where that flag "
+        "is true, so a supplied rate follows the same rule as this formula."
     )
     entity = BenUnit
     definition_period = YEAR

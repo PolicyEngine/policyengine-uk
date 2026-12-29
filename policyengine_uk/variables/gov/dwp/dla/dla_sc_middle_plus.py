@@ -10,7 +10,7 @@ class dla_sc_middle_plus(Variable):
     def formula(person, period, parameters):
         category = person("dla_sc_category", period)
         categories = category.possible_values
-        return is_in(
+        return ~person("uses_cdp", period) & is_in(
             category,
             [categories.MIDDLE, categories.HIGHER],
         )

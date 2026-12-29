@@ -1,0 +1,17 @@
+description: The middle weekly rate of the Child Disability Payment care component.
+values:
+  0001-01-01: 0
+  2021-04-01: 60
+  2022-04-01: 61.85
+  2023-04-01: 68.1
+  2024-04-01: 72.65
+  2025-04-01: 73.9
+  2026-04-01: 76.7
+metadata:
+  label: Child Disability Payment care middle weekly rate
+  unit: currency-GBP
+  period: week
+  uprating: gov.benefit_uprating_cpi
+  reference:
+    - href: https://www.legislation.gov.uk/ssi/2021/174/contents
+    - href: https://www.gov.scot/publications/social-security-assistance-scotland-up-rating-inflation-2026-27/pages/9/

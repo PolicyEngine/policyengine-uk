@@ -1,5 +1,5 @@
 aggregate_household_land_value:
-  description: Total value of land held by households
+  description: Total value of land held by households.
   values:
     2014-01-01: 3_125_384_000_000
     2015-01-01: 3_487_388_000_000
@@ -22,7 +22,7 @@ aggregate_household_land_value:
       - title: ONS National Balance Sheet (Table 11)
         href: https://www.ons.gov.uk/economy/nationalaccounts/uksectoraccounts/datasets/thenationalbalancesheetestimates/current
 aggregate_corporate_land_value:
-  description: Total value of land held by (non-financial and financial) corporations
+  description: Total value of land held by (non-financial and financial) corporations.
   values:
     2014-01-01: 1_285_861_000_000
     2015-01-01: 1_421_660_000_000

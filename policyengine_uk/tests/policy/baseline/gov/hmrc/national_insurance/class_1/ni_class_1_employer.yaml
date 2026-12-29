@@ -80,10 +80,12 @@
     ni_class_1_employer: 5_250.00
 
 - name: At state pension age, only the employer side is charged
+  # Aged 70, so over it all year. At 66 with no birthday given, the person
+  # reaches it on 6 May 2026 and pays for April (ni_class_1_primary_liable).
   period: 2026
   absolute_error_margin: 0.01
   input:
-    age: 66
+    age: 70
     is_SP_age: true
     employment_income: 40_000
   output:

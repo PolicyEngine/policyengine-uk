@@ -1,6 +1,24 @@
 """Calibration helpers; cash estimates are not statutory instalment rules."""
 
 from policyengine_uk.model_api import *
+from policyengine_uk.variables.gov.dwp.universal_credit.standard_allowance.uc_standard_allowance import (
+    annual_standard_allowance,
+)
+
+
+def assigned_latent_deduction_rate(benunit, period):
+    """The latent rate of a unit flagged as having deductions, else zero.
+
+    uc_latent_deduction_rate's own formula already returns zero without the
+    flag. This applies the same rule to a rate a dataset or situation
+    supplies, so a supplied rate cannot give deductions to a unit whose
+    uc_has_deduction is False (#2739).
+    """
+    return where(
+        benunit("uc_has_deduction", period),
+        benunit("uc_latent_deduction_rate", period),
+        0,
+    )
 
 
 def deduction_type_shares(benunit, period, parameters):
@@ -59,14 +77,14 @@ def reference_standard_allowance(benunit, period, parameters):
     """
     p = parameters(f"{period.start.year}-04-30").baseline.gov.dwp.universal_credit
     claimant_type = benunit("uc_standard_allowance_claimant_type", period)
-    return p.standard_allowance.amount[claimant_type] * MONTHS_IN_YEAR
+    return annual_standard_allowance(p.standard_allowance, claimant_type)
 
 
 def estimated_advance_repayment_amount(benunit, period, parameters):
     """Convert the legacy advance share to same-year unreformed cash."""
     p = parameters(period).gov.simulation.uc_deductions
     advance_share, _, _ = deduction_type_shares(benunit, period, parameters)
-    latent = max_(benunit("uc_latent_deduction_rate", period), 0)
+    latent = max_(assigned_latent_deduction_rate(benunit, period), 0)
     return (
         min_(latent, p.calibration_cap)
         * advance_share

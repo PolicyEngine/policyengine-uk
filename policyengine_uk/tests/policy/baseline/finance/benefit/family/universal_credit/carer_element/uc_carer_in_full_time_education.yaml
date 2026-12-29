@@ -1,0 +1,331 @@
+# Universal Credit Regulations 2013 reg. 30(1): a person has regular and
+# substantial caring responsibilities for a severely disabled person if (a)
+# they satisfy the conditions for Carer's Allowance, or would but for their
+# earnings or for living in Scotland, or (b) they are entitled to Carer Support
+# Payment. Reg. 31(1) of the Universal Credit Regulations (Northern Ireland)
+# 2016 says the same.
+# https://www.legislation.gov.uk/uksi/2013/376/regulation/30
+# https://www.legislation.gov.uk/nisr/2016/216/regulation/31
+#
+# Social Security Contributions and Benefits Act 1992 s. 70(3), and the same
+# section of the Northern Ireland Act: no Carer's Allowance for a person
+# "receiving full-time education". Reg. 30(1)(a) does not excuse that.
+# https://www.legislation.gov.uk/ukpga/1992/4/section/70
+# https://www.legislation.gov.uk/ukpga/1992/7/section/70
+#
+# Amounts a month in 2026-27: standard allowance £424.90 (single, 25 or over),
+# carer element £209.34, which is £2,512.08 a year.
+#
+# The students here take a full-time course that isn't advanced education (A
+# levels, for one) with no student loan or grant, so Universal Credit does not treat them as receiving education
+# (reg. 12(2)). That assumes no work-related requirement that the course would
+# clash with (reg. 12(4)). The course counts as full-time education for Carer's
+# Allowance (21 hours or more a week).
+
+- name: A single carer in full-time education has no carer element
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    people:
+      carer:
+        age: 25
+        care_hours: 35
+        current_education: POST_SECONDARY
+        is_in_full_time_education: true
+        is_in_full_time_education_for_carers_allowance: true
+    benunits:
+      benunit:
+        members: [carer]
+    households:
+      household:
+        members: [carer]
+        region: NORTH_EAST
+  output:
+    # The award is the standard allowance alone: 424.90 x 12 = 5,098.80.
+    carers_allowance: 0
+    uc_has_regular_and_substantial_caring_responsibilities: false
+    uc_carer_element: 0
+    universal_credit: 5_098.80
+    # The person still cares. This flag has no education test. Income Support,
+    # which reads it, has its own rule for full-time students (Income Support
+    # (General) Regulations 1987 reg. 4ZA(2) and (3)).
+    is_carer_for_benefits: true
+
+- name: The same carer outside full-time education has the carer element
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    people:
+      carer:
+        age: 25
+        care_hours: 35
+        would_claim_carers_allowance: false
+        is_in_full_time_education_for_carers_allowance: false
+    benunits:
+      benunit:
+        members: [carer]
+    households:
+      household:
+        members: [carer]
+        region: NORTH_EAST
+  output:
+    # (424.90 + 209.34) x 12 = 7,610.88. Reg. 30(2): no claim for Carer's
+    # Allowance is needed.
+    uc_has_regular_and_substantial_caring_responsibilities: true
+    uc_carer_element: 2_512.08
+    universal_credit: 7_610.88
+
+- name: Northern Ireland has the same rule
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    people:
+      carer:
+        age: 25
+        care_hours: 35
+        current_education: POST_SECONDARY
+        is_in_full_time_education: true
+        is_in_full_time_education_for_carers_allowance: true
+    benunits:
+      benunit:
+        members: [carer]
+    households:
+      household:
+        members: [carer]
+        region: NORTHERN_IRELAND
+  output:
+    uc_has_regular_and_substantial_caring_responsibilities: false
+    uc_carer_element: 0
+
+- name: A reported Carer's Allowance award does not bring the element back
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    people:
+      carer:
+        age: 25
+        carers_allowance_reported: 4_000
+        is_in_full_time_education_for_carers_allowance: true
+    benunits:
+      benunit:
+        members: [carer]
+    households:
+      household:
+        members: [carer]
+        region: NORTH_EAST
+  output:
+    # The report shows that the person cares. It does not show that they meet
+    # section 70(3).
+    is_carer_for_benefits: true
+    uc_has_regular_and_substantial_caring_responsibilities: false
+    uc_carer_element: 0
+
+- name: A Scottish carer entitled to Carer Support Payment keeps the element
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    people:
+      carer:
+        age: 25
+        care_hours: 35
+        current_education: POST_SECONDARY
+        is_in_full_time_education: true
+        is_in_full_time_education_for_carers_allowance: true
+    benunits:
+      benunit:
+        members: [carer]
+    households:
+      household:
+        members: [carer]
+        region: SCOTLAND
+  output:
+    # Reg. 30(1)(b). Carer Support Payment bars only students under 20 (SSI
+    # 2023/302 reg. 13).
+    is_entitled_to_carer_benefit: true
+    uc_has_regular_and_substantial_caring_responsibilities: true
+    uc_carer_element: 2_512.08
+
+- name: A Scottish student who earns too much for Carer Support Payment has no element
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    people:
+      carer:
+        age: 25
+        care_hours: 35
+        employment_income: 20_000
+        is_in_full_time_education_for_carers_allowance: true
+    benunits:
+      benunit:
+        members: [carer]
+    households:
+      household:
+        members: [carer]
+        region: SCOTLAND
+  output:
+    # £20,000 is about £385 a week before tax and more than £300 after it, over
+    # the £204 limit, so (b) fails. Limb (a) excuses the earnings and the
+    # residence, but not the education.
+    is_entitled_to_carer_benefit: false
+    uc_has_regular_and_substantial_caring_responsibilities: false
+    uc_carer_element: 0
+
+- name: A Scottish carer who earns too much but does not study keeps the element
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    people:
+      carer:
+        age: 25
+        care_hours: 35
+        employment_income: 20_000
+    benunits:
+      benunit:
+        members: [carer]
+    households:
+      household:
+        members: [carer]
+        region: SCOTLAND
+  output:
+    # Reg. 30(1)(a)(i) and (ii)(aa).
+    is_entitled_to_carer_benefit: false
+    uc_has_regular_and_substantial_caring_responsibilities: true
+    uc_carer_element: 2_512.08
+
+- name: The elder partner's education leaves the element with the younger carer
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    people:
+      elder:
+        age: 40
+        care_hours: 35
+        is_in_full_time_education_for_carers_allowance: true
+      younger:
+        age: 30
+        care_hours: 35
+    benunits:
+      benunit:
+        members: [elder, younger]
+        partners_care_for_same_severely_disabled_person: true
+    households:
+      household:
+        members: [elder, younger]
+        region: NORTH_EAST
+  output:
+    # Reg. 29(3) gives one element where both care for the same person and both
+    # qualify. Here only the younger qualifies.
+    uc_carer_element_included_for_claimant: [false, true]
+    uc_carer_element: 2_512.08
+
+- name: The benefit cap exemption goes with the element
+  period: 2026
+  input:
+    people:
+      carer:
+        age: 25
+        care_hours: 35
+        is_in_full_time_education_for_carers_allowance: true
+    benunits:
+      benunit:
+        members: [carer]
+    households:
+      household:
+        members: [carer]
+        region: NORTH_EAST
+  output:
+    # Reg. 83(1)(i) needs entitlement to Carer's Allowance and (j) needs the
+    # carer element in the award (NI reg. 83(1)(j) and (b)). This person has
+    # neither, and no other listed benefit.
+    is_uc_benefit_cap_exempt_specified_benefit: false
+
+- name: A 17 year old carer in full-time education does not meet the reduced minimum age
+  period: 2026
+  input:
+    people:
+      carer:
+        age: 17
+        care_hours: 35
+        is_in_full_time_education_for_carers_allowance: true
+    benunits:
+      benunit:
+        members: [carer]
+    households:
+      household:
+        members: [carer]
+        region: NORTH_EAST
+  output:
+    # Reg. 8(1)(c) uses the reg. 30 definition, and no other case in reg. 8(1)
+    # applies. Without the course this person meets the condition.
+    meets_uc_minimum_age_condition: false
+
+- name: A 17 year old carer outside full-time education meets the reduced minimum age
+  period: 2026
+  input:
+    people:
+      carer:
+        age: 17
+        care_hours: 35
+    benunits:
+      benunit:
+        members: [carer]
+    households:
+      household:
+        members: [carer]
+        region: NORTH_EAST
+  output:
+    meets_uc_minimum_age_condition: true
+
+- name: A partner in full-time education is not unable to provide childcare because they care
+  period: 2025
+  absolute_error_margin: 0.01
+  input:
+    people:
+      claimant:
+        age: 35
+        is_parent: true
+        employment_income: 15_000
+      partner:
+        age: 34
+        care_hours: 35
+        is_in_full_time_education_for_carers_allowance: true
+      child:
+        age: 3
+        childcare_expenses: 5_000
+    benunits:
+      benunit:
+        members: [claimant, partner, child]
+    households:
+      household:
+        members: [claimant, partner, child]
+        region: NORTH_EAST
+  output:
+    # Reg. 32(1)(b)(ii), NI reg. 33(1)(b)(ii). The partner is not in paid work,
+    # has no limited capability for work and is not away, so the couple does not
+    # meet the work condition. Without the course the element is 85% of 5,000,
+    # which is 4,250.
+    uc_unable_to_provide_childcare: [false, false, false]
+    uc_childcare_work_condition: false
+    uc_childcare_element: 0
+
+- name: The course leaves the work-related group alone
+  period: 2026
+  input:
+    people:
+      carer:
+        age: 25
+        care_hours: 35
+        is_in_full_time_education_for_carers_allowance: true
+    benunits:
+      benunit:
+        members: [carer]
+    households:
+      household:
+        members: [carer]
+        region: NORTH_EAST
+  output:
+    # Reg. 89(1)(b) (NI reg. 88(1)(b)) covers a person who cares for 35 hours a week
+    # but does not meet the conditions for Carer's Allowance, where the
+    # Secretary of State is satisfied that work search would be unreasonable.
+    # The model takes that decision to be made for every such carer.
+    uc_work_related_group_apart_from_earnings: NO_REQUIREMENTS

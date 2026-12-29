@@ -1,0 +1,529 @@
+# DWP Benefit and pension rates 2026 to 2027 (SI 2026/148).
+# ITA 2007 ss 6, 23 and 35 give a £12,570 personal allowance and 20%
+# basic rate. In Scotland resolution S6M-20844 charges 19% on the first
+# £3,967 above the allowance and 20% on the rest of these incomes.
+
+- name: A Merton couple's miscellaneous income takes them above the guarantee
+  # ITA 2007 s 55B gives £252 Marriage Allowance. Tax on the pensioner's
+  # £11,945 + £4,180 + £6,641 is 20% × (£22,766 - £12,570) - £252 = £1,787.20.
+  # SPC regs 15, 17, 17A and Sch VI, HB (SPC) regs 29, 33 and Sch 4
+  # and SI 2012/2885 Sch 1 paras 16-18 and Sch 4 count sick pay with wages.
+  # £4,680 + £188 + £22,766 - £1,787.20 - 52 × £10 = £25,326.80.
+  # That exceeds the £363.25 × 52 guarantee. The protected couple rate is
+  # £383.35 × 52 (HB Sch 3 and CTR Sch 2), leaving £5,392.60 excess.
+  # Deduct 65% of the excess from £7,770 (HB reg 51) and 20% from £1,208 for CTR.
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    people:
+      worker:
+        age: 75
+        employment_income: 4_680
+        statutory_sick_pay: 188
+        weekly_hours: 16
+      pensioner:
+        age: 75
+        state_pension: 11_945
+        private_pension_income: 4_180
+        miscellaneous_income: 6_641
+    benunits:
+      couple:
+        members: [worker, pensioner]
+        is_married: true
+        would_claim_pc: true
+        would_claim_uc: false
+        would_claim_council_tax_reduction: true
+    households:
+      home:
+        members: [worker, pensioner]
+        region: LONDON
+        local_authority: MERTON
+        tenure_type: RENT_PRIVATELY
+        rent: 7_770
+        council_tax: 1_208
+  output:
+    pension_credit_income: 25_326.80
+    guarantee_credit: 0
+    housing_benefit_applicable_income: 25_326.80
+    housing_benefit: 4_264.81
+    council_tax_reduction_applicable_income: 25_326.80
+    council_tax_reduction: 129.48
+
+- name: Working-age council tenants in Maidstone, Cardiff, Belfast and Glasgow
+  # HB reg 40 and Sch 4 para 10 (NI Sch 5 para 10) allow £5 a week
+  # against wages only. Class 1 is 8% × (£16,000 - £12,570) = £274.40.
+  # Tax on £21,000 is £1,686, or £1,646.33 in Scotland. Subtract tax,
+  # Class 1 and £260 from £21,000 for HB.
+  # HB reg 71 and Sch 3 (NI reg 69 and Sch 4) take 65% of the excess over
+  # 52 × £95.55 from £9,000. Glasgow's taper exceeds the rent. Elsewhere
+  # £22.85 a year is 44p a week, below the 50p minimum (HB reg 75, NI reg 73).
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    age: [40, 40, 40, 40]
+    employment_income: [16_000, 16_000, 16_000, 16_000]
+    weekly_hours: [20, 20, 20, 20]
+    miscellaneous_income: [5_000, 5_000, 5_000, 5_000]
+    in_social_housing: [true, true, true, true]
+    housing_benefit_reported: [1, 1, 1, 1]
+    would_claim_pc: [false, false, false, false]
+    would_claim_uc: [false, false, false, false]
+    region: [SOUTH_EAST, WALES, NORTHERN_IRELAND, SCOTLAND]
+    local_authority: [MAIDSTONE, CARDIFF, BELFAST, GLASGOW_CITY]
+    tenure_type: [RENT_FROM_COUNCIL, RENT_FROM_COUNCIL, RENT_FROM_COUNCIL, RENT_FROM_COUNCIL]
+    rent: [9_000, 9_000, 9_000, 9_000]
+    council_tax: [2_000, 2_000, 2_000, 2_000]
+  output:
+    housing_benefit_applicable_income: [18_779.60, 18_779.60, 18_779.60, 18_819.27]
+    housing_benefit_entitlement: [0, 0, 0, 0]
+
+- name: Pension-age council tenants in Maidstone, Cardiff, Belfast and Glasgow
+  # HB (SPC) regs 29, 33 and 51 (NI regs 27 and 49). Pensions of £15,000
+  # plus £5,000 less tax of £1,486 (£1,446.33 in Scotland). No earnings.
+  # Each reached pension age before April 2021. Deduct 65% of the excess
+  # over £256 × 52 from £9,000 (Sch 3, NI Sch 4). In GB deduct 20% of the
+  # same excess from £2,000 for CTR (SI 2012/2885 Sch 2, WSI 2013/3029
+  # Sch 2 and SSI 2012/319 Sch 1). Northern Ireland has no council tax.
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    age: [72, 72, 72, 72]
+    state_pension: [11_000, 11_000, 11_000, 11_000]
+    private_pension_income: [4_000, 4_000, 4_000, 4_000]
+    miscellaneous_income: [5_000, 5_000, 5_000, 5_000]
+    in_social_housing: [true, true, true, true]
+    housing_benefit_reported: [1, 1, 1, 1]
+    would_claim_pc: [false, false, false, false]
+    would_claim_uc: [false, false, false, false]
+    would_claim_council_tax_reduction: [true, true, true, true]
+    region: [SOUTH_EAST, WALES, NORTHERN_IRELAND, SCOTLAND]
+    local_authority: [MAIDSTONE, CARDIFF, BELFAST, GLASGOW_CITY]
+    tenure_type: [RENT_FROM_COUNCIL, RENT_FROM_COUNCIL, RENT_FROM_COUNCIL, RENT_FROM_COUNCIL]
+    rent: [9_000, 9_000, 9_000, 9_000]
+    council_tax: [2_000, 2_000, 2_000, 2_000]
+  output:
+    housing_benefit_applicable_income: [18_514, 18_514, 18_514, 18_553.67]
+    housing_benefit_entitlement: [5_618.70, 5_618.70, 5_618.70, 5_592.91]
+    council_tax_reduction: [959.60, 959.60, 0, 951.67]
+
+- name: Income Support counts the full receipt before the trading allowance
+  # A carer under IS Sch 1B para 4(a) without Carer's Allowance receives
+  # £90.50 × 52 under Sch 2 in 2024. ITTOIA 2005 Part 6A relieves £1,000
+  # for tax. Reg 40 counts all £1,500 as other income, so no Sch 8 earnings
+  # disregard applies. £4,706 - £1,500 = £3,206.
+  period: 2024
+  absolute_error_margin: 0.01
+  input:
+    age: 40
+    care_hours: 35
+    would_claim_carers_allowance: false
+    income_support_reported: 1
+    would_claim_IS: true
+    would_claim_uc: false
+    miscellaneous_income: 1_500
+    income_not_otherwise_charged: 1_500
+  output:
+    taxable_miscellaneous_income: 500
+    income_support_earnings_disregard: 0
+    income_support_applicable_income: 1_500
+    income_support: 3_206
+
+- name: Councils disregard only the marked part of a pensioner's miscellaneous income
+  # £12,570 pension uses the allowance. Of £5,000, £2,000 comes from
+  # Part 2 capital of exactly £10,000. HB (SPC) Sch 5 paras 22 and 24
+  # and SI 2012/2885 Sch 5 paras 22 and 23 leave it out, so deduct
+  # 20% × £3,000 = £600 and count £12,570 + £3,000 - £600.
+  # SPC Sch IV para 18 counts all £5,000 once, less £1,000 tax.
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    age: 72
+    state_pension: 12_570
+    miscellaneous_income: 5_000
+    part_2_capital_income: 2_000
+    part_2_capital_value: 10_000
+    region: SOUTH_EAST
+    local_authority: MAIDSTONE
+    would_claim_pc: false
+    would_claim_uc: false
+  output:
+    housing_benefit_applicable_income: 14_970
+    council_tax_reduction_tax_deduction: 600
+    council_tax_reduction_applicable_income: 14_970
+    pension_credit_income: 16_570
+
+- name: Belfast pension-age Housing Benefit leaves out tax on excluded trust income
+  # SR 2006/406 reg 31 and Sch 6 paras 23 and 25. The £2,000 from
+  # £5,000 of Part II capital is disregarded. Only the other £3,000
+  # above the personal allowance bears deductible tax, so income is
+  # £12,570 + £3,000 - 20% × £3,000 = £14,970.
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    age: 72
+    state_pension: 12_570
+    miscellaneous_income: 5_000
+    part_2_capital_income: 2_000
+    part_2_capital_value: 5_000
+    region: NORTHERN_IRELAND
+    local_authority: BELFAST
+    would_claim_pc: false
+    would_claim_uc: false
+  output:
+    housing_benefit_applicable_income: 14_970
+
+- name: A miscellaneous loss cannot offset a pension
+  # The £10,000 pension is below the personal allowance. The loss counts
+  # as nil against this separate source (SPCA ss 15-16, HB (SPC) reg 29
+  # and SI 2012/2885 Sch 1 para 16), leaving the full pension.
+  period: 2026
+  input:
+    age: 72
+    state_pension: 10_000
+    miscellaneous_income: -500
+    would_claim_pc: false
+    would_claim_uc: false
+    region: SOUTH_EAST
+    local_authority: MAIDSTONE
+  output:
+    pension_credit_income: 10_000
+    housing_benefit_applicable_income: 10_000
+    council_tax_reduction_applicable_income: 10_000
+
+- name: Miscellaneous income qualifies for Savings Credit
+  # SPC reg 9 excludes neither this receipt nor the State Pension.
+  # £210 + £13.07 is £223.07 a week, £15 above the £208.07 threshold and
+  # below the £238 guarantee. SPCA s 3 and SPC reg 7 give 60% of the £15,
+  # which is £9 a week.
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    age: 80
+    state_pension: 10_920
+    miscellaneous_income: 679.64
+    would_claim_pc: true
+    would_claim_uc: false
+  output:
+    savings_credit_income: 11_599.64
+    savings_credit: 468
+
+- name: Merton counts only the unmarked part of a working-age claimant's receipt
+  # IS reg 40, HB reg 40 and Merton's scheme para 54 count other income.
+  # Income from capital is left out (IS Sch 9 para 22, HB Sch 5 para 17).
+  # None, £1,000 or all of the £3,000 comes from a £5,000 trust, leaving
+  # £3,000, £2,000 or nothing beside the £9,000 pension. The total is below
+  # the personal allowance, so there is no tax to deduct.
+  # Merton takes 20% of the excess over £95.55 × 52 = £4,968.60 from £4,000.
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    age: [60, 60, 60]
+    private_pension_income: [9_000, 9_000, 9_000]
+    miscellaneous_income: [3_000, 3_000, 3_000]
+    part_2_capital_income: [0, 1_000, 3_000]
+    part_2_capital_value: [5_000, 5_000, 5_000]
+    region: [LONDON, LONDON, LONDON]
+    local_authority: [MERTON, MERTON, MERTON]
+    would_claim_uc: [false, false, false]
+    would_claim_council_tax_reduction: [true, true, true]
+    council_tax: [4_000, 4_000, 4_000]
+  output:
+    income_tax: [0, 0, 0]
+    income_support_applicable_income: [12_000, 11_000, 9_000]
+    housing_benefit_applicable_income: [12_000, 11_000, 9_000]
+    council_tax_reduction_applicable_income: [12_000, 11_000, 9_000]
+    council_tax_reduction: [2_593.72, 2_793.72, 3_193.72]
+
+- name: A Merton tenant with some trust income meets the weekly minimum after rounding
+  # £9,981.40 less £1,991.60 marked is £7,989.80, or £153.65 a week. Rent of
+  # £38.26 less 65% of the excess over £95.55 is 49.5p. Rounding to 50p
+  # decides eligibility (HB regs 75 and 80(8)). The model annualises the
+  # unrounded 49.5p × 52 = £25.74. The second tenant has the same income
+  # with nothing marked. Neither pays tax.
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    age: [40, 40]
+    miscellaneous_income: [9_981.40, 7_989.80]
+    part_2_capital_income: [1_991.60, 0]
+    part_2_capital_value: [5_000, 0]
+    in_social_housing: [true, true]
+    housing_benefit_reported: [1, 1]
+    would_claim_uc: [false, false]
+    region: [LONDON, LONDON]
+    local_authority: [MERTON, MERTON]
+    tenure_type: [RENT_FROM_COUNCIL, RENT_FROM_COUNCIL]
+    rent: [1_989.52, 1_989.52]
+  output:
+    housing_benefit: [25.74, 25.74]
+
+- name: A carer whose unmarked receipt equals the applicable amount gets no Income Support
+  # £8,706.10 less £4,000.10 marked is £4,706, the whole £90.50 × 52. Any
+  # award above zero, however small, would passport the carer to other benefits.
+  period: 2024
+  absolute_error_margin: 0
+  input:
+    age: 40
+    care_hours: 35
+    would_claim_carers_allowance: false
+    income_support_reported: 1
+    would_claim_IS: true
+    would_claim_uc: false
+    miscellaneous_income: 8_706.10
+    part_2_capital_income: 4_000.10
+    part_2_capital_value: 5_000
+  output:
+    income_support_applicable_income: 4_706
+    income_support: 0
+
+- name: Maidstone deducts a pensioner's supplied tax beside an unrelated saver
+  # SI 2012/2885 Sch 1 paras 16-17. £12,570 + £2,000 - £350 = £14,220. Deduct
+  # 20% of the excess over £256 × 52 from £2,000. The saver's £1 of interest
+  # is left out of their own assessment and has no bearing on the first.
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    people:
+      pensioner:
+        age: 72
+        state_pension: 12_570
+        miscellaneous_income: 2_000
+        income_tax_before_winter_fuel_payment_charge: 350
+      saver:
+        age: 72
+        state_pension: 12_570
+        savings_interest_income: 1
+    benunits:
+      pensioner:
+        members: [pensioner]
+        would_claim_pc: false
+        would_claim_uc: false
+        would_claim_council_tax_reduction: true
+      saver:
+        members: [saver]
+        would_claim_pc: false
+        would_claim_uc: false
+        would_claim_council_tax_reduction: true
+    households:
+      pensioner:
+        members: [pensioner]
+        region: SOUTH_EAST
+        local_authority: MAIDSTONE
+        council_tax: 2_000
+      saver:
+        members: [saver]
+        region: SOUTH_EAST
+        local_authority: MAIDSTONE
+        council_tax: 2_000
+  output:
+    council_tax_reduction: [1_818.40, 2_000]
+
+- name: Merton leaves a couple's trust income and their son's rent out, with the tax on both
+  # HB reg 40 and Sch 5 paras 1 and 17, and Merton's scheme. Neither the £2,000
+  # from a £5,000 trust nor the son's £9,500 counts, so neither bears deductible
+  # tax. £10,570 + £15,000 - 20% × (£15,000 - £12,570) = £25,084.
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    people:
+      first:
+        age: 60
+        is_household_head: true
+        is_claimant_or_partner: true
+        private_pension_income: 10_570
+        miscellaneous_income: 2_000
+        part_2_capital_income: 2_000
+        part_2_capital_value: 5_000
+      second:
+        age: 61
+        is_claimant_or_partner: true
+        private_pension_income: 15_000
+      son:
+        age: 30
+        is_claimant_or_partner: true
+        rent_paid_as_lodger: 9_500
+        householder_relationship: CLOSE_RELATIVE
+    benunits:
+      couple:
+        members: [first, second]
+        is_married: false
+        would_claim_uc: false
+        would_claim_council_tax_reduction: true
+      son:
+        members: [son]
+        would_claim_uc: false
+    households:
+      home:
+        members: [first, second, son]
+        region: LONDON
+        local_authority: MERTON
+        tenure_type: RENT_PRIVATELY
+        rent: 15_000
+        council_tax: 2_000
+  output:
+    housing_benefit_applicable_income: [25_084, 0]
+    council_tax_reduction_applicable_income: [25_084, 0]
+
+- name: A Merton tenant meets the Housing Benefit minimum with two fully marked receipts
+  # HB regs 40 and 46(4) and Sch 5 para 17 disregard both receipts from
+  # capital. £2,048.12 + £2,048.14 = £4,096.26, leaving only the pension
+  # of £8,010.60 / 52 = £154.05 a week.
+  # Under regs 71, 75 and 80(8), £38.52 - 65% × (£154.05 - £95.55) is
+  # 49.5p. It rounds to 50p for eligibility. The model annualises 49.5p.
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    age: 60
+    private_pension_income: 8_010.60
+    other_investment_income: 2_048.12
+    miscellaneous_income: 2_048.14
+    part_2_capital_income: 4_096.26
+    part_2_capital_value: 5_000
+    in_social_housing: true
+    housing_benefit_reported: 1
+    would_claim_uc: false
+    region: LONDON
+    local_authority: MERTON
+    tenure_type: RENT_FROM_COUNCIL
+    rent: 2_003.04
+  output:
+    housing_benefit: 25.74
+
+- name: A carer at the Income Support limit has trust income from two sources
+  # IS reg 40 and Sch 9 para 22 disregard £7,200.43 of income from capital.
+  # £4,100.03 + £7,806.40 - £7,200.43 = £4,706, exactly £90.50 × 52
+  # under Sch 2 para 1. Even a fraction of a penny would give a passport.
+  period: 2024
+  absolute_error_margin: 0
+  input:
+    age: 40
+    care_hours: 35
+    would_claim_carers_allowance: false
+    income_support_reported: 1
+    would_claim_IS: true
+    would_claim_uc: false
+    other_investment_income: 4_100.03
+    miscellaneous_income: 7_806.40
+    part_2_capital_income: 7_200.43
+    part_2_capital_value: 5_000
+  output:
+    income_support: 0
+    income_support_applicable_income: 4_706
+
+- name: A self-employed saver in another home cannot change a Maidstone pensioner's tax
+  # SI 2012/2885 Sch 1 paras 11, 16, 17 and 19 and Sch 4 para 8.
+  # Tax on £14,570 is £400, of which £400 - £350 = £50 is on wages.
+  # £14,007.50 + £62.50 + £500 - £50 - £350 - £5 × 52 = £13,910.
+  # £2,000 - 20% × (£13,910 - £256 × 52) = £1,880.40.
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    people:
+      pensioner:
+        age: 72
+        private_pension_income: 14_007.50
+        miscellaneous_income: 62.50
+        employment_income: 500
+        pension_credit_income_tax_without_employment_income: 350
+      saver:
+        age: 72
+        savings_interest_income: 1
+        self_employment_income: 1
+    benunits:
+      pensioner:
+        members: [pensioner]
+        would_claim_pc: false
+        would_claim_uc: false
+        would_claim_council_tax_reduction: true
+      saver:
+        members: [saver]
+        would_claim_pc: false
+        would_claim_uc: false
+        would_claim_council_tax_reduction: false
+    households:
+      pensioner:
+        members: [pensioner]
+        region: SOUTH_EAST
+        local_authority: MAIDSTONE
+        council_tax: 2_000
+      saver:
+        members: [saver]
+        region: SOUTH_EAST
+        local_authority: MAIDSTONE
+  output:
+    council_tax_reduction: [1_880.40, 0]
+
+- name: A Maidstone pensioner's tax on a partly marked receipt excludes a non-dependant's earnings
+  # SI 2012/2885 Sch 1 paras 8, 11, 17 and 19, Sch 4 para 8 and Sch 5
+  # para 22. Tax on wages is £1,100 - £950 = £150. Tax on other counted
+  # income is £950 - 20% × £2,000 = £550. Count £12,570 + £500 + £3,000
+  # less £150, £550 and £260 = £15,110. The non-dependant costs £5.20 a week.
+  # £2,000 - £270.40 - 20% × (£15,110 - £256 × 52) = £1,370.
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    people:
+      pensioner:
+        age: 72
+        is_household_head: true
+        state_pension: 12_570
+        employment_income: 500
+        miscellaneous_income: 5_000
+        part_2_capital_income: 2_000
+        part_2_capital_value: 5_000
+        pension_credit_income_tax_without_employment_income: 950
+      non_dependant:
+        age: 30
+        self_employment_income: 1
+    benunits:
+      pensioner:
+        members: [pensioner]
+        would_claim_pc: false
+        would_claim_uc: false
+        would_claim_council_tax_reduction: true
+      non_dependant:
+        members: [non_dependant]
+        would_claim_uc: false
+        would_claim_council_tax_reduction: false
+    households:
+      home:
+        members: [pensioner, non_dependant]
+        region: SOUTH_EAST
+        local_authority: MAIDSTONE
+        council_tax: 2_000
+  output:
+    council_tax_reduction: 1_370
+    council_tax_reduction_non_dep_deductions: [270.40, 0]
+
+- name: A child's marked pension cannot change the Maidstone applicant's supplied tax
+  # SI 2012/2885 Sch 1 paras 11 and 17(13) count only the applicant's
+  # £20,570 - £1,550 = £19,020. Sch 2 allows (£256 + £87.88) × 52
+  # for parent and child. £2,000 - 20% × (£19,020 - £17,881.76) = £1,772.35.
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    people:
+      pensioner:
+        age: 72
+        private_pension_income: 20_570
+        income_tax_before_winter_fuel_payment_charge: 1_550
+      child:
+        age: 10
+        private_pension_income: 520
+        part_2_capital_income: 520
+        part_2_capital_income_in_private_pension: 520
+        part_2_capital_value: 5_000
+    benunits:
+      family:
+        members: [pensioner, child]
+        would_claim_pc: false
+        would_claim_uc: false
+        would_claim_council_tax_reduction: true
+    households:
+      home:
+        members: [pensioner, child]
+        region: SOUTH_EAST
+        local_authority: MAIDSTONE
+        council_tax: 2_000
+  output:
+    council_tax_reduction: 1_772.35

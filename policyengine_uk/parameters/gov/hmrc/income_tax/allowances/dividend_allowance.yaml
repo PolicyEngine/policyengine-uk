@@ -8,18 +8,18 @@ values:
   2018-04-06:
     value: 2_000
     reference:
-      - title: Finance Act 2017 s. 5
-        href: https://www.legislation.gov.uk/ukpga/2017/32/section/5
+      - title: Finance (No. 2) Act 2017 s. 8
+        href: https://www.legislation.gov.uk/ukpga/2017/32/section/8/enacted
   2023-04-06:
     value: 1_000
     reference:
-      - title: Finance Act 2023 s. 5
-        href: https://www.legislation.gov.uk/ukpga/2023/1/section/5
+      - title: Finance Act 2023 s. 7 (1) and (2)
+        href: https://www.legislation.gov.uk/ukpga/2023/1/section/7/enacted
   2024-04-06:
     value: 500
     reference:
-      - title: Finance Act 2023 s. 5
-        href: https://www.legislation.gov.uk/ukpga/2023/1/section/5
+      - title: Finance Act 2023 s. 7 (3) and (4)
+        href: https://www.legislation.gov.uk/ukpga/2023/1/section/7/enacted
 metadata:
   label: Dividend allowance
   period: year

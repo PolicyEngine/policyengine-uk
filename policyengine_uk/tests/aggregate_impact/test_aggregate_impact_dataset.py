@@ -79,6 +79,9 @@ def _pin_file(tmp_path, **overrides):
         {"repo_id": "no-slash"},
         {"path": "/absolute.h5"},
         {"unexpected": "key"},
+        pytest.param({"repo_id": "example/public" + "\n"}, id="repo-id-final-newline"),
+        pytest.param({"revision": "a" * 40 + "\n"}, id="revision-final-newline"),
+        pytest.param({"sha256": "b" * 64 + "\n"}, id="sha256-final-newline"),
     ],
 )
 def test_mutable_or_malformed_pins_are_rejected(tmp_path, overrides):

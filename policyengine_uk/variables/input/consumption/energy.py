@@ -11,7 +11,7 @@ class domestic_energy_consumption(Variable):
     definition_period = YEAR
     value_type = float
     unit = GBP
-    uprating = "gov.economic_assumptions.indices.obr.consumer_price_index"
+    uprating = "gov.economic_assumptions.energy_prices.fiscal_year.electricity_gas_and_solid_fuels"
 
 
 class electricity_consumption(Variable):
@@ -21,17 +21,17 @@ class electricity_consumption(Variable):
     definition_period = YEAR
     value_type = float
     unit = GBP
-    uprating = "gov.economic_assumptions.indices.obr.consumer_price_index"
+    uprating = "gov.economic_assumptions.energy_prices.fiscal_year.electricity"
 
 
 class gas_consumption(Variable):
     label = "Gas consumption"
-    documentation = "Annual household gas spending, imputed from LCFS and calibrated to NEED 2023 admin data."
+    documentation = "Annual household spending on mains gas, imputed from LCFS and calibrated to NEED 2023 admin data. Enter bottled gas (LPG) in liquid_fuel_consumption instead."
     entity = Household
     definition_period = YEAR
     value_type = float
     unit = GBP
-    uprating = "gov.economic_assumptions.indices.obr.consumer_price_index"
+    uprating = "gov.economic_assumptions.energy_prices.fiscal_year.gas"
 
 
 class uses_energy_prepayment_meter(Variable):

@@ -1,4 +1,5 @@
 from policyengine_uk.model_api import *
+from policyengine_uk.utils.income_tax import income_tax_base
 
 
 class taxable_property_income_after_allowances(Variable):
@@ -12,7 +13,9 @@ class taxable_property_income_after_allowances(Variable):
         "whatever allowances the other non-savings income leaves. From "
         "2027-28 that order is statutory: s. 25(3A) sets allowances against "
         "income other than property, savings and dividend income first, and "
-        "s. 16A places property income immediately below savings income."
+        "s. 16A places property income immediately below savings income. "
+        "If you override this amount for anyone, enter it for everyone for that year. "
+        "Omitted entries count as zero."
     )
     definition_period = YEAR
     reference = [
@@ -32,5 +35,6 @@ class taxable_property_income_after_allowances(Variable):
             "non_savings_income_after_allowances", period
         )
         return min_(
-            person("taxable_property_income", period), non_savings_after_allowances
+            income_tax_base(person, "taxable_property_income", period),
+            non_savings_after_allowances,
         )

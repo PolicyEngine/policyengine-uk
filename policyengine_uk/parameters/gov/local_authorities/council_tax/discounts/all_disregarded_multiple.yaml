@@ -1,0 +1,15 @@
+description: The multiple of the appropriate percentage discounted where a chargeable dwelling in Great Britain has one or more residents and every one of them is disregarded. England and Scotland give twice the appropriate percentage. Wales did the same until 31 March 2026, and regulation 4 of the 2026 Regulations prescribes the same 50 per cent from 1 April 2026.
+metadata:
+  economy: false
+  unit: /1
+  period: year
+  label: Council tax all-residents-disregarded discount multiple
+  reference:
+    - title: "Local Government Finance Act 1992, section 11(2)(b) (England, and Wales until 31 March 2026)"
+      href: https://www.legislation.gov.uk/ukpga/1992/14/section/11
+    - title: "Local Government Finance Act 1992, section 79(2) (Scotland)"
+      href: https://www.legislation.gov.uk/ukpga/1992/14/section/79
+    - title: "The Council Tax (Discounts, Disregards and Exemptions) (Wales) Regulations 2026 (S.I. 2026/8 (W.)), regulation 4"
+      href: https://www.legislation.gov.uk/wsi/2026/8/regulation/4/made
+values:
+  1993-04-01: 2

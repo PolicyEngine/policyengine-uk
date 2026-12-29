@@ -1,0 +1,16 @@
+description: >
+  Whether Pension Credit compares downward and upward rounding of capital
+  under the claimant-advantage rule (true) or rounds to the nearest penny
+  (false). Under the advantage rule, a fraction counts as a penny only
+  when it increases Pension Credit entitlement.
+values:
+  2003-10-06: true
+metadata:
+  label: Pension Credit capital rounding by claimant advantage
+  period: year
+  unit: bool
+  reference:
+    - title: State Pension Credit Regulations 2002 reg. 24A
+      href: https://www.legislation.gov.uk/uksi/2002/1792/regulation/24A
+    - title: State Pension Credit Regulations (Northern Ireland) 2003 reg. 24A
+      href: https://www.legislation.gov.uk/nisr/2003/28/regulation/24A

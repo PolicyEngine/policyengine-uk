@@ -1,0 +1,10 @@
+description: Social Security Scotland accepts the enhanced daily living component of Personal Independence Payment when this switch is on.
+values:
+  0001-01-01: false
+  2021-04-01: true
+metadata:
+  unit: bool
+  label: Child Winter Heating Payment Personal Independence Payment eligibility
+  reference:
+    - title: The Winter Heating Assistance for Children and Young People (Scotland) Amendment Regulations 2021, policy note
+      href: https://www.gov.scot/publications/winter-heating-assistance-for-children-and-young-people-scotland-amendment-regulations-2021-policy-note/

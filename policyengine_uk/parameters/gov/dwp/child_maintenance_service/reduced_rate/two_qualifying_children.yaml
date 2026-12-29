@@ -1,0 +1,41 @@
+description: With two qualifying children, the reduced rate adds this share of gross weekly income above the flat-rate maximum according to the assessed relevant-other-child count.
+brackets:
+  - threshold:
+      2012-12-10: 0
+    amount:
+      2012-12-10: 0.27
+      2013-11-25: 0.25
+  - threshold:
+      2012-12-10: 1
+    amount:
+      2012-12-10: 0.235
+      2013-11-25: 0.212
+  - threshold:
+      2012-12-10: 2
+    amount:
+      2012-12-10: 0.225
+      2013-11-25: 0.199
+  - threshold:
+      2012-12-10: 3
+    amount:
+      2012-12-10: 0.219
+      2013-11-25: 0.189
+metadata:
+  type: single_amount
+  threshold_unit: person
+  amount_unit: /1
+  unit: /1
+  period: year
+  label: Child Maintenance Service reduced-rate percentages for two qualifying children
+  documentation: First applied on 10 December 2012 to specified new-scheme cases, with later 2013 extensions and savings for existing cases; this date does not establish historical scheme eligibility. The optional model component supports only 2026 snapshots. The percentages fell on 25 November 2013, when the flat rate rose from £5 to £7.
+  reference:
+    - title: Child Support Maintenance Calculation Regulations 2012, regulation 43
+      href: https://www.legislation.gov.uk/uksi/2012/2677/regulation/43
+    - title: Child Support Maintenance Calculation Regulations 2012, regulation 43 as made
+      href: https://www.legislation.gov.uk/uksi/2012/2677/regulation/43/made
+    - title: Child Support and Claims and Payments (Miscellaneous Amendments and Change to the Minimum Amount of Liability) Regulations 2013, regulation 5(2)
+      href: https://www.legislation.gov.uk/uksi/2013/1654/regulation/5/made
+    - title: Child Maintenance and Other Payments Act 2008 (Commencement No. 10 and Transitional Provisions) Order 2012, articles 2 and 3
+      href: https://www.legislation.gov.uk/uksi/2012/3042/article/2/made
+    - title: Child Maintenance and Other Payments Act 2008 (Commencement No. 12 and Savings Provisions) and the Welfare Reform Act 2012 (Commencement No. 15) Order 2013, article 2
+      href: https://www.legislation.gov.uk/uksi/2013/2947/article/2/made

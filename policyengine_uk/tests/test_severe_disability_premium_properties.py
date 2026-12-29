@@ -84,10 +84,12 @@ def test_northern_ireland_commencements_by_model_year():
 
 
 # (inputs, qualifies) for each benefit a person may receive.
+# Attendance Allowance is entered as an amount, because the category pays only
+# people over pension age who have neither PIP nor DLA care.
 BENEFITS = {
     "none": ({}, False),
-    "aa_lower": ({"aa_category": "LOWER"}, True),
-    "aa_higher": ({"aa_category": "HIGHER"}, True),
+    "aa_lower": ({"attendance_allowance": 3_988.40}, True),
+    "aa_higher": ({"attendance_allowance": 5_959.20}, True),
     "dla_lowest": ({"dla_sc_category": "LOWER"}, False),
     "dla_middle": ({"dla_sc_category": "MIDDLE"}, True),
     "dla_highest": ({"dla_sc_category": "HIGHER"}, True),

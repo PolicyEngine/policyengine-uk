@@ -6,4 +6,4 @@ description: Uncapped single bus fares in England outside London in three bands,
   the GBP 3 cap in 2025 and the GBP 2 cap in 2027. See docs/engineering/bus-fares.md and
   scripts/fit_bus_cap_savings.py.
 metadata:
-  label: uncapped single bus fares
+  label: Uncapped single bus fares

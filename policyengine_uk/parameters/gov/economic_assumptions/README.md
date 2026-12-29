@@ -6,6 +6,55 @@ calibrate the input dataset. The source of the default economic series is
 generated from it by
 [`create_economic_assumption_indices.py`](./create_economic_assumption_indices.py).
 
+An index is 1 in its series' first listed year by default, so that year's
+growth is not in it. A series that sets `index_base_year` to the year before
+starts there instead, and its first step is the first listed growth (#2692).
+For series in `INDEX_BASES`, the starting level is worked back from the
+fixed level below. Other series start at 1.
+`obr.per_capita.gdp`, `obr.per_capita.mixed_income`, `obr.house_prices`,
+`obr.mortgage_interest`, `obr.petrol_spending_litre_proxy`,
+`obr.diesel_spending_litre_proxy`, `orr.per_capita.rail_passenger_journeys`,
+`ons.population` and `uk_totals.per_capita_gdp` set it to 2020,
+`obr.private_pension_index` to 2014 and `obr.lagged_average_earnings` to
+2021. Only an input dated before the first growth year reads that step. A
+reform that states growth in or before the base year (2020, say) moves the
+start to the reform's first year. A reform that starts later, in the first
+growth year, doesn't.
+
+Private pension income grows from 2015 by the previous year’s RPI growth,
+capped at 5%. The final rise uses the last available RPI rate one year later.
+
+The two `uk_totals` series combine a column's growth with population growth,
+each as its own index has it: no growth up to the year in which that index
+starts. `uk_totals.consumer_price_index` therefore starts with CPI, in 2009, and
+population joins it from 2021. An input carried forward by the indices then
+keeps step with the household amounts and weights it sums, from any year and
+under any reform of the growth rates. Setting the level of an index itself,
+such as `indices.ons.population`, moves the column or the weights but not the
+combined index. Dataset projection grows a total by the growth rates it grows
+the column and the weights by, so there too the total keeps step from any year.
+It does not read the two `uk_totals` series: to change a total's growth, change
+the growth of its column or of population.
+
+Population growth belongs in a total because household weights grow with it. In
+data with no `household_weight` column each household counts as one in every
+year, so there a total grows with its column alone, in dataset projection and
+in the years after it. A household situation is not the whole UK, so a total
+entered in one grows with population whether or not it gives the household a
+weight. A part of the UK taken from weighted data, with its UK totals, must keep
+its weights: without them its totals would leave out population growth. Give the
+weights in the data: weights set in a simulation do not change the totals of the
+projected years, which are stored when the data are loaded.
+
+Index levels are rounded to five decimals, so the ratio of two later levels
+can differ from the listed growth: from 2022 to 2032, by up to about 3 parts
+in 100,000, and over longer spans by more. An input supplied for one year and
+read in a later one grows by that ratio. A property value that close to a
+price limit can land on the other side of it, and the tax bill then moves by
+the whole step at that limit. Dataset projection multiplies by the growth
+rates themselves. The exception is residential property, which reads the
+`obr.house_prices` index.
+
 The dedicated `capital_gains` growth/index paths copy GDP per capita by
 default. A simulation can instead supply a versioned aggregate gains
 projection, converted to per-record factors using population growth after
@@ -20,11 +69,12 @@ GDP and population assumptions remain supported.
 
 | Series                  | What it measures                                         | OBR/ONS source          |
 |-------------------------|----------------------------------------------------------|-------------------------|
-| `consumer_price_index`  | CPI year-on-year growth                                  | EFO Table 1.7           |
+| `consumer_price_index`  | CPI year-on-year growth                                  | ONS D7BT for 2009 to 2021, then EFO Table 1.7 |
 | `cpih`                  | CPI including owner-occupiers' housing costs             | EFO Table 1.7           |
-| `consumer_price_index_ahc` | CPI excluding rents/maintenance/water (AHC measure)   | ONS ad hoc 3582; forecast derived by `utils/create_ahc_deflator.py` |
-| `rpi`                   | Retail Price Index year-on-year growth                   | EFO Table 1.7           |
+| `consumer_price_index_ahc` | CPI excluding rents/maintenance/water (AHC measure)   | ONS ad hoc 2863 to April 2025, then 3582; forecast derived by `utils/create_ahc_deflator.py` |
+| `rpi`                   | Retail Price Index year-on-year growth                   | ONS CHAW for 2009 to 2021, then EFO Table 1.7 |
 | `average_earnings`      | Average weekly earnings growth                           | EFO Table 1.6           |
+| `national_living_wage`  | National living wage growth, for April of each year      | EFO economy Table 1.13  |
 | `non_labour_income`     | Non-labour household income growth                       | derived from EFO        |
 | `road_fuel_volume`      | Petrol + diesel road-fuel clearances                     | HMRC Hydrocarbon Oils + OBR fuel-duty forecast |
 | `petrol_spending_litre_proxy` | Spending growth that preserves road-fuel litres    | HMRC + OBR              |
@@ -34,6 +84,9 @@ GDP and population assumptions remain supported.
 | `stamp_duty_land_tax.non_residential` | SDLT receipts from non-residential property  | EFO receipts, property transactions taxes by sector: Table 4.7 in October 2026 |
 | `business_rates.great_britain` | Business rates receipts, England, Scotland and Wales (cash) | EFO receipts, current receipts (cash basis): Table 4.8 in October 2026 |
 | `business_rates.northern_ireland` | Northern Ireland business rates receipts      | EFO receipts, other taxes: Table 4.2 in October 2026 |
+| `per_capita.gambling_duty_bases.<duty>` | The base of each of the seven betting and gaming duties (receipts over the model's rate), per person | HMRC Betting and Gaming tables (2024-25, 2025-26), then EFO receipts, betting and gaming duties forecast breakdown: Table 4.10 in October 2026, over `ons.population` |
+| `per_capita.tobacco_clearances.<group>` | Cigarette, hand-rolled tobacco and other tobacco clearances per person | EFO receipts, tobacco clearances: Table 4.11 in October 2026 (3.11 in March 2026), over `ons.population` |
+| `per_capita.alcohol_clearances.<group>` | Beer and cider, wine and spirits clearances per person | EFO receipts, alcohol clearance forecasts: Table 4.12 in October 2026 (3.12 in March 2026), over `ons.population` |
 
 The four receipts series project the corporate SDLT and business rates
 statistics (`gov.hmrc.stamp_duty.statistics`,
@@ -44,13 +97,108 @@ in an earlier EFO), the EFO's forecast years, and after them the
 `average_earnings` path. Years before the outturn year are kept, so each
 index keeps its base year.
 
+The seven `per_capita.gambling_duty_bases` series (`general_betting`,
+`pool_betting`, `remote_gaming`, `machine_games`, `gaming`, `bingo`,
+`lottery`) grow the gambling duty inputs (#2738). They grow a duty's base,
+not its receipts: each year's receipts divided by the rate the model charges
+that fiscal year. The model then applies its own rate changes, such as
+Remote Gaming Duty's rise from 21% to 40% on 1 April 2026, once. The OBR
+publishes only forecasts in Table 4.10, so each series starts from HMRC's
+2024-25 receipts, the model's base year, and its 2025-26 outturn, which the
+importer holds in `RECEIPTS_SERIES_SPECS`. The importer holds a base flat in
+any year whose rate is zero, as for Bingo Duty from 2026-27 on, and after the
+forecast it grows every other base with `average_earnings`. The importer
+writes each series per person, (1 +
+base growth) / (1 + `ons.population` growth) - 1 to six decimals, in every
+year to the last that `ons.population` states. Dataset projection grows
+household weights by `ons.population`, so the weighted inputs grow with the
+base. See
+[gambling duties](../../../../docs/engineering/gambling-duties.md#projection)
+for each duty's rates, the higher-stake share Machine Games Duty's rate
+assumes, and the approximations.
+
+Dataset projection grows the alcohol and tobacco quantity inputs (#2596)
+by the six clearance series under `per_capita`:
+`tobacco_clearances.cigarettes`, `hand_rolling_tobacco` and
+`other_tobacco_products`, and `alcohol_clearances.beer_and_cider`, `wine`
+and `spirits`. From the OBR's clearances of each product group, the
+importer writes
+`(1 + aggregate clearance growth) / (1 + ons.population growth) - 1` to six
+decimals. Dataset projection grows household weights by `ons.population`,
+so the weighted quantities grow with the clearances. The importer links each
+series' outturn year to the previous EFO's outturn, as it does for the four
+receipts series, holds the clearances flat after the OBR's forecast, and
+reads `ons.population` from the `yoy_growth.yaml` it rewrites. See
+[household excise duties](../../../../docs/engineering/excise-duties.md#projecting-alcohol-and-tobacco-quantities)
+for the mapping of inputs to groups, the arithmetic and the sources.
+
+`national_living_wage` projects the minimum wage rates
+(`gov.hmrc.minimum_wage`) after the last rate set. The government sets each
+rate following the Low Pay Commission's recommendations, and the OBR
+publishes the rates the government has set, with its estimates of later
+ones, in the national living wage table of the detailed economy tables
+(Table 1.13 in October 2026). The series holds the growth into each of those
+rates, then `average_earnings`' long-run growth, year for year. HM Treasury
+costed Budget 2026's Carer's Allowance taper on the OBR's estimates.
+
+`utils/import_obr_forecasts.py` writes the series with the other economy
+series. It finds the table by its title and reads the level under each year
+across the table's one row of years. The importer divides each year's level
+by the previous year's level, subtracts one, and rounds to six decimals. The
+OBR identifies in its note the last year the government has set, and the
+importer labels the growth into those years and into the OBR's estimates with
+separate comments.
+
+The model projects the national living wage from the last rate in the last
+bracket of `gov/hmrc/minimum_wage/non_apprentice.yaml`. It carries that rate
+through the index it builds from this series and rounds each projected rate
+to the nearest penny. The importer reads that rate through policyengine-core's
+loader and Parameter, then projects each later table year with the model's
+rounding. Where a year's ratio would leave the model a penny off the
+OBR's level, the importer writes the six-decimal growth that keeps the OBR's
+penny. Where the OBR publishes no level for the year of that rate or earlier,
+the importer keeps the series' earlier growth into the table's first year and
+checks the model's penny there against the OBR's. The importer
+then runs the model's own generation steps on the file it would write. It
+checks that the model's index reaches the table's last year, stays above zero
+and finite in every year the model builds it, and matches the index the
+importer compounded.
+
+The importer stops before writing any file when:
+
+- the unit differs from £ per hour, or the table lacks one row of years or
+  one row labelled "National Living Wage (NLW)";
+- the years skip or repeat, a year lacks a positive level, or a figure has no
+  year above it;
+- the OBR's note names no single calendar year the government has set, or its
+  statements name different years;
+- the OBR's level in the year of the file's last rate differs from that rate
+  at the penny;
+- the OBR publishes no level for the year of that rate or earlier, and the
+  model carries the rate to another penny in the table's first year;
+- the model's index, built from the series the importer would write, reaches
+  zero or infinity in a year the model builds it; or
+- no six-decimal growth keeps an estimate's penny.
+
+`test_minimum_wage_projection.py` holds the October 2026 table, checks it
+against the importer's fixture, and fails if the series stops reproducing the
+table to the penny, or if its long-run years stop matching `average_earnings`.
+
 ## Time horizons
 
 Three horizons are stitched together for each OBR and ONS series (not
 `finance_ni.domestic_rates`, which has its own method, below):
 
 1. **Outturn** (history through 2025): ONS published data, copied from OBR
-   detailed forecast tables.
+   detailed forecast tables. For 2009 to 2021, `consumer_price_index` and
+   `rpi` come from ONS's monthly indices (D7BT and CHAW) instead: growth in
+   the average of the twelve months from January to December, to four
+   decimals. The CPI, RPI and UK spending indices use fixed levels in 2021,
+   and the two that read the year before's growth, `lagged_cpi` and
+   `private_pension_index`, use fixed levels in 2022 (`INDEX_BASES`). Correcting the
+   growth of earlier years therefore moves only earlier levels.
+   `private_pension_index` growth starts in 2015, the first year the model
+   covers. Each year's is the year before's RPI growth, up to 5%.
 2. **EFO forecast** (2026-2031): latest OBR Economic and Fiscal Outlook
    supplementary tables. The version currently checked in is **October
    2026**; refresh after each new EFO.
@@ -107,65 +255,73 @@ benefit-unit capital without overwriting programme-specific countable capital.
 Changing that formula to carry every direct input would alter situation
 semantics.
 
-Source coverage and processed parameter dates are distinct: fiscal-year
-conversion materialises annual values through 2040, while cumulative economic
-indices compound only through 2039. A later parameter lookup retains the final
-scalar; for a raw growth series that repeats the growth rate, but for a
-cumulative index it freezes the level. Extending the dataset to the raw
-series' final year would therefore be both costly and inconsistent with Core
-uprating after the cumulative-index horizon.
+Source coverage and processed parameter dates are distinct. Cumulative
+economic indices compound to the last year any growth series covers, which is
+one year past `yoy_growth.yaml` because the lagged series run a year past
+their source. A series that ends sooner holds its final growth rate to that
+year: that is an extrapolation, and it matters more the further a series
+falls short of the horizon. Past the horizon a parameter lookup retains the
+final scalar; for a raw growth series that repeats the growth rate, but for a
+cumulative index it freezes the level.
 
 From 2031 onward, dataset projection also grows stored columns whose variables
-have a class-level `uprating` index but are absent from `uprating_indices.yaml`.
-It multiplies the previous year's value by the target-year index divided by
-the previous-year index, preserving the growth Core applied after the former
-2030 dataset horizon. `_unmapped_uprating_indices` discovers these variables
-from the variable registry rather than maintaining another projection list.
-The current registry has twelve eligible variables; the legacy enhanced FRS
-2024-25 stores four of them: salary-sacrifice pension contributions, water and
-sewerage charges, housing service charges and rail usage. Their historical
-projection through 2030 retains its previous handling; correcting those
-earlier mapping omissions is a separate change.
+have a class-level `uprating` index but which nothing else in it grows: they are
+absent from `uprating_indices.yaml`, have no projector by country
+(`COUNTRY_UPRATED_INPUTS`) and are not the energy inputs below. It multiplies
+the previous year's value by the target-year index divided by the previous-year
+index, preserving the growth Core applied after the former 2030 dataset horizon.
+`_unmapped_uprating_indices` discovers these variables from the variable
+registry rather than maintaining another projection list.
+The registry holds one such variable, `employee_pension_contributions_reported`:
+it stays flat through 2030 and then grows with `indices.obr.average_earnings`.
+Salary-sacrifice pension contributions, housing service charges and rail usage
+are listed in `uprating_indices.yaml`, and water and sewerage charges grow by
+country (held flat in Northern Ireland), so this step leaves those four alone.
 
 `domestic_energy_consumption`, `electricity_consumption` and `gas_consumption`
-use a separate declaration-aware projector. Unlabelled datasets retain their
-stored amounts through the projection horizon, preserving legacy inputs that
-already use FY2026-27 prices. A dataset's explicit `energy_price_basis` opts
-into the variables' existing cumulative annual OBR-CPI index as an interim
-price proxy from its declared price year. The declaration covers only these
-three inputs, independently of any other generic uprating exclusions. They
-remain outside both the unconditional growth mapping and fallback, so no
-second index grows them after 2030.
+use a separate declaration-aware projector, `uprate_energy`. Unlabelled
+datasets retain their stored amounts through the projection horizon,
+preserving legacy inputs that already use FY2026-27 prices. A dataset's
+explicit `energy_price_basis` opts into the household energy price indices
+(see [Household energy prices](#household-energy-prices)): electricity
+spending moves with `energy_prices.*.electricity`, gas spending with
+`energy_prices.*.gas` and combined spending with
+`energy_prices.*.electricity_gas_and_solid_fuels`. The declaration covers
+only these three inputs, independently of any other generic uprating
+exclusions. They remain outside both the unconditional growth mapping and
+fallback, so no second index grows them after 2030.
 
-The declaration retains `calendar_year` or `fiscal_year` and its integer year.
-The model uses the January 1 index level for the declared starting year for
-both calendar and fiscal price periods. This shared start-year convention is
-an approximation, rather than precise fiscal/calendar price alignment. The
-projector applies `I[target year] / I[declared price year]` to the supplied
-observation. A requested declared projection raises an error if either
-January 1 precedes the selected index's earliest non-null value, including a
-midyear start, or if the index has no usable history. Unlabelled inputs and
-declarations with no stored energy inputs do not require index history. Each
-projected child records its effective fiscal-year basis, while the source
-observation keeps its original declaration.
-
-Generic CPI does not establish constant-consumption energy-price outturns or
-an energy-specific forecast. Open [issue #2526](https://github.com/PolicyEngine/policyengine-uk/issues/2526)
-tracks energy-specific index alignment and a sourced future assumption.
+The declaration retains `calendar_year` or `fiscal_year` and its integer year,
+and the projector reads the index of that kind: a `calendar_year` 2024 basis
+reads the January to December 2024 level, a `fiscal_year` 2024 basis the
+April 2024 to March 2025 level. The target is always the fiscal year index,
+because model year Y is fiscal year Y–(Y+1). Both annual indices are dated
+1 January of their first year. The projector applies `I[target year] /
+I[declared price year]` to the supplied observation, so each projected year
+is the observation times one ratio, not a chain of yearly ratios. A requested
+declared projection raises an error if either 1 January precedes the selected
+index's first stated value, or if the index has no values. Unlabelled inputs
+and declarations with no stored energy inputs do not require index history.
+Each projected child records its effective fiscal-year basis, while the
+source observation keeps its original declaration. The variables' own
+`uprating` names the same fiscal year indices, so Core's uprating of a
+directly supplied amount after its last period agrees with the dataset
+projection.
 
 See [dataset sources](../../../../docs/engineering/skills/dataset-sources.md)
 for the declaration and migration contract. Existing metadata-free private
 Microcosm files stay flat until a producer or caller supplies a verified
 declaration; this consumer change does not label released artifacts.
 
-The additional indices have their own source limits:
+Past `PROJECTION_END_YEAR`, Core carries the four inputs in this table with the
+index that each variable declares. These indices have their own source limits:
 
 | Stored input | Variable index | Source coverage and terminal behavior |
 |---|---|---|
-| Salary-sacrifice pension contributions | `indices.obr.average_earnings` | Earnings growth has source values through 2073; its cumulative index compounds through 2039. |
-| Water and sewerage charges | `indices.ofwat.water_bills` | Raw growth ends in 2029 at 5.0%; that rate carries into later years when the cumulative index is generated, through 2039. |
-| Housing service charges | `indices.obr.lagged_average_earnings` | Lagged growth is generated through 2074 from the preceding year's earnings; its cumulative index compounds through 2039. |
-| Rail usage | `gov.dft.rail.ridership_index` | The source cumulative index ends in 2029 at 1.044. Its terminal level stays flat, so the projection ratio is one in 2031 and 2032. |
+| Salary-sacrifice pension contributions | `indices.obr.average_earnings` | Earnings growth has source values through 2073; its cumulative index compounds through 2074. |
+| Water and sewerage charges | `indices.ofwat.water_bills` | Raw growth ends in 2029 at 5.0%; that rate carries into later years when the cumulative index is generated, through 2074. |
+| Housing service charges | `indices.obr.lagged_average_earnings` | Lagged growth is generated through 2074 from the preceding year's earnings; its cumulative index compounds through 2074. |
+| Rail usage | `indices.orr.per_capita.rail_passenger_journeys` | Growth in journeys per person. Total journeys are held flat from 2026-27, so a household's usage falls as the population grows: 100 in 2030 is 99.76 in 2031. |
 
 The `indices.*` paths in this table are relative to
 `gov.economic_assumptions`. Source dates remain distinct from the later dates
@@ -298,6 +454,130 @@ and Class 4 profits limits aligned with them, and raises the secondary
 threshold by the same rises, up to the last year of
 `indices.september_cpi_uprating`.
 
+## Household energy prices
+
+`energy_prices` holds the price indices that project household electricity
+and gas spending (see [Dataset projection horizon](#dataset-projection-horizon)).
+They price each fuel with VAT at the rate the energy inputs assume,
+`gov.simulation.vat.energy_input_price_basis_rate` (5%). `domestic_energy_vat`
+divides the inputs by one plus that rate and applies the rate in force, so an
+index that included a VAT change would count it twice: once in spending and
+again in the tax. Holding VAT at the basis rate takes out every change in VAT
+on domestic electricity that the published prices include, the zero rate
+from 1 October 2026 and its Budget 2026 extension among them, and a reform to
+`gov.hmrc.vat` never moves the indices.
+
+The other Budget 2026 measures that bear on energy bills stay in. The EFO
+gives an inflation effect for the fuel duty changes and the VAT cut
+(paragraph 3.10), and none for abolishing the carbon price support or funding
+lower contracts for difference levies. It says those measures "are intended
+to offset the increase in electricity bills" that the British Industrial
+Competitiveness Scheme brings consumers outside energy-intensive industry
+(paragraph 3.19).
+
+### Inputs
+
+| Parameter | Contents | Source |
+|---|---|---|
+| `ons` | Monthly CPI indices, 2015 = 100, from January 2015: electricity (D7DT), gas (D7DU) and electricity, gas and solid fuels (DK9U, classes 04.5.1, 04.5.2 and 04.5.4); their annual CPI weights (CJXA, CJXB, A9F4); and, as node metadata, `last_full_quarter`, the last quarter ONS publishes all three months of in every series | ONS MM23 |
+| `obr.utilities` | CPI utilities (electricity and gas) inflation, year on year, by quarter, from the first quarter ONS has not published in full | EFO economy tables, CPI category inflation (Table 1.19 in October 2026) |
+| `consumption_shares` | Each calendar quarter's share of a year's domestic electricity and of domestic gas consumption, the mean over the complete years from 2015 | DESNZ Energy Trends ET 5.2 and ET 4.1 |
+| `embedded_electricity_vat` | The VAT rate on domestic electricity that the published prices and forecast include, in Great Britain and in Northern Ireland, and Northern Ireland's share of UK domestic electricity consumption (2.69% in 2024), which weights them | SI 2026/987, Budget 2026 and its policy costings, EFO paragraph 3.10, DESNZ subnational consumption statistics |
+| `held_flat` | Whether the annual indices hold the previous year's level | `no_economic_assumptions` sets it |
+| `fuel_growth.electricity`, `fuel_growth.gas` | A fuel's own year-on-year growth, by quarter, on the published basis, in place of `obr.utilities`; no quarter has a value in current law | A reform sets it, for example from an announced price cap |
+
+`policyengine_uk/utils/import_energy_prices.py` writes the first three;
+maintainers edit `embedded_electricity_vat` and `held_flat` by hand, and
+`fuel_growth` is empty unless a reform sets it. `embedded_electricity_vat` describes the
+source data, not policy: it follows the VAT the ONS prices include and the
+OBR assumed, which a reform to `gov.hmrc.vat` does not change.
+
+### Method
+
+`create_energy_price_indices.py`, a generation step that runs whenever
+policyengine-uk processes the parameters, builds three series for each of
+`electricity`, `gas` and `electricity_gas_and_solid_fuels`:
+
+- `quarterly`, 2015Q1 to 2042Q1. To `last_full_quarter` (2026Q3 in the
+  October 2026 inputs), the mean of the monthly
+  index, each month over the VAT factor its price includes,
+  `1 + s × ((1 + r) / (1 + b) − 1)`. Here `r` is the UK rate on domestic
+  electricity in the published price on the 15th of the month (the mean of
+  the Great Britain and Northern Ireland rates, weighting each by its
+  consumption), `b` the basis
+  rate and `s` electricity's share of the series' CPI weight: 1 for
+  electricity, 0 for gas and CJXA / A9F4 for the combined series. After that,
+  the level a year earlier times one plus the OBR's utilities inflation net
+  of the change in electricity VAT, `(1 + g) × u(q − 4) / u(q) − 1`, where
+  `u` is the same factor for electricity's share of utilities,
+  CJXA / (CJXA + CJXB), as the mean over the quarter's months. After the OBR's
+  last quarter (2032Q1), its last rate holds. In a quarter where
+  `fuel_growth.electricity` or `fuel_growth.gas` has a value, that fuel grows
+  at it instead: electricity net of its own VAT change,
+  `(1 + g) × e(q − 4) / e(q) − 1` with `e` the electricity VAT factor as the
+  mean over the quarter's months, and gas as stated. The combined series then
+  grows at the two fuels' published-basis rates (each the OBR's where not
+  stated), weighted by CJXA / (CJXA + CJXB), net of the utilities VAT change.
+- `calendar_year`, January to December, and `fiscal_year`, April to March,
+  2015 to 2041, each at 1 January of its first year. Each averages the
+  year's four quarterly levels, weighting each by its share of the year's
+  consumption; the combined series weights the electricity and gas shares by
+  their CPI weights.
+
+Where `held_flat` is true for a year, both annual series take the previous
+year's level. `no_economic_assumptions` sets it from its first input year as
+it zeroes the growth series, and since it is a raw input, every later rebuild
+of the indices keeps it.
+
+The generator reads every input at the month or quarter it applies to, not
+at its stated dates, so a reform can state one value for a year or a span of
+quarters: `{"gov.economic_assumptions.energy_prices.obr.utilities": {"2027":
+0.1}}` sets utilities inflation to 10% in each quarter of 2027 (through
+Core's `Reform.from_dict` a bare year applies from that year onward).
+`Parameter.update` with a start and no end removes the stated values after
+the start, and its value then sets every month or quarter after it. The
+generator reads the ONS prices only to the end of `last_full_quarter` and
+`obr.utilities` only after it, and a reform cannot move that boundary. A month or quarter with no value,
+such as one a reform sets to `None`, stops generation. A forecast quarter
+grows from the level a year earlier, so a reform to the ONS prices also moves
+the forecast levels, though not their growth.
+
+### Northern Ireland
+
+Northern Ireland households' energy spending moves with the same UK indices as
+everyone else's. This is a choice, not a finding that Northern Ireland's
+tariffs track the UK index:
+
+- The indices are UK series, not Great Britain ones. The CPI covers
+  [the economic territory of the UK, Northern Ireland included](https://www.ons.gov.uk/economy/inflationandpriceindices/methodologies/scopeandcoverageofconsumerpricesindices),
+  and the OBR's utilities path forecasts a component of it.
+- ONS does not yet produce a Northern Ireland CPI regularly. In October 2025 it
+  called its experimental estimates
+  ["not yet considered robust enough for regular experimental production"](https://www.ons.gov.uk/economy/inflationandpriceindices/articles/developinganorthernirelandconsumerpricesindex/october2025).
+- Ofgem's price cap is not used in its place: it sets maximum prices for
+  customers in Great Britain, and Northern Ireland has
+  [its own price regulation](https://www.uregni.gov.uk/price-regulation) under
+  the Utility Regulator.
+
+Northern Ireland's tariffs can therefore move at other times and by other
+amounts than the index, which mostly reflects prices in Great Britain. A
+reform cannot give Northern Ireland a path of its own: `fuel_growth` and
+`obr.utilities` apply to every household.
+
+### Limits
+
+- The OBR forecasts utilities only, so after the ONS outturn electricity and
+  gas grow at the same rate unless a reform sets `fuel_growth`: each index is
+  its fuel's own price to there and a utilities proxy after it. The combined series includes solid fuels in its
+  outturn and not in its forecast.
+- The indices are prices, so a projection holds each household's consumption
+  fixed.
+- The seasonal shares are fixed averages, not each year's, and Northern
+  Ireland's share of consumption stays at 2024's. The share matters only
+  while the two VAT rates differ, October 2026 to March 2027.
+- The OBR's rates are year on year, so each forecast quarter rests on the
+  level four quarters before it.
+
 ## Refreshing after a new EFO
 
 1. Replace the forecast block in each series with values from the new EFO
@@ -338,8 +618,10 @@ threshold by the same rises, up to the last year of
    renumbering does not matter, and reads only that table's rows. It takes
    each workbook's release from its contents sheet, or else its file name or
    URL, and refuses receipts tables from another EFO or of unknown release.
-   Every selected table in both releases must declare `£ billion` in its
-   header (`£bn` and `£ bn` are also accepted, ignoring case and whitespace).
+   The importer requires `£ billion` in the header of every selected
+   receipts table in both releases, and also accepts `£bn` and `£ bn`,
+   ignoring case and whitespace. The OBR states each clearance line's unit
+   in a label or a note (below).
    Other units, including `£m`, and missing or ambiguous declarations stop
    the import before any file is written, so different cash magnitudes
    cannot be combined across releases.
@@ -347,8 +629,84 @@ threshold by the same rises, up to the last year of
    `policyengine_uk/tests/test_corporate_receipts_statistics.py`
    (`OBR_RECEIPTS_BN`), which pin the series to the OBR's tables. Pass
    `--skip-receipts-growth` only to leave them on the previous EFO.
-7. If the new EFO runs past `PROJECTION_END_YEAR`, move it on (see
+   The same run refreshes the `per_capita.gambling_duty_bases` series from
+   the new EFO's betting and gaming duties forecast breakdown and the
+   `ons.population` growth in `yoy_growth.yaml`, so rerun it after any change
+   to that population series. They read no previous EFO: the year before the
+   table's first comes from HMRC's receipts in each spec. When the table starts a year later (2027-28 in October 2027), add
+   HMRC's outturn for the year before from its latest Betting and Gaming
+   tables; the importer stops and names the year until you do. Check the
+   EFO's policy tables for any new measure in the betting and gaming lines.
+   Then update the published levels in
+   `policyengine_uk/tests/test_gambling_duty_base_projection.py`.
+   The same run also refreshes the six alcohol and tobacco clearance series
+   under `per_capita` from the new EFO's tobacco clearances and alcohol
+   clearance forecasts, and the previous EFO's for the outturn year's base.
+   From each table's title through its configured end, the importer compares
+   text cells with `CLEARANCE_TABLE_TEXTS`, in both EFOs. The end falls on
+   the row above a title `CLEARANCE_TABLE_ENDS` lists, or on the sheet's
+   last row. It skips the title cell, numbers and fiscal years. It also
+   needs the cell that states each line's unit: million sticks in the
+   cigarette label, thousand kilograms in the non-cigarette total's label
+   and thousand hectolitres of alcohol in Table 4.12's note. It stops before
+   writing on any other text and names the table and the cell. Read that
+   text, convert the table's figures to these units if it states another,
+   and add the text to the list. A table of listed texts can still put a
+   unit over the wrong lines, so the importer also stops on any text beside
+   the years in the fiscal-year row over a line. It stops when hand-rolled
+   or other tobacco does not sit under an "of which:" row directly below the
+   non-cigarette total's row, which holds its label and figures, with only
+   the total's other parts between, and on any cell beside a line's label
+   and values. When a sheet repeats a
+   clearance table's heading, the importer stops and names the rows. It
+   checks no cell above a table's title or below its end, so read any note
+   there yourself. The list holds each EFO's footnotes as the OBR wrote
+   them, and the importer does not compare the products one EFO's line
+   covers with another's. Check that each alcohol line covers the same
+   products in both EFOs: in March 2026 the OBR added "Includes other
+   fermented products" to the wine line. The importer writes
+   `(1 + aggregate clearance growth) / (1 + ons.population growth) - 1`,
+   using the population in `yoy_growth.yaml`, so rerun it whenever that
+   series changes. Until then the six clearance series and the seven
+   gambling bases keep the values the importer wrote for the old population,
+   and the byte-for-byte test fails. Then update the published levels in
+   `policyengine_uk/tests/test_excise_quantity_projection.py` (`CLEARANCES`)
+   and `policyengine_uk/tests/test_import_obr_forecasts.py`
+   (`OCTOBER_2026_CLEARANCES` and `MARCH_2026_CLEARANCES`, renamed for the
+   new EFOs), the values those tests check by hand, the index table in
+   `docs/engineering/excise-duties.md`, and the real-table fixtures in
+   `policyengine_uk/tests/fixtures/obr_receipts/` (see its README).
+7. The importer refreshes `national_living_wage` in the same run, from the
+   new economy tables' national living wage table (Table 1.13 in October
+   2026), with `average_earnings` after it. Then replace the cut-down table in
+   `policyengine_uk/tests/fixtures/obr_economy/` (see its README) and the
+   levels in `OBR_NATIONAL_LIVING_WAGE` in
+   `policyengine_uk/tests/test_minimum_wage_projection.py`. Pass
+   `--skip-national-living-wage` only to leave the series on the previous
+   EFO.
+8. If the new EFO runs past `PROJECTION_END_YEAR`, move it on (see
    [Dataset projection horizon](#dataset-projection-horizon)).
+9. Refresh the household energy price inputs (see
+   [Household energy prices](#household-energy-prices)) from the new EFO's
+   economy tables, the MM23 release of the same month and the latest Energy
+   Trends tables. The importer records the last quarter ONS publishes in
+   full as `last_full_quarter`, takes the OBR forecast from the quarter after
+   it, and stops before writing anything if an MM23 series has a gap or a
+   year without its CPI weight, if the series come from different releases or
+   if Table 1.19 has no quarter after the ONS outturn. Then check
+   `embedded_electricity_vat.yaml` against the VAT on domestic electricity
+   the EFO assumes. Replace the cut-down sources in
+   `policyengine_uk/tests/fixtures/energy_prices/` and their SHA-256s, and
+   update the outturn quarter and the hand-computed 2027Q1 and 2028Q3 checks
+   in `policyengine_uk/tests/test_energy_price_indices.py`.
+
+   ```bash
+   uv run python -m policyengine_uk.utils.import_energy_prices \
+     --mm23 mm23.csv \
+     --obr-economy efo-october-2026-detailed-forecast-tables-economy.xlsx \
+     --electricity-trends ET_5.2_SEP_26.xlsx \
+     --gas-trends ET_4.1_SEP_26.xlsx
+   ```
 
 For example, for March 2026:
 
@@ -381,23 +739,18 @@ Bank Rate (`gov.boe.base_rate`, economy Table 1.9) and households' financial
 assets (`household.wealth.financial_assets`, Table 1.11) also take October
 2026 values.
 
-The national living wage forecast (economy Table 1.13) is not read here. Until
-PolicyEngine/policyengine-uk#2700 adds it as `obr.national_living_wage`, the
-minimum wage rates, and the rules built on them, stay at their April 2026
-levels; #2721 tracks teaching the importer to read the table. Whichever of
-#2700 and the October 2026 update merges second copies the 2032+ earnings path
-into that series.
-
 The EFO refresh does not touch `finance_ni.domestic_rates`; OBR does not
 publish a Northern Ireland domestic rates bill series (see below).
 
 For `obr.council_tax`, take each country's growth in receipts from
-Expenditure Table 4.1, not its "council tax level" row: dataset projection
-divides the receipts growth by the growth in household weights itself
-(#2067). When a forecast year becomes an outturn, replace it with the growth
-in the published liability the comments in `yoy_growth.yaml` name, and add the
-figures to `PUBLISHED_OUTTURNS` in
-`policyengine_uk/tests/test_council_tax_uprating.py`.
+the OBR's expenditure tables. Dataset projection divides the receipts growth
+factor by the household weight growth factor (#2067). When a forecast year
+becomes an outturn, use growth in the published liability and test the source
+figures in `policyengine_uk/tests/test_council_tax_uprating.py`. In Scotland
+in 2025-26 and 2026-27, bills follow the published average Band D charge.
+The inputs combine Band D bill growth with household weight growth so that
+the projection's weight adjustment recovers the bill growth. The source
+comments in `yoy_growth.yaml` identify the inputs.
 
 ## Northern Ireland domestic rates
 

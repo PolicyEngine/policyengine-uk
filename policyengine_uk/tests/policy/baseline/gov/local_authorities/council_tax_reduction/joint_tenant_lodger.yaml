@@ -1,0 +1,103 @@
+# SSI 2012/319 regs 3(2)(e), 48. A commercial liability to the head
+# excludes the son only from the head's claim. The son normally resides
+# with his parent alone. At £300 a week the full deduction is £10.95 × 52.
+- name: Scottish pensioner shares a tenancy with the person her son pays for lodging
+  period: 2026
+  absolute_error_margin: 0.01
+  input: &home
+    people: &people
+      head:
+        age: 70
+        is_household_head: true
+      parent:
+        age: 70
+      son: &son
+        age: 30
+        rent_paid_as_lodger: 5_200
+        householder_relationship: NOT_CLOSE_RELATIVE
+        householder_rent_agreement_type: COMMERCIAL
+        employment_income: 15_600
+        weekly_hours: 20
+    benunits: &families
+      head_family:
+        members: [head]
+        would_claim_council_tax_reduction: true
+      parent_family:
+        members: [parent]
+        liable_for_share_of_household_rent: true
+        would_claim_council_tax_reduction: true
+      son_family: &son_family
+        members: [son]
+        non_dependant_normally_resides_with: OTHER_JOINT_OCCUPIERS
+        would_claim_uc: false
+    households:
+      home:
+        members: [head, parent, son]
+        region: SCOTLAND
+        rent: 10_400
+        tenure_type: RENT_FROM_COUNCIL
+        council_tax: 2_000
+  output: &parent_deduction
+    council_tax_reduction_non_dep_deductions: [0, 569.40, 0]
+    simulated_council_tax_reduction_benunit: [1_000, 430.60, 0]
+    council_tax_reduction: 1_430.60
+
+- name: A commercial lodger who lives with both tenants still pays only the head
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    <<: *home
+    benunits:
+      <<: *families
+      son_family:
+        <<: *son_family
+        non_dependant_normally_resides_with: EVERY_JOINT_OCCUPIER
+  output: *parent_deduction
+
+- name: The parent has no deduction if the lodger normally resides only with the head
+  period: 2026
+  input:
+    <<: *home
+    benunits:
+      <<: *families
+      son_family:
+        <<: *son_family
+        non_dependant_normally_resides_with: HOUSEHOLD_HEAD_FAMILY
+  output: &no_deduction
+    council_tax_reduction_non_dep_deductions: [0, 0, 0]
+    council_tax_reduction: 2_000
+
+- name: Unknown facts keep the existing commercial exclusion for both tenants
+  period: 2026
+  input:
+    <<: *home
+    people:
+      <<: *people
+      son:
+        <<: *son
+        householder_relationship: UNKNOWN
+        householder_rent_agreement_type: UNKNOWN
+  output: *no_deduction
+
+- name: Scottish pensioner and son who pays the other tenant share a benefit unit
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    <<: *home
+    benunits:
+      head_family:
+        members: [head]
+        would_claim_council_tax_reduction: true
+      parent_family:
+        members: [parent, son]
+        liable_for_share_of_household_rent: true
+        would_claim_council_tax_reduction: true
+        would_claim_uc: false
+  output:
+    # SSI 2012/319 reg 3(2)(e). The parent receives no rent from the son.
+    # The parent's £1,000 share falls by £10.95 × 52, just as above.
+    is_council_tax_reduction_applicant_or_partner: [true, true, false]
+    is_benefit_unit_non_dependant_for_council_tax_reduction: [false, false, true]
+    council_tax_reduction_non_dep_deductions: [0, 569.40]
+    simulated_council_tax_reduction_benunit: [1_000, 430.60]
+    council_tax_reduction: 1_430.60

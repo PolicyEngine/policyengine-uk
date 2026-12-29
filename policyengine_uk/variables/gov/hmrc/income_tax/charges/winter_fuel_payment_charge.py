@@ -1,4 +1,5 @@
 from policyengine_uk.model_api import *
+from policyengine_uk.utils.income_tax import add_with_statutory_marriage_allowance
 
 # The payments s.681I(6)(a) defines as a "winter fuel payment": the Winter
 # Fuel Payment in England and Wales (SI 2025/969) and Northern Ireland (NISR
@@ -44,5 +45,8 @@ class winter_fuel_payment_charge(Variable):
         # trading and property allowances, and before trade loss relief.
         total_income = person("total_income", period)
         over_threshold = total_income > p.income_threshold
-        on_relevant_benefit = add(person, period, p.relevant_benefits) > 0
+        relevant_benefits = add_with_statutory_marriage_allowance(
+            person, period, p.relevant_benefits, "winter_fuel_payment.relevant_benefits"
+        )
+        on_relevant_benefit = relevant_benefits > 0
         return p.in_effect * payment * over_threshold * ~on_relevant_benefit

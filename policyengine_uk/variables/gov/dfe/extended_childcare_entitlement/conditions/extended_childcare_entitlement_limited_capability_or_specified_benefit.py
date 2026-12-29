@@ -17,7 +17,11 @@ class extended_childcare_entitlement_limited_capability_or_specified_benefit(Var
         "Universal Credit carer element counts for the carer only. "
         "Income-related ESA is read as the claimant's and partner's award "
         "(claimant_or_partner_esa_income): another member of the benefit unit "
-        "with an award of their own claims in their own right."
+        "with an award of their own claims in their own right. Capability "
+        "criteria use the global Universal Credit LCW and LCWRA flags, "
+        "including their disability-benefit-receipt defaults when status is "
+        "not supplied. Those defaults approximate assessed or statutory "
+        "treated-as status; disability-benefit receipt does not establish it."
     )
     definition_period = YEAR
     reference = (

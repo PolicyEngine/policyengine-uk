@@ -14,6 +14,7 @@ class salary_sacrifice_pension_ni_excess(Variable):
     definition_period = YEAR
     value_type = float
     unit = GBP
+    current_law_read = True
     reference = "https://www.legislation.gov.uk/ukpga/2026/15/section/1/enacted"
 
     def formula(person, period, parameters):

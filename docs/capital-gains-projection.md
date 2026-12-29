@@ -74,7 +74,7 @@ The cumulative index uses these factors without intermediate rounding.
 With no explicit projection, both paths copy the existing GDP-per-capita
 series exactly, including its index rounding.
 
-The common factor scales total gains, BADR, residential-property and
+The common factor scales total gains, BADR, Investors' Relief, residential-property and
 carried-interest amounts together, preserving component shares and signs.
 It does not change which records realise gains, impute missing support or
 classify BADR as an asset type. It also does not create losses or implement

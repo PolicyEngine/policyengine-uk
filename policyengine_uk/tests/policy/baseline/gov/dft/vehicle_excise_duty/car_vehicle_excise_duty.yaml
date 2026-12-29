@@ -88,7 +88,8 @@
     - DIESEL_NON_RDE2
   output:
     car_vehicle_excise_duty:
-    - 10
+    # Table 2's first row is "equal to or exceeding" 0 g/km.
+    - 135
     - 135
     - 560
     - 5690

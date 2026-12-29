@@ -158,11 +158,12 @@
     is_uc_assessed_claimant: [true, true, false, false]
     uc_childcare_work_condition: true
 
-- name: A dependant's contributory benefit is not part of the benefit cap total
-  # The cap is £22,020 (reg. 80A(2)(d)(ii)). The parent's award before the
-  # cap is set to £30,000 and Child Benefit to nil, so the excess is 7,980.
-  # The young person's £5,000 is theirs, not the claimant's (WRA 2012 s.
-  # 96(1); reg. 80(1)): before this was fixed the excess was 12,980.
+- name: A young nonclaimant's contributory benefit is not part of the benefit cap total
+  # Reg. 5(5) excludes the JSA recipient from qualifying-young-person status.
+  # The separate child preserves the £22,020 family cap (reg. 80A(2)(d)(ii)).
+  # The parent's award before the cap is £30,000 and Child Benefit is nil,
+  # so the excess remains 7,980. The young nonclaimant's £5,000 is theirs,
+  # not the claimant's (WRA 2012 s. 96(1); reg. 80(1)).
   period: 2026
   absolute_error_margin: 0
   input:
@@ -174,14 +175,16 @@
         age: 17
         current_education: UPPER_SECONDARY
         jsa_contrib: 5_000
+      child:
+        age: 5
     benunits:
       benunit:
-        members: [parent, young_person]
+        members: [parent, young_person, child]
         universal_credit_pre_benefit_cap: 30_000
         child_benefit: 0
     households:
       household:
-        members: [parent, young_person]
+        members: [parent, young_person, child]
         region: NORTH_EAST
   output:
     uc_benefit_cap: 22_020
@@ -215,3 +218,38 @@
     benefit_cap_welfare_benefits: 30_000 + 2_000
     uc_benefit_cap_reduction: 30_000 + 2_000 - 22_020
     benefit_cap_reduction: 30_000 + 2_000 - 22_020
+
+- name: Case 9, a young JSA recipient without another child leaves the parent on the single-adult cap.
+  # Reg. 5(5) excludes the young recipient, so there is no child or QYP.
+  # Reg. 80A(2)(c) gives the single claimant £14,753 outside Greater London.
+  # The nonclaimant's receipt remains outside the cap total: 30,000 - 14,753
+  # gives a reduction of 15,247, without counting the young person's 5,000.
+  # https://www.legislation.gov.uk/uksi/2013/376/regulation/5
+  # https://www.legislation.gov.uk/uksi/2013/376/regulation/80A
+  period: 2026
+  input:
+    people:
+      parent:
+        age: 40
+        is_parent: true
+      young_person:
+        age: 17
+        current_education: UPPER_SECONDARY
+        jsa_contrib: 5_000
+    benunits:
+      benunit:
+        members: [parent, young_person]
+        universal_credit_pre_benefit_cap: 30_000
+        child_benefit: 0
+    households:
+      household:
+        members: [parent, young_person]
+        region: NORTH_EAST
+  output:
+    is_uc_assessed_claimant: [true, false]
+    is_qualifying_young_person_for_universal_credit: [false, false]
+    is_responsible_for_child_or_qualifying_young_person_for_universal_credit: false
+    uc_benefit_cap: 14_753
+    benefit_cap_welfare_benefits: 30_000
+    uc_benefit_cap_reduction: 30_000 - 14_753
+    benefit_cap_reduction: 30_000 - 14_753

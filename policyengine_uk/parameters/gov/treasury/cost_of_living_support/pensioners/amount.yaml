@@ -1,5 +1,6 @@
-description: One-off Pensioner Cost-of-Living Payment paid as a top-up to the Winter Fuel Payment to households containing someone of State Pension age. £300 in both winter 2022-23 and winter 2023-24, withdrawn from winter 2024-25.
+description: One-off Pensioner Cost-of-Living Payment, a £300 top-up in 2022-23 and 2023-24 to each full Winter Fuel Payment. A person paid a shared Winter Fuel Payment gets the share in shared_fraction. The amount reads zero before 2022 and from 2024.
 values:
+  0001-01-01: 0
   2022-01-01: 300
   2023-01-01: 300
   2024-01-01: 0
@@ -8,7 +9,15 @@ metadata:
   period: year
   label: Pensioner Cost-of-Living Payment
   reference:
+    - title: The Social Fund Winter Fuel Payment (Temporary Increase) Regulations 2022 reg. 2
+      href: https://www.legislation.gov.uk/uksi/2022/813/regulation/2/made
+    - title: The Social Fund Winter Fuel Payment (Temporary Increase) Regulations 2023 reg. 2
+      href: https://www.legislation.gov.uk/uksi/2023/549/regulation/2/made
+    - title: The Social Fund Winter Fuel Payment (Temporary Increase) Regulations (Northern Ireland) 2022 reg. 2
+      href: https://www.legislation.gov.uk/nisr/2022/215/regulation/2/made
+    - title: The Social Fund Winter Fuel Payment (Temporary Increase) Regulations (Northern Ireland) 2023 reg. 2
+      href: https://www.legislation.gov.uk/nisr/2023/85/regulation/2/made
     - title: 2022-23 Cost-of-Living Support package announcement (HMT/DWP, May 2022)
       href: https://www.gov.uk/government/news/millions-of-most-vulnerable-households-will-receive-1200-of-help-with-cost-of-living
     - title: Pensioner Cost-of-Living Payment 2023-24 (DWP guidance)
-      href: https://www.gov.uk/guidance/cost-of-living-payment-pensioner
+      href: https://www.gov.uk/guidance/cost-of-living-payment#pensioner-cost-of-living-payment

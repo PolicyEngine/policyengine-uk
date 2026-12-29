@@ -18,4 +18,5 @@ class salary_sacrifice_returned_to_income(Variable):
     value_type = float
     unit = GBP
     default_value = 0
+    current_law_read = True
     reference = "https://www.legislation.gov.uk/ukpga/2003/1/section/308"

@@ -1,0 +1,18 @@
+- name: A first-time buyer one penny above the SDLT limit pays main rates
+  period: 2024
+  input:
+    region: LONDON
+    main_residential_property_purchased: 625000.01
+    main_residential_property_purchased_is_first_home: true
+  output:
+    stamp_duty_land_tax: 18750.0005
+
+- name: A purchase derived from the home value retains pence at the SDLT limit
+  period: 2025
+  input:
+    region: NORTHERN_IRELAND
+    property_purchased: true
+    main_residence_value: 500000.01
+    main_residential_property_purchased_is_first_home: true
+  output:
+    stamp_duty_land_tax: 15000.0005

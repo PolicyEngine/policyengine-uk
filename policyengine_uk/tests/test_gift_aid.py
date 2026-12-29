@@ -10,6 +10,9 @@ https://www.legislation.gov.uk/ukpga/2007/3/section/58
 
 The differential integrates the model's rate schedules independently to
 isolate the effect of extending limits for Gift Aid.
+
+They read TAX, income tax before the charge on a donor whose own tax does not
+cover the gift (ss.423-424), which test_gift_aid_charge.py tests.
 """
 
 import numpy as np
@@ -22,6 +25,7 @@ from policyengine_uk import Simulation
 pytestmark = pytest.mark.usefixtures("cloned_uk_tax_benefit_system")
 
 YEAR = 2026
+TAX = "income_tax_before_winter_fuel_payment_charge"
 CASES = 12
 BASE_PEOPLE = 2 * CASES  # The same draws, once in rUK and once in Scotland.
 PEOPLE = 3 * BASE_PEOPLE  # Zero, drawn and larger gifts for each person.
@@ -122,7 +126,7 @@ def run(sim, drawn, *, earned_only=False):
             "gift_aid_grossed_up",
             "personal_allowance",
             "adjusted_net_income",
-            "income_tax",
+            TAX,
         )
     }
 
@@ -178,17 +182,14 @@ def test_earned_income_matches_independent_raised_limit_reference(sim, drawn):
             )
         ]
     )
-    assert (
-        np.abs(result["income_tax"] - expected)
-        <= tolerance(expected, result["income_tax"])
-    ).all()
+    assert (np.abs(result[TAX] - expected) <= tolerance(expected, result[TAX])).all()
 
 
 @PROPERTY_SETTINGS
 @given(mixed_cases)
 def test_relief_is_never_negative_for_mixed_income(sim, drawn):
     result = run(sim, drawn)
-    baseline, with_gift, _ = np.split(result["income_tax"], 3)
+    baseline, with_gift, _ = np.split(result[TAX], 3)
     assert (baseline - with_gift >= -tolerance(baseline, with_gift)).all()
 
 
@@ -196,7 +197,7 @@ def test_relief_is_never_negative_for_mixed_income(sim, drawn):
 @given(mixed_cases)
 def test_relief_is_non_decreasing_in_gift_for_mixed_income(sim, drawn):
     result = run(sim, drawn)
-    _, with_gift, with_more = np.split(result["income_tax"], 3)
+    _, with_gift, with_more = np.split(result[TAX], 3)
     assert (with_more <= with_gift + tolerance(with_gift, with_more)).all()
 
 
@@ -204,7 +205,7 @@ def test_relief_is_non_decreasing_in_gift_for_mixed_income(sim, drawn):
 @given(earned_cases)
 def test_earned_relief_is_bounded_by_rate_steps_and_allowance_taper(sim, drawn):
     result = run(sim, drawn, earned_only=True)
-    baseline, with_gift, _ = np.split(result["income_tax"], 3)
+    baseline, with_gift, _ = np.split(result[TAX], 3)
     allowance_before, allowance_after, _ = np.split(result["personal_allowance"], 3)
     _, gross_gift, _ = np.split(result["gift_aid_grossed_up"], 3)
     scales = schedules(sim)
@@ -228,7 +229,7 @@ def test_earned_relief_is_bounded_by_rate_steps_and_allowance_taper(sim, drawn):
 @given(basic_cases)
 def test_no_relief_within_unextended_basic_band_below_taper(sim, drawn):
     result = run(sim, drawn, earned_only=True)
-    baseline, with_gift, with_more = np.split(result["income_tax"], 3)
+    baseline, with_gift, with_more = np.split(result[TAX], 3)
     # £29,526 = £12,570 PA + £16,956 Scottish basic upper limit in 2026.
     # It is also below rUK's £50,270 basic upper limit and the £100k taper.
     np.testing.assert_array_equal(baseline, with_gift)
@@ -299,23 +300,33 @@ def test_zero_gift_preserves_baseline_outputs_bit_for_bit():
         "personal_allowance": [12_570, 12_570, 0, 12_570, 12_570, 12_070] * 2,
         "allowances": [12_570, 12_570, 0, 12_570, 12_570, 12_070] * 2,
         "unused_personal_allowance": [0, 0, 0, 0, 0, 0] * 2,
-        "earned_taxable_income": [17_430, 47_430, 150_000, 17_430, 0, 88_930] * 2,
-        "received_allowances_earned_income": [12_570, 12_570, 0, 12_570, 10_000, 12_070]
-        * 2,
-        "received_allowances_savings_income": [0, 0, 0, 0, 2570, 0] * 2,
+        # The fourth row outside Scotland sets £1,300 of the Personal
+        # Allowance against pay and £11,270 against savings (ITA 2007
+        # s. 25(2), #2106): pay and property reach the £37,700 basic rate
+        # limit, and the £500 savings allowance covers savings that would
+        # bear 40%, so its tax falls by £100. In Scotland the pay above
+        # £31,092 would bear 42%, so the model keeps the old order.
+        "earned_taxable_income": [17_430, 47_430, 150_000, 28_700, 0, 88_930]
+        + [17_430, 47_430, 150_000, 17_430, 0, 88_930],
+        "received_allowances_earned_income": [12_570, 12_570, 0, 1_300, 10_000, 12_070]
+        + [12_570, 12_570, 0, 12_570, 10_000, 12_070],
+        "received_allowances_savings_income": [0, 0, 0, 11_270, 2570, 0]
+        + [0, 0, 0, 0, 2570, 0],
         "received_allowances_dividend_income": [0, 0, 0, 0, 0, 0] * 2,
-        "basic_rate_earned_income": [17_430, 37_700, 37_700, 17_430, 0, 37_700] * 2,
+        "basic_rate_earned_income": [17_430, 37_700, 37_700, 28_700, 0, 37_700]
+        + [17_430, 37_700, 37_700, 17_430, 0, 37_700],
         "higher_rate_earned_income": [0, 9730, 87_440, 0, 0, 51_230] * 2,
         "add_rate_earned_income": [0, 0, 24_860, 0, 0, 0] * 2,
-        "basic_rate_savings_income": [0, 0, 0, 10_770, 11_430, 0] * 2,
-        "higher_rate_savings_income": [0, 0, 0, 730, 0, 0] * 2,
+        "basic_rate_savings_income": [0, 0, 0, 0, 11_430, 0]
+        + [0, 0, 0, 10_770, 11_430, 0],
+        "higher_rate_savings_income": [0, 0, 0, 230, 0, 0] + [0, 0, 0, 730, 0, 0],
         "add_rate_savings_income": [0, 0, 0, 0, 0, 0] * 2,
         "savings_allowance": [1000, 500, 0, 500, 1000, 500] * 2,
         "earned_income_tax": [
             3486,
             11_432,
             53_703,
-            3486,
+            5740,
             0,
             28_032,
             3451.070068359375,
@@ -325,14 +336,14 @@ def test_zero_gift_preserves_baseline_outputs_bit_for_bit():
             0,
             31407.05078125,
         ],
-        "savings_income_tax": [0, 0, 0, 2446, 2286, 0] * 2,
+        "savings_income_tax": [0, 0, 0, 92, 2286, 0] + [0, 0, 0, 2446, 2286, 0],
         "dividend_income_tax": [0, 0, 0, 6256.25, 1021.25, 0] * 2,
         "property_income_tax": [0, 0, 0, 1800, 0, 0, 0, 0, 0, 1890, 0, 0],
         "income_tax": [
             3486,
             11_432,
             53_703,
-            13988.25,
+            13888.25,
             3307.25,
             28_032,
             3451.070068359375,
@@ -371,7 +382,12 @@ def test_zero_gift_preserves_baseline_outputs_bit_for_bit():
         "HIGHER",
         "ADDITIONAL",
         "HIGHER",
-        "INTERMEDIATE",
+        # The model allocates the allowance to all 10,000 of property
+        # income, so no income bears a Scottish rate (ITA 2007 s. 11A). The
+        # remaining 27,430 of savings and dividends falls below the 37,700
+        # UK basic rate limit (ss. 11D(6) and 13(5)), so tax_band returns
+        # BASIC (#2350).
+        "BASIC",
         "ADDITIONAL",
     ]
 

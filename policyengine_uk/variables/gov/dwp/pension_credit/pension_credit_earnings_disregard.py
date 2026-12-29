@@ -52,6 +52,11 @@ class pension_credit_earnings_disregard(Variable):
         pc = parameters(period).gov.dwp.pension_credit
         p = pc.earnings_disregard
         person = benunit.members
+        # Read the charge before the ESA award. The branch that calculates
+        # benefits without that award drops everything stored after it. Under a
+        # reform it would then measure how gains respond again, deep inside the
+        # means tests (see universal_credit_pre_benefit_cap).
+        person("gift_aid_charge", period)
         claimant_or_partner = person("is_claimant_or_partner", period)
 
         on_disability_benefit = (

@@ -1,0 +1,234 @@
+# Merton's scheme rules, paragraph 72, treat the capital of a working-age
+# applicant as an income of 1 a week for each 250, or part of 250, above 6,000.
+# Paragraph 23 gives no reduction above 16,000. The reduction is the bill less
+# 20% a week of income above the applicable amount (paragraph 17).
+
+- name: Merton treats capital above 6,000 as income in 2026
+  # The other income and the applicable amount are nil, so all the tariff
+  # income is excess income. 6,001 gives 1 x 52 = 52, less 20% = 10.40 off.
+  # 14,000 gives 8,000 / 250 = 32, so 1,664 a year and 332.80 off.
+  # 16,000 gives 40, so 2,080 a year and 416 off. 16,001 is over the limit.
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    people:
+      p1: {age: 35}
+      p2: {age: 35}
+      p3: {age: 35}
+      p4: {age: 35}
+      p5: {age: 35}
+    benunits:
+      p1:
+        members: [p1]
+        would_claim_uc: false
+        claims_all_entitled_benefits: true
+        council_tax_reduction_relevant_income_based_benefit: false
+        council_tax_reduction_applicable_amount: 0
+        council_tax_reduction_applicable_income: 0
+      p2:
+        members: [p2]
+        would_claim_uc: false
+        claims_all_entitled_benefits: true
+        council_tax_reduction_relevant_income_based_benefit: false
+        council_tax_reduction_applicable_amount: 0
+        council_tax_reduction_applicable_income: 0
+      p3:
+        members: [p3]
+        would_claim_uc: false
+        claims_all_entitled_benefits: true
+        council_tax_reduction_relevant_income_based_benefit: false
+        council_tax_reduction_applicable_amount: 0
+        council_tax_reduction_applicable_income: 0
+      p4:
+        members: [p4]
+        would_claim_uc: false
+        claims_all_entitled_benefits: true
+        council_tax_reduction_relevant_income_based_benefit: false
+        council_tax_reduction_applicable_amount: 0
+        council_tax_reduction_applicable_income: 0
+      p5:
+        members: [p5]
+        would_claim_uc: false
+        claims_all_entitled_benefits: true
+        council_tax_reduction_relevant_income_based_benefit: false
+        council_tax_reduction_applicable_amount: 0
+        council_tax_reduction_applicable_income: 0
+    households:
+      p1:
+        members: [p1]
+        country: ENGLAND
+        local_authority: MERTON
+        council_tax: 2_000
+        savings: 6_000
+      p2:
+        members: [p2]
+        country: ENGLAND
+        local_authority: MERTON
+        council_tax: 2_000
+        savings: 6_001
+      p3:
+        members: [p3]
+        country: ENGLAND
+        local_authority: MERTON
+        council_tax: 2_000
+        savings: 14_000
+      p4:
+        members: [p4]
+        country: ENGLAND
+        local_authority: MERTON
+        council_tax: 2_000
+        savings: 16_000
+      p5:
+        members: [p5]
+        country: ENGLAND
+        local_authority: MERTON
+        council_tax: 2_000
+        savings: 16_001
+  output:
+    merton_council_tax_reduction: [2_000, 1_989.60, 1_667.20, 1_584, 0]
+    council_tax_reduction: [2_000, 1_989.60, 1_667.20, 1_584, 0]
+
+- name: Merton treats capital above 6,000 as income in 2015
+  # The council's April 2015 rules. 14,000 gives 32 x 52 = 1,664 and
+  # 2,000 - 20% x 1,664 = 1,667.20.
+  period: 2015
+  absolute_error_margin: 0.01
+  input:
+    people:
+      p1: {age: 35}
+      p2: {age: 35}
+    benunits:
+      p1:
+        members: [p1]
+        would_claim_uc: false
+        claims_all_entitled_benefits: true
+        council_tax_reduction_relevant_income_based_benefit: false
+        council_tax_reduction_applicable_amount: 0
+        council_tax_reduction_applicable_income: 0
+      p2:
+        members: [p2]
+        would_claim_uc: false
+        claims_all_entitled_benefits: true
+        council_tax_reduction_relevant_income_based_benefit: false
+        council_tax_reduction_applicable_amount: 0
+        council_tax_reduction_applicable_income: 0
+    households:
+      p1:
+        members: [p1]
+        country: ENGLAND
+        local_authority: MERTON
+        council_tax: 2_000
+        savings: 6_000
+      p2:
+        members: [p2]
+        country: ENGLAND
+        local_authority: MERTON
+        council_tax: 2_000
+        savings: 14_000
+  output:
+    merton_council_tax_reduction: [2_000, 1_667.20]
+    council_tax_reduction: [2_000, 1_667.20]
+
+- name: Merton treats capital above 6,000 as income in 2020
+  # The council's 2020-21 rules. 14,000 gives 32 x 52 = 1,664 and
+  # 2,000 - 20% x 1,664 = 1,667.20.
+  period: 2020
+  absolute_error_margin: 0.01
+  input:
+    people:
+      p1: {age: 35}
+      p2: {age: 35}
+    benunits:
+      p1:
+        members: [p1]
+        would_claim_uc: false
+        claims_all_entitled_benefits: true
+        council_tax_reduction_relevant_income_based_benefit: false
+        council_tax_reduction_applicable_amount: 0
+        council_tax_reduction_applicable_income: 0
+      p2:
+        members: [p2]
+        would_claim_uc: false
+        claims_all_entitled_benefits: true
+        council_tax_reduction_relevant_income_based_benefit: false
+        council_tax_reduction_applicable_amount: 0
+        council_tax_reduction_applicable_income: 0
+    households:
+      p1:
+        members: [p1]
+        country: ENGLAND
+        local_authority: MERTON
+        council_tax: 2_000
+        savings: 6_000
+      p2:
+        members: [p2]
+        country: ENGLAND
+        local_authority: MERTON
+        council_tax: 2_000
+        savings: 14_000
+  output:
+    merton_council_tax_reduction: [2_000, 1_667.20]
+    council_tax_reduction: [2_000, 1_667.20]
+
+- name: Merton adds tariff income to a single person's earnings
+  # Applicable amount 95.55 x 52 = 4,968.60. Earnings of 12,000 bear no tax or
+  # NI and lose the single person's disregard of 5 x 52 = 260, so 11,740 counts.
+  # Savings of 14,000 add 32 x 52 = 1,664. 2,000 - 20% x (11,740 + 1,664 -
+  # 4,968.60) = 312.92. Without the tariff income it would be 645.72.
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    people:
+      adult: {age: 40, employment_income: 12_000, weekly_hours: 12}
+    benunits:
+      adult:
+        members: [adult]
+        would_claim_uc: false
+        would_claim_pc: false
+        claims_all_entitled_benefits: true
+    households:
+      home:
+        members: [adult]
+        country: ENGLAND
+        region: LONDON
+        local_authority: MERTON
+        tenure_type: OWNED_OUTRIGHT
+        council_tax: 2_000
+        savings: 14_000
+  output:
+    council_tax_reduction_applicable_amount: 4_968.60
+    council_tax_reduction_applicable_income: 11_740
+    merton_council_tax_reduction: 312.92
+    council_tax_reduction: 312.92
+
+- name: Merton adds no tariff income of its own for a Universal Credit claimant
+  # Paragraph 37 uses the Secretary of State's income figure, which
+  # already has Universal Credit's yield on 14,000: 32 x 4.35 x 12 = 1,670.40.
+  # 6,000 + 1,670.40 + the award of 2,500 = 10,170.40, which is 5,170.40 over
+  # the maximum amount of 5,000. 20% of that is 1,034.08. 2,000 - 1,034.08 =
+  # 965.92. The council's own tariff income would take off 332.80 more.
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    people:
+      claimant: {age: 35}
+    benunits:
+      claimant:
+        members: [claimant]
+        would_claim_uc: true
+        claims_all_entitled_benefits: true
+        uc_maximum_amount: 5_000
+        uc_income_reduction: 2_500
+        uc_earned_income_before_work_allowance: 6_000
+        uc_unearned_income: 1_670.40
+    households:
+      claimant:
+        members: [claimant]
+        country: ENGLAND
+        local_authority: MERTON
+        council_tax: 2_000
+        savings: 14_000
+  output:
+    universal_credit: 2_500
+    merton_council_tax_reduction: 965.92
+    council_tax_reduction: 965.92

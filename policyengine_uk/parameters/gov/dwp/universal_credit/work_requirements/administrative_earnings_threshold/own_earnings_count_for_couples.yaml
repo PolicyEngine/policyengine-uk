@@ -1,0 +1,21 @@
+description: >-
+  Whether a member of a couple reaches the Universal Credit administrative
+  earnings threshold when their own earnings reach the amount for one
+  claimant, as well as when the couple's combined earnings reach the amount
+  for a couple. From November 2015 until 26 September 2022 the amount for one
+  claimant was for single claimants only.
+values:
+  2015-02-19: true
+  2015-11-03: false
+  2022-09-26: true
+metadata:
+  unit: bool
+  preserve_calendar_dates: true
+  label: Universal Credit administrative earnings threshold counts a couple member's own earnings
+  reference:
+    - title: The Universal Credit Regulations 2013 reg. 99(6)
+      href: https://www.legislation.gov.uk/uksi/2013/376/regulation/99
+    - title: The Universal Credit and Miscellaneous Amendments Regulations 2015 reg. 2(7)
+      href: https://www.legislation.gov.uk/uksi/2015/1754/regulation/2/made
+    - title: The Universal Credit (Administrative Earnings Threshold) (Amendment) Regulations 2022 reg. 2
+      href: https://www.legislation.gov.uk/uksi/2022/886/made

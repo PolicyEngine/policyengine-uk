@@ -1,0 +1,160 @@
+# ESA Regulations 2008 Sch 4 paras 6 and 11(2). Only the younger member can
+# claim ESA (Welfare Reform Act 2007 s.1(3)(c)). Para 6(3) can treat their
+# blind partner as absent when that partner has no qualifying benefit.
+
+- name: A blind ESA claimant cannot be treated as the absent partner
+  period: 2025
+  absolute_error_margin: 0.01
+  input:
+    people:
+      claimant:
+        age: 60
+        is_blind: true
+        private_pension_income: 8_500
+        esa_income_reported: 3_000
+      partner:
+        age: 68
+        state_pension: 11_000
+        aa_category: LOWER
+    benunits:
+      couple:
+        members: [claimant, partner]
+        would_claim_uc: false
+    households:
+      home:
+        members: [claimant, partner]
+  output:
+    # The shared Housing Benefit calculation allows either partner to claim.
+    severe_disability_premium: 4_310.80
+    # £19,500 exceeds £346.60 x 52 without a premium for ESA.
+    esa_income: 0
+
+- name: A qualifying ESA claimant with a blind partner gets the single rate
+  period: 2025
+  absolute_error_margin: 0.01
+  input:
+    people:
+      partner:
+        age: 68
+        state_pension: 11_000
+        is_blind: true
+      claimant:
+        age: 60
+        pip_dl_category: STANDARD
+        private_pension_income: 8_500
+        esa_income_reported: 3_000
+    benunits:
+      couple:
+        members: [partner, claimant]
+        would_claim_uc: false
+    households:
+      home:
+        members: [partner, claimant]
+  output:
+    # (£346.60 + £82.90) x 52 - £19,500.
+    esa_income: 2_834
+
+- name: A paid carer for the claimant prevents the single rate with a blind partner
+  period: 2025
+  input:
+    people:
+      claimant:
+        age: 60
+        pip_dl_category: STANDARD
+        is_cared_for_by_carer_benefit_recipient: true
+        private_pension_income: 8_500
+        esa_income_reported: 3_000
+      partner:
+        age: 68
+        state_pension: 11_000
+        is_blind: true
+    benunits:
+      couple:
+        members: [claimant, partner]
+        would_claim_uc: false
+    households:
+      home:
+        members: [claimant, partner]
+  output:
+    esa_income: 0
+
+- name: Hospital suspension of Attendance Allowance leaves one ESA premium
+  period: 2025
+  absolute_error_margin: 0.01
+  input:
+    people:
+      claimant:
+        age: 60
+        pip_dl_category: STANDARD
+        private_pension_income: 8_500
+        esa_income_reported: 2_834
+      partner:
+        age: 68
+        state_pension: 11_000
+        would_receive_aa_or_dla_care_but_for_hospital_stay: true
+    benunits:
+      couple:
+        members: [claimant, partner]
+        would_claim_uc: false
+    households:
+      home:
+        members: [claimant, partner]
+  output:
+    # ESA Regs Sch 4 paras 6(5)(a) and 11(2)(b)(i). The partner counts
+    # through the hospital rule alone. £18,023.20 + £4,310.80 - £19,500.
+    esa_income: 2_834
+
+- name: An adult non-dependant prevents both severe disability rates
+  period: 2025
+  input:
+    people:
+      claimant:
+        age: 60
+        esa_income_reported: 6_000
+        private_pension_income: 11_000
+        pip_dl_category: STANDARD
+      partner:
+        age: 68
+        state_pension: 11_000
+        aa_category: LOWER
+      adult:
+        age: 30
+    benunits:
+      couple:
+        members: [claimant, partner]
+        would_claim_uc: false
+      other:
+        members: [adult]
+        would_claim_uc: false
+    households:
+      home:
+        members: [claimant, partner, adult]
+  output:
+    # Sch 4 para 6(2)(b)(iii). Without the premium £22,000 exceeds £18,023.20.
+    has_non_dependant_for_severe_disability_premium: [true, false]
+    esa_income: [0, 0]
+
+- name: A claimant receiving PIP only through the hospital rule qualifies at the single rate
+  period: 2025
+  absolute_error_margin: 0.01
+  input:
+    people:
+      claimant:
+        age: 60
+        would_receive_pip_adp_padp_or_scottish_adult_dla_but_for_hospital_stay: true
+        private_pension_income: 8_500
+        esa_income_reported: 5_000
+      partner:
+        age: 68
+        state_pension: 11_000
+        aa_category: LOWER
+    benunits:
+      couple:
+        members: [claimant, partner]
+        would_claim_uc: false
+    households:
+      home:
+        members: [claimant, partner]
+  output:
+    # Sch 4 paras 6(5)(c) and 11(2)(b)(i). £18,023.20 + £4,310.80 - £19,500.
+    esa_income: 2_834

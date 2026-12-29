@@ -29,4 +29,6 @@ class merton_council_tax_reduction_individual_non_dep_deduction(Variable):
             ctr,
             in_scheme_area,
             exempt_uc_no_earned_income=True,
+            # Merton para. 30(2) and (9) count IIDB in gross income.
+            additional_gross_income=person("iidb", period),
         )

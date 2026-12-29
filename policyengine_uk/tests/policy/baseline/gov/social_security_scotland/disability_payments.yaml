@@ -1,0 +1,103 @@
+- name: Scottish legacy PIP categories pay ADP after case transfer
+  period: 2026
+  absolute_error_margin: 0.02
+  input:
+    region: SCOTLAND
+    age: 40
+    pip_dl_category: STANDARD
+    pip_m_category: ENHANCED
+  output:
+    adp_daily_living: 3988.40
+    adp_mobility: 4160
+    adult_disability_payment: 8148.40
+    pip: 0
+    num_disabled_claimants_or_partners_for_legacy_benefits: 1
+    is_uc_benefit_cap_exempt_specified_benefit: true
+
+- name: Scottish legacy child DLA pays CDP and qualifies for higher UC disability
+  period: 2026
+  absolute_error_margin: 0.02
+  input:
+    region: SCOTLAND
+    age: 10
+    dla_sc_category: HIGHER
+    dla_m_category: LOWER
+  output:
+    cdp_care: 5959.20
+    cdp_mobility: 1575.60
+    child_disability_payment: 7534.80
+    dla: 0
+    meets_uc_higher_disabled_child_condition: true
+
+- name: Scottish award marked as transferred during rollout uses Scottish rates
+  period: 2023
+  absolute_error_margin: 0.02
+  input:
+    region: SCOTLAND
+    age: 40
+    has_transferred_to_adp: true
+    adp_daily_living_category: STANDARD
+  output:
+    adp_daily_living: 3541.20
+    pip: 0
+
+- name: Unmarked Scottish PIP award stays on PIP during rollout
+  period: 2023
+  absolute_error_margin: 0.02
+  input:
+    region: SCOTLAND
+    age: 40
+    pip_dl_category: STANDARD
+  output:
+    adult_disability_payment: 0
+    pip_dl: 3541.20
+
+- name: ADP points and rates are independent of PIP reforms
+  period: 2026
+  absolute_error_margin: 0.02
+  input:
+    region: SCOTLAND
+    age: 40
+    pip_dl_points: 12
+    gov.dwp.pip.daily_living.points_thresholds.enhanced: 20
+    gov.dwp.pip.daily_living.enhanced: 1
+  output:
+    adp_daily_living: 5959.20
+    pip_dl: 0
+
+- name: An explicitly reported CDP category takes precedence over legacy DLA
+  period: 2026
+  absolute_error_margin: 0.02
+  input:
+    region: SCOTLAND
+    age: 10
+    dla_sc_category: HIGHER
+    cdp_care_category: MIDDLE
+  output:
+    cdp_care: 3988.40
+    dla_sc: 0
+    has_highest_cdp_care_award: false
+
+- name: England keeps PIP and Scottish adult legacy DLA does not become CDP
+  period: 2026
+  absolute_error_margin: 0.02
+  input:
+    people:
+      england_adult:
+        age: 40
+        pip_dl_category: STANDARD
+      scotland_adult:
+        age: 40
+        dla_sc_category: HIGHER
+    households:
+      england:
+        members: [england_adult]
+        region: LONDON
+      scotland:
+        members: [scotland_adult]
+        region: SCOTLAND
+  output:
+    adult_disability_payment: [0, 0]
+    child_disability_payment: [0, 0]
+    pip_dl: [3988.40, 0]
+    dla_sc: [0, 5959.20]

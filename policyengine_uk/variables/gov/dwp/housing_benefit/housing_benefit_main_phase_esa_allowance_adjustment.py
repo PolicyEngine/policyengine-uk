@@ -21,8 +21,8 @@ class housing_benefit_main_phase_esa_allowance_adjustment(Variable):
     def formula(benunit, period, parameters):
         p = parameters(period).gov.dwp.housing_benefit.allowances
         age = benunit("eldest_claimant_or_partner_age", period)
-        single = benunit("is_single_person", period)
-        lone_parent = benunit("is_lone_parent", period)
+        single = benunit("is_housing_benefit_single_claimant", period)
+        lone_parent = benunit("is_housing_benefit_lone_parent", period)
         couple = benunit("is_couple", period)
         qualifies = benunit("housing_benefit_has_main_phase_esa", period) & ~benunit(
             "housing_benefit_pension_age_regulations_apply", period

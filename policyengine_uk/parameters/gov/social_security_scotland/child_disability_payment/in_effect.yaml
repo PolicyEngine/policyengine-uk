@@ -1,0 +1,9 @@
+description: Whether Child Disability Payment has started in the annual model.
+values:
+  0001-01-01: false
+  2021-04-01: true
+metadata:
+  label: Child Disability Payment in effect
+  unit: bool
+  reference:
+    - href: https://www.gov.scot/publications/disability-benefits-evaluation-supporting-information/pages/1/

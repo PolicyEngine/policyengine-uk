@@ -2,10 +2,13 @@
 # result.
 #
 # CI's test suite installs uv.lock exactly as committed (`uv sync --frozen` in
-# .github/actions/test-environment), so a new release of policyengine-core or
-# any other dependency reaches it only when the lock changes. This PR is that
-# change, and its CI runs the full suite against the new releases before they
-# land.
+# .github/actions/test-environment), so a new release of a dependency reaches
+# it only when the lock changes. This PR is that change, and its CI runs the
+# full suite against the new releases before they land.
+#
+# policyengine-core moves with the rest. The PR's CI runs every test on the new
+# core, including the ones that approve a core version
+# (policyengine_uk/tests/core_approval_tests.txt).
 #
 # Two jobs, because resolving can run a dependency's build backend:
 #

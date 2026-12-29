@@ -6,7 +6,8 @@
 # - 2026-2031: OBR forecast from the October 2026 EFO. Values come from the
 #   EFO economy supplementary tables — RPI/CPI/CPIH from Table 1.7, average
 #   earnings from Table 1.6.
-#   Exceptions are documented on each series: mortgage_interest 2030 is
+#   Exceptions are documented on each series: consumer_price_index and rpi
+#   for 2009-2021 are ONS calendar-year growth, mortgage_interest 2030 is
 #   carried over from the November 2025 EFO, consumer_price_index_ahc is
 #   derived rather than published by the OBR, and social_rent forecasts
 #   apply the England social rent cap.
@@ -40,29 +41,34 @@
 #   https://www.bankofengland.co.uk/monetary-policy/inflation
 
 metadata:
+  label: YoY growth
   # Each value is the growth over a calendar year, dated 1 January, and
   # processing reads it there, so a bare-year reform key names the calendar
   # year (policyengine_uk/utils/dated_reforms.py).
   calendar_year_series: true
 
 obr:
+  metadata:
+    label: OBR
   rpi:
     description: Retail price index year-on-year growth.
     values:
-      # Outturn (2009-2025)
-      2009-01-01: 0.018
-      2010-01-01: 0.008
-      2011-01-01: 0.016
-      2012-01-01: 0.007
-      2013-01-01: 0.047
-      2014-01-01: 0.006
-      2015-01-01: 0.020
-      2016-01-01: 0.024
-      2017-01-01: 0.032
-      2018-01-01: 0.026
-      2019-01-01: 0.022
-      2020-01-01: 0.003
-      2021-01-01: 0.059
+      # Outturn (2009-2021): growth in the calendar-year average of ONS's
+      # monthly RPI all items index, series CHAW (2008 average 214.8250).
+      2009-01-01: -0.0053
+      2010-01-01: 0.0462
+      2011-01-01: 0.0520
+      2012-01-01: 0.0321
+      2013-01-01: 0.0304
+      2014-01-01: 0.0237
+      2015-01-01: 0.0098
+      2016-01-01: 0.0174
+      2017-01-01: 0.0358
+      2018-01-01: 0.0334
+      2019-01-01: 0.0256
+      2020-01-01: 0.0150
+      2021-01-01: 0.0405
+      # Outturn (2022-2025)
       2022-01-01: 0.1158
       2023-01-01: 0.0969
       2024-01-01: 0.0359
@@ -125,6 +131,8 @@ obr:
           href: https://obr.uk/efo/economic-and-fiscal-outlook-october-2026/
         - title: OBR long-run RPI-CPI wedge methodology (2032+ values derived from this)
           href: https://obr.uk/box/the-long-run-difference-between-rpi-and-cpi-inflation/
+        - title: ONS, RPI all items index (CHAW), monthly, used for 2009 to 2021
+          href: https://www.ons.gov.uk/economy/inflationandpriceindices/timeseries/chaw/mm23
   average_earnings:
     description: Average earnings year-on-year growth.
     values:
@@ -205,23 +213,110 @@ obr:
         - title: OBR long-run economic methodology (the 3.83% rate from 2036, unchanged from November 2025)
           href: https://obr.uk/forecasts-in-depth/the-economy-forecast/potential-output-and-the-output-gap/
 
+  national_living_wage:
+    description: National living wage year-on-year growth, for the rate from April of each year.
+    # The OBR forecasts the national living wage itself, in £ an hour, in the
+    # EFO detailed economy tables (Table 1.13 in October 2026): the rates the
+    # Government has set, then "OBR estimates consistent with the rest of our
+    # economy forecast". utils/import_obr_forecasts.py reads the table and
+    # writes each year's rate over the year before's, to six decimals, so
+    # compounding them reproduces the table to the penny. It writes the years
+    # the Government has set and the OBR's estimates under separate comments
+    # below; gov.hmrc.minimum_wage cites the regulations or Budget behind
+    # each rate set. HM Treasury costed the Budget 2026 Carer's Allowance
+    # taper on these "OBR projections for increases in the National Living
+    # Wage" (policy costings, October 2026). After the EFO horizon the
+    # importer copies average_earnings' long-run growth: in its 2026 remit to
+    # the Low Pay Commission, the government says two-thirds of median hourly
+    # earnings "should continue to be the key reference point for future
+    # rates".
+    values:
+      # The government set the rates for 2021-2027: £8.72 in 2020 to £13.21 in 2027 (OBR EFO October 2026, economy Table 1.13 "National Living Wage (NLW)")
+      2021-01-01: 0.021789
+      2022-01-01: 0.066218
+      2023-01-01: 0.096842
+      2024-01-01: 0.097889
+      2025-01-01: 0.067308
+      2026-01-01: 0.04095
+      2027-01-01: 0.039339
+      # The OBR estimates the rates for 2028-2031: £13.21 in 2027 to £14.62 in 2031 (OBR EFO October 2026, economy Table 1.13 "National Living Wage (NLW)")
+      2028-01-01: 0.022984
+      2029-01-01: 0.025251
+      2030-01-01: 0.027289
+      2031-01-01: 0.026986
+      # After the OBR forecast, the importer copies average_earnings year for year
+      2032-01-01: 0.0285
+      2033-01-01: 0.0309
+      2034-01-01: 0.0334
+      2035-01-01: 0.0358
+      2036-01-01: 0.0383
+      2037-01-01: 0.0383
+      2038-01-01: 0.0383
+      2039-01-01: 0.0383
+      2040-01-01: 0.0383
+      2041-01-01: 0.0383
+      2042-01-01: 0.0383
+      2043-01-01: 0.0383
+      2044-01-01: 0.0383
+      2045-01-01: 0.0383
+      2046-01-01: 0.0383
+      2047-01-01: 0.0383
+      2048-01-01: 0.0383
+      2049-01-01: 0.0383
+      2050-01-01: 0.0383
+      2051-01-01: 0.0383
+      2052-01-01: 0.0383
+      2053-01-01: 0.0383
+      2054-01-01: 0.0383
+      2055-01-01: 0.0383
+      2056-01-01: 0.0383
+      2057-01-01: 0.0383
+      2058-01-01: 0.0383
+      2059-01-01: 0.0383
+      2060-01-01: 0.0383
+      2061-01-01: 0.0383
+      2062-01-01: 0.0383
+      2063-01-01: 0.0383
+      2064-01-01: 0.0383
+      2065-01-01: 0.0383
+      2066-01-01: 0.0383
+      2067-01-01: 0.0383
+      2068-01-01: 0.0383
+      2069-01-01: 0.0383
+      2070-01-01: 0.0383
+      2071-01-01: 0.0383
+      2072-01-01: 0.0383
+      2073-01-01: 0.0383
+    metadata:
+      unit: /1
+      label: National living wage growth
+      reference:
+        - title: OBR EFO October 2026 (detailed forecast tables, economy, Table 1.13)
+          href: https://obr.uk/efo/economic-and-fiscal-outlook-october-2026/
+        - title: HM Treasury, Budget 2026 policy costings, Carer's Allowance taper (cost base)
+          href: https://assets.publishing.service.gov.uk/media/6ae1883fe4367e5c8b0467df/AB26_Policy_Costing.pdf
+        - title: Low Pay Commission remit 2026
+          href: https://www.gov.uk/government/publications/national-minimum-wage-and-national-living-wage-low-pay-commission-remit-2026/low-pay-commission-remit-2026-national-living-wage-and-national-minimum-wage
+
   consumer_price_index:
     description: Consumer price index year-on-year growth.
     values:
-      # Outturn (2009-2025)
-      2009-01-01: 0.022
-      2010-01-01: 0.035
-      2011-01-01: 0.043
-      2012-01-01: 0.027
-      2013-01-01: 0.023
-      2014-01-01: 0.011
-      2015-01-01: 0.001
-      2016-01-01: 0.011
-      2017-01-01: 0.028
-      2018-01-01: 0.023
-      2019-01-01: 0.017
-      2020-01-01: 0.006
-      2021-01-01: 0.04
+      # Outturn (2009-2021): growth in the calendar-year average of ONS's
+      # monthly CPI all items index, series D7BT (2008 average 84.7250).
+      2009-01-01: 0.0218
+      2010-01-01: 0.0330
+      2011-01-01: 0.0446
+      2012-01-01: 0.0280
+      2013-01-01: 0.0257
+      2014-01-01: 0.0147
+      2015-01-01: 0.0005
+      2016-01-01: 0.0064
+      2017-01-01: 0.0269
+      2018-01-01: 0.0248
+      2019-01-01: 0.0178
+      2020-01-01: 0.0088
+      2021-01-01: 0.0258
+      # Outturn (2022-2025)
       2022-01-01: 0.0907
       2023-01-01: 0.0730
       2024-01-01: 0.025
@@ -284,6 +379,8 @@ obr:
           href: https://obr.uk/efo/economic-and-fiscal-outlook-october-2026/
         - title: Bank of England inflation target (2032+ assumes 2% target)
           href: https://www.bankofengland.co.uk/monetary-policy/inflation
+        - title: ONS, CPI all items index (D7BT), monthly, used for 2009 to 2021
+          href: https://www.ons.gov.uk/economy/inflationandpriceindices/timeseries/d7bt/mm23
 
   road_fuel_volume:
     description: UK road-fuel petrol and diesel clearances year-on-year growth.
@@ -304,12 +401,12 @@ obr:
       # 2027 (57.95p raised by Q1 2027 RPI growth, OBR economy Table 1.7),
       # then 63.21p, 65.13p, 67.07p and 68.61p from 1 April 2028 to 2031,
       # each raised by the previous calendar year's RPI growth in obr.rpi.
-      # That is the schedule PolicyEngine/policyengine-uk#2719 puts into
-      # gov.hmrc.fuel_duty.petrol_and_diesel, so once it is law the model's
-      # duty on these volumes reproduces the OBR's road fuel receipts. Until
-      # then current law there is the Budget 2025 schedule (60.03p from April
-      # 2027). The derivation is policyengine-uk-data's
-      # sources/road_fuel_volume.py.
+      # That is the schedule in gov.hmrc.fuel_duty.petrol_and_diesel
+      # (PolicyEngine/policyengine-uk#2719). The OBR's receipts year starts on
+      # 1 April and the model's on 6 April, so a model year takes in five days
+      # of the next April's rate, and the model's duty on these volumes comes
+      # close to the OBR's road fuel receipts rather than matching them. The
+      # derivation is policyengine-uk-data's sources/road_fuel_volume.py.
       2026-01-01: -0.02315665811165113
       2027-01-01: -0.030554808261277322
       2028-01-01: -0.0397847818644439
@@ -427,6 +524,9 @@ obr:
       2072-01-01: 0.0010010010010010895
       2073-01-01: 0.0010010010010010895
     metadata:
+      # Anchor the index at 1 on 1 January 2020 so it includes the
+      # 2021 growth, the first listed (#2692).
+      index_base_year: 2020
       unit: /1
       label: Petrol spending litre-proxy growth
       reference:
@@ -494,6 +594,9 @@ obr:
       2072-01-01: 0.0010010010010010895
       2073-01-01: 0.0010010010010010895
     metadata:
+      # Anchor the index at 1 on 1 January 2020 so it includes the
+      # 2021 growth, the first listed (#2692).
+      index_base_year: 2020
       unit: /1
       label: Diesel spending litre-proxy growth
       reference:
@@ -507,12 +610,28 @@ obr:
   consumer_price_index_ahc:
     description: Consumer price index year-on-year growth, modified to remove housing costs.
     values:
-      # Outturn (2022-2025): ONS ad hoc 3582, calendar-year average of CPI
-      # excluding rents, maintenance and repairs, and water charges.
-      2022-01-01: 0.0927
-      2023-01-01: 0.0826
-      2024-01-01: 0.0327
-      2025-01-01: 0.0265
+      # Outturn (2009-2025): calendar-year average of CPI excluding rents,
+      # maintenance and repairs, and water charges, from ONS ad hoc 2863
+      # (sheet 1a) to April 2025 and ad hoc 3582 (Table 1) from May 2025.
+      # Before April 2025 the index column in Table 1 of ad hoc 3582 repeats
+      # its Table 2, which includes mortgage interest payments and rents.
+      2009-01-01: 0.0210
+      2010-01-01: 0.0343
+      2011-01-01: 0.0458
+      2012-01-01: 0.0273
+      2013-01-01: 0.0260
+      2014-01-01: 0.0138
+      2015-01-01: -0.0016
+      2016-01-01: 0.0057
+      2017-01-01: 0.0284
+      2018-01-01: 0.0263
+      2019-01-01: 0.0190
+      2020-01-01: 0.0082
+      2021-01-01: 0.0271
+      2022-01-01: 0.0971
+      2023-01-01: 0.0747
+      2024-01-01: 0.0218
+      2025-01-01: 0.0299
       # Forecast (2026-2031): derived by policyengine_uk/utils/create_ahc_deflator.py
       # from OBR CPI and rent forecasts and Ofwat water bills (see documentation).
       2026-01-01: 0.0304
@@ -527,7 +646,8 @@ obr:
       documentation: |
         CPI excluding rents, maintenance and repairs, and water charges, the
         price index DWP uses to deflate after-housing-costs incomes in HBAI.
-        The OBR does not publish it. Outturn is the ONS ad hoc series. Forecast
+        The OBR does not publish it. Outturn is the ONS ad hoc series, stored
+        from 2009, the first year of consumer_price_index. Forecast
         growth is OBR calendar-year CPI growth with rents (OBR actual rents
         growth), water (Ofwat average bills) and maintenance and repair
         (assumed to grow with CPI) removed using ONS CPI item weights:
@@ -538,7 +658,9 @@ obr:
         against it. Rerun the script after changing CPI, rent or water bill
         growth.
       reference:
-        - title: ONS ad hoc 3582, CPI series excluding rents, maintenance repairs and water charges, February 2007 to June 2026
+        - title: ONS ad hoc 2863 (sheet 1a), CPI series excluding rents, maintenance repairs and water charges, January 1996 to April 2025
+          href: https://www.ons.gov.uk/economy/inflationandpriceindices/adhocs/2863consumerpriceindicesseriesexcludingrentsmaintenancerepairsandwaterchargesfortheperiodjanuary1996toapril2025
+        - title: ONS ad hoc 3582 (Table 1, used from May 2025), CPI series excluding rents, maintenance repairs and water charges, February 2007 to June 2026
           href: https://www.ons.gov.uk/economy/inflationandpriceindices/adhocs/3582consumerpriceindicesseriesexcludingrentsmaintenancerepairsandwaterchargesfebruary2007tojune2026
         - title: OBR EFO October 2026 (detailed forecast tables, economy, Table 1.7), CPI and actual rents inputs
           href: https://obr.uk/efo/economic-and-fiscal-outlook-october-2026/
@@ -635,19 +757,57 @@ obr:
         - title: OBR EFO October 2026 (detailed forecast tables, economy, Table 1.12)
           href: https://obr.uk/efo/economic-and-fiscal-outlook-october-2026/
 
-  # Growth in each country's council tax receipts, net of council tax
+  savings_income:
+    description: Savings income year-on-year growth, from the OBR's receipts forecast.
+    # The "Savings income" row of the OBR's "Self-employed income streams:
+    # growth rates" table, percentage change on a year earlier, pre-measures,
+    # rounded to 4 decimals. The fiscal year starting in year t is stored at
+    # t-01-01, as for ons.population. Each year is from the latest table that
+    # has it:
+    # - 2024-2031: EFO October 2026, receipts Table 4.5 (2024-25 34.961%,
+    #   2025-26 0.650%). The table heads 2024-25 onwards "Forecast".
+    # - 2023: EFO March 2026, receipts Table 3.5 (129.854%, the same in the
+    #   November 2025 table).
+    # - 2022: EFO October 2024, receipts Table 3.5 (50.358%). It is the first
+    #   listed year, so it is the base of the generated index (index 1 at
+    #   2022) and its own growth is not in the index (#2692).
+    # The table ends at 2031-32; a parameter keeps its last value after that.
+    values:
+      2022-01-01: 0.5036
+      2023-01-01: 1.2985
+      2024-01-01: 0.3496
+      2025-01-01: 0.0065
+      2026-01-01: 0.0067
+      2027-01-01: 0.0614
+      2028-01-01: 0.0514
+      2029-01-01: 0.0494
+      2030-01-01: 0.0556
+      2031-01-01: 0.0589
+    metadata:
+      unit: /1
+      label: Savings income growth
+      reference:
+        - title: OBR, Economic and fiscal outlook October 2026, detailed forecast tables, receipts, Table 4.5 (sha256 d115705716d77b11c190385d41cb1924f30080c9331a8a386c04d4e65a368e95)
+          href: https://obr.uk/efo/economic-and-fiscal-outlook-october-2026/
+        - title: OBR, Economic and fiscal outlook March 2026, detailed forecast tables, receipts, Table 3.5 (sha256 f65b6cb7f96931d4abd85940794eb60f6f65afca8bbf16c74a4548bf92766a28)
+          href: https://obr.uk/docs/d055fbf02d5b3g6jq8l2/efo-march-2026-detailed-forecast-tables-receipts.xlsx
+        - title: OBR, Economic and fiscal outlook October 2024, detailed forecast tables, receipts, Table 3.5 (sha256 16d69c0981f45e5b7fe3fa35d08bfe09e6170440231d546f374a9f4d48191991)
+          href: https://obr.uk/docs/dlm_uploads/Receipts_Detailed_forecast_tables_October_2024.xlsx
+
+  # Council tax uprating generally follows receipts growth, net of council tax
   # reduction. Receipts are the Band D level times the tax base (Band D
   # equivalent dwellings), so they grow with the number of homes as well as
   # with bills. Dataset projection grows household weights separately, so it
   # grows each household's bill by this series net of the weights' growth
   # (uprate_council_tax, #2067). The fiscal year starting in year t is stored
-  # at t-01-01, as growth over the year before, rounded to 4 decimals.
+  # at t-01-01 as growth over the year before. Receipts growth is rounded to
+  # four decimals, and the two Scottish Band D inputs use six decimals.
   #
   # 2025 is the October 2026 EFO's 2025-26 receipts outturn over the March
   # 2026 EFO's 2024-25 outturn, and 2026-2031 are its receipts forecasts
-  # (Expenditure Table 5.1). 2023 and 2024 are outturns of the
-  # liability behind each country's OBR line, net of council tax reduction,
-  # from the official statistics named below
+  # (Expenditure Table 5.1), with the Scottish Band D inputs noted below.
+  # 2023 and 2024 are outturns of the liability behind each country's OBR
+  # line, net of council tax reduction, from the official statistics below
   # (policyengine_uk/tests/test_council_tax_uprating.py recomputes them). They
   # are amounts due, not cash collected, so changes in in-year collection
   # rates do not move them. Before #2067 these two years held Band D level
@@ -681,7 +841,7 @@ obr:
           - title: OBR EFO March 2026 (detailed forecast tables, expenditure, Table 4.1; 2024-25 outturn)
             href: https://obr.uk/efo/economic-and-fiscal-outlook-march-2026/
     scotland:
-      description: Growth in council tax receipts in Scotland.
+      description: Growth in council tax receipts in Scotland, with weight-adjusted Band D bill growth in 2025-26 and 2026-27.
       values:
         # Outturn (2023-2024): growth in the net amount of council tax billed,
         # after council tax reduction and excluding water and sewerage charges
@@ -691,9 +851,13 @@ obr:
         # year's bills received by 31 March 2025.
         2023-01-01: 0.0638
         2024-01-01: 0.0236
-        # 2025 (outturn) and 2026-2031 (forecast) from OBR EFO October 2026, Expenditure Table 5.1
-        2025-01-01: 0.0386
-        2026-01-01: 0.0386
+        # The average Band D charge, rounded to the penny, rose from £1,418.11
+        # in 2024-25 to £1,543.30 and £1,653.44. Store (1 + bill growth) ×
+        # (1 + household weight growth) − 1, rounded to six decimals, so
+        # the uprater's weight adjustment gives the published bill growth.
+        2025-01-01: 0.091871
+        2026-01-01: 0.073509
+        # 2027-2031 forecast from OBR EFO October 2026, Expenditure Table 5.1.
         2027-01-01: 0.0386
         2028-01-01: 0.0386
         2029-01-01: 0.0386
@@ -704,6 +868,8 @@ obr:
         reference:
           - title: Scottish Government, Council Tax Collection Statistics 2024-25, Figure 1 (2023 and 2024)
             href: https://www.gov.scot/publications/council-tax-collection-statistics-2024-25/pages/3/
+          - title: Scottish Government, Band D council tax 1996-97 to 2026-27, Scotland average (2025 and 2026)
+            href: https://www.gov.scot/publications/council-tax-datasets/#band-d
           - title: OBR EFO October 2026 (detailed forecast tables, expenditure, Table 5.1)
             href: https://obr.uk/efo/economic-and-fiscal-outlook-october-2026/
           - title: OBR EFO March 2026 (detailed forecast tables, expenditure, Table 4.1; 2024-25 outturn)
@@ -869,6 +1035,392 @@ obr:
             href: https://obr.uk/efo/economic-and-fiscal-outlook-march-2026/
 
   per_capita:
+    # Gambling duty bases per person (#2738), which project the household
+    # gambling inputs (data/uprating_indices.yaml). Each series grows a
+    # duty's base, not its receipts: each year's receipts over the rate the
+    # model charges, so the model applies its own rate changes once (see
+    # docs/engineering/gambling-duties.md). The importer writes the base's
+    # growth over one plus ons.population growth, to six decimals: (1 + base
+    # growth) / (1 + population growth) - 1. Dataset projection grows
+    # household weights by ons.population, so the weighted base grows with
+    # the duty's base. After the OBR's forecast the base grows with
+    # average_earnings, or holds flat while its rate is zero, and the importer
+    # divides that growth the same way in each year to ons.population's last.
+    # policyengine_uk/utils/import_obr_forecasts.py writes every year after
+    # the 2024 base year from HMRC's outturn, the EFO's receipts tables and
+    # the ons.population growth below.
+    gambling_duty_bases:
+      remote_gaming:
+        description: Growth per person in the Remote Gaming Duty base, the duty's receipts over the rate the model charges.
+        values:
+          # Base year (2024-25): the gambling duty inputs start in model year 2024
+          2024-01-01: 0.0000
+          # Outturn (2025-26 over 2024-25) from HMRC's receipts (July 2026 Betting and Gaming tables, Table_1_BG_receipts); per head: base growth (receipts over the rate the model charges) over one plus ons.population growth
+          2025-01-01: 0.132539
+          # Forecast (2026-27 over 2025-26) from OBR EFO October 2026, receipts Table 4.10 "Remote gaming duty", over HMRC's receipts (July 2026 Betting and Gaming tables, Table_1_BG_receipts); per head: base growth (receipts over the rate the model charges) over one plus ons.population growth
+          2026-01-01: 0.091574
+          # Forecast (2027-2031) from OBR EFO October 2026, receipts Table 4.10; per head: base growth (receipts over the rate the model charges) over one plus ons.population growth
+          2027-01-01: 0.009315
+          2028-01-01: 0.019987
+          2029-01-01: 0.020268
+          2030-01-01: 0.011003
+          2031-01-01: 0.003881
+          # Beyond the OBR forecast: the average_earnings long-run path above; per head: (1 + that growth) / (1 + ons.population growth) - 1
+          2032-01-01: 0.026242
+          2033-01-01: 0.02874
+          2034-01-01: 0.03144
+          2035-01-01: 0.033939
+          2036-01-01: 0.036538
+          2037-01-01: 0.036641
+          2038-01-01: 0.036745
+          2040-01-01: 0.036848
+          2042-01-01: 0.036952
+          2044-01-01: 0.037056
+          2045-01-01: 0.037159
+          2047-01-01: 0.037263
+          2048-01-01: 0.037366
+          2049-01-01: 0.03747
+          2050-01-01: 0.037677
+          2051-01-01: 0.037781
+          2052-01-01: 0.037989
+          2053-01-01: 0.038092
+          2054-01-01: 0.0383
+          2055-01-01: 0.038404
+          2056-01-01: 0.038612
+          2057-01-01: 0.038715
+          2058-01-01: 0.038819
+          2059-01-01: 0.038923
+          2060-01-01: 0.039027
+          2061-01-01: 0.039131
+          2064-01-01: 0.039235
+          2071-01-01: 0.039339
+        metadata:
+          unit: /1
+          label: Remote Gaming Duty base growth per person
+          reference:
+            - title: OBR EFO October 2026 (detailed forecast tables, receipts, Table 4.10)
+              href: https://obr.uk/efo/economic-and-fiscal-outlook-october-2026/
+            - title: HMRC UK Betting and Gaming Statistics, July 2026 tables (Table_1_BG_receipts, 2024-25 and 2025-26 receipts)
+              href: https://assets.publishing.service.gov.uk/media/6ab54fd9fe72ed1e2b02f06b/2026_Jul_Bet_and_Gam_Tab.ods
+      lottery:
+        description: Growth per person in the Lottery Duty base, the duty's receipts over the rate the model charges.
+        values:
+          # Base year (2024-25): the gambling duty inputs start in model year 2024
+          2024-01-01: 0.0000
+          # Outturn (2025-26 over 2024-25) from HMRC's receipts (July 2026 Betting and Gaming tables, Table_1_BG_receipts); per head: base growth (receipts over the rate the model charges) over one plus ons.population growth
+          2025-01-01: 0.048312
+          # Forecast (2026-27 over 2025-26) from OBR EFO October 2026, receipts Table 4.10 "Lottery duty", over HMRC's receipts (July 2026 Betting and Gaming tables, Table_1_BG_receipts); per head: base growth (receipts over the rate the model charges) over one plus ons.population growth
+          2026-01-01: -0.154336
+          # Forecast (2027-2031) from OBR EFO October 2026, receipts Table 4.10; per head: base growth (receipts over the rate the model charges) over one plus ons.population growth
+          2027-01-01: 0.021712
+          2028-01-01: 0.028957
+          2029-01-01: 0.02954
+          2030-01-01: 0.026297
+          2031-01-01: 0.026866
+          # Beyond the OBR forecast: the average_earnings long-run path above; per head: (1 + that growth) / (1 + ons.population growth) - 1
+          2032-01-01: 0.026242
+          2033-01-01: 0.02874
+          2034-01-01: 0.03144
+          2035-01-01: 0.033939
+          2036-01-01: 0.036538
+          2037-01-01: 0.036641
+          2038-01-01: 0.036745
+          2040-01-01: 0.036848
+          2042-01-01: 0.036952
+          2044-01-01: 0.037056
+          2045-01-01: 0.037159
+          2047-01-01: 0.037263
+          2048-01-01: 0.037366
+          2049-01-01: 0.03747
+          2050-01-01: 0.037677
+          2051-01-01: 0.037781
+          2052-01-01: 0.037989
+          2053-01-01: 0.038092
+          2054-01-01: 0.0383
+          2055-01-01: 0.038404
+          2056-01-01: 0.038612
+          2057-01-01: 0.038715
+          2058-01-01: 0.038819
+          2059-01-01: 0.038923
+          2060-01-01: 0.039027
+          2061-01-01: 0.039131
+          2064-01-01: 0.039235
+          2071-01-01: 0.039339
+        metadata:
+          unit: /1
+          label: Lottery Duty base growth per person
+          reference:
+            - title: OBR EFO October 2026 (detailed forecast tables, receipts, Table 4.10)
+              href: https://obr.uk/efo/economic-and-fiscal-outlook-october-2026/
+            - title: HMRC UK Betting and Gaming Statistics, July 2026 tables (Table_1_BG_receipts, 2024-25 and 2025-26 receipts)
+              href: https://assets.publishing.service.gov.uk/media/6ab54fd9fe72ed1e2b02f06b/2026_Jul_Bet_and_Gam_Tab.ods
+      general_betting:
+        description: Growth per person in the General Betting Duty base, the duty's receipts over the rates the model charges, each weighted by its part's 2024-25 share of the base.
+        values:
+          # Base year (2024-25): the gambling duty inputs start in model year 2024
+          2024-01-01: 0.0000
+          # Outturn (2025-26 over 2024-25) from HMRC's receipts (July 2026 Betting and Gaming tables, Table_1_BG_receipts); per head: base growth (receipts over the rate the model charges) over one plus ons.population growth
+          2025-01-01: -0.044277
+          # Forecast (2026-27 over 2025-26) from OBR EFO October 2026, receipts Table 4.10 "General betting duty", over HMRC's receipts (July 2026 Betting and Gaming tables, Table_1_BG_receipts); per head: base growth (receipts over the rate the model charges) over one plus ons.population growth
+          2026-01-01: -0.044128
+          # Forecast (2027-2031) from OBR EFO October 2026, receipts Table 4.10; per head: base growth (receipts over the rate the model charges) over one plus ons.population growth
+          2027-01-01: 0.025705
+          2028-01-01: 0.043246
+          2029-01-01: 0.032385
+          2030-01-01: 0.026778
+          2031-01-01: 0.025912
+          # Beyond the OBR forecast: the average_earnings long-run path above; per head: (1 + that growth) / (1 + ons.population growth) - 1
+          2032-01-01: 0.026242
+          2033-01-01: 0.02874
+          2034-01-01: 0.03144
+          2035-01-01: 0.033939
+          2036-01-01: 0.036538
+          2037-01-01: 0.036641
+          2038-01-01: 0.036745
+          2040-01-01: 0.036848
+          2042-01-01: 0.036952
+          2044-01-01: 0.037056
+          2045-01-01: 0.037159
+          2047-01-01: 0.037263
+          2048-01-01: 0.037366
+          2049-01-01: 0.03747
+          2050-01-01: 0.037677
+          2051-01-01: 0.037781
+          2052-01-01: 0.037989
+          2053-01-01: 0.038092
+          2054-01-01: 0.0383
+          2055-01-01: 0.038404
+          2056-01-01: 0.038612
+          2057-01-01: 0.038715
+          2058-01-01: 0.038819
+          2059-01-01: 0.038923
+          2060-01-01: 0.039027
+          2061-01-01: 0.039131
+          2064-01-01: 0.039235
+          2071-01-01: 0.039339
+        metadata:
+          unit: /1
+          label: General Betting Duty base growth per person
+          reference:
+            - title: OBR EFO October 2026 (detailed forecast tables, receipts, Table 4.10)
+              href: https://obr.uk/efo/economic-and-fiscal-outlook-october-2026/
+            - title: HMRC UK Betting and Gaming Statistics, July 2026 tables (Table_1_BG_receipts, 2024-25 and 2025-26 receipts)
+              href: https://assets.publishing.service.gov.uk/media/6ab54fd9fe72ed1e2b02f06b/2026_Jul_Bet_and_Gam_Tab.ods
+            - title: Microcosm, FY2024-25 General Betting Duty bases split by the Gambling Commission's gross gambling yield (docs/evidence/uk-excise-quantities-1359/outputs/national_reconciliation.json)
+              href: https://github.com/PolicyEngine/microcosm/blob/main/docs/evidence/uk-excise-quantities-1359/outputs/national_reconciliation.json
+            - title: Gambling Commission, industry statistics, April 2024 to March 2025
+              href: https://www.gamblingcommission.gov.uk/statistics-and-research/publication/industry-statistics-annual-report-financial-year-april-2024-to-march-2025
+      machine_games:
+        description: Growth per person in the Machine Games Duty base, the duty's receipts over the rates the model charges, each weighted by its band's 2024-25 share of the base, with the higher-stake share of the standard-rate band at the higher rate from 1 April 2027.
+        values:
+          # Base year (2024-25): the gambling duty inputs start in model year 2024
+          2024-01-01: 0.0000
+          # Outturn (2025-26 over 2024-25) from HMRC's receipts (July 2026 Betting and Gaming tables, Table_1_BG_receipts); per head: base growth (receipts over the rate the model charges) over one plus ons.population growth
+          2025-01-01: 0.048678
+          # Forecast (2026-27 over 2025-26) from OBR EFO October 2026, receipts Table 4.10 "Machine games duty", over HMRC's receipts (July 2026 Betting and Gaming tables, Table_1_BG_receipts); per head: base growth (receipts over the rate the model charges) over one plus ons.population growth
+          2026-01-01: 0.054148
+          # Forecast (2027-2031) from OBR EFO October 2026, receipts Table 4.10; per head: base growth (receipts over the rate the model charges) over one plus ons.population growth
+          2027-01-01: -0.003614
+          2028-01-01: 0.034551
+          2029-01-01: 0.007554
+          2030-01-01: 0.009337
+          2031-01-01: 0.021314
+          # Beyond the OBR forecast: the average_earnings long-run path above; per head: (1 + that growth) / (1 + ons.population growth) - 1
+          2032-01-01: 0.026242
+          2033-01-01: 0.02874
+          2034-01-01: 0.03144
+          2035-01-01: 0.033939
+          2036-01-01: 0.036538
+          2037-01-01: 0.036641
+          2038-01-01: 0.036745
+          2040-01-01: 0.036848
+          2042-01-01: 0.036952
+          2044-01-01: 0.037056
+          2045-01-01: 0.037159
+          2047-01-01: 0.037263
+          2048-01-01: 0.037366
+          2049-01-01: 0.03747
+          2050-01-01: 0.037677
+          2051-01-01: 0.037781
+          2052-01-01: 0.037989
+          2053-01-01: 0.038092
+          2054-01-01: 0.0383
+          2055-01-01: 0.038404
+          2056-01-01: 0.038612
+          2057-01-01: 0.038715
+          2058-01-01: 0.038819
+          2059-01-01: 0.038923
+          2060-01-01: 0.039027
+          2061-01-01: 0.039131
+          2064-01-01: 0.039235
+          2071-01-01: 0.039339
+        metadata:
+          unit: /1
+          label: Machine Games Duty base growth per person
+          reference:
+            - title: OBR EFO October 2026 (detailed forecast tables, receipts, Table 4.10)
+              href: https://obr.uk/efo/economic-and-fiscal-outlook-october-2026/
+            - title: HMRC UK Betting and Gaming Statistics, July 2026 tables (Table_1_BG_receipts, 2024-25 and 2025-26 receipts)
+              href: https://assets.publishing.service.gov.uk/media/6ab54fd9fe72ed1e2b02f06b/2026_Jul_Bet_and_Gam_Tab.ods
+            - title: Gambling Commission, Industry Statistics, April 2025 to March 2026 (sheet 4, 2024-25 gaming machine yield by category)
+              href: https://www.gamblingcommission.gov.uk/statistics-and-research/publication/industry-statistics-annual-report-financial-year-april-2025-to-march-2026-official-statistics
+      gaming:
+        description: Growth per person in the Gaming Duty base, the duty's receipts over the casino effective rate the model charges.
+        values:
+          # Base year (2024-25): the gambling duty inputs start in model year 2024
+          2024-01-01: 0.0000
+          # Outturn (2025-26 over 2024-25) from HMRC's receipts (July 2026 Betting and Gaming tables, Table_1_BG_receipts); per head: base growth (receipts over the rate the model charges) over one plus ons.population growth
+          2025-01-01: 0.047963
+          # Forecast (2026-27 over 2025-26) from OBR EFO October 2026, receipts Table 4.10 "Gaming duty", over HMRC's receipts (July 2026 Betting and Gaming tables, Table_1_BG_receipts); per head: base growth (receipts over the rate the model charges) over one plus ons.population growth
+          2026-01-01: -0.000114
+          # Forecast (2027-2031) from OBR EFO October 2026, receipts Table 4.10; per head: base growth (receipts over the rate the model charges) over one plus ons.population growth
+          2027-01-01: 0.059753
+          2028-01-01: 0.000213
+          2029-01-01: -0.000768
+          2030-01-01: 0.00304
+          2031-01-01: -0.006826
+          # Beyond the OBR forecast: the average_earnings long-run path above; per head: (1 + that growth) / (1 + ons.population growth) - 1
+          2032-01-01: 0.026242
+          2033-01-01: 0.02874
+          2034-01-01: 0.03144
+          2035-01-01: 0.033939
+          2036-01-01: 0.036538
+          2037-01-01: 0.036641
+          2038-01-01: 0.036745
+          2040-01-01: 0.036848
+          2042-01-01: 0.036952
+          2044-01-01: 0.037056
+          2045-01-01: 0.037159
+          2047-01-01: 0.037263
+          2048-01-01: 0.037366
+          2049-01-01: 0.03747
+          2050-01-01: 0.037677
+          2051-01-01: 0.037781
+          2052-01-01: 0.037989
+          2053-01-01: 0.038092
+          2054-01-01: 0.0383
+          2055-01-01: 0.038404
+          2056-01-01: 0.038612
+          2057-01-01: 0.038715
+          2058-01-01: 0.038819
+          2059-01-01: 0.038923
+          2060-01-01: 0.039027
+          2061-01-01: 0.039131
+          2064-01-01: 0.039235
+          2071-01-01: 0.039339
+        metadata:
+          unit: /1
+          label: Gaming Duty base growth per person
+          reference:
+            - title: OBR EFO October 2026 (detailed forecast tables, receipts, Table 4.10)
+              href: https://obr.uk/efo/economic-and-fiscal-outlook-october-2026/
+            - title: HMRC UK Betting and Gaming Statistics, July 2026 tables (Table_1_BG_receipts, 2024-25 and 2025-26 receipts)
+              href: https://assets.publishing.service.gov.uk/media/6ab54fd9fe72ed1e2b02f06b/2026_Jul_Bet_and_Gam_Tab.ods
+      bingo:
+        description: Growth per person in the Bingo Duty base, the duty's receipts over the rate the model charges; the base holds flat once the rate is zero.
+        values:
+          # Base year (2024-25): the gambling duty inputs start in model year 2024
+          2024-01-01: 0.0000
+          # Outturn (2025-26 over 2024-25) from HMRC's receipts (July 2026 Betting and Gaming tables, Table_1_BG_receipts); per head: base growth (receipts over the rate the model charges) over one plus ons.population growth
+          2025-01-01: 0.029891
+          # Forecast (2026-27 over 2025-26) from OBR EFO October 2026, receipts Table 4.10 "Bingo duty", over HMRC's receipts (July 2026 Betting and Gaming tables, Table_1_BG_receipts); per head: base growth (receipts over the rate the model charges) over one plus ons.population growth
+          2026-01-01: -0.001996
+          # Forecast (2027-2031) from OBR EFO October 2026, receipts Table 4.10; per head: base growth (receipts over the rate the model charges) over one plus ons.population growth
+          2027-01-01: -0.001298
+          2028-01-01: -0.001697
+          2029-01-01: -0.002096
+          2030-01-01: -0.002494
+          2031-01-01: -0.002394
+          # Beyond the OBR forecast: held flat, as the rate is zero; per head: (1 + that growth) / (1 + ons.population growth) - 1
+          2032-01-01: -0.002195
+          2033-01-01: -0.002096
+          2034-01-01: -0.001896
+          2035-01-01: -0.001797
+          2036-01-01: -0.001697
+          2037-01-01: -0.001597
+          2038-01-01: -0.001498
+          2040-01-01: -0.001398
+          2042-01-01: -0.001298
+          2044-01-01: -0.001199
+          2045-01-01: -0.001099
+          2047-01-01: -0.000999
+          2048-01-01: -0.000899
+          2049-01-01: -0.000799
+          2050-01-01: -0.0006
+          2051-01-01: -0.0005
+          2052-01-01: -0.0003
+          2053-01-01: -0.0002
+          2054-01-01: 0.0000
+          2055-01-01: 0.0001
+          2056-01-01: 0.0003
+          2057-01-01: 0.0004
+          2058-01-01: 0.0005
+          2059-01-01: 0.0006
+          2060-01-01: 0.0007
+          2061-01-01: 0.000801
+          2064-01-01: 0.000901
+          2071-01-01: 0.001001
+        metadata:
+          unit: /1
+          label: Bingo Duty base growth per person
+          reference:
+            - title: OBR EFO October 2026 (detailed forecast tables, receipts, Table 4.10)
+              href: https://obr.uk/efo/economic-and-fiscal-outlook-october-2026/
+            - title: HMRC UK Betting and Gaming Statistics, July 2026 tables (Table_1_BG_receipts, 2024-25 and 2025-26 receipts)
+              href: https://assets.publishing.service.gov.uk/media/6ab54fd9fe72ed1e2b02f06b/2026_Jul_Bet_and_Gam_Tab.ods
+      pool_betting:
+        description: Growth per person in the Pool Betting Duty base, the duty's receipts over the rate the model charges.
+        values:
+          # Base year (2024-25): the gambling duty inputs start in model year 2024
+          2024-01-01: 0.0000
+          # Outturn (2025-26 over 2024-25) from HMRC's receipts (July 2026 Betting and Gaming tables, Table_1_BG_receipts); per head: base growth (receipts over the rate the model charges) over one plus ons.population growth
+          2025-01-01: -0.512992
+          # Forecast (2026-27 over 2025-26) from OBR EFO October 2026, receipts Table 4.10 "Pool betting duty", over HMRC's receipts (July 2026 Betting and Gaming tables, Table_1_BG_receipts); per head: base growth (receipts over the rate the model charges) over one plus ons.population growth
+          2026-01-01: -0.288858
+          # Forecast (2027-2031) from OBR EFO October 2026, receipts Table 4.10; per head: base growth (receipts over the rate the model charges) over one plus ons.population growth
+          2027-01-01: -0.053757
+          2028-01-01: 0.064652
+          2029-01-01: -0.009525
+          2030-01-01: 0.053325
+          2031-01-01: 0.040869
+          # Beyond the OBR forecast: the average_earnings long-run path above; per head: (1 + that growth) / (1 + ons.population growth) - 1
+          2032-01-01: 0.026242
+          2033-01-01: 0.02874
+          2034-01-01: 0.03144
+          2035-01-01: 0.033939
+          2036-01-01: 0.036538
+          2037-01-01: 0.036641
+          2038-01-01: 0.036745
+          2040-01-01: 0.036848
+          2042-01-01: 0.036952
+          2044-01-01: 0.037056
+          2045-01-01: 0.037159
+          2047-01-01: 0.037263
+          2048-01-01: 0.037366
+          2049-01-01: 0.03747
+          2050-01-01: 0.037677
+          2051-01-01: 0.037781
+          2052-01-01: 0.037989
+          2053-01-01: 0.038092
+          2054-01-01: 0.0383
+          2055-01-01: 0.038404
+          2056-01-01: 0.038612
+          2057-01-01: 0.038715
+          2058-01-01: 0.038819
+          2059-01-01: 0.038923
+          2060-01-01: 0.039027
+          2061-01-01: 0.039131
+          2064-01-01: 0.039235
+          2071-01-01: 0.039339
+        metadata:
+          unit: /1
+          label: Pool Betting Duty base growth per person
+          reference:
+            - title: OBR EFO October 2026 (detailed forecast tables, receipts, Table 4.10)
+              href: https://obr.uk/efo/economic-and-fiscal-outlook-october-2026/
+            - title: HMRC UK Betting and Gaming Statistics, July 2026 tables (Table_1_BG_receipts, 2024-25 and 2025-26 receipts)
+              href: https://assets.publishing.service.gov.uk/media/6ab54fd9fe72ed1e2b02f06b/2026_Jul_Bet_and_Gam_Tab.ods
+
     gdp:
       description: Per capita nominal GDP year-on-year growth.
       values:
@@ -888,6 +1440,9 @@ obr:
         2030-01-01: 0.0343
         2031-01-01: 0.0332
       metadata:
+        # Anchor the index at 1 on 1 January 2020 so it includes the
+        # 2021 growth, the first listed (#2692).
+        index_base_year: 2020
         unit: /1
         label: Per capita GDP growth
         reference:
@@ -913,6 +1468,9 @@ obr:
         2030-01-01: 0.0404
         2031-01-01: 0.0400
       metadata:
+        # Anchor the index at 1 on 1 January 2020 so it includes the
+        # 2021 growth, the first listed (#2692).
+        index_base_year: 2020
         unit: /1
         label: Per capita mixed income growth
         reference:
@@ -943,6 +1501,352 @@ obr:
           - title: OBR EFO October 2026 (detailed forecast tables, economy, Table 1.12)
             href: https://obr.uk/efo/economic-and-fiscal-outlook-october-2026/
 
+    savings_income:
+      description: Per capita savings income year-on-year growth.
+      values:
+        # obr.savings_income divided by one plus ons.population, both for
+        # the fiscal year starting in year t: (1 + growth) / (1 + population)
+        # - 1, rounded to 4 decimals. Dataset projection grows household
+        # weights by population, so each person's savings income grows by
+        # this from 2022 to 2025 (data/economic_assumptions.py, growth_rate).
+        2022-01-01: 0.4880
+        2023-01-01: 1.2681
+        2024-01-01: 0.3366
+        2025-01-01: 0.0032
+        2026-01-01: 0.0047
+        2027-01-01: 0.0600
+        2028-01-01: 0.0496
+        2029-01-01: 0.0472
+        2030-01-01: 0.0530
+        2031-01-01: 0.0564
+      metadata:
+        unit: /1
+        label: Per capita savings income growth
+        reference:
+          - title: OBR, Economic and fiscal outlook October 2026, detailed forecast tables, receipts, Table 4.5, divided by ons.population growth
+            href: https://obr.uk/efo/economic-and-fiscal-outlook-october-2026/
+
+    # Alcohol and tobacco clearances per person (#2596), which project the
+    # household quantity inputs (data/uprating_indices.yaml). Each is the
+    # growth in the OBR's clearances of a product group over one plus
+    # ons.population growth, to six decimals: (1 + clearance growth) /
+    # (1 + population growth) - 1. Dataset projection grows household
+    # weights by ons.population, so the weighted quantity grows with the
+    # clearances. The outturn year's growth divides this EFO's outturn by the
+    # previous EFO's outturn for the year before. After the OBR's forecast
+    # the clearances hold flat, as road fuel volume does.
+    # policyengine_uk/utils/import_obr_forecasts.py rewrites these series
+    # from a new EFO's receipts tables and the ons.population growth below,
+    # and keeps the 2024 base year.
+    tobacco_clearances:
+      cigarettes:
+        description: Growth per person in the OBR's cigarette clearances, which projects each household's cigarettes_per_week.
+        values:
+          # Base year (2024-25): the alcohol and tobacco duties start in model year 2024
+          2024-01-01: 0.0000
+          # Outturn (2025-26 over 2024-25) from OBR EFO October 2026 over March 2026, receipts Table 4.11 (March 2026: Table 3.11) "Cigarette clearances (million sticks)"; per head: clearance growth over one plus ons.population growth
+          2025-01-01: -0.102653
+          # Forecast (2026-2031) from OBR EFO October 2026, receipts Table 4.11; per head: clearance growth over one plus ons.population growth
+          2026-01-01: -0.105009
+          2027-01-01: -0.102347
+          2028-01-01: -0.083831
+          2029-01-01: -0.092617
+          2030-01-01: -0.068657
+          2031-01-01: -0.06894
+          # Beyond the OBR forecast: clearances held flat: 1 / (1 + ons.population growth) - 1
+          2032-01-01: -0.002195
+          2033-01-01: -0.002096
+          2034-01-01: -0.001896
+          2035-01-01: -0.001797
+          2036-01-01: -0.001697
+          2037-01-01: -0.001597
+          2038-01-01: -0.001498
+          2040-01-01: -0.001398
+          2042-01-01: -0.001298
+          2044-01-01: -0.001199
+          2045-01-01: -0.001099
+          2047-01-01: -0.000999
+          2048-01-01: -0.000899
+          2049-01-01: -0.000799
+          2050-01-01: -0.0006
+          2051-01-01: -0.0005
+          2052-01-01: -0.0003
+          2053-01-01: -0.0002
+          2054-01-01: 0.0000
+          2055-01-01: 0.0001
+          2056-01-01: 0.0003
+          2057-01-01: 0.0004
+          2058-01-01: 0.0005
+          2059-01-01: 0.0006
+          2060-01-01: 0.0007
+          2061-01-01: 0.000801
+          2064-01-01: 0.000901
+          2071-01-01: 0.001001
+        metadata:
+          unit: /1
+          label: Cigarette clearances growth per person
+          reference:
+            - title: OBR EFO October 2026 (detailed forecast tables, receipts, Table 4.11)
+              href: https://obr.uk/efo/economic-and-fiscal-outlook-october-2026/
+            - title: OBR EFO March 2026 (detailed forecast tables, receipts, Table 3.11; 2024-25 outturn)
+              href: https://obr.uk/efo/economic-and-fiscal-outlook-march-2026/
+      hand_rolling_tobacco:
+        description: Growth per person in the OBR's hand-rolled tobacco clearances, which projects each household's hand_rolling_tobacco_grams_per_week.
+        values:
+          # Base year (2024-25): the alcohol and tobacco duties start in model year 2024
+          2024-01-01: 0.0000
+          # Outturn (2025-26 over 2024-25) from OBR EFO October 2026 over March 2026, receipts Table 4.11 (March 2026: Table 3.11) "Hand rolled tobacco clearances"; per head: clearance growth over one plus ons.population growth
+          2025-01-01: -0.17412
+          # Forecast (2026-2031) from OBR EFO October 2026, receipts Table 4.11; per head: clearance growth over one plus ons.population growth
+          2026-01-01: -0.069369
+          2027-01-01: -0.073763
+          2028-01-01: -0.083858
+          2029-01-01: -0.064999
+          2030-01-01: -0.041711
+          2031-01-01: -0.048922
+          # Beyond the OBR forecast: clearances held flat: 1 / (1 + ons.population growth) - 1
+          2032-01-01: -0.002195
+          2033-01-01: -0.002096
+          2034-01-01: -0.001896
+          2035-01-01: -0.001797
+          2036-01-01: -0.001697
+          2037-01-01: -0.001597
+          2038-01-01: -0.001498
+          2040-01-01: -0.001398
+          2042-01-01: -0.001298
+          2044-01-01: -0.001199
+          2045-01-01: -0.001099
+          2047-01-01: -0.000999
+          2048-01-01: -0.000899
+          2049-01-01: -0.000799
+          2050-01-01: -0.0006
+          2051-01-01: -0.0005
+          2052-01-01: -0.0003
+          2053-01-01: -0.0002
+          2054-01-01: 0.0000
+          2055-01-01: 0.0001
+          2056-01-01: 0.0003
+          2057-01-01: 0.0004
+          2058-01-01: 0.0005
+          2059-01-01: 0.0006
+          2060-01-01: 0.0007
+          2061-01-01: 0.000801
+          2064-01-01: 0.000901
+          2071-01-01: 0.001001
+        metadata:
+          unit: /1
+          label: Hand-rolled tobacco clearances growth per person
+          reference:
+            - title: OBR EFO October 2026 (detailed forecast tables, receipts, Table 4.11)
+              href: https://obr.uk/efo/economic-and-fiscal-outlook-october-2026/
+            - title: OBR EFO March 2026 (detailed forecast tables, receipts, Table 3.11; 2024-25 outturn)
+              href: https://obr.uk/efo/economic-and-fiscal-outlook-march-2026/
+      other_tobacco_products:
+        description: Growth per person in the OBR's clearances of other tobacco products, which projects each household's cigars_grams_per_week, other_tobacco_grams_per_week and heated_tobacco_grams_per_week.
+        values:
+          # Base year (2024-25): the alcohol and tobacco duties start in model year 2024
+          2024-01-01: 0.0000
+          # Outturn (2025-26 over 2024-25) from OBR EFO October 2026 over March 2026, receipts Table 4.11 (March 2026: Table 3.11) "Other tobacco products"; per head: clearance growth over one plus ons.population growth
+          2025-01-01: -0.13903
+          # Forecast (2026-2031) from OBR EFO October 2026, receipts Table 4.11; per head: clearance growth over one plus ons.population growth
+          2026-01-01: -0.053308
+          2027-01-01: -0.042058
+          2028-01-01: -0.083858
+          2029-01-01: -0.050588
+          2030-01-01: -0.039029
+          2031-01-01: -0.058055
+          # Beyond the OBR forecast: clearances held flat: 1 / (1 + ons.population growth) - 1
+          2032-01-01: -0.002195
+          2033-01-01: -0.002096
+          2034-01-01: -0.001896
+          2035-01-01: -0.001797
+          2036-01-01: -0.001697
+          2037-01-01: -0.001597
+          2038-01-01: -0.001498
+          2040-01-01: -0.001398
+          2042-01-01: -0.001298
+          2044-01-01: -0.001199
+          2045-01-01: -0.001099
+          2047-01-01: -0.000999
+          2048-01-01: -0.000899
+          2049-01-01: -0.000799
+          2050-01-01: -0.0006
+          2051-01-01: -0.0005
+          2052-01-01: -0.0003
+          2053-01-01: -0.0002
+          2054-01-01: 0.0000
+          2055-01-01: 0.0001
+          2056-01-01: 0.0003
+          2057-01-01: 0.0004
+          2058-01-01: 0.0005
+          2059-01-01: 0.0006
+          2060-01-01: 0.0007
+          2061-01-01: 0.000801
+          2064-01-01: 0.000901
+          2071-01-01: 0.001001
+        metadata:
+          unit: /1
+          label: Other tobacco products clearances growth per person
+          reference:
+            - title: OBR EFO October 2026 (detailed forecast tables, receipts, Table 4.11)
+              href: https://obr.uk/efo/economic-and-fiscal-outlook-october-2026/
+            - title: OBR EFO March 2026 (detailed forecast tables, receipts, Table 3.11; 2024-25 outturn)
+              href: https://obr.uk/efo/economic-and-fiscal-outlook-march-2026/
+    alcohol_clearances:
+      beer_and_cider:
+        description: Growth per person in the OBR's beer and cider clearances, which projects each household's beer_litres, cider_litres and sparkling_cider_litres.
+        values:
+          # Base year (2024-25): the alcohol and tobacco duties start in model year 2024
+          2024-01-01: 0.0000
+          # Outturn (2025-26 over 2024-25) from OBR EFO October 2026 over March 2026, receipts Table 4.12 (March 2026: Table 3.12) "Beer and cider"; per head: clearance growth over one plus ons.population growth
+          2025-01-01: -0.030668
+          # Forecast (2026-2031) from OBR EFO October 2026, receipts Table 4.12; per head: clearance growth over one plus ons.population growth
+          2026-01-01: -0.020398
+          2027-01-01: -0.021805
+          2028-01-01: -0.008938
+          2029-01-01: -0.007436
+          2030-01-01: -0.011936
+          2031-01-01: -0.012643
+          # Beyond the OBR forecast: clearances held flat: 1 / (1 + ons.population growth) - 1
+          2032-01-01: -0.002195
+          2033-01-01: -0.002096
+          2034-01-01: -0.001896
+          2035-01-01: -0.001797
+          2036-01-01: -0.001697
+          2037-01-01: -0.001597
+          2038-01-01: -0.001498
+          2040-01-01: -0.001398
+          2042-01-01: -0.001298
+          2044-01-01: -0.001199
+          2045-01-01: -0.001099
+          2047-01-01: -0.000999
+          2048-01-01: -0.000899
+          2049-01-01: -0.000799
+          2050-01-01: -0.0006
+          2051-01-01: -0.0005
+          2052-01-01: -0.0003
+          2053-01-01: -0.0002
+          2054-01-01: 0.0000
+          2055-01-01: 0.0001
+          2056-01-01: 0.0003
+          2057-01-01: 0.0004
+          2058-01-01: 0.0005
+          2059-01-01: 0.0006
+          2060-01-01: 0.0007
+          2061-01-01: 0.000801
+          2064-01-01: 0.000901
+          2071-01-01: 0.001001
+        metadata:
+          unit: /1
+          label: Beer and cider clearances growth per person
+          reference:
+            - title: OBR EFO October 2026 (detailed forecast tables, receipts, Table 4.12)
+              href: https://obr.uk/efo/economic-and-fiscal-outlook-october-2026/
+            - title: OBR EFO March 2026 (detailed forecast tables, receipts, Table 3.12; 2024-25 outturn)
+              href: https://obr.uk/efo/economic-and-fiscal-outlook-march-2026/
+      wine:
+        description: Growth per person in the OBR's wine clearances, including other fermented products, which projects each household's wine_litres and other_fermented_litres.
+        values:
+          # Base year (2024-25): the alcohol and tobacco duties start in model year 2024
+          2024-01-01: 0.0000
+          # Outturn (2025-26 over 2024-25) from OBR EFO October 2026 over March 2026, receipts Table 4.12 (March 2026: Table 3.12) "Wine"; per head: clearance growth over one plus ons.population growth
+          2025-01-01: -0.034606
+          # Forecast (2026-2031) from OBR EFO October 2026, receipts Table 4.12; per head: clearance growth over one plus ons.population growth
+          2026-01-01: -0.002797
+          2027-01-01: -0.018867
+          2028-01-01: -0.008149
+          2029-01-01: -0.008291
+          2030-01-01: -0.012466
+          2031-01-01: -0.011764
+          # Beyond the OBR forecast: clearances held flat: 1 / (1 + ons.population growth) - 1
+          2032-01-01: -0.002195
+          2033-01-01: -0.002096
+          2034-01-01: -0.001896
+          2035-01-01: -0.001797
+          2036-01-01: -0.001697
+          2037-01-01: -0.001597
+          2038-01-01: -0.001498
+          2040-01-01: -0.001398
+          2042-01-01: -0.001298
+          2044-01-01: -0.001199
+          2045-01-01: -0.001099
+          2047-01-01: -0.000999
+          2048-01-01: -0.000899
+          2049-01-01: -0.000799
+          2050-01-01: -0.0006
+          2051-01-01: -0.0005
+          2052-01-01: -0.0003
+          2053-01-01: -0.0002
+          2054-01-01: 0.0000
+          2055-01-01: 0.0001
+          2056-01-01: 0.0003
+          2057-01-01: 0.0004
+          2058-01-01: 0.0005
+          2059-01-01: 0.0006
+          2060-01-01: 0.0007
+          2061-01-01: 0.000801
+          2064-01-01: 0.000901
+          2071-01-01: 0.001001
+        metadata:
+          unit: /1
+          label: Wine clearances growth per person
+          reference:
+            - title: OBR EFO October 2026 (detailed forecast tables, receipts, Table 4.12)
+              href: https://obr.uk/efo/economic-and-fiscal-outlook-october-2026/
+            - title: OBR EFO March 2026 (detailed forecast tables, receipts, Table 3.12; 2024-25 outturn)
+              href: https://obr.uk/efo/economic-and-fiscal-outlook-march-2026/
+      spirits:
+        description: Growth per person in the OBR's spirits clearances, including spirit-based ready-to-drinks, which projects each household's spirits_litres.
+        values:
+          # Base year (2024-25): the alcohol and tobacco duties start in model year 2024
+          2024-01-01: 0.0000
+          # Outturn (2025-26 over 2024-25) from OBR EFO October 2026 over March 2026, receipts Table 4.12 (March 2026: Table 3.12) "Spirits"; per head: clearance growth over one plus ons.population growth
+          2025-01-01: -0.016504
+          # Forecast (2026-2031) from OBR EFO October 2026, receipts Table 4.12; per head: clearance growth over one plus ons.population growth
+          2026-01-01: -0.009907
+          2027-01-01: -0.0181
+          2028-01-01: -0.005966
+          2029-01-01: -0.006394
+          2030-01-01: -0.012237
+          2031-01-01: -0.009692
+          # Beyond the OBR forecast: clearances held flat: 1 / (1 + ons.population growth) - 1
+          2032-01-01: -0.002195
+          2033-01-01: -0.002096
+          2034-01-01: -0.001896
+          2035-01-01: -0.001797
+          2036-01-01: -0.001697
+          2037-01-01: -0.001597
+          2038-01-01: -0.001498
+          2040-01-01: -0.001398
+          2042-01-01: -0.001298
+          2044-01-01: -0.001199
+          2045-01-01: -0.001099
+          2047-01-01: -0.000999
+          2048-01-01: -0.000899
+          2049-01-01: -0.000799
+          2050-01-01: -0.0006
+          2051-01-01: -0.0005
+          2052-01-01: -0.0003
+          2053-01-01: -0.0002
+          2054-01-01: 0.0000
+          2055-01-01: 0.0001
+          2056-01-01: 0.0003
+          2057-01-01: 0.0004
+          2058-01-01: 0.0005
+          2059-01-01: 0.0006
+          2060-01-01: 0.0007
+          2061-01-01: 0.000801
+          2064-01-01: 0.000901
+          2071-01-01: 0.001001
+        metadata:
+          unit: /1
+          label: Spirits clearances growth per person
+          reference:
+            - title: OBR EFO October 2026 (detailed forecast tables, receipts, Table 4.12)
+              href: https://obr.uk/efo/economic-and-fiscal-outlook-october-2026/
+            - title: OBR EFO March 2026 (detailed forecast tables, receipts, Table 3.12; 2024-25 outturn)
+              href: https://obr.uk/efo/economic-and-fiscal-outlook-march-2026/
+
   house_prices:
     description: House prices year-on-year growth.
     values:
@@ -960,6 +1864,9 @@ obr:
       2030-01-01: 0.0275
       2031-01-01: 0.0275
     metadata:
+      # Anchor the index at 1 on 1 January 2020 so it includes the
+      # 2021 growth, the first listed (#2692).
+      index_base_year: 2020
       unit: /1
       label: House prices growth
       reference:
@@ -988,6 +1895,9 @@ obr:
       # Later years hold the 2030 rate.
       2030-01-01: 0.0553
     metadata:
+      # Anchor the index at 1 on 1 January 2020 so it includes the
+      # 2021 growth, the first listed (#2692).
+      index_base_year: 2020
       unit: /1
       label: Mortgage interest growth
       reference:
@@ -1067,6 +1977,8 @@ obr:
           href: https://obr.uk/efo/economic-and-fiscal-outlook-october-2026/
 
 ons:
+  metadata:
+    label: ONS
   population:
     description: Population year-on-year growth.
     # The OBR's October 2026 population, then the ONS principal projection.
@@ -1089,7 +2001,8 @@ ons:
     #   published.
     # The per_capita series under obr and orr are derived from this series;
     # re-derive them, and the petrol and diesel spending proxies, whenever it
-    # changes.
+    # changes. import_obr_forecasts.py rewrites the alcohol and tobacco
+    # clearance series from it.
     values:
       2021-01-01: 0.0036
       2022-01-01: 0.0105
@@ -1145,6 +2058,9 @@ ons:
       2072-01-01: -0.0010
       2073-01-01: -0.0010
     metadata:
+      # Anchor the index at 1 on 1 January 2020 so it includes the
+      # 2021 growth, the first listed (#2692).
+      index_base_year: 2020
       unit: /1
       label: Population growth
       reference:
@@ -1526,6 +2442,8 @@ ofwat:
         - title: Ofwat, "Our final determinations for the 2024 price review - sector summary" (19 December 2024), page 21
           href: https://www.ofwat.gov.uk/wp-content/uploads/2024/12/PR24-FD-sector-summary-revised.pdf
 scottish_water:
+  metadata:
+    label: Scottish Water
   water_bills:
     description: Year-on-year growth in Scottish Water's household water and sewerage charges.
     # Scottish Water sets Scotland's household charges within limits from the
@@ -1536,22 +2454,32 @@ scottish_water:
     #   announced and WICS approved for each year. Every council tax band's
     #   charge is a fixed fraction of Band D, so each band rises by the same
     #   percentage.
-    # - 2027-2029: the core cap in WICS's Draft Determination for 2027-33
-    #   (consultation 30 June to 1 September 2026), CPI + 2% in each of the
-    #   first three years (para. 9.1.3), with CPI from WICS's forecast of
-    #   October CPI in the previous year, 1.9%, 1.9% and 2.1% (Table 68, from
-    #   OBR's March 2026 forecast). WICS publishes the Final Determination on
-    #   29 October 2026; replace these with it.
-    # Later years hold the 2029-30 rate.
+    # - 2027-2032: a projection using WICS's Final Determination for 2027-33
+    #   (12 November 2026), Tables 163-164 and section 9.6.1/Table 171.
+    #   WICS uses the Bank of England's July 2026 Monetary Policy Report
+    #   inflation forecasts, with the Bank's 2% long-term inflation target
+    #   where MPR forecasts are unavailable (paragraph 9.5.11).
+    #   The central forecast adds 2.5 percentage points to charge inflation
+    #   of 3.2%, 2.1%, 1.9%, 2.0%, 2.0% and 2.0%. It assumes that Scottish
+    #   Water meets the West Central Bioresources conditions: in 2030-2032,
+    #   the unconditional real cap is 0.5%, plus a conditional 2.0% for WCB.
+    #   The additional conditional 0.3% for uncertain costs is excluded.
+    #   Charge inflation uses the previous October for 2027-28, then the
+    #   previous September from 2028-29. These are projected cap-profile
+    #   increases, not announced annual charges; replace them with outturns
+    #   when available. The core cap applies cumulatively over the period.
     values:
       2022-01-01: 0.042
       2023-01-01: 0.05
       2024-01-01: 0.088
       2025-01-01: 0.099
       2026-01-01: 0.0867
-      2027-01-01: 0.039
-      2028-01-01: 0.039
-      2029-01-01: 0.041
+      2027-01-01: 0.057
+      2028-01-01: 0.046
+      2029-01-01: 0.044
+      2030-01-01: 0.045
+      2031-01-01: 0.045
+      2032-01-01: 0.045
     metadata:
       unit: /1
       label: Scottish Water household charges growth
@@ -1566,11 +2494,11 @@ scottish_water:
           href: https://www.scottishwater.co.uk/About-Us/News-and-Views/2025/01/Charges-2025-to-2026-Announcement
         - title: Scottish Water, "Average water bills to rise £42 in 2026" (22 January 2026; 8.67%)
           href: https://www.scottishwater.co.uk/about-us/news-and-views/2026/01/230126-charges-2026
-        - title: WICS, Strategic Review of Charges 2027-33 Draft Determination (June 2026), para. 9.1.3 (CPI + 2% core cap) and Table 68 (CPI forecast, p. 258)
-          href: https://wics.scot/system/files/2026-06/Draft-Determination-2027-33.pdf
-        - title: WICS, "WICS publishes 2027-33 Draft Determination" (Final Determination 29 October 2026)
-          href: https://wics.scot/latest/wics-publishes-2027-33-draft-determination
+        - title: "WICS, Strategic Review of Charges 2027-33 Final Determination (12 November 2026), Tables 163-164 and section 9.6.1/Table 171 (printed pp. 388-389 and 393)"
+          href: https://www.wics.scot/system/files/2026-11/Final-Determination-2027-33-main-document.pdf#page=389
 finance_ni:
+  metadata:
+    label: Finance NI
   domestic_rates:
     description: Growth in the average Northern Ireland domestic rates bill (regional rate plus district rate), used to project the domestic_rates dataset input.
     # A Northern Ireland household's rates bill is its capital value times
@@ -1652,6 +2580,8 @@ finance_ni:
           href: https://www.ons.gov.uk/economy/governmentpublicsectorandtaxes/publicsectorfinance/methodologies/countryandregionalpublicsectorfinancesmethodologyguide
 
 orr:
+  metadata:
+    label: ORR
   per_capita:
     rail_passenger_journeys:
       description: Growth in rail passenger journeys per person.
@@ -1720,6 +2650,9 @@ orr:
         2072-01-01: 0.0010  # 1 / 0.9990 - 1
         2073-01-01: 0.0010  # 1 / 0.9990 - 1
       metadata:
+        # Anchor the index at 1 on 1 January 2020 so it includes the
+        # 2021 growth, the first listed (#2692).
+        index_base_year: 2020
         unit: /1
         label: Rail passenger journeys growth per person
         reference:

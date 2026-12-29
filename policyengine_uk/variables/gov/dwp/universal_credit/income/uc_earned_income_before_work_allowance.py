@@ -38,6 +38,18 @@ class uc_earned_income_before_work_allowance(Variable):
         # of joint claimants, their combined earned income)", so only the
         # claimants' earned income counts.
         claimants = benunit.members("is_uc_assessed_claimant", period)
-        return add_for_members(
+        with_floor = add_for_members(
             benunit, period, ["uc_individual_earned_income"], claimants
+        )
+        mif = parameters(
+            period
+        ).gov.dwp.universal_credit.means_test.minimum_income_floor
+        if mif.suspended_months == 0:
+            return with_floor
+        actual = add_for_members(
+            benunit, period, ["uc_individual_earned_income_before_mif"], claimants
+        )
+        # Apply the couple limit before weighting the extra earnings.
+        return actual + (with_floor - actual) * (
+            1 - mif.suspended_months / MONTHS_IN_YEAR
         )

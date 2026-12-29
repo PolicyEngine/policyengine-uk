@@ -76,7 +76,7 @@ def rules_match_baseline(simulation: Simulation) -> bool:
     """
     return same_rules(
         simulation.tax_benefit_system,
-        simulation.baseline.tax_benefit_system,
+        simulation.current_law_system,
         RESPONSE_PARAMETERS,
     )
 
@@ -98,10 +98,10 @@ def measure_capital_gains_mtrs(person, period) -> tuple[np.ndarray, np.ndarray]:
     rate change however large the reform.
     """
     simulation: Simulation = person.simulation
-    baseline = simulation.baseline
-    if baseline is None or rules_match_baseline(simulation):
+    if not simulation.compares_with_current_law or rules_match_baseline(simulation):
         zeros = np.zeros(person.count)
         return zeros, zeros
+    baseline = simulation.current_law_simulation()
     baseline_count = baseline.populations["person"].count
     if baseline_count != person.count:
         raise ValueError(
@@ -119,11 +119,22 @@ def measure_capital_gains_mtrs(person, period) -> tuple[np.ndarray, np.ndarray]:
 
 
 def badr_gains_before_response(person, period) -> np.ndarray:
-    """Gains qualifying for Business Asset Disposal Relief before any response,
-    up to the person's total gains. The lifetime limit is not applied: gains
-    above it still qualify, and are charged at the main rates."""
+    """Gains qualifying for Business Asset Disposal Relief or Investors' Relief
+    before any response, up to the person's total gains. The lifetime limits
+    are not applied: gains above them still qualify, and are charged at the
+    main rates."""
     gains = person("capital_gains_before_response", period)
-    return np.maximum(0, np.minimum(person("capital_gains_badr", period), gains))
+    badr = np.maximum(0, np.minimum(person("capital_gains_badr", period), gains))
+    return badr + investors_relief_gains_before_response(person, period)
+
+
+def investors_relief_gains_before_response(person, period) -> np.ndarray:
+    """The part of those gains under Investors' Relief: what Business Asset
+    Disposal Relief gains leave of the person's total gains."""
+    gains = person("capital_gains_before_response", period)
+    badr = np.maximum(0, np.minimum(person("capital_gains_badr", period), gains))
+    left = np.maximum(0, gains - badr)
+    return np.clip(person("capital_gains_investors_relief", period), 0, left)
 
 
 class CapitalGainsResponseWarning(UserWarning):
@@ -335,7 +346,10 @@ def realisation_factors(person, period, parameters):
     person with gains or losses to respond.
     """
     assumption = _resolve(person.simulation, period, parameters)
-    if person.simulation.baseline is None or assumption.convention == "static":
+    if (
+        not person.simulation.compares_with_current_law
+        or assumption.convention == "static"
+    ):
         return None
     if not np.any(person("capital_gains_before_response", period) != 0):
         return None

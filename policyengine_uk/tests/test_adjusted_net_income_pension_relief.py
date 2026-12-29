@@ -184,8 +184,9 @@ def test_supplied_ani_preserves_explicit_annual_allowance_and_student_loan(templ
         "pension_contributions_relief": 60_000,
         "adjusted_net_income": 90_000,
         "net_income": 150_000,
-        # (150,000 - 27,295) * 9%.
-        "student_loan_repayment": 11_043.45,
+        # Payroll repayments are on pay alone, before the pension contributions:
+        # (150,000 - 27,295) * 9% = 11,043.45, or 12 months of £920.
+        "student_loan_repayment": 11_040,
     }.items():
         assert ordinary[name][0] == pytest.approx(expected, abs=0.01), name
         assert supplied[name][0] == pytest.approx(expected, abs=0.01), name

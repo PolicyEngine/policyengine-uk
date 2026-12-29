@@ -1,0 +1,58 @@
+metadata:
+  label: Income-related ESA student income
+travel:
+  description: Travel costs deducted each academic year from a student's loan or, if no loan is available, grant for income-related ESA.
+  metadata:
+    label: Income-related ESA student travel deduction
+    period: year
+    unit: currency-GBP
+    reference:
+      - title: Employment and Support Allowance Regulations 2008, regulation 132(3)(a)
+        href: https://www.legislation.gov.uk/uksi/2008/794/regulation/132
+      - title: Employment and Support Allowance Regulations 2008, regulation 137(6)(a)
+        href: https://www.legislation.gov.uk/uksi/2008/794/regulation/137
+      - title: Social Security (Students and Miscellaneous Amendments) Regulations 2009, regulations 1(3) and 2(2), (4)(e)
+        href: https://www.legislation.gov.uk/uksi/2009/1575/made
+  values:
+    2008-10-27: 295
+    2009-09-01: 303
+books_and_equipment:
+  description: Cost of books and equipment deducted each academic year from a student's loan or, if no loan is available, grant for income-related ESA.
+  metadata:
+    label: Income-related ESA student books and equipment deduction
+    period: year
+    unit: currency-GBP
+    reference:
+      - title: Employment and Support Allowance Regulations 2008, regulation 132(3)(b)
+        href: https://www.legislation.gov.uk/uksi/2008/794/regulation/132
+      - title: Employment and Support Allowance Regulations 2008, regulation 137(6)(b)
+        href: https://www.legislation.gov.uk/uksi/2008/794/regulation/137
+      - title: Social Security (Students and Miscellaneous Amendments) Regulations 2009, regulations 1(3) and 2(3), (4)(e)
+        href: https://www.legislation.gov.uk/uksi/2009/1575/made
+  values:
+    2008-10-27: 380
+    2009-09-01: 390
+weekly_loan_disregard:
+  description: Weekly amount of a student loan disregarded when assessing income for income-related ESA.
+  metadata:
+    label: Income-related ESA student loan disregard
+    period: week
+    unit: currency-GBP
+    reference:
+      - title: Employment and Support Allowance Regulations 2008, regulation 137(3)
+        href: https://www.legislation.gov.uk/uksi/2008/794/regulation/137
+  values:
+    2008-10-27: 10
+loan_weeks:
+  description: Assumed number of benefit weeks over which income-related ESA spreads a student loan in a continuing year of a September course.
+  metadata:
+    label: Income-related ESA student loan weeks
+    period: year
+    unit: week
+    reference:
+      - title: Employment and Support Allowance Regulations 2008, regulation 137(3)(e)
+        href: https://www.legislation.gov.uk/uksi/2008/794/regulation/137
+  values:
+    # Assume the first benefit week begins on 1 September. Count complete
+    # benefit weeks ending on or before 30 June under regulation 137(3)(e).
+    2008-10-27: 43

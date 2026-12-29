@@ -1,0 +1,17 @@
+description: The higher weekly rate of the Child Disability Payment mobility component.
+values:
+  0001-01-01: 0
+  2021-04-01: 62.55
+  2022-04-01: 64.5
+  2023-04-01: 71
+  2024-04-01: 75.75
+  2025-04-01: 77.05
+  2026-04-01: 80
+metadata:
+  label: Child Disability Payment mobility higher weekly rate
+  unit: currency-GBP
+  period: week
+  uprating: gov.benefit_uprating_cpi
+  reference:
+    - href: https://www.legislation.gov.uk/ssi/2021/174/contents
+    - href: https://www.gov.scot/publications/social-security-assistance-scotland-up-rating-inflation-2026-27/pages/9/

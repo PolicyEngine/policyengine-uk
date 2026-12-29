@@ -18,8 +18,8 @@ that future analyses don't need to reinvent it.
 Every parameter is a `values:` map from effective date to value. When
 the tax-benefit system is built, `convert_to_fiscal_year_parameters`
 (`policyengine_uk/utils/parameters.py`) turns each parameter under `gov`
-into one value per model year from 2015 to 2040, where model year 2026 is
-the fiscal year 6 April 2026 to 5 April 2027:
+into one value per model year from 2015 to at least 2040, where model year
+2026 is the fiscal year 6 April 2026 to 5 April 2027:
 
 - by default, the value in force on 30 April of that year;
 - for parameters with `fiscal_year_blend: true` in their metadata (fuel
@@ -29,7 +29,16 @@ the fiscal year 6 April 2026 to 5 April 2027:
 - parameters with `preserve_calendar_dates: true` keep their statutory
   dates, and the code that reads them handles the dates itself (the
   alcohol and tobacco duty formulas, for example, split each fiscal year
-  into dated segments with `policyengine_uk/utils/excise.py`).
+  into dated segments with `policyengine_uk/utils/excise.py`);
+- parameters with `read_on_6_october: true` (the minimum wage rates) hold
+  the 30 April value from 1 January to 5 October, and the value in force on
+  6 October from then to 31 December. Annual formulas see only the first.
+  The Universal Credit earnings thresholds, which are read halfway through
+  the year, use the second. In a reform dictionary, a key for 1 January
+  alone, or for January alone, sets the year's value, and the thresholds then
+  use it too. A key for any other single day or month counts for them only if
+  it covers 6 October, and then it comes first. A key that repeats the value
+  already there changes nothing.
 
 Example from
 [`gov/hmrc/income_tax/allowances/personal_allowance/amount.yaml`](https://github.com/PolicyEngine/policyengine-uk/blob/main/policyengine_uk/parameters/gov/hmrc/income_tax/allowances/personal_allowance/amount.yaml):
@@ -100,8 +109,10 @@ separate levy due from April 2023), back to 12% for earnings paid from
 then the cuts to 10% in January 2024 and 8% in April 2024. The rate has
 no `fiscal_year_blend`, so each model year takes the 30 April rate:
 13.25% for 2022, 12% for 2023 and 8% from 2024. The November 2022 and
-January 2024 changes do not show in annual results
-([#1807](https://github.com/PolicyEngine/policyengine-uk/issues/1807)).
+January 2024 changes to this rate do not show in annual results
+([#1807](https://github.com/PolicyEngine/policyengine-uk/issues/1807)),
+except that people marked as full-year category A directors pay HMRC's
+annual director rates for 2022-23.
 
 ### Announced abolitions
 
@@ -121,7 +132,10 @@ The same pattern applies in reverse to one-off or time-limited
 payments. The means-tested Cost-of-Living Payment in
 [`gov/treasury/cost_of_living_support/means_tested_households/amount.yaml`](https://github.com/PolicyEngine/policyengine-uk/blob/main/policyengine_uk/parameters/gov/treasury/cost_of_living_support/means_tested_households/amount.yaml)
 is £650 from 2022, £900 from 2023 and goes back to zero from
-2024-01-01.
+2024-01-01. It also reads zero before 2022, from a `0001-01-01: 0` row: the
+model carries each parameter's earliest value back to 2015
+(`backdate_parameters` in `policyengine_uk/utils/parameters.py`), so without
+that row it would pay the one-off amount in every year from 2015.
 
 ## Best practices
 

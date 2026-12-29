@@ -1,5 +1,8 @@
 from policyengine_uk.model_api import *
-from policyengine_uk.utils.uc_work_related_requirements import claimants
+from policyengine_uk.utils.uc_work_related_requirements import (
+    claimants,
+    may_be_carer_after_pregnancy,
+)
 
 
 class UCWorkRelatedGroup(Enum):
@@ -57,10 +60,14 @@ class uc_work_related_group_apart_from_earnings(Variable):
             person("uc_limited_capability_for_WRA", period)
             # s. 19(2)(b) with reg. 30: regular and substantial caring
             # responsibilities for a severely disabled person. The same flag
-            # covers the 35-hour carers of reg. 89(1)(b). It does not apply
-            # reg. 30(3), under which a person who "derives earned income
-            # from those caring responsibilities" is not such a carer, so a
-            # carer paid for that care still counts here.
+            # covers the 35-hour carers of reg. 89(1)(b), who do not meet the
+            # conditions for Carer's Allowance, such as a carer in full-time
+            # education: the model takes the Secretary of State to be
+            # satisfied that work search and availability requirements would
+            # be unreasonable for them. It does not apply reg. 30(3), under
+            # which a person who "derives earned income from those caring
+            # responsibilities" is not such a carer, so a carer paid for that
+            # care still counts here.
             | person("is_carer_for_benefits", period)
             # s. 19(2)(c): the responsible carer for a child under the age
             # of 1.
@@ -75,6 +82,8 @@ class uc_work_related_group_apart_from_earnings(Variable):
             | person("has_attained_state_pension_credit_qualifying_age", period)
             # Reg. 89(1)(c): 11 weeks before to 15 weeks after confinement.
             | person("uc_is_in_pregnancy_or_post_confinement_period", period)
+            # ss. 19 to 21: perhaps the nominated carer of the child since.
+            | may_be_carer_after_pregnancy(person, period, parameters)
             # Reg. 89(1)(d): an adopter in the 12 months after placement.
             | person("uc_is_adopter_in_first_year", period)
             # Reg. 89(1)(da) and (e): students.

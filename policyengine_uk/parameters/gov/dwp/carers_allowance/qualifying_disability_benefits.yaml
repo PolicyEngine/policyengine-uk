@@ -3,8 +3,9 @@ description: >
   Allowance, so that a carer benefit may be paid for caring for them:
   attendance allowance, the care component of disability living allowance at
   the highest or middle rate, the daily living component of personal
-  independence payment and armed forces independence payment. The Scottish
-  equivalents are not separate model variables, and the constant attendance
+  independence payment, armed forces independence payment, the care component
+  of Child Disability Payment at the highest or middle rate and the daily
+  living component of Adult Disability Payment. The constant attendance
   allowances prescribed by regulation 3 of the Invalid Care Allowance
   Regulations are not modelled.
 metadata:
@@ -20,6 +21,8 @@ metadata:
       href: https://www.legislation.gov.uk/uksi/2013/796/article/3
     - title: The Social Security (Invalid Care Allowance) Regulations 1976 reg. 3
       href: https://www.legislation.gov.uk/uksi/1976/409/regulation/3
+    - title: The Disability Assistance for Working Age People (Scotland) Regulations 2022
+      href: https://www.legislation.gov.uk/ssi/2022/54/contents
 values:
   1992-07-01:
     - attendance_allowance
@@ -29,3 +32,16 @@ values:
     - dla_sc_middle_plus
     - pip_dl
     - armed_forces_independence_payment
+  2021-07-26:
+    - attendance_allowance
+    - dla_sc_middle_plus
+    - pip_dl
+    - armed_forces_independence_payment
+    - has_middle_or_higher_cdp_care_award
+  2022-03-21:
+    - attendance_allowance
+    - dla_sc_middle_plus
+    - pip_dl
+    - armed_forces_independence_payment
+    - has_middle_or_higher_cdp_care_award
+    - adp_daily_living

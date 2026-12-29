@@ -27,6 +27,9 @@ from policyengine_uk.data.capital_gains_projection import (
 from policyengine_uk.parameters.gov.contrib.create_private_pension_uprating import (
     add_private_pension_uprating_factor,
 )
+from policyengine_uk.parameters.gov.dwp.state_pension.create_rate_projection import (
+    project_state_pension_rates,
+)
 from policyengine_uk.parameters.gov.dwp.state_pension.triple_lock.create_triple_lock import (
     add_triple_lock,
 )
@@ -54,10 +57,17 @@ from policyengine_uk.parameters.gov.economic_assumptions.create_earnings_upratin
 from policyengine_uk.parameters.gov.economic_assumptions.create_economic_assumption_indices import (
     create_economic_assumption_indices,
 )
+from policyengine_uk.parameters.gov.economic_assumptions.create_uk_total_growth import (
+    add_uk_total_growth,
+)
+from policyengine_uk.parameters.gov.economic_assumptions.create_energy_price_indices import (
+    add_energy_price_indices,
+)
 from policyengine_uk.parameters.gov.economic_assumptions.create_statutory_uprating_inputs import (
     add_statutory_uprating_inputs,
 )
 from policyengine_uk.parameters.gov.hmrc.create_threshold_indexation import (
+    add_married_and_blind_allowance_indexation,
     add_threshold_indexation,
 )
 from policyengine_uk.parameters.gov.economic_assumptions.lag_average_earnings import (
@@ -71,6 +81,7 @@ from policyengine_uk.parameters.gov.simulation.labour_supply_responses.aliases i
     canonicalize_lsr_parameter_path,
 )
 from policyengine_uk.utils.benefit_unit import CLAIMANT_OR_PARTNER_AWARDS
+from policyengine_uk.utils.uc_reclaim import check_reclaim_situation
 from policyengine_uk.utils.dated_reforms import (
     BACKDATED_FROM,
     CALENDAR_YEAR_SERIES,
@@ -88,6 +99,7 @@ from policyengine_uk.utils.dated_reforms import (
 from policyengine_uk.utils.parameters import (
     add_removed_parameter_aliases,
     backdate_parameters,
+    check_reform_names_no_removed_parameter,
     convert_to_fiscal_year_parameters,
 )
 
@@ -115,7 +127,7 @@ COUNTRY_DIR = Path(__file__).parent
 DEFAULT_DATASET_ENV_VAR = "POLICYENGINE_UK_DEFAULT_DATASET"
 
 # Cache for fully-processed parameter tree, so convert_to_fiscal_year_parameters
-# (22,538 param.update() calls) only runs once per process.
+# (about 66,000 param.update() calls) only runs once per process.
 _processed_parameters_cache = None
 # The parameters as loaded from the YAML files, before processing: each
 # parameter's statutory values at their legal dates. Reforms are written
@@ -137,10 +149,14 @@ GENERATION_STEPS = (
     add_earnings_uprating,
     add_triple_lock,
     add_september_cpi_uprating,
+    add_uk_total_growth,
     create_economic_assumption_indices,
+    add_energy_price_indices,
+    project_state_pension_rates,
     project_savings_credit_threshold,
     project_pension_age_allowances,
     add_threshold_indexation,
+    add_married_and_blind_allowance_indexation,
     add_uc_standard_allowance_uprating,
     add_uc_health_element_uprating,
     add_lsr_deprecation_aliases,
@@ -195,7 +211,11 @@ def process_parameter_tree(
     - statutory uprating inputs (September CPI, May-July earnings)
     - triple lock calculations for state pensions
     - earnings and September CPI uprating
+    - growth of the UK totals a dataset can carry (policyengine-uk#2896)
     - economic assumption indices
+    - household energy price indices
+    - State Pension weekly rates, projected each April from the year before
+      and rounded to the nearest 5p, as each Up-rating Order rounds them
     - Pension Credit threshold and protected Housing Benefit forecast indices
     - income tax and NICs threshold indexation after the freeze
     - Universal Credit standard allowance uprating (UC Act 2025 s. 1)
@@ -284,15 +304,33 @@ class CountryTaxBenefitSystem(TaxBenefitSystem):
     # claimant-or-partner part (CLAIMANT_OR_PARTNER_AWARDS). Neutralizing a
     # variable neutralizes its parts, so a value entered or set for a part
     # (as disable_simulated_benefits sets the claimant's and partner's awards
-    # for each year) cannot outlive the award it is part of.
+    # for each year) cannot outlive the award it is part of. The entitlement to
+    # Severe Disablement Allowance ends with the allowance too.
     variable_parts: Dict[str, Tuple[str, ...]] = {
-        award: (part,) for award, part in CLAIMANT_OR_PARTNER_AWARDS.items()
+        **{award: (part,) for award, part in CLAIMANT_OR_PARTNER_AWARDS.items()},
+        "sda": ("sda_pre_overlap",),
     }
 
+    def preprocess_situation(self, situation: dict, default_period=None) -> dict:
+        check_reclaim_situation(situation, default_period)
+        return situation
+
+    def apply_reform_set(self, reform) -> None:
+        """Apply a reform, unless it names a removed parameter."""
+        check_reform_names_no_removed_parameter(reform)
+        super().apply_reform_set(reform)
+
+    def modify_parameters(self, modifier_function):
+        """Change the parameters, unless a dictionary names a removed one."""
+        check_reform_names_no_removed_parameter(modifier_function)
+        return super().modify_parameters(modifier_function)
+
     def neutralize_variable(self, variable_name: str) -> None:
-        super().neutralize_variable(variable_name)
-        for part in self.variable_parts.get(variable_name, ()):
-            super().neutralize_variable(part)
+        for name in (variable_name, *self.variable_parts.get(variable_name, ())):
+            neutralized = self.variables.get(name)
+            super().neutralize_variable(name)
+            # Core's copy keeps no link to the variable it was made from.
+            self.variables[name].baseline_variable = neutralized
 
     def reset_parameter_caches(self):
         """Clear dated views through their Core owners, retaining the tree."""
@@ -452,7 +490,9 @@ class CountryTaxBenefitSystem(TaxBenefitSystem):
         returned is never this system's own.
         """
         probe = copy.copy(self)
-        _install_parameters(probe, self.parameters.clone())
+        # Core clears both trees on replacement. Detach the shallow copy
+        # before any modifier can clear the original's dated views.
+        probe.parameters = self.parameters.clone()
         probe.apply_parameter_assignments(assignments)
         return probe.parameters
 

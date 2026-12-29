@@ -1,0 +1,161 @@
+- name: Welsh working-age CTR deducts only the tax on retained home-letting receipts
+  period: 2026
+  absolute_error_margin: 0.01
+  input: &cardiff
+    people:
+      head: &claimant
+        age: 60
+        is_household_head: true
+        private_pension_income: 15_000
+        council_tax_benefit_reported: 100
+      brother:
+        age: 45
+        rent_paid_as_lodger: 5_200
+        householder_relationship: CLOSE_RELATIVE
+        householder_rent_agreement_type: COMMERCIAL
+      lodger:
+        age: 35
+        rent_paid_as_lodger: 5_200
+        householder_relationship: NOT_CLOSE_RELATIVE
+        householder_rent_agreement_type: COMMERCIAL
+    benunits:
+      head_family: {members: [head], would_claim_uc: false}
+      brother_family: {members: [brother], would_claim_uc: false}
+      lodger_family: {members: [lodger], would_claim_uc: false}
+    households:
+      home: &home
+        members: [head, brother, lodger]
+        region: WALES
+        local_authority: CARDIFF
+        council_tax: 3_500
+  output:
+    # WSI 2013/3029 Sch 9 paras 4 and 25. Disregard the brother's payment.
+    # Rent tax is (10,400 - 7,500) × 20% = 580. Half is the lodger's share.
+    # Income = 15,000 - 486 + (5,200 - 20 × 52) - 290 = 18,384.
+    income_tax: [1_066, 0, 0]
+    rent_a_room_income_tax_without_earnings: [580, 0, 0]
+    benunits:
+      head_family:
+        council_tax_reduction_devolved_working_age: true
+        council_tax_reduction_working_age_has_universal_credit: false
+        council_tax_reduction_home_letting_income: 4_160
+        council_tax_reduction_working_age_applicable_amount: 5_296.20
+        council_tax_reduction_non_dep_deductions: 348.40
+        council_tax_reduction_working_age_applicable_income: 18_384
+        # £3,500 - £6.70 × 52 - 20% × (£18,384 - £101.85 × 52).
+        simulated_council_tax_reduction_benunit: 534.04
+    council_tax_reduction: 534.04
+
+- name: Welsh working-age CTR retains the existing tax treatment with unknown facts
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    <<: *cardiff
+    people:
+      head: *claimant
+      brother: {age: 45, rent_paid_as_lodger: 5_200}
+      lodger: {age: 35, rent_paid_as_lodger: 5_200}
+    households:
+      home:
+        <<: *home
+        council_tax: 4_000
+  output:
+    # With neither fact supplied, both rents count as on main.
+    # Income = 15,000 - 486 + 2 × (5,200 - 20 × 52) = 22,834.
+    benunits:
+      head_family:
+        council_tax_reduction_working_age_applicable_income: 22_834
+    # £4,000 - 20% × (£22,834 - £5,296.20).
+    council_tax_reduction: 492.44
+
+- name: Welsh working-age CTR deducts lodging tax after earnings use the personal allowance
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    people:
+      head:
+        age: 60
+        is_household_head: true
+        employment_income: 12_000
+        weekly_hours: 15
+        council_tax_benefit_reported: 100
+      lodger:
+        age: 35
+        rent_paid_as_lodger: 10_400
+        householder_relationship: NOT_CLOSE_RELATIVE
+        householder_rent_agreement_type: COMMERCIAL
+    benunits:
+      head_family: {members: [head], would_claim_uc: false}
+      lodger_family: {members: [lodger], would_claim_uc: false}
+    households:
+      home:
+        <<: *home
+        members: [head, lodger]
+        council_tax: 4_000
+  output:
+    # WSI 2013/3029 Sch 9 para 4. Tax = (12,000 + 2,900 - 12,570) × 20%.
+    # Income = 12,000 - 260 + 9,360 - 466. Taper the excess over 5,296.20.
+    council_tax_reduction: 932.44
+    income_tax: [466, 0]
+    benunits:
+      head_family:
+        council_tax_reduction_working_age_applicable_income: 20_634
+        simulated_council_tax_reduction_benunit: 932.44
+
+- name: Welsh working-age CTR applies Marriage Allowance once across earnings and lodging
+  period: 2026
+  absolute_error_margin: 0.01
+  input: &married_lodging
+    people: &married_people
+      head: &earner
+        age: 40
+        is_household_head: true
+        employment_income: 15_000
+        weekly_hours: 20
+        council_tax_benefit_reported: 100
+      partner: {age: 40}
+      lodger:
+        age: 35
+        rent_paid_as_lodger: 10_400
+        householder_relationship: NOT_CLOSE_RELATIVE
+        householder_rent_agreement_type: COMMERCIAL
+    benunits:
+      head_family: {members: [head, partner], would_claim_uc: false}
+      lodger_family: {members: [lodger], would_claim_uc: false}
+    households:
+      home:
+        <<: *home
+        members: [head, partner, lodger]
+        council_tax: 4_000
+  output:
+    # WSI 2013/3029 Sch 9 para 4. Pay tax uses all £252 of the reduction.
+    # £15,000 - £194.40 NI - £520 + £9,360 - (£234 + £580) = £22,831.60.
+    # £4,000 - 20% × (£22,831.60 - £8,312.20) = £1,096.12.
+    council_tax_reduction: 1_096.12
+    marriage_allowance: [1_260, 0, 0]
+    income_tax: [814, 0, 0]
+    uc_income_tax_on_earnings: [234, 0, 0]
+    benunits:
+      head_family:
+        council_tax_reduction_working_age_applicable_income: 22_831.60
+        simulated_council_tax_reduction_benunit: 1_096.12
+
+- name: Welsh working-age CTR applies only the unused Marriage Allowance reduction to rent
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    <<: *married_lodging
+    people:
+      <<: *married_people
+      head:
+        <<: *earner
+        employment_income: 13_000
+  output:
+    # Of £252, £86 offsets tax on pay and £166 offsets rent tax.
+    # £13,000 - £34.40 NI - £520 + £9,360 - (£580 - £166) = £21,391.60.
+    council_tax_reduction: 1_384.12
+    income_tax: [414, 0, 0]
+    uc_income_tax_on_earnings: [0, 0, 0]
+    benunits:
+      head_family:
+        council_tax_reduction_working_age_applicable_income: 21_391.60

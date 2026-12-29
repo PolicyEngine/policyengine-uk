@@ -1,26 +1,26 @@
 from policyengine_uk.model_api import *
+from policyengine_uk.variables.gov.dwp.universal_credit.housing_costs_element.non_dep_deduction._uc_claims import (
+    sum_by_claim,
+)
 
 
 class uc_non_dep_deductions(Variable):
     value_type = float
     entity = BenUnit
     label = "Universal Credit non-dependent deductions"
+    documentation = (
+        "Each non-dependant contributes in one claim (uc_non_dependant_claim). "
+        "The exemption for a renter or joint renter applies in that claim."
+    )
     definition_period = YEAR
     unit = GBP
     reference = (
         "https://www.legislation.gov.uk/uksi/2013/376/schedule/4/paragraph/9",
         "https://www.legislation.gov.uk/uksi/2013/376/schedule/4/paragraph/13",
+        "https://www.legislation.gov.uk/uksi/2013/376/schedule/4/paragraph/15",
     )
 
     def formula(benunit, period, parameters):
-        # A housing cost contribution is deducted for each non-dependant in
-        # the renter's extended benefit unit (UC Regs 2013 Sch 4 para 13).
-        # Non-dependants are not liable for rent (para 9(2)(d)), and each
-        # counts in one Universal Credit claim only (para 9(2)(f)): see
-        # uc_non_dependants_counted.
-        person = benunit.members
-        deductions = person("uc_individual_non_dep_deduction", period) * person(
-            "is_non_dependant_of_household_head", period
-        )
-        counted = benunit("uc_non_dependants_counted", period)
-        return counted * benunit.max(person.household.sum(deductions))
+        deductions = benunit.members("uc_individual_non_dep_deduction", period)
+        total = sum_by_claim(benunit, period, deductions)
+        return where(benunit("uc_non_dep_deductions_renter_exempt", period), 0, total)

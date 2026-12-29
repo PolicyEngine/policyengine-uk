@@ -1,0 +1,378 @@
+# SI 2026/101, Schedule 1 (PDF page 3), and SI 2006/606, Articles 6 and 42.
+# The component returns scheduled basic rates in their native units.
+# It does not establish a final payable award or alter reported receipts.
+- name: "Case 1, Group 10 receives the native weekly rate at 20 percent."
+  period: 2026
+  absolute_error_margin: 0.00005
+  relative_error_margin: 0
+  input:
+    people:
+      person1:
+        age: 70
+        war_disablement_pension_article6_route: 1
+        war_disablement_pension_assessed_rank_group: 10
+        war_disablement_pension_certified_disablement_percent: 20
+      person2:
+        age: 70
+        war_disablement_pension_article6_route: 1
+        war_disablement_pension_assessed_rank_group: 9
+        war_disablement_pension_certified_disablement_percent: 20
+    benunits:
+      benunit:
+        members:
+          - "person1"
+          - "person2"
+    households:
+      household:
+        members:
+          - "person1"
+          - "person2"
+  output:
+    war_disablement_pension_basic_weekly_rate:
+      - 49.62
+      - 0
+- name: "Case 2, Group 10 receives the native weekly rate at 30 percent."
+  period: 2026
+  absolute_error_margin: 0.00005
+  relative_error_margin: 0
+  input:
+    people:
+      person1:
+        age: 70
+        war_disablement_pension_article6_route: 1
+        war_disablement_pension_assessed_rank_group: 10
+        war_disablement_pension_certified_disablement_percent: 30
+      person2:
+        age: 70
+        war_disablement_pension_article6_route: 1
+        war_disablement_pension_assessed_rank_group: 9
+        war_disablement_pension_certified_disablement_percent: 30
+    benunits:
+      benunit:
+        members:
+          - "person1"
+          - "person2"
+    households:
+      household:
+        members:
+          - "person1"
+          - "person2"
+  output:
+    war_disablement_pension_basic_weekly_rate:
+      - 74.43
+      - 0
+- name: "Case 3, Group 10 receives the native weekly rate at 40 percent."
+  period: 2026
+  absolute_error_margin: 0.00005
+  relative_error_margin: 0
+  input:
+    people:
+      person1:
+        age: 70
+        war_disablement_pension_article6_route: 1
+        war_disablement_pension_assessed_rank_group: 10
+        war_disablement_pension_certified_disablement_percent: 40
+      person2:
+        age: 70
+        war_disablement_pension_article6_route: 1
+        war_disablement_pension_assessed_rank_group: 9
+        war_disablement_pension_certified_disablement_percent: 40
+    benunits:
+      benunit:
+        members:
+          - "person1"
+          - "person2"
+    households:
+      household:
+        members:
+          - "person1"
+          - "person2"
+  output:
+    war_disablement_pension_basic_weekly_rate:
+      - 99.24
+      - 0
+- name: "Case 4, Group 10 receives the native weekly rate at 50 percent."
+  period: 2026
+  absolute_error_margin: 0.00005
+  relative_error_margin: 0
+  input:
+    people:
+      person1:
+        age: 70
+        war_disablement_pension_article6_route: 1
+        war_disablement_pension_assessed_rank_group: 10
+        war_disablement_pension_certified_disablement_percent: 50
+      person2:
+        age: 70
+        war_disablement_pension_article6_route: 1
+        war_disablement_pension_assessed_rank_group: 9
+        war_disablement_pension_certified_disablement_percent: 50
+    benunits:
+      benunit:
+        members:
+          - "person1"
+          - "person2"
+    households:
+      household:
+        members:
+          - "person1"
+          - "person2"
+  output:
+    war_disablement_pension_basic_weekly_rate:
+      - 124.05
+      - 0
+- name: "Case 5, Group 10 receives the native weekly rate at 60 percent."
+  period: 2026
+  absolute_error_margin: 0.00005
+  relative_error_margin: 0
+  input:
+    people:
+      person1:
+        age: 70
+        war_disablement_pension_article6_route: 1
+        war_disablement_pension_assessed_rank_group: 10
+        war_disablement_pension_certified_disablement_percent: 60
+      person2:
+        age: 70
+        war_disablement_pension_article6_route: 1
+        war_disablement_pension_assessed_rank_group: 9
+        war_disablement_pension_certified_disablement_percent: 60
+    benunits:
+      benunit:
+        members:
+          - "person1"
+          - "person2"
+    households:
+      household:
+        members:
+          - "person1"
+          - "person2"
+  output:
+    war_disablement_pension_basic_weekly_rate:
+      - 148.86
+      - 0
+- name: "Case 6, Group 10 receives the native weekly rate at 70 percent."
+  period: 2026
+  absolute_error_margin: 0.00005
+  relative_error_margin: 0
+  input:
+    people:
+      person1:
+        age: 70
+        war_disablement_pension_article6_route: 1
+        war_disablement_pension_assessed_rank_group: 10
+        war_disablement_pension_certified_disablement_percent: 70
+      person2:
+        age: 70
+        war_disablement_pension_article6_route: 1
+        war_disablement_pension_assessed_rank_group: 9
+        war_disablement_pension_certified_disablement_percent: 70
+    benunits:
+      benunit:
+        members:
+          - "person1"
+          - "person2"
+    households:
+      household:
+        members:
+          - "person1"
+          - "person2"
+  output:
+    war_disablement_pension_basic_weekly_rate:
+      - 173.67
+      - 0
+- name: "Case 7, Group 10 receives the native weekly rate at 80 percent."
+  period: 2026
+  absolute_error_margin: 0.00005
+  relative_error_margin: 0
+  input:
+    people:
+      person1:
+        age: 70
+        war_disablement_pension_article6_route: 1
+        war_disablement_pension_assessed_rank_group: 10
+        war_disablement_pension_certified_disablement_percent: 80
+      person2:
+        age: 70
+        war_disablement_pension_article6_route: 1
+        war_disablement_pension_assessed_rank_group: 9
+        war_disablement_pension_certified_disablement_percent: 80
+    benunits:
+      benunit:
+        members:
+          - "person1"
+          - "person2"
+    households:
+      household:
+        members:
+          - "person1"
+          - "person2"
+  output:
+    war_disablement_pension_basic_weekly_rate:
+      - 198.48
+      - 0
+- name: "Case 8, Group 10 receives the native weekly rate at 90 percent."
+  period: 2026
+  absolute_error_margin: 0.00005
+  relative_error_margin: 0
+  input:
+    people:
+      person1:
+        age: 70
+        war_disablement_pension_article6_route: 1
+        war_disablement_pension_assessed_rank_group: 10
+        war_disablement_pension_certified_disablement_percent: 90
+      person2:
+        age: 70
+        war_disablement_pension_article6_route: 1
+        war_disablement_pension_assessed_rank_group: 9
+        war_disablement_pension_certified_disablement_percent: 90
+    benunits:
+      benunit:
+        members:
+          - "person1"
+          - "person2"
+    households:
+      household:
+        members:
+          - "person1"
+          - "person2"
+  output:
+    war_disablement_pension_basic_weekly_rate:
+      - 223.29
+      - 0
+- name: "Case 9, Group 10 receives the native weekly rate at 100 percent."
+  period: 2026
+  absolute_error_margin: 0.00005
+  relative_error_margin: 0
+  input:
+    people:
+      person1:
+        age: 70
+        war_disablement_pension_article6_route: 1
+        war_disablement_pension_assessed_rank_group: 10
+        war_disablement_pension_certified_disablement_percent: 100
+      person2:
+        age: 70
+        war_disablement_pension_article6_route: 1
+        war_disablement_pension_assessed_rank_group: 9
+        war_disablement_pension_certified_disablement_percent: 100
+    benunits:
+      benunit:
+        members:
+          - "person1"
+          - "person2"
+    households:
+      household:
+        members:
+          - "person1"
+          - "person2"
+  output:
+    war_disablement_pension_basic_weekly_rate:
+      - 248.1
+      - 0
+- name: "Case 10, Statutory rank group 11 uses the weekly column."
+  period: 2026
+  absolute_error_margin: 0.00005
+  relative_error_margin: 0
+  input:
+    people:
+      person1:
+        age: 70
+        war_disablement_pension_article6_route: 1
+        war_disablement_pension_assessed_rank_group: 11
+        war_disablement_pension_certified_disablement_percent: 50
+    benunits:
+      benunit:
+        members:
+          - "person1"
+    households:
+      household:
+        members:
+          - "person1"
+  output:
+    war_disablement_pension_basic_weekly_rate: 124.05
+- name: "Case 11, Statutory rank group 12 uses the weekly column."
+  period: 2026
+  absolute_error_margin: 0.00005
+  relative_error_margin: 0
+  input:
+    people:
+      person1:
+        age: 70
+        war_disablement_pension_article6_route: 1
+        war_disablement_pension_assessed_rank_group: 12
+        war_disablement_pension_certified_disablement_percent: 50
+    benunits:
+      benunit:
+        members:
+          - "person1"
+    households:
+      household:
+        members:
+          - "person1"
+  output:
+    war_disablement_pension_basic_weekly_rate: 124.05
+- name: "Case 12, Statutory rank group 13 uses the weekly column."
+  period: 2026
+  absolute_error_margin: 0.00005
+  relative_error_margin: 0
+  input:
+    people:
+      person1:
+        age: 70
+        war_disablement_pension_article6_route: 1
+        war_disablement_pension_assessed_rank_group: 13
+        war_disablement_pension_certified_disablement_percent: 50
+    benunits:
+      benunit:
+        members:
+          - "person1"
+    households:
+      household:
+        members:
+          - "person1"
+  output:
+    war_disablement_pension_basic_weekly_rate: 124.05
+- name: "Case 13, Statutory rank group 14 uses the weekly column."
+  period: 2026
+  absolute_error_margin: 0.00005
+  relative_error_margin: 0
+  input:
+    people:
+      person1:
+        age: 70
+        war_disablement_pension_article6_route: 1
+        war_disablement_pension_assessed_rank_group: 14
+        war_disablement_pension_certified_disablement_percent: 50
+    benunits:
+      benunit:
+        members:
+          - "person1"
+    households:
+      household:
+        members:
+          - "person1"
+  output:
+    war_disablement_pension_basic_weekly_rate: 124.05
+- name: "Case 14, Statutory rank group 15 uses the weekly column."
+  period: 2026
+  absolute_error_margin: 0.00005
+  relative_error_margin: 0
+  input:
+    people:
+      person1:
+        age: 70
+        war_disablement_pension_article6_route: 1
+        war_disablement_pension_assessed_rank_group: 15
+        war_disablement_pension_certified_disablement_percent: 50
+    benunits:
+      benunit:
+        members:
+          - "person1"
+    households:
+      household:
+        members:
+          - "person1"
+  output:
+    war_disablement_pension_basic_weekly_rate: 124.05

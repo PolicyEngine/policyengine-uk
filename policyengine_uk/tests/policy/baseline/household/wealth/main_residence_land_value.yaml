@@ -1,0 +1,138 @@
+# Input contract from issue 3099; regional London intensity stays 0.85.
+- name: Main-home land is supplied separately for each household
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    people:
+      zero_owner: {age: 40}
+      missing_owner: {age: 40}
+      uncovered_owner: {age: 40}
+      supplied_owner: {age: 40}
+    households:
+      zero:
+        members: [zero_owner]
+        region: LONDON
+        main_residence_value: 100000
+        main_residence_land_value: 0
+        main_residence_land_value_supplied: true
+        other_residential_property_value: 20000
+        non_residential_property_value: 30000
+        other_property_value: 40000
+        owned_land: 10000
+        overseas_property_value: 50000
+      missing:
+        members: [missing_owner]
+        region: LONDON
+        main_residence_value: 100000
+        other_residential_property_value: 20000
+        non_residential_property_value: 30000
+        other_property_value: 40000
+        owned_land: 10000
+        overseas_property_value: 50000
+      uncovered:
+        members: [uncovered_owner]
+        region: LONDON
+        main_residence_value: 100000
+        main_residence_land_value: 0
+        main_residence_land_value_supplied: false
+        other_residential_property_value: 20000
+        non_residential_property_value: 30000
+        other_property_value: 40000
+        owned_land: 10000
+        overseas_property_value: 50000
+      supplied:
+        members: [supplied_owner]
+        region: LONDON
+        main_residence_value: 100000
+        main_residence_land_value: 25000
+        main_residence_land_value_supplied: true
+        other_residential_property_value: 20000
+        non_residential_property_value: 30000
+        other_property_value: 40000
+        owned_land: 10000
+        overseas_property_value: 50000
+  output:
+    # Households are in input order: zero, missing, uncovered, supplied.
+    main_residence_land_value: [0, 0, 0, 25000]
+    main_residence_land_value_supplied: [true, false, false, true]
+    # Other property contributes 85% of (20,000 + 30,000 + 40,000),
+    # direct land contributes 10,000, and overseas holdings contribute zero.
+    household_land_value: [86500, 171500, 171500, 111500]
+    property_wealth: [250000, 250000, 250000, 250000]
+    total_wealth: [250000, 250000, 250000, 250000]
+
+- name: Supplied main-home land reaches the household land value tax
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    gov.contrib.ubi_center.land_value_tax.rate: 0
+    gov.contrib.ubi_center.land_value_tax.household_rate: 0.02
+    gov.contrib.ubi_center.land_value_tax.corporate_rate: 0
+    region: LONDON
+    main_residence_value: 100000
+    main_residence_land_value: 25000
+    main_residence_land_value_supplied: true
+    owned_land: 10000
+    overseas_property_value: 50000
+  output:
+    household_land_value: 35000
+    # 2% of (25,000 main-home land + 10,000 direct land).
+    LVT: 700
+    property_wealth: 160000
+    total_wealth: 160000
+
+
+- name: Uncovered Scottish and Northern Irish homes retain their regional estimates
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    people:
+      scottish_uncovered_owner: {age: 40}
+      ni_uncovered_owner: {age: 40}
+      scottish_covered_zero_owner: {age: 40}
+      ni_covered_zero_owner: {age: 40}
+      scottish_uncovered_positive_owner: {age: 40}
+      ni_unmarked_positive_owner: {age: 40}
+    households:
+      scottish_uncovered:
+        members: [scottish_uncovered_owner]
+        region: SCOTLAND
+        main_residence_value: 100000
+        main_residence_land_value: 0
+        main_residence_land_value_supplied: false
+      ni_uncovered:
+        members: [ni_uncovered_owner]
+        region: NORTHERN_IRELAND
+        main_residence_value: 100000
+        main_residence_land_value: 0
+        main_residence_land_value_supplied: false
+      scottish_covered_zero:
+        members: [scottish_covered_zero_owner]
+        region: SCOTLAND
+        main_residence_value: 100000
+        main_residence_land_value: 0
+        main_residence_land_value_supplied: true
+      ni_covered_zero:
+        members: [ni_covered_zero_owner]
+        region: NORTHERN_IRELAND
+        main_residence_value: 100000
+        main_residence_land_value: 0
+        main_residence_land_value_supplied: true
+      scottish_uncovered_positive:
+        members: [scottish_uncovered_positive_owner]
+        region: SCOTLAND
+        main_residence_value: 100000
+        main_residence_land_value: 25000
+        main_residence_land_value_supplied: false
+      ni_unmarked_positive:
+        members: [ni_unmarked_positive_owner]
+        region: NORTHERN_IRELAND
+        main_residence_value: 100000
+        main_residence_land_value: 25000
+  output:
+    main_residence_land_value_supplied: [false, false, true, true, false, false]
+    # The existing 44% rate remains unchanged; only covered homes substitute
+    # their supplied zero. A positive value alone does not establish coverage.
+    household_land_value: [44000, 44000, 0, 0, 44000, 44000]
+    property_wealth: [100000, 100000, 100000, 100000, 100000, 100000]
+    total_wealth: [100000, 100000, 100000, 100000, 100000, 100000]

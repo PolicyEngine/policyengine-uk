@@ -20,18 +20,19 @@ Invariants, for Child Benefit, Child Tax Credit and Pension Credit:
 3. Every other member keeps the programme's status test: they are the
    unit's child or qualifying young person exactly when they are a child or
    qualifying young person for the programme (and, for CTC and Pension
-   Credit, not looked after by a local authority). This restates the
-   formula from the status variables, to hold the composition in place;
-   invariants 2 and 4 and the oracle in
+   Credit, not a child under 18 whom a local authority looks after). This
+   restates the formula from the status variables, to hold the composition
+   in place; invariants 2 and 4 and the oracle in
    test_child_and_adult_definitions_properties.py are the independent
    checks.
 4. Child Benefit entitlement equals an independent count: the eldest such
    member at the eldest-child rate, each other at the additional rate, for
-   52 weeks.
+   52 weeks. A foster child is left out.
 5. The disability amounts count dependants only. With a disabled child and
    a disabled qualifying young person in the unit, the CTC disabled and
    severely disabled child elements and the Pension Credit disabled child
-   additions equal the rates times the disabled dependants, whatever the
+   additions equal the rates (tax credits by the day, rounded up to the
+   penny) times the disabled dependants, whatever the
    claimant's and partner's own disability.
 
 The household structure is supplied (is_claimant_or_partner), so the tests
@@ -51,7 +52,7 @@ from itertools import product
 from unittest.mock import patch
 
 import numpy as np
-from hypothesis import HealthCheck, given, settings
+from hypothesis import HealthCheck, example, given, settings
 from hypothesis import strategies as st
 
 from policyengine_uk import Simulation
@@ -141,6 +142,12 @@ def simulate(units, year):
     return sim
 
 
+def looked_after_child(p):
+    # A local authority can look after only a person under 18:
+    # https://www.legislation.gov.uk/ukpga/1989/41/section/105
+    return p["is_looked_after_by_local_authority"] and p["age"] < 18
+
+
 def split(values, units):
     out, offset = [], 0
     for unit in units:
@@ -149,14 +156,47 @@ def split(values, units):
     return out
 
 
+LOOKED_AFTER_18_IN_TRAINING = [
+    [
+        dict(
+            age=40,
+            current_education="NOT_IN_EDUCATION",
+            is_in_approved_training=False,
+            receives_benefits_in_own_right=False,
+            is_looked_after_by_local_authority=False,
+            is_disabled_for_benefits=False,
+            is_severely_disabled_for_benefits=False,
+            dla=0,
+            receives_highest_dla_sc=False,
+            age_started_or_accepted_current_education_or_training=1000,
+            is_claimant_or_partner=True,
+        ),
+        dict(
+            age=18,
+            current_education="NOT_IN_EDUCATION",
+            is_in_approved_training=True,
+            receives_benefits_in_own_right=False,
+            is_looked_after_by_local_authority=True,
+            is_disabled_for_benefits=False,
+            is_severely_disabled_for_benefits=False,
+            dla=0,
+            receives_highest_dla_sc=False,
+            age_started_or_accepted_current_education_or_training=17,
+            is_claimant_or_partner=False,
+        ),
+    ]
+]
+
+
 @SETTINGS
 @given(st.lists(benefit_units(), min_size=1, max_size=6), st.sampled_from(YEARS))
+# An 18-year-old in approved training with the looked-after flag is a CTC
+# qualifying young person, as no local authority can look after them.
+@example(LOOKED_AFTER_18_IN_TRAINING, 2024)
 def test_claimants_are_never_their_units_children_and_others_keep_status(units, year):
     sim = simulate(units, year)
     claimant = np.array([p["is_claimant_or_partner"] for u in units for p in u])
-    looked_after = np.array(
-        [p["is_looked_after_by_local_authority"] for u in units for p in u]
-    )
+    looked_after = np.array([looked_after_child(p) for u in units for p in u])
     for programme in PROGRAMMES:
         family = sim.calculate(
             f"is_child_or_qualifying_young_person_for_{programme}", year
@@ -215,7 +255,9 @@ def test_child_benefit_entitlement_counts_only_other_members(units, year):
     entitlement = sim.calculate("child_benefit_entitlement", year)
     for unit, eligible, actual in zip(units, split(status, units), entitlement):
         counted = [
-            e and not p["is_claimant_or_partner"] for p, e in zip(unit, eligible)
+            # A foster child brings none (SSCBA 1992 Sch 9 para 1(c)).
+            e and not p["is_claimant_or_partner"] and not looked_after_child(p)
+            for p, e in zip(unit, eligible)
         ]
         number = sum(counted)
         weekly = (
@@ -271,6 +313,11 @@ def test_lone_qualifying_young_person_gets_no_child_amount_for_themselves():
             )
 
 
+def tax_credit_rate(annual_rate):
+    """An element for a year of 365 days (SI 2002/2008 reg 8(3) Steps 1 and 2)."""
+    return np.ceil(round(annual_rate * 100 / 365, 6)) * 365 / 100
+
+
 def test_disability_amounts_count_disabled_dependants_and_never_claimants():
     # Invariant 5. A claimant aged 17 at school or 40, a partner aged 18 at
     # school, a child of 10 and a 17-year-old at school, over every
@@ -309,6 +356,11 @@ def test_disability_amounts_count_disabled_dependants_and_never_claimants():
         sim = simulate(units, year)
         gov = sim.tax_benefit_system.parameters(f"{year}-06-01").gov
         elements = gov.dwp.tax_credits.child_tax_credit.elements
+        disabled_rate = tax_credit_rate(elements.dis_child_element)
+        # One rate covers disability and severe disability (SI 2002/2007 reg 7).
+        severe_rate = tax_credit_rate(
+            elements.dis_child_element + elements.severe_dis_child_element
+        )
         child = gov.dwp.pension_credit.guarantee_credit.child
         # Sch. IIA para. 10: the 17-year-old is the eldest, born before 6
         # April 2017, so takes the first-child amount; the child of 10 takes
@@ -337,10 +389,12 @@ def test_disability_amounts_count_disabled_dependants_and_never_claimants():
                 )
                 * 52,
             ),
-            "CTC_child_element": np.full(len(units), 2 * elements.child_element),
-            "CTC_disabled_child_element": elements.dis_child_element * disabled,
+            "CTC_child_element": np.full(
+                len(units), 2 * tax_credit_rate(elements.child_element)
+            ),
+            "CTC_disabled_child_element": disabled_rate * disabled,
             "CTC_severely_disabled_child_element": (
-                elements.severe_dis_child_element * severe
+                (severe_rate - disabled_rate) * severe
             ),
             "child_minimum_guarantee_addition": weekly_addition * 52,
         }

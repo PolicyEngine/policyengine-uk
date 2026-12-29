@@ -3,6 +3,7 @@
 import numpy as np
 import pandas as pd
 import pytest
+from policyengine_core.reforms import Reform
 
 from policyengine_uk import Simulation
 from policyengine_uk.data.dataset_schema import UKMultiYearDataset, UKSingleYearDataset
@@ -140,6 +141,23 @@ def test_a_three_pound_cap_binds_and_cap_reforms_follow_the_table():
     assert baseline - two_pounds == pytest.approx(
         SINGLES * (0.31 * (2.21 * 1.0337 - 2) + 0.13 * 1), rel=1e-3
     )
+
+
+def test_bus_cap_without_a_start_matches_a_cap_from_before_the_year():
+    def spending(**dates):
+        class TwoPoundCap(Reform):
+            def apply(self):
+                self.parameters.gov.dft.bus.fares.cap.update(value=2, **dates)
+
+        simulation = Simulation(
+            dataset=projected_dataset(other_trips=(100, 0)), reform=TwoPoundCap
+        )
+        return simulation.calculate("bus_fare_spending", 2025)[0]
+
+    dated = spending(start="2024-01-01")
+    # The same 100 journeys and £2 cap as case 15 in bus_journeys.yaml.
+    assert dated == pytest.approx(163.88, abs=0.01)
+    assert spending() == dated
 
 
 def test_scheduled_caps_enter_the_projected_baseline():

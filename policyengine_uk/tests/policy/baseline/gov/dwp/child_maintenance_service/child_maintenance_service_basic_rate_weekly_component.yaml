@@ -1,0 +1,224 @@
+# Primary law: https://www.legislation.gov.uk/ukpga/1991/48/schedule/1
+# DWP examples: https://www.gov.uk/government/publications/how-we-work-out-child-maintenance/how-we-work-out-child-maintenance
+# Regulation 6 rounds a FINAL decision; this intermediate weekly component stays unrounded.
+
+# 600 x 12% = 72 (Schedule 1 paragraph 2(1)).
+- name: "Case 1, the unrounded statutory component for 600 income and 1 qualifying children with 0 other children."
+  period: 2026
+  absolute_error_margin: 0.01
+  relative_error_margin: 0
+  input:
+    child_maintenance_service_basic_rate_assessment_confirmed: true
+    child_maintenance_service_assessed_gross_weekly_income: 600
+    child_maintenance_service_qualifying_children: 1
+    child_maintenance_service_relevant_other_children: 0
+    country: "ENGLAND"
+  output:
+    child_maintenance_service_basic_rate_weekly_component: 72
+
+# DWP Steve example: 600 x 16% = 96.
+- name: "Case 2, the unrounded statutory component for 600 income and 2 qualifying children with 0 other children."
+  period: 2026
+  absolute_error_margin: 0.01
+  relative_error_margin: 0
+  input:
+    child_maintenance_service_basic_rate_assessment_confirmed: true
+    child_maintenance_service_assessed_gross_weekly_income: 600
+    child_maintenance_service_qualifying_children: 2
+    child_maintenance_service_relevant_other_children: 0
+    country: "ENGLAND"
+  output:
+    child_maintenance_service_basic_rate_weekly_component: 96
+
+# 600 x 19% = 114 (paragraph 2(1)).
+- name: "Case 3, the unrounded statutory component for 600 income and 3 qualifying children with 0 other children."
+  period: 2026
+  absolute_error_margin: 0.01
+  relative_error_margin: 0
+  input:
+    child_maintenance_service_basic_rate_assessment_confirmed: true
+    child_maintenance_service_assessed_gross_weekly_income: 600
+    child_maintenance_service_qualifying_children: 3
+    child_maintenance_service_relevant_other_children: 0
+    country: "ENGLAND"
+  output:
+    child_maintenance_service_basic_rate_weekly_component: 114
+
+# Four children use the three-or-more band: 600 x 19% = 114.
+- name: "Case 4, the unrounded statutory component for 600 income and 4 qualifying children with 0 other children."
+  period: 2026
+  absolute_error_margin: 0.01
+  relative_error_margin: 0
+  input:
+    child_maintenance_service_basic_rate_assessment_confirmed: true
+    child_maintenance_service_assessed_gross_weekly_income: 600
+    child_maintenance_service_qualifying_children: 4
+    child_maintenance_service_relevant_other_children: 0
+    country: "ENGLAND"
+  output:
+    child_maintenance_service_basic_rate_weekly_component: 114
+
+# DWP Chris example: 800 x 16% + 200 x 12% = 152.
+- name: "Case 5, the unrounded statutory component for 1000 income and 2 qualifying children with 0 other children."
+  period: 2026
+  absolute_error_margin: 0.01
+  relative_error_margin: 0
+  input:
+    child_maintenance_service_basic_rate_assessment_confirmed: true
+    child_maintenance_service_assessed_gross_weekly_income: 1000
+    child_maintenance_service_qualifying_children: 2
+    child_maintenance_service_relevant_other_children: 0
+    country: "ENGLAND"
+  output:
+    child_maintenance_service_basic_rate_weekly_component: 152
+
+# 800 x 12% + 200 x 9% = 114.
+- name: "Case 6, the unrounded statutory component for 1000 income and 1 qualifying children with 0 other children."
+  period: 2026
+  absolute_error_margin: 0.01
+  relative_error_margin: 0
+  input:
+    child_maintenance_service_basic_rate_assessment_confirmed: true
+    child_maintenance_service_assessed_gross_weekly_income: 1000
+    child_maintenance_service_qualifying_children: 1
+    child_maintenance_service_relevant_other_children: 0
+    country: "ENGLAND"
+  output:
+    child_maintenance_service_basic_rate_weekly_component: 114
+
+# 1000 x 89% = 890; 800 x 12% + 90 x 9% = 104.10.
+- name: "Case 7, the unrounded statutory component for 1000 income and 1 qualifying children with 1 other children."
+  period: 2026
+  absolute_error_margin: 0.01
+  relative_error_margin: 0
+  input:
+    child_maintenance_service_basic_rate_assessment_confirmed: true
+    child_maintenance_service_assessed_gross_weekly_income: 1000
+    child_maintenance_service_qualifying_children: 1
+    child_maintenance_service_relevant_other_children: 1
+    country: "ENGLAND"
+  output:
+    child_maintenance_service_basic_rate_weekly_component: 104.1
+
+# 1000 x 86% = 860; 800 x 12% + 60 x 9% = 101.40.
+- name: "Case 8, the unrounded statutory component for 1000 income and 1 qualifying children with 2 other children."
+  period: 2026
+  absolute_error_margin: 0.01
+  relative_error_margin: 0
+  input:
+    child_maintenance_service_basic_rate_assessment_confirmed: true
+    child_maintenance_service_assessed_gross_weekly_income: 1000
+    child_maintenance_service_qualifying_children: 1
+    child_maintenance_service_relevant_other_children: 2
+    country: "ENGLAND"
+  output:
+    child_maintenance_service_basic_rate_weekly_component: 101.4
+
+# 1000 x 84% = 840; 800 x 12% + 40 x 9% = 99.60.
+- name: "Case 9, the unrounded statutory component for 1000 income and 1 qualifying children with 3 other children."
+  period: 2026
+  absolute_error_margin: 0.01
+  relative_error_margin: 0
+  input:
+    child_maintenance_service_basic_rate_assessment_confirmed: true
+    child_maintenance_service_assessed_gross_weekly_income: 1000
+    child_maintenance_service_qualifying_children: 1
+    child_maintenance_service_relevant_other_children: 3
+    country: "ENGLAND"
+  output:
+    child_maintenance_service_basic_rate_weekly_component: 99.6
+
+# Four other children use the three-or-more deduction: same 840 and 99.60.
+- name: "Case 10, the unrounded statutory component for 1000 income and 1 qualifying children with 4 other children."
+  period: 2026
+  absolute_error_margin: 0.01
+  relative_error_margin: 0
+  input:
+    child_maintenance_service_basic_rate_assessment_confirmed: true
+    child_maintenance_service_assessed_gross_weekly_income: 1000
+    child_maintenance_service_qualifying_children: 1
+    child_maintenance_service_relevant_other_children: 4
+    country: "ENGLAND"
+  output:
+    child_maintenance_service_basic_rate_weekly_component: 99.6
+
+# At the band boundary: 800 x 19% = 152.
+- name: "Case 11, the unrounded statutory component for 800 income and 3 qualifying children with 0 other children."
+  period: 2026
+  absolute_error_margin: 0.01
+  relative_error_margin: 0
+  input:
+    child_maintenance_service_basic_rate_assessment_confirmed: true
+    child_maintenance_service_assessed_gross_weekly_income: 800
+    child_maintenance_service_qualifying_children: 3
+    child_maintenance_service_relevant_other_children: 0
+    country: "ENGLAND"
+  output:
+    child_maintenance_service_basic_rate_weekly_component: 152
+
+# 800 x 19% + 0.30 x 15% = 152.045, without final-decision rounding.
+- name: "Case 12, the unrounded statutory component for 800.3 income and 3 qualifying children with 0 other children."
+  period: 2026
+  absolute_error_margin: 0.00005
+  relative_error_margin: 0
+  input:
+    child_maintenance_service_basic_rate_assessment_confirmed: true
+    child_maintenance_service_assessed_gross_weekly_income: 800.3
+    child_maintenance_service_qualifying_children: 3
+    child_maintenance_service_relevant_other_children: 0
+    country: "ENGLAND"
+  output:
+    child_maintenance_service_basic_rate_weekly_component: 152.045
+
+# 3000 x 86% = 2580; 800 x 19% + 1780 x 15% = 419.
+- name: "Case 13, the unrounded statutory component for 3000 income and 3 qualifying children with 2 other children."
+  period: 2026
+  absolute_error_margin: 0.01
+  relative_error_margin: 0
+  input:
+    child_maintenance_service_basic_rate_assessment_confirmed: true
+    child_maintenance_service_assessed_gross_weekly_income: 3000
+    child_maintenance_service_qualifying_children: 3
+    child_maintenance_service_relevant_other_children: 2
+    country: "ENGLAND"
+  output:
+    child_maintenance_service_basic_rate_weekly_component: 419
+
+# Paragraph 10(3) caps at 3000 BEFORE paragraph 2(3)'s 14% reduction; same 419.
+- name: "Case 14, the unrounded statutory component for 4000 income and 3 qualifying children with 2 other children."
+  period: 2026
+  absolute_error_margin: 0.01
+  relative_error_margin: 0
+  input:
+    child_maintenance_service_basic_rate_assessment_confirmed: true
+    child_maintenance_service_assessed_gross_weekly_income: 4000
+    child_maintenance_service_qualifying_children: 3
+    child_maintenance_service_relevant_other_children: 2
+    country: "ENGLAND"
+  output:
+    child_maintenance_service_basic_rate_weekly_component: 419
+
+# Paragraph 3 uses pre-deduction gross income: 200 x 89% x 12% = 21.36.
+- name: "Case 15, the unrounded statutory component for 200 income and 1 qualifying children with 1 other children."
+  period: 2026
+  absolute_error_margin: 0.01
+  relative_error_margin: 0
+  input:
+    child_maintenance_service_basic_rate_assessment_confirmed: true
+    child_maintenance_service_assessed_gross_weekly_income: 200
+    child_maintenance_service_qualifying_children: 1
+    child_maintenance_service_relevant_other_children: 1
+    country: "ENGLAND"
+  output:
+    child_maintenance_service_basic_rate_weekly_component: 21.36
+
+- name: "Case 16, an unsupported assessment is not evaluated."
+  period: 2026
+  input:
+    child_maintenance_service_basic_rate_assessment_confirmed: true
+    child_maintenance_service_assessed_gross_weekly_income: 199.99
+    child_maintenance_service_qualifying_children: 2
+    child_maintenance_service_relevant_other_children: 0
+    country: "ENGLAND"
+  output:
+    child_maintenance_service_basic_rate_weekly_component: 0

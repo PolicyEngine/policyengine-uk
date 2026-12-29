@@ -14,7 +14,9 @@ from policyengine_uk import Simulation
 
 pytestmark = pytest.mark.usefixtures("cloned_uk_tax_benefit_system")
 
-YEAR = 2027
+# 2026-27, a year whose national living wage is set (£12.71), so the
+# baseline limit does not depend on the model's projection of later rates.
+YEAR = 2026
 NLW_REFORM = {
     f"gov.hmrc.minimum_wage.non_apprentice[{bracket}].amount": {str(YEAR): 13.18}
     for bracket in (2, 3, 4)
@@ -22,11 +24,14 @@ NLW_REFORM = {
 
 
 def _reported_claimants():
+    # Under SI 2025/1148 art. 3A(2), both awards stay payable for the whole
+    # of 2026-27 after the 1 July 2026 abolition of income-related ESA.
     return {
         "claimant": {
             "age": 50,
             "is_claimant_or_partner": True,
             "esa_income_reported": 3_000,
+            "esa_income_appointee_saving": True,
         },
         "partner": {"age": 48, "is_claimant_or_partner": True},
         "outside_adult": {
@@ -35,6 +40,7 @@ def _reported_claimants():
             "employment_income": 10_700,
             "hours_worked": 780,
             "esa_income_reported": 5_000,
+            "esa_income_appointee_saving": True,
         },
     }
 

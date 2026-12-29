@@ -30,4 +30,5 @@ class oxford_council_tax_reduction_individual_non_dep_deduction(Variable):
             in_scheme_area,
             exempt_income_based_benefits=False,
             exempt_uc_no_earned_income=False,
+            use_either_partners_work=True,
         )

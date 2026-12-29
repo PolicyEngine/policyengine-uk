@@ -1,0 +1,469 @@
+# Education Act 1996 s.512ZB(2)(b), (4A)(a)-(b) and (4C):
+# registration, an England school, a request for free provision, and the
+# year group whose majority attain 5, 6 or 7 DURING the relevant school year.
+# The year group is not the pupil's age or a mixed-age classroom.
+# All five observed school-meals facts describe the same assessed school.
+# https://www.legislation.gov.uk/ukpga/1996/56/section/512ZB
+#
+# Children and Families Act 2014 s.106, commenced 1 September 2014 by
+# SI 2014/889 art.7(d), inserts the infant and Academy counterpart routes.
+# https://www.legislation.gov.uk/ukpga/2014/6/section/106/enacted
+# https://www.legislation.gov.uk/uksi/2014/889/article/7
+#
+# Education Act 1996 s.512B(1)-(3) covers Academy schools/AP Academies.
+# Section 512B(4) adds the CTC/arts college statutory counterpart on
+# 29 June 2026 (F2 amendment note). The monthly flag assesses month-start;
+# its first applicable month-start is July. Coherent older college cohorts
+# are negative below; direct parameter tests cover the dated provider arm.
+# Earlier college agreement rights and other FSM routes are outside this flag.
+# https://www.legislation.gov.uk/ukpga/1996/56/section/512B
+
+- name: Case 1, none of the four statutory provider arms applies before commencement.
+  period: 2014-08
+  input:
+    school_meals_registered_pupil: [true, true, true, true]
+    school_meals_provider_type: [MAINTAINED_SCHOOL, PUPIL_REFERRAL_UNIT, ACADEMY_SCHOOL, ALTERNATIVE_PROVISION_ACADEMY]
+    school_meals_school_in_england: [true, true, true, true]
+    school_meals_year_group_majority_age: [5, 5, 5, 5]
+    school_meals_free_lunch_requested: [true, true, true, true]
+  output:
+    free_school_meals_infant_route_eligible: [false, false, false, false]
+
+- name: Case 2, maintained school infant route starts in September 2014.
+  period: 2014-09
+  input:
+    school_meals_registered_pupil: true
+    school_meals_provider_type: MAINTAINED_SCHOOL
+    school_meals_school_in_england: true
+    school_meals_year_group_majority_age: 5
+    school_meals_free_lunch_requested: true
+  output:
+    free_school_meals_infant_route_eligible: true
+
+- name: Case 3, pupil referral unit infant route starts in September 2014.
+  period: 2014-09
+  input:
+    school_meals_registered_pupil: true
+    school_meals_provider_type: PUPIL_REFERRAL_UNIT
+    school_meals_school_in_england: true
+    school_meals_year_group_majority_age: 6
+    school_meals_free_lunch_requested: true
+  output:
+    free_school_meals_infant_route_eligible: true
+
+- name: Case 4, academy school infant route starts in September 2014.
+  period: 2014-09
+  input:
+    school_meals_registered_pupil: true
+    school_meals_provider_type: ACADEMY_SCHOOL
+    school_meals_school_in_england: true
+    school_meals_year_group_majority_age: 7
+    school_meals_free_lunch_requested: true
+  output:
+    free_school_meals_infant_route_eligible: true
+
+- name: Case 5, alternative provision academy infant route starts in September 2014.
+  period: 2014-09
+  input:
+    school_meals_registered_pupil: true
+    school_meals_provider_type: ALTERNATIVE_PROVISION_ACADEMY
+    school_meals_school_in_england: true
+    school_meals_year_group_majority_age: 5
+    school_meals_free_lunch_requested: true
+  output:
+    free_school_meals_infant_route_eligible: true
+
+- name: Case 6, the cohort ages attained during the school year select reception and years one and two.
+  period: 2026-07
+  input:
+    people:
+      person1:
+        school_meals_registered_pupil: true
+        school_meals_provider_type: MAINTAINED_SCHOOL
+        school_meals_school_in_england: true
+        school_meals_year_group_majority_age: 4
+        school_meals_free_lunch_requested: true
+      person2:
+        school_meals_registered_pupil: true
+        school_meals_provider_type: MAINTAINED_SCHOOL
+        school_meals_school_in_england: true
+        school_meals_year_group_majority_age: 5
+        school_meals_free_lunch_requested: true
+      person3:
+        school_meals_registered_pupil: true
+        school_meals_provider_type: MAINTAINED_SCHOOL
+        school_meals_school_in_england: true
+        school_meals_year_group_majority_age: 6
+        school_meals_free_lunch_requested: true
+      person4:
+        school_meals_registered_pupil: true
+        school_meals_provider_type: MAINTAINED_SCHOOL
+        school_meals_school_in_england: true
+        school_meals_year_group_majority_age: 7
+        school_meals_free_lunch_requested: true
+      person5:
+        school_meals_registered_pupil: true
+        school_meals_provider_type: MAINTAINED_SCHOOL
+        school_meals_school_in_england: true
+        school_meals_year_group_majority_age: 8
+        school_meals_free_lunch_requested: true
+      person6:
+        school_meals_registered_pupil: true
+        school_meals_provider_type: MAINTAINED_SCHOOL
+        school_meals_school_in_england: true
+        school_meals_year_group_majority_age: 0
+        school_meals_free_lunch_requested: true
+    benunits:
+      benunit:
+        members: [person1, person2, person3, person4, person5, person6]
+  output:
+    free_school_meals_infant_route_eligible: [false, true, true, true, false, false]
+
+- name: Case 7, an unusual individual age does not replace the observed reception year group.
+  period: 2026-07
+  input:
+    people:
+      person1:
+        school_meals_registered_pupil: true
+        school_meals_provider_type: MAINTAINED_SCHOOL
+        school_meals_school_in_england: true
+        school_meals_year_group_majority_age: 5
+        school_meals_free_lunch_requested: true
+        age:
+          2026: 4
+      person2:
+        school_meals_registered_pupil: true
+        school_meals_provider_type: MAINTAINED_SCHOOL
+        school_meals_school_in_england: true
+        school_meals_year_group_majority_age: 5
+        school_meals_free_lunch_requested: true
+        age:
+          2026: 5
+      person3:
+        school_meals_registered_pupil: true
+        school_meals_provider_type: MAINTAINED_SCHOOL
+        school_meals_school_in_england: true
+        school_meals_year_group_majority_age: 5
+        school_meals_free_lunch_requested: true
+        age:
+          2026: 7
+    benunits:
+      benunit:
+        members: [person1, person2, person3]
+  output:
+    free_school_meals_infant_route_eligible: [true, true, true]
+
+- name: Case 8, a five year old in a group attaining eight is outside the enumerated route.
+  period: 2026-07
+  input:
+    school_meals_registered_pupil: true
+    school_meals_provider_type: MAINTAINED_SCHOOL
+    school_meals_school_in_england: true
+    school_meals_year_group_majority_age: 8
+    school_meals_free_lunch_requested: true
+    age:
+      2026: 5
+  output:
+    free_school_meals_infant_route_eligible: false
+
+- name: Case 9, a pupil living in Wales can attend the assessed school in England.
+  period: 2026-07
+  input:
+    school_meals_registered_pupil: true
+    school_meals_provider_type: MAINTAINED_SCHOOL
+    school_meals_school_in_england: true
+    school_meals_year_group_majority_age: 5
+    school_meals_free_lunch_requested: true
+    country:
+      2026: WALES
+  output:
+    free_school_meals_infant_route_eligible: true
+
+- name: Case 10, residence in England does not establish that the school is in England.
+  period: 2026-07
+  input:
+    school_meals_registered_pupil: true
+    school_meals_provider_type: MAINTAINED_SCHOOL
+    school_meals_school_in_england: false
+    school_meals_year_group_majority_age: 5
+    school_meals_free_lunch_requested: true
+    country:
+      2026: ENGLAND
+  output:
+    free_school_meals_infant_route_eligible: false
+
+- name: Case 11, an unregistered child is outside the route despite the observed infant cohort.
+  period: 2026-07
+  input:
+    school_meals_registered_pupil: false
+    school_meals_provider_type: MAINTAINED_SCHOOL
+    school_meals_school_in_england: true
+    school_meals_year_group_majority_age: 5
+    school_meals_free_lunch_requested: true
+  output:
+    free_school_meals_infant_route_eligible: false
+
+- name: Case 12, free provision must be requested by or on behalf of the pupil.
+  period: 2026-07
+  input:
+    school_meals_registered_pupil: true
+    school_meals_provider_type: MAINTAINED_SCHOOL
+    school_meals_school_in_england: true
+    school_meals_year_group_majority_age: 5
+    school_meals_free_lunch_requested: false
+  output:
+    free_school_meals_infant_route_eligible: false
+
+- name: Case 13, missing registration cannot establish the route.
+  period: 2026-07
+  input:
+    school_meals_provider_type: MAINTAINED_SCHOOL
+    school_meals_school_in_england: true
+    school_meals_year_group_majority_age: 5
+    school_meals_free_lunch_requested: true
+    age:
+      2026: 5
+  output:
+    free_school_meals_infant_route_eligible: false
+
+- name: Case 14, missing school location cannot establish the route.
+  period: 2026-07
+  input:
+    school_meals_registered_pupil: true
+    school_meals_provider_type: MAINTAINED_SCHOOL
+    school_meals_year_group_majority_age: 5
+    school_meals_free_lunch_requested: true
+    age:
+      2026: 5
+  output:
+    free_school_meals_infant_route_eligible: false
+
+- name: Case 15, missing year group cannot establish the route.
+  period: 2026-07
+  input:
+    school_meals_registered_pupil: true
+    school_meals_provider_type: MAINTAINED_SCHOOL
+    school_meals_school_in_england: true
+    school_meals_free_lunch_requested: true
+    age:
+      2026: 5
+  output:
+    free_school_meals_infant_route_eligible: false
+
+- name: Case 16, missing request for free provision cannot establish the route.
+  period: 2026-07
+  input:
+    school_meals_registered_pupil: true
+    school_meals_provider_type: MAINTAINED_SCHOOL
+    school_meals_school_in_england: true
+    school_meals_year_group_majority_age: 5
+    age:
+      2026: 5
+  output:
+    free_school_meals_infant_route_eligible: false
+
+- name: Case 17, missing provider cannot establish the route.
+  period: 2026-07
+  input:
+    school_meals_registered_pupil: true
+    school_meals_school_in_england: true
+    school_meals_year_group_majority_age: 5
+    school_meals_free_lunch_requested: true
+    age:
+      2026: 5
+  output:
+    free_school_meals_infant_route_eligible: false
+
+- name: Case 18, unknown provider evidence cannot establish the route.
+  period: 2026-07
+  input:
+    school_meals_registered_pupil: true
+    school_meals_provider_type: UNKNOWN
+    school_meals_school_in_england: true
+    school_meals_year_group_majority_age: 5
+    school_meals_free_lunch_requested: true
+  output:
+    free_school_meals_infant_route_eligible: false
+
+- name: Case 19, other providers are outside the selected statutory arms.
+  period: 2026-07
+  input:
+    school_meals_registered_pupil: true
+    school_meals_provider_type: OTHER
+    school_meals_school_in_england: true
+    school_meals_year_group_majority_age: 5
+    school_meals_free_lunch_requested: true
+  output:
+    free_school_meals_infant_route_eligible: false
+
+- name: Case 20, maintained nursery needs an extension outside this component.
+  period: 2026-07
+  input:
+    school_meals_registered_pupil: true
+    school_meals_provider_type: MAINTAINED_NURSERY_SCHOOL
+    school_meals_school_in_england: true
+    school_meals_year_group_majority_age: 5
+    school_meals_free_lunch_requested: true
+  output:
+    free_school_meals_infant_route_eligible: false
+
+- name: Case 21, a sixteen to nineteen Academy is outside the Academy school counterpart.
+  period: 2026-07
+  input:
+    school_meals_registered_pupil: true
+    school_meals_provider_type: SIXTEEN_TO_NINETEEN_ACADEMY
+    school_meals_school_in_england: true
+    school_meals_year_group_majority_age: 17
+    school_meals_free_lunch_requested: true
+    age:
+      2026: 16
+  output:
+    free_school_meals_infant_route_eligible: false
+
+- name: Case 22, college pupils in a group attaining twelve remain outside the infant route in 2026-06.
+  period: 2026-06
+  input:
+    people:
+      person1:
+        school_meals_registered_pupil: true
+        school_meals_provider_type: CITY_TECHNOLOGY_COLLEGE
+        school_meals_school_in_england: true
+        school_meals_year_group_majority_age: 12
+        school_meals_free_lunch_requested: true
+        age:
+          2026: 11
+      person2:
+        school_meals_registered_pupil: true
+        school_meals_provider_type: CITY_COLLEGE_FOR_TECHNOLOGY_OF_ARTS
+        school_meals_school_in_england: true
+        school_meals_year_group_majority_age: 12
+        school_meals_free_lunch_requested: true
+        age:
+          2026: 11
+    benunits:
+      benunit:
+        members: [person1, person2]
+  output:
+    free_school_meals_infant_route_eligible: [false, false]
+
+- name: Case 23, college pupils in a group attaining twelve remain outside the infant route in 2026-07.
+  period: 2026-07
+  input:
+    people:
+      person1:
+        school_meals_registered_pupil: true
+        school_meals_provider_type: CITY_TECHNOLOGY_COLLEGE
+        school_meals_school_in_england: true
+        school_meals_year_group_majority_age: 12
+        school_meals_free_lunch_requested: true
+        age:
+          2026: 11
+      person2:
+        school_meals_registered_pupil: true
+        school_meals_provider_type: CITY_COLLEGE_FOR_TECHNOLOGY_OF_ARTS
+        school_meals_school_in_england: true
+        school_meals_year_group_majority_age: 12
+        school_meals_free_lunch_requested: true
+        age:
+          2026: 11
+    benunits:
+      benunit:
+        members: [person1, person2]
+  output:
+    free_school_meals_infant_route_eligible: [false, false]
+
+- name: Case 24, a year two cohort leaves the enumerated route in the next school year.
+  period: 2026
+  input:
+    school_meals_registered_pupil:
+      2026-08: true
+      2026-09: true
+    school_meals_provider_type:
+      2026-08: MAINTAINED_SCHOOL
+      2026-09: MAINTAINED_SCHOOL
+    school_meals_school_in_england:
+      2026-08: true
+      2026-09: true
+    school_meals_year_group_majority_age:
+      2026-08: 7
+      2026-09: 8
+    school_meals_free_lunch_requested:
+      2026-08: true
+      2026-09: true
+  output:
+    free_school_meals_infant_route_eligible:
+      2026-08: true
+      2026-09: false
+
+- name: Case 25, school facts remain specific to each pupil in one household.
+  period: 2026-07
+  input:
+    people:
+      person1:
+        age:
+          2026: 5
+        school_meals_registered_pupil: true
+        school_meals_provider_type: MAINTAINED_SCHOOL
+        school_meals_school_in_england: true
+        school_meals_year_group_majority_age: 5
+        school_meals_free_lunch_requested: true
+      person2:
+        age:
+          2026: 5
+        school_meals_registered_pupil: false
+        school_meals_provider_type: MAINTAINED_SCHOOL
+        school_meals_school_in_england: true
+        school_meals_year_group_majority_age: 5
+        school_meals_free_lunch_requested: true
+      person3:
+        age:
+          2026: 5
+        school_meals_registered_pupil: true
+        school_meals_provider_type: MAINTAINED_SCHOOL
+        school_meals_school_in_england: false
+        school_meals_year_group_majority_age: 5
+        school_meals_free_lunch_requested: true
+      person4:
+        age:
+          2026: 5
+        school_meals_registered_pupil: true
+        school_meals_provider_type: MAINTAINED_SCHOOL
+        school_meals_school_in_england: true
+        school_meals_year_group_majority_age: 5
+        school_meals_free_lunch_requested: false
+      person5:
+        age:
+          2026: 5
+        school_meals_registered_pupil: true
+        school_meals_provider_type: MAINTAINED_SCHOOL
+        school_meals_school_in_england: true
+        school_meals_year_group_majority_age: 8
+        school_meals_free_lunch_requested: true
+      person6:
+        age:
+          2026: 5
+        school_meals_registered_pupil: true
+        school_meals_provider_type: UNKNOWN
+        school_meals_school_in_england: true
+        school_meals_year_group_majority_age: 5
+        school_meals_free_lunch_requested: true
+    benunits:
+      benunit:
+        members: [person1, person2, person3, person4, person5, person6]
+    households:
+      household:
+        members: [person1, person2, person3, person4, person5, person6]
+        country:
+          2026: WALES
+  output:
+    free_school_meals_infant_route_eligible: [true, false, false, false, false, false]
+
+- name: Case 26, individual age and England residence alone do not establish the route.
+  period: 2026-07
+  input:
+    age:
+      2026: 5
+    country:
+      2026: ENGLAND
+  output:
+    free_school_meals_infant_route_eligible: false

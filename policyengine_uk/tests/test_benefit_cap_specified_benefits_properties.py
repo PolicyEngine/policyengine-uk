@@ -31,9 +31,12 @@ HB Regs 2006 reg 75F(1) and UC Regs 2013 reg 83(1) lift the cap where:
 Each scheme applies its own exceptions. UC reg 83(1)(f) names a "child or
 qualifying young person"; HB reg 75F(1)(e) names a "child or young person".
 UC includes a 16-year-old school leaver (reg 5(1)(a)) who does not receive
-benefits in their own right (reg 5(5)) and is not looked after (reg 4(6)).
-HB young persons follow Child Benefit (reg 19), so only the education-based
-young-person role counts for Housing Benefit below. UC reg 83(1)(c) names
+benefits in their own right (reg 5(5); SI 2014/1230 reg. 28) and is not
+looked after (reg 4(6)).
+HB young persons follow Child Benefit (reg 19), which includes a 16-year-old
+school leaver until the 31 August after their 16th birthday (Child Benefit
+(General) Regulations 2006 reg 4), counted for the year as the model does,
+unless they receive benefits in their own right (reg 8). UC reg 83(1)(c) names
 "a claimant" for attendance allowance, which includes armed forces
 independence payment (reg 2); HB reg 75F(1)(ea) also names "a young person"
 for it. Only UC reg 83(1)(a), (j) names the LCWRA and carer elements; only
@@ -54,7 +57,8 @@ Invariants:
    earnings exception the claimants (UC Regs 2013 reg 82(1)(a)), so the
    draws give the member State Pension age or earnings at times.
 2. Each scheme's exemption equals its own reference written directly from
-   the regulations, with roles fixed by construction (differential test).
+   the regulations, with claimant roles fixed and young-person status
+   following each scheme's own exclusions (differential test).
    The union of the two equals the former shared reference.
 3. A family exempt under a scheme has no cap and no reduction to that
    scheme's award; any other family has that scheme's statutory cap (UC reg
@@ -85,6 +89,7 @@ from policyengine_core.reforms import Reform
 from policyengine_uk import Simulation
 from policyengine_uk.model_api import BenUnit, Variable
 from policyengine_uk.scenarios.uc_reform import REBALANCING_YEARS
+from policyengine_uk.tax_benefit_system import system as baseline_system
 from policyengine_uk.utils.supplied_inputs import set_model_value, supplied_input
 
 YEAR = 2025
@@ -123,6 +128,13 @@ CAPPED_REPORTS = {
     "incapacity_benefit": "incapacity_benefit_reported",
     "sda": "sda_reported",
 }
+OWN_RIGHT_REPORTS = (
+    "universal_credit_reported",
+    "esa_contrib_reported",
+    "esa_income_reported",
+    "jsa_contrib_reported",
+    "jsa_income_reported",
+)
 CIRCUMSTANCES = AMOUNTS + [
     "esa_contrib",
     "esa_income",
@@ -269,17 +281,57 @@ def own_esa(m):
     return m["esa_contrib_reported"] > 0 or m["esa_income_reported"] > 0
 
 
+def own_benefits(m, year=YEAR):
+    # UC reg. 5(5) (UC, contributory ESA, contribution-based JSA) and SI
+    # 2014/1230 reg. 28 (income-related ESA, and income-based JSA while it
+    # pays, as in 2025): a personal report identifies an award in the
+    # person's own right. The Secretary of State ties reg. 28's exclusion to
+    # entitlement, so the oracle counts an income-based JSA report only in a
+    # year the model pays it.
+    dwp = baseline_system.parameters(f"{year}-01-01").gov.dwp
+    reports = [
+        report
+        for report in OWN_RIGHT_REPORTS
+        if report != "jsa_income_reported" or dwp.JSA.income.active
+    ]
+    return any(m.get(report, 0) > 0 for report in reports)
+
+
+def child_benefit_own_benefits(m):
+    # Child Benefit (General) Regulations 2006 reg 8(2)(b), (e), (f).
+    return any(
+        m.get(report, 0) > 0
+        for report in OWN_RIGHT_REPORTS
+        if report != "jsa_contrib_reported"
+    )
+
+
 def reference_specified_benefit(members, benunit_inputs, scheme):
     """UC Regs 2013 reg 83(1) or HB Regs 2006 reg 75F(1), read directly, with
     roles known by construction."""
     claimants = [m for m in members if m["_role"] == "claimant"]
     # UC reg 83 names a "qualifying young person" (reg 5), which includes a
     # 16-year-old school leaver (reg 5(1)(a)); HB reg 75F names a "young
-    # person" (reg 19), a Child Benefit qualifying young person. The
-    # school-leaver role here has no Child Benefit education or terminal-date
-    # circumstance, so it is not one.
-    young_roles = ("young_person", "sixteen") if scheme == "uc" else ("young_person",)
-    young_persons = [m for m in members if m["_role"] in young_roles]
+    # person" (reg 19), a Child Benefit qualifying young person, which
+    # includes one too (Child Benefit (General) Regulations 2006 reg 4).
+    # Neither counts one receiving benefits in their own right.
+    young_roles = ("young_person", "sixteen")
+    # The UC predicate supplements its qualifying-young-person test with a
+    # separate age-16 approximation, which reads only the explicit own-right
+    # flag, so reported awards remove only older UC young persons. The Child
+    # Benefit test, which Housing Benefit follows, removes anyone who reports
+    # their own Universal Credit, ESA or income-based JSA (Child Benefit
+    # (General) Regulations 2006 reg 8(2)(b), (e), (f)).
+    young_persons = [
+        m
+        for m in members
+        if m["_role"] in young_roles
+        and (
+            (m["age"] == 16 or not own_benefits(m))
+            if scheme == "uc"
+            else not child_benefit_own_benefits(m)
+        )
+    ]
     children = [m for m in members if m["_role"] == "child"]
     # No capital, so the couple's income-related award is their reports,
     # unless the family claims Universal Credit: the claim ends it (SI
@@ -380,16 +432,22 @@ def reference_union(members, benunit_inputs):
     )
 
 
-def reference_cap(members):
+def reference_cap(members, scheme):
     # Each scheme's rate: a single claimant (UC reg 80A(2)(c)) or a claimant
     # who neither has a partner nor is a lone parent (HB regs 2(1), 75CA(2)),
     # with no child or young person. The family-rate helper counts any
-    # 16-year-old for the year (UC reg 5(1)(a); for HB, Child Benefit's
-    # school-leaver terminal dates, which annual ages cannot place); it does
+    # 16-year-old for the year (UC reg 5(1)(a); for HB, Child Benefit reg 4
+    # and its school-leaver terminal dates, which annual ages cannot place); it does
     # not yet apply reg 5(5) to one receiving benefits in their own right.
+    # Older young persons cease to count when they report their own award:
+    # for UC any award (reg 5(5); SI 2014/1230 reg. 28), for Housing Benefit
+    # the awards the Child Benefit test reads (Child Benefit (General)
+    # Regulations 2006 reg 8).
     claimants = sum(m["_role"] == "claimant" for m in members)
+    reports = own_benefits if scheme == "uc" else child_benefit_own_benefits
     dependants = any(
-        m["_role"] in ("child", "young_person", "sixteen", "sixteen_own_right")
+        m["_role"] in ("child", "sixteen", "sixteen_own_right")
+        or (m["_role"] == "young_person" and (m["age"] == 16 or not reports(m)))
         for m in members
     )
     return SINGLE_CAP if claimants == 1 and not dependants else FAMILY_CAP
@@ -530,7 +588,7 @@ def test_exempt_families_have_no_cap_and_others_the_statutory_cap(drawn):
             if exempt[i]:
                 assert np.isinf(cap[i]) and reduction[i] == 0, (scheme, units[i])
             else:
-                assert cap[i] == reference_cap(members), (scheme, units[i])
+                assert cap[i] == reference_cap(members, scheme), (scheme, units[i])
                 excess = max(total[part][i] - cap[i], 0)
                 # UC reg 81: the excess less the childcare element (nil
                 # here). HB reg 75D(2): no more than leaves reg 75's 50p a
@@ -587,8 +645,8 @@ def test_each_head_alone_matches_regulations(mode):
         assert not mismatches, mismatches
         # Both outcomes occur under each scheme.
         assert exempt.any() and not exempt.all()
-    # The schemes differ: UC's elements and 16-year-old school leaver, HB's
-    # young person's armed forces independence payment.
+    # The schemes differ: UC's elements, HB's young person's armed forces
+    # independence payment.
     assert (exemptions["uc"] != exemptions["hb"]).any()
     # Every role meets every circumstance.
     assert len(units) == len(SINGLE_HEAD_ROLES) * len(CIRCUMSTANCES)
@@ -684,9 +742,9 @@ def test_an_element_a_reform_gives_is_decided_by_its_value(element):
 
 
 def test_the_rebalancing_adds_no_entry_and_keeps_one():
-    """From 2026 the Universal Credit rebalancing rescales uc_LCWRA_element
-    (scenarios/uc_reform.py). An element it rescales from the model's own
-    formula is not an entry: the claimant's limited capability gives one that
+    """From 2026 the Universal Credit rebalancing sets the amounts of
+    uc_LCWRA_element (scenarios/uc_reform.py). An element the model's own
+    formula gives is not an entry: the claimant's limited capability gives one that
     lifts the cap, and the other member's gives none (reg 27(1)); an element
     entered for the award stays entered."""
     year = 2026
@@ -743,9 +801,8 @@ def element_situation(year, element=None):
 
 def model_owned(year):
     """A simulation of ``element_situation`` for ``year`` holding a positive
-    element stored as the model's own (set_model_value, as the rebalancing
-    stores the amounts it rescales) although only the non-claimant has
-    limited capability. Such an element is not included in the award, so it
+    element stored as the model's own (set_model_value) although only the
+    non-claimant has limited capability. Such an element is not included in the award, so it
     does not lift the cap; an entry of the same amount is, and does."""
     simulation = Simulation(situation=element_situation(year))
     set_model_value(
@@ -802,8 +859,8 @@ def enter_by_rebuilding_from_a_frame(simulation, year, amount):
 )
 def test_an_entry_equal_to_the_model_value_is_an_entry(enter):
     """Reg 83(1)(a): an element entered for the award decides the exception,
-    even one equal to the amount the rebalancing stored as the model's in the
-    same simulation, however it is entered."""
+    even one equal to the amount stored as the model's in the same
+    simulation, however it is entered."""
     year = 2026
     without_entry = model_owned(year)
     assert not without_entry.calculate(UC_SPECIFIED, year)[0]
@@ -855,8 +912,8 @@ def test_clones_and_branches_keep_their_own_record_of_model_values():
 def rebalanced():
     year = 2026
     # The situation gives the non-claimant limited capability for 2026 only,
-    # so the model's own element is stored for that year; later years keep
-    # the formula's nil.
+    # and model_owned stores the model's own element for that year; the
+    # formula gives nil for later years.
     simulation = model_owned(year)
     return simulation, float(simulation.calculate("uc_LCWRA_element", year)[0])
 
@@ -885,8 +942,8 @@ REBALANCED_YEARS = list(REBALANCING_YEARS)
 def test_an_input_makes_the_element_an_entry_only_in_years_it_stores(
     rebalanced, input_period, amount, entered_years
 ):
-    """The rebalancing stores the model's element for each rebalancing year. An input
-    for another period that leaves a year's stored value in place leaves it
+    """The model's own element is stored for 2026 and calculated for later years. An
+    input for another period that leaves a year's own value in place leaves it
     the model's, so the non-claimant's limited capability still does not
     lift the cap that year; an input stored for the year is an entry, even
     the model's own amount."""
@@ -1065,9 +1122,7 @@ def test_internal_lcwra_wrapper_preserves_real_external_formula_origin(
     )
     if when == "after_internal_wrapper":
         Scenario.from_reform(reform).apply(sim)
-    # Origin/formula unit precondition: discard the previously model-owned
-    # award. This does not certify structural-reform public cache invalidation.
-    sim.delete_arrays("uc_LCWRA_element", year)
+    # Both routes put the reform's formula in place after the rebalancing's.
     assert sim.calculate("uc_LCWRA_element", year)[0] == amount
     assert not calculated_by(
         sim.populations["benunit"],
@@ -1078,10 +1133,11 @@ def test_internal_lcwra_wrapper_preserves_real_external_formula_origin(
     assert bool(sim.calculate(UC_SPECIFIED, year)[0]) == (amount > 0)
     add_universal_credit_reform(sim)
     sim.delete_arrays(UC_SPECIFIED, year)
-    # Origin/formula unit precondition: discard the previously model-owned
-    # award. This does not certify structural-reform public cache invalidation.
-    sim.delete_arrays("uc_LCWRA_element", year)
-    assert sim.calculate("uc_LCWRA_element", year)[0] == amount
+    # Applied again, the rebalancing pays its own amount to whoever the reform
+    # gives an element: £429.80 a month for a pre-2026 claimant in 2026-27.
+    assert sim.calculate("uc_LCWRA_element", year)[0] == pytest.approx(
+        429.80 * 12 if year == 2026 and amount else amount
+    )
     assert not calculated_by(
         sim.populations["benunit"],
         "uc_LCWRA_element",

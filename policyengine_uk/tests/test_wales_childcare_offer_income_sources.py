@@ -71,6 +71,7 @@ REVIEWED = {
         "war_widows_pension",
         "armed_forces_independence_payment",
         "bsp",
+        "guardians_allowance",
         "winter_fuel_payment",
         "private_transfer_income",
         "adult_ema",
@@ -83,7 +84,7 @@ REVIEWED = {
         "savings_interest_income",
         "other_investment_income",
         "dividend_income",
-        "taxable_miscellaneous_income",
+        "miscellaneous_income_before_trading_allowance",
         "maintenance_income",
         "spousal_maintenance_income",
     },
@@ -95,8 +96,8 @@ REVIEWED = {
         "housing_benefit",
         "income_support",
         "pension_credit",
-        "esa_income",
-        "jsa_income",
+        "claimant_or_partner_esa_income",
+        "claimant_or_partner_jsa_income",
     },
 }
 
@@ -169,5 +170,5 @@ def test_listed_sources_expand_to_disjoint_variables():
         for second in list(closures)[i + 1 :]
         if closures[first] & closures[second]
     }
-    assert len(closures) == 40
+    assert len(closures) == 41
     assert not overlaps, overlaps

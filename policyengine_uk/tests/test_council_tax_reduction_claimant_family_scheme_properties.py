@@ -42,9 +42,9 @@ not):
    - its severe disability premium counts the other adults in the household
      (has_non_dependant_for_severe_disability_premium), so their ages and
      benefits can change a family's applicable amounts whatever its scheme;
-   - the household's non-dependants count in one Universal Credit claim
-     only (UC Regs 2013 Sch 4 para 9(2); uc_non_dependants_counted), which
-     the model makes the head family's where it claims, so a head's family
+   - each non-dependant counts in one Universal Credit claim only (UC Regs
+     2013 Sch 4 para 9(2); uc_non_dependant_claim), which the model makes
+     the head family's by default where it claims, so a head's family
      reaching pension age can move them into a sharer's claim and change the
      sharer's award, which the pensioner test follows;
    - Pension Credit's guarantee credit, which sets a family's CTR capital to
@@ -61,9 +61,10 @@ not):
 5. Fallback: a claiming family gets its simulated reduction where its scheme
    is simulated, and otherwise its reported one. Beside a simulated claim
    that pays something, a jointly liable claimant's reported reduction is
-   limited to its share of the council tax, unless a jointly liable person
-   the share counts may be a student the share should leave out (enrolled in
-   education, or in_FE); otherwise it is kept as reported. A family that
+   limited to its share of the council tax. If the share may count a student
+   who should be left out, the report is capped only when simulated awards
+   and all claiming families' fallback reports together exceed the bill.
+   Without a paying simulated claim the report stands. A family that
    cannot claim gets its reported reduction only where no claim in its
    household is simulated. Every adult here is 20 or over, so
    current_education's age default (tertiary at 18 and 19) never applies;
@@ -332,11 +333,9 @@ MEANS_TEST = [
     "council_tax_reduction_assessable_capital",
 ]
 # Household allocations through which other families' circumstances reach a
-# family's own awards, held fixed in property 4.
-HOUSEHOLD_ALLOCATIONS = [
-    "uc_non_dependants_counted",
-    "has_non_dependant_for_severe_disability_premium",
-]
+# family's own awards, held fixed in property 4 with each person's
+# uc_non_dependant_claim.
+HOUSEHOLD_ALLOCATIONS = ["has_non_dependant_for_severe_disability_premium"]
 FLAGS = [
     "council_tax_reduction_pensioner",
     "council_tax_reduction_applicant_has_non_dep_exemption",
@@ -344,8 +343,76 @@ FLAGS = [
 ]
 
 
+def pinned_family(
+    role, ages, earnings, disabilities=None, in_education=None, reported=0.0
+):
+    return dict(
+        role=role,
+        child_age=None,
+        reported=reported,
+        ages=ages,
+        disabilities=disabilities or [None] * len(ages),
+        earnings=earnings,
+        in_education=in_education or [None] * len(ages),
+    )
+
+
+def pinned_household(local_authority, families, other_ages, **inputs):
+    """An English household whose second family is the target."""
+    return dict(
+        families=families,
+        scheme=("ENGLAND", local_authority),
+        council_tax=inputs.get("council_tax", 1_800.0),
+        rent=inputs.get("rent", 12_000.0),
+        savings=inputs.get("savings", 0.0),
+        target=1,
+        other_ages=other_ages,
+        other_disabilities=inputs.get("other_disabilities", [None] * 6),
+    )
+
+
+# SI 2012/2885 Sch 1 para 7(3)-(5). Enrolment alone leaves the share
+# uncertain. The pensioner gets £500 / 2 = £250, so the £2,000 report
+# would put the household over the bill and is capped at £250.
+OVER_BILL_STUDENT_REPORT = [
+    pinned_household(
+        "MAIDSTONE",
+        [
+            pinned_family("head", [70], [0.0]),
+            pinned_family(
+                "sharer",
+                [30],
+                [0.0],
+                in_education=["current_education"],
+                reported=2_000.0,
+            ),
+        ],
+        [70] * 6,
+        council_tax=500.0,
+    )
+]
+
+
+# The pensioner's income is far too high for a reduction. The two reports are
+# kept at £1,400 each because main caps only beside a paying claim.
+NIL_AWARD_BESIDE_REPORTS = [
+    pinned_household(
+        "MAIDSTONE",
+        [
+            pinned_family("head", [75], [40_000.0]),
+            pinned_family("sharer", [40], [0.0], reported=1_400.0),
+            pinned_family("sharer", [40], [0.0], reported=1_400.0),
+        ],
+        [70] * 6,
+        council_tax=2_250.06,
+    )
+]
+
+
 @PROPERTY_SETTINGS
 @given(population)
+@example(population=OVER_BILL_STUDENT_REPORT)
+@example(population=NIL_AWARD_BESIDE_REPORTS)
 def test_scheme_follows_own_family(population):
     situation, facts = build(population)
     sim = Simulation(situation=situation)
@@ -407,15 +474,17 @@ def test_scheme_follows_own_family(population):
     simulates = calc(sim, "council_tax_reduction_household_has_simulated_claim")
     household_simulates = simulates[house].astype(bool)
     paid = np.bincount(house, weights=(claimant & supported) * simulated)
+    reports = np.bincount(house, weights=(claimant & ~supported) * reported_amount)
     household_pays = paid[house] > 0
     may_count_student = facts["share_may_count_student"]
+    over_bill = (paid + reports)[house] > bill
     expected = np.where(
         claimant,
         np.where(
             supported,
             simulated,
             np.where(
-                household_pays & (share < 1) & ~may_count_student,
+                household_pays & (share < 1) & (~may_count_student | over_bill),
                 np.minimum(reported_amount, bill * share),
                 reported_amount,
             ),
@@ -432,32 +501,6 @@ def test_scheme_follows_own_family(population):
     over = household_reduction > calc(sim, "council_tax") + 0.01
     counts_student = np.bincount(house, weights=may_count_student) > 0
     assert not np.any(over & (paid > 0) & ~counts_student)
-
-
-def pinned_family(role, ages, earnings, disabilities=None, in_education=None):
-    return dict(
-        role=role,
-        child_age=None,
-        reported=0.0,
-        ages=ages,
-        disabilities=disabilities or [None] * len(ages),
-        earnings=earnings,
-        in_education=in_education or [None] * len(ages),
-    )
-
-
-def pinned_household(local_authority, families, other_ages, **inputs):
-    """An English household whose second family is the target."""
-    return dict(
-        families=families,
-        scheme=("ENGLAND", local_authority),
-        council_tax=inputs.get("council_tax", 1_800.0),
-        rent=inputs.get("rent", 12_000.0),
-        savings=inputs.get("savings", 0.0),
-        target=1,
-        other_ages=other_ages,
-        other_disabilities=inputs.get("other_disabilities", [None] * 6),
-    )
 
 
 # Populations that broke earlier versions of property 4, each through one of
@@ -548,6 +591,9 @@ def test_other_families_do_not_change_a_claim(population):
     before = Simulation(situation=situation)
     held = {name: calc(before, name) for name in MEANS_TEST + HOUSEHOLD_ALLOCATIONS}
     perturbed_situation, _ = build(population, perturb_others=True, awards=held)
+    claims = calc(before, "uc_non_dependant_claim")
+    for person_inputs, claim in zip(perturbed_situation["people"].values(), claims):
+        person_inputs["uc_non_dependant_claim"] = {YEAR: int(claim)}
     after = Simulation(situation=perturbed_situation)
     target = facts["target"]
     # 4. Others do not matter.

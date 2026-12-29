@@ -2,7 +2,7 @@ from copy import deepcopy
 
 import numpy as np
 import pytest
-from hypothesis import given, settings
+from hypothesis import HealthCheck, given, settings
 from hypothesis import strategies as st
 
 from policyengine_uk import Simulation
@@ -261,6 +261,61 @@ def test_current_year_in_he_outranks_an_earlier_enrolment():
     assert bool(sim.calculate("maintenance_loan_in_higher_education", 2025)[0]) is True
 
 
+SINGLE_PERSON = {
+    "people": {"person": {"age": {2025: 30}}},
+    "benunits": {"benunit": {"members": ["person"]}},
+    "households": {"household": {"members": ["person"]}},
+}
+
+
+def without_education(situation):
+    situation = deepcopy(situation)
+    for person in situation["people"].values():
+        person.pop("current_education", None)
+    return situation
+
+
+# Evidence supplied after the proxies were calculated: (situation, variable,
+# year, value). The supplied value must reach the results as if it had been
+# in the situation from the start.
+LATE_EVIDENCE = {
+    "in_HE on a branch": (SINGLE_PERSON, "in_HE", 2025, [True]),
+    "an earlier enrolment": (
+        without_education(PARENTAL_HOUSEHOLD),
+        "current_education",
+        2024,
+        ["NOT_IN_EDUCATION", "TERTIARY"],
+    ),
+    "an earlier tenure": (PARENTAL_HOUSEHOLD, "tenure_type", 2024, ["RENT_PRIVATELY"]),
+}
+
+
+@pytest.mark.parametrize("case", list(LATE_EVIDENCE))
+def test_evidence_supplied_after_a_calculation_matches_a_fresh_simulation(case):
+    situation, variable, year, value = LATE_EVIDENCE[case]
+    outputs = (
+        "maintenance_loan_in_higher_education",
+        "maintenance_loan_living_arrangement",
+        "maintenance_loan_household_income",
+    )
+    if case == "in_HE on a branch":
+        late = Simulation(situation=situation).get_branch("changed")
+        fresh = Simulation(situation=situation).get_branch("changed")
+        outputs = outputs[:1]
+    else:
+        late = Simulation(situation=situation)
+        fresh = Simulation(situation=situation)
+    before = [np.asarray(late.calculate(name, 2025)) for name in outputs]
+    late.set_input(variable, year, value)
+    fresh.set_input(variable, year, value)
+    after = [np.asarray(late.calculate(name, 2025)) for name in outputs]
+    expected = [np.asarray(fresh.calculate(name, 2025)) for name in outputs]
+    for name, got, want in zip(outputs, after, expected):
+        assert np.array_equal(got, want), name
+    # The evidence changes something, so the test would see a stale result.
+    assert any(not np.array_equal(b, a) for b, a in zip(before, after))
+
+
 PROXY_OUTPUTS = (
     "maintenance_loan_in_higher_education",
     "maintenance_loan_living_arrangement",
@@ -296,7 +351,12 @@ def proxy_situation(student_inputs, tenure):
     return situation
 
 
-@settings(max_examples=20, deadline=None, derandomize=True)
+@settings(
+    max_examples=20,
+    deadline=None,
+    derandomize=True,
+    suppress_health_check=[HealthCheck.too_slow],
+)
 @given(
     student_inputs=st.fixed_dictionaries(
         {},

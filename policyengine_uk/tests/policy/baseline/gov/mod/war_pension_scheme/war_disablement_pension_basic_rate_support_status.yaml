@@ -1,0 +1,685 @@
+# SI 2026/101, Schedule 1 (PDF page 3), and SI 2006/606, Articles 6 and 42.
+# The component returns scheduled basic rates in their native units.
+# It does not establish a final payable award or alter reported receipts.
+# Booleans, enums and zero placeholders are exact; no monetary margin applies.
+- name: "Case 1, Valid certification remains unsupported in model year 2025."
+  period: 2025
+  input:
+    people:
+      person1:
+        age: 70
+        war_disablement_pension_article6_route: 1
+        war_disablement_pension_assessed_rank_group: 10
+        war_disablement_pension_certified_disablement_percent: 50
+    benunits:
+      benunit:
+        members:
+          - "person1"
+    households:
+      household:
+        members:
+          - "person1"
+  output:
+    war_disablement_pension_basic_rate_support_status: "UNSUPPORTED_YEAR"
+    war_disablement_pension_basic_weekly_rate_available: false
+    war_disablement_pension_basic_yearly_rate_available: false
+    war_disablement_pension_basic_weekly_rate: 0
+    war_disablement_pension_basic_yearly_rate: 0
+- name: "Case 2, Valid certification remains unsupported in model year 2027."
+  period: 2027
+  input:
+    people:
+      person1:
+        age: 70
+        war_disablement_pension_article6_route: 1
+        war_disablement_pension_assessed_rank_group: 10
+        war_disablement_pension_certified_disablement_percent: 50
+    benunits:
+      benunit:
+        members:
+          - "person1"
+    households:
+      household:
+        members:
+          - "person1"
+  output:
+    war_disablement_pension_basic_rate_support_status: "UNSUPPORTED_YEAR"
+    war_disablement_pension_basic_weekly_rate_available: false
+    war_disablement_pension_basic_yearly_rate_available: false
+    war_disablement_pension_basic_weekly_rate: 0
+    war_disablement_pension_basic_yearly_rate: 0
+- name: "Case 3, An omitted route stays unknown."
+  period: 2026
+  input:
+    people:
+      person1:
+        age: 70
+        war_disablement_pension_assessed_rank_group: 10
+        war_disablement_pension_certified_disablement_percent: 50
+    benunits:
+      benunit:
+        members:
+          - "person1"
+    households:
+      household:
+        members:
+          - "person1"
+  output:
+    war_disablement_pension_basic_rate_support_status: "UNKNOWN_ROUTE"
+    war_disablement_pension_basic_weekly_rate_available: false
+    war_disablement_pension_basic_yearly_rate_available: false
+    war_disablement_pension_basic_weekly_rate: 0
+    war_disablement_pension_basic_yearly_rate: 0
+- name: "Case 4, An explicit route sentinel stays unknown."
+  period: 2026
+  input:
+    people:
+      person1:
+        age: 70
+        war_disablement_pension_article6_route: -1
+        war_disablement_pension_assessed_rank_group: 10
+        war_disablement_pension_certified_disablement_percent: 50
+    benunits:
+      benunit:
+        members:
+          - "person1"
+    households:
+      household:
+        members:
+          - "person1"
+  output:
+    war_disablement_pension_basic_rate_support_status: "UNKNOWN_ROUTE"
+    war_disablement_pension_basic_weekly_rate_available: false
+    war_disablement_pension_basic_yearly_rate_available: false
+    war_disablement_pension_basic_weekly_rate: 0
+    war_disablement_pension_basic_yearly_rate: 0
+- name: "Case 5, Route 1.5 is not an exact permitted route code."
+  period: 2026
+  input:
+    people:
+      person1:
+        age: 70
+        war_disablement_pension_article6_route: 1.5
+        war_disablement_pension_assessed_rank_group: 10
+        war_disablement_pension_certified_disablement_percent: 50
+    benunits:
+      benunit:
+        members:
+          - "person1"
+    households:
+      household:
+        members:
+          - "person1"
+  output:
+    war_disablement_pension_basic_rate_support_status: "INVALID_ROUTE"
+    war_disablement_pension_basic_weekly_rate_available: false
+    war_disablement_pension_basic_yearly_rate_available: false
+    war_disablement_pension_basic_weekly_rate: 0
+    war_disablement_pension_basic_yearly_rate: 0
+- name: "Case 6, Route 2 is not an exact permitted route code."
+  period: 2026
+  input:
+    people:
+      person1:
+        age: 70
+        war_disablement_pension_article6_route: 2
+        war_disablement_pension_assessed_rank_group: 10
+        war_disablement_pension_certified_disablement_percent: 50
+    benunits:
+      benunit:
+        members:
+          - "person1"
+    households:
+      household:
+        members:
+          - "person1"
+  output:
+    war_disablement_pension_basic_rate_support_status: "INVALID_ROUTE"
+    war_disablement_pension_basic_weekly_rate_available: false
+    war_disablement_pension_basic_yearly_rate_available: false
+    war_disablement_pension_basic_weekly_rate: 0
+    war_disablement_pension_basic_yearly_rate: 0
+- name: "Case 7, Route -0.5 is not an exact permitted route code."
+  period: 2026
+  input:
+    people:
+      person1:
+        age: 70
+        war_disablement_pension_article6_route: -0.5
+        war_disablement_pension_assessed_rank_group: 10
+        war_disablement_pension_certified_disablement_percent: 50
+    benunits:
+      benunit:
+        members:
+          - "person1"
+    households:
+      household:
+        members:
+          - "person1"
+  output:
+    war_disablement_pension_basic_rate_support_status: "INVALID_ROUTE"
+    war_disablement_pension_basic_weekly_rate_available: false
+    war_disablement_pension_basic_yearly_rate_available: false
+    war_disablement_pension_basic_weekly_rate: 0
+    war_disablement_pension_basic_yearly_rate: 0
+- name: "Case 8, An explicitly outside Article 6 route is identified."
+  period: 2026
+  input:
+    people:
+      person1:
+        age: 70
+        war_disablement_pension_article6_route: 0
+        war_disablement_pension_assessed_rank_group: 10
+        war_disablement_pension_certified_disablement_percent: 50
+    benunits:
+      benunit:
+        members:
+          - "person1"
+    households:
+      household:
+        members:
+          - "person1"
+  output:
+    war_disablement_pension_basic_rate_support_status: "OUTSIDE_ARTICLE6"
+    war_disablement_pension_basic_weekly_rate_available: false
+    war_disablement_pension_basic_yearly_rate_available: false
+    war_disablement_pension_basic_weekly_rate: 0
+    war_disablement_pension_basic_yearly_rate: 0
+- name: "Case 9, An omitted statutory rank group stays unknown."
+  period: 2026
+  input:
+    people:
+      person1:
+        age: 70
+        war_disablement_pension_article6_route: 1
+        war_disablement_pension_certified_disablement_percent: 50
+    benunits:
+      benunit:
+        members:
+          - "person1"
+    households:
+      household:
+        members:
+          - "person1"
+  output:
+    war_disablement_pension_basic_rate_support_status: "UNKNOWN_RANK_GROUP"
+    war_disablement_pension_basic_weekly_rate_available: false
+    war_disablement_pension_basic_yearly_rate_available: false
+    war_disablement_pension_basic_weekly_rate: 0
+    war_disablement_pension_basic_yearly_rate: 0
+- name: "Case 10, An explicit rank sentinel stays unknown."
+  period: 2026
+  input:
+    people:
+      person1:
+        age: 70
+        war_disablement_pension_article6_route: 1
+        war_disablement_pension_assessed_rank_group: -1
+        war_disablement_pension_certified_disablement_percent: 50
+    benunits:
+      benunit:
+        members:
+          - "person1"
+    households:
+      household:
+        members:
+          - "person1"
+  output:
+    war_disablement_pension_basic_rate_support_status: "UNKNOWN_RANK_GROUP"
+    war_disablement_pension_basic_weekly_rate_available: false
+    war_disablement_pension_basic_yearly_rate_available: false
+    war_disablement_pension_basic_weekly_rate: 0
+    war_disablement_pension_basic_yearly_rate: 0
+- name: "Case 11, Rank group 0 is not a statutory integer group."
+  period: 2026
+  input:
+    people:
+      person1:
+        age: 70
+        war_disablement_pension_article6_route: 1
+        war_disablement_pension_assessed_rank_group: 0
+        war_disablement_pension_certified_disablement_percent: 50
+    benunits:
+      benunit:
+        members:
+          - "person1"
+    households:
+      household:
+        members:
+          - "person1"
+  output:
+    war_disablement_pension_basic_rate_support_status: "INVALID_RANK_GROUP"
+    war_disablement_pension_basic_weekly_rate_available: false
+    war_disablement_pension_basic_yearly_rate_available: false
+    war_disablement_pension_basic_weekly_rate: 0
+    war_disablement_pension_basic_yearly_rate: 0
+- name: "Case 12, Rank group 16 is not a statutory integer group."
+  period: 2026
+  input:
+    people:
+      person1:
+        age: 70
+        war_disablement_pension_article6_route: 1
+        war_disablement_pension_assessed_rank_group: 16
+        war_disablement_pension_certified_disablement_percent: 50
+    benunits:
+      benunit:
+        members:
+          - "person1"
+    households:
+      household:
+        members:
+          - "person1"
+  output:
+    war_disablement_pension_basic_rate_support_status: "INVALID_RANK_GROUP"
+    war_disablement_pension_basic_weekly_rate_available: false
+    war_disablement_pension_basic_yearly_rate_available: false
+    war_disablement_pension_basic_weekly_rate: 0
+    war_disablement_pension_basic_yearly_rate: 0
+- name: "Case 13, Rank group -2 is not a statutory integer group."
+  period: 2026
+  input:
+    people:
+      person1:
+        age: 70
+        war_disablement_pension_article6_route: 1
+        war_disablement_pension_assessed_rank_group: -2
+        war_disablement_pension_certified_disablement_percent: 50
+    benunits:
+      benunit:
+        members:
+          - "person1"
+    households:
+      household:
+        members:
+          - "person1"
+  output:
+    war_disablement_pension_basic_rate_support_status: "INVALID_RANK_GROUP"
+    war_disablement_pension_basic_weekly_rate_available: false
+    war_disablement_pension_basic_yearly_rate_available: false
+    war_disablement_pension_basic_weekly_rate: 0
+    war_disablement_pension_basic_yearly_rate: 0
+- name: "Case 14, Rank group 9.5 is not a statutory integer group."
+  period: 2026
+  input:
+    people:
+      person1:
+        age: 70
+        war_disablement_pension_article6_route: 1
+        war_disablement_pension_assessed_rank_group: 9.5
+        war_disablement_pension_certified_disablement_percent: 50
+    benunits:
+      benunit:
+        members:
+          - "person1"
+    households:
+      household:
+        members:
+          - "person1"
+  output:
+    war_disablement_pension_basic_rate_support_status: "INVALID_RANK_GROUP"
+    war_disablement_pension_basic_weekly_rate_available: false
+    war_disablement_pension_basic_yearly_rate_available: false
+    war_disablement_pension_basic_weekly_rate: 0
+    war_disablement_pension_basic_yearly_rate: 0
+- name: "Case 15, Rank group 10.5 is not a statutory integer group."
+  period: 2026
+  input:
+    people:
+      person1:
+        age: 70
+        war_disablement_pension_article6_route: 1
+        war_disablement_pension_assessed_rank_group: 10.5
+        war_disablement_pension_certified_disablement_percent: 50
+    benunits:
+      benunit:
+        members:
+          - "person1"
+    households:
+      household:
+        members:
+          - "person1"
+  output:
+    war_disablement_pension_basic_rate_support_status: "INVALID_RANK_GROUP"
+    war_disablement_pension_basic_weekly_rate_available: false
+    war_disablement_pension_basic_yearly_rate_available: false
+    war_disablement_pension_basic_weekly_rate: 0
+    war_disablement_pension_basic_yearly_rate: 0
+- name: "Case 16, An omitted certified assessment stays unknown."
+  period: 2026
+  input:
+    people:
+      person1:
+        age: 70
+        war_disablement_pension_article6_route: 1
+        war_disablement_pension_assessed_rank_group: 10
+    benunits:
+      benunit:
+        members:
+          - "person1"
+    households:
+      household:
+        members:
+          - "person1"
+  output:
+    war_disablement_pension_basic_rate_support_status: "UNKNOWN_ASSESSMENT"
+    war_disablement_pension_basic_weekly_rate_available: false
+    war_disablement_pension_basic_yearly_rate_available: false
+    war_disablement_pension_basic_weekly_rate: 0
+    war_disablement_pension_basic_yearly_rate: 0
+- name: "Case 17, An explicit assessment sentinel stays unknown."
+  period: 2026
+  input:
+    people:
+      person1:
+        age: 70
+        war_disablement_pension_article6_route: 1
+        war_disablement_pension_assessed_rank_group: 10
+        war_disablement_pension_certified_disablement_percent: -1
+    benunits:
+      benunit:
+        members:
+          - "person1"
+    households:
+      household:
+        members:
+          - "person1"
+  output:
+    war_disablement_pension_basic_rate_support_status: "UNKNOWN_ASSESSMENT"
+    war_disablement_pension_basic_weekly_rate_available: false
+    war_disablement_pension_basic_yearly_rate_available: false
+    war_disablement_pension_basic_weekly_rate: 0
+    war_disablement_pension_basic_yearly_rate: 0
+- name: "Case 18, Assessment -2 is not an admissible certified pension assessment."
+  period: 2026
+  input:
+    people:
+      person1:
+        age: 70
+        war_disablement_pension_article6_route: 1
+        war_disablement_pension_assessed_rank_group: 10
+        war_disablement_pension_certified_disablement_percent: -2
+    benunits:
+      benunit:
+        members:
+          - "person1"
+    households:
+      household:
+        members:
+          - "person1"
+  output:
+    war_disablement_pension_basic_rate_support_status: "INVALID_ASSESSMENT"
+    war_disablement_pension_basic_weekly_rate_available: false
+    war_disablement_pension_basic_yearly_rate_available: false
+    war_disablement_pension_basic_weekly_rate: 0
+    war_disablement_pension_basic_yearly_rate: 0
+- name: "Case 19, Assessment 19.5 is not an admissible certified pension assessment."
+  period: 2026
+  input:
+    people:
+      person1:
+        age: 70
+        war_disablement_pension_article6_route: 1
+        war_disablement_pension_assessed_rank_group: 10
+        war_disablement_pension_certified_disablement_percent: 19.5
+    benunits:
+      benunit:
+        members:
+          - "person1"
+    households:
+      household:
+        members:
+          - "person1"
+  output:
+    war_disablement_pension_basic_rate_support_status: "INVALID_ASSESSMENT"
+    war_disablement_pension_basic_weekly_rate_available: false
+    war_disablement_pension_basic_yearly_rate_available: false
+    war_disablement_pension_basic_weekly_rate: 0
+    war_disablement_pension_basic_yearly_rate: 0
+- name: "Case 20, Assessment 20.5 is not an admissible certified pension assessment."
+  period: 2026
+  input:
+    people:
+      person1:
+        age: 70
+        war_disablement_pension_article6_route: 1
+        war_disablement_pension_assessed_rank_group: 10
+        war_disablement_pension_certified_disablement_percent: 20.5
+    benunits:
+      benunit:
+        members:
+          - "person1"
+    households:
+      household:
+        members:
+          - "person1"
+  output:
+    war_disablement_pension_basic_rate_support_status: "INVALID_ASSESSMENT"
+    war_disablement_pension_basic_weekly_rate_available: false
+    war_disablement_pension_basic_yearly_rate_available: false
+    war_disablement_pension_basic_weekly_rate: 0
+    war_disablement_pension_basic_yearly_rate: 0
+- name: "Case 21, Assessment 25 is not an admissible certified pension assessment."
+  period: 2026
+  input:
+    people:
+      person1:
+        age: 70
+        war_disablement_pension_article6_route: 1
+        war_disablement_pension_assessed_rank_group: 10
+        war_disablement_pension_certified_disablement_percent: 25
+    benunits:
+      benunit:
+        members:
+          - "person1"
+    households:
+      household:
+        members:
+          - "person1"
+  output:
+    war_disablement_pension_basic_rate_support_status: "INVALID_ASSESSMENT"
+    war_disablement_pension_basic_weekly_rate_available: false
+    war_disablement_pension_basic_yearly_rate_available: false
+    war_disablement_pension_basic_weekly_rate: 0
+    war_disablement_pension_basic_yearly_rate: 0
+- name: "Case 22, Assessment 101 is not an admissible certified pension assessment."
+  period: 2026
+  input:
+    people:
+      person1:
+        age: 70
+        war_disablement_pension_article6_route: 1
+        war_disablement_pension_assessed_rank_group: 10
+        war_disablement_pension_certified_disablement_percent: 101
+    benunits:
+      benunit:
+        members:
+          - "person1"
+    households:
+      household:
+        members:
+          - "person1"
+  output:
+    war_disablement_pension_basic_rate_support_status: "INVALID_ASSESSMENT"
+    war_disablement_pension_basic_weekly_rate_available: false
+    war_disablement_pension_basic_yearly_rate_available: false
+    war_disablement_pension_basic_weekly_rate: 0
+    war_disablement_pension_basic_yearly_rate: 0
+- name: "Case 23, Known assessment 0 falls below the Article 6 basic bands."
+  period: 2026
+  input:
+    people:
+      person1:
+        age: 70
+        war_disablement_pension_article6_route: 1
+        war_disablement_pension_assessed_rank_group: 10
+        war_disablement_pension_certified_disablement_percent: 0
+    benunits:
+      benunit:
+        members:
+          - "person1"
+    households:
+      household:
+        members:
+          - "person1"
+  output:
+    war_disablement_pension_basic_rate_support_status: "BELOW_PENSION_ASSESSMENT"
+    war_disablement_pension_basic_weekly_rate_available: false
+    war_disablement_pension_basic_yearly_rate_available: false
+    war_disablement_pension_basic_weekly_rate: 0
+    war_disablement_pension_basic_yearly_rate: 0
+- name: "Case 24, Known assessment 19 falls below the Article 6 basic bands."
+  period: 2026
+  input:
+    people:
+      person1:
+        age: 70
+        war_disablement_pension_article6_route: 1
+        war_disablement_pension_assessed_rank_group: 10
+        war_disablement_pension_certified_disablement_percent: 19
+    benunits:
+      benunit:
+        members:
+          - "person1"
+    households:
+      household:
+        members:
+          - "person1"
+  output:
+    war_disablement_pension_basic_rate_support_status: "BELOW_PENSION_ASSESSMENT"
+    war_disablement_pension_basic_weekly_rate_available: false
+    war_disablement_pension_basic_yearly_rate_available: false
+    war_disablement_pension_basic_weekly_rate: 0
+    war_disablement_pension_basic_yearly_rate: 0
+- name: "Case 25, Exactly 20 percent supports the weekly column in group 10."
+  period: 2026
+  input:
+    people:
+      person1:
+        age: 70
+        war_disablement_pension_article6_route: 1
+        war_disablement_pension_assessed_rank_group: 10
+        war_disablement_pension_certified_disablement_percent: 20
+    benunits:
+      benunit:
+        members:
+          - "person1"
+    households:
+      household:
+        members:
+          - "person1"
+  output:
+    war_disablement_pension_basic_rate_support_status: "SUPPORTED_WEEKLY"
+    war_disablement_pension_basic_weekly_rate_available: true
+    war_disablement_pension_basic_yearly_rate_available: false
+- name: "Case 26, Exactly 20 percent supports the yearly column in group 9."
+  period: 2026
+  input:
+    people:
+      person1:
+        age: 70
+        war_disablement_pension_article6_route: 1
+        war_disablement_pension_assessed_rank_group: 9
+        war_disablement_pension_certified_disablement_percent: 20
+    benunits:
+      benunit:
+        members:
+          - "person1"
+    households:
+      household:
+        members:
+          - "person1"
+  output:
+    war_disablement_pension_basic_rate_support_status: "SUPPORTED_YEARLY"
+    war_disablement_pension_basic_weekly_rate_available: false
+    war_disablement_pension_basic_yearly_rate_available: true
+- name: "Case 27, Integer equivalent floating facts remain valid."
+  period: 2026
+  input:
+    people:
+      person1:
+        age: 70
+        war_disablement_pension_article6_route: 1.0
+        war_disablement_pension_assessed_rank_group: 10.0
+        war_disablement_pension_certified_disablement_percent: 20.0
+    benunits:
+      benunit:
+        members:
+          - "person1"
+    households:
+      household:
+        members:
+          - "person1"
+  output:
+    war_disablement_pension_basic_rate_support_status: "SUPPORTED_WEEKLY"
+    war_disablement_pension_basic_weekly_rate_available: true
+    war_disablement_pension_basic_yearly_rate_available: false
+- name: "Case 28, An infinite article6 route cannot support a rate."
+  period: 2026
+  input:
+    people:
+      person1:
+        age: 70
+        war_disablement_pension_article6_route: .inf
+        war_disablement_pension_assessed_rank_group: 10
+        war_disablement_pension_certified_disablement_percent: 50
+    benunits:
+      benunit:
+        members:
+          - "person1"
+    households:
+      household:
+        members:
+          - "person1"
+  output:
+    war_disablement_pension_basic_rate_support_status: "INVALID_ROUTE"
+    war_disablement_pension_basic_weekly_rate_available: false
+    war_disablement_pension_basic_yearly_rate_available: false
+    war_disablement_pension_basic_weekly_rate: 0
+    war_disablement_pension_basic_yearly_rate: 0
+- name: "Case 29, An infinite assessed rank group cannot support a rate."
+  period: 2026
+  input:
+    people:
+      person1:
+        age: 70
+        war_disablement_pension_article6_route: 1
+        war_disablement_pension_assessed_rank_group: .inf
+        war_disablement_pension_certified_disablement_percent: 50
+    benunits:
+      benunit:
+        members:
+          - "person1"
+    households:
+      household:
+        members:
+          - "person1"
+  output:
+    war_disablement_pension_basic_rate_support_status: "INVALID_RANK_GROUP"
+    war_disablement_pension_basic_weekly_rate_available: false
+    war_disablement_pension_basic_yearly_rate_available: false
+    war_disablement_pension_basic_weekly_rate: 0
+    war_disablement_pension_basic_yearly_rate: 0
+- name: "Case 30, An infinite certified disablement percent cannot support a rate."
+  period: 2026
+  input:
+    people:
+      person1:
+        age: 70
+        war_disablement_pension_article6_route: 1
+        war_disablement_pension_assessed_rank_group: 10
+        war_disablement_pension_certified_disablement_percent: .inf
+    benunits:
+      benunit:
+        members:
+          - "person1"
+    households:
+      household:
+        members:
+          - "person1"
+  output:
+    war_disablement_pension_basic_rate_support_status: "INVALID_ASSESSMENT"
+    war_disablement_pension_basic_weekly_rate_available: false
+    war_disablement_pension_basic_yearly_rate_available: false
+    war_disablement_pension_basic_weekly_rate: 0
+    war_disablement_pension_basic_yearly_rate: 0

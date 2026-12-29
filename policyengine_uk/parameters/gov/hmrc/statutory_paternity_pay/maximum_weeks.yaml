@@ -1,0 +1,9 @@
+description: Employers pay for at most this many weeks under Statutory Paternity Pay.
+values:
+  2015-04-06: 2
+metadata:
+  label: Statutory Paternity Pay weeks
+  unit: week
+  reference:
+  - title: Social Security Contributions and Benefits Act 1992, section 171ZE(2)
+    href: https://www.legislation.gov.uk/ukpga/1992/4/section/171ZE

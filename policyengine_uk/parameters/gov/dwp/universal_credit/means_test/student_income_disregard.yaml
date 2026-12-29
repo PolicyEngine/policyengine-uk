@@ -1,0 +1,10 @@
+description: Amount of student income that Universal Credit disregards in each monthly assessment period.
+values:
+  2013-04-29: 110
+metadata:
+  label: Universal Credit monthly student income disregard
+  period: month
+  unit: currency-GBP
+  reference:
+    - title: The Universal Credit Regulations 2013 reg. 71, step 4
+      href: https://www.legislation.gov.uk/uksi/2013/376/regulation/71

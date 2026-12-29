@@ -36,4 +36,4 @@ The primary maintainer for PolicyEngine UK is Nikhil Woodruff, co-founder and CT
 
 ## Citation
 
-You may cite the source of your analysis as "PolicyEngine UK release #.#.#, author's calculations."
+How to cite: please cite the PolicyEngine JOSS paper — [*policyengine: A Microsimulation Tool for Tax-Benefit Policy Analysis*](https://doi.org/10.21105/joss.11115) (DOI: `10.21105/joss.11115`; see `CITATION.cff` for full BibTeX/CFF metadata) — and specify the PolicyEngine UK release version used in your analysis ("PolicyEngine UK release #.#.#, author's calculations.").

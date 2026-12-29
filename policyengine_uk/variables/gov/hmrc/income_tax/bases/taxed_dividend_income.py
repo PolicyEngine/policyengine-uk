@@ -1,4 +1,5 @@
 from policyengine_uk.model_api import *
+from policyengine_uk.utils.income_tax import income_tax_base
 
 
 class taxed_dividend_income(Variable):
@@ -18,7 +19,7 @@ class taxed_dividend_income(Variable):
         ).gov.hmrc.income_tax.allowances.dividend_allowance
         return max_(
             0,
-            person("taxable_dividend_income", period)
+            income_tax_base(person, "taxable_dividend_income", period)
             - person("received_allowances_dividend_income", period)
             - dividend_allowance,
         )

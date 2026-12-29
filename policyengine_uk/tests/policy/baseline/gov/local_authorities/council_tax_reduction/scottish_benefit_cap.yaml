@@ -1,0 +1,216 @@
+# Scotland's working-age council tax reduction and the benefit cap (#2944).
+#
+# SSI 2021/249 reg 57(2)(d) sets the Universal Credit that counts as income.
+# Head (i) counts the lower of (aa) the child element in the maximum award,
+# plus any childcare costs element, and (bb) "the total amount of the award,
+# as if no deduction had been made". Head (iv) counts the award after the
+# benefit cap where the cap takes it below the child element.
+#
+# Head (iv) and the Universal Credit rules (SI 2013/376 reg 81) both say the
+# cap "reduces" the award, so the model reads the total award in (bb) as the
+# award after the cap and before deductions from its payment. The law does not
+# settle this. The other reading adds the cap back in (bb), and head (iv) has a
+# purpose only on that reading. The two differ only in the third case below.
+#
+# Each family is a lone parent aged 35 outside London who earns 8,000 for 12
+# hours a week, with children born after April 2017 and 8,400 of housing
+# costs. The 2026-27 monthly rates are 424.90 standard allowance and 303.94
+# per child. The award before the cap loses 55% x (8,000 - 427 x 12) =
+# 1,581.80 for earnings. Earnings below 16 hours a week at the national living
+# wage leave the 22,020 cap in place. Child Benefit is 27.05 a week for the
+# eldest child and 17.90 for each other child, and counts towards the cap.
+# Council tax reduction counts earnings of 8,000 - 25 x 52 = 6,700.
+
+- name: Scotland counts a capped family's child element in full
+  # Three children: child element 303.94 x 12 x 3 = 10,941.84. Award before the
+  # cap 5,098.80 + 10,941.84 + 8,400 - 1,581.80 = 22,858.84. Child Benefit
+  # 62.85 x 52 = 3,268.20. The cap takes off 22,858.84 + 3,268.20 - 22,020 =
+  # 4,107.04, which leaves 18,751.80. That is above the child element, so the
+  # child element counts in full. Taking the cap off the child element first
+  # would count 6,834.80. Income 6,700 + 10,941.84 = 17,641.84 is below the
+  # applicable amount, (95.55 + 3 x 109.85) x 52 = 22,105.20, so the reduction
+  # is the whole 1,800.
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    people:
+      parent:
+        age: 35
+        employment_income: 8_000
+        weekly_hours: 12
+        council_tax_benefit_reported: 100
+      child1:
+        age: 7
+      child2:
+        age: 6
+      child3:
+        age: 5
+    benunits:
+      family:
+        members: [parent, child1, child2, child3]
+        would_claim_uc: true
+        would_claim_tfc: false
+        claims_all_entitled_benefits: true
+        uc_housing_costs_element: 8_400
+        uc_deduction_rate: 0
+    households:
+      household:
+        members: [parent, child1, child2, child3]
+        region: SCOTLAND
+        country: SCOTLAND
+        council_tax: 1_800
+        savings: 0
+  output:
+    universal_credit_pre_benefit_cap: 22_858.84
+    uc_benefit_cap_reduction: 4_107.04
+    universal_credit: 18_751.80
+    council_tax_reduction_relevant_universal_credit_payments: 10_941.84
+    council_tax_reduction_working_age_applicable_income: 17_641.84
+    council_tax_reduction_working_age_applicable_amount: 22_105.20
+    simulated_council_tax_reduction_benunit: 1_800
+
+- name: Scotland counts more of a capped family's unchanged award when the child element rises
+  # The same family with a child element 150 a month higher per child: 453.94 x
+  # 12 x 3 = 16,341.84. The cap takes off 9,507.04, so the award stays at
+  # 18,751.80, still above the child element. Income 6,700 + 16,341.84 =
+  # 23,041.84 is 936.64 above the applicable amount, and the reduction falls to
+  # 1,800 - 20% x 936.64 = 1,612.67.
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    gov.dwp.universal_credit.elements.child.amount: 453.94
+    people:
+      parent:
+        age: 35
+        employment_income: 8_000
+        weekly_hours: 12
+        council_tax_benefit_reported: 100
+      child1:
+        age: 7
+      child2:
+        age: 6
+      child3:
+        age: 5
+    benunits:
+      family:
+        members: [parent, child1, child2, child3]
+        would_claim_uc: true
+        would_claim_tfc: false
+        claims_all_entitled_benefits: true
+        uc_housing_costs_element: 8_400
+        uc_deduction_rate: 0
+    households:
+      household:
+        members: [parent, child1, child2, child3]
+        region: SCOTLAND
+        country: SCOTLAND
+        council_tax: 1_800
+        savings: 0
+  output:
+    uc_child_element: 16_341.84
+    uc_benefit_cap_reduction: 9_507.04
+    universal_credit: 18_751.80
+    council_tax_reduction_relevant_universal_credit_payments: 16_341.84
+    council_tax_reduction_working_age_applicable_income: 23_041.84
+    simulated_council_tax_reduction_benunit: 1_612.67
+
+- name: Scotland counts the capped award where it is between the child element and the child and childcare elements
+  # Five children and 4,000 of childcare. Child element 303.94 x 12 x 5 =
+  # 18,236.40 and childcare costs element 85% x 4,000 = 3,400, together
+  # 21,636.40. Award before the cap 5,098.80 + 21,636.40 + 8,400 - 1,581.80 =
+  # 33,553.40. Child Benefit 98.65 x 52 = 5,129.80. The excess over the cap is
+  # 16,663.20, and the cap takes off the excess less the childcare costs element,
+  # 13,263.20. The award after the cap, 20,290.20, is above the child element,
+  # so head (iv) does not apply. It is below the two elements together, so the
+  # model counts it under head (i)(bb). The other reading of (bb) would count
+  # 21,636.40.
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    people:
+      parent:
+        age: 35
+        employment_income: 8_000
+        weekly_hours: 12
+        council_tax_benefit_reported: 100
+      child1:
+        age: 7
+        childcare_expenses: 4_000
+      child2:
+        age: 6
+      child3:
+        age: 5
+      child4:
+        age: 4
+      child5:
+        age: 3
+    benunits:
+      family:
+        members: [parent, child1, child2, child3, child4, child5]
+        would_claim_uc: true
+        would_claim_tfc: false
+        claims_all_entitled_benefits: true
+        uc_housing_costs_element: 8_400
+        uc_deduction_rate: 0
+    households:
+      household:
+        members: [parent, child1, child2, child3, child4, child5]
+        region: SCOTLAND
+        country: SCOTLAND
+        council_tax: 1_800
+        savings: 0
+  output:
+    uc_child_element: 18_236.40
+    uc_childcare_element: 3_400
+    universal_credit_pre_benefit_cap: 33_553.40
+    uc_benefit_cap_reduction: 13_263.20
+    universal_credit: 20_290.20
+    council_tax_reduction_relevant_universal_credit_payments: 20_290.20
+
+- name: Scotland counts the capped award where the cap takes it below the child element
+  # Six children: child element 303.94 x 12 x 6 = 21,883.68. Award before the cap
+  # 5,098.80 + 21,883.68 + 8,400 - 1,581.80 = 33,800.68. Child Benefit 116.55 x
+  # 52 = 6,060.60. The cap takes off 17,841.28. The award after the cap,
+  # 15,959.40, is below the child element, so head (iv) counts it.
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    people:
+      parent:
+        age: 35
+        employment_income: 8_000
+        weekly_hours: 12
+        council_tax_benefit_reported: 100
+      child1:
+        age: 7
+      child2:
+        age: 6
+      child3:
+        age: 5
+      child4:
+        age: 4
+      child5:
+        age: 3
+      child6:
+        age: 2
+    benunits:
+      family:
+        members: [parent, child1, child2, child3, child4, child5, child6]
+        would_claim_uc: true
+        would_claim_tfc: false
+        claims_all_entitled_benefits: true
+        uc_housing_costs_element: 8_400
+        uc_deduction_rate: 0
+    households:
+      household:
+        members: [parent, child1, child2, child3, child4, child5, child6]
+        region: SCOTLAND
+        country: SCOTLAND
+        council_tax: 1_800
+        savings: 0
+  output:
+    uc_child_element: 21_883.68
+    universal_credit_pre_benefit_cap: 33_800.68
+    uc_benefit_cap_reduction: 17_841.28
+    universal_credit: 15_959.40
+    council_tax_reduction_relevant_universal_credit_payments: 15_959.40

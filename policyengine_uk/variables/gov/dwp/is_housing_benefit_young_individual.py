@@ -1,4 +1,7 @@
 from policyengine_uk.model_api import *
+from policyengine_uk.variables.gov.dwp.housing_benefit_unused_bedrooms import (
+    has_spare_bedroom,
+)
 
 
 class is_housing_benefit_young_individual(Variable):
@@ -6,18 +9,47 @@ class is_housing_benefit_young_individual(Variable):
     entity = BenUnit
     label = "Young individual (Housing Benefit)"
     documentation = (
-        "A single claimant (no partner and not a lone parent) under the "
-        "shared accommodation age threshold. The exceptions for a housing "
-        "association landlord, care leavers, former hostel residents, "
-        "offenders under multi-agency management, people who need overnight "
-        "care, qualifying parents or carers, victims of domestic violence "
-        "and of modern slavery are not identified."
+        "A single claimant below the shared accommodation age threshold "
+        "counts as a young individual unless they are a lone parent or "
+        "need overnight care. Qualifying parents and carers are also "
+        "exempt from 4 December 2013 in Great Britain and 20 February 2017 "
+        "in Northern Ireland. These dates also apply when the user supplies "
+        "the carer's status. Use has_other_housing_benefit_shared_rate_exemption "
+        "for separately assessed exceptions. The model does not infer them for "
+        "a housing association landlord, care leavers, former hostel "
+        "residents, offenders under multi-agency management, and victims of "
+        "domestic violence and modern slavery."
     )
     definition_period = YEAR
-    reference = "https://www.legislation.gov.uk/uksi/2006/213/regulation/2"
+    reference = (
+        "https://www.legislation.gov.uk/uksi/2006/213/regulation/2",
+        "https://www.legislation.gov.uk/uksi/2013/2828/regulation/2/made",
+        "https://www.legislation.gov.uk/nisr/2006/405/regulation/2",
+        "https://www.legislation.gov.uk/nisr/2016/326/regulation/3/made",
+        "https://www.legislation.gov.uk/nisr/2016/432/regulation/7/made",
+    )
 
     def formula(benunit, period, parameters):
-        threshold = parameters(period).gov.dwp.LHA.shared_accommodation_age_threshold
-        return benunit("is_single_person", period) & (
-            benunit("eldest_claimant_or_partner_age", period) < threshold
+        lha = parameters(period).gov.dwp.LHA
+        threshold = lha.shared_accommodation_age_threshold
+        person = benunit.members
+        requires_overnight_care = benunit.any(
+            person("is_claimant_or_partner", period)
+            & person("meets_lha_overnight_care_condition", period)
+        )
+        # In Great Britain the exemption began after the extra bedroom.
+        # Northern Ireland introduced both together.
+        country = benunit.household("country", period)
+        carer = lha.qualifying_parent_or_carer
+        carer_exempt = where(
+            country == country.possible_values.NORTHERN_IRELAND,
+            carer.northern_ireland,
+            carer.great_britain_young_individual_exemption,
+        ) & benunit("is_housing_benefit_qualifying_parent_or_carer", period)
+        return (
+            benunit("is_housing_benefit_single_claimant", period)
+            & (benunit("eldest_claimant_or_partner_age", period) < threshold)
+            & ~requires_overnight_care
+            & ~(carer_exempt & has_spare_bedroom(benunit, period))
+            & ~benunit("has_other_housing_benefit_shared_rate_exemption", period)
         )

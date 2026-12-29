@@ -1,12 +1,15 @@
 from policyengine_uk.model_api import *
+from policyengine_uk.variables.gov.dwp.universal_credit.housing_costs_element.non_dep_deduction._uc_claims import (
+    sum_by_claim,
+)
 
 
 def child_bedrooms(boys_under_10, boys_10_to_15, girls_under_10, girls_10_to_15):
-    """Bedrooms for children under 16, given counts by sex and age band.
+    """The fewest bedrooms that hold children two to a room, where two
+    children may share if they are of the same sex or both under 10.
 
-    Children must share rooms in pairs unless they are opposite-sex and one
-    is 10 or over. This is the minimum number of bedrooms that allocates them
-    under those rules.
+    The arguments count children under 16: boys and girls under 10, and boys
+    and girls aged 10 to 15.
     """
     # First, have over-10s share where possible
     over_10_rooms = (boys_10_to_15 + 1) // 2 + (girls_10_to_15 + 1) // 2
@@ -21,19 +24,26 @@ def child_bedrooms(boys_under_10, boys_10_to_15, girls_under_10, girls_10_to_15)
     return over_10_rooms + under_10_rooms
 
 
-def bedrooms_for_children(benunit, period):
-    """Bedrooms for the family's own children under 16."""
+def universal_credit_child_bedrooms(benunit, period, cannot_share=None):
+    """Pair children together in the receiving claim, before and after
+    reserving individual rooms under Sch 4 para 12(8)."""
     person = benunit.members
     age = person("age", period)
     male = person("is_male", period)
-    under_16 = age < 16
+    own = person("is_child_or_qualifying_young_person_for_universal_credit", period)
     under_10 = age < 10
-    child_over_10 = ~under_10 & under_16
-    return child_bedrooms(
-        benunit.sum(under_10 & male),
-        benunit.sum(child_over_10 & male),
-        benunit.sum(under_10 & ~male),
-        benunit.sum(child_over_10 & ~male),
+    if cannot_share is None:
+        cannot_share = np.zeros_like(under_10)
+
+    def count(group):
+        return sum_by_claim(benunit, period, group & (age < 16), own)
+
+    sharing = ~cannot_share
+    return count(cannot_share) + child_bedrooms(
+        count(sharing & under_10 & male),
+        count(sharing & ~under_10 & male),
+        count(sharing & under_10 & ~male),
+        count(sharing & ~under_10 & ~male),
     )
 
 
@@ -42,26 +52,31 @@ class LHA_allowed_bedrooms(Variable):
     entity = BenUnit
     label = "The number of bedrooms covered by LHA for the benefit unit"
     documentation = (
-        "Universal Credit size criteria: one bedroom for the renter or "
-        "couple, one for each non-dependant aged 16 or over, and the "
-        "children's bedrooms. Joint tenants and other sharers of the rent, "
-        "boarders and lodgers are not non-dependants, so they add no bedroom "
-        "to anyone's entitlement; the household's non-dependants count in one "
-        "Universal Credit claim only (see uc_non_dependants_counted)."
+        "One bedroom for the renter or couple, one per other person aged "
+        "16 or over in the extended benefit unit, the fewest rooms for "
+        "younger children and the additional bedrooms under paragraph 12. "
+        "Non-dependants and their children count in the claim identified "
+        "by uc_non_dependant_claim. A foster child aged 16 or 17 outside "
+        "the qualifying young person rules can count for another renter."
     )
     definition_period = YEAR
     reference = (
         "https://www.legislation.gov.uk/uksi/2013/376/schedule/4/paragraph/9",
         "https://www.legislation.gov.uk/uksi/2013/376/schedule/4/paragraph/10",
+        "https://www.legislation.gov.uk/uksi/2013/376/schedule/4/paragraph/12",
+        "https://www.legislation.gov.uk/uksi/2013/376/regulation/4",
+        "https://www.legislation.gov.uk/uksi/2013/376/regulation/4A",
+        "https://www.legislation.gov.uk/uksi/2013/376/regulation/5",
     )
 
     def formula(benunit, period, parameters):
         person = benunit.members
-        aged_16_or_over = person("age", period) >= 16
-        # UC Regs 2013 Sch 4 para 10(1)(c): a non-dependant who is not a child.
-        non_dependant = aged_16_or_over & person(
-            "is_non_dependant_of_household_head", period
+        young = person(
+            "is_child_or_qualifying_young_person_for_universal_credit", period
         )
-        counted = benunit("uc_non_dependants_counted", period)
-        non_dependants = counted * benunit.max(person.household.sum(non_dependant))
-        return 1 + non_dependants + bedrooms_for_children(benunit, period)
+        own = (young & ~person("is_uc_assessed_claimant", period)) | person(
+            "is_benefit_unit_non_dependant_for_universal_credit", period
+        )
+        rooms = sum_by_claim(benunit, period, person("age", period) >= 16, own)
+        children = universal_credit_child_bedrooms(benunit, period)
+        return 1 + rooms + children + benunit("LHA_additional_bedrooms", period)

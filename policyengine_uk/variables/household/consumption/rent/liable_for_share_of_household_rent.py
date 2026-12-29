@@ -1,6 +1,13 @@
 from policyengine_uk.model_api import *
 
 
+def shares_rent_with_head(benunit, period, additional_sharers=False):
+    """The head's own unit is always liable, regardless of its flag."""
+    return ~benunit("benunit_contains_household_head", period) & (
+        benunit("liable_for_share_of_household_rent", period) | additional_sharers
+    )
+
+
 class liable_for_share_of_household_rent(Variable):
     value_type = bool
     entity = BenUnit

@@ -4,7 +4,8 @@ from policyengine_uk.model_api import *
 class weekly_childcare_expenses(Variable):
     value_type = float
     entity = Person
-    label = "Average cost of childcare"
+    label = "Average weekly childcare cost"
+    documentation = "Annual childcare expenses divided by 52 weeks."
     definition_period = YEAR
     unit = GBP
 

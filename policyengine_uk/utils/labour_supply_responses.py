@@ -40,10 +40,10 @@ def measurement_branches(person, period):
     supply held fixed, as (reform, baseline).
 
     Simulations hold their baseline as a separately constructed simulation
-    (``simulation.baseline``) rather than a branch named ``baseline``, so the
-    baseline is measured there. A branch of the reform simulation carries
-    reform parameters, and reports no change in net income or marginal rates
-    however large the reform.
+    (``simulation.current_law_simulation()``) rather than a branch named
+    ``baseline``, so the baseline is measured there. A branch of the reform
+    simulation carries reform parameters, and reports no change in net income
+    or marginal rates however large the reform.
 
     The pair lasts as long as the outermost use: the response opens it, and
     the relative income and wage changes it then asks for read the same pair.
@@ -58,7 +58,7 @@ def measurement_branches(person, period):
         measurement_branch(sim, name, period, inputs)
         for sim, name in (
             (simulation, "lsr_measurement"),
-            (simulation.baseline, "baseline_lsr_measurement"),
+            (simulation.current_law_simulation(), "baseline_lsr_measurement"),
         )
     )
     _open_measurements[key] = branches

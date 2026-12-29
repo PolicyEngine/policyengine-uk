@@ -126,7 +126,8 @@ def cmd_measure(args) -> int:
         )
         write_result(args.out, result, households)
         print(
-            f"{args.label}: measured {len(result['metrics'])} figures in {result['timings']['total']}s"
+            f"{args.label}: measured {len(result['metrics'])} figures in "
+            f"{result['timings']['total']}s, peak memory {peak_memory()}"
         )
         return 0
     except Exception:  # noqa: BLE001 - recorded for the comparison, then reported
@@ -140,6 +141,17 @@ def cmd_measure(args) -> int:
         write_result(args.out, crash)
         print(crash["error"], file=sys.stderr)
         return 1
+
+
+def peak_memory() -> str:
+    """The most resident memory this process has held, for the run's log."""
+    try:
+        import resource
+    except ImportError:  # Windows
+        return "unknown"
+    peak = resource.getrusage(resource.RUSAGE_SELF).ru_maxrss
+    # macOS reports bytes and Linux kibibytes.
+    return f"{peak / (2**30 if sys.platform == 'darwin' else 2**20):.1f} GiB"
 
 
 def cmd_compare(args) -> int:

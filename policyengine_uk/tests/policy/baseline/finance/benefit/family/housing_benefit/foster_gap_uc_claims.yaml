@@ -1,0 +1,93 @@
+# Assessed foster-gap inputs; these tests implement no date arithmetic.
+# HB: SI 2006/213 reg 2(1), SI 2006/214 reg 2(1), and NI SR 2006/405
+# and SR 2006/406 reg 2(1): no placement for at most 52 weeks (364 days).
+# UC: SI 2013/376 Sch 4 para 12(5): at most 12 calendar months.
+# A spare bedroom is an explicit factual premise throughout; #3135's missing
+# dwelling-bedroom check remains outside this regression.
+# Money oracles: unchanged official-rate-backed lha_published_rates.csv.gz.
+# 2020 Maidstone HB A 88.85 * 52 = 4,620.20; B 149.59 * 52 = 7,778.68;
+# C 187.56 * 52 = 9,753.12. UC C 814.99 * 12 = 9,779.88.
+# 2020 Belfast HB C 106.48 * 52 = 5,536.96.
+# Continuing HB claimants report an existing award and choose not to claim UC.
+# Cash-award HB cases have no income, non-dependants or capital, with rent
+# above the LHA rate.
+# Separate actual UC claims: no existing HB award is supplied or paid.
+# First approval 2025-05-01 -> 2026-05-01 is 365 days/exactly 12 months;
+# UC=True/HB=False there, while on 2026-05-02 both assessed facts are False.
+# 2026 Maidstone UC B: 750/month (9,000/year), C: 905/month (10,860/year).
+# With rent 10,400, C pays 10,400 housing and B pays 9,000.
+# Single 25+ allowance: 424.90 * 12 = 5,098.80 (2026 parameter/fixture).
+# No earnings/income deductions; outside-London single cap: 14,753.
+# C: 5,098.80 + 10,400 = 15,498.80; cap reduction 745.80 -> 14,753.
+# B: 5,098.80 + 9,000 = 14,098.80, below that cap.
+
+
+- name: "Case 1, an assessed gap of exactly twelve calendar months still pays UC after HB's 52 weeks."
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    people:
+      person1:
+        age: 40
+        is_household_head: true
+        is_approved_foster_parent_without_placement: true
+        is_housing_benefit_approved_foster_parent_without_placement: false
+    benunits:
+      benunit1:
+        members: ["person1"]
+        claims_universal_credit: true
+        would_claim_uc: true
+    households:
+      household1:
+        members: ["person1"]
+        rent: 10_400
+        tenure_type: RENT_PRIVATELY
+        brma: MAIDSTONE
+        country: ENGLAND
+        region: SOUTH_EAST
+  output:
+    universal_credit: 14_753
+    universal_credit_pre_benefit_cap: 15_498.80
+    uc_benefit_cap_reduction: 745.8
+    uc_standard_allowance: 5_098.80
+    uc_housing_costs_element: 10_400
+    uc_LHA_cap: 10_400
+    LHA_additional_bedrooms: 1
+    LHA_allowed_bedrooms: 2
+    LHA_category: C
+    housing_benefit: 0
+
+- name: "Case 2, after twelve calendar months UC has the ordinary one-bedroom housing amount."
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    people:
+      person1:
+        age: 40
+        is_household_head: true
+        is_approved_foster_parent_without_placement: false
+        is_housing_benefit_approved_foster_parent_without_placement: false
+    benunits:
+      benunit1:
+        members: ["person1"]
+        claims_universal_credit: true
+        would_claim_uc: true
+    households:
+      household1:
+        members: ["person1"]
+        rent: 10_400
+        tenure_type: RENT_PRIVATELY
+        brma: MAIDSTONE
+        country: ENGLAND
+        region: SOUTH_EAST
+  output:
+    universal_credit: 14_098.80
+    universal_credit_pre_benefit_cap: 14_098.80
+    uc_benefit_cap_reduction: 0
+    uc_standard_allowance: 5_098.80
+    uc_housing_costs_element: 9000
+    uc_LHA_cap: 9000
+    LHA_additional_bedrooms: 0
+    LHA_allowed_bedrooms: 1
+    LHA_category: B
+    housing_benefit: 0

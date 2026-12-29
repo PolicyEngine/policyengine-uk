@@ -3,7 +3,8 @@
 The Resolution Foundation (RF) publishes a UK microsimulation nowcast as
 part of its [Living Standards Outlook][lso] and pre-budget previews. RF
 documents its methodology in the LSO appendix; PolicyEngine's approach is
-spread across this repo, `policyengine-uk-data`, and the parameters under
+spread across this repo, the data builds (`policyengine-uk-data` for the
+Enhanced FRS and Microcosm for Microcosm UK), and the parameters under
 [`gov/economic_assumptions/`](./growthfactors.md). This page summarises
 how the two approaches differ at a high level so users can interpret
 discrepancies between the two nowcasts.
@@ -33,10 +34,10 @@ totals over the next two-to-three fiscal years.
 
 | Aspect | Resolution Foundation | PolicyEngine UK |
 |-------|------------------------|-----------------|
-| Wage floor | Models the National Living Wage / NMW explicitly each year, lifting anyone below their age-appropriate minimum to the floor. | Earnings are uprated by the OBR average-earnings index without an explicit floor; minimum wage uprating is held in `gov/hmrc/minimum_wage/` and only enters when a reform invokes it. |
+| Wage floor | Models the National Living Wage / NMW explicitly each year, lifting anyone below their age-appropriate minimum to the floor. | Earnings are uprated by the OBR average-earnings index without an explicit floor; minimum wage rates are held in `gov/hmrc/minimum_wage/` and projected after the last rate set by the OBR's national living wage forecast, then average earnings; they enter through the rules that read them (the Universal Credit minimum income floor and benefit cap earnings exception, the childcare earnings tests, ESA permitted work and the Carer's Allowance earnings limit), not through earnings. |
 | Spillovers | Includes a spillover effect for workers just above the wage floor (compression of the lower wage distribution). | No automatic spillover; earnings shift uniformly with the OBR index. |
-| NLW extensions | Models the 2024-25 extension of the NLW to 21- and 22-year-olds, and provisionally the 2029-30 extension to 18-20-year-olds. | NLW age bands are encoded in parameters (`gov/hmrc/minimum_wage`) but extensions only flow into outputs if a household's wage actually falls below the modelled floor — there is no explicit re-anchoring of earnings. |
-| Beyond 2025-26 | Assumes the wage floor grows in line with average earnings. | Same effective behaviour, but driven by uprating rather than a wage-floor rule. |
+| NLW extensions | Models the 2024-25 extension of the NLW to 21- and 22-year-olds, and provisionally the 2029-30 extension to 18-20-year-olds. | NLW age bands are encoded in parameters (`gov/hmrc/minimum_wage`). A change to a band, such as extending the NLW to younger workers, reaches outputs through the rules that read a person's age-band rate (the Universal Credit minimum income floor and the childcare earnings tests); earnings are not re-anchored to the floor. |
+| Beyond 2025-26 | Assumes the wage floor grows in line with average earnings. | Minimum wage rates after the last one set grow by uprating rather than a wage-floor rule: with the OBR's national living wage forecast to the end of the EFO, then with average earnings. Like the model's other indices, the projection ends with the growth series, in 2074. |
 
 **Practical implication.** Low-paid workers' incomes can grow faster under
 the RF nowcast than under PolicyEngine because the wage floor binds and
@@ -54,9 +55,12 @@ earnings index.
 
 | Aspect | Resolution Foundation | PolicyEngine UK |
 |-------|------------------------|-----------------|
-| Approach | Uses HMRC/DWP outturn take-up rates and aligns simulated caseloads to published totals via calibration. | Same: each means-tested benefit has a `*_takeup_rate` parameter populated stochastically into `would_claim_*` flags in `policyengine-uk-data`, and the reweighting step in `policyengine-uk-data` enforces caseload alignment. |
+| Approach | Uses HMRC/DWP outturn take-up rates and aligns simulated caseloads to published totals via calibration. | Similar: the data build draws `would_claim_*` flags for Universal Credit, Pension Credit, Child Benefit and some other programmes, and reweights households towards published caseloads. Take-up of Housing Benefit, Income Support, tax credits and Council Tax Reduction follows reported receipt. No formula reads this repo's take-up rate parameters for these programmes. See the [take-up analysis plan](./takeup-analysis-plan.md). |
 
 ### Calibration / reweighting
+
+The PolicyEngine column describes the Enhanced FRS build in
+`policyengine-uk-data`.
 
 | Aspect | Resolution Foundation | PolicyEngine UK |
 |-------|------------------------|-----------------|
@@ -69,7 +73,7 @@ earnings index.
 - **PolicyEngine**: 5+ years ahead using the OBR EFO supplemented by
   long-run equilibrium assumptions in `yoy_growth.yaml` (see
   [`growthfactors.md`](./growthfactors.md) and the
-  `gov/economic_assumptions/README.md` for the 2031+ construction).
+  `gov/economic_assumptions/README.md` for the 2032+ construction).
 
 ## Interpreting discrepancies
 
@@ -85,8 +89,9 @@ be:
 3. **Local-area targets** — PolicyEngine's calibration includes
    LA-level rent and council tax targets that the public RF nowcast does
    not, which can shift housing-cost and disposable-income distributions.
-4. **Long-run horizon** — beyond 2030 the divergence widens because the
-   two models use different long-run rules; treat post-2030 figures as
+4. **Long-run horizon** — beyond the OBR's forecast, which ends in 2031, the
+   divergence widens because the two models use different long-run rules;
+   treat post-2031 figures as
    illustrative rather than authoritative.
 
 ## References

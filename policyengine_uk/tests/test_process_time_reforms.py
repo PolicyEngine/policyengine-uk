@@ -26,9 +26,13 @@ Invariants:
 5. Monotonicity: the April 2028 State Pension is non-decreasing in the
    minimum rate.
 6. Baselines stay current law: ``sim.baseline`` and ``parameters.baseline``.
+
+Each April the State Pension rates are the year before's raised by the
+triple lock rate and rounded to the nearest 5p, so the checks of 1 and 3
+compare them with ``uprated``, exactly.
 """
 
-from decimal import ROUND_HALF_UP, Decimal
+from decimal import ROUND_CEILING, ROUND_HALF_UP, Decimal
 
 import pytest
 from hypothesis import HealthCheck, given, settings
@@ -52,6 +56,9 @@ AVERAGE_EARNINGS = f"{GROWTH}.obr.average_earnings"
 TRIPLE_LOCK = f"{GROWTH}.triple_lock"
 LAGGED_CPI = f"{GROWTH}.obr.lagged_cpi"
 INDICES = "gov.economic_assumptions.indices"
+ENERGY_PRICES = "gov.economic_assumptions.energy_prices"
+# The calendar-year series on the gov tree (invariant 2).
+CALENDAR_YEAR_SERIES = (f"{GROWTH}.", f"{INDICES}.", f"{ENERGY_PRICES}.")
 CPI_INDEX = f"{INDICES}.obr.consumer_price_index"
 INPUTS = "gov.economic_assumptions.statutory_uprating_inputs"
 AWE = f"{INPUTS}.awe_total_pay_may_july"
@@ -111,6 +118,12 @@ def published(rate):
     return float(Decimal(repr(float(rate))).quantize(Decimal("0.001"), ROUND_HALF_UP))
 
 
+def uprated(previous, rate):
+    """A weekly State Pension rate raised by ``rate``, to the nearest 5p."""
+    amount = Decimal(repr(float(previous))) * (1 + Decimal(repr(float(rate))))
+    return float((amount / Decimal("0.05")).quantize(Decimal(1), ROUND_HALF_UP) / 20)
+
+
 def via_reform_dict(change, situation=PENSIONER):
     return Simulation(situation=situation, reform=change)
 
@@ -154,7 +167,7 @@ def test_the_minimum_rate_moves_the_triple_lock_and_the_state_pension(
             # scalar applies from 2023 (or 2000) and so raises it too.
             assert weekly(reformed, path, 2027) == weekly(baseline, path, 2027)
         assert weekly(reformed, path, 2028) == pytest.approx(
-            weekly(reformed, path, 2027) * 1.1, abs=0.006
+            uprated(weekly(reformed, path, 2027), 0.1), abs=1e-9
         )
     pension = float(reformed.calculate("new_state_pension", 2028).sum())
     assert pension == pytest.approx(
@@ -176,6 +189,26 @@ def test_the_state_pension_is_non_decreasing_in_the_minimum_rate(low, high):
     assert pensions[0] <= pensions[1]
 
 
+def earnings_element(simulation, april):
+    """What earnings add to an April's rise: to 2029, May to July growth the
+    year before; from 2030, the rise that keeps the pension's April 2029 value
+    relative to earnings, rounded up to 0.1 percentage points (Budget 2026,
+    Box 5A)."""
+
+    def earnings_growth(year):
+        return Decimal(repr(published(value(simulation, AWE, f"{year}-07-01"))))
+
+    if april < 2030:
+        return float(earnings_growth(april - 1))
+    earnings = pension = Decimal(1)
+    for year in range(2030, april + 1):
+        earnings *= 1 + earnings_growth(year - 1)
+        if year < april:
+            rise = value(simulation, TRIPLE_LOCK, f"{year}-01-01")
+            pension *= 1 + Decimal(repr(published(rise)))
+    return float((earnings / pension - 1).quantize(Decimal("0.001"), ROUND_CEILING))
+
+
 @PROPERTY_SETTINGS
 @given(
     rate=st.integers(-50, 200).map(lambda n: n / 1000 + 0.0003),
@@ -192,7 +225,7 @@ def test_earnings_growth_sets_the_next_aprils_triple_lock_by_its_rule(
     cpi = value(reformed, CPI_SEPTEMBER, f"{year}-09-01")
     expected = max(
         value(reformed, MINIMUM_RATE, f"{year + 1}-04-30"),
-        published(rate + gap),
+        earnings_element(reformed, year + 1),
         published(cpi),
     )
     assert value(reformed, TRIPLE_LOCK, f"{year + 1}-01-01") == pytest.approx(expected)
@@ -201,7 +234,7 @@ def test_earnings_growth_sets_the_next_aprils_triple_lock_by_its_rule(
         baseline, TRIPLE_LOCK, f"{year}-01-01"
     )
     assert weekly(reformed, NEW_STATE_PENSION, year + 1) == pytest.approx(
-        weekly(reformed, NEW_STATE_PENSION, year) * (1 + expected), abs=0.006
+        uprated(weekly(reformed, NEW_STATE_PENSION, year), expected), abs=1e-9
     )
 
 
@@ -313,7 +346,7 @@ def test_calendar_year_series_are_the_growth_rates_indices_and_household_tree():
     for path in paths:
         if path.startswith("baseline."):
             continue
-        expected = path.startswith((f"{GROWTH}.", f"{INDICES}.", "household."))
+        expected = path.startswith(CALENDAR_YEAR_SERIES + ("household.",))
         assert reads(path) is expected, path
     assert not reads("gov.not.a.parameter")
 
@@ -355,7 +388,7 @@ def test_a_triple_lock_rate_set_by_reform_uprates_the_state_pension(
     ]
     assert pensions == reference
     assert pensions[2] == pytest.approx(
-        weekly(baseline, NEW_STATE_PENSION, 2027) * 1.05, abs=0.006
+        uprated(weekly(baseline, NEW_STATE_PENSION, 2027), 0.05), abs=1e-9
     )
 
 
@@ -363,7 +396,7 @@ def test_reform_from_dict_sets_a_generated_series(baseline):
     change = {TRIPLE_LOCK: {"2028-01-01.2028-12-31": 0.05}}
     reformed = Simulation(situation=PENSIONER, reform=Reform.from_dict(change))
     assert weekly(reformed, NEW_STATE_PENSION, 2028) == pytest.approx(
-        weekly(baseline, NEW_STATE_PENSION, 2027) * 1.05, abs=0.006
+        uprated(weekly(baseline, NEW_STATE_PENSION, 2027), 0.05), abs=1e-9
     )
 
 
@@ -394,12 +427,17 @@ def test_generated_parameters_are_the_series_processing_builds():
         "gov.dwp.housing_benefit.allowances.protected_pension_age_uprating"
     )
     savings_credit_index = "gov.dwp.pension_credit.savings_credit.threshold_uprating"
-    # Pension-age forecast indices are generated in their program trees.
+    # Pension-age forecast indices are generated in their program trees, and
+    # the energy price indices beside their inputs.
     generated_prefixes = (
         f"{INDICES}.",
         f"{GROWTH}.",
         f"{protected_allowance_index}.",
         f"{savings_credit_index}.",
+        *(
+            f"{ENERGY_PRICES}.{kind}."
+            for kind in ("quarterly", "calendar_year", "fiscal_year")
+        ),
     )
     for path in tbs_module._leaf_paths(processed):
         if path.startswith("baseline.") or path.startswith(
@@ -466,7 +504,7 @@ def test_a_reprocessing_modifier_keeps_a_generated_series_change(baseline):
     reformed = Simulation(situation=PENSIONER, scenario=scenario)
     assert value(reformed, TRIPLE_LOCK, "2028-01-01") == pytest.approx(0.05)
     assert weekly(reformed, NEW_STATE_PENSION, 2028) == pytest.approx(
-        weekly(reformed, NEW_STATE_PENSION, 2027) * 1.05, abs=0.006
+        uprated(weekly(reformed, NEW_STATE_PENSION, 2027), 0.05), abs=1e-9
     )
 
 
@@ -582,8 +620,7 @@ def statutory_leaves():
 ORDINARY = [
     path
     for path in statutory_leaves()
-    if path.startswith("gov.")
-    and not path.startswith(("gov.economic_assumptions.yoy_growth.",))
+    if path.startswith("gov.") and not path.startswith(CALENDAR_YEAR_SERIES)
 ]
 KEYS = st.one_of(
     st.integers(2016, 2040),
@@ -593,6 +630,12 @@ KEYS = st.one_of(
     st.integers(2016, 2040).map(lambda y: f"year:{y}-01-01:1"),
     st.integers(2016, 2040).map(lambda y: f"{y}-04-06.{y + 1}-04-05"),
 )
+
+
+def test_no_ordinary_parameter_reads_calendar_years():
+    reads = tbs_module.parameter_reads_calendar_years()
+    assert ORDINARY
+    assert [path for path in ORDINARY if reads(path)] == []
 
 
 @settings(max_examples=200, deadline=None, derandomize=True)
@@ -658,3 +701,56 @@ def test_scenario_apply_changes_the_parameter_an_alias_path_copies(summed):
     simulation = Simulation(situation=PENSIONER)
     scenario.apply(simulation)
     assert value(simulation, LSR, "2028-01-01") == pytest.approx(0.3)
+
+
+def period_assignments(reader, path, key, value):
+    change = {path: {key: value}}
+    reads = tbs_module.parameter_reads_calendar_years()
+    if reader == "reform-dict":
+        assignments, legacy = read_reform_dict(
+            change, tbs_module.reform_parameter_defines(), calendar_years=reads
+        )
+        assert legacy == []
+        return assignments
+    return read_parameter_changes(change, calendar_years=reads)
+
+
+@pytest.mark.parametrize("reader", ["reform-dict", "parameter-changes"])
+@pytest.mark.parametrize(
+    "key",
+    [2016, "2016", "2016-01-01"],
+    ids=["integer-year", "string-year", "january-day"],
+)
+def test_energy_quarter_share_year_keys_are_calendar_years(reader, key):
+    path = f"{ENERGY_PRICES}.consumption_shares.electricity.q1"
+    assert tbs_module.parameter_reads_calendar_years()(path)
+    assignments = period_assignments(reader, path, key, 1)
+    assert len(assignments) == 1
+    entry = assignments[0]
+    assert entry.path == path
+    assert str(entry.start) == "2016-01-01"
+    assert str(entry.stop) == "2016-12-31"
+    assert entry.value == 1
+
+
+@pytest.mark.parametrize("reader", ["reform-dict", "parameter-changes"])
+@pytest.mark.parametrize(
+    "name", ["purchase_in_effect", "purchase_charged_on_whole_price"]
+)
+@pytest.mark.parametrize(
+    "year, start, stop",
+    [(2014, "2014-04-06", "2015-04-05"), (2016, "2016-04-06", "2017-04-05")],
+)
+def test_historical_sdlt_bare_year_reforms_keep_ordinary_fiscal_bounds(
+    reader, name, year, start, stop
+):
+    path = f"gov.hmrc.stamp_duty.residential.{name}"
+    assert path in ORDINARY
+    assert not tbs_module.parameter_reads_calendar_years()(path)
+    assignments = period_assignments(reader, path, year, True)
+    assert len(assignments) == 1
+    entry = assignments[0]
+    assert entry.path == path
+    assert str(entry.start) == start
+    assert str(entry.stop) == stop
+    assert entry.value is True

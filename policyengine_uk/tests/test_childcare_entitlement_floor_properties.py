@@ -45,7 +45,7 @@ randomly drawn families, each simulated twice (eligible and not):
    2025: two-year-olds qualify from April 2024 and children from nine months
    from September 2024 (SI 2023/1330 reg 2). No child gets more hours than it
    uses. These bounds are written from the law, not read from the model's
-   parameters; annual simulations still evaluate the schedule at January.
+   parameters, and applied to each of the year's terms.
 9. No term gets both universal and targeted hours at baseline. A child can
    receive both programmes in different terms of a transition year; its base
    floor is still at most 15 hours in each week (guidance A1.4).
@@ -169,10 +169,19 @@ def new_simulation(**kwargs):
         return Simulation(**kwargs)
 
 
-def simulate(families, year, eligible, cap_bump=0, hours_bump=0):
-    """One Simulation: each family appears once per value in ``eligible``."""
+def simulate(families, year, eligible=(), variants=None):
+    """One Simulation: each family appears once per value in ``eligible``.
+
+    ``variants`` instead lists one ``(eligible, cap_bump, hours_bump)`` for
+    each copy, which adds ``cap_bump`` to the family's maximum hours used and
+    ``hours_bump`` to each child's hours used. Every copy's families have
+    their own benefit units and households, and every copy supplies the same
+    inputs, so no copy reads another's.
+    """
+    if variants is None:
+        variants = [(is_eligible, 0, 0) for is_eligible in eligible]
     situation = {"people": {}, "benunits": {}, "households": {}}
-    for copy, is_eligible in enumerate(eligible):
+    for copy, (is_eligible, cap_bump, hours_bump) in enumerate(variants):
         for i, f in enumerate(families):
             members = []
             for j, c in enumerate(f["children"]):
@@ -232,6 +241,21 @@ def split(values, families, n_copies):
     return out
 
 
+def working_parent_law(born, start):
+    """The minimum age in months and the weekly hours for a term, from the
+    law: three until 31 March 2024, two to 31 August 2024 and nine months
+    after that (SI 2023/1330 reg 2(5)), with 15 hours under three until 31
+    August 2025 and 30 otherwise (regs 1(2)(b) and 2(8)(a))."""
+    if start < date(2024, 4, 1):
+        minimum = 36
+    elif start < date(2024, 9, 1):
+        minimum = 24
+    else:
+        minimum = 9
+    three = months_later(born, 36) < start
+    return minimum, 30 if three or start >= date(2025, 9, 1) else 15
+
+
 def reference_terms(c, f, year, eligible):
     """Independent calendar allocation, without implementation term helpers.
 
@@ -243,8 +267,6 @@ def reference_terms(c, f, year, eligible):
     born = born_on(c["age"], year)
     starts = year_terms(year)
     school_count = round(3 * before_school(c, year))
-    minimum = p.extended_childcare_entitlement.young_child_minimum_age
-    working_birthday = months_later(born, round(12 * minimum))
     universal_birthday = months_later(
         born, round(12 * p.universal_childcare_entitlement.age.min)
     )
@@ -259,14 +281,11 @@ def reference_terms(c, f, year, eligible):
                 amount = float(next_amount)
         return amount
 
-    weekly_working = min(
-        float(p.extended_childcare_entitlement.hours.calc(max(c["age"], minimum))),
-        c["hours_used"],
-        f["cap"],
-    )
     rows = []
     for index, start in enumerate(starts):
         school = index < school_count
+        minimum_months, weekly_hours = working_parent_law(born, start)
+        weekly_working = min(weekly_hours, c["hours_used"], f["cap"])
         universal = (
             f["england"]
             and c["age"] < p.universal_childcare_entitlement.age.max
@@ -274,7 +293,9 @@ def reference_terms(c, f, year, eligible):
             and school
         )
         targeted = (
-            f["targeted"]
+            # A child in care qualifies whatever the family's income (SI 2014/2147
+            # reg 1(2)), in England.
+            (f["targeted"] or (f["england"] and c["looked_after"]))
             and bool(
                 calendar_scale(p.targeted_childcare_entitlement.age_eligibility, start)
             )
@@ -286,7 +307,7 @@ def reference_terms(c, f, year, eligible):
             and c["age"] < 5
             and not c["looked_after"]
             and school
-            and working_birthday < start
+            and months_later(born, minimum_months) < start
         )
         u = (
             min(
@@ -325,6 +346,7 @@ def reference_terms(c, f, year, eligible):
             {
                 "school": school,
                 "universal": universal,
+                "max_hours": (weekly_hours if eligible else 15) * WEEKS / 3,
                 "rate": rate,
                 "floor": floor,
                 "total": max(floor, w * rate),
@@ -374,9 +396,10 @@ def assert_statutory_bounds(c, f, instant, eligible, child_values):
     measure when a birthday changes its funding band during the year.
     """
     rows = reference_terms(c, f, int(instant[:4]), eligible)
-    annual_limit = statutory_max_hours(c, instant, eligible)
-    hourly_limit = min(annual_limit, WEEKS * max(c["hours_used"], 0)) / 3
-    maximum_value = sum(row["rate"] * hourly_limit for row in rows if row["school"])
+    used = WEEKS * max(c["hours_used"], 0) / 3
+    maximum_value = sum(
+        row["rate"] * min(row["max_hours"], used) for row in rows if row["school"]
+    )
     context = (instant, f, c, eligible, child_values)
     assert funded(child_values) <= maximum_value + 0.02, context
     # Baseline base programmes cannot overlap in a term. Positive annual
@@ -393,7 +416,7 @@ def assert_statutory_bounds(c, f, instant, eligible, child_values):
     extra_maximum = sum(
         row["rate"]
         * max(
-            annual_limit / 3
+            row["max_hours"]
             - (UNIVERSAL_OR_TARGETED_MAX_HOURS / 3 if row["universal"] else 0),
             0,
         )
@@ -433,6 +456,8 @@ def test_statutory_maximum_at_rollout_boundaries(instant, age, limit):
     "instant, age, weekly_hours",
     [
         ("2024-04-01", 2, 15),
+        ("2024-08-31", 1, 0),
+        ("2024-09-01", 0.75, 15),
         ("2024-09-01", 2, 15),
         ("2025-08-31", 1, 15),
         ("2025-08-31", 2, 15),
@@ -447,10 +472,8 @@ def test_working_parent_hours_schedule_at_rollout_boundaries(
 ):
     """Check source dates before the model annualises its parameter tree.
 
-    Annual simulations evaluate January; the processed tree therefore retains
-    15 hours throughout 2025. The source scale keeps September's 30-hour change.
-    The existing age schedule models the September 2024 expansion to
-    nine-month-olds from January 2025; changing that approximation is separate.
+    The scale keeps the days on which the law changed the hours, and each term
+    reads the value in force when it begins.
     """
     hours_scale = load_parameter_file(
         str(
@@ -667,13 +690,43 @@ def test_becoming_eligible_never_lowers_childcare_support(year, families):
 
 @PROPERTY_SETTINGS
 @given(years, st.lists(family, min_size=1, max_size=5), st.sampled_from([1, 5, 15]))
+@example(
+    2025,
+    [
+        # A 3-year-old in a family whose maximum hours used, 40, exceed the
+        # working parent total: raising them must not lower that total.
+        {
+            "children": [{"age": 3, "hours_used": 45, "looked_after": False}],
+            "cap": 40,
+            "claims_universal": True,
+            "claims_targeted": False,
+            "targeted": False,
+            "england": True,
+        },
+        # A 3-year-old whose own hours used bind, below the family's maximum.
+        {
+            "children": [{"age": 3, "hours_used": 20, "looked_after": False}],
+            "cap": 30,
+            "claims_universal": True,
+            "claims_targeted": False,
+            "targeted": False,
+            "england": True,
+        },
+    ],
+    5,
+)
 def test_more_hours_used_never_lowers_childcare_support(year, families, bump):
-    lower = split(simulate(families, year, eligible=[True]), families, 1)[0]
-    for cap_bump, hours_bump in ((bump, 0), (0, bump)):
-        raised = simulate(
-            families, year, eligible=[True], cap_bump=cap_bump, hours_bump=hours_bump
-        )
-        higher = split(raised, families, 1)[0]
+    raises = ((bump, 0), (0, bump))
+    lower, *raised = split(
+        simulate(
+            families,
+            year,
+            variants=[(True, 0, 0)] + [(True, *raise_) for raise_ in raises],
+        ),
+        families,
+        1 + len(raises),
+    )
+    for (cap_bump, hours_bump), higher in zip(raises, raised):
         for f, lo, hi in zip(families, lower, higher):
             for c, a, b in zip(f["children"], lo, hi):
                 assert funded(b) >= funded(a) - 0.02, (year, f, c, bump, a, b)
@@ -730,8 +783,10 @@ def test_raising_the_income_limit_never_lowers_support_or_income(h):
         },
         "households": {"hh": {"members": members, "country": {year: "ENGLAND"}}},
     }
-    base = new_simulation(situation=situation)
     reform = new_simulation(situation=situation, reform={INCOME_LIMIT: math.inf})
+    # A reformed Simulation builds its baseline as a current-law Simulation of
+    # the same situation.
+    base = reform.baseline
 
     def total(sim, variable):
         return float(sim.calculate(variable, year).sum())
@@ -745,3 +800,38 @@ def test_raising_the_income_limit_never_lowers_support_or_income(h):
     )
     assert d_income >= -0.05, h
     assert abs(d_income - (after - before)) <= 0.05, h
+
+
+@pytest.mark.parametrize("high, funded", [(100_000, True), (100_001, False)])
+def test_income_limit_admits_exactly_the_couples_within_it(high, funded):
+    """A working couple's 3-year-old gets working parent hours exactly when
+    both parents' adjusted net income is at most £100,000 (SI 2022/1134 regs
+    14(3)(c)(i) and 15(3)(b)(i))."""
+    year = 2026
+    people = {
+        "parent1": {
+            "age": {year: 35},
+            "employment_income": {year: high},
+            "is_parent": {year: True},
+        },
+        "parent2": {
+            "age": {year: 35},
+            "employment_income": {year: 20_000},
+            "is_parent": {year: True},
+        },
+        "child0": {"age": {year: 3}},
+    }
+    members = list(people)
+    situation = {
+        "people": people,
+        "benunits": {
+            "bu": {
+                "members": members,
+                "maximum_extended_childcare_hours_usage": {year: 30},
+            }
+        },
+        "households": {"hh": {"members": members, "country": {year: "ENGLAND"}}},
+    }
+    sim = new_simulation(situation=situation)
+    extended = float(sim.calculate("extended_childcare_entitlement", year).sum())
+    assert (extended > 0) == funded, (high, extended)

@@ -1,0 +1,48 @@
+description: >-
+  Capital step for tariff income in the Newham Council Tax Reduction scheme. A
+  working-age applicant is treated as having one pound of weekly income for
+  each step, or part of a step, above the tariff income threshold. The model
+  applies it to applicants without Universal Credit.
+  The council sets this in paragraph 72 of its scheme texts for 2013, 2014,
+  2017, 2022, 2023, 2025-26 and 2026. For the years between, the model cites
+  no paper that states the rule. It carries the rule across them because the
+  council's papers report no change to it and the texts on either side agree.
+  From April 2025 the capital limit equals the threshold, so no applicant
+  within the limit has tariff income.
+values:
+  2013-04-01: 250
+metadata:
+  unit: currency-GBP
+  period: week
+  label: Newham Council Tax Reduction tariff income step
+  reference:
+    - title: Council Tax Reduction Scheme 2013 (Appendix 1), para. 72
+      href: https://mgov.newham.gov.uk/documents/s74450/Appendix%201%20-%20LB%20Newham%20Local%20CTR%20Scheme_16_01_13.pdf
+    - title: Council Tax Reduction Scheme 2014, para. 72
+      href: https://mgov.newham.gov.uk/documents/s85542/LB%20Newham%20Local%20CTR%20Scheme_1415_12_11_13A.pdf
+    - title: Budget proposals report (Council, 23 February 2015), appendix 1, para. 7.12 (the 2015/16 scheme "will remain unchanged")
+      href: https://mgov.newham.gov.uk/documents/s94929/Mayors%20Budget%20Proposals%20Report%20-%20appendix%201.pdf
+    - title: Budget proposals report (Council, 22 February 2016), para. 7.15 (the 2016/17 scheme "will remain unchanged")
+      href: https://mgov.newham.gov.uk/documents/s102326/Mayors%20Budget%20Proposals%20Report%20PDF.pdf
+    - title: Council Tax Reduction Scheme 2017 (Appendix 1), para. 72
+      href: https://mgov.newham.gov.uk/documents/s110300/Appendix%201%20LB%20Newham%20Local%20CTR%20Scheme%201718.pdf
+    - title: Council report on the 2019-20 scheme, 18 February 2019, paras. 3.2 to 3.4 and 4.1 (the scheme from 2013/14 to 2018/19)
+      href: https://mgov.newham.gov.uk/documents/s126210/Council%20-%20Proposals%20for%20revisions%20to%20the%20Council%20Tax%20Support%20Scheme%202019-20%20v3.pdf
+    - title: Council, 18 February 2019, minutes (a minimum contribution of 10 per cent from 1 April 2019)
+      href: https://mgov.newham.gov.uk/documents/g12186/Printed%20minutes%2018th-Feb-2019%2019.00%20Council.pdf?T=1
+    - title: Budget report 2020-21 (Council, 2 March 2020), para. 4.31 (no changes proposed)
+      href: https://mgov.newham.gov.uk/documents/s135762/Budget%20Report%202020-21%20to%202022-23.pdf
+    - title: Budget report 2021-22 (Council, 1 March 2021), para. 5.19 (no changes proposed)
+      href: https://mgov.newham.gov.uk/documents/s143898/210219%20Budget%20report%202021-22%20-%202023%20FINAL.pdf
+    - title: Council, 28 February 2022, supplementary agenda (Council Tax Reduction Scheme 2022), para. 72
+      href: https://mgov.newham.gov.uk/documents/b31136/Supplementary%20Agenda%20-%20Council%20Tax%20Reduction%20Scheme%2028th-Feb-2022%2019.00%20Council.pdf?T=9
+    - title: Council Tax Reduction Scheme 2023, para. 72
+      href: https://www.newham.gov.uk/downloads/file/5876/council-tax-reduction-scheme-2023
+    - title: Council Tax booklet 2024-25, Mayor's message ("keeping firmly in place the 90% council tax reduction scheme")
+      href: https://www.newham.gov.uk/downloads/file/7105/council-tax-2024-25-budget-booklet
+    - title: Budget setting report 2025-26 (Council, 27 February 2025), para. 8.5 (the 2025-26 changes, which leave tariff income out)
+      href: https://mgov.newham.gov.uk/documents/s179147/Final%20Budget%20Setting%20Report%20Full%20Councilx.pdf
+    - title: Council Tax Reduction Scheme 2025–26, para. 72
+      href: https://www.newham.gov.uk/downloads/file/8575/council-tax-reduction-scheme-202526
+    - title: Council Tax Reduction Scheme 2026, para. 72
+      href: https://www.newham.gov.uk/downloads/file/10753/council-tax-reduction-scheme-2026

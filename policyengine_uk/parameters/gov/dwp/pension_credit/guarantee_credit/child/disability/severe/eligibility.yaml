@@ -10,3 +10,5 @@ values:
   2002-01-01:
   - receives_highest_dla_sc
   - receives_enhanced_pip_dl
+  - has_highest_cdp_care_award
+  - has_enhanced_adp_daily_living_award

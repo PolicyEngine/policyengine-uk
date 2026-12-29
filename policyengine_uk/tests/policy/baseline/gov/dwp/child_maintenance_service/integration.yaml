@@ -1,0 +1,93 @@
+# Optional component integration, never a final CMS award.
+
+# All amounts are exactly representable integers, so no margin weakens boolean assertions.
+# DWP Steve example: 600 x 16% = 96 GBP/week; annual payment inputs remain 720/240/960.
+- name: "Case 1, a supported component preserves independently reported annual payments."
+  period: 2026
+  input:
+    child_maintenance_service_basic_rate_assessment_confirmed: true
+    child_maintenance_service_assessed_gross_weekly_income: 600
+    child_maintenance_service_qualifying_children: 2
+    child_maintenance_service_relevant_other_children: 0
+    country: "ENGLAND"
+    maintenance_income: 720
+    spousal_maintenance_income: 240
+    maintenance_expenses: 960
+  output:
+    child_maintenance_service_assessed_gross_weekly_income: 600
+    child_maintenance_service_qualifying_children: 2
+    child_maintenance_service_relevant_other_children: 0
+    child_maintenance_service_basic_rate_assessment_confirmed: true
+    child_maintenance_service_basic_rate_component_available: true
+    child_maintenance_service_basic_rate_weekly_component: 96
+    maintenance_income: 720
+    spousal_maintenance_income: 240
+    maintenance_expenses: 960
+
+- name: "Case 2, one unknown fact leaves reported payments intact."
+  period: 2026
+  input:
+    child_maintenance_service_basic_rate_assessment_confirmed: true
+    child_maintenance_service_assessed_gross_weekly_income: 600
+    child_maintenance_service_qualifying_children: 2
+    country: "ENGLAND"
+    maintenance_income: 720
+    spousal_maintenance_income: 240
+    maintenance_expenses: 960
+  output:
+    child_maintenance_service_relevant_other_children: -1
+    child_maintenance_service_basic_rate_component_available: false
+    child_maintenance_service_basic_rate_weekly_component: 0
+    maintenance_income: 720
+    spousal_maintenance_income: 240
+    maintenance_expenses: 960
+
+# YEAR/STOCK facts and the weekly amount must not be divided by 12 or multiplied by 52.
+- name: "Case 3, a July read preserves the annual weekly stock snapshot."
+  period: 2026-07
+  input:
+    child_maintenance_service_basic_rate_assessment_confirmed: {"2026": true}
+    child_maintenance_service_assessed_gross_weekly_income: {"2026": 600}
+    child_maintenance_service_qualifying_children: {"2026": 2}
+    child_maintenance_service_relevant_other_children: {"2026": 0}
+    country: {"2026": "ENGLAND"}
+  output:
+    child_maintenance_service_basic_rate_assessment_confirmed: true
+    child_maintenance_service_assessed_gross_weekly_income: 600
+    child_maintenance_service_qualifying_children: 2
+    child_maintenance_service_relevant_other_children: 0
+    child_maintenance_service_basic_rate_component_available: true
+    child_maintenance_service_basic_rate_weekly_component: 96
+
+# Independently assessed facts belong to each paying parent, not the household total.
+# Paragraph 2: person1 = 600 x 12% = 72; person2 = 800 x 16% + 200 x 12% = 152.
+- name: Case 4, two paying parents retain their own assessed facts.
+  period: 2026
+  input:
+    people:
+      person1:
+        age: 35
+        employment_income: 40_000
+        child_maintenance_service_basic_rate_assessment_confirmed: true
+        child_maintenance_service_assessed_gross_weekly_income: 600
+        child_maintenance_service_qualifying_children: 1
+        child_maintenance_service_relevant_other_children: 0
+      person2:
+        age: 40
+        employment_income: 100_000
+        child_maintenance_service_basic_rate_assessment_confirmed: true
+        child_maintenance_service_assessed_gross_weekly_income: 1_000
+        child_maintenance_service_qualifying_children: 2
+        child_maintenance_service_relevant_other_children: 0
+    benunits:
+      benunit1:
+        members: [person1]
+      benunit2:
+        members: [person2]
+    households:
+      household:
+        members: [person1, person2]
+        country: ENGLAND
+  output:
+    child_maintenance_service_basic_rate_component_available: [true, true]
+    child_maintenance_service_basic_rate_weekly_component: [72, 152]

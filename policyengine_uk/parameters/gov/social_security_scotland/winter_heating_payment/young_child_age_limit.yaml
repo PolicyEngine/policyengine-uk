@@ -1,0 +1,9 @@
+description: Social Security Scotland accepts a child below this age in the family as an eligibility condition under certain qualifying benefits.
+values:
+  2022-04-01: 5
+metadata:
+  unit: year
+  label: Winter Heating Payment young child age limit
+  reference:
+    - title: The Winter Heating Assistance (Low Income) (Scotland) Regulations 2023, regulation 4
+      href: https://www.legislation.gov.uk/ssi/2023/16/regulation/4

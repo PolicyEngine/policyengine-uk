@@ -16,7 +16,9 @@ class is_on_income_based_jsa(Variable):
         "award is paid to the claimant, not the partner: of the claimant and "
         "partner, only the payee is on it, meaning the one who reports the "
         "award, or the claimant where neither does, and only while their award "
-        "(claimant_or_partner_jsa_income) is positive. The model has no "
+        "(claimant_or_partner_jsa_income) is positive. Where neither reports, "
+        "prefer a member who passes the claimant and partner work tests "
+        "before choosing the head or elder. The model has no "
         "joint-claim JSA input. Any other member of the benefit unit, such as a "
         "non-dependent adult, claims in their own right and is on it only if "
         "their own claim passes: they do not work 16 hours a week or more "
@@ -55,7 +57,7 @@ class is_on_income_based_jsa(Variable):
             person,
             period,
             "jsa_income",
-            works=hours >= JSA.remunerative_work.claimant_hours,
+            barred=hours >= JSA.remunerative_work.claimant_hours,
             capital_limit=JSA.income.capital.limit,
         )
         return where(person("is_claimant_or_partner", period), couple_award, own_award)

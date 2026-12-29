@@ -2,34 +2,10 @@
 
 import pandas as pd
 
-from policyengine_uk.utils.supplied_inputs import _is_model_value
-
-
-def _legacy_recorded_array(holder, period, branch_name):
-    """Read the surviving input tier on Core 3.32.27.
-
-    Core 3.33.2 supplies ``Simulation._get_recorded_input_array``. The
-    supported minimum instead exposes only the holder's combined predicate;
-    mirror its recorded-location/has/not-derived checks before reading a tier.
-    An ordinary holder read would let a calculated memory value hide an input
-    still stored on disk.
-    """
-    recorded = getattr(holder, "_user_input_storage", {}).get(
-        (branch_name, str(period))
-    )
-    locations = recorded[1] if recorded is not None else {"memory", "disk"}
-    for location, storage in (
-        ("memory", holder._memory_storage),
-        ("disk", holder._disk_storage),
-    ):
-        if (
-            location in locations
-            and storage is not None
-            and storage.has(period, branch_name)
-            and not storage.is_derived(period, branch_name)
-        ):
-            return storage.get(period, branch_name)
-    return None
+from policyengine_uk.utils.supplied_inputs import (
+    EXPORTED_MODEL_VALUES,
+    _is_model_value,
+)
 
 
 def _recorded_array(simulation, variable, period, branch_names, input_keys):
@@ -38,16 +14,16 @@ def _recorded_array(simulation, variable, period, branch_names, input_keys):
         key = (variable, branch_name, period)
         if key not in input_keys or not holder._stores_user_input(period, branch_name):
             continue
-        reader = getattr(simulation, "_get_recorded_input_array", None)
-        values = (
-            reader(variable, period)
-            if reader is not None
-            else _legacy_recorded_array(holder, period, branch_name)
-        )
-        # The Core reader and the fallback choose this same first surviving
-        # branch. Match the model marker to that source, not another branch
-        # whose input happens to have the same numeric value.
-        if values is None or _is_model_value(simulation, key, values):
+        # Core reads the recorded input from the tier that still stores it,
+        # so a value calculated in memory cannot hide an input stored on disk.
+        values = simulation._get_recorded_input_array(variable, period)
+        # Core's reader chooses this same first surviving branch. Match the
+        # model marker to that source, not another branch whose input happens
+        # to have the same numeric value.
+        if values is None or (
+            variable not in EXPORTED_MODEL_VALUES
+            and _is_model_value(simulation, key, values)
+        ):
             return None
         return values
     return None
@@ -57,7 +33,8 @@ def input_dataframe(simulation):
     """Project actual supplied arrays to people, including formula overrides.
 
     The simulation's existing input record, storage marks and UK model-value
-    markers remain authoritative. Export neither calculates nor records data.
+    markers remain authoritative, except that ``EXPORTED_MODEL_VALUES`` are
+    exported too. Export neither calculates nor records data.
     """
     branch_names = simulation._get_visible_branch_names()
     input_keys = getattr(simulation, "_user_input_keys", set())

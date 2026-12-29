@@ -5,7 +5,15 @@ import numpy as np
 class household_land_value(Variable):
     entity = Household
     label = "Land value"
-    documentation = "Estimated total land value directly owned by the household"
+    documentation = (
+        "Estimated UK land value: main_residence_land_value replaces the "
+        "regional estimate for the main home only when "
+        "main_residence_land_value_supplied is true. The regional intensity "
+        "still applies to other residential, non-residential and unclassified "
+        "other property. Without a supplied main-home value, the regional "
+        "estimate applies to all those property components. Direct UK land "
+        "counts at full value; identified overseas holdings are excluded."
+    )
     unit = GBP
     definition_period = YEAR
     value_type = float
@@ -14,7 +22,15 @@ class household_land_value(Variable):
     def formula(household, period, parameters):
         region = household("region", period)
         Region = region.possible_values
-        property_wealth = household("property_wealth", period)
+        domestic_property = add(
+            household,
+            period,
+            [
+                "residential_property_value",
+                "non_residential_property_value",
+                "other_property_value",
+            ],
+        )
         owned_land = household("owned_land", period)
 
         regional = parameters(
@@ -53,4 +69,27 @@ class household_land_value(Variable):
             default=regional.UNKNOWN,
         )
 
-        return property_wealth * property_wealth_intensity + owned_land
+        main_home_land = household("main_residence_land_value", period)
+        main_home_land_supplied = household(
+            "main_residence_land_value_supplied", period
+        )
+        other_property = add(
+            household,
+            period,
+            [
+                "other_residential_property_value",
+                "non_residential_property_value",
+                "other_property_value",
+            ],
+        )
+        # Retain the existing fallback, including a supplied residential total.
+        # The supplied path reads components directly, avoiding subtraction of
+        # the home from an aggregate and its possible precision loss.
+        return (
+            where(
+                main_home_land_supplied,
+                main_home_land + other_property * property_wealth_intensity,
+                domestic_property * property_wealth_intensity,
+            )
+            + owned_land
+        )

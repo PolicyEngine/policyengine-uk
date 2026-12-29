@@ -286,3 +286,25 @@
     childcare_expenses: 12_000
   output:
     tax_free_childcare: 1_200
+
+- name: Negative childcare expenses give no Tax-Free Childcare top-up
+  period: 2025
+  input:
+    people:
+      parent:
+        age: 35
+        is_parent: true
+        weekly_hours: 35
+        employment_income: 50_000
+      child:
+        age: 4
+        childcare_expenses: -520
+        tax_free_childcare_uses_qualifying_provider: true
+    benunits:
+      family:
+        members: [parent, child]
+        would_claim_uc: false
+  output:
+    tax_free_childcare_eligible: true
+    tax_free_childcare: [0, 0]
+    tax_free_childcare_without_universal_credit: [0, 0]

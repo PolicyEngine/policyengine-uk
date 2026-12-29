@@ -5,8 +5,8 @@ from policyengine_uk.model_api import *
 
 class food_and_non_alcoholic_beverages_consumption(Variable):
     entity = Household
-    label = "food and alcoholic beverage consumption"
-    documentation = "Total yearly expenditure on food and alcoholic beverages"
+    label = "Food and non-alcoholic beverage consumption"
+    documentation = "Annual household spending on food and non-alcoholic beverages."
     unit = GBP
     definition_period = YEAR
     value_type = float

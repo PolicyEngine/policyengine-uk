@@ -1,0 +1,66 @@
+- name: Each Scottish property rate uses its own addition
+  period: 2027
+  absolute_error_margin: 0.01
+  input:
+    gov.hmrc.income_tax.rates.scotland.rates[1].threshold: 4_000
+    gov.hmrc.income_tax.rates.scotland.rates[2].threshold: 17_000
+    gov.hmrc.income_tax.rates.scotland.property_rate_addition.starter: 0.01
+    gov.hmrc.income_tax.rates.scotland.property_rate_addition.basic: 0.02
+    gov.hmrc.income_tax.rates.scotland.property_rate_addition.intermediate: 0.03
+    gov.hmrc.income_tax.rates.scotland.property_rate_addition.higher: 0.04
+    gov.hmrc.income_tax.rates.scotland.property_rate_addition.advanced: 0.05
+    gov.hmrc.income_tax.rates.scotland.property_rate_addition.top: 0.06
+    country: [SCOTLAND, SCOTLAND, SCOTLAND, SCOTLAND, SCOTLAND, SCOTLAND, WALES]
+    non_savings_income_after_allowances: [2_000, 6_000, 21_000, 41_000, 66_000, 141_000, 6_000]
+    taxable_property_income_after_allowances: [1_000, 1_000, 1_000, 1_000, 1_000, 1_000, 1_000]
+  output:
+    # Six Scottish main rates plus their respective additions, then the
+    # rest-of-UK 24% property basic rate, each applied to £1,000.
+    property_income_tax: [200, 220, 240, 460, 500, 540, 240]
+
+- name: Scottish property spanning two bands follows Gift Aid and reforms to the main rates and limits
+  period: 2027
+  absolute_error_margin: 0.01
+  input:
+    gov.hmrc.income_tax.rates.scotland.rates[3].threshold: 32_000
+    gov.hmrc.income_tax.rates.scotland.rates[3].rate: 0.43
+    gov.hmrc.income_tax.rates.scotland.property_rate_addition.intermediate: 0.01
+    gov.hmrc.income_tax.rates.scotland.property_rate_addition.higher: 0.03
+    country: SCOTLAND
+    non_savings_income_after_allowances: 35_000
+    taxable_property_income_after_allowances: 5_000
+    gift_aid_grossed_up: 2_000
+  output:
+    # The reformed higher threshold extends to £34,000. With £30,000 of
+    # other income, £4,000 of property is taxed at 22% and £1,000 at 46%.
+    property_income_tax: 1_340
+
+- name: Scottish property rates cannot be set separately before 2027-28
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    gov.hmrc.income_tax.rates.scotland.property_rate_addition.higher: 0.03
+    country: SCOTLAND
+    non_savings_income_after_allowances: 41_000
+    taxable_property_income_after_allowances: 1_000
+  output:
+    property_income_tax: 420
+
+- name: The allowance allocation uses the reformed Scottish property rates to find the lowest tax
+  period: 2027
+  absolute_error_margin: 0.01
+  input:
+    gov.hmrc.income_tax.rates.scotland.rates[1].threshold: 4_000
+    gov.hmrc.income_tax.rates.scotland.rates[2].threshold: 17_000
+    gov.hmrc.income_tax.rates.scotland.property_rate_addition.intermediate: 0.1
+    country: SCOTLAND
+    age: 40
+    property_income: 30_000
+    property_allowance_deduction: 0
+    savings_interest_income: 10_000
+  output:
+    # Moving any of the allowance from property to savings would move
+    # income from a savings rate of at most 24% into a 31% property band.
+    received_allowances_savings_income: 0
+    taxable_property_income_after_allowances: 17_430
+    property_income_tax: 3_493.30

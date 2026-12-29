@@ -26,15 +26,19 @@ independently.
      they pay the householder as a boarder or lodger.
    - Non-dependants (pin): a person is a non-dependant of the household head
      if and only if their family is neither the head's nor liable for rent.
-   - Universal Credit non-dependants: at most one family in a household
-     counts them (uc_non_dependants_counted; UC Regs 2013 Sch 4 para
-     9(2)(f)). Pin: deductions fall only on that family's claim, and where
-     the head's family is liable for the rent and claims Universal Credit,
-     it is the head's. Only families with a share of the rent have Housing
-     Benefit non-dependant deductions.
+     A head's family that owes no rent can be non-dependants of another
+     family that does.
+   - Universal Credit non-dependants: each counts in one claim at most
+     (uc_non_dependant_claim; UC Regs 2013 Sch 4 para 9(2)(f)). Pin: with no
+     recorded history, everyone counts in the same claim, the head's where
+     its family is liable for the rent and claims, except an adult whom a
+     boarder's or lodger's own claim keeps. Only families with a share of
+     the rent have Housing Benefit non-dependant deductions.
    - Council Tax Reduction: only the head's family and sharers claim; where
      the head is 18 or over, the head's family claims and no one in it is a
-     non-dependant.
+     non-dependant except a member who is outside the applicant's family
+     (is_benefit_unit_non_dependant_for_council_tax_reduction; SI 2012/2885
+     reg 9(2)(a)).
    - A family paying the householder as boarders or lodgers is never the
      head's, and the maintenance loan never has the head living with parents.
 4. Metamorphic: every value the simulation computes, other than the
@@ -54,6 +58,7 @@ from hypothesis import strategies as st
 
 import policyengine_uk
 from policyengine_uk import Simulation
+from policyengine_uk.tests.uc_claims import counting_family, default_uc_claim
 
 YEAR = 2026
 PROPERTY_SETTINGS = settings(
@@ -97,10 +102,12 @@ OUTPUTS = [
     "benunit_is_rent_liable",
     "is_non_dependant_of_household_head",
     "uc_non_dep_deductions",
-    "uc_non_dependants_counted",
+    "uc_non_dependant_claim",
     "housing_benefit_non_dep_deductions",
     "LHA_allowed_bedrooms",
     "housing_benefit_LHA_allowed_bedrooms",
+    "LHA_additional_bedrooms",
+    "housing_benefit_LHA_additional_bedrooms",
     "lha_renter_has_non_dependant",
     "council_tax_reduction_claimant_benunit",
     "council_tax_reduction_individual_non_dep_deduction_eligible",
@@ -390,15 +397,39 @@ def test_every_programme_reads_one_head(population):
     # Non-dependants (pin).
     non_dependant = calc(sim, "is_non_dependant_of_household_head")
     rent_liable = calc(sim, "benunit_is_rent_liable")
-    assert np.array_equal(non_dependant, ~person_head_family & ~rent_liable[benunit_of])
-    # Universal Credit non-dependant deductions fall on the one claim that
-    # counts the household's non-dependants: the head's family's wherever it
-    # is liable for the rent and claims.
-    counted = calc(sim, "uc_non_dependants_counted")
+    # Liability to the householder is person by person: the payer, and a
+    # claimant or partner whose family's claimant or partner pays. A family
+    # whose only rent is that payment is not liable for the household's rent,
+    # so its other members can be non-dependants.
+    pays = paid_to_householder > 0
+    claimant_or_partner = calc(sim, "is_claimant_or_partner")
+    partner_pays = any_in_benunit(pays & claimant_or_partner, facts)[benunit_of]
+    liable_to_householder = ~person_head_family & (
+        pays | (claimant_or_partner & partner_pays)
+    )
+    family_pays_householder = any_in_benunit(liable_to_householder, facts)
+    liable_for_household_rent = rent_liable & ~family_pays_householder
+    # A tenant stays one while the rent is nil.
+    tenant = calc(sim, "is_liable_for_household_rent")
+    liable_for_household_rent |= any_in_benunit(tenant, facts)
+    other_tenants = sum_in_household(tenant & ~person_head_family, facts["household"])
+    lives_with_other_tenant = other_tenants[facts["household"]] > 0
+    assert np.array_equal(
+        non_dependant,
+        (~person_head_family | lives_with_other_tenant)
+        & ~liable_for_household_rent[benunit_of]
+        & ~liable_to_householder,
+    )
+    # Universal Credit non-dependants and their deductions fall on the
+    # default claim, except in a boarder's or lodger's own claim.
+    counting = counting_family(sim, YEAR)
+    counted = np.isin(np.arange(head_family.size), counting)
     assert np.all(counted[calc(sim, "uc_non_dep_deductions") > 0])
+    kept = (counting == benunit_of) & family_pays_householder[benunit_of]
+    default = default_uc_claim(sim, YEAR)
+    assert np.all(default[counting[(counting >= 0) & ~kept]])
     household_of_benunit = np.zeros(head_family.size, dtype=int)
     household_of_benunit[benunit_of] = facts["household"]
-    assert np.all(sum_in_household(counted, household_of_benunit) <= 1)
     head_family_claims = (
         head_family
         & any_in_benunit(calc(sim, "is_liable_for_household_rent"), facts)
@@ -407,7 +438,7 @@ def test_every_programme_reads_one_head(population):
     )
     head_claims_uc = sum_in_household(head_family_claims, household_of_benunit) > 0
     in_household = head_claims_uc[household_of_benunit]
-    assert np.array_equal(counted[in_household], head_family[in_household])
+    assert np.array_equal(default[in_household], head_family[in_household])
     # Housing Benefit non-dependant deductions.
     assert np.all(calc(sim, "housing_benefit_non_dep_deductions")[share == 0] == 0)
     # Council Tax Reduction.
@@ -418,7 +449,8 @@ def test_every_programme_reads_one_head(population):
     ctr_non_dependant = calc(
         sim, "council_tax_reduction_individual_non_dep_deduction_eligible"
     )
-    assert not np.any(ctr_non_dependant & adult_head_family[benunit_of])
+    ctr_in_unit = calc(sim, "is_benefit_unit_non_dependant_for_council_tax_reduction")
+    assert not np.any(ctr_non_dependant & adult_head_family[benunit_of] & ~ctr_in_unit)
     # Boarders and lodgers; the maintenance loan.
     assert not np.any(calc(sim, "pays_rent_to_householder") & person_head_family)
     arrangement = calc(sim, "maintenance_loan_living_arrangement")

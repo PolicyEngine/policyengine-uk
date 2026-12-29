@@ -86,6 +86,7 @@ from policyengine_uk.data.input_dataframe import (
 )
 from policyengine_uk.scenarios import no_economic_assumptions
 from policyengine_uk.scenarios.uc_reform import REBALANCING_YEARS
+from policyengine_uk.utils.uc_reclaim import RECLAIM_OUTPUTS
 
 pytestmark = pytest.mark.usefixtures("cloned_uk_tax_benefit_system")
 
@@ -561,6 +562,34 @@ def test_the_data_year_is_the_first_year_the_frame_gives_data_for():
     assert pension == previous.calculate("state_pension", 2027).tolist()
 
 
+def test_a_cps_debit_given_with_the_data_keeps_the_data_year():
+    # The CPS debit describes a supplied allowances total, so it is given for
+    # that total's year. Given with the data, it adds no year, and the State
+    # Pension still reads the report for 2027.
+    columns = {
+        "person_id__2025": [1],
+        "benunit_id__2025": [1],
+        "household_id__2025": [1],
+        "person_benunit_id__2025": [1],
+        "person_household_id__2025": [1],
+        "age__2027": [70],
+        "state_pension_reported__2027": [9_000.0],
+        "state_pension_type__2027": ["BASIC"],
+        "allowances__2027": [12_570.0],
+    }
+    debit = {"cps_baseline_marriage_allowance_debit__2027": [0.0]}
+
+    plain = Simulation(dataset=pd.DataFrame(columns))
+    with_debit = Simulation(dataset=pd.DataFrame({**columns, **debit}))
+
+    debit_values = with_debit.get_array("cps_baseline_marriage_allowance_debit", 2027)
+    assert debit_values.tolist() == [0.0]
+    assert with_debit.dataset.years == [2027]
+    pension = with_debit.calculate("state_pension", 2027).tolist()
+    assert pension[0] > 0
+    assert pension == plain.calculate("state_pension", 2027).tolist()
+
+
 @pytest.mark.parametrize("identifier_year, data_year", [(2025, 2027), (2027, 2025)])
 def test_identifiers_hold_in_the_years_their_columns_name(identifier_year, data_year):
     # The dataset's years are those with data, where it holds the
@@ -747,8 +776,10 @@ def differing_variables(left, right, years) -> list:
     differing = []
     for variable in left.tax_benefit_system.variables:
         for year in years:
-            ours = np.asarray(left.calculate(variable, year))
-            theirs = np.asarray(right.calculate(variable, year))
+            # A Universal Credit reclaim is worked out for one month only.
+            period = f"{year}-12" if variable in RECLAIM_OUTPUTS else year
+            ours = np.asarray(left.calculate(variable, period))
+            theirs = np.asarray(right.calculate(variable, period))
             if not np.array_equal(ours, theirs, equal_nan=ours.dtype.kind == "f"):
                 differing.append((variable, year))
     return differing
@@ -1522,6 +1553,14 @@ def test_a_reloaded_simulation_reads_the_same_identifiers_in_each_year_given_inp
 
     for year in sorted(input_years):
         for variable in identifier_readers:
+            if variable == "household_wealth_decile" and not np.any(
+                population.values["household_weight"]
+            ):
+                # Its ranking needs some weight, so both simulations refuse.
+                for built in (simulation, reloaded):
+                    with pytest.raises(ZeroDivisionError, match="zero total weight"):
+                        built.calculate(variable, year)
+                continue
             np.testing.assert_array_equal(
                 reloaded.calculate(variable, year),
                 simulation.calculate(variable, year),
