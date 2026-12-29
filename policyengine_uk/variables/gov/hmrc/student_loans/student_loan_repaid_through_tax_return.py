@@ -1,4 +1,5 @@
 from policyengine_uk.model_api import *
+from policyengine_uk.utils.income_tax_allocation import taxable_dividends_in_pence
 from policyengine_uk.utils.pensions import trading_profits_before_losses
 from policyengine_uk.utils.single_precision import whole_pence
 from policyengine_uk.utils.student_loan_interest import (
@@ -73,9 +74,9 @@ class student_loan_repaid_through_tax_return(Variable):
             | (rent_after_expenses > whole_pence(p.rent_after_expenses))
             | (pence("property_rental_income") > whole_pence(p.rent_before_expenses))
         )
-        savings_and_dividends = pence("taxable_savings_interest_income") + pence(
-            "taxable_dividend_income"
-        )
+        savings_and_dividends = pence(
+            "taxable_savings_interest_income"
+        ) + taxable_dividends_in_pence(person, period, hmrc.income_tax)
         # Tips and other untaxed income count together with rent. Rent alone has the
         # test above, and a loss on rent takes nothing off.
         other_untaxed = max_(pence("miscellaneous_income"), 0)

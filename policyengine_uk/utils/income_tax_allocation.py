@@ -366,6 +366,7 @@ from policyengine_uk.utils.marriage_allowance import (
     marriage_allowance_rate_limits,
     meets_marriage_allowance_rate_test,
 )
+from policyengine_uk.utils.single_precision import whole_pence
 from policyengine_uk.utils.supplied_inputs import is_supplied_input
 
 # A share replaces the order non-savings, savings, dividends only where it
@@ -740,6 +741,21 @@ def adjusted_net_income_and_whether_exact(person, period, income_tax):
     exact = follows & np.isfinite(income)
     # Rounding clears float64 noise from an amount that sits on a step.
     return np.where(exact, np.round(income, 6), held), exact
+
+
+def taxable_dividends_in_pence(person, period, income_tax):
+    """Dividends charged to tax in pence, for a rule that compares them with an
+    amount.
+
+    Before 2016-17 the tax credit leaves them a ninth of a penny from a limit, so
+    they are worked out from the amounts entered (``_from_entries``). From
+    2016-17, and where that can't be done, they are whole pence."""
+    held = person("taxable_dividend_income", period)
+    if not income_tax.rates.dividend_tax_credit:
+        return whole_pence(held)
+    entered = _from_entries(person, period, income_tax, "taxable_dividend_income")
+    # Rounding clears float64 noise from an amount that sits on the limit.
+    return np.where(np.isfinite(entered), np.round(entered * 100, 4), whole_pence(held))
 
 
 def adjusted_net_income_for_thresholds(person, period, income_tax):

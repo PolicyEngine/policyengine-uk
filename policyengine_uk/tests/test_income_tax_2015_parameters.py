@@ -740,3 +740,16 @@ def test_older_pensioner_at_the_2015_income_limit():
     )
     # (£20,000 - £10,660) x 20%.
     assert sim.calculate("income_tax", 2015)[0] == pytest.approx(1_868, abs=0.01)
+
+
+@pytest.mark.parametrize(
+    "year, taxable",
+    [(1999, 9_000), (2000, 10_000), (2004, 10_000), (2005, 10_000), (2014, 10_000)],
+)
+def test_the_dividend_credit_from_april_1999(year, taxable):
+    """Finance (No. 2) Act 1997 s. 30. Years before 2015 read the rules at 1
+    January, so 1999 has none."""
+    sim = Simulation(
+        situation={"people": {"person": {"dividend_income": {year: 9_000}}}}
+    )
+    assert sim.calculate("taxable_dividend_income", year)[0] == pytest.approx(taxable)
