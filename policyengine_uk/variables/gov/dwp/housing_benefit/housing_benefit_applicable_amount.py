@@ -3,7 +3,7 @@ from policyengine_uk.variables.gov.dwp.housing_benefit._esa_components import (
     excluded_premium,
     has_disability_premium,
     main_phase_weeks,
-    support_premium_adjustment,
+    support_group_adjustment,
 )
 
 
@@ -105,9 +105,8 @@ class housing_benefit_applicable_amount(Variable):
         if period.start.year >= 2015:
             dwp = parameters(period).gov.dwp
             support, work = main_phase_weeks(benunit, period)
-            # One support component for either member. The claimant choice
-            # determines the premium separately. The legacy work component
-            # remains excluded where the ordinary premium is payable.
+            # Neither component is payable beside the ordinary premium
+            # (Sch 3 para 22(1)).
             support_weeks = benunit.max(support)
             work_weeks = max_(benunit.max(work) - support_weeks, 0)
             work_component = where(
@@ -117,8 +116,7 @@ class housing_benefit_applicable_amount(Variable):
             )
             adjustment = where(
                 support_weeks > 0,
-                support_weeks * dwp.housing_benefit.support_component
-                + support_premium_adjustment(benunit, period, parameters, support),
+                support_group_adjustment(benunit, period, parameters, support),
                 -excluded_premium(benunit, period),
             )
             premiums = premiums + where(
