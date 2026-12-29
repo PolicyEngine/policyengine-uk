@@ -463,7 +463,12 @@ def _identity_check(
 
 
 def measure_year(
-    sim, partition: Partition, spec: Spec, year: int, rec: Recorder, households: dict
+    sim,
+    partition: Partition,
+    spec: Spec,
+    year: int,
+    rec: Recorder,
+    households: Optional[dict],
 ):
     tbs_variables = sim.tax_benefit_system.variables
     weights = {e: array(sim, f"{e}_weight", year).astype(np.float64) for e in ENTITIES}
@@ -938,7 +943,7 @@ def measure_year(
                 if record["values"].get(str(year)) is not None:
                     record["values"][str(year)] = None
                     record.setdefault("suppressed", []).append(str(year))
-    if income is not None:
+    if income is not None and households is not None:
         households[str(year)] = {
             "household_id": array(sim, "household_id", year).astype(np.int64),
             "household_weight": hw.astype(np.float64),
@@ -1760,12 +1765,18 @@ def measure(
     provenance: Optional[Mapping] = None,
     guard_variables: Optional[Sequence[str]] = None,
     fingerprint_at_start: Optional[str] = None,
+    part: Optional[str] = None,
 ) -> tuple:
     """Measure a simulation over the spec's horizon.
 
     ``sim`` is a fresh simulation on the dataset; ``factory(reform=None)``
     builds another on the same dataset. Returns ``(result, households)``.
+    Both parts measure every year. Only the model part keeps decile inputs.
     """
+    if part not in (None, "model", "reforms"):
+        raise ValueError(f"Unknown measurement part {part!r}")
+    run_guard = run_guard and part != "reforms"
+    cost_reforms = part != "model"
     started = time.time()
     timings = {}
     rec = Recorder()
@@ -1795,24 +1806,29 @@ def measure(
             section="partition",
             scope=problem_text,
         )
-    snapshot = snapshot_inputs(sim, partition.component_variables())
+    if part != "reforms":
+        snapshot = snapshot_inputs(sim, partition.component_variables())
 
+    # Both parts must fingerprint the full set of reforms.
     reforms = as_standard_reforms(reforms)
     target_variables = sorted({r.responds.variable for r in reforms if r.responds})
-    households = {}
+    households = None if part == "reforms" else {}
     baseline_balance, baseline_targets, baseline = {}, {}, {}
     for year in spec.years:
         t = time.time()
         rec.scope = str(year)
         measure_year(sim, partition, spec, year, rec, households)
         rec.scope = ""
-        baseline_balance[year] = weighted_total(sim, "gov_balance", year)
-        baseline_targets[year] = {
-            variable: weighted_total(sim, variable, year)
-            for variable in target_variables
-        }
-        # So that reform figures from a small cell are withheld.
-        baseline[year] = baseline_records(sim, partition, rec, year, target_variables)
+        if cost_reforms:
+            baseline_balance[year] = weighted_total(sim, "gov_balance", year)
+            baseline_targets[year] = {
+                variable: weighted_total(sim, variable, year)
+                for variable in target_variables
+            }
+            # Keep these records on the machine that checks small cells.
+            baseline[year] = baseline_records(
+                sim, partition, rec, year, target_variables
+            )
         timings[f"year_{year}"] = round(time.time() - t, 2)
         # Keep memory flat across the horizon.
         free_results(sim)
@@ -1833,19 +1849,21 @@ def measure(
         record_guard_checks(rec, guard)
         free_results(sim)
 
-    t = time.time()
-    reform_outcomes = measure_reforms(
-        factory,
-        sim.tax_benefit_system.parameters,
-        baseline_balance,
-        baseline_targets,
-        reforms,
-        spec.years,
-        rec,
-        baseline=baseline,
-        components=partition.component_variables(),
-    )
-    timings["reforms"] = round(time.time() - t, 2)
+    reform_outcomes = []
+    if cost_reforms:
+        t = time.time()
+        reform_outcomes = measure_reforms(
+            factory,
+            sim.tax_benefit_system.parameters,
+            baseline_balance,
+            baseline_targets,
+            reforms,
+            spec.years,
+            rec,
+            baseline=baseline,
+            components=partition.component_variables(),
+        )
+        timings["reforms"] = round(time.time() - t, 2)
     for outcome in reform_outcomes:
         rec.check(
             f"reform_runs:{outcome['id']}",
@@ -1880,6 +1898,8 @@ def measure(
         "reforms": reform_outcomes,
         "timings": timings,
     }
+    if part:
+        result["part"] = part
     return result, households
 
 
@@ -1909,7 +1929,7 @@ def write_result(out_dir, result: Mapping, households: Optional[Mapping] = None)
         np.savez_compressed(private / HOUSEHOLDS_FILE, **arrays)
 
 
-def read_result(out_dir) -> tuple:
+def read_result(out_dir, *, load_households=True) -> tuple:
     """Load ``(result, households)`` written by :func:`write_result`."""
     out_dir = Path(out_dir)
     path = out_dir / "result.json"
@@ -1919,7 +1939,8 @@ def read_result(out_dir) -> tuple:
         result = json.load(f)
     households = None
     npz = out_dir / PRIVATE_DIRECTORY / HOUSEHOLDS_FILE
-    if npz.exists():
+    # A crash can leave an incomplete archive. Keep its original error.
+    if load_households and result.get("status") != "crashed" and npz.exists():
         households = {}
         with np.load(npz) as data:
             for key in data.files:
