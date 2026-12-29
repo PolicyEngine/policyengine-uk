@@ -178,17 +178,23 @@ def valued_company_holding_deductions(
         covered_deduction += source_covered_deduction
         total_deduction += gross - remaining
 
-    # The report includes separately held capital such as a Lifetime ISA.
-    # Only the remainder can draw on the pool beyond the backed holdings.
+    # The report includes capital that the pool doesn't hold, such as a Lifetime
+    # ISA. Only the remainder can draw on the pool beyond the backed holdings.
+    # The unit's own ISAs in the pool leave it whatever the report says.
+    own_capital = valued_person_capital(
+        person.benunit, period, parameters, capital, reported
+    )
     outside_pool = valued_person_capital(
         person.benunit, period, parameters, capital, reported, outside_pool_only=True
     )
+    in_pool = max_(0, own_capital - outside_pool)
+    outside_pool = max_(0, outside_pool)
     financial_report = exact_amount(person.benunit("benunit_reported_capital", period))
     complete_override = exact_amount(person.benunit("uc_reported_capital", period))
     consumed_other_capital = where(
         complete_override >= 0,
-        max_(0, complete_override - outside_pool - pool_own_value),
-        max_(0, financial_report - outside_pool - pool_own_gross),
+        max_(in_pool, complete_override - outside_pool - pool_own_value),
+        max_(in_pool, financial_report - outside_pool - pool_own_gross),
     )
     consumed_reports = covered_deduction + household.sum(
         consumed_other_capital * person("is_benunit_head", period)
