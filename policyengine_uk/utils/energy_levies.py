@@ -5,6 +5,7 @@ The levies are charged on the electricity a licensed supplier sells the firm
 energy-intensive users where the exemption applies to that levy.
 """
 
+from datetime import date
 from decimal import Decimal
 
 from policyengine_uk.model_api import *
@@ -87,10 +88,10 @@ def chargeable_mwh(firm, period, eii_applies, bics_applies=False):
     return electricity_mwh(firm, period) * max_(1 - excluded, 0)
 
 
-def days_in_levy_year(period):
-    """Days in the levy year that starts on 1 April of the model year: 366
-    when the following February has 29 days."""
-    start = period.start.year
-    return (
-        np.datetime64(f"{start + 1}-04-01") - np.datetime64(f"{start}-04-01")
-    ).astype(int)
+def days_in_levy_year(period, first_day):
+    """Days charged in the levy year that starts on 1 April of the model year:
+    366 when the following February has 29 days, only those from ``first_day``
+    (year, month and day) in the year the levy starts, and none before it."""
+    start = date(period.start.year, 4, 1)
+    end = date(period.start.year + 1, 4, 1)
+    return max((end - max(start, date(*first_day))).days, 0)

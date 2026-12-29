@@ -14,9 +14,11 @@ import inspect
 import numpy as np
 import pandas as pd
 import pytest
+from policyengine_core.periods import period
 
-from policyengine_uk import CountryTaxBenefitSystem, Microsimulation
+from policyengine_uk import CountryTaxBenefitSystem, Microsimulation, Simulation
 from policyengine_uk.data import UKSingleYearDataset
+from policyengine_uk.utils.energy_levies import days_in_levy_year
 
 YEAR = 2026
 ALWAYS = "2020-01-01.2035-12-31"
@@ -318,6 +320,35 @@ def test_unpublished_years_carry_the_last_value():
     # The Green Gas Levy rate is published to 2027-28, 1.047p a day.
     assert p.green_gas_levy.rate("2027-06-01") == 0.01047
     assert p.green_gas_levy.rate("2028-06-01") == 0.01047
+
+
+@pytest.mark.parametrize(
+    "year, days",
+    [(2020, 0), (2021, 122), (2022, 365), (2023, 366), (2026, 365), (2027, 366)],
+)
+def test_green_gas_levy_days_start_on_30_november_2021(year, days):
+    """30 November, then 31 + 31 + 28 + 31 days, is 122 in 2021-22."""
+    first_day = CountryTaxBenefitSystem().parameters.gov.desnz.green_gas_levy.first_day
+    assert first_day("2021-04-30") == [2021, 11, 30]
+    assert days_in_levy_year(period(year), first_day("2021-04-30")) == days
+
+
+def test_the_first_green_gas_levy_year_charges_only_its_own_days():
+    """A made-up rate of £1 a day, as the first two years' rates are not
+    modelled: 10 meters bear 10 x 122 = 1,220 in 2021-22."""
+    one_pound = {f"{DESNZ}.green_gas_levy.rate": {ALWAYS: 1.0}}
+    firm = {
+        "firm_gas_meter_points": {year: 10 for year in (2020, 2021, 2022)},
+        "firm_gas_meter_points_served": {year: 100 for year in (2020, 2021, 2022)},
+    }
+    situation = {"people": {"person": {}}, "firms": {"firm": firm}}
+    levied = Simulation(situation=situation, reform=one_pound)
+    unlevied = Simulation(situation=situation)
+    for year, days in ((2020, 0), (2021, 122), (2022, 365)):
+        assert levied.calculate("firm_green_gas_levy_borne", year) == [10 * days]
+        memo = f"{MEMO_PREFIX}green_gas_levy"
+        assert levied.calculate(memo, year) == [100 * days]
+        assert unlevied.calculate("firm_green_gas_levy_borne", year) == [0]
 
 
 def test_eii_exemption_rises_to_100_percent_from_2024_25():

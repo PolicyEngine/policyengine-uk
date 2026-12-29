@@ -11,10 +11,12 @@ class firm_green_gas_levy_borne(Variable):
         "The Green Gas Levy in the price of the gas the firm buys: its gas "
         "meter points (firm_gas_meter_points) times gov.desnz.green_gas_levy.rate "
         "per meter point per day times the days in the levy year from 1 April "
-        "(366 in 2023-24 and 2027-28). The supplier is liable (Green Gas "
+        "(366 in 2023-24 and 2027-28), counted from "
+        "gov.desnz.green_gas_levy.first_day, 30 November 2021. The supplier is liable (Green Gas "
         "Support Scheme Regulations 2021 regs. 38 to 40) and the firm bears it "
         "through its bill. Great Britain only: 0 in Northern Ireland. The "
-        "model starts in 2023-24, and years after 2027-28 carry the 2027-28 "
+        "model has rates from 2023-24, so 2021-22 and 2022-23 are 0, which means "
+        "not modelled, and years after 2027-28 carry the 2027-28 "
         "rate forward. The £50 de minimis (reg. 43A) "
         "applies to a supplier's payments, not to a customer's bill. Negative "
         "inputs count as 0."
@@ -27,7 +29,7 @@ class firm_green_gas_levy_borne(Variable):
     )
 
     def formula(firm, period, parameters):
-        rate = parameters(period).gov.desnz.green_gas_levy.rate
+        p = parameters(period).gov.desnz.green_gas_levy
         meters = max_(firm("firm_gas_meter_points", period), 0)
-        levy = meters * rate * days_in_levy_year(period)
+        levy = meters * p.rate * days_in_levy_year(period, p.first_day)
         return where(in_northern_ireland(firm, period), 0, levy)

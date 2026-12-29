@@ -11,7 +11,7 @@ class firm_supplier_obligation_green_gas_levy(Variable):
         "Memo only: the Green Gas Levy of a licensed fossil fuel gas supplier, "
         "the meter points it serves (firm_gas_meter_points_served) times "
         "gov.desnz.green_gas_levy.rate per meter point per day times the days "
-        "in the levy year. The customers bear the same pounds "
+        "in the levy year from gov.desnz.green_gas_levy.first_day. The customers bear the same pounds "
         "(firm_green_gas_levy_borne for firms), so this is never a term of "
         "firm_tax, firm_borne_tax or any other total: each pound is counted "
         "once, where it is borne. Not modelled: the exemption for a supplier "
@@ -26,7 +26,7 @@ class firm_supplier_obligation_green_gas_levy(Variable):
     )
 
     def formula(firm, period, parameters):
-        rate = parameters(period).gov.desnz.green_gas_levy.rate
+        p = parameters(period).gov.desnz.green_gas_levy
         meters = max_(firm("firm_gas_meter_points_served", period), 0)
-        levy = meters * rate * days_in_levy_year(period)
+        levy = meters * p.rate * days_in_levy_year(period, p.first_day)
         return where(in_northern_ireland(firm, period), 0, levy)

@@ -7,7 +7,9 @@ description: The Secretary of State sets this levy per gas meter point per day u
 # those years, Ofgem's 2022-23 schedule is a payment timetable with no rate,
 # and the DESNZ evaluation that lists the rates, annexes table 15, is a PDF
 # that was not read), so the model starts in 2023-24 and states a zero before
-# then, which means not modelled. Years after 2027-28 carry the 2027-28 rate
+# then, which means not modelled. When the 2021-22 rate is read, date it 1
+# April 2021: it is read at 30 April, and first_day already counts only the
+# days from 30 November. Years after 2027-28 carry the 2027-28 rate
 # forward; that is not a forecast, and the rate has moved as much as eightfold
 # between years.
 values:
