@@ -100,6 +100,9 @@ gov.economic_assumptions.yoy_growth.obr.house_prices:
 - other_residential_property_value
 # The let part of other_residential_property_value grows with its total.
 - buy_to_let_property_value
+# One second home or let home, charged on its own band by the High Value
+# Council Tax Surcharge.
+- additional_home_value
 # Imputed additional-dwelling prices share the home-price forecast,
 # holding the imputed purchase quantity fixed.
 - additional_residential_property_purchased
@@ -133,8 +136,11 @@ gov.economic_assumptions.yoy_growth.obr.per_capita.gdp:
 - lump_sum_income
 - maintenance_income
 - miscellaneous_income
-# Part of miscellaneous_income, so it grows with it.
+# Parts of miscellaneous_income, so they grow with it.
 - income_not_otherwise_charged
+- miscellaneous_income_from_overseas_pensions
+- miscellaneous_income_from_royalties
+- miscellaneous_income_from_trusts
 - mortgage_capital_repayment
 - net_financial_wealth
 - non_residential_property_value

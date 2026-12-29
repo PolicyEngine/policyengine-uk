@@ -111,6 +111,10 @@ def secondary_class_1_bands(
     weights = _payday_weights(
         system, period.start.year, class_1.employer_scale.components[1].rate, dates
     )
+    if class_1.directors.full_year_category_a_2022_23.in_effect:
+        # The annual director rate already includes November's reduction.
+        director = person("is_full_year_category_a_director", period)
+        weights = [where(director, 1, weight) for weight in weights]
     first_band = {}
     for payday, weight in zip(dates, weights):
         due = where(supplied, over_16, turns_16 <= payday)
@@ -303,7 +307,9 @@ def cost_before_employer_ni(cost, bands, rate, offset):
             for share, threshold in bands
             if threshold <= kink
         ]
-        slope = 1 + rate * sum(share for share, _ in charged)
+        # Round only after adding one to the marginal rate.
+        share_total = sum(share for share, _ in charged)
+        slope = (1.0 + rate * share_total.astype(np.float64)).astype(np.float32)
         # An infinite threshold gives no finite solution, and is passed over.
         relief = sum(share * where(share > 0, start, 0) for share, start in charged)
         solution = nearest(solution, (cost + rate * relief) / slope)
@@ -353,6 +359,42 @@ def secondary_class_1_threshold(person, period, class_1):
     for claimed, limit in elected_limits(person, period, thresholds):
         annual = max_(annual, where(claimed, limit, 0))
     return annual.astype(np.float32)
+
+
+def _secondary_rates(class_1):
+    """The secondary percentage for employees and for full-year category A
+    directors.
+
+    In 2022-23 directors have the annual 14.53% (Health and Social Care Levy
+    (Repeal) Act 2022 Sch. para 5(3)(b)). The secondary percentage did not
+    change during any other year the model covers, so everyone shares it.
+    """
+    rate = class_1.employer_scale.components[1].rate
+    directors = class_1.directors.full_year_category_a_2022_23
+    return rate, directors.employer_rate if directors.in_effect else rate
+
+
+def by_secondary_rate(person, period, amount, *class_1):
+    """``amount`` at the secondary percentage for the category each person is
+    in. It takes one rate for each Class 1 parameter node in ``class_1``.
+
+    The whole amount is worked out at the ordinary rates and at the rates for
+    directors, and only then selected. A reform's rate can be a 64-bit number,
+    which changes the precision of all the arithmetic after it. So the ordinary
+    rate can't move a director's amount, even in its last bit, and everyone else
+    is charged exactly as with one rate for all.
+    """
+    rates = [_secondary_rates(node) for node in class_1]
+    ordinary = amount(*(rate for rate, _ in rates))
+    if not any(
+        node.directors.full_year_category_a_2022_23.in_effect for node in class_1
+    ):
+        return ordinary
+    return where(
+        person("is_full_year_category_a_director", period),
+        amount(*(float(director_rate) for _, director_rate in rates)),
+        ordinary,
+    )
 
 
 def salary_sacrifice_cost_terms(person, period, current_law=False):

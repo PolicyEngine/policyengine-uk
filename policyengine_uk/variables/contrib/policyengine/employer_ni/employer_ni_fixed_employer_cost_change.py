@@ -2,6 +2,7 @@ from policyengine_uk.model_api import *
 from policyengine_uk.utils.employer_ni import (
     cost_before_employer_ni,
     salary_sacrifice_cost_terms,
+    by_secondary_rate,
     secondary_class_1,
     secondary_class_1_bands,
 )
@@ -29,7 +30,6 @@ class employer_ni_fixed_employer_cost_change(Variable):
         # worked out.
         baseline_parameters = person.simulation.current_law_system.parameters(period)
         baseline_class_1 = baseline_parameters.gov.hmrc.national_insurance.class_1
-        r_b = baseline_class_1.employer_scale.components[1].rate
         # The secondary threshold, or the UST/AUST while a zero rate applies.
         bands_b = secondary_class_1_bands(
             person, period, baseline_class_1, current_law=True, employer_cost=True
@@ -38,7 +38,6 @@ class employer_ni_fixed_employer_cost_change(Variable):
 
         reform_parameters = parameters(period)
         reform_class_1 = reform_parameters.gov.hmrc.national_insurance.class_1
-        r_r = reform_class_1.employer_scale.components[1].rate
         bands_r = secondary_class_1_bands(
             person, period, reform_class_1, employer_cost=True
         )
@@ -47,11 +46,17 @@ class employer_ni_fixed_employer_cost_change(Variable):
         # A reform affecting one employee must not send other employees'
         # pay through a floating-point round trip. Compare the marginal
         # rate at each threshold, including bands that share a threshold.
-        unchanged = np.full(bands_b[0][0].shape, p_b == p_r)
-        for kink in {limit for _, limit in bands_b + bands_r}:
-            baseline = sum(share for share, limit in bands_b if limit == kink)
-            reform = sum(share for share, limit in bands_r if limit == kink)
-            unchanged &= r_b * baseline == r_r * reform
+        def same_schedule(r_b, r_r):
+            unchanged = np.full(bands_b[0][0].shape, p_b == p_r)
+            for kink in {limit for _, limit in bands_b + bands_r}:
+                baseline = sum(share for share, limit in bands_b if limit == kink)
+                reform = sum(share for share, limit in bands_r if limit == kink)
+                unchanged &= r_b * baseline == r_r * reform
+            return unchanged
+
+        unchanged = by_secondary_rate(
+            person, period, same_schedule, baseline_class_1, reform_class_1
+        )
         if unchanged.all():
             return 0
 
@@ -94,13 +99,6 @@ class employer_ni_fixed_employer_cost_change(Variable):
         # Calculate baseline employer cost
         pen_con_subtracted_b = employer_pension_contributions if p_b else 0
 
-        baseline_employer_ni = secondary_class_1(
-            ni_class_1_income - pen_con_subtracted_b + ni_only_earnings_b,
-            bands_b,
-            r_b,
-        )
-        c_b = ni_class_1_income + baseline_employer_ni
-
         pen_con_subtracted_r = employer_pension_contributions if p_r else 0
 
         # Calculate new NIC earnings keeping employer cost constant. Solve
@@ -110,25 +108,33 @@ class employer_ni_fixed_employer_cost_change(Variable):
         # statutory pay and the excess, so this also holds where pay alone is
         # below a threshold but NIC earnings are above it, and where a reform
         # moves the threshold across a person's earnings.
-        new_ni_class_1_income = cost_before_employer_ni(
-            c_b, bands_r, r_r, pen_con_subtracted_r - ni_only_earnings_r
-        )
-
         # Find difference in employment income: the reformed pay before this
         # change includes the reform's own salary sacrifice pay terms.
         previous_employment_income = pay_before_sacrifice + sacrifice_pay_r
-        new_employment_income = (
-            new_ni_class_1_income - benefits - employer_pension_contributions
-        )
 
-        # Pay cannot fall below zero.
-        pay_change = max_(
-            new_employment_income - previous_employment_income,
-            -previous_employment_income,
-        )
+        def pay_change_at(r_b, r_r):
+            c_b = ni_class_1_income + secondary_class_1(
+                ni_class_1_income - pen_con_subtracted_b + ni_only_earnings_b,
+                bands_b,
+                r_b,
+            )
+            new_ni_class_1_income = cost_before_employer_ni(
+                c_b, bands_r, r_r, pen_con_subtracted_r - ni_only_earnings_r
+            )
+            new_employment_income = (
+                new_ni_class_1_income - benefits - employer_pension_contributions
+            )
+            # Pay cannot fall below zero.
+            pay_change = max_(
+                new_employment_income - previous_employment_income,
+                -previous_employment_income,
+            )
+            # Apply incidence percentage
+            return pay_change * employee_incidence
 
-        # Apply incidence percentage
-        interpolated_pay_change = pay_change * employee_incidence
+        interpolated_pay_change = by_secondary_rate(
+            person, period, pay_change_at, baseline_class_1, reform_class_1
+        )
 
         # Statutory pay and pension contributions are not adjusted, so a person
         # with no employment income has no pay to change.
