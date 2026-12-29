@@ -555,8 +555,8 @@ programs:
     coverage: Great Britain
     variable: firm_cfd_operational_costs_levy_borne
     parameter_prefix: gov.desnz.contracts_for_difference
-    verified_start_year: 2023
-    notes: Firm-level levies borne in electricity bills, less the EII exempt share. The operational costs levy at the rate in law from 2023-24, and the supplier obligation (firm_cfd_supplier_obligation_borne) at a rate the firm supplies, 0 by default; terms of firm_borne_tax through firm_energy_levies_borne. The supplier's operational costs levy is a memo line in no total. Not in household_tax or gov_tax.
+    verified_start_year: 2021
+    notes: Firm-level levies borne in electricity bills, less the EII exempt share. The operational costs levy at the rate in law from 2021-22, and the supplier obligation (firm_cfd_supplier_obligation_borne) at a rate the firm supplies, 0 by default; terms of firm_borne_tax through firm_energy_levies_borne. The supplier's operational costs levy is a memo line in no total. Not in household_tax or gov_tax.
 
   - id: nuclear_rab
     name: Nuclear RAB levies

@@ -1,0 +1,1 @@
+Added the Contracts for Difference operational costs levy rates for 2021-22 (£0.0760 a MWh) and 2022-23 (£0.0879 a MWh), so firms that supply `firm_electricity_kwh` bear the levy (`firm_cfd_operational_costs_levy_borne`) in those years. It is still not modelled before 2021-22.

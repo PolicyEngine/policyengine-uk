@@ -1,5 +1,5 @@
 # Contracts for Difference operational costs levy on 100,000 kWh (100 MWh).
-- name: Case 1, the rate for each year from 2023-24, none before.
+- name: Case 1, 2023-24.
   period: 2023
   absolute_error_margin: 0.001
   input:
@@ -41,13 +41,36 @@
   output:
     firm_cfd_operational_costs_levy_borne: [19]
 
-- name: Case 6, no levy modelled before 2023-24.
-  period: 2022
+- name: Case 6, no levy modelled before 2021-22.
+  period: 2020
   absolute_error_margin: 0.001
   input:
     firm_electricity_kwh: [100_000]
   output:
     firm_cfd_operational_costs_levy_borne: [0]
+
+- name: Case 6b, 2021-22, with the 85% EII exemption, and a supplier's memo line.
+  period: 2021
+  absolute_error_margin: 0.001
+  input:
+    firm_region: [LONDON, LONDON, NORTHERN_IRELAND]
+    firm_electricity_kwh: [100_000, 100_000, 100_000]
+    firm_eii_excluded_electricity_share: [0, 1, 0]
+    firm_electricity_supplied_to_customers_kwh: [1_000_000, 0, 0]
+  output:
+    # 100 x 0.0760 = 7.60; 100 x (1 - 0.85) x 0.0760 = 1.14; 1,000 x 0.0760 = 76.
+    firm_cfd_operational_costs_levy_borne: [7.6, 1.14, 0]
+    firm_supplier_obligation_cfd_operational_costs_levy: [76, 0, 0]
+
+- name: Case 6c, 2022-23.
+  period: 2022
+  absolute_error_margin: 0.001
+  input:
+    firm_region: [LONDON, NORTHERN_IRELAND]
+    firm_electricity_kwh: [100_000, 100_000]
+  output:
+    # 100 x 0.0879 = 8.79.
+    firm_cfd_operational_costs_levy_borne: [8.79, 0]
 
 - name: Case 7, the EII exemption applies; BICS does not.
   period: 2027

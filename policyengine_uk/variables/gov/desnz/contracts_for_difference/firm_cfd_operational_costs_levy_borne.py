@@ -14,7 +14,7 @@ class firm_cfd_operational_costs_levy_borne(Variable):
         "gov.desnz.contracts_for_difference.operational_costs_levy.rate (SI "
         "2014/2014 reg. 23). The supplier is liable and the firm bears it "
         "through its bill. Great Britain only: 0 in Northern Ireland. The model "
-        "starts in 2023-24."
+        "starts in 2021-22."
     )
     definition_period = YEAR
     unit = GBP
