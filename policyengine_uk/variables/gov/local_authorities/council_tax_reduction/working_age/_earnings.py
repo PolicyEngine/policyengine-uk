@@ -3,9 +3,13 @@ from policyengine_uk.variables.gov.dwp.housing_benefit.applicable_income._net_ea
     without_excluded_basic_income,
 )
 from policyengine_uk.utils.class_2 import class_2_liable
-from policyengine_uk.utils.legacy_means_test_tax import TAXED_BUT_NOT_COUNTED_BENEFITS
+from policyengine_uk.utils.legacy_means_test_tax import (
+    TAXED_BUT_NOT_COUNTED_BENEFITS,
+    tax_on_counted_income_from_withdrawn_allowance,
+)
 from policyengine_uk.utils.uc_income_tax import (
     earnings_tax_reductions,
+    tax_on_trade_from_withdrawn_allowance,
     uc_payroll_report,
 )
 from policyengine_uk.variables.gov.dwp.pension_credit.pension_credit_earnings_income_tax import (
@@ -158,6 +162,36 @@ def _london_pay_tax(benunit, period, parameters):
     )
 
 
+def _legacy_earnings(person, period, parameters):
+    """Net pay, net profit and the pension contributions to take off them, per
+    person, without Universal Credit (see working_age_earnings)."""
+    pay_tax, class_1, _ = _pay_and_miscellaneous_tax(person, period)
+    pay = person("employment_income", period) + add(person, period, STATUTORY_PAY)
+    masks, _ = london_disregard_schemes(person.benunit, period, parameters)
+    london = np.logical_or.reduce(masks)
+    # Paragraph 52(3). The legacy means test attributes to pay the tax
+    # that would fall away without it. Leave tax on other income in place.
+    if london.any():
+        extra_tax = _london_pay_tax(
+            person.simulation.populations["benunit"], period, parameters
+        )
+        pay_tax = where(london, max_(0, extra_tax), pay_tax)
+        class_1 = where(london, person("ni_class_1_employee", period), class_1)
+    employed = max_(0, pay - pay_tax - class_1)
+    self_employed = _self_employed_net_profit(person, period, parameters, london)
+    pension_rate = person.benunit(
+        "council_tax_reduction_pension_contribution_deduction_rate", period
+    )
+    pension = pension_rate * person("pension_contributions", period)
+    return employed, self_employed, pension
+
+
+def deductible_pension_contributions(person, period, parameters):
+    """Paragraph 52(3) limits the deduction to the contributor's own earnings."""
+    employed, self_employed, pension = _legacy_earnings(person, period, parameters)
+    return min_(pension, employed + self_employed)
+
+
 def working_age_earnings(person, period, parameters):
     """Net earnings and the employed part of them, per person.
 
@@ -204,7 +238,7 @@ def working_age_earnings(person, period, parameters):
         wales_universal_credit = actual + (wales_universal_credit - actual) * (
             1 - suspended_months / MONTHS_IN_YEAR
         )
-    pay_tax, class_1, miscellaneous_tax = _pay_and_miscellaneous_tax(person, period)
+    _, _, miscellaneous_tax = _pay_and_miscellaneous_tax(person, period)
     miscellaneous = person("miscellaneous_income_before_trading_allowance", period)
     # A qualifying payroll report replaces the whole non-trade estimate.
     # UC then deducted tax on pay alone, even if a reform excluded other income.
@@ -215,23 +249,7 @@ def working_age_earnings(person, period, parameters):
         actual - (miscellaneous - miscellaneous_tax),
     )
 
-    pay = person("employment_income", period) + add(person, period, STATUTORY_PAY)
-    masks, _ = london_disregard_schemes(person.benunit, period, parameters)
-    london = np.logical_or.reduce(masks)
-    # Paragraph 52(3). The legacy means test attributes to pay the tax
-    # that would fall away without it. Leave tax on other income in place.
-    if london.any():
-        extra_tax = _london_pay_tax(
-            person.simulation.populations["benunit"], period, parameters
-        )
-        pay_tax = where(london, max_(0, extra_tax), pay_tax)
-        class_1 = where(london, person("ni_class_1_employee", period), class_1)
-    employed = max_(0, pay - pay_tax - class_1)
-    self_employed = _self_employed_net_profit(person, period, parameters, london)
-    pension_rate = person.benunit(
-        "council_tax_reduction_pension_contribution_deduction_rate", period
-    )
-    pension = pension_rate * person("pension_contributions", period)
+    employed, self_employed, pension = _legacy_earnings(person, period, parameters)
     legacy = max_(0, employed + self_employed - pension)
     legacy_employed = np.divide(
         legacy * employed,
@@ -259,13 +277,22 @@ def working_age_unearned_income_tax(person, period, parameters):
     pensions and benefits, shared pro rata with the taxable ones the schemes
     do not count (Carer's Allowance Supplement and the Scottish Carer
     Supplement). The tax on miscellaneous income, which the schemes count as
-    unearned income, is added (_pay_and_miscellaneous_tax).
+    unearned income, is added (_pay_and_miscellaneous_tax). earned_income_tax
+    leaves out the tax that a Gift Aid shortfall brings back. So the part on a
+    trade comes out of the tax on earnings here, and what the trade doesn't bear
+    is added as far as it falls on pensions and benefits.
     """
+    trade_tax = tax_on_trade_from_withdrawn_allowance(person, period, parameters)
+    earnings_tax = person("uc_income_tax_on_earnings", period) - trade_tax
+    withdrawn = min_(
+        tax_on_counted_income_from_withdrawn_allowance(person, period, parameters),
+        max_(0, person("gift_aid_charge", period) - trade_tax),
+    )
     other_non_savings_tax = max_(
         0,
         person("earned_income_tax", period)
         - earnings_tax_reductions(person, period, parameters)
-        - person("uc_income_tax_on_earnings", period),
+        - max_(0, earnings_tax),
     )
     base = add(
         person, period, ["taxable_pension_income", "taxable_social_security_income"]
@@ -278,4 +305,4 @@ def working_age_unearned_income_tax(person, period, parameters):
         where=base > 0,
     )
     _, _, miscellaneous_tax = _pay_and_miscellaneous_tax(person, period)
-    return other_non_savings_tax * counted_share + miscellaneous_tax
+    return other_non_savings_tax * counted_share + miscellaneous_tax + withdrawn
