@@ -10,10 +10,10 @@ class student_support_is_claimant_or_partner(Variable):
     documentation = (
         "Whether the person is the benefit unit's claimant or partner, rather "
         "than a child living with parents. Two entered roles take priority. "
-        "For an entered marriage the two members marked as parents count, or else "
-        "the two oldest of 16 or over. Otherwise in a couple the two oldest adults "
-        "count unless the parents live with grandparents. In that case only the "
-        "younger generation of parents counts."
+        "In a couple the two oldest adults count unless the parents live with "
+        "grandparents. In that case only the younger generation of parents counts. "
+        "Where that finds no pair but a marriage is entered, the two oldest members "
+        "of 16 or over count."
     )
     definition_period = YEAR
 
@@ -31,11 +31,8 @@ class student_support_is_claimant_or_partner(Variable):
         named = is_supplied_input(person, "is_claimant_or_partner", period, roles) & (
             person.benunit.sum(roles) == 2
         )
-        # Beside a grandparent the two parents are the couple, not the two oldest.
-        marked = person("is_parent", period)
-        spouses = where(person.benunit.sum(marked) == 2, marked, two_oldest)
-        return where(
-            person.benunit("student_support_entered_couple", period),
-            where(named, roles, spouses),
-            inferred,
+        # An entered marriage only fills in a spouse whom the rules above miss.
+        missing = person.benunit("student_support_entered_couple", period) & (
+            person.benunit.sum(inferred) != 2
         )
+        return where(named, roles, where(missing, two_oldest, inferred))
