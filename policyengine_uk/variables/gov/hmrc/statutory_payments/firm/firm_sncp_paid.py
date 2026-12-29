@@ -12,7 +12,7 @@ class firm_sncp_paid(Variable):
         "of the prescribed rate and the earnings-related rate (family.earnings_rate) of firm_sncp_normal_weekly_earnings. It is 0 before the payment started on 6 April 2025. "
         "It is also 0 for a firm whose firm_region is Northern Ireland, where "
         "the payment is not available (family.in_force.sncp_northern_ireland), "
-        "unless firm_sncp_employees_work_in_great_britain is set. "
+        "unless firm_family_pay_employees_work_in_great_britain is set. "
         "The weeks count only weeks for which the payment was due: the "
         "continuous employment and lower earnings limit tests are the "
         "user's, not the model's. The lower-of test is applied to the "
@@ -49,7 +49,7 @@ class firm_sncp_paid(Variable):
         available = (
             (region != region.possible_values.NORTHERN_IRELAND)
             | family.in_force.sncp_northern_ireland
-            | firm("firm_sncp_employees_work_in_great_britain", period)
+            | firm("firm_family_pay_employees_work_in_great_britain", period)
         )
         applies = family.in_force.sncp & available
         weeks = firm("firm_sncp_weeks", period)

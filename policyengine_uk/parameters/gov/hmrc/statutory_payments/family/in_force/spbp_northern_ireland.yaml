@@ -1,0 +1,18 @@
+description: Whether statutory parental bereavement pay is available for employees who work in Northern Ireland, where it covers children who die on or after 6 April 2022. When false, a firm in Northern Ireland pays none unless its bereavement weeks are for employees who work in Great Britain.
+values:
+  0000-01-01: false
+  2022-04-06:
+    value: true
+    metadata:
+      reference:
+        - title: The Statutory Parental Bereavement Pay (General) Regulations (Northern Ireland) 2022 (SR 2022/167) reg 2, as made (children who die on or after 6 April 2022)
+          href: https://www.legislation.gov.uk/nisr/2022/167/regulation/2/made
+        - title: The Statutory Parental Bereavement Pay (General) (No. 2) Regulations (Northern Ireland) 2023 (SR 2023/155) reg 2 (re-enacts the 2022 rule)
+          href: https://www.legislation.gov.uk/nisr/2023/155/regulation/2
+metadata:
+  unit: bool
+  period: year
+  label: Statutory parental bereavement pay available in Northern Ireland
+  reference:
+    - title: The Statutory Parental Bereavement Pay (General) (No. 2) Regulations (Northern Ireland) 2023 (SR 2023/155) reg 2
+      href: https://www.legislation.gov.uk/nisr/2023/155/regulation/2

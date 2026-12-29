@@ -43,7 +43,7 @@ STATUTORY_PAY_INPUTS = (
     "firm_spbp_normal_weekly_earnings",
     "firm_sncp_weeks",
     "firm_sncp_normal_weekly_earnings",
-    "firm_sncp_employees_work_in_great_britain",
+    "firm_family_pay_employees_work_in_great_britain",
 )
 
 
@@ -433,6 +433,62 @@ def test_neonatal_weeks_before_it_starts_do_not_raise():
     assert values(simulation, "firm_sncp_paid", 2020) == pytest.approx([0])
 
 
+@pytest.mark.parametrize(
+    "year, great_britain, northern_ireland",
+    [
+        # Before the payment started anywhere.
+        (2019, 0, 0),
+        # (363 x 151.20 + 2 x 151.97) / 365 = 151.204.
+        (2020, 151.204, 0),
+        # (362 x 151.97 + 3 x 156.66) / 365 = 152.009.
+        (2021, 152.009, 0),
+        # (361 x 156.66 + 4 x 172.48) / 365 = 156.833.
+        (2022, 156.833, 156.833),
+    ],
+)
+def test_bereavement_pay_in_northern_ireland(year, great_britain, northern_ireland):
+    """One week at 500 a week. The payment covers children who die on or after
+    6 April 2020 in Great Britain and 6 April 2022 in Northern Ireland (SR
+    2023/155 reg 2). Between the two a Northern Ireland firm pays none unless
+    its weeks are for employees in Great Britain."""
+    pay = {"firm_spbp_weeks": 1, "firm_spbp_normal_weekly_earnings": 500}
+    ni = {**pay, "firm_region": "NORTHERN_IRELAND"}
+    firms = {
+        "great_britain": {**pay, "firm_region": "WALES"},
+        "northern_ireland": ni,
+        "cross_border": {
+            **ni,
+            "firm_family_pay_employees_work_in_great_britain": True,
+        },
+    }
+    simulation = firm_simulation(firms, year=year)
+    assert values(simulation, "firm_spbp_paid", year) == pytest.approx(
+        [great_britain, northern_ireland, great_britain], abs=0.001
+    )
+
+
+def test_bereavement_weeks_without_earnings_in_northern_ireland():
+    """Before 2022-23 the weeks pay nothing, so they need no earnings; from
+    2022-23 they do. A reform can start the payment there earlier."""
+    ni = {"firm_spbp_weeks": 1, "firm_region": "NORTHERN_IRELAND"}
+    simulation = firm_simulation({"a": ni}, year=2021)
+    assert values(simulation, "firm_spbp_paid", 2021) == pytest.approx([0])
+    with pytest.raises(ValueError, match="firm_spbp_weeks"):
+        firm_simulation({"a": ni}, year=2022).calculate("firm_spbp_paid", 2022)
+    reformed = firm_simulation(
+        {"a": {**ni, "firm_spbp_normal_weekly_earnings": 500}},
+        year=2021,
+        reform={
+            "gov.hmrc.statutory_payments.family.in_force.spbp_northern_ireland": {
+                ALWAYS: True
+            }
+        },
+    )
+    assert values(reformed, "firm_spbp_paid", 2021) == pytest.approx(
+        [152.009], abs=0.001
+    )
+
+
 def test_neonatal_pay_in_northern_ireland():
     """12 weeks at 500 a week in 2025-26: 12 x 187.18 = 2,246.16, 92%
     recovered (2,066.47), 179.69 net. A Northern Ireland firm has none of it
@@ -440,7 +496,7 @@ def test_neonatal_pay_in_northern_ireland():
     the payment there; its weeks then need no earnings either."""
     pay = {"firm_sncp_weeks": 12, "firm_sncp_normal_weekly_earnings": 500}
     ni = {**pay, "firm_region": "NORTHERN_IRELAND"}
-    override = "firm_sncp_employees_work_in_great_britain"
+    override = "firm_family_pay_employees_work_in_great_britain"
     firms = {
         "great_britain": {**pay, "firm_region": "SCOTLAND"},
         "northern_ireland": ni,
