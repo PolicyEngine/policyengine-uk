@@ -204,7 +204,8 @@ def secondary_class_1_bands(
     if class_1.directors.full_year_category_a_2022_23.in_effect:
         # An apprentice stays in H at 21. A birthday on 1-5 April falls
         # after the last payday. On the birthday itself category A applies.
-        birthday = where(apprentice, turns_25, turns_21)
+        # The later birthday counts if a reform puts the first limit above 25.
+        birthday = where(apprentice, max_(turns_21, turns_25), turns_21)
         changes = (
             director
             & over_16
@@ -215,7 +216,7 @@ def secondary_class_1_bands(
         if changes.any():
             before = sum(day < birthday for day in dates) / MONTHS_IN_YEAR
             upper = where(
-                apprentice,
+                apprentice & (turns_25 >= turns_21),
                 thresholds.apprentice_upper_secondary_threshold,
                 thresholds.upper_secondary_threshold,
             )
@@ -252,6 +253,8 @@ class _DirectorBands(list):
         )
 
     def solve(self, cost, rate, offset):
+        if not rate:
+            return cost
         # For pay P and earlier fraction f, the base is
         # max(0, min(P - S, max((1-f)P, P - U))). Inverting the cost
         # reverses the extrema for a positive rate. Work in NI earnings.
