@@ -2,6 +2,8 @@ description: Band D council tax amount set by each local authority, before any d
 metadata:
   economy: false
   propagate_metadata_to_children: true
+  # Annualisation would insert flat values for unpublished future years.
+  preserve_calendar_dates: true
   unit: currency-GBP
   period: year
   label: Local authority Band D council tax amount

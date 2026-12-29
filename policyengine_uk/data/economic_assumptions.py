@@ -1062,13 +1062,8 @@ def household_weight_growth_path(uprating: dict | None = None) -> str:
     return paths[0]
 
 
-def uprate_council_tax(
-    current_year: UKSingleYearDataset,
-    previous_year: UKSingleYearDataset,
-    parameters: ParameterNode,
-):
-    # Uprate council tax for a single year dataset.
-    #
+def council_tax_bill_factors(parameters: ParameterNode, year) -> dict[str, float]:
+    """Annual bill growth factors for stored bills and local Band D projections."""
     # Each country's series generally measures growth in council tax receipts, the
     # Band D level times the tax base, the number of Band D equivalent
     # dwellings. Household weights grow too, by their own series, so each bill
@@ -1079,6 +1074,27 @@ def uprate_council_tax(
     # dividing it out gives the published Band D bill growth.
 
     council_tax = parameters.gov.economic_assumptions.yoy_growth.obr.council_tax
+    weight_growth = parameters.get_child(household_weight_growth_path())(year)
+    factor_by_region = {
+        name: 1.0
+        if series is None
+        else (1 + council_tax.get_child(series)(year)) / (1 + weight_growth)
+        for name, series in _COUNCIL_TAX_GROWTH_SERIES.items()
+    }
+    limit = parameters.get_child(SCOTTISH_COUNCIL_TAX_GROWTH_LIMIT)(f"{year}-04-01")
+    if limit.in_effect:
+        cap = limit.maximum_bill_growth
+        factor_by_region["SCOTLAND"] = (
+            1.0 if cap == 0 else min(factor_by_region["SCOTLAND"], 1 + cap)
+        )
+    return factor_by_region
+
+
+def uprate_council_tax(
+    current_year: UKSingleYearDataset,
+    previous_year: UKSingleYearDataset,
+    parameters: ParameterNode,
+):
     region = pd.Series(np.asarray(current_year.household["region"]).astype(str))
     unrecognised = set(region) - set(_COUNCIL_TAX_GROWTH_SERIES)
     if unrecognised:
@@ -1086,25 +1102,9 @@ def uprate_council_tax(
             "Cannot uprate council tax for unrecognised regions: "
             f"{sorted(unrecognised)}"
         )
-    weight_growth = parameters.get_child(household_weight_growth_path())(
-        current_year.time_period
-    )
-    factor_by_region = {
-        name: 1.0
-        if series is None
-        else (1 + council_tax.get_child(series)(current_year.time_period))
-        / (1 + weight_growth)
-        for name, series in _COUNCIL_TAX_GROWTH_SERIES.items()
-    }
-    limit = parameters.get_child(SCOTTISH_COUNCIL_TAX_GROWTH_LIMIT)(
-        f"{current_year.time_period}-04-01"
-    )
-    if limit.in_effect:
-        cap = limit.maximum_bill_growth
-        factor_by_region["SCOTLAND"] = (
-            1.0 if cap == 0 else min(factor_by_region["SCOTLAND"], 1 + cap)
-        )
-    factors = region.map(factor_by_region).to_numpy()
+    factors = region.map(
+        council_tax_bill_factors(parameters, current_year.time_period)
+    ).to_numpy()
 
     current_year.household["council_tax"] = (
         previous_year.household["council_tax"] * factors

@@ -1,4 +1,6 @@
 from policyengine_uk.model_api import *
+from policyengine_uk.data.economic_assumptions import council_tax_bill_factors
+from policyengine_uk.utils.council_tax_projection import band_d_base_years
 
 
 class council_tax_band_d_amount(Variable):
@@ -13,7 +15,10 @@ class council_tax_band_d_amount(Variable):
         "well as the billing authority's own charge; for Scotland it excludes "
         "the separately billed water and waste water charges. Fiscal 2025 and "
         "2026 are loaded for all three nations, so earlier years are held flat "
-        "backwards from 2025.\n\n"
+        "backwards from 2025. After each authority's last published year, "
+        "the model compounds national council tax receipts growth divided by "
+        "household weight growth and rounds the result to the nearest penny. "
+        "A Scottish freeze or cap applies to each annual increase.\n\n"
         "Authority context: the amount is looked up from the household's "
         "local_authority input, which the dataset must supply. Without it the "
         "household takes the enum default (Maidstone), so a dataset that does "
@@ -45,4 +50,16 @@ class council_tax_band_d_amount(Variable):
         children = amounts._children
         names, index = np.unique(la, return_inverse=True)
         found = np.array([children.get(name, 0) for name in names], dtype=float)
-        return found[index.reshape(-1)]
+        bills = found[index.reshape(-1)]
+        base = band_d_base_years(household, period, parameters)
+        year = period.start.year
+        if np.any(base < year):
+            regions, positions = np.unique(
+                household("region", period).decode_to_str(), return_inverse=True
+            )
+            for target in range(int(base.min()) + 1, year + 1):
+                factors = council_tax_bill_factors(parameters, target)
+                growth = np.array([factors[region] for region in regions])
+                bills *= where(base < target, growth[positions.reshape(-1)], 1)
+            bills = where(base < year, np.floor(bills * 100 + 0.5) / 100, bills)
+        return bills
