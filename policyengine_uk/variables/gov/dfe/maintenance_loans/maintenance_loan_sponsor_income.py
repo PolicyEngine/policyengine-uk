@@ -37,7 +37,7 @@ class maintenance_loan_sponsor_income(Variable):
         "enter LIVING_WITH_PARENTS for a dependent student at home to confirm a zero. Enter "
         "the parents' residual income after £1,130 for each other dependent child (Education (Student Support) "
         "Regulations 2011 Sch 4 paras 3 and 5). An entry for one student sets it to nothing for every other student "
-        "in the simulation without one."
+        "in the simulation without one, unless the model finds that student's parents."
     )
     definition_period = YEAR
     unit = GBP

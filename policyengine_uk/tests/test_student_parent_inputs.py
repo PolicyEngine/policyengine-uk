@@ -60,3 +60,44 @@ def test_zero_without_residence_evidence_keeps_the_ambiguous_family_income():
     # The middle generation could be a parent. Keep the fallback away rate
     # of £10,227 less 2,923 complete £6.84 steps on £20,000.
     assert sim.calculate("maintenance_loan", 2024)[-1] == pytest.approx(7304, abs=0.01)
+
+
+def test_one_students_entry_keeps_the_parents_income_of_another():
+    """The parents' income is £50,000 - £1,130 for the other student = £48,870.
+    The younger student enters that, the older one doesn't. Both have £8,610 less
+    3,454 complete £6.91 steps on £23,870."""
+    sim = family(
+        dict(
+            father=person(55, 30000),
+            mother=person(47, 20000),
+            brother=person(37, 20000),
+            younger=person(
+                19,
+                in_HE=True,
+                maintenance_loan_sponsor_income=48870,
+                **{ARRANGEMENT: HOME},
+            ),
+            older=person(20, in_HE=True, **{ARRANGEMENT: HOME}),
+        ),
+        tenure="RENT_FROM_COUNCIL",
+    )
+    assert sim.calculate("maintenance_loan", 2024)[[3, 4]] == pytest.approx(
+        [5156, 5156], abs=0.01
+    )
+
+
+def test_an_entry_in_another_home_keeps_the_parents_income():
+    people, units, homes = {}, {}, {}
+    for i in range(2):
+        members = [f"{role}{i}" for role in ("father", "mother", "student")]
+        student = person(19, in_HE=True, **{ARRANGEMENT: HOME})
+        people.update(zip(members, [person(55, 30000), person(47, 20000), student]))
+        units[str(i)] = {"members": members}
+        homes[str(i)] = {"members": members, "region": {2024: "NORTH_WEST"}}
+    people["student0"]["maintenance_loan_sponsor_income"] = {2024: 0}
+    sim = Simulation(situation=dict(people=people, benunits=units, households=homes))
+    # The first student's entry is nothing. The second has £8,610 less 3,617
+    # complete £6.91 steps on £25,000.
+    assert sim.calculate("maintenance_loan", 2024)[[2, 5]] == pytest.approx(
+        [8610, 4993], abs=0.01
+    )

@@ -156,16 +156,16 @@ class maintenance_loan_household_income(Variable):
             in_parents_family, others_counted, parents.amount(counted)
         ) - whole_pence(siblings * allowance)
         sponsor_income = whole_pence(person("maintenance_loan_sponsor_income", period))
-        if replaces_definition(person, maintenance_loan_sponsor_income, period):
-            parents_income = sponsor_income
         if stored_as_input(person, "maintenance_loan_sponsor_income", period):
+            # An entry for one student says nothing about another's parents.
+            entered = split_amount_rows(
+                person, "maintenance_loan_sponsor_income", period, sponsor_income
+            )
+            parents_income = where(entered, sponsor_income, parents_income)
             sponsor = sponsor | (sponsor_income > 0)
             # A form can send zero for a blank field. Where ages are ambiguous,
             # require both this student's entry and explicit residence at home.
             if stored_as_input(person, "maintenance_loan_living_arrangement", period):
-                entered = split_amount_rows(
-                    person, "maintenance_loan_sponsor_income", period, sponsor_income
-                )
                 sponsor |= (
                     entered
                     & (sponsor_income == 0)
@@ -174,6 +174,8 @@ class maintenance_loan_household_income(Variable):
                         == MaintenanceLoanLivingArrangement.LIVING_WITH_PARENTS
                     )
                 )
+        elif replaces_definition(person, maintenance_loan_sponsor_income, period):
+            parents_income = sponsor_income
         # Para 1(1)(i): no partner without marriage under 25.
         has_partner = ~has_unmarried_partner(person, period, p.independent_student_age)
         partner_income = has_partner * others_counted - whole_pence(
