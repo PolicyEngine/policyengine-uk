@@ -33,7 +33,8 @@ class oxford_council_tax_reduction_individual_non_dep_deduction(Variable):
             use_either_partners_work=True,
         )
         # Oxford paragraph 47 includes every discount disregard, even
-        # students excluded by the narrower national rule.
+        # students excluded by the narrower national rule. The schemes from
+        # 2024-25 say so; the model carries the rule back to earlier years.
         return where(
             person("is_disregarded_for_council_tax_discount", period),
             0,

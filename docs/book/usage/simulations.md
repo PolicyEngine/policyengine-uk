@@ -1378,7 +1378,8 @@ and a foreign language assistant entered through
 [The national pension-age rule](https://www.legislation.gov.uk/uksi/2012/2885/schedule/1/paragraph/8)
 excludes some students, including in Oxford. Where this narrower rule applies,
 set `has_other_council_tax_discount_disregard` too for a disregarded
-apprentice, student nurse or youth trainee.
+student nurse or youth trainee. For an apprentice, `is_apprentice` beside
+`STUDENTS_ETC` is enough.
 
 For a student, or someone treated like one, also set
 `is_relevant_person_for_council_tax_exemption`. A home where every adult is a

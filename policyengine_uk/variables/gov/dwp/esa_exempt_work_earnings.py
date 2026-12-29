@@ -1,6 +1,7 @@
 import numpy as np
 
 from policyengine_uk.model_api import *
+from policyengine_uk.utils.carried_interest import assessed_without_carried_interest
 from policyengine_uk.utils.employee_ni import (
     by_employee_schedule,
     director_paydays,
@@ -86,6 +87,11 @@ class esa_exempt_work_earnings(Variable):
     )
 
     def formula(person, period, parameters):
+        without = assessed_without_carried_interest(
+            person, period, "esa_exempt_work_earnings"
+        )
+        if without is not None:
+            return without
         p = parameters(period)
         income_tax = p.gov.hmrc.income_tax
         rates = income_tax.rates
