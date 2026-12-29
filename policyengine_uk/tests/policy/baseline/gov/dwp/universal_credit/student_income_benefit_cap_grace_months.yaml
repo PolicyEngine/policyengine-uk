@@ -364,3 +364,180 @@
         region: SCOTLAND
   output:
     council_tax_reduction_relevant_universal_credit_payments: 16890.24
+
+- name: A pension instead of the grant, with 3 grace months
+  # 9 x £1,329.95 + 3 x £1,823.64, as for the same income from a grant.
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    people:
+      parent:
+        age: 35
+        private_pension_income: 18680
+        council_tax_benefit_reported: 100
+      a: {age: 5}
+      b: {age: 5}
+      c: {age: 5}
+      d: {age: 5}
+      e: {age: 5}
+      f: {age: 5}
+    benunits:
+      family:
+        members: [parent, a, b, c, d, e, f]
+        would_claim_uc: true
+        claims_all_entitled_benefits: true
+        uc_housing_costs_element: 36000
+        uc_deduction_rate: 0
+        uc_benefit_cap_grace_period_months: 3
+    households:
+      home:
+        members: [parent, a, b, c, d, e, f]
+        country: SCOTLAND
+        region: SCOTLAND
+        savings: 0
+        council_tax: 1800
+  output:
+    council_tax_reduction_relevant_universal_credit_payments: 17440.47
+
+- name: A pension and no grace months
+  # 12 x £1,329.95.
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    people:
+      parent:
+        age: 35
+        private_pension_income: 18680
+        council_tax_benefit_reported: 100
+      a: {age: 5}
+      b: {age: 5}
+      c: {age: 5}
+      d: {age: 5}
+      e: {age: 5}
+      f: {age: 5}
+    benunits:
+      family:
+        members: [parent, a, b, c, d, e, f]
+        would_claim_uc: true
+        claims_all_entitled_benefits: true
+        uc_housing_costs_element: 36000
+        uc_deduction_rate: 0
+        uc_benefit_cap_grace_period_months: 0
+    households:
+      home:
+        members: [parent, a, b, c, d, e, f]
+        country: SCOTLAND
+        region: SCOTLAND
+        savings: 0
+        council_tax: 1800
+  output:
+    council_tax_reduction_relevant_universal_credit_payments: 15959.40
+
+- name: A pension with 13 weeks of Guardian's Allowance
+  # A quarter of the year without the cap, as with 3 grace months.
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    people:
+      parent:
+        age: 35
+        private_pension_income: 18680
+        is_entitled_to_guardians_allowance: true
+        guardians_allowance_full_rate_child_weeks: 13
+        council_tax_benefit_reported: 100
+      a: {age: 5}
+      b: {age: 5}
+      c: {age: 5}
+      d: {age: 5}
+      e: {age: 5}
+      f: {age: 5}
+    benunits:
+      family:
+        members: [parent, a, b, c, d, e, f]
+        would_claim_uc: true
+        claims_all_entitled_benefits: true
+        uc_housing_costs_element: 36000
+        uc_deduction_rate: 0
+        uc_benefit_cap_grace_period_months: 0
+    households:
+      home:
+        members: [parent, a, b, c, d, e, f]
+        country: SCOTLAND
+        region: SCOTLAND
+        savings: 0
+        council_tax: 1800
+  output:
+    council_tax_reduction_relevant_universal_credit_payments: 17440.47
+
+- name: A grant with 13 weeks of Guardian's Allowance
+  # As with a pension.
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    people:
+      parent:
+        age: 35
+        student_grant_counted_for_benefits: 20000
+        uc_student_income_assessment_periods: 12
+        is_entitled_to_guardians_allowance: true
+        guardians_allowance_full_rate_child_weeks: 13
+        council_tax_benefit_reported: 100
+      a: {age: 5}
+      b: {age: 5}
+      c: {age: 5}
+      d: {age: 5}
+      e: {age: 5}
+      f: {age: 5}
+    benunits:
+      family:
+        members: [parent, a, b, c, d, e, f]
+        would_claim_uc: true
+        claims_all_entitled_benefits: true
+        uc_housing_costs_element: 36000
+        uc_deduction_rate: 0
+        uc_benefit_cap_grace_period_months: 0
+    households:
+      home:
+        members: [parent, a, b, c, d, e, f]
+        country: SCOTLAND
+        region: SCOTLAND
+        savings: 0
+        council_tax: 1800
+  output:
+    council_tax_reduction_relevant_universal_credit_payments: 17440.47
+
+- name: A pension with 3 grace months inside 26 weeks of Guardian's Allowance
+  # 6 x £1,329.95 + 6 x £1,823.64.
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    people:
+      parent:
+        age: 35
+        private_pension_income: 18680
+        is_entitled_to_guardians_allowance: true
+        guardians_allowance_full_rate_child_weeks: 26
+        council_tax_benefit_reported: 100
+      a: {age: 5}
+      b: {age: 5}
+      c: {age: 5}
+      d: {age: 5}
+      e: {age: 5}
+      f: {age: 5}
+    benunits:
+      family:
+        members: [parent, a, b, c, d, e, f]
+        would_claim_uc: true
+        claims_all_entitled_benefits: true
+        uc_housing_costs_element: 36000
+        uc_deduction_rate: 0
+        uc_benefit_cap_grace_period_months: 3
+    households:
+      home:
+        members: [parent, a, b, c, d, e, f]
+        country: SCOTLAND
+        region: SCOTLAND
+        savings: 0
+        council_tax: 1800
+  output:
+    council_tax_reduction_relevant_universal_credit_payments: 18921.54

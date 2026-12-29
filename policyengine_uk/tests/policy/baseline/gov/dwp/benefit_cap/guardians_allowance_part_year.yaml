@@ -1,0 +1,128 @@
+# UC reg 83 and HB reg 75F. Outside London the annual limit is £22,020.
+# Two children bring (27.05 + 17.90) * 52 = 2,337.40 in Child Benefit.
+# UC: 31,613.79 - (31,613.79 - 19,682.60) * 48/52.
+# HB: 31,200 - (31,200 - 19,682.60) * 51/52.
+# NI UC: (24,000 + 3,268.20 - 22,020) * 11/12 = 4,810.85.
+# NI HB: 48 * (600 - 423.46) = 8,473.92 (reg 73CA weekly rounding).
+
+- name: UC with four weeks
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    people:
+      parent:
+        age: 35
+        is_entitled_to_guardians_allowance: true
+        guardians_allowance_full_rate_child_weeks: 4
+      first:
+        age: 8
+      second:
+        age: 6
+    benunits:
+      family:
+        members: [parent, first, second]
+        universal_credit_pre_benefit_cap: 31613.79
+        housing_benefit_pre_benefit_cap: 0
+        benefit_cap_welfare_benefits: 33951.19
+        claims_universal_credit: true
+        uc_deductions: 0
+    households:
+      home:
+        members: [parent, first, second]
+        region: NORTH_EAST
+  output:
+    universal_credit: 20600.38
+    guardians_allowance: [91.8, 0, 0]
+    northern_ireland_benefit_cap_payment: 0
+
+- name: HB with one week
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    people:
+      parent:
+        age: 35
+        is_entitled_to_guardians_allowance: true
+        guardians_allowance_full_rate_child_weeks: 1
+      first:
+        age: 8
+      second:
+        age: 6
+    benunits:
+      family:
+        members: [parent, first, second]
+        universal_credit_pre_benefit_cap: 0
+        housing_benefit_pre_benefit_cap: 31200
+        benefit_cap_welfare_benefits: 33537.4
+        would_claim_housing_benefit: true
+    households:
+      home:
+        members: [parent, first, second]
+        region: NORTH_EAST
+  output:
+    housing_benefit: 19904.09
+    guardians_allowance: [22.95, 0, 0]
+    northern_ireland_benefit_cap_payment: 0
+
+- name: Entered UC in Northern Ireland
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    people:
+      parent:
+        age: 35
+        is_entitled_to_guardians_allowance: true
+        guardians_allowance_full_rate_child_weeks: 4
+      partner:
+        age: 36
+      first:
+        age: 8
+      second:
+        age: 6
+      third:
+        age: 4
+    benunits:
+      family:
+        members: [parent, partner, first, second, third]
+        universal_credit_pre_benefit_cap: 24000
+        housing_benefit_pre_benefit_cap: 0
+        benefit_cap_welfare_benefits: 27268.2
+        claims_universal_credit: true
+        uc_deductions: 0
+        universal_credit: 19189.15
+    households:
+      home:
+        members: [parent, partner, first, second, third]
+        region: NORTHERN_IRELAND
+  output:
+    universal_credit: 19189.15
+    guardians_allowance: [91.8, 0, 0, 0, 0]
+    northern_ireland_benefit_cap_payment: 4810.85
+
+- name: Entered HB in Northern Ireland
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    people:
+      parent:
+        age: 35
+        is_entitled_to_guardians_allowance: true
+        guardians_allowance_full_rate_child_weeks: 4
+      first:
+        age: 8
+    benunits:
+      family:
+        members: [parent, first]
+        universal_credit_pre_benefit_cap: 0
+        housing_benefit_pre_benefit_cap: 31200
+        benefit_cap_welfare_benefits: 31200
+        would_claim_housing_benefit: true
+        housing_benefit: 22726.08
+    households:
+      home:
+        members: [parent, first]
+        region: NORTHERN_IRELAND
+  output:
+    housing_benefit: 22726.08
+    guardians_allowance: [91.8, 0]
+    northern_ireland_benefit_cap_payment: 8473.92
