@@ -4,6 +4,10 @@ import numpy as np
 from policyengine_core.model_api import MONTHS_IN_YEAR, max_, min_, where
 
 from policyengine_uk.utils.single_precision import whole_pence
+from policyengine_uk.utils.supplied_inputs import replaces_definition
+from policyengine_uk.variables.gov.hmrc.national_insurance.class_1.ni_class_1_income import (
+    ni_class_1_income,
+)
 
 # Reg. 29(5): income charged neither by ITEPA 2003 (pay, pensions and benefits)
 # nor as trading profits (ITTOIA 2005 Part 2), and jobseeker's allowance. The
@@ -102,13 +106,21 @@ def interest_income_without_an_answer(person, period, parameters, pence):
     )
 
 
-def payroll_repayment(rate, earnings, threshold):
+def payroll_repayment(rate, person, period, threshold):
     """A year of monthly deductions from equal pay, each cut to a whole pound.
 
     SI 2009/470 reg. 44: the rate applies to the month's earnings over a
     twelfth of the threshold, and "the pence are to be ignored".
     """
-    excess = max_(0, whole_pence(earnings) - whole_pence(threshold)) / 100
+    # The stored Class 1 sum can lose a penny at a whole-pound deduction.
+    # Keep a supplied or reformed total in place of the usual components.
+    if replaces_definition(person, ni_class_1_income, period):
+        earnings = whole_pence(person("ni_class_1_income", period))
+    else:
+        earnings = sum(
+            whole_pence(person(name, period)) for name in ni_class_1_income.adds
+        )
+    excess = max_(0, earnings - whole_pence(threshold)) / 100
     # The rate is stored in 32 bits, and a deduction of exactly £30 must not come
     # out a hair under it. A penny more pay a year moves a month's deduction by at
     # least 50 times the tolerance.

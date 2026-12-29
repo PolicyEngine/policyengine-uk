@@ -127,6 +127,7 @@ def separate_amounts(names, person, period):
                 for part in (name, *variable.adds)
             )
             and not variable.subtracts
+            and variable.defined_for is None
             and not variable.is_neutralized
             and variable.get_formula(period) is None
         )
