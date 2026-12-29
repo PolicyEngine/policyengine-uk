@@ -3,6 +3,7 @@ from policyengine_uk.utils.capital_valuation import exact_amount
 from policyengine_uk.utils.class_2 import class_2_liable
 from policyengine_uk.utils.employee_ni import (
     employee_additional_rate,
+    full_year_director_schedule,
     monthly_primary_threshold,
 )
 from policyengine_uk.utils.income_tax import calc_main_income_tax
@@ -147,14 +148,21 @@ def precise_class_1(person, period, parameters):
         )
         for month in months
     ) / len(months)
-    directors = parameters(period).gov.hmrc.national_insurance.class_1.directors
-    if directors.full_year_category_a_2022_23.in_effect:
-        return where(
-            person("is_full_year_category_a_director", period),
-            exact_amount(person("ni_class_1_employee", period)),
-            worked_out,
-        )
-    return worked_out
+    # Directors in the years with rates of their own, and members of a
+    # contracted-out scheme in 2015-16, don't pay the ordinary contribution
+    # worked out above. Take the one the model works out for them.
+    class_1 = parameters(period).gov.hmrc.national_insurance.class_1
+    if full_year_director_schedule(class_1) is not None:
+        other_rates = person("is_full_year_category_a_director", period)
+    elif class_1.contracted_out.employee_rate:
+        other_rates = person("is_in_contracted_out_pension_scheme", period)
+    else:
+        return worked_out
+    return where(
+        other_rates,
+        exact_amount(person("ni_class_1_employee", period)),
+        worked_out,
+    )
 
 
 def earnings_components(person, period, parameters, *, weekly=False):
