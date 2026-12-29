@@ -26,7 +26,8 @@ class is_liable_for_child_benefit_charge(Variable):
         "such a couple, someone at least 20 years younger than both is taken "
         "for their child and is not charged. In an entered couple with one "
         "flagged parent and an apparent grandparent, the parent's sole adult "
-        "peer also counts. Anyone aged 16 or over who reports a positive award "
+        "peer also counts, unless they are a dependent child or a child or "
+        "qualifying young person for Child Benefit. Anyone aged 16 or over who reports a positive award "
         "counts. This family's explicit is_claimant_or_partner roles for the "
         "charge year take precedence over both entries. "
         "Between equal incomes the person entitled to Child Benefit is charged, "
@@ -83,6 +84,11 @@ class is_liable_for_child_benefit_charge(Variable):
                     ~can_be_charged
                     & (age >= adult_age)
                     & (np.abs(age - parent_age) < presumed_child.minimum_age_gap)
+                    & ~person("is_hbai_dependent_child", period)
+                    & ~person(
+                        "is_child_or_qualifying_young_person_for_child_benefit",
+                        period,
+                    )
                 )
                 can_be_charged = can_be_charged | (
                     ~marked
