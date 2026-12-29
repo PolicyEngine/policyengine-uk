@@ -44,8 +44,7 @@ def in_northern_ireland(person, period):
 
 def war_widows_pension_in(person, period, overlapping, benefits):
     """The part of ``overlapping`` that is war widow's pension, and the share of
-    the year's 52 weeks it was paid for. The pension is the one benefit whose
-    weeks can be entered (war_widows_pension_weeks)."""
+    the year's 52 weeks it was paid for (war_widows_pension_weeks)."""
     pension = person.empty_array()
     if "war_widows_pension" in benefits:
         pension = max_(person("war_widows_pension", period), 0)
