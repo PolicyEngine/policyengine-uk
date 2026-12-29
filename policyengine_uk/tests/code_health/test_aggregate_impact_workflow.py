@@ -136,15 +136,21 @@ def test_nothing_private_is_copied_into_the_report():
 
 def test_each_part_runs_both_sides_itself():
     workflow = yaml.safe_load(WORKFLOW.read_text())
-    assert set(workflow["jobs"]) == {"measure", "report"}
+    assert set(workflow["jobs"]) == {"commits", "measure", "report"}
+    commits = workflow["jobs"]["commits"]
+    assert commits["if"] == RUN_CONDITION and "needs" not in commits
+    assert commits["steps"] == [step_named("Choose the commits")]
+    assert commits["outputs"] == {
+        key: f"${{{{ steps.commits.outputs.{key} }}}}"
+        for key in ("base", "head", "base_name", "head_name")
+    }
     measure, report = (workflow["jobs"][name] for name in ("measure", "report"))
     assert measure["name"] == "Measure ${{ matrix.part }}"
     assert measure["strategy"] == {"fail-fast": False, "matrix": {"part": list(PARTS)}}
-    assert "needs" not in measure
+    assert measure["needs"] == "commits"
     assert measure["if"] == RUN_CONDITION
     assert measure["runs-on"] == "ubuntu-24.04-arm"
     for name in (
-        "Choose the commits",
         "Check out the head",
         "Choose the base",
         "Check out the base",
@@ -200,7 +206,7 @@ def test_a_draft_has_no_report_until_it_is_ready():
         "reopened",
         "ready_for_review",
     }
-    for job in ("measure", "report"):
+    for job in ("commits", "measure", "report"):
         assert runs(job, "pull_request")
         assert not runs(job, "pull_request", draft=True)
         assert not runs(job, "pull_request", fork=True)
@@ -394,10 +400,10 @@ def test_the_events_base_sha_is_not_the_comparison_base():
     ]
     assert order == sorted(order)
     head = step_named("Check out the head")["with"]
-    assert head["ref"] == "${{ steps.commits.outputs.head }}"
+    assert head["ref"] == "${{ needs.commits.outputs.head }}"
     choose = step_named("Choose the base")
     assert choose["id"] == "base"
-    assert choose["env"]["BASE"] == "${{ steps.commits.outputs.base }}"
+    assert choose["env"]["BASE"] == "${{ needs.commits.outputs.base }}"
     assert step_named("Check out the base")["with"]["ref"] == (
         "${{ steps.base.outputs.sha }}"
     )
@@ -426,13 +432,13 @@ def test_a_pull_request_head_is_its_merge_commit(tmp_path):
     [
         (
             {},
-            {"base": "main", "head": SHA, "base_name": "main", "head_name": "dev"},
+            {"base": "sha-main", "head": SHA, "base_name": "main", "head_name": "dev"},
         ),
         (
             {"INPUT_BASE": "2.139.0", "INPUT_HEAD": "fix"},
             {
-                "base": "2.139.0",
-                "head": "fix",
+                "base": "sha-2.139.0",
+                "head": "sha-fix",
                 "base_name": "2.139.0",
                 "head_name": "fix",
             },
@@ -440,6 +446,18 @@ def test_a_pull_request_head_is_its_merge_commit(tmp_path):
     ],
 )
 def test_a_dispatch_compares_the_commits_it_names(tmp_path, inputs, expected):
+    """The names become commits once, before either part starts."""
+    gh = tmp_path / "bin" / "gh"
+    gh.parent.mkdir()
+    gh.write_text(
+        '#!/bin/bash\n[ "$*" = "api repos/us/uk/commits/${2##*/} --jq .sha" ] || exit 1\n'
+        '[ "${2##*/}" != gone ] || exit 1\necho "sha-${2##*/}"\n'
+    )
+    gh.chmod(0o755)
+    github = {
+        "PATH": f"{gh.parent}{os.pathsep}{os.environ['PATH']}",
+        "GITHUB_REPOSITORY": "us/uk",
+    }
     process, outputs = run_step(
         "Choose the commits",
         tmp_path,
@@ -447,9 +465,20 @@ def test_a_dispatch_compares_the_commits_it_names(tmp_path, inputs, expected):
         GITHUB_SHA=SHA,
         GITHUB_REF_NAME="dev",
         **inputs,
+        **github,
     )
     assert process.returncode == 0, process.stdout + process.stderr
     assert outputs == expected
+    process, outputs = run_step(
+        "Choose the commits",
+        tmp_path,
+        EVENT="workflow_dispatch",
+        GITHUB_SHA=SHA,
+        GITHUB_REF_NAME="dev",
+        INPUT_BASE="gone",
+        **github,
+    )
+    assert process.returncode != 0 and outputs == {}
     # The base passes through, with no head to read it from.
     process, outputs = run_step(
         "Choose the base", tmp_path, EVENT="workflow_dispatch", BASE=expected["base"]

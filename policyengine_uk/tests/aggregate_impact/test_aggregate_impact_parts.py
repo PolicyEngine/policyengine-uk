@@ -1,6 +1,7 @@
 """Split measurements must give the same public report as a whole run."""
 
 import json
+import math
 
 import numpy as np
 import pytest
@@ -331,7 +332,15 @@ def test_parts_must_identify_the_same_run(parts, tmp_path, field):
 
 @pytest.mark.parametrize(
     "problem",
-    ["missing metric", "missing year", "amount", "zero", "suppression", "excludes"],
+    [
+        "missing metric",
+        "missing year",
+        "amount",
+        "zero",
+        "nan",
+        "suppression",
+        "excludes",
+    ],
 )
 def test_yearly_figures_and_suppression_must_agree(parts, tmp_path, problem):
     rows = parts["reforms"]["metrics"]
@@ -346,11 +355,21 @@ def test_yearly_figures_and_suppression_must_agree(parts, tmp_path, problem):
         next(row for row in rows if row["id"] == "balance.spending")["values"][
             "2026"
         ] = 1e-15
+    elif problem == "nan":
+        tax["values"]["2026"] = float("nan")
     elif problem == "suppression":
         tax["suppressed"] = []
     else:
         tax["excludes"] = {"2025": {"other": 1}}
     assert "Parts" in _failed_join(tmp_path, parts)
+
+
+def test_a_figure_that_is_nan_on_both_machines_joins(parts):
+    """A NaN on main must not fail the pull request that repairs it."""
+    for part in parts.values():
+        part["metrics"][0]["values"]["2026"] = float("nan")
+    result = join(*parts.values(), label="head")
+    assert math.isnan(result["metrics"][0]["values"]["2026"])
 
 
 def test_rounding_between_machines_is_allowed(parts):

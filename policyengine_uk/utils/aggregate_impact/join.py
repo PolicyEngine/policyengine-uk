@@ -47,6 +47,14 @@ def _same_inputs(model, reforms):
         raise ValueError("Parts have different fiscal partitions")
 
 
+def _agree(a, b):
+    # Main can hold a NaN that the pull request repairs. finite:metrics judges
+    # it. The parts agree as long as both measured one.
+    if math.isnan(a) or math.isnan(b):
+        return math.isnan(a) and math.isnan(b)
+    return math.isclose(a, b, rel_tol=1e-9)
+
+
 def _metrics(model, reforms):
     """Keep the model's yearly figures after checking both sets agree."""
     yearly = []
@@ -68,11 +76,7 @@ def _metrics(model, reforms):
         for year, value in a.items():
             if value is None and b[year] is None and year in left.get("suppressed", ()):
                 continue
-            if (
-                value is None
-                or b[year] is None
-                or not math.isclose(value, b[year], rel_tol=1e-9)
-            ):
+            if value is None or b[year] is None or not _agree(value, b[year]):
                 raise ValueError(f"Parts disagree on {name} in {year}")
     return model + costings
 

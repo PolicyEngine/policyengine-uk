@@ -52,14 +52,9 @@ env:
   PYTHONUNBUFFERED: "1"
 
 jobs:
-  measure:
-    name: Measure ${{ matrix.part }}
-    strategy:
-      fail-fast: false
-      matrix:
-        part: [model, reforms]
-    outputs:
-      head_sha: ${{ steps.head.outputs.commit }}
+  # Both parts must measure the same two commits, so name them once.
+  commits:
+    name: Choose the commits
     # Fork pull requests cannot read the private certified dataset. Drafts
     # change too often for a report that takes hours. Start one by hand:
     # gh workflow run aggregate-impact.yaml --ref <branch> -f base=<commit>
@@ -68,12 +63,17 @@ jobs:
       (!github.event.pull_request.draft &&
       github.event.pull_request.head.repo.full_name == github.repository)
     runs-on: ubuntu-24.04-arm
-    # Leave room to rerun a killed side on its own.
-    timeout-minutes: 345
+    timeout-minutes: 5
+    outputs:
+      base: ${{ steps.commits.outputs.base }}
+      head: ${{ steps.commits.outputs.head }}
+      base_name: ${{ steps.commits.outputs.base_name }}
+      head_name: ${{ steps.commits.outputs.head_name }}
     steps:
       - name: Choose the commits
         id: commits
         env:
+          GH_TOKEN: ${{ github.token }}
           EVENT: ${{ github.event_name }}
           PR_BASE_REF: ${{ github.event.pull_request.base.ref }}
           PR_NUMBER: ${{ github.event.pull_request.number }}
@@ -86,8 +86,13 @@ jobs:
             base=""; head="$GITHUB_SHA"
             base_name="$PR_BASE_REF"; head_name="#$PR_NUMBER merged into $PR_BASE_REF"
           else
-            base="${INPUT_BASE:-main}"; head="${INPUT_HEAD:-$GITHUB_SHA}"
-            base_name="$base"; head_name="${INPUT_HEAD:-$GITHUB_REF_NAME}"
+            base_name="${INPUT_BASE:-main}"; head_name="${INPUT_HEAD:-$GITHUB_REF_NAME}"
+            # A branch can move while the parts start, or before one is rerun.
+            base=$(gh api "repos/$GITHUB_REPOSITORY/commits/$base_name" --jq .sha)
+            head="$GITHUB_SHA"
+            if [ -n "$INPUT_HEAD" ]; then
+              head=$(gh api "repos/$GITHUB_REPOSITORY/commits/$INPUT_HEAD" --jq .sha)
+            fi
           fi
           {
             echo "base=$base"
@@ -96,11 +101,28 @@ jobs:
             echo "head_name=$head_name"
           } >> "$GITHUB_OUTPUT"
 
+  measure:
+    name: Measure ${{ matrix.part }}
+    strategy:
+      fail-fast: false
+      matrix:
+        part: [model, reforms]
+    outputs:
+      head_sha: ${{ steps.head.outputs.commit }}
+    needs: commits
+    if: >-
+      github.event_name != 'pull_request' ||
+      (!github.event.pull_request.draft &&
+      github.event.pull_request.head.repo.full_name == github.repository)
+    runs-on: ubuntu-24.04-arm
+    # Leave room to rerun a killed side on its own.
+    timeout-minutes: 345
+    steps:
       - name: Check out the head
         id: head
         uses: actions/checkout@v6
         with:
-          ref: ${{ steps.commits.outputs.head }}
+          ref: ${{ needs.commits.outputs.head }}
           path: head
           # A pull request's merge commit and its parents, so that the next
           # step can read the base from it.
@@ -110,7 +132,7 @@ jobs:
         id: base
         env:
           EVENT: ${{ github.event_name }}
-          BASE: ${{ steps.commits.outputs.base }}
+          BASE: ${{ needs.commits.outputs.base }}
         run: |
           # A pull request's base is its merge commit's first parent: the tip
           # of the branch it merges into, as GitHub made the merge commit for
@@ -227,8 +249,8 @@ jobs:
           HUGGING_FACE_TOKEN: ${{ secrets.HUGGING_FACE_TOKEN }}
           PART: ${{ matrix.part }}
           ACTOR: ${{ github.actor }}
-          BASE_NAME: ${{ steps.commits.outputs.base_name }}
-          HEAD_NAME: ${{ steps.commits.outputs.head_name }}
+          BASE_NAME: ${{ needs.commits.outputs.base_name }}
+          HEAD_NAME: ${{ needs.commits.outputs.head_name }}
         run: |
           mkdir -p measured/base measured/head
           # The model runner also uses this copy for deciles.
@@ -396,7 +418,8 @@ jobs:
           path: transfer
           if-no-files-found: error
           overwrite: true
-          retention-days: 1
+          # Long enough to rerun a failed part some days later.
+          retention-days: 7
 
   report:
     name: Aggregate impact
