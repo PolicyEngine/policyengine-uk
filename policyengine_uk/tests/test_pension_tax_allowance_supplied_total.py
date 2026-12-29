@@ -1,4 +1,4 @@
-"""A supplied total displaces the pensioner increase, as for CPS transfers."""
+"""A supplied total of allowances sets how much of the pensioner increase counts."""
 
 import pytest
 
@@ -9,8 +9,10 @@ from policyengine_uk.tests.test_pensioner_personal_allowance import PENSIONER
 pytestmark = pytest.mark.usefixtures("cloned_uk_tax_benefit_system")
 
 
-def simulation(year, first, second, *, transfer=True, raised=True):
-    pensioner = dict(age=70, private_pension_income=13_036.40, state_pension=0)
+def simulation(
+    year, first, second, *, transfer=True, raised=True, amount=20_000, pension=13_036.40
+):
+    pensioner = dict(age=70, private_pension_income=pension, state_pension=0)
     # Hold pay at £12,500 even after the modelled 2029 salary sacrifice response.
     spouse = dict(
         age=55, employment_income=12_500, salary_sacrifice_broad_base_haircut=0
@@ -19,7 +21,7 @@ def simulation(year, first, second, *, transfer=True, raised=True):
         pensioner["allowances"] = first
     if second is not None:
         spouse["allowances"] = second
-    reform = {PENSIONER: {str(year): 20_000}} if raised else {}
+    reform = {PENSIONER: {str(year): amount}} if raised else {}
     if transfer:
         reform.update({f"{CPS}.{k}": {str(year): v} for k, v in EXPANDED.items()})
     return Simulation(
@@ -59,4 +61,28 @@ def test_without_transfer(first, second, reduction, tax):
     assert sim.calculate("income_tax", 2027)[0] == pytest.approx(tax, abs=0.01)
     assert sim.calculate("pension_tax_allowance", 2027)[0] == pytest.approx(
         reduction, abs=0.01
+    )
+
+
+@pytest.mark.parametrize(
+    "amount, tax",
+    # The same person without a supplied total pays this, too: see
+    # test_pension_tax_allowance_uses_untapered_amount. £13,186.40 is £150 over
+    # the new State Pension, so £50 comes off a maximum of £8 or £48.
+    [(13_000, 37.28), (12_800, 77.28)],
+)
+def test_a_total_that_holds_the_increase_changes_nothing(amount, tax):
+    sim = simulation(
+        2027, amount, 12_570, transfer=False, amount=amount, pension=13_186.40
+    )
+    assert sim.calculate("income_tax", 2027)[0] == pytest.approx(tax, abs=0.01)
+    assert sim.calculate("pension_tax_allowance", 2027)[0] == 0
+
+
+def test_other_reliefs_in_the_total_do_not_raise_the_allowance():
+    # A total of £13,020 with a setting of £12,800: the maximum is
+    # ceil(20% of £236.40) = £48, and the tax £16.40 x 20% = £3.28.
+    sim = simulation(2027, 13_020, 12_570, transfer=False, amount=12_800)
+    assert sim.calculate("pension_tax_allowance", 2027)[0] == pytest.approx(
+        3.28, abs=0.01
     )
