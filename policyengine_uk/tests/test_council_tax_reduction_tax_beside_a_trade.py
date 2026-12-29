@@ -11,7 +11,7 @@ OTHER_INCOME = "council_tax_reduction_income_tax_on_other_counted_income"
 YEAR = 2026
 
 
-def simulation(*homes, **couple):
+def simulation(*homes, reform=None, **couple):
     """Each home is a region and the inputs of the people in it."""
     people, benunits, households = {}, {}, {}
     for number, (region, members) in enumerate(homes):
@@ -33,7 +33,8 @@ def simulation(*homes, **couple):
             "council_tax": {YEAR: 2_000},
         }
     return Simulation(
-        situation={"people": people, "benunits": benunits, "households": households}
+        situation={"people": people, "benunits": benunits, "households": households},
+        reform=reform,
     )
 
 
@@ -177,3 +178,23 @@ def test_a_pensioner_couple_reuses_the_tax_with_pay(monkeypatch):
         name for name in runs if name.startswith("means_test_adjusted_inputs")
     ]
     assert len(comparisons) <= 5, runs
+
+
+def test_marriage_neutral_income_tax_beside_pay_and_interest():
+    """The couple may share their income equally, but doesn't: apart, the starting
+    rate for savings and the personal savings allowance cover all of the
+    investor's interest. So the counted pension and pay bear (£34,000 + £900 -
+    £12,570) x 20% = £4,466, all of the couple's tax."""
+    earner = {
+        "age": 70,
+        "private_pension_income": 34_000,
+        "employment_income_before_lsr": 900,
+    }
+    investor = {"age": 70, "savings_interest_income": 18_570}
+    switch = "gov.contrib.cps.marriage_tax_reforms.marriage_neutral_it"
+    sim = simulation(
+        ("NORTH_WEST", [earner, investor]),
+        reform={f"{switch}.neutralise_income_tax": {str(YEAR): True}},
+    )
+    assert sim.calculate("income_tax", YEAR).sum() == pytest.approx(4_466, abs=0.01)
+    assert sim.calculate(DEDUCTION, YEAR)[0] == pytest.approx(4_466, abs=0.01)
