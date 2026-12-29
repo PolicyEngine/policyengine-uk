@@ -1,6 +1,6 @@
 from policyengine_uk.model_api import *
 from policyengine_uk.data.economic_assumptions import council_tax_bill_factors
-from policyengine_uk.utils.council_tax_projection import band_d_base_years
+from policyengine_uk.utils.council_tax_projection import band_d_amounts_and_base_years
 
 
 class council_tax_band_d_amount(Variable):
@@ -38,20 +38,7 @@ class council_tax_band_d_amount(Variable):
     quantity_type = FLOW
 
     def formula(household, period, parameters):
-        la = household("local_authority", period).decode_to_str()
-        amounts = parameters(period).gov.local_authorities.council_tax.band_d.amounts
-        # Dict lookup rather than bracket indexing: the LocalAuthority enum
-        # also carries Northern Ireland districts (domestic rates, not council
-        # tax) and historical pre-2023 English districts, neither of which has
-        # a Band D amount, so those should return zero rather than raise.
-        # Look each authority up once: a traced simulation can record every
-        # lookup, so one per household would grow the trace with the number
-        # of households.
-        children = amounts._children
-        names, index = np.unique(la, return_inverse=True)
-        found = np.array([children.get(name, 0) for name in names], dtype=float)
-        bills = found[index.reshape(-1)]
-        base = band_d_base_years(household, period, parameters)
+        bills, base = band_d_amounts_and_base_years(household, period, parameters)
         year = period.start.year
         if np.any(base < year):
             regions, positions = np.unique(
