@@ -88,22 +88,25 @@ def meets_legacy_disability_premium_condition(
 
     ``applicant`` marks who makes the claim, the claimant and partner unless
     given; see limited_capability_rules_out_disability_premium."""
+    without_award = (
+        person("is_disabled_for_benefits", period)
+        | (person("adult_disability_payment", period) > 0)
+        | (person("child_disability_payment", period) > 0)
+    )
+    if period.start.year < 2015:
+        # The model has no rates of the disability awards before 2015.
+        return without_award
     if applicant is None:
         applicant = person("is_claimant_or_partner", period)
         assessment = "housing_benefit_claimant_has_limited_capability_for_work"
     else:
         assessment = "council_tax_reduction_applicant_has_limited_capability_for_work"
     under_age = ~person("has_attained_state_pension_credit_qualifying_age", period)
-    return (
-        person("is_disabled_for_benefits", period)
-        | (person("adult_disability_payment", period) > 0)
-        | (person("child_disability_payment", period) > 0)
-        | (
-            has_award_for_legacy_disability_premium(person, period, parameters)
-            & under_age
-            & ~limited_capability_rules_out_disability_premium(
-                person, period, applicant, assessment, bars_alone
-            )
+    return without_award | (
+        has_award_for_legacy_disability_premium(person, period, parameters)
+        & under_age
+        & ~limited_capability_rules_out_disability_premium(
+            person, period, applicant, assessment, bars_alone
         )
     )
 
@@ -118,8 +121,10 @@ class num_disabled_claimants_or_partners_for_legacy_benefits(Variable):
         "(gov.dwp.disability_premia.disability_qualifying_benefits). "
         "The count is restricted to claimants and partners. Limited capability "
         "for work, shown by an employment and support allowance award, "
-        "credits or Universal Credit's assessment, rules the premium out for those benefits, but not for the "
-        "disability indicator or the two Scottish payments."
+        "credits or Universal Credit's assessment, rules the premium out for "
+        "those benefits, but not for the disability indicator or the two "
+        "Scottish payments. Before 2015, for which the model has no rates of "
+        "the benefits, only the indicator and those two payments count."
     )
     definition_period = YEAR
     reference = (

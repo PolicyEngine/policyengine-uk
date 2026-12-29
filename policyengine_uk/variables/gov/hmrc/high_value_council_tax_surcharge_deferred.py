@@ -1,5 +1,6 @@
 from policyengine_uk.model_api import *
 from policyengine_uk.variables.gov.hmrc.high_value_council_tax_surcharge_deferral_eligible import (
+    main_home_liability,
     surcharge_abolished,
 )
 
@@ -11,8 +12,9 @@ class high_value_council_tax_surcharge_deferred(Variable):
     documentation = (
         "The part of this year's High Value Council Tax Surcharge that the "
         "household defers until it sells or otherwise passes on the home, or "
-        "chooses to pay sooner: the amount owed, where the household is "
-        "eligible, times the take-up share, which must be from 0 to 1. "
+        "chooses to pay sooner: the amount owed on its main home, where the "
+        "household is eligible, times the take-up share, which must be from 0 "
+        "to 1. The amount owed on an additional home cannot be deferred. "
         "With a take-up share below 1 this is an average over eligible "
         "households, not what any one of them defers. By default the "
         "high_value_council_tax_surcharge in the tax totals includes this "
@@ -36,8 +38,7 @@ class high_value_council_tax_surcharge_deferred(Variable):
                 "gov.hmrc.council_tax.high_value_surcharge.deferral.take_up is a "
                 f"share, so it must be from 0 to 1, not {p.take_up}."
             )
-        liability = household("high_value_council_tax_surcharge_liability", period)
         eligible = household(
             "high_value_council_tax_surcharge_deferral_eligible", period
         )
-        return liability * eligible * p.take_up
+        return main_home_liability(household, period) * eligible * p.take_up

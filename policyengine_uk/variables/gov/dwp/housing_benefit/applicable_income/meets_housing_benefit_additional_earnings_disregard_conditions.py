@@ -30,6 +30,19 @@ def meets_additional_earnings_disregard_conditions(
     return aged_worker | family_worker | disabled_worker
 
 
+def meets_housing_benefit_conditions(benunit, period, parameters, disabled):
+    """The work conditions with Housing Benefit's own family with a child."""
+    has_child = benunit.any(
+        benunit.members("is_child_or_young_person_for_housing_benefit", period)
+    )
+    family_with_child = (benunit("is_couple", period) & has_child) | benunit(
+        "is_housing_benefit_lone_parent", period
+    )
+    return meets_additional_earnings_disregard_conditions(
+        benunit, period, parameters, family_with_child, disabled
+    )
+
+
 class meets_housing_benefit_additional_earnings_disregard_conditions(Variable):
     value_type = bool
     entity = BenUnit
@@ -69,12 +82,15 @@ class meets_housing_benefit_additional_earnings_disregard_conditions(Variable):
     )
 
     def formula(benunit, period, parameters):
-        has_child = benunit.any(
-            benunit.members("is_child_or_young_person_for_housing_benefit", period)
+        # The model has no rates of the disability awards before 2015.
+        return meets_housing_benefit_conditions(
+            benunit,
+            period,
+            parameters,
+            benunit.members("is_disabled_for_benefits", period),
         )
-        family_with_child = (benunit("is_couple", period) & has_child) | benunit(
-            "is_housing_benefit_lone_parent", period
-        )
+
+    def formula_2015(benunit, period, parameters):
         person = benunit.members
         pension_age_regulations = benunit.project(
             benunit("housing_benefit_pension_age_regulations_apply", period)
@@ -85,6 +101,4 @@ class meets_housing_benefit_additional_earnings_disregard_conditions(Variable):
             pension_age_regulations
             & has_award_for_legacy_disability_premium(person, period, parameters)
         )
-        return meets_additional_earnings_disregard_conditions(
-            benunit, period, parameters, family_with_child, disabled
-        )
+        return meets_housing_benefit_conditions(benunit, period, parameters, disabled)
