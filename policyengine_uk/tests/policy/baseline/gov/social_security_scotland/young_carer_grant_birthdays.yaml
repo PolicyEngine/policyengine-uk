@@ -363,3 +363,105 @@
   output:
     young_carer_grant: 0
   absolute_error_margin: 0.01
+
+- name: An application on 20250406 counts although the upper age rose in November
+  period: 2025
+  absolute_error_margin: 0.01
+  input:
+    people:
+      carer:
+        age: 18
+        date_of_birth: 20070306
+        care_hours: 16
+        cares_for_severely_disabled_person: true
+        young_carer_grant_last_application: 20250406
+    benunits:
+      family: {members: [carer]}
+    households:
+      home: {members: [carer], country: SCOTLAND}
+  output:
+    young_carer_grant: [390.25]
+
+- name: An application on 20250501 counts although the upper age rose in November
+  period: 2025
+  absolute_error_margin: 0.01
+  input:
+    people:
+      carer:
+        age: 19
+        date_of_birth: 20060601
+        care_hours: 16
+        cares_for_severely_disabled_person: true
+        young_carer_grant_last_application: 20250501
+    benunits:
+      family: {members: [carer]}
+    households:
+      home: {members: [carer], country: SCOTLAND}
+  output:
+    young_carer_grant: [390.25]
+
+- name: An application on 20251115 counts although the upper age rose in November
+  period: 2025
+  absolute_error_margin: 0.01
+  input:
+    people:
+      carer:
+        age: 17
+        date_of_birth: 20080201
+        care_hours: 16
+        cares_for_severely_disabled_person: true
+        young_carer_grant_last_application: 20251115
+    benunits:
+      family: {members: [carer]}
+    households:
+      home: {members: [carer], country: SCOTLAND}
+  output:
+    young_carer_grant: [390.25]
+
+- name: A younger partner who has applied comes before an older one who could
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    people:
+      older:
+        age: 20
+        date_of_birth: 20060607
+        care_hours: 16
+        cares_for_severely_disabled_person: true
+      younger:
+        age: 19
+        care_hours: 16
+        cares_for_severely_disabled_person: true
+        young_carer_grant_last_application: 20260406
+    benunits:
+      couple:
+        members: [older, younger]
+        partners_care_for_same_severely_disabled_person: true
+    households:
+      home: {members: [older, younger], country: SCOTLAND}
+  output:
+    young_carer_grant: [0, 405.10]
+
+- name: Without an application this year the older partner comes first
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    people:
+      older:
+        age: 20
+        date_of_birth: 20060607
+        care_hours: 16
+        cares_for_severely_disabled_person: true
+      younger:
+        age: 19
+        care_hours: 16
+        cares_for_severely_disabled_person: true
+        young_carer_grant_last_application: 0
+    benunits:
+      couple:
+        members: [older, younger]
+        partners_care_for_same_severely_disabled_person: true
+    households:
+      home: {members: [older, younger], country: SCOTLAND}
+  output:
+    young_carer_grant: [405.10, 0]

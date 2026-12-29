@@ -25,10 +25,11 @@ class young_carer_grant(Variable):
         "enter is_claimant_or_partner for both. For other carers in one home "
         "who look after different people, enter young_carer_grant for "
         "everyone. If a younger carer applied first for the same person, "
-        "enter young_carer_grant for everyone, including zero for the others. "
+        "enter the date in young_carer_grant_last_application. "
         "Enter young_carer_grant_last_application to enforce a year between "
         "successful applications. An application in the tax year itself is the "
-        "one that is paid in that year. Otherwise assume no previous application "
+        "one that is paid in that year, whoever else in the home could apply. "
+        "Otherwise assume no previous application "
         "prevents payment. Other applicants outside the home and lifetime "
         "limits are outside the model. "
         "For UC, if gross savings include a grant received in the last 52 "
@@ -62,6 +63,11 @@ class young_carer_grant(Variable):
         age_ok = (age >= p.minimum_age) & (age < p.maximum_age - days_to_opening / 365)
         opening = {2019: 20191021, 2025: 20251116}.get(year, year * 10000 + 406)
         last = person("young_carer_grant_last_application", period)
+        next_year = (year + 1) * 10000 + 406
+        # A successful application in this tax year is the one it pays for. In
+        # 2025-26 that includes those before the upper age rose in November.
+        scheme_opening = max(20191021, year * 10000 + 406)
+        applied = (last >= scheme_opening) & (last < next_year)
         given = np.zeros(person.count, dtype=bool)
         if entered(person, "date_of_birth", period):
             given |= person("date_of_birth", period) > 0
@@ -78,12 +84,10 @@ class young_carer_grant(Variable):
             # SSI 2019/324 regs 4 and 7(3). Anyone under 19 earlier in
             # 2025-26 was still under 20 on 16 November (SSI 2025/340).
             lower = add_months_to_yyyymmdd(born, MONTHS_IN_YEAR * p.minimum_age)
-            next_year = (year + 1) * 10000 + 406
             age_ok = where(given, (lower < next_year) & (upper > opening), age_ok)
             anniversary = add_months_to_yyyymmdd(last, MONTHS_IN_YEAR)
             age_ok &= (last == 0) | ((anniversary < upper) & (anniversary < next_year))
-            # A successful application in this tax year is the one it pays for.
-            age_ok |= (last >= max(opening, year * 10000 + 406)) & (last < next_year)
+            age_ok |= applied
         # Regulation 6: each cared-for person gets a disability benefit that
         # would qualify their carer for Carer's Allowance or carer's assistance.
         cares = (person("care_hours", period) >= p.minimum_weekly_hours) & person(
@@ -115,9 +119,12 @@ class young_carer_grant(Variable):
         # entries don't say whom each carer looks after, so a home gets one grant,
         # for the oldest eligible carer and then the first listed. Partners who
         # care for different people each get theirs, unless the home has another
-        # eligible carer, who could look after both and apply first.
+        # eligible carer, who could look after both and apply first. Somebody who
+        # has applied successfully comes before those who could (reg 10).
         partner = person("is_claimant_or_partner", period)
         same = person.benunit("partners_care_for_same_severely_disabled_person", period)
         rank = person.get_rank(person.household, -age, condition=eligible)
         alone = person.household.sum(eligible) == person.benunit.sum(eligible & partner)
-        return (eligible & ((rank == 0) | (partner & ~same & alone))) * p.amount
+        applied &= eligible
+        first = (rank == 0) & ~person.household.any(applied)
+        return (eligible & (applied | first | (partner & ~same & alone))) * p.amount
