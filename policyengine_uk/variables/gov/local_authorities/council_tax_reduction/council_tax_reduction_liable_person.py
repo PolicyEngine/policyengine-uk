@@ -36,7 +36,8 @@ class council_tax_reduction_liable_person(Variable):
         "Section 9 adds otherwise-nonliable resident partners except those "
         "with a qualified disregard. Unknown interests preserve the legacy "
         "inference. In shared Newham homes with incomplete interests, "
-        "the model applies section 6(4) to inferred tenants. Where the "
+        "the model applies section 6(4) to inferred tenants, without those "
+        "whose entered interest ranks below another resident's. Where the "
         "category is unknown it uses enrolment with confirmed full-time "
         "study as a proxy for the student disregard. "
         "Other countries and explicit final-liability inputs retain their "
@@ -120,6 +121,12 @@ class council_tax_reduction_liable_person(Variable):
         shared = person.household.any(legacy & ~head_family)
         inferred = newham & ~use_verified_facts & shared
         if inferred.any():
+            # S 6(2): somebody whose entered interest ranks below another
+            # resident's isn't liable, except as a liable person's partner.
+            outranked = (rank < 99) & (rank > first_rank)
+            partner_is_liable = person.benunit.any(claimant_or_partner & ~outranked)
+            kept = claimant_or_partner & partner_is_liable
+            legacy = legacy & ~(inferred & outranked & ~kept)
             student = confirmed_full_time_student(person, period)
             ignore = disregarded | ((category == categories.UNKNOWN) & student)
             ordinary = person.household.any(legacy & ~ignore)
