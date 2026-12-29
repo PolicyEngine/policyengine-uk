@@ -159,3 +159,42 @@
   output:
     council_tax_reduction_liable_person: true
     council_tax_benefit: 1_440
+
+- name: A licensee beside a student leaseholder is not liable
+  # LGFA 1992 s 6(2): the leaseholder's class comes first. All of that class are
+  # students, so s 6(4) doesn't apply and she stays liable. The third resident's
+  # interest isn't known.
+  period: 2025
+  absolute_error_margin: 0.01
+  input:
+    people:
+      a: {<<: *studying, is_household_head: true, council_tax_resident_interest: NON_INFERIOR_LEASEHOLDER}
+      b: {age: 35, council_tax_resident_interest: CONTRACTUAL_LICENSEE}
+      c: {age: 40}
+    benunits:
+      a: {<<: *first, would_claim_council_tax_reduction: false}
+      b: {<<: *pensioner, members: [b]}
+      c: {members: [c], would_claim_uc: false, would_claim_council_tax_reduction: false}
+    households:
+      home: {<<: *home, members: [a, b, c]}
+  output:
+    council_tax_reduction_liable_person: [true, false, false]
+    council_tax_benefit: [0, 0, 0]
+
+- name: A disregarded apprentice beside another tenant brings no deduction
+  # Newham para 30B(8)(b) spares everybody whom Schedule 1 disregards except a
+  # student. 70% of 1,458.17 = 1,020.72.
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    people:
+      a: *adult
+      b: {age: 20, is_apprentice: true, employment_income: 10_140, hours_worked: 1_820, council_tax_liability_disregard_category: STUDENTS_ETC}
+    benunits:
+      a: *first
+      b: {<<: *pensioner, members: [b], would_claim_council_tax_reduction: false}
+    households:
+      home: {<<: *home, members: [a, b], council_tax: 1_458.17}
+  output:
+    council_tax_reduction_liable_person: [true, false]
+    council_tax_benefit: [1_020.72, 0]
