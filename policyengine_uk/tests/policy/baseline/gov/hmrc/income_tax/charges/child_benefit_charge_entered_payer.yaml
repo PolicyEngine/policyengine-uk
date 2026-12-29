@@ -1,0 +1,114 @@
+# ITEPA 2003 ss. 681B-C. Above £80,000 the full £27.05 × 52 rounds down to £1,406.
+- name: The 17-year-old reports the award, lower earner first
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    people:
+      lower: {age: 41, employment_income: 30000}
+      higher: {age: 17, employment_income: 91000, current_education: NOT_IN_EDUCATION, child_benefit_reported: 1406.60}
+      child: {age: 1}
+    benunit:
+      members: [lower, higher, child]
+  output:
+    CB_HITC: [0, 1406, 0]
+
+- name: The 17-year-old reports the award, higher earner first
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    people:
+      higher: {age: 17, employment_income: 91000, current_education: NOT_IN_EDUCATION, child_benefit_reported: 1406.60}
+      lower: {age: 41, employment_income: 30000}
+      child: {age: 1}
+    benunit:
+      members: [higher, lower, child]
+  output:
+    CB_HITC: [1406, 0, 0]
+
+- name: The family entered a marriage and a couple, lower earner first
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    people:
+      lower: {age: 40, employment_income: 20000}
+      higher: {age: 18, employment_income: 90000}
+      child: {age: 1}
+    benunit:
+      members: [lower, higher, child]
+      is_married: true
+      is_couple: true
+  output:
+    CB_HITC: [0, 1406, 0]
+
+- name: The family entered a marriage and a couple, higher earner first
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    people:
+      higher: {age: 18, employment_income: 90000}
+      lower: {age: 40, employment_income: 20000}
+      child: {age: 1}
+    benunit:
+      members: [higher, lower, child]
+      is_married: true
+      is_couple: true
+  output:
+    CB_HITC: [1406, 0, 0]
+
+- name: Only last year has roles, lower earner first
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    people:
+      lower: {age: 46, employment_income: 30000, is_claimant_or_partner: {2025: true}}
+      higher: {age: 21, employment_income: 91000, is_claimant_or_partner: {2025: false}}
+      child: {age: 2}
+    benunit:
+      members: [lower, higher, child]
+  output:
+    CB_HITC: [0, 1406, 0]
+
+- name: Only last year has roles, higher earner first
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    people:
+      higher: {age: 21, employment_income: 91000, is_claimant_or_partner: {2025: false}}
+      lower: {age: 46, employment_income: 30000, is_claimant_or_partner: {2025: true}}
+      child: {age: 2}
+    benunit:
+      members: [higher, lower, child]
+  output:
+    CB_HITC: [1406, 0, 0]
+
+- name: An entered couple lives with a grandparent, lower earner first
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    people:
+      lower: {age: 35, employment_income: 20000, is_parent: true}
+      higher: {age: 36, employment_income: 90000}
+      grandparent: {age: 68}
+      child: {age: 1}
+    benunit:
+      members: [lower, higher, grandparent, child]
+      is_married: true
+      is_couple: true
+  output:
+    CB_HITC: [0, 1406, 0, 0]
+
+- name: An entered couple lives with a grandparent, higher earner first
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    people:
+      higher: {age: 36, employment_income: 90000}
+      lower: {age: 35, employment_income: 20000, is_parent: true}
+      grandparent: {age: 68}
+      child: {age: 1}
+    benunit:
+      members: [higher, lower, grandparent, child]
+      is_married: true
+      is_couple: true
+  output:
+    CB_HITC: [1406, 0, 0, 0]

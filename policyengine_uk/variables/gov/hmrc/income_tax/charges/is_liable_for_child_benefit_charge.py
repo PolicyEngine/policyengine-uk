@@ -1,7 +1,8 @@
 from policyengine_uk.model_api import *
 from policyengine_uk.utils.child_benefit import charge_payer
-from policyengine_uk.utils.reform_roles import entered, reform_roles
-from policyengine_uk.utils.supplied_inputs import supplied_by
+from policyengine_uk.utils.entered_couples import is_entered_as_couple
+from policyengine_uk.utils.reform_roles import reform_roles
+from policyengine_uk.utils.supplied_inputs import is_supplied_input, supplied_by
 
 
 class is_liable_for_child_benefit_charge(Variable):
@@ -23,8 +24,12 @@ class is_liable_for_child_benefit_charge(Variable):
         "inference can take a much younger partner for the claimant's child, "
         "or a grandparent for a partner. Beside "
         "such a couple, someone at least 20 years younger than both is taken "
-        "for their child and is not charged. Supplying is_claimant_or_partner "
-        "settles who counts. "
+        "for their child and is not charged. In an entered couple with one "
+        "flagged parent and an apparent grandparent, the parent's sole adult "
+        "peer also counts, unless they are a dependent child or a child or "
+        "qualifying young person for Child Benefit. Anyone aged 16 or over who reports a positive award "
+        "counts. This family's explicit is_claimant_or_partner roles for the "
+        "charge year take precedence over both entries. "
         "Between equal incomes the person entitled to Child Benefit is charged, "
         "because their partner is charged only for an income that exceeds "
         "theirs, so a tie goes to the one who reports Child Benefit. Where "
@@ -46,22 +51,58 @@ class is_liable_for_child_benefit_charge(Variable):
         # Where only another family entered roles, recover this family's
         # inferred roles without overriding an explicit false entry.
         can_be_charged, marked = reform_roles(person, period)
-        if not entered(person, "is_claimant_or_partner", period) and supplied_by(
-            person, "is_claimant_or_partner", period
+        # A scenario can store a calculated role as if it were an input.
+        if marked.any() and not is_supplied_input(
+            person,
+            "is_claimant_or_partner",
+            period,
+            person("is_claimant_or_partner", period),
         ):
-            # Roles carried forward from an earlier year.
-            marked = np.ones(person.count, dtype=bool)
+            marked = np.zeros(person.count, dtype=bool)
         if not marked.all():
             claimant_count = person.benunit.sum(can_be_charged)
-            no_parent = ~person.benunit.any(
-                can_be_charged & person("is_parent", period)
-            )
+            parent = can_be_charged & person("is_parent", period)
+            no_parent = ~person.benunit.any(parent)
             # Someone this much younger than both of the couple is presumed to be
             # their child, as is_claimant_or_partner presumes.
             demographic = parameters(period).household.demographic
             presumed_child = demographic.benefit_unit.presumed_child
             youngest = person.benunit.min(where(can_be_charged, age, np.inf))
             not_their_child = youngest - age < presumed_child.minimum_age_gap_at_any_age
+            # The eldest head can be a grandparent paired with the one
+            # flagged parent. Only an entered couple supports adding a peer.
+            couple = person.benunit.project(
+                is_entered_as_couple(person.benunit, period)
+            )
+            adult_age = demographic.hbai.dependent_child.age_limit
+            if couple.any():
+                parent_age = person.benunit.max(where(parent, age, 0))
+                grandparent = can_be_charged & (
+                    age - parent_age >= presumed_child.minimum_age_gap_at_any_age
+                )
+                peer = (
+                    ~can_be_charged
+                    & (age >= adult_age)
+                    & (np.abs(age - parent_age) < presumed_child.minimum_age_gap)
+                    & ~person("is_hbai_dependent_child", period)
+                    & ~person(
+                        "is_child_or_qualifying_young_person_for_child_benefit",
+                        period,
+                    )
+                )
+                can_be_charged = can_be_charged | (
+                    ~marked
+                    & couple
+                    & ~no_parent
+                    & person.benunit.any(grandparent)
+                    & (person.benunit.sum(peer) == 1)
+                    & peer
+                )
+            report = person("child_benefit_reported", period)
+            if is_supplied_input(person, "child_benefit_reported", period, report):
+                can_be_charged = can_be_charged | (
+                    ~marked & (age >= adult_age) & (report > 0)
+                )
             can_be_charged = can_be_charged | (
                 ~marked
                 & ((claimant_count < 2) | (no_parent & not_their_child))
@@ -73,7 +114,7 @@ class is_liable_for_child_benefit_charge(Variable):
                 can_be_charged = can_be_charged | (
                     ~marked
                     & (claimant_count == 1)
-                    & (age >= demographic.hbai.dependent_child.age_limit)
+                    & (age >= adult_age)
                     & (youngest - age < presumed_child.minimum_age_gap)
                     & ~person(
                         "is_child_or_qualifying_young_person_for_child_benefit",
