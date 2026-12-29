@@ -1,0 +1,1 @@
+The proportion on an energy-intensive industries certificate (`firm_eii_exempt_electricity_share`) is now rounded in exact decimal arithmetic. A share that comes to just under half a hundredth is rounded down; before, one up to a ten-thousandth of a percentage point below the half was rounded up.

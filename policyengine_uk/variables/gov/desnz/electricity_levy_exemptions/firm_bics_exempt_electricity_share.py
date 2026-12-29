@@ -1,6 +1,9 @@
 from policyengine_uk.entities import Firm
 from policyengine_uk.model_api import *
-from policyengine_uk.utils.energy_levies import in_northern_ireland, nearest_hundredth
+from policyengine_uk.utils.energy_levies import (
+    certificate_hundredths,
+    in_northern_ireland,
+)
 
 
 class firm_bics_exempt_electricity_share(Variable):
@@ -35,8 +38,11 @@ class firm_bics_exempt_electricity_share(Variable):
     def formula(firm, period, parameters):
         p = parameters(period).gov.desnz.electricity_levy_exemptions.bics
         relevant = clip(firm("firm_bics_relevant_electricity_share", period), 0, 1)
-        certified = nearest_hundredth(
-            clip(firm("firm_eii_excluded_electricity_share", period), 0, 1)
+        certified = (
+            certificate_hundredths(
+                clip(firm("firm_eii_excluded_electricity_share", period), 0, 1)
+            ).astype(np.float64)
+            / 100
         )
         remainder = 1 - certified
         relevant_of_remainder = np.divide(

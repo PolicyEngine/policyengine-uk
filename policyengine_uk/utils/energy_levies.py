@@ -5,7 +5,10 @@ The levies are charged on the electricity a licensed supplier sells the firm
 energy-intensive users where the exemption applies to that levy.
 """
 
+from decimal import Decimal
+
 from policyengine_uk.model_api import *
+from policyengine_uk.utils.single_precision import round_half_up, written_decimal
 
 KWH_PER_MWH = 1_000
 
@@ -20,12 +23,13 @@ def in_scotland(firm, period):
     return region == region.possible_values.SCOTLAND
 
 
-def nearest_hundredth(share):
-    """``share`` rounded to the nearest hundredth, halves upwards, as an EII
-    certificate states it (SI 2015/721 reg. 11(1)(a)). The small tolerance is
-    larger than single-precision error, so an exact half always rounds up."""
-    hundredths = np.asarray(share, dtype=np.float64) * 100
-    return np.floor(hundredths + 0.5 + 1e-4) / 100
+def certificate_hundredths(share, proportion=1):
+    """``share`` times ``proportion`` in whole hundredths, as an EII
+    certificate states it: to the nearest hundredth with 0.005 rounded upwards
+    (SI 2015/721 reg. 11(1)(a)). The product is exact, on the decimal the share
+    was written as, so nothing below a half-hundredth is rounded up."""
+    proportion = Decimal(str(float(proportion)))
+    return round_half_up(written_decimal(share) * proportion * 100)
 
 
 def electricity_mwh(firm, period, variable="firm_electricity_kwh"):

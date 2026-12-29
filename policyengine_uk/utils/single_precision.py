@@ -5,6 +5,8 @@ penny can come out slightly low. A rule that rounds half pennies up can work in
 the pence its stored inputs stand for, or test the highest amount they allow.
 """
 
+from decimal import Decimal
+
 import numpy as np
 from policyengine_core.model_api import WEEKS_IN_YEAR
 
@@ -49,6 +51,26 @@ def exact_weekly_pence(stored):
     it in whole pence a week."""
     weeks = np.round(np.asarray(stored, dtype=np.float64) * 100 / WEEKS_IN_YEAR)
     return exact_pence(stored, weeks * WEEKS_IN_YEAR)
+
+
+def written_decimal(stored):
+    """The shortest decimal that 32-bit storage turns into ``stored``, as an
+    array of ``Decimal``.
+
+    This is the number a caller wrote, wherever it has at most six significant
+    figures and often where it has more: 0.7 is stored as 0.699999988 and comes
+    back as 0.7. Work on it is exact, so a legal boundary needs no tolerance.
+    """
+    stored = np.asarray(stored, dtype=np.float32)
+    # Each different number is converted once: most firms hold the same few.
+    numbers, position = np.unique(stored.ravel(), return_inverse=True)
+    decimals = np.array([Decimal(str(number)) for number in numbers], dtype=object)
+    return decimals[position].reshape(stored.shape)
+
+
+def round_half_up(decimals):
+    """Exact ``Decimal`` values to the nearest whole number, halves upwards."""
+    return np.floor(decimals + Decimal("0.5"))
 
 
 def lower_bound(amount):

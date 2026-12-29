@@ -18,6 +18,26 @@
   output:
     firm_eii_exempt_electricity_share: [0.34, 0.33, 0.34, 1]
 
+- name: Case 2b, a share just below a half-hundredth rounds down (London, 2020-21, 1,000 MWh).
+  period: 2020
+  absolute_error_margin: 0.01
+  input:
+    firm_electricity_kwh: [1_000_000, 1_000_000, 1_000_000, 1_000_000]
+    firm_eii_excluded_electricity_share: [0.299999, 0.3, 0.300001, 0.7]
+  output:
+    # x 0.85 = 0.25499915, 0.255, 0.25500085 and 0.595: 0.25, 0.26, 0.26 and
+    # 0.60. Renewables Obligation: 1,000 x 0.471 x 50.05 = 23,573.55, times
+    # 0.75 = 17,680.1625, times 0.74 = 17,444.427 and times 0.4 = 9,429.42.
+    firm_renewables_obligation_borne: [17_680.1625, 17_444.427, 17_444.427, 9_429.42]
+
+- name: Case 2c, the same at 100% from 2024-25.
+  period: 2024
+  absolute_error_margin: 0.00001
+  input:
+    firm_eii_excluded_electricity_share: [0.4949995, 0.495, 0.4950005]
+  output:
+    firm_eii_exempt_electricity_share: [0.49, 0.5, 0.5]
+
 - name: Case 3, BICS exempts the whole remainder of the rounded certificate.
   period: 2027
   absolute_error_margin: 0.00001
