@@ -283,11 +283,25 @@ def working_age_adult_premium_conditions(benunit, period, parameters):
     applicant = welsh_mixed_age_applicant(benunit, period)
     if applicant.any():
         person = benunit.members
+        payments = [
+            "pip",
+            "dla",
+            "armed_forces_independence_payment",
+            "war_pension_mobility_supplement",
+            "sda",
+        ]
+        # Sch 7 para 10(1)(a)(iii) and (iv): a payment that stopped in hospital counts.
+        stopped_in_hospital = [
+            "would_receive_aa_or_dla_care_but_for_hospital_stay",
+            "would_receive_pip_adp_padp_or_scottish_adult_dla_but_for_hospital_stay",
+        ]
+        long_term_incapacity_benefit = (person("incapacity_benefit", period) > 0) & (
+            person("incapacity_benefit_long_term", period) == 1
+        )
         qualifies = (
-            (
-                add(person, period, ["pip", "dla", "armed_forces_independence_payment"])
-                > 0
-            )
+            (add(person, period, payments) > 0)
+            | (add(person, period, stopped_in_hospital) > 0)
+            | long_term_incapacity_benefit
             | person("is_blind", period)
             | person("is_disabled_for_benefits", period)
         )
