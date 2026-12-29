@@ -415,7 +415,7 @@ def test_the_partner_who_gets_child_benefit_is_charged_at_equal_2015_incomes():
     adults = np.arange(3 * len(rows)) % 3 < 2
     assert sim.calculate("is_higher_earner", 2015)[adults].tolist() == expected
     charge = sim.calculate("CB_HITC", 2015)[adults]
-    np.testing.assert_array_equal(charge, np.where(expected, [121] * 8 + [110] * 2, 0))
+    np.testing.assert_array_equal(charge, np.where(expected, [121] * 16 + [110] * 4, 0))
 
 
 def test_child_benefit_opt_out_reads_the_income_entered_in_2015():
@@ -577,7 +577,7 @@ def test_2015_limits_match_exact_fractions_whoever_is_listed_first():
             answer.append(11 * min(100, floor(max(0, income - 50_000) / 100)))
         for order in ((0, 1), (1, 0)):
             rows.append((*(spouses[spouse] for spouse in order), country))
-            expected += [answers[spouse] for spouse in order]
+            expected += [answers[spouse].copy() for spouse in order]
     sim = families_2015(rows)
     adults = np.arange(3 * len(rows)) % 3 < 2
     # Main ranks the stored incomes in whole pence, then prefers age 45.
@@ -684,3 +684,59 @@ def test_modern_dividend_parameters_remain_unchanged(
     assert income_tax.rates.dividends.rates == rates
     assert income_tax.rates.dividends.thresholds == thresholds
     assert income_tax.allowances.dividend_allowance == dividend_allowance
+
+
+def test_2015_limits_at_and_one_penny_either_side():
+    # £9,000 cash adds exactly £10,000 including the credit. Use £90,000
+    # at the higher limit so that the pay still distinguishes every penny.
+    rows = []
+    for limit in (42_385, 150_000, 100_000, 50_000, 60_000):
+        gross = 100_000 if limit == 150_000 else 10_000
+        for penny in (-0.01, 0, 0.01):
+            adult = dict(
+                age=40,
+                employment_income=limit - gross + penny,
+                dividend_income=gross * 0.9,
+                makes_marriage_allowance_election=False,
+            )
+            rows.append((adult, dict(age=38), "ENGLAND"))
+    sim = families_2015(rows)
+    bands = np.asarray(sim.calculate("tax_band", 2015), dtype=str)[::3]
+    assert list(bands[:6]) == [
+        "BASIC",
+        "BASIC",
+        "HIGHER",
+        "HIGHER",
+        "HIGHER",
+        "ADDITIONAL",
+    ]
+    # Section 35 rounds up the allowance after half of the excess comes off.
+    allowance = sim.calculate("personal_allowance", 2015)[::3]
+    assert allowance[6:9].tolist() == pytest.approx([10_600] * 3, abs=0.01)
+    # Section 681C takes one point per complete £100, on £1,100.
+    charge = sim.calculate("CB_HITC", 2015)[::3]
+    assert charge[9:].tolist() == pytest.approx(
+        [0, 0, 0, 1_089, 1_100, 1_100], abs=0.01
+    )
+
+
+def test_older_pensioner_at_the_2015_income_limit():
+    pensions = [20_000, 27_699.99, 27_700, 27_700.01, 27_760]
+    sim = couples_2015(
+        [
+            dict(
+                age=80,
+                private_pension_income=pension,
+                state_pension=0,
+                makes_marriage_allowance_election=False,
+            )
+            for pension in pensions
+        ]
+    )
+    # Section 37 takes half the excess over £27,700 without rounding up.
+    allowance = sim.calculate("personal_allowance", 2015)[::2]
+    assert allowance.tolist() == pytest.approx(
+        [10_660, 10_660, 10_660, 10_659.995, 10_630], abs=0.01
+    )
+    # (£20,000 - £10,660) x 20%.
+    assert sim.calculate("income_tax", 2015)[0] == pytest.approx(1_868, abs=0.01)
