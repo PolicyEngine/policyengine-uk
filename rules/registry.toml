@@ -1896,8 +1896,8 @@ rule = "core.usage.replaced-methods"
 path = "policyengine_uk/tax_benefit_system.py"
 function = "CountryTaxBenefitSystem.clone"
 finding = "TaxBenefitSystem.clone"
-reason = "It gives a copied system lists of its own for the variables that a variable adds up or subtracts, because core's copy of a variable shares them with the original."
-until = "Core's copy of a variable copies these lists too, and keeps their type (https://github.com/PolicyEngine/policyengine-uk/issues/3997)."
+reason = "It gives a copied system its own copy of each `adds` or `subtracts` list that a switched-on contributed reform has replaced with a formula, because core's copy of a variable shares these lists with the original. Other lists stay shared."
+until = "Core's copy of a variable copies these lists too, with their type and attributes, as `copy.copy` does (https://github.com/PolicyEngine/policyengine-uk/issues/3997)."
 
 [[include.exception]]
 rule = "core.usage.replaced-methods"
@@ -1962,7 +1962,7 @@ rule = "core.usage.replaced-methods"
 path = "policyengine_uk/simulation.py"
 function = "Simulation.apply_reform"
 finding = "Simulation.apply_reform"
-reason = "It refuses a reform that names a removed parameter, lets a reform set this simulation's inputs and records them, brings the growth series of capital gains up to date, passes a sum that a reform class states on to the formulas that a switched-on reform installed, keeps a State Pension split that the reform abolishes out of the saved dataset, and marks the simulation as changed from current law."
+reason = "It refuses a reform that names a removed parameter, lets a reform set this simulation's inputs and records them, brings the growth series of capital gains up to date, installs the contributed reforms that the reform switches on, passes a sum that a reform class states on to the formulas that a switched-on reform installed, keeps a State Pension split that the reform abolishes out of the saved dataset, and marks the simulation as changed from current law."
 until = "Core refuses a removed parameter in a reform, applies the reforms that parameters switch on, calculates again what depends on the reform and compares with current law itself, no reform in this package sets inputs, and the code that saves a dataset leaves out an abolished State Pension split (https://github.com/PolicyEngine/policyengine-uk/issues/3854)."
 
 [[include.exception]]
@@ -1986,7 +1986,7 @@ rule = "core.usage.replaced-methods"
 path = "policyengine_uk/simulation.py"
 function = "Simulation.calculate"
 finding = "Simulation.calculate"
-reason = "It gives the names of categories, drops calculated values after an input changed, installs reforms that a scenario has switched on, and checks the periods of Universal Credit reclaims, the stored random draws and the years that a capital gains projection covers. It records whether a calculated capital gains amount was projected, warns when the projection wasn't applied, and counts the calculation as running, so that no stored draw is set during it."
+reason = "It gives the names of categories, drops calculated values after an input changed, installs reforms that a scenario or a reform has switched on, and checks the periods of Universal Credit reclaims, the stored random draws and the years that a capital gains projection covers. It records whether a calculated capital gains amount was projected, warns when the projection wasn't applied, and counts the calculation as running, so that no stored draw is set during it."
 until = "Settings say that results give the names of categories, which periods a variable and a parameter accept, how a stored random draw can be read, and that it can't change during a calculation, core applies the reforms that parameters switch on and records where calculated capital gains came from, this package warns about an unused projection outside `calculate`, and this package no longer stores on the simulation how State Pensions are split (https://github.com/PolicyEngine/policyengine-uk/issues/3854)."
 
 [[include.exception]]
@@ -2018,7 +2018,7 @@ rule = "core.usage.replaced-methods"
 path = "policyengine_uk/simulation.py"
 function = "Simulation.clone"
 finding = "Simulation.clone"
-reason = "It installs reforms that a scenario has switched on, and gives the copy its own records of the model's own values, of where capital gains came from, and of how the dataset's savings income grows."
+reason = "It installs reforms that a scenario or a reform has switched on, and gives the copy its own records of the model's own values, of where capital gains came from, and of how the dataset's savings income grows."
 until = "Core keeps with a simulation what its dataset declares, which values are the model's own and where capital gains came from, and applies the reforms that parameters switch on (https://github.com/PolicyEngine/policyengine-uk/issues/3854)."
 
 [[include.exception]]
