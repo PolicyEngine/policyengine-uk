@@ -1955,7 +1955,7 @@ path = "policyengine_uk/simulation.py"
 function = "Simulation._user_input_keys"
 finding = "Simulation._user_input_keys"
 reason = "It makes core's record of the inputs one that also reports each input as it is stored. This follows what a reform stores and where capital gains inputs came from, marks whose amount lost a fraction of a penny, and forgets which people or families a situation left out once a whole array replaces them."
-until = "Core's record of the inputs covers where capital gains came from and which people or families a situation gives no value for, no reform in this package sets inputs, the amounts that the Marriage Allowance test reads are stored with fifteen digits, and this package no longer stores on the simulation how State Pensions are split (https://github.com/PolicyEngine/policyengine-uk/issues/3854)."
+until = "Core's record of the inputs covers where capital gains came from and which people or families a situation gives no value for, core adds the inputs that a reform sets to `input_variables`, the amounts that the Marriage Allowance test reads are stored with fifteen digits, and this package no longer stores on the simulation how State Pensions are split (https://github.com/PolicyEngine/policyengine-uk/issues/3854)."
 
 [[include.exception]]
 rule = "core.usage.replaced-methods"
@@ -1963,7 +1963,7 @@ path = "policyengine_uk/simulation.py"
 function = "Simulation.apply_reform"
 finding = "Simulation.apply_reform"
 reason = "It refuses a reform that names a removed parameter, lets a reform set this simulation's inputs and records them, brings the growth series of capital gains up to date, installs the contributed reforms that the reform switches on, except those that set inputs, passes a sum that a reform class states on to the formulas that a switched-on reform installed, keeps a State Pension split that the reform abolishes out of the saved dataset, and marks the simulation as changed from current law."
-until = "Core refuses a removed parameter in a reform, applies the reforms that parameters switch on, links the system to the simulation that a reform is applied to, records the inputs that a reform sets, calculates again what depends on the reform and compares with current law itself, and the code that saves a dataset leaves out an abolished State Pension split (https://github.com/PolicyEngine/policyengine-uk/issues/3854)."
+until = "Core refuses a removed parameter in a reform, applies the reforms that parameters switch on, links the system to the simulation that a reform is applied to, adds the inputs that a reform sets to `input_variables`, calculates again what depends on the reform and compares with current law itself, and the code that saves a dataset leaves out an abolished State Pension split (https://github.com/PolicyEngine/policyengine-uk/issues/3854)."
 
 [[include.exception]]
 rule = "core.usage.replaced-methods"
@@ -2019,7 +2019,7 @@ path = "policyengine_uk/simulation.py"
 function = "Simulation.clone"
 finding = "Simulation.clone"
 reason = "It installs reforms that a scenario or a reform has switched on, and gives the copy its own records of the model's own values, of where capital gains came from, of how the dataset's savings income grows, and of the reform changes that the constructor wrote. It leaves out the branches that this simulation keeps for its formulas to share."
-until = "Core's own constructor builds the simulation, core keeps with a simulation what its dataset declares, which values are the model's own and where capital gains came from, and applies the reforms that parameters switch on, and this package no longer keeps on the simulation the branches that its formulas share (https://github.com/PolicyEngine/policyengine-uk/issues/3854)."
+until = "Core's own constructor builds the simulation, core keeps with a simulation what its dataset declares, which values are the model's own and where capital gains came from, and applies the reforms that parameters switch on, and this package no longer keeps on the simulation the branches that its formulas share, or which warnings about an ignored State Pension split it has given (https://github.com/PolicyEngine/policyengine-uk/issues/3854)."
 
 [[include.exception]]
 rule = "core.usage.replaced-methods"
