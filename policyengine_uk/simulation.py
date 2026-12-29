@@ -16,6 +16,7 @@ import pandas as pd
 from policyengine_core.data import Dataset
 from policyengine_core.data_storage.store_history import next_sequence_number
 from policyengine_core.enums import Enum as CoreEnum
+from policyengine_core.errors import CycleError, SpiralError
 from policyengine_core.periods import YEAR, Period, period as period_
 from policyengine_core.parameters import Parameter
 from policyengine_core.reforms import Reform
@@ -164,6 +165,7 @@ from policyengine_uk.utils.unrelated_inputs import (
     omissions_by_id,
     record_omissions_by_id,
     record_unrelated_omissions,
+    households_told_so,
     separate_households,
     start_run,
     unrelated_rows,
@@ -1432,6 +1434,16 @@ class Simulation(CoreSimulation):
             )
             try:
                 result = super()._run_formula(variable, population, period)
+            except (CycleError, SpiralError):
+                raise
+            except Exception:
+                # This run read several households' entries together. If no
+                # household has that combination, its error is nobody's, and
+                # each one is worked out with its own entries below.
+                needed = households_being_filled(self, variable.name, period)
+                if households_told_so(self, answers, needed).any():
+                    raise
+                result = None
             finally:
                 finish_run(token)
             if answers.asked:

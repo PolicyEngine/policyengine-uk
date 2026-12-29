@@ -438,6 +438,16 @@ def finish_run(token) -> None:
     _answers.reset(token)
 
 
+def households_told_so(simulation, answers, needed=None):
+    """The households, of those in ``needed`` where it is given, that were
+    given exactly the inputs a run of a formula was told were supplied, among
+    those it asked about."""
+    told = np.ones(simulation.populations["household"].count, dtype=bool)
+    for key, missing in answers.asked.items():
+        told &= missing == (key in answers.not_supplied)
+    return told if needed is None else told & needed
+
+
 def separate_households(simulation, variable, period, first, answers, run, needed=None):
     """``first``, the result of the variable's formula, with the rows of each
     household that was not given an input the formula asked about replaced by
@@ -448,9 +458,7 @@ def separate_households(simulation, variable, period, first, answers, run, neede
     the two would add to the depth of every formula's stack."""
     asked = dict(answers.asked)
     rows = _household_of_rows(simulation, variable.entity.key)
-    done = np.ones(simulation.populations["household"].count, dtype=bool)
-    for key, missing in asked.items():
-        done &= missing == (key in answers.not_supplied)
+    done = households_told_so(simulation, answers)
     if needed is not None:
         done |= ~needed
     if done.all():
