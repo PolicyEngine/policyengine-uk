@@ -337,3 +337,48 @@
         would_claim_uc: false
   output:
     WTC_childcare_element: 1491.81
+
+# £109 x 52 x 70% for the whole year (SI 2002/2005 reg 16(1)(b)).
+- name: A fall of £9 a week in September leaves the childcare element
+  period: 2024
+  absolute_error_margin: 0.01
+  input:
+    people:
+      parent:
+        age: 40
+        is_claimant_or_partner: true
+        weekly_hours: 16
+        employment_income: 7500
+        child_tax_credit_reported: 1
+        working_tax_credit_reported: 1
+      older: {age: 15, date_of_birth: 20090406, is_claimant_or_partner: false, childcare_expenses: 468}
+      younger: {age: 8, date_of_birth: 20160406, is_claimant_or_partner: false, childcare_expenses: 5200}
+    benunits:
+      family:
+        members: [parent, older, younger]
+        would_claim_uc: false
+  output:
+    WTC_childcare_element: 3967.60
+    tax_credits: 16366.65
+
+# £110 x 52 x 70% x 155 / 365 = £1,700.33, then £100 x 52 x 70% x 210 / 365 = £2,094.25.
+- name: A fall of £10 a week in September starts a new period
+  period: 2024
+  absolute_error_margin: 0.01
+  input:
+    people:
+      parent:
+        age: 40
+        is_claimant_or_partner: true
+        weekly_hours: 16
+        employment_income: 7500
+        child_tax_credit_reported: 1
+        working_tax_credit_reported: 1
+      older: {age: 15, date_of_birth: 20090406, is_claimant_or_partner: false, childcare_expenses: 520}
+      younger: {age: 8, date_of_birth: 20160406, is_claimant_or_partner: false, childcare_expenses: 5200}
+    benunits:
+      family:
+        members: [parent, older, younger]
+        would_claim_uc: false
+  output:
+    WTC_childcare_element: 3794.58

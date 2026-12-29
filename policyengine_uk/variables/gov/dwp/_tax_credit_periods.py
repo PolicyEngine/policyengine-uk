@@ -73,7 +73,11 @@ def parent_days(benunit, period, parameters):
 
 
 def worker_days(benunit, period, parameters):
-    """Reg 4 routes that survive the last dependent child leaving."""
+    """Reg 4 routes that survive the last dependent child leaving.
+
+    They hold from the start of the year or not at all: a worker who turns 60
+    later in it needs a second claim (Tax Credits Act 2002 ss 3 and 5), and the
+    model has no entry for one."""
     days = days_in_tax_year(period)
     parent = parent_days(benunit, period, parameters)
     if np.all(parent == days):
