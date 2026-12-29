@@ -898,11 +898,53 @@ finding = "getattr(simulation, 'dataset', None)"
 reason = "Shared helper. Entries for several years need keeping only while the simulation is built from a dataset."
 
 [[include.exception]]
+rule = "core.formulas.parameters-argument"
+path = "policyengine_uk/variables/gov/hmrc/high_value_council_tax_surcharge_liability.py"
+function = "thresholds_in_the_prices_of"
+finding = "simulation.tax_benefit_system.parameters"
+reason = "It needs the house price index itself, not its value for one date, because the thresholds take the same steps between years as the stored value of the home."
+
+[[include.exception]]
+rule = "core.formulas.outside-data"
+path = "policyengine_uk/variables/gov/hmrc/high_value_council_tax_surcharge_liability.py"
+function = "thresholds_in_the_prices_of"
+finding = "simulation.dataset"
+reason = "It asks for which year a dataset gave the value of the home. It reads no amount from it."
+
+[[include.exception]]
+rule = "core.formulas.stored-values"
+path = "policyengine_uk/variables/gov/hmrc/high_value_council_tax_surcharge_liability.py"
+function = "thresholds_in_the_prices_of"
+finding = "holder.get_array(latest, simulation.branch_name)"
+reason = "It compares the stored value with the dataset's own, to see whether a later entry replaced it. Nothing is worked out from it."
+
+[[include.exception]]
 rule = "core.formulas.stored-values"
 path = "policyengine_uk/variables/gov/hmrc/pensions/low_earners_pension_payment.py"
 function = "tax_results_entered"
 finding = "simulation.get_array(name, period)"
 reason = "It asks which tax results were entered. Calculating one to find out would work out results that nobody entered."
+
+[[include.exception]]
+rule = "core.formulas.parameters-argument"
+path = "policyengine_uk/utils/exact_amounts.py"
+function = "is_abolished"
+finding = "simulation.tax_benefit_system.parameters(period)"
+reason = "Shared helper that adds amounts up again in 64 bits. It asks whether a reform abolishes one of them, as core does, from the simulation's own parameters."
+
+[[include.exception]]
+rule = "core.formulas.variable-definitions"
+path = "policyengine_uk/variables/gov/hmrc/high_value_council_tax_surcharge_deferral_eligible.py"
+function = "high_value_council_tax_surcharge_deferral_eligible.formula"
+finding = "household.simulation.tax_benefit_system.get_variable(source)"
+reason = "The parameters name the kinds of income and capital that count. Some belong to people and some to the home, and the formula adds each up accordingly."
+
+[[include.exception]]
+rule = "core.formulas.variable-definitions"
+path = "policyengine_uk/variables/gov/hmrc/high_value_council_tax_surcharge_deferral_eligible.py"
+function = "surcharge_abolished"
+finding = "system.get_variable(SURCHARGE)"
+reason = "A reform can switch the surcharge off by neutralising its variable. Nobody can defer it then."
 
 [[include.exception]]
 rule = "core.formulas.parameters-argument"
@@ -1313,6 +1355,30 @@ until = "The function reads the dated values from its parameters argument (https
 [[include.exception]]
 rule = "core.formulas.parameters-argument"
 path = "policyengine_uk/utils/income_tax.py"
+function = "exact_total"
+finding = "system.parameters"
+reason = "A sum such as pension_contributions names its parts through a dated parameter. Reconstructing its pennies must use the list in force under the installed reform."
+until = "Core supplies the resolved list of parts for the period or sums them in exact pence."
+
+[[include.exception]]
+rule = "core.formulas.variable-definitions"
+path = "policyengine_uk/utils/income_tax.py"
+function = "exact_total"
+finding = "system.variables"
+reason = "Reconstruct only plain sums of person variables. A reform can replace a sum with a formula or include a parameter among its parts."
+until = "Core exposes exact totals without reading the definitions of their parts."
+
+[[include.exception]]
+rule = "core.formulas.variable-definitions"
+path = "policyengine_uk/utils/income_tax.py"
+function = "add_exact_with_statutory_marriage_allowance"
+finding = "person.simulation.tax_benefit_system.variables"
+reason = "The reformed list can mix plain person sums with parameters and other entities. Only plain person sums can be expanded without changing how Core aggregates them."
+until = "Core adds listed amounts in exact pence while preserving its entity and parameter handling."
+
+[[include.exception]]
+rule = "core.formulas.parameters-argument"
+path = "policyengine_uk/utils/income_tax.py"
 function = "starting_rate_limit_used_by_relief_at_source"
 finding = "person.simulation.tax_benefit_system.parameters(str(period))"
 reason = "It is called with a person and a period, from formulas that differ in their arguments, so it takes the parameters from the simulation."
@@ -1493,14 +1559,6 @@ function = "_standard_allowances_monthly"
 finding = "sim.tax_benefit_system.parameters(str(year))"
 reason = "The floor of section 4 needs the standard allowances of two years."
 until = "The protected amount for a later year is a parameter that Core projects"
-
-[[include.exception]]
-rule = "core.formulas.parameters-argument"
-path = "policyengine_uk/variables/gov/dwp/council_tax_benefit.py"
-function = "_inputs_changed_since_built.drawn_at_another_share"
-finding = "each.tax_benefit_system.parameters(when)"
-reason = "It compares the share of new claimants in the simulation with the share under current law, for each year of an entry."
-until = "Core keeps a stored draw apart from an entry"
 
 [[include.exception]]
 rule = "core.formulas.branches"

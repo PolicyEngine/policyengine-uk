@@ -1,3 +1,5 @@
+import sys
+from contextlib import contextmanager
 from typing import NamedTuple, Optional
 
 from policyengine_uk.model_api import *
@@ -367,6 +369,21 @@ def same_bits(a, b):
     )
 
 
+@contextmanager
+def room_for_nested_tax():
+    """Raise Python's recursion limit while tax is worked out inside tax.
+
+    With labour supply responses, the calculation can already be close to the
+    default of 1,000 frames when it reaches the election.
+    """
+    limit = sys.getrecursionlimit()
+    try:
+        sys.setrecursionlimit(max(limit, 1_200))
+        yield
+    finally:
+        sys.setrecursionlimit(limit)
+
+
 class makes_marriage_allowance_election(Variable):
     value_type = bool
     entity = Person
@@ -538,12 +555,13 @@ class makes_marriage_allowance_election(Variable):
             "second_elects": electing(spouse & ~first),
             "without_election": Case(relinquished=np.zeros_like(transferable)),
         }
-        with household_subset(
-            simulation,
-            "electing_households",
-            compare,
-            copies=copies_for(cases, person, period),
-        ) as homes:
+        copies = copies_for(cases, person, period)
+        with (
+            room_for_nested_tax(),
+            household_subset(
+                simulation, "electing_households", compare, copies=copies
+            ) as homes,
+        ):
             positions = tax_positions(homes, period, cases, held, route_inputs)
         first_elects, second_elects, without = positions.values()
         # Each spouse's position in the case in which they elect, and in the
