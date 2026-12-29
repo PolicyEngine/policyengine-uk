@@ -152,9 +152,9 @@ The sector-driven supply split is not modelled: supplies are firm inputs.
 ### Tests
 
 The YAML tests in `policyengine_uk/tests/policy/baseline/gov/hmrc/vat/firm/`
-cover the registration and deregistration thresholds (turnover just below,
-at and just above each), normal accounting, the flat rate scheme and the partial exemption de
-minimis tests. A test against published HMRC VAT receipts awaits a
+cover the registration and deregistration thresholds (turnover a penny
+below, at and a penny above each, in 2023 and 2025), normal accounting, the
+flat rate scheme and the partial exemption de minimis tests. A test against published HMRC VAT receipts awaits a
 calibrated firm dataset.
 
 ## Data needs

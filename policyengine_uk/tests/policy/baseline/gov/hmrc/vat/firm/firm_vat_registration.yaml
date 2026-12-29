@@ -178,3 +178,52 @@
     firm_vat_voluntarily_registered: [false, true]
   output:
     firm_vat_registered: [false, true]
+
+# One penny either side of each threshold. Amounts are single precision, whose
+# steps are 0.78p between £65,536 and £131,072, so a penny is not lost here.
+
+- name: 2025, a penny below, at and a penny above each threshold for a firm liable last year
+  period: 2025
+  absolute_error_margin: 0.01
+  input:
+    firm_standard_rated_supplies: [87_999.99, 88_000, 88_000.01, 89_999.99, 90_000, 90_000.01]
+    firm_liable_to_be_vat_registered_last_year: [true, true, true, true, true, true]
+  output:
+    # Registered above £88,000.
+    firm_vat_registered: [false, false, true, true, true, true]
+    # 88,000.01 * 0.2 = 17,600.002; 89,999.99 * 0.2 = 17,999.998;
+    # 90,000 * 0.2 = 18,000; 90,000.01 * 0.2 = 18,000.002.
+    firm_vat: [0, 0, 17_600.002, 17_999.998, 18_000, 18_000.002]
+
+- name: 2025, a penny below, at and a penny above each threshold without the flag
+  period: 2025
+  absolute_error_margin: 0.01
+  input:
+    firm_standard_rated_supplies: [87_999.99, 88_000, 88_000.01, 89_999.99, 90_000, 90_000.01]
+  output:
+    # Registered above £90,000 only.
+    firm_vat_registered: [false, false, false, false, false, true]
+    firm_vat: [0, 0, 0, 0, 0, 18_000.002]
+
+- name: 2023, a penny below, at and a penny above each threshold for a firm liable last year
+  period: 2023
+  absolute_error_margin: 0.01
+  input:
+    firm_standard_rated_supplies: [82_999.99, 83_000, 83_000.01, 84_999.99, 85_000, 85_000.01]
+    firm_liable_to_be_vat_registered_last_year: [true, true, true, true, true, true]
+  output:
+    # Registered above £83,000.
+    firm_vat_registered: [false, false, true, true, true, true]
+    # 83,000.01 * 0.2 = 16,600.002; 84,999.99 * 0.2 = 16,999.998;
+    # 85,000 * 0.2 = 17,000; 85,000.01 * 0.2 = 17,000.002.
+    firm_vat: [0, 0, 16_600.002, 16_999.998, 17_000, 17_000.002]
+
+- name: 2023, a penny below, at and a penny above each threshold without the flag
+  period: 2023
+  absolute_error_margin: 0.01
+  input:
+    firm_standard_rated_supplies: [82_999.99, 83_000, 83_000.01, 84_999.99, 85_000, 85_000.01]
+  output:
+    # Registered above £85,000 only.
+    firm_vat_registered: [false, false, false, false, false, true]
+    firm_vat: [0, 0, 0, 0, 0, 17_000.002]
