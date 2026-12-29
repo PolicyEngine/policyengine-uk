@@ -1,26 +1,30 @@
 """capital_gains_tax works its bands out for one of the people without gains.
 
 Most people have no gains, and the exemption passes cost far more than the rest
-of the formula. Where donors' own tax falls short of their gifts, the Gift Aid
-charge reads this tax in each comparison of allowance choices, so the cost can
-count many times over. All households here are made up.
+of the formula. The Gift Aid charge can read this tax in each comparison of
+allowance choices, so the cost can count many times over. All households here
+are made up.
 
 Invariants:
 
 1. A person's tax has the same bits whoever else is in the simulation, with
    people without gains around them or not, and under reforms with rates that
    are infinite or below nothing.
-2. Under current law a person without gains pays exactly nothing.
+2. Under current law a person without gains pays exactly nothing, not minus
+   nothing. Rates below nothing give minus nothing, as the full formula does.
 3. The passes see the people with gains and one person without.
 4. An income that is not a number still gives a tax that is not a number, with
    or without gains, so checks for broken values keep seeing it.
-5. A reform can set the exempt amount or the relief rate person by person.
+5. A reform can set the exempt amount or the relief rate person by person, also
+   with several people without gains. A calculation on some of the households
+   refuses such a rate instead of taking another person's.
 """
 
 import numpy as np
 import pytest
 
 from policyengine_uk import Simulation
+from policyengine_uk.utils.household_subset import household_subset
 
 YEAR = 2025
 GAIN_INPUTS = (
@@ -92,7 +96,7 @@ def test_the_tax_has_the_same_bits_among_people_without_gains(seed):
     assert (alone > 0).sum() > 60
     assert alone.dtype == among.dtype
     assert alone.tobytes() == among[:, 0].tobytes()
-    assert not among[:, 1:].any()
+    assert among[:, 1:].tobytes() == np.zeros_like(among[:, 1:]).tobytes()
 
 
 def test_nobody_with_gains_gives_nil_for_everyone():
@@ -100,7 +104,8 @@ def test_nobody_with_gains_gives_nil_for_everyone():
     for name in people:
         if "capital_gains" in name:
             people[name] = np.zeros(5)
-    assert tax(people).tolist() == [0] * 5
+    result = tax(people)
+    assert result.tobytes() == np.zeros_like(result).tobytes()
 
 
 def test_the_exemption_passes_see_one_person_without_gains(monkeypatch):
@@ -152,13 +157,15 @@ BELOW_NOTHING = {
 }
 
 
+INFINITE_RELIEF_RATE = {CGT + "badr.rate": {str(YEAR): float("inf")}}
+
+
 @pytest.mark.parametrize(
-    "reform",
-    [None, {CGT + "badr.rate": {str(YEAR): float("inf")}}, BELOW_NOTHING],
+    "reform,without_gains",
+    [(None, 0.0), (INFINITE_RELIEF_RATE, np.nan), (BELOW_NOTHING, -0.0)],
     ids=("current-law", "infinite-rate", "rates-below-nothing"),
 )
-def test_everyone_gets_the_bits_they_would_get_alone(reform):
-    """Alone, a person is always worked out, with gains or without."""
+def test_everyone_gets_the_bits_they_would_get_alone(reform, without_gains):
     people = {
         "employment_income": np.array([30_000.0, 60_000, 0, 20_000]),
         "capital_gains_before_response": np.array([0.0, 40_000, 0, 9_000]),
@@ -167,28 +174,58 @@ def test_everyone_gets_the_bits_they_would_get_alone(reform):
         tax({name: values[[i]] for name, values in people.items()}, reform)
         for i in range(4)
     ]
-    assert tax(people, reform).tobytes() == np.concatenate(alone).tobytes()
+    together = tax(people, reform)
+    assert together.tobytes() == np.concatenate(alone).tobytes()
+    # Alone, too, the formula could lose the sign or the broken value.
+    np.testing.assert_array_equal(together[[0, 2]], [without_gains] * 2)
+    if not np.isnan(without_gains):
+        assert (np.signbit(together[[0, 2]]) == np.signbit(without_gains)).all()
+
+
+def fixed_gains(gains, gain_input=None):
+    """£60,000 of pay each, and gains that don't respond to the tax rates."""
+    gains = np.array(gains, dtype=float)
+    people = {
+        "employment_income": np.full(len(gains), 60_000.0),
+        "capital_gains_before_response": gains,
+        "capital_gains_behavioural_response": np.zeros(len(gains)),
+        "capital_gains_badr_behavioural_response": np.zeros(len(gains)),
+    }
+    if gain_input:
+        people[gain_input] = gains
+    return people
 
 
 @pytest.mark.parametrize(
     "path,values,gain_input,expected",
     [
-        # £60,000 of pay, so gains bear 24%: £7,000 and £5,000 after the exemption.
-        ("annual_exempt_amount", [0.0, 3_000, 5_000], None, [0, 1_680, 1_200]),
+        # Gains bear 24% above the basic rate band: £7,000 and £5,000 after
+        # the exemption.
+        (
+            "annual_exempt_amount",
+            [0.0, 9_000, 3_000, 5_000],
+            None,
+            [0, 0, 1_680, 1_200],
+        ),
         # £7,000 of relief gains after the exemption, at 10% and 20%.
-        ("badr.rate", [0.0, 0.1, 0.2], "capital_gains_badr", [0, 700, 1_400]),
+        (
+            "badr.rate",
+            [0.0, 0.3, 0.1, 0.2],
+            "capital_gains_badr",
+            [0, 0, 700, 1_400],
+        ),
     ],
 )
 def test_a_reform_can_set_a_value_for_each_person(path, values, gain_input, expected):
-    gains = np.array([0.0, 10_000, 10_000])
-    people = {
-        "employment_income": np.full(3, 60_000.0),
-        "capital_gains_before_response": gains,
-        # Hold the gains, which otherwise respond to the change in tax rates.
-        "capital_gains_behavioural_response": np.zeros(3),
-        "capital_gains_badr_behavioural_response": np.zeros(3),
-    }
-    if gain_input:
-        people[gain_input] = gains
+    people = fixed_gains([0, 0, 10_000, 10_000], gain_input)
     result = tax(people, {CGT + path: {str(YEAR): values}})
     assert result == pytest.approx(expected)
+
+
+def test_some_of_the_households_never_get_another_persons_rate():
+    people = fixed_gains([0, 10_000], "capital_gains_badr")
+    simulation = simulate(people, {CGT + "badr.rate": {str(YEAR): [0.1, 0.2]}})
+    with household_subset(simulation, "second", np.array([False, True])) as homes:
+        assert homes.simulation.populations["person"].count == 1
+        with pytest.raises(ValueError, match="length is 2 while there are 1"):
+            homes.simulation.calculate("capital_gains_tax", YEAR)
