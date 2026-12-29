@@ -69,3 +69,107 @@
     carer_additional_person_weeks: 13
   output:
     oxford_council_tax_reduction: 187.50
+
+- name: Oxford takes the weeks from the supplement when Carer Support Payment is reduced
+  # 13 x 11.70 = 152.10. Another benefit leaves 13 x 40 = 520 of Carer Support Payment.
+  # 465 + 11.70 = 476.70 a week stays within 480.
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    age: 35
+    country: ENGLAND
+    local_authority: OXFORD
+    council_tax: 1800
+    council_tax_reduction_universal_credit_award: true
+    oxford_council_tax_reduction_universal_credit_income: 24332.1
+    carer_support_payment: 520
+    scottish_carer_supplement: 152.1
+  output:
+    oxford_council_tax_reduction: 1800
+
+- name: Oxford takes 14 weeks from the supplement when 13 weeks of care span 14
+  # 163.80 / 11.70 = 14. 468 + 11.70 = 479.70 a week stays within 480.
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    age: 35
+    country: ENGLAND
+    local_authority: OXFORD
+    council_tax: 1800
+    council_tax_reduction_universal_credit_award: true
+    oxford_council_tax_reduction_universal_credit_income: 24499.8
+    carer_support_payment: 1123.85
+    scottish_carer_supplement: 163.8
+  output:
+    oxford_council_tax_reduction: 1800
+
+- name: Oxford takes three weeks from an additional payment of £31.20
+  # 31.20 / 10.40 = 3 weeks at 467 + 11.70 + 10.40 = 489.10, over 480.
+  # (49 x 1,800 + 3 x 1,350) / 52 = 1,774.04.
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    age: 35
+    country: ENGLAND
+    local_authority: OXFORD
+    council_tax: 1800
+    council_tax_reduction_universal_credit_award: true
+    oxford_council_tax_reduction_universal_credit_income: 24436.1
+    carer_support_payment: 1123.85
+    scottish_carer_supplement: 152.1
+    carer_additional_person_payment: 31.2
+    carer_additional_people_count: 1
+  output:
+    oxford_council_tax_reduction: 1774.04
+
+- name: Oxford takes three weeks from £31.20 beside 13 entered weeks of Carer Support Payment
+  # As above.
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    age: 35
+    country: ENGLAND
+    local_authority: OXFORD
+    council_tax: 1800
+    council_tax_reduction_universal_credit_award: true
+    oxford_council_tax_reduction_universal_credit_income: 24436.1
+    carer_support_payment: 1123.85
+    carer_support_payment_weeks: 13
+    scottish_carer_supplement: 152.1
+    carer_additional_person_payment: 31.2
+    carer_additional_people_count: 1
+  output:
+    oxford_council_tax_reduction: 1774.04
+
+- name: Oxford holds to weeks that were entered
+  # 152.10 over 26 weeks is 5.85 a week: 475 + 5.85 = 480.85, over 480.
+  # (26 x 1,800 + 26 x 1,350) / 52 = 1,575.
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    age: 35
+    country: ENGLAND
+    local_authority: OXFORD
+    council_tax: 1800
+    council_tax_reduction_universal_credit_award: true
+    oxford_council_tax_reduction_universal_credit_income: 24852.1
+    carer_support_payment: 1123.85
+    carer_support_payment_weeks: 26
+    scottish_carer_supplement: 152.1
+  output:
+    oxford_council_tax_reduction: 1575
+
+- name: Oxford spreads a payment without a rate or weeks over the year
+  # 499.50 + 11.29 / 52 = 499.72 a week, within 500 (100% in 2025-26).
+  period: 2025
+  absolute_error_margin: 0.01
+  input:
+    age: 35
+    country: ENGLAND
+    local_authority: OXFORD
+    council_tax: 1800
+    council_tax_reduction_universal_credit_award: true
+    oxford_council_tax_reduction_universal_credit_income: 25985.29
+    scottish_carer_supplement: 11.29
+  output:
+    oxford_council_tax_reduction: 1800
