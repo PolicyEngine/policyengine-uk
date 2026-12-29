@@ -200,7 +200,7 @@ def adult(draw, ages):
         has_education_maintenance_funding=draw(rarely),
         student_loans=draw(st.sampled_from([0, 0, 0, 3_000])),
         education_grants=draw(st.sampled_from([0, 0, 0, 1_500])),
-        aa_category=draw(st.sampled_from(["NONE", "NONE", "NONE", "LOWER"])),
+        attendance_allowance=draw(st.sampled_from([0, 0, 0, 3_988])),
         armed_forces_independence_payment=draw(st.sampled_from([0, 0, 0, 8_000])),
         dla_sc_category=draw(st.sampled_from(["NONE", "NONE", "NONE", "MIDDLE"])),
         pip_dl_category=draw(st.sampled_from(["NONE", "NONE", "STANDARD"])),
@@ -1036,8 +1036,8 @@ def test_student_head_moves_non_dependant_to_joint_tenant():
         situation={"people": people, "benunits": benunits, "households": households}
     )
     np.testing.assert_array_equal(
-        simulation.calculate("uc_non_dependants_counted", year),
-        [True, False, False, False, True, False],
+        simulation.calculate("uc_non_dependant_claim", year),
+        [0, 0, 1, 0, 0, 2],
     )
     universal_credit = simulation.calculate("universal_credit", year)
     assert np.isclose(universal_credit[1] - universal_credit[4], 12 * 96.55, atol=0.01)

@@ -32,6 +32,11 @@ IDENTIFIERS = {
     "person_household_id",
 }
 
+# This holds a family's position in the order entered, so the number moves with the
+# order. The family it names must not: test_uc_shared_non_dependant_claim_properties.py
+# checks that, and every amount that follows from it is compared here.
+POSITIONS = {"uc_non_dependant_claim"}
+
 # These name one of several equals of the same age, so one of them has to come first. The
 # amounts are those that follow the first of two twins.
 ON_PURPOSE = {
@@ -368,7 +373,7 @@ def changed_by_order(seed, count, year, equal_ages, skip):
     listed, relisted = simulate(tables, year), simulate(shuffled, year)
     changed = {}
     for name, variable in system.variables.items():
-        if name in IDENTIFIERS | TOO_SLOW | skip:
+        if name in IDENTIFIERS | POSITIONS | TOO_SLOW | skip:
             continue
         entity = variable.entity.key
         period = f"{year}-06" if variable.definition_period == "month" else str(year)
@@ -400,4 +405,4 @@ def test_order_changes_nothing_where_ages_are_equal(year):
 
 def test_every_exception_is_a_variable():
     named = ON_PURPOSE | TOO_SLOW | KNOWN_FAILURES | KNOWN_FAILURES_AT_EQUAL_AGES
-    assert named <= set(system.variables)
+    assert named | POSITIONS <= set(system.variables)

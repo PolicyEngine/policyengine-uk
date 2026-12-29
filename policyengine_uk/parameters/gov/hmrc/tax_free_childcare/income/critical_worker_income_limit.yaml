@@ -1,0 +1,17 @@
+description: HMRC allows Tax-Free Childcare to a critical worker whose extra earnings because of coronavirus take their adjusted net income over the ordinary limit, up to this amount.
+metadata:
+  unit: currency-GBP
+  period: year
+  label: Tax-Free Childcare income limit for critical workers with extra coronavirus earnings
+  reference:
+    - title: The Childcare Payments (Eligibility) Regulations 2015 - Regulation 15(1A) and (1B)
+      href: https://www.legislation.gov.uk/uksi/2015/448/regulation/15/2021-04-05
+    - title: The Childcare Payments (Coronavirus and Miscellaneous Amendments) Regulations 2020 - Regulation 3
+      href: https://www.legislation.gov.uk/uksi/2020/656/regulation/3/made
+values:
+  2015-01-01: 0
+  # Reg 15(1A)(a) names adjusted net income of the tax year 6 April 2020 to 5
+  # April 2021. It came into force on 21 July 2020: see
+  # critical_worker_declaration_periods.
+  2020-04-06: 150_000
+  2021-04-06: 0

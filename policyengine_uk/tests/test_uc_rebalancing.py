@@ -695,3 +695,313 @@ def test_inactive_health_cash_reconciles_with_currentmain_deductions(protected_f
     )
     assert sim.calculate("uc_benefit_cap_reduction", 2026)[0] == 0
     assert sim.calculate("uc_benefit_cap_reduction_after_floor", 2026)[0] == 0
+
+
+LCWRA_AMOUNT = "gov.dwp.universal_credit.elements.disabled.amount"
+NEW_CLAIMANT_AMOUNT = "gov.dwp.universal_credit.rebalancing.new_claimant_health_element"
+AFTER_REBALANCING_YEAR = uc_reform.REBALANCING_YEARS[-1] + 1
+EXTENDED_YEARS = range(2025, AFTER_REBALANCING_YEAR + 1)
+
+# Hand-worked 2026-27 annual amounts for a single claimant aged 40 (25 or over)
+# with no income:
+# - Standard allowance (UC Regs 2013 reg. 36 table, as substituted by
+#   SI 2026/113 reg. 3(3)(a)): £424.90/month * 12 = £5,098.80/year.
+# - Protected LCWRA element (UC Regs 2013 reg. 36 table, relabelled by UC Act
+#   2025 s. 2(1)(b) and substituted by SI 2026/113 reg. 3(3)(b)):
+#   £429.80/month * 12 = £5,157.60/year;
+#   total UC = £5,098.80 + £5,157.60 = £10,256.40/year.
+# - New-claimant LCWRA element (inserted into UC Regs 2013 reg. 36 table by
+#   UC Act 2025 s. 2(1)(a) from 6 April 2026, frozen for 2026-27 to 2029-30 by
+#   s. 3(1)): £217.26/month * 12 = £2,607.12/year;
+#   total UC = £5,098.80 + £2,607.12 = £7,705.92/year.
+SINGLE_OLD_SA_2026_ANNUAL = 5_098.80
+PROTECTED_LCWRA_2026_ANNUAL = 5_157.60
+NEW_CLAIMANT_LCWRA_ANNUAL = 2_607.12
+PROTECTED_UC_2026_ANNUAL = 10_256.40
+NEW_CLAIMANT_UC_2026_ANNUAL = 7_705.92
+
+
+def _single_40_situation(
+    entitled: bool = True, new_claimant: bool = False, years=YEARS
+) -> dict:
+    situation = {
+        "people": {
+            "person": {
+                "age": {year: 40 + year - 2026 for year in years},
+                "employment_income": {year: 0 for year in years},
+                "uc_limited_capability_for_WRA": {year: entitled for year in years},
+            }
+        },
+        "benunits": {"benunit": {"members": ["person"]}},
+        "households": {"household": {"members": ["person"]}},
+    }
+    if new_claimant:
+        situation["benunits"]["benunit"]["uc_receives_new_claimant_health_element"] = {
+            year: True for year in years
+        }
+    return situation
+
+
+def _build_with_lcwra_amount(situation: dict, route: str, amount: float) -> Simulation:
+    if route == "at_start":
+        return Simulation(
+            situation=situation,
+            reform={LCWRA_AMOUNT: {"2026-01-01.2100-12-31": amount}},
+        )
+    if route == "applied_parameter_changes":
+        sim = Simulation(situation=situation)
+        sim.calculate("universal_credit", 2026)
+        Scenario(parameter_changes={LCWRA_AMOUNT: amount}).apply(sim)
+        return sim
+    if route == "year_key":
+        return Simulation(
+            situation=situation,
+            reform={LCWRA_AMOUNT: {"2026": amount}},
+        )
+    raise ValueError(route)
+
+
+@pytest.mark.parametrize("route", ["at_start", "applied_parameter_changes", "year_key"])
+@pytest.mark.parametrize("new_claimant", [False, True])
+@pytest.mark.parametrize("amount", [0, 0.01, 1])
+def test_zero_lcwra_amount_keeps_rebalancing_health_element(
+    route, new_claimant, amount
+):
+    with pytest.warns(uc_reform.UCHealthElementOverrideWarning):
+        sim = _build_with_lcwra_amount(
+            _single_40_situation(entitled=True, new_claimant=new_claimant),
+            route,
+            amount,
+        )
+
+    expected_lcwra = (
+        NEW_CLAIMANT_LCWRA_ANNUAL if new_claimant else PROTECTED_LCWRA_2026_ANNUAL
+    )
+    expected_uc = (
+        NEW_CLAIMANT_UC_2026_ANNUAL if new_claimant else PROTECTED_UC_2026_ANNUAL
+    )
+    assert sim.calculate("uc_LCWRA_element", 2026)[0] == pytest.approx(
+        expected_lcwra, rel=0, abs=0.01
+    )
+    assert sim.calculate("universal_credit", 2026)[0] == pytest.approx(
+        expected_uc, rel=0, abs=0.01
+    )
+
+
+@pytest.mark.parametrize("new_claimant", [False, True])
+def test_unentitled_claimant_gets_nothing_with_zero_lcwra_amount(new_claimant):
+    with pytest.warns(uc_reform.UCHealthElementOverrideWarning):
+        sim = Simulation(
+            situation=_single_40_situation(entitled=False, new_claimant=new_claimant),
+            reform={LCWRA_AMOUNT: {"2026-01-01.2100-12-31": 0}},
+        )
+
+    assert sim.calculate("uc_LCWRA_element", 2026)[0] == 0
+    assert sim.calculate("universal_credit", 2026)[0] == pytest.approx(
+        SINGLE_OLD_SA_2026_ANNUAL, rel=0, abs=0.01
+    )
+
+
+@pytest.mark.parametrize("new_claimant", [False, True])
+def test_formula_replacement_reform_decides_who_gets_element_with_zero_amount(
+    new_claimant,
+):
+    from policyengine_core.reforms import Reform
+    from policyengine_uk.model_api import BenUnit, YEAR, Variable
+
+    class custom_lcwra_element(Variable):
+        value_type = float
+        entity = BenUnit
+        definition_period = YEAR
+        label = "uc_LCWRA_element (custom age>=50 condition)"
+
+        def formula(benunit, period, parameters):
+            return benunit.any(benunit.members("age", period) >= 50) * 1_000.0
+
+    custom_lcwra_element.__name__ = "uc_LCWRA_element"
+
+    class ReplaceLCWRAFormula(Reform):
+        def apply(self):
+            self.update_variable(custom_lcwra_element)
+
+    situation = {
+        "people": {
+            "older_without_lcwra": {
+                "age": {2026: 55},
+                "employment_income": {2026: 0},
+                "uc_limited_capability_for_WRA": {2026: False},
+            },
+            "younger_with_lcwra": {
+                "age": {2026: 40},
+                "employment_income": {2026: 0},
+                "uc_limited_capability_for_WRA": {2026: True},
+            },
+        },
+        "benunits": {
+            "older_unit": {
+                "members": ["older_without_lcwra"],
+                "uc_receives_new_claimant_health_element": {2026: new_claimant},
+            },
+            "younger_unit": {
+                "members": ["younger_with_lcwra"],
+                "uc_receives_new_claimant_health_element": {2026: new_claimant},
+            },
+        },
+        "households": {
+            "older_household": {"members": ["older_without_lcwra"]},
+            "younger_household": {"members": ["younger_with_lcwra"]},
+        },
+    }
+
+    # Wrapped by rebalancing: the replacement formula decides who has an
+    # element, and rebalancing pays its statutory 2026-27 rate even with £0.
+    before_load = Scenario.from_reform(
+        (ReplaceLCWRAFormula, {LCWRA_AMOUNT: {"2026-01-01.2100-12-31": 0}})
+    )
+    before_load.applied_before_data_load = True
+    with pytest.warns(uc_reform.UCHealthElementOverrideWarning):
+        wrapped = Simulation(situation=situation, scenario=before_load)
+
+    expected_lcwra = (
+        NEW_CLAIMANT_LCWRA_ANNUAL if new_claimant else PROTECTED_LCWRA_2026_ANNUAL
+    )
+    expected_uc = (
+        NEW_CLAIMANT_UC_2026_ANNUAL if new_claimant else PROTECTED_UC_2026_ANNUAL
+    )
+    assert list(wrapped.calculate("uc_LCWRA_element", 2026)) == pytest.approx(
+        [expected_lcwra, 0.0], rel=0, abs=0.01
+    )
+    assert list(wrapped.calculate("universal_credit", 2026)) == pytest.approx(
+        [expected_uc, SINGLE_OLD_SA_2026_ANNUAL], rel=0, abs=0.01
+    )
+
+    # Applied after rebalancing: the replacement formula directly governs.
+    with pytest.warns(uc_reform.UCHealthElementOverrideWarning):
+        direct = Simulation(
+            situation=situation,
+            reform=(
+                ReplaceLCWRAFormula,
+                {LCWRA_AMOUNT: {"2026-01-01.2100-12-31": 0}},
+            ),
+        )
+    assert list(direct.calculate("uc_LCWRA_element", 2026)) == pytest.approx(
+        [1_000.0, 0.0], rel=0, abs=0.01
+    )
+
+
+@pytest.mark.parametrize("new_claimant", [False, True])
+def test_zero_rebalancing_amounts_abolish_health_element(new_claimant):
+    sim = Simulation(
+        situation=_single_40_situation(entitled=True, new_claimant=new_claimant),
+        scenario=Scenario(
+            parameter_changes={
+                PROTECTED: 0,
+                NEW_CLAIMANT_AMOUNT: 0,
+            }
+        ),
+    )
+
+    assert sim.calculate("uc_LCWRA_element", 2026)[0] == 0
+    assert sim.calculate("universal_credit", 2026)[0] == pytest.approx(
+        SINGLE_OLD_SA_2026_ANNUAL, rel=0, abs=0.01
+    )
+
+
+@pytest.mark.parametrize("new_claimant", [False, True])
+def test_zero_compared_with_one_penny_in_2029_and_first_year_after_rebalancing(
+    new_claimant,
+):
+    situation = _single_40_situation(
+        entitled=True, new_claimant=new_claimant, years=EXTENDED_YEARS
+    )
+    with pytest.warns(uc_reform.UCHealthElementOverrideWarning):
+        zero_sim = Simulation(
+            situation=situation,
+            reform={LCWRA_AMOUNT: {"2026-01-01.2100-12-31": 0}},
+        )
+    with pytest.warns(uc_reform.UCHealthElementOverrideWarning):
+        penny_sim = Simulation(
+            situation=situation,
+            reform={LCWRA_AMOUNT: {"2026-01-01.2100-12-31": 0.01}},
+        )
+
+    for year in (2029, 2030):
+        assert zero_sim.calculate("uc_LCWRA_element", year)[0] == pytest.approx(
+            penny_sim.calculate("uc_LCWRA_element", year)[0], rel=0, abs=0.01
+        )
+        assert zero_sim.calculate("universal_credit", year)[0] == pytest.approx(
+            penny_sim.calculate("universal_credit", year)[0], rel=0, abs=0.01
+        )
+    if new_claimant:
+        # UC Act 2025 ss. 2(1)(a) and 3(1): frozen at £217.26/month through 2029-30
+        # (£217.26 * 12 = £2,607.12/year).
+        assert zero_sim.calculate("uc_LCWRA_element", 2029)[0] == pytest.approx(
+            NEW_CLAIMANT_LCWRA_ANNUAL, rel=0, abs=0.01
+        )
+    else:
+        # UC Act 2025 s. 4(2): protected floor never falls below £429.80 * 12.
+        assert (
+            zero_sim.calculate("uc_LCWRA_element", 2029)[0]
+            >= PROTECTED_LCWRA_2026_ANNUAL
+        )
+
+    # First year after REBALANCING_YEARS (2033-34): elements.disabled.amount
+    # applies directly again (£0 * 12 = £0 vs £0.01 * 12 = £0.12).
+    assert zero_sim.calculate("uc_LCWRA_element", AFTER_REBALANCING_YEAR)[0] == 0
+    assert penny_sim.calculate("uc_LCWRA_element", AFTER_REBALANCING_YEAR)[
+        0
+    ] == pytest.approx(0.12, rel=0, abs=1e-3)
+    assert (
+        penny_sim.calculate("universal_credit", AFTER_REBALANCING_YEAR)[0]
+        - zero_sim.calculate("universal_credit", AFTER_REBALANCING_YEAR)[0]
+    ) == pytest.approx(0.12, rel=0, abs=1e-2)
+
+
+@pytest.mark.parametrize("new_claimant", [False, True])
+def test_two_benefit_units_one_entitled_and_one_not_with_zero_amount(new_claimant):
+    situation = {
+        "people": {
+            "entitled_person": {
+                "age": {2026: 40},
+                "employment_income": {2026: 0},
+                "uc_limited_capability_for_WRA": {2026: True},
+            },
+            "unentitled_person": {
+                "age": {2026: 40},
+                "employment_income": {2026: 0},
+                "uc_limited_capability_for_WRA": {2026: False},
+            },
+        },
+        "benunits": {
+            "entitled_unit": {
+                "members": ["entitled_person"],
+                "uc_receives_new_claimant_health_element": {2026: new_claimant},
+            },
+            "unentitled_unit": {
+                "members": ["unentitled_person"],
+                "uc_receives_new_claimant_health_element": {2026: new_claimant},
+            },
+        },
+        "households": {
+            "entitled_household": {"members": ["entitled_person"]},
+            "unentitled_household": {"members": ["unentitled_person"]},
+        },
+    }
+    with pytest.warns(uc_reform.UCHealthElementOverrideWarning):
+        sim = Simulation(
+            situation=situation,
+            reform={LCWRA_AMOUNT: {"2026-01-01.2100-12-31": 0}},
+        )
+
+    expected_lcwra = (
+        NEW_CLAIMANT_LCWRA_ANNUAL if new_claimant else PROTECTED_LCWRA_2026_ANNUAL
+    )
+    expected_uc = (
+        NEW_CLAIMANT_UC_2026_ANNUAL if new_claimant else PROTECTED_UC_2026_ANNUAL
+    )
+    assert list(sim.calculate("uc_LCWRA_element", 2026)) == pytest.approx(
+        [expected_lcwra, 0.0], rel=0, abs=0.01
+    )
+    assert list(sim.calculate("universal_credit", 2026)) == pytest.approx(
+        [expected_uc, SINGLE_OLD_SA_2026_ANNUAL], rel=0, abs=0.01
+    )

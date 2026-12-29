@@ -103,7 +103,8 @@ WORKED_OUT = frozenset(
 
 # Formulas not run again. Their results are not sums of whole pennies: they
 # come from weekly rates, prices, percentages, responses to tax or phase-outs.
-# Their stored amounts are used.
+# Others only pass on one amount that is stored already. Their stored amounts
+# are used.
 TAKEN_AS_STORED = frozenset(
     {
         "additional_state_pension",
@@ -114,14 +115,19 @@ TAKEN_AS_STORED = frozenset(
         "car_fuel_benefit",
         "carer_support_payment",
         "carers_allowance",
+        "carers_allowance_supplement",
         "category_d_state_pension",
         "company_car_benefit",
         "employer_ni_fixed_employer_cost_change",
         "employment_income_behavioral_response",
+        "esa_contrib_reported_or_calculated",
         "jsa_contrib_calculated",
         "new_state_pension",
         "scottish_carer_supplement",
         "state_pension_age_addition",
+        "state_pension_deferral_increase",
+        "statutory_maternity_pay_received",
+        "statutory_paternity_pay_received",
     }
 )
 

@@ -1,0 +1,131 @@
+description: Weekly Employment and Support Allowance components in the applicable amount of a
+  working-age applicant under the Wales council tax reduction rules.
+work_related_activity:
+  description: Weekly work-related activity component in Wales working-age council tax reduction.
+  values:
+    2014-04-01:
+      value: 28.75
+      reference:
+      - title: W.S.I. 2014/66 reg 10(e)
+        href: https://www.legislation.gov.uk/wsi/2014/66/regulation/10/made
+    2015-04-01:
+      value: 29.05
+      reference:
+      - title: W.S.I. 2015/44 reg 11(f)
+        href: https://www.legislation.gov.uk/wsi/2015/44/regulation/11
+    2017-04-01:
+      value: 29.35
+      reference:
+      - title: W.S.I. 2017/46 reg 6(d)
+        href: https://www.legislation.gov.uk/wsi/2017/46/regulation/6
+    2021-04-01:
+      value: 29.7
+      reference:
+      - title: W.S.I. 2021/34 reg 8(c)(i)
+        href: https://www.legislation.gov.uk/wsi/2021/34/regulation/8
+    2022-04-01:
+      value: 30.6
+      reference:
+      - title: W.S.I. 2022/51 reg 8(e)(i)
+        href: https://www.legislation.gov.uk/wsi/2022/51/regulation/8
+    2023-04-01:
+      value: 33.7
+      reference:
+      - title: W.S.I. 2023/47 reg 9(e)(i)
+        href: https://www.legislation.gov.uk/wsi/2023/47/regulation/9
+    2024-04-01:
+      value: 35.95
+      reference:
+      - title: W.S.I. 2024/56 reg 8(e)
+        href: https://www.legislation.gov.uk/wsi/2024/56/regulation/8
+    2025-04-01:
+      value: 36.55
+      reference:
+      - title: W.S.I. 2025/59 reg 9(e)
+        href: https://www.legislation.gov.uk/wsi/2025/59/regulation/9
+    2026-04-01:
+      value: 37.95
+      reference:
+      - title: W.S.I. 2026/13 reg 11
+        href: https://www.legislation.gov.uk/wsi/2026/13/regulation/11
+  metadata:
+    label: Wales working-age CTR work-related activity component
+    unit: currency-GBP
+    period: week
+    uprating: gov.benefit_uprating_cpi
+    reference:
+    - title: The Council Tax Reduction Schemes and Prescribed Requirements (Wales) Regulations 2013 Sch. 7 paras. 18-24
+      href: https://www.legislation.gov.uk/wsi/2013/3029/schedule/7
+support:
+  description: Weekly support component in Wales working-age council tax reduction.
+  values:
+    2014-04-01:
+      value: 35.75
+      reference:
+      - title: W.S.I. 2014/66 reg 10
+        href: https://www.legislation.gov.uk/wsi/2014/66/regulation/10/made
+    2015-04-01:
+      value: 36.2
+      reference:
+      - title: W.S.I. 2015/44 reg 11(g)
+        href: https://www.legislation.gov.uk/wsi/2015/44/regulation/11
+    2017-04-01:
+      value: 36.55
+      reference:
+      - title: W.S.I. 2017/46 reg 6
+        href: https://www.legislation.gov.uk/wsi/2017/46/regulation/6
+    2018-04-01:
+      value: 37.65
+      reference:
+      - title: W.S.I. 2018/14 reg 10(e)
+        href: https://www.legislation.gov.uk/wsi/2018/14/regulation/10
+    2019-04-01:
+      value: 38.55
+      reference:
+      - title: W.S.I. 2019/11 reg 7(c)
+        href: https://www.legislation.gov.uk/wsi/2019/11/regulation/7
+    2020-04-01:
+      value: 39.2
+      reference:
+      - title: W.S.I. 2020/16 reg 10(c)
+        href: https://www.legislation.gov.uk/wsi/2020/16/regulation/10
+    2021-04-01:
+      value: 39.4
+      reference:
+      - title: W.S.I. 2021/34 reg 8(c)
+        href: https://www.legislation.gov.uk/wsi/2021/34/regulation/8
+    2022-04-01:
+      value: 40.6
+      reference:
+      - title: W.S.I. 2022/51 reg 8(e)
+        href: https://www.legislation.gov.uk/wsi/2022/51/regulation/8
+    2023-04-01:
+      value: 44.7
+      reference:
+      - title: W.S.I. 2023/47 reg 9(e)
+        href: https://www.legislation.gov.uk/wsi/2023/47/regulation/9
+    2024-04-01:
+      value: 47.7
+      reference:
+      - title: W.S.I. 2024/56 reg 8
+        href: https://www.legislation.gov.uk/wsi/2024/56/regulation/8
+    2025-04-01:
+      value: 48.5
+      reference:
+      - title: W.S.I. 2025/59 reg 9
+        href: https://www.legislation.gov.uk/wsi/2025/59/regulation/9
+    2026-04-01:
+      value: 50.35
+      reference:
+      - title: W.S.I. 2026/13 reg 11
+        href: https://www.legislation.gov.uk/wsi/2026/13/regulation/11
+  metadata:
+    label: Wales working-age CTR support component
+    unit: currency-GBP
+    period: week
+    uprating: gov.benefit_uprating_cpi
+    reference:
+    - title: The Council Tax Reduction Schemes and Prescribed Requirements (Wales) Regulations 2013 Sch. 7 paras. 18-24
+      href: https://www.legislation.gov.uk/wsi/2013/3029/schedule/7
+metadata:
+  label: Wales working-age CTR Employment and Support Allowance components

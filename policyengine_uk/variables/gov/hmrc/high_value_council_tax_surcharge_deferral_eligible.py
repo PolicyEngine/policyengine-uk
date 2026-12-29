@@ -48,16 +48,18 @@ class high_value_council_tax_surcharge_deferral_eligible(Variable):
         "Whether a household that owes the surcharge on its main home can "
         "defer it: its income is at or below the income limit, or its capital "
         "is at or below the capital limit, or a member meets the disability "
-        "criteria. The surcharge on an additional home cannot be deferred. "
-        "The criteria are those the government confirmed on 28 "
-        "October 2026; regulations are to follow in 2027. The disability "
-        "criteria are Council Tax's own: a certified severe mental impairment "
+        "criteria. The 19 May 2026 consultation limits deferral to the "
+        "owner's main home, so the surcharge on an additional home cannot be "
+        "deferred. The 28 October 2026 response confirms the three "
+        "routes. Pending regulations, the model uses the consultation's "
+        "proposed Council Tax tests: certified severe mental impairment "
         "with a qualifying benefit, or a home with a room or space a disabled "
         "resident needs. council_tax_liability_disregard_category and "
         "has_council_tax_disabled_band_reduction give them where entered. The "
-        "data hold neither, so is_severely_disabled_for_benefits counts too. "
-        "The check that "
-        "the home has enough equity to secure the debt is not modelled. The "
+        "model uses is_severely_disabled_for_benefits as a proxy only when "
+        "the member's category is unknown. A negative band decision does "
+        "not rule out this separate route. The check that the home has "
+        "enough equity to secure the debt is not modelled. The "
         "formula makes nobody eligible where a reform abolishes the "
         "surcharge. Set this variable directly where the household's "
         "eligibility is known. An entered value stands even where a reform "
@@ -123,14 +125,15 @@ class high_value_council_tax_surcharge_deferral_eligible(Variable):
         else:
             meets_means_test = meets_income_test | meets_capital_test
 
-        # Council Tax's own two tests, where entered, and the benefit test that
-        # stands in for them in the data.
         category = people("council_tax_liability_disregard_category", period)
         impaired = category == category.possible_values.SEVERELY_MENTALLY_IMPAIRED
-        severely_disabled = people("is_severely_disabled_for_benefits", period)
+        band = "has_council_tax_disabled_band_reduction"
+        unknown = category == category.possible_values.UNKNOWN
+        impaired = impaired | (
+            unknown & people("is_severely_disabled_for_benefits", period)
+        )
         meets_disability_criteria = p.disability_route & (
-            household("has_council_tax_disabled_band_reduction", period)
-            | household.any(impaired | severely_disabled)
+            household(band, period) | household.any(impaired)
         )
 
         owes_surcharge = main_home_liability(household, period) > 0

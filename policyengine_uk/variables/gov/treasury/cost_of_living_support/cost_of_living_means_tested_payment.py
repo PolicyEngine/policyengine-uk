@@ -11,7 +11,10 @@ class cost_of_living_means_tested_payment(Variable):
         "with a qualifying benefit, and HMRC pays one with a qualifying tax "
         "credit and no qualifying benefit. In 2022-23 HMRC pays a benefit "
         "unit on tax credits alone only where its yearly award of either "
-        "credit reaches minimum_tax_credit_award."
+        "credit reaches minimum_tax_credit_award. The model tests awards over "
+        "the year. The first 2023-24 payment (decided_before_year) goes by an "
+        "award in February 2023 instead where "
+        "cost_of_living_payment_february_2023_award is entered."
     )
     entity = BenUnit
     definition_period = YEAR
@@ -23,6 +26,7 @@ class cost_of_living_means_tested_payment(Variable):
         "https://www.legislation.gov.uk/ukpga/2022/38/section/4",
         "https://www.legislation.gov.uk/ukpga/2023/7/section/1",
         "https://www.legislation.gov.uk/ukpga/2023/7/section/3",
+        "https://www.legislation.gov.uk/uksi/2023/361/made",
     ]
 
     def formula(benunit, period, parameters):
@@ -39,4 +43,17 @@ class cost_of_living_means_tested_payment(Variable):
             on_tax_credit = on_tax_credit | (
                 (award > 0) & (award >= p.minimum_tax_credit_award)
             )
-        return p.amount * (on_benefit | on_tax_credit)
+        qualifies = on_benefit | on_tax_credit
+        # The first 2023-24 payment goes by an award in February 2023. Without
+        # an entry the award for the year stands for that one too.
+        february_award = benunit("cost_of_living_payment_february_2023_award", period)
+        states = february_award.possible_values
+        qualified_before_year = (february_award == states.HAD_AWARD) | (
+            qualifies & (february_award != states.HAD_NO_AWARD)
+        )
+        # A reform can set the year's total below the part decided before it.
+        decided_before_year = min_(p.decided_before_year, p.amount)
+        return (
+            decided_before_year * qualified_before_year
+            + (p.amount - decided_before_year) * qualifies
+        )

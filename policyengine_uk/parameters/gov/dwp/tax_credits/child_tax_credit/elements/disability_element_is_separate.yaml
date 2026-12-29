@@ -1,0 +1,14 @@
+description: Whether the Child Tax Credit disability element is an element of its own. Before 6 April 2017 the individual element had a higher rate for a disabled or severely disabled child or qualifying young person instead. The daily rate is rounded up once for each element.
+values:
+  2003-04-06: false
+  2015-01-01: false
+  2017-04-06: true
+metadata:
+  unit: bool
+  period: year
+  label: Child Tax Credit disability element is separate
+  reference:
+    - title: The Child Tax Credit Regulations 2002, regulation 7(4) before 6 April 2017
+      href: https://www.legislation.gov.uk/uksi/2002/2007/regulation/7/2016-04-06
+    - title: The Child Tax Credit Regulations 2002, regulation 7(2)(c) and (5) from 6 April 2017
+      href: https://www.legislation.gov.uk/uksi/2002/2007/regulation/7/2017-04-06

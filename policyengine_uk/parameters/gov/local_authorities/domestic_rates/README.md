@@ -1,1 +1,1 @@
-# Domestic Rates
+# Domestic rates

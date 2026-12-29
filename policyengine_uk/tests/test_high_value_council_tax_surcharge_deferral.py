@@ -6,7 +6,8 @@ does not deduct the surcharge, so the test does not depend on its own result.
 
 A reform that removes the surcharge itself leaves nothing to defer.
 
-These examples check penny boundaries. Large inputs can lose pence before summing.
+The penny checks cover selected combinations of income and savings.
+Share reconciliation and calculated household income can retain rounding errors.
 """
 
 import random
@@ -87,6 +88,45 @@ def abolish(name):
 
 def value(sim, variable):
     return float(sim.calculate(variable, YEAR)[0])
+
+
+@pytest.mark.parametrize("band", [None, True, False])
+@pytest.mark.parametrize("reverse", [False, True])
+def test_other_households_band_decision_does_not_block_pip(band, reverse):
+    homes = ["pip", "other"]
+    if reverse:
+        homes.reverse()
+    data = {"people": {}, "benunits": {}, "households": {}}
+    for name in homes:
+        inputs = situation(96_000, savings=60_000)
+        data["people"][name] = inputs["people"]["owner"]
+        data["benunits"][name] = {"members": [name]}
+        data["households"][name] = {**inputs["households"]["home"], "members": [name]}
+    data["people"]["pip"]["pip_dl"] = {YEAR: 8_500}
+    if band is not None:
+        data["households"]["other"]["has_council_tax_disabled_band_reduction"] = {
+            YEAR: band
+        }
+
+    sim = Simulation(situation=data)
+    deferred = sim.calculate("high_value_council_tax_surcharge_deferred", YEAR)
+    assert deferred[homes.index("pip")] == 2_500
+    assert deferred[homes.index("other")] == (2_500 if band else 0)
+
+
+@pytest.mark.parametrize(
+    "category, expected", [("UNKNOWN", 2_500), ("NOT_DISREGARDED", 0)]
+)
+def test_negative_band_decision_leaves_disregard_route_open(category, expected):
+    data = situation(
+        96_000, savings=60_000, has_council_tax_disabled_band_reduction=False
+    )
+    data["people"]["owner"].update(
+        pip_dl={YEAR: 8_500},
+        council_tax_liability_disregard_category={YEAR: category},
+    )
+    sim = Simulation(situation=data)
+    assert value(sim, "high_value_council_tax_surcharge_deferred") == expected
 
 
 def test_the_switch_raises_net_income_by_the_deferred_amount():

@@ -1,4 +1,7 @@
 from policyengine_uk.model_api import *
+from policyengine_uk.variables.gov.dwp.pension_credit.pension_credit_income import (
+    capital_after_class_3_exclusion,
+)
 from policyengine_uk.utils.capital_valuation import SECURED_DEBT, exact_amount
 from policyengine_uk.utils.part_2_capital import equitable_life_capital_total
 from policyengine_uk.variables.gov.local_authorities.council_tax_reduction.config import (
@@ -45,7 +48,9 @@ class council_tax_reduction_assessable_capital(Variable):
         "defaults to nil because the survey does not record it). "
         "For pensioner claims in England, Wales or Scotland made by this "
         "benefit unit's claimant or partner, a recorded zero financial total "
-        "(benunit_reported_capital) replaces only the savings proxy. Positive, "
+        "(benunit_reported_capital) replaces only the savings proxy. When excluding "
+        "Class 3 ends Pension Credit, a positive financial report also replaces "
+        "that proxy. Other positive, "
         "unrecorded or nonfinite reports retain that proxy, as does a household "
         "head who applies alone. Land and property retain the valuation above. "
         "The schemes also "
@@ -107,11 +112,15 @@ class council_tax_reduction_assessable_capital(Variable):
         # The applicant and partner form the capital unit (SI 2012/2885
         # Sch 1 para 11; WSI 2013/3029 Sch 1 paras 5 and 25; SSI 2012/319
         # regs 21 and 41). A recorded zero needs no asset-specific valuation.
-        known_zero_financial_capital = (
+        pensioner_family = (
             ((country == Country.ENGLAND) | wales | scotland)
             & ~working_age
             & applicant_family
-            & (benunit("benunit_reported_capital", period) == 0)
+        )
+        report = exact_amount(benunit("benunit_reported_capital", period))
+        known_zero = pensioner_family & (report == 0)
+        use_report = known_zero | capital_after_class_3_exclusion(
+            benunit, period, pensioner_family & (report > 0)
         )
         # SI 2012/2886 Sch para 37(6), WSI 2013/3029 Sch 6 para 9(6) and SSI
         # 2012/303 reg 26: with an award of Universal Credit, the authority
@@ -143,7 +152,7 @@ class council_tax_reduction_assessable_capital(Variable):
         for source in p.sources:
             value = max_(0, exact_amount(benunit.household(source, period)))
             if source == "savings":
-                value = where(known_zero_financial_capital, 0, value)
+                value = where(use_report, report, value)
             if source in p.sale_expenses.sources:
                 value = value * (1 - p.sale_expenses.rate)
             if source in SECURED_DEBT:

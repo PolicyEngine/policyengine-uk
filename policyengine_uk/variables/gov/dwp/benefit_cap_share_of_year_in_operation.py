@@ -12,7 +12,8 @@ class benefit_cap_share_of_year_in_operation(Variable):
         "2016-17 (gov.dwp.benefit_cap_in_operation_in_northern_ireland). It is "
         "1 everywhere else, including for an unknown country. The reductions "
         "for Universal Credit (uc_benefit_cap_reduction) and Housing Benefit "
-        "(housing_benefit_benefit_cap_reduction) are multiplied by it."
+        "(housing_benefit_benefit_cap_reduction) are multiplied by it, for "
+        "Housing Benefit after any grace period weeks come off it."
     )
     definition_period = YEAR
     unit = "/1"
