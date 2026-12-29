@@ -404,8 +404,8 @@ def awards_in_each_period(family, plain, i):
 
 
 def test_debts_come_out_of_periods_with_an_award_beside_a_supplied_welfare_total():
-    """The total entered fixes the year's benefit cap reduction, which falls on
-    the periods in proportion to their awards. Debts take the rate times the
+    """The total entered less the year's award is spread evenly over the year, and
+    the cap applies in each period (reg. 81). Debts take the rate times the
     standard allowance in each period, but leave a penny."""
     year = 2026
     families, plain = draw_families(year), results(year, 0)
@@ -424,10 +424,14 @@ def test_debts_come_out_of_periods_with_an_award_beside_a_supplied_welfare_total
         if sum(awards) < 0.01:
             assert result["universal_credit"][i] == 0
             continue
-        excess = max(0, totals[i] - plain["uc_benefit_cap"][i])
-        taken = max(0, excess - plain["uc_childcare_element"][i]) / sum(awards)
+        whole = to_the_penny if uses_monthly_awards(family) else float
+        others = whole((totals[i] - sum(awards)) / 12)
+        cap = float(plain["uc_benefit_cap"][i]) / 12
+        room = np.inf
+        if np.isfinite(cap):
+            room = whole(cap) + whole(float(plain["uc_childcare_element"][i]) / 12)
         demand = monthly_debt(family, plain, i)
-        left = [award * max(0, 1 - taken) for award in awards]
+        left = [award - max(0, min(award, award + others - room)) for award in awards]
         debts = [min(demand, max(0, paid - 0.01)) for paid in left]
         assert result["uc_deductions"][i] == pytest.approx(sum(debts), abs=0.02)
         assert result["universal_credit"][i] == pytest.approx(

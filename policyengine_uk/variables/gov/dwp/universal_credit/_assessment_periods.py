@@ -173,7 +173,8 @@ def awards_by_period(benunit, period, parameters):
 
 def benefit_cap_reductions_by_period(benunit, period, awards):
     """uc_benefit_cap_reduction in each assessment period with an award. The
-    other welfare benefits, the cap and the childcare costs element are the
+    other welfare benefits, which are the total less the award whether the model
+    or a caller gives the total, the cap and the childcare costs element are the
     same in each. In a year in which the cap is in operation for a part only,
     each period has that share of its reduction, as the year does."""
     other_benefits = benunit("uc_benefit_cap_welfare_benefits", period).astype(
