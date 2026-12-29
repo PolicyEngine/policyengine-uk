@@ -41,11 +41,15 @@ class ebr_council_tax_rebate(Variable):
         p = parameters(period).gov.treasury.energy_bills_rebate.council_tax_rebate
         country = household("country", period)
         # All three nations paid by the band after the disabled band reduction.
+        # Outside England the reduction itself has to be entered: a copied
+        # dataset gives a home without a charged band the default, band D.
+        reduced = household("has_council_tax_disabled_band_reduction", period)
         in_qualifying_band = np.isin(
             where(
                 np.isin(
                     country.decode_to_str(), list(p.disabled_band_reduction_countries)
-                ),
+                )
+                & (reduced | (country == country.possible_values.ENGLAND)),
                 household(
                     "council_tax_band_after_disabled_band_reduction", period
                 ).decode_to_str(),
