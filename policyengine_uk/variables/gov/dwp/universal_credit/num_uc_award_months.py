@@ -1,6 +1,7 @@
 from policyengine_uk.model_api import *
-from policyengine_uk.utils.supplied_inputs import is_supplied_input
-from policyengine_uk.utils.uc_suspension import suspended_months, suspension_award
+from policyengine_uk.variables.gov.dwp.universal_credit._assessment_periods import (
+    periods_in_payment,
+)
 
 
 class num_uc_award_months(Variable):
@@ -16,12 +17,4 @@ class num_uc_award_months(Variable):
     reference = "https://www.legislation.gov.uk/uksi/2021/807/regulation/2"
 
     def formula(benunit, period, parameters):
-        payment = benunit("universal_credit", period)
-        if not 0 < suspended_months(
-            parameters, period
-        ) < MONTHS_IN_YEAR or is_supplied_input(
-            benunit, "universal_credit", period, payment
-        ):
-            return MONTHS_IN_YEAR * (payment > 0)
-        _, months = suspension_award(benunit, period, parameters)
-        return where(payment > 0, months, 0)
+        return periods_in_payment(benunit, period, parameters).sum(axis=0)
