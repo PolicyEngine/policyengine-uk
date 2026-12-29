@@ -2,6 +2,40 @@ from policyengine_uk.model_api import *
 from policyengine_uk.utils.dates import add_months_to_yyyymmdd, birth_day
 from policyengine_uk.utils.reform_roles import entered
 
+FIRST_YEAR = 2019
+# Applications opened on 21 October 2019. The upper age rose from 19 to 20 on
+# 16 November 2025 (SSI 2025/340).
+OPENINGS = {2019: 20191021, 2025: 20251116}
+
+
+def opening_day(year):
+    """The first day of the tax year on which the year's upper age applies."""
+    return OPENINGS.get(year, year * 10000 + 406)
+
+
+def assumed_application(born, period, parameters):
+    """The day on which a carer with full take-up applies in the tax year, or 0.
+
+    They apply on the first day they can, and again a year after each grant
+    (reg 7(3)). So nobody gets more than the three grants, or four since 16
+    November 2025, that reg 7(6) allows.
+    """
+    day = np.zeros(born.shape, dtype=np.int64)
+    last = day
+    for year in range(FIRST_YEAR, period.start.year + 1):
+        p = parameters(
+            period.offset(year - period.start.year, "year")
+        ).gov.social_security_scotland.young_carer_grant
+        lower = add_months_to_yyyymmdd(born, MONTHS_IN_YEAR * p.minimum_age)
+        upper = add_months_to_yyyymmdd(born, MONTHS_IN_YEAR * p.maximum_age)
+        again = np.where(
+            last > 0, add_months_to_yyyymmdd(np.maximum(last, 10101), MONTHS_IN_YEAR), 0
+        )
+        day = np.maximum(np.maximum(lower, opening_day(year)), again)
+        day = np.where((day < upper) & (day < (year + 1) * 10000 + 406), day, 0)
+        last = np.where(day > 0, day, last)
+    return day
+
 
 class young_carer_grant(Variable):
     label = "Young Carer Grant"
@@ -29,9 +63,11 @@ class young_carer_grant(Variable):
         "Enter young_carer_grant_last_application to enforce a year between "
         "successful applications. An application in the tax year itself is the "
         "one that is paid in that year, whoever else in the home could apply. "
-        "Otherwise assume no previous application "
-        "prevents payment. Other applicants outside the home and lifetime "
-        "limits are outside the model. "
+        "Otherwise the model assumes with an entered birthday that the carer "
+        "applied on the first day they could and again a year after each "
+        "grant, so there is none in the year of the upper age unless the last "
+        "application is entered. Without a birthday, applications are on 6 "
+        "October. Other applicants outside the home are outside the model. "
         "For UC, if gross savings include a grant received in the last 52 "
         "weeks, enter the unit's complete capital excluding the retained "
         "grant in uc_reported_capital. No saving is assumed automatically."
@@ -61,12 +97,12 @@ class young_carer_grant(Variable):
         # existing opening-day check, when the model inferred the birthday.
         days_to_opening = {2019: 15, 2025: 41}.get(year, 0)
         age_ok = (age >= p.minimum_age) & (age < p.maximum_age - days_to_opening / 365)
-        opening = {2019: 20191021, 2025: 20251116}.get(year, year * 10000 + 406)
+        opening = opening_day(year)
         last = person("young_carer_grant_last_application", period)
         next_year = (year + 1) * 10000 + 406
         # A successful application in this tax year is the one it pays for. In
         # 2025-26 that includes those before the upper age rose in November.
-        scheme_opening = max(20191021, year * 10000 + 406)
+        scheme_opening = max(OPENINGS[2019], year * 10000 + 406)
         applied = (last >= scheme_opening) & (last < next_year)
         given = np.zeros(person.count, dtype=bool)
         if entered(person, "date_of_birth", period):
@@ -84,7 +120,11 @@ class young_carer_grant(Variable):
             # SSI 2019/324 regs 4 and 7(3). Anyone under 19 earlier in
             # 2025-26 was still under 20 on 16 November (SSI 2025/340).
             lower = add_months_to_yyyymmdd(born, MONTHS_IN_YEAR * p.minimum_age)
-            age_ok = where(given, (lower < next_year) & (upper > opening), age_ok)
+            can_apply = (lower < next_year) & (upper > opening)
+            if (given & (last == 0)).any():
+                assumed = assumed_application(born, period, parameters)
+                can_apply = where(last == 0, assumed > 0, can_apply)
+            age_ok = where(given, can_apply, age_ok)
             anniversary = add_months_to_yyyymmdd(last, MONTHS_IN_YEAR)
             age_ok &= (last == 0) | ((anniversary < upper) & (anniversary < next_year))
             age_ok |= applied

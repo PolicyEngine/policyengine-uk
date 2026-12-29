@@ -95,6 +95,7 @@
     age: 19
     care_hours: 16
     date_of_birth: 20050407
+    young_carer_grant_last_application: 20230406
   output:
     young_carer_grant: 383.75
   absolute_error_margin: 0.01
@@ -128,6 +129,7 @@
     age: 20
     care_hours: 16
     date_of_birth: 20060407
+    young_carer_grant_last_application: 20250406
   output:
     young_carer_grant: 405.1
   absolute_error_margin: 0.01
@@ -183,6 +185,7 @@
     age: 20
     care_hours: 16
     date_of_birth: 20060601
+    young_carer_grant_last_application: 20250501
   output:
     young_carer_grant: 405.1
   absolute_error_margin: 0.01
@@ -205,6 +208,7 @@
     age: 20
     care_hours: 16
     months_since_last_birthday: 4
+    young_carer_grant_last_application: 20250406
   output:
     young_carer_grant: 405.1
   absolute_error_margin: 0.01
@@ -229,6 +233,7 @@
     care_hours: 16
     date_of_birth: 20060407
     young_carer_grant_care_weeks: 9
+    young_carer_grant_last_application: 20250406
   output:
     young_carer_grant: 0
   absolute_error_margin: 0.01
@@ -426,6 +431,7 @@
       older:
         age: 20
         date_of_birth: 20060607
+        young_carer_grant_last_application: 20250501
         care_hours: 16
         cares_for_severely_disabled_person: true
       younger:
@@ -450,6 +456,7 @@
       older:
         age: 20
         date_of_birth: 20060607
+        young_carer_grant_last_application: 20250501
         care_hours: 16
         cares_for_severely_disabled_person: true
       younger:
@@ -465,3 +472,38 @@
       home: {members: [older, younger], country: SCOTLAND}
   output:
     young_carer_grant: [405.10, 0]
+
+# 16, 17 and 18 on 1 December 2021 to 2023. At 19 they can apply again from
+# 16 November 2025, a fortnight before turning 20.
+- name: Turning 16 in December 2021 gives three grants before November 2025 and a fourth after
+  absolute_error_margin: 0.05
+  input:
+    region: {2021: SCOTLAND, 2022: SCOTLAND, 2023: SCOTLAND, 2024: SCOTLAND, 2025: SCOTLAND}
+    age: {2021: 15, 2022: 16, 2023: 17, 2024: 18, 2025: 19}
+    date_of_birth: {2021: 20051201, 2022: 20051201, 2023: 20051201, 2024: 20051201, 2025: 20051201}
+    care_hours: {2021: 16, 2022: 16, 2023: 16, 2024: 16, 2025: 16}
+  output:
+    young_carer_grant: {2021: 308.15, 2022: 326.65, 2023: 359.65, 2024: 0, 2025: 390.25}
+
+# 16, 17 and 18 on 1 June 2022 to 2024 and 19 on 16 November 2025, the
+# four grants of reg 7(6). The next application could be on 16 November 2026.
+- name: Turning 20 in June 2026 after a grant on 16 November 2025 gives no fifth
+  absolute_error_margin: 0.05
+  input:
+    region: {2022: SCOTLAND, 2023: SCOTLAND, 2024: SCOTLAND, 2025: SCOTLAND, 2026: SCOTLAND}
+    age: {2022: 16, 2023: 17, 2024: 18, 2025: 19, 2026: 20}
+    date_of_birth: {2022: 20060601, 2023: 20060601, 2024: 20060601, 2025: 20060601, 2026: 20060601}
+    care_hours: {2022: 16, 2023: 16, 2024: 16, 2025: 16, 2026: 16}
+  output:
+    young_carer_grant: {2022: 326.65, 2023: 359.65, 2024: 383.75, 2025: 390.25, 2026: 0}
+
+# 21 October 2019 at 17 and 21 October 2020 at 18. 19 on 1 March 2021.
+- name: Aged 17 when applications opened
+  absolute_error_margin: 0.05
+  input:
+    region: {2019: SCOTLAND, 2020: SCOTLAND, 2021: SCOTLAND}
+    age: {2019: 17, 2020: 18, 2021: 19}
+    date_of_birth: {2019: 20020301, 2020: 20020301, 2021: 20020301}
+    care_hours: {2019: 16, 2020: 16, 2021: 16}
+  output:
+    young_carer_grant: {2019: 300, 2020: 305.1, 2021: 0}
