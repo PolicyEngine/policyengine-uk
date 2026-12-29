@@ -929,7 +929,7 @@ reason = "A reform can switch the surcharge off by neutralising its variable. No
 rule = "core.formulas.parameters-argument"
 path = "policyengine_uk/utils/couple_carer_award.py"
 function = "elder_then_less_work"
-finding = "system.parameters(period)"
+finding = "system.parameters"
 reason = "Shared helper of the carer benefit and the carer element. The first calls it from another helper, which has no parameters argument. It reads the simulation's own parameters, reforms included."
 
 [[include.exception]]
