@@ -27,7 +27,8 @@ class young_carer_grant(Variable):
         "everyone. If a younger carer applied first for the same person, "
         "enter young_carer_grant for everyone, including zero for the others. "
         "Enter young_carer_grant_last_application to enforce a year between "
-        "successful applications. Otherwise assume no previous application "
+        "successful applications. An application in the tax year itself is the "
+        "one that is paid in that year. Otherwise assume no previous application "
         "prevents payment. Other applicants outside the home and lifetime "
         "limits are outside the model. "
         "For UC, if gross savings include a grant received in the last 52 "
@@ -81,6 +82,8 @@ class young_carer_grant(Variable):
             age_ok = where(given, (lower < next_year) & (upper > opening), age_ok)
             anniversary = add_months_to_yyyymmdd(last, MONTHS_IN_YEAR)
             age_ok &= (last == 0) | ((anniversary < upper) & (anniversary < next_year))
+            # A successful application in this tax year is the one it pays for.
+            age_ok |= (last >= max(opening, year * 10000 + 406)) & (last < next_year)
         # Regulation 6: each cared-for person gets a disability benefit that
         # would qualify their carer for Carer's Allowance or carer's assistance.
         cares = (person("care_hours", period) >= p.minimum_weekly_hours) & person(
