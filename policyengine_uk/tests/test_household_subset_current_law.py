@@ -1,11 +1,11 @@
 """A household subset reads current law from its own copy of the baseline.
 
 A subset of a simulation (utils.household_subset) holds other people than the
-simulation, so it cannot read the simulation's current law. It makes a branch
-of the baseline holding the same households when something first reads it.
-That relies on policyengine-core's private record of where current-law values
-come from (``_CurrentLawSource``), so core_approval_tests.txt lists this file:
-a core version that changes the record fails here before it is pinned.
+simulation, so it cannot read the simulation's current law. Its baseline is a
+branch of the simulation's baseline that holds the same households. The subset
+also drops the current-law values supplied for the simulation's people, which
+policyengine-core keeps in a private attribute, so core_approval_tests.txt lists
+this file: a core version that changes it fails here before it is pinned.
 """
 
 import numpy as np
@@ -36,7 +36,7 @@ from policyengine_uk.utils.household_subset import household_subset
 
 
 @pytest.mark.parametrize("copies", [1, 3])
-def test_a_subset_copies_current_law_when_it_is_first_read(copies):
+def test_a_subset_reads_current_law_from_a_branch_of_its_baseline(copies):
     simulation = Simulation(
         situation=situation([NO_CHOICE, COUPLE, EMPLOYED], 2026),
         reform={
@@ -57,14 +57,12 @@ def test_a_subset_copies_current_law_when_it_is_first_read(copies):
     reformed = simulation.calculate("income_tax", 2026)
     assert (expected["income_tax"][kept] != reformed[kept]).any()
     with household_subset(simulation, "test", kept, copies=copies) as subset:
+        current_law = subset.simulation.baseline
+        assert current_law is whole.branches["test"]
         case = subset.simulation.get_branch("case")
         assert case.compares_with_current_law
-        case.calculate("income_tax", 2026)
         assert case.current_law_system is whole.tax_benefit_system
-        assert "test" not in whole.branches
-        current_law = case.current_law_simulation()
-        assert current_law is whole.branches["test"]
-        assert current_law is subset.simulation.baseline
+        assert case.current_law_simulation() is current_law
         for name, values in expected.items():
             assert np.array_equal(
                 current_law.calculate(name, 2026), np.tile(values[kept], copies)

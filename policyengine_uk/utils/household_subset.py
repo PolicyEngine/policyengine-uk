@@ -22,11 +22,9 @@ uses_outside_definition).
 """
 
 from contextlib import contextmanager
-from functools import partial
 from typing import Optional
 
 import numpy as np
-from policyengine_core.simulations.simulation import _CurrentLawSource
 
 from policyengine_uk.utils.compared_choices import (
     COMPARED,
@@ -237,26 +235,6 @@ def _positions(simulation, households, copies):
     return positions
 
 
-class _SubsetCurrentLaw(_CurrentLawSource):
-    """Where a subset's current-law values come from: a branch of its
-    parent's baseline holding the same entities. It is made when something
-    first reads current law, which most comparisons never do."""
-
-    def __init__(self, branch, restrict_baseline):
-        super().__init__(branch, compares=True, assigned=True)
-        self.restrict_baseline = restrict_baseline
-
-    def get(self, make_read_only):
-        if self.simulation is None:
-            self.simulation = self.restrict_baseline()
-        return self.simulation
-
-    def for_clone(self, *arguments):
-        # Core would let a clone build a copy from the clone's own inputs.
-        self.get(make_read_only=False)
-        return super().for_clone(*arguments)
-
-
 def _baseline_of(simulation):
     """The simulation ``simulation`` reads current law from, or None."""
     return getattr(simulation, "baseline", None)
@@ -314,12 +292,7 @@ def _restricted_branch(simulation, name, positions, copies, made):
     setattr(branch, WHOLE_POPULATION, (simulation, positions))
     baseline = _baseline_of(simulation)
     if baseline is not None and baseline is not simulation:
-        # Formulas read current law's rules without making the branch.
-        branch.default_tax_benefit_system_instance = baseline.tax_benefit_system
-        branch.__dict__["_current_law"] = _SubsetCurrentLaw(
-            branch,
-            partial(_restricted_branch, baseline, name, positions, copies, made),
-        )
+        branch.baseline = _restricted_branch(baseline, name, positions, copies, made)
     return branch
 
 
