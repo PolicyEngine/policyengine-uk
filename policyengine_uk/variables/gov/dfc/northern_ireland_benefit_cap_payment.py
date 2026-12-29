@@ -1,4 +1,47 @@
 from policyengine_uk.model_api import *
+from policyengine_uk.utils.benefit_cap import guardian_share, uc_grace_period_share
+from policyengine_uk.utils.supplied_inputs import is_supplied_input
+from policyengine_uk.variables.gov.dwp.housing_benefit.benefit_cap.housing_benefit_benefit_cap_reduction import (
+    housing_benefit_reduction,
+)
+
+
+def entered_award_limit(benunit, period, parameters, *, uc):
+    """Bound the loss shown by an entered award (SR 2016/178 reg 4A,
+    SR 2025/60 reg 19). A supplied reduction takes precedence."""
+    award = "universal_credit" if uc else "housing_benefit"
+    name = (
+        "uc_benefit_cap_reduction_after_floor"
+        if uc
+        else "housing_benefit_benefit_cap_reduction"
+    )
+    reduction = benunit(name, period)
+    if not is_supplied_input(
+        benunit, award, period, benunit(award, period)
+    ) or is_supplied_input(benunit, name, period, reduction):
+        return reduction
+    share = guardian_share(benunit, period, parameters, uc=uc)
+    partial = (share > 0) & (share < 1)
+    if not partial.any():
+        return reduction
+    if uc:
+        # An entered award can reflect fewer exempt assessment periods
+        # than the weekly approximation. Keep the cap and grace bounds.
+        grace = uc_grace_period_share(benunit, period, parameters)
+        bound = min_(
+            benunit("uc_benefit_cap_reduction", period),
+            benunit("uc_maximum_reduction", period),
+        ) * (1 - grace)
+    else:
+        # Reg 73CA(1) rounds the weekly limit to pennies. An entered
+        # award can therefore show a slightly larger loss than the
+        # annual calculation, even with exactly the same exempt weeks.
+        limit = benunit("housing_benefit_benefit_cap", period)
+        weekly = np.floor(limit * 100 / WEEKS_IN_YEAR + 0.5) / 100
+        bound = housing_benefit_reduction(
+            benunit, period, parameters, weekly * WEEKS_IN_YEAR
+        )
+    return where(partial, bound, reduction)
 
 
 class northern_ireland_benefit_cap_payment(Variable):
@@ -95,7 +138,7 @@ class northern_ireland_benefit_cap_payment(Variable):
         ) - benunit("housing_benefit", period)
         housing_benefit_reduction = max_(
             min_(
-                benunit("housing_benefit_benefit_cap_reduction", period),
+                entered_award_limit(benunit, period, parameters, uc=False),
                 housing_benefit_loss,
             ),
             0,
@@ -107,7 +150,7 @@ class northern_ireland_benefit_cap_payment(Variable):
         )
         universal_credit_reduction = max_(
             min_(
-                benunit("uc_benefit_cap_reduction_after_floor", period),
+                entered_award_limit(benunit, period, parameters, uc=True),
                 universal_credit_loss,
             ),
             0,

@@ -34,11 +34,11 @@ brackets:
         reference:
         - href: https://www.legislation.gov.uk/ukpga/2016/24/section/127/enacted
           title: Finance Act 2016 s. 127(12)
-description: Stamp Duty Land Tax progressive rates for cumulative rents on non-residential
-  property.
+description: HMRC charges Stamp Duty Land Tax at these rates on the net present value
+  of the rent payable over the term of a non-residential or mixed lease (Table B).
 metadata:
   economy: false
-  label: Stamp Duty on non-residential cumulative rent
+  label: SDLT non-residential lease rent rates
   propagate_metadata_to_children: true
   rate_unit: /1
   reference:

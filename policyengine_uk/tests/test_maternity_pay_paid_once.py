@@ -92,9 +92,7 @@ def test_after_the_year_a_family_is_as_if_nothing_was_entered():
 
 
 def test_each_birth_and_each_partner_has_its_own_years():
-    simulation = families(
-        {SMP: {2025: 7_000, 2027: 5_000}}, {SPP: {2027: 380}, SMP: {2026: 0}}
-    )
+    simulation = families({SMP: {2025: 7_000, 2027: 5_000}}, {SPP: {2027: 380}})
     assert values(simulation, SMP) == {
         2025: [7_000, 0, 0],
         2026: [0, 0, 0],

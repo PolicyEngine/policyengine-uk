@@ -1,5 +1,6 @@
 from policyengine_uk.model_api import *
 from policyengine_uk.utils.single_precision import exact_amount
+from policyengine_uk.utils.uc_income_tax import uc_earned_miscellaneous_income
 
 
 class uc_gross_earned_income(Variable):
@@ -10,8 +11,8 @@ class uc_gross_earned_income(Variable):
         "The person's actual earned income for Universal Credit before income "
         "tax, National Insurance and pension contributions: employed "
         "earnings, self-employed profit (including a company's income "
-        "treated as the owner's), and miscellaneous income that counts as "
-        "earned. The regulations compare monthly earnings (weekly until "
+        "treated as the owner's), and miscellaneous income other than the "
+        "part that is unearned (uc_unearned_miscellaneous_income). The regulations compare monthly earnings (weekly until "
         "November 2015), or an average where they fluctuate; the model takes "
         "an even share of the year's."
     )
@@ -37,7 +38,7 @@ class uc_gross_earned_income(Variable):
             # move the total by a penny.
             return exact_amount(person(name, period))
 
-        other_paid_work = part("miscellaneous_income_before_trading_allowance")
+        other_paid_work = exact_amount(uc_earned_miscellaneous_income(person, period))
         bi = parameters(period).gov.contrib.ubi_center.basic_income.interactions
         if bi.include_in_means_tests:
             other_paid_work = other_paid_work + part("basic_income")

@@ -10,7 +10,8 @@ class statutory_maternity_pay_calculated(Variable):
     entity = Person
     label = "Statutory Maternity Pay worked out from entered facts"
     documentation = (
-        "In a dataset, enter zero to clear a carried Maternity Allowance. "
+        "In a dataset, enter zero in maternity_allowance_reported to clear a "
+        "carried Maternity Allowance. "
         "A positive allowance "
         "blocks calculation for the whole year. For separate periods enter both "
         "actual annual amounts. "
