@@ -434,7 +434,8 @@
     council_tax_reduction_relevant_universal_credit_payments: 15959.40
 
 - name: A pension with 13 weeks of Guardian's Allowance
-  # A quarter of the year without the cap, as with 3 grace months.
+  # A quarter of the year without the cap, as with 3 grace months. This takes
+  # the 91 days to be three whole assessment periods. They can touch a fourth.
   period: 2026
   absolute_error_margin: 0.01
   input:
