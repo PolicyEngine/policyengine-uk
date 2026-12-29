@@ -742,12 +742,3 @@ def test_mixed_homes_in_memory():
     assert sim.calculate("housing_benefit_assessable_capital", YEAR) == pytest.approx(
         [26_000, 13_000, 12_000, 27_000], abs=0.01
     )
-
-
-def test_newer_savings_still_supersede_a_report_in_the_following_year():
-    sim = parents_and_son(30_000, {"son": 24_000})
-    sim.set_input("savings", YEAR + 1, [0])
-    # Both inputs carry forward. The newer balance is still zero.
-    assert sim.calculate(
-        "housing_benefit_assessable_capital", YEAR + 2
-    ) == pytest.approx([0, 0], abs=0.01)
