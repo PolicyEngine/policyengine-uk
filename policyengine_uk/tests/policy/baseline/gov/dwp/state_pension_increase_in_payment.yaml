@@ -128,3 +128,51 @@
     state_pension_age_addition: 0
     state_pension_deferral_increase: 7800
     state_pension: 7800
+
+- name: A partner's zero leaves the increase that the other entered the year before
+  # £520 x 1.038 is part of the £11,503.96, so the 25 weeks add nothing.
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    people:
+      first:
+        age: 79
+        state_pension_reported: {2025: 10995.40, 2026: 11503.96}
+        state_pension_weeks_deferred: {2025: 25}
+        state_pension_increase_in_payment: {2025: 520}
+      second:
+        age: 69
+        state_pension_reported: {2025: 10400, 2026: 10899.20}
+        state_pension_increase_in_payment: {2026: 0}
+    benunits:
+      couple:
+        members: [first, second]
+    households:
+      home:
+        members: [first, second]
+  output:
+    state_pension_deferral_increase: [539.76, 0]
+    state_pension: [11503.96, 10899.20]
+
+- name: Each partner's increase rises from the year in which it was entered
+  # £500 x 1.017 x 1.038 and £500 x 1.038 (September CPI of 2024 and 2025).
+  period: 2026
+  absolute_error_margin: 0.05
+  input:
+    people:
+      first:
+        age: 75
+        state_pension_reported: {2024: 7800}
+        state_pension_increase_in_payment: {2024: 500}
+      second:
+        age: 75
+        state_pension_reported: {2024: 7800, 2025: 7800}
+        state_pension_increase_in_payment: {2025: 500}
+    benunits:
+      couple:
+        members: [first, second]
+    households:
+      home:
+        members: [first, second]
+  output:
+    state_pension_deferral_increase: [527.82, 519]
