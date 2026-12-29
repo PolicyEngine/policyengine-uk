@@ -333,6 +333,7 @@ ONE_YEAR_FACTS = frozenset(
         "uc_is_responsible_foster_parent_of_child_under_one",
         "young_carer_grant_care_weeks",
         "young_carer_grant_carer_benefit_bar",
+        "young_carer_grant_last_application",
     }
 )
 YEAR_SPECIFIC_INPUTS = ONE_YEAR_FACTS | frozenset(

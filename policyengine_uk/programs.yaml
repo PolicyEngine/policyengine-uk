@@ -1079,7 +1079,7 @@ programs:
     budget: benefit
     parameter_prefix: gov.social_security_scotland.young_carer_grant
     verified_start_year: 2019
-    notes: Annual award assuming regular care and full take-up. Care weeks and carer benefit timing can be supplied. A home gets one grant unless partners care for different people. Previous grants are outside the model.
+    notes: Annual award assuming regular care and full take-up. An entered birthday decides on which days of the year a carer can apply. Care weeks, carer benefit timing and the date of the last successful application can be supplied. A home gets one grant unless partners care for different people. The lifetime limit is outside the model.
 
   - id: child_winter_heating_payment
     name: Child Winter Heating Payment
