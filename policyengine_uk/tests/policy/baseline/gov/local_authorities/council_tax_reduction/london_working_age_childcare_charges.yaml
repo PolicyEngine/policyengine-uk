@@ -1,0 +1,727 @@
+# Merton and Kingston upon Thames paragraphs 57 and 58 and Newham paragraphs 57
+# and 58B take childcare charges off a working family's earnings: up to 175 a
+# week where the family pays for one child and 300 for more. The model applies
+# these rules in Newham from 2023-24 and in Merton and Kingston from 2025-26.
+# Pay below is at least the national living wage for the hours (12.71 in
+# 2026-27, 11.44 in 2024-25).
+
+- name: Each council takes a lone parent's childcare charges off their earnings
+  # Tax 20% x (19,000 - 12,570) = 1,286 and Class 1 8% x (19,000 - 52 x 241.73)
+  # = 514.40 leave 17,199.60. Sch 7 paras 5 and 18 disregard 52 x (25 + 17.10)
+  # = 2,189.20, because 17,199.60 covers that and 9,000 for care.
+  # 9,000 is under the limit of 52 x 175 = 9,100.
+  # 17,199.60 - 2,189.20 - 9,000 = 6,010.40. Without the charges, 15,010.40.
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    people:
+      m: {age: 35, employment_income: 19_000, weekly_hours: 25}
+      mc: {age: 3, childcare_expenses: 9_000}
+      n: {age: 35, employment_income: 19_000, weekly_hours: 25}
+      nc: {age: 3, childcare_expenses: 9_000}
+      k: {age: 35, employment_income: 19_000, weekly_hours: 25}
+      kc: {age: 3, childcare_expenses: 9_000}
+    benunits:
+      m: {members: [m, mc], would_claim_uc: false}
+      n: {members: [n, nc], would_claim_uc: false}
+      k: {members: [k, kc], would_claim_uc: false}
+    households:
+      m: {members: [m, mc], region: LONDON, local_authority: MERTON}
+      n: {members: [n, nc], region: LONDON, local_authority: NEWHAM}
+      k: {members: [k, kc], region: LONDON, local_authority: KINGSTON_UPON_THAMES}
+  output:
+    council_tax_reduction_working_age_childcare_deduction: [9_000, 9_000, 9_000]
+    council_tax_reduction_working_age_earnings_disregard: [2_189.20, 2_189.20, 2_189.20]
+    council_tax_reduction_applicable_income: [6_010.40, 6_010.40, 6_010.40]
+
+- name: Childcare charges raise a Merton lone parent's reduction
+  # The family above. The applicable amount is 52 x (95.55 + 87.88) = 9,538.36.
+  # Income of 6,010.40 is below it, so the reduction is the whole bill.
+  # Without the charges it is 1,500 - 20% x (15,010.40 - 9,538.36) = 405.59.
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    people:
+      parent: {age: 35, employment_income: 19_000, weekly_hours: 25}
+      child: {age: 3, childcare_expenses: 9_000}
+    benunits:
+      family: {members: [parent, child], would_claim_uc: false, would_claim_council_tax_reduction: true}
+    households:
+      home: {members: [parent, child], region: LONDON, local_authority: MERTON, council_tax: 1_500}
+  output:
+    council_tax_reduction_applicable_amount: 9_538.36
+    council_tax_reduction: 1_500
+
+- name: The weekly limit depends on how many children the family pays for
+  # Both parents work 16 hours and earn 12,000, below the tax and National
+  # Insurance thresholds. Sch 7 para 8 disregards 520. One child's care costs
+  # 10,000, so 9,100 comes off: 24,000 - 520 - 9,100 = 14,380. Two children's
+  # care costs 20,000, so 15,600 comes off: 24,000 - 520 - 15,600 = 7,880.
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    people:
+      a: {age: 35, employment_income: 12_000, weekly_hours: 16}
+      b: {age: 36, employment_income: 12_000, weekly_hours: 16}
+      c: {age: 3, childcare_expenses: 10_000}
+      d: {age: 6}
+      e: {age: 35, employment_income: 12_000, weekly_hours: 16}
+      f: {age: 36, employment_income: 12_000, weekly_hours: 16}
+      g: {age: 3, childcare_expenses: 10_000}
+      h: {age: 6, childcare_expenses: 10_000}
+    benunits:
+      one: {members: [a, b, c, d], would_claim_uc: false}
+      two: {members: [e, f, g, h], would_claim_uc: false}
+    households:
+      one: {members: [a, b, c, d], region: LONDON, local_authority: KINGSTON_UPON_THAMES}
+      two: {members: [e, f, g, h], region: LONDON, local_authority: MERTON}
+  output:
+    council_tax_reduction_working_age_childcare_deduction: [9_100, 15_600]
+    council_tax_reduction_applicable_income: [14_380, 7_880]
+
+- name: A couple with one worker need the other to be incapacitated
+  # Paras 58(1)(c)(i) and 58(10)(c) and (h)(v). Pay of 12,500 at 16 hours bears
+  # no tax or National Insurance. The first partner neither works nor is
+  # incapacitated: 12,500 - 520 = 11,980. The second gets the daily living part
+  # of Personal Independence Payment, which brings the disability premium and
+  # the 20 disregard of Sch 7 para 4: 12,500 - 1,040 - 9,000 = 2,460.
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    people:
+      a: {age: 35, employment_income: 12_500, weekly_hours: 16}
+      b: {age: 36}
+      c: {age: 3, childcare_expenses: 9_000}
+      d: {age: 35, employment_income: 12_500, weekly_hours: 16}
+      e: {age: 36, pip_dl_category: STANDARD, is_disabled_for_benefits: true}
+      f: {age: 3, childcare_expenses: 9_000}
+    benunits:
+      fit: {members: [a, b, c], would_claim_uc: false}
+      disabled: {members: [d, e, f], would_claim_uc: false}
+    households:
+      fit: {members: [a, b, c], region: LONDON, local_authority: MERTON}
+      disabled: {members: [d, e, f], region: LONDON, local_authority: MERTON}
+  output:
+    council_tax_reduction_working_age_childcare_deduction: [0, 9_000]
+    council_tax_reduction_applicable_income: [11_980, 2_460]
+
+- name: A partner with credits only counts as incapacitated after 196 days
+  # Merton para 58(10)(g), Newham 58B(11)(g) and Kingston 58(11)(g). Neither the
+  # credits nor an assessment says how long it has lasted, so only the second
+  # family in each council gets the deduction. The partners never claimed
+  # Employment and Support Allowance, so no component is due (Sch 3 para 18).
+  # Pay of 12,000 and a pension of 6,000 bear no tax or National Insurance. The
+  # applicable amount is 52 x (150.15 + 87.88) = 12,377.56.
+  # Merton and Kingston: 12,000 - 520 + 6,000 = 17,480, or 14,880 less 2,600 of
+  # care. 1,500 - 20% x (17,480 - 12,377.56) = 479.51, or 999.51.
+  # Newham disregards 52 x 27.10 = 1,409.20, which leaves 16,590.80, or
+  # 13,990.80. It pays up to 70% and withdraws 25%: 1,050 - 25% x (16,590.80 -
+  # 12,377.56) is below nil, and the second family gets 646.69.
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    people:
+      maw: {age: 40, employment_income: 12_000, weekly_hours: 16}
+      map: {age: 41, private_pension_income: 6_000, receives_limited_capability_for_work_credits: true, uc_limited_capability_for_work: true}
+      mac: {age: 12, childcare_expenses: 2_600}
+      mbw: {age: 40, employment_income: 12_000, weekly_hours: 16}
+      mbp: {age: 41, private_pension_income: 6_000, receives_limited_capability_for_work_credits: true, uc_limited_capability_for_work: true, limited_capability_for_work_for_196_days: true}
+      mbc: {age: 12, childcare_expenses: 2_600}
+      kaw: {age: 40, employment_income: 12_000, weekly_hours: 16}
+      kap: {age: 41, private_pension_income: 6_000, receives_limited_capability_for_work_credits: true, uc_limited_capability_for_work: true}
+      kac: {age: 12, childcare_expenses: 2_600}
+      kbw: {age: 40, employment_income: 12_000, weekly_hours: 16}
+      kbp: {age: 41, private_pension_income: 6_000, receives_limited_capability_for_work_credits: true, uc_limited_capability_for_work: true, limited_capability_for_work_for_196_days: true}
+      kbc: {age: 12, childcare_expenses: 2_600}
+      naw: {age: 40, employment_income: 12_000, weekly_hours: 16}
+      nap: {age: 41, private_pension_income: 6_000, receives_limited_capability_for_work_credits: true, uc_limited_capability_for_work: true}
+      nac: {age: 12, childcare_expenses: 2_600}
+      nbw: {age: 40, employment_income: 12_000, weekly_hours: 16}
+      nbp: {age: 41, private_pension_income: 6_000, receives_limited_capability_for_work_credits: true, uc_limited_capability_for_work: true, limited_capability_for_work_for_196_days: true}
+      nbc: {age: 12, childcare_expenses: 2_600}
+    benunits:
+      ma: {members: [maw, map, mac], would_claim_uc: false, would_claim_council_tax_reduction: true}
+      mb: {members: [mbw, mbp, mbc], would_claim_uc: false, would_claim_council_tax_reduction: true}
+      ka: {members: [kaw, kap, kac], would_claim_uc: false, would_claim_council_tax_reduction: true}
+      kb: {members: [kbw, kbp, kbc], would_claim_uc: false, would_claim_council_tax_reduction: true}
+      na: {members: [naw, nap, nac], would_claim_uc: false, would_claim_council_tax_reduction: true}
+      nb: {members: [nbw, nbp, nbc], would_claim_uc: false, would_claim_council_tax_reduction: true}
+    households:
+      ma: {members: [maw, map, mac], region: LONDON, local_authority: MERTON, council_tax: 1_500}
+      mb: {members: [mbw, mbp, mbc], region: LONDON, local_authority: MERTON, council_tax: 1_500}
+      ka: {members: [kaw, kap, kac], region: LONDON, local_authority: KINGSTON_UPON_THAMES, council_tax: 1_500}
+      kb: {members: [kbw, kbp, kbc], region: LONDON, local_authority: KINGSTON_UPON_THAMES, council_tax: 1_500}
+      na: {members: [naw, nap, nac], region: LONDON, local_authority: NEWHAM, council_tax: 1_500}
+      nb: {members: [nbw, nbp, nbc], region: LONDON, local_authority: NEWHAM, council_tax: 1_500}
+  output:
+    council_tax_reduction_working_age_childcare_deduction: [0, 2_600, 0, 2_600, 0, 2_600]
+    council_tax_reduction_applicable_income: [17_480, 14_880, 17_480, 14_880, 16_590.80, 13_990.80]
+    council_tax_reduction: [479.51, 999.51, 479.51, 999.51, 0, 646.69]
+
+- name: After 196 days the charges count in the test for the extra 17.10 too
+  # Sch 7 para 18(3)(b). Profit of 1,800 at 30 hours covers 52 x (10 + 17.10) =
+  # 1,409.20, so the first family keeps 390.80 of it. It doesn't cover that and
+  # 500 for care, so the second family has 520 disregarded and 1,800 - 520 - 500
+  # = 780 left. With 12,500 of pension: 1,500 - 20% x (12,890.80 - 12,377.56) =
+  # 1,397.35, or 1,500 - 20% x (13,280 - 12,377.56) = 1,319.51.
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    people:
+      a: {age: 40, self_employment_income: 1_800, weekly_hours: 30}
+      ap: {age: 41, private_pension_income: 12_500}
+      ac: {age: 12, childcare_expenses: 500}
+      b: {age: 40, self_employment_income: 1_800, weekly_hours: 30}
+      bp: {age: 41, private_pension_income: 12_500, limited_capability_for_work_for_196_days: true}
+      bc: {age: 12, childcare_expenses: 500}
+    benunits:
+      a: {members: [a, ap, ac], would_claim_uc: false, would_claim_council_tax_reduction: true}
+      b: {members: [b, bp, bc], would_claim_uc: false, would_claim_council_tax_reduction: true}
+    households:
+      a: {members: [a, ap, ac], region: LONDON, local_authority: MERTON, council_tax: 1_500}
+      b: {members: [b, bp, bc], region: LONDON, local_authority: MERTON, council_tax: 1_500}
+  output:
+    council_tax_reduction_working_age_childcare_deduction: [0, 500]
+    council_tax_reduction_working_age_earnings_disregard: [1_409.20, 520]
+    council_tax_reduction_applicable_income: [12_890.80, 13_280]
+    council_tax_reduction: [1_397.35, 1_319.51]
+
+- name: The 196 days count only for the partner of someone who works
+  # Para 58(1)(c) needs one partner in work for 16 hours and the other
+  # incapacitated. In turn: the 196 days are entered for the worker, for the
+  # child, for both of a couple who do not work, for a partner who works 10
+  # hours, for one who works 16, and for one with Universal Credit (para 37).
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    people:
+      aw: {age: 40, employment_income: 12_000, weekly_hours: 16, limited_capability_for_work_for_196_days: true}
+      ap: {age: 41}
+      ac: {age: 12, childcare_expenses: 2_600}
+      bw: {age: 40, employment_income: 12_000, weekly_hours: 16}
+      bp: {age: 41}
+      bc: {age: 12, childcare_expenses: 2_600, limited_capability_for_work_for_196_days: true}
+      cw: {age: 40, limited_capability_for_work_for_196_days: true}
+      cp: {age: 41, limited_capability_for_work_for_196_days: true}
+      cc: {age: 12, childcare_expenses: 2_600}
+      dw: {age: 40, employment_income: 12_000, weekly_hours: 16}
+      dp: {age: 41, employment_income: 7_000, weekly_hours: 10, limited_capability_for_work_for_196_days: true}
+      dc: {age: 12, childcare_expenses: 2_600}
+      ew: {age: 40, employment_income: 12_000, weekly_hours: 16}
+      ep: {age: 41, employment_income: 12_000, weekly_hours: 16, limited_capability_for_work_for_196_days: true}
+      ec: {age: 12, childcare_expenses: 2_600}
+      fw: {age: 40, employment_income: 12_000, weekly_hours: 16}
+      fp: {age: 41, limited_capability_for_work_for_196_days: true}
+      fc: {age: 12, childcare_expenses: 2_600}
+    benunits:
+      a: {members: [aw, ap, ac], would_claim_uc: false}
+      b: {members: [bw, bp, bc], would_claim_uc: false}
+      c: {members: [cw, cp, cc], would_claim_uc: false}
+      d: {members: [dw, dp, dc], would_claim_uc: false}
+      e: {members: [ew, ep, ec], would_claim_uc: false}
+      f: {members: [fw, fp, fc], would_claim_uc: false, council_tax_reduction_working_age_has_universal_credit: true}
+    households:
+      a: {members: [aw, ap, ac], region: LONDON, local_authority: MERTON}
+      b: {members: [bw, bp, bc], region: LONDON, local_authority: MERTON}
+      c: {members: [cw, cp, cc], region: LONDON, local_authority: MERTON}
+      d: {members: [dw, dp, dc], region: LONDON, local_authority: MERTON}
+      e: {members: [ew, ep, ec], region: LONDON, local_authority: MERTON}
+      f: {members: [fw, fp, fc], region: LONDON, local_authority: MERTON}
+  output:
+    council_tax_reduction_working_age_childcare_deduction: [0, 0, 0, 2_600, 2_600, 0]
+
+- name: The 196 days count in 2025-26 in the three councils and nowhere else
+  # Wales has a similar rule (WSI 2013/3029 Sch 6 para 21), which the model
+  # leaves out. It has no childcare rule for Westminster.
+  period: 2025
+  absolute_error_margin: 0.01
+  input:
+    people:
+      mw: {age: 40, employment_income: 12_000, weekly_hours: 16}
+      mp: {age: 41, limited_capability_for_work_for_196_days: true}
+      mc: {age: 12, childcare_expenses: 2_600}
+      nw: {age: 40, employment_income: 12_000, weekly_hours: 16}
+      np: {age: 41, limited_capability_for_work_for_196_days: true}
+      nc: {age: 12, childcare_expenses: 2_600}
+      kw: {age: 40, employment_income: 12_000, weekly_hours: 16}
+      kp: {age: 41, limited_capability_for_work_for_196_days: true}
+      kc: {age: 12, childcare_expenses: 2_600}
+      qw: {age: 40, employment_income: 12_000, weekly_hours: 16}
+      qp: {age: 41, limited_capability_for_work_for_196_days: true}
+      qc: {age: 12, childcare_expenses: 2_600}
+      ww: {age: 40, employment_income: 12_000, weekly_hours: 16}
+      wp: {age: 41, limited_capability_for_work_for_196_days: true}
+      wc: {age: 12, childcare_expenses: 2_600}
+    benunits:
+      m: {members: [mw, mp, mc], would_claim_uc: false}
+      n: {members: [nw, np, nc], would_claim_uc: false}
+      k: {members: [kw, kp, kc], would_claim_uc: false}
+      q: {members: [qw, qp, qc], would_claim_uc: false}
+      w: {members: [ww, wp, wc], would_claim_uc: false}
+    households:
+      m: {members: [mw, mp, mc], region: LONDON, local_authority: MERTON}
+      n: {members: [nw, np, nc], region: LONDON, local_authority: NEWHAM}
+      k: {members: [kw, kp, kc], region: LONDON, local_authority: KINGSTON_UPON_THAMES}
+      q: {members: [qw, qp, qc], region: LONDON, local_authority: WESTMINSTER}
+      w: {members: [ww, wp, wc], region: WALES}
+  output:
+    council_tax_reduction_working_age_childcare_deduction: [2_600, 2_600, 2_600, 0, 0]
+
+- name: Care for a child of 15 after the September cut-off gives a Merton parent no reduction
+  # Para 58(6)(a) counts care up to the first Monday in September after the
+  # fifteenth birthday. The child was born on 1 January 2011 and all 9,100 of
+  # care came after 6 September 2026. 24,000 - 2,286 of tax - 914.40 of National
+  # Insurance - 2,189.20 of disregards = 18,610.40, and 20% of the excess over
+  # 9,538.36 is 1,814.41. With nothing entered the answer is the same, as on main.
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    people:
+      a0: {age: 35, employment_income: 24_000, weekly_hours: 25}
+      a1: {age: 15, childcare_expenses: 9_100, council_tax_reduction_eligible_childcare_expenses: 0}
+      b0: {age: 35, employment_income: 24_000, weekly_hours: 25}
+      b1: {age: 15, childcare_expenses: 9_100}
+    benunits:
+      f0: {members: [a0, a1], would_claim_uc: false, would_claim_council_tax_reduction: true}
+      f1: {members: [b0, b1], would_claim_uc: false, would_claim_council_tax_reduction: true}
+    households:
+      h0: {members: [a0, a1], region: LONDON, local_authority: MERTON, council_tax: 1_500}
+      h1: {members: [b0, b1], region: LONDON, local_authority: MERTON, council_tax: 1_500}
+  output:
+    council_tax_reduction_working_age_childcare_deduction: [0, 0]
+    council_tax_reduction_applicable_income: [18_610.40, 18_610.40]
+    council_tax_reduction: [0, 0]
+
+- name: Care before the September cut-off counts in full once entered
+  # The first child was born on 1 January 2011. The second was born on 20
+  # September 2010 and is 16 on 6 October, but could have care up to 6 September
+  # 2026. 15,010.40 as above less 2,600 is 12,410.40, and 1,500 - 20% x
+  # (12,410.40 - 9,538.36) = 925.59. The third spent 9,100, of which 2,600 counts.
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    people:
+      a0: {age: 35, employment_income: 19_000, weekly_hours: 25}
+      a1: {age: 15, childcare_expenses: 2_600, council_tax_reduction_eligible_childcare_expenses: 2_600}
+      b0: {age: 35, employment_income: 19_000, weekly_hours: 25}
+      b1: {age: 16, current_education: UPPER_SECONDARY, childcare_expenses: 2_600, council_tax_reduction_eligible_childcare_expenses: 2_600}
+      c0: {age: 35, employment_income: 19_000, weekly_hours: 25}
+      c1: {age: 15, childcare_expenses: 9_100, council_tax_reduction_eligible_childcare_expenses: 2_600}
+    benunits:
+      f0: {members: [a0, a1], would_claim_uc: false, would_claim_council_tax_reduction: true}
+      f1: {members: [b0, b1], would_claim_uc: false, would_claim_council_tax_reduction: true}
+      f2: {members: [c0, c1], would_claim_uc: false, would_claim_council_tax_reduction: true}
+    households:
+      h0: {members: [a0, a1], region: LONDON, local_authority: MERTON, council_tax: 1_500}
+      h1: {members: [b0, b1], region: LONDON, local_authority: MERTON, council_tax: 1_500}
+      h2: {members: [c0, c1], region: LONDON, local_authority: MERTON, council_tax: 1_500}
+  output:
+    council_tax_reduction_working_age_childcare_deduction: [2_600, 2_600, 2_600]
+    council_tax_reduction_applicable_income: [12_410.40, 12_410.40, 12_410.40]
+    council_tax_reduction: [925.59, 925.59, 925.59]
+
+- name: Without an entry no charges come off for a child who has reached the age limit
+  # A child of 14.9 is 14 and stays below the limit all year. One of 15.5 has
+  # reached it, unless blind or on a listed benefit (para 58(6)(b), Newham
+  # 58B(6)(b)), whose limit is a year later.
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    people:
+      a0: {age: 35, employment_income: 19_000, weekly_hours: 25}
+      a1: {age: 14.9, childcare_expenses: 2_600}
+      b0: {age: 35, employment_income: 19_000, weekly_hours: 25}
+      b1: {age: 14.9, childcare_expenses: 2_600}
+      c0: {age: 35, employment_income: 19_000, weekly_hours: 25}
+      c1: {age: 15.5, childcare_expenses: 2_600}
+      d0: {age: 35, employment_income: 19_000, weekly_hours: 25}
+      d1: {age: 15.5, is_blind: true, childcare_expenses: 2_600}
+      e0: {age: 35, employment_income: 19_000, weekly_hours: 25}
+      e1: {age: 16.5, current_education: UPPER_SECONDARY, is_blind: true, childcare_expenses: 2_600}
+    benunits:
+      f0: {members: [a0, a1], would_claim_uc: false, would_claim_council_tax_reduction: true}
+      f1: {members: [b0, b1], would_claim_uc: false, would_claim_council_tax_reduction: true}
+      f2: {members: [c0, c1], would_claim_uc: false, would_claim_council_tax_reduction: true}
+      f3: {members: [d0, d1], would_claim_uc: false, would_claim_council_tax_reduction: true}
+      f4: {members: [e0, e1], would_claim_uc: false, would_claim_council_tax_reduction: true}
+    households:
+      h0: {members: [a0, a1], region: LONDON, local_authority: NEWHAM, council_tax: 1_500}
+      h1: {members: [b0, b1], region: LONDON, local_authority: KINGSTON_UPON_THAMES, council_tax: 1_500}
+      h2: {members: [c0, c1], region: LONDON, local_authority: MERTON, council_tax: 1_500}
+      h3: {members: [d0, d1], region: LONDON, local_authority: MERTON, council_tax: 1_500}
+      h4: {members: [e0, e1], region: LONDON, local_authority: MERTON, council_tax: 1_500}
+  output:
+    council_tax_reduction_working_age_childcare_deduction: [2_600, 2_600, 0, 2_600, 0]
+
+- name: The entry also decides the test for the extra 17.10
+  # Sch 7 para 18(3)(b). With 500 of charges, profit of 2,600 is under
+  # 52 x (25 + 17.10) + 500 = 2,689.20, so only 1,300 is disregarded: 2,600 -
+  # 1,300 - 500 + 9,900 = 10,700, and 1,500 - 20% x (10,700 - 9,538.36) =
+  # 1,267.67. With none, 2,189.20 is disregarded: 10,310.80 and 1,345.51. With
+  # nothing entered the test counts the 500 and the income leaves it alone, as on
+  # main: 2,600 - 1,300 + 9,900 = 11,200 and 1,167.67.
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    people:
+      a0: {age: 40, self_employment_income: 2_600, private_pension_income: 9_900, weekly_hours: 16}
+      a1: {age: 15, childcare_expenses: 500, council_tax_reduction_eligible_childcare_expenses: 500}
+      b0: {age: 40, self_employment_income: 2_600, private_pension_income: 9_900, weekly_hours: 16}
+      b1: {age: 15.5, childcare_expenses: 500, council_tax_reduction_eligible_childcare_expenses: 500}
+      c0: {age: 40, self_employment_income: 2_600, private_pension_income: 9_900, weekly_hours: 16}
+      c1: {age: 15, childcare_expenses: 500, council_tax_reduction_eligible_childcare_expenses: 0}
+      d0: {age: 40, self_employment_income: 2_600, private_pension_income: 9_900, weekly_hours: 16}
+      d1: {age: 15, childcare_expenses: 500}
+    benunits:
+      f0: {members: [a0, a1], would_claim_uc: false, would_claim_council_tax_reduction: true}
+      f1: {members: [b0, b1], would_claim_uc: false, would_claim_council_tax_reduction: true}
+      f2: {members: [c0, c1], would_claim_uc: false, would_claim_council_tax_reduction: true}
+      f3: {members: [d0, d1], would_claim_uc: false, would_claim_council_tax_reduction: true}
+    households:
+      h0: {members: [a0, a1], region: LONDON, local_authority: MERTON, council_tax: 1_500}
+      h1: {members: [b0, b1], region: LONDON, local_authority: MERTON, council_tax: 1_500}
+      h2: {members: [c0, c1], region: LONDON, local_authority: MERTON, council_tax: 1_500}
+      h3: {members: [d0, d1], region: LONDON, local_authority: MERTON, council_tax: 1_500}
+  output:
+    council_tax_reduction_working_age_earnings_disregard: [1_300, 1_300, 2_189.20, 1_300]
+    council_tax_reduction_applicable_income: [10_700, 10_700, 10_310.80, 11_200]
+    council_tax_reduction: [1_267.67, 1_267.67, 1_345.51, 1_167.67]
+
+- name: A parent's own record of the spending needs an entry beside an older child
+  # The spending could be for the child of 15. An entry on the parent settles it.
+  # Without an older child the parent's record counts, up to 175 a week.
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    people:
+      a0: {age: 35, employment_income: 19_000, weekly_hours: 25, childcare_expenses: 2_600}
+      a1: {age: 15}
+      a2: {age: 6}
+      b0: {age: 35, employment_income: 19_000, weekly_hours: 25, childcare_expenses: 2_600, council_tax_reduction_eligible_childcare_expenses: 2_600}
+      b1: {age: 15}
+      c0: {age: 35, employment_income: 19_000, weekly_hours: 25, childcare_expenses: 10_000}
+      c1: {age: 6}
+    benunits:
+      f0: {members: [a0, a1, a2], would_claim_uc: false, would_claim_council_tax_reduction: true}
+      f1: {members: [b0, b1], would_claim_uc: false, would_claim_council_tax_reduction: true}
+      f2: {members: [c0, c1], would_claim_uc: false, would_claim_council_tax_reduction: true}
+    households:
+      h0: {members: [a0, a1, a2], region: LONDON, local_authority: MERTON, council_tax: 1_500}
+      h1: {members: [b0, b1], region: LONDON, local_authority: MERTON, council_tax: 1_500}
+      h2: {members: [c0, c1], region: LONDON, local_authority: MERTON, council_tax: 1_500}
+  output:
+    council_tax_reduction_working_age_childcare_deduction: [0, 2_600, 9_100]
+
+- name: An entry for an older child counts towards the limit for two children
+  # Para 57(3): 300 a week for two children with charges, 15,600 a year. With
+  # nothing entered only the younger child's 9,000 counts.
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    people:
+      a0: {age: 35, employment_income: 19_000, weekly_hours: 25}
+      a1: {age: 6, childcare_expenses: 9_000}
+      a2: {age: 15, childcare_expenses: 9_000, council_tax_reduction_eligible_childcare_expenses: 4_000}
+      b0: {age: 35, employment_income: 19_000, weekly_hours: 25}
+      b1: {age: 6, childcare_expenses: 9_000}
+      b2: {age: 15, childcare_expenses: 9_000}
+    benunits:
+      f0: {members: [a0, a1, a2], would_claim_uc: false, would_claim_council_tax_reduction: true}
+      f1: {members: [b0, b1, b2], would_claim_uc: false, would_claim_council_tax_reduction: true}
+    households:
+      h0: {members: [a0, a1, a2], region: LONDON, local_authority: MERTON, council_tax: 1_500}
+      h1: {members: [b0, b1, b2], region: LONDON, local_authority: MERTON, council_tax: 1_500}
+  output:
+    council_tax_reduction_working_age_childcare_deduction: [13_000, 9_000]
+
+- name: Only the family without a trading loss takes childcare off pay
+  # Pay of 3,000 less 486 tax and 1,300 disregard leaves 1,214 for childcare.
+  # With losses, retain main's 13,214 less the loss pending #3536.
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    people:
+      a0: {age: 40, employment_income: 3_000, private_pension_income: 12_000, weekly_hours: 16}
+      a1: {age: 6, childcare_expenses: 2_600}
+      b0: {age: 40, employment_income: 3_000, private_pension_income: 12_000, weekly_hours: 16, self_employment_income: -1_000}
+      b1: {age: 6, childcare_expenses: 2_600}
+      c0: {age: 40, employment_income: 3_000, private_pension_income: 12_000, weekly_hours: 16, self_employment_income: -2_000}
+      c1: {age: 6, childcare_expenses: 2_600}
+    benunits:
+      f0: {members: [a0, a1], would_claim_uc: false, would_claim_council_tax_reduction: true}
+      f1: {members: [b0, b1], would_claim_uc: false, would_claim_council_tax_reduction: true}
+      f2: {members: [c0, c1], would_claim_uc: false, would_claim_council_tax_reduction: true}
+    households:
+      h0: {members: [a0, a1], region: LONDON, local_authority: MERTON, council_tax: 1_500}
+      h1: {members: [b0, b1], region: LONDON, local_authority: MERTON, council_tax: 1_500}
+      h2: {members: [c0, c1], region: LONDON, local_authority: MERTON, council_tax: 1_500}
+  output:
+    council_tax_reduction_applicable_income: [12_000, 12_214, 11_214]
+    council_tax_reduction: [1_007.67, 964.87, 1_164.87]
+
+- name: Pension contributions above a partner's earnings and childcare charges do not both come off a pension
+  # Pay of 12,500 bears no tax or National Insurance, and 1,040 (52 x 20) is disregarded.
+  # Under paragraph 52(3) the partner has no earnings to deduct contributions from.
+  # 12,500 - 1,040 + 11,000 less 500 or 2,600 leaves 21,960 or 19,860.
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    people:
+      a0: {age: 40, employment_income: 12_500, weekly_hours: 16}
+      a1: {age: 41, is_disabled_for_benefits: true, pip_dl_category: STANDARD, private_pension_income: 11_000, personal_pension_contributions: 3_600}
+      a2: {age: 6, childcare_expenses: 500}
+      b0: {age: 40, employment_income: 12_500, weekly_hours: 16}
+      b1: {age: 41, is_disabled_for_benefits: true, pip_dl_category: STANDARD, private_pension_income: 11_000, personal_pension_contributions: 3_600}
+      b2: {age: 6, childcare_expenses: 2_600}
+    benunits:
+      f0: {members: [a0, a1, a2], would_claim_uc: false, would_claim_council_tax_reduction: true}
+      f1: {members: [b0, b1, b2], would_claim_uc: false, would_claim_council_tax_reduction: true}
+    households:
+      h0: {members: [a0, a1, a2], region: LONDON, local_authority: MERTON, council_tax: 1_500}
+      h1: {members: [b0, b1, b2], region: LONDON, local_authority: MERTON, council_tax: 1_500}
+  output:
+    council_tax_reduction_applicable_income: [21_960, 19_860]
+    council_tax_reduction: [575.67, 995.67]
+
+- name: An entry on a child settles nothing for a parent's own record, and is limited to the spending
+  # The first family's 2,600 is on the parent, and the child of 15 has 0 entered. The
+  # second family's child of 6 has 5,000 entered and nothing spent. Nothing comes off:
+  # 17,199.60 of net pay less 2,189.20 is 15,010.40.
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    people:
+      a0: {age: 35, employment_income: 19_000, weekly_hours: 25, childcare_expenses: 2_600}
+      a1: {age: 15, council_tax_reduction_eligible_childcare_expenses: 0}
+      b0: {age: 35, employment_income: 19_000, weekly_hours: 25}
+      b1: {age: 6, council_tax_reduction_eligible_childcare_expenses: 5_000}
+    benunits:
+      f0: {members: [a0, a1], would_claim_uc: false, would_claim_council_tax_reduction: true}
+      f1: {members: [b0, b1], would_claim_uc: false, would_claim_council_tax_reduction: true}
+    households:
+      h0: {members: [a0, a1], region: LONDON, local_authority: MERTON, council_tax: 1_500}
+      h1: {members: [b0, b1], region: LONDON, local_authority: MERTON, council_tax: 1_500}
+  output:
+    council_tax_reduction_applicable_income: [15_010.40, 15_010.40]
+    council_tax_reduction: [405.59, 405.59]
+
+- name: Childcare charges do not reduce a pension
+  # Para 57(1)(c) takes the charges "from any earnings". Pay of 10,600 cannot
+  # cover 15,600 for care and the 17.10, so 52 x 25 = 1,300 is disregarded and
+  # 9,300 of earnings are left. The charges use them up and stop there.
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    people:
+      parent: {age: 56, employment_income: 10_600, private_pension_income: 1_500, weekly_hours: 16}
+      first: {age: 9, childcare_expenses: 8_000}
+      second: {age: 12, childcare_expenses: 8_000}
+    benunits:
+      family: {members: [parent, first, second], would_claim_uc: false}
+    households:
+      home: {members: [parent, first, second], region: LONDON, local_authority: MERTON}
+  output:
+    council_tax_reduction_working_age_childcare_deduction: 15_600
+    council_tax_reduction_working_age_earnings_disregard: 1_300
+    council_tax_reduction_applicable_income: 1_500
+
+- name: Charges above the earnings come off tax credits in Newham in 2024-25
+  # Para 57(1)(c) and (2). Pay of 10,000 less 1,300 leaves 8,700. The other
+  # 15,600 - 8,700 = 6,900 comes off tax credits of 21,926, which leaves
+  # 15,026. The 21,926 is an award entered in whole pounds. By the rates it is
+  # 21,926.55: 2,435 + 2,500 of Working Tax Credit, 70% x 15,600 = 10,920 for
+  # childcare and 2 x 3,455 of Child Tax Credit, less 41% x (10,000 - 7,955) =
+  # 838.45. Both children were born after 5 April 2017, so there is no family
+  # element.
+  period: 2024
+  absolute_error_margin: 0.01
+  input:
+    people:
+      parent: {age: 35, employment_income: 10_000, weekly_hours: 16}
+      first: {age: 3, childcare_expenses: 8_000}
+      second: {age: 5, childcare_expenses: 8_000}
+    benunits:
+      family: {members: [parent, first, second], would_claim_uc: false, tax_credits: 21_926}
+    households:
+      home: {members: [parent, first, second], region: LONDON, local_authority: NEWHAM}
+  output:
+    council_tax_reduction_working_age_childcare_deduction: 15_600
+    council_tax_reduction_applicable_income: 15_026
+
+- name: Charges in one family can leave less of a shared Newham bill for another
+  # A pensioner, a student with a child and a single person on Universal Credit
+  # share the rent and a bill of 1,800. The pensioner's claim leaves out the
+  # student and pays 1,800 / 2 = 900. Newham's working-age claims count all
+  # three: at most 80% x 1,800 / 3 = 480 each. The student's pay of 12,500 less
+  # 2,189.20 is 10,310.80, against 52 x (92.05 + 84.66) = 9,188.92, so without
+  # charges she gets 480 - 25% x 1,121.88 = 199.53. With 2,600 of care her
+  # income is 7,710.80 and her claim 480. Two claims of 480 are more than the
+  # 900 left of the bill, and the model gives each half of it. The scheme
+  # doesn't say how to do that: it is the model's own rule.
+  period: 2025
+  absolute_error_margin: 0.01
+  input:
+    people:
+      ap: {age: 75, is_household_head: true}
+      as: {age: 40, in_HE: true, employment_income: 12_500, weekly_hours: 16}
+      ac: {age: 6}
+      au: {age: 25}
+      bp: {age: 75, is_household_head: true}
+      bs: {age: 40, in_HE: true, employment_income: 12_500, weekly_hours: 16}
+      bc: {age: 6, childcare_expenses: 2_600}
+      bu: {age: 25}
+    benunits:
+      ap: {members: [ap], would_claim_uc: false, would_claim_council_tax_reduction: true}
+      as: {members: [as, ac], liable_for_share_of_household_rent: true, would_claim_uc: false, would_claim_council_tax_reduction: true}
+      au: {members: [au], liable_for_share_of_household_rent: true, would_claim_uc: true, would_claim_council_tax_reduction: true}
+      bp: {members: [bp], would_claim_uc: false, would_claim_council_tax_reduction: true}
+      bs: {members: [bs, bc], liable_for_share_of_household_rent: true, would_claim_uc: false, would_claim_council_tax_reduction: true}
+      bu: {members: [bu], liable_for_share_of_household_rent: true, would_claim_uc: true, would_claim_council_tax_reduction: true}
+    households:
+      a: {members: [ap, as, ac, au], region: LONDON, local_authority: NEWHAM, tenure_type: RENT_PRIVATELY, council_tax: 1_800, savings: 0}
+      b: {members: [bp, bs, bc, bu], region: LONDON, local_authority: NEWHAM, tenure_type: RENT_PRIVATELY, council_tax: 1_800, savings: 0}
+  output:
+    council_tax_reduction_working_age_childcare_deduction: [0, 0, 0, 0, 2_600, 0]
+    newham_council_tax_reduction: [0, 199.53, 480, 0, 480, 480]
+    council_tax_benefit: [900, 199.53, 480, 900, 450, 450]
+
+- name: Universal Credit claimants get no childcare deduction
+  # Para 37 takes the Secretary of State's figure for income instead.
+  period: 2026
+  input:
+    people:
+      parent: {age: 35, employment_income: 19_000, weekly_hours: 25}
+      child: {age: 3, childcare_expenses: 9_000}
+    benunits:
+      family: {members: [parent, child], council_tax_reduction_working_age_has_universal_credit: true}
+    households:
+      home: {members: [parent, child], region: LONDON, local_authority: MERTON}
+  output:
+    council_tax_reduction_working_age_childcare_deduction: 0
+
+- name: Westminster and Merton before 2025-26 still count earnings in full
+  # The model has no Sch 7 or para 57 rule for either.
+  period: 2024
+  absolute_error_margin: 0.01
+  input:
+    people:
+      m: {age: 35, employment_income: 10_000, weekly_hours: 16}
+      mc: {age: 3, childcare_expenses: 5_000}
+      w: {age: 35, employment_income: 10_000, weekly_hours: 16}
+      wc: {age: 3, childcare_expenses: 5_000}
+    benunits:
+      m: {members: [m, mc], would_claim_uc: false, tax_credits: 0}
+      w: {members: [w, wc], would_claim_uc: false, tax_credits: 0}
+    households:
+      m: {members: [m, mc], region: LONDON, local_authority: MERTON}
+      w: {members: [w, wc], region: LONDON, local_authority: WESTMINSTER}
+  output:
+    council_tax_reduction_applicable_income: [10_000, 10_000]
+
+- name: A Merton claimant with a trading loss keeps the main assessment
+  # Main counts 15,010.40 less the loss and uses the child allowance of 4,569.76.
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    people:
+      p00: {age: 35, employment_income: 19_000, weekly_hours: 25, self_employment_income: -4_000}
+      p01: {age: 3, childcare_expenses: 500}
+    benunits:
+      f0: {members: [p00, p01], would_claim_uc: false, would_claim_council_tax_reduction: true}
+    households:
+      h0: {members: [p00, p01], region: LONDON, local_authority: MERTON, council_tax: 1_500}
+  output:
+    council_tax_reduction_applicable_income: 11_010.40
+    council_tax_reduction: 1_205.59
+
+- name: A partner's trading loss keeps the main assessment even when care costs more
+  # Main counts 12,500 + 11,000 - 1,040 - 1,000. The non-worker gets PIP.
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    people:
+      p00: {age: 40, employment_income: 12_500, weekly_hours: 16}
+      p01: {age: 41, is_disabled_for_benefits: true, pip_dl_category: STANDARD, private_pension_income: 11_000, self_employment_income: -1_000}
+      p02: {age: 6, childcare_expenses: 2_600}
+    benunits:
+      f0: {members: [p00, p01, p02], would_claim_uc: false, would_claim_council_tax_reduction: true}
+    households:
+      h0: {members: [p00, p01, p02], region: LONDON, local_authority: MERTON, council_tax: 1_500}
+  output:
+    council_tax_reduction_applicable_income: 21_460
+    council_tax_reduction_working_age_childcare_deduction: 0
+    council_tax_reduction: 675.67
+
+- name: Childcare still comes off earnings with a zero trading profit
+  # 15,010.40 plus profit less 500. The taper is 20% above 9,538.36.
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    people:
+      p00: {age: 35, employment_income: 19_000, weekly_hours: 25, self_employment_income: 0}
+      p01: {age: 3, childcare_expenses: 500}
+    benunits:
+      f0: {members: [p00, p01], would_claim_uc: false, would_claim_council_tax_reduction: true}
+    households:
+      h0: {members: [p00, p01], region: LONDON, local_authority: MERTON, council_tax: 1_500}
+  output:
+    council_tax_reduction_applicable_income: 14_510.40
+    council_tax_reduction: 505.59
+
+- name: Childcare still comes off earnings with a small trading profit
+  # 15,010.40 plus profit less 500. The taper is 20% above 9,538.36.
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    people:
+      p00: {age: 35, employment_income: 19_000, weekly_hours: 25, self_employment_income: 100}
+      p01: {age: 3, childcare_expenses: 500}
+    benunits:
+      f0: {members: [p00, p01], would_claim_uc: false, would_claim_council_tax_reduction: true}
+    households:
+      h0: {members: [p00, p01], region: LONDON, local_authority: MERTON, council_tax: 1_500}
+  output:
+    council_tax_reduction_applicable_income: 14_610.40
+    council_tax_reduction: 485.59
+
+- name: A September birthday can put the first Monday after the birthday in the next tax year
+  # Merton para 58(6). The first Monday was 7 September 2026. Only the later birthday guarantees a full year.
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    people:
+      p00: {age: 35, employment_income: 19_000, weekly_hours: 25}
+      p01: {age: 15, childcare_expenses: 2_600, date_of_birth: 20110906}
+      p10: {age: 35, employment_income: 19_000, weekly_hours: 25}
+      p11: {age: 15, childcare_expenses: 2_600, date_of_birth: 20110920}
+    benunits:
+      f0: {members: [p00, p01], would_claim_uc: false, would_claim_council_tax_reduction: true}
+      f1: {members: [p10, p11], would_claim_uc: false, would_claim_council_tax_reduction: true}
+    households:
+      h0: {members: [p00, p01], region: LONDON, local_authority: MERTON, council_tax: 1_500}
+      h1: {members: [p10, p11], region: LONDON, local_authority: MERTON, council_tax: 1_500}
+  output:
+    council_tax_reduction_working_age_childcare_deduction: [0, 2_600]
+    council_tax_reduction: [405.59, 925.59]
+
+- name: A parent total cannot identify two children in paid care
+  # Merton para 57(3). With 25,810.40 after disregards and 14,108.12 allowed, the single cap leaves 2,602.28 on the taper.
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    people:
+      p00: {age: 35, employment_income: 34_000, weekly_hours: 35, childcare_expenses: 15_600, council_tax_reduction_eligible_childcare_expenses: 15_600}
+      p01: {age: 3, childcare_expenses: 0}
+      p02: {age: 5, childcare_expenses: 0}
+      p10: {age: 35, employment_income: 34_000, weekly_hours: 35}
+      p11: {age: 3, childcare_expenses: 7800}
+      p12: {age: 5, childcare_expenses: 7800}
+    benunits:
+      f0: {members: [p00, p01, p02], would_claim_uc: false, would_claim_council_tax_reduction: true}
+      f1: {members: [p10, p11, p12], would_claim_uc: false, would_claim_council_tax_reduction: true}
+    households:
+      h0: {members: [p00, p01, p02], region: LONDON, local_authority: MERTON, council_tax: 2_000}
+      h1: {members: [p10, p11, p12], region: LONDON, local_authority: MERTON, council_tax: 2_000}
+  output:
+    council_tax_reduction_working_age_childcare_deduction: [9_100, 15_600]
+    council_tax_reduction: [1_479.54, 2_000]

@@ -263,6 +263,7 @@ def render_ons_yaml(mm23: Mm23) -> str:
         "description: ONS consumer prices index series that the household energy "
         "price indices build on.",
         "metadata:",
+        "  label: ONS",
         "  # The last quarter ONS publishes all three months of in every series.",
         "  # The indices use the prices to its end and the OBR forecast after it;",
         "  # a reform to the prices cannot move it.",
@@ -333,6 +334,8 @@ def render_obr_yaml(
         "# policyengine_uk/utils/import_energy_prices.py writes this file from the",
         "# OBR economy tables. Rerun the importer on a new EFO; do not edit by hand.",
         "description: OBR forecasts that the household energy price indices build on.",
+        "metadata:",
+        "  label: OBR",
         "utilities:",
         "  description: OBR forecast of CPI utilities inflation (electricity and "
         "gas), year on year, by calendar quarter, from the first quarter ONS has "
