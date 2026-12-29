@@ -35,17 +35,14 @@ class scottish_high_value_council_tax(Variable):
         owns_home = (tenure == tenure.possible_values.OWNED_OUTRIGHT) | (
             tenure == tenure.possible_values.OWNED_WITH_MORTGAGE
         )
-        value = household("main_residence_value", period)
-        # The thresholds take the same steps between years as the value, so a
-        # home worth exactly a threshold in April 2026 never counts as worth more.
-        threshold_i, threshold_j = np.array(
-            thresholds_in_the_prices_of(
-                period,
-                [p.band_i_threshold, p.band_j_threshold],
-                household,
-                "main_residence_value",
-            ),
-            dtype=value.dtype,
+        # Both in the prices of the entry, so a home worth exactly a threshold in
+        # April 2026 never counts as worth more.
+        value, (threshold_i, threshold_j) = thresholds_in_the_prices_of(
+            period,
+            [p.band_i_threshold, p.band_j_threshold],
+            household,
+            "main_residence_value",
+            above=True,
         )
         # A home with the disabled band reduction is charged the band below
         # (regulation 4(1) of SI 1992/1335).
