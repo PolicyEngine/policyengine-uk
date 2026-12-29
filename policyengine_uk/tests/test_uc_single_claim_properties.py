@@ -501,10 +501,20 @@ def test_deduction_is_the_joint_claimants(families, year):
     rate = single["parameters"].gov.dwp.universal_credit.means_test.reduction_rate
     reg_22_amount = rate * joint["uc_earned_income"] + joint["uc_unearned_income"]
     eligible = single["is_uc_eligible"].astype(bool)
+    maximum = single["uc_maximum_amount"].astype(float)
+    expected, atol = np.minimum(maximum, reg_22_amount), 0.01
+    if year == 2021:
+        # Six months with the increase of £86.67 and six without it. The model
+        # rounds the amounts of each month to a penny.
+        award = sum(
+            6 * np.maximum(0, (maximum + sign * 520.02 - reg_22_amount) / 12)
+            for sign in (1, -1)
+        )
+        expected, atol = maximum - award, 0.2
     np.testing.assert_allclose(
         single["uc_income_reduction"][eligible],
-        np.minimum(single["uc_maximum_amount"], reg_22_amount)[eligible],
-        atol=0.01,
+        expected[eligible],
+        atol=atol,
         err_msg=str(families),
     )
 

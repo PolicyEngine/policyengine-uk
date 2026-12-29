@@ -1341,3 +1341,75 @@
     is_uc_entitled: true
     uc_meets_administrative_earnings_threshold: false
     uc_work_related_group: [ALL_REQUIREMENTS]
+
+- name: Royalties are not earnings, and odd jobs beside them leave earnings a penny below the threshold
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    people:
+      claimant:
+        age: 30
+        employment_income: 22_000
+        miscellaneous_income: 1_224.06
+        miscellaneous_income_from_royalties: 100.07
+    benunits:
+      benunit:
+        members: [claimant]
+    households:
+      household:
+        members: [claimant]
+        rent: 7_800
+        tenure_type: RENT_FROM_COUNCIL
+        region: NORTH_EAST
+  output:
+    # 22,000 + 1,224.06 - 100.07 = 23,123.99, below 1,927 x 12 = 23,124.
+    is_uc_entitled: true
+    uc_meets_earnings_threshold: false
+
+- name: Odd jobs beside royalties bring earnings to the threshold
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    people:
+      claimant:
+        age: 30
+        employment_income: 22_000
+        miscellaneous_income: 1_224.07
+        miscellaneous_income_from_royalties: 100.07
+    benunits:
+      benunit:
+        members: [claimant]
+    households:
+      household:
+        members: [claimant]
+        rent: 7_800
+        tenure_type: RENT_FROM_COUNCIL
+        region: NORTH_EAST
+  output:
+    # 22,000 + 1,224.07 - 100.07 = 23,124.
+    is_uc_entitled: true
+    uc_meets_earnings_threshold: true
+
+- name: Odd jobs beside royalties bring earnings a penny above the threshold
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    people:
+      claimant:
+        age: 30
+        employment_income: 22_000
+        miscellaneous_income: 1_224.08
+        miscellaneous_income_from_royalties: 100.07
+    benunits:
+      benunit:
+        members: [claimant]
+    households:
+      household:
+        members: [claimant]
+        rent: 7_800
+        tenure_type: RENT_FROM_COUNCIL
+        region: NORTH_EAST
+  output:
+    # 22,000 + 1,224.08 - 100.07 = 23,124.01.
+    is_uc_entitled: true
+    uc_meets_earnings_threshold: true

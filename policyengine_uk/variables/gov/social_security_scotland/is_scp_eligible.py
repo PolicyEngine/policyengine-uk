@@ -1,4 +1,5 @@
 from policyengine_uk.model_api import *
+from policyengine_uk.utils.scottish_child_payment import other_qualifying_benefit
 
 
 class is_scp_eligible(Variable):

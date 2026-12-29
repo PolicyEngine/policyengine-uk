@@ -182,8 +182,12 @@ class support_for_mortgage_interest_loan(Variable):
         paid = benunit("income_support", period)
         # Income Support that somebody entered is in payment, so no income is
         # above the applicable amount (step 4 of reg. 11(1)).
-        entered = is_supplied_input(benunit, "income_support", period, paid) & (
-            paid > 0
+        entitlement = benunit("income_support_entitlement", period)
+        entered = (paid > 0) & (
+            is_supplied_input(benunit, "income_support", period, paid)
+            | is_supplied_input(
+                benunit, "income_support_entitlement", period, entitlement
+            )
         )
         support &= (income >= amount) | (paid > 0)
         legacy = legacy | support | jsa | esa

@@ -1,5 +1,8 @@
 from policyengine_uk.model_api import *
-from policyengine_uk.utils.income_support_spells import income_periods
+from policyengine_uk.utils.income_support_spells import (
+    income_periods,
+    statutory_pay_weeks,
+)
 
 
 class income_support_entitlement(Variable):
@@ -55,7 +58,7 @@ class income_support_entitlement(Variable):
             & (person("carers_allowance", period) > 0)
         )
         for name in ("statutory_maternity_pay", "statutory_paternity_pay"):
-            duration = person(name + "_weeks", period)
+            duration = statutory_pay_weeks(person, name, period)
             timed |= (person(name + "_received", period) > 0) & (
                 (duration > 0) & (duration < WEEKS_IN_YEAR)
             )
