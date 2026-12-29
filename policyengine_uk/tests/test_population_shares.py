@@ -892,9 +892,12 @@ def test_filter_dataset_allows_zero_weight_when_summing_uk_totals():
 
 
 def test_filter_dataset_keeps_independent_uk_totals():
-    from policyengine_uk.utils.uk_totals import uk_total_columns
+    from policyengine_uk.utils.uk_totals import (
+        EMPLOYMENT_INCOME_TOTAL,
+        uk_total_columns,
+    )
 
-    carried = dict.fromkeys(uk_total_columns(), 0)
+    carried = dict.fromkeys([*uk_total_columns(), EMPLOYMENT_INCOME_TOTAL], 0)
     carried.update({"uk_total_corporate_wealth": 1_000, f"uk_total_{FOOD}": 25_000})
     # The discarded row's weight is irrelevant to independently supplied totals.
     extract = extract_investor(-2, carried=carried)

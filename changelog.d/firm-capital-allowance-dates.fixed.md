@@ -1,0 +1,1 @@
+Fixed firm capital allowances: `firm_main_rate_first_year_allowance_share_from_1_january` gives spend from 1 January 2026 and 1 January 2027 the first-year allowance rate in force then, and a reform that ends full expensing no longer removes the balancing charge on plant already fully expensed.

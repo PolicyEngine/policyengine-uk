@@ -1,0 +1,1 @@
+Fixed firm R&D relief: the expenditure credit and its notional tax use the ring fence rates (49%, and 19% or 30% plus the supplementary charge) where `firm_rd_in_ring_fence_trade` is set; the R&D intensity test counts connected companies; and a company that met the test and claimed for the previous year keeps enhanced support for one more year.

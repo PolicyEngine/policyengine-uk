@@ -11,7 +11,12 @@ from policyengine_uk.data.entity_contract import (
     value_kind,
     whole_identifiers,
 )
-from policyengine_uk.utils.uk_totals import uk_total_columns, uk_totals
+from policyengine_uk.utils.uk_totals import (
+    EMPLOYMENT_INCOME_TOTAL,
+    employment_income_total,
+    uk_total_columns,
+    uk_totals,
+)
 
 if typing.TYPE_CHECKING:
     from policyengine_uk import Microsimulation
@@ -90,6 +95,14 @@ def filter_dataset(
         new_dataset.household = new_dataset.household.assign(
             **{name: totals[name] for name in missing}
         )
+    if EMPLOYMENT_INCOME_TOTAL not in new_dataset.household:
+        new_dataset.household = new_dataset.household.assign(
+            **{
+                EMPLOYMENT_INCOME_TOTAL: employment_income_total(
+                    new_dataset.person, new_dataset.household
+                )
+            }
+        )
     columns = None
     if hasattr(sim, "populations"):
         sim, columns, _ = _split_for_export(sim, year)
@@ -118,6 +131,9 @@ def filter_dataset(
         person=new_dataset.person,
         household=new_dataset.household,
         benunit=new_dataset.benunit,
+        # Firms are not members of households, so filtering to one household
+        # does not select among them: the firm table passes through whole.
+        firm=new_dataset.firm,
         fiscal_year=year,
         energy_price_basis=new_dataset.energy_price_basis,
         isa_income_contract=new_dataset.isa_income_contract,

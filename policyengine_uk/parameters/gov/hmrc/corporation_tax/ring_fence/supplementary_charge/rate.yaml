@@ -1,0 +1,28 @@
+description: Supplementary charge rate on adjusted ring fence profits, used only for the notional tax on a ring fence trade's R&D expenditure credit. The model does not charge the supplementary charge on profits.
+values:
+  2015-04-01:
+    value: 0.2
+    metadata:
+      reference:
+        - title: Corporation Tax Act 2010 s 330(1), as at 1 April 2015 (20% of adjusted ring fence profits)
+          href: https://www.legislation.gov.uk/ukpga/2010/4/section/330/2015-04-01
+  2016-01-01:
+    value: 0.1
+    metadata:
+      reference:
+        - title: Finance Act 2016 s 58(1)-(2) (20% to 10% for accounting periods beginning on or after 1 January 2016)
+          href: https://www.legislation.gov.uk/ukpga/2016/24/section/58
+metadata:
+  unit: /1
+  period: year
+  label: Supplementary charge rate
+  # Finance Act 2016 s 58(3)-(5) apportions an accounting period that straddles
+  # 1 January 2016 by days, so the rate is day-weighted over each financial
+  # year from 1 April.
+  fiscal_year_blend: true
+  fiscal_year_start: "04-01"
+  reference:
+    - title: Corporation Tax Act 2010 s 330
+      href: https://www.legislation.gov.uk/ukpga/2010/4/section/330
+    - title: Corporation Tax Act 2009 s 1042K(7)(b)
+      href: https://www.legislation.gov.uk/ukpga/2009/4/section/1042K

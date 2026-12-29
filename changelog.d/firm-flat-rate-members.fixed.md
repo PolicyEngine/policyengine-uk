@@ -1,0 +1,1 @@
+Fixed the VAT flat rate scheme for firms: `firm_flat_rate_scheme_continuing_member` keeps a member in the scheme up to £230,000 of turnover including VAT, instead of testing every firm on the £150,000 joining limit.

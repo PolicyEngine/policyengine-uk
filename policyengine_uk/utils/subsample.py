@@ -299,6 +299,10 @@ class _Subsample:
     dataset: Optional[UKDataset]
     # The values of DATASET_RECORDS the simulation holds.
     records: Dict[str, object]
+    # Every firm, kept whole: firms are not members of households, so the
+    # sample draws none of them. The table core exports for the firm
+    # population, partial inputs included; None without firms.
+    firm_table: Optional[pd.DataFrame] = None
 
 
 def _sorted_positions(kept: np.ndarray, ids: np.ndarray) -> np.ndarray:
@@ -351,9 +355,12 @@ def _plan(
         "household": _sorted_positions(counts > 0, household_ids),
     }
 
+    roots = set(simulation.tax_benefit_system.root_entity_keys)
     inputs = []
     for name, period, values in supplied_input_arrays(simulation):
         entity_key = simulation.tax_benefit_system.get_variable(name).entity.key
+        if entity_key in roots:
+            continue
         model = is_model_value(simulation, name, period, values)
         if name in WEIGHT_VARIABLES:
             values = _rescaled(
@@ -388,6 +395,11 @@ def _plan(
             for name in DATASET_RECORDS
             if hasattr(simulation, name)
         },
+        firm_table=(
+            simulation.to_entity_dataframe("firm")
+            if simulation.populations["firm"].count > 0
+            else None
+        ),
     )
 
 
@@ -407,7 +419,11 @@ def _apply(
     # A trace of calculations on the replaced populations would otherwise be
     # reported for the sample: a flat trace keeps a variable's first value.
     simulation.tracer = tracer
-    simulation.build_from_ids(*subsample.ids)
+    firm_table = subsample.firm_table
+    simulation.build_from_ids(
+        *subsample.ids,
+        firm_id=None if firm_table is None else firm_table["firm_id"].to_numpy(),
+    )
     for name, period, values, model in subsample.inputs:
         holder = simulation.get_holder(name)
         if holder.variable.is_neutralized:
@@ -425,6 +441,9 @@ def _apply(
             set_model_value(simulation, name, period, values)
         else:
             simulation.set_input(name, period, values)
+    if firm_table is not None:
+        # The exported table leaves missing the values firms did not supply.
+        simulation.set_inputs_from_table("firm", firm_table, missing="not_supplied")
     # The rebuild reset what the simulation recorded about its data, and
     # recorded each capital gains input as supplied; restore them.
     for name, value in subsample.records.items():

@@ -94,6 +94,8 @@ def single_person(person=None):
             "people": {"person": {"age": {2025: 40}, **(person or {})}},
             "benunits": {"benunit": {"members": ["person"]}},
             "households": {"household": {"members": ["person"]}},
+            # For the registered firm variables.
+            "firms": {"firm": {}},
         }
     )
 

@@ -373,7 +373,12 @@ def test_population_axes_keep_each_replicated_pension_and_identifier():
     )
     # Situations do not store the identifier variables automatically. These
     # one-person, one-family, one-home axes need explicit unique frame IDs.
-    assert all(population.count == 3 for population in original.populations.values())
+    # Axes do not repeat a root entity (firms), which belongs to no person.
+    assert all(
+        population.count == 3
+        for population in original.populations.values()
+        if not population.entity.is_root
+    )
     identifiers = np.arange(3, dtype=np.int64)
     for name in (
         "person_id",

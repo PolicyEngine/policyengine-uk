@@ -1,0 +1,1 @@
+Fixed firm capital allowances in transition years: `firm_aia_transition_restricted_share` applies the separate annual investment allowance limits on spend from 1 January 2016 and before 1 January 2019, `firm_sba_first_year_use_share` apportions the first year of the structures and buildings allowance, and 2018-19 now has that allowance from 29 October 2018 (it was 0).
