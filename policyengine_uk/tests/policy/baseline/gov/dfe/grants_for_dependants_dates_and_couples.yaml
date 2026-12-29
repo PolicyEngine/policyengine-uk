@@ -1205,3 +1205,136 @@
   output:
     adult_dependants_grant: [2918, 0, 0]
     parents_learning_allowance: [2024, 0, 0]
+
+# The stepfather's £20,000 is not the student's partner's.
+- name: A student of 22 whose mother of 40 has an older husband
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    people:
+      stepfather:
+        age: 60
+        employment_income: 20000
+      mother:
+        age: 40
+        is_parent: true
+      student:
+        current_education: TERTIARY
+        is_parent: true
+        age: 22
+      child:
+        age: 1
+    benunits:
+      family:
+        members: [stepfather, mother, student, child]
+        is_married: true
+    households:
+      home:
+        members: [stepfather, mother, student, child]
+        region: LONDON
+  output:
+    adult_dependants_grant: [0, 0, 0, 0]
+    parents_learning_allowance: [0, 0, 2024, 0]
+
+# The two entered roles are the student's parents.
+- name: A student couple in the family of the grandparents who claim
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    people:
+      grandfather:
+        age: 66
+        is_claimant_or_partner: true
+      grandmother:
+        age: 64
+        is_claimant_or_partner: true
+      student:
+        current_education: TERTIARY
+        is_parent: true
+        age: 30
+        is_claimant_or_partner: false
+      spouse:
+        age: 32
+        is_parent: true
+        is_claimant_or_partner: false
+        employment_income: 0
+      child:
+        age: 5
+        is_claimant_or_partner: false
+    benunits:
+      family:
+        members: [grandfather, grandmother, student, spouse, child]
+    households:
+      home:
+        members: [grandfather, grandmother, student, spouse, child]
+        region: LONDON
+  output:
+    adult_dependants_grant: [0, 0, 3545, 0, 0]
+    parents_learning_allowance: [0, 0, 2024, 0, 0]
+
+- name: The same with a spouse paid 20000
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    people:
+      grandfather:
+        age: 66
+        is_claimant_or_partner: true
+      grandmother:
+        age: 64
+        is_claimant_or_partner: true
+      student:
+        current_education: TERTIARY
+        is_parent: true
+        age: 30
+        is_claimant_or_partner: false
+      spouse:
+        age: 32
+        is_parent: true
+        is_claimant_or_partner: false
+        employment_income: 20000
+      child:
+        age: 5
+        is_claimant_or_partner: false
+    benunits:
+      family:
+        members: [grandfather, grandmother, student, spouse, child]
+    households:
+      home:
+        members: [grandfather, grandmother, student, spouse, child]
+        region: LONDON
+  output:
+    adult_dependants_grant: [0, 0, 0, 0, 0]
+    parents_learning_allowance: [0, 0, 0, 0, 0]
+
+- name: Two named partners with a grown daughter and her baby
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    people:
+      student:
+        current_education: TERTIARY
+        is_parent: true
+        age: 40
+        is_claimant_or_partner: true
+      spouse:
+        age: 42
+        is_claimant_or_partner: true
+        employment_income: 16000
+      daughter:
+        age: 19
+        is_parent: true
+        is_claimant_or_partner: false
+      baby:
+        age: 1
+        is_claimant_or_partner: false
+    benunits:
+      family:
+        members: [student, spouse, daughter, baby]
+    households:
+      home:
+        members: [student, spouse, daughter, baby]
+        region: LONDON
+  output:
+    adult_dependants_grant: [0, 0, 0, 0]
+    parents_learning_allowance: [1479, 0, 0, 0]
