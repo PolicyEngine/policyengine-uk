@@ -1,6 +1,6 @@
 description: Weekly non-dependant deduction schedule under the Merton Council Tax Support scheme.
-# Keep the previous 2026-27 proxy for 2015-16 to 2024-25 where earlier
-# schemes are unavailable. Otherwise the model backdates the 2025-26 rates.
+# The years to 2024-25 still use the table of 2026-27. The entries for 2015
+# hold it, so the table of 2025-26 doesn't reach back.
 brackets:
   - threshold:
       2015-04-01: 0
