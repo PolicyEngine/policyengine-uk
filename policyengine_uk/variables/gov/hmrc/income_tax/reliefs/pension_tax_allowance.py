@@ -3,6 +3,7 @@ from policyengine_uk.utils.dates import MONTHS_FROM_TAX_YEAR_START_TO_MID_YEAR
 from policyengine_uk.utils.income_tax import (
     personal_allowance_amount,
     supplied_tax_input,
+    statutory_marriage_allowance_value,
 )
 from policyengine_uk.utils.income_tax_reductions import (
     tax_left_after_earlier_reductions,
@@ -60,7 +61,11 @@ class pension_tax_allowance(Variable):
         if gov.contrib.conservatives.pensioner_personal_allowance > ordinary:
             supplied = supplied_tax_input(person, "allowances", period)
             if supplied is not None:
-                personal_allowance = min_(personal_allowance, max_(ordinary, supplied))
+                # The total comes after an election; this allowance before it.
+                held = supplied + statutory_marriage_allowance_value(
+                    person, "marriage_allowance_relinquished", period
+                )
+                personal_allowance = min_(personal_allowance, max_(ordinary, held))
         # The explainer rounds 20% of £466.40 (£93.28) up to £94, and tapers
         # from £94: Jonathan, £150 above the threshold, gets £94 - £50 = £44.
         # Rounding to a millionth first keeps a whole-pound value whole.
