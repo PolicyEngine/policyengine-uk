@@ -1,6 +1,9 @@
 from policyengine_uk.model_api import *
 from policyengine_uk.utils.dates import MONTHS_FROM_TAX_YEAR_START_TO_MID_YEAR
-from policyengine_uk.utils.income_tax import personal_allowance_amount
+from policyengine_uk.utils.income_tax import (
+    personal_allowance_amount,
+    supplied_tax_input,
+)
 from policyengine_uk.utils.income_tax_reductions import (
     tax_left_after_earlier_reductions,
 )
@@ -49,7 +52,17 @@ class pension_tax_allowance(Variable):
         # tax year": 52 weeks at the weekly rate.
         new_state_pension = gov.dwp.state_pension.new_state_pension
         threshold = WEEKS_IN_YEAR * new_state_pension.amount
-        personal_allowance = personal_allowance_amount(person, period, gov)
+        # A supplied total displaces the pensioner increase, as for CPS
+        # transfers. The Step 6 maximum uses the ordinary Personal Allowance,
+        # not the total of all reliefs or the amount after a transfer.
+        ordinary = income_tax.allowances.personal_allowance.amount
+        if (
+            gov.contrib.conservatives.pensioner_personal_allowance > ordinary
+            and supplied_tax_input(person, "allowances", period) is not None
+        ):
+            personal_allowance = ordinary
+        else:
+            personal_allowance = personal_allowance_amount(person, period, gov)
         # The explainer rounds 20% of £466.40 (£93.28) up to £94, and tapers
         # from £94: Jonathan, £150 above the threshold, gets £94 - £50 = £44.
         # Rounding to a millionth first keeps a whole-pound value whole.
