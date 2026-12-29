@@ -8,7 +8,9 @@ class has_other_uc_shared_rate_exemption(Variable):
     default_value = False
     label = "Other Universal Credit exemption from the shared accommodation rate"
     documentation = (
-        "Enter for each year the renter under 35 meets one of these tests. "
+        "Enter for each year the renter under 35 meets one of these tests for "
+        "at least half of the time. The model applies the entry to the whole "
+        "year. "
         "Assess the dates and evidence yourself. Joint claimants already avoid "
         "the shared rate. For a member of a couple claiming as single, only "
         "the claimant's entry counts. Disability and fostering are separate. "
