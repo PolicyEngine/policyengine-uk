@@ -1,0 +1,363 @@
+- name: A non-dependant's 16 hours are all excluded under JSA regulation 53
+  period: 2025
+  input:
+    people:
+      tenant: {age: 70, is_on_pension_credit: false}
+      worker: {age: 23, is_benunit_head: true, weekly_hours: 16, jsa_remunerative_work_hours: 0}
+      partner: {age: 30, is_benunit_head: false}
+    benunits:
+      tenant_unit: {members: [tenant], would_claim_uc: false}
+      couple: {members: [worker, partner], jsa_income: 4000, would_claim_uc: false}
+    households:
+      home: {members: [tenant, worker, partner], rent: 12000, tenure_type: RENT_FROM_COUNCIL}
+  output:
+    is_on_income_based_jsa: [false, true, false]
+    housing_benefit_non_dep_deduction_exempt: [false, true, false]
+
+- name: Temporary accommodation after income-related ESA ends on 1 July
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    people:
+      claimant: {age: 36, esa_includes_support_component: true}
+      partner: {age: 35, employment_income: 5700}
+    benunits:
+      family:
+        members: [claimant, partner]
+        in_specified_or_temporary_accommodation: true
+        esa_income: 1200
+        universal_credit_pre_benefit_cap: 0
+        housing_benefit_pre_benefit_cap: 30000
+    households:
+      home: {members: [claimant, partner], rent: 30000, region: NORTH_EAST}
+  output:
+    # After ESA ends only HB counts. 39 whole weeks are left: 7980 * 39 / 52.
+    housing_benefit_benefit_cap_reduction: 5985
+
+- name: With 15 ordinary hours the head keeps the award
+  period: 2024
+  input:
+    people:
+      partner: {age: 30, is_benunit_head: false}
+      worker: {age: 32, is_benunit_head: true, weekly_hours: 15}
+    benunits:
+      family: {members: [partner, worker], jsa_income: 4000, would_claim_uc: false}
+  output:
+    is_on_income_based_jsa: [false, true]
+
+- name: With 16 ordinary hours the partner alone qualifies
+  period: 2024
+  input:
+    people:
+      partner: {age: 30, is_benunit_head: false}
+      worker: {age: 32, is_benunit_head: true, weekly_hours: 16}
+    benunits:
+      family: {members: [partner, worker], jsa_income: 4000, would_claim_uc: false}
+  output:
+    is_on_income_based_jsa: [true, false]
+
+- name: With 23 ordinary hours the partner alone qualifies
+  period: 2024
+  input:
+    people:
+      partner: {age: 30, is_benunit_head: false}
+      worker: {age: 32, is_benunit_head: true, weekly_hours: 23}
+    benunits:
+      family: {members: [partner, worker], jsa_income: 4000, would_claim_uc: false}
+  output:
+    is_on_income_based_jsa: [true, false]
+
+- name: With 24 ordinary hours the head keeps the award when neither qualifies
+  period: 2024
+  input:
+    people:
+      partner: {age: 30, is_benunit_head: false}
+      worker: {age: 32, is_benunit_head: true, weekly_hours: 24}
+    benunits:
+      family: {members: [partner, worker], jsa_income: 4000, would_claim_uc: false}
+  output:
+    is_on_income_based_jsa: [false, true]
+
+- name: The NI exemption ends on 1 October
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    people:
+      partner: {age: 35}
+      claimant: {age: 36, esa_includes_support_component: true}
+    benunits:
+      family:
+        members: [partner, claimant]
+        esa_income: 1200
+        universal_credit_pre_benefit_cap: 0
+        housing_benefit_pre_benefit_cap: 30000
+    households:
+      home: {members: [partner, claimant], region: NORTHERN_IRELAND}
+  output:
+    # Without a further exemption the excess is 7980 for 26 of 52 weeks.
+    housing_benefit_benefit_cap_reduction: 3990
+
+- name: A separate full-year benefit still exempts the couple
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    people:
+      partner: {age: 35, pip_dl: 2000}
+      claimant: {age: 36, esa_includes_support_component: true}
+    benunits:
+      family:
+        members: [partner, claimant]
+        esa_income: 1200
+        universal_credit_pre_benefit_cap: 0
+        housing_benefit_pre_benefit_cap: 30000
+    households:
+      home: {members: [partner, claimant], region: NORTHERN_IRELAND}
+  output:
+    # Without a further exemption the excess is 7980 for 26 of 52 weeks.
+    housing_benefit_benefit_cap_reduction: 0.00
+
+- name: Contributory ESA with support continues
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    people:
+      partner: {age: 35, esa_contrib: 2000, esa_includes_support_component: true}
+      claimant: {age: 36, esa_includes_support_component: true}
+    benunits:
+      family:
+        members: [partner, claimant]
+        esa_income: 1200
+        universal_credit_pre_benefit_cap: 0
+        housing_benefit_pre_benefit_cap: 30000
+    households:
+      home: {members: [partner, claimant], region: NORTHERN_IRELAND}
+  output:
+    # Without a further exemption the excess is 7980 for 26 of 52 weeks.
+    housing_benefit_benefit_cap_reduction: 0.00
+
+- name: A single claimant's unsaved ESA ends before the remaining capped days
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    age: 40
+    region: NORTH_EAST
+    esa_income_reported: 5000
+    would_claim_uc: false
+    would_claim_uc_at_legacy_closure: false
+    housing_benefit_pre_benefit_cap: 18403
+    universal_credit_pre_benefit_cap: 0
+  output:
+    # 5000 * 86/365. The excess after abolition is (18403 - 14753) * 39/52.
+    esa_income: 1178.08
+    housing_benefit_benefit_cap_reduction: 2737.50
+
+- name: An appointee saving protects the whole year
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    age: 40
+    region: NORTH_EAST
+    esa_income_reported: 5000
+    esa_income_appointee_saving: true
+    would_claim_uc: false
+    housing_benefit_pre_benefit_cap: 18403
+    universal_credit_pre_benefit_cap: 0
+  output:
+    esa_income: 5000
+    housing_benefit_benefit_cap_reduction: 0
+
+- name: The expired ESA cannot push the remaining weeks over the limit
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    age: 40
+    region: NORTH_EAST
+    esa_income: 1200
+    housing_benefit_pre_benefit_cap: 14753
+    universal_credit_pre_benefit_cap: 0
+  output:
+    housing_benefit_benefit_cap_reduction: 0
+
+- name: A positive award entered after abolition still overrides closure
+  period: 2027
+  absolute_error_margin: 0.01
+  input:
+    age: 40
+    region: NORTH_EAST
+    esa_income: 1200
+    housing_benefit_pre_benefit_cap: 18403
+    universal_credit_pre_benefit_cap: 0
+  output:
+    housing_benefit_benefit_cap_reduction: 0
+
+- name: Grace weeks that cover every week after ESA leave no cap
+  # 13 weeks with ESA and 39 of grace make 52.
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    people:
+      claimant: {age: 43, esa_includes_support_component: true}
+      partner: {age: 40}
+    benunits:
+      family:
+        members: [claimant, partner]
+        in_specified_or_temporary_accommodation: true
+        would_claim_uc: false
+        would_claim_uc_at_legacy_closure: false
+        esa_income: 1800
+        universal_credit_pre_benefit_cap: 0
+        housing_benefit_pre_benefit_cap: 33800
+        housing_benefit_benefit_cap_grace_period_weeks: 39
+    households:
+      home: {members: [claimant, partner], rent: 33800, region: NORTH_EAST}
+  output:
+    housing_benefit_benefit_cap_reduction: 0
+
+- name: One week after both ESA and the grace period is capped
+  # (£33,800 - £22,020) / 52.
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    people:
+      claimant: {age: 43, esa_includes_support_component: true}
+      partner: {age: 40}
+    benunits:
+      family:
+        members: [claimant, partner]
+        in_specified_or_temporary_accommodation: true
+        would_claim_uc: false
+        would_claim_uc_at_legacy_closure: false
+        esa_income: 1800
+        universal_credit_pre_benefit_cap: 0
+        housing_benefit_pre_benefit_cap: 33800
+        housing_benefit_benefit_cap_grace_period_weeks: 38
+    households:
+      home: {members: [claimant, partner], rent: 33800, region: NORTH_EAST}
+  output:
+    housing_benefit_benefit_cap_reduction: 226.54
+
+- name: Grace weeks that cover every week after ESA in Northern Ireland
+  # 26 weeks with ESA and 26 of grace make 52.
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    people:
+      claimant: {age: 43, esa_includes_support_component: true}
+      partner: {age: 40}
+    benunits:
+      family:
+        members: [claimant, partner]
+        in_specified_or_temporary_accommodation: true
+        would_claim_uc: false
+        would_claim_uc_at_legacy_closure: false
+        esa_income: 1800
+        universal_credit_pre_benefit_cap: 0
+        housing_benefit_pre_benefit_cap: 33800
+        housing_benefit_benefit_cap_grace_period_weeks: 26
+    households:
+      home: {members: [claimant, partner], rent: 33800, region: NORTHERN_IRELAND}
+  output:
+    housing_benefit_benefit_cap_reduction: 0
+
+- name: A couple with a pensioner has no cap once ESA has ended
+  # HB Regs 2006 reg 5: the pension-age regulations then apply.
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    people:
+      claimant: {age: 60, esa_includes_support_component: true}
+      partner: {age: 70}
+    benunits:
+      family:
+        members: [claimant, partner]
+        in_specified_or_temporary_accommodation: true
+        would_claim_uc: false
+        would_claim_uc_at_legacy_closure: false
+        esa_income: 1800
+        universal_credit_pre_benefit_cap: 0
+        housing_benefit_pre_benefit_cap: 33800
+    households:
+      home: {members: [claimant, partner], rent: 33800, region: NORTH_EAST}
+  output:
+    housing_benefit_benefit_cap_reduction: 0
+
+- name: Fewer weeks of Guardian's Allowance than of ESA change nothing
+  # (£33,800 - £22,020) x 39/52.
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    people:
+      claimant:
+        age: 43
+        esa_includes_support_component: true
+        is_entitled_to_guardians_allowance: true
+        guardians_allowance_full_rate_child_weeks: 10
+      partner: {age: 40}
+    benunits:
+      family:
+        members: [claimant, partner]
+        in_specified_or_temporary_accommodation: true
+        would_claim_uc: false
+        would_claim_uc_at_legacy_closure: false
+        esa_income: 1800
+        universal_credit_pre_benefit_cap: 0
+        housing_benefit_pre_benefit_cap: 33800
+        housing_benefit_benefit_cap_grace_period_weeks: 0
+    households:
+      home: {members: [claimant, partner], rent: 33800, region: NORTH_EAST}
+  output:
+    housing_benefit_benefit_cap_reduction: 8835.00
+
+- name: More weeks of Guardian's Allowance than of ESA lift the cap longer
+  # (£33,800 - £22,020) x 26/52.
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    people:
+      claimant:
+        age: 43
+        esa_includes_support_component: true
+        is_entitled_to_guardians_allowance: true
+        guardians_allowance_full_rate_child_weeks: 26
+      partner: {age: 40}
+    benunits:
+      family:
+        members: [claimant, partner]
+        in_specified_or_temporary_accommodation: true
+        would_claim_uc: false
+        would_claim_uc_at_legacy_closure: false
+        esa_income: 1800
+        universal_credit_pre_benefit_cap: 0
+        housing_benefit_pre_benefit_cap: 33800
+        housing_benefit_benefit_cap_grace_period_weeks: 0
+    households:
+      home: {members: [claimant, partner], rent: 33800, region: NORTH_EAST}
+  output:
+    housing_benefit_benefit_cap_reduction: 5890.00
+
+- name: ESA and grace weeks add up beside shorter Guardian's Allowance
+  # (£33,800 - £22,020) x (52 - 13 - 20)/52.
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    people:
+      claimant:
+        age: 43
+        esa_includes_support_component: true
+        is_entitled_to_guardians_allowance: true
+        guardians_allowance_full_rate_child_weeks: 26
+      partner: {age: 40}
+    benunits:
+      family:
+        members: [claimant, partner]
+        in_specified_or_temporary_accommodation: true
+        would_claim_uc: false
+        would_claim_uc_at_legacy_closure: false
+        esa_income: 1800
+        universal_credit_pre_benefit_cap: 0
+        housing_benefit_pre_benefit_cap: 33800
+        housing_benefit_benefit_cap_grace_period_weeks: 20
+    households:
+      home: {members: [claimant, partner], rent: 33800, region: NORTH_EAST}
+  output:
+    housing_benefit_benefit_cap_reduction: 4304.23
