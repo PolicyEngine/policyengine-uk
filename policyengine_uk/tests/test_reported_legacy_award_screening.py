@@ -223,17 +223,11 @@ def test_alternate_uc_claimant_mask_reaches_specified_benefit_exemption():
     assert math.isfinite(final_uc) and final_uc >= 0
 
 
-def test_hb_specified_benefit_reader_honours_report_callback_contract(monkeypatch):
-    """HB supplies the report callback needed beyond the same-couple fast path.
-
-    Route the real HB reader through award_of_members to exercise its dormant
-    callback contract. This does not invent another legal HB claimant mask.
-    """
+def test_only_the_couples_own_esa_award_lifts_the_housing_benefit_cap():
+    """Another member's income-related ESA leaves the cap in place."""
     import math
 
     import numpy as np
-
-    from policyengine_uk.utils.benefit_unit import award_of_members
 
     people, benunits, households = {}, {}, {}
     for unit, report in (("paid_couple", 400), ("nil_couple", 200)):
@@ -298,20 +292,10 @@ def test_hb_specified_benefit_reader_honours_report_callback_contract(monkeypatc
         atol=0.01,
     )
 
-    scoped_awards = []
-
-    def read_report_contract(benunit, period, award, report, award_on_reports, couple):
-        scoped = award_of_members(
-            benunit, period, award, report, award_on_reports, couple
-        )
-        scoped_awards.append(scoped.copy())
-        return scoped
-
+    couple_award = simulation.calculate("claimant_or_partner_esa_income", YEAR)
+    np.testing.assert_allclose(couple_award, [192, 0], rtol=0, atol=0.01)
     specified = "is_housing_benefit_benefit_cap_exempt_specified_benefit"
-    reader = simulation.tax_benefit_system.get_variable(specified).get_formula(YEAR)
-    monkeypatch.setitem(reader.__globals__, "award_of_couple", read_report_contract)
     np.testing.assert_array_equal(simulation.calculate(specified, YEAR), [True, False])
-    np.testing.assert_allclose(scoped_awards[0], [192, 0], rtol=0, atol=0.01)
     caps = simulation.calculate("housing_benefit_benefit_cap", YEAR)
     assert math.isinf(caps[0]) and math.isfinite(caps[1]) and caps[1] > 0
     reductions = simulation.calculate("housing_benefit_benefit_cap_reduction", YEAR)

@@ -29,7 +29,7 @@ from .privacy import (
     withheld_text,
 )
 from . import TOOL_SCHEMA
-from .guard import counted_once, snapshot_inputs
+from .guard import counted_once, discard_formula_results, snapshot_inputs
 from .partition import Partition, closure_problems, group_label, read_model_lists
 from .reforms import StandardReform, parse_reforms, reform_parameters, responsiveness
 from .spec import Spec, fiscal_year_label
@@ -148,8 +148,9 @@ class Recorder:
 def array(sim, variable: str, period, map_to: Optional[str] = None) -> np.ndarray:
     """A variable's raw values, without survey weights."""
     try:
-        result = sim.calculate(variable, period, map_to=map_to, unweighted=True)
+        result = sim.calculate(variable, period, map_to=map_to, use_weights=False)
     except TypeError:
+        # The base commit's class may have no ``use_weights`` yet.
         result = sim.calculate(variable, period, map_to=map_to)
     return np.asarray(getattr(result, "values", result))
 
@@ -1384,6 +1385,21 @@ def _finite_metrics_check(rec: Recorder):
     )
 
 
+def free_results(sim) -> None:
+    """Drop a finished year's results from a simulation and its baseline.
+
+    A dataset's simulation holds gigabytes of results a year, and one built
+    with a reform carries a second, current-law simulation as ``baseline``,
+    which a reset of the first does not reach. Supplied inputs survive, so a
+    later year gives the same figures as it would have.
+    """
+    discard_formula_results(sim)
+    baseline = getattr(sim, "baseline", None)
+    if baseline is not None:
+        discard_formula_results(baseline)
+    gc.collect()
+
+
 def weighted_total(sim, variable: str, year: int) -> float:
     """The household-weighted total of a variable of any entity."""
     hw = array(sim, "household_weight", year).astype(np.float64)
@@ -1614,6 +1630,7 @@ def measure_reforms(
                 section="determinism",
                 scope=str(year),
             )
+            free_results(fresh)
         del fresh
     except Exception as error:  # noqa: BLE001
         rec.check(
@@ -1681,6 +1698,7 @@ def measure_reforms(
                     _record_reasons(
                         rec.metrics[f"reform_targets.{reform.id}"], year, reasons
                     )
+                free_results(reformed)
             del reformed
         except Exception as error:  # noqa: BLE001 - one reform's failure is reported, not fatal
             outcome["error"] = f"{type(error).__name__}: {error}"
@@ -1784,7 +1802,6 @@ def measure(
     target_variables = sorted({r.responds.variable for r in reforms if r.responds})
     households = {}
     baseline_balance, baseline_targets, baseline = {}, {}, {}
-    reset = getattr(sim, "_invalidate_all_caches", None)
     for year in spec.years:
         t = time.time()
         rec.scope = str(year)
@@ -1798,10 +1815,8 @@ def measure(
         # So that reform figures from a small cell are withheld.
         baseline[year] = baseline_records(sim, partition, rec, year, target_variables)
         timings[f"year_{year}"] = round(time.time() - t, 2)
-        if reset is not None:
-            # Keep memory flat across the horizon; supplied inputs survive.
-            reset()
-            gc.collect()
+        # Keep memory flat across the horizon.
+        free_results(sim)
 
     guard = {"status": "skipped", "reason": "not requested"}
     if run_guard:
@@ -1817,6 +1832,7 @@ def measure(
         )
         timings["counted_once"] = round(time.time() - t, 2)
         record_guard_checks(rec, guard)
+        free_results(sim)
 
     t = time.time()
     reform_outcomes = measure_reforms(

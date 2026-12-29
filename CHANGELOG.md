@@ -1,3 +1,68 @@
+## [3.34.1] - 2026-12-29
+
+### Changed
+
+- `Microsimulation` now takes its survey weights from policyengine-core's `Microsimulation`. Results for a whole year keep their values and weights, except where a person or family had a weight of its own. These change:
+  - A result for one month carries the household's weight for the whole year, and `get_weights` for a month gives that weight. Both were a twelfth of it, so a month's weighted total was a twelfth of what it should be, and is now 12 times larger. Remove any factor of 12 that made up for this. Only `calculate_divide` for a month already carried the whole weight.
+  - `calculate_add` gives weighted results again. Over several years, such as `"year:2025:2"`, it raises an error unless it is given `use_weights=False`, because the weights differ between the years. A run of months that goes into a new year, such as `"month:2025-04:12"`, raises no error: every month has the weight of the year that the first month is in.
+  - People and families have their household's weight. A `person_weight` or `benunit_weight` that a dataset, a situation or a reform supplies no longer weights results, and a family whose members live in two households has its first member's household's weight.
+  - A formula that calls `calculate`, `calculate_divide` or `calculate_output` on a branch, on `simulation.baseline` or on another `Microsimulation` gets a plain array, as it does when it reads its own simulation. Such a result carried weights, so a reform formula that adds one up now gets a total without weights, unless it passes `use_weights=True` to `calculate` or `calculate_divide`.
+  - `calculate_dataframe` on a formula's own simulation gives the names of a text variable such as `region`, not its codes, as it does everywhere else.
+  - `calculate`, `calculate_add` and `calculate_divide` accept `use_weights=False`, which gives a plain array. `calculate_add` and `calculate_divide` also accept `map_to`, which is now their third argument by position, in place of `decode_enums`.
+  - `get_weights` needs a period, and gives weights only for a month or a year.
+  - `to_input_dataframe` and `to_input_dict` with `include_computed_variables=True` no longer hold `benunit_weight`, nor `person_weight` unless a formula read it.
+  - `unweighted=True` is deprecated. It still gives a plain array, with a `DeprecationWarning`; pass `use_weights=False` instead.
+  - A subclass that replaces `calculate` has to accept `use_weights`, or `**kwargs`, and pass it on. Without it, building the subclass from a situation, or asking it for a weighted result, raises a `TypeError`.
+
+### Fixed
+
+- Charged carried interest to Income Tax and Class 4 National Insurance from 2026-27, on 72.5% of it, instead of 32% Capital Gains Tax.
+- Applying a reform or scenario after building a simulation now activates the household Child Benefit charge, Scottish Child Payment baby bonus, expanded Marriage Allowance and marriage-neutral Income Tax in the selected years. Formulas supplied in the same call keep precedence.
+- Applied Northern Ireland’s June 2016 start date to PIP assessments, limited PIP and Adult Disability Payment mobility increases after pension age using earlier awards, and kept historic cars exempt from vehicle excise duty.
+
+
+## [3.34.0] - 2026-12-29
+
+### Added
+
+- Add an input for a non-dependant who has been away in hospital for one unbroken stay of more than 52 weeks, for whom Housing Benefit, Universal Credit and Council Tax Reduction make no non-dependant deduction and the size criteria count no bedroom. Nor do they stop a severe disability premium in Housing Benefit, Council Tax Reduction or income-related Employment and Support Allowance, or the severe disability addition of Pension Credit.
+
+### Changed
+
+- Rewrote the National Insurance page against the model, with thresholds and rates read from the current parameters, and returned it to the documentation site.
+
+### Fixed
+
+- Income-related ESA with a support component exempts Housing Benefit from the benefit cap only while the award lasts.
+- Housing Benefit now applies the single person's benefit cap to a lone carer whose only 16-year-old is placed with them for fostering or adoption.
+
+
+## [3.33.2] - 2026-12-29
+
+### Fixed
+
+- The release checks no longer stop at a lease rent test that reads a documentation page, which the installed package doesn't have.
+
+
+## [3.33.1] - 2026-12-29
+
+### Fixed
+
+- The report on certified data frees each year's results while it costs reforms, so it needs less memory.
+
+
+## [3.33.0] - 2026-12-29
+
+### Added
+
+- Add `additional_home_value` and `additional_home_country`, so that the High Value Council Tax Surcharge can be charged on one second home or let home in England as well as on the main home.
+
+### Fixed
+
+- Universal Credit now counts overseas pensions, trust income and royalties within miscellaneous income as unearned income, through three new inputs that are nil by default.
+- The Scottish Carer Supplement now stops for the weeks in which another benefit cancels Carer Support Payment, where that payment or its weeks are entered.
+
+
 ## [3.32.0] - 2026-12-29
 
 ### Added
