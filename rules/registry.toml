@@ -803,6 +803,13 @@ reason = "Shared helper of `is_payee_of_couple_award`, which many formulas call 
 
 [[include.exception]]
 rule = "core.formulas.variable-definitions"
+path = "policyengine_uk/variables/gov/dwp/housing_benefit/housing_benefit_meals_deduction.py"
+function = "child_rate_weeks"
+finding = "person.get_holder(name).variable"
+reason = "The bare Core builder fills omitted months with the variable's default and keeps no per-person record. That default cannot establish a birthday for Housing Benefit."
+
+[[include.exception]]
+rule = "core.formulas.variable-definitions"
 path = "policyengine_uk/utils/statutory_parental_pay.py"
 function = "received"
 finding = "person.simulation.tax_benefit_system.variables[payment]"
