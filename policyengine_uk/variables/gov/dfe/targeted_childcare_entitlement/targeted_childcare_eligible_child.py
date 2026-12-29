@@ -48,9 +48,8 @@ class targeted_childcare_eligible_child(Variable):
         continuing = person("had_targeted_childcare_place", period)
         # Before SI 2018/146, UC alone sufficed (SI 2013/650 art. 2).
         # Preserve the historical annual estimate without a reported start.
-        limits = parameters(period).gov.dfe.targeted_childcare_entitlement.income_limit
         reported = person("targeted_childcare_first_term", period) > 0
-        if limits.assessment_periods.latest == 0 and np.any(reported):
+        if period.start.year < 2018 and np.any(reported):
             own_route = own_route | (
                 reported & (person.benunit("universal_credit", period) > 0)
             )
