@@ -110,6 +110,8 @@ def test_the_weeks_of_an_allowance_stop_with_it():
     people = {
         "mother": {
             "age": {2022: 35},
+            # An existing award identifies the claimant (SI 2014/1230 reg 6A).
+            "income_support_reported": {2023: 1_000},
             MA: {2022: 3_000, 2023: 6_700},
             "maternity_allowance_weeks": {2022: 20},
         },
@@ -124,7 +126,7 @@ def test_the_weeks_of_an_allowance_stop_with_it():
         }
     )
     award = simulation.calculate("income_support", 2023)[0]
-    assert award == pytest.approx(1_115.54, abs=0.02)
+    assert award == pytest.approx(1_115.54, abs=0.01)
 
 
 def test_a_reform_its_baseline_and_a_copy_pay_once():
@@ -166,3 +168,40 @@ def test_in_a_dataset_this_years_mothers_stand_for_next_years():
         assert simulation.calculate(SMP, year)[0] > 7_000
         assert simulation.calculate(MA, year)[0] > 6_000
         assert simulation.calculate("ssmg", year)[0] == 500
+
+
+def test_default_year_and_split_leave_in_two_families_sharing_a_home():
+    people = {
+        "one": {"age": {2025: 35}, SMP: 7000},
+        "two": {
+            "age": {2025: 29},
+            SPP: {2025: 187.18, 2026: 194.32},
+            SPP + "_weeks": {2025: 1, 2026: -1},
+        },
+    }
+    sim = Simulation(
+        situation={
+            "people": people,
+            "benunits": {name: {"members": [name]} for name in people},
+            "households": {"shared": {"members": list(people)}},
+        }
+    )
+    for year, maternity, paternity in [
+        (2025, 7000, 187.18),
+        (2026, 0, 194.32),
+        (2027, 0, 0),
+    ]:
+        assert sim.calculate(SMP + "_received", year) == pytest.approx(
+            [maternity, 0], abs=0.01
+        )
+        assert sim.calculate(SPP + "_received", year) == pytest.approx(
+            [0, paternity], abs=0.01
+        )
+    assert sim.calculate(SPP + "_weeks", 2026).tolist() == [-1, -1]
+
+
+def test_monthly_entries_do_not_reach_the_next_year():
+    sim = families({SMP: {f"2025-{month:02}": month * 100 for month in range(1, 13)}})
+    # As on main, the January entry is read for the year starting in January.
+    assert sim.calculate(SMP, 2025)[0] == pytest.approx(100, abs=0.01)
+    assert sim.calculate(SMP, 2026)[0] == pytest.approx(0, abs=0.01)
