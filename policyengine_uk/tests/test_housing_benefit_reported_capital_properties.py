@@ -782,6 +782,39 @@ def test_a_son_who_reported_last_year_leaves_the_couple_their_share():
     assert capital_and_award(sim) == pytest.approx([17_400, 0], abs=0.01)
 
 
+@pytest.mark.parametrize("asset", ["savings", "cash_isa_balance"])
+def test_last_years_report_leaves_a_home_with_land_as_it_was(asset):
+    """£15,000 and £900 of land. The carried report would add a year's growth."""
+    adult = {"private_pension_income": {YEAR: 9_500}}
+    money = {YEAR - 1: 15_000, YEAR: 15_000}
+    home = {"savings": money} if asset == "savings" else {}
+    isa = {"cash_isa_balance": money} if asset != "savings" else {}
+    sim = Simulation(
+        situation={
+            "people": {
+                "mother": {**adult, **isa, "age": {YEAR: 80}},
+                "father": {**adult, "age": {YEAR: 71}},
+            },
+            "benunits": {
+                "couple": {
+                    "members": ["mother", "father"],
+                    "benunit_reported_capital": {YEAR - 1: 15_000},
+                }
+            },
+            "households": {
+                "home": {
+                    "members": ["mother", "father"],
+                    "tenure_type": {YEAR: "RENT_FROM_COUNCIL"},
+                    "rent": {YEAR: 7_200},
+                    "owned_land": {YEAR: 1_000},
+                    **home,
+                }
+            },
+        }
+    )
+    assert capital_and_award(sim) == pytest.approx([15_900, 7_200], abs=0.01)
+
+
 def test_later_savings_in_one_home_never_empty_a_report_in_another():
     """The first tenant's £20,000 of last year stays over the limit."""
     first = pensioner("first", {YEAR - 1: 20_000}, reported={YEAR - 1: 20_000})
