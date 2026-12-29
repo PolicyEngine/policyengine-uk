@@ -1,3 +1,15 @@
+## [3.33.0] - 2026-12-29
+
+### Added
+
+- Add `additional_home_value` and `additional_home_country`, so that the High Value Council Tax Surcharge can be charged on one second home or let home in England as well as on the main home.
+
+### Fixed
+
+- Universal Credit now counts overseas pensions, trust income and royalties within miscellaneous income as unearned income, through three new inputs that are nil by default.
+- The Scottish Carer Supplement now stops for the weeks in which another benefit cancels Carer Support Payment, where that payment or its weeks are entered.
+
+
 ## [3.32.0] - 2026-12-29
 
 ### Added
