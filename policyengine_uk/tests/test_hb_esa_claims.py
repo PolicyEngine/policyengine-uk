@@ -98,9 +98,10 @@ def test_personal_work_condition(earnings, hours):
         assert result("housing_benefit_applicable_income_disregard") == pytest.approx(
             deduction, abs=0.01
         )
-        assert result() == pytest.approx(
-            rent - 0.65 * max(0, income - (144.65 + extra) * 52), abs=0.01
-        )
+        taper = 0.65 * max(0, income - (144.65 + extra) * 52)
+        # At 15 hours and £10,400, the named worker gets £0 because
+        # 65% of (£16,668.60 - £10,727.60) is £3,861.65 against £3,500 rent.
+        assert result() == pytest.approx(max(0, rent - taper), abs=0.01)
     assert results[0]() == max(results[1](), results[2]())
 
 
