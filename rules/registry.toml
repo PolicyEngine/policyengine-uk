@@ -818,6 +818,13 @@ reason = "Shared helper. A person who isn't in a later year's data gets the inpu
 [[include.exception]]
 rule = "core.formulas.stored-values"
 path = "policyengine_uk/utils/statutory_parental_pay.py"
+function = "received"
+finding = "person.get_holder(payment).get_array(earlier, person.simulation.branch_name)"
+reason = "Only a parent with earlier reported cash needs both week counts to replace it. The stored entry identifies that person even when this year returns zero for everyone."
+
+[[include.exception]]
+rule = "core.formulas.stored-values"
+path = "policyengine_uk/utils/statutory_parental_pay.py"
 function = "retain_leave_inputs"
 finding = "ids.get_array(first, branch)"
 reason = "Shared helper. It reads who is in the first year, to line up the people of later years with them."
