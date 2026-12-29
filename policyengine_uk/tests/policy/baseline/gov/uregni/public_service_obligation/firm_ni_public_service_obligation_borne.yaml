@@ -12,12 +12,33 @@
     # = 991.562, the levies are 1,065.562.
     firm_energy_levies_borne: [1_065.562, 2_620.735]
 
-- name: Case 2, not modelled before 2027-28.
+- name: Case 2, 2025-26 is a refund.
+  period: 2025
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [NORTHERN_IRELAND]
+    firm_electricity_kwh: [100_000]
+  output:
+    # 100 x (-6.82 - 3.36) / 2 = -509. The levies were 1,294.26 without it.
+    firm_ni_public_service_obligation_borne: [-509]
+    firm_energy_levies_borne: [785.26]
+
+- name: Case 3, 2026-27 is a smaller refund.
   period: 2026
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [NORTHERN_IRELAND]
+    firm_electricity_kwh: [100_000]
+  output:
+    # 100 x (-3.36 + 0.74) / 2 = -131. The levies were 1,275.86 without it.
+    firm_ni_public_service_obligation_borne: [-131]
+    firm_energy_levies_borne: [1_144.86]
+
+- name: Case 4, not modelled before 2025-26.
+  period: 2024
   absolute_error_margin: 0.001
   input:
     firm_region: [NORTHERN_IRELAND]
     firm_electricity_kwh: [100_000]
   output:
     firm_ni_public_service_obligation_borne: [0]
-

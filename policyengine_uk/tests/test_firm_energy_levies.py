@@ -338,8 +338,9 @@ def test_green_gas_levy_days_start_on_30_november_2021(year, days):
 
 
 def test_the_first_green_gas_levy_year_charges_only_its_own_days():
-    """A made-up rate of £1 a day, as the first two years' rates are not
-    modelled: 10 meters bear 10 x 122 = 1,220 in 2021-22."""
+    """At a made-up rate of £1 a day, 10 meters bear 10 x 122 = 1,220 in
+    2021-22. At the rates in law they bear 10 x 122 x 0.484p = 5.9048 in
+    2021-22 and 10 x 365 x 0.576p = 21.024 in 2022-23."""
     one_pound = {f"{DESNZ}.green_gas_levy.rate": {ALWAYS: 1.0}}
     firm = {
         "firm_gas_meter_points": {year: 10 for year in (2020, 2021, 2022)},
@@ -347,12 +348,15 @@ def test_the_first_green_gas_levy_year_charges_only_its_own_days():
     }
     situation = {"people": {"person": {}}, "firms": {"firm": firm}}
     levied = Simulation(situation=situation, reform=one_pound)
-    unlevied = Simulation(situation=situation)
+    baseline = Simulation(situation=situation)
+    in_law = {2020: 0, 2021: 5.9048, 2022: 21.024}
     for year, days in ((2020, 0), (2021, 122), (2022, 365)):
         assert levied.calculate("firm_green_gas_levy_borne", year) == [10 * days]
         memo = f"{MEMO_PREFIX}green_gas_levy"
         assert levied.calculate(memo, year) == [100 * days]
-        assert unlevied.calculate("firm_green_gas_levy_borne", year) == [0]
+        assert baseline.calculate("firm_green_gas_levy_borne", year) == pytest.approx(
+            [in_law[year]], abs=0.0001
+        )
 
 
 def test_eii_exemption_rises_to_100_percent_from_2024_25():

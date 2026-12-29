@@ -11,10 +11,10 @@
     firm_renewables_obligation_borne: [3_272.85, 3_272.85, 1_275.86]
     # GB adds the CfD and nuclear RAB operational costs levies and the AAHEDC
     # charge: 100 x 0.1463 = 14.63, 100 x 0.0063 = 0.63 and 100 x 0.44269 =
-    # 44.269, so 3,332.377. The NI public service obligation is not modelled
-    # in 2026-27.
-    firm_energy_levies_borne: [3_332.38, 3_332.38, 1_275.86]
-    firm_borne_tax: [3_332.38, 3_332.38, 1_275.86]
+    # 44.269, so 3,332.377.
+    # Northern Ireland: 1,275.856 less a public service obligation refund of 131.
+    firm_energy_levies_borne: [3_332.38, 3_332.38, 1_144.86]
+    firm_borne_tax: [3_332.38, 3_332.38, 1_144.86]
     firm_tax: [0, 0, 0]
     firm_only_tax: [0, 0, 0]
 

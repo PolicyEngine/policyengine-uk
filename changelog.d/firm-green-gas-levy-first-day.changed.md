@@ -1,1 +1,1 @@
-The Green Gas Levy (`firm_green_gas_levy_borne`) now counts days only from 30 November 2021, when the levy began (`gov.desnz.green_gas_levy.first_day`), so a reform rate for 2021-22 is charged for 122 days. Current-law results do not change: no rate is modelled before 2023-24.
+Added the Green Gas Levy (`firm_green_gas_levy_borne`) for its first two scheme years: 0.484p a meter point a day for the 122 days from 30 November 2021 (`gov.desnz.green_gas_levy.first_day`), and 0.576p in 2022-23.

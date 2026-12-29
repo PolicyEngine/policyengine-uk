@@ -579,7 +579,7 @@ programs:
     coverage: Great Britain
     variable: firm_green_gas_levy_borne
     parameter_prefix: gov.desnz.green_gas_levy
-    verified_start_year: 2023
+    verified_start_year: 2021
     notes: Firm-level levy borne in gas bills, per meter point per day; a term of firm_borne_tax through firm_energy_levies_borne. The supplier is liable; firm_supplier_obligation_green_gas_levy is a memo line in no total. Years after 2027-28 carry the 2027-28 rate forward. Not in household_tax or gov_tax.
 
   - id: capacity_market
@@ -633,8 +633,8 @@ programs:
     coverage: Northern Ireland
     variable: firm_ni_public_service_obligation_borne
     parameter_prefix: gov.uregni.public_service_obligation
-    verified_start_year: 2027
-    notes: Firm-level charge borne in electricity bills in Northern Ireland, averaged over the April to March year; it can be negative, a refund. Modelled from 2027-28 only, with October 2027 to March 2028 carried forward. A term of firm_borne_tax through firm_energy_levies_borne. Not in household_tax or gov_tax.
+    verified_start_year: 2025
+    notes: Firm-level charge borne in electricity bills in Northern Ireland, averaged over the April to March year; it can be negative, a refund. Modelled from 2025-26, with October 2027 to March 2028 carried forward. A term of firm_borne_tax through firm_energy_levies_borne. Not in household_tax or gov_tax.
 
   - id: domestic_top_up_tax
     name: Domestic top-up tax

@@ -2,18 +2,28 @@ description: The Secretary of State sets this levy per gas meter point per day u
 # Green Gas Support Scheme Regulations 2021 reg. 39: a rate in pence per meter
 # point per day for each scheme year, 1 April to 31 March, published by 31
 # December before the year; read at 30 April. Stored here in pounds: 0.122p is
-# £0.00122. The levy started on 30 November 2021, but no rate for 2021-22 or
-# 2022-23 was read on an official page (GOV.UK has taken down its page for
-# those years, Ofgem's 2022-23 schedule is a payment timetable with no rate,
-# and the DESNZ evaluation that lists the rates, annexes table 15, is a PDF
-# that was not read), so the model starts in 2023-24 and states a zero before
-# then, which means not modelled. When the 2021-22 rate is read, date it 1
-# April 2021: it is read at 30 April, and first_day already counts only the
-# days from 30 November. Years after 2027-28 carry the 2027-28 rate
-# forward; that is not a forecast, and the rate has moved as much as eightfold
-# between years.
+# £0.00122. The levy started on 30 November 2021. Suppliers paid nothing during
+# 2021-22: reg. 40(1)(b)(i) put the days from 30 November 2021 to 31 March 2022,
+# at the 2021-22 rate, into the first payment of 2022-23. The model charges each
+# year's days in that year, so 2021-22 has 122 days at its own rate (first_day).
+# GOV.UK has taken down its page for the first two years; the rates are from
+# table 15 of the DESNZ evaluation annexes (September 2024). Years after 2027-28
+# carry the 2027-28 rate forward; that is not a forecast, and the rate has moved
+# as much as eightfold between years.
 values:
   0000-01-01: 0
+  2021-04-01:
+    value: 0.00484
+    metadata:
+      reference:
+        - title: DESNZ, GGSS and GGL evaluation, first annual interim report, annexes, table 15 (page 96)
+          href: https://assets.publishing.service.gov.uk/media/66e7f16b718edd81771317f4/greenhouse-gas-support-scheme-annual-interim-report-annexes.pdf#page=96
+  2022-04-01:
+    value: 0.00576
+    metadata:
+      reference:
+        - title: DESNZ, GGSS and GGL evaluation, first annual interim report, annexes, table 15 (page 96)
+          href: https://assets.publishing.service.gov.uk/media/66e7f16b718edd81771317f4/greenhouse-gas-support-scheme-annual-interim-report-annexes.pdf#page=96
   2023-04-01:
     value: 0.00122
     metadata:
