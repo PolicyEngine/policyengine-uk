@@ -1,0 +1,71 @@
+# Appendix 3, 2026-27. UC before deducting Carer Support Payment is
+# (424.90 + 2 x 303.94 + 209.34) x 12 + 10,000 = 24,905.44.
+# (24,905.44 + 2,337.40 Child Benefit) / 52 - 48.15 = 475.75.
+# SSI 2023/302 regs 14A, 14B, 16 and 42. For 13 weeks add 11.70
+# and 10.40, giving 497.85. (39 + 13 x 0.75) / 52 = 0.9375.
+- name: Oxford counts both Scottish payments for 13 weeks on a £1,800 bill
+  period: 2026
+  absolute_error_margin: 0.01
+  input: &family
+    people:
+      parent:
+        age: 35
+        is_carer_for_benefits: true
+        carers_allowance: 0
+        would_claim_carers_allowance: false
+        carer_support_payment: 1123.85
+        carer_support_payment_weeks: 13
+        carer_additional_people_count: 1
+      younger:
+        age: 5
+      older:
+        age: 8
+    benunits:
+      family:
+        members: [parent, younger, older]
+        would_claim_uc: true
+        claims_all_entitled_benefits: true
+        uc_housing_costs_element: 10000
+        uc_deduction_rate: 0
+    households:
+      home: &home
+        members: [parent, younger, older]
+        country: ENGLAND
+        local_authority: OXFORD
+        council_tax: 1800
+        savings: 0
+  output:
+    oxford_council_tax_reduction: 1687.50
+
+- name: Oxford counts both Scottish payments for 13 weeks on a £4,500 bill
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    <<: *family
+    households:
+      home:
+        <<: *home
+        council_tax: 4500
+  output:
+    oxford_council_tax_reduction: 4218.75
+
+- name: Oxford floors support separately when additional care ends before the supplement
+  # Base £645, plus £11.70 for 26 weeks and £10.40 for the first 13.
+  # Only those 13 exceed £660. The other 39 pay 25% less deductions.
+  # 39/52 x (0.25 x 1800 - 200) = 187.50.
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    age: 35
+    country: ENGLAND
+    local_authority: OXFORD
+    council_tax: 1800
+    council_tax_reduction_universal_credit_award: true
+    oxford_council_tax_reduction_non_dep_deductions: 200
+    oxford_council_tax_reduction_universal_credit_income: 33844.20
+    carer_support_payment: 2247.70
+    carer_support_payment_weeks: 26
+    carer_additional_people_count: 1
+    carer_additional_person_weeks: 13
+  output:
+    oxford_council_tax_reduction: 187.50

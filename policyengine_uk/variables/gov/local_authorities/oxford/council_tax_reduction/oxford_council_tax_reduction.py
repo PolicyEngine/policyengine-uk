@@ -1,4 +1,5 @@
 from policyengine_uk.model_api import *
+from policyengine_uk.utils.overlapping_benefits import carer_support_payable_weeks
 from policyengine_uk.utils.single_precision import whole_pence
 from policyengine_uk.variables.gov.dwp.universal_credit._assessment_periods import (
     STUDENT_INCOME,
@@ -11,6 +12,70 @@ from policyengine_uk.variables.gov.local_authorities.council_tax_reduction._lega
 from policyengine_uk.variables.gov.local_authorities.council_tax_reduction.config import (
     is_oxford_working_age,
 )
+
+
+def _payment_weeks(person, period, csp, amount, rate, *, additional=False):
+    weeks = carer_support_payable_weeks(person, period, csp, additional=additional)
+    # A directly supplied component can have no underlying CSP amount.
+    # Use entered weeks then, or infer them at the full weekly rate.
+    entered = person("carer_support_payment_weeks", period)
+    if additional:
+        care = person("carer_additional_person_weeks", period)
+        entered = where(care >= 0, care, entered)
+    inferred = amount / where(rate > 0, rate, 1)
+    fallback = where(entered > 0, entered, inferred)
+    return where(amount > 0, min_(WEEKS_IN_YEAR, where(weeks > 0, weeks, fallback)), 0)
+
+
+def _carer_award(
+    benunit, period, parameters, income, bands, liability, deductions, award
+):
+    person = benunit.members
+    counted = person("is_council_tax_reduction_applicant_or_partner", period)
+    supplement = person("scottish_carer_supplement", period) * counted
+    additional = person("carer_additional_person_payment", period) * counted
+    paid = benunit.any((supplement > 0) | (additional > 0))
+    if not paid.any():
+        return award
+
+    scotland = parameters(period).gov.social_security_scotland
+    csp = scotland.carer_support_payment
+    people = max_(1, person("carer_additional_people_count", period))
+    payments = (
+        (supplement, _payment_weeks(person, period, csp, supplement, csp.supplement)),
+        (
+            additional,
+            _payment_weeks(
+                person,
+                period,
+                csp,
+                additional,
+                people * scotland.carer_additional_person_payment.rate,
+                additional=True,
+            ),
+        ),
+    )
+    # Only the supplement is already in annual Appendix 3 income.
+    ordinary = income - benunit.sum(supplement) / WEEKS_IN_YEAR
+    # No dates are recorded. Assume concurrent starts. Two payments each
+    # for the applicant and partner give at most four distinct end points.
+    start = np.zeros_like(income)
+    total = 0
+    for _ in range(5):
+        end = WEEKS_IN_YEAR
+        weekly = ordinary
+        for amount, weeks in payments:
+            active = weeks > benunit.project(start)
+            end = min_(end, benunit.min(where(active, weeks, WEEKS_IN_YEAR)))
+            weekly = weekly + benunit.sum(
+                where(active, amount / where(active, weeks, 1), 0)
+            )
+        rate = bands.calc(whole_pence(weekly) / 100)
+        total = total + (end - start) * max_(0, liability * rate - deductions)
+        start = end
+        if (start == WEEKS_IN_YEAR).all():
+            break
+    return where(paid, total / WEEKS_IN_YEAR, award)
 
 
 class oxford_council_tax_reduction(Variable):
@@ -114,6 +179,21 @@ class oxford_council_tax_reduction(Variable):
             "oxford_council_tax_reduction_non_dep_deductions", period
         )
         award = max_(0, liability * support_rate - non_dep_deductions)
+        if (working_age & appendix_3).any():
+            award = where(
+                working_age & appendix_3,
+                _carer_award(
+                    benunit,
+                    period,
+                    parameters,
+                    uc_weekly_income,
+                    ctr.income_band.maximum_support_rate,
+                    liability,
+                    non_dep_deductions,
+                    award,
+                ),
+                award,
+            )
         reduction = (
             working_age
             * is_household_head_benunit
