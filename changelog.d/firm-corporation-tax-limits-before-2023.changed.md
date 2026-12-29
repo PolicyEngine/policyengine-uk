@@ -1,0 +1,1 @@
+Changed the corporation tax lower and upper limits reported for 2015-16 to 2022-23 (`firm_corporation_tax_lower_limit` and `firm_corporation_tax_upper_limit`) to those of the financial year 2014, £300,000 and £1.5 million, before division for associated companies. The law had no limits in those years and no tax formula reads them.

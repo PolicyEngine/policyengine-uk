@@ -4,7 +4,7 @@ With firm_profit_before_interest_restriction false (the default), the
 supplied profit is already after the restriction, so firm_cir_profit_adjustment
 adds only the change in disallowed less reactivated interest from the baseline,
 firm by firm. That needs a simulation built from data, so these tests build a
-two-firm dataset.
+three-firm dataset.
 """
 
 import numpy as np
