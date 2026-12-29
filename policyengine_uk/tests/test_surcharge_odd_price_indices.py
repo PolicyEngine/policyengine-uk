@@ -2,12 +2,16 @@
 
 import math
 
+import numpy as np
 import pandas as pd
 import pytest
+
+from policyengine_core.reforms import Reform
 
 from policyengine_uk import Microsimulation
 from policyengine_uk.data import UKSingleYearDataset
 from policyengine_uk.data.economic_assumptions import extend_single_year_dataset
+from policyengine_uk.model_api import YEAR, Household, Variable
 from policyengine_uk.system import system
 from policyengine_uk.tests.test_high_value_council_tax_surcharge_additional_home import (
     from_dataset,
@@ -57,6 +61,39 @@ def test_entry_year_band(entered, year, path, values, expected, additional):
     assert actual == pytest.approx(
         [amount * (1 + additional) for amount in expected], abs=0.01
     )
+
+
+@pytest.mark.parametrize("entered, expected", [(2027, 15_000), (2028, 0)])
+def test_a_reform_that_values_homes_comes_before_an_older_entry(entered, expected):
+    """£6m is above the top limit. An entry for the year itself still counts."""
+
+    def valued(home):
+        class revalued(Variable):
+            value_type = float
+            entity = Household
+            definition_period = YEAR
+
+            def formula_2028(household, period, parameters):
+                return np.full(household.count, 6_000_000.0)
+
+        revalued.__name__ = home
+        return revalued
+
+    class revaluation(Reform):
+        def apply(self):
+            self.update_variable(valued("main_residence_value"))
+            self.update_variable(valued("additional_home_value"))
+
+    facts = {
+        "region": ["LONDON"],
+        "tenure_type": ["OWNED_OUTRIGHT"],
+        "main_residence_value": [900_000],
+        "additional_home_value": [900_000],
+        "additional_home_country": ["ENGLAND"],
+    }
+    sim = from_situation(facts, revaluation, entered)
+    charge = sim.calculate("high_value_council_tax_surcharge", 2028)
+    assert charge == pytest.approx([expected], abs=0.01)
 
 
 @pytest.mark.parametrize("additional", [False, True])
