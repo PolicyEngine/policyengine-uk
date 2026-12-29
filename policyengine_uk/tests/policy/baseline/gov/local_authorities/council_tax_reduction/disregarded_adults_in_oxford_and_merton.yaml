@@ -261,6 +261,56 @@
   output:
     council_tax_reduction: 1_729.60
 
+# Merton paragraph 30(6). Supply the 2022-23 deduction (£4.20 x 52)
+# separately because the model backdates the 2026-27 rate.
+- name: Merton still deducts for an unpaid adult when the applicant receives ADP in 2022-23
+  period: 2022
+  absolute_error_margin: 0.01
+  input: &adp
+    <<: *merton
+    people:
+      applicant: &recipient
+        age: 40
+        adp_daily_living: 4_000
+      partner:
+        age: 35
+      adult:
+        age: 25
+        merton_council_tax_reduction_individual_non_dep_deduction: 218.40
+  output:
+    council_tax_reduction_applicant_has_non_dep_exemption: [false, false]
+    council_tax_reduction: 1_781.60
+
+- name: Merton first exempts a partner receiving ADP in 2023-24
+  period: 2023
+  absolute_error_margin: 0.01
+  input:
+    <<: *merton
+    people:
+      applicant:
+        age: 45
+      partner: *recipient
+      adult:
+        age: 25
+  output:
+    council_tax_reduction_applicant_has_non_dep_exemption: [true, false]
+    council_tax_reduction: 2_000
+
+- name: Merton still exempts an applicant receiving ADP in 2026-27
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    <<: *adp
+    people:
+      applicant: *recipient
+      partner:
+        age: 35
+      adult:
+        age: 25
+  output:
+    council_tax_reduction_applicant_has_non_dep_exemption: [true, false]
+    council_tax_reduction: 2_000
+
 - name: Newham charges the top rate for the same assistant earning £30,000
   # £1,400 - £22.61 x 52.
   period: 2026

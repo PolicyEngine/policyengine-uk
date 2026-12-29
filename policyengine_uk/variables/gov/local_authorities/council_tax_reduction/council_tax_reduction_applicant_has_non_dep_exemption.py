@@ -29,13 +29,12 @@ class council_tax_reduction_applicant_has_non_dep_exemption(Variable):
         "stopped Adult Disability Payment still exempts an applicant in Wales, "
         "Kingston upon Thames and Newham, whose lists leave that payment out. "
         "Child Disability Payment care counts only in Scotland, from 2021-22. "
-        "Adult Disability Payment daily living counts in Scotland from "
-        "2022-23, in England's pension-age scheme from 2023-24 and, for "
-        "people of working age, in Merton, Oxford and Westminster from "
-        "2022-23. Westminster's published summary doesn't say whether its "
-        "list names the payment. Merton's schemes for 2023-24, "
-        "2025-26 and 2026-27 and Oxford's for 2026-27 name the payment; the "
-        "model applies the same rule to their other years. "
+        "Adult Disability Payment daily living counts from 2022-23 in "
+        "Scotland and in Oxford's and Westminster's working-age schemes, "
+        "and from 2023-24 in England's pension-age scheme and Merton's "
+        "working-age scheme. The model extends Oxford's 2026-27 rule to "
+        "earlier years. Westminster's published summary doesn't say "
+        "whether its list names the payment. "
         "The exemption belongs to each applicant: where families share the "
         "rent and each claims, one family's disability does not exempt "
         "another's claim. The model applies it in the national schemes and the "
@@ -52,6 +51,8 @@ class council_tax_reduction_applicant_has_non_dep_exemption(Variable):
         "https://www.legislation.gov.uk/uksi/2023/16/regulation/6/made",
         "https://www.legislation.gov.uk/ssi/2021/73/made",
         "https://www.legislation.gov.uk/ssi/2022/31/made",
+        "https://www.merton.gov.uk/system/files/Council%20Tax%20Reduction%20Scheme%20L%20B%20Merton%202022-2023%20final.pdf",
+        "https://www.merton.gov.uk/system/files/Council%20Tax%20Reduction%20Scheme%20L%20B%20Merton%202023-24.pdf",
         "https://www.merton.gov.uk/sites/default/files/2026-03/Council%20Tax%20Reduction%20Scheme%20L%20B%20Merton%202026-27.pdf",
         "https://www.oxford.gov.uk/council-tax-reduction/council-tax-reduction-scheme-2026-27",
         "https://www.kingston.gov.uk/sites/default/files/2026-03/Council%20Tax%20Reduction%20Scheme%202026%20-%202027.pdf",
@@ -97,16 +98,19 @@ class council_tax_reduction_applicant_has_non_dep_exemption(Variable):
         pensioner = person.benunit("council_tax_reduction_pensioner", period)
         # SI 2023/16 regs 1(3) and 6(2)(f) add Adult Disability Payment to
         # England's pension-age list for schemes from 2023-24. Merton para
-        # 30(6) and Oxford para 46 include it. Kingston para 30A(6), Newham
+        # 30(6) first includes it that same year. Oxford para 46 includes
+        # it in 2026-27. Kingston para 30A(6), Newham
         # para 30B(6) and the Welsh schemes omit it. Westminster's summary
         # doesn't give its list.
         counts_adp = (
             scotland
             | (
-                is_england_pensioner_scheme(country, pensioner)
-                & (period.start.year >= 2023)
+                (period.start.year >= 2023)
+                & (
+                    is_england_pensioner_scheme(country, pensioner)
+                    | is_merton_working_age(area, country, pensioner)
+                )
             )
-            | is_merton_working_age(area, country, pensioner)
             | is_oxford_working_age(area, country, pensioner)
             | is_westminster_working_age(area, country, pensioner)
         )
