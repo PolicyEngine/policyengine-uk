@@ -752,13 +752,17 @@ def pensioner(name, savings, reported=None, **home):
     }
 
 
-@pytest.mark.parametrize("later", [{}, {f"{YEAR}-06": 0}], ids=["", "and June"])
-def test_a_report_of_last_year_does_not_divide_later_savings(later):
+@pytest.mark.parametrize(
+    "reported",
+    [{YEAR - 1: 0}, {f"{YEAR - 1}-06": 0, f"{YEAR}-06": 0}],
+    ids=["last year's", "one each June"],
+)
+def test_a_report_of_last_year_does_not_divide_later_savings(reported):
     """£20,000 of savings and £900 of land count, whatever last year's zero.
     The year's value can't come from a report that starts in June."""
     sim = Simulation(
         situation=pensioner(
-            "tenant", {YEAR: 20_000}, reported={YEAR - 1: 0, **later}, owned_land=1_000
+            "tenant", {YEAR: 20_000}, reported=reported, owned_land=1_000
         )
     )
     assert capital_and_award(sim) == pytest.approx([20_900, 0], abs=0.01)
