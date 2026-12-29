@@ -76,7 +76,7 @@
     merton_council_tax_reduction_individual_non_dep_deduction:
       [0, 260.00, 530.40, 530.40, 530.40, 665.60, 665.60, 665.60, 798.20, 798.20, 260.00]
 
-- name: Kingston upon Thames deducts 52 times £10.90 for the working son
+- name: Kingston upon Thames deducts 52 times £11.07 for the working son
   period: 2025
   absolute_error_margin: 0.01
   input: &kingston_upon_thames
@@ -87,8 +87,8 @@
         <<: *home
         local_authority: KINGSTON_UPON_THAMES
   output:
-    kingston_upon_thames_council_tax_reduction_non_dep_deductions: 566.80
-    council_tax_reduction: 119.20
+    kingston_upon_thames_council_tax_reduction_non_dep_deductions: 575.64
+    council_tax_reduction: 110.36
 
 - name: Kingston upon Thames keeps the 2026-27 deduction for the same son
   period: 2026
@@ -97,7 +97,8 @@
   output:
     kingston_upon_thames_council_tax_reduction_non_dep_deductions: 598.00
 
-# Paragraph 30A(1)-(2). Annual earnings are 52 times each weekly
+# 8.5% above the prescribed amounts of the year, as the scheme's introduction
+# says. Paragraph 30A still prints the table of 2024-25. Annual earnings are 52 times each weekly
 # threshold minus a penny, exactly at it, and plus a penny, respectively.
 - name: Kingston upon Thames bands each working adult and charges the minimum without work
   period: 2025
@@ -105,20 +106,20 @@
   input:
     people:
       parent: *parent
-      below256: {<<: *son, employment_income: 13311.48}
-      at256: {<<: *son, employment_income: 13312.00}
-      above256: {<<: *son, employment_income: 13312.52}
-      below445: {<<: *son, employment_income: 23139.48}
-      at445: {<<: *son, employment_income: 23140.00}
-      above445: {<<: *son, employment_income: 23140.52}
-      below554: {<<: *son, employment_income: 28807.48}
-      at554: {<<: *son, employment_income: 28808.00}
-      above554: {<<: *son, employment_income: 28808.52}
+      below266: {<<: *son, employment_income: 13831.48}
+      at266: {<<: *son, employment_income: 13832.00}
+      above266: {<<: *son, employment_income: 13832.52}
+      below463: {<<: *son, employment_income: 24075.48}
+      at463: {<<: *son, employment_income: 24076.00}
+      above463: {<<: *son, employment_income: 24076.52}
+      below577: {<<: *son, employment_income: 30003.48}
+      at577: {<<: *son, employment_income: 30004.00}
+      above577: {<<: *son, employment_income: 30004.52}
       inactive: {<<: *son, employment_income: 0, weekly_hours: 0}
     benunits:
       family:
         members: &kingston_upon_thames_members
-          [parent, below256, at256, above256, below445, at445, above445, below554, at554, above554, inactive]
+          [parent, below266, at266, above266, below463, at463, above463, below577, at577, above577, inactive]
         would_claim_uc: false
         claims_all_entitled_benefits: true
     households:
@@ -128,4 +129,4 @@
         members: *kingston_upon_thames_members
   output:
     kingston_upon_thames_council_tax_reduction_individual_non_dep_deduction:
-      [0, 276.64, 566.80, 566.80, 566.80, 710.84, 710.84, 710.84, 851.76, 851.76, 276.64]
+      [0, 282.36, 575.64, 575.64, 575.64, 722.28, 722.28, 722.28, 865.80, 865.80, 282.36]
