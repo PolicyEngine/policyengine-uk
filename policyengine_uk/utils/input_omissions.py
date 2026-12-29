@@ -92,6 +92,11 @@ def _rows_set_by_group(person, holder, builder, periods):
         for when in _stored_rows(holder, given, no_rows):
             stored = own.setdefault(when, np.zeros(person.count, dtype=bool))
             stored[positions] = True
+    # Core may carry a single month's value into slots filled by another
+    # household's annual entry. Those are still omitted months. Let the
+    # household's formula or normal carry-over decide their values.
+    if variable.definition_period == "month":
+        return own
     return _hold_earlier_rows(holder, periods, own)
 
 

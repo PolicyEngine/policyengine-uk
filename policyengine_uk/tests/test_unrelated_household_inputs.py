@@ -655,3 +655,33 @@ def test_landlords_choice_beside_someone_given_a_tax_or_payment(given, reform):
     beside = simulate(2026, couple, neighbour(age=70, **{given: value}), **options)
     outputs = ("uses_property_allowance", "income_tax", "household_net_income")
     assert_same_first_home(alone, beside, 2026, outputs)
+
+
+@pytest.mark.parametrize("position", [0, 2], ids=["first", "last"])
+@pytest.mark.parametrize("month", ["2026-01", "2026-05", "2026-12"])
+def test_one_month_beside_years_with_different_months(position, month):
+    from policyengine_core.periods import period as period_
+
+    from policyengine_uk.utils.unrelated_inputs import unrelated_rows
+
+    payment = "ni_class_1_employee"
+    flag = "school_meals_registered_pupil"
+    single = one_adult("single", **{payment: {month: 7}, flag: {month: True}})
+    homes = [
+        one_adult(
+            "march", **{payment: {"2026-03": 60, 2026: 1160}, flag: {2026: False}}
+        ),
+        one_adult("july", **{payment: {"2026-07": 10, 2026: 120}, flag: {2026: True}}),
+    ]
+    homes.insert(position, single)
+    alone = simulate(2026, single)
+    mixed = simulate(2026, *homes)
+    for when in MONTHS:
+        # A flag may carry forward, but that does not make it a new entry.
+        for name in (payment, flag):
+            missing = unrelated_rows(mixed.get_holder(name), period_(when), "default")
+            assert bool(missing is not None and missing[position]) == (when != month)
+        assert mixed.calculate(flag, when)[position] == alone.calculate(flag, when)[0]
+        assert mixed.calculate(payment, when)[position] == pytest.approx(
+            7 if when == month else 0, abs=0.01
+        )
