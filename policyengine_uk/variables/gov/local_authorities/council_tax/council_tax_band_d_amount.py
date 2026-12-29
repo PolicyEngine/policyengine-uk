@@ -61,5 +61,7 @@ class council_tax_band_d_amount(Variable):
                 factors = council_tax_bill_factors(parameters, target)
                 growth = np.array([factors[region] for region in regions])
                 bills *= where(base < target, growth[positions.reshape(-1)], 1)
-            bills = where(base < year, np.floor(bills * 100 + 0.5) / 100, bills)
+            bills = where(
+                base < year, np.floor(np.round(bills * 100, 6) + 0.5) / 100, bills
+            )
         return bills
