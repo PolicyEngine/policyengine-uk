@@ -1,5 +1,4 @@
 from policyengine_uk.model_api import *
-from policyengine_uk.utils.overlapping_benefits import underlying_incapacity_benefit
 from policyengine_uk.variables.household.demographic.country import Country
 
 
@@ -32,7 +31,7 @@ class income_support_counts_untaxed_benefits(Variable):
         # Gross IB alone cannot establish Schedule 2 paragraph 12(1)(a).
         unknown_term = benunit.any(
             person("is_claimant_or_partner", period)
-            & (underlying_incapacity_benefit(person, period) > 0)
+            & (person("incapacity_benefit", period) > 0)
             & (person("incapacity_benefit_long_term", period) < 0)
         )
         return (

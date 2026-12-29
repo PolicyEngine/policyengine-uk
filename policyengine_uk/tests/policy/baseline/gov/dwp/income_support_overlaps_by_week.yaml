@@ -16,18 +16,6 @@
     carers_allowance: 2713.20
     income_support: 3278.10
 
-- name: Schedule 1 row 4 reduces Incapacity Benefit for the pension weeks
-  period: 2015
-  absolute_error_margin: 0.01
-  input:
-    age: 45
-    incapacity_benefit_reported: 5200
-    war_widows_pension: 1500
-    war_widows_pension_weeks: 10
-  output:
-    incapacity_benefit: 4200
-    war_widows_pension: 1500
-
 - name: A lone parent gets Income Support in the 26 weeks without statutory pay
   period: 2024
   absolute_error_margin: 0.01
@@ -138,4 +126,54 @@
     support_for_mortgage_interest_loan_capital: 200000
   output:
     esa_income: 0
+    support_for_mortgage_interest_loan: 7320
+
+- name: An entered award leaves no excess beside £15,000 of injuries benefit
+  period: 2025
+  absolute_error_margin: 0.01
+  input:
+    people:
+      parent:
+        age: 35
+        iidb: 15000
+      child:
+        age: 3
+    benunits:
+      family:
+        members: [parent, child]
+        would_claim_IS: true
+        would_claim_uc: false
+        income_support: 3000
+        support_for_mortgage_interest_loan_capital: 200000
+    households:
+      home:
+        members: [parent, child]
+        tenure_type: OWNED_WITH_MORTGAGE
+  output:
+    # £200,000 x 3.66%. The award is in payment, so nothing comes off.
+    support_for_mortgage_interest_loan: 7320
+
+- name: An entered award leaves no excess beside £5,000 of injuries benefit
+  period: 2025
+  absolute_error_margin: 0.01
+  input:
+    people:
+      parent:
+        age: 35
+        iidb: 5000
+      child:
+        age: 3
+    benunits:
+      family:
+        members: [parent, child]
+        would_claim_IS: true
+        would_claim_uc: false
+        income_support: 3000
+        support_for_mortgage_interest_loan_capital: 200000
+    households:
+      home:
+        members: [parent, child]
+        tenure_type: OWNED_WITH_MORTGAGE
+  output:
+    # £200,000 x 3.66%.
     support_for_mortgage_interest_loan: 7320

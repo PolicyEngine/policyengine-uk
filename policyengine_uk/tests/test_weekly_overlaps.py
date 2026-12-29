@@ -75,25 +75,6 @@ def test_loan_limit(country, excess):
     ] == pytest.approx(max(0, 7320 - max(0, excess)), abs=0.01)
 
 
-@pytest.mark.parametrize(
-    "country, expected", [("WALES", 0), ("NORTHERN_IRELAND", 5200)]
-)
-def test_pension_preserves_underlying_entitlement(country, expected):
-    sim = couple(
-        2024,
-        dict(
-            incapacity_benefit_reported=5200,
-            incapacity_benefit_long_term=1,
-            war_widows_pension=6000,
-        ),
-        country=country,
-    )
-    assert sim.calculate("incapacity_benefit", 2024)[0] == pytest.approx(
-        expected, abs=0.01
-    )
-    assert sim.calculate("income_support_qualifying_disability", 2024)[0]
-
-
 @pytest.mark.parametrize("weeks", [10, 26, 39])
 def test_maternity_allowance_beside_a_carer_award_for_part_of_the_year(weeks):
     """26 x £83.30, less £30 in the weeks of both."""

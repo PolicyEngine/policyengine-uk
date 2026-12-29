@@ -7,6 +7,7 @@ import numpy as np
 from policyengine_uk.model_api import *
 from policyengine_uk.utils.excise import fiscal_year_segments
 from policyengine_uk.utils.income_support_spells import income_periods
+from policyengine_uk.utils.supplied_inputs import is_supplied_input
 from policyengine_uk.utils.single_precision import (
     exact_pence,
     exact_weekly_pence,
@@ -178,7 +179,13 @@ class support_for_mortgage_interest_loan(Variable):
         )
         amount = exact_pence(benunit("income_support_applicable_amount", period))
         income = exact_pence(benunit("income_support_applicable_income", period))
-        support &= (income >= amount) | (benunit("income_support", period) > 0)
+        paid = benunit("income_support", period)
+        # Income Support that somebody entered is in payment, so no income is
+        # above the applicable amount (step 4 of reg. 11(1)).
+        entered = is_supplied_input(benunit, "income_support", period, paid) & (
+            paid > 0
+        )
+        support &= (income >= amount) | (paid > 0)
         legacy = legacy | support | jsa | esa
         # Until 2 April 2023 reg. 3(4) refused the offer to a Universal Credit
         # claimant with any earned income, or whose partner had some.
@@ -271,7 +278,9 @@ class support_for_mortgage_interest_loan(Variable):
         if support.any():
             periods = []
             for first, last, assessed in income_periods(benunit, period, parameters):
-                excess = where(support, max_(0, exact_pence(assessed) - amount), 0)
+                excess = where(
+                    support & ~entered, max_(0, exact_pence(assessed) - amount), 0
+                )
                 periods.append((exact(first), exact(last), deductions + exact(excess)))
         payable = start = NIL
         for rates, share in fiscal_year_segments(

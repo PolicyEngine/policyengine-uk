@@ -128,7 +128,6 @@ TAKEN_AS_STORED = frozenset(
         "state_pension_deferral_increase",
         "statutory_maternity_pay_received",
         "statutory_paternity_pay_received",
-        "war_widows_pension_weeks",
     }
 )
 
