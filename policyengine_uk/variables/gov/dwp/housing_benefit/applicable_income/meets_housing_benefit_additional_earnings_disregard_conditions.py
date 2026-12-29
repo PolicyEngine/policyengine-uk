@@ -1,8 +1,11 @@
 from policyengine_uk.model_api import *
+from policyengine_uk.variables.gov.dwp.housing_benefit._esa_components import (
+    main_phase_weeks,
+)
 
 
 def meets_additional_earnings_disregard_conditions(
-    benunit, period, parameters, family_with_child
+    benunit, period, parameters, family_with_child, *, housing_benefit=False
 ):
     """Whether the claimant or partner meets a work condition.
 
@@ -22,10 +25,44 @@ def meets_additional_earnings_disregard_conditions(
     # Para 17(2)(b)(ii)-(iii) and 9(2)(b)(ii)-(iii).
     family_worker = family_with_child & benunit.any(works_lower_hours)
     # Para 17(2)(b)(iv)-(v) and 9(2)(b)(iv): the disabled person works.
-    disabled_worker = benunit.any(
-        works_lower_hours & person("is_disabled_for_benefits", period)
-    )
+    disabled = person("is_disabled_for_benefits", period)
+    if housing_benefit:
+        # Para 17(2)(b)(iv)-(v). Do not change pension-age CTR's test.
+        excluded = ~benunit(
+            "housing_benefit_pension_age_regulations_apply", period
+        ) & benunit("housing_benefit_claimant_has_limited_capability_for_work", period)
+        disabled = disabled & ~benunit.project(excluded)
+    disabled_worker = benunit.any(works_lower_hours & disabled)
     return aged_worker | family_worker | disabled_worker
+
+
+def additional_disregard_weeks(benunit, period, parameters):
+    """The worker must personally qualify. Other routes last all year."""
+    person = benunit.members
+    has_child = benunit.any(
+        person("is_child_or_young_person_for_housing_benefit", period)
+    )
+    family = (benunit("is_couple", period) & has_child) | benunit(
+        "is_housing_benefit_lone_parent", period
+    )
+    full = meets_additional_earnings_disregard_conditions(
+        benunit, period, parameters, family, housing_benefit=True
+    )
+    if period.start.year < 2015:
+        return full * WEEKS_IN_YEAR
+    p = parameters(period).gov.dwp.housing_benefit.means_test.income_disregard
+    support, work = main_phase_weeks(benunit, period)
+    hours = person("weekly_hours", period)
+    weeks = benunit.max((hours >= p.worker_hours_lower) * (support + work))
+    working_age = ~benunit("housing_benefit_pension_age_regulations_apply", period)
+    return where(full, WEEKS_IN_YEAR, working_age * weeks)
+
+
+def additional_disregard_amount(benunit, period, parameters):
+    """Keep the full annual amount for an externally supplied qualification."""
+    p = parameters(period).gov.dwp.housing_benefit.means_test.income_disregard
+    weeks = additional_disregard_weeks(benunit, period, parameters)
+    return p.worker * where(weeks > 0, weeks, WEEKS_IN_YEAR)
 
 
 class meets_housing_benefit_additional_earnings_disregard_conditions(Variable):
@@ -40,9 +77,10 @@ class meets_housing_benefit_additional_earnings_disregard_conditions(Variable):
         "least 30 hours a week; a couple with a child or young person, or a "
         "lone parent, with someone working at least 16 hours; or a disabled "
         "claimant or partner working at least 16 hours. Disability uses the "
-        "input the model uses for the disability premium. Membership of the "
-        "work-related activity group and the support component are not "
-        "modelled. Nor is the Working Tax Credit 30 hour element route "
+        "input the model uses for the disability premium, subject to the "
+        "claimant's limited capability exclusion. Working-age claimants and "
+        "partners also qualify for their own weeks in either ESA group. "
+        "The model omits the Working Tax Credit 30 hour element route "
         "(paragraph 17(2)(a) and 9(2)(a)); beyond the routes above it covers "
         "only a couple whose 30-hour worker is under 25 and whose partner is "
         "aged at least 60 and works 16 hours, and a disability that meets the "
@@ -64,12 +102,4 @@ class meets_housing_benefit_additional_earnings_disregard_conditions(Variable):
     )
 
     def formula(benunit, period, parameters):
-        has_child = benunit.any(
-            benunit.members("is_child_or_young_person_for_housing_benefit", period)
-        )
-        family_with_child = (benunit("is_couple", period) & has_child) | benunit(
-            "is_housing_benefit_lone_parent", period
-        )
-        return meets_additional_earnings_disregard_conditions(
-            benunit, period, parameters, family_with_child
-        )
+        return additional_disregard_weeks(benunit, period, parameters) > 0

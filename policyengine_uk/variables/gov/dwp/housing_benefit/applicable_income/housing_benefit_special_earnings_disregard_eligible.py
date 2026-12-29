@@ -1,4 +1,8 @@
 from policyengine_uk.model_api import *
+from policyengine_uk.variables.gov.dwp.housing_benefit._esa_components import (
+    has_disability_premium,
+    main_phase_weeks,
+)
 from policyengine_uk.variables.gov.dwp.housing_benefit.housing_benefit_severe_disability_premium import (
     _working_age_hospital_scope,
 )
@@ -46,7 +50,8 @@ class housing_benefit_special_earnings_disregard_eligible(Variable):
     documentation = (
         "Whether the full special standard amount may legally be deducted "
         "from the benefit unit's combined earnings, subject to the earnings "
-        "cap. Derived for working-age disability/severe-premium routes and "
+        "cap. Derived for working-age disability/severe-premium routes, "
+        "the support component and work-related activity group, and "
         "pension-age qualifying benefit receipt, blindness or carer premium. "
         "Other full-amount routes may be pre-assessed as an input, including "
         "the applicable job/partner earnings allocation: mere occupation or "
@@ -68,16 +73,16 @@ class housing_benefit_special_earnings_disregard_eligible(Variable):
         # the disability premium or the severe disability premium. The
         # disability premium can come from a hospital stay
         # (Sch. 3 para. 13(1)(a)(iii) to (iiid)).
-        working = (
-            (benunit("disability_premium", period) > 0)
-            | (benunit("housing_benefit_hospital_disability_premium", period) > 0)
-            | (benunit("severe_disability_premium", period) > 0)
+        working = has_disability_premium(benunit, period) | (
+            benunit("severe_disability_premium", period) > 0
         )
         # Housing Benefit's own severe disability premium also covers a couple
         # who qualify through a hospital stay (Sch. 3 para. 14(5)). Count it
         # only where benefits_premiums puts it in a working-age applicable
         # amount. The premium's rates start in 2015-16.
         if period.start.year >= FIRST_PREMIUM_RATE_YEAR:
+            support, work = main_phase_weeks(benunit, period)
+            working = working | benunit.any(support + work > 0)
             working = working | (
                 _working_age_hospital_scope(benunit, period, parameters)
                 & (benunit("housing_benefit_severe_disability_premium", period) > 0)
