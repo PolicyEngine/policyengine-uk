@@ -62,3 +62,60 @@ def test_later_rate_reform(new_rate, row, monthly):
     assert sim.calculate("uc_LCWRA_element", 2033)[0] == pytest.approx(
         monthly * 12, abs=0.01
     )
+
+
+def entered_once(status, year=2026):
+    return Simulation(
+        situation={
+            "people": {
+                "p": {
+                    "age": {2026: 40},
+                    "uc_limited_capability_for_WRA": {2026: True},
+                }
+            },
+            "benunits": {
+                "b": {
+                    "members": ["p"],
+                    "uc_receives_new_claimant_health_element": {year: status},
+                }
+            },
+            "households": {"h": {"members": ["p"]}},
+        }
+    )
+
+
+@pytest.mark.parametrize(
+    "year, expected",
+    [
+        (2026, 2_607.12),  # 217.26 x 12
+        (2029, 2_607.12),  # Frozen (section 3).
+        (2032, 2_772.12),  # x 1.8807542338 / 1.768807584
+        (2033, 2_827.57),  # x 1.9183695205 / 1.768807584
+    ],
+)
+def test_a_status_entered_once_holds_for_later_years(year, expected):
+    sim = entered_once(True)
+    assert sim.calculate("uc_LCWRA_element", year)[0] == pytest.approx(
+        expected, abs=0.01
+    )
+
+
+def test_a_status_entered_for_a_later_year_leaves_the_earlier_ones():
+    sim = entered_once(True, year=2030)
+    # 460.8043321372 x 12 in 2029-30.
+    assert sim.calculate("uc_LCWRA_element", 2029)[0] == pytest.approx(
+        5_529.65, abs=0.01
+    )
+    # 217.26 x 12 x 1.9183695205 / 1.768807584
+    assert sim.calculate("uc_LCWRA_element", 2033)[0] == pytest.approx(
+        2_827.57, abs=0.01
+    )
+
+
+def test_the_last_calendar_year_still_calculates():
+    sim = entered_once(False)
+    last = float(sim.calculate("uc_LCWRA_element", 9998)[0])
+    # The index doesn't change after 2074.
+    assert last == pytest.approx(
+        float(sim.calculate("uc_LCWRA_element", 2074)[0]), abs=0.01
+    )

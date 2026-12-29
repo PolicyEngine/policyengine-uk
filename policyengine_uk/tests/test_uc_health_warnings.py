@@ -98,11 +98,6 @@ def test_amount_reform_warns_once_on_every_route(route):
         None,
         {NEW_CLAIMANT: {"2027-01-01.2027-12-31": 500}},
         {AMOUNT: {"2025-01-01.2025-12-31": 600}},
-        {
-            AMOUNT: {
-                f"{AFTER_REBALANCING_YEAR}-01-01.{AFTER_REBALANCING_YEAR}-12-31": 600
-            }
-        },
         {AMOUNT: {"2027-01-01.2027-12-31": 600}, ACTIVE: False},
     ],
 )
@@ -120,6 +115,22 @@ def test_active_false_in_the_same_reform_suppresses_the_warning(route):
         warnings.simplefilter("always")
         _via_route(route, changes)
     assert not [w for w in caught if issubclass(w.category, _warning_type())]
+
+
+@pytest.mark.parametrize(
+    "window, named",
+    [
+        ("2033-01-01.2033-12-31", "in 2033 by"),
+        ("2032-01-01.2035-12-31", "in 2032, 2033 to 2035 by"),
+        ("2033-01-01.2100-12-31", "in 2033 onwards by"),
+    ],
+)
+def test_the_warning_reaches_years_after_the_projection(window, named):
+    with pytest.warns(_warning_type()) as caught:
+        Simulation(situation=SITUATION, reform={AMOUNT: {window: 600}})
+    health_warnings = [w for w in caught if issubclass(w.category, _warning_type())]
+    assert len(health_warnings) == 1
+    assert named in str(health_warnings[0].message)
 
 
 def test_parameter_changes_apply_warns_on_the_built_simulation():
@@ -310,6 +321,16 @@ def test_warning_iff_a_reformed_window_reaches_an_active_rebalancing_year(
         for year, enabled in zip(REBALANCING_YEARS, active)
         if enabled and start <= date(year, 4, 30) <= stop
     ]
+    # The rebalancing stays active in the years after the ones drawn here.
+    later = [
+        year
+        for year in range(AFTER_REBALANCING_YEAR, stop.year + 1)
+        if start <= date(year, 4, 30) <= stop
+    ]
+    if later:
+        expected_years.append(
+            later[0] if len(later) == 1 else f"{later[0]} to {later[-1]}"
+        )
     with warnings.catch_warnings(record=True) as caught:
         warnings.simplefilter("always")
         Simulation(situation=SITUATION, reform=changes)
