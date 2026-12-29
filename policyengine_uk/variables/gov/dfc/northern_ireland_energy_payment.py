@@ -1,4 +1,7 @@
 from policyengine_uk.model_api import *
+from policyengine_uk.variables.gov.dwp.universal_credit._assessment_periods import (
+    periods_in_payment,
+)
 
 
 class northern_ireland_energy_payment(Variable):
@@ -34,5 +37,8 @@ class northern_ireland_energy_payment(Variable):
         on_qualifying_benefit = add(benunit, period, others) > 0
         if "universal_credit" in p.qualifying_benefits:
             # December is the ninth assessment period starting with April.
-            on_qualifying_benefit |= benunit("num_uc_award_months", period) >= 9
+            december = 8
+            on_qualifying_benefit |= periods_in_payment(benunit, period, parameters)[
+                december
+            ]
         return p.amount * (in_northern_ireland & on_qualifying_benefit)

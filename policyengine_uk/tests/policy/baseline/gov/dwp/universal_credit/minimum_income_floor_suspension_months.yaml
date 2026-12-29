@@ -136,8 +136,9 @@
     tenure_type: RENT_FROM_COUNCIL
     would_claim_uc: true
   output:
-    # Five months at £689.84 plus September at £21.52.
-    universal_credit: 3470.72
+    # Five months at £689.84. September has £794.84 less £773.33, £21.51:
+    # reg. 6(1) rounds the maximum and the deduction for earnings.
+    universal_credit: 3470.71
 
 - name: Entered earnings alone reduce both awards in Wales
   period: 2020
@@ -195,3 +196,45 @@
     # £1,246.70 + £220 is less than the £1,500 top-up.
     forgoes_universal_credit_for_tax_free_childcare: true
     universal_credit: 0
+
+- name: A Northern Ireland student whose award starts in December gets the energy payment
+  # The £640 monthly grant exhausts eight awards. December to March are £9.84 each.
+  period: 2021
+  absolute_error_margin: 0.01
+  input:
+    age: 35
+    region: NORTHERN_IRELAND
+    savings: 0
+    would_claim_uc: true
+    claims_all_entitled_benefits: true
+    uc_housing_costs_element: 0
+    uc_deduction_rate: 0
+    uc_individual_earned_income_before_mif: 2_000
+    uc_mif_applies: true
+    uc_minimum_income_floor: 6_000
+    student_grant_counted_for_benefits: 6_000
+    uc_student_income_assessment_periods: 8
+  output:
+    universal_credit: 39.36
+    northern_ireland_energy_payment: 200
+
+- name: A Northern Ireland student whose award starts in January gets no energy payment
+  # The £556.67 monthly grant exhausts nine awards. January to March are £9.84 each.
+  period: 2021
+  absolute_error_margin: 0.01
+  input:
+    age: 35
+    region: NORTHERN_IRELAND
+    savings: 0
+    would_claim_uc: true
+    claims_all_entitled_benefits: true
+    uc_housing_costs_element: 0
+    uc_deduction_rate: 0
+    uc_individual_earned_income_before_mif: 2_000
+    uc_mif_applies: true
+    uc_minimum_income_floor: 6_000
+    student_grant_counted_for_benefits: 6_000
+    uc_student_income_assessment_periods: 9
+  output:
+    universal_credit: 29.52
+    northern_ireland_energy_payment: 0
