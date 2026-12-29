@@ -176,16 +176,17 @@ def test_a_named_carer_counts_where_the_scheme_lists_their_benefit(year):
 # Carer's Allowance, and the second the first in which it also names Universal
 # Credit's carer element. By hand, for 52 weeks, with couple's allowances of 248.30,
 # 252.30 and 258.15 a week in 2015-16, 2016-17 and 2017-18, and personal tax
-# allowances of 10,600, 11,000 and 11,500:
-# - a State Pension of 11,000 each. Tax is 20% * 400 = 80 each in 2015 and nil
+# allowances of 10,660, 11,000 and 11,500. The first is for people born before
+# 6 April 1938 (ITA 2007 s. 37), as both partners are:
+# - a State Pension of 11,000 each. Tax is 20% * 340 = 68 each in 2015 and nil
 #   later. The resident's carer element doesn't count at first, so the couple have
-#   the single rate: 2,000 - 20% * (21,840 - 310.15 * 52) = 857.56 in 2015, and
+#   the single rate: 2,000 - 20% * (21,864 - 310.15 * 52) = 852.76 in 2015, and
 #   2,000 - 20% * (22,000 - 314.15 * 52) = 867.16 in 2016. When it counts, each
 #   partner has a carer and there is no premium: 2,000 - 20% * (22,000 - 252.30 *
 #   52) = 223.92 in 2016, and 2,000 - 20% * (22,000 - 258.15 * 52) = 284.76 in 2017.
-# - 14,000 each, and nobody else at home. Tax is 680 each in 2015 and 600 in 2016.
+# - 14,000 each, and nobody else at home. Tax is 668 each in 2015 and 600 in 2016.
 #   While the stopped carer element isn't listed, the couple keep the double rate:
-#   2,000 - 20% * (26,640 - 372 * 52) = 540.80 in 2015, and 2,000 - 20% * (26,800 -
+#   2,000 - 20% * (26,664 - 372 * 52) = 536.00 in 2015, and 2,000 - 20% * (26,800 -
 #   376 * 52) = 550.40 in 2016. When it is listed they have the single rate, and 20%
 #   of the excess is more than the bill.
 # The English scheme's own allowance for 2015-16 is 248.28. The model uses Housing
@@ -193,13 +194,13 @@ def test_a_named_carer_counts_where_the_scheme_lists_their_benefit(year):
 @pytest.mark.parametrize(
     "nation, year, resident_home, stated_home",
     [
-        ("ENGLAND", 2015, (61.85, 857.56), (123.70, 540.80)),
+        ("ENGLAND", 2015, (61.85, 852.76), (123.70, 536.00)),
         ("ENGLAND", 2016, (0, 223.92), (61.85, 0)),
-        ("SCOTLAND", 2015, (61.85, 857.56), (123.70, 540.80)),
+        ("SCOTLAND", 2015, (61.85, 852.76), (123.70, 536.00)),
         ("SCOTLAND", 2016, (0, 223.92), (61.85, 0)),
         ("WALES", 2016, (61.85, 867.16), (123.70, 550.40)),
         ("WALES", 2017, (0, 284.76), (62.45, 0)),
-        ("WALES", 2015, (61.85, 857.56), (123.70, 540.80)),
+        ("WALES", 2015, (61.85, 852.76), (123.70, 536.00)),
     ],
 )
 def test_the_carer_element_counts_from_the_year_the_scheme_lists_it(

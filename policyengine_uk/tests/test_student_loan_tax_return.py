@@ -499,10 +499,12 @@ def test_deductions_entered_from_the_p60():
 
 @pytest.mark.parametrize("year", range(2015, 2031))
 def test_the_amounts_are_the_same_in_every_year(year):
+    """HMRC counts dividends before tax. Until 2015-16 that includes a tax credit
+    of one-ninth, so £9,000 paid is £10,000 (SAM100060)."""
     amounts = {
         "property_income": (2_500, 2_501),
         "savings_interest_income": (9_999, 10_000),
-        "dividend_income": (9_999, 10_000),
+        "dividend_income": (8_999, 9_000) if year == 2015 else (9_999, 10_000),
         "miscellaneous_income": (2_499, 2_500),
     }
     people = [

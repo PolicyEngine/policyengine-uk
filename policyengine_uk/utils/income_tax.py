@@ -533,16 +533,13 @@ def starting_rate_limit_used_by_relief_at_source(person, period):
     # Only the excess over taxable wages, pension, rent and taxed interest
     # risks giving relief at a lower dividend rate (#3346). The savings
     # allowance sits above the unused starting band (ITA 2007 ss. 12–12B).
-    if period.start.year < 2016:
-        # Until #3598 models the 2015-16 dividend credit, keep the old limit.
-        dividend_shortfall = dividends > 0
-    else:
-        starter = rates.savings_starter_rate
-        unused = np.maximum(0, starter.allowance - in_law * starter.phase_out)
-        taxed_interest = np.maximum(0, savings - unused - base("savings_allowance"))
-        dividend_shortfall = (dividends > income_tax.allowances.dividend_allowance) & (
-            at_source + extra_band > in_law + taxed_interest
-        )
+    # In 2015-16 the tax credit covers the basic rate on dividends.
+    starter = rates.savings_starter_rate
+    unused = np.maximum(0, starter.allowance - in_law * starter.phase_out)
+    taxed_interest = np.maximum(0, savings - unused - base("savings_allowance"))
+    dividend_shortfall = (dividends > income_tax.allowances.dividend_allowance) & (
+        at_source + extra_band > in_law + taxed_interest
+    )
     return np.where(dividend_shortfall, 0, hidden)
 
 

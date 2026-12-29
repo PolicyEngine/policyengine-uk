@@ -13,8 +13,7 @@ class savings_starter_rate_income(Variable):
         "savings and do not directly reduce the starting-rate band. The model "
         "normally offsets its deduction for relief at source when computing "
         "the band. The offset accounts for the Scottish starter rate and "
-        "excludes cases where relief may fall on taxable dividends or the "
-        "historical dividend credit applies."
+        "excludes cases where relief may fall on taxable dividends."
     )
     definition_period = YEAR
     reference = list(
