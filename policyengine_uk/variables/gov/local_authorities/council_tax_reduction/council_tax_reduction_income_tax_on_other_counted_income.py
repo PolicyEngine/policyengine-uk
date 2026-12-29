@@ -475,7 +475,9 @@ class council_tax_reduction_tax_with_held_reliefs(Variable):
     documentation = (
         "Tax without earnings or excluded income, holding reliefs at their "
         "values without earnings. The comparison beside pay needs this amount "
-        "before the ceiling or any adjustment for a supplied assessment."
+        "before the ceiling or any adjustment for a supplied assessment. A trade "
+        "of somebody else in the home stays in. It is nil where a pensioner's "
+        "scheme leaves nothing out."
     )
     reference = [
         "https://www.legislation.gov.uk/uksi/2012/2885/schedule/1/paragraph/17",
@@ -628,8 +630,8 @@ class council_tax_reduction_income_tax_on_other_counted_income(Variable):
                 if not chosen.any():
                     continue
                 if shared:
-                    # Pension Credit has usually already priced these earnings
-                    # on the parent. Keep the order of the two subtractions:
+                    # Where somebody has a trade, Pension Credit has already
+                    # priced these earnings on the parent. Keep the order of the two subtractions:
                     # the ceiling and the supplied assessment can both bind.
                     tax, available, _ = assessment_and_reliefs(
                         person, period, earnings, price
