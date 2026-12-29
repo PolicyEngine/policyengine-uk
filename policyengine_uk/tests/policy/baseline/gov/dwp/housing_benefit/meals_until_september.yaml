@@ -395,7 +395,7 @@
   output:
     housing_benefit_meals_deduction: 2007.2
 
-- name: Northern Ireland keeps annual ages
+- name: Northern Ireland has the same rule (SR 2006/405 and 406 Sch 1 para 2)
   period: 2027
   absolute_error_margin: 0.01
   input:
@@ -418,7 +418,7 @@
         tenure_type: RENT_FROM_COUNCIL
         rent: 15600
   output:
-    housing_benefit_meals_deduction: 4014.4
+    housing_benefit_meals_deduction: 3026.4
 
 - name: Breakfast only costs 4.65 each
   period: 2027
@@ -523,3 +523,81 @@
   output:
     housing_benefit_meals_deduction: 3026.4
     LHA_cap: 0.01
+
+- name: A mother of 16 who claims pays the adult rate beside a grandmother who doesn't claim
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    people:
+      grandmother: {age: 45, is_claimant_or_partner: false}
+      daughter: {age: 16, date_of_birth: 20100110, is_parent: true, is_claimant_or_partner: true}
+      baby: {age: 0, is_claimant_or_partner: false}
+    benunits:
+      family:
+        members: [grandmother, daughter, baby]
+        would_claim_housing_benefit: true
+        in_specified_or_temporary_accommodation: true
+        meals_included_in_rent: AT_LEAST_THREE_A_DAY
+    households:
+      home:
+        members: [grandmother, daughter, baby]
+        region: SCOTLAND
+        tenure_type: RENT_FROM_COUNCIL
+        rent: 15600
+  output:
+    # 52 x (2 x £37.30 + £18.95)
+    housing_benefit_meals_deduction: 4864.6
+
+- name: A head entered in one home doesn't make a claimant of 16 in another a child
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    people:
+      other: {age: 40, is_benunit_head: true}
+      mother: {age: 16, date_of_birth: 20100110, is_parent: true}
+      baby: {age: 0}
+    benunits:
+      other_family:
+        members: [other]
+      family:
+        members: [mother, baby]
+        would_claim_housing_benefit: true
+        in_specified_or_temporary_accommodation: true
+        meals_included_in_rent: AT_LEAST_THREE_A_DAY
+    households:
+      other_home:
+        members: [other]
+        region: SCOTLAND
+      home:
+        members: [mother, baby]
+        region: SCOTLAND
+        tenure_type: RENT_FROM_COUNCIL
+        rent: 15600
+  output:
+    # 52 x (£37.30 + £18.95)
+    housing_benefit_meals_deduction: [0, 2925]
+
+- name: A family of five in 2018-19 pays that year's amounts
+  period: 2018
+  absolute_error_margin: 0.01
+  input:
+    people:
+      parent: {age: 45}
+      partner: {age: 43}
+      child0: {age: 16, date_of_birth: 20020110, current_education: UPPER_SECONDARY}
+      child1: {age: 10}
+      child2: {age: 8}
+    benunits:
+      family:
+        members: [parent, partner, child0, child1, child2]
+        would_claim_housing_benefit: true
+        meals_included_in_rent: AT_LEAST_THREE_A_DAY
+    households:
+      home:
+        members: [parent, partner, child0, child1, child2]
+        region: LONDON
+        tenure_type: RENT_FROM_COUNCIL
+        rent: 15600
+  output:
+    # 52 x (3 x £27.90 + 2 x £14.15) less 22 x (£27.90 - £14.15)
+    housing_benefit_meals_deduction: 5521.5

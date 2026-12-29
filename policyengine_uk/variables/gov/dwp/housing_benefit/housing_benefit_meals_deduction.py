@@ -1,6 +1,7 @@
 from policyengine_uk.model_api import *
 from policyengine_uk.utils.dates import birth_day
 from policyengine_uk.utils.qualifying_week import qualifying_week
+from policyengine_uk.utils.rank_members import rank_members
 from policyengine_uk.utils.state_pension import split_amount_rows
 from policyengine_uk.utils.supplied_inputs import is_supplied_input
 
@@ -49,7 +50,7 @@ class housing_benefit_meals_deduction(Variable):
         "The amount of the rent that is ineligible for Housing Benefit "
         "because it pays for meals. A fixed weekly amount applies to each "
         "person covered by the charge, by the meals provided and whether the "
-        "person is 16 or over. In Great Britain, where a birthday is known, "
+        "person is 16 or over. Where a birthday is known, "
         "the family member's rate changes on the first Monday in September "
         "after turning 16. Only meals included in eligible rent for "
         "that person count (housing_benefit_meals_in_eligible_rent)."
@@ -59,6 +60,8 @@ class housing_benefit_meals_deduction(Variable):
     reference = (
         "https://www.legislation.gov.uk/uksi/2006/213/schedule/1/paragraph/2",
         "https://www.legislation.gov.uk/uksi/2006/214/schedule/1/paragraph/2",
+        "https://www.legislation.gov.uk/nisr/2006/405/schedule/1/paragraph/2",
+        "https://www.legislation.gov.uk/nisr/2006/406/schedule/1/paragraph/2",
         "https://www.legislation.gov.uk/uksi/2006/213/regulation/13",
     )
 
@@ -88,12 +91,19 @@ class housing_benefit_meals_deduction(Variable):
         candidate = adult & (age < 18) & (three | fewer)
         if not candidate.any():
             return annual
-        country = person.household("country", period)
-        eligible = (
-            candidate
-            & ~person("is_benunit_head", period)
-            & (country != country.possible_values.NORTHERN_IRELAND)
+        # Of a couple, the head claims. Without an entered head the elder does.
+        claimant = (
+            rank_members(
+                person,
+                period,
+                np.ones(person.count, dtype=bool),
+                ~np.asarray(person("is_claimant_or_partner", period), dtype=bool),
+                ~np.asarray(person("is_benunit_head", period), dtype=bool),
+                -age,
+            )
+            == 0
         )
+        eligible = candidate & ~claimant
         if not eligible.any():
             return annual
         weeks = child_rate_weeks(person, period)
