@@ -180,3 +180,58 @@ def test_only_this_years_report_keeps_the_family_opted_out(report_year, paid):
         }
     )
     assert sim.calculate("child_benefit", 2026) == pytest.approx([paid], abs=0.01)
+
+
+# At 19 it depends on when the course began, so only the entry settles it.
+@pytest.mark.parametrize(
+    "age, entered",
+    [
+        (16, True),
+        (17, True),
+        (18, True),
+        (19, True),
+        (16, False),
+        (17, False),
+        (18, False),
+    ],
+)
+@pytest.mark.parametrize("partner", [True, False])
+def test_a_student_beside_a_grandparent_is_not_the_parents_partner(
+    age, entered, partner
+):
+    # ITEPA 2003 s. 681G: a child at school is nobody's partner, however near
+    # in age to the marked parent, and doesn't hide the partner either.
+    student = {
+        "age": {2026: age},
+        "employment_income": {2026: 91_000},
+        "current_education": {2026: "UPPER_SECONDARY"},
+    }
+    people = {
+        "older": {"age": {2026: 54}, "employment_income": {2026: 20_000}},
+        "parent": {
+            "age": {2026: 30},
+            "is_parent": {2026: True},
+            "employment_income": {2026: 25_000},
+        },
+        "student": student,
+        "baby": {"age": {2026: 1}},
+    }
+    if partner:
+        people["partner"] = {"age": {2026: 31}, "employment_income": {2026: 85_000}}
+    if entered:
+        for name, facts in people.items():
+            facts["is_hbai_dependent_child"] = {2026: name in ("student", "baby")}
+    unit = {
+        "members": list(people),
+        "is_couple": {2026: True},
+        "child_benefit": {2026: 1406.60},
+    }
+    sim = Simulation(
+        situation={
+            "people": people,
+            "benunits": {"family": unit},
+            "households": {"home": {"members": list(people)}},
+        }
+    )
+    expected = [0, 0, 0, 0] + [1406] * partner
+    assert sim.calculate("CB_HITC", 2026) == pytest.approx(expected, abs=0.01)
