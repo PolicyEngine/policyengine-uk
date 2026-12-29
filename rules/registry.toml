@@ -2061,7 +2061,7 @@ finding = "Simulation.to_input_dataframe"
 reason = "It exports the supplied inputs without the model's own values, gives the identifiers for each year, and adds what the dataset declared about savings income. When calculated values are exported too, it first works out the missing parts of a State Pension."
 until = "Core's own export gives the inputs, and a separate function in this package adds what only this package needs (https://github.com/PolicyEngine/policyengine-uk/issues/3854)."
 
-# Weights, and the warning about missing take-up inputs.
+# The warning about missing take-up inputs, and the order of `calculate`'s arguments.
 
 [[include.exception]]
 rule = "core.usage.replaced-methods"
@@ -2075,17 +2075,9 @@ until = "An input declares that survey data must supply it, and core gives the w
 rule = "core.usage.replaced-methods"
 path = "policyengine_uk/microsimulation.py"
 function = "Microsimulation.calculate"
-finding = "Simulation.calculate"
-reason = "It returns the result with the survey weights, outside other calculations, unless the caller passes `unweighted=True`."
-until = "This class is built on core's Microsimulation, and callers pass core's `use_weights` in place of `unweighted` (https://github.com/PolicyEngine/policyengine-uk/issues/3855)."
-
-[[include.exception]]
-rule = "core.usage.replaced-methods"
-path = "policyengine_uk/microsimulation.py"
-function = "Microsimulation.calculate_dataframe"
-finding = "Simulation.calculate_dataframe"
-reason = "It returns the results with the survey weights, unless the caller asks for none."
-until = "This class is built on core's Microsimulation (https://github.com/PolicyEngine/policyengine-uk/issues/3855)."
+finding = "Microsimulation.calculate"
+reason = "It takes the arguments in this package's order, and still accepts `unweighted=True`, with a deprecation warning. Core's method gives the weights."
+until = "Callers pass `use_weights` in place of `unweighted`, and name the arguments whose order differs from core's (https://github.com/PolicyEngine/policyengine-uk/issues/3855)."
 
 # The capital gains projection.
 
