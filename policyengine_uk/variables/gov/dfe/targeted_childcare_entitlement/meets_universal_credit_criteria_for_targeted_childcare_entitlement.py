@@ -1,6 +1,12 @@
 from policyengine_uk.model_api import *
 from policyengine_uk.utils.single_precision import whole_pence
 
+LATEST_PERIOD = "targeted_childcare_earned_income_latest_assessment_period"
+SECOND_LATEST_PERIOD = (
+    "targeted_childcare_earned_income_second_latest_assessment_period"
+)
+THIRD_LATEST_PERIOD = "targeted_childcare_earned_income_third_latest_assessment_period"
+
 
 class meets_universal_credit_criteria_for_targeted_childcare_entitlement(Variable):
     value_type = bool
@@ -9,13 +15,18 @@ class meets_universal_credit_criteria_for_targeted_childcare_entitlement(Variabl
     documentation = (
         "Whether the parents are entitled to Universal Credit with earned "
         "income, as Universal Credit calculates it and before the work "
-        "allowance, not exceeding the limit."
+        "allowance, not exceeding the limit. The regulation tests the "
+        "assessment period before the request, or else the latest two or three "
+        "together. The model does so where their earned income is supplied "
+        "(targeted_childcare_earned_income_latest_assessment_period). "
+        "Otherwise it tests the year's earned income against £15,400, the "
+        "yearly income the three limits are twelfths of."
     )
     definition_period = YEAR
     reference = dict(
         title=(
             "Local Authority (Duty to Secure Early Years Provision Free of "
-            "Charge) Regulations 2014 reg. 1(2), (3) and (4)"
+            "Charge) Regulations 2014 reg. 1(2) to (6)"
         ),
         href="https://www.legislation.gov.uk/uksi/2014/2147/regulation/1",
     )
@@ -41,4 +52,23 @@ class meets_universal_credit_criteria_for_targeted_childcare_entitlement(Variabl
             p.income_limit.universal_credit
         )
 
-        return (uc > 0) & within_limit
+        # Reg. 1(4) to (6): earned income in the latest assessment period, the
+        # latest two together, or the latest three, each against its own limit.
+        # A period counts only if the parent had it and every later one.
+        limits = p.income_limit.assessment_periods
+        has_period = np.ones(benunit.count, dtype=bool)
+        total = np.zeros(benunit.count)
+        within_a_period_limit = np.zeros(benunit.count, dtype=bool)
+        for variable, limit in (
+            (LATEST_PERIOD, limits.latest),
+            (SECOND_LATEST_PERIOD, limits.latest_two),
+            (THIRD_LATEST_PERIOD, limits.latest_three),
+        ):
+            amount = benunit(variable, period)
+            has_period = has_period & (amount >= 0)
+            total = total + whole_pence(amount)
+            within_a_period_limit |= has_period & (total <= whole_pence(limit))
+        # The periods are tested only while the limits are in force.
+        test_periods = (benunit(LATEST_PERIOD, period) >= 0) & (limits.latest_three > 0)
+
+        return (uc > 0) & where(test_periods, within_a_period_limit, within_limit)

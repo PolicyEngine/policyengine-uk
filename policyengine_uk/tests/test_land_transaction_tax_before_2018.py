@@ -67,8 +67,12 @@ def purchases():
             "non_residential_property_purchased": {year: 200_000 for year in YEARS},
             "rent": {year: 200_000 for year in YEARS},
             "non_residential_rent": {year: 200_000 for year in YEARS},
-            "cumulative_residential_rent": {year: 0 for year in YEARS},
-            "cumulative_non_residential_rent": {year: 0 for year in YEARS},
+            "new_residential_lease_rent_net_present_value_reported": {
+                year: 200_000 for year in YEARS
+            },
+            "new_non_residential_lease_rent_net_present_value_reported": {
+                year: 200_000 for year in YEARS
+            },
         }
     return Simulation(situation=situation)
 

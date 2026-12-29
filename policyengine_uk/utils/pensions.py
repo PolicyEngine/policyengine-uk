@@ -1,5 +1,6 @@
 import numpy as np
 
+from policyengine_uk.utils.single_precision import exact_difference
 from policyengine_uk.utils.supplied_inputs import supplied_input
 
 
@@ -11,7 +12,9 @@ def trading_profits_before_losses(person, period, hmrc):
     Losses brought forward (ITA 2007 s.83) are a Step 2 relief, which the
     model deducts from trading profits (loss_relief); they stay in here.
     """
-    from policyengine_uk.utils.income_tax import add_with_statutory_marriage_allowance
+    from policyengine_uk.utils.income_tax import (
+        add_exact_with_statutory_marriage_allowance,
+    )
 
     deductions = [
         deduction
@@ -20,9 +23,11 @@ def trading_profits_before_losses(person, period, hmrc):
     ]
     return np.maximum(
         0,
-        person("self_employment_income", period)
-        - add_with_statutory_marriage_allowance(
-            person, period, deductions, "taxable_self_employment_income_deductions"
+        exact_difference(
+            person("self_employment_income", period),
+            add_exact_with_statutory_marriage_allowance(
+                person, period, deductions, "taxable_self_employment_income_deductions"
+            ),
         ),
     )
 
@@ -42,8 +47,11 @@ def relevant_uk_earnings(person, period, hmrc):
     PTM044100). Furnished holiday lettings profits, relevant UK earnings
     before 2025-26 (s.189(2)(ba) and (bb)), are not modelled separately.
     """
-    return person("taxable_employment_income", period) + (
-        trading_profits_before_losses(person, period, hmrc)
+    # To the penny, so that relief up to these earnings leaves income at
+    # exactly a limit where it should.
+    return exact_difference(
+        person("taxable_employment_income", period),
+        -trading_profits_before_losses(person, period, hmrc),
     )
 
 

@@ -3,6 +3,7 @@ import sys
 from policyengine_uk.model_api import *
 from policyengine_uk.utils.reform_roles import entered, reform_roles
 from policyengine_uk.utils.income_tax import (
+    ALLOWANCES,
     CPS_RESTORED_STATUTORY_DEBIT,
     add_with_statutory_marriage_allowance,
     cps_debit_for_comparison,
@@ -11,9 +12,11 @@ from policyengine_uk.utils.income_tax import (
     employee_pension_relief,
     has_supplied_income_base,
     non_pension_reliefs_at_step_3,
+    personal_allowance_amount,
     personal_allowance_before_election,
     reliefs_before_personal_allowance,
     step_3_income,
+    supplied_tax_input,
     validated_cps_baseline_marriage_allowance_debit,
 )
 from policyengine_uk.utils.supplied_inputs import (
@@ -185,8 +188,17 @@ def create_expanded_ma_reform(
             # needs at Step 3, without invoking the statutory election.
             own_allowance = supplied_input(person, "personal_allowance", period)
             if own_allowance is None:
+                # A supplied total of allowances takes precedence over the
+                # pensioner setting, so the transfer out of it does too.
+                supplied = supplied_tax_input(person, ALLOWANCES, period)
+                gov = parameters(period).gov
                 own_allowance = personal_allowance_before_election(
-                    person, period, parameters
+                    person,
+                    period,
+                    parameters,
+                    amount=None
+                    if supplied is None
+                    else gov.hmrc.income_tax.allowances.personal_allowance.amount,
                 )
             income = step_3_income(person, period, parameters)
             unused = where(eligible, max_(0, own_allowance - income), 0)
@@ -275,7 +287,7 @@ def create_expanded_ma_reform(
                 p.gov.contrib.cps.marriage_tax_reforms.expanded_ma.ma_rate,
                 allowances.marriage_allowance.max,
             )
-            amount = allowances.personal_allowance.amount * share
+            amount = personal_allowance_amount(person, period, p.gov) * share
             increment = allowances.marriage_allowance.rounding_increment
             rounded = rounded_up(amount, increment)
             # 2015-16 is a fixed amount (ITA 2007 s. 55B(4)(a)) unless the

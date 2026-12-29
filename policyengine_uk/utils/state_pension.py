@@ -131,12 +131,13 @@ def record_split_omissions(person, situation, builder, *, extra_names=()):
         builder,
         (FLAT_SHARE, ADDON_WEEKLY_BASE, SEPTEMBER_STATUS, *week_inputs, *extra_names),
     )
-    if "benunit_rent" in builder.input_buffer:
+    family_inputs = ("benunit_rent", "is_couple", "relation_type")
+    if any(name in builder.input_buffer for name in family_inputs):
         _record_omissions(
             person.simulation.populations["benunit"],
             situation.get("benunits", {}),
             builder,
-            ("benunit_rent",),
+            family_inputs,
         )
 
 

@@ -160,6 +160,7 @@ HBAI_CHANNELS = {
     "best_start_grant",
     "best_start_foods",
     "winter_heating_payment",
+    "cold_weather_payment",
     "scottish_child_payment",
     "cost_of_living_support_payment",
     "warm_home_discount",

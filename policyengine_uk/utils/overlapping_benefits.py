@@ -71,3 +71,96 @@ def award_after_overlap(award, overlapping, pension, share, award_year, share_pa
         without_pension > HALF_PENNY
     )
     return left, weeks_left
+
+
+def carer_support_payable_weeks(person, period, csp, *, additional=False):
+    """Weeks payable under SSI 2023/302 regs 14A, 14B and 16.
+
+    A reported payment in whole unreduced weeks can reveal weeks cancelled
+    by overlap. Annual netting alone cannot. Keep each component's previous
+    estimate when the same amounts could describe a steady reduction.
+    """
+    paid = person("carer_support_payment", period)
+    gross = person("carer_support_payment_pre_overlap", period)
+    overlap = person("carer_support_payment_overlapping_benefits", period)
+    rate = csp.rate
+    safe_rate = where(rate > 0, rate, 1)
+    full = np.asarray(rate * WEEKS_IN_YEAR, dtype=gross.dtype)
+    shared = gross - overlap * gross / where(full > 0, full, 1)
+    state_pension = person("carer_support_payment_overlapping_state_pension", period)
+    war_pension, war_share = war_widows_pension_in(
+        person, period, overlap, csp.overlapping_benefits
+    )
+    award_year = award_share(gross, rate)
+    left, weeks_left = award_after_overlap(
+        gross, overlap, war_pension, war_share, award_year
+    )
+    if additional:
+        # Recover pennies before subtraction, especially near full overlap.
+        # Compare annual amounts before division: £4,495.40 / 52 can
+        # round just below £86.45 and turn one reported week into 52.
+        annual_rate = np.round(rate * WEEKS_IN_YEAR, 2)
+        annual_net = annual_rate - np.round(overlap.astype(float), 2)
+        net_rate = annual_net / WEEKS_IN_YEAR
+        # Allow £1 for rounding when checking whether constant overlap fits.
+        # Compare in the stored payment dtype so an exact £1 excess fits.
+        limit = np.asarray(annual_net + 1, dtype=paid.dtype)
+        # A war widow's pension paid all year is as steady as State Pension.
+        pension = state_pension + where(war_share == 1, war_pension, 0)
+        # Compare annual amounts because £2,247.70 / 52 rounds below £43.225.
+        # ESA and JSA stop payment in their weeks, and Maternity Allowance lasts at most 39 weeks.
+        steady = (overlap <= pension) | (annual_net >= annual_rate / 2)
+        constant = steady & (net_rate > 0) & (paid <= limit)
+        estimated = paid / where(constant, net_rate, safe_rate)
+        full_award = steady & (gross == full) & (paid == gross - overlap)
+        # ESA at the rate from age 25 stops payment in its weeks, and so does a
+        # full State Pension. Then the paid amount shows how many weeks are left
+        # of a part-year award. A pension that is steady all year takes the
+        # award's share of the year from it, and a pension that is paid only
+        # within the award takes all of its amount. Allow £1 for rounding.
+        pension_fits = (abs(paid - shared) <= 1) | (abs(paid - (gross - overlap)) <= 1)
+        # Any other benefit that takes at most half of the award leaves at
+        # least half of its weeks.
+        other_fits = (paid <= shared + 1) & (overlap <= gross / 2)
+        whole_award = where(overlap <= pension, pension_fits, other_fits)
+        part_year = where(whole_award, gross, min_(paid, gross)) / safe_rate
+        estimated = where(
+            (gross > 0) & (gross < full),
+            part_year,
+            where(full_award, WEEKS_IN_YEAR, estimated),
+        )
+        war_weeks_known = (
+            (war_pension > 0)
+            & (gross > 0)
+            & (overlap <= state_pension + war_pension)
+            & (abs(paid - left) <= 1)
+        )
+        estimated = where(war_weeks_known, gross / safe_rate * weeks_left, estimated)
+    else:
+        amount = max_(gross, paid)
+        estimated = amount / where(full > 0, full, 1) * WEEKS_IN_YEAR
+        # Known pension weeks also apply to a matching reported payment.
+        matches = (war_pension > 0) & (abs(paid - left) < HALF_PENNY)
+        estimated = estimated * where(matches, weeks_left, 1)
+
+    # A deduction smaller than the overlapping benefit means some of it
+    # could not be deducted. Exclude a steady benefit prorated to the award.
+    # Compare to half a penny: even £86.46 against £86.45 cancels a week.
+    paid_year = award_share(paid, rate)
+    cancelled = (
+        (award_year > paid_year)
+        & (paid_year > 0)
+        & (paid - (gross - overlap) > HALF_PENNY)
+        & (abs(paid - shared) > HALF_PENNY)
+        # A pension alongside another benefit can reduce the rate in
+        # the remaining weeks. Whole multiples then give no duration.
+        & ((state_pension <= 0) | (overlap <= state_pension))
+        & (war_pension == 0)
+    )
+    estimated = where(cancelled, paid / safe_rate, estimated)
+    supplied = person("carer_support_payment_weeks", period)
+    if additional:
+        care = person("carer_additional_person_weeks", period)
+        supplied = where(care >= 0, care, supplied)
+    weeks = min_(where(supplied >= 0, supplied, estimated), WEEKS_IN_YEAR)
+    return where((paid > 0) & (rate > 0), weeks, 0)

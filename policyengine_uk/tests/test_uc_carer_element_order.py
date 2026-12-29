@@ -543,6 +543,9 @@ def mixed_age_carers(state_pension, private_pension):
 # £200 of winter fuel less the £180 television licence. The £100 Household
 # Energy Payment doesn't reach Northern Ireland.
 OTHER = {"NORTH_WEST": 120, "NORTHERN_IRELAND": 20}
+# Universal Credit with limited capability for work brings £25 for each cold
+# week of an average winter: 0.52 weeks and 0.19 weeks.
+COLD_WEATHER = {"NORTH_WEST": 13, "NORTHERN_IRELAND": 4.75}
 
 
 @pytest.mark.parametrize("region", list(OTHER))
@@ -584,10 +587,17 @@ def test_the_larger_of_uc_and_the_allowance_decides(region, private_pension, cre
     for result in in_every_order(people, variables, region=region):
         assert result["universal_credit"] == pytest.approx(credit, abs=0.005)
         allowance = 0 if credit else 86.45 * 52
+        cold_weather = COLD_WEATHER[region] if credit else 0
         assert result["carers_allowance"]["head"] == pytest.approx(allowance)
         assert result["carers_allowance"]["partner"] == 0
         assert result["household_net_income"] == pytest.approx(
-            11_000 + private_pension + allowance + credit + OTHER[region], abs=0.005
+            11_000
+            + private_pension
+            + allowance
+            + credit
+            + OTHER[region]
+            + cold_weather,
+            abs=0.005,
         )
 
 
