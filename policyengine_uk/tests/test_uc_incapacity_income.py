@@ -19,6 +19,8 @@ ORIGINAL = [
     "uc_tariff_income",
     "spousal_maintenance_income",
     "widowed_parents_allowance",
+    "uc_student_income",
+    "uc_unearned_miscellaneous_income",
 ]
 
 

@@ -19,6 +19,7 @@ stops:
   - best_start_expected_babies
   - best_start_foods_pregnancy_paid_weeks
   - best_start_pregnancy_weeks
+  - carer_support_payment_weeks
   - coronavirus_critical_worker_extra_income
   - esa_contrib_assessed_assessment_phase_weeks
   - esa_contrib_assessed_support_group_weeks
@@ -46,6 +47,8 @@ stops:
   - pip_m_moving_around
   - pip_m_planning_and_following_journeys
   - smi_esa_assessment_phase
+  - student_grant_counted_for_benefits
+  - student_loan_counted_for_benefits
   - support_for_mortgage_interest_insurance_payments
   - support_for_mortgage_interest_months_on_benefit
   - tax_free_childcare_on_adoption_leave
@@ -56,6 +59,7 @@ stops:
   - tax_free_childcare_self_employment_start_up_period
   - travel_grant_eligible_expenses
   - uc_is_adopter_in_first_year
+  - uc_student_income_assessment_periods
   - uc_is_in_pregnancy_or_post_confinement_period
   - uc_is_in_startup_period
   - uc_is_responsible_foster_parent_of_child_under_one
@@ -67,6 +71,8 @@ carries:
   lasting:
     - aa_category
     - accommodation_type
+    - additional_home_country
+    - additional_home_value
     - adopter_is_foster_parent_or_close_relative
     - adp_daily_living_category
     - adp_mobility_category
@@ -133,6 +139,7 @@ carries:
     - council_tax_liability_disregard_category
     - council_tax_reduction_claim_before_april_2017
     - council_tax_reduction_family_premium_protected
+    - council_tax_liable_only_as_spouse
     - council_tax_reduction_working_age_uc_has_lcw_element
     - council_tax_resident_interest
     - defined_benefit_pension_share
@@ -448,6 +455,9 @@ carries:
     - married_couples_allowance
     - miscellaneous_consumption
     - miscellaneous_income
+    - miscellaneous_income_from_overseas_pensions
+    - miscellaneous_income_from_royalties
+    - miscellaneous_income_from_trusts
     - mortgage_capital_repayment
     - mortgage_interest_repayment
     - national_lottery_ticket_spending

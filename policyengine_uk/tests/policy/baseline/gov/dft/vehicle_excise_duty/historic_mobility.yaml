@@ -1,0 +1,24 @@
+- name: Standard mobility keeps historic exemption with or without a reduction answer
+  period: 2024
+  absolute_error_margin: 0.01
+  input:
+    pip_m_activity_points: [8, 8, 8, 8]
+    car_first_registration_date: ['1960-01-01', '1983-12-31', '1984-01-01', '1960-01-01']
+    car_engine_size: [2000, 2000, 2000, 2000]
+    car_ved_reduction: [UNKNOWN, UNKNOWN, UNKNOWN, 'NO']
+  output:
+    car_vehicle_excise_duty: [0, 0, 345, 0]
+
+- name: Capping enhanced mobility alone does not make an unanswered car duty free
+  period: 2023
+  absolute_error_margin: 0.01
+  input:
+    age: [65, 70, 70, 70]
+    pip_m_activity_points:
+      2022: [8, 8, 8, 8]
+      2023: [12, 12, 12, 12]
+    car_first_registration_date: ['1998-05-01', '1998-05-01', '1998-05-01', '1998-05-01']
+    car_engine_size: [2000, 2000, 2000, 2000]
+    car_ved_reduction: [UNKNOWN, UNKNOWN, 'YES', 'NO']
+  output:
+    car_vehicle_excise_duty: [325, 325, 162.50, 325]
