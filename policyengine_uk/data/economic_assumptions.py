@@ -342,6 +342,7 @@ YEAR_SPECIFIC_INPUTS = ONE_YEAR_FACTS | frozenset(
         "ni_pip_supplementary_payment_weeks",
         "pip_dl_activity_points",
         "pip_m_activity_points",
+        "sda_overlapping_benefit_weeks",
         "statutory_maternity_pay_earnings_related_weeks",
         "statutory_maternity_pay_later_weeks",
         "statutory_maternity_pay_qualifying_year",

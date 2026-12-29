@@ -526,11 +526,13 @@ def test_credits_for_incapacity_do_not_rule_the_premium_out():
     families = [
         ([{**credits, **long_term}], "LONDON"),
         ([{**credits, "sda_reported": 1}], "LONDON"),
-        ([{**credits, "sda": 4_000}], "LONDON"),
         ([{**credits, "pip_m_category": "STANDARD"}], "LONDON"),
     ]
     premium = simulate(families, 2015).calculate("disability_premium", 2015)
-    assert (premium > 0).tolist() == [True, True, True, False]
+    assert (premium > 0).tolist() == [True, True, False]
+    # An amount entered for one family counts as entered for all (#3350).
+    family = [([{**credits, "sda": 4_000}], "LONDON")]
+    assert simulate(family, 2015).calculate("disability_premium", 2015)[0] > 0
 
 
 def test_a_household_head_who_applies_alone_is_the_one_tested():
