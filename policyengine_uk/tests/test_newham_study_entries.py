@@ -69,6 +69,14 @@ def test_an_entry_for_the_year_before_holds_for_its_own_student_only():
     )
 
 
+def test_an_entry_that_starts_after_january_is_not_read_as_part_time():
+    # The value for the year doesn't come from it, so it's as if it weren't there.
+    simulation = homes([True, None], entered_for=f"{YEAR}-06")
+    np.testing.assert_allclose(
+        pensioners_reduction(simulation), [1_800, 1_800], atol=0.01
+    )
+
+
 def test_a_later_entry_for_everybody_counts():
     simulation = homes([None, True])
     simulation.set_input("is_in_full_time_education", YEAR, np.zeros(4, dtype=bool))

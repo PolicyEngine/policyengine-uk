@@ -46,7 +46,9 @@ def _default_scheme_excludes_student(person, period):
         person.household("local_authority", period), person.household("country", period)
     )
     full_time = "is_in_full_time_education"
-    entered = latest_supplied_input_period(person, full_time, period.offset(1))
+    # The latest entry that the year's value can come from: one that starts by
+    # its first day.
+    entered = latest_supplied_input_period(person, full_time, period.offset(1, "day"))
     if entered is not None:
         # Only the people who have an entry themselves, not all of the simulation.
         # An entry for an earlier year holds until the next one.
