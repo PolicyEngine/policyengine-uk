@@ -33,3 +33,25 @@
   output:
     # 47.2 x 69.34 = 3,272.848.
     firm_renewables_obligation_borne: [3_272.85]
+
+- name: Case 4, one kWh either side of half a certificate in Great Britain.
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    firm_electricity_supplied_to_customers_kwh: [13_770, 13_771, 13_772, 62_499, 62_500, 62_501, 1_059.32, 1_059.33]
+  output:
+    # x 0.472 / 1,000 = 6.49944, 6.499912, 6.500384, 29.499528, 29.5,
+    # 29.500472, 0.49999904 and 0.50000376: 6, 6, 7, 29, 30, 30, 0 and 1
+    # certificates at 69.34.
+    firm_supplier_obligation_renewables_obligation: [416.04, 416.04, 485.38, 2_010.86, 2_080.2, 2_080.2, 0, 69.34]
+
+- name: Case 5, the same in Northern Ireland.
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [NORTHERN_IRELAND, NORTHERN_IRELAND, NORTHERN_IRELAND, NORTHERN_IRELAND]
+    firm_electricity_supplied_to_customers_kwh: [62_499, 62_500, 62_501, -62_500]
+  output:
+    # x 0.184 / 1,000 = 11.499816, 11.5 and 11.500184: 11, 12 and 12
+    # certificates. Negative electricity counts as 0.
+    firm_supplier_obligation_renewables_obligation: [762.74, 832.08, 832.08, 0]

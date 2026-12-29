@@ -54,6 +54,15 @@ def bics_tier(relevant, remainder_hundredths, bics):
     )
 
 
+def whole_certificates(kwh, level):
+    """Renewables Obligation Certificates for ``kwh`` at ``level`` certificates
+    per megawatt hour, to the nearest whole number with one-half rounded
+    upwards (Renewables Obligation Order 2015 art. 7(4)). The product is exact,
+    on the kilowatt hours as written."""
+    mwh = written_decimal(kwh) / KWH_PER_MWH
+    return round_half_up(mwh * Decimal(str(float(level)))).astype(np.float64)
+
+
 def electricity_mwh(firm, period, variable="firm_electricity_kwh"):
     """``variable`` in megawatt hours, with negative values counted as 0."""
     return max_(firm(variable, period), 0) / KWH_PER_MWH

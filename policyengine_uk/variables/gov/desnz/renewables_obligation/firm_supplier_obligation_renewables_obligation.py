@@ -1,6 +1,6 @@
 from policyengine_uk.entities import Firm
 from policyengine_uk.model_api import *
-from policyengine_uk.utils.energy_levies import electricity_mwh, in_northern_ireland
+from policyengine_uk.utils.energy_levies import in_northern_ireland, whole_certificates
 
 
 class firm_supplier_obligation_renewables_obligation(Variable):
@@ -15,7 +15,10 @@ class firm_supplier_obligation_renewables_obligation(Variable):
         "certificate with one-half rounded upwards (Renewables Obligation "
         "Order 2015 art. 7(4), Renewables Obligation (Scotland) Order 2009 "
         "art. 5(4) and Renewables Obligation Order (Northern Ireland) 2009 "
-        "art. 5(4)), times the buy-out price. The customers who buy the "
+        "art. 5(4)), times the buy-out price. The certificates are worked out "
+        "exactly on the kilowatt hours as written; the model stores every whole "
+        "number of kilowatt hours up to 16,777,216 and larger ones to about seven "
+        "significant figures. The customers who buy the "
         "electricity bear the same pounds but for that rounding "
         "(firm_renewables_obligation_borne for firms, which is not rounded), so this is never a "
         "term of firm_tax, firm_borne_tax or any other total: each pound is "
@@ -32,16 +35,10 @@ class firm_supplier_obligation_renewables_obligation(Variable):
 
     def formula(firm, period, parameters):
         ro = parameters(period).gov.desnz.renewables_obligation
-        level = where(
+        kwh = max_(firm("firm_electricity_supplied_to_customers_kwh", period), 0)
+        certificates = where(
             in_northern_ireland(firm, period),
-            ro.obligation_level.northern_ireland,
-            ro.obligation_level.great_britain,
+            whole_certificates(kwh, ro.obligation_level.northern_ireland),
+            whole_certificates(kwh, ro.obligation_level.great_britain),
         )
-        supplied = electricity_mwh(
-            firm, period, "firm_electricity_supplied_to_customers_kwh"
-        )
-        # The tolerance is larger than single-precision error for obligations
-        # up to about a thousand certificates, so an exact half rounds up
-        # there. Larger inputs are not held to half a certificate.
-        certificates = np.floor((supplied * level).astype(np.float64) + 0.5 + 1e-4)
         return certificates * ro.buy_out_price
