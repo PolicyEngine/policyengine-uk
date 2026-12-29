@@ -1,0 +1,49 @@
+# Net cost = statutory sick pay + family pay - family pay recovered.
+
+- name: Case 1, 2026 statutory maternity pay at the standard and small employer recovery.
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    firm_smp_weeks_at_earnings_related_rate: [6, 6]
+    firm_smp_weeks_at_prescribed_rate: [33, 33]
+    firm_smp_normal_weekly_earnings: [600, 600]
+    firm_is_small_employer_for_statutory_pay: [false, true]
+  output:
+    # 9,652.56 - 0.92 x 9,652.56 = 772.20;
+    # 9,652.56 - 1.09 x 9,652.56 = -868.73.
+    firm_statutory_payments_net_cost: [772.20, -868.73]
+
+- name: Case 2, statutory sick pay alone is a net cost in full.
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    firm_ssp_weeks: [10, 10]
+    firm_ssp_normal_weekly_earnings: [500, 500]
+    firm_is_small_employer_for_statutory_pay: [false, true]
+  output:
+    # 10 x 123.25 = 1,232.50, unrecovered whatever the firm's size.
+    firm_ssp_paid: [1_232.5, 1_232.5]
+    firm_statutory_payments_net_cost: [1_232.5, 1_232.5]
+
+- name: Case 3, sick pay and family pay together.
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    firm_ssp_weeks: [10]
+    firm_ssp_normal_weekly_earnings: [500]
+    firm_spp_weeks: [2]
+    firm_spp_normal_weekly_earnings: [1_000]
+    firm_is_small_employer_for_statutory_pay: [false]
+  output:
+    # 1,232.50 + 2 x 194.32 = 388.64, less 0.92 x 388.64 = 357.55;
+    # 1,232.50 + 31.09 = 1,263.59.
+    firm_statutory_family_pay: [388.64]
+    firm_statutory_payments_net_cost: [1_263.59]
+
+- name: Case 4, no inputs give no cost.
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    firm_paybill: [100_000]
+  output:
+    firm_statutory_payments_net_cost: [0]

@@ -1,0 +1,1 @@
+Fixed `firm_spbp_paid` for firms in Northern Ireland, where statutory parental bereavement pay covers children who die on or after 6 April 2022: it is 0 in 2020-21 and 2021-22 unless `firm_family_pay_employees_work_in_great_britain` is set. Neonatal care pay reads the same input. The documentation also says that Northern Ireland has needed no minimum service since 6 April 2026.

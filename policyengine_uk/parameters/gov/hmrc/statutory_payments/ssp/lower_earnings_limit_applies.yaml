@@ -1,0 +1,25 @@
+description: Whether statutory sick pay requires normal weekly earnings at or above the lower earnings limit. When true, an employee below the limit gets no statutory sick pay. The Employment Rights Act 2025 removed the test from 6 April 2026.
+values:
+  0000-01-01:
+    value: true
+    metadata:
+      reference:
+        - title: Social Security Contributions and Benefits Act 1992 Sch 11 para 2(c), as at 5 April 2026
+          href: https://www.legislation.gov.uk/ukpga/1992/4/schedule/11/2026-04-05
+  2026-04-06:
+    value: false
+    metadata:
+      reference:
+        - title: Employment Rights Act 2025 s.11(3)
+          href: https://www.legislation.gov.uk/ukpga/2025/36/part/1/crossheading/statutory-sick-pay
+        - title: The Employment Rights Act 2025 (Commencement No. 3 and Transitional Provisions) Regulations 2026 (SI 2026/373) reg 2(b)
+          href: https://www.legislation.gov.uk/uksi/2026/373/made
+metadata:
+  unit: bool
+  period: year
+  label: Statutory sick pay lower earnings limit test applies
+  reference:
+    - title: Social Security Contributions and Benefits Act 1992 Sch 11 para 2(c), as at 5 April 2026
+      href: https://www.legislation.gov.uk/ukpga/1992/4/schedule/11/2026-04-05
+    - title: Employment Rights Act 2025 s.11(3)
+      href: https://www.legislation.gov.uk/ukpga/2025/36/part/1/crossheading/statutory-sick-pay
