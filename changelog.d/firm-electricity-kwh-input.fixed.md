@@ -1,0 +1,1 @@
+A firm that supplies climate change levy electricity (`firm_ccl_electricity_kwh`) and no `firm_electricity_kwh` now bears no energy bill levies on electricity: `firm_electricity_kwh` is an input that defaults to 0. Some taxed electricity does not come from a licensed supplier and bears no bill levies.

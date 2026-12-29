@@ -3,10 +3,8 @@
 ``firm_energy_levies_borne`` is a term of ``firm_borne_tax``, outside
 ``firm_tax`` and ``firm_only_tax``. The ``firm_supplier_obligation_*``
 variables are memo lines: a licensed supplier's legal obligation, which
-customers bear, so no total may add them. Every new input defaults to 0 except
-``firm_electricity_kwh``, which defaults to ``firm_ccl_electricity_kwh``. So with
-the new inputs and the climate change levy input unset nothing may move, even
-under a reform to a levy rate.
+customers bear, so no total may add them. Every new input defaults to 0, so with
+the new inputs unset nothing may move, even under a reform to a levy rate.
 """
 
 import inspect
@@ -205,15 +203,16 @@ def test_the_consumer_guard_needs_a_positive_consumer_share():
     assert incidence.sum() == pytest.approx(2_360, abs=0.1)
 
 
-def test_electricity_defaults_to_the_climate_change_levy_input():
-    """Only firm_ccl_electricity_kwh supplied: the levies are charged on it."""
+def test_the_climate_change_levy_input_alone_charges_no_bill_levies():
+    """Only firm_ccl_electricity_kwh supplied: it may be a supply that bears no
+    bill levies, such as one by private wire."""
     ccl_only = Microsimulation(
         dataset=dataset({"firm_ccl_electricity_kwh": [100_000.0, 0.0]})
     )
-    assert values(ccl_only, "firm_electricity_kwh").tolist() == [100_000, 0]
-    assert values(ccl_only, "firm_energy_levies_borne") == pytest.approx(
-        [LEVIES - 38.179, 0], abs=0.01
-    )
+    assert values(ccl_only, "firm_electricity_kwh").tolist() == [0, 0]
+    assert values(ccl_only, "firm_energy_levies_borne").tolist() == [0, 0]
+    # The climate change levy, 100,000 x 0.801p.
+    assert values(ccl_only, "firm_borne_tax") == pytest.approx([801, 0], abs=0.01)
 
 
 def test_household_results_do_not_move():

@@ -10,21 +10,20 @@ class firm_electricity_kwh(Variable):
         "Kilowatt hours of grid electricity a licensed supplier sold the firm "
         "in the year. The energy bill levies (firm_energy_levies_borne) are "
         "charged on it: the supplier is liable and the firm bears them "
-        "through its bill. Unless supplied, it equals "
-        "firm_ccl_electricity_kwh, the electricity in taxable supplies for "
-        "climate change levy. That input leaves out electricity exempt from "
-        "the levy, such as electricity used in metal and mineral processes or "
-        "in electrolysis, which still bears the energy bill levies, so a "
-        "heavy user should supply this variable itself. It may also include "
-        "taxable supplies that do not come from a licensed supplier and bear "
-        "no bill levies. Leave out electricity "
+        "through its bill. Defaults to 0, which charges no levy on "
+        "electricity. A firm on a licensed supply enters its kilowatt hours "
+        "here as well as in the climate change levy input "
+        "(firm_ccl_electricity_kwh). The two can differ. Electricity exempt "
+        "from the climate change levy, such as that used in metal and mineral "
+        "processes or in electrolysis, still bears the bill levies. A taxable "
+        "supply that does not come from a licensed supplier bears the climate "
+        "change levy and no bill levies. Leave out electricity "
         "the firm generates itself or takes by private wire. All of it is "
         "taken to be used in firm_region; a firm with sites in Great Britain "
         "and in Northern Ireland should be split. Negative values count as 0."
     )
     definition_period = YEAR
+    default_value = 0
+    hidden_input = True
     unit = "kWh"
     reference = "https://www.legislation.gov.uk/uksi/2015/1947/article/7"
-
-    def formula(firm, period, parameters):
-        return firm("firm_ccl_electricity_kwh", period)
