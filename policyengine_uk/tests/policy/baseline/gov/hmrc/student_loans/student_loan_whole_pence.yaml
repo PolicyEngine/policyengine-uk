@@ -1,0 +1,18 @@
+- name: Salary and statutory pay reach a whole postgraduate deduction
+  period: 2025
+  absolute_error_margin: 0.01
+  input:
+    people:
+      borrower:
+        age: 36
+        student_loan_plan: POSTGRADUATE
+        employment_income: 64_999.99
+        statutory_sick_pay: 1_000
+        statutory_maternity_pay: 3_000.01
+    households:
+      home:
+        members: [borrower]
+        region: LONDON
+  output:
+    # SI 2009/470 reg 44. 12 x 6% x (£69,000 / 12 - £1,750).
+    student_loan_repayment: 2_880

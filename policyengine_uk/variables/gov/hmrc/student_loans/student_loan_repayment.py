@@ -95,9 +95,7 @@ class student_loan_repayment(Variable):
                 has_deemed_employer | on_course,
             ],
             [0, on_p60, 0],
-            default=payroll_repayment(
-                rate, person("ni_class_1_income", period), threshold
-            ),
+            default=payroll_repayment(rate, person, period, threshold),
         )
         # A return adds what its figure is above the payroll deductions (reg.
         # 31(1)(b)). Deductions that are more than its figure stand: they are paid
