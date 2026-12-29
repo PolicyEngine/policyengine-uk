@@ -684,7 +684,10 @@ class Simulation(CoreSimulation):
             if self._construction_reform_state is not None:
                 self._construction_reform_state.refresh_framework(self)
             if after_data_load.simulation_modifier is not None:
-                with self._preserve_stored_inputs(), self._track_reform_switches():
+                with (
+                    self._preserve_stored_inputs(),
+                    self._track_reform_switches(install_each=True),
+                ):
                     after_data_load.simulation_modifier(self)
                 self._refresh_calculated_values()
         self._refresh_capital_gains_projection()
@@ -753,19 +756,25 @@ class Simulation(CoreSimulation):
                 self.input_variables = list(input_variables) + added
 
     @contextmanager
-    def _track_reform_switches(self):
-        """Share one set of original definitions across a scenario or tuple."""
+    def _track_reform_switches(self, install_each=False):
+        """Share one set of original definitions across a scenario or tuple.
+
+        The switches are installed when the call ends. ``install_each`` also
+        installs them after each reform within it, as the constructor does, so
+        that the next one builds on the switched formula.
+        """
         if not self._tracks_reform_switches:
             # The constructor selects the reforms from the parameters itself.
             yield
             return
         if self._variables_before_modifier is not None:
-            # Core calls apply_reform again for each entry of a tuple. The next
-            # entry builds on what this one has switched on.
+            # Core calls apply_reform again for each entry of a tuple.
             yield
-            self._install_switched_on_reforms()
+            if self._installs_each_reform:
+                self._install_switched_on_reforms()
             return
         self._variables_before_modifier = self.tax_benefit_system.variables.copy()
+        self._installs_each_reform = install_each
         try:
             self._definitions_before_modifier = {
                 name: definition_state(variable)
@@ -812,12 +821,14 @@ class Simulation(CoreSimulation):
         updated without a formula of its own takes the reform's
         (``on_new_definition``). So the result is as if the reform had been
         switched on first, as a dictionary switches it on. Reforms that set
-        inputs run once, in the constructor. It runs at the end of the call,
-        after each reform within it, and before anything a modifier calculates
-        or branches, so that it reads reformed amounts.
+        inputs run once, in the constructor. It runs at the end of the call, in
+        the constructor also after each reform the modifier applies, and before
+        anything a modifier calculates or branches, so that it reads reformed
+        amounts.
 
-        A marriage reform supplied as a class in an earlier call reads the
-        same settings itself, so its switch installs nothing beside it.
+        Where a marriage reform came as a class in an earlier call, its switch
+        installs nothing beside it: the class stays as it was supplied, and
+        reads only the rate from the parameters.
         """
         before = getattr(self, "_variables_before_modifier", None)
         if before is None:
