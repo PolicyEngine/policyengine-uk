@@ -20,11 +20,16 @@ class ni_class_1_employer(Variable):
         "Employers can also elect a zero rate for qualifying veterans or "
         "Freeport and Investment Zone employees, instead of the zero rate by age. "
         "A claim covers the year's pay: the model then applies one limit to all of "
-        "it, the highest open to the employer at the year's age."
+        "it, the highest open to the employer at the year's age. In 2015–16 the net amount "
+        "includes any refundable contracted-out credit and can be negative."
     )
     definition_period = YEAR
     unit = GBP
     reference = [
+        dict(
+            title="Pension Schemes Act 1993 s.41(1B)–(1D)",
+            href="https://www.legislation.gov.uk/ukpga/1993/48/section/41/2015-04-06",
+        ),
         dict(
             title="Social Security Contributions and Benefits Act 1992 s.9",
             href="https://www.legislation.gov.uk/ukpga/1992/4/section/9",
@@ -54,8 +59,21 @@ class ni_class_1_employer(Variable):
         # Earnings above the secondary threshold, or the UST/AUST on paydays
         # when the earner is under 21 or a relevant apprentice, bear the
         # secondary percentage (s.9A, s.9B).
-        return secondary_class_1(
+        ordinary = secondary_class_1(
             taxed_earnings,
             secondary_class_1_bands(person, period, class_1),
             class_1.employer_scale.components[1].rate,
         )
+        rebate = class_1.contracted_out
+        if not rebate.upper_accrual_point:
+            return ordinary
+
+        # Section 41(1C)–(1D): the employer can set off or reclaim both
+        # its own rebate and any part of R1 the employee could not use.
+        credit = 0
+        for month in period.get_subperiods(MONTH):
+            band = person("ni_class_1_contracted_out_earnings", month)
+            primary = person("ni_class_1_employee_primary", month)
+            unused = max_(band * rebate.employee_rate - primary, 0)
+            credit += band * rebate.employer_rate + unused
+        return ordinary - credit

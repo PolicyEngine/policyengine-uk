@@ -8,6 +8,9 @@ from policyengine_uk.utils.part_2_capital import equitable_life_capital_total
 from policyengine_uk.variables.gov.dwp._person_capital_pool import (
     counted_person_sources,
 )
+from policyengine_uk.variables.gov.dwp.pension_credit.pension_credit_income import (
+    capital_after_class_3_exclusion,
+)
 from policyengine_uk.variables.gov.local_authorities.council_tax_reduction.config import (
     is_scotland_scheme,
     is_wales_scheme,
@@ -54,7 +57,9 @@ class council_tax_reduction_assessable_capital(Variable):
         "is the applicant or partner. "
         "For pensioner claims in England, Wales or Scotland made by this "
         "benefit unit's claimant or partner, a recorded zero financial total "
-        "(benunit_reported_capital) replaces only the savings and ISA proxy. Positive, "
+        "(benunit_reported_capital) replaces only the savings and ISA proxy. When "
+        "excluding Class 3 ends Pension Credit, a positive financial report also "
+        "replaces that proxy. Other positive, "
         "unrecorded or nonfinite reports retain that proxy, as does a household "
         "head who applies alone. Land and property retain the valuation above. "
         "The schemes also "
@@ -116,11 +121,15 @@ class council_tax_reduction_assessable_capital(Variable):
         # The applicant and partner form the capital unit (SI 2012/2885
         # Sch 1 para 11; WSI 2013/3029 Sch 1 paras 5 and 25; SSI 2012/319
         # regs 21 and 41). A recorded zero needs no asset-specific valuation.
-        known_zero_financial_capital = (
+        pensioner_family = (
             ((country == Country.ENGLAND) | wales | scotland)
             & ~working_age
             & applicant_family
-            & (benunit("benunit_reported_capital", period) == 0)
+        )
+        report = exact_amount(benunit("benunit_reported_capital", period))
+        known_zero = pensioner_family & (report == 0)
+        use_report = known_zero | capital_after_class_3_exclusion(
+            benunit, period, pensioner_family & (report > 0)
         )
         # SI 2012/2886 Sch para 37(6), WSI 2013/3029 Sch 6 para 9(6) and SSI
         # 2012/303 reg 26: with an award of Universal Credit, the authority
@@ -155,8 +164,12 @@ class council_tax_reduction_assessable_capital(Variable):
         )
         for source, amount in amounts.items():
             value = max_(0, household.transform_and_bubble_up(amount))
-            if source in ("savings", "cash_isa"):
-                value = where(known_zero_financial_capital, 0, value)
+            # The report is the family's whole financial capital, so it stands
+            # for the ISAs too.
+            if source == "savings":
+                value = where(use_report, report, value)
+            elif source == "cash_isa":
+                value = where(use_report, 0, value)
             if source in p.sale_expenses.sources:
                 value = value * (1 - p.sale_expenses.rate)
             if source in SECURED_DEBT:
@@ -173,9 +186,7 @@ class council_tax_reduction_assessable_capital(Variable):
         # para 11).
         for source in counted_person_sources(p, parameters(period)):
             held = exact_amount(benunit.members(source, period))
-            household_capital += where(
-                known_zero_financial_capital, 0, benunit.sum(held * members)
-            )
+            household_capital += where(use_report, 0, benunit.sum(held * members))
         # Scottish councils count retained Equitable Life payments as ordinary
         # capital under reg 41 on the pensioner general route.
         household_capital += where(

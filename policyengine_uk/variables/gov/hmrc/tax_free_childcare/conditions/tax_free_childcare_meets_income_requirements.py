@@ -47,10 +47,13 @@ class tax_free_childcare_meets_income_requirements(Variable):
 
         # Get adjusted net income and check against max threshold
         ani = person("adjusted_net_income", period)
+        within_income_limit = (ani <= p.income.income_limit) | person(
+            "tax_free_childcare_critical_worker_income_exception", period
+        )
 
         return (
             meets_minimum_income
             | in_start_up_period
             | regarded_as_in_paid_work
             | qualifying_temporary_absence
-        ) & (ani <= p.income.income_limit)
+        ) & within_income_limit

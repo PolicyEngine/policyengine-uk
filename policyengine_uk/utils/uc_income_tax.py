@@ -5,7 +5,7 @@ take the same slice of the same tax computation.
 """
 
 import numpy as np
-from policyengine_core.model_api import add, max_
+from policyengine_core.model_api import add, max_, min_
 
 from policyengine_uk.utils.income_tax import (
     add_with_statutory_marriage_allowance,
@@ -164,3 +164,31 @@ def uc_income_tax_on_earnings_slice(person, period, parameters, include_trade=Tr
     # (possible where Scottish rates on property income are below the
     # reduction's rate) comes off the tax on earnings.
     return max_(0, tax - earnings_tax_reductions(person, period, parameters))
+
+
+def tax_from_withdrawn_allowance(person, period, parameters, income, first):
+    """Tax that ITA 2007 s. 423 brings back on ``income``.
+
+    A donor whose tax doesn't cover their gifts loses allowances until it does.
+    The income ``first`` uses the Personal Allowance first, and the rest covers
+    ``income``. Without it the top of ``income`` is taxed at the rates of the
+    donor's nation. What s. 424 adds falls on no income, so it isn't counted.
+    """
+    rates = parameters(period).gov.hmrc.income_tax.rates
+    gross_gift = person("gift_aid_grossed_up", period)
+    income = max_(0, income)
+    allowance = max_(0, person("personal_allowance", period) - max_(0, first))
+    covered, uncovered = (
+        calc_main_income_tax(person, period, rates, taxed, gross_gift)
+        for taxed in (income - min_(allowance, income), income)
+    )
+    return min_(person("gift_aid_charge", period), max_(0, uncovered - covered))
+
+
+def tax_on_trade_from_withdrawn_allowance(person, period, parameters):
+    """UC reg. 57(2) step 3 includes s. 423 tax on profits only."""
+    if not (person("gift_aid_charge", period) > 0).any():
+        return person.empty_array()
+    profit = person("taxable_self_employment_income", period)
+    wages = person("taxable_employment_income", period)
+    return tax_from_withdrawn_allowance(person, period, parameters, profit, wages)

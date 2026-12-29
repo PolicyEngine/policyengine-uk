@@ -256,7 +256,6 @@
     employment_income: [62_000, 62_000]
     gift_aid: [0, 800]
     child_benefit: [1_000, 1_000]
-    is_higher_earner: [true, true]
   output:
     # ITA 2007 s.58 Step 2 applies beyond the personal allowance taper.
     adjusted_net_income: [62_000, 61_000]
