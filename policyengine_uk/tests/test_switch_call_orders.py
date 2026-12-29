@@ -185,6 +185,80 @@ def test_a_late_switch_beside_a_class_that_extends_a_sum(switch_first, calls):
     assert simulation.calculate("income_tax", 2026).sum() == pytest.approx(10_152)
 
 
+FULL = {EXPANDED: {"2026": True}, RATE: {"2026": 1.0}}
+
+
+class NothingMoreToSubtract(Reform):
+    """States ``subtracts`` alone. The couple has no such deduction."""
+
+    def apply(self):
+        class allowances(Variable):
+            subtracts = ["other_deductions"]
+
+        self.update_variable(allowances)
+
+
+# The full transfer stays in the other list: 20% x (£30,000 - £25,140).
+@pytest.mark.parametrize(
+    "how", ["construction", "later", "clone", "scenario", "switch first", "class first"]
+)
+def test_a_class_that_states_one_list_leaves_the_other(how):
+    built = {
+        "construction": (FULL, NothingMoreToSubtract),
+        "switch first": None,
+        "class first": None,
+    }.get(how, FULL)
+    simulation = Simulation(situation=family(30_000, 0, None), reform=built)
+    if how == "clone":
+        simulation = simulation.clone()
+    if how in ("later", "clone"):
+        simulation.apply_reform(NothingMoreToSubtract)
+    if how == "scenario":
+        Scenario.from_reform(NothingMoreToSubtract).apply(simulation)
+    if how == "switch first":
+        simulation.apply_reform((FULL, NothingMoreToSubtract))
+    if how == "class first":
+        simulation.apply_reform((NothingMoreToSubtract, FULL))
+    assert simulation.calculate("income_tax", 2026).sum() == pytest.approx(972)
+
+
+@pytest.mark.parametrize("how", ["clone", "branch"])
+def test_an_edit_on_a_copy_leaves_the_parent_alone(how):
+    class LongerList(Reform):
+        def apply(self):
+            self.variables["allowances"].adds.append(ALLOWANCE)
+
+    simulation = Simulation(
+        situation=family(70_000, 0, None), reform={EXPANDED: {"2026": True}}
+    )
+    copied = (
+        simulation.clone()
+        if how == "clone"
+        else simulation.get_branch("trial", clone_system=True)
+    )
+    copied.apply_reform(LongerList)
+    simulation.apply_reform({"gov.hmrc.income_tax.rates.uk[0].rate": 0.2})
+    assert copied.calculate("income_tax", 2026).sum() == pytest.approx(10_152)
+    # £37,700 x 20% + £19,730 x 40% - £252.
+    assert simulation.calculate("income_tax", 2026).sum() == pytest.approx(15_180)
+
+
+@pytest.mark.parametrize("late", [False, True])
+def test_a_cleared_formula_leaves_only_an_input(late):
+    class InputOnly(Reform):
+        def apply(self):
+            self.variables["allowances"].formulas.clear()
+
+    simulation = Simulation(
+        situation=family(30_000, 0, None), reform=None if late else FULL
+    )
+    if late:
+        simulation.apply_reform(FULL)
+    simulation.apply_reform(InputOnly)
+    assert simulation.calculate("allowances", 2026).sum() == 0
+    assert simulation.calculate("income_tax", 2026).sum() == pytest.approx(6_000)
+
+
 # £2,228 as above, and 2 x (£15,000 - £12,570) x 20%.
 @pytest.mark.parametrize(
     "setting, expected",

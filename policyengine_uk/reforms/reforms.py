@@ -18,6 +18,7 @@ from policyengine_core.model_api import *
 from policyengine_core import periods
 
 from policyengine_uk.utils.dated_reforms import apply_legacy_overrides
+from policyengine_uk.utils.shown_sums import SUMS, ShownSum, is_stated, shown_sum
 
 
 # The reforms that choose their formula in each year, by the parameter that
@@ -41,8 +42,6 @@ SWITCHES = (
     *PERIOD_AWARE_REFORMS,
     "gov.contrib.cps.marriage_tax_reforms.expanded_ma.ma_rate",
 )
-# What a variable adds up where it has no formula.
-SUMS = ("adds", "subtracts")
 # A variable that only the reform adds. Where it stands already, somebody has
 # supplied the reform as a class (``expanded_ma_reform``).
 HELPER_VARIABLES = {
@@ -232,10 +231,8 @@ def apply_period_aware_reform(system, reform, names, active):
         if original.defined_for != replacement.defined_for:
             routed.defined_for = None
         routed.formulas.clear()
-        # Core runs the formula and not the sum. The sum stays, in a copy, so
-        # that a caller's reform can read and extend it (use_restated_sums).
-        routed.adds = copy.copy(original.adds)
-        routed.subtracts = copy.copy(original.subtracts)
+        for key in SUMS:
+            setattr(routed, key, shown_sum(getattr(original, key)))
         routed.formulas[min(starts)] = period_aware_formula(
             original, replacement, active
         )
@@ -324,8 +321,9 @@ def use_restated_sums(variables):
     A reform class that states ``adds`` or ``subtracts`` for a variable with a
     ``period_aware_formula`` inherits that formula, and Core runs a formula in
     place of a sum. So the sum is passed on to the original and the
-    replacement: each uses it, unless it has a formula of its own. The sum
-    that the original already has was not stated again.
+    replacement: each uses it, unless it has a formula of its own. A sum that
+    is only shown (``ShownSum``) was not stated, and each keeps its own. It
+    goes when the caller clears the formulas, which leaves only an input.
     """
 
     def with_sum(definition, stated):
@@ -338,8 +336,12 @@ def use_restated_sums(variables):
         stated = {
             key: getattr(variable, key)
             for key in SUMS
-            if getattr(variable, key) is not None
+            if is_stated(getattr(variable, key))
         }
+        if not variable.formulas:
+            for key in SUMS:
+                if isinstance(getattr(variable, key), ShownSum) and key not in stated:
+                    setattr(variable, key, None)
         if not stated:
             continue
         routed = {
@@ -349,10 +351,9 @@ def use_restated_sums(variables):
         }
         if not routed:
             continue
-        kept = next(iter(routed.values()))[0]
-        if all(getattr(variable, key) == getattr(kept, key) for key in SUMS):
-            continue
         for start, (original, replacement, active) in routed.items():
             variable.formulas[start] = period_aware_formula(
                 with_sum(original, stated), with_sum(replacement, stated), active
             )
+        for key, value in stated.items():
+            setattr(variable, key, shown_sum(value))
