@@ -17,11 +17,23 @@ def main_phase_weeks(benunit, period):
     person = benunit.members
     support, work, assessment = assessed_award_weeks(person, period)
     assessed = support + work + assessment > 0
-    reported = person("esa_includes_support_component", period) & person(
-        "has_own_esa_award", period
-    )
+    own = person("has_own_esa_award", period)
+    reported = person("esa_includes_support_component", period) & own
     member = person("is_claimant_or_partner", period)
-    return member * where(assessed, support, reported * WEEKS_IN_YEAR), member * work
+    # Sch 3 paras 1A and 21–25. Only the claimant's report is confirmed
+    # by the main-phase input. Keep actual group weeks for assessed awards.
+    named = member & person("is_housing_benefit_claimant", period)
+    claimant = named | ~benunit.project(benunit.any(named))
+    confirmed = (
+        claimant
+        & own
+        & ~reported
+        & person.benunit("housing_benefit_has_main_phase_esa", period)
+    )
+    return (
+        member * where(assessed, support, reported * WEEKS_IN_YEAR),
+        member * where(assessed, work, confirmed * WEEKS_IN_YEAR),
+    )
 
 
 def excluded_premium(benunit, period):
