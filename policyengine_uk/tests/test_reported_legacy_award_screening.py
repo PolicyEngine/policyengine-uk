@@ -292,6 +292,8 @@ def test_only_the_couples_own_esa_award_lifts_the_housing_benefit_cap():
         atol=0.01,
     )
 
+    couple_award = simulation.calculate("claimant_or_partner_esa_income", YEAR)
+    np.testing.assert_allclose(couple_award, [192, 0], rtol=0, atol=0.01)
     specified = "is_housing_benefit_benefit_cap_exempt_specified_benefit"
     np.testing.assert_array_equal(simulation.calculate(specified, YEAR), [True, False])
     caps = simulation.calculate("housing_benefit_benefit_cap", YEAR)
