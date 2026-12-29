@@ -3,6 +3,7 @@ import sys
 from policyengine_uk.model_api import *
 from policyengine_uk.utils.reform_roles import entered, reform_roles
 from policyengine_uk.utils.income_tax import (
+    ALLOWANCES,
     CPS_RESTORED_STATUTORY_DEBIT,
     add_with_statutory_marriage_allowance,
     cps_debit_for_comparison,
@@ -11,9 +12,11 @@ from policyengine_uk.utils.income_tax import (
     employee_pension_relief,
     has_supplied_income_base,
     non_pension_reliefs_at_step_3,
+    personal_allowance_amount,
     personal_allowance_before_election,
     reliefs_before_personal_allowance,
     step_3_income,
+    supplied_tax_input,
     validated_cps_baseline_marriage_allowance_debit,
 )
 from policyengine_uk.utils.supplied_inputs import (
@@ -185,8 +188,17 @@ def create_expanded_ma_reform(
             # needs at Step 3, without invoking the statutory election.
             own_allowance = supplied_input(person, "personal_allowance", period)
             if own_allowance is None:
+                # A supplied total of allowances takes precedence over the
+                # pensioner setting, so the transfer out of it does too.
+                supplied = supplied_tax_input(person, ALLOWANCES, period)
+                gov = parameters(period).gov
                 own_allowance = personal_allowance_before_election(
-                    person, period, parameters
+                    person,
+                    period,
+                    parameters,
+                    amount=None
+                    if supplied is None
+                    else gov.hmrc.income_tax.allowances.personal_allowance.amount,
                 )
             income = step_3_income(person, period, parameters)
             unused = where(eligible, max_(0, own_allowance - income), 0)
@@ -275,7 +287,7 @@ def create_expanded_ma_reform(
                 p.gov.contrib.cps.marriage_tax_reforms.expanded_ma.ma_rate,
                 allowances.marriage_allowance.max,
             )
-            amount = allowances.personal_allowance.amount * share
+            amount = personal_allowance_amount(person, period, p.gov) * share
             increment = allowances.marriage_allowance.rounding_increment
             rounded = rounded_up(amount, increment)
             # 2015-16 is a fixed amount (ITA 2007 s. 55B(4)(a)) unless the
@@ -338,13 +350,14 @@ def create_expanded_ma_reform(
 
     class reform(Reform):
         def apply(self):
-            self.add_variable(meets_expanded_ma_conditions)
-            self.add_variable(cps_uses_full_personal_allowance_transfer)
-            self.add_variable(cps_full_marriage_allowance)
-            self.add_variable(cps_personal_allowance_transfer)
+            # An explicit class can follow its dated reform in the same scenario.
+            self.replace_variable(meets_expanded_ma_conditions)
+            self.replace_variable(cps_uses_full_personal_allowance_transfer)
+            self.replace_variable(cps_full_marriage_allowance)
+            self.replace_variable(cps_personal_allowance_transfer)
             self.update_variable(allowances)
-            self.add_variable(cps_restored_statutory_debit)
-            self.add_variable(cps_effective_allowances)
+            self.replace_variable(cps_restored_statutory_debit)
+            self.replace_variable(cps_effective_allowances)
             self.update_variable(marriage_allowance_tax_reduction)
             self.update_variable(meets_marriage_allowance_income_conditions)
             self.update_variable(marriage_allowance_transferable_amount)
@@ -557,11 +570,12 @@ def create_marriage_neutral_income_tax_reform(
 
     class reform(Reform):
         def apply(self):
-            self.add_variable(meets_ma_neutral_tax_conditions)
-            self.add_variable(cps_elects_to_split_income)
-            self.add_variable(unadjusted_net_income)
-            self.add_variable(cps_split_allowance_adjustment)
-            self.add_variable(cps_pooled_pension_contributions_relief)
+            # An explicit class can follow its dated reform in the same scenario.
+            self.replace_variable(meets_ma_neutral_tax_conditions)
+            self.replace_variable(cps_elects_to_split_income)
+            self.replace_variable(unadjusted_net_income)
+            self.replace_variable(cps_split_allowance_adjustment)
+            self.replace_variable(cps_pooled_pension_contributions_relief)
             self.update_variable(net_income)
             self.update_variable(adjusted_net_income)
             for source in (
@@ -573,7 +587,7 @@ def create_marriage_neutral_income_tax_reform(
                 "trade_loss_relief_against_general_income",
                 "net_income_before_trade_loss_relief",
             ):
-                self.add_variable(pooled_tax_base(source))
+                self.replace_variable(pooled_tax_base(source))
 
     return reform
 

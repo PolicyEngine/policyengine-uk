@@ -8,8 +8,8 @@ class expected_ltt(Variable):
         "purchases and leases in Wales. land_transaction_tax is already an "
         "annual amount: it charges the prices of properties bought in the "
         "year (on the FRS-based datasets, only households in the seeded "
-        "annual purchaser draw have a main-residence purchase) and the tax "
-        "on each year's addition to cumulative rent. So this is "
+        "annual purchaser draw have a main-residence purchase) and the rent "
+        "of a lease granted in the year. So this is "
         "land_transaction_tax with no further scaling."
     )
     entity = Household

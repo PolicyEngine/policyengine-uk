@@ -26,17 +26,7 @@ import pytest
 from policyengine_uk import Simulation
 
 KNOWN_FAILURES = {
-    "adjusted net income, Tax-Free Childcare": {"exact", "above"},
-    "adjusted net income, 30 hours": {"exact", "above"},
-    "minimum income, Tax-Free Childcare": {"exact"},
-    "minimum income, Tax-Free Childcare, 2019": {"exact", "exact, undivided"},
-    "minimum income, 30 hours": {"exact"},
-    "benefit cap earnings exemption": {"exact"},
-    "pension annual allowance threshold income": {"exact", "above"},
-    "savings allowance, basic rate limit": {"exact"},
-    "savings allowance, higher rate limit": {"exact", "above"},
-    "Winter Fuel Payment charge": {"exact"},
-    "Child Benefit charge, first step": {"exact"},
+    "pension annual allowance threshold income": {"above"},
 }
 
 INCOMES = ("employment_income", "private_pension_income", "savings_interest_income")

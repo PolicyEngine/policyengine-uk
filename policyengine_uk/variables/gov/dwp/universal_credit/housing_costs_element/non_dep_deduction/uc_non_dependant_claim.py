@@ -1,9 +1,15 @@
 from policyengine_uk.model_api import *
+from policyengine_uk.variables.gov.dwp.housing_benefit.non_dep_deduction._non_dependants import (
+    lives_elsewhere,
+)
 from policyengine_uk.variables.gov.dwp.universal_credit.housing_costs_element.non_dep_deduction._uc_claims import (
     child_responsibility,
     household_units,
     housing_claims,
     young_adult_exclusion_share,
+)
+from policyengine_uk.variables.gov.dwp.is_benefit_unit_non_dependant_for_universal_credit import (
+    non_dependant_within_benefit_unit,
 )
 from policyengine_uk.variables.household.income._householder_rent import (
     close_relative_of_householder,
@@ -32,6 +38,9 @@ class uc_non_dependant_claim(Variable):
         "own parent. So they count only in the claim of the family they are "
         "recorded in or, if they have a family of their own, the claim named "
         "in uc_non_dependant_first_treated_by. "
+        "A hospital patient of more than 52 weeks "
+        "(is_hospital_patient_for_over_52_weeks) counts in none, but their "
+        "child who still lives in the home does. "
         "Children and qualifying young people follow the responsible adult "
         "where the claim can count them. A child whose "
         "householder_relationship is PARENT stays with the householder if "
@@ -67,7 +76,12 @@ class uc_non_dependant_claim(Variable):
         head_first = history == history.possible_values.HOUSEHOLD_HEAD_FAMILY
         other_first = history == history.possible_values.OTHER_JOINT_OCCUPIERS
         foster = person("is_lha_foster_child", period)
-        local = person("is_benefit_unit_non_dependant_for_universal_credit", period)
+        # Para 11(6). Nobody counts someone who has left the home for good. Their
+        # child who still lives there needs a claim, so find the parent's first.
+        gone = lives_elsewhere(person, period)
+        local = person("is_benefit_unit_non_dependant_for_universal_credit", period) | (
+            gone & non_dependant_within_benefit_unit(person, period)
+        )
         # Para 9(2)(d) excludes every commercial payer, relatives included.
         outside = person(
             "is_non_dependant_of_household_head", period
@@ -159,4 +173,4 @@ class uc_non_dependant_claim(Variable):
             claim = where(
                 child & ~claimant & children & np.isfinite(first), first, claim
             )
-        return claim
+        return where(gone, 0, claim)

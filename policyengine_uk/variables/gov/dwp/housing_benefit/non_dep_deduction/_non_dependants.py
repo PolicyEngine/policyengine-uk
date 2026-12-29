@@ -38,6 +38,27 @@ def non_dependant_weekly_gross_income(person, period, parameters, own_gross_inco
     # claimant and partner unless is_uc_claimant names someone else.
     universal_credit = benunit.project(universal_credit_award(benunit, period))
     uc_claimant = person("is_uc_assessed_claimant", period)
+    # HB reg 74 and Welsh CTR Sch 6 para 5 use gross receipts. Where
+    # student support reduces UC, include the grant once, before the UC
+    # disregard. education_grants can describe the same payment. Only
+    # count loan money actually received, never an undrawn maximum.
+    grant = max_(0, person("student_grant_counted_for_benefits", period))
+    loan = max_(
+        0,
+        min_(
+            person("student_loans", period),
+            person("student_loan_counted_for_benefits", period),
+        ),
+    )
+    if ((grant + loan) > 0).any():
+        replaces_uc = person.benunit("claims_universal_credit", period) & (
+            person.benunit("uc_student_income_reduction", period) > 0
+        )
+        own_income = own_income + where(
+            replaces_uc & uc_claimant & (person("uc_student_income", period) > 0),
+            grant + loan,
+            0,
+        )
     couple_claims_universal_credit = person.benunit.any(
         uc_claimant & claimant_or_partner
     )
@@ -108,6 +129,24 @@ def non_dependant_weekly_deduction(person, period, parameters):
     banded = p.amount.calc(weekly_income)
     not_in_remunerative_work = p.amount.calc(np.zeros_like(weekly_income))
     return where(in_remunerative_work, banded, not_in_remunerative_work)
+
+
+def lives_elsewhere(person, period):
+    """Whether someone listed in the household no longer lives there. A
+    patient for more than 52 weeks (is_hospital_patient_for_over_52_weeks) is
+    "not residing with" the claimant (HB Regs 2006 reg 74(7)(f); CTR Sch 1
+    para 8(7)(d)) and does not normally live in the accommodation (UC Regs
+    2013 Sch 4 paras 9(2) and 11(6)). No deduction is due for them, and they
+    need no bedroom.
+
+    These rules are for a non-dependant. Each scheme has its own test of who
+    that is, and so does each claim in the household, so this function does
+    not decide it: a formula applies it to the people whom it has found to be
+    non-dependants of the claim, or keeps the claim's own family apart. The
+    rules on the claimant's, partner's or their child's own absence (HB Regs
+    2006 reg 7(16)-(17); UC Regs 2013 reg 4(7) and Sch 4 para 11(2)-(3)) are
+    not modelled."""
+    return person("is_hospital_patient_for_over_52_weeks", period)
 
 
 def deduction_per_family(benunit, period, deductions, both_members_of_couple):

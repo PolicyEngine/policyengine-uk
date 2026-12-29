@@ -1,9 +1,8 @@
 from policyengine_uk.model_api import *
-from policyengine_uk.utils.rank_members import rank_members
 from policyengine_uk.utils.reform_roles import entered, reform_roles
-from policyengine_uk.utils.child_benefit import (
-    child_benefit_charge_percentage,
-    round_down_to_pounds,
+from policyengine_uk.utils.child_benefit import charge_payer
+from policyengine_uk.variables.gov.hmrc.income_tax.charges.child_benefit_hitc import (
+    CB_HITC,
 )
 
 
@@ -43,47 +42,36 @@ def charge_members(person, period, parameters):
     return members
 
 
-class CB_HITC(Variable):
+class child_benefit_charge_income(Variable):
     value_type = float
     entity = Person
-    label = "Child Benefit High-Income Tax Charge"
+    label = "Income the High Income Child Benefit Charge is based on"
     definition_period = YEAR
     reference = "https://www.legislation.gov.uk/ukpga/2003/1/part/10/chapter/8"
     unit = GBP
-    documentation = (
-        "The proposed joint charge uses the claimant and partner, or all "
-        "members who are not dependent children if the family supplied no "
-        "roles. A child or young person the family can claim Child Benefit "
-        "for counts only if entered as the claimant or partner. The highest "
-        "earner among those counted pays the charge."
-    )
 
     def formula(person, period, parameters):
-        CB_received = person.benunit("child_benefit", period)
-        hitc = parameters(period).gov.hmrc.income_tax.charges.CB_HITC
-        personal_income = person("adjusted_net_income", period)
         adults = charge_members(person, period, parameters)
-        income = person.benunit.sum(where(adults, personal_income, 0))
-        # Keep the ordinary tie-breaks, but rank only the liable adults.
-        rank = rank_members(
-            person,
-            period,
-            adults,
-            -np.rint(personal_income.astype(np.float64) * 100),
-            person("child_benefit_reported", period) <= 0,
-            -person("age", period),
+        return person.benunit.sum(
+            where(adults, person("adjusted_net_income", period), 0)
         )
-        # The same s. 681C(3) rounding as the baseline charge, on the
-        # household's combined income.
-        percentage = child_benefit_charge_percentage(
-            income, hitc.phase_out_start, hitc.phase_out_end
-        )
-        charge = round_down_to_pounds(percentage * round_down_to_pounds(CB_received))
-        return where(rank == 0, charge, 0)
+
+
+class is_liable_for_child_benefit_charge(Variable):
+    value_type = bool
+    entity = Person
+    label = "Person liable for the joint Child Benefit charge"
+    definition_period = YEAR
+
+    def formula(person, period, parameters):
+        return charge_payer(person, period, charge_members(person, period, parameters))
 
 
 class make_cb_hitc_household_based(Variable):
     def apply(self):
+        self.update_variable(child_benefit_charge_income)
+        self.update_variable(is_liable_for_child_benefit_charge)
+        # Restore the charge in active years even if an earlier reform removed it.
         self.update_variable(CB_HITC)
 
 
@@ -110,7 +98,14 @@ def create_period_aware_household_hitc_reform(parameters, period):
     class reform(Reform):
         def apply(self):
             apply_period_aware_reform(
-                self, make_cb_hitc_household_based, ("CB_HITC",), active
+                self,
+                make_cb_hitc_household_based,
+                (
+                    "CB_HITC",
+                    "child_benefit_charge_income",
+                    "is_liable_for_child_benefit_charge",
+                ),
+                active,
             )
 
     return reform

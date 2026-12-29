@@ -4,15 +4,37 @@ PolicyEngine UK sets the PIP daily living and mobility **award** in
 `pip_dl_category` and `pip_m_category` (each `STANDARD | ENHANCED | NONE`)
 and multiplies by the published weekly rate. An award can come from:
 
-1. a category given as an input;
-2. total points given as an input (`pip_dl_points`, `pip_m_points`); or
-3. the descriptor that applies to the person for each of the twelve
+1. a category given as an input
+2. total points given as an input (`pip_dl_points`, `pip_m_points`)
+3. activity points entered as numbers (`pip_dl_activity_points`,
+   `pip_m_activity_points`) or
+4. the descriptor that applies to the person for each of the twelve
    activities in Schedule 1 to [SI 2013/377][si-377].
 
 Points are compared with the 8- and 12-point thresholds. The survey data has
 no descriptors, so the descriptor inputs are for the household calculator.
 [#1069](https://github.com/PolicyEngine/policyengine-uk/issues/1069) tracks
 the work.
+
+## When the award changes
+
+In Northern Ireland, points and descriptors give no PIP before
+[20 June 2016](https://www.legislation.gov.uk/nisr/2016/215/article/3).
+The model pays 41 complete weeks in 2016–17. Entered payments and
+standard or enhanced categories take precedence for that year.
+
+From age 65 or State Pension age, whichever comes later, a new assessment
+cannot increase a previous standard mobility award or add mobility to a
+daily living award alone.
+The model uses each person's earlier categories and assessments. With no
+earlier evidence it uses the current assessment. A lower score can reduce
+or end an award. Enter the actual category for a pending pre-pension claim
+or other exception. The model cannot establish when a claim was made,
+the exact date an award ended or whether conditions are related. It links
+a previous mobility award if the first assessment ending it was in the
+year before the new assessment.
+See [PIP regulations 25–27](https://www.legislation.gov.uk/uksi/2013/377/part/6)
+and [ADP regulation 25](https://www.legislation.gov.uk/ssi/2022/54/regulation/25).
 
 ## Entering descriptors
 

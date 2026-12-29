@@ -10,9 +10,11 @@ opt-out each apply to the relevant income as a whole, so the two deductions
 come from one decision.
 """
 
+import numpy as np
 from policyengine_core.model_api import max_, min_, round_, where
 
 from policyengine_uk.utils.data_source import built_from_data
+from policyengine_uk.utils.single_precision import exact_difference
 from policyengine_uk.utils.supplied_inputs import (
     stored_as_input,
     supplied_input,
@@ -223,7 +225,12 @@ def trading_allowance_reliefs(person, period, parameters):
     # the profit nil; partial relief (s. 783AI) replaces expenses and
     # capital allowances with the allowance. Both come to the allowance's
     # excess over actual deductions, capped at profit.
-    relief_with_receipts = min_(profit, allowance - expenses) - capital_allowances
+    # To the penny, so that income adds up to exactly a limit where it should.
+    exact_expenses = max_(exact_difference(receipts, profit), 0)
+    relief_with_receipts = exact_difference(
+        min_(profit, (allowance - exact_expenses).astype(np.float32)),
+        capital_allowances,
+    ).astype(np.float32)
     relief_without_receipts = where(profit <= allowance, profit - capital_allowances, 0)
     trade_relief = where(receipts_known, relief_with_receipts, relief_without_receipts)
     trade_relief = max_(trade_relief, 0)
