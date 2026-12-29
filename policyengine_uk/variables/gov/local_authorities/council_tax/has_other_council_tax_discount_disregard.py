@@ -24,7 +24,9 @@ class has_other_council_tax_discount_disregard(Variable):
         "working-age scheme. For that rule, set it too for an apprentice, "
         "student nurse, youth trainee, recent school leaver, care leaver or "
         "student's partner who is disregarded: the other inputs hold them "
-        "together with students, whom the rule leaves out."
+        "together with students, whom the rule leaves out. Oxford's "
+        "working-age scheme accepts every discount disregard without "
+        "this extra entry."
     )
     definition_period = YEAR
     default_value = False
