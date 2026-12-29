@@ -14,7 +14,8 @@ class income_support_qualifying_disability(Variable):
         return (benunit("disability_premium", period) > 0) | benunit.any(
             person("is_claimant_or_partner", period)
             & (
-                (person("sda", period) > 0)
+                # Sch. 2 para. 7(1)(a) looks past the overlapping benefits rules.
+                (person("sda_pre_overlap", period) > 0)
                 | (person("dla_m", period) > 0)
                 | (person("dla_sc", period) > 0)
                 | (person("pip_dl", period) > 0)

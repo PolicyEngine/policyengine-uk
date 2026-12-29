@@ -102,6 +102,7 @@ SUPPLIED_INPUT_VARIABLES = frozenset(
         "carer_support_payment_pre_couple_limit",
         "carer_support_payment_pre_overlap",
         "carers_allowance",
+        "carers_allowance_earnings",
         "carers_allowance_pre_couple_limit",
         "carers_allowance_pre_overlap",
         "cdp_care_category",
@@ -126,8 +127,12 @@ SUPPLIED_INPUT_VARIABLES = frozenset(
         "household_uc_pool_company_holdings",
         "household_uc_reported_financial_capital",
         "in_HE",
-        "is_entitled_to_carer_benefit",
         "in_plan_2_course_period",
+        "is_claimant_or_partner",
+        "is_couple",
+        "is_entitled_to_carer_benefit",
+        "is_hbai_dependent_child",
+        "is_married",
         "is_pension_credit_eligible",
         "lifetime_isa_countable_capital",
         "local_bus_trips",
@@ -137,8 +142,13 @@ SUPPLIED_INPUT_VARIABLES = frozenset(
         "maintenance_loan_sponsor_income",
         "miscellaneous_income_trading_allowance_deduction",
         "monthly_domestic_energy_consumption",
+        "national_insurance",
         "net_income",
         "new_state_pension",
+        "ni_class_1_employee",
+        "ni_class_1_employee_additional",
+        "ni_class_1_employee_primary",
+        "ni_class_1_income",
         "ni_class_4_losses_brought_forward",
         "ni_class_4_trading_loss",
         "ni_epg_full_rate_applies",
@@ -171,7 +181,9 @@ SUPPLIED_INPUT_VARIABLES = frozenset(
         "receives_carer_benefit",
         "receives_carer_support_payment",
         "receives_carers_allowance",
+        "relation_type",
         "savings_credit",
+        "sda",
         "self_employment_income",
         "share_like_capital",
         "share_like_capital_with_sale_expenses",
@@ -186,13 +198,17 @@ SUPPLIED_INPUT_VARIABLES = frozenset(
         "uc_carer_element",
         "uc_childcare_element",
         "uc_expected_hours",
+        "uc_income_reduction",
+        "uc_is_adopter_in_first_year",
         "uc_is_in_pregnancy_or_post_confinement_period",
         "uc_is_responsible_carer",
+        "uc_is_responsible_foster_parent_of_child_under_one",
         "uc_LCWRA_element",
         "uc_maximum_childcare_element_amount",
         "uc_young_adult_housing_costs_excluded",
         "universal_childcare_entitlement",
         "universal_credit",
+        "universal_credit_pre_benefit_cap",
         "winter_fuel_allowance",
         "winter_fuel_payment",
         # Stored inputs the dataset build assigns. Their readers ask whether a
@@ -219,8 +235,9 @@ REQUIRED_STORED_INPUTS = frozenset(
 # has an input of its own: an assessed year's PIP points and an earlier year's
 # category of PIP or Adult Disability Payment, the Class 4 balance of
 # earlier losses, the evidence of earlier study for a maintenance loan, the
-# weeks already paid of Northern Ireland's PIP supplementary payment, and the
-# mobility categories that vehicle excise duty reads for standard mobility. A
+# weeks already paid of Northern Ireland's PIP supplementary payment, the
+# mobility categories that vehicle excise duty reads for standard mobility, and
+# the adoptions and foster placements that name a couple's responsible carer. A
 # single-year export warns about earlier inputs supplied after construction
 # and about earlier supplementary weeks supplied at construction too.
 # test_dataset_export_later_inputs.py lists the files that
@@ -252,6 +269,8 @@ READS_EARLIER_INPUTS = frozenset(
         "pip_m_planning_and_following_journeys",
         "pip_m_points",
         "trading_loss",
+        "uc_is_adopter_in_first_year",
+        "uc_is_responsible_foster_parent_of_child_under_one",
     }
 )
 
@@ -581,6 +600,12 @@ def is_supplied_input(population, variable_name: str, period: Period, value) -> 
     return supplied is not None and np.array_equal(supplied, value)
 
 
+# Values the model stored itself (set_model_value) that an export still holds: a
+# simulation built from it then keeps who was drawn as a new claimant, also at
+# another share or from fewer rows.
+EXPORTED_MODEL_VALUES = frozenset({"uc_receives_new_claimant_health_element"})
+
+
 def _supplied_value(population, variable_name: str, period: Period):
     """``supplied_input``, for any variable."""
     simulation = population.simulation
@@ -628,10 +653,16 @@ def exported_input(
     left out even where the simulation carries it into the year.
 
     A neutralized or abolished variable reads as its default, so neither applies.
+    A value of ``EXPORTED_MODEL_VALUES`` stored for the year goes in too.
     """
     variable = simulation.tax_benefit_system.get_variable(variable_name)
     if variable.is_neutralized or simulation._abolished(variable_name, period):
         return False, []
+    if (
+        variable_name in EXPORTED_MODEL_VALUES
+        and simulation._get_recorded_input_array(variable_name, period) is not None
+    ):
+        return True, []
     population = simulation.get_variable_population(variable_name)
     supplied = [
         each

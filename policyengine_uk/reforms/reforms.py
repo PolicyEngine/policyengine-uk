@@ -41,6 +41,16 @@ SWITCHES = (
     *PERIOD_AWARE_REFORMS,
     "gov.contrib.cps.marriage_tax_reforms.expanded_ma.ma_rate",
 )
+# A variable that only the reform adds. Where it stands already, somebody has
+# supplied the reform as a class (``expanded_ma_reform``).
+HELPER_VARIABLES = {
+    "gov.contrib.cps.marriage_tax_reforms.expanded_ma.remove_income_condition": (
+        "meets_expanded_ma_conditions"
+    ),
+    "gov.contrib.cps.marriage_tax_reforms.marriage_neutral_it.neutralise_income_tax": (
+        "meets_ma_neutral_tax_conditions"
+    ),
+}
 
 
 def switched_on_reforms(parameters, period, pending=()):

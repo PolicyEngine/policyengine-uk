@@ -1,8 +1,8 @@
 from policyengine_uk.model_api import *
+from policyengine_uk.utils.uc_social_rent import is_uc_social_rent
 from policyengine_uk.utils.social_rent import rent_after_size_criteria
-from policyengine_uk.variables.household.income._householder_rent import (
-    only_landlord_rent_remains,
-    uc_disallowed_householder_rent,
+from policyengine_uk.variables.gov.dwp.universal_credit.housing_costs_element.non_dep_deduction._uc_claims import (
+    young_adult_exclusion_share,
 )
 
 
@@ -94,17 +94,7 @@ class uc_housing_costs_element(Variable):
         # whatever the household's tenure (UC Regs 2013 Sch 4 para 20).
         tenure_type = benunit("benunit_tenure_type", period)
         tenure_types = tenure_type.possible_values
-        # UC Sch 2 para 5 can also bar lodging because of a child's
-        # relationship to a non-parent. Only the joint tenancy remains for UC,
-        # even if HB still recognises the private agreement.
-        landlord_only = only_landlord_rent_remains(
-            benunit, period, uc_disallowed_householder_rent(benunit.members, period)
-        )
-        household_tenure = benunit.household("tenure_type", period)
-        social = (tenure_types.RENT_FROM_COUNCIL, tenure_types.RENT_FROM_HA)
-        social_rent = where(
-            landlord_only, is_in(household_tenure, *social), is_in(tenure_type, *social)
-        )
+        social_rent = is_uc_social_rent(benunit, period, tenure_type)
         rent = benunit("uc_eligible_rent", period)
         # Universal Credit has its own monthly national maximum, which is
         # set independently of the weekly Housing Benefit one.
@@ -130,27 +120,5 @@ class uc_housing_costs_element(Variable):
         # and (ea)), so they bring no housing costs element.
         excluded = benunit("in_specified_or_temporary_accommodation", period)
         element = max_(max_housing_costs - non_dependent_deductions, 0)
-        flagged = benunit("uc_young_adult_housing_costs_excluded", period)
-        person = benunit.members
-        claimant = person("is_uc_single_or_joint_claimant", period)
-        age = person("age", period)
-        responsible = benunit(
-            "is_responsible_for_child_or_qualifying_young_person_for_universal_credit",
-            period,
-        )
-        affected = (
-            flagged
-            & (benunit.sum(claimant) == 1)
-            & benunit.any(claimant & (age >= 18) & (age < 22))
-            & ~responsible
-        )
-        p = parameters(
-            period
-        ).gov.dwp.universal_credit.elements.housing.young_adult_exclusion
-        country = benunit.household("country", period)
-        share = where(
-            country == country.possible_values.NORTHERN_IRELAND,
-            p.northern_ireland,
-            p.great_britain,
-        )
-        return where(excluded, 0, where(affected, element * (1 - share), element))
+        barred = young_adult_exclusion_share(benunit, period, parameters)
+        return where(excluded, 0, element * (1 - barred))

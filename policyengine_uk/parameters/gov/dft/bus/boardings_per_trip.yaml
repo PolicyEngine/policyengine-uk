@@ -4,7 +4,7 @@ description: Published boardings divided by resident NTS trips in 2024-25. Scott
 metadata:
   unit: /1
   period: year
-  label: bus boardings per trip
+  label: Bus boardings per trip
   reference:
   - title: DfT bus statistics, BUS01 and BUS05i, 2024-25
     href: https://www.gov.uk/government/statistical-data-sets/bus-statistics-data-tables
