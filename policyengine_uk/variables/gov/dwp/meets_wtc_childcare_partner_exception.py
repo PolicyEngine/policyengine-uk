@@ -25,10 +25,13 @@ class meets_wtc_childcare_partner_exception(Variable):
         "formula uses disability, incapacity and carer awards available in "
         "the model. Supply the condition directly for a qualifying case those "
         "inputs cannot identify: a hospital stay, custody, a disability "
-        "premium in Housing Benefit, or contributory Employment and Support "
-        "Allowance after 28 weeks of entitlement. Before 2015, for which the "
-        "model has no rates of these benefits, it is the generic disability "
-        "input."
+        "premium in Housing Benefit, credits for limited capability for work "
+        "after contributory Employment and Support Allowance has ended, or that "
+        "allowance after 28 weeks of entitlement. Beside an entitlement to "
+        "Severe Disablement Allowance the formula counts the premium "
+        "(disability_premium) and the contributory allowance itself. Before "
+        "2015, for which the model has no rates of these benefits, it is the "
+        "generic disability input."
     )
     definition_period = YEAR
     reference = (
@@ -46,6 +49,22 @@ class meets_wtc_childcare_partner_exception(Variable):
         )
         for benefit in INCAPACITY_BENEFITS:
             meets_exception = meets_exception | (person(benefit, period) > 0)
+        # Reg. 13(6)(h): contributory Employment and Support Allowance counts
+        # once entitlement to it, or to Severe Disablement Allowance, has lasted
+        # 28 weeks. It can take that allowance to nil.
+        meets_exception = meets_exception | (
+            (person("sda_pre_overlap", period) > 0)
+            & (person("esa_contrib", period) > 0)
+        )
+        # Reg. 13(5): Housing Benefit with a disability premium for this person.
+        # An entitlement to Severe Disablement Allowance brings the premium, and
+        # it stays when other benefits take the allowance to nil (SI 2006/213
+        # Sch. 3 paras 7 and 13). Housing Benefit counts tax credits as income,
+        # so this reads the premium and not the award.
+        meets_exception = meets_exception | (
+            (person("sda_pre_overlap", period) > 0)
+            & (person.benunit("disability_premium", period) > 0)
+        )
 
         wtc = parameters(period).gov.dwp.tax_credits.working_tax_credit
         if wtc.scottish_disability_childcare_exception:

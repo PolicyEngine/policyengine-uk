@@ -1,4 +1,5 @@
 from policyengine_uk.model_api import *
+from policyengine_uk.utils.single_precision import whole_pence
 
 
 class adult_dependants_grant_eligible(Variable):
@@ -7,10 +8,11 @@ class adult_dependants_grant_eligible(Variable):
     label = "Eligible for Adult Dependants' Grant"
     documentation = (
         "Whether the person is eligible for Adult Dependants' Grant under the England student-finance scheme. "
-        "This first-pass model uses the published household-income and dependant-adult income tests, "
+        "This first-pass model uses the dependants' income limit and the dependant-adult income tests, "
         "a higher-education default course proxy, and explicit inputs for hard-to-observe dependant-adult cases."
     )
     definition_period = YEAR
+    reference = "https://www.legislation.gov.uk/uksi/2011/1986/regulation/47"
     defined_for = "would_claim_adult_dependants_grant"
 
     def formula(person, period, parameters):
@@ -34,5 +36,6 @@ class adult_dependants_grant_eligible(Variable):
             & adult_eligible
             & ~adult_receives_student_finance
             & ~receives_postgraduate_loan
-            & (household_income < p.income_limit)
+            # Reg 47(1B): nil where the income exceeds the limit.
+            & (whole_pence(household_income) <= whole_pence(p.income_limit))
         )

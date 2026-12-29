@@ -103,6 +103,30 @@ def test_each_birth_and_each_partner_has_its_own_years():
     assert values(simulation, SPP)[2027] == [0, 380, 0]
 
 
+def test_the_weeks_of_an_allowance_stop_with_it():
+    """A lone parent on Income Support enters 20 weeks for 2022-23, and £6,700
+    without weeks for 2023-24. At £172.48 that is 38.845 weeks, so £84.80 is due
+    for the other 13.155: £1,115.54. The 20 weeks would give 32 x £84.80."""
+    people = {
+        "mother": {
+            "age": {2022: 35},
+            MA: {2022: 3_000, 2023: 6_700},
+            "maternity_allowance_weeks": {2022: 20},
+        },
+        "child": {"age": {2022: 3}},
+    }
+    claims = {"would_claim_IS": {2022: True}, "would_claim_uc": {2022: False}}
+    simulation = Simulation(
+        situation={
+            "people": people,
+            "benunits": {"family": {"members": list(people), **claims}},
+            "households": {"home": {"members": list(people)}},
+        }
+    )
+    award = simulation.calculate("income_support", 2023)[0]
+    assert award == pytest.approx(1_115.54, abs=0.02)
+
+
 def test_a_reform_its_baseline_and_a_copy_pay_once():
     reform = {"gov.hmrc.income_tax.allowances.personal_allowance.amount": 13_000}
     simulation = families({SMP: {2025: 7_000}}, reform=reform)

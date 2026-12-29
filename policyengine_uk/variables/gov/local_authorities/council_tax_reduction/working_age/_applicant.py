@@ -11,6 +11,9 @@ Universal Credit follows its single or joint claimants.
 """
 
 from policyengine_uk.model_api import *
+from policyengine_uk.variables.gov.local_authorities.council_tax_reduction.working_age._esa import (
+    london_applicant_decisions,
+)
 from policyengine_uk.variables.gov.local_authorities.council_tax_reduction.config import (
     is_scotland_scheme,
     uses_pre_2022_scottish_ctr,
@@ -39,21 +42,19 @@ def possible_applicants(benunit, period):
     return liable & (named | ~one_named)
 
 
+def has_trading_loss(benunit, period):
+    """Keep the existing assessment for either adult's loss pending #3536."""
+    person = benunit.members
+    return benunit.any(
+        working_age_applicant_or_partner(person, period)
+        & (person("self_employment_income", period) < 0)
+    )
+
+
 def applicant_family(benunit, period):
     """Whether the benefit unit's partner, children and awards are the
     applicant's: false where the household head applies alone."""
     return ~benunit("council_tax_reduction_head_applies_alone", period)
-
-
-def working_age_counted_tax_credits(benunit, period):
-    """Tax credits included in the applicant family's unearned income.
-
-    Wales still counts Working Tax Credit in full; #2932 tracks its separate
-    disregard. Share the counted amount with the childcare calculation.
-    """
-    return applicant_family(benunit, period) * add(
-        benunit, period, ["working_tax_credit", "child_tax_credit"]
-    )
 
 
 def ctr_applicant_is_uc_claimant(benunit, period):
@@ -309,14 +310,20 @@ def working_age_adult_premium_conditions(benunit, period, parameters):
         person("receives_severe_disability_premium_qualifying_benefit", period)
         & ~person("is_cared_for_by_carer_benefit_recipient", period)
     ) & (others_counted == 0)
+    applicant_lcw, applicant_support = london_applicant_decisions(
+        benunit, period, parameters
+    )
     head_disabled = head_has(
         person("is_disabled_for_benefits", period)
         | (person("adult_disability_payment", period) > 0)
         | (person("child_disability_payment", period) > 0)
     )
     return (
-        where(head_applies_alone, head_disabled, disability)
-        | _disability_benefit_stopped_in_hospital(benunit, period, parameters),
+        (
+            where(head_applies_alone, head_disabled, disability)
+            | _disability_benefit_stopped_in_hospital(benunit, period, parameters)
+        )
+        & ~applicant_lcw,
         where(
             head_applies_alone,
             head_has(
@@ -326,7 +333,8 @@ def working_age_adult_premium_conditions(benunit, period, parameters):
                 )
             ),
             enhanced,
-        ),
+        )
+        | applicant_support,
         where(head_applies_alone, head_severe, severe),
         ~head_applies_alone & severe_double,
     )
