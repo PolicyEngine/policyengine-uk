@@ -241,7 +241,11 @@ def exact_rate_income(person, period, allowance_on_savings=False):
         - amounts("taxable_savings_interest_income", period)
         - amounts("taxable_dividend_income", period)
     )
-    allowances = amounts("allowances", period)
+    # An entered total leaves out a transfer between the spouses.
+    transferred = effective_income_tax_allowances(person, period) - person(
+        "allowances", period
+    )
+    allowances = amounts("allowances", period) + transferred
     # Keep the allocation chosen for this tax bill. Relief and allowances
     # set against savings or dividends did not come off the wages.
     income = (

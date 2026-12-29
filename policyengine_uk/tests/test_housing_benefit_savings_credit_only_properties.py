@@ -30,10 +30,12 @@ or earnings, with private pension on a £250 grid:
    not fall.
 2. Boundary: on the step where savings credit ends, the remaining household
    net income does not fall after adjusting for the TV licence, Winter Fuel
-   Payment, Pension Age Winter Heating Payment, Winter Heating Payment and
-   winter fuel payment charge. Those items can change with Pension Credit
-   receipt. The £62 Scottish Winter Heating Payment ends at this boundary
-   (SSI 2023/16 reg. 4(2)(a)(i), SSI 2026/170 reg. 11). Housing Benefit
+   Payment, Pension Age Winter Heating Payment, Winter Heating Payment, Cold
+   Weather Payment and winter fuel payment charge. Those items can change with
+   Pension Credit receipt. The £62 Scottish Winter Heating Payment ends at this
+   boundary (SSI 2023/16 reg. 4(2)(a)(i), SSI 2026/170 reg. 11), and so does
+   Cold Weather Payment in England and Wales (SI 1988/1724 reg. 1A(2)(a)),
+   which the test checks. Housing Benefit
    switches from the Secretary of State's figure to its own rules there.
 3. Differential: a savings-credit-only family's Housing Benefit income is the
    Pension Credit income, recomputed here from pensions, income tax and the
@@ -167,6 +169,7 @@ BENUNIT_VARIABLES = [
     "housing_benefit_tariff_income",
     "council_tax_benefit",
     "winter_heating_payment",
+    "cold_weather_payment",
 ]
 HOUSEHOLD_VARIABLES = [
     "household_net_income",
@@ -270,6 +273,7 @@ def test_net_income_does_not_fall_where_savings_credit_ends(families):
         - g["winter_fuel_allowance"]
         - g["pawhp"]
         - g["winter_heating_payment"]
+        - g["cold_weather_payment"]
         + g["winter_fuel_payment_charge"]
     )
     step = np.diff(net, axis=1)
@@ -283,6 +287,12 @@ def test_net_income_does_not_fall_where_savings_credit_ends(families):
                 expected_payment,
                 0,
             ), describe(fam, g, i, k)
+            # Pension Credit qualifies claimants in England and Wales for Cold
+            # Weather Payment, which they lose with it. Scotland is outside
+            # the scheme.
+            before, after = g["cold_weather_payment"][i, k : k + 2]
+            assert (before > 0) == (fam["country"] != "SCOTLAND"), fam
+            assert after == 0, fam
             assert step[i, k] >= -0.01, (
                 *describe(fam, g, i, k),
                 f"net income change {step[i, k]:.2f}",
