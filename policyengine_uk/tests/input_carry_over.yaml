@@ -93,6 +93,7 @@ carries:
     - car_has_no_emissions_certificate
     - car_is_motor_caravan
     - car_is_qualifying_taxi
+    - car_is_used_import
     - car_is_ved_exempt
     - car_list_price
     - car_ved_reduction

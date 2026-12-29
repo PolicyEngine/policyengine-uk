@@ -150,10 +150,11 @@ class car_vehicle_excise_duty(Variable):
             & p.taxi_exemption_applies
             & person("car_is_qualifying_taxi", period)
         )
+        # VERA 1994 s62(1C). The foreign registration still dates the
+        # six-year window for the higher rate (Schedule 1 paragraph 1GE).
+        first_licence = (licence_year == 0) & ~person("car_is_used_import", period)
         expensive = (
-            (price > threshold)
-            & (licence_year >= 1)
-            & (licence_year <= p.supplement_years)
+            (price > threshold) & ~first_licence & (licence_year <= p.supplement_years)
         )
         supplement = (
             expensive
@@ -169,7 +170,7 @@ class car_vehicle_excise_duty(Variable):
             )
         ) * p.expensive_car_supplement
         modern_rate = where(
-            licence_year == 0,
+            first_licence,
             first_year_rate,
             p.standard_rate - alternative * p.alternative_fuel_discount + supplement,
         )
@@ -182,7 +183,7 @@ class car_vehicle_excise_duty(Variable):
         # cap applies to later licences only.
         graduated_rate = max_(
             where(
-                (licence_year == 0) & p.graduated_first_year_applies,
+                first_licence & p.graduated_first_year_applies,
                 p.graduated_first_year.calc(emissions, right=True),
                 p.graduated.calc(graduated_emissions, right=True),
             )
