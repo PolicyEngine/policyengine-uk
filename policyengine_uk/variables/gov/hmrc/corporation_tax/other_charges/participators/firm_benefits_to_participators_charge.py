@@ -17,7 +17,10 @@ class firm_benefits_to_participators_charge(Variable):
         "conferred in the tax year starting that April: a benefit conferred "
         "on 1 to 5 April falls in the earlier tax year in law but is charged "
         "here at the new rate, which matters only in a year the rate changes "
-        "(2016, 2022 and 2026). The tax is outside the profit "
+        "(2016, 2022 and 2026). A negative benefit counts as nil. Not "
+        "modelled: the relief for return payments to the company made before "
+        "30 October 2024 (section 464B, omitted by Finance Act 2025 section "
+        "81). The tax is outside the profit "
         "computation and outside corporation_tax."
     )
     definition_period = YEAR
@@ -37,4 +40,4 @@ class firm_benefits_to_participators_charge(Variable):
             if participators.follows_dividend_upper_rate
             else participators.fixed_rate
         )
-        return rate * firm("firm_benefits_to_participators", period)
+        return rate * max_(firm("firm_benefits_to_participators", period), 0)
