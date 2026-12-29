@@ -67,6 +67,27 @@ def test_a_higher_first_age_limit_covers_an_apprentice_turning_25():
     )
 
 
+@pytest.mark.usefixtures("cloned_uk_tax_benefit_system")
+def test_equal_age_limits_use_the_higher_upper_limit():
+    from policyengine_uk.tests.test_ni_full_year_director_years import simulate
+
+    class_1 = "gov.hmrc.national_insurance.class_1"
+    director = {
+        "age": 24,
+        "date_of_birth": 19980403,
+        "is_full_year_category_a_director": True,
+        "is_apprentice": True,
+        "employment_income": 56_000,
+    }
+    # £1,153.85 a week is £60,000 a year, above all of the pay.
+    reform = {
+        f"{class_1}.secondary_zero_rate_age_limits.under_21_group": 25,
+        f"{class_1}.thresholds.upper_secondary_threshold": 1_153.85,
+    }
+    sim = simulate([director], 2022, reform)
+    assert sim.calculate("ni_class_1_employer", 2022)[0] == 0
+
+
 def test_no_rate_leaves_the_cost_as_pay():
     bands = employer_ni._DirectorBands(
         [], np.array([True]), np.array([0.5]), 9_100, np.array([np.inf])

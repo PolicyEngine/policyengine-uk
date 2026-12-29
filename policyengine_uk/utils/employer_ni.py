@@ -215,10 +215,14 @@ def secondary_class_1_bands(
         )
         if changes.any():
             before = sum(day < birthday for day in dates) / MONTHS_IN_YEAR
-            upper = where(
-                apprentice & (turns_25 >= turns_21),
-                thresholds.apprentice_upper_secondary_threshold,
-                thresholds.upper_secondary_threshold,
+            # The higher limit counts where both ages are reached that day.
+            upper = max_(
+                where(turns_21 >= birthday, thresholds.upper_secondary_threshold, 0),
+                where(
+                    apprentice & (turns_25 >= birthday),
+                    thresholds.apprentice_upper_secondary_threshold,
+                    0,
+                ),
             )
             # Weekly parameters store the annual limits divided by 52 to
             # two decimals. Recover regulation 11's whole-pound limits.
