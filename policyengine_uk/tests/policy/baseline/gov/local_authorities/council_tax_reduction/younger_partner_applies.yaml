@@ -1,0 +1,105 @@
+- name: Wales, the younger applicant gets working-age Council Tax Reduction
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    people:
+      older:
+        age: 75
+        private_pension_income: 14_600
+        would_receive_aa_or_dla_care_but_for_hospital_stay: true
+      younger:
+        age: 60
+        private_pension_income: 14_600
+        pip_dl_category: STANDARD
+        is_council_tax_reduction_applicant: true
+    benunits:
+      family:
+        members: [older, younger]
+        would_claim_uc: false
+        would_claim_council_tax_reduction: true
+    households:
+      home:
+        members: [older, younger]
+        region: WALES
+        tenure_type: OWNED_OUTRIGHT
+        council_tax: 3_000
+        savings: 0
+  output:
+    council_tax_reduction_pensioner: false
+    # 52 * (159.85 couple + 64 disability + 86.05 severe disability).
+    council_tax_reduction_working_age_applicable_amount: 16_114.80
+    # 3,000 - 20% * (2 * (14,600 - 406) - 16,114.80).
+    council_tax_reduction: 545.36
+
+- name: Wales, the younger applicant gets only the disability premium without a qualifying partner benefit
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    people:
+      older:
+        age: 75
+        private_pension_income: 14_600
+      younger:
+        age: 60
+        private_pension_income: 14_600
+        pip_dl_category: STANDARD
+        is_council_tax_reduction_applicant: true
+    benunits:
+      family:
+        members: [younger, older]
+        would_claim_uc: false
+        would_claim_council_tax_reduction: true
+    households:
+      home:
+        members: [younger, older]
+        region: WALES
+        tenure_type: OWNED_OUTRIGHT
+        council_tax: 3_000
+        savings: 0
+  output:
+    # WSI 2013/3029 Sch 7 paras 9-11. Only one qualifying payment.
+    # 52 * (159.85 + 64) = 11,640.20. The taper exceeds the bill.
+    council_tax_reduction_working_age_applicable_amount: 11_640.20
+    council_tax_reduction: 0
+
+- name: Naming the younger Welsh applicant leaves the neighbouring couple on pensioner rules
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    people:
+      older: &patient
+        age: 75
+        private_pension_income: 14_600
+        would_receive_aa_or_dla_care_but_for_hospital_stay: true
+      younger:
+        age: 60
+        private_pension_income: 14_600
+        pip_dl_category: STANDARD
+        is_council_tax_reduction_applicant: true
+      neighbour: *patient
+      partner:
+        age: 60
+        private_pension_income: 14_600
+        pip_dl_category: STANDARD
+    benunits:
+      family: &claim
+        members: [older, younger]
+        would_claim_uc: false
+        would_claim_council_tax_reduction: true
+      neighbours:
+        <<: *claim
+        members: [neighbour, partner]
+    households:
+      home: &home
+        members: [older, younger]
+        region: WALES
+        tenure_type: OWNED_OUTRIGHT
+        council_tax: 3_000
+        savings: 0
+      next_door:
+        <<: *home
+        members: [neighbour, partner]
+  output:
+    council_tax_reduction_pensioner: [false, true]
+    # Next door, 3,000 - 20% * (28,388 - 52 * (383.35 + 86.05)).
+    council_tax_reduction: [545.36, 2_204.16]
