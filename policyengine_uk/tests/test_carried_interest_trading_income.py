@@ -578,3 +578,31 @@ def test_drawn_people_are_taxed_as_if_the_profits_were_a_trade():
         np.testing.assert_allclose(
             received.calculate(name, 2026), traded.calculate(name, 2026), atol=0.1
         )
+
+
+def test_billions_of_carried_interest_do_not_stop_the_response():
+    """£2,048 of other gains is below the exempt amount, so no rate applies. At
+    £20 billion the next stored amount is £2,048 away and £1,000 more is lost."""
+    situation = {
+        "people": {
+            "a": {
+                "age": {2026: 45},
+                "employment_income": {2026: 200_000},
+                "capital_gains_before_response": {2026: 20_000_002_048},
+                "capital_gains_carried_interest": {2026: 20_000_000_000},
+            }
+        },
+        "benunits": {"b": {"members": ["a"]}},
+        "households": {"h": {"members": ["a"], "region": {2026: "LONDON"}}},
+    }
+    reform = {
+        "gov.hmrc.cgt.higher_rate": {"2026": 0.4},
+        "gov.hmrc.cgt.additional_rate": {"2026": 0.4},
+    }
+    simulation = Simulation(situation=situation, reform=reform)
+    for name in (
+        "marginal_tax_rate_on_capital_gains",
+        "capital_gains_behavioural_response",
+        "capital_gains_tax",
+    ):
+        assert simulation.calculate(name, 2026).tolist() == [0], name

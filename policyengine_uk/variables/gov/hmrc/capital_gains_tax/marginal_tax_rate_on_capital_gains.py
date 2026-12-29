@@ -28,8 +28,10 @@ class marginal_tax_rate_on_capital_gains(Variable):
         "2026-27, takes no part of the marginal gains. The marginal gains are £1,000, or 0.1% "
         "of the other gains where that is larger, and the rise in tax is divided by "
         "the rise in gains as stored, so that float32 rounding stays "
-        "negligible at any size of gain. Above £1m of gains the rate is "
-        "therefore averaged over the larger step."
+        "small. Above £1m of these gains the rate is therefore averaged over the "
+        "larger step. Beside hundreds of millions of carried interest taxed as "
+        "income the stored rise is coarser than the step, and where it is "
+        "nothing the rate is nil."
     )
     entity = Person
     definition_period = YEAR
@@ -73,7 +75,9 @@ class marginal_tax_rate_on_capital_gains(Variable):
                 # differ from the step by up to half the gains' float32 spacing.
                 gains_rise = alt_person("capital_gains", period) - gains
                 tax_rise = alt_person("capital_gains_tax", period) - tax
-                mtr_values += where(mask, tax_rise / where(mask, gains_rise, 1), 0)
+                # Billions of carried interest can swallow the step altogether.
+                rose = mask & (gains_rise > 0)
+                mtr_values += where(rose, tax_rise / where(rose, gains_rise, 1), 0)
             finally:
                 if simulation.branches.get(name) is alt_simulation:
                     del simulation.branches[name]
