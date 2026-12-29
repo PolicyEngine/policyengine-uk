@@ -127,6 +127,7 @@ def record_split_omissions(person, situation, builder, *, extra_names=()):
         FLAT_SHARE,
         ADDON_WEEKLY_BASE,
         SEPTEMBER_STATUS,
+        "maintenance_loan_sponsor_income",
         *week_inputs,
         *extra_names,
         *family_inputs,
