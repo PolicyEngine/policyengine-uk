@@ -6,7 +6,7 @@ from policyengine_uk.utils.capital_valuation import (
     valued_household_sources,
     valued_person_capital,
 )
-from policyengine_uk.utils.supplied_inputs import has_newer_input
+from policyengine_uk.utils.supplied_inputs import latest_supplied_input_period
 from policyengine_uk.variables.gov.dwp._person_capital_pool import (
     counted_person_sources,
 )
@@ -35,11 +35,12 @@ def family_capital(benunit, period, parameters, p):
     recorded = report >= 0
     if not recorded.any():
         return ordinary
-    if has_newer_input(group, "savings", benunit, "benunit_reported_capital", period):
-        # A report carried forward from an earlier year can't divide savings that
-        # were entered later. It holds for its own family in a home without
-        # property. This asks the whole simulation, so all homes then do without
-        # the division below, and never with it for some of them only.
+    entered = latest_supplied_input_period(
+        benunit, "benunit_reported_capital", period.offset(1)
+    )
+    if entered is not None and entered.start < period.start:
+        # A report divides the savings of the year it was entered for. Carried
+        # forward, it holds for its own family only, in a home without property.
         has_property = np.zeros_like(recorded)
         for source in amounts:
             if source in p.property_sources:
@@ -85,8 +86,9 @@ class housing_benefit_assessable_capital(Variable):
         "own ISAs. Only its excess over them reduces the savings shared among "
         "families without reports. Reports don't count when no financial "
         "source does. All families share net property by claimant and partner counts. "
-        "When savings were entered for a later year than the reports, a report "
-        "counts for its own family only, in a home without land or property. "
+        "This needs reports entered for the year itself. A report carried "
+        "forward from an earlier year counts for its own family only, in a home "
+        "without land or property. "
         "A nonnegative housing_benefit_reported_capital replaces this family's "
         "whole assessment without changing other families' shares. "
         "For savings credit alone, it uses the Pension Credit capital "
