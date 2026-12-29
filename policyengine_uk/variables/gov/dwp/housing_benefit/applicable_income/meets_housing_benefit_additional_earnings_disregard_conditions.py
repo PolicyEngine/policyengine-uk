@@ -1,12 +1,17 @@
+from policyengine_core.parameters import Parameter
+
 from policyengine_uk.model_api import *
 from policyengine_uk.variables.gov.dwp.num_disabled_claimants_or_partners_for_legacy_benefits import (
     has_award_for_legacy_disability_premium,
     meets_legacy_disability_premium_condition,
 )
 from policyengine_uk.variables.gov.dwp.housing_benefit._esa_components import (
-    claims_on_support,
     main_phase_weeks,
 )
+
+# Sch 4 para 17 and NI Sch 5 para 17 (SR 2018/149).
+GB_SAME_WORKER = Parameter("gb_same_worker", {"2015-04-01": False, "2017-11-03": True})
+NI_SAME_WORKER = Parameter("ni_same_worker", {"2015-04-01": False, "2018-09-18": True})
 
 
 def meets_additional_earnings_disregard_conditions(
@@ -47,18 +52,19 @@ def disabled_for_work_condition(benunit, period, parameters):
     barred = benunit.project(
         benunit("housing_benefit_claimant_has_limited_capability_for_work", period)
     )
-    disabled = meets_legacy_disability_premium_condition(person, period, parameters) | (
-        pension_age
-        & has_award_for_legacy_disability_premium(person, period, parameters)
+    # Sch 4 para 17(2)(b)(v) tests a couple's worker personally.
+    # Only a single claimant's premium route depends on para 13(9).
+    couple = benunit.project(benunit("is_couple", period))
+    award = has_award_for_legacy_disability_premium(person, period, parameters)
+    under_age = ~person("has_attained_state_pension_credit_qualifying_age", period)
+    disabled = meets_legacy_disability_premium_condition(person, period, parameters)
+    return (disabled & (pension_age | couple | ~barred)) | (
+        award & (pension_age | (couple & under_age))
     )
-    # Sch 3 para 13(9) rules the premium out at working age only.
-    return disabled & (pension_age | ~barred)
 
 
-def _weeks_by_claim(benunit, period, parameters):
-    """The weeks of the additional disregard with the disabled worker's route,
-    which needs a claim with the disability premium, and without it. The
-    worker must personally qualify. Other routes last all year."""
+def additional_disregard_weeks(benunit, period, parameters):
+    """All year for a qualifying worker, otherwise qualifying ESA weeks."""
     person = benunit.members
     has_child = benunit.any(
         person("is_child_or_young_person_for_housing_benefit", period)
@@ -67,44 +73,37 @@ def _weeks_by_claim(benunit, period, parameters):
         "is_housing_benefit_lone_parent", period
     )
     disabled = disabled_for_work_condition(benunit, period, parameters)
-    every_route, other_routes = (
-        meets_additional_earnings_disregard_conditions(
-            benunit, period, parameters, family, disabled & route
-        )
-        for route in (True, False)
+    full_year = meets_additional_earnings_disregard_conditions(
+        benunit, period, parameters, family, disabled
     )
     if period.start.year < 2015:
-        return every_route * WEEKS_IN_YEAR, other_routes * WEEKS_IN_YEAR
+        return full_year * WEEKS_IN_YEAR
     p = parameters(period).gov.dwp.housing_benefit.means_test.income_disregard
     support, work = main_phase_weeks(benunit, period)
     hours = person("weekly_hours", period)
     weeks = benunit.max((hours >= p.worker_hours_lower) * (support + work))
     working_age = ~benunit("housing_benefit_pension_age_regulations_apply", period)
-    return tuple(
-        where(route, WEEKS_IN_YEAR, working_age * weeks)
-        for route in (every_route, other_routes)
+    # Use the wording in force for most of the April–March year.
+    midpoint = (period.start.year, 10, 1)
+    country = benunit.household("country", period)
+    same_worker = where(
+        country == country.possible_values.NORTHERN_IRELAND,
+        NI_SAME_WORKER(midpoint),
+        GB_SAME_WORKER(midpoint),
     )
-
-
-def disregard_with_the_premium_only(benunit, period, parameters):
-    """The additional disregard that a claim through a support award loses."""
-    p = parameters(period).gov.dwp.housing_benefit.means_test.income_disregard
-    every_route, other_routes = _weeks_by_claim(benunit, period, parameters)
-    return p.worker * (every_route - other_routes)
-
-
-def additional_disregard_weeks(benunit, period, parameters):
-    """The weeks of the additional disregard in the claim that is made."""
-    every_route, other_routes = _weeks_by_claim(benunit, period, parameters)
-    if period.start.year < 2015:
-        return every_route
-    on_support = claims_on_support(
-        benunit,
-        period,
-        parameters,
-        disregard_with_the_premium_only(benunit, period, parameters),
-    ) & ~benunit("housing_benefit_pension_age_regulations_apply", period)
-    return where(on_support, other_routes, every_route)
+    member = person("is_claimant_or_partner", period)
+    shared = (
+        working_age
+        & ~same_worker
+        & benunit("is_couple", period)
+        & benunit.any(member & (hours >= p.worker_hours_lower))
+    )
+    full_year = full_year | (shared & benunit.any(member & disabled))
+    return where(
+        full_year,
+        WEEKS_IN_YEAR,
+        working_age * where(shared, benunit.max(support + work), weeks),
+    )
 
 
 def additional_disregard_amount(benunit, period, parameters):
@@ -125,10 +124,11 @@ class meets_housing_benefit_additional_earnings_disregard_conditions(Variable):
         "the additional earnings disregard: aged at least 25 and working at "
         "least 30 hours a week; a couple with a child or young person, or a "
         "lone parent, with someone working at least 16 hours; or a disabled "
-        "claimant or partner working at least 16 hours. At working age that "
-        "person must meet the disability premium's own conditions (paragraph "
-        "17(2)(b)(iv) and (v)), subject to the claimant's limited capability "
-        "exclusion. Under the pension-age regulations the same "
+        "claimant or partner working at least 16 hours. A single claimant's "
+        "premium is subject to the limited capability exclusion. A couple's "
+        "worker qualifies personally under paragraph 17(2)(b)(v). Through "
+        "2017-18 either partner could meet the disability or ESA condition "
+        "under the majority-year convention. Under the pension-age rules the same "
         "awards count without the premium's age limit (paragraphs 9(2)(b)(iv) "
         "and 5(1)). Working-age claimants and "
         "partners also qualify for their own weeks in either ESA group. "

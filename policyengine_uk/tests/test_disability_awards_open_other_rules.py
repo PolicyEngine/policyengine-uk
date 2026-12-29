@@ -395,11 +395,11 @@ def test_each_listed_benefit_gives_a_worker_the_additional_disregard(year):
                     and any(key.startswith("pip_") for key in award)
                 )
                 expected.append(hours == 16 and not pre_pip)
-            # The person with the award must be the one who works.
+            # Sch 4 (NI Sch 5) para 17 allowed different members through 2017-18.
             families.append(
                 ([{**PARENT, "weekly_hours": 16}, {**PARENT, **award}], region)
             )
-            expected.append(False)
+            expected.append(year <= 2017 and not pre_pip)
     result = simulate(families, year).calculate(MEETS_WORK_CONDITION, year)
     assert list(result) == expected
 
