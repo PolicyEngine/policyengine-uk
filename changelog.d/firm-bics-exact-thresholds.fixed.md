@@ -1,0 +1,1 @@
+The British Industrial Competitiveness Scheme tier of a firm (`firm_bics_exempt_electricity_share`) is now tested exactly against the 25% and 50% thresholds. Before, the share was rounded to five decimals first, so a firm at 25.0001% got no exemption and one at 49.9999% got the full one.

@@ -1,6 +1,7 @@
 from policyengine_uk.entities import Firm
 from policyengine_uk.model_api import *
 from policyengine_uk.utils.energy_levies import (
+    bics_tier,
     certificate_hundredths,
     in_northern_ireland,
 )
@@ -20,7 +21,9 @@ class firm_bics_exempt_electricity_share(Variable):
         "guidance for applicants, section 4.8): 0 at the "
         "lower threshold (25%) or below, the partial exemption (50%) above it "
         "and below the upper threshold (50%), and the full exemption (100%) at "
-        "or above it. If all the electricity is on an EII certificate it is 0. In "
+        "or above it. The test is exact: the relevant share against the threshold "
+        "times the electricity not on an EII certificate, on the share as "
+        "written, to about seven significant figures. If all the electricity is on an EII certificate it is 0. In "
         "law the tier is set per manufacturing site (reg. 8(2)); the model "
         "treats the firm as one site. Each levy takes it off its base where "
         "gov.desnz.electricity_levy_exemptions.bics.in_effect is true for that "
@@ -38,25 +41,8 @@ class firm_bics_exempt_electricity_share(Variable):
     def formula(firm, period, parameters):
         p = parameters(period).gov.desnz.electricity_levy_exemptions.bics
         relevant = clip(firm("firm_bics_relevant_electricity_share", period), 0, 1)
-        certified = (
-            certificate_hundredths(
-                clip(firm("firm_eii_excluded_electricity_share", period), 0, 1)
-            ).astype(np.float64)
-            / 100
-        )
-        remainder = 1 - certified
-        relevant_of_remainder = np.divide(
-            relevant,
-            remainder,
-            out=np.zeros_like(remainder),
-            where=remainder > 0,
-        )
-        # Rounded so that single-precision error does not move a firm that is
-        # exactly at a threshold into the next tier.
-        relevant_of_remainder = np.round(relevant_of_remainder, 5)
-        tier = where(
-            relevant_of_remainder >= p.upper_threshold,
-            p.full_exemption,
-            where(relevant_of_remainder > p.lower_threshold, p.partial_exemption, 0),
-        )
-        return where(in_northern_ireland(firm, period), 0, tier * remainder)
+        certified = clip(firm("firm_eii_excluded_electricity_share", period), 0, 1)
+        remainder = 100 - certificate_hundredths(certified)
+        tier = bics_tier(relevant, remainder, p)
+        exempt = tier * remainder.astype(np.float64) / 100
+        return where(in_northern_ireland(firm, period), 0, exempt)
