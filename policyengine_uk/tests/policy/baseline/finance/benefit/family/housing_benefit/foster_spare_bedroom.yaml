@@ -691,7 +691,7 @@
     # Main £14,360.32, now £10,830.04, law £10,830.04.
     housing_benefit: 10830.04
 
-- name: A carer in the ESA support group with income above the applicable amount keeps main's award
+- name: A carer in the ESA support group with income below the applicable amount loses the extra bedroom
   period: 2024
   absolute_error_margin: 0.01
   input: &support_group
@@ -709,12 +709,11 @@
     num_bedrooms: 1
     housing_benefit_unused_bedrooms: 0
   output:
-    # Main £9,217.78, now £9,217.78, law £8,975.20. The model leaves out the
-    # support component of £47.70 a week. Without the bedroom it would give
-    # £8,975.20 - 65% x £2,480.40 = £7,362.94.
-    housing_benefit: 9217.78
+    # £138.20 a week is below £90.50 + £47.70 + £20.85 = £159.05, so the
+    # award is the whole rent limit for one bedroom.
+    housing_benefit: 8975.20
 
-- name: A carer in the support group at the applicable amount loses the extra bedroom
+- name: A carer in the support group with only the personal allowance as income loses the extra bedroom
   period: 2024
   absolute_error_margin: 0.01
   input:
@@ -724,15 +723,14 @@
     # Main £10,830.04, now £8,975.20, law £8,975.20.
     housing_benefit: 8975.20
 
-- name: One pound a week above the applicable amount keeps main's award
+- name: One pound a week more changes nothing below the applicable amount
   period: 2024
   absolute_error_margin: 0.01
   input:
     <<: *support_group
     esa_contrib_reported: 4758  # £91.50 x 52
   output:
-    # Main and now £10,830.04 - 65% x £52 = £10,796.24, law £8,975.20.
-    housing_benefit: 10796.24
+    housing_benefit: 8975.20
 
 - name: A carer with PIP but no disability indicator and income above the applicable amount keeps main's award
   period: 2024

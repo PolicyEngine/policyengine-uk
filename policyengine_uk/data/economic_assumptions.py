@@ -280,6 +280,7 @@ BEREAVEMENT_SPLIT_INPUTS = frozenset(
 # (utils/pip.py), which reads what was entered for each year and would take a
 # copy in a later year for a new assessment (#1069). So a descriptor itself is
 # held for its own year only, and the points and the award go on from it.
+# Lease terms and rent values apply only in the year of grant (#2332).
 ONE_YEAR_FACTS = frozenset(
     {
         "best_start_expected_babies",
@@ -291,8 +292,14 @@ ONE_YEAR_FACTS = frozenset(
         "esa_contrib_assessed_weekly_pension",
         "esa_contrib_assessed_work_related_group_weeks",
         "housing_benefit_protected_social_rent",
+        "is_before_child_benefit_terminal_date",
+        "is_in_child_benefit_extension_period",
         "lifetime_isa_withdrawals",
         "lifetime_isa_withdrawals_towards_first_home",
+        "new_non_residential_lease_rent_net_present_value_reported",
+        "new_non_residential_lease_term",
+        "new_residential_lease_rent_net_present_value_reported",
+        "new_residential_lease_term",
         "pip_dl_communicating_verbally",
         "pip_dl_dressing_and_undressing",
         "pip_dl_engaging_with_people",
@@ -314,6 +321,7 @@ ONE_YEAR_FACTS = frozenset(
         "tax_free_childcare_on_shared_parental_leave",
         "tax_free_childcare_qualifying_temporary_absence",
         "tax_free_childcare_self_employment_start_up_period",
+        "travel_grant_eligible_expenses",
         "uc_is_adopter_in_first_year",
         "uc_is_in_pregnancy_or_post_confinement_period",
         "uc_is_in_startup_period",
@@ -339,6 +347,8 @@ YEAR_SPECIFIC_INPUTS = ONE_YEAR_FACTS | frozenset(
         "has_other_housing_benefit_shared_rate_exemption",
         "housing_benefit_unused_bedrooms",
         "in_plan_2_course_period",
+        "new_non_residential_lease_rent_net_present_value",
+        "new_residential_lease_rent_net_present_value",
         "ni_pip_supplementary_payment_weeks",
         "pip_dl_activity_points",
         "pip_m_activity_points",

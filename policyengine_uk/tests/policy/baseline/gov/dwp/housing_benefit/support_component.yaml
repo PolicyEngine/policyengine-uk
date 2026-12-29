@@ -102,7 +102,7 @@
     housing_benefit_applicable_amount: (142.25 + 47.70 + 29.75) * 52
     meets_housing_benefit_additional_earnings_disregard_conditions: true
 
-- name: The higher ordinary premium applies when the other partner can claim
+- name: Without a named claimant the component and enhanced premium beat the ordinary premium
   period: 2024
   absolute_error_margin: 0.01
   input:
@@ -120,8 +120,9 @@
         members: [a, b]
         housing_benefit_eligible: true
   output:
-    # The able partner retains the ordinary premium under the claimant-choice decision.
-    housing_benefit_applicable_amount: (142.25 + 60.60 + 47.70) * 52
+    # Sch 3 para 22(1): the able partner would get £60.60 and no component.
+    # The partner on support gets £47.70 + £29.75 = £77.45.
+    housing_benefit_applicable_amount: (142.25 + 47.70 + 29.75) * 52
 
 - name: The claimant with limited capability receives the enhanced couple premium
   period: 2024
@@ -263,7 +264,7 @@
     housing_benefit_applicable_amount: (142.25 + 47.70 + 29.75) * 52
     housing_benefit: 12000 - 0.65 * 56.70 * 52
 
-- name: No named claimant selects the higher mobility PIP partner award
+- name: No named claimant selects the partner on support over the one on mobility PIP
   period: 2024
   absolute_error_margin: 0.01
   input:
@@ -279,11 +280,11 @@
         members: [worker, recipient]
         housing_benefit_eligible: true
   output:
-    # One claimant determines both premiums. Only the component is common.
-    housing_benefit_applicable_amount: (142.25 + 47.70 + 60.60) * 52
+    # £47.70 + £29.75 for the partner on support, against £60.60.
+    housing_benefit_applicable_amount: (142.25 + 47.70 + 29.75) * 52
     enhanced_disability_premium: 0
 
-- name: The working partner on mobility PIP claims with the ordinary premium
+- name: The working partner on mobility PIP claims with the ordinary premium and no component
   period: 2024
   absolute_error_margin: 0.01
   input:
@@ -300,8 +301,8 @@
         members: [worker, recipient]
         housing_benefit_eligible: true
   output:
-    # One claimant determines both premiums. Only the component is common.
-    housing_benefit_applicable_amount: (142.25 + 47.70 + 60.60) * 52
+    # Sch 3 para 22(1): no component beside the ordinary premium.
+    housing_benefit_applicable_amount: (142.25 + 60.60) * 52
     enhanced_disability_premium: 0
 
 - name: The partner on ESA claims with the enhanced premium
@@ -321,7 +322,7 @@
         members: [worker, recipient]
         housing_benefit_eligible: true
   output:
-    # One claimant determines both premiums. Only the component is common.
+    # Sch 3 paras 6, 15(1)(a) and 24. No ordinary premium: para 13(9).
     housing_benefit_applicable_amount: (142.25 + 47.70 + 29.75) * 52
     enhanced_disability_premium: 0
 
@@ -388,3 +389,50 @@
         housing_benefit_eligible: true
   output:
     housing_benefit_applicable_amount: (142.25 + 47.70) * 52
+
+- name: With 39 support weeks a year of the ordinary premium is worth more
+  period: 2025
+  absolute_error_margin: 0.01
+  input:
+    people:
+      able:
+        age: 45
+        is_disabled_for_benefits: true
+      recipient:
+        age: 43
+        esa_contrib_use_assessed_award: true
+        esa_contrib_assessed_conditions_met: true
+        esa_contrib_assessed_support_group_weeks: 39
+        esa_contrib_assessed_assessment_phase_weeks: 13
+    benunits:
+      family:
+        members: [able, recipient]
+        housing_benefit_eligible: true
+        would_claim_uc: false
+  output:
+    # £61.65 x 52 = £3,205.80 against (£48.50 + £30.25) x 39 = £3,071.25.
+    housing_benefit_applicable_amount: (144.65 + 61.65) * 52
+
+- name: The partner named as claimant gets 39 weeks of the component and enhanced premium
+  period: 2025
+  absolute_error_margin: 0.01
+  input:
+    people:
+      able:
+        age: 45
+        is_disabled_for_benefits: true
+      recipient:
+        age: 43
+        is_housing_benefit_claimant: true
+        esa_contrib_use_assessed_award: true
+        esa_contrib_assessed_conditions_met: true
+        esa_contrib_assessed_support_group_weeks: 39
+        esa_contrib_assessed_assessment_phase_weeks: 13
+    benunits:
+      family:
+        members: [able, recipient]
+        housing_benefit_eligible: true
+        would_claim_uc: false
+  output:
+    # Sch 3 para 13(9): no ordinary premium for this claimant.
+    housing_benefit_applicable_amount: 144.65 * 52 + (48.50 + 30.25) * 39

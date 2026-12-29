@@ -595,6 +595,12 @@ def is_supplied_input(population, variable_name: str, period: Period, value) -> 
     return supplied is not None and np.array_equal(supplied, value)
 
 
+# Values the model stored itself (set_model_value) that an export still holds: a
+# simulation built from it then keeps who was drawn as a new claimant, also at
+# another share or from fewer rows.
+EXPORTED_MODEL_VALUES = frozenset({"uc_receives_new_claimant_health_element"})
+
+
 def _supplied_value(population, variable_name: str, period: Period):
     """``supplied_input``, for any variable."""
     simulation = population.simulation
@@ -642,10 +648,16 @@ def exported_input(
     left out even where the simulation carries it into the year.
 
     A neutralized or abolished variable reads as its default, so neither applies.
+    A value of ``EXPORTED_MODEL_VALUES`` stored for the year goes in too.
     """
     variable = simulation.tax_benefit_system.get_variable(variable_name)
     if variable.is_neutralized or simulation._abolished(variable_name, period):
         return False, []
+    if (
+        variable_name in EXPORTED_MODEL_VALUES
+        and simulation._get_recorded_input_array(variable_name, period) is not None
+    ):
+        return True, []
     population = simulation.get_variable_population(variable_name)
     supplied = [
         each
