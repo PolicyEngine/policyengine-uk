@@ -3,6 +3,7 @@ from policyengine_uk.variables.gov.dwp.housing_benefit.applicable_income._net_ea
     without_excluded_basic_income,
 )
 from policyengine_uk.utils.class_2 import class_2_liable
+from policyengine_uk.utils.income_tax import uk_or_scottish_basic_rate
 from policyengine_uk.utils.legacy_means_test_tax import (
     TAXED_BUT_NOT_COUNTED_BENEFITS,
     tax_on_counted_income_from_withdrawn_allowance,
@@ -87,15 +88,7 @@ def _self_employed_net_profit(person, period, parameters, london):
         ),
         0,
     )
-    # The basic rate is the first band of the rest-of-UK scale (ITA 2007
-    # s. 6(2)) and the second of the Scottish scale, after the starter rate,
-    # as in carers_allowance_earnings.
-    scottish_scale = person.simulation.tax_benefit_system.parameters.gov.hmrc.income_tax.rates.scotland.rates
-    basic_rate = where(
-        person("pays_scottish_income_tax", period),
-        scottish_scale.brackets[1].rate(period.start),
-        income_tax.rates.uk.rates[0],
-    )
+    basic_rate = uk_or_scottish_basic_rate(person, period, income_tax.rates)
     notional_tax = basic_rate * max_(0, profit - allowances)
     notional_class_4 = (
         person("ni_class_4_liable", period)

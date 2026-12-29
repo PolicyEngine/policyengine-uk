@@ -5,6 +5,7 @@ from policyengine_uk.utils.single_precision import exact_amount
 from policyengine_uk.utils.income_tax import (
     first_extended_scottish_threshold,
     supplied_tax_input,
+    uses_scottish_income_tax,
 )
 from policyengine_uk.utils.legacy_means_test_tax import (
     TAXED_BUT_NOT_COUNTED_BENEFITS,
@@ -207,6 +208,7 @@ def _pays_above_basic_rate(person, period, parameters, gross_gift):
     FA 2004 s. 192(4) and (4B) raise the basic and higher rate limits only for
     someone charged at the higher or additional rate, and s. 192(4A) raises the
     Scottish limits only for someone charged above the Scottish basic rate.
+    Before 2017-18 a Scottish taxpayer had the UK limits and s. 192(4).
     Dividends, savings from 2017-18 and, outside Scotland, property income from
     2027-28 have rates of their own, which do not count.
     """
@@ -224,7 +226,7 @@ def _pays_above_basic_rate(person, period, parameters, gross_gift):
     scale = rates.scotland.rates
     limit = scale.thresholds[first_extended_scottish_threshold(scale)]
     return where(
-        person("pays_scottish_income_tax", period),
+        uses_scottish_income_tax(person, period),
         non_savings > limit + gross_gift,
         above,
     )

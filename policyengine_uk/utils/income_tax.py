@@ -560,6 +560,11 @@ def starting_rate_limit_used_by_relief_at_source(person, period):
     rates = income_tax.rates
     extra_band = 0
     scale = rates.scotland.rates
+    scottish = uses_scottish_income_tax(person, period)
+    on_uk_limits = uses_scottish_rates_on_uk_limits(person, period)
+    if on_uk_limits.any():
+        scale = scottish_rates_on_uk_limits(person, period, rates)
+        scottish = on_uk_limits
     basic_rate = rates.uk.rates[0]
     savings_rate = rates.savings.basic
     if len(scale.rates) > 1 and scale.rates[0] < basic_rate and savings_rate > 0:
@@ -578,7 +583,7 @@ def starting_rate_limit_used_by_relief_at_source(person, period):
         # Round towards relief at the model's float32 precision so a
         # rounded-up tax charge cannot eat into the starter-rate credit.
         adjusted = np.nextafter(adjusted.astype(np.float32), np.float32(0))
-        applies = person("pays_scottish_income_tax", period) & (missing > 0)
+        applies = scottish & (missing > 0)
         hidden = np.where(applies, adjusted, hidden)
         # Once taxed interest runs out, extra band can release allowances
         # against dividends at less than basic rate too.
@@ -666,6 +671,139 @@ def scottish_property_tax_scale(scotland):
     return property_scale
 
 
+def _scottish_brackets_2016_17(person, period):
+    """The rate of each Scottish bracket in force in 2016-17, by its index.
+
+    Read each rate from its own bracket. The scale at an instant sorts its
+    brackets by the Scottish limits, which had no effect in that year.
+    """
+    brackets = person.simulation.tax_benefit_system.parameters.gov.hmrc.income_tax.rates.scotland.rates.brackets
+    return {
+        index: bracket.rate(period.start)
+        for index, bracket in enumerate(brackets)
+        if bracket.threshold(period.start) is not None
+        and bracket.rate(period.start) is not None
+    }
+
+
+def scottish_limits_apply(person, period):
+    """Whether the Scottish scale applies with its own limits in the year.
+
+    It does from 2017-18. For 2016-17 it does only where a reform adds or
+    removes a Scottish band: the UK limits have no place for such a band, so
+    the reform's own bands apply. The starter, intermediate and top brackets
+    (0, 2 and 5) came later.
+    """
+    if period.start.year != 2016:
+        return period.start.year > 2016
+    return set(_scottish_brackets_2016_17(person, period)) != {1, 3, 4}
+
+
+def uses_scottish_income_tax(person, period):
+    """Whether the Scottish rates and limits both apply to the person's income.
+
+    The Scottish Parliament first set its own limits for 2017-18. In 2016-17
+    it set rates only (``uses_scottish_rates_on_uk_limits``). In 2015-16 there
+    was no Scottish rate (SI 2015/2000 art. 3). The Scottish scale returns its
+    2017-18 values for earlier years, so test the year here.
+    https://www.legislation.gov.uk/ukpga/2007/3/section/11A/2016-04-06
+    https://www.legislation.gov.uk/uksi/2015/2000/article/3/made
+    """
+    if not scottish_limits_apply(person, period):
+        return person.filled_array(False)
+    return person("pays_scottish_income_tax", period)
+
+
+def uses_scottish_rates_on_uk_limits(person, period):
+    """Whether the person pays Scottish rates within the UK limits: 2016-17.
+
+    The Scottish Parliament set one Scottish rate, 10%, which replaced the 10
+    points taken off each UK rate (ITA 2007 s. 6A), and s. 11A(1)-(3) charged
+    the result on income that would otherwise bear each UK rate. So a Scottish
+    taxpayer paid 20%, 40% and 45% on the UK limits.
+    https://www.legislation.gov.uk/ukpga/2007/3/section/6A/2016-04-06
+    https://www.legislation.gov.uk/ukpga/2007/3/section/11A/2016-04-06
+    """
+    if period.start.year != 2016 or scottish_limits_apply(person, period):
+        return person.filled_array(False)
+    return person("pays_scottish_income_tax", period)
+
+
+# The Scottish basic, higher and additional rates of 2016-17 as enacted: the UK
+# rates less 10 points, plus the 10% Scottish rate.
+SCOTTISH_RATES_2016_17 = (0.2, 0.4, 0.45)
+
+
+def scottish_rate_changes_2016_17(person, period):
+    """How many points a reform adds to each Scottish rate of 2016-17: basic,
+    higher and additional.
+
+    ITA 2007 s. 6A worked out each Scottish rate from the UK rate, so a change
+    in a UK rate reaches Scottish taxpayers as well. The Scottish parameters
+    hold the resulting rates, 20%, 40% and 45%. A reform of one of them stands
+    for the points it adds to the rate that s. 6A gives. Read this only where
+    ``uses_scottish_rates_on_uk_limits`` holds for someone.
+    """
+    rates = _scottish_brackets_2016_17(person, period)
+    return tuple(
+        rates[index] - enacted
+        for index, enacted in zip((1, 3, 4), SCOTTISH_RATES_2016_17)
+    )
+
+
+def scottish_rates_on_uk_limits(person, period, rates):
+    """The Scottish basic, higher and additional rates on the UK limits.
+
+    The additional rate's change also applies to the model's optional extra
+    bracket, as the Welsh one does. Read this only for 2016-17.
+    """
+    changes = scottish_rate_changes_2016_17(person, period)
+    if not any(changes):
+        return rates.uk
+    scale = rates.uk.copy()
+    scale.rates = [
+        rate + changes[min(index, 2)] for index, rate in enumerate(rates.uk.rates)
+    ]
+    return scale
+
+
+def uk_or_scottish_basic_rate(person, period, rates):
+    """The basic rate, or for a Scottish taxpayer the Scottish basic rate.
+
+    There was no Scottish rate before 2016-17. In 2016-17 it follows the UK
+    rate (``scottish_rates_on_uk_limits``). From 2017-18 it is the second
+    bracket of the Scottish scale, after the starter rate. Read it from the
+    parameter tree, which keeps the null starter bracket of 2017-18 in place.
+
+    Where a reform removes that bracket, the law has no Scottish basic rate to
+    give. The band that then stands in its place counts: the lowest one left, or
+    the second from 2018-19, when Scotland has a starter rate. If no band is left,
+    the UK basic rate counts.
+
+    Always give one float64 rate a person. The benefit formulas multiply it by
+    float32 amounts, and a plain number would leave the product in float32. A
+    person's result would then depend on whether the simulation also holds a
+    Scottish taxpayer.
+    """
+    uk_rate = rates.uk.rates[0]
+    scottish = person("pays_scottish_income_tax", period)
+    if period.start.year < 2016 or not scottish.any():
+        return np.full(scottish.shape, uk_rate, dtype=np.float64)
+    if not scottish_limits_apply(person, period):
+        scottish_rate = scottish_rates_on_uk_limits(person, period, rates).rates[0]
+    else:
+        scottish_scale = person.simulation.tax_benefit_system.parameters.gov.hmrc.income_tax.rates.scotland.rates
+        basic = scottish_scale.brackets[1]
+        scottish_rate = basic.rate(period.start)
+        if scottish_rate is None or basic.threshold(period.start) is None:
+            in_force = rates.scotland.rates.rates
+            place = 1 if period.start.year >= 2018 else 0
+            scottish_rate = (
+                in_force[min(place, len(in_force) - 1)] if in_force else uk_rate
+            )
+    return np.where(scottish, scottish_rate, uk_rate)
+
+
 def uses_welsh_income_tax(person, period):
     """Apply the annual Welsh declaration from the first Welsh tax year.
 
@@ -712,8 +850,19 @@ def calc_main_income_tax(person, period, rates, income, gross_gift=None):
             calc_income_tax_with_gift_aid(welsh, income, gross_gift),
             non_scottish_tax,
         )
+    scottish_on_uk_limits = uses_scottish_rates_on_uk_limits(person, period)
+    if scottish_on_uk_limits.any():
+        non_scottish_tax = np.where(
+            scottish_on_uk_limits,
+            calc_income_tax_with_gift_aid(
+                scottish_rates_on_uk_limits(person, period, rates),
+                income,
+                gross_gift,
+            ),
+            non_scottish_tax,
+        )
     return np.where(
-        person("pays_scottish_income_tax", period),
+        uses_scottish_income_tax(person, period),
         calc_income_tax_with_gift_aid(
             scottish,
             income,
