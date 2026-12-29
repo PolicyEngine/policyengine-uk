@@ -14,21 +14,26 @@ from policyengine_uk.variables.gov.local_authorities.council_tax_reduction.confi
 )
 
 
-def _payment_weeks(person, period, csp, amount, rate, *, additional=False):
+def _payment_weeks(
+    person, period, csp, amount, rate, *, opening=False, additional=False
+):
     """The award weeks that ``amount`` was paid for.
 
     Weeks that were entered hold. Otherwise the amount settles them, because an
     award week always brings the full weekly rate. Without a count of the people
     cared for, ``rate`` is the one for a single person. The amount can then only
-    shorten the weeks of Carer Support Payment.
+    shorten the weeks of Carer Support Payment. In the ``opening`` year both
+    payments began on 15 March, so weeks of Carer Support Payment aren't theirs.
     """
     support = person("carer_support_payment_weeks", period)
     care = person("carer_additional_person_weeks", period)
     own = care if additional else support
+    if opening and not additional:
+        own = np.full_like(support, -1)
     counted = (
         person("carer_additional_people_count", period) > 0 if additional else True
     )
-    # Without a rate for the year, spread the amount over the year.
+    # Without any rate, spread the amount over the year.
     paid = where(rate > 0, amount / where(rate > 0, rate, 1), WEEKS_IN_YEAR)
     weeks = carer_support_payable_weeks(person, period, csp, additional=additional)
     weeks = select([weeks > 0, own > 0, support > 0], [weeks, own, support], paid)
@@ -51,8 +56,18 @@ def _carer_award(
     scotland = parameters(period).gov.social_security_scotland
     csp = scotland.carer_support_payment
     people = max_(1, person("carer_additional_people_count", period))
+    # 2025-26 has no rate for the year, only the one of its last weeks.
+    opening = not csp.supplement > 0
+    supplement_rate = csp.supplement_opening_rate if opening else csp.supplement
+    p = scotland.carer_additional_person_payment
+    additional_rate = p.opening_rate if opening else p.rate
     payments = (
-        (supplement, _payment_weeks(person, period, csp, supplement, csp.supplement)),
+        (
+            supplement,
+            _payment_weeks(
+                person, period, csp, supplement, supplement_rate, opening=opening
+            ),
+        ),
         (
             additional,
             _payment_weeks(
@@ -60,7 +75,8 @@ def _carer_award(
                 period,
                 csp,
                 additional,
-                people * scotland.carer_additional_person_payment.rate,
+                people * additional_rate,
+                opening=opening,
                 additional=True,
             ),
         ),
