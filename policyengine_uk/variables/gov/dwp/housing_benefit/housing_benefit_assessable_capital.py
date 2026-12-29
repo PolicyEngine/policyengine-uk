@@ -6,7 +6,6 @@ from policyengine_uk.utils.capital_valuation import (
     valued_household_sources,
     valued_person_capital,
 )
-from policyengine_uk.utils.supplied_inputs import has_newer_input
 from policyengine_uk.variables.gov.dwp._person_capital_pool import (
     counted_person_sources,
 )
@@ -23,12 +22,7 @@ def family_capital(benunit, period, parameters, p):
     total = household.transform_and_bubble_up(group.sum(adults))
     report = exact_amount(benunit("benunit_reported_capital", period))
     financial = {k: v for k, v in amounts.items() if k not in p.property_sources}
-    if (not financial and not counted_person_sources(p, parameters(period))) or (
-        "savings" in financial
-        and has_newer_input(
-            group, "savings", benunit, "benunit_reported_capital", period
-        )
-    ):
+    if not financial and not counted_person_sources(p, parameters(period)):
         report = np.full_like(report, -1)
 
     def value(sources):
@@ -78,9 +72,8 @@ class housing_benefit_assessable_capital(Variable):
         "remainder by claimant and partner counts; children and young persons add no "
         "weight. A nonnegative benunit_reported_capital includes the family's "
         "own ISAs. Only its excess over them reduces the savings shared among "
-        "families without reports. Ignore older reports when newer savings are "
-        "entered, and ignore reports when no financial source counts. All "
-        "families share net property by claimant and partner counts. "
+        "families without reports. Reports don't count when no financial "
+        "source does. All families share net property by claimant and partner counts. "
         "A nonnegative housing_benefit_reported_capital replaces this family's "
         "whole assessment without changing other families' shares. "
         "For savings credit alone, it uses the Pension Credit capital "
