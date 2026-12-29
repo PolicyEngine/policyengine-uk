@@ -382,3 +382,25 @@
         would_claim_uc: false
   output:
     WTC_childcare_element: 3794.58
+
+# £9.50 rounds up to £10 (reg 15(1)), so this is the case above again.
+- name: A fall of £9.50 a week in September counts as £10
+  period: 2024
+  absolute_error_margin: 0.01
+  input:
+    people:
+      parent:
+        age: 40
+        is_claimant_or_partner: true
+        weekly_hours: 16
+        employment_income: 7500
+        child_tax_credit_reported: 1
+        working_tax_credit_reported: 1
+      older: {age: 15, date_of_birth: 20090406, is_claimant_or_partner: false, childcare_expenses: 494}
+      younger: {age: 8, date_of_birth: 20160406, is_claimant_or_partner: false, childcare_expenses: 5200}
+    benunits:
+      family:
+        members: [parent, older, younger]
+        would_claim_uc: false
+  output:
+    WTC_childcare_element: 3794.58
