@@ -112,11 +112,13 @@ def test_band_i_outside_wales_is_left_alone():
     assert taxes[2] == taxes[3]
 
 
-def test_payments_read_the_charged_band_in_england_only():
+def test_payments_count_the_disabled_band_reduction():
+    """All read the charged band, but Wales in 2026 pays every reduced home."""
     homes = [
         (region, band, 1_800, reduced, [40])
         for region in REGIONS
-        for band in "ADEF"
+        for band in BANDS
+        if (region, band) != ("SCOTLAND", "I")
         for reduced in (True, False)
     ]
     for variable, year, amount in [
@@ -126,7 +128,8 @@ def test_payments_read_the_charged_band_in_england_only():
         paid = simulate(homes, year).calculate(variable, year)
         for (region, band, _, reduced, _), payment in zip(homes, paid):
             due = region != "NORTHERN_IRELAND" and (
-                band in "AD" or (band == "E" and reduced and region == "SOUTH_EAST")
+                band in "ABCD"
+                or (reduced and (band == "E" or (region == "WALES" and year == 2026)))
             )
             assert payment == due * amount, (variable, region, band, reduced)
 
