@@ -124,7 +124,10 @@ premises before the old one was due to end.
 ### When a lease runs on
 
 For a fixed term that runs on, extend the term by one year at a time. For an
-indefinite lease start at one year. To calculate just the extra tax, use a
+indefinite lease start at one year. If the tenant leaves during the added year,
+extend the term only to that day. If a new lease of the same premises is granted
+during it, enter nothing for the old lease. Leave out private assured tenancies
+from 1 May 2026: HMRC collects no tax on their rent. To calculate just the extra tax, use a
 separate calculation for the **original grant year**. Enter the full extended
 term and level annual rent, or the full revised reported value. Enter the
 previous net present value, including the part in the nil band, in
@@ -132,6 +135,8 @@ previous net present value, including the part in the nil band, in
 `new_non_residential_lease_rent_net_present_value_already_charged`.
 The model applies the same bands to both values and subtracts the earlier tax,
 with a minimum of zero. It does not schedule payments or remember earlier returns.
+It leaves out the surcharge that a non-resident tenant pays on the added years.
+Scotland repays tax if a review finds less due, but the model shows zero.
 
 For a Leeds shop let from June 2015 at £60,000 a year, use 2015, a term of
 11 and a previous value of £498,996.32 for the first extension after ten years.
@@ -144,7 +149,12 @@ reported value there is no charge.
 As for purchases, annual calculations use 30 April from 2015 onwards and
 1 January for earlier years. There is no grant date input. The £175,000
 residential rent threshold from 3 September 2008 through 31 December 2009
-therefore applies to annual 2009 only. Changes within a year can matter.
+therefore applies to annual 2009 only. By statute it starts on 22 April 2009
+([Finance Act 2009 section 10](https://www.legislation.gov.uk/ukpga/2009/10/section/10/enacted)).
+Before, SI 2008/2339 exempted most home leases up to that value, but not those
+under 21 years. Changes within a year can matter. If the bands changed between the
+day the model reads and the grant, use a year of the same tax whose reading day
+has the bands of the grant.
 
 | Grant | Rent value | Annual model | At grant |
 |---|---:|---:|---:|

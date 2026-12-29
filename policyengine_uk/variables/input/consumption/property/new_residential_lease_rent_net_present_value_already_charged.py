@@ -8,7 +8,11 @@ class new_residential_lease_rent_net_present_value_already_charged(Variable):
         "For a lease that runs on, enter the whole discounted rent value "
         "previously assessed, including any nil band. Use the grant year "
         "and enter the extended term or its full reported value for that "
-        "same year. Leave this at zero for a new lease."
+        "same year. If the bands changed between the day the model reads "
+        "(30 April, before 2015 1 January) and the grant, use a year of the "
+        "same tax whose reading day has the bands of the grant. If the tenant "
+        "leaves during the added year, extend the term only to that day. "
+        "Leave this at zero for a new lease."
     )
     entity = Household
     definition_period = YEAR
