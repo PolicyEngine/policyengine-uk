@@ -1,4 +1,5 @@
 from policyengine_uk.model_api import *
+from policyengine_uk.utils.carried_interest import assessed_without_carried_interest
 from policyengine_uk.utils.uc_income_tax import (
     tax_on_trade_from_withdrawn_allowance,
     uc_income_tax_on_earnings_slice,
@@ -36,5 +37,10 @@ class uc_income_tax_on_earnings(Variable):
     ]
 
     def formula(person, period, parameters):
+        without = assessed_without_carried_interest(
+            person, period, "uc_income_tax_on_earnings"
+        )
+        if without is not None:
+            return without
         tax = uc_income_tax_on_earnings_slice(person, period, parameters)
         return tax + tax_on_trade_from_withdrawn_allowance(person, period, parameters)

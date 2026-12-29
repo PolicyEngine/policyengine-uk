@@ -14,7 +14,8 @@ class ni_class_4_profits_before_losses(Variable):
         "ss. 783AF and 783AI), so no Class 4 NICs are due on income it covers "
         "(HMRC BIM86052). As for income tax in this model, a negative "
         "self_employment_income, or capital allowances in excess of profit, "
-        "create no loss here; supply losses through trading_loss."
+        "create no loss here; supply losses through trading_loss. Includes "
+        "carried_interest_profits, the deemed trade from 2026-27."
     )
     definition_period = YEAR
     unit = GBP
@@ -22,6 +23,10 @@ class ni_class_4_profits_before_losses(Variable):
         dict(
             title="Social Security Contributions and Benefits Act 1992, s. 15(1)(b)",
             href="https://www.legislation.gov.uk/ukpga/1992/4/section/15",
+        ),
+        dict(
+            title="Income Tax (Trading and Other Income) Act 2005, s. 23I",
+            href="https://www.legislation.gov.uk/ukpga/2005/5/section/23I",
         ),
         dict(
             title="Capital Allowances Act 2001, s. 247",
@@ -39,4 +44,8 @@ class ni_class_4_profits_before_losses(Variable):
         # trading_allowance_deduction is the allowance's relief beyond actual
         # expenses and capital allowances, so the two do not stack.
         trading_allowance = person("trading_allowance_deduction", period)
-        return max_(profit - capital_allowances - trading_allowance, 0)
+        # Carried interest is a deemed trade of its own from 2026-27 (ITTOIA
+        # 2005 s. 23I, in the same Chapter), so a loss here does not reduce it.
+        return max_(profit - capital_allowances - trading_allowance, 0) + person(
+            "carried_interest_profits", period
+        )
