@@ -3,6 +3,7 @@ from collections import Counter
 from pathlib import Path
 
 import pytest
+from policyengine_core.periods import period
 
 from policyengine_uk import Simulation
 from policyengine_uk.tests.test_cps_marriage_tax_reforms import (
@@ -17,6 +18,9 @@ from policyengine_uk.tests.test_cps_marriage_tax_reforms import (
     couple,
     households,
     round_trip_baseline_aggregate,
+)
+from policyengine_uk.variables.gov.hmrc.pensions.low_earners_pension_payment import (
+    exact_rate_income,
 )
 
 pytestmark = pytest.mark.usefixtures("cloned_uk_tax_benefit_system")
@@ -342,6 +346,19 @@ def test_supplied_aggregate_counts_the_transfer_in_the_pension_charge_and_cgt():
         assert simulation.calculate("income_tax", year) == pytest.approx([8_404, 0, 0])
 
 
+def test_exact_pension_limit_counts_the_transfer_beside_a_supplied_aggregate():
+    """£62,840 less the £12,570 supplied and the £12,570 transferred."""
+    year = 2026
+    simulation, aggregate = round_trip_baseline_aggregate(
+        couple(year, 62_840), year, {}
+    )
+    assert aggregate.tolist() == [12_570, 12_570, 12_570]
+    income = exact_rate_income(simulation.populations["person"], period(year))
+    assert income.tolist() == [37_700, 0, 0]
+    model = simulation.calculate("non_savings_taxable_income", year)
+    assert model.tolist() == [37_700, 0, 0]
+
+
 def supplied_tapered_debit(situation, settings):
     """Capture a prior cut on £124,000, using a forced diagnostic election.
 
@@ -552,6 +569,9 @@ REVIEWED_READERS = {
         # name the variable among those the expanded reform replaces only in
         # its own years.
         "marriage_tax_reforms.py": 3,
+        # The exact sum of the parts, and what the effective aggregate adds to
+        # the raw one.
+        "low_earners_pension_payment.py": 2,
         # Both calculations read the aggregate through income_tax_base.
         "savings_allowance.py": 1,
         "tax_band.py": 3,

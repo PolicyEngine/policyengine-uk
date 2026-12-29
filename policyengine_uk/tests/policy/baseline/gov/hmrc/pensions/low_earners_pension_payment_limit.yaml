@@ -1,0 +1,260 @@
+# FA 2004 ss. 192(4) and 193A. At £37,700 taxable there is no
+# extension. The £20,000 annual allowance excess saves another £4,000.
+- name: A loss leaves exactly £50,270 before net pay
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    region: LONDON
+    age: 40
+    employment_income: 90_000.02
+    benefits_in_kind: 10_268.02
+    trading_loss: 49_998.04
+    employee_pension_contributions: 50_270
+    employer_pension_contributions: 29_730
+  output:
+    low_earners_pension_payment: 0
+
+# £51,270.04 less £1,000.03 leaves £50,270.01. The £2,000
+# extension still applies, so net pay saves at least the basic rate.
+- name: A penny above the limit after net pay
+  period: 2027
+  absolute_error_margin: 0.01
+  input:
+    region: LONDON
+    age: 40
+    employment_income: 51_270.04
+    employee_pension_contributions: 1_000.03
+    personal_pension_contributions: 2_000
+    dividend_income: 20_000.09
+  output:
+    low_earners_pension_payment: 0
+
+# The penny can be a small pension without an entry of its own. It is taxed
+# above the limit, so relief at source would have saved £4,000 of the charge.
+- name: An entered total can hold a penny that is above the limit
+  period: 2025
+  absolute_error_margin: 0.01
+  input:
+    region: LONDON
+    age: 40
+    employment_income: 50_270
+    employee_pension_contributions: 50_270
+    employer_pension_contributions: 29_730
+    net_income: 50_270.01
+  output:
+    low_earners_pension_payment: 2_514
+
+# The penny can be an expense without an entry of its own.
+- name: An entered total can hold an expense that ends at the limit
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    region: LONDON
+    age: 40
+    employment_income: 50_270.01
+    employee_pension_contributions: 50_270
+    employer_pension_contributions: 29_730
+    net_income: 50_270
+  output:
+    low_earners_pension_payment: 0
+
+# Of the £600, £599 is above £12,570: £120 less £119.80.
+- name: An entered total can be a pound below the wages
+  period: 2025
+  absolute_error_margin: 0.01
+  input:
+    region: LONDON
+    age: 40
+    employment_income: 13_170
+    employee_pension_contributions: 600
+    net_income: 13_169
+  output:
+    low_earners_pension_payment: 0.20
+
+# £0.22 / 0.8 = £0.275 raises the limit to £37,700.275. £37,700.28 is taxable.
+# Relief at source: £50,269 x 20% + £20,000 x 20% + £0.005 x 20% = £14,053.80.
+# Net pay: £37,700.275 x 20% + £0.005 x 40% + £4,000 = £11,540.06.
+- name: Gift Aid of 22p leaves half a penny above the raised limit
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    region: LONDON
+    age: 35
+    employment_income: 50_270.28
+    employee_pension_contributions: 50_269
+    employer_pension_contributions: 29_731
+    capital_gains: 10_000
+    gift_aid: 0.22
+  output:
+    low_earners_pension_payment: 2_513.74
+
+- name: A penny less is below the limit that 22p raises
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    region: LONDON
+    age: 35
+    employment_income: 50_270.27
+    employee_pension_contributions: 50_269
+    employer_pension_contributions: 29_731
+    capital_gains: 10_000
+    gift_aid: 0.22
+  output:
+    low_earners_pension_payment: 0
+
+# £0.06 / 0.8 = £0.075: £37,700.08 is above £37,700.075.
+- name: Gift Aid of 6p leaves half a penny above the raised limit
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    region: LONDON
+    age: 35
+    employment_income: 50_270.08
+    employee_pension_contributions: 50_269
+    employer_pension_contributions: 29_731
+    capital_gains: 10_000
+    gift_aid: 0.06
+  output:
+    low_earners_pension_payment: 2_513.78
+
+- name: Gift Aid of 8p raises the limit by exactly 10p
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    region: LONDON
+    age: 35
+    employment_income: 50_270.10
+    employee_pension_contributions: 50_269
+    employer_pension_contributions: 29_731
+    capital_gains: 10_000
+    gift_aid: 0.08
+  output:
+    low_earners_pension_payment: 0
+
+- name: An entered total stands beside Gift Aid of 22p
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    region: LONDON
+    age: 35
+    employment_income: 50_270.27
+    employee_pension_contributions: 50_269
+    employer_pension_contributions: 29_731
+    capital_gains: 10_000
+    gift_aid: 0.22
+    net_income: 50_270.28
+  output:
+    low_earners_pension_payment: 2_513.74
+
+# £0.30 / 0.8 = £0.375: £37,700.375 taxable is at the limit, not above it.
+- name: A fraction of a penny that ends at the raised limit
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    region: LONDON
+    age: 35
+    employment_income: 50_270.375
+    employee_pension_contributions: 50_269
+    employer_pension_contributions: 29_731
+    capital_gains: 10_000
+    gift_aid: 0.3
+  output:
+    low_earners_pension_payment: 0
+
+# Half of £4,000.05 of joint rent. £0.02 / 0.8 = £0.025.
+- name: Half of an odd penny of rent that ends at the raised limit
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    region: LONDON
+    age: 35
+    employment_income: 48_270
+    property_income: 2_000.025
+    employee_pension_contributions: 48_269
+    employer_pension_contributions: 31_731
+    capital_gains: 10_000
+    gift_aid: 0.02
+  output:
+    low_earners_pension_payment: 0
+
+# Relief at source: £48,269 x 20% + £4,000 + £0.01 x 20% = £13,653.80.
+# Net pay: £37,700.025 x 20% + £0.01 x 40% + £4,000 = £11,540.01.
+- name: A penny more is above the limit
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    region: LONDON
+    age: 35
+    employment_income: 48_270.01
+    property_income: 2_000.025
+    employee_pension_contributions: 48_269
+    employer_pension_contributions: 31_731
+    capital_gains: 10_000
+    gift_aid: 0.02
+  output:
+    low_earners_pension_payment: 2_113.79
+
+# Net pay saves £200 less £125 of dividend tax, relief at source £200 + £250.
+- name: Dividends beside pay that ends at the raised limit after net pay
+  period: 2027
+  absolute_error_margin: 0.01
+  input:
+    region: LONDON
+    age: 35
+    employment_income: 51_270.375
+    employee_pension_contributions: 1_000
+    personal_pension_contributions: 2_000
+    dividend_income: 20_000
+    gift_aid: 0.3
+  output:
+    low_earners_pension_payment: 375
+
+# £0.06 / 0.8 = £0.075: the entered £50,270.075 is at the limit.
+- name: An entered total with half a penny of expenses ends at the limit
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    region: LONDON
+    age: 35
+    employment_income: 50_270.08
+    employee_pension_contributions: 50_267
+    employer_pension_contributions: 29_733
+    capital_gains: 10_000
+    gift_aid: 0.06
+    net_income: 50_270.075
+  output:
+    low_earners_pension_payment: 0
+
+# £0.04 / 0.8 = £0.05: £37,700.06 is above. (£50,267 - £37,700.06) x 20%.
+- name: An entered total with half a penny more is above the limit
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    region: LONDON
+    age: 35
+    employment_income: 50_270.055
+    employee_pension_contributions: 50_267
+    employer_pension_contributions: 29_733
+    capital_gains: 10_000
+    gift_aid: 0.04
+    net_income: 50_270.06
+  output:
+    low_earners_pension_payment: 2_513.39
+
+# £13,107.29 / 0.8 = £16,384.1125 raises the limit to £54,084.1125, and
+# £54,084.12 is taxable. Relief at source would save £13,200 + £4,000.
+# Net pay saves £10,816.83 + £4,000. The gains cover the tax on the gift.
+- name: A large gift beside an entered total
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    region: LONDON
+    age: 35
+    employment_income: 66_654.12
+    net_income: 66_654.12
+    employee_pension_contributions: 66_000
+    employer_pension_contributions: 14_000
+    capital_gains: 30_000
+    gift_aid: 13_107.29
+  output:
+    low_earners_pension_payment: 2_383.18

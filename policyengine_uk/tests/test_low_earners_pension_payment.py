@@ -264,7 +264,7 @@ def test_an_election_the_relief_makes_possible_is_not_kept_without_it():
         worker(50_270, 45_000),
         # £10,054 is less than the £13,404.62 of tax on wages and dividends.
         worker(50_270, 50_270, dividend_income=20_000),
-        # Able to elect with or without the relief: £120 - £86 for wages of
+        # Able to elect with or without the relief: £120 - £120 for wages of
         # £13,000, whose cut allowance of £11,310 leaves all £600 saving 20%.
         worker(13_000),
         worker(11_000),
@@ -286,9 +286,8 @@ def test_an_election_the_relief_makes_possible_is_not_kept_without_it():
     "personal, interest, expected",
     [
         # Setting £10 of allowance against interest leaves £37,700 of wages
-        # taxed and extends the limit (ITA 2007 s. 25(2)), so they can elect
-        # without the relief too. The law gives £142: £7,760 - £7,618. The model
-        # doesn't make that choice in the tax without relief, so it pays nothing.
+        # taxed, exactly at the limit. No part is above it, so s. 192(4)
+        # does not extend the limit.
         (13_000, 1_400, 0),
         # £7,760 - £7,538: they can elect either way.
         (13_000, 0, 222),
@@ -1019,3 +1018,85 @@ def test_rounding_in_the_income_left_does_not_stop_the_payment(interest):
     )
     payment = simulate(2029, [person], "NORTHERN_IRELAND").calculate(PAYMENT, 2029)
     assert payment[0] == pytest.approx(250.34, abs=0.02)
+
+
+def test_step_three_at_the_limit_for_both_spouses():
+    # £80,000 of contributions leaves a £20,000 excess. At or below
+    # the limit the extra £4,000 saved on its charge covers the shortfall.
+    # Above it Step 3 also saves £4,000, leaving £12,570 x 20%.
+    rng = np.random.default_rng(3804)
+    people, couples, expected = [], [], []
+    for loss, benefit in rng.integers(1, 2_400_000, size=(300, 2)):
+        for penny in (-1, 0, 1):
+            couples.append([f"person_{len(people) + i}" for i in range(2)])
+            for kind in (0, benefit):
+                wages = (5_027_000 + penny + loss + benefit - kind) / 100
+                people.append(
+                    worker(
+                        wages,
+                        50_270,
+                        employer_pension_contributions=29_730,
+                        benefits_in_kind=kind / 100,
+                        trading_loss=(loss + benefit) / 100,
+                    )
+                )
+                expected.append(2_514 if penny > 0 else 0)
+    sim = simulate(2026, people, benunits=couples, households=couples)
+    assert sim.calculate(PAYMENT, 2026) == pytest.approx(expected, abs=0.01)
+
+
+@pytest.mark.parametrize(
+    "name, own",
+    [
+        ("net_income", 13_000),
+        ("net_income_before_trade_loss_relief", 13_000),
+        ("adjusted_net_income", 12_400),
+    ],
+)
+def test_an_entered_income_stands_within_a_pound(name, own):
+    # £120 less £430 x 20%, a pound of income less or more. An expense or a
+    # small pension can be in the total only. Beyond £1 the entry conflicts.
+    people = [worker(13_000, **{name: own + d}) for d in (-2, -1, 0, 1, 2)]
+    sim = simulate(2025, people, households=[[f"person_{i}"] for i in range(5)])
+    assert sim.calculate(PAYMENT, 2025) == pytest.approx(
+        [0, 34.20, 34, 33.80, 0], abs=0.01
+    )
+
+
+def test_dividend_rate_limit_after_net_pay():
+    # At or below, the £2,000 extension is lost. Before net pay it
+    # shelters £500 of taxable dividends, and Step 3 shelters another
+    # £1,000. At 35.75% less 10.75% that is £375. Above, it stays.
+    people = [
+        worker(
+            pay,
+            1_000.03,
+            personal_pension_contributions=2_000,
+            dividend_income=20_000.09,
+        )
+        for pay in (51_270.02, 51_270.03, 51_270.04)
+    ]
+    sim = simulate(2027, people, households=[[f"person_{i}"] for i in range(3)])
+    assert sim.calculate(PAYMENT, 2027) == pytest.approx([375, 375, 0], abs=0.01)
+
+
+def test_scottish_intermediate_rate_starts_above_the_basic_band():
+    from policyengine_core.periods import period
+    from policyengine_uk.variables.gov.hmrc.pensions.low_earners_pension_payment import (
+        exact_rate_income,
+        relief_at_source_rules,
+    )
+
+    # £27,491 less the £12,570 allowance reaches the £14,921 limit.
+    people = [
+        worker(pay, 0, benefits_in_kind=10_268.02, trading_loss=49_998.04)
+        for pay in (67_221.01, 67_221.02, 67_221.03)
+    ]
+    sim = simulate(2025, people, "SCOTLAND")
+    person = sim.populations["person"]
+    year = period(2025)
+    _, _, limit = relief_at_source_rules(
+        person, year, sim.tax_benefit_system.parameters
+    )
+    income = exact_rate_income(person, year)
+    assert list(income > limit) == [False, False, True]
