@@ -167,6 +167,7 @@ def test_generated_growth_and_index_groups_keep_their_capitals():
                         "obr": {
                             "metadata": {"label": "OBR"},
                             "consumer_price_index": growth,
+                            "average_earnings": growth,
                             "per_capita": {"gdp": growth},
                         },
                         "ons": {"metadata": {"label": "ONS"}, "population": growth},
