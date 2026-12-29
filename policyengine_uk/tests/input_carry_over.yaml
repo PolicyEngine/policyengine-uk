@@ -453,6 +453,9 @@ carries:
     - married_couples_allowance
     - miscellaneous_consumption
     - miscellaneous_income
+    - miscellaneous_income_from_overseas_pensions
+    - miscellaneous_income_from_royalties
+    - miscellaneous_income_from_trusts
     - mortgage_capital_repayment
     - mortgage_interest_repayment
     - national_lottery_ticket_spending
