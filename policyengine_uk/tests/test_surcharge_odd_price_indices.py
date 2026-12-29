@@ -74,7 +74,7 @@ def test_falling_index_at_each_limit(additional):
     assert actual == pytest.approx(expected, abs=0.01)
 
 
-def projected(value):
+def projected(value, parameters=system.parameters):
     """The years that the model projects from one London home of 2026."""
     home = {
         "household_id": [1],
@@ -99,7 +99,7 @@ def projected(value):
             household=pd.DataFrame(home),
             fiscal_year=2026,
         ),
-        system.parameters,
+        parameters,
     )
 
 
@@ -144,6 +144,19 @@ def test_a_single_projected_year_keeps_the_band(value):
     for year in range(2030, 2039):
         name = "high_value_council_tax_surcharge"
         assert exact.calculate(name, year)[0] == above.calculate(name, year)[0], year
+
+
+def test_an_edited_home_a_penny_below_the_limit_stays_below():
+    # £2,000,000 x 1.12132703 / 1.10000049 = £2,038,775.5100...
+    reform = house_price_reform({2026: 1.10000049, 2028: 1.12132703})
+    system = Microsimulation(dataset=projected(0), reform=reform).tax_benefit_system
+    limit = 2_000_000 * 1.12132703 / 1.10000049
+    below = math.floor(limit * 100) / 100
+    dataset = projected(0, system.parameters)
+    dataset.datasets[2028].household["main_residence_value"] = below
+    assert charge(dataset, 2028, reform) == [0]
+    dataset.datasets[2028].household["main_residence_value"] = below + 0.01
+    assert charge(dataset, 2028, reform) == [2_500]
 
 
 def test_no_growth_to_a_zero_index_in_a_dataset():
