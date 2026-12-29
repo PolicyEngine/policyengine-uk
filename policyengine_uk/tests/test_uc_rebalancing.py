@@ -945,16 +945,18 @@ def test_zero_compared_with_one_penny_in_2029_and_first_year_after_rebalancing(
             >= PROTECTED_LCWRA_2026_ANNUAL
         )
 
-    # First year after REBALANCING_YEARS (2033-34): elements.disabled.amount
-    # applies directly again (£0 * 12 = £0 vs £0.01 * 12 = £0.12).
-    assert zero_sim.calculate("uc_LCWRA_element", AFTER_REBALANCING_YEAR)[0] == 0
-    assert penny_sim.calculate("uc_LCWRA_element", AFTER_REBALANCING_YEAR)[
-        0
-    ] == pytest.approx(0.12, rel=0, abs=1e-3)
+    # UC Act 2025 s. 2 keeps both reg. 36 rows after the data projection.
+    # Uprate the s. 3 frozen rate or s. 4 floor from 2029-30 to 2033-34.
+    monthly = 217.26 if new_claimant else 460.8043321372
+    expected = 12 * monthly * 1.9183695205 / 1.768807584
+    for sim in (zero_sim, penny_sim):
+        assert sim.calculate("uc_LCWRA_element", AFTER_REBALANCING_YEAR)[
+            0
+        ] == pytest.approx(expected, rel=0, abs=0.01)
     assert (
         penny_sim.calculate("universal_credit", AFTER_REBALANCING_YEAR)[0]
         - zero_sim.calculate("universal_credit", AFTER_REBALANCING_YEAR)[0]
-    ) == pytest.approx(0.12, rel=0, abs=1e-2)
+    ) == pytest.approx(0, rel=0, abs=0.01)
 
 
 @pytest.mark.parametrize("new_claimant", [False, True])
