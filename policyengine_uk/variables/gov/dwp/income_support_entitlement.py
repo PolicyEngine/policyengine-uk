@@ -1,4 +1,5 @@
 from policyengine_uk.model_api import *
+from policyengine_uk.utils.benefit_unit import occupied_value
 
 
 class income_support_entitlement(Variable):
@@ -32,8 +33,12 @@ class income_support_entitlement(Variable):
         # If both adults receive it, assume their spells end together.
         # Outside the shorter spell only the longer payment can count.
         weeks = where((weeks > 0) & (weeks < WEEKS_IN_YEAR), weeks, WEEKS_IN_YEAR)
-        longest = benunit.max(where(maternity > 0, weeks, 0))
-        shortest = benunit.min(where(maternity > 0, weeks, WEEKS_IN_YEAR))
+        longest = occupied_value(benunit, benunit.max(where(maternity > 0, weeks, 0)))
+        shortest = occupied_value(
+            benunit,
+            benunit.min(where(maternity > 0, weeks, WEEKS_IN_YEAR)),
+            WEEKS_IN_YEAR,
+        )
         partial = shortest < WEEKS_IN_YEAR
         other_income = max_(0, income - benunit.sum(maternity))
         before_maternity = max_(0, amount - rate * other_income)

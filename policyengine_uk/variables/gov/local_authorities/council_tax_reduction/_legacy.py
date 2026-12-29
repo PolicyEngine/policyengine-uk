@@ -1,4 +1,5 @@
 from policyengine_uk.model_api import *
+from policyengine_uk.utils.benefit_unit import occupied_value
 from policyengine_uk.variables.gov.dwp.housing_benefit.non_dep_deduction._non_dependants import (
     deduction_per_family,
     has_earned_income,
@@ -173,7 +174,9 @@ def council_tax_reduction_joint_liability_non_dep_deductions(
     # Council tax liability includes independent tenants and joint owners.
     sharers = benunit.any(shares_council_tax_with_head(person, period))
     every = resides_with_every_joint_occupier(benunit, period, sharers=sharers)
-    in_household = benunit.max(person.household.sum(counted * every))
+    in_household = occupied_value(
+        benunit, benunit.max(person.household.sum(counted * every))
+    )
     # For a shared deduction, remove the applicant's own family but keep
     # their in-unit non-dependants. A restricted deduction is routed below.
     own_family = where(benunit.any(every), family_amount - own_in_unit, 0)
@@ -231,12 +234,15 @@ def household_non_dep_deductions(benunit, period, amounts, both_members_of_coupl
     # payer belongs to their unit.
     in_unit = person("is_benefit_unit_non_dependant_for_council_tax_reduction", period)
     own_in_unit = per_family(~joint_tenant & in_unit & ~commercial)
-    head_deduction = benunit.max(
-        person.household.sum(
-            person("is_benunit_head", period) * benunit.project(head_only)
-        )
+    head_deduction = occupied_value(
+        benunit,
+        benunit.max(
+            person.household.sum(
+                person("is_benunit_head", period) * benunit.project(head_only)
+            )
+        ),
     )
-    return (
+    deductions = (
         council_tax_reduction_joint_liability_non_dep_deductions(
             benunit, period, shared, family_amount - shared, own_in_unit
         )
@@ -248,6 +254,8 @@ def household_non_dep_deductions(benunit, period, amounts, both_members_of_coupl
         )
         + benunit("benunit_contains_household_head", period) * head_deduction
     )
+    # Residence-based shares have no household to draw on for an empty unit.
+    return occupied_value(benunit, deductions)
 
 
 def applicant_has_universal_credit(benunit, period):
