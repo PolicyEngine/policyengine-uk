@@ -1,0 +1,12 @@
+description: Rate of the unauthorised payments surcharge, an income tax charge on a surchargeable unauthorised payment a registered pension scheme makes to or in respect of a sponsoring employer, for which the employer is liable. It is on top of the unauthorised payments charge.
+values:
+  2006-04-06: 0.15
+metadata:
+  unit: /1
+  period: year
+  label: Unauthorised payments surcharge rate
+  reference:
+    - title: Finance Act 2004 s. 209(3) and (6) (employer liable; 15% of the surchargeable unauthorised payment)
+      href: https://www.legislation.gov.uk/ukpga/2004/12/section/209
+    - title: Finance Act 2004 s. 213 (surchargeable unauthorised employer payments)
+      href: https://www.legislation.gov.uk/ukpga/2004/12/section/213

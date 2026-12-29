@@ -1,0 +1,73 @@
+description: Payment in lieu of training that a tonnage tax company makes to the Maritime Training Trust for each month of training it was required, but failed, to provide for an eligible officer trainee. The amount changes on 1 October, so it is day-weighted over each financial year from 1 April. Amounts before 1 October 2013 are not coded.
+values:
+  2013-10-01:
+    value: 1_176
+    metadata:
+      reference:
+        - title: Tonnage Tax (Training Requirement) Regulations 2000 reg. 15(1)(b), as at 30 September 2014 (£1,176, substituted from 1 October 2013 by S.I. 2013/2245)
+          href: https://www.legislation.gov.uk/uksi/2000/2129/regulation/15/2014-09-30
+  2014-10-01:
+    value: 1_202
+    metadata:
+      reference:
+        - title: Tonnage Tax (Training Requirement) Regulations 2000 reg. 15(1)(b), as at 30 September 2015 (£1,202, substituted from 1 October 2014 by S.I. 2014/2394)
+          href: https://www.legislation.gov.uk/uksi/2000/2129/regulation/15/2015-09-30
+  2015-10-01:
+    value: 1_218
+    metadata:
+      reference:
+        - title: Tonnage Tax (Training Requirement) Regulations 2000 reg. 15(1)(b), as at 30 September 2016 (£1,218, substituted from 1 October 2015 by S.I. 2015/1607)
+          href: https://www.legislation.gov.uk/uksi/2000/2129/regulation/15/2016-09-30
+  2016-10-01:
+    value: 1_236
+    metadata:
+      reference:
+        - title: Tonnage Tax (Training Requirement) Regulations 2000 reg. 15(1)(b), as at 30 September 2017 (£1,236, substituted from 1 October 2016 by S.I. 2016/819)
+          href: https://www.legislation.gov.uk/uksi/2000/2129/regulation/15/2017-09-30
+  2017-10-01:
+    value: 1_259
+    metadata:
+      reference:
+        - title: Tonnage Tax (Training Requirement) Regulations 2000 reg. 15(1)(b), as at 30 September 2018 (£1,259, substituted from 1 October 2017 by S.I. 2017/882)
+          href: https://www.legislation.gov.uk/uksi/2000/2129/regulation/15/2018-09-30
+  2018-10-01:
+    value: 1_284
+    metadata:
+      reference:
+        - title: Tonnage Tax (Training Requirement) Regulations 2000 reg. 15(1)(b), as at 30 September 2019 (£1,284, substituted from 1 October 2018 by S.I. 2018/971)
+          href: https://www.legislation.gov.uk/uksi/2000/2129/regulation/15/2019-09-30
+  2019-10-01:
+    value: 1_309
+    metadata:
+      reference:
+        - title: Tonnage Tax (Training Requirement) Regulations 2000 reg. 15(1)(b), as at 30 September 2021 (£1,309, substituted from 1 October 2019 by S.I. 2019/1227)
+          href: https://www.legislation.gov.uk/uksi/2000/2129/regulation/15/2021-09-30
+  2021-10-01:
+    value: 1_326
+    metadata:
+      reference:
+        - title: Tonnage Tax (Training Requirement) Regulations 2000 reg. 15(1)(b), as at 30 September 2023 (£1,326, substituted from 1 October 2021 by S.I. 2021/1030)
+          href: https://www.legislation.gov.uk/uksi/2000/2129/regulation/15/2023-09-30
+  2023-10-01:
+    value: 1_421
+    metadata:
+      reference:
+        - title: Tonnage Tax (Training Requirement) Regulations 2000 reg. 15(1)(b), as at 30 September 2025 (£1,421, substituted from 1 October 2023 by S.I. 2023/983)
+          href: https://www.legislation.gov.uk/uksi/2000/2129/regulation/15/2025-09-30
+  2025-10-01:
+    value: 1_705
+    metadata:
+      reference:
+        - title: Tonnage Tax (Training Requirement) Regulations 2000 reg. 15(1)(b) (£1,705, substituted from 1 October 2025 by S.I. 2025/1007)
+          href: https://www.legislation.gov.uk/uksi/2000/2129/regulation/15
+metadata:
+  unit: currency-GBP
+  period: month
+  label: Tonnage tax payment in lieu of training per trainee month
+  fiscal_year_blend: true
+  fiscal_year_start: "04-01"
+  reference:
+    - title: Tonnage Tax (Training Requirement) Regulations 2000 reg. 15 (calculation of payments in lieu of training)
+      href: https://www.legislation.gov.uk/uksi/2000/2129/regulation/15
+    - title: Tonnage Tax (Training Requirement) Regulations 2000 reg. 16 (payments made to the Maritime Training Trust)
+      href: https://www.legislation.gov.uk/uksi/2000/2129/regulation/16

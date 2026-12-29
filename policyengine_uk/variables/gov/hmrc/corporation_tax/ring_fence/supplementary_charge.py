@@ -13,9 +13,12 @@ class supplementary_charge(Variable):
         "surcharge it is a separate variable here, and the R&D expenditure credit "
         "is not set against it at step 1, following HMRC's guidance on form "
         "CT600L, which limits step 1 to the corporation tax in box 475. The "
-        "rate is day-weighted from 20% to 10% in 2015-16. Not modelled: ring "
-        "fence loss relief, decommissioning relief, and the onshore and cluster "
-        "area allowances."
+        "rate is day-weighted from 20% to 10% in 2015-16. The onshore and "
+        "cluster area allowances "
+        "(firm_ring_fence_onshore_and_cluster_area_allowances) come off with "
+        "the activated investment allowance. Not modelled: ring fence loss "
+        "relief, and decommissioning relief beyond the decommissioning "
+        "special allowance and the supplied carry-back repayment."
     )
     definition_period = YEAR
     unit = GBP
@@ -31,5 +34,7 @@ class supplementary_charge(Variable):
             period
         ).gov.hmrc.corporation_tax.ring_fence.supplementary_charge.rate
         profits = firm("firm_adjusted_ring_fence_profits", period)
-        allowance = firm("firm_ring_fence_activated_allowance", period)
+        allowance = firm("firm_ring_fence_activated_allowance", period) + firm(
+            "firm_ring_fence_onshore_and_cluster_area_allowances", period
+        )
         return rate * max_(profits - allowance, 0)

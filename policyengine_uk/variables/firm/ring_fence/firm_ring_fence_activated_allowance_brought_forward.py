@@ -9,8 +9,9 @@ class firm_ring_fence_activated_allowance_brought_forward(Variable):
     documentation = (
         "Investment allowance already activated in earlier years but not used, "
         "because it was more than the adjusted ring fence profits. It reduces "
-        "this year's supplementary charge with no income limit. Onshore and "
-        "cluster area allowances, which are not modelled, can be added here. "
+        "this year's supplementary charge with no income limit. Leave out the "
+        "onshore and cluster area allowances, which the model works out "
+        "(firm_ring_fence_onshore_and_cluster_area_allowances). "
         "Defaults to 0."
     )
     definition_period = YEAR

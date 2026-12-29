@@ -1,0 +1,10 @@
+description: Rate of the unauthorised payments charge, an income tax charge on an unauthorised payment a registered pension scheme makes to or in respect of a sponsoring employer, for which the employer is liable.
+values:
+  2006-04-06: 0.4
+metadata:
+  unit: /1
+  period: year
+  label: Unauthorised payments charge rate
+  reference:
+    - title: Finance Act 2004 s. 208(2)(c) and (5) (employer liable; 40% of the unauthorised payment)
+      href: https://www.legislation.gov.uk/ukpga/2004/12/section/208

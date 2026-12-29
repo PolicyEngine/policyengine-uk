@@ -1,0 +1,12 @@
+description: Cap on the excess financing costs of a UK real estate investment trust charged to corporation tax, as a share of its property profits for the accounting period.
+values:
+  2012-07-17: 0.2
+metadata:
+  unit: /1
+  period: year
+  label: REIT excess financing cost cap
+  reference:
+    - title: Corporation Tax Act 2010 s. 543(3A) (20% of property profits, substituted by Finance Act 2012 Sch. 4 para. 40(3))
+      href: https://www.legislation.gov.uk/ukpga/2010/4/section/543
+    - title: HMRC Investment Funds Manual IFM22205 (charge capped at 20% of property rental profits)
+      href: https://www.gov.uk/hmrc-internal-manuals/investment-funds/ifm22205

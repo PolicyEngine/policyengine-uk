@@ -17,8 +17,11 @@ class firm_only_tax(Variable):
         "on non-residential land and dwellings, the domestic and multinational "
         "top-up taxes, vehicle excise duty on vans, stamp taxes on shares, air "
         "passenger duty, diverted profits tax and the corporation tax charge on "
-        "unassessed transfer pricing profits, less R&D and creative industry "
-        "tax credits paid out to the firm. Class 1A on termination awards and "
+        "unassessed transfer pricing profits, firm_corporation_tax_other_charges "
+        "and firm_other_hmrc_charges, less R&D, creative industry and land "
+        "remediation tax credits paid out to the firm and repayments from "
+        "carrying back a trading loss or a ring fence decommissioning loss. "
+        "Class 1A on termination awards and "
         "Class 1B have no household-side counterpart, so they belong here. "
         "Off-payroll secondary Class 1 and Class 1A on benefits in kind are "
         "left out with the rest of employer National Insurance. Household "
@@ -71,10 +74,15 @@ class firm_only_tax(Variable):
         "firm_multinational_top_up_tax",
         "firm_vehicle_excise_duty",
         "firm_stamp_tax_on_shares",
+        "firm_corporation_tax_other_charges",
+        "firm_other_hmrc_charges",
     ]
     subtracts = [
         "firm_rdec_excess_payable",
         "firm_rd_payable_credit",
         "firm_creative_expenditure_credit_payable",
         "firm_cultural_payable_credit",
+        "firm_land_remediation_tax_credit",
+        "firm_trading_loss_carry_back_repayment",
+        "firm_ring_fence_decommissioning_repayment",
     ]

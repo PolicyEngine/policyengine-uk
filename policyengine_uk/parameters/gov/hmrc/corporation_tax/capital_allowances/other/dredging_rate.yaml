@@ -1,0 +1,15 @@
+description: Dredging writing-down allowance each year of the 25-year writing-down period, as a share of the qualifying expenditure, under section 487(3) of the Capital Allowances Act 2001.
+values:
+  2001-04-01:
+    value: 0.04
+    metadata:
+      reference:
+        - title: Capital Allowances Act 2001 s 487(3) (4% of the qualifying expenditure)
+          href: https://www.legislation.gov.uk/ukpga/2001/2/section/487
+metadata:
+  unit: /1
+  period: year
+  label: Dredging writing-down allowance rate
+  reference:
+    - title: Capital Allowances Act 2001 s 487
+      href: https://www.legislation.gov.uk/ukpga/2001/2/section/487

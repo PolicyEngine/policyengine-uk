@@ -1,0 +1,21 @@
+- name: Case 1, restitution interest taxed at 45%.
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    firm_legal_form: [COMPANY, PARTNERSHIP]
+    firm_restitution_interest: [1_000_000, 1_000_000]
+  output:
+    # 45% x 1,000,000 = 450,000. A partnership is not liable: 0.
+    firm_restitution_interest_tax: [450_000, 0]
+
+- name: Case 2, interest settled from 21 October 2015 is charged in 2015-16.
+  period: 2015
+  absolute_error_margin: 0.01
+  input:
+    firm_legal_form: [COMPANY, COMPANY]
+    # 1. Settled in December 2015, so within the charge.
+    # 2. Settled before 21 October 2015, so left out of the input.
+    firm_restitution_interest: [100_000, 0]
+  output:
+    # 45% x 100,000 = 45,000.
+    firm_restitution_interest_tax: [45_000, 0]

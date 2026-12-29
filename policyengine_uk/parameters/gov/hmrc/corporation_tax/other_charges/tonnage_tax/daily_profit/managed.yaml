@@ -1,0 +1,46 @@
+description: Daily tonnage tax profit for each 100 tons of net tonnage of a qualifying ship the company manages but does not operate, by net tonnage band, one fifth of the operated-ship amounts. Managed ships count for tonnage tax elections made on or after 1 April 2024; before then the amounts are nil.
+metadata:
+  label: Tonnage tax daily profit, managed ships
+  reference:
+    - title: Finance Act 2000 Sch. 22 para. 4(2) Step One (daily profit per 100 tons, managed ship column inserted by Finance Act 2024 Sch. 8 para. 3)
+      href: https://www.legislation.gov.uk/ukpga/2000/17/schedule/22/paragraph/4
+    - title: Finance Act 2024 Sch. 8 para. 8 (effect for tonnage tax elections made on or after 1 April 2024)
+      href: https://www.legislation.gov.uk/ukpga/2024/3/schedule/8/paragraph/8
+    - title: HMRC Tonnage Tax Manual TTM01010 (worked example, managed 250 net ton ship, £87.60 for 365 days)
+      href: https://www.gov.uk/hmrc-internal-manuals/tonnage-tax-manual/ttm01010
+band_1:
+  description: Daily tonnage tax profit for each 100 tons up to 1,000 tons of a managed ship's net tonnage.
+  metadata:
+    unit: currency-GBP
+    period: day
+    label: Tonnage tax daily profit, managed ships, up to 1,000 tons
+  values:
+    2000-01-01: 0
+    2024-04-01: 0.12
+band_2:
+  description: Daily tonnage tax profit for each 100 tons between 1,000 and 10,000 tons of a managed ship's net tonnage.
+  metadata:
+    unit: currency-GBP
+    period: day
+    label: Tonnage tax daily profit, managed ships, 1,000 to 10,000 tons
+  values:
+    2000-01-01: 0
+    2024-04-01: 0.09
+band_3:
+  description: Daily tonnage tax profit for each 100 tons between 10,000 and 25,000 tons of a managed ship's net tonnage.
+  metadata:
+    unit: currency-GBP
+    period: day
+    label: Tonnage tax daily profit, managed ships, 10,000 to 25,000 tons
+  values:
+    2000-01-01: 0
+    2024-04-01: 0.06
+band_4:
+  description: Daily tonnage tax profit for each 100 tons above 25,000 tons of a managed ship's net tonnage.
+  metadata:
+    unit: currency-GBP
+    period: day
+    label: Tonnage tax daily profit, managed ships, above 25,000 tons
+  values:
+    2000-01-01: 0
+    2024-04-01: 0.03

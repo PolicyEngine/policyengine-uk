@@ -1,0 +1,17 @@
+description: Onshore allowance as a share of a company's relievable capital expenditure on onshore oil-related activities at a qualifying site, which reduces the adjusted ring fence profits that bear the supplementary charge once it is activated by income from the site.
+values:
+  2013-12-05:
+    value: 0.75
+    metadata:
+      reference:
+        - title: Corporation Tax Act 2010 s 356C(2) (75%), sites first authorised on or after 5 December 2013
+          href: https://www.legislation.gov.uk/ukpga/2010/4/section/356C
+metadata:
+  unit: /1
+  period: year
+  label: Supplementary charge onshore allowance rate
+  reference:
+    - title: Corporation Tax Act 2010 Part 8 Chapter 8 (onshore allowance), inserted by Finance Act 2014 Sch 15
+      href: https://www.legislation.gov.uk/ukpga/2010/4/part/8/chapter/8
+    - title: Corporation Tax Act 2010 s 356D (reduction of adjusted ring fence profits)
+      href: https://www.legislation.gov.uk/ukpga/2010/4/section/356D

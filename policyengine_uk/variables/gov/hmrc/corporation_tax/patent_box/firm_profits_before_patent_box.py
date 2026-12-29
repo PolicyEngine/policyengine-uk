@@ -47,4 +47,5 @@ class firm_profits_before_patent_box(Variable):
             firm("firm_capital_allowances", period)
             + deduction
             + firm("firm_cultural_additional_deduction", period)
+            + firm("firm_land_remediation_additional_deduction", period)
         )

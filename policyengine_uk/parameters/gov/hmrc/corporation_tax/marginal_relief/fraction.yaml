@@ -1,5 +1,17 @@
 description: Standard marginal relief fraction for corporation tax, which scales the relief given to companies with augmented profits between the lower and upper limits.
 values:
+  # Financial year 2014. The baseline reads it only for a loss of 2015-16
+  # carried back to that year. The value then stands until 2023-04-01 because
+  # nothing replaced it: from 2015 to 2022 there was no small profits rate
+  # (small_profits_rate_applies is false) and no formula reads it. A reform
+  # that switches the rate on in those years must set the rate, both limits
+  # and the fraction itself: 20% is above the 19% main rate of 2017 to 2022.
+  2014-04-01:
+    value: 0.0025
+    metadata:
+      reference:
+        - title: Finance Act 2014 s. 6(2)(a) (standard fraction of 1/400th for financial year 2014)
+          href: https://www.legislation.gov.uk/ukpga/2014/26/section/6/enacted
   2023-04-01: 0.015
 metadata:
   unit: /1

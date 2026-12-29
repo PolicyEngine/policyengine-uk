@@ -1,0 +1,41 @@
+- name: The decommissioning special allowance equals the expenditure and comes off ring fence profits (CAA 2001 s.164(5)).
+  period: 2025
+  absolute_error_margin: 0.1
+  input:
+    firm_legal_form: [COMPANY, COMPANY, COMPANY, SOLE_TRADER, COMPANY]
+    firm_ring_fence_profits: [1_000_000, 1_000_000, 200_000, 1_000_000, 1_000_000]
+    firm_ring_fence_decommissioning_expenditure: [300_000, 0, 500_000, 300_000, -50_000]
+  output:
+    # First: 1,000,000 - 300,000. Second: no expenditure. Third: 200,000 -
+    # 500,000, a loss of 300,000. Fourth: not a company, so no allowance.
+    # Fifth: a negative input gives no allowance.
+    firm_ring_fence_decommissioning_allowance: [300_000, 0, 500_000, 0, 0]
+    firm_ring_fence_reliefs: [300_000, 0, 500_000, 0, 0]
+    firm_ring_fence_profits_after_reliefs: [700_000, 1_000_000, -300_000, 1_000_000, 1_000_000]
+
+- name: The allowance has no rate, so it is the expenditure in every year.
+  period: 2015
+  absolute_error_margin: 0.1
+  input:
+    firm_legal_form: [COMPANY]
+    firm_ring_fence_profits: [2_000_000]
+    firm_ring_fence_decommissioning_expenditure: [750_000]
+  output:
+    # 2,000,000 - 750,000.
+    firm_ring_fence_decommissioning_allowance: [750_000]
+    firm_ring_fence_profits_after_reliefs: [1_250_000]
+
+- name: The carry-back repayment is the supplied amount, for companies only and not below nil (CTA 2010 ss.40 and 42).
+  period: 2025
+  absolute_error_margin: 0.1
+  input:
+    firm_legal_form: [COMPANY, SOLE_TRADER, COMPANY, COMPANY]
+    firm_ring_fence_profits: [0, 0, 0, -400_000]
+    firm_ring_fence_decommissioning_expenditure: [0, 0, 0, 400_000]
+    firm_ring_fence_decommissioning_carry_back_repayment: [250_000, 250_000, -5, 0]
+  output:
+    # Amount supplied: no rule is applied, and no repayment is worked out
+    # from the loss. Fourth: a loss of 800,000 with nothing supplied repays
+    # nothing.
+    firm_ring_fence_decommissioning_repayment: [250_000, 0, 0, 0]
+    firm_ring_fence_profits_after_reliefs: [0, 0, 0, -800_000]

@@ -1,0 +1,28 @@
+- name: Ring fence plant gets a 100% first-year allowance (CAA 2001 ss.45F and 52(3)).
+  period: 2025
+  absolute_error_margin: 0.1
+  input:
+    firm_legal_form: [COMPANY, COMPANY, COMPANY, SOLE_TRADER]
+    firm_ring_fence_profits: [1_000_000, 1_000_000, 1_000_000, 1_000_000]
+    firm_ring_fence_plant_expenditure: [400_000, -100, 400_000, 400_000]
+    firm_ring_fence_decommissioning_expenditure: [0, 0, 100_000, 0]
+  output:
+    # First: 100% x 400,000. Second: a negative input gives nothing. Third:
+    # 400,000 + 100,000 of decommissioning allowance off 1,000,000. Fourth:
+    # not a company.
+    firm_ring_fence_first_year_allowance: [400_000, 0, 400_000, 0]
+    firm_ring_fence_reliefs: [400_000, 0, 500_000, 0]
+    firm_ring_fence_profits_after_reliefs: [600_000, 1_000_000, 500_000, 1_000_000]
+
+- name: The ring fence plant allowance does not touch the ordinary capital allowances.
+  period: 2025
+  absolute_error_margin: 0.1
+  input:
+    firm_legal_form: [COMPANY]
+    firm_ring_fence_profits: [500_000]
+    firm_ring_fence_plant_expenditure: [2_000_000]
+  output:
+    # 500,000 - 2,000,000, a loss of 1,500,000 in the ring fence.
+    firm_ring_fence_first_year_allowance: [2_000_000]
+    firm_ring_fence_profits_after_reliefs: [-1_500_000]
+    firm_capital_allowances: [0]

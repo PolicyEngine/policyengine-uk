@@ -1,0 +1,15 @@
+description: Mineral extraction writing-down allowance on qualifying expenditure other than on acquiring a mineral asset, as a share of unrelieved qualifying expenditure less total disposal receipts, under section 418(1) of the Capital Allowances Act 2001.
+values:
+  2001-04-01:
+    value: 0.25
+    metadata:
+      reference:
+        - title: Capital Allowances Act 2001 s 418(1)(b) (25% for other qualifying expenditure)
+          href: https://www.legislation.gov.uk/ukpga/2001/2/section/418
+metadata:
+  unit: /1
+  period: year
+  label: Mineral extraction writing-down allowance rate, other expenditure
+  reference:
+    - title: Capital Allowances Act 2001 s 418
+      href: https://www.legislation.gov.uk/ukpga/2001/2/section/418

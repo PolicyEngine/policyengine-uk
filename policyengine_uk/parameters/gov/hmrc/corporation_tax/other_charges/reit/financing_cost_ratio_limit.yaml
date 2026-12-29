@@ -1,0 +1,15 @@
+description: Lowest ratio of property profits to property financing costs a UK real estate investment trust may have for an accounting period without a corporation tax charge on its excess financing costs.
+values:
+  2010-04-01: 1.25
+metadata:
+  unit: /1
+  period: year
+  label: REIT profit to financing cost ratio limit
+  # 1.25 is in the enacted 2010 text (s.543 as enacted, in force 1 April 2010).
+  reference:
+    - title: Corporation Tax Act 2010 s. 543(1)-(3) (profit to financing cost ratio below 1.25)
+      href: https://www.legislation.gov.uk/ukpga/2010/4/section/543
+    - title: Corporation Tax Act 2010 s. 543 as enacted
+      href: https://www.legislation.gov.uk/ukpga/2010/4/section/543/enacted
+    - title: HMRC Investment Funds Manual IFM22205 (ratio PP/PFC, financing costs that would just meet the limit PP/1.25)
+      href: https://www.gov.uk/hmrc-internal-manuals/investment-funds/ifm22205

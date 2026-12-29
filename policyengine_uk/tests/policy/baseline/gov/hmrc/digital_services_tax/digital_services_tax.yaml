@@ -33,3 +33,26 @@
   output:
     digital_services_tax: [1_500_000]
     firm_only_tax: [1_500_000]
+
+- name: Exact charges at revenues that sharing the allowance by category would round, 2026-27.
+  period: 2026
+  absolute_error_margin: 0
+  input:
+    firm_uk_digital_services_revenues: [43_068_000, 37_602_000, 47_369_000, 25_000_000]
+    firm_group_digital_services_revenues: [600_000_000, 600_000_000, 600_000_000, 600_000_000]
+  output:
+    # 2% x (43,068,000 - 25,000,000) = 361,360; 2% x 12,602,000 = 252,040;
+    # 2% x 22,369,000 = 447,380; not over 25,000,000: 0.
+    digital_services_tax: [361_360, 252_040, 447_380, 0]
+    firm_tax: [361_360, 252_040, 447_380, 0]
+    firm_only_tax: [361_360, 252_040, 447_380, 0]
+
+- name: UK revenues alone are also the worldwide revenues, 2026-27.
+  period: 2026
+  absolute_error_margin: 0
+  input:
+    firm_uk_digital_services_revenues: [600_000_000, 500_000_000]
+  output:
+    # 600m is over the 500m worldwide threshold: 2% x 575m = 11,500,000.
+    # 500m is not over it: 0.
+    digital_services_tax: [11_500_000, 0]
