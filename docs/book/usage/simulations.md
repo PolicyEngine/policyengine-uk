@@ -256,7 +256,9 @@ each stored period, including explicit zeros and rows varied by an axis.
 `Simulation.dataset` keeps note of who gave nothing, but a copy of it or a saved
 file does not. Its unentered values then count as entered defaults. The frame
 `to_input_dataframe` returns holds the values worked out for them, so a later
-reform does not change those.
+reform does not change those. A simulation that loads the frame also takes them
+as entered, and carries them into later years. If you export several years, give
+such an input to every household, or to none.
 Supply the Housing Benefit fact for every relevant person in the household. Do
 not rely on partially specified person rows to inherit the Universal Credit
 fact individually.
