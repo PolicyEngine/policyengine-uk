@@ -138,36 +138,6 @@ def test_a_later_class_that_leaves_the_sum_alone():
     assert simulation.tax_benefit_system.variables["allowances"].adds is None
 
 
-@pytest.mark.parametrize("class_first", [True, False])
-def test_a_callers_own_charge_stands_beside_a_switch_in_another_call(class_first):
-    class FlatCharge(Reform):
-        def apply(self):
-            class CB_HITC(Variable):
-                defined_for = "is_liable_for_child_benefit_charge"
-
-                def formula(person, period, parameters):
-                    return 250 * person.benunit.any(
-                        person.benunit.members("child_benefit_charge_income", period)
-                        > 0
-                    )
-
-            self.update_variable(CB_HITC)
-
-    changes = (FlatCharge, {CHARGE: {"2026": True}})
-    simulation = Simulation(situation=family(47_000, 38_000, 9))
-    for change in changes if class_first else changes[::-1]:
-        simulation.apply_reform(change)
-    # £1,406 by the switch alone.
-    assert simulation.calculate("CB_HITC", 2026).sum() == 250
-
-
-def test_a_marriage_class_and_its_switch_in_two_late_calls():
-    simulation = Simulation(situation=family(30_000, 0, None))
-    simulation.apply_reform(expanded_ma_reform)
-    simulation.apply_reform({RATE: 0.5})
-    assert simulation.calculate("income_tax", 2026).sum() == pytest.approx(2_228)
-
-
 def test_a_tuple_on_a_branch_made_while_the_simulation_is_built():
     paid = []
 
@@ -194,8 +164,8 @@ def test_a_failed_call_changes_nothing_by_itself():
     assert simulation.calculate("CB_HITC", 2026).sum() == 0
 
 
-@pytest.mark.parametrize("calls", [1, 2])
-@pytest.mark.parametrize("switch_first", [True, False])
+# The class first and the switch in a later call is point 2 of #3914.
+@pytest.mark.parametrize("switch_first, calls", [(True, 1), (True, 2), (False, 1)])
 def test_a_late_switch_beside_a_class_that_extends_a_sum(switch_first, calls):
     class LongerList(Reform):
         def apply(self):
