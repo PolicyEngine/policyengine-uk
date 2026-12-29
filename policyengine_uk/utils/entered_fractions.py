@@ -13,7 +13,7 @@ branch can share it.
 """
 
 import numpy as np
-from policyengine_core.periods import period
+from policyengine_core.simulations._builder_entities import _buffer_period, _input_key
 
 from policyengine_uk.utils.supplied_inputs import _visible_branch_names
 
@@ -68,6 +68,16 @@ def move_marks(simulation, before, donor, target):
             mark_entry(simulation, target, simulation.branch_name, period, lost)
 
 
+def _stored_entries(values):
+    """Match Core's buffer keys and its last non-null write for each row."""
+    buffered = {
+        _input_key(when): value for when, value in values.items() if value is not None
+    }
+    for key, value in buffered.items():
+        if isinstance(value, float):
+            yield _buffer_period(key), value
+
+
 def record_entered_fractions(simulation, situation, builder):
     """Mark the entries of a situation, which Core's builder puts straight
     into float32 arrays."""
@@ -83,17 +93,16 @@ def record_entered_fractions(simulation, situation, builder):
         for name, values in (inputs or {}).items():
             if not isinstance(values, dict):
                 values = {builder.default_period: values}
-            for when, value in values.items():
+            for when, value in _stored_entries(values):
                 if (
-                    isinstance(value, float)
-                    and value >= 131_072
+                    value >= 131_072
                     and np.isfinite(value)
                     and round(value, 2) != round(float(np.float32(value)), 2)
                 ):
-                    key = (name, period(str(when)))
+                    key = (name, when)
                     pennies.setdefault(key, {})[row] = value
-                if isinstance(value, float) and lost_fractions(value) is not None:
-                    key = (name, "default", period(str(when)))
+                if lost_fractions(value) is not None:
+                    key = (name, "default", when)
                     marks.setdefault(key, np.zeros(len(people), dtype=bool))[row] = True
     for key, lost in marks.items():
         mark_entry(simulation, *key, lost)

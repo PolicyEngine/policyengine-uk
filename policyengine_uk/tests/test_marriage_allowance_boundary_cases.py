@@ -160,3 +160,12 @@ def test_whole_pence_recipients_fall_on_the_right_side(region):
         qualifies.append(over <= 0)
     reduction, _ = results(couples(recipients, region=region))
     assert (reduction > 0).tolist() == qualifies
+
+
+@pytest.mark.parametrize("region", ["LONDON", "WALES", "NORTHERN_IRELAND", "SCOTLAND"])
+def test_twelve_month_pay_at_the_national_rate_limit(region):
+    # £12,570 plus £31,092 in Scotland or £37,700 elsewhere.
+    limit = 43_662 if region == "SCOTLAND" else 50_270
+    recipients = [dict(employment_income=limit + delta) for delta in (0, 0.001)]
+    sim = couples(recipients, region=region, year="month:2026-01:12")
+    assert results(sim)[0] == pytest.approx([252, 0], abs=0.01)
