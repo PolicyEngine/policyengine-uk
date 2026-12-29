@@ -29,6 +29,8 @@ COUNTED_INCOME = [
     "maintenance_income",
     "spousal_maintenance_income",
     "lump_sum_income",
+    # The whole receipt, since the tax on its taxable share comes off.
+    "carried_interest_taxed_as_income",
     # Nil unless a reform pays it.
     "basic_income",
 ]

@@ -174,7 +174,7 @@ def test_a_reform_to_the_share():
 
 def test_moving_it_between_taxes_is_no_new_tax_on_gains():
     # At the default elasticity the gains stay as they are: £97,000 x 32%, and
-    # for someone with other gains £47,000 x 24% + £100,000 x 32%.
+    # for someone with other gains £50,000 x 24% + £97,000 x 32%.
     people = [manager(200_000, 100_000), manager(200_000, 100_000, 50_000)]
     changed = simulate(2026, people, reform={SHARE: {"2026": 0}})
     np.testing.assert_allclose(
@@ -606,3 +606,39 @@ def test_billions_of_carried_interest_do_not_stop_the_response():
         "capital_gains_tax",
     ):
         assert simulation.calculate(name, 2026).tolist() == [0], name
+
+
+@pytest.mark.parametrize("child_age", [17, 22])
+def test_a_childs_carried_interest_counts_for_a_students_grants(child_age):
+    """Regulation 42(2) counts income from all sources, less the tax on it."""
+    child = {
+        "age": {year: child_age - 2026 + year for year in (2024, 2025, 2026)},
+        "maintenance_income": {year: 19_000 for year in (2024, 2025, 2026)},
+        "capital_gains_before_response": {2026: 20_000},
+        "capital_gains_carried_interest": {2026: 20_000},
+    }
+    if child_age == 22:
+        child["is_dependent_child_for_student_support"] = {2026: True}
+    student = {
+        "age": {2026: 50},
+        "is_parent": {2026: True},
+        "would_claim_parents_learning_allowance": {2026: True},
+        "parents_learning_allowance_course_eligible": {2026: True},
+    }
+    simulation = Simulation(
+        situation={
+            "people": {"student": student, "child": child},
+            "benunits": {"family": {"members": ["student", "child"]}},
+            "households": {
+                "home": {
+                    "members": ["student", "child"],
+                    "region": {2026: "LONDON"},
+                }
+            },
+        }
+    )
+    # £14,500 is taxable: £1,930 x 20% and x 6% come off the £39,000.
+    income = simulation.calculate("student_support_child_net_income", 2026)[1]
+    assert income == pytest.approx(39_000 - 386 - 115.80, abs=0.01)
+    # The £19,000 alone is above the £18,957.98 at which the allowance ends.
+    assert simulation.calculate("parents_learning_allowance", 2026).sum() == 0
