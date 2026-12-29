@@ -1,4 +1,8 @@
 from policyengine_uk.model_api import *
+from policyengine_uk.variables.gov.dwp.universal_credit._assessment_periods import (
+    award_and_student_income,
+    awards_by_period,
+)
 
 
 def add_suspended_floor_months(
@@ -33,11 +37,17 @@ def add_suspended_floor_months(
     maximum_award = share * (
         benunit("uc_maximum_amount", period) - uplift.amount * uplift.months
     ) + uplift.amount * min_(months, uplift.months)
+    income = share * (earnings + benunit("uc_unearned_income", period))
+    monthly = awards_by_period(benunit, period, parameters)
+    if monthly is not None:
+        known, _ = monthly
+        _, student = award_and_student_income(benunit, period, parameters)
+        # Replace the annual average with the student income in these months.
+        difference = student[: int(months)].sum(axis=0) - share * student.sum(axis=0)
+        income = where(known, income + difference, income)
     excess_income = max_(
         0,
-        share * (earnings + benunit("uc_unearned_income", period))
-        + award
-        - maximum_award,
+        income + award - maximum_award,
     )
     suspended = max_(0, share * maximum_reduction - withdrawal_rate * excess_income)
     claims = benunit("council_tax_reduction_claimant_benunit", period) & benunit(
