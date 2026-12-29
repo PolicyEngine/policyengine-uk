@@ -1,0 +1,59 @@
+- name: A non-dependant's 16 hours are all excluded under JSA regulation 53
+  period: 2025
+  input:
+    people:
+      tenant: {age: 70, is_on_pension_credit: false}
+      worker: {age: 23, is_benunit_head: true, weekly_hours: 16, jsa_remunerative_work_hours: 0}
+      partner: {age: 30, is_benunit_head: false}
+    benunits:
+      tenant_unit: {members: [tenant], would_claim_uc: false}
+      couple: {members: [worker, partner], jsa_income: 4000, would_claim_uc: false}
+    households:
+      home: {members: [tenant, worker, partner], rent: 12000, tenure_type: RENT_FROM_COUNCIL}
+  output:
+    is_on_income_based_jsa: [false, true, false]
+    housing_benefit_non_dep_deduction_exempt: [false, true, false]
+
+- name: With 15 ordinary hours the head keeps the award
+  period: 2024
+  input:
+    people:
+      partner: {age: 30, is_benunit_head: false}
+      worker: {age: 32, is_benunit_head: true, weekly_hours: 15}
+    benunits:
+      family: {members: [partner, worker], jsa_income: 4000, would_claim_uc: false}
+  output:
+    is_on_income_based_jsa: [false, true]
+
+- name: With 16 ordinary hours the partner alone qualifies
+  period: 2024
+  input:
+    people:
+      partner: {age: 30, is_benunit_head: false}
+      worker: {age: 32, is_benunit_head: true, weekly_hours: 16}
+    benunits:
+      family: {members: [partner, worker], jsa_income: 4000, would_claim_uc: false}
+  output:
+    is_on_income_based_jsa: [true, false]
+
+- name: With 23 ordinary hours the partner alone qualifies
+  period: 2024
+  input:
+    people:
+      partner: {age: 30, is_benunit_head: false}
+      worker: {age: 32, is_benunit_head: true, weekly_hours: 23}
+    benunits:
+      family: {members: [partner, worker], jsa_income: 4000, would_claim_uc: false}
+  output:
+    is_on_income_based_jsa: [true, false]
+
+- name: With 24 ordinary hours the head keeps the award when neither qualifies
+  period: 2024
+  input:
+    people:
+      partner: {age: 30, is_benunit_head: false}
+      worker: {age: 32, is_benunit_head: true, weekly_hours: 24}
+    benunits:
+      family: {members: [partner, worker], jsa_income: 4000, would_claim_uc: false}
+  output:
+    is_on_income_based_jsa: [false, true]
