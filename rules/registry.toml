@@ -1232,6 +1232,20 @@ reason = "Core has no parameters.current_law(period) yet, so it reads the copy o
 until = "The function reads parameters.current_law(period), once core has it (https://github.com/PolicyEngine/policyengine-uk/issues/3450)"
 
 [[include.exception]]
+rule = "core.formulas.stored-values"
+path = "policyengine_uk/variables/gov/hmrc/income_tax/charges/gift_aid_charge.py"
+function = "gains_tax_for_comparison"
+finding = "simulation.get_array('capital_gains_tax', period)"
+reason = "Use an existing tax array directly, including any supplied amount, without creating a household subset."
+
+[[include.exception]]
+rule = "core.formulas.variable-definitions"
+path = "policyengine_uk/variables/gov/hmrc/income_tax/charges/gift_aid_charge.py"
+function = "gains_tax_for_comparison"
+finding = "simulation.tax_benefit_system.get_variable('capital_gains_tax')"
+reason = "Keep a replacement formula on the full comparison population because it may read other households."
+
+[[include.exception]]
 rule = "core.formulas.branches"
 path = "policyengine_uk/variables/gov/hmrc/income_tax/charges/gift_aid_charge.py"
 function = "tax_without_relief_at_source"

@@ -65,6 +65,37 @@ def tax_without_relief_at_source(person, period, income_tax, at_source, people):
             release_branch(source.branches.pop(name))
 
 
+def gains_tax_for_comparison(person, period, cgt, uncovered):
+    """Only households with a shortfall need the exemption and band calculation."""
+    # Slicing a branch has a fixed cost. Keep small comparisons together,
+    # and always keep a reform's person-by-person parameters aligned.
+    needed = uncovered > 0
+    if person.count - np.count_nonzero(needed) < 2_000:
+        return person("capital_gains_tax", period)
+    settings = [
+        cgt.annual_exempt_amount,
+        cgt.badr.rate,
+        cgt.badr.lifetime_limit,
+        cgt.investors_relief.lifetime_limit,
+    ]
+    for schedule in (cgt, cgt.residential_property, cgt.carried_interest):
+        settings.extend(
+            [schedule.basic_rate, schedule.higher_rate, schedule.additional_rate]
+        )
+    simulation = person.simulation
+    variable = simulation.tax_benefit_system.get_variable("capital_gains_tax")
+    if (
+        variable.baseline_variable is not None
+        or simulation.get_array("capital_gains_tax", period) is not None
+        or not all(np.ndim(value) == 0 and np.isfinite(value) for value in settings)
+        or not np.isfinite(uncovered).all()
+    ):
+        return person("capital_gains_tax", period)
+    with household_subset(simulation, "uncovered_gifts", needed) as homes:
+        donor = homes.simulation.populations["person"]
+        return homes.expand(donor("capital_gains_tax", period))
+
+
 class gift_aid_charge(Variable):
     value_type = float
     entity = Person
@@ -148,4 +179,13 @@ class gift_aid_charge(Variable):
         uncovered = max_(0, treated_as_deducted - tax)
         if not (uncovered > 0).any():
             return uncovered
-        return max_(0, uncovered - max_(0, person("capital_gains_tax", period)))
+        # Only allowance comparisons hold gains responses fixed. The main
+        # calculation needs the whole population and reuses the tax later.
+        gains_tax = (
+            person("capital_gains_tax", period)
+            if donors is True
+            else gains_tax_for_comparison(
+                person, period, parameters(period).gov.hmrc.cgt, uncovered
+            )
+        )
+        return max_(0, uncovered - max_(0, gains_tax))
