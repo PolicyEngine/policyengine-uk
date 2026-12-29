@@ -21,9 +21,8 @@ values:
     - adult_disability_payment
     - armed_forces_independence_payment
     - attendance_allowance
-    - sda
     # A person whose Severe Disablement Allowance other benefits reduce to nil
     # is treated as receiving it (S.I. 2006/213 Sch. 3 para. 7(1)(a)).
-    - sda_reported
+    - sda_pre_overlap
     # Only where incapacity_benefit_long_term is 1 (paragraph 13(1)(a)(i)).
     - incapacity_benefit
