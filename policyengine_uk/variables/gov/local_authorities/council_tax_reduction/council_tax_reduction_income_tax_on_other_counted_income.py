@@ -508,13 +508,19 @@ class council_tax_reduction_tax_with_held_reliefs(Variable):
                 inputs = pensioner_income_tax_inputs(
                     person, period, parameters, counted, assessment, reliefs
                 )
-                amounts = in_households_of(
-                    person,
-                    selected,
-                    "council_tax_reduction_other_tax",
-                    lambda people, taken: price(people, period, taken),
-                    inputs,
-                )
+                # Restricting a reform would also copy its current-law
+                # simulation through the deprecated baseline alias. Keep
+                # both populations aligned and select the result instead.
+                if person.simulation.compares_with_current_law:
+                    amounts = price(person, period, inputs)
+                else:
+                    amounts = in_households_of(
+                        person,
+                        selected,
+                        "council_tax_reduction_other_tax",
+                        lambda people, taken: price(people, period, taken),
+                        inputs,
+                    )
                 held = where(selected, amounts, held)
         return held
 
