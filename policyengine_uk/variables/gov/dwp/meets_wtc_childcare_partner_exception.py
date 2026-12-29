@@ -14,16 +14,28 @@ INCAPACITY_BENEFITS = [
 ]
 
 
-def has_working_age_housing_benefit_award(benunit, period):
+def housing_benefit_can_have_disability_premium(benunit, period):
     """Whether the family has a Housing Benefit award, entered or reported, under
     the working-age regulations. Those for pension age have no disability premium.
 
     Without an entry this is False, not a guess: Housing Benefit counts Working
-    Tax Credit as income, so the calculated award can't be read here."""
+    Tax Credit as income, so the calculated award can't be read here. A claimant
+    or partner with the generic disability input or a Scottish payment counts
+    without an award, because those stand in for facts the model lacks."""
     award = supplied_input(benunit, "housing_benefit", period)
     if award is None:
         award = add(benunit, period, ["housing_benefit_reported"])
-    return (award > 0) & ~benunit("meets_pension_credit_age_conditions", period)
+    person = benunit.members
+    claimant_or_partner = person("is_claimant_or_partner", period)
+    pension_age = person("has_attained_state_pension_credit_qualifying_age", period)
+    indicator = (
+        person("is_disabled_for_benefits", period)
+        | (person("adult_disability_payment", period) > 0)
+        | (person("child_disability_payment", period) > 0)
+    )
+    return (
+        (award > 0) & ~benunit.any(claimant_or_partner & pension_age)
+    ) | benunit.any(claimant_or_partner & indicator)
 
 
 class meets_wtc_childcare_partner_exception(Variable):
@@ -80,7 +92,9 @@ class meets_wtc_childcare_partner_exception(Variable):
         meets_exception = meets_exception | (
             (person("sda_pre_overlap", period) > 0)
             & (person.benunit("disability_premium", period) > 0)
-            & benunit.project(has_working_age_housing_benefit_award(benunit, period))
+            & benunit.project(
+                housing_benefit_can_have_disability_premium(benunit, period)
+            )
         )
 
         wtc = parameters(period).gov.dwp.tax_credits.working_tax_credit

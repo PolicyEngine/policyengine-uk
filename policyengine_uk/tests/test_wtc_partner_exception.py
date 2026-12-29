@@ -236,7 +236,7 @@ def test_drawn_couples_with_a_child(year, couples):
 # takes to nil. The premium in Housing Benefit then makes the exception (reg.
 # 13(5)), and Housing Benefit counts Working Tax Credit as income.
 def award_beside_a_nil_allowance(
-    year, ages=(40, 50), housing_benefit_reported=0, **family
+    year, ages=(40, 50), housing_benefit_reported=0, disabled_worker=False, **family
 ):
     pension = {2018: 4_641, 2024: 5_881.20}[year]
     people = {
@@ -246,6 +246,7 @@ def award_beside_a_nil_allowance(
             "employment_income": {year: 9_152},
             "working_tax_credit_reported": {year: 1},
             "housing_benefit_reported": {year: housing_benefit_reported},
+            "is_disabled_for_benefits": {year: disabled_worker},
         },
         "partner": {
             "age": {year: ages[1]},
@@ -301,6 +302,17 @@ def test_the_pension_age_rules_have_no_disability_premium():
     # £3,971.20 - 41% x (£9,152 - £6,420), without the childcare element.
     award = award_beside_a_nil_allowance(2018, (66, 50), housing_benefit_reported=1)
     assert award == pytest.approx(2_851.08, abs=0.01)
+    # From 2020 Pension Credit needs both partners over the age, but these
+    # regulations need only one. £4,938.45 - 41% x (£9,152 - £7,955).
+    award = award_beside_a_nil_allowance(2024, (67, 50), housing_benefit_reported=1)
+    assert award == pytest.approx(4_447.68, abs=0.01)
+
+
+def test_the_disability_input_counts_without_an_award():
+    # £9,907.68 and the worker's own disabled worker element of £3,935 a year,
+    # £10.79 a day for 365 days.
+    award = award_beside_a_nil_allowance(2024, disabled_worker=True)
+    assert award == pytest.approx(13_846.03, abs=0.01)
 
 
 @pytest.mark.parametrize(
