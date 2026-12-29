@@ -206,6 +206,7 @@ carries:
     - in_FE
     - in_HE
     - in_rural_fuel_duty_relief_area
+    - in_specified_accommodation
     - in_specified_or_temporary_accommodation
     - incapacity_benefit_long_term
     - is_apprentice

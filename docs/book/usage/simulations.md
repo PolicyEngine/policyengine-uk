@@ -302,6 +302,13 @@ mobile accommodation as site or mooring charges. It uses the combined
 Universal Credit excludes those accommodation costs altogether.
 It cannot distinguish all supported accommodation arrangements.
 
+For the Housing Benefit cap, also set `in_specified_accommodation` on the
+benefit unit if the dwelling qualifies under regulation 75H in Great Britain
+or 73H in Northern Ireland. With both flags true, the calculated Housing
+Benefit cap total counts Housing Benefit as zero. Leave the second flag
+false for ordinary temporary accommodation. The second flag alone has no
+effect. Universal Credit already excludes Housing Benefit from its own cap.
+
 For [Housing Benefit rent protection](https://www.legislation.gov.uk/uksi/2006/213/regulation/12BA),
 enter the family's annualised `housing_benefit_protected_social_rent` while
 protection applies, even if no bedroom is spare or the count is unknown. This can preserve a higher
