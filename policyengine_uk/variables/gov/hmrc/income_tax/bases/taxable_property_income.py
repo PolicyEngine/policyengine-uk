@@ -1,4 +1,5 @@
 from policyengine_uk.model_api import *
+from policyengine_uk.utils.single_precision import exact_difference
 
 
 class taxable_property_income(Variable):
@@ -42,8 +43,10 @@ class taxable_property_income(Variable):
     def formula(person, period, parameters):
         return max_(
             0,
-            person("property_income", period)
-            + person("taxable_rent_a_room_income", period)
-            - person("deductible_property_finance_costs", period)
-            - person("property_allowance_deduction", period),
+            exact_difference(
+                person("property_income", period),
+                -person("taxable_rent_a_room_income", period),
+                person("deductible_property_finance_costs", period),
+                person("property_allowance_deduction", period),
+            ),
         )

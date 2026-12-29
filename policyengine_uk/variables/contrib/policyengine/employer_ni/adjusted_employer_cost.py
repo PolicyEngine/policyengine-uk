@@ -1,5 +1,6 @@
 from policyengine_uk.model_api import *
 from policyengine_uk.utils.employer_ni import (
+    by_secondary_rate,
     secondary_class_1,
     secondary_class_1_bands,
 )
@@ -36,7 +37,6 @@ class adjusted_employer_cost(Variable):
         # Calculate employer cost
         parameters = parameters(period)
         class_1 = parameters.gov.hmrc.national_insurance.class_1
-        r_r = class_1.employer_scale.components[1].rate
         # The secondary threshold, or the UST/AUST while a zero rate applies.
         bands_r = secondary_class_1_bands(person, period, class_1, employer_cost=True)
         p_r = parameters.gov.contrib.policyengine.employer_ni.exempt_employer_pension_contributions
@@ -46,7 +46,10 @@ class adjusted_employer_cost(Variable):
         else:
             pen_con_subtracted_r = 0
 
-        employer_ni = secondary_class_1(
-            ni_class_1_income - pen_con_subtracted_r + ni_only_earnings, bands_r, r_r
+        earnings = ni_class_1_income - pen_con_subtracted_r + ni_only_earnings
+        return by_secondary_rate(
+            person,
+            period,
+            lambda rate: ni_class_1_income + secondary_class_1(earnings, bands_r, rate),
+            class_1,
         )
-        return ni_class_1_income + employer_ni
