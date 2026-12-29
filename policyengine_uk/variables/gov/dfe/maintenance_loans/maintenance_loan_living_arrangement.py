@@ -32,7 +32,7 @@ class maintenance_loan_living_arrangement(Variable):
         "An entry of living away changes only the rate. An older couple in the home can still count as the parents: "
         "where they aren't, enter the parents' income as maintenance_loan_sponsor_income too, also when it is nothing. "
         "The entry covers the whole academic year. An entry for one student makes the default of every other "
-        "student in the simulation AWAY_OUTSIDE_LONDON, so enter it for all of them."
+        "student in the same home AWAY_OUTSIDE_LONDON, so enter it for all of them."
     )
     definition_period = YEAR
     reference = "https://www.legislation.gov.uk/uksi/2011/1986/regulation/90"
