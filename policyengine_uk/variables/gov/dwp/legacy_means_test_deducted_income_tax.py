@@ -1,4 +1,7 @@
 from policyengine_uk.model_api import *
+from policyengine_uk.utils.legacy_means_test_tax import (
+    tax_on_counted_income_from_withdrawn_allowance,
+)
 
 
 class legacy_means_test_deducted_income_tax(Variable):
@@ -26,8 +29,10 @@ class legacy_means_test_deducted_income_tax(Variable):
         "split one liability, so earnings carry the extra tax they cause, "
         "including what they add on savings, dividends and rent and any Step "
         "7 charge they bring in, as Pension Credit measures the tax on "
-        "earnings. With no earnings and calculated tax this equals "
-        "legacy_means_test_income_tax. With supplied tax the deduction "
+        "earnings. A Gift Aid shortfall withdraws allowances (ITA 2007 s. "
+        "423). The tax this brings back on pensions and taxable benefits is "
+        "added, and from pension age the tax on wages too. With supplied tax the "
+        "deduction "
         "keeps that amount less the calculated tax on excluded income. "
         "It is not floored: where one partner's earnings move a Step 7 "
         "charge or the marriage allowance off the other partner, that "
@@ -71,6 +76,9 @@ class legacy_means_test_deducted_income_tax(Variable):
         # The second term below reads this too. Working it out here first keeps
         # the calculation from nesting one level deeper.
         person("legacy_means_test_uncounted_benefit_income_tax", period)
-        return person("income_tax_before_winter_fuel_payment_charge", period) - person(
+        tax = person("income_tax_before_winter_fuel_payment_charge", period) - person(
             "legacy_means_test_uncounted_income_tax_without_earnings", period
+        )
+        return tax + tax_on_counted_income_from_withdrawn_allowance(
+            person, period, parameters
         )

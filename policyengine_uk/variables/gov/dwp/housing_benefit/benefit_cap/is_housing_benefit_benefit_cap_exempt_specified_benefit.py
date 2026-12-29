@@ -1,5 +1,5 @@
 from policyengine_uk.model_api import *
-from policyengine_uk.utils.benefit_cap import benefit_cap_exempts_carers
+from policyengine_uk.utils.benefit_cap import benefit_cap_exempts_carers, guardian_share
 from policyengine_uk.utils.benefit_unit import award_of_couple
 from policyengine_uk.variables.gov.dwp._legacy_award_payee import (
     is_payee_of_couple_award,
@@ -62,7 +62,8 @@ class is_housing_benefit_benefit_cap_exempt_specified_benefit(Variable):
         "forces independence payment, or entitlement to carer's allowance or "
         "carer support payment, which gave no exemption in Great Britain "
         "before 7 November 2016 "
-        "(gov.dwp.benefit_cap_carer_exemption_in_great_britain); or a Housing Benefit claimant is receiving "
+        "(gov.dwp.benefit_cap_carer_exemption_in_great_britain), or to "
+        "Guardian's Allowance; or a Housing Benefit claimant is receiving "
         "Universal Credit (reg. 75F(1)(g)), whose own cap applies instead. "
         "Housing Benefit has no claim by a member of a couple as a single "
         "person, so the partner's benefits always count. Another member of "
@@ -159,8 +160,12 @@ class is_housing_benefit_benefit_cap_exempt_specified_benefit(Variable):
             benunit("universal_credit_pre_benefit_cap", period) > 0
         ) & (benunit("housing_benefit_pre_benefit_cap", period) > 0)
 
+        # Reg 75F(1)(i), NI reg 73F(1)(ha): entitlement, not cash receipt.
+        guardians_allowance = guardian_share(benunit, period, parameters, uc=False) == 1
+
         return (
-            receiving_universal_credit
+            guardians_allowance
+            | receiving_universal_credit
             | esa_support_component
             | received_by(CLAIMANT_OR_PARTNER_BENEFITS, claimant_or_partner)
             | received_by(

@@ -103,3 +103,31 @@ family_premium:
         href: *scheme_2026
       - title: The Housing Benefit Regulations 2006, Sch. 3 para. 3 (the amount for 2015-16 and later)
         href: &housing_benefit https://www.legislation.gov.uk/uksi/2006/213/schedule/3
+protected_family_premium:
+  description: Weekly family premium that Merton's working-age Council Tax Reduction scheme keeps for a family with a child or young person that was entitled to a reduction on 30 April 2016 and has made no new claim since.
+  values:
+    # The council's texts for 2023-24, 2025-26 and 2026-27 print these amounts.
+    # The other years take the Housing Benefit amounts, because the council says it
+    # uses the same applicable amount as Housing Benefit.
+    2016-05-01: 17.45
+    2020-04-01: 17.60
+    2021-04-01: 17.65
+    2022-04-01: 17.85
+    2023-04-01: 18.53
+    2024-04-01: 19.15
+    2025-04-01: 19.48
+    2026-04-01: 20.22
+  metadata:
+    label: Merton working-age CTR protected family premium
+    unit: currency-GBP
+    period: week
+    uprating: gov.benefit_uprating_cpi
+    reference:
+      - title: Merton Council Tax Support Scheme 2023, Sch. 3 paras. 4(1)(b) and 4A
+        href: *scheme_2023
+      - title: Merton Council Tax Support Scheme 2025, Sch. 3 paras. 4(1)(b) and 4A
+        href: *scheme_2025
+      - title: Merton Council Tax Support Scheme 2026, Sch. 3 paras. 4(1)(b) and 4A
+        href: *scheme_2026
+      - title: The Housing Benefit Regulations 2006, Sch. 3 para. 3 (the amounts for the other years)
+        href: *housing_benefit

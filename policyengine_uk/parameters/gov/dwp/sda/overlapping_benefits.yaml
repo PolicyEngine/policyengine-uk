@@ -1,0 +1,31 @@
+description: The Department for Work and Pensions reduces Severe Disablement Allowance by these overlapping personal benefits.
+metadata:
+  economy: false
+  label: Severe Disablement Allowance overlapping benefits
+  period: year
+  unit: list
+  propagate_metadata_to_children: true
+  reference:
+    - title: The Social Security (Overlapping Benefits) Regulations 1979 reg. 4
+      href: https://www.legislation.gov.uk/uksi/1979/597/regulation/4
+    - title: The Social Security (Overlapping Benefits) Regulations 1979 Sch. 1 para. 4
+      href: https://www.legislation.gov.uk/uksi/1979/597/schedule/1
+    - title: The Social Security (Overlapping Benefits) Regulations 1979 reg. 12
+      href: https://www.legislation.gov.uk/uksi/1979/597/regulation/12
+values:
+  # Reg. 4(5)(a) takes a contributory benefit off a non-contributory one, and
+  # reg. 6(1) with Sch. 1 para. 4 takes off a war pension paid to a surviving
+  # spouse or civil partner. These are the benefits of
+  # gov.dwp.carers_allowance.overlapping_benefits without the allowance itself.
+  # As there, widowed parent's allowance is listed as the whole payment, though
+  # its additional pension does not overlap (reg. 4(2)(f)), and
+  # war_widows_pension can include payments that reg. 2 leaves out. Neither is
+  # separated.
+  2008-10-27:
+    - overlapping_state_pension
+    - incapacity_benefit
+    - maternity_allowance
+    - jsa_contrib
+    - esa_contrib
+    - widowed_parents_allowance
+    - war_widows_pension

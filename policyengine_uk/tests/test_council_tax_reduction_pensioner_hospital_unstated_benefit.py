@@ -16,6 +16,10 @@ The amounts are worked by hand, for 52 weeks. The reduction is the council tax l
 - England and Wales, 2026-27: 383.35 and 86.05 a week. With 16,000 each, tax is 686
   each, so income is 30,628, and the bill is 3,000: 2,651.08 with both rates,
   1,756.16 with one and 861.24 with none.
+- Wales, 2026-27, where only the partner of 60 can apply: the working-age scheme
+  has 159.85 for the couple, 64 for the disability premium, 31.40 for the enhanced
+  one and one rate of 86.05, so 341.30 a week: 423.92. In England the council's own
+  scheme decides, and the model has none for this home: nil.
 """
 
 import pytest
@@ -23,6 +27,7 @@ import pytest
 from policyengine_uk import Simulation
 
 PAID = {"aa_category": "HIGHER"}
+YOUNGER_APPLIES = {"ENGLAND": 0, "WALES": 423.92}
 CARER = "would_be_cared_for_by_carer_benefit_recipient_but_for_hospital_stay"
 STOPPED = "would_receive_pip_adp_padp_or_scottish_adult_dla_but_for_hospital_stay"
 CARER_KIND = "carer_benefit_for_caring_for_this_person"
@@ -119,7 +124,7 @@ def test_a_stopped_disability_benefit_in_wales(kind, expected):
 def test_a_working_age_partner_who_applies(nation, applicant):
     """The older partner's Attendance Allowance stopped in hospital, and the partner
     of 60 receives Personal Independence Payment. In England and Wales the pensioner
-    scheme covers only an applicant of pension age, so the hospital rules add nothing
+    scheme covers only an applicant of pension age, so the working-age scheme decides
     where the younger partner alone is named. In Scotland the older partner applies."""
     applies = "is_council_tax_reduction_applicant"
     older = {
@@ -139,7 +144,8 @@ def test_a_working_age_partner_who_applies(nation, applicant):
     none = applicant == "younger" and nation != "SCOTLAND"
     assert premium == pytest.approx(0 if none else 4_474.60, abs=0.01)
     if nation != "SCOTLAND":
-        assert reduction == pytest.approx(861.24 if none else 1_756.16, abs=0.01)
+        expected = YOUNGER_APPLIES[nation] if none else 1_756.16
+        assert reduction == pytest.approx(expected, abs=0.01)
 
 
 @pytest.mark.parametrize("nation", ["ENGLAND", "WALES"])
@@ -159,7 +165,9 @@ def test_only_a_partner_liable_for_the_council_tax_can_apply(nation, liable, nam
         partner["council_tax_reduction_liable_person"] = liable == name
         partner["is_council_tax_reduction_applicant"] = named == name
     result = premium_and_reduction(nation, 2026, 16_000, 3_000, older, younger)
-    expected = (4_474.60, 1_756.16) if liable == "older" else (0, 861.24)
+    expected = (0, YOUNGER_APPLIES[nation])
+    if liable == "older":
+        expected = (4_474.60, 1_756.16)
     assert result == pytest.approx(expected, abs=0.01)
 
 
@@ -167,7 +175,8 @@ def test_only_a_partner_liable_for_the_council_tax_can_apply(nation, liable, nam
 @pytest.mark.parametrize("liable", ["older", "younger"])
 def test_a_stopped_carer_benefit_never_raises_the_premium(nation, liable):
     """Both partners are paid a disability benefit, and the older one's carer lost
-    theirs to the stay. The couple get one rate, whichever of them can apply."""
+    theirs to the stay. The couple get one rate, whichever of them can apply, in the
+    scheme of the one who can."""
     older = {**CARER_STOPPED, "council_tax_reduction_liable_person": liable == "older"}
     younger = {
         "age": 60,
@@ -176,8 +185,14 @@ def test_a_stopped_carer_benefit_never_raises_the_premium(nation, liable):
         "pip_dl_category": "ENHANCED",
         "council_tax_reduction_liable_person": liable == "younger",
     }
-    result = premium_and_reduction(nation, 2026, 16_000, 3_000, older, younger)
-    assert result == pytest.approx((4_474.60, 1_756.16), abs=0.01)
+    premium, reduction = premium_and_reduction(
+        nation, 2026, 16_000, 3_000, older, younger
+    )
+    if liable == "older":
+        assert premium == pytest.approx(4_474.60, abs=0.01)
+        assert reduction == pytest.approx(1_756.16, abs=0.01)
+    else:
+        assert reduction == pytest.approx(YOUNGER_APPLIES[nation], abs=0.01)
 
 
 @pytest.mark.parametrize(
