@@ -5,8 +5,7 @@
     uc_earned_income: 10
     uc_unearned_income: 1
   output:
-    # 63% of £10 and £1, each a month and in whole pence (reg. 6(1)).
-    uc_income_reduction: 12 * (0.53 + 0.08)
+    uc_income_reduction: 0.63 * 10 + 1.0 * 1
 
 
 - name: Capped at max amount

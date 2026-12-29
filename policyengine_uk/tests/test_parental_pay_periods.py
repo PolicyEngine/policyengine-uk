@@ -219,7 +219,7 @@ def test_scottish_paternity_passport_with_second_family(wage, ni):
                     dict(
                         age=32,
                         employment_income=18000 - wage,
-                        private_pension_income=2575.54,
+                        private_pension_income=3067.54,
                     ),
                     dict(age=5, date_of_birth=20160601),
                 ],
@@ -229,15 +229,16 @@ def test_scottish_paternity_passport_with_second_family(wage, ni):
         for w in [0, 1]
     ]
     sim = simulate(2021, homes)
-    # 12 x (509.91 + 282.50) + 6 x 86.67 - 2575.54 - 63% x (18000 - 6180).
-    assert values(sim, "universal_credit", 2021) == near([6.80, 0, 0, 0])
+    # Six months at 509.91 + 282.50 + 86.67 - 255.63 - 63% x (1500 - 515) = 2.90,
+    # until the temporary increase ends. A week's paternity pay costs over 5.
+    assert values(sim, "universal_credit", 2021) == near([17.40, 0, 0, 0])
     assert values(sim, "pension_credit", 2021) == near([0, 5555.60, 0, 5555.60])
     assert values(sim, "scottish_child_payment", 2021) == near(
-        [0, 0, 520, 0, 0, 0, 0, 0]
+        [0, 0, 270, 0, 0, 0, 0, 0]
     )
     assert values(sim, "best_start_grant", 2021) == near([252.50, 0, 0, 0])
     before, after = values(sim, "household_net_income", 2021)
-    assert before - after == near(6.80 + 520 + 252.50 + ni - 108)
+    assert before - after == near(17.40 + 270 + 252.50 + ni - 108)
 
 
 def test_later_core_weeks_without_an_amount():

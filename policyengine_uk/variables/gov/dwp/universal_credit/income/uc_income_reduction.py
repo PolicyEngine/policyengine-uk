@@ -27,13 +27,14 @@ class uc_income_reduction(Variable):
         student_income = benunit.sum(
             counted_student_income(benunit, period, parameters)
         )
-        suspended = suspended_months(parameters, period) > 0
-        if not suspended and not (student_income > 0).any():
+        # In 2021-22 the temporary increase and the suspension of the minimum
+        # income floor ended within the year, so an award can last for some
+        # assessment periods only. It is their sum, as for families with student
+        # income. Every other family keeps the annual calculation, including
+        # those in a mixed simulation.
+        changes = 0 < suspended_months(parameters, period) < MONTHS_IN_YEAR
+        if not changes and not (student_income > 0).any():
             return reduction
-        # While the minimum income floor is suspended, and for families with
-        # student income, the award is the sum of its assessment periods.
-        # Every other family keeps the annual calculation, including those in
-        # a mixed simulation.
         before = award_before_student_income(benunit, period, parameters)
         # Student income counts only in some assessment periods, so it takes off
         # the year's award what it takes off in those periods.
@@ -47,4 +48,4 @@ class uc_income_reduction(Variable):
             taken_off = benunit("uc_student_income_reduction", period)
         remaining = max_(0, before - np.round(taken_off.astype(np.float64), 2))
         by_period = max_(0, maximum_credit - remaining)
-        return where(suspended | (student_income > 0), by_period, reduction)
+        return where(changes | (student_income > 0), by_period, reduction)

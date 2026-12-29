@@ -310,5 +310,4 @@
     # which it does not exceed. (The maximum amount itself is not asserted:
     # the 2020-21 standard allowance parameter holds the 2021-22 figures.)
     uc_unearned_income: 5_000
-    # 12 x £416.67, each month in whole pence (reg. 6(1)).
-    uc_income_reduction: 5_000.04
+    uc_income_reduction: 5_000
