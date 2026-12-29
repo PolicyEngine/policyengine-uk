@@ -3099,9 +3099,10 @@ class Simulation(CoreSimulation):
                         self.calculate(name, source)
                     if split:
                         return self.calculate(variable_name, source)
-        value = self._value_with_unrelated_rows(variable_name, period)
-        if value is not None:
-            return value
+        if getattr(self, "_has_unrelated_omissions", False):
+            value = self._value_with_unrelated_rows(variable_name, period)
+            if value is not None:
+                return value
         return super()._calculate(variable_name, period)
 
     def _value_with_unrelated_rows(self, variable_name: str, period: Period):
