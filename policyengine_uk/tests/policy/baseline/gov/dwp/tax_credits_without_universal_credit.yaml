@@ -156,6 +156,32 @@
     working_tax_credit: 2493.70
     child_tax_credit: 0.00
 
+- name: A reported CTC award does not imply WTC
+  period: 2016
+  absolute_error_margin: 0.01
+  input:
+    people:
+      parent:
+        age: 35
+        weekly_hours: 30
+        employment_income: 12000
+        child_tax_credit_reported: 100
+      younger:
+        age: 6
+      older:
+        age: 8
+    benunits:
+      family:
+        members: [parent, younger, older]
+        would_claim_uc: false
+    households:
+      home:
+        members: [parent, younger, older]
+        country: NORTHERN_IRELAND
+  output:
+    working_tax_credit: 0.00
+    child_tax_credit: 6110.10
+
 - name: Declining UC in Great Britain does not establish local availability
   period: 2016
   absolute_error_margin: 0.01
