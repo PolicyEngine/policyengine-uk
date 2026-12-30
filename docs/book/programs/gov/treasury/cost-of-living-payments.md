@@ -22,10 +22,9 @@ spike in domestic energy prices. Two strands:
   councils tested receipt on 14 February 2022 and Welsh councils on 15
   February 2022. The model reads `council_tax_reduction` for the whole year.
   Councils in all three nations also paid band E homes they charged at band
-  D under the disabled band reduction. The model pays those homes in England
-  when `has_council_tax_disabled_band_reduction` is supplied. In Scotland and
-  Wales it pays them only when they also receive Council Tax Reduction. In Scotland
-  the reduction includes the separate one for bands E to H (regulation 14A;
+  D under the disabled band reduction. The model pays those homes when
+  `has_council_tax_disabled_band_reduction` is supplied. In Scotland, Council
+  Tax Reduction includes the separate one for bands E to H (regulation 14A;
   SSI 2016/253) and second adult rebate for excluded working-age students.
   Other second adult rebates require a direct `council_tax_reduction` entry. Northern
   Ireland levies domestic rates, not
@@ -171,13 +170,13 @@ care leavers or severely mentally impaired, or the resident is away giving or
 receiving care, and in bands A to D where the exemption is for students. The
 model pays every household in a qualifying band. Survey data hold only main
 homes, so the second homes and empty properties the schemes exclude do not
-arise. The model can't tell which households have a landlord liable for council tax
-(council tax in the rent) or an exemption that rules out the payment, so it
-pays them, which slightly overstates recipients. It reads
-`has_council_tax_disabled_band_reduction` in England only, where it pays a band
-E home charged at band D. Welsh homes in bands E to I with that reduction, and
-Scottish band E homes that it brings down to band D, qualify only when they
-also receive Council Tax Reduction. Exempt Scottish households in bands E to H
+arise. The model doesn't check whether a landlord is liable for council tax
+(council tax in the rent), even where a household enters it, or whether an
+exemption rules out the payment, so it pays them, which slightly overstates
+recipients. When
+`has_council_tax_disabled_band_reduction` is supplied, it pays a band E home
+charged at band D in England and Scotland, and a home in any band in Wales.
+Exempt Scottish households in bands E to H
 are left out too.
 
 Scotland tests receipt of Council Tax Reduction on 30 November 2026. The model
