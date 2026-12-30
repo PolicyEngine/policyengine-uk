@@ -5,10 +5,14 @@ paras 3 and 17. In Northern Ireland see SR 2006/405 Schs 4 and 5.
 from policyengine_core.model_api import WEEKS_IN_YEAR, where
 
 from policyengine_uk.utils.assessed_esa_award import assessed_award_weeks
+from policyengine_uk.utils.supplied_inputs import stored_as_input
 
 
-def main_phase_weeks(benunit, period):
+def main_phase_weeks(benunit, period, personal=False):
     """Person weeks, so the 16-hour test can select the same worker.
+
+    An entered main phase whose award has ended belongs to the claimant. With
+    ``personal``, a couple that names no claimant gets no weeks from it.
 
     Use actual post-assessment weeks for calculated awards. For reports the
     model knows only whether the award included support, not when it began.
@@ -17,11 +21,28 @@ def main_phase_weeks(benunit, period):
     person = benunit.members
     support, work, assessment = assessed_award_weeks(person, period)
     assessed = support + work + assessment > 0
-    reported = person("esa_includes_support_component", period) & person(
-        "has_own_esa_award", period
-    )
+    own = person("has_own_esa_award", period)
     member = person("is_claimant_or_partner", period)
-    return member * where(assessed, support, reported * WEEKS_IN_YEAR), member * work
+    # Sch 3 paras 1A and 21–25. Only the claimant's report is confirmed
+    # by the main-phase input. Keep actual group weeks for assessed awards.
+    named = member & person("is_housing_benefit_claimant", period)
+    names_claimant = benunit.project(benunit.any(named))
+    claimant = named | ~names_claimant
+    entered = person.benunit("housing_benefit_has_main_phase_esa", period)
+    # Paras 21(2) and 21A: a component outlasts the claimant's award. Where
+    # nobody is named, either partner's award could be the claimant's.
+    anybody = benunit.project(benunit.any(member & own))
+    ended = claimant & entered & ~where(names_claimant, own, anybody)
+    if personal:
+        ended = ended & (named | ~benunit.project(benunit("is_couple", period)))
+    reported = person("esa_includes_support_component", period) & (own | ended)
+    # The work-related component ended for new claims in April 2017.
+    still_paid = ended & (period.start.year <= 2017)
+    confirmed = claimant & entered & ~reported & (own | still_paid)
+    return (
+        member * where(assessed, support, reported * WEEKS_IN_YEAR),
+        member * where(assessed, work, confirmed * WEEKS_IN_YEAR),
+    )
 
 
 def excluded_premium(benunit, period):
@@ -38,9 +59,8 @@ def has_disability_premium(benunit, period):
     ) | (benunit("housing_benefit_hospital_disability_premium", period) > 0)
 
 
-def _support_claim(benunit, period, parameters, extra_disregard):
-    """What a claim through the support award and the other claim are worth
-    beside the shared premiums, and whether the first one is made.
+def support_group_adjustment(benunit, period, parameters, support):
+    """Choose the higher applicable amount where either member can claim.
 
     The component can come from either member, but a claimant entitled to the
     ordinary premium gets none (Sch 3 para 22(1)). Only the claimant's own
@@ -48,13 +68,8 @@ def _support_claim(benunit, period, parameters, extra_disregard):
     claimant has no ordinary premium (para 13(9)). So the choice is between
     the ordinary premium alone and the component with any enhanced premium.
     In Northern Ireland see SR 2006/405 Sch 4.
-
-    One member claims for a couple (reg 82(1)). ``extra_disregard`` is the
-    additional earnings disregard that only the ordinary premium's claim
-    brings. It counts here, so that no couple gets the best of both claims.
     """
     person = benunit.members
-    support, _ = main_phase_weeks(benunit, period)
     member = person("is_claimant_or_partner", period)
     named = member & person("is_housing_benefit_claimant", period)
     candidate = where(benunit.project(benunit.any(named)), named, member)
@@ -71,36 +86,19 @@ def _support_claim(benunit, period, parameters, extra_disregard):
     included = benunit("disability_premium", period) + benunit(
         "housing_benefit_hospital_disability_premium", period
     )
-    # The shared calculation does not yet recognise PIP mobility on its
-    # own. Count it for the other claimant in a support couple, once.
-    mobility = benunit.any(member & (person("pip_m", period) > 0))
-    ordinary = where(
-        couple & mobility & (included == 0),
-        rates.disability_couple * WEEKS_IN_YEAR,
-        included,
+    capability = "housing_benefit_claimant_has_limited_capability_for_work"
+    excluded = benunit(capability, period)
+    # An explicit no identifies the non-support claimant even without a
+    # name. A partner's component can still count if no premium is due.
+    other_claimant = (
+        couple
+        & ~benunit.any(named)
+        & ~excluded
+        & stored_as_input(benunit, capability, period)
     )
-    excluded = benunit(
-        "housing_benefit_claimant_has_limited_capability_for_work", period
+    ordinary = where(excluded | (benunit.any(named) & (weeks > 0)), 0, included)
+    through_support = component + where(other_claimant, 0, extra)
+    take_ordinary = (ordinary > 0) & (
+        other_claimant | (weeks == 0) | (ordinary >= through_support)
     )
-    # With a named claimant on support the ordinary route is unavailable.
-    # Without a name, take the better of the two.
-    ordinary = where(excluded | (benunit.any(named) & (weeks > 0)), 0, ordinary)
-    unnamed = ~benunit.any(named) & (weeks > 0) & ~excluded
-    on_support = component + extra > ordinary + unnamed * extra_disregard
-    return component + extra, ordinary, included, on_support, unnamed
-
-
-def claims_on_support(benunit, period, parameters, extra_disregard):
-    """Whether a couple that names no claimant claims through its support award."""
-    *_, on_support, unnamed = _support_claim(
-        benunit, period, parameters, extra_disregard
-    )
-    return on_support & unnamed
-
-
-def support_group_adjustment(benunit, period, parameters, extra_disregard):
-    """What an award with support adds beside the shared premiums."""
-    with_support, ordinary, included, on_support, _ = _support_claim(
-        benunit, period, parameters, extra_disregard
-    )
-    return where(on_support, with_support, ordinary) - included
+    return where(take_ordinary, ordinary, through_support) - included
