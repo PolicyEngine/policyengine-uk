@@ -14,5 +14,4 @@ class overseas_property_income(Variable):
     definition_period = YEAR
     unit = GBP
     quantity_type = FLOW
-    uprating = "gov.economic_assumptions.indices.obr.per_capita.gdp"
     reference = "https://www.legislation.gov.uk/ukpga/2007/3/section/118"
