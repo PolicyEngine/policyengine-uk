@@ -952,6 +952,55 @@ finding = "holder.get_array(latest, simulation.branch_name)"
 reason = "It compares the stored value with the dataset's own, to see whether a later entry replaced it. Nothing is worked out from it."
 
 [[include.exception]]
+rule = "core.formulas.branches"
+path = "policyengine_uk/utils/current_law.py"
+function = "current_law_at_inputs"
+finding = "baseline.branch_name"
+reason = "A temporary comparison must never reuse the baseline's own name."
+
+[[include.exception]]
+rule = "core.formulas.branches"
+path = "policyengine_uk/utils/current_law.py"
+function = "current_law_at_inputs"
+finding = "baseline.branches"
+reason = "Choose an unused name so the comparison cannot alter another caller's branch."
+
+[[include.exception]]
+rule = "core.formulas.branches"
+path = "policyengine_uk/utils/current_law.py"
+function = "current_law_at_inputs"
+finding = "baseline.temporary_branch(name)"
+reason = "A private branch keeps household edits out of the baseline shared with other simulations."
+
+[[include.exception]]
+rule = "core.formulas.state-outside-values"
+path = "policyengine_uk/utils/shared_calculations.py"
+function = "forget_shared_calculations"
+finding = "simulation._inputs_may_differ"
+reason = "Remember possible edits across copies so an unedited household can reuse supplied awards without scanning its inputs."
+
+[[include.exception]]
+rule = "core.formulas.stores-values"
+path = "policyengine_uk/utils/current_law.py"
+function = "current_law_at_inputs"
+finding = "branch.delete_arrays(variable, period)"
+reason = "Remove entries the household deleted, only on the temporary current-law branch."
+
+[[include.exception]]
+rule = "core.formulas.stores-values"
+path = "policyengine_uk/utils/current_law.py"
+function = "current_law_at_inputs"
+finding = "branch.drop_computed_arrays()"
+reason = "Discard calculations inherited from the old household before calculating at the edited inputs."
+
+[[include.exception]]
+rule = "core.formulas.stores-values"
+path = "policyengine_uk/utils/current_law.py"
+function = "current_law_at_inputs"
+finding = "branch.get_holder(variable).set_input(period, value, branch.branch_name)"
+reason = "Replay the household's validated arrays for their stored periods only on the temporary branch."
+
+[[include.exception]]
 rule = "core.formulas.stored-values"
 path = "policyengine_uk/variables/gov/hmrc/pensions/low_earners_pension_payment.py"
 function = "tax_results_entered"
@@ -1766,6 +1815,16 @@ rules = [
 workflow = ".github/workflows/pr_code_changes.yaml"
 job = "Lint"
 invocation = "policyengine-core check-usage"
+
+# Comparing a simulation's entries with those of current law.
+
+[[include.exception]]
+rule = "core.usage.private-names"
+path = "policyengine_uk/utils/current_law.py"
+function = "_inputs"
+finding = "simulation._user_input_keys"
+reason = "Core records there which values are entries and has no public way to list them."
+until = "Core lists the entries of a simulation."
 
 # Building the tax-benefit system, and its old and removed parameter paths.
 

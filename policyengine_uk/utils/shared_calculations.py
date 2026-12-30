@@ -101,6 +101,15 @@ def shared_calculation(simulation, period, inputs, recalculate=(), keep_choices=
 
 def forget_shared_calculations(simulation) -> None:
     """Release the branches ``simulation`` keeps for its formulas to share."""
+    # Every input store and deletion reaches this hook. Once the baseline
+    # exists, a clone or branch must inherit any need to check its inputs,
+    # even if the edit preceded its first calculation.
+    # The constructor itself clears caches after applying dated reforms.
+    if (
+        "changed_from_baseline" in simulation.__dict__
+        and getattr(simulation, "_building_dated_reforms", None) is None
+    ):
+        simulation._inputs_may_differ = True
     for branch in simulation.__dict__.pop(SHARED_CALCULATIONS, {}).values():
         release_branch(branch)
 
