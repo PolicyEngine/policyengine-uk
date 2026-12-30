@@ -78,4 +78,8 @@ def uc_childcare_charges(benunit, period, *, reconstruct_pennies=False):
 
     months = person("uc_pre_september_periods", period)
     eligible = child & (months > 0)
-    return np.stack([total(eligible), total(eligible & (months != APRIL_TO_AUGUST))])
+    early = total(eligible)
+    crossing = months == APRIL_TO_AUGUST
+    if not crossing.any():
+        return np.broadcast_to(early, (2, benunit.count))
+    return np.stack([early, total(eligible & ~crossing)])

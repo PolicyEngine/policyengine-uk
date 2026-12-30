@@ -16,8 +16,8 @@ from policyengine_uk.utils.single_precision import exact_amount
 from policyengine_uk.utils.supplied_inputs import is_supplied_input, supplied_input
 from policyengine_uk.utils.uc_september import (
     APRIL_TO_AUGUST,
+    calendar_periods,
     period_total,
-    pre_september_periods,
     september_parts,
 )
 from policyengine_uk.utils.uc_suspension import claimant_earnings, suspended_months
@@ -154,7 +154,7 @@ def award_and_student_income(benunit, period, parameters):
     award = calendar_awards(benunit, period, parameters)
     # Reg. 68. The default course starts in October. Only a September
     # reassessment changes the placement of the entered number of periods.
-    crossing = benunit.any(pre_september_periods(person, period) == APRIL_TO_AUGUST)
+    crossing = benunit.any(calendar_periods(person, period) == APRIL_TO_AUGUST)
     start = benunit.project(crossing) * 6
     income = np.stack(
         [

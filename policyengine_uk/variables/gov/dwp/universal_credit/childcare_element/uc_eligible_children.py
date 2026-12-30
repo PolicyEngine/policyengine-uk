@@ -1,5 +1,5 @@
 from policyengine_uk.model_api import *
-from policyengine_uk.utils.uc_september import APRIL_TO_AUGUST, pre_september_periods
+from policyengine_uk.utils.uc_september import APRIL_TO_AUGUST, calendar_periods
 
 
 class uc_childcare_element_eligible_children(Variable):
@@ -18,7 +18,7 @@ class uc_childcare_element_eligible_children(Variable):
         eligible_child = person("uc_individual_child_element", period) > 0
         before = person("is_before_first_september_following_16th_birthday", period)
         months = person("uc_pre_september_periods", period)
-        crossing = before & (pre_september_periods(person, period) == APRIL_TO_AUGUST)
+        crossing = before & (calendar_periods(person, period) == APRIL_TO_AUGUST)
         if not crossing.any():
             return benunit.sum(eligible_child)
         own = person("uc_child_index", period) != -1
