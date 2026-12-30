@@ -37,7 +37,7 @@ class ssmg(Variable):
         reported = saved_scottish_receipt(person, period)
         rate = parameters(period).gov.dwp.ssmg.rate
         # Regulation 5 values the historical receipt at the unreformed rate.
-        legal_rate = parameters(period).baseline.gov.dwp.ssmg.rate
+        legal_rate = parameters.current_law(period).gov.dwp.ssmg.rate
         grants = where(reported > 0, max_(1, np.floor(reported / legal_rate)), 0)
         # Regulation 5A(5)-(7) limits grants to babies of the same pregnancy.
         born = person.benunit.sum(first_delivery(person, period))
