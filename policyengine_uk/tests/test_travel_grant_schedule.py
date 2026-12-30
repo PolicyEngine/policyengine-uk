@@ -64,7 +64,7 @@ def test_travel_grant_contribution_ceiling():
     sim = assessments(2024, incomes, cost=8_000)
     awards = sim.calculate("travel_grant", 2024)
     np.testing.assert_allclose(awards[:4], [1_488, 1_487, 1_487, 1_487], atol=0.01)
-    assert awards[4] >= 1_487
+    assert awards[4] == 1_487
 
 
 def test_shared_ceiling_before_division():
@@ -107,3 +107,27 @@ def test_assessment_year_alone_does_not_establish_a_new_course():
     # A continuing course still uses £39,796 and £8.73.
     sim = assessments(2027, [50_000])
     np.testing.assert_allclose(sim.calculate("travel_grant", 2027), [1_529], atol=0.01)
+
+
+def test_2015_step_and_ceiling():
+    # £39,796 + 6,210 × £8.97 = £95,499.70. The next step is capped.
+    incomes = [
+        39_795.99,
+        39_796,
+        39_796.01,
+        39_804.96,
+        39_804.97,
+        39_804.98,
+        95_499.69,
+        95_499.70,
+        95_499.71,
+        95_508.67,
+    ]
+    sim = assessments(2015, incomes, cost=8_000)
+    steps = np.array([0, 0, 0, 0, 1, 1, 6_209, 6_210, 6_210, 6_210])
+    np.testing.assert_array_equal(sim.calculate("travel_grant", 2015), 7_697 - steps)
+    np.testing.assert_array_equal(
+        sim.calculate("student_support_contribution", 2015), steps
+    )
+    # £3,000 - £303 - floor(£10,204 / £8.97).
+    assert assessments(2015, [50_000]).calculate("travel_grant", 2015)[0] == 1_560

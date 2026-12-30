@@ -16,8 +16,10 @@ class travel_grant(Variable):
         "This first-pass model reimburses eligible travel expenses above the published initial contribution, "
         "reduced for household income above the published threshold. Placement status and eligible expenses "
         "must be provided explicitly because they are not recoverable from the survey. "
-        "From 2016 the model caps the grant contribution before sharing it "
-        "between student partners assessed on the same income. It does not "
+        "From 2015 the model caps the grant contribution before sharing it "
+        "between partners who both qualify for support on the same household income. "
+        "Without a course start date the model keeps the continuing-course rules "
+        "even for new courses starting from January 2027 (SI 2026/858). It does not "
         "net off the loan contribution or earlier awards under regulation 103."
     )
     definition_period = YEAR
@@ -37,10 +39,8 @@ class travel_grant(Variable):
         income_reduction = complete_steps(
             household_income, p.income_reduction.threshold, step
         )
-        # Schedule 4 paragraphs 9(2), 9(4) and 10. Keep the earlier
-        # assessment unchanged before the first verified schedule.
-        if period.start.year >= 2016:
-            shares = contribution_shares(person, period, dfe, household_income)
-            capped = min_(income_reduction, dfe.student_support_contribution.maximum)
-            income_reduction = capped / shares
+        # Schedule 4 paragraphs 9(2), 9(4) and 10.
+        shares = contribution_shares(person, period, dfe, household_income)
+        capped = min_(income_reduction, dfe.student_support_contribution.maximum)
+        income_reduction = capped / shares
         return max_(0, expenses - p.initial_contribution - income_reduction)
