@@ -5,7 +5,7 @@ import numpy as np
 from policyengine_uk.utils.entered_couples import is_entered_as_couple
 from policyengine_uk.utils.rank_members import rank_members
 from policyengine_uk.utils.state_pension import split_amount_rows
-from policyengine_uk.utils.supplied_inputs import supplied_input
+from policyengine_uk.utils.supplied_inputs import is_supplied_input, supplied_input
 from policyengine_uk.utils.unrelated_inputs import entered_in_period
 
 
@@ -52,5 +52,15 @@ def reform_roles(person, period, *, identify_pair=False):
         rank = rank_members(
             person, period, roles, ~person("is_parent", period), -person("age", period)
         )
-        roles = roles & (~single | (rank == 0))
+        # A calculated head is just the eldest member. Only check the
+        # origin of a head who would displace the usual single claimant.
+        head = person("is_benunit_head", period)
+        eligible = single & roles & head & person("is_hbai_adult", period)
+        override = eligible & (rank > 0) & (person.benunit.sum(eligible) == 1)
+        claimant = rank == 0
+        if override.any() and is_supplied_input(
+            person, "is_benunit_head", period, head
+        ):
+            claimant = np.where(person.benunit.any(override), override, claimant)
+        roles = roles & (~single | claimant)
     return roles, supplied
