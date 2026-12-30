@@ -202,9 +202,10 @@ def test_real_pay_edit_under_uc_reform(parameter, value, old, new, debt):
 
 
 def test_pay_step_inside_labour_supply_response():
-    reform = uc_reform("means_test.reduction_rate", 0.40)
-    reform["gov.simulation.labour_supply_responses.substitution_elasticity"] = {
-        "2026": 0.25
+    responses = "gov.simulation.labour_supply_responses."
+    reform = {
+        **uc_reform("means_test.reduction_rate", 0.40),
+        responses + "substitution_elasticity": {"2026": 0.25},
     }
     sim = Simulation(situation=singles(age=35, employment_income=8900), reform=reform)
     # Current law leaves 12 monthly pennies before the step and nothing
