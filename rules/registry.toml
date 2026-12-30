@@ -1767,6 +1767,15 @@ workflow = ".github/workflows/pr_code_changes.yaml"
 job = "Lint"
 invocation = "policyengine-core check-usage"
 
+# Building the tax-benefit system faster.
+
+[[include.exception]]
+rule = "core.usage.private-names"
+path = "policyengine_uk/tax_benefit_system.py"
+finding = "from policyengine_core.simulations._parameter_trees import _garbage_collection_paused"
+reason = "Projecting the charge of every council makes many objects while the whole parameter tree is in use. Core's pause of the garbage collection makes building the system about a third faster."
+until = "Core has a public way to pause the garbage collection."
+
 # Building the tax-benefit system, and its old and removed parameter paths.
 
 [[include.exception]]
