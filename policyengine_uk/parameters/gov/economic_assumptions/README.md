@@ -46,7 +46,8 @@ its weights: without them its totals would leave out population growth. Give the
 weights in the data: weights set in a simulation do not change the totals of the
 projected years, which are stored when the data are loaded.
 
-Index levels are rounded to five decimals, so the ratio of two later levels
+Index levels are rounded to five decimals, apart from GDP per person, earnings
+uprating and the triple lock, so the ratio of two later levels
 can differ from the listed growth: from 2022 to 2032, by up to about 3 parts
 in 100,000, and over longer spans by more. An input supplied for one year and
 read in a later one grows by that ratio. A property value that close to a

@@ -457,8 +457,6 @@ def test_generated_parameters_are_the_series_processing_builds():
         )
     assert generates(TRIPLE_LOCK)
     assert generates(f"{INDICES}.uc_standard_allowance")
-    for prefix in (GROWTH, INDICES):
-        assert generates(f"{prefix}.obr.per_capita.savings")
     assert not generates(MINIMUM_RATE)
     # The CGT projection index is added after processing, outside it.
     assert not generates(f"{INDICES}.capital_gains")

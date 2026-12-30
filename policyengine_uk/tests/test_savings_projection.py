@@ -1,4 +1,4 @@
-"""Savings follow the listed GDP growth per person, without rounding levels."""
+"""Capital follows the listed GDP growth per person, without rounding levels."""
 
 import pytest
 
@@ -94,9 +94,22 @@ def test_same_year_savings_and_reported_capital(reverse):
     )
 
 
-def test_reported_capital_keeps_rounded_growth_at_the_limit():
-    # The same starting figure has different roles. Financial wealth is
-    # independent, and a reported family balance replaces the savings proxy.
+@pytest.mark.parametrize("kind", ["cash_isa_balance", "stocks_and_shares_isa_balance"])
+def test_isas_at_the_upper_limit_project_like_savings(kind):
+    # Regulation 18 counts them as it counts savings.
+    sim = Simulation(
+        situation={
+            "people": {"p": {"age": {2026: 40}, kind: {2025: 15_384.61}}},
+            "benunits": {"b": {"members": ["p"]}},
+            "households": {"h": {"members": ["p"]}},
+        }
+    )
+    award = 12 * (424.90 - 40 * 4.35)
+    assert sim.calculate("universal_credit", 2026)[0] == pytest.approx(award, abs=0.01)
+
+
+def test_reported_capital_projects_like_savings_at_the_limit():
+    # A family's reported capital takes the place of its savings.
     balance = {2025: 15_384.61}
     sim = Simulation(
         situation={
@@ -112,16 +125,13 @@ def test_reported_capital_keeps_rounded_growth_at_the_limit():
             },
         }
     )
-    level = 1
-    for rate in (1.0892, 1.0997, 1.0522, 1.0401, 1.0462):
-        level = round(level * rate, 5)
-    reported = 15_384.61 * round(level * 1.04, 5) / level
     for variable in (
+        "savings",
         "benunit_reported_capital",
         "gross_financial_wealth",
         "net_financial_wealth",
         "uc_assessable_capital",
     ):
-        assert sim.calculate(variable, 2026)[0] == pytest.approx(reported, abs=0.01)
-    assert sim.calculate("savings", 2026)[0] < 16_000 < reported
-    assert sim.calculate("universal_credit", 2026)[0] == 0
+        assert sim.calculate(variable, 2026)[0] == pytest.approx(15_999.99, abs=0.006)
+    award = 12 * (424.90 - 40 * 4.35)
+    assert sim.calculate("universal_credit", 2026)[0] == pytest.approx(award, abs=0.01)
