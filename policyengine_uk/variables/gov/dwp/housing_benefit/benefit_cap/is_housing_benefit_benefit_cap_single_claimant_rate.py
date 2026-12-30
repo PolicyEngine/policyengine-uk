@@ -15,7 +15,9 @@ class is_housing_benefit_benefit_cap_single_claimant_rate(Variable):
         "the other rate even where the partner could not be a joint claimant "
         "for Universal Credit. A 16-year-old member counts as a young person "
         "for the year (reg. 19(1); Child Benefit (General) Regulations 2006 "
-        "regs. 4, 5 and 7). The exceptions "
+        "regs. 4, 5 and 7), unless they are placed with the claimant or partner "
+        "for fostering or adoption: reg. 21(3) takes them out of the household. "
+        "The exceptions "
         "(is_housing_benefit_benefit_cap_exempt_specified_benefit) read the "
         "model's Child Benefit qualifying young person, which counts a "
         "16-year-old for the year too, whatever their education (reg. 4)."
@@ -25,15 +27,14 @@ class is_housing_benefit_benefit_cap_single_claimant_rate(Variable):
         "https://www.legislation.gov.uk/uksi/2006/213/regulation/75CA",
         "https://www.legislation.gov.uk/uksi/2006/213/regulation/2",
         "https://www.legislation.gov.uk/uksi/2006/213/regulation/19",
+        "https://www.legislation.gov.uk/uksi/2006/213/regulation/21",
     )
 
     def formula(benunit, period, parameters):
+        person = benunit.members
+        outside_family = person(
+            "is_care_leaver_outside_housing_benefit_family", period
+        ) | person("is_placed_child_or_young_person_for_housing_benefit", period)
         return benunit(
             "is_housing_benefit_single_claimant", period
-        ) & ~has_sixteen_year_old_dependant(
-            benunit,
-            period,
-            excluded=benunit.members(
-                "is_care_leaver_outside_housing_benefit_family", period
-            ),
-        )
+        ) & ~has_sixteen_year_old_dependant(benunit, period, excluded=outside_family)
