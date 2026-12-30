@@ -1,10 +1,11 @@
 """Engineering checks for the branches behind the Marriage Allowance election.
 
 makes_marriage_allowance_election weighs each couple's income tax in three
-policyengine-core branches (ITA 2007 ss. 55B, 55C), and uses_property_allowance
-weighs income tax in branches of its own (ITTOIA 2005 s. 783BL), so the two
-nest whenever a spouse has property income with finance costs. For any
-generated population of couples and singles:
+cases (ITA 2007 ss. 55B, 55C), each on its own copy of the couple's household
+in a policyengine-core branch, and uses_property_allowance weighs income tax
+in branches of its own (ITTOIA 2005 s. 783BL), so the two nest whenever a
+spouse has property income with finance costs. For any generated population of
+couples and singles:
 
 1. Determinism under query order: the election, the Marriage Allowance
    reduction, personal allowances, income tax, the property allowance route,
@@ -16,28 +17,36 @@ generated population of couples and singles:
    reform, whether the reform or the baseline is computed first, and the
    reform's own results do not depend on that order either.
 3. Branches are dropped: computing six years leaves no branch behind.
-4. Branches are released: once the election is made, its three branches hold
-   no values, though policyengine-core keeps them until the calculations
-   under way end, and the simulation keeps its own.
+4. Branches are released: once the election is made, the branch holding the
+   copies and those made from it hold no values, though policyengine-core
+   keeps them until the calculations under way end, and the simulation keeps
+   its own.
 5. Branches hold what the election does not change: none of the inputs to
    income tax the election leaves alone, nor the property allowance route,
-   is worked out again in the election's branches, and no branch
-   proposes a receipt to anyone but a spouse. None of the inputs they hold
-   is worked out from the election, what its branches set, or the tax it is
-   weighed on. Each branch represents an election the couple could make: none,
-   or one spouse's, with their partner's receipt. A branch holds that election,
-   the amount given up and the receipt as values it calculated. It holds every
-   other value as the simulation does: a copy of a value the simulation
-   calculated, mask included, stored under the branch's own name as one the
-   branch calculated, or the input the simulation was given. So a
-   counterfactual made from the branch works out the calculated ones again,
-   the election and the route included, as one made from the simulation does.
-   Where Core keeps no calculated value, the branch works it out.
+   is worked out again in the election's branches, and no case proposes a
+   receipt to anyone but a spouse. None of the inputs they hold is worked out
+   from the election, what its branches set, or the tax it is weighed on. Each
+   case is an election the couple could make: none, or one spouse's, with their
+   partner's receipt. A branch holds its cases' elections, the amounts given up
+   and the receipts as values it calculated. It holds every other value as the
+   simulation does: a copy of a value the simulation calculated, mask included,
+   stored under the branch's own name as one the branch calculated, or the
+   input the simulation was given. So a counterfactual made from the branch
+   works out the calculated ones again, the election and the route included, as
+   one made from the simulation does. Where Core keeps no calculated value, the
+   branch works it out. A counterfactual that changes none of a couple's inputs
+   keeps, in each copy, the election of that copy's own case.
 6. Branches are made only where a couple could elect: with no spouse whose
    partner would claim and no married couple's allowance, the election makes
    no branch. Each family's election, reduction, allowances and income tax
    are bit-for-bit those it has in a simulation of its own, with take-up
    drawn for each adult.
+7. Weighing the cases together gives what weighing them one after another over
+   everyone gives, bit for bit. Where the copies cannot be made, they are
+   weighed one after another.
+8. policyengine-core's own simulation, which its YAML test runner builds,
+   makes the same choices, with or without a simulation as its baseline, and
+   makes them again once an input changes and its results are dropped.
 """
 
 import numpy as np
@@ -45,9 +54,11 @@ import pytest
 from hypothesis import HealthCheck, example, given, settings
 from hypothesis import strategies as st
 from policyengine_core.periods import period as as_period
+from policyengine_core.simulations import SimulationBuilder
 
 from policyengine_uk import Simulation
 from policyengine_uk.utils.aggregate_impact.guard import discard_formula_results
+from policyengine_uk.utils.compared_choices import COMPARED, choice_being_compared
 from policyengine_uk.utils.household_subset import household_subset
 from policyengine_uk.utils.scenario import Scenario
 from policyengine_uk.variables.gov.hmrc.income_tax.allowances.makes_marriage_allowance_election import (
@@ -67,6 +78,8 @@ PROPERTY_SETTINGS = settings(
 )
 YEARS = [2026, 2027]
 ELECTION = "makes_marriage_allowance_election"
+# The branch in which one choice weighs its three cases.
+CASES_BRANCH = "marriage_allowance_cases"
 OUTPUTS = [
     ELECTION,
     "marriage_allowance_tax_reduction",
@@ -281,7 +294,8 @@ def election_population(cloned_uk_tax_benefit_system):
 
 
 def assert_subset_matches_full_branches(full, year, outside):
-    # Fix the property route so each simulation makes just three branches.
+    # Fix the property route so each simulation makes just one election.
+    # ``full`` weighs the cases one after another in branches of its own.
     full.set_input("uses_property_allowance", year, np.zeros(full.persons.count, bool))
     small = full.clone(clone_tax_benefit_system=False)
     outputs = [ELECTION, "income_tax", "marriage_allowance", *BRANCH_OUTPUTS]
@@ -290,7 +304,9 @@ def assert_subset_matches_full_branches(full, year, outside):
         patch.setitem(
             namespace,
             "household_subset",
-            lambda sim, name, people: household_subset(sim, name, np.ones_like(people)),
+            lambda sim, name, people, copies: household_subset(
+                sim, name, np.ones_like(people)
+            ),
         )
         expected = {name: full.calculate(name, year) for name in outputs}
     branches = []
@@ -301,21 +317,22 @@ def assert_subset_matches_full_branches(full, year, outside):
         if name.startswith("marriage_allowance_") and (
             self is small or getattr(self, "parent_branch", None) is small
         ):
-            branches.append(set(branch.populations["person"].ids))
+            branches.append(branch.populations["person"].ids.tolist())
         return branch
 
     with pytest.MonkeyPatch.context() as patch:
         patch.setattr(Simulation, "get_branch", record)
         actual = {name: small.calculate(name, year) for name in outputs}
-    assert len(branches) == 3
+    (held,) = branches
+    kept = set(held)
+    assert held == held[: len(kept)] * 3
     ids = np.asarray(full.populations["person"].ids)
     electors = expected[ELECTION]
     recipients = expected["marriage_allowance"] > 0
     assert electors.any() and recipients.any()
     affected = electors | recipients
-    for kept in branches:
-        assert set(ids[affected]) <= kept
-        assert kept.isdisjoint(ids[outside])
+    assert set(ids[affected]) <= kept
+    assert kept.isdisjoint(ids[outside])
     for name in outputs:
         assert same_bits(actual[name], expected[name]), name
 
@@ -365,16 +382,12 @@ def test_election_branches_keep_other_benefit_units_and_years(monkeypatch):
         if name.startswith("marriage_allowance_"):
             checked.append(name)
             assert branch.tax_benefit_system is simulation.tax_benefit_system
-            assert branch.populations["household"].members_entity_id.tolist() == [0] * 4
+            homes = branch.populations["household"].members_entity_id
+            assert homes.tolist() == [0] * 4 + [1] * 4 + [2] * 4
             units = branch.populations["benunit"].members_entity_id
-            assert units.tolist() == [0, 0, 0, 1]
+            assert units.tolist() == [0, 0, 0, 1, 2, 2, 2, 3, 4, 4, 4, 5]
             pay = branch.get_array("employment_income_before_lsr", 2027)
-            assert pay.tolist() == [
-                30_000,
-                9_000,
-                0,
-                42_000,
-            ]
+            assert pay.tolist() == [30_000, 9_000, 0, 42_000] * 3
         return branch
 
     monkeypatch.setattr(Simulation, "get_branch", check)
@@ -385,7 +398,7 @@ def test_election_branches_keep_other_benefit_units_and_years(monkeypatch):
         False,
         False,
     ]
-    assert len(checked) == 3
+    assert checked == [CASES_BRANCH]
 
 
 @PROPERTY_SETTINGS
@@ -453,25 +466,100 @@ def test_the_election_releases_its_branches(monkeypatch):
     # and its own results, until household net income is calculated.
     year = 2026
     simulation = Simulation(situation=situation(ELECTING_COUPLE, year))
+    # float32 drops this entry's fraction of a penny, so the simulation and
+    # its branches mark it (utils.entered_fractions).
+    employment_income = simulation.calculate("employment_income_before_lsr", year)
+    simulation.set_input(
+        "employment_income_before_lsr",
+        year,
+        np.asarray(employment_income, dtype=np.float64) + 0.001,
+    )
+    assert simulation._entered_fractions
     get_branch = type(simulation).get_branch
     made = []
 
     def recording_get_branch(self, name="branch", clone_system=False):
         branch = get_branch(self, name, clone_system)
-        if self is simulation and name.startswith("marriage_allowance_"):
+        if (self is simulation and name == "electing_households") or self in made:
             made.append(branch)
         return branch
 
     monkeypatch.setattr(type(simulation), "get_branch", recording_get_branch)
     simulation.calculate("household_net_income", year)
     assert simulation.calculate(ELECTION, year).any()
-    assert len(made) == 3
+    assert [branch.branch_name for branch in made] == [
+        "electing_households",
+        CASES_BRANCH,
+    ]
     for branch in made:
         assert not any(p._holders for p in branch.populations.values())
         assert not branch._fast_cache
         assert not getattr(branch, "_model_values", {})
+        assert not getattr(branch, "_entered_fractions", {})
+        assert not getattr(branch, COMPARED, {})
+        assert not branch.populations["household"].ids
+        assert branch.populations["household"].members_entity_id is None
     # The simulation keeps the values it calculated before branching.
     assert simulation.get_array("adjusted_net_income", year) is not None
+
+
+def test_a_masked_charge_is_weighed_as_a_whole_amount():
+    # What the first spouse pays is masked, so it has no known amount. The
+    # difference between two cases keeps the first one's whole amount under the
+    # mask, and the couple elects though each pays the same either way. How the
+    # cases are calculated must not change that.
+    year = 2026
+    first, second = (
+        dict(age=40, employment_income=30_000.0),
+        dict(age=38, employment_income=12_700.0),
+    )
+    units = [
+        dict(ELECTING_COUPLE[0], adults=adults, children=[])
+        for adults in ([first, second], [first])
+    ]
+    simulation = Simulation(situation=situation(units, year))
+    simulation.set_input("CB_HITC", year, np.ma.array(np.zeros(3), mask=[1, 0, 0]))
+    assert simulation.calculate(ELECTION, year).tolist() == [False, True, False]
+
+
+@pytest.mark.parametrize("with_baseline", [False, True])
+def test_cores_own_simulation_makes_the_choice_again(with_baseline):
+    year = 2026
+    single = dict(ELECTING_COUPLE[0], adults=ELECTING_COUPLE[0]["adults"][:1])
+    inputs = situation([dict(single, married=False), *ELECTING_COUPLE], year)
+    system = Simulation(situation=inputs).tax_benefit_system
+
+    def build():
+        return SimulationBuilder().build_from_dict(system, inputs)
+
+    simulation, expected = build(), Simulation(situation=inputs)
+    assert not isinstance(simulation, Simulation)
+    if with_baseline:
+        simulation.baseline = build()
+    # At 26,000 the lower earner has no unused allowance to give up, and at
+    # 8,000 they do again.
+    for earnings in (None, 26_000.0, 8_000.0):
+        if earnings is not None:
+            values = np.asarray(expected.calculate("employment_income", year)).copy()
+            values[np.asarray(expected.calculate("age", year)) == 38] = earnings
+            simulation.set_input("employment_income", year, values)
+            # Unlike this model's, core's keeps its results until told.
+            simulation.drop_computed_arrays()
+            expected = Simulation(situation=inputs)
+            expected.set_input("employment_income", year, values)
+        for name in [
+            ELECTION,
+            "marriage_allowance",
+            "income_tax",
+            "personal_allowance",
+        ]:
+            assert same_bits(
+                np.asarray(simulation.calculate(name, year)),
+                np.asarray(expected.calculate(name, year)),
+            ), (name, earnings)
+        elects = simulation.calculate(ELECTION, year).any()
+        assert elects == (earnings != 26_000.0)
+    assert not simulation.branches
 
 
 def test_the_branches_do_not_decide_again_what_the_election_holds(monkeypatch):
@@ -651,9 +739,7 @@ def test_each_branch_holds_the_simulations_values_as_it_holds_them(monkeypatch):
 
     def inspecting(self, variable_name=None, period=None, *args, **kwargs):
         # A branch's first calculation follows hold().
-        if self.branch_name.startswith("marriage_allowance_") and (
-            id(self) not in inspected
-        ):
+        if self.branch_name == CASES_BRANCH and id(self) not in inspected:
             inspect(self)
         return calculate(self, variable_name, period, *args, **kwargs)
 
@@ -661,7 +747,7 @@ def test_each_branch_holds_the_simulations_values_as_it_holds_them(monkeypatch):
     assert simulation.calculate(ELECTION, year).any()
     monkeypatch.undo()
     of_the_simulation = [v for v in inspected.values() if v[1]]
-    assert len(of_the_simulation) == 3, [v[0] for v in inspected.values()]
+    assert [v[0] for v in of_the_simulation] == [CASES_BRANCH]
     for name, _, calculated, _, _ in of_the_simulation:
         assert {
             "net_income",
@@ -682,32 +768,76 @@ def test_each_branch_represents_an_election_the_couple_could_make(monkeypatch):
     units = [ELECTING_COUPLE[0], PENSIONER_COUPLE, SINGLE]
     simulation = Simulation(situation=situation(units, year))
     simulation.set_input("uses_property_allowance", year, np.zeros(6, bool))
-    set_input = type(simulation).set_input
-    seen = {}
-
-    def recording_set_input(self, variable_name, period, value):
-        if self.branch_name.startswith("marriage_allowance_"):
-            seen.setdefault(self.branch_name, {})[variable_name] = np.asarray(
-                value
-            ).tolist()
-        return set_input(self, variable_name, period, value)
-
-    monkeypatch.setattr(type(simulation), "set_input", recording_set_input)
-    simulation.calculate(ELECTION, year)
     given_up = "marriage_allowance_relinquished"
     received = "marriage_allowance_if_income_conditions_met"
+    calculate = type(simulation).calculate
+    seen = []
+
+    def recording(self, variable_name=None, period=None, *args, **kwargs):
+        if self.branch_name == CASES_BRANCH and variable_name == COMPARED_TAX:
+            held = {}
+            for name in (ELECTION, given_up, received):
+                holder = self.get_holder(name)
+                # A counterfactual made from the branch makes its own election.
+                assert holder.is_derived(as_period(year), self.branch_name), name
+                held[name] = self.get_array(name, year).tolist()
+            seen.append(held)
+        return calculate(self, variable_name, period, *args, **kwargs)
+
+    monkeypatch.setattr(type(simulation), "calculate", recording)
+    simulation.calculate(ELECTION, year)
     # Two adults and a child, then two adults. The single person's household is
-    # left out of the branches.
+    # left out of the branch, which holds the others once for each case.
     nobody = [0, 0, 0, 0, 0]
     first, second = [1_260, 0, 0, 1_260, 0], [0, 1_260, 0, 0, 1_260]
-    assert seen["marriage_allowance_without_election"][given_up] == nobody
-    assert seen["marriage_allowance_first_elects"][given_up] == first
-    assert seen["marriage_allowance_first_elects"][received] == second
-    assert seen["marriage_allowance_second_elects"][given_up] == second
-    assert seen["marriage_allowance_second_elects"][received] == first
-    for branch in seen.values():
-        assert branch[ELECTION] == [amount > 0 for amount in branch[given_up]]
-    assert len(seen) == 3
+    assert [branch[given_up] for branch in seen] == [first + second + nobody]
+    assert [branch[received] for branch in seen] == [second + first + nobody]
+    assert [branch[ELECTION] for branch in seen] == [
+        [amount > 0 for amount in first + second + nobody]
+    ]
+
+
+def test_each_copy_keeps_the_election_of_its_own_case(monkeypatch):
+    # A counterfactual made from the branch that leaves a couple's inputs as
+    # they are keeps the election being weighed. The copies share their people's
+    # identifiers, so each must be found by its place in the branch. A further
+    # subset holds fewer households than the branch the case was set on.
+    year = 2026
+    units = [ELECTING_COUPLE[0], PENSIONER_COUPLE]
+    simulation = Simulation(situation=situation(units, year))
+    route = "uses_property_allowance"
+    simulation.set_input(route, year, [False, True, False, False, True])
+    calculate = type(simulation).calculate
+    read = []
+
+    def reading(self, variable_name=None, period=None, *args, **kwargs):
+        if self.branch_name == CASES_BRANCH and variable_name == COMPARED_TAX:
+            branch = self.get_branch("reading_the_case")
+            people = branch.populations["person"]
+            read.append([choice_being_compared(people, ELECTION, as_period(year))])
+            older = np.tile(np.arange(5) > 2, 3)
+            with household_subset(branch, "the_older_couple", older) as couples:
+                people = couples.simulation.populations["person"]
+                for choice in (ELECTION, route):
+                    read[-1].append(
+                        choice_being_compared(people, choice, as_period(year))
+                    )
+            del self.branches["reading_the_case"]
+        return calculate(self, variable_name, period, *args, **kwargs)
+
+    monkeypatch.setattr(type(simulation), "calculate", reading)
+    simulation.calculate(ELECTION, year)
+    [(of_everyone, of_the_older_couple, their_route)] = read
+    for settled, _ in (of_everyone, of_the_older_couple, their_route):
+        assert settled.all()
+    # The first of each couple elects, then the second, then nobody.
+    assert of_everyone[1].reshape(3, -1).astype(int).tolist() == [
+        [1, 0, 0, 1, 0],
+        [0, 1, 0, 0, 1],
+        [0, 0, 0, 0, 0],
+    ]
+    assert of_the_older_couple[1].astype(int).tolist() == [1, 0, 0, 1, 0, 0]
+    assert their_route[1].astype(int).tolist() == [0, 1] * 3
 
 
 def test_a_branch_works_out_what_core_does_not_keep():
@@ -807,7 +937,7 @@ def test_holds_compares_bits():
         assert bool(holds(branch, name, 2026, value)) == expected, name
 
 
-def test_no_branch_proposes_a_receipt_to_children(monkeypatch):
+def test_no_case_proposes_a_receipt_to_children(monkeypatch):
     # Only a spouse or civil partner can gain (s. 55C(1)(a)). ELECTING_COUPLE
     # has a child, who would otherwise be proposed both spouses' amounts.
     year = 2026
@@ -819,16 +949,51 @@ def test_no_branch_proposes_a_receipt_to_children(monkeypatch):
         if variable_name == "marriage_allowance_if_income_conditions_met" and (
             self.branch_name.startswith("marriage_allowance_")
         ):
-            proposed.append(np.asarray(value))
+            # One row for each case: each spouse electing, then no election.
+            proposed.append(np.asarray(value).reshape(3, -1))
         return set_input(self, variable_name, period, value)
 
     monkeypatch.setattr(type(simulation), "set_input", recording_set_input)
     simulation.calculate(ELECTION, year)
-    spouse = np.asarray(simulation.calculate("is_marriage_allowance_spouse", year))
-    assert not spouse.all()
     assert proposed
-    assert all(np.all(values[~spouse] == 0) for values in proposed)
-    assert any(np.any(values[spouse] > 0) for values in proposed)
+    for first_elects, second_elects, without in proposed:
+        assert not without.any()
+        # The elector's spouse is the only one to receive anything.
+        assert (first_elects > 0).tolist() == [False, True, False]
+        assert (second_elects > 0).tolist() == [True, False, False]
+
+
+def test_the_cases_are_weighed_one_after_another_where_no_copies_can_be_made(
+    monkeypatch,
+):
+    # household_subset makes no branch of a simulation keeping values on disk.
+    year = 2026
+    units = [ELECTING_COUPLE[0], NOT_CLAIMING_COUPLE, SINGLE]
+    together = Simulation(situation=situation(units, year))
+    one_by_one = together.clone(clone_tax_benefit_system=False)
+    holder = one_by_one.get_holder("age")
+    holder._disk_storage = holder.create_disk_storage()
+    outputs = [ELECTION, "marriage_allowance", *BRANCH_OUTPUTS]
+    expected = calculate(together, year, outputs)
+    calculated = []
+    run_formula = Simulation._run_formula
+
+    def record(self, variable, population, period):
+        if variable.name == COMPARED_TAX and (
+            getattr(self, "parent_branch", None) is one_by_one
+        ):
+            calculated.append(self.branch_name)
+        return run_formula(self, variable, population, period)
+
+    monkeypatch.setattr(Simulation, "_run_formula", record)
+    actual = calculate(one_by_one, year, outputs)
+    assert [name for name in calculated if name.startswith("marriage")] == [
+        "marriage_allowance_first_elects",
+        "marriage_allowance_second_elects",
+        "marriage_allowance_without_election",
+    ]
+    assert expected[ELECTION].any()
+    assert_identical(expected, actual, "weighed one after another")
 
 
 def test_no_branch_is_made_where_no_couple_could_elect(monkeypatch):
