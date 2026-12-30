@@ -18,9 +18,10 @@ class uc_individual_earned_income_before_mif(Variable):
         "income treated as self-employed earnings under regulation 77; "
         "losses and trade-only tax and NI never reduce employed earnings. "
         "The employment tax deduction can use reported payroll tax for the "
-        "year. The annual estimate continues to apply without a report or "
-        "when it would also cover taxable miscellaneous income or taxable "
-        "basic income counted as earnings. "
+        "year. In Great Britain the tax on miscellaneous earnings above "
+        "the job is estimated separately. The annual estimate applies without "
+        "a report, for taxable basic income counted as earnings, and for "
+        "mixed payroll and taxable miscellaneous earnings in Northern Ireland. "
         "The minimum income floor compares this with the net threshold. "
         "Regulation 55(4) also treats statutory adoption, "
         "shared parental, parental bereavement and neonatal care pay as "
@@ -103,7 +104,9 @@ class uc_individual_earned_income_before_mif(Variable):
         # Employed earnings less the income tax and primary Class 1
         # contributions paid in respect of the employment (reg. 55(5)(b)).
         employment_tax = person("uc_income_tax_on_earnings", period) - trade_income_tax
-        reported_tax, use_report = uc_payroll_report(person, period, parameters)
+        reported_tax, use_report = uc_payroll_report(
+            person, period, parameters, non_trade_tax=employment_tax
+        )
         employment_tax = where(use_report, reported_tax, employment_tax)
         employment_tax_and_national_insurance = (
             employment_tax

@@ -47,8 +47,12 @@ def _taxable_earnings_components(p, include_trade):
     return [name for name in components if name not in exclusions]
 
 
-def uc_payroll_report(person, period, parameters):
-    """Return payroll tax and the people for whom it replaces the UC estimate."""
+def uc_payroll_report(person, period, parameters, *, non_trade_tax=None):
+    """Return the deduction and who can use it in place of the estimate.
+
+    UC supplies the estimate excluding trade tax. Other schemes requesting
+    payroll alone still require the report to cover their entire slice.
+    """
     reported = person("employment_income_tax_paid", period)
     eligible = np.isfinite(reported) & (reported >= 0)
     if not eligible.any():
@@ -65,12 +69,30 @@ def uc_payroll_report(person, period, parameters):
     for component in _taxable_earnings_components(
         parameters(period), include_trade=False
     ):
-        if component != "taxable_employment_income":
-            eligible &= person(component, period) == 0
+        if component == "taxable_employment_income":
+            continue
+        other = person(component, period) != 0
+        if component == "taxable_miscellaneous_income" and non_trade_tax is not None:
+            if (eligible & other).any():
+                country = person.household("country", period)
+                in_ni = country == country.possible_values.NORTHERN_IRELAND
+                eligible &= ~(other & in_ni)
+                # Reg 55(5)(b): replace only the tax on the job. As in the
+                # trade split, give the job the first use of allowances.
+                pay_tax = uc_income_tax_on_earnings_slice(
+                    person, period, parameters, include_trade=False, pay_only=True
+                )
+                reported = reported + np.where(
+                    other, max_(0, non_trade_tax - pay_tax), 0
+                )
+        else:
+            eligible &= ~other
     return reported, eligible
 
 
-def uc_income_tax_on_earnings_slice(person, period, parameters, include_trade=True):
+def uc_income_tax_on_earnings_slice(
+    person, period, parameters, include_trade=True, *, pay_only=False
+):
     """Income tax on the person's earnings taken as the lowest slice of income.
 
     With ``include_trade`` false, the slice is the person's employment and
@@ -103,7 +125,12 @@ def uc_income_tax_on_earnings_slice(person, period, parameters, include_trade=Tr
         for variable in exclusions
         if variable in income_tax.adjusted_net_income_components
     ]
-    earnings = add(person, period, _taxable_earnings_components(p, include_trade))
+    components = _taxable_earnings_components(p, include_trade)
+    if pay_only:
+        components = [
+            name for name in components if name == "taxable_employment_income"
+        ]
+    earnings = add(person, period, components)
     # The slice follows the order non-savings, savings, dividends, not the
     # least-tax share of the reliefs and allowances (ITA 2007 s. 25(2)):
     # the model follows PAYE coding, which sets the allowances against the

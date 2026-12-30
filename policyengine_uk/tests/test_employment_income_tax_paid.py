@@ -470,7 +470,11 @@ def test_uc_report_does_not_replace_tax_attributed_to_miscellaneous_earnings():
     control = Simulation(situation=employment_situation(**facts))
     reported = Simulation(situation=employment_situation(**facts, **{INPUT: 7_000}))
     assert amount(control, "taxable_miscellaneous_income") > 0
-    assert amount(reported, "uc_earned_income") == amount(control, "uc_earned_income")
+    # UC reg 55(5)(b): £7,000 replaces £9,432 on the job. The £1,600
+    # on £4,000 of other earnings at 40% is still deducted in both cases.
+    assert amount(reported, "uc_earned_income") - amount(
+        control, "uc_earned_income"
+    ) == pytest.approx(PAYE - 7_000, abs=0.01)
 
 
 def test_reported_payroll_reaches_pension_age_housing_benefit():
