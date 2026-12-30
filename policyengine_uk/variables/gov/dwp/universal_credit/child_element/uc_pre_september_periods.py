@@ -8,11 +8,15 @@ class uc_pre_september_periods(Variable):
     definition_period = YEAR
     label = "UC assessment periods before the September following age 16"
     documentation = (
-        "Count the periods starting in April to August when the boundary "
-        "falls this year. With whole age and no birthday information, the "
+        "The last qualifying period precedes the one containing 1 September "
+        "(SI 2013/381, Schedule 1 paragraph 20). Counting periods ending "
+        "in the tax year gives five for most claims and four for periods "
+        "starting on the 2nd to 6th. The model uses five. "
+        "With whole age and no birthday information, the "
         "household model places the birthday six months before 6 October."
     )
     reference = (
+        "https://www.legislation.gov.uk/uksi/2013/381/schedule/1/paragraph/20",
         "https://www.legislation.gov.uk/uksi/2013/376/regulation/5",
         "https://www.legislation.gov.uk/uksi/2013/376/regulation/33",
     )
