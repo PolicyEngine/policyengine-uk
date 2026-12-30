@@ -96,7 +96,7 @@ def test_same_year_savings_and_reported_capital(reverse):
 
 @pytest.mark.parametrize("kind", ["cash_isa_balance", "stocks_and_shares_isa_balance"])
 def test_isas_at_the_upper_limit_project_like_savings(kind):
-    # Regulation 18 counts them as it counts savings.
+    # Regulation 46 counts them as capital, as it does savings.
     sim = Simulation(
         situation={
             "people": {"p": {"age": {2026: 40}, kind: {2025: 15_384.61}}},
