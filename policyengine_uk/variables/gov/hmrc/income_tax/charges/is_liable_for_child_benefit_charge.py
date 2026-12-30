@@ -1,8 +1,12 @@
 from policyengine_uk.model_api import *
-from policyengine_uk.utils.child_benefit import charge_payer
+from policyengine_uk.utils.child_benefit import charge_payer, separate_recipients
 from policyengine_uk.utils.entered_couples import is_entered_as_couple
-from policyengine_uk.utils.reform_roles import reform_roles
-from policyengine_uk.utils.supplied_inputs import is_supplied_input, supplied_by
+from policyengine_uk.utils.reform_roles import reform_roles, single_claimant
+from policyengine_uk.utils.supplied_inputs import (
+    is_supplied_input,
+    supplied_by,
+    supplied_input,
+)
 
 
 class is_liable_for_child_benefit_charge(Variable):
@@ -28,7 +32,11 @@ class is_liable_for_child_benefit_charge(Variable):
         "flagged parent and an apparent grandparent, the parent's sole adult "
         "peer also counts, unless they are a dependent child or a child or "
         "qualifying young person for Child Benefit. Anyone aged 16 or over who reports a positive award "
-        "counts. This family's explicit is_claimant_or_partner roles for the "
+        "counts. An entered SINGLE or a pair confirmed by last year's roles "
+        "prevents adding other adults by age. A grandparent reporting the "
+        "award rules out adding the parent's peer. A separate recipient "
+        "outside a couple reporting its own award pays on their own award. "
+        "This family's explicit is_claimant_or_partner roles for the "
         "charge year take precedence over both entries. "
         "Between equal incomes the person entitled to Child Benefit is charged, "
         "because their partner is charged only for an income that exceeds "
@@ -51,16 +59,24 @@ class is_liable_for_child_benefit_charge(Variable):
         # Where only another family entered roles, recover this family's
         # inferred roles without overriding an explicit false entry.
         can_be_charged, marked = reform_roles(person, period)
-        # A scenario can store a calculated role as if it were an input.
-        if marked.any() and not is_supplied_input(
-            person,
-            "is_claimant_or_partner",
-            period,
-            person("is_claimant_or_partner", period),
-        ):
-            marked = np.zeros(person.count, dtype=bool)
         if not marked.all():
             claimant_count = person.benunit.sum(can_be_charged)
+            single = single_claimant(person, period)
+            infer_more = ~marked & ~single
+            # Last year's pair can confirm this year's inferred pair. It
+            # cannot supply a missing partner or displace a current report.
+            previous = supplied_input(
+                person, "is_claimant_or_partner", period.last_year
+            )
+            if previous is not None:
+                confirmed = (claimant_count == 2) & ~person.benunit.any(
+                    previous != can_be_charged
+                )
+                infer_more &= ~confirmed
+            report = person("child_benefit_reported", period)
+            reporter = (report > 0) & is_supplied_input(
+                person, "child_benefit_reported", period, report
+            )
             parent = can_be_charged & person("is_parent", period)
             no_parent = ~person.benunit.any(parent)
             # Someone this much younger than both of the couple is presumed to be
@@ -91,20 +107,22 @@ class is_liable_for_child_benefit_charge(Variable):
                     )
                 )
                 can_be_charged = can_be_charged | (
-                    ~marked
+                    infer_more
                     & couple
                     & ~no_parent
                     & person.benunit.any(grandparent)
+                    & ~person.benunit.any(grandparent & reporter)
                     & (person.benunit.sum(peer) == 1)
                     & peer
                 )
-            report = person("child_benefit_reported", period)
-            if is_supplied_input(person, "child_benefit_reported", period, report):
-                can_be_charged = can_be_charged | (
-                    ~marked & (age >= adult_age) & (report > 0)
-                )
+            eligible_report = ~marked & (age >= adult_age) & reporter
+            can_be_charged = where(
+                single & person.benunit.any(eligible_report),
+                eligible_report,
+                can_be_charged | eligible_report,
+            )
             can_be_charged = can_be_charged | (
-                ~marked
+                infer_more
                 & ((claimant_count < 2) | (no_parent & not_their_child))
                 & (age >= age_limit)
             )
@@ -112,7 +130,7 @@ class is_liable_for_child_benefit_charge(Variable):
                 # As in household_based_hitc.charge_members, but compare
                 # with the sole inferred claimant, not the eldest adult.
                 can_be_charged = can_be_charged | (
-                    ~marked
+                    infer_more
                     & (claimant_count == 1)
                     & (age >= adult_age)
                     & (youngest - age < presumed_child.minimum_age_gap)
@@ -127,4 +145,9 @@ class is_liable_for_child_benefit_charge(Variable):
             ~person.benunit.any(can_be_charged) & (age >= age_limit)
         )
         can_be_charged = can_be_charged | ~person.benunit.any(can_be_charged)
+        split = separate_recipients(person, period, parameters)
+        if split is not None:
+            separate, _, pair = split
+            members = where(person.benunit.any(separate), pair, can_be_charged)
+            return separate | charge_payer(person, period, members)
         return charge_payer(person, period, can_be_charged)

@@ -1,5 +1,9 @@
 from policyengine_uk.model_api import *
-from policyengine_uk.utils.child_benefit import child_benefit_charge_share
+from policyengine_uk.utils.child_benefit import (
+    child_benefit_charge_share,
+    separate_awards,
+    separate_recipients,
+)
 
 
 class child_benefit(Variable):
@@ -38,4 +42,14 @@ class child_benefit(Variable):
         charge = benunit.simulation.tax_benefit_system.get_variable("CB_HITC")
         if charge.is_neutralized:
             remains_opted_out = False
-        return entitlement * ~(opts_out & remains_opted_out)
+        paid = entitlement * ~(opts_out & remains_opted_out)
+        split = separate_recipients(person, period, parameters)
+        if split is not None:
+            awards = separate_awards(person, period, parameters, split)
+            liable = person("is_liable_for_child_benefit_charge", period)
+            paid = where(
+                benunit.any(split[0]) & (entitlement > 0),
+                benunit.sum(awards * liable),
+                paid,
+            )
+        return paid

@@ -2,7 +2,23 @@
 
 import numpy as np
 
+from policyengine_uk.utils.entered_couples import is_entered_as_couple
+from policyengine_uk.utils.rank_members import rank_members
 from policyengine_uk.utils.state_pension import split_amount_rows
+from policyengine_uk.utils.supplied_inputs import supplied_input
+
+
+def single_claimant(person, period):
+    """An entered SINGLE, excluding omitted rows and conflicting couple entries.
+
+    A false is_couple alone can just be a default in a saved situation.
+    """
+    units = person.simulation.populations["benunit"]
+    relation = supplied_input(units, "relation_type", period)
+    if relation is None:
+        return np.zeros(person.count, dtype=bool)
+    single = split_amount_rows(units, "relation_type", period, relation)
+    return units.project(single & ~is_entered_as_couple(units, period))
 
 
 def entered(population, name, period):
@@ -13,17 +29,24 @@ def entered(population, name, period):
 def reform_roles(person, period):
     """Return couple members and which families supplied their own roles.
 
-    Keep explicit false entries. Only infer roles for a whole benefit unit
-    that supplied none, without changing inputs seen by current-law formulas.
+    Keep false entries beside a named claimant. An entirely false family
+    can be a set of defaults from a saved situation.
     """
     name = "is_claimant_or_partner"
     roles = person(name, period)
-    if not entered(person, name, period):
-        return roles, np.zeros(person.count, dtype=bool)
-    supplied = person.benunit.any(split_amount_rows(person, name, period, roles))
-    if supplied.all():
-        return roles, supplied
-    system = person.simulation.tax_benefit_system
-    infer = system.variables[name].get_formula(period)
-    inferred = infer(person, period, system.parameters)
-    return np.where(supplied, roles, inferred), supplied
+    value = supplied_input(person, name, period)
+    supplied = np.zeros(person.count, dtype=bool)
+    if value is not None:
+        supplied = person.benunit.any(value)
+        if not supplied.all():
+            system = person.simulation.tax_benefit_system
+            infer = system.variables[name].get_formula(period)
+            inferred = infer(person, period, system.parameters)
+            roles = np.where(supplied, roles, inferred)
+    single = single_claimant(person, period) & ~supplied
+    if single.any():
+        rank = rank_members(
+            person, period, roles, ~person("is_parent", period), -person("age", period)
+        )
+        roles = roles & (~single | (rank == 0))
+    return roles, supplied
