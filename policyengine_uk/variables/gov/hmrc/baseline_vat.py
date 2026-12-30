@@ -1,5 +1,5 @@
 from policyengine_uk.model_api import *
-from policyengine_uk.utils.vat import vat_grossing_factor
+from policyengine_uk.utils.vat import hospitality_vat, vat_grossing_factor
 
 
 class baseline_vat(Variable):
@@ -20,6 +20,9 @@ class baseline_vat(Variable):
         # Survey consumption under-records spending, and households bear only
         # part of VAT liabilities, so household VAT on recorded consumption is
         # grossed up to receipts net of VAT on energy bills.
+        raw_vat, direct = hospitality_vat(
+            household, period, p.hmrc.vat, raw_vat, baseline=True
+        )
         gross_vat = raw_vat / vat_grossing_factor(p.simulation)
         # vat's allocation of private school fees' share of receipts. The
         # share is read from this simulation's parameters, as
@@ -30,4 +33,4 @@ class baseline_vat(Variable):
         # no school fees: the bills are calibrated to national energy use and
         # households bear that VAT in full.
         energy_vat = household("baseline_domestic_energy_vat", period)
-        return gross_vat * (1 - share) + energy_vat
+        return gross_vat * (1 - share) + energy_vat + direct

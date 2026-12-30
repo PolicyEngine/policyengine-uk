@@ -98,5 +98,5 @@ class baseline_domestic_energy_vat(Variable):
             parameters,
             day_weighted(vat.domestic_electricity_rate),
             day_weighted(vat.domestic_gas_rate),
-            parameters(period).baseline.gov.hmrc.vat.reduced_rate,
+            vat.reduced_rate(period),
         )
