@@ -16,6 +16,19 @@ from policyengine_uk.utils.supplied_inputs import is_supplied_input
 APRIL_TO_AUGUST = 5
 PERIODS = "uc_pre_september_periods"
 
+# These annual amounts do not depend on the September replacement. In
+# particular, share the taxes used to assess Pension Credit, not the award.
+ANNUAL_RESULTS = (
+    "child_benefit",
+    "state_pension",
+    "income_tax",
+    "national_insurance",
+    "wtc_terminated_by_universal_credit_claim",
+    "uc_earned_income_before_work_allowance",
+    "pension_credit_income_tax_without_earnings",
+    "legacy_means_test_uncounted_income_tax_without_earnings",
+)
+
 
 def pre_september_periods(person, period):
     """Count periods by birthday, independent of the part being assessed."""
@@ -59,19 +72,44 @@ def september_parts(population, period, variable, ordinary=None):
         return None
 
     entity = population.entity.key
-    kept = getattr(simulation, SHARED_CALCULATIONS, {})
     trace = simulation.tracer if simulation.trace else None
     keys = [(period, trace, PERIODS, count) for count in (12, 0)]
 
     def read(group):
+        branch = group.simulation
+        if branch is not simulation and reuse:
+            positions = getattr(branch, WHOLE_POPULATION)[1]
+            for name in ANNUAL_RESULTS:
+                values = simulation.get_array(name, period)
+                if values is not None and branch.get_array(name, period) is None:
+                    holder = branch.get_holder(name)
+                    holder.put_in_cache(
+                        values[positions[holder.variable.entity.key]],
+                        period,
+                        branch.branch_name,
+                        derived=True,
+                    )
         return variable(group) if callable(variable) else group(variable, period)
 
+    # Run the ordinary dependencies first. They may themselves create the
+    # two branches, so look up the saved calculations only afterwards.
+    reuse = (
+        not simulation.trace
+        and not getattr(simulation, "changed_from_baseline", True)
+        and not simulation.populations["household"].any(crossing).all()
+    )
+
+    def annual():
+        return ordinary() if ordinary is not None else read(population)
+
+    base = annual() if reuse else None
+    kept = getattr(simulation, SHARED_CALCULATIONS, {})
+
     def combine(positions, parts):
-        # Compute unaffected households once, in the ordinary simulation.
-        base = ordinary() if ordinary is not None else read(population)
+        whole = base if reuse else annual()
         results = []
         for part in parts:
-            result = np.array(base, dtype=np.result_type(base, part), copy=True)
+            result = np.array(whole, dtype=np.result_type(whole, part), copy=True)
             result[..., positions] = part
             results.append(result)
         return tuple(results)
@@ -90,6 +128,8 @@ def september_parts(population, period, variable, ordinary=None):
     ):
         kept = getattr(simulation, SHARED_CALCULATIONS)
         small = simulation if subset.simulation is source else subset.simulation
+        if small is simulation:
+            reuse = False
         parts = []
         for key in keys:
             inputs = {
