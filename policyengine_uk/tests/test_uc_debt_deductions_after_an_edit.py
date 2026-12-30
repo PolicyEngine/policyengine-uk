@@ -360,3 +360,34 @@ def test_response_preserves_an_earlier_edit_in_a_subset():
     assert sim.calculate("uc_deductions", 2026) == pytest.approx(
         [764.8200, 0.0000, 764.8200], abs=0.001
     )
+
+
+def test_a_copy_built_again_from_another_situation():
+    # The couple's election cuts the copy down to their household.
+    template = Simulation(situation={"people": {"one": {"age": {2026: 40}}}})
+    copy = template.clone(clone_tax_benefit_system=False)
+    people = {
+        "alone": {"age": {2026: 40}, "employment_income": {2026: 20_000}},
+        "earner": {"age": {2026: 40}, "employment_income": {2026: 20_000}},
+        "partner": {"age": {2026: 40}, "employment_income": {2026: 0}},
+    }
+    copy.build_from_situation(
+        {
+            "people": people,
+            "benunits": {
+                "single": {"members": ["alone"]},
+                "couple": {
+                    "members": ["earner", "partner"],
+                    "is_married": {2026: True},
+                },
+            },
+            "households": {
+                "first": {"members": ["alone"]},
+                "second": {"members": ["earner", "partner"]},
+            },
+        }
+    )
+    # (£20,000 - £12,570) x 20%, and £1,260 x 20% less for the couple.
+    assert copy.calculate("income_tax", 2026).tolist() == pytest.approx(
+        [1_486, 1_234, 0], abs=0.01
+    )
