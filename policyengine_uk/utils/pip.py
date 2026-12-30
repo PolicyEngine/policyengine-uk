@@ -81,6 +81,7 @@ def standard_mobility_points_for_duty(person, period, pip, adp, uses_adp):
         return False
     # Only duty distinguishes an entered NONE from an omitted category.
     categories = {}
+    no_award = {}
     for name in ("pip_m_category", "adp_mobility_category"):
         for year in supplied_input_periods(person, name):
             if year.start > period.start:
@@ -88,6 +89,10 @@ def standard_mobility_points_for_duty(person, period, pip, adp, uses_adp):
             values = supplied_input(person, name, year)
             rows = split_amount_rows(person, name, year, values)
             categories[year.start] = categories.get(year.start, False) | rows
+            if values is not None:
+                ended = rows & (np.asarray(values) == PIPCategory.NONE.index)
+                if ended.any():
+                    no_award[year.start] = no_award.get(year.start, False) | ended
     latest = np.full(person.count, NOT_ASSESSED)
     for start in sorted(points.keys() | categories.keys()):
         if start in points:
@@ -110,6 +115,7 @@ def standard_mobility_points_for_duty(person, period, pip, adp, uses_adp):
             level,
             adp_category,
             schedule.daily_living.points_thresholds,
+            no_award=no_award,
         )
         return (level == standard) & (limited == standard)
 
@@ -369,11 +375,16 @@ def activity_evidence(person, period: Period, component: str):
     return points, years
 
 
-def _award_entries(person, period, component, adp_category=None):
+def _award_entries(person, period, component, adp_category=None, no_award=None):
     """Per-person assessment years and explicit overrides, oldest first."""
     evidence = activity_evidence(person, period, component)
     activities = evidence[1] if evidence is not None else {}
     totals = entries(person, f"pip_{component}_points", period, NOT_ASSESSED)
+    # Duty alone records an entered NONE. Treat it like a zero assessment
+    # so that the pension limit and its one-year linking rule both apply.
+    if no_award:
+        for start, rows in no_award.items():
+            totals[start] = np.where(rows, 0, totals.get(start, NOT_ASSESSED))
     none = PIPCategory.NONE.index
     categories = entries(person, f"pip_{component}_category", period, none)
     if adp_category:
@@ -413,11 +424,11 @@ def pip_weeks(person, period, component, full_year):
     return full_year
 
 
-def _assessments(person, period, component, thresholds, adp_category):
+def _assessments(person, period, component, thresholds, adp_category, no_award=None):
     """Score each year's own descriptors before applying later changes."""
     none = PIPCategory.NONE.index
     for start, assessed, total, entered in _award_entries(
-        person, period, component, adp_category
+        person, period, component, adp_category, no_award
     ):
         assessed = _valid_assessment(person, period, start, assessed)
         year = period.offset(start.year - period.start.year)
@@ -433,7 +444,7 @@ def _assessments(person, period, component, thresholds, adp_category):
 
 
 def _mobility_limit(
-    person, period, thresholds, category, adp_category, daily_thresholds
+    person, period, thresholds, category, adp_category, daily_thresholds, no_award=None
 ):
     """Limit later increases under SI 2013/377 regs 25-27 and SSI 2022/54 reg 25."""
     if not _from_assessment(person, period, "m", adp_category).any():
@@ -455,7 +466,7 @@ def _mobility_limit(
     ended = np.full(person.count, -1)
     former = np.full(person.count, none)
     for year, assessed, level in _assessments(
-        person, period, "m", thresholds, adp_category
+        person, period, "m", thresholds, adp_category, no_award
     ):
         # A prior daily living award alone is evidence of no mobility.
         # Missing entries, including other people's defaults, are not.
