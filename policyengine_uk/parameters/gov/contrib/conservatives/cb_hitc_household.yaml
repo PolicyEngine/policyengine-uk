@@ -1,9 +1,11 @@
 description: >-
   The High Income Child Benefit Charge goes by the combined adjusted net income of the claimant
   and partner, or, where they are not entered, everyone in the benefit unit who isn't a
-  dependent child, instead of the higher earner's own. A child or young person the family can
-  claim Child Benefit for, such as a pupil of 18, does not count unless entered as the claimant
-  or partner. The income of other benefit units in the same home does not count.
+  dependent child, instead of the higher earner's own. A pupil close in age to the claimant
+  can be inferred to be a partner. Enter is_claimant_or_partner for each person or set
+  relation_type to SINGLE to exclude a qualifying pupil, or COUPLE to identify a couple.
+  At 19, qualification through education requires evidence of entry before age 19.
+  The income of other benefit units in the same home does not count.
 values:
   2000-01-01: false
 metadata:

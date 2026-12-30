@@ -1,4 +1,5 @@
 from policyengine_uk.model_api import *
+from policyengine_uk.utils.reform_roles import reform_roles
 
 
 class is_child_or_qualifying_young_person_for_child_benefit(Variable):
@@ -33,6 +34,7 @@ class is_child_or_qualifying_young_person_for_child_benefit(Variable):
         child_or_qualifying_young_person = person(
             "is_child_for_child_benefit", period
         ) | person("is_qualifying_young_person_for_child_benefit", period)
-        return child_or_qualifying_young_person & ~person(
-            "is_claimant_or_partner", period
-        )
+        # An entered single claimant has no partner. Recover inferred
+        # partners when only another family supplied personal roles.
+        roles, _ = reform_roles(person, period)
+        return child_or_qualifying_young_person & ~roles
