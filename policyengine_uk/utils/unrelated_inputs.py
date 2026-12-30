@@ -171,7 +171,8 @@ def rewrite_input(simulation, name, period, value) -> None:
     gave it, so the others are still worked out."""
     holder = simulation.get_holder(name)
     slot = simulation.branch_name, period_(period)
-    missing = (getattr(holder, ATTRIBUTE, None) or {}).get(slot)
+    # A branch reads the entry, and so the record, of the one it was made from.
+    missing = unrelated_rows(holder, slot[1], simulation.branch_name)
     simulation.set_input(name, period, value)
     if missing is not None:
         current = getattr(holder, ATTRIBUTE, None) or {}
