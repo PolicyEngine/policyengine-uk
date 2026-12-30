@@ -22,7 +22,8 @@ class targeted_childcare_entitlement(Variable):
         "positive annual values in different terms. The year's retained "
         "national-average proxy uses each term's qualifying age band. "
         "Supplied legacy annual shares or amounts retain their original "
-        "annual calculation; family eligibility/take-up remain annual."
+        "annual calculation, up to the terms that an entered first term or "
+        "earlier place leaves; family eligibility/take-up remain annual."
     )
     reference = (
         "https://www.legislation.gov.uk/uksi/2014/2147/regulation/3",
@@ -54,6 +55,15 @@ class targeted_childcare_entitlement(Variable):
         # preserving the combined award.
         term_share = person("extended_childcare_entitlement_term_share", period)
         participating_value = min_(term_share * base_value, working_parent_total)
-        return min_(
+        award = min_(
             base_value, where(standalone_claim, base_value, participating_value)
         )
+        # A first term or an earlier place says which terms the child gets, so
+        # an annual share or amount can't bring more than those.
+        dated = (person("targeted_childcare_first_term", period) > 0) | person(
+            "had_targeted_childcare_place", period
+        )
+        if not np.any(dated):
+            return award
+        terms = childcare_term_value(person, period, parameters, "targeted")
+        return where(dated, min_(award, terms), award)
