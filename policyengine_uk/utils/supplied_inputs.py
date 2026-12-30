@@ -128,6 +128,7 @@ SUPPLIED_INPUT_VARIABLES = frozenset(
         "household_uc_reported_financial_capital",
         "in_HE",
         "in_plan_2_course_period",
+        "is_in_full_time_education",
         "is_claimant_or_partner",
         "is_couple",
         "is_entitled_to_carer_benefit",

@@ -80,12 +80,16 @@ def test_the_whole_year_uplift_of_2020_21_stays():
     assert list(award) == pytest.approx([409.89 * 12], abs=0.01)
 
 
-def test_an_award_the_shorter_uplift_no_longer_covers_ends():
-    # Unearned income of £4,418 leaves 10p; £4,600 leaves nothing, though the
-    # full-year uplift would have left £338.12. The model takes a year's income
-    # from a year's allowance. Month by month, £4,600 would leave £28.18 in each
-    # of the six months with the increase.
-    for income, left in [(4_418, 0.10), (4_600, 0)]:
+def test_an_award_can_last_only_as_long_as_the_uplift():
+    # £411.51 a month for six months, then £324.84. Unearned income of £368.17 a
+    # month leaves £43.34 in each of the six, £383.33 leaves £28.18 and £411.50 a
+    # penny. £411.51 leaves nothing.
+    for income, left in [
+        (4_418, 260.04),
+        (4_600, 169.08),
+        (4_938, 0.06),
+        (4_938.12, 0),
+    ]:
         simulation = simulate([[40]], 2021, facts={"maternity_allowance": income})
         award = simulation.calculate("universal_credit", 2021)
         assert list(award) == pytest.approx([left], abs=0.01)

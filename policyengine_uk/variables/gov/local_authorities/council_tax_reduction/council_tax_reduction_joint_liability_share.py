@@ -7,6 +7,8 @@ from policyengine_uk.variables.gov.local_authorities.council_tax_reduction.confi
     is_newham_working_age,
     is_oxford_working_age,
 )
+from policyengine_uk.utils.state_pension import split_amount_rows
+from policyengine_uk.utils.supplied_inputs import latest_supplied_input_period
 from policyengine_uk.variables.household.demographic.highest_education import (
     EducationType,
 )
@@ -27,12 +29,36 @@ def is_full_time_ctr_student(person, period):
     )
 
 
+def confirmed_full_time_student(person, period):
+    return is_full_time_ctr_student(person, period) & person(
+        "is_in_full_time_education", period
+    )
+
+
 def _default_scheme_excludes_student(person, period):
     """SI 2012/2886 Sch paras 3(2), 74 and 75(1)(a)."""
     # Enrolment alone can include part-time courses. For shared liability
     # require higher education or confirmation that the course is full time.
-    student = is_full_time_ctr_student(person, period) & (
-        person("in_HE", period) | person("is_in_full_time_education", period)
+    # In Newham somebody in higher education who is entered as not in full-time
+    # education also counts in a pensioner's divisor (SI 2012/2885 Sch 1 para
+    # 7(5)). Most students there are full-time, so without an entry they are.
+    part_time = is_newham_area(
+        person.household("local_authority", period), person.household("country", period)
+    )
+    full_time = "is_in_full_time_education"
+    # The latest entry that the year's value can come from: one that starts by
+    # its first day.
+    entered = latest_supplied_input_period(person, full_time, period.offset(1, "day"))
+    if entered is not None:
+        # Only the people who have an entry themselves, not all of the simulation.
+        # An entry for an earlier year holds until the next one.
+        part_time = part_time & split_amount_rows(
+            person, full_time, entered, person(full_time, period)
+        )
+    else:
+        part_time = np.zeros_like(part_time)
+    student = confirmed_full_time_student(person, period) | (
+        person("in_HE", period) & ~part_time
     )
     if not student.any():
         return student
@@ -183,7 +209,22 @@ def joint_liability_part(benunit, period, joint_occupier=None, of_the_tax=False)
                 benunit, period, own_people
             )
     divisor = counted_people - excluded + applicant_is_student
-    return where(jointly_with_others, 1 / max_(divisor, 1), 1)
+    share = where(jointly_with_others, 1 / max_(divisor, 1), 1)
+    if of_the_tax:
+        # An excluded tenant has no share, even if the other tenant
+        # is now solely liable. Keep the deduction calculation separate.
+        area = is_newham_area(
+            benunit.household("local_authority", period),
+            benunit.household("country", period),
+        )
+        tenant = benunit("benunit_contains_household_head", period) | benunit(
+            "liable_for_share_of_household_rent", period
+        )
+        excluded_unit = (
+            tenant & ~benunit.any(liable & applicant_or_partner) & (counted_people > 0)
+        )
+        share = where(area & excluded_unit, 0, share)
+    return share
 
 
 class council_tax_reduction_joint_liability_share(Variable):
@@ -207,7 +248,9 @@ class council_tax_reduction_joint_liability_share(Variable):
         "statutory exceptions. For an independent tenant, the model does not "
         "disregard Universal Credit awards under regulation 60A or during the "
         "relevant period (Merton paragraph 3(3)). "
-        "Newham’s working-age scheme counts students. "
+        "Newham’s working-age scheme counts liable students. In Newham "
+        "somebody in higher education who is entered as not in full-time "
+        "education (is_in_full_time_education) counts as part-time. "
         "Pensioner claims in Newham follow the national student exclusion. "
         "Oxford’s working-age scheme counts the applicant and their own "
         "partner once when dividing the bill (paragraph 41) and a shared "
