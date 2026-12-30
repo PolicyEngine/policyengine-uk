@@ -99,7 +99,7 @@ def test_working_age_ctr(country, benefit, rates):
 
 
 @pytest.mark.parametrize("reverse", [False, True])
-@pytest.mark.parametrize("cash", [0, 0.01, 0.02])
+@pytest.mark.parametrize("cash", [-0.01, 0, 0.01, 0.02])
 def test_welsh_resident_carer_and_neighbour(reverse, cash):
     # The resident is blind, so does not bar the premium as a non-dependant.
     # A positive payment counts once, even if the patient comes first.
