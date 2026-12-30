@@ -147,6 +147,30 @@ def test_only_an_unambiguous_listed_match_removes_the_premium_in_wales():
         for kind in ("NOT_STATED", "CARERS_ALLOWANCE", "CARER_SUPPORT_PAYMENT")
     ]
     # Both residents could care for the partner. Wales lists only the allowance.
-    assert premiums(cases, 2026) == pytest.approx(
-        [86.05 * 52, 0, 86.05 * 52] * 2, abs=0.01
+    # Where nothing is stated, the shared premium's answer stands: none.
+    assert premiums(cases, 2026) == pytest.approx([0, 0, 86.05 * 52] * 2, abs=0.01)
+
+
+@pytest.mark.parametrize("reverse", [True, False])
+@pytest.mark.parametrize("nation", ["ENGLAND", "NORTHERN_IRELAND"])
+def test_income_support_keeps_the_partner_as_a_carer_herself(nation, reverse):
+    # IS Regs 1987 Sch 2 para 13(3A)(b) counts the stopped carer too: one rate.
+    # The partner cares for somebody outside the home.
+    patient = {"age": 50, "pip_dl": 5000, CARER_STOPPED: True}
+    partner = {"age": 48, "pip_dl": 5000, "carers_allowance_reported": 4258.80}
+    couple = {"patient": patient, "partner": partner}
+    people = {
+        name: {key: {2024: value} for key, value in couple[name].items()}
+        for name in sorted(couple, reverse=reverse)
+    }
+    names = list(people)
+    sim = Simulation(
+        situation={
+            "people": people,
+            "benunits": {"couple": {"members": names}},
+            "households": {"home": {"members": names, "country": {2024: nation}}},
+        }
+    )
+    assert sim.calculate("severe_disability_premium", 2024)[0] == pytest.approx(
+        81.50 * 52, abs=0.01
     )

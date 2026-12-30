@@ -8,6 +8,9 @@ shared premium uses one list for the whole of Great Britain.
 
 from policyengine_uk.model_api import *
 from policyengine_uk.utils.supplied_inputs import is_supplied_input
+from policyengine_uk.variables.household.demographic.is_cared_for_by_carer_benefit_recipient import (
+    match_paid_carers,
+)
 
 
 def receives_only(person, period, parameters, benefits):
@@ -71,7 +74,13 @@ def stated_carer_benefit_counts(
 
 
 def has_listed_carer(
-    person, period, *, support_payment_counts, carer_element_counts, possibly=False
+    person,
+    period,
+    *,
+    award_stopped,
+    support_payment_counts,
+    carer_element_counts,
+    possibly=False,
 ):
     """Whether this person has a carer, as is_cared_for_by_carer_benefit_recipient
     says, who isn't on a benefit that the scheme leaves out.
@@ -85,6 +94,9 @@ def has_listed_carer(
     carer_benefit_for_caring_for_this_person can say it. Otherwise the carer
     doesn't count if a carer at home who could be theirs gets only a benefit that
     the scheme leaves out, so that a couple don't lose the premium on a guess.
+
+    ``award_stopped`` says whose carer's award stopped in hospital. The scheme
+    counts that award, so a carer at home cares for somebody else.
 
     ``possibly`` also counts a carer who isn't stated where both a carer on such a
     benefit and one on a listed benefit are at home and could be theirs. It returns
@@ -125,7 +137,9 @@ def has_listed_carer(
                 person.household.sum(kind) - kind,
             )
 
-        cared_for = cared_for & (others(listed) > 0)
+        cared_for = match_paid_carers(person, period, left_out=award_stopped) & (
+            others(listed) > 0
+        )
         others_unlisted = others(unlisted)
         others_listed = others(listed)
     stated = person("carer_benefit_for_caring_for_this_person", period)
