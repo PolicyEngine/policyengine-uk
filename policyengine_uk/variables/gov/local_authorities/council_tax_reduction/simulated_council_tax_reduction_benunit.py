@@ -1,4 +1,5 @@
 from policyengine_uk.model_api import *
+from policyengine_uk.utils.assessed_esa_award import assessed_award_weeks
 from policyengine_uk.utils.capital_valuation import (
     exact_amount as exact_capital,
     exact_total,
@@ -126,8 +127,12 @@ def _scottish_student_conditions(benunit, period, parameters, working_age_scotla
         | (below_he & ((age < 21) | ((age == 21) & started_before_21)))
     )
     # Reg 20(3)(e)-(f): either liable student can meet the duration test.
-    # An ESA award alone does not establish the qualifying period.
-    long_spell = person("limited_capability_for_work_for_196_days", period)
+    # A full year after assessment qualifies. A year including the
+    # assessment phase needs separate evidence of the 196 days.
+    support, work_related, _ = assessed_award_weeks(person, period)
+    long_spell = person("limited_capability_for_work_for_196_days", period) | (
+        support + work_related >= WEEKS_IN_YEAR
+    )
     placed = benunit("is_single", period) & benunit.any(
         person("is_child_or_young_person_placed_with_family", period)
     )
