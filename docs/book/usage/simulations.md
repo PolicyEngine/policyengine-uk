@@ -262,12 +262,20 @@ default. An array set with `set_input`, or in a dataset, covers everyone.
 Core stores rows with different input periods separately, so one household can
 give a year where another gives a month. The model records which rows supplied
 each stored period, including explicit zeros and rows varied by an axis.
-`Simulation.dataset` keeps note of who gave nothing, but a copy of it or a saved
-file does not. Its unentered values then count as entered defaults. The frame
-`to_input_dataframe` returns holds the values worked out for them, so a later
-reform does not change those. A simulation that loads the frame also takes them
-as entered, and carries them into later years. If you export several years, give
-such an input to every household, or to none.
+`Simulation.dataset` and its in-memory copies keep track of which households
+gave nothing. The frame returned by `to_input_dataframe()` shows the calculated
+values in those rows. Its `attrs["policyengine_uk.omissions_by_id"]` lists the
+omitted person, benefit unit or household IDs for each affected column.
+When you reload the frame, the model calculates those rows again, so reforms
+and changes in age can still affect them. Explicit entries, including zero,
+remain inputs.
+
+If you save the frame in a format that drops `attrs`, such as CSV, every
+value counts as entered on reload. A calculated value can then override a
+reform or carry forward into later years. Keep the original frame or restore
+its attributes alongside the matching columns and IDs before loading it.
+The omission notes on a dataset are also in memory only.
+
 Supply the Housing Benefit fact for every relevant person in the household. Do
 not rely on partially specified person rows to inherit the Universal Credit
 fact individually.

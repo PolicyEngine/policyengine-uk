@@ -353,6 +353,10 @@ class UKSingleYearDataset:
         )
         dataset._split_excluded = self._split_excluded
         dataset._split_paired_rows = self._split_paired_rows
+        if hasattr(self, "_unrelated_omissions"):
+            dataset._unrelated_omissions = {
+                name: ids.copy() for name, ids in self._unrelated_omissions.items()
+            }
         return dataset
 
     def validate(self):
