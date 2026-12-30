@@ -20,6 +20,7 @@ from policyengine_uk import Simulation
 ALLOWANCE = "uc_work_allowance"
 REGIONS = ["LONDON", "WALES", "SCOTLAND"]
 NORTHERN_IRELAND = ["NORTHERN_IRELAND"]
+EARLY_NI = {"gov.dwp.universal_credit.in_operation_in_northern_ireland": {"2015": True}}
 
 
 def allowance(year, adults, children, limited, housing):
@@ -161,9 +162,7 @@ def test_ending_one_groups_allowance_leaves_the_others():
 
 
 def test_northern_ireland_has_the_amounts_from_april_2016():
-    """Universal Credit began there on 27 September 2017. The model
-    pays it there earlier and doesn't put the older benefits in its place, so the
-    earlier table must not raise those awards."""
+    """Open claims early by reform to test the allowance before rollout."""
     families = [
         (1, 0, None, 0, 5_000),
         (1, 1, None, 0, 12_000),
@@ -171,7 +170,7 @@ def test_northern_ireland_has_the_amounts_from_april_2016():
         (2, 0, 1, 0, 0),
         (2, 0, None, 0, 0),
     ]
-    simulation = simulate(families, 2015, regions=NORTHERN_IRELAND)
+    simulation = simulate(families, 2015, reform=EARLY_NI, regions=NORTHERN_IRELAND)
     paid = simulation.calculate(ALLOWANCE, 2015)[::2]
     np.testing.assert_allclose(paid, [0, 397 * 12, 192 * 12, 397 * 12, 0], atol=0.01)
     award = simulation.calculate("universal_credit", 2015)[:4:2]
@@ -181,6 +180,8 @@ def test_northern_ireland_has_the_amounts_from_april_2016():
 
 def test_a_home_in_northern_ireland_beside_one_in_great_britain():
     families = [(1, 0, None, 0, 5_000)] * 2
-    simulation = simulate(families, 2015, regions=["NORTHERN_IRELAND", "LONDON"])
+    simulation = simulate(
+        families, 2015, reform=EARLY_NI, regions=["NORTHERN_IRELAND", "LONDON"]
+    )
     award = simulation.calculate("universal_credit", 2015)[::2]
     np.testing.assert_allclose(award, [563.84, 1_429.64], atol=0.01)
