@@ -22,19 +22,23 @@ def main_phase_weeks(benunit, period, personal=False):
     support, work, assessment = assessed_award_weeks(person, period)
     assessed = support + work + assessment > 0
     own = person("has_own_esa_award", period)
-    reported = person("esa_includes_support_component", period) & own
     member = person("is_claimant_or_partner", period)
     # Sch 3 paras 1A and 21–25. Only the claimant's report is confirmed
     # by the main-phase input. Keep actual group weeks for assessed awards.
     named = member & person("is_housing_benefit_claimant", period)
-    claimant = named | ~benunit.project(benunit.any(named))
+    names_claimant = benunit.project(benunit.any(named))
+    claimant = named | ~names_claimant
     entered = person.benunit("housing_benefit_has_main_phase_esa", period)
-    # Paras 21(2) and 21A: the component outlasts an award that the one-year
-    # limit ended. The claimant could be in the work-related group until 2017.
-    ended = ~benunit.project(benunit.any(member & own)) & (period.start.year <= 2017)
+    # Paras 21(2) and 21A: a component outlasts the claimant's award. Where
+    # nobody is named, either partner's award could be the claimant's.
+    anybody = benunit.project(benunit.any(member & own))
+    ended = claimant & entered & ~where(names_claimant, own, anybody)
     if personal:
         ended = ended & (named | ~benunit.project(benunit("is_couple", period)))
-    confirmed = claimant & entered & ~reported & (own | ended)
+    reported = person("esa_includes_support_component", period) & (own | ended)
+    # The work-related component ended for new claims in April 2017.
+    still_paid = ended & (period.start.year <= 2017)
+    confirmed = claimant & entered & ~reported & (own | still_paid)
     return (
         member * where(assessed, support, reported * WEEKS_IN_YEAR),
         member * where(assessed, work, confirmed * WEEKS_IN_YEAR),

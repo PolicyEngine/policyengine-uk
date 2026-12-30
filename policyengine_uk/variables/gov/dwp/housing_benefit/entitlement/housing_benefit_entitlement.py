@@ -7,6 +7,9 @@ from policyengine_uk.utils.single_precision import (
 )
 from policyengine_uk.utils.social_rent import rent_after_size_criteria
 from policyengine_uk.utils.supplied_inputs import stored_as_input
+from policyengine_uk.variables.gov.dwp.housing_benefit._esa_components import (
+    main_phase_weeks,
+)
 from policyengine_uk.variables.gov.dwp.housing_benefit.applicable_income.housing_benefit_applicable_income import (
     hb_income_before_deductions,
     housing_benefit_applicable_income,
@@ -24,13 +27,13 @@ from policyengine_uk.variables.gov.dwp.housing_benefit.housing_benefit_eligible_
 )
 
 
-def _applicable_amount_too_low(benunit, period):
+def _applicable_amount_too_low(benunit, period, parameters):
     """Whether the applicable amount leaves out something the law gives this
     family (SI 2006/213 Sch 3): the children's amounts (para 2, #2825), an ESA
-    component that the entries don't confirm (paras 23 and 24), the full allowance for a single
-    claimant under 25 on main-phase ESA (paras 1(1)(a) and 1A), or the
-    disability premium for an award or blindness entered without the
-    disability indicator (para 13), where an entry rules it out."""
+    component that the amount doesn't hold already (paras 23 and 24), the full
+    allowance for a single claimant under 25 on main-phase ESA (paras 1(1)(a)
+    and 1A), or the disability premium for an award or blindness entered
+    without the disability indicator (para 13), where an entry rules it out."""
     name = "housing_benefit_applicable_amount"
     if stored_as_input(benunit, name, period):
         # An entered amount is complete. The engine stores 0 for the families
@@ -58,12 +61,21 @@ def _applicable_amount_too_low(benunit, period):
     # 13(9) rules out the premium that the model gives, it is still larger than
     # the component, but smaller than the component and the full allowance.
     has_premium = benunit("disability_premium", period) > 0
-    too_low = esa & (~has_premium | lower_allowance)
+    counted = np.zeros(benunit.count, dtype=bool)
+    supported = claimant & person("esa_includes_support_component", period)
+    if period.start.year >= 2015:
+        # The applicable amount holds these components, and the full allowance
+        # with them.
+        support, work = main_phase_weeks(benunit, period)
+        contrib = parameters(period).gov.dwp.ESA.contrib
+        pays_work_component = contrib.work_related_activity_component > 0
+        counted = benunit.any((support > 0) | ((work > 0) & pays_work_component))
+        supported = supported & (support == 0)
+    too_low = esa & ~counted & (~has_premium | lower_allowance)
     # The support component (para 24) brings the enhanced disability premium
     # (para 15), and together they are larger than the disability premium.
     too_low = too_low | benunit.any(
-        person("is_child_or_young_person_for_housing_benefit", period)
-        | (claimant & person("esa_includes_support_component", period))
+        person("is_child_or_young_person_for_housing_benefit", period) | supported
     )
     awards = [
         "pip",
@@ -246,7 +258,7 @@ class housing_benefit_entitlement(Variable):
         # (#2825) are added and the model works out the under-25 allowance and
         # the disregards.
         keeps_whole_rent = _applicable_amount_too_low(
-            benunit, period
+            benunit, period, parameters
         ) | _earnings_disregard_too_low(benunit, period)
         # 65% of the excess of income over the applicable amount is deducted
         # from the maximum (SSCBA 1992 s.130(3)(b), SI 2006/213 reg 71,
