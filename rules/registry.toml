@@ -1816,6 +1816,16 @@ workflow = ".github/workflows/pr_code_changes.yaml"
 job = "Lint"
 invocation = "policyengine-core check-usage"
 
+# Comparing a simulation's entries with those of current law.
+
+[[include.exception]]
+rule = "core.usage.private-names"
+path = "policyengine_uk/utils/current_law.py"
+function = "_inputs"
+finding = "simulation._user_input_keys"
+reason = "Core records there which values are entries and has no public way to list them."
+until = "Core lists the entries of a simulation."
+
 # Building the tax-benefit system, and its old and removed parameter paths.
 
 [[include.exception]]

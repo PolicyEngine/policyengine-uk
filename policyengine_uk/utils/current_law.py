@@ -30,7 +30,9 @@ def current_law_at_inputs(simulation, baseline):
         return
 
     before = _inputs(baseline)
-    now = _inputs(simulation)
+    # Current law doesn't have the inputs that a reform adds.
+    known = baseline.tax_benefit_system.variables
+    now = {key: value for key, value in _inputs(simulation).items() if key[0] in known}
     deleted = before.keys() - now.keys()
     changed = {
         key: value
