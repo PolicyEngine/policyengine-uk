@@ -895,7 +895,7 @@ rule = "core.formulas.stored-values"
 path = "policyengine_uk/utils/uc_september.py"
 function = "september_parts.read"
 finding = "simulation.get_array(name, period)"
-reason = "Only reuse earnings before the work allowance and taxes without earnings that the parent has already calculated. Neither depends on the September boundary."
+reason = "Read only already calculated annual results whose independence of the September boundary is checked in test_uc_september_reuse.py."
 
 [[include.exception]]
 rule = "core.formulas.stored-values"
@@ -908,15 +908,15 @@ reason = "Check the September branch first so that a copied value never replaces
 rule = "core.formulas.stores-values"
 path = "policyengine_uk/utils/uc_september.py"
 function = "september_parts.read"
-finding = "branch.get_holder(name).put_in_cache(values[whole[1][unit]], period, branch.branch_name, derived=True)"
-reason = "The branch takes only its households' earnings and tax values, marked as derived so they expire with calculated results."
+finding = "holder.put_in_cache(values[positions[holder.variable.entity.key]], period, branch.branch_name, derived=True)"
+reason = "The branch takes only its households' annual values, marked as derived so they expire with calculated results."
 
 [[include.exception]]
-rule = "core.formulas.state-outside-values"
+rule = "core.formulas.variable-definitions"
 path = "policyengine_uk/utils/uc_september.py"
-function = "september_parts"
-finding = "simulation.__dict__.setdefault(SHARED_CALCULATIONS, SharedCalculations())"
-reason = "Keep the two restricted September branches in the simulation's shared cache so input edits invalidate both without retaining an extra population."
+function = "september_parts.read"
+finding = "holder.variable"
+reason = "Use the variable's declared entity to select the correct person or benefit unit positions for each annual result."
 
 [[include.exception]]
 rule = "core.formulas.stored-values"
