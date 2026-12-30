@@ -1,4 +1,5 @@
 from policyengine_uk.model_api import *
+from policyengine_uk.utils.uc_september import september_amount
 from policyengine_uk.utils.benefit_cap import benefit_cap_annual_limit
 
 
@@ -19,6 +20,9 @@ class uc_benefit_cap(Variable):
     )
 
     def formula(benunit, period, parameters):
+        split = september_amount(benunit, period, "uc_benefit_cap")
+        if split is not None:
+            return split
         limit = benefit_cap_annual_limit(
             benunit,
             period,
