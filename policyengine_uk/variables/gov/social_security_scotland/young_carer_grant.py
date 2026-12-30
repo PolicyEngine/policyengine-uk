@@ -13,7 +13,7 @@ def opening_day(year):
     return OPENINGS.get(year, year * 10000 + 406)
 
 
-def assumed_application(born, period, parameters):
+def assumed_application(born, period, parameters, other=None, reported=None):
     """The day on which a carer with full take-up applies in the tax year, or 0.
 
     They apply on the first day they can, and again a year after each grant
@@ -22,6 +22,13 @@ def assumed_application(born, period, parameters):
     """
     day = np.zeros(born.shape, dtype=np.int64)
     last = grants = day
+    if other is not None:
+        # Reg 10 leaves simultaneous claims to Ministers. Use the existing
+        # oldest-first convention, then entry order for identical birthdays.
+        priority = (born < born[other]) | (
+            (born == born[other]) & (np.arange(len(born)) < other)
+        )
+        known = np.maximum(reported, reported[other])
     for year in range(FIRST_YEAR, period.start.year + 1):
         p = parameters(
             period.offset(year - period.start.year, "year")
@@ -32,14 +39,38 @@ def assumed_application(born, period, parameters):
             last > 0, add_months_to_yyyymmdd(np.maximum(last, 10101), MONTHS_IN_YEAR), 0
         )
         day = np.maximum(np.maximum(lower, opening_day(year)), again)
+        if other is not None and year == 2025:
+            # SSI 2025/340 reg 2. A shared anniversary before 16 November
+            # still counts if the applicant qualified under the old limits.
+            earlier = np.maximum(np.maximum(lower, 20250406), again)
+            old_upper = add_months_to_yyyymmdd(born, MONTHS_IN_YEAR * 19)
+            day = np.where((earlier < old_upper) & (grants < 3), earlier, day)
         may_apply = (
             (day < upper)
             & (day < (year + 1) * 10000 + 406)
             & (grants < p.maximum_age - p.minimum_age)
         )
+        if other is not None:
+            # Never infer a competing grant within a year before a known
+            # success. After it, both must wait for the same anniversary.
+            start = year * 10000 + 406
+            recorded = (reported >= start) & (reported < start + 10000)
+            may_apply &= (known < start) | (
+                add_months_to_yyyymmdd(day, MONTHS_IN_YEAR) <= known
+            )
+            # A reported last grant rules out later inferred grants for
+            # that applicant before the year under assessment.
+            if year < period.start.year:
+                may_apply &= (reported == 0) | (reported >= start)
+            day = np.where(recorded, reported, day)
+            may_apply |= recorded
+            first = (day < day[other]) | ((day == day[other]) & priority)
+            may_apply &= ~may_apply[other] | first
         day = np.where(may_apply, day, 0)
         grants = grants + may_apply
         last = np.where(day > 0, day, last)
+        if other is not None:
+            last = np.maximum(last, last[other])
     return day
 
 
@@ -59,9 +90,12 @@ class young_carer_grant(Variable):
         "young_carer_grant_carer_benefit_bar. A home gets one grant, for the "
         "oldest eligible carer and then the first listed, because the entries "
         "don't say whom each carer looks after. Partners who care for "
-        "different people each get one where "
-        "partners_care_for_same_severely_disabled_person is false and nobody "
-        "else in the home is an eligible carer. If a partner is under 18, "
+        "different people each get one when they are the only eligible "
+        "carers or both apply before any other eligible carer. With both "
+        "birthdays and partners_care_for_same_severely_disabled_person true, "
+        "assumed applications share a one-year wait. If both give previous "
+        "dates, their past recipients are unknown and the dates are treated "
+        "independently. If a partner is under 18, "
         "enter is_claimant_or_partner for both. For other carers in one home "
         "who look after different people, enter young_carer_grant for "
         "everyone. If a younger carer applied first for the same person, "
@@ -118,6 +152,7 @@ class young_carer_grant(Variable):
             # the birthday on 6 April and gives the October result anyway.
             given |= person("months_since_last_birthday", period) != 6
 
+        application = np.full(person.count, year * 10000 + 1006, dtype=np.int64)
         if days_to_opening or given.any() or last.any():
             born = birth_day(person, period)
             upper = add_months_to_yyyymmdd(born, MONTHS_IN_YEAR * p.maximum_age)
@@ -127,11 +162,12 @@ class young_carer_grant(Variable):
             # 2025-26 was still under 20 on 16 November (SSI 2025/340).
             lower = add_months_to_yyyymmdd(born, MONTHS_IN_YEAR * p.minimum_age)
             can_apply = (lower < next_year) & (upper > opening)
-            if (given & (last == 0)).any():
-                assumed = assumed_application(born, period, parameters)
-                can_apply = where(last == 0, assumed > 0, can_apply)
             age_ok = where(given, can_apply, age_ok)
             anniversary = add_months_to_yyyymmdd(last, MONTHS_IN_YEAR)
+            application = np.maximum(
+                np.where(given, np.maximum(lower, opening), application), anniversary
+            )
+            application = np.where(applied, last, application)
             age_ok &= (last == 0) | ((anniversary < upper) & (anniversary < next_year))
             age_ok |= applied
         # Regulation 6: each cared-for person gets a disability benefit that
@@ -155,22 +191,41 @@ class young_carer_grant(Variable):
         has_carer_benefit = where(
             timing == status.UNKNOWN, has_carer_benefit, timing != status.CLEAR
         )
-        eligible = (
-            (country == country.possible_values.SCOTLAND)
-            & age_ok
-            & cares
-            & ~has_carer_benefit
-        )
-        # Regulations 7(4), 7(5) and 10: one grant for each person cared for. The
-        # entries don't say whom each carer looks after, so a home gets one grant,
-        # for the oldest eligible carer and then the first listed. Partners who
-        # care for different people each get theirs, unless the home has another
-        # eligible carer, who could look after both and apply first. Somebody who
-        # has applied successfully comes before those who could (reg 10).
         partner = person("is_claimant_or_partner", period)
         same = person.benunit("partners_care_for_same_severely_disabled_person", period)
-        rank = person.get_rank(person.household, -age, condition=eligible)
-        alone = person.household.sum(eligible) == person.benunit.sum(eligible & partner)
+        qualifies = (
+            (country == country.possible_values.SCOTLAND) & cares & ~has_carer_benefit
+        )
+        unknown = given & (last == 0)
+        if unknown.any():
+            assumed = assumed_application(born, period, parameters)
+            # Only partners identify a shared recipient. Keep two reported
+            # histories independent: neither date identifies its recipient.
+            candidate = partner & same & given & qualifies
+            shared = candidate & (person.benunit.sum(candidate) == 2)
+            shared &= person.benunit.any(unknown & candidate)
+            if shared.any():
+                index = np.cumsum(shared) - 1
+                other = person.benunit.sum(index * shared).astype(int) - index
+                assumed[shared] = assumed_application(
+                    born[shared], period, parameters, other[shared], last[shared]
+                )
+                unknown |= shared & ~applied
+            age_ok = np.where(unknown, assumed > 0, age_ok)
+            application = np.where(unknown, assumed, application)
+
+        eligible = qualifies & age_ok
         applied &= eligible
-        first = (rank == 0) & ~person.household.any(applied)
-        return (eligible & (applied | first | (partner & ~same & alone))) * p.amount
+        # A third carer could cover both recipients. Only pay both partners
+        # ahead of that carer if both dates come strictly first (reg 10).
+        # Compare offsets to keep adjacent dates distinct in group reductions.
+        day = application - year * 10000
+        pair = partner & ~same & (person.benunit.sum(eligible & partner) == 2)
+        second = person.benunit.max(np.where(eligible & pair, day, 0))
+        cutoff = person.household.min(np.where(pair, second, np.inf))
+        early = eligible & (day <= cutoff)
+        both = pair & early & (person.household.sum(early) == 2)
+        both &= ~person.household.any(applied & ~both)
+        rank = person.get_rank(person.household, -age, condition=eligible)
+        first = (rank == 0) & ~person.household.any(applied | both)
+        return (eligible & (applied | first | both)) * p.amount
