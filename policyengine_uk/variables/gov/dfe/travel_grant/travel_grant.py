@@ -1,4 +1,7 @@
 from policyengine_uk.model_api import *
+from policyengine_uk.variables.gov.dfe.maintenance_loans.maintenance_loan import (
+    complete_steps,
+)
 
 
 class travel_grant(Variable):
@@ -20,11 +23,11 @@ class travel_grant(Variable):
         p = parameters(period).gov.dfe.travel_grant
         expenses = person("travel_grant_eligible_expenses", period)
         household_income = person("travel_grant_household_income", period)
-        income_reduction = (
-            max_(
-                0,
-                household_income - p.income_reduction.threshold,
-            )
-            * p.income_reduction.rate
+        # Schedule 4 paragraph 9(1) counts complete steps. The rate is
+        # expressed as pounds deducted per pound of excess income.
+        rate = p.income_reduction.rate
+        step = 1 / rate if rate else float("inf")
+        income_reduction = complete_steps(
+            household_income, p.income_reduction.threshold, step
         )
         return max_(0, expenses - p.initial_contribution - income_reduction)

@@ -335,8 +335,8 @@ def test_every_reader_of_earlier_supplied_inputs_is_known():
         "utils/pip.py",
         # A year with its own input never runs these variables' formulas.
         "variables/household/demographic/current_education.py",
-        "variables/gov/hmrc/national_insurance/class_4/"
-        "ni_class_4_losses_brought_forward.py",
+        # Class 4 losses brought forward, likewise.
+        "utils/class_4_losses.py",
         "variables/input/uc_young_adult_housing_costs_excluded.py",
         # Earlier study.
         "variables/gov/dfe/maintenance_loans/maintenance_loan_in_higher_education.py",
@@ -348,6 +348,9 @@ def test_every_reader_of_earlier_supplied_inputs_is_known():
         "utils/entered_couples.py",
         # Only whether a family's savings total was entered for the year itself.
         "variables/gov/dwp/housing_benefit/housing_benefit_assessable_capital.py",
+        # Who has an entry of full-time study, this year's or the latest before.
+        "variables/gov/local_authorities/council_tax_reduction/"
+        "council_tax_reduction_joint_liability_share.py",
         # A pregnancy, only for a year without an entry of its own. Adoptions and
         # foster placements of any earlier year.
         "utils/uc_work_related_requirements.py",
