@@ -1,4 +1,5 @@
 from policyengine_uk.model_api import *
+from policyengine_uk.utils.unrelated_inputs import periods_told_of
 from policyengine_uk.variables.household.demographic.locations import BRMAName
 from policyengine_uk.variables.household.demographic.geography import Region
 
@@ -54,7 +55,9 @@ class brma(Variable):
             known_periods = sorted(
                 (
                     known_period
-                    for known_period in holder.get_known_periods()
+                    for known_period in periods_told_of(
+                        household, holder.variable.name, holder.get_known_periods()
+                    )
                     if condition(known_period)
                 ),
                 key=lambda known_period: known_period.start,
@@ -90,7 +93,9 @@ class brma(Variable):
             return region_default
         start_region = np.asarray(region_in(latest))
         moved = np.zeros(household.count, dtype=bool)
-        for known_period in region_holder.get_known_periods():
+        for known_period in periods_told_of(
+            household, "region", region_holder.get_known_periods()
+        ):
             if latest.start < known_period.start <= period.start:
                 values = region_holder.get_array(known_period, branch_name)
                 if values is not None:

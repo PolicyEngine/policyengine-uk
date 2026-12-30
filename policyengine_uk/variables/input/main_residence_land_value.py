@@ -19,8 +19,5 @@ class main_residence_land_value(Variable):
     quantity_type = STOCK
     default_value = 0
     uprating = "gov.economic_assumptions.indices.obr.house_prices"
-
-    def __init__(self, baseline_variable=None):
-        super().__init__(baseline_variable=baseline_variable)
-        # Match the containing property's storage precision during projection.
-        self.dtype = np.float64
+    # Match the containing property's storage precision during projection.
+    dtype = np.float64

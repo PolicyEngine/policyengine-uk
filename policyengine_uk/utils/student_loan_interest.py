@@ -28,6 +28,7 @@ from policyengine_uk.utils.supplied_inputs import (
     replaces_definition,
     supplied_input,
 )
+from policyengine_uk.utils.unrelated_inputs import people_not_given, told_not_supplied
 from policyengine_uk.variables.gov.hmrc.income_tax.bases.savings_income.taxable_savings_interest_income import (
     taxable_savings_interest_income,
 )
@@ -75,10 +76,15 @@ def income_parts_before_losses(person, period, parameters):
     An amount entered for the total takes the place of its parts.
     """
     name = "net_income_before_trade_loss_relief"
+    if redefines(person, net_income_before_trade_loss_relief, period):
+        return [person(name, period)]
+    missing = None
     if reads_nonderived_value(
         person.get_holder(name), period, person.simulation.branch_name
-    ) or redefines(person, net_income_before_trade_loss_relief, period):
-        return [person(name, period)]
+    ):
+        missing = people_not_given(person.simulation, name, period)
+        if missing is None:
+            return [person(name, period)]
 
     # Mirror net_income_before_trade_loss_relief without its float32 sum.
     gov = parameters(period).gov
@@ -90,6 +96,9 @@ def income_parts_before_losses(person, period, parameters):
     ]
     if gov.contrib.ubi_center.basic_income.interactions.include_in_taxable_income:
         parts.append(person("basic_income", period))
+    if missing is not None:
+        parts = [where(missing, part, 0) for part in parts]
+        parts.append(where(missing, 0, person(name, period)))
     return parts
 
 
@@ -127,12 +136,11 @@ def separate_amounts(names, person, period):
                 for part in (name, *variable.adds)
             )
             and not variable.subtracts
+            and variable.defined_for is None
             and not variable.is_neutralized
             and variable.get_formula(period) is None
         )
-        if is_sum and not reads_nonderived_value(
-            person.get_holder(name), period, person.simulation.branch_name
-        ):
+        if is_sum and not entered_total(person, name, period):
             yield from separate_amounts(variable.adds, person, period)
         else:
             yield name
@@ -168,11 +176,18 @@ def lowest_net_pay_relief(pay, person, period):
     )
 
 
+def entered_total(person, name, period):
+    """An entered subtotal replaces the parts only in its own household."""
+    return reads_nonderived_value(
+        person.get_holder(name), period, person.simulation.branch_name
+    ) and not told_not_supplied(person, name, period)
+
+
 def is_replaced(variable, person, period):
     """Whether an amount was entered for ``variable``, or a reform redefines it."""
-    return reads_nonderived_value(
-        person.get_holder(variable.__name__), period, person.simulation.branch_name
-    ) or redefines(person, variable, period)
+    return entered_total(person, variable.__name__, period) or redefines(
+        person, variable, period
+    )
 
 
 def total_income_before_job_expenses_exceeds(limit, person, period, parameters):
