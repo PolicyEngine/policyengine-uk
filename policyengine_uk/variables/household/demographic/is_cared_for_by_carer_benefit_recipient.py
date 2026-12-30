@@ -5,7 +5,7 @@ def match_paid_carers(person, period, left_out=None, carer_element_counts=True):
     """The people whom the household's paid carers care for, as the variable below
     says. ``left_out`` are given no carer: a couple's hospital patient, whose
     stopped carer benefit a scheme already counts as paid.
-    ``carer_element_counts`` is false for a scheme that doesn't yet list
+    ``carer_element_counts`` is false where a scheme doesn't yet list
     Universal Credit's carer element."""
     claimant_or_partner = person("is_claimant_or_partner", period)
     could_be_cared_for = person("is_severely_disabled_for_carers_allowance", period)
