@@ -173,8 +173,8 @@ def test_academic_year_commencement():
         )
         for early in (True, False)
     ]
-    # July keeps the model year's rates but remains income assessed.
-    assert loans(2026, students) == [7_039, 15_415]
+    # July uses reg 105(6C)(b) for 2025/26. August uses reg 80B(7).
+    assert loans(2026, students) == [6_853, 15_415]
     assert loans(2027, students) == [15_415, 15_415]
 
 
@@ -200,7 +200,7 @@ def test_final_year_maxima():
         10_255,
         14_447,
         11_800,
-        13_096,
+        13_096 - 1_039,  # Reg 80A(3), £6,608.04 / £6.36.
     ]
 
 
@@ -271,3 +271,38 @@ def test_a_care_leaver_in_the_parents_family(care_leaver, income):
     home = [[{"age": 50, "employment_income": 60_000}, young]]
     result = calculate("maintenance_loan_household_income", 2024, [home])
     assert result[1] == income
+
+
+def test_final_year_before_exemption():
+    homes = [
+        [
+            [{"age": 50, "employment_income": 23_000}],
+            [
+                {
+                    "age": 19,
+                    "employment_income": 12_000,
+                    "maintenance_loan_in_higher_education": True,
+                    "maintenance_loan_care_leaver": True,
+                    "maintenance_loan_living_arrangement": "AWAY_IN_LONDON",
+                    "maintenance_loan_final_year": True,
+                }
+            ],
+        ]
+    ]
+    assert calculate("maintenance_loan", 2025, homes)[1] == 12_750
+
+
+def test_final_special_support_steps():
+    # Reg 80B(4), ten complete London steps of £4.295 at £25,042.95.
+    students = [
+        student(
+            amount,
+            False,
+            "AWAY_IN_LONDON",
+            maintenance_loan_final_year=True,
+            maintenance_loan_entitled_to_benefits=True,
+        )
+        for amount in (25_042.94, 25_042.95, 25_042.96, 100_000)
+    ]
+    # Reg 105(6D)(b) sets the London final-year minimum.
+    assert loans(2026, students) == [14_438, 14_437, 14_437, 6_413]

@@ -1,4 +1,128 @@
-description: Maximum maintenance loans for exempt care leavers in the final year of non-intensive courses in England.
+description: Maintenance loan terms in the final year of non-intensive courses in England.
+minimum:
+  description: Minimum final-year loan on either schedule.
+  living_with_parents:
+    metadata:
+      label: Minimum final-year loan living with parents
+      unit: currency-GBP
+      period: year
+      reference:
+        - title: Education (Student Support) Regulations 2011, regulation 105(6B) and (6D)
+          href: https://www.legislation.gov.uk/uksi/2011/1986/regulation/105
+    values:
+      2016-01-01: 2792
+      2017-01-01: 2870
+      2018-01-01: 2962
+      2019-01-01: 3045
+      2020-01-01: 3133
+      2021-01-01: 3230
+      2022-01-01: 3304
+      2023-01-01: 3397
+      2024-01-01: 3482
+      2025-01-01: 3590
+      2026-01-01: 3687
+  away_in_london:
+    metadata:
+      label: Minimum final-year loan away in London
+      unit: currency-GBP
+      period: year
+      reference:
+        - title: Education (Student Support) Regulations 2011, regulation 105(6B) and (6D)
+          href: https://www.legislation.gov.uk/uksi/2011/1986/regulation/105
+    values:
+      2016-01-01: 4855
+      2017-01-01: 4991
+      2018-01-01: 5151
+      2019-01-01: 5295
+      2020-01-01: 5449
+      2021-01-01: 5618
+      2022-01-01: 5747
+      2023-01-01: 5908
+      2024-01-01: 6056
+      2025-01-01: 6244
+      2026-01-01: 6413
+  away_outside_london:
+    metadata:
+      label: Minimum final-year loan away outside London
+      unit: currency-GBP
+      period: year
+      reference:
+        - title: Education (Student Support) Regulations 2011, regulation 105(6B) and (6D)
+          href: https://www.legislation.gov.uk/uksi/2011/1986/regulation/105
+    values:
+      2016-01-01: 3553
+      2017-01-01: 3652
+      2018-01-01: 3769
+      2019-01-01: 3875
+      2020-01-01: 3987
+      2021-01-01: 4111
+      2022-01-01: 4206
+      2023-01-01: 4324
+      2024-01-01: 4432
+      2025-01-01: 4569
+      2026-01-01: 4693
+first_stage:
+  description: Income for each pound deducted from a final-year special support loan up to the higher threshold.
+  living_with_parents:
+    metadata:
+      label: Final-year first-stage income step living with parents
+      unit: currency-GBP
+      period: year
+      reference:
+        - title: Education (Student Support) Regulations 2011, regulation 80B(4)
+          href: https://www.legislation.gov.uk/uksi/2011/1986/regulation/80B
+    values:
+      2016-01-01: 5.335
+      2017-01-01: 5.193
+      2018-01-01: 5.033
+      2019-01-01: 4.895
+      2020-01-01: 4.757
+      2021-01-01: 4.615
+      2022-01-01: 4.513
+      2023-01-01: 4.394
+      2024-01-01: 4.288
+      2025-01-01: 4.162
+      2026-01-01: 4.054
+  away_in_london:
+    metadata:
+      label: Final-year first-stage income step away in London
+      unit: currency-GBP
+      period: year
+      reference:
+        - title: Education (Student Support) Regulations 2011, regulation 80B(4)
+          href: https://www.legislation.gov.uk/uksi/2011/1986/regulation/80B
+    values:
+      2016-01-01: 5.642
+      2017-01-01: 5.494
+      2018-01-01: 5.324
+      2019-01-01: 5.182
+      2020-01-01: 5.043
+      2021-01-01: 4.894
+      2022-01-01: 4.785
+      2023-01-01: 4.656
+      2024-01-01: 4.546
+      2025-01-01: 4.410
+      2026-01-01: 4.295
+  away_outside_london:
+    metadata:
+      label: Final-year first-stage income step away outside London
+      unit: currency-GBP
+      period: year
+      reference:
+        - title: Education (Student Support) Regulations 2011, regulation 80B(4)
+          href: https://www.legislation.gov.uk/uksi/2011/1986/regulation/80B
+    values:
+      2016-01-01: 5.441
+      2017-01-01: 5.294
+      2018-01-01: 5.133
+      2019-01-01: 4.993
+      2020-01-01: 4.854
+      2021-01-01: 4.712
+      2022-01-01: 4.608
+      2023-01-01: 4.485
+      2024-01-01: 4.375
+      2025-01-01: 4.246
+      2026-01-01: 4.137
 ordinary:
   description: Final-year maximum on the ordinary schedule.
   living_with_parents:
@@ -11,6 +135,16 @@ ordinary:
         - title: Education (Student Support) Regulations 2011, regulation 80A(3)
           href: https://www.legislation.gov.uk/uksi/2011/1986/regulation/80A/2026-08-01
     values:
+      2016-01-01: 6496
+      2017-01-01: 6678
+      2018-01-01: 6892
+      2019-01-01: 7085
+      2020-01-01: 7290
+      2021-01-01: 7516
+      2022-01-01: 7689
+      2023-01-01: 7904
+      2024-01-01: 8102
+      2025-01-01: 8353
       2026-01-01: 8579
   away_in_london:
     description: Student Finance England pays this maximum to eligible care leavers away in london in the final year on the ordinary schedule.
@@ -22,6 +156,16 @@ ordinary:
         - title: Education (Student Support) Regulations 2011, regulation 80A(3)
           href: https://www.legislation.gov.uk/uksi/2011/1986/regulation/80A/2026-08-01
     values:
+      2016-01-01: 9914
+      2017-01-01: 10192
+      2018-01-01: 10518
+      2019-01-01: 10813
+      2020-01-01: 11127
+      2021-01-01: 11472
+      2022-01-01: 11736
+      2023-01-01: 12065
+      2024-01-01: 12367
+      2025-01-01: 12750
       2026-01-01: 13096
   away_outside_london:
     description: Student Finance England pays this maximum to eligible care leavers away outside london in the final year on the ordinary schedule.
@@ -33,6 +177,16 @@ ordinary:
         - title: Education (Student Support) Regulations 2011, regulation 80A(3)
           href: https://www.legislation.gov.uk/uksi/2011/1986/regulation/80A/2026-08-01
     values:
+      2016-01-01: 7756
+      2017-01-01: 7973
+      2018-01-01: 8228
+      2019-01-01: 8458
+      2020-01-01: 8703
+      2021-01-01: 8973
+      2022-01-01: 9179
+      2023-01-01: 9436
+      2024-01-01: 9672
+      2025-01-01: 9972
       2026-01-01: 10242
 special_support:
   description: Final-year maximum on the special support schedule.
@@ -46,6 +200,16 @@ special_support:
         - title: Education (Student Support) Regulations 2011, regulation 80B(4)
           href: https://www.legislation.gov.uk/uksi/2011/1986/regulation/80B/2026-08-01
     values:
+      2016-01-01: 7765
+      2017-01-01: 7982
+      2018-01-01: 8237
+      2019-01-01: 8468
+      2020-01-01: 8714
+      2021-01-01: 8984
+      2022-01-01: 9191
+      2023-01-01: 9448
+      2024-01-01: 9684
+      2025-01-01: 9984
       2026-01-01: 10255
   away_in_london:
     description: Student Finance England pays this maximum to eligible care leavers away in london in the final year on the special support schedule.
@@ -57,6 +221,16 @@ special_support:
         - title: Education (Student Support) Regulations 2011, regulation 80B(4)
           href: https://www.legislation.gov.uk/uksi/2011/1986/regulation/80B/2026-08-01
     values:
+      2016-01-01: 10938
+      2017-01-01: 11244
+      2018-01-01: 11604
+      2019-01-01: 11929
+      2020-01-01: 12275
+      2021-01-01: 12656
+      2022-01-01: 12947
+      2023-01-01: 13310
+      2024-01-01: 13643
+      2025-01-01: 14066
       2026-01-01: 14447
   away_outside_london:
     description: Student Finance England pays this maximum to eligible care leavers away outside london in the final year on the special support schedule.
@@ -68,4 +242,14 @@ special_support:
         - title: Education (Student Support) Regulations 2011, regulation 80B(4)
           href: https://www.legislation.gov.uk/uksi/2011/1986/regulation/80B/2026-08-01
     values:
+      2016-01-01: 8935
+      2017-01-01: 9185
+      2018-01-01: 9479
+      2019-01-01: 9744
+      2020-01-01: 10027
+      2021-01-01: 10338
+      2022-01-01: 10576
+      2023-01-01: 10872
+      2024-01-01: 11144
+      2025-01-01: 11489
       2026-01-01: 11800

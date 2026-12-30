@@ -27,7 +27,7 @@ class maintenance_loan(Variable):
         "From 2026/27 a care leaver (maintenance_loan_care_leaver) gets the maximum whatever the income "
         "(regs 80A(5), 80B(7) and 80C(4)). "
         "Enter maintenance_loan_academic_year_before_august for starts before August. "
-        "Only exempt students with maintenance_loan_final_year set use final-year maxima. Other students use full-year rates. Students "
+        "Final years of non-intensive courses have separate maxima, minima and special support steps. Students "
         "abroad are not told apart. Students of 2015/16 and those on courses begun before August 2016 had other rules, "
         "which the model does not hold: they are given these. "
         "It relies on proxy variables for eligibility, living arrangement, and assessed household income "
@@ -50,16 +50,36 @@ class maintenance_loan(Variable):
         living_arrangement = person("maintenance_loan_living_arrangement", period)
         benefits_schedule = person("maintenance_loan_entitled_to_benefits", period)
 
-        p = parameters(period).gov.dfe.maintenance_loans
-        # Regs 80A(5), 80B(7) and 80C(4) take nothing off a care leaver's loan.
         care_leaver = person("maintenance_loan_care_leaver", period)
         early = person("maintenance_loan_academic_year_before_august", period)
-        previous = parameters(period.last_year).gov.dfe.maintenance_loans
-        exempt = care_leaver & where(
-            early,
-            getattr(previous, "care_leaver_income_ignored", False),
-            p.care_leaver_income_ignored,
+        final_year = person("maintenance_loan_final_year", period)
+
+        facts = (
+            age,
+            income,
+            living_arrangement,
+            benefits_schedule,
+            care_leaver,
+            final_year,
         )
+        current = LoanSchedule.amount(
+            parameters(period).gov.dfe.maintenance_loans, *facts
+        )
+        if np.any(early) and period.start.year > 2016:
+            previous = LoanSchedule.amount(
+                parameters(period.last_year).gov.dfe.maintenance_loans, *facts
+            )
+            current = where(early, previous, current)
+        return eligible * np.round(current, 0)
+
+
+class LoanSchedule:
+    @staticmethod
+    def amount(
+        p, age, income, living_arrangement, benefits_schedule, care_leaver, final_year
+    ):
+        # Regs 80A(5), 80B(7) and 80C(4) take nothing off a care leaver's loan.
+        exempt = care_leaver & p.care_leaver_income_ignored
         income = where(exempt, 0, income)
         threshold = p.household_income.threshold
 
@@ -127,6 +147,19 @@ class maintenance_loan(Variable):
             default=entitled_second_stage.away_outside_london,
         )
 
+        final = p.full_time.final_year
+        first_stage_taper = where(
+            final_year,
+            select(
+                [living_with_parents, away_in_london],
+                [
+                    final.first_stage.living_with_parents,
+                    final.first_stage.away_in_london,
+                ],
+                default=final.first_stage.away_outside_london,
+            ),
+            first_stage_taper,
+        )
         # Regs 80A(2) and 80B(2) take off £1 for every complete step of income
         # above each threshold.
         higher_threshold = p.household_income.higher_threshold
@@ -145,7 +178,6 @@ class maintenance_loan(Variable):
         )
 
         # Regs 80A(3) and 80B(4) use lower maxima for non-intensive final years.
-        final = p.full_time.final_year
         final_amount = where(
             benefits_schedule,
             select(
@@ -162,9 +194,19 @@ class maintenance_loan(Variable):
                 default=final.ordinary.away_outside_london,
             ),
         )
+        # Reg 105(6B) and (6D) set a separate final-year floor.
+        final_minimum = select(
+            [living_with_parents, away_in_london],
+            [final.minimum.living_with_parents, final.minimum.away_in_london],
+            default=final.minimum.away_outside_london,
+        )
         standard_amount = where(
-            exempt & person("maintenance_loan_final_year", period),
-            final_amount,
+            final_year,
+            max_(
+                final_minimum,
+                final_amount
+                - where(benefits_schedule, two_stage_reduction, one_stage_reduction),
+            ),
             standard_amount,
         )
 
@@ -177,5 +219,4 @@ class maintenance_loan(Variable):
         over_60_loan = over_60.max_amount - over_60_reduction
         over_60_amount = where(over_60_loan < over_60.minimum_amount, 0, over_60_loan)
 
-        amount = where(age >= 60, over_60_amount, standard_amount)
-        return eligible * np.round(amount, 0)
+        return where(age >= 60, over_60_amount, standard_amount)
