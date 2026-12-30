@@ -4,17 +4,13 @@ from policyengine_uk.model_api import *
 from policyengine_uk.utils.carried_interest import assessed_without_carried_interest
 from policyengine_uk.utils.employee_ni import (
     by_employee_schedule,
-    director_paydays,
-    primary_class_1_on_pay,
+    class_1_for_earnings_test,
 )
 from policyengine_uk.utils.income_tax import (
     calc_main_income_tax,
     uk_or_scottish_basic_rate,
 )
 from policyengine_uk.utils.single_precision import exact_amount, whole_pence
-from policyengine_uk.variables.gov.hmrc.national_insurance.class_1.ni_class_1_contracted_out_earnings import (
-    monthly_rebate_band,
-)
 
 
 class esa_exempt_work_earnings(Variable):
@@ -118,9 +114,15 @@ class esa_exempt_work_earnings(Variable):
             tax_on_pay, class_1_on_pay, pension_from_pay = esa_pay_deductions(
                 person, period, parameters, directors
             )
-            net = max_(0, pay - tax_on_pay - class_1_on_pay - pension_from_pay / 2)
-            # Add the exact pence that the stored 32-bit amounts stand for.
-            return exact_amount(net)
+            # Without Class 1, keep the original net-pay calculation,
+            # including its recovery of pennies after the deductions.
+            without_ni = exact_amount(max_(0, pay - tax_on_pay - pension_from_pay / 2))
+            employee = exact_amount(person("employee_pension_contributions", period))
+            pension = employee + where(profit > 0, 0, exact_amount(personal_pension))
+            with_ni = max_(
+                0, exact_amount(pay) - tax_on_pay - class_1_on_pay - pension / 2
+            )
+            return where(class_1_on_pay > 0, with_ni, without_ni)
 
         # Self-employment, reg 98(3) and reg 99. Reg 99(1): tax at the basic
         # rate on the profit less the personal reliefs.
@@ -217,28 +219,9 @@ def esa_pay_deductions(person, period, parameters, directors=None):
     # and losses move.
     mca_reduction = person("married_couples_allowance_deduction", period)
     tax_on_pay = max_(0, tax_on_pay - mca_reduction)
-    if directors is None:
-        class_1_on_pay = primary_class_1_on_pay(person, period, parameters, pay)
-        class_1 = p.gov.hmrc.national_insurance.class_1
-        rate = class_1.contracted_out.employee_rate
-        if rate:
-            # Use actual contributions where the bases agree. Otherwise keep
-            # statutory pay out of both the ordinary charge and the rebate.
-            member = person("is_in_contracted_out_pension_scheme", period)
-            band = monthly_rebate_band(person, period, class_1, pay)
-            months = sum(
-                person("ni_class_1_primary_liable", month)
-                for month in period.get_subperiods(MONTH)
-            )
-            class_1_on_pay = where(
-                member & (pay == person("ni_class_1_income", period)),
-                person("ni_class_1_employee", period),
-                max_(0, class_1_on_pay - months * band * rate),
-            )
-    else:
-        # A director's contributions come off the pay at the director's own rates.
-        share = director_paydays(person, period) / MONTHS_IN_YEAR
-        class_1_on_pay = directors.employee_scale.calc(pay * share).astype(np.float32)
+    class_1_on_pay = class_1_for_earnings_test(
+        person, period, parameters, exact_amount(pay), directors
+    )
     pension_from_pay = (
         employee_pension + personal_pension - personal_pension_from_profit
     )

@@ -545,3 +545,39 @@ def test_director_annual_employer_rate_after_zero_rate_relief(birthday, claim, l
     assert simulation.calculate("adjusted_employer_cost", 2022) == pytest.approx(
         np.add(payments, expected), abs=0.01
     )
+
+
+@pytest.mark.parametrize("reverse", [False, True])
+def test_director_carers_weekly_pence(reverse):
+    from policyengine_uk.tests.test_esa_permitted_work_exact_limit import simulate
+
+    # £1,429.66505 rounds up. The Scottish director reaches pension
+    # age before the last payday: (£50,094 - £12,570) x 11.5%.
+    london = dict(
+        employment_income=25_001.87,
+        employee_pension_contributions=24_001.87,
+        carers_allowance_care_charges=4_342.75,
+    )
+    scotland = dict(
+        age=65,
+        date_of_birth=19580307,
+        employment_income=54_648,
+        personal_pension_contributions=54_648,
+        carers_allowance_care_charges=4_789.58,
+    )
+    cases = [(london, "LONDON"), (scotland, "SCOTLAND")]
+    if reverse:
+        cases.reverse()
+    families = [
+        (
+            [dict(person, care_hours=40, is_full_year_category_a_director=True)],
+            {},
+            {"region": region},
+        )
+        for person, region in cases
+    ]
+    sim = simulate(2023, families + [([{}], {}, {})])
+    np.testing.assert_array_equal(
+        sim.calculate("carers_allowance", 2023),
+        [0, 3991, 0] if reverse else [3991, 0, 0],
+    )
