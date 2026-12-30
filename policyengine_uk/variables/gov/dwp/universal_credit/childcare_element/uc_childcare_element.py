@@ -20,12 +20,7 @@ def uc_childcare_element_by_assessment_period(
         len(limits) - APRIL_TO_AUGUST
     )
     if all(np.array_equal(limit, limits[0]) for limit in limits):
-        early = min_(maximum, covered[0])
-        if np.array_equal(covered[0], covered[1]):
-            return [early] * len(limits)
-        return [early] * APRIL_TO_AUGUST + [min_(maximum, covered[1])] * (
-            len(limits) - APRIL_TO_AUGUST
-        )
+        return [min_(maximum, charge) for charge in charges]
     average = sum(limits) / len(limits)
     return [
         min_(

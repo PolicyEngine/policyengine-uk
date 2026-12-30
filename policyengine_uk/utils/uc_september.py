@@ -10,11 +10,7 @@ from policyengine_uk.utils.household_subset import (
     WHOLE_POPULATION,
     household_subset,
 )
-from policyengine_uk.utils.shared_calculations import (
-    SharedCalculations,
-    _keep,
-    shared_calculation,
-)
+from policyengine_uk.utils.shared_calculations import _keep, shared_calculation
 from policyengine_uk.utils.supplied_inputs import is_supplied_input
 
 APRIL_TO_AUGUST = 5
@@ -68,28 +64,6 @@ def september_parts(population, period, variable, ordinary=None):
     keys = [(period, trace, PERIODS, count) for count in (12, 0)]
 
     def read(group):
-        # September changes the allowance, not earnings before the allowance
-        # or the two income tax calculations used for non-dependants.
-        branch = group.simulation
-        if branch is not simulation and not simulation.trace:
-            whole = getattr(branch, WHOLE_POPULATION, None)
-            if whole is not None and whole[0] is simulation:
-                for name, unit in (
-                    ("uc_earned_income_before_work_allowance", "benunit"),
-                    ("pension_credit_income_tax_without_earnings", "person"),
-                    (
-                        "legacy_means_test_uncounted_income_tax_without_earnings",
-                        "person",
-                    ),
-                ):
-                    values = simulation.get_array(name, period)
-                    if values is not None and branch.get_array(name, period) is None:
-                        branch.get_holder(name).put_in_cache(
-                            values[whole[1][unit]],
-                            period,
-                            branch.branch_name,
-                            derived=True,
-                        )
         return variable(group) if callable(variable) else group(variable, period)
 
     def combine(positions, parts):
@@ -108,11 +82,14 @@ def september_parts(population, period, variable, ordinary=None):
         parts = [read(branch.populations[entity]) for branch in (early, late)]
         return combine(positions, parts)
 
-    # Restrict first. Each shared calculation already drops annual results,
-    # so there is no need to clone and retain an inputs-only parent.
-    with household_subset(simulation, "uc_september", crossing) as subset:
-        kept = simulation.__dict__.setdefault(SHARED_CALCULATIONS, SharedCalculations())
-        small = subset.simulation
+    # Start with inputs only: neither part should inherit computed annual
+    # awards. The shared calculation owns cache creation and invalidation.
+    with (
+        shared_calculation(simulation, period, {}) as source,
+        household_subset(source, "uc_september", crossing) as subset,
+    ):
+        kept = getattr(simulation, SHARED_CALCULATIONS)
+        small = simulation if subset.simulation is source else subset.simulation
         parts = []
         for key in keys:
             inputs = {
