@@ -352,6 +352,9 @@ def test_every_reader_of_earlier_supplied_inputs_is_known():
         # A pregnancy, only for a year without an entry of its own. Adoptions and
         # foster placements of any earlier year.
         "utils/uc_work_related_requirements.py",
+        # The latest State Pension report of each person, where a year has one for
+        # somebody else only.
+        "utils/state_pension.py",
     }
     root = Path(policyengine_uk.__file__).parent
     readers = {
