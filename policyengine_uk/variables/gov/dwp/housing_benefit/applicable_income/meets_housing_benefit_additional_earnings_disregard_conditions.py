@@ -4,6 +4,7 @@ from policyengine_uk.variables.gov.dwp.num_disabled_claimants_or_partners_for_le
     meets_legacy_disability_premium_condition,
 )
 from policyengine_uk.variables.gov.dwp.housing_benefit._esa_components import (
+    has_disability_premium,
     main_phase_weeks,
 )
 
@@ -73,7 +74,7 @@ def additional_disregard_weeks(benunit, period, parameters):
     if period.start.year < 2015:
         return full_year * WEEKS_IN_YEAR
     p = parameters(period).gov.dwp.housing_benefit.means_test.income_disregard
-    support, work = main_phase_weeks(benunit, period)
+    support, work = main_phase_weeks(benunit, period, personal=True)
     hours = person("weekly_hours", period)
     weeks = benunit.max((hours >= p.worker_hours_lower) * (support + work))
     working_age = ~benunit("housing_benefit_pension_age_regulations_apply", period)
@@ -82,12 +83,13 @@ def additional_disregard_weeks(benunit, period, parameters):
 
     # Until 3 November 2017 (Northern Ireland: 18 September 2018) a couple's
     # applicable amount also had to include the premium or a component
-    # (para 17(2)(b)(iv)(aa)). The model takes the wording of 1 October.
+    # (para 17(2)(b)(iv)(aa)). The model takes the wording that held for most
+    # of the year.
     couple = working_age & benunit("is_couple", period)
     member = person("is_claimant_or_partner", period)
     works = member & (hours >= p.worker_hours_lower)
     # From 3 April 2017 Northern Ireland's sub-head (bb) let one partner work
-    # and the other qualify. Great Britain's asked both of the same person.
+    # and the other qualify. Great Britain's did only from 23 June 2017.
     country = benunit.household("country", period)
     either = (
         couple
@@ -98,13 +100,12 @@ def additional_disregard_weeks(benunit, period, parameters):
     qualifies = benunit.any(works & disabled) | (
         either & benunit.any(member & disabled)
     )
-    no_premium = couple & benunit(
-        "housing_benefit_claimant_has_limited_capability_for_work", period
-    )
+    no_premium = couple & ~has_disability_premium(benunit, period)
     nobody = np.zeros_like(disabled)
     other_routes = meets_additional_earnings_disregard_conditions(
         benunit, period, parameters, family, nobody
     )
+    support, work = main_phase_weeks(benunit, period)
     component = benunit.max(support + work)
     return where(
         other_routes | (qualifies & ~no_premium),
