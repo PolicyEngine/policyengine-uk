@@ -565,7 +565,7 @@ invocation = 'pytest "$TESTS"'
 [[rule]]
 id = "uk.ci.aggregate-impact-workflow"
 category = "ci"
-statement = "The aggregate impact job compares a pull request's merge commit with that commit's first parent, and only totals leave the job, never household-level data."
+statement = "The aggregate impact jobs compare a pull request's merge commit with that commit's first parent, a pull request that changes only tests starts no run, and only totals leave any runner, never household-level data."
 rationale = "policyengine_uk/tests/code_health/test_aggregate_impact_workflow.py"
 scope = [".github/workflows/aggregate-impact.yaml"]
 tier = "mechanical"
@@ -878,6 +878,13 @@ reason = "Shared helper of `is_payee_of_couple_award`, which many formulas call 
 
 [[include.exception]]
 rule = "core.formulas.variable-definitions"
+path = "policyengine_uk/variables/gov/dwp/housing_benefit/housing_benefit_meals_deduction.py"
+function = "child_rate_weeks"
+finding = "person.get_holder(name).variable"
+reason = "The bare Core builder fills omitted months with the variable's default and keeps no per-person record. That default cannot establish a birthday for Housing Benefit."
+
+[[include.exception]]
+rule = "core.formulas.variable-definitions"
 path = "policyengine_uk/utils/statutory_parental_pay.py"
 function = "received"
 finding = "person.simulation.tax_benefit_system.variables[payment]"
@@ -889,6 +896,13 @@ path = "policyengine_uk/utils/statutory_parental_pay.py"
 function = "retain_leave_inputs"
 finding = "holder.variable"
 reason = "Shared helper. A person who isn't in a later year's data gets the input's default value."
+
+[[include.exception]]
+rule = "core.formulas.stored-values"
+path = "policyengine_uk/utils/statutory_parental_pay.py"
+function = "received"
+finding = "person.get_holder(payment).get_array(earlier, person.simulation.branch_name)"
+reason = "Only a parent with earlier reported cash needs both week counts to replace it. The stored entry identifies that person even when this year returns zero for everyone."
 
 [[include.exception]]
 rule = "core.formulas.stored-values"
@@ -1202,6 +1216,20 @@ path = "policyengine_uk/utils/pip.py"
 function = "_switched_off"
 finding = "system.get_variable(name)"
 reason = "Shared helper. It asks whether a reform neutralized or abolished the category or the activity points, because then an entry must not pay an award."
+
+[[include.exception]]
+rule = "core.formulas.variable-definitions"
+path = "policyengine_uk/utils/disability_awards.py"
+function = "positive_award"
+finding = "person.simulation.tax_benefit_system.get_variable(benefit)"
+reason = "Shared helper. It asks whether a reform replaced or neutralized the award, because then its parts don't decide whether it is paid."
+
+[[include.exception]]
+rule = "core.formulas.variable-definitions"
+path = "policyengine_uk/variables/gov/local_authorities/council_tax_reduction/working_age/_applicant.py"
+function = "ctr_disability_premium"
+finding = "benunit.simulation.tax_benefit_system.get_variable('disability_premium')"
+reason = "Shared helper. It asks whether a reform replaced or neutralized the premium, because then Council Tax Reduction follows the reform."
 
 [[include.exception]]
 rule = "core.formulas.parameters-argument"

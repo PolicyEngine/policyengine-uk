@@ -17,8 +17,8 @@ from policyengine_uk.tests.test_statutory_parental_pay_calculated import (
 )
 
 
-def test_carried_allowance_prevents_full_and_partial_calculated_pay():
-    # A positive allowance retains priority for the whole year.
+def test_previous_allowance_leaves_full_and_partial_pay_due():
+    # No allowance this year. Six weeks at 90% of £500, then £194.32 a week.
     prior = {"maternity_allowance_reported": {2025: 7300.02}}
     sim = simulate(
         2026,
@@ -31,10 +31,10 @@ def test_carried_allowance_prevents_full_and_partial_calculated_pay():
         ),
     )
     full, partial, control = values(sim, "maternity_allowance", 2026)
-    assert partial == control > 0
-    assert full == control
-    assert [full, partial, control] == pytest.approx([7527.03] * 3, abs=0.01)
-    assert values(sim, SMP + "_received", 2026) == near([0, 0, 0])
+    assert [full, partial, control] == pytest.approx([0] * 3, abs=0.01)
+    assert values(sim, SMP + "_received", 2026) == pytest.approx(
+        [2700 + 33 * 194.32, 2700 + 32 * 194.32, 0], abs=0.01
+    )
 
 
 def test_current_allowance_prevents_calculated_pay():
@@ -89,12 +89,13 @@ def test_previous_limit(payment, parent, weeks):
     "payment,suffixes",
     [(SMP, ("_earnings_related_weeks", "_later_weeks")), (SPP, ("_paid_weeks",))],
 )
-def test_explicit_zero_or_negative_weeks(payment, suffixes):
+def test_zero_negative_or_missing_weeks_do_not_repeat_prior_pay(payment, suffixes):
     prior = {"age": 32, payment: 5000}
     none = [{payment + suffix: {2026: w} for suffix in suffixes} for w in (0, -1)]
     sim = simulate(2025, alone([{**prior, **weeks} for weeks in none] + [prior]))
     zero, negative, neighbour = values(sim, payment + "_received", 2026)
-    assert neighbour > 5000
+    # No current cash or leave was supplied for the neighbour.
+    assert neighbour == pytest.approx(0, abs=0.01)
     assert zero == negative == 0
 
 
@@ -103,9 +104,9 @@ def test_explicit_zero_or_negative_weeks(payment, suffixes):
     [{"_earnings_related_weeks": w} for w in (0, 3)]
     + [{"_later_weeks": w} for w in (0, 1, 33)],
 )
-def test_one_number_of_weeks_alone_keeps_the_earlier_amount(weeks):
-    # Three of the first six weeks can fall in each tax year. With only a zero
-    # for the later weeks, £2,700 this year (3 x 90% of £1,000) looks like nothing.
+def test_one_week_count_after_prior_cash_is_insufficient(weeks):
+    # Three of the first six weeks can fall in each tax year. A zero
+    # for later weeks alone cannot establish the first three.
     facts = mother(1_000, first={}, later={}, **{SMP: 2_700})
     facts[SMP + "_qualifying_year"] = {2026: 2025}
     entry = {SMP + name: {2026: value} for name, value in weeks.items()}
@@ -114,15 +115,17 @@ def test_one_number_of_weeks_alone_keeps_the_earlier_amount(weeks):
         SMP + "_received",
         2026,
     )
-    assert person == neighbour > 2_700
+    # Neither has both counts or a current payment. Only both counts
+    # below establish 3 x 90% of £1,000.
+    assert [person, neighbour] == pytest.approx([0, 0], abs=0.01)
     both = {SMP + "_earnings_related_weeks": {2026: 3}, SMP + "_later_weeks": {2026: 0}}
     simulation = simulate(2025, alone([{**facts, **both}]))
     assert values(simulation, SMP + "_received", 2026) == near([2_700])
 
 
-def test_no_first_weeks_alone_does_not_end_the_leave():
+def test_zero_first_weeks_need_later_weeks_to_establish_pay():
     # £2,700 was paid last year. Zero of the first six weeks this year leaves open
-    # how many of the 33 later weeks are due, so the earlier amount stays until
+    # how many of the 33 later weeks are due. Pay is zero unless
     # they are entered: 0, or 33 x £194.32.
     prior = mother(500, first={2026: 0}, later={}, **{SMP: 2_700})
     prior[SMP + "_qualifying_year"] = {2026: 2025}
@@ -135,7 +138,7 @@ def test_no_first_weeks_alone_does_not_end_the_leave():
     blank, none, all_later, neighbour = values(
         simulate(2025, alone(people)), SMP + "_received", 2026
     )
-    assert blank == neighbour > 2_700
+    assert [blank, neighbour] == pytest.approx([0, 0], abs=0.01)
     assert none == 0
     assert all_later == pytest.approx(6_412.56, abs=0.01)
 
@@ -250,3 +253,15 @@ def test_later_core_weeks_without_an_amount():
 
     sim = Simulation(dataset=WeeksOnly())
     assert values(sim, SMP + "_received", 2026) == near([4469.36, 4643.20])
+
+
+def test_incomplete_weeks_affect_only_the_parent_with_prior_cash():
+    # One later week at the flat rate. Without previous cash, the model
+    # calculates that week alone. With previous cash, both counts are needed.
+    facts = mother(500, first={}, later=1, statutory_maternity_pay_qualifying_year=2026)
+    prior = {**facts, SMP: {2025: 5000}}
+    complete = {**prior, SMP + "_earnings_related_weeks": 0}
+    sim = simulate(2026, [("LONDON", [[prior], [facts], [complete]])])
+    assert values(sim, SMP + "_received", 2026) == pytest.approx(
+        [0, 194.32, 194.32], abs=0.01
+    )
