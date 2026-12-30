@@ -1022,11 +1022,39 @@ finding = "branch.parent_branch"
 reason = "The parent has the household's real inputs, including any edits before the measurement."
 
 [[include.exception]]
-rule = "core.formulas.stores-values"
+rule = "core.formulas.population-calls"
 path = "policyengine_uk/utils/measurement_branches.py"
 function = "hold_deduction_status"
-finding = "branch.set_input(name, period, parent.calculate(name, period))"
-reason = "Only the temporary measurement holds claimant status fixed while the stepped award is recalculated."
+finding = "parent.calculate('universal_credit_pre_benefit_cap', period)"
+reason = "Only families with an award before the step have a debt decision to keep."
+
+[[include.exception]]
+rule = "core.formulas.state-outside-values"
+path = "policyengine_uk/utils/measurement_branches.py"
+function = "hold_deduction_status"
+finding = "branch._held_deductions"
+reason = "Keep the pre-step award mask and decision together on the temporary measurement branch for that period."
+
+[[include.exception]]
+rule = "core.formulas.state-outside-values"
+path = "policyengine_uk/utils/current_law.py"
+function = "restrict_snapshot"
+finding = "simulation._built_inputs"
+reason = "Compare each selected household with its own construction entries and pre-response pay, leaving the parent snapshot intact."
+
+[[include.exception]]
+rule = "core.formulas.state-outside-values"
+path = "policyengine_uk/utils/current_law.py"
+function = "restrict_snapshot"
+finding = "simulation._held_deductions"
+reason = "A measurement restricted to fewer families must keep the award and debt masks for exactly those families."
+
+[[include.exception]]
+rule = "core.formulas.variable-definitions"
+path = "policyengine_uk/utils/current_law.py"
+function = "restrict_snapshot.take"
+finding = "system.get_variable(name)"
+reason = "The variable's entity determines whether to select person, family or household rows from the snapshot."
 
 [[include.exception]]
 rule = "core.formulas.stored-values"

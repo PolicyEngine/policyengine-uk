@@ -160,7 +160,12 @@ def hold_deduction_status(parent, branch, period):
     """A marginal step measures income for the same existing UC claimants."""
     if getattr(parent, "changed_from_baseline", False):
         name = "uc_award_carries_deductions"
-        branch.set_input(name, period, parent.calculate(name, period))
+        award = parent.calculate("universal_credit_pre_benefit_cap", period)
+        branch._held_deductions = (
+            str(period),
+            np.asarray(award) > 0,
+            np.asarray(parent.calculate(name, period)),
+        )
 
 
 def measurement_branch(

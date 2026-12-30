@@ -46,16 +46,26 @@ class uc_award_carries_deductions(Variable):
             or not award.any()
         ):
             return np.ones(benunit.count, dtype=bool)
+        # A family without an award before the step has no debt decision
+        # to hold. Compare its first award at the stepped inputs.
+        held = getattr(simulation, "_held_deductions", None)
+        result = np.ones(benunit.count, dtype=bool)
+        if held is not None and held[0] == str(period):
+            _, existing, status = held
+            result[existing & award] = status[existing & award]
+            award = award & ~existing
+            if not award.any():
+                return result
         supplied_award = simulation.supplied_current_law_value(
             "universal_credit_pre_benefit_cap", period
         )
         if supplied_award is not None and not getattr(
             simulation, "_inputs_may_differ", False
         ):
-            return ~award | (supplied_award > 0)
+            return result & (~award | (supplied_award > 0))
         baseline = simulation.current_law_simulation()
         if baseline.populations["person"].count != benunit.members.count:
-            return np.ones(benunit.count, dtype=bool)
+            return result
         # Only an award here can lose its deductions, so the baseline award
         # is worked out for the households holding one, in a branch holding
         # only them.
@@ -71,4 +81,4 @@ class uc_award_carries_deductions(Variable):
                 )
                 > 0
             )
-        return ~award | benunit.any(in_baseline)
+        return result & (~award | benunit.any(in_baseline))
