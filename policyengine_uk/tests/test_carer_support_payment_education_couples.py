@@ -299,3 +299,15 @@ def test_transfer_can_increase_cash_after_overlap():
         np.testing.assert_allclose(
             after.calculate(name, 2026), [0, weekly * 52], atol=0.01
         )
+
+
+@pytest.mark.parametrize("reverse", [False, True])
+def test_reported_carer_keeps_entitlement_at_full_overlap(reverse):
+    sim = training_couple(reverse, True, esa=5_000, barred=False)
+    order = slice(None, None, -1 if reverse else 1)
+    # Overlap removes payment, leaving the elected carer's entitlement.
+    np.testing.assert_array_equal(sim.calculate("carer_support_payment", 2026), [0, 0])
+    np.testing.assert_array_equal(
+        sim.calculate("uc_carer_element_included_for_claimant", 2026)[order],
+        [True, False],
+    )

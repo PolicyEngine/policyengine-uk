@@ -154,19 +154,25 @@ award that an input supplies can differ in any year, and the election then
 follows it. Where the awards are equal, the model prefers a reported
 recipient. It then applies these preferences among the remaining candidates.
 
-1. Prefer the partner without limited capability for work and work-related
-   activity (LCWRA) if electing them gives them the carer element in a paid
-   Universal Credit award. A claim with a nil award does not qualify. If
+1. Prefer a claimant who can have the carer element in a paid Universal
+   Credit award over a partner with the sole limited capability for work
+   and work-related activity (LCWRA) element. For Carer's Allowance the
+   same comparison applies when the partner is marked outside the claim.
+   A claim with a nil award does not qualify. If
    overlapping benefits would cost this partner more of the carer benefit
    than Universal Credit gains, the preference doesn't apply. For example,
    £173.32 of Universal Credit doesn't justify losing £4,495.40 of allowance.
-   The comparison takes the overlapping benefit for the whole year. It can
-   misjudge a war widow's pension paid for only some weeks, and 2030-31, when
-   the earnings taper starts partway through the year
-   ([#3882](https://github.com/PolicyEngine/policyengine-uk/issues/3882)).
+   For Carer's Allowance the comparison uses the payment calculation.
+   A war widow's pension paid for 26 weeks can leave another 26 weeks
+   payable. A full-year State Pension reduces a taper-only award by the
+   share of the pension covering those weeks. Two partial periods with
+   unknown dates retain the payment calculation's assumption of no
+   overlapping war widow's pension.
 2. Prefer a stated benefit-unit head. If the family has a child who could
    receive extended hours in England or the Childcare Offer for Wales and
    only the head meets the earnings threshold, prefer the other partner.
+   In England from 2023-24 a qualifying absence from work or
+   self-employment start-up period also satisfies this test.
 3. Prefer the elder. At the same age, apply the childcare earnings preference
    again where a child could qualify.
 4. Prefer a partner whose overlapping benefits leave some payment. Then
@@ -177,11 +183,15 @@ These are modelling choices. An ineligible reported recipient or head cannot
 displace an eligible partner. The caring-hours, earnings, age and take-up
 conditions stay as they are.
 
-In 2030-31, the year the taper starts, the model applies the election
-separately to the weeks before the taper and the weeks under it, since the law
-restricts entitlement day by day. Where the two partners have the same award
-for those weeks, the couple elect the one with the larger award over the year,
-and then the order above applies. A partner below the earnings limit has the
+Annual election calculations start in 2015-16, the first year covered by
+the model's Carer's Allowance rates and age test. Earlier calculations
+return zero for the modelled award and no UC carer element holder. These
+defaults do not describe historical entitlement.
+
+In 2030-31, the year the taper starts, the model makes one election using
+annual awards calculated from the weeks before and under the taper.
+This gives the same winner in each part with an award under the model's
+non-negative taper. A partner below the earnings limit has the
 full rate in both parts and the larger award over the year, so the couple
 elect them for the whole year, even where the other partner's award under the
 taper equals the full rate, as it does at a taper rate of zero. Where both

@@ -297,3 +297,24 @@ def test_unknown_award_duration_keeps_other_deductions():
     assert sim.calculate("carer_support_payment", 2026)[0] == pytest.approx(
         900, abs=0.005
     )
+
+
+@pytest.mark.parametrize("weeks", [0, 26, 52])
+def test_election_counts_only_weeks_with_war_pension(weeks):
+    from policyengine_uk.tests.test_uc_carer_element_order import (
+        in_every_order,
+        mixed_age_carers,
+    )
+
+    people = mixed_age_carers(11_500, 4_000)
+    people["head"].update(war_widows_pension=5_000, war_widows_pension_weeks=weeks)
+    # SI 1979/597 reg 6. Only when no weeks remain does the UC
+    # gain of 12 x (666.97 + 429.80 + 209.34) - 15,500 win.
+    for row in in_every_order(people, ["carers_allowance", "universal_credit"]):
+        assert row["carers_allowance"]["head"] == pytest.approx(
+            (52 - weeks) * 86.45, abs=0.01
+        )
+        assert row["carers_allowance"]["partner"] == 0
+        assert row["universal_credit"] == pytest.approx(
+            173.32 if weeks == 52 else 0, abs=0.01
+        )

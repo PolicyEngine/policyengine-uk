@@ -46,6 +46,9 @@ class carer_support_payment_pre_overlap(Variable):
 
     def formula(person, period, parameters):
         candidate = person("carer_support_payment_pre_couple_limit", period)
+        # Before CSP starts there is no transfer or election to resolve.
+        if period.start.year < 2025 and not candidate.any():
+            return candidate
         # The education bar leaves someone no candidate award, so the couple's
         # one award can pass to their partner. It can't where an input gives the
         # barred person a carer benefit (a payment, a Carer's Allowance amount

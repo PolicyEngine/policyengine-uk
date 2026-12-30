@@ -1,10 +1,5 @@
 from policyengine_uk.model_api import *
-from policyengine_uk.utils.carers_allowance_taper import (
-    carers_allowance_annual_award,
-    carers_allowance_shares_of_year,
-    carers_allowance_weekly_by_part_of_year,
-    carries_parts_of_year,
-)
+from policyengine_uk.utils.carers_allowance_taper import allowance_after_overlap
 from policyengine_uk.utils.couple_carer_award import limit_carer_benefit_to_one_partner
 from policyengine_uk.variables.gov.dwp.carers_allowance_pre_couple_limit import (
     carers_allowance_pre_couple_limit,
@@ -26,9 +21,8 @@ class carers_allowance_pre_overlap(Variable):
         "the pre-overlap amounts and any benefit in payment for rules that "
         "test entitlement. carers_allowance is the amount payable. In the "
         "year the Budget 2026 earnings taper starts, the couple restriction "
-        "works on the weeks before the taper and the weeks under it "
-        "separately, and where the two partners' weekly awards are equal, it "
-        "prefers the larger award over the year; a partner below the earnings "
+        "compares annual awards weighted by weeks of entitlement. "
+        "A partner below the earnings "
         "limit keeps the award in both, so one partner has the award for the "
         "year at any taper rate of zero or more. A "
         "carers_allowance_pre_couple_limit that an input supplies, or that a "
@@ -44,22 +38,10 @@ class carers_allowance_pre_overlap(Variable):
     )
 
     def formula(person, period, parameters):
+        if period.start.year < 2015:
+            return person.empty_array()
         candidate = person("carers_allowance_pre_couple_limit", period)
-        whole_year = limit_carer_benefit_to_one_partner(person, period, candidate)
-        parts = carers_allowance_weekly_by_part_of_year(person, period, parameters)
-        if len(parts) == 1:
-            return whole_year
-        # In the year the earnings taper starts, a person keeps their award
-        # for the parts of the year the restriction picks them in.
-        candidate_share, kept_share = carers_allowance_shares_of_year(
-            person, period, parts
+        payment = allowance_after_overlap(
+            person, period, parameters, candidate, carers_allowance_pre_couple_limit
         )
-        by_parts = carries_parts_of_year(
-            person,
-            period,
-            carers_allowance_pre_couple_limit,
-            candidate,
-            carers_allowance_annual_award(parts),
-        ) & (candidate_share > 0)
-        kept = kept_share / where(by_parts, candidate_share, 1)
-        return where(by_parts, candidate * kept, whole_year)
+        return limit_carer_benefit_to_one_partner(person, period, candidate, payment)

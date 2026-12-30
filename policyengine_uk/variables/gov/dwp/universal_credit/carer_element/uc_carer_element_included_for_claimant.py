@@ -39,7 +39,8 @@ class uc_carer_element_included_for_claimant(Variable):
         "is included, which they elect or the Secretary of State decides, "
         "and the model takes the elder. Between two of the same age, here and "
         "for the LCWRA element, it takes one who earns too little for the "
-        "extended childcare hours, then the one who earns less, then the one "
+        "extended childcare hours and lacks a qualifying English leave or "
+        "start-up exemption, then the one who earns less, then the one "
         "who works fewer hours, then a stated family or household head. "
         "From 2016-17, if either partner is entitled to Carer's Allowance "
         "or Carer Support Payment for that person, only that partner can "
@@ -71,6 +72,9 @@ class uc_carer_element_included_for_claimant(Variable):
     ]
 
     def formula(person, period, parameters):
+        # The claimant and allowance rules are modelled from 2015.
+        if period.start.year < 2015:
+            return person.empty_array().astype(bool)
         benunit = person.benunit
         # Reg. 29(1): "where a claimant has regular and substantial caring
         # responsibilities for a severely disabled person" (reg. 30).

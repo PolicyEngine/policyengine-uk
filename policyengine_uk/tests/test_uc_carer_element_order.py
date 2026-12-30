@@ -386,10 +386,16 @@ def test_allowance_outside_single_claim_blocks_element(entered):
     people = family(worker, partner, would_claim_carers_allowance=not entered)
     variables = ["carers_allowance", HOLDER, "uc_carer_element", "universal_credit"]
     for result in in_every_order(people, variables, family=SAME_PERSON):
-        assert result["carers_allowance"]["second"] == pytest.approx(86.45 * 52)
-        assert holders(result) == []
-        assert result["uc_carer_element"] == 0
-        assert result["universal_credit"] == pytest.approx(14_074.48, abs=0.02)
+        # Reg 3(3) and reg 29. Only the worker can add £209.34 a month.
+        # An entered payment to the other partner prevents that election.
+        recipient = "second" if entered else "first"
+        element = 0 if entered else 12 * 209.34
+        assert result["carers_allowance"][recipient] == pytest.approx(86.45 * 52)
+        assert holders(result) == ([] if entered else ["first"])
+        assert result["uc_carer_element"] == pytest.approx(element, abs=0.01)
+        assert result["universal_credit"] == pytest.approx(
+            14_074.48 + element, abs=0.01
+        )
 
 
 @pytest.mark.parametrize("hours", [0, 10])
@@ -623,3 +629,77 @@ def test_overlap_before_pay():
         assert round(result["household_net_income"], 2) == gross + 100 - 180
         assert round(result["household_net_income"], 2) == 16_415.40
         assert result["carers_allowance"]["worker"] == pytest.approx(86.45 * 52)
+
+
+@pytest.mark.parametrize("reported", [None, "first", "second"])
+@pytest.mark.parametrize("pay", [0, 5_000])
+def test_single_claim_election(reported, pay):
+    people = family(
+        {"uc_is_ineligible_partner": True},
+        {"employment_income_before_lsr": pay, "uc_is_ineligible_partner": False},
+        would_claim_carers_allowance=True,
+    )
+    for name in ("first", "second"):
+        people[name]["carers_allowance_reported"] = int(reported == name)
+    # Reg 3(3) and reg 29. Only the second partner is a claimant.
+    variables = ["carers_allowance", HOLDER, "uc_carer_element"]
+    for row in in_every_order(people, variables, family=SAME_PERSON):
+        assert row["carers_allowance"][reported or "second"] == pytest.approx(
+            52 * 86.45, abs=0.01
+        )
+        outside = reported == "first"
+        assert holders(row) == ([] if outside else ["second"])
+        assert row["uc_carer_element"] == pytest.approx(
+            0 if outside else 12 * 209.34, abs=0.01
+        )
+
+
+@pytest.mark.parametrize(
+    "route",
+    [
+        "tax_free_childcare_self_employment_start_up_period",
+        "extended_childcare_entitlement_on_specified_leave",
+    ],
+)
+def test_parent_qualifying_without_a_caring_benefit(route):
+    people = family({route: True}, {}, would_claim_carers_allowance=True)
+    for row in in_every_order(people, [HOLDER, HOURS], family=SAME_PERSON):
+        assert holders(row) == ["second"]
+        # Targeted hours cover 15 hours from September.
+        extra = 38 * (30 * 12.04 + 2 * 15 * 8.90) / 3
+        assert row[HOURS] == pytest.approx(extra, abs=0.01)
+
+
+def test_worker_elected_for_element_without_allowance():
+    people = family({**WORKER, HOLDER: True}, {HOLDER: False})
+    for row in in_every_order(
+        people, [HOLDER, HOURS, "uc_carer_element"], family=SAME_PERSON
+    ):
+        assert holders(row) == ["first"]
+        assert row[HOURS] == 0
+        assert row["uc_carer_element"] == pytest.approx(12 * 209.34, abs=0.01)
+
+
+@pytest.mark.parametrize("elder", [True, False])
+def test_reported_pensioner_keeps_entitlement_even_if_unpaid(elder):
+    carer = {"care_hours": 35, "would_claim_carers_allowance": True}
+    people = {
+        "elder": {
+            **carer,
+            "age": 71,
+            "state_pension": 5_200,
+            "carers_allowance_reported": int(elder),
+        },
+        "younger": {**carer, "age": 70, "carers_allowance_reported": int(not elder)},
+    }
+    variables = ["carers_allowance", "is_entitled_to_carer_benefit"]
+    for row in in_every_order(people, variables, 2030, family=SAME_PERSON):
+        assert row["is_entitled_to_carer_benefit"] == {
+            "elder": elder,
+            "younger": not elder,
+        }
+        assert row["carers_allowance"]["elder"] == 0
+        # Projected full rate, below the elder's State Pension.
+        assert row["carers_allowance"]["younger"] == pytest.approx(
+            0 if elder else 5_015.13, abs=0.01
+        )

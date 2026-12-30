@@ -1,17 +1,7 @@
 from policyengine_uk.model_api import *
-from policyengine_uk.utils.overlapping_benefits import (
-    award_after_overlap,
-    award_share,
-    in_northern_ireland,
-    war_widows_pension_in,
-)
-from policyengine_uk.utils.benefit_unit import HALF_PENNY
 from policyengine_uk.utils.carers_allowance_taper import (
-    carers_allowance_annual_award,
-    carers_allowance_shares_of_year,
+    allowance_after_overlap,
     calculated_by_model,
-    carers_allowance_weekly_by_part_of_year,
-    carries_parts_of_year,
 )
 from policyengine_uk.variables.gov.dwp.carers_allowance_pre_couple_limit import (
     carers_allowance_pre_couple_limit,
@@ -60,63 +50,15 @@ class carers_allowance(Variable):
     )
 
     def formula(person, period, parameters):
+        # The model's allowance rates and eligibility start in 2015.
+        if period.start.year < 2015:
+            return person.empty_array()
         pre_overlap = person("carers_allowance_pre_overlap", period)
-        # A negative input never raises the payment.
-        overlapping = max_(person("carers_allowance_overlapping_benefits", period), 0)
-        parts = carers_allowance_weekly_by_part_of_year(person, period, parameters)
-        ca = parameters(period).gov.dwp.carers_allowance
-        award_year = award_share(pre_overlap, ca.rate)
-        if ca.earnings_taper.applies:
-            # A reduced rate can also represent a full year. Use the model's
-            # duration for tapered awards, never infer it from the full rate.
-            award_year = where(award_year == 1, 1, 0)
-            if (
-                len(parts) == 1
-                and calculated_by_model(person, period, carers_allowance_pre_overlap)
-                and calculated_by_model(
-                    person, period, carers_allowance_pre_couple_limit
-                )
-            ):
-                award_year = 1
-        if len(parts) == 1 or not calculated_by_model(
-            person, period, carers_allowance_pre_overlap
-        ):
-            # A pre-overlap award that an input supplies or a reform
-            # calculates carries no dates, so the payment doesn't read the
-            # stage before it.
-            share_paid = 1
-        else:
-            # The overlap rule works week by week, so in the year the
-            # earnings taper starts, the overlapping benefits come off only
-            # for the share of the year the person keeps the award in, where
-            # both stages before the payment carry the parts of the year.
-            candidate = person("carers_allowance_pre_couple_limit", period)
-            candidate_share, kept_share = carers_allowance_shares_of_year(
-                person, period, parts
-            )
-            kept = kept_share / where(candidate_share > 0, candidate_share, 1)
-            by_parts = carries_parts_of_year(
-                person,
-                period,
-                carers_allowance_pre_couple_limit,
-                candidate,
-                carers_allowance_annual_award(parts),
-            ) & carries_parts_of_year(
-                person,
-                period,
-                carers_allowance_pre_overlap,
-                pre_overlap,
-                candidate * kept,
-            )
-            share_paid = where(by_parts, kept_share, 1)
-            award_year = where(by_parts, kept_share, award_year)
-        benefits = ca.overlapping_benefits
-        pension, share = war_widows_pension_in(person, period, overlapping, benefits)
-        # It is not in the overlapping total there.
-        pension = where(in_northern_ireland(person, period), 0, pension)
-        paid, _ = award_after_overlap(
-            pre_overlap, overlapping, pension, share, award_year, share_paid
+        modelled = calculated_by_model(person, period, carers_allowance_pre_overlap)
+        return allowance_after_overlap(
+            person,
+            period,
+            parameters,
+            pre_overlap,
+            carers_allowance_pre_couple_limit if modelled else None,
         )
-        # Where an overlapping benefit equals the award, float32 leaves about a
-        # thousandth of a pound, which is not a payment; a penny is.
-        return where(paid < HALF_PENNY, 0, paid)

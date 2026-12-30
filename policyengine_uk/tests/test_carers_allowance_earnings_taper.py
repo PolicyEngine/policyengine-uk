@@ -1305,3 +1305,23 @@ def test_a_reform_of_the_earnings_rules_keeps_profit_on_the_days_of_the_year(
     sim = Simulation(situation=trader(profit, 0), reform={path: {"2024": value}})
     result = sim.calculate("carers_allowance_weekly_earnings_above_limit", 2024)
     assert result[0] == pytest.approx(excess, abs=1e-4)
+
+
+@pytest.mark.parametrize("reported", [0, 1])
+def test_elected_partner_deducts_pension_only_during_taper(reported):
+    from policyengine_uk.tests.test_uc_carer_element_order import (
+        in_every_order,
+        mixed_age_carers,
+    )
+
+    people = mixed_age_carers(2_000, 0)
+    for facts in people.values():
+        facts.update(employment_income_before_lsr=12_500, carers_allowance_reported=0)
+    people["partner"]["carers_allowance_reported"] = reported
+    # Equal tapered awards. Only the elder can also have the carer
+    # element. Reg 4 deducts the pension for the same period only.
+    paid = 2_189.55 - 2_000 * START_YEAR_SHARE
+    for row in in_every_order(people, ["carers_allowance", "universal_credit"], 2030):
+        assert row["carers_allowance"]["head"] == 0
+        assert row["carers_allowance"]["partner"] == pytest.approx(paid, abs=0.01)
+        assert row["universal_credit"] == pytest.approx(6_037.18, abs=0.01)

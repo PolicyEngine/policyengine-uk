@@ -106,9 +106,17 @@ def elder_then_less_work(person, period):
         & (person("early_years_term_share_before_school", period) > 0)
         & ~person("is_looked_after_by_local_authority", period)
     ) | person("wales_childcare_offer_qualifying_child", period)
+    # SI 2022/1134 regs 16 and 17 waive the earnings minimum for
+    # specified absences and start-ups. The full work test reads UC.
+    meets_minimum = earnings / 4 >= enough
+    if period.start.year >= 2023:
+        meets_minimum |= in_england & (
+            person("extended_childcare_entitlement_on_specified_leave", period)
+            | person("tax_free_childcare_self_employment_start_up_period", period)
+        )
     return (
         -person("age", period),
-        person.benunit.any(qualifying_child) & (earnings / 4 >= enough),
+        person.benunit.any(qualifying_child) & meets_minimum,
         earnings,
         person("hours_worked", period),
         *stated_heads(person, period),
@@ -175,19 +183,17 @@ def _moves_to_non_limited_carer(person, period, mixed, able, selected, payment):
     return moves
 
 
-def limit_carer_benefit_to_one_partner(person, period, candidate, annual=None):
+def limit_carer_benefit_to_one_partner(person, period, candidate, payment=None):
     """One candidate award for a same-target couple, before overlap reductions.
 
     The couple jointly elect which of them has the entitlement (SSCBA 1992
     s.70(7ZA)(a)). The data don't record the election, so the model takes the
     one that gives the larger award, as it does for other elections it models.
     The model's own awards differ only under the Carer's Allowance earnings
-    taper, though supplied awards can differ in any year. In the year the
-    taper starts, the restriction runs on each part of the year, and annual,
-    each person's award over the whole year, decides between equal awards in
-    a part, so a partner with the award all year keeps it in weeks where the
-    other's award equals theirs. Where the awards are still equal, prefer an
-    eligible reported recipient. For paid UC, prefer a partner without limited
+    taper, though supplied awards can differ in any year. The annual
+    candidate includes only the eligible weeks. Payment is the amount
+    after overlap in those weeks. Between equal awards prefer an eligible
+    reported recipient. For paid UC, prefer a claimant without limited
     capability for work and work-related activity. That element would take the
     place of the carer element, which only the one with the entitlement can have
     (s.70(7ZA) and (7A)). They stay with the other partner where overlapping
@@ -201,15 +207,18 @@ def limit_carer_benefit_to_one_partner(person, period, candidate, annual=None):
     partner = person("is_claimant_or_partner", period)
     largest = benunit.max(np.where(partner, candidate, 0))
     eligible = partner & (candidate > 0) & (candidate >= largest)
-    if annual is not None:
-        largest_annual = benunit.max(np.where(eligible, annual, 0))
-        eligible = eligible & (annual >= largest_annual)
     reported = eligible & (person("carers_allowance_reported", period) > 0)
     preferred = np.where(benunit.any(reported), reported, eligible)
     limited = supplied_input(person, "uc_limited_capability_for_WRA", period)
     if limited is None:
         limited = assessed_lcwra(person, period)
     able = preferred & ~np.asarray(limited, dtype=bool)
+    # A supplied exclusion can prompt a trial. Calculating it here would
+    # cycle through ESA and taxable allowance. The trial checks actual
+    # claimant status and the paid element under regs 3(3) and 29.
+    outside = supplied_input(person, "uc_is_ineligible_partner", period)
+    if payment is not None and outside is not None:
+        able = able & ~np.asarray(outside, dtype=bool)
     age, earns_enough, pay, hours, *family_head, household_head = elder_then_less_work(
         person, period
     )
@@ -220,11 +229,11 @@ def limit_carer_benefit_to_one_partner(person, period, candidate, annual=None):
         (not_head,) = family_head
         has_head = benunit.any(preferred & ~not_head)
         priority = (has_head & earns_enough, not_head)
-    # Parts of a taper year are weekly. Compare annual amounts throughout.
-    award = candidate if annual is None else annual
-    overlap = person("carers_allowance_overlapping_benefits", period)
-    payment = np.maximum(award - overlap, 0)
-    cancelled = award - overlap < HALF_PENNY
+    if payment is None:
+        # Preserve the Scottish payment's existing comparison.
+        overlap = person("carers_allowance_overlapping_benefits", period)
+        payment = np.maximum(candidate - overlap, 0)
+    cancelled = payment < HALF_PENNY
     rank = rank_members(
         person,
         period,

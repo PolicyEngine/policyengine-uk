@@ -207,6 +207,7 @@ SUPPLIED_INPUT_VARIABLES = frozenset(
         "uc_is_responsible_carer",
         "uc_is_responsible_foster_parent_of_child_under_one",
         "uc_LCWRA_element",
+        "uc_is_ineligible_partner",
         "uc_limited_capability_for_WRA",
         "uc_maximum_childcare_element_amount",
         "uc_young_adult_housing_costs_excluded",

@@ -30,7 +30,12 @@ import numpy as np
 from policyengine_core.commons.formulas import WEEKS_IN_YEAR
 
 from policyengine_uk.utils.benefit_unit import HALF_PENNY
-from policyengine_uk.utils.couple_carer_award import limit_carer_benefit_to_one_partner
+from policyengine_uk.utils.overlapping_benefits import (
+    award_after_overlap,
+    award_share,
+    in_northern_ireland,
+    war_widows_pension_in,
+)
 from policyengine_uk.utils.formula_origin import calculated_by
 from policyengine_uk.utils.supplied_inputs import supplied_input
 
@@ -84,20 +89,44 @@ def carers_allowance_annual_award(parts):
     return sum(share * weekly * WEEKS_IN_YEAR for share, weekly in parts)
 
 
-def carers_allowance_shares_of_year(person, period, parts):
-    """From carers_allowance_weekly_by_part_of_year's parts: the share of the
-    year in which the person has an award before the couple restriction, and
-    the share in which the restriction leaves it with them. Where both
-    partners have the same weekly award in a part, the restriction prefers the
-    one with the larger award over the year, so a partner below the earnings
-    limit keeps the award all year at any taper rate of zero or more."""
-    annual = carers_allowance_annual_award(parts)
-    candidate = kept = 0
-    for share, weekly in parts:
-        selected = limit_carer_benefit_to_one_partner(person, period, weekly, annual)
-        candidate = candidate + share * (weekly > 0)
-        kept = kept + share * (selected > 0)
-    return candidate, kept
+def allowance_after_overlap(person, period, parameters, award, candidate_variable=None):
+    """Pay a candidate or the elected award without repeating the election.
+
+    Only a modelled pre-overlap stage passes the candidate variable. An
+    externally supplied award has no dates and need not have a candidate.
+    """
+    ca = parameters(period).gov.dwp.carers_allowance
+    overlapping = np.maximum(person("carers_allowance_overlapping_benefits", period), 0)
+    award_year = award_share(award, ca.rate)
+    share_paid = 1
+    if ca.earnings_taper.applies:
+        # A reduced rate can represent a full year. Only the model's
+        # own calculation tells us which weeks the taper covers.
+        award_year = np.where(award_year == 1, 1, 0)
+        if candidate_variable is not None and calculated_by_model(
+            person, period, candidate_variable
+        ):
+            parts = carers_allowance_weekly_by_part_of_year(person, period, parameters)
+            if len(parts) == 1:
+                award_year = 1
+            else:
+                candidate = person("carers_allowance_pre_couple_limit", period)
+                dated = matches_parts_of_year(
+                    person, candidate, carers_allowance_annual_award(parts)
+                ) & matches_parts_of_year(
+                    person, award, np.where(award > 0, candidate, 0)
+                )
+                duration = sum(share * (weekly > 0) for share, weekly in parts)
+                share_paid = np.where(dated, duration, 1)
+                award_year = np.where(dated, duration, award_year)
+    pension, share = war_widows_pension_in(
+        person, period, overlapping, ca.overlapping_benefits
+    )
+    pension = np.where(in_northern_ireland(person, period), 0, pension)
+    paid, _ = award_after_overlap(
+        award, overlapping, pension, share, award_year, share_paid
+    )
+    return np.where(paid < HALF_PENNY, 0, paid)
 
 
 def calculated_by_model(person, period, model_variable):
@@ -123,13 +152,3 @@ def matches_parts_of_year(person, amount, parts_amount):
         (amount > 0) == (parts_amount > 0)
     )
     return person.benunit.all(same)
-
-
-def carries_parts_of_year(person, period, model_variable, amount, parts_amount):
-    """Whether amount, the annual value of model_variable (a stage before the
-    payment), carries the parts of the year: the simulation calculates it with
-    the model's own formula, and it matches what the parts give, so nothing
-    else a reform changes, such as defined_for, has changed it."""
-    return calculated_by_model(person, period, model_variable) & matches_parts_of_year(
-        person, amount, parts_amount
-    )

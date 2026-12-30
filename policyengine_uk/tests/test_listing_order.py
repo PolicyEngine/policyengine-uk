@@ -90,8 +90,7 @@ KNOWN_FAILURES = {
     "tax_modelling",
 }
 
-# Faults that show only between people of the same age (#3339). Most follow
-# from uc_is_responsible_carer and uc_carer_element_included_for_claimant.
+# Faults that show only between people of the same age (#3339).
 KNOWN_FAILURES_AT_EQUAL_AGES = {
     "additional_minimum_guarantee",
     "benefit_cap_reduction",
@@ -175,7 +174,6 @@ KNOWN_FAILURES_AT_EQUAL_AGES = {
     "real_hbai_household_net_income_ahc",
     "real_household_net_income",
     "real_household_net_income_ahc",
-    "receives_uc_carer_element",
     "savings_credit_income",
     "severe_disability_minimum_guarantee_addition",
     "severe_disability_premium",
@@ -187,7 +185,6 @@ KNOWN_FAILURES_AT_EQUAL_AGES = {
     "uc_benefit_cap_reduction",
     "uc_benefit_cap_reduction_after_floor",
     "uc_benefit_cap_welfare_benefits",
-    "uc_carer_element_included_for_claimant",
     "uc_earned_income",
     "uc_earned_income_before_work_allowance",
     "uc_expected_hours",

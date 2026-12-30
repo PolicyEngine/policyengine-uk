@@ -461,3 +461,28 @@
     uc_carer_element_included_for_claimant: [true, false]
     receives_uc_carer_element: [true, false]
     uc_carer_element: 2_512.08
+
+- name: A reported election for the worker keeps the carer element with that worker
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    people:
+      partner:
+        age: 35
+        care_hours: 35
+        would_claim_carers_allowance: true
+        carers_allowance_reported: 0
+      worker:
+        age: 35
+        care_hours: 35
+        employment_income_before_lsr: 5_000
+        would_claim_carers_allowance: true
+        carers_allowance_reported: 4_495.40
+    benunits:
+      couple:
+        members: [partner, worker]
+        partners_care_for_same_severely_disabled_person: true
+  output:
+    carers_allowance: [0, 4_495.40]
+    uc_carer_element_included_for_claimant: [false, true]
+    uc_carer_element: 2_512.08
