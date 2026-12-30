@@ -1486,6 +1486,15 @@ class Simulation(CoreSimulation):
         self, variable: str, branch: str, period: Period, origin: Optional[dict]
     ) -> None:
         forget_shared_calculations(self)
+        # The first receipt can follow a cached zero from the fast path
+        # that inspected the holder without reading a formula dependency.
+        # A direct holder write bypasses Simulation.set_input.
+        if (
+            variable == "capital_gains_carried_interest"
+            and branch == self.branch_name
+            and not calculation_in_flight()
+        ):
+            self._external_input_change_pending = True
         mark_entry(
             self,
             variable,
