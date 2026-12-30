@@ -159,6 +159,21 @@ conditions. These tests are exposed as a family of `*_for_child_tax_credit`
 variables (`is_child_for_child_tax_credit`,
 `meets_qualifying_young_person_*_for_child_tax_credit`).
 
+## When childcare ends
+
+Under [regulation 14(3) and (4)](https://www.legislation.gov.uk/uksi/2002/2005/regulation/14),
+childcare normally counts through the Saturday of the week containing
+1 September after the child's 15th birthday. Use the 16th birthday for
+a child with DLA, PIP, Armed Forces Independence Payment or certified
+blindness. The Scottish provision covers Child Disability Payment from
+6 April 2020. Adult Disability Payment alone does not extend childcare.
+
+The model uses `is_disabled_for_benefits` as a fallback for each child.
+Zero payment amounts alone can be defaults. If both PIP components have
+assessment scores (including zero), or the child has a disability payment
+above, the listed awards and `is_blind` decide. Unassessed PIP components
+have a score of −1.
+
 ## Rounding by the day, the week and the penny
 
 The parameters hold the annual rates in the regulations. From 2015-16 the

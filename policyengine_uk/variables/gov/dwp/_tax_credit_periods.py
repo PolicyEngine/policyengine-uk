@@ -30,7 +30,20 @@ def childcare_end_year(person, period, parameters):
     p = parameters(
         period
     ).gov.dwp.tax_credits.working_tax_credit.childcare_child_age_limit
-    disabled = person("is_disabled_for_benefits", period) | person("is_blind", period)
+    # Reg 14(4) lists PIP but not ADP. CDP counts only from 6 April 2020.
+    # Zero payments alone can be defaults. A completed PIP assessment
+    # distinguishes no award from no information (-1 for unassessed).
+    assessed = (person("pip_dl_points", period) >= 0) & (
+        person("pip_m_points", period) >= 0
+    )
+    evidence = (
+        assessed
+        | (person("adult_disability_payment", period) > 0)
+        | (person("child_disability_payment", period) > 0)
+    )
+    disabled = person("is_blind", period) | (
+        person("is_disabled_for_benefits", period) & ~evidence
+    )
     for benefit in p.disabled_child_benefits:
         disabled |= person(benefit, period) > 0
     # The parameters give the first excluded age, one above the birthday.
