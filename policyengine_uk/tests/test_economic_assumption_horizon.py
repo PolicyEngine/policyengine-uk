@@ -21,8 +21,10 @@ Invariants:
 3. Uprating: every parameter uprated by an index that still moves after 2039
    moves with it, unless its value is zero.
 4. Reforms: the horizon follows a reformed series. A dated change inside the
-   horizon leaves it where it is; a dated change past it extends it; an undated
-   change states the series to 2100, and every index follows it there.
+   horizon leaves the common horizon where it is, though after a change of RPI
+   the private pension index can end a year later. A dated change past it
+   extends it. An undated change states the series to 2100, and every index
+   follows it there. A change of private pension growth moves only that index.
 """
 
 from pathlib import Path
