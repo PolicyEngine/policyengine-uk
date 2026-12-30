@@ -513,12 +513,14 @@ def test_a_model_value_stays_the_models():
     model_by_benunit = dict(zip(benunits, model))
     for holding in (simulation, simulation.baseline):
         set_model_value(holding, "uc_LCWRA_element", 2027, model)
-    model_periods = {
-        str(period)
+    # Name them: the build also stores the new claimants it draws, for each year.
+    model_values = {
+        (name, str(period))
         for name, period, values in supplied_input_arrays(simulation)
         if is_model_value(simulation, name, period, values)
     }
-    assert {"2026", "2027"} <= model_periods
+    here_only = ("uc_LCWRA_element", "2026")
+    assert {here_only, ("uc_LCWRA_element", "2027")} <= model_values
 
     simulation.subsample(n=3, seed=1)
 
@@ -533,10 +535,10 @@ def test_a_model_value_stays_the_models():
     )
     for held in (simulation, simulation.baseline):
         assert {
-            str(period)
+            (name, str(period))
             for name, period, values in supplied_input_arrays(held)
             if is_model_value(held, name, period, values)
-        } >= model_periods - {"2026"}
+        } >= model_values - {here_only}
 
 
 @pytest.mark.parametrize("model", [False, True], ids=["supplied", "model"])

@@ -50,11 +50,12 @@ and a non-dependant family of one or two adults:
    ESA(IR) and SPC count only for the person they are payable to, read from
    the model's is_on_* status (HB Regs 2006 reg 2(1), (3), (3A)); where the
    claimant or partner reports the award, or no one does, that is the
-   reporter or the benefit unit's head, which the test checks. Universal
-   Credit counts for the claimants it assesses: the members the generated
-   is_uc_claimant flags name (by default the claimant and partner), the two
-   eldest where the inputs flag more, which the test checks. Earned income is
-   Universal Credit's own calculation (invariant 13).
+   reporter or the benefit unit's head (for ESA(IR), the member who can
+   claim it), which the test checks. Universal Credit counts for the
+   claimants it assesses: the members the generated is_uc_claimant flags name
+   (by default the claimant and partner), the two eldest where the inputs
+   flag more, which the test checks. Earned income is Universal Credit's own
+   calculation (invariant 13).
 10. (In test_rent_of_sharers_boarders_and_lodgers_properties.py.)
 11. Banding: for a non-dependant in remunerative work who is neither exempt nor
    on IS, JSA(IB) or ESA(IR), the council deducts the amount of the band whose lower
@@ -459,6 +460,27 @@ def aggregate(individual, persons, couple, benunit_count, each_member):
             )
             for age in [24, 25]
         ],
+        # An income-related ESA award entered for a non-dependant couple whose
+        # head works 20 hours a week, so only the other member can claim it.
+        dict(
+            country="ENGLAND",
+            claimant_age=70,
+            claimant_disability=None,
+            benefits={**dict.fromkeys(BENEFITS, 0.0), "esa_income": 1_000.0},
+            non_dependants=[
+                dict(
+                    age=age,
+                    education="NOT_IN_EDUCATION",
+                    earnings=earnings,
+                    other_income=0.0,
+                    hours=hours,
+                    income_rise=0.0,
+                    self_employment=0.0,
+                    approved_training=False,
+                )
+                for age, earnings, hours in [(45, 10_400.0, 20.0), (42, 0.0, 0.0)]
+            ],
+        ),
         # The head's work rules out a claim but allows the partner to claim.
         *[
             dict(

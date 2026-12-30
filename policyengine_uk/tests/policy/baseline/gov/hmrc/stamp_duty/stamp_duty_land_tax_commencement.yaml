@@ -238,45 +238,41 @@
   output:
     stamp_duty_land_tax: 39_500
 
-- name: Non-residential lease, £1,000,000 of rent above £5,000,000 cumulative, model year 2015, pays 1%
-  # 1% x 1,000,000 under Sch 5 para 2(3) Table B, which had no band above 1% before 17 March 2016.
+- name: Non-residential lease, rent worth £6,000,000, model year 2015, pays 1% above £150,000
+  # 1% x 5,850,000 under Sch 5 para 2(3) Table B, which had no band above 1% before 17 March 2016.
   period: 2015
   absolute_error_margin: 0.01
   input:
-    non_residential_rent: 1_000_000
-    cumulative_non_residential_rent: 5_000_000
+    new_non_residential_lease_rent_net_present_value: 6_000_000
   output:
-    stamp_duty_land_tax: 10_000
+    stamp_duty_land_tax: 58_500
 
-- name: Non-residential lease, £1,000,000 of rent above £5,000,000 cumulative, model year 2016, pays 2%
-  # 2% x 1,000,000 on rent above £5,000,000, from 17 March 2016 (FA 2016 s. 127(12)).
+- name: Non-residential lease, rent worth £6,000,000, model year 2016, pays 2% above £5,000,000
+  # 1% x 4,850,000 + 2% x 1,000,000, from 17 March 2016 (FA 2016 s. 127(12)).
   period: 2016
   absolute_error_margin: 0.01
   input:
-    non_residential_rent: 1_000_000
-    cumulative_non_residential_rent: 5_000_000
+    new_non_residential_lease_rent_net_present_value: 6_000_000
   output:
-    stamp_duty_land_tax: 20_000
+    stamp_duty_land_tax: 68_500
 
-- name: Non-residential lease, £1,000,000 of rent above £5,000,000 cumulative, model year 2017, pays 2%
-  # 2% x 1,000,000 on rent above £5,000,000, from 17 March 2016 (FA 2016 s. 127(12)).
+- name: Non-residential lease, rent worth £6,000,000, model year 2017, pays 2% above £5,000,000
+  # 1% x 4,850,000 + 2% x 1,000,000, from 17 March 2016 (FA 2016 s. 127(12)).
   period: 2017
   absolute_error_margin: 0.01
   input:
-    non_residential_rent: 1_000_000
-    cumulative_non_residential_rent: 5_000_000
+    new_non_residential_lease_rent_net_present_value: 6_000_000
   output:
-    stamp_duty_land_tax: 20_000
+    stamp_duty_land_tax: 68_500
 
-- name: Non-residential lease, £1,000,000 of rent above £5,000,000 cumulative, model year 2018, pays 2%
-  # 2% x 1,000,000 on rent above £5,000,000, from 17 March 2016 (FA 2016 s. 127(12)).
+- name: Non-residential lease, rent worth £6,000,000, model year 2018, pays 2% above £5,000,000
+  # 1% x 4,850,000 + 2% x 1,000,000, from 17 March 2016 (FA 2016 s. 127(12)).
   period: 2018
   absolute_error_margin: 0.01
   input:
-    non_residential_rent: 1_000_000
-    cumulative_non_residential_rent: 5_000_000
+    new_non_residential_lease_rent_net_present_value: 6_000_000
   output:
-    stamp_duty_land_tax: 20_000
+    stamp_duty_land_tax: 68_500
 
 - name: Wales, main home, £300,000, model year 2015, pays SDLT
   # FA 2003 s. 48(1)(a) charges SDLT on land in Wales until 1 April 2018; 2% x 125,000 + 5% x 50,000.

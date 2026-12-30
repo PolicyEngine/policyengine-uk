@@ -3,7 +3,7 @@ from policyengine_uk import Microsimulation
 from policyengine_uk.utils.data_source import built_from_data
 from policyengine_uk.data.economic_assumptions import PROJECTION_END_YEAR
 from policyengine_uk.utils.formula_origin import calculated_by
-from policyengine_uk.utils.supplied_inputs import supplied_input
+from policyengine_uk.utils.supplied_inputs import set_model_value, supplied_input
 from policyengine_uk.utils.stored_draws import input_source
 from policyengine_uk.utils.uc_work_related_requirements import (
     has_claimant_with_lcwra,
@@ -21,12 +21,9 @@ from policyengine_core.periods import instant, period as period_
 # ss. 2 to 4) and the last the s. 4 duty covers (2029-30).
 FIRST_REBALANCING_YEAR = 2026
 SECTION_4_LAST_YEAR = 2029
-# The tax years in which the rebalancing's amounts replace the element's single
-# amount: from the first year of the rebalancing to the end of the data's
-# projection. Other code reads this
-# (for example to warn that a reform to elements.disabled.amount does not reach
-# these years' awards). In later years the uc_LCWRA_element formula pays every
-# claimant that single amount, which equals the new claimants'.
+# The tax years for which the scenario stores who is a new claimant: from the
+# first year of the rebalancing to the end of the data's projection. In later
+# active years the uc_LCWRA_element formula pays the same two amounts itself.
 REBALANCING_YEARS = range(FIRST_REBALANCING_YEAR, PROJECTION_END_YEAR + 1)
 
 
@@ -112,37 +109,44 @@ def _protected_existing_health_element_monthly(
       uprating index, held in any year the freeze is in force, never falling.
     """
     parameter = _protected_amount_parameter(sim)
-    amount = parameter(f"{year}-{FISCAL_YEAR_SAMPLE_DATE}")
-    if amount is not None:
-        return float(amount)
     first = min(
         int(entry.instant_str[:4])
         for entry in parameter.values_list
         if entry.value is not None
     )
-    if year <= first:
-        raise ValueError(
-            f"No protected LCWRA amount is set for {year} or any earlier year."
-        )
-    previous = _protected_existing_health_element_monthly(sim, year - 1)
-    if year > SECTION_4_LAST_YEAR:
-        index = sim.tax_benefit_system.parameters.gov.economic_assumptions.indices.uc_health_element
-        return previous * (
-            index(f"{year}-{FISCAL_YEAR_SAMPLE_DATE}")
-            / index(f"{year - 1}-{FISCAL_YEAR_SAMPLE_DATE}")
-        )
-    return protected_lcwra_floor(
-        previous,
-        _standard_allowances_monthly(sim, year - 1),
-        _standard_allowances_monthly(sim, year),
-        _relevant_cpi_factor(sim, year),
-    )
+    set_for = year
+    while (amount := parameter(f"{set_for}-{FISCAL_YEAR_SAMPLE_DATE}")) is None:
+        if set_for <= first:
+            raise ValueError(
+                f"No protected LCWRA amount is set for {year} or any earlier year."
+            )
+        set_for -= 1
+    amount = float(amount)
+    index = sim.tax_benefit_system.parameters.gov.economic_assumptions.indices.uc_health_element
+    # A loop, because a call for each year would be too deep in far years.
+    for later in range(set_for + 1, year + 1):
+        if later > SECTION_4_LAST_YEAR:
+            amount = amount * (
+                index(f"{later}-{FISCAL_YEAR_SAMPLE_DATE}")
+                / index(f"{later - 1}-{FISCAL_YEAR_SAMPLE_DATE}")
+            )
+        else:
+            amount = protected_lcwra_floor(
+                amount,
+                _standard_allowances_monthly(sim, later - 1),
+                _standard_allowances_monthly(sim, later),
+                _relevant_cpi_factor(sim, later),
+            )
+    return amount
 
 
 NEW_CLAIMANT_STATUS = "uc_receives_new_claimant_health_element"
 NEW_CLAIMANT_DRAW = "uc_new_claimant_health_element_draw"
 HEALTH_ELEMENT = "uc_LCWRA_element"
 LCWRA_AMOUNT = "gov.dwp.universal_credit.elements.disabled.amount"
+# A reform that reaches this year is taken to have no end: one given without
+# dates in Scenario.parameter_changes ends here.
+LAST_WARNED_YEAR = 2099
 
 
 class UCHealthElementOverrideWarning(UserWarning):
@@ -179,16 +183,31 @@ def warn_shadowed_lcwra_reform(sim) -> None:
     if not assignments and not override_windows:
         return
     rebalancing = system.parameters.gov.dwp.universal_credit.rebalancing
-    years = []
-    for year in REBALANCING_YEARS:
+
+    def superseded(year):
         if not rebalancing.active(year):
-            continue
+            return False
         statutory_sample = instant(f"{year}-{FISCAL_YEAR_SAMPLE_DATE}")
         annual_sample = instant(f"{year}-01-01")
-        if any(
+        return any(
             change.start <= statutory_sample <= change.stop for change in assignments
-        ) or any(start <= annual_sample <= stop for start, stop in override_windows):
-            years.append(year)
+        ) or any(start <= annual_sample <= stop for start, stop in override_windows)
+
+    years = [year for year in REBALANCING_YEARS if superseded(year)]
+    # The amounts stay in force after the projection. Name each span of years.
+    spans = []
+    for year in range(REBALANCING_YEARS[-1] + 1, LAST_WARNED_YEAR + 1):
+        if not superseded(year):
+            continue
+        if spans and spans[-1][1] == year - 1:
+            spans[-1][1] = year
+        else:
+            spans.append([year, year])
+    for first, last in spans:
+        if last == LAST_WARNED_YEAR:
+            years.append(f"{first} onwards")
+        else:
+            years.append(first if first == last else f"{first} to {last}")
     if years:
         warnings.warn(
             f"A reform to {LCWRA_AMOUNT} is superseded in "
@@ -212,10 +231,12 @@ def _store_new_claimant_status(
     """Store which benefit units get the new-claimant LCWRA rate in a year.
 
     A value the situation or dataset supplies is used as given. Data without
-    one takes the draw (``drawn``, each benefit unit's decision), recorded
-    as an input. A household situation without one gets the protected amount
-    (the variable's default): a draw there would make a household's award
-    depend on its position among the other benefit units in the simulation.
+    one takes the draw (``drawn``, each benefit unit's decision). A household
+    situation without one keeps the status entered for an earlier year. With
+    none at all it gets the protected amount (the variable's default): a draw
+    there would make a household's award depend on its position among the other
+    benefit units in the simulation. Either is stored as the model's own value,
+    so that one entered later can be told from it.
     """
     # sim.get_array reads the simulation's own branch (and the branches it
     # inherits from); the holder's get_array reads only the default branch.
@@ -224,10 +245,8 @@ def _store_new_claimant_status(
     if built_from_data:
         status = np.asarray(drawn, dtype=bool)
     else:
-        status = np.zeros(
-            sim.get_variable_population(NEW_CLAIMANT_STATUS).count, dtype=bool
-        )
-    sim.set_input(NEW_CLAIMANT_STATUS, year, status)
+        status = np.asarray(sim.calculate(NEW_CLAIMANT_STATUS, year), dtype=bool)
+    set_model_value(sim, NEW_CLAIMANT_STATUS, year, status)
 
 
 def new_claimants_by_draw(draw, share) -> np.ndarray:

@@ -261,7 +261,8 @@ BEREAVEMENT_SPLIT_INPUTS = frozenset(
 # a contributory ESA award are paid once, in the year they are entered for, and
 # the weekly pension that reduces it is the pension of that year (#3566).
 # The part of a year that a benefit cap grace period covers is that year's
-# (#1818).
+# (#1818). Earned income in the assessment periods before a request for a
+# two-year-old's place belongs to that request (#3561).
 # The Child Maintenance Service assesses the facts behind a maintenance rate for
 # one year, so a later year needs all of its own (#669). The weeks of Northern
 # Ireland's PIP supplementary payment belong to the tax year they are entered for;
@@ -280,19 +281,30 @@ BEREAVEMENT_SPLIT_INPUTS = frozenset(
 # (utils/pip.py), which reads what was entered for each year and would take a
 # copy in a later year for a new assessment (#1069). So a descriptor itself is
 # held for its own year only, and the points and the award go on from it.
+# Lease terms and rent values apply only in the year of grant (#2332).
 ONE_YEAR_FACTS = frozenset(
     {
         "best_start_expected_babies",
         "best_start_foods_pregnancy_paid_weeks",
         "best_start_pregnancy_weeks",
+        "carer_support_payment_weeks",
         "coronavirus_critical_worker_extra_income",
         "esa_contrib_assessed_assessment_phase_weeks",
         "esa_contrib_assessed_support_group_weeks",
         "esa_contrib_assessed_weekly_pension",
         "esa_contrib_assessed_work_related_group_weeks",
+        "has_other_uc_shared_rate_exemption",
         "housing_benefit_protected_social_rent",
+        "is_before_child_benefit_terminal_date",
+        "is_in_child_benefit_extension_period",
         "lifetime_isa_withdrawals",
         "lifetime_isa_withdrawals_towards_first_home",
+        "new_non_residential_lease_rent_net_present_value_already_charged",
+        "new_non_residential_lease_rent_net_present_value_reported",
+        "new_non_residential_lease_term",
+        "new_residential_lease_rent_net_present_value_already_charged",
+        "new_residential_lease_rent_net_present_value_reported",
+        "new_residential_lease_term",
         "pip_dl_communicating_verbally",
         "pip_dl_dressing_and_undressing",
         "pip_dl_engaging_with_people",
@@ -306,20 +318,27 @@ ONE_YEAR_FACTS = frozenset(
         "pip_m_moving_around",
         "pip_m_planning_and_following_journeys",
         "smi_esa_assessment_phase",
+        "student_grant_counted_for_benefits",
+        "student_loan_counted_for_benefits",
         "support_for_mortgage_interest_insurance_payments",
         "support_for_mortgage_interest_months_on_benefit",
+        "had_targeted_childcare_place",
+        "targeted_childcare_first_term",
         "tax_free_childcare_on_adoption_leave",
         "tax_free_childcare_on_carers_leave",
         "tax_free_childcare_on_qualifying_leave",
         "tax_free_childcare_on_shared_parental_leave",
         "tax_free_childcare_qualifying_temporary_absence",
         "tax_free_childcare_self_employment_start_up_period",
+        "travel_grant_eligible_expenses",
         "uc_is_adopter_in_first_year",
+        "uc_student_income_assessment_periods",
         "uc_is_in_pregnancy_or_post_confinement_period",
         "uc_is_in_startup_period",
         "uc_is_responsible_foster_parent_of_child_under_one",
         "young_carer_grant_care_weeks",
         "young_carer_grant_carer_benefit_bar",
+        "young_carer_grant_last_application",
     }
 )
 YEAR_SPECIFIC_INPUTS = ONE_YEAR_FACTS | frozenset(
@@ -339,6 +358,8 @@ YEAR_SPECIFIC_INPUTS = ONE_YEAR_FACTS | frozenset(
         "has_other_housing_benefit_shared_rate_exemption",
         "housing_benefit_unused_bedrooms",
         "in_plan_2_course_period",
+        "new_non_residential_lease_rent_net_present_value",
+        "new_residential_lease_rent_net_present_value",
         "ni_pip_supplementary_payment_weeks",
         "pip_dl_activity_points",
         "pip_m_activity_points",
@@ -349,6 +370,9 @@ YEAR_SPECIFIC_INPUTS = ONE_YEAR_FACTS | frozenset(
         "statutory_paternity_pay_paid_weeks",
         "statutory_paternity_pay_qualifying_year",
         "student_loan_payroll_deductions",
+        "targeted_childcare_earned_income_latest_assessment_period",
+        "targeted_childcare_earned_income_second_latest_assessment_period",
+        "targeted_childcare_earned_income_third_latest_assessment_period",
         "uc_migration_claim",
         "uc_migration_first_assessment_start",
         "uc_migration_income_deduction",
@@ -415,6 +439,8 @@ RESIDENTIAL_PROPERTY_INPUTS = (
     # The let part of other_residential_property_value. One ratio for the
     # part and its total keeps the part within the total in every year.
     "buy_to_let_property_value",
+    # The surcharge compares it with the same 2026 bands as the main home.
+    "additional_home_value",
 )
 
 
@@ -426,6 +452,11 @@ def _uprating_index_map() -> dict:
     for variables in uprating.values():
         if "pension_credit_reported_capital" in variables:
             variables.append("housing_benefit_reported_capital")
+    # A projected column already includes each year's increase. For a
+    # household entry the pension calculation caps it before applying CPI.
+    uprating.setdefault(
+        "gov.economic_assumptions.yoy_growth.september_cpi_uprating", []
+    ).append("state_pension_increase_in_payment")
     return uprating
 
 
@@ -1020,6 +1051,10 @@ def uprate_residential_property(
             dtype=system.variables[asset].dtype
         )
         current_year.household[asset] = observed * ratio
+    # The surcharge must project its thresholds from the same observation.
+    current_year.household.attrs["residential_property_source_year"] = int(
+        previous_year.time_period
+    )
     return current_year
 
 

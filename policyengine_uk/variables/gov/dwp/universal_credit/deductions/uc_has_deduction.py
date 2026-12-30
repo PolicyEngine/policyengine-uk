@@ -1,5 +1,5 @@
 from policyengine_uk.model_api import *
-from policyengine_uk.utils.benefit_cap import uc_grace_period_share
+from policyengine_uk.utils.benefit_cap import uc_cap_exempt_share
 
 
 class uc_has_deduction(Variable):
@@ -58,9 +58,9 @@ class uc_has_deduction(Variable):
             benunit("universal_credit_pre_benefit_cap", period) - cap_reduction,
             0,
         )
-        # The cap takes nothing in the months a grace period covers.
+        # A grace period or Guardian's Allowance leaves uncapped months.
         award = where(
-            uc_grace_period_share(benunit, period, parameters) > 0,
+            uc_cap_exempt_share(benunit, period, parameters) > 0,
             benunit("universal_credit_pre_benefit_cap", period),
             award,
         )

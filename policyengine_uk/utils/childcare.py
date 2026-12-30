@@ -11,11 +11,11 @@ proxy, sampled once for the model year, not a provider fee or term calendar.
 The qualifying age band is shared by all hours funded in a term. The
 working-parent hours and minimum age are read once for each term, since the
 law has changed them on 1 September (2017, 2024 and 2025). Family
-eligibility/take-up stay annual.
+tests and take-up stay annual. A supplied first term can delay targeted hours.
 
 Existing explicitly supplied annual shares or amounts have no term identity.
 Their complete original calculation remains authoritative; these helpers do
-not infer timing for them or introduce a consumer-facing term input schema.
+not infer timing for them.
 
 https://www.gov.uk/government/publications/early-education-and-childcare--2/early-education-and-childcare-valid-from-1-april-2026
 https://www.legislation.gov.uk/uksi/2014/2147/regulation/3
@@ -26,6 +26,7 @@ from policyengine_core.model_api import MONTHS_IN_YEAR
 
 from policyengine_uk.utils.dates import add_months_to_yyyymmdd, birth_day, term_starts
 from policyengine_uk.utils.single_precision import (
+    ExactPounds,
     lower_bound,
     upper_bound,
     whole_pence,
@@ -100,7 +101,9 @@ class _ChildcareIncome:
         self.open_pennies = set()
 
     def __call__(self, name, period, options=None):
-        return self.pence(name, period) / 100
+        # Tell the shared tax helpers that we already chose a penny, even
+        # where two different pennies would have the same stored amount.
+        return (self.pence(name, period) / 100).view(ExactPounds)
 
     def stored(self, name, period, value):
         highest, lowest = _stored_pence(value), _lowest_stored_pence(value)
@@ -346,13 +349,19 @@ def universal_childcare_terms(person, period, parameters) -> tuple:
 
 
 def targeted_childcare_terms(person, period, parameters) -> tuple:
-    """Native targeted age-scale and before-school term intersection."""
+    """Intersect qualifying terms with the birthday and school cutoffs."""
     starts = term_starts(period.start.year)
     born = birth_day(person, period)
     scale = parameters(period).gov.dfe.targeted_childcare_entitlement.age_eligibility
+    first = person("targeted_childcare_first_term", period)
+    continuing = person("had_targeted_childcare_place", period)
     return tuple(
-        _scale_in_term(scale, born, start).astype(bool) & school
-        for start, school in zip(starts, _school_terms(person, period, starts))
+        _scale_in_term(scale, born, start).astype(bool)
+        & school
+        & (continuing | (first <= term))
+        for term, (start, school) in enumerate(
+            zip(starts, _school_terms(person, period, starts)), start=1
+        )
     )
 
 

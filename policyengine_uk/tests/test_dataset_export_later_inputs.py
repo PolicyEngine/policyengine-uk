@@ -20,9 +20,10 @@ import pytest
 from policyengine_core.reforms import Reform
 
 import policyengine_uk
-from policyengine_uk import Microsimulation
+from policyengine_uk import Microsimulation, Scenario
 from policyengine_uk.data import UKSingleYearDataset
 from policyengine_uk.data.dataset_schema import InputLeftOutWarning
+from policyengine_uk.scenarios import universal_credit_july_2025_reform
 from policyengine_uk.tests.test_state_pension_components import calculate, year_dataset
 from policyengine_uk.utils.state_pension import SPLIT_INPUTS
 from policyengine_uk.utils.supplied_inputs import (
@@ -163,6 +164,23 @@ def test_an_unedited_simulation_exports_the_columns_it_was_built_with():
     before = list(export(sim).person)
     sim.set_input(INPUT, YEAR, [1_000, 0])
     assert list(export(sim).person) == [*before, INPUT]
+
+
+def test_new_claimants_drawn_after_the_build_are_exported():
+    # Switched off for the build, the rebalancing draws nobody until a scenario
+    # applies it. Without the column a reload would draw them again.
+    status = "uc_receives_new_claimant_health_element"
+    active = "gov.dwp.universal_credit.rebalancing.active"
+    person = {"age": 40, "male": True, "months": 3, "weekly": 0}
+    sim = Microsimulation(
+        dataset=year_dataset([person] * 2, 2026),
+        reform={active: {"2026-01-01.2032-12-31": False}},
+    )
+    assert status not in sim.input_variables
+    Scenario(parameter_changes={active: True}).apply(sim)
+    universal_credit_july_2025_reform.apply(sim)
+    drawn = calculate(sim, status, 2026).tolist()
+    assert export(sim, 2026).benunit[status].tolist() == drawn
 
 
 def test_an_input_reaches_the_exports_of_its_own_branch_and_those_below():
@@ -317,8 +335,8 @@ def test_every_reader_of_earlier_supplied_inputs_is_known():
         "utils/pip.py",
         # A year with its own input never runs these variables' formulas.
         "variables/household/demographic/current_education.py",
-        "variables/gov/hmrc/national_insurance/class_4/"
-        "ni_class_4_losses_brought_forward.py",
+        # Class 4 losses brought forward, likewise.
+        "utils/class_4_losses.py",
         "variables/input/uc_young_adult_housing_costs_excluded.py",
         # Earlier study.
         "variables/gov/dfe/maintenance_loans/maintenance_loan_in_higher_education.py",
@@ -326,6 +344,11 @@ def test_every_reader_of_earlier_supplied_inputs_is_known():
         "variables/gov/dft/vehicle_excise_duty/car_vehicle_excise_duty.py",
         # Only for data with no years of their own.
         "utils/trading_allowance.py",
+        # Each year's own entries.
+        "utils/entered_couples.py",
+        # Who has an entry of full-time study, this year's or the latest before.
+        "variables/gov/local_authorities/council_tax_reduction/"
+        "council_tax_reduction_joint_liability_share.py",
         # A pregnancy, only for a year without an entry of its own. Adoptions and
         # foster placements of any earlier year.
         "utils/uc_work_related_requirements.py",

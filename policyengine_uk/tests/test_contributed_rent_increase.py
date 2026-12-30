@@ -228,11 +228,13 @@ def test_the_householder_receives_what_the_lodger_pays():
 
 
 def test_stamp_duty_on_a_rent():
-    # 1% above £125,000: £130,000 pays £50 and £143,000 pays £180.
-    homes = [market_renter(rent=130_000)]
+    # A one-year grant pays 1% of (rent / 1.035 - £125,000).
+    homes = [market_renter(rent=130_000, new_residential_lease_term=1)]
     duty = "sdlt_on_residential_property_rent"
-    np.testing.assert_allclose(values(simulate(homes), duty), 50)
-    np.testing.assert_allclose(values(simulate(homes, change(0.1)), duty), 180)
+    assert values(simulate(homes), duty)[0] == pytest.approx(6.04, abs=0.01)
+    assert values(simulate(homes, change(0.1)), duty)[0] == pytest.approx(
+        131.64, abs=0.01
+    )
 
 
 def shared_homes(raised, supplied_for):
@@ -578,3 +580,31 @@ def test_without_a_change_a_rent_keeps_its_precision():
     person, home = sim.populations["person"], sim.populations["household"]
     assert raised_rent(person, "rent_paid_as_lodger", str(YEAR)).dtype == np.float32
     assert raised_rent(home, "rent", str(YEAR)).dtype == np.float32
+
+
+def test_stamp_duty_without_a_grant():
+    homes = [market_renter(rent=130_000)]
+    for reform in (None, change(0.1)):
+        duty = values(simulate(homes, reform), "sdlt_on_residential_property_rent")
+        assert duty[0] == pytest.approx(0, abs=0.01)
+
+
+def test_london_lease_uses_the_raised_rent_once():
+    # £45,000 times the ten-year discount sum gives £374,247.24.
+    homes = [market_renter(region="LONDON", rent=30_000, new_residential_lease_term=10)]
+    duty = "sdlt_on_residential_property_rent"
+    assert values(simulate(homes), duty)[0] == pytest.approx(1_244.98, abs=0.01)
+    after = simulate(homes, change(0.5))
+    assert values(after, duty)[0] == pytest.approx(2_492.47, abs=0.01)
+    assert values(after, duty, YEAR + 1)[0] == pytest.approx(0, abs=0.01)
+
+
+def test_raised_rent_at_the_residential_nil_band():
+    # £86,250 x 1.5 / 1.035 = £125,000. A penny more starts the charge.
+    homes = [
+        market_renter(rent=rent, new_residential_lease_term=1)
+        for rent in (86_249.99, 86_250, 86_250.01)
+    ]
+    duty = values(simulate(homes, change(0.5)), "sdlt_on_residential_property_rent")
+    assert duty == pytest.approx([0, 0, 0.01 * 1.5 / 1.035 * 0.01], abs=0.01)
+    assert list(duty > 0) == [False, False, True]

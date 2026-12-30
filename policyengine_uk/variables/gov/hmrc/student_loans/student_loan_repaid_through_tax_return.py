@@ -1,4 +1,5 @@
 from policyengine_uk.model_api import *
+from policyengine_uk.utils.income_tax_allocation import taxable_dividends_in_pence
 from policyengine_uk.utils.pensions import trading_profits_before_losses
 from policyengine_uk.utils.single_precision import whole_pence
 from policyengine_uk.utils.student_loan_interest import (
@@ -18,10 +19,12 @@ class student_loan_repaid_through_tax_return(Variable):
         "true for anyone entered with files_tax_return, and for anyone who meets "
         "a test that HMRC publishes and the model can apply: a trade with receipts "
         "above the trading allowance, or a trading loss set against other income; "
+        "carried interest taxed as the profits of a trade, from 2026-27; "
         "rent over £2,500 after expenses or £10,000 before them, or from a lodger "
         "over the rent-a-room limit; other untaxed income, such as tips, of £2,500 "
         "or more together with any rent after expenses; interest and dividends of "
-        "£10,000 or more; job expenses over £2,500 until 2027-28; capital gains "
+        "£10,000 or more before tax, which until 2015-16 includes the tax credit "
+        "on dividends; job expenses over £2,500 until 2027-28; capital gains "
         "above the annual exempt amount; the pension annual allowance charge; work "
         "through their own company under the off-payroll working rules; the High "
         "Income Child Benefit Charge until 2023-24; total income before job "
@@ -59,6 +62,7 @@ class student_loan_repaid_through_tax_return(Variable):
             (receipts > whole_pence(hmrc.income_tax.allowances.trading_allowance))
             | (trading_profits_before_losses(person, period, hmrc) > 0)
             | (person("trade_loss_relief_against_general_income", period) > 0)
+            | (person("carried_interest_profits", period) > 0)
         )
         # The property allowance is no expense, so it doesn't come off here.
         lodger_rent = pence("taxable_rent_a_room_income")
@@ -72,9 +76,9 @@ class student_loan_repaid_through_tax_return(Variable):
             | (rent_after_expenses > whole_pence(p.rent_after_expenses))
             | (pence("property_rental_income") > whole_pence(p.rent_before_expenses))
         )
-        savings_and_dividends = pence("taxable_savings_interest_income") + pence(
-            "taxable_dividend_income"
-        )
+        savings_and_dividends = pence(
+            "taxable_savings_interest_income"
+        ) + taxable_dividends_in_pence(person, period, hmrc.income_tax)
         # Tips and other untaxed income count together with rent. Rent alone has the
         # test above, and a loss on rent takes nothing off.
         other_untaxed = max_(pence("miscellaneous_income"), 0)

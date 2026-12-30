@@ -19,14 +19,24 @@ stops:
   - best_start_expected_babies
   - best_start_foods_pregnancy_paid_weeks
   - best_start_pregnancy_weeks
+  - carer_support_payment_weeks
   - coronavirus_critical_worker_extra_income
   - esa_contrib_assessed_assessment_phase_weeks
   - esa_contrib_assessed_support_group_weeks
   - esa_contrib_assessed_weekly_pension
   - esa_contrib_assessed_work_related_group_weeks
+  - has_other_uc_shared_rate_exemption
   - housing_benefit_protected_social_rent
+  - is_before_child_benefit_terminal_date
+  - is_in_child_benefit_extension_period
   - lifetime_isa_withdrawals
   - lifetime_isa_withdrawals_towards_first_home
+  - new_non_residential_lease_rent_net_present_value_already_charged
+  - new_non_residential_lease_rent_net_present_value_reported
+  - new_non_residential_lease_term
+  - new_residential_lease_rent_net_present_value_already_charged
+  - new_residential_lease_rent_net_present_value_reported
+  - new_residential_lease_term
   - pip_dl_communicating_verbally
   - pip_dl_dressing_and_undressing
   - pip_dl_engaging_with_people
@@ -40,26 +50,35 @@ stops:
   - pip_m_moving_around
   - pip_m_planning_and_following_journeys
   - smi_esa_assessment_phase
+  - student_grant_counted_for_benefits
+  - student_loan_counted_for_benefits
   - support_for_mortgage_interest_insurance_payments
   - support_for_mortgage_interest_months_on_benefit
+  - had_targeted_childcare_place
+  - targeted_childcare_first_term
   - tax_free_childcare_on_adoption_leave
   - tax_free_childcare_on_carers_leave
   - tax_free_childcare_on_qualifying_leave
   - tax_free_childcare_on_shared_parental_leave
   - tax_free_childcare_qualifying_temporary_absence
   - tax_free_childcare_self_employment_start_up_period
+  - travel_grant_eligible_expenses
   - uc_is_adopter_in_first_year
+  - uc_student_income_assessment_periods
   - uc_is_in_pregnancy_or_post_confinement_period
   - uc_is_in_startup_period
   - uc_is_responsible_foster_parent_of_child_under_one
   - young_carer_grant_care_weeks
   - young_carer_grant_carer_benefit_bar
+  - young_carer_grant_last_application
 
 carries:
   # A state, choice, right or stock that lasts until something changes it.
   lasting:
     - aa_category
     - accommodation_type
+    - additional_home_country
+    - additional_home_value
     - adopter_is_foster_parent_or_close_relative
     - adp_daily_living_category
     - adp_mobility_category
@@ -125,6 +144,7 @@ carries:
     - council_tax_liability_disregard_category
     - council_tax_reduction_claim_before_april_2017
     - council_tax_reduction_family_premium_protected
+    - council_tax_liable_only_as_spouse
     - council_tax_reduction_working_age_uc_has_lcw_element
     - council_tax_resident_interest
     - defined_benefit_pension_share
@@ -192,6 +212,7 @@ carries:
     - in_FE
     - in_HE
     - in_rural_fuel_duty_relief_area
+    - in_specified_accommodation
     - in_specified_or_temporary_accommodation
     - incapacity_benefit_long_term
     - is_apprentice
@@ -204,6 +225,8 @@ carries:
     - is_excluded_from_benefits_under_leaving_care_act
     - is_foster_parent
     - is_full_year_category_a_director
+    - is_hospital_patient_for_over_52_weeks
+    - is_housing_benefit_claimant
     - is_in_approved_training
     - is_in_contracted_out_pension_scheme
     - is_in_full_time_education
@@ -440,6 +463,9 @@ carries:
     - married_couples_allowance
     - miscellaneous_consumption
     - miscellaneous_income
+    - miscellaneous_income_from_overseas_pensions
+    - miscellaneous_income_from_royalties
+    - miscellaneous_income_from_trusts
     - mortgage_capital_repayment
     - mortgage_interest_repayment
     - national_lottery_ticket_spending
@@ -495,6 +521,7 @@ carries:
     - sparkling_cider_litres
     - spirits_litres
     - spousal_maintenance_income
+    - state_pension_increase_in_payment
     - stocks_and_shares_isa_subscriptions
     - structural_insurance_payments
     - student_loans
@@ -564,7 +591,7 @@ carries:
     - tax_credit_covid_support_payment_extension_eligible
     - tax_credit_covid_support_payment_initial_eligible
     - tax_credit_covid_support_payment_year
-  # Describes a purchase, withdrawal or birth, and does nothing in a year without one.
+  # Describes a purchase, withdrawal, birth or cost, and does nothing in a year without one.
   # Enter it again with a new event.
   needs_its_event:
     - esa_contrib_assessed_conditions_met
@@ -578,6 +605,8 @@ carries:
     - statutory_maternity_pay_continuous_employment
     - statutory_paternity_pay_average_weekly_earnings
     - statutory_paternity_pay_continuous_employment
+    - travel_grant_abroad_placement
+    - travel_grant_clinical_placement
 
 # Wrong in later years, and not yet stopped, by the issue that covers it.
 known_faults:
@@ -598,8 +627,6 @@ known_faults:
     - is_about_to_start_paid_work
     - is_approved_foster_parent_without_placement
     - is_away_on_armed_forces_operations
-    - is_before_child_benefit_terminal_date
-    - is_in_child_benefit_extension_period
     - is_in_child_tax_credit_extension_period
     - is_in_first_year_of_apprenticeship
     - is_newly_self_employed
@@ -616,9 +643,6 @@ known_faults:
     - statutory_paternity_pay
     - statutory_paternity_pay_weeks
     - statutory_sick_pay
-    - travel_grant_abroad_placement
-    - travel_grant_clinical_placement
-    - travel_grant_eligible_expenses
     - uc_has_offer_of_paid_work_starting_by_end_of_next_assessment_period
     - uc_is_foster_parent_or_new_friend_or_family_carer
     - uc_is_temporarily_absent_from_claimant_household
@@ -636,8 +660,6 @@ known_faults:
     - loss_relief
     - trading_loss
   2332:
-    - cumulative_non_residential_rent
-    - cumulative_residential_rent
     - non_residential_rent
   3235:
     - minimum_income_standard_research_case
