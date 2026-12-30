@@ -246,9 +246,9 @@ def test_the_weeks_are_paid_once():
     assert paid == near([2_700 + 1_871.80, 23 * 194.32, 0])
 
 
-def test_an_earlier_years_amount_gives_way_to_this_years_facts():
+def test_earlier_pay_expires_and_only_current_facts_pay():
     """£5,000 entered for 2025-26 only, and the facts for 2026-27. Without
-    facts, the entered amount still carries, as it did."""
+    facts or a current amount the second person receives nothing."""
     person = mother(500, statutory_maternity_pay_qualifying_year={2026: 2026})
     for weeks in ("earnings_related_weeks", "later_weeks"):
         person[f"{SMP}_{weeks}"] = {2026: person[f"{SMP}_{weeks}"]}
@@ -258,7 +258,7 @@ def test_an_earlier_years_amount_gives_way_to_this_years_facts():
     assert values(simulation, f"{SMP}_received", 2025) == near([5_000, 5_000])
     first, second = values(simulation, f"{SMP}_received", 2026)
     assert first == near(9_112.56)
-    assert second == values(simulation, SMP, 2026)[1] > 5_000
+    assert second == values(simulation, SMP, 2026)[1] == 0
     # £100 a week is under the lower earnings limit, so this year's weeks pay nil.
     person[f"{SMP}_average_weekly_earnings"] = 100
     simulation = simulate(2025, alone([{**person, SMP: 5_000}]))

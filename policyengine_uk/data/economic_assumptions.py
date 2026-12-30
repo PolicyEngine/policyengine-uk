@@ -297,6 +297,7 @@ ONE_YEAR_FACTS = frozenset(
         "housing_benefit_protected_social_rent",
         "is_before_child_benefit_terminal_date",
         "is_in_child_benefit_extension_period",
+        "jsa_contrib_assessed_payable_weeks",
         "lifetime_isa_withdrawals",
         "lifetime_isa_withdrawals_towards_first_home",
         "new_non_residential_lease_rent_net_present_value_already_charged",
@@ -383,6 +384,22 @@ YEAR_SPECIFIC_INPUTS = ONE_YEAR_FACTS | frozenset(
         "uc_young_adult_housing_costs_excluded",
         "unused_pension_annual_allowance",
         "war_widows_pension_weeks",
+    }
+)
+
+# Amounts paid once for each birth, which survey data report, and the weeks of
+# the pay. In a simulation of a household situation they apply only to the year
+# they are entered for. In a dataset this year's recipients stand for each later
+# year's, so there they are projected like other income (#3286).
+HOUSEHOLD_YEAR_SPECIFIC_INPUTS = frozenset(
+    {
+        "maternity_allowance_reported",
+        "maternity_allowance_weeks",
+        "ssmg_reported",
+        "statutory_maternity_pay",
+        "statutory_maternity_pay_weeks",
+        "statutory_paternity_pay",
+        "statutory_paternity_pay_weeks",
     }
 )
 

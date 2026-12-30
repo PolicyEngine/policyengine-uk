@@ -437,11 +437,10 @@
     # Sch 3 para 13(9): no ordinary premium for this claimant.
     housing_benefit_applicable_amount: 144.65 * 52 + (48.50 + 30.25) * 39
 
-- name: A couple that names no claimant gets one claim, not the best of both
-  # Personal allowance 144.65. The one on support: 48.50 + 30.25, and £20 off the
-  # worker's pay. The worker: the premium of 61.65, and £20 + £17.10 off it.
-  # Income of 16,668.60 over 11,616.80, or 15,779.40 over 10,727.60: 5,051.80.
-  # 3,500 - 65% x 5,051.80 = 216.33.
+- name: An unnamed couple can claim through support with the worker's own disregard
+  # Sch 4 para 17(2)(b)(v) gives the worker £17.10 beside £20 in either claim.
+  # Sch 3 paras 15 and 26 give (144.65 + 48.50 + 30.25) x 52 = 11,616.80.
+  # 3,500 - 65% x (15,779.40 - 11,616.80) = 794.31.
   period: 2025
   absolute_error_margin: 0.01
   input:
@@ -469,7 +468,7 @@
         num_bedrooms: 1
         rent: 3_500
   output:
-    housing_benefit: 216.33
+    housing_benefit: 794.31
 
 - name: The same couple with the partner on support as the claimant
   # As above.
@@ -501,10 +500,10 @@
         num_bedrooms: 1
         rent: 3_500
   output:
-    housing_benefit: 216.33
+    housing_benefit: 794.31
 
 - name: The same couple with the working partner as the claimant
-  # As above.
+  # Sch 3 para 22: 3,500 - 65% x (15,779.40 - (144.65 + 61.65) x 52).
   period: 2025
   absolute_error_margin: 0.01
   input:
@@ -535,8 +534,8 @@
   output:
     housing_benefit: 216.33
 
-- name: A lower rent leaves the couple nothing
-  # 65% of 5,051.80 is 3,283.67, over the rent.
+- name: A lower rent leaves the couple a partial award
+  # Sch 4 para 17(2)(b)(v): 3,200 - 65% x (15,779.40 - 11,616.80).
   period: 2025
   absolute_error_margin: 0.01
   input:
@@ -564,7 +563,7 @@
         num_bedrooms: 1
         rent: 3_200
   output:
-    housing_benefit: 0
+    housing_benefit: 494.31
 
 - name: A disabled worker of 16 hours before 2015 meets the work condition
   # The model has no rates of the disability awards before 2015.
