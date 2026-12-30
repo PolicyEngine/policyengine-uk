@@ -6,10 +6,13 @@ from policyengine_uk.utils.state_pension import split_amount_rows
 from policyengine_uk.utils.supplied_inputs import is_supplied_input
 
 
-def child_rate_weeks(person, period):
+def child_rate_weeks(person, period, age, partner_of_named_claimant):
     """Weeks still at the child rate for members aged at least 16 in October."""
     date = person("date_of_birth", period)
     dated = (date > 0) & is_supplied_input(person, "date_of_birth", period, date)
+    # A fractional age places the birthday exactly. For the partner of a
+    # named claimant, birth_day uses the usual mid-year estimate if undated.
+    dated |= (age != np.floor(age)) | partner_of_named_claimant
     name = "months_since_last_birthday"
     months = person(name, period)
     if is_supplied_input(person, name, period, months):
@@ -50,7 +53,9 @@ class housing_benefit_meals_deduction(Variable):
         "The amount of the rent that is ineligible for Housing Benefit "
         "because it pays for meals. A fixed weekly amount applies to each "
         "person covered by the charge, by the meals provided and whether the "
-        "person is 16 or over. Where a birthday is known, "
+        "person is 16 or over. The named claimant pays the adult rate. "
+        "For their partner, use the usual age estimate if undated. "
+        "Where a birthday is known or estimated, "
         "the family member's rate changes on the first Monday in September "
         "after turning 16. Only meals included in eligible rent for "
         "that person count (housing_benefit_meals_in_eligible_rent)."
@@ -91,13 +96,17 @@ class housing_benefit_meals_deduction(Variable):
         candidate = adult & (age < 18) & (three | fewer)
         if not candidate.any():
             return annual
-        # Of a couple, the head claims. Without an entered head the elder does.
+        # Equal flags leave the existing head, then age, ordering intact.
+        couple = np.asarray(person("is_claimant_or_partner", period), dtype=bool)
+        named = np.asarray(person("is_housing_benefit_claimant", period), dtype=bool)
+        unique = benunit.project(benunit.sum(named) == 1)
         claimant = (
             rank_members(
                 person,
                 period,
                 np.ones(person.count, dtype=bool),
-                ~np.asarray(person("is_claimant_or_partner", period), dtype=bool),
+                ~(unique & named),
+                ~couple,
                 ~np.asarray(person("is_benunit_head", period), dtype=bool),
                 -age,
             )
@@ -106,7 +115,8 @@ class housing_benefit_meals_deduction(Variable):
         eligible = candidate & ~claimant
         if not eligible.any():
             return annual
-        weeks = child_rate_weeks(person, period)
+        partner = couple & ~named & unique
+        weeks = child_rate_weeks(person, period, age, partner)
         difference = where(
             three,
             full.aged_16_or_over - full.under_16,
