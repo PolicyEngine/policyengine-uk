@@ -1207,7 +1207,9 @@ class Simulation(CoreSimulation):
                 else nullcontext(stored)
             )
             # _record_input marks each slot this stores.
-            self._entry_lost_fractions = lost_fractions(value)
+            self._entry_lost_fractions = lost_fractions(
+                value, signed=not built_from_data(self)
+            )
             with recording as stored:
                 super().set_input(variable_name, period, value)
         finally:

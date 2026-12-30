@@ -4,7 +4,9 @@ The model holds amounts in float32. Pay entered as £40,200.001 is held as
 £40,200, so nothing in the stored amount shows that it was entered a tenth of
 a penny over a limit of £40,200. Each mark holds the signed difference
 between the entry and the stored amount, and the Marriage Allowance rate test
-(``policyengine_uk.utils.income_tax_allocation``) reads it.
+(``policyengine_uk.utils.income_tax_allocation``) reads it. In a simulation
+built from a dataset a mark only says that a fraction was lost: nearly every
+projected amount loses one, and holding each difference takes gigabytes.
 
 ``Simulation._entered_fractions`` holds the marks, one array for each variable,
 branch and period, and only where someone has one. A later input for the same
@@ -21,8 +23,11 @@ from policyengine_uk.utils.supplied_inputs import _visible_branch_names
 WHOLE = 1e-6
 
 
-def lost_fractions(value):
-    """Entry less float32 for sub-penny inputs, or None if none lost precision."""
+def lost_fractions(value, signed=True):
+    """Entry less float32 for sub-penny inputs, or None if none lost precision.
+
+    Without ``signed``, only whether each entry lost a fraction.
+    """
     try:
         value = np.asarray(value)
         if value.dtype.kind != "f" or value.dtype.itemsize <= 4:
@@ -33,7 +38,9 @@ def lost_fractions(value):
             lost = (np.abs(value - np.round(value, 2)) > WHOLE) & (held != value)
     except (TypeError, ValueError):
         return None
-    return np.where(lost, value - held, 0.0) if lost.any() else None
+    if not lost.any():
+        return None
+    return np.where(lost, value - held, 0.0) if signed else lost
 
 
 def mark_entry(simulation, variable, branch, period, lost):
@@ -102,7 +109,10 @@ def record_entered_fractions(simulation, situation, builder):
 
 
 def entry_correction(person, variable, period):
-    """Signed amounts lost by the visible input, or None for an unmarked slot."""
+    """Signed amounts lost by the visible input, or None for an unmarked slot.
+
+    In a simulation built from a dataset, whether each entry lost one.
+    """
     simulation = person.simulation
     marks = simulation.__dict__.get("_entered_fractions")
     if marks:
