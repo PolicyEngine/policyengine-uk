@@ -40,13 +40,18 @@ def thresholds_in_the_prices_of(period, thresholds, household, value_name, above
     )
     variable = simulation.tax_benefit_system.get_variable(value_name)
     calculated = variable.get_formula(period) or variable.adds or variable.subtracts
+    formula_level = None
     if latest and latest.start < period.start and calculated:
-        # A reform that works out the value comes before an older entry.
+        # Use the reform's valuation, retaining the entry basis for rounding
+        # an inclusive band edge grown by the same index as the home.
+        if not above:
+            formula_level = level(latest.start)
         latest = None
     values = None
     given = level(latest.start) if latest else None
     grown = 1
     root_level = None
+    projected = None
     if latest:
         values = holder.get_array(latest, simulation.branch_name)
         years = getattr(simulation.dataset, "datasets", {})
@@ -57,7 +62,10 @@ def thresholds_in_the_prices_of(period, thresholds, household, value_name, above
             # A later set_input can replace even a projected year. Compare in
             # the same household order as the simulation's dataset loader.
             order = np.argsort(table["household_id"].to_numpy())
-            if np.array_equal(values, table[value_name].to_numpy()[order]):
+            stored_values = table[value_name].to_numpy()[order]
+            if values.shape == stored_values.shape and (
+                not above or np.array_equal(values, stored_values)
+            ):
                 source = table.attrs.get(SOURCE_YEAR)
         source_level = level(f"{source}-01-01") if source is not None else None
         if source_level and given is not None:
@@ -67,17 +75,26 @@ def thresholds_in_the_prices_of(period, thresholds, household, value_name, above
             # stands for itself, and the limits grow in the same step.
             step = given / source_level
             original = years[source].household if source in years else {}
-            matches = False
+            matches = np.zeros(values.shape, dtype=bool)
             if value_name in original:
                 order = np.argsort(original["household_id"].to_numpy())
                 entered = original[value_name].to_numpy(dtype=values.dtype)[order]
-                matches = np.array_equal(values, entered * step)
-            if matches:
-                values, given = entered, source_level
+                if entered.shape == values.shape:
+                    matches = (values == stored_values) & (values == entered * step)
+            if matches.any() and (not above or matches.all()):
+                if matches.all():
+                    values = entered
+                else:
+                    # A zero projection loses the original band. Keep each
+                    # untouched entry and compare edits in their own prices.
+                    projected = matches
+                    edit_level = given or valuation
+                    values = np.where(matches, entered, values)
+                given = source_level
                 # A year cut out of a projection was itself grown before.
                 root = original.attrs.get(SOURCE_YEAR)
                 root_level = level(f"{root}-01-01") if root is not None else None
-            elif step:
+            elif step and np.array_equal(values, stored_values):
                 given, grown = source_level, step
 
     # Core carries a value forward unchanged from a zero index. Compare
@@ -86,7 +103,7 @@ def thresholds_in_the_prices_of(period, thresholds, household, value_name, above
         values = household(value_name, period)
         given = level(period.start)
         grown = 1
-        root_level = None
+        root_level = formula_level if given and given > 0 else None
 
     def limit(threshold, given, grown):
         """The threshold in the prices of ``given``, times ``grown``."""
@@ -121,6 +138,8 @@ def thresholds_in_the_prices_of(period, thresholds, household, value_name, above
             # year's limit in the same step rounds it as it rounded the home.
             closest = max if above else min
             moved = closest(moved, limit(threshold, root_level, given / root_level))
+        if projected is not None:
+            return np.where(projected, moved, limit(threshold, edit_level, 1))
         return moved
 
     return values, [move(threshold) for threshold in thresholds]
@@ -141,6 +160,11 @@ def surcharge_on_home(household, value_name, country_name, period, parameters):
     )
     country = household(country_name, period)
     in_england = country == country.possible_values.ENGLAND
+    # SingleAmountTaxScale.calc needs one set of scalar thresholds. For
+    # mixed entry years select the highest band reached by each household.
+    if any(np.ndim(edge) for edge in charge_scale.thresholds):
+        reached = [values >= edge for edge in reversed(charge_scale.thresholds)]
+        return where(in_england, np.select(reached, charge_scale.amounts[::-1]), 0)
     return where(in_england, charge_scale.calc(values), 0)
 
 

@@ -217,3 +217,65 @@ def test_a_reform_can_remove_the_highest_limit():
     top = "gov.hmrc.council_tax.high_value_surcharge.amount[4].threshold"
     reform = {top: {"2028-01-01.2100-12-31": math.inf}}
     assert charge(projected(6_000_000), 2028, reform) == [5_000]
+
+
+def test_one_edit_does_not_erase_other_homes_at_zero_index():
+    home = {
+        "region": ["LONDON"] * 3,
+        "tenure_type": ["OWNED_OUTRIGHT"] * 3,
+        "main_residence_value": [900_000.0, 5_000_000.0, 3_500_000.0],
+        "additional_home_value": [0.0] * 3,
+    }
+    sim = from_dataset(home, house_price_reform({2028: 0}))
+    sim.set_input("main_residence_value", 2028, np.array([3_000_000.0, 0, 0]))
+    actual = sim.calculate("high_value_council_tax_surcharge", 2028)
+    assert actual.tolist() == pytest.approx([3_500, 7_500, 5_000], abs=0.01)
+
+
+@pytest.mark.parametrize("members", [["a", "b"], ["b", "a"]])
+def test_formula_index_growth_keeps_the_entry_band(members):
+    from policyengine_uk import Simulation
+
+    class main_residence_value(Variable):
+        value_type = float
+        entity = Household
+        definition_period = YEAR
+
+        def __init__(self, baseline_variable=None):
+            super().__init__(baseline_variable=baseline_variable)
+            self.dtype = np.float64  # Preserve pence as on the original input.
+
+        def formula_2030(household, period, parameters):
+            start = parameters("2026-01-01").gov.economic_assumptions.indices.obr
+            end = parameters(period).gov.economic_assumptions.indices.obr
+            return household("main_residence_value", "2026") * (
+                end.house_prices / start.house_prices
+            )
+
+    class growth(Reform):
+        def apply(self):
+            self.update_variable(main_residence_value)
+
+    limits = [2_000_000, 2_500_000, 3_500_000, 5_000_000]
+    values = [limit + delta for limit in limits for delta in (-0.01, 0, 0.01)]
+    people = {}
+    homes = {}
+    for i, value in enumerate(values):
+        adults = [f"{person}{i}" for person in members]
+        for adult in adults:
+            people[adult] = {"age": {2026: 40 if adult.startswith("a") else 50}}
+        homes[f"home{i}"] = {
+            "members": adults,
+            "region": {2026: "SOUTH_EAST"},
+            "tenure_type": {2026: "OWNED_OUTRIGHT"},
+            "main_residence_value": {2026: value},
+        }
+    sim = Simulation(situation={"people": people, "households": homes}, reform=growth)
+    bands = [0, 2_500, 3_500, 5_000, 7_500]
+    expected = [
+        charge * 1.021**2
+        for low, high in zip(bands, bands[1:])
+        for charge in (low, high, high)
+    ]
+    actual = sim.calculate("high_value_council_tax_surcharge", 2030)
+    assert actual == pytest.approx(expected, abs=0.01)
