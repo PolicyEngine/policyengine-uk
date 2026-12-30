@@ -146,15 +146,22 @@ reported value there is no charge.
 
 ### Which bands apply
 
-As for purchases, annual calculations use 30 April from 2015 onwards and
-1 January for earlier years. There is no grant date input. The £175,000
+For SDLT on rent from 2015–16, enter the effective date of the original
+grant in `sdlt_lease_grant_date` as an eight-digit number. For example, use
+`20211101` in 2021 for a grant on 1 November 2021. The date must fall in
+the selected tax year (6 April to 5 April). It selects the bands for both
+residential and business rent, including the value already charged on a
+continuation. Calculate grants on different dates separately.
+
+With zero or no date, annual calculations use 30 April from 2015 onwards.
+Purchases, LBTT and LTT still use annual bands. Before 2015 the date input
+has no effect and annual calculations use 1 January. The £175,000
 residential rent threshold from 3 September 2008 through 31 December 2009
 therefore applies to annual 2009 only. By statute it starts on 22 April 2009
 ([Finance Act 2009 section 10](https://www.legislation.gov.uk/ukpga/2009/10/section/10/enacted)).
 Before, SI 2008/2339 exempted most home leases up to that value, but not those
-under 21 years. Changes within a year can matter. If the bands changed between the
-day the model reads and the grant, use a year of the same tax whose reading day
-has the bands of the grant.
+under 21 years. The table compares annual bands with the bands at grant.
+The date input covers the London cases from 2020 onwards in this table.
 
 | Grant | Rent value | Annual model | At grant |
 |---|---:|---:|---:|
