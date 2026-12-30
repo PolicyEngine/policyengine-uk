@@ -536,10 +536,10 @@ REVIEWED_READERS = {
         "married_couples_allowance_from_claim.py": 1,
     },
     "allowances": {
-        # Route the raw aggregate, check its provenance for comparisons,
+        # Route the raw aggregate, check its provenance and household,
         # and read it through the effective or pooled allowance amount. The
         # starting rate limit for savings reads it through income_tax_base.
-        "income_tax.py": 5,
+        "income_tax.py": 6,
         # Four routed reads, three uses of the resulting allocation column, one
         # rounding check of the raw aggregate and its components, and two for the
         # 2015-16 limits: they work the raw aggregate from the amounts entered,
@@ -554,6 +554,9 @@ REVIEWED_READERS = {
         # name the variable among those the expanded reform replaces only in
         # its own years.
         "marriage_tax_reforms.py": 3,
+        # Looks only for a supplied total, which replaces the raised allowance of
+        # pensioners. A CPS transfer is no supplied total.
+        "pension_tax_allowance.py": 1,
         # Both calculations read the aggregate through income_tax_base.
         "savings_allowance.py": 1,
         "tax_band.py": 3,
