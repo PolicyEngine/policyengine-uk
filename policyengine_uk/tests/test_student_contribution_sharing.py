@@ -231,8 +231,32 @@ def test_the_partners_share_comes_off_as_it_was_added():
             },
             6_529,
         ),
+        # The same with parents who have no income.
+        (
+            {
+                "maintenance_loan_living_arrangement": "AWAY_IN_LONDON",
+                "maintenance_loan_sponsor_income": 0,
+            },
+            6_529,
+        ),
         # Their own child: paragraph 3(4) leaves the spouse's income out.
         ({"maintenance_loan_living_arrangement": "LIVING_WITH_PARENTS"}, 7_697),
+        # Their own child, with the couple's £51,130 - £1,130 entered.
+        (
+            {
+                "maintenance_loan_living_arrangement": "LIVING_WITH_PARENTS",
+                "maintenance_loan_sponsor_income": 50_000,
+            },
+            7_697,
+        ),
+        # A form's defaults: no parents' income, away outside London.
+        (
+            {
+                "maintenance_loan_living_arrangement": "AWAY_OUTSIDE_LONDON",
+                "maintenance_loan_sponsor_income": 0,
+            },
+            7_697,
+        ),
         # A form sends nothing as zero.
         (
             {
@@ -256,6 +280,27 @@ def test_a_student_lodger_is_not_the_couples_child(lodger, award):
     other = dict(age=20, maintenance_loan_eligible=True, **lodger)
     sim = students(2024, first, second, other, married=True)
     assert sim.calculate("travel_grant", 2024)[0] == award
+
+
+@pytest.mark.parametrize("own_family", [False, True])
+def test_parents_of_a_child_whose_income_is_entered_are_assessed_alone(own_family):
+    # £50,000 - £39,796 holds 1,168 steps of £8.73, or 1,039 with £1,130 off
+    # for the child in the family. The spouse's £1,130 holds none. The entry is
+    # £50,000 + £1,130 less £1,130 for each student parent.
+    first = dict(TRAVEL, age=50, is_parent=own_family, dividend_income=50_000)
+    second = dict(TRAVEL, age=49, is_parent=own_family, dividend_income=1_130)
+    child = {
+        "age": 20,
+        "maintenance_loan_in_higher_education": True,
+        "maintenance_loan_living_arrangement": "LIVING_WITH_PARENTS",
+        "maintenance_loan_sponsor_income": 48_870,
+    }
+    for person in (first, second, child):
+        person["maintenance_loan_eligible"] = True
+    place = {"child": child} if own_family else {"other": child}
+    sim = students(2024, first, second, married=True, **place)
+    due = 6_658 if own_family else 6_529
+    assert sim.calculate("travel_grant", 2024)[:2].tolist() == [due, 7_697]
 
 
 def test_an_entered_household_income_stays_as_it_is():
