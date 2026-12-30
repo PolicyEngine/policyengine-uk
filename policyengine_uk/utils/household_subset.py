@@ -216,12 +216,13 @@ _OF_EVERY_HOLDER = frozenset(
 )
 
 
-def _is_empty(holder) -> bool:
-    """Whether a holder has no value and no record about its inputs.
+def _has_record(holder) -> bool:
+    """Whether a holder has a record about its inputs, such as whom they left
+    out.
 
-    Anything else set on it counts as a record, so that a kind added later is
-    kept and not lost."""
-    return not holder._memory_storage._arrays and all(
+    Anything set on it that core doesn't give every holder counts as one, so
+    that a kind added later is kept and not lost."""
+    return not all(
         value is None or value is False or (isinstance(value, dict) and not value)
         for name, value in vars(holder).items()
         if name not in _OF_EVERY_HOLDER
@@ -240,14 +241,15 @@ def _restrict(branch, positions) -> bool:
         # each election and Gift Aid branch need not clone them all again.
         holders = population._holders
         for name, holder in list(holders.items()):
-            if _is_empty(holder):
+            storage = holder._memory_storage
+            arrays = storage._arrays
+            if not arrays and not _has_record(holder):
                 del holders[name]
                 continue
-            storage = holder._memory_storage
-            for storage_key, values in list(storage._arrays.items()):
+            for storage_key, values in list(arrays.items()):
                 if np.ndim(values) != 1 or len(values) != population.count:
                     return False
-                storage._arrays[storage_key] = values[kept]
+                arrays[storage_key] = values[kept]
             omissions = getattr(holder, "_split_omissions", None)
             if omissions:
                 holder._split_omissions = {
