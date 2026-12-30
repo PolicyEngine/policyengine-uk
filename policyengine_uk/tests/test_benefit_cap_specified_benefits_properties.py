@@ -1145,3 +1145,53 @@ def test_internal_lcwra_wrapper_preserves_real_external_formula_origin(
         model_lcwra_element,
     )
     assert bool(sim.calculate(UC_SPECIFIED, year)[0]) == (amount > 0)
+
+
+@pytest.mark.parametrize("reverse", [False, True])
+def test_child_benefit_election_counts_once_for_each_cap(reverse):
+    units, payments, totals, awards = [], [], [], []
+    # Child Benefit Rates reg 2. UC reg 80A sets the family cap outside
+    # London at £22,020. Reg 82 exempts earnings of £881 a month.
+    for children, entitlement in [(0, 0), (1, 1406.60), (3, 3268.20)]:
+        for income in (59999.99, 60000, 60000.01, 70000, 79999.99, 80000, 80000.01):
+            for election in (False, True):
+                for earnings in (10571.99, 10572, 10572.01):
+                    parents = [
+                        dict(
+                            _role="claimant",
+                            age=35,
+                            adjusted_net_income=income,
+                            uc_individual_earned_income_before_mif=earnings,
+                        ),
+                        dict(
+                            _role="claimant",
+                            age=36,
+                            adjusted_net_income=0,
+                            uc_individual_earned_income_before_mif=0,
+                        ),
+                    ]
+                    if reverse:
+                        parents.reverse()
+                    members = parents + [
+                        dict(_role="child", age=2 + i) for i in range(children)
+                    ]
+                    inputs = {
+                        "child_benefit_opts_out": election,
+                        "would_claim_child_benefit": True,
+                        "universal_credit_pre_benefit_cap": 30000,
+                        "housing_benefit_pre_benefit_cap": 0,
+                    }
+                    units.append((members, inputs))
+                    payments.append(0 if election and income >= 80000 else entitlement)
+                    totals.append(30000 + entitlement)
+                    awards.append(30000 if earnings >= 10572 else 22020 - entitlement)
+    sim = Simulation(situation=situation(units, year=2026))
+    for name, expected in [
+        ("child_benefit", payments),
+        ("uc_benefit_cap_welfare_benefits", totals),
+        ("benefit_cap_welfare_benefits", totals),
+        ("universal_credit", awards),
+    ]:
+        np.testing.assert_allclose(
+            sim.calculate(name, 2026), expected, atol=0.01, rtol=0
+        )
