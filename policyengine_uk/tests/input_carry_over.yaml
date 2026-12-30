@@ -84,6 +84,7 @@ carries:
     - benunit_reported_capital
     - best_start_foods_estimated_delivery_date
     - best_start_foods_no_public_funds_eligible
+    - best_start_responsible_for_looked_after_child
     - bsp_add_calculated_award
     - bsp_initial_payment_rate
     - bsp_initial_payment_year

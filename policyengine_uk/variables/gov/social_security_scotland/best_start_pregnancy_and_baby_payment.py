@@ -37,7 +37,8 @@ class best_start_pregnancy_and_baby_payment(Variable):
         birth = birth_instant(person, period)
         year_start = grid_month(year, 4)
         year_end = grid_month(year + 1, 4)
-        in_year = (birth >= year_start) & (birth < year_end)
+        responsible = person("best_start_responsible_for_child", period)
+        in_year = responsible & (birth >= year_start) & (birth < year_end)
         any_birth_this_year = benunit.any(in_year)
         # Schedule 2 paragraph 2(1)(a): the last day to apply is six months after
         # the birth. Paragraph 1(b): not if a maternity grant was paid.
@@ -62,7 +63,8 @@ class best_start_pregnancy_and_baby_payment(Variable):
         )
         older_child_cutoff = assessment_date - p.older_child_age_limit * MONTHS_IN_YEAR
         other_children = (
-            ~person("is_claimant_or_partner", period)
+            responsible
+            & ~person("is_claimant_or_partner", period)
             & (birth > older_child_cutoff)
             & (birth < assessment_date)
             & ~born_this_year
