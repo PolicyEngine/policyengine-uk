@@ -1,4 +1,7 @@
 from policyengine_uk.model_api import *
+from policyengine_uk.variables.gov.dwp.universal_credit.legacy_benefits_closed import (
+    claimant_or_partner_reports,
+)
 
 
 class is_CTC_eligible(Variable):
@@ -9,7 +12,9 @@ class is_CTC_eligible(Variable):
     reference = "Tax Credits Act 2002 s. 8"
 
     def formula(benunit, period, parameters):
-        reported = add(benunit, period, ["child_tax_credit_reported"]) > 0
+        reported = claimant_or_partner_reports(
+            benunit, period, "child_tax_credit_reported"
+        )
         new_claim = benunit("can_claim_tax_credits_before_uc", period) & benunit(
             "would_claim_CTC", period
         )

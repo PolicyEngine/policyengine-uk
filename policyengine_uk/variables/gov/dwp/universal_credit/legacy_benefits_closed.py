@@ -1,6 +1,15 @@
 from policyengine_uk.model_api import *
 
 
+def claimant_or_partner_reports(benunit, period, variable):
+    """Evidence of a single or joint claim (Tax Credits Act 2002 s. 3)."""
+    person = benunit.members
+    # A correction for one person cannot cancel the other's positive report.
+    return benunit.any(
+        person("is_claimant_or_partner", period) & (person(variable, period) > 0)
+    )
+
+
 def moves_working_age_awards(reports, pension_age_route, mixed_age_couple):
     """Whether closing a working-age legacy award moves its owners.
 
