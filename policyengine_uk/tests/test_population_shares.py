@@ -434,8 +434,11 @@ def test_weighted_carbon_tax_honours_adopted_neutralised_footprint():
     assert calculate(donor, "carbon_consumption") == pytest.approx([0])
     sim = population_simulation([FOOD_INVESTOR], reform=FOOD_TAX_REFORM)
     sim.build_from_populations(donor.populations)
-    assert calculate(sim, "carbon_consumption") == pytest.approx([0])
-    assert calculate(sim, "carbon_tax") == pytest.approx([0])
+    # Only the donor neutralises the footprint. The recipient calculates
+    # 4,000 × 1,000 / 1,000,000 tonnes and 4 × 5 × £100 × 0.1 tax.
+    assert calculate(sim, "carbon_consumption") == pytest.approx([4.0000], abs=1e-12)
+    assert calculate(sim, "carbon_tax") == pytest.approx([200.0000], abs=1e-12)
+    assert calculate(donor, "carbon_consumption") == pytest.approx([0])
 
 
 def supply_during_spending(sim, variable, values):

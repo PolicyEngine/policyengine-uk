@@ -1001,7 +1001,8 @@ def copy_other_populations(simulation, populations):
     array before then changes what the copy reads. Populations no simulation
     has taken yet (from ``instantiate_entities``) are installed as they
     are."""
-    person_key = simulation.tax_benefit_system.person_entity.key
+    system = simulation.tax_benefit_system
+    person_key = system.person_entity.key
     copy_all = _made_elsewhere(simulation, populations[person_key].simulation)
     copied = {
         key
@@ -1025,13 +1026,25 @@ def copy_other_populations(simulation, populations):
         result[key] = populations[key].clone(
             simulation, result[person_key], share_arrays=True
         )
+    # Core clones keep the donor's entities. Lookups through the population
+    # (including projectors) must see the recipient's reform instead.
+    for entity in (system.person_entity, *system.group_entities):
+        if entity.key in copied:
+            result[entity.key].entity = entity
     adopted = []
     for (key, name), record in records.items():
         population = result[key]
         holder = population._holders[name]
+        # A donor-only variable or a change of entity or storage period
+        # cannot bring its stored values or input records into this system.
+        variable = system.variables.get(name)
+        if variable is None or not holder.fits_definition(variable):
+            del population._holders[name]
+            continue
         if key not in copied:
             holder = holder.clone(population, share_arrays=True)
             population._holders[name] = holder
+        holder.variable = variable
         holder.simulation = simulation
         adopted.append((holder, *record))
     return result, adopted
