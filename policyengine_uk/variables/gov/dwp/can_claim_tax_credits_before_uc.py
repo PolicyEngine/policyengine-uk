@@ -2,6 +2,17 @@ from policyengine_uk.model_api import *
 from policyengine_uk.utils.data_source import built_from_data
 
 
+def new_working_age_claim_before_uc(benunit, period):
+    """SR 2017/190 art 24 links new HB and IS claims to the same rollout."""
+    if built_from_data(benunit.simulation) or not 2015 <= period.start.year <= 2017:
+        return benunit.filled_array(False)
+    return (
+        benunit("can_claim_tax_credits_before_uc", period)
+        & ~benunit("is_universal_credit_in_operation", period)
+        & ~benunit("meets_pension_credit_age_conditions", period)
+    )
+
+
 class can_claim_tax_credits_before_uc(Variable):
     value_type = bool
     entity = BenUnit
