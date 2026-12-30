@@ -111,3 +111,15 @@ def test_giving_all_pay_leaves_exactly_zero_for_uc():
     # crosses £4,096, where the stored sum loses a bit of precision.
     sim = simulate(person=donor(3_388 + 1 / 4096, statutory_sick_pay={2025: 858}))
     assert sim.calculate("uc_gross_employed_earnings", 2025)[0] == 0
+
+
+def test_pay_limit_before_labour_supply_parameters():
+    sim = simulate(
+        person={
+            "employment_income": {2011: 60_000, 2012: 500, 2013: 0, 2014: 200},
+            "payroll_giving": {2011: 35_000},
+            "statutory_sick_pay": {2014: 50},
+        }
+    )
+    for year, expected in [(2012, 500), (2013, 0), (2014, 250)]:
+        assert sim.calculate("employment_deductions", year)[0] == expected

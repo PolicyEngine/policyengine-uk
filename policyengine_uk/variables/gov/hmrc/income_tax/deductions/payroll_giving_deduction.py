@@ -22,7 +22,14 @@ class payroll_giving_deduction(Variable):
 
         # Only cash pay can fund a carried gift. Employment benefits here
         # are statutory pay, separate from taxable benefits in kind.
-        pay = exact_amount(person("employment_income", period)) + exact_total(
+        # Before 2015 the labour supply parameters are unavailable. Use
+        # the wages the simulation stores before behavioural responses.
+        wages = (
+            "employment_income_before_lsr"
+            if period.start.year < 2015
+            else "employment_income"
+        )
+        pay = exact_amount(person(wages, period)) + exact_total(
             person, period, "employment_benefits"
         )
         return min_(donation, max_(0, pay))
