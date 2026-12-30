@@ -109,7 +109,7 @@ def test_hospital_input_guidance():
     assert "when both partners are exempt" in guidance
     assert "English and Scottish pensioner" in guidance
     assert LINKED in variables[CONTINUOUS].documentation
-    assert "more than half of the benefit weeks" in variables[CONTINUOUS].documentation
+    assert "add up to more than those for the other weeks" in guidance
 
 
 @pytest.mark.parametrize(
