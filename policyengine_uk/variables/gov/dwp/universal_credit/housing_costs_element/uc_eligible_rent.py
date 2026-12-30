@@ -20,9 +20,12 @@ class uc_eligible_rent(Variable):
         "owed to a resident close relative of the claimant, partner, or a "
         "child or qualifying young person they are responsible for (including "
         "a relationship recorded as PARENT), or under a "
-        "known noncommercial agreement. A joint tenant retains their separate "
-        "share of the household rent. Northern Ireland counts all listed people "
-        "for shared social rent under paragraph 34(4). If the claims together exceed "
+        "known noncommercial agreement. For shared social rent in Northern "
+        "Ireland, paragraph 34(4) divides the bill by all liable people and "
+        "multiplies by the number of listed people. A positive family share "
+        "with no named tenant counts as one liability. A family declining "
+        "Universal Credit still counts towards liability but adds no claim "
+        "against the bill. If the claims together exceed "
         "the bill, the model uses the liable tenants' shares under paragraph 34(5). "
         "For a £12,000 bill, a couple with one liable partner and a second tenant "
         "claiming separately get £6,000 each instead of £12,000 and £6,000. "
@@ -55,20 +58,19 @@ class uc_eligible_rent(Variable):
         if not ni.any():
             return rent
 
-        # Mirror the shared bill's liability count, including families with
-        # a supplied share but no individually named tenant.
+        # Paragraph 34(4) counts liable people even outside a claim.
         liable = person("is_liable_for_household_rent", period)
+        named = benunit.sum(liable)
         unnamed = (
-            ~benunit.any(liable)
-            & ~benunit("benunit_contains_household_head", period)
+            (named == 0)
             & (benunit("share_of_household_rent", period) > 0)
             & benunit("benunit_is_rent_liable", period)
         )
-        liable = liable | (
-            benunit.project(unnamed) & person("is_uc_assessed_claimant", period)
+        tenants = named + unnamed
+        payers = household_total_over_families(benunit, tenants, tenants > 0)
+        listed_payers = benunit.sum(listed & liable) + (
+            unnamed & benunit.any(person("is_uc_assessed_claimant", period))
         )
-        payers = benunit.max(person.household.sum(liable))
-        listed_payers = benunit.sum(listed & liable)
         bill = benunit.household("rent", period) * rent_multiplier(benunit, period)
         tenure = benunit("benunit_tenure_type", period)
         listed_count = benunit.sum(listed)
@@ -80,8 +82,12 @@ class uc_eligible_rent(Variable):
             & (listed_count > listed_payers)
             & (bill > 0)
         )
-        # Count each family once, including other tenants on this bill but
-        # excluding anyone with a separate lodging agreement alone.
+        if not shared.any():
+            return rent
+
+        # Only competing claims can trigger the paragraph 34(5) fallback.
+        # Keep the ordinary eligible rent for a family declining UC.
+        claiming = (tenants > 0) & benunit("claims_universal_credit", period)
         proposed = where(shared, bill * listed_count / max_(1, payers), rent)
-        total = household_total_over_families(benunit, proposed, benunit.any(liable))
-        return where(shared & claims_fit_bill(total, bill), proposed, rent)
+        total = household_total_over_families(benunit, proposed, claiming)
+        return where(shared & claiming & claims_fit_bill(total, bill), proposed, rent)
