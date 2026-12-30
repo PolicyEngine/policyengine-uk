@@ -167,9 +167,13 @@ def tax_on_disregarded_income(
             # Tax that the employer took from the wages is no tax on the share
             # (HB (SPC) reg 34(2)(a), 36(2)(a) in Great Britain), also where the
             # means test can't use the report for the wages themselves.
+            # Statutory sick or parental pay is wages here (reg 33(1)(h), GB
+            # reg 35(1)(h)).
             reported = person("employment_income_tax_paid", period)
             has_report = working & (reported >= 0)
-            has_report &= person("employment_income", period) > 0
+            has_report &= (person("employment_income", period) > 0) | (
+                person("employment_benefits", period) > 0
+            )
             on_other_income = max_(0, deductible - reported)
             removed = where(has_report, min_(removed, on_other_income), removed)
     # Cap at the person's own deduction, keeping signed changes to a

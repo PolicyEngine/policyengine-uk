@@ -1350,6 +1350,35 @@ def test_hb_pension_share_northern_ireland_and_other_receipts():
     assert misc == 12_700.0000
 
 
+def test_hb_pension_share_beside_tax_taken_from_sick_pay():
+    # £13,700 + £3,000 - £12,570 at 20%, less £252, is £574, all of it taken
+    # from the sick pay (SR 2006/406 regs 31(11), 33(1)(h) and 34(2)(a)).
+    cases = [
+        (
+            NI_LOCATION,
+            [
+                tagged_pension(
+                    13_700,
+                    employment_income=pay,
+                    statutory_sick_pay=3_000 - pay,
+                    employment_income_tax_paid=574,
+                ),
+                dict(age=72, private_pension_income=5_000),
+            ],
+            0,
+            False,
+        )
+        for pay in (0, 1)
+    ]
+    inputs = situation(2026, cases, rent=13_000)
+    for unit in inputs["benunits"].values():
+        unit["is_married"] = {2026: True}
+    counted = Simulation(situation=inputs).calculate(HB_INCOME, 2026)
+    # The pension without its £600 share, less £10 a week off the pay.
+    law = 13_100 + 3_000 + 5_000 - 520 - 574
+    assert counted == pytest.approx([law, law], abs=0.005)
+
+
 def test_hb_pension_share_beside_payroll_tax_the_means_test_leaves_out():
     # £23,700 - £12,570 at 20%, less £252, is £1,974. The means test uses no
     # payroll report in Northern Ireland, nor beside a trade. (Location, trade,
@@ -1361,7 +1390,7 @@ def test_hb_pension_share_beside_payroll_tax_the_means_test_leaves_out():
         (NI_LOCATION, 0, 12_400, 1_862, 1_862 + 218),
         # £13,830 of allowances and relief covers the pension: at most £120.
         (NI_LOCATION, 0, 12_400, 1_854, 1_854 + 218),
-        # The £20 on the trade is all that the wages didn't bear.
+        # The trading allowance covers the £100, so the wages bore all the tax.
         (LOCATIONS[0], 100, 5_000, 1_974, 1_974),
         (LOCATIONS[0], 0, 5_000, 1_974, 1_974),
     ]
