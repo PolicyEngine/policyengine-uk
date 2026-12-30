@@ -1,3 +1,10 @@
+## [3.35.5] - 2026-12-30
+
+### Fixed
+
+- Income Support now counts Maternity Allowance and statutory maternity and paternity pay by the weeks in which they are paid, and part of the mortgage interest loan stays above the income limit.
+
+
 ## [3.35.4] - 2026-12-30
 
 ### Changed
