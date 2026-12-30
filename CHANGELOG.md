@@ -1,3 +1,16 @@
+## [3.35.8] - 2026-12-30
+
+### Fixed
+
+- A council tax bill that the model works out for a year after 2026-27 now grows with the forecast, as stored bills do to 2032-33. It stayed at the 2026-27 amount.
+  A Northern Ireland home without a district now shows a Band D charge of £0 instead of Maidstone's charge.
+- A late RPI change can extend private pension uprating without adding another year's growth to unrelated earnings.
+- Vehicle excise duty now checks the driver's own mobility history, including an entered end to an award, and uses ordinary rates for qualifying used imports.
+- When people enter the overseas part of their property income, a loss in either property business no longer reduces the taxable profit of the other.
+- People can enter the weeks of Attendance Allowance payable this year so that another award in different weeks does not cancel the whole year's allowance.
+  Annual receipt tests count an entered award only when it covers more than 26 weeks.
+
+
 ## [3.35.7] - 2026-12-30
 
 ### Changed
