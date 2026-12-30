@@ -400,10 +400,6 @@ def calculate_gain_to_work(
         DataFrame with in-work income, out-of-work income, and gain-to-work
     """
     # Get current employment status and income
-    # Temporary gain-to-work writes must not replace an earlier response
-    # in the household's comparison with current law.
-    if getattr(sim, "changed_from_baseline", False):
-        sim = sim.clone()
     employment_income = sim.calculate("employment_income", year)
     hours_worked = sim.calculate("hours_worked", year)
     household_net_income = sim.calculate("household_net_income", year, map_to="person")
@@ -429,6 +425,11 @@ def calculate_gain_to_work(
 
     # Calculate both in-work and out-of-work income for each adult group
     original_employment = employment_income.copy()
+
+    # Impute wages on the original simulation. Isolate the temporary pay
+    # writes so they cannot overwrite a previous labour supply response.
+    if getattr(sim, "changed_from_baseline", False):
+        sim = sim.clone()
 
     # Net income by the earnings it was calculated on. Where every adult i has
     # no pay, taking it away changes nothing, and where every adult i works,
