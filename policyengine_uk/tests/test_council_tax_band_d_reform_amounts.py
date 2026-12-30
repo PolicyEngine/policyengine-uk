@@ -109,6 +109,26 @@ def test_new_publication_at_the_same_price_restarts_growth():
     assert charge(sim, 2028) == pytest.approx(2638.50, abs=0.001)
 
 
+def test_a_council_that_has_not_published_its_latest_charge():
+    sim = home(None)
+    system = sim.tax_benefit_system
+    system.reset_parameters()
+    maidstone = system.parameters.get_child(MAIDSTONE)
+    maidstone.values_list = [
+        value for value in maidstone.values_list if value.instant_str < "2026"
+    ]
+    system.process_parameters()
+    amounts = system.parameters.gov.local_authorities.council_tax.band_d.amounts
+    assert amounts.MAIDSTONE("2025-04-30") == pytest.approx(2403.78, abs=0.001)
+    # £2,403.78 × 1.0610 / 1.0020
+    assert charge(sim, 2026) == pytest.approx(2545.32, abs=0.001)
+    # £2,403.78 × 1.0610 / 1.0020 × 1.0524 / 1.0013
+    assert charge(sim, 2027) == pytest.approx(2675.22, abs=0.001)
+    # The other councils keep their own last published charge.
+    assert amounts.CARDIFF("2026-04-30") == pytest.approx(2013.18, abs=0.001)
+    assert amounts.CARDIFF("2027-04-30") == pytest.approx(2159.35, abs=0.001)
+
+
 def test_second_april_window_in_a_reform_package():
     sim = home(
         (
