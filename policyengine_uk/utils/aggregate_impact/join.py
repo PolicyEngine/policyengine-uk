@@ -20,7 +20,6 @@ from .measure import (
     share_items,
 )
 
-PARTS = ("model", "reforms")
 COSTINGS = ("reforms", "reform_targets")
 
 
@@ -138,14 +137,14 @@ def _checks(model, reforms, metrics):
     return list(rec.checks.values())
 
 
-def _numbers(result):
+def _share_numbers(result):
     """A result's share ``(k, n)``; a result with none is a whole part."""
     share = result.get("share") or {"k": 1, "n": 1}
     return share.get("k"), share.get("n")
 
 
-def _named(name, result):
-    k, n = _numbers(result)
+def _part_and_share(name, result):
+    k, n = _share_numbers(result)
     return f"{name} part" if n == 1 else f"{name} part, share {k} of {n}"
 
 
@@ -153,7 +152,7 @@ def _in_share_order(name, results, label, errors):
     """The results of a part's shares, ordered 1 to n, or None."""
     found = {}
     for result in results:
-        k, n = _numbers(result)
+        k, n = _share_numbers(result)
         if not (type(k) is int and type(n) is int and 1 <= k <= n):
             errors.append(f"A {name} part for {label} has no share k of n")
             return None
@@ -347,7 +346,7 @@ def join(model, reforms, *, label):
             continue
         usable = True
         for result in results:
-            named = _named(name, result)
+            named = _part_and_share(name, result)
             if result.get("part") != name:
                 errors.append(
                     f"Expected {name} part for {label}, got {result.get('part')!r}"

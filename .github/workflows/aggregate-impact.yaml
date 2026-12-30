@@ -287,7 +287,7 @@ jobs:
           HEAD_NAME: ${{ needs.commits.outputs.head_name }}
         run: |
           mkdir -p measured/base measured/head
-          # The model runner also uses this copy for deciles.
+          # The first model share also uses this copy for deciles.
           tool="$RUNNER_TEMP/tool"
           mkdir -p "$tool"
           cp -R head/policyengine_uk/utils/aggregate_impact "$tool/pe_uk_aggregate_impact"

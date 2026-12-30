@@ -1853,7 +1853,8 @@ def measure(
 
     ``sim`` is a fresh simulation on the dataset; ``factory(reform=None)``
     builds another on the same dataset. Returns ``(result, households)``.
-    Both parts measure every year. Only the model part keeps decile inputs.
+    Every reforms share and the first model share measure every year, and
+    only the first model share keeps decile inputs.
 
     ``share = (k, n)`` measures share k of n of a part (``share_items``):
     the counted-once check of every n-th component, or a run of the reforms.

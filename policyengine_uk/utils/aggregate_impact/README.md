@@ -106,7 +106,7 @@ Transfer only the files listed above. On the report runner, join both sides
 before comparing them.
 
 ```bash
-python -m aggregate_impact deciles --base model/base --head model/head --out model/deciles.json
+python -m aggregate_impact deciles --base model-1/base --head model-1/head --out model-1/deciles.json
 
 for side in base head; do
     python -m aggregate_impact join --label "$side" \
@@ -114,7 +114,7 @@ for side in base head; do
         --reforms "reforms-1/$side" --out "report/$side"
 done
 python -m aggregate_impact compare --base report/base --head report/head \
-    --deciles model/deciles.json --markdown report/comment.md --summary report/summary.json
+    --deciles model-1/deciles.json --markdown report/comment.md --summary report/summary.json
 ```
 
 These commands assume the copied tool is on `PYTHONPATH` as `aggregate_impact`.

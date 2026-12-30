@@ -499,6 +499,19 @@ def _changed(result, change):
         result["guard"]["components"] = result["guard"]["components"][:-1]
     elif change == "count":
         result["share"]["n"] = 4
+    elif change == "no share":
+        result["share"]["k"] = 0
+    elif change == "list":
+        result["share"]["of"] = result["share"]["of"][::-1]
+    elif change == "figures":
+        result["metrics"] = read(result["first"])["metrics"]
+    elif change == "costings":
+        result["metrics"] = read(result["first"])["metrics"]
+    elif change == "tolerance":
+        result["guard"]["tolerance"] = 1.0
+    elif change == "not run":
+        result["guard"] = {"status": "skipped", "reason": "not requested"}
+    result.pop("first", None)
 
 
 @pytest.mark.parametrize(
@@ -511,6 +524,12 @@ def _changed(result, change):
         ("items", "model", "model share 2 of 3 measured other items"),
         ("rows", "model", "model share 2 of 3 measured other items"),
         ("count", "model", "different counts"),
+        ("no share", "model", "A model part for head has no share k of n"),
+        ("list", "model", "The model shares divide different lists"),
+        ("figures", "model", "model share 2 of 3 measured figures"),
+        ("costings", "reforms", "Two reforms shares give reforms."),
+        ("tolerance", "model", "The model shares checked with different tolerances"),
+        ("not run", "model", "counted-once checks did not all run"),
     ],
 )
 def test_shares_of_different_measurements_are_not_joined(
@@ -520,6 +539,7 @@ def test_shares_of_different_measurements_are_not_joined(
     # The second share; the lists hold the last share first.
     directory = directories[part][-2]
     result = read(directory)
+    result["first"] = directories[part][-1]
     _changed(result, change)
     write_result(directory, result)
     assert problem in failed_join(directories, tmp_path)
