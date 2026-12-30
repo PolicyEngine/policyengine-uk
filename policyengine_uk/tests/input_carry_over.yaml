@@ -16,6 +16,7 @@
 # utils/pip.py carries it: it takes each person's latest entry into later years,
 # and would read a copy there as a new assessment. The award goes on.
 stops:
+  - attendance_allowance_weeks
   - best_start_expected_babies
   - best_start_foods_pregnancy_paid_weeks
   - best_start_pregnancy_weeks
