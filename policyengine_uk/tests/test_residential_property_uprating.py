@@ -5,6 +5,8 @@ March 2026 OBR annual HPI assumptions, not a month-specific observation.
 The surcharge's published 2026 valuation bands supply the charge oracle.
 """
 
+from decimal import Decimal
+
 import numpy as np
 import pandas as pd
 import pytest
@@ -93,9 +95,7 @@ def test_direct_property_stock_uses_house_price_growth(asset):
             "households": {"home": {"members": ["adult"], asset: {2024: 1_880_000}}},
         }
     )
-    # Core carries inputs with cumulative index levels, which the model
-    # rounds to five decimal places. Select the required HPI explicitly;
-    # dataset stocks need that same cumulative price basis.
+    # Core and dataset stocks use the same unrounded cumulative HPI.
     hpi = sim.tax_benefit_system.parameters.get_child(
         "gov.economic_assumptions.indices.obr.house_prices"
     )
@@ -490,16 +490,15 @@ def test_c1_later_explicit_property_value_overrides_2026(year):
 @pytest.mark.parametrize("year", [2029, 2032])
 def test_c1_one_storage_step_below_current_price_boundary_is_not_snapped(year):
     system = c1_direct_properties([1_000_000]).tax_benefit_system
-    hpi = system.parameters.get_child(
-        "gov.economic_assumptions.indices.obr.house_prices"
-    )
-    # This is the storage representation of each fixed published boundary,
-    # not a neighbourhood or pound-rounding allowance. Build it in the
-    # variable's own dtype, as the formula does: rounding a float64 boundary
-    # to float32 lands above or below it depending on the index ratio.
+    # Compound the published bands before converting once to stored prices.
+    # For example £3.5m × 1.0244 × 1.0278 × 1.0275 = £3,786,413.6583.
+    # Multiplying by a binary index ratio puts that limit one step too high.
+    factor = Decimal("1.0244") * Decimal("1.0278") * Decimal("1.0275") ** (year - 2028)
     dtype = np.dtype(system.variables["main_residence_value"].dtype)
-    boundaries = np.array([2_000_000, 2_500_000, 3_500_000, 5_000_000], dtype=dtype)
-    boundaries = boundaries * (hpi(str(year)) / hpi("2026"))
+    boundaries = np.array(
+        [factor * limit for limit in (2_000_000, 2_500_000, 3_500_000, 5_000_000)],
+        dtype=dtype,
+    )
     below = np.nextafter(boundaries, dtype.type(-np.inf))
     assert np.all(below < boundaries)
     values = np.column_stack([below, boundaries]).ravel()

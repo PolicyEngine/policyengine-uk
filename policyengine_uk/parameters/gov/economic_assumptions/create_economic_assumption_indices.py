@@ -7,6 +7,8 @@ from policyengine_core.parameters import (
 
 UNROUNDED_INDICES = (
     "gov.economic_assumptions.yoy_growth.earnings_uprating",
+    # A few pence can change a purchase's relief or a home's surcharge band.
+    "gov.economic_assumptions.yoy_growth.obr.house_prices",
     "gov.economic_assumptions.yoy_growth.triple_lock",
 )
 

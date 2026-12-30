@@ -8,6 +8,26 @@ from policyengine_uk.model_api import *
 HOUSE_PRICES = "gov.economic_assumptions.indices.obr.house_prices"
 
 
+def valuation_factor(parameters, valuation, given, year):
+    """Compound the listed rates exactly unless the index itself was changed."""
+    # Dividing two binary index levels can put the limit one stored step
+    # above a home entered at the exact decimal boundary. Check the levels
+    # against the generator's arithmetic so explicit index reforms still win.
+    rates = parameters.get_child("gov.economic_assumptions.yoy_growth.obr.house_prices")
+    level = valuation
+    factor = Decimal(1)
+    for step in range(2027, year + 1):
+        rate = rates(step)
+        if rate is None:
+            break
+        level *= 1 + rate
+        factor *= 1 + Decimal(str(rate))
+    else:
+        if level == given:
+            return factor
+    return Decimal(str(given)) / Decimal(str(valuation))
+
+
 def thresholds_in_the_prices_of(period, thresholds, household, value_name):
     """The bands' 2026 thresholds, moved to the year's prices as the value was.
 
@@ -41,6 +61,7 @@ def thresholds_in_the_prices_of(period, thresholds, household, value_name):
     )
     last = level(latest.start) if latest else valuation
     given = last
+    given_year = latest.start.year if latest else 2026
     if latest:
         years = getattr(simulation.dataset, "datasets", {})
         projection = years.get(latest.start.year)
@@ -55,11 +76,14 @@ def thresholds_in_the_prices_of(period, thresholds, household, value_name):
                 table[value_name].to_numpy()[order],
             ):
                 given = level(f"{source}-01-01")
+                given_year = source
+
+    factor = valuation_factor(
+        simulation.tax_benefit_system.parameters, valuation, given, given_year
+    )
 
     def move(threshold):
-        exact = float(
-            Decimal(str(threshold)) * Decimal(str(given)) / Decimal(str(valuation))
-        )
+        exact = float(Decimal(str(threshold)) * factor)
         return exact * growth(given, last) * growth(last, level(period.start))
 
     return [move(threshold) for threshold in thresholds]
