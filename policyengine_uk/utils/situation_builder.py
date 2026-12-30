@@ -7,7 +7,7 @@ def with_everyone_in_a_group(system, situation, builder):
     Core adds these groups itself, but repeats the listed groups' inputs over
     them: someone in no family would get the neighbours' award. A situation
     whose only group lists nobody stays as it is, because core puts everyone in
-    that group. Anything core refuses also stays, so that core says why.
+    that group. A family listed across two homes raises ValueError.
     """
     situation = builder.explicit_singular_entities(system, situation)
     people = situation.get(system.person_entity.plural)
@@ -15,6 +15,7 @@ def with_everyone_in_a_group(system, situation, builder):
         return situation
     people = [str(person) for person in people]
     completed = dict(situation)
+    memberships = {}
     for entity in system.group_entities:
         groups = situation.get(entity.plural)
         if not isinstance(groups, dict) or not groups:
@@ -25,6 +26,7 @@ def with_everyone_in_a_group(system, situation, builder):
         listed = {name: _members(group, roles) for name, group in groups.items()}
         if None in listed.values():
             continue
+        memberships[entity.plural] = listed
         placed = set().union(*listed.values())
         left_out = [person for person in people if person not in placed]
         if not left_out or (len(groups) == 1 and not placed):
@@ -41,7 +43,28 @@ def with_everyone_in_a_group(system, situation, builder):
                 name += "_"
             groups[name] = {**group, roles[0]: [person]}
         completed[entity.plural] = groups
+    validate_family_homes(
+        memberships.get("benunits", {}), memberships.get("households", {})
+    )
     return completed
+
+
+def validate_family_homes(families, homes):
+    """Check only the memberships entered, before including any inferred groups."""
+    if not families or len(homes) < 2:
+        return
+    home_of = {person: home for home, members in homes.items() for person in members}
+    for family, members in families.items():
+        if len(members) < 2:
+            continue
+        occupied = {home_of[person] for person in members if person in home_of}
+        if len(occupied) > 1:
+            # Report the homes in entry order, independent of member order.
+            first, second = [home for home in homes if home in occupied][:2]
+            raise ValueError(
+                f"Family '{family}' has members in homes '{first}' and '{second}'. "
+                "A family belongs to one home."
+            )
 
 
 def _members(group, roles):
