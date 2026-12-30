@@ -6,6 +6,8 @@ import numpy as np
 
 from policyengine_uk.model_api import *
 from policyengine_uk.utils.excise import fiscal_year_segments
+from policyengine_uk.utils.income_support_spells import income_periods
+from policyengine_uk.utils.supplied_inputs import is_supplied_input
 from policyengine_uk.utils.single_precision import (
     exact_pence,
     exact_weekly_pence,
@@ -70,6 +72,37 @@ def nearest_penny(pence):
     return rounded.astype(np.float64)
 
 
+def legacy_income_excess(benunit, period, parameters, available):
+    """Reg 2: the income test must be the only reason for a nil award.
+
+    JSA and ESA start with reported awards. Only the tariff income
+    deducted from those reports can establish an excess in this model.
+    """
+    person = benunit.members
+    member = person("is_claimant_or_partner", period)
+    routes = {}
+    for name, closed in (
+        ("jsa", "person_legacy_benefits_closed"),
+        ("esa", "esa_income_report_closed"),
+    ):
+        report = benunit.sum(
+            member * ~person(closed, period) * person(name + "_income_reported", period)
+        )
+        excess = exact_pence(
+            benunit(name + "_income_tariff_income", period)
+        ) - exact_pence(report)
+        qualifies = (
+            available
+            & (report > 0)
+            & (excess >= 0)
+            & benunit(name + "_income_eligible", period)
+        )
+        if name == "jsa":
+            qualifies &= parameters(period).gov.dwp.JSA.income.active
+        routes[name] = qualifies, excess
+    return routes["jsa"], routes["esa"]
+
+
 class support_for_mortgage_interest_loan(Variable):
     value_type = float
     entity = BenUnit
@@ -82,11 +115,12 @@ class support_for_mortgage_interest_loan(Variable):
         "sold or changes hands. It is a debt, so it is not income: no measure "
         "of household income, benefits or government spending counts it. "
         "The loan is the amount owed, up to £200,000 or £100,000, times the "
-        "standard interest rate, less income above the Pension Credit minimum "
-        "guarantee, deductions for non-dependants (not on Universal Credit) and "
+        "standard interest rate, less income above the legacy applicable amount "
+        "or Pension Credit minimum guarantee, deductions for non-dependants (not on Universal Credit) and "
         "mortgage insurance payments (not on Pension Credit), for the part of "
         "the year after the waiting period. Each part of that period takes the "
-        "standard interest rate in force then, with income and deductions "
+        "standard interest rate in force then, with statutory pay and "
+        "Maternity Allowance in their weeks, and other income and deductions "
         "spread evenly over the year. The year's loan is rounded once, to the "
         "nearest penny, with half a penny rounded up. Nil before 6 April 2018, "
         "when help with mortgage interest was part of the benefits instead: the "
@@ -97,8 +131,8 @@ class support_for_mortgage_interest_loan(Variable):
         "benefit, such as service charges, which the model does not have for "
         "owners. "
         "Not modelled: loans for adaptations for a disabled person, which the "
-        "limit leaves out; a family whose income equals the limit for one of the "
-        "older benefits, or is above it by less than the loan; and the four "
+        "limit leaves out, excess income beyond the tariff test on reported "
+        "JSA and ESA awards, and the four "
         "weeks of payments after a return to work."
     )
     definition_period = YEAR
@@ -129,6 +163,34 @@ class support_for_mortgage_interest_loan(Variable):
         universal_credit = gets_universal_credit(benunit, period)
         legacy = gets_legacy_benefit(benunit, period)
         pension_credit = on_pension_credit_route(benunit, period)
+        available = (capital > 0) & ~(universal_credit | pension_credit | legacy)
+        (jsa, jsa_excess), (esa, esa_excess) = legacy_income_excess(
+            benunit, period, parameters, available
+        )
+        # An existing claim is required, including for a nil award.
+        support = (
+            parameters(period).gov.dwp.income_support.active
+            & benunit("would_claim_IS", period)
+            & ~benunit("legacy_benefits_closed", period)
+            & benunit("income_support_eligible", period)
+            & ~universal_credit
+            & ~pension_credit
+            & (capital > 0)
+        )
+        amount = exact_pence(benunit("income_support_applicable_amount", period))
+        income = exact_pence(benunit("income_support_applicable_income", period))
+        paid = benunit("income_support", period)
+        # Income Support that somebody entered is in payment, so no income is
+        # above the applicable amount (step 4 of reg. 11(1)).
+        entitlement = benunit("income_support_entitlement", period)
+        entered = (paid > 0) & (
+            is_supplied_input(benunit, "income_support", period, paid)
+            | is_supplied_input(
+                benunit, "income_support_entitlement", period, entitlement
+            )
+        )
+        support &= (income >= amount) | (paid > 0)
+        legacy = legacy | support | jsa | esa
         # Until 2 April 2023 reg. 3(4) refused the offer to a Universal Credit
         # claimant with any earned income, or whose partner had some.
         if not p.universal_credit_allows_earned_income:
@@ -154,11 +216,10 @@ class support_for_mortgage_interest_loan(Variable):
             published_decimal(p.capital_limit.lower),
         )
         covered = np.minimum(exact(lowest_whole_pence(capital)), limit * 100)
-        # An entitled Universal Credit claimant has no unearned income above
-        # their maximum amount, nor a claimant of an older benefit any income
-        # above their applicable amount.
         excess_income = where(
-            pension_credit, max_(0, income_above_guarantee(benunit, period)), 0
+            pension_credit,
+            max_(0, income_above_guarantee(benunit, period)),
+            where(jsa, jsa_excess, where(esa, esa_excess, 0)),
         )
         # Reg. 14: the deductions that apply to the claimant. The model has no
         # other housing costs to share them with.
@@ -209,11 +270,22 @@ class support_for_mortgage_interest_loan(Variable):
         # and the loan ends with it unless Universal Credit follows.
         days_in_year = (date(year + 1, 4, 6) - date(year, 4, 6)).days
         share = loan_payable_share(benunit, period, legacy)
+        share = where(support | jsa, 1, share)
         payable_until = exact(whole_days(share, days_in_year)) / days_in_year
 
         # Reg. 13: each payment uses the standard rate in force at the time, so
         # a rate counts only for the part of the year when it was in force and
         # the loan was payable. Rates change at the start of a day.
+        # Intersect each constant-income spell with the waiting period
+        # and the dates of the standard interest rates (reg 11, step 4).
+        periods = [(NIL, Fraction(1), deductions)]
+        if support.any():
+            periods = []
+            for first, last, assessed in income_periods(benunit, period, parameters):
+                excess = where(
+                    support & ~entered, max_(0, exact_pence(assessed) - amount), 0
+                )
+                periods.append((exact(first), exact(last), deductions + exact(excess)))
         payable = start = NIL
         for rates, share in fiscal_year_segments(
             {
@@ -222,11 +294,14 @@ class support_for_mortgage_interest_loan(Variable):
             year,
         ):
             end = start + Fraction(round(share * days_in_year), days_in_year)
-            payable_share = np.maximum(
-                NIL, np.minimum(end, payable_until) - np.maximum(start, wait)
-            )
             interest = covered * published_decimal(rates.standard_interest_rate)
-            payable = payable + payable_share * np.maximum(NIL, interest - deductions)
+            for first, last, costs in periods:
+                payable_share = np.maximum(
+                    NIL,
+                    np.minimum(last, np.minimum(end, payable_until))
+                    - np.maximum(first, np.maximum(start, wait)),
+                )
+                payable = payable + payable_share * np.maximum(NIL, interest - costs)
             start = end
 
         # Reg. 14A. Insurance is paid in whole pence, so the year's loan is

@@ -1,3 +1,55 @@
+## [3.35.8] - 2026-12-30
+
+### Fixed
+
+- A council tax bill that the model works out for a year after 2026-27 now grows with the forecast, as stored bills do to 2032-33. It stayed at the 2026-27 amount.
+  A Northern Ireland home without a district now shows a Band D charge of £0 instead of Maidstone's charge.
+- A late RPI change can extend private pension uprating without adding another year's growth to unrelated earnings.
+- Vehicle excise duty now checks the driver's own mobility history, including an entered end to an award, and uses ordinary rates for qualifying used imports.
+- When people enter the overseas part of their property income, a loss in either property business no longer reduces the taxable profit of the other.
+- People can enter the weeks of Attendance Allowance payable this year so that another award in different weeks does not cancel the whole year's allowance.
+  Annual receipt tests count an entered award only when it covers more than 26 weeks.
+
+
+## [3.35.7] - 2026-12-30
+
+### Changed
+
+- The Aggregate impact workflow now measures each of its two parts in shares on parallel jobs, six for the counted-once check and five for the standard reforms, joins the shares with the measurement tool's `join` command, and starts no run for a pull request that changes only tests.
+
+### Fixed
+
+- Stop maternity pay, paternity pay, Maternity Allowance or a Sure Start Maternity Grant entered for one year of a household from being paid again in every later year. The weeks entered for the pay and the allowance stop with them.
+- Assessed contribution-based Jobseeker's Allowance now pays for each year covered by an entry for payable weeks. Projecting a single year no longer repeats those weeks in later years.
+- Homes in Scotland and Wales with the disabled band reduction now get the £150 council tax rebate of 2022-23 and the £100 energy payment of 2026-27 if the band they pay is A to D, and in Wales in 2026-27 whatever their band.
+- Children on Disability Living Allowance or Personal Independence Payment can qualify for Universal Credit's lower disabled child addition and the disabled child terms of Tax-Free Childcare, and adults on a qualifying disability benefit can qualify for the legacy disability premium, the higher English maintenance loan schedule for students entitled to benefits and, subject to hours and earnings conditions, Housing Benefit's additional earnings disregard.
+  Council Tax Reduction respects reforms that replace the disability premium formula.
+  A couple keeps a qualifying worker's additional earnings disregard whichever partner claims. Housing Benefit also recognises confirmed main-phase ESA without support for the work-related activity component before April 2017.
+- Under the proposed Scottish council tax bands for high-value homes, a home worth exactly £1 million or £2 million now stays in its band in every projected year.
+  The High Value Council Tax Surcharge no longer falls to nil for a home because another household in the same calculation enters a home value for a later year.
+- An empty benefit unit has a weight of zero and no longer makes benefit awards and deductions undefined.
+- Where rent includes meals, Housing Benefit now takes off the lower amount for a child until the first Monday in September after their sixteenth birthday, if the birthday is entered. The amounts for 2018-19 are in, too.
+- England's maintenance loan now recognises parents beside an older sibling, a young step-parent in another family and students entered by loan eligibility alone. Where the ages leave open who the parents are, a parental income entered as zero now counts if the student is also entered as living with their parents. A parental income entered for one student no longer removes the parents' income of another student in the same home.
+- A 2015–16 calculation of many households with different kinds of income no longer works out Income Tax again for each set of entries. 150 such households took about 25 minutes.
+
+
+## [3.35.6] - 2026-12-30
+
+### Fixed
+
+- Council Tax Reduction and Housing Benefit for a couple with one partner in hospital no longer depend on which partner is entered first. A carer who lives with them counts for the partner whose carer's benefit didn't stop, if the scheme lists the carer's own benefit for that year.
+- In England, and in Wales before April 2026, a home where every adult is severely mentally impaired and entered as not liable for the council tax is no longer exempt. The owner owes the bill with the 50% discount.
+- Housing Benefit now shares out only the savings in a home that no other family has entered as its own, and adds property to a savings entry instead of setting it aside.
+- In Oxford's working-age scheme, no deduction is made from Council Tax Reduction for another adult who is disregarded for the council tax discount. In Merton, Adult Disability Payment ends the deductions from 2023-24, no longer from 2022-23.
+
+
+## [3.35.5] - 2026-12-30
+
+### Fixed
+
+- Income Support now counts Maternity Allowance and statutory maternity and paternity pay by the weeks in which they are paid, and part of the mortgage interest loan stays above the income limit.
+
+
 ## [3.35.4] - 2026-12-30
 
 ### Changed

@@ -1,4 +1,9 @@
 from policyengine_uk.model_api import *
+from policyengine_uk.utils.benefit_unit import occupied_value
+from policyengine_uk.utils.income_support_spells import (
+    income_periods,
+    statutory_pay_weeks,
+)
 
 
 class income_support_entitlement(Variable):
@@ -32,8 +37,12 @@ class income_support_entitlement(Variable):
         # If both adults receive it, assume their spells end together.
         # Outside the shorter spell only the longer payment can count.
         weeks = where((weeks > 0) & (weeks < WEEKS_IN_YEAR), weeks, WEEKS_IN_YEAR)
-        longest = benunit.max(where(maternity > 0, weeks, 0))
-        shortest = benunit.min(where(maternity > 0, weeks, WEEKS_IN_YEAR))
+        longest = occupied_value(benunit, benunit.max(where(maternity > 0, weeks, 0)))
+        shortest = occupied_value(
+            benunit,
+            benunit.min(where(maternity > 0, weeks, WEEKS_IN_YEAR)),
+            WEEKS_IN_YEAR,
+        )
         partial = shortest < WEEKS_IN_YEAR
         other_income = max_(0, income - benunit.sum(maternity))
         before_maternity = max_(0, amount - rate * other_income)
@@ -46,6 +55,25 @@ class income_support_entitlement(Variable):
             0,
             before_maternity / WEEKS_IN_YEAR - rate * longer_payment / max_(1, longest),
         )
+        # Retain the original calculation for families with no newly
+        # timed payment, including estimates from annual MA alone.
+        timed = (
+            (maternity > 0)
+            & (person("maternity_allowance_weeks", period) > 0)
+            & (person("carers_allowance", period) > 0)
+        )
+        for name in ("statutory_maternity_pay", "statutory_paternity_pay"):
+            duration = statutory_pay_weeks(person, name, period)
+            timed |= (person(name + "_received", period) > 0) & (
+                (duration > 0) & (duration < WEEKS_IN_YEAR)
+            )
+        split = benunit.any(timed & person("is_claimant_or_partner", period))
+        if split.any():
+            total = benunit.empty_array()
+            for start, end, current in income_periods(benunit, period, parameters):
+                total += (end - start) * max_(0, amount - rate * current)
+            award = where(split, total, award)
+            partial &= ~split
         return (
             where(
                 partial & benunit("income_support_counts_untaxed_benefits", period),
