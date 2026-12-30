@@ -62,6 +62,22 @@ def test_empty_family_awards(year, region, ages, report, order):
         )
 
 
+@pytest.mark.parametrize("order", ["er", "re"])
+def test_an_empty_family_has_no_weight(order):
+    families = {kind: {"members": ["someone"]} if kind == "r" else {} for kind in order}
+    simulation = Simulation(
+        situation={
+            "people": {"someone": {"age": {2025: 40}}},
+            "benunits": families,
+            "households": {
+                "home": {"members": ["someone"], "household_weight": {2025: 250}}
+            },
+        }
+    )
+    weights = simulation.calculate("benunit_weight", 2025)
+    assert weights == pytest.approx([250 if kind == "r" else 0 for kind in order])
+
+
 def test_empty_family_does_not_share_a_non_dependant_deduction():
     deduction = "household_benefits_individual_non_dep_deduction"
     simulation = Simulation(
