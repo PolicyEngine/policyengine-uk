@@ -1498,6 +1498,9 @@ class Simulation(CoreSimulation):
             ADDON_WEEKLY_BASE,
             "benunit_rent",
             "is_claimant_or_partner",
+            "statutory_maternity_pay_earnings_related_weeks",
+            "statutory_maternity_pay_later_weeks",
+            "statutory_paternity_pay_paid_weeks",
             *COUPLE_INPUTS,
         ):
             # An accepted array write supplies every row, even for an
