@@ -639,7 +639,11 @@ class Simulation(CoreSimulation):
         self._tracks_reform_switches = True
 
         self.move_values("capital_gains", "capital_gains_before_response")
+        # This move copies the same pay in float32. Keep the original pennies.
+        pennies = self.__dict__.get("_childcare_pennies")
         self.move_values("employment_income", "employment_income_before_lsr")
+        if pennies:
+            self._childcare_pennies = pennies
         self.move_values(
             "employee_pension_contributions",
             "employee_pension_contributions_reported",
@@ -1493,6 +1497,15 @@ class Simulation(CoreSimulation):
             period,
             self.__dict__.get("_entry_lost_fractions"),
         )
+        # A later write replaces the pennies even for identical float32 pay.
+        pennies = self.__dict__.get("_childcare_pennies")
+        if pennies:
+            pay = ("employment_income", "employment_income_before_lsr")
+            names = pay if variable in pay else (variable,)
+            if any((name, period) in pennies for name in names):
+                self._childcare_pennies = pennies.copy()
+                for name in names:
+                    self._childcare_pennies.pop((name, period), None)
         if variable in (
             FLAT_SHARE,
             ADDON_WEEKLY_BASE,
