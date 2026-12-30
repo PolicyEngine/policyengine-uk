@@ -1,3 +1,14 @@
+## [3.35.0] - 2026-12-30
+
+### Added
+
+- Pull request checks refuse a new replacement of a policyengine-core method or function, and the 8 variables that replaced core's constructor to keep fifteen digits declare `dtype` instead. The package requires policyengine-core 3.63.0 or later, the first release that reads that declaration.
+
+### Fixed
+
+- Travel Grant now falls by whole pounds, £1 for each complete step of income above the limit, and no longer by part of a pound.
+
+
 ## [3.34.1] - 2026-12-29
 
 ### Changed
