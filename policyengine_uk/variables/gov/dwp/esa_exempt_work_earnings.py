@@ -3,17 +3,13 @@ import numpy as np
 from policyengine_uk.model_api import *
 from policyengine_uk.utils.employee_ni import (
     by_employee_schedule,
-    director_paydays,
-    primary_class_1_on_pay,
+    class_1_for_earnings_test,
 )
 from policyengine_uk.utils.income_tax import (
     calc_main_income_tax,
     uk_or_scottish_basic_rate,
 )
 from policyengine_uk.utils.single_precision import exact_amount, whole_pence
-from policyengine_uk.variables.gov.hmrc.national_insurance.class_1.ni_class_1_contracted_out_earnings import (
-    monthly_rebate_band,
-)
 
 
 class esa_exempt_work_earnings(Variable):
@@ -105,16 +101,14 @@ class esa_exempt_work_earnings(Variable):
         personal_pension = person("personal_pension_contributions", period)
         personal_pension_from_profit = where(profit > 0, personal_pension, 0)
 
-        pay = person("employment_income", period)
+        pay = exact_amount(person("employment_income", period))
         nics = p.gov.hmrc.national_insurance
 
         def net_pay(directors):
             tax_on_pay, class_1_on_pay, pension_from_pay = esa_pay_deductions(
                 person, period, parameters, directors
             )
-            net = max_(0, pay - tax_on_pay - class_1_on_pay - pension_from_pay / 2)
-            # Add the exact pence that the stored 32-bit amounts stand for.
-            return exact_amount(net)
+            return max_(0, pay - tax_on_pay - class_1_on_pay - pension_from_pay / 2)
 
         # Self-employment, reg 98(3) and reg 99. Reg 99(1): tax at the basic
         # rate on the profit less the personal reliefs.
@@ -189,17 +183,17 @@ def esa_pay_deductions(person, period, parameters, directors=None):
         ],
     )
     profit = max_(0, person("self_employment_income", period))
-    personal_pension = person("personal_pension_contributions", period)
+    personal_pension = exact_amount(person("personal_pension_contributions", period))
     personal_pension_from_profit = where(profit > 0, personal_pension, 0)
-    employee_pension = person("employee_pension_contributions", period)
+    employee_pension = exact_amount(person("employee_pension_contributions", period))
 
     # Employment, reg 96(3): PAYE and primary Class 1 on the pay alone.
     # Statutory sick, maternity and paternity pay are not earnings (reg
     # 95(2)(b)), so the shared bases are not used: taxable employment
     # income includes statutory sick and maternity pay, and the Class 1
     # base (ni_class_1_income) includes all three.
-    pay = person("employment_income", period)
-    taxable_pay = max_(0, pay - person("employment_deductions", period))
+    pay = exact_amount(person("employment_income", period))
+    taxable_pay = max_(0, pay - exact_amount(person("employment_deductions", period)))
     taxable_pay_after_pension = max_(
         0, taxable_pay - min_(employee_pension, taxable_pay)
     )
@@ -211,28 +205,9 @@ def esa_pay_deductions(person, period, parameters, directors=None):
     # and losses move.
     mca_reduction = person("married_couples_allowance_deduction", period)
     tax_on_pay = max_(0, tax_on_pay - mca_reduction)
-    if directors is None:
-        class_1_on_pay = primary_class_1_on_pay(person, period, parameters, pay)
-        class_1 = p.gov.hmrc.national_insurance.class_1
-        rate = class_1.contracted_out.employee_rate
-        if rate:
-            # Use actual contributions where the bases agree. Otherwise keep
-            # statutory pay out of both the ordinary charge and the rebate.
-            member = person("is_in_contracted_out_pension_scheme", period)
-            band = monthly_rebate_band(person, period, class_1, pay)
-            months = sum(
-                person("ni_class_1_primary_liable", month)
-                for month in period.get_subperiods(MONTH)
-            )
-            class_1_on_pay = where(
-                member & (pay == person("ni_class_1_income", period)),
-                person("ni_class_1_employee", period),
-                max_(0, class_1_on_pay - months * band * rate),
-            )
-    else:
-        # A director's contributions come off the pay at the director's own rates.
-        share = director_paydays(person, period) / MONTHS_IN_YEAR
-        class_1_on_pay = directors.employee_scale.calc(pay * share).astype(np.float32)
+    class_1_on_pay = class_1_for_earnings_test(
+        person, period, parameters, pay, directors
+    )
     pension_from_pay = (
         employee_pension + personal_pension - personal_pension_from_profit
     )
