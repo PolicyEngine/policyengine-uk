@@ -1043,6 +1043,13 @@ finding = "branch.tax_benefit_system.get_variable(variable)"
 reason = "Shared helper of the same two comparisons. It asks whether a measurement has already neutralised the response, because a neutralised variable takes no input."
 
 [[include.exception]]
+rule = "core.formulas.variable-definitions"
+path = "policyengine_uk/variables/gov/dwp/attendance_allowance.py"
+function = "attendance_allowance.formula"
+finding = "person.entity.get_variable('attendance_allowance_weeks')"
+reason = "Read the input's default so a person who leaves weeks blank keeps the annual exclusion rule even when another person enters weeks. Zero and negative counts such as -1 must give no payment."
+
+[[include.exception]]
 rule = "core.formulas.stores-values"
 path = "policyengine_uk/variables/gov/hmrc/income_tax/allowances/uses_property_allowance.py"
 function = "with_route"
