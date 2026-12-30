@@ -294,7 +294,11 @@ def test_no_housing_benefit_award_brings_no_premium():
         "would_claim_housing_benefit": True,
         "in_specified_or_temporary_accommodation": True,
     }
-    assert award_beside_a_nil_allowance(2024, **claim) == 0
+    # HB remains payable on this new claim (SI 2002/2005 reg 13(5)).
+    # £2,438.20 + £2,500.25 + 70% x £7,800 - 41% x (£9,152 - £7,955).
+    assert award_beside_a_nil_allowance(2024, **claim) == pytest.approx(
+        9_907.68, abs=0.01
+    )
 
 
 def test_the_pension_age_rules_have_no_disability_premium():
@@ -327,3 +331,65 @@ def test_the_premium_before_2015_keeps_the_disability_input(name):
         partner = (16, {"is_disabled_for_benefits": disabled, "dla": 1_000})
         simulation = simulate([([partner], None)], 2014, regions=["LONDON"])
         assert simulation.calculate(name, 2014)[0] == disabled
+
+
+@pytest.mark.parametrize("reverse", [False, True])
+def test_new_housing_benefit_claim(reverse):
+    # The first three claims retain HB after the £11,708 award (audit case).
+    # £1 rent leaves no HB once WTC counts. The last income still leaves
+    # some WTC if the exception is wrongly granted.
+    cases = [
+        (16, 0, 8_000, 9_200),
+        (16.01, 15_999.99, 8_000, 9_200),
+        (16, 16_000, 8_000, 9_200),
+        (16, 16_000.01, 8_000, 9_200),
+        (15.99, 0, 8_000, 9_200),
+        (16, 0, 0, 9_200),
+        (16, 0, 1, 9_200),
+        (16, 0, 500, 35_000),
+    ]
+    people, families, homes = {}, {}, {}
+    for i, (hours, capital, rent, pay) in enumerate(cases):
+        worker, partner, child, other = [f"{name}{i}" for name in "wpco"]
+        adults = {
+            worker: {
+                "age": {2024: 42},
+                "hours_worked": {2024: hours * 52},
+                "employment_income": {2024: pay},
+                "working_tax_credit_reported": {2024: 1},
+            },
+            partner: {
+                "age": {2024: 52},
+                "sda_reported": {2024: 1},
+                "war_widows_pension": {2024: 6_000},
+            },
+        }
+        members = list(reversed(adults)) if reverse else list(adults)
+        for member in members:
+            people[member] = adults[member]
+        for name, age in [(child, 9), (other, 6)]:
+            members.append(name)
+            people[name] = {"age": {2024: age}, "childcare_expenses": {2024: 5_200}}
+        families[worker] = {
+            "members": members,
+            "would_claim_uc": {2024: False},
+            "would_claim_housing_benefit": {2024: True},
+            "in_specified_or_temporary_accommodation": {2024: True},
+            "housing_benefit_assessable_capital": {2024: capital},
+            "disability_premium": {2024: 3_151.20},
+        }
+        homes[worker] = {
+            "members": members,
+            "region": {2024: "LONDON"},
+            "tenure_type": {2024: "RENT_FROM_COUNCIL"},
+            "rent": {2024: rent},
+        }
+    simulation = Simulation(
+        situation={"people": people, "benunits": families, "households": homes}
+    )
+    if reverse:
+        simulation.calculate("housing_benefit", 2024)
+    assert simulation.calculate("working_tax_credit", 2024) == pytest.approx(
+        [11_708] * 3 + [0] * 5, abs=0.01
+    )
+    assert all(simulation.calculate("housing_benefit", 2024)[:3] > 0)

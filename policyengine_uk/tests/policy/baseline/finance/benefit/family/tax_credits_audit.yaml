@@ -240,3 +240,40 @@
     WTC_childcare_element: 72.80
     WTC_severely_disabled_element: 1_708.20
     working_tax_credit: 6_719.45
+
+# SI 2002/2005 regs 4 and 13(5), SI 2002/2008 reg 7.
+# 365 x (£6.68 + £6.85) + 70% x £10,400 - 41% x (£9,200 - £7,955).
+- name: New Housing Benefit claim with Severe Disablement Allowance reduced to nil
+  period: 2024
+  absolute_error_margin: 0.01
+  input:
+    people:
+      worker:
+        age: 42
+        hours_worked: 832
+        employment_income: 9_200
+        working_tax_credit_reported: 1
+        housing_benefit_reported: 0
+      partner:
+        age: 52
+        sda_pre_overlap: 5_000
+        sda: 0
+        war_widows_pension: 6_000
+        is_disabled_for_benefits: false
+      older: {age: 9, childcare_expenses: 5_200}
+      younger: {age: 6, childcare_expenses: 5_200}
+    benunits:
+      family:
+        members: [worker, partner, older, younger]
+        would_claim_uc: false
+        would_claim_housing_benefit: true
+        in_specified_or_temporary_accommodation: true
+        housing_benefit_assessable_capital: 0
+    households:
+      home:
+        members: [worker, partner, older, younger]
+        region: LONDON
+        tenure_type: RENT_FROM_COUNCIL
+        rent: 8_000
+  output:
+    working_tax_credit: 11_708

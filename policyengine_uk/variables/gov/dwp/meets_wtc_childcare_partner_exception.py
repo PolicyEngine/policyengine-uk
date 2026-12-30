@@ -18,8 +18,7 @@ def housing_benefit_can_have_disability_premium(benunit, period):
     """Whether the family has a Housing Benefit award, entered or reported, under
     the working-age regulations. Those for pension age have no disability premium.
 
-    Without an entry this is False, not a guess: Housing Benefit counts Working
-    Tax Credit as income, so the calculated award can't be read here. A claimant
+    A new claim is tested separately in an isolated calculation. A claimant
     or partner with the generic disability input or a Scottish payment counts
     without an award, because those stand in for facts the model lacks."""
     award = supplied_input(benunit, "housing_benefit", period)
@@ -38,6 +37,32 @@ def housing_benefit_can_have_disability_premium(benunit, period):
     ) | benunit.any(claimant_or_partner & indicator)
 
 
+def new_claim_pays(benunit, period, existing, candidate):
+    """Test HB before and after allowing the partner exception (reg. 13(5)).
+
+    HB includes tax credits in income. Fix the exception in a branch so
+    neither calculation needs to read back into this formula. Where the
+    proposed award would itself end HB, retain the existing result.
+    """
+    simulation = benunit.simulation
+
+    def payable(name, exception):
+        while name in simulation.branches or name == simulation.branch_name:
+            name += "_"
+        branch = simulation.get_branch(name)
+        try:
+            branch.set_input("meets_wtc_childcare_partner_exception", period, exception)
+            return branch.populations["benunit"]("housing_benefit", period) > 0
+        finally:
+            simulation.branches.pop(name, None)
+
+    before = payable("hb_before_wtc_exception", existing)
+    proposed = candidate & benunit.project(before)
+    if not proposed.any():
+        return before
+    return before & payable("hb_with_wtc_exception", existing | proposed)
+
+
 class meets_wtc_childcare_partner_exception(Variable):
     value_type = bool
     entity = Person
@@ -54,9 +79,10 @@ class meets_wtc_childcare_partner_exception(Variable):
         "after contributory Employment and Support Allowance has ended, or that "
         "allowance after 28 weeks of entitlement. Beside an entitlement to "
         "Severe Disablement Allowance the formula counts the premium "
-        "(disability_premium) of a family with an entered or reported Housing "
-        "Benefit award under the working-age regulations, and the contributory "
-        "allowance itself. Before "
+        "under working-age Housing Benefit and the contributory allowance "
+        "itself. A premium for the partner's stopped hospital benefit also "
+        "counts. For a new claim Housing Benefit must be positive both "
+        "before and after the exception. Before "
         "2015, for which the model has no rates of these benefits, it is the "
         "generic disability input."
     )
@@ -86,16 +112,29 @@ class meets_wtc_childcare_partner_exception(Variable):
         # Reg. 13(5): Housing Benefit with a disability premium for this person.
         # An entitlement to Severe Disablement Allowance brings the premium, and
         # it stays when other benefits take the allowance to nil (SI 2006/213
-        # Sch. 3 paras 7 and 13). Housing Benefit counts tax credits as income,
-        # so this reads an entered or reported award, not the calculated one.
+        # Sch. 3 paras 7 and 13).
         benunit = person.simulation.populations["benunit"]
-        meets_exception = meets_exception | (
-            (person("sda_pre_overlap", period) > 0)
-            & (person.benunit("disability_premium", period) > 0)
-            & benunit.project(
-                housing_benefit_can_have_disability_premium(benunit, period)
-            )
+        premium = (person("sda_pre_overlap", period) > 0) & (
+            person.benunit("disability_premium", period) > 0
         )
+        hospital = person.benunit("housing_benefit_hospital_disability_premium", period)
+        if (hospital > 0).any():
+            stopped = person(
+                "would_receive_aa_or_dla_care_but_for_hospital_stay", period
+            ) | person(
+                "would_receive_pip_adp_padp_or_scottish_adult_dla_but_for_hospital_stay",
+                period,
+            )
+            premium = premium | (
+                (hospital > 0)
+                & stopped
+                & ~person(
+                    "disability_benefit_first_awarded_during_hospital_stay", period
+                )
+                & ~person("has_attained_state_pension_credit_qualifying_age", period)
+            )
+        known = housing_benefit_can_have_disability_premium(benunit, period)
+        meets_exception = meets_exception | (premium & benunit.project(known))
 
         wtc = parameters(period).gov.dwp.tax_credits.working_tax_credit
         if wtc.scottish_disability_childcare_exception:
@@ -104,4 +143,19 @@ class meets_wtc_childcare_partner_exception(Variable):
                 | (person("child_disability_payment", period) > 0)
                 | (person("adult_disability_payment", period) > 0)
             )
+        candidate = (
+            premium & ~meets_exception & person("is_claimant_or_partner", period)
+        )
+        if candidate.any() and parameters(period).gov.dwp.tax_credits.active:
+            pension_age = person(
+                "has_attained_state_pension_credit_qualifying_age", period
+            )
+            working_age = ~benunit.any(
+                person("is_claimant_or_partner", period) & pension_age
+            )
+            claims = benunit("would_claim_housing_benefit", period)
+            candidate = candidate & benunit.project(working_age & claims)
+            if candidate.any():
+                pays = new_claim_pays(benunit, period, meets_exception, candidate)
+                meets_exception = meets_exception | (candidate & benunit.project(pays))
         return meets_exception
