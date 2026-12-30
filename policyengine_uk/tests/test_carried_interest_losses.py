@@ -81,7 +81,8 @@ def test_childcare_limit():
 
 
 def test_direct_earnings():
-    sim = simulate(2026, [manager(1_000, 20_000), manager(1_000, 0)])
+    # £200 is below even the single claimant's £5 weekly disregard.
+    sim = simulate(2026, [manager(w, c) for w in (1_000, 200) for c in (20_000, 0)])
     for name in (
         "housing_benefit_net_earnings",
         "income_support_net_earnings",
@@ -92,10 +93,13 @@ def test_direct_earnings():
         "income_support_earnings_disregard",
         "pension_credit_earnings_disregard",
     ):
-        a, b = sim.calculate(name, 2026)
+        a, b, low, control = sim.calculate(name, 2026)
         assert a == b, name
+        assert low == control, name
         if name.endswith("net_earnings"):
             assert a == 1_000
+        if name.endswith("disregard"):
+            assert low == 200
 
 
 def test_receipt_boundary():

@@ -1,4 +1,5 @@
 from policyengine_uk.model_api import *
+from policyengine_uk.utils.carried_interest import assessed_without_carried_interest
 from policyengine_uk.utils.pension_credit import employed_earnings_sources
 
 
@@ -49,6 +50,11 @@ class pension_credit_earnings_disregard(Variable):
     )
 
     def formula(benunit, period, parameters):
+        without = assessed_without_carried_interest(
+            benunit, period, "pension_credit_earnings_disregard"
+        )
+        if without is not None:
+            return without
         pc = parameters(period).gov.dwp.pension_credit
         p = pc.earnings_disregard
         person = benunit.members
