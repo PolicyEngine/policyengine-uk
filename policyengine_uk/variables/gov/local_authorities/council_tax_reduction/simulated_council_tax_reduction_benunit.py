@@ -167,7 +167,6 @@ def _student_second_adult_rate(benunit, period, parameters, excluded):
     # Reg 13(7)-(8): a rent payer bars the whole claim unless disregarded.
     disregarded = person("is_disregarded_for_council_tax_discount", period)
     rent = person("pays_rent_to_householder", period)
-    no_lodger = total(rent & ~disregarded) == 0
 
     # Identify second adults separately from their partners.
     claimant = benunit.project(excluded) & person(
@@ -182,6 +181,7 @@ def _student_second_adult_rate(benunit, period, parameters, excluded):
             period
         ).gov.local_authorities.council_tax.discounts.resident_minimum_age
     ) & ~student
+    no_lodger = total(adult & rent & ~disregarded) == 0
     other = (
         adult
         & ~claimant
