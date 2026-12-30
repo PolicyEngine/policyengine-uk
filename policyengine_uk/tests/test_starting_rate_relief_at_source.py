@@ -336,4 +336,7 @@ def test_a_year_that_starts_in_july(region):
     assert july == pytest.approx(calendar, abs=0.01)
     if region == "LONDON":
         assert july == pytest.approx([3_486, 3_086, 1_000], abs=0.01)
-    assert np.isfinite(sim.calculate("household_net_income", "year:2026-07")).all()
+    net = np.asarray(sim.calculate("household_net_income", "year:2026-07"))
+    assert np.isfinite(net).all()
+    if region == "LONDON":
+        assert net[1] == pytest.approx(23_403.72, abs=0.01)

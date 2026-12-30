@@ -908,7 +908,7 @@ reason = "Shared helper. It reads who is in a later year, to line them up with t
 rule = "core.formulas.parameters-argument"
 path = "policyengine_uk/utils/income_tax.py"
 function = "dividend_tax_credit_on_taxed_dividends"
-finding = "person.simulation.tax_benefit_system.parameters(str(period))"
+finding = "person.simulation.tax_benefit_system.parameters(period.start)"
 reason = "The shared tax split needs the dividend credit for the calculation year, including in means tests that pass only a person and period."
 
 [[include.exception]]
