@@ -128,8 +128,15 @@ def _earnings_disregard_too_low(benunit, period):
     )
     # The permitted-work amount replaces the others (para 10A(2)). An income
     # entered for the family already takes its disregards off.
+    # A calculated replacement resolves the shortfall just as an entered
+    # one does, including when a partner still has taxable earnings.
+    replaced = benunit.any(earner & award) & (
+        benunit("housing_benefit_applied_standard_earnings_disregard", period)
+        > benunit("housing_benefit_special_earnings_disregard", period)
+    )
     return (
         (twenty_pounds | permitted_work)
+        & ~replaced
         & (benunit("housing_benefit_permitted_work_disregard", period) == 0)
         & (not stored_as_input(benunit, "housing_benefit_applicable_income", period))
     )

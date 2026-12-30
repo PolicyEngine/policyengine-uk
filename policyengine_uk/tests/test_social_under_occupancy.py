@@ -699,7 +699,8 @@ CARER = dict(
             {**WORK_RELATED, "employment_income": 5_200, "hours_worked": 416},
             {},
             2024,
-            4_789,
+            # Para 10A leaves only £4,706, so £8,000 × 86% is payable.
+            6_880,
             dict(housing_benefit_permitted_work_disregard=5_200),
             6_880,
         ),
@@ -724,7 +725,8 @@ CARER = dict(
             ),
             {},
             2024,
-            5_968.62,
+            # Para 10A leaves £5,881.20 below £6,916, so £8,000 × 86%.
+            6_880,
             dict(housing_benefit_permitted_work_disregard=5_200),
             6_880,
         ),
