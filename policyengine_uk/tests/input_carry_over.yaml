@@ -54,6 +54,8 @@ stops:
   - student_loan_counted_for_benefits
   - support_for_mortgage_interest_insurance_payments
   - support_for_mortgage_interest_months_on_benefit
+  - had_targeted_childcare_place
+  - targeted_childcare_first_term
   - tax_free_childcare_on_adoption_leave
   - tax_free_childcare_on_carers_leave
   - tax_free_childcare_on_qualifying_leave
