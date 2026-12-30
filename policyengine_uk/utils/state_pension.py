@@ -16,6 +16,7 @@ from policyengine_uk.utils.supplied_inputs import (
     _visible_branch_names,
     reads_nonderived_value,
     redefines,
+    stored_as_input,
     supplied_input,
 )
 from policyengine_uk.variables.gov.dwp.state_pension_age_addition import (
@@ -38,6 +39,7 @@ SPLIT_CACHE_INPUTS = frozenset(
     {
         *COMPONENTS,
         *SPLIT_INPUTS,
+        "state_pension_increase_in_payment",
         "state_pension_use_assessed_category_d",
         "state_pension_reported",
         "state_pension_reported_excluding_age_addition",
@@ -57,6 +59,7 @@ SPLIT_CACHE_INPUTS = frozenset(
 )
 BASIC, NEW, ADDITIONAL = range(len(COMPONENTS))
 FLOAT32 = np.finfo(np.float32)
+FIRST_SEPTEMBER_CPI_YEAR = 2010
 # The flat-rate leaf under gov.dwp.state_pension for each paid type, in the
 # order of the flat components (BASIC, NEW).
 RATE_LEAVES = (("BASIC", "basic_state_pension"), ("NEW", "new_state_pension"))
@@ -438,6 +441,59 @@ def _uprating(parameters, period, data_year):
         return 1.0
     september_cpi = parameters.gov.economic_assumptions.indices.september_cpi_uprating
     return september_cpi(period) / september_cpi(data_year)
+
+
+def declared_increase(person, period, parameters):
+    """The increase each person declares: how much of the report for
+    ``period`` it is, and what it pays in ``period``. Both are negative where
+    the person has none.
+
+    A report carried from an earlier year stays as entered, so the part of it
+    that is the increase is in the prices of that year, or of the year of the
+    declaration if that came later. What it pays has risen since with
+    September prices, whose index starts in 2010.
+
+    A year's input holds the negative default for those who left it out, so an
+    entry for one person doesn't end what another entered for an earlier year.
+    A stored value (including a projected column) is already in the prices of
+    its year.
+    """
+    name, report_name = "state_pension_increase_in_payment", "state_pension_reported"
+    latest = person(name, period)
+    if np.all(latest < 0):
+        return latest, latest
+    entered = np.full(len(latest), -1.0)
+    entry_year = np.full(len(latest), period.start.year)
+    year = period
+    while True:
+        first = year.start.year <= FIRST_SEPTEMBER_CPI_YEAR
+        if first or stored_as_input(person, name, year):
+            entry = person(name, year)
+            new = (entered < 0) & (entry >= 0)
+            if new.any():
+                report = np.maximum(person(report_name, year), 0)
+                entered = np.where(new, np.minimum(entry, report), entered)
+                entry_year = np.where(new, year.start.year, entry_year)
+        if first or np.all(entered >= 0):
+            break
+        year = year.last_year
+
+    observed = period
+    while observed.start.year > FIRST_SEPTEMBER_CPI_YEAR and not stored_as_input(
+        person, report_name, observed
+    ):
+        observed = observed.last_year
+    report_year = np.maximum(entry_year, observed.start.year)
+
+    in_report, paid = entered.copy(), entered.copy()
+    report = np.maximum(person(report_name, period), 0)
+    for start, end in set(zip(entry_year.tolist(), report_year.tolist())):
+        rows = (entered >= 0) & (entry_year == start) & (report_year == end)
+        until_report = _uprating(parameters, period_(end), start)
+        since_report = _uprating(parameters, period, end)
+        in_report[rows] = np.minimum(entered * until_report, report)[rows]
+        paid[rows] = in_report[rows] * since_report
+    return in_report.astype(np.float32), paid.astype(np.float32)
 
 
 def _cap_component(person, period, parameters, report, component):
