@@ -1,5 +1,6 @@
 from datetime import date, timedelta
 
+import numpy as np
 import pytest
 
 from policyengine_uk import Simulation
@@ -72,6 +73,52 @@ def test_periods_cannot_claim_the_same_penny():
         qualifying_hospitality_spending=1200,
         reduced_hospitality_spending=600,
         intermediate_hospitality_spending=600.01,
+    )
+    with pytest.raises(ValueError, match="overlap"):
+        sim.calculate("vat", 2021)
+
+
+def test_large_totals_that_add_up_to_the_penny():
+    sim = spending(
+        restaurants_and_hotels_consumption=100_000.05,
+        qualifying_hospitality_spending=100_000.05,
+        reduced_hospitality_spending=80_000.09,
+        intermediate_hospitality_spending=19_999.96,
+    )
+    # £80,000.09 × 5% + £19,999.96 × 12.5%
+    assert sim.calculate("vat", 2021)[0] == pytest.approx(6500, abs=0.01)
+
+
+def test_no_split_in_pennies_stops():
+    draw = np.random.default_rng(4009)
+    people, homes, expected = {}, {}, []
+    for i in range(120):
+        total = int(draw.integers(1, 10 ** int(draw.integers(3, 9))))
+        first = int(draw.integers(0, total + 1))
+        meals = int(draw.integers(0, total + 1))
+        people[f"p{i}"] = {"age": {2021: 42}}
+        homes[f"h{i}"] = {
+            "members": [f"p{i}"],
+            "restaurants_and_hotels_consumption": {2021: meals / 100},
+            "qualifying_hospitality_spending": {2021: meals / 100},
+            "recreation_consumption": {2021: (total - meals) / 100},
+            "qualifying_admissions_spending": {2021: (total - meals) / 100},
+            "reduced_hospitality_spending": {2021: first / 100},
+            "intermediate_hospitality_spending": {2021: (total - first) / 100},
+        }
+        expected.append((first * 0.05 + (total - first) * 0.125) / 100)
+    sim = Simulation(situation={"people": people, "households": homes})
+    np.testing.assert_allclose(
+        sim.calculate("vat", 2021), expected, rtol=1e-6, atol=0.01
+    )
+
+
+def test_a_pound_too_much_still_stops_at_large_totals():
+    sim = spending(
+        restaurants_and_hotels_consumption=100_000,
+        qualifying_hospitality_spending=100_000,
+        reduced_hospitality_spending=80_000,
+        intermediate_hospitality_spending=20_001,
     )
     with pytest.raises(ValueError, match="overlap"):
         sim.calculate("vat", 2021)
