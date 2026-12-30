@@ -23,6 +23,8 @@ def with_everyone_in_a_group(system, situation, builder):
         if not all(isinstance(group, dict) for group in groups.values()):
             continue
         listed = {name: _members(group, roles) for name, group in groups.items()}
+        if None in listed.values():
+            continue
         placed = set().union(*listed.values())
         left_out = [person for person in people if person not in placed]
         if not left_out or (len(groups) == 1 and not placed):
@@ -43,9 +45,18 @@ def with_everyone_in_a_group(system, situation, builder):
 
 
 def _members(group, roles):
-    """The people a group lists, in any role."""
+    """The people a group lists, in any role, or None if core refuses the list.
+
+    Core takes one name or number instead of a list.
+    """
     members = set()
     for role in roles:
-        people = group.get(role) or []
-        members.update([people] if isinstance(people, str) else map(str, people))
+        people = group.get(role)
+        if people is None:
+            continue
+        if isinstance(people, (str, int)):
+            people = [people]
+        if not isinstance(people, list):
+            return None
+        members.update(map(str, people))
     return members
