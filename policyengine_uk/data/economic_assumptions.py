@@ -287,18 +287,22 @@ ONE_YEAR_FACTS = frozenset(
         "best_start_expected_babies",
         "best_start_foods_pregnancy_paid_weeks",
         "best_start_pregnancy_weeks",
+        "carer_support_payment_weeks",
         "coronavirus_critical_worker_extra_income",
         "esa_contrib_assessed_assessment_phase_weeks",
         "esa_contrib_assessed_support_group_weeks",
         "esa_contrib_assessed_weekly_pension",
         "esa_contrib_assessed_work_related_group_weeks",
+        "has_other_uc_shared_rate_exemption",
         "housing_benefit_protected_social_rent",
         "is_before_child_benefit_terminal_date",
         "is_in_child_benefit_extension_period",
         "lifetime_isa_withdrawals",
         "lifetime_isa_withdrawals_towards_first_home",
+        "new_non_residential_lease_rent_net_present_value_already_charged",
         "new_non_residential_lease_rent_net_present_value_reported",
         "new_non_residential_lease_term",
+        "new_residential_lease_rent_net_present_value_already_charged",
         "new_residential_lease_rent_net_present_value_reported",
         "new_residential_lease_term",
         "pip_dl_communicating_verbally",
@@ -318,6 +322,8 @@ ONE_YEAR_FACTS = frozenset(
         "student_loan_counted_for_benefits",
         "support_for_mortgage_interest_insurance_payments",
         "support_for_mortgage_interest_months_on_benefit",
+        "had_targeted_childcare_place",
+        "targeted_childcare_first_term",
         "tax_free_childcare_on_adoption_leave",
         "tax_free_childcare_on_carers_leave",
         "tax_free_childcare_on_qualifying_leave",
@@ -433,6 +439,8 @@ RESIDENTIAL_PROPERTY_INPUTS = (
     # The let part of other_residential_property_value. One ratio for the
     # part and its total keeps the part within the total in every year.
     "buy_to_let_property_value",
+    # The surcharge compares it with the same 2026 bands as the main home.
+    "additional_home_value",
 )
 
 
@@ -444,6 +452,11 @@ def _uprating_index_map() -> dict:
     for variables in uprating.values():
         if "pension_credit_reported_capital" in variables:
             variables.append("housing_benefit_reported_capital")
+    # A projected column already includes each year's increase. For a
+    # household entry the pension calculation caps it before applying CPI.
+    uprating.setdefault(
+        "gov.economic_assumptions.yoy_growth.september_cpi_uprating", []
+    ).append("state_pension_increase_in_payment")
     return uprating
 
 
@@ -1038,6 +1051,10 @@ def uprate_residential_property(
             dtype=system.variables[asset].dtype
         )
         current_year.household[asset] = observed * ratio
+    # The surcharge must project its thresholds from the same observation.
+    current_year.household.attrs["residential_property_source_year"] = int(
+        previous_year.time_period
+    )
     return current_year
 
 

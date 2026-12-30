@@ -1,12 +1,5 @@
 from policyengine_uk.model_api import *
-from policyengine_uk.utils.benefit_cap import benefit_cap_exempts_carers
-from policyengine_uk.utils.benefit_unit import award_of_couple
-from policyengine_uk.variables.gov.dwp._legacy_award_payee import (
-    is_payee_of_couple_award,
-)
-from policyengine_uk.variables.gov.dwp.esa_income import (
-    income_related_esa_award_on_reports,
-)
+from policyengine_uk.utils.benefit_cap import benefit_cap_exempts_carers, guardian_share
 
 # HB Regs 2006 reg 75F(1) names, for each benefit, whose receipt (or
 # entitlement) lifts the cap.
@@ -53,7 +46,8 @@ class is_housing_benefit_benefit_cap_exempt_specified_benefit(Variable):
     entity = BenUnit
     label = "Exempt from the Housing Benefit benefit cap through a specified benefit"
     documentation = (
-        "Whether the claimant, partner or (for some benefits) a child or "
+        "Whether a specified benefit exempts the family for the whole year. "
+        "The claimant, partner or (for some benefits) a child or "
         "young person they are responsible for receives or is entitled to a "
         "benefit listed in HB Regs 2006 reg. 75F(1): employment and support "
         "allowance with the support component, industrial injuries benefit, "
@@ -112,38 +106,9 @@ class is_housing_benefit_benefit_cap_exempt_specified_benefit(Variable):
         def received_by(benefits, members):
             return add_for_members(benunit, period, benefits, members) > 0
 
-        # Reg 75F(1)(a): "the claimant or the claimant's partner is receiving
-        # an employment and support allowance ... which includes a support
-        # component". Contributory and income-related allowances both carry
-        # it; another member's allowance does not count. The couple's
-        # income-related award is claimant_or_partner_esa_income
-        # (award_of_couple), and it is received by its payee (reg 2(3A);
-        # is_on_income_related_esa reads the same).
-        couple_esa_award = award_of_couple(
-            benunit,
-            period,
-            "esa_income",
-            "esa_income_reported",
-            income_related_esa_award_on_reports,
-            claimant_or_partner,
-        )
-        receiving_income_related_esa = benunit.project(
-            couple_esa_award > 0
-        ) & is_payee_of_couple_award(
-            person,
-            period,
-            "esa_income_reported",
-            # WRA 2007 s.1(3)(c): not a member who has reached pensionable age.
-            can_claim=~person("is_SP_age", period),
-            couple=claimant_or_partner,
-        )
-        receiving_esa = (person("esa_contrib", period) > 0) | (
-            receiving_income_related_esa
-        )
-        esa_support_component = benunit.any(
-            claimant_or_partner
-            & receiving_esa
-            & person("esa_includes_support_component", period)
+        # The reduction handles the weeks after a part-year award ends.
+        esa_support_component = (
+            benunit("housing_benefit_esa_support_share", period) >= 1
         )
 
         # Reg 75F(1)(g): "the claimant is receiving universal credit". The
@@ -161,12 +126,7 @@ class is_housing_benefit_benefit_cap_exempt_specified_benefit(Variable):
         ) & (benunit("housing_benefit_pre_benefit_cap", period) > 0)
 
         # Reg 75F(1)(i), NI reg 73F(1)(ha): entitlement, not cash receipt.
-        guardians_allowance = parameters(
-            period
-        ).gov.dwp.benefit_cap.guardians_allowance_exempt & benunit.any(
-            (claimant_or_partner | young_person)
-            & person("is_entitled_to_guardians_allowance", period)
-        )
+        guardians_allowance = guardian_share(benunit, period, parameters, uc=False) == 1
 
         return (
             guardians_allowance

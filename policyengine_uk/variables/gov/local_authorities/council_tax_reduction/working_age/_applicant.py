@@ -11,6 +11,12 @@ Universal Credit follows its single or joint claimants.
 """
 
 from policyengine_uk.model_api import *
+from policyengine_uk.variables.gov.local_authorities.council_tax_reduction.council_tax_reduction_pensioner import (
+    welsh_mixed_age_applicant,
+)
+from policyengine_uk.variables.household.demographic.has_non_dependant_for_severe_disability_premium import (
+    counts_for_severe_disability_premium,
+)
 from policyengine_uk.variables.gov.local_authorities.council_tax_reduction.working_age._esa import (
     london_applicant_decisions,
 )
@@ -275,6 +281,36 @@ def working_age_adult_premium_conditions(benunit, period, parameters):
     """
     dwp = parameters(period).gov.dwp.disability_premia
     disability = benunit("disability_premium", period) > 0
+    # WSI 2013/3029 Sch 7 paras 9-10. The younger applicant's own award
+    # counts even when the separate legacy disability flag was not entered.
+    applicant = welsh_mixed_age_applicant(benunit, period)
+    if applicant.any():
+        person = benunit.members
+        payments = [
+            "pip",
+            "dla",
+            "armed_forces_independence_payment",
+            "war_pension_mobility_supplement",
+            "sda",
+        ]
+        long_term_incapacity_benefit = (person("incapacity_benefit", period) > 0) & (
+            person("incapacity_benefit_long_term", period) == 1
+        )
+        qualifies = (
+            (add(person, period, payments) > 0)
+            | long_term_incapacity_benefit
+            | person("is_blind", period)
+            | person("is_disabled_for_benefits", period)
+        )
+        disability = where(
+            benunit.any(applicant),
+            benunit.any(applicant & qualifies)
+            & ~benunit(
+                "council_tax_reduction_applicant_has_limited_capability_for_work",
+                period,
+            ),
+            disability,
+        )
     enhanced = benunit("council_tax_reduction_enhanced_disability_premium", period) > 0
     severe_weekly = (
         benunit("council_tax_reduction_severe_disability_premium", period)
@@ -297,12 +333,8 @@ def working_age_adult_premium_conditions(benunit, period, parameters):
     # The severe disability premium's non-dependants, as in
     # council_tax_reduction_premiums: every resident aged 18 or over outside
     # the head's family (the head alone) who neither receives a qualifying
-    # benefit nor is blind.
-    counted = (
-        (person("age", period) >= dwp.severe_non_dependant_age)
-        & ~person("receives_severe_disability_premium_qualifying_benefit", period)
-        & ~person("is_blind", period)
-    )
+    # benefit nor is blind, and has not been in hospital for over 52 weeks.
+    counted = counts_for_severe_disability_premium(person, period, parameters)
     others_counted = benunit.max(person.household.sum(counted)) - benunit.sum(
         counted & head
     )
