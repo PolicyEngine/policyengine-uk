@@ -8,7 +8,10 @@ class is_hospital_patient_for_over_52_weeks(Variable):
     documentation = (
         "Whether this person is listed in the household but is away as an "
         "in-patient in a hospital or similar institution, and has been away "
-        "for one unbroken stay of more than 52 weeks. For separate stays see "
+        "for one unbroken stay of more than 52 weeks. Enter true only for a year "
+        "in which more than half of the benefit weeks come after that point. For "
+        "a couple who are both away, count only the weeks when both have passed "
+        "it. For separate stays see "
         "hospital_linked_stays_exceed_52_weeks. Universal Credit considers "
         "each absence separately. Set this for a non-dependant, such as an "
         "adult son or daughter. "

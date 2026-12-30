@@ -77,6 +77,7 @@ def temporary_home(linked, couple=False, council="MAIDSTONE"):
     ],
 )
 def test_annual_exemption(weeks, couple):
+    # With 26 weeks or fewer the entry is false, a control that repeats main.
     linked = weeks > 26
     sim = temporary_home(linked, couple)
     # Regs 74 and 79. Annual approximation charges either 52 x £20.40
@@ -104,7 +105,11 @@ def test_hospital_input_guidance():
     assert "next benefit week" in guidance
     assert "26 weeks" in guidance
     assert "Oxford" in guidance and "substantial" in guidance
+    assert "fewest exempt weeks" in guidance
+    assert "when both partners are exempt" in guidance
+    assert "English and Scottish pensioner" in guidance
     assert LINKED in variables[CONTINUOUS].documentation
+    assert "more than half of the benefit weeks" in variables[CONTINUOUS].documentation
 
 
 @pytest.mark.parametrize(
