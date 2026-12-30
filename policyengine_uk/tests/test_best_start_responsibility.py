@@ -83,5 +83,26 @@ def test_saved_claim_covers_the_pregnancy_but_not_a_separate_birth():
 
 def test_foster_baby_does_not_displace_a_prenatal_claim():
     pregnant = {**CARER, "best_start_pregnancy_weeks": 24}
-    family = ([pregnant, {**LOOKED_AFTER, "age": 0}], ON_UC)
-    assert grants(2019, [family])[0] == pytest.approx(600, abs=0.01)
+    twins = {**ON_UC, "best_start_expected_babies": 2}
+    family = ([pregnant, {**LOOKED_AFTER, "age": 0}], twins)
+    # Schedule 2 para 6 gives £600 + £300 plus the £300 multiple supplement.
+    assert grants(2019, [family])[0] == pytest.approx(1200.0000, abs=0.01)
+
+
+def test_recognition_and_foster_siblings_in_2026():
+    recognised = {**LOOKED_AFTER, "best_start_responsible_for_looked_after_child": True}
+    baby = {"age": 0}
+    twin = {**baby, "child_limit_multiple_birth_exception": True}
+    older = {**LOOKED_AFTER, "age": 8}
+    families = [
+        ([CARER, {**LOOKED_AFTER, "age": 2}], ON_UC),
+        ([CARER, {**recognised, "age": 2}], ON_UC),
+        ([CARER, {**recognised, "age": 8}, baby], ON_UC),
+        ([CARER, older, baby], ON_UC),
+        ([CARER, older, baby, twin], ON_UC),
+    ]
+    # A recognised sibling counts. With only foster siblings, twins bring
+    # the first rate and two subsequent rates (£796.65 + 2 × £398.35).
+    assert grants(2026, families) == pytest.approx(
+        [0.0000, 331.9500, 398.3500, 796.6500, 1593.3500], abs=0.001
+    )
