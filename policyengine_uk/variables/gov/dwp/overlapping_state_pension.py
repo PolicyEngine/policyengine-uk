@@ -26,6 +26,7 @@ def state_pension_overlapping_part(person, period, age_addition_overlaps: bool):
             "additional_state_pension",
             "state_pension_age_addition",
             "category_d_state_pension",
+            "state_pension_deferral_increase",
         ],
     )
     pension_type = person("state_pension_type", period)
@@ -46,7 +47,13 @@ def state_pension_overlapping_part(person, period, age_addition_overlaps: bool):
         )
         additional = where(uses_split, cap_additional, additional)
         components = where(
-            uses_split, cap_basic + cap_new + cap_additional + age_addition, components
+            uses_split,
+            cap_basic
+            + cap_new
+            + cap_additional
+            + age_addition
+            + person("state_pension_deferral_increase", period),
+            components,
         )
     not_overlapping = old_system * additional
     if not age_addition_overlaps:

@@ -12,6 +12,7 @@ from policyengine_uk.utils.single_precision import (
     exact_pence,
     exact_weekly_pence,
     lower_bound,
+    source_total,
     upper_bound,
 )
 
@@ -107,3 +108,12 @@ def test_reading_small_amounts_raises_no_underflow_warning():
     with np.errstate(all="raise"):
         exact_amount_if_unique(amounts)
         exact_difference(amounts, np.zeros_like(amounts))
+
+
+def test_source_pennies_across_float32_step_change():
+    pounds = np.array([131_071.99, 131_072.00, 131_072.01, 131_072.02])
+    stored = pounds.astype(np.float32)
+    assert stored[2] == stored[3]
+    np.testing.assert_array_equal(source_total(stored, pounds, pounds), pounds)
+    # A different total remains authoritative.
+    assert source_total(np.float32(131_073), 131_072, 131_072) == 131_073

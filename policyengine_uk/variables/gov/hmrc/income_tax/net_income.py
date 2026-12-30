@@ -1,7 +1,23 @@
 from policyengine_uk.model_api import *
 from policyengine_uk.utils.income_tax import net_income_from_adjusted_net_income
-from policyengine_uk.utils.single_precision import exact_difference
-from policyengine_uk.utils.supplied_inputs import supplied_input
+from policyengine_uk.utils.single_precision import (
+    exact_amount_if_unique,
+    exact_difference,
+    source_total,
+)
+from policyengine_uk.utils.supplied_inputs import (
+    is_supplied_input,
+    redefines,
+    supplied_input,
+)
+from policyengine_uk.variables.gov.hmrc.income_tax.bases.taxable_employment_income import (
+    taxable_earnings,
+    taxable_employment_income,
+)
+from policyengine_uk.variables.gov.hmrc.income_tax.reliefs.net_income_before_trade_loss_relief import (
+    income_before_trade_loss_relief,
+    net_income_before_trade_loss_relief,
+)
 
 
 class net_income(Variable):
@@ -42,3 +58,43 @@ class net_income(Variable):
                 person("trade_loss_relief_against_general_income", period),
             ),
         )
+
+
+def net_income_for_rate_test(person, period, parameters):
+    """Read the source sums before the float32 caches round them twice."""
+
+    def entered_or_reformed(variable):
+        name = variable.__name__
+        return is_supplied_input(
+            person, name, period, person(name, period)
+        ) or redefines(person, variable, period)
+
+    stored = person("net_income", period)
+    if (
+        entered_or_reformed(net_income)
+        or supplied_input(person, "adjusted_net_income", period) is not None
+    ):
+        return exact_amount_if_unique(stored)
+
+    before = person("net_income_before_trade_loss_relief", period)
+    total = exact_amount_if_unique(before)
+    if not entered_or_reformed(net_income_before_trade_loss_relief):
+        calculated = income_before_trade_loss_relief(person, period, parameters)
+        # The component sum already restores unambiguous pennies. Replace
+        # the earnings term where pay plus benefits lost a penny in storage.
+        components = parameters(
+            period
+        ).gov.hmrc.income_tax.adjusted_net_income_components
+        if "taxable_employment_income" in components and not entered_or_reformed(
+            taxable_employment_income
+        ):
+            earnings = person("taxable_employment_income", period)
+            pay = taxable_earnings(person, period)
+            calculated = calculated + (
+                source_total(earnings, pay, pay) - exact_amount_if_unique(earnings)
+            )
+        total = source_total(before, calculated, calculated)
+    loss = exact_amount_if_unique(
+        person("trade_loss_relief_against_general_income", period)
+    )
+    return source_total(stored, max_(0, total - loss), total)
