@@ -3,7 +3,7 @@
 The Tax Credits (Income Thresholds and Determination of Rates) Regulations 2002
 (SI 2002/2008) regs 7 and 8 work out each element by the day. The annual rate is
 divided by the days in the tax year, rounded up to the nearest penny, and
-multiplied by the days in the award, which the model takes as the whole year.
+multiplied by the days in the relevant period.
 """
 
 from calendar import isleap
@@ -26,7 +26,9 @@ def rounded_down(amount):
     return np.floor(np.round(amount, 6))
 
 
-def element_for_year(annual_rate, period):
+def element_for_year(annual_rate, period, award_days=None):
     """An element's maximum rate for the year (reg 7(3) and 8(3) Steps 1 and 2)."""
     days = days_in_tax_year(period)
-    return rounded_up(annual_rate * 100 / days) * days / 100
+    if award_days is None:
+        award_days = days
+    return rounded_up(annual_rate * 100 / days) * award_days / 100

@@ -1,5 +1,14 @@
 description: Maximum Parents' Learning Allowance for full-time undergraduate students with dependent children.
 values:
+  2015-01-01: 1573
+  2017-01-01: 1617
+  2018-01-01: 1669
+  2019-01-01: 1716
+  2020-01-01: 1766
+  2021-01-01: 1821
+  2022-01-01: 1863
+  2023-01-01: 1915
+  2024-01-01: 1963
   2025-01-01: 2_024
   2026-01-01: 2_024
 metadata:
@@ -7,6 +16,28 @@ metadata:
   period: year
   label: Parents' Learning Allowance maximum amount
   reference:
+    - title: Education (Student Support) Regulations 2011, Part 5 Chapter 4, as in force on 1 August 2015
+      href: https://www.legislation.gov.uk/uksi/2011/1986/part/5/chapter/4/2015-08-01
+    - title: Education (Student Support) Regulations 2011, Part 5 Chapter 4, as in force on 1 August 2021
+      href: https://www.legislation.gov.uk/uksi/2011/1986/part/5/chapter/4/2021-08-01
+    - title: Education (Student Support) Regulations 2011, regulations 44 to 47, 2016/17
+      href: https://www.legislation.gov.uk/uksi/2011/1986/part/5/chapter/4/2016-08-01
+    - title: Student support amendments, SI 2017/114
+      href: https://www.legislation.gov.uk/uksi/2017/114/made
+    - title: Student support amendments, SI 2018/137
+      href: https://www.legislation.gov.uk/uksi/2018/137/made
+    - title: Student support amendments, SI 2019/142
+      href: https://www.legislation.gov.uk/uksi/2019/142/made
+    - title: Student support amendments, SI 2020/48
+      href: https://www.legislation.gov.uk/uksi/2020/48/made
+    - title: Student support amendments, SI 2021/1348 (2022/23 figures confirmed by SI 2023/74)
+      href: https://www.legislation.gov.uk/uksi/2021/1348/made
+    - title: Student support amendments, SI 2023/74
+      href: https://www.legislation.gov.uk/uksi/2023/74/made
+    - title: Student support amendments, SI 2024/85
+      href: https://www.legislation.gov.uk/uksi/2024/85/made
+    - title: Student support amendments, SI 2025/162
+      href: https://www.legislation.gov.uk/uksi/2025/162/made
     - title: Support with living and other costs 2026 to 2027 academic year
       href: https://www.gov.uk/government/publications/tuition-fees-and-student-support-2026-to-2027-academic-year/support-with-living-and-other-costs-2026-to-2027-academic-year
     - title: Explanatory Memorandum to the Education (Student Support) (Amendment) Regulations 2025
