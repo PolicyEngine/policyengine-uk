@@ -41,8 +41,21 @@ from taxable income, not a cash top-up. Under relief at source the £3,600
 gross contribution is £2,880 paid by the contributor plus £720 (20%) that the
 pension provider claims from HMRC and adds to the pension
 ([Finance Act 2004 s. 192](https://www.legislation.gov.uk/ukpga/2004/12/section/192)).
-PolicyEngine does not represent the £720 claim as a payment, and with no
-taxable income the deduction saves no income tax. Statutory Sick Pay and
+With no taxable income the deduction saves no income tax.
+`personal_pension_relief_shortfall` reports the missing £720 separately.
+`household_net_income` still subtracts the gross contribution and does
+not include this correction.
+
+From 2015-16 the shortfall compares basic-rate relief on the eligible
+personal contribution with the income tax saved by the deduction. The
+calculation keeps employee pension relief and the person's elections in
+place and excludes separate tax charges. For example, on £14,000 of wages
+in London in 2025-26, the deduction saves (£14,000 − £12,570) × 20% = £286.
+The shortfall is £720 − £286 = £434. If the deduction already saves at
+least £720, the shortfall is zero. This comparison cannot correct excess
+relief or calculate an additional higher-rate claim.
+
+Statutory Sick Pay and
 Statutory Maternity Pay were added to relevant earnings by
 [#2464](https://github.com/PolicyEngine/policyengine-uk/pull/2464), merged on
 19 October 2026.
