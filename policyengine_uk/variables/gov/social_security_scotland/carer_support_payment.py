@@ -1,6 +1,7 @@
 from policyengine_uk.model_api import *
 from policyengine_uk.utils.overlapping_benefits import (
     HALF_PENNY,
+    assessed_jsa_overlap,
     award_after_overlap,
     award_share,
     war_widows_pension_in,
@@ -23,8 +24,9 @@ class carer_support_payment(Variable):
         "Where the overlapping benefit is above the carer rate in some weeks "
         "and lower or absent in others, for example when it is paid for part "
         "of the year, the annual comparison pays less than the weekly rule "
-        "would; annual inputs carry no dates to do better. A war widow's "
-        "pension is the exception: war_widows_pension_weeks gives the weeks "
+        "would. Assessed contribution-based JSA comes off only in its "
+        "payable weeks where award duration is known. For a war widow's "
+        "pension, war_widows_pension_weeks gives the weeks "
         "it was paid for. A full-year pension comes off for the award weeks "
         "only, inferred from whole multiples of the weekly rate. Where the "
         "duration is unknown or both periods are partial, the model leaves "
@@ -50,7 +52,21 @@ class carer_support_payment(Variable):
             person, period, overlapping, csp.overlapping_benefits
         )
         rate = csp.rate if period.start.year >= 2025 else 0
-        paid, _ = award_after_overlap(
-            pre_overlap, overlapping, pension, share, award_share(pre_overlap, rate)
+        duration = award_share(pre_overlap, rate)
+        assessed = assessed_jsa_overlap(
+            person,
+            period,
+            csp.overlapping_benefits,
+            pre_overlap,
+            overlapping,
+            pension,
+            share,
+            duration,
         )
+        paid, _ = award_after_overlap(
+            pre_overlap, overlapping, pension, share, duration
+        )
+        if assessed is not None:
+            active, amount, _ = assessed
+            paid = where(active, amount, paid)
         return where(paid < HALF_PENNY, 0, paid)

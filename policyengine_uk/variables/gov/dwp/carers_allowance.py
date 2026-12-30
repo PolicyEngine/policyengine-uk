@@ -1,5 +1,6 @@
 from policyengine_uk.model_api import *
 from policyengine_uk.utils.overlapping_benefits import (
+    assessed_jsa_overlap,
     award_after_overlap,
     carer_award_duration,
     carer_maternity_overlap,
@@ -36,7 +37,9 @@ class carers_allowance(Variable):
         "Where the overlapping benefit exceeds the carer rate in some weeks "
         "and falls short of it or stops in others, for example when it starts "
         "partway through the year, the annual comparison pays less than the "
-        "weekly rule would. Enter maternity_allowance_weeks to limit that "
+        "weekly rule would. From 2025 assessed GB contribution-based JSA "
+        "comes off only in its payable weeks where award duration is known. "
+        "Enter maternity_allowance_weeks to limit that "
         "deduction to paid weeks. Where both payments vary, assume the "
         "spells end together. War_widows_pension_weeks gives "
         "the pension duration. A full-year pension comes off for the award "
@@ -134,6 +137,21 @@ class carers_allowance(Variable):
                 share_paid,
                 paid,
             )
+        assessed = assessed_jsa_overlap(
+            person,
+            period,
+            benefits,
+            pre_overlap,
+            overlapping,
+            pension,
+            share,
+            award_year,
+            allowance=True,
+            share_paid=share_paid,
+        )
+        if assessed is not None:
+            active, amount, _ = assessed
+            paid = where(active, amount, paid)
         # Where an overlapping benefit equals the award, float32 leaves about a
         # thousandth of a pound, which is not a payment; a penny is.
         return where(paid < HALF_PENNY, 0, paid)

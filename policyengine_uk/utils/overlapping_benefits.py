@@ -3,6 +3,10 @@
 import numpy as np
 
 from policyengine_uk.model_api import *
+from policyengine_uk.utils.supplied_inputs import is_supplied_input
+from policyengine_uk.variables.gov.dwp.jsa_contrib_calculated import (
+    assessed_payable_weeks,
+)
 
 # Less than this over a year is 32-bit rounding, not a payment.
 HALF_PENNY = 0.005
@@ -124,6 +128,75 @@ def award_after_overlap(award, overlapping, pension, share, award_year, share_pa
     return left, weeks_left
 
 
+def assessed_jsa_overlap(
+    person,
+    period,
+    benefits,
+    gross,
+    overlap,
+    pension,
+    share,
+    duration,
+    *,
+    allowance=False,
+    share_paid=1,
+):
+    """Return the award and positive weeks where assessed JSA gives a spell.
+
+    Keep the annual comparison elsewhere. As in income_support_spells,
+    put JSA in free weeks first, overlapping other timed payments only
+    where the year has no room. The carer award ends with those payments.
+    """
+    if period.start.year < 2025 or "jsa_contrib" not in benefits:
+        return None
+    assessed = person("jsa_contrib_use_assessed_award", period)
+    if not assessed.any():
+        return None
+    jsa = person("jsa_contrib", period)
+    active = (
+        assessed & (jsa > 0) & (duration > 0) & ~in_northern_ireland(person, period)
+    )
+    if not active.any() or is_supplied_input(person, "jsa_contrib", period, jsa):
+        return None
+    calculated = person("jsa_contrib_calculated", period)
+    if is_supplied_input(person, "jsa_contrib_calculated", period, calculated):
+        return None
+    p = person.simulation.tax_benefit_system.parameters(period).gov.dwp.JSA.contrib
+    weeks = assessed_payable_weeks(person, period, p)
+    active &= (weeks > 0) & (jsa == calculated) & (overlap >= jsa)
+    # The assessment pays a constant penny rate in every complete week.
+    weekly = np.round(jsa.astype(float) / np.maximum(1, weeks), 2)
+    length = duration * WEEKS_IN_YEAR
+    war = where(pension > 0, share * WEEKS_IN_YEAR, 0)
+    maternity = ma = 0
+    if allowance and "maternity_allowance" in benefits:
+        count = person("maternity_allowance_weeks", period)
+        amount = max_(0, person("maternity_allowance", period))
+        maternity = where((count > 0) & (count < WEEKS_IN_YEAR), amount, 0)
+        ma = where(maternity > 0, count, 0)
+    # Retain the existing pension rule for two undated partial awards.
+    war = where((duration == 1) | (share == 1) | (ma > 0), war, 0)
+    steady = share_paid * (overlap - jsa - pension - maternity)
+    rate = (gross.astype(float) - steady) / where(length > 0, length, 1)
+    war_rate = pension / np.maximum(1, war)
+    ma_rate = maternity / np.maximum(1, ma)
+    # Count back from year end. Both existing timed spells end there.
+    end = max_(war, ma)
+    start = max_(0, min_(end, WEEKS_IN_YEAR - weeks))
+    boundaries = [0, min_(war, ma), end, WEEKS_IN_YEAR]
+    paid = payable = 0
+    for low, high in zip(boundaries, boundaries[1:]):
+        stop = min_(length, high)
+        span = max_(0, stop - low)
+        shared = max_(0, min_(stop, start + weeks) - max_(low, start))
+        balance = rate - (war > low) * war_rate - (ma > low) * ma_rate
+        for count, net in ((span - shared, balance), (shared, balance - weekly)):
+            positive = net * WEEKS_IN_YEAR > HALF_PENNY
+            paid += count * where(positive, net, 0)
+            payable += count * positive
+    return active, paid, payable
+
+
 def carer_support_payable_weeks(person, period, csp, *, additional=False):
     """Weeks payable under SSI 2023/302 regs 14A, 14B and 16.
 
@@ -209,6 +282,23 @@ def carer_support_payable_weeks(person, period, csp, *, additional=False):
         & (war_pension == 0)
     )
     estimated = where(cancelled, paid / safe_rate, estimated)
+    assessed = assessed_jsa_overlap(
+        person,
+        period,
+        csp.overlapping_benefits,
+        gross,
+        overlap,
+        war_pension,
+        war_share,
+        award_year,
+    )
+    if assessed is not None and not is_supplied_input(
+        person, "carer_support_payment", period, paid
+    ):
+        active, amount, payable = assessed
+        estimated = where(
+            active & (abs(paid - amount) < HALF_PENNY), payable, estimated
+        )
     supplied = person("carer_support_payment_weeks", period)
     if additional:
         care = person("carer_additional_person_weeks", period)
