@@ -1,0 +1,309 @@
+# SI 2014/2147 regs 3 and 4, DfE guidance A1.3 and A1.4.
+# 570 / 3 = 190 hours per term. At £8.90 that is £1,691.
+# The model uses £8.28 for earlier years here, or £1,573.20 per term.
+- name: Annual UC earnings above £15,400 without assessment periods
+  period: 2026
+  absolute_error_margin: 0.01
+  input: &annual
+    age: 2
+    date_of_birth: 20240331
+    country: ENGLAND
+    universal_credit: 1000
+    uc_earned_income_before_work_allowance: 16000
+    extended_childcare_entitlement_eligible: false
+  output:
+    targeted_childcare_entitlement: 0
+
+- name: Three periods totalling £3,800 pass with no start term supplied
+  period: 2026
+  absolute_error_margin: 0.01
+  input: &periods
+    <<: *annual
+    targeted_childcare_earned_income_latest_assessment_period: 1400
+    targeted_childcare_earned_income_second_latest_assessment_period: 1400
+    targeted_childcare_earned_income_third_latest_assessment_period: 1000
+  output:
+    targeted_childcare_entitlement: 5073
+
+- name: November qualification funds January only
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    <<: *periods
+    targeted_childcare_first_term: 3
+  output:
+    targeted_childcare_entitlement: 1691
+
+- name: Only the older sibling has a continuing place after earnings rise
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    people:
+      parent:
+        age: 36
+      older:
+        age: 3
+        date_of_birth: 20231002
+        had_targeted_childcare_place: true
+      younger:
+        age: 1
+        date_of_birth: 20241102
+    benunits:
+      family:
+        members: [parent, older, younger]
+        universal_credit: 1000
+        targeted_childcare_earned_income_latest_assessment_period: 1600
+        targeted_childcare_earned_income_second_latest_assessment_period: 1600
+        targeted_childcare_earned_income_third_latest_assessment_period: 1600
+  output:
+    targeted_childcare_entitlement: [0, 3382, 0]
+
+- name: London lone parent with £16,000 profit keeps the summer term
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    people:
+      parent:
+        age: 36
+        self_employment_income: 16000
+      child:
+        age: 3
+        had_targeted_childcare_place: true
+    benunits:
+      family:
+        members: [parent, child]
+    households:
+      home:
+        members: [parent, child]
+        region: LONDON
+  output:
+    targeted_childcare_entitlement: [0, 1691]
+
+- name: UC alone qualifies for a January 2018 start
+  period: 2017
+  absolute_error_margin: 0.01
+  input: &old
+    age: 2
+    date_of_birth: 20151002
+    country: ENGLAND
+    universal_credit: 1000
+    targeted_childcare_first_term: 3
+    targeted_childcare_earned_income_latest_assessment_period: 1600
+    targeted_childcare_earned_income_second_latest_assessment_period: 1600
+    targeted_childcare_earned_income_third_latest_assessment_period: 1600
+  output:
+    targeted_childcare_entitlement: 1573.20
+
+- name: A January 2018 place continues for two terms despite the new limit
+  period: 2018
+  absolute_error_margin: 0.01
+  input:
+    <<: *old
+    age: 3
+    had_targeted_childcare_place: true
+  output:
+    targeted_childcare_entitlement: 3146.40
+
+- name: First request in May 2018 fails the new earnings test
+  period: 2018
+  absolute_error_margin: 0.01
+  input:
+    <<: *old
+    age: 3
+    targeted_childcare_first_term: 2
+  output:
+    targeted_childcare_entitlement: 0
+
+- name: September tax credit start after a March birthday
+  period: 2018
+  absolute_error_margin: 0.01
+  input:
+    age: 2
+    date_of_birth: 20160331
+    meets_working_tax_credit_criteria_for_targeted_childcare_entitlement: true
+    targeted_childcare_first_term: 2
+  output:
+    targeted_childcare_entitlement: 3146.40
+
+- name: September start on Income Support leaves April to working parent hours
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    age: 2
+    date_of_birth: 20240331
+    income_support: 100
+    targeted_childcare_first_term: 2
+    extended_childcare_entitlement_eligible: true
+  output:
+    targeted_childcare_entitlement: 3382
+    # 30 hours in April and 15 extra hours in each later term.
+    extended_childcare_entitlement_per_child: 6764
+
+- name: A child in care can start in January without family eligibility
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    age: 2
+    date_of_birth: 20240331
+    is_looked_after_child: true
+    targeted_childcare_entitlement_eligible: false
+    targeted_childcare_first_term: 3
+  output:
+    targeted_childcare_entitlement: 1691
+
+- name: A prior place does not extend England's scheme to Wales
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    country: WALES
+    age: 3
+    had_targeted_childcare_place: true
+  output:
+    targeted_childcare_entitlement: 0
+
+- name: April qualification respects the birthday boundary for 20240331
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    age: 2
+    date_of_birth: 20240331
+    targeted_childcare_entitlement_eligible: true
+    targeted_childcare_first_term: 1
+  output:
+    targeted_childcare_entitlement: 5073
+
+- name: April qualification respects the birthday boundary for 20240401
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    age: 2
+    date_of_birth: 20240401
+    targeted_childcare_entitlement_eligible: true
+    targeted_childcare_first_term: 1
+  output:
+    targeted_childcare_entitlement: 3382
+
+- name: April qualification respects the birthday boundary for 20240831
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    age: 2
+    date_of_birth: 20240831
+    targeted_childcare_entitlement_eligible: true
+    targeted_childcare_first_term: 1
+  output:
+    targeted_childcare_entitlement: 3382
+
+- name: April qualification respects the birthday boundary for 20240901
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    age: 2
+    date_of_birth: 20240901
+    targeted_childcare_entitlement_eligible: true
+    targeted_childcare_first_term: 1
+  output:
+    targeted_childcare_entitlement: 1691
+
+- name: April qualification respects the birthday boundary for 20241231
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    age: 1
+    date_of_birth: 20241231
+    targeted_childcare_entitlement_eligible: true
+    targeted_childcare_first_term: 1
+  output:
+    targeted_childcare_entitlement: 1691
+
+- name: April qualification respects the birthday boundary for 20250101
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    age: 1
+    date_of_birth: 20250101
+    targeted_childcare_entitlement_eligible: true
+    targeted_childcare_first_term: 1
+  output:
+    targeted_childcare_entitlement: 0
+
+- name: Qualification after December leaves no funded term in this model year
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    <<: *periods
+    targeted_childcare_first_term: 4
+  output:
+    targeted_childcare_entitlement: 0
+    is_child_receiving_targeted_childcare: false
+
+- name: Twins qualify separately through DLA in April and family income in January
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    people:
+      parent:
+        age: 36
+      first:
+        age: 2
+        date_of_birth: 20240331
+        dla: 1000
+        targeted_childcare_first_term: 1
+      second:
+        age: 2
+        date_of_birth: 20240331
+        targeted_childcare_first_term: 3
+    benunits:
+      family:
+        members: [parent, first, second]
+        income_support: 1000
+  output:
+    targeted_childcare_entitlement: [0, 5073, 1691]
+
+# An entered annual share alone would bring all three terms, £4,719.60.
+- name: A first start next April brings nothing beside an entered annual share
+  period: 2017
+  absolute_error_margin: 0.01
+  input:
+    <<: *old
+    date_of_birth: 20150331
+    early_years_term_share_before_school: 1
+    targeted_childcare_first_term: 4
+  output:
+    targeted_childcare_entitlement: 0
+
+# The start decides (SI 2014/2147 reg 4(3)).
+- name: A first start in January brings one term beside an entered annual share
+  period: 2017
+  absolute_error_margin: 0.01
+  input:
+    <<: *old
+    date_of_birth: 20150331
+    early_years_term_share_before_school: 1
+    targeted_childcare_first_term: 3
+  output:
+    targeted_childcare_entitlement: 1573.20
+
+# The child is two after 1 September, so the first term is January (reg 3(4)).
+- name: A birthday on 1 September leaves one term beside an entered annual share
+  period: 2017
+  absolute_error_margin: 0.01
+  input:
+    <<: *old
+    date_of_birth: 20150901
+    early_years_term_share_before_school: 1
+    targeted_childcare_first_term: 1
+  output:
+    targeted_childcare_entitlement: 1573.20
+
+# The child is three in December, so only September to December is left.
+- name: The hours for three-year-olds end the place beside an entered annual share
+  period: 2017
+  absolute_error_margin: 0.01
+  input:
+    <<: *old
+    date_of_birth: 20141201
+    early_years_term_share_before_school: 1
+    targeted_childcare_first_term: 2
+  output:
+    targeted_childcare_entitlement: 1573.20
