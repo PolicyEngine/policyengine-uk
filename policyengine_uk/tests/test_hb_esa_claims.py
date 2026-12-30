@@ -112,13 +112,76 @@ def test_different_members(region, year):
         claim(year, name, region=region, rent=6000)
         for name in (None, "recipient", "worker")
     ]
-    # November 2017 (GB), September 2018 (NI): most of each fiscal year.
-    shared = year <= 2017
+    # SR 2006/405 Sch 5 para 17(2)(b)(iv)(bb), 3 April 2017 to 17 September 2018.
+    shared = region == "NORTHERN_IRELAND" and year == 2017
     for result in results:
         assert bool(result(CONDITION)) == shared
-    if region == "NORTHERN_IRELAND" and year == 2017:
+    if shared:
         assert results[0]() == pytest.approx(6000 - 0.65 * (11572.60 - 9061), abs=0.01)
     assert results[0]() == max(results[1](), results[2]())
+
+
+@pytest.mark.parametrize(
+    "region, year, premium",
+    [
+        ("LONDON", 2015, 45.95),
+        ("LONDON", 2016, 45.95),
+        ("LONDON", 2017, 46.60),
+        ("NORTHERN_IRELAND", 2016, 45.95),
+    ],
+)
+def test_the_disabled_partner_has_to_work(region, year, premium):
+    result = couple(
+        region,
+        year,
+        {"is_disabled_for_benefits": True, "private_pension_income": 3000},
+        {},
+    )
+    # Sch 4 para 17(2)(b)(iv)(bb): £20 for the premium, no £17.10.
+    allowance = 114.85 + premium
+    taper = 0.65 * (3000 + 7800 - (20 + allowance) * 52)
+    assert result("housing_benefit") == pytest.approx(6000 - taper, abs=0.01)
+    assert not result(CONDITION)
+
+
+@pytest.mark.parametrize("region", ["LONDON", "NORTHERN_IRELAND"])
+@pytest.mark.parametrize("esa_phase", ["assessment", "support"])
+def test_until_2017_the_applicable_amount_decides_as_well(region, esa_phase):
+    support = esa_phase == "support"
+    award = {
+        "esa_contrib_reported": 5701.80 if support else 3801.20,
+        "esa_includes_support_component": support,
+        "is_housing_benefit_claimant": True,
+    }
+    facts = (region, 2016, award, {"is_disabled_for_benefits": True}, {LCW: True})
+    # Sch 3 para 13(9) rules out the premium, so only a component meets
+    # para 17(2)(b)(iv)(aa).
+    assert bool(couple(*facts)(CONDITION)) == support
+
+
+def couple(region, year, first, worker, family=None):
+    """A couple without children, the second working 16 hours for £7,800."""
+
+    def dated(values):
+        return {k: {year: v} for k, v in values.items()}
+
+    home = {
+        "region": region,
+        "tenure_type": "RENT_FROM_COUNCIL",
+        "num_bedrooms": 1,
+        "rent": 6000,
+    }
+    family = {"is_married": True, "would_claim_uc": False, **(family or {})}
+    first = {"age": 45, "housing_benefit_reported": 1, **first}
+    worker = {"age": 44, "hours_worked": 832, "employment_income": 7800, **worker}
+    simulation = Simulation(
+        situation={
+            "people": {"first": dated(first), "worker": dated(worker)},
+            "benunits": {"family": {"members": ["first", "worker"], **dated(family)}},
+            "households": {"home": {"members": ["first", "worker"], **dated(home)}},
+        }
+    )
+    return lambda name: float(simulation.calculate(name, year)[0])
 
 
 @pytest.mark.parametrize("limited", [False, True, None])

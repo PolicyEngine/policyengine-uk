@@ -27,10 +27,10 @@ from policyengine_uk.variables.gov.dwp.housing_benefit.housing_benefit_eligible_
 def _applicable_amount_too_low(benunit, period):
     """Whether the applicable amount leaves out something the law gives this
     family (SI 2006/213 Sch 3): the children's amounts (para 2, #2825), an ESA
-    component (paras 23 and 24, #3742), the full allowance for a single
+    component that the entries don't confirm (paras 23 and 24), the full allowance for a single
     claimant under 25 on main-phase ESA (paras 1(1)(a) and 1A), or the
     disability premium for an award or blindness entered without the
-    disability indicator (para 13, #3429)."""
+    disability indicator (para 13), where an entry rules it out."""
     name = "housing_benefit_applicable_amount"
     if stored_as_input(benunit, name, period):
         # An entered amount is complete. The engine stores 0 for the families
@@ -243,8 +243,8 @@ class housing_benefit_entitlement(Variable):
         # taper already takes too much, and the spare bedroom reduction would
         # usually take the award further from the law. Keep the whole rent
         # above the applicable amount there until the children's amounts
-        # (#2825), the ESA components (#3742) and the premium (#3429) are added
-        # and the model works out the under-25 allowance and the disregards.
+        # (#2825) are added and the model works out the under-25 allowance and
+        # the disregards.
         keeps_whole_rent = _applicable_amount_too_low(
             benunit, period
         ) | _earnings_disregard_too_low(benunit, period)
