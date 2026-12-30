@@ -6,9 +6,10 @@ class adult_dependants_grant_dependants_income(Variable):
     entity = Person
     label = "Combined dependant and partner income for Adult Dependants' Grant"
     documentation = (
-        "Enter prior-year residual income of the partner and adult dependants plus "
-        "dependent children's net income. By default the same regulation 47 "
-        "assessment applies to care leavers and other students."
+        "For a care leaver, enter the partner's and adult dependants' prior-year "
+        "residual income plus dependent children's net income. Other students "
+        "can enter this total as adult_dependants_grant_household_income. "
+        "Both default to the same estimate for the calculation year."
     )
     definition_period = YEAR
     unit = GBP

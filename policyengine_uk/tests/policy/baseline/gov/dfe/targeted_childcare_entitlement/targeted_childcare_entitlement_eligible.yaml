@@ -110,3 +110,17 @@
         extended_childcare_entitlement_eligible: false
   output:
     targeted_childcare_entitlement_eligible: true
+
+- name: Before April 2018 UC qualifies only in England, independently of Income Support
+  period: 2017
+  input:
+    country: [ENGLAND, ENGLAND, ENGLAND, ENGLAND, SCOTLAND, WALES, NORTHERN_IRELAND]
+    universal_credit: [0.01, 0.01, 0, 0, 1, 1, 1]
+    uc_earned_income_before_work_allowance: [15_400.01, 15_399.99, 0, 0, 0, 0, 0]
+    income_support: [0, 0, 0, 1, 0, 0, 0]
+    claimant_or_partner_jsa_income: [0, 0, 0, 0, 0, 0, 0]
+    claimant_or_partner_esa_income: [0, 0, 0, 0, 0, 0, 0]
+    in_receipt_of_guarantee_credit: [false, false, false, false, false, false, false]
+    meets_working_tax_credit_criteria_for_targeted_childcare_entitlement: [false, false, false, false, false, false, false]
+  output:
+    targeted_childcare_entitlement_eligible: [true, true, false, true, false, false, false]

@@ -1,0 +1,26 @@
+description: Housing Benefit adds this weekly support component to the working-age applicable amount after the ESA assessment phase.
+metadata:
+  label: Housing Benefit support component
+  unit: currency-GBP
+  period: week
+  uprating: gov.benefit_uprating_cpi
+  economy: false
+  reference:
+    - title: Housing Benefit Regulations 2006, Schedule 3 paragraph 26
+      href: https://www.legislation.gov.uk/uksi/2006/213/schedule/3/paragraph/26
+    - title: Housing Benefit Regulations (Northern Ireland) 2006, Schedule 4 paragraph 26
+      href: https://www.legislation.gov.uk/nisr/2006/405/schedule/4/paragraph/26
+    - title: Social Security Benefits Up-rating Order 2018, article 23(9)
+      href: https://www.legislation.gov.uk/uksi/2018/281/article/23/made
+values:
+  2015-04-01: 36.20
+  2017-04-01: 36.55
+  2018-04-01: 37.65
+  2019-04-01: 38.55
+  2020-04-01: 39.20
+  2021-04-01: 39.40
+  2022-04-01: 40.60
+  2023-04-01: 44.70
+  2024-04-01: 47.70
+  2025-04-01: 48.50
+  2026-04-01: 50.35
