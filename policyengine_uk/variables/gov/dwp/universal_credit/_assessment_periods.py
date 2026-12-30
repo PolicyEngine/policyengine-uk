@@ -14,7 +14,12 @@ from policyengine_uk.model_api import *
 from policyengine_uk.utils.benefit_unit import HALF_PENNY
 from policyengine_uk.utils.single_precision import exact_amount
 from policyengine_uk.utils.supplied_inputs import is_supplied_input, supplied_input
-from policyengine_uk.utils.uc_september import period_total
+from policyengine_uk.utils.uc_september import (
+    APRIL_TO_AUGUST,
+    period_total,
+    pre_september_periods,
+    september_parts,
+)
 from policyengine_uk.utils.uc_suspension import claimant_earnings, suspended_months
 from policyengine_uk.variables.gov.dwp.pension_credit.pension_credit_earnings_income_tax import (
     person_variable_with_inputs,
@@ -86,7 +91,7 @@ def monthly_award_before_student_income(benunit, period, parameters):
     suspended = suspended_months(parameters, period)
     if 0 < suspended < MONTHS_IN_YEAR:
         # In 2021-22 the first five months have no floor and the first
-        # six have the uplift. Align student periods from the year's start.
+        # six have the uplift.
         claimants = benunit.members("is_uc_assessed_claimant", period)
         actual = claimant_earnings(benunit, period)
         floor = add_for_members(
@@ -114,9 +119,23 @@ def monthly_award_before_student_income(benunit, period, parameters):
     )
 
 
+def calendar_awards(benunit, period, parameters):
+    """Use each month's maximum and earnings before applying student income."""
+
+    def monthly(group):
+        values = monthly_award_before_student_income(group, period, parameters)
+        return np.broadcast_to(values, (MONTHS_IN_YEAR, group.count))
+
+    parts = september_parts(benunit, period, monthly)
+    if parts is None:
+        return monthly_award_before_student_income(benunit, period, parameters)
+    early, late = parts
+    return np.concatenate((early[:APRIL_TO_AUGUST], late[APRIL_TO_AUGUST:]))
+
+
 def award_before_student_income(benunit, period, parameters):
     """The year's award before student income: the sum of its periods."""
-    monthly = monthly_award_before_student_income(benunit, period, parameters)
+    monthly = calendar_awards(benunit, period, parameters)
     if monthly.ndim == 2:
         return period_total(benunit, period, monthly)
     return monthly * MONTHS_IN_YEAR
@@ -132,9 +151,16 @@ def award_and_student_income(benunit, period, parameters):
     # The yearly student amount already consists of whole monthly pennies.
     annual = counted_student_income(benunit, period, parameters)
     income = np.rint(annual.astype(np.float64) * 100 / periods) / 100
-    award = monthly_award_before_student_income(benunit, period, parameters)
+    award = calendar_awards(benunit, period, parameters)
+    # Reg. 68. The default course starts in October. Only a September
+    # reassessment changes the placement of the entered number of periods.
+    crossing = benunit.any(pre_september_periods(person, period) == APRIL_TO_AUGUST)
+    start = benunit.project(crossing) * 6
     income = np.stack(
-        [benunit.sum(income * (periods > number)) for number in range(MONTHS_IN_YEAR)]
+        [
+            benunit.sum(income * ((number - start) % MONTHS_IN_YEAR < periods))
+            for number in range(MONTHS_IN_YEAR)
+        ]
     )
     return award, income
 
