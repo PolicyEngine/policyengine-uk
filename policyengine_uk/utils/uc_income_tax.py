@@ -105,15 +105,22 @@ def add_uc_earnings(person, period, components):
     )
 
 
-def _taxable_earnings(person, period, p, include_trade):
+def _taxable_earnings(person, period, p, include_trade, *, pay_only=False):
     """Taxable earnings for UC, without unearned miscellaneous income."""
-    return add_uc_earnings(
-        person, period, _taxable_earnings_components(p, include_trade)
-    )
+    components = _taxable_earnings_components(p, include_trade)
+    if pay_only:
+        components = [
+            name for name in components if name == "taxable_employment_income"
+        ]
+    return add_uc_earnings(person, period, components)
 
 
-def uc_payroll_report(person, period, parameters):
-    """Return payroll tax and the people for whom it replaces the UC estimate."""
+def uc_payroll_report(person, period, parameters, *, non_trade_tax=None):
+    """Return the deduction and who can use it in place of the estimate.
+
+    UC supplies the estimate excluding trade tax. Other schemes requesting
+    payroll alone still require the report to cover their entire slice.
+    """
     reported = person("employment_income_tax_paid", period)
     eligible = np.isfinite(reported) & (reported >= 0)
     if not eligible.any():
@@ -125,28 +132,35 @@ def uc_payroll_report(person, period, parameters):
         | (person("statutory_maternity_pay_received", period) > 0)
         | (person("statutory_paternity_pay_received", period) > 0)
     )
-    # Trade tax is deducted separately. Keep the estimate if it also
-    # covers other earnings that the employer's report cannot identify.
+    # Trade tax is deducted separately. Only UC supplies the estimate
+    # needed to separate the tax on other work from the tax on pay.
     for component in _taxable_earnings_components(
         parameters(period), include_trade=False
     ):
-        if component == "taxable_miscellaneous_income":
-            # Unearned miscellaneous income is outside the estimate, as a
-            # pension is, so it leaves the report usable. Count the rest in
-            # whole pence: both amounts are stored to about seven figures.
-            # With no unearned part, any stored amount counts as earnings.
-            taxable = person(component, period)
-            unearned = uc_taxable_unearned_miscellaneous_income(person, period)
-            rest_in_pence = np.round(
-                (exact_amount(taxable) - exact_amount(unearned)) * 100
-            )
-            eligible &= np.where(unearned > 0, rest_in_pence == 0, taxable == 0)
-        elif component != "taxable_employment_income":
+        if component == "taxable_employment_income":
+            continue
+        if component != "taxable_miscellaneous_income":
             eligible &= person(component, period) == 0
+            continue
+        other = uc_taxable_earned_miscellaneous_income(person, period) != 0
+        if non_trade_tax is None:
+            eligible &= ~other
+            continue
+        country = person.household("country", period)
+        eligible &= ~(other & (country == country.possible_values.NORTHERN_IRELAND))
+        if (eligible & other).any():
+            # Reg 55(5)(b): replace only the tax on the job, giving
+            # it first use of allowances as in the trade split.
+            pay_tax = uc_income_tax_on_earnings_slice(
+                person, period, parameters, include_trade=False, pay_only=True
+            )
+            reported = reported + np.where(other, max_(0, non_trade_tax - pay_tax), 0)
     return reported, eligible
 
 
-def uc_income_tax_on_earnings_slice(person, period, parameters, include_trade=True):
+def uc_income_tax_on_earnings_slice(
+    person, period, parameters, include_trade=True, *, pay_only=False
+):
     """Income tax on the person's earnings taken as the lowest slice of income.
 
     With ``include_trade`` false, the slice is the person's employment and
@@ -179,7 +193,7 @@ def uc_income_tax_on_earnings_slice(person, period, parameters, include_trade=Tr
         for variable in exclusions
         if variable in income_tax.adjusted_net_income_components
     ]
-    earnings = _taxable_earnings(person, period, p, include_trade)
+    earnings = _taxable_earnings(person, period, p, include_trade, pay_only=pay_only)
     # The slice follows the order non-savings, savings, dividends, not the
     # least-tax share of the reliefs and allowances (ITA 2007 s. 25(2)):
     # the model follows PAYE coding, which sets the allowances against the

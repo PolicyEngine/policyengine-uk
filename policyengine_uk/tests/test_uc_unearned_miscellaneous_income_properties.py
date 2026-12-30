@@ -8,13 +8,13 @@ pence, work out what is left in earnings in whole pence, and check that:
 
 - the unearned part is the sum of the parts, up to the whole, and a single
   penny outside the parts stays in earnings;
-- the tax an employer reports replaces the model's estimate exactly when
-  nothing taxable is left in earnings beside the pay, including where the
-  trading allowance of £1,000 covers the rest or leaves a penny of it;
+- a payroll report alone covers all the tax only when nothing taxable
+  remains beside pay. UC adds the estimate on the rest, even a penny
+  over the £1,000 trading allowance;
 - the unearned part never moves the pay, even by a fraction of a penny, so a
   person on the benefit cap's exact earnings limit stays on it;
-- with no part entered, the report is used only where the stored taxable
-  miscellaneous income is exactly zero, as before the inputs existed.
+- with no part entered, the report alone suffices only where the stored
+  taxable miscellaneous income is exactly zero.
 """
 
 import numpy as np
@@ -118,9 +118,9 @@ def test_a_report_is_used_exactly_when_no_other_taxable_earnings_are_left():
     used = uses_report(sim)
     assert 0.2 < used.mean() < 0.8
     assert (used == (taxable_rest == 0)).all()
-    # The estimate is 20% of the pay and the taxable rest above £12,570.
-    estimate = 0.2 * (PAY + taxable_rest - 1_257_000)
-    tax = np.where(taxable_rest == 0, REPORTED_TAX, estimate)
+    # UC reg 55(5)(b): pay uses the personal allowance, so only the
+    # taxable rest adds 20% to the reported deduction.
+    tax = REPORTED_TAX + 0.2 * taxable_rest
     expected = PAY + odd_jobs + other - tax - NATIONAL_INSURANCE
     earned = sim.calculate("uc_individual_earned_income_before_mif", YEAR)
     assert earned.astype(float) * 100 == pytest.approx(expected, abs=0.7)
