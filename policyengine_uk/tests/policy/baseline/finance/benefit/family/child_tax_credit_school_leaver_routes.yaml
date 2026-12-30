@@ -13,7 +13,7 @@
 # not ended (is_CTC_eligible): each case that reads it gives the claimant a
 # reported award and the family no Universal Credit claim.
 
-- name: Case 1, a 16-year-old who has left education is a qualifying young person for the year (reg. 4(1)).
+- name: Case 1, a 16-year-old who has left education is a qualifying young person until 31 August (reg. 4(1)).
   period: 2024
   absolute_error_margin: 0.01
   input:
@@ -35,7 +35,7 @@
     is_qualifying_young_person_for_child_tax_credit: [false, true]
     is_child_or_qualifying_young_person_for_child_tax_credit: [false, true]
     is_responsible_for_child_or_qualifying_young_person_for_child_tax_credit: true
-    CTC_child_element: 3_456.55
+    CTC_child_element: 1_401.56  # 148 days x £9.47
 
 - name: Case 2, a 16-year-old who has left education and works 24 hours a week is not a qualifying young person (reg. 5(4)(a)).
   period: 2024
@@ -84,7 +84,7 @@
         would_claim_uc: false
   output:
     is_qualifying_young_person_for_child_tax_credit: [false, true]
-    CTC_child_element: 3_456.55
+    CTC_child_element: 1_401.56  # 148 days x £9.47
 
 - name: Case 4, remunerative work does not matter for a 16-year-old still at school.
   period: 2024
@@ -136,7 +136,7 @@
     # not "ceased to receive full-time education" (reg. 5(4)(a), 5(5)), so
     # the remunerative work bar does not apply.
     is_qualifying_young_person_for_child_tax_credit: [false, true]
-    CTC_child_element: 3_456.55
+    CTC_child_element: 1_401.56  # 148 days x £9.47
 
 - name: Case 6, born 15 September 2007, the period runs to 31 August 2024.
   period: 2024
@@ -159,7 +159,7 @@
         would_claim_uc: false
   output:
     is_qualifying_young_person_for_child_tax_credit: [false, true]
-    CTC_child_element: 3_456.55
+    CTC_child_element: 1_401.56  # 148 days x £9.47
 
 - name: Case 7, born 31 August 2007, reg. 4(1A) gives no period to the next 31 August.
   period: 2024
@@ -205,7 +205,7 @@
         would_claim_uc: false
   output:
     is_qualifying_young_person_for_child_tax_credit: [false, true]
-    CTC_child_element: 3_456.55
+    CTC_child_element: 1_392.09  # Reg 4(1A) and (2A), 147 days x £9.47
 
 - name: Case 9, a 16-year-old receiving a benefit in their own right is not a qualifying young person (reg. 5(4)(c)).
   period: 2024
@@ -366,7 +366,7 @@
     # It is still full-time education (reg. 5(5)), so the student has not
     # "ceased" it and the remunerative work bar does not apply.
     is_qualifying_young_person_for_child_tax_credit: [false, true]
-    CTC_child_element: 3_456.55
+    CTC_child_element: 1_401.56  # 148 days x £9.47
 
 - name: Case 16, the same advanced student aged 17, outside the reg. 4 period, is not a qualifying young person.
   period: 2024
@@ -499,12 +499,12 @@
     is_before_first_september_following_16th_birthday: [false, true]
     is_on_income_support: [false, false]
     is_qualifying_young_person_for_child_tax_credit: [false, true]
-    # No income: child element 2,781.30 + family element 547.50 = 3,328.80.
-    child_tax_credit: 3_328.80
+    # No income: 148 days x (£7.62 + £1.50) = £1,349.76.
+    child_tax_credit: 1_349.76
     # 20.70 x 52.
     child_benefit: 1_076.40
-    # Case 18's 6,188.30 + Child Benefit 1,076.40 + 3,328.80 = 10,593.50.
-    household_net_income: 10_593.50
+    # Case 18's 6,188.30 + Child Benefit 1,076.40 + 1,349.76 = 8,614.46.
+    household_net_income: 8_614.46
 
 - name: Case 20, a 17-year-old at school who receives Income Support in their own right is not a qualifying young person (reg. 5(3)(a), 5(4)(c)).
   period: 2018

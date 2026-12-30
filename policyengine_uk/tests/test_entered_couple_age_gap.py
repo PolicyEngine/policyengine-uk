@@ -244,10 +244,12 @@ def test_a_partner_of_17_without_a_child(care_hours, single):
 
 
 def test_an_unmarried_couple_stays_unmarried():
+    """The other family leaves `is_married` out, so it counts as married, as it
+    does alone."""
     family = {"is_couple": True, "is_married": False}
     simulation = situation(((50, 29), family), ((50, 29), {"relation_type": "COUPLE"}))
     assert list(simulation.calculate("is_couple", YEAR)) == [True, True]
-    assert list(simulation.calculate("is_married", YEAR)) == [False, False]
+    assert list(simulation.calculate("is_married", YEAR)) == [False, True]
 
 
 @pytest.mark.parametrize("before, after", [(29, 10), (10, 29)])

@@ -1,4 +1,5 @@
 from policyengine_uk.model_api import *
+from policyengine_uk.utils.lifetime_isa import disqualified_in_launch_year
 
 
 class lifetime_isa_withdrawal_charge(Variable):
@@ -51,4 +52,4 @@ class lifetime_isa_withdrawal_charge(Variable):
             chargeable * p.withdrawal_charge
             + above_cap_payment * p.above_cap_purchase.withdrawal_charge
         )
-        return where(exempt, 0, charge)
+        return where(exempt | disqualified_in_launch_year(person, period), 0, charge)

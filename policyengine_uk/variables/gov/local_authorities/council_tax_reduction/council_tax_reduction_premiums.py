@@ -1,4 +1,13 @@
 from policyengine_uk.model_api import *
+from policyengine_uk.variables.household.demographic.has_non_dependant_for_severe_disability_premium import (
+    counts_for_severe_disability_premium,
+)
+from policyengine_uk.variables.gov.local_authorities.council_tax_reduction.working_age._applicant import (
+    ctr_disability_premium,
+)
+from policyengine_uk.variables.gov.dwp.num_disabled_claimants_or_partners_for_legacy_benefits import (
+    meets_legacy_disability_premium_condition,
+)
 from policyengine_uk.variables.gov.local_authorities.council_tax_reduction.working_age._esa import (
     london_applicant_decisions,
 )
@@ -92,7 +101,10 @@ class council_tax_reduction_premiums(Variable):
                 "council_tax_reduction_pensioner_child_disability_premiums", period
             ),
             benunit("working_age_benefits_premiums", period)
-            - applicant_lcw * benunit("disability_premium", period)
+            # Replace the shared premium once. Only the CTR applicant's
+            # decision governs the replacement (London Sch 3 para 10(8)).
+            - benunit("disability_premium", period)
+            + ~applicant_lcw * ctr_disability_premium(benunit, period, parameters)
             + (
                 benunit("council_tax_reduction_severe_disability_premium", period)
                 - benunit("severe_disability_premium", period)
@@ -119,13 +131,10 @@ class council_tax_reduction_premiums(Variable):
         carer = parameters(period).gov.dwp.carer_premium
         # The severe disability premium's non-dependants: every resident aged
         # 18 or over outside the applicant's family who neither receives a
-        # qualifying benefit nor is blind (has_non_dependant_for_severe_
-        # disability_premium). The head's family is the head alone.
-        counted = (
-            (person("age", period) >= disability.severe_non_dependant_age)
-            & ~person("receives_severe_disability_premium_qualifying_benefit", period)
-            & ~person("is_blind", period)
-        )
+        # qualifying benefit nor is blind, and has not been in hospital for
+        # more than 52 weeks (has_non_dependant_for_severe_disability_premium).
+        # The head's family is the head alone.
+        counted = counts_for_severe_disability_premium(person, period, parameters)
         others_counted = benunit.max(person.household.sum(counted)) - benunit.sum(
             counted & head
         )
@@ -146,9 +155,9 @@ class council_tax_reduction_premiums(Variable):
         # The pension-age schedules have no adult disability or enhanced
         # disability premium.
         head_disabled = head_has(
-            person("is_disabled_for_benefits", period)
-            | (person("adult_disability_payment", period) > 0)
-            | (person("child_disability_payment", period) > 0)
+            meets_legacy_disability_premium_condition(
+                person, period, parameters, applicant=head
+            )
         )
         disability_premiums = ~pensioner * (
             (head_disabled & ~applicant_lcw) * disability.disability_single
