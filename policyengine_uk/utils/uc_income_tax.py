@@ -143,7 +143,7 @@ def uc_payroll_report(person, period, parameters, *, non_trade_tax=None):
             eligible &= person(component, period) == 0
             continue
         other = uc_taxable_earned_miscellaneous_income(person, period) != 0
-        if non_trade_tax is None:
+        if non_trade_tax is None or not (eligible & other).any():
             eligible &= ~other
             continue
         country = person.household("country", period)
