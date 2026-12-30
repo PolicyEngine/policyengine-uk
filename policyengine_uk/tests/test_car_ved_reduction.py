@@ -62,7 +62,8 @@ MOTORIST = dict(
             0,
             2605,
         ),
-        (2026, dict(car_first_registration_date="1960-05-01"), 375, 0),
+        # Vehicle Excise and Registration Act 1994, Sch 2 para 1A: built over 40 years ago, so £0 in 2026-27.
+        (2026, dict(car_first_registration_date="1960-05-01"), 0, 0),
         (2026, dict(car_is_ved_exempt=True), 0, 0),
         (
             2024,

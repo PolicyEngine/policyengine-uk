@@ -1,4 +1,5 @@
 from policyengine_uk.model_api import *
+from policyengine_uk.utils.carried_interest import assessed_without_carried_interest
 from policyengine_uk.variables.gov.dwp.housing_benefit.applicable_income._net_earnings import (
     legacy_national_insurance,
 )
@@ -34,6 +35,11 @@ class pension_credit_income(Variable):
     )
 
     def formula(benunit, period, parameters):
+        without = assessed_without_carried_interest(
+            benunit, period, "pension_credit_income"
+        )
+        if without is not None:
+            return without
         pc = parameters(period).gov.dwp.pension_credit
         sources = pc.guarantee_credit.income
         person = benunit.members
