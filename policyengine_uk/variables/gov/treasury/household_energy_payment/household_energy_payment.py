@@ -1,4 +1,7 @@
 from policyengine_uk.model_api import *
+from policyengine_uk.variables.gov.local_authorities.council_tax.council_tax_band_after_disabled_band_reduction import (
+    band_for_rebates,
+)
 
 
 class household_energy_payment(Variable):
@@ -64,19 +67,9 @@ class household_energy_payment(Variable):
         band = household("council_tax_band", period)
         country = household("country", period)
         country_str = country.decode_to_str()
-        charged_band = household(
-            "council_tax_band_after_disabled_band_reduction", period
-        )
-        # Outside England the reduction itself has to be entered: a copied
-        # dataset gives a home without a charged band the default, band D.
         reduced = household("has_council_tax_disabled_band_reduction", period)
         in_band = np.isin(
-            where(
-                np.isin(country_str, list(p.disabled_band_reduction_countries))
-                & (reduced | (country == country.possible_values.ENGLAND)),
-                charged_band.decode_to_str(),
-                band.decode_to_str(),
-            ),
+            band_for_rebates(household, period, p.disabled_band_reduction_countries),
             list(p.bands),
         )
         in_country = np.isin(country_str, list(p.countries))
