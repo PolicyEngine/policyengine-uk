@@ -423,7 +423,9 @@ def test_measure_records_an_unpinned_dataset_by_its_bytes(tmp_path, monkeypatch)
         run_guard,
         provenance,
         fingerprint_at_start=None,
+        part=None,
     ):
+        assert part is None
         return {
             "schema": "x",
             "status": "ok",
