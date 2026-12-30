@@ -337,6 +337,30 @@ def test_subsample_keeps_current_law_health_element():
     )
 
 
+def test_a_subset_shares_the_remembered_entries():
+    from policyengine_uk.utils.current_law import built_inputs
+    from policyengine_uk.utils.household_subset import household_subset
+
+    case = singles(regions=["LONDON", "WALES", "SCOTLAND"])
+    for person, age in zip(case["people"].values(), (30, 40, 50)):
+        person["age"] = {2026: age}
+    sim = Simulation(situation=case, reform=REFORM)
+
+    def ages(simulation):
+        entries = built_inputs(simulation).items()
+        return next(v.tolist() for (name, _), v in entries if name == "age")
+
+    # A copy of every entry for each subset doesn't fit into memory.
+    with household_subset(sim, "two", np.array([False, True, True])) as two:
+        inner = two.simulation
+        assert inner._built_inputs.built is sim._built_inputs.built
+        assert ages(inner) == [40, 50]
+        with household_subset(inner, "one", np.array([False, True])) as one:
+            assert one.simulation._built_inputs.built is sim._built_inputs.built
+            assert ages(one.simulation) == [50]
+    assert ages(sim) == [30, 40, 50]
+
+
 def test_response_preserves_an_earlier_edit_in_a_subset():
     from policyengine_uk.utils.current_law import store_response
     from policyengine_uk.utils.household_subset import household_subset

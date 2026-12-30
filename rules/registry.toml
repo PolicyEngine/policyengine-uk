@@ -1150,7 +1150,7 @@ reason = "A measurement restricted to fewer families must keep the award and deb
 [[include.exception]]
 rule = "core.formulas.variable-definitions"
 path = "policyengine_uk/utils/current_law.py"
-function = "restrict_snapshot.take"
+function = "_take"
 finding = "system.get_variable(name)"
 reason = "The variable's entity determines whether to select person, family or household rows from the snapshot."
 
