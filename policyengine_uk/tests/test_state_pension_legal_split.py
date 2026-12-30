@@ -2098,9 +2098,15 @@ def test_deferral_with_supplied_split(reverse):
     data = year_dataset(people, 2026, person_inputs=inputs)
     sim = Microsimulation(dataset=data)
     sim.set_input("state_pension_deferral_increase", 2026, [300, 300])
-    overlap = np.array(basic) * 52 + 300
+    basic = np.array(basic)
+    # Carer's Allowance leaves out the additional pension's part of the
+    # increase, £15.10 of £200 (SI 1979/597 reg 2(2)).
+    pension = np.where(basic == 50, 50, 200)
     for name, expected in [
-        ("overlapping_state_pension", overlap),
-        ("carer_support_payment_overlapping_state_pension", overlap + 13),
+        ("overlapping_state_pension", basic * 52 + 300 * basic / pension),
+        (
+            "carer_support_payment_overlapping_state_pension",
+            basic * 52 + 300 + 13,
+        ),
     ]:
         np.testing.assert_allclose(calculate(sim, name, 2026), expected, atol=0.01)
