@@ -587,8 +587,8 @@ def test_a_core_dataset_projects_by_its_rule(source_kind, rule, tmp_path):
 # variable declares (#1862).
 
 ISA_INTEREST = "individual_savings_account_interest_income"
-# Index levels are rounded to 5 decimals as they cumulate.
-INDEX_ROUNDING = 2e-5
+# The index is not rounded, so only float32 storage separates the two paths.
+STORAGE_ROUNDING = 1e-6
 
 
 def entered(amounts, year, scenario=None):
@@ -638,7 +638,7 @@ def test_an_entered_amount_grows_as_dataset_projection_grows_it(start, name):
     simulation = entered({name: PEOPLE[0][name]}, start)
     for year in projected.years:
         assert simulation.calculate(name, int(year))[0] == pytest.approx(
-            projected[int(year)].person[name].iloc[0], rel=INDEX_ROUNDING * 2
+            projected[int(year)].person[name].iloc[0], rel=STORAGE_ROUNDING
         ), year
 
 
@@ -673,7 +673,7 @@ def test_a_reform_of_either_source_moves_entered_amounts_and_data(
             )
             return now / before
 
-        assert step(reformed_year) == pytest.approx(1.5, rel=INDEX_ROUNDING)
+        assert step(reformed_year) == pytest.approx(1.5, rel=STORAGE_ROUNDING)
         assert step(unmoved_year) == pytest.approx(
             1
             + growth_rate(
@@ -682,7 +682,7 @@ def test_a_reform_of_either_source_moves_entered_amounts_and_data(
                 unmoved_year,
                 OBR_SAVINGS_INCOME_2022_2025,
             ),
-            rel=INDEX_ROUNDING,
+            rel=STORAGE_ROUNDING,
         )
 
 
@@ -704,5 +704,42 @@ def test_years_after_the_projection_keep_to_gdp_per_head(contract):
     for name in ("interest", *SAVINGS_INPUTS[1:]):
         assert values(name, 2033).any()
         np.testing.assert_allclose(
-            values(name, 2034), values(name, 2033) * factor, rtol=INDEX_ROUNDING
+            values(name, 2034), values(name, 2033) * factor, rtol=STORAGE_ROUNDING
         )
+
+
+@pytest.mark.parametrize(
+    "start, year, pay, amount, grown, tax",
+    [
+        # £40,000 x 1.04 + £8,670.01 = £50,270.01, a penny over the higher rate
+        # threshold, so the Personal Savings Allowance is £500: 20% of
+        # (£50,270 - £12,570 - £500) is £7,440, less £1,000 (see below).
+        (2025, 2026, 8_670.01, 40_000, 41_600, 6_440.00),
+        # £20,000 x 1.0344 + £29,582 = £50,270, exactly the threshold.
+        (2027, 2028, 29_582, 20_000, 20_688, 8_127.52),
+    ],
+)
+def test_index_rounding_does_not_change_the_savings_allowance(
+    start, year, pay, amount, grown, tax
+):
+    """An index rounded to 5 decimals moved these amounts by pence, across the
+    threshold that halves the Personal Savings Allowance."""
+    simulation = Simulation(
+        situation={
+            "people": {
+                "person": {
+                    "age": {year: 45},
+                    "employment_income": {year: pay},
+                    "other_investment_income": {start: amount},
+                }
+            },
+            "benunits": {"benunit": {"members": ["person"]}},
+            "households": {
+                "household": {"members": ["person"], "region": {year: "LONDON"}}
+            },
+        }
+    )
+    assert simulation.calculate("other_investment_income", year)[0] == pytest.approx(
+        grown, abs=0.005
+    )
+    assert simulation.calculate("income_tax", year)[0] == pytest.approx(tax, abs=0.01)

@@ -60,7 +60,8 @@ the `obr_savings_income_2022_2025` rule is the exception: from 2022–23 to
 person instead. The non-cash interest
 detail therefore follows the existing dataset interest rule. Direct household
 inputs grow as in a dataset that declares the
-`obr_savings_income_2022_2025` rule.
+`obr_savings_income_2022_2025` rule, from 2020. An amount entered for an earlier
+year stays flat until 2020.
 The legacy and additive interest contracts retain their recorded conventions.
 
 Current law puts no tax on that detail.
