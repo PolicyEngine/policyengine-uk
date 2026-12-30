@@ -1,0 +1,133 @@
+"""Annual entries, carried parental pay and edits to critical-worker pay."""
+
+import pytest
+
+from policyengine_uk import Simulation
+from policyengine_uk.tests.test_childcare_critical_worker_income_limit import (
+    HOURS,
+    TOP_UP,
+    adult,
+    child,
+)
+
+pytestmark = pytest.mark.usefixtures("cloned_uk_tax_benefit_system")
+
+
+def homes(year, families, married=False):
+    people, units, households = {}, {}, {}
+    for i, family in enumerate(families):
+        members = []
+        for j, facts in enumerate(family):
+            name = f"p{i}_{j}"
+            members.append(name)
+            people[name] = {
+                k: v if isinstance(v, dict) else {year: v} for k, v in facts.items()
+            }
+        units[f"b{i}"] = {"members": members}
+        if married:
+            units[f"b{i}"]["is_married"] = {year: True}
+        households[f"h{i}"] = {"members": members, "region": {year: "LONDON"}}
+    return Simulation(
+        situation=dict(people=people, benunits=units, households=households)
+    )
+
+
+@pytest.mark.parametrize("when", [2026, "month:2026-01:12"])
+@pytest.mark.parametrize("reverse", [False, True])
+@pytest.mark.parametrize(
+    # Cash times the OBR CPI index ratio 1.66019 / 1.61012.
+    "kind,cash,carried",
+    [("paternity", 187.18, 193.0007), ("maternity", 5000, 5155.4853)],
+)
+def test_neighbour_keeps_carried_pay(when, reverse, kind, cash, carried):
+    pay = f"statutory_{kind}_pay"
+    parent = {
+        "age": 34,
+        pay + "_average_weekly_earnings": 500,
+        pay + "_continuous_employment": True,
+        pay + "_qualifying_year": 2026,
+    }
+    if kind == "paternity":
+        parent[pay + "_paid_weeks"] = {when: 10 / 7}
+    else:
+        parent[pay + "_earnings_related_weeks"] = {when: 24 / 7}
+        parent[pay + "_later_weeks"] = {when: 74 / 7}
+    families = [[parent], [{"age": 32, pay: {2025: cash}}]]
+    sim = homes(2026, families[::-1] if reverse else families)
+    received = sim.calculate(pay + "_received", 2026)
+    # Prior cash uprated as in test_parental_pay_carry, with no weeks supplied.
+    assert received[0 if reverse else 1] == pytest.approx(carried, abs=0.001)
+    if kind == "paternity":
+        # £194.32 plus three days at £27.76.
+        assert received[1 if reverse else 0] == pytest.approx(277.6000, abs=0.001)
+
+
+def savers(year, when, amounts):
+    return homes(
+        year,
+        [
+            [
+                {
+                    "age": 41,
+                    "employment_income": {when: pay},
+                    "savings_interest_income": 9000,
+                    "dividend_income": 1570,
+                },
+                {"age": 39},
+            ]
+            for pay in amounts
+        ],
+        married=True,
+    )
+
+
+@pytest.mark.parametrize("year", range(2023, 2027))
+@pytest.mark.parametrize("months", [False, True])
+def test_saver_both_sides(year, months):
+    when = f"month:{year}-01:12" if months else year
+    offsets = [-0.031, -0.001, 0, 0.001] + [
+        sign * p / 100 for sign in (-1, 1) for p in range(1, 5)
+    ]
+    sim = savers(year, when, [40200 + d for d in offsets])
+    # ITA s10 and s55B: £37,700 x 20% less £252 through the limit.
+    # Above it, deduct £500 savings and £1,000/£500 dividends from £38,200.
+    above = 7340.0000 if year == 2023 else 7440.0000
+    expected = [round((7288.0000 if d <= 0 else above) + d * 0.2, 4) for d in offsets]
+    assert sim.calculate("income_tax", year)[::2] == pytest.approx(expected, abs=0.001)
+    assert sim.calculate("marriage_allowance_tax_reduction", year)[::2].tolist() == [
+        252 if d <= 0 else 0 for d in offsets
+    ]
+
+
+def workers(when, pairs):
+    return homes(2020, [[adult({when: pay}, extra), child()] for pay, extra in pairs])
+
+
+@pytest.mark.parametrize("when", [2020, "month:2020-01:12"])
+@pytest.mark.parametrize("calculated", [False, True])
+@pytest.mark.parametrize("branch", [False, True])
+def test_replace_pay(when, calculated, branch):
+    original = workers(when, [(140000.01, 40000.01)])
+
+    def total(sim):
+        return sim.calculate(TOP_UP, 2020, map_to="benunit")[0]
+
+    if calculated:
+        assert total(original) == 1500.0000
+    sim = original.get_branch("edited") if branch else original
+    sim.set_input("employment_income", 2020, [140000.02, 0])
+    # £100,000.01 without the extra exceeds reg 15's limit.
+    assert total(sim) == 0.0000
+    if branch:
+        assert total(original) == 1500.0000
+
+
+@pytest.mark.parametrize("when", [2020, "month:2020-01:12"])
+def test_whole_pence(when):
+    # In whole pence the first excess is covered and the second is
+    # mainly extra work. Three £500 quarters and 380 hours at £5.88.
+    sim = workers(when, [(140000.011, 40000.01), (140000.01, 20000.005)])
+    assert sim.calculate(TOP_UP, 2020, map_to="benunit").tolist() == [1500.0000, 0.0000]
+    assert sim.calculate(HOURS, 2020, map_to="benunit") == pytest.approx(
+        [2234.4000, 2234.4000], abs=0.001
+    )
