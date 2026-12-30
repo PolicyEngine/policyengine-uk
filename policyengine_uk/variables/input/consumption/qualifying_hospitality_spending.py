@@ -4,7 +4,8 @@ from policyengine_uk.model_api import *
 class qualifying_hospitality_spending(Variable):
     label = "Annual qualifying meals and accommodation excluding VAT"
     documentation = (
-        "Up to restaurants_and_hotels_consumption. In 2020-21 and 2021-22 "
+        "Enter restaurants_and_hotels_consumption without VAT too. It caps "
+        "this amount. In 2020-21 and 2021-22 "
         "include taxable eat-in food and drink, hot takeaways and holiday "
         "accommodation, excluding alcohol. In 2026-27 include only taxable "
         "eat-in meals sold exclusively as children's meals. Include spending "

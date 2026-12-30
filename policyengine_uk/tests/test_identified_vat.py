@@ -64,6 +64,9 @@ def test_meals_capped_at_parent(amount, share):
     )
     known = min(amount, 1200)
     expected = (1200 - known) * share * 0.2 / 0.483 + known * 32.65 / 365
+    if share == 1 and known > 0:
+        # At most the unnamed balance can also bear 20% (VATA 1994 s2).
+        expected = (1200 - known) * 0.2 + known * 32.65 / 365
     for name in ("vat", "baseline_vat"):
         assert sim.calculate(name, 2021)[0] == pytest.approx(expected, abs=0.01)
 
@@ -72,7 +75,8 @@ def test_periods_cannot_claim_the_same_penny():
     sim = spending(
         qualifying_hospitality_spending=1200,
         reduced_hospitality_spending=600,
-        intermediate_hospitality_spending=600.01,
+        # Three independently rounded totals can differ by up to 1.5p.
+        intermediate_hospitality_spending=600.02,
     )
     with pytest.raises(ValueError, match="overlap"):
         sim.calculate("vat", 2021)

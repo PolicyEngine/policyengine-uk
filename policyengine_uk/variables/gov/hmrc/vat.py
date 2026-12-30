@@ -1,5 +1,5 @@
 from policyengine_uk.model_api import *
-from policyengine_uk.utils.vat import hospitality_vat, vat_grossing_factor
+from policyengine_uk.utils.vat import identified_vat, vat_grossing_factor
 
 
 class vat(Variable):
@@ -9,7 +9,7 @@ class vat(Variable):
         "receipts, which private_school_vat counts separately, plus direct "
         "VAT on identified qualifying hospitality and admissions, VAT on "
         "the household's energy bills and the VAT change from road fuel "
-        "duty reforms, neither of which is grossed up."
+        "duty reforms, none of which is grossed up."
     )
     entity = Household
     definition_period = YEAR
@@ -27,7 +27,7 @@ class vat(Variable):
         # Survey consumption under-records spending, and households bear only
         # part of VAT liabilities, so household VAT on recorded consumption is
         # grossed up to receipts net of VAT on energy bills.
-        raw_vat, direct = hospitality_vat(household, period, p.hmrc.vat, raw_vat)
+        raw_vat, direct = identified_vat(household, period, p.hmrc.vat, raw_vat)
         gross_vat = raw_vat / vat_grossing_factor(p.simulation)
         # Those receipts include VAT on private school fees, which
         # private_school_vat counts. Every household's grossed-up VAT gives up

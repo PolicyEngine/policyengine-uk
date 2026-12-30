@@ -4,7 +4,8 @@ from policyengine_uk.model_api import *
 class qualifying_admissions_spending(Variable):
     label = "Annual qualifying admissions excluding VAT"
     documentation = (
-        "Up to recreation_consumption. Include taxable Group 16 admissions "
+        "Enter recreation_consumption without VAT too. It caps this amount. "
+        "Include taxable Group 16 admissions "
         "in 2020-21 and 2021-22. In 2026-27 include only Group 18 child or "
         "family show tickets and listed attractions. Exclude sport, physical "
         "education or recreation and exempt tickets. Enter net annual spend. "

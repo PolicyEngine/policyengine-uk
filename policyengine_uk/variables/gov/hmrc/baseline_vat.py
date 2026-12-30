@@ -1,5 +1,5 @@
 from policyengine_uk.model_api import *
-from policyengine_uk.utils.vat import hospitality_vat, vat_grossing_factor
+from policyengine_uk.utils.vat import identified_vat, vat_grossing_factor
 
 
 class baseline_vat(Variable):
@@ -20,7 +20,7 @@ class baseline_vat(Variable):
         # Survey consumption under-records spending, and households bear only
         # part of VAT liabilities, so household VAT on recorded consumption is
         # grossed up to receipts net of VAT on energy bills.
-        raw_vat, direct = hospitality_vat(
+        raw_vat, direct = identified_vat(
             household, period, p.hmrc.vat, raw_vat, baseline=True
         )
         gross_vat = raw_vat / vat_grossing_factor(p.simulation)

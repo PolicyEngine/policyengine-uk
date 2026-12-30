@@ -57,12 +57,51 @@ def hospitality_periods(schedule, year):
     return standard, reduced, intermediate, rate / intermediate if intermediate else 0
 
 
-def hospitality_vat(household, period, vat, raw_vat, *, baseline=False):
-    """Return the remaining estimated VAT and the direct liability separately."""
+def confirmed_bills(household, period, *, in_housing=False):
+    """Gross off-grid bills, including standalone bills only for direct VAT."""
+    confirmed = household("confirmed_off_grid_heating_bills", period)
+    if not np.any(confirmed):
+        return 0
+    bills = np.maximum(household("liquid_fuel_consumption", period), 0) + np.maximum(
+        household("solid_fuel_consumption", period), 0
+    )
+    housing = household("housing_water_and_electricity_consumption", period)
+    capped = np.where(
+        housing > 0, np.minimum(bills, housing), 0 if in_housing else bills
+    )
+    return np.where(confirmed, capped, 0)
+
+
+def identified_vat(household, period, vat, raw_vat, *, baseline=False):
+    """Separate the receipts estimate from amounts taxed directly."""
+    bills = confirmed_bills(household, period, in_housing=True)
+    named, standard_named, direct = hospitality_vat(
+        household, period, vat, baseline=baseline
+    )
+    if not np.any(named + bills):
+        return raw_vat, 0
+
+    total = household("consumption", period)
+    identified = np.minimum(named + bills, np.maximum(total, 0))
+    fraction = identified / np.where(total > 0, total, 1)
+    estimate = raw_vat * (1 - fraction)
+
+    # Core records a supplied array, not which rows supplied the default.
+    share = household("full_rate_vat_expenditure_rate", period)
+    entered = (identified > 0) & (share != 0.5)
+    standard = household("full_rate_vat_consumption", period)
+    rest = np.clip(standard - standard_named, 0, np.maximum(total - identified, 0))
+    return np.where(entered, 0, estimate), direct + np.where(
+        entered, rest * vat.standard_rate, 0
+    )
+
+
+def hospitality_vat(household, period, vat, *, baseline=False):
+    """Return identified spending, its standard-rated part and direct VAT."""
     meals = household("qualifying_hospitality_spending", period)
     tickets = household("qualifying_admissions_spending", period)
     if not np.any((meals > 0) | (tickets > 0)):
-        return raw_vat, 0
+        return 0, 0, 0
 
     tree = household.simulation.tax_benefit_system.parameters
     schedule = (tree.baseline if baseline else tree).gov.hmrc.vat.hospitality
@@ -70,7 +109,7 @@ def hospitality_vat(household, period, vat, raw_vat, *, baseline=False):
         schedule, period.start.year
     )
     if not (reduced or intermediate):
-        return raw_vat, 0
+        return 0, 0, 0
 
     meals = np.clip(
         meals, 0, np.maximum(household("restaurants_and_hotels_consumption", period), 0)
@@ -80,16 +119,13 @@ def hospitality_vat(household, period, vat, raw_vat, *, baseline=False):
     )
     total = household("consumption", period)
     identified = np.minimum(meals + tickets, np.maximum(total, 0))
-    # Both estimated bases are shares of the same consumption total.
-    fraction = identified / np.where(total > 0, total, 1)
-    estimate = raw_vat * (1 - fraction)
 
     # A reported zero rules out that period. Only unknown periods share
     # the balance, in proportion to their lengths.
     remaining = identified
-    # Half a penny, and the few steps that adding stored amounts can lose.
+    # Two period totals and the annual total can each round by half a penny.
     # At £100,000 one step is already most of a penny.
-    slack = 0.005 + 4 * np.spacing(np.asarray(identified, dtype=np.float32))
+    slack = 0.015 + 4 * np.spacing(np.asarray(identified, dtype=np.float32))
     direct = np.zeros_like(identified)
     days = standard
     weighted = standard * vat.standard_rate
@@ -110,4 +146,9 @@ def hospitality_vat(household, period, vat, raw_vat, *, baseline=False):
         direct += actual * applicable
         days = days + unknown * length
         weighted = weighted + unknown * length * applicable
-    return estimate, direct + remaining * weighted / days
+    # A full-year relief can leave no unreported days for the balance.
+    divisor = np.where(days > 0, days, 1)
+    balance = np.where(
+        days > 0, remaining * weighted / divisor, remaining * vat.reduced_rate
+    )
+    return identified, remaining * standard / divisor, direct + balance

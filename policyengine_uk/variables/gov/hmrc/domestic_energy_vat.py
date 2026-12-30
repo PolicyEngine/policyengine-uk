@@ -2,6 +2,7 @@ from types import SimpleNamespace
 
 from policyengine_uk.model_api import *
 from policyengine_uk.utils.parameters import fiscal_year_average
+from policyengine_uk.utils.vat import confirmed_bills
 
 
 def _domestic_energy_vat(
@@ -29,16 +30,8 @@ def _domestic_energy_vat(
     electricity = household("electricity_consumption", period) / (1 + priced_rate)
     gas = household("gas_consumption", period) / (1 + priced_rate)
     mains = electricity * electricity_vat + gas * gas_vat
-    confirmed = household("confirmed_off_grid_heating_bills", period)
-    if not np.any(confirmed):
-        return mains
-    bills = max_(household("liquid_fuel_consumption", period), 0) + max_(
-        household("solid_fuel_consumption", period), 0
-    )
-    housing = household("housing_water_and_electricity_consumption", period)
-    # A standalone bill is usable even without a housing total.
-    bills = where(housing > 0, min_(bills, housing), bills)
-    return where(confirmed, mains + bills / (1 + priced_rate) * reduced_rate, mains)
+    bills = confirmed_bills(household, period)
+    return mains + bills / (1 + priced_rate) * reduced_rate
 
 
 class domestic_energy_vat(Variable):
