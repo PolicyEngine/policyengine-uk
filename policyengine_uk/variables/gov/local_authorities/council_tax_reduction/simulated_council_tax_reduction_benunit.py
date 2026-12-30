@@ -261,12 +261,14 @@ def _student_second_adult_rate(benunit, period, parameters, excluded, excepted_s
         families,
     )
 
-    # Only students excluded by reg 20(2) may remain for the full rate.
-    # An excepted student still contributes no second-adult income.
+    # Sch 2 gives the full rate where only students excluded by reg 20(2)
+    # would remain without the supported second adults. Anyone else, such as
+    # a second adult's child or an excepted student, rules it out.
     ctr = parameters(period).gov.local_authorities.scotland.council_tax_reduction
     limits = ctr.second_adult_rebate.income_limit
     rate = ctr.second_adult_rebate.rate
-    full = total((adult & ~(other & supported)) | excepted_student) == 0
+    excluded_student = student & ~excepted_student
+    full = total(~(other & supported) & ~excluded_student) == 0
     # Schedule 2 para 4 takes the section 79 discount off only for the
     # full award. The household discount can lack a separately verified
     # student disregard. In that case count the students identified here.

@@ -25,6 +25,7 @@ def household(
     relevant=False,
     other_uc=0,
     credit=0,
+    grandchild=None,
 ):
     def facts(**values):
         return {key: {str(year): value} for key, value in values.items()}
@@ -62,6 +63,9 @@ def household(
                 pension_credit=credit if not index else 0,
             ),
         }
+    if grandchild:
+        people["grandchild"] = facts(**grandchild)
+        units["0"]["members"].append("grandchild")
     home = {
         "members": list(people),
         **facts(region="SCOTLAND", council_tax=bill, council_tax_band=band),
@@ -103,6 +107,18 @@ def test_placed_child(year, expected):
 def test_excepted_student(student):
     # Reg 20 excepts the other student. Schedule 2 gives 1200 / .75 x .25.
     assert household(2026, {}, student, uc=3000)[0] == 400.0000
+
+
+@pytest.mark.parametrize(
+    "grandchild,income",
+    [({"age": 3}, 25000), ({"age": 17, "is_in_full_time_education": True}, 0)],
+)
+def test_second_adults_child(grandchild, income):
+    # The child would remain without the daughter, and isn't a student whom
+    # reg 20(2) excludes. Schedule 2 gives 1200 / .75 x .25.
+    daughter = {"age": 36}
+    award = household(2026, daughter, uc=3000, income=income, grandchild=grandchild)
+    assert award[0] == 400.0000
 
 
 def test_discounted_bill():

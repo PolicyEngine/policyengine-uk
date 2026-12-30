@@ -21,8 +21,10 @@ class is_in_full_time_education(Variable):
         "time for the whole tax year. Otherwise leave it false. "
         "In Scotland a full-time student normally cannot claim ordinary "
         "working-age Council Tax Reduction unless an exception applies. "
-        "Enter false for someone who has stopped studying because of illness "
-        "or caring and is waiting to return."
+        "Someone who stopped studying because of illness or caring stays a "
+        "student until they recover or stop caring. From then until they "
+        "return, for up to a year, enter false if they can't get a grant or "
+        "student loan for that time."
     )
     definition_period = YEAR
     set_input = set_input_dispatch_by_period
