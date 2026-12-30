@@ -80,13 +80,17 @@ def _assessed_hospital_rates(
     )
     actual_carer = person("is_cared_for_by_carer_benefit_recipient", period)
     actual_cared_for = benunit.sum(actual_qualifying_member & actual_carer)
-    # The stopped carer already counts for the patient, so a carer at home cares
-    # for somebody else.
+    # The stopped carer already counts for a couple's own patient, so a carer at
+    # home cares for somebody else.
     other_carer = actual_carer
     if np.any(hospital_carer) and not is_supplied_input(
         person, "is_cared_for_by_carer_benefit_recipient", period, actual_carer
     ):
-        other_carer = match_paid_carers(person, period, left_out=hospital_carer)
+        other_carer = where(
+            benunit.project(benunit.any(claimant_or_partner & hospital_carer)),
+            match_paid_carers(person, period, left_out=hospital_carer),
+            actual_carer,
+        )
     deemed_cared_for = benunit.sum(
         deemed_qualifying_member & (other_carer | hospital_carer)
     )

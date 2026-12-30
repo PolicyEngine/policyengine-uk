@@ -138,6 +138,68 @@ def test_two_resident_partners_care_for_each_other(reverse):
     assert sim.calculate(PREMIUM, 2026)[0] == pytest.approx(86.05 * 52, abs=0.01)
 
 
+def housing_benefit(country, couple, others, year=2026):
+    """The couple's Housing Benefit and premium, renting for £10,400."""
+    people = {
+        f"p{i}": {key: {year: value} for key, value in facts.items()}
+        for i, facts in enumerate([*couple, *others])
+    }
+    names = list(people)
+    units = {"couple": {"members": names[:2]}}
+    units |= {name: {"members": [name]} for name in names[2:]}
+    home = {
+        "members": names,
+        "country": {year: country},
+        "rent": {year: 10_400},
+        "tenure_type": {year: "RENT_FROM_COUNCIL"},
+    }
+    sim = Simulation(
+        situation={"people": people, "benunits": units, "households": {"home": home}}
+    )
+    return [
+        sim.calculate(name, year)[0]
+        for name in ("housing_benefit", "housing_benefit_severe_disability_premium")
+    ]
+
+
+CARER = {**RESIDENT, "carers_allowance": 4495.40}
+
+
+@pytest.mark.parametrize("reverse", [True, False])
+def test_two_resident_carers_in_northern_ireland(reverse):
+    couple = [
+        {**facts, "age": age, "state_pension": 14_200}
+        for facts, age in ((PATIENT, 80), (PAID, 78))
+    ]
+    # £10,400 - 65% x (£27,748 - £383.35 x 52), without a premium.
+    award, premium = housing_benefit(
+        "NORTHERN_IRELAND", couple[:: -1 if reverse else 1], [CARER, CARER]
+    )
+    assert [award, premium] == pytest.approx([5_321.03, 0], abs=0.01)
+
+
+def test_another_familys_patient_changes_nothing_for_a_couple():
+    # Someone else at home has the hospital entry. The couple gets main's result.
+    couple = [{**PAID, "age": age, "state_pension": 16_000} for age in (80, 78)]
+    resident = {**PATIENT, "age": 85}
+    _, premium = housing_benefit("ENGLAND", couple, [resident, CARER])
+    assert premium == pytest.approx(2 * 86.05 * 52, abs=0.01)
+
+
+@pytest.mark.parametrize("reverse", [True, False])
+def test_a_working_age_couple(reverse):
+    # SI 2006/213 Sch 3 para 14(2)(b) and (5)(b): both have a carer.
+    couple = [
+        {"age": 50, "pip_dl": 5000, CARER_STOPPED: True},
+        {"age": 48, "pip_dl": 5000},
+    ]
+    carer = {**RESIDENT, "carers_allowance_reported": 4_258.80}
+    _, premium = housing_benefit(
+        "ENGLAND", couple[:: -1 if reverse else 1], [carer], 2024
+    )
+    assert premium == pytest.approx(0, abs=0.01)
+
+
 def test_only_an_unambiguous_listed_match_removes_the_premium_in_wales():
     support = {**RESIDENT, "receives_carer_support_payment": True}
     allowance = {**RESIDENT, "receives_carers_allowance": True}
