@@ -88,4 +88,19 @@ class state_pension_age_addition(Variable):
                 & (assessed_components > 0)
             )
             receives = where(assessed, assessed_receives, receives)
-        return receives * p.amount * WEEKS_IN_YEAR
+        from policyengine_uk.utils.state_pension import (
+            current_law_state_pension,
+            declared_increase,
+        )
+
+        addition = receives * p.amount * WEEKS_IN_YEAR
+        increase, _ = declared_increase(person, period, parameters)
+        if not np.any(increase >= 0):
+            return addition
+        # A report that the increase leaves too small for the legislated
+        # addition holds only the rest of it. A reformed addition is paid in
+        # full beside a report that held the legislated one.
+        rest = max_(0, person("state_pension_reported", period) - increase)
+        legislated = current_law_state_pension().age_addition(period).amount
+        short = (increase >= 0) & ~assessed & (rest < legislated * WEEKS_IN_YEAR)
+        return where(short, min_(addition, rest), addition)

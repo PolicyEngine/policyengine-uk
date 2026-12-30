@@ -1,4 +1,7 @@
 from policyengine_uk.model_api import *
+from policyengine_uk.variables.gov.dwp.housing_benefit.non_dep_deduction._non_dependants import (
+    lives_elsewhere,
+)
 from policyengine_uk.variables.gov.dwp.universal_credit.housing_costs_element.non_dep_deduction._uc_claims import (
     sum_by_claim,
 )
@@ -22,7 +25,9 @@ class lha_renter_has_non_dependant(Variable):
         "the flag leaves out a child or qualifying young person no one in the "
         "renter's extended benefit unit is responsible for (para 9(2)(g)). A "
         "child or young person placed with the family as a foster child or "
-        "for adoption is not the renter's non-dependant. Housing Benefit uses "
+        "for adoption is not the renter's non-dependant. Nor is a hospital "
+        "patient of more than 52 weeks (is_hospital_patient_for_over_52_weeks). "
+        "Housing Benefit uses "
         "housing_benefit_has_non_dependant."
     )
     definition_period = YEAR
@@ -49,7 +54,10 @@ class lha_renter_has_non_dependant(Variable):
             | ((age >= 16) & (age < 17))
         )
         within = (
-            ~claimant_or_partner & ~child_or_qyp & ~uc_commercial_payer(person, period)
+            ~claimant_or_partner
+            & ~child_or_qyp
+            & ~uc_commercial_payer(person, period)
+            & ~lives_elsewhere(person, period)
         )
         # Para 28(4). Include transfers in, and omit transfers out.
         return sum_by_claim(benunit, period, np.ones_like(within), within) > 0

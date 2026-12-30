@@ -14,7 +14,9 @@ class has_non_dependant_for_severe_disability_premium(Variable):
         "housing_benefit_severe_disability_premium; "
         "that exception does not change this shared baseline. Non-dependants who "
         "receive a severe disability premium qualifying benefit, or who are "
-        "blind, are ignored. Every household member aged 18 or over is "
+        "blind, are ignored. So is a hospital patient of more than 52 weeks "
+        "(is_hospital_patient_for_over_52_weeks), who no longer resides with "
+        "the claimant. Every other household member aged 18 or over is "
         "treated as a non-dependant unless they are in the claimant's family: "
         "the claimant, their partner, and children and qualifying young "
         "persons (the Child Benefit definition that the Regulations' "
@@ -68,15 +70,23 @@ class has_non_dependant_for_severe_disability_premium(Variable):
         return severe_disability_non_dependant(benunit, period, parameters)
 
 
-def severe_disability_non_dependant(benunit, period, parameters, *, excluded=None):
-    """Count other residents after any programme-specific exclusions."""
+def counts_for_severe_disability_premium(person, period, parameters):
+    """Whether a resident outside the claimant's family bars the premium: an
+    adult who neither receives a qualifying benefit nor is blind. A hospital
+    patient of more than 52 weeks no longer resides with the claimant."""
     p = parameters(period).gov.dwp.disability_premia
-    person = benunit.members
-    counted = (
+    return (
         (person("age", period) >= p.severe_non_dependant_age)
         & ~person("receives_severe_disability_premium_qualifying_benefit", period)
         & ~person("is_blind", period)
+        & ~person("is_hospital_patient_for_over_52_weeks", period)
     )
+
+
+def severe_disability_non_dependant(benunit, period, parameters, *, excluded=None):
+    """Count other residents after any programme-specific exclusions."""
+    person = benunit.members
+    counted = counts_for_severe_disability_premium(person, period, parameters)
     if excluded is not None:
         counted &= ~excluded
     # The claimant's family is never a non-dependant (HB Regs reg 3(2)(a);
