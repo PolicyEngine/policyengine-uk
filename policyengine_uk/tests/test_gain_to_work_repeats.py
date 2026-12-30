@@ -125,9 +125,11 @@ def test_a_participation_step_calculates_each_side_four_times(monkeypatch):
     simulation = Simulation(situation=homes(2025, (28_000, 0)), reform=REFORM)
     calculated = count(monkeypatch)
     p.apply_participation_responses(simulation, 2025)
-    # It was five on each side.
-    assert calculated.count(simulation) == 4
-    assert calculated.count(simulation.baseline) == 4
+    # It was five on each side. The reform's trial steps run on a copy, so
+    # everything that isn't the baseline counts for its side.
+    baseline = calculated.count(simulation.baseline)
+    assert baseline == 4
+    assert len(calculated) - baseline == 4
 
 
 @pytest.mark.parametrize(
