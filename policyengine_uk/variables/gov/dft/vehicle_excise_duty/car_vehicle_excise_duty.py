@@ -136,7 +136,7 @@ class car_vehicle_excise_duty(Variable):
             registration >= np.datetime64(date(*p.graduated_registration_start))
         )
         # The applicable CO2 figure exists only on the emissions schedules.
-        zero_emission = electric | (~previous & graduated & (reported == 0))
+        zero_emission = electric | (~previous_class & graduated & (reported == 0))
         # The previous diesel table used the ordinary first band at zero.
         first_year_rate = where(
             (fuel == fuel_types.DIESEL_NON_RDE2) & ~(previous & (emissions == 0)),
