@@ -1,0 +1,7 @@
+#!/bin/bash
+set -u
+( uv run --no-sync python -m pytest -q --maxfail=30 -n 4 --dist worksteal policyengine_uk/tests/test_dated_reform_routes.py::test_a_one_year_change_to_an_uprated_benefit_resumes_its_uprated_path policyengine_uk/tests/test_dated_reform_routes.py::test_the_gap_between_two_allowance_changes_is_indexed_from_the_first policyengine_uk/tests/test_dated_reform_routes.py::test_bare_year_dict_keys_match_the_fiscal_year_interval policyengine_uk/tests/test_dated_reform_routes.py::test_scalar_readings policyengine_uk/tests/test_dated_reform_routes.py::test_reforms_leave_baselines_caches_and_later_simulations_alone policyengine_uk/tests/test_dated_reform_routes.py::test_indexed_threshold_schedules_match_prior_law policyengine_uk/tests/test_dated_reform_routes.py::test_scenario_apply_and_construction_give_a_scenario_the_same_precedence policyengine_uk/tests/test_dated_reform_routes.py::test_the_projected_timelines_cache_is_a_copy_and_reforms_leave_it_alone policyengine_uk/tests/test_dated_reform_routes.py::test_a_batch_failing_after_an_update_restores_values_and_flags policyengine_uk/tests/test_dated_reform_routes.py::test_grafting_adds_only_missing_nodes policyengine_uk/tests/test_dated_reform_routes.py::test_current_laws_own_first_value_from_a_growth_series_first_year_changes_nothing ) > out0.txt 2>&1 & p0=$!
+rc=0
+wait $p0 || rc=1
+echo "@@@@ 0"; grep -v "Warning\|^$" out0.txt | tail -90; echo "-- failures"; grep -a "^FAILED\|^E  \|Error: " out0.txt | head -60
+echo "@@@@ end"; exit $rc
