@@ -13,17 +13,21 @@ def scale_path(year):
     return f"gov.hmrc.national_insurance.class_1.directors.{schedule}.employee_scale"
 
 
-class AppendBand(Reform):
-    start, rate = 100_000, 0.05
+def appended_band(start, rate):
+    class AppendBand(Reform):
+        def apply(self):
+            directors = self.parameters.gov.hmrc.national_insurance.class_1.directors
+            scale = directors.full_year_category_a_2022_23.employee_scale
+            band = scale.brackets[-1].clone()
+            band.parent = scale
+            scale.brackets.append(band)
+            band.threshold.update(period="year:2022:50", value=start)
+            band.rate.update(period="year:2022:50", value=rate)
 
-    def apply(self):
-        directors = self.parameters.gov.hmrc.national_insurance.class_1.directors
-        scale = directors.full_year_category_a_2022_23.employee_scale
-        band = scale.brackets[-1].clone()
-        band.parent = scale
-        scale.brackets.append(band)
-        band.threshold.update(period="year:2022:50", value=self.start)
-        band.rate.update(period="year:2022:50", value=self.rate)
+    return AppendBand
+
+
+AppendBand = appended_band(100_000, 0.05)
 
 
 def london(year, reform, *families):
@@ -143,13 +147,9 @@ def test_appended_rate_does_not_replace_the_additional_rate():
     )
 
 
-class BandInsideThePay(AppendBand):
-    start, rate = 30_000, 0.2
-
-
 def test_a_band_added_inside_the_pay_is_charged():
     # £18,092 x 12.73% to £30,000, then £10,000 x 20%.
-    sim = london(2022, BandInsideThePay, [director(40_000)])
+    sim = london(2022, appended_band(30_000, 0.2), [director(40_000)])
     assert sim.calculate("ni_class_1_employee", 2022)[0] == pytest.approx(
         4303.1116, abs=0.001
     )
