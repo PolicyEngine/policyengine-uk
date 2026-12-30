@@ -1,0 +1,455 @@
+# ITA 2007 s. 10 and s. 11A (2016-17). The basic rate limits are
+# £31,785 (FA 2014 s. 2) and £32,000 (FA 2015 s. 4 as amended by
+# F(No. 2)A 2015 s. 6). Standard allowances are £10,600 and £11,000.
+# Each boundary group has taxable income at limit - £1, limit, limit + £1.
+# Charge 20% up to the limit and 40% above. Savings alone have £5,000
+# at 0% and in 2016 a further £1,000 at 0% (£500 above the limit).
+# At £160,000 the allowance is gone and £10,000 bears 45%.
+
+- name: Scotland pay in 2015 at the UK basic rate boundary
+  period: 2015
+  absolute_error_margin: 0.01
+  input:
+    people:
+      below:
+        age: 40
+        employment_income: 42_384
+      at:
+        age: 40
+        employment_income: 42_385
+      above:
+        age: 40
+        employment_income: 42_386
+    benunits:
+      below:
+        members: [below]
+      at:
+        members: [at]
+      above:
+        members: [above]
+    households:
+      household:
+        members: [below, at, above]
+        country: SCOTLAND
+  output:
+    income_tax: [6356.8, 6357.0, 6357.4]
+
+- name: Scotland pension in 2015 at the UK basic rate boundary
+  period: 2015
+  absolute_error_margin: 0.01
+  input:
+    people:
+      below:
+        age: 68
+        private_pension_income: 42_384
+      at:
+        age: 68
+        private_pension_income: 42_385
+      above:
+        age: 68
+        private_pension_income: 42_386
+    benunits:
+      below:
+        members: [below]
+      at:
+        members: [at]
+      above:
+        members: [above]
+    households:
+      household:
+        members: [below, at, above]
+        country: SCOTLAND
+  output:
+    income_tax: [6356.8, 6357.0, 6357.4]
+
+- name: Scotland savings in 2015 at the UK basic rate boundary
+  period: 2015
+  absolute_error_margin: 0.01
+  input:
+    people:
+      below:
+        age: 40
+        savings_interest_income: 42_384
+      at:
+        age: 40
+        savings_interest_income: 42_385
+      above:
+        age: 40
+        savings_interest_income: 42_386
+    benunits:
+      below:
+        members: [below]
+      at:
+        members: [at]
+      above:
+        members: [above]
+    households:
+      household:
+        members: [below, at, above]
+        country: SCOTLAND
+  output:
+    income_tax: [5356.8, 5357.0, 5357.4]
+
+- name: Scotland high pay in 2015 at £50,000, £100,000 and £160,000
+  period: 2015
+  absolute_error_margin: 0.01
+  input:
+    people:
+      issue:
+        age: 40
+        employment_income: 50_000
+      taper:
+        age: 40
+        employment_income: 100_000
+      additional:
+        age: 40
+        employment_income: 160_000
+    benunits:
+      issue:
+        members: [issue]
+      taper:
+        members: [taper]
+      additional:
+        members: [additional]
+    households:
+      household:
+        members: [issue, taper, additional]
+        country: SCOTLAND
+  output:
+    income_tax: [9403.0, 29403.0, 58143.0]
+
+- name: England pay in 2015 at the UK basic rate boundary
+  period: 2015
+  absolute_error_margin: 0.01
+  input:
+    people:
+      below:
+        age: 40
+        employment_income: 42_384
+      at:
+        age: 40
+        employment_income: 42_385
+      above:
+        age: 40
+        employment_income: 42_386
+    benunits:
+      below:
+        members: [below]
+      at:
+        members: [at]
+      above:
+        members: [above]
+    households:
+      household:
+        members: [below, at, above]
+        country: ENGLAND
+  output:
+    income_tax: [6356.8, 6357.0, 6357.4]
+
+- name: England pension in 2015 at the UK basic rate boundary
+  period: 2015
+  absolute_error_margin: 0.01
+  input:
+    people:
+      below:
+        age: 68
+        private_pension_income: 42_384
+      at:
+        age: 68
+        private_pension_income: 42_385
+      above:
+        age: 68
+        private_pension_income: 42_386
+    benunits:
+      below:
+        members: [below]
+      at:
+        members: [at]
+      above:
+        members: [above]
+    households:
+      household:
+        members: [below, at, above]
+        country: ENGLAND
+  output:
+    income_tax: [6356.8, 6357.0, 6357.4]
+
+- name: England savings in 2015 at the UK basic rate boundary
+  period: 2015
+  absolute_error_margin: 0.01
+  input:
+    people:
+      below:
+        age: 40
+        savings_interest_income: 42_384
+      at:
+        age: 40
+        savings_interest_income: 42_385
+      above:
+        age: 40
+        savings_interest_income: 42_386
+    benunits:
+      below:
+        members: [below]
+      at:
+        members: [at]
+      above:
+        members: [above]
+    households:
+      household:
+        members: [below, at, above]
+        country: ENGLAND
+  output:
+    income_tax: [5356.8, 5357.0, 5357.4]
+
+- name: England high pay in 2015 at £50,000, £100,000 and £160,000
+  period: 2015
+  absolute_error_margin: 0.01
+  input:
+    people:
+      issue:
+        age: 40
+        employment_income: 50_000
+      taper:
+        age: 40
+        employment_income: 100_000
+      additional:
+        age: 40
+        employment_income: 160_000
+    benunits:
+      issue:
+        members: [issue]
+      taper:
+        members: [taper]
+      additional:
+        members: [additional]
+    households:
+      household:
+        members: [issue, taper, additional]
+        country: ENGLAND
+  output:
+    income_tax: [9403.0, 29403.0, 58143.0]
+
+- name: Scotland pay in 2016 at the UK basic rate boundary
+  period: 2016
+  absolute_error_margin: 0.01
+  input:
+    people:
+      below:
+        age: 40
+        employment_income: 42_999
+      at:
+        age: 40
+        employment_income: 43_000
+      above:
+        age: 40
+        employment_income: 43_001
+    benunits:
+      below:
+        members: [below]
+      at:
+        members: [at]
+      above:
+        members: [above]
+    households:
+      household:
+        members: [below, at, above]
+        country: SCOTLAND
+  output:
+    income_tax: [6399.8, 6400.0, 6400.4]
+
+- name: Scotland pension in 2016 at the UK basic rate boundary
+  period: 2016
+  absolute_error_margin: 0.01
+  input:
+    people:
+      below:
+        age: 68
+        private_pension_income: 42_999
+      at:
+        age: 68
+        private_pension_income: 43_000
+      above:
+        age: 68
+        private_pension_income: 43_001
+    benunits:
+      below:
+        members: [below]
+      at:
+        members: [at]
+      above:
+        members: [above]
+    households:
+      household:
+        members: [below, at, above]
+        country: SCOTLAND
+  output:
+    income_tax: [6399.8, 6400.0, 6400.4]
+
+- name: Scotland savings in 2016 at the UK basic rate boundary
+  period: 2016
+  absolute_error_margin: 0.01
+  input:
+    people:
+      below:
+        age: 40
+        savings_interest_income: 42_999
+      at:
+        age: 40
+        savings_interest_income: 43_000
+      above:
+        age: 40
+        savings_interest_income: 43_001
+    benunits:
+      below:
+        members: [below]
+      at:
+        members: [at]
+      above:
+        members: [above]
+    households:
+      household:
+        members: [below, at, above]
+        country: SCOTLAND
+  output:
+    income_tax: [5199.8, 5200.0, 5300.4]
+
+- name: Scotland high pay in 2016 at £50,000, £100,000 and £160,000
+  period: 2016
+  absolute_error_margin: 0.01
+  input:
+    people:
+      issue:
+        age: 40
+        employment_income: 50_000
+      taper:
+        age: 40
+        employment_income: 100_000
+      additional:
+        age: 40
+        employment_income: 160_000
+    benunits:
+      issue:
+        members: [issue]
+      taper:
+        members: [taper]
+      additional:
+        members: [additional]
+    households:
+      household:
+        members: [issue, taper, additional]
+        country: SCOTLAND
+  output:
+    income_tax: [9200.0, 29200.0, 58100.0]
+
+- name: England pay in 2016 at the UK basic rate boundary
+  period: 2016
+  absolute_error_margin: 0.01
+  input:
+    people:
+      below:
+        age: 40
+        employment_income: 42_999
+      at:
+        age: 40
+        employment_income: 43_000
+      above:
+        age: 40
+        employment_income: 43_001
+    benunits:
+      below:
+        members: [below]
+      at:
+        members: [at]
+      above:
+        members: [above]
+    households:
+      household:
+        members: [below, at, above]
+        country: ENGLAND
+  output:
+    income_tax: [6399.8, 6400.0, 6400.4]
+
+- name: England pension in 2016 at the UK basic rate boundary
+  period: 2016
+  absolute_error_margin: 0.01
+  input:
+    people:
+      below:
+        age: 68
+        private_pension_income: 42_999
+      at:
+        age: 68
+        private_pension_income: 43_000
+      above:
+        age: 68
+        private_pension_income: 43_001
+    benunits:
+      below:
+        members: [below]
+      at:
+        members: [at]
+      above:
+        members: [above]
+    households:
+      household:
+        members: [below, at, above]
+        country: ENGLAND
+  output:
+    income_tax: [6399.8, 6400.0, 6400.4]
+
+- name: England savings in 2016 at the UK basic rate boundary
+  period: 2016
+  absolute_error_margin: 0.01
+  input:
+    people:
+      below:
+        age: 40
+        savings_interest_income: 42_999
+      at:
+        age: 40
+        savings_interest_income: 43_000
+      above:
+        age: 40
+        savings_interest_income: 43_001
+    benunits:
+      below:
+        members: [below]
+      at:
+        members: [at]
+      above:
+        members: [above]
+    households:
+      household:
+        members: [below, at, above]
+        country: ENGLAND
+  output:
+    income_tax: [5199.8, 5200.0, 5300.4]
+
+- name: England high pay in 2016 at £50,000, £100,000 and £160,000
+  period: 2016
+  absolute_error_margin: 0.01
+  input:
+    people:
+      issue:
+        age: 40
+        employment_income: 50_000
+      taper:
+        age: 40
+        employment_income: 100_000
+      additional:
+        age: 40
+        employment_income: 160_000
+    benunits:
+      issue:
+        members: [issue]
+      taper:
+        members: [taper]
+      additional:
+        members: [additional]
+    households:
+      household:
+        members: [issue, taper, additional]
+        country: ENGLAND
+  output:
+    income_tax: [9200.0, 29200.0, 58100.0]
