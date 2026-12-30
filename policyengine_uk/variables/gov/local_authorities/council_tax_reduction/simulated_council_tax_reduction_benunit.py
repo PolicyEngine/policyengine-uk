@@ -62,6 +62,23 @@ def _exact_deductions(deductions):
     return exact_pence(deductions, np.round(pence * 60) / 60) / 100
 
 
+def _responsible_for_placement(benunit, period, parameters):
+    # SSI 2012/303 regs 4, 10 and 11. A placement can confer responsibility
+    # without making the child a household member. Exclude care leavers.
+    person = benunit.members
+    leaving_care = (
+        person("is_excluded_from_benefits_under_leaving_care_act", period)
+        & ~person("is_child_for_child_benefit", period)
+        & (
+            person("age", period)
+            < parameters(period).household.demographic.looked_after_child_age_limit
+        )
+    )
+    return benunit.any(
+        person("is_child_or_young_person_placed_with_family", period) & ~leaving_care
+    )
+
+
 def _scottish_student_conditions(benunit, period, parameters, working_age_scotland):
     """Regulation 20 of SSI 2021/249 and, before April 2022, SSI 2012/303."""
     if not working_age_scotland.any():
@@ -133,8 +150,12 @@ def _scottish_student_conditions(benunit, period, parameters, working_age_scotla
     long_spell = person("limited_capability_for_work_for_196_days", period) | (
         support + work_related >= WEEKS_IN_YEAR
     )
-    placed = benunit("is_single", period) & benunit.any(
-        person("is_child_or_young_person_placed_with_family", period)
+    placed = (
+        benunit("is_single", period)
+        & benunit.any(person("is_child_or_young_person_placed_with_family", period))
+    ) | (
+        uses_pre_2022_scottish_ctr(benunit, period, parameters)
+        & _responsible_for_placement(benunit, period, parameters)
     )
     wtc_disability = (benunit("working_tax_credit", period) > 0) & (
         add(benunit, period, ["WTC_disabled_element", "WTC_severely_disabled_element"])
@@ -282,23 +303,10 @@ def _scottish_bands_e_to_h_reduction(
     # that a foster carer is not responsible.
     # Both 2012 schemes exclude 16- and 17-year-olds covered by the
     # Leaving Care Act from "young person" (reg 4(2)(b)), even if placed.
-    person = benunit.members
-    leaving_care = (
-        person("is_excluded_from_benefits_under_leaving_care_act", period)
-        & ~person("is_child_for_child_benefit", period)
-        & (
-            person("age", period)
-            < parameters(period).household.demographic.looked_after_child_age_limit
-        )
-    )
     has_child = benunit(
         "is_responsible_for_child_or_young_person_for_council_tax_reduction", period
     ) | (
-        (pensioner | pre_2022)
-        & benunit.any(
-            person("is_child_or_young_person_placed_with_family", period)
-            & ~leaving_care
-        )
+        (pensioner | pre_2022) & _responsible_for_placement(benunit, period, parameters)
     )
     threshold = where(
         applicant_family & (benunit("is_couple", period) | has_child),
