@@ -1,0 +1,41 @@
+- name: Student income and a returning floor with an entered welfare total
+  period: 2021
+  absolute_error_margin: 0.01
+  input:
+    age: 35
+    hours_worked: 1820
+    self_employment_income: 1200
+    uc_is_in_startup_period: false
+    uc_minimum_income_floor: 12000
+    uc_individual_earned_income: 12000
+    uc_student_income: 200
+    uc_student_income_assessment_periods: 2
+    uc_housing_costs_element: 8400
+    would_claim_uc: true
+    uc_deduction_rate: 0
+    uc_benefit_cap_grace_period_months: 0
+    uc_benefit_cap: 12000
+    uc_benefit_cap_welfare_benefits: 9413.10
+  output:
+    # Reg 22 and SI 2021/1283. £700 housing plus the standard allowance
+    # less £63 for five periods, £630 for three and £550 for four.
+    # 2 x 948.51 + 3 x 1048.51 + 481.51 + 2 x 394.84 + 4 x 474.84.
+    universal_credit_pre_benefit_cap: 8213.1000
+    # Reg 81. Other benefits (£1,200) add £100 to each assessment period.
+    # 2 x 48.51 + 3 x 148.51.
+    uc_benefit_cap_reduction_after_floor: 542.5500
+    universal_credit: 7670.5500
+
+- name: December work allowances a penny below at and above each threshold
+  period: 2021
+  absolute_error_margin: 0.01
+  input:
+    age: [35, 35, 35, 35, 35, 35]
+    is_uc_work_allowance_eligible: [true, true, true, true, true, true]
+    uc_housing_costs_element: [1200, 1200, 1200, 0, 0, 0]
+    # Twelve times £335 or £557, plus or minus 12p.
+    uc_earned_income_before_work_allowance: [4019.88, 4020, 4020.12, 6683.88, 6684, 6684.12]
+  output:
+    # SI 2021/1283 regs 2-3. Eight deductions of 63% of £42 +/- 1p,
+    # then four of 55% of the positive excess, rounded under reg 6.
+    uc_income_reduction: [211.6000, 211.6800, 211.8000, 211.6000, 211.6800, 211.8000]

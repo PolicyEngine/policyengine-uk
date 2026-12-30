@@ -28,12 +28,12 @@
         tenure_type: RENT_PRIVATELY
         rent: 26000
   output:
-    # Hold the annual model's 63% taper fixed to isolate regs 79-81.
     # £1,523.94 housing + £411.51 - £105 = £1,830.45 through August.
     # Reg 6 rounds £15,410/12 to £1,284.17. Five excesses of £546.28.
-    # September £1,162.12 and six x £1,075.45 are below the cap.
+    # SI 2021/1283 regs 1-2. September £1,162.12, two x £1,075.45,
+    # then four x (£1,848.78 - £675.13) at 55% are below the cap.
     uc_benefit_cap_reduction_after_floor: [2731.40, 0]
-    universal_credit: [14035.67, 0]
+    universal_credit: [14428.4700, 0]
 
 - name: Five monthly awards a penny below at and above the cap
   period: 2021

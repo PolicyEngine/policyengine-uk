@@ -37,7 +37,9 @@ def singles(year, people, regions, reform=None):
     [
         # A start-up period running on 13 March 2020 kept its remaining months for
         # after the floor returned (SI 2021/807 reg 2(2)(b)): the award lasts.
-        ("uc_is_in_startup_period", 12 * 324.84 + 6 * 86.67 - 0.63 * 4_000),
+        # SI 2021/1283 regs 1-2 and SR 2021/302. £4,000/12 at 63%
+        # gives £210, then 55% gives £183.33 under reg 6(1).
+        ("uc_is_in_startup_period", 4_418.10 - 8 * 210 - 4 * 183.33),
         # SI 2021/807 and SR 2021/209 reg 2(2): both exemptions have ended.
         # An August decision leaves April to August at 5 x (£411.51 - £210).
         ("uc_is_adopter_in_first_year", 5 * (324.84 + 86.67 - 0.63 * 4_000 / 12)),

@@ -93,8 +93,11 @@ def test_five_periods_without_floor_in_2021(region):
 def test_no_floor_for_employee_or_startup(year, allowance, facts):
     sim = household(year, **facts)
     assert not sim.calculate("uc_mif_applies", year)[0]
+    # SI 2021/1283 regs 1-2. £2,000/12 at 63% for eight periods and
+    # 55% for four, rounded each month under UC reg 6(1).
+    deduction = 8 * 105 + 4 * 91.67 if year == 2021 else 0.63 * 2_000
     assert sim.calculate("universal_credit", year)[0] == pytest.approx(
-        allowance - 0.63 * 2_000, abs=0.01
+        allowance - deduction, abs=0.01
     )
 
 
@@ -123,7 +126,7 @@ def test_earnings_that_use_up_every_month_leave_no_award(rent):
 # Department's own figures for an award of Universal Credit: 20% of earnings
 # plus the award, less the maximum amount (WSI 2013/3029 Sch 6 paras 3 and 9;
 # the default scheme's para 37 in London). With no work allowance that income
-# is 37% of the earnings, as the taper is 63%.
+# is 37% of earnings at the 63% taper, rising to 45% at the 55% taper.
 PLACES = [
     {"region": "WALES"},
     {"area": "MERTON"},
@@ -188,16 +191,27 @@ def test_council_tax_reduction_with_an_award_all_year(place):
     # floor net of income tax and Class 2 and Class 4 contributions.
     gross = 8.91 * 35 * 52
     floor = gross - (gross - 12_570) * 0.20 - 52 * 3.05 - (gross - 9_568) * 0.09
-    assert reduction(2021, rent=8_000, **place) == pytest.approx(
-        on_award((5 * 2_000 + 7 * floor) / 12), abs=0.01
-    )
+    # SI 2021/1283 regs 1-2 and UC reg 6. £8,000/12 rent gives six
+    # maxima of £1,078.18 and six of £991.51. Deduct 63% of actual
+    # earnings, then 63% and 55% of the floor in successive periods.
+    award = 6 * (1_078.18 + 991.51) - (5 * 105 + 3 * 773.33 + 4 * 675.13)
+    earnings = (5 * 2_000 + 7 * floor) / 12
+    # CTR counts earnings plus the award less the annual maximum.
+    expected = 1_500 - 0.20 * (earnings + award - 12_418.10)
+    assert reduction(2021, rent=8_000, **place) == pytest.approx(expected, abs=0.01)
 
 
 @pytest.mark.parametrize("place", PLACES)
 @pytest.mark.parametrize("year", [2020, 2021])
 @pytest.mark.parametrize("facts", [{"employee": True}, {"startup": True}])
 def test_council_tax_reduction_where_no_floor_applies(place, year, facts):
-    assert reduction(year, **place, **facts) == pytest.approx(on_award(2_000), abs=0.01)
+    expected = on_award(2_000)
+    if year == 2021:
+        # SI 2021/1283 regs 1-2. The last four deductions are £91.67.
+        # CTR takes 20% of earnings plus UC less the maximum, £158.664.
+        award = 4_418.10 - 8 * 105 - 4 * 91.67
+        expected = 1_500 - 0.20 * (2_000 + award - 4_418.10)
+    assert reduction(year, **place, **facts) == pytest.approx(expected, abs=0.01)
 
 
 @pytest.mark.parametrize("place", PLACES)

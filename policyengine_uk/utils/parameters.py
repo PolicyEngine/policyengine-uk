@@ -164,6 +164,9 @@ def convert_to_fiscal_year_parameters(parameters):
     also keeps a copy of itself as annualised, which ``value_on_6_october``
     needs to tell what a reform has changed since.
 
+    Retain the 24 November 2021 UC change for assessment periods ending
+    from that date. Annual reads still take the 30 April value.
+
     Domain checks and snapshot sampling finish before any live write.
     Start-only writes remove intervening raw dates and retain the original
     entries before 2015.
@@ -189,6 +192,13 @@ def convert_to_fiscal_year_parameters(parameters):
             if value is None:
                 value = snapshot(f"{year}-04-30")
             values.append((f"{year}-01-01", value))
+            # SI 2021/1283 regs 1-3. The award uses both sets of rates.
+            if year == 2021 and param.name in {
+                "gov.dwp.universal_credit.means_test.reduction_rate",
+                "gov.dwp.universal_credit.means_test.work_allowance.with_housing",
+                "gov.dwp.universal_credit.means_test.work_allowance.without_housing",
+            }:
+                values.append(("2021-11-24", snapshot("2021-11-24")))
             if (snapshot.metadata or {}).get("read_on_6_october", False):
                 october = snapshot(f"{year}-10-06")
                 if october != value:

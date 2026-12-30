@@ -7,7 +7,9 @@
   output:
     # Each month to the nearest penny (UC Regs 2013 reg 6(1)):
     # 0.63 * £10 / 12 is 52.5p, so 53p, and £1 / 12 is 8p.
-    uc_income_reduction: 12 * (0.53 + 0.08)
+    # SI 2021/1283 regs 1-2. In the last four periods 55% x £10/12
+    # rounds to 46p, so the total is £7.0400.
+    uc_income_reduction: 8 * (0.53 + 0.08) + 4 * (0.46 + 0.08)
 
 
 - name: Capped at max amount

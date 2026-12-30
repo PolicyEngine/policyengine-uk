@@ -77,12 +77,15 @@ def monthly_award_before_student_income(benunit, period, parameters):
     earnings = benunit("uc_earned_income", period).astype(np.float64)
     # A total that a caller supplies stands, and holds no student income.
     counted = benunit.sum(counted_student_income(benunit, period, parameters))
-    other = where(
-        counted > 0,
-        unearned_income(benunit, period, parameters, leave_out=[STUDENT_INCOME]),
-        exact_amount(benunit("uc_unearned_income", period)),
-    )
+    other = exact_amount(benunit("uc_unearned_income", period))
+    if (counted > 0).any():
+        other = where(
+            counted > 0,
+            unearned_income(benunit, period, parameters, leave_out=[STUDENT_INCOME]),
+            other,
+        )
     suspended = suspended_months(parameters, period)
+    taper = p.reduction_rate
     if 0 < suspended < MONTHS_IN_YEAR:
         # In 2021-22 the first five months have no floor and the first
         # six have the uplift. Align student periods from the year's start.
@@ -99,18 +102,42 @@ def monthly_award_before_student_income(benunit, period, parameters):
             MONTHS_IN_YEAR * (months < uplift.months) - uplift.months
         )
         split = where(months < suspended, actual, floor).astype(np.float64)
-        after_allowance = max_(0, split - benunit("uc_work_allowance", period))
+        allowance = benunit("uc_work_allowance", period)
+        # SI 2021/1283 regs 1-3 and SR 2021/302. With mid-month ends,
+        # December is the first period ending on or after 24 November.
+        if period.start.year == 2021:
+            later = parameters("2021-12-01").gov.dwp.universal_credit.means_test
+            december_on = months >= 8
+            taper = where(december_on, later.reduction_rate, taper)
+            if (allowance > 0).any() and not supplied(
+                benunit, period, ["uc_work_allowance"]
+            ):
+                allowance = where(
+                    december_on & (allowance > 0),
+                    MONTHS_IN_YEAR
+                    * where(
+                        benunit("uc_housing_costs_element", period) > 0,
+                        later.work_allowance.with_housing,
+                        later.work_allowance.without_housing,
+                    ),
+                    allowance,
+                )
+        after_allowance = max_(0, split - allowance)
         use_split = floor > actual
-        if supplied(benunit, period, ["uc_earned_income"]):
+        entered = supplied(benunit, period, ["uc_earned_income"])
+        if entered:
             # Only reconstruct an annual total accounted for by the two
             # rates, applying the work allowance in each period (reg. 22).
             blend = after_allowance.mean(axis=0)
             use_split &= whole_pence(earnings) == whole_pence(blend)
+        elif allowance.ndim == 2:
+            gross = benunit("uc_earned_income_before_work_allowance", period)
+            earnings = max_(0, gross - allowance)
         earnings = where(use_split, after_allowance, earnings)
     return max_(
         0,
         nearest_penny(maximum / MONTHS_IN_YEAR)
-        - nearest_penny(p.reduction_rate * earnings / MONTHS_IN_YEAR)
+        - nearest_penny(taper * earnings / MONTHS_IN_YEAR)
         - nearest_penny(other / MONTHS_IN_YEAR),
     )
 
@@ -206,8 +233,13 @@ def awards_by_period(benunit, period, parameters, *, for_cap=False):
         use_periods |= for_cap & (floor > claimant_earnings(benunit, period))
     if not use_periods.any() or supplied(benunit, period, AWARD_TOTALS):
         return None
-    award, income = award_and_student_income(benunit, period, parameters)
-    awards = max_(0, award - income)
+    if (student_income > 0).any():
+        award, income = award_and_student_income(benunit, period, parameters)
+        awards = max_(0, award - income)
+    else:
+        # Only the returning floor needs periods. Avoid twelve member
+        # aggregations of zero student income.
+        awards = monthly_award_before_student_income(benunit, period, parameters)
     known = use_periods & adds_up(
         awards, benunit("universal_credit_pre_benefit_cap", period)
     )
