@@ -118,3 +118,22 @@ def test_annual_pay_and_unspecified_relationship():
         atol=0.001,
         rtol=0,
     )
+
+
+def test_reporting_one_tax_credit_does_not_add_the_other():
+    """A report of one credit stands alone, unless the family is entered as
+    claiming everything. 2016-17 amounts: 2,493.70 and 6,110.10."""
+    units = [dict(LONE_PARENT, wtc=100, ctc=0), dict(LONE_PARENT, wtc=0, ctc=100)]
+    for entered, expected in (
+        (False, [[2_493.70, 0], [0, 6_110.10]]),
+        (True, [[2_493.70, 6_110.10]] * 2),
+    ):
+        homes = situation(2016, units)
+        if entered:
+            for unit in homes["benunits"].values():
+                unit["claims_all_entitled_benefits"] = {2016: True}
+        sim = Simulation(situation=homes)
+        paid = [
+            sim.calculate(n, 2016) for n in ("working_tax_credit", "child_tax_credit")
+        ]
+        np.testing.assert_allclose(np.transpose(paid), expected, atol=0.01, rtol=0)
