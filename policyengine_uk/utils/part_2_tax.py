@@ -164,6 +164,14 @@ def tax_on_disregarded_income(
                 cap = homes.expand(difference(without, "income_tax_pre_charges"))
                 paid = homes.expand(difference(with_pay, output))
                 removed = where(working, min_(cap, max_(removed, paid)), removed)
+            # Tax that the employer took from the wages is no tax on the share
+            # (HB (SPC) reg 34(2)(a), 36(2)(a) in Great Britain), also where the
+            # means test can't use the report for the wages themselves.
+            reported = person("employment_income_tax_paid", period)
+            has_report = working & (reported >= 0)
+            has_report &= person("employment_income", period) > 0
+            on_other_income = max_(0, deductible - reported)
+            removed = where(has_report, min_(removed, on_other_income), removed)
     # Cap at the person's own deduction, keeping signed changes to a
     # partner's tax, for example through Marriage Allowance.
     return min_(removed, max_(0, deductible))
