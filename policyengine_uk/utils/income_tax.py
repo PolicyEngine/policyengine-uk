@@ -3,6 +3,7 @@ from policyengine_core.errors import CycleError
 from policyengine_core.model_api import add, max_
 from policyengine_core.parameters import get_parameter
 
+from policyengine_uk.utils.dates import birth_day
 from policyengine_uk.utils.pensions import (
     pension_contributions_relief_amount,
     relevant_uk_earnings,
@@ -70,23 +71,41 @@ def personal_allowance_amount(person, period, gov):
 def personal_allowance_before_election(
     person, period, parameters, *, ani=None, amount=None
 ):
-    """The tapered s. 35 allowance, before any transfer."""
+    """The tapered s. 35 or s. 37 allowance, before any transfer."""
     gov = parameters(period).gov
     allowance = gov.hmrc.income_tax.allowances.personal_allowance
     if amount is None:
         amount = personal_allowance_amount(person, period, gov)
     if ani is None:
-        ani = person("adjusted_net_income", period)
+        # Imported here because that module imports this one.
+        from policyengine_uk.utils.income_tax_allocation import (
+            adjusted_net_income_and_whether_exact,
+        )
+
+        ani, exact = adjusted_net_income_and_whether_exact(
+            person, period, parameters(period).gov.hmrc.income_tax
+        )
+    else:
+        exact = False
     # The allowance falls by whole pounds (s. 35(3)), so income held a float32
     # step under £50,770, say, can miss a pound of the reduction. Read income
-    # within a step of a whole penny as that penny.
+    # within a step of a whole penny as that penny unless reconstructed
+    # exactly (a gross dividend can be a ninth of a penny below a step).
     held = np.asarray(ani, dtype=np.float64)
     pence = np.round(held, 2)
     step = np.spacing(np.abs(held).astype(np.float32)).astype(np.float64)
-    ani = np.where(np.abs(held - pence) <= step, pence, held)
+    ani = np.where(exact, held, np.where(np.abs(held - pence) <= step, pence, held))
     excess = max_(0, ani - allowance.maximum_ANI)
     reduction = excess * allowance.reduction_rate
-    return max_(0, np.ceil(amount - reduction))
+    standard = max_(0, np.ceil(amount - reduction))
+    if period.start.year == 2015 and allowance.older_amount:
+        # ITA 2007 s. 37(2) tapers the higher amount down to the s. 35
+        # allowance. Only the latter has the whole-pound rounding rule.
+        excess = max_(0, ani - allowance.older_income_limit)
+        older = allowance.older_amount - excess * allowance.reduction_rate
+        eligible = birth_day(person, period) < allowance.older_birth_cutoff
+        return np.where(eligible, max_(standard, older), standard)
+    return standard
 
 
 def supplied_tax_input(person, name, period):
@@ -587,16 +606,13 @@ def starting_rate_limit_used_by_relief_at_source(person, period):
     # Only the excess over taxable wages, pension, rent and taxed interest
     # risks giving relief at a lower dividend rate (#3346). The savings
     # allowance sits above the unused starting band (ITA 2007 ss. 12–12B).
-    if period.start.year < 2016:
-        # Until #3598 models the 2015-16 dividend credit, keep the old limit.
-        dividend_shortfall = dividends > 0
-    else:
-        starter = rates.savings_starter_rate
-        unused = np.maximum(0, starter.allowance - in_law * starter.phase_out)
-        taxed_interest = np.maximum(0, savings - unused - base("savings_allowance"))
-        dividend_shortfall = (dividends > income_tax.allowances.dividend_allowance) & (
-            at_source + extra_band > in_law + taxed_interest
-        )
+    # In 2015-16 the tax credit covers the basic rate on dividends.
+    starter = rates.savings_starter_rate
+    unused = np.maximum(0, starter.allowance - in_law * starter.phase_out)
+    taxed_interest = np.maximum(0, savings - unused - base("savings_allowance"))
+    dividend_shortfall = (dividends > income_tax.allowances.dividend_allowance) & (
+        at_source + extra_band > in_law + taxed_interest
+    )
     return np.where(dividend_shortfall, 0, hidden)
 
 
@@ -699,6 +715,50 @@ def welsh_income_tax_scale(rates):
         rate + adjustments[min(index, 2)] for index, rate in enumerate(rates.uk.rates)
     ]
     return scale
+
+
+def dividend_scale_after_tax_credit(rates):
+    """The dividend scale less the dividend tax credit, on the grossed-up dividend.
+
+    Before 2016-17 a dividend carried a tax credit of one-ninth. The rates
+    applied to the dividend plus the credit (ITTOIA 2005 s. 398(1)), and the
+    credit then came off the tax (s. 397(2)). One-ninth of the dividend is a
+    tenth of the grossed-up amount, and allowances set against the dividend
+    reduce the credit in proportion (s. 397(3)). So the credit takes ten
+    points off each rate, on whatever part of the dividend is taxed.
+
+    The search for the share of allowances that gives the least tax prices
+    dividends on this scale. The law takes tax reductions off before the credit
+    (dividend_tax_credit_on_taxed_dividends), but neither can take the tax below
+    nil, so the tax left is the same in either order.
+    """
+    credit = rates.dividend_tax_credit
+    if not credit:
+        return rates.dividends
+    share_of_gross = credit / (1 + credit)
+    scale = rates.dividends.copy()
+    # Rounding keeps 10% less the credit at exactly nil.
+    scale.rates = [round(rate - share_of_gross, 12) for rate in rates.dividends.rates]
+    return scale
+
+
+def dividend_tax_credit_on_taxed_dividends(person, period):
+    """The dividend tax credit that can come off the tax, nil from 2016-17.
+
+    Before then it is one-ninth of the dividend, a tenth of the dividend and
+    credit together, and falls in proportion to the allowances set against them
+    (ITTOIA 2005 s. 397(1) and (3)).
+    """
+    parameters = person.simulation.tax_benefit_system.parameters(str(period))
+    credit = parameters.gov.hmrc.income_tax.rates.dividend_tax_credit
+    if not credit:
+        return 0
+    taxed = max_(
+        0,
+        income_tax_base(person, "taxable_dividend_income", period)
+        - person("received_allowances_dividend_income", period),
+    )
+    return taxed * credit / (1 + credit)
 
 
 def calc_main_income_tax(person, period, rates, income, gross_gift=None):
