@@ -523,7 +523,7 @@ SCOTTISH_CHANGES = (
 )
 
 
-def _inputs(person, period, income_tax):
+def _inputs(person, period, income_tax, *, without_personal_pension=False):
     """The amounts the tax on a share depends on, one float64 value a person."""
 
     def values(variable):
@@ -544,7 +544,6 @@ def _inputs(person, period, income_tax):
     if statutory and not has_cps_full_transfer(person, period):
         statutory = frozenset()
     savings = values("taxable_savings_interest_income")
-    limits = marriage_allowance_rate_limits(person, period, income_tax)
     earned_exclusions = sum(
         (
             np.asarray(
@@ -571,6 +570,29 @@ def _inputs(person, period, income_tax):
         if on_uk_limits.any()
         else (0, 0, 0)
     )
+    inputs = dict(
+        savings=savings,
+        dividends=values("taxable_dividend_income"),
+        relief=values("trade_loss_relief_against_general_income"),
+        net_income=values("net_income"),
+        property=values("taxable_property_income"),
+        allowances=values("allowances"),
+        pension=values("pension_contributions_relief"),
+        earned_exclusions=earned_exclusions,
+        gift=values("gift_aid_grossed_up"),
+        scottish=np.asarray(uses_scottish_income_tax(person, period)),
+        **{
+            name: change * on_uk_limits
+            for name, change in zip(SCOTTISH_CHANGES, scottish_changes)
+        },
+        welsh=np.asarray(uses_welsh_income_tax(person, period)),
+        savings_allowance=values("savings_allowance"),
+    )
+    # This comparison only takes people outside Marriage Allowance. There
+    # is no rate test to price and no personal payment using the starting band.
+    if without_personal_pension:
+        return inputs
+    limits = marriage_allowance_rate_limits(person, period, income_tax)
     candidate = np.zeros_like(spouse)
     if (
         spouse.any()
@@ -586,27 +608,11 @@ def _inputs(person, period, income_tax):
     can_hide_an_excess, rate_test_slack = _hidden_excess(
         person, period, income_tax, limits, earned_exclusions
     )
-    inputs = dict(
-        savings=savings,
+    inputs.update(
         marriage_allowance_candidate=candidate,
-        dividends=values("taxable_dividend_income"),
-        relief=values("trade_loss_relief_against_general_income"),
-        net_income=values("net_income"),
-        property=values("taxable_property_income"),
-        allowances=values("allowances"),
-        pension=values("pension_contributions_relief"),
-        earned_exclusions=earned_exclusions,
-        gift=values("gift_aid_grossed_up"),
         starting_limit_used=starting_rate_limit_used_by_relief_at_source(
             person, period
         ),
-        scottish=np.asarray(uses_scottish_income_tax(person, period)),
-        **{
-            name: change * on_uk_limits
-            for name, change in zip(SCOTTISH_CHANGES, scottish_changes)
-        },
-        welsh=np.asarray(uses_welsh_income_tax(person, period)),
-        savings_allowance=values("savings_allowance"),
         marriage_allowance_reduction=statutory_values(
             "marriage_allowance_reduction_at_stake"
         ),
@@ -1925,13 +1931,10 @@ def tax_without_personal_pension(person, period, income_tax, selected, eligible)
     Use the same allocation search as the actual bill. Removing the deduction
     also restores the starting rate limit for savings.
     """
-    inputs = {
-        name: values[selected]
-        for name, values in _inputs(person, period, income_tax).items()
-    }
+    amounts = _inputs(person, period, income_tax, without_personal_pension=True)
+    inputs = {name: values[selected] for name, values in amounts.items()}
     inputs["allowances"] -= eligible[selected]
     inputs["pension"] -= eligible[selected]
-    inputs["starting_limit_used"] = np.zeros_like(inputs["pension"])
     default = old_order(
         inputs["allowances"],
         inputs["savings"],
