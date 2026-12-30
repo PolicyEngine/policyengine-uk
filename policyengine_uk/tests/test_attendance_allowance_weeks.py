@@ -29,8 +29,10 @@ def test_weeks_are_bounded_and_still_require_age_and_category():
 
 
 def test_northern_ireland_weeks_apply_only_in_the_year_entered():
-    person = higher(70, pip_m_category="STANDARD", attendance_allowance_weeks=48)
+    # NI SSCBA s.64(1A): four weeks at £30.30 leave 48 for AA.
+    person = higher(70, pip_m=121.20, attendance_allowance_weeks=48)
     sim = simulate([person], 2026, regions=["NORTHERN_IRELAND"])
+    sim.set_input("pip_m", 2027, [121.20])
     assert sim.calculate("attendance_allowance", 2026)[0] == pytest.approx(
         5500.80, abs=0.01
     )
