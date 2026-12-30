@@ -228,6 +228,11 @@ def _restrict(branch, positions) -> bool:
                 holder._split_omissions = {
                     slot: missing[kept] for slot, missing in omissions.items()
                 }
+            omissions = getattr(holder, "_unrelated_omissions", None)
+            if omissions:
+                holder._unrelated_omissions = {
+                    slot: missing[kept] for slot, missing in omissions.items()
+                }
             # Compare later September writes with the same people as the mask.
             september = getattr(holder, "_september_inputs", None)
             if september:

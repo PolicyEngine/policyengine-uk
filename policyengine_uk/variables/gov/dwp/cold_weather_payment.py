@@ -97,7 +97,7 @@ class cold_weather_payment(Variable):
         )
         family_or_premium = legacy_young_child | premium | disabled_child_tax_credit
         is_or_jsa_qualifies = (
-            (benunit("income_support", period) > 0)
+            (benunit("income_support_for_annual_tests", period) > 0)
             | (benunit("claimant_or_partner_jsa_income", period) > 0)
         ) & (family_or_premium | (benunit("disability_premium", period) > 0))
         # An award payable only up to the abolition of income-related

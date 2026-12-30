@@ -1,4 +1,13 @@
 from policyengine_uk.model_api import *
+from policyengine_uk.variables.gov.dwp.housing_benefit.applicable_income.meets_housing_benefit_additional_earnings_disregard_conditions import (
+    disregard_with_the_premium_only,
+)
+from policyengine_uk.variables.gov.dwp.housing_benefit._esa_components import (
+    excluded_premium,
+    has_disability_premium,
+    main_phase_weeks,
+    support_group_adjustment,
+)
 
 
 class housing_benefit_applicable_amount(Variable):
@@ -9,6 +18,7 @@ class housing_benefit_applicable_amount(Variable):
     unit = GBP
     defined_for = "housing_benefit_eligible"
     reference = (
+        "https://www.legislation.gov.uk/uksi/2006/213/regulation/22",
         "https://www.legislation.gov.uk/uksi/2006/213/schedule/3",
         "https://www.legislation.gov.uk/uksi/2006/214/schedule/3",
         "https://www.legislation.gov.uk/uksi/2017/1187/regulation/7",
@@ -95,6 +105,33 @@ class housing_benefit_applicable_amount(Variable):
             + lone_parent * lone_parent_personal_allowance
         ) * WEEKS_IN_YEAR
         premiums = benunit("benefits_premiums", period)
+        if period.start.year >= 2015:
+            dwp = parameters(period).gov.dwp
+            support, work = main_phase_weeks(benunit, period)
+            # Neither component is payable beside the ordinary premium
+            # (Sch 3 para 22(1)).
+            support_weeks = benunit.max(support)
+            work_weeks = max_(benunit.max(work) - support_weeks, 0)
+            work_component = where(
+                has_disability_premium(benunit, period),
+                0,
+                work_weeks * dwp.ESA.contrib.work_related_activity_component,
+            )
+            adjustment = where(
+                support_weeks > 0,
+                support_group_adjustment(
+                    benunit,
+                    period,
+                    parameters,
+                    disregard_with_the_premium_only(benunit, period, parameters),
+                ),
+                -excluded_premium(benunit, period),
+            )
+            premiums = premiums + where(
+                pension_age_regulations,
+                0,
+                adjustment + work_component,
+            )
         family_premium = benunit("housing_benefit_family_premium", period)
         child_premiums = benunit("housing_benefit_child_disability_premiums", period)
         esa_adjustment = benunit(
