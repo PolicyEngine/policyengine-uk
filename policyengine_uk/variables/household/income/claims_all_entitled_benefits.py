@@ -18,7 +18,9 @@ class claims_all_entitled_benefits(Variable):
         "after its award has ended, as an income-related ESA award does "
         "after its abolition: it records the family's claiming history. A Universal "
         "Credit report doesn't count where nobody could claim it yet "
-        "(is_universal_credit_in_operation). "
+        "(is_universal_credit_in_operation). In Northern Ireland in 2015-16 "
+        "to 2017-18 before rollout, tax credit reports alone also leave "
+        "working-age families free to claim the other benefits. "
         "Council Tax "
         "Reduction, Pension Credit and Child Benefit are not among these "
         "seven: reporting only Pension Credit still leaves this flag true. In "
@@ -53,4 +55,21 @@ class claims_all_entitled_benefits(Variable):
         )
         universal_credit = add(benunit, period, ["universal_credit_reported"])
         in_operation = benunit("is_universal_credit_in_operation", period)
+        if 2015 <= period.start.year <= 2017 and not in_operation.all():
+            # Tax credits can accompany a new working-age claim. Keep the
+            # £1 test on the remaining reports, even for large tax credits.
+            working_age = ~benunit("meets_pension_credit_age_conditions", period)
+            other_reports = add(
+                benunit,
+                period,
+                [
+                    "housing_benefit_reported",
+                    "jsa_income_reported",
+                    "income_support_reported",
+                    "esa_income_reported",
+                ],
+            )
+            older_benefits = where(
+                ~in_operation & working_age, other_reports, older_benefits
+            )
         return older_benefits + universal_credit * in_operation < 1
