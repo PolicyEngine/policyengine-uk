@@ -36,7 +36,7 @@ def supplied_total_without_housing_benefit(period) -> str:
         "Universal Credit cap (UC Regs 2013 reg. 80(2A)). Supply "
         "housing_benefit_pre_benefit_cap for the same period, for the model to "
         "subtract, or supply uc_benefit_cap_welfare_benefits, with a value for "
-        "every benefit unit: a situation that sets either for some benefit "
+        "every benefit unit: a household that sets either for some of its benefit "
         "units stores nil for the rest. The model doesn't calculate that "
         "Housing Benefit for Universal Credit, because the Housing Benefit "
         "non-dependant deductions read universal_credit. A reform that "
@@ -60,7 +60,7 @@ class uc_benefit_cap_welfare_benefits(Variable):
         "subtracts only the supplied "
         "housing_benefit_pre_benefit_cap. Inputs that supply the combined "
         "total also supply housing_benefit_pre_benefit_cap or this variable, "
-        "with a value for every benefit unit; otherwise the formula raises "
+        "with a value for every benefit unit in the household; otherwise the formula raises "
         "ValueError. No baseline formula on "
         "Universal Credit's route calculates Housing Benefit, so the Housing "
         "Benefit non-dependant deductions can read universal_credit."
@@ -80,15 +80,16 @@ class uc_benefit_cap_welfare_benefits(Variable):
         # Universal Credit depend on Housing Benefit, whose non-dependant
         # deductions read universal_credit. A value a scenario stores as the
         # model's own (set_model_value) supplies neither.
-        if supplied_input(benunit, "benefit_cap_welfare_benefits", period) is not None:
-            if (
-                supplied_input(benunit, "housing_benefit_pre_benefit_cap", period)
-                is None
-            ):
-                raise ValueError(supplied_total_without_housing_benefit(period))
-            return benunit("benefit_cap_welfare_benefits", period) - benunit(
-                "housing_benefit_pre_benefit_cap", period
+        # Subtract the entries themselves: calculating either would work it out
+        # for other households, whose Housing Benefit can need this.
+        total = supplied_input(benunit, "benefit_cap_welfare_benefits", period)
+        if total is not None:
+            housing_benefit = supplied_input(
+                benunit, "housing_benefit_pre_benefit_cap", period
             )
+            if housing_benefit is None:
+                raise ValueError(supplied_total_without_housing_benefit(period))
+            return total - housing_benefit
         # The rest follows benefit_cap_welfare_benefits, in the same order.
         couple = benefit_cap_couple(benunit, period)
         income_based = award_of_couple(

@@ -54,6 +54,15 @@ The situation dictionary has three main sections:
 }
 ```
 
+Give two single adults a benefit unit each in the same household. Setting
+`relation_type` to `SINGLE` or `is_couple` to `false` does not split a claim
+or undo an inferred partner. If a situation says a unit is single and the
+model still finds a claimant and partner, it warns once and leaves the
+amounts unchanged. An explicit couple entry takes precedence.
+`is_married: false` alone can describe an unmarried couple.
+Supplying `is_claimant_or_partner` for everyone settles the roles without a
+warning. It does not create a second claim.
+
 **Households** group people who live together:
 ```python
 "households": {
@@ -246,11 +255,22 @@ condition without changing the Universal Credit fact. Explicit Housing
 Benefit inputs do not use the fallback or emit its migration notice.
 
 Core stores an input as a population array for a period. A stored Housing
-Benefit array takes precedence over the calculated default for that array;
-there is no separate per-person omission mask. Supply the Housing Benefit
-fact for every relevant person when providing such an array. Do not rely on
-partially specified person rows to inherit the Universal Credit fact
-individually.
+Benefit array takes precedence over the calculated default for that array.
+A situation that gives an input to one household leaves the others' values
+calculated, but anyone left out in the same household takes the variable's
+default. An array set with `set_input`, or in a dataset, covers everyone.
+Core stores rows with different input periods separately, so one household can
+give a year where another gives a month. The model records which rows supplied
+each stored period, including explicit zeros and rows varied by an axis.
+`Simulation.dataset` keeps note of who gave nothing, but a copy of it or a saved
+file does not. Its unentered values then count as entered defaults. The frame
+`to_input_dataframe` returns holds the values worked out for them, so a later
+reform does not change those. A simulation that loads the frame also takes them
+as entered, and carries them into later years. If you export several years, give
+such an input to every household, or to none.
+Supply the Housing Benefit fact for every relevant person in the household. Do
+not rely on partially specified person rows to inherit the Universal Credit
+fact individually.
 
 These inputs classify the annual scenario supplied by the caller. The model
 does not calculate the gap from placement or approval dates, change status
@@ -301,6 +321,15 @@ mobile accommodation as site or mooring charges. It uses the combined
 `in_specified_or_temporary_accommodation` flag as a proxy for exempt housing.
 Universal Credit excludes those accommodation costs altogether.
 It cannot distinguish all supported accommodation arrangements.
+
+For the Housing Benefit cap, also set `in_specified_accommodation` on the
+benefit unit if the dwelling qualifies under regulation 75H in Great Britain
+or 73H in Northern Ireland. With both flags true, the calculated Housing
+Benefit cap total counts Housing Benefit as zero. Leave the second flag
+false for ordinary temporary accommodation. The second flag alone has no
+effect. Both flags carry into later years, so enter false for the year the
+family moves out. Universal Credit already excludes Housing Benefit from its
+own cap.
 
 For [Housing Benefit rent protection](https://www.legislation.gov.uk/uksi/2006/213/regulation/12BA),
 enter the family's annualised `housing_benefit_protected_social_rent` while
