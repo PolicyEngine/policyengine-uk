@@ -42,7 +42,8 @@
     pension_credit_income: 7813
     pension_credit_entitlement: 238 * 52 - 7813
 
-- name: Only the increase grows with September prices on a carried report
+- name: The increase grows with prices and each flat part follows its full rate
+  # SI 2026/148 replaces £230.25 and £176.45 with £241.30 and £184.90.
   period: 2026
   absolute_error_margin: 0.01
   input:
@@ -54,7 +55,8 @@
     state_pension_weeks_deferred: [108, 50]
   output:
     state_pension_deferral_increase: [1038, 1038]
-    state_pension: [8838, 8838]
+    # £7,800 × (new rate / old rate) + £1,038 for each type.
+    state_pension: [9212.33, 9211.53]
 
 - name: A second entry replaces the first including zero and caps at the report
   period: 2026
@@ -185,7 +187,8 @@
     state_pension_reported: {2015: 6029.40}
   output:
     state_pension_age_addition: 13
-    state_pension: 6029.40
+    # SSCBA s44(4), s79 and SI 2026/148. Full 2015 rate plus age addition now.
+    state_pension: (184.90 + 0.25) * 52
 
 - name: An increase entered eleven years earlier has risen with every September's prices
   # £533 x 1.01 x 1.03 x 1.024 x 1.017 x 1.005 x 1.031 x 1.101 x 1.067 x 1.017
@@ -200,7 +203,8 @@
     state_pension_weeks_deferred: {2015: 45}
   output:
     state_pension_deferral_increase: 742.00
-    state_pension: 6029.40 + 742.00
+    # SSCBA s44(4), s79 and SI 2026/148. Only the £533 follows prices.
+    state_pension: (184.90 + 0.25) * 52 + 742.00
 
 - name: A zero for the next year ends the increase and its yearly rise
   period: 2026
@@ -211,7 +215,8 @@
     state_pension_increase_in_payment: {2025: 963.56, 2026: 0}
   output:
     state_pension_deferral_increase: 0
-    state_pension: 10138.96
+    # After reset, the excess over £176.45 follows prices (SI 2026/148).
+    state_pension: 184.90 * 52 + (10138.96 - 176.45 * 52) * 1.038
 
 - name: An increase that is the whole pension rises with prices in the next year
   # The stored price index is rounded, which is 1.5p here.
