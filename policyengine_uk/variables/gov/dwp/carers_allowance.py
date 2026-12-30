@@ -9,6 +9,7 @@ from policyengine_uk.utils.overlapping_benefits import (
     war_widows_pension_in,
 )
 from policyengine_uk.utils.benefit_unit import HALF_PENNY
+from policyengine_uk.utils.supplied_inputs import supplied_input
 from policyengine_uk.utils.carers_allowance_taper import (
     carers_allowance_annual_award,
     carers_allowance_shares_of_year,
@@ -55,7 +56,9 @@ class carers_allowance(Variable):
         "other benefits come off in full. The payment "
         "reads the stage before the couple restriction only where the model "
         "calculates the award before overlap. Less than half a penny for the "
-        "year is nil."
+        "year is nil. During the Scottish transfer in 2023-24 and 2024-25, "
+        "entered Carer Support Payment replaces the same amount of calculated "
+        "Carer's Allowance, assuming continuous entitlement at equal rates."
     )
     definition_period = YEAR
     unit = GBP
@@ -63,6 +66,8 @@ class carers_allowance(Variable):
         "https://www.legislation.gov.uk/ukpga/1992/4/section/70",
         "https://www.legislation.gov.uk/uksi/1979/597/regulation/4",
         "https://www.legislation.gov.uk/uksi/1979/597/regulation/12",
+        "https://www.legislation.gov.uk/ssi/2023/302/regulation/12",
+        "https://www.legislation.gov.uk/ssi/2023/302/schedule/1",
     )
 
     def formula(person, period, parameters):
@@ -152,6 +157,12 @@ class carers_allowance(Variable):
         if assessed is not None:
             active, amount, _ = assessed
             paid = where(active, amount, paid)
+        if period.start.year in (2023, 2024):
+            support = supplied_input(person, "carer_support_payment", period)
+            if support is not None:
+                country = person.household("country", period)
+                moved = (country == country.possible_values.SCOTLAND) & (support > 0)
+                paid = where(moved, max_(paid - support, 0), paid)
         # Where an overlapping benefit equals the award, float32 leaves about a
         # thousandth of a pound, which is not a payment; a penny is.
         return where(paid < HALF_PENNY, 0, paid)
