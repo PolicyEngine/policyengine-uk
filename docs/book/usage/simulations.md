@@ -1104,7 +1104,8 @@ doesn't claim.
 requires a single claim but gives no priority when the history is missing.
 Someone away on operations (`is_away_on_armed_forces_operations`) keeps a room only in
 their own parent's claim. Recorded in the parent's family, they count there or nowhere.
-Recorded alone, they count in the claim that the history names.
+If they have their own family without rent liability, use their history to
+name the parent's claim, even if a partner stays at home.
 
 `uc_non_dependant_claim` gives the selected unit's position in the home,
 starting at one. Zero or a position past the last unit means no claim counts
@@ -1123,8 +1124,10 @@ claimant. If that claimant is the householder or their partner, set
 `householder_relationship: NOT_CLOSE_RELATIVE` on the non-dependant's child to
 keep the child with the non-dependant. A qualifying young person who is a
 dependant follows the responsible adult along with their own child. When
-parents count in different claims, the child goes to the claim whose family
-comes first in the household, among those that can count the child. If none can,
+parents count in different claims, the child's own
+`uc_non_dependant_first_treated_by` selects a claim that counts a responsible
+adult and can count the child. If the history is unknown or ineligible, the
+first eligible claim in benefit unit order counts the child. If none can,
 or no claim counts the responsible adult, no claim counts the child. The same
 rules identify who qualifies for the
 [under-five exemption](https://www.legislation.gov.uk/uksi/2013/376/schedule/4/paragraph/16).

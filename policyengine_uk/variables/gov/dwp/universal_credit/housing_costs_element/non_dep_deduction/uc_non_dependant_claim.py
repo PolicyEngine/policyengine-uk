@@ -35,9 +35,10 @@ class uc_non_dependant_claim(Variable):
         "of the year (uc_young_adult_housing_costs_excluded) comes after "
         "every other claim. Someone away on armed forces operations "
         "(is_away_on_armed_forces_operations) keeps a place only with their "
-        "own parent. So they count only in the claim of the family they are "
-        "recorded in or, if they have a family of their own, the claim named "
-        "in uc_non_dependant_first_treated_by. "
+        "own parent. If recorded with a renter as their non-dependant, "
+        "they count only there. In a family of their own, even with a "
+        "partner still at home, use uc_non_dependant_first_treated_by "
+        "to name the parent's claim. "
         "A hospital patient of more than 52 weeks "
         "(is_hospital_patient_for_over_52_weeks) counts in none, but their "
         "child who still lives in the home does. "
@@ -50,8 +51,8 @@ class uc_non_dependant_claim(Variable):
         "marked as parents. It ignores the is_parent flags of the "
         "householder and their partner for a child recorded as "
         "NOT_CLOSE_RELATIVE. If parents go to "
-        "different claims, the child goes to the claim whose family comes "
-        "first in the household, among those that can count the child. If "
+        "different claims, the child's own history selects an eligible "
+        "claim. Otherwise the first eligible claim in input order wins. If "
         "none can, no claim counts the child. "
         "If you enter this for one person, enter it for every non-dependant in "
         "the simulation: anyone without an entry then counts in no claim."
@@ -124,7 +125,14 @@ class uc_non_dependant_claim(Variable):
         # history names it.
         # Someone alone in a family without a claimant has no parent there.
         away = person("is_away_on_armed_forces_operations", period)
-        in_family = local & person.benunit.any(claimant)
+        # A partner's role in a family without rent liability does not
+        # identify a parent. Use the recorded parent claim in that case.
+        renter = tenant | lodging | separate
+        in_family = (
+            local
+            & person.benunit.any(claimant)
+            & (renter[source] | ~(head_first | other_first))
+        )
         # Paras 4A to 4C. A claim without a housing element treats nobody as a
         # non-dependant, so another claim comes first. In 2016-17 the rule
         # began in the last week, after the claims had counted everyone.
@@ -160,7 +168,16 @@ class uc_non_dependant_claim(Variable):
         # only a responsible adult whose claim does not pay the householder.
         assigned = claim > 0
         lodger = np.zeros_like(assigned)
-        lodger[assigned] = lodging[order[start[assigned] + claim[assigned] - 1]]
+        counted_by = order[start[assigned] + claim[assigned] - 1]
+        lodger[assigned] = lodging[counted_by]
+        # Para 9(2)(f). Match the child's own history against claims
+        # counting responsible adults, before falling back to input order.
+        by_head = np.zeros_like(assigned)
+        by_other = np.zeros_like(assigned)
+        by_head[assigned] = head[counted_by]
+        by_other[assigned] = (
+            direct[counted_by] & ~head[counted_by] & ~lodging[counted_by]
+        )
         for children, responsible in child_responsibility(person, period):
             candidates = where(responsible & assigned, claim, np.inf)
             first = person.benunit.min(candidates)
@@ -170,6 +187,16 @@ class uc_non_dependant_claim(Variable):
                     person.benunit.min(where(lodger, np.inf, candidates)),
                     first,
                 )
+            if (child & (head_first | other_first)).any():
+                named = select(
+                    [head_first, other_first],
+                    [
+                        person.benunit.min(where(by_head, candidates, np.inf)),
+                        person.benunit.min(where(by_other, candidates, np.inf)),
+                    ],
+                    default=np.inf,
+                )
+                first = where(np.isfinite(named), named, first)
             claim = where(
                 child & ~claimant & children & np.isfinite(first), first, claim
             )

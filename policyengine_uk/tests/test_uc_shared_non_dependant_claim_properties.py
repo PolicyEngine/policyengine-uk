@@ -162,3 +162,88 @@ def test_only_the_tenancy_of_the_claimants_home_decides_who_counts_whom():
         assert bedrooms[tenant] == 2 + tenant_first
         for unit, counts in ((head, not tenant_first), (tenant, tenant_first)):
             assert np.isclose(deductions[unit], 1_158.60 * counts, atol=0.01)
+
+
+def test_child_history_selects_only_a_claim_counting_a_responsible_adult():
+    head, other = "HOUSEHOLD_HEAD_FAMILY", "OTHER_JOINT_OCCUPIERS"
+    people, units, homes, expected = {}, {}, {}, {}
+    for reverse, history, one_parent in product(
+        (False, True), (head, other, "NOT_KNOWN"), (False, True)
+    ):
+        home = str(len(homes))
+        a, b, p, q, c = names = [home + suffix for suffix in "abpqc"]
+        tenants = [b, a] if reverse else [a, b]
+        for name in reversed(names) if reverse else names:
+            people[name] = {
+                "age": {2026: 4 if name == c else 40},
+                "is_household_head": {2026: name == a},
+                "is_claimant_or_partner": {2026: name != c},
+                "is_parent": {2026: name in (p, q)},
+            }
+        for name, first in (
+            (p, head),
+            (q, head if one_parent else other),
+            (c, history),
+        ):
+            people[name]["uc_non_dependant_first_treated_by"] = {2026: first}
+        for name in [*tenants, p]:
+            units[name] = {
+                "members": [name] if name != p else [p, q, c],
+                "is_uc_eligible": {2026: name != p},
+                "claims_universal_credit": {2026: name != p},
+                "liable_for_share_of_household_rent": {2026: name == b},
+            }
+        homes[home] = {
+            "members": names,
+            "rent": {2026: 27_000},
+            "tenure_type": {2026: "RENT_PRIVATELY"},
+            "brma": {2026: "MAIDSTONE"},
+        }
+        # Para 9(2)(f),(g). If both parents count with Ava, Ben cannot
+        # count the child. Without history the first eligible claim wins.
+        target = a if one_parent else {head: a, other: b}.get(history, tenants[0])
+        expected[c] = tenants.index(target) + 1
+
+    sim = Simulation(situation=dict(people=people, benunits=units, households=homes))
+    claims = dict(zip(people, sim.calculate("uc_non_dependant_claim", 2026)))
+    for child, slot in expected.items():
+        assert claims[child] == slot
+
+
+def test_returning_to_named_parent_when_partner_has_no_tenancy():
+    people, units, homes, awards = {}, {}, {}, {}
+    for reverse, pat_role in product((False, True), (None, False, True)):
+        home = str(len(homes))
+        a, b, p, q = names = [home + suffix for suffix in "abpq"]
+        for name, age in zip(names, (48, 49, 25, 26)):
+            people[name] = {
+                "age": {2026: age},
+                "is_household_head": {2026: name == a},
+                "is_away_on_armed_forces_operations": {2026: name == p},
+            }
+            if name != p or pat_role is not None:
+                people[name]["is_claimant_or_partner"] = {2026: name != p or pat_role}
+            if name in (p, q):
+                people[name]["uc_non_dependant_first_treated_by"] = {
+                    2026: "HOUSEHOLD_HEAD_FAMILY"
+                }
+        for name in [b, a, p] if reverse else [a, b, p]:
+            units[name] = {
+                "members": ([q, p] if reverse else [p, q]) if name == p else [name],
+                "is_uc_eligible": {2026: name != p},
+                "claims_universal_credit": {2026: name != p},
+                "liable_for_share_of_household_rent": {2026: name == b},
+            }
+        homes[home] = {
+            "members": names,
+            "rent": {2026: 27_000},
+            "tenure_type": {2026: "RENT_PRIVATELY"},
+            "brma": {2026: "MAIDSTONE"},
+        }
+        # Paras 11(5)(d), 16(2)(j). Only Quinn contributes £96.55 a month.
+        awards[a] = 13_500 - 12 * 96.55
+        awards[b] = 12 * 750
+    sim = Simulation(situation=dict(people=people, benunits=units, households=homes))
+    housing = dict(zip(units, sim.calculate("uc_housing_costs_element", 2026)))
+    for unit, amount in awards.items():
+        assert np.isclose(housing[unit], amount, atol=0.01, rtol=0)
