@@ -16,8 +16,12 @@ class tax_credits_previous_year_income(Variable):
         "grossed-up Gift Aid and gross member pension contributions. Enter "
         "it even for a year in which Income Support, Pension Credit or another "
         "such benefit lifted the income test. The default, -1, and any other "
-        "negative value mean that it is not entered: the income test then uses "
-        "the current year's income alone. 0 is an income of nothing. An amount "
+        "negative value mean that it is not entered. The model then assumes "
+        "last year's income equals this year's, excluding calculated "
+        "contributory ESA for 2015-16 to 2024-25. The calculated award is "
+        "the assumed rise, so only the part above the year's rise disregard "
+        "increases relevant income. Directly entered current income stands. "
+        "0 is an income of nothing. An amount "
         "applies only to the year it is entered for."
     )
     definition_period = YEAR

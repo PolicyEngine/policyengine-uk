@@ -869,12 +869,11 @@ def tax_credit_families(year, *entries, pay=14_200, nation="ENGLAND", **facts):
         # SI 2002/2008 reg 7: 366 days × (£5.36 + £5.50 + £2.22) = £4,787.28, less
         # 41% of the income above £6,420, rounded down to the penny. This year's
         # income is £14,200 + 52 × £73.10 = £18,001.20.
-        # Last year's is not entered: the reported allowance, £0. 41% of £7,780 is
-        # £3,189.80.
-        ({}, 14_200, 1_597.48),
-        ({PREVIOUS: -1}, 14_200, 1_597.48),
+        # Without an entry assume last year's pay of £14,200 (TCA s.7(3)).
         # A rise of £3,801.20, less the £2,500 ignored. 41% of £9,081.20 is
         # £3,723.29.
+        ({}, 15_501.20, 1_063.99),
+        ({PREVIOUS: -1}, 15_501.20, 1_063.99),
         ({PREVIOUS: 14_200}, 15_501.20, 1_063.99),
         # An income of nothing last year is an entry.
         ({PREVIOUS: 0}, 15_501.20, 1_063.99),
@@ -889,7 +888,8 @@ def tax_credit_families(year, *entries, pay=14_200, nation="ENGLAND", **facts):
         ({CURRENT: 12_000, PREVIOUS: 20_000}, 14_500, 1_474.48),
         ({RELEVANT: 10_000}, 10_000, 3_319.48),
         ({RELEVANT: 10_000, PREVIOUS: 14_200}, 10_000, 3_319.48),
-        ({APPLICABLE: 15_501.20}, 14_200, 1_063.99),
+        # Entering applicable income leaves £18,001.20 - £2,500 relevant.
+        ({APPLICABLE: 15_501.20}, 15_501.20, 1_063.99),
         ({APPLICABLE: 10_000, PREVIOUS: 14_200}, 15_501.20, 3_319.48),
     ],
 )
@@ -905,12 +905,14 @@ def test_tax_credits_compare_a_worked_out_award_with_last_year(entry, relevant, 
 @pytest.mark.parametrize(
     "entries, incomes, awards",
     [
-        (({PREVIOUS: 14_200}, {}), (15_501.20, 14_200), (1_063.99, 1_597.48)),
-        (({}, {PREVIOUS: 17_000}), (14_200, 17_000), (1_597.48, 449.48)),
+        # Each missing entry gives £18,001.20 - £2,500 under s.7(3),
+        # hence £4,787.28 - £3,723.29 as above.
+        (({PREVIOUS: 14_200}, {}), (15_501.20, 15_501.20), (1_063.99, 1_063.99)),
+        (({}, {PREVIOUS: 17_000}), (15_501.20, 17_000), (1_063.99, 449.48)),
         (
             ({}, {PREVIOUS: 0}, {}),
-            (14_200, 15_501.20, 14_200),
-            (1_597.48, 1_063.99, 1_597.48),
+            (15_501.20, 15_501.20, 15_501.20),
+            (1_063.99, 1_063.99, 1_063.99),
         ),
     ],
 )
@@ -958,7 +960,9 @@ def test_worked_out_award_and_the_rise_disregard_of_each_year(year, weekly, comp
     sim = tax_credit_families(year, {PREVIOUS: 14_200}, {})
     assert sim.calculate(CURRENT, year) == pytest.approx(14_200 + 52 * weekly, abs=0.01)
     assert sim.calculate(RELEVANT, year).tolist() == pytest.approx(
-        [compared, 14_200], abs=0.01
+        # The same £14,200 is assumed when omitted. Both use the sums above.
+        [compared, compared],
+        abs=0.01,
     )
 
 
@@ -1430,4 +1434,31 @@ def test_student_loan_leaves_a_worked_out_award_out():
     # 9% of £40,000 - £28,470.
     assert sim.calculate("student_loan_repayment", 2025).tolist() == pytest.approx(
         [1_037.70] * 3, abs=0.01
+    )
+
+
+def test_calculated_esa_with_no_previous_income_entry():
+    sim = tax_credit_families(2019, {})
+    # TCA s.7(3): £14,200 + 52 × £73.10 less £2,500.
+    assert sim.calculate(RELEVANT, 2019)[0] == pytest.approx(15_501.2000, abs=0.01)
+    # £4,787.28 less the penny-truncated 41% of £9,081.20.
+    assert sim.calculate("working_tax_credit_pre_minimum", 2019)[0] == pytest.approx(
+        1_063.99, abs=0.01
+    )
+
+
+@pytest.mark.parametrize("year, limit", [(2015, 5_000), (2019, 2_500)])
+@pytest.mark.parametrize("reverse", [False, True])
+def test_assessed_esa_rise_limit(year, limit, reverse):
+    homes = []
+    for penny in (-0.01, 0, 0.01):
+        # Split the rise between joint claimants. Apply one disregard per claim.
+        pair = [
+            claimant(work_related=52, esa_contrib_calculated=1_000),
+            claimant(support=52, esa_contrib_calculated=limit - 1_000 + penny),
+        ]
+        homes.append(("WALES", [[*reversed(pair)] if reverse else pair]))
+    sim = simulate(year, homes, family_inputs={**NO_UC, PREVIOUS: -1})
+    assert sim.calculate(RELEVANT, year).tolist() == pytest.approx(
+        [0.0000, 0.0000, 0.0100], abs=0.001
     )

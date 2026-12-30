@@ -118,10 +118,13 @@ enter a different decision.
 
 Tax credits include the payment in this year's income. Enter last year's income
 as `tax_credits_previous_year_income`, and the income test compares the two
-years (Tax Credits Act 2002 section 7(3)). Without it the model can't tell how
-much of the award changes the income that counts, so the test keeps reported ESA
-and the carer benefits payable with that report. Each family is judged by its
-own entry. An income you enter as `tax_credits_relevant_income` or
+years (Tax Credits Act 2002 section 7(3)). For 2015-16 to 2024-25, if you leave
+last year's income out, the model assumes it was this year's income without
+the calculated ESA of either claimant. It ignores the first £5,000 of the
+combined rise in 2015-16 and £2,500 from 2016-17. For example, in 2019-20
+£14,200 of pay plus £3,801.20 of calculated ESA gives £15,501.20 of relevant
+income. Enter last year's actual income if you know it.
+An income you enter as `tax_credits_relevant_income` or
 `tax_credits_applicable_income` is used as it stands. One you enter as
 `tax_credits_current_year_income` is still compared with last year's income
 where that is entered.

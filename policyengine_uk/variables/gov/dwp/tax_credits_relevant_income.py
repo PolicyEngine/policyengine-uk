@@ -45,10 +45,10 @@ class tax_credits_relevant_income(Variable):
         "year's income less the rise disregard, and after a bigger fall the "
         "current year's plus the fall disregard. Where "
         "tax_credits_previous_year_income is not entered, it is the current "
-        "year's income unchanged, except that a contributory Employment and "
-        "Support Allowance award worked out from entered facts gives way to "
-        "the reported one: without last year's income the model can't tell "
-        "how much of the award changes the relevant income. Both incomes are "
+        "year's income unchanged except for calculated contributory ESA. "
+        "For 2015-16 to 2024-25 the model treats that award as the rise "
+        "unless current income is entered directly. Outside those years it "
+        "uses reported ESA instead. Both incomes are "
         "after grossed-up Gift Aid and gross member pension contributions."
     )
     definition_period = YEAR
@@ -66,17 +66,27 @@ class tax_credits_relevant_income(Variable):
         entered = previous >= 0
 
         person = benunit.members
-        # A family that entered this year's income keeps it.
-        keeps_report = ~entered & benunit.any(
-            person("has_assessed_esa_contrib_award", period)
-            & person("is_claimant_or_partner", period)
+        assessed = person("has_assessed_esa_contrib_award", period) & person(
+            "is_claimant_or_partner", period
         )
-        if keeps_report.any() and not is_supplied_input(
+        missing = ~entered & benunit.any(assessed)
+        compare_award = 2015 <= period.start.year <= 2024
+        if missing.any() and compare_award:
+            award = benunit.sum(
+                exact_amount(person("esa_contrib_calculated", period)) * assessed
+            )
+            missing = missing & (award > 0) & (current > 0)
+        if missing.any() and not is_supplied_input(
             benunit, "tax_credits_current_year_income", period, current
         ):
-            current = where(
-                keeps_report, income_with_reported_esa(benunit, period), current
-            )
+            if compare_award:
+                # Only the calculated award is assumed to be new. Ignore
+                # one rise per claim, even if both partners receive ESA.
+                ignored = min_(award, means_test.income_rise_disregard)
+                fallback = max_(0, exact_amount(current) - ignored)
+            else:
+                fallback = income_with_reported_esa(benunit, period)
+            current = where(missing, fallback, current)
         if not entered.any():
             return current
 
