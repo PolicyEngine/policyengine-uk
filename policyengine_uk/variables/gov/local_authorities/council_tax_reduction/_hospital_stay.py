@@ -89,8 +89,10 @@ def has_listed_carer(
     lists Carer Support Payment and Universal Credit's carer element. All the
     schemes list Carer's Allowance.
 
-    This only takes carers out of the count: it never gives anyone a carer. That
-    variable doesn't say which benefit the carer gets.
+    Where a carer's award stopped in hospital, the carers at home are matched
+    again without that patient, so the other partner can get one. Otherwise this
+    only takes carers out of the count. That variable doesn't say which benefit
+    the carer gets.
     carer_benefit_for_caring_for_this_person can say it. Otherwise the carer
     doesn't count if a carer at home who could be theirs gets only a benefit that
     the scheme leaves out, so that a couple don't lose the premium on a guess.

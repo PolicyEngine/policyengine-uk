@@ -1,10 +1,12 @@
 from policyengine_uk.model_api import *
 
 
-def match_paid_carers(person, period, left_out=None):
+def match_paid_carers(person, period, left_out=None, carer_element_counts=True):
     """The people whom the household's paid carers care for, as the variable below
     says. ``left_out`` are given no carer: a couple's hospital patient, whose
-    stopped carer benefit a scheme already counts as paid."""
+    stopped carer benefit a scheme already counts as paid.
+    ``carer_element_counts`` is false where a scheme doesn't yet list
+    Universal Credit's carer element."""
     claimant_or_partner = person("is_claimant_or_partner", period)
     could_be_cared_for = person("is_severely_disabled_for_carers_allowance", period)
     if left_out is not None:
@@ -22,7 +24,7 @@ def match_paid_carers(person, period, left_out=None):
     carer_element = person("has_uc_award_with_carer_element", period) & ~(
         same_person & partner_receives
     )
-    carer = receives | carer_element
+    carer = receives | (carer_element & carer_element_counts)
     age = person("age", period)
     # Who takes a carer when not everyone can: someone who is not a carer
     # themselves, then person order (get_rank breaks ties by position).
@@ -54,8 +56,13 @@ def match_paid_carers(person, period, left_out=None):
     eldest = person.get_rank(person.benunit, -age) == 0
     left_over_in_household = person.household.sum(where(eldest, left_over, 0))
     needed = cp_targets - cp_cared_for_within
+    order = -age
+    if left_out is not None:
+        # A couple who already had a carer comes after somebody of the same age:
+        # half a day of age decides.
+        order = order + 0.5 / 365 * person.benunit.any(left_out)
     unit_order = person.benunit.max(
-        where(eldest, person.get_rank(person.household, -age, condition=eldest), -1)
+        where(eldest, person.get_rank(person.household, order, condition=eldest), -1)
     )
     from_other_units = np.zeros_like(needed)
     placed_in_household = np.zeros_like(needed)
