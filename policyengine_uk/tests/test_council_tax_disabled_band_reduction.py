@@ -223,32 +223,34 @@ def test_a_neighbours_charged_band_pays_no_band_e_home(
 )
 def test_a_charged_band_alone_pays_no_band_e_home(region, variable, year, amount):
     """A copied dataset gives a home that enters no charged band the default, D."""
-    ids = [1, 2, 3]
+    ids = [1, 2, 3, 4]
     dataset = UKSingleYearDataset(
         person=pd.DataFrame(
             {
                 "person_id": ids,
                 "person_benunit_id": ids,
                 "person_household_id": ids,
-                "age": [40] * 3,
+                "age": [40] * 4,
             }
         ),
         benunit=pd.DataFrame({"benunit_id": ids}),
         household=pd.DataFrame(
             {
                 "household_id": ids,
-                "household_weight": [1.0] * 3,
-                "region": [region] * 3,
-                "council_tax": [1_500.0] * 3,
-                "rent": [0.0] * 3,
-                "tenure_type": ["OWNED_OUTRIGHT"] * 3,
-                "council_tax_reduction": [0.0] * 3,
-                "council_tax_band": ["D", "E", "E"],
-                "council_tax_band_after_disabled_band_reduction": ["D"] * 3,
-                REDUCED: [False, False, True],
+                "household_weight": [1.0] * 4,
+                "region": [region] * 4,
+                "council_tax": [1_500.0] * 4,
+                "rent": [0.0] * 4,
+                "tenure_type": ["OWNED_OUTRIGHT"] * 4,
+                "council_tax_reduction": [0.0] * 4,
+                "council_tax_band": ["D", "E", "E", "F"],
+                "council_tax_band_after_disabled_band_reduction": ["D"] * 4,
+                REDUCED: [False, False, True, True],
             }
         ),
         fiscal_year=year,
     )
     payments = Simulation(dataset=dataset).calculate(variable, year)
-    assert list(payments) == [amount, 0, amount]
+    # Band F is charged as band E. Wales paid any reduced home in 2026-27.
+    band_f = amount if (region, year) == ("WALES", 2026) else 0
+    assert list(payments) == [amount, 0, amount, band_f]
