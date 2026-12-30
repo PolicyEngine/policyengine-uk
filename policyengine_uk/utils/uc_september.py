@@ -118,9 +118,10 @@ def september_parts(population, period, variable, ordinary=None):
 
     # Run the ordinary dependencies first. They may themselves create the
     # two branches, so look up the saved calculations only afterwards.
+    # Read only this simulation's results, including its own reform and
+    # input replacements. A branch's existing inputs always take precedence.
     reuse = (
         not simulation.trace
-        and not getattr(simulation, "changed_from_baseline", True)
         and not simulation.populations["household"].any(crossing).all()
     )
 

@@ -6,7 +6,7 @@ import pytest
 from policyengine_uk import Simulation
 
 
-def families(year, cases):
+def families(year, cases, *, reform=None):
     people, units, homes = {}, {}, {}
     for i, (pay, children, loan, region) in enumerate(cases):
         members = []
@@ -41,7 +41,8 @@ def families(year, cases):
             "council_tax": {year: 1500},
         }
     return Simulation(
-        situation={"people": people, "benunits": units, "households": homes}
+        situation={"people": people, "benunits": units, "households": homes},
+        reform=reform,
     )
 
 
