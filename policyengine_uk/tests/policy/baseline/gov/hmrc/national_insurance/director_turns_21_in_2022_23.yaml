@@ -1,0 +1,124 @@
+- name: Director turns 21 on 6 October
+  # Six earlier payments use the secondary threshold. Charge half the pay.
+  period: 2022
+  absolute_error_margin: 0.01
+  input:
+    age: [21, 21, 21]
+    date_of_birth: [20011006, 20011006, 20011006]
+    employment_income: [30000, 60000, 100000]
+    is_full_year_category_a_director: [true, true, true]
+  output:
+    ni_class_1_employer: [2179.5, 4359, 7265]
+    adjusted_employer_cost: [32179.50, 64359, 107265]
+
+- name: Apprentice director turns 25 on a payday
+  # September is the first of seven charged payments. 17,500 x 14.53%.
+  period: 2022
+  absolute_error_margin: 0.01
+  input:
+    age: 25
+    date_of_birth: 19970930
+    employment_income: 30000
+    is_full_year_category_a_director: true
+    is_apprentice: true
+  output:
+    ni_class_1_employer: 2542.75
+
+- name: Director turns 21 on 6 April
+  # All pay is in category A. Charge 20,900.
+  period: 2022
+  absolute_error_margin: 0.01
+  input:
+    age: 21
+    date_of_birth: 20010406
+    employment_income: 30000
+    is_full_year_category_a_director: true
+  output:
+    ni_class_1_employer: 3036.77
+
+- name: Director turns 21 on 5 April
+  # All twelve paydays precede the birthday. Only the excess above 50,270 counts.
+  period: 2022
+  absolute_error_margin: 0.01
+  input:
+    age: [20, 20, 20]
+    date_of_birth: [20020405, 20020405, 20020405]
+    employment_income: [50269, 50270, 50271]
+    is_full_year_category_a_director: [true, true, true]
+  output:
+    ni_class_1_employer: [0, 0, 0.1453]
+
+- name: Annual secondary threshold either side of 9,100
+  # Earlier pay is below 9,100. Later pay fills the remaining allowance.
+  period: 2022
+  absolute_error_margin: 0.01
+  input:
+    age: [21, 21, 21]
+    date_of_birth: [20011006, 20011006, 20011006]
+    employment_income: [9099, 9100, 9101]
+    is_full_year_category_a_director: [true, true, true]
+  output:
+    ni_class_1_employer: [0, 0, 0.1453]
+
+- name: Earlier pay either side of the upper threshold
+  # Charge the second half plus any first-half excess over 50,270.
+  period: 2022
+  absolute_error_margin: 0.01
+  input:
+    age: [21, 21, 21]
+    date_of_birth: [20011006, 20011006, 20011006]
+    employment_income: [100538, 100540, 100542]
+    is_full_year_category_a_director: [true, true, true]
+  output:
+    ni_class_1_employer: [7304.0857, 7304.231, 7304.5216]
+
+- name: Director aged 40 keeps the annual rate
+  # 20,900 x 14.53%.
+  period: 2022
+  absolute_error_margin: 0.01
+  input:
+    age: 40
+    date_of_birth: 19821006
+    employment_income: 30000
+    is_full_year_category_a_director: true
+  output:
+    ni_class_1_employer: 3036.77
+
+- name: Ordinary employee turning 21 keeps monthly bands
+  # 20,900 x (15.05% + 5 x 13.8%) / 12.
+  period: 2022
+  absolute_error_margin: 0.01
+  input:
+    age: 21
+    date_of_birth: 20011006
+    employment_income: 30000
+    is_full_year_category_a_director: false
+  output:
+    ni_class_1_employer: 1463.87
+
+- name: Apprentice turning 21 stays in H
+  # Every payday is before age 25 and earnings are below the upper threshold.
+  period: 2022
+  absolute_error_margin: 0.01
+  input:
+    age: 21
+    date_of_birth: 20011006
+    employment_income: 30000
+    is_full_year_category_a_director: true
+    is_apprentice: true
+  output:
+    ni_class_1_employer: 0
+
+- name: Excess sacrifice counts in both halves
+  # Half the 2,000 excess is charged at 14.53%.
+  period: 2022
+  absolute_error_margin: 0.01
+  input:
+    age: 21
+    date_of_birth: 20011006
+    employment_income: 28000
+    is_full_year_category_a_director: true
+    salary_sacrifice_pension_ni_excess: 2000
+  output:
+    ni_class_1_employer: 2179.5
+    salary_sacrifice_pension_ni_employer: 145.30

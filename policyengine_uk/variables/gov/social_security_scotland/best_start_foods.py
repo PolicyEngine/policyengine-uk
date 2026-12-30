@@ -16,7 +16,10 @@ class best_start_foods(Variable):
         "child's birth date. It treats annual qualifying circumstances as "
         "representative throughout and accepts paid pregnancy weeks. An "
         "estimated delivery date can extend the higher rate after a "
-        "premature birth."
+        "premature birth. The scheme began on 12 August 2019, and the model "
+        "reads each year's rates and income limits on 30 April. It leaves out the "
+        "transitional credit until age four for children who moved from "
+        "Healthy Start by 31 March 2020."
     )
     value_type = float
     entity = Person
@@ -33,23 +36,39 @@ class best_start_foods(Variable):
             return 0
         country = person.household("country", period)
         scotland = country == country.possible_values.SCOTLAND
-        regular = person.benunit(
-            "best_start_qualifying_benefit", period
-        ) | person.benunit("best_start_qualifying_young_parent", period)
-        no_public_funds = person.benunit(
-            "best_start_foods_no_public_funds_eligible", period
+        benefit = person.benunit("best_start_foods_qualifying_benefit", period)
+        young_parent = person.benunit(
+            "best_start_foods_qualifying_young_parent", period
+        )
+        regular = benefit | young_parent
+        no_public_funds = (
+            person.benunit("best_start_foods_no_public_funds_eligible", period)
+            & p.no_public_funds_route
         )
         birth = birth_instant(person, period)
         due_date = person("best_start_foods_estimated_delivery_date", period)
         due = yyyymmdd_to_grid_months(where(due_date > 0, due_date, 19700106))
-        start = grid_month(period.start.year, 4)
-        end = start + MONTHS_IN_YEAR
-        last_lower_rate_month = birth + p.child_age_limit * MONTHS_IN_YEAR
-        last_higher_rate_month = min_(
-            where(due_date > 0, max_(birth, due), birth)
-            + p.higher_rate_age_limit * MONTHS_IN_YEAR,
-            last_lower_rate_month,
+        year_start = grid_month(period.start.year, 4)
+        end = year_start + MONTHS_IN_YEAR
+        start = max_(year_start, yyyymmdd_to_grid_months(p.start_date))
+        # A child who qualifies only through a young parent has their own age
+        # limit, or a later first anniversary of the estimated delivery date.
+        first_anniversary = where(due_date > 0, max_(birth, due), birth) + (
+            p.higher_rate_age_limit * MONTHS_IN_YEAR
         )
+        young_parent_limit = min_(
+            max_(
+                birth + p.young_parent_child_age_limit * MONTHS_IN_YEAR,
+                first_anniversary,
+            ),
+            birth + p.child_age_limit * MONTHS_IN_YEAR,
+        )
+        last_lower_rate_month = where(
+            benefit | no_public_funds,
+            birth + p.child_age_limit * MONTHS_IN_YEAR,
+            young_parent_limit,
+        )
+        last_higher_rate_month = min_(first_anniversary, last_lower_rate_month)
         first_eligible_month = max_(birth, start)
         child_months = max_(min_(last_lower_rate_month, end) - first_eligible_month, 0)
         higher_rate_months = max_(

@@ -1,0 +1,15 @@
+description: Whether the Welsh pensioner Council Tax Reduction scheme counts an award of Universal Credit that includes the carer element, as well as Carer's Allowance, as a paid carer in the severe disability premium.
+values:
+  2013-04-01: false
+  2017-04-01: true
+metadata:
+  unit: bool
+  period: year
+  label: Welsh pensioner Council Tax Reduction severe disability premium counts the Universal Credit carer element
+  reference:
+    - title: WSI 2017/46 reg. 4(b), which adds the carer element to WSI 2013/3029 Sch. 2 para. 6
+      href: https://www.legislation.gov.uk/wsi/2017/46/regulation/4/made
+    - title: WSI 2017/46 reg. 1(3) (schemes for financial years beginning on or after 1 April 2017)
+      href: https://www.legislation.gov.uk/wsi/2017/46/regulation/1/made
+    - title: WSI 2013/3029 Sch. 2 para. 6 on 6 April 2016, which names only Carer's Allowance
+      href: https://www.legislation.gov.uk/wsi/2013/3029/schedule/2/paragraph/6/2016-04-06

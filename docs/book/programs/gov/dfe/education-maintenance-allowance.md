@@ -40,8 +40,9 @@ weekly learning hours, qualification level, duration and incompatible funding.
 Wales applies its full-time 12-hour and academic/vocational 10-week conditions;
 approved Preparation for Life and Work is a separate route. NI requires a
 full-time school or at least 15 guided college hours. Highland school normally
-requires 21 guided hours; a documented `ema_flexible_learning_arrangement` can
-waive ordinary hours/mode, not provider/school/scope conditions.
+requires 21 guided hours; for a source-defined vulnerable student or young carer,
+a documented `ema_flexible_learning_arrangement` can waive ordinary hours/mode,
+not provider/school/scope conditions.
 
 Wales uses the elapsed window from `ema_school_leaving_academic_year`, with
 its separate 20th-birthday receipt-history and institution-advice route.

@@ -1,4 +1,8 @@
 from policyengine_uk.model_api import *
+from policyengine_uk.utils.contributed_rent import (
+    recorded_family_rent,
+    recorded_personal_rent,
+)
 from policyengine_uk.utils.single_precision import exact_pence
 from policyengine_uk.utils.supplied_inputs import is_supplied_input
 
@@ -13,12 +17,13 @@ def household_total_over_families(benunit, value, families):
 
 
 def personal_rent_amounts(person, period):
-    """Direct rent and payments to the head, in pence for HB regs 12B and 74."""
+    """Direct rent and payments to the head as recorded, in pence for HB regs
+    12B and 74."""
     paid = sum(
         exact_pence(person(name, period))
         for name in ("rent_paid_as_boarder", "rent_paid_as_lodger")
     )
-    personal = person("personal_rent", period)
+    personal = recorded_personal_rent(person, period)
     net = max_(0, exact_pence(personal) - paid)
     # When the tenants account for the bill, unequal direct payments
     # are not evidence of additional lodging. The default personal rent
@@ -34,7 +39,8 @@ def personal_rent_amounts(person, period):
 
 
 def householder_rent_pence(benunit, period):
-    """Separate the family's external rent from personal lodging bills in pence."""
+    """Separate the family's external rent from personal lodging bills, both as
+    recorded, in pence."""
     person = benunit.members
     share = benunit("share_of_household_rent", period)
     landlord_rent = where(
@@ -54,7 +60,7 @@ def householder_rent_pence(benunit, period):
     )
     # A family total can be the only breakdown of the landlord's rent.
     # Do not infer arrears from the model's default personal amounts.
-    gross = benunit("benunit_rent", period)
+    gross = recorded_family_rent(benunit, period)
     family_rent = max_(0, exact_pence(gross) - benunit.sum(paid))
     bill = exact_pence(benunit.household("rent", period))
     tenant = benunit.any(liable) | (share > 0)
@@ -126,7 +132,7 @@ class pays_rent_to_householder(Variable):
             external, personal = householder_rent_pence(benunit, period)
             # Compare whole pence so storing a share in single precision
             # cannot create an unpaid lodging bill.
-            gross = exact_pence(benunit("benunit_rent", period))
+            gross = exact_pence(recorded_family_rent(benunit, period))
             unallocated = (np.rint(benunit.sum(personal)) == 0) & (
                 np.rint(gross) > np.rint(external)
             )

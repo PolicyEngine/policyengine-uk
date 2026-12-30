@@ -35,6 +35,14 @@ def test_a_family_flag_reaches_the_adult(key):
     assert adults_value(situation, "universal_credit") == 0
 
 
+@pytest.mark.parametrize("key", ["benunit", "benunits"])
+def test_a_claiming_family_without_members_leaves_the_award_unchanged(key):
+    family = {"would_claim_uc": {YEAR: True}}
+    situation = {key: family if key == "benunit" else {"family": family}}
+    award = adults_value(situation, "universal_credit")
+    assert award == adults_value({}, "universal_credit") > 0
+
+
 @pytest.mark.parametrize("key", ["household", "households"])
 def test_a_household_flag_reaches_the_adult(key):
     home = {"property_purchased": {YEAR: True}}

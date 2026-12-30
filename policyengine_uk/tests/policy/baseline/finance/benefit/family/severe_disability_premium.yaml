@@ -13,7 +13,7 @@
   absolute_error_margin: 0.01
   input:
     age: 40
-    aa_category: LOWER
+    attendance_allowance: 3_988.40
   output:
     receives_severe_disability_premium_qualifying_benefit: true
     severe_disability_premium: 4474.60
@@ -23,7 +23,7 @@
   absolute_error_margin: 0.01
   input:
     age: 40
-    aa_category: HIGHER
+    attendance_allowance: 5_959.20
   output:
     severe_disability_premium: 4474.60
 
@@ -202,7 +202,7 @@
         pip_dl_category: STANDARD
       partner:
         age: 42
-        aa_category: LOWER
+        attendance_allowance: 3_988.40
         receives_carer_benefit: true
     benunits:
       family:
@@ -222,7 +222,7 @@
         receives_carer_benefit: true
       partner:
         age: 42
-        aa_category: LOWER
+        attendance_allowance: 3_988.40
         receives_carer_benefit: true
     benunits:
       family:

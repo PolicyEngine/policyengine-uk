@@ -1,7 +1,13 @@
 from policyengine_uk.model_api import *
+from policyengine_uk.variables.gov.dwp.housing_benefit.applicable_income._net_earnings import (
+    legacy_national_insurance,
+)
 from policyengine_uk.utils.part_2_capital import ctr_part_2_income
 from policyengine_uk.utils.part_2_tax import tax_on_disregarded_income
 from policyengine_uk.utils.uc_income_tax import uc_payroll_report
+from policyengine_uk.variables.gov.dwp.housing_benefit.applicable_income._net_earnings import (
+    without_excluded_basic_income,
+)
 from policyengine_uk.variables.gov.dwp.legacy_benefits_home_letting_income import (
     tax_on_disregarded_non_dependant_rent,
 )
@@ -25,6 +31,9 @@ from policyengine_uk.variables.gov.local_authorities.council_tax_reduction.counc
     pensioner_assessments,
     pensioner_income_tax_inputs,
 )
+from policyengine_uk.variables.gov.local_authorities.council_tax_reduction.council_tax_reduction_joint_liability_share import (
+    oxford_working_age_scheme,
+)
 from policyengine_uk.variables.gov.local_authorities.council_tax_reduction.working_age._applicant import (
     applicant_family,
 )
@@ -36,15 +45,18 @@ from policyengine_uk.variables.household.demographic.country import Country
 
 
 def _oxford_payroll_report(benunit, period, parameters, oxford, members):
-    """Payroll deductions for Oxford's working-age calculation before Appendix 3."""
+    """Payroll deductions for Oxford's working-age income under paragraphs 14
+    to 27: every assessed applicant before Appendix 3, and one without an award
+    of Universal Credit since."""
     person = benunit.members
     reported, use_report = uc_payroll_report(person, period, parameters)
     use_report &= members & benunit.project(oxford)
     if not use_report.any():
         return reported, use_report
 
-    # Oxford counts UC alongside wages. Keep the same deduction when the
-    # taper exhausts the award or the family takes Tax-Free Childcare instead.
+    # Oxford takes the income tax on pay off earnings (para 18), and an award
+    # of UC rests on the reported tax. Keep the same deduction when the taper
+    # exhausts the award or the family takes Tax-Free Childcare instead.
     maximum = benunit("uc_maximum_amount", period)
     tapered_to_nil = (maximum > benunit("uc_unearned_income", period)) & (
         benunit("uc_income_reduction", period) >= maximum
@@ -57,8 +69,13 @@ def _oxford_payroll_report(benunit, period, parameters, oxford, members):
             | benunit("forgoes_universal_credit_for_tax_free_childcare", period)
         )
     )
+    # Under Appendix 3 an applicant with an award has DWP's net earnings
+    # instead, which already use the report.
+    award_before_appendix_3 = applicant_has_universal_credit(
+        benunit, period
+    ) & uses_pre_appendix_3_oxford_ctr(benunit, period, parameters)
     use_report &= person("is_uc_assessed_claimant", period) & benunit.project(
-        applicant_has_universal_credit(benunit, period) | assessed_without_award
+        award_before_appendix_3 | assessed_without_award
     )
 
     # Limit each report before combining the applicant's and partner's income.
@@ -146,10 +163,9 @@ class council_tax_reduction_tax_deduction(Variable):
         "Westminster uses "
         "council_tax_reduction_scotland_self_employment_deductions, which "
         "allows the same. Other families on the legacy calculation "
-        "deduct the adjusted tax floored at nil and all their National "
-        "Insurance, except that Oxford deducts no voluntary Class 3 where "
-        "the applicant has no Universal Credit (its paragraph 18 lists only "
-        "Class 1). For profit, Oxford's Annex 5 deducts appropriate income "
+        "deduct the adjusted tax floored at nil and their National "
+        "Insurance other than voluntary Class 3, which no scheme deducts. "
+        "For profit, Oxford's Annex 5 deducts appropriate income "
         "tax and National Insurance without saying how to work them out, so "
         "the formula deducts those charged. "
         "With an award of Universal Credit, those schemes do "
@@ -159,11 +175,11 @@ class council_tax_reduction_tax_deduction(Variable):
         "(rent_a_room_income_tax_without_earnings). Without an award, the "
         "working-age schemes leave out the share of that tax attributable "
         "to disregarded non-dependant payments. That share is bounded "
-        "between zero and one even for signed payments. Before Appendix 3, "
-        "Oxford counts the Universal Credit award alongside wages and "
-        "uses qualifying payroll reports even where the earnings taper "
-        "reduces Universal Credit to nil or the family takes Tax-Free "
-        "Childcare instead. Each report replaces the tax on that person's "
+        "between zero and one even for signed payments. For a working-age "
+        "Oxford family assessed for Universal Credit, the formula uses "
+        "qualifying payroll reports where the earnings taper reduces "
+        "Universal Credit to nil or the family takes Tax-Free Childcare "
+        "instead, and before Appendix 3 also where there is an award. Each report replaces the tax on that person's "
         "pay and employment benefits in kind, up to the pay left after "
         "Class 1 and Oxford's pension deduction. " + DECISION
     )
@@ -193,6 +209,7 @@ class council_tax_reduction_tax_deduction(Variable):
         "https://www.legislation.gov.uk/wsi/2013/3029/schedule/1/paragraph/24",
     ]
 
+    @without_excluded_basic_income(ctr=True)
     def formula(benunit, period, parameters):
         person = benunit.members
         members = person("is_council_tax_reduction_applicant_or_partner", period)
@@ -236,7 +253,7 @@ class council_tax_reduction_tax_deduction(Variable):
             )
             estimated = person("legacy_means_test_deducted_income_tax", period)
             payroll = 0
-            oxford = uses_pre_appendix_3_oxford_ctr(benunit, period, parameters)
+            oxford = oxford_working_age_scheme(benunit, period)
             if oxford.any():
                 reported, use_report = _oxford_payroll_report(
                     benunit, period, parameters, oxford, members
@@ -260,15 +277,11 @@ class council_tax_reduction_tax_deduction(Variable):
                     estimated = where(use_report, estimated - wage_tax, estimated)
                     payroll = total(where(use_report, reported, 0))
             deductible_tax = total(estimated) - uncounted_rent_tax
-            contributions = total(person("national_insurance", period))
+            # SI 2012/2886 Sch paras 52(3) and 62 cover employment and
+            # trading deductions. The general model deduction retains entered
+            # Class 2 and excludes voluntary Class 3.
+            contributions = total(legacy_national_insurance(person, period))
             area = benunit.household("local_authority", period)
-            # Oxford para 18 takes only Class 1 off pay, and nothing in the
-            # scheme takes voluntary Class 3 off other income.
-            contributions = where(
-                is_oxford_working_age(area, country, pensioner) & ~has_universal_credit,
-                contributions - total(person("ni_class_3", period)),
-                contributions,
-            )
             areas, _ = london_disregard_schemes(benunit, period, parameters)
             westminster = is_westminster_working_age(area, country, pensioner)
             london = (np.logical_or.reduce(areas) | westminster) & ~has_universal_credit

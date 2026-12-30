@@ -1,7 +1,11 @@
 import numpy as np
 
 from policyengine_uk.model_api import *
-from policyengine_uk.utils.capital_gains import badr_gains_before_response
+from policyengine_uk.utils.capital_gains import (
+    badr_gains_before_response,
+    income_taxed_carried_interest,
+    investors_relief_gains_before_response,
+)
 from policyengine_uk.utils.income_tax import effective_income_tax_allowances
 
 
@@ -28,14 +32,18 @@ class capital_gains_tax(Variable):
     label = "capital gains tax"
     documentation = (
         "Capital gains tax on the person's gains, charged on four schedules: "
-        "gains qualifying for Business Asset Disposal Relief or Investors' "
-        "Relief (capital_gains_badr, a flat rate up to the lifetime limit), "
+        "gains qualifying for Business Asset Disposal Relief "
+        "(capital_gains_badr) or Investors' Relief "
+        "(capital_gains_investors_relief), a flat rate up to each relief's "
+        "lifetime limit, "
         "residential property gains (capital_gains_residential_property), "
-        "carried interest (capital_gains_carried_interest) and the remainder of "
-        "capital_gains at the main rates. The three named inputs are components "
+        "carried interest (capital_gains_carried_interest, to 2025-26 only: "
+        "from 2026-27 carried_interest_profits is charged to Income Tax "
+        "instead) and the remainder of "
+        "capital_gains at the main rates. The named inputs are components "
         "of capital_gains before any realisation response: relief gains move by "
         "their own response (capital_gains_badr_behavioural_response) and the "
-        "other two in proportion with the rest of the gains. All three are "
+        "others in proportion with the rest of the gains. They are "
         "clipped so that together they never exceed capital_gains. The annual "
         "exempt amount is set "
         "against the gains where it saves most tax, pound by pound "
@@ -72,7 +80,10 @@ class capital_gains_tax(Variable):
             0,
             person("net_income", period) - allowances_for_cgt_income,
         )
-        capital_gains = person("capital_gains", period)
+        # From 2026-27 carried interest is trading income, not a chargeable
+        # gain (TCGA 1992 s. 103KA), so it leaves the gains charged here.
+        income_taxed = income_taxed_carried_interest(person, period, parameters)
+        capital_gains = person("capital_gains", period) - income_taxed
         gains = max_(0, capital_gains)
         aea = cgt.annual_exempt_amount
         basic_rate_limit = it.rates.uk.thresholds[1] + basic_rate_band_extension
@@ -95,7 +106,7 @@ class capital_gains_tax(Variable):
         # each against what is left of the realised gains so inconsistent
         # inputs cannot exceed the total; the remainder is charged at the main
         # rates.
-        before_response = person("capital_gains_before_response", period)
+        before_response = person("capital_gains_before_response", period) - income_taxed
         response = person("capital_gains_behavioural_response", period)
         badr_response = person("capital_gains_badr_behavioural_response", period)
         after_response = before_response + response
@@ -105,7 +116,16 @@ class capital_gains_tax(Variable):
             capital_gains / where(has_after_response, after_response, 1),
             1,
         )
-        other_gains = before_response - badr_gains_before_response(person, period)
+        relief_gains = badr_gains_before_response(person, period)
+        other_gains = before_response - relief_gains
+        # Gains under the two reliefs share one response, in proportion.
+        has_relief_gains = relief_gains > 0
+        investors_response = badr_response * where(
+            has_relief_gains,
+            investors_relief_gains_before_response(person, period)
+            / where(has_relief_gains, relief_gains, 1),
+            0,
+        )
         has_other_gains = other_gains > 0
         other_scale = where(
             has_other_gains,
@@ -119,22 +139,41 @@ class capital_gains_tax(Variable):
 
         badr = min_(
             min_(
-                component(person("capital_gains_badr", period) + badr_response),
+                component(
+                    person("capital_gains_badr", period)
+                    + (badr_response - investors_response)
+                ),
                 cgt.badr.lifetime_limit,
             ),
             gains,
         )
+        # Investors' Relief has the same rate and place in the bands, and a
+        # lifetime limit of its own (TCGA 1992 ss. 169VC and 169VK).
+        investors = min_(
+            min_(
+                component(
+                    person("capital_gains_investors_relief", period)
+                    + investors_response
+                ),
+                cgt.investors_relief.lifetime_limit,
+            ),
+            gains - badr,
+        )
+        relieved = badr + investors
         residential = min_(
             component(
                 person("capital_gains_residential_property", period) * other_scale
             ),
-            gains - badr,
+            gains - relieved,
         )
         carried = min_(
-            component(person("capital_gains_carried_interest", period) * other_scale),
-            gains - badr - residential,
+            component(
+                (person("capital_gains_carried_interest", period) - income_taxed)
+                * other_scale
+            ),
+            gains - relieved - residential,
         )
-        main = gains - badr - residential - carried
+        main = gains - relieved - residential - carried
 
         # Band schedules in declaration order, which also breaks ties below.
         rates = {
@@ -146,7 +185,7 @@ class capital_gains_tax(Variable):
             "carried_interest": carried,
             "residential_property": residential,
             "main": main,
-            "badr": badr,
+            "badr": relieved,
         }
         # Basic rate band. Relief gains take it first, TCGA 1992 s. 1I(4)-(6).
         # The taxpayer then allocates the rest, s. 1I(7)-(9), which saves most

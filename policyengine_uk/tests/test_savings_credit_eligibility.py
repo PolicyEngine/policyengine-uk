@@ -2,8 +2,9 @@
 
 The literal amounts use the existing 2026 model rates. The mixed-age case's
 old positive amount is an off-route diagnostic, not lawful entitlement. The
-positive controls reached pensionable age before April 2016; no protected
-mixed-age Savings Credit continuity is inferred from reported Pension Credit.
+positive controls reached pensionable age before April 2016. The mixed-age
+couples here have had Savings Credit since before then (SPC Regs 2002 reg 7A),
+so only the shared Pension Credit test stands between them and an award.
 """
 
 from copy import deepcopy
@@ -20,6 +21,7 @@ from policyengine_uk.variables.gov.dwp.pension_credit.savings_credit.savings_cre
 
 pytestmark = pytest.mark.usefixtures("cloned_uk_tax_benefit_system")
 YEAR = 2026
+CONTINUOUS = "has_continuous_savings_credit_award_since_before_april_2016"
 
 
 def situation():
@@ -43,6 +45,7 @@ def situation():
             }
         benunits[f"b{i}"] = {
             "members": names,
+            CONTINUOUS: {YEAR: True},
             "would_claim_pc": {YEAR: True},
             "would_claim_housing_benefit": {YEAR: True},
             "would_claim_uc": {YEAR: False},
@@ -236,6 +239,7 @@ def _generated_situation(units):
             }
         benunits[f"b{i}"] = {
             "members": members,
+            CONTINUOUS: {YEAR: True},
             "has_mixed_age_couple_pension_credit_saving": {YEAR: unit["protected"]},
             "legacy_benefits_closed": {YEAR: unit["closed"]},
             "would_claim_uc_at_legacy_closure": {YEAR: unit["claim_at_closure"]},
@@ -257,8 +261,8 @@ def _generated_situation(units):
 
 def _assert_computed_component_invariants(sim):
     # SPCA 2002 ss.1(2)-(4), 3 and 4(1A): shared entitlement qualifies the
-    # computed component. An explicit saving flag selects the existing route;
-    # it does not prove the separate pre-2016 Savings Credit history.
+    # computed component. The mixed-age saving flag selects the existing route;
+    # the separate pre-2016 Savings Credit history is given to every couple.
     amount = sim.calculate("savings_credit", YEAR)
     eligible = sim.calculate("is_pension_credit_eligible", YEAR)
     assert np.all((amount <= 0) | eligible), (

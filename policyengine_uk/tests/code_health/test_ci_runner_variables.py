@@ -20,6 +20,7 @@ the workflows to that:
    job ask GitHub for an OIDC token, which the tests use for GCP.
 """
 
+import subprocess
 from itertools import product
 from pathlib import Path
 
@@ -89,6 +90,29 @@ def test_covered_jobs_use_the_runner_expression():
     found = dict(jobs())
     for key, (variable, label) in COVERED.items():
         assert found[key] == runner_expression(variable, label), key
+
+
+def test_each_dataset_runner_uses_one_worker(tmp_path):
+    job = dict(documents())["test-suite.yaml"]["jobs"]["Python"]
+    shards = job["strategy"]["matrix"]["shard"]
+    [step] = [step for step in job["steps"] if step.get("id") == "workers"]
+    assert step["env"] == {
+        "NUMBER": "${{ matrix.shard }}",
+        "TOTAL": "${{ strategy.job-total }}",
+    }
+    output = tmp_path / "outputs"
+    for number in shards:
+        subprocess.run(
+            ["bash", "-eo", "pipefail", "-c", step["run"]],
+            env={
+                "DATASET_SHARDS": job["env"]["DATASET_SHARDS"],
+                "NUMBER": str(number),
+                "TOTAL": str(len(shards)),
+                "GITHUB_OUTPUT": str(output),
+            },
+            check=True,
+        )
+    assert output.read_text().splitlines() == ["count=4"] * 20 + ["count=1"] * 3
 
 
 # Invariant 2.

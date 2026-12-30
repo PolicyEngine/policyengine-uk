@@ -77,7 +77,7 @@ def test_worker_conditions_do_not_move_between_people_or_families(reverse):
     # a cross-person or cross-family error in the cash consumer.
     np.testing.assert_allclose(
         simulation.calculate("working_tax_credit", YEAR),
-        [0, 5_950, 0, 4_935],
+        [0, 5_956.80, 0, 4_938.45],
         atol=0.01,
         rtol=0,
     )
@@ -89,9 +89,9 @@ def test_worker_conditions_do_not_move_between_people_or_families(reverse):
 @pytest.mark.parametrize(
     "age,hours,disabled,parameter,value,baseline_cash",
     [
-        (25, 30, False, "min_age_without_children_or_disability", 26, 3_450),
-        (16, 16, True, "min_age", 17, 6_370),
-        (60, 16, False, "min_hours.old_age", 61, 2_435),
+        (25, 30, False, "min_age_without_children_or_disability", 26, 3_456.55),
+        (16, 16, True, "min_age", 17, 6_376.55),
+        (60, 16, False, "min_hours.old_age", 61, 2_438.20),
     ],
 )
 def test_worker_age_parameters_change_actual_cash_awards(
@@ -117,5 +117,7 @@ def test_worker_age_parameters_change_actual_cash_awards(
         situation=inputs,
         reform={f"gov.dwp.tax_credits.working_tax_credit.{parameter}": value},
     )
-    assert baseline.calculate("working_tax_credit", YEAR)[0] == baseline_cash
+    assert baseline.calculate("working_tax_credit", YEAR)[0] == pytest.approx(
+        baseline_cash
+    )
     assert reform.calculate("working_tax_credit", YEAR)[0] == 0

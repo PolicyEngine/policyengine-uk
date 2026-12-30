@@ -1,4 +1,7 @@
 from policyengine_uk.model_api import *
+from policyengine_uk.variables.gov.dwp.income_support_net_earnings import (
+    income_support_member_earnings,
+)
 
 
 class income_support_earnings_disregard(Variable):
@@ -13,9 +16,11 @@ class income_support_earnings_disregard(Variable):
         "from net earnings, so the disregard is capped at the claimant's and "
         "partner's net earnings (income_support_net_earnings) and never "
         "reduces statutory pay, pensions, benefits or other income. A couple "
-        "share one £10 (paragraph 6(a)). Not modelled: the £20 disregards for "
-        "a disability premium (paragraph 4), a carer premium (paragraphs 6A "
-        "and 6B) and the listed part-time occupations (paragraphs 7 and 8), "
+        "share one £10 (paragraph 6(a)). In the Great Britain means test for "
+        "newly counted benefits, paragraph 4 allows £20 for a family with a "
+        "disability premium. Otherwise carers share up to £20 including "
+        "up to £5 from a non-carer partner (paragraphs 6A and 6B). "
+        "Unmodelled disregards include listed part-time occupations (paragraphs 7 and 8), "
         "and the full disregards for past employment under paragraphs 1 to 3."
     )
     definition_period = YEAR
@@ -34,6 +39,30 @@ class income_support_earnings_disregard(Variable):
             + benunit("is_couple", period) * mt.income_disregard_couple
             + benunit("is_lone_parent", period) * mt.income_disregard_lone_parent
         )
-        return min_(
+        # Schedule 8 para 4 is independent of the Schedule 9 family cap.
+        # Preserve the previous treatment outside the affected families.
+        weekly = where(
+            benunit("income_support_counts_untaxed_benefits", period)
+            & (benunit("income_support_disability_premium", period) > 0),
+            mt.income_disregard_disability,
+            weekly,
+        )
+        ordinary = min_(
             weekly * WEEKS_IN_YEAR, benunit("income_support_net_earnings", period)
         )
+        # Paras 6(b), 6A and 6B: one ceiling, with the couple minimum.
+        applies = (
+            benunit("income_support_counts_untaxed_benefits", period)
+            & (benunit("carer_premium", period) > 0)
+            & (benunit("income_support_disability_premium", period) == 0)
+            & ~benunit("is_lone_parent", period)
+        )
+        if not applies.any():
+            return ordinary
+        earnings = income_support_member_earnings(benunit, period, parameters)
+        carer = benunit.members("is_entitled_to_carer_benefit", period)
+        own = benunit.sum(earnings * carer)
+        partner = benunit.sum(earnings * ~carer)
+        combined = own + min_(partner, mt.income_disregard_single * WEEKS_IN_YEAR)
+        allowed = min_(combined, mt.income_disregard_carer * WEEKS_IN_YEAR)
+        return where(applies, max_(ordinary, allowed), ordinary)

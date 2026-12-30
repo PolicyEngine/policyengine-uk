@@ -84,8 +84,10 @@ check passed, then tags the version commit.
 While the merge queue is testing groups, an automatic release waits, because a
 version commit makes GitHub start those tests again. It goes out on the first
 run that finds the queue empty, or the first run at least six hours after the
-last version commit. A run starts on each push and every two hours. To release
-without waiting for the queue, run the workflow from the Actions page.
+last version commit. Runs start on those pushes and on a schedule, every two
+hours, so a release held back by a busy queue usually goes out six to eight
+hours after the last one. To release without waiting for the queue, run the
+workflow from the Actions page.
 Do not manually edit `CHANGELOG.md` or bump `pyproject.toml` in an ordinary PR
 unless the user or maintainer explicitly asks. The type controls the inferred
 version bump: `breaking` is major, `added` and `removed` are minor, and other

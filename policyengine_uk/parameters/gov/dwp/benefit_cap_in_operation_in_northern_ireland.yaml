@@ -1,0 +1,16 @@
+description: >-
+  Whether the benefit cap is in operation in Northern Ireland (1) or not (0).
+  It started there on 31 May 2016, over three years after Great Britain's. The
+  day-weighted average from 6 April to 5 April gives 2016-17 a share of 310 of
+  its 365 days, by which the annual model multiplies the year's reduction.
+values:
+  2013-04-15: 0
+  2016-05-31: 1
+metadata:
+  label: Benefit cap in operation in Northern Ireland
+  unit: /1
+  period: year
+  fiscal_year_blend: true
+  reference:
+    - title: The Benefit Cap (Housing Benefit) Regulations (Northern Ireland) 2016 reg. 1
+      href: https://www.legislation.gov.uk/nisr/2016/55/regulation/1/made

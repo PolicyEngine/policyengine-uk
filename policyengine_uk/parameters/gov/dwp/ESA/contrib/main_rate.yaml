@@ -1,0 +1,19 @@
+description: Weekly contributory Employment and Support Allowance, before any component, for claimants aged 25 or over and for all claimants after the assessment phase.
+metadata:
+  label: Contributory ESA main rate
+  unit: currency-GBP
+  period: week
+  uprating: gov.benefit_uprating_cpi
+  economy: false
+  reference:
+    - title: Employment and Support Allowance Regulations 2013 (SI 2013/379) reg. 62
+      href: https://www.legislation.gov.uk/uksi/2013/379/regulation/62
+values:
+  2015-04-01: 73.1
+  2020-04-01: 74.35
+  2021-04-01: 74.7
+  2022-04-01: 77
+  2023-04-01: 84.8
+  2024-04-01: 90.5
+  2025-04-01: 92.05
+  2026-04-01: 95.55

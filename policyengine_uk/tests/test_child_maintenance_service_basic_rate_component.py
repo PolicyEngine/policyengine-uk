@@ -22,6 +22,7 @@ QUALIFYING = "child_maintenance_service_qualifying_children"
 OTHER = "child_maintenance_service_relevant_other_children"
 AVAILABLE = "child_maintenance_service_basic_rate_component_available"
 COMPONENT = "child_maintenance_service_basic_rate_weekly_component"
+WEEKLY_RATE = "child_maintenance_service_weekly_rate"
 YEAR = "2026"
 
 
@@ -161,7 +162,7 @@ def test_statutory_parameters_and_first_phased_dates():
 
 
 def test_registry_exposes_only_the_partial_2026_component():
-    """Run after arithmetic/parameters pass and the approved row is added."""
+    """The registry names the rate that covers every route, and no budget term."""
     registry = load_registry()
     entries = [
         entry
@@ -176,13 +177,14 @@ def test_registry_exposes_only_the_partial_2026_component():
     assert entry["coverage"] == "Great Britain"
     assert entry["verified_start_year"] == 2026
     assert entry["verified_end_year"] == 2026
-    assert entry["variable"] == COMPONENT
+    assert entry["variable"] == WEEKLY_RATE
     assert entry["parameter_prefix"] == "gov.dwp.child_maintenance_service"
     assert not any(key.startswith("budget") for key in entry)
-    assert COMPONENT not in [term.variable for term in budget_programs()]
-    assert all(
-        COMPONENT not in variables for variables in registry["budget_order"].values()
-    )
+    for variable in (COMPONENT, WEEKLY_RATE):
+        assert variable not in [term.variable for term in budget_programs()]
+        assert all(
+            variable not in variables for variables in registry["budget_order"].values()
+        )
 
 
 def test_nan_assessed_income_is_rejected_at_input_boundary():

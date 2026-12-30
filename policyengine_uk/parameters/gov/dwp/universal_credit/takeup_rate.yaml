@@ -1,6 +1,7 @@
 description: >-
   No model formula reads this Universal Credit take-up rate. Dataset builds set
   the would_claim_uc benefit-unit input used in Universal Credit claim decisions.
+  No law sets this rate, and the repository records no source for its value.
 values:
   2015-01-01: 0.55
 metadata:

@@ -30,6 +30,7 @@ class westminster_council_tax_reduction_individual_non_dep_deduction(Variable):
             in_scheme_area,
             exempt_uc_no_earned_income=True,
             # Appendix A lists the exemptions and charges "Everyone that
-            # does not fall into one of the categories listed above".
-            exempt_for_child_benefit=False,
+            # does not fall into one of the categories listed above". It
+            # doesn't list persons disregarded for the council tax discount.
+            exempt_if_disregarded_for_discount=False,
         )

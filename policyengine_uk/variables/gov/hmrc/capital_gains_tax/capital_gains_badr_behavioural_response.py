@@ -14,7 +14,8 @@ class capital_gains_badr_behavioural_response(Variable):
     )
     documentation = (
         "The part of capital_gains_behavioural_response on gains qualifying "
-        "for Business Asset Disposal Relief (capital_gains_badr, up to the "
+        "for Business Asset Disposal Relief or Investors' Relief "
+        "(capital_gains_badr and capital_gains_investors_relief, up to the "
         "person's total gains), which respond at "
         "capital_gains_badr_elasticity. capital_gains_tax moves these gains by "
         "this response and the person's other gains by the rest."

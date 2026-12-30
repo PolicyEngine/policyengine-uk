@@ -1,10 +1,19 @@
 description: Amount of capital above the tariff threshold that is treated as one weekly pound of income under the Oxford Council Tax Reduction scheme.
 values:
-  2026-04-01: 250
+  # Years before 2025-26 take this value, which backdate_parameters carries
+  # back. The council's 2024-25 scheme and its pages for 2021-22 to 2023-24
+  # give the same rule. We found no text for the years before those.
+  2025-04-01: 250
 metadata:
   unit: currency-GBP
   period: year
   label: Oxford Council Tax Reduction tariff income capital step
   reference:
+    - title: Oxford City Council Council Tax Reduction Scheme 2025 to 2026, Part 1 para. 36 (£1 for each £250)
+      href: https://www.oxford.gov.uk/council-tax-reduction/council-tax-reduction-scheme-2025-26
     - title: Oxford City Council Council Tax Reduction Scheme 2026 to 2027
       href: https://www.oxford.gov.uk/council-tax-reduction/council-tax-reduction-scheme-2026-27
+    - title: Oxford City Council Council Tax Reduction Scheme 2024-2025, Part 1 para. 36 (archived copy)
+      href: https://web.archive.org/web/20250709161634/https://www.oxford.gov.uk/downloads/file/2330/council-tax-reduction-scheme-april-2024
+    - title: Oxford City Council, Council Tax Reduction Scheme page for 2021-22 (archived copy)
+      href: https://web.archive.org/web/20211127052706/https://www.oxford.gov.uk/info/20026/housing_benefit_and_council_tax_reduction/438/council_tax_reduction_scheme

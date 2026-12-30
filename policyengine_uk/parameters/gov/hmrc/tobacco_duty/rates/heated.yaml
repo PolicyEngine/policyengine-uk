@@ -1,5 +1,22 @@
 description: Tobacco duty heated amount per kilogram.
 values:
+  # The Schedule lists no rate for tobacco for heating before 1 July 2019
+  # (Finance Act 2019 s. 57).
+  '2015-03-18': 0
+  '2019-07-01': 234.65
+  '2020-03-11':
+    value: 243.95
+    metadata:
+      effective_time: '18:00:00'
+  '2020-11-16': 251.6
+  '2021-10-27':
+    value: 270.22
+    metadata:
+      effective_time: '18:00:00'
+  '2023-03-15':
+    value: 302.93
+    metadata:
+      effective_time: '18:00:00'
   '2023-11-22':
     value: 325.53
     metadata:
