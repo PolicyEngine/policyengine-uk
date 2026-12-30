@@ -1,4 +1,5 @@
 from policyengine_uk.model_api import *
+from policyengine_uk.utils.benefit_unit import HALF_PENNY
 from policyengine_uk.utils.dates import birth_instant, yyyymmdd_to_grid_months
 from policyengine_uk.utils.qualifying_week import qualifying_week
 from policyengine_uk.utils.supplied_inputs import is_supplied_input
@@ -16,7 +17,14 @@ class winter_heating_payment(Variable):
         "starting on the first Monday in November. It uses annual benefits, "
         "employment and disability premiums as proxies for qualifying-week "
         "conditions and accepts direct inputs for mortgage support and the "
-        "ESA work-related activity group."
+        "ESA work-related activity group. Enter esa_includes_support_component "
+        "for membership in the qualifying week, as the annual indicator "
+        "cannot date a later move into the support group. For partners at "
+        "least 20 years apart, enter is_claimant_or_partner for both to "
+        "identify their shared award. The family work-related activity "
+        "group entry cannot qualify an independent claimant. An explicit "
+        "esa_income_report_closed applies to the payee even when only the "
+        "family amount is entered."
     )
     value_type = float
     entity = BenUnit
@@ -85,9 +93,11 @@ class winter_heating_payment(Variable):
         # longer in payment for the November qualifying week.
         current = person("esa_income_payable_share", period) == 1
         esa_is_current = benunit.any(claimant & current)
-        paid = benunit("claimant_or_partner_esa_income", period) > 0
+        family_award = benunit("claimant_or_partner_esa_income", period)
+        paid = family_award > 0
         on_esa = person("is_on_income_related_esa", period)
-        reported = person("esa_income_reported", period) > 0
+        reports = person("esa_income_reported", period)
+        reported = reports > 0
         closed = person("esa_income_report_closed", period)
         support = person("esa_includes_support_component", period)
         # Other members claim in their own right. Neither the couple's
@@ -100,20 +110,7 @@ class winter_heating_payment(Variable):
         settings = parameters(benunit.simulation.default_input_period or period)
         holder = claimant
         if not settings.gov.contrib.policyengine.disable_simulated_benefits:
-            holder = claimant & on_esa & ~(reported & closed)
-            # An input for another family can leave both members unmarked.
-            missing = paid & ~benunit.any(holder)
-            if missing.any():
-                payee = is_payee_of_couple_award(
-                    person,
-                    period,
-                    "esa_income_reported",
-                    can_claim=~person("is_SP_age", period),
-                    open_reports=~closed,
-                )
-                holder = where(benunit.project(missing), payee, holder)
-            # Default UC take-up can close a report, but cannot disprove
-            # an entered current award when the payee reported nothing.
+            # Default take-up alone does not establish a UC claim.
             claims = benunit("claims_universal_credit", period)
             uc_claim = (
                 (benunit("universal_credit", period) > 0)
@@ -125,12 +122,35 @@ class winter_heating_payment(Variable):
                     )
                 )
             )
-            holder = holder & ~where(
-                reported,
-                closed,
-                person("person_legacy_benefits_closed", period)
-                | benunit.project(uc_claim),
-            )
+            if not is_supplied_input(
+                person, "esa_income_report_closed", period, closed
+            ):
+                closed = person(
+                    "person_legacy_benefits_closed", period
+                ) | benunit.project(uc_claim)
+            candidates = claimant & ~(reported & closed)
+            holder = candidates & on_esa
+            # An amount matching only ended reports belongs to those
+            # reporters. A distinct family award needs a current payee.
+            missing = paid & ~benunit.any(holder)
+            if missing.any():
+                same_reports = np.isclose(
+                    family_award,
+                    benunit.sum(claimant * reports).astype(family_award.dtype),
+                    rtol=0,
+                    atol=HALF_PENNY,
+                )
+                missing &= ~same_reports | benunit.any(candidates & reported)
+                payee = is_payee_of_couple_award(
+                    person,
+                    period,
+                    "esa_income_reported",
+                    can_claim=~person("is_SP_age", period),
+                    couple=candidates,
+                    open_reports=~closed,
+                )
+                holder = where(benunit.project(missing), payee, holder)
+            holder = holder & ~closed
         esa_group = benunit.any(holder & support) | benunit(
             "winter_heating_payment_esa_work_related_activity_group", period
         )
