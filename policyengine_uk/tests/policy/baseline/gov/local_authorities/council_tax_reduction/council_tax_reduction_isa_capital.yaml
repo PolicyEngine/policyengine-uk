@@ -330,3 +330,156 @@
   output:
     council_tax_reduction_assessable_capital: 0
     council_tax_reduction: 1_800
+
+- name: A child's ISA that names no holder isn't the parent's, who reports no capital
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    people:
+      parent:
+        age: 45
+      child:
+        age: 10
+    benunits:
+      family:
+        members: [parent, child]
+        would_claim_pc: false
+        would_claim_uc: false
+        would_claim_council_tax_reduction: true
+        benunit_reported_capital: 0
+    households:
+      household:
+        members: [parent, child]
+        region: WALES
+        council_tax: 1_800
+        cash_isa: 20_000
+  output:
+    council_tax_reduction_assessable_capital: 0
+    council_tax_reduction: 1_800
+
+- name: A son's ISA that names no holder isn't his parent's beyond what the parent reports
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    people:
+      parent:
+        age: 72
+        is_household_head: true
+      son:
+        age: 25
+    benunits:
+      parents_family:
+        members: [parent]
+        would_claim_pc: false
+        would_claim_uc: false
+        would_claim_council_tax_reduction: true
+        benunit_reported_capital: 1_000
+      sons_family:
+        members: [son]
+        benunit_reported_capital: 20_000
+    households:
+      household:
+        members: [parent, son]
+        region: WALES
+        council_tax: 1_800
+        cash_isa: 20_000
+  output:
+    council_tax_reduction_assessable_capital: [1_000, 20_000]
+    council_tax_reduction: 1_451.60
+
+- name: The reported total limits savings, a named ISA and an ISA with no holder together
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    people:
+      applicant:
+        age: 72
+        state_pension: 12_500
+        lifetime_isa_balance: 3_000
+    benunits:
+      family:
+        members: [applicant]
+        would_claim_pc: false
+        would_claim_uc: false
+        would_claim_council_tax_reduction: true
+        benunit_reported_capital: 12_000
+    households:
+      household:
+        members: [applicant]
+        region: SOUTH_EAST
+        council_tax: 1_800
+        savings: 5_000
+        cash_isa: 20_000
+  output:
+    council_tax_reduction_assessable_capital: 12_000
+
+- name: A reported total above the ISA doesn't add capital
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    people:
+      applicant:
+        age: 72
+        state_pension: 12_500
+    benunits:
+      family:
+        members: [applicant]
+        would_claim_pc: false
+        would_claim_uc: false
+        would_claim_council_tax_reduction: true
+        benunit_reported_capital: 30_000
+    households:
+      household:
+        members: [applicant]
+        region: SOUTH_EAST
+        council_tax: 1_800
+        cash_isa: 9_000
+  output:
+    council_tax_reduction_assessable_capital: 9_000
+
+- name: A negative Lifetime ISA balance doesn't offset savings
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    people:
+      applicant:
+        age: 72
+        state_pension: 12_500
+        lifetime_isa_balance: -2_000
+    benunits:
+      family:
+        members: [applicant]
+        would_claim_pc: false
+        would_claim_uc: false
+        would_claim_council_tax_reduction: true
+    households:
+      household:
+        members: [applicant]
+        region: SOUTH_EAST
+        council_tax: 1_800
+        savings: 17_000
+  output:
+    council_tax_reduction_assessable_capital: 17_000
+    council_tax_reduction: 0
+
+- name: The reported total replaces a cash ISA when Class 3 ends Savings Credit
+  # As the Welsh cases in voluntary_national_insurance.yaml: income of 14,100
+  # less 306 of tax plus 12 x 52 of tariff income is 14,418, and the bill of
+  # 2,000 falls by 20% of 14,418 less 244.40 x 52. The ISA is in the report.
+  period: 2025
+  absolute_error_margin: 0.01
+  input:
+    age: 80
+    state_pension: 14_100
+    ni_class_3: 907.40
+    benunit_reported_capital: 16_000
+    cash_isa: 16_000
+    would_claim_pc: true
+    would_claim_uc: false
+    claims_all_entitled_benefits: true
+    country: WALES
+    region: WALES
+    council_tax: 2_000
+  output:
+    council_tax_reduction_assessable_capital: 16_000
+    simulated_council_tax_reduction_benunit: 1_658.16
