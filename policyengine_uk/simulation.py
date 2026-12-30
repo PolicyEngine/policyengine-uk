@@ -1575,6 +1575,8 @@ class Simulation(CoreSimulation):
             ADDON_WEEKLY_BASE,
             "benunit_rent",
             "is_claimant_or_partner",
+            "pip_m_category",
+            "adp_mobility_category",
             "is_in_full_time_education",
             "maintenance_loan_sponsor_income",
             *COUPLE_INPUTS,
@@ -2181,7 +2183,12 @@ class Simulation(CoreSimulation):
             self.persons,
             situation,
             builder,
-            extra_names=("is_claimant_or_partner", "is_in_full_time_education"),
+            extra_names=(
+                "is_claimant_or_partner",
+                "is_in_full_time_education",
+                "pip_m_category",
+                "adp_mobility_category",
+            ),
         )
         record_entered_fractions(self, situation, builder)
         join_couple_entries(self)
