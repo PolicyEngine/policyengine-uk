@@ -87,6 +87,9 @@ def hospitality_vat(household, period, vat, raw_vat, *, baseline=False):
     # A reported zero rules out that period. Only unknown periods share
     # the balance, in proportion to their lengths.
     remaining = identified
+    # Half a penny, and the few steps that adding stored amounts can lose.
+    # At £100,000 one step is already most of a penny.
+    slack = 0.005 + 4 * np.spacing(np.asarray(identified, dtype=np.float32))
     direct = np.zeros_like(identified)
     days = standard
     weighted = standard * vat.standard_rate
@@ -99,7 +102,7 @@ def hospitality_vat(household, period, vat, raw_vat, *, baseline=False):
         amount = household(name, period)
         unknown = amount < 0
         actual = np.clip(amount, 0, identified)
-        if np.any(actual > remaining + 0.005):
+        if np.any(actual > remaining + slack):
             raise ValueError(
                 "Hospitality period totals overlap or exceed annual spending"
             )
