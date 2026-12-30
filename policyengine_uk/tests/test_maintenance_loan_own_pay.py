@@ -328,7 +328,7 @@ def test_the_travel_grant_does_not_count_the_students_pay(evidence):
 @pytest.mark.parametrize("pay", [0, 45_000])
 def test_a_parent_of_60_entered_as_the_students_home(pay):
     """2025/26. £45,000 is 2,980 complete steps of £6.71 over £25,000. £3,000 of
-    fares less £303 and the £5,204 over £39,796 at £8.73 a pound."""
+    fares less £303 and 596 complete £8.73 steps on £5,204 leaves £2,101."""
     parent = {"age": 60, "in_HE": False, "employment_income": 45_000}
     student = {
         "age": 20,
@@ -341,4 +341,4 @@ def test_a_parent_of_60_entered_as_the_students_home(pay):
     names = ["maintenance_loan", "travel_grant"]
     loan, travel = calculate(names, [[parent], [student]], year=2025)
     assert loan[1] == 8_877 - 2_980
-    assert travel[1] == pytest.approx(2_697 - 5_204 / 8.73, abs=0.01)
+    assert travel[1] == pytest.approx(2_101, abs=0.01)

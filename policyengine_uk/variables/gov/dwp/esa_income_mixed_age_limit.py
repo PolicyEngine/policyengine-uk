@@ -1,6 +1,8 @@
 from calendar import isleap
 
 from policyengine_uk.model_api import *
+from policyengine_uk.utils.carried_interest import assessed_without_carried_interest
+from policyengine_uk.utils.employee_ni import by_employee_schedule
 from policyengine_uk.utils.legacy_means_test_tax import TAXED_BUT_NOT_COUNTED_BENEFITS
 from policyengine_uk.utils.single_precision import exact_amount, whole_pence
 from policyengine_uk.variables.gov.dwp.esa_exempt_work_earnings import (
@@ -112,7 +114,6 @@ def other_income_deductions(person, period, parameters):
 
     # Reg 96 takes PAYE, Class 1 and half of pension contributions off
     # wages. Only the balance of those deductions belongs to other income.
-    pay_tax, pay_ni, pension = esa_pay_deductions(person, period, parameters)
     statutory = add(
         person,
         period,
@@ -122,10 +123,17 @@ def other_income_deductions(person, period, parameters):
             "statutory_paternity_pay_received",
         ],
     )
-    extra_ni = max_(0, add(person, period, ["ni_class_1_employee"]) - pay_ni)
-    available_pay = max_(0, person("employment_income", period) - pay_tax - pay_ni)
-    unused_pension = max_(0, pension / 2 - available_pay)
-    return max_(0, tax - pay_tax) + min_(statutory, extra_ni + unused_pension)
+
+    def balance(directors):
+        pay_tax, pay_ni, pension = esa_pay_deductions(
+            person, period, parameters, directors
+        )
+        extra_ni = max_(0, add(person, period, ["ni_class_1_employee"]) - pay_ni)
+        available_pay = max_(0, person("employment_income", period) - pay_tax - pay_ni)
+        unused_pension = max_(0, pension / 2 - available_pay)
+        return max_(0, tax - pay_tax) + min_(statutory, extra_ni + unused_pension)
+
+    return by_employee_schedule(person, period, parameters, balance)
 
 
 def student_income(person, period, rules):
@@ -259,6 +267,11 @@ class esa_income_mixed_age_limit(Variable):
     )
 
     def formula(benunit, period, parameters):
+        without = assessed_without_carried_interest(
+            benunit, period, "esa_income_mixed_age_limit"
+        )
+        if without is not None:
+            return without
         esa = parameters(period).gov.dwp.ESA.income
         # Schedule 4 paras 3, 5 and 11 to 13. Each component reduces the
         # pensioner premium pound for pound. The enhanced disability premium

@@ -1,4 +1,5 @@
 from policyengine_uk.model_api import *
+from policyengine_uk.utils.class_4_losses import class_4_loss_relief
 
 
 class ni_class_4_loss_relief(Variable):
@@ -15,7 +16,11 @@ class ni_class_4_loss_relief(Variable):
         "3(4)). Assumes the year's loss is claimed in that year: carry-back "
         "claims (ITA 2007 ss. 64(2)(b), 72 and 89) are not modelled. Losses "
         "are pooled across trades, though s. 83 carries a loss forward only "
-        "against the same trade."
+        "against the same trade. The deemed trade of carried interest "
+        "(carried_interest_profits) is kept apart: a loss brought forward "
+        "reduces it only so far as it was deducted from general income for "
+        "Income Tax (para. 3(4)(b)). A supplied "
+        "ni_class_4_losses_brought_forward does not reduce it."
     )
     definition_period = YEAR
     unit = GBP
@@ -25,8 +30,4 @@ class ni_class_4_loss_relief(Variable):
     )
 
     def formula(person, period, parameters):
-        losses = person("ni_class_4_trading_loss", period) + max_(
-            person("ni_class_4_losses_brought_forward", period), 0
-        )
-        profits = person("ni_class_4_profits_before_losses", period)
-        return min_(losses, profits)
+        return class_4_loss_relief(person, period)

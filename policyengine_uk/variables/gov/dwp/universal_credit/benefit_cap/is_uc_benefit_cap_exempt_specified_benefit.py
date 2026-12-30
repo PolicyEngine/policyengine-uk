@@ -1,5 +1,5 @@
 from policyengine_uk.model_api import *
-from policyengine_uk.utils.benefit_cap import benefit_cap_exempts_carers
+from policyengine_uk.utils.benefit_cap import benefit_cap_exempts_carers, guardian_share
 from policyengine_uk.utils.benefit_unit import award_of_couple
 from policyengine_uk.utils.formula_origin import calculated_by
 from policyengine_uk.utils.supplied_inputs import supplied_input
@@ -206,11 +206,7 @@ class is_uc_benefit_cap_exempt_specified_benefit(Variable):
         )
 
         # Reg 83(1)(k) follows legal entitlement, including nil cash.
-        guardians_allowance = parameters(
-            period
-        ).gov.dwp.benefit_cap.guardians_allowance_exempt & benunit.any(
-            claimant & person("is_entitled_to_guardians_allowance", period)
-        )
+        guardians_allowance = guardian_share(benunit, period, parameters, uc=True) == 1
 
         return (
             guardians_allowance

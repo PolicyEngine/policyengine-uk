@@ -2,7 +2,7 @@ description: Benefits that qualified for Northern Ireland's Energy Payment of Ma
 values:
   2015-01-01:
     - esa_income
-    - income_support
+    - income_support_for_annual_tests
     - jsa_income
     - pension_credit
     - universal_credit
