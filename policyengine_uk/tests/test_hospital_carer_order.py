@@ -41,6 +41,51 @@ def test_resident_matches_the_other_partner(year):
     assert premiums(cases, year) == pytest.approx(expected, abs=0.01)
 
 
+@pytest.mark.parametrize("couple_first", [True, False])
+@pytest.mark.parametrize("age, rates", [(77, 0), (78, 1), (79, 1)])
+def test_somebody_as_old_as_the_couple_is_the_residents_first(age, rates, couple_first):
+    # One carer's award stopped. The resident on Carer's Allowance looks after
+    # whoever is older, and at the same age the person who had no carer.
+    paid = {"attendance_allowance": 2860, "state_pension": 14200}
+    couple = {
+        "patient": {**paid, "age": 78, CARER_STOPPED: True},
+        "partner": {**paid, "age": 78},
+    }
+    other = {"other": {"age": age, "attendance_allowance": 2860}}
+    carer = {"resident": {"age": 45, "pip_dl": 2860, "carers_allowance": 4495.40}}
+    groups = [("couple", couple), ("single", other)]
+    if not couple_first:
+        groups.reverse()
+    groups.append(("carer", carer))
+    people = {name: facts for _, unit in groups for name, facts in unit.items()}
+    home = {
+        "country": "ENGLAND",
+        "region": "LONDON",
+        "rent": 10400,
+        "tenure_type": "RENT_FROM_COUNCIL",
+        "council_tax": 1800,
+    }
+    simulation = Simulation(
+        situation={
+            "people": {
+                name: {key: {2026: value} for key, value in facts.items()}
+                for name, facts in people.items()
+            },
+            "benunits": {name: {"members": list(unit)} for name, unit in groups},
+            "households": {
+                "home": {
+                    "members": list(people),
+                    **{key: {2026: value} for key, value in home.items()},
+                }
+            },
+        }
+    )
+    place = [name for name, _ in groups].index("couple")
+    for name in ("housing_benefit_severe_disability_premium", PREMIUM):
+        premium = simulation.calculate(name, 2026)[place]
+        assert premium == pytest.approx(rates * 86.05 * 52, abs=0.01), name
+
+
 @pytest.mark.parametrize("reverse", [False, True])
 @pytest.mark.parametrize("year, premium", [(2015, 61.85), (2016, 0)])
 def test_housing_benefit_counts_the_carer_element_after_april_2015(
