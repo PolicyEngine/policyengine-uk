@@ -71,8 +71,11 @@ def carer_maternity_overlap(
     duration = where(duration > 0, duration, 1)
     fraction = where(partial, weeks / WEEKS_IN_YEAR, 1)
     base = award - share_paid * (overlapping - pension - maternity)
-    pension_share = where((duration == 1) | (share == 1), share, 0)
-    pension_rate = duration * pension / where(pension_share > 0, pension_share, 1)
+    # The dated MA calculation already aligns the ends of the spells.
+    # Use the original pension duration for its rate, then intersect it
+    # with the award just as for MA.
+    pension_rate = duration * pension / where(share > 0, share, 1)
+    pension_share = min_(1, share / duration)
     maternity_rate = duration * maternity / fraction
     fraction = min_(1, fraction / duration)
     both = min_(pension_share, fraction)
@@ -108,11 +111,17 @@ def award_after_overlap(award, overlapping, pension, share, award_year, share_pa
 
     Returns the award left and the share of its weeks that leave something."""
     others = share_paid * (overlapping - pension)
-    # A full-year pension overlaps every award week. Two partial periods
-    # have no dates to establish coincidence. In that case, or if the
-    # award duration is unknown, keep the result without this pension.
-    share = np.where((award_year == 1) | (share == 1), share, 0)
+    # Keep the undated fallback only up to the number of weeks that
+    # can fit outside the pension. A 51-week award and 51-week pension
+    # must coincide for at least 50 weeks in the model's 52-week year.
     weekly = np.where(share > 0, share, 1)
+    partial = (award_year > 0) & (award_year < 1) & (share < 1) & (pension > 0)
+    minimum = np.maximum(0, award_year + share - 1)
+    share = np.where(
+        partial,
+        minimum / np.where(award_year > 0, award_year, 1),
+        np.where((award_year == 1) | (share == 1), share, 0),
+    )
     with_pension = max_(award - others - award_year * pension / weekly, 0)
     without_pension = max_(award - others, 0)
     left = share * with_pension + (1 - share) * without_pension
