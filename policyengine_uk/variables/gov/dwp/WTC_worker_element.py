@@ -1,4 +1,8 @@
 from policyengine_uk.model_api import *
+from policyengine_uk.variables.gov.dwp._tax_credit_periods import (
+    parent_days,
+    worker_days,
+)
 from policyengine_uk.utils.working_hours import reaches_joint_hours
 from policyengine_uk.variables.gov.dwp._tax_credit_rates import element_for_year
 
@@ -33,5 +37,11 @@ class WTC_worker_element(Variable):
             & reaches_joint_hours(benunit, hours * claimant, WTC.min_hours.default)
         )
         return (individually_qualifies | jointly_qualifies) * element_for_year(
-            WTC.elements.worker, period
+            WTC.elements.worker,
+            period,
+            where(
+                individually_qualifies,
+                worker_days(benunit, period, parameters),
+                parent_days(benunit, period, parameters),
+            ),
         )
