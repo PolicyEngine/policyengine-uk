@@ -1182,10 +1182,6 @@ def add_council_tax_indices(parameters: ParameterNode) -> ParameterNode:
             "base": {"period": f"{last_published[name]}-04-30"},
             "rounding": {"type": "nearest", "interval": 0.01},
         }
-        # January-only histories already have their annual values. A dated
-        # publication or reform still needs the usual 30 April conversion.
-        if all(v.instant_str.endswith("-01-01") for v in charge.values_list):
-            charge.metadata["preserve_calendar_dates"] = True
     return parameters
 
 
