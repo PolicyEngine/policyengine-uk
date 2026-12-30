@@ -7,11 +7,12 @@ values were set for.
 """
 
 
-def assessment_period_values(benunit, period, annual, path):
+def assessment_period_values(benunit, period, annual, path, *, mid_month=False):
     """The value for each assessment period that ends in the tax year.
 
-    The periods are taken to run from the 6th of a month to the 5th of the
-    next. A change in the year applies to a period that ends on or after its
+    Childcare periods run from the 6th to the 5th. For the income floor
+    and taper, use periods ending in mid-April through mid-March instead.
+    A change in the year applies to a period that ends on or after its
     date (SI 2021/1283 reg 1(2); SR 2021/302 reg 1(2)). The next year's rates
     are left to that year.
 
@@ -37,5 +38,7 @@ def assessment_period_values(benunit, period, annual, path):
         return [annual] * 12
     # Uprated amounts are projected from 1 January, ahead of their April date,
     # so follow changes to 31 December and keep the last to the end of the year.
-    ends = [f"{year}-{month:02}-05" for month in range(5, 13)] + [last] * 4
+    first_month, day = (4, 15) if mid_month else (5, 5)
+    ends = [f"{year}-{month:02}-{day:02}" for month in range(first_month, 13)]
+    ends.extend([last] * (12 - len(ends)))
     return [on(end, timelines[name]) for end in ends]

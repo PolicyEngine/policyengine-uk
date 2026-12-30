@@ -14,6 +14,7 @@ from policyengine_uk.model_api import *
 from policyengine_uk.utils.benefit_unit import HALF_PENNY
 from policyengine_uk.utils.single_precision import exact_amount, whole_pence
 from policyengine_uk.utils.supplied_inputs import is_supplied_input, supplied_input
+from policyengine_uk.utils.uc_assessment_periods import assessment_period_values
 from policyengine_uk.utils.uc_suspension import claimant_earnings, suspended_months
 from policyengine_uk.variables.gov.dwp.pension_credit.pension_credit_earnings_income_tax import (
     person_variable_with_inputs,
@@ -103,25 +104,29 @@ def monthly_award_before_student_income(benunit, period, parameters):
         )
         split = where(months < suspended, actual, floor).astype(np.float64)
         allowance = benunit("uc_work_allowance", period)
+
         # SI 2021/1283 regs 1-3 and SR 2021/302. With mid-month ends,
         # December is the first period ending on or after 24 November.
-        if period.start.year == 2021:
-            later = parameters("2021-12-01").gov.dwp.universal_credit.means_test
-            december_on = months >= 8
-            taper = where(december_on, later.reduction_rate, taper)
-            if (allowance > 0).any() and not supplied(
-                benunit, period, ["uc_work_allowance"]
-            ):
-                allowance = where(
-                    december_on & (allowance > 0),
-                    MONTHS_IN_YEAR
-                    * where(
-                        benunit("uc_housing_costs_element", period) > 0,
-                        later.work_allowance.with_housing,
-                        later.work_allowance.without_housing,
-                    ),
-                    allowance,
+        def monthly(annual, path):
+            values = assessment_period_values(
+                benunit, period, annual, f"means_test.{path}", mid_month=True
+            )
+            return np.asarray(values)[:, None]
+
+        taper = monthly(taper, "reduction_rate")
+        if (allowance > 0).any() and not supplied(
+            benunit, period, ["uc_work_allowance"]
+        ):
+            rates = p.work_allowance
+            allowance = (
+                (allowance > 0)
+                * MONTHS_IN_YEAR
+                * where(
+                    benunit("uc_housing_costs_element", period) > 0,
+                    monthly(rates.with_housing, "work_allowance.with_housing"),
+                    monthly(rates.without_housing, "work_allowance.without_housing"),
                 )
+            )
         after_allowance = max_(0, split - allowance)
         use_split = floor > actual
         entered = supplied(benunit, period, ["uc_earned_income"])
