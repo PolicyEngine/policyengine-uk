@@ -97,10 +97,12 @@ CARRIED = [
     "state_pension_reported",
     "trading_loss",
     "uc_LCWRA_element",
+    "uc_receives_new_claimant_health_element",
 ]
 
 
 def home(people, **household):
+    """``household`` can hold inputs of the family too."""
     return people, household
 
 
@@ -158,6 +160,7 @@ HOMES = [
             dict(age=9, dla_sc_category="HIGHER", dla_m_category="HIGHER"),
         ],
         region="SCOTLAND",
+        uc_receives_new_claimant_health_element={2025: True},
     ),
     home(
         [
@@ -263,15 +266,20 @@ def simulate(entered=(), values=None, read=YEAR):
                 for name, value in inputs.items()
             }
 
+        shared = {"benunits": {}, "households": {}}
+        for name, value in dated(household).items():
+            shared[variables()[name].entity.plural][name] = value
+
         for member, inputs in zip(members, people):
             situation["people"][member] = {**dated(inputs), **given["people"]}
         situation["benunits"][f"family_{number}"] = {
             "members": members,
+            **shared["benunits"],
             **given["benunits"],
         }
         situation["households"][f"home_{number}"] = {
             "members": members,
-            **dated(household),
+            **shared["households"],
             **given["households"],
         }
     simulation = Simulation(situation=situation)
