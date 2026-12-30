@@ -16,7 +16,7 @@ class best_start_qualifying_benefit(Variable):
             (benunit("universal_credit", period) > 0)
             | (benunit("housing_benefit", period) > 0)
             | (benunit("pension_credit", period) > 0)
-            | (benunit("income_support", period) > 0)
+            | (benunit("income_support_for_annual_tests", period) > 0)
             | (benunit("claimant_or_partner_jsa_income", period) > 0)
             | (benunit("claimant_or_partner_esa_income", period) > 0)
             | (benunit("child_tax_credit", period) > 0)
