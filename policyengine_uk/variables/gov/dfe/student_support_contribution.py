@@ -1,5 +1,6 @@
 from policyengine_uk.model_api import *
 from policyengine_uk.utils.single_precision import exact_amount, whole_pence
+from policyengine_uk.utils.student_income import partners_counted_income
 from policyengine_uk.utils.student_parents import (
     ParentsInAnotherFamily,
     is_child_in_own_family,
@@ -42,7 +43,11 @@ class student_support_contribution(Variable):
         p = dfe.student_support_contribution
         shares, alone = contribution_shares(person, period, dfe)
         household_income = income_assessed_alone(
-            person, period, person("maintenance_loan_household_income", period), alone
+            person,
+            period,
+            parameters,
+            person("maintenance_loan_household_income", period),
+            alone,
         )
         # Rounding to six places first keeps an exact number of steps from
         # falling a hair short.
@@ -52,7 +57,7 @@ class student_support_contribution(Variable):
         return min_(steps, p.maximum) / shares
 
 
-def income_assessed_alone(person, period, income, alone, entered=()):
+def income_assessed_alone(person, period, parameters, income, alone, entered=()):
     """Household income without the partner's, for whoever is assessed alone.
 
     An entered household income stays as it is."""
@@ -61,7 +66,8 @@ def income_assessed_alone(person, period, income, alone, entered=()):
         return income
     for name in ("maintenance_loan_household_income", *entered):
         alone = alone & ~supplied_rows(person, name, period)
-    partner_income = exact_amount(person("student_support_partner_income", period))
+    # Take off the very amount that the household income added.
+    partner_income = partners_counted_income(person, period, parameters)
     return where(alone, max_(0, income - partner_income), income)
 
 
@@ -83,8 +89,9 @@ def contribution_shares(person, period, dfe, assessed_income=None):
 
     Returns how many share the contribution, and which partners paragraph 3(4)
     assesses without each other's income."""
-    student = person("student_support_is_claimant_or_partner", period) & person(
-        "maintenance_loan_in_higher_education", period
+    in_higher_education = person("maintenance_loan_in_higher_education", period)
+    student = in_higher_education & person(
+        "student_support_is_claimant_or_partner", period
     )
     independent_age = dfe.maintenance_loans.independent_student_age
     independent = person("age", period) >= independent_age
@@ -98,15 +105,15 @@ def contribution_shares(person, period, dfe, assessed_income=None):
     )
     if np.any(shares_income & ~eligible):
         eligible = eligible | claims_parents_learning_allowance(person, period)
-    if np.any(shares_income & ~eligible):
+    if np.any(in_higher_education & ~eligible):
         # An entry in another household must not veto the usual eligibility
-        # of a student whose own household gave no answer.
+        # of a student whose own household gave no answer, the child included.
         given = supplied_rows(person, "maintenance_loan_eligible", period)
         eligible = eligible | (
             ~given
             & person("maintenance_loan_in_england_system", period)
             & (person("age", period) >= 18)
-            & person("maintenance_loan_in_higher_education", period)
+            & in_higher_education
         )
     shares_income = shares_income & eligible
     alone = shares_income & (person.benunit.sum(shares_income) > 1)
@@ -133,6 +140,12 @@ def assessed_as_parents(person, period, independent_age, eligible):
         & ~person("is_parent", period)
         & ~person("maintenance_loan_self_supported", period)
         & ~person("maintenance_loan_care_leaver", period)
+        # An amount entered for the parents means that they aren't this couple,
+        # or that the award doesn't use the income the model knows of.
+        & ~(
+            supplied_rows(person, "maintenance_loan_sponsor_income", period)
+            & (person("maintenance_loan_sponsor_income", period) > 0)
+        )
     )
     if not np.any(dependent):
         return np.zeros_like(dependent)
