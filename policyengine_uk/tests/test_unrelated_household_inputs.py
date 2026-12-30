@@ -482,6 +482,36 @@ def test_someone_listed_in_no_family_does_not_get_the_neighbours_award(
     assert simulation.calculate("rent", 2026).tolist() == [6_000, 0]
 
 
+@pytest.mark.parametrize("empty_first", [True, False])
+@pytest.mark.parametrize("nobody", [{"members": []}, {}])
+def test_an_empty_home_is_not_given_to_somebody_listed_nowhere(empty_first, nobody):
+    empty = {
+        "benunits": {"empty": {**nobody, "universal_credit": {2026: 0}}},
+        "households": {"empty": {**nobody, "council_tax": {2026: 1_650}}},
+    }
+    lived_in = {
+        "benunits": {"a": {"members": ["a"], "universal_credit": {2026: 0}}},
+        "households": {"a": {"members": ["a"], "council_tax": {2026: 1_200}}},
+    }
+    order = (empty, lived_in) if empty_first else (lived_in, empty)
+    simulation = Simulation(
+        situation={
+            "people": {
+                "a": {"age": {2026: 40}, "employment_income": {2026: 60_000}},
+                "b": {"age": {2026: 35}},
+            },
+            **{kind: {**order[0][kind], **order[1][kind]} for kind in empty},
+        }
+    )
+    values = {
+        name: simulation.calculate(name, 2026, map_to="person").tolist()
+        for name in ("council_tax", "universal_credit")
+    }
+    assert values["council_tax"] == [1_200, 0]
+    # The single standard allowance of £424.90 a month.
+    assert values["universal_credit"] == pytest.approx([0, 424.90 * 12], abs=0.05)
+
+
 @pytest.mark.parametrize("listed", ["one home", "two homes"])
 def test_someone_listed_in_no_household_pays_nobody_elses_rent(listed):
     # Core repeats the first home's rent for them, or stops with an error
