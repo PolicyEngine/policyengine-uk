@@ -143,8 +143,9 @@ def test_who_qualifies(year, inputs, expected):
         # A pension of £83.28 a week leaves 2p: 20 weeks of it and a full year.
         (
             2025,
+            # 20 weeks cover one date in 22 of 33 positions.
             {"age": 70, "state_pension": 83.28 * 52, "carer_support_payment": 0.40},
-            0,
+            293.50,
         ),
         (
             2025,
@@ -1020,10 +1021,12 @@ def test_whole_year_margin_in_whole_pence():
     }
     no_overlap = {"care_hours": 0, "age": 45, "carers_allowance": 0}
     cases_2025 = [
-        ({**pension_83_28, "carer_support_payment": 0.76}, 0),
+        # 38, 39 and 40 whole weeks at 2p cover October alone in
+        # 13/15, 12/14 and 11/13 positions, even inside the margin.
+        ({**pension_83_28, "carer_support_payment": 0.76}, 293.50),
         ({**pension_83_28, "carer_support_payment": 0.77}, 0),
-        ({**pension_83_28, "carer_support_payment": 0.78}, 587),
-        ({**pension_83_28, "carer_support_payment": 0.80}, 587),
+        ({**pension_83_28, "carer_support_payment": 0.78}, 293.50),
+        ({**pension_83_28, "carer_support_payment": 0.80}, 293.50),
         ({**pension_83_28, "carer_support_payment": 1.30}, 587),
         ({**pension_83_28, "carer_support_payment": 1.31}, 0),
         ({**no_overlap, "carer_support_payment": 4_288.28}, 293.50),
@@ -1228,23 +1231,26 @@ def test_the_same_weeks_with_an_entered_award():
         assert supplement(sim, 2025) == pytest.approx(expected, abs=0.01)
 
 
-def most_common_payments(weeks, april_week):
-    """The payments that most positions of an unbroken gap in the award leave."""
-    counts = {(True, True): 0, (True, False): 0, (False, True): 0, (False, False): 0}
-    for start in range(1, 54 - weeks):
-        gap = range(start, start + weeks)
-        counts[april_week not in gap, april_week + 26 not in gap] += 1
-    most = max(counts.values())
-    return {payments for payments, count in counts.items() if count == most}
-
-
-@pytest.mark.parametrize("year", [2020, 2021, 2025])
-def test_a_pension_for_part_of_the_year_leaves_the_likeliest_payments(year):
-    # Social Security (Scotland) Act 2018 s 81(1)-(3) looks at each date. April's payment is
-    # £460.20 in 2020 and October's £462.80 in 2021 (s 81(4A) and (4B)).
-    amounts = {2020: (460.20, 230.10), 2021: (231.40, 462.80), 2025: (293.50, 293.50)}
-    april, october = amounts[year]
-    weeks = list(range(52))
+@pytest.mark.parametrize(
+    "year, april_week, april, october",
+    [
+        (2018, 2, 221, 221),
+        (2019, 2, 226.20, 226.20),
+        (2020, 2, 460.20, 230.10),
+        (2021, 1, 231.40, 462.80),
+        (2022, 1, 245.70, 245.70),
+        (2023, 1, 270.50, 270.50),
+        (2024, 1, 288.60, 288.60),
+        (2025, 2, 293.50, 293.50),
+        (2026, 2, 304.65, 304.65),
+    ],
+)
+def test_a_pension_for_part_of_the_year_leaves_the_likeliest_payments(
+    year, april_week, april, october
+):
+    # Section 81(1)-(3). Count starts independently from the first Monday
+    # on or after 6 April. October falls 26 weeks after April.
+    weeks = list(range(53))
     sim = simulate(
         year,
         [
@@ -1256,6 +1262,15 @@ def test_a_pension_for_part_of_the_year_leaves_the_likeliest_payments(year):
                         "state_pension": 0,
                         "war_widows_pension": 100 * n,
                         "war_widows_pension_weeks": n,
+                        **(
+                            {
+                                "age": 90,
+                                "carers_allowance": (52 - n) * 86.45,
+                                "carer_support_payment": 0,
+                            }
+                            if year == 2026
+                            else {}
+                        ),
                     }
                 ],
                 {},
@@ -1266,12 +1281,21 @@ def test_a_pension_for_part_of_the_year_leaves_the_likeliest_payments(year):
     )
     paid = sim.calculate("carers_allowance_supplement", year)
     for n in weeks:
-        # The first date falls in the first or second week of the tax year.
-        likely = most_common_payments(n, 1) | most_common_payments(n, 2)
-        assert min(abs(paid[n] - a * april - b * october) for a, b in likely) < 0.01, n
+        totals = []
+        for start in range(1, 54 - n):
+            gap = range(start, start + n)
+            totals.append(
+                april * (april_week not in gap) + october * (april_week + 26 not in gap)
+            )
+        # Break ties in favour of the larger total.
+        expected = max(totals, key=lambda total: (totals.count(total), total))
+        assert paid[n] == pytest.approx(expected, abs=0.01), n
 
 
-@pytest.mark.parametrize("weeks, expected", [(17, 587), (18, 293.50), (49, 293.50)])
+# At 17 weeks 17 April-only and two October-only starts beat 17 with both.
+@pytest.mark.parametrize(
+    "weeks, expected", [(16, 587), (17, 293.50), (18, 293.50), (49, 293.50), (52, 0)]
+)
 def test_the_limits_between_two_payments_one_and_none(weeks, expected):
     def paid(pension_weeks):
         sim = carer(

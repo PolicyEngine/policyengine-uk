@@ -24,8 +24,8 @@ class council_tax_reduction_local_working_age_child_amounts(Variable):
         "family includes a child or young person: a weekly amount for each "
         "one, the disabled child premium and the enhanced disability premium "
         "for each one who qualifies, and the family premium while the council "
-        "still pays it to new applicants. Merton and Newham also pay it on a "
-        "claim they protect "
+        "still pays it to new applicants. Merton, Newham and Kingston upon "
+        "Thames also pay it on a claim they protect "
         "(council_tax_reduction_family_premium_protected). "
         "Kingston upon Thames leaves out the weekly amount for a third or "
         "later child born after 1 April 2017, and names no exceptions. Newham "
@@ -47,9 +47,10 @@ class council_tax_reduction_local_working_age_child_amounts(Variable):
         "the children in that credit's family. "
         "It does not model the protection Westminster gave existing "
         "applicants when it ended the family premium, or the higher premium for "
-        "some lone parents on benefit since April 1998. Kingston upon "
-        "Thames's Schedule 3 paragraph 4(1A) ends the ordinary premium "
-        "from May 2016. "
+        "some lone parents on benefit since April 1998. Merton and Kingston "
+        "upon Thames ended the premium for new claims in May 2016. The model "
+        "pays it to every family for the whole of 2016-17, because it "
+        "doesn't know when a claim began. "
         "An applicant with Universal Credit has the Universal Credit maximum "
         "amount instead of the applicable amount this variable feeds "
         "(legacy_council_tax_reduction), so the amount here has no effect on "
@@ -146,11 +147,14 @@ class council_tax_reduction_local_working_age_child_amounts(Variable):
             "is_responsible_for_child_or_young_person_for_council_tax_reduction", period
         )
 
-        protected = (
-            benunit("council_tax_reduction_family_premium_protected", period) & ~loss
+        keeps_premium = benunit(
+            "council_tax_reduction_family_premium_protected", period
         )
+        protected = keeps_premium & ~loss
 
-        def weekly_amount(p, counted, disabled, enhanced, protected_premium=0):
+        def weekly_amount(
+            p, counted, disabled, enhanced, protected_premium=0, protected=protected
+        ):
             each_child = (
                 counted * p.child_or_young_person
                 + disabled * p.disabled_child_premium
@@ -159,13 +163,6 @@ class council_tax_reduction_local_working_age_child_amounts(Variable):
             # While a council pays every family the premium, a protected one
             # gets it once.
             family_premium = max_(p.family_premium, protected * protected_premium)
-            # Main used the previous April rate for Kingston. Preserve the
-            # entire assessment for families outside this change (#3536).
-            if p is kingston and period.start.year == 2016:
-                previous = parameters(
-                    period.last_year
-                ).gov.local_authorities.kingston_upon_thames.council_tax_reduction.working_age.applicable_amount
-                family_premium = where(loss, previous.family_premium, family_premium)
             return benunit.sum(child * each_child) + has_child * family_premium
 
         weekly = select(
@@ -186,7 +183,12 @@ class council_tax_reduction_local_working_age_child_amounts(Variable):
                     merton.protected_family_premium,
                 ),
                 weekly_amount(
-                    kingston, counted_in_kingston, disabled, kingston_enhanced
+                    kingston,
+                    counted_in_kingston,
+                    disabled,
+                    kingston_enhanced,
+                    kingston.protected_family_premium,
+                    keeps_premium,
                 ),
                 weekly_amount(
                     newham,
