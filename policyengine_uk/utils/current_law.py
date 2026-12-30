@@ -1,7 +1,7 @@
 """Read current law for the inputs visible on a simulation or branch."""
 
 from contextlib import contextmanager
-from dataclasses import dataclass
+from dataclasses import dataclass, replace
 
 import numpy as np
 from policyengine_core.periods import period as period_
@@ -15,9 +15,12 @@ from policyengine_uk.utils.supplied_inputs import (
 
 @dataclass(frozen=True)
 class InputSnapshot:
+    # The entries of all households, which every copy and subset shares.
     built: dict
     # For each model response, the household entry it replaced, if any.
     before_response: dict
+    # Each entity's rows of ``built`` in a subset. None for all of them.
+    rows: dict | None = None
 
 
 def store_response(simulation, name, year, values):
@@ -31,8 +34,8 @@ def store_response(simulation, name, year, values):
     if previous is not None:
         previous = previous.copy()
     simulation.set_input(name, year, values)
-    simulation._built_inputs = InputSnapshot(
-        snapshot.built, {**snapshot.before_response, key: previous}
+    simulation._built_inputs = replace(
+        snapshot, before_response={**snapshot.before_response, key: previous}
     )
 
 
@@ -42,11 +45,15 @@ def forget_response(simulation, key):
     if snapshot is not None and key in snapshot.before_response:
         remaining = snapshot.before_response.copy()
         del remaining[key]
-        simulation._built_inputs = InputSnapshot(snapshot.built, remaining)
+        simulation._built_inputs = replace(snapshot, before_response=remaining)
 
 
 def restrict_snapshot(simulation, positions):
-    """Cut the comparison to the same rows without changing other copies."""
+    """Cut the comparison to the same rows without changing other copies.
+
+    Many calculations take a subset, and few of them compare entries. So keep
+    the rows, and cut the entries only when they are compared.
+    """
     held = getattr(simulation, "_held_deductions", None)
     if held is not None:
         period, existing, status = held
@@ -55,21 +62,31 @@ def restrict_snapshot(simulation, positions):
     snapshot = getattr(simulation, "_built_inputs", None)
     if snapshot is None:
         return
-    system = simulation.tax_benefit_system
-
-    def take(entries):
-        return {
-            (name, period): (
-                None
-                if value is None
-                else value[positions[system.get_variable(name).entity.key]]
-            )
-            for (name, period), value in entries.items()
-        }
-
     simulation._built_inputs = InputSnapshot(
-        take(snapshot.built), take(snapshot.before_response)
+        snapshot.built,
+        _take(simulation, snapshot.before_response, positions),
+        positions
+        if snapshot.rows is None
+        else {key: snapshot.rows[key][kept] for key, kept in positions.items()},
     )
+
+
+def _take(simulation, entries, rows):
+    system = simulation.tax_benefit_system
+    return {
+        (name, period): (
+            None if value is None else value[rows[system.get_variable(name).entity.key]]
+        )
+        for (name, period), value in entries.items()
+    }
+
+
+def built_inputs(simulation):
+    """The entries this simulation's households had when it was built."""
+    snapshot = simulation._built_inputs
+    if snapshot.rows is None:
+        return snapshot.built
+    return _take(simulation, snapshot.built, snapshot.rows)
 
 
 def _inputs(simulation):
@@ -119,7 +136,7 @@ def current_law_at_inputs(simulation, baseline):
         yield baseline
         return
 
-    before = simulation._built_inputs.built
+    before = built_inputs(simulation)
     # Current law doesn't have the inputs that a reform adds.
     known = baseline.tax_benefit_system.variables
     now = _inputs(simulation)
