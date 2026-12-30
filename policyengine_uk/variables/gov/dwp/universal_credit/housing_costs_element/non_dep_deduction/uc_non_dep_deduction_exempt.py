@@ -1,4 +1,7 @@
 from policyengine_uk.model_api import *
+from policyengine_uk.variables.gov.dwp.housing_benefit.non_dep_deduction._non_dependants import (
+    lives_elsewhere,
+)
 from policyengine_uk.variables.gov.dwp.universal_credit.housing_costs_element.non_dep_deduction._uc_claims import (
     child_responsibility,
 )
@@ -45,6 +48,9 @@ class uc_non_dep_deduction_exempt(Variable):
             & ~person("is_looked_after_by_local_authority", period)
             & ~person("is_uc_assessed_claimant", period)
             & (person("age", period) < p.child_responsibility_age_limit)
+            # Reg 4(7): responsibility ends once the child's absence is expected
+            # to last, or lasts, more than six months.
+            & ~lives_elsewhere(person, period)
         )
         responsible_for_young_child = np.zeros_like(young_child)
         for children, responsible in child_responsibility(person, period):
