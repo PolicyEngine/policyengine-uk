@@ -373,7 +373,10 @@ class simulated_council_tax_reduction_benunit(Variable):
         "can still give a small award. "
         "A reduction under a national scheme that comes to less than half a "
         "penny a year is nil, except beside a reported fallback claim. "
-        "The model doesn't simulate second adult rebate."
+        "The model calculates second adult rebate only for excluded Scottish "
+        "students. A liable student can establish 196 days of limited capability "
+        "for work through limited_capability_for_work_for_196_days or a full "
+        "year of assessed contributory ESA after assessment."
     )
     definition_period = YEAR
     unit = GBP

@@ -1,6 +1,6 @@
 # SSI 2021/249 and SSI 2012/303 reg 20. With no assessed income
 # an eligible family keeps the full supplied bill. The bill is an input.
-- name: A sole student owner with a non-working adult son gets neither band G relief nor the energy payment
+- name: A sole student owner with a non-working adult son gets second adult rebate and the energy payment
   # Ordinary relief is exhausted after the deduction. Band G would pay
   # 2350 - 2350 / 1.175 - 52 * 5.55 = 61.40 before the student exclusion.
   # Schedule 2 gives 15% of £2,350 = £352.50. Circular 11/2026
@@ -599,3 +599,42 @@
         region: SCOTLAND
   output:
     council_tax_reduction: 90
+
+- name: A rent-paying lodger bars both the student rebate and the band G energy payment
+  # Reg 13(7)(a) bars the rebate despite the non-working son.
+  # With no reduction the band G home cannot qualify under circular 11/2026.
+  period: 2026
+  input:
+    people:
+      owner:
+        age: 45
+        in_HE: true
+        is_in_full_time_education: true
+        council_tax_reduction_liable_person: true
+      son:
+        age: 24
+        council_tax_reduction_liable_person: false
+      lodger:
+        age: 28
+        pays_rent_to_householder: true
+        council_tax_reduction_liable_person: false
+    benunits:
+      claim:
+        members: [owner]
+        would_claim_uc: false
+        council_tax_reduction_working_age_applicable_income: 25000
+      relative:
+        members: [son]
+        would_claim_uc: false
+      tenant:
+        members: [lodger]
+        would_claim_uc: false
+    households:
+      home:
+        members: [owner, son, lodger]
+        council_tax_band: G
+        council_tax: 2350
+        region: SCOTLAND
+  output:
+    council_tax_reduction: 0
+    household_energy_payment: 0
