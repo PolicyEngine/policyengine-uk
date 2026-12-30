@@ -1,0 +1,43 @@
+# SR 1996/520 regs. 10(3)(b), 13(3)(b) and Schedule 3 (6 April 2015).
+- name: Northern Ireland trader paying £500 for care
+  period: 2026
+  absolute_error_margin: 0.001
+  input:
+    country: NORTHERN_IRELAND
+    age: 40
+    care_hours: 40
+    self_employment_income: 11113
+    carers_allowance_care_charges: 500
+  output:
+    # (11113 - 500) * 7 / 365 gives £203.53. £86.45 * 52 is £4495.40.
+    carers_allowance_earnings: 10613.0000
+    carers_allowance_weekly_earnings_above_limit: 0.0000
+    carers_allowance: 4495.4000
+
+- name: Northern Ireland pay and profit a penny below on and above £204 after care
+  period: 2026
+  absolute_error_margin: 0.001
+  input:
+    country: [NORTHERN_IRELAND, NORTHERN_IRELAND, NORTHERN_IRELAND, NORTHERN_IRELAND, NORTHERN_IRELAND, NORTHERN_IRELAND]
+    age: [40, 40, 40, 40, 40, 40]
+    care_hours: [40, 40, 40, 40, 40, 40]
+    # Pay = weekly * 52 + 500. Profit = weekly * 365 / 7 rounded up to pennies + 500.
+    employment_income: [11107.48, 11108, 11108.52, 0, 0, 0]
+    self_employment_income: [0, 0, 0, 11136.63, 11137.15, 11137.67]
+    carers_allowance_care_charges: [500, 500, 500, 500, 500, 500]
+  output:
+    carers_allowance_weekly_earnings_above_limit: [0.0000, 0.0000, 0.0100, 0.0000, 0.0000, 0.0100]
+    carers_allowance: [4495.4000, 4495.4000, 0.0000, 4495.4000, 4495.4000, 0.0000]
+
+- name: Northern Ireland half cap and explicit zero charges in 2015
+  period: 2015
+  absolute_error_margin: 0.001
+  input:
+    country: [NORTHERN_IRELAND, NORTHERN_IRELAND, NORTHERN_IRELAND, NORTHERN_IRELAND]
+    age: [40, 40, 40, 40]
+    employment_income: [600, 600, 600, 600]
+    self_employment_income: [400, 400, 400, 400]
+    carers_allowance_care_charges: [499.99, 500, 500.01, 0]
+  output:
+    # At most £300 off pay and £200 off profit.
+    carers_allowance_earnings: [500.0100, 500.0000, 500.0000, 1000.0000]

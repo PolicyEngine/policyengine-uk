@@ -68,13 +68,10 @@ def test_carer_who_pays_a_neighbour_in_each_nation():
         for nation in ("ENGLAND", "WALES", "SCOTLAND", "NORTHERN_IRELAND")
     ]
     simulation = simulate(2025, homes)
-    # The Northern Ireland regulations have not been read, so nothing comes off
-    # there and £220 is over the limit.
-    assert allowance(simulation, 2025) == pytest.approx(
-        [83.30 * 52] * 3 + [0], abs=0.01
-    )
+    # SR 1996/520 reg. 10(3)(b) and Schedule 3 also deduct the £40 in NI.
+    assert allowance(simulation, 2025) == pytest.approx([83.30 * 52] * 4, abs=0.01)
     assert simulation.calculate("carers_allowance_earnings", 2025).tolist() == (
-        pytest.approx([180 * 52] * 3 + [220 * 52], abs=0.01)
+        pytest.approx([180 * 52] * 4, abs=0.01)
     )
 
 
@@ -160,3 +157,23 @@ def test_a_reform_of_the_share():
         198 * 52, abs=0.01
     )
     assert allowance(simulation, 2025) == [0]
+
+
+@pytest.mark.parametrize("reverse", [False, True])
+def test_ni_care_charges_use_pay_first(reverse):
+    # £300 off £600 pay, then £200 off £10,600 profit. The partner and
+    # second household have no charge, even with zero explicitly supplied.
+    mixed = carer(employment_income=600, self_employment_income=10600)
+    family = [dict(mixed, carers_allowance_care_charges=500), mixed]
+    if reverse:
+        family.reverse()
+    homes = [("NORTHERN_IRELAND", [family]), ("NORTHERN_IRELAND", [[mixed]])]
+    simulation = simulate(2026, homes)
+    # £300 / 52 + £10,400 * 7 / 365 = £205.22 after dropping subpennies.
+    # With no charge £600 / 52 + £10,600 * 7 / 365 gives £214.82.
+    excess = [1.2200, 10.8200]
+    if reverse:
+        excess.reverse()
+    assert simulation.calculate(
+        "carers_allowance_weekly_earnings_above_limit", 2026
+    ).tolist() == pytest.approx(excess + [10.8200], abs=0.001)

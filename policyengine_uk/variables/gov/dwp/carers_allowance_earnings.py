@@ -62,8 +62,8 @@ class carers_allowance_earnings(Variable):
         "carer pays for care while at work, entered as "
         "carers_allowance_care_charges, comes off net pay first, then net "
         "profit, up to half of each. Carer Support Payment has the same rule (SSI 2023/302 "
-        "Schedule 2). They don't come off in Northern Ireland, whose own "
-        "regulations (SR 1996/520) have not been read on this point. Not modelled: the Schedule 1 disregards."
+        "Schedule 2). The model applies the same deduction in Northern Ireland "
+        "from 2015-16 under SR 1996/520. It omits the Schedule 1 disregards."
     )
     definition_period = YEAR
     unit = GBP
@@ -83,6 +83,18 @@ class carers_allowance_earnings(Variable):
         dict(
             title="Social Security Benefit (Computation of Earnings) Regulations 1996 Schedule 3",
             href="https://www.legislation.gov.uk/uksi/1996/2745/schedule/3",
+        ),
+        dict(
+            title="SR 1996/520 reg. 10(3)(b)",
+            href="https://www.legislation.gov.uk/nisr/1996/520/regulation/10/2015-04-06",
+        ),
+        dict(
+            title="SR 1996/520 reg. 13(3)(b)",
+            href="https://www.legislation.gov.uk/nisr/1996/520/regulation/13/2015-04-06",
+        ),
+        dict(
+            title="SR 1996/520 Schedule 3",
+            href="https://www.legislation.gov.uk/nisr/1996/520/schedule/3/2015-04-06",
         ),
         dict(
             title="Social Security Contributions and Benefits Act 1992 s. 11(7)",
@@ -256,13 +268,13 @@ def earnings_components(person, period, parameters, *, weekly=False):
     trading = min_(annual, max_(0, trading))
     # Regs. 10(3)(b) and 13(3)(b) and Schedule 3: charges for care while
     # the carer works, up to half of net earnings.
-    # SI 1996/2745 and SSI 2023/302 cover Great Britain only.
-    country = person.household("country", period).decode_to_str()
-    care_charges = where(
-        country == "NORTHERN_IRELAND",
-        0,
-        max_(0, exact_amount(person("carers_allowance_care_charges", period))),
+    care_charges = max_(
+        0, exact_amount(person("carers_allowance_care_charges", period))
     )
+    # SR 1996/520 was verified from 6 April 2015. Preserve earlier results.
+    if period.start.year < 2015:
+        country = person.household("country", period).decode_to_str()
+        care_charges = where(country == "NORTHERN_IRELAND", 0, care_charges)
     maximum_share = parameters(
         period
     ).gov.dwp.carers_allowance.care_charges_maximum_share

@@ -10,8 +10,8 @@ class carers_allowance_care_charges(Variable):
         "out charges by a close relative (a parent, child, brother, sister or "
         "partner) of the carer or of the disabled person. Carer's Allowance "
         "and Carer Support Payment take these charges off the carer's "
-        "earnings before testing them against the earnings limit, in Great "
-        "Britain."
+        "earnings before testing them against the earnings limit. The model "
+        "includes Northern Ireland from 2015-16."
     )
     entity = Person
     definition_period = YEAR
