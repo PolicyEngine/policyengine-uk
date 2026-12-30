@@ -73,3 +73,46 @@ def test_both_orders_and_working_age_neighbours(year, age, weekly, carer):
     assert [float(x) / 12 for x in amounts] == pytest.approx(
         [monthly, monthly, neighbour], abs=0.001
     )
+
+
+@pytest.mark.parametrize("benefit", ["afcs", "war_widows_pension"])
+def test_partner_war_pension_disregard(benefit):
+    # Schedule 9 paragraph 16 disregards £10 × 52 per adult.
+    people, families, homes = {}, {}, {}
+    for i, pension in enumerate([519.99, 520, 520.01, 1040]):
+        key = str(i)
+        names = [key + "a", key + "b"]
+        people[names[0]] = {"age": {2025: 60}}
+        people[names[1]] = {"age": {2025: 70}, benefit: {2025: pension}}
+        families[key] = {"members": names}
+        homes[key] = {"members": names}
+    simulation = Simulation(
+        situation={"people": people, "benunits": families, "households": homes}
+    )
+    income = simulation.calculate("income_support_applicable_income", 2025)
+    assert income.tolist() == pytest.approx(
+        [0.0000, 0.0000, 0.0100, 520.0000], abs=0.001
+    )
+
+
+def test_award_ends_at_couple_amount():
+    # (£144.65 + £201.95) × 52 = £18,023.20. Even a fraction of a penny
+    # left at equality would incorrectly passport the couple to other benefits.
+    people, families, homes = {}, {}, {}
+    for i, income in enumerate([18023.19, 18023.20, 18023.21]):
+        key = str(i)
+        names = [key + "a", key + "b"]
+        people[names[0]] = {"age": {2025: 60}}
+        people[names[1]] = {"age": {2025: 70}}
+        families[key] = {
+            "members": names,
+            "income_support_eligible": {2025: True},
+            "income_support_applicable_income": {2025: income},
+        }
+        homes[key] = {"members": names}
+    simulation = Simulation(
+        situation={"people": people, "benunits": families, "households": homes}
+    )
+    awards = simulation.calculate("income_support_entitlement", 2025)
+    assert awards.tolist() == pytest.approx([0.0100, 0.0000, 0.0000], abs=0.001)
+    assert awards[1] == 0

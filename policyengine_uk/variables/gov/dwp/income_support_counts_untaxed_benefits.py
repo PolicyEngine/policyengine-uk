@@ -7,15 +7,17 @@ class income_support_counts_untaxed_benefits(Variable):
     entity = BenUnit
     label = "Income Support applies the Great Britain working-age benefit rules"
     definition_period = YEAR
-    reference = "https://www.legislation.gov.uk/uksi/1987/1967/schedule/2"
+    reference = (
+        "https://www.legislation.gov.uk/uksi/1987/1967/regulation/40",
+        "https://www.legislation.gov.uk/uksi/1987/1967/schedule/9",
+    )
 
     def formula(benunit, period, parameters):
-        # Retain the previous means test for mixed-age couples until the
-        # Schedule 2 pensioner premiums are modelled alongside the income.
+        # The claimant must be under qualifying age. The partner need not be.
         person = benunit.members
-        pensioner = benunit.any(
+        has_claimant = benunit.any(
             person("is_claimant_or_partner", period)
-            & person("has_attained_state_pension_credit_qualifying_age", period)
+            & ~person("has_attained_state_pension_credit_qualifying_age", period)
         )
         country = benunit.household("country", period)
         has_payment = benunit.any(
@@ -37,7 +39,7 @@ class income_support_counts_untaxed_benefits(Variable):
         return (
             has_payment
             & (~unknown_term | benunit("income_support_qualifying_disability", period))
-            & ~pensioner
+            & has_claimant
             & (
                 (country == Country.ENGLAND)
                 | (country == Country.SCOTLAND)
