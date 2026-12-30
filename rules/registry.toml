@@ -565,7 +565,7 @@ invocation = 'pytest "$TESTS"'
 [[rule]]
 id = "uk.ci.aggregate-impact-workflow"
 category = "ci"
-statement = "The aggregate impact job compares a pull request's merge commit with that commit's first parent, and only totals leave the job, never household-level data."
+statement = "The aggregate impact jobs compare a pull request's merge commit with that commit's first parent, a pull request that changes only tests starts no run, and only totals leave any runner, never household-level data."
 rationale = "policyengine_uk/tests/code_health/test_aggregate_impact_workflow.py"
 scope = [".github/workflows/aggregate-impact.yaml"]
 tier = "mechanical"
@@ -889,6 +889,13 @@ path = "policyengine_uk/utils/statutory_parental_pay.py"
 function = "retain_leave_inputs"
 finding = "holder.variable"
 reason = "Shared helper. A person who isn't in a later year's data gets the input's default value."
+
+[[include.exception]]
+rule = "core.formulas.stored-values"
+path = "policyengine_uk/utils/statutory_parental_pay.py"
+function = "received"
+finding = "person.get_holder(payment).get_array(earlier, person.simulation.branch_name)"
+reason = "Only a parent with earlier reported cash needs both week counts to replace it. The stored entry identifies that person even when this year returns zero for everyone."
 
 [[include.exception]]
 rule = "core.formulas.stored-values"
