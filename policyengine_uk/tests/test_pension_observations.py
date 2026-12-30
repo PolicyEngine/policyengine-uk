@@ -3,6 +3,7 @@
 import pytest
 
 from policyengine_uk import Simulation
+from policyengine_uk.utils.state_pension import StatePensionSplitIgnoredWarning
 
 
 def pensions(people):
@@ -11,6 +12,38 @@ def pensions(people):
     return Simulation(
         situation={"people": people, "benunits": groups, "households": groups}
     )
+
+
+def test_a_component_of_the_report_year_replaces_its_split_later_too():
+    person = {
+        "age": {2024: 75},
+        "state_pension_type": {2024: "BASIC"},
+        "state_pension_reported": {2024: 8_320},
+        "state_pension_flat_share": {2024: 0.5},
+    }
+
+    def pension(**entries):
+        sim = Simulation(
+            situation={
+                "people": {"person": {**person, **entries}},
+                "benunits": {"family": {"members": ["person"]}},
+                "households": {"home": {"members": ["person"]}},
+            }
+        )
+        return [
+            float(sim.calculate("basic_state_pension", year)[0])
+            for year in (2024, 2025)
+        ]
+
+    # Half a split alone is refused. Beside a component it is ignored in the
+    # year of the report and in the next one.
+    with pytest.raises(ValueError, match="must be supplied for 2024"):
+        pension()
+    with pytest.warns(StatePensionSplitIgnoredWarning):
+        given = pension(additional_state_pension={2024: 0})
+    del person["state_pension_flat_share"]
+    assert given == pension(additional_state_pension={2024: 0})
+    assert given[1] > given[0]
 
 
 @pytest.mark.parametrize("reverse", [False, True])

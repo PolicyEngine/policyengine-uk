@@ -805,6 +805,14 @@ def _split_in_use(person, period, data_year, *, applies=None):
     if applies is not None:
         share, addon, fitted = only_for(applies)
     follow = components_follow_formulas(person, period)
+    entered_for = period
+    if period != data_period and state_pension_data_year(person) is None:
+        # A component entered for the year of the report takes the place of the
+        # split there, so later years don't go back to that split either.
+        then = components_follow_formulas(person, data_period)
+        if follow.all() and not then.all():
+            entered_for = data_period
+        follow = follow & then
     if not follow.all():
         # An empty NOT_SUPPLIED pair has no split to ignore. Incomplete
         # inputs still warn here, without validating an overridden split.
@@ -819,7 +827,7 @@ def _split_in_use(person, period, data_year, *, applies=None):
                 person,
                 data_year,
                 "component",
-                f"a component is stored for {period}, redefined or abolished",
+                f"a component is stored for {entered_for}, redefined or abolished",
             )
         if not follow.any():
             _record_split_decision(simulation, period, "component")
