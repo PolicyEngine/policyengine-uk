@@ -25,6 +25,7 @@ SEPTEMBER_STATUS = "is_before_first_september_following_16th_birthday"
 # education, which the household model otherwise infers from age.
 SEPTEMBER_INPUTS = (
     SEPTEMBER_STATUS,
+    "months_since_last_birthday",
     "current_education",
     "is_in_non_advanced_education",
 )
