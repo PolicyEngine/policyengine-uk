@@ -1,6 +1,6 @@
 description: >
-  Land and property sources that prevent a financial report alone from
-  replacing the ordinary Housing Benefit assessment. Use
+  Land and property are valued separately and shared across all families,
+  including those reporting their own savings and investments. Use
   `housing_benefit_reported_capital` for a complete assessment including
   countable property. UK capital falls under regulations 47 and 45
   (Northern Ireland 44 and 43), overseas capital under 48 and 46 (Northern
