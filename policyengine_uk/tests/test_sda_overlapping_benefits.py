@@ -500,3 +500,82 @@ def test_a_reform_to_the_list_or_the_rate():
         reform={path: {"2026": ["child_benefit"]}},
     )
     assert simulation.calculate("sda", 2026)[0] == pytest.approx(5_206.20, abs=0.01)
+
+
+def test_pensions_overlap_only_after_pension_age():
+    # The £1,000 war pension runs all year. Only 7/12 of the balance
+    # (£3,036.95) can be displaced from 6 September 2026.
+    people = [
+        {
+            "age": 66,
+            "date_of_birth": 19600606,
+            "state_pension_reported": pension,
+            "war_widows_pension": 1_000,
+        }
+        for pension in [3_036.94, 3_036.95, 3_036.96, 9_000]
+    ]
+    assert allowance(people, together=True) == pytest.approx(
+        [2_169.26, 2_169.25, 2_169.25, 2_169.25], abs=0.006
+    )
+
+
+def test_scottish_carer_loses_only_paid_sda():
+    # SSI 2023/302 reg 16(2): £86.45 less £10 ESA and £10 SDA each week.
+    rate = {"gov.dwp.sda.maximum": {"2026": 20}}
+    people = [{**CARER, "esa_contrib": 520}] * 4
+    assert carer_benefits(people, reform=rate) == pytest.approx(
+        [2_935.40, 2_935.40, 3_455.40, 2_935.40], abs=0.01
+    )
+
+
+def test_hospital_premium_for_the_other_partner():
+    # As in the £15,367.68 example above, with PIP stopped in hospital.
+    stopped = "would_receive_pip_adp_padp_or_scottish_adult_dla_but_for_hospital_stay"
+    people = {
+        "worker": {
+            "age": {2024: 40},
+            "hours_worked": {2024: 832},
+            "employment_income": {2024: 9_152},
+            "working_tax_credit_reported": {2024: 1},
+        },
+        "patient": {
+            "age": {2024: 45},
+            stopped: {2024: True},
+            "war_widows_pension": {2024: 9_266.40},
+        },
+        "older": {"age": {2024: 7}, "childcare_expenses": {2024: 7_800}},
+        "younger": {"age": {2024: 5}, "childcare_expenses": {2024: 7_800}},
+    }
+    members = list(people)
+    simulation = Simulation(
+        situation={
+            "people": people,
+            "benunits": {
+                "family": {
+                    "members": members,
+                    "would_claim_uc": {2024: False},
+                    "would_claim_housing_benefit": {2024: True},
+                    "in_specified_or_temporary_accommodation": {2024: True},
+                }
+            },
+            "households": {
+                "home": {
+                    "members": members,
+                    "region": {2024: "LONDON"},
+                    "tenure_type": {2024: "RENT_FROM_COUNCIL"},
+                    "rent": {2024: 18_000},
+                }
+            },
+        }
+    )
+    assert simulation.calculate("working_tax_credit", 2024)[0] == pytest.approx(
+        15_367.68, abs=0.01
+    )
+    assert list(
+        simulation.calculate("meets_wtc_childcare_partner_exception", 2024)
+    ) == [
+        False,
+        True,
+        False,
+        False,
+    ]
