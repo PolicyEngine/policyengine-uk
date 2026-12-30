@@ -1865,6 +1865,13 @@ workflow = ".github/workflows/pr_code_changes.yaml"
 job = "Lint"
 invocation = "policyengine-core check-usage"
 
+[[include.exception]]
+rule = "core.formulas.variable-definitions"
+path = "policyengine_uk/variables/gov/dwp/benefit_cap_child_benefit.py"
+function = "benefit_cap_child_benefit.formula"
+finding = "benunit.simulation.tax_benefit_system.get_variable('child_benefit')"
+reason = "A reform can switch Child Benefit off by neutralising its variable. Nothing counts towards the cap then."
+
 # Building the tax-benefit system, and its old and removed parameter paths.
 
 [[include.exception]]
