@@ -1,20 +1,42 @@
 description: Weekly working-age non-dependant deduction schedule under the Kingston upon Thames Council Tax Reduction scheme.
+# The years to 2024-25 still use the table of 2026-27. The entries for 2015
+# hold it, so the table of 2025-26 doesn't reach back.
+# Paragraph 30A of the scheme for 2025-26 still prints the table of 2024-25.
+# Its introduction, like that of every text from 2023-24 to 2026-27, sets the
+# deductions 8.5% above the prescribed amounts of the year. That rule gives the
+# printed tables of the other three years to the penny, so it is used here.
 brackets:
   - threshold:
+      2015-04-01: 0
+      2025-04-01: 0
       2026-04-01: 0
     amount:
+      2015-04-01: 5.64
+      2025-04-01: 5.43
       2026-04-01: 5.64
   - threshold:
+      2015-04-01: 279
+      2025-04-01: 266
       2026-04-01: 279
     amount:
+      2015-04-01: 11.50
+      2025-04-01: 11.07
       2026-04-01: 11.50
   - threshold:
+      2015-04-01: 485
+      2025-04-01: 463
       2026-04-01: 485
     amount:
+      2015-04-01: 14.43
+      2025-04-01: 13.89
       2026-04-01: 14.43
   - threshold:
+      2015-04-01: 605
+      2025-04-01: 577
       2026-04-01: 605
     amount:
+      2015-04-01: 17.31
+      2025-04-01: 16.65
       2026-04-01: 17.31
 metadata:
   amount_unit: currency-GBP
@@ -23,5 +45,9 @@ metadata:
   type: single_amount
   label: Kingston upon Thames Council Tax Reduction non-dependant deduction schedule
   reference:
+    - title: Kingston upon Thames Council Tax Reduction Scheme 2025-26, introduction (non-dependant deductions) and para. 30A
+      href: https://www.kingston.gov.uk/sites/default/files/2025-04/Council_Tax_Reduction_Scheme_2025_26.pdf
+    - title: The Council Tax Reduction Schemes (Prescribed Requirements) (England) Regulations 2012, Schedule 1 paragraph 8
+      href: https://www.legislation.gov.uk/uksi/2012/2885/schedule/1/paragraph/8
     - title: Council Tax Reduction Scheme 2026 - 2027
       href: https://www.kingston.gov.uk/sites/default/files/2026-03/Council%20Tax%20Reduction%20Scheme%202026%20-%202027.pdf

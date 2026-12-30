@@ -279,12 +279,12 @@ def test_uk_dividend_credit_only_affects_gift_aid_before_abolition():
         "NORTHERN_IRELAND",
     )
     assert values(sim, "gift_aid_charge", 2015) == pytest.approx(
-        [0, 0, 0, 100], abs=0.01
+        # £2,400 / 4 less £5,000 / 9. The first three gifts are covered.
+        [0, 0, 0, 44.44],
+        abs=0.01,
     )
-    # Keep main's 7.5% on dividends above £5,000 outside the Gift Aid calculation.
-    assert values(sim, "income_tax", 2015) == pytest.approx(
-        [0, 375, 1_875, 100], abs=0.01
-    )
+    # Gift Aid extends the basic band, so the credit covers all dividend tax.
+    assert values(sim, "income_tax", 2015) == pytest.approx([0, 0, 0, 44.44], abs=0.01)
     # The new £5,000 nil-rate band provides no tax credit.
     sim = simulate(
         2016,

@@ -199,14 +199,32 @@ def test_a_native_partner_esa_award_keeps_the_working_age_route():
             atol=0.01,
         )
 
-    # HB alone now receives the one-rate hospital component (86.05 * 52) and the
+    # The premiums gain the one-rate hospital component (86.05 * 52) and the
     # couple's disability premium (64.00 * 52). Sch 3 para 12(b)(ii) gives the
-    # latter for the partner aged 50, whose benefit stopped in hospital. Para
-    # 13(9) looks at the claimant, aged 70, who has no ESA award.
-    for variable in ("benefits_premiums", "housing_benefit_applicable_amount"):
+    # latter for the partner aged 50, whose benefit stopped in hospital.
+    # Nobody is named as the claimant, so the better choice counts. If the partner
+    # with ESA claims, the couple has the support component and the enhanced
+    # premium (50.35 + 31.40) with or without the stay, and no disability
+    # premium (para 13(9)). That is more than £64.00.
+    for variable, gain in (
+        ("benefits_premiums", 4_474.60 + 3_328),
+        ("housing_benefit_applicable_amount", 4_474.60),
+    ):
         assert (
             _values(simulations[1], variable)[0] - _values(simulations[0], variable)[0]
-        ) == pytest.approx(4_474.60 + 3_328, abs=0.01), variable
+        ) == pytest.approx(gain, abs=0.01), variable
+
+    # The partner aged 70 claims and has no ESA award. The stay brings the
+    # disability premium, and with it the support component ends (para 22(1)).
+    for situation in (ordinary, hospital):
+        situation["people"]["person1"]["is_housing_benefit_claimant"] = {YEAR: True}
+    named = [
+        _values(Simulation(situation=s), "housing_benefit_applicable_amount")[0]
+        for s in (ordinary, hospital)
+    ]
+    assert named[1] - named[0] == pytest.approx(
+        4_474.60 + (64.00 - 50.35) * 52, abs=0.01
+    )
 
 
 def test_deemed_carer_changes_hb_and_pensioner_ctr_but_not_the_shared_premium_or_pc():
@@ -1245,9 +1263,12 @@ def test_a_first_award_in_hospital_leaves_the_housing_benefit_award_alone(
 
 @pytest.mark.parametrize("year", [2004, 2007, 2014])
 @pytest.mark.parametrize("premium", [0, 100])
+@pytest.mark.parametrize("limited_capability", [False, True])
 def test_years_before_the_premium_rates_still_answer_from_supplied_premiums(
-    year, premium
+    year, premium, limited_capability
 ):
+    """A claimant with limited capability for work has no disability premium
+    (Sch 3 para 13(9)), so one that is entered brings no disregard."""
     situation = _working_age_situation(year=year)
     situation["people"]["person1"].pop("pip_dl_category")
     for person in situation["people"].values():
@@ -1268,6 +1289,9 @@ def test_years_before_the_premium_rates_still_answer_from_supplied_premiums(
     situation["benunits"]["benunit"].update(
         {
             "housing_benefit_pension_age_regulations_apply": {year: False},
+            "housing_benefit_claimant_has_limited_capability_for_work": {
+                year: limited_capability
+            },
             "disability_premium": {year: premium},
             "severe_disability_premium": {year: 0},
             "carer_premium": {year: 0},
@@ -1279,7 +1303,7 @@ def test_years_before_the_premium_rates_still_answer_from_supplied_premiums(
     eligible = Simulation(situation=situation).calculate(
         "housing_benefit_special_earnings_disregard_eligible", year
     )
-    assert bool(np.asarray(eligible)[0]) == (premium > 0)
+    assert bool(np.asarray(eligible)[0]) == (premium > 0 and not limited_capability)
 
 
 @pytest.mark.parametrize(
