@@ -23,9 +23,22 @@ identified spending directly. This modelling convention avoids scaling a
 known liability. The historical fit to receipts remains unverified.
 
 For each tax year containing temporary relief, enter annual amounts
-**excluding VAT**. Keep them in the parent categories too. Each counts up
-to its parent, and together up to total consumption. The model removes
-that fraction from estimated VAT before grossing. Other years are unchanged.
+**excluding VAT** in both the qualifying and parent categories. Each counts
+up to its parent, and together up to total consumption. Hospitality entries
+have no effect in years without temporary relief.
+
+With the default standard-rate share, the model removes the fraction of
+consumption identified as qualifying spending or confirmed heating bills in
+housing before scaling estimated VAT. An explicit 0.5 also uses this method
+because the model cannot distinguish it from an omitted share in a batch.
+
+For any other share, include qualifying purchases on standard-rate days
+in the share and exclude reduced and intermediate purchases and confirmed
+heating bills. When spending is identified, the model subtracts its
+standard-rated portion from the standard-rated total and caps the balance
+at unnamed consumption. It taxes that balance directly without scaling.
+For example, £960 of zoo admissions at 5% and £240 of other recreation
+at 20% with a 20% share give £48 + £48 = £96.
 
 * `qualifying_hospitality_spending` falls within
   `restaurants_and_hotels_consumption`. For 2020–21 and 2021–22 include
@@ -49,7 +62,8 @@ known period. Use `reduced_hospitality_spending` for 15 July 2020 through
 30 September 2021 or 25 June through 1 September 2026, and
 `intermediate_hospitality_spending` for 1 October 2021 through 31 March
 2022. Zero rules a period out. Each portion is capped at the annual total.
-Overlapping totals are rejected. The remainder is spread across unreported
+Overlapping totals are rejected beyond 1.5p for three rounded amounts plus
+an allowance for storage precision. The remainder is spread across unreported
 periods and standard days. For example, of £1,200 in 2021–22, £800 at 5%
 and £300 at 12.5% leave £100 at 20%, giving £97.50 VAT.
 
@@ -60,8 +74,8 @@ use. A positive housing total caps the combined bills. Zero or missing
 housing spending permits a standalone bill. The model divides bills by
 the input price factor (normally 1.05) and applies the reduced rate under
 [Schedule 7A](https://www.legislation.gov.uk/ukpga/1994/23/schedule/7A).
-This adds direct VAT without changing consumption or the general estimate
-on housing. Electricity and gas retain their own rates. Confirmation and
+Only bills included in housing reduce the spending left in the estimate.
+Electricity and gas retain their own rates. Confirmation and
 all hospitality entries apply only to the year supplied.
 
 ## Why firm-level VAT?
