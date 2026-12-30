@@ -1,0 +1,125 @@
+- name: Scotland 2015, pay 42385, interest 600, dividends 900, gift 0
+  period: 2015
+  absolute_error_margin: 0.02
+  input:
+    people:
+      person:
+        age: 40
+        employment_income: 42385
+        savings_interest_income: 600
+        dividend_income: 900
+        gift_aid: 0
+    benunits:
+      benunit:
+        members: [person]
+    households:
+      household:
+        members: [person]
+        region: SCOTLAND
+  output:
+    income_tax: 6822
+
+- name: Scotland 2016, pay 43000, interest 600, dividends 900, gift 0
+  period: 2016
+  absolute_error_margin: 0.02
+  input:
+    people:
+      person:
+        age: 40
+        employment_income: 43000
+        savings_interest_income: 600
+        dividend_income: 900
+        gift_aid: 0
+    benunits:
+      benunit:
+        members: [person]
+    households:
+      household:
+        members: [person]
+        region: SCOTLAND
+  output:
+    income_tax: 6440
+
+- name: Scotland 2016, pay 42500, interest 600, dividends 900, gift 0
+  period: 2016
+  absolute_error_margin: 0.02
+  input:
+    people:
+      person:
+        age: 40
+        employment_income: 42500
+        savings_interest_income: 600
+        dividend_income: 900
+        gift_aid: 0
+    benunits:
+      benunit:
+        members: [person]
+    households:
+      household:
+        members: [person]
+        region: SCOTLAND
+  output:
+    income_tax: 6320
+
+- name: Scotland 2016, pay 42700, interest 300, dividends 0, gift 0
+  period: 2016
+  absolute_error_margin: 0.02
+  input:
+    people:
+      person:
+        age: 40
+        employment_income: 42700
+        savings_interest_income: 300
+        dividend_income: 0
+        gift_aid: 0
+    benunits:
+      benunit:
+        members: [person]
+    households:
+      household:
+        members: [person]
+        region: SCOTLAND
+  output:
+    income_tax: 6340
+
+- name: Scotland 2015, pay 43385, interest 0, dividends 0, gift 800
+  period: 2015
+  absolute_error_margin: 0.02
+  input:
+    people:
+      person:
+        age: 40
+        employment_income: 43385
+        savings_interest_income: 0
+        dividend_income: 0
+        gift_aid: 800
+    benunits:
+      benunit:
+        members: [person]
+    households:
+      household:
+        members: [person]
+        region: SCOTLAND
+  output:
+    income_tax: 6557
+
+- name: Scotland 2016, pay 44000, interest 0, dividends 0, gift 800
+  period: 2016
+  absolute_error_margin: 0.02
+  input:
+    people:
+      person:
+        age: 40
+        employment_income: 44000
+        savings_interest_income: 0
+        dividend_income: 0
+        gift_aid: 800
+    benunits:
+      benunit:
+        members: [person]
+    households:
+      household:
+        members: [person]
+        region: SCOTLAND
+  output:
+    income_tax: 6600
