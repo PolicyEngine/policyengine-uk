@@ -1788,6 +1788,24 @@ workflow = ".github/workflows/pr_code_changes.yaml"
 job = "Lint"
 invocation = "policyengine-core check-usage"
 
+# Trying both choices of a couple's carer.
+
+[[include.exception]]
+rule = "core.usage.private-names"
+path = "policyengine_uk/utils/couple_carer_award.py"
+function = "_pay_before_response"
+finding = "simulation._get_visible_branch_names"
+reason = "It looks for pay entered in the simulation itself, which is the last branch that this one was made from."
+until = "Core has a public way to list the branches that a branch was made from."
+
+[[include.exception]]
+rule = "core.usage.private-names"
+path = "policyengine_uk/utils/couple_carer_award.py"
+function = "_uc_under_election"
+finding = "simulation._get_visible_branch_names"
+reason = "The name of a trial branch must differ from the branches that this one was made from."
+until = "Core has a public way to list the branches that a branch was made from."
+
 # Building the tax-benefit system, and its old and removed parameter paths.
 
 [[include.exception]]
