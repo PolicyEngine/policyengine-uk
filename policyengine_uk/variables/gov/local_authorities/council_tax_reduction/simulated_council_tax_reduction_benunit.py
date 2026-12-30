@@ -157,28 +157,19 @@ def _scottish_student_conditions(benunit, period, parameters, working_age_scotla
     return otherwise_excluded & ~wtc_disability, otherwise_excluded & wtc_disability
 
 
-# Schedule 2, weekly gross income limits at April of each model year.
-# https://www.legislation.gov.uk/ssi/2012/303/schedule/2 (2015-21)
-# https://www.legislation.gov.uk/ssi/2021/249/schedule/2 (2022 onwards)
-_SECOND_ADULT_LIMITS = {
-    2015: (186, 242),
-    2016: (191, 249),
-    2017: (196, 255),
-    2018: (200, 261),
-    2019: (205, 268),
-    2020: (209, 273),
-    2021: (209, 273),
-    2022: (224, 292),
-    2023: (237, 308),
-    2024: (256, 333),
-    2025: (269, 365),
-    2026: (282, 383),
-}
-
-
 def _student_second_adult_rate(benunit, period, parameters, excluded):
     """Reg 20(1) preserves the alternative maximum under reg 13 (formerly 14)."""
     person = benunit.members
+
+    def total(values):
+        return benunit.max(person.household.sum(values))
+
+    # Reg 13(7)-(8): a rent payer bars the whole claim unless disregarded.
+    disregarded = person("is_disregarded_for_council_tax_discount", period)
+    rent = person("pays_rent_to_householder", period)
+    no_lodger = total(rent & ~disregarded) == 0
+
+    # Identify second adults separately from their partners.
     claimant = benunit.project(excluded) & person(
         "is_council_tax_reduction_applicant_or_partner", period
     )
@@ -195,19 +186,16 @@ def _student_second_adult_rate(benunit, period, parameters, excluded):
         adult
         & ~claimant
         & ~person("council_tax_reduction_liable_person", period)
-        & ~person("pays_rent_to_householder", period)
-        & ~person("is_disregarded_for_council_tax_discount", period)
+        & ~disregarded
     )
 
-    def total(values):
-        return benunit.max(person.household.sum(values))
-
-    present = total(other) > 0
+    present = no_lodger & (total(other) > 0)
     if not present.any():
         return benunit.empty_array()
 
-    # Count family awards once, even where both partners are second adults.
-    family = other & person("is_claimant_or_partner", period)
+    # Schedule 2 paras 1 and 3: ignore supported people's income. Include
+    # a counted adult's partner even if disregarded, and family awards once.
+    family = person("is_claimant_or_partner", period)
     uc = universal_credit_award(benunit, period)
     legacy = benunit("council_tax_reduction_relevant_income_based_benefit", period) | (
         benunit("pension_credit", period) > 0
@@ -217,26 +205,43 @@ def _student_second_adult_rate(benunit, period, parameters, excluded):
         & (uc > 0)
         & ~benunit.any(family & has_earned_income(person, period))
     )
-    supported = other & (
+    supported = (
         (family & benunit.project(legacy | qualifying_uc))
         | is_on_legacy_income_related_benefit(person, period)
         | person("is_on_pension_credit", period)
     )
-    all_supported = total(adult & ~supported) == 0
+    counted = other & ~supported
+    families = benunit.any(family & counted)
+    include = counted | (family & benunit.project(families) & ~supported)
     gross = total(
-        other
+        include
         * exact_amount(person("council_tax_reduction_non_dep_gross_income", period))
     )
     gross += household_total_over_families(
         benunit,
         exact_amount(add(benunit, period, FAMILY_GROSS_INCOME_BENEFITS))
         + exact_amount(uc),
-        benunit.any(family),
+        families,
     )
-    lower, upper = _SECOND_ADULT_LIMITS[min(max(period.start.year, 2015), 2026)]
+
+    # Only students may remain after removing the supported second adults
+    # for the full rebate. A disregarded non-student prevents that rate.
+    ctr = parameters(period).gov.local_authorities.scotland.council_tax_reduction
+    limits = ctr.second_adult_rebate.income_limit
+    rate = ctr.second_adult_rebate.rate
     return present * select(
-        [all_supported, gross < lower * WEEKS_IN_YEAR, gross < upper * WEEKS_IN_YEAR],
-        [1, 0.15, 0.075],
+        [
+            total(adult & ~(other & supported)) == 0,
+            total(counted) == 0,
+            gross < limits.lower * WEEKS_IN_YEAR,
+            gross < limits.upper * WEEKS_IN_YEAR,
+        ],
+        [
+            rate.otherwise_only_students,
+            rate.all_on_benefit,
+            rate.below_lower,
+            rate.below_upper,
+        ],
         default=0,
     )
 
