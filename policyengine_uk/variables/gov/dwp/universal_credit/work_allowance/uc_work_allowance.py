@@ -38,8 +38,10 @@ class uc_work_allowance(Variable):
         "April 2016 (model year 2015) the amount depended on whether the "
         "claim was single or joint, and people with neither a child nor "
         "limited capability for work had one too. Universal Credit reached "
-        "Northern Ireland only on 27 September 2017, but the model pays it "
-        "there earlier too, with the amounts from April 2016."
+        "Northern Ireland on 27 September 2017. The annual model pays it "
+        "there from 2018-19. For an earlier hypothetical claim, the "
+        "allowance uses the April 2016 amounts, excluding the earlier "
+        "Great Britain table."
     )
     definition_period = YEAR
     unit = GBP

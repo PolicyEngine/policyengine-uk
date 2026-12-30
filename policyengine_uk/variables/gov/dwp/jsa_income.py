@@ -1,4 +1,5 @@
 from policyengine_uk.model_api import *
+from policyengine_uk.utils.ni_awards import new_ni_award
 
 
 def income_related_jsa_award(benunit, period, reported_award):
@@ -51,7 +52,10 @@ class jsa_income(Variable):
     documentation = (
         "Reported income-based JSA screened through bounded capital and "
         "remunerative work tests (jsa_income_eligible). "
-        "This is not a full entitlement model."
+        "In Northern Ireland in 2015-16 to 2017-18 a working-age family "
+        "claiming all benefits without reports can instead qualify after "
+        "Income Support and income-related ESA, using the IS means test "
+        "with JSA earnings disregards and capital rules."
     )
     definition_period = YEAR
     unit = GBP
@@ -63,4 +67,5 @@ class jsa_income(Variable):
         reported_award = person("jsa_income_reported", period) * ~person(
             "person_legacy_benefits_closed", period
         )
-        return income_related_jsa_award_on_reports(benunit, period, reported_award)
+        paid = income_related_jsa_award_on_reports(benunit, period, reported_award)
+        return new_ni_award(benunit, period, parameters, "jsa_income", paid)
