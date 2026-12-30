@@ -119,3 +119,44 @@ def test_a_reformed_wage_moves_the_exact_limit():
     simulation = simulate(2026, families, reform)
     result = of_first_members(simulation, WORKING, 2026, families)
     np.testing.assert_array_equal(result, expected)
+
+
+@pytest.mark.parametrize(
+    "year,director,pay,pension,limit",
+    [
+        # Directors: £49.956 -> £49.96 and £139.2662 -> £139.27.
+        (2023, True, 13_004.40, 8_540.88, 167),
+        (2022, True, 13_002, 9_744.66, 152),
+        # Ordinary model main band: (13,002 - 9,880) x 13.25% / 12
+        # gives £34.47 per payday. Both 2022 cases also pay £86.40 tax.
+        (2022, False, 13_002, 9_195.92, 152),
+        # Halfpennies round down: £3 x 11.5% = £0.345 annually,
+        # £72 x 13.25% / 12 = £0.795 monthly.
+        (2023, True, 12_573, 7_777.32, 167),
+        (2022, False, 9_952, 4_077.04, 152),
+    ],
+)
+def test_class_1_at_permitted_work_limit(year, director, pay, pension, limit):
+    families = []
+    for difference, hours in [(-1, 15), (0, 15), (1, 15), (0, 16)]:
+        name = (
+            "personal_pension_contributions"
+            if year == 2022
+            else "employee_pension_contributions"
+        )
+        member = {
+            "employment_income": pay,
+            "is_full_year_category_a_director": director,
+            "hours_worked": hours * 52,
+            "esa_income_reported": 5_000,
+            name: pension - difference * 1.04,
+        }
+        families.append(([member], {"would_claim_uc": False}, {}))
+    sim = simulate(year, families)
+    np.testing.assert_array_equal(sim.calculate("esa_income", year), [5000, 5000, 0, 0])
+    np.testing.assert_allclose(
+        sim.calculate("esa_exempt_work_earnings", year),
+        [limit - 0.01, limit, limit + 0.01, limit],
+        rtol=0,
+        atol=0.00001,
+    )
