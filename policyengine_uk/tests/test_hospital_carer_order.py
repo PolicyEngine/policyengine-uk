@@ -130,9 +130,11 @@ def test_housing_benefit_counts_the_carer_element_after_april_2015(
     rate = simulation.calculate("housing_benefit_severe_disability_premium", year)
     assert rate[0] == pytest.approx(premium * 52, abs=0.01)
     if year == 2015:
-        # 65% of 26,960 - (248.30 + 61.85) x 52 comes off the rent (reg 51).
+        # Both were born before 6 April 1938, so each pays 20% of
+        # 14,200 - 10,660 (ITA 2007 s. 37), which leaves 26,984. 65% of
+        # 26,984 - (248.30 + 61.85) x 52 comes off the rent (reg 51).
         award = simulation.calculate("housing_benefit", year)[0]
-        assert award == pytest.approx(3359.07, abs=0.01)
+        assert award == pytest.approx(3343.47, abs=0.01)
 
 
 @pytest.mark.parametrize("reverse", [False, True])
