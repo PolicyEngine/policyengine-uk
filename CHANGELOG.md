@@ -1,3 +1,12 @@
+## [3.35.3] - 2026-12-30
+
+### Fixed
+
+- Council Tax Reduction for 2025-26 in Merton and Kingston upon Thames now takes that year's deductions and income bands for another adult in the home, no longer those of 2026-27.
+- The documentation now says how Pension Credit treats another adult in the home where the Housing Benefit deductions leave no Housing Benefit.
+- The employer's National Insurance for a company director who turns 21, or an apprentice director who turns 25, during 2022-23 now adds up the pay before and after the birthday, as HMRC's booklet does.
+
+
 ## [3.35.2] - 2026-12-30
 
 ### Fixed
