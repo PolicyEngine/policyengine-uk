@@ -19,7 +19,8 @@ class personal_pension_relief_shortfall(Variable):
     documentation = (
         "The part of relief at source not already represented by the model's "
         "deduction from taxable income. Excludes separate tax charges and "
-        "additional higher-rate relief. Reported separately from household income."
+        "additional higher-rate relief. Included in household benefits and "
+        "government spending."
     )
     definition_period = YEAR
     unit = GBP

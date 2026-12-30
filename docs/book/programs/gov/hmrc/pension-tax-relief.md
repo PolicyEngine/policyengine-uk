@@ -43,8 +43,10 @@ pension provider claims from HMRC and adds to the pension
 ([Finance Act 2004 s. 192](https://www.legislation.gov.uk/ukpga/2004/12/section/192)).
 With no taxable income the deduction saves no income tax.
 `personal_pension_relief_shortfall` reports the missing £720 separately.
-`household_net_income` still subtracts the gross contribution and does
-not include this correction.
+HMRC pays the scheme, so the contributor pays £2,880. The model subtracts
+the gross contribution from household income and includes the missing relief
+once through `household_benefits`. The same amount increases government
+spending. It does not enter means tests or benefit uprating.
 
 From 2015-16 the shortfall compares basic-rate relief on the eligible
 personal contribution with the income tax saved by the deduction. The

@@ -140,3 +140,66 @@ def test_annual_allowance_charge_is_separate(template):
     np.testing.assert_allclose(
         sim.calculate(SHORTFALL, 2025), [434, 434], atol=0.01, rtol=0
     )
+
+
+def test_household_relief_and_government_balance(template):
+    homes = []
+    for wages, dividends, age in [
+        (0, 0, 40),
+        (8000, 0, 40),
+        (14000, 0, 40),
+        (12570, 20000, 40),
+        (30000, 0, 40),
+        (16170, 0, 40),
+        (0, 0, 70),
+    ]:
+        region = "SCOTLAND" if wages == 16170 else "LONDON"
+        facts = dict(
+            age=age,
+            employment_income=wages,
+            dividend_income=dividends,
+            personal_pension_contributions=3600,
+        )
+        homes.append((region, [facts]))
+    homes.extend(
+        [
+            (
+                "LONDON",
+                [dict(employment_income=8000, employee_pension_contributions=3600)],
+            ),
+            (
+                "WALES",
+                [
+                    dict(
+                        employment_income=8000,
+                        pension_contributions_via_salary_sacrifice=3600,
+                    )
+                ],
+            ),
+            ("LONDON", [dict(personal_pension_contributions=0)]),
+        ]
+    )
+    sim = simulate(template, homes)
+    # Hold contributions and tax deductions fixed while isolating the top-up.
+    without = simulate(
+        template, [(region, [{**adult, SHORTFALL: 0}]) for region, (adult,) in homes]
+    )
+
+    def change(name):
+        return sim.calculate(name, 2025).astype(float) - without.calculate(name, 2025)
+
+    # £720 less ordinary tax saved, including £315 on dividends and
+    # £2,827 × 19% + £773 × 20% in Scotland.
+    expected = np.array([720, 720, 434, 405, 0, 28.27, 720, 0, 0, 0])
+    np.testing.assert_allclose(
+        change("household_net_income"), expected, atol=0.01, rtol=0
+    )
+    np.testing.assert_allclose(change("gov_balance"), -expected, atol=0.01, rtol=0)
+    for name in (
+        "universal_credit",
+        "housing_benefit",
+        "pension_credit",
+        "council_tax_reduction",
+        "income_tax",
+    ):
+        np.testing.assert_array_equal(change(name), 0)
