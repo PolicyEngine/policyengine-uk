@@ -11,10 +11,6 @@ import numpy as np
 import pandas as pd
 from policyengine_uk import Simulation
 from policyengine_uk.dynamics.demographics import benunit_age_18_composition
-from policyengine_uk.utils.employee_ni import (
-    hold_primary_in_pay_step,
-    primary_before_pay_step,
-)
 from policyengine_uk.utils.marginal_rates import marginal_rate_step
 
 
@@ -62,11 +58,6 @@ def calculate_derivative(
         sim.calculate(target_variable, year, map_to=entity_key)
     )
     new_target_values = original_target_values.copy()
-    primary = (
-        primary_before_pay_step(sim, year)
-        if input_variable == "employment_income"
-        else None
-    )
 
     # Apply the step to each adult sequentially to calculate marginal effects
     for i in range(count_adults):
@@ -79,10 +70,9 @@ def calculate_derivative(
             np.asarray(sim.calculate(input_variable, year)) - input_variable_values
         )
         stored_step[gets_pay_rise] = stored_input_rise[gets_pay_rise]
-        with hold_primary_in_pay_step(sim, primary):
-            new_target_values[gets_pay_rise] = np.asarray(
-                sim.calculate(target_variable, year, map_to=entity_key)
-            )[gets_pay_rise]
+        new_target_values[gets_pay_rise] = np.asarray(
+            sim.calculate(target_variable, year, map_to=entity_key)
+        )[gets_pay_rise]
 
     # Calculate marginal rate as change in target per unit change in input
     rel_marginal_wages = pd.Series(

@@ -10,7 +10,9 @@ class ni_class_1_employee_primary(Variable):
     documentation = (
         "Enter the main contribution paid after any contracted-out rebate, "
         "excluding additional NI. The calculated amount is before the rebate. "
-        "For two jobs in 2015–16, also enter the combined qualifying earnings "
+        "An entry for any month leaves the Class 4 calculation based on "
+        "the supplied payment for that month. For two jobs in 2015–16, "
+        "also enter the combined qualifying earnings "
         "in ni_class_1_contracted_out_earnings, even if no contribution was paid."
     )
     entity = Person

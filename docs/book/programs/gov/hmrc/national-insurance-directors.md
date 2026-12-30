@@ -18,8 +18,10 @@ employment and was in category A until State Pension age. The input defaults
 to `False` and
 the model does not infer it from salary, dividends or company ownership.
 In 2015–16, `True` selects the annual rebate limits for a contracted-out
-director and the £8,060 annual primary threshold when reconstructing the
-contribution for the Class 4 maximum and the employer's credit.
+director. When the rebate absorbs the calculated contribution, the Class 4
+maximum uses the £8,060 annual primary threshold on pay from liable paydays.
+This calculation assumes one job. It does not apply if you enter primary
+NI for any month or supply qualifying earnings separately.
 A value entered for one year carries forward to later years, like
 other inputs, so enter `False` for a later year in which it is not so.
 

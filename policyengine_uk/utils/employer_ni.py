@@ -10,7 +10,6 @@ from policyengine_core.model_api import (
 )
 
 from policyengine_uk.utils.dates import add_months_to_yyyymmdd, birth_day
-from policyengine_uk.utils.employee_ni import matches_entries, unreduced_primary
 from policyengine_uk.utils.supplied_inputs import _supplied_value
 from policyengine_uk.variables.gov.hmrc.national_insurance.class_1.ni_class_1_contracted_out_earnings import (
     monthly_rebate_band,
@@ -217,8 +216,7 @@ class _ContractedOutBands(list):
             if policy.exempt_employer_pension_contributions
             else person("employer_pension_contributions", period)
         )
-        # Only read stored entries for this year. Calculated NI depends
-        # on the pay we are solving for.
+        # Reading calculated primary NI here would depend on the pay being solved.
         self.paydays = [
             (
                 person("ni_class_1_primary_liable", month),
@@ -226,59 +224,34 @@ class _ContractedOutBands(list):
             )
             for month in period.get_subperiods(MONTH)
         ]
-        self.matches = None
-        if any(paid is not None for _, paid in self.paydays):
-            self.matches = matches_entries(person, period, self.paydays)
 
     def credit(self, earnings):
         pay = earnings - self.pension
-        band = monthly_rebate_band(self.person, self.period, self.class_1, pay)
-        primary = max_(monthly_main_contribution(pay, self.class_1), 0)
         rebate = self.class_1.contracted_out
-        if self.matches is None:
-            credit = monthly_contracted_out_credit(primary, band, rebate)
-            return sum(liable * credit for liable, _ in self.paydays)
-        count = sum(liable for liable, _ in self.paydays)
-        charge = unreduced_primary(self.person, self.period, self.class_1, count, pay)
-        own = where(self.matches, charge / max_(count, 1), 0)
-        member = self.person("is_in_contracted_out_pension_scheme", self.period)
+        band = monthly_rebate_band(self.person, self.period, self.class_1, pay)
+        scale = self.class_1.employee_scale.components
+        main, upper = scale[1], scale[2]
+        primary = (
+            main.rate
+            * max_(
+                0,
+                np.minimum(pay, upper.threshold * WEEKS_IN_YEAR)
+                - main.threshold * WEEKS_IN_YEAR,
+            )
+            / MONTHS_IN_YEAR
+        )
+        if main.rate < 0 and all(paid is None for _, paid in self.paydays):
+            primary = max_(primary, 0)
         return sum(
             liable
-            * monthly_contracted_out_credit(
-                primary if paid is None else primary_for_credit(own, paid, member),
-                band,
-                rebate,
+            * (
+                band * rebate.employer_rate
+                + max_(
+                    band * rebate.employee_rate - (primary if paid is None else paid), 0
+                )
             )
             for liable, paid in self.paydays
         )
-
-
-def primary_for_credit(own, paid, member):
-    """Keep a member's unmatched entry. Non-members cannot create credit
-    by entering negative NI. Keep the payment's precision on fallback.
-    """
-    return where(own > 0, own, where(member, paid, max_(paid, 0))).astype(paid.dtype)
-
-
-def monthly_main_contribution(pay, class_1):
-    """Main NI before any rebate on evenly spread annual pay."""
-    scale = class_1.employee_scale.components
-    main, upper = scale[1], scale[2]
-    return (
-        main.rate
-        * max_(
-            0,
-            np.minimum(pay, upper.threshold * WEEKS_IN_YEAR)
-            - main.threshold * WEEKS_IN_YEAR,
-        )
-        / MONTHS_IN_YEAR
-    )
-
-
-def monthly_contracted_out_credit(primary, band, rebate):
-    """Section 41(1C): only unused employee rebate augments the employer rebate."""
-    unused = max_(band * rebate.employee_rate - primary, 0)
-    return band * rebate.employer_rate + unused
 
 
 def elected_limits(person, period, thresholds):
@@ -321,7 +294,7 @@ def cost_before_employer_ni(cost, bands, rate, offset):
     """
     if isinstance(bands, _ContractedOutBands):
         # Solve x + ordinary(x - offset) = cost + credit(x - offset).
-        # Only the charge changes with candidate pay.
+        # The credit changes by at most 7.2p per pound in 2015-16.
         ordinary = list(bands)
         pay = cost_before_employer_ni(cost, ordinary, rate, offset)
         for _ in range(8):

@@ -1,9 +1,5 @@
 from policyengine_uk.model_api import *
 from policyengine_core.variables import Variable
-from policyengine_uk.utils.employee_ni import (
-    hold_primary_in_pay_step,
-    primary_before_pay_step,
-)
 from policyengine_uk.utils.marginal_rates import marginal_rate_step
 from policyengine_uk.utils.measurement_branches import (
     held_behavioural_responses,
@@ -38,7 +34,6 @@ class marginal_tax_rate(Variable):
         # responses (labour supply and realised gains) at this simulation's
         # values.
         held_responses = held_behavioural_responses(person, period)
-        primary = primary_before_pay_step(simulation, period.start.year)
         for adult_index in range(1, 1 + adult_count):
             name = f"adult_{adult_index}_pay_rise"
             while name in simulation.branches or name == simulation.branch_name:
@@ -64,10 +59,9 @@ class marginal_tax_rate(Variable):
                 # Float32 rounds the higher earnings, so divide by the rise stored.
                 pay_rise = alt_person("employment_income", period) - employment_income
                 household_net_income = person.household("household_net_income", period)
-                with hold_primary_in_pay_step(alt_simulation, primary):
-                    household_net_income_higher_earnings = alt_person.household(
-                        "household_net_income", period
-                    )
+                household_net_income_higher_earnings = alt_person.household(
+                    "household_net_income", period
+                )
                 increase = household_net_income_higher_earnings - household_net_income
                 mtr_values += where(mask, 1 - increase / where(mask, pay_rise, 1), 0)
             finally:

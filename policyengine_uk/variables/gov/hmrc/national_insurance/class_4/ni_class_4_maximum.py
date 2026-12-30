@@ -1,6 +1,5 @@
 from policyengine_uk.model_api import *
 from policyengine_uk.utils.employee_ni import contracted_out_primary
-from policyengine_uk.utils.supplied_inputs import is_supplied_input
 
 
 class ni_class_4_maximum(Variable):
@@ -53,17 +52,8 @@ class ni_class_4_maximum(Variable):
             for payable, month in zip(liable, months)
         ).astype(np.float32)
         if period.start.year == 2015:
-            # Reconstruct the unreduced main charge when the rebate hid
-            # liability or the entered payment may already include the rebate.
-            entered = any(
-                is_supplied_input(
-                    person,
-                    "ni_class_1_employee_primary",
-                    month,
-                    person("ni_class_1_employee_primary", month),
-                )
-                for month in months
-            )
+            # Regulation 100(4) counts the charge before the rebate even
+            # when neither Class 1 nor Class 2 leaves a payment.
             hidden = (person("ni_class_1_employee", period) == 0) & (
                 class_2_contributions == 0
             )
@@ -71,7 +61,7 @@ class ni_class_4_maximum(Variable):
                 person, period, ni.class_1, np.sum(liable, axis=0)
             )
             primary_class_1_contributions = where(
-                (unreduced > 0) & (hidden | entered),
+                (unreduced > 0) & hidden,
                 unreduced,
                 primary_class_1_contributions,
             ).astype(np.float32)

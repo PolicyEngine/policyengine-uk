@@ -1,4 +1,5 @@
 from policyengine_uk.model_api import *
+from policyengine_uk.utils.employee_ni import has_primary_payment
 from policyengine_uk.utils.supplied_inputs import is_supplied_input
 
 
@@ -7,10 +8,8 @@ class ni_class_1_employee(Variable):
     documentation = (
         "Enter ni_class_1_employee_primary as the main contribution actually "
         "paid after any contracted-out rebate, excluding additional NI. "
-        "The calculated primary component is before the rebate. In 2015–16 "
-        "the model reconstructs unreduced liability from one job paid evenly "
-        "all year when the net payment and any qualifying earnings agree "
-        "with the original pay. For two jobs, also enter the combined "
+        "The calculated primary component is before the rebate. An entered "
+        "payment is used as supplied for Class 4. For two jobs, enter combined "
         "qualifying earnings in ni_class_1_contracted_out_earnings."
     )
     entity = Person
@@ -35,6 +34,9 @@ class ni_class_1_employee(Variable):
         ):
             return primary + additional
         band = person("ni_class_1_contracted_out_earnings", period)
-        return (
-            primary - min_(max_(primary, 0), band * rebate.employee_rate) + additional
+        base = (
+            primary
+            if has_primary_payment(person, period.this_year)
+            else max_(primary, 0)
         )
+        return primary - min_(base, band * rebate.employee_rate) + additional
