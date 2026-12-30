@@ -1348,3 +1348,47 @@ def test_hb_pension_share_northern_ireland_and_other_receipts():
     assert ni == pytest.approx(12_942.8000, abs=0.001)
     assert wages / 12 == pytest.approx(44_009.6000 / 12, abs=0.001)
     assert misc == 12_700.0000
+
+
+def test_hb_pension_share_beside_payroll_tax_the_means_test_leaves_out():
+    # £23,700 - £12,570 at 20%, less £252, is £1,974. The means test uses no
+    # payroll report in Northern Ireland, nor beside a trade. (Location, trade,
+    # spouse's pension, tax taken from the wages, tax by law.) With £12,400 the
+    # spouse pays 20% × (£12,400 - £11,310) = £218 after giving up £1,260.
+    rows = [
+        (NI_LOCATION, 0, 5_000, 1_974, 1_974),
+        (NI_LOCATION, 0, 12_400, 1_974, 1_974 + 218),
+        (NI_LOCATION, 0, 12_400, 1_862, 1_862 + 218),
+        # £13,830 of allowances and relief covers the pension: at most £120.
+        (NI_LOCATION, 0, 12_400, 1_854, 1_854 + 218),
+        # The £20 on the trade is all that the wages didn't bear.
+        (LOCATIONS[0], 100, 5_000, 1_974, 1_974),
+        (LOCATIONS[0], 0, 5_000, 1_974, 1_974),
+    ]
+    cases = [
+        (
+            location,
+            [
+                tagged_pension(
+                    13_700,
+                    employment_income=10_000,
+                    self_employment_income=trade,
+                    employment_income_tax_paid=payroll,
+                ),
+                dict(age=72, private_pension_income=spouse),
+            ],
+            0,
+            False,
+        )
+        for location, trade, spouse, payroll, _ in rows
+    ]
+    inputs = situation(2026, cases, rent=13_000)
+    for unit in inputs["benunits"].values():
+        unit["is_married"] = {2026: True}
+    counted = Simulation(situation=inputs).calculate(HB_INCOME, 2026)
+    # The pension without its £600 share, less £10 a week off the pay.
+    expected = [
+        13_100 + 10_000 + trade + spouse - 520 - tax
+        for _, trade, spouse, _, tax in rows
+    ]
+    assert counted == pytest.approx(expected, abs=0.005)
