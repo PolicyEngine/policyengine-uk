@@ -1008,6 +1008,27 @@ finding = "baseline.tax_benefit_system.variables"
 reason = "A reform can add inputs. Current law doesn't have them, so they stay out of the comparison."
 
 [[include.exception]]
+rule = "core.formulas.population-calls"
+path = "policyengine_uk/utils/measurement_branches.py"
+function = "hold_deduction_status"
+finding = "parent.calculate(name, period)"
+reason = "Read the family's debt status at its actual earnings before measuring a marginal change."
+
+[[include.exception]]
+rule = "core.formulas.branches"
+path = "policyengine_uk/utils/measurement_branches.py"
+function = "hold_behavioural_responses"
+finding = "branch.parent_branch"
+reason = "The parent has the household's real inputs, including any edits before the measurement."
+
+[[include.exception]]
+rule = "core.formulas.stores-values"
+path = "policyengine_uk/utils/measurement_branches.py"
+function = "hold_deduction_status"
+finding = "branch.set_input(name, period, parent.calculate(name, period))"
+reason = "Only the temporary measurement holds claimant status fixed while the stepped award is recalculated."
+
+[[include.exception]]
 rule = "core.formulas.stored-values"
 path = "policyengine_uk/variables/gov/hmrc/pensions/low_earners_pension_payment.py"
 function = "tax_results_entered"
