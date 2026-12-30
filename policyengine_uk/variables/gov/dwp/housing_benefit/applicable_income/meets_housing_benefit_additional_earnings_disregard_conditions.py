@@ -1,5 +1,3 @@
-from policyengine_core.parameters import Parameter
-
 from policyengine_uk.model_api import *
 from policyengine_uk.variables.gov.dwp.num_disabled_claimants_or_partners_for_legacy_benefits import (
     has_award_for_legacy_disability_premium,
@@ -8,10 +6,6 @@ from policyengine_uk.variables.gov.dwp.num_disabled_claimants_or_partners_for_le
 from policyengine_uk.variables.gov.dwp.housing_benefit._esa_components import (
     main_phase_weeks,
 )
-
-# Sch 4 para 17 and NI Sch 5 para 17 (SR 2018/149).
-GB_SAME_WORKER = Parameter("gb_same_worker", {"2015-04-01": False, "2017-11-03": True})
-NI_SAME_WORKER = Parameter("ni_same_worker", {"2015-04-01": False, "2018-09-18": True})
 
 
 def meets_additional_earnings_disregard_conditions(
@@ -83,26 +77,39 @@ def additional_disregard_weeks(benunit, period, parameters):
     hours = person("weekly_hours", period)
     weeks = benunit.max((hours >= p.worker_hours_lower) * (support + work))
     working_age = ~benunit("housing_benefit_pension_age_regulations_apply", period)
-    # Use the wording in force for most of the April–March year.
-    midpoint = (period.start.year, 10, 1)
-    country = benunit.household("country", period)
-    same_worker = where(
-        country == country.possible_values.NORTHERN_IRELAND,
-        NI_SAME_WORKER(midpoint),
-        GB_SAME_WORKER(midpoint),
-    )
+    if period.start.year >= 2018:
+        return where(full_year, WEEKS_IN_YEAR, working_age * weeks)
+
+    # Until 3 November 2017 (Northern Ireland: 18 September 2018) a couple's
+    # applicable amount also had to include the premium or a component
+    # (para 17(2)(b)(iv)(aa)). The model takes the wording of 1 October.
+    couple = working_age & benunit("is_couple", period)
     member = person("is_claimant_or_partner", period)
-    shared = (
-        working_age
-        & ~same_worker
-        & benunit("is_couple", period)
-        & benunit.any(member & (hours >= p.worker_hours_lower))
+    works = member & (hours >= p.worker_hours_lower)
+    # From 3 April 2017 Northern Ireland's sub-head (bb) let one partner work
+    # and the other qualify. Great Britain's asked both of the same person.
+    country = benunit.household("country", period)
+    either = (
+        couple
+        & (country == country.possible_values.NORTHERN_IRELAND)
+        & (period.start.year == 2017)
+        & benunit.any(works)
     )
-    full_year = full_year | (shared & benunit.any(member & disabled))
+    qualifies = benunit.any(works & disabled) | (
+        either & benunit.any(member & disabled)
+    )
+    no_premium = couple & benunit(
+        "housing_benefit_claimant_has_limited_capability_for_work", period
+    )
+    nobody = np.zeros_like(disabled)
+    other_routes = meets_additional_earnings_disregard_conditions(
+        benunit, period, parameters, family, nobody
+    )
+    component = benunit.max(support + work)
     return where(
-        full_year,
+        other_routes | (qualifies & ~no_premium),
         WEEKS_IN_YEAR,
-        working_age * where(shared, benunit.max(support + work), weeks),
+        working_age * where(either | (qualifies & no_premium), component, weeks),
     )
 
 
@@ -126,9 +133,10 @@ class meets_housing_benefit_additional_earnings_disregard_conditions(Variable):
         "lone parent, with someone working at least 16 hours; or a disabled "
         "claimant or partner working at least 16 hours. A single claimant's "
         "premium is subject to the limited capability exclusion. A couple's "
-        "worker qualifies personally under paragraph 17(2)(b)(v). Through "
-        "2017-18 either partner could meet the disability or ESA condition "
-        "under the majority-year convention. Under the pension-age rules the same "
+        "worker qualifies personally under paragraph 17(2)(b)(v). Until "
+        "2017-18 the couple's applicable amount also had to include the "
+        "premium or a component, and in Northern Ireland in 2017-18 one "
+        "partner could work and the other qualify. Under the pension-age rules the same "
         "awards count without the premium's age limit (paragraphs 9(2)(b)(iv) "
         "and 5(1)). Working-age claimants and "
         "partners also qualify for their own weeks in either ESA group. "
