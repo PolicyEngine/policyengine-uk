@@ -247,6 +247,9 @@ All such withdrawals are exempt at the charge-free age of 60 or when
 `lifetime_isa_terminally_ill` is true. That flag means the investor has a
 registered medical practitioner's written evidence of life expectancy below one year;
 it is not a generic benefit-eligibility flag.
+In 2017-18, the first year, any such withdrawal except with that flag cancels
+the account: it brings no bonus and carries no charge (ISA Regulations
+regulation 4(12) and (13)).
 
 `lifetime_isa_withdrawals_towards_first_home` is the part paid directly to an
 eligible conveyancer towards the purchase price, with required declarations

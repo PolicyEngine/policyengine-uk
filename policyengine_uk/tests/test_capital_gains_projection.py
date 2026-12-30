@@ -250,7 +250,7 @@ def test_direct_and_dataset_projection_agree_and_preserve_component_mix(
         for variable in INPUTS:
             expected = dataset.person[variable] * factor
             assert direct.calculate(variable, year) == pytest.approx(expected, rel=1e-6)
-            assert micro.calculate(variable, year, unweighted=True) == pytest.approx(
+            assert micro.calculate(variable, year, use_weights=False) == pytest.approx(
                 expected, rel=1e-6
             )
         # Includes the loss; weighted sums test growth without adding population twice.
@@ -401,9 +401,9 @@ def test_population_reform_uses_effective_processed_growth(
     assert simulation.calculate("capital_gains_before_response", 2025).sum() == (
         pytest.approx(150_000 * 1.1, rel=1e-6)
     )
-    assert simulation.calculate("capital_gains_before_response", 2025, unweighted=True)[
-        0
-    ] == pytest.approx(100_000 * 1.1 / 1.02, rel=1e-6)
+    assert simulation.calculate(
+        "capital_gains_before_response", 2025, use_weights=False
+    )[0] == pytest.approx(100_000 * 1.1 / 1.02, rel=1e-6)
     baseline_growth = simulation.baseline.tax_benefit_system.parameters.gov.economic_assumptions.yoy_growth.capital_gains
     metadata = economic.yoy_growth.capital_gains.metadata["projection"]
     assert metadata["population_growth"][2025] == pytest.approx(0.02)

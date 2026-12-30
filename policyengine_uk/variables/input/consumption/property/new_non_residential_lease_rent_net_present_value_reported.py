@@ -12,6 +12,10 @@ class new_non_residential_lease_rent_net_present_value_reported(Variable):
         "rent covers only part of a year or another tenancy as well. Add up "
         "the rent the law counts for each year of the term, divided by 1.035 "
         "once for the first year, twice for the second, and so on. "
+        "Under Finance Act 2003 Schedule 17A paragraph 7A and Welsh Schedule "
+        "6 paragraph 11, the first five years end at the review date if the "
+        "first rent adjustment is uncertain and takes effect five years after "
+        "a specified date in the three months before the term begins. "
         "Stamp Duty Land Tax and, in Wales from 2018, Land Transaction Tax "
         "count the rent due for the first five years. For every later year "
         "they count the highest rent due for any 12 months in a row in those "
@@ -35,7 +39,8 @@ class new_non_residential_lease_rent_net_present_value_reported(Variable):
         "£200,000 / 1.035 = £193,236.72. Zero is a reported value. The "
         "default of -1, like any negative amount, means that none is "
         "reported. The value belongs to the year it is entered for and "
-        "doesn't carry into later years, so the lease is charged once."
+        "doesn't carry into later years. For a continuation, report the "
+        "extended value in the grant year with the value already charged."
     )
     entity = Household
     definition_period = YEAR
@@ -47,6 +52,8 @@ class new_non_residential_lease_rent_net_present_value_reported(Variable):
     reference = (
         "https://www.legislation.gov.uk/ukpga/2003/14/schedule/5/paragraph/3",
         "https://www.legislation.gov.uk/ukpga/2003/14/schedule/17A/paragraph/7",
+        "https://www.legislation.gov.uk/ukpga/2003/14/schedule/17A/paragraph/7A",
+        "https://www.legislation.gov.uk/anaw/2017/1/schedule/6/paragraph/11",
         "https://www.legislation.gov.uk/asp/2013/11/schedule/19/paragraph/6",
         "https://www.legislation.gov.uk/asp/2013/11/schedule/19/paragraph/13",
         "https://www.legislation.gov.uk/anaw/2017/1/schedule/6/paragraph/10",

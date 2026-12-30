@@ -689,10 +689,10 @@
     oxford_council_tax_reduction: 1_350
 
 - name: Oxford counts miscellaneous income once, in DWP's net earned income
-  # As the Child Benefit case, with 2,600 of miscellaneous income. The model
-  # counts it in DWP's net earned income (uc_individual_earned_income_before_mif;
-  # issue 1961 asks whether DWP counts it as unearned income under reg
-  # 66(1)(m) instead), so the model leaves it out of Oxford's other income.
+  # As the Child Benefit case, with 2,600 of miscellaneous income, none of it
+  # identified as unearned. The model counts it in DWP's net earned income
+  # (uc_individual_earned_income_before_mif), so the model leaves it out of
+  # Oxford's other income.
   # - Income tax: 20% x (15,600 + 2,600 - 12,570) = 1,126.
   # - National Insurance, on the earnings alone: 8% x (15,600 - 12,570) = 242.40.
   # - DWP net earned income: 15,600 + 2,600 - 1,126 - 242.40 = 16,831.60.
@@ -736,6 +736,49 @@
     child_benefit: 2_337.40
     oxford_council_tax_reduction_universal_credit_other_income: 2_337.40
     oxford_council_tax_reduction_universal_credit_income: 26_990.98
+    oxford_council_tax_reduction: 1_350
+
+- name: Oxford counts royalties as other income, as DWP takes them off the award
+  # As above, with the 2,600 all royalties, which DWP counts as unearned income
+  # (reg 66(1)(m)). Earned income is 15,600 - 20% x (15,600 - 12,570) - 242.40
+  # = 14,751.60 and the award 12,393.36 - 55% x (14,751.60 - 8,520) - 2,600 =
+  # 6,365.98. Other income: 2,337.40 Child Benefit + 2,600 = 4,937.40.
+  # Appendix 3: 14,751.60 + 6,365.98 + 4,937.40 = 26,054.98 a year, 501.06 a
+  # week: band 2, 75% of 1,800. Leaving the royalties out would give
+  # 23,454.98, 451.06 a week.
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    people:
+      person1:
+        age: 35
+        employment_income: 15_600
+        miscellaneous_income: 2_600
+        miscellaneous_income_from_royalties: 2_600
+      person2:
+        age: 5
+      person3:
+        age: 8
+    benunits:
+      benunit:
+        members: [person1, person2, person3]
+        would_claim_uc: true
+        claims_all_entitled_benefits: true
+        uc_housing_costs_element: 0
+        uc_deduction_rate: 0
+    households:
+      household:
+        members: [person1, person2, person3]
+        country: ENGLAND
+        local_authority: OXFORD
+        council_tax: 1_800
+        savings: 0
+  output:
+    income_tax: [1_126, 0, 0]
+    uc_earned_income_before_work_allowance: 14_751.60
+    universal_credit: 6_365.98
+    oxford_council_tax_reduction_universal_credit_other_income: 4_937.40
+    oxford_council_tax_reduction_universal_credit_income: 26_054.98
     oxford_council_tax_reduction: 1_350
 
 - name: Oxford counts a regular Armed Forces Compensation Scheme payment
@@ -1077,9 +1120,9 @@
   # amount 424.90 x 12 + 2 x 303.94 x 12 + 2,512.08 + 10,100 housing =
   # 25,005.44, award 25,005.44 - 1,123.85 = 23,881.59. Other income
   # 2,337.40 + 1,123.85 + 152.10 = 3,613.35. Appendix 3: 23,881.59 -
-  # 2,503.80 + 3,613.35 = 24,991.14 a year, 480.60 a week: band 2, 75% of
-  # 1,800. Leaving out the supplement would give 477.67 a week, band 1
-  # (1,800).
+  # 2,503.80 + 3,613.35 = 24,991.14 a year. Without the supplement
+  # (24,991.14 - 152.10) / 52 = 477.67. With it, 489.37 for 13 weeks.
+  # (39 + 13 x 0.75) / 52 x 1,800 = 1,687.50.
   period: 2026
   absolute_error_margin: 0.01
   input:
@@ -1116,9 +1159,9 @@
     universal_credit: 23_881.59
     oxford_council_tax_reduction_universal_credit_other_income: 3_613.35
     oxford_council_tax_reduction_universal_credit_income: 24_991.14
-    oxford_council_tax_reduction: 1_350
+    oxford_council_tax_reduction: 1_687.50
 
-- name: Oxford support stays the same with 13 weeks of Carer Additional Person Payment
+- name: Oxford counts 13 weeks of Carer Additional Person Payment
   # One additional person brings 13 x 10.40 = 135.20. With 10,000 housing,
   # UC is 24,905.44 - 1,123.85 = 23,781.59. The model counts other income
   # of 2,337.40 + 1,123.85 + 152.10 = 3,613.35. Assessable income
@@ -1160,15 +1203,16 @@
   output:
     carer_additional_person_payment: [135.20, 0, 0]
     universal_credit: 23_781.59
-    oxford_council_tax_reduction: 1_800
+    oxford_council_tax_reduction: 1_687.50
     oxford_council_tax_reduction_universal_credit_other_income: 3_613.35
     oxford_council_tax_reduction_universal_credit_income: 24_891.14
-    # 27,314.94 without the payment, plus 135.20.
-    household_net_income: 27_450.14
+    # 27,314.94 + 135.20 - 112.50 of uncovered council tax.
+    household_net_income: 27_337.64
 
-- name: Oxford gives full council support to the same carer without the additional payment
+- name: Oxford counts the supplement alone for the same 13 weeks
+  # 475.75 + 11.70 = 487.45, so the same 13 weeks at 75% give 1,687.50.
   # UC 23,781.59 + other income 3,613.35 + energy payment 100
-  # less 180, with council tax fully covered.
+  # less 180 and 112.50 of uncovered council tax.
   period: 2026
   absolute_error_margin: 0.01
   input:
@@ -1201,8 +1245,8 @@
         savings: 0
   output:
     oxford_council_tax_reduction_universal_credit_income: 24_891.14
-    oxford_council_tax_reduction: 1_800
-    household_net_income: 27_314.94
+    oxford_council_tax_reduction: 1_687.50
+    household_net_income: 27_202.44
 
 - name: Oxford counts a whole carer support payment above a year of Carer's Allowance
   # The model takes the carer support payment it is given. Here it holds
