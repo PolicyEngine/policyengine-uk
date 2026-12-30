@@ -8,8 +8,11 @@ from policyengine_uk.utils.assessed_esa_award import assessed_award_weeks
 from policyengine_uk.utils.supplied_inputs import stored_as_input
 
 
-def main_phase_weeks(benunit, period):
+def main_phase_weeks(benunit, period, personal=False):
     """Person weeks, so the 16-hour test can select the same worker.
+
+    An entered main phase whose award has ended belongs to the claimant. With
+    ``personal``, a couple that names no claimant gets no weeks from it.
 
     Use actual post-assessment weeks for calculated awards. For reports the
     model knows only whether the award included support, not when it began.
@@ -25,12 +28,13 @@ def main_phase_weeks(benunit, period):
     # by the main-phase input. Keep actual group weeks for assessed awards.
     named = member & person("is_housing_benefit_claimant", period)
     claimant = named | ~benunit.project(benunit.any(named))
-    confirmed = (
-        claimant
-        & own
-        & ~reported
-        & person.benunit("housing_benefit_has_main_phase_esa", period)
-    )
+    entered = person.benunit("housing_benefit_has_main_phase_esa", period)
+    # Paras 21(2) and 21A: the component outlasts an award that the one-year
+    # limit ended. The claimant could be in the work-related group until 2017.
+    ended = ~benunit.project(benunit.any(member & own)) & (period.start.year <= 2017)
+    if personal:
+        ended = ended & (named | ~benunit.project(benunit("is_couple", period)))
+    confirmed = claimant & entered & ~reported & (own | ended)
     return (
         member * where(assessed, support, reported * WEEKS_IN_YEAR),
         member * where(assessed, work, confirmed * WEEKS_IN_YEAR),
