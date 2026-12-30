@@ -1826,6 +1826,13 @@ finding = "simulation._user_input_keys"
 reason = "Core records there which values are entries and has no public way to list them."
 until = "Core lists the entries of a simulation."
 
+[[include.exception]]
+rule = "core.formulas.variable-definitions"
+path = "policyengine_uk/utils/current_law.py"
+function = "current_law_at_inputs"
+finding = "baseline.tax_benefit_system.variables"
+reason = "A reform can add inputs. Current law doesn't have them, so they stay out of the comparison."
+
 # Building the tax-benefit system, and its old and removed parameter paths.
 
 [[include.exception]]
