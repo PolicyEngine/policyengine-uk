@@ -41,6 +41,55 @@ def test_resident_matches_the_other_partner(year):
     assert premiums(cases, year) == pytest.approx(expected, abs=0.01)
 
 
+@pytest.mark.parametrize("reverse", [False, True])
+@pytest.mark.parametrize("year, premium", [(2015, 61.85), (2016, 0)])
+def test_housing_benefit_counts_the_carer_element_after_april_2015(
+    year, premium, reverse
+):
+    # SI 2006/214 Sch 3 paras 6(2)(b), 6(7)(b) and 12(1)(b)(i). The carer element
+    # came into the list with SI 2015/1754 reg 18.
+    couple = {
+        "patient": {"age": 80, CARER_STOPPED: True},
+        "partner": {"age": 78},
+    }
+    for person in couple.values():
+        person.update(state_pension=14200, attendance_allowance=2860)
+    if reverse:
+        couple = dict(reversed(couple.items()))
+    resident = {"age": 45, "pip_dl": 2860, "has_uc_award_with_carer_element": True}
+    people = {**couple, "resident": {**resident, "carers_allowance": 0}}
+    home = {
+        "country": "ENGLAND",
+        "region": "LONDON",
+        "rent": 10400,
+        "tenure_type": "RENT_FROM_COUNCIL",
+    }
+    simulation = Simulation(
+        situation={
+            "people": {
+                name: {key: {year: value} for key, value in facts.items()}
+                for name, facts in people.items()
+            },
+            "benunits": {
+                "couple": {"members": list(couple)},
+                "other": {"members": ["resident"]},
+            },
+            "households": {
+                "home": {
+                    "members": list(people),
+                    **{key: {year: value} for key, value in home.items()},
+                }
+            },
+        }
+    )
+    rate = simulation.calculate("housing_benefit_severe_disability_premium", year)
+    assert rate[0] == pytest.approx(premium * 52, abs=0.01)
+    if year == 2015:
+        # 65% of 26,960 - (248.30 + 61.85) x 52 comes off the rent (reg 51).
+        award = simulation.calculate("housing_benefit", year)[0]
+        assert award == pytest.approx(3359.07, abs=0.01)
+
+
 @pytest.mark.parametrize("stopped, award", list(product((False, True), (0, 0.01))))
 def test_only_a_positive_award_counts(stopped, award):
     patient = {**PAID, CARER_STOPPED: stopped}
