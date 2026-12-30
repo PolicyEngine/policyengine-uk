@@ -8,6 +8,7 @@ values:
   # of regulation 7(3), where the reduction is worked out, kept £6,770 until SI 2024/247
   # regulation 4 replaced it for 2024-25. HMRC published £7,455 for 2023-24.
   2023-04-01: 7_455
+  # SI 2024/247 puts £7,955 into regulation 3(2), but £7,995 into Step 4.
   2024-04-01: 7_955
   2025-04-01: 8_080
 metadata:
