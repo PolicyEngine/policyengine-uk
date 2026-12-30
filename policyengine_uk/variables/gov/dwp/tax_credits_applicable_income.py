@@ -80,7 +80,7 @@ class tax_credits_applicable_income(Variable):
         # four-week run-on of WTC Regs 2002 reg 7D, is not modelled: a
         # whole-year award has no run-on period.
         EXEMPT_BENEFITS = [
-            "income_support",
+            "income_support_for_annual_tests",
             "claimant_or_partner_esa_income",
             "claimant_or_partner_jsa_income",
         ]
