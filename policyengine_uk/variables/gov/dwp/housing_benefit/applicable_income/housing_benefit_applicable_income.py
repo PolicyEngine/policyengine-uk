@@ -256,6 +256,7 @@ def hb_income_tax(
                 # in Northern Ireland (SR 2006/406 reg 31).
                 miscellaneous_disregard * benunit.project(pension_age),
                 adjustment,
+                housing_benefit=True,
             )
             - uncounted_rent_tax
         )

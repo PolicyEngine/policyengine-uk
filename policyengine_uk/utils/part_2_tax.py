@@ -71,25 +71,58 @@ def retained_receipts(person, period, counted):
     return {**counted, "property_rental_income": where(rent >= profit, rent * share, 0)}
 
 
-def calculated_tax(person, period, inputs, output=PRE_CHARGE_TAX):
+def calculated_tax(
+    person, period, inputs, output=PRE_CHARGE_TAX, *, keep_reliefs=False
+):
     """Calculate tax for a hypothetical set of receipts without changing the parent."""
+    if np.any(keep_reliefs):
+        # HB (SPC) reg 33(12) disregards tax payable on counted income.
+        # Keep ITA 2007 ss.35 and 55B allowances and the Pension Tax
+        # Allowance taper base, but let Step 6 cap relief at the new tax.
+        fixed = {
+            **inputs,
+            "personal_allowance": person("personal_allowance", period),
+            "marriage_allowance": person("marriage_allowance", period),
+            "makes_marriage_allowance_election": person(
+                "makes_marriage_allowance_election", period
+            ),
+            "total_income": person("total_income", period),
+        }
+        tax = _assess_tax(person, period, fixed, output)
+        if np.all(keep_reliefs):
+            return tax
+        # Other families in the batch keep their usual assessment.
+        return where(keep_reliefs, tax, _assess_tax(person, period, inputs, output))
+    return _assess_tax(person, period, inputs, output)
+
+
+def _assess_tax(person, period, inputs, output):
     tax = person_variable_with_inputs(
         person.simulation, period, inputs, output, recalculate=TAX_BASES_AND_LIABILITY
     )
-    if output != PRE_CHARGE_TAX:
-        return tax
-    return adjusted_assessment(person, period, inputs, tax, TAX_BASES_AND_LIABILITY)
+    if output == PRE_CHARGE_TAX:
+        tax = adjusted_assessment(person, period, inputs, tax, TAX_BASES_AND_LIABILITY)
+    return tax
 
 
 def tax_on_disregarded_income(
-    person, period, inputs, excluded, deductible, output=PRE_CHARGE_TAX
+    person,
+    period,
+    inputs,
+    excluded,
+    deductible,
+    output=PRE_CHARGE_TAX,
+    *,
+    keep_reliefs=False,
 ):
     """Remove only the tax added by the disregarded part of pension or miscellaneous income."""
     if not any((amount > 0).any() for amount in excluded.values()):
         return np.zeros_like(deductible)
-    full = calculated_tax(person, period, inputs, output)
+    full = calculated_tax(person, period, inputs, output, keep_reliefs=keep_reliefs)
     reduced = {name: person(name, period) - amount for name, amount in excluded.items()}
-    remaining = calculated_tax(person, period, {**inputs, **reduced}, output)
+    remaining = calculated_tax(
+        person, period, {**inputs, **reduced}, output, keep_reliefs=keep_reliefs
+    )
     # Cap at the person's own deduction, keeping signed changes to a
     # partner's tax, for example through Marriage Allowance.
     return min_(full - remaining, max_(0, deductible))
@@ -108,6 +141,8 @@ def part_2_legacy_income_tax(
     pension,
     miscellaneous,
     adjustment=0,
+    *,
+    housing_benefit=False,
 ):
     """Adjust the HB and Pension Credit deduction beneath earnings.
 
@@ -133,8 +168,23 @@ def part_2_legacy_income_tax(
         "private_pension_income": pension * members,
         "miscellaneous_income": miscellaneous * members,
     }
+    keep_reliefs = False
+    if housing_benefit and (excluded["private_pension_income"] > 0).any():
+        country = benunit.household("country", period)
+        # An election affects both spouses. Only apply the GB pension-age
+        # rule to families with a disregarded private pension share.
+        keep_reliefs = benunit.project(
+            benunit.any(excluded["private_pension_income"] > 0)
+            & (country != country.possible_values.NORTHERN_IRELAND)
+        )
     removed = tax_on_disregarded_income(
-        person, period, inputs, excluded, deductible, "legacy_means_test_income_tax"
+        person,
+        period,
+        inputs,
+        excluded,
+        deductible,
+        "legacy_means_test_income_tax",
+        keep_reliefs=keep_reliefs,
     )
     total -= max_(0, benunit.sum(removed * members))
 
@@ -149,7 +199,9 @@ def part_2_legacy_income_tax(
         for name, amount in excluded.items():
             inputs[name] = person(name, period) - amount
         # Within a source the counted receipts take allowances first.
-        tax = calculated_tax(person, period, inputs, _capital_tax)
+        tax = calculated_tax(
+            person, period, inputs, _capital_tax, keep_reliefs=keep_reliefs
+        )
         available = person(
             "legacy_means_test_uncounted_income_tax_without_earnings", period
         )

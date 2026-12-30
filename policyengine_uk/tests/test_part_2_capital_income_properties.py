@@ -915,12 +915,12 @@ def test_pension_share_tax_keeps_partners_marriage_allowance_effect():
     simulation = Simulation(
         situation=situation(year, [(LOCATIONS[0], people, 0, False)])
     )
-    # Without the pension share, the first partner can transfer £1,260
-    # under ITA 2007 s.55B. The second partner's tax falls by £252.
+    # HB (SPC) reg 33(12), ITA 2007 s.55B. No actual election, so HB
+    # counts £11,310 + £15,570 - £600. CTR still models a £252 saving.
     for variable, expected in (
         ("income_tax", [148, 600]),
         ("council_tax_reduction_tax_deduction", [348]),
-        (HB_INCOME, [26_532]),
+        (HB_INCOME, [26_280]),
         (CTR_INCOME, [26_532]),
     ):
         np.testing.assert_allclose(
@@ -1129,4 +1129,136 @@ def test_childs_tag_does_not_reprice_applicants_supplied_ctr_tax():
     # Only the applicant and partner can have Part 2 receipts in this assessment.
     np.testing.assert_array_equal(
         simulation.calculate("council_tax_reduction_tax_deduction", year), [350, 350]
+    )
+
+
+def test_hb_pension_share_keeps_full_income_for_marriage_allowance():
+    # ITA 2007 s.55B(2)(b). A penny of higher-rate income prevents
+    # the £252 reduction even when HB disregards £600 of the pension.
+    cases = []
+    expected = []
+    for gross in (50_269.99, 50_270, 50_270.01):
+        recipient = dict(
+            age=72,
+            private_pension_income=gross,
+            part_2_capital_income=600,
+            part_2_capital_income_in_private_pension=600,
+            part_2_capital_value=10_000,
+        )
+        spouse = dict(age=71)
+        retained = gross - 600
+        tax = (retained - 12_570) * 0.20 - (252 if gross <= 50_270 else 0)
+        for pair in ([recipient, spouse], [spouse, recipient]):
+            cases.append((LOCATIONS[0], pair, 0, False))
+            expected.append(retained - tax)
+    simulation = Simulation(situation=situation(2026, cases))
+    np.testing.assert_allclose(
+        simulation.calculate(HB_INCOME, 2026), expected, atol=0.01, rtol=0
+    )
+
+
+def test_hb_pension_share_tax_at_capital_limit_and_with_defaults():
+    # Reg 33(12) and Sch 5 para 24. Retained tax is £93.20 below
+    # or at the limit. Above it all £213.20 remains deductible.
+    recipient = dict(
+        age=72,
+        private_pension_income=13_636,
+        part_2_capital_income=600,
+        part_2_capital_income_in_private_pension=600,
+    )
+    people = [
+        dict(recipient, part_2_capital_value=value)
+        for value in (9_999.99, 10_000, 10_000.01)
+    ]
+    people.append(
+        dict(
+            age=72,
+            private_pension_income=13_636,
+            part_2_capital_income_in_private_pension=0,
+            **NIL_TOTALS,
+        )
+    )
+    cases = [(LOCATIONS[0], [person], 0, False) for person in people]
+    simulation = Simulation(situation=situation(2027, cases))
+    np.testing.assert_allclose(
+        simulation.calculate(HB_INCOME, 2027),
+        [12_942.80, 12_942.80, 13_422.80, 13_422.80],
+        atol=0.01,
+        rtol=0,
+    )
+    np.testing.assert_allclose(
+        simulation.calculate(PC_INCOME, 2027), [13_422.80] * 4, atol=0.01, rtol=0
+    )
+
+
+def test_hb_pension_share_keeps_partial_taper_and_caps_removed_tax():
+    # £180 over the full pension leaves £94 - £60 = £34 relief.
+    # Retained tax is 20% of £546.40 less £34 = £75.28. The excluded
+    # £100 bears £20, limited to £10 for the lower supplied assessment.
+    cases = []
+    for assessment in (95.28, 10):
+        person = dict(
+            age=72,
+            private_pension_income=13_216.40,
+            part_2_capital_income=100,
+            part_2_capital_income_in_private_pension=100,
+            part_2_capital_value=10_000,
+            income_tax_before_winter_fuel_payment_charge=assessment,
+        )
+        cases.append((LOCATIONS[0], [person], 0, False))
+    simulation = Simulation(situation=situation(2027, cases))
+    np.testing.assert_allclose(
+        simulation.calculate(HB_INCOME, 2027),
+        [13_041.12, 13_116.40],
+        atol=0.01,
+        rtol=0,
+    )
+
+
+def test_hb_pension_share_keeps_personal_allowance_taper():
+    # ITA 2007 s.35(2)-(3). £2 above £100,000 costs £1 of allowance.
+    # The first £37,700 of taxable pension bears 20%, the rest 40%.
+    cases = []
+    expected = []
+    for gross in (99_999.99, 100_000, 100_000.01, 100_002):
+        person = dict(
+            age=72,
+            private_pension_income=gross,
+            winter_fuel_payment=0,
+            part_2_capital_income=600,
+            part_2_capital_income_in_private_pension=600,
+            part_2_capital_value=10_000,
+        )
+        cases.append((LOCATIONS[0], [person], 0, False))
+        allowance = 12_569 if gross == 100_002 else 12_570
+        retained = gross - 600
+        expected.append(retained - 7_540 - (retained - allowance - 37_700) * 0.4)
+    simulation = Simulation(situation=situation(2026, cases))
+    np.testing.assert_allclose(
+        simulation.calculate(HB_INCOME, 2026), expected, atol=0.01, rtol=0
+    )
+
+
+def test_hb_pension_share_at_pension_tax_allowance_taper_limits():
+    # Treasury explainer, 28 October 2026. The £94 reduction falls
+    # by £1 per £3 of full income and cannot exceed the remaining tax.
+    cases = []
+    expected = []
+    for limit in (13_036.40, 13_318.40):
+        for delta in (-0.01, 0, 0.01):
+            gross = limit + delta
+            person = dict(
+                age=72,
+                private_pension_income=gross,
+                part_2_capital_income=100,
+                part_2_capital_income_in_private_pension=100,
+                part_2_capital_value=10_000,
+            )
+            cases.append((LOCATIONS[0], [person], 0, False))
+            relief = max(0, 94 - max(0, gross - 13_036.40) / 3)
+            retained = gross - 100
+            expected.append(retained - max(0, (retained - 12_570) * 0.20 - relief))
+    simulation = Simulation(situation=situation(2027, cases))
+    np.testing.assert_allclose(
+        simulation.calculate(HB_INCOME, 2027), expected, atol=0.01, rtol=0
     )
