@@ -210,7 +210,7 @@ def test_uc_never_rises_with_recorded_capital(case, x, y):
 
 
 def test_recorded_capital_uprates_with_savings():
-    """The input uprates like `savings`. The programme variables are formulas,
+    """Reports retain rounded GDP levels. The programme variables are formulas,
     which cannot also carry an uprating index, but stay in the same
     uprating_indices.yaml group so a dataset that stores them directly (such
     as one built before the input existed) projects them the same way."""
@@ -220,14 +220,18 @@ def test_recorded_capital_uprates_with_savings():
     indices = yaml.safe_load(
         (Path(__file__).parents[1] / "data" / "uprating_indices.yaml").read_text()
     )
-    group = [k for k, v in indices.items() if "savings" in v]
-    assert len(group) == 1
+    # Only savings compound GDP growth without rounding the index (#4032).
+    growth = "gov.economic_assumptions.yoy_growth.obr.per_capita"
+    assert [k for k, v in indices.items() if "savings" in v] == [f"{growth}.savings"]
+    assert indices[f"{growth}.savings"] == ["savings"]
     recorded = variables["benunit_reported_capital"]
-    assert recorded.uprating == variables["savings"].uprating
+    index = "gov.economic_assumptions.indices.obr.per_capita"
+    assert recorded.uprating == f"{index}.gdp"
+    assert variables["savings"].uprating == f"{index}.savings"
     assert recorded.default_value == -1
     assert not recorded.formulas
     for name in ["benunit_reported_capital", *PROGRAMME_VARIABLES]:
-        assert name in indices[group[0]]
+        assert name in indices[f"{growth}.gdp"]
     for name in PROGRAMME_VARIABLES:
         assert variables[name].formulas
         assert variables[name].uprating is None

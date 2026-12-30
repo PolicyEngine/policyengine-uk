@@ -42,6 +42,7 @@ INDICES = "gov.economic_assumptions.indices."
 # Series and their first listed growth year.
 FIRST_GROWTH_YEAR = {
     "obr.per_capita.gdp": 2021,
+    "obr.per_capita.savings": 2021,
     "obr.per_capita.mixed_income": 2021,
     "obr.house_prices": 2021,
     "obr.mortgage_interest": 2021,

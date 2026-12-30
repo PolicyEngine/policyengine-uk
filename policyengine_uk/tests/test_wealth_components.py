@@ -47,11 +47,16 @@ def test_components_match_corporate_wealth():
 
 
 def test_cash_isa_is_uprated_with_savings():
-    assert _uprating_index("cash_isa") == _uprating_index("savings")
+    # Both follow GDP growth, but only savings use unrounded levels (#4032).
+    growth = "gov.economic_assumptions.yoy_growth.obr.per_capita"
+    index = "gov.economic_assumptions.indices.obr.per_capita"
+    assert _uprating_index("cash_isa") == [f"{growth}.gdp"]
+    assert _uprating_index("savings") == [f"{growth}.savings"]
+    assert system.variables["savings"].uprating == f"{index}.savings"
     for source in _inputs("cash_isa"):
         assert system.variables[source].is_input_variable()
-        assert system.variables[source].uprating == system.variables["savings"].uprating
-        assert _uprating_index(source) == _uprating_index("savings")
+        assert system.variables[source].uprating == f"{index}.gdp"
+        assert _uprating_index(source) == [f"{growth}.gdp"]
 
 
 def test_components_are_not_part_of_total_wealth():

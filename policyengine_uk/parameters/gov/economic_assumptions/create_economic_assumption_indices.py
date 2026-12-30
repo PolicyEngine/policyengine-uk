@@ -6,6 +6,7 @@ from policyengine_core.parameters import (
 
 
 UNROUNDED_INDICES = (
+    "gov.economic_assumptions.yoy_growth.obr.per_capita.savings",
     "gov.economic_assumptions.yoy_growth.earnings_uprating",
     "gov.economic_assumptions.yoy_growth.triple_lock",
 )
@@ -72,11 +73,33 @@ def index_start_year(parameter: Parameter) -> int:
     return first_growth_year if base_year is None else min(first_growth_year, base_year)
 
 
+def add_savings_growth(yoy_growth: ParameterNode) -> None:
+    # Copy the reformed rates, before compounding. Rounding the levels can
+    # move savings across a capital limit. Other GDP-linked inputs retain
+    # their existing levels, including reported benefit-unit capital.
+    per_capita = getattr(getattr(yoy_growth, "obr", None), "per_capita", None)
+    if not hasattr(per_capita, "gdp"):
+        return
+    gdp = per_capita.gdp
+    per_capita.add_child(
+        "savings",
+        Parameter(
+            name=f"{per_capita.name}.savings",
+            data={
+                "description": "GDP growth per person used to project savings balances.",
+                "metadata": {**gdp.metadata, "label": "Savings balance growth"},
+                "values": {v.instant_str: v.value for v in gdp.values_list},
+            },
+        ),
+    )
+
+
 def create_economic_assumption_indices(
     parameters: ParameterNode,
 ) -> ParameterNode:
     econ_assumptions: ParameterNode = parameters.gov.economic_assumptions
     yoy_growth: ParameterNode = econ_assumptions.yoy_growth
+    add_savings_growth(yoy_growth)
     horizon = growth_horizon(yoy_growth)
     # Index levels dated 1 January, one per calendar year, so a bare-year
     # reform key names the calendar year (policyengine_uk.utils.dated_reforms).

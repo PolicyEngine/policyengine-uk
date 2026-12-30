@@ -172,7 +172,7 @@ from __future__ import annotations
 
 import datetime
 import warnings
-from dataclasses import dataclass
+from dataclasses import dataclass, replace
 from typing import Any, Callable, Dict, Iterable, List, Mapping, Optional, Tuple
 
 from policyengine_core.parameters import Parameter, ParameterNode, ParameterScale
@@ -945,6 +945,12 @@ def write_assignment(
     indexation indexes the years after it from the changed amount.
     """
     name = parameter.name
+    # A reform setting GDP index levels used to set the levels read by
+    # savings too. Apply the same interval, resuming each series at its
+    # own level after a bounded change.
+    if name == "gov.economic_assumptions.indices.obr.per_capita.gdp":
+        savings = parameter.parent.savings
+        write_assignment(savings, replace(assignment, path=savings.name))
     indexed = name in INDEXED_THRESHOLDS
     if indexed and parameter.values_list:
         # Recorded before the change can replace the files' last value.

@@ -117,6 +117,10 @@ gov.economic_assumptions.yoy_growth.capital_gains:
 - capital_gains_investors_relief
 - capital_gains_residential_property
 - capital_gains_carried_interest
+# Same yearly GDP growth, with unrounded index levels for direct inputs.
+gov.economic_assumptions.yoy_growth.obr.per_capita.savings:
+- savings
+
 gov.economic_assumptions.yoy_growth.obr.per_capita.gdp:
 - benunit_reported_capital
 # cash_isa and stocks_and_shares_isa sum the person balances listed with
@@ -162,7 +166,6 @@ gov.economic_assumptions.yoy_growth.obr.per_capita.gdp:
 - private_transfer_income
 - property_income
 - property_rental_income
-- savings
 - spousal_maintenance_income
 - stocks_and_shares_isa
 - stocks_and_shares_isa_balance
