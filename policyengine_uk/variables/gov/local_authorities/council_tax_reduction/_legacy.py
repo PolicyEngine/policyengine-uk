@@ -1,4 +1,5 @@
 from policyengine_uk.model_api import *
+from policyengine_uk.utils.supplied_inputs import is_supplied_input
 from policyengine_uk.variables.gov.dwp.housing_benefit.non_dep_deduction._non_dependants import (
     deduction_per_family,
     has_earned_income,
@@ -8,6 +9,7 @@ from policyengine_uk.variables.gov.local_authorities.council_tax_reduction._susp
     add_suspended_floor_months,
 )
 from policyengine_uk.variables.gov.local_authorities.council_tax_reduction.council_tax_reduction_joint_liability_share import (
+    independent_partner_deductions,
     is_full_time_ctr_student,
     is_full_time_student_non_dep as is_full_time_student_non_dep,
     joint_liability_part,
@@ -183,14 +185,18 @@ def council_tax_reduction_joint_liability_non_dep_deductions(
     # For a shared deduction, remove the applicant's own family but keep
     # their in-unit non-dependants. A restricted deduction is routed below.
     own_family = where(benunit.any(every), family_amount - own_in_unit, 0)
-    # Oxford and spouse-only liability divide the deduction differently
-    # from the bill. Otherwise an entered share of the bill covers both.
+    # The partner exception for the bill (Sch 1 para 7(4)) is absent
+    # from para 8(5). Retain the existing treatment of entered shares.
+    name = "council_tax_reduction_joint_liability_share"
+    bill_share = benunit(name, period)
+    supplied = is_supplied_input(benunit, name, period, bill_share)
     spouse_only = liable_only_as_spouse(person, period)
     share = where(
         oxford_working_age_scheme(benunit, period)
+        | (independent_partner_deductions(benunit, period) & (not supplied))
         | benunit.any(person.household.any(spouse_only)),
         joint_liability_part(benunit, period),
-        benunit("council_tax_reduction_joint_liability_share", period),
+        bill_share,
     )
     of_every_joint_occupier = (in_household - own_family) * share
     of_some_joint_occupiers = council_tax_reduction_deductions_by_residence(
