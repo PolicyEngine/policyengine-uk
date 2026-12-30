@@ -3,6 +3,7 @@
 import numpy as np
 
 from policyengine_uk.model_api import WEEKS_IN_YEAR
+from policyengine_uk.utils.household_subset import household_subset
 from policyengine_uk.utils.shared_calculations import shared_calculation
 from policyengine_uk.utils.supplied_inputs import supplied_input
 from policyengine_uk.variables.gov.dwp.can_claim_tax_credits_before_uc import (
@@ -76,6 +77,22 @@ def new_ni_award(benunit, period, parameters, benefit, reported):
     if not new.any():
         return reported
 
+    # The means test works out the household's income again, so only the
+    # households with a new claim are assessed, in a branch holding only them.
+    claiming = benunit.project(new)
+    with household_subset(benunit.simulation, "new_ni_award", claiming) as homes:
+        unit = homes.simulation.populations["benunit"]
+        eligible, award = _assessed_award(
+            unit, period, parameters, benefit, unit.any(homes.take(claiming))
+        )
+        eligible = benunit.any(homes.expand(unit.project(eligible)))
+        award = benunit.max(homes.expand(unit.project(award)))
+    return np.where(eligible, award, reported)
+
+
+def _assessed_award(benunit, period, parameters, benefit, new):
+    """Whether each benefit unit with a new claim gets the benefit, and its
+    yearly amount."""
     dwp = parameters(period).gov.dwp
     # As in HB, a financial total cannot replace a share of property.
     capital = benunit("benunit_reported_capital", period)
@@ -150,7 +167,7 @@ def new_ni_award(benunit, period, parameters, benefit, reported):
             unit(benefit + "_assessable_capital", period) <= rules.capital.limit
         )
         if not eligible.any():
-            return reported
+            return eligible, unit.empty_array()
         amount = (
             unit("income_support_applicable_amount", period) + component * WEEKS_IN_YEAR
         )
@@ -176,4 +193,4 @@ def new_ni_award(benunit, period, parameters, benefit, reported):
         award = np.maximum(0, amount - income)
         if benefit == "esa_income":
             eligible = eligible & (award > income_support)
-        return np.where(eligible, award, reported)
+        return eligible, award
