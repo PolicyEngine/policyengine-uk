@@ -47,8 +47,11 @@ class uc_gross_employed_earnings(Variable):
                 "statutory_paternity_pay_received",
             )
         )
+        # The zero floor below already limits a carried gift to earnings.
+        # Using the stored capped deduction here could leave a fraction of
+        # a penny when it rounds down from the exact sum above.
         deductions = sum(
             exact_amount(person(name, period))
-            for name in ("employment_expenses", "payroll_giving_deduction")
+            for name in ("employment_expenses", "payroll_giving")
         )
         return max_(0, earnings - deductions)

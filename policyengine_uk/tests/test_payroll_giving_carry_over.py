@@ -104,3 +104,10 @@ def test_gift_cannot_come_from_a_company_car_or_trade():
     assert sim.calculate("taxable_employment_income", 2024)[0] == 500
     assert sim.calculate("tax_credits_current_year_income", 2024)[0] == 2_000
     assert sim.calculate("uc_individual_earned_income_before_mif", 2024)[0] == 2_000
+
+
+def test_giving_all_pay_leaves_exactly_zero_for_uc():
+    # A projected wage can include fractions of a penny. Adding £858
+    # crosses £4,096, where the stored sum loses a bit of precision.
+    sim = simulate(person=donor(3_388 + 1 / 4096, statutory_sick_pay={2025: 858}))
+    assert sim.calculate("uc_gross_employed_earnings", 2025)[0] == 0
