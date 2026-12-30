@@ -559,3 +559,47 @@
     jsa_contrib_assessed_weekly_net_earnings: 20
     jsa_contrib_assessed_weekly_pension: 70
     jsa_contrib_assessed_payable_weeks: 26
+
+- name: Case 32, weeks left after 2026 must be entered separately in 2027
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    age: 40
+    jsa_contrib_use_assessed_award: true
+    jsa_contrib_assessed_conditions_met: true
+    would_claim_jsa_contrib: true
+    jsa_contrib_assessed_weekly_net_earnings: 6
+    jsa_contrib_assessed_weekly_pension: 52
+    jsa_contrib_assessed_payable_weeks: {2026: 25, 2027: 1}
+  output:
+    # £1 earnings and £2 pension deductions still apply to the last week.
+    jsa_contrib: {2026: 2313.75, 2027: 95.90}
+
+- name: Case 33, eleven pence remains payable for one week
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    age: 25
+    jsa_contrib_use_assessed_award: true
+    jsa_contrib_assessed_conditions_met: true
+    would_claim_jsa_contrib: true
+    jsa_contrib_assessed_weekly_net_earnings: 100.44
+    jsa_contrib_assessed_payable_weeks: 1
+  output:
+    # £95.55 - (£100.44 - £5) = £0.11.
+    jsa_contrib: 0.11
+
+- name: Case 34, a full 2026 award does not repeat in 2027
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    age: 40
+    jsa_contrib_use_assessed_award: true
+    jsa_contrib_assessed_conditions_met: true
+    would_claim_jsa_contrib: true
+    jsa_contrib_assessed_payable_weeks: 26
+    jsa_contrib_reported: 1200
+  output:
+    # 26 x £95.55 exhausts the 182 days. Assessed mode still replaces the report.
+    jsa_contrib: {2026: 2484.30, 2027: 0}
+    jsa_contrib_use_assessed_award: {2027: true}

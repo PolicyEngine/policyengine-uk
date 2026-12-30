@@ -1,7 +1,7 @@
 from policyengine_uk.model_api import *
 from policyengine_uk.utils.category_d_state_pension import assessed_category_d_mode
 from policyengine_uk.utils.parameters import uk_fiscal_year_period
-from policyengine_uk.utils.state_pension import COMPONENTS
+from policyengine_uk.utils.state_pension import COMPONENTS, declared_increase
 
 
 class state_pension_deferral_increase(Variable):
@@ -11,7 +11,7 @@ class state_pension_deferral_increase(Variable):
     unit = GBP
     label = "State Pension deferral increase"
     documentation = (
-        "Annualised increase at claim for qualifying deferral of a new or "
+        "Declared increase in payment or annualised increase at claim for qualifying deferral of a new or "
         "Category A/B State Pension. Excludes lump sums and assessed Category D."
     )
     reference = (
@@ -22,9 +22,18 @@ class state_pension_deferral_increase(Variable):
     )
 
     def formula(person, period, parameters):
-        weeks = max_(0, person("state_pension_weeks_deferred", period))
+        _, paid = declared_increase(person, period, parameters)
+        declared = paid >= 0
+        weeks = where(
+            declared, 0, max_(0, person("state_pension_weeks_deferred", period))
+        )
+        if np.any(declared):
+            eligible = person("is_SP_age", period) & ~assessed_category_d_mode(
+                person, period
+            )
+            paid = where(eligible, max_(0, paid), 0)
         if not np.any(weeks):
-            return 0
+            return paid if np.any(declared) else 0
 
         pension_type = person("state_pension_type", period)
         types = pension_type.possible_values
@@ -53,6 +62,7 @@ class state_pension_deferral_increase(Variable):
             [new, basic],
             default=0,
         )
-        return where(
+        calculated = where(
             assessed_category_d_mode(person, period), 0, weekly * WEEKS_IN_YEAR / 100
         )
+        return where(declared, paid, calculated)

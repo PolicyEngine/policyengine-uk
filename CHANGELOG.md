@@ -1,3 +1,158 @@
+## [3.35.7] - 2026-12-30
+
+### Changed
+
+- The Aggregate impact workflow now measures each of its two parts in shares on parallel jobs, six for the counted-once check and five for the standard reforms, joins the shares with the measurement tool's `join` command, and starts no run for a pull request that changes only tests.
+
+### Fixed
+
+- Stop maternity pay, paternity pay, Maternity Allowance or a Sure Start Maternity Grant entered for one year of a household from being paid again in every later year. The weeks entered for the pay and the allowance stop with them.
+- Assessed contribution-based Jobseeker's Allowance now pays for each year covered by an entry for payable weeks. Projecting a single year no longer repeats those weeks in later years.
+- Homes in Scotland and Wales with the disabled band reduction now get the £150 council tax rebate of 2022-23 and the £100 energy payment of 2026-27 if the band they pay is A to D, and in Wales in 2026-27 whatever their band.
+- Children on Disability Living Allowance or Personal Independence Payment can qualify for Universal Credit's lower disabled child addition and the disabled child terms of Tax-Free Childcare, and adults on a qualifying disability benefit can qualify for the legacy disability premium, the higher English maintenance loan schedule for students entitled to benefits and, subject to hours and earnings conditions, Housing Benefit's additional earnings disregard.
+  Council Tax Reduction respects reforms that replace the disability premium formula.
+  A couple keeps a qualifying worker's additional earnings disregard whichever partner claims. Housing Benefit also recognises confirmed main-phase ESA without support for the work-related activity component before April 2017.
+- Under the proposed Scottish council tax bands for high-value homes, a home worth exactly £1 million or £2 million now stays in its band in every projected year.
+  The High Value Council Tax Surcharge no longer falls to nil for a home because another household in the same calculation enters a home value for a later year.
+- An empty benefit unit has a weight of zero and no longer makes benefit awards and deductions undefined.
+- Where rent includes meals, Housing Benefit now takes off the lower amount for a child until the first Monday in September after their sixteenth birthday, if the birthday is entered. The amounts for 2018-19 are in, too.
+- England's maintenance loan now recognises parents beside an older sibling, a young step-parent in another family and students entered by loan eligibility alone. Where the ages leave open who the parents are, a parental income entered as zero now counts if the student is also entered as living with their parents. A parental income entered for one student no longer removes the parents' income of another student in the same home.
+- A 2015–16 calculation of many households with different kinds of income no longer works out Income Tax again for each set of entries. 150 such households took about 25 minutes.
+
+
+## [3.35.6] - 2026-12-30
+
+### Fixed
+
+- Council Tax Reduction and Housing Benefit for a couple with one partner in hospital no longer depend on which partner is entered first. A carer who lives with them counts for the partner whose carer's benefit didn't stop, if the scheme lists the carer's own benefit for that year.
+- In England, and in Wales before April 2026, a home where every adult is severely mentally impaired and entered as not liable for the council tax is no longer exempt. The owner owes the bill with the 50% discount.
+- Housing Benefit now shares out only the savings in a home that no other family has entered as its own, and adds property to a savings entry instead of setting it aside.
+- In Oxford's working-age scheme, no deduction is made from Council Tax Reduction for another adult who is disregarded for the council tax discount. In Merton, Adult Disability Payment ends the deductions from 2023-24, no longer from 2022-23.
+
+
+## [3.35.5] - 2026-12-30
+
+### Fixed
+
+- Income Support now counts Maternity Allowance and statutory maternity and paternity pay by the weeks in which they are paid, and part of the mortgage interest loan stays above the income limit.
+
+
+## [3.35.4] - 2026-12-30
+
+### Changed
+
+- In ordinary cases, capital gains tax works its rate bands and annual exemption out for people with gains and one person without, instead of everybody. Calculations on survey data get faster. No amount changes.
+- Measure the aggregate impact report on two machines, so that it finishes within its time limit, and skip it on draft pull requests until they are marked ready.
+
+### Fixed
+
+- A formula that takes another route once an input is supplied now decides household by household, so one household's disability benefit category, adjusted net income, income subtotal, bus trips, Marriage Allowance, ESA decision or childcare entry no longer changes another's results.
+- An input that a situation gives to one household no longer replaces other households' calculated or carried-forward values with the default.
+- Tax credits now count a young person who has left education up to 31 August after the 16th birthday (30 August if the birthday is on the 31st), and childcare costs up to the first week of September after the 15th, or the 16th for a disabled child.
+- Two inputs now say from which term a family qualifies for a two-year-old childcare place, and that a child already had the place. A place once taken up goes on until the free hours for three-year-olds begin, unless an annual childcare share or amount is entered too.
+- Under the reform that raises the personal allowance of pensioners, a supplied total of allowances now counts for the Pension Tax Allowance too. Other reliefs that are entered by name come out of the total first, and it counts if what is left is at least the ordinary personal allowance.
+- The High Value Council Tax Surcharge now compares a home with its limits rightly where a reform sets a house price index of zero, and where a value lies within a fraction of a penny of a limit.
+- Somebody whom a situation lists in no home or family no longer gets the amounts of a home or family that it lists without people.
+
+
+## [3.35.3] - 2026-12-30
+
+### Fixed
+
+- Council Tax Reduction for 2025-26 in Merton and Kingston upon Thames now takes that year's deductions and income bands for another adult in the home, no longer those of 2026-27.
+- The documentation now says how Pension Credit treats another adult in the home where the Housing Benefit deductions leave no Housing Benefit.
+- The employer's National Insurance for a company director who turns 21, or an apprentice director who turns 25, during 2022-23 now adds up the pay before and after the birthday, as HMRC's booklet does.
+
+
+## [3.35.2] - 2026-12-30
+
+### Fixed
+
+- Tax 2015-16 dividends under that year's rules: a one-ninth tax credit, rates of 10%, 32.5% and 37.5%, an upper rate that starts at £31,785 and no dividend allowance.
+  In 2015-16, apply the higher personal allowance for people born before 6 April 1938 and taper it using income including the dividend credit.
+  Use 2015-16 adjusted income including the dividend credit for the High Income Child Benefit Charge and payment after an opt-out.
+- Scottish taxpayers' pay, property income and pension annual allowance charge now use the UK income tax bands in 2015-16 and 2016-17, before Scotland set its own.
+  Without an annual allowance charge in the family, no taxpayer's tax can rise, and it falls by at most £57 in 2015-16 or £100 in 2016-17 for each. With a charge, the UK limits can change whether relief at source extends the basic rate band. In 2016-17, with £20,000 of personal and £40,000 of employer contributions, £43,000 of pay loses the extension and tax rises by £3,900. On £40,000 of pay plus £15,000 of interest, higher-rate interest qualifies for the extension and tax falls by £1,600. A couple's Marriage Allowance election follows the lower total. Where it changes, one spouse gains or loses the reduction (£212 in 2015-16, £220 in 2016-17) on top of the other changes.
+- Before April 2018, a two-year-old in England whose family gets Universal Credit now qualifies for free childcare whatever the family earns. The model gave them no place on that ground.
+- A household can now say that it lives in specified accommodation, such as a hostel with care (`in_specified_accommodation`, together with `in_specified_or_temporary_accommodation`). Its Housing Benefit then no longer counts towards the benefit cap.
+- Housing Benefit now includes the ESA support component for either partner, adds the claimant's enhanced disability premium once, and excludes the ordinary disability premium when the claimant has limited capability for work.
+- From 2023-24, a foster parent with a child in placement needs no minimum earnings for the working-parent hours of their own children.
+- Universal Credit now leaves the minimum income floor out for five months of 2021-22, keeps earnings that are entered, and rounds each month to whole pence.
+- The Young Carer Grant now uses an entered birthday to check eligibility throughout the tax year and accepts the date of the last successful application.
+- A protected claimant keeps the higher Universal Credit health element in years after 2032-33, too. It fell to the new claimants amount there. A new claimant status entered for one year holds for later years, and the warning about a reform of the old amount names the years after 2032-33.
+- People can now enter the yearly increase for a late State Pension claim that is already in their pension, so that it is not counted twice.
+- Oxford council tax support for people on Universal Credit now counts Scottish Carer Supplement and Carer Additional Person Payment in the weeks they cover, and no longer over the whole year.
+- Carer's Allowance Supplement now counts equal amounts together where a pension covers 17 weeks, uses the qualifying weeks of each year to 2026-27, and recognises a part-year award of up to 26p a week.
+- The model now warns when a benefit unit is entered as single but still has a claimant and a partner, and says that two single adults each need a benefit unit of their own.
+- In hand-entered Northern Ireland households for 2015–17, families claiming all entitlements can receive tax credits without reporting an award if they have no Universal Credit claim.
+- Council Tax Reduction in Kingston upon Thames now keeps the family premium on a claim from before May 2016, if `council_tax_reduction_family_premium_protected` is set. In 2016-17 the premium is £17.45 a week, not £17.60.
+- In Newham the shares of a council tax bill now follow who is liable for it. A full-time student beside somebody who is not one is not liable and gets no reduction. Outside Westminster, a disregarded apprentice who is entered as one no longer brings a non-dependant deduction.
+- The High Income Child Benefit Charge now counts a recipient aged 16 or over who reports an award and can recognise a partner in a grandparent's home. Only roles entered for that family and year override these entries.
+- The grants for students with dependants now follow the rules of the years before August 2019, and an entered couple keeps a partner who is at least 15 years older beside a grown-up child. Childcare Grant has the weekly maximum of each year from 2015-16 to 2024-25.
+  Removed the unused Adult Dependants' Grant taper parameters. Care leavers use the same reduction and contribution rules as other students.
+- Universal Credit has an input for renters under 35 who may have the one-bedroom rate for another reason than disability or fostering, such as care leavers under 25 or former hostel residents.
+- Scottish Council Tax Reduction now limits the child element separately in months with and without the benefit cap, and an entered welfare total beside student income is capped in each month.
+
+
+## [3.35.1] - 2026-12-30
+
+### Fixed
+
+- An ordinary withdrawal from a Lifetime ISA in 2017-18, its first year, now removes that year's bonus and carries no charge. The model paid the bonus and took a 25% charge.
+- Student loan deductions now add pay and statutory pay in whole pence. The tax return test respects restrictions on who receives income under a reform.
+- A lease that continues after its term can now be entered with the value already charged under it, so that the tax of the added year follows. The £175,000 band for home leases in 2008 and 2009 is in the parameters.
+
+
+## [3.35.0] - 2026-12-30
+
+### Added
+
+- Pull request checks refuse a new replacement of a policyengine-core method or function, and the 8 variables that replaced core's constructor to keep fifteen digits declare `dtype` instead. The package requires policyengine-core 3.63.0 or later, the first release that reads that declaration.
+
+### Fixed
+
+- Travel Grant now falls by whole pounds, £1 for each complete step of income above the limit, and no longer by part of a pound.
+
+
+## [3.34.1] - 2026-12-29
+
+### Changed
+
+- `Microsimulation` now takes its survey weights from policyengine-core's `Microsimulation`. Results for a whole year keep their values and weights, except where a person or family had a weight of its own. These change:
+  - A result for one month carries the household's weight for the whole year, and `get_weights` for a month gives that weight. Both were a twelfth of it, so a month's weighted total was a twelfth of what it should be, and is now 12 times larger. Remove any factor of 12 that made up for this. Only `calculate_divide` for a month already carried the whole weight.
+  - `calculate_add` gives weighted results again. Over several years, such as `"year:2025:2"`, it raises an error unless it is given `use_weights=False`, because the weights differ between the years. A run of months that goes into a new year, such as `"month:2025-04:12"`, raises no error: every month has the weight of the year that the first month is in.
+  - People and families have their household's weight. A `person_weight` or `benunit_weight` that a dataset, a situation or a reform supplies no longer weights results, and a family whose members live in two households has its first member's household's weight.
+  - A formula that calls `calculate`, `calculate_divide` or `calculate_output` on a branch, on `simulation.baseline` or on another `Microsimulation` gets a plain array, as it does when it reads its own simulation. Such a result carried weights, so a reform formula that adds one up now gets a total without weights, unless it passes `use_weights=True` to `calculate` or `calculate_divide`.
+  - `calculate_dataframe` on a formula's own simulation gives the names of a text variable such as `region`, not its codes, as it does everywhere else.
+  - `calculate`, `calculate_add` and `calculate_divide` accept `use_weights=False`, which gives a plain array. `calculate_add` and `calculate_divide` also accept `map_to`, which is now their third argument by position, in place of `decode_enums`.
+  - `get_weights` needs a period, and gives weights only for a month or a year.
+  - `to_input_dataframe` and `to_input_dict` with `include_computed_variables=True` no longer hold `benunit_weight`, nor `person_weight` unless a formula read it.
+  - `unweighted=True` is deprecated. It still gives a plain array, with a `DeprecationWarning`; pass `use_weights=False` instead.
+  - A subclass that replaces `calculate` has to accept `use_weights`, or `**kwargs`, and pass it on. Without it, building the subclass from a situation, or asking it for a weighted result, raises a `TypeError`.
+
+### Fixed
+
+- Charged carried interest to Income Tax and Class 4 National Insurance from 2026-27, on 72.5% of it, instead of 32% Capital Gains Tax.
+- Applying a reform or scenario after building a simulation now activates the household Child Benefit charge, Scottish Child Payment baby bonus, expanded Marriage Allowance and marriage-neutral Income Tax in the selected years. Formulas supplied in the same call keep precedence.
+- Applied Northern Ireland’s June 2016 start date to PIP assessments, limited PIP and Adult Disability Payment mobility increases after pension age using earlier awards, and kept historic cars exempt from vehicle excise duty.
+
+
+## [3.34.0] - 2026-12-29
+
+### Added
+
+- Add an input for a non-dependant who has been away in hospital for one unbroken stay of more than 52 weeks, for whom Housing Benefit, Universal Credit and Council Tax Reduction make no non-dependant deduction and the size criteria count no bedroom. Nor do they stop a severe disability premium in Housing Benefit, Council Tax Reduction or income-related Employment and Support Allowance, or the severe disability addition of Pension Credit.
+
+### Changed
+
+- Rewrote the National Insurance page against the model, with thresholds and rates read from the current parameters, and returned it to the documentation site.
+
+### Fixed
+
+- Income-related ESA with a support component exempts Housing Benefit from the benefit cap only while the award lasts.
+- Housing Benefit now applies the single person's benefit cap to a lone carer whose only 16-year-old is placed with them for fostering or adoption.
+
+
 ## [3.33.2] - 2026-12-29
 
 ### Fixed

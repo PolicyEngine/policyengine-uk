@@ -1,0 +1,14 @@
+description: Wales requires qualifying liability for the Class U council tax exemption where only severely mentally impaired people occupy the home.
+metadata:
+  economy: false
+  unit: bool
+  period: year
+  label: Welsh Class U liability requirement
+  reference:
+    - title: Council Tax (Exempt Dwellings) Order 1992, article 3, Class U(1)(a)
+      href: https://www.legislation.gov.uk/uksi/1992/558/article/3
+    - title: Council Tax (Discounts, Disregards and Exemptions) (Wales) Regulations 2026, regulation 29
+      href: https://www.legislation.gov.uk/wsi/2026/8/regulation/29/made
+values:
+  1993-04-01: true
+  2026-04-01: false
