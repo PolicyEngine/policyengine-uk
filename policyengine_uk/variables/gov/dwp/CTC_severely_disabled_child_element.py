@@ -1,5 +1,9 @@
 from policyengine_uk.model_api import *
-from policyengine_uk.variables.gov.dwp._tax_credit_rates import element_for_year
+from policyengine_uk.variables.gov.dwp._tax_credit_periods import child_days
+from policyengine_uk.variables.gov.dwp._tax_credit_rates import (
+    days_in_tax_year,
+    element_for_year,
+)
 
 
 class CTC_severely_disabled_child_element(Variable):
@@ -26,7 +30,10 @@ class CTC_severely_disabled_child_element(Variable):
         is_severely_disabled_child = (
             child_or_qualifying_young_person & is_severely_disabled_for_benefits
         )
-        severely_disabled_children = benunit.sum(is_severely_disabled_child)
+        durations = child_days(person, period, parameters)
+        severely_disabled_children = benunit.sum(
+            is_severely_disabled_child * durations
+        ) / days_in_tax_year(period)
         elements = parameters(period).gov.dwp.tax_credits.child_tax_credit.elements
         # The law has one rate for a severely disabled child, which includes the
         # disabled child rate and, until 5 April 2017, the individual element

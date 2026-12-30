@@ -1,4 +1,5 @@
 from policyengine_uk.model_api import *
+from policyengine_uk.utils.uc_suspension import suspended_months, claimant_earnings
 
 
 class uc_earned_income_before_work_allowance(Variable):
@@ -41,15 +42,9 @@ class uc_earned_income_before_work_allowance(Variable):
         with_floor = add_for_members(
             benunit, period, ["uc_individual_earned_income"], claimants
         )
-        mif = parameters(
-            period
-        ).gov.dwp.universal_credit.means_test.minimum_income_floor
-        if mif.suspended_months == 0:
+        months = suspended_months(parameters, period)
+        if months == 0:
             return with_floor
-        actual = add_for_members(
-            benunit, period, ["uc_individual_earned_income_before_mif"], claimants
-        )
+        actual = claimant_earnings(benunit, period)
         # Apply the couple limit before weighting the extra earnings.
-        return actual + (with_floor - actual) * (
-            1 - mif.suspended_months / MONTHS_IN_YEAR
-        )
+        return actual + (with_floor - actual) * (1 - months / MONTHS_IN_YEAR)

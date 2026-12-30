@@ -1,5 +1,6 @@
 description: Dependants' income above which Parents' Learning Allowance is reduced.
 values:
+  2019-01-01: 14_910
   2025-01-01: 14_910
   2026-01-01: 14_910
 metadata:
@@ -7,6 +8,8 @@ metadata:
   period: year
   label: Parents' Learning Allowance reduction threshold
   reference:
+    - title: Education (Student Fees, Awards and Support etc.) (Amendment) Regulations 2019, regulation 15
+      href: https://www.legislation.gov.uk/uksi/2019/142/made
     - title: Education (Student Support) Regulations 2011, regulation 47(3A), 2025/26
       href: https://www.legislation.gov.uk/uksi/2011/1986/regulation/47/2025-08-01
     - title: Education (Student Support) Regulations 2011, regulation 47(3A), 2026/27

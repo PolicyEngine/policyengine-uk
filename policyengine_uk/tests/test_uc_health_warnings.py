@@ -98,11 +98,6 @@ def test_amount_reform_warns_once_on_every_route(route):
         None,
         {NEW_CLAIMANT: {"2027-01-01.2027-12-31": 500}},
         {AMOUNT: {"2025-01-01.2025-12-31": 600}},
-        {
-            AMOUNT: {
-                f"{AFTER_REBALANCING_YEAR}-01-01.{AFTER_REBALANCING_YEAR}-12-31": 600
-            }
-        },
         {AMOUNT: {"2027-01-01.2027-12-31": 600}, ACTIVE: False},
     ],
 )
@@ -119,6 +114,39 @@ def test_active_false_in_the_same_reform_suppresses_the_warning(route):
     with warnings.catch_warnings(record=True) as caught:
         warnings.simplefilter("always")
         _via_route(route, changes)
+    assert not [w for w in caught if issubclass(w.category, _warning_type())]
+
+
+@pytest.mark.parametrize(
+    "window, named",
+    [
+        ("2033-01-01.2033-12-31", "in 2033 by"),
+        ("2032-01-01.2035-12-31", "in 2032, 2033 to 2035 by"),
+        ("2033-01-01.2100-12-31", "in 2033 onwards by"),
+    ],
+)
+def test_the_warning_reaches_years_after_the_projection(window, named):
+    with pytest.warns(_warning_type()) as caught:
+        Simulation(situation=SITUATION, reform={AMOUNT: {window: 600}})
+    health_warnings = [w for w in caught if issubclass(w.category, _warning_type())]
+    assert len(health_warnings) == 1
+    assert named in str(health_warnings[0].message)
+
+
+def test_the_warning_leaves_out_years_without_the_rebalancing():
+    changes = {
+        AMOUNT: {"2033-01-01.2100-12-31": 600},
+        ACTIVE: {"2035-01-01.2035-12-31": False},
+    }
+    with pytest.warns(_warning_type(), match="in 2033 to 2034, 2036 onwards by"):
+        Simulation(situation=SITUATION, reform=changes)
+
+
+def test_no_warning_when_the_rebalancing_is_switched_off_without_dates():
+    changes = {AMOUNT: {"2033-01-01.2100-12-31": 600}, ACTIVE: False}
+    with warnings.catch_warnings(record=True) as caught:
+        warnings.simplefilter("always")
+        Simulation(situation=SITUATION, scenario=Scenario(parameter_changes=changes))
     assert not [w for w in caught if issubclass(w.category, _warning_type())]
 
 
@@ -173,18 +201,12 @@ def test_warning_follows_the_years_used_by_the_rebalancing_loop(monkeypatch):
 
 def test_warning_also_covers_an_extended_projection_horizon(monkeypatch):
     year = AFTER_REBALANCING_YEAR
-    sim = Simulation(
-        situation=SITUATION,
-        reform={AMOUNT: {f"{year}-01-01.{year}-12-31": 600}},
-    )
     monkeypatch.setattr(uc_reform, "REBALANCING_YEARS", (year,), raising=False)
-    with pytest.warns(_warning_type(), match=str(year)):
-        warn = getattr(
-            uc_reform,
-            "warn_shadowed_lcwra_reform",
-            uc_reform.add_universal_credit_reform,
+    with pytest.warns(_warning_type(), match=f"in {year} by"):
+        Simulation(
+            situation=SITUATION,
+            reform={AMOUNT: {f"{year}-01-01.{year}-12-31": 600}},
         )
-        warn(sim)
 
 
 @pytest.mark.parametrize("key", ["2027", "2027-01-01", "2027-04-06.2028-04-05"])
@@ -310,6 +332,16 @@ def test_warning_iff_a_reformed_window_reaches_an_active_rebalancing_year(
         for year, enabled in zip(REBALANCING_YEARS, active)
         if enabled and start <= date(year, 4, 30) <= stop
     ]
+    # The rebalancing stays active in the years after the ones drawn here.
+    later = [
+        year
+        for year in range(AFTER_REBALANCING_YEAR, stop.year + 1)
+        if start <= date(year, 4, 30) <= stop
+    ]
+    if later:
+        expected_years.append(
+            later[0] if len(later) == 1 else f"{later[0]} to {later[-1]}"
+        )
     with warnings.catch_warnings(record=True) as caught:
         warnings.simplefilter("always")
         Simulation(situation=SITUATION, reform=changes)

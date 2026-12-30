@@ -1,9 +1,151 @@
 from policyengine_uk.model_api import *
+from policyengine_uk.utils.dates import birth_day
+from policyengine_uk.variables.gov.dwp.CTC_disabled_child_element import (
+    disabled_for_ctc,
+)
+from policyengine_uk.variables.gov.dwp.WTC_childcare_element import daily_childcare
+from policyengine_uk.variables.gov.dwp._tax_credit_periods import (
+    child_days,
+    included_children,
+    parent_days,
+    worker_days,
+    childcare_days,
+    august_days,
+)
 from policyengine_uk.utils.single_precision import exact_pence, whole_pence
 from policyengine_uk.variables.gov.dwp._tax_credit_rates import (
+    days_in_tax_year,
     rounded_down,
     rounded_up,
 )
+
+
+def ctc_daily(benunit, period, parameters, remaining):
+    """Reg 8 Step 1, in pence, after any earlier leavers have dropped out."""
+    person = benunit.members
+    p = parameters(period).gov.dwp.tax_credits.child_tax_credit
+    elements = p.elements
+    family = remaining
+    if p.eligibility.family_element_birth_date_condition_applies:
+        family = remaining & (
+            birth_day(person, period) < p.eligibility.family_element_born_before
+        )
+    count = included_children(benunit, period, parameters, remaining)
+    disabled = benunit.sum(remaining & disabled_for_ctc(person, period))
+    severe = benunit.sum(
+        remaining & person("is_severely_disabled_for_benefits", period)
+    )
+
+    def daily(rate):
+        return rounded_up(rate * 100 / days_in_tax_year(period))
+
+    # Before April 2017 round the combined individual rate only once.
+    if not elements.disability_element_is_separate:
+        count -= disabled
+    base = 0 if elements.disability_element_is_separate else elements.child_element
+    return benunit("is_CTC_eligible", period) * (
+        benunit.any(family) * daily(elements.family_element)
+        + count * daily(elements.child_element)
+        + (disabled - severe) * daily(base + elements.dis_child_element)
+        + severe
+        * daily(base + elements.dis_child_element + elements.severe_dis_child_element)
+    )
+
+
+def period_reductions(benunit, period, parameters, annual, *, wtc_only=False):
+    """Total and WTC reductions in pence. Never carry unused taper across periods."""
+    wtc = whole_pence(benunit("WTC_maximum_rate", period))
+    ordinary = min_(annual, wtc)
+    p = parameters(period).gov.dwp.tax_credits
+    if period.start.year < 2015 or not p.active or (wtc_only and not np.any(wtc)):
+        return annual, ordinary
+    days = days_in_tax_year(period)
+    durations = child_days(benunit.members, period, parameters)
+    leaving = (durations > 0) & (durations < days)
+    care = whole_pence(benunit("WTC_childcare_element", period))
+    if not np.any(leaving) and not np.any(care):
+        return annual, ordinary
+    parent = parent_days(benunit, period, parameters)
+    work = worker_days(benunit, period, parameters)
+    early, late = daily_childcare(benunit, period, parameters)
+    early = where(care > 0, early, 0)
+    late = where(care > 0, late, 0)
+    change = childcare_days(period)
+    # The lone-parent and joint-hours elements can end while a claimant
+    # still qualifies independently. Other non-childcare elements then stay.
+    lone = whole_pence(benunit("WTC_lone_parent_element", period))
+    worker = whole_pence(benunit("WTC_worker_element", period))
+    person = benunit.members
+    individual = benunit.any(
+        person("is_claimant_or_partner", period)
+        & (person("weekly_hours", period) >= p.working_tax_credit.min_hours.default)
+    )
+    dependent = lone + where(individual, 0, worker)
+    split = (
+        (benunit.any(leaving) & (benunit("CTC_maximum_rate", period) > 0))
+        | (early != late)
+        | ((work < days) & (wtc > 0))
+        | ((parent < days) & (dependent > 0))
+    )
+    if not np.any(split):
+        return annual, ordinary
+    basic = (wtc - care - dependent) / work
+    parent_rate = dependent / parent
+    income = exact_pence(benunit("tax_credits_applicable_income", period))
+    means = p.means_test
+    rate = means.income_reduction_rate
+
+    def amounts(start, end):
+        length = end - start
+        earnings = np.floor(income * length / days)
+        lower = rounded_up(means.income_threshold * 100 * length / days)
+        maximum = length * (basic * (start < work) + parent_rate * (start < parent))
+        maximum += rounded_up(
+            length * where(start < change, early, late) * (start < work)
+        )
+        taper = rounded_down(rate * max_(0, earnings - lower))
+        return earnings, lower, maximum, min_(maximum, taper)
+
+    # Reg 7(2): a change in CTC alone does not split WTC.
+    first = where((dependent > 0) | (work < days), parent, days)
+    second = where(early != late, change, days)
+    start = np.zeros_like(parent)
+    wtc_loss = 0
+    for end in (min_(first, second), second, np.full_like(parent, days)):
+        wtc_loss += amounts(start, end)[3]
+        start = end
+
+    if wtc_only:
+        return annual, where(split, wtc_loss, ordinary)
+
+    # Reg 8(2): split wherever either maximum changes.
+    august = august_days(period)
+    rates = [
+        ctc_daily(benunit, period, parameters, durations > offset)
+        for offset in (0, august - 1, august)
+    ]
+    start = np.zeros_like(parent)
+    ctc_loss = 0
+    for boundary, changed in (
+        (august - 1, rates[0] != rates[1]),
+        (august, rates[1] != rates[2]),
+        (change, early != late),
+        (days, True),
+    ):
+        end = where(changed | (first == boundary), boundary, start)
+        earnings, lower, maximum, _ = amounts(start, end)
+        threshold = rounded_up(
+            means.income_threshold_CTC_only * 100 * (end - start) / days
+        )
+        if rate > 0:
+            threshold = max_(threshold, lower + rounded_up(maximum / rate))
+        daily = where(
+            start < august - 1, rates[0], where(start < august, rates[1], rates[2])
+        )
+        taper = rounded_down(rate * max_(0, earnings - threshold))
+        ctc_loss += min_(daily * (end - start), taper)
+        start = end
+    return where(split, wtc_loss + ctc_loss, annual), where(split, wtc_loss, ordinary)
 
 
 class tax_credits_reduction(Variable):
@@ -52,4 +194,5 @@ class tax_credits_reduction(Variable):
             min_(WTC_reduction, WTC_pence) + CTC_reduction,
             WTC_reduction,
         )
-        return pence / 100
+        total, _ = period_reductions(benunit, period, parameters, pence)
+        return total / 100
