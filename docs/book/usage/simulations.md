@@ -54,6 +54,15 @@ The situation dictionary has three main sections:
 }
 ```
 
+Give two single adults a benefit unit each in the same household. Setting
+`relation_type` to `SINGLE` or `is_couple` to `false` does not split a claim
+or undo an inferred partner. If a situation says a unit is single and the
+model still finds a claimant and partner, it warns once and leaves the
+amounts unchanged. An explicit couple entry takes precedence.
+`is_married: false` alone can describe an unmarried couple.
+Supplying `is_claimant_or_partner` for everyone settles the roles without a
+warning. It does not create a second claim.
+
 **Households** group people who live together:
 ```python
 "households": {
@@ -301,6 +310,15 @@ mobile accommodation as site or mooring charges. It uses the combined
 `in_specified_or_temporary_accommodation` flag as a proxy for exempt housing.
 Universal Credit excludes those accommodation costs altogether.
 It cannot distinguish all supported accommodation arrangements.
+
+For the Housing Benefit cap, also set `in_specified_accommodation` on the
+benefit unit if the dwelling qualifies under regulation 75H in Great Britain
+or 73H in Northern Ireland. With both flags true, the calculated Housing
+Benefit cap total counts Housing Benefit as zero. Leave the second flag
+false for ordinary temporary accommodation. The second flag alone has no
+effect. Both flags carry into later years, so enter false for the year the
+family moves out. Universal Credit already excludes Housing Benefit from its
+own cap.
 
 For [Housing Benefit rent protection](https://www.legislation.gov.uk/uksi/2006/213/regulation/12BA),
 enter the family's annualised `housing_benefit_protected_social_rent` while
