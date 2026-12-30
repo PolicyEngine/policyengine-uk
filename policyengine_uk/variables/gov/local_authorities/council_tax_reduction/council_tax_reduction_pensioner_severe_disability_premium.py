@@ -228,6 +228,7 @@ def hospital_premium(benunit, period, parameters, baseline, *, welsh_working_age
         paid_carer = has_listed_carer(
             person,
             period,
+            award_stopped=carer_award_stopped,
             support_payment_counts=support_payment_counts,
             carer_element_counts=carer_element_counts,
         )
@@ -239,6 +240,7 @@ def hospital_premium(benunit, period, parameters, baseline, *, welsh_working_age
         possible_carer, listed_at_home = has_listed_carer(
             person,
             period,
+            award_stopped=carer_award_stopped,
             support_payment_counts=support_payment_counts,
             carer_element_counts=carer_element_counts,
             possibly=True,
