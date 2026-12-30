@@ -49,8 +49,10 @@ def test_supplied_total_with_full_transfer(year, raised):
         # An omitted spouse's total is zero. The full reduction is still
         # ceil(20% of £466.40) = £94, capped at the pensioner's tax.
         (12_570, None, 93.28, 0),
-        (None, 12_570, 94, 2_607.28 - 94),
-        (12_000, 12_570, 94, 207.28 - 94),
+        # Totals below the ordinary allowance don't show whether they hold the
+        # increase, so the £20,000 stands.
+        (None, 12_570, 0, 2_607.28),
+        (12_000, 12_570, 0, 207.28),
         (21_000, 12_570, 0, 0),
         # Without an override the £20,000 allowance covers the pension.
         (None, None, 0, 0),
@@ -108,6 +110,28 @@ def test_an_amount_given_to_a_spouse_is_added_back(supplied):
     )
     assert sim.calculate("pension_tax_allowance", 2027)[0] == 0
     assert sim.calculate("income_tax", 2027)[0] == pytest.approx(170, abs=0.01)
+
+
+@pytest.mark.parametrize("receipt", [{}, {"marriage_allowance": 1_350}])
+def test_a_gift_that_only_the_totals_or_the_spouse_show(receipt):
+    # The same £12,150 without her election: tax (£13,036.40 - £12,150) x 20%.
+    pensioner = dict(
+        age=70, private_pension_income=13_036.40, state_pension=0, allowances=12_150
+    )
+    spouse = dict(age=60, employment_income=30_000, allowances=12_570, **receipt)
+    sim = Simulation(
+        situation=couple(2027, pensioner, spouse), reform={PENSIONER: {"2027": 13_500}}
+    )
+    assert sim.calculate("pension_tax_allowance", 2027)[0] == 0
+    assert sim.calculate("income_tax", 2027)[0] == pytest.approx(177.28, abs=0.01)
+
+
+@pytest.mark.parametrize("held, reduction", [(12_569.99, 0), (12_570, 93.28)])
+def test_the_ordinary_allowance_is_the_limit(held, reduction):
+    sim = simulation(2027, held, 12_570, transfer=False)
+    assert sim.calculate("pension_tax_allowance", 2027)[0] == pytest.approx(
+        reduction, abs=0.01
+    )
 
 
 @pytest.mark.parametrize("region, rate", [("LONDON", 0.20), ("SCOTLAND", 0.19)])

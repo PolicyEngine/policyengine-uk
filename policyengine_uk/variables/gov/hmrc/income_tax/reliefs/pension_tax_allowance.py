@@ -70,7 +70,12 @@ class pension_tax_allowance(Variable):
                 restored = cps_debit_for_comparison(person, period)
                 if restored is not None:
                     held = held + restored
-                personal_allowance = min_(personal_allowance, max_(ordinary, held))
+                # Less than the ordinary allowance: something was given away or
+                # is missing, and the total can't say whether the increase was
+                # there.
+                personal_allowance = where(
+                    held < ordinary, personal_allowance, min_(personal_allowance, held)
+                )
         # The explainer rounds 20% of £466.40 (£93.28) up to £94, and tapers
         # from £94: Jonathan, £150 above the threshold, gets £94 - £50 = £44.
         # Rounding to a millionth first keeps a whole-pound value whole.
