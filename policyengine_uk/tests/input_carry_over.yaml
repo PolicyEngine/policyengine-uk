@@ -33,6 +33,9 @@ stops:
   - new_non_residential_lease_term
   - new_residential_lease_rent_net_present_value_reported
   - new_residential_lease_term
+  - pension_credit_child_lives_away
+  - pension_credit_lump_sum_pension
+  - pension_credit_protected_weeks
   - pip_dl_communicating_verbally
   - pip_dl_dressing_and_undressing
   - pip_dl_engaging_with_people
