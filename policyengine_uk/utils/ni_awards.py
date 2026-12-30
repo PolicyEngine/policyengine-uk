@@ -16,6 +16,21 @@ from policyengine_uk.variables.gov.dwp.can_claim_tax_credits_before_uc import (
 )
 
 
+def new_means_tested_claim(benunit, period):
+    """A contributory payment counts as income and can still need a top-up."""
+    new = new_working_age_claim_before_uc(benunit, period)
+    if not new.any():
+        return new
+    # A direct take-up override can coexist with a continuing award.
+    for name in (
+        "income_support_reported",
+        "jsa_income_reported",
+        "esa_income_reported",
+    ):
+        new = new & ~benunit.any(benunit.members(name, period) > 0)
+    return new
+
+
 def new_claim_capital(benunit, period, parameters, ordinary):
     """Use the financial report plus the family's share of countable property.
 
@@ -25,16 +40,9 @@ def new_claim_capital(benunit, period, parameters, ordinary):
     financial = benunit("benunit_reported_capital", period)
     if not (financial >= 0).any():
         return ordinary
-    use_total = (financial >= 0) & new_working_age_claim_before_uc(benunit, period)
+    use_total = (financial >= 0) & new_means_tested_claim(benunit, period)
     if not use_total.any():
         return ordinary
-    # A direct take-up override can coexist with a continuing award.
-    for name in (
-        "income_support_reported",
-        "jsa_income_reported",
-        "esa_income_reported",
-    ):
-        use_total = use_total & ~benunit.any(benunit.members(name, period) > 0)
     rules = parameters(period).gov.dwp.housing_benefit.means_test.capital
     household = benunit.household
     group = household.reference_entity
@@ -94,17 +102,9 @@ def new_ni_award(benunit, period, parameters, benefit, reported):
     regs 41 to 45, 67 and Schs 4, 7 and 8. Keep the reported-claim screens
     separate. A family that could claim Income Support or ESA gets the higher.
     """
-    new = new_working_age_claim_before_uc(benunit, period)
+    new = new_means_tested_claim(benunit, period)
     if not new.any():
         return reported
-    for name in (
-        "income_support_reported",
-        "jsa_income_reported",
-        "esa_income_reported",
-        "jsa_contrib_reported",
-        "esa_contrib_reported",
-    ):
-        new = new & ~benunit.any(benunit.members(name, period) > 0)
     # An entered award of another of these benefits stands alone.
     others = ["income_support"]
     if benefit == "esa_income":
@@ -212,7 +212,8 @@ def _assessed_award(benunit, period, parameters, benefit, new):
         )
         # A loss can't be set against other earnings (ESA Regs reg 98(11)).
         income = np.maximum(income, net_earnings - ignored_earnings)
-        # Contributory ESA entered directly isn't in the shared income. Neither
+        # Social security income includes contributory JSA and reported or
+        # calculated ESA. Only a direct ESA excess is missing. Neither
         # benefit ignores Working Tax Credit, only Child Tax Credit (JSA Regs
         # Sch 7 para 6B, ESA Regs Sch 8 para 7).
         contributory = person("esa_contrib", period) - person(
