@@ -919,6 +919,13 @@ finding = "holder.get_array(latest, simulation.branch_name)"
 reason = "The band uses the entered value before uprating. It is compared with the dataset to see whether the projection made it or somebody entered it later."
 
 [[include.exception]]
+rule = "core.formulas.variable-definitions"
+path = "policyengine_uk/variables/gov/hmrc/high_value_council_tax_surcharge_liability.py"
+function = "thresholds_in_the_prices_of"
+finding = "simulation.tax_benefit_system.get_variable(value_name)"
+reason = "A reform can work out the value of a home. Its result then comes before a value entered for an earlier year."
+
+[[include.exception]]
 rule = "core.formulas.stored-values"
 path = "policyengine_uk/variables/gov/hmrc/pensions/low_earners_pension_payment.py"
 function = "tax_results_entered"
