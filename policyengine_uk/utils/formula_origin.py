@@ -11,7 +11,18 @@ def calculated_by(population, variable_name, period, model_variable):
     from policyengine_uk.scenarios.uc_reform import lcwra_formula_origin
 
     variable = population.simulation.tax_benefit_system.get_variable(variable_name)
-    formula = lcwra_formula_origin(variable.get_formula(period), period)
+    formula = variable.get_formula(period)
+    # A label-only reform can leave several registered amount wrappers.
+    # The resolver returns an unregistered formula unchanged.
+    seen = set()
+    while formula is not None:
+        if formula in seen:
+            return False
+        seen.add(formula)
+        original = lcwra_formula_origin(formula, period)
+        if original is formula:
+            break
+        formula = original
     code = getattr(formula, "__code__", None)
     model = model_variable.formula.__code__
     return code is not None and (
