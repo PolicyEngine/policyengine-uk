@@ -1,4 +1,7 @@
 from policyengine_uk.model_api import *
+from policyengine_uk.variables.gov.dwp.can_claim_tax_credits_before_uc import (
+    new_working_age_claim_before_uc,
+)
 
 
 class income_support_eligible(Variable):
@@ -7,14 +10,17 @@ class income_support_eligible(Variable):
     label = "Whether eligible for Income Support"
     documentation = (
         "SSCBA 1992 s.124(1) sets the conditions for the claimant and, for "
-        "some of them, the claimant's partner. No new claims for Income "
+        "some of them, the claimant's partner. Before Universal Credit opens "
+        "in Northern Ireland either adult in a hand-entered family claiming "
+        "all entitlements can make a new claim absent a report (SR 2017/190 "
+        "art 24). Otherwise no new claims for Income "
         "Support can be made, and a partner who takes over an award makes a "
         "new claim, so the claimant is the one of the claimant and partner "
         "who has the existing award. The model takes that to be whichever of "
         "them reports Income Support (income_support_reported); if both do, "
         "either can be the claimant. The bar on new claims (UC (Transitional "
         "Provisions) Regs 2014 reg 6A(1)) is in force from 25 July 2022; the "
-        "model applies this reading in every year as a simplification. The "
+        "model otherwise applies this reading in every year. The "
         "claimant must be under the "
         "qualifying age for State Pension Credit, fall within a prescribed "
         "category the model covers (a carer, a lone parent of a young child, "
@@ -72,9 +78,12 @@ class income_support_eligible(Variable):
         # the claimant is whichever of them has the existing award. The model
         # takes that to be the claimant or partner who reports Income Support.
         # Reg 6A was inserted from 25 July 2022 (SI 2022/752); the model
-        # applies this reading in every year as a simplification.
+        # excepts Northern Ireland before UC under SR 2017/190 art 24.
         has_award = claimant_or_partner & (
             person("income_support_reported", period) > 0
+        )
+        new_claim = new_working_age_claim_before_uc(benunit, period) & ~benunit.any(
+            has_award
         )
         # s.124(1)(e), reg 4ZA and Sch 1B: the claimant falls within a
         # prescribed category. The model covers three of them. Para 1 is a
@@ -90,13 +99,11 @@ class income_support_eligible(Variable):
         # or one placed for adoption. The looked-after flag also marks a
         # child living away in a local authority's care, whom para 2 does not
         # cover, and the model cannot tell the two apart. Para 4 is a carer.
-        youngest_child_5_or_under = (
-            benunit("youngest_child_age_for_legacy_benefits", period)
-            <= IS.eligibility.lone_parent_youngest_child_age_limit
-        )
-        lone_parent_with_young_child = (
-            benunit("is_lone_parent", period) & youngest_child_5_or_under
-        )
+        # Preserve the annual inclusive approximation for continuing awards.
+        age = benunit("youngest_child_age_for_legacy_benefits", period)
+        limit = IS.eligibility.lone_parent_youngest_child_age_limit
+        young_child = where(new_claim, age < limit, age <= limit)
+        lone_parent_with_young_child = benunit("is_lone_parent", period) & young_child
         placed_child = (
             person("is_child_or_young_person_placed_with_family", period)
             & person("is_child_for_child_benefit", period)
@@ -146,7 +153,7 @@ class income_support_eligible(Variable):
             "has_assessed_esa_contrib_award", period
         )
         claimant = (
-            has_award
+            (has_award | (claimant_or_partner & benunit.project(new_claim)))
             & prescribed_category
             & under_qualifying_age
             & no_contributory_esa

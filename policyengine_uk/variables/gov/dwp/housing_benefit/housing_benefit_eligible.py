@@ -1,4 +1,7 @@
 from policyengine_uk.model_api import *
+from policyengine_uk.variables.gov.dwp.can_claim_tax_credits_before_uc import (
+    new_working_age_claim_before_uc,
+)
 from policyengine_uk.variables.household.income._householder_rent import (
     claim_share_of_direct_rent,
     householder_housing_claim_allowed,
@@ -23,7 +26,9 @@ class housing_benefit_eligible(Variable):
         "if, when the migration notice was issued, the claimant, or each "
         "joint claimant, was entitled to Working Tax Credit and not to "
         "Pension Credit; the model reads reported Working Tax Credit and "
-        "Pension Credit. Any "
+        "Pension Credit. Before Universal Credit opens in Northern Ireland, "
+        "a hand-entered working-age family claiming all entitlements can "
+        "also make a new claim (SR 2017/190 art 24). Any "
         "other family keeps Housing Benefit only while it continues an "
         "existing award (reported Housing Benefit) and does not claim "
         "Universal Credit. When DWP moves the family off a closed legacy "
@@ -155,7 +160,12 @@ class housing_benefit_eligible(Variable):
             )
         )
         return (
-            (pension_age | continuing_award | accommodation)
+            (
+                pension_age
+                | continuing_award
+                | accommodation
+                | new_working_age_claim_before_uc(benunit, period)
+            )
             & (social | renting)
             & liable
             & (capital <= limit)
