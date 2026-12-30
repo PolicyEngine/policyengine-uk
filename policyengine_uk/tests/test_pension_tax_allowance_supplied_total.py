@@ -5,6 +5,12 @@ import pytest
 from policyengine_uk import Simulation
 from policyengine_uk.tests.test_cps_marriage_tax_reforms import CPS, EXPANDED, couple
 from policyengine_uk.tests.test_pensioner_personal_allowance import PENSIONER
+from policyengine_uk.variables.gov.hmrc.income_tax.allowances.allowances import (
+    allowances,
+)
+from policyengine_uk.variables.gov.hmrc.income_tax.reliefs.pension_tax_allowance import (
+    OTHER_RELIEFS_IN_ALLOWANCES,
+)
 
 pytestmark = pytest.mark.usefixtures("cloned_uk_tax_benefit_system")
 
@@ -88,6 +94,43 @@ def test_other_reliefs_in_the_total_do_not_raise_the_allowance():
     assert sim.calculate("pension_tax_allowance", 2027)[0] == pytest.approx(
         3.28, abs=0.01
     )
+
+
+def test_every_other_part_of_the_total_is_known():
+    assert set(allowances.adds) == {"personal_allowance", *OTHER_RELIEFS_IN_ALLOWANCES}
+
+
+@pytest.mark.parametrize(
+    "amount, pension, total, gift, receipt, reduction, tax",
+    [
+        # £13,000 - £1,300 given + £870 = £12,570. The maximum follows the
+        # £13,000: ceil(20% of £36.40) = £8 of the £93.28.
+        (13_000, 13_036.40, 12_570, 870, {"marriage_allowance": 1_300}, 8, 85.28),
+        # £12,570 and a £200 gift: £94 less £150 / 3. Tax £416.40 x 20%.
+        (20_000, 13_186.40, 12_770, 200, {}, 44, 39.28),
+        (20_000, 13_186.40, 12_770.37, 200.37, {}, 44, 39.21),
+        (20_000, 13_186.40, 12_769.99, 200, {}, 0, 83.28),
+    ],
+)
+def test_reliefs_entered_by_name_come_out_of_the_total(
+    amount, pension, total, gift, receipt, reduction, tax
+):
+    pensioner = dict(
+        age=70,
+        private_pension_income=pension,
+        state_pension=0,
+        allowances=total,
+        charitable_investment_gifts=gift,
+    )
+    spouse = dict(age=55, employment_income=30_000, allowances=12_570, **receipt)
+    sim = Simulation(
+        situation=couple(2027, pensioner, spouse, married=bool(receipt)),
+        reform={PENSIONER: {"2027": amount}},
+    )
+    assert sim.calculate("pension_tax_allowance", 2027)[0] == pytest.approx(
+        reduction, abs=0.01
+    )
+    assert sim.calculate("income_tax", 2027)[0] == pytest.approx(tax, abs=0.01)
 
 
 @pytest.mark.parametrize("supplied", [False, True])
