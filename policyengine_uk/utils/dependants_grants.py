@@ -3,6 +3,68 @@
 import numpy as np
 
 from policyengine_uk.utils.single_precision import exact_amount
+from policyengine_uk.utils.supplied_inputs import (
+    is_supplied_input,
+    stored_supplied_value,
+)
+
+
+def assessed_component(person, period, name, sources=()):
+    """Reg 42 and reg 47 use the prior financial year, two years back.
+
+    Keep current family roles. Look for income records for each individual,
+    ignoring calculated and carried amounts. A zero alone may be an API
+    default, so require a dated age as evidence of a return for that person.
+    """
+    current = person(name, period)
+    prior = period.last_year.last_year
+    if prior.start.year < 2015:
+        return current
+
+    def entered(variable):
+        value = stored_supplied_value(
+            person.get_holder(variable), prior, person.simulation.branch_name
+        )
+        if value is not None and is_supplied_input(person, variable, prior, value):
+            return value
+        return None
+
+    evidence = np.zeros(person.count, dtype=bool)
+    found = False
+    for source in (name, *sources):
+        value = entered(source)
+        if value is not None:
+            evidence |= value != 0
+            found = True
+    if not found:
+        return current
+    age = entered("age")
+    if age is not None:
+        evidence |= age > 0
+    if not evidence.any():
+        return current
+    return np.where(evidence, person(name, prior), current)
+
+
+INCOME_SOURCES = (
+    "employment_income",
+    "self_employment_income",
+    "private_pension_income",
+    "savings_interest_income",
+    "dividend_income",
+    "miscellaneous_income",
+    "property_income",
+)
+
+
+def after_childcare(person, period, contribution):
+    """Reg 103(a)-(b). Subtract the amounts before any contribution."""
+    return np.maximum(
+        0,
+        contribution
+        - person("adult_dependants_grant_before_contribution", period)
+        - person("childcare_grant_before_contribution", period),
+    )
 
 
 def grant_terms(person, period, parameters, *, learning=False):

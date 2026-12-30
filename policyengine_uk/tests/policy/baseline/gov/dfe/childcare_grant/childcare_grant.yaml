@@ -81,7 +81,9 @@
   output:
     childcare_grant: [17_796.48, 0, 0]
 
-- name: Childcare Grant income limit is strict for one child
+# Reg 47(2C) excludes income exceeding £20,107.23. At equality
+# the household proxy permits 85% of £5,000.
+- name: Childcare Grant household proxy includes the one-child limit
   period: 2025
   input:
     people:
@@ -102,8 +104,8 @@
         members: ["student", "child"]
         country: ENGLAND
   output:
-    childcare_grant_eligible: [false, false]
-    childcare_grant: [0, 0]
+    childcare_grant_eligible: [true, false]
+    childcare_grant: [4_250, 0]
 
 - name: Childcare Grant permits children under 17 with special educational needs
   period: 2025

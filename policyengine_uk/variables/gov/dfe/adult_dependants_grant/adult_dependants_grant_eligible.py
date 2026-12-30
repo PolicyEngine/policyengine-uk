@@ -16,7 +16,7 @@ class adult_dependants_grant_eligible(Variable):
     reference = "https://www.legislation.gov.uk/uksi/2011/1986/regulation/47"
     defined_for = "would_claim_adult_dependants_grant"
 
-    def formula(person, period, parameters):
+    def formula_2015_01_01(person, period, parameters):
         _, _, limit = grant_terms(person, period, parameters)
         country = person.household("country", period)
         in_england = country == country.possible_values.ENGLAND

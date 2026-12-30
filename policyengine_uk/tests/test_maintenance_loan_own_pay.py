@@ -271,7 +271,9 @@ def test_only_childcare_grant_still_counts_pay(
 def test_either_side_of_the_three_grants_limits(grant, limit, amount, pay):
     """The couple's income in 2025/26, with the student's pay or without any."""
     # With £9,000 of pay the partner alone is below both taper thresholds.
-    awards = (amount, 0, 0)
+    # Reg 47(2C): only income exceeding the limit ends eligibility.
+    # At equality the household proxy still covers £5,000 x 85%.
+    awards = (amount, amount, 0)
     if grant != "childcare_grant":
         awards = (
             (amount,) * 3

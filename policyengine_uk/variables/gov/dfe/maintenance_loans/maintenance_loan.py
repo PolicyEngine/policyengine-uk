@@ -42,7 +42,8 @@ class maintenance_loan(Variable):
         "https://www.legislation.gov.uk/uksi/2011/1986/regulation/105",
     )
 
-    def formula(person, period, parameters):
+    # The UK model's annual parameters are available from 2015.
+    def formula_2015_01_01(person, period, parameters):
         age = person("age", period)
         eligible = person("maintenance_loan_eligible", period)
 
@@ -52,7 +53,10 @@ class maintenance_loan(Variable):
 
         care_leaver = person("maintenance_loan_care_leaver", period)
         early = person("maintenance_loan_academic_year_before_august", period)
-        final_year = person("maintenance_loan_final_year", period)
+        # No 2016-cohort schedule exists for an earlier start.
+        final_year = person("maintenance_loan_final_year", period) & (
+            period.start.year - early.astype(int) >= 2016
+        )
 
         facts = (
             age,

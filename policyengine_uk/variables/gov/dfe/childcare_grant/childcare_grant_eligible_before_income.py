@@ -12,7 +12,7 @@ class childcare_grant_eligible_before_income(Variable):
     definition_period = YEAR
     defined_for = "would_claim_childcare_grant"
 
-    def formula(person, period, parameters):
+    def formula_2015_01_01(person, period, parameters):
         in_england = (
             person.household("country", period)
             == person.household("country", period).possible_values.ENGLAND
