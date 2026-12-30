@@ -1,4 +1,6 @@
 from policyengine_uk.model_api import *
+from policyengine_uk.utils.supplied_inputs import is_supplied_input, supplied_input
+from policyengine_uk.utils.uc_september import period_total, september_amount
 from policyengine_uk.variables.gov.dwp.universal_credit._assessment_periods import (
     awards_by_period,
     benefit_cap_reductions_by_period,
@@ -41,6 +43,9 @@ class uc_benefit_cap_reduction(Variable):
     )
 
     def formula(benunit, period, parameters):
+        split = september_amount(benunit, period, "uc_benefit_cap_reduction")
+        if split is not None:
+            return split
         # Reg 80(2A): where the welfare benefit is Housing Benefit, "the
         # amount to be used is nil". benefit_cap_welfare_benefits counts it
         # for the Housing Benefit cap (HB Regs 2006 reg 75C(2)(b));
@@ -63,4 +68,4 @@ class uc_benefit_cap_reduction(Variable):
         # benefits holds beside Universal Credit counts evenly over the year.
         known, awards = by_period
         capped = benefit_cap_reductions_by_period(benunit, period, awards)
-        return where(known, capped.sum(axis=0), reduction)
+        return where(known, period_total(benunit, period, capped), reduction)

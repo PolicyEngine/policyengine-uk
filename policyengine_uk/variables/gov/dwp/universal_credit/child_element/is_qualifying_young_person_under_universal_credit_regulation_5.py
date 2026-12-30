@@ -37,7 +37,7 @@ class is_qualifying_young_person_under_universal_credit_regulation_5(Variable):
         # Reg. 5(1)(a): no education or training condition.
         before_first_september_following_16th_birthday = person(
             "is_before_first_september_following_16th_birthday", period
-        )
+        ) & (person("uc_pre_september_periods", period) > 0)
         # Reg. 5(1)(b), (2) and (3).
         in_education_or_training = (
             person(
