@@ -95,7 +95,7 @@ class housing_benefit_special_earnings_disregard_eligible(Variable):
                 period,
                 [
                     "sda",
-                    "attendance_allowance",
+                    "attendance_allowance_for_annual_tests",
                     "dla_sc",
                     "dla_m",
                     "pip_dl",

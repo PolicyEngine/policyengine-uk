@@ -11,7 +11,12 @@ class attendance_allowance_weeks(Variable):
     documentation = (
         "Enter the number of weeks this year for which Attendance Allowance "
         "is payable at the selected rate. Leave out weeks covered by an "
-        "award that rules it out. Counts are limited to 0 to 52. If you "
+        "award that rules it out. In Scotland, count weeks of Pension Age "
+        "Disability Payment too. The model cannot pay a second rate in the "
+        "same year or check the count against other awards. Reaching State "
+        "Pension age after 6 October does not qualify you in that model year. "
+        "Annual receipt tests count more than 26 weeks. "
+        "Counts are limited to 0 to 52. If you "
         "leave this blank, the model assumes 52 weeks unless an award "
         "rules it out at any time in the year."
     )

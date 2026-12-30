@@ -113,7 +113,7 @@ class council_tax_reduction_applicant_has_non_dep_exemption(Variable):
         awards = parameters(period).gov.social_security_scotland
         exempting = (
             person("is_blind", period)
-            | (person("attendance_allowance", period) > 0)
+            | (person("attendance_allowance_for_annual_tests", period) > 0)
             | (person("pip_dl", period) > 0)
             | (care > 0)
             | (

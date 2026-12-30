@@ -1050,6 +1050,13 @@ finding = "person.entity.get_variable('attendance_allowance_weeks')"
 reason = "Read the input's default so a person who leaves weeks blank keeps the annual exclusion rule even when another person enters weeks. Zero and negative counts such as -1 must give no payment."
 
 [[include.exception]]
+rule = "core.formulas.variable-definitions"
+path = "policyengine_uk/variables/gov/dwp/attendance_allowance_for_annual_tests.py"
+function = "attendance_allowance_for_annual_tests.formula"
+finding = "person.entity.get_variable('attendance_allowance_weeks')"
+reason = "Use the same per-person omission value as the award so blank weeks preserve receipt and explicit counts of 26 or less do not qualify."
+
+[[include.exception]]
 rule = "core.formulas.stores-values"
 path = "policyengine_uk/variables/gov/hmrc/income_tax/allowances/uses_property_allowance.py"
 function = "with_route"

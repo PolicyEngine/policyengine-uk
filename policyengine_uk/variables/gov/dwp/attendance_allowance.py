@@ -8,13 +8,16 @@ class attendance_allowance(Variable):
     documentation = (
         "Attendance Allowance at the rate of the person's category "
         "(aa_category). The person must have reached pensionable age (65 "
-        "until 6 December 2018). The weeks paid exclude weeks of entitlement "
-        "to personal independence payment, Adult Disability Payment or the care component "
+        "until 6 December 2018). Leave out weeks of entitlement to personal "
+        "independence payment, Adult Disability Payment or the care component "
         "of disability living allowance. In Northern Ireland personal "
         "independence payment counts from 2 May 2016 and Adult Disability "
         "Payment from 21 October 2024. The model reads State Pension age "
         "at the middle of the tax year (is_SP_age). Without "
-        "attendance_allowance_weeks, an excluding award rules out the year."
+        "attendance_allowance_weeks, an excluding award rules out the year. "
+        "With attendance_allowance_weeks entered, the model pays that count "
+        "and does not check it against other awards. It cannot model a "
+        "second rate in the same year."
     )
     definition_period = YEAR
     unit = GBP

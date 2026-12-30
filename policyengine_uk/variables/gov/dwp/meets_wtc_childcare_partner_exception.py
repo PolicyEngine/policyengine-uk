@@ -6,7 +6,7 @@ from policyengine_uk.model_api import *
 INCAPACITY_BENEFITS = [
     "dla",
     "pip",
-    "attendance_allowance",
+    "attendance_allowance_for_annual_tests",
     "armed_forces_independence_payment",
     "sda",
     "incapacity_benefit",
