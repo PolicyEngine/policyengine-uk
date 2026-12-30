@@ -106,3 +106,60 @@ def test_separate_bills_and_claim_defaults():
     assert sim.calculate("uc_housing_costs_element", year)[0] == pytest.approx(
         12_000, abs=0.01
     )
+
+
+@pytest.mark.parametrize("reverse", [False, True])
+def test_tenants_from_family_shares(reverse):
+    year = 2026
+    people, families, homes = {}, {}, {}
+    expected = {}
+    # Schedule 4 para 34(4): bill / liable people × listed people.
+    # A third for one known tenant implies two for twice that share.
+    cases = [
+        ([35], [32, 30], third, 2 * third, 12_000, 8_000.0000)
+        for third in (1 / 3, 0.333, 0.3333333)
+    ] + [
+        # Two known partners imply four tenants. A child is listed only.
+        ([38, 36], [33, 31], 0.5, 0.5, 13_200, 6_600.0000),
+        ([38, 36], [33, 31, 7], 0.5, 0.5, 13_200, 9_900.0000),
+        # Fractional or impossible counts leave one unnamed tenant.
+        ([35], [32, 30], 0.4, 0.6, 12_000, 12_000.0000),
+        ([35], [32, 30], 0.25, 0.75, 12_000, 12_000.0000),
+        # The ratio is two, but the shares account for only 90% of the bill.
+        ([35], [32, 30], 0.3, 0.6, 12_000, 12_000.0000),
+    ]
+    for i, (first, second, a, b, bill, amount) in enumerate(cases):
+        members = [f"h{i}p{j}" for j in range(len(first + second))]
+        for j, (name, age) in enumerate(zip(members, first + second)):
+            people[name] = {
+                "age": {year: age},
+                "is_household_head": {year: j == 0},
+                "employment_income": {year: 6_000 if j == 0 and age == 35 else 0},
+            }
+        families[f"head{i}"] = {
+            "members": members[: len(first)],
+            "would_claim_uc": {year: False},
+            "would_claim_uc_at_legacy_closure": {year: False},
+            "share_of_household_rent": {year: a},
+        }
+        families[f"claim{i}"] = {
+            "members": members[len(first) :],
+            "would_claim_uc": {year: True},
+            "share_of_household_rent": {year: b},
+        }
+        homes[f"home{i}"] = {
+            "members": members,
+            "country": {year: "NORTHERN_IRELAND"},
+            "tenure_type": {year: "RENT_FROM_HA" if i % 2 else "RENT_FROM_COUNCIL"},
+            "rent": {year: bill},
+        }
+        expected[f"claim{i}"] = amount
+    if reverse:
+        families = dict(reversed(families.items()))
+    sim = Simulation(
+        situation={"people": people, "benunits": families, "households": homes}
+    )
+    rents = dict(zip(families, sim.calculate("uc_eligible_rent", year)))
+    assert [rents[key] for key in expected] == pytest.approx(
+        list(expected.values()), abs=0.001
+    )
