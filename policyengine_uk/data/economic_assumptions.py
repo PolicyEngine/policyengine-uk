@@ -1124,15 +1124,27 @@ _WELSH_COUNCILS = frozenset(
 )
 
 
+def _last_published_year(charge: Parameter) -> int:
+    """The first fiscal year whose 30 April value is the latest published charge."""
+    last = charge.values_list[0].instant_str
+    return int(last[:4]) + (last[5:] > "04-30")
+
+
 def add_council_tax_indices(parameters: ParameterNode) -> ParameterNode:
     """Index published Band D charges through the economic forecast horizon."""
     band_d = parameters.gov.local_authorities.council_tax.band_d
     weight_path = household_weight_growth_path()
     horizon = growth_horizon(parameters.gov.economic_assumptions.yoy_growth)
-    indices = {
-        nation: {"2026-01-01": 1.0} for nation in ("england", "scotland", "wales")
+    last_published = {
+        name: _last_published_year(charge)
+        for name, charge in band_d.amounts.children.items()
     }
-    for year in range(2027, horizon + 1):
+    # The index has to hold the last published year of every authority.
+    first = min(last_published.values())
+    indices = {
+        nation: {f"{first}-01-01": 1.0} for nation in ("england", "scotland", "wales")
+    }
+    for year in range(first + 1, horizon + 1):
         # Before annualisation the year's rates are those on 30 April.
         date = f"{year}-04-30"
         factors = _national_bill_factors(parameters, date, date, weight_path)
@@ -1157,12 +1169,10 @@ def add_council_tax_indices(parameters: ParameterNode) -> ParameterNode:
             nation = "scotland"
         elif name in _WELSH_COUNCILS:
             nation = "wales"
-        last = charge.values_list[0].instant_str
-        year = int(last[:4]) + (last[5:] > "04-30")
         # Base mode rounds half pennies up and never compounds rounded bills.
         charge.metadata["uprating"] = {
             "parameter": f"{band_d.name}.{nation}_index",
-            "base": {"period": f"{year}-04-30"},
+            "base": {"period": f"{last_published[name]}-04-30"},
             "rounding": {"type": "nearest", "interval": 0.01},
         }
         # January-only histories already have their annual values. A dated
