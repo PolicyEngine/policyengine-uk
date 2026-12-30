@@ -1,0 +1,324 @@
+# Oxford 43 and 47, Merton 30 and Newham 30B (2026-27).
+# Oxford and Merton support £2,000, Newham 70% (£1,400).
+# A full-time student is separately exempt everywhere. Only Oxford
+# accepts every discount disregard, including STUDENTS_ETC alone.
+# Low or no pay costs £5.20 x 52 in Merton and £7.54 x 52 in Newham.
+# £30,000 / 52 costs £13.30 in Merton and £22.61 in Newham.
+# £19,000 / 52 costs £18.84 in Newham.
+- name: Oxford disregards the unpaid foreign language assistant living with the couple
+  period: 2026
+  absolute_error_margin: 0.01
+  input: &oxford
+    people: &family
+      applicant:
+        age: 40
+        is_claimant_or_partner: true
+      partner:
+        age: 18
+        is_claimant_or_partner: true
+        child_disability_payment: 393.90
+      adult: &assistant
+        age: 25
+        is_claimant_or_partner: true
+        is_relevant_person_for_council_tax_exemption: true
+    benunits:
+      couple:
+        members: [applicant, partner]
+        would_claim_uc: false
+      other:
+        members: [adult]
+        would_claim_uc: false
+    households:
+      home: &home
+        members: [applicant, partner, adult]
+        country: ENGLAND
+        local_authority: OXFORD
+        council_tax: 2_000
+  output:
+    council_tax_reduction: 2_000
+
+- name: Oxford working-age award with a paid foreign language assistant
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    <<: *oxford
+    people:
+      <<: *family
+      adult: &paid_assistant
+        <<: *assistant
+        employment_income: 30_000
+        weekly_hours: 35
+  output:
+    council_tax_reduction: 2000.00
+
+- name: Oxford working-age award with an unpaid apprentice
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    <<: *oxford
+    people:
+      <<: *family
+      adult: &apprentice
+        age: 25
+        is_claimant_or_partner: true
+        council_tax_liability_disregard_category: STUDENTS_ETC
+  output:
+    council_tax_reduction: 2000.00
+
+- name: Oxford working-age award with a paid apprentice
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    <<: *oxford
+    people:
+      <<: *family
+      adult: &paid_apprentice
+        <<: *apprentice
+        employment_income: 5_200
+        weekly_hours: 20
+  output:
+    council_tax_reduction: 2000.00
+
+- name: Oxford working-age award with an unpaid full-time student
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    <<: *oxford
+    people:
+      <<: *family
+      adult: &student
+        <<: *assistant
+        current_education: POST_SECONDARY
+        is_in_full_time_education: true
+  output:
+    council_tax_reduction: 2000.00
+
+- name: Oxford working-age award with a paid full-time student
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    <<: *oxford
+    people:
+      <<: *family
+      adult: &paid_student
+        <<: *student
+        employment_income: 5_200
+        weekly_hours: 10
+  output:
+    council_tax_reduction: 2000.00
+
+- name: Merton working-age award with an unpaid foreign language assistant
+  period: 2026
+  absolute_error_margin: 0.01
+  input: &merton
+    <<: *oxford
+    households:
+      home:
+        <<: *home
+        local_authority: MERTON
+  output:
+    council_tax_reduction: 1729.60
+
+- name: Merton working-age award with a paid foreign language assistant
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    <<: *merton
+    people:
+      <<: *family
+      adult: *paid_assistant
+  output:
+    council_tax_reduction: 1308.40
+
+- name: Merton working-age award with an unpaid apprentice
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    <<: *merton
+    people:
+      <<: *family
+      adult: *apprentice
+  output:
+    council_tax_reduction: 1729.60
+
+- name: Merton working-age award with a paid apprentice
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    <<: *merton
+    people:
+      <<: *family
+      adult: *paid_apprentice
+  output:
+    council_tax_reduction: 1729.60
+
+- name: Merton working-age award with an unpaid full-time student
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    <<: *merton
+    people:
+      <<: *family
+      adult: *student
+  output:
+    council_tax_reduction: 2000.00
+
+- name: Merton working-age award with a paid full-time student
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    <<: *merton
+    people:
+      <<: *family
+      adult: *paid_student
+  output:
+    council_tax_reduction: 2000.00
+
+- name: Newham working-age award with an unpaid foreign language assistant
+  period: 2026
+  absolute_error_margin: 0.01
+  input: &newham
+    <<: *oxford
+    households:
+      home:
+        <<: *home
+        local_authority: NEWHAM
+  output:
+    council_tax_reduction: 1007.92
+
+- name: Newham working-age award with a paid foreign language assistant
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    <<: *newham
+    people:
+      <<: *family
+      adult:
+        <<: *paid_assistant
+        employment_income: 19_000
+  output:
+    council_tax_reduction: 420.32
+
+- name: Newham working-age award with an unpaid apprentice
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    <<: *newham
+    people:
+      <<: *family
+      adult: *apprentice
+  output:
+    council_tax_reduction: 1007.92
+
+- name: Newham working-age award with a paid apprentice
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    <<: *newham
+    people:
+      <<: *family
+      adult: *paid_apprentice
+  output:
+    council_tax_reduction: 1007.92
+
+- name: Newham working-age award with an unpaid full-time student
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    <<: *newham
+    people:
+      <<: *family
+      adult: *student
+  output:
+    council_tax_reduction: 1400.00
+
+- name: Newham working-age award with a paid full-time student
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    <<: *newham
+    people:
+      <<: *family
+      adult: *paid_student
+  output:
+    council_tax_reduction: 1400.00
+
+- name: Oxford pensioners still use the national rule for the assistant
+  # SI 2012/2885 Schedule 1 para 8(8)(b) excludes paragraph 4 students.
+  # £2,000 - 52 x £5.20.
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    <<: *oxford
+    people:
+      applicant:
+        age: 75
+        is_claimant_or_partner: true
+      partner:
+        age: 72
+        is_claimant_or_partner: true
+      adult: *assistant
+  output:
+    council_tax_reduction: 1_729.60
+
+# Merton paragraph 30(6). Supply the 2022-23 deduction (£4.20 x 52)
+# separately because the model backdates the 2026-27 rate.
+- name: Merton still deducts for an unpaid adult when the applicant receives ADP in 2022-23
+  period: 2022
+  absolute_error_margin: 0.01
+  input: &adp
+    <<: *merton
+    people:
+      applicant: &recipient
+        age: 40
+        adp_daily_living: 4_000
+      partner:
+        age: 35
+      adult:
+        age: 25
+        merton_council_tax_reduction_individual_non_dep_deduction: 218.40
+  output:
+    council_tax_reduction_applicant_has_non_dep_exemption: [false, false]
+    council_tax_reduction: 1_781.60
+
+- name: Merton first exempts a partner receiving ADP in 2023-24
+  period: 2023
+  absolute_error_margin: 0.01
+  input:
+    <<: *merton
+    people:
+      applicant:
+        age: 45
+      partner: *recipient
+      adult:
+        age: 25
+  output:
+    council_tax_reduction_applicant_has_non_dep_exemption: [true, false]
+    council_tax_reduction: 2_000
+
+- name: Merton still exempts an applicant receiving ADP in 2026-27
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    <<: *adp
+    people:
+      applicant: *recipient
+      partner:
+        age: 35
+      adult:
+        age: 25
+  output:
+    council_tax_reduction_applicant_has_non_dep_exemption: [true, false]
+    council_tax_reduction: 2_000
+
+- name: Newham charges the top rate for the same assistant earning £30,000
+  # £1,400 - £22.61 x 52.
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    <<: *newham
+    people:
+      <<: *family
+      adult: *paid_assistant
+  output:
+    council_tax_reduction: 224.28
