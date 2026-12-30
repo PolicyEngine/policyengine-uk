@@ -127,14 +127,19 @@ def test_universal_credit_cap_follows_the_same_start():
 
 
 def test_part_year_takes_a_share_of_a_small_award():
-    """The cap takes the whole of a 3,000 award for 310 of 365 days."""
+    """The cap takes the whole of a 3,000 award for 310 of 365 days. Universal
+    Credit is opened in Northern Ireland by a reform: claims began in 2017."""
     inputs = situation(2016, [dict(FAMILY, region="NORTHERN_IRELAND")])
     inputs["benunits"]["b0"].update(
         would_claim_uc={2016: True},
         universal_credit_pre_benefit_cap={2016: 3_000},
         uc_benefit_cap_welfare_benefits={2016: 36_000},
     )
-    simulation = Simulation(situation=inputs)
+    reform = Reform.from_dict(
+        {"gov.dwp.universal_credit.in_operation_in_northern_ireland": {"2016": True}},
+        country_id="uk",
+    )
+    simulation = Simulation(situation=inputs, reform=reform)
     assert simulation.calculate("uc_benefit_cap_reduction_after_floor", 2016)[
         0
     ] == pytest.approx(3_000 * 310 / 365, abs=0.01)
