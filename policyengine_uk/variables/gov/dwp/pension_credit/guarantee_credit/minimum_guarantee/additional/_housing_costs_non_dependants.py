@@ -218,7 +218,7 @@ def claimant_exempts_everyone(benunit, period):
         person("is_blind", period)
         # (b)(i) attendance allowance, and (ia) pension age disability payment,
         # which is entered as attendance allowance
-        | (person("attendance_allowance", period) > 0)
+        | (person("attendance_allowance_for_annual_tests", period) > 0)
         # (b)(ii) the care component of disability living allowance, and (iia) of
         # Scottish adult disability living allowance, which is entered the same way
         | (person("dla_sc", period) > 0)

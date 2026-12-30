@@ -290,6 +290,7 @@ BEREAVEMENT_SPLIT_INPUTS = frozenset(
 # Lease terms and rent values apply only in the year of grant (#2332).
 ONE_YEAR_FACTS = frozenset(
     {
+        "attendance_allowance_weeks",
         "best_start_expected_babies",
         "best_start_foods_pregnancy_paid_weeks",
         "best_start_pregnancy_weeks",
