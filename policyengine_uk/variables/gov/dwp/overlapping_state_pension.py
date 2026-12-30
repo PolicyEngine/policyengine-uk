@@ -88,7 +88,9 @@ class overlapping_state_pension(Variable):
         "For a reported pension, the overlap share uses the part up to the "
         "full rate and the excess above it, even where Microcosm supplies a "
         "split for uprating. Everywhere else it uses the components the "
-        "model sums. A State Pension "
+        "model sums. So enter basic_state_pension and "
+        "additional_state_pension separately where you know them: a total "
+        "within the full rate counts as basic. A State Pension "
         "supplied directly, with no components, overlaps in full as an "
         "input convention."
     )

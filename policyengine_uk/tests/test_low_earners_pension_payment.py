@@ -286,8 +286,10 @@ def test_an_election_the_relief_makes_possible_is_not_kept_without_it():
     "personal, interest, expected",
     [
         # Setting £10 of allowance against interest leaves £37,700 of wages
-        # taxed. That reaches the limit without exceeding it, so FA 2004
-        # s. 192(4) does not extend the limit on those wages.
+        # taxed. A penny more exceeds the limit and extends it (ITA 2007
+        # s. 25(2), FA 2004 s. 192(4)), so they can elect without the relief
+        # too. The law gives £142: £7,760 - £7,618. The model doesn't make that
+        # choice in the tax without relief, so it pays nothing.
         (13_000, 1_400, 0),
         # £7,760 - £7,538: they can elect either way.
         (13_000, 0, 222),
@@ -1052,6 +1054,22 @@ def test_source_pennies_at_the_higher_rate_limit(reverse):
             households=[["person_0", "person_1"], ["person_2"]],
         )
         assert sim.calculate(PAYMENT, 2026) == pytest.approx([*due, 120], abs=0.01)
+
+
+@pytest.mark.parametrize("penny,due", [(-1, 0), (0, 0), (1, 637.52)])
+def test_reported_state_pension_at_the_higher_rate_limit(penny, due):
+    # £41,887.60 of pay and £161.20 a week of State Pension are £50,270. The
+    # limit isn't passed, and £8,377.52 of relief is less than the £11,740 of
+    # tax saved. A penny above it, the annual allowance charge falls by £4,000.
+    person = worker(
+        41_887.60 + penny / 100,
+        41_887.60,
+        age=68,
+        employer_pension_contributions=38_112.40,
+        state_pension_reported=8_382.40,
+    )
+    payment = simulate(2026, [person]).calculate(PAYMENT, 2026)[0]
+    assert payment == pytest.approx(due, abs=0.02)
 
 
 @pytest.mark.parametrize("override,due", [({}, 0), ({"net_income": 50_270.01}, 2_514)])
