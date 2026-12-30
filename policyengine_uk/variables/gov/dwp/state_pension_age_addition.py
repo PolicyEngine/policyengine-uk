@@ -59,8 +59,13 @@ class state_pension_age_addition(Variable):
     def formula(person, period, parameters):
         assessed = assessed_category_d_mode(person, period)
         p = parameters(period).gov.dwp.state_pension.age_addition
-        data_year = state_pension_data_year(person, period)
-        reported = person("state_pension_reported", data_year) > 0
+        from policyengine_uk.utils.state_pension import (
+            observation_years,
+            observed_report,
+        )
+
+        raw = observed_report(person, period, observation_years(person, period))
+        reported = raw > 0
         components = (
             add(person, period, ["basic_state_pension", "additional_state_pension"]) > 0
         )
@@ -100,7 +105,9 @@ class state_pension_age_addition(Variable):
         # A report that the increase leaves too small for the legislated
         # addition holds only the rest of it. A reformed addition is paid in
         # full beside a report that held the legislated one.
-        rest = max_(0, person("state_pension_reported", period) - increase)
+        if hasattr(person.simulation.dataset, "years"):
+            raw = person("state_pension_reported", period)
+        rest = max_(0, raw - increase)
         legislated = current_law_state_pension().age_addition(period).amount
         short = (increase >= 0) & ~assessed & (rest < legislated * WEEKS_IN_YEAR)
         return where(short, min_(addition, rest), addition)

@@ -64,7 +64,14 @@ What to enter depends on what you know about the pension:
 | A pension whose rate changed during deferral other than by annual uprating | The total in payment | 0 |
 | A pension put off partly before 6 April 2005 and calculated for a later year | The total in payment | 0 |
 
-With zero weeks the model pays the reported amount as it stands. With weeks it
+Enter each person's total for the year it was observed. For example, £11,973
+in 2025-26 represents the full new pension of £230.25 a week. In 2026-27
+the same share pays £241.30 × 52, or £12,547.60. A later report replaces
+that person's earlier amount, even when the replacement is zero. A partner's
+entry leaves it alone. Enter any included annual late-claim increase as
+`state_pension_increase_in_payment` so that it follows prices separately.
+
+With zero weeks the model adds no further increase. With weeks it
 adds an increase on the whole reported amount apart from the age addition, so
 weeks entered beside a total that already includes the increase count it
 twice. Entering `state_pension` directly overrides the whole calculation.
@@ -672,7 +679,8 @@ triple lock, has £13.00 more than the baseline's £14,879.80. The model treats
 that £13.00 as additional pension, and pays it on top of the higher rate under
 the reform above. A pension reported for a year before 2032-33 isn't affected,
 because the full rates are the same under both. The year of the report is a
-dataset's first year; without a dataset, it is the simulated year.
+dataset's first year. For a household entered by hand, it is each person's
+latest report year up to and including the simulated year.
 
 In each year that the guarantee applies and `outturn` sets no rate, the rise is
 the highest of the triple lock elements still included and the rise needed to
