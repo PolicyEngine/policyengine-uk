@@ -65,11 +65,12 @@ def _applicable_amount_too_low(benunit, period, parameters):
     supported = claimant & person("esa_includes_support_component", period)
     if period.start.year >= 2015:
         # The applicable amount holds these components, and the full allowance
-        # with them.
+        # with them. Somebody under 25 whose work-related weeks bring that
+        # allowance is too young for a component from before April 2017.
         support, work = main_phase_weeks(benunit, period)
         contrib = parameters(period).gov.dwp.ESA.contrib
-        pays_work_component = contrib.work_related_activity_component > 0
-        counted = benunit.any((support > 0) | ((work > 0) & pays_work_component))
+        complete = (contrib.work_related_activity_component > 0) | lower_allowance
+        counted = benunit.any(support > 0) | (benunit.any(work > 0) & complete)
         supported = supported & (support == 0)
     too_low = esa & ~counted & (~has_premium | lower_allowance)
     # The support component (para 24) brings the enhanced disability premium
@@ -120,6 +121,11 @@ def _earnings_disregard_too_low(benunit, period):
     # counts here for a single claimant only.
     single = benunit("is_housing_benefit_single_claimant", period)
     permitted_work = benunit.any(earner & award) | (works & single & limited_capability)
+    # It adds nothing where the other disregard takes all the pay off.
+    permitted_work = permitted_work & (
+        benunit("housing_benefit_net_earnings", period)
+        > benunit("housing_benefit_special_earnings_disregard", period)
+    )
     # The permitted-work amount replaces the others (para 10A(2)). An income
     # entered for the family already takes its disregards off.
     return (
