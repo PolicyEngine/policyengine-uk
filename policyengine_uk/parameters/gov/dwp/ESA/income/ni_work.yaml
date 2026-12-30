@@ -1,0 +1,10 @@
+description: Northern Ireland adds this weekly work-related activity component to income-related ESA for the pre-Universal Credit claims modelled here.
+metadata:
+  label: Northern Ireland ESA work-related activity component
+  unit: currency-GBP
+  period: week
+  reference:
+    - title: Employment and Support Allowance Regulations (Northern Ireland) 2008, Schedule 4
+      href: https://www.legislation.gov.uk/nisr/2008/280/schedule/4/2016-04-06
+values:
+  2015-04-01: 29.05
