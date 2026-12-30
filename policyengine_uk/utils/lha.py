@@ -34,6 +34,8 @@ from pathlib import Path
 import numpy as np
 import pandas as pd
 
+from policyengine_uk.utils.benefit_unit import occupied_value
+
 CATEGORIES = ("A", "B", "C", "D", "E")
 
 # The first determination the model recomputes from its rules rather than
@@ -498,4 +500,5 @@ def benunit_lha(
     brma_index = table["brmas"].get_indexer(brma)
     category_index = pd.Index(CATEGORIES).get_indexer(category)
     values = table[measure][np.maximum(brma_index, 0), np.maximum(category_index, 0)]
-    return np.where((brma_index < 0) | (category_index < 0), np.nan, values)
+    rate = np.where((brma_index < 0) | (category_index < 0), np.nan, values)
+    return occupied_value(benunit, rate)
