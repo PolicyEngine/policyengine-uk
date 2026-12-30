@@ -7,7 +7,7 @@ from policyengine_uk import Simulation
 INCREASE = "gov.dwp.universal_credit.standard_allowance.temporary_increase"
 
 
-def simulate(grants, reform=None, allowance=None, couple=False):
+def simulate(grants, reform=None, allowance=None, couple=False, advances=None):
     people, units, homes = {}, {}, {}
     for i, grant in enumerate(grants):
         student = f"student{i}"
@@ -31,6 +31,12 @@ def simulate(grants, reform=None, allowance=None, couple=False):
         }
         if allowance is not None:
             unit["uc_standard_allowance"] = {2021: allowance}
+        if advances is not None:
+            del unit["uc_deduction_rate"]
+            unit["uc_has_deduction"] = {2021: True}
+            unit["uc_latent_deduction_rate"] = {2021: 0}
+            unit["uc_deduction_combination"] = {2021: "ADVANCE_ONLY"}
+            unit["uc_advance_repayment_amount"] = {2021: advances[i]}
         units[str(i)] = unit
         homes[str(i)] = {"members": members}
     return Simulation(
@@ -81,4 +87,61 @@ def test_couple_in_either_order_beside_another_household():
     sim = simulate([7500, 7500, 0], couple=True)
     assert sim.calculate("uc_deductions", 2021) == pytest.approx(
         [6 * 29.83, 6 * 29.83, (509.91 * 12 + 86.67 * 6) * 0.05], abs=0.01
+    )
+
+
+def test_entered_allowance_with_wages():
+    # £4,416.48 / 12 ± £86.67 / 2 rounds to £411.38 and £324.71.
+    # At the model's annual 63% taper, subtract £315, £346.50, £378
+    # or £409.50 and floor each of the twelve awards separately.
+    sim = simulate([0] * 4, allowance=4416.48)
+    sim.set_input("employment_income", 2021, [6000, 6600, 7200, 7800])
+    sim.set_input("uc_deduction_rate", 2021, [0] * 4)
+    assert sim.calculate("universal_credit", 2021) == pytest.approx(
+        [636.5400, 389.2800, 200.2800, 11.2800], abs=0.001
+    )
+
+
+def test_entered_allowance_with_grants():
+    # £325 or £380 counted. Six awards of £86.38 or £31.38.
+    # 5% of £411.375 rounds to £20.57. At 25% leave one penny.
+    sim = simulate([5220] * 3 + [5880] * 3, allowance=4416.48)
+    sim.set_input("uc_deduction_rate", 2021, [0, 0.05, 0.25] * 2)
+    assert sim.calculate("universal_credit", 2021) == pytest.approx(
+        [518.2800, 394.8600, 0.0600, 188.2800, 64.8600, 0.0600], abs=0.001
+    )
+
+
+def test_fixed_advance_with_grant():
+    # Six awards of £411.51 - £325, each repaying £900 / 12.
+    sim = simulate([5220], advances=[900])
+    assert sim.calculate("uc_deductions", 2021)[0] == pytest.approx(450.0000, abs=0.001)
+    assert sim.calculate("universal_credit", 2021)[0] == pytest.approx(
+        69.0600, abs=0.001
+    )
+
+
+def test_advance_cap_in_each_period():
+    # £1 of student income. The 25% caps round to £81.21 and £102.88.
+    monthly = [81.20, 81.21, 81.22, 102.87, 102.88, 102.89]
+    sim = simulate([1332] * 6, advances=[12 * amount for amount in monthly])
+    assert sim.calculate("uc_deductions", 2021) == pytest.approx(
+        [974.4000, 974.5200, 974.5800, 1104.4800, 1104.5400, 1104.5400],
+        abs=0.001,
+    )
+
+
+def test_cash_and_percentage_share_the_cap_unless_final_rate_entered():
+    sim = simulate([1332], advances=[900])
+    sim.set_input("uc_deduction_combination", 2021, ["GOVERNMENT_ONLY"])
+    sim.set_input("uc_latent_deduction_rate", 2021, [0.05])
+    # £75 + £20.58 in six periods, capped at £81.21 in the other six.
+    assert sim.calculate("uc_deductions", 2021)[0] == pytest.approx(
+        1060.7400, abs=0.001
+    )
+    entered = simulate([1332])
+    entered.set_input("uc_advance_repayment_amount", 2021, [900])
+    # The entered 5% replaces both demands: 6 × (£20.58 + £16.24).
+    assert entered.calculate("uc_deductions", 2021)[0] == pytest.approx(
+        220.9200, abs=0.001
     )
