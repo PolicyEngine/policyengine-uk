@@ -1,5 +1,6 @@
 from policyengine_uk.model_api import *
 from policyengine_uk.utils.child_benefit import (
+    chargeable_child_benefit,
     child_benefit_charge_percentage,
     round_down_to_pounds,
 )
@@ -11,8 +12,8 @@ class CB_HITC(Variable):
     label = "Child Benefit High-Income Tax Charge"
     documentation = (
         "The appropriate percentage of the Child Benefit received, charged on "
-        "the claimant or partner with the higher adjusted net income, never on "
-        "a child or young person in the family. Section 681C(3) "
+        "the recipient or a partner with higher adjusted net income. A young "
+        "person can be entitled in their own right. Section 681C(3) "
         "rounds down the Child Benefit total and the charge to whole pounds, "
         "and the percentage to a whole number."
     )
@@ -35,7 +36,7 @@ class CB_HITC(Variable):
     defined_for = "is_liable_for_child_benefit_charge"
 
     def formula(person, period, parameters):
-        CB_received = round_down_to_pounds(person.benunit("child_benefit", period))
+        CB_received = chargeable_child_benefit(person, period, parameters)
         hitc = parameters(period).gov.hmrc.income_tax.charges.CB_HITC
         income = person("child_benefit_charge_income", period)
         percentage = child_benefit_charge_percentage(

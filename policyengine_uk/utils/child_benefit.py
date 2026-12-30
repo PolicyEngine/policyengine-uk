@@ -1,5 +1,77 @@
 import numpy as np
 from policyengine_uk.utils.rank_members import rank_members
+from policyengine_uk.utils.reform_roles import reform_roles
+from policyengine_uk.utils.supplied_inputs import is_supplied_input
+
+
+def separate_recipients(person, period, parameters):
+    """Identify reports outside a couple with an award of its own.
+
+    Two reports alone do not distinguish duplicate reports of one award.
+    Keep the joint reform's single assessment and current role overrides.
+    """
+    report = person("child_benefit_reported", period)
+    if not (report > 0).any() or not is_supplied_input(
+        person, "child_benefit_reported", period, report
+    ):
+        return None
+    p = parameters(period)
+    if p.gov.contrib.conservatives.cb_hitc_household:
+        return None
+    minimum = p.household.demographic.hbai.dependent_child.age_limit
+    recipient = (report > 0) & (person("age", period) >= minimum)
+    if not (person.benunit.sum(recipient) > 1).any():
+        return None
+    pair, marked = reform_roles(person, period, identify_pair=True)
+    roles = person("is_claimant_or_partner", period)
+    separate = (
+        recipient
+        & ~pair
+        & (~marked | roles)
+        & (person.benunit.sum(pair) == 2)
+        & person.benunit.any(pair & recipient)
+    )
+    if not separate.any():
+        return None
+    return separate, np.where(recipient & (pair | separate), report, 0), pair
+
+
+def separate_awards(person, period, parameters, split, *, neutralized=False):
+    """Each independent report and the couple's combined reports, before rounding.
+
+    Apply the family's opt-out choice to each award using its own payer's
+    income. Both partners need the same base if pension relief changes
+    which of them pays the charge.
+    """
+    separate, report, _ = split
+    liable = person("is_liable_for_child_benefit_charge", period)
+    pair_total = person.benunit.sum(np.where(separate, 0, report))
+    award = np.where(separate, report, pair_total)
+    opts_out = person.benunit("child_benefit_opts_out", period)
+    if opts_out.any() and not neutralized:
+        hmrc = parameters(period).gov.hmrc
+        band = hmrc.income_tax.charges.CB_HITC
+        income = person("child_benefit_charge_income", period)
+        pair_income = person.benunit.sum(np.where(liable & ~separate, income, 0))
+        share = child_benefit_charge_share(
+            np.where(separate, income, pair_income),
+            band.phase_out_start,
+            band.phase_out_end,
+        )
+        withheld = (
+            opts_out & (share > 0) & (share >= hmrc.child_benefit.opt_out_charge_share)
+        )
+        award = np.where(withheld, 0, award)
+    return award
+
+
+def chargeable_child_benefit(person, period, parameters):
+    paid = person.benunit("child_benefit", period)
+    split = separate_recipients(person, period, parameters)
+    if split is not None:
+        awards = separate_awards(person, period, parameters, split)
+        paid = np.where(person.benunit.any(split[0]) & (paid > 0), awards, paid)
+    return round_down_to_pounds(paid)
 
 
 def charge_income(person, period, parameters, members=None):

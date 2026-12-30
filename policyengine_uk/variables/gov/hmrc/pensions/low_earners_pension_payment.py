@@ -1,5 +1,6 @@
 from policyengine_uk.model_api import *
 from policyengine_uk.utils.child_benefit import (
+    chargeable_child_benefit,
     child_benefit_charge_percentage,
     round_down_to_pounds,
 )
@@ -197,7 +198,7 @@ def income_charges(person, period, parameters):
     fact receives: the relief changes their income, not their awards."""
     charges = parameters(period).gov.hmrc.income_tax.charges
     child = charges.CB_HITC
-    child_benefit = round_down_to_pounds(person.benunit("child_benefit", period))
+    child_benefit = chargeable_child_benefit(person, period, parameters)
     winter = charges.winter_fuel_payment
     winter_payment = np.zeros(person.count)
     if winter.in_effect:
