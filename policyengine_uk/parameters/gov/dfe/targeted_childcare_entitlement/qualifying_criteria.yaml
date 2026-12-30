@@ -1,6 +1,8 @@
 description: The Department for Education designates these variables that determine qualification for targeted childcare entitlement beyond qualifying benefits.
 metadata:
   reference:
+    - title: The Free School Lunches and Milk (Universal Credit) (England) Order 2013, article 2
+      href: https://www.legislation.gov.uk/uksi/2013/650/made
     - title: The Local Authority (Duty to Secure Early Years Provision Free of Charge) Regulations 2014
       href: https://www.legislation.gov.uk/uksi/2014/2147/regulation/1
     - title: The Local Authority (Duty to Secure Early Years Provision Free of Charge) (Amendment) Regulations 2018
@@ -12,6 +14,7 @@ metadata:
   label: Qualifying criteria for targeted childcare entitlement
 values:
   2014-01-01:
+    - meets_universal_credit_criteria_for_targeted_childcare_entitlement
     - meets_working_tax_credit_criteria_for_targeted_childcare_entitlement
   2018-01-01:
     - meets_universal_credit_criteria_for_targeted_childcare_entitlement

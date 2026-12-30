@@ -17,8 +17,10 @@ from policyengine_uk.utils.aggregate_impact.measure import (
     _finite_metrics_check,
     _digest_tool_files,
     definitions_digest,
+    free_results,
     measure_reforms,
     tool_digest,
+    weighted_total,
 )
 from policyengine_uk.utils.aggregate_impact.reforms import load_reforms, parse_reforms
 from policyengine_uk.utils.aggregate_impact.spec import load_spec
@@ -53,7 +55,7 @@ class YearSim:
             }
         )
 
-    def calculate(self, variable, period, map_to=None, unweighted=True):
+    def calculate(self, variable, period, map_to=None, use_weights=False):
         if variable == "household_weight":
             return np.ones(N)
         return np.full(N, self.balance[int(period)] / N)
@@ -187,10 +189,10 @@ class TargetSim(YearSim):
             entity=SimpleNamespace(key="household")
         )
 
-    def calculate(self, variable, period, map_to=None, unweighted=True):
+    def calculate(self, variable, period, map_to=None, use_weights=False):
         if variable == "universal_credit":
             return np.full(N, self.target[int(period)] / N)
-        return super().calculate(variable, period, map_to, unweighted)
+        return super().calculate(variable, period, map_to, use_weights)
 
 
 def test_responsiveness_is_recorded_per_year():
@@ -240,6 +242,99 @@ def test_responsiveness_is_recorded_per_year():
         "fail", "fail", False, one_year["failing"], both_years["failing"]
     )
     assert verdict == "regression"
+
+
+class KeepingSim(YearSim):
+    """Records the years whose results it holds, until they are dropped."""
+
+    def __init__(self, balance_by_year, baseline=None):
+        super().__init__(balance_by_year)
+        self.baseline = baseline
+        self.held = set()
+        self.most_held = 0
+
+    def calculate(self, variable, period, map_to=None, unweighted=True):
+        self.held.add(int(period))
+        self.most_held = max(self.most_held, len(self.held))
+        if self.baseline is not None:
+            self.baseline.calculate(variable, period)
+        return super().calculate(variable, period, map_to, unweighted)
+
+    def _invalidate_all_caches(self):
+        self.held.clear()
+
+
+def test_the_reform_costings_hold_one_year_at_a_time():
+    baseline = {2025: 10.0, 2026: 20.0}
+    reform = parse_reforms({"reforms": [{"name": "Any", "parameters": {"a": 1}}]})
+    built = []
+
+    def factory(reform=None):
+        built.append(KeepingSim(baseline, KeepingSim(baseline)))
+        return built[-1]
+
+    rec = Recorder()
+    measure_reforms(
+        factory,
+        None,
+        baseline,
+        {},
+        reform,
+        YEARS,
+        rec,
+        baseline=_baseline(YearSim(baseline), YEARS),
+    )
+    # The rebuilt baseline and the reform, each with its own current-law copy.
+    assert len(built) == 2
+    for sim in built:
+        assert sim.most_held == sim.baseline.most_held == 1
+        assert not sim.held and not sim.baseline.held
+
+
+def test_dropping_a_year_changes_no_later_figure():
+    """The model's own reformed simulation, with and without the drop."""
+    from policyengine_uk import Microsimulation
+
+    situation = {
+        "people": {
+            "parent": {
+                "age": {year: 35 for year in YEARS},
+                "employment_income": {2025: 14_000, 2026: 15_000},
+            },
+            "child": {"age": {year: 6 for year in YEARS}},
+        },
+        "benunits": {"family": {"members": ["parent", "child"]}},
+        "households": {
+            "home": {
+                "members": ["parent", "child"],
+                "rent": {year: 9_000 for year in YEARS},
+            }
+        },
+    }
+    parameters = {
+        "gov.dwp.universal_credit.standard_allowance.amount.SINGLE_OLD": {
+            "2025-01-01.2030-12-31": 500
+        }
+    }
+
+    def figures(drop):
+        sim = Microsimulation(situation=situation, reform=parameters)
+        out = []
+        for year in YEARS:
+            for variable in ("gov_balance", "universal_credit"):
+                out.append(weighted_total(sim, variable, year))
+                out.append(weighted_total(sim.baseline, variable, year))
+            if drop:
+                free_results(sim)
+                for side in (sim, sim.baseline):
+                    holder = side.get_holder("universal_credit")
+                    assert not holder.get_known_periods()
+        return out
+
+    kept = figures(False)
+    assert figures(True) == kept
+    # The reform moves both figures, so the two sides are told apart.
+    assert all(kept[i] != kept[i + 1] for i in range(0, len(kept), 2))
 
 
 @settings(max_examples=100, deadline=None)
@@ -538,7 +633,7 @@ class StubSim:
             parameters=SimpleNamespace(),
         )
 
-    def calculate(self, variable, period, map_to=None, unweighted=True):
+    def calculate(self, variable, period, map_to=None, use_weights=False):
         if variable.endswith("_weight"):
             return np.ones(self.n)
         if variable == "household_id":
@@ -732,7 +827,7 @@ class ArraySim:
             variables={v: SimpleNamespace(entity=entity) for v in names}
         )
 
-    def calculate(self, variable, period, map_to=None, unweighted=True):
+    def calculate(self, variable, period, map_to=None, use_weights=False):
         if variable.endswith("_weight"):
             return np.ones(self.n)
         if variable == "gov_balance" and variable not in self.values:
@@ -932,7 +1027,7 @@ class HbaiSim:
         }
         self.tax_benefit_system = SimpleNamespace(variables=self.values)
 
-    def calculate(self, variable, period, map_to=None, unweighted=True):
+    def calculate(self, variable, period, map_to=None, use_weights=False):
         return self.values.get(variable, np.zeros(2))
 
 
