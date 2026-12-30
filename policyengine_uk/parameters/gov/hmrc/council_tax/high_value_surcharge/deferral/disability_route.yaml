@@ -1,0 +1,16 @@
+description: >
+  Whether an owner can defer the High Value Council Tax Surcharge, whatever
+  their income and savings, because a member of the household meets the
+  disability criteria. The government's response of 28 October 2026 confirms
+  this route. The OBR's costing of 2 April 2026 did not have it.
+values:
+  2028-01-01: true
+metadata:
+  unit: bool
+  period: year
+  label: High Value Council Tax Surcharge deferral disability route
+  reference:
+    - title: "High Value Council Tax Surcharge: Summary of Responses and Government response (28 October 2026), section 4"
+      href: https://www.gov.uk/government/consultations/high-value-council-tax-surcharge/outcome/high-value-council-tax-surcharge-summary-of-responses-and-government-response#supporting-those-with-limited-ability-to-pay
+    - title: High Value Council Tax Surcharge consultation (19 May 2026), Supporting those with limited ability to pay
+      href: https://www.gov.uk/government/consultations/high-value-council-tax-surcharge/high-value-council-tax-surcharge

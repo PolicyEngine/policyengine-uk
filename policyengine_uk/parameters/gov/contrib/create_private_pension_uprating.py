@@ -7,7 +7,8 @@ from policyengine_uk.parameters.gov.economic_assumptions.lagged_series import (
     lag_source_years,
 )
 
-FIRST_YEAR = 2020
+# Start in the first model year so earlier pensions use each year's lagged RPI.
+FIRST_YEAR = 2015
 
 
 def add_private_pension_uprating_factor(
@@ -21,8 +22,8 @@ def add_private_pension_uprating_factor(
         "gov.economic_assumptions.yoy_growth.obr.private_pension_index",
         data={
             "values": values,
-            # Anchor the index at 1 on 1 January 2019 so it includes the
-            # 2020 growth, the first listed (#2692).
+            # Start the index on 1 January 2014 so it includes the
+            # 2015 growth, the first listed (#2692).
             "metadata": {"index_base_year": FIRST_YEAR - 1},
         },
     )

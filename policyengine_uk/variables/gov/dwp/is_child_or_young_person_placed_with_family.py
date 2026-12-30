@@ -16,7 +16,8 @@ class is_child_or_young_person_placed_with_family(Variable):
         "Jobseeker's Allowance, income-related Employment and Support "
         "Allowance and Housing Benefit they are not a member of the "
         "claimant's household, and under Housing Benefit they do not occupy "
-        "the claimant's dwelling. Since SI 2017/901, HB reg 21(3)(a) refers "
+        "the claimant's dwelling, unless the Leaving Care Act excludes them "
+        "(see below). Since SI 2017/901, HB reg 21(3)(a) refers "
         "to a placement under section 22C(2) of the Children Act 1989, "
         "which is placement with a parent; foster placements are under "
         "s.22C(5)-(6), and the earlier text referred to s.23(2)(a). The "
@@ -27,10 +28,9 @@ class is_child_or_young_person_placed_with_family(Variable):
         "19(2)(c) excludes from 'young person' anyone to whom the Children "
         "(Leaving Care) Act 2000 s.6 applies, such as an eligible child aged "
         "16 or 17 who has been looked after for 13 weeks since age 14; such "
-        "a person is an occupier, not placed. The model applies that exclusion "
-        "only to someone who is not placed "
-        "(is_care_leaver_outside_housing_benefit_family), and treats every "
-        "looked-after qualifying young person as placed."
+        "a person is an occupier, not placed. Housing Benefit leaves such a "
+        "16- or 17-year-old out of the placed children and young persons "
+        "(is_placed_child_or_young_person_for_housing_benefit)."
     )
     definition_period = YEAR
     reference = (

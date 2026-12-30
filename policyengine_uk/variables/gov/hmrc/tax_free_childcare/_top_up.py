@@ -3,6 +3,7 @@
 claim (tax_free_childcare_without_universal_credit)."""
 
 from policyengine_uk.model_api import *
+from policyengine_uk.utils.supplied_inputs import is_supplied_input
 
 # The entries of gov.hmrc.tax_free_childcare.disqualifying_benefits that
 # are Universal Credit. A family can drop these by not claiming; the tax
@@ -32,6 +33,22 @@ def meets_tax_free_childcare_family_conditions(benunit, period):
     work_eligible = benunit("tax_free_childcare_work_condition", period)
     return np.logical_and.reduce(
         [has_qualifying_child, meets_income_condition, work_eligible]
+    )
+
+
+def tax_free_childcare_declaration_periods(benunit, period, parameters):
+    """The three-month declaration periods in the year open to an eligible
+    family: fewer where the applicant or a partner needs the critical worker
+    income limit, which began on 21 July 2020 (SI 2020/656 reg 1)."""
+    p = parameters(period).gov.hmrc.tax_free_childcare
+    needs_critical_worker_limit = benunit.any(
+        benunit.members("is_claimant_or_partner", period)
+        & benunit.members("tax_free_childcare_critical_worker_income_exception", period)
+    )
+    return where(
+        needs_critical_worker_limit,
+        p.income.critical_worker_declaration_periods,
+        p.declaration_periods_per_year,
     )
 
 
@@ -74,6 +91,47 @@ def tax_free_childcare_top_up(person, period, parameters, eligible_periods):
         * share_of_year
     )
 
+    cap_fraction = eligible_fraction
+    # In 2020 the only age cut-off within the year is 5 September.
+    # It falls in the first assumed declaration, 21 July to 20 October.
+    # SI 2015/522 reg 12(3) counts through the following day for the
+    # maximum. Only spending through the last qualifying day is eligible.
+    # https://www.legislation.gov.uk/uksi/2015/522/regulation/12
+    if period.start.year == 2020 and not is_supplied_input(
+        person,
+        "tax_free_childcare_child_share_of_year",
+        period,
+        person("tax_free_childcare_child_share_of_year", period),
+    ):
+        parents = person("is_claimant_or_partner", period)
+        needs_exception = person.benunit.any(
+            parents
+            & person("tax_free_childcare_critical_worker_income_exception", period)
+        )
+        partial = (
+            needs_exception
+            & is_qualifying_child
+            & (eligible_periods > 0)
+            & (share_of_year < 1)
+        )
+        if partial.any():
+            # By 2020 the scheme was open from 6 April. The calculated
+            # share counts days from then through the last qualifying day.
+            year_start = np.datetime64("2020-04-06")
+            start = np.datetime64("2020-07-21")
+            year_days = (np.datetime64("2021-04-06") - year_start).astype(np.int64)
+            days = np.rint(share_of_year * year_days) - (start - year_start).astype(
+                np.int64
+            )
+            quarter = (np.datetime64("2020-10-21") - start).astype(np.int64)
+            annual_days = quarter * tax_free_childcare.declaration_periods_per_year
+            eligible_fraction = where(
+                partial, np.clip(days, 0, quarter) / annual_days, eligible_fraction
+            )
+            cap_fraction = where(
+                partial, np.clip(days + 1, 0, quarter) / annual_days, cap_fraction
+            )
+
     # The top-up is p.rate of the *total* paid to the provider, household and
     # government together — that is what the parameter's own description says
     # and what childcare_expenses records ("Total amount spent on childcare").
@@ -106,7 +164,7 @@ def tax_free_childcare_top_up(person, period, parameters, eligible_periods):
     max_amount = (
         where(qualifies_for_higher_amount, p.disabled_child, p.standard_child)
         * is_qualifying_child
-        * eligible_fraction
+        * cap_fraction
     )
 
     return min_(contribution, max_amount)

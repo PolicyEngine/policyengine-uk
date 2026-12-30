@@ -6,16 +6,14 @@ class adult_dependants_grant_dependants_income(Variable):
     entity = Person
     label = "Combined dependant and partner income for Adult Dependants' Grant"
     documentation = (
-        "Enter prior-year residual income of the partner and adult dependants plus "
-        "dependent children's net income. For care leavers the default approximates "
-        "this with other benefit-unit members' current net income and the separately "
-        "entered non-partner dependant income."
+        "For a care leaver, enter the partner's and adult dependants' prior-year "
+        "residual income plus dependent children's net income. Other students "
+        "can enter this total as adult_dependants_grant_household_income. "
+        "Both default to the same estimate for the calculation year."
     )
     definition_period = YEAR
     unit = GBP
     reference = "https://www.legislation.gov.uk/uksi/2011/1986/regulation/47/2026-08-01"
 
     def formula(person, period, parameters):
-        family = person.benunit.sum(person.benunit.members("net_income", period))
-        other = person("adult_dependants_grant_other_adult_income", period)
-        return family - person("net_income", period) + other
+        return person("student_support_dependants_income", period)

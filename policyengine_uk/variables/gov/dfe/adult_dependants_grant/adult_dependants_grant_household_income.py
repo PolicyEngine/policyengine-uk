@@ -1,21 +1,26 @@
 from policyengine_uk.model_api import *
-from policyengine_uk.variables.gov.dfe.maintenance_loans.maintenance_loan_household_income import (
-    household_income_for_dependants_grants,
-)
 
 
 class adult_dependants_grant_household_income(Variable):
     value_type = float
     entity = Person
-    label = "Adult Dependants' Grant household income"
+    label = "Dependants' income for Adult Dependants' Grant"
     documentation = (
-        "Household income used for Adult Dependants' Grant assessment. This can be set explicitly in simulations. "
-        "By default, the model uses the maintenance-loan assessed household income where that is entered. Otherwise it is "
-        "an older estimate, with the student's own pay and without the parents in a rented home."
+        "The partner's and adult dependants' residual income plus dependent "
+        "children's net income for regulation 47. Enter this total to override "
+        "the estimate. The student's own income is excluded here. Household "
+        "income for the separate contribution comes from maintenance_loan_household_income."
     )
     definition_period = YEAR
     unit = GBP
+    reference = "https://www.legislation.gov.uk/uksi/2011/1986/regulation/47"
     set_input = set_input_dispatch_by_period
 
     def formula(person, period, parameters):
-        return household_income_for_dependants_grants(person, period, parameters)
+        # Preserve the care-leaver override without letting an entry for
+        # one of them displace another student's calculated income.
+        return where(
+            person("maintenance_loan_care_leaver", period),
+            person("adult_dependants_grant_dependants_income", period),
+            person("student_support_dependants_income", period),
+        )

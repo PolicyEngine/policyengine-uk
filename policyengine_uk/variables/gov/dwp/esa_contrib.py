@@ -8,4 +8,4 @@ class esa_contrib(Variable):
     definition_period = YEAR
     unit = GBP
 
-    adds = ["esa_contrib_reported"]
+    adds = ["esa_contrib_reported_or_calculated"]

@@ -1,0 +1,15 @@
+description: Whether Scotland's separate Council Tax Reduction for homes in council tax bands E to H is in effect.
+values:
+  0001-01-01: false
+  2017-04-01: true
+metadata:
+  label: Scotland Council Tax Reduction for bands E to H in effect
+  unit: bool
+  period: year
+  reference:
+    - title: The Council Tax Reduction (Scotland) Amendment (No. 2) Regulations 2016 reg. 1 (commencement, 1 April 2017)
+      href: https://www.legislation.gov.uk/ssi/2016/253/regulation/1/made
+    - title: The Council Tax Reduction (Scotland) Regulations 2021 reg. 14 (persons under pension age, from 1 April 2022)
+      href: https://www.legislation.gov.uk/ssi/2021/249/regulation/14
+    - title: The Council Tax Reduction (State Pension Credit) (Scotland) Regulations 2012 reg. 14A (pensioners)
+      href: https://www.legislation.gov.uk/ssi/2012/319/regulation/14A

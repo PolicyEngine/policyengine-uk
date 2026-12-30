@@ -68,7 +68,7 @@ changes before they reach main. But the test itself is only pass or fail.
 The `Aggregate impact` workflow
 (`.github/workflows/aggregate-impact.yaml`) also costs these reforms on
 the base and head of each pull request from this repository that
-changes the package or its dependencies, for
+isn't a draft and changes the package or its dependencies, for
 2025-26 to 2031-32, and posts the comparison as a pull request comment,
 but the run keeps its results for only 30 days. When a
 change is intended, someone reruns

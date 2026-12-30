@@ -1,10 +1,6 @@
-description: Personal Allowance for pensioners.
+description: Minimum Personal Allowance before taper for people at State Pension age on 6 October. Zero follows the ordinary allowance.
 values:
-  2017-04-06: 11_500
-  2018-04-06: 11_850
-  2019-04-06: 12_500
-  2021-04-06: 12_570
-  2025-04-06: 12_570
+  2015-04-06: 0
 metadata:
   unit: currency-GBP
   label: Personal allowance for pensioners

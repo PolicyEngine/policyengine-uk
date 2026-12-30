@@ -1,4 +1,5 @@
 from policyengine_uk.model_api import *
+from policyengine_uk.utils.single_precision import whole_pence
 
 
 class is_uc_benefit_cap_exempt_earnings(Variable):
@@ -16,7 +17,9 @@ class is_uc_benefit_cap_exempt_earnings(Variable):
         "earnings. Income imputed by the minimum income floor (reg. 82(4)) "
         "and a dependant's earnings do not count. For a member of a couple "
         "claiming as a single person the couple's earnings combine. The "
-        "grace period (reg. 82(1)(b)) is not modelled. Housing Benefit has "
+        "grace period after earnings fall (reg. 82(1)(b)) covers part of a "
+        "year, so it is not here: uc_benefit_cap_grace_period_months enters "
+        "it. Housing Benefit has "
         "no earnings exception: its work exception is entitlement to working "
         "tax credit (HB Regs 2006 reg. 75E)."
     )
@@ -49,6 +52,8 @@ class is_uc_benefit_cap_exempt_earnings(Variable):
         uc_earned = benunit.sum(
             person("uc_individual_earned_income_before_mif", period) * claimant
         )
-        return uc_earned >= benunit(
-            "uc_benefit_cap_earnings_exception_threshold", period
+        # Compare to the penny: earnings that add up to the threshold in pounds
+        # and pence can come out a fraction of a penny below it.
+        return whole_pence(uc_earned) >= whole_pence(
+            benunit("uc_benefit_cap_earnings_exception_threshold", period)
         )

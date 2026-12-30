@@ -9,7 +9,7 @@
   output:
     # HB reg 3 and UC Sch 4 para 9. There is no other tenant.
     is_non_dependant_of_household_head: false
-    is_uc_non_dependant_of_household_head: false
+    uc_non_dependant_claim: 0
 
 - name: Jo and Lee share the deduction for a non-dependant in another family
   period: 2026

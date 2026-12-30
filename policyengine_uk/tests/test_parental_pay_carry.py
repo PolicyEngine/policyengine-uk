@@ -47,20 +47,25 @@ def test_neighbours_earnings_do_not_erase_carried_pay(
     ]
     sim = simulate_as_entered(2026, alone(people))
     # Complete facts below the earnings limit establish nil entitlement.
-    assert values(sim, pay + "_received", 2026) == pytest.approx(
-        [
-            carried,
-            carried,
-            weeks * 194.32,
-            0,
-            weeks * 116.10,
-            carried,
-            carried,
-            carried,
-            carried,
-        ],
-        abs=0.01,
-    )
+    # The first two keep 2025 earnings or continuous employment for the same
+    # birth (input_carry_over.yaml), so both have complete facts for 2026.
+    expected = [
+        weeks * 194.32,
+        weeks * 194.32,
+        weeks * 194.32,
+        0,
+        weeks * 116.10,
+        carried,
+        carried,
+        carried,
+        carried,
+    ]
+    assert values(sim, pay + "_received", 2026) == pytest.approx(expected, abs=0.01)
+    for person, amount in zip(people, expected, strict=True):
+        single = simulate_as_entered(2026, alone([person]))
+        assert values(single, pay + "_received", 2026) == pytest.approx(
+            [amount], abs=0.01
+        )
 
 
 @pytest.mark.parametrize("current", [False, True])
@@ -76,8 +81,9 @@ def test_before_calculation_only_current_cash_replaces_carried_pay(current):
         statutory_maternity_pay_qualifying_year=2014,
     )
     sim = simulate_as_entered(2014, alone([parent]))
+    # The carried pay rises by consumer prices: £5,000 x 1.0147.
     assert values(sim, SMP + "_received", 2014) == pytest.approx(
-        [3178.14 if current else 5055.02], abs=0.01
+        [3178.14 if current else 5073.50], abs=0.01
     )
 
 

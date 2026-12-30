@@ -52,6 +52,26 @@ def has_claimant_with_lcwra(benunit, period):
     return benunit.any(claimant & person("uc_limited_capability_for_WRA", period))
 
 
+def true_this_year_or_before(person, name, period):
+    """Whether ``name``, a fact that ends, was entered as true for this year or an
+    earlier one: for what stays true after the fact itself has ended."""
+    result = person(name, period).astype(bool)
+    for source in supplied_input_periods(person, name):
+        if source.start.year < period.start.year:
+            result = result | supplied_input(person, name, source).astype(bool)
+    return result
+
+
+def latest_year_true(person, name, period):
+    """The latest year up to this one for which ``name`` was entered as true, or 0."""
+    result = np.where(person(name, period), period.start.year, 0)
+    for source in supplied_input_periods(person, name):
+        if source.start.year < period.start.year:
+            entered = supplied_input(person, name, source).astype(bool)
+            result = np.maximum(result, np.where(entered, source.start.year, 0))
+    return result
+
+
 def may_be_carer_after_pregnancy(person, period, parameters):
     """A member of a couple with a child whose pregnancy was entered for an earlier
     year, while nothing says who the responsible carer is now.

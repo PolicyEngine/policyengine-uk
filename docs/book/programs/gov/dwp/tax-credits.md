@@ -247,6 +247,11 @@ then:
 Without an entry the model uses this year's income alone. An entry applies to
 the year it is made for and does not carry to later years.
 
+A contributory Employment and Support Allowance award
+[worked out from entered facts](contributory-esa-assessed-awards.md) counts in
+this year's income. Without last year's income the model can't tell how much of
+that award changes the income used, so the test keeps the reported allowance.
+
 ## One-off Covid-19 support payment
 
 The [initial Treasury Direction](https://assets.publishing.service.gov.uk/media/606ee5ede90e076f4f581acd/WTC_Direction_060421.pdf#page=2)

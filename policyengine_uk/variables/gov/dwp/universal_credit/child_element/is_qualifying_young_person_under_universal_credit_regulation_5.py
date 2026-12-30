@@ -61,7 +61,7 @@ class is_qualifying_young_person_under_universal_credit_regulation_5(Variable):
         receives_reg_5_5_benefit = (
             person("receives_benefits_in_own_right", period)
             | (person("universal_credit_reported", period) > 0)
-            | (person("esa_contrib_reported", period) > 0)
+            | (person("esa_contrib_reported_or_calculated", period) > 0)
             | (person("jsa_contrib", period) > 0)
         )
         return (

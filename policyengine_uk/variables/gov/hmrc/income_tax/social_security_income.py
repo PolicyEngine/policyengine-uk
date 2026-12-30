@@ -13,7 +13,7 @@ class social_security_income(Variable):
         "state_pension",
         "incapacity_benefit",
         "jsa_contrib",
-        "esa_contrib_reported",
+        "esa_contrib_reported_or_calculated",
         "carers_allowance",
         "carer_support_payment",
         "scottish_carer_supplement",

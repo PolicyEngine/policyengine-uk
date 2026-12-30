@@ -29,8 +29,9 @@ class child_left_care_status(Variable):
         "Northern Ireland looks after, whom another agency placed for adoption "
         "without local authority care, or who left care without such an order. If unknown, a child under four counts "
         "where is_placed_for_adoption marks them, or where nobody in the benefit "
-        "unit is marked and a claimant is a first-year adopter. So enter NO for "
-        "that adopter's other children if none was in care. Once made, the "
+        "unit is marked and a claimant is a first-year adopter, this year or "
+        "before. So enter NO for "
+        "that adopter's other children if none was in care, also one born later. Once made, the "
         "qualifying exit is permanent. A child marked with "
         "is_looked_after_by_local_authority counts without an answer here."
     )

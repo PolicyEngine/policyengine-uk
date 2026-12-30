@@ -5,6 +5,7 @@ from policyengine_uk.programs import uprated_benefit_variables
 GOV_SPENDING_VARIABLES = [
     "lifetime_isa_bonus",
     "child_benefit",
+    "guardians_allowance",
     "council_tax_benefit",
     "esa_income",
     "esa_contrib",
@@ -74,8 +75,10 @@ GOV_SPENDING_VARIABLES = [
     "scottish_young_parent_top_up",
     "tax_credit_covid_support_payment",
     "education_maintenance_allowance",
+    "carer_additional_person_payment",
     "armed_forces_independence_payment",
     "northern_ireland_energy_payment",
+    "cold_weather_payment",
     "low_earners_pension_payment",
     "ni_pip_supplementary_payment",
     "northern_ireland_benefit_cap_payment",

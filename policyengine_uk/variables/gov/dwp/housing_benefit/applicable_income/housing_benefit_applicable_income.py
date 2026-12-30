@@ -1,4 +1,5 @@
 from policyengine_uk.model_api import *
+from policyengine_uk.utils.carried_interest import assessed_without_carried_interest
 from policyengine_uk.utils.part_2_capital import (
     council_part_2_income,
     part_2_capital_total,
@@ -13,6 +14,7 @@ from policyengine_uk.variables.gov.dwp.housing_benefit.applicable_income._net_ea
     HB_STATUTORY_PAY,
     without_excluded_basic_income,
     legacy_applicable_income_tax,
+    legacy_national_insurance,
 )
 from policyengine_uk.variables.gov.dwp.legacy_benefits_home_letting_income import (
     tax_on_disregarded_non_dependant_rent,
@@ -203,7 +205,11 @@ def hb_income_before_deductions(benunit, period, parameters):
         miscellaneous_disregard,
         pension_age,
     )
-    tax = exact_amount(income_tax) + add_exactly(["national_insurance"])
+    # Exclude voluntary Class 3 for each claimant or partner before summing.
+    national_insurance = benunit.sum(
+        legacy_national_insurance(person, period, exact=True) * members
+    )
+    tax = exact_amount(income_tax) + national_insurance
     increased_income_reduced_by_tax_and_pensions = (
         increased_income - tax - pension_contributions
     )
@@ -349,6 +355,7 @@ class housing_benefit_applicable_income(Variable):
         "High Income Child Benefit Charge. If the pay moves that charge from "
         "one partner to the other, the estimate for a partner without a "
         "report holds between nothing and what the couple's earnings add to it."
+        " Voluntary Class 3 contributions are not deducted."
     )
     reference = (
         "https://www.legislation.gov.uk/uksi/2006/213/regulation/25",
@@ -386,6 +393,11 @@ class housing_benefit_applicable_income(Variable):
     unit = GBP
 
     def formula(benunit, period, parameters):
+        without = assessed_without_carried_interest(
+            benunit, period, "housing_benefit_applicable_income"
+        )
+        if without is not None:
+            return without
         income_before_deductions = hb_income_before_deductions(
             benunit, period, parameters
         )

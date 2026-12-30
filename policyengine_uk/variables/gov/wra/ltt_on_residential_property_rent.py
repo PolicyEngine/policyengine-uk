@@ -19,9 +19,10 @@ class ltt_on_residential_property_rent(Variable):
             return household.filled_array(0)
 
         ltt = parameters(period).gov.wra.land_transaction_tax
-        cumulative_rent = household("cumulative_residential_rent", period)
-        rent = household("rent_after_contributed_change", period)
-        ltt_on_cumulative_rent = ltt.rent.calc(cumulative_rent)
-        ltt_on_total_rent = ltt.rent.calc(cumulative_rent + rent)
-        charge = ltt_on_total_rent - ltt_on_cumulative_rent
+        rent_value = household("new_residential_lease_rent_net_present_value", period)
+        already_charged = household(
+            "new_residential_lease_rent_net_present_value_already_charged", period
+        )
+        bands = ltt.rent
+        charge = max_(bands.calc(rent_value) - bands.calc(already_charged), 0)
         return where(ltt.residential_lease_rent_exempt, 0, charge)

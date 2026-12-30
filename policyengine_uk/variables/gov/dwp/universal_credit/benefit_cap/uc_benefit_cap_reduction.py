@@ -1,4 +1,8 @@
 from policyengine_uk.model_api import *
+from policyengine_uk.variables.gov.dwp.universal_credit._assessment_periods import (
+    awards_by_period,
+    benefit_cap_reductions_by_period,
+)
 
 
 class uc_benefit_cap_reduction(Variable):
@@ -20,7 +24,12 @@ class uc_benefit_cap_reduction(Variable):
         "further. That applied amount is the Universal Credit part of "
         "benefit_cap_reduction. It is multiplied by the share of the year the "
         "cap is in operation where the family lives "
-        "(benefit_cap_share_of_year_in_operation)."
+        "(benefit_cap_share_of_year_in_operation). Where a grace period "
+        "covers part of the year (reg. 82(1)(b), "
+        "uc_benefit_cap_grace_period_months), this still includes the months "
+        "the period covers, and the applied amount leaves them out. For a "
+        "family with student income, which counts in some assessment periods "
+        "only, it is the sum of the reductions in each period."
     )
     definition_period = YEAR
     unit = GBP
@@ -45,4 +54,13 @@ class uc_benefit_cap_reduction(Variable):
         # In a part year the cap can take at most that share of the award, so
         # limit the reduction to the award before taking the share.
         part_year = min_(reduction, award) * share
-        return where(award > 0, where(share < 1, part_year, reduction), 0)
+        reduction = where(award > 0, where(share < 1, part_year, reduction), 0)
+        by_period = awards_by_period(benunit, period, parameters)
+        if by_period is None:
+            return reduction
+        # Student income lowers the award in some assessment periods only, and
+        # reg 81 applies the cap in each. What a supplied total of welfare
+        # benefits holds beside Universal Credit counts evenly over the year.
+        known, awards = by_period
+        capped = benefit_cap_reductions_by_period(benunit, period, awards)
+        return where(known, capped.sum(axis=0), reduction)

@@ -18,9 +18,7 @@
     additional_residential_property_purchased: 300_000
     non_residential_property_purchased: 0
     rent: 0
-    cumulative_residential_rent: 0
     non_residential_rent: 0
-    cumulative_non_residential_rent: 0
   output:
     land_and_buildings_transaction_tax: 22_600
 
@@ -34,9 +32,7 @@
     additional_residential_property_purchased: 300_000
     non_residential_property_purchased: 0
     rent: 0
-    cumulative_residential_rent: 0
     non_residential_rent: 0
-    cumulative_non_residential_rent: 0
   output:
     land_and_buildings_transaction_tax: 28_600
 
@@ -50,9 +46,7 @@
     additional_residential_property_purchased: 300_000
     non_residential_property_purchased: 0
     rent: 0
-    cumulative_residential_rent: 0
     non_residential_rent: 0
-    cumulative_non_residential_rent: 0
   output:
     land_and_buildings_transaction_tax: 28_600
 
@@ -67,9 +61,7 @@
     additional_residential_property_purchased: 0
     non_residential_property_purchased: 0
     rent: 0
-    cumulative_residential_rent: 0
     non_residential_rent: 0
-    cumulative_non_residential_rent: 0
   output:
     land_and_buildings_transaction_tax: 4_600
 
@@ -83,8 +75,6 @@
     additional_residential_property_purchased: 300_000
     non_residential_property_purchased: 0
     rent: 0
-    cumulative_residential_rent: 0
     non_residential_rent: 0
-    cumulative_non_residential_rent: 0
   output:
     land_and_buildings_transaction_tax: 0

@@ -113,16 +113,26 @@ VARIABLES = [
 
 
 def calculate(people, year, reform=None):
-    sim = Simulation(situation=situation(people, year), reform=reform)
+    # Matched employees isolate net pay after the occupational deduction.
+    employees = [
+        dict(person, self_employment_income=0, personal_pension_contributions=0)
+        for person in people
+    ]
+    sim = Simulation(situation=situation(people + employees, year), reform=reform)
     # Keep each variable's stored dtype, which over_limit needs.
     return {v: np.asarray(sim.calculate(v, year)) for v in VARIABLES}
 
 
-def over_limit(earnings, limit):
+def over_limit(earnings, employee, limit):
     # Reg. 5: a fraction of a penny is disregarded. ``earnings`` is the stored
     # float32, whose text is the shortest decimal that identifies it: £10,608.52
     # is stored as 10,608.51953125 but prints as 10608.52.
-    return Decimal(str(earnings)) * 100 // 52 > round(limit * 100)
+    # All sampled years have 365 days. A premium larger than trading
+    # income uses up some pay as well.
+    total = Decimal(str(earnings))
+    pay = min(total, Decimal(str(employee)))
+    weekly = pay / 52 + (total - pay) * 7 / 365
+    return int(weekly * 100) > round(limit * 100)
 
 
 # A carer one penny a week over the 2026-27 limit (10,608.52 / 52 = 204.01).
@@ -141,6 +151,11 @@ PENNY_OVER = dict(
     people=st.lists(carers(), min_size=1, max_size=24),
     shares=reforms(),
     year=st.sampled_from(YEARS),
+)
+@example(
+    people=[dict(PENNY_OVER, employment_income=0, self_employment_income=10620)],
+    shares=dict(ca=0.25, hb=0.75),
+    year=2026,
 )
 @example(people=[PENNY_OVER], shares=dict(ca=0.25, hb=0.75), year=2026)
 def test_earnings_fall_by_contributions_times_the_change_in_share(people, shares, year):
@@ -173,7 +188,8 @@ def test_earnings_fall_by_contributions_times_the_change_in_share(people, shares
         assert abs(change - contributions * (shares["ca"] - 0.5)) < TOLERANCE, case
         # Invariant 3: the gainful-employment test follows earnings.
         for values in (base, moved):
-            over = over_limit(values["carers_allowance_earnings"][i], limit)
+            amounts = values["carers_allowance_earnings"]
+            over = over_limit(amounts[i], amounts[len(people) + i], limit)
             gainful = bool(values["is_gainfully_employed_for_carers_allowance"][i])
             assert gainful == over, case
             tapers = year == 2030 and carer["country"] in ("ENGLAND", "WALES")

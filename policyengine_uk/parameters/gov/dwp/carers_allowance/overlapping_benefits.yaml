@@ -34,7 +34,7 @@ values:
   2008-10-27:
     - overlapping_state_pension
     - incapacity_benefit
-    - sda
+    - sda_pre_overlap  # reg. 12: what "but for these regulations would be" payable
     - maternity_allowance
     - jsa_contrib
     - esa_contrib

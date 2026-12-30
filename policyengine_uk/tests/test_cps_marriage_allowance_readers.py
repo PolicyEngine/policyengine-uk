@@ -499,6 +499,10 @@ def test_pension_credit_reads_current_personal_reliefs_after_profit_changes():
 REVIEWED_READERS = {
     "personal_allowance": {
         "allowances.py": 1,
+        # Held at its settled value, transfers included, on a branch.
+        "gift_aid_charge.py": 1,
+        # Trade profits, pensions and benefits sheltered after the transfer.
+        "uc_income_tax.py": 1,
         "council_tax_reduction_scotland_self_employment_deductions.py": 1,
         # ESA's notional tax on profit, and its tax on pay (regs 96 and 99).
         "esa_exempt_work_earnings.py": 2,
@@ -532,13 +536,15 @@ REVIEWED_READERS = {
         "married_couples_allowance_from_claim.py": 1,
     },
     "allowances": {
-        # Route the raw aggregate, check its provenance for comparisons,
+        # Route the raw aggregate, check its provenance and household,
         # and read it through the effective or pooled allowance amount. The
         # starting rate limit for savings reads it through income_tax_base.
-        "income_tax.py": 5,
-        # Four routed reads, three uses of the resulting allocation column,
-        # and one rounding check of the raw aggregate and its components.
-        "income_tax_allocation.py": 8,
+        "income_tax.py": 6,
+        # Four routed reads, three uses of the resulting allocation column, one
+        # rounding check of the raw aggregate and its components, and two for the
+        # 2015-16 limits: they work the raw aggregate from the amounts entered,
+        # and leave out anyone whose routed aggregate differs.
+        "income_tax_allocation.py": 10,
         # A branch output and three reads that check the cut lowers the
         # elector's aggregate. The full transfer adds a transfer that is zero
         # for uncovered couples, and covered spouses have no transferable
@@ -548,6 +554,9 @@ REVIEWED_READERS = {
         # name the variable among those the expanded reform replaces only in
         # its own years.
         "marriage_tax_reforms.py": 3,
+        # Looks only for a supplied total, which replaces the raised allowance of
+        # pensioners. A CPS transfer is no supplied total.
+        "pension_tax_allowance.py": 1,
         # Both calculations read the aggregate through income_tax_base.
         "savings_allowance.py": 1,
         "tax_band.py": 3,

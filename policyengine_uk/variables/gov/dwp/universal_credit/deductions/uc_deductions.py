@@ -1,6 +1,6 @@
 from policyengine_uk.model_api import *
 from policyengine_uk.variables.gov.dwp.universal_credit.deductions._reduction_allocation import (
-    allocate_uc_reductions,
+    uc_reductions,
 )
 
 
@@ -17,7 +17,9 @@ class uc_deductions(Variable):
         "caseload, which falls short of the administrative count. "
         "Annualized from the surveyed monthly rate: for deduction types "
         "with spells shorter than a year (e.g. advance recovery), annual "
-        "per-household amounts are upper bounds."
+        "per-household amounts are upper bounds. For a family with student "
+        "income, deductions come out of the award in the assessment periods "
+        "that have one."
     )
     entity = BenUnit
     definition_period = YEAR
@@ -26,12 +28,6 @@ class uc_deductions(Variable):
     defined_for = "claims_universal_credit"
 
     def formula(benunit, period, parameters):
-        p = parameters(period).gov.dwp.universal_credit.deductions
-        rate = benunit("uc_deduction_rate", period)
-        standard_allowance = benunit("uc_standard_allowance", period)
-        # No debt is repaid from an award only a reform creates
-        # (uc_award_carries_deductions), whatever the rate, supplied or not.
-        carries = benunit("uc_award_carries_deductions", period)
         # Shared with uc_benefit_cap_reduction_after_floor. Under current law
         # the cap reduces the award first and deductions leave a penny of
         # what is left. Where a protected minimum floor binds, deductions are met
@@ -41,11 +37,5 @@ class uc_deductions(Variable):
         # arrears and sits outside the deductions cap. JRF's briefing does not say
         # whether their floor exempts such deductions, so that is a modeling
         # choice.
-        deductions, _ = allocate_uc_reductions(
-            benunit("universal_credit_pre_benefit_cap", period),
-            benunit("uc_benefit_cap_reduction", period),
-            rate * standard_allowance * carries,
-            benunit("uc_maximum_reduction", period),
-            p.minimum_payable * MONTHS_IN_YEAR,
-        )
+        deductions, _ = uc_reductions(benunit, period, parameters)
         return deductions

@@ -12,7 +12,6 @@ from policyengine_uk.utils.student_parents import (
 from policyengine_uk.utils.supplied_inputs import (
     replaces_definition,
     stored_as_input,
-    supplied_by,
 )
 from policyengine_uk.variables.gov.dfe.maintenance_loans.maintenance_loan_living_arrangement import (
     MaintenanceLoanLivingArrangement,
@@ -23,46 +22,17 @@ from policyengine_uk.variables.gov.dfe.maintenance_loans.maintenance_loan_sponso
 from policyengine_uk.variables.gov.dfe.maintenance_loans.maintenance_loan_student_own_pay import (
     STUDENT_EVIDENCE,
 )
-import numpy as np
 
 
 def income_with_sponsor(person, period, parameters):
     """The family's net income, with an older adult's added for a dependent student.
 
     A rough estimate that counts the student's own pay. It holds for people who
-    are not students in England, and for the grants for dependants
-    (``household_income_for_dependants_grants``).
+    are not students in England, and for Childcare Grant.
     """
-    p = parameters(period).gov.dfe.maintenance_loans
-    in_higher_education = person("maintenance_loan_in_higher_education", period)
-    has_sponsor = person("maintenance_loan_has_sponsor", period)
     sponsor_income = person("maintenance_loan_sponsor_income", period)
-    # Sch 4 para 2(1)(a): a student aged 25 or over on the first day of the
-    # academic year is independent.
-    under_independent_age = person("age", period) < p.independent_student_age
-    is_couple = person.benunit("is_couple", period)
-    is_household_head = person("is_resolved_household_head", period)
-    is_parent = person("is_parent", period)
-    is_care_leaver = person("maintenance_loan_care_leaver", period)
-    # Only a supplied tenure (for this year or carried forward from an
-    # earlier one) shows renting; the default tenure is not evidence.
-    has_explicit_tenure = supplied_by(person.household, "tenure_type", period)
-    is_renting = (
-        person.benunit("benunit_is_renting", period)
-        if has_explicit_tenure
-        else np.zeros_like(has_sponsor, dtype=bool)
-    )
     benunit_income = person.benunit.sum(person.benunit.members("net_income", period))
-    dependent_student_proxy = (
-        in_higher_education
-        & has_sponsor
-        & under_independent_age
-        & np.logical_not(is_couple)
-        & np.logical_not(is_household_head)
-        & np.logical_not(is_parent)
-        & np.logical_not(is_care_leaver)
-        & np.logical_not(is_renting)
-    )
+    dependent_student_proxy = person("maintenance_loan_uses_sponsor_income", period)
     return (
         where(dependent_student_proxy, sponsor_income + benunit_income, benunit_income),
         dependent_student_proxy,
@@ -220,15 +190,10 @@ class maintenance_loan_household_income(Variable):
 
 
 def household_income_for_dependants_grants(person, period, parameters):
-    """The income that three grants are tested on: the Adult Dependants' Grant,
-    the Parents' Learning Allowance and the Childcare Grant.
+    """Childcare Grant still tests the older estimate against a single limit.
 
-    Regulation 47 reduces them step by step as the income of the partner and
-    other dependants rises, and stops them at a limit. The model tests only the
-    limit. Without the student's pay, a working student would get a whole grant
-    where the law gives part of one, so the older estimate stays until the model
-    has the reductions. An assessed income that is entered, or that a reform
-    defines, is used as it is.
+    An assessed income that is entered, or that a reform defines, is used as
+    it is. The two other grants apply regulation 47 to dependants' income.
     """
     if replaces_definition(person, maintenance_loan_household_income, period):
         return person("maintenance_loan_household_income", period)

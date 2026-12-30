@@ -41,6 +41,7 @@ PRE_BUDGET_CHANGE_HOUSEHOLD_BENEFIT_VARIABLES = [
     "carer_support_payment",
     "carers_allowance_supplement",
     "scottish_carer_supplement",
+    "carer_additional_person_payment",
     "disability_basic_income",
     "adult_disability_payment",
     "child_disability_payment",

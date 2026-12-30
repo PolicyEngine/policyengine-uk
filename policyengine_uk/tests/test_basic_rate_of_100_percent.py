@@ -79,8 +79,8 @@ def test_no_gift_leaves_the_tax_finite_in_other_years(year, tax):
         (0, 800, 3_572),
         # 37,700 + 1,000 at 20%, and the other 8,730 at 40%.
         (0.2, 1_000, 11_232),
-        # The gross gift takes the limit past the whole 47,430.
-        (0.99, 80_000, 46_955.70),
+        # ITA 2007 s. 424 brings £46,955.70 up to 99% of the gross gift.
+        (0.99, 80_000, 79_200),
         # No grossed up amount: 37,700 at 100%, and the other 9,730 at 40%.
         (1, 0, 41_592),
         # The same at 120%.

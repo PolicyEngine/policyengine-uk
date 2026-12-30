@@ -149,7 +149,9 @@ def test_unnamed_couple_gets_the_better_of_the_two_applications(
     anyone = liable.any(axis=1)
 
     # The better of the two applications. Naming someone who isn't liable names
-    # nobody.
+    # nobody. A couple whose older partner can apply as a pensioner has no
+    # working-age premium until the younger one is named.
+    pensioner = np.asarray(unnamed.calculate("council_tax_reduction_pensioner", year))
     for variable in (
         "council_tax_reduction_working_age_adult_premiums",
         "council_tax_reduction",
@@ -157,7 +159,10 @@ def test_unnamed_couple_gets_the_better_of_the_two_applications(
         result = np.asarray(unnamed.calculate(variable, year))
         results = by_name(variable)
         best = np.where(liable, results, 0).max(axis=1)
-        np.testing.assert_allclose(result[anyone], best[anyone], atol=0.01)
+        compared = anyone
+        if variable != "council_tax_reduction":
+            compared = anyone & ~pensioner
+        np.testing.assert_allclose(result[compared], best[compared], atol=0.01)
         for k in range(2):
             np.testing.assert_allclose(
                 result[~liable[:, k]], results[~liable[:, k], k], atol=0.01
@@ -200,7 +205,7 @@ def test_unnamed_couple_gets_the_better_of_the_two_applications(
                 year,
             )
     np.testing.assert_array_equal(premium[alone], due.any(axis=1)[alone])
-    both_ways = liable & alone[:, None]
+    both_ways = liable & (alone & ~pensioner)[:, None]
     np.testing.assert_array_equal(premiums[both_ways], due[both_ways])
 
     # The draw reaches couples whose result depends on who applies, and couples

@@ -253,15 +253,74 @@ def test_a_supplied_pension_age_status_holds_all_year():
     np.testing.assert_allclose(result, [1_394.40, 0], atol=0.01)
 
 
-def test_a_full_year_director_keeps_the_annual_period():
-    # Directors' annual earnings period is #721; this rule leaves them alone.
-    director = {
-        "employment_income": 30_000,
+def director(pay=30_000, **facts):
+    return {
+        "employment_income": pay,
         "is_full_year_category_a_director": True,
+        **facts,
     }
-    simulation = simulate(2022, [(D(1956, 10, 6), director), (D(1957, 3, 6), director)])
-    result = values(simulation, "ni_class_1_employee", 2022)
-    np.testing.assert_allclose(result, [0, 0.1273 * (30_000 - 11_908)], atol=0.01)
+
+
+@pytest.mark.parametrize(
+    "year, birth, pay, expected",
+    [
+        # 66 on 6 October 2022: £15,000 is paid on the six paydays before, against
+        # the director's whole threshold of £11,908.
+        (2022, D(1956, 10, 6), 30_000, 0.1273 * (15_000 - 11_908)),
+        # 66 on 6 March 2023: eleven paydays, £27,500.
+        (2022, D(1957, 3, 6), 30_000, 0.1273 * (27_500 - 11_908)),
+        # 16 on 6 October 2022: the six paydays after.
+        (2022, D(2006, 10, 6), 30_000, 0.1273 * (15_000 - 11_908)),
+        # £60,000 before the birthday passes the upper limit of £50,270.
+        (
+            2022,
+            D(1956, 10, 6),
+            120_000,
+            0.1273 * (50_270 - 11_908) + 0.0273 * (60_000 - 50_270),
+        ),
+        # £11,900 before the birthday is under the threshold.
+        (2022, D(1956, 10, 6), 23_800, 0),
+        # 2023-24: 11.5% above £12,570.
+        (2023, D(1957, 10, 6), 30_000, 0.115 * (15_000 - 12_570)),
+        (2023, D(2007, 10, 6), 30_000, 0.115 * (15_000 - 12_570)),
+        # Liable all year, and not at all.
+        (2022, D(1980, 1, 1), 30_000, 0.1273 * (30_000 - 11_908)),
+        (2022, D(1950, 1, 1), 30_000, 0),
+        (2022, D(2010, 1, 1), 30_000, 0),
+    ],
+)
+def test_a_director_pays_on_earnings_paid_at_the_ages_of_liability(
+    year, birth, pay, expected
+):
+    # SSCBA 1992 s. 6(1) and (3) leave out earnings paid before 16 and after
+    # pensionable age. The annual thresholds of a director stay whole.
+    simulation = simulate(
+        year, [(birth, director(pay)), (D(1985, 1, 1), {"employment_income": 30_000})]
+    )
+    result = values(simulation, "ni_class_1_employee", year)
+    assert result[0] == pytest.approx(expected, abs=0.02)
+
+
+@pytest.mark.parametrize(
+    "year, birth",
+    [(2022, D(1956, 10, 6)), (2022, D(2006, 10, 6)), (2023, D(1957, 10, 6))],
+)
+def test_a_directors_other_measures_follow_the_same_paydays(year, birth):
+    # Income-related ESA takes the contributions paid off the pay.
+    simulation = simulate(year, [(birth, director())])
+    charge = values(simulation, "ni_class_1_employee", year)[0]
+    tax = (30_000 - 12_570) * 0.2
+    weekly = values(simulation, "esa_exempt_work_earnings", year)[0]
+    assert weekly == pytest.approx((30_000 - tax - charge) / 52, abs=0.01)
+
+
+def test_a_directors_salary_sacrifice_charge_follows_the_same_paydays():
+    # Half of the £6,000 above the cap is paid before 6 October 2022, above the
+    # threshold: 12.73% x 3,000.
+    facts = director(salary_sacrifice_pension_ni_excess=6_000)
+    simulation = simulate(2022, [(D(1956, 10, 6), facts)])
+    result = values(simulation, "salary_sacrifice_pension_ni_employee", 2022)
+    assert result[0] == pytest.approx(0.1273 * 3_000, abs=0.01)
 
 
 def test_a_man_reaching_65_in_2016():
@@ -309,3 +368,37 @@ def test_minimum_income_floor_class_1_follows_each_payday():
     )
     result = values(simulation, "uc_minimum_income_floor_national_insurance", 2025)
     np.testing.assert_allclose(result, [450.44, 772.18], atol=0.01)
+
+
+@pytest.mark.parametrize(
+    "year, threshold, main_rate, extra_rate",
+    [(2022, 11_908, 0.1273, 0.0273), (2023, 12_570, 0.115, 0.02)],
+)
+@pytest.mark.parametrize("pay", [30_000, 120_000])
+def test_director_components_only_cover_liable_paydays(
+    year, threshold, main_rate, extra_rate, pay
+):
+    # Six paydays each, on opposite sides of 6 October, then none.
+    births = [D(year - age, 10, 6) for age in (16, 66, 70)]
+    simulation = simulate(year, [(birth, director(pay)) for birth in births])
+    liable_pay = pay / 2
+    primary = main_rate * (min(liable_pay, 50_270) - threshold)
+    additional = extra_rate * max(liable_pay - 50_270, 0)
+    total = np.zeros(len(births))
+    for component, charge in (("primary", primary), ("additional", additional)):
+        name = f"ni_class_1_employee_{component}"
+        annual = values(simulation, name, year)
+        monthly = np.zeros(len(births))
+        for payday in paydays(year):
+            amount = values(simulation, name, f"{year}-{payday.month:02}")
+            expected = [
+                charge / 6 if 16 <= age_on(birth, payday) < 66 else 0
+                for birth in births
+            ]
+            np.testing.assert_allclose(amount, expected, rtol=1e-6)
+            monthly += amount
+        np.testing.assert_allclose(monthly, annual, rtol=1e-6)
+        total += annual
+    np.testing.assert_allclose(
+        total, values(simulation, "ni_class_1_employee", year), rtol=1e-6
+    )
