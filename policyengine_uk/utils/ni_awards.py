@@ -171,7 +171,8 @@ def _assessed_award(benunit, period, parameters, benefit, new):
             eligible = new & esa
             support = unit.any(claims & person("uc_limited_capability_for_WRA", period))
             component = np.where(support, rules.ni_support, rules.ni_work)
-            # A component gives even a single under-25 the adult rate.
+            # The main-phase adult rate also applies to under-25s in the
+            # work-related group after the component ends (Sch 4 para 1).
             young = unit("is_single_person", period) & (
                 unit("youngest_claimant_or_partner_age", period) < 25
             )

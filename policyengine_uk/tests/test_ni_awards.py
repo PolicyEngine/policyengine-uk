@@ -44,7 +44,8 @@ def test_capital_and_passport(year, ill, reported):
             home["savings"] = {year: capital}
         homes["people"][f"a{i}_0"]["uc_limited_capability_for_work"] = {year: ill}
     sim = Simulation(situation=homes)
-    weekly = 73.10 + (29.05 if ill else 0)
+    # SR 2017/51 reg 2(4)(c)(ii) removes the component on new claims.
+    weekly = 73.10 + (29.05 if ill and year < 2017 else 0)
     expected = [(weekly - n) * 52 for n in [0, 0, 1, 1, 1, 2, 40, 40]] + [0]
     np.testing.assert_allclose(
         sim.calculate("esa_income" if ill else "jsa_income", year),
@@ -90,7 +91,9 @@ def test_support_group_and_reported_awards():
     sim = Simulation(situation=homes)
     # The support component brings the enhanced disability premium: 15.90 for a
     # single person and 22.85 for a couple in 2017-18 (Sch 4 para 7(1)(a)).
-    expected = [(73.10 + 36.20 + 15.90) * 52, (73.10 + 29.05) * 52, 0, 1000]
+    # The second claimant keeps the main-phase rate but has no work-related
+    # component on a new claim from 3 April 2017 (SR 2017/51).
+    expected = [(73.10 + 36.20 + 15.90) * 52, 73.10 * 52, 0, 1000]
     expected += [(114.85 + 36.20 + 22.85) * 52] * 2
     np.testing.assert_allclose(
         sim.calculate("esa_income", 2017), expected, atol=0.01, rtol=0

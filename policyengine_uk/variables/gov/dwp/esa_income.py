@@ -82,12 +82,12 @@ class esa_income(Variable):
         "partner of a family that claims Universal Credit, or the abolition "
         "of income-related ESA has ended the award. The model pays each claim "
         "for the share of the year before its abolition date "
-        "(esa_income_payable_share). For assumed Northern Ireland claims without "
-        "means-tested reports in 2015-16 to 2017-18 the model assumes the assessment phase "
-        "has ended and pays the applicable component for the whole year, "
-        "because the inputs do not give the duration of illness. It assumes "
-        "protection of the work-related component from 3 April 2017 under "
-        "SR 2017/51. Use reports for contributory ESA in Northern Ireland. "
+        "(esa_income_payable_share). In Northern Ireland in 2015-16 to "
+        "2017-18, calculated awards are new claims past the assessment phase. "
+        "From 3 April 2017 new claims have no work-related activity component. "
+        "The support component continues. Earlier protected claims keep the "
+        "work-related component under SR 2017/51. Enter the full award in "
+        "esa_income_reported. Use reports for contributory ESA in Northern Ireland. "
         "The assessment weeks in assessed mode do not date this component."
     )
     definition_period = YEAR
