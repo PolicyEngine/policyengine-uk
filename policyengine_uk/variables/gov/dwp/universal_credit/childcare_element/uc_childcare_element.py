@@ -1,5 +1,6 @@
 from policyengine_uk.model_api import *
 from policyengine_uk.utils.uc_childcare_charges import uc_childcare_charges
+from policyengine_uk.utils.uc_september import APRIL_TO_AUGUST, period_total
 from policyengine_uk.variables.gov.dwp.universal_credit.childcare_element.uc_maximum_childcare_element_amount import (
     uc_childcare_limit_by_assessment_period,
 )
@@ -15,17 +16,20 @@ def uc_childcare_element_by_assessment_period(
     maximum as their own limits do.
     """
     limits = uc_childcare_limit_by_assessment_period(benunit, period, parameters)
+    charges = [covered[0]] * APRIL_TO_AUGUST + [covered[1]] * (
+        len(limits) - APRIL_TO_AUGUST
+    )
     if all(np.array_equal(limit, limits[0]) for limit in limits):
-        return [min_(maximum, covered)] * len(limits)
+        return [min_(maximum, charge) for charge in charges]
     average = sum(limits) / len(limits)
     return [
         min_(
             where(
                 average > 0, maximum * limit / where(average > 0, average, 1), maximum
             ),
-            covered,
+            charge,
         )
-        for limit in limits
+        for charge, limit in zip(charges, limits)
     ]
 
 
@@ -35,8 +39,7 @@ class uc_childcare_element(Variable):
     label = "Universal Credit childcare element"
     documentation = (
         "Universal Credit covers childcare for children the claimants are "
-        "responsible for. The model counts the whole tax year in which the "
-        "first 1 September after a child's 16th birthday falls. Costs entered "
+        "responsible for through August after age 16. Costs entered "
         "on a claimant or partner count only with an eligible child. "
         "Regulation 34 pays a share of charges up to the "
         "maximum amount in regulation 36. The year's charges are spread "
@@ -64,4 +67,4 @@ class uc_childcare_element(Variable):
         )
         if all(np.array_equal(element, periods[0]) for element in periods):
             return periods[0]
-        return sum(periods) / len(periods)
+        return period_total(benunit, period, np.stack(periods)) / len(periods)
