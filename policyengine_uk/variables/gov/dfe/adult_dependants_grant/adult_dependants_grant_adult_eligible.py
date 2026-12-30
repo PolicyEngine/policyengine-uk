@@ -32,6 +32,23 @@ class adult_dependants_grant_adult_eligible(Variable):
         entered_marriage = person.benunit("is_married", period) & is_supplied_input(
             families, "is_married", period, families("is_married", period)
         )
+        # A family marriage alone cannot establish that the student is
+        # married when another adult could be a parent's spouse. Count
+        # named couples and disregard explicitly identified children.
+        roles = person("is_claimant_or_partner", period)
+        named = (
+            is_supplied_input(person, "is_claimant_or_partner", period, roles)
+            & roles
+            & (person.benunit.sum(roles) == 2)
+        )
+        child = person("is_dependent_child_for_student_support", period)
+        identified = child & is_supplied_input(
+            person, "is_dependent_child_for_student_support", period, child
+        )
+        another_adult = person.benunit.any(
+            (age >= 18) & ~claimant_or_partner & ~identified
+        )
+        entered_marriage &= named | ~another_adult
         partner_path = (
             is_couple
             & claimant_or_partner
