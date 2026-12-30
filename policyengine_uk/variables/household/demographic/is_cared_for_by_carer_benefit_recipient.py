@@ -56,8 +56,13 @@ def match_paid_carers(person, period, left_out=None, carer_element_counts=True):
     eldest = person.get_rank(person.benunit, -age) == 0
     left_over_in_household = person.household.sum(where(eldest, left_over, 0))
     needed = cp_targets - cp_cared_for_within
+    order = -age
+    if left_out is not None:
+        # A couple who already had a carer comes after somebody of the same age:
+        # half a day of age decides.
+        order = order + 0.5 / 365 * person.benunit.any(left_out)
     unit_order = person.benunit.max(
-        where(eldest, person.get_rank(person.household, -age, condition=eldest), -1)
+        where(eldest, person.get_rank(person.household, order, condition=eldest), -1)
     )
     from_other_units = np.zeros_like(needed)
     placed_in_household = np.zeros_like(needed)
