@@ -3,6 +3,7 @@ from calendar import isleap
 from policyengine_uk.model_api import *
 from policyengine_uk.utils.carried_interest import assessed_without_carried_interest
 from policyengine_uk.utils.employee_ni import by_employee_schedule
+from policyengine_uk.utils.hospital_carers import with_stopped_carers
 from policyengine_uk.utils.legacy_means_test_tax import TAXED_BUT_NOT_COUNTED_BENEFITS
 from policyengine_uk.utils.single_precision import exact_amount, whole_pence
 from policyengine_uk.variables.gov.dwp.esa_exempt_work_earnings import (
@@ -37,7 +38,9 @@ def mixed_age_severe_disability_premium(family, period, parameters, claimant, pa
     receipt = qualifies | hospital
     both = family.any(claimant & receipt) & family.any(partner & receipt)
     couple = claimant | partner
-    rates = family.sum(couple & ~cared_for)
+    stopped = person("has_stopped_legacy_carer", period) & family.project(both)
+    couple_care = with_stopped_carers(family, period, stopped, cared_for)
+    rates = family.sum(couple & ~couple_care)
     relies_on_hospital = family.any(couple & hospital & ~qualifies)
     couple_rates = min_(rates, where(relies_on_hospital, 1, 2))
     # Paragraph 6(3) treats only a blind partner as absent. The younger

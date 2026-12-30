@@ -159,9 +159,10 @@ class housing_benefit_severe_disability_premium(Variable):
         "hospital deeming. One attributable carer gives one rate; two give "
         "none. Actual qualifying receipt takes precedence over a redundant "
         "disability hospital flag. A singleton gets no couple-only deeming. "
-        "The existing GB pension-age paragraph 6(7)/12 assessment and the "
-        "NI pension-age, unknown-country and earlier unqualified fallbacks "
-        "remain. Family, young-person, blind-person and liable-occupier "
+        "The GB pension-age paragraph 6(7)/12 assessment also applies in "
+        "Northern Ireland for a couple with a stopped carer award under "
+        "SR 2006/406 Schedule 4 paragraph 6(7)(b). Other NI pension-age "
+        "claims retain their baseline. Family, young-person, blind-person and liable-occupier "
         "premises are retained; another counted resident still blocks the "
         "premium. Immaterial facts return the appropriate baseline, including "
         "a supplied amount, exactly. Jurisdiction and dated current-instrument "
@@ -184,6 +185,7 @@ class housing_benefit_severe_disability_premium(Variable):
         "https://www.legislation.gov.uk/uksi/2006/213/schedule/3/paragraph/20",
         "https://www.legislation.gov.uk/nisr/2006/405/schedule/4/paragraph/14",
         "https://www.legislation.gov.uk/nisr/2006/405/schedule/4/paragraph/20",
+        "https://www.legislation.gov.uk/nisr/2006/406/schedule/4/paragraph/6",
     )
 
     def formula(benunit, period, parameters):
@@ -209,9 +211,15 @@ class housing_benefit_severe_disability_premium(Variable):
             benunit, period, parameters, aa_dla | modern, carer
         )
         country = benunit.household("country", period)
+        ni_stopped = benunit.any(person("is_claimant_or_partner", period) & carer)
+        ni_scope = (
+            (country == country.possible_values.NORTHERN_IRELAND)
+            & (period.start.year >= 2015)
+            & ni_stopped
+        )
         apply_pa = (
             pension_age
-            & _in_great_britain(country)
+            & (_in_great_britain(country) | ni_scope)
             & pa_couple
             & (pa_rates != pa_actual)
         )
