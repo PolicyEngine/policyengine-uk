@@ -1,0 +1,22 @@
+"""Separate property businesses under ITTOIA s.268 and ITA s.118."""
+
+import numpy as np
+
+from policyengine_uk.utils.single_precision import exact_amount
+
+
+def positive_profits(person, period, *, include_room=True):
+    """Profits before residential finance costs and the property allowance."""
+    overseas = exact_amount(person("overseas_property_income", period))
+    uk = exact_amount(person("property_income", period)) - overseas
+    if include_room:
+        uk += exact_amount(person("taxable_rent_a_room_income", period))
+    return np.maximum(uk, 0) + np.maximum(overseas, 0)
+
+
+def separate_profits(person, period):
+    # Section 272A restricts costs of the business with the loan. With only
+    # one cost input, assume costs in proportion to positive profits. This
+    # gives the same total as deducting once after flooring both businesses.
+    costs = exact_amount(person("deductible_property_finance_costs", period))
+    return np.maximum(positive_profits(person, period) - costs, 0)

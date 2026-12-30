@@ -6,7 +6,9 @@ class property_income(Variable):
     entity = Person
     label = "property income"
     documentation = (
-        "Profits of the person's UK and overseas property businesses: rents "
+        "Enter the combined UK and overseas profit or loss, with losses "
+        "negative. Also enter the overseas part in overseas_property_income. "
+        "Leaving that blank treats the total as UK income. Include rents "
         "and other receipts less allowable expenses, before the property "
         "allowance and before any costs of dwelling-related loans (such as "
         "mortgage interest on let homes), which have not been deductible "

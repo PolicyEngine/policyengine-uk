@@ -1,4 +1,6 @@
 from policyengine_uk.model_api import *
+from policyengine_uk.utils.property_businesses import positive_profits, separate_profits
+from policyengine_uk.utils.single_precision import exact_amount
 
 
 class property_allowance_deduction_if_used(Variable):
@@ -64,4 +66,20 @@ class property_allowance_deduction_if_used(Variable):
             profit,
             partial_relief,
         )
-        return max_(relief, 0)
+        # Under ss.783BH-BI the individual can split one allowance without
+        # making either business negative. The combined alternative is gross
+        # receipts less one allowance, plus the excluded rent-a-room excess.
+        # Compare with actual profits after flooring each business separately.
+        gross = exact_amount(receipts)
+        known = (gross > 0) & (
+            gross >= positive_profits(person, period, include_room=False)
+        )
+        alternative = exact_amount(person("taxable_rent_a_room_income", period))
+        alternative += max_(gross - allowance, 0)
+        saving = separate_profits(person, period) - alternative
+        available = known | person("property_receipts_within_allowance", period)
+        return where(
+            person("overseas_property_income", period) != 0,
+            where(available, max_(saving, 0), 0),
+            max_(relief, 0),
+        )
