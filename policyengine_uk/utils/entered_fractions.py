@@ -40,9 +40,10 @@ def lost_fractions(value):
 
 def mark_entry(simulation, variable, branch, period, lost):
     """Set the marks of one stored input, or clear them with None."""
-    if variable.startswith(
-        ("statutory_maternity_pay_", "statutory_paternity_pay_")
-    ) and variable.endswith("_weeks"):
+    if variable == "council_tax_reduction_liable_person" or (
+        variable.startswith(("statutory_maternity_pay_", "statutory_paternity_pay_"))
+        and variable.endswith("_weeks")
+    ):
         holder = simulation.get_holder(variable)
         omissions = getattr(holder, "_split_omissions", {})
         if (branch, period) in omissions:
