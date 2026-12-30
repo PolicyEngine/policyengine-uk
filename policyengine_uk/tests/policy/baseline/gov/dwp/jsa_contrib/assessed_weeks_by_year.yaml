@@ -15,7 +15,7 @@
     jsa_contrib: {2026: 2484.30, 2027: 0}
     jsa_contrib_assessed_payable_weeks: {2027: 0}
 
-- name: Explicit zero weeks close the claim just like omitted weeks
+- name: Weeks entered as zero pay nothing, like weeks left out
   period: 2026
   absolute_error_margin: 0.01
   input:
