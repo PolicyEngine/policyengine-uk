@@ -187,8 +187,14 @@ reform or a health element repriced during construction keeps its current-law
 value in the comparison. We calculate that award only for households with an
 award under the reform.
 
-When measuring a marginal rate, we keep the original decision about debts
-through the pay or capital gains step. An actual pay edit can change it.
+When measuring a marginal rate, we keep the debt decision for families with
+an award before the pay or capital gains step. For a family that first gets
+an award during the step, we compare with current law at the stepped inputs.
+
+For a labour supply response, we compare with current law at the pay and
+hours before the model applied the response, including any earlier household
+edits. Selecting a subset of households keeps each family's own comparison.
+Inputs set by a modifier after construction count as household entries.
 
 ## Validation against DWP deductions statistics
 
