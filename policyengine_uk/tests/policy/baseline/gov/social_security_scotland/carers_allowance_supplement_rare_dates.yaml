@@ -1,0 +1,91 @@
+# Section 81 requires receipt on each date. Of the possible starts for
+# 25, 26 and 27 weeks in 2020, 25, 25 and 24 respectively cover October alone.
+- name: 17 weeks leave one equal payment in 19 of 36 positions
+  period: 2025
+  absolute_error_margin: 0.01
+  input:
+    country: SCOTLAND
+    age: 70
+    care_hours: 40
+    war_widows_pension: 1700
+    war_widows_pension_weeks: 17
+  output:
+    carers_allowance_supplement: 293.50
+
+- name: 50 weeks leave April in two of three positions
+  period: 2021
+  absolute_error_margin: 0.01
+  input:
+    country: SCOTLAND
+    age: 70
+    care_hours: 40
+    war_widows_pension: 5000
+    war_widows_pension_weeks: 50
+  output:
+    carers_allowance_supplement: 231.40
+
+- name: 25 weeks at one penny after State Pension
+  period: 2020
+  absolute_error_margin: 0.01
+  input:
+    country: SCOTLAND
+    age: 70
+    state_pension: 52 * 67.24
+    carers_allowance: 0.25
+  output:
+    carers_allowance_supplement: 230.10
+
+- name: 26 weeks at one penny after State Pension
+  period: 2020
+  absolute_error_margin: 0.01
+  input:
+    country: SCOTLAND
+    age: 70
+    state_pension: 52 * 67.24
+    carers_allowance: 0.26
+  output:
+    carers_allowance_supplement: 230.10
+
+- name: 27 weeks at one penny after State Pension
+  period: 2020
+  absolute_error_margin: 0.01
+  input:
+    country: SCOTLAND
+    age: 70
+    state_pension: 52 * 67.24
+    carers_allowance: 0.27
+  output:
+    carers_allowance_supplement: 230.10
+
+- name: 52 weeks at one penny after State Pension
+  period: 2020
+  absolute_error_margin: 0.01
+  input:
+    country: SCOTLAND
+    age: 70
+    state_pension: 52 * 67.24
+    carers_allowance: 0.52
+  output:
+    carers_allowance_supplement: 690.30
+
+- name: Without a pension 26 pence cannot cover a week
+  period: 2020
+  absolute_error_margin: 0.01
+  input:
+    country: SCOTLAND
+    age: 70
+    carers_allowance: 0.26
+  output:
+    carers_allowance_supplement: 0.00
+
+- name: An entered April payment overrides the estimate
+  period: 2020
+  absolute_error_margin: 0.01
+  input:
+    country: SCOTLAND
+    age: 70
+    state_pension: 52 * 67.24
+    carers_allowance: 0.26
+    carers_allowance_supplement: 460.20
+  output:
+    carers_allowance_supplement: 460.20

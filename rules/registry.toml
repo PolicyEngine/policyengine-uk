@@ -1026,21 +1026,28 @@ rule = "core.formulas.parameters-argument"
 path = "policyengine_uk/variables/gov/hmrc/high_value_council_tax_surcharge_liability.py"
 function = "thresholds_in_the_prices_of"
 finding = "simulation.tax_benefit_system.parameters"
-reason = "It needs the house price index itself, not its value for one date, because the thresholds take the same steps between years as the stored value of the home."
+reason = "The limits need house price levels for 2026 and the year the value was entered for."
 
 [[include.exception]]
 rule = "core.formulas.outside-data"
 path = "policyengine_uk/variables/gov/hmrc/high_value_council_tax_surcharge_liability.py"
 function = "thresholds_in_the_prices_of"
 finding = "simulation.dataset"
-reason = "It asks for which year a dataset gave the value of the home. It reads no amount from it."
+reason = "A projected home is compared as it was entered, so that rounding moves it across no band. An edited year stands for itself."
 
 [[include.exception]]
 rule = "core.formulas.stored-values"
 path = "policyengine_uk/variables/gov/hmrc/high_value_council_tax_surcharge_liability.py"
 function = "thresholds_in_the_prices_of"
 finding = "holder.get_array(latest, simulation.branch_name)"
-reason = "It compares the stored value with the dataset's own, to see whether a later entry replaced it. Nothing is worked out from it."
+reason = "The band uses the entered value before uprating. It is compared with the dataset to see whether the projection made it or somebody entered it later."
+
+[[include.exception]]
+rule = "core.formulas.variable-definitions"
+path = "policyengine_uk/variables/gov/hmrc/high_value_council_tax_surcharge_liability.py"
+function = "thresholds_in_the_prices_of"
+finding = "simulation.tax_benefit_system.get_variable(value_name)"
+reason = "A reform can work out the value of a home. Its result then comes before a value entered for an earlier year."
 
 [[include.exception]]
 rule = "core.formulas.stored-values"
