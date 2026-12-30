@@ -1,8 +1,23 @@
 from policyengine_uk.model_api import *
 from policyengine_uk.utils.dates import MONTHS_FROM_TAX_YEAR_START_TO_MID_YEAR
-from policyengine_uk.utils.income_tax import personal_allowance_amount
+from policyengine_uk.utils.income_tax import (
+    cps_debit_for_comparison,
+    personal_allowance_amount,
+    supplied_tax_input,
+    statutory_marriage_allowance_value,
+)
 from policyengine_uk.utils.income_tax_reductions import (
     tax_left_after_earlier_reductions,
+)
+
+# What ``allowances`` adds up besides the personal allowance.
+OTHER_RELIEFS_IN_ALLOWANCES = (
+    "blind_persons_allowance",
+    "blind_persons_allowance_from_claim",
+    "covenanted_payments",
+    "charitable_investment_gifts",
+    "other_deductions",
+    "pension_contributions_relief",
 )
 
 
@@ -21,7 +36,11 @@ class pension_tax_allowance(Variable):
         "non-refundable: it is "
         "deducted at Step 6 after the reductions listed before it in "
         "step_6_tax_reductions, only so far as there is Step 5 tax left, "
-        "and it does not change the Personal Allowance."
+        "and it does not change the Personal Allowance. Where a reform "
+        "raises the allowance of pensioners and allowances is entered, the "
+        "raised allowance counts only as far as the entered total holds it, "
+        "unless that total, without its other reliefs, is below the ordinary "
+        "Personal Allowance."
     )
     definition_period = YEAR
     unit = GBP
@@ -50,6 +69,31 @@ class pension_tax_allowance(Variable):
         new_state_pension = gov.dwp.state_pension.new_state_pension
         threshold = WEEKS_IN_YEAR * new_state_pension.amount
         personal_allowance = personal_allowance_amount(person, period, gov)
+        # A supplied total of allowances replaces the pensioner increase. The
+        # increase counts here only as far as that total holds it, after the
+        # other reliefs in it that are known. The rest counts as allowance.
+        ordinary = income_tax.allowances.personal_allowance.amount
+        if gov.contrib.conservatives.pensioner_personal_allowance > ordinary:
+            supplied = supplied_tax_input(person, "allowances", period)
+            if supplied is not None:
+                # The total comes after an election; this allowance before it.
+                held = supplied + statutory_marriage_allowance_value(
+                    person, "marriage_allowance_relinquished", period
+                )
+                for relief in OTHER_RELIEFS_IN_ALLOWANCES:
+                    held = held - person(relief, period)
+                # The tax gives the gift back to a couple with a full transfer.
+                restored = cps_debit_for_comparison(person, period)
+                if restored is not None:
+                    held = held + restored
+                # Stored amounts carry fractions of a penny.
+                held = np.round(np.asarray(held, dtype=float), 2)
+                # Less than the ordinary allowance: something was given away or
+                # is missing, and the total can't say whether the increase was
+                # there.
+                personal_allowance = where(
+                    held < ordinary, personal_allowance, min_(personal_allowance, held)
+                )
         # The explainer rounds 20% of £466.40 (£93.28) up to £94, and tapers
         # from £94: Jonathan, £150 above the threshold, gets £94 - £50 = £44.
         # Rounding to a millionth first keeps a whole-pound value whole.
