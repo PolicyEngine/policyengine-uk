@@ -1,0 +1,248 @@
+# SI 2013/376 Sch 4 paras 25, 27-29. The caller assesses each snapshot.
+# Maidstone 2026-27 monthly caps A £444.83, B £750. Annual UC adds
+# 12 x £424.90 = £5,098.80 for the 30-year-old with no other income.
+- name: One day short of three months in a homeless hostel with accepted support
+  period: 2026
+  absolute_error_margin: 0.01
+  input: &renter
+    age: 30
+    tenure_type: RENT_PRIVATELY
+    brma: MAIDSTONE
+    num_bedrooms: 2
+    rent: 8_000
+    would_claim_uc: true
+  output:
+    LHA_category: A
+    uc_housing_costs_element: 5_337.96
+    universal_credit: 10_436.76
+
+- name: Three months in total with resettlement services offered and accepted
+  period: 2026
+  absolute_error_margin: 0.01
+  input: &excepted
+    <<: *renter
+    has_other_uc_shared_rate_exemption: true
+  output:
+    LHA_category: B
+    housing_benefit_LHA_category: A
+    uc_housing_costs_element: 8_000
+    universal_credit: 13_098.80
+
+- name: Housing Benefit exemption alone leaves UC at the shared rate
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    <<: *renter
+    has_other_housing_benefit_shared_rate_exemption: true
+  output:
+    LHA_category: A
+    uc_housing_costs_element: 5_337.96
+
+- name: Age 21, no exception, rent above both caps
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    <<: *renter
+    age: 21
+    rent: 12_000
+  output:
+    LHA_category: A
+    uc_housing_costs_element: 5_337.96
+
+- name: Age 21, qualifying care leaver, rent above both caps
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    <<: *excepted
+    age: 21
+    rent: 12_000
+  output:
+    LHA_category: B
+    uc_housing_costs_element: 9_000
+
+- name: Age 24, no exception, rent above both caps
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    <<: *renter
+    age: 24
+    rent: 12_000
+  output:
+    LHA_category: A
+    uc_housing_costs_element: 5_337.96
+
+- name: Age 24, qualifying care leaver, rent above both caps
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    <<: *excepted
+    age: 24
+    rent: 12_000
+  output:
+    LHA_category: B
+    uc_housing_costs_element: 9_000
+
+- name: Age 25, care exception ends on the 25th birthday, rent above both caps
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    <<: *renter
+    age: 25
+    rent: 12_000
+  output:
+    LHA_category: A
+    uc_housing_costs_element: 5_337.96
+
+- name: Age 25, qualifying hostel history, rent above both caps
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    <<: *excepted
+    age: 25
+    rent: 12_000
+  output:
+    LHA_category: B
+    uc_housing_costs_element: 9_000
+
+- name: Age 34, no exception, rent above both caps
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    <<: *renter
+    age: 34
+    rent: 12_000
+  output:
+    LHA_category: A
+    uc_housing_costs_element: 5_337.96
+
+- name: Age 34, qualifying hostel history, rent above both caps
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    <<: *excepted
+    age: 34
+    rent: 12_000
+  output:
+    LHA_category: B
+    uc_housing_costs_element: 9_000
+
+- name: Age 35, no exception, rent above both caps
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    <<: *renter
+    age: 35
+    rent: 12_000
+  output:
+    LHA_category: B
+    uc_housing_costs_element: 9_000
+
+- name: Age 35, qualifying hostel history, rent above both caps
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    <<: *excepted
+    age: 35
+    rent: 12_000
+  output:
+    LHA_category: B
+    uc_housing_costs_element: 9_000
+
+- name: Rent below both rates remains payable in full
+  period: 2026
+  absolute_error_margin: 0.01
+  input: {<<: *excepted, rent: 4_000}
+  output:
+    uc_housing_costs_element: 4_000
+
+- name: Council rent for one bedroom is outside the private rent cap
+  period: 2026
+  absolute_error_margin: 0.01
+  input: {<<: *excepted, tenure_type: RENT_FROM_COUNCIL, num_bedrooms: 1}
+  output:
+    uc_housing_costs_element: 8_000
+
+- name: Northern Ireland risk management under the 2008 Order, SR 2016/216 Sch 4 para 28(5)
+  period: 2026
+  input:
+    region: NORTHERN_IRELAND
+    tenure_type: RENT_PRIVATELY
+    age: 34
+    has_other_uc_shared_rate_exemption: true
+  output:
+    LHA_category: B
+
+- name: In 2015-16 section 20 accommodation on the 16th birthday qualifies at 21
+  period: 2015
+  input:
+    age: 21
+    tenure_type: RENT_PRIVATELY
+    has_other_uc_shared_rate_exemption: true
+  output:
+    LHA_category: B
+
+- name: Joint claimants already qualify for one bedroom
+  period: 2026
+  input:
+    people:
+      one: {age: 24, has_other_uc_shared_rate_exemption: true}
+      two: {age: 26}
+    benunits:
+      couple: {members: [one, two]}
+    households:
+      home: {members: [one, two], tenure_type: RENT_PRIVATELY}
+  output:
+    LHA_category: B
+
+- name: A child still gives the family a second bedroom
+  period: 2026
+  input:
+    people:
+      parent: {age: 24, has_other_uc_shared_rate_exemption: true}
+      child: {age: 3}
+    benunits:
+      family: {members: [parent, child]}
+    households:
+      home: {members: [parent, child], tenure_type: RENT_PRIVATELY}
+  output:
+    LHA_category: C
+
+- name: Only the lodger has an exception and each rent is capped separately
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    people:
+      head: {age: 30, is_household_head: true}
+      lodger:
+        age: 24
+        rent_paid_as_lodger: 8_000
+        has_other_uc_shared_rate_exemption: true
+    benunits:
+      first: {members: [head]}
+      second: {members: [lodger]}
+    households:
+      home:
+        members: [head, lodger]
+        tenure_type: RENT_PRIVATELY
+        brma: MAIDSTONE
+        rent: 8_000
+  output:
+    LHA_category: [A, B]
+    uc_housing_costs_element: [5_337.96, 8_000]
+
+- name: An ineligible partner cannot exempt the renter claiming as single
+  period: 2026
+  input:
+    people:
+      renter: {age: 30, is_claimant_or_partner: true}
+      partner:
+        age: 24
+        is_claimant_or_partner: true
+        uc_is_ineligible_partner: true
+        has_other_uc_shared_rate_exemption: true
+    benunits:
+      family: {members: [renter, partner]}
+    households:
+      home: {members: [renter, partner], tenure_type: RENT_PRIVATELY}
+  output:
+    LHA_category: A

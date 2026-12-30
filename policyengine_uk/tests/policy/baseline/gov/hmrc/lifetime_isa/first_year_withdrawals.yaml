@@ -1,0 +1,130 @@
+# SI 2017/466 reg 6(9), inserting reg 4(12)-(13). Any ordinary
+# withdrawal removes the account's entire bonus, even for one penny.
+- name: Ordinary withdrawals cancel the first-year bonus across the UK
+  period: 2017
+  absolute_error_margin: 0.01
+  input:
+    region: [LONDON, WALES, SCOTLAND, NORTHERN_IRELAND]
+    age: [30, 30, 30, 30]
+    lifetime_isa_payments: [4000, 3999.99, 4000.01, 4000]
+    lifetime_isa_withdrawals: [4000, 3999.99, 4000.01, 0.01]
+  output:
+    lifetime_isa_bonus: [0, 0, 0, 0]
+    lifetime_isa_withdrawal_charge: [0, 0, 0, 0]
+
+- name: No first-year charge even on a large withdrawal
+  period: 2017
+  absolute_error_margin: 0.01
+  input:
+    age: 30
+    lifetime_isa_withdrawals: 20000
+  output:
+    lifetime_isa_withdrawal_charge: 0
+
+- name: Death and qualifying transfers are excluded from gross withdrawals
+  period: 2017
+  absolute_error_margin: 0.01
+  input:
+    age: [30, 30]
+    lifetime_isa_payments: [4000, 4000]
+    # Report zero for both, as for Schedule paragraph 11 removals.
+    lifetime_isa_withdrawals: [0, 0]
+  output:
+    lifetime_isa_bonus: [1000, 1000]
+    lifetime_isa_withdrawal_charge: [0, 0]
+
+- name: Terminal illness preserves the first-year bonus and age 60 incurs no charge
+  period: 2017
+  absolute_error_margin: 0.01
+  input:
+    age: [30, 60]
+    lifetime_isa_terminally_ill: [true, false]
+    lifetime_isa_payments: [4000, 4000]
+    lifetime_isa_withdrawals: [4000, 4000]
+  output:
+    lifetime_isa_bonus: [1000, 0]
+    lifetime_isa_withdrawal_charge: [0, 0]
+
+- name: No bonus or charge before launch
+  period: 2016
+  absolute_error_margin: 0.01
+  input:
+    age: 30
+    lifetime_isa_payments: 4000
+    lifetime_isa_withdrawals: 4000
+  output:
+    lifetime_isa_bonus: 0
+    lifetime_isa_withdrawal_charge: 0
+
+- name: Ordinary withdrawals from the second year incur 25 percent and retain the bonus
+  period: 2018
+  absolute_error_margin: 0.01
+  input:
+    age: 30
+    lifetime_isa_payments: 4000
+    lifetime_isa_withdrawals: 4000
+  output:
+    lifetime_isa_bonus: 1000
+    lifetime_isa_withdrawal_charge: 1000
+
+- name: A first home is outside the first-year exceptions
+  period: 2017
+  absolute_error_margin: 0.01
+  input:
+    age: 30
+    lifetime_isa_payments: 4000
+    lifetime_isa_withdrawals: 4000
+    lifetime_isa_withdrawals_towards_first_home: 4000
+    lifetime_isa_first_time_buyer: true
+    lifetime_isa_months_since_first_payment: 11
+    main_residential_property_purchased: 200000
+    main_residential_property_purchased_with_mortgage: true
+    main_residential_property_purchased_is_in_uk: true
+  output:
+    lifetime_isa_bonus: 0
+    lifetime_isa_withdrawal_charge: 0
+
+- name: A first home needs twelve completed months for charge relief after launch year
+  period: 2018
+  absolute_error_margin: 0.01
+  input:
+    age: [30, 30]
+    lifetime_isa_payments: [4000, 4000]
+    lifetime_isa_withdrawals: [4000, 4000]
+    lifetime_isa_withdrawals_towards_first_home: [4000, 4000]
+    lifetime_isa_first_time_buyer: [true, true]
+    lifetime_isa_months_since_first_payment: [11, 12]
+    main_residential_property_purchased: [200000, 200000]
+    main_residential_property_purchased_with_mortgage: [true, true]
+    main_residential_property_purchased_is_in_uk: [true, true]
+  output:
+    lifetime_isa_bonus: [1000, 1000]
+    lifetime_isa_withdrawal_charge: [1000, 0]
+
+- name: A partner's withdrawal leaves the other bonus and surrender value intact
+  period: 2017
+  absolute_error_margin: 0.01
+  input:
+    people:
+      withdrawing:
+        age: 30
+        lifetime_isa_payments: 4000
+        lifetime_isa_withdrawals: 100
+        # The account is no Lifetime ISA any more. What is left is savings.
+        lifetime_isa_balance: 0
+      saving:
+        age: 30
+        lifetime_isa_payments: 4000
+        lifetime_isa_balance: 4000
+    benunits:
+      couple:
+        members: [withdrawing, saving]
+    households:
+      home:
+        members: [withdrawing, saving]
+  output:
+    lifetime_isa_bonus: [0, 1000]
+    lifetime_isa_withdrawal_charge: [0, 0]
+    # 75% of the balance that is still a Lifetime ISA.
+    lifetime_isa_countable_capital: [0, 3000]
+    household_lifetime_isa_balance: 4000
