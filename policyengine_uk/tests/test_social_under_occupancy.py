@@ -1003,3 +1003,45 @@ def test_uc_rent_is_reduced_where_a_child_has_the_addition(child, law):
     child = {**child, "is_disabled_for_benefits": True}
     amount = universal_credit({}, other=child, **facts)
     assert amount == pytest.approx(law, abs=0.01)
+
+
+@pytest.mark.parametrize("rooms, rent", [(2, 9600), (3, 8256), (4, 7200)])
+@pytest.mark.parametrize("entered", [None, False, True])
+def test_esa_parent_with_disabled_child(rooms, rent, entered):
+    # UC regs 22, 24, 36 and Sch 4 para 36. The child already gives the
+    # work allowance. Ordinary LCW brings no extra element in 2026.
+    parent = dict(
+        age=35, esa_contrib_reported=4968.60, esa_includes_support_component=False
+    )
+    if entered is not None:
+        parent["uc_limited_capability_for_work"] = entered
+    child = dict(age=8, dla_sc_category="MIDDLE")
+    amount = universal_credit(parent, 2026, 9600, rooms, child)
+    expected = 12 * (424.90 + 303.94 + 164.79) + rent - 4968.60
+    assert amount == pytest.approx(expected, abs=0.01)
+
+
+@pytest.mark.parametrize("year, support", [(2016, False), (2026, True), (2026, False)])
+@pytest.mark.parametrize("reverse", [False, True])
+def test_esa_parent_beside_another_tenant(year, support, reverse):
+    data = home(3, year, age=35)
+    data["people"]["tenant"].update(
+        esa_contrib_reported={year: 7186.40 if support else 5311.80},
+        esa_includes_support_component={year: support},
+    )
+    data["people"]["child"] = {"age": {year: 8}}
+    members = ["child", "tenant"] if reverse else ["tenant", "child"]
+    data["benunits"]["family"]["members"] = members
+    data["households"]["home"]["members"] = members
+    if reverse:
+        data["people"] = dict(reversed(data["people"].items()))
+    data["people"]["other"] = {"age": {year: 40}}
+    data["benunits"]["other"] = {"members": ["other"]}
+    data["households"]["other"] = dict(
+        home(2, year)["households"]["home"], members=["other"]
+    )
+    # Preserve full rent for the missing pre-2017 LCW or support element.
+    rent = 9600 if year == 2016 or support else 8256
+    np.testing.assert_array_equal(
+        Simulation(situation=data).calculate(UC, year), [rent, 8256]
+    )
