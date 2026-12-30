@@ -135,6 +135,64 @@ def test_housing_benefit_counts_the_carer_element_after_april_2015(
         assert award == pytest.approx(3359.07, abs=0.01)
 
 
+@pytest.mark.parametrize("reverse", [False, True])
+@pytest.mark.parametrize("year, premium", [(2016, 61.85), (2017, 62.45), (2018, 0)])
+def test_northern_ireland_counts_the_carer_element_after_april_2017(
+    year, premium, reverse
+):
+    # SR 2006/405 Sch 4 para 14: Carer's Allowance alone until 2017.
+    paid = {
+        "is_disabled_for_benefits": True,
+        "dla_sc_category": "MIDDLE",
+        "employment_income": 12000,
+    }
+    couple = {
+        "patient": {**paid, "age": 50, CARER_STOPPED: True},
+        "partner": {**paid, "age": 48},
+    }
+    couple["patient"]["housing_benefit_reported"] = 3000
+    if reverse:
+        couple = dict(reversed(couple.items()))
+    resident = {
+        "age": 45,
+        "dla_sc_category": "MIDDLE",
+        "has_uc_award_with_carer_element": True,
+        "carers_allowance": 0,
+    }
+    people = {**couple, "resident": resident}
+    home = {
+        "country": "NORTHERN_IRELAND",
+        "region": "NORTHERN_IRELAND",
+        "rent": 10400,
+        "tenure_type": "RENT_FROM_COUNCIL",
+    }
+    simulation = Simulation(
+        situation={
+            "people": {
+                name: {key: {year: value} for key, value in facts.items()}
+                for name, facts in people.items()
+            },
+            "benunits": {
+                "couple": {"members": list(couple), "would_claim_uc": {year: False}},
+                "other": {"members": ["resident"]},
+            },
+            "households": {
+                "home": {
+                    "members": list(people),
+                    **{key: {year: value} for key, value in home.items()},
+                }
+            },
+        }
+    )
+    rate = simulation.calculate("housing_benefit_severe_disability_premium", year)
+    assert rate[0] == pytest.approx(premium * 52, abs=0.01)
+    if year == 2016:
+        # Income of 21,614.40 is over (114.85 + 45.95 + 61.85) x 52 = 11,577.80,
+        # and 65% of the rest comes off the rent (reg 69).
+        award = simulation.calculate("housing_benefit", year)[0]
+        assert award == pytest.approx(3876.21, abs=0.01)
+
+
 @pytest.mark.parametrize("stopped, award", list(product((False, True), (0, 0.01))))
 def test_only_a_positive_award_counts(stopped, award):
     patient = {**PAID, CARER_STOPPED: stopped}
