@@ -93,6 +93,10 @@ def net_income_for_rate_test(person, period, parameters):
             calculated = calculated + (
                 source_total(earnings, pay, pay) - exact_amount_if_unique(earnings)
             )
+        # A reported State Pension split in float32 can leave its parts a step
+        # off the penny. Bring the sum back, or it passes a limit it equals.
+        whole = np.round(calculated, 2)
+        calculated = where(np.abs(calculated - whole) <= 0.002, whole, calculated)
         total = source_total(before, calculated, calculated)
     loss = exact_amount_if_unique(
         person("trade_loss_relief_against_general_income", period)
