@@ -102,13 +102,14 @@ class HouseholdSubset:
 
 
 @contextmanager
-def household_subset(simulation, name: str, people: np.ndarray):
+def household_subset(simulation, name: str, people: np.ndarray, *, copy_baseline=True):
     """A HouseholdSubset of ``simulation`` holding the households of the
     people where ``people`` is true, dropped when the block ends.
 
     Where every household is kept, or a subset cannot be made (a value kept
     on disk, a benefit unit or other group spanning households kept and left
     out, or a baseline holding other people), it is the simulation itself.
+    Only comparisons that never read current-law arrays may omit the copy.
     """
     households = simulation.populations["household"].any(np.asarray(people, dtype=bool))
     count = simulation.populations["person"].count
@@ -116,7 +117,7 @@ def household_subset(simulation, name: str, people: np.ndarray):
     try:
         subset = None
         if not households.all():
-            subset = _subset(simulation, name, households, made)
+            subset = _subset(simulation, name, households, made, copy_baseline)
         if subset is None:
             # Drop any branch made before the subset turned out impossible.
             _drop(made)
@@ -141,7 +142,7 @@ def whole_population_value(population, variable: str, period):
     ]
 
 
-def _subset(simulation, name, households, made):
+def _subset(simulation, name, households, made, copy_baseline):
     """The branch holding the kept households and the positions of its people
     in ``simulation``, or None where it cannot be made. Records each branch
     it makes in ``made``."""
@@ -149,7 +150,7 @@ def _subset(simulation, name, households, made):
     if positions is None:
         return None
     memo = {}
-    branch = _restricted_branch(simulation, name, positions, made, memo)
+    branch = _restricted_branch(simulation, name, positions, made, memo, copy_baseline)
     if branch is None:
         return None
     return branch, positions["person"]
@@ -174,7 +175,7 @@ def _positions(simulation, households):
     return positions
 
 
-def _restricted_branch(simulation, name, positions, made, memo):
+def _restricted_branch(simulation, name, positions, made, memo, copy_baseline=True):
     """A branch of ``simulation`` holding the entities at ``positions``, with
     a baseline restricted to the same entities, or None where it cannot be
     made."""
@@ -195,6 +196,8 @@ def _restricted_branch(simulation, name, positions, made, memo):
         return None
     branch.macro_cache_read = False
     setattr(branch, WHOLE_POPULATION, (simulation, positions))
+    if not copy_baseline:
+        return branch
     baseline = getattr(simulation, "baseline", None)
     if baseline is not None and baseline is not simulation:
         if any(
