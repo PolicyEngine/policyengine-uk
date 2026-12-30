@@ -61,6 +61,9 @@ def test_maternity_boundary(rate, due):
         carer_additional_people_count=1,
     )
     sim = homes(2026, "SCOTLAND", [facts])
+    assert sim.calculate("scottish_carer_supplement", 2026)[0] == pytest.approx(
+        due * 11.70, abs=0.01
+    )
     assert sim.calculate("carer_additional_person_payment", 2026)[0] == pytest.approx(
         due * 10.40, abs=0.01
     )

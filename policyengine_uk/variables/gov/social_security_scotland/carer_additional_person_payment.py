@@ -2,6 +2,7 @@ from policyengine_uk.model_api import *
 from policyengine_uk.utils.overlapping_benefits import (
     award_after_overlap,
     award_share,
+    carer_support_payable_weeks,
     war_widows_pension_in,
 )
 
@@ -25,6 +26,9 @@ class carer_additional_person_payment(Variable):
         "unreduced rate. A war widow's pension counts as steady for the weeks "
         "in war_widows_pension_weeks: the award weeks in which it leaves "
         "nothing don't count. "
+        "Entered Maternity Allowance weeks take precedence over annual "
+        "estimates where the amounts identify the payable weeks, including "
+        "separate main-rate ESA weeks confirmed by paid CSP. "
         "Annual amounts cover 52 weeks. "
         "The annual snapshot first includes the payment in "
         "2026-27 and misses the March 2026 start."
@@ -101,6 +105,9 @@ class carer_additional_person_payment(Variable):
             & (abs(paid - left) <= 1)
         )
         estimated = where(war_weeks_known, gross / safe_rate * weeks_left, estimated)
+        estimated = carer_support_payable_weeks(
+            person, period, parameters, gross, paid, overlap, estimated
+        )
         supplied = person("carer_additional_person_weeks", period)
         weeks = min_(where(supplied >= 0, supplied, estimated), WEEKS_IN_YEAR)
         return where(

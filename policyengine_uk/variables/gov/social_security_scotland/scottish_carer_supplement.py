@@ -2,6 +2,7 @@ from policyengine_uk.model_api import *
 from policyengine_uk.utils.overlapping_benefits import (
     award_after_overlap,
     award_share,
+    carer_support_payable_weeks,
     war_widows_pension_in,
 )
 from policyengine_uk.utils.supplied_inputs import is_supplied_input
@@ -34,8 +35,9 @@ class scottish_carer_supplement(Variable):
         "move on any other day spreads the 13 weeks over 14 award weeks. The "
         "count differs from the law in these cases, among others. Where an "
         "overlapping benefit or earnings vary within the year, the formula "
-        "counts 52 weeks or none from the annual amounts (except for a war "
-        "widow's pension whose weeks are entered), while Social "
+        "usually counts 52 weeks or none from annual amounts. Entered "
+        "war widow's pension or Maternity Allowance weeks can identify "
+        "weeks lost, including separate ESA weeks confirmed by paid CSP. Social "
         "Security Scotland pays the supplement only for the award weeks in "
         "which the payment stays payable. Where a user supplies a part-year "
         "payment and also sets inputs that make the person eligible in "
@@ -87,7 +89,8 @@ class scottish_carer_supplement(Variable):
         # The model computes the entitlement before the overlapping-benefit
         # reduction as 52 weekly rates or nothing; a supplied payment with no
         # such entitlement gives its own weeks.
-        amount = max_(person("carer_support_payment_pre_overlap", period), payable)
+        gross = person("carer_support_payment_pre_overlap", period)
+        amount = max_(gross, payable)
         # 52 weekly rates in the amount's dtype, the value the model stores for
         # a full year's entitlement, so that a full year counts exactly 52
         # weeks. The share of the year is the award weeks over 52.
@@ -111,6 +114,17 @@ class scottish_carer_supplement(Variable):
                 award_share(amount, csp.rate),
             )
             share = share * where(pension > 0, weeks_left, 1)
+        if (person("maternity_allowance_weeks", period) > 0).any():
+            weeks = carer_support_payable_weeks(
+                person,
+                period,
+                parameters,
+                gross,
+                payable,
+                person("carer_support_payment_overlapping_benefits", period),
+                -1,
+            )
+            share = where(weeks >= 0, weeks / WEEKS_IN_YEAR, share)
         # The model counts 52 award weeks in a year.
         year_of_supplement = csp.supplement * WEEKS_IN_YEAR
         return where(payable > 0, year_of_supplement * min_(share, 1), 0)

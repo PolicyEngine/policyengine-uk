@@ -100,6 +100,61 @@ def award_share(award, rate):
     return np.where(known, weeks / WEEKS_IN_YEAR, 0)
 
 
+def carer_support_payable_weeks(
+    person, period, parameters, gross, paid, overlap, fallback
+):
+    """Count weeks when MA and the paid balance identify the deduction.
+
+    SSI 2023/302 regs 14A, 14B and 16. A separate ESA spell at the
+    main rate takes whole weeks. Require the full deduction for both
+    spells before treating them as separate. Other combinations can
+    exhaust a week together, so retain the caller's estimate for those.
+    """
+    weeks = person("maternity_allowance_weeks", period)
+    valid = (weeks > 0) & (weeks <= WEEKS_IN_YEAR) & (paid > 0)
+    if period.start.year < 2026 or not valid.any():
+        return fallback
+    csp = parameters(period).gov.social_security_scotland.carer_support_payment
+    rate = csp.rate
+    if rate <= 0 or "maternity_allowance" not in csp.overlapping_benefits:
+        return fallback
+    award = np.rint(gross / rate)
+    ma = person("maternity_allowance", period)
+    below = ma < weeks.astype(float) * rate - HALF_PENNY
+    esa = max_(0, person("esa_contrib", period))
+    esa_rate = parameters(period).gov.dwp.ESA.contrib.main_rate
+    cancelled = np.rint(esa / max(esa_rate, 0.01))
+    separate = (
+        (award == WEEKS_IN_YEAR)
+        & (esa_rate >= rate)
+        & (abs(esa - cancelled * esa_rate) < HALF_PENNY)
+        & (weeks + cancelled <= award)
+        & (abs(gross - paid - ma - cancelled * rate) < HALF_PENNY)
+    )
+    # MA alone may start outside the award. Below the weekly rate
+    # every award week survives, even for a whole multiple of paid CSP.
+    lost = np.rint((gross - paid) / rate)
+    whole = (
+        (abs(gross - paid - lost * rate) < HALF_PENNY)
+        & (lost <= weeks)
+        & (lost >= award + weeks - WEEKS_IN_YEAR)
+    )
+    alone = (
+        (esa == 0)
+        & (paid <= gross)
+        & (gross - paid <= ma + HALF_PENNY)
+        & (below | whole)
+    )
+    known = (
+        valid
+        & (award_share(gross, rate) > 0)
+        & (ma > 0)
+        & (abs(overlap - ma - esa) < HALF_PENNY)
+        & (alone | (below & separate))
+    )
+    return where(known, award - where(below, cancelled, lost), fallback)
+
+
 def award_after_overlap(award, overlapping, pension, share, award_year, share_paid=1):
     """A year's carer benefit after the benefits that overlap with it.
 
