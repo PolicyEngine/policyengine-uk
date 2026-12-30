@@ -7,7 +7,7 @@ from policyengine_uk import Simulation
 pytestmark = pytest.mark.usefixtures("cloned_uk_tax_benefit_system")
 
 
-def students(year, first, second, other=None, separate=False, married=None):
+def students(year, first, second, other=None, separate=False, married=None, child=None):
     people = {}
     units = {"partners": {"members": ["a", "b"]}}
     if married is not None:
@@ -21,6 +21,10 @@ def students(year, first, second, other=None, separate=False, married=None):
             homes["other"] = {"members": ["c"], "region": {year: "LONDON"}}
         else:
             homes["home"]["members"].append("c")
+    if child:
+        members["d"] = {"maintenance_loan_in_higher_education": False, **child}
+        units["partners"]["members"].append("d")
+        homes["home"]["members"].append("d")
     for name, facts in members.items():
         values = {"age": 30, "maintenance_loan_in_higher_education": True, **facts}
         people[name] = {key: {year: value} for key, value in values.items()}
@@ -143,3 +147,51 @@ def test_one_student_with_an_adult_dependant():
     first = {"dividend_income": 64_000}
     sim = students(2016, first, {"maintenance_loan_in_higher_education": False})
     assert sim.calculate("adult_dependants_grant", 2016)[0] == 59
+
+
+def test_parents_without_a_loan_share_the_contribution():
+    # £60,000 - £1,130 - £39,796 holds 2,184 steps of £8.73. £1,963 - 1,092.
+    first = dict(
+        age=40, is_parent=True, maintenance_loan_eligible=False, dividend_income=60_000
+    )
+    second = dict(age=38, is_parent=True, maintenance_loan_eligible=False)
+    sim = students(2024, first, second, married=True, child={"age": 8})
+    assert sim.calculate("student_support_contribution", 2024)[0] == 1_092
+    assert sim.calculate("parents_learning_allowance", 2024)[0] == 871
+    # Only the first claims: nobody shares it, and £50 is always paid.
+    second["would_claim_parents_learning_allowance"] = False
+    sim = students(2024, first, second, married=True, child={"age": 8})
+    assert sim.calculate("student_support_contribution", 2024)[0] == 2_184
+    assert sim.calculate("parents_learning_allowance", 2024)[0] == 50
+
+
+@pytest.mark.parametrize(
+    "year, income, spouse, steps, allowance",
+    [
+        # £41,000 - £1,130 - £39,796 holds 8 steps of £8.73.
+        (2024, 41_000, 15_000, 8, 1_955),
+        # £50,000 - £1,130 - £39,796 holds 1,011 steps of £8.97.
+        (2016, 50_000, 1_130, 1_011, 562),
+    ],
+)
+def test_student_childs_parents_are_assessed_alone(
+    year, income, spouse, steps, allowance
+):
+    # Paragraph 3(4) leaves the spouse's income out, so nothing is shared.
+    first = dict(TRAVEL, age=50, is_parent=True, dividend_income=income)
+    second = dict(age=49, is_parent=True, employment_income_before_lsr=spouse)
+    sim = students(year, first, second, {"age": 20}, married=True, child={"age": 10})
+    assert sim.calculate("student_support_contribution", year)[0] == steps
+    assert sim.calculate("parents_learning_allowance", year)[0] == allowance
+    assert sim.calculate("travel_grant", year)[0] == 7_697 - steps
+
+
+def test_an_entered_household_income_stays_as_it_is():
+    # £50,000 - £39,796 holds 1,168 steps, whatever the spouse earns.
+    first = dict(
+        TRAVEL, age=50, is_parent=True, maintenance_loan_household_income=50_000
+    )
+    second = dict(age=49, is_parent=True, employment_income_before_lsr=15_000)
+    sim = students(2024, first, second, {"age": 20}, married=True, child={"age": 10})
+    assert sim.calculate("student_support_contribution", 2024)[0] == 1_168
+    assert sim.calculate("travel_grant", 2024)[0] == 6_529
