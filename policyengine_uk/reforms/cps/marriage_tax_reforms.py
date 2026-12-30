@@ -350,13 +350,14 @@ def create_expanded_ma_reform(
 
     class reform(Reform):
         def apply(self):
-            self.add_variable(meets_expanded_ma_conditions)
-            self.add_variable(cps_uses_full_personal_allowance_transfer)
-            self.add_variable(cps_full_marriage_allowance)
-            self.add_variable(cps_personal_allowance_transfer)
+            # An explicit class can follow its dated reform in the same scenario.
+            self.replace_variable(meets_expanded_ma_conditions)
+            self.replace_variable(cps_uses_full_personal_allowance_transfer)
+            self.replace_variable(cps_full_marriage_allowance)
+            self.replace_variable(cps_personal_allowance_transfer)
             self.update_variable(allowances)
-            self.add_variable(cps_restored_statutory_debit)
-            self.add_variable(cps_effective_allowances)
+            self.replace_variable(cps_restored_statutory_debit)
+            self.replace_variable(cps_effective_allowances)
             self.update_variable(marriage_allowance_tax_reduction)
             self.update_variable(meets_marriage_allowance_income_conditions)
             self.update_variable(marriage_allowance_transferable_amount)
@@ -569,11 +570,12 @@ def create_marriage_neutral_income_tax_reform(
 
     class reform(Reform):
         def apply(self):
-            self.add_variable(meets_ma_neutral_tax_conditions)
-            self.add_variable(cps_elects_to_split_income)
-            self.add_variable(unadjusted_net_income)
-            self.add_variable(cps_split_allowance_adjustment)
-            self.add_variable(cps_pooled_pension_contributions_relief)
+            # An explicit class can follow its dated reform in the same scenario.
+            self.replace_variable(meets_ma_neutral_tax_conditions)
+            self.replace_variable(cps_elects_to_split_income)
+            self.replace_variable(unadjusted_net_income)
+            self.replace_variable(cps_split_allowance_adjustment)
+            self.replace_variable(cps_pooled_pension_contributions_relief)
             self.update_variable(net_income)
             self.update_variable(adjusted_net_income)
             for source in (
@@ -585,7 +587,7 @@ def create_marriage_neutral_income_tax_reform(
                 "trade_loss_relief_against_general_income",
                 "net_income_before_trade_loss_relief",
             ):
-                self.add_variable(pooled_tax_base(source))
+                self.replace_variable(pooled_tax_base(source))
 
     return reform
 
