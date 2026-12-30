@@ -179,8 +179,19 @@ do:
 - The model sums claimant income components in double precision before
   rounding income and the reduction down to the penny.
 
-The model treats the whole tax year as one period, so an award that starts or
-changes during the year is not rounded period by period.
+From 2015-16 a qualifying child counts from the day of birth, assuming
+responsibility and any necessary claim start that day. Enter a positive
+`date_of_birth` or a positive, non-default `months_since_last_birthday`.
+Age alone, generated birthdays and default entries leave the start at
+6 April. Use the date for a birth on 6 October. Enter age −1 for a child
+born after that day in the tax year.
+
+The model apportions income and thresholds by days when the maximum
+changes. A birth can start the parent hours route, lone-parent element,
+joint 30-hour element or childcare charges. A change to CTC alone leaves
+the WTC period intact. For example, a first child born on 6 October 2016
+brings 182 days at £7.62 plus £1.50 per day, or £1,659.84 before taper.
+The minimum applies to the combined award after adding the periods.
 
 Crossing the £26 minimum can bring Scottish Child Payment. The model also stops
 Tax-Free Childcare once there is an award. By law a new award doesn't end it: a
