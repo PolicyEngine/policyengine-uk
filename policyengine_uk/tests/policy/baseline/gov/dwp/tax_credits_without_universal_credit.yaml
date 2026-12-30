@@ -1,0 +1,247 @@
+# 2016-17, SI 2002/2008 regs 7 and 8. Round each daily rate up.
+# WTC = (5.37 + 5.51 + 2.22) * 365 - (12,000 - 6,420) * 41% = 2,493.70.
+# CTC = (2 * 7.62 + 1.50) * 365 = 6,110.10.
+
+- name: Before rollout a family without a UC claim receives both credits
+  period: 2016
+  absolute_error_margin: 0.01
+  input:
+    people:
+      parent:
+        age: 35
+        weekly_hours: 30
+        employment_income: 12000
+      younger:
+        age: 6
+      older:
+        age: 8
+    benunits:
+      family:
+        members: [parent, younger, older]
+        would_claim_uc: false
+    households:
+      home:
+        members: [parent, younger, older]
+        country: NORTHERN_IRELAND
+  output:
+    working_tax_credit: 2493.70
+    child_tax_credit: 6110.10
+
+- name: An outstanding UC claim blocks both inferred awards
+  period: 2016
+  absolute_error_margin: 0.01
+  input:
+    people:
+      parent:
+        age: 35
+        weekly_hours: 30
+        employment_income: 12000
+      younger:
+        age: 6
+      older:
+        age: 8
+    benunits:
+      family:
+        members: [parent, younger, older]
+        claims_universal_credit: true
+    households:
+      home:
+        members: [parent, younger, older]
+        country: NORTHERN_IRELAND
+  output:
+    working_tax_credit: 0.00
+    child_tax_credit: 0.00
+
+- name: Declining WTC leaves only CTC
+  period: 2016
+  absolute_error_margin: 0.01
+  input:
+    people:
+      parent:
+        age: 35
+        weekly_hours: 30
+        employment_income: 12000
+      younger:
+        age: 6
+      older:
+        age: 8
+    benunits:
+      family:
+        members: [parent, younger, older]
+        would_claim_uc: false
+        would_claim_WTC: false
+    households:
+      home:
+        members: [parent, younger, older]
+        country: NORTHERN_IRELAND
+  output:
+    working_tax_credit: 0.00
+    child_tax_credit: 6110.10
+
+- name: Declining CTC leaves only WTC
+  period: 2016
+  absolute_error_margin: 0.01
+  input:
+    people:
+      parent:
+        age: 35
+        weekly_hours: 30
+        employment_income: 12000
+      younger:
+        age: 6
+      older:
+        age: 8
+    benunits:
+      family:
+        members: [parent, younger, older]
+        would_claim_uc: false
+        would_claim_CTC: false
+    households:
+      home:
+        members: [parent, younger, older]
+        country: NORTHERN_IRELAND
+  output:
+    working_tax_credit: 2493.70
+    child_tax_credit: 0.00
+
+- name: Reporting Housing Benefit does not imply a tax credit claim
+  period: 2016
+  absolute_error_margin: 0.01
+  input:
+    people:
+      parent:
+        age: 35
+        weekly_hours: 30
+        employment_income: 12000
+        housing_benefit_reported: 100
+      younger:
+        age: 6
+      older:
+        age: 8
+    benunits:
+      family:
+        members: [parent, younger, older]
+        would_claim_uc: false
+    households:
+      home:
+        members: [parent, younger, older]
+        country: NORTHERN_IRELAND
+  output:
+    working_tax_credit: 0.00
+    child_tax_credit: 0.00
+
+- name: A reported WTC award does not imply CTC
+  period: 2016
+  absolute_error_margin: 0.01
+  input:
+    people:
+      parent:
+        age: 35
+        weekly_hours: 30
+        employment_income: 12000
+        working_tax_credit_reported: 100
+      younger:
+        age: 6
+      older:
+        age: 8
+    benunits:
+      family:
+        members: [parent, younger, older]
+        would_claim_uc: false
+    households:
+      home:
+        members: [parent, younger, older]
+        country: NORTHERN_IRELAND
+  output:
+    working_tax_credit: 2493.70
+    child_tax_credit: 0.00
+
+- name: Declining UC in Great Britain does not establish local availability
+  period: 2016
+  absolute_error_margin: 0.01
+  input:
+    people:
+      parent:
+        age: 35
+        weekly_hours: 30
+        employment_income: 12000
+      younger:
+        age: 6
+      older:
+        age: 8
+    benunits:
+      family:
+        members: [parent, younger, older]
+        would_claim_uc: false
+    households:
+      home:
+        members: [parent, younger, older]
+        country: WALES
+  output:
+    working_tax_credit: 0.00
+    child_tax_credit: 0.00
+
+- name: After rollout declining UC does not imply either credit
+  period: 2018
+  absolute_error_margin: 0.01
+  input:
+    people:
+      parent:
+        age: 35
+        weekly_hours: 30
+        employment_income: 12000
+      younger:
+        age: 6
+      older:
+        age: 8
+    benunits:
+      family:
+        members: [parent, younger, older]
+        would_claim_uc: false
+    households:
+      home:
+        members: [parent, younger, older]
+        country: NORTHERN_IRELAND
+  output:
+    working_tax_credit: 0.00
+    child_tax_credit: 0.00
+
+- name: After closure a new family cannot claim either credit
+  period: 2019
+  absolute_error_margin: 0.01
+  input:
+    people:
+      parent:
+        age: 35
+        weekly_hours: 30
+        employment_income: 12000
+      younger:
+        age: 6
+      older:
+        age: 8
+    benunits:
+      family:
+        members: [parent, younger, older]
+        would_claim_uc: false
+    households:
+      home:
+        members: [parent, younger, older]
+        country: NORTHERN_IRELAND
+  output:
+    working_tax_credit: 0.00
+    child_tax_credit: 0.00
+
+- name: A childless worker can claim WTC at the start of the first rollout year
+  # 2017-18 starts before 27 September. Basic and 30 hours only.
+  # (5.37 + 2.22) * 365 = 2,770.35, with income below £6,420.
+  period: 2017
+  absolute_error_margin: 0.01
+  input:
+    age: 35
+    weekly_hours: 30
+    employment_income: 6000
+    country: NORTHERN_IRELAND
+    would_claim_uc: false
+  output:
+    working_tax_credit: 2770.35
+    child_tax_credit: 0

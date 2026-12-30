@@ -11,9 +11,10 @@ class support_for_mortgage_interest_eligible(Variable):
         "benefit (Universal Credit, Pension Credit, Income Support, income-based "
         "Jobseeker's Allowance or income-related Employment and Support "
         "Allowance) for longer than the waiting period, and have something left "
-        "to pay after the deductions. A family that gets no Pension Credit only "
-        "because its income equals the minimum guarantee, or is above it by less "
-        "than the loan, counts too. Payment also needs a signed loan agreement "
+        "to pay after the deductions. A family that misses out on a legacy benefit "
+        "or Pension Credit only because its income reaches the applicable amount "
+        "or guarantee counts too if the excess is less than the loan. "
+        "Payment also needs a signed loan agreement "
         "and a charge on the home."
     )
     definition_period = YEAR
