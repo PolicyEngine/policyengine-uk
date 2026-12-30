@@ -19,7 +19,9 @@ class council_tax_reduction_liable_person(Variable):
     label = "Treated as liable for the council tax in Council Tax Reduction"
     documentation = (
         "Whether the model treats this person as liable to pay the household's "
-        "council tax. Liability goes to the resident with the greatest "
+        "council tax. Enter who would be liable if the home weren't exempt: a "
+        "home where every adult is entered as not liable can lose the exemption "
+        "for severe mental impairment. Liability goes to the resident with the greatest "
         "interest in the dwelling, jointly where several hold the same "
         "interest, and to that person's resident spouse, civil partner or "
         "cohabiting partner. Only residents aged 18 or over count. The model "
