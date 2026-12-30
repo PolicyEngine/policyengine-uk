@@ -1,4 +1,7 @@
 from policyengine_uk.model_api import *
+from policyengine_uk.variables.household.income.claims_all_entitled_benefits import (
+    claims_unreported_tax_credits,
+)
 
 
 class would_claim_CTC(Variable):
@@ -10,5 +13,4 @@ class would_claim_CTC(Variable):
 
     def formula(benunit, period, parameters):
         reported_ctc = add(benunit, period, ["child_tax_credit_reported"]) > 0
-        claims_all_entitled_benefits = benunit("claims_all_entitled_benefits", period)
-        return reported_ctc | claims_all_entitled_benefits
+        return reported_ctc | claims_unreported_tax_credits(benunit, period)
