@@ -27,13 +27,64 @@ def in_northern_ireland(person, period):
 
 def war_widows_pension_in(person, period, overlapping, benefits):
     """The part of ``overlapping`` that is war widow's pension, and the share of
-    the year's 52 weeks it was paid for. The pension is the one benefit whose
-    weeks can be entered (war_widows_pension_weeks)."""
+    the year's 52 weeks it was paid for (war_widows_pension_weeks)."""
     pension = person.empty_array()
     if "war_widows_pension" in benefits:
         pension = max_(person("war_widows_pension", period), 0)
     share = np.clip(person("war_widows_pension_weeks", period) / WEEKS_IN_YEAR, 0, 1)
     return min_(pension, overlapping), share
+
+
+def carer_award_duration(award, rate, award_year, tapered):
+    """The share of the year a carer award covers. Zero means unknown.
+
+    A projected rate isn't rounded as the published one is, so weeks at up to
+    5p from it count. No award covers more than a year. A tapered award can be
+    a full year at less than the rate, so only a full year is inferred."""
+    weeks = np.rint(award / np.where(rate > 0, rate, 1))
+    weekly = award / np.where(weeks > 0, weeks, 1)
+    near = np.where(
+        (weeks > 0) & (weeks <= WEEKS_IN_YEAR) & (np.abs(weekly - rate) < 0.05),
+        weeks / WEEKS_IN_YEAR,
+        0,
+    )
+    near = np.where((rate > 0) & (award >= rate * WEEKS_IN_YEAR), 1, near)
+    if tapered:
+        near = np.where(near == 1, 1, 0)
+    return np.where(award_year > 0, award_year, near)
+
+
+def carer_maternity_overlap(
+    person, period, award, overlapping, pension, share, duration, share_paid, annual
+):
+    """Apply regs 4 and 12 over the intersecting spells.
+
+    The entries hold no dates, so the award, the pension and the Maternity
+    Allowance are taken to end together. Amounts are totals over the weeks of
+    the award (``duration``). Where those are unknown, the ``annual``
+    comparison stays."""
+    weeks = person("maternity_allowance_weeks", period)
+    maternity = min_(
+        max_(0, person("maternity_allowance", period)), overlapping - pension
+    )
+    partial = (weeks > 0) & (weeks < WEEKS_IN_YEAR) & (maternity > 0) & (duration > 0)
+    if not partial.any():
+        return annual
+    duration = where(duration > 0, duration, 1)
+    fraction = where(partial, weeks / WEEKS_IN_YEAR, 1)
+    base = award - share_paid * (overlapping - pension - maternity)
+    pension_rate = duration * pension / where(share > 0, share, 1)
+    pension_share = min_(1, share / duration)
+    maternity_rate = duration * maternity / fraction
+    fraction = min_(1, fraction / duration)
+    both = min_(pension_share, fraction)
+    left = (
+        both * max_(0, base - pension_rate - maternity_rate)
+        + (fraction - both) * max_(0, base - maternity_rate)
+        + (pension_share - both) * max_(0, base - pension_rate)
+        + (1 - max_(fraction, pension_share)) * max_(0, base)
+    )
+    return where(partial, left, annual)
 
 
 def award_share(award, rate):

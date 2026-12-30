@@ -1,4 +1,5 @@
 from policyengine_uk.model_api import *
+from policyengine_uk.utils.unrelated_inputs import entered_in_period
 from policyengine_uk.variables.gov.dwp.bereavement_support_payment.bsp_calculated_initial_payment import (
     bsp_initial_payment_in_award,
 )
@@ -22,9 +23,7 @@ def gross_pence(entity, period, sources):
     def pence(name, amount):
         # A calculated sum can be a few float32 steps off a whole penny.
         # Preserve fractions when the total itself was supplied.
-        if period not in entity.get_holder(name).get_input_periods(
-            entity.simulation.branch_name
-        ):
+        if not entered_in_period(entity, name, period):
             return exact_pence(amount, whole_pence(amount))
         return exact_pence(amount)
 
@@ -72,10 +71,7 @@ class wales_childcare_offer_parent_condition(Variable):
             pay in sources
             and total.adds
             and not total.is_neutralized
-            and period
-            not in person.get_holder(pay).get_input_periods(
-                person.simulation.branch_name
-            )
+            and not entered_in_period(person, pay, period)
         ):
             sources.remove(pay)
             sources.extend(total.adds)

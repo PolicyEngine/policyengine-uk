@@ -1,0 +1,53 @@
+- name: London two-year-old with parental UC and pay of £20000 in 2016-17
+  # SI 2014/2147 regs 1, 3 and 4 and SI 2013/650 art 2.
+  # February birthday means three terms from April, 570 hours at £8.28.
+  period: 2016
+  absolute_error_margin: 0.01
+  input:
+    people:
+      parent:
+        age: 35
+        is_parent: true
+        employment_income: 20000
+      child:
+        age: 2
+        date_of_birth: 20140201
+    benunits:
+      family:
+        members: [parent, child]
+        universal_credit: 1_200
+    households:
+      home:
+        members: [parent, child]
+        region: LONDON
+  output:
+    meets_universal_credit_criteria_for_targeted_childcare_entitlement: true
+    targeted_childcare_entitlement_eligible: true
+    targeted_childcare_entitlement: [0, 4_719.60]
+
+- name: London two-year-old with parental UC and pay of £15000 in 2016-17
+  # SI 2014/2147 regs 1, 3 and 4 and SI 2013/650 art 2.
+  # February birthday means three terms from April, 570 hours at £8.28.
+  period: 2016
+  absolute_error_margin: 0.01
+  input:
+    people:
+      parent:
+        age: 35
+        is_parent: true
+        employment_income: 15000
+      child:
+        age: 2
+        date_of_birth: 20140201
+    benunits:
+      family:
+        members: [parent, child]
+        universal_credit: 1_200
+    households:
+      home:
+        members: [parent, child]
+        region: LONDON
+  output:
+    meets_universal_credit_criteria_for_targeted_childcare_entitlement: true
+    targeted_childcare_entitlement_eligible: true
+    targeted_childcare_entitlement: [0, 4_719.60]

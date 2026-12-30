@@ -1,6 +1,8 @@
 from policyengine_uk.model_api import *
 from policyengine_uk.utils.overlapping_benefits import (
     award_after_overlap,
+    carer_award_duration,
+    carer_maternity_overlap,
     award_share,
     in_northern_ireland,
     war_widows_pension_in,
@@ -34,8 +36,9 @@ class carers_allowance(Variable):
         "Where the overlapping benefit exceeds the carer rate in some weeks "
         "and falls short of it or stops in others, for example when it starts "
         "partway through the year, the annual comparison pays less than the "
-        "weekly rule would; annual inputs carry no dates to do better. A war "
-        "widow's pension is the exception: war_widows_pension_weeks gives "
+        "weekly rule would. Enter maternity_allowance_weeks to limit that "
+        "deduction to paid weeks. Where both payments vary, assume the "
+        "spells end together. War_widows_pension_weeks gives "
         "the pension duration. A full-year pension comes off for the award "
         "weeks only. Before the taper, whole multiples of the weekly rate "
         "give the award weeks. Where the duration is unknown or both periods "
@@ -117,6 +120,20 @@ class carers_allowance(Variable):
         paid, _ = award_after_overlap(
             pre_overlap, overlapping, pension, share, award_year, share_paid
         )
+        if "maternity_allowance" in benefits:
+            paid = carer_maternity_overlap(
+                person,
+                period,
+                pre_overlap,
+                overlapping,
+                pension,
+                share,
+                carer_award_duration(
+                    pre_overlap, ca.rate, award_year, ca.earnings_taper.applies
+                ),
+                share_paid,
+                paid,
+            )
         # Where an overlapping benefit equals the award, float32 leaves about a
         # thousandth of a pound, which is not a payment; a penny is.
         return where(paid < HALF_PENNY, 0, paid)
