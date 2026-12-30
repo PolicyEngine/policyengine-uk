@@ -1,3 +1,5 @@
+from types import SimpleNamespace
+
 import numpy as np
 from policyengine_core.errors import CycleError
 from policyengine_core.model_api import add, max_
@@ -516,6 +518,18 @@ def first_extended_scottish_threshold(scale):
     return 1 if len(scale.thresholds) == 3 else 2
 
 
+def savings_income_rates(rates, year):
+    """ITA 2007 s. 10 applied UK rates to savings even in Scotland (s. 11A).
+
+    FA 2016 s. 6 introduced separate rates from 2017-18. Leave periods
+    before the UK scale starts in 2015 on their existing parameter path.
+    """
+    if year in (2015, 2016):
+        basic, higher, additional = rates.uk.rates[:3]
+        return SimpleNamespace(basic=basic, higher=higher, additional=additional)
+    return rates.savings
+
+
 def starting_rate_limit_used_by_relief_at_source(person, period):
     """How much of the starting rate limit for savings relief at source hides.
 
@@ -566,7 +580,7 @@ def starting_rate_limit_used_by_relief_at_source(person, period):
         scale = scottish_rates_on_uk_limits(person, period, rates)
         scottish = on_uk_limits
     basic_rate = rates.uk.rates[0]
-    savings_rate = rates.savings.basic
+    savings_rate = savings_income_rates(rates, period.start.year).basic
     if len(scale.rates) > 1 and scale.rates[0] < basic_rate and savings_rate > 0:
         # The Scottish starter slice saves only 19% through the deduction.
         # Give the missing percentage point through the savings band, which is
