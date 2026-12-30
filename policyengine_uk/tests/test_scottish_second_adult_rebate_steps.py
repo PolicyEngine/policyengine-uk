@@ -191,7 +191,7 @@ def test_pension_credit(year, credit, expected):
     # £14,000 plus £8,000 exceeds both upper limits. Only £8,000 counts
     # when the pensioner receives Pension Credit.
     pensioner = {"age": 75, "council_tax_reduction_non_dep_gross_income": 14000}
-    worker = {"employment_income": 8000}
+    worker = {"council_tax_reduction_non_dep_gross_income": 8000}
     assert home(pensioner, worker, pension_credit=credit, year=year) == expected
 
 
