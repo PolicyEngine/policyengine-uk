@@ -82,7 +82,7 @@ def _responsible_for_placement(benunit, period, parameters):
 def _scottish_student_conditions(benunit, period, parameters, working_age_scotland):
     """Regulation 20 of SSI 2021/249 and, before April 2022, SSI 2012/303."""
     if not working_age_scotland.any():
-        return working_age_scotland, working_age_scotland
+        return working_age_scotland, working_age_scotland, None
     person = benunit.members
     liable = person("council_tax_reduction_liable_person", period) & person(
         "is_council_tax_reduction_applicant_or_partner", period
@@ -95,7 +95,7 @@ def _scottish_student_conditions(benunit, period, parameters, working_age_scotla
         working_age_scotland & benunit.any(liable) & ~benunit.any(liable & ~student)
     )
     if not students_only.any():
-        return students_only, students_only
+        return students_only, students_only, None
 
     disability, enhanced, severe, _ = working_age_adult_premium_conditions(
         benunit, period, parameters
@@ -161,11 +161,10 @@ def _scottish_student_conditions(benunit, period, parameters, working_age_scotla
         add(benunit, period, ["WTC_disabled_element", "WTC_severely_disabled_element"])
         > 0
     )
-    exempt = (
+    family_exception = (
         benunit.any(working_age_child(person, period))
         | benunit("council_tax_reduction_universal_credit_award", period)
         | benunit("council_tax_reduction_relevant_income_based_benefit", period)
-        | benunit.any(liable & (young | long_spell))
         | placed
         | disability
         | enhanced
@@ -174,11 +173,28 @@ def _scottish_student_conditions(benunit, period, parameters, working_age_scotla
             person("is_council_tax_reduction_applicant_or_partner", period) & disabled
         )
     )
+    individual = young | long_spell
+    exempt = family_exception | benunit.any(liable & individual)
     otherwise_excluded = students_only & ~exempt
-    return otherwise_excluded & ~wtc_disability, otherwise_excluded & wtc_disability
+    # Schedule 2 asks about the remaining occupants, including students
+    # who are not liable for the bill. Keep family awards with the couple.
+    excepted_student = student & (
+        individual
+        | disabled
+        | is_on_legacy_income_related_benefit(person, period)
+        | (
+            person("is_claimant_or_partner", period)
+            & benunit.project(family_exception | wtc_disability)
+        )
+    )
+    return (
+        otherwise_excluded & ~wtc_disability,
+        otherwise_excluded & wtc_disability,
+        excepted_student,
+    )
 
 
-def _student_second_adult_rate(benunit, period, parameters, excluded):
+def _student_second_adult_rate(benunit, period, parameters, excluded, excepted_student):
     """Reg 20(1) preserves the alternative maximum under reg 13 (formerly 14)."""
     person = benunit.members
 
@@ -245,14 +261,14 @@ def _student_second_adult_rate(benunit, period, parameters, excluded):
         families,
     )
 
-    # Only students may remain after removing the supported second adults
-    # for the full rebate. A disregarded non-student prevents that rate.
+    # Only students excluded by reg 20(2) may remain for the full rate.
+    # An excepted student still contributes no second-adult income.
     ctr = parameters(period).gov.local_authorities.scotland.council_tax_reduction
     limits = ctr.second_adult_rebate.income_limit
     rate = ctr.second_adult_rebate.rate
     return present * select(
         [
-            total(adult & ~(other & supported)) == 0,
+            total((adult & ~(other & supported)) | excepted_student) == 0,
             total(counted) == 0,
             gross < limits.lower * WEEKS_IN_YEAR,
             gross < limits.upper * WEEKS_IN_YEAR,
@@ -481,7 +497,7 @@ class simulated_council_tax_reduction_benunit(Variable):
             default=0.0,
         )
 
-        excluded, needs_premium = _scottish_student_conditions(
+        excluded, needs_premium, excepted_student = _scottish_student_conditions(
             benunit, period, parameters, scotland & ~has_pensioner
         )
         if needs_premium.any():
@@ -598,7 +614,9 @@ class simulated_council_tax_reduction_benunit(Variable):
         # Keep a simulated claim even at zero, so a reported award cannot
         # replace the excluded reduction.
         if excluded.any():
-            rate = _student_second_adult_rate(benunit, period, parameters, excluded)
+            rate = _student_second_adult_rate(
+                benunit, period, parameters, excluded, excepted_student
+            )
             rebate = (
                 liability
                 * rate
