@@ -108,7 +108,7 @@ class is_WTC_eligible(Variable):
         already_claiming = (
             (reported | new_claim)
             & ~benunit("legacy_benefits_closed", period)
-            & ~benunit("wtc_terminated_by_universal_credit_claim", period)
+            & ~benunit("wtc_report_closed", period)
         )
         return (
             disabled_worker | older_worker | ordinary_worker | lone_parent | parents
