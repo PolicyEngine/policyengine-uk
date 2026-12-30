@@ -17,7 +17,8 @@ class relation_type(Variable):
         "married or civil partners in the same household, or who live "
         "together as if they were; the same definition applies across "
         "benefit and tax credit law. Dependent children and young persons "
-        "are never the partner."
+        "are never the partner. Entering SINGLE doesn't split two adults of "
+        "one benefit unit: give each a benefit unit in the same household."
     )
     definition_period = YEAR
     reference = (

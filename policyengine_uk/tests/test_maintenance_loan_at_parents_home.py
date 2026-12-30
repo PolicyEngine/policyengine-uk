@@ -241,9 +241,8 @@ def test_entered_parent_income_reduces_travel_grant():
             )
         ),
     )
-    assert sim.calculate("travel_grant", 2024)[1] == pytest.approx(
-        2697 - 5204 / 8.73, abs=0.01
-    )
+    # £5,204 contains 596 complete £8.73 steps. £2,697 - £596 = £2,101.
+    assert sim.calculate("travel_grant", 2024)[1] == pytest.approx(2_101, abs=0.01)
 
 
 def test_partner_in_parents_home():
@@ -586,10 +585,8 @@ def test_a_travel_grant_placement_counts_the_parents(apart):
     student = dict(student=person(20, **PLACEMENT))
     sim = family(*([parents, student] if apart else [parents | student]))
     assert sim.calculate(INCOME, 2024)[2] == 50_000
-    # £3,000 less £303, less £1 for each £8.73 over £39,796.
-    assert sim.calculate("travel_grant", 2024)[2] == pytest.approx(
-        2697 - 10204 / 8.73, abs=0.01
-    )
+    # £10,204 contains 1,168 complete £8.73 steps. £2,697 - £1,168 = £1,529.
+    assert sim.calculate("travel_grant", 2024)[2] == pytest.approx(1_529, abs=0.01)
 
 
 @pytest.mark.parametrize(
@@ -599,8 +596,8 @@ def test_a_travel_grant_placement_counts_the_parents(apart):
         (None, 8_610, 25_000, 2_197),
         ([True, True], 8_610, 25_000, 2_197),
         # Not married, so dependent on the parents (Sch 4 para 2(1)(b)). £2,500
-        # of fares less £303, less £1 for each £8.73 over £39,796.
-        ([True, False], 4_993, 50_000, 2_197 - 10_204 / 8.73),
+        # less £303 and 1,168 complete £8.73 steps on £10,204 leaves £1,029.
+        ([True, False], 4_993, 50_000, 1_029),
     ],
 )
 def test_an_unmarried_student_of_22_at_the_parents_home(married, loan, income, travel):

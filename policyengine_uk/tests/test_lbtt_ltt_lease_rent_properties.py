@@ -384,16 +384,18 @@ def test_a_rent_that_changes_after_five_years(later_rent):
     assert abs(term_tax[3] - tax[3]) > 500
 
     if later_rent == 80_000:
-        page = (
-            Path(__file__).parents[2]
-            / "docs/book/assumptions/stamp-duty-land-tax-history.md"
-        ).read_text(encoding="utf-8")
-        for place, row in (
-            ("England or Northern Ireland", 0),
-            ("Wales", 2),
-            ("Scotland", 3),
-        ):
-            assert f"| {place} | £{values[row]:,.2f} | £{tax[row]:,.2f} |" in page
+        repository = Path(__file__).parents[2]
+        # The release workflow tests the installed wheel, which has no docs.
+        if (repository / "myst.yml").is_file():
+            page = (
+                repository / "docs/book/assumptions/stamp-duty-land-tax-history.md"
+            ).read_text(encoding="utf-8")
+            for place, row in (
+                ("England or Northern Ireland", 0),
+                ("Wales", 2),
+                ("Scotland", 3),
+            ):
+                assert f"| {place} | £{values[row]:,.2f} | £{tax[row]:,.2f} |" in page
         variables = simulation.tax_benefit_system.variables
         for name, amounts in (
             (reported, {five_year_value, scottish_value}),

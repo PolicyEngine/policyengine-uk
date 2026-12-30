@@ -2,8 +2,7 @@ from policyengine_uk.model_api import *
 from policyengine_uk.variables.gov.dwp.housing_benefit_LHA_allowed_bedrooms import (
     housing_benefit_bedrooms_if_able_to_share,
     housing_benefit_child_bedrooms,
-    housing_benefit_couple_weights,
-    housing_benefit_occupiers_total,
+    housing_benefit_couples,
 )
 from policyengine_uk.variables.gov.dwp.is_child_who_cannot_share_bedroom import (
     children_qualifying_for_own_bedroom,
@@ -41,7 +40,6 @@ class housing_benefit_LHA_cannot_share_bedrooms(Variable):
 
     def formula(benunit, period, parameters):
         person = benunit.members
-        occupiers_total = housing_benefit_occupiers_total(benunit, period)
         # GB reg 13D(3)(ba) and NI reg 14D(3)(ba) count children who
         # cannot share before pairing the other children in (c) and (d).
         country = person.household("country", period)
@@ -65,8 +63,8 @@ class housing_benefit_LHA_cannot_share_bedrooms(Variable):
         # couple, however many of its members qualify. As in the (a) bedroom,
         # a family counts as a couple only where both members are present.
         member = person("is_member_of_couple_who_cannot_share_bedroom", period)
-        couple_rooms = occupiers_total(
-            housing_benefit_couple_weights(person, period) * person.benunit.any(member)
+        couple_rooms = housing_benefit_couples(
+            benunit, period, person.benunit.any(member)
         )
         extra = child_rooms + couple_rooms
         # Reg 13D(3), closing words: only if the dwelling has a bedroom

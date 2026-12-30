@@ -1,5 +1,6 @@
 from policyengine_uk.model_api import *
 from policyengine_uk.utils.income_tax import (
+    uk_or_scottish_basic_rate,
     uses_welsh_income_tax,
     welsh_income_tax_scale,
 )
@@ -32,22 +33,8 @@ class marriage_allowance_appropriate_percentage(Variable):
 
     def formula(person, period, parameters):
         rates = parameters(period).gov.hmrc.income_tax.rates
-        basic_rate = where(
+        return where(
             uses_welsh_income_tax(person, period),
             welsh_income_tax_scale(rates).rates[0],
-            rates.uk.rates[0],
-        )
-        if period.start.year < 2016:
-            return basic_rate
-        # The Scottish basic rate band is the second band of the Scottish
-        # scale in every year: before 2018-19 the first band (the starter
-        # rate) has no values. Read that band itself rather than an index into
-        # the rates in force at the instant, which would move if a reform
-        # removed the starter rate.
-        scottish_bands = parameters.gov.hmrc.income_tax.rates.scotland.rates
-        scottish_basic_rate = scottish_bands.brackets[1].rate(period.start)
-        return where(
-            person("pays_scottish_income_tax", period),
-            scottish_basic_rate,
-            basic_rate,
+            uk_or_scottish_basic_rate(person, period, rates),
         )
