@@ -1,7 +1,31 @@
 import numpy as np
+from policyengine_uk.utils.entered_couples import is_entered_as_couple
 from policyengine_uk.utils.rank_members import rank_members
 from policyengine_uk.utils.reform_roles import reform_roles
 from policyengine_uk.utils.supplied_inputs import is_supplied_input
+
+
+def parent_peer(person, period, demographic, pair, parent):
+    """Find the sole possible partner beside a parent and an older head."""
+    age = person("age", period)
+    gap = demographic.benefit_unit.presumed_child
+    parent_age = person.benunit.max(np.where(parent, age, 0))
+    older = pair & (age - parent_age >= gap.minimum_age_gap_at_any_age)
+    candidate = person.benunit.any(parent) & person.benunit.any(older)
+    if not candidate.any():
+        return older, np.zeros(person.count, dtype=bool)
+    peer = (
+        candidate
+        & ~pair
+        & (age >= demographic.hbai.dependent_child.age_limit)
+        & (np.abs(age - parent_age) < gap.minimum_age_gap)
+        & ~person("is_hbai_dependent_child", period)
+        & ~person("is_child_or_qualifying_young_person_for_child_benefit", period)
+    )
+    peer &= person.benunit.sum(peer) == 1
+    if peer.any():
+        peer &= person.benunit.project(is_entered_as_couple(person.benunit, period))
+    return older, peer
 
 
 def separate_recipients(person, period, parameters):
@@ -23,6 +47,19 @@ def separate_recipients(person, period, parameters):
     if not (person.benunit.sum(recipient) > 1).any():
         return None
     pair, marked = reform_roles(person, period, identify_pair=True)
+    # When the inferred pair are both reporting, identify the parent's
+    # partner before assigning the grandparent's independent award.
+    both = (
+        ~marked
+        & (person.benunit.sum(recipient) == 2)
+        & (person.benunit.sum(pair & recipient) == 2)
+    )
+    if both.any():
+        parent = pair & person("is_parent", period)
+        _, peer = parent_peer(person, period, p.household.demographic, pair, parent)
+        children = person("is_child_benefit_payable_for_person", period)
+        replace = both & person.benunit.any(peer) & (person.benunit.sum(children) >= 2)
+        pair = np.where(replace, parent | peer, pair)
     roles = person("is_claimant_or_partner", period)
     separate = (
         recipient

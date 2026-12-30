@@ -1,6 +1,9 @@
 from policyengine_uk.model_api import *
-from policyengine_uk.utils.child_benefit import charge_payer, separate_recipients
-from policyengine_uk.utils.entered_couples import is_entered_as_couple
+from policyengine_uk.utils.child_benefit import (
+    charge_payer,
+    parent_peer,
+    separate_recipients,
+)
 from policyengine_uk.utils.reform_roles import reform_roles, single_claimant
 from policyengine_uk.utils.supplied_inputs import (
     is_supplied_input,
@@ -33,8 +36,13 @@ class is_liable_for_child_benefit_charge(Variable):
         "peer also counts, unless they are a dependent child or a child or "
         "qualifying young person for Child Benefit. Anyone aged 16 or over who reports a positive award "
         "counts. An entered SINGLE or a pair confirmed by last year's roles "
-        "prevents adding other adults by age. A grandparent reporting the "
-        "award rules out adding the parent's peer. A separate recipient "
+        "prevents adding other adults by age. For SINGLE, a sole entered "
+        "adult head takes priority over age unless a report identifies the "
+        "recipient. A grandparent's report alone excludes the parent's peer. "
+        "For the individual charge, if the grandparent and parent are the "
+        "only two recipients in an entered couple with at least two payable "
+        "children, the sole eligible peer is treated as the parent's partner. "
+        "A separate recipient "
         "outside a couple reporting its own award pays on their own award. "
         "This family's explicit is_claimant_or_partner roles for the "
         "charge year take precedence over both entries. "
@@ -87,34 +95,13 @@ class is_liable_for_child_benefit_charge(Variable):
             not_their_child = youngest - age < presumed_child.minimum_age_gap_at_any_age
             # The eldest head can be a grandparent paired with the one
             # flagged parent. Only an entered couple supports adding a peer.
-            couple = person.benunit.project(
-                is_entered_as_couple(person.benunit, period)
+            grandparent, peer = parent_peer(
+                person, period, demographic, can_be_charged, parent
             )
             adult_age = demographic.hbai.dependent_child.age_limit
-            if couple.any():
-                parent_age = person.benunit.max(where(parent, age, 0))
-                grandparent = can_be_charged & (
-                    age - parent_age >= presumed_child.minimum_age_gap_at_any_age
-                )
-                peer = (
-                    ~can_be_charged
-                    & (age >= adult_age)
-                    & (np.abs(age - parent_age) < presumed_child.minimum_age_gap)
-                    & ~person("is_hbai_dependent_child", period)
-                    & ~person(
-                        "is_child_or_qualifying_young_person_for_child_benefit",
-                        period,
-                    )
-                )
-                can_be_charged = can_be_charged | (
-                    infer_more
-                    & couple
-                    & ~no_parent
-                    & person.benunit.any(grandparent)
-                    & ~person.benunit.any(grandparent & reporter)
-                    & (person.benunit.sum(peer) == 1)
-                    & peer
-                )
+            can_be_charged = can_be_charged | (
+                infer_more & peer & ~person.benunit.any(grandparent & reporter)
+            )
             eligible_report = ~marked & (age >= adult_age) & reporter
             can_be_charged = where(
                 single & person.benunit.any(eligible_report),
