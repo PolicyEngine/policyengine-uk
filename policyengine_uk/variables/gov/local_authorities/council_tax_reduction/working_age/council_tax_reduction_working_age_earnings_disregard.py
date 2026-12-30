@@ -2,6 +2,7 @@ from typing import NamedTuple
 from datetime import date
 
 from policyengine_uk.model_api import *
+from policyengine_uk.utils.unrelated_inputs import entered_in_period
 from policyengine_uk.variables.gov.local_authorities.council_tax_reduction.working_age.council_tax_reduction_esa_component import (
     selected_esa_component,
 )
@@ -125,9 +126,7 @@ def _london_eligible_childcare(benunit, period, london_rate, for_income):
         # The only September in this tax year. If the qualifying birthday
         # falls on or after its first Monday, the following one is next year.
         # Ignore dates inferred from age, and zeros for other family members.
-        if period in person.get_holder("date_of_birth").get_input_periods(
-            person.simulation.branch_name
-        ):
+        if entered_in_period(person, "date_of_birth", period):
             september = date(period.start.year, 9, 1)
             monday = period.start.year * 10_000 + 901 + (-september.weekday()) % 7
             born = np.asarray(person("date_of_birth", period), dtype=np.int64)
@@ -304,11 +303,9 @@ class council_tax_reduction_working_age_earnings_disregard(Variable):
         "An award of Working Tax Credit with the 30-hour element also "
         "meets the London work condition while tax credits are in force. "
         "In Newham a couple with a child meet the work condition if one of "
-        "them works 16 hours. In Merton having a child is enough only where "
-        "the claim keeps the family premium "
-        "(council_tax_reduction_family_premium_protected, Schedule 3 "
-        "paragraph 4A), and in Kingston upon Thames it never is, because "
-        "the ordinary premium has ended. The other routes, such as a disabled "
+        "them works 16 hours. In Merton and Kingston upon Thames having a "
+        "child is enough only where the claim keeps the family premium "
+        "(council_tax_reduction_family_premium_protected). The other routes, such as a disabled "
         "worker, an ESA component or 30 hours at 25 or over, do not need the "
         "premium. "
         "The model does not track the eight weeks after a carer benefit ends. "
@@ -496,13 +493,11 @@ class _Disregards(NamedTuple):
         disabled_worker = benunit.any(claimant_or_partner & disabled & remunerative)
         children = benunit.sum(working_age_child(person, period))
         # Schedule 7 para 18(2)(b)(ii). Merton and Kingston require the
-        # family premium, nil for new claims under Schedule 3 para 4. Merton
-        # keeps it on a claim that para 4A protects.
+        # family premium, nil for new claims under Schedule 3 para 4. Both keep
+        # it on a claim from before May 2016.
         protected = (
-            in_merton
-            & ~has_trading_loss(benunit, period)
-            & benunit("council_tax_reduction_family_premium_protected", period)
-        )
+            (in_merton & ~has_trading_loss(benunit, period)) | in_kingston
+        ) & benunit("council_tax_reduction_family_premium_protected", period)
         family = (children > 0) & (~(in_merton | in_kingston) | protected)
         # Paragraph 18(2)(a) requires an actual award with the element.
         devolved = benunit("council_tax_reduction_devolved_working_age", period)

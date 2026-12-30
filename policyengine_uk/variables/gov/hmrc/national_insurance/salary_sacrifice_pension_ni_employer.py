@@ -1,5 +1,6 @@
 from policyengine_uk.model_api import *
 from policyengine_uk.utils.employer_ni import (
+    _DirectorBands,
     by_secondary_rate,
     secondary_class_1_bands,
 )
@@ -54,4 +55,10 @@ class salary_sacrifice_pension_ni_employer(Variable):
             * (max_(earnings - threshold, 0) - max_(earnings - excess - threshold, 0))
             for share, threshold in bands
         )
+        if isinstance(bands, _DirectorBands):
+            charged = where(
+                bands.changes,
+                bands.charged(earnings) - bands.charged(earnings - excess),
+                charged,
+            ).astype(charged.dtype)
         return by_secondary_rate(person, period, lambda rate: rate * charged, class_1)

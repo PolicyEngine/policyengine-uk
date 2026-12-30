@@ -1,23 +1,25 @@
 # Standard library imports
 import warnings
-from typing import List, Optional
 
 # Third-party imports
 import numpy as np
-from microdf import MicroDataFrame, MicroSeries
+from microdf import MicroSeries
 
 # PolicyEngine core imports
-from policyengine_core.tracers import SimpleTracer
+from policyengine_core.periods import Period
+from policyengine_core.simulations import Microsimulation as CoreMicrosimulation
 
 from .simulation import Simulation
 from .utils.data_source import built_from_data
 
 
-class Microsimulation(Simulation):
-    """Extended simulation class with weighting support for microsimulation.
+class Microsimulation(CoreMicrosimulation, Simulation):
+    """A UK simulation whose results carry survey weights.
 
-    Provides weighted calculations using survey weights for population-level
-    estimates and statistics.
+    Core's ``Microsimulation`` decides which results are weighted, and by how
+    much: each person, family and household has the weight of the household for
+    the whole year. Its methods call this package's ``Simulation`` for the
+    values.
     """
 
     # The simulation the caller builds gives the take-up warning; its baseline
@@ -51,65 +53,41 @@ class Microsimulation(Simulation):
                     stacklevel=2,
                 )
 
-    def get_weights(
-        self, variable_name: str, period: str, map_to: Optional[str] = None
-    ) -> np.ndarray:
-        """Get weights for the specified variable's entity.
-
-        Args:
-            variable_name: Name of the variable to get weights for
-            period: Time period for the weights
-            map_to: Optional entity key to map weights to
-
-        Returns:
-            Array of weights for the entity
-        """
-        variable = self.tax_benefit_system.get_variable(variable_name)
-        entity_key = map_to or variable.entity.key
-        weight_variable_name = f"{entity_key}_weight"
-        return self.calculate(
-            weight_variable_name, period, map_to=map_to, unweighted=True
-        )
-
     def calculate(
         self,
         variable_name: str,
-        period: str = None,
-        map_to: str = None,
-        decode_enums: bool = False,
+        period: Period | str | int | None = None,
+        map_to: str | None = None,
+        decode_enums: bool | None = None,
         unweighted: bool = False,
-    ):
-        tracer: SimpleTracer = self.tracer
-        result = super().calculate(
-            variable_name, period, map_to=map_to, decode_enums=decode_enums
-        )
-
-        if not unweighted and len(tracer.stack) == 0:
-            weights = self.get_weights(variable_name, period, map_to=map_to)
-            return MicroSeries(result, weights=weights)
-
-        return result
-
-    def calculate_dataframe(
-        self,
-        variable_names: List[str],
-        period: Optional[str] = None,
-        map_to: Optional[str] = None,
-        use_weights: bool = True,
-    ) -> MicroDataFrame:
-        """Calculate multiple variables as a weighted DataFrame.
+        use_weights: bool | None = None,
+    ) -> MicroSeries | np.ndarray:
+        """Calculate ``variable_name`` for ``period``, with weights.
 
         Args:
-            variable_names: List of variable names to calculate
-            period: Time period for calculation
-            map_to: Optional entity key to map results to
-            use_weights: Whether to apply survey weights
-
-        Returns:
-            MicroDataFrame with calculated values and weights
+            variable_name: Name of the variable to calculate
+            period: Time period to calculate it for
+            map_to: Optional entity key to map the result to
+            decode_enums: Whether a call made while this simulation is calculating
+                gives an enum's names, not its codes. A traced simulation and
+                its branches count as one. Any other call always gives the names
+            unweighted: Deprecated; pass ``use_weights=False`` instead
+            use_weights: Whether to give a weighted series. ``False`` gives a
+                plain array. By default, a call from outside a calculation
+                gives a weighted series, and one made by a formula an array
         """
-        values = super().calculate_dataframe(variable_names, period, map_to)
-        if not use_weights:
-            return values
-        weights = self.get_weights(variable_names[0], period, map_to=map_to)
-        return MicroDataFrame(values, weights=weights)
+        if unweighted:
+            warnings.warn(
+                "The `unweighted` argument of Microsimulation.calculate is "
+                "deprecated. Pass use_weights=False instead of unweighted=True.",
+                DeprecationWarning,
+                stacklevel=2,
+            )
+            use_weights = False
+        return super().calculate(
+            variable_name,
+            period,
+            map_to,
+            use_weights=use_weights,
+            decode_enums=decode_enums,
+        )
