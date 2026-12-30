@@ -418,6 +418,25 @@ def decile_impacts(
     return impacts, notes
 
 
+def decile_report(base, head, base_households, head_households, years):
+    """Only the decile rows and notes that can leave the model runner."""
+    deciles, notes = {}, []
+    # A suppressed ranking income withholds the whole year's deciles.
+    withheld = [
+        year
+        for year in years
+        for side in (base, head)
+        if str(year)
+        in (_metric_map(side).get("deciles.mean_income.1") or {}).get("suppressed", ())
+    ]
+    if (base_households and head_households) or withheld:
+        # When every year is withheld, only the notes remain.
+        deciles, notes = decile_impacts(
+            base_households or {}, head_households or {}, years, withheld
+        )
+    return {"deciles": deciles, "decile_notes": notes}
+
+
 def _runtime_differences(
     base: Mapping, head: Mapping, ignore=("policyengine-uk",)
 ) -> list:
@@ -461,6 +480,7 @@ def compare(
     strict: bool = False,
     require_base: bool = True,
     axis: str = "model",
+    decile_rows: Optional[Mapping] = None,
 ) -> dict:
     """Compare two measurements.
 
@@ -478,6 +498,11 @@ def compare(
     """
     if axis not in ("model", "data"):
         raise ValueError(f"axis must be model or data, not {axis!r}")
+    for side, result in (("base", base), ("head", head)):
+        if result and "part" in result:
+            raise ValueError(
+                f"Cannot compare a partial {side} result. Join the parts first."
+            )
     failures, warnings = [], []
     if head and head.get("status") == "skipped":
         return {
@@ -685,30 +710,21 @@ def compare(
         )
 
     deciles, decile_notes, decile_flags = {}, [], []
-    # Years a side ranks households on an income holding a suppressed figure:
-    # it publishes no decile figure and keeps no household detail
-    # (measure.measure_year).
-    withheld = [
-        year
-        for year in years
-        for side in (base, head)
-        if str(year)
-        in (_metric_map(side).get("deciles.mean_income.1") or {}).get("suppressed", ())
-    ]
     if axis == "data":
         decile_notes.append(
             "The datasets hold different households, so households are not "
             "matched; compare the mean income in each side's own deciles."
         )
-    elif head_ok and base_ok and ((base_households and head_households) or withheld):
-        # With every year withheld there is no household detail at all, and
-        # the notes say why (Sol re-review 8 of #2335).
-        deciles, decile_notes = decile_impacts(
-            base_households or {}, head_households or {}, years, withheld
-        )
+    elif head_ok and base_ok:
+        if decile_rows is None:
+            decile_rows = decile_report(
+                base, head, base_households, head_households, years
+            )
+        deciles = decile_rows["deciles"]
+        decile_notes = decile_rows["decile_notes"]
         threshold = spec.threshold("decile_relative")
-        for year, decile_rows in deciles.items():
-            for row in decile_rows:
+        for year, rows_in_year in deciles.items():
+            for row in rows_in_year:
                 rel = row["relative_change"]
                 if (
                     threshold is not None
