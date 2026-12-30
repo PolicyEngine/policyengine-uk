@@ -4,14 +4,52 @@ import numpy as np
 
 from policyengine_uk.model_api import WEEKS_IN_YEAR
 from policyengine_uk.utils.shared_calculations import shared_calculation
+from policyengine_uk.utils.supplied_inputs import supplied_input
 from policyengine_uk.variables.gov.dwp.can_claim_tax_credits_before_uc import (
     new_working_age_claim_before_uc,
 )
 
 
+def esa_claims(unit, period, rules):
+    """Who can claim income-related ESA, and the weekly earnings it ignores.
+
+    ESA Regs reg 41: the claimant does no work beyond the exempt work of reg
+    45. Reg 42: the partner works under 24 hours, unless a carer (reg 43).
+    Sch 7 paras 5 to 7: the claimant's exempt earnings are ignored, and £20 of
+    the partner's within what the claimant leaves of the exempt work limit.
+    """
+    person = unit.members
+    adult = person("is_claimant_or_partner", period)
+    hours = person("esa_income_remunerative_work_hours", period)
+    works_as_partner = (
+        adult
+        & ~person("is_carer_for_benefits", period)
+        & (hours >= rules.income.remunerative_work.partner_hours)
+    )
+    other_works = unit.project(unit.sum(works_as_partner)) > works_as_partner
+    claims = (
+        adult
+        & person("uc_limited_capability_for_work", period)
+        & ~person("is_SP_age", period)
+        & ~person("esa_income_claimant_remunerative_work", period)
+        & ~other_works
+    )
+    exempt = rules.exempt_work
+    own = person("esa_exempt_work_earnings", period)
+    limit = np.where(
+        hours < exempt.hours_limit,
+        person("esa_exempt_work_higher_earnings_limit", period),
+        exempt.lower_earnings_limit,
+    )
+    couple = ~unit.project(unit("is_single", period))
+    partner = np.clip(limit - own, 0, rules.income.income_disregard_couple) * couple
+    return claims, unit.max(np.where(claims, own + partner, 0))
+
+
 def new_ni_award(benunit, period, parameters, benefit, reported):
     """Apply NI 1995/2705 art 5, SR 1996/198 regs 51, 83 and SR 2008/280
-    regs 41, 67 and Sch 4. Keep the reported-claim screens separate.
+    regs 41 to 45, 67 and Schs 4, 7 and 8. Keep the reported-claim screens
+    separate. A family that could claim Income Support or ESA gets the higher.
     """
     new = new_working_age_claim_before_uc(benunit, period)
     if not new.any():
@@ -24,6 +62,17 @@ def new_ni_award(benunit, period, parameters, benefit, reported):
         "esa_contrib_reported",
     ):
         new = new & ~benunit.any(benunit.members(name, period) > 0)
+    # An entered award of another of these benefits stands alone.
+    others = ["income_support"]
+    if benefit == "esa_income":
+        others.append("jsa_income")
+    else:
+        # The ESA formula doesn't read JSA, so its result can be read here.
+        new = new & (benunit("esa_income", period) <= 0)
+    for name in others:
+        entered = supplied_input(benunit, name, period)
+        if entered is not None:
+            new = new & ~(entered > 0)
     if not new.any():
         return reported
 
@@ -47,26 +96,31 @@ def new_ni_award(benunit, period, parameters, benefit, reported):
         unit = branch.populations["benunit"]
         person = unit.members
         adult = person("is_claimant_or_partner", period)
-        available = new & (unit("income_support", period) <= 0)
-        ill = (
-            adult
-            & person("uc_limited_capability_for_work", period)
-            & (person("employment_income", period) <= 0)
-            & (person("self_employment_income", period) <= 0)
-        )
-        esa = unit.any(ill)
+        income_support = unit("income_support", period)
+        claims, ignored = esa_claims(unit, period, dwp.ESA)
+        esa = unit.any(claims)
         single = unit("is_single", period)
         if benefit == "esa_income":
             rules = dwp.ESA.income
-            eligible = available & esa
-            support = unit.any(ill & person("uc_limited_capability_for_WRA", period))
+            eligible = new & esa
+            support = unit.any(claims & person("uc_limited_capability_for_WRA", period))
             component = np.where(support, rules.ni_support, rules.ni_work)
             # A component gives even a single under-25 the adult rate.
             young = unit("is_single_person", period) & (
                 unit("youngest_claimant_or_partner_age", period) < 25
             )
             component += young * (rules.amount_over_25 - rules.amount_18_24)
-            disregard = np.where(single, 0, rules.income_disregard_couple)
+            # Sch 4 has no disability premium. Its para 7(1)(a) gives the
+            # enhanced premium with the support component.
+            rates = dwp.disability_premia
+            enhanced = np.where(single, rates.enhanced_single, rates.enhanced_couple)
+            component += (
+                support * (unit("enhanced_disability_premium", period) <= 0) * enhanced
+            )
+            component -= (
+                unit("income_support_disability_premium", period) / WEEKS_IN_YEAR
+            )
+            disregard = ignored
         else:
             rules = dwp.JSA.income
             work = dwp.JSA.remunerative_work
@@ -78,7 +132,8 @@ def new_ni_award(benunit, period, parameters, benefit, reported):
                 & (hours < work.claimant_hours)
             )
             eligible = (
-                available
+                new
+                & (income_support <= 0)
                 & ~esa
                 & unit.any(seeker)
                 & ~unit.any(adult & (hours >= work.partner_hours))
@@ -99,15 +154,26 @@ def new_ni_award(benunit, period, parameters, benefit, reported):
         amount = (
             unit("income_support_applicable_amount", period) + component * WEEKS_IN_YEAR
         )
+        net_earnings = unit("income_support_net_earnings", period)
+        ignored_earnings = np.minimum(disregard * WEEKS_IN_YEAR, net_earnings)
         income = (
             unit("income_support_applicable_income", period)
             - unit("income_support_tariff_income", period)
             + unit(benefit + "_tariff_income", period)
             + unit("income_support_earnings_disregard", period)
-            - np.minimum(
-                disregard * WEEKS_IN_YEAR, unit("income_support_net_earnings", period)
-            )
+            - ignored_earnings
         )
-        return np.where(
-            eligible, np.maximum(0, amount - np.maximum(0, income)), reported
+        # A loss can't be set against other earnings (ESA Regs reg 98(11)).
+        income = np.maximum(income, net_earnings - ignored_earnings)
+        # Contributory ESA entered directly isn't in the shared income. Neither
+        # benefit ignores Working Tax Credit, only Child Tax Credit (JSA Regs
+        # Sch 7 para 6B, ESA Regs Sch 8 para 7).
+        contributory = person("esa_contrib", period) - person(
+            "esa_contrib_reported_or_calculated", period
         )
+        income = np.maximum(0, income) + unit.sum(np.maximum(0, contributory) * adult)
+        income += unit("working_tax_credit", period)
+        award = np.maximum(0, amount - income)
+        if benefit == "esa_income":
+            eligible = eligible & (award > income_support)
+        return np.where(eligible, award, reported)

@@ -5,13 +5,12 @@ from policyengine_uk.utils.supplied_inputs import supplied_input
 
 def new_working_age_claim_before_uc(benunit, period):
     """SR 2017/190 art 24 links new HB and IS claims to the same rollout."""
-    if built_from_data(benunit.simulation) or not 2015 <= period.start.year <= 2017:
+    if built_from_data(benunit.simulation):
         return benunit.filled_array(False)
-    return (
-        benunit("can_claim_tax_credits_before_uc", period)
-        & ~benunit("is_universal_credit_in_operation", period)
-        & ~benunit("meets_pension_credit_age_conditions", period)
-    )
+    new_claim = benunit("can_claim_tax_credits_before_uc", period)
+    if not new_claim.any():
+        return new_claim
+    return new_claim & ~benunit("meets_pension_credit_age_conditions", period)
 
 
 class can_claim_tax_credits_before_uc(Variable):
@@ -34,6 +33,8 @@ class can_claim_tax_credits_before_uc(Variable):
 
     def formula_2015_01_01(benunit, period, parameters):
         if built_from_data(benunit.simulation):
+            return benunit.filled_array(False)
+        if benunit("is_universal_credit_in_operation", period).all():
             return benunit.filled_array(False)
         entered_award = supplied_input(benunit, "universal_credit", period)
         if entered_award is None:
