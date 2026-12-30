@@ -481,6 +481,7 @@ carries:
     - other_tax_credits
     - other_tobacco_grams_per_week
     - outpatient_visits
+    - overseas_property_income
     - part_2_capital_income
     - part_2_capital_income_disregarded
     - part_2_capital_income_disregarded_for_council_tax_reduction

@@ -68,7 +68,11 @@ def retained_receipts(person, period, counted):
     share = np.divide(
         counted["property_income"], profit, out=np.zeros_like(profit), where=profit > 0
     )
-    return {**counted, "property_rental_income": where(rent >= profit, rent * share, 0)}
+    return {
+        **counted,
+        "property_rental_income": where(rent >= profit, rent * share, 0),
+        "overseas_property_income": person("overseas_property_income", period) * share,
+    }
 
 
 def calculated_tax(person, period, inputs, output=PRE_CHARGE_TAX):
