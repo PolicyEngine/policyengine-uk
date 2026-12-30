@@ -1589,7 +1589,7 @@ until = "The protected amount for a later year is a parameter that Core projects
 rule = "core.formulas.growth"
 path = "policyengine_uk/scenarios/uc_reform.py"
 function = "_protected_existing_health_element_monthly"
-finding = "previous * (index(f'{year}-{FISCAL_YEAR_SAMPLE_DATE}') / index(f'{year - 1}-{FISCAL_YEAR_SAMPLE_DATE}'))"
+finding = "amount * (index(f'{later}-{FISCAL_YEAR_SAMPLE_DATE}') / index(f'{later - 1}-{FISCAL_YEAR_SAMPLE_DATE}'))"
 reason = "From 2030-31 the protected amount grows from the year before with the index of the element."
 until = "The protected amount for a later year is a parameter that Core projects"
 
