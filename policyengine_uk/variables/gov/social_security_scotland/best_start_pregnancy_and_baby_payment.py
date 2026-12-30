@@ -19,8 +19,9 @@ class best_start_pregnancy_and_baby_payment(Variable):
         "are not inferred. Supply the higher-rate exception where "
         "relevant. The grant began on 10 December 2018 and could be claimed "
         "up to six months after the birth, so 2018-19 covers births from 10 "
-        "June 2018. Where a family reports a Sure Start Maternity Grant, only "
-        "births from the start count. Extra payments for multiple births use the existing "
+        "June 2018. A reported Sure Start Maternity Grant in that year is "
+        "assigned to the first birth in the family, or to the pregnancy "
+        "if there is no birth. Extra payments for multiple births use the existing "
         "multiple-birth flag or, before birth, the number of babies expected."
     )
     value_type = float
@@ -28,7 +29,10 @@ class best_start_pregnancy_and_baby_payment(Variable):
     definition_period = YEAR
     unit = GBP
     defined_for = "best_start_grant_eligible"
-    reference = "https://www.legislation.gov.uk/ssi/2018/370/schedule/2"
+    reference = (
+        "https://www.legislation.gov.uk/ssi/2018/370/schedule/2",
+        "https://www.legislation.gov.uk/ssi/2019/110/regulation/9",
+    )
 
     def formula(benunit, period, parameters):
         p = parameters(period).gov.social_security_scotland.best_start_grant
@@ -45,11 +49,19 @@ class best_start_pregnancy_and_baby_payment(Variable):
         birth_date = birth_day(person, period)
         start = p.pregnancy_and_baby_start_date
         last_day = add_months_to_yyyymmdd(birth_date, p.pregnancy_and_baby_claim_months)
-        had_maternity_grant = benunit.any(person("ssmg_reported", period) > 0)
-        born_this_year = in_year & where(
-            benunit.project(had_maternity_grant),
-            birth_date >= start,
-            last_day >= start,
+        # The receipt identifies the family, not the child. Match the first
+        # delivery only, so a separate later birth can still qualify.
+        had_maternity_grant = (year_start <= yyyymmdd_to_grid_months(start)) & (
+            benunit.any(person("ssmg_reported", period) > 0)
+        )
+        first_birth = benunit.min(where(in_year, birth, year_end))
+        born_this_year = (
+            in_year
+            & (last_day >= start)
+            & ~(
+                benunit.project(had_maternity_grant)
+                & (birth == benunit.project(first_birth))
+            )
         )
         newborns = benunit.sum(born_this_year)
         assessment_date = where(
@@ -75,7 +87,9 @@ class best_start_pregnancy_and_baby_payment(Variable):
         )
         expected = max_(benunit("best_start_expected_babies", period), 1)
         babies = where(
-            newborns > 0, newborns, expected * pregnant * ~any_birth_this_year
+            newborns > 0,
+            newborns,
+            expected * pregnant * ~any_birth_this_year * ~had_maternity_grant,
         )
         higher_rate_exception = benunit(
             "best_start_higher_birth_payment_exception", period
