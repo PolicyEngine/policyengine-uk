@@ -93,7 +93,8 @@ def test_empty_family_does_not_share_a_non_dependant_deduction():
             },
         }
     )
-    # HB Regs 2006 reg. 74. Only the tenant bears the other member's £2.
+    # HB Regs 2006 reg. 74(1): the tenant's claim bears the other adult's
+    # deduction, entered here as £2.
     assert simulation.calculate("housing_benefit_non_dep_deductions", 2025) == (
         pytest.approx([2, 0, 0], abs=0.01)
     )
