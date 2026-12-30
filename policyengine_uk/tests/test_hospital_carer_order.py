@@ -41,12 +41,11 @@ def test_resident_matches_the_other_partner(year):
     assert premiums(cases, year) == pytest.approx(expected, abs=0.01)
 
 
-@pytest.mark.parametrize("days, award", list(product((27, 28, 29), (0, 0.01))))
-def test_only_a_stay_exceeding_28_days_and_a_positive_award_count(days, award):
-    # The caller supplies the adjudicated hospital fact, not a duration.
-    patient = {**PAID, CARER_STOPPED: days > 28}
+@pytest.mark.parametrize("stopped, award", list(product((False, True), (0, 0.01))))
+def test_only_a_positive_award_counts(stopped, award):
+    patient = {**PAID, CARER_STOPPED: stopped}
     resident = {**RESIDENT, "carers_allowance": award}
-    rates = 2 - int(days > 28) - int(award > 0)
+    rates = 2 - int(stopped) - int(award > 0)
     assert premiums([("ENGLAND", [patient, PAID], [resident])], 2026) == pytest.approx(
         [rates * 86.05 * 52], abs=0.01
     )
@@ -87,7 +86,7 @@ def test_person_names_and_unit_order_do_not_choose_the_patient(reverse):
     )
 
 
-def test_stated_kind_excludes_an_incompatible_carer_and_self_care():
+def test_a_resident_on_a_listed_benefit_is_the_partners_carer():
     partner = {**PAID, KIND: "CARERS_ALLOWANCE"}
     element = {**RESIDENT, "has_uc_award_with_carer_element": True}
     cases = [
@@ -103,7 +102,40 @@ def test_stated_kind_excludes_an_incompatible_carer_and_self_care():
             [element, {**RESIDENT, "receives_carers_allowance": True}],
         ),
     ]
-    assert premiums(cases, 2026) == pytest.approx([86.05 * 52, 86.05 * 52, 0], abs=0.01)
+    assert premiums(cases, 2026) == pytest.approx([0, 0, 0], abs=0.01)
+
+
+@pytest.mark.parametrize("reverse", [True, False])
+def test_a_stated_scottish_payment_before_the_model_pays_it(reverse):
+    # SSI 2012/319 Sch 1 para 7(2)(b) and (7)(b), as in force on 1 April 2024.
+    couple = [PATIENT, {**PAID, KIND: "CARER_SUPPORT_PAYMENT"}]
+    resident = {**RESIDENT, "care_hours": 35}
+    case = ("SCOTLAND", couple[::-1] if reverse else couple, [resident])
+    assert premiums([case], 2024) == pytest.approx([0], abs=0.01)
+
+
+@pytest.mark.parametrize("reverse", [True, False])
+def test_two_resident_partners_care_for_each_other(reverse):
+    # Two awards are for two different people (SSCBA 1992 s.70(7ZA)).
+    couple = [PATIENT, PAID][:: -1 if reverse else 1]
+    residents = [{**RESIDENT, "has_uc_award_with_carer_element": True}] * 2
+    names = ["first", "second", "third", "fourth"]
+    people = {
+        name: {key: {2026: value} for key, value in facts.items()}
+        for name, facts in zip(names, [{"age": 80}, {"age": 78}, {}, {}], strict=True)
+    }
+    for name, facts in zip(names, [*couple, *residents], strict=True):
+        people[name] |= {key: {2026: value} for key, value in facts.items()}
+    units = {"pensioners": {"members": names[:2]}, "couple": {"members": names[2:]}}
+    home = {
+        "members": names,
+        "country": {2026: "ENGLAND"},
+        "council_tax": {2026: 3000},
+    }
+    sim = Simulation(
+        situation={"people": people, "benunits": units, "households": {"home": home}}
+    )
+    assert sim.calculate(PREMIUM, 2026)[0] == pytest.approx(86.05 * 52, abs=0.01)
 
 
 def test_only_an_unambiguous_listed_match_removes_the_premium_in_wales():
