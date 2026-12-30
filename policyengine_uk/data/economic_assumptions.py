@@ -473,6 +473,12 @@ def _uprating_index_map() -> dict:
     # Project stored whole-family assessments together. Situation inputs
     # still default to -1 in any year without a supplied assessment.
     for variables in uprating.values():
+        # Keep the overseas component on the same index as its total.
+        if (
+            "property_income" in variables
+            and "overseas_property_income" not in variables
+        ):
+            variables.append("overseas_property_income")
         if "pension_credit_reported_capital" in variables:
             variables.append("housing_benefit_reported_capital")
     # A projected column already includes each year's increase. For a
