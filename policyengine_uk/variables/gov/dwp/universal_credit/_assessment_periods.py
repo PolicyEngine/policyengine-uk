@@ -12,7 +12,7 @@ when the floor and the temporary increase changed within the year.
 
 from policyengine_uk.model_api import *
 from policyengine_uk.utils.benefit_unit import HALF_PENNY
-from policyengine_uk.utils.single_precision import exact_amount
+from policyengine_uk.utils.single_precision import exact_amount, whole_pence
 from policyengine_uk.utils.supplied_inputs import is_supplied_input, supplied_input
 from policyengine_uk.utils.uc_suspension import claimant_earnings, suspended_months
 from policyengine_uk.variables.gov.dwp.pension_credit.pension_credit_earnings_income_tax import (
@@ -99,12 +99,14 @@ def monthly_award_before_student_income(benunit, period, parameters):
             MONTHS_IN_YEAR * (months < uplift.months) - uplift.months
         )
         split = where(months < suspended, actual, floor).astype(np.float64)
-        if not supplied(benunit, period, ["uc_earned_income"]):
-            earnings = where(
-                floor > actual,
-                max_(0, split - benunit("uc_work_allowance", period)),
-                earnings,
-            )
+        after_allowance = max_(0, split - benunit("uc_work_allowance", period))
+        use_split = floor > actual
+        if supplied(benunit, period, ["uc_earned_income"]):
+            # Only reconstruct an annual total accounted for by the two
+            # rates, applying the work allowance in each period (reg. 22).
+            blend = after_allowance.mean(axis=0)
+            use_split &= whole_pence(earnings) == whole_pence(blend)
+        earnings = where(use_split, after_allowance, earnings)
     return max_(
         0,
         nearest_penny(maximum / MONTHS_IN_YEAR)
