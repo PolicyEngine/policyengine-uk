@@ -688,7 +688,18 @@ def _from_entries(person, period, income_tax, name):
     held = values(name)
     if name not in system.variables:
         return held
-    if is_supplied_input(person, name, period, held):
+    variable = _definition_in(system.variables[name], system.parameters, period)
+    plus, minus, floored, after = _parts(person, period, income_tax, name, variable)
+    # An input holds an entry or its default, so don't ask which. The question
+    # runs the formula again for each set of entries the households were given
+    # (``utils.unrelated_inputs``), for the same answer.
+    plain = (
+        variable.is_input_variable()
+        and not (plus or minus)
+        and name not in EXACT
+        and name not in WHOLE_OR_CAPPED
+    )
+    if plain or is_supplied_input(person, name, period, held):
         return _only_entry(held)
     if name in EXACT:
         return held
@@ -696,8 +707,6 @@ def _from_entries(person, period, income_tax, name):
         source = WHOLE_OR_CAPPED[name]
         whole = np.where(held == values(source), again(source), np.nan)
         return np.where(held == 0, 0.0, whole)
-    variable = _definition_in(system.variables[name], system.parameters, period)
-    plus, minus, floored, after = _parts(person, period, income_tax, name, variable)
     if STATUTORY_MARRIAGE_ALLOWANCE_VARIABLES.intersection(plus + minus):
         # Only a reform lists these, and reading them here could be circular.
         return np.full(person.count, np.nan)
@@ -718,8 +727,6 @@ def _from_entries(person, period, income_tax, name):
         parts = [values(part) for part in plus + minus + after]
         follows = _comes_from(held, total_of(values), parts)
         return np.where(follows, total_of(again), np.nan)
-    if variable.is_input_variable():
-        return _only_entry(held)
     return np.where(held == 0, 0.0, np.nan)
 
 
