@@ -67,10 +67,12 @@ def test_pension_credit_counts_the_increase_once():
 
 def test_weeks_carry_forward_without_later_inputs():
     sim = pensioner(241.30, 52)
-    for year in (2027, 2028):
+    # Projected s150A full rates, plus 52/900 of each weekly rate
+    # rounded to pennies (Pensions Act 2014 s17 and SI 2015/173 reg 10).
+    for year, weekly, extra in ((2027, 250.70, 14.48), (2028, 259.20, 14.98)):
         assert sim.calculate("state_pension_weeks_deferred", year)[0] == 52
         assert sim.calculate("state_pension", year)[0] == pytest.approx(
-            12_547.60 + 13.94 * 52, abs=0.005
+            (weekly + extra) * 52, abs=0.005
         )
 
 

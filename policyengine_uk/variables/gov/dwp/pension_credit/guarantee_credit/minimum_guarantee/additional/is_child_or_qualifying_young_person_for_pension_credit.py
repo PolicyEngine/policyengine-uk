@@ -30,8 +30,13 @@ class is_child_or_qualifying_young_person_for_pension_credit(Variable):
         child_or_qualifying_young_person = person(
             "is_child_for_pension_credit", period
         ) | person("is_qualifying_young_person_for_pension_credit", period)
+        # Schedule IIA paras 3, 6 and 7. Exclude the child before ranking
+        # those remaining for the eldest child's amount under para 10.
+        away = person("pension_credit_child_lives_away", period)
+        country = person.household("country", period).decode_to_str()
         return (
             child_or_qualifying_young_person
+            & ~(away & (country != "NORTHERN_IRELAND"))
             & ~person("is_claimant_or_partner", period)
             & ~person("is_looked_after_child", period)
         )
