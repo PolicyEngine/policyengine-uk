@@ -11,4 +11,8 @@ class would_claim_CTC(Variable):
     def formula(benunit, period, parameters):
         reported_ctc = add(benunit, period, ["child_tax_credit_reported"]) > 0
         claims_all_entitled_benefits = benunit("claims_all_entitled_benefits", period)
-        return reported_ctc | claims_all_entitled_benefits
+        # A report of one tax credit says that the family doesn't claim the other,
+        # even where it leaves the other benefits open.
+        reports = ["child_tax_credit_reported", "working_tax_credit_reported"]
+        no_report = add(benunit, period, reports) < 1
+        return reported_ctc | (claims_all_entitled_benefits & no_report)
