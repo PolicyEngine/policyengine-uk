@@ -4,7 +4,9 @@ from policyengine_uk.model_api import *
 from policyengine_uk.utils.parameters import fiscal_year_average
 
 
-def _domestic_energy_vat(household, period, parameters, electricity_rate, gas_rate):
+def _domestic_energy_vat(
+    household, period, parameters, electricity_rate, gas_rate, reduced_rate
+):
     # electricity_rate and gas_rate each carry great_britain and
     # northern_ireland rates.
     # electricity_consumption and gas_consumption are priced including 5% VAT
@@ -26,13 +28,23 @@ def _domestic_energy_vat(household, period, parameters, electricity_rate, gas_ra
     gas_vat = where(northern_ireland, gas_rate.northern_ireland, gas_rate.great_britain)
     electricity = household("electricity_consumption", period) / (1 + priced_rate)
     gas = household("gas_consumption", period) / (1 + priced_rate)
-    return electricity * electricity_vat + gas * gas_vat
+    mains = electricity * electricity_vat + gas * gas_vat
+    confirmed = household("confirmed_off_grid_heating_bills", period)
+    if not np.any(confirmed):
+        return mains
+    bills = max_(household("liquid_fuel_consumption", period), 0) + max_(
+        household("solid_fuel_consumption", period), 0
+    )
+    housing = household("housing_water_and_electricity_consumption", period)
+    # A standalone bill is usable even without a housing total.
+    bills = where(housing > 0, min_(bills, housing), bills)
+    return where(confirmed, mains + bills / (1 + priced_rate) * reduced_rate, mains)
 
 
 class domestic_energy_vat(Variable):
-    label = "VAT on domestic electricity and gas"
+    label = "VAT on domestic energy bills"
     documentation = (
-        "VAT on the household's electricity and gas bills. Electricity has "
+        "VAT on electricity, gas and confirmed off-grid heating. Electricity has "
         "its own rate, which is zero in Great Britain from 1 October 2026 and "
         "in Northern Ireland from 1 April 2027, to 30 June 2027. Gas has its "
         "own rate too, which equals the reduced rate in current law."
@@ -55,11 +67,12 @@ class domestic_energy_vat(Variable):
             parameters,
             vat.domestic_electricity_rate,
             vat.domestic_gas_rate,
+            vat.reduced_rate,
         )
 
 
 class baseline_domestic_energy_vat(Variable):
-    label = "baseline VAT on domestic electricity and gas"
+    label = "Baseline VAT on domestic energy bills"
     entity = Household
     definition_period = YEAR
     value_type = float
@@ -85,4 +98,5 @@ class baseline_domestic_energy_vat(Variable):
             parameters,
             day_weighted(vat.domestic_electricity_rate),
             day_weighted(vat.domestic_gas_rate),
+            parameters(period).baseline.gov.hmrc.vat.reduced_rate,
         )

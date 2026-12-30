@@ -288,6 +288,7 @@ ONE_YEAR_FACTS = frozenset(
         "best_start_foods_pregnancy_paid_weeks",
         "best_start_pregnancy_weeks",
         "carer_support_payment_weeks",
+        "confirmed_off_grid_heating_bills",
         "coronavirus_critical_worker_extra_income",
         "esa_contrib_assessed_assessment_phase_weeks",
         "esa_contrib_assessed_support_group_weeks",
