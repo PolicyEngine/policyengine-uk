@@ -553,13 +553,12 @@ PIP = dict(employment_income=10_000, hours_worked=10 * 52, pip_m_category="STAND
         (WORK, CHILD, 4_681.88),
         # £8,000 - 65% x (£6,000 + £8,942.50 of tax credits - £2,189.20 - £4,706).
         (CREDITS, CHILD, 2_769.26),
-        # The support component of £47.70 is in the allowance, so £7,186.40 is
-        # the whole of it and the rent of £6,000 is reduced by 14%.
+        # The support component of £47.70 and the enhanced premium of £20.85
+        # make the applicable amount £8,270.60, over the income of £7,186.40.
+        # The rent of £6,000 is reduced by 14%.
         (ESA, dict(rent=6_000), 5_160),
-        # £8,000 - 65% x (£10,000 - £260 - £4,706). By law, £5,551.40.
-        (PIP, {}, 4_727.90),
     ],
-    ids=["child", "child and tax credits", "ESA support component", "PIP"],
+    ids=["child", "child and tax credits", "ESA support component"],
 )
 def test_rent_unreduced_above_an_applicable_amount_that_is_too_low(
     person, facts, amount
@@ -582,15 +581,31 @@ def test_rent_unreduced_above_an_applicable_amount_that_is_too_low(
     [
         ({}, CHILD),
         ({"esa_includes_support_component": True}, {}),
-        ({"pip_m_category": "STANDARD"}, {}),
-        ({"dla_m_category": "LOWER"}, {}),
-        ({"is_blind": True}, {}),
     ],
-    ids=["child", "ESA support component", "PIP", "DLA", "blind"],
+    ids=["child", "ESA support component"],
 )
 def test_reduction_applies_up_to_the_applicable_amount(person, facts, income, amount):
     data = tapered_home(person, housing_benefit_applicable_income=income, **facts)
     assert housing_benefit(data) == pytest.approx(amount, abs=0.01)
+
+
+@pytest.mark.parametrize("income", [4_705, 4_706, 4_707, 6_916])
+@pytest.mark.parametrize(
+    "award",
+    [{"pip_m_category": "STANDARD"}, {"dla_m_category": "LOWER"}, {"is_blind": True}],
+    ids=["PIP", "DLA", "blind"],
+)
+def test_reduction_applies_up_to_an_amount_with_the_disability_premium(award, income):
+    # The premium makes the applicable amount (£90.50 + £42.50) x 52 = £6,916
+    # (Sch 3 paras 12, 13 and 20(5)). £8,000 x 86% = £6,880.
+    data = tapered_home(award, housing_benefit_applicable_income=income)
+    assert housing_benefit(data) == pytest.approx(6_880, abs=0.01)
+
+
+def test_reduction_applies_to_a_worker_on_pip():
+    # The premium and £20 a week of disregarded pay: £8,000 x 86% - 65% x
+    # (£10,000 - £1,040 - £6,916) = £5,551.40.
+    assert housing_benefit(tapered_home(PIP)) == pytest.approx(5_551.40, abs=0.01)
 
 
 @pytest.mark.parametrize(
@@ -964,9 +979,9 @@ def test_uc_rent_reduced_without_a_missing_amount():
 
 
 @pytest.mark.parametrize(
-    "child, kept, law",
+    "child, law",
     [
-        ({"age": 8, "dla_sc_category": "MIDDLE"}, 18_346.08, 18_979.56),
+        ({"age": 8, "dla_sc_category": "MIDDLE"}, 18_979.56),
         # A first child born before 6 April 2017 brings £575.28 more.
         (
             {
@@ -974,18 +989,17 @@ def test_uc_rent_reduced_without_a_missing_amount():
                 "is_qualifying_young_person_for_universal_credit": True,
                 "pip_m_category": "STANDARD",
             },
-            18_921.36,
             19_554.84,
         ),
     ],
     ids=["DLA", "PIP"],
 )
-def test_uc_rent_unreduced_until_a_child_has_the_addition(child, kept, law):
-    """Main gives the kept amount, and the reduction alone £1,344 less. By law
-    the rent is £8,256 and the disabled child brings £1,977.48."""
+def test_uc_rent_is_reduced_where_a_child_has_the_addition(child, law):
+    """The rent is £9,600 less 14%, £8,256, and the child's award brings
+    £1,977.48, with or without the disability input."""
     facts = dict(year=2026, rent=9_600, rooms=3)
     amount = universal_credit({}, other=child, **facts)
-    assert amount == pytest.approx(kept, abs=0.01)
+    assert amount == pytest.approx(law, abs=0.01)
     child = {**child, "is_disabled_for_benefits": True}
     amount = universal_credit({}, other=child, **facts)
     assert amount == pytest.approx(law, abs=0.01)

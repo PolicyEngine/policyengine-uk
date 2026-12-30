@@ -1402,12 +1402,15 @@ disregards with no category here, such as a resident carer, set
 `SEVERELY_MENTALLY_IMPAIRED` and `has_other_council_tax_discount_disregard` also
 mean that Council Tax Reduction makes no deduction for that person as another
 resident's non-dependant, except in Westminster's working-age scheme.
-`STUDENTS_ETC` doesn't, because
-[the rule](https://www.legislation.gov.uk/uksi/2012/2885/schedule/1/paragraph/8)
-leaves out students. For a non-dependant who is an apprentice, student nurse or
-youth trainee, set `has_other_council_tax_discount_disregard` too. Oxford's
-scheme has no exception for students, so set it there for a foreign language
-assistant as well.
+[Oxford's working-age scheme](https://www.oxford.gov.uk/council-tax-reduction/council-tax-reduction-scheme-2026-27)
+accepts every discount disregard under paragraph 47, including `STUDENTS_ETC`
+and a foreign language assistant entered through
+`is_relevant_person_for_council_tax_exemption`.
+[The national pension-age rule](https://www.legislation.gov.uk/uksi/2012/2885/schedule/1/paragraph/8)
+excludes some students, including in Oxford. Where this narrower rule applies,
+set `has_other_council_tax_discount_disregard` too for a disregarded
+student nurse or youth trainee. For an apprentice, `is_apprentice` beside
+`STUDENTS_ETC` is enough.
 
 For a student, or someone treated like one, also set
 `is_relevant_person_for_council_tax_exemption`. A home where every adult is a
