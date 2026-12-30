@@ -457,7 +457,11 @@ def _report(person, period, type_year=None, *, applies=None, data_year=None) -> 
         data_year = state_pension_data_year(person) or period.start.year
     # In a household the current net report includes any later declaration
     # or reset, while keeping the age addition at observation.
-    when = data_year if state_pension_data_year(person) is not None else period
+    # A shifted annual calculation still reads the January annual input.
+    # Only the uprating and entitlement use the shifted period.
+    when = (
+        data_year if state_pension_data_year(person) is not None else period.start.year
+    )
     reported = person("state_pension_reported_excluding_age_addition", when)
     if applies is not None:
         reported = np.where(applies, reported, np.zeros_like(reported))
