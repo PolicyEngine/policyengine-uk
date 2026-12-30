@@ -554,6 +554,9 @@ REVIEWED_READERS = {
         # name the variable among those the expanded reform replaces only in
         # its own years.
         "marriage_tax_reforms.py": 3,
+        # Looks only for a supplied total, which replaces the raised allowance of
+        # pensioners. A CPS transfer is no supplied total.
+        "pension_tax_allowance.py": 1,
         # Both calculations read the aggregate through income_tax_base.
         "savings_allowance.py": 1,
         "tax_band.py": 3,

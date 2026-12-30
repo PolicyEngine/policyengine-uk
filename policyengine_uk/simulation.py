@@ -1558,6 +1558,7 @@ class Simulation(CoreSimulation):
             ADDON_WEEKLY_BASE,
             "benunit_rent",
             "is_claimant_or_partner",
+            "is_in_full_time_education",
             *COUPLE_INPUTS,
         ):
             # An accepted array write supplies every row, even for an
@@ -2146,14 +2147,23 @@ class Simulation(CoreSimulation):
         self._start_new_population(built_from_dataset=False)
         self.build_from_populations(self.tax_benefit_system.instantiate_entities())
         # Import here to avoid circular dependency
-        from policyengine_uk.utils.situation_builder import SituationBuilder
+        from policyengine_core.simulations.simulation_builder import (
+            SimulationBuilder,
+        )
+        from policyengine_uk.utils.situation_builder import with_everyone_in_a_group
 
-        builder = SituationBuilder()
+        builder = SimulationBuilder()
+        situation = with_everyone_in_a_group(
+            self.tax_benefit_system, situation, builder
+        )
         builder.default_period = self.default_input_period
         builder.build_from_dict(self.tax_benefit_system, situation, self)
         self._join_one_year_rows(builder)
         record_split_omissions(
-            self.persons, situation, builder, extra_names=("is_claimant_or_partner",)
+            self.persons,
+            situation,
+            builder,
+            extra_names=("is_claimant_or_partner", "is_in_full_time_education"),
         )
         record_entered_fractions(self, situation, builder)
         join_couple_entries(self)
@@ -2410,20 +2420,6 @@ class Simulation(CoreSimulation):
         if variable.value_type is CoreEnum:
             return variable.possible_values.encode(worked_out)
         return worked_out
-
-    def to_input_dict(self, include_computed_variables: bool = False) -> dict:
-        data = super().to_input_dict(include_computed_variables)
-        if include_computed_variables:
-            return data
-        for name, years in data.items():
-            entity = self.tax_benefit_system.get_variable(name).entity.key
-            for when in years:
-                exported = self.input_to_export(name, period_(when), None)
-                if exported is not None:
-                    years[when] = self.map_result(
-                        exported, entity, self.persons.entity.key
-                    ).tolist()
-        return data
 
     def to_input_dataframe(
         self, include_computed_variables: bool = False

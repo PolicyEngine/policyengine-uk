@@ -10,7 +10,11 @@ class uc_receives_new_claimant_health_element(Variable):
         "other than a pre-2026 claimant, a severe conditions criteria claimant "
         "or a claimant who is terminally ill (UC Regs 2013 reg. 36, from 6 "
         "April 2026). False pays the protected LCWRA amount. A household "
-        "situation can set it; otherwise it is false. Simulations built from "
+        "situation can set it, and an entry holds for later years without one "
+        "of their own; otherwise it is false. That applies to entries made "
+        "when the simulation is built: set_input for a year before 2032-33 "
+        "changes only that year, and families in one simulation need entries for the same "
+        "years. Simulations built from "
         "data that do not supply it assign it by a seeded draw at the share of "
         "health-element claimants expected to be new claimants each year."
     )
