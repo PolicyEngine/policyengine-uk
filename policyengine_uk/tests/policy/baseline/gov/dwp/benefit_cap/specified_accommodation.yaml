@@ -1,0 +1,170 @@
+- name: London carer's specified housing before the carer exemption
+  period: 2015
+  absolute_error_margin: 0.01
+  input:
+    age: 39
+    region: LONDON
+    care_hours: 35
+    carers_allowance_reported: 3229.20
+    income_support_reported: 1
+    housing_benefit_reported: 1
+    tenure_type: RENT_FROM_HA
+    rent: 20800
+    would_claim_uc: false
+    in_specified_or_temporary_accommodation: true
+    in_specified_accommodation: true
+  output:
+    # (73.10 + 34.60) x 52 = 3229.20 CA + 2371.20 IS, below 350 x 52.
+    benefit_cap_welfare_benefits: 5600.40
+    benefit_cap_reduction: 0
+    housing_benefit: 20800
+
+- name: London non-carer in specified housing
+  period: 2025
+  absolute_error_margin: 0.01
+  input:
+    age: 39
+    region: LONDON
+    income_support_reported: 1
+    housing_benefit_reported: 1
+    tenure_type: RENT_FROM_HA
+    rent: 31200
+    would_claim_uc: false
+    in_specified_or_temporary_accommodation: true
+    in_specified_accommodation: true
+  output:
+    # No other counted benefits. Reg 75C(2)(a) counts nil.
+    benefit_cap_welfare_benefits: 0
+    benefit_cap_reduction: 0
+    housing_benefit: 31200
+
+- name: Northern Ireland counts HB before commencement and uses nil once the cap starts
+  period: 2015
+  absolute_error_margin: 0.01
+  input:
+    age: {2015: 39, 2016: 39, 2017: 39}
+    region: {2015: NORTHERN_IRELAND, 2016: NORTHERN_IRELAND, 2017: NORTHERN_IRELAND}
+    in_specified_or_temporary_accommodation: {2015: true, 2016: true, 2017: true}
+    in_specified_accommodation: {2015: true, 2016: true, 2017: true}
+    universal_credit_pre_benefit_cap: {2015: 0, 2016: 0, 2017: 0}
+    housing_benefit_pre_benefit_cap:
+      2015: 20000
+      2016: 20000
+      2017: 20000
+  output:
+    benefit_cap_welfare_benefits:
+      2015: 20000
+      2016: 0
+      2017: 0
+    benefit_cap_reduction:
+      2015: 0
+      2016: 0
+      2017: 0
+
+- name: Temporary accommodation alone still counts
+  period: 2025
+  absolute_error_margin: 0.01
+  input:
+    age: 39
+    region: LONDON
+    in_specified_or_temporary_accommodation: true
+    universal_credit_pre_benefit_cap: 0
+    housing_benefit_pre_benefit_cap: 31200
+  output:
+    benefit_cap_welfare_benefits: 31200
+    benefit_cap_reduction: 14233
+
+- name: Specified status alone does not select the accommodation route
+  period: 2025
+  absolute_error_margin: 0.01
+  input:
+    age: 39
+    region: LONDON
+    in_specified_or_temporary_accommodation: false
+    in_specified_accommodation: true
+    universal_credit_pre_benefit_cap: 0
+    housing_benefit_pre_benefit_cap: 31200
+  output:
+    benefit_cap_welfare_benefits: 31200
+    benefit_cap_reduction: 14233
+
+- name: A supplied total already includes the user's adjustments
+  period: 2025
+  absolute_error_margin: 0.01
+  input:
+    age: 39
+    region: LONDON
+    in_specified_or_temporary_accommodation: true
+    in_specified_accommodation: true
+    universal_credit_pre_benefit_cap: 0
+    housing_benefit_pre_benefit_cap: 31200
+    benefit_cap_welfare_benefits: 18000
+  output:
+    # 18000 - 16967
+    benefit_cap_reduction: 1033
+
+- name: Concurrent UC excludes HB once in its own cap
+  period: 2025
+  absolute_error_margin: 0.01
+  input:
+    age: 39
+    region: LONDON
+    in_specified_or_temporary_accommodation: true
+    in_specified_accommodation: true
+    universal_credit_pre_benefit_cap: 18000
+    housing_benefit_pre_benefit_cap: 31200
+  output:
+    uc_benefit_cap_welfare_benefits: 18000
+    uc_benefit_cap_reduction: 1033
+    housing_benefit: 31200
+
+- name: Other benefits can still reduce specified HB to 50p a week
+  period: 2025
+  absolute_error_margin: 0.01
+  input:
+    age: 39
+    region: LONDON
+    in_specified_or_temporary_accommodation: true
+    in_specified_accommodation: true
+    universal_credit_pre_benefit_cap: 0
+    housing_benefit_pre_benefit_cap: 500
+    maternity_allowance: 18000
+  output:
+    # 18000 - 16967 exceeds 500 - (0.50 x 52).
+    benefit_cap_welfare_benefits: 18000
+    benefit_cap_reduction: 474
+    housing_benefit: 26
+
+- name: Only the specified family in a shared Welsh home excludes HB across the cap change
+  period: 2016
+  absolute_error_margin: 0.01
+  input:
+    people:
+      first:
+        age: {2016: 39, 2017: 40}
+      second:
+        age: {2016: 42, 2017: 43}
+    benunits:
+      specified:
+        members: [first]
+        in_specified_or_temporary_accommodation: {2016: true, 2017: true}
+        in_specified_accommodation: {2016: true, 2017: true}
+        universal_credit_pre_benefit_cap: {2016: 0, 2017: 0}
+        housing_benefit_pre_benefit_cap: {2016: 20000, 2017: 20000}
+      temporary:
+        members: [second]
+        in_specified_or_temporary_accommodation: {2016: true, 2017: true}
+        universal_credit_pre_benefit_cap: {2016: 0, 2017: 0}
+        housing_benefit_pre_benefit_cap: {2016: 20000, 2017: 20000}
+    households:
+      home:
+        members: [first, second]
+        region: {2016: WALES, 2017: WALES}
+  output:
+    benefit_cap_welfare_benefits:
+      2016: [0, 20000]
+      2017: [0, 20000]
+    # Existing annual limits outside London are 350 x 52 then 13400.
+    benefit_cap_reduction:
+      2016: [0, 1800]
+      2017: [0, 6600]

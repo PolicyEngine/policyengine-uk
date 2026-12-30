@@ -58,6 +58,7 @@ NEVER_MOVED = {
     ("versioning.yaml", "Build"),
     ("versioning.yaml", "Publish"),
     ("pr_fix_evidence.yaml", "Fix-evidence"),
+    ("aggregate-impact.yaml", "measure"),
     ("aggregate-impact.yaml", "report"),
     ("deploy.yml", "deploy"),
 }

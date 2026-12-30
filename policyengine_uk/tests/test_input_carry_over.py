@@ -253,7 +253,8 @@ def test_a_withdrawal_is_charged_once_in_each_nation_and_from_the_first_year():
     nations = ("LONDON", "SCOTLAND", "WALES", "NORTHERN_IRELAND")
     for entered, charged in (
         (2015, 0),
-        (2017, 5_000),  # Compatibility only. The launch-year charge is wrong.
+        # Reg 4(12) voids the account, so none of the £20,000 is charged.
+        (2017, 0),
         (2020, 4_000),
         (2023, 5_000),
     ):
