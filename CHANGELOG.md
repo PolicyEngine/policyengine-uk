@@ -1,3 +1,25 @@
+## [3.35.7] - 2026-12-30
+
+### Changed
+
+- The Aggregate impact workflow now measures each of its two parts in shares on parallel jobs, six for the counted-once check and five for the standard reforms, joins the shares with the measurement tool's `join` command, and starts no run for a pull request that changes only tests.
+
+### Fixed
+
+- Stop maternity pay, paternity pay, Maternity Allowance or a Sure Start Maternity Grant entered for one year of a household from being paid again in every later year. The weeks entered for the pay and the allowance stop with them.
+- Assessed contribution-based Jobseeker's Allowance now pays for each year covered by an entry for payable weeks. Projecting a single year no longer repeats those weeks in later years.
+- Homes in Scotland and Wales with the disabled band reduction now get the £150 council tax rebate of 2022-23 and the £100 energy payment of 2026-27 if the band they pay is A to D, and in Wales in 2026-27 whatever their band.
+- Children on Disability Living Allowance or Personal Independence Payment can qualify for Universal Credit's lower disabled child addition and the disabled child terms of Tax-Free Childcare, and adults on a qualifying disability benefit can qualify for the legacy disability premium, the higher English maintenance loan schedule for students entitled to benefits and, subject to hours and earnings conditions, Housing Benefit's additional earnings disregard.
+  Council Tax Reduction respects reforms that replace the disability premium formula.
+  A couple keeps a qualifying worker's additional earnings disregard whichever partner claims. Housing Benefit also recognises confirmed main-phase ESA without support for the work-related activity component before April 2017.
+- Under the proposed Scottish council tax bands for high-value homes, a home worth exactly £1 million or £2 million now stays in its band in every projected year.
+  The High Value Council Tax Surcharge no longer falls to nil for a home because another household in the same calculation enters a home value for a later year.
+- An empty benefit unit has a weight of zero and no longer makes benefit awards and deductions undefined.
+- Where rent includes meals, Housing Benefit now takes off the lower amount for a child until the first Monday in September after their sixteenth birthday, if the birthday is entered. The amounts for 2018-19 are in, too.
+- England's maintenance loan now recognises parents beside an older sibling, a young step-parent in another family and students entered by loan eligibility alone. Where the ages leave open who the parents are, a parental income entered as zero now counts if the student is also entered as living with their parents. A parental income entered for one student no longer removes the parents' income of another student in the same home.
+- A 2015–16 calculation of many households with different kinds of income no longer works out Income Tax again for each set of entries. 150 such households took about 25 minutes.
+
+
 ## [3.35.6] - 2026-12-30
 
 ### Fixed
