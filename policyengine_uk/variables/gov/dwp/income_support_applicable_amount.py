@@ -1,4 +1,5 @@
 from policyengine_uk.model_api import *
+from policyengine_uk.utils.hospital_carers import with_stopped_carers
 
 
 class income_support_applicable_amount(Variable):
@@ -62,4 +63,30 @@ class income_support_applicable_amount(Variable):
             "disability_premium", period
         )
         premiums = premiums + extra
+        # Sch 2 paras 13(3A)(b) and 15. Only the two-qualifying-member
+        # couple test counts a stopped award, never the blind-partner test.
+        person = benunit.members
+        stopped = person("has_stopped_legacy_carer", period)
+        if stopped.any():
+            members = person("is_claimant_or_partner", period)
+            qualifies = person(
+                "receives_severe_disability_premium_qualifying_benefit", period
+            )
+            applies = (
+                benunit("is_couple", period)
+                & (benunit.sum(members & qualifies) == 2)
+                & benunit.any(stopped)
+            )
+            cared_for = with_stopped_carers(
+                benunit,
+                period,
+                stopped & benunit.project(applies),
+                person("is_cared_for_by_carer_benefit_recipient", period),
+            )
+            single = parameters(period).gov.dwp.disability_premia.severe_single
+            cap = where(
+                benunit.sum(members & cared_for) == 2, 0, single * WEEKS_IN_YEAR
+            )
+            severe = benunit("severe_disability_premium", period)
+            premiums = where(applies, premiums - max_(0, severe - cap), premiums)
         return personal_allowance + premiums
