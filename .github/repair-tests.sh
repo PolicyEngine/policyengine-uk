@@ -1,0 +1,7 @@
+#!/bin/bash
+set -u
+( uv run --no-sync python -m pytest -q --maxfail=30 -n 4 --dist worksteal policyengine_uk/tests/test_dated_reform_routes.py::test_an_april_uprating_schedule policyengine_uk/tests/test_dated_reform_routes.py::test_a_change_covering_no_30_april_leaves_every_tax_year_alone policyengine_uk/tests/test_dated_reform_routes.py::test_a_september_cpi_change_moves_the_indexed_thresholds_by_statute policyengine_uk/tests/test_dated_reform_routes.py::test_a_path_the_model_does_not_define_is_rejected policyengine_uk/tests/test_dated_reform_routes.py::test_a_fresh_process_agrees_with_a_warm_one policyengine_uk/tests/test_dated_reform_routes.py::test_a_modifier_that_reprocesses_the_parameters_keeps_the_reform policyengine_uk/tests/test_dated_reform_routes.py::test_a_failed_change_leaves_the_system_as_it_was policyengine_uk/tests/test_dated_reform_routes.py::test_a_repeated_reform_reuses_the_rebuilt_parameters policyengine_uk/tests/test_dated_reform_routes.py::test_a_rebuild_keeps_a_structural_reforms_parameter policyengine_uk/tests/test_dated_reform_routes.py::test_grafting_appends_missing_scale_brackets policyengine_uk/tests/test_dated_reform_routes.py::test_no_change_reaches_a_year_before_it_starts ) > out0.txt 2>&1 & p0=$!
+rc=0
+wait $p0 || rc=1
+echo "@@@@ 0"; grep -v "Warning\|^$" out0.txt | tail -90; echo "-- failures"; grep -a "^FAILED\|^E  \|Error: " out0.txt | head -60
+echo "@@@@ end"; exit $rc
