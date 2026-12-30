@@ -5,7 +5,8 @@ user reports. To have the model work out the award instead, set
 `esa_contrib_use_assessed_award` to `true` and enter the facts below. The
 calculation only replaces the report for a complete year with the conditions
 met. A missing condition or an incomplete set of weeks leaves the report in
-place. So do assessment weeks where the family claims Universal Credit. No
+place. A complete 52-week year with assessment weeks also leaves the report
+in place where the family claims Universal Credit. No
 dataset supplies these facts.
 
 | Input | Meaning | Default |
@@ -32,8 +33,10 @@ is pension income, an assessment at age 24 or 25, or work-related activity
 from 2017 onwards. Without a report the calculation assumes a constant
 weekly pension, the age on 6 October and no protection.
 
-Where the family claims Universal Credit, a year with assessment weeks is left
-to the report, and so is a partner's award for that year. Universal Credit takes over the decision on limited capability only
+Where the family claims Universal Credit, both partners keep their reported
+awards if either meets the conditions and enters a complete 52-week year
+including assessment weeks. Incomplete weeks alone do not affect the other
+partner's award. Universal Credit takes over the decision on limited capability only
 from the fourth monthly assessment period (SI 2013/376 regulation 28 and SI
 2013/381 regulation 35(9)(a)). The health elements, the work allowance and the
 exemption from the benefit cap then start part-way through the year, and the model
