@@ -15,16 +15,19 @@ class has_other_council_tax_discount_disregard(Variable):
         "home residents are examples. For a student or recent school leaver, "
         "set is_relevant_person_for_council_tax_exemption instead, which "
         "also decides whether the home is exempt; a student's own liability "
-        "in England still follows council_tax_liability_disregard_category. "
+        "in England still follows council_tax_liability_disregard_category, and "
+        "in Newham is_in_full_time_education as well. "
         "It stays "
         "false until a user or dataset sets it, once the category's full "
         "conditions are verified. It doesn't change who is liable. It also "
         "means that no non-dependant deduction is made for the person from "
         "another resident's Council Tax Reduction, except in Westminster's "
-        "working-age scheme. For that rule, set it too for an apprentice, "
+        "working-age scheme. For that rule, set it too for a "
         "student nurse, youth trainee, recent school leaver, care leaver or "
         "student's partner who is disregarded: the other inputs hold them "
-        "together with students, whom the rule leaves out."
+        "together with students, whom the rule leaves out. An apprentice needs "
+        "only is_apprentice and STUDENTS_ETC in "
+        "council_tax_liability_disregard_category."
     )
     definition_period = YEAR
     default_value = False
