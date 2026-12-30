@@ -201,3 +201,11 @@
   output:
     # £2,502.59 × 1.10 / 1.0013
     council_tax_band_d_amount: 2749.27
+
+- name: A home in Northern Ireland that names no district has no Band D charge
+  period: 2031
+  input:
+    region: NORTHERN_IRELAND
+  output:
+    council_tax_band_d_amount: 0
+    simulated_council_tax: 0
