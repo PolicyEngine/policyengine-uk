@@ -247,6 +247,7 @@ def test_a_loss_set_against_wages_reduces_its_class_4_later():
     assert class_4(60_000, 5_000) == pytest.approx([5_000, 0, 0, 0], abs=0.01)
     assert class_4(50_000, 30_000) == pytest.approx([29_000, 1_000, 1_000, 0], abs=0.01)
     assert class_4(0, 30_000) == pytest.approx([0, 30_000, 0, 30_000], abs=0.01)
+    assert class_4(50_000, 0) == pytest.approx([29_000, 1_000, 1_000, 0], abs=0.01)
     # Income of £22,000 took £22,000, of which that year's £10,000 of trade
     # profits used £10,000. The other £8,000 of the loss waits for its trade.
     mixed = class_4(12_000, profit=10_000)
