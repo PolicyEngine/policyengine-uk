@@ -1120,13 +1120,6 @@ finding = "parent.calculate(name, period)"
 reason = "Read the family's debt status at its actual earnings before measuring a marginal change."
 
 [[include.exception]]
-rule = "core.formulas.branches"
-path = "policyengine_uk/utils/measurement_branches.py"
-function = "hold_behavioural_responses"
-finding = "branch.parent_branch"
-reason = "The parent has the household's real inputs, including any edits before the measurement."
-
-[[include.exception]]
 rule = "core.formulas.population-calls"
 path = "policyengine_uk/utils/measurement_branches.py"
 function = "hold_deduction_status"

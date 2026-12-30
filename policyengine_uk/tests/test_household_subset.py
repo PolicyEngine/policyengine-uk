@@ -367,9 +367,6 @@ REVIEWED_ANCESTOR_WALKS = {
     },
     "utils/aggregate_impact/guard.py": {"_visible_branches"},
     "utils/labour_supply_responses.py": {"response_source"},
-    # The branch was made from the simulation whose formula asks, so its parent
-    # has the same households.
-    "utils/measurement_branches.py": {"hold_behavioural_responses"},
     "utils/supplied_inputs.py": {"_visible_branch_names"},
 }
 
