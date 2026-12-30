@@ -9,7 +9,7 @@ from policyengine_uk.utils.overlapping_benefits import (
     war_widows_pension_in,
 )
 from policyengine_uk.utils.benefit_unit import HALF_PENNY
-from policyengine_uk.utils.supplied_inputs import supplied_input
+from policyengine_uk.utils.supplied_inputs import supplied_input, supplied_rows
 from policyengine_uk.utils.carers_allowance_taper import (
     carers_allowance_annual_award,
     carers_allowance_shares_of_year,
@@ -58,7 +58,9 @@ class carers_allowance(Variable):
         "calculates the award before overlap. Less than half a penny for the "
         "year is nil. During the Scottish transfer in 2023-24 and 2024-25, "
         "entered Carer Support Payment replaces the same amount of calculated "
-        "Carer's Allowance, assuming continuous entitlement at equal rates."
+        "Carer's Allowance. If either earlier entitlement amount is entered, "
+        "assume separate spells up to 52 weeks at the common weekly rate "
+        "and deduct only the excess."
     )
     definition_period = YEAR
     unit = GBP
@@ -163,7 +165,18 @@ class carers_allowance(Variable):
             if support is not None:
                 country = person.household("country", period)
                 moved = (country == country.possible_values.SCOTLAND) & (support > 0)
-                paid = where(moved, max_(paid - support, 0), paid)
+                deduction = support
+                if (moved & (paid > 0)).any():
+                    entered = supplied_rows(
+                        person, "carers_allowance_pre_overlap", period
+                    ) | supplied_rows(
+                        person, "carers_allowance_pre_couple_limit", period
+                    )
+                    # Both schemes pay the same weekly rate. Only the excess
+                    # over 52 weeks must cover the same period (reg 12).
+                    excess = max_(pre_overlap + support - WEEKS_IN_YEAR * ca.rate, 0)
+                    deduction = where(entered, excess, support)
+                paid = where(moved, max_(paid - deduction, 0), paid)
         # Where an overlapping benefit equals the award, float32 leaves about a
         # thousandth of a pound, which is not a payment; a penny is.
         return where(paid < HALF_PENNY, 0, paid)
