@@ -105,11 +105,37 @@ def test_hospital_input_guidance():
     assert "next benefit week" in guidance
     assert "26 weeks" in guidance
     assert "Oxford" in guidance and "substantial" in guidance
-    assert "fewest exempt weeks" in guidance
+    assert "holds for each of them" in guidance
     assert "when both partners are exempt" in guidance
     assert "English and Scottish pensioner" in guidance
     assert LINKED in variables[CONTINUOUS].documentation
-    assert "add up to more than those for the other weeks" in guidance
+    assert "less than half of what the model takes" in guidance
+
+
+@pytest.mark.parametrize(
+    "weeks,weekly,hours,due",
+    [
+        (15, 208, 16, 46.85),  # Works after 37 exempt weeks.
+        (24, 520, 39, 119.85),  # Works after 28 exempt weeks.
+    ],
+)
+def test_guidance_for_work_after_the_return(weeks, weekly, hours, due):
+    # Reg 74(1) and (2): the deduction due goes by the weeks at work. The model
+    # goes by the year's average pay and hours.
+    model = {}
+    for linked in (False, True):
+        sim = temporary_home(linked)
+        sim.set_input("employment_income", 2026, [0, weeks * weekly])
+        sim.set_input("weekly_hours", 2026, [0, weeks * hours / 52])
+        model[linked] = sim.calculate("housing_benefit_non_dep_deductions", 2026)[0]
+    # £20.40 for 4.6 hours a week, £46.85 for £240 and 18 hours.
+    charged = {15: 20.40, 24: 46.85}[weeks] * 52
+    assert model[False] == pytest.approx(charged, abs=0.01)
+    assert model[True] == 0
+    law = weeks * due
+    # The text says false, and false is nearer.
+    assert law >= charged / 2
+    assert abs(model[False] - law) < abs(model[True] - law)
 
 
 @pytest.mark.parametrize(
