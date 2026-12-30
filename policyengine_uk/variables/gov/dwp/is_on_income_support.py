@@ -36,9 +36,9 @@ class is_on_income_support(Variable):
         removed = person.simulation.tax_benefit_system.get_variable(
             "income_support"
         ).is_neutralized
-        couple_award = (person.benunit("income_support", period) > 0) & (
-            is_payee_of_couple_award(person, period, "income_support_reported")
-        )
+        couple_award = (
+            person.benunit("income_support_for_annual_tests", period) > 0
+        ) & (is_payee_of_couple_award(person, period, "income_support_reported"))
         # Their own report, while Income Support is in payment and no reform
         # removes it. The model calculates the award only for the claimant
         # and partner, so it cannot gate another member's own claim.

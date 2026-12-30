@@ -335,6 +335,8 @@ ONE_YEAR_FACTS = frozenset(
         "student_loan_counted_for_benefits",
         "support_for_mortgage_interest_insurance_payments",
         "support_for_mortgage_interest_months_on_benefit",
+        "had_targeted_childcare_place",
+        "targeted_childcare_first_term",
         "tax_free_childcare_on_adoption_leave",
         "tax_free_childcare_on_carers_leave",
         "tax_free_childcare_on_qualifying_leave",
@@ -349,6 +351,7 @@ ONE_YEAR_FACTS = frozenset(
         "uc_is_responsible_foster_parent_of_child_under_one",
         "young_carer_grant_care_weeks",
         "young_carer_grant_carer_benefit_bar",
+        "young_carer_grant_last_application",
     }
 )
 YEAR_SPECIFIC_INPUTS = ONE_YEAR_FACTS | frozenset(
@@ -462,6 +465,11 @@ def _uprating_index_map() -> dict:
     for variables in uprating.values():
         if "pension_credit_reported_capital" in variables:
             variables.append("housing_benefit_reported_capital")
+    # A projected column already includes each year's increase. For a
+    # household entry the pension calculation caps it before applying CPI.
+    uprating.setdefault(
+        "gov.economic_assumptions.yoy_growth.september_cpi_uprating", []
+    ).append("state_pension_increase_in_payment")
     return uprating
 
 

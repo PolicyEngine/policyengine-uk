@@ -357,8 +357,11 @@ from policyengine_uk.utils.income_tax import (
     income_tax_base,
     listed_statutory_marriage_allowance_value,
     scottish_property_tax_scale,
+    scottish_rate_changes_2016_17,
     starting_rate_limit_used_by_relief_at_source,
     statutory_marriage_allowance_value,
+    uses_scottish_income_tax,
+    uses_scottish_rates_on_uk_limits,
     uses_welsh_income_tax,
     welsh_income_tax_scale,
 )
@@ -368,7 +371,7 @@ from policyengine_uk.utils.marriage_allowance import (
     meets_marriage_allowance_rate_test,
 )
 from policyengine_uk.utils.single_precision import whole_pence
-from policyengine_uk.utils.supplied_inputs import is_supplied_input
+from policyengine_uk.utils.supplied_inputs import is_supplied_input, supplied_rows
 
 # A share replaces the order non-savings, savings, dividends only where it
 # saves more than this (in pounds). So float32 rounding moves a deduction only
@@ -511,6 +514,15 @@ def _tax(income, schedule):
     return sum(step * np.maximum(income - t, 0) for t, step in zip(thresholds, steps))
 
 
+# The points a reform adds to a person's basic, higher and additional rates in
+# 2016-17, nil for anyone but a Scottish taxpayer.
+SCOTTISH_CHANGES = (
+    "scottish_basic_rate_change",
+    "scottish_higher_rate_change",
+    "scottish_additional_rate_change",
+)
+
+
 def _inputs(person, period, income_tax):
     """The amounts the tax on a share depends on, one float64 value a person."""
 
@@ -551,6 +563,14 @@ def _inputs(person, period, income_tax):
     # election has been evaluated. Only a proposed or actual transfer enters
     # the tax objective through marriage_allowance_reduction_at_stake.
     spouse = person("is_marriage_allowance_spouse", period)
+    # In 2016-17 a Scottish taxpayer's rates differ from the UK ones only by
+    # what a reform adds to them.
+    on_uk_limits = np.asarray(uses_scottish_rates_on_uk_limits(person, period))
+    scottish_changes = (
+        scottish_rate_changes_2016_17(person, period)
+        if on_uk_limits.any()
+        else (0, 0, 0)
+    )
     candidate = np.zeros_like(spouse)
     if (
         spouse.any()
@@ -580,7 +600,11 @@ def _inputs(person, period, income_tax):
         starting_limit_used=starting_rate_limit_used_by_relief_at_source(
             person, period
         ),
-        scottish=np.asarray(person("pays_scottish_income_tax", period)),
+        scottish=np.asarray(uses_scottish_income_tax(person, period)),
+        **{
+            name: change * on_uk_limits
+            for name, change in zip(SCOTTISH_CHANGES, scottish_changes)
+        },
         welsh=np.asarray(uses_welsh_income_tax(person, period)),
         savings_allowance=values("savings_allowance"),
         marriage_allowance_reduction=statutory_values(
@@ -837,6 +861,20 @@ def _build(inputs, income_tax):
             [
                 np.where(welsh, welsh_step, uk_step)
                 for welsh_step, uk_step in zip(welsh_schedule[1], uk_schedule[1])
+            ],
+        )
+    changes = [columns.get(name, np.zeros_like(savings)) for name in SCOTTISH_CHANGES]
+    if any(change.any() for change in changes):
+        # The limits are the UK ones, so only the rate steps differ. The last
+        # change also applies to the model's optional extra bracket.
+        changes = [changes[min(i, 2)] for i in range(len(uk_schedule[1]))]
+        uk_schedule = (
+            uk_schedule[0],
+            [
+                step + change - below
+                for step, change, below in zip(
+                    uk_schedule[1], changes, [np.zeros_like(savings), *changes]
+                )
             ],
         )
     c = SimpleNamespace(
@@ -1125,6 +1163,17 @@ def _held_error(person, period, income_tax, name, known):
 
     variable = system.variables[name]
     held = values(name)
+    if variable.is_input_variable() and name not in EXACT and name not in SUMS:
+        bound = np.where(
+            entered_in_fractions(person, name, period), np.inf, _entry_error(held)
+        )
+        if getattr(variable, "uprating", None) is not None:
+            # Not supplied for this year, so carried over from an earlier year's
+            # entry. Growth leaves an amount in fractions of a penny.
+            entered = supplied_rows(person, name, period)
+            bound = np.where(entered, bound, unless_nil(held, np.inf))
+        known[name] = bound
+        return bound
     if is_supplied_input(person, name, period, held):
         # The model reads this amount as supplied and never works out its
         # parts, so neither does this function: a part can be a formula the
@@ -1185,11 +1234,6 @@ def _held_error(person, period, income_tax, name, known):
         bound = np.abs(held - total) + sum(
             read_part(part, error) for part in plus + minus + after
         )
-    elif variable.is_input_variable():
-        # Not supplied for this year, so carried over from an earlier year's
-        # entry. Growth leaves an amount in fractions of a penny.
-        grown = getattr(variable, "uprating", None) is not None
-        bound = unless_nil(held, np.inf) if grown else _entry_error(held)
     else:
         bound = np.where(
             (held == 0) & _nil_is_certain(person, period, income_tax, name),
