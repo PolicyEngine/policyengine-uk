@@ -346,6 +346,8 @@ def test_every_reader_of_earlier_supplied_inputs_is_known():
         "utils/trading_allowance.py",
         # Each year's own entries.
         "utils/entered_couples.py",
+        # Only whether a family's savings total was entered for the year itself.
+        "variables/gov/dwp/housing_benefit/housing_benefit_assessable_capital.py",
         # Who has an entry of full-time study, this year's or the latest before.
         "variables/gov/local_authorities/council_tax_reduction/"
         "council_tax_reduction_joint_liability_share.py",

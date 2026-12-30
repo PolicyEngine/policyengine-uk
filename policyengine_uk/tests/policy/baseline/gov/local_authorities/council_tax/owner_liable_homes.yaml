@@ -1,0 +1,66 @@
+# SI 1992/558 art. 3 Class U(1)(a) and LGFA 1992 s.11(2)(b), (3).
+- name: The absent owner pays half the bill for three impaired tenants
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    people:
+      a: {age: 41, council_tax_liability_disregard_category: SEVERELY_MENTALLY_IMPAIRED, council_tax_reduction_liable_person: false}
+      b: {age: 48, council_tax_liability_disregard_category: SEVERELY_MENTALLY_IMPAIRED, council_tax_reduction_liable_person: false}
+      c: {age: 55, council_tax_liability_disregard_category: SEVERELY_MENTALLY_IMPAIRED, council_tax_reduction_liable_person: false}
+    benunits:
+      first: {members: [a]}
+      second: {members: [b]}
+      third: {members: [c]}
+    households:
+      home:
+        members: [a, b, c]
+        region: SOUTH_EAST
+        council_tax_band: D
+        council_tax_band_d_amount: 1800
+        tenure_type: RENT_PRIVATELY
+        rent: 21600
+  output:
+    simulated_council_tax_less_discounts: 900
+    is_council_tax_exempt_dwelling: false
+    council_tax: 0
+    council_tax_reduction: 0
+
+- name: Band H doubles Band D before the half discount
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    age: 41
+    council_tax_liability_disregard_category: SEVERELY_MENTALLY_IMPAIRED
+    council_tax_reduction_liable_person: false
+    region: SOUTH_EAST
+    council_tax_band: H
+    council_tax_band_d_amount: 2700
+  output:
+    simulated_council_tax_less_discounts: 2700
+
+- name: Wales requires liability until April 2026
+  period: 2025
+  absolute_error_margin: 0.01
+  input:
+    age: 55
+    council_tax_liability_disregard_category: SEVERELY_MENTALLY_IMPAIRED
+    council_tax_reduction_liable_person: false
+    region: WALES
+    council_tax_band: D
+    council_tax_band_d_amount: 1800
+  output:
+    simulated_council_tax_less_discounts: 900
+
+- name: Welsh Class U no longer requires liability from April 2026
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    age: 55
+    council_tax_liability_disregard_category: SEVERELY_MENTALLY_IMPAIRED
+    council_tax_reduction_liable_person: false
+    region: WALES
+    council_tax_band: D
+    council_tax_band_d_amount: 1800
+  output:
+    is_council_tax_exempt_dwelling: true
+    simulated_council_tax_less_discounts: 0
