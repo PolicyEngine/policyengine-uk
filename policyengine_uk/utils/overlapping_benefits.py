@@ -75,7 +75,11 @@ def carer_maternity_overlap(
     # Use the original pension duration for its rate, then intersect it
     # with the award just as for MA.
     pension_rate = duration * pension / where(share > 0, share, 1)
-    pension_share = min_(1, share / duration)
+    pension_share = where(
+        (duration < 1) & (share < 1),
+        where(pension > 0, min_(1, share / duration), 0),
+        share,
+    ).astype(share.dtype)
     maternity_rate = duration * maternity / fraction
     fraction = min_(1, fraction / duration)
     both = min_(pension_share, fraction)
@@ -171,10 +175,13 @@ def award_after_overlap(award, overlapping, pension, share, award_year, share_pa
     # must coincide for at least 50 weeks in the model's 52-week year.
     weekly = np.where(share > 0, share, 1)
     partial = (award_year > 0) & (award_year < 1) & (share < 1) & (pension > 0)
+    # award_year may be float64. Keep the pension share's precision
+    # so unrelated households retain their exact supplement amounts.
     minimum = np.maximum(0, award_year + share - 1)
+    fraction = minimum / np.where(award_year > 0, award_year, 1)
     share = np.where(
         partial,
-        minimum / np.where(award_year > 0, award_year, 1),
+        fraction.astype(share.dtype),
         np.where((award_year == 1) | (share == 1), share, 0),
     )
     with_pension = max_(award - others - award_year * pension / weekly, 0)
