@@ -30,6 +30,11 @@ class sda(Variable):
         "compares annual amounts, which gives the weekly rule's result where "
         "each benefit is paid at one rate all year. A State Pension that starts "
         "during the year takes nothing off the time before State Pension age. "
+        "A full-year war pension reduces the balance on both sides of that "
+        "date. The overlap assumes a qualifying service pension under SI "
+        "1979/597 regulation 2 and Schedule 1. A survivor's pension based on "
+        "length of service does not qualify, but the gross input cannot "
+        "separate it. "
         "war_widows_pension_weeks and sda_overlapping_benefit_weeks give the "
         "weeks of other benefits paid for part of the year. A war widow's "
         "pension does not come off in Northern Ireland, whose own rule is still "
@@ -41,9 +46,14 @@ class sda(Variable):
         "https://www.legislation.gov.uk/uksi/1979/597/regulation/4",
         "https://www.legislation.gov.uk/uksi/1979/597/regulation/6",
         "https://www.legislation.gov.uk/uksi/1979/597/regulation/12",
+        "https://www.legislation.gov.uk/uksi/1979/597/regulation/2",
+        "https://www.legislation.gov.uk/uksi/1979/597/schedule/1",
     )
 
     def formula(person, period, parameters):
+        if period.start.year < 2015:
+            # No SDA rate in the model before 2015.
+            return person.empty_array()
         award = full_sda_award(person, period, parameters)
         benefits = parameters(period).gov.dwp.sda.overlapping_benefits
         overlapping = total_above_nil(person, period, benefits)
@@ -54,7 +64,14 @@ class sda(Variable):
                 person("months_since_state_pension_age", period) + MONTHS_IN_YEAR / 2
             )
             starts = (months > 0) & (months < MONTHS_IN_YEAR)
-            most = award * where(starts, months / MONTHS_IN_YEAR, 1)
+            # Regs 4 and 6: only the balance for the months from pension
+            # age can be lost. A year-round war pension takes the same
+            # amount per week on both sides of that date. Two partial
+            # periods have no dates to establish when they coincide.
+            war, duration = war_widows_pension_in(person, period, overlapping, benefits)
+            steady = starts & (duration == 1) & ~in_northern_ireland(person, period)
+            balance = max_(award - where(steady, war, 0), 0)
+            most = balance * where(starts, months / MONTHS_IN_YEAR, 1)
             pension = max_(person("overlapping_state_pension", period), 0)
             overlapping = overlapping - max_(pension - most, 0)
         war_pension, share = war_widows_pension_in(
