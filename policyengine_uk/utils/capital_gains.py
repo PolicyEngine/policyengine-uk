@@ -121,7 +121,9 @@ def measure_capital_gains_mtrs(person, period) -> tuple[np.ndarray, np.ndarray]:
 def residual_gains(person, period, parameters) -> np.ndarray:
     """Exclude the trade receipt before allocating gains to CGT schedules."""
     gains = person("capital_gains_before_response", period)
-    receipt = income_taxed_carried_interest(person, period, parameters)
+    receipt = income_taxed_carried_interest(person, period, parameters).astype(
+        gains.dtype, copy=False
+    )
     return np.where(receipt > 0, np.maximum(gains - receipt, 0), gains)
 
 

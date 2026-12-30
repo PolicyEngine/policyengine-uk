@@ -82,7 +82,11 @@ class capital_gains_tax(Variable):
         )
         # From 2026-27 carried interest is trading income, not a chargeable
         # gain (TCGA 1992 s. 103KA), so it leaves the gains charged here.
-        income_taxed = income_taxed_carried_interest(person, period, parameters)
+        # Match the precision of the inclusive gains total when removing
+        # the receipt so equal entries leave exactly zero.
+        income_taxed = income_taxed_carried_interest(person, period, parameters).astype(
+            np.float32, copy=False
+        )
         capital_gains = person("capital_gains", period) - income_taxed
         gains = max_(0, capital_gains)
         aea = cgt.annual_exempt_amount
@@ -170,7 +174,10 @@ class capital_gains_tax(Variable):
         )
         carried = min_(
             component(
-                (person("capital_gains_carried_interest", period) - income_taxed)
+                (
+                    person("capital_gains_carried_interest", period).astype(np.float32)
+                    - income_taxed
+                )
                 * other_scale
             ),
             gains - relieved - residential,
