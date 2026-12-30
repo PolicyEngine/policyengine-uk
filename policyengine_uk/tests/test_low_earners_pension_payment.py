@@ -533,8 +533,8 @@ def test_step_three_at_both_ends_of_the_allowance_taper():
 )
 @pytest.mark.parametrize("other_entry", [False, True])
 def test_another_households_adjusted_income(region, wages, paid, expected, other_entry):
-    # Only the last worker has a shortfall (£120 less £86). With an
-    # incomplete income column, retain main's nil payment (#3350).
+    # Only the last worker has a shortfall (£120 less £86), whether or not
+    # another household enters its income.
     other = {"adjusted_net_income": 20_000} if other_entry else {}
     sim = simulate(
         2025,
@@ -542,9 +542,7 @@ def test_another_households_adjusted_income(region, wages, paid, expected, other
         region,
         households=[["person_0"], ["person_1"]],
     )
-    assert sim.calculate(PAYMENT, 2025)[0] == pytest.approx(
-        0 if other_entry else expected, abs=0.01
-    )
+    assert sim.calculate(PAYMENT, 2025)[0] == pytest.approx(expected, abs=0.01)
 
 
 @pytest.mark.parametrize("reload_inputs", [False, True])

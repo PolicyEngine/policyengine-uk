@@ -1,4 +1,5 @@
 from policyengine_uk.model_api import *
+from policyengine_uk.variables.gov.dwp._tax_credit_periods import worker_days
 from policyengine_uk.variables.gov.dwp._tax_credit_rates import element_for_year
 
 
@@ -16,5 +17,5 @@ class WTC_couple_element(Variable):
         relation_type = benunit("relation_type", period)
         relations = relation_type.possible_values
         return (relation_type == relations.COUPLE) * element_for_year(
-            WTC.elements.couple, period
+            WTC.elements.couple, period, worker_days(benunit, period, parameters)
         )
