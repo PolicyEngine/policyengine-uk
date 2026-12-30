@@ -1,0 +1,7 @@
+#!/bin/bash
+set -u
+( uv run --no-sync python -m pytest -q --maxfail=30 -n 4 --dist worksteal policyengine_uk/tests/test_dated_reform_routes.py::test_a_mid_year_change_to_a_blended_rate_is_day_weighted policyengine_uk/tests/test_dated_reform_routes.py::test_a_change_replacing_the_files_last_value_restores_their_years_after_it policyengine_uk/tests/test_dated_reform_routes.py::test_a_dict_reform_switches_on_a_parameter_gated_structural_reform policyengine_uk/tests/test_dated_reform_routes.py::test_reformed_annual_values_match_the_oracle policyengine_uk/tests/test_dated_reform_routes.py::test_statutory_arithmetic_for_the_cpi_case policyengine_uk/tests/test_dated_reform_routes.py::test_scenario_apply_adds_to_the_changes_a_simulation_already_has policyengine_uk/tests/test_dated_reform_routes.py::test_prior_law_that_never_settles_is_an_error policyengine_uk/tests/test_dated_reform_routes.py::test_boolean_changes_match_the_oracle policyengine_uk/tests/test_dated_reform_routes.py::test_failed_reprocessing_leaves_the_system_as_it_was policyengine_uk/tests/test_dated_reform_routes.py::test_backdating_extends_prior_laws_first_value_before_a_change_from_it policyengine_uk/tests/test_dated_reform_routes.py::test_future_1436_logged_write_detects_calendar_prefix_edit_and_public_rebuild_restores_it ) > out0.txt 2>&1 & p0=$!
+rc=0
+wait $p0 || rc=1
+echo "@@@@ 0"; grep -v "Warning\|^$" out0.txt | tail -90; echo "-- failures"; grep -a "^FAILED\|^E  \|Error: " out0.txt | head -60
+echo "@@@@ end"; exit $rc
