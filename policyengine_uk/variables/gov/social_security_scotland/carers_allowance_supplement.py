@@ -1,3 +1,5 @@
+from datetime import date, timedelta
+
 from policyengine_uk.model_api import *
 from policyengine_uk.utils.benefit_unit import HALF_PENNY
 from policyengine_uk.utils.dates import birth_day
@@ -8,13 +10,64 @@ from policyengine_uk.utils.overlapping_benefits import (
 from policyengine_uk.utils.single_precision import whole_pence
 from policyengine_uk.variables.household.demographic.country import Country
 
-# A war widow's pension can leave nothing to pay in some weeks, and the inputs
-# don't say which. Over all positions of an unbroken pension in the year, with
-# the dates in the first or second week and 26 weeks later, most leave both
-# payments up to 17 weeks, April's alone from 18 to 48 weeks and neither from
-# 51. At 49 and 50 weeks it depends on the first date.
-WEEKS_FOR_BOTH_PAYMENTS = 35
-WEEKS_FOR_ONE_PAYMENT = 3
+# Qualifying Mondays, distinct from the dates money reached bank accounts.
+# Social Security Scotland prints the dates from April 2020 to April 2025.
+# Those for 2018 and 2019 follow the same Monday pattern.
+# https://www.socialsecurity.gov.scot/publications/2025/02/summary-statistics-for-carers-allowance-supplement-to-october-eligibility-date-2024
+QUALIFYING_DATES = {
+    2018: ("2018-04-16", "2018-10-15"),
+    2019: ("2019-04-15", "2019-10-14"),
+    2020: ("2020-04-13", "2020-10-12"),
+    2021: ("2021-04-12", "2021-10-11"),
+    2022: ("2022-04-11", "2022-10-10"),
+    2023: ("2023-04-10", "2023-10-09"),
+    2024: ("2024-04-08", "2024-10-07"),
+    # Both dates of 2026 are published.
+    # https://www.mygov.scot/carers-allowance-supplement
+    2025: ("2025-04-14", "2025-10-13"),
+    2026: ("2026-04-13", "2026-10-12"),
+}
+
+
+def likely_supplement(year, april, october, weeks, *, gap):
+    """Count possible starts of one continuous gap or one continuous award."""
+    # Project the latest known pair of weeks for later saved awards.
+    year = min(year, max(QUALIFYING_DATES))
+    start = date(year, 4, 6)
+    first_monday = start + timedelta(days=-start.weekday() % 7)
+    a, b = [
+        (date.fromisoformat(day) - first_monday).days // 7
+        for day in QUALIFYING_DATES[year]
+    ]
+    starts = WEEKS_IN_YEAR + 1 - weeks
+
+    def covering(first, last):
+        # Start on or before first and finish on or after last.
+        return np.maximum(
+            0, np.minimum(starts, first + 1) - np.maximum(0, last + 1 - weeks)
+        )
+
+    both = covering(a, b)
+    april_only = covering(a, a) - both
+    october_only = covering(b, b) - both
+    neither = starts - both - april_only - october_only
+    if gap:
+        both, neither = neither, both
+        april_only, october_only = october_only, april_only
+
+    # Combine starts giving the same amount. On a tie take the larger sum.
+    counts = {}
+    for amount, count in (
+        (april + october, both),
+        (april, april_only),
+        (october, october_only),
+        (0, neither),
+    ):
+        counts[amount] = counts.get(amount, 0) + count
+    most = np.maximum.reduce(list(counts.values()))
+    return np.maximum.reduce(
+        [np.where(count == most, amount, 0) for amount, count in counts.items()]
+    )
 
 
 class carers_allowance_supplement(Variable):
@@ -47,10 +100,14 @@ class carers_allowance_supplement(Variable):
         "weeks at the weekly rate less any overlapping benefit. War widow's "
         "pension comes off only in the weeks it is paid for "
         "(war_widows_pension_weeks). Where it leaves nothing to pay in some "
-        "weeks, the model takes the payments that most positions of those "
-        "weeks in the year leave: both for up to 17 weeks, April's alone for "
-        "18 to 49, and none beyond. "
-        "The dates are 26 weeks apart, so an entered award worth more than 26 full "
+        "weeks, the model counts every possible start of one unbroken gap "
+        "from the first Monday on or after 6 April. April's date is in week "
+        "one in 2021-24 and week two in 2018-20 and 2025-26. October is 26 "
+        "weeks later. The most frequent total wins, counting equal payments "
+        "together and taking the larger total on a tie. Where the rounding "
+        "margin can hide a whole week at a constant reduced rate, an exact "
+        "shorter award takes priority and the model counts starts of that "
+        "award instead. Otherwise an entered award worth more than 26 full "
         "weeks but less than the year brings October's payment alone, and a "
         "smaller one brings none. Where the award covered only part of the "
         "year or had a break, or a war widow's pension left nothing to pay in "
@@ -85,8 +142,15 @@ class carers_allowance_supplement(Variable):
             ).gov.social_security_scotland.carer_support_payment,
         }
 
+        def amount(month):
+            return parameters(
+                f"{year}-{month:02d}-01"
+            ).gov.social_security_scotland.carers_allowance_supplement.amount
+
+        april, october = amount(4), amount(10)
+
         def payments(paid, benefit):
-            """Whether a whole year's award brings both payments, or one."""
+            """Return the likely total, or -1 for an unknown duration."""
             # What a full year's award leaves, week by week, as in the benefit.
             overlapping = max_(person(f"{benefit}_overlapping_benefits", period), 0)
             pension, share = war_widows_pension_in(
@@ -102,37 +166,46 @@ class carers_allowance_supplement(Variable):
             whole_year = (
                 (paid_pence > 0) & (left > 0) & (np.abs(paid_pence - left) <= margin)
             )
-            weeks = WEEKS_IN_YEAR * share_left + HALF_PENNY
-            both = whole_year & (weeks >= WEEKS_FOR_BOTH_PAYMENTS)
-            return both, whole_year & ~both & (weeks >= WEEKS_FOR_ONE_PAYMENT)
+            # A constant whole-penny balance can identify a short award
+            # even where the 26p rounding margin would accept a full year.
+            weekly = left / WEEKS_IN_YEAR
+            duration = paid_pence / max_(weekly, 1)
+            short = (
+                ((pension == 0) | (share == 1))
+                & (weekly > 0)
+                & (weekly <= margin)
+                & (weekly == np.rint(weekly))
+                & (duration > 0)
+                & (duration < WEEKS_IN_YEAR)
+                & (duration == np.rint(duration))
+            )
+            gaps = np.rint(WEEKS_IN_YEAR * (1 - share_left))
+            estimate = where(
+                whole_year, likely_supplement(year, april, october, gaps, gap=True), -1
+            )
+            if np.any(short):
+                awards = likely_supplement(
+                    year, april, october, where(short, duration, 0), gap=False
+                )
+                estimate = where(short, awards, estimate)
+            return estimate
 
-        # An award that the model works out is always a whole year's.
-        both, one = payments(allowance, "carers_allowance")
         paid = allowance
+        estimate = payments(allowance, "carers_allowance")
         if year in (2024, 2025):
             paid = allowance + support
-            # The second: one benefit and then the other.
+            # A transfer can split one award between the two benefits.
             for award in (support, paid):
-                more_both, more_one = payments(award, "carer_support_payment")
-                both, one = both | more_both, one | more_one
-        both |= (whole_pence(paid) > 0) & (
+                estimate = max_(estimate, payments(award, "carer_support_payment"))
+        full = (whole_pence(paid) > 0) & (
             full_pence - whole_pence(paid) <= full_pence / 100
         )
-        one &= ~both
-        april = both | one
-        # The dates are 26 weeks apart. An unbroken award of more than 26
-        # weeks covers October's, but it can start after April's.
-        october = both | (~one & (paid - 26 * rate > HALF_PENNY))
+        fallback = (paid - 26 * rate > HALF_PENNY) * october
+        total = where(full, april + october, where(estimate >= 0, estimate, fallback))
         if year >= 2026:
             # SI 2002/1457 art. 4 saved Carer's Allowance only for people who
             # had reached 65 before 28 October 2002 (born by 27 October 1937),
             # and the two benefits aren't paid together.
             kept = ~(support > 0) & (birth_day(person, period) <= 19371027)
-            april, october = april & kept, october & kept
-
-        def amount(month):
-            return parameters(
-                f"{year}-{month:02d}-01"
-            ).gov.social_security_scotland.carers_allowance_supplement.amount
-
-        return scotland * (april * amount(4) + october * amount(10))
+            total = total * kept
+        return scotland * total

@@ -23,7 +23,7 @@ class extended_childcare_entitlement_qualifying_child(Variable):
         "(early_years_term_share_before_school). A child whose birth or "
         "adoption caused a parent's leave (is_child_parental_leave_is_for) "
         "does not qualify while that parent has only the leave to rely on (SI "
-        "2022/1134 reg 16(3)(b)). Confirmed foster parents need no minimum "
+        "2022/1134 reg 16(3)(b)). Foster parents with a placement need no minimum "
         "income, so they do not rely on leave."
     )
     definition_period = YEAR
@@ -126,7 +126,7 @@ class extended_childcare_entitlement_qualifying_child(Variable):
         ) & person.benunit.any(relies_on_leave)
 
         placement_qualifies = not_looked_after
-        foster_parent = confirmed_foster_parent(person, period)
+        foster_parent = foster_parent_with_placement(person, period)
         if np.any(foster_parent):
             in_foster_family = person.benunit.any(foster_parent)
             foster_family_qualifies = foster_family_meets_conditions(
@@ -171,19 +171,16 @@ class extended_childcare_entitlement_qualifying_child(Variable):
         )
 
 
-def confirmed_foster_parent(person, period):
-    """Claimants and partners whose outside work the council has agreed.
-
-    A foster parent has a child placed with them (SI 2022/1134 reg 8), so the
-    input counts only with a looked-after child in the family.
-    """
+def foster_parent_with_placement(person, period):
+    """Reg 8 requires a placement. Approval of outside work is child-specific."""
+    placed = person("is_looked_after_child", period)
+    # Before April 2023 only an agreed placement needs the foster rules.
+    if period.start.year < 2023:
+        placed = placed & person("foster_child_work_agreed_for_free_hours", period)
     return (
         person("is_claimant_or_partner", period)
         & person("is_foster_parent", period)
-        & person.benunit.any(
-            person("is_looked_after_child", period)
-            & person("foster_child_work_agreed_for_free_hours", period)
-        )
+        & person.benunit.any(placed)
     )
 
 
@@ -196,7 +193,7 @@ def foster_family_meets_conditions(
     meets_without_parental_leave,
 ):
     """Whether every claimant and partner meets the conditions for each child,
-    with no minimum income for confirmed foster parents."""
+    with no minimum income for foster parents."""
     p = parameters(period).gov.dfe.extended_childcare_entitlement
     adult = person("is_claimant_or_partner", period)
     limit = whole_pence(p.income.limit)
@@ -218,7 +215,7 @@ def foster_family_meets_conditions(
         "tax_free_childcare_qualifying_temporary_absence", period
     )
 
-    # A foster parent needs outside work, but any amount of pay will do. Hours
+    # For the placed child, any amount of outside pay will do. Hours
     # alone can be voluntary, and a trading loss alone does not show continuing
     # work, but hours beside a loss do. An employee on qualifying
     # leave keeps the waiver, which is for the person (SI 2022/1134 reg
@@ -247,13 +244,6 @@ def foster_family_meets_conditions(
     def may_use_exception(within_limit):
         return unable & (within_limit | (not p.exemption.income_limit_applies))
 
-    def all_meet(works):
-        return where(
-            own_child,
-            all_meet_within(own_within_limit, works),
-            all_meet_within(within_limit, works),
-        )
-
     def all_meet_within(within_limit, works):
         works = works & within_limit
         # Regs 14(3) and 15(3), or beside someone who meets them, regs 14(4)
@@ -265,33 +255,24 @@ def foster_family_meets_conditions(
 
     # Anyone else's parental leave waives nothing for the child it is for.
     leave_for_child = person("is_child_parental_leave_is_for", period)
-    qualifies = where(
-        leave_for_child,
-        all_meet(current & works_without_parental_leave),
-        all_meet(
-            current & (works_without_parental_leave | (adult & on_parental_leave))
-        ),
-    )
-    # Regs 14(3)(d) and 15(3)(c) require outside work only for the
-    # placement. Fostering is self-employment, so an own child keeps the
-    # ordinary result whatever a foster parent answers.
-    declined = adult & ~current
-    if period.start.year >= 2023 and np.any(declined):
-        counted = current | foster_parent
-        # A low-paid carer may already qualify through a partner whose job
-        # ended. Reg 17(3)(a) lets the carer be the worker instead if the
-        # partner qualifies by exception. Recheck both adults below.
-        meets_without_parental_leave = meets_without_parental_leave | (
-            foster_parent
-            & may_use_exception(own_within_limit)
-            & person("extended_childcare_entitlement_work_condition", period)
-        )
-        ordinary = where(
+
+    def qualifies(within_limit, works):
+        return where(
             leave_for_child,
-            all_meet(counted & meets_without_parental_leave),
-            all_meet(
-                counted & (meets_without_parental_leave | (adult & on_parental_leave))
+            all_meet_within(within_limit, works),
+            all_meet_within(
+                within_limit, works | (current & adult & on_parental_leave)
             ),
         )
-        qualifies |= own_child & ordinary & person.benunit.any(declined)
-    return qualifies
+
+    # Regs 14(3)(d) and 15(3)(c) require outside work for the placed child.
+    placed = qualifies(within_limit, current & works_without_parental_leave)
+    if period.start.year < 2023:
+        return placed
+
+    # Regs 16(3)(a)(i) and 17(3)(a): fostering itself counts for an own
+    # child, even at nil profit. A non-fostering partner still needs to qualify.
+    own = qualifies(
+        own_within_limit, foster_parent | (current & meets_without_parental_leave)
+    )
+    return where(own_child, own, placed)
