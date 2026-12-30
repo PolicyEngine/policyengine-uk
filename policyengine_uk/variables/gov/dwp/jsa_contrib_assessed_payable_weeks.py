@@ -1,4 +1,5 @@
 from policyengine_uk.model_api import *
+from policyengine_uk.utils.entries_for_one_year import calculate_without_carrying_over
 
 
 class jsa_contrib_assessed_payable_weeks(Variable):
@@ -15,5 +16,7 @@ class jsa_contrib_assessed_payable_weeks(Variable):
         "needs its own entry."
     )
     definition_period = YEAR
+    # Core's YAML runner does not use the UK one-year input handler.
+    calculate_output = calculate_without_carrying_over
     unit = "week"
     default_value = 0
