@@ -5,8 +5,8 @@ class best_start_grant_eligible(Variable):
     label = "Meets the Best Start Grant residence and qualifying benefit conditions"
     documentation = (
         "Treats residence and qualifying benefit receipt in the annual "
-        "benefit unit as representative at the application date. Children in "
-        "the benefit unit are treated as the family's responsibility."
+        "benefit unit as representative at the application date. Each "
+        "payment checks responsibility for the individual child separately."
     )
     value_type = bool
     entity = BenUnit
