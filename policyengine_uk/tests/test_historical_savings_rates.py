@@ -84,6 +84,36 @@ def test_before_savings_allowance():
     savings_case(2015, 0, 0.22, [(21_000, 2_000, 2_728), (10_600, 6_000, 220)])
 
 
+@pytest.mark.parametrize("uk_too,tax", [(False, 4_780), (True, 4_988)])
+def test_a_reform_of_the_savings_rates_stands(uk_too, tax):
+    # £10,400 of pay at 20% or 22%, and £15,000 of interest at 18%.
+    rates = "gov.hmrc.income_tax.rates."
+    reform = {
+        rates + "savings.basic": 0.18,
+        rates + "savings.higher": 0.38,
+        rates + "savings.additional": 0.43,
+    }
+    if uk_too:
+        reform |= {
+            rates + "uk[0].rate": 0.22,
+            rates + "uk[1].rate": 0.41,
+            rates + "uk[2].rate": 0.46,
+        }
+    simulation = Simulation(
+        situation={
+            "people": {
+                "saver": {
+                    "age": {2015: 45},
+                    "employment_income": {2015: 21_000},
+                    "savings_interest_income": {2015: 15_000},
+                }
+            }
+        },
+        reform={path: {"2015-01-01.2015-12-31": rate} for path, rate in reform.items()},
+    )
+    assert simulation.calculate("income_tax", 2015)[0] == pytest.approx(tax, abs=0.01)
+
+
 def test_separate_savings_rates_from_2017():
     # £10,000 at 22%, then £1,000 at the independent 20% savings rate.
     savings_case(2017, 0, 0.22, [(21_500, 2_000, 2_400), (21_500, 0, 2_200)])
