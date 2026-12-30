@@ -47,7 +47,9 @@ scheme, whose applicable amount can be lower.
    We exclude lone parents where Schedule 7 changes their earnings disregard.
    Their awards match main too, except that leaving out Child Benefit changes
    lone parents' awards in Merton, Kingston and Westminster, that Merton counts
-   tariff income (#3161), and that Scottish and Welsh working-age families take
+   tariff income (#3161), that Merton, Kingston, Newham and Westminster add
+   their own amount for the lone parent's child (#3225), which also raises the
+   applicable amount, and that Scottish and Welsh working-age families take
    theirs from the working-age route
    (council_tax_reduction_devolved_working_age). An English working-age
    family's applicable income leaves tariff income out, because its local
@@ -366,15 +368,18 @@ DIFFERENTIAL_OUTPUTS = (
 # The rows for working-age families with children leave out Child Benefit,
 # which main counted (#3160): 52 times 20.70 in 2019, 25.60 in 2024 and 27.05 in
 # 2026 for one child, plus 52 times 13.70, 16.95 and 17.90 for the second. That
-# lifts the lone parents' awards in Kingston and Westminster. In 2026 in
-# Westminster, the 14,000 of savings adds (14,000 - 6,000) / 250 = 32 a week, so
-# the award is 2,000 - 20% x (12,000 + 32 x 52 - 4,968.60) = 260.92. Newham's
-# lone parent still gets nothing, and Oxford's band already left it out.
+# lifts the lone parents' awards in Kingston and Westminster. Oxford's band
+# already left it out.
 #
-# Merton's lone parent, the first of unchanged_lone_parents in 2019 and 2024,
-# also has the 1,664 a year of tariff income that main left out (#3161). The
-# award is 2,000 - 20% x (11,595.84 + 1,664 - 3,801.20) = 108.27 in 2019 and
-# 2,000 - 20% x (12,000 + 1,664 - 4,706) = 208.40 in 2024, as in Kingston.
+# The lone parents in Merton, Kingston, Newham and Westminster have their
+# council's amount for one child, which main left out (#3225): 52 x 66.90 =
+# 3,478.80 in 2019, 52 x 83.24 = 4,328.48 in 2024 and 52 x 87.88 = 4,569.76 in
+# 2026. Their 14,000 of savings adds (14,000 - 6,000) / 250 = 32 a week, 1,664 a
+# year, of tariff income, which main left out in Merton (#3161). In 2019 the
+# award is 2,000 - 20% x (11,595.84 + 1,664 - 7,280) = 804.03, and in Newham,
+# which pays up to 90%, 1,800 - 1,195.97 = 604.03. In 2024 it is 2,000 - 20% x
+# (12,000 + 1,664 - 9,034.48) = 1,074.10. In 2026 in Westminster it is 2,000 -
+# 20% x (12,000 + 1,664 - 9,538.36) = 1,174.87.
 #
 # Three 2019 Scottish rows use 2019-20's Scottish limits, which main lacked;
 # the notes beside them give the arithmetic.
@@ -410,10 +415,10 @@ ORIGIN_MAIN = {
         (3_801.2, 14_983.84, 950.63),
         (5_972.2, 22_865.84, 376.27),
         (3_801.2, 9_371.84, 987.79),
-        (3_801.2, 11_595.84, 108.27),
-        (3_801.2, 11_595.84, 108.27),
-        (3_801.2, 11_595.84, 0),
-        (3_801.2, 11_595.84, 108.27),
+        (7_280, 11_595.84, 804.03),
+        (7_280, 11_595.84, 804.03),
+        (7_280, 11_595.84, 604.03),
+        (7_280, 11_595.84, 804.03),
         (3_801.2, 11_595.84, 2_000),
     ],
     2024: [
@@ -435,9 +440,9 @@ ORIGIN_MAIN = {
         (4_706, 15_567.6, 1_214.42),
         (7_397, 23_851.6, 839.31),
         (4_706, 9_416, 1_171.88),
-        (4_706, 12_000, 208.4),
-        (4_706, 12_000, 208.4),
-        (4_706, 12_000, 208.4),
+        (9_034.48, 12_000, 1_074.1),
+        (9_034.48, 12_000, 1_074.1),
+        (9_034.48, 12_000, 1_074.1),
         (4_706, 12_000, 2_000),
     ],
     2026: [
@@ -459,7 +464,7 @@ ORIGIN_MAIN = {
         (4_968.6, 15_567.6, 1_329.96),
         (7_807.8, 23_851.6, 1_034.31),
         (4_968.6, 9_416, 1_228.04),
-        (4_968.6, 12_000, 260.92),
+        (9_538.36, 12_000, 1_174.87),
         (4_968.6, 12_000, 2_000),
     ],
 }

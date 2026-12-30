@@ -111,8 +111,8 @@
     universal_childcare_entitlement: 3_351.60
     extended_childcare_entitlement_per_child: 3_351.60
 
-# Universal hours start in September, so the summer term's 30 hours are all
-# working-parent hours at the age-2 rate: 30 x 38 / 3 x £8.28 = £3,146.40,
+# Universal hours start in September, so the summer term's 15 hours are all
+# working-parent hours at the age-2 rate: 15 x 38 / 3 x £8.28 = £1,573.20,
 # plus 15 x 38 / 3 x £5.88 = £1,117.20 in each later term.
 - name: A 3-year-old born 1 April 2021 gets universal hours in two terms only
   period: 2024
@@ -133,4 +133,4 @@
         country: ENGLAND
   output:
     universal_childcare_entitlement: 2_234.40
-    extended_childcare_entitlement_per_child: 5_380.80
+    extended_childcare_entitlement_per_child: 3_807.60

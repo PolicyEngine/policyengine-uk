@@ -1,0 +1,10 @@
+description: Employers pay for at most this many weeks after the first six under Statutory Maternity Pay.
+# A maternity pay period of 39 weeks, less the first six.
+values:
+  2015-04-06: 33
+metadata:
+  label: Statutory Maternity Pay weeks after the first six
+  unit: week
+  reference:
+  - title: The Statutory Maternity Pay (General) Regulations 1986, regulation 2(2)
+    href: https://www.legislation.gov.uk/uksi/1986/1960/regulation/2

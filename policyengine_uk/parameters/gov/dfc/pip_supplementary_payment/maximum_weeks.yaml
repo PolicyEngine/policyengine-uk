@@ -1,0 +1,21 @@
+description: Maximum number of weekly award dates in the tax year for Northern Ireland's PIP supplementary payment. Count from 20 July 2016, exclude the administrative period ending 31 January 2022 and stop on 31 March 2028. The caller supplies the actual weeks due within the one-year limit.
+values:
+  2015-01-01: 0
+  2016-04-06: 38
+  2017-04-06: 53
+  2019-04-06: 52
+  2020-04-06: 0
+  2021-04-06: 10
+  2022-04-06: 53
+  2027-04-06: 52
+  2028-04-06: 0
+metadata:
+  label: Maximum PIP supplementary payment weeks
+  unit: week
+  reference:
+    - title: SR 2016/250, regulations 1 and 11 as made
+      href: https://www.legislation.gov.uk/nisr/2016/250/made
+    - title: SR 2022/25, regulations 6 and 7
+      href: https://www.legislation.gov.uk/nisr/2022/25/made
+    - title: SR 2025/59, regulation 2
+      href: https://www.legislation.gov.uk/nisr/2025/59/regulation/2/made

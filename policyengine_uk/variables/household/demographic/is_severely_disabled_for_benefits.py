@@ -17,7 +17,7 @@ class is_severely_disabled_for_benefits(Variable):
         "payments do not count. Highest-rate CDP care and enhanced ADP daily "
         "living also qualify. Awards suspended during a hospital stay are outside "
         "the paid-award model. "
-        "Attendance allowance is read from its award category (aa_category), "
+        "Attendance allowance in payment is read from its award category (aa_category), "
         "which the Enhanced FRS holds after its data pipeline infers it from "
         "reported amounts; it is not a directly observed award status. "
         "Only where no category is given, as "
@@ -62,7 +62,7 @@ class is_severely_disabled_for_benefits(Variable):
             aa_category == aa_categories.NONE,
             person("attendance_allowance", period)
             >= dwp.attendance_allowance.higher * WEEKS_IN_YEAR - THRESHOLD_SAFETY_GAP,
-            aa_category == aa_categories.HIGHER,
+            person("receives_higher_rate_attendance_allowance", period),
         )
         armed_forces_independence_payment = (
             person("armed_forces_independence_payment", period) > 0

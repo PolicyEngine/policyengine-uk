@@ -1,0 +1,64 @@
+# Employer National Insurance for full-year category A directors. The secondary
+# rate changed during 2022-23, and the Health and Social Care Levy (Repeal) Act
+# 2022 Sch. para 5(3)(b) sets 14.53% for directors for the whole year. The
+# annual secondary threshold is 9,100. The model charges other employees the
+# 15.05% in force in April 2022.
+- name: Employer of a full-year director at the 2022-23 secondary threshold
+  period: 2022
+  absolute_error_margin: 0.01
+  input:
+    age: 40
+    employment_income: 9_100
+    is_full_year_category_a_director: true
+  output:
+    ni_class_1_employer: 0
+
+- name: Employer of a full-year director in 2022-23 pays the annual rate
+  # (30,000 - 9,100) x 14.53% = 3,036.77, so the employer's cost is 33,036.77.
+  period: 2022
+  absolute_error_margin: 0.01
+  input:
+    age: 40
+    employment_income: 30_000
+    is_full_year_category_a_director: true
+  output:
+    ni_class_1_employer: 3_036.77
+    ni_employer: 3_036.77
+    adjusted_employer_cost: 33_036.77
+
+- name: Employer of another employee in 2022-23 pays the April rate
+  # (30,000 - 9,100) x 15.05% = 3,145.45.
+  period: 2022
+  absolute_error_margin: 0.01
+  input:
+    age: 40
+    employment_income: 30_000
+    is_full_year_category_a_director: false
+  output:
+    ni_class_1_employer: 3_145.45
+    adjusted_employer_cost: 33_145.45
+
+- name: Salary sacrifice above the cap uses the 2022-23 director rate for the employer
+  # Pay of 48,000 and 4,000 of sacrifice that counts for National Insurance
+  # only: 4,000 x 14.53% = 581.20 of (52,000 - 9,100) x 14.53% = 6,233.37.
+  period: 2022
+  absolute_error_margin: 0.01
+  input:
+    age: 40
+    employment_income: 48_000
+    salary_sacrifice_pension_ni_excess: 4_000
+    is_full_year_category_a_director: true
+  output:
+    ni_class_1_employer: 6_233.37
+    salary_sacrifice_pension_ni_employer: 581.20
+
+- name: Employer of a full-year director in 2023-24 pays the ordinary rate
+  # The secondary rate was 13.8% all year: (30,000 - 9,100) x 13.8% = 2,884.20.
+  period: 2023
+  absolute_error_margin: 0.01
+  input:
+    age: 40
+    employment_income: 30_000
+    is_full_year_category_a_director: true
+  output:
+    ni_class_1_employer: 2_884.20

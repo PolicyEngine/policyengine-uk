@@ -1,0 +1,9 @@
+description: Employers pay at most this share of average weekly earnings under Statutory Paternity Pay.
+values:
+  2015-04-06: 0.9
+metadata:
+  label: Statutory Paternity Pay share of earnings
+  unit: /1
+  reference:
+  - title: The Statutory Paternity Pay and Statutory Adoption Pay (Weekly Rates) Regulations 2002, regulation 2
+    href: https://www.legislation.gov.uk/uksi/2002/2818/regulation/2

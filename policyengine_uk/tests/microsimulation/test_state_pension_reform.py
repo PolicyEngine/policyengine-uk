@@ -1,5 +1,7 @@
 """Test state pension parameter reforms affect microsimulation outputs."""
 
+import gc
+
 import pytest
 
 from policyengine_uk import Microsimulation
@@ -7,43 +9,43 @@ from policyengine_uk import Microsimulation
 YEAR = 2025
 
 
+def totals(variables, reform=None):
+    """National totals from one simulation, which is released before the next one
+    is built. Three at once come close to the test machine's memory."""
+    simulation = Microsimulation(reform=reform)
+    result = {name: simulation.calculate(name, YEAR).sum() for name in variables}
+    del simulation
+    gc.collect()
+    return result
+
+
 @pytest.fixture(scope="module")
 def baseline():
-    return Microsimulation()
+    return totals(["basic_state_pension", "state_pension", "gov_balance"])
 
 
-@pytest.fixture(scope="module")
-def reform_halved():
-    return Microsimulation(
+@pytest.mark.microsimulation
+def test_basic_state_pension_responds_to_reform(baseline):
+    reform = totals(
+        ["basic_state_pension"],
         reform={
             "gov.dwp.state_pension.basic_state_pension.amount": {
                 "2025-01-01": 84.75,
             }
-        }
+        },
     )
 
-
-@pytest.fixture(scope="module")
-def reform_relative_cut():
-    return Microsimulation(reform={"gov.contrib.cec.state_pension_increase": -0.1})
+    assert baseline["basic_state_pension"] > 0
+    assert reform["basic_state_pension"] < baseline["basic_state_pension"] * 0.9
 
 
 @pytest.mark.microsimulation
-def test_basic_state_pension_responds_to_reform(baseline, reform_halved):
-    baseline_total = baseline.calculate("basic_state_pension", YEAR).sum()
-    reform_total = reform_halved.calculate("basic_state_pension", YEAR).sum()
+def test_relative_state_pension_reform_affects_budget(baseline):
+    reform = totals(
+        ["state_pension", "gov_balance"],
+        reform={"gov.contrib.cec.state_pension_increase": -0.1},
+    )
 
-    assert baseline_total > 0
-    assert reform_total < baseline_total * 0.9
-
-
-@pytest.mark.microsimulation
-def test_relative_state_pension_reform_affects_budget(baseline, reform_relative_cut):
-    baseline_total = baseline.calculate("state_pension", YEAR).sum()
-    reform_total = reform_relative_cut.calculate("state_pension", YEAR).sum()
-    baseline_balance = baseline.calculate("gov_balance", YEAR).sum()
-    reform_balance = reform_relative_cut.calculate("gov_balance", YEAR).sum()
-
-    assert baseline_total > 0
-    assert reform_total < baseline_total * 0.95
-    assert reform_balance > baseline_balance
+    assert baseline["state_pension"] > 0
+    assert reform["state_pension"] < baseline["state_pension"] * 0.95
+    assert reform["gov_balance"] > baseline["gov_balance"]

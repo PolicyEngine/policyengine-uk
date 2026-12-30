@@ -55,6 +55,21 @@ SECURED_DEBT = {
 }
 
 
+def _switched_off(simulation, variable, period):
+    """Core returns the default before evaluating a neutralised or abolished source."""
+    if variable.is_neutralized:
+        return True
+    try:
+        return bool(
+            simulation.tax_benefit_system.parameters(period).gov.abolitions[
+                variable.name
+            ]
+        )
+    except (AttributeError, KeyError):
+        # The baseline has no abolitions node, and a reform may omit this source.
+        return False
+
+
 def uses_baseline_formula(household, period, baseline):
     name = baseline.__name__
     variable = household.simulation.tax_benefit_system.get_variable(name)
@@ -63,7 +78,7 @@ def uses_baseline_formula(household, period, baseline):
     return (
         formula is not None
         and formula.__code__ == baseline.formula.__code__
-        and not variable.is_neutralized
+        and not _switched_off(household.simulation, variable, period)
         and variable.defined_for is None
         and supplied_input(household, name, period) is None
     )
@@ -78,7 +93,7 @@ def precise_isa_total(household, period, source, stored):
         variable.adds != [balance]
         or variable.subtracts
         or variable.get_formula(period) is not None
-        or variable.is_neutralized
+        or _switched_off(simulation, variable, period)
         or variable.defined_for is not None
         or is_supplied_input(household, source, period, stored)
     ):
@@ -257,7 +272,7 @@ def valued_person_capital(
             # A holder can predate a reform; the system owns the active formula.
             variable = person.simulation.tax_benefit_system.get_variable(source)
             if (
-                not variable.is_neutralized
+                not _switched_off(person.simulation, variable, period)
                 and variable.get_formula(period) is calculate
                 and supplied_input(person, source, period) is None
             ):

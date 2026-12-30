@@ -17,7 +17,8 @@ class property_finance_costs_relieved(Variable):
     documentation = (
         "The finance costs on which the tax reduction is given this year: the "
         "lowest of the relievable amount, the property profits, and adjusted "
-        "total income (net income other than savings and dividend income, "
+        "total income (net income, after net pay pension contributions, "
+        "other than savings and dividend income, "
         "less the personal and blind person's allowances, with any CPS "
         "Personal Allowance transfer). For spouses who split income under "
         "CPS, this limit adds back half the couple's usable covenanted "
@@ -50,15 +51,18 @@ class property_finance_costs_relieved(Variable):
         # dividend income, less the allowances deducted at Step 3 of ITA 2007
         # s. 23, which are the personal and blind person's allowances.
         # The model deducts covenanted payments through allowances for
-        # tax, but keeps them in income for this limit. CPS net income
-        # includes the employee pension relief that the model deducts
-        # through allowances. Remove that relief here on CPS rows only.
+        # tax, but keeps them in income for this limit. Contributions under a
+        # net pay arrangement come off employment income (FA 2004 s. 193(2)),
+        # so net income is after them; the model deducts their relief through
+        # allowances instead, so take it off here. Relief at source is no
+        # deduction from net income.
         deductions = step_2_reliefs(person, period)
         step_3_allowances = personal_reliefs_for_income_tax(person, period)
         net_income = person("net_income", period)
         interest = income_tax_base(person, "taxable_savings_interest_income", period)
         dividends = income_tax_base(person, "taxable_dividend_income", period)
-        income = net_income - interest - dividends - deductions
+        pension = employee_pension_relief(person, period, parameters)
+        income = net_income - interest - dividends - deductions - pension
         variables = person.simulation.tax_benefit_system.variables
         uses_cps_income = CPS_FULL_TRANSFER in variables and person(
             CPS_FULL_TRANSFER, period
@@ -68,8 +72,6 @@ class property_finance_costs_relieved(Variable):
         )
         uses_cps_income = uses_cps_income | split
         if np.any(uses_cps_income):
-            pension = employee_pension_relief(person, period, parameters)
-            income = income - where(uses_cps_income, pension, 0)
             if np.any(split):
                 # The split pool removes each usable covenant, then net
                 # income adds the full payment back to its payer. For

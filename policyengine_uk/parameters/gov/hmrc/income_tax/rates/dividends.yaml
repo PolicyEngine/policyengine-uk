@@ -8,7 +8,20 @@ brackets:
           - title: Finance Act 2022 s. 4
             href: https://www.legislation.gov.uk/ukpga/2022/3/section/4/enacted
       values:
-        2015-04-01: 0.075
+        # Before 2016-17 these rates applied to the dividend plus its tax
+        # credit, which then came off the tax (rates/dividend_tax_credit.yaml).
+        2015-04-01:
+          value: 0.1
+          metadata:
+            reference:
+              - title: Income Tax Act 2007 s. 8, as at 6 April 2015
+                href: https://www.legislation.gov.uk/ukpga/2007/3/section/8/2015-04-06
+        2016-04-06:
+          value: 0.075
+          metadata:
+            reference:
+              - title: Finance Act 2016 s. 5
+                href: https://www.legislation.gov.uk/ukpga/2016/24/section/5/enacted
         2022-04-01:
           value: 0.0875
           metadata:
@@ -37,7 +50,12 @@ brackets:
           - title: Finance Act 2022 s. 4
             href: https://www.legislation.gov.uk/ukpga/2022/3/section/4/enacted
       values:
-        2015-04-01: 0.325
+        2015-04-01:
+          value: 0.325
+          metadata:
+            reference:
+              - title: Income Tax Act 2007 s. 8, as at 6 April 2015
+                href: https://www.legislation.gov.uk/ukpga/2007/3/section/8/2015-04-06
         2022-04-01:
           value: 0.3375
           metadata:
@@ -54,7 +72,12 @@ brackets:
       metadata:
         label: Dividends higher rate threshold
       values:
-        2015-04-01: 37_500
+        2015-04-01:
+          value: 31_785
+          metadata:
+            reference:
+              - title: Income Tax Act 2007 ss. 10(5) and 13(2), as at 6 April 2015
+                href: https://www.legislation.gov.uk/ukpga/2007/3/section/13/2015-04-06
         2016-04-06:
           value: 32_000
           metadata:
@@ -91,6 +114,14 @@ brackets:
             reference:
               - title: Income Tax rates and allowances for current and previous tax years
                 href: https://www.gov.uk/government/publications/rates-and-allowances-income-tax/income-tax-rates-and-allowances-current-and-past
+        # The freeze ends after 2030-31. create_threshold_indexation.py then
+        # sets this to the basic rate limit (ITA 2007 s. 13(1)-(2)).
+        2030-04-06:
+          value: 37_700
+          metadata:
+            reference:
+              - title: Finance Act 2026 s. 10
+                href: https://www.legislation.gov.uk/ukpga/2026/11/section/10
   - rate:
       metadata:
         label: Dividends additional rate
@@ -99,7 +130,18 @@ brackets:
           - title: Finance Act 2022 s. 4
             href: https://www.legislation.gov.uk/ukpga/2022/3/section/4/enacted
       values:
-        2015-04-01: 0.381
+        2015-04-01:
+          value: 0.375
+          metadata:
+            reference:
+              - title: Income Tax Act 2007 s. 8, as at 6 April 2015
+                href: https://www.legislation.gov.uk/ukpga/2007/3/section/8/2015-04-06
+        2016-04-06:
+          value: 0.381
+          metadata:
+            reference:
+              - title: Finance Act 2016 s. 5
+                href: https://www.legislation.gov.uk/ukpga/2016/24/section/5/enacted
         2022-04-01:
           value: 0.3935
           metadata:
@@ -121,6 +163,14 @@ brackets:
             reference:
               - title: Income Tax rates and allowances for current and previous tax years
                 href: https://www.gov.uk/government/publications/rates-and-allowances-income-tax/income-tax-rates-and-allowances-current-and-past
+        # From 2031-32 create_threshold_indexation.py sets this to the higher
+        # rate limit (ITA 2007 ss. 10(5A) and 13(2A)).
+        2030-04-06:
+          value: 125_140
+          metadata:
+            reference:
+              - title: Income Tax Act 2007 s. 10(5A)
+                href: https://www.legislation.gov.uk/ukpga/2007/3/section/10
       metadata:
         period: year
         label: Dividends additional rate threshold
@@ -133,7 +183,8 @@ brackets:
         label: Extra dividend tax bracket rate
         unit: /1
       values:
-        2015-04-01: 0.381
+        2015-04-01: 0.375
+        2016-04-06: 0.381
         2022-06-05: 0.3935
     threshold:
       description: The lower threshold for the extra dividend bracket rate.

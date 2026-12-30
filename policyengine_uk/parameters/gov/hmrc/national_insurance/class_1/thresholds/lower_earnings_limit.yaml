@@ -11,6 +11,12 @@ metadata:
 # The LEL is not frozen: Budget 2025 para 4.118 raised it by September 2025 CPI
 # for 2026-27. Values from 2027-28 are a CPI projection; none is announced.
 values:
+  2014-04-06:
+    value: 111
+    metadata:
+      reference:
+      - href: https://www.legislation.gov.uk/uksi/2001/1004/part/2/2014-04-06
+        title: Social Security (Contributions) Regulations 2001, regulation 10
   2015-04-06: 112
   2016-04-06: 112
   2017-04-06: 113

@@ -22,7 +22,8 @@
 # - WTC 2024-25: basic element £2,435, couple element £2,500; threshold
 #   £7,955; withdrawal rate 41%. CTC child element £3,455; family element £545
 #   (entered when the model uprated it; since #1925 the model's own value is
-#   the same).
+#   the same). By the day (SI 2002/2008 regs 7(3) and 8(3)) they are
+#   £2,438.20, £2,500.25, £3,456.55 and £547.50 for the year.
 # - Savings credit 2024-25: threshold £301.22 a week for a couple, so the
 #   maximum is 0.6 x (332.95 - 301.22) x 52 = £989.98 (SPCA 2002 s.3(7)).
 #   The model works in annual amounts and does not round the weekly
@@ -52,12 +53,12 @@
   # The family claims both credits, so it is awarded a tax credit and reg
   # 6(11) removes the Schedule IIA amount. Minimum guarantee: 332.95 x 52 =
   # £17,313.40.
-  # With the income test lifted (SI 2002/2008 reg 4(1)(d)): WTC 2,435 + 2,500
-  # = £4,935, CTC 545 + 3,455 = £4,000. Pension Credit income: 8,000 + 2,080
-  # + 4,935 = £15,015 (CTC is not Pension Credit income), so Guarantee Credit
-  # is 17,313.40 - 15,015 = £2,298.40 and the passport holds.
-  # (Paying the child amount as well would give 2,298.40 + 76.79 x 52 =
-  # £6,291.48.)
+  # With the income test lifted (SI 2002/2008 reg 4(1)(d)): WTC 2,438.20 +
+  # 2,500.25 = £4,938.45, CTC 545 + 3,456.55 = £4,001.55. Pension Credit income: 8,000 + 2,080
+  # + 4,938.45 = £15,018.45 (CTC is not Pension Credit income), so Guarantee Credit
+  # is 17,313.40 - 15,018.45 = £2,294.95 and the passport holds.
+  # (Paying the child amount as well would give 2,294.95 + 76.79 x 52 =
+  # £6,288.03.)
   period: 2024
   absolute_error_margin: 0.01
   input:
@@ -93,10 +94,10 @@
     child_minimum_guarantee_addition: 0
     minimum_guarantee: 17_313.40
     tax_credits_applicable_income: 0
-    working_tax_credit: 4_935
-    child_tax_credit: 4_000
-    guarantee_credit: 2_298.40
-    pension_credit: 2_298.40
+    working_tax_credit: 4_938.45
+    child_tax_credit: 4_001.55
+    guarantee_credit: 2_294.95
+    pension_credit: 2_294.95
 
 - name: The same couple with no tax credit claim gets the child amount
   # Schedule IIA para 10: 76.79 x 52 = £3,993.08. Minimum guarantee:
@@ -141,7 +142,7 @@
 - name: A WTC award alone also removes the child amount
   # Reg 6(17): "a tax credit" includes a working tax credit. The first case's
   # couple claiming WTC but not CTC: no Schedule IIA amount; the passported
-  # WTC of £4,935 leaves Guarantee Credit of £2,298.40, as before.
+  # WTC of £4,938.45 leaves Guarantee Credit of £2,294.95, as before.
   period: 2024
   absolute_error_margin: 0.01
   input:
@@ -174,9 +175,9 @@
     has_tax_credit_award: true
     child_minimum_guarantee_addition: 0
     tax_credits_applicable_income: 0
-    working_tax_credit: 4_935
+    working_tax_credit: 4_938.45
     child_tax_credit: 0
-    pension_credit: 2_298.40
+    pension_credit: 2_294.95
 
 - name: An award at a nil rate is still an award
   # Tax credit income: 9,000 + 8,000 + (300 - 300) + 3,500 = £20,500. WTC on
@@ -277,7 +278,7 @@
   # (SPCA 2002 s.3(2)-(4)): A is the maximum, £989.98 (60% of qualifying
   # income over the threshold, 0.6 x (18,832 - 301.22 x 52) = £1,901.14, is
   # more); B = 0.4 x (18,832 - 17,313.40) = £607.44; so 989.98 - 607.44 =
-  # £382.54. CTC: 545 + 3,455 = £4,000, the income test lifted by the savings
+  # £382.54. CTC: 547.50 + 3,456.55 = £4,004.05, the income test lifted by the savings
   # credit (SI 2002/2008 reg 4(1)(d)).
   # Housing Benefit: with no Guarantee Credit there is no passport (SI
   # 2006/214 reg 26), and capital of £18,000 is over the £16,000 limit, so
@@ -319,7 +320,7 @@
     guarantee_credit: 0
     savings_credit: 382.54
     pension_credit: 382.54
-    child_tax_credit: 4_000
+    child_tax_credit: 4_004.05
     housing_benefit_assessable_capital: 18_000
     housing_benefit: 0
 

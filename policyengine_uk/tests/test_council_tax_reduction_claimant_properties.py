@@ -25,8 +25,10 @@ independently.
    eligible under the student rules. This includes a grandparent heading
    a family whose claimant and partner are 17-year-old parents. Everyone
    liable is 18 or over (LGFA 1992 s.6(5)) and in the head's family or a
-   sharer family. A family claims exactly when at least one liable member
-   meets the student rules for that claim.
+   sharer family. Here the model treats liability as joint when another
+   rent-sharing family has an adult, students included.
+   A family claims exactly when at least one liable member meets the
+   student rules for that claim.
 3. Simulated reductions: no family outside the claimants gets one, and a
    household's total never exceeds its council tax. (Reported reductions,
    used where a scheme is not modelled, are outside this test.)
@@ -159,6 +161,11 @@ def build(population, age_override=None):
                 }
                 if house["head_flags"] != "unset":
                     person["is_household_head"] = flagged
+                # The pinned cap case requires four liable adults. Under
+                # s 6(4) the two students would drop out of inferred liability.
+                if house.get("bill_limit_binds", False):
+                    person["council_tax_reduction_liable_person"] = True
+                    person["is_in_full_time_education"] = fam["students"][i]
                 people[pid] = person
                 ids.append(pid)
                 facts["flagged"].append(flagged)
@@ -298,7 +305,6 @@ def test_claimant_invariants(population):
     claimant = calc(sim, "council_tax_reduction_claimant_benunit")
     sharer = facts["sharer"] & ~head
     shared = per_household(sharer, facts) > 0
-    assert np.array_equal(shared, calc(sim, "council_tax_reduction_claims_are_joint"))
     n_households = shared.size
     person_household = facts["household"]
     unit_household = household_of_benunit(facts)
@@ -322,7 +328,12 @@ def test_claimant_invariants(population):
     assert np.all(claimants[~shared] == 1)  # every head here is 18 or over
     age = calc(sim, "age")
     has_adult = np.zeros(claimant.size, dtype=bool)
-    np.logical_or.at(has_adult, facts["benunit"], age >= 18)
+    np.logical_or.at(has_adult, facts["benunit"], facts["age"] >= 18)
+    # No independent tenants are generated. A rent sharer under 18 cannot
+    # share council tax liability (LGFA 1992 s 6(5)). The model counts a
+    # liable student as sharing it.
+    joint = per_household(sharer & has_adult, facts) > 0
+    assert np.array_equal(joint, calc(sim, "council_tax_reduction_claims_are_joint"))
     assert not np.any(claimant & ~has_adult)
     liable = calc(sim, "council_tax_reduction_liable_person")
     head_person = calc(sim, "is_resolved_household_head")
@@ -340,6 +351,13 @@ def test_claimant_invariants(population):
     )
     newham = np.array(
         [house["scheme"] == ("ENGLAND", "NEWHAM") for house in population]
+    )
+    # Newham counts part-time students in the pensioner's divisor. Without an
+    # entry of full-time study a student counts as full-time. Only the homes
+    # with bill_limit_binds have one.
+    entered = np.array([house.get("bill_limit_binds", False) for house in population])
+    default_excluded &= ~(newham & entered)[person_household] | calc(
+        sim, "is_in_full_time_education"
     )
     newham_working_age = newham[unit_household] & ~pensioner
     excluded_student = (

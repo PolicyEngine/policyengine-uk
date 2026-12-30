@@ -2,20 +2,25 @@ import warnings
 from typing import NamedTuple, Tuple
 
 import numpy as np
-from policyengine_core.periods import key_period_size, period as period_
+from policyengine_core.holders.helpers import get_stored_input
+from policyengine_core.periods import period as period_
 
+from policyengine_uk.utils.input_omissions import _record_omissions
 from policyengine_uk.model_api import WEEKS_IN_YEAR
 from policyengine_uk.utils.household_subset import WHOLE_POPULATION
 from policyengine_uk.utils.supplied_inputs import (
     _visible_branch_names,
     reads_nonderived_value,
     redefines,
+    stored_as_input,
     supplied_input,
 )
+from policyengine_uk.utils.unrelated_inputs import people_not_given
 from policyengine_uk.variables.gov.dwp.state_pension_age_addition import (
     state_pension_data_year,
 )
 
+SEPTEMBER_STATUS = "is_before_first_september_following_16th_birthday"
 FLAT_SHARE = "state_pension_flat_share"
 ADDON_WEEKLY_BASE = "state_pension_addon_weekly_base"
 SPLIT_TYPE = "state_pension_split_type"
@@ -31,6 +36,7 @@ SPLIT_CACHE_INPUTS = frozenset(
     {
         *COMPONENTS,
         *SPLIT_INPUTS,
+        "state_pension_increase_in_payment",
         "state_pension_use_assessed_category_d",
         "state_pension_reported",
         "state_pension_reported_excluding_age_addition",
@@ -50,6 +56,7 @@ SPLIT_CACHE_INPUTS = frozenset(
 )
 BASIC, NEW, ADDITIONAL = range(len(COMPONENTS))
 FLOAT32 = np.finfo(np.float32)
+FIRST_SEPTEMBER_CPI_YEAR = 2010
 # The flat-rate leaf under gov.dwp.state_pension for each paid type, in the
 # order of the flat components (BASIC, NEW).
 RATE_LEAVES = (("BASIC", "basic_state_pension"), ("NEW", "new_state_pension"))
@@ -113,73 +120,36 @@ def _abolished(simulation, name, period) -> bool:
         return False
 
 
-def record_split_omissions(person, situation, builder):
-    """Keep the row information lost when Core fills other people with zero."""
-    people = situation.get("people", {})
-    if len(people) < 2:
-        return
-    for name in (FLAT_SHARE, ADDON_WEEKLY_BASE):
+def record_split_omissions(person, situation, builder, *, extra_names=()):
+    """Keep the row information lost when Core fills omitted amounts with zero."""
+    from policyengine_uk.utils.statutory_parental_pay import WEEKS
+
+    week_inputs = [name for names in WEEKS.values() for name in names]
+    family_inputs = ("benunit_rent", "is_couple", "relation_type")
+    for name in (
+        FLAT_SHARE,
+        ADDON_WEEKLY_BASE,
+        SEPTEMBER_STATUS,
+        *week_inputs,
+        *extra_names,
+        *family_inputs,
+    ):
         if name not in builder.input_buffer:
             continue
-        supplied = {}
-        for row, (person_id, inputs) in enumerate(people.items()):
-            values = inputs.get(name, {})
-            if not isinstance(values, dict):
-                values = {builder.default_period: values}
-            for when, value in values.items():
-                if value is not None:
-                    # Core's add_variable_value reads the original key and
-                    # writes the normalised key. A spelling such as
-                    # month:2024-01:12 replaces the whole array for 2024,
-                    # so earlier people's amounts for that year are lost.
-                    key = str(period_(when))
-                    if str(when) != key and supplied.get(key, set()) - {row}:
-                        raise ValueError(
-                            f"{name} for {person_id} is given for {when}, "
-                            f"which is stored as {key}. Core then discards "
-                            f"the amounts earlier people gave for {key}. "
-                            f"Give every person's {name} for {key} in the "
-                            "same form."
-                        )
-                    rows = supplied.get(str(when), set())
-                    rows.add(row)
-                    supplied[key] = rows
-        for group in builder.axes:
-            for axis in group:
-                if axis["name"] == name:
-                    when = axis.get("period") or builder.default_period
-                    supplied.setdefault(str(when), set()).add(axis.get("index", 0))
-
-        # Core's finalize_variables_init sorts the buffered periods with
-        # key_period_size: by unit, then by the size as text.
-        # A year replaces its own array, including any explicit zeros.
-        holder = person.get_holder(name)
-        stores = {}
-        periods = map(period_, builder.input_buffer[name])
-        for when in sorted(periods, key=key_period_size):
-            rows = supplied[str(when)]
-            if when.unit == "year":
-                stores[holder._storage_period(when)] = rows
-                continue
-            # set_input_dispatch_by_period fills only empty years and
-            # carries an existing year's array forward into later gaps.
-            start = when.start
-            end = start.offset(when.size, when.unit)
-            while start < end:
-                annual = holder._storage_period(start.period("year"))
-                rows = stores.setdefault(annual, rows)
-                start = start.offset(1, "year")
-
-        # Each axis cell repeats the prototype in row order. Core's expanded
-        # IDs can collide, for example p in cell 10 and p1 in cell 0.
-        omitted = {}
-        for when, rows in stores.items():
-            if len(rows) < len(people):
-                missing = np.ones(len(people), dtype=bool)
-                missing[list(rows)] = False
-                omitted["default", when] = np.tile(missing, person.count // len(people))
+        population = (
+            person.simulation.populations["benunit"]
+            if name in family_inputs
+            else person
+        )
+        omitted = _record_omissions(population, builder, name)
         if omitted:
+            holder = population.get_holder(name)
             holder._split_omissions = omitted
+            if name == SEPTEMBER_STATUS:
+                holder._september_inputs = {
+                    (branch, when): get_stored_input(holder, when, branch)
+                    for branch, when in omitted
+                }
 
 
 def split_amount_rows(person, name, period, value):
@@ -200,6 +170,12 @@ def split_amount_rows(person, name, period, value):
             ) in simulation._user_input_keys and holder._stores_user_input(
                 period, branch
             ):
+                # Clones and branches can copy the original input array.
+                if name == SEPTEMBER_STATUS and not np.array_equal(
+                    get_stored_input(holder, period, branch),
+                    holder._september_inputs.get((branch, period)),
+                ):
+                    break
                 missing = omitted.get((branch, period))
                 if missing is not None:
                     return ~missing
@@ -227,9 +203,9 @@ def has_reformed_pension_type(simulation):
     )
 
 
-def components_follow_formulas(person, period) -> bool:
-    """Whether Core works out basic, new and additional State Pension for
-    the period from the model's own formulas.
+def components_follow_formulas(person, period) -> np.ndarray:
+    """The people for whom Core works out basic, new and additional State
+    Pension for the period from the model's own formulas.
 
     A supplied split keeps the State Pension a report gives only if Core sums
     the three components the split gives. Core reads any value stored for
@@ -254,16 +230,23 @@ def components_follow_formulas(person, period) -> bool:
     outermost calculation and refuses another calculation within the same call.
     """
     simulation = person.simulation
+    nobody = np.zeros(person.count, dtype=bool)
+    follow = ~nobody
     for variable_class in _component_classes():
         name = variable_class.__name__
         if _abolished(simulation, name, period):
-            return False
+            return nobody
         if redefines(person, variable_class, period):
-            return False
+            return nobody
         holder = simulation.get_holder(name)
         if reads_nonderived_value(holder, period, simulation.branch_name):
-            return False
-    return True
+            # A situation can give a component to some households only. Core
+            # works it out for the others.
+            others = people_not_given(simulation, name, period)
+            if others is None:
+                return nobody
+            follow = follow & others
+    return follow
 
 
 class _Report(NamedTuple):
@@ -311,6 +294,59 @@ def _uprating(parameters, period, data_year):
         return 1.0
     september_cpi = parameters.gov.economic_assumptions.indices.september_cpi_uprating
     return september_cpi(period) / september_cpi(data_year)
+
+
+def declared_increase(person, period, parameters):
+    """The increase each person declares: how much of the report for
+    ``period`` it is, and what it pays in ``period``. Both are negative where
+    the person has none.
+
+    A report carried from an earlier year stays as entered, so the part of it
+    that is the increase is in the prices of that year, or of the year of the
+    declaration if that came later. What it pays has risen since with
+    September prices, whose index starts in 2010.
+
+    A year's input holds the negative default for those who left it out, so an
+    entry for one person doesn't end what another entered for an earlier year.
+    A stored value (including a projected column) is already in the prices of
+    its year.
+    """
+    name, report_name = "state_pension_increase_in_payment", "state_pension_reported"
+    latest = person(name, period)
+    if np.all(latest < 0):
+        return latest, latest
+    entered = np.full(len(latest), -1.0)
+    entry_year = np.full(len(latest), period.start.year)
+    year = period
+    while True:
+        first = year.start.year <= FIRST_SEPTEMBER_CPI_YEAR
+        if first or stored_as_input(person, name, year):
+            entry = person(name, year)
+            new = (entered < 0) & (entry >= 0)
+            if new.any():
+                report = np.maximum(person(report_name, year), 0)
+                entered = np.where(new, np.minimum(entry, report), entered)
+                entry_year = np.where(new, year.start.year, entry_year)
+        if first or np.all(entered >= 0):
+            break
+        year = year.last_year
+
+    observed = period
+    while observed.start.year > FIRST_SEPTEMBER_CPI_YEAR and not stored_as_input(
+        person, report_name, observed
+    ):
+        observed = observed.last_year
+    report_year = np.maximum(entry_year, observed.start.year)
+
+    in_report, paid = entered.copy(), entered.copy()
+    report = np.maximum(person(report_name, period), 0)
+    for start, end in set(zip(entry_year.tolist(), report_year.tolist())):
+        rows = (entered >= 0) & (entry_year == start) & (report_year == end)
+        until_report = _uprating(parameters, period_(end), start)
+        since_report = _uprating(parameters, period, end)
+        in_report[rows] = np.minimum(entered * until_report, report)[rows]
+        paid[rows] = in_report[rows] * since_report
+    return in_report.astype(np.float32), paid.astype(np.float32)
 
 
 def _cap_component(person, period, parameters, report, component):
@@ -686,22 +722,29 @@ def _split_in_use(person, period, *, applies=None):
     simulation = person.simulation
     stored = supplied_split_input(person, SPLIT_TYPE, data_period)
     fitted = "NOT_SUPPLIED" if stored is None else stored.decode_to_str()
-    if applies is not None:
-        share, addon = (
-            None if value is None else np.where(applies, value, 0)
-            for value in (share, addon)
+    fitted = np.broadcast_to(fitted, person.count)
+
+    def only_for(people):
+        return (
+            *(
+                None if value is None else np.where(people, value, 0)
+                for value in (share, addon)
+            ),
+            np.where(people, fitted, "NOT_SUPPLIED"),
         )
-        fitted = np.where(applies, fitted, "NOT_SUPPLIED")
-    if not components_follow_formulas(person, period):
-        _record_split_decision(simulation, period, "component")
+
+    if applies is not None:
+        share, addon, fitted = only_for(applies)
+    follow = components_follow_formulas(person, period)
+    if not follow.all():
         # An empty NOT_SUPPLIED pair has no split to ignore. Incomplete
         # inputs still warn here, without validating an overridden split.
         if (
             share is None
             or addon is None
-            or np.any(fitted != "NOT_SUPPLIED")
-            or np.any(share)
-            or np.any(addon)
+            or np.any(~follow & (fitted != "NOT_SUPPLIED"))
+            or np.any(share[~follow])
+            or np.any(addon[~follow])
         ):
             _warn_split_ignored(
                 person,
@@ -709,9 +752,14 @@ def _split_in_use(person, period, *, applies=None):
                 "component",
                 f"a component is stored for {period}, redefined or abolished",
             )
-        return None, None
-    has_share = split_amount_rows(person, FLAT_SHARE, data_period, share)
-    has_addon = split_amount_rows(person, ADDON_WEEKLY_BASE, data_period, addon)
+        if not follow.any():
+            _record_split_decision(simulation, period, "component")
+            return None, None
+        share, addon, fitted = only_for(follow)
+    has_share = split_amount_rows(person, FLAT_SHARE, data_period, share) & follow
+    has_addon = (
+        split_amount_rows(person, ADDON_WEEKLY_BASE, data_period, addon) & follow
+    )
     if applies is not None:
         has_share, has_addon = has_share & applies, has_addon & applies
     incomplete = np.flatnonzero(has_share != has_addon)

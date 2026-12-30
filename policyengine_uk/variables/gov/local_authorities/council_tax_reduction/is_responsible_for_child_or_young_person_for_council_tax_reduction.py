@@ -10,7 +10,11 @@ class is_responsible_for_child_or_young_person_for_council_tax_reduction(Variabl
         "person in the same household, under the young person definition of "
         "the Council Tax Reduction scheme that applies to the family "
         "(is_child_or_young_person_for_council_tax_reduction). Benefit-unit "
-        "membership stands in for 'normally lives with'."
+        "membership stands in for 'normally lives with'. This is the test of "
+        "whether the family includes a child or young person, so it is false "
+        "for a young person whom the Leaving Care Act leaves out of the "
+        "family, even where the applicant is still a lone parent "
+        "(is_council_tax_reduction_lone_parent)."
     )
     definition_period = YEAR
     reference = (

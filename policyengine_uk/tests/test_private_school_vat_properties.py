@@ -114,19 +114,20 @@ def reform_for(p: dict) -> dict:
     return reform
 
 
-def statutory_rate(p: dict) -> float:
-    """The statute's rate on the fees, independently of the model's formula."""
-    year = p["year"]
-    exempt = p["exempt"]
-    if exempt is None:
-        # Exempt until the s.49 commencement on 1 January 2025.
-        exempt = year < 2025
-    if exempt:
-        return 0.0
-    if p["standard_rate"] is not None:
-        return p["standard_rate"]
+def statutory_rates(p: dict) -> list:
+    """The statute's rate on each term's fees, independently of the formula."""
     # VATA 1994 s.2(1): 20 per cent since 4 January 2011.
-    return 0.2
+    standard = 0.2 if p["standard_rate"] is None else p["standard_rate"]
+    if p["exempt"] is not None:
+        return [0.0 if p["exempt"] else standard] * 3
+    # Exempt until the s.49 commencement on 1 January 2025: of 2024-25's
+    # summer, autumn and spring terms, only the last is taxed.
+    return [0.0, 0.0, standard] if p["year"] == 2024 else [standard] * 3
+
+
+def fee_rate(p: dict) -> float:
+    """The mean over the terms of the higher of the two rates."""
+    return sum(max(rate, p["contrib"]) for rate in statutory_rates(p)) / 3
 
 
 def calc(households, p, variable, **overrides):
@@ -153,8 +154,7 @@ SETTINGS = settings(
 @given(households=st.lists(household, min_size=1, max_size=3), p=parameter_set)
 def test_private_school_vat_matches_the_statute(households, p):
     pupils = np.array([h["pupils"] for h in households], dtype=float)
-    rate = max(statutory_rate(p), p["contrib"])
-    expected = pupils * p["fees"] * p["basis"] * rate
+    expected = pupils * p["fees"] * p["basis"] * fee_rate(p)
     assert_close(calc(households, p, "private_school_vat"), expected)
 
 
@@ -169,7 +169,10 @@ def test_a_reform_rate_at_or_below_the_statute_never_taxes_twice(
 ):
     without_reform = calc(households, p, "private_school_vat", contrib=0.0)
     at_or_below = calc(
-        households, p, "private_school_vat", contrib=fraction * statutory_rate(p)
+        households,
+        p,
+        "private_school_vat",
+        contrib=fraction * min(statutory_rates(p)),
     )
     assert_close(at_or_below, without_reform)
 
@@ -185,7 +188,7 @@ def test_private_school_vat_never_falls_as_a_rate_rises(households, p, rise):
     higher_contrib = calc(
         households, p, "private_school_vat", contrib=p["contrib"] + rise
     )
-    standard = p["standard_rate"] or statutory_rate({**p, "exempt": False})
+    standard = p["standard_rate"] or 0.2
     higher_standard = calc(
         households, p, "private_school_vat", standard_rate=standard + rise
     )
@@ -270,5 +273,5 @@ def test_private_school_vat_grid(year, exempt, contrib, standard_rate):
         "contrib": contrib,
     }
     pupils = np.array([h["pupils"] for h in GRID_HOUSEHOLDS], dtype=float)
-    expected = pupils * 12_000 * 0.75 * max(statutory_rate(p), contrib)
+    expected = pupils * 12_000 * 0.75 * fee_rate(p)
     assert_close(calc(GRID_HOUSEHOLDS, p, "private_school_vat"), expected, str(p))

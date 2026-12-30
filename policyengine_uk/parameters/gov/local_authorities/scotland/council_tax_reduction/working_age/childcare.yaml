@@ -139,8 +139,11 @@ universal_credit_costs_covered:
     element for Scottish working-age Council Tax Reduction. Relevant childcare charges
     are the childcare costs element divided by this share.
   values:
-    # Regulation 78(3) applies from 1 April 2022. Parameter normalisation
-    # backdates this initial value to 2015 for the model's annual calculations.
+    # Regulation 78(3) applies from 1 April 2022. The model also uses its
+    # method for earlier years, so those have the share that Universal Credit
+    # itself paid (UC Regs 2013 reg. 34): 70% until 10 April 2016.
+    2015-04-01: 0.7
+    2016-04-11: 0.85
     2022-04-01: 0.85
   metadata:
     label: Scotland working-age CTR UC childcare costs element share

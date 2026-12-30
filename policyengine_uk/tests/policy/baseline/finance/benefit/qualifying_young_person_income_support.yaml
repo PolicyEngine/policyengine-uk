@@ -116,7 +116,7 @@
         would_claim_uc: false
   output:
     is_qualifying_young_person_for_child_tax_credit: [false, true]
-    CTC_child_element: 3_455
+    CTC_child_element: 3_456.55
 
 - name: Case 5, it ends the 16-year-old's status too, which has no education condition.
   period: 2025

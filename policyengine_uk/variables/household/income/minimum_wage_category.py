@@ -25,9 +25,9 @@ class minimum_wage_category(Variable):
             [
                 person("qualifies_for_apprentice_minimum_wage", period),
                 age < 18,
-                (age >= 18) & (age <= 20),
-                (age >= 21) & (age <= 22),
-                (age >= 23) & (age <= 24),
+                (age >= 18) & (age < 21),
+                (age >= 21) & (age < 23),
+                (age >= 23) & (age < 25),
             ],
             [
                 MinimumWageCategory.APPRENTICE,

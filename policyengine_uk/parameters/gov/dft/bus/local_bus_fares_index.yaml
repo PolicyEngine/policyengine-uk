@@ -7,7 +7,7 @@ description: DfT local bus fares index (table BUS0415a, March 2005 = 100) for ea
   index in that year over its value in the benchmark year. Northern Ireland has no published
   index.
 metadata:
-  label: local bus fares index
+  label: Local bus fares index
   propagate_metadata_to_children: true
   fiscal_year_blend: true
   uprating: gov.economic_assumptions.indices.obr.consumer_price_index

@@ -15,3 +15,6 @@ class non_residential_property_purchased(Variable):
     definition_period = YEAR
     value_type = float
     unit = GBP
+    # Preserve pence above a band's limit, which until 16 March 2016 moved
+    # the rate on the whole price.
+    dtype = np.float64

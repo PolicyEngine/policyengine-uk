@@ -1,0 +1,13 @@
+description: Universal Credit adds this lower health element for a claimant with limited capability for work who isn't also limited in work-related activity. It ended for new claims on 3 April 2017. People who already had it keep it, which this parameter leaves out.
+values:
+  2015-04-06: 126.11
+  2017-04-03: 0
+metadata:
+  period: month
+  label: Universal Credit limited capability for work element amount
+  unit: currency-GBP
+  reference:
+    - title: The Universal Credit Regulations 2013 regs 27 and 36, as in force on 15 April 2015
+      href: https://www.legislation.gov.uk/uksi/2013/376/regulation/36/2015-04-15
+    - title: The Employment and Support Allowance and Universal Credit (Miscellaneous Amendments and Transitional and Savings Provisions) Regulations 2017 (SI 2017/204) reg. 4 and Sch. 2
+      href: https://www.legislation.gov.uk/uksi/2017/204/made

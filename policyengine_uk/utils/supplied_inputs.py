@@ -77,13 +77,18 @@ from typing import List, Optional, Tuple
 
 import numpy as np
 from policyengine_core import periods
+from policyengine_core.data import Dataset
 from policyengine_core.holders.helpers import _is_input as _stored_as_input_in
 from policyengine_core.holders.helpers import get_stored_input
 from policyengine_core.periods import Period
 from policyengine_core.simulations.simulation import _latest_input_key
 
+from policyengine_uk.utils.unrelated_inputs import told_not_supplied, unrelated_rows
+
 
 # Variables that formulas ask about through the helpers below.
+# pension_credit_reported_capital and housing_benefit_reported_capital
+# distinguish missing (-1) from zero directly, without a supplied-value check.
 SUPPLIED_INPUT_VARIABLES = frozenset(
     {
         "additional_state_pension",
@@ -96,8 +101,10 @@ SUPPLIED_INPUT_VARIABLES = frozenset(
         "bus_in_london_trips",
         "carbon_consumption",
         "carer_support_payment",
+        "carer_support_payment_pre_couple_limit",
         "carer_support_payment_pre_overlap",
         "carers_allowance",
+        "carers_allowance_earnings",
         "carers_allowance_pre_couple_limit",
         "carers_allowance_pre_overlap",
         "cdp_care_category",
@@ -110,6 +117,7 @@ SUPPLIED_INPUT_VARIABLES = frozenset(
         "extended_childcare_entitlement_total_per_child",
         "gas_consumption_kwh",
         "guarantee_credit",
+        "housing_benefit_applicable_amount",
         "housing_benefit_applicable_income",
         "housing_benefit_applicable_income_childcare_element",
         "housing_benefit_applicable_income_disregard",
@@ -121,18 +129,33 @@ SUPPLIED_INPUT_VARIABLES = frozenset(
         "household_uc_pool_company_holdings",
         "household_uc_reported_financial_capital",
         "in_HE",
+        "in_plan_2_course_period",
+        "is_in_full_time_education",
+        "is_claimant_or_partner",
+        "is_couple",
         "is_entitled_to_carer_benefit",
+        "is_hbai_dependent_child",
+        "is_married",
         "is_pension_credit_eligible",
         "lifetime_isa_countable_capital",
         "local_bus_trips",
         "local_bus_uncapped_single_fare",
+        "maintenance_loan_household_income",
+        "maintenance_loan_living_arrangement",
+        "maintenance_loan_sponsor_income",
         "miscellaneous_income_trading_allowance_deduction",
         "monthly_domestic_energy_consumption",
+        "national_insurance",
         "net_income",
         "new_state_pension",
+        "ni_class_1_employee",
+        "ni_class_1_employee_additional",
+        "ni_class_1_employee_primary",
+        "ni_class_1_income",
         "ni_class_4_losses_brought_forward",
         "ni_class_4_trading_loss",
         "ni_epg_full_rate_applies",
+        "ni_pip_supplementary_payment_weeks",
         "other_local_bus_trips",
         "pays_scottish_income_tax",
         "pays_welsh_income_tax",
@@ -140,20 +163,38 @@ SUPPLIED_INPUT_VARIABLES = frozenset(
         "pension_credit_deemed_income",
         "pension_credit_entitlement",
         "personal_allowance",
+        "pip_dl_activity_points",
         "pip_dl_category",
+        "pip_dl_communicating_verbally",
+        "pip_dl_dressing_and_undressing",
+        "pip_dl_engaging_with_people",
+        "pip_dl_making_budgeting_decisions",
+        "pip_dl_managing_therapy",
+        "pip_dl_managing_toilet_needs",
         "pip_dl_points",
+        "pip_dl_preparing_food",
+        "pip_dl_reading_and_understanding",
+        "pip_dl_taking_nutrition",
+        "pip_dl_washing_and_bathing",
+        "pip_m_activity_points",
         "pip_m_category",
+        "pip_m_moving_around",
+        "pip_m_planning_and_following_journeys",
         "pip_m_points",
         "receives_carer_benefit",
         "receives_carer_support_payment",
         "receives_carers_allowance",
+        "relation_type",
         "savings_credit",
+        "sda",
         "self_employment_income",
         "share_like_capital",
         "share_like_capital_with_sale_expenses",
         "share_like_capital_without_sale_expenses",
         "state_pension_addon_weekly_base",
         "state_pension_flat_share",
+        "state_pension_increase_in_payment",
+        "state_pension_reported",
         "state_pension_split_type",
         "targeted_childcare_entitlement",
         "tenure_type",
@@ -161,10 +202,20 @@ SUPPLIED_INPUT_VARIABLES = frozenset(
         "trading_loss",
         "uc_carer_element",
         "uc_childcare_element",
+        "uc_expected_hours",
+        "uc_income_reduction",
+        "uc_is_adopter_in_first_year",
+        "uc_is_in_pregnancy_or_post_confinement_period",
+        "uc_is_responsible_carer",
+        "uc_is_responsible_foster_parent_of_child_under_one",
         "uc_LCWRA_element",
         "uc_maximum_childcare_element_amount",
+        "uc_young_adult_housing_costs_excluded",
         "universal_childcare_entitlement",
         "universal_credit",
+        "universal_credit_pre_benefit_cap",
+        "winter_fuel_allowance",
+        "winter_fuel_payment",
         # Stored inputs the dataset build assigns. Their readers ask whether a
         # dataset supplied them before they read them.
         "pip_phase_in_draw",
@@ -181,6 +232,50 @@ REQUIRED_STORED_INPUTS = frozenset(
         "pip_phase_in_draw",
         "uc_new_claimant_health_element_draw",
         "would_claim_student_loan",
+    }
+)
+
+
+# Variables whose input for an earlier year a formula reads even in a year that
+# has an input of its own: an assessed year's PIP points and an earlier year's
+# category of PIP or Adult Disability Payment, the Class 4 balance of
+# earlier losses, the evidence of earlier study for a maintenance loan, the
+# weeks already paid of Northern Ireland's PIP supplementary payment, the
+# mobility categories that vehicle excise duty reads for standard mobility, and
+# the adoptions and foster placements that name a couple's responsible carer. A
+# single-year export warns about earlier inputs supplied after construction
+# and about earlier supplementary weeks supplied at construction too.
+# test_dataset_export_later_inputs.py lists the files that
+# read earlier inputs, so a new one there is a prompt to add to this set.
+READS_EARLIER_INPUTS = frozenset(
+    {
+        "adp_daily_living_category",
+        "adp_mobility_category",
+        "current_education",
+        "in_HE",
+        "ni_class_4_trading_loss",
+        "ni_pip_supplementary_payment_weeks",
+        "pip_dl_activity_points",
+        "pip_dl_category",
+        "pip_dl_communicating_verbally",
+        "pip_dl_dressing_and_undressing",
+        "pip_dl_engaging_with_people",
+        "pip_dl_making_budgeting_decisions",
+        "pip_dl_managing_therapy",
+        "pip_dl_managing_toilet_needs",
+        "pip_dl_points",
+        "pip_dl_preparing_food",
+        "pip_dl_reading_and_understanding",
+        "pip_dl_taking_nutrition",
+        "pip_dl_washing_and_bathing",
+        "pip_m_activity_points",
+        "pip_m_category",
+        "pip_m_moving_around",
+        "pip_m_planning_and_following_journeys",
+        "pip_m_points",
+        "trading_loss",
+        "uc_is_adopter_in_first_year",
+        "uc_is_responsible_foster_parent_of_child_under_one",
     }
 )
 
@@ -278,6 +373,11 @@ def supplied_input_periods(population, variable_name: str) -> List[Period]:
     earliest first. A period whose input a value carried over, calculated or
     cached in its place has replaced is left out."""
     _check_registered(variable_name)
+    return _supplied_periods(population, variable_name)
+
+
+def _supplied_periods(population, variable_name: str) -> List[Period]:
+    """``supplied_input_periods``, for any variable."""
     simulation = population.simulation
     branch_names = set(_visible_branch_names(simulation))
     input_keys = getattr(simulation, "_user_input_keys", None) or ()
@@ -293,6 +393,7 @@ def supplied_input_periods(population, variable_name: str) -> List[Period]:
             and _supplied_without_reading(
                 simulation, holder, (name, branch_name, period)
             )
+            and not told_not_supplied(population, variable_name, period)
         },
         key=lambda period: period.start,
     )
@@ -350,7 +451,23 @@ def stored_as_input(population, variable_name: str, period: Period) -> bool:
     _check_registered(variable_name)
     holder = population.get_holder(variable_name)
     branch_name = holder._branch_storing(period, population.simulation.branch_name)
-    return branch_name is not None and holder._is_input(period, branch_name)
+    return (
+        branch_name is not None
+        and holder._is_input(period, branch_name)
+        and not told_not_supplied(population, variable_name, period)
+    )
+
+
+def rows_given(population, variable_name: str, period: Period) -> np.ndarray:
+    """The rows whose value for ``period`` was set as an input
+    (``stored_as_input``): every row, or, where a situation gave the input to
+    some households only, the rows of those households."""
+    if not stored_as_input(population, variable_name, period):
+        return np.zeros(population.count, dtype=bool)
+    missing = unrelated_rows(
+        population.get_holder(variable_name), period, population.simulation.branch_name
+    )
+    return np.ones(population.count, dtype=bool) if missing is None else ~missing
 
 
 def reads_nonderived_value(holder, period: Period, branch_name: str) -> bool:
@@ -473,6 +590,13 @@ def supplied_input(
     period, or cached after a calculation, is not an input, including one
     cached over the input."""
     _check_registered(variable_name)
+    # During Core conversion the single-year snapshot reads supplied inputs
+    # before choosing its columns. Keep multi-year leave outside that snapshot.
+    simulation = population.simulation
+    if isinstance(getattr(simulation, "dataset", None), Dataset):
+        from policyengine_uk.utils.statutory_parental_pay import retain_leave_inputs
+
+        retain_leave_inputs(simulation, period)
     return _supplied_value(population, variable_name, period)
 
 
@@ -495,11 +619,54 @@ def is_supplied_input(population, variable_name: str, period: Period, value) -> 
     if variable.is_neutralized:
         return False
     supplied = _supplied_value(population, variable_name, period)
-    return supplied is not None and np.array_equal(supplied, value)
+    if supplied is None:
+        return False
+    # The engine works out the rows of households the input was not given for
+    # (see ``utils.unrelated_inputs``), so only the other rows hold it.
+    missing = unrelated_rows(
+        population.get_holder(variable_name), period, population.simulation.branch_name
+    )
+    if missing is None:
+        return np.array_equal(supplied, value)
+    return np.shape(value) == np.shape(supplied) and np.array_equal(
+        np.asarray(supplied)[~missing], np.asarray(value)[~missing]
+    )
+
+
+# Values the model stored itself (set_model_value) that an export still holds: a
+# simulation built from it then keeps who was drawn as a new claimant, also at
+# another share or from fewer rows.
+EXPORTED_MODEL_VALUES = frozenset({"uc_receives_new_claimant_health_element"})
 
 
 def _supplied_value(population, variable_name: str, period: Period):
     """``supplied_input``, for any variable."""
+    if told_not_supplied(population, variable_name, period):
+        return None
+    return _supplied_in_store(population, variable_name, period)
+
+
+def supplied_rows(population, variable_name: str, period: Period) -> np.ndarray:
+    """The rows that hold an input supplied for ``period``.
+
+    ``is_supplied_input`` gives one answer for everybody, so a formula that asks
+    it runs again for the households with another answer. This answers row by
+    row, and the formula runs once."""
+    simulation = population.simulation
+    if (
+        simulation.tax_benefit_system.get_variable(variable_name).is_neutralized
+        or _supplied_in_store(population, variable_name, period) is None
+    ):
+        return np.zeros(population.count, dtype=bool)
+    missing = unrelated_rows(
+        population.get_holder(variable_name), period, simulation.branch_name
+    )
+    return np.ones(population.count, dtype=bool) if missing is None else ~missing
+
+
+def _supplied_in_store(population, variable_name: str, period: Period):
+    """The supplied value, whichever households the formula now running is
+    worked out for."""
     simulation = population.simulation
     input_keys = getattr(simulation, "_user_input_keys", None) or ()
     holder = population.get_holder(variable_name)
@@ -528,6 +695,49 @@ def _supplied_value(population, variable_name: str, period: Period):
                     return holder.default_array()
                 return value
     return None
+
+
+def exported_input(
+    simulation, variable_name: str, period: Period
+) -> Tuple[bool, List[Period]]:
+    """Whether a dataset for the year ``period`` can hold the input supplied for
+    ``variable_name``, and the periods of the inputs it leaves out that the
+    simulation may read in that year, earliest first.
+
+    A dataset gives each value as the input for its own year, and many formulas
+    ask whether an input was supplied for exactly that year (``supplied_input``,
+    ``is_supplied_input``): a trading loss supplied for one year, for example, is
+    not a new Class 4 loss in the next. So only an input supplied for the whole
+    year itself can go in. One supplied for an earlier year, or for months, is
+    left out even where the simulation carries it into the year.
+
+    A neutralized or abolished variable reads as its default, so neither applies.
+    A value of ``EXPORTED_MODEL_VALUES`` stored for the year goes in too.
+    """
+    variable = simulation.tax_benefit_system.get_variable(variable_name)
+    if variable.is_neutralized or simulation._abolished(variable_name, period):
+        return False, []
+    if (
+        variable_name in EXPORTED_MODEL_VALUES
+        and simulation._get_recorded_input_array(variable_name, period) is not None
+    ):
+        return True, []
+    population = simulation.get_variable_population(variable_name)
+    supplied = [
+        each
+        for each in _supplied_periods(population, variable_name)
+        if each.start.year <= period.start.year
+    ]
+    own = None
+    if variable.definition_period == period.unit:
+        # Core stores a year under its text, so it reads "month:2026-01:12" as 2026.
+        own = next((each for each in supplied if str(each) == str(period)), None)
+    exported = (
+        own is not None and _supplied_value(population, variable_name, own) is not None
+    )
+    if exported and variable_name not in READS_EARLIER_INPUTS:
+        return True, []
+    return exported, [each for each in supplied if each is not own]
 
 
 def supplied_input_arrays(simulation) -> List[Tuple[str, Period, np.ndarray]]:
@@ -879,6 +1089,9 @@ def keep_population_records(simulation, adopted) -> None:
         if not legacy:
             holder._drop_computed()
         _match_storage(holder, simulation)
+    # Reinstall the observations once the new holders have their own records.
+    for name, when, values in simulation.__dict__.pop("_pending_leave_inputs", ()):
+        simulation.set_input(name, when, values)
 
 
 def copy_model_values(simulation, clone) -> None:

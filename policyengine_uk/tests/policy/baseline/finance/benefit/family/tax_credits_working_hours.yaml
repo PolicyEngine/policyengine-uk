@@ -62,7 +62,7 @@
   output:
     relation_type: COUPLE
     is_WTC_eligible: true
-    working_tax_credit: 4935
+    working_tax_credit: 4938.45
 - name: A thirty hour worker cannot borrow a partners age twenty five
   period: 2024
   absolute_error_margin: 0.01
@@ -118,7 +118,7 @@
         - adult_1
   output:
     is_WTC_eligible: true
-    working_tax_credit: 5950
+    working_tax_credit: 5956.80
 - name: Two childless fifteen hour workers do not make one thirty hour worker
   period: 2024
   absolute_error_margin: 0.01
@@ -202,7 +202,7 @@
         - adult_1
   output:
     is_WTC_eligible: true
-    working_tax_credit: 8870
+    working_tax_credit: 8876.80
 - name: A worker aged fifty nine still needs thirty hours without children
   period: 2024
   absolute_error_margin: 0.01
@@ -263,7 +263,7 @@
         - child_0
   output:
     is_WTC_eligible: true
-    working_tax_credit: 4935
+    working_tax_credit: 4938.45
 - name: Joint parents twelve hours each do not meet the individual sixteen hour limb
   period: 2024
   absolute_error_margin: 0.01
@@ -362,7 +362,7 @@
         - child_0
   output:
     is_WTC_eligible: true
-    working_tax_credit: 4935
+    working_tax_credit: 4938.45
 - name: A childs eight hours cannot complete the parents twenty four hours
   period: 2024
   absolute_error_margin: 0.01
@@ -472,7 +472,7 @@
         - worker
   output:
     is_WTC_eligible: true
-    working_tax_credit: 3450
+    working_tax_credit: 3456.55
 - name: A lone parent retains the sixteen hour route
   period: 2024
   absolute_error_margin: 0.01
@@ -495,7 +495,7 @@
         - child_0
   output:
     is_WTC_eligible: true
-    working_tax_credit: 4935
+    working_tax_credit: 4938.45
 - name: A single worker below the own age threshold does not qualify
   period: 2024
   absolute_error_margin: 0.01

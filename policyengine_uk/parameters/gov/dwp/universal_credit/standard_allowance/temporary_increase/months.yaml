@@ -1,0 +1,19 @@
+description: Number of monthly assessment periods in the year to which the Department for Work and Pensions adds the temporary Universal Credit standard allowance increase.
+# SI 2021/313 applies to assessment periods ending from 6 April to 5 October
+# 2021: six of the twelve that end in 2021-22. In 2020-21 SI 2020/371
+# regulation 3 replaced the standard allowance amounts instead, so amount.yaml
+# holds that year's increase. Set 12 for 2021-22 to model an uplift that lasted
+# all year.
+values:
+  2015-04-01: 0
+  2021-04-06: 6
+  2022-04-06: 0
+metadata:
+  period: year
+  unit: month
+  label: Universal Credit temporary standard allowance increase months
+  reference:
+    - title: The Universal Credit (Extension of Coronavirus Measures) Regulations 2021 reg. 2(1)
+      href: https://www.legislation.gov.uk/uksi/2021/313/regulation/2/made
+    - title: The Universal Credit (Extension of Coronavirus Measures) Regulations (Northern Ireland) 2021 reg. 2(1)
+      href: https://www.legislation.gov.uk/nisr/2021/67/made

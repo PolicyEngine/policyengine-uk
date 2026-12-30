@@ -40,9 +40,17 @@ class child_minimum_guarantee_addition(Variable):
         standard_disability_benefits = gc.child.disability.eligibility
         severe_disability_benefits = gc.child.disability.severe.eligibility
         is_disabled = add(person, period, standard_disability_benefits) > 0
-        is_severely_disabled = add(person, period, severe_disability_benefits) > 0
+        # Sch IIA para 9(3)(b): a child certified blind is severely disabled
+        # with or without a disability benefit. SI 2002/1792 covers Great
+        # Britain only. Northern Ireland's own regulations (SR 2003/28) have
+        # not been read on this point, so blindness doesn't count there.
+        country = person.household("country", period).decode_to_str()
+        blind = person("is_blind", period) & (country != "NORTHERN_IRELAND")
+        is_severely_disabled = (
+            add(person, period, severe_disability_benefits) > 0
+        ) | blind
         is_standard_disabled = is_disabled & ~is_severely_disabled
-        is_not_disabled = ~is_disabled
+        is_not_disabled = ~is_disabled & ~is_severely_disabled
         child_addition = where(
             first_child_born_before_cutoff,
             gc.child.first.addition,

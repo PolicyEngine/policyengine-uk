@@ -688,6 +688,11 @@ def _family_readers_never_change(drawn, enter_is_mixed_age_couple=False):
     with_other = [(*family, other) for family, other in drawn]
     units = without + with_other
     inputs = situation(units)
+    # An enrolment entered for the other member gives the rest of their
+    # household the default, so enter it for the household without them too.
+    if any("current_education" in person for person in inputs["people"].values()):
+        for person in inputs["people"].values():
+            person.setdefault("current_education", {YEAR: "NOT_IN_EDUCATION"})
     if enter_is_mixed_age_couple:
         for i, (adults, _, _, _) in enumerate(units):
             pension_age = [a["age"] >= PENSION_AGE for a in adults]
@@ -993,6 +998,22 @@ def test_person_is_on_award_from_couple_or_own_report(drawn):
         couple = (sim.calculate(couple_award, YEAR, map_to="person") > 0) & payee(
             sim, claimant_or_partner, reported > 0
         )
+        if person_variable == "is_on_income_related_esa":
+            # Test each reporter as the sole claimant, retaining the
+            # other adult's hours and carer exception as partner.
+            couple[claimant_or_partner] &= [
+                esa_screen(
+                    [
+                        adult if i == j else {**adult, report: 0}
+                        for j, adult in enumerate(adults)
+                    ],
+                    [],
+                    household["savings"],
+                    parameters,
+                )
+                for adults, _, household, _ in units
+                for i in range(len(adults))
+            ]
         if params is None:
             # Income Support: their own report, while it is in payment.
             own = active & (reported > 0)

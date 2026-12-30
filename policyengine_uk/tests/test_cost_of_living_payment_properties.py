@@ -10,7 +10,9 @@ at least £26 (2022 Act sections 2(2) and 4); Parliament set no minimum in the
 2023 Act (section 3(1)). Under section 5 of each Act the Secretary of State
 pays £150 to each individual with a listed disability benefit. The model
 treats each benefit unit as a person in the Acts' sense, and pays the
-pensioner payment once to each household with a Winter Fuel Payment.
+pensioner payment once to a household whose Winter Fuel Payment is entered
+without a recipient, as here (test_pensioner_cost_of_living_payment.py covers
+payments to each person).
 
 The tests set as inputs, in every year they check, every benefit the
 payment formulas read, so the properties hold for any amounts of those
@@ -74,8 +76,8 @@ MEANS_TESTED_AMOUNT = {2022: 326 + 324, 2023: 301 + 300 + 299}
 MINIMUM_TAX_CREDIT_AWARD = {2022: 26, 2023: 0}
 # Section 5(1) of each Act.
 DISABILITY_AMOUNT = 150
-# Neither Act sets the pensioner payment. pensioners/amount.yaml takes £300 a
-# year from the May 2022 package announcement and DWP's 2023-24 guidance.
+# Neither Act sets the pensioner payment. SI 2022/813 and SI 2023/549 add £300
+# to a full Winter Fuel Payment.
 PENSIONER_AMOUNT = 300
 PAID_YEARS = [2022, 2023]
 UNPAID_YEARS = [*range(2015, 2022), *range(2024, 2041)]

@@ -15,14 +15,23 @@ class adult_dependants_grant_adult_eligible(Variable):
 
     def formula(person, period, parameters):
         p = parameters(period).gov.dfe.adult_dependants_grant
-        is_couple = person.benunit("is_couple", period)
+        is_couple = person.benunit("is_couple", period) | person.benunit(
+            "student_support_entered_couple", period
+        )
         age = person("age", period)
         has_other_adult_dependant = person(
             "adult_dependants_grant_has_other_adult_dependant", period
         )
         other_adult_income = person("adult_dependants_grant_other_adult_income", period)
 
-        partner_path = is_couple & (age >= 25)
+        # The couple may be the student's parents, not the student and a partner.
+        claimant_or_partner = person("student_support_is_claimant_or_partner", period)
+        partner_path = (
+            is_couple
+            & claimant_or_partner
+            & (person.benunit.sum(claimant_or_partner) >= 2)
+            & (age >= 25)
+        )
         other_adult_path = has_other_adult_dependant & (
             other_adult_income <= p.other_adult_income_limit
         )

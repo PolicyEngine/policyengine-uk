@@ -165,10 +165,14 @@ def test_class_4_parameters_match_statute(year):
     class_4 = system.parameters(f"{year}-01-01").gov.hmrc.national_insurance.class_4
     lpl, upl, main, additional = CLASS_4[year]
 
-    assert class_4.thresholds.lower_profits_limit == lpl
-    assert class_4.thresholds.upper_profits_limit == upl
-    assert class_4.rates.main == pytest.approx(float(main), abs=1e-12)
-    assert class_4.rates.additional == pytest.approx(float(additional), abs=1e-12)
+    assert class_4.contribution_scale.components[1].threshold == lpl
+    assert class_4.contribution_scale.components[2].threshold == upl
+    assert class_4.contribution_scale.components[1].rate == pytest.approx(
+        float(main), abs=1e-12
+    )
+    assert class_4.contribution_scale.components[2].rate == pytest.approx(
+        float(additional), abs=1e-12
+    )
     assert class_4.annual_maximum.includes_class_2 == (year in CLASS_2)
 
 

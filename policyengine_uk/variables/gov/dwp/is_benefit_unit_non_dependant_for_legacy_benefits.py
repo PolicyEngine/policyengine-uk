@@ -23,7 +23,10 @@ class is_benefit_unit_non_dependant_for_legacy_benefits(Variable):
         "by Child Benefit) but normally resides with the claimant, so is a "
         "non-dependant. A child or young person is either in the family or, "
         "if placed with the claimant by a local authority, excluded from "
-        "being a non-dependant. Such a person's own benefit awards are not "
+        "being a non-dependant. A 16- or 17-year-old whom the Leaving Care Act "
+        "excludes from benefits is not a young person for Housing Benefit, so "
+        "is a non-dependant "
+        "(is_care_leaver_outside_housing_benefit_family). Such a person's own benefit awards are not "
         "modelled, so the exemptions for a non-dependant on an income-related "
         "benefit or on Universal Credit with no earned income (HB reg 74(8), "
         "CTR Sch 1 para 8(8)) never apply to them. Joint tenants are "
@@ -54,9 +57,10 @@ class is_benefit_unit_non_dependant_for_legacy_benefits(Variable):
         # 2021/249 reg 8(2)(a)-(b); SSI 2012/319 reg 3. A Child Benefit child
         # is under 16.
         claimant_or_partner = person("is_claimant_or_partner", period)
+        # A care leaver whom reg 19(2)(c) leaves out is not a young person.
         child_or_young_person = person(
             "is_child_or_qualifying_young_person_for_child_benefit", period
-        )
+        ) & ~person("is_care_leaver_outside_housing_benefit_family", period)
         # Reg 3(2)(d)-(e) and (3): joint tenants and commercial payers.
         liable = person("is_liable_for_household_rent", period)
         lives_with_other_tenant = (

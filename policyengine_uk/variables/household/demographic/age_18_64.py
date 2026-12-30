@@ -10,4 +10,4 @@ class age_18_64(Variable):
 
     def formula(person, period, parameters):
         age = person("age", period)
-        return (age >= 18) & (age <= 64)
+        return (age >= 18) & (age < 65)

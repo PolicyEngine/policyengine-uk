@@ -26,10 +26,15 @@ import pytest
 
 from policyengine_uk import Simulation
 
-# The minimum age in months the model reads for each year: the value on 30
-# April (three as made, two from 1 April 2024, nine months from 1 September
-# 2024).
-MINIMUM_AGE_MONTHS = {2022: 36, 2023: 36, 2024: 24, 2025: 9, 2026: 9}
+YEARS = (2022, 2023, 2024, 2025, 2026)
+
+
+def minimum_age_months(start):
+    """Three as made, two from 1 April 2024, nine months from 1 September
+    2024."""
+    if start < date(2024, 4, 1):
+        return 36
+    return 24 if start < date(2024, 9, 1) else 9
 
 
 def attains(born, months):
@@ -42,16 +47,17 @@ def attains(born, months):
 
 
 def expected_share(born, year):
-    reached = attains(born, MINIMUM_AGE_MONTHS[year])
     starts = (date(year, 4, 1), date(year, 9, 1), date(year + 1, 1, 1))
-    return sum(reached < start for start in starts) / len(starts)
+    return sum(
+        attains(born, minimum_age_months(start)) < start for start in starts
+    ) / len(starts)
 
 
 def age_on_6_october(born, year):
     return year - born.year - ((10, 6) < (born.month, born.day))
 
 
-@pytest.mark.parametrize("year", sorted(MINIMUM_AGE_MONTHS))
+@pytest.mark.parametrize("year", YEARS)
 def test_term_share_follows_the_date_of_birth(year):
     first = date(year - 5, 10, 7)
     births = [

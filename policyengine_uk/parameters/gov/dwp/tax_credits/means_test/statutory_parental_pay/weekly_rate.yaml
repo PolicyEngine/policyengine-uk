@@ -1,0 +1,25 @@
+description: Flat weekly rate of statutory maternity and paternity pay, used to estimate the weeks a yearly amount covers for the tax credit income test.
+# The maternity rate starts on a Sunday, which can fall after 6 April, as in
+# 2019 and 2024. These values use 6 April for every year.
+values:
+  2015-04-06: 139.58
+  2017-04-06: 140.98
+  2018-04-06: 145.18
+  2019-04-06: 148.68
+  2020-04-06: 151.20
+  2021-04-06: 151.97
+  2022-04-06: 156.66
+  2023-04-06: 172.48
+  2024-04-06: 184.03
+  2025-04-06: 187.18
+  2026-04-06: 194.32
+metadata:
+  label: Statutory maternity and paternity pay flat weekly rate
+  unit: currency-GBP
+  period: week
+  uprating: gov.benefit_uprating_cpi
+  reference:
+    - title: The Statutory Maternity Pay (General) Regulations 1986, regulation 6
+      href: https://www.legislation.gov.uk/uksi/1986/1960/regulation/6
+    - title: The Statutory Paternity Pay and Statutory Adoption Pay (Weekly Rates) Regulations 2002, regulation 2
+      href: https://www.legislation.gov.uk/uksi/2002/2818/regulation/2

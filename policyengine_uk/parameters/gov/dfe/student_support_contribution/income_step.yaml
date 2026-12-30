@@ -1,0 +1,13 @@
+description: Each complete step of this much household income above the threshold adds £1 to a student's contribution.
+values:
+  2025-01-01: 8.73
+  2026-01-01: 8.73
+metadata:
+  unit: currency-GBP
+  period: year
+  label: Student support contribution income step
+  reference:
+    - title: Education (Student Support) Regulations 2011, schedule 4, paragraph 9(1), 2025/26
+      href: https://www.legislation.gov.uk/uksi/2011/1986/schedule/4/2025-08-01
+    - title: Education (Student Support) Regulations 2011, schedule 4, paragraph 9(1), 2026/27
+      href: https://www.legislation.gov.uk/uksi/2011/1986/schedule/4/2026-08-01

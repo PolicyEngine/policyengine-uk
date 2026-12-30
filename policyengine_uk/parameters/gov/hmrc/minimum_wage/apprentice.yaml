@@ -111,6 +111,10 @@ metadata:
   economy: false
   household: false
   label: Apprentice minimum wage
+  # Rates changed on 1 October until 2016. The yearly figure is the rate on 30
+  # April; read_on_6_october also keeps the rate then in force for the Universal
+  # Credit earnings thresholds, which are read on 6 October.
+  read_on_6_october: true
   unit: currency-GBP
   uprating:
     parameter: gov.economic_assumptions.indices.obr.national_living_wage

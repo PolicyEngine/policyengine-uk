@@ -28,6 +28,16 @@ Use `description` to explain the quantity's purpose without relying on the
 parameter path. Include the programme name and relevant scope when the short
 label leaves them unclear.
 
+A folder of parameters needs a label too when its name holds an abbreviation or
+the name of a place or organisation. A folder without one is shown by its name,
+with underscores as spaces and only the first letter in capitals, such as "Vat"
+or "Northern ireland". Write the label as `metadata.label` in the folder's
+`index.yaml` or, for a group inside a YAML file, in the group's own `metadata`.
+Don't label a top-level folder of `gov` with an abbreviation alone: write the
+full name, such as "Welsh Revenue Authority (WRA)".
+`policyengine_uk/tests/code_health/test_parameter_folder_labels.py` checks the
+labels it lists. Add a new folder's label there.
+
 These wording examples illustrate the distinction without defining policy rules:
 
 ```yaml
@@ -56,7 +66,7 @@ programme. Labels do not need a trailing period.
 
 ## Automated checks
 
-`policyengine_uk/tests/test_parameter_descriptions.py` checks top-level metadata:
+`policyengine_uk/tests/test_parameter_descriptions.py` checks each `.yaml` and `.yml` parameter file:
 
 | YAML record | Description rule |
 | --- | --- |
@@ -64,6 +74,7 @@ programme. Labels do not need a trailing period.
 | Scale with `brackets` | Required, nonempty string. |
 | Structural/index/table container | Optional; if present, a nonempty string. |
 | Every provided top-level description | Ends with a period after trimming whitespace. |
+| Every provided nested description (a table row, a bracket component, `metadata` in an index file) | A string that ends with a period after trimming whitespace. |
 
 The scanner reports malformed YAML and incompatible root shapes with their file
 paths. `values` must be a mapping and `brackets` a list; a record cannot contain

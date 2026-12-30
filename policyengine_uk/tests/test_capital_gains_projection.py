@@ -36,7 +36,11 @@ COMPONENTS = (
     "capital_gains_residential_property",
     "capital_gains_carried_interest",
 )
-INPUTS = ("capital_gains_before_response", *COMPONENTS)
+INPUTS = (
+    "capital_gains_before_response",
+    *COMPONENTS,
+    "capital_gains_investors_relief",
+)
 
 
 @pytest.fixture
@@ -65,6 +69,7 @@ def dataset():
                 "employment_income": [150_000.0, 0.0, 0.0],
                 "capital_gains_before_response": [100_000.0, 0.0, -10_000.0],
                 "capital_gains_badr": [10_000.0, 0.0, 0.0],
+                "capital_gains_investors_relief": [3_000.0, 0.0, 0.0],
                 "capital_gains_residential_property": [20_000.0, 0.0, 0.0],
                 "capital_gains_carried_interest": [5_000.0, 0.0, 0.0],
             }
@@ -245,7 +250,7 @@ def test_direct_and_dataset_projection_agree_and_preserve_component_mix(
         for variable in INPUTS:
             expected = dataset.person[variable] * factor
             assert direct.calculate(variable, year) == pytest.approx(expected, rel=1e-6)
-            assert micro.calculate(variable, year, unweighted=True) == pytest.approx(
+            assert micro.calculate(variable, year, use_weights=False) == pytest.approx(
                 expected, rel=1e-6
             )
         # Includes the loss; weighted sums test growth without adding population twice.
@@ -396,9 +401,9 @@ def test_population_reform_uses_effective_processed_growth(
     assert simulation.calculate("capital_gains_before_response", 2025).sum() == (
         pytest.approx(150_000 * 1.1, rel=1e-6)
     )
-    assert simulation.calculate("capital_gains_before_response", 2025, unweighted=True)[
-        0
-    ] == pytest.approx(100_000 * 1.1 / 1.02, rel=1e-6)
+    assert simulation.calculate(
+        "capital_gains_before_response", 2025, use_weights=False
+    )[0] == pytest.approx(100_000 * 1.1 / 1.02, rel=1e-6)
     baseline_growth = simulation.baseline.tax_benefit_system.parameters.gov.economic_assumptions.yoy_growth.capital_gains
     metadata = economic.yoy_growth.capital_gains.metadata["projection"]
     assert metadata["population_growth"][2025] == pytest.approx(0.02)

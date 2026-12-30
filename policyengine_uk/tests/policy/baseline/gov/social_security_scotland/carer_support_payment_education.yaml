@@ -1,0 +1,502 @@
+# SSI 2023/302 reg 13(1): a person under 20 is not entitled to Carer Support
+# Payment while in full-time education that is not advanced, or in approved
+# training, unless an exception in reg 13(2) applies.
+# https://www.legislation.gov.uk/ssi/2023/302/regulation/13
+# The input says whether the regulation bars the person.
+#
+# 2026-27 rates: Carer Support Payment £86.45 a week, x 52 = £4,495.40; Scottish
+# Carer Supplement £11.70 a week, x 52 = £608.40; Universal Credit standard
+# allowance for a single person under 25 £338.58 a month, x 12 = £4,062.96, and
+# carer element £209.34 a month, x 12 = £2,512.08.
+
+- name: A 17-year-old at school gets no Carer Support Payment or supplement
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    age: 17
+    care_hours: 35
+    is_barred_from_carer_support_payment_by_education: true
+    is_in_full_time_education_for_carers_allowance: true
+    country: SCOTLAND
+  output:
+    carer_support_payment_pre_overlap: 0
+    carer_support_payment: 0
+    scottish_carer_supplement: 0
+    is_entitled_to_carer_benefit: false
+
+- name: A 17-year-old whom the regulation does not bar gets both
+  # For example, someone with no parental support (reg 13(2)(a)).
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    age: 17
+    care_hours: 35
+    is_barred_from_carer_support_payment_by_education: false
+    is_in_full_time_education_for_carers_allowance: true
+    country: SCOTLAND
+  output:
+    carer_support_payment: 4_495.40
+    scottish_carer_supplement: 608.40
+    is_entitled_to_carer_benefit: true
+
+- name: A reported award does not lift the bar
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    age: 17
+    carers_allowance_reported: 4_000
+    is_barred_from_carer_support_payment_by_education: true
+    country: SCOTLAND
+  output:
+    carer_support_payment: 0
+
+- name: The bar applies at 19
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    age: 19
+    care_hours: 35
+    is_barred_from_carer_support_payment_by_education: true
+    country: SCOTLAND
+  output:
+    carer_support_payment: 0
+
+- name: The bar ends at 20 even if the input is still true
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    age: 20
+    care_hours: 35
+    is_barred_from_carer_support_payment_by_education: true
+    country: SCOTLAND
+  output:
+    carer_support_payment: 4_495.40
+
+- name: The Scottish bar does not touch Carer's Allowance in England
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    age: 19
+    care_hours: 35
+    is_barred_from_carer_support_payment_by_education: true
+    country: ENGLAND
+  output:
+    carers_allowance: 4_495.40
+    carer_support_payment: 0
+
+- name: A barred student has no Universal Credit carer element
+  # UC Regs 2013 reg 30(1)(b) needs entitlement to Carer Support Payment, and
+  # reg 30(1)(a) fails too, because the course is full-time education for
+  # Carer's Allowance (SSCBA 1992 s 70(3)).
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    people:
+      carer:
+        age: 19
+        care_hours: 35
+        is_barred_from_carer_support_payment_by_education: true
+        is_in_full_time_education_for_carers_allowance: true
+    benunits:
+      benunit:
+        members: [carer]
+    households:
+      household:
+        members: [carer]
+        region: SCOTLAND
+  output:
+    is_entitled_to_carer_benefit: false
+    uc_has_regular_and_substantial_caring_responsibilities: false
+    uc_carer_element: 0
+
+- name: A carer in approved training loses the payment but keeps the carer element
+  # Training that is not full-time education for Carer's Allowance leaves the
+  # conditions for that allowance met apart from living in Scotland, so reg
+  # 30(1)(a)(ii) still gives the element. The carer started the training at 19,
+  # so is not a qualifying young person (reg 5(2)), whom Universal Credit would
+  # treat as receiving education (reg 12(1A)). Award 4,062.96 + 2,512.08 =
+  # 6,575.04.
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    people:
+      carer:
+        age: 19
+        care_hours: 35
+        is_in_approved_training: true
+        age_started_or_accepted_current_education_or_training: 19
+        is_barred_from_carer_support_payment_by_education: true
+    benunits:
+      benunit:
+        members: [carer]
+    households:
+      household:
+        members: [carer]
+        region: SCOTLAND
+  output:
+    carer_support_payment: 0
+    uc_has_regular_and_substantial_caring_responsibilities: true
+    uc_carer_element: 2_512.08
+    universal_credit: 6_575.04
+
+- name: A barred partner leaves the payment to the other carer
+  # Both partners are on college courses and care for the same person. No
+  # exception in reg 13(2) applies to the partner aged 25, so the couple is not
+  # excepted. Reg 13 bars only the partner aged 19.
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    people:
+      younger:
+        age: 19
+        care_hours: 35
+        carers_allowance_reported: 4_000
+        is_barred_from_carer_support_payment_by_education: true
+      elder:
+        age: 25
+        care_hours: 35
+    benunits:
+      benunit:
+        members: [younger, elder]
+        partners_care_for_same_severely_disabled_person: true
+    households:
+      household:
+        members: [younger, elder]
+        region: SCOTLAND
+  output:
+    carer_support_payment_pre_overlap: [0, 4_495.40]
+    carer_support_payment: [0, 4_495.40]
+
+- name: A barred partner's reported award still shows that the couple care for two people
+  # Each partner reports an award, so they care for different people. The
+  # younger one starts approved training at 19, which is not full-time
+  # education for Carer's Allowance. The elder one is on a part-time course, so
+  # the couple exception in reg 13(2)(e) does not apply. The bar takes the
+  # younger one's payment, but both keep the carer element: 2 x 209.34 x 12 =
+  # 5,024.16. Universal Credit 666.97 x 12 + 5,024.16 - 4,495.40 = 8,532.40.
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    people:
+      younger:
+        age: 19
+        care_hours: 35
+        carers_allowance_reported: 4_000
+        is_in_approved_training: true
+        age_started_or_accepted_current_education_or_training: 19
+        is_barred_from_carer_support_payment_by_education: true
+      elder:
+        age: 25
+        care_hours: 35
+        carers_allowance_reported: 4_000
+    benunits:
+      benunit:
+        members: [younger, elder]
+    households:
+      household:
+        members: [younger, elder]
+        region: SCOTLAND
+  output:
+    partners_care_for_same_severely_disabled_person: false
+    carer_support_payment: [0, 4_495.40]
+    uc_carer_element: 5_024.16
+    universal_credit: 8_532.40
+
+- name: The education input changes nothing for a reported award that earnings end
+  # £11,000 a year is £211.54 a week, over the limit of £204, so the younger
+  # partner of each couple has no entitlement with or without the bar, and the
+  # couple have one carer element. 10,608.52 is 52 x 204.01, the first excluded
+  # penny. Pairs differ only in the input. Each elder partner is on a part-time
+  # course, so the couple exception in reg 13(2)(e) does not apply.
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    people:
+      barred_19: &over_limit_barred
+        age: 19
+        care_hours: 35
+        carers_allowance_reported: 4_000
+        employment_income: 11_000
+        is_in_approved_training: true
+        age_started_or_accepted_current_education_or_training: 19
+        is_barred_from_carer_support_payment_by_education: true
+      elder_1: &elder
+        age: 25
+        care_hours: 35
+        carers_allowance_reported: 4_000
+      not_barred_19:
+        <<: *over_limit_barred
+        is_barred_from_carer_support_payment_by_education: false
+      elder_2: *elder
+      barred_20:
+        <<: *over_limit_barred
+        age: 20
+      elder_3: *elder
+      not_barred_20:
+        <<: *over_limit_barred
+        age: 20
+        is_barred_from_carer_support_payment_by_education: false
+      elder_4: *elder
+      barred_first_penny_over:
+        <<: *over_limit_barred
+        employment_income: 10_608.52
+      elder_5: *elder
+    benunits:
+      couple_1: {members: [barred_19, elder_1]}
+      couple_2: {members: [not_barred_19, elder_2]}
+      couple_3: {members: [barred_20, elder_3]}
+      couple_4: {members: [not_barred_20, elder_4]}
+      couple_5: {members: [barred_first_penny_over, elder_5]}
+    households:
+      home_1: {members: [barred_19, elder_1], region: SCOTLAND}
+      home_2: {members: [not_barred_19, elder_2], region: SCOTLAND}
+      home_3: {members: [barred_20, elder_3], region: SCOTLAND}
+      home_4: {members: [not_barred_20, elder_4], region: SCOTLAND}
+      home_5: {members: [barred_first_penny_over, elder_5], region: SCOTLAND}
+  output:
+    partners_care_for_same_severely_disabled_person: [true, true, true, true, true]
+    carer_support_payment: [0, 4_495.40, 0, 4_495.40, 0, 4_495.40, 0, 4_495.40, 0, 4_495.40]
+    uc_carer_element: [2_512.08, 2_512.08, 2_512.08, 2_512.08, 2_512.08]
+
+- name: At the earnings limit only education ends the award, so it still counts
+  # 52 x 204 = 10,608 is within the limit. The elder partner is on a part-time
+  # course, so the couple exception in reg 13(2)(e) does not apply.
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    people:
+      younger:
+        age: 19
+        care_hours: 35
+        carers_allowance_reported: 4_000
+        employment_income: 10_608
+        is_in_approved_training: true
+        age_started_or_accepted_current_education_or_training: 19
+        is_barred_from_carer_support_payment_by_education: true
+      elder:
+        age: 25
+        care_hours: 35
+        carers_allowance_reported: 4_000
+    benunits:
+      benunit:
+        members: [younger, elder]
+    households:
+      household:
+        members: [younger, elder]
+        region: SCOTLAND
+  output:
+    partners_care_for_same_severely_disabled_person: false
+    carer_support_payment: [0, 4_495.40]
+    uc_carer_element: 5_024.16
+
+- name: At 20 both awards stand whatever the education input says
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    people:
+      younger:
+        age: 20
+        care_hours: 35
+        carers_allowance_reported: 4_000
+        is_barred_from_carer_support_payment_by_education: true
+      elder:
+        age: 25
+        care_hours: 35
+        carers_allowance_reported: 4_000
+    benunits:
+      benunit:
+        members: [younger, elder]
+    households:
+      household:
+        members: [younger, elder]
+        region: SCOTLAND
+  output:
+    partners_care_for_same_severely_disabled_person: false
+    carer_support_payment: [4_495.40, 4_495.40]
+    uc_carer_element: 5_024.16
+
+- name: The education input adds nothing where a supplied award before overlap is already nil
+  # The caller says that the younger partner has no award, so one award is left
+  # and the couple have one carer element, as they do with the education input
+  # false. Universal Credit 666.97 x 12 + 2,512.08 - 4,495.40 = 6,020.32;
+  # Scottish Council Tax Reduction carer premium 48.15 x 52 = 2,503.80. The
+  # second couple is the first in the other order. Each elder partner is on a
+  # part-time course, so the couple exception in reg 13(2)(e) does not apply.
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    people:
+      younger_1: &younger_carer_support_payment_pre_overlap
+        age: 19
+        care_hours: 35
+        carers_allowance_reported: 4_000
+        is_in_approved_training: true
+        age_started_or_accepted_current_education_or_training: 19
+        is_barred_from_carer_support_payment_by_education: true
+        carer_support_payment_pre_overlap: 0
+      elder_1: &elder_carer_support_payment_pre_overlap
+        age: 25
+        care_hours: 35
+        carers_allowance_reported: 4_000
+        carer_support_payment_pre_overlap: 4_495.40
+      elder_2: *elder_carer_support_payment_pre_overlap
+      younger_2: *younger_carer_support_payment_pre_overlap
+    benunits:
+      couple_1: {members: [younger_1, elder_1]}
+      couple_2: {members: [elder_2, younger_2]}
+    households:
+      home_1: {members: [younger_1, elder_1], region: SCOTLAND}
+      home_2: {members: [elder_2, younger_2], region: SCOTLAND}
+  output:
+    partners_care_for_same_severely_disabled_person: [true, true]
+    is_entitled_to_carer_benefit: [false, true, true, false]
+    carer_support_payment: [0, 4_495.40, 4_495.40, 0]
+    uc_carer_element: [2_512.08, 2_512.08]
+    universal_credit: [6_020.32, 6_020.32]
+    council_tax_reduction_carer_premium: [2_503.80, 2_503.80]
+
+- name: The education input adds nothing where a supplied candidate award is already nil
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    people:
+      younger_1: &younger_carer_support_payment_pre_couple_limit
+        age: 19
+        care_hours: 35
+        carers_allowance_reported: 4_000
+        is_in_approved_training: true
+        age_started_or_accepted_current_education_or_training: 19
+        is_barred_from_carer_support_payment_by_education: true
+        carer_support_payment_pre_couple_limit: 0
+      elder_1: &elder_carer_support_payment_pre_couple_limit
+        age: 25
+        care_hours: 35
+        carers_allowance_reported: 4_000
+        carer_support_payment_pre_couple_limit: 4_495.40
+      elder_2: *elder_carer_support_payment_pre_couple_limit
+      younger_2: *younger_carer_support_payment_pre_couple_limit
+    benunits:
+      couple_1: {members: [younger_1, elder_1]}
+      couple_2: {members: [elder_2, younger_2]}
+    households:
+      home_1: {members: [younger_1, elder_1], region: SCOTLAND}
+      home_2: {members: [elder_2, younger_2], region: SCOTLAND}
+  output:
+    partners_care_for_same_severely_disabled_person: [true, true]
+    is_entitled_to_carer_benefit: [false, true, true, false]
+    carer_support_payment: [0, 4_495.40, 4_495.40, 0]
+    uc_carer_element: [2_512.08, 2_512.08]
+    universal_credit: [6_020.32, 6_020.32]
+    council_tax_reduction_carer_premium: [2_503.80, 2_503.80]
+
+- name: The education input adds nothing where the caller says there is no entitlement
+  # The elder partner's payment follows from the model's own candidate award.
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    people:
+      younger_1: &younger_is_entitled_to_carer_benefit
+        age: 19
+        care_hours: 35
+        carers_allowance_reported: 4_000
+        is_in_approved_training: true
+        age_started_or_accepted_current_education_or_training: 19
+        is_barred_from_carer_support_payment_by_education: true
+        is_entitled_to_carer_benefit: false
+      elder_1: &elder_is_entitled_to_carer_benefit
+        age: 25
+        care_hours: 35
+        carers_allowance_reported: 4_000
+        is_entitled_to_carer_benefit: true
+      elder_2: *elder_is_entitled_to_carer_benefit
+      younger_2: *younger_is_entitled_to_carer_benefit
+    benunits:
+      couple_1: {members: [younger_1, elder_1]}
+      couple_2: {members: [elder_2, younger_2]}
+    households:
+      home_1: {members: [younger_1, elder_1], region: SCOTLAND}
+      home_2: {members: [elder_2, younger_2], region: SCOTLAND}
+  output:
+    partners_care_for_same_severely_disabled_person: [true, true]
+    is_entitled_to_carer_benefit: [false, true, true, false]
+    carer_support_payment: [0, 4_495.40, 4_495.40, 0]
+    uc_carer_element: [2_512.08, 2_512.08]
+    universal_credit: [6_020.32, 6_020.32]
+    council_tax_reduction_carer_premium: [2_503.80, 2_503.80]
+
+- name: A barred partner whom the caller gives a payment still holds the couple's one award
+  # The partners care for the same person. The caller supplies the payment, so
+  # the younger partner stays entitled whatever the education input says, and
+  # the elder one gets no second award. Pension Credit has one carer addition:
+  # 48.15 x 52 = 2,503.80. The two couples differ only in the education input.
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    people:
+      barred: &paid
+        age: 19
+        care_hours: 35
+        carers_allowance_reported: 4_000
+        carer_support_payment: 4_495.40
+        is_claimant_or_partner: true
+        is_in_approved_training: true
+        age_started_or_accepted_current_education_or_training: 19
+        is_barred_from_carer_support_payment_by_education: true
+      elder_1: &not_paid
+        age: 70
+        care_hours: 35
+        carer_support_payment: 0
+        is_claimant_or_partner: true
+      elder_2: *not_paid
+      not_barred:
+        <<: *paid
+        is_barred_from_carer_support_payment_by_education: false
+    benunits:
+      couple_1: {members: [barred, elder_1]}
+      couple_2: {members: [elder_2, not_barred]}
+    households:
+      home_1: {members: [barred, elder_1], region: SCOTLAND}
+      home_2: {members: [elder_2, not_barred], region: SCOTLAND}
+  output:
+    partners_care_for_same_severely_disabled_person: [true, true]
+    carer_support_payment_pre_overlap: [0, 0, 0, 4_495.40]
+    is_entitled_to_carer_benefit: [true, false, false, true]
+    carer_minimum_guarantee_addition: [2_503.80, 2_503.80]
+
+- name: The award that passes to a student partner brings the carer element with it
+  # The partners care for the same person. The younger one is found to have
+  # limited capability for work-related activity, so has that element and not
+  # the carer element (UC Regs 2013 reg 29(4)). The elder one is at university
+  # full time, so has the carer element only with an entitlement to Carer
+  # Support Payment (reg 30(1)(b)). Without the bar the younger partner, who
+  # reports the award, has it. With the bar it passes to the elder one.
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    people:
+      barred: &limited_capability
+        age: 19
+        care_hours: 35
+        carers_allowance_reported: 4_000
+        uc_limited_capability_for_WRA: true
+        is_in_approved_training: true
+        age_started_or_accepted_current_education_or_training: 19
+        is_barred_from_carer_support_payment_by_education: true
+      student_1: &student
+        age: 25
+        care_hours: 35
+        is_in_full_time_education_for_carers_allowance: true
+      not_barred:
+        <<: *limited_capability
+        is_barred_from_carer_support_payment_by_education: false
+      student_2: *student
+    benunits:
+      couple_1: {members: [barred, student_1]}
+      couple_2: {members: [not_barred, student_2]}
+    households:
+      home_1: {members: [barred, student_1], region: SCOTLAND}
+      home_2: {members: [not_barred, student_2], region: SCOTLAND}
+  output:
+    partners_care_for_same_severely_disabled_person: [true, true]
+    carer_support_payment: [0, 4_495.40, 4_495.40, 0]
+    uc_carer_element: [2_512.08, 0]

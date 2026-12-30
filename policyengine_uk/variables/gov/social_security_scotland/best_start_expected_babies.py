@@ -6,7 +6,9 @@ class best_start_expected_babies(Variable):
     documentation = (
         "Number of babies expected from the pregnancy for which the benefit "
         "unit claims the Pregnancy and Baby Payment before birth. Enter two "
-        "or more for a multiple pregnancy."
+        "or more for a multiple pregnancy. "
+        "Enter this number only in the year of the claim. The model does "
+        "not track earlier awards for the same children."
     )
     value_type = int
     default_value = 1
