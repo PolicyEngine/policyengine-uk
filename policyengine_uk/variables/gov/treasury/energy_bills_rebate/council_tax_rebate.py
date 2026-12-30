@@ -1,6 +1,7 @@
 from policyengine_uk.model_api import *
 from policyengine_uk.variables.gov.local_authorities.council_tax.council_tax_band_after_disabled_band_reduction import (
     band_for_rebates,
+    exclude_nonliable_scottish_residents,
 )
 
 
@@ -22,9 +23,11 @@ class ebr_council_tax_rebate(Variable):
         "nations also paid band E homes they charged at band D under the "
         "disabled band reduction (England's paragraph 11(i), Scotland's "
         "paragraph 12, Wales's condition B). The model pays those homes when "
-        "has_council_tax_disabled_band_reduction is supplied. It "
-        "has no council tax exemption input, so it can't apply Scotland's "
-        "rules for exempt dwellings (paragraphs 15 to 18). It doesn't simulate "
+        "has_council_tax_disabled_band_reduction is supplied. In Scotland "
+        "a non-exempt home loses the band award if every adult explicitly "
+        "reports no liability. The model leaves exempt homes unchanged and "
+        "doesn't apply the full exemption rules (paragraphs 15 to 18). "
+        "It doesn't simulate "
         "second adult rebate, so a Scottish household in band E or above on "
         "that alone misses the payment. council_tax_reduction does include "
         "Scotland's separate reduction for bands E to H."
@@ -54,7 +57,12 @@ class ebr_council_tax_rebate(Variable):
             country.decode_to_str(), list(p.council_tax_reduction_countries)
         )
         receives_reduction = household("council_tax_reduction", period) > 0
-        eligible = in_qualifying_band | (pays_reduction_recipients & receives_reduction)
+        by_reduction = pays_reduction_recipients & receives_reduction
+        if p.amount:
+            in_qualifying_band = exclude_nonliable_scottish_residents(
+                household, period, in_qualifying_band & ~by_reduction, country
+            )
+        eligible = in_qualifying_band | by_reduction
         # Northern Ireland has no council tax bands, so its input band means
         # nothing here (the enhanced FRS gives every NI household band A).
         has_council_tax = country != country.possible_values.NORTHERN_IRELAND

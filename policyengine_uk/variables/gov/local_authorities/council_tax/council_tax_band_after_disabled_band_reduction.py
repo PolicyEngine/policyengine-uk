@@ -1,7 +1,27 @@
 from policyengine_core.enums import EnumArray
 
 from policyengine_uk.model_api import *
+from policyengine_uk.utils.state_pension import explicitly_false_rows
 from policyengine_uk.variables.input.council_tax_band import CouncilTaxBand
+
+
+def exclude_nonliable_scottish_residents(household, period, eligible, country):
+    """Circulars 2/2022 paras 12–15 and 11/2026 paras 13–15: band route only."""
+    candidates = eligible & (country == country.possible_values.SCOTLAND)
+    if not candidates.any():
+        return eligible
+    people = household.members
+    # Keep omissions distinct even between two adults in the same home.
+    denied = explicitly_false_rows(
+        people, "council_tax_reduction_liable_person", period
+    )
+    if not denied.any():
+        return eligible
+    adult = people("age", period) >= 18  # LGFA 1992 s.99(1)
+    excluded = candidates & household.any(adult) & ~household.any(adult & ~denied)
+    if not excluded.any():
+        return eligible
+    return eligible & (~excluded | household("is_council_tax_exempt_dwelling", period))
 
 
 def band_after_reduction(household, period):
