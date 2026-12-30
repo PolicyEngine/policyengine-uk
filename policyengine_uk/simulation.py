@@ -61,6 +61,10 @@ from policyengine_uk.utils.entered_fractions import (
     record_entered_fractions,
 )
 from policyengine_uk.utils.entity_ids import ENTITY_ID_VARIABLES, check_entity_ids
+from policyengine_uk.utils.enum_positions import (
+    check_positions,
+    check_situation_positions,
+)
 from policyengine_uk.utils.scenario import ConstructionReformState, Scenario
 from policyengine_uk.data.economic_assumptions import (
     BEREAVEMENT_SPLIT_INPUTS,
@@ -1153,6 +1157,9 @@ class Simulation(CoreSimulation):
         self._capture_cgt_supplied_inputs()
 
     def set_input(self, variable_name: str, period: Period, value) -> None:
+        variable = self.tax_benefit_system.variables.get(variable_name)
+        if variable is not None and variable.value_type is CoreEnum:
+            check_positions(variable, value, self.populations[variable.entity.key].ids)
         # Flat situations, data frames and later edits bypass
         # preprocess_situation.
         if variable_name in RECLAIM_VARIABLES:
@@ -2156,6 +2163,7 @@ class Simulation(CoreSimulation):
         situation = with_everyone_in_a_group(
             self.tax_benefit_system, situation, builder
         )
+        check_situation_positions(self.tax_benefit_system, situation)
         builder.default_period = self.default_input_period
         builder.build_from_dict(self.tax_benefit_system, situation, self)
         self._join_one_year_rows(builder)

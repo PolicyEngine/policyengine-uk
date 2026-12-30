@@ -22,16 +22,24 @@ class country(Variable):
         region = household("region", period)
         return select(
             [
-                region == Region.UNKNOWN,
+                (region == Region.NORTH_EAST)
+                | (region == Region.NORTH_WEST)
+                | (region == Region.YORKSHIRE)
+                | (region == Region.EAST_MIDLANDS)
+                | (region == Region.WEST_MIDLANDS)
+                | (region == Region.EAST_OF_ENGLAND)
+                | (region == Region.LONDON)
+                | (region == Region.SOUTH_EAST)
+                | (region == Region.SOUTH_WEST),
                 region == Region.SCOTLAND,
                 region == Region.WALES,
                 region == Region.NORTHERN_IRELAND,
             ],
             [
-                Country.UNKNOWN,
+                Country.ENGLAND,
                 Country.SCOTLAND,
                 Country.WALES,
                 Country.NORTHERN_IRELAND,
             ],
-            default=Country.ENGLAND,
+            default=Country.UNKNOWN,
         )

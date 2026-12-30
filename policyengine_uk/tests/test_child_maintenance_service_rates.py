@@ -8,6 +8,7 @@ import numpy as np
 import pandas as pd
 import pytest
 from policyengine_core.errors import SituationParsingError
+from policyengine_core.periods import period
 
 from policyengine_uk import Simulation, parameters
 from policyengine_uk.data import UKSingleYearDataset
@@ -187,8 +188,8 @@ CONFIRMED = _income_route(600) | {
 @WAYS_IN
 @pytest.mark.parametrize("name, valid", [("assessed_route", 1), ("country", 0)])
 def test_a_code_outside_the_list_gives_no_rate(name, valid, way_in):
-    # Core refuses an unknown name, but takes any whole number as a code. Codes
-    # 0 to 4 stand for the five routes, and for the four nations and "unknown".
+    # Both lists have positions 0 to 4. Reject impossible public entries
+    # before conversion, even beside a paying parent with valid inputs.
     cases = [
         (facts, code)
         for facts in (BENEFIT_ROUTE, _income_route(156), _income_route(600), CONFIRMED)
@@ -197,7 +198,17 @@ def test_a_code_outside_the_list_gives_no_rate(name, valid, way_in):
     # The parent with a valid code still has the rates of the worked household.
     cases.append((_income_route(156), valid))
     people, codes = zip(*cases, strict=True)
-    simulation = _simulation_with(name, codes, people, way_in)
+    with pytest.raises(ValueError, match=rf"{_variable(name)}.*-32768.*0"):
+        _simulation_with(name, codes, people, way_in)
+    # A bad code already in storage must still give no rate. Keep the valid
+    # control: £7 + 25% of (£156 - £100) = £21, then £21 × 5/7 = £15.
+    simulation = _simulation_with(name, [valid] * len(people), people, way_in)
+    # Finish any pending refresh from set_input before populating the cache.
+    variable = _variable(name)
+    expected = "INCOME" if name == "assessed_route" else "ENGLAND"
+    assert simulation.calculate(variable, YEAR).tolist() == [expected] * len(people)
+    simulation.get_holder(variable).put_in_cache(np.array(codes), period(YEAR))
+    assert simulation.get_array(variable, YEAR).tolist() == list(codes)
     none = [None] * (len(cases) - 1)
     _assert_rates(simulation, "weekly_rate", [*none, 21])
     _assert_rates(simulation, "weekly_rate_after_shared_care", [*none, 15])
