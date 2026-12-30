@@ -547,16 +547,25 @@ def first_extended_scottish_threshold(scale):
     return 1 if len(scale.thresholds) == 3 else 2
 
 
+# The main rates of 2015-16 and 2016-17.
+ENACTED_MAIN_RATES = {"basic": 0.2, "higher": 0.4, "additional": 0.45}
+
+
 def savings_income_rates(rates, year):
     """ITA 2007 s. 10 applied UK rates to savings even in Scotland (s. 11A).
 
     FA 2016 s. 6 introduced separate rates from 2017-18. Leave periods
     before the UK scale starts in 2015 on their existing parameter path.
+    A reform that sets a savings rate itself keeps that rate.
     """
-    if year in (2015, 2016):
-        basic, higher, additional = rates.uk.rates[:3]
-        return SimpleNamespace(basic=basic, higher=higher, additional=additional)
-    return rates.savings
+    if year not in (2015, 2016):
+        return rates.savings
+    chosen = {}
+    for name, uk_rate in zip(ENACTED_MAIN_RATES, rates.uk.rates):
+        savings_rate = getattr(rates.savings, name)
+        reformed = savings_rate != ENACTED_MAIN_RATES[name]
+        chosen[name] = savings_rate if reformed else uk_rate
+    return SimpleNamespace(**chosen)
 
 
 def starting_rate_limit_used_by_relief_at_source(person, period):
