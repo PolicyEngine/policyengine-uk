@@ -113,29 +113,32 @@ def monthly_primary_threshold(month, weekly):
 _held_primary = ContextVar("held_contracted_out_primary", default=None)
 
 
+def primary_entries(person, period):
+    return [
+        (
+            person("ni_class_1_primary_liable", month),
+            _supplied_value(person, "ni_class_1_employee_primary", month),
+        )
+        for month in period.get_subperiods(MONTH)
+    ]
+
+
 def primary_before_pay_step(simulation, year):
     """Keep an entered payment's match and charge at the unstepped pay."""
     if year != 2015:
         return None
     period = as_period(str(year))
     person = simulation.person
-    if not any(
-        _supplied_value(person, "ni_class_1_employee_primary", month) is not None
-        for month in period.get_subperiods(MONTH)
-    ):
+    entries = primary_entries(person, period)
+    if not any(paid is not None for _, paid in entries):
         return None
-    class_1 = simulation.tax_benefit_system.parameters(
-        period
-    ).gov.hmrc.national_insurance.class_1
-    return contracted_out_primary(
-        person, period, class_1, director_paydays(person, period)
-    )
+    return matches_entries(person, period, entries), person("ni_class_1_income", period)
 
 
 @contextmanager
 def hold_primary_in_pay_step(simulation, primary):
     """Scope the hold to the measurement, including in-place progression steps."""
-    token = _held_primary.set((simulation, primary))
+    token = _held_primary.set((simulation, primary) if primary is not None else None)
     try:
         yield
     finally:
@@ -146,16 +149,11 @@ def contracted_out_primary(person, period, class_1, paydays):
     """Unreduced main Class 1 on liable paydays for regulation 100(4)."""
     held = _held_primary.get()
     if held is not None and held[0] is person.simulation and period.start.year == 2015:
-        if held[1] is not None:
-            return held[1]
+        matched, pay = held[1]
+        charge = unreduced_primary(person, period, class_1, paydays, pay)
+        return where(matched, charge, 0)
     months = period.get_subperiods(MONTH)
-    entries = [
-        (
-            person("ni_class_1_primary_liable", month),
-            _supplied_value(person, "ni_class_1_employee_primary", month),
-        )
-        for month in months
-    ]
+    entries = primary_entries(person, period)
     pay = person("ni_class_1_income", period)
     charge = unreduced_primary(person, period, class_1, paydays, pay)
     if any(paid is not None for _, paid in entries):
