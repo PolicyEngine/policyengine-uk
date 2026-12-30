@@ -413,9 +413,10 @@ class _Report(NamedTuple):
 
 def observation_years(person, period):
     """Latest annual entry per person, including a directly supplied zero."""
-    years = np.full(person.count, state_pension_data_year(person, period))
-    if hasattr(person.simulation.dataset, "years"):
-        return years
+    dataset_year = state_pension_data_year(person)
+    if dataset_year is not None:
+        return np.full(person.count, dataset_year)
+    years = np.full(person.count, period.start.year)
     name = "state_pension_reported"
     for when in supplied_input_periods(person, name):
         if when.start.year <= period.start.year and when == period_(when.start.year):
@@ -453,20 +454,11 @@ def _by_observation(person, period, calculate, applies=None):
 def _report(person, period, type_year=None, *, applies=None, data_year=None) -> _Report:
     """The data-year report, read as zero on rows ``applies`` leaves out."""
     if data_year is None:
-        data_year = state_pension_data_year(person, period)
-    reported = person("state_pension_reported_excluding_age_addition", data_year)
-    # A later declaration (including a reset to zero) revises the division
-    # of the original report. Keep the age addition at observation.
-    if data_year < period.start.year and not hasattr(
-        person.simulation.dataset, "years"
-    ):
-        name = "state_pension_increase_in_payment"
-        if np.any(person(name, period) >= 0):
-            parameters = person.simulation.tax_benefit_system.parameters
-            original, _ = declared_increase(person, period_(data_year), parameters)
-            current, _ = declared_increase(person, period, parameters)
-            adjustment = np.maximum(original, 0) - np.maximum(current, 0)
-            reported = np.maximum(reported + adjustment, 0)
+        data_year = state_pension_data_year(person) or period.start.year
+    # In a household the current net report includes any later declaration
+    # or reset, while keeping the age addition at observation.
+    when = data_year if state_pension_data_year(person) is not None else period
+    reported = person("state_pension_reported_excluding_age_addition", when)
     if applies is not None:
         reported = np.where(applies, reported, np.zeros_like(reported))
     pension_type = person(
@@ -532,7 +524,7 @@ def declared_increase(person, period, parameters):
             new = (entered < 0) & (entry >= 0)
             if new.any():
                 report = person(report_name, year)
-                if not hasattr(person.simulation.dataset, "years"):
+                if state_pension_data_year(person) is None:
                     report = observed_report(
                         person, year, observation_years(person, year)
                     )
@@ -543,7 +535,7 @@ def declared_increase(person, period, parameters):
             break
         year = year.last_year
 
-    if not hasattr(person.simulation.dataset, "years"):
+    if state_pension_data_year(person) is None:
         years = observation_years(person, period)
         report = observed_report(person, period, years)
         report_year = np.maximum(entry_year, years)
@@ -622,7 +614,7 @@ def data_year_cap_split(person, period, year=None) -> Tuple[np.ndarray, np.ndarr
     the split inputs.
     """
     if year is None:
-        year = state_pension_data_year(person, period)
+        year = state_pension_data_year(person) or period.start.year
     data_year, _, weekly, pension_type = _report(
         person, period, type_year=year, data_year=year
     )

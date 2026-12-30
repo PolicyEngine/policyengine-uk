@@ -3,16 +3,15 @@ from policyengine_uk.utils.category_d_state_pension import assessed_category_d_m
 from policyengine_uk.utils.parameters import uk_fiscal_year_period
 
 
-def state_pension_data_year(person, period) -> int:
-    """The year state_pension_reported was observed: the dataset's first year,
-    or the period itself in a simulation without a dataset."""
+def state_pension_data_year(person):
+    """The dataset's first year, or None for person-specific observations."""
     simulation = person.simulation
     if simulation.dataset is not None:
         try:
             return min(simulation.dataset.years)
-        except Exception:
-            return period.start.year
-    return period.start.year
+        except (AttributeError, TypeError, ValueError):
+            pass
+    return None
 
 
 def over_age_on_basic_state_pension(person, period, age_addition_age):
@@ -105,7 +104,7 @@ class state_pension_age_addition(Variable):
         # A report that the increase leaves too small for the legislated
         # addition holds only the rest of it. A reformed addition is paid in
         # full beside a report that held the legislated one.
-        if hasattr(person.simulation.dataset, "years"):
+        if state_pension_data_year(person) is not None:
             raw = person("state_pension_reported", period)
         rest = max_(0, raw - increase)
         legislated = current_law_state_pension().age_addition(period).amount
