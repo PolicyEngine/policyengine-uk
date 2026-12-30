@@ -64,15 +64,18 @@ def by_employee_schedule(person, period, parameters, amount):
 def annual_director_ni(scale, earnings, *, split=False):
     """Annual primary Class 1, optionally split into main and additional amounts.
 
-    Where the upper limit is above the primary threshold, the schedule applies
-    as it stands, with any band a reform adds. Where the two meet or cross,
-    there is no main band.
+    Where the upper limit is above the primary threshold, or a reform removes
+    either of them, the schedule applies as it stands. The total then includes
+    any band a reform adds; the split covers only the first two bands above
+    the primary threshold. Where the two limits meet or cross, there is no
+    main band.
     """
     brackets = scale.brackets
-    if len(brackets) < 3 or brackets[1].threshold < brackets[2].threshold:
+    limits = [bracket.threshold for bracket in brackets[1:3]]
+    if len(limits) < 2 or None in limits or limits[0] < limits[1]:
         if not split:
             return scale.calc(earnings)
-        # The scale leaves out bands without a finite threshold.
+        # The scale leaves out bands without a threshold.
         thresholds = [*scale.thresholds, np.inf, np.inf]
         rates = [*scale.rates, 0, 0]
         primary = rates[1] * np.minimum(
