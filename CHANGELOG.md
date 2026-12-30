@@ -1,3 +1,11 @@
+## [3.35.10] - 2026-12-30
+
+### Fixed
+
+- Count each independent income-related ESA support group award for Scotland’s Winter Heating Payment. Respect the payee’s entered award status and distinguish a current family award from a partner’s ended award by the amount.
+- Scottish Best Start Grants now count only children the family is responsible for, including looked-after children with qualifying arrangements. For saved Scottish claims in 2018–19, the model counts whole £500 grants before applying reforms, caps them at one per baby born or expected and excludes the covered delivery from Best Start, including marked multiples born up to 140 days apart. Council Tax Reduction now disregards Sure Start in its general income calculation.
+
+
 ## [3.35.9] - 2026-12-30
 
 ### Fixed
