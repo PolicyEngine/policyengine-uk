@@ -104,6 +104,15 @@ def standard_mobility_points_for_duty(person, period, pip, adp, uses_adp):
     standard = PIPCategory.STANDARD.index
 
     def eligible(schedule, adp_category):
+        benefit, component = (
+            ("adult_disability_payment", "adp_mobility")
+            if adp_category
+            else ("pip", "pip_m")
+        )
+        if _switched_off(person, benefit, period) or _switched_off(
+            person, component, period
+        ):
+            return False
         thresholds = schedule.mobility.points_thresholds
         level = category_from_points(latest, thresholds)
         if not (level == standard).any():
