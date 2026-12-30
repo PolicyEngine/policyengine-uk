@@ -2187,3 +2187,148 @@ function = "_CapitalGainsProjectionParameter.update"
 finding = "Parameter.update"
 reason = "It refuses every direct change to the growth or the index of capital gains, also one that changes both, and names the `capital_gains_projection` argument as the way to change them, because the two have to change together."
 until = "Core works the index out again from the growth after a reform changes the growth, or lets a parameter refuse a change with its own message (https://github.com/PolicyEngine/policyengine-uk/issues/3856)."
+
+# Working out an omitted input for each household by itself.
+
+[[include.exception]]
+rule = "core.usage.private-names"
+path = "policyengine_uk/simulation.py"
+function = "Simulation._value_with_unrelated_rows"
+finding = "self._fast_cache"
+reason = "The value it returns is the variable's value, so later reads of the period have to find it where core keeps calculated values."
+until = "Core works out an input that a household left out from that household alone (https://github.com/PolicyEngine/policyengine-uk/issues/3350)."
+
+[[include.exception]]
+rule = "core.usage.private-names"
+path = "policyengine_uk/simulation.py"
+function = "Simulation._value_with_unrelated_rows"
+finding = "self._may_keep"
+reason = "Core decides there whether a value may be kept, for example inside a loop of formulas. This value has to follow the same decision."
+until = "Core works out an input that a household left out from that household alone (https://github.com/PolicyEngine/policyengine-uk/issues/3350)."
+
+[[include.exception]]
+rule = "core.usage.private-names"
+path = "policyengine_uk/simulation.py"
+function = "Simulation._run_formula"
+finding = "super()._run_formula"
+reason = "It runs the formula once for each set of entries that the households gave, so it calls core's own method."
+until = "Core works out an input that a household left out from that household alone (https://github.com/PolicyEngine/policyengine-uk/issues/3350)."
+
+[[include.exception]]
+rule = "core.usage.private-names"
+path = "policyengine_uk/simulation.py"
+function = "Simulation._value_with_unrelated_rows"
+finding = "getattr(self, '_fast_cache', None)"
+reason = "It returns the value that core kept for the period, as core does."
+until = "Core works out an input that a household left out from that household alone (https://github.com/PolicyEngine/policyengine-uk/issues/3350)."
+
+[[include.exception]]
+rule = "core.usage.private-names"
+path = "policyengine_uk/simulation.py"
+function = "Simulation._value_with_unrelated_rows"
+finding = "hasattr(self, '_fast_cache')"
+reason = "Core has no place for kept values where a simulation turns it off."
+until = "Core works out an input that a household left out from that household alone (https://github.com/PolicyEngine/policyengine-uk/issues/3350)."
+
+[[include.exception]]
+rule = "core.usage.private-names"
+path = "policyengine_uk/simulation.py"
+function = "Simulation._value_with_unrelated_rows"
+finding = "holder._record_store"
+reason = "Core numbers each stored value, so that a later input drops what was worked out from an earlier one. This value needs a number too."
+until = "Core works out an input that a household left out from that household alone (https://github.com/PolicyEngine/policyengine-uk/issues/3350)."
+
+[[include.exception]]
+rule = "core.usage.private-names"
+path = "policyengine_uk/simulation.py"
+function = "Simulation._value_with_unrelated_rows"
+finding = "population._holders"
+reason = "It asks whether the variable has a holder. The public call would make one."
+until = "Core lists the variables that a population holds."
+
+[[include.exception]]
+rule = "core.usage.private-names"
+path = "policyengine_uk/simulation.py"
+function = "Simulation._value_with_unrelated_rows"
+finding = "self._calculation_start"
+reason = "It tells core that a calculation starts, so that core can decide afterwards whether to keep the value."
+until = "Core works out an input that a household left out from that household alone (https://github.com/PolicyEngine/policyengine-uk/issues/3350)."
+
+[[include.exception]]
+rule = "core.usage.private-names"
+path = "policyengine_uk/simulation.py"
+function = "Simulation.build_from_populations"
+finding = "population._holders"
+reason = "It looks which inputs the new populations hold, without making a holder for each variable."
+until = "Core lists the variables that a population holds."
+
+[[include.exception]]
+rule = "core.usage.private-names"
+path = "policyengine_uk/utils/supplied_inputs.py"
+function = "_supplied_in_store"
+finding = "getattr(simulation, '_user_input_keys', None)"
+reason = "Core records there which values are inputs and has no public way to ask."
+until = "Core says whether a stored value is an input."
+
+[[include.exception]]
+rule = "core.usage.private-names"
+path = "policyengine_uk/utils/unrelated_inputs.py"
+finding = "from policyengine_core.simulations.simulation import _latest_input_key"
+reason = "It carries an earlier input forward by core's own order of periods, so that a household alone and a household beside others take the same one."
+until = "Core works out an input that a household left out from that household alone (https://github.com/PolicyEngine/policyengine-uk/issues/3350)."
+
+[[include.exception]]
+rule = "core.usage.private-names"
+path = "policyengine_uk/utils/unrelated_inputs.py"
+function = "_formula_value"
+finding = "simulation._cast_formula_result"
+reason = "A value worked out for some households takes the type that core gives a formula's result."
+until = "Core works out an input that a household left out from that household alone (https://github.com/PolicyEngine/policyengine-uk/issues/3350)."
+
+[[include.exception]]
+rule = "core.usage.private-names"
+path = "policyengine_uk/utils/unrelated_inputs.py"
+function = "_value_without_input"
+finding = "simulation._cast_formula_result"
+reason = "A value worked out for some households takes the type that core gives a formula's result."
+until = "Core works out an input that a household left out from that household alone (https://github.com/PolicyEngine/policyengine-uk/issues/3350)."
+
+[[include.exception]]
+rule = "core.usage.private-names"
+path = "policyengine_uk/utils/unrelated_inputs.py"
+function = "_value_without_input"
+finding = "simulation._check_for_cycle"
+reason = "It runs a variable's formula beside an entry of it. Core's check against endless loops has to see that run."
+until = "Core works out an input that a household left out from that household alone (https://github.com/PolicyEngine/policyengine-uk/issues/3350)."
+
+[[include.exception]]
+rule = "core.usage.private-names"
+path = "policyengine_uk/utils/unrelated_inputs.py"
+function = "_value_without_input"
+finding = "simulation._run_formula"
+reason = "It runs a variable's formula beside an entry of it, for the households without the entry."
+until = "Core works out an input that a household left out from that household alone (https://github.com/PolicyEngine/policyengine-uk/issues/3350)."
+
+[[include.exception]]
+rule = "core.usage.private-names"
+path = "policyengine_uk/utils/unrelated_inputs.py"
+function = "before_move"
+finding = "simulation.get_variable_population(donor)._holders"
+reason = "It asks whether the variable has a holder. The public call would make one."
+until = "Core lists the variables that a population holds."
+
+[[include.exception]]
+rule = "core.usage.private-names"
+path = "policyengine_uk/utils/unrelated_inputs.py"
+function = "omissions_by_id"
+finding = "population._holders"
+reason = "It copies the record of omitted rows for the variables that have one, without making a holder for each variable."
+until = "Core lists the variables that a population holds."
+
+[[include.exception]]
+rule = "core.usage.private-names"
+path = "policyengine_uk/utils/unrelated_inputs.py"
+function = "unrelated_rows"
+finding = "holder._branch_storing"
+reason = "The record of omitted rows belongs to the branch that stores the value, which core finds."
+until = "Core says which branch a value is stored in."
