@@ -532,8 +532,9 @@ def test_an_exported_simulation_reloads_the_same():
     names = ("personal_allowance", "care_hours", "current_education", "income_tax")
     original = Simulation(situation=situation)
     exported = Simulation(situation=situation)
-    assert exported.to_input_dict()["care_hours"]["2026"] == [35, 10]
-    reloaded = Simulation(dataset=exported.to_input_dataframe())
+    frame = exported.to_input_dataframe()
+    assert frame["care_hours__2026"].tolist() == [35, 10]
+    reloaded = Simulation(dataset=frame)
     for name in names:
         assert (
             np.asarray(reloaded.calculate(name, 2026)).tolist()

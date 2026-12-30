@@ -1,37 +1,51 @@
-"""Keep core's input rows aligned when unlisted people get their own groups."""
-
-import numpy as np
-from policyengine_core.simulations.simulation_builder import SimulationBuilder
+"""Name a family and a household for everyone in a situation."""
 
 
-class SituationBuilder(SimulationBuilder):
-    """Core records each entry and axis row and stores mixed periods."""
+def with_everyone_in_a_group(system, situation, builder):
+    """``situation``, with a group of their own for each person it lists in none.
 
-    def add_group_entity(self, persons_plural, persons_ids, entity, instances_json):
-        super().add_group_entity(persons_plural, persons_ids, entity, instances_json)
-        listed = len(instances_json)
-        count = self.entity_counts[entity.plural]
-        if not listed or count == listed:
-            return
-        # Core adds a group for each person the situation lists in none, and
-        # would repeat the listed groups' inputs over them. Only the inputs of
-        # a group listed without members are meant for the people left over.
-        rows = np.arange(count)
-        source = rows % listed
-        members = np.bincount(self.memberships[entity.plural], minlength=count)
-        copies = (rows < listed) | (members[source] == 0)
-        for name, buffer in self.input_buffer.items():
-            variable = self.get_variable_entity(name).get_variable(name)
-            if variable.entity.key != entity.key:
-                continue
-            for when, values in buffer.items():
-                array = variable.default_array(count)
-                array[copies] = values[source[copies]]
-                buffer[when] = array
-                noted = self.input_rows.get(name, {})
-                if when in noted:
-                    _, given = noted[when]
-                    noted[when] = (
-                        array,
-                        {int(row) for row in rows[copies] if source[row] in given},
-                    )
+    Core adds these groups itself, but repeats the listed groups' inputs over
+    them: someone in no family would get the neighbours' award. A situation
+    whose only group lists nobody stays as it is, because core puts everyone in
+    that group. Anything core refuses also stays, so that core says why.
+    """
+    situation = builder.explicit_singular_entities(system, situation)
+    people = situation.get(system.person_entity.plural)
+    if not isinstance(people, dict):
+        return situation
+    people = [str(person) for person in people]
+    completed = dict(situation)
+    for entity in system.group_entities:
+        groups = situation.get(entity.plural)
+        if not isinstance(groups, dict) or not groups:
+            continue
+        roles = [role.plural or role.key for role in entity.roles]
+        if not all(isinstance(group, dict) for group in groups.values()):
+            continue
+        listed = {name: _members(group, roles) for name, group in groups.items()}
+        placed = set().union(*listed.values())
+        left_out = [person for person in people if person not in placed]
+        if not left_out or (len(groups) == 1 and not placed):
+            continue
+        groups = dict(groups)
+        names = list(listed)
+        for number, person in enumerate(left_out):
+            # Only the inputs of a group that lists nobody are meant for the
+            # people left over. Core takes the listed groups in turn.
+            source = names[number % len(names)]
+            group = {} if listed[source] else dict(groups[source])
+            name = person
+            while name in groups:
+                name += "_"
+            groups[name] = {**group, roles[0]: [person]}
+        completed[entity.plural] = groups
+    return completed
+
+
+def _members(group, roles):
+    """The people a group lists, in any role."""
+    members = set()
+    for role in roles:
+        people = group.get(role) or []
+        members.update([people] if isinstance(people, str) else map(str, people))
+    return members
