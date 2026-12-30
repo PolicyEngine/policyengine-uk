@@ -1,5 +1,6 @@
 from policyengine_uk.model_api import *
 from policyengine_uk.utils.single_precision import exact_amount, whole_pence
+from policyengine_uk.utils.state_pension import split_amount_rows
 from policyengine_uk.utils.student_income import partners_counted_income
 from policyengine_uk.utils.student_parents import (
     ParentsInAnotherFamily,
@@ -129,6 +130,27 @@ def contribution_shares(person, period, dfe, assessed_income=None):
     return where(shares_income, count, 1), alone
 
 
+def has_parents_elsewhere(person, period, arrangement):
+    """Whether the entries say that a student with a family of their own isn't
+    the child of the older couple in the home.
+
+    An income entered for the parents says so, unless the student is entered as
+    living with them. Nothing entered as £0 can be a blank field of a form, so
+    it needs an entry of living away that isn't the form's default.
+    """
+    name = "maintenance_loan_sponsor_income"
+    entered = supplied_rows(person, name, period)
+    if not np.any(entered):
+        return entered
+    amount = person(name, period)
+    entered = entered & split_amount_rows(person, name, period, amount)
+    located = supplied_rows(person, "maintenance_loan_living_arrangement", period)
+    places = arrangement.possible_values
+    with_parents = located & (arrangement == places.LIVING_WITH_PARENTS)
+    away = located & (arrangement == places.AWAY_IN_LONDON)
+    return entered & where(amount > 0, ~with_parents, away)
+
+
 def assessed_as_parents(person, period, independent_age, eligible):
     """Paragraph 3(4) separates parents whose child has a parent-assessed award."""
     family = person.benunit
@@ -140,12 +162,6 @@ def assessed_as_parents(person, period, independent_age, eligible):
         & ~person("is_parent", period)
         & ~person("maintenance_loan_self_supported", period)
         & ~person("maintenance_loan_care_leaver", period)
-        # An amount entered for the parents means that they aren't this couple,
-        # or that the award doesn't use the income the model knows of.
-        & ~(
-            supplied_rows(person, "maintenance_loan_sponsor_income", period)
-            & (person("maintenance_loan_sponsor_income", period) > 0)
-        )
     )
     if not np.any(dependent):
         return np.zeros_like(dependent)
@@ -156,6 +172,7 @@ def assessed_as_parents(person, period, independent_age, eligible):
         arrangement = person("maintenance_loan_living_arrangement", period)
         at_home = arrangement == arrangement.possible_values.LIVING_WITH_PARENTS
         child = dependent & claimant & ~here & parents.found
+        child &= ~has_parents_elsewhere(person, period, arrangement)
         child &= at_home | parents_home_is_likely(
             person, period, parents, independent_age
         )
