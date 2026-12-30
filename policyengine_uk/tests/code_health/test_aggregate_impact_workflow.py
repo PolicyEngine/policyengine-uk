@@ -1,4 +1,4 @@
-"""What the aggregate-impact job compares, and what may leave it.
+"""What the two measuring jobs compare and what may reach the report job.
 
 Comparison base. For a pull request the head is GitHub's merge commit and
 the base is that commit's first parent, so the report is exactly what
@@ -7,7 +7,7 @@ branch once the branch moves on, and a report against it counted main's
 newer merges as the pull request's impact (#2516's took in 26 commits from
 main). These tests run the workflow's own step scripts on real histories,
 with the head fetched as actions/checkout fetches it at the workflow's
-fetch depth, and hold the job to:
+fetch depth, and hold both measuring jobs to these rules.
 
 1. The base is the merge commit's first parent for every shape of history,
    so no commit of the base branch is counted as the pull request's.
@@ -19,14 +19,12 @@ fetch depth, and hold the job to:
 
 No data access. A Dependabot run cannot read the certified dataset, so it
 measures nothing. The comparison still runs, reports the run as skipped and
-passes. (It used to fail every Dependabot pull request: the measure step
-stopped before it set up the tool the comparison runs.)
+passes. Either missing part fails the report, even after a timeout.
 
-Data protection. Only aggregates may leave the job. The certified dataset
-is licensed survey microdata. The measurement keeps household-level detail
-for the decile comparison under ``private/``; these tests fail if the
-workflow could publish it, or could put the dataset where other workflows
-can read it.
+Data protection. Only the model runner matches households. It deletes
+``private/`` before uploading the public decile rows and both results.
+The reforms runner sends only the two results. The report runner alone
+downloads them and can write a comment. It has no survey token.
 """
 
 import json
@@ -44,9 +42,12 @@ import yaml
 from hypothesis import HealthCheck, given, settings
 from hypothesis import strategies as st
 
+from policyengine_uk.utils.aggregate_impact import TOOL_SCHEMA
+from policyengine_uk.utils.aggregate_impact.compare import REQUIRED_CHECKS
 from policyengine_uk.utils.aggregate_impact.measure import (
     HOUSEHOLDS_FILE,
     PRIVATE_DIRECTORY,
+    Recorder,
     read_result,
     write_result,
 )
@@ -59,25 +60,46 @@ if not WORKFLOW.exists():
         "the .github folder is not part of an installed package",
         allow_module_level=True,
     )
-ALLOWED_UPLOAD_PATHS = {"report"}
+PARTS = ("model", "reforms")
+RUN_CONDITION = (
+    "github.event_name != 'pull_request' || "
+    "(!github.event.pull_request.draft && "
+    "github.event.pull_request.head.repo.full_name == github.repository)"
+)
 
 
-def steps():
-    workflow = yaml.safe_load(WORKFLOW.read_text())
-    return [step for job in workflow["jobs"].values() for step in job["steps"]]
+def steps(job=None):
+    jobs = yaml.safe_load(WORKFLOW.read_text())["jobs"]
+    if job:
+        return jobs[job]["steps"]
+    return [step for job in jobs.values() for step in job["steps"]]
 
 
-def test_only_the_aggregate_report_is_uploaded():
-    uploads = [s for s in steps() if "upload-artifact" in str(s.get("uses", ""))]
-    assert uploads, "the report should be uploaded"
-    for step in uploads:
-        paths = {p.strip() for p in str(step["with"]["path"]).splitlines() if p.strip()}
-        assert paths <= ALLOWED_UPLOAD_PATHS, paths
+def test_only_the_staged_aggregates_and_report_are_uploaded():
+    for job, name, path in (
+        ("measure", "aggregate-impact-${{ matrix.part }}", "transfer"),
+        ("report", "aggregate-impact-report", "report"),
+    ):
+        [upload] = [s for s in steps(job) if "upload-artifact" in s.get("uses", "")]
+        assert upload["uses"].startswith("actions/upload-artifact@")
+        assert upload["with"]["name"] == name
+        assert upload["with"]["path"] == path
+        assert not upload["with"].get("include-hidden-files")
+    assert not [s for s in steps("measure") if "download-artifact" in s.get("uses", "")]
+    downloads = [s for s in steps("report") if "download-artifact" in s.get("uses", "")]
+    assert [s["with"] for s in downloads] == [
+        {"name": f"aggregate-impact-{part}", "path": f"parts/{part}"} for part in PARTS
+    ]
+    for step in downloads:
+        assert step["uses"].startswith("actions/download-artifact@")
+        assert step["continue-on-error"] is True
 
 
 def test_the_dataset_is_never_cached():
     for step in steps():
         assert "actions/cache" not in str(step.get("uses", "")), step.get("name")
+        if "setup-uv" in step.get("uses", ""):
+            assert step["with"]["enable-cache"] is False
 
 
 def test_nothing_private_is_copied_into_the_report():
@@ -85,20 +107,132 @@ def test_nothing_private_is_copied_into_the_report():
     copies = [
         line.strip() for line in text.splitlines() if line.strip().startswith("cp ")
     ]
-    for line in copies:
-        if "report/" in line:
-            assert line.split()[1].endswith("result.json"), line
+    assert copies == [
+        'cp -R head/policyengine_uk/utils/aggregate_impact "$tool/pe_uk_aggregate_impact"',
+        "cp measured/base/result.json transfer/base/result.json",
+        "cp measured/head/result.json transfer/head/result.json",
+        "cp deciles.json transfer/deciles.json",
+        'cp -R head/policyengine_uk/utils/aggregate_impact "$RUNNER_TEMP/tool/pe_uk_aggregate_impact"',
+    ]
     assert f"{PRIVATE_DIRECTORY}/" not in "\n".join(copies)
     assert HOUSEHOLDS_FILE not in "\n".join(copies)
+    for step in steps():
+        if step.get("name") != "Delete household detail":
+            assert PRIVATE_DIRECTORY not in step.get("run", "")
+            assert HOUSEHOLDS_FILE not in step.get("run", "")
+    assert step_named("Compare deciles")["if"] == "matrix.part == 'model'"
+    cleanup = step_named("Delete household detail")
+    assert cleanup["if"] == "always() && matrix.part == 'model'"
+    assert cleanup["run"] == "rm -rf measured/base/private measured/head/private"
+    names = [s["name"] for s in steps("measure")]
+    assert names[-5:] == [
+        "Measure base and head",
+        "Compare deciles",
+        "Delete household detail",
+        "Stage aggregates",
+        "Upload the part",
+    ]
 
 
-def test_the_job_runs_both_sides_itself():
+def test_each_part_runs_both_sides_itself():
     workflow = yaml.safe_load(WORKFLOW.read_text())
-    assert list(workflow["jobs"]) == ["report"], (
-        "base and head must be measured in one job, so that household detail "
-        "never has to travel between jobs as an artifact"
+    assert set(workflow["jobs"]) == {"commits", "measure", "report"}
+    commits = workflow["jobs"]["commits"]
+    assert commits["if"] == RUN_CONDITION and "needs" not in commits
+    assert commits["steps"] == [step_named("Choose the commits")]
+    assert commits["outputs"] == {
+        key: f"${{{{ steps.commits.outputs.{key} }}}}"
+        for key in ("base", "head", "base_name", "head_name")
+    }
+    measure, report = (workflow["jobs"][name] for name in ("measure", "report"))
+    assert measure["name"] == "Measure ${{ matrix.part }}"
+    assert measure["strategy"] == {"fail-fast": False, "matrix": {"part": list(PARTS)}}
+    assert measure["needs"] == "commits"
+    assert measure["if"] == RUN_CONDITION
+    assert measure["runs-on"] == "ubuntu-24.04-arm"
+    for name in (
+        "Check out the head",
+        "Choose the base",
+        "Check out the base",
+        "Add swap space",
+        "Measure base and head",
+    ):
+        step = step_named(name)
+        assert step in measure["steps"] and "if" not in step
+    assert step_named("Measure base and head")["env"]["PART"] == "${{ matrix.part }}"
+    assert step_named("Stage aggregates")["env"]["PART"] == "${{ matrix.part }}"
+    assert report["name"] == "Aggregate impact"
+    assert report["needs"] == "measure"
+    assert report["if"] == f"always() && ({RUN_CONDITION})"
+    assert report["timeout-minutes"] == 15
+    assert step_named("Compare base with head") in report["steps"]
+    assert step_named("Compare base with head")["env"]["COMPLETE"] == (
+        "${{ needs.measure.result == 'success' && steps.model.outcome == 'success' "
+        "&& steps.reforms.outcome == 'success' }}"
     )
-    assert not [s for s in steps() if "download-artifact" in str(s.get("uses", ""))]
+    assert step_named("Fail on a structural failure") in report["steps"]
+    assert step_named("Check out the reporting tool")["with"]["ref"] == (
+        "${{ needs.measure.outputs.head_sha || github.sha }}"
+    )
+    assert measure["outputs"] == {"head_sha": "${{ steps.head.outputs.commit }}"}
+    assert step_named("Check out the head")["id"] == "head"
+
+
+def runs(job, event, draft=False, fork=False):
+    """Whether a job's condition holds for an event, as Actions reads it."""
+    text = yaml.safe_load(WORKFLOW.read_text())["jobs"][job]["if"]
+    for name, value in {
+        "always()": True,
+        "github.event_name": event,
+        "github.event.pull_request.draft": draft,
+        "github.event.pull_request.head.repo.full_name": "a" if fork else "us",
+        "github.repository": "us",
+    }.items():
+        text = re.sub(re.escape(name) + r"(?![\w.])", repr(value), text)
+    assert "github." not in text, text
+    text = text.replace("&&", " and ").replace("||", " or ")
+    return bool(eval(re.sub(r"!(?!=)", " not ", text)))  # noqa: S307
+
+
+def test_a_draft_has_no_report_until_it_is_ready():
+    """Marking a draft ready starts the report, and nothing else is skipped."""
+    # PyYAML reads the bare key "on" as True.
+    triggers = yaml.safe_load(WORKFLOW.read_text())[True]
+    assert set(triggers) == {"pull_request", "workflow_dispatch"}
+    # The three that GitHub uses by default, and the one a ready draft sends.
+    assert set(triggers["pull_request"]["types"]) == {
+        "opened",
+        "synchronize",
+        "reopened",
+        "ready_for_review",
+    }
+    for job in ("commits", "measure", "report"):
+        assert runs(job, "pull_request")
+        assert not runs(job, "pull_request", draft=True)
+        assert not runs(job, "pull_request", fork=True)
+        # Somebody who asks for a report by hand gets it, on a draft's branch too.
+        assert runs(job, "workflow_dispatch", draft=None, fork=True)
+
+
+def test_the_survey_token_and_comment_permissions_are_separate():
+    workflow = yaml.safe_load(WORKFLOW.read_text())
+    measure, report = (workflow["jobs"][name] for name in ("measure", "report"))
+    assert workflow["permissions"] == {"contents": "read"}
+    assert measure.get("permissions", workflow["permissions"]) == {"contents": "read"}
+    assert report["permissions"] == {
+        "contents": "read",
+        "issues": "write",
+        "pull-requests": "write",
+    }
+    assert "secrets." not in str(report)
+    assert "HUGGING_FACE_TOKEN" not in str(report)
+    assert "HUGGING_FACE_TOKEN" not in str(workflow.get("env"))
+    assert step_named("Measure base and head")["env"]["HUGGING_FACE_TOKEN"] == (
+        "${{ secrets.HUGGING_FACE_TOKEN }}"
+    )
+    assert WORKFLOW.read_text().count("secrets.HUGGING_FACE_TOKEN") == 1
+    assert "uv sync" not in str(report)
+    assert "numpy==" in step_named("Install the report dependencies")["run"]
 
 
 def test_household_detail_is_written_only_under_private(tmp_path):
@@ -122,8 +256,11 @@ def test_household_detail_is_written_only_under_private(tmp_path):
 
 def test_a_failed_run_always_replaces_an_earlier_comment():
     """Even a run that failed before the comparison posts a failing comment."""
-    post = next(s for s in steps() if s.get("name", "").startswith("Post or update"))
+    [post] = [
+        s for s in steps("report") if s.get("name", "").startswith("Post or update")
+    ]
     assert post["if"] == "always() && github.event_name == 'pull_request'"
+    assert "continue-on-error" not in post
     assert "if [ ! -s report/comment.md ]" in post["run"]
     assert "FAIL" in post["run"]
 
@@ -263,10 +400,10 @@ def test_the_events_base_sha_is_not_the_comparison_base():
     ]
     assert order == sorted(order)
     head = step_named("Check out the head")["with"]
-    assert head["ref"] == "${{ steps.commits.outputs.head }}"
+    assert head["ref"] == "${{ needs.commits.outputs.head }}"
     choose = step_named("Choose the base")
     assert choose["id"] == "base"
-    assert choose["env"]["BASE"] == "${{ steps.commits.outputs.base }}"
+    assert choose["env"]["BASE"] == "${{ needs.commits.outputs.base }}"
     assert step_named("Check out the base")["with"]["ref"] == (
         "${{ steps.base.outputs.sha }}"
     )
@@ -295,20 +432,32 @@ def test_a_pull_request_head_is_its_merge_commit(tmp_path):
     [
         (
             {},
-            {"base": "main", "head": SHA, "base_name": "main", "head_name": "dev"},
+            {"base": "sha-main", "head": SHA, "base_name": "main", "head_name": "dev"},
         ),
         (
-            {"INPUT_BASE": "2.139.0", "INPUT_HEAD": "fix"},
+            {"INPUT_BASE": "2.139.0", "INPUT_HEAD": "me/fix#12"},
             {
-                "base": "2.139.0",
-                "head": "fix",
+                "base": "sha-2.139.0",
+                "head": "sha-me%2Ffix%2312",
                 "base_name": "2.139.0",
-                "head_name": "fix",
+                "head_name": "me/fix#12",
             },
         ),
     ],
 )
 def test_a_dispatch_compares_the_commits_it_names(tmp_path, inputs, expected):
+    """The names become commits once, before either part starts."""
+    gh = tmp_path / "bin" / "gh"
+    gh.parent.mkdir()
+    gh.write_text(
+        '#!/bin/bash\n[ "$*" = "api repos/us/uk/commits/${2##*/} --jq .sha" ] || exit 1\n'
+        '[ "${2##*/}" != gone ] || exit 1\necho "sha-${2##*/}"\n'
+    )
+    gh.chmod(0o755)
+    github = {
+        "PATH": f"{gh.parent}{os.pathsep}{os.environ['PATH']}",
+        "GITHUB_REPOSITORY": "us/uk",
+    }
     process, outputs = run_step(
         "Choose the commits",
         tmp_path,
@@ -316,9 +465,20 @@ def test_a_dispatch_compares_the_commits_it_names(tmp_path, inputs, expected):
         GITHUB_SHA=SHA,
         GITHUB_REF_NAME="dev",
         **inputs,
+        **github,
     )
     assert process.returncode == 0, process.stdout + process.stderr
     assert outputs == expected
+    process, outputs = run_step(
+        "Choose the commits",
+        tmp_path,
+        EVENT="workflow_dispatch",
+        GITHUB_SHA=SHA,
+        GITHUB_REF_NAME="dev",
+        INPUT_BASE="gone",
+        **github,
+    )
+    assert process.returncode != 0 and outputs == {}
     # The base passes through, with no head to read it from.
     process, outputs = run_step(
         "Choose the base", tmp_path, EVENT="workflow_dispatch", BASE=expected["base"]
@@ -368,15 +528,10 @@ def test_no_commit_of_the_base_branch_counts_as_the_pull_requests(before, events
         assert origin.attributed(outputs["sha"], merge) == own | {merge}
 
 
-# Runs with no data access.
+# Move only the staged files between stand-in runners.
 
 
-def test_a_dependabot_run_is_reported_as_skipped_and_passes(tmp_path):
-    """Dependabot gets no secrets, so nothing is measured, and the job passes.
-
-    Runs the measure and compare steps as a Dependabot run does, with the
-    head's own tool and a Python that can import its dependencies.
-    """
+def _runner(tmp_path):
     head = tmp_path / "head"
     shutil.copytree(
         REPO / "policyengine_uk" / "utils" / "aggregate_impact",
@@ -387,7 +542,7 @@ def test_a_dependabot_run_is_reported_as_skipped_and_passes(tmp_path):
     python.write_text(f'#!/bin/sh\nexec "{sys.executable}" "$@"\n')
     python.chmod(0o755)
     (tmp_path / "runner_temp").mkdir()
-    runner = {
+    return {
         "RUNNER_TEMP": str(tmp_path / "runner_temp"),
         "GITHUB_STEP_SUMMARY": str(tmp_path / "step_summary.md"),
         "GITHUB_SERVER_URL": "https://github.com",
@@ -395,23 +550,70 @@ def test_a_dependabot_run_is_reported_as_skipped_and_passes(tmp_path):
         "GITHUB_RUN_ID": "1",
     }
 
-    measured, _ = run_step(
-        "Measure base and head", tmp_path, ACTOR="dependabot[bot]", **runner
-    )
-    assert measured.returncode == 0, measured.stdout + measured.stderr
-    assert "Dependabot runs have no data access" in measured.stdout
 
-    compared, outputs = run_step("Compare base with head", tmp_path, **runner)
+def _files(folder):
+    return {p.relative_to(folder).as_posix() for p in folder.rglob("*") if p.is_file()}
+
+
+def _stage(workspace, runner, part, report, skipped=False):
+    expected = {"head/result.json"}
+    if not skipped:
+        expected.add("base/result.json")
+    if part == "model":
+        expected.add("deciles.json")
+        for step in ("Compare deciles", "Delete household detail"):
+            process, _ = run_step(step, workspace, **runner)
+            assert process.returncode == 0, process.stdout + process.stderr
+        assert not list((workspace / "measured").rglob(PRIVATE_DIRECTORY))
+    # Any broader copy of the measurement directory would pick this up.
+    (workspace / "measured/head/other.txt").write_text("must stay here")
+    process, _ = run_step("Stage aggregates", workspace, PART=part)
+    assert process.returncode == 0, process.stdout + process.stderr
+    assert _files(workspace / "transfer") == expected
+    shutil.copytree(workspace / "transfer", report / "parts" / part)
+
+
+def test_a_dependabot_run_is_reported_as_skipped_and_passes(tmp_path):
+    """Both runners skip the survey. The report still runs the head's tool."""
+    report = tmp_path / "final"
+    runner = _runner(report)
+    for part in PARTS:
+        workspace = tmp_path / part
+        env = _runner(workspace)
+        measured, _ = run_step(
+            "Measure base and head",
+            workspace,
+            PART=part,
+            ACTOR="dependabot[bot]",
+            **env,
+        )
+        assert measured.returncode == 0, measured.stdout + measured.stderr
+        assert "Dependabot runs have no data access" in measured.stdout
+        _stage(workspace, env, part, report, skipped=True)
+
+    compared, outputs = run_step(
+        "Compare base with head",
+        report,
+        ACTOR="dependabot[bot]",
+        COMPLETE="true",
+        **runner,
+    )
     assert compared.returncode == 0, compared.stdout + compared.stderr
     assert outputs["status"] == "0", compared.stdout + compared.stderr
-    comment = (tmp_path / "report" / "comment.md").read_text()
+    comment = (report / "report" / "comment.md").read_text()
     assert "## Aggregate impact on certified data: skipped" in comment
+    assert _files(report / "report") == {
+        "head/result.json",
+        "comment.md",
+        "summary.json",
+    }
     assert step_named("Fail on a structural failure")["if"] == (
         "steps.compare.outputs.status != '0'"
     )
 
 
-def test_only_dependabot_may_skip_a_run_with_no_data_access(tmp_path):
+@pytest.mark.parametrize("part", PARTS)
+def test_only_dependabot_may_skip_a_run_with_no_data_access(tmp_path, part):
     """Any other run with no token fails the job instead of skipping."""
     shutil.copytree(
         REPO / "policyengine_uk" / "utils" / "aggregate_impact",
@@ -422,11 +624,126 @@ def test_only_dependabot_may_skip_a_run_with_no_data_access(tmp_path):
         "Measure base and head",
         tmp_path,
         ACTOR="a-maintainer",
+        PART=part,
         RUNNER_TEMP=str(tmp_path / "runner_temp"),
     )
     assert measured.returncode != 0
     assert "::error::HUGGING_FACE_TOKEN is not available" in measured.stdout
     assert not (tmp_path / "measured" / "head" / "result.json").exists()
+
+
+def _sample_part(part, side):
+    rec = Recorder()
+    rec.metric("population.household", "Households", "population", "count", 2026, 100)
+    for key in (*REQUIRED_CHECKS, "model:unchanged"):
+        rec.check(key, key, True)
+    return {
+        "schema": TOOL_SCHEMA,
+        "part": part,
+        "label": side,
+        "status": "ok",
+        "years": [2026],
+        "provenance": {
+            "git_sha": side,
+            "dataset": {"verified_sha256": "survey"},
+            "tool_sha256": "tool",
+            "definitions_sha256": "defs",
+            "reforms_sha256": "reforms",
+            "spec_sha256": "spec",
+            "metrics_version": "version",
+        },
+        "partition": {"sha256": "partition"},
+        "runtime": {
+            "policyengine_uk_fingerprint": side,
+            "distributions": ["numpy==1"],
+            "distributions_sha256": "packages",
+            "machine": "arm",
+            "python": "3.13",
+        },
+        "metrics": list(rec.metrics.values()),
+        "checks": list(rec.checks.values()),
+        "guard": {"status": "skipped"},
+        "reforms": [],
+        "timings": {
+            "year_2026": 1,
+            "counted_once" if part == "model" else "reforms": 2,
+            "total": 3,
+        },
+    }
+
+
+def _stage_sample(workspace, part, report):
+    runner = _runner(workspace)
+    if part == "model":
+        shutil.copytree(
+            workspace / "head/policyengine_uk/utils/aggregate_impact",
+            workspace / "runner_temp/tool/pe_uk_aggregate_impact",
+        )
+    for side in ("base", "head"):
+        households = None
+        if part == "model":
+            households = {
+                "2026": {
+                    "household_id": np.arange(100),
+                    "household_weight": np.ones(100),
+                    "household_count_people": np.ones(100),
+                    "decile": np.repeat(np.arange(1, 11), 10),
+                    "income": np.full(100, 100 if side == "base" else 110),
+                }
+            }
+        write_result(
+            workspace / "measured" / side, _sample_part(part, side), households
+        )
+    _stage(workspace, runner, part, report)
+
+
+@pytest.mark.parametrize(
+    "problem", [None, "missing", "cut off", "truncated", "cancelled", "no deciles"]
+)
+def test_report_scripts_require_both_complete_parts(tmp_path, problem):
+    report = tmp_path / "final"
+    runner = _runner(report)
+    for part in PARTS:
+        if problem == "cut off" and part == "reforms":
+            continue  # Timed out before upload.
+        _stage_sample(tmp_path / part, part, report)
+    if problem == "missing":
+        (report / "parts/model/base/result.json").unlink()
+    if problem == "truncated":
+        (report / "parts/reforms/head/result.json").write_text('{"part":')
+    if problem == "no deciles":
+        (report / "parts/model/deciles.json").unlink()
+    # A cancelled rerun can still find two complete artifacts.
+    complete = "false" if problem in ("cut off", "cancelled") else "true"
+    compared, outputs = run_step(
+        "Compare base with head", report, COMPLETE=complete, **runner
+    )
+    assert compared.returncode == 0, compared.stdout + compared.stderr
+    folder = report / "report"
+    comment = (folder / "comment.md").read_text()
+    assert (report / "step_summary.md").read_text() == comment
+    if problem is None:
+        assert outputs["status"] == "0", compared.stdout + compared.stderr
+        assert "## Aggregate impact on certified data: pass" in comment
+        assert _files(folder) == {
+            "base/result.json",
+            "head/result.json",
+            "comment.md",
+            "summary.json",
+        }
+        summary = json.loads((folder / "summary.json").read_text())
+        assert summary["deciles"]["2026"][0]["mean_change"] == 10
+        return
+    assert outputs["status"] != "0"
+    assert "## Aggregate impact on certified data: FAIL" in comment
+    if problem in ("missing", "cut off", "truncated"):
+        assert ("model part" if problem == "missing" else "reforms part") in comment
+    if problem == "no deciles":
+        assert "Cannot read the model's decile comparison" in comment
+    if problem != "cancelled":
+        assert json.loads((folder / "summary.json").read_text())["status"] == "fail"
+    failure, _ = run_step("Fail on a structural failure", report)
+    assert failure.returncode != 0
 
 
 # Stands in for a side's Python. Each side waits for the other to start, so
@@ -435,6 +752,7 @@ def test_only_dependabot_may_skip_a_run_with_no_data_access(tmp_path):
 # out, and leaves no result.
 STAND_IN = """#!/bin/bash
 side=$(basename "$PWD")
+[[ " $* " == *" --part $PART "* ]] || exit 1
 [ "$side" = base ] && other=head || other=base
 echo "$side" >> "$RUNNER_TEMP/starts"
 for _ in $(seq 100); do
@@ -449,8 +767,9 @@ echo "{}" > "$GITHUB_WORKSPACE/measured/$side/result.json"
 """
 
 
+@pytest.mark.parametrize("part", PARTS)
 @pytest.mark.parametrize("killed", ["", "base", "head", "base head"])
-def test_both_sides_run_at_once_and_a_killed_one_runs_again(tmp_path, killed):
+def test_both_sides_run_at_once_and_a_killed_one_runs_again(tmp_path, killed, part):
     (tmp_path / "head" / "policyengine_uk" / "utils" / "aggregate_impact").mkdir(
         parents=True
     )
@@ -470,6 +789,7 @@ def test_both_sides_run_at_once_and_a_killed_one_runs_again(tmp_path, killed):
         GITHUB_WORKSPACE=str(tmp_path),
         RUNNER_TEMP=str(tmp_path / "runner_temp"),
         KILLED_ONCE=killed,
+        PART=part,
     )
 
     assert measured.returncode == 0, measured.stdout + measured.stderr
@@ -489,9 +809,10 @@ def test_timeout_covers_parallel_plus_single_side_fallback_under_github_limit():
     """Worst case: 173 min parallel + ~120 min single-side rerun + 15 min other
     steps = 308 min, while staying below GitHub-hosted runners' 360-min cap."""
     workflow = yaml.safe_load(WORKFLOW.read_text())
-    timeout = workflow["jobs"]["report"]["timeout-minutes"]
+    timeout = workflow["jobs"]["measure"]["timeout-minutes"]
     worst_case_min = 173 + 120 + 15
     assert worst_case_min <= timeout < 360
+    assert timeout == 345
 
 
 def test_workflow_never_sets_test_override_env_vars():

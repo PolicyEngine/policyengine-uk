@@ -27,7 +27,8 @@ class has_other_council_tax_discount_disregard(Variable):
         "student's partner who is disregarded: the other inputs hold them "
         "together with students, whom the rule leaves out. An apprentice needs "
         "only is_apprentice and STUDENTS_ETC in "
-        "council_tax_liability_disregard_category."
+        "council_tax_liability_disregard_category. Oxford's working-age scheme "
+        "makes no deduction for any of these people, without this extra entry."
     )
     definition_period = YEAR
     default_value = False
