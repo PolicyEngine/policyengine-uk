@@ -2,6 +2,7 @@
 
 import numpy as np
 import pytest
+from policyengine_core.reforms import Reform
 from policyengine_core.simulations.current_law_values import export_current_law_values
 
 from policyengine_uk import Simulation
@@ -123,3 +124,120 @@ def test_branch_overrides_age_after_calculation_without_changing_parent():
         assert original.calculate("uc_deductions", 2026)[0] == pytest.approx(
             0, abs=0.01
         )
+
+
+def uc_reform(parameter, amount):
+    return {"gov.dwp.universal_credit." + parameter: {"2026-01-01.2100-12-31": amount}}
+
+
+def test_measuring_a_pay_rise_keeps_existing_debts():
+    from policyengine_uk.dynamics.progression import calculate_derivative
+
+    sim = Simulation(
+        situation=singles(age=35, employment_income=8900),
+        reform=uc_reform("means_test.reduction_rate", 0.40),
+    )
+    # Regs 22 and 36. £424.90 x 12 exceeds 55% of £8,900. On the
+    # £1,000 step only the reform taper changes net UC, by £400.
+    assert sim.calculate("marginal_tax_rate", 2026)[0] == pytest.approx(0.4000)
+    # £150 employer NIC on the step leaves £600 of £1,150.
+    assert sim.calculate("marginal_tax_rate_wrt_employer_cost", 2026)[
+        0
+    ] == pytest.approx(550 / 1150)
+    assert calculate_derivative(sim, "household_net_income", year=2026)[
+        0
+    ] == pytest.approx(0.6000)
+    sim.set_input("employment_income", 2026, [9900])
+    assert sim.calculate("uc_deductions", 2026)[0] == 0
+
+
+class AbolishIIDB(Reform):
+    def apply(self):
+        self.neutralize_variable("iidb")
+
+
+@pytest.mark.parametrize("later", [False, True])
+def test_neutralisation_is_not_an_edit(later):
+    sim = Simulation(
+        situation=singles(age=35, iidb=6000), reform=REFORM if later else AbolishIIDB
+    )
+    if later:
+        sim.apply_reform(AbolishIIDB)
+    # Reg 66 counts £6,000 in current law, more than £424.90 x 12.
+    assert sim.calculate("universal_credit", 2026)[0] == pytest.approx(
+        5098.8000, abs=0.001
+    )
+
+
+def test_repriced_health_element_stays_out_of_current_law_after_edit():
+    case = singles(age=35, private_pension_income=11000)
+    case["benunits"]["0"]["uc_LCWRA_element"] = {2026: 5157.60}
+    sim = Simulation(
+        situation=case,
+        reform=uc_reform("rebalancing.protected_health_element", 600),
+    )
+    sim.set_input("age", 2026, [36])
+    # Only the reform gives an award: (£424.90 + £600) x 12 - £11,000.
+    assert sim.calculate("universal_credit", 2026)[0] == pytest.approx(
+        1298.8000, abs=0.001
+    )
+
+
+@pytest.mark.parametrize(
+    "parameter, value, old, new, debt",
+    [
+        # The debt is 15% of £424.90 x 12 even under a 25% cap.
+        ("deductions.cap", 0.25, 60000, 0, 764.8200),
+        # £5,500 exhausts the ordinary allowance, but not £524.90 x 12.
+        ("standard_allowance.amount.SINGLE_OLD", 524.90, 0, 10000, 0.0000),
+    ],
+)
+def test_real_pay_edit_under_uc_reform(parameter, value, old, new, debt):
+    sim = Simulation(
+        situation=singles(age=35, employment_income=old),
+        reform=uc_reform(parameter, value),
+    )
+    sim.set_input("employment_income", 2026, [new])
+    assert sim.calculate("uc_deductions", 2026)[0] == pytest.approx(debt, abs=0.001)
+
+
+def test_pay_step_inside_labour_supply_response():
+    reform = uc_reform("means_test.reduction_rate", 0.40)
+    reform["gov.simulation.labour_supply_responses.substitution_elasticity"] = {
+        "2026": 0.25
+    }
+    sim = Simulation(situation=singles(age=35, employment_income=8900), reform=reform)
+    # Current law leaves 12 monthly pennies before the step and nothing
+    # afterwards. £8,900 x 0.25 x (0.60 / (1 - 0.12 / 1,000) - 1).
+    assert sim.calculate("employment_income_behavioral_response", 2026)[
+        0
+    ] == pytest.approx(-889.8398, abs=0.001)
+
+
+def test_edited_pension_at_current_law_limit():
+    case = singles(regions=["LONDON"] * 2, age=35, employment_income=1200)
+    for family in case["benunits"].values():
+        family["uc_latent_deduction_rate"] = {2026: 0.10}
+    sim = Simulation(situation=case, reform=uc_reform("means_test.reduction_rate", 0))
+    # £424.90 x 12 - 55% of £1,200 = £4,438.80. Even one penny
+    # of current-law award means the reform retains the 10% debt.
+    sim.set_input("private_pension_income", 2026, [4438.80, 4438.79])
+    assert sim.calculate("uc_deductions", 2026) == pytest.approx(
+        [0.0000, 509.8800], abs=0.001
+    )
+
+
+def test_welsh_childcare_limit_after_pay_edit():
+    case = singles(regions=["WALES"], age=35, employment_income=0)
+    case["people"]["child"] = {"age": {2026: 3}}
+    for entity in ("benunits", "households"):
+        case[entity]["0"]["members"].append("child")
+    case["benunits"]["0"]["uc_latent_deduction_rate"] = {2026: 0.10}
+    sim = Simulation(situation=case, reform=uc_reform("means_test.reduction_rate", 0))
+    sim.set_input("employment_income", 2026, [90000, 0])
+    # £90,000 + (£424.90 + £303.94) x 12 + £1,406.60 child benefit
+    # exceeds the £100,000 limit once the reform-only award is paid in full.
+    assert sim.calculate("universal_credit", 2026)[0] == pytest.approx(
+        8746.0800, abs=0.001
+    )
+    assert sim.calculate("wales_childcare_offer", 2026)[0] == 0

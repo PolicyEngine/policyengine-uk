@@ -164,7 +164,7 @@ A simulation is compared with its baseline where it may differ from it
 - **Built with a reform.** Its baseline is the current-law simulation.
 - **Changed after it was built,** by `apply_reform` or by a step that ends with
   `drop_computed_arrays`, as policyengine.py's simulation modifiers do. Its
-  baseline is the copy made when it was built.
+  comparison starts from the current-law copy made when it was built.
 
 `drop_computed_arrays` on a branch that shares its parent's tax-benefit system
 leaves the branch compared only where its parent is, unless `apply_reform`
@@ -176,10 +176,19 @@ parameters on a branch and compare it, make it with
 the change.
 
 In any other simulation every award carries deductions, so a plain current-law
-run does not work out Universal Credit twice, in those branches either. A
-`set_input` alone does not count as a change. The comparison works out the
-baseline award only for the households holding an award, in a branch holding
-only them.
+run does not work out Universal Credit twice, in those branches either.
+
+Once a comparison applies, it uses the household's present circumstances.
+We compare entries with those on the same simulation when construction ended.
+Later additions, replacements and deletions are replayed on a temporary copy
+of current law. For example, changing age with `set_input` can restore debts
+if the claimant now qualifies under current law. A benefit abolished by the
+reform or a health element repriced during construction keeps its current-law
+value in the comparison. We calculate that award only for households with an
+award under the reform.
+
+When measuring a marginal rate, we keep the original decision about debts
+through the pay or capital gains step. An actual pay edit can change it.
 
 ## Validation against DWP deductions statistics
 
