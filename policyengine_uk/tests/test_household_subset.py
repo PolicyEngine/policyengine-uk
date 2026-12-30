@@ -501,10 +501,10 @@ def test_a_subset_copies_a_value_only_when_it_is_read(copies):
             read = branch.get_array("income_tax", 2026)
             assert same_bits(read, held[[1, 2] * copies])
             assert stored_array(branch, "income_tax") is read
-            # What the branch reads is its own, to write into.
-            before = held.copy()
-            read[:] = -1
-            assert same_bits(stored_array(whole, "income_tax"), before)
+            # What the branch reads is its own, so nothing written into it can
+            # reach the whole simulation's values.
+            assert read.flags.writeable
+            assert not np.shares_memory(read, held)
 
 
 @pytest.mark.parametrize("read_first", [False, True], ids=["unread", "read"])
