@@ -139,14 +139,14 @@ def assessed_jsa_overlap(
     share,
     duration,
     *,
-    allowance=False,
     share_paid=1,
 ):
     """Return the award and positive weeks where assessed JSA gives a spell.
 
     Keep the annual comparison elsewhere. As in income_support_spells,
     put JSA in free weeks first, overlapping other timed payments only
-    where the year has no room. The carer award ends with those payments.
+    where the year has no room. For both CA and CSP, entered maternity
+    weeks and the carer award are assumed to end together.
     """
     if parameters is None or period.start.year < 2025 or "jsa_contrib" not in benefits:
         return None
@@ -170,7 +170,7 @@ def assessed_jsa_overlap(
     length = duration * WEEKS_IN_YEAR
     war = where(pension > 0, share * WEEKS_IN_YEAR, 0)
     maternity = ma = 0
-    if allowance and "maternity_allowance" in benefits:
+    if "maternity_allowance" in benefits:
         count = person("maternity_allowance_weeks", period)
         amount = max_(0, person("maternity_allowance", period))
         maternity = where((count > 0) & (count < WEEKS_IN_YEAR), amount, 0)

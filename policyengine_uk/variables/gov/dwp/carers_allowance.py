@@ -154,7 +154,6 @@ class carers_allowance(Variable):
             pension,
             share,
             award_year,
-            allowance=True,
             share_paid=share_paid,
         )
         if assessed is not None:
