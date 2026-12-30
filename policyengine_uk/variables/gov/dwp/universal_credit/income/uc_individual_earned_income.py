@@ -1,4 +1,5 @@
 from policyengine_uk.model_api import *
+from policyengine_uk.utils.uc_suspension import earnings_with_floor
 
 
 class uc_individual_earned_income(Variable):
@@ -10,7 +11,10 @@ class uc_individual_earned_income(Variable):
         "allowance: their earnings less their own pension contributions, "
         "income tax and National Insurance, or the amount the minimum income "
         "floor treats them as having in periods when it applies. The benefit "
-        "unit calculation accounts for the coronavirus suspension."
+        "unit calculation uses an entry throughout 2020-21 and 2021-22, "
+        "except where a nonzero trade result establishes a binding floor "
+        "and the entry matches it to the penny. Then actual earnings count "
+        "during the suspension, all of 2020-21 and through August 2021."
     )
     definition_period = YEAR
     unit = GBP
@@ -46,24 +50,4 @@ class uc_individual_earned_income(Variable):
         # at most two claimants, and is_uc_claimant flags at most two; where
         # inputs flag more, the two eldest are the couple
         # (is_uc_assessed_claimant).
-        claimant = person("is_uc_assessed_claimant", period)
-        claimant_earned_income = earned_income * claimant
-        partner_earned_income = (
-            person.benunit.sum(claimant_earned_income) - claimant_earned_income
-        )
-        individual_threshold = person("uc_minimum_income_floor", period)
-        couple_threshold = person.benunit.sum(individual_threshold * claimant)
-        below_individual_threshold = earned_income < individual_threshold
-        below_couple_threshold = (
-            earned_income + partner_earned_income < couple_threshold
-        )
-        floor = individual_threshold - max_(
-            0, individual_threshold + partner_earned_income - couple_threshold
-        )
-        floor_applies = (
-            person("uc_mif_applies", period)
-            & claimant
-            & below_individual_threshold
-            & below_couple_threshold
-        )
-        return where(floor_applies, floor, earned_income)
+        return earnings_with_floor(person, period, earned_income)

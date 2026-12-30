@@ -28,8 +28,8 @@ class uc_benefit_cap_reduction(Variable):
         "covers part of the year (reg. 82(1)(b), "
         "uc_benefit_cap_grace_period_months), this still includes the months "
         "the period covers, and the applied amount leaves them out. For a "
-        "family with student income, which counts in some assessment periods "
-        "only, it is the sum of the reductions in each period."
+        "family with student income or a binding minimum income floor that "
+        "returns during the year, it sums the reductions in each period."
     )
     definition_period = YEAR
     unit = GBP
@@ -55,12 +55,11 @@ class uc_benefit_cap_reduction(Variable):
         # limit the reduction to the award before taking the share.
         part_year = min_(reduction, award) * share
         reduction = where(award > 0, where(share < 1, part_year, reduction), 0)
-        by_period = awards_by_period(benunit, period, parameters)
+        by_period = awards_by_period(benunit, period, parameters, for_cap=True)
         if by_period is None:
             return reduction
-        # Student income lowers the award in some assessment periods only, and
-        # reg 81 applies the cap in each. What a supplied total of welfare
-        # benefits holds beside Universal Credit counts evenly over the year.
+        # Regs 79(2) and 81 apply the cap in each assessment period.
+        # Spread the non-UC part of a supplied welfare total evenly.
         known, awards = by_period
         capped = benefit_cap_reductions_by_period(benunit, period, awards)
         return where(known, capped.sum(axis=0), reduction)

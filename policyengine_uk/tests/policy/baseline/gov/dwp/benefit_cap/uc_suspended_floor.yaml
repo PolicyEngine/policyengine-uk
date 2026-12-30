@@ -1,0 +1,54 @@
+- name: Westminster trader is capped only in the five high award periods
+  period: 2021
+  absolute_error_margin: 0.01
+  input:
+    people:
+      trader:
+        age: 59
+        self_employment_income: 2000
+        hours_worked: 1820
+      first:
+        age: 27
+      second:
+        age: 27
+    benunits:
+      single:
+        members: [trader]
+        would_claim_uc: true
+        uc_deduction_rate: 0
+      couple:
+        members: [first, second]
+        would_claim_uc: false
+        uc_deduction_rate: 0
+    households:
+      home:
+        members: [trader, first, second]
+        region: LONDON
+        local_authority: WESTMINSTER
+        tenure_type: RENT_PRIVATELY
+        rent: 26000
+  output:
+    # Hold the annual model's 63% taper fixed to isolate regs 79-81.
+    # £1,523.94 housing + £411.51 - £105 = £1,830.45 through August.
+    # Reg 6 rounds £15,410/12 to £1,284.17. Five excesses of £546.28.
+    # September £1,162.12 and six x £1,075.45 are below the cap.
+    uc_benefit_cap_reduction_after_floor: [2731.40, 0]
+    universal_credit: [14035.67, 0]
+
+- name: Five monthly awards a penny below at and above the cap
+  period: 2021
+  absolute_error_margin: 0.01
+  input:
+    age: [40, 40, 40]
+    would_claim_uc: [true, true, true]
+    uc_deduction_rate: [0, 0, 0]
+    uc_benefit_cap_grace_period_months: [0, 0, 0]
+    self_employment_income: [2000, 2000, 2000]
+    hours_worked: [1820, 1820, 1820]
+    uc_housing_costs_element: [8321.76, 8321.88, 8322]
+    uc_benefit_cap: [12000, 12000, 12000]
+  output:
+    # £411.51 - £105 + £693.49 = £1,000. Only the last award exceeds
+    # the cap, by one penny in each of the five suspended periods.
+    uc_benefit_cap_reduction: [0, 0, 0.05]
+    uc_benefit_cap_reduction_after_floor: [0, 0, 0.05]

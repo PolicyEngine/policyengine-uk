@@ -1,0 +1,115 @@
+- name: Entered individual floor leaves five periods at actual profit
+  period: 2021
+  absolute_error_margin: 0.01
+  input:
+    age: 35
+    region: LONDON
+    tenure_type: OWNED_OUTRIGHT
+    hours_worked: 1820
+    self_employment_income: 1200
+    uc_individual_earned_income: 14730.02
+    would_claim_uc: true
+  output:
+    # SI 2021/807 reg 2(2). Five periods at £411.51 less 63% of £100.
+    universal_credit: 1742.55
+    uc_earned_income: 9092.51
+
+- name: Entered annual blend leaves five periods at actual profit
+  period: 2021
+  absolute_error_margin: 0.01
+  input:
+    age: 35
+    region: LONDON
+    tenure_type: OWNED_OUTRIGHT
+    hours_worked: 1820
+    self_employment_income: 1200
+    # (5 x £1,200 + 7 x £14,730.02) / 12.
+    uc_earned_income: 9092.51
+    would_claim_uc: true
+  output:
+    universal_credit: 1742.55
+
+- name: An individual entry must match the binding floor to the penny
+  period: 2021
+  absolute_error_margin: 0.01
+  input:
+    age: [35, 35, 35, 35, 35]
+    self_employment_income: [1200, 1200, 1200, 1200, 13000]
+    hours_worked: [1820, 1820, 1820, 1820, 1820]
+    uc_minimum_income_floor: [12000, 12000, 12000, 12000, 12000]
+    uc_is_in_startup_period: [false, false, false, true, false]
+    uc_individual_earned_income: [11999.99, 12000, 12000.01, 12000, 12000]
+    would_claim_uc: [true, true, true, true, true]
+  output:
+    universal_credit: [0, 1742.55, 0, 0, 0]
+
+- name: Only the exact annual blend restores the two rates
+  period: 2021
+  absolute_error_margin: 0.01
+  input:
+    age: [35, 35, 35]
+    self_employment_income: [1200, 1200, 1200]
+    hours_worked: [1820, 1820, 1820]
+    uc_minimum_income_floor: [12000, 12000, 12000]
+    uc_earned_income: [7499.99, 7500, 7500.01]
+    would_claim_uc: [true, true, true]
+  output:
+    # Either adjacent entry gives six x (£411.51 - £393.75).
+    universal_credit: [106.56, 1742.55, 106.56]
+
+- name: The full suspension removes the entered floor for all twelve periods
+  period: 2020
+  absolute_error_margin: 0.01
+  input:
+    age: 35
+    self_employment_income: 1200
+    hours_worked: 1820
+    uc_minimum_income_floor: 12000
+    uc_individual_earned_income: 12000
+    would_claim_uc: true
+  output:
+    # 12 x (£409.89 - £63).
+    universal_credit: 4162.68
+
+- name: Each couple keeps the other partner's earnings in either order
+  period: 2021
+  absolute_error_margin: 0.01
+  input:
+    people:
+      trader:
+        age: 35
+        self_employment_income: 1200
+        hours_worked: 1820
+        uc_minimum_income_floor: 12000
+        uc_individual_earned_income: 12000
+      partner:
+        age: 35
+        employment_income: 1200
+        uc_minimum_income_floor: 12000
+        uc_individual_earned_income: 1200
+      employee:
+        age: 35
+        employment_income: 1200
+        uc_minimum_income_floor: 12000
+        uc_individual_earned_income: 1200
+      worker:
+        age: 35
+        self_employment_income: 1200
+        hours_worked: 1820
+        uc_minimum_income_floor: 12000
+        uc_individual_earned_income: 12000
+    benunits:
+      first:
+        members: [trader, partner]
+        would_claim_uc: true
+      second:
+        members: [employee, worker]
+        would_claim_uc: true
+    households:
+      one:
+        members: [trader, partner]
+      two:
+        members: [employee, worker]
+  output:
+    # Five x (£596.58 - £126). The £693 deduction exhausts later awards.
+    universal_credit: [2352.90, 2352.90]

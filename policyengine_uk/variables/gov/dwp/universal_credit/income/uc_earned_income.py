@@ -9,7 +9,11 @@ class uc_earned_income(Variable):
         "The claimant's earned income, or joint claimants' combined earned "
         "income, less the work allowance. Earnings of a child, a qualifying "
         "young person or anyone else in the benefit unit who is not a "
-        "claimant do not count."
+        "claimant do not count. An entry is spread evenly over 2020-21 "
+        "or 2021-22. In 2021-22, if the floor raises earnings and the entry "
+        "matches the annual total to the penny after each period's work "
+        "allowance, the award uses actual earnings through August and "
+        "earnings with the floor thereafter."
     )
     definition_period = YEAR
     unit = GBP

@@ -111,21 +111,19 @@ def _deduction_demand(benunit, period):
 
 
 def uc_reductions_by_period(benunit, period, parameters, *, apply_grace=True):
-    """For families with student income: whether their awards in the twelve
-    assessment periods add up to the year's, and in each period the award
-    before the cap, the deductions and the cap reduction applied. None if
-    nobody has student income.
+    """Monthly awards, deductions and applied reductions for students and
+    families capped when the minimum income floor returns.
 
     Where a caller or a reform fixes another cap reduction for the year, that
     is shared out in proportion to the awards.
     Debts still come only out of the periods that have an award. Scotland
     needs the capped amounts before weighting them by the grace share."""
-    by_period = awards_by_period(benunit, period, parameters)
+    cap_reduction = benunit("uc_benefit_cap_reduction", period)
+    by_period = awards_by_period(benunit, period, parameters, for_cap=cap_reduction > 0)
     if by_period is None:
         return None
     p = parameters(period).gov.dwp.universal_credit.deductions
     known, awards = by_period
-    cap_reduction = benunit("uc_benefit_cap_reduction", period)
     capped = benefit_cap_reductions_by_period(benunit, period, awards)
     capped = where(
         adds_up(capped, cap_reduction),
