@@ -18,7 +18,11 @@ class is_in_full_time_education(Variable):
         "support_for_mortgage_interest_loan_capital and receives Pension Credit "
         "or an older benefit (Income Support, income-based JSA or income-related "
         "ESA). For this deduction, enter true only if the adult studies full "
-        "time for the whole tax year. Otherwise leave it false."
+        "time for the whole tax year. Otherwise leave it false. "
+        "In Scotland a full-time student normally cannot claim ordinary "
+        "working-age Council Tax Reduction unless an exception applies. "
+        "Enter false for someone who has stopped studying because of illness "
+        "or caring and is waiting to return."
     )
     definition_period = YEAR
     set_input = set_input_dispatch_by_period

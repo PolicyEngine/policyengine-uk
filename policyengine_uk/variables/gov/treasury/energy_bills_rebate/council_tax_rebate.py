@@ -23,10 +23,9 @@ class ebr_council_tax_rebate(Variable):
         "Scotland and Wales it pays them only when they also receive Council "
         "Tax Reduction. It "
         "has no council tax exemption input, so it can't apply Scotland's "
-        "rules for exempt dwellings (paragraphs 15 to 18). It doesn't simulate "
-        "second adult rebate, so a Scottish household in band E or above on "
-        "that alone misses the payment. council_tax_reduction does include "
-        "Scotland's separate reduction for bands E to H."
+        "rules for exempt dwellings (paragraphs 15 to 18). In Scotland "
+        "council_tax_reduction includes the separate reduction for bands E "
+        "to H and second adult rebate for excluded working-age students."
     )
     entity = Household
     definition_period = YEAR
