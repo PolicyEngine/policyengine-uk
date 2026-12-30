@@ -4,10 +4,13 @@ from policyengine_uk.model_api import *
 def claimant_or_partner_reports(benunit, period, variable):
     """Evidence of a single or joint claim (Tax Credits Act 2002 s. 3)."""
     person = benunit.members
-    # A correction for one person cannot cancel the other's positive report.
-    return benunit.any(
-        person("is_claimant_or_partner", period) & (person(variable, period) > 0)
-    )
+    owners = person("is_claimant_or_partner", period)
+    amounts = person(variable, period)
+    # Keep the historical net report test before 2015-16. From then on,
+    # a correction cannot cancel the other claimant's positive report.
+    if period.start.year < 2015:
+        return benunit.sum(amounts * owners) > 0
+    return benunit.any(owners & (amounts > 0))
 
 
 def moves_working_age_awards(reports, pension_age_route, mixed_age_couple):

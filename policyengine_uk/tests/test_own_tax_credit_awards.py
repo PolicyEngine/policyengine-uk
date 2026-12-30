@@ -168,3 +168,32 @@ def test_own_awards_across_tax_years(year):
     )
     for credit in ("child_tax_credit", "working_tax_credit"):
         assert sim.calculate(credit, year).tolist() == [0, 0]
+
+
+@pytest.mark.parametrize("year", [2011, 2012, 2014, 2015])
+@pytest.mark.parametrize("credit", ["child", "working"])
+@pytest.mark.parametrize("reverse", [False, True])
+def test_joint_credit_correction(year, credit, reverse):
+    report = f"{credit}_tax_credit_reported"
+    code = "CTC" if credit == "child" else "WTC"
+    units = [
+        [{**WORKER, report: 100}, {"age": 33, report: correction}, {"age": 8}]
+        for correction in (-100.01, -100, -99.99)
+    ]
+    options = dict(year=year, reverse=reverse, claims_all_entitled_benefits=False)
+    # Check the award separately so a positive net claim in another unit
+    # cannot require historical parameters missing from the model.
+    sim = families(units[1], **options)
+    # SI 2002/2008 regs 7-8: in 2015-16 the daily rates are
+    # £1.49 + £7.60 for CTC and £5.36 + £5.50 + £2.22 for WTC, for 366 days.
+    amount = 3326.9400 if credit == "child" else 4787.2800
+    assert sim.calculate(f"{credit}_tax_credit", year).tolist() == pytest.approx(
+        [0.0000 if year < 2015 else amount], abs=0.01
+    )
+    sim = families(*units, [WORKER, {"age": 8, report: 1}], **options)
+    assert sim.calculate(f"would_claim_{code}", year).tolist() == [
+        year >= 2015,
+        year >= 2015,
+        True,
+        False,
+    ]
