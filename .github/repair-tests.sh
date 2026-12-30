@@ -1,0 +1,7 @@
+#!/bin/bash
+set -u
+( uv run --no-sync python -m pytest -q --maxfail=30 -n 4 --dist worksteal policyengine_uk/tests/test_dated_reform_routes.py::test_a_reverse_ordered_schedule_matches_the_ordered_one policyengine_uk/tests/test_dated_reform_routes.py::test_a_change_to_an_aligned_nics_threshold_alone_realigns_after_it policyengine_uk/tests/test_dated_reform_routes.py::test_a_dict_reform_reaches_the_uc_rebalancing_inputs policyengine_uk/tests/test_dated_reform_routes.py::test_a_parameter_added_by_a_structural_reform_in_the_tuple_can_be_set policyengine_uk/tests/test_dated_reform_routes.py::test_rebuilding_from_the_statutory_cache_matches_loading_the_yaml policyengine_uk/tests/test_dated_reform_routes.py::test_a_scenario_keeps_its_modifiers_parameters_and_its_parameter_changes policyengine_uk/tests/test_dated_reform_routes.py::test_the_rebuild_memo_cannot_be_changed_through_a_system policyengine_uk/tests/test_dated_reform_routes.py::test_calendar_year_changes_match_the_annualised_route policyengine_uk/tests/test_dated_reform_routes.py::test_reprocessing_keeps_a_structural_reforms_parameter policyengine_uk/tests/test_dated_reform_routes.py::test_a_change_from_a_parameters_first_date_leaves_earlier_years_alone policyengine_uk/tests/test_dated_reform_routes.py::test_restating_a_parameters_own_value_changes_nothing ) > out0.txt 2>&1 & p0=$!
+rc=0
+wait $p0 || rc=1
+echo "@@@@ 0"; grep -v "Warning\|^$" out0.txt | tail -90; echo "-- failures"; grep -a "^FAILED\|^E  \|Error: " out0.txt | head -60
+echo "@@@@ end"; exit $rc
