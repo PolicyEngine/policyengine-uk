@@ -293,13 +293,16 @@ ONE_YEAR_FACTS = frozenset(
         "esa_contrib_assessed_support_group_weeks",
         "esa_contrib_assessed_weekly_pension",
         "esa_contrib_assessed_work_related_group_weeks",
+        "has_other_uc_shared_rate_exemption",
         "housing_benefit_protected_social_rent",
         "is_before_child_benefit_terminal_date",
         "is_in_child_benefit_extension_period",
         "lifetime_isa_withdrawals",
         "lifetime_isa_withdrawals_towards_first_home",
+        "new_non_residential_lease_rent_net_present_value_already_charged",
         "new_non_residential_lease_rent_net_present_value_reported",
         "new_non_residential_lease_term",
+        "new_residential_lease_rent_net_present_value_already_charged",
         "new_residential_lease_rent_net_present_value_reported",
         "new_residential_lease_term",
         "pip_dl_communicating_verbally",
@@ -333,6 +336,7 @@ ONE_YEAR_FACTS = frozenset(
         "uc_is_responsible_foster_parent_of_child_under_one",
         "young_carer_grant_care_weeks",
         "young_carer_grant_carer_benefit_bar",
+        "young_carer_grant_last_application",
     }
 )
 YEAR_SPECIFIC_INPUTS = ONE_YEAR_FACTS | frozenset(
@@ -452,6 +456,11 @@ def _uprating_index_map() -> dict:
             variables.append("overseas_property_income")
         if "pension_credit_reported_capital" in variables:
             variables.append("housing_benefit_reported_capital")
+    # A projected column already includes each year's increase. For a
+    # household entry the pension calculation caps it before applying CPI.
+    uprating.setdefault(
+        "gov.economic_assumptions.yoy_growth.september_cpi_uprating", []
+    ).append("state_pension_increase_in_payment")
     return uprating
 
 
