@@ -12,7 +12,7 @@ class claims_universal_credit(Variable):
         "award (claims_uc_at_legacy_closure). Nobody claims it before it is in "
         "operation where they live (is_universal_credit_in_operation), so no "
         "family in Northern Ireland claims before 2018-19. A family entered "
-        "by hand there gets tax credits instead "
+        "by hand there that reports no older benefit can get tax credits instead "
         "(can_claim_tax_credits_before_uc). The model still reads Income "
         "Support, income-based JSA, income-related ESA and working-age "
         "Housing Benefit from reports, so a family that reports none gets "

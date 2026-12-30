@@ -1,5 +1,6 @@
 from policyengine_uk.model_api import *
 from policyengine_uk.utils.data_source import built_from_data
+from policyengine_uk.utils.supplied_inputs import supplied_input
 
 
 class can_claim_tax_credits_before_uc(Variable):
@@ -9,10 +10,10 @@ class can_claim_tax_credits_before_uc(Variable):
     definition_period = YEAR
     documentation = (
         "For hand-entered families claiming all entitlements in Northern "
-        "Ireland before the first Universal Credit districts opened. Annual "
-        "periods use their start date. Great Britain's local rollout is "
+        "Ireland before Universal Credit started there "
+        "(is_universal_credit_in_operation). Great Britain's local rollout is "
         "unknown. A modelled Universal Credit claim blocks this assumption "
-        "even if the award is nil. Reported tax credits follow their own rules."
+        "even if the award is nil, and so does an entered award above nil. Reported tax credits follow their own rules."
     )
     reference = (
         "https://www.legislation.gov.uk/ukpga/2002/21/section/3",
@@ -23,12 +24,12 @@ class can_claim_tax_credits_before_uc(Variable):
     def formula_2015_01_01(benunit, period, parameters):
         if built_from_data(benunit.simulation):
             return benunit.filled_array(False)
-        country = benunit.household("country", period)
+        entered_award = supplied_input(benunit, "universal_credit", period)
+        if entered_award is None:
+            entered_award = 0
         return (
-            (country == country.possible_values.NORTHERN_IRELAND)
+            ~benunit("is_universal_credit_in_operation", period)
             & benunit("claims_all_entitled_benefits", period)
             & ~benunit("claims_universal_credit", period)
+            & ~(entered_award > 0)
         )
-
-    def formula_2017_09_27(benunit, period, parameters):
-        return benunit.filled_array(False)

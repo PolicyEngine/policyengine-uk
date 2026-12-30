@@ -16,7 +16,9 @@ class claims_all_entitled_benefits(Variable):
         "ESA), and false where it reports £1 or more, in which case its "
         "reported benefits count as the complete set. A report counts "
         "after its award has ended, as an income-related ESA award does "
-        "after its abolition: it records the family's claiming history. "
+        "after its abolition: it records the family's claiming history. A Universal "
+        "Credit report doesn't count where nobody could claim it yet "
+        "(is_universal_credit_in_operation). "
         "Council Tax "
         "Reduction, Pension Credit and Child Benefit are not among these "
         "seven: reporting only Pension Credit still leaves this flag true. In "
@@ -37,19 +39,18 @@ class claims_all_entitled_benefits(Variable):
         if built_from_data(benunit.simulation):
             return benunit.filled_array(False)
         # Reporting under £1 across the seven benefits counts as reporting none.
-        return (
-            add(
-                benunit,
-                period,
-                [
-                    "child_tax_credit_reported",
-                    "working_tax_credit_reported",
-                    "universal_credit_reported",
-                    "housing_benefit_reported",
-                    "jsa_income_reported",
-                    "income_support_reported",
-                    "esa_income_reported",
-                ],
-            )
-            < 1
+        older_benefits = add(
+            benunit,
+            period,
+            [
+                "child_tax_credit_reported",
+                "working_tax_credit_reported",
+                "housing_benefit_reported",
+                "jsa_income_reported",
+                "income_support_reported",
+                "esa_income_reported",
+            ],
         )
+        universal_credit = add(benunit, period, ["universal_credit_reported"])
+        in_operation = benunit("is_universal_credit_in_operation", period)
+        return older_benefits + universal_credit * in_operation < 1

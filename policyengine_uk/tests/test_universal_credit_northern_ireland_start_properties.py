@@ -118,6 +118,54 @@ def test_reform_moves_the_start_for_both_the_claim_and_working_tax_credit():
     assert simulation.calculate("tax_credits", 2016)[0] == 0
 
 
+@pytest.mark.parametrize("year,last_open", [(2016, True), (2018, False)])
+def test_reform_that_delays_the_start_keeps_tax_credits_open(year, last_open):
+    reform = Reform.from_dict({PARAMETER: {"2018": False}}, country_id="uk")
+    unit = dict(LONE_PARENT, wtc=0, ctc=0)
+    inputs = situation(year, [unit])
+    simulation = Simulation(situation=inputs, reform=reform)
+    assert simulation.calculate("universal_credit", year)[0] == 0
+    assert simulation.calculate("tax_credits", year)[0] > 0
+    unreformed = Simulation(situation=inputs)
+    assert (unreformed.calculate("tax_credits", year)[0] > 0) == last_open
+
+
+@pytest.mark.parametrize("report", [1, 8_000])
+def test_a_universal_credit_report_from_before_the_start_blocks_nothing(report):
+    """The family gets the same tax credits as one that reports nothing. A
+    family that reports an older benefit gets only what it reports."""
+    unit = dict(LONE_PARENT, wtc=0, ctc=0)
+    inputs = situation(2016, [unit, dict(unit, hb=3_000)])
+    for name in ["a0_0", "a1_0"]:
+        inputs["people"][name]["universal_credit_reported"] = {2016: report}
+    simulation = Simulation(situation=inputs)
+    np.testing.assert_allclose(
+        simulation.calculate("tax_credits", 2016), [8_603.80, 0], atol=0.01
+    )
+
+
+def test_an_entered_universal_credit_award_takes_the_place_of_tax_credits():
+    unit = dict(LONE_PARENT, wtc=0, ctc=0)
+    inputs = situation(2016, [unit, unit])
+    inputs["benunits"]["b0"]["universal_credit"] = {2016: 5_000}
+    inputs["benunits"]["b1"]["universal_credit"] = {2016: 0}
+    simulation = Simulation(situation=inputs)
+    np.testing.assert_allclose(
+        simulation.calculate("tax_credits", 2016), [0, 8_603.80], atol=0.01
+    )
+
+
+def test_an_entered_claim_does_not_end_working_tax_credit_before_the_start():
+    inputs = situation(2016, [dict(LONE_PARENT, region=r) for r in REGIONS[:2]])
+    for unit in inputs["benunits"].values():
+        unit["claims_universal_credit"] = {2016: True}
+    simulation = Simulation(situation=inputs)
+    np.testing.assert_array_equal(
+        simulation.calculate("wtc_terminated_by_universal_credit_claim", 2016),
+        [False, True],
+    )
+
+
 def test_mixed_age_couple_reporting_universal_credit_too_early():
     """The report can't take them off Pension Credit where Universal Credit
     had not started; it still does in Great Britain."""
