@@ -1938,9 +1938,9 @@
 - name: Ben counted the child first even though Ava is listed first
   period: 2026
   absolute_error_margin: 0.01
-  input: &split_parents
+  input:
     people:
-      ava: &ava48 {<<: *ava, age: 48}
+      ava: *ava48
       ben: &ben49 {<<: *ben, age: 49}
       pat: {<<: *parent, age: 25, is_parent: true, uc_non_dependant_first_treated_by: HOUSEHOLD_HEAD_FAMILY}
       quinn: {<<: *parent, age: 26, is_parent: true, uc_non_dependant_first_treated_by: OTHER_JOINT_OCCUPIERS}
