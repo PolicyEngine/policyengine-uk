@@ -24,9 +24,9 @@ class would_be_cared_for_by_carer_benefit_recipient_but_for_hospital_stay(Variab
         "must establish a carer head active for that jurisdiction and year, "
         "including any conditional UC commencement; no later head is "
         "automatically backdated. It does "
-        "not change who receives a carer benefit. The model gives the person no "
-        "other carer from the household "
-        "(is_cared_for_by_carer_benefit_recipient). This annual "
+        "not change who receives a carer benefit. Those two rules count the "
+        "stopped benefit and give the person no other carer from the household. "
+        "This annual "
         "snapshot does not calculate hospital duration or within-year changes "
         "and defaults to false."
     )
