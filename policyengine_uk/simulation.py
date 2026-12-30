@@ -114,6 +114,7 @@ from policyengine_uk.data.capital_gains_projection import (
     add_capital_gains_projection,
     capital_gains_application_metadata,
 )
+from policyengine_uk.utils.current_law import forget_response, remember_built_inputs
 from policyengine_uk.utils.dependencies import get_variable_dependencies
 from policyengine_uk.utils.data_source import built_from_data
 from policyengine_uk.utils.input_dataframe_export import input_dataframe
@@ -702,8 +703,6 @@ class Simulation(CoreSimulation):
         self._building_dated_reforms = None
         self._construction_reform_state = None
         warn_shadowed_lcwra_reform(self)
-
-        from policyengine_uk.utils.current_law import remember_built_inputs
 
         remember_built_inputs(self)
         if scenario is None:
@@ -1492,6 +1491,7 @@ class Simulation(CoreSimulation):
         self, variable: str, branch: str, period: Period, origin: Optional[dict]
     ) -> None:
         forget_shared_calculations(self)
+        forget_response(self, (variable, period))
         mark_entry(
             self,
             variable,

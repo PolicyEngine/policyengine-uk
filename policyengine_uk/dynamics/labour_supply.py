@@ -15,6 +15,8 @@ from microdf import MicroDataFrame
 from pydantic import BaseModel
 from typing import Optional
 
+from policyengine_uk.utils.current_law import store_response
+
 from .progression import (
     calculate_derivative_change,
     calculate_relative_income_change,
@@ -341,7 +343,7 @@ def apply_progression_responses(
 
     # Apply the labour supply response to the simulation
     sim.reset_calculations()
-    sim.set_input(input_variable, year, employment_income + response)
+    store_response(sim, input_variable, year, employment_income + response)
 
     weight = sim.calculate("household_weight", year, map_to="person").values
 

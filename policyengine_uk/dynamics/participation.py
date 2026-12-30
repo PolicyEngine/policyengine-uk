@@ -15,6 +15,7 @@ from policyengine_uk import Simulation
 
 from policyengine_uk.dynamics.demographics import benunit_age_18_composition
 from policyengine_uk.model_api import WEEKS_IN_YEAR
+from policyengine_uk.utils.current_law import store_response
 from policyengine_uk.variables.household.demographic.geography import Region
 
 # Weekly hours treated as full time when putting non-workers on a comparable
@@ -399,6 +400,10 @@ def calculate_gain_to_work(
         DataFrame with in-work income, out-of-work income, and gain-to-work
     """
     # Get current employment status and income
+    # Temporary gain-to-work writes must not replace an earlier response
+    # in the household's comparison with current law.
+    if getattr(sim, "changed_from_baseline", False):
+        sim = sim.clone()
     employment_income = sim.calculate("employment_income", year)
     hours_worked = sim.calculate("hours_worked", year)
     household_net_income = sim.calculate("household_net_income", year, map_to="person")
@@ -814,7 +819,7 @@ def apply_participation_responses(
     participation_response[entered] = True
 
     # Update simulation with new employment incomes
-    sim.set_input("employment_income", year, new_employment_income)
+    store_response(sim, "employment_income", year, new_employment_income)
 
     # Update hours worked for new entrants
     hours_worked = sim.calculate("hours_worked", year)
@@ -829,7 +834,7 @@ def apply_participation_responses(
     left_work = currently_working & (new_employment_income == 0)
     new_hours_worked[left_work] = 0
 
-    sim.set_input("hours_worked", year, new_hours_worked)
+    store_response(sim, "hours_worked", year, new_hours_worked)
 
     # Create results DataFrame
     results = pd.DataFrame(

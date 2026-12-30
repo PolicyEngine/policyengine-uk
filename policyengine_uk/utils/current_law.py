@@ -1,14 +1,75 @@
 """Read current law for the inputs visible on a simulation or branch."""
 
 from contextlib import contextmanager
+from dataclasses import dataclass
 
 import numpy as np
+from policyengine_core.periods import period as period_
 
 from policyengine_uk.utils.supplied_inputs import (
     _is_model_value,
     _visible_branch_names,
     stored_supplied_value,
 )
+
+
+@dataclass(frozen=True)
+class InputSnapshot:
+    built: dict
+    # For each model response, the household entry it replaced, if any.
+    before_response: dict
+
+
+def store_response(simulation, name, year, values):
+    """Save the household's entry before dynamics overwrites pay or hours."""
+    snapshot = getattr(simulation, "_built_inputs", None)
+    if snapshot is None:
+        simulation.set_input(name, year, values)
+        return
+    key = name, period_(year)
+    previous = _inputs(simulation).get(key)
+    if previous is not None:
+        previous = previous.copy()
+    simulation.set_input(name, year, values)
+    simulation._built_inputs = InputSnapshot(
+        snapshot.built, {**snapshot.before_response, key: previous}
+    )
+
+
+def forget_response(simulation, key):
+    """A later explicit write supplies even a value equal to the response."""
+    snapshot = getattr(simulation, "_built_inputs", None)
+    if snapshot is not None and key in snapshot.before_response:
+        remaining = snapshot.before_response.copy()
+        del remaining[key]
+        simulation._built_inputs = InputSnapshot(snapshot.built, remaining)
+
+
+def restrict_snapshot(simulation, positions):
+    """Cut the comparison to the same rows without changing other copies."""
+    held = getattr(simulation, "_held_deductions", None)
+    if held is not None:
+        period, existing, status = held
+        kept = positions["benunit"]
+        simulation._held_deductions = period, existing[kept], status[kept]
+    snapshot = getattr(simulation, "_built_inputs", None)
+    if snapshot is None:
+        return
+    system = simulation.tax_benefit_system
+
+    def take(entries):
+        return {
+            (name, period): (
+                None
+                if value is None
+                else value[positions[system.get_variable(name).entity.key]]
+            )
+            for (name, period), value in entries.items()
+        }
+
+    simulation._built_inputs = InputSnapshot(
+        take(snapshot.built), take(snapshot.before_response)
+    )
 
 
 def _inputs(simulation):
@@ -26,14 +87,22 @@ def _inputs(simulation):
                 if not _is_model_value(simulation, key, value):
                     entries[name, period] = value
                 break
+    snapshot = getattr(simulation, "_built_inputs", None)
+    if snapshot is not None:
+        for key, previous in snapshot.before_response.items():
+            if key in entries:
+                if previous is None:
+                    del entries[key]
+                else:
+                    entries[key] = previous
     return entries
 
 
 def remember_built_inputs(simulation):
     """Copies and branches share this snapshot, including scenario overrides."""
-    simulation._built_inputs = {
-        key: value.copy() for key, value in _inputs(simulation).items()
-    }
+    simulation._built_inputs = InputSnapshot(
+        {key: value.copy() for key, value in _inputs(simulation).items()}, {}
+    )
     simulation._inputs_may_differ = False
 
 
@@ -48,7 +117,7 @@ def current_law_at_inputs(simulation, baseline):
         yield baseline
         return
 
-    before = simulation._built_inputs
+    before = simulation._built_inputs.built
     # Current law doesn't have the inputs that a reform adds.
     known = baseline.tax_benefit_system.variables
     now = _inputs(simulation)
