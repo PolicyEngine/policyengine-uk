@@ -1056,6 +1056,21 @@ def test_source_pennies_at_the_higher_rate_limit(reverse):
         assert sim.calculate(PAYMENT, 2026) == pytest.approx([*due, 120], abs=0.01)
 
 
+@pytest.mark.parametrize("pension,due", [(100.109375, 0), (100.11, 2_514)])
+def test_loss_with_a_fraction_of_a_penny_at_the_higher_rate_limit(pension, due):
+    # Pension less loss is nothing, or £0.000625 above the £50,270 limit. Above
+    # it, £10,054 of relief and £4,000 less charge exceed the £11,540 saved.
+    person = worker(
+        50_270,
+        50_270,
+        employer_pension_contributions=29_730,
+        private_pension_income=pension,
+        trading_loss=100.109375,
+    )
+    payment = simulate(2026, [person]).calculate(PAYMENT, 2026)[0]
+    assert payment == pytest.approx(due, abs=0.02)
+
+
 @pytest.mark.parametrize("penny,due", [(-1, 0), (0, 0), (1, 637.52)])
 def test_reported_state_pension_at_the_higher_rate_limit(penny, due):
     # £41,887.60 of pay and £161.20 a week of State Pension are £50,270. The
