@@ -19,7 +19,8 @@ import pytest
 from policyengine_uk import CountryTaxBenefitSystem, Simulation
 
 YEAR = 2026
-MONTH = f"{YEAR}-06"
+# Entries for YEAR carry into this one by another route.
+NEXT_YEAR = YEAR + 1
 
 # Outputs that rank or share out the whole population, so they are meant to
 # depend on who else is simulated.
@@ -60,6 +61,10 @@ NOT_ENTERED = {
     "person_household_id",
     "person_household_role",
     "person_id",
+    # Results the model works out for one month and refuses as inputs.
+    "uc_first_reclaim_pre_benefit_cap",
+    "uc_first_reclaim_supported",
+    "uc_first_reclaim_surplus",
     # Has to agree with age.
     "date_of_birth",
 }
@@ -72,6 +77,27 @@ ENTERED_TOGETHER = {
     "state_pension_addon_weekly_base",
     "state_pension_flat_share",
 }
+
+# Entered for YEAR and compared a year later: inputs that a formula carries
+# forward or pays once, and some that core carries.
+CARRIED = [
+    "brma",
+    "child_benefit",
+    "current_education",
+    "employment_income",
+    "in_HE",
+    "is_disabled_for_benefits",
+    "ni_class_4_losses_brought_forward",
+    "pension_credit",
+    "personal_allowance",
+    "pip_dl_category",
+    "pip_m_category",
+    "region",
+    "rent",
+    "state_pension_reported",
+    "trading_loss",
+    "uc_LCWRA_element",
+]
 
 
 def home(people, **household):
@@ -192,8 +218,8 @@ def variables():
     return CountryTaxBenefitSystem().variables
 
 
-def period_for(variable):
-    return MONTH if variable.definition_period == "month" else YEAR
+def period_for(variable, year=YEAR):
+    return f"{year}-06" if variable.definition_period == "month" else year
 
 
 def value_to_enter(variable):
@@ -217,7 +243,7 @@ def value_to_enter(variable):
     )
 
 
-def simulate(entered=(), values=None):
+def simulate(entered=(), values=None, read=YEAR):
     situation = {"people": {}, "benunits": {}, "households": {}}
     for number, (people, household) in enumerate(HOMES + NEIGHBOURS):
         members = [f"person_{number}_{index}" for index in range(len(people))]
@@ -255,7 +281,7 @@ def simulate(entered=(), values=None):
         "household": len(HOMES),
     }
     return {
-        name: np.asarray(simulation.calculate(name, period_for(variable)))[
+        name: np.asarray(simulation.calculate(name, period_for(variable, read)))[
             : counts[variable.entity.key]
         ]
         for name, variable in variables().items()
@@ -264,16 +290,16 @@ def simulate(entered=(), values=None):
 
 
 @cache
-def with_nothing_entered():
-    return simulate()
+def with_nothing_entered(read=YEAR):
+    return simulate(read=read)
 
 
-def changed_outputs(entered, values=None):
-    """The outputs of the first homes that differ once ``entered`` is given to
-    their neighbours."""
+def changed_outputs(entered, values=None, read=YEAR):
+    """The outputs of the first homes for the year ``read`` that differ once
+    their neighbours are given ``entered`` for YEAR."""
     changed = set()
-    beside = simulate(entered, values)
-    for name, expected in with_nothing_entered().items():
+    beside = simulate(entered, values, read)
+    for name, expected in with_nothing_entered(read).items():
         actual = beside[name]
         if expected.dtype.kind in "fiu":
             same = np.allclose(
@@ -291,7 +317,7 @@ def changed_outputs(entered, values=None):
 
 
 # The number of groups, for variables without a formula and with one.
-GROUPS = {False: 1, True: 3}
+GROUPS = {False: 1, True: 5}
 
 
 def names_to_enter(with_formula):
@@ -315,6 +341,10 @@ def test_neighbours_inputs_change_nothing(with_formula, group):
         warnings.simplefilter("ignore")
         changed = changed_outputs(names)
     assert changed <= DEPEND_ON_THE_POPULATION
+
+
+def test_neighbours_inputs_change_nothing_a_year_later():
+    assert changed_outputs(CARRIED, read=NEXT_YEAR) <= DEPEND_ON_THE_POPULATION
 
 
 def test_population_outputs_still_depend_on_the_population():
@@ -341,5 +371,6 @@ def test_the_lists_name_real_variables():
         SLOW_OUTPUTS,
         NOT_ENTERED,
         ENTERED_TOGETHER,
+        CARRIED,
     )
     assert set().union(*lists) <= set(variables())
