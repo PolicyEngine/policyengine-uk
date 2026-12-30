@@ -92,7 +92,10 @@ SUPPLIED_INPUT_VARIABLES = frozenset(
         "additional_state_pension",
         "adjusted_net_income",
         "adp_daily_living_category",
+        "adp_mobility",
         "adp_mobility_category",
+        "pip",
+        "pip_m",
         "basic_state_pension",
         "benefit_cap_welfare_benefits",
         "bus_fare_spending",
@@ -245,7 +248,10 @@ REQUIRED_STORED_INPUTS = frozenset(
 READS_EARLIER_INPUTS = frozenset(
     {
         "adp_daily_living_category",
+        "adp_mobility",
         "adp_mobility_category",
+        "pip",
+        "pip_m",
         "current_education",
         "in_HE",
         "ni_class_4_trading_loss",

@@ -3,7 +3,7 @@
 import numpy as np
 from policyengine_core.periods import Period
 
-from policyengine_uk.model_api import select
+from policyengine_uk.model_api import WEEKS_IN_YEAR, select
 from policyengine_uk.utils.state_pension import split_amount_rows
 from policyengine_uk.utils.supplied_inputs import (
     reads_nonderived_value,
@@ -413,12 +413,64 @@ def pip_weeks(person, period, component, full_year):
     return full_year
 
 
-def _assessments(person, period, component, thresholds, adp_category):
+def _mobility_payments(person, period, living):
+    """Match supplied amounts to whole awards, to the penny, at prior rates."""
+    none = PIPCategory.NONE.index
+    standard = PIPCategory.STANDARD.index
+    enhanced = PIPCategory.ENHANCED.index
+    payments = {}
+    for name in ("pip", "pip_m", "adp_mobility"):
+        for year in supplied_input_periods(person, name):
+            start = year.start
+            if start >= period.start or start.year < 2015:
+                continue
+            amount = supplied_input(person, name, year)
+            if amount is None:
+                continue
+            gov = person.simulation.tax_benefit_system.parameters(year).gov
+            schedule = gov.dwp.pip
+            weeks = WEEKS_IN_YEAR
+            if name == "adp_mobility":
+                schedule = gov.social_security_scotland.adult_disability_payment
+                if not schedule.in_effect:
+                    continue
+            else:
+                weeks = pip_weeks(person, year, "m", weeks)
+            paid = np.rint(np.asarray(amount, dtype=float) * 100)
+            if name == "pip":
+                # Only subtract a daily living award evidenced for this year.
+                daily = next((a for y, _, a in living if y == start.year), none)
+                rates = schedule.daily_living
+                weekly = np.where(daily == enhanced, rates.enhanced, rates.standard)
+                paid = np.where(
+                    daily != none,
+                    paid - np.rint(100 * weekly * pip_weeks(person, year, "dl", weeks)),
+                    0,
+                )
+            rates = schedule.mobility
+            level = np.where(
+                paid == np.rint(100 * weeks * rates.enhanced),
+                enhanced,
+                np.where(paid == np.rint(100 * weeks * rates.standard), standard, none),
+            )
+            payments[start] = np.where(level != none, level, payments.get(start, none))
+    return payments
+
+
+def _assessments(person, period, component, thresholds, adp_category, living=()):
     """Score each year's own descriptors before applying later changes."""
     none = PIPCategory.NONE.index
-    for start, assessed, total, entered in _award_entries(
-        person, period, component, adp_category
-    ):
+    history = {
+        start: (assessed, total, entered)
+        for start, assessed, total, entered in _award_entries(
+            person, period, component, adp_category
+        )
+    }
+    payments = _mobility_payments(person, period, living) if component == "m" else {}
+    for start in sorted(history.keys() | payments.keys()):
+        assessed, total, entered = history.get(start, (False, NOT_ASSESSED, none))
+        if start in payments:
+            entered = np.where(entered != none, entered, payments[start])
         assessed = _valid_assessment(person, period, start, assessed)
         year = period.offset(start.year - period.start.year)
         evidence = activity_evidence(person, year, component)
@@ -455,7 +507,7 @@ def _mobility_limit(
     ended = np.full(person.count, -1)
     former = np.full(person.count, none)
     for year, assessed, level in _assessments(
-        person, period, "m", thresholds, adp_category
+        person, period, "m", thresholds, adp_category, living
     ):
         # A prior daily living award alone is evidence of no mobility.
         # Missing entries, including other people's defaults, are not.
