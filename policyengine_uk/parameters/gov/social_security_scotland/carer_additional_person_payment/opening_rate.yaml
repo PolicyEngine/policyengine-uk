@@ -1,0 +1,10 @@
+description: Weekly rate at which the Carer Additional Person Payment began on 15 March 2026. The rate for a whole year starts in April 2026, so the model reads none for 2025-26.
+values:
+  0001-01-01: 10.00
+metadata:
+  period: week
+  unit: currency-GBP
+  label: Carer Additional Person Payment opening rate
+  reference:
+    - title: The Carer's Assistance (Miscellaneous and Consequential Amendments, Revocation, Transitional and Saving Provisions) (Scotland) Regulations 2025 reg. 3
+      href: https://www.legislation.gov.uk/ssi/2025/340/made
