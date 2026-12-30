@@ -73,6 +73,7 @@ stops:
   - uc_is_responsible_foster_parent_of_child_under_one
   - young_carer_grant_care_weeks
   - young_carer_grant_carer_benefit_bar
+  - young_carer_grant_last_application
 
 carries:
   # A state, choice, right or stock that lasts until something changes it.
@@ -214,6 +215,7 @@ carries:
     - in_FE
     - in_HE
     - in_rural_fuel_duty_relief_area
+    - in_specified_accommodation
     - in_specified_or_temporary_accommodation
     - incapacity_benefit_long_term
     - is_apprentice
@@ -522,6 +524,7 @@ carries:
     - sparkling_cider_litres
     - spirits_litres
     - spousal_maintenance_income
+    - state_pension_increase_in_payment
     - stocks_and_shares_isa_subscriptions
     - structural_insurance_payments
     - student_loans
