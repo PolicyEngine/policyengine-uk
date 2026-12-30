@@ -1,4 +1,5 @@
 from policyengine_uk.model_api import *
+from policyengine_uk.utils.dependants_grants import grant_terms
 from policyengine_uk.utils.single_precision import whole_pence
 
 
@@ -16,7 +17,7 @@ class adult_dependants_grant_eligible(Variable):
     defined_for = "would_claim_adult_dependants_grant"
 
     def formula(person, period, parameters):
-        p = parameters(period).gov.dfe.adult_dependants_grant
+        _, _, limit = grant_terms(person, period, parameters)
         country = person.household("country", period)
         in_england = country == country.possible_values.ENGLAND
 
@@ -36,6 +37,5 @@ class adult_dependants_grant_eligible(Variable):
             & adult_eligible
             & ~adult_receives_student_finance
             & ~receives_postgraduate_loan
-            # Reg 47(1B): nil where the income exceeds the limit.
-            & (whole_pence(household_income) <= whole_pence(p.income_limit))
+            & (whole_pence(household_income) <= whole_pence(limit))
         )
