@@ -322,6 +322,10 @@ the applicable amount, in these cases:
   applicable amount leaves out the ESA components. Work-related awards from
   before 3 April 2017 still have one, and the model can't tell them from later
   awards. A family with the disability premium has no work-related component.
+  If only one partner has limited capability for work and either can claim,
+  the model assumes the partner without limited capability claims Housing
+  Benefit. Set `housing_benefit_claimant_has_limited_capability_for_work`
+  to true if the other partner claims and the disability premium is excluded.
 - A single claimant under 25 has ESA or limited capability for work. Enter
   `housing_benefit_has_main_phase_esa` for the full allowance.
 - An award such as PIP or DLA, or blindness, is entered without
