@@ -6,7 +6,10 @@ class would_claim_uc(Variable):
     entity = BenUnit
     label = "Would claim Universal Credit"
     documentation = (
-        "Whether this family would claim the Universal Credit if eligible. "
+        "For tax-credit history an affirmative household entry represents "
+        "a Universal Credit claim actually made. Even a nil award can end "
+        "Working Tax Credit unless all UC claimants have reached Pension "
+        "Credit qualifying age. "
         "Generated stochastically in the dataset using take-up rates."
     )
     definition_period = YEAR

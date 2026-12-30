@@ -112,7 +112,7 @@
     is_WTC_eligible: true
     working_tax_credit: 3456.55
   absolute_error_margin: 0.01
-- name: Case 4, a UC receipt report alone is not a claim termination trigger.
+- name: Case 4, a reported UC payment establishes a claim despite a negative choice.
   period: 2024
   input:
     people:
@@ -140,11 +140,12 @@
         region: NORTH_EAST
         tenure_type: OWNED_OUTRIGHT
   output:
-    claims_universal_credit: false
+    # SI 2014/1230 reg 8. Receipt proves a claim and ends the WTC award.
+    claims_universal_credit: true
     universal_credit_reported:
     - 1000
-    is_WTC_eligible: true
-    working_tax_credit: 3456.55
+    is_WTC_eligible: false
+    working_tax_credit: 0
   absolute_error_margin: 0.01
 - name: Case 5, a joint UC claim ends WTC reported by the working first partner.
   period: 2024

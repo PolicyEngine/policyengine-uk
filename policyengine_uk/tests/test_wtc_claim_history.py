@@ -1,4 +1,8 @@
-"""SI 2014/1230 reg 8. A UC claim ends an award even if UC pays nothing."""
+"""SI 2014/1230 reg 8. An affirmative would_claim_uc records a claim made.
+
+Even a nil UC award can end WTC unless all UC claimants have reached
+Pension Credit qualifying age.
+"""
 
 import pytest
 
