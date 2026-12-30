@@ -377,6 +377,26 @@ def test_a_share_keeps_no_household_detail(tmp_path):
     assert households
 
 
+def test_counted_once_shares_take_every_nth_component_and_reform_shares_runs():
+    """The counted-once check's cost per component comes in runs (the
+    benefits with many recipients sit together in the partition), so its
+    shares take every n-th component. The reforms' costs are even, so their
+    shares are consecutive."""
+    from policyengine_uk.utils.aggregate_impact.measure import share_items
+
+    letters = list("abcdefg")
+    assert [share_items("counted-once", letters, (k, 3)) for k in (1, 2, 3)] == [
+        ["a", "d", "g"],
+        ["b", "e"],
+        ["c", "f"],
+    ]
+    assert [share_items("reforms", letters, (k, 3)) for k in (1, 2, 3)] == [
+        ["a", "b"],
+        ["c", "d"],
+        ["e", "f", "g"],
+    ]
+
+
 def test_each_part_records_what_it_measured():
     counted_once, _ = measured("counted-once", (2, 3))
     components = PARTITION.component_variables()
@@ -384,10 +404,10 @@ def test_each_part_records_what_it_measured():
         "name": "counted-once",
         "share": [2, 3],
         "of": components,
-        "items": components[2:4],
+        "items": components[1::3],
     }
     assert [row["variable"] for row in counted_once["guard"]["components"]] == (
-        components[2:4]
+        components[1::3]
     )
     reforms, _ = measured("reforms", (1, 2))
     assert reforms["part"]["items"] == ["raise_a", "cut_a"]
@@ -529,7 +549,7 @@ def test_the_shares_check_each_component_once():
     and cost each standard reform, exactly once."""
     if not WORKFLOW.exists():
         pytest.skip("the .github folder is not part of an installed package")
-    from policyengine_uk.utils.aggregate_impact.measure import share_of
+    from policyengine_uk.utils.aggregate_impact.measure import share_items
 
     workflow = yaml.safe_load(WORKFLOW.read_text())
     matrix = workflow["jobs"]["parts"]["strategy"]["matrix"]
@@ -546,9 +566,11 @@ def test_the_shares_check_each_component_once():
         (count,) = counts
         assert sorted(entry["k"] for entry in shares) == list(range(1, count + 1))
         chosen = [
-            item for k in range(1, count + 1) for item in share_of(items, (k, count))
+            item
+            for k in range(1, count + 1)
+            for item in share_items(part, items, (k, count))
         ]
-        assert chosen == items, part
+        assert sorted(chosen, key=items.index) == items, part
     assert {entry["name"] for entry in matrix["part"]} == set(every)
 
 
