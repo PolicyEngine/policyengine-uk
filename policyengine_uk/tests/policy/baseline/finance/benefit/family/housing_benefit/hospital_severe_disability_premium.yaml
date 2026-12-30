@@ -791,7 +791,7 @@
     benefits_premiums: 4_474.60
     pension_age_severe_disability_premium: 4_474.60
 
-- name: Case 28, Northern Ireland does not acquire the new carer deeming rule.
+- name: Case 28, Northern Ireland counts both stopped carer awards.
   period: 2_026
   absolute_error_margin: 0.01
   input:
@@ -818,7 +818,9 @@
         rent: 6_240
         council_tax: 2_000
   output:
-    benefits_premiums: 8_949.20
+    # SR 2006/406 Sch 4 paras 6(7)(b) and 6(2)(b). Both partners
+    # have a carer, so (2 - 2) × £86.05 × 52 = £0.
+    benefits_premiums: 0
 
 - name: Case 29, a supplied hospital carer fact affects HB and pensioner CTR but not PC.
   period: 2_026
