@@ -101,14 +101,22 @@ class esa_exempt_work_earnings(Variable):
         personal_pension = person("personal_pension_contributions", period)
         personal_pension_from_profit = where(profit > 0, personal_pension, 0)
 
-        pay = exact_amount(person("employment_income", period))
+        pay = person("employment_income", period)
         nics = p.gov.hmrc.national_insurance
 
         def net_pay(directors):
             tax_on_pay, class_1_on_pay, pension_from_pay = esa_pay_deductions(
                 person, period, parameters, directors
             )
-            return max_(0, pay - tax_on_pay - class_1_on_pay - pension_from_pay / 2)
+            # Without Class 1, keep the original net-pay calculation,
+            # including its recovery of pennies after the deductions.
+            without_ni = exact_amount(max_(0, pay - tax_on_pay - pension_from_pay / 2))
+            employee = exact_amount(person("employee_pension_contributions", period))
+            pension = employee + where(profit > 0, 0, exact_amount(personal_pension))
+            with_ni = max_(
+                0, exact_amount(pay) - tax_on_pay - class_1_on_pay - pension / 2
+            )
+            return where(class_1_on_pay > 0, with_ni, without_ni)
 
         # Self-employment, reg 98(3) and reg 99. Reg 99(1): tax at the basic
         # rate on the profit less the personal reliefs.
@@ -183,17 +191,17 @@ def esa_pay_deductions(person, period, parameters, directors=None):
         ],
     )
     profit = max_(0, person("self_employment_income", period))
-    personal_pension = exact_amount(person("personal_pension_contributions", period))
+    personal_pension = person("personal_pension_contributions", period)
     personal_pension_from_profit = where(profit > 0, personal_pension, 0)
-    employee_pension = exact_amount(person("employee_pension_contributions", period))
+    employee_pension = person("employee_pension_contributions", period)
 
     # Employment, reg 96(3): PAYE and primary Class 1 on the pay alone.
     # Statutory sick, maternity and paternity pay are not earnings (reg
     # 95(2)(b)), so the shared bases are not used: taxable employment
     # income includes statutory sick and maternity pay, and the Class 1
     # base (ni_class_1_income) includes all three.
-    pay = exact_amount(person("employment_income", period))
-    taxable_pay = max_(0, pay - exact_amount(person("employment_deductions", period)))
+    pay = person("employment_income", period)
+    taxable_pay = max_(0, pay - person("employment_deductions", period))
     taxable_pay_after_pension = max_(
         0, taxable_pay - min_(employee_pension, taxable_pay)
     )
@@ -206,7 +214,7 @@ def esa_pay_deductions(person, period, parameters, directors=None):
     mca_reduction = person("married_couples_allowance_deduction", period)
     tax_on_pay = max_(0, tax_on_pay - mca_reduction)
     class_1_on_pay = class_1_for_earnings_test(
-        person, period, parameters, pay, directors
+        person, period, parameters, exact_amount(pay), directors
     )
     pension_from_pay = (
         employee_pension + personal_pension - personal_pension_from_profit
