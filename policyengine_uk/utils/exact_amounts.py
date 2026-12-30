@@ -11,6 +11,7 @@ from policyengine_core.parameters import get_parameter
 
 from policyengine_uk.utils.single_precision import exact_amount
 from policyengine_uk.utils.supplied_inputs import reads_nonderived_value
+from policyengine_uk.utils.unrelated_inputs import unrelated_rows
 
 # The variables that total_income and counted capital are made of, whose
 # formulas run again. Most of those with no formula at current law are here for
@@ -20,6 +21,7 @@ WORKED_OUT = frozenset(
     {
         # Income
         "capital_allowances",
+        "carried_interest_profits",
         "deductible_property_finance_costs",
         "deficiency_relief",
         "dividend_income",
@@ -116,6 +118,7 @@ TAKEN_AS_STORED = frozenset(
         "carer_support_payment",
         "carers_allowance",
         "carers_allowance_supplement",
+        "carried_interest_taxed_as_income",
         "category_d_state_pension",
         "company_car_benefit",
         "employer_ni_fixed_employer_cost_change",
@@ -163,7 +166,8 @@ class ExactAmounts:
     The model's own amount stands, whatever its parts come to, where the
     variable is entered, neutralized or abolished, where a dataset's stored
     household total is projected in place of the sum, and where the two are
-    further apart than 32-bit rounding can put them.
+    further apart than 32-bit rounding can put them. A variable that some
+    households only entered is still worked out for the others.
     """
 
     def __init__(self, population, period, parameters, exact=exact_amount):
@@ -234,22 +238,25 @@ class ExactAmounts:
             or variable.definition_period != period.unit
             or variable.is_neutralized
             or is_abolished(simulation, name, period)
-            or reads_nonderived_value(
-                population.get_holder(name), period, simulation.branch_name
-            )
             or self._is_projected_total(variable)
         ):
             return None
         applies = True
+        holder = population.get_holder(name)
+        if reads_nonderived_value(holder, period, simulation.branch_name):
+            # The rows of households that did not enter it, or None.
+            applies = unrelated_rows(holder, period, simulation.branch_name)
+            if applies is None:
+                return None
         if variable.defined_for is not None:
-            applies = (
+            applies = applies & (
                 simulation.calculate(
                     variable.defined_for, period, map_to=variable.entity.key
                 )
                 > 0
             )
-            if not np.any(applies):
-                return None
+        if not np.any(applies):
+            return None
         if formula is None:
             worked_out = self._add(variable.adds) - self._add(variable.subtracts)
         elif formula.__code__.co_argcount == 2:
@@ -258,7 +265,7 @@ class ExactAmounts:
             worked_out = formula(self, period, self._parameters)
         if worked_out is None:
             return None
-        return np.where(applies, worked_out, stored)
+        return np.where(applies, worked_out, self._exact(stored))
 
     @staticmethod
     def _sums(variable):

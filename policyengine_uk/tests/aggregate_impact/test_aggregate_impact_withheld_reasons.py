@@ -85,7 +85,7 @@ class WorldSim:
             }
         )
 
-    def calculate(self, variable, period, map_to=None, unweighted=True):
+    def calculate(self, variable, period, map_to=None, use_weights=False):
         if variable == "household_weight":
             return self.weight
         values = self.values[int(period)]
@@ -106,10 +106,10 @@ class BenunitWorldSim(WorldSim):
             entity=SimpleNamespace(key="benunit")
         )
 
-    def calculate(self, variable, period, map_to=None, unweighted=True):
+    def calculate(self, variable, period, map_to=None, use_weights=False):
         if variable == "benunit_weight":
             return self.weight[self.HOUSEHOLD]
-        return super().calculate(variable, period, map_to, unweighted)
+        return super().calculate(variable, period, map_to, use_weights)
 
     def map_result(self, values, source, target):
         assert (source, target) == ("benunit", "household")
