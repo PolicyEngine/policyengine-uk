@@ -203,3 +203,16 @@ def test_household_relief_and_government_balance(template):
         "income_tax",
     ):
         np.testing.assert_array_equal(change(name), 0)
+
+
+def test_scottish_relief_before_starter_band(template):
+    # S5M-03912(a): in 2017-18 the first band was basic (20%).
+    # No tax saved on nil pay, full £720 already saved on £30,000.
+    homes = [
+        ("SCOTLAND", [dict(employment_income=pay, personal_pension_contributions=3600)])
+        for pay in (0, 30000)
+    ]
+    sim = simulate(template, homes, 2017)
+    np.testing.assert_allclose(
+        sim.calculate(SHORTFALL, 2017), [720, 0], atol=0.01, rtol=0
+    )
