@@ -398,7 +398,8 @@ def test_foster_parent_trading_loss_with_and_without_work():
         [adult(0, FOSTER_PARENT, working), *children],
         [adult(500, FOSTER_PARENT, working), *children],
     )
-    assert results[0] == pytest.approx([0, 0, 0], abs=0.01)
+    # The placement alone gives the own child 15 x 38 x £6.61.
+    assert results[0] == pytest.approx([0, 3767.70, 0], abs=0.01)
     for result in results[1:]:
         assert result == pytest.approx([0, 3767.70, 3767.70], abs=0.01)
 
@@ -418,9 +419,11 @@ def test_foster_parent_needs_outside_work():
         ([adult(0, FOSTER_PARENT), adult(30_000)], False),
     ]
     results = award(2026, *[adults + children for adults, _ in families])
-    assert [result[-2:] for result in results] == [
-        [3_767.70 if eligible else 0] * 2 for _, eligible in families
-    ]
+    # Only the placed child needs outside work for the 15 x 38 x £6.61.
+    for result, (_, eligible) in zip(results, families):
+        assert result[-2:] == pytest.approx(
+            [3767.70, 3767.70 if eligible else 0], abs=0.01
+        )
 
 
 def test_foster_parent_has_a_child_placed():
@@ -746,10 +749,13 @@ def test_voluntary_hours_are_not_paid_work(answer):
         [carer, adult(30_000), three(2026, FOSTERED), three(2026)],
         [{**carer, "employment_income": 1}, three(2026, FOSTERED), three(2026)],
     )
-    assert results[:3] == [[0, 0, 0], [0, 0, 0], [0, 0, 0, 0]]
+    # Fostering alone gives the own three-year-old 15 x 38 x £6.61.
+    assert results[0] == pytest.approx([0, 0, 3767.70], abs=0.01)
+    assert results[1] == [0, 0, 0]
+    assert results[2] == pytest.approx([0, 0, 0, 3767.70], abs=0.01)
     # A pound of pay is paid work, unless it had ended.
     paid = 0 if answer is False else 3767.70
-    assert results[3] == pytest.approx([0, paid, paid], abs=0.01)
+    assert results[3] == pytest.approx([0, paid, 3767.70], abs=0.01)
 
 
 @pytest.mark.parametrize(
@@ -865,11 +871,11 @@ def test_own_child_limit_includes_fostering_pay(pay, expected):
     assert award(2031, family)[0] == pytest.approx([0, 0, expected], abs=0.01)
 
 
-def test_fostering_pay_alone_must_meet_ordinary_minimum():
-    # Model limit: regs 17(3)(a) and 16(3)(a)(i) waive the minimum in law.
+def test_fostering_pay_alone_has_no_minimum_for_own_child():
+    # Regs 17(3)(a) and 16(3)(a)(i) waive the minimum for 15 x 38 x £6.61.
     carer = adult(0, ONLY_FOSTERING, {"self_employment_income": 1000})
     family = [carer, three(2026, FOSTERED), three(2026)]
-    assert award(2026, family)[0] == pytest.approx([0, 0, 0], abs=0.01)
+    assert award(2026, family)[0] == pytest.approx([0, 0, 3767.70], abs=0.01)
 
 
 @pytest.mark.parametrize(
@@ -950,3 +956,52 @@ def test_exempt_carer_can_count_fostering_beside_exempt_former_worker():
         [carer, adult(30000, ended), *children],
     )
     assert [row[-1] for row in results] == pytest.approx([3767.70, 0], abs=0.01)
+
+
+@pytest.mark.parametrize("year,own", [(2022, 0), (2023, 3351.60), (2026, 3767.70)])
+def test_placement_without_care_plan_agreement(year, own):
+    # 15 x 38 x £5.88 in 2023 or £6.61 in 2026, from the April 2023 term.
+    placed = three(year, {"is_looked_after_by_local_authority": True})
+    child = three(year)
+    results = award(
+        year,
+        [adult(0, FOSTER_PARENT), placed, child],
+        [adult(1000, FOSTER_PARENT), placed, child],
+        [adult(0, FOSTER_PARENT), child],
+        [adult(0), placed, child],
+    )
+    for row in results[:2]:
+        assert row == pytest.approx([0, 0, own], abs=0.01)
+    assert results[2:] == [[0, 0], [0, 0, 0]]
+
+
+@pytest.mark.parametrize("profit", [0, 0.01, 1000, 25000])
+def test_only_reported_outside_work_counts_for_placed_child(profit):
+    children = [three(2026, FOSTERED), three(2026)]
+    carer = adult(0, FOSTER_PARENT, {"self_employment_income": profit})
+    omitted, declined = award(
+        2026, [carer, *children], [{**carer, ANSWER: False}, *children]
+    )
+    assert omitted == pytest.approx([0, 3767.70 if profit else 0, 3767.70], abs=0.01)
+    assert declined == pytest.approx([0, 0, 3767.70], abs=0.01)
+
+
+def test_nil_profit_waives_only_the_carers_minimum():
+    carer = adult(0, FOSTER_PARENT, {ANSWER: False})
+    children = [three(2026, FOSTERED), three(2026)]
+    # Partner needs £12.71 x 16 x 52. Both adults keep the £100,000 ceiling.
+    minimum = 10_574.72
+    for pay in (0, minimum - 0.01, minimum, minimum + 0.01):
+        result = award(2026, [carer, adult(pay), *children])[0]
+        own = 3767.70 if pay >= minimum else 0
+        assert result == pytest.approx([0, 0, 0, own], abs=0.01)
+    for income in (99_999.99, 100_000, 100_000.01):
+        limit = {"adjusted_net_income": income}
+        results = award(
+            2026,
+            [{**carer, **limit}, adult(30000), *children],
+            [carer, adult(30000, limit), *children],
+        )
+        for row in results:
+            own = 3767.70 if income <= 100_000 else 0
+            assert row == pytest.approx([0, 0, 0, own], abs=0.01)
