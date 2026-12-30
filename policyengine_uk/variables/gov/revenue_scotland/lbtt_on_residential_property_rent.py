@@ -17,5 +17,9 @@ class lbtt_on_residential_property_rent(Variable):
     def formula(household, period, parameters):
         lbtt = parameters(period).gov.revenue_scotland.lbtt
         rent_value = household("new_residential_lease_rent_net_present_value", period)
-        charge = lbtt.rent.calc(rent_value)
+        already_charged = household(
+            "new_residential_lease_rent_net_present_value_already_charged", period
+        )
+        bands = lbtt.rent
+        charge = max_(bands.calc(rent_value) - bands.calc(already_charged), 0)
         return where(lbtt.residential_lease_exempt, 0, charge)

@@ -113,8 +113,9 @@ from .privacy import MIN_CELL, count_text, small
 
 def _raw(sim, variable, period):
     try:
-        result = sim.calculate(variable, period, unweighted=True)
+        result = sim.calculate(variable, period, use_weights=False)
     except TypeError:
+        # The base commit's class may have no ``use_weights`` yet.
         result = sim.calculate(variable, period)
     return np.asarray(getattr(result, "values", result))
 

@@ -1,6 +1,7 @@
 from policyengine_uk.model_api import *
 from policyengine_uk.variables.gov.dwp.housing_benefit.non_dep_deduction._non_dependants import (
     has_earned_income,
+    lives_elsewhere,
 )
 from policyengine_uk.variables.gov.local_authorities.council_tax_reduction._legacy import (
     is_full_time_student_non_dep,
@@ -16,14 +17,15 @@ class housing_benefit_non_dep_deduction_exempt(Variable):
         "SI 2006/214 reg 55(7)(e)); a non-dependant on State Pension Credit "
         "(reg 74(10); reg 55(9)); and a non-dependant under 25 on Income "
         "Support or income-based JSA, or entitled to Universal Credit "
-        "calculated on no earned income (reg 74(8); reg 55(8)); and the "
+        "calculated on no earned income (reg 74(8); reg 55(8)); the "
         "claimant's son, daughter or step-child who is away on armed forces "
         "operations (reg 74(7)(g); reg 55(7)(g); "
-        "is_away_on_armed_forces_operations). Not modelled: "
+        "is_away_on_armed_forces_operations); and a hospital patient of more "
+        "than 52 weeks (reg 74(7)(f); reg 55(7)(f); "
+        "is_hospital_patient_for_over_52_weeks). Not modelled: "
         "a working student's summer vacation (reg 74(7)(d)), under-25s on "
         "assessment-phase income-related ESA (no ESA group input), youth "
-        "training allowances, a normal home elsewhere, and absence in hospital "
-        "or prison."
+        "training allowances, a normal home elsewhere, and absence in prison."
     )
     definition_period = YEAR
     reference = (
@@ -66,6 +68,7 @@ class housing_benefit_non_dep_deduction_exempt(Variable):
         return (
             full_time_student
             | away_on_operations
+            | lives_elsewhere(person, period)
             | on_pension_credit
             | (
                 under_age_limit
