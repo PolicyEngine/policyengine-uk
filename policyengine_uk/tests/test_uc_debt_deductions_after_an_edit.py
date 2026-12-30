@@ -241,3 +241,122 @@ def test_welsh_childcare_limit_after_pay_edit():
         8746.0800, abs=0.001
     )
     assert sim.calculate("wales_childcare_offer", 2026)[0] == 0
+
+
+def weighted_singles(count, reform, family=None, **person):
+    import pandas as pd
+
+    from policyengine_uk import Microsimulation
+    from policyengine_uk.data import UKMultiYearDataset, UKSingleYearDataset
+
+    ids = np.arange(1, count + 1)
+    rows = UKSingleYearDataset(
+        person=pd.DataFrame(
+            dict(
+                person_id=ids,
+                person_benunit_id=ids,
+                person_household_id=ids,
+                age=35,
+                **person,
+            )
+        ),
+        benunit=pd.DataFrame(
+            dict(benunit_id=ids, uc_deduction_random_draw=0.2, **(family or {}))
+        ),
+        household=pd.DataFrame(
+            dict(household_id=ids, region="LONDON", household_weight=1.0)
+        ),
+        fiscal_year=2026,
+    )
+    return Microsimulation(
+        dataset=UKMultiYearDataset(datasets=[rows]),
+        reform=reform,
+        warn_on_missing_takeup_inputs=False,
+    )
+
+
+def test_dynamics_keeps_pay_before_response():
+    sim = weighted_singles(
+        1,
+        uc_reform("means_test.reduction_rate", 0.40),
+        employment_income=9300,
+        hours_worked=1820,
+        is_male=True,
+    )
+    sim.apply_dynamics(2026)
+    # Regs 22 and 36. Only the response takes pay below £5,098.80 / 55%.
+    pay = np.asarray(sim.calculate("employment_income", 2026))[0]
+    assert pay * 0.55 < 5098.8000
+    assert np.asarray(sim.calculate("uc_deductions", 2026))[0] == 0.0000
+    assert np.asarray(sim.calculate("universal_credit", 2026))[0] == pytest.approx(
+        5098.8000 - 0.40 * pay, abs=0.001
+    )
+    sim.set_input("employment_income", 2026, [8672])
+    assert np.asarray(sim.calculate("uc_deductions", 2026))[0] == pytest.approx(
+        764.8200, abs=0.001
+    )
+
+
+def test_carers_starting_uc_on_a_pay_step():
+    from policyengine_uk.dynamics.progression import calculate_derivative
+
+    case = singles(regions=["LONDON"] * 3, age=35, employment_income=8900)
+    for key, iidb in zip(("0", "1"), (2000, 1000)):
+        case["people"][key].update(
+            employment_income={2026: 10500}, care_hours={2026: 35}, iidb={2026: iidb}
+        )
+    sim = Simulation(situation=case, reform=uc_reform("means_test.reduction_rate", 0.4))
+    # Regs 22, 30, 36 and 66. £7,610.88 less 55% of £11,500 and IIDB
+    # leaves only the second carer on UC under current law. At 40% they
+    # get £1,010.88 and £2,010.88 - £764.82. Both lose £4,495.40 of
+    # Carer's Allowance and save £485.08 tax. The third keeps their debt.
+    gains = np.array([-1999.4400, -1764.2600, 600.0000])
+    assert sim.calculate("marginal_tax_rate", 2026) == pytest.approx(1 - gains / 1000)
+    assert sim.calculate("marginal_tax_rate_wrt_employer_cost", 2026) == pytest.approx(
+        1 - gains / 1150
+    )
+    assert np.asarray(
+        calculate_derivative(sim, "household_net_income", year=2026)
+    ) == pytest.approx([-1.9994, -1.7643, 0.6000])
+
+
+def test_subsample_keeps_current_law_health_element():
+    sim = weighted_singles(
+        3,
+        uc_reform("rebalancing.protected_health_element", 600),
+        family=dict(
+            uc_LCWRA_element=5157.60, uc_receives_new_claimant_health_element=False
+        ),
+        private_pension_income=11000,
+    )
+    sim.subsample(n=1, time_period=2026, seed=3653)
+    # £5,098.80 + £5,157.60 < £11,000. Only £600 x 12 creates UC.
+    assert np.asarray(sim.calculate("universal_credit", 2026)) == pytest.approx(
+        [1298.8000], abs=0.001
+    )
+
+
+def test_response_preserves_an_earlier_edit_in_a_subset():
+    from policyengine_uk.utils.current_law import store_response
+    from policyengine_uk.utils.household_subset import household_subset
+
+    sim = Simulation(
+        situation=singles(regions=["LONDON"] * 3, age=35, employment_income=8900),
+        reform=uc_reform("means_test.reduction_rate", 0.40),
+    )
+    sim.set_input("employment_income", 2026, [8900, 9300, 8900])
+    store_response(sim, "employment_income", 2026, [8672, 8672, 8672])
+    # Only £9,300 exhausts £5,098.80 at 55%. At £8,900 the debt is
+    # 15% of £5,098.80. A subsequent real edit at the same pay counts.
+    with household_subset(sim, "last_two", np.array([False, True, True])) as subset:
+        branch = subset.simulation
+        assert branch.calculate("uc_deductions", 2026) == pytest.approx(
+            [0.0000, 764.8200], abs=0.001
+        )
+        branch.set_input("employment_income", 2026, [8672, 8672])
+        assert branch.calculate("uc_deductions", 2026) == pytest.approx(
+            [764.8200, 764.8200], abs=0.001
+        )
+    assert sim.calculate("uc_deductions", 2026) == pytest.approx(
+        [764.8200, 0.0000, 764.8200], abs=0.001
+    )
