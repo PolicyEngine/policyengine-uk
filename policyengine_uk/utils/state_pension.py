@@ -133,6 +133,7 @@ def record_split_omissions(person, situation, builder, *, extra_names=()):
         *week_inputs,
         *extra_names,
         *family_inputs,
+        "is_dependent_child_for_student_support",
     ):
         if name not in builder.input_buffer:
             continue
@@ -150,6 +151,21 @@ def record_split_omissions(person, situation, builder, *, extra_names=()):
                     (branch, when): get_stored_input(holder, when, branch)
                     for branch, when in omitted
                 }
+
+    # A partial Boolean input bypasses the formula for the whole population.
+    # Restore only missing rows once the family role entries are available.
+    dependency = "is_dependent_child_for_student_support"
+    if dependency in builder.input_buffer:
+        from policyengine_uk.variables.gov.dfe.is_dependent_child_for_student_support import (
+            inferred_dependency,
+        )
+
+        holder = person.get_holder(dependency)
+        for (branch, when), missing in getattr(holder, "_split_omissions", {}).items():
+            entered = get_stored_input(holder, when, branch)
+            if entered is not None:
+                values = np.where(missing, inferred_dependency(person, when), entered)
+                holder.set_input(when, values, branch)
 
 
 def split_amount_rows(person, name, period, value):
