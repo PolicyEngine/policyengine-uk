@@ -11,7 +11,9 @@ def positive_profits(person, period, *, include_room=True):
     uk = exact_amount(person("property_income", period)) - overseas
     if include_room:
         uk += exact_amount(person("taxable_rent_a_room_income", period))
-    return np.maximum(uk, 0) + np.maximum(overseas, 0)
+    # Taking the overseas part off and adding it back leaves tiny fractions,
+    # which would put gross receipts of the same amount below the profits.
+    return np.round(np.maximum(uk, 0) + np.maximum(overseas, 0), 6)
 
 
 def separate_profits(person, period):
