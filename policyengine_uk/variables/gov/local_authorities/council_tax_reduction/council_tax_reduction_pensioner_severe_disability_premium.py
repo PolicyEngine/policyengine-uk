@@ -3,7 +3,7 @@ from policyengine_uk.variables.gov.dwp.housing_benefit.housing_benefit_severe_di
     _has_counted_resident,
 )
 from policyengine_uk.variables.gov.local_authorities.council_tax_reduction._hospital_stay import (
-    listed_carers,
+    has_listed_carer,
     receives_only,
     stated_carer_benefit_counts,
     stopped_benefit_counts,
@@ -59,10 +59,12 @@ class council_tax_reduction_pensioner_severe_disability_premium(Variable):
         "keeps it, including a couple who do not both have a benefit that their "
         "scheme lists. England and Wales also count a suspended armed "
         "forces independence payment as paid, for which the model has no input. "
-        "Explicit care relationships take precedence. Otherwise, match each "
-        "resident carer to at most one eligible person, excluding people whose "
-        "carer award stopped. Count a listed carer only where every equally "
-        "preferred match gives the person one. "
+        "is_cared_for_by_carer_benefit_recipient says who has a paid carer. The "
+        "carer doesn't count where the benefit stated for them is one that the "
+        "scheme leaves out, or where none is stated and a carer at home who "
+        "could be theirs gets only such a benefit. If another carer at home who "
+        "could be theirs gets a listed benefit, a couple without the shared "
+        "premium get none here either. "
         "council_tax_reduction_premiums reads this variable only for a "
         "pensioner whose benefit unit's claimant is the applicant."
     )
@@ -223,18 +225,24 @@ def hospital_premium(benunit, period, parameters, baseline, *, welsh_working_age
         )
         # Para 6(2)(b) (Scotland 7(2)(b)) allows a paid carer for only one of the
         # couple.
-        paid_carer, possible_carer, listed_at_home = listed_carers(
+        paid_carer = has_listed_carer(
             person,
             period,
-            carer_award_stopped,
             support_payment_counts=support_payment_counts,
             carer_element_counts=carer_element_counts,
         )
         both_have_a_carer = (
             benunit.sum(claimant_or_partner & (stopped_carer | paid_carer)) == 2
         )
-        # For explicitly named care with an uncertain benefit, retain the
-        # shared premium's answer where both could have listed carers.
+        # Where one carer at home gets a listed benefit and another doesn't, and
+        # nobody says whose carer is whose, keep the shared premium's answer.
+        possible_carer, listed_at_home = has_listed_carer(
+            person,
+            period,
+            support_payment_counts=support_payment_counts,
+            carer_element_counts=carer_element_counts,
+            possibly=True,
+        )
         needs_one = claimant_or_partner & ~stopped_carer & possible_carer
         both_might_have_a_carer = (
             benunit.sum(claimant_or_partner & (stopped_carer | possible_carer)) == 2

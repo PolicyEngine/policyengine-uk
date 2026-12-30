@@ -21,7 +21,9 @@ class is_cared_for_by_carer_benefit_recipient(Variable):
         "one person has an allowance or a carer element for caring for the "
         "same severely disabled person (s.70(7ZA) to (7ZC) and (7A); before "
         "16 November 2023, s.70(7) contained both rules). The model makes no "
-        "one their own carer. A "
+        "one their own carer, and gives none to somebody whose carer's award "
+        "stopped because of their hospital stay "
+        "(would_be_cared_for_by_carer_benefit_recipient_but_for_hospital_stay). A "
         "carer cares for someone in their own benefit unit if they can: a "
         "claimant or partner first, then another member such as a disabled "
         "child. Every other carer in the household, including one left over "
@@ -88,7 +90,14 @@ class is_cared_for_by_carer_benefit_recipient(Variable):
 
     def formula(person, period, parameters):
         claimant_or_partner = person("is_claimant_or_partner", period)
-        could_be_cared_for = person("is_severely_disabled_for_carers_allowance", period)
+        # Nobody is paid for caring for someone whose hospital stay stopped the
+        # award, so a carer at home cares for somebody else.
+        could_be_cared_for = person(
+            "is_severely_disabled_for_carers_allowance", period
+        ) & ~person(
+            "would_be_cared_for_by_carer_benefit_recipient_but_for_hospital_stay",
+            period,
+        )
         receives = person("receives_carer_benefit", period)
         # An award of Universal Credit which includes the carer element counts
         # as a carer too. A partner's carer element adds no second carer for
