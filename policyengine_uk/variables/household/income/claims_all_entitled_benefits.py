@@ -1,5 +1,6 @@
 from policyengine_uk.model_api import *
 from policyengine_uk.utils.data_source import built_from_data
+from policyengine_uk.utils.supplied_inputs import is_supplied_input
 
 
 class claims_all_entitled_benefits(Variable):
@@ -20,7 +21,8 @@ class claims_all_entitled_benefits(Variable):
         "Credit report doesn't count where nobody could claim it yet "
         "(is_universal_credit_in_operation). In Northern Ireland in 2015-16 "
         "to 2017-18 before rollout, tax credit reports alone also leave "
-        "working-age families free to claim the other benefits. "
+        "working-age families free to claim the other benefits, but not the "
+        "other tax credit. "
         "Council Tax "
         "Reduction, Pension Credit and Child Benefit are not among these "
         "seven: reporting only Pension Credit still leaves this flag true. In "
@@ -73,3 +75,19 @@ class claims_all_entitled_benefits(Variable):
                 ~in_operation & working_age, other_reports, older_benefits
             )
         return older_benefits + universal_credit * in_operation < 1
+
+
+def claims_unreported_tax_credits(benunit, period):
+    """Whether the family claims a tax credit that it doesn't report.
+
+    A report of one tax credit says that the family doesn't claim the other,
+    even where it leaves the other benefits open. An entered
+    claims_all_entitled_benefits says that it claims both.
+    """
+    name = "claims_all_entitled_benefits"
+    claims = benunit(name, period)
+    reports = ["child_tax_credit_reported", "working_tax_credit_reported"]
+    one_reported = claims & (add(benunit, period, reports) >= 1)
+    if not one_reported.any() or is_supplied_input(benunit, name, period, claims):
+        return claims
+    return claims & ~one_reported
