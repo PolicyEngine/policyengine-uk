@@ -118,9 +118,9 @@ def _scottish_student_conditions(benunit, period, parameters, working_age_scotla
         | (level == level.possible_values.UPPER_SECONDARY)
         | (level == level.possible_values.POST_SECONDARY)
     )
-    started_before_21 = (
-        person("age_started_or_accepted_current_education_or_training", period) < 21
-    )
+    start = person("age_started_or_accepted_current_education_or_training", period)
+    # At 21 retain the award if the start of this course is unknown.
+    started_before_21 = (start < 21) | (start == 1000)
     young = (
         person("is_child_for_child_benefit", period)
         | person("is_qualifying_young_person_for_child_benefit", period)
