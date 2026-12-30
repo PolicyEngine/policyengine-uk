@@ -5,7 +5,11 @@ class is_couple(Variable):
     value_type = bool
     entity = BenUnit
     label = "Claimant has a partner"
-    documentation = "Whether the claimant is a member of a couple."
+    documentation = (
+        "Whether the claimant is a member of a couple. Entering false doesn't "
+        "split two adults of one benefit unit: give each a benefit unit in "
+        "the same household."
+    )
     definition_period = YEAR
 
     def formula(benunit, period, parameters):

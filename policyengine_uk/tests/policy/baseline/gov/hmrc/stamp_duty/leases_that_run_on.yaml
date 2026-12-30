@@ -1,0 +1,206 @@
+- name: London home in 2008-09
+  # 1% above £125,000 on 1 January.
+  period: 2008
+  absolute_error_margin: 0.01
+  input:
+    region: [LONDON, LONDON, LONDON]
+    new_residential_lease_rent_net_present_value_reported: [174999, 175000, 175001]
+  output:
+    stamp_duty_land_tax: [499.99, 500, 500.01]
+
+- name: London home in 2009-10
+  # 1% above £175,000 on 1 January.
+  period: 2009
+  absolute_error_margin: 0.01
+  input:
+    region: [LONDON, LONDON, LONDON]
+    new_residential_lease_rent_net_present_value_reported: [174999, 175000, 175001]
+  output:
+    stamp_duty_land_tax: [0, 0, 0.01]
+
+- name: London home in 2010-11
+  # 1% above £125,000 on 1 January.
+  period: 2010
+  absolute_error_margin: 0.01
+  input:
+    region: [LONDON, LONDON, LONDON]
+    new_residential_lease_rent_net_present_value_reported: [174999, 175000, 175001]
+  output:
+    stamp_duty_land_tax: [499.99, 500, 500.01]
+
+- name: Leeds and Scottish shops staying for year eleven from a June 2015 grant
+  # Ten discounted rents total £498,996.32. Only 1% of £60,000 / 1.035^11 is new.
+  period: 2015
+  absolute_error_margin: 0.01
+  input:
+    region: [YORKSHIRE, SCOTLAND]
+    non_residential_rent: [60000, 60000]
+    new_non_residential_lease_term: [11, 11]
+    new_non_residential_lease_rent_net_present_value_already_charged: [498996.32, 498996.32]
+  output:
+    stamp_duty_land_tax: [410.97, 0]
+    land_and_buildings_transaction_tax: [0, 410.97]
+
+- name: Welsh shop staying for year eleven under LTT
+  # 1% of the difference between eleven and ten discounted £60,000 rents.
+  period: 2018
+  absolute_error_margin: 0.01
+  input:
+    region: WALES
+    new_non_residential_lease_rent_net_present_value_reported: 540093.06
+    new_non_residential_lease_rent_net_present_value_already_charged: 498996.32
+  output:
+    land_transaction_tax: 410.97
+
+- name: Year twelve of a 25-year shop lease in Leeds
+  # No new term or continuation this year.
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    region: YORKSHIRE
+    non_residential_rent: 60000
+  output:
+    stamp_duty_land_tax: 0
+
+- name: Home with no lease entries
+  # Rent alone creates no charge.
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    region: LONDON
+    rent: 600000
+  output:
+    stamp_duty_land_tax: 0
+
+- name: No refund when the earlier value is higher
+  # £500 less £600 is floored at zero.
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    region: LONDON
+    new_non_residential_lease_rent_net_present_value_reported: 200000
+    new_non_residential_lease_rent_net_present_value_already_charged: 210000
+  output:
+    stamp_duty_land_tax: 0
+
+- name: Earlier home value either side of each band in LONDON in 2026
+  # £100 above each threshold. The last pound below it bears 0% or 1%, the next 1% or 2%.
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    region: [LONDON, LONDON, LONDON]
+    new_residential_lease_rent_net_present_value_reported: [125100, 125100, 125100]
+    new_residential_lease_rent_net_present_value_already_charged: [124999, 125000, 125001]
+  output:
+    stamp_duty_land_tax: [1, 1, 0.99]
+
+- name: Earlier home value either side of each band in LONDON in 2009
+  # £100 above each threshold. The last pound below it bears 0% or 1%, the next 1% or 2%.
+  period: 2009
+  absolute_error_margin: 0.01
+  input:
+    region: [LONDON, LONDON, LONDON]
+    new_residential_lease_rent_net_present_value_reported: [175100, 175100, 175100]
+    new_residential_lease_rent_net_present_value_already_charged: [174999, 175000, 175001]
+  output:
+    stamp_duty_land_tax: [1, 1, 0.99]
+
+- name: Earlier home value either side of each band in LONDON in 2023
+  # £100 above each threshold. The last pound below it bears 0% or 1%, the next 1% or 2%.
+  period: 2023
+  absolute_error_margin: 0.01
+  input:
+    region: [LONDON, LONDON, LONDON]
+    new_residential_lease_rent_net_present_value_reported: [250100, 250100, 250100]
+    new_residential_lease_rent_net_present_value_already_charged: [249999, 250000, 250001]
+  output:
+    stamp_duty_land_tax: [1, 1, 0.99]
+
+- name: Earlier home value either side of each band in LONDON in 2021
+  # £100 above each threshold. The last pound below it bears 0% or 1%, the next 1% or 2%.
+  period: 2021
+  absolute_error_margin: 0.01
+  input:
+    region: [LONDON, LONDON, LONDON]
+    new_residential_lease_rent_net_present_value_reported: [500100, 500100, 500100]
+    new_residential_lease_rent_net_present_value_already_charged: [499999, 500000, 500001]
+  output:
+    stamp_duty_land_tax: [1, 1, 0.99]
+
+- name: Earlier shop value either side of each band in NORTHERN_IRELAND in 2026
+  # £100 above each threshold. The last pound below it bears 0% or 1%, the next 1% or 2%.
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    region: [NORTHERN_IRELAND, NORTHERN_IRELAND, NORTHERN_IRELAND, NORTHERN_IRELAND, NORTHERN_IRELAND, NORTHERN_IRELAND]
+    new_non_residential_lease_rent_net_present_value_reported: [150100, 150100, 150100, 5000100, 5000100, 5000100]
+    new_non_residential_lease_rent_net_present_value_already_charged: [149999, 150000, 150001, 4999999, 5000000, 5000001]
+  output:
+    stamp_duty_land_tax: [1, 1, 0.99, 2.01, 2, 1.98]
+
+- name: Earlier shop value either side of each band in SCOTLAND in 2026
+  # £100 above each threshold. The last pound below it bears 0% or 1%, the next 1% or 2%.
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    region: [SCOTLAND, SCOTLAND, SCOTLAND, SCOTLAND, SCOTLAND, SCOTLAND]
+    new_non_residential_lease_rent_net_present_value_reported: [150100, 150100, 150100, 2000100, 2000100, 2000100]
+    new_non_residential_lease_rent_net_present_value_already_charged: [149999, 150000, 150001, 1999999, 2000000, 2000001]
+  output:
+    land_and_buildings_transaction_tax: [1, 1, 0.99, 2.01, 2, 1.98]
+
+- name: Earlier shop value either side of each band in WALES in 2026
+  # £100 above each threshold. The last pound below it bears 0% or 1%, the next 1% or 2%.
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    region: [WALES, WALES, WALES, WALES, WALES, WALES]
+    new_non_residential_lease_rent_net_present_value_reported: [225100, 225100, 225100, 2000100, 2000100, 2000100]
+    new_non_residential_lease_rent_net_present_value_already_charged: [224999, 225000, 225001, 1999999, 2000000, 2000001]
+  output:
+    land_transaction_tax: [1, 1, 0.99, 2.01, 2, 1.98]
+
+- name: London home continued under the £60000 nil band in 2005
+  # Only £100 lies above the band, of which up to £1 was already assessed.
+  period: 2005
+  absolute_error_margin: 0.01
+  input:
+    region: [LONDON, LONDON, LONDON]
+    new_residential_lease_rent_net_present_value_reported: [60100, 60100, 60100]
+    new_residential_lease_rent_net_present_value_already_charged: [59999, 60000, 60001]
+  output:
+    stamp_duty_land_tax: [1, 1, 0.99]
+
+- name: London home continued under the £120000 nil band in 2006
+  # Only £100 lies above the band, of which up to £1 was already assessed.
+  period: 2006
+  absolute_error_margin: 0.01
+  input:
+    region: [LONDON, LONDON, LONDON]
+    new_residential_lease_rent_net_present_value_reported: [120100, 120100, 120100]
+    new_residential_lease_rent_net_present_value_already_charged: [119999, 120000, 120001]
+  output:
+    stamp_duty_land_tax: [1, 1, 0.99]
+
+- name: Welsh shop granted in 2015 keeps SDLT for its eleventh year
+  # Before devolution, the same £41,096.74 increase as in Leeds bears 1%.
+  period: 2015
+  absolute_error_margin: 0.01
+  input:
+    region: WALES
+    new_non_residential_lease_rent_net_present_value_reported: 540093.06
+    new_non_residential_lease_rent_net_present_value_already_charged: 498996.32
+  output:
+    stamp_duty_land_tax: 410.97
+    land_transaction_tax: 0
+
+- name: A 2015 shop keeps the grant rate above £5 million
+  # The 2% band had not started. The whole £10,000 increase bears 1%.
+  period: 2015
+  absolute_error_margin: 0.01
+  input:
+    region: YORKSHIRE
+    new_non_residential_lease_rent_net_present_value_reported: 5010000
+    new_non_residential_lease_rent_net_present_value_already_charged: 5000000
+  output:
+    stamp_duty_land_tax: 100

@@ -138,11 +138,17 @@ def disregarded_for_council_tax_discount_by_non_dep_rule(person, period):
     and is_relevant_person_for_council_tax_exemption put those students with
     other people, so neither they nor is_disregarded_for_council_tax_discount
     are read here. A foreign language assistant, for example, is such a student
-    (SI 1992/548 art 4) without being a full-time student."""
+    (SI 1992/548 art 4) without being a full-time student. An apprentice isn't
+    one: paragraph 4 names apprentices beside students. So STUDENTS_ETC counts
+    for somebody entered as an apprentice."""
     category = person("council_tax_liability_disregard_category", period)
     return (
         disregarded_for_child_benefit(person, period)
         | (category == category.possible_values.SEVERELY_MENTALLY_IMPAIRED)
+        | (
+            (category == category.possible_values.STUDENTS_ETC)
+            & person("is_apprentice", period)
+        )
         | person("has_other_council_tax_discount_disregard", period)
     )
 

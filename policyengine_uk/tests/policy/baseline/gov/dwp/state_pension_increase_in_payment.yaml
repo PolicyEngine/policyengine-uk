@@ -1,0 +1,252 @@
+- name: A total already in payment overrides 108 weeks and is taxed once
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    age: 68
+    state_pension_reported: 15600
+    state_pension_weeks_deferred: 108
+    state_pension_increase_in_payment: 1560
+  output:
+    state_pension_deferral_increase: 1560
+    state_pension: 15600
+    income_tax: (15600 - 12570) * 0.2
+
+- name: A later total includes the increase despite weeks carried from 2025
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    age: 68
+    state_pension_reported:
+      2025: 11973
+      2026: 14038.96
+    state_pension_weeks_deferred:
+      2025: 108
+    state_pension_increase_in_payment: 1491.36
+  output:
+    new_state_pension: 241.30 * 52
+    state_pension_deferral_increase: 1491.36
+    state_pension: 14038.96
+
+- name: An older pension keeps its age addition and Pension Credit counts the total once
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    age: 82
+    state_pension_reported: 7813
+    state_pension_weeks_deferred: 50
+    state_pension_increase_in_payment: 520
+  output:
+    basic_state_pension: 140 * 52
+    state_pension_age_addition: 13
+    state_pension: 7813
+    pension_credit_income: 7813
+    pension_credit_entitlement: 238 * 52 - 7813
+
+- name: Only the increase grows with September prices on a carried report
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    age: [69, 79]
+    state_pension_reported:
+      2025: [8800, 8800]
+    state_pension_increase_in_payment:
+      2025: [1000, 1000]
+    state_pension_weeks_deferred: [108, 50]
+  output:
+    state_pension_deferral_increase: [1038, 1038]
+    state_pension: [8838, 8838]
+
+- name: A second entry replaces the first including zero and caps at the report
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    age: [68, 68, 68]
+    state_pension_reported:
+      2025: [7800, 7800, 7800]
+      2026: [7800, 7800, 7800]
+    state_pension_increase_in_payment:
+      2025: [520, 520, 520]
+      2026: [0, 7800, 7801]
+    state_pension_weeks_deferred: [108, 108, 108]
+  output:
+    state_pension_deferral_increase: [0, 7800, 7800]
+    new_state_pension: [7800, 0, 0]
+    state_pension: [7800, 7800, 7800]
+
+- name: A fresh report includes the price rise on last year's declared amount
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    age: 69
+    state_pension_reported:
+      2025: 8800
+      2026: 9038
+    state_pension_increase_in_payment:
+      2025: 1000
+    state_pension_weeks_deferred: 108
+  output:
+    state_pension_deferral_increase: 1000 * 1.038
+    new_state_pension: 8000
+    state_pension: 9038
+
+- name: Zero cancels weeks for one pensioner while the other still earns twelve per cent
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    people:
+      first:
+        age: 68
+        state_pension_reported: 7800
+        state_pension_weeks_deferred: 108
+        state_pension_increase_in_payment: 0
+      second:
+        age: 68
+        state_pension_reported: 7800
+        state_pension_weeks_deferred: 108
+    benunits:
+      a:
+        members: [first]
+      b:
+        members: [second]
+    households:
+      one:
+        members: [first]
+      two:
+        members: [second]
+  output:
+    state_pension_deferral_increase: [0, 936]
+    state_pension: [7800, 8736]
+
+- name: An increase covering the whole older pension leaves no age addition to pay twice
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    age: 82
+    state_pension_reported: 7800
+    state_pension_increase_in_payment: 7801
+  output:
+    state_pension_age_addition: 0
+    state_pension_deferral_increase: 7800
+    state_pension: 7800
+
+- name: A partner's zero leaves the increase that the other entered the year before
+  # £520 x 1.038 is part of the £11,503.96, so the 25 weeks add nothing.
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    people:
+      first:
+        age: 79
+        state_pension_reported: {2025: 10995.40, 2026: 11503.96}
+        state_pension_weeks_deferred: {2025: 25}
+        state_pension_increase_in_payment: {2025: 520}
+      second:
+        age: 69
+        state_pension_reported: {2025: 10400, 2026: 10899.20}
+        state_pension_increase_in_payment: {2026: 0}
+    benunits:
+      couple:
+        members: [first, second]
+    households:
+      home:
+        members: [first, second]
+  output:
+    state_pension_deferral_increase: [539.76, 0]
+    state_pension: [11503.96, 10899.20]
+
+- name: Each partner's increase rises from the year in which it was entered
+  # £500 x 1.017 x 1.038 and £500 x 1.038 (September CPI of 2024 and 2025).
+  period: 2026
+  absolute_error_margin: 0.05
+  input:
+    people:
+      first:
+        age: 75
+        state_pension_reported: {2024: 7800}
+        state_pension_increase_in_payment: {2024: 500}
+      second:
+        age: 75
+        state_pension_reported: {2024: 7800}
+        state_pension_increase_in_payment: {2025: 500}
+    benunits:
+      couple:
+        members: [first, second]
+    households:
+      home:
+        members: [first, second]
+  output:
+    state_pension_deferral_increase: [527.82, 519]
+
+- name: A pension entered eleven years earlier without an increase is still paid
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    age: {2026: 81}
+    state_pension_reported: {2015: 6029.40}
+  output:
+    state_pension_age_addition: 13
+    state_pension: 6029.40
+
+- name: An increase entered eleven years earlier has risen with every September's prices
+  # £533 x 1.01 x 1.03 x 1.024 x 1.017 x 1.005 x 1.031 x 1.101 x 1.067 x 1.017
+  # x 1.038 = £742.00. Prices fell in
+  # September 2015, so nothing rose in April 2016.
+  period: 2026
+  absolute_error_margin: 0.05
+  input:
+    age: {2026: 81}
+    state_pension_reported: {2015: 6562.40}
+    state_pension_increase_in_payment: {2015: 533}
+    state_pension_weeks_deferred: {2015: 45}
+  output:
+    state_pension_deferral_increase: 742.00
+    state_pension: 6029.40 + 742.00
+
+- name: A zero for the next year ends the increase and its yearly rise
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    age: 79
+    state_pension_reported: {2025: 10138.96}
+    state_pension_increase_in_payment: {2025: 963.56, 2026: 0}
+  output:
+    state_pension_deferral_increase: 0
+    state_pension: 10138.96
+
+- name: An increase that is the whole pension rises with prices in the next year
+  # The stored price index is rounded, which is 1.5p here.
+  period: 2026
+  absolute_error_margin: 0.02
+  input:
+    age: 69
+    state_pension_reported: {2025: 7800}
+    state_pension_increase_in_payment: {2025: 7801}
+  output:
+    new_state_pension: 0
+    state_pension_deferral_increase: 7800 * 1.038
+    state_pension: 7800 * 1.038
+
+- name: A report with only part of the age addition left pays that part
+  # £520.01 less £520 leaves a penny.
+  period: 2026
+  absolute_error_margin: 0.001
+  input:
+    age: 82
+    state_pension_reported: 520.01
+    state_pension_increase_in_payment: 520
+  output:
+    state_pension_age_addition: 0.01
+    state_pension: 520.01
+
+- name: A larger age addition under a reform is paid in full
+  # £988 of pension, £104 of increase and £20 a week instead of 25p.
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    gov.dwp.state_pension.age_addition.amount: 20
+    age: 81
+    state_pension_reported: 1105
+    state_pension_increase_in_payment: 104
+  output:
+    state_pension_age_addition: 1040
+    state_pension: 988 + 104 + 1040
