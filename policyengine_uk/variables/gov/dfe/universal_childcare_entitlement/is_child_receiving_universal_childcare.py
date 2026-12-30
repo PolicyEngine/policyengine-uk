@@ -1,8 +1,9 @@
 from policyengine_uk.model_api import *
 from policyengine_uk.utils.childcare import (
     universal_childcare_terms,
-    uses_legacy_childcare_inputs,
+    annual_rows,
 )
+from policyengine_uk.utils.supplied_inputs import supplied_rows
 
 
 class is_child_receiving_universal_childcare(Variable):
@@ -14,7 +15,7 @@ class is_child_receiving_universal_childcare(Variable):
         "A positive universal award in at least one native eligible term, "
         "including a term after a birthday later than the annual age "
         "snapshot. The existing upper-age guard remains. Genuinely supplied "
-        "legacy annual shares or amounts retain the original snapshot-age "
+        "shares, working totals or universal amounts retain the snapshot-age "
         "predicate, without an inferred allocation to individual terms."
     )
     reference = (
@@ -31,9 +32,15 @@ class is_child_receiving_universal_childcare(Variable):
 
         # Check if age is within eligible range
         meets_age_condition = (age >= p.age.min) & (age < p.age.max)
-        if not uses_legacy_childcare_inputs(person, period):
-            meets_age_condition = (age < p.age.max) & np.logical_or.reduce(
-                universal_childcare_terms(person, period, parameters)
+        annual = annual_rows(person, period) | supplied_rows(
+            person, "universal_childcare_entitlement", period
+        )
+        if not annual.all():
+            terms = universal_childcare_terms(person, period, parameters)
+            meets_age_condition = where(
+                annual,
+                meets_age_condition,
+                (age < p.age.max) & np.logical_or.reduce(terms),
             )
 
         # Get the universal childcare entitlement amount

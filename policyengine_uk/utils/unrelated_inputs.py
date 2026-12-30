@@ -90,11 +90,26 @@ def _households_with(simulation, population, rows):
     return households
 
 
+# Each child has their own term calendar, even within one benefit unit.
+CHILDCARE_ENTRIES = frozenset(
+    {
+        "early_years_term_share_before_school",
+        "extended_childcare_entitlement_term_share",
+        "extended_childcare_entitlement_total_per_child",
+        "universal_childcare_entitlement",
+        "targeted_childcare_entitlement",
+    }
+)
+
+
 def record_unrelated_omissions(simulation, builder) -> None:
-    """A household omitted an entry only if none of its rows supplied it."""
-    if builder.entity_counts.get("households", 0) < 2:
+    """Fill missing childcare rows per child and other inputs per household."""
+    single = builder.entity_counts.get("households", 0) < 2
+    if single and CHILDCARE_ENTRIES.isdisjoint(builder.input_rows):
         return
     for name, periods in builder.input_rows.items():
+        if single and name not in CHILDCARE_ENTRIES:
+            continue
         entity = builder.get_variable_entity(name)
         if all(
             len(rows) == builder.entity_counts[entity.plural]
@@ -114,7 +129,10 @@ def record_unrelated_omissions(simulation, builder) -> None:
         for slot, missing in omitted.items():
             if slot[1] not in stored:
                 continue
-            absent = (homes >= 0) & ~np.isin(homes, homes[~missing])
+            if name in CHILDCARE_ENTRIES:
+                absent = missing
+            else:
+                absent = (homes >= 0) & ~np.isin(homes, homes[~missing])
             if absent.any():
                 kept[slot] = absent
         if kept:

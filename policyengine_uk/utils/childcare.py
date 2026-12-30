@@ -13,9 +13,8 @@ working-parent hours and minimum age are read once for each term, since the
 law has changed them on 1 September (2017, 2024 and 2025). Family
 tests and take-up stay annual. A supplied first term can delay targeted hours.
 
-Existing explicitly supplied annual shares or amounts have no term identity.
-Their complete original calculation remains authoritative; these helpers do
-not infer timing for them.
+Annual shares and working totals have no term identity. Entered base amounts
+replace only that child's corresponding base and are deducted once per year.
 
 https://www.gov.uk/government/publications/early-education-and-childcare--2/early-education-and-childcare-valid-from-1-april-2026
 https://www.legislation.gov.uk/uksi/2014/2147/regulation/3
@@ -31,7 +30,12 @@ from policyengine_uk.utils.single_precision import (
     upper_bound,
     whole_pence,
 )
-from policyengine_uk.utils.supplied_inputs import is_supplied_input, supplied_input
+from policyengine_uk.utils.supplied_inputs import (
+    is_supplied_input,
+    supplied_input,
+    supplied_rows,
+)
+from policyengine_uk.utils.unrelated_inputs import CHILDCARE_ENTRIES
 
 
 def _stored_pence(value):
@@ -182,12 +186,9 @@ def foster_income_pence(person, period, parameters):
     return lowest, highest
 
 
-LEGACY_CHILDCARE_INPUTS = (
+SHARES = (
     "early_years_term_share_before_school",
     "extended_childcare_entitlement_term_share",
-    "universal_childcare_entitlement",
-    "targeted_childcare_entitlement",
-    "extended_childcare_entitlement_total_per_child",
 )
 
 
@@ -224,9 +225,28 @@ def critical_worker_income(person, period, parameters):
 
 def uses_legacy_childcare_inputs(person, period) -> bool:
     """Recognise genuine stored inputs, including zero, never calculated caches."""
-    return any(
-        supplied_input(person, name, period) is not None
-        for name in LEGACY_CHILDCARE_INPUTS
+    return any(supplied_rows(person, name, period).any() for name in CHILDCARE_ENTRIES)
+
+
+def annual_rows(person, period):
+    """Children with an opaque annual share or working total."""
+    return np.logical_or.reduce(
+        [
+            supplied_rows(person, name, period)
+            for name in (*SHARES, "extended_childcare_entitlement_total_per_child")
+        ]
+    )
+
+
+def common_working_term(person, period, parameters):
+    """An entered share has no dates. Otherwise require a common term."""
+    override = np.logical_or.reduce(
+        [supplied_rows(person, name, period) for name in SHARES]
+    )
+    school = _school_terms(person, period, term_starts(period.start.year))
+    hours = working_parent_term_hours(person, period, parameters)
+    return override | np.logical_or.reduce(
+        [(weekly > 0) & before for weekly, before in zip(hours, school)]
     )
 
 
@@ -426,6 +446,20 @@ def childcare_term_value(person, period, parameters, component: str):
         else False
     )
     value = np.zeros(person.count, dtype=np.float64)
+    entered_base = np.zeros_like(value)
+    if component == "extended":
+        # Only calculated bases have identifiable overlapping terms.
+        for name, eligible in (
+            ("universal_childcare_entitlement", universal_eligible),
+            ("targeted_childcare_entitlement", targeted_eligible),
+        ):
+            entered = supplied_rows(person, name, period)
+            if entered.any():
+                entered_base[entered] += person(name, period)[entered]
+                if name == "universal_childcare_entitlement":
+                    universal_eligible = eligible & ~entered
+                else:
+                    targeted_eligible = eligible & ~entered
     for index, start in enumerate(starts):
         rate = _scale_in_term(p.childcare_funding_rate, born, start)
         target = targeted_terms[index] & targeted_eligible
@@ -448,4 +482,6 @@ def childcare_term_value(person, period, parameters, component: str):
             value += np.where(claims_universal, universal_value, common)
         elif component == "extended":
             value += np.maximum(working_value - target_value - universal_value, 0)
-    return np.round(value, 2) if component == "extended" else value
+    if component == "extended":
+        return np.round(np.maximum(value - entered_base, 0), 2)
+    return value

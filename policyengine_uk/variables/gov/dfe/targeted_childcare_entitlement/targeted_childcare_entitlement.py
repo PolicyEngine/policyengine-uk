@@ -1,7 +1,7 @@
 from policyengine_uk.model_api import *
 from policyengine_uk.utils.childcare import (
     childcare_term_value,
-    uses_legacy_childcare_inputs,
+    annual_rows,
 )
 
 
@@ -21,7 +21,7 @@ class targeted_childcare_entitlement(Variable):
         "until the universal term starts (A1.4). Both can therefore have "
         "positive annual values in different terms. The year's retained "
         "national-average proxy uses each term's qualifying age band. "
-        "Supplied legacy annual shares or amounts retain their original "
+        "Supplied annual shares or working totals retain their original "
         "annual calculation, up to the terms that an entered first term or "
         "earlier place leaves; family eligibility/take-up remain annual."
     )
@@ -32,7 +32,8 @@ class targeted_childcare_entitlement(Variable):
     )
 
     def formula(person, period, parameters):
-        if not uses_legacy_childcare_inputs(person, period):
+        annual = annual_rows(person, period)
+        if not annual.any():
             return childcare_term_value(person, period, parameters, "targeted")
         # Opaque annual inputs retain the complete original valuation route.
         p = parameters(period).gov.dfe
@@ -63,7 +64,7 @@ class targeted_childcare_entitlement(Variable):
         dated = (person("targeted_childcare_first_term", period) > 0) | person(
             "had_targeted_childcare_place", period
         )
-        if not np.any(dated):
+        if annual.all() and not np.any(dated):
             return award
         terms = childcare_term_value(person, period, parameters, "targeted")
-        return where(dated, min_(award, terms), award)
+        return where(annual, where(dated, min_(award, terms), award), terms)

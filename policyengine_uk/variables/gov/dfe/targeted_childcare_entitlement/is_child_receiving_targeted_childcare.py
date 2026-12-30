@@ -1,8 +1,9 @@
 from policyengine_uk.model_api import *
 from policyengine_uk.utils.childcare import (
     targeted_childcare_terms,
-    uses_legacy_childcare_inputs,
+    annual_rows,
 )
+from policyengine_uk.utils.supplied_inputs import supplied_rows
 
 
 class is_child_receiving_targeted_childcare(Variable):
@@ -14,7 +15,7 @@ class is_child_receiving_targeted_childcare(Variable):
         "A positive targeted award in at least one native eligible term. "
         "A transition year can contain targeted and universal awards in "
         "different terms. The targeted age scale remains independently "
-        "reformable. Genuinely supplied legacy annual shares or amounts "
+        "reformable. Supplied shares, working totals or targeted amounts "
         "retain the original snapshot-age receiving predicate."
     )
     reference = (
@@ -31,10 +32,12 @@ class is_child_receiving_targeted_childcare(Variable):
 
         # Check if age is eligible
         age_eligible = p.age_eligibility.calc(age)
-        if not uses_legacy_childcare_inputs(person, period):
-            age_eligible = np.logical_or.reduce(
-                targeted_childcare_terms(person, period, parameters)
-            )
+        annual = annual_rows(person, period) | supplied_rows(
+            person, "targeted_childcare_entitlement", period
+        )
+        if not annual.all():
+            terms = targeted_childcare_terms(person, period, parameters)
+            age_eligible = where(annual, age_eligible, np.logical_or.reduce(terms))
 
         # Get the targeted childcare entitlement amount
         entitlement_amount = person("targeted_childcare_entitlement", period)

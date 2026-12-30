@@ -4,7 +4,7 @@ from policyengine_uk.variables.gov.dfe.extended_childcare_entitlement.extended_c
 )
 from policyengine_uk.utils.childcare import (
     childcare_term_value,
-    uses_legacy_childcare_inputs,
+    annual_rows,
 )
 
 
@@ -30,9 +30,9 @@ class extended_childcare_entitlement_per_child(Variable):
         "has the working parent total for those terms, set against the "
         "universal or targeted hours in the same terms. Base entitlements "
         "also start by birthday term, so their prorated annual values are "
-        "not multiplied by a second annual share. Explicit legacy annual "
-        "shares or amounts retain the original annual calculation and "
-        "actual supplied downstream amounts."
+        "not multiplied by a second annual share. An entered base replaces "
+        "that programme's term deductions and is deducted once, down to zero. "
+        "Entered shares or working totals retain the annual calculation."
     )
     definition_period = YEAR
     unit = GBP
@@ -47,7 +47,8 @@ class extended_childcare_entitlement_per_child(Variable):
     )
 
     def formula(person, period, parameters):
-        if not uses_legacy_childcare_inputs(person, period):
+        annual = annual_rows(person, period)
+        if not annual.any():
             return childcare_term_value(person, period, parameters, "extended")
         # Opaque annual inputs retain the complete original valuation route.
         total_value = person("extended_childcare_entitlement_total_per_child", period)
@@ -80,4 +81,9 @@ class extended_childcare_entitlement_per_child(Variable):
         # Rounded to the penny: the universal and targeted values are stored
         # in single precision, so a total equal to them would otherwise leave
         # a fraction of a penny.
-        return max_(np.round(total_value - universal_or_targeted, 2), 0)
+        value = max_(np.round(total_value - universal_or_targeted, 2), 0)
+        if annual.all():
+            return value
+        return where(
+            annual, value, childcare_term_value(person, period, parameters, "extended")
+        )

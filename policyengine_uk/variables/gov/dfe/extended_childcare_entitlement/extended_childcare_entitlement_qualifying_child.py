@@ -1,5 +1,5 @@
 from policyengine_uk.model_api import *
-from policyengine_uk.utils.childcare import foster_income_pence
+from policyengine_uk.utils.childcare import common_working_term, foster_income_pence
 from policyengine_uk.utils.single_precision import whole_pence
 from policyengine_uk.variables.gov.dfe.extended_childcare_entitlement.extended_childcare_entitlement_term_share import (
     foster_term_fraction,
@@ -165,6 +165,7 @@ class extended_childcare_entitlement_qualifying_child(Variable):
             under_compulsory_school_age
             & in_england
             & meets_minimum_age
+            & common_working_term(person, period, parameters)
             & placement_qualifies
             & (before_school > 0)
             & ~leave_waives_nothing

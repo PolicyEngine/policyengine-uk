@@ -1,7 +1,7 @@
 from policyengine_uk.model_api import *
 from policyengine_uk.utils.childcare import (
     childcare_term_value,
-    uses_legacy_childcare_inputs,
+    annual_rows,
 )
 
 
@@ -19,8 +19,8 @@ class universal_childcare_entitlement(Variable):
         "determines this allocation. Native date-based awards count only "
         "the terms after the minimum-age birthday and before school. "
         "The year's existing national-average funding proxy uses the "
-        "qualifying age band in each term. Explicit legacy annual shares "
-        "or amounts retain their original annual calculation."
+        "qualifying age band in each term. Explicit annual shares "
+        "or working totals retain their original annual calculation."
     )
     reference = (
         "https://www.legislation.gov.uk/ukpga/2016/5/section/1",
@@ -29,7 +29,8 @@ class universal_childcare_entitlement(Variable):
     )
 
     def formula(person, period, parameters):
-        if not uses_legacy_childcare_inputs(person, period):
+        annual = annual_rows(person, period)
+        if not annual.any():
             return childcare_term_value(person, period, parameters, "universal")
         # Opaque annual inputs retain the complete original valuation route.
         p = parameters(period).gov.dfe
@@ -53,6 +54,10 @@ class universal_childcare_entitlement(Variable):
         # in the terms the child gets working parent hours.
         term_share = person("extended_childcare_entitlement_term_share", period)
         participating_value = min_(term_share * base_value, working_parent_total)
-        return min_(
+        award = min_(
             base_value, where(standalone_claim, base_value, participating_value)
         )
+        if annual.all():
+            return award
+        terms = childcare_term_value(person, period, parameters, "universal")
+        return where(annual, award, terms)

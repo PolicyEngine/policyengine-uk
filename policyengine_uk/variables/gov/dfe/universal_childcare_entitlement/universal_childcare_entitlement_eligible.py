@@ -1,7 +1,7 @@
 from policyengine_uk.model_api import *
 from policyengine_uk.utils.childcare import (
     universal_childcare_terms,
-    uses_legacy_childcare_inputs,
+    annual_rows,
 )
 
 
@@ -16,7 +16,7 @@ class universal_childcare_entitlement_eligible(Variable):
         "universal hours: its school place meets the entitlement "
         "(early_years_term_share_before_school). Native eligibility starts "
         "with the term after the minimum-age birthday. Supplied legacy "
-        "annual shares or amounts retain snapshot-age eligibility."
+        "annual shares or working totals retain snapshot-age eligibility."
     )
     reference = (
         "https://www.legislation.gov.uk/ukpga/2006/21/section/7",
@@ -36,9 +36,13 @@ class universal_childcare_entitlement_eligible(Variable):
         age = person("age", period)
         p = parameters(period).gov.dfe.universal_childcare_entitlement
         meets_age_condition = (age >= p.age.min) & (age < p.age.max)
-        if not uses_legacy_childcare_inputs(person, period):
-            meets_age_condition = (age < p.age.max) & np.logical_or.reduce(
-                universal_childcare_terms(person, period, parameters)
+        annual = annual_rows(person, period)
+        if not annual.all():
+            terms = universal_childcare_terms(person, period, parameters)
+            meets_age_condition = where(
+                annual,
+                meets_age_condition,
+                (age < p.age.max) & np.logical_or.reduce(terms),
             )
         not_compulsory_age = ~person("is_of_compulsory_school_age", period)
 

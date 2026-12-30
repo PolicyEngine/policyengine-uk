@@ -5,7 +5,7 @@ from policyengine_uk.variables.gov.dfe.extended_childcare_entitlement.extended_c
 from policyengine_uk.utils.childcare import (
     childcare_term_value,
     term_parameter_instants,
-    uses_legacy_childcare_inputs,
+    annual_rows,
     working_parent_term_hours,
 )
 
@@ -22,8 +22,8 @@ class extended_childcare_entitlement_total_per_child(Variable):
         "terms the child is old enough for and not yet at school. Native "
         "awards intersect those terms and use the same qualifying-age "
         "funding proxy as base hours in each common term, with the hours in "
-        "force in that term and the annual funding-year schedule. Supplied legacy annual "
-        "shares or amounts retain their original annual calculation."
+        "force in that term and the annual funding-year schedule. Supplied "
+        "shares retain their original annual calculation for that child."
     )
     definition_period = YEAR
     unit = GBP
@@ -36,7 +36,8 @@ class extended_childcare_entitlement_total_per_child(Variable):
     )
 
     def formula(person, period, parameters):
-        if not uses_legacy_childcare_inputs(person, period):
+        annual = annual_rows(person, period)
+        if not annual.any():
             return childcare_term_value(person, period, parameters, "working")
         # Opaque annual inputs retain the complete original valuation route.
         p = parameters(period).gov.dfe
@@ -74,4 +75,9 @@ class extended_childcare_entitlement_total_per_child(Variable):
             * before_school
             * p.childcare_funding_rate.calc(age)
         )
-        return apply_foster_start(value, person, period, parameters)
+        value = apply_foster_start(value, person, period, parameters)
+        if annual.all():
+            return value
+        return where(
+            annual, value, childcare_term_value(person, period, parameters, "working")
+        )
