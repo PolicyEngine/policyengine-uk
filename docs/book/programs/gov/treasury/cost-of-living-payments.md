@@ -170,9 +170,10 @@ care leavers or severely mentally impaired, or the resident is away giving or
 receiving care, and in bands A to D where the exemption is for students. The
 model pays every household in a qualifying band. Survey data hold only main
 homes, so the second homes and empty properties the schemes exclude do not
-arise. The model can't tell which households have a landlord liable for council tax
-(council tax in the rent) or an exemption that rules out the payment, so it
-pays them, which slightly overstates recipients. When
+arise. The model doesn't check whether a landlord is liable for council tax
+(council tax in the rent), even where a household enters it, or whether an
+exemption rules out the payment, so it pays them, which slightly overstates
+recipients. When
 `has_council_tax_disabled_band_reduction` is supplied, it pays a band E home
 charged at band D in England and Scotland, and a home in any band in Wales.
 Exempt Scottish households in bands E to H
