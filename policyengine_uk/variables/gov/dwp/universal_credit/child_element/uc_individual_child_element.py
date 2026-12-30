@@ -1,4 +1,5 @@
 from policyengine_uk.model_api import *
+from policyengine_uk.utils.uc_september import september_amount
 
 
 class uc_individual_child_element(Variable):
@@ -10,6 +11,9 @@ class uc_individual_child_element(Variable):
     unit = GBP
 
     def formula(person, period, parameters):
+        split = september_amount(person, period, "uc_individual_child_element")
+        if split is not None:
+            return split
         p = parameters(period).gov.dwp.universal_credit.elements.child
         uc_child_index = person("uc_child_index", period)
         born_before_limit = person("uc_is_child_born_before_child_limit", period)

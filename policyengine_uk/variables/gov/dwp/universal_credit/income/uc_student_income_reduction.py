@@ -1,4 +1,5 @@
 from policyengine_uk.model_api import *
+from policyengine_uk.utils.uc_september import september_amount
 from policyengine_uk.variables.gov.dwp.universal_credit._assessment_periods import (
     AWARD_TOTALS,
     counted_student_income,
@@ -40,4 +41,7 @@ class uc_student_income_reduction(Variable):
             return benunit.empty_array()
         if stands_as_supplied(benunit, period, AWARD_TOTALS):
             return benunit.empty_array()
+        split = september_amount(benunit, period, "uc_student_income_reduction")
+        if split is not None:
+            return split
         return student_income_reduction(benunit, period, parameters)
