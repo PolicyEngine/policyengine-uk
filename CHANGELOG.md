@@ -1,3 +1,10 @@
+## [3.35.9] - 2026-12-30
+
+### Fixed
+
+- An entry of `is_couple` or `relation_type` for several years at once no longer stops the calculation, as it did since 3.35.2.
+
+
 ## [3.35.8] - 2026-12-30
 
 ### Fixed
