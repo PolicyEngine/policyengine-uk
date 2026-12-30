@@ -1,0 +1,145 @@
+"""Relevant periods for tax credits (SI 2002/2008 regs 7 and 8)."""
+
+from datetime import date
+
+import numpy as np
+
+from policyengine_uk.variables.household.demographic.highest_education import (
+    EducationType,
+)
+from policyengine_uk.utils.dates import birth_day
+from policyengine_uk.variables.gov.dwp._tax_credit_rates import days_in_tax_year
+
+
+def september_year(birth, age):
+    return birth // 10000 + age + (birth % 10000 >= 901)
+
+
+def august_days(period):
+    year = period.start.year
+    return (date(year, 9, 1) - date(year, 4, 6)).days
+
+
+def childcare_days(period):
+    # SI 2002/2005 reg 2: a week begins on Sunday.
+    september = date(period.start.year, 9, 1)
+    return august_days(period) + 1 + (5 - september.weekday()) % 7
+
+
+def childcare_end_year(person, period, parameters):
+    p = parameters(
+        period
+    ).gov.dwp.tax_credits.working_tax_credit.childcare_child_age_limit
+    disabled = person("is_disabled_for_benefits", period) | person("is_blind", period)
+    for benefit in p.disabled_child_benefits:
+        disabled |= person(benefit, period) > 0
+    # The parameters give the first excluded age, one above the birthday.
+    return september_year(
+        birth_day(person, period), np.where(disabled, p.disabled, p.standard) - 1
+    )
+
+
+def child_days(person, period, parameters):
+    """Days of responsibility, retaining the annual education and extension inputs."""
+    child = person("is_child_or_qualifying_young_person_for_child_tax_credit", period)
+    days = days_in_tax_year(period)
+    if period.start.year < 2015 or not parameters(period).gov.dwp.tax_credits.active:
+        return child * days
+    birth = birth_day(person, period)
+    p = parameters(period).gov.dwp.tax_credits.child_tax_credit.eligibility
+    ends = september_year(birth, p.child_age_limit) == period.start.year
+    continuing = person(
+        "meets_qualifying_young_person_education_or_training_condition_for_child_tax_credit",
+        period,
+    ) & person(
+        "meets_qualifying_young_person_entry_condition_for_child_tax_credit", period
+    )
+    extension = (
+        person("is_in_child_tax_credit_extension_period", period)
+        & ~person("is_in_remunerative_work_for_child_tax_credit", period)
+        & (person("current_education", period) == EducationType.NOT_IN_EDUCATION)
+        & ~person("is_in_approved_training", period)
+    )
+    # SI 2002/2007 reg 4(1A),(2A): on a 31 August birthday the
+    # first condition already applies that day.
+    last = august_days(period) - (birth % 10000 == 831)
+    return child * np.where(ends & ~continuing & ~extension, last, days)
+
+
+def parent_days(benunit, period, parameters):
+    days = days_in_tax_year(period)
+    last = benunit.max(child_days(benunit.members, period, parameters))
+    return np.where(last > 0, last, days)
+
+
+def worker_days(benunit, period, parameters):
+    """Reg 4 routes that survive the last dependent child leaving.
+
+    They hold from the start of the year or not at all: a worker who turns 60
+    after 6 October needs a second claim (Tax Credits Act 2002 ss 3 and 5), and the
+    model has no entry for one."""
+    days = days_in_tax_year(period)
+    parent = parent_days(benunit, period, parameters)
+    if np.all(parent == days):
+        return parent
+    p = parameters(period).gov.dwp.tax_credits.working_tax_credit
+    person = benunit.members
+    age = person("age", period)
+    hours = person("weekly_hours", period)
+    independent = benunit.any(
+        person("is_claimant_or_partner", period)
+        & (
+            (
+                (hours >= p.min_hours.default)
+                & (age >= p.min_age_without_children_or_disability)
+            )
+            | (
+                (hours >= p.min_hours.lower)
+                & (
+                    (age >= p.min_hours.old_age)
+                    | (
+                        (age >= p.min_age)
+                        & person("meets_wtc_disability_conditions", period)
+                    )
+                )
+            )
+        )
+    )
+    return np.where(independent, days, parent)
+
+
+def included_children(benunit, period, parameters, remaining):
+    """Reapply the two-child limit when an older child leaves."""
+    person = benunit.members
+    p = parameters(period).gov.dwp.tax_credits.child_tax_credit.limit
+    own = person("is_CTC_child_limit_own_exception", period)
+    order = birth_day(person, period) + 0.5 * own
+    rank = person.get_rank(person.benunit, order, condition=remaining) + 1
+    ordinary = remaining & ~(
+        person("child_limit_adoption_exception", period)
+        | person("child_limit_non_parental_caring_exception", period)
+    )
+    others = (benunit.project(benunit.sum(ordinary)) - ordinary <= 1) & bool(
+        p.other_children_adopted_or_cared_for_exception
+    )
+    return benunit.sum(
+        remaining
+        & (
+            (rank <= p.child_count)
+            | own
+            | others
+            | person("is_CTC_child_limit_exempt", period)
+        )
+    )
+
+
+def child_element_days(benunit, period, parameters, durations):
+    total = days_in_tax_year(period)
+    count = benunit.sum(benunit.members("is_CTC_child_element_included", period))
+    result = count * total
+    for end in (august_days(period) - 1, august_days(period)):
+        if np.any(durations == end):
+            later = included_children(benunit, period, parameters, durations > end)
+            result += (later - count) * (total - end)
+            count = later
+    return result

@@ -1,3 +1,38 @@
+## [3.35.6] - 2026-12-30
+
+### Fixed
+
+- Council Tax Reduction and Housing Benefit for a couple with one partner in hospital no longer depend on which partner is entered first. A carer who lives with them counts for the partner whose carer's benefit didn't stop, if the scheme lists the carer's own benefit for that year.
+- In England, and in Wales before April 2026, a home where every adult is severely mentally impaired and entered as not liable for the council tax is no longer exempt. The owner owes the bill with the 50% discount.
+- Housing Benefit now shares out only the savings in a home that no other family has entered as its own, and adds property to a savings entry instead of setting it aside.
+- In Oxford's working-age scheme, no deduction is made from Council Tax Reduction for another adult who is disregarded for the council tax discount. In Merton, Adult Disability Payment ends the deductions from 2023-24, no longer from 2022-23.
+
+
+## [3.35.5] - 2026-12-30
+
+### Fixed
+
+- Income Support now counts Maternity Allowance and statutory maternity and paternity pay by the weeks in which they are paid, and part of the mortgage interest loan stays above the income limit.
+
+
+## [3.35.4] - 2026-12-30
+
+### Changed
+
+- In ordinary cases, capital gains tax works its rate bands and annual exemption out for people with gains and one person without, instead of everybody. Calculations on survey data get faster. No amount changes.
+- Measure the aggregate impact report on two machines, so that it finishes within its time limit, and skip it on draft pull requests until they are marked ready.
+
+### Fixed
+
+- A formula that takes another route once an input is supplied now decides household by household, so one household's disability benefit category, adjusted net income, income subtotal, bus trips, Marriage Allowance, ESA decision or childcare entry no longer changes another's results.
+- An input that a situation gives to one household no longer replaces other households' calculated or carried-forward values with the default.
+- Tax credits now count a young person who has left education up to 31 August after the 16th birthday (30 August if the birthday is on the 31st), and childcare costs up to the first week of September after the 15th, or the 16th for a disabled child.
+- Two inputs now say from which term a family qualifies for a two-year-old childcare place, and that a child already had the place. A place once taken up goes on until the free hours for three-year-olds begin, unless an annual childcare share or amount is entered too.
+- Under the reform that raises the personal allowance of pensioners, a supplied total of allowances now counts for the Pension Tax Allowance too. Other reliefs that are entered by name come out of the total first, and it counts if what is left is at least the ordinary personal allowance.
+- The High Value Council Tax Surcharge now compares a home with its limits rightly where a reform sets a house price index of zero, and where a value lies within a fraction of a penny of a limit.
+- Somebody whom a situation lists in no home or family no longer gets the amounts of a home or family that it lists without people.
+
+
 ## [3.35.3] - 2026-12-30
 
 ### Fixed
