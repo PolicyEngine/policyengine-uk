@@ -1559,6 +1559,7 @@ class Simulation(CoreSimulation):
             "benunit_rent",
             "is_claimant_or_partner",
             "is_in_full_time_education",
+            "maintenance_loan_sponsor_income",
             *COUPLE_INPUTS,
         ):
             # An accepted array write supplies every row, even for an
