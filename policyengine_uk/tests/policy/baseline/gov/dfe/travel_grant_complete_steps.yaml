@@ -1,0 +1,204 @@
+# SI 2011/1986, Schedule 4 paragraph 9(1). £3,000 less £303 leaves £2,697.
+- name: £50,000 gives 1,168 complete steps on £10,204 of excess income
+  period: 2024
+  absolute_error_margin: 0.01
+  input:
+    region: NORTH_WEST
+    age: 21
+    travel_grant_abroad_placement: true
+    travel_grant_eligible_expenses: 3000
+    travel_grant_household_income: 50000
+  output:
+    travel_grant: 1529
+
+- name: A penny below the income limit
+  period: 2024
+  absolute_error_margin: 0.01
+  input:
+    region: NORTH_WEST
+    age: 21
+    travel_grant_abroad_placement: true
+    travel_grant_eligible_expenses: 3000
+    travel_grant_household_income: 39795.99
+  output:
+    travel_grant: 2697
+
+- name: At the income limit
+  period: 2024
+  absolute_error_margin: 0.01
+  input:
+    region: NORTH_WEST
+    age: 21
+    travel_grant_abroad_placement: true
+    travel_grant_eligible_expenses: 3000
+    travel_grant_household_income: 39796.00
+  output:
+    travel_grant: 2697
+
+- name: A penny above the income limit
+  period: 2024
+  absolute_error_margin: 0.01
+  input:
+    region: NORTH_WEST
+    age: 21
+    travel_grant_abroad_placement: true
+    travel_grant_eligible_expenses: 3000
+    travel_grant_household_income: 39796.01
+  output:
+    travel_grant: 2697
+
+- name: A penny below the first step
+  period: 2025
+  absolute_error_margin: 0.01
+  input:
+    region: NORTH_WEST
+    age: 21
+    travel_grant_abroad_placement: true
+    travel_grant_eligible_expenses: 3000
+    travel_grant_household_income: 39804.72
+  output:
+    travel_grant: 2697
+
+- name: At the first step
+  period: 2025
+  absolute_error_margin: 0.01
+  input:
+    region: NORTH_WEST
+    age: 21
+    travel_grant_abroad_placement: true
+    travel_grant_eligible_expenses: 3000
+    travel_grant_household_income: 39804.73
+  output:
+    travel_grant: 2696
+
+- name: A penny above the first step
+  period: 2025
+  absolute_error_margin: 0.01
+  input:
+    region: NORTH_WEST
+    age: 21
+    travel_grant_abroad_placement: true
+    travel_grant_eligible_expenses: 3000
+    travel_grant_household_income: 39804.74
+  output:
+    travel_grant: 2696
+
+- name: A penny below the second step
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    region: NORTH_WEST
+    age: 21
+    travel_grant_abroad_placement: true
+    travel_grant_eligible_expenses: 3000
+    travel_grant_household_income: 39813.45
+  output:
+    travel_grant: 2696
+
+- name: At the second step
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    region: NORTH_WEST
+    age: 21
+    travel_grant_abroad_placement: true
+    travel_grant_eligible_expenses: 3000
+    travel_grant_household_income: 39813.46
+  output:
+    travel_grant: 2695
+
+- name: A penny above the second step
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    region: NORTH_WEST
+    age: 21
+    travel_grant_abroad_placement: true
+    travel_grant_eligible_expenses: 3000
+    travel_grant_household_income: 39813.47
+  output:
+    travel_grant: 2695
+
+- name: A penny below step 1,168
+  period: 2024
+  absolute_error_margin: 0.01
+  input:
+    region: NORTH_WEST
+    age: 21
+    travel_grant_abroad_placement: true
+    travel_grant_eligible_expenses: 3000
+    travel_grant_household_income: 49992.63
+  output:
+    travel_grant: 1530
+
+- name: At step 1,168
+  period: 2024
+  absolute_error_margin: 0.01
+  input:
+    region: NORTH_WEST
+    age: 21
+    travel_grant_abroad_placement: true
+    travel_grant_eligible_expenses: 3000
+    travel_grant_household_income: 49992.64
+  output:
+    travel_grant: 1529
+
+- name: A penny above step 1,168
+  period: 2024
+  absolute_error_margin: 0.01
+  input:
+    region: NORTH_WEST
+    age: 21
+    travel_grant_abroad_placement: true
+    travel_grant_eligible_expenses: 3000
+    travel_grant_household_income: 49992.65
+  output:
+    travel_grant: 1529
+
+- name: A penny below step 2,697 where the grant ends
+  period: 2025
+  absolute_error_margin: 0.01
+  input:
+    region: NORTH_WEST
+    age: 21
+    travel_grant_abroad_placement: true
+    travel_grant_eligible_expenses: 3000
+    travel_grant_household_income: 63340.80
+  output:
+    travel_grant: 1
+
+- name: At step 2,697 where the grant ends
+  period: 2025
+  absolute_error_margin: 0.01
+  input:
+    region: NORTH_WEST
+    age: 21
+    travel_grant_abroad_placement: true
+    travel_grant_eligible_expenses: 3000
+    travel_grant_household_income: 63340.81
+  output:
+    travel_grant: 0
+
+- name: A penny above step 2,697 where the grant ends
+  period: 2025
+  absolute_error_margin: 0.01
+  input:
+    region: NORTH_WEST
+    age: 21
+    travel_grant_abroad_placement: true
+    travel_grant_eligible_expenses: 3000
+    travel_grant_household_income: 63340.82
+  output:
+    travel_grant: 0
+
+- name: Costs below £303 leave nothing to reimburse
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    region: NORTH_WEST
+    age: 21
+    travel_grant_abroad_placement: true
+    travel_grant_eligible_expenses: 302
+    travel_grant_household_income: 30000
+  output:
+    travel_grant: 0

@@ -1,5 +1,4 @@
 from policyengine_uk.model_api import *
-from policyengine_uk.utils.supplied_inputs import is_supplied_input, supplied_input
 from policyengine_uk.variables.gov.dwp.universal_credit._assessment_periods import (
     awards_by_period,
     benefit_cap_reductions_by_period,
@@ -59,18 +58,9 @@ class uc_benefit_cap_reduction(Variable):
         by_period = awards_by_period(benunit, period, parameters)
         if by_period is None:
             return reduction
-        # A supplied total of welfare benefits stands for the year. It does not
-        # say what the family was entitled to in each period.
-        if (
-            is_supplied_input(
-                benunit, "uc_benefit_cap_welfare_benefits", period, welfare_benefits
-            )
-            or supplied_input(benunit, "benefit_cap_welfare_benefits", period)
-            is not None
-        ):
-            return reduction
         # Student income lowers the award in some assessment periods only, and
-        # reg 81 applies the cap in each.
+        # reg 81 applies the cap in each. What a supplied total of welfare
+        # benefits holds beside Universal Credit counts evenly over the year.
         known, awards = by_period
         capped = benefit_cap_reductions_by_period(benunit, period, awards)
         return where(known, capped.sum(axis=0), reduction)

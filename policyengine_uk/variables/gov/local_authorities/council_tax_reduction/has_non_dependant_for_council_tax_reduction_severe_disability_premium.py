@@ -1,4 +1,7 @@
 from policyengine_uk.model_api import *
+from policyengine_uk.variables.household.demographic.has_non_dependant_for_severe_disability_premium import (
+    counts_for_severe_disability_premium,
+)
 from policyengine_uk.variables.household.demographic.country import Country
 
 
@@ -29,13 +32,8 @@ class has_non_dependant_for_council_tax_reduction_severe_disability_premium(Vari
     )
 
     def formula(benunit, period, parameters):
-        p = parameters(period).gov.dwp.disability_premia
         person = benunit.members
-        counted = (
-            (person("age", period) >= p.severe_non_dependant_age)
-            & ~person("receives_severe_disability_premium_qualifying_benefit", period)
-            & ~person("is_blind", period)
-        )
+        counted = counts_for_severe_disability_premium(person, period, parameters)
         child_or_young_person = where(
             person("is_looked_after_by_local_authority", period),
             person("is_child_or_qualifying_young_person_for_child_benefit", period),
