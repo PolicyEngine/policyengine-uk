@@ -266,9 +266,23 @@ def _student_second_adult_rate(benunit, period, parameters, excluded, excepted_s
     ctr = parameters(period).gov.local_authorities.scotland.council_tax_reduction
     limits = ctr.second_adult_rebate.income_limit
     rate = ctr.second_adult_rebate.rate
-    return present * select(
+    full = total((adult & ~(other & supported)) | excepted_student) == 0
+    # Schedule 2 para 4 takes the section 79 discount off only for the
+    # full award. The household discount can lack a separately verified
+    # student disregard. In that case count the students identified here.
+    discount = benunit.household("council_tax_discount_rate", period)
+    discounts = parameters(period).gov.local_authorities.council_tax.discounts
+    residents = total(adult & ~disregarded)
+    single = discounts.appropriate_percentage.scotland
+    discount = where(
+        (discount == 0) & (total(student & ~disregarded) > 0),
+        single
+        * where(residents == 0, discounts.all_disregarded_multiple, residents == 1),
+        discount,
+    )
+    share = select(
         [
-            total((adult & ~(other & supported)) | excepted_student) == 0,
+            full,
             total(counted) == 0,
             gross < limits.lower * WEEKS_IN_YEAR,
             gross < limits.upper * WEEKS_IN_YEAR,
@@ -281,6 +295,8 @@ def _student_second_adult_rate(benunit, period, parameters, excluded, excepted_s
         ],
         default=0,
     )
+    # Express the award as a share of the entered bill, capped at that bill.
+    return present * min_(1, share / where(full, 1, 1 - discount))
 
 
 def _scottish_bands_e_to_h_reduction(

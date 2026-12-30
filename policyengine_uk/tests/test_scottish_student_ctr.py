@@ -104,10 +104,18 @@ def award(
 )
 @pytest.mark.parametrize(
     "edge,penny,expected",
-    [(0, -1, 180), (0, 0, 90), (0, 1, 90), (1, -1, 90), (1, 0, 0), (1, 1, 0)],
+    [
+        (0, -1, 240.0000),
+        (0, 0, 120.0000),
+        (0, 1, 120.0000),
+        (1, -1, 120.0000),
+        (1, 0, 0),
+        (1, 1, 0),
+    ],
 )
 def test_schedule_two(year, lower, upper, edge, penny, expected):
-    # Schedule 2: 15%, 7.5% or nil on £1,200. Annualise weekly pence.
+    # Schedule 2 para 4 gives 1200 / .75 = 1600. At 15% this gives 240,
+    # at 7.5% it gives 120. Annualise weekly pence.
     annual = ((lower, upper)[edge] * 100 + penny) * 52 / 100
     assert award(year, adult={"employment_income": annual}) == expected
 
@@ -115,10 +123,12 @@ def test_schedule_two(year, lower, upper, edge, penny, expected):
 @pytest.mark.parametrize(
     "year,benefit,earnings,expected",
     [
-        (2021, "universal_credit", 0, 180),
+        # Before the UC rule, 1200 / .75 x .15 = 240.
+        (2021, "universal_credit", 0, 240.0000),
         (2022, "universal_credit", 0, 1200),
         (2026, "universal_credit", 0, 1200),
-        (2026, "universal_credit", 500, 180),
+        # With earnings, 1200 / .75 x .15 = 240.
+        (2026, "universal_credit", 500, 240.0000),
         (2026, "pension_credit", 0, 1200),
     ],
 )
@@ -137,7 +147,9 @@ def test_second_adult_benefits(year, benefit, earnings, expected):
 
 
 @pytest.mark.parametrize(
-    "year,band,bill,expected", [(2021, "H", 2450, 367.50), (2026, "E", 2000, 300)]
+    # 2450 / .75 x .15 = 490 and 2000 / .75 x .15 = 400.
+    "year,band,bill,expected",
+    [(2021, "H", 2450, 490.0000), (2026, "E", 2000, 400.0000)],
 )
 def test_high_bands(year, band, bill, expected):
     assert award(year, band=band, bill=bill, adult={}) == expected

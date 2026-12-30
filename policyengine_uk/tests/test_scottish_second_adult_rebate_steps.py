@@ -1,5 +1,6 @@
 """Scottish working-age CTR, regulation 20 and Schedule 2."""
 
+import numpy as np
 import pytest
 
 from policyengine_uk import Simulation
@@ -77,9 +78,9 @@ def home(
 @pytest.mark.parametrize("year", [2015, 2026])
 @pytest.mark.parametrize("ignored", [False, True])
 def test_lodger(year, ignored):
-    # Reg 13(7)-(8), formerly 14(6)-(7). Only a disregarded lodger leaves 15%.
+    # Reg 13(7)-(8), formerly 14(6)-(7). If disregarded, 2350 / .75 x .15 = 470.
     lodger = LODGER | (DISREGARD if ignored else {})
-    assert home({}, lodger, year=year) == (352.50 if ignored else 0)
+    assert home({}, lodger, year=year) == (470.0000 if ignored else 0)
 
 
 @pytest.mark.parametrize(
@@ -87,20 +88,20 @@ def test_lodger(year, ignored):
     [
         ({"age": 30, "employment_income": 12000}, 367.50),
         ({"age": 30, "employment_income": 20000}, 0),
-        ({"age": 40} | DISREGARD, 612.50),
+        ({"age": 40} | DISREGARD, np.float32(2450 / 3)),
         (LODGER, 0),
     ],
 )
 def test_supported_daughter(resident, expected):
     # Ignore the daughter's UC. £12,000 < 52 x £282, £20,000 >= 52 x £383.
-    # A disregarded brother prevents 100% but leaves 25% of £2,450.
+    # A disregarded brother prevents 100%. 2450 / .75 x .25 = 816.6667.
     uc = 3000 if resident.get("age") == 40 else 8400
     assert home({}, resident, uc=uc, bill=2450, band="H", income=16640) == expected
 
 
-@pytest.mark.parametrize("couple,expected", [(True, 0), (False, 180)])
+@pytest.mark.parametrize("couple,expected", [(True, 0), (False, 240.0000)])
 def test_disregarded_partner(couple, expected):
-    # Para 3 includes the £22,000 only for a couple. Otherwise 15% of £1,200.
+    # Para 3 includes the £22,000 only for a couple. Otherwise 1200 / .75 x .15 = 240.
     wife = {"age": 26, "employment_income": 22000} | DISREGARD
     assert home({"age": 26}, wife, couple=couple, bill=1200) == expected
 
@@ -160,7 +161,8 @@ def test_unknown_start(age, expected):
 @pytest.mark.parametrize("penny", [-1, 0, 1])
 def test_weekly_steps(year, lower, upper, penny):
     # Schedule 2 para 1(b). At either limit the lower rate already applies.
-    for limit, below, at in [(lower, 180, 90), (upper, 90, 0)]:
+    # Para 4 restores 1200 / .75 = 1600. At 15% this gives 240, at 7.5% 120.
+    for limit, below, at in [(lower, 240.0000, 120.0000), (upper, 120.0000, 0)]:
         # Enter gross income directly so earnings responses cannot move it.
         gross = (100 * limit + penny) * 52 / 100
         adult = {"council_tax_reduction_non_dep_gross_income": gross}
@@ -169,7 +171,8 @@ def test_weekly_steps(year, lower, upper, penny):
 
 @pytest.mark.parametrize(
     "second,expected",
-    [(None, 1200), (DISREGARD, 300), ({"employment_income": 1000}, 180)],
+    # Only the disregarded occupant leaves one counted adult. 1200 / .75 x .25 = 400.
+    [(None, 1200), (DISREGARD, 400.0000), ({"employment_income": 1000}, 180)],
 )
 def test_other_occupant(second, expected):
     residents = [{}] if second is None else [{}, second]
@@ -195,8 +198,9 @@ def test_pension_credit(year, credit, expected):
     assert home(pensioner, worker, pension_credit=credit, year=year) == expected
 
 
-@pytest.mark.parametrize("couple,expected", [(True, 0), (False, 352.50)])
+@pytest.mark.parametrize("couple,expected", [(True, 0), (False, 470.0000)])
 def test_student_with_income(couple, expected):
+    # Outside a couple the student's income is ignored. 2350 / .75 x .15 = 470.
     student = {
         "in_HE": True,
         "is_in_full_time_education": True,

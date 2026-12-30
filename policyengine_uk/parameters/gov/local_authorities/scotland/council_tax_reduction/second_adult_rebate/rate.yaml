@@ -1,4 +1,4 @@
-description: Shares of the Scottish council tax bill covered by the working-age second adult rebate.
+description: Scottish working-age second adult rebate shares of council tax before discount, except that the full rebate uses the discounted bill.
 below_lower:
   description: Share below the lower weekly income limit.
   values:
@@ -24,7 +24,7 @@ below_upper:
     period: year
     reference: *schedule
 all_on_benefit:
-  description: Share when all second adults receive qualifying benefits and another non-student lives there.
+  description: Share when all second adults receive qualifying benefits and another occupant prevents the full rebate.
   values:
     2015-04-01: 0.25
     2022-04-01: 0.25
@@ -34,7 +34,7 @@ all_on_benefit:
     period: year
     reference: *schedule
 otherwise_only_students:
-  description: Share when only students would remain without the second adults on qualifying benefits.
+  description: Share when only students excluded under regulation 20(2) would remain without the second adults on qualifying benefits.
   values:
     2015-04-01: 1
     2022-04-01: 1
