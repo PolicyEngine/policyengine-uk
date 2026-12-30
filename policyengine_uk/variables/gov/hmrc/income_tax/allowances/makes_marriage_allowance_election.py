@@ -261,7 +261,7 @@ def copies_for(cases, person, period):
 
     A reform's own formula can give a receipt with no election, or read other
     households. A receipt the simulation stores, as an input or as the model's
-    own value, is not nil. The cases are then weighed one after another, on
+    own value, may be nonzero. The cases are then weighed one after another, on
     households held once.
     """
     if (

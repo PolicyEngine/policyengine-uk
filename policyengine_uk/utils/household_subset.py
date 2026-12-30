@@ -40,9 +40,9 @@ from policyengine_uk.utils.compared_choices import (
 # household_income_decile, say) is not listed: the tests follow what a subset
 # actually works out, so they cover it. A household subset takes the whole
 # population's value of those in TAKEN_FROM_WHOLE_POPULATION
-# (whole_population_value). Current law reads the wealth decile and the
-# shareholdings in no tax or benefit, but a reform could, and neither depends
-# on tax. Copies of a household would otherwise be ranked against each other,
+# (whole_population_value). None of the income tax worked out here reads the
+# wealth decile or the shareholdings under current law, but a reform's could,
+# and neither depends on tax. Copies of a household would otherwise be ranked against each other,
 # or share out one household's holding. None of the others feeds income tax or
 # any benefit, so the elections never work them out.
 #
