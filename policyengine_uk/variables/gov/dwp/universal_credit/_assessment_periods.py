@@ -190,17 +190,25 @@ def spread_over_awards(total, awards):
     return where(year > 0, total * awards / where(year > 0, year, 1), 0)
 
 
-def awards_by_period(benunit, period, parameters):
-    """The award before the benefit cap in each assessment period, and the
-    families to use it for: those with student income whose periods add up to
-    their award for the year. None if nobody has student income, or if a caller
-    supplies the award or the income reduction: that total stands for the year."""
+def awards_by_period(benunit, period, parameters, *, for_cap=False):
+    """Monthly awards for students and, for the cap, returning income floors.
+
+    Use only periods that add up to the modelled award. A supplied award
+    or income reduction fixes the year without specifying its periods.
+    """
     student_income = counted_student_income(benunit, period, parameters)
-    if not (student_income > 0).any() or supplied(benunit, period, AWARD_TOTALS):
+    use_periods = benunit.sum(student_income) > 0
+    if np.any(for_cap) and 0 < suspended_months(parameters, period) < MONTHS_IN_YEAR:
+        claimants = benunit.members("is_uc_assessed_claimant", period)
+        floor = add_for_members(
+            benunit, period, ["uc_individual_earned_income"], claimants
+        )
+        use_periods |= for_cap & (floor > claimant_earnings(benunit, period))
+    if not use_periods.any() or supplied(benunit, period, AWARD_TOTALS):
         return None
     award, income = award_and_student_income(benunit, period, parameters)
     awards = max_(0, award - income)
-    known = (benunit.sum(student_income) > 0) & adds_up(
+    known = use_periods & adds_up(
         awards, benunit("universal_credit_pre_benefit_cap", period)
     )
     return known, awards
