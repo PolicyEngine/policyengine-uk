@@ -86,9 +86,8 @@ def meets_legacy_disability_premium_condition(
     the award holder's age even in Scottish mixed-age couples, where SSI
     2022/161 reg 3(4)(g) instead tests either partner's age.
 
-    ``applicant`` marks who makes the claim: unless given, the named Housing
-    Benefit claimant, or else the claimant and partner. See
-    limited_capability_rules_out_disability_premium."""
+    ``applicant`` marks who makes the claim, the claimant and partner unless
+    given; see limited_capability_rules_out_disability_premium."""
     without_award = (
         person("is_disabled_for_benefits", period)
         | (person("adult_disability_payment", period) > 0)
@@ -99,8 +98,6 @@ def meets_legacy_disability_premium_condition(
         return without_award
     if applicant is None:
         applicant = person("is_claimant_or_partner", period)
-        named = applicant & person("is_housing_benefit_claimant", period)
-        applicant = where(person.benunit.any(named), named, applicant)
         assessment = "housing_benefit_claimant_has_limited_capability_for_work"
     else:
         assessment = "council_tax_reduction_applicant_has_limited_capability_for_work"

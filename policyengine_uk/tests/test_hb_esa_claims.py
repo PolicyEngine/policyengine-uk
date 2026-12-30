@@ -259,21 +259,6 @@ def test_a_spare_room_beside_the_full_allowance_under_25():
     assert award == pytest.approx(5160 - 0.65 * 3000, abs=0.01)
 
 
-@pytest.mark.parametrize("claimant, premium", [("first", 0), ("worker", 60.60)])
-def test_the_named_claimants_credits_rule_the_premium_out(claimant, premium):
-    # Sch 3 paras 12(b)(ii) and 13(9): the bar is on the claimant alone.
-    name = {"is_housing_benefit_claimant": True}
-    first = {"receives_limited_capability_for_work_credits": True}
-    worker = {"pip_m": 1492.40}
-    if claimant == "first":
-        first.update(name)
-    else:
-        worker.update(name)
-    result = couple("LONDON", 2024, first, worker)
-    amount = result("housing_benefit_applicable_amount")
-    assert amount == pytest.approx((142.25 + premium) * 52, abs=0.01)
-
-
 def test_a_spare_room_beside_the_work_related_component():
     # Sch 3 paras 23 and 25: (73.10 + 29.05) x 52. Reg B13(3): 14% of £6,000.
     award = single(2016, 7280, bedrooms=2, family=MAIN_PHASE)

@@ -66,7 +66,7 @@ def _applicable_amount_too_low(benunit, period, parameters):
     if period.start.year >= 2015:
         # The applicable amount holds these components, and the full allowance
         # with them. Somebody under 25 whose work-related weeks bring that
-        # allowance is too young for a component from before April 2017.
+        # allowance has no component left over from before April 2017.
         support, work = main_phase_weeks(benunit, period)
         contrib = parameters(period).gov.dwp.ESA.contrib
         complete = (contrib.work_related_activity_component > 0) | lower_allowance
