@@ -453,10 +453,10 @@ def two_carers(first, second=None):
 
 def test_last_years_weeks_beside_another_households_entry():
     # Three weeks were due from 15 March to 4 April 2026. That entry carries
-    # forward until somebody has weeks for 2026 (#3350), so enter them again.
+    # forward, also beside another household's weeks for 2026.
     last_year = {2025: 3}
     assert two_carers(last_year)[0] == pytest.approx(3 * 10.40)
-    assert two_carers(last_year, {2026: 20}) == pytest.approx([540.80, 208.00])
+    assert two_carers(last_year, {2026: 20}) == pytest.approx([31.20, 208.00])
     for weeks in (3, 52):
         again = {2025: 3, 2026: weeks}
         assert two_carers(again)[0] == pytest.approx(weeks * 10.40)

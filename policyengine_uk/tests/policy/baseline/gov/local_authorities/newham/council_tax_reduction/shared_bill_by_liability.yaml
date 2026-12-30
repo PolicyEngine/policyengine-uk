@@ -1,0 +1,200 @@
+# LGFA 1992 s 6(4). With two ordinary tenants the pensioner gets
+# £1,800 / 2 and the UC claimant gets 80% of £900 in every order.
+- name: Pensioner, full-time student parent and UC claimant
+  period: 2025
+  absolute_error_margin: 0.01
+  input: &three
+    people: &people
+      p: &p {age: 75, is_household_head: true}
+      s: &s {age: 40, in_HE: true, is_in_full_time_education: true, employment_income: 12_500, weekly_hours: 16}
+      c: &c {age: 6, childcare_expenses: 2_600}
+      u: &u {age: 25}
+    benunits: &units
+      p: &pensioner {members: [p], liable_for_share_of_household_rent: true, would_claim_uc: false, would_claim_council_tax_reduction: true}
+      s: &student {<<: *pensioner, members: [s, c]}
+      u: &single {<<: *pensioner, members: [u], would_claim_uc: true}
+    households:
+      home: &home {members: [p, s, c, u], region: LONDON, local_authority: NEWHAM, tenure_type: RENT_PRIVATELY, council_tax: 1_800, savings: 0}
+  output:
+    council_tax_reduction_liable_person: [true, false, false, true]
+    council_tax_benefit: [900, 0, 720]
+    council_tax_reduction: 1_620
+
+- name: Same shares in order p, u, s
+  period: 2025
+  absolute_error_margin: 0.01
+  input:
+    people: {p: *p, u: *u, s: *s, c: *c}
+    benunits: {p: *pensioner, u: *single, s: *student}
+    households:
+      home: {<<: *home, members: [p, u, s, c]}
+  output:
+    council_tax_benefit: [900, 720, 0]
+    council_tax_reduction: 1_620
+
+- name: Same shares in order s, p, u
+  period: 2025
+  absolute_error_margin: 0.01
+  input:
+    people: {s: *s, c: *c, p: *p, u: *u}
+    benunits: {s: *student, p: *pensioner, u: *single}
+    households:
+      home: {<<: *home, members: [s, c, p, u]}
+  output:
+    council_tax_benefit: [0, 900, 720]
+    council_tax_reduction: 1_620
+
+- name: Same shares in order s, u, p
+  period: 2025
+  absolute_error_margin: 0.01
+  input:
+    people: {s: *s, c: *c, u: *u, p: *p}
+    benunits: {s: *student, u: *single, p: *pensioner}
+    households:
+      home: {<<: *home, members: [s, c, u, p]}
+  output:
+    council_tax_benefit: [0, 720, 900]
+    council_tax_reduction: 1_620
+
+- name: Same shares in order u, p, s
+  period: 2025
+  absolute_error_margin: 0.01
+  input:
+    people: {u: *u, p: *p, s: *s, c: *c}
+    benunits: {u: *single, p: *pensioner, s: *student}
+    households:
+      home: {<<: *home, members: [u, p, s, c]}
+  output:
+    council_tax_benefit: [720, 900, 0]
+    council_tax_reduction: 1_620
+
+- name: Same shares in order u, s, p
+  period: 2025
+  absolute_error_margin: 0.01
+  input:
+    people: {u: *u, s: *s, c: *c, p: *p}
+    benunits: {u: *single, s: *student, p: *pensioner}
+    households:
+      home: {<<: *home, members: [u, s, c, p]}
+  output:
+    council_tax_benefit: [720, 0, 900]
+    council_tax_reduction: 1_620
+
+- name: The part-time student remains liable
+  period: 2025
+  absolute_error_margin: 0.01
+  input:
+    <<: *three
+    people:
+      <<: *people
+      s: {<<: *s, is_in_full_time_education: false}
+  output:
+    # £1,800 / 3, with 80% support on both working-age shares.
+    council_tax_reduction_liable_person: [true, true, false, true]
+    council_tax_benefit: [600, 480, 480]
+    council_tax_reduction: 1_560
+
+- name: One ordinary tenant beside a student gets 80 percent of the bill
+  period: 2025
+  absolute_error_margin: 0.01
+  input: &two
+    people:
+      a: &adult {age: 35, is_household_head: true}
+      b: &studying {age: 30, in_HE: true, is_in_full_time_education: true}
+    benunits: &two_units
+      a: &first {<<: *pensioner, members: [a]}
+      b: {<<: *pensioner, members: [b]}
+    households:
+      home: {<<: *home, members: [a, b]}
+  output:
+    council_tax_reduction_liable_person: [true, false]
+    council_tax_benefit: [1_440, 0]
+
+- name: A couple alone liable beside a student has one undivided bill
+  period: 2025
+  absolute_error_margin: 0.01
+  input:
+    people: {a: *adult, partner: {age: 36}, b: *studying}
+    benunits:
+      <<: *two_units
+      a: {<<: *first, members: [a, partner]}
+    households:
+      home: {<<: *home, members: [a, partner, b]}
+  output:
+    council_tax_reduction_liable_person: [true, true, false]
+    council_tax_benefit: [1_440, 0]
+
+- name: All students remain jointly liable for any supplied bill
+  period: 2025
+  absolute_error_margin: 0.01
+  input:
+    <<: *two
+    people:
+      a: {<<: *studying, is_household_head: true}
+      b: *studying
+  output:
+    council_tax_reduction_liable_person: [true, true]
+    council_tax_benefit: [720, 720]
+
+- name: Entered liability takes precedence over study
+  period: 2025
+  absolute_error_margin: 0.01
+  input:
+    <<: *two
+    people:
+      a: {<<: *adult, council_tax_reduction_liable_person: true}
+      b: {<<: *studying, council_tax_reduction_liable_person: true}
+  output:
+    council_tax_benefit: [720, 720]
+
+- name: A student living alone keeps the whole share
+  period: 2025
+  absolute_error_margin: 0.01
+  input:
+    people:
+      a: {<<: *studying, is_household_head: true}
+    benunits: {a: *first}
+    households:
+      home: {<<: *home, members: [a]}
+  output:
+    council_tax_reduction_liable_person: true
+    council_tax_benefit: 1_440
+
+- name: A licensee beside a student leaseholder is not liable
+  # LGFA 1992 s 6(2): the leaseholder's class comes first. All of that class are
+  # students, so s 6(4) doesn't apply and she stays liable. The third resident's
+  # interest isn't known.
+  period: 2025
+  absolute_error_margin: 0.01
+  input:
+    people:
+      a: {<<: *studying, is_household_head: true, council_tax_resident_interest: NON_INFERIOR_LEASEHOLDER}
+      b: {age: 35, council_tax_resident_interest: CONTRACTUAL_LICENSEE}
+      c: {age: 40}
+    benunits:
+      a: {<<: *first, would_claim_council_tax_reduction: false}
+      b: {<<: *pensioner, members: [b]}
+      c: {members: [c], would_claim_uc: false, would_claim_council_tax_reduction: false}
+    households:
+      home: {<<: *home, members: [a, b, c]}
+  output:
+    council_tax_reduction_liable_person: [true, false, false]
+    council_tax_benefit: [0, 0, 0]
+
+- name: A disregarded apprentice beside another tenant brings no deduction
+  # Newham para 30B(8)(b) spares everybody whom Schedule 1 disregards except a
+  # student. 70% of 1,458.17 = 1,020.72.
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    people:
+      a: *adult
+      b: {age: 20, is_apprentice: true, employment_income: 10_140, hours_worked: 1_820, council_tax_liability_disregard_category: STUDENTS_ETC}
+    benunits:
+      a: *first
+      b: {<<: *pensioner, members: [b], would_claim_council_tax_reduction: false}
+    households:
+      home: {<<: *home, members: [a, b], council_tax: 1_458.17}
+  output:
+    council_tax_reduction_liable_person: [true, false]
+    council_tax_benefit: [1_020.72, 0]
