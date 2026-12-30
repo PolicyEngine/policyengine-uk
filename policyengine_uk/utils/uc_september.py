@@ -10,11 +10,7 @@ from policyengine_uk.utils.household_subset import (
     WHOLE_POPULATION,
     household_subset,
 )
-from policyengine_uk.utils.shared_calculations import (
-    SharedCalculations,
-    _keep,
-    shared_calculation,
-)
+from policyengine_uk.utils.shared_calculations import _keep, shared_calculation
 
 APRIL_TO_AUGUST = 5
 PERIODS = "uc_pre_september_periods"
@@ -54,7 +50,7 @@ def september_parts(population, period, variable, ordinary=None):
         return None
 
     entity = population.entity.key
-    kept = simulation.__dict__.setdefault(SHARED_CALCULATIONS, SharedCalculations())
+    kept = getattr(simulation, SHARED_CALCULATIONS, {})
     trace = simulation.tracer if simulation.trace else None
     keys = [(period, trace, PERIODS, count) for count in (12, 0)]
 
@@ -77,8 +73,14 @@ def september_parts(population, period, variable, ordinary=None):
         parts = [read(branch.populations[entity]) for branch in (early, late)]
         return combine(positions, parts)
 
-    with household_subset(simulation, "uc_september", crossing) as subset:
-        small = subset.simulation
+    # Start with inputs only: neither part should inherit computed annual
+    # awards. The shared calculation owns cache creation and invalidation.
+    with (
+        shared_calculation(simulation, period, {}) as source,
+        household_subset(source, "uc_september", crossing) as subset,
+    ):
+        kept = getattr(simulation, SHARED_CALCULATIONS)
+        small = simulation if subset.simulation is source else subset.simulation
         parts = []
         for key in keys:
             inputs = {
