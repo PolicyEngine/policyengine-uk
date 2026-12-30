@@ -37,6 +37,7 @@ class uc_eligible_rent(Variable):
     reference = (
         "https://www.legislation.gov.uk/nisr/2016/216/schedule/4/paragraph/2",
         "https://www.legislation.gov.uk/nisr/2016/216/schedule/4/paragraph/34",
+        "https://www.legislation.gov.uk/nisr/2017/190/made",
         "https://www.legislation.gov.uk/nisr/2016/216/regulation/26",
         "https://www.legislation.gov.uk/nisr/2016/216/schedule/2/paragraph/5",
         "https://www.legislation.gov.uk/uksi/2013/376/schedule/4/paragraph/1",
@@ -66,11 +67,23 @@ class uc_eligible_rent(Variable):
             & (benunit("share_of_household_rent", period) > 0)
             & benunit("benunit_is_rent_liable", period)
         )
-        tenants = named + unnamed
+        # Keep the hypothetical calculation before the first NI claims
+        # in 2017-18 (SR 2017/190). It attributed an unnamed share to
+        # each assessed claimant outside the head's family.
+        before_rollout = period.start.year < 2017
+        if before_rollout:
+            unnamed = unnamed & ~benunit("benunit_contains_household_head", period)
+            liable = liable | (
+                benunit.project(unnamed) & person("is_uc_assessed_claimant", period)
+            )
+            tenants = benunit.sum(liable)
+            listed_payers = benunit.sum(listed & liable)
+        else:
+            tenants = named + unnamed
+            listed_payers = benunit.sum(listed & liable) + (
+                unnamed & benunit.any(person("is_uc_assessed_claimant", period))
+            )
         payers = household_total_over_families(benunit, tenants, tenants > 0)
-        listed_payers = benunit.sum(listed & liable) + (
-            unnamed & benunit.any(person("is_uc_assessed_claimant", period))
-        )
         bill = benunit.household("rent", period) * rent_multiplier(benunit, period)
         tenure = benunit("benunit_tenure_type", period)
         listed_count = benunit.sum(listed)
@@ -87,7 +100,9 @@ class uc_eligible_rent(Variable):
 
         # Only competing claims can trigger the paragraph 34(5) fallback.
         # Keep the ordinary eligible rent for a family declining UC.
-        claiming = (tenants > 0) & benunit("claims_universal_credit", period)
+        claiming = tenants > 0
+        if not before_rollout:
+            claiming = claiming & benunit("claims_universal_credit", period)
         proposed = where(shared, bill * listed_count / max_(1, payers), rent)
         total = household_total_over_families(benunit, proposed, claiming)
         return where(shared & claiming & claims_fit_bill(total, bill), proposed, rent)
