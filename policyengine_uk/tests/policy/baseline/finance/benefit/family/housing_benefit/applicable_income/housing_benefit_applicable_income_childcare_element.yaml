@@ -1,6 +1,5 @@
-# Detailed provider, charge-type and work/leave conditions are deferred.
-# Aggregate childcare_expenses and age-eligible child counts retain the
-# existing annual approximation. Cap inputs reproduce #1925, not another fix.
+# Provider, charge-type and leave conditions are deferred. Where hours
+# are absent the work condition is assumed met.
 - name: "No children and no qualifying charges"
   period: 2024
   absolute_error_margin: 0.02
@@ -305,7 +304,7 @@
   output:
     housing_benefit_applicable_income_childcare_element: 15600
 
-- name: "Age-based cap approximation counts both children when only one has recorded spending"
+- name: "Only one of two children receives paid care"
   period: 2024
   absolute_error_margin: 0.02
   input:
@@ -339,9 +338,8 @@
     gov.dwp.tax_credits.working_tax_credit.elements.childcare_1: 175
     gov.dwp.tax_credits.working_tax_credit.elements.childcare_2: 300
   output:
-    # Spending attribution is not assessed: two age-eligible children give
-    # the multiple-child cap even when costs are recorded on only one child.
-    housing_benefit_applicable_income_childcare_element: 15600
+    # Reg 27(3)(a): min(20,000, 175 * 52).
+    housing_benefit_applicable_income_childcare_element: 9100
 
 - name: "Older child without qualifying care does not increase cap"
   period: 2024
@@ -1308,9 +1306,10 @@
     gov.dwp.tax_credits.working_tax_credit.elements.childcare_1: 175
     gov.dwp.tax_credits.working_tax_credit.elements.childcare_2: 300
   output:
-    housing_benefit_applicable_income_childcare_element: 9000
+    # Reg 28(6)(b): 21 weeks to 2 September, 21 * 9,000 / 52.
+    housing_benefit_applicable_income_childcare_element: 3634.62
 
-- name: Non-disabled child aged 15 remains within annual age approximation
+- name: Non-disabled child aged 15 counts until September
   period: 2025
   absolute_error_margin: 0.01
   input:
@@ -1333,10 +1332,9 @@
         working_tax_credit: 0
         child_tax_credit: 0
   output:
-    # Annual age limits are <16, or <17 if disabled/blind (HB reg 28(6)).
-    # With 1 relevant children the deduction is min(cost, weekly cap * 52).
+    # Reg 28(6)(a): 21 weeks to 1 September, 21 * 9,000 / 52.
     num_relevant_children_for_housing_benefit_childcare: 1
-    housing_benefit_applicable_income_childcare_element: 9000
+    housing_benefit_applicable_income_childcare_element: 3634.62
 
 - name: Non-disabled young person aged 16 no longer counts
   period: 2025
@@ -1418,10 +1416,9 @@
         working_tax_credit: 0
         child_tax_credit: 0
   output:
-    # Annual age limits are <16, or <17 if disabled/blind (HB reg 28(6)).
-    # With 1 relevant children the deduction is min(cost, weekly cap * 52).
+    # Reg 28(6)(b): 21 weeks to 1 September, 21 * 9,000 / 52.
     num_relevant_children_for_housing_benefit_childcare: 1
-    housing_benefit_applicable_income_childcare_element: 9000
+    housing_benefit_applicable_income_childcare_element: 3634.62
 
 - name: Blind young person aged 16 counts
   period: 2025
@@ -1447,10 +1444,9 @@
         working_tax_credit: 0
         child_tax_credit: 0
   output:
-    # Annual age limits are <16, or <17 if disabled/blind (HB reg 28(6)).
-    # With 1 relevant children the deduction is min(cost, weekly cap * 52).
+    # Reg 28(6)(b) and (13)(b): 21 * 9,000 / 52.
     num_relevant_children_for_housing_benefit_childcare: 1
-    housing_benefit_applicable_income_childcare_element: 9000
+    housing_benefit_applicable_income_childcare_element: 3634.62
 
 - name: Disabled young person aged 17 no longer counts
   period: 2025
@@ -1563,10 +1559,10 @@
     # A 16-year-old who has left education is a young person until that 31
     # August (Child Benefit (General) Regulations 2006 reg. 4; HB reg 19(1)),
     # in any year that starts before it. HB reg 28(6) then counts a disabled
-    # one: min(9,000, one-child cap * 52).
+    # one for 21 weeks to 1 September: 21 * 9,000 / 52.
     is_child_or_young_person_for_legacy_benefits: [false, true]
     num_relevant_children_for_housing_benefit_childcare: 1
-    housing_benefit_applicable_income_childcare_element: 9_000
+    housing_benefit_applicable_income_childcare_element: 3634.62
 
 - name: Disabled 16-year-old outside education and training is not a relevant young person after that 31 August
   period: 2025
