@@ -127,10 +127,10 @@ def test_it_tapers_the_allowance_of_the_person_who_receives_it():
 
 def test_amounts_that_are_not_carried_interest_gains():
     people = [
-        # Entered without matching gains, or below zero, it is ignored.
+        # ITTOIA s.23I counts positive receipts independently of gains.
         {"employment_income": 30_000, "capital_gains_carried_interest": 20_000},
         manager(30_000, -5_000),
-        # Entered as more than the gains, it counts up to them.
+        # An unrelated capital loss cannot reduce the receipt.
         {
             "employment_income": 30_000,
             "capital_gains_before_response": 10_000,
@@ -138,27 +138,25 @@ def test_amounts_that_are_not_carried_interest_gains():
         },
     ]
     profits = simulate(2026, people).calculate("carried_interest_profits", 2026)
-    np.testing.assert_allclose(profits, [0, 0, 7_250], atol=0.01)
+    # £20,000 x 72.5% in both positive cases.
+    np.testing.assert_allclose(profits, [14_500, 0, 14_500], atol=0.01, rtol=0)
 
 
 def test_investors_relief_gains_come_before_carried_interest():
-    """The named parts share the person's gains in order, with Investors' Relief
-    before carried interest, so no pound bears both taxes."""
+    """Only gains left after excluding the receipt can get Investors' Relief."""
     relief = {"capital_gains_investors_relief": 60_000}
     people = [
         # Parts that fit: £57,000 at 18%, and 72.5% x £100,000 at 45%.
         manager(200_000, 100_000, 60_000, **relief),
-        # Gains of £100,000 leave £40,000 of carried interest: £29,000 at 45%.
+        # TCGA s.103KA leaves no gain. ITTOIA s.23I still gives £72,500 at 45%.
         manager(200_000, 100_000, 0, **relief),
         manager(200_000, 0),
     ]
     result = taxes(simulate(2026, people), 2026)
-    np.testing.assert_allclose(
-        result["capital_gains_tax"], [10_260, 10_260, 0], atol=0.02
-    )
+    np.testing.assert_allclose(result["capital_gains_tax"], [10_260, 0, 0], atol=0.01)
     income_tax = result["income_tax"]
     assert income_tax[0] - income_tax[2] == pytest.approx(32_625, abs=0.05)
-    assert income_tax[1] - income_tax[2] == pytest.approx(13_050, abs=0.05)
+    assert income_tax[1] - income_tax[2] == pytest.approx(32_625, abs=0.01)
 
 
 def test_a_reform_to_the_share():
@@ -244,8 +242,11 @@ def test_a_loss_set_against_wages_reduces_its_class_4_later():
     assert class_4(60_000) == pytest.approx([29_000, 1_000, 1_000, 0], abs=0.01)
     # Wages of £12,000 took £12,000. The other £18,000 waits for its trade.
     assert class_4(12_000) == pytest.approx([12_000, 18_000, 0, 18_000], abs=0.01)
-    # Nothing says how a supplied balance arose, so it waits too.
-    assert class_4(60_000, 5_000) == pytest.approx([0, 5_000, 0, 5_000], abs=0.01)
+    # Sch. 2 para. 3(4): the entire loss was deducted against wages, so
+    # all £5,000 still outstanding can reduce the £29,000, once only.
+    assert class_4(60_000, 5_000) == pytest.approx([5_000, 0, 0, 0], abs=0.01)
+    assert class_4(50_000, 30_000) == pytest.approx([29_000, 1_000, 1_000, 0], abs=0.01)
+    assert class_4(0, 30_000) == pytest.approx([0, 30_000, 0, 30_000], abs=0.01)
     # Income of £22,000 took £22,000, of which that year's £10,000 of trade
     # profits used £10,000. The other £8,000 of the loss waits for its trade.
     mixed = class_4(12_000, profit=10_000)
