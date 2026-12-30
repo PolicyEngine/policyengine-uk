@@ -160,7 +160,7 @@ jobs:
         - uses: actions/checkout@v6
           with:
             # The merge commit and its first parent, which is the base branch
-            # or, in a merge queue, the pull request queued ahead. The two
+            # or, in a merge queue, the pull request queued ahead. The three
             # rules checks below compare with it.
             fetch-depth: 2
         - name: Install uv
@@ -188,9 +188,9 @@ jobs:
             uvx --from "$RUFF" ruff check .
             uvx --from "$RUFF" ruff check --select F811,F821 policyengine_uk
         - name: Install the locked environment
-          # For the two checks below, which come with policyengine-core. They
+          # For the three checks below, which come with policyengine-core. They
           # read the package's source, so the package itself isn't built. All
-          # three steps run even when ruff failed, so one run also
+          # four steps run even when ruff failed, so one run also
           # reports what they find.
           id: locked-environment
           if: ${{ !cancelled() }}
@@ -207,6 +207,12 @@ jobs:
           # See docs/engineering/skills/model-structure.md.
           if: ${{ !cancelled() && steps.locked-environment.outcome == 'success' }}
           run: uv run --frozen --no-sync policyengine-core check-formulas --base-ref HEAD^1
+        - name: Check the use of policyengine-core
+          # Fails when the package replaces more of core's methods or functions
+          # than in the base branch, or uses more of core's private names. The
+          # message names each one. See docs/engineering/skills/model-structure.md.
+          if: ${{ !cancelled() && steps.locked-environment.outcome == 'success' }}
+          run: uv run --frozen --no-sync policyengine-core check-usage --base-ref HEAD^1
         - name: No agent working notes at the repository root
           # Agent jobs keep their working notes at the root of their
           # worktree, and #2376's REPORT.md and PROGRESS.md reached main by

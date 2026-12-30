@@ -58,3 +58,82 @@ def test_each_band_ends_on_its_penny(year, savings):
     reductions = sim.calculate("oxford_council_tax_reduction", year)
     for (variable, yearly, expected), reduction in zip(cases, reductions, strict=True):
         assert reduction == pytest.approx(expected, abs=0.01), (variable, yearly)
+
+
+def test_scottish_payments_at_weekly_limits():
+    people, benunits, households, expected = {}, {}, {}, []
+    for limit, within, above in LIMITS[2026][:2]:
+        for penny in (-0.01, 0, 0.01):
+            for weeks in (0, 13, 52):
+                # Test the limit both in ordinary weeks and in paid weeks.
+                for offset in (0, 22.10):
+                    base = limit + penny - offset
+                    ordinary = above if penny > 0 and not offset else within
+                    paid = within if offset and penny <= 0 else above
+                    i = len(expected)
+                    expected.append((ordinary * (52 - weeks) + paid * weeks) / 52)
+                    members = [f"adult{i}"]
+                    people[members[0]] = {
+                        "age": {2026: 35},
+                        "carer_support_payment": {2026: 86.45 * weeks},
+                        "carer_support_payment_weeks": {2026: weeks},
+                        "carer_additional_people_count": {2026: int(weeks > 0)},
+                    }
+                    # Annual Oxford income includes the supplement only.
+                    benunits[f"family{i}"] = {
+                        "members": members,
+                        "oxford_council_tax_reduction_universal_credit_income": {
+                            2026: base * 52 + 11.70 * weeks
+                        },
+                        "council_tax_reduction_universal_credit_award": {2026: True},
+                    }
+                    households[f"home{i}"] = {
+                        "members": members,
+                        "country": {2026: "ENGLAND"},
+                        "local_authority": {2026: "OXFORD"},
+                        "council_tax": {2026: COUNCIL_TAX},
+                    }
+    sim = Simulation(
+        situation={"people": people, "benunits": benunits, "households": households}
+    )
+    assert sim.calculate("oxford_council_tax_reduction", 2026) == pytest.approx(
+        expected, abs=0.01
+    )
+
+
+def test_two_carers_with_different_award_weeks():
+    # At £465, only the 13 weeks with both supplements exceed £480.
+    # The remaining 13 weeks of one supplement give £476.70.
+    members = ["first", "second"]
+    sim = Simulation(
+        situation={
+            "people": {
+                name: {
+                    "age": {2026: 35},
+                    "carer_support_payment": {2026: weeks * 86.45},
+                    "carer_support_payment_weeks": {2026: weeks},
+                }
+                for name, weeks in zip(members, (13, 26))
+            },
+            "benunits": {
+                "family": {
+                    "members": members,
+                    "council_tax_reduction_universal_credit_award": {2026: True},
+                    "oxford_council_tax_reduction_universal_credit_income": {
+                        2026: 465 * 52 + 39 * 11.70
+                    },
+                }
+            },
+            "households": {
+                "home": {
+                    "members": members,
+                    "country": {2026: "ENGLAND"},
+                    "local_authority": {2026: "OXFORD"},
+                    "council_tax": {2026: COUNCIL_TAX},
+                }
+            },
+        }
+    )
+    assert sim.calculate("oxford_council_tax_reduction", 2026)[0] == pytest.approx(
+        1687.50, abs=0.01
+    )

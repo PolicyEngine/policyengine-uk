@@ -1,6 +1,10 @@
 import numpy as np
 
 from policyengine_uk.model_api import *
+from policyengine_uk.variables.gov.dwp._tax_credit_periods import (
+    child_days,
+    parent_days,
+)
 from policyengine_uk.utils.dates import birth_day
 from policyengine_uk.variables.gov.dwp._tax_credit_rates import element_for_year
 
@@ -109,8 +113,8 @@ class CTC_family_element(Variable):
         "Annual eligibility, claim and responsibility assessments are held "
         "constant while each child exists. This is not a rounded historical "
         "daily monetary award or a certification of the historical taper. "
-        "Model years 2015 onward use the family's status for the year and the "
-        "daily rate rounded up to the penny."
+        "From 2015 the daily rate is rounded up to the penny and counts "
+        "until the last qualifying child leaves the family element."
     )
     definition_period = YEAR
     reference = [
@@ -125,21 +129,22 @@ class CTC_family_element(Variable):
     defined_for = "is_CTC_eligible"
 
     def formula(benunit, period, parameters):
-        # This extends the missing historical maximum component, preserving
-        # the established 2015+ annual-status and 2017 DOB reform contracts.
+        # Keep the separate historical treatment of births.
         if period.start.year < 2015:
             return _historical_family_rate(benunit, period, parameters)
         p = parameters(period).gov.dwp.tax_credits.child_tax_credit
         if not p.eligibility.family_element_birth_date_condition_applies:
-            return element_for_year(p.elements.family_element, period)
+            return element_for_year(
+                p.elements.family_element,
+                period,
+                parent_days(benunit, period, parameters),
+            )
 
         person = benunit.members
-        qualifying_child = person(
-            "is_child_or_qualifying_young_person_for_child_tax_credit", period
-        )
+        durations = child_days(person, period, parameters)
         born_before = (
             birth_day(person, period) < p.eligibility.family_element_born_before
         )
-        return element_for_year(p.elements.family_element, period) * benunit.any(
-            qualifying_child & born_before
+        return element_for_year(
+            p.elements.family_element, period, benunit.max(durations * born_before)
         )

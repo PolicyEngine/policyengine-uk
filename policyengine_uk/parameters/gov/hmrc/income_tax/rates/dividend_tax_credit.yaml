@@ -1,0 +1,30 @@
+description: The tax credit on a dividend, as a share of the dividend paid. Before 2016-17 the credit was added to the dividend to give the amount charged to income tax, and then taken off the tax. It could not be paid to someone who owed less tax than the credit.
+values:
+  "0000-01-01":
+    # The credit was larger before 6 April 1999. The model holds no tax rates for
+    # those years and leaves it out.
+    value: 0
+    reference:
+      - title: Finance (No. 2) Act 1997 s. 30(11) (one-ninth from 6 April 1999)
+        href: https://www.legislation.gov.uk/ukpga/1997/58/section/30/enacted
+  1999-04-06:
+    value: 0.1111111111111111 # one-ninth
+    reference:
+      - title: Income and Corporation Taxes Act 1988 s. 231(1A), inserted by Finance (No. 2) Act 1997 s. 30(3)
+        href: https://www.legislation.gov.uk/ukpga/1988/1/section/231/2004-04-06
+      - title: Income Tax (Trading and Other Income) Act 2005 ss. 397(1) and 398(1), as at 6 April 2015
+        href: https://www.legislation.gov.uk/ukpga/2005/5/section/397/2015-04-06
+  2016-04-06:
+    value: 0
+    reference:
+      - title: Finance Act 2016 Sch. 1 paras. 1 and 73 (the credit ends for dividends paid from 2016-17)
+        href: https://www.legislation.gov.uk/ukpga/2016/24/schedule/1/enacted
+metadata:
+  unit: /1
+  period: year
+  label: Dividend tax credit rate
+  reference:
+    - title: Income Tax (Trading and Other Income) Act 2005 s. 397
+      href: https://www.legislation.gov.uk/ukpga/2005/5/section/397/2015-04-06
+    - title: Income Tax (Trading and Other Income) Act 2005 s. 398
+      href: https://www.legislation.gov.uk/ukpga/2005/5/section/398/2015-04-06

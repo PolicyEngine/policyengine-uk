@@ -41,6 +41,160 @@ def test_resident_matches_the_other_partner(year):
     assert premiums(cases, year) == pytest.approx(expected, abs=0.01)
 
 
+@pytest.mark.parametrize("couple_first", [True, False])
+@pytest.mark.parametrize("age, rates", [(77, 0), (78, 1), (79, 1)])
+def test_somebody_as_old_as_the_couple_is_the_residents_first(age, rates, couple_first):
+    # One carer's award stopped. The resident on Carer's Allowance looks after
+    # whoever is older, and at the same age the person who had no carer.
+    paid = {"attendance_allowance": 2860, "state_pension": 14200}
+    couple = {
+        "patient": {**paid, "age": 78, CARER_STOPPED: True},
+        "partner": {**paid, "age": 78},
+    }
+    other = {"other": {"age": age, "attendance_allowance": 2860}}
+    carer = {"resident": {"age": 45, "pip_dl": 2860, "carers_allowance": 4495.40}}
+    groups = [("couple", couple), ("single", other)]
+    if not couple_first:
+        groups.reverse()
+    groups.append(("carer", carer))
+    people = {name: facts for _, unit in groups for name, facts in unit.items()}
+    home = {
+        "country": "ENGLAND",
+        "region": "LONDON",
+        "rent": 10400,
+        "tenure_type": "RENT_FROM_COUNCIL",
+        "council_tax": 1800,
+    }
+    simulation = Simulation(
+        situation={
+            "people": {
+                name: {key: {2026: value} for key, value in facts.items()}
+                for name, facts in people.items()
+            },
+            "benunits": {name: {"members": list(unit)} for name, unit in groups},
+            "households": {
+                "home": {
+                    "members": list(people),
+                    **{key: {2026: value} for key, value in home.items()},
+                }
+            },
+        }
+    )
+    place = [name for name, _ in groups].index("couple")
+    for name in ("housing_benefit_severe_disability_premium", PREMIUM):
+        premium = simulation.calculate(name, 2026)[place]
+        assert premium == pytest.approx(rates * 86.05 * 52, abs=0.01), name
+
+
+@pytest.mark.parametrize("reverse", [False, True])
+@pytest.mark.parametrize("year, premium", [(2015, 61.85), (2016, 0)])
+def test_housing_benefit_counts_the_carer_element_after_april_2015(
+    year, premium, reverse
+):
+    # SI 2006/214 Sch 3 paras 6(2)(b), 6(7)(b) and 12(1)(b)(i). The carer element
+    # came into the list with SI 2015/1754 reg 18.
+    couple = {
+        "patient": {"age": 80, CARER_STOPPED: True},
+        "partner": {"age": 78},
+    }
+    for person in couple.values():
+        person.update(state_pension=14200, attendance_allowance=2860)
+    if reverse:
+        couple = dict(reversed(couple.items()))
+    resident = {"age": 45, "pip_dl": 2860, "has_uc_award_with_carer_element": True}
+    people = {**couple, "resident": {**resident, "carers_allowance": 0}}
+    home = {
+        "country": "ENGLAND",
+        "region": "LONDON",
+        "rent": 10400,
+        "tenure_type": "RENT_FROM_COUNCIL",
+    }
+    simulation = Simulation(
+        situation={
+            "people": {
+                name: {key: {year: value} for key, value in facts.items()}
+                for name, facts in people.items()
+            },
+            "benunits": {
+                "couple": {"members": list(couple)},
+                "other": {"members": ["resident"]},
+            },
+            "households": {
+                "home": {
+                    "members": list(people),
+                    **{key: {year: value} for key, value in home.items()},
+                }
+            },
+        }
+    )
+    rate = simulation.calculate("housing_benefit_severe_disability_premium", year)
+    assert rate[0] == pytest.approx(premium * 52, abs=0.01)
+    if year == 2015:
+        # Both were born before 6 April 1938, so each pays 20% of
+        # 14,200 - 10,660 (ITA 2007 s. 37), which leaves 26,984. 65% of
+        # 26,984 - (248.30 + 61.85) x 52 comes off the rent (reg 51).
+        award = simulation.calculate("housing_benefit", year)[0]
+        assert award == pytest.approx(3343.47, abs=0.01)
+
+
+@pytest.mark.parametrize("reverse", [False, True])
+@pytest.mark.parametrize("year, premium", [(2016, 61.85), (2017, 62.45), (2018, 0)])
+def test_northern_ireland_counts_the_carer_element_after_april_2017(
+    year, premium, reverse
+):
+    # SR 2006/405 Sch 4 para 14: Carer's Allowance alone until 2017.
+    paid = {
+        "is_disabled_for_benefits": True,
+        "dla_sc_category": "MIDDLE",
+        "employment_income": 12000,
+    }
+    couple = {
+        "patient": {**paid, "age": 50, CARER_STOPPED: True},
+        "partner": {**paid, "age": 48},
+    }
+    couple["patient"]["housing_benefit_reported"] = 3000
+    if reverse:
+        couple = dict(reversed(couple.items()))
+    resident = {
+        "age": 45,
+        "dla_sc_category": "MIDDLE",
+        "has_uc_award_with_carer_element": True,
+        "carers_allowance": 0,
+    }
+    people = {**couple, "resident": resident}
+    home = {
+        "country": "NORTHERN_IRELAND",
+        "region": "NORTHERN_IRELAND",
+        "rent": 10400,
+        "tenure_type": "RENT_FROM_COUNCIL",
+    }
+    simulation = Simulation(
+        situation={
+            "people": {
+                name: {key: {year: value} for key, value in facts.items()}
+                for name, facts in people.items()
+            },
+            "benunits": {
+                "couple": {"members": list(couple), "would_claim_uc": {year: False}},
+                "other": {"members": ["resident"]},
+            },
+            "households": {
+                "home": {
+                    "members": list(people),
+                    **{key: {year: value} for key, value in home.items()},
+                }
+            },
+        }
+    )
+    rate = simulation.calculate("housing_benefit_severe_disability_premium", year)
+    assert rate[0] == pytest.approx(premium * 52, abs=0.01)
+    if year == 2016:
+        # Income of 21,614.40 is over (114.85 + 45.95 + 61.85) x 52 = 11,577.80,
+        # and 65% of the rest comes off the rent (reg 69).
+        award = simulation.calculate("housing_benefit", year)[0]
+        assert award == pytest.approx(3876.21, abs=0.01)
+
+
 @pytest.mark.parametrize("stopped, award", list(product((False, True), (0, 0.01))))
 def test_only_a_positive_award_counts(stopped, award):
     patient = {**PAID, CARER_STOPPED: stopped}
