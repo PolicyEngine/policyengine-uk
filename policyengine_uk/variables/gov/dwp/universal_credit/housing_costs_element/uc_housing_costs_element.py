@@ -1,4 +1,5 @@
 from policyengine_uk.model_api import *
+from policyengine_uk.utils.uc_september import september_amount
 from policyengine_uk.utils.uc_social_rent import is_uc_social_rent
 from policyengine_uk.utils.social_rent import rent_after_size_criteria
 from policyengine_uk.variables.gov.dwp.universal_credit.housing_costs_element.non_dep_deduction._uc_claims import (
@@ -90,6 +91,9 @@ class uc_housing_costs_element(Variable):
     )
 
     def formula(benunit, period, parameters):
+        split = september_amount(benunit, period, "uc_housing_costs_element")
+        if split is not None:
+            return split
         # The family's own tenure: a boarder or lodger is a private renter
         # whatever the household's tenure (UC Regs 2013 Sch 4 para 20).
         tenure_type = benunit("benunit_tenure_type", period)
