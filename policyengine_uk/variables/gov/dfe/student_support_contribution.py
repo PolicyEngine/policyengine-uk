@@ -1,5 +1,6 @@
 from policyengine_uk.model_api import *
 from policyengine_uk.utils.single_precision import exact_amount, whole_pence
+from policyengine_uk.utils.student_income import partners_counted_income
 from policyengine_uk.utils.student_parents import (
     ParentsInAnotherFamily,
     is_child_in_own_family,
@@ -42,7 +43,11 @@ class student_support_contribution(Variable):
         p = dfe.student_support_contribution
         shares, alone = contribution_shares(person, period, dfe)
         household_income = income_assessed_alone(
-            person, period, person("maintenance_loan_household_income", period), alone
+            person,
+            period,
+            parameters,
+            person("maintenance_loan_household_income", period),
+            alone,
         )
         # Rounding to six places first keeps an exact number of steps from
         # falling a hair short.
@@ -52,7 +57,7 @@ class student_support_contribution(Variable):
         return min_(steps, p.maximum) / shares
 
 
-def income_assessed_alone(person, period, income, alone, entered=()):
+def income_assessed_alone(person, period, parameters, income, alone, entered=()):
     """Household income without the partner's, for whoever is assessed alone.
 
     An entered household income stays as it is."""
@@ -61,7 +66,8 @@ def income_assessed_alone(person, period, income, alone, entered=()):
         return income
     for name in ("maintenance_loan_household_income", *entered):
         alone = alone & ~supplied_rows(person, name, period)
-    partner_income = exact_amount(person("student_support_partner_income", period))
+    # Take off the very amount that the household income added.
+    partner_income = partners_counted_income(person, period, parameters)
     return where(alone, max_(0, income - partner_income), income)
 
 
@@ -133,6 +139,12 @@ def assessed_as_parents(person, period, independent_age, eligible):
         & ~person("is_parent", period)
         & ~person("maintenance_loan_self_supported", period)
         & ~person("maintenance_loan_care_leaver", period)
+        # An amount entered for the parents means that they aren't this couple,
+        # or that the award doesn't use the income the model knows of.
+        & ~(
+            supplied_rows(person, "maintenance_loan_sponsor_income", period)
+            & (person("maintenance_loan_sponsor_income", period) > 0)
+        )
     )
     if not np.any(dependent):
         return np.zeros_like(dependent)

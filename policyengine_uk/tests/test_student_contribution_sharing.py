@@ -186,6 +186,64 @@ def test_student_childs_parents_are_assessed_alone(
     assert sim.calculate("travel_grant", year)[0] == 7_697 - steps
 
 
+def test_the_partners_share_comes_off_as_it_was_added():
+    # Neither parent can have a loan, so the household income counts the
+    # spouse's £1,130 in full. £41,000 - £1,130 - £39,796 holds 8 steps.
+    first = dict(
+        age=50, is_parent=True, maintenance_loan_eligible=False, dividend_income=41_000
+    )
+    second = dict(
+        TRAVEL,
+        age=49,
+        is_parent=True,
+        maintenance_loan_eligible=False,
+        employment_income_before_lsr=1_130,
+    )
+    child = {"age": 10, "maintenance_loan_eligible": False}
+    sim = students(2024, first, second, {"age": 20}, married=True, child=child)
+    assert sim.calculate("student_support_contribution", 2024)[0] == 8
+    assert sim.calculate("parents_learning_allowance", 2024)[0] == 1_955
+
+
+@pytest.mark.parametrize(
+    "lodger, award",
+    [
+        # The award of a lodger uses the income of parents elsewhere, so the
+        # couple keeps its shared £51,130 - £1,130: 1,168 steps of £8.73.
+        (
+            {
+                "maintenance_loan_living_arrangement": "AWAY_IN_LONDON",
+                "maintenance_loan_sponsor_income": 25_000,
+            },
+            6_529,
+        ),
+        # Their own child: paragraph 3(4) leaves the spouse's income out.
+        ({"maintenance_loan_living_arrangement": "LIVING_WITH_PARENTS"}, 7_697),
+        # A form sends nothing as zero.
+        (
+            {
+                "maintenance_loan_living_arrangement": "LIVING_WITH_PARENTS",
+                "maintenance_loan_sponsor_income": 0,
+            },
+            7_697,
+        ),
+    ],
+)
+def test_a_student_lodger_is_not_the_couples_child(lodger, award):
+    away = {"maintenance_loan_living_arrangement": "AWAY_IN_LONDON"}
+    first = dict(TRAVEL, **away, age=50, maintenance_loan_eligible=False)
+    second = dict(
+        TRAVEL,
+        **away,
+        age=49,
+        maintenance_loan_eligible=True,
+        employment_income_before_lsr=51_130,
+    )
+    other = dict(age=20, maintenance_loan_eligible=True, **lodger)
+    sim = students(2024, first, second, other, married=True)
+    assert sim.calculate("travel_grant", 2024)[0] == award
+
+
 def test_an_entered_household_income_stays_as_it_is():
     # £50,000 - £39,796 holds 1,168 steps, whatever the spouse earns.
     first = dict(
