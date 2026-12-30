@@ -170,7 +170,9 @@ def test_a_schedule_without_its_top_band():
     assert sim.calculate("esa_exempt_work_earnings", 2022)[0] > 0
 
 
-def retired_top_band(replacement=None):
+def retired_top_band(replacement=None, threshold=None):
+    """Take the threshold away, or keep one and take the rate away."""
+
     class RetireTopBand(Reform):
         def apply(self):
             directors = self.parameters.gov.hmrc.national_insurance.class_1.directors
@@ -181,17 +183,20 @@ def retired_top_band(replacement=None):
                 band.parent = scale
                 scale.brackets.append(band)
                 band.threshold.update(period="year:2022:50", value=replacement)
-            top.threshold.update(period="year:2022:50", value=None)
+            top.threshold.update(period="year:2022:50", value=threshold)
+            if threshold is not None:
+                top.rate.update(period="year:2022:50", value=None)
 
     return RetireTopBand
 
 
 @pytest.mark.parametrize("replacement", [None, 45_000])
-def test_a_top_band_without_a_threshold(replacement):
+@pytest.mark.parametrize("threshold", [None, 10_000, 11_908, 50_270])
+def test_a_top_band_without_a_threshold_or_rate(replacement, threshold):
     # (£31,000 - £11,908) x 12.73%, and £1,000 x 12.73% without the excess.
     sim = london(
         2022,
-        retired_top_band(replacement),
+        retired_top_band(replacement, threshold),
         [director(30_000, salary_sacrifice_pension_ni_excess=1_000)],
     )
     assert sim.calculate("ni_class_1_employee", 2022)[0] == pytest.approx(

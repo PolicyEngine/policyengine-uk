@@ -64,18 +64,23 @@ def by_employee_schedule(person, period, parameters, amount):
 def annual_director_ni(scale, earnings, *, split=False):
     """Annual primary Class 1, optionally split into main and additional amounts.
 
-    Where the upper limit is above the primary threshold, or a reform removes
-    either of them, the schedule applies as it stands. The total then includes
-    any band a reform adds; the split covers only the first two bands above
-    the primary threshold. Where the two limits meet or cross, there is no
-    main band.
+    The second declared bracket is the main band and the third the additional
+    one, so a reform that lists them again has to keep that order.
+
+    Where the upper limit is above the primary threshold, or a reform takes a
+    threshold or rate away from either band, the schedule applies as it stands.
+    The total then includes any band a reform adds; the split covers only the
+    first two bands above the primary threshold. Where the two limits meet or
+    cross, there is no main band.
     """
-    brackets = scale.brackets
-    limits = [bracket.threshold for bracket in brackets[1:3]]
-    if len(limits) < 2 or None in limits or limits[0] < limits[1]:
+    bands = scale.brackets[1:3]
+    complete = len(bands) == 2 and all(
+        value is not None for band in bands for value in (band.threshold, band.rate)
+    )
+    if not complete or bands[0].threshold < bands[1].threshold:
         if not split:
             return scale.calc(earnings)
-        # The scale leaves out bands without a threshold.
+        # The scale leaves out bands without a threshold or a rate.
         thresholds = [*scale.thresholds, np.inf, np.inf]
         rates = [*scale.rates, 0, 0]
         primary = rates[1] * np.minimum(
@@ -88,7 +93,7 @@ def annual_director_ni(scale, earnings, *, split=False):
     # SSCBA 1992 s. 6(1)(a) gates the whole charge. Under s. 8(1) a
     # crossed upper limit leaves the main band empty, but still starts
     # the additional band once the earner is liable.
-    main, additional = brackets[1:3]
+    main, additional = bands
     extra = where(
         earnings > main.threshold,
         additional.rate * max_(earnings - additional.threshold, 0),
