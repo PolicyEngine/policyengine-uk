@@ -63,6 +63,7 @@ from policyengine_uk.utils.entered_fractions import (
 from policyengine_uk.utils.entity_ids import ENTITY_ID_VARIABLES, check_entity_ids
 from policyengine_uk.utils.scenario import ConstructionReformState, Scenario
 from policyengine_uk.data.economic_assumptions import (
+    HOUSEHOLD_YEAR_SPECIFIC_INPUTS,
     BEREAVEMENT_SPLIT_INPUTS,
     STORED_HOUSEHOLD_TOTALS,
     ONE_YEAR_FACTS,
@@ -1402,9 +1403,16 @@ class Simulation(CoreSimulation):
         } and period.start.year in (2020, 2021):
             return False
         # A year-specific input that no formula decides in this period: neither
-        # its own nor one a reform gives it.
+        # its own nor one a reform gives it. Those that data report too are
+        # year-specific only in a household situation.
         return (
-            variable.name in YEAR_SPECIFIC_INPUTS
+            (
+                variable.name in YEAR_SPECIFIC_INPUTS
+                or (
+                    variable.name in HOUSEHOLD_YEAR_SPECIFIC_INPUTS
+                    and not built_from_data(self)
+                )
+            )
             and variable.definition_period == "year"
             and variable.get_formula(period) is None
             and not variable.adds
@@ -1578,6 +1586,7 @@ class Simulation(CoreSimulation):
             "statutory_maternity_pay_later_weeks",
             "statutory_paternity_pay_paid_weeks",
             "is_in_full_time_education",
+            "maintenance_loan_sponsor_income",
             *COUPLE_INPUTS,
         ):
             # An accepted array write supplies every row, even for an
