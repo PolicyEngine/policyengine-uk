@@ -1,0 +1,27 @@
+description: >-
+  Whether a family in Northern Ireland can claim Universal Credit. SR
+  2017/190 art. 4 brought the claim provisions into operation on 27 September
+  2017 for the first postcode districts, and later orders extended them
+  district by district until 5 December 2018 (SR 2017/216, SR 2018/1, SR
+  2018/97 and SR 2018/138). The model has no postcode or claim date. Annual
+  formulas read the value on 30 April, so claims start in 2018-19 and nobody
+  in Northern Ireland claims in 2017-18, when most districts were still
+  closed. Great Britain's roll-out is not dated by this parameter.
+values:
+  2015-01-01: false
+  2017-09-27: true
+metadata:
+  label: Universal Credit in operation in Northern Ireland
+  unit: bool
+  period: year
+  reference:
+    - title: SR 2017/190 art. 4 (commencement on 27 September 2017 in the No. 1 relevant districts)
+      href: https://www.legislation.gov.uk/nisr/2017/190/article/4/made
+    - title: SR 2017/216 art. 3 (15 November and 13 December 2017)
+      href: https://www.legislation.gov.uk/nisr/2017/216/article/3/made
+    - title: SR 2018/1 art. 3 (17 January to 7 March 2018)
+      href: https://www.legislation.gov.uk/nisr/2018/1/article/3/made
+    - title: SR 2018/97 art. 3 (16 May to 27 June 2018)
+      href: https://www.legislation.gov.uk/nisr/2018/97/article/3/made
+    - title: SR 2018/138 art. 3 (5 September to 5 December 2018)
+      href: https://www.legislation.gov.uk/nisr/2018/138/article/3/made

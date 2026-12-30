@@ -9,7 +9,12 @@ class claims_universal_credit(Variable):
         "Whether this family claims Universal Credit: it would claim it "
         "anyway (would_claim_uc), or it claims when DWP moves it off its "
         "legacy benefits or the abolition of income-related ESA reaches its "
-        "award (claims_uc_at_legacy_closure). Working Tax Credit follows "
+        "award (claims_uc_at_legacy_closure). Nobody claims it before it is in "
+        "operation where they live (is_universal_credit_in_operation), so no "
+        "family in Northern Ireland claims before 2018-19. The model reads "
+        "Income Support, income-based JSA, income-related ESA, tax credits "
+        "and working-age Housing Benefit from reports, so an earlier family "
+        "there that reports none gets none of them. Working Tax Credit follows "
         "wtc_terminated_by_universal_credit_claim, retaining an award where "
         "all its claimants have attained the Pension Credit qualifying age. "
         "Universal Credit is "
@@ -30,9 +35,11 @@ class claims_universal_credit(Variable):
         "https://www.legislation.gov.uk/uksi/2014/1230/regulation/8",
         "https://www.legislation.gov.uk/uksi/2014/1230/regulation/46",
         "https://www.legislation.gov.uk/uksi/2013/983/article/4",
+        "https://www.legislation.gov.uk/nisr/2017/190/article/4/made",
     )
 
     def formula(benunit, period, parameters):
-        return benunit("would_claim_uc", period) | benunit(
+        would_claim = benunit("would_claim_uc", period) | benunit(
             "claims_uc_at_legacy_closure", period
         )
+        return would_claim & benunit("is_universal_credit_in_operation", period)
