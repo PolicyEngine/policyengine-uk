@@ -26,8 +26,9 @@ class carer_additional_person_weeks(Variable):
         "underlying award lasts part of the year, earnings fall, care starts "
         "late or has ended (enter 0 if no weeks qualify), or for bereavement. "
         "An earlier year's value carries forward, unless anyone in the "
-        "calculation has weeks entered for the later year: then we estimate "
-        "the weeks of everyone without an entry. Enter the weeks again each year. "
+        "household has weeks entered for the later year: then we estimate "
+        "the weeks of everyone in it without an entry. Other households' "
+        "entries don't matter. Enter the weeks again each year. "
         "This input does not "
         "change Scottish Carer Supplement or Carer Support Payment."
     )

@@ -8,6 +8,8 @@ A claim for a tax year must not depend on that, so it is never carried over.
 
 from policyengine_core.periods import YEAR
 
+from policyengine_uk.utils.unrelated_inputs import periods_told_of
+
 
 def calculate_without_carrying_over(simulation, variable_name, period):
     """Set as a variable's ``calculate_output``. Core carries over an input only
@@ -23,7 +25,8 @@ def entered_for(population, variable_name, period):
     one year finds neither. So such an entry is refused, instead of being left
     out without a word."""
     holder = population.get_holder(variable_name)
-    for stored in holder.get_input_periods(population.simulation.branch_name):
+    periods = holder.get_input_periods(population.simulation.branch_name)
+    for stored in periods_told_of(population, variable_name, periods):
         first_day = (stored.start.month, stored.start.day) == (1, 1)
         if stored.unit != YEAR or stored.size != 1 or not first_day:
             raise ValueError(
