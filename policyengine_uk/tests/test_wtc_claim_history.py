@@ -118,3 +118,56 @@ def test_prior_payment_closes_carried_report():
     sim = worker(True, {2024: False}, 0)
     sim.set_input("universal_credit", 2023, [100])
     assert sim.calculate("wtc_report_closed", 2024)[0]
+
+
+@pytest.mark.parametrize("as_frame", [False, True])
+@pytest.mark.parametrize(
+    "year, single, couple",
+    [
+        # SI 2002/2005 Sch 2 and SI 2002/2008 reg 7, steps 1-2.
+        # Round basic, 30-hour and second adult elements up separately.
+        # (6.23 + 2.60 [+ 6.40]) * 366 and (6.68 + 2.79 [+ 6.85]) * 365.
+        (2023, 3231.7800, 5574.1800),
+        (2024, 3456.5500, 5956.8000),
+    ],
+)
+def test_report_without_claim_pays_only_wtc(year, single, couple, as_frame):
+    from policyengine_uk.tests.test_claims_all_entitled_benefits import (
+        legacy_families,
+        mock_dataset,
+    )
+
+    families = [
+        dict(
+            age=30,
+            hours=30,
+            earnings=5_000,
+            reports={"working_tax_credit_reported"},
+            children=2 if kind == "couple" else 0,
+            renter=kind == "tenant",
+        )
+        for _ in range(2)
+        for kind in ("worker", "couple", "tenant")
+    ]
+    situation = legacy_families(families, year)
+    for i, home in enumerate(situation["households"].values()):
+        home["region"][year] = "NORTH_EAST" if i < 3 else "NORTHERN_IRELAND"
+        if families[i]["children"]:
+            partner = f"partner_{i}"
+            situation["people"][partner] = {"age": {year: 32}}
+            members = [*home["members"], partner]
+            home["members"] = situation["benunits"][f"bu_{i}"]["members"] = members
+    # An older non-dependant's Pension Credit can depend on tax credits.
+    situation["people"]["older"] = {"age": {year: 72}}
+    situation["benunits"]["older"] = {"members": ["older"]}
+    tenant = situation["households"]["hh_2"]
+    tenant["members"] = [*tenant["members"], "older"]
+    if as_frame:
+        sim = Simulation(dataset=mock_dataset(situation, year))
+    else:
+        sim = Simulation(situation=situation)
+    # Calculating tax credits first used to recurse via UC housing costs.
+    expected = pytest.approx([single, couple, single] * 2 + [0.0000], abs=0.001)
+    assert sim.calculate("tax_credits", year) == expected
+    assert sim.calculate("working_tax_credit", year) == expected
+    assert not sim.calculate("universal_credit", year).any()

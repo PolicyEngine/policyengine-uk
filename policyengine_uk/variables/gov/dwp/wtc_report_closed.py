@@ -15,22 +15,22 @@ def entered_choice(benunit, period):
     return choice & split_amount_rows(benunit, "would_claim_uc", period, choice)
 
 
-def claim_ends_report(benunit, period, reported, *, historical=False):
+def entered_payment(benunit, period):
+    # A calculated UC award can depend on this family's tax credits via
+    # non-dependants' Pension Credit. Only read an actual payment input.
+    if period not in input_periods(benunit, "universal_credit"):
+        return benunit.filled_array(False)
+    return benunit("universal_credit", period) > 0
+
+
+def claim_ends_report(benunit, period):
     candidate = benunit("wtc_terminated_by_universal_credit_claim", period)
-    # Keep the claim proxy upstream of UC's child element. Reading the
-    # payment in that proxy would make the UC calculation depend on itself.
     evidence = entered_choice(benunit, period) | benunit(
         "claims_uc_at_legacy_closure", period
     )
     if period in input_periods(benunit, "claims_universal_credit"):
         evidence |= benunit("claims_universal_credit", period)
-    # An input for another unit must not create a past payment for this
-    # one by simulating a year for which it supplied no UC history.
-    if (not historical or period in input_periods(benunit, "universal_credit")) and (
-        reported & candidate & ~evidence
-    ).any():
-        evidence |= benunit("universal_credit", period) > 0
-    return candidate & evidence
+    return candidate & (evidence | entered_payment(benunit, period))
 
 
 class wtc_report_closed(Variable):
@@ -39,8 +39,9 @@ class wtc_report_closed(Variable):
     definition_period = YEAR
     label = "Reported Working Tax Credit award ended by a Universal Credit claim"
     documentation = (
-        "For the final tax credit years, an entered claim choice or a UC "
-        "payment substantiates the annual claim proxy. A report carried "
+        "In 2023-24 and 2024-25, evidence of a UC claim is an entered "
+        "affirmative choice or claim, an entered positive UC payment or "
+        "a claim at legacy closure. A report carried "
         "forward across such a claim cannot establish a continuing award. "
         "A later positive report supplies fresh evidence of an award."
     )
@@ -57,7 +58,7 @@ class wtc_report_closed(Variable):
     def formula_2023_01_01(benunit, period, parameters):
         name = "working_tax_credit_reported"
         reported = add(benunit, period, [name]) > 0
-        closed = claim_ends_report(benunit, period, reported)
+        closed = claim_ends_report(benunit, period)
         reports = input_periods(benunit.members, name)
         claims = set()
         for variable in (
@@ -75,9 +76,7 @@ class wtc_report_closed(Variable):
                 if prior.start < newer.start <= period.start:
                     reported &= add(benunit, newer, [name]) <= 0
             if reported.any():
-                closed |= reported & claim_ends_report(
-                    benunit, prior, reported, historical=True
-                )
+                closed |= reported & claim_ends_report(benunit, prior)
         return closed
 
     def formula_2025_01_01(benunit, period, parameters):

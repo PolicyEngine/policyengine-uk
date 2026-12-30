@@ -1,4 +1,8 @@
 from policyengine_uk.model_api import *
+from policyengine_uk.variables.gov.dwp.wtc_report_closed import (
+    entered_choice,
+    entered_payment,
+)
 
 
 class claims_universal_credit(Variable):
@@ -9,7 +13,10 @@ class claims_universal_credit(Variable):
         "Whether this family claims Universal Credit: it would claim it "
         "anyway (would_claim_uc), or it claims when DWP moves it off its "
         "legacy benefits or the abolition of income-related ESA reaches its "
-        "award (claims_uc_at_legacy_closure). Working Tax Credit follows "
+        "award (claims_uc_at_legacy_closure). In 2023-24 and 2024-25 a "
+        "family reporting Working Tax Credit needs an affirmative entry, "
+        "a positive UC payment input or a closure claim instead of the "
+        "default choice. Working Tax Credit follows "
         "wtc_terminated_by_universal_credit_claim, retaining an award where "
         "all its claimants have attained the Pension Credit qualifying age. "
         "Universal Credit is "
@@ -33,6 +40,12 @@ class claims_universal_credit(Variable):
     )
 
     def formula(benunit, period, parameters):
-        return benunit("would_claim_uc", period) | benunit(
-            "claims_uc_at_legacy_closure", period
-        )
+        choice = benunit("would_claim_uc", period)
+        if 2023 <= period.start.year <= 2024:
+            reported = add(benunit, period, ["working_tax_credit_reported"]) > 0
+            choice = where(
+                reported,
+                entered_choice(benunit, period) | entered_payment(benunit, period),
+                choice,
+            )
+        return choice | benunit("claims_uc_at_legacy_closure", period)
