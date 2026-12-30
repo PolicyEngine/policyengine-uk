@@ -1,5 +1,10 @@
 from policyengine_uk.model_api import *
 from policyengine_uk.utils.single_precision import exact_pence, exact_weekly_pence
+from policyengine_uk.utils.supplied_inputs import stored_as_input
+from policyengine_uk.variables.gov.dwp.housing_benefit.entitlement.housing_benefit_entitlement import (
+    _applicable_amount_too_low,
+    _earnings_disregard_too_low,
+)
 
 
 def has_spare_bedroom(benunit, period):
@@ -12,30 +17,44 @@ def has_spare_bedroom(benunit, period):
     # or a hostel (HB Regs 2006 reg 13C(5)(b) and (d)(ii); Northern Ireland reg
     # 14C(5)), but the model takes the LHA there too.
     accommodation = benunit("in_specified_or_temporary_accommodation", period)
-    # Elsewhere zero takes the room away where the model pays the whole rent
-    # limit, or where the home has the young person described below.
-    # Otherwise, once income or a non-dependant reduces the award, an allowance, disregard
-    # or exemption that the model leaves out may have made it too low already,
-    # and losing the room could take it further from the law.
+    # Regs 2(1) and 13D require a room even when income reduces the award.
+    # Keep the existing protection only for a shortfall the model can identify.
     income = exact_pence(benunit("housing_benefit_applicable_income", period))
     applicable_amount = exact_weekly_pence(
         benunit("housing_benefit_applicable_amount", period)
     )
-    reduced = (income > applicable_amount) | (
-        benunit("housing_benefit_non_dep_deductions", period) > 0
-    )
+    shortfall = income > applicable_amount
+    if shortfall.any():
+        shortfall = shortfall & (
+            _applicable_amount_too_low(benunit, period)
+            | _earnings_disregard_too_low(benunit, period)
+        )
+    person = benunit.members
+    deducted = benunit("housing_benefit_non_dep_deductions", period) > 0
+    if deducted.any():
+        # Reg 74(8)(a), NI reg 72(8)(a): the model can still deduct for
+        # an under-25 on assessment-phase income-related ESA.
+        assessment = (
+            (person("age", period) < 25)
+            & (person("esa_income_reported", period) > 0)
+            & ~person.benunit("housing_benefit_has_main_phase_esa", period)
+        )
+        # An ESA report alone defaults to support, without confirming it.
+        if stored_as_input(person, "esa_includes_support_component", period):
+            assessment = assessment & ~person("esa_includes_support_component", period)
+        other_family = person.household.sum(assessment) > person.benunit.sum(assessment)
+        shortfall = shortfall | (deducted & benunit.any(other_family))
     # A looked-after young person whom the Leaving Care Act excludes has an
     # ordinary bedroom (is_care_leaver_outside_housing_benefit_family). The
     # extra room doesn't stand in for theirs, so zero means none here, whether
     # or not they are in education that counts for Child Benefit.
-    person = benunit.members
     looked_after = person("is_looked_after_child", period) | person(
         "is_placed_for_adoption", period
     )
     has_own_room = benunit.any(
         looked_after & person("is_care_leaver_outside_housing_benefit_family", period)
     )
-    return spare | (reduced & ~has_own_room) | accommodation
+    return spare | (shortfall & ~has_own_room) | accommodation
 
 
 class housing_benefit_unused_bedrooms(Variable):
@@ -53,9 +72,10 @@ class housing_benefit_unused_bedrooms(Variable):
         "during the year, model each arrangement separately for its share "
         "of the year. In any year without an entry (-1), the model assumes "
         "a spare bedroom. A count of zero always leaves the extra bedroom in "
-        "place in specified or temporary accommodation. It also does so "
-        "wherever income above the applicable amount or a non-dependant "
-        "deduction reduces the award, except in a home with a looked-after "
+        "place in specified or temporary accommodation. Income and deductions "
+        "alone do not override zero. The model retains the room for a taper "
+        "with a potentially missing allowance or disregard, or a deduction "
+        "for a possible assessment-phase ESA exemption, except with a looked-after "
         "young person, or one placed for adoption, whom the Leaving Care Act "
         "excludes. With a count of zero, also enter "
         "is_excluded_from_benefits_under_leaving_care_act for a foster child "
