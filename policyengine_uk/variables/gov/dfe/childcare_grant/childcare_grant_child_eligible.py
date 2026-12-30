@@ -15,7 +15,7 @@ class childcare_grant_child_eligible(Variable):
     defined_for = "is_dependent_child_for_student_support"
     reference = "https://www.legislation.gov.uk/uksi/2011/1986/regulation/45"
 
-    def formula(person, period, parameters):
+    def formula_2015_01_01(person, period, parameters):
         p = parameters(period).gov.dfe.childcare_grant.eligible_child.max_age
         has_sen = person("childcare_grant_child_has_special_educational_needs", period)
         max_age = where(has_sen, p.special_educational_needs, p.standard)

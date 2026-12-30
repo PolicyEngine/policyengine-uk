@@ -16,7 +16,7 @@ class parents_learning_allowance_eligible(Variable):
     reference = "https://www.legislation.gov.uk/uksi/2011/1986/regulation/47"
     defined_for = "would_claim_parents_learning_allowance"
 
-    def formula(person, period, parameters):
+    def formula_2015_01_01(person, period, parameters):
         _, _, limit = grant_terms(person, period, parameters, learning=True)
         country = person.household("country", period)
         in_england = country == country.possible_values.ENGLAND

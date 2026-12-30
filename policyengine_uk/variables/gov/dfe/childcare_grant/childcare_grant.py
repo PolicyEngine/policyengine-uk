@@ -44,6 +44,9 @@ class childcare_grant(Variable):
         "with dependent children. The model aggregates nonnegative annual "
         "childcare_expenses on eligible children in the benefit unit, applies "
         "the coverage rate and caps payment at the annual award balance. "
+        "Before 2019 the excess left after Adult Dependants' Grant reduces "
+        "covered charges. The outstanding household contribution then "
+        "reduces the award in every year (regulation 103). "
         "The balance uses 52 weekly maxima and accounts for any supplied "
         "dependants' income assessment. Without weekly expense timing the "
         "model applies the weekly maximum over the whole year. "
@@ -75,10 +78,11 @@ class childcare_grant(Variable):
     )
 
     def formula(person, period, parameters):
-        return grant_of_one_parent(
-            person,
-            period,
-            parameters,
-            person("childcare_grant_eligible", period),
-            person("childcare_grant_award_balance", period),
+        remaining = max_(
+            0,
+            person("student_support_contribution", period)
+            - person("adult_dependants_grant_before_contribution", period),
+        )
+        return max_(
+            0, person("childcare_grant_before_contribution", period) - remaining
         )

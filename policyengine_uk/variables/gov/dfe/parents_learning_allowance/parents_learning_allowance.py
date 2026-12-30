@@ -1,6 +1,5 @@
 from policyengine_uk.model_api import *
-from policyengine_uk.utils.dependants_grants import grant_terms
-from policyengine_uk.utils.single_precision import exact_amount
+from policyengine_uk.utils.dependants_grants import after_childcare
 
 
 class parents_learning_allowance(Variable):
@@ -25,23 +24,13 @@ class parents_learning_allowance(Variable):
 
     def formula(person, period, parameters):
         p = parameters(period).gov.dfe.parents_learning_allowance
-        maximum, threshold, _ = grant_terms(person, period, parameters, learning=True)
-        income = exact_amount(
-            person("parents_learning_allowance_household_income", period)
+        before_contribution = person(
+            "parents_learning_allowance_before_contribution", period
         )
-        reduction = p.reduction_rate * max_(0, income - threshold)
-        reduced = np.round(maximum - reduction, 4)
-        # Reg 47(6): £0.01 or more but less than £50 is paid as £50.
-        minimum = min_(p.minimum, maximum)
-        before_contribution = where(reduced >= 0.01, max_(reduced, minimum), 0)
-        # Reg 103: the contribution reduces Adult Dependants' Grant, then
-        # Childcare Grant, then this allowance except its first £50.
-        contribution_left = max_(
-            0,
-            person("student_support_contribution", period)
-            - person("adult_dependants_grant_before_contribution", period)
-            - person("childcare_grant", period),
+        contribution_left = after_childcare(
+            person, period, person("student_support_contribution", period)
         )
         return max_(
-            min_(before_contribution, minimum), before_contribution - contribution_left
+            min_(before_contribution, p.minimum),
+            before_contribution - contribution_left,
         )

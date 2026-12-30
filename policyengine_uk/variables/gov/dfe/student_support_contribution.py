@@ -1,5 +1,7 @@
 from policyengine_uk.model_api import *
-from policyengine_uk.utils.single_precision import exact_amount
+from policyengine_uk.variables.gov.dfe.maintenance_loans.maintenance_loan import (
+    complete_steps,
+)
 
 
 class student_support_contribution(Variable):
@@ -33,21 +35,24 @@ class student_support_contribution(Variable):
     def formula(person, period, parameters):
         dfe = parameters(period).gov.dfe
         p = dfe.student_support_contribution
-        household_income = exact_amount(
-            person("maintenance_loan_household_income", period)
+        steps = complete_steps(
+            person("maintenance_loan_household_income", period),
+            p.threshold,
+            p.income_step,
         )
-        claimant_or_partner = person("student_support_is_claimant_or_partner", period)
-        over_independent_age = (
-            person("age", period) >= dfe.maintenance_loans.independent_student_age
-        )
-        in_higher_education = person("maintenance_loan_in_higher_education", period)
-        # Rounding to six places first keeps an exact number of steps from
-        # falling a hair short.
-        steps = np.floor(
-            np.round(max_(0, household_income - p.threshold) / p.income_step, 6)
-        )
-        student = claimant_or_partner & in_higher_education
-        partner_counts = person.benunit("is_married", period) | over_independent_age
-        shares_income = student & partner_counts
-        shares = where(shares_income, person.benunit.sum(shares_income), 1)
-        return min_(steps, p.maximum) / shares
+        return contribution_per_student(person, period, dfe, steps)
+
+
+def contribution_per_student(person, period, dfe, steps):
+    """Schedule 4 paragraphs 9 and 10 cap and share the contribution."""
+    claimant_or_partner = person("student_support_is_claimant_or_partner", period)
+    over_independent_age = (
+        person("age", period) >= dfe.maintenance_loans.independent_student_age
+    )
+    student = claimant_or_partner & person(
+        "maintenance_loan_in_higher_education", period
+    )
+    partner_counts = person.benunit("is_married", period) | over_independent_age
+    shares_income = student & partner_counts
+    shares = where(shares_income, person.benunit.sum(shares_income), 1)
+    return min_(steps, dfe.student_support_contribution.maximum) / shares

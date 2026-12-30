@@ -7,7 +7,8 @@ class maintenance_loan_final_year(Variable):
     label = "Final year of a non-intensive course"
     documentation = (
         "Enter true for the final year of a non-intensive course. "
-        "Only exempt care leavers use final-year rates."
+        "Leave false for a one-year graduate-entry or postgraduate initial "
+        "teacher training course (regulation 68(f))."
     )
     definition_period = YEAR
     default_value = False

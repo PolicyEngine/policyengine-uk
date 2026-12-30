@@ -1,5 +1,11 @@
 description: Upper assessed dependants' income limit for Childcare Grant where the application covers one child.
 values:
+  2019-01-01: 18_531.11
+  2020-01-01: 18_786.43
+  # Retain the existing proxy for unverified 2021/22 and 2022/23.
+  2021-01-01: 20_107.23
+  2023-01-01: 19_549.79
+  2024-01-01: 19_795.23
   2025-01-01: 20_107.23
   2026-01-01: 20_107.23
 metadata:
@@ -7,6 +13,14 @@ metadata:
   period: year
   label: Childcare Grant income limit for one child
   reference:
+    - title: Education (Student Support) (Amendment) Regulations 2019
+      href: https://www.legislation.gov.uk/uksi/2019/142/made
+    - title: Education (Student Support) Regulations 2011, regulation 47(2C), 2020/21
+      href: https://www.legislation.gov.uk/uksi/2011/1986/part/5/chapter/4/2020-08-01
+    - title: Education (Student Support) Regulations 2011, regulation 47(2C), 2023/24
+      href: https://www.legislation.gov.uk/uksi/2011/1986/part/5/chapter/4/2023-08-01
+    - title: Education (Student Support) Regulations 2011, regulation 47(2C), 2024/25
+      href: https://www.legislation.gov.uk/uksi/2011/1986/part/5/chapter/4/2024-08-01
     - title: Education (Student Support) Regulations 2011, regulation 47(2C), 2025/26
       href: https://www.legislation.gov.uk/uksi/2011/1986/regulation/47/2025-08-01
     - title: Education (Student Support) Regulations 2011, regulation 47(2C), 2026/27
