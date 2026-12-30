@@ -11,9 +11,11 @@ from policyengine_uk.utils.supplied_inputs import (
     supplied_input,
 )
 from policyengine_uk.variables.gov.hmrc.income_tax.bases.taxable_employment_income import (
+    taxable_earnings,
     taxable_employment_income,
 )
 from policyengine_uk.variables.gov.hmrc.income_tax.reliefs.net_income_before_trade_loss_relief import (
+    income_before_trade_loss_relief,
     net_income_before_trade_loss_relief,
 )
 
@@ -77,9 +79,7 @@ def net_income_for_rate_test(person, period, parameters):
     before = person("net_income_before_trade_loss_relief", period)
     total = exact_amount_if_unique(before)
     if not entered_or_reformed(net_income_before_trade_loss_relief):
-        calculated = net_income_before_trade_loss_relief.formula(
-            person, period, parameters
-        )
+        calculated = income_before_trade_loss_relief(person, period, parameters)
         # The component sum already restores unambiguous pennies. Replace
         # the earnings term where pay plus benefits lost a penny in storage.
         components = parameters(
@@ -89,7 +89,7 @@ def net_income_for_rate_test(person, period, parameters):
             taxable_employment_income
         ):
             earnings = person("taxable_employment_income", period)
-            pay = taxable_employment_income.formula(person, period, parameters)
+            pay = taxable_earnings(person, period)
             calculated = calculated + (
                 source_total(earnings, pay, pay) - exact_amount_if_unique(earnings)
             )
