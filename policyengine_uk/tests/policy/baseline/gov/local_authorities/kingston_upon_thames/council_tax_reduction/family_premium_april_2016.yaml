@@ -1,0 +1,126 @@
+# Kingston upon Thames ended the family premium for new claims and new births from
+# 1 May 2016, and keeps it on earlier claims (introduction to its schemes, Sch 3
+# para 4, SI 2015/2041 reg 3).
+
+- name: Kingston pays the family premium of 17.45 a week in 2016
+  # 52 x (73.10 + 66.90 + 17.45) = 8,187.40.
+  # 2,000 - 20% x (9,000 - 8,187.40) = 1,837.48.
+  period: 2016
+  absolute_error_margin: 0.01
+  input:
+    people:
+      parent: {age: 35, private_pension_income: 9_000}
+      child: {age: 6}
+    benunits:
+      family: {members: [parent, child], would_claim_uc: false, would_claim_council_tax_reduction: true}
+    households:
+      home: {members: [parent, child], region: LONDON, local_authority: KINGSTON_UPON_THAMES, council_tax: 2_000}
+  output:
+    council_tax_reduction_applicable_amount: 8_187.40
+    council_tax_reduction: 1_837.48
+
+
+- name: A trading loss does not change the premium in 2016
+  # A loss doesn't come off other income (para 61(10)).
+  # 2,000 - 20% x (9,000 - 8,187.40) = 1,837.48.
+  period: 2016
+  absolute_error_margin: 0.01
+  input:
+    people:
+      parent: {age: 35, private_pension_income: 9_000, trading_loss: 500}
+      child: {age: 6}
+    benunits:
+      family: {members: [parent, child], would_claim_uc: false, would_claim_council_tax_reduction: true}
+    households:
+      home: {members: [parent, child], region: LONDON, local_authority: KINGSTON_UPON_THAMES, council_tax: 2_000}
+  output:
+    council_tax_reduction_applicable_amount: 8_187.40
+    council_tax_reduction: 1_837.48
+
+
+- name: A claim from before May 2016 keeps the premium in 2017
+  # As in 2016.
+  period: 2017
+  absolute_error_margin: 0.01
+  input:
+    people:
+      parent: {age: 35, private_pension_income: 9_000}
+      child: {age: 6}
+    benunits:
+      family: {members: [parent, child], would_claim_uc: false, would_claim_council_tax_reduction: true, council_tax_reduction_family_premium_protected: true}
+    households:
+      home: {members: [parent, child], region: LONDON, local_authority: KINGSTON_UPON_THAMES, council_tax: 2_000}
+  output:
+    council_tax_reduction_applicable_amount: 8_187.40
+    council_tax_reduction: 1_837.48
+
+
+- name: A claim from May 2016 has no premium in 2017
+  # 52 x (73.10 + 66.90) = 7,280. 2,000 - 20% x (9,000 - 7,280) = 1,656.
+  period: 2017
+  absolute_error_margin: 0.01
+  input:
+    people:
+      parent: {age: 35, private_pension_income: 9_000}
+      child: {age: 6}
+    benunits:
+      family: {members: [parent, child], would_claim_uc: false, would_claim_council_tax_reduction: true}
+    households:
+      home: {members: [parent, child], region: LONDON, local_authority: KINGSTON_UPON_THAMES, council_tax: 2_000}
+  output:
+    council_tax_reduction_applicable_amount: 7_280
+    council_tax_reduction: 1_656
+
+
+- name: A protected claim with a trading loss keeps the premium in 2017
+  # A loss doesn't come off other income (para 61(10)).
+  # 2,000 - 20% x (9,000 - 8,187.40) = 1,837.48.
+  period: 2017
+  absolute_error_margin: 0.01
+  input:
+    people:
+      parent: {age: 35, private_pension_income: 9_000, trading_loss: 500}
+      child: {age: 6}
+    benunits:
+      family: {members: [parent, child], would_claim_uc: false, would_claim_council_tax_reduction: true, council_tax_reduction_family_premium_protected: true}
+    households:
+      home: {members: [parent, child], region: LONDON, local_authority: KINGSTON_UPON_THAMES, council_tax: 2_000}
+  output:
+    council_tax_reduction_applicable_amount: 8_187.40
+    council_tax_reduction: 1_837.48
+
+
+- name: A protected claim keeps the uprated premium in 2026
+  # 52 x (95.55 + 87.88 + 20.22) = 10,589.80.
+  # 2,000 - 20% x (12,000 - 10,589.80) = 1,717.96.
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    people:
+      parent: {age: 35, private_pension_income: 12_000}
+      child: {age: 6}
+    benunits:
+      family: {members: [parent, child], would_claim_uc: false, would_claim_council_tax_reduction: true, council_tax_reduction_family_premium_protected: true}
+    households:
+      home: {members: [parent, child], region: LONDON, local_authority: KINGSTON_UPON_THAMES, council_tax: 2_000}
+  output:
+    council_tax_reduction_applicable_amount: 10_589.80
+    council_tax_reduction: 1_717.96
+
+
+- name: An unprotected claim has no premium in 2026
+  # 52 x (95.55 + 87.88) = 9,538.36. 2,000 - 20% x (12,000 - 9,538.36) = 1,507.67.
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    people:
+      parent: {age: 35, private_pension_income: 12_000}
+      child: {age: 6}
+    benunits:
+      family: {members: [parent, child], would_claim_uc: false, would_claim_council_tax_reduction: true}
+    households:
+      home: {members: [parent, child], region: LONDON, local_authority: KINGSTON_UPON_THAMES, council_tax: 2_000}
+  output:
+    council_tax_reduction_applicable_amount: 9_538.36
+    council_tax_reduction: 1_507.67
+
