@@ -1,0 +1,34 @@
+from policyengine_uk.model_api import *
+from policyengine_uk.utils.data_source import built_from_data
+
+
+class can_claim_tax_credits_before_uc(Variable):
+    value_type = bool
+    entity = BenUnit
+    label = "Can assume a new tax credit claim before Universal Credit rollout"
+    definition_period = YEAR
+    documentation = (
+        "For hand-entered families claiming all entitlements in Northern "
+        "Ireland before the first Universal Credit districts opened. Annual "
+        "periods use their start date. Great Britain's local rollout is "
+        "unknown. A modelled Universal Credit claim blocks this assumption "
+        "even if the award is nil. Reported tax credits follow their own rules."
+    )
+    reference = (
+        "https://www.legislation.gov.uk/ukpga/2002/21/section/3",
+        "https://www.legislation.gov.uk/nisr/2017/190/article/4/made",
+        "https://www.legislation.gov.uk/nisr/2017/190/article/24/made",
+    )
+
+    def formula_2015_01_01(benunit, period, parameters):
+        if built_from_data(benunit.simulation):
+            return benunit.filled_array(False)
+        country = benunit.household("country", period)
+        return (
+            (country == country.possible_values.NORTHERN_IRELAND)
+            & benunit("claims_all_entitled_benefits", period)
+            & ~benunit("claims_universal_credit", period)
+        )
+
+    def formula_2017_09_27(benunit, period, parameters):
+        return benunit.filled_array(False)

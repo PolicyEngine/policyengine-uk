@@ -1,4 +1,5 @@
 from policyengine_uk.model_api import *
+from policyengine_uk.utils.lifetime_isa import disqualified_in_launch_year
 
 
 class lifetime_isa_bonus(Variable):
@@ -19,4 +20,5 @@ class lifetime_isa_bonus(Variable):
         age = person("age", period)
         eligible = (age >= p.minimum_age) & (age < p.payment_age_limit)
         payments = max_(person("lifetime_isa_payments", period), 0)
-        return eligible * min_(payments, p.payment_limit) * p.bonus_rate
+        bonus = eligible * min_(payments, p.payment_limit) * p.bonus_rate
+        return where(disqualified_in_launch_year(person, period), 0, bonus)

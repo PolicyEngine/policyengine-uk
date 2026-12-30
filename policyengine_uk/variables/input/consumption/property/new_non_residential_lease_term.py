@@ -17,7 +17,9 @@ class new_non_residential_lease_term(Variable):
         "new_non_residential_lease_rent_net_present_value_reported instead. "
         "The term belongs to "
         "the year it is entered for and doesn't carry into later years, so "
-        "the lease is charged once."
+        "the lease is charged once. For a "
+        "lease that runs on, enter the extended term in the grant year, with "
+        "the value already charged."
     )
     entity = Household
     definition_period = YEAR
