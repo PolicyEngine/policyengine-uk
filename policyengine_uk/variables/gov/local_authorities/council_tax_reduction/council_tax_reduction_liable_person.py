@@ -7,6 +7,7 @@ from policyengine_uk.variables.gov.local_authorities.council_tax_reduction.confi
 )
 from policyengine_uk.variables.gov.local_authorities.council_tax_reduction.council_tax_reduction_joint_liability_share import (
     confirmed_full_time_student,
+    resident_interest_rank,
 )
 from policyengine_uk.variables.household.consumption.rent.liable_for_share_of_household_rent import (
     shares_rent_with_head,
@@ -80,17 +81,7 @@ class council_tax_reduction_liable_person(Variable):
         use_verified_facts = (
             country == country.possible_values.ENGLAND
         ) & complete_interests
-        rank = np.select(
-            [
-                interest == interests.FREEHOLDER,
-                interest == interests.NON_INFERIOR_LEASEHOLDER,
-                interest == interests.STATUTORY_SECURE_OR_INTRODUCTORY_TENANT,
-                interest == interests.CONTRACTUAL_LICENSEE,
-                interest == interests.RESIDENT_ONLY,
-            ],
-            [1, 2, 3, 4, 5],
-            default=99,
-        )
+        rank = resident_interest_rank(interest)
         first_rank = person.household.min(where(adult, rank, 99))
         primary = adult & (rank == first_rank)
         category = person("council_tax_liability_disregard_category", period)
