@@ -40,21 +40,21 @@ metadata:
       href: https://www.legislation.gov.uk/uksi/2022/177/article/9
 values:
   2006-03-06:
-    - attendance_allowance
+    - attendance_allowance_for_annual_tests
     - dla_sc_middle_plus
   2013-04-08:
-    - attendance_allowance
+    - attendance_allowance_for_annual_tests
     - dla_sc_middle_plus
     - pip_dl
     - armed_forces_independence_payment
   2021-07-26:
-    - attendance_allowance
+    - attendance_allowance_for_annual_tests
     - dla_sc_middle_plus
     - pip_dl
     - armed_forces_independence_payment
     - has_middle_or_higher_cdp_care_award
   2022-03-21:
-    - attendance_allowance
+    - attendance_allowance_for_annual_tests
     - dla_sc_middle_plus
     - pip_dl
     - armed_forces_independence_payment

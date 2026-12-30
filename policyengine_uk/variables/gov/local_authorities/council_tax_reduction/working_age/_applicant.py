@@ -11,6 +11,7 @@ Universal Credit follows its single or joint claimants.
 """
 
 from policyengine_uk.model_api import *
+from policyengine_uk.utils.supplied_inputs import stored_as_input
 from policyengine_uk.variables.gov.local_authorities.council_tax_reduction.council_tax_reduction_pensioner import (
     welsh_mixed_age_applicant,
 )
@@ -23,6 +24,9 @@ from policyengine_uk.variables.gov.local_authorities.council_tax_reduction.worki
 from policyengine_uk.variables.gov.local_authorities.council_tax_reduction.config import (
     is_scotland_scheme,
     uses_pre_2022_scottish_ctr,
+)
+from policyengine_uk.variables.gov.dwp.num_disabled_claimants_or_partners_for_legacy_benefits import (
+    meets_legacy_disability_premium_condition,
 )
 
 
@@ -265,6 +269,45 @@ def _disability_benefit_stopped_in_hospital(benunit, period, parameters):
     )
 
 
+def ctr_disability_condition(benunit, period, parameters):
+    """Test the liable applicant independently of who claims Housing Benefit."""
+    person = benunit.members
+    family = working_age_applicant_or_partner(person, period)
+    bars_alone = False
+    # SSI 2022/271 reg 3(2)(c). As for other annual parameter changes,
+    # the April snapshot first includes 3 November 2022 in 2023-24.
+    scotland = parameters(period).gov.local_authorities.scotland.council_tax_reduction
+    if scotland.working_age.disability_premium_bars_partner_limited_capability:
+        bars_alone = person("is_uc_single_or_joint_claimant", period) & benunit.project(
+            is_scotland_scheme(benunit.household("country", period))
+            & benunit("council_tax_reduction_universal_credit_award", period)
+        )
+    return family & meets_legacy_disability_premium_condition(
+        person, period, parameters, possible_applicants(benunit, period), bars_alone
+    )
+
+
+def ctr_disability_premium(benunit, period, parameters):
+    """Apply CTR's applicant test only to the ordinary premium formula."""
+    premium = benunit("disability_premium", period)
+    variable = benunit.simulation.tax_benefit_system.get_variable("disability_premium")
+    if (
+        variable.is_neutralized
+        or stored_as_input(benunit, "disability_premium", period)
+        or not getattr(variable.get_formula(period), "uses_hb_claimant_test", False)
+    ):
+        return premium
+    p = parameters(period).gov.dwp.disability_premia
+    weekly = where(
+        working_age_couple(benunit, period), p.disability_couple, p.disability_single
+    )
+    return (
+        weekly
+        * WEEKS_IN_YEAR
+        * benunit.any(ctr_disability_condition(benunit, period, parameters))
+    )
+
+
 def working_age_adult_premium_conditions(benunit, period, parameters):
     """Whether the applicant's family qualifies for the disability, enhanced
     disability and severe disability premiums, and whether the severe
@@ -280,7 +323,7 @@ def working_age_adult_premium_conditions(benunit, period, parameters):
     hospital.
     """
     dwp = parameters(period).gov.dwp.disability_premia
-    disability = benunit("disability_premium", period) > 0
+    disability = ctr_disability_premium(benunit, period, parameters) > 0
     # WSI 2013/3029 Sch 7 paras 9-10. The younger applicant's own award
     # counts even when the separate legacy disability flag was not entered.
     applicant = welsh_mixed_age_applicant(benunit, period)
@@ -345,11 +388,7 @@ def working_age_adult_premium_conditions(benunit, period, parameters):
     applicant_lcw, applicant_support = london_applicant_decisions(
         benunit, period, parameters
     )
-    head_disabled = head_has(
-        person("is_disabled_for_benefits", period)
-        | (person("adult_disability_payment", period) > 0)
-        | (person("child_disability_payment", period) > 0)
-    )
+    head_disabled = head_has(ctr_disability_condition(benunit, period, parameters))
     return (
         (
             where(head_applies_alone, head_disabled, disability)

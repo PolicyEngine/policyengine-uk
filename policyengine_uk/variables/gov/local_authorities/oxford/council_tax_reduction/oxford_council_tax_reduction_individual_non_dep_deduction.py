@@ -23,7 +23,7 @@ class oxford_council_tax_reduction_individual_non_dep_deduction(Variable):
             household("local_authority", period),
             household("country", period),
         )
-        return normal_gross_income_non_dep_deduction(
+        deduction = normal_gross_income_non_dep_deduction(
             person,
             period,
             ctr,
@@ -31,4 +31,12 @@ class oxford_council_tax_reduction_individual_non_dep_deduction(Variable):
             exempt_income_based_benefits=False,
             exempt_uc_no_earned_income=False,
             use_either_partners_work=True,
+        )
+        # Oxford paragraph 47 includes every discount disregard, even
+        # students excluded by the narrower national rule. The schemes from
+        # 2024-25 say so; the model carries the rule back to earlier years.
+        return where(
+            person("is_disregarded_for_council_tax_discount", period),
+            0,
+            deduction,
         )

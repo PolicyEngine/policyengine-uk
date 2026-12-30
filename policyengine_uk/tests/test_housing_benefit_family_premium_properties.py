@@ -153,6 +153,9 @@ def test_family_premium_adds_to_applicable_amount(
         if mainphase and age == 17
         else 0
     )
+    # The work-related component outlasts an award that ended (SI 2006/213
+    # Sch 3 paras 21(2), 21A and 25). The model has no rate from April 2017.
+    component = 52 * 29.05 if mainphase and year < 2017 else 0
     assert simulation.calculate(
         "housing_benefit_child_disability_premiums", year
     ) == pytest.approx([child, child], abs=PENNY, rel=0)
@@ -161,7 +164,7 @@ def test_family_premium_adds_to_applicable_amount(
     ) == pytest.approx([esa, esa], abs=PENNY, rel=0)
     amount = simulation.calculate("housing_benefit_applicable_amount", year)
     expected = [
-        personal + common["adult_premium"] + value + child + esa
+        personal + common["adult_premium"] + value + child + esa + component
         for value in expected_family
     ]
     assert amount == pytest.approx(expected, abs=PENNY, rel=0)

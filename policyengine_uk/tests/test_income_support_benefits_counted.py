@@ -151,14 +151,14 @@ def test_sda_disability_premium_for_lone_parent(recipient):
 
 
 @pytest.mark.parametrize(
-    "country, disabled, extra",
+    "country, disabled",
     [
-        ("WALES", False, 60.60 * 52),
-        ("SCOTLAND", True, 0),
-        ("NORTHERN_IRELAND", False, 0),
+        ("WALES", False),
+        ("SCOTLAND", True),
+        ("NORTHERN_IRELAND", False),
     ],
 )
-def test_partner_sda_adds_only_missing_gb_disability_premium(country, disabled, extra):
+def test_partner_sda_gives_one_disability_premium(country, disabled):
     simulation = Simulation(
         situation={
             "people": {
@@ -174,11 +174,13 @@ def test_partner_sda_adds_only_missing_gb_disability_premium(country, disabled, 
             },
         }
     )
+    # The partner's own award counts (Sch 2 para 12(1)(a)(i); in Northern Ireland
+    # SR 1987/459 Sch 2 para 12), once.
     shared = simulation.calculate("working_age_benefits_premiums", 2024).item()
-    assert shared == pytest.approx(60.60 * 52 if disabled else 0)
+    assert shared == pytest.approx(60.60 * 52)
     assert simulation.calculate(
         "income_support_applicable_amount", 2024
-    ).item() == pytest.approx(142.25 * 52 + shared + extra)
+    ).item() == pytest.approx((142.25 + 60.60) * 52)
 
 
 UNTAXED_BENEFITS = ("iidb", "sda", "maternity_allowance", "afcs", "war_widows_pension")
@@ -231,8 +233,10 @@ def test_combined_afcs_has_one_disregard_per_adult():
 @pytest.mark.parametrize(
     "year, other_age, payments, expected",
     [
-        # Retain the basic couple allowance until pensioner premiums exist.
-        (2025, 70, {"sda": 5980}, 144.65 * 52),
+        # Retain the basic couple allowance until pensioner premiums exist. The
+        # claimant's own award gives the disability premium of £61.65. By law
+        # it's the pensioner premium of £201.95 less the award: £12,043.20.
+        (2025, 70, {"sda": 5980}, (144.65 + 61.65) * 52),
         (2024, 70, {"afcs": 2444}, 142.25 * 52),
         (2024, 65, {"afcs": 2444}, (142.25 - 37) * 52),
         (2024, 66, {"afcs": 2444}, 142.25 * 52),
