@@ -221,7 +221,7 @@ def _relief_cap(pence):
     income = pence.worked_out("net_income_before_trade_loss_relief")
     profits = pence.profits_before_losses()
     after_losses = pence.worked_out("taxable_self_employment_income")
-    giving = pence.worked_out("payroll_giving")
+    giving = pence.worked_out("payroll_giving_deduction")
     relief = _pension_relief(pence)
     total = _less(income[0] + profits[0], after_losses[0]) + giving[0]
     total = np.maximum(0, _less(total, relief[0]))

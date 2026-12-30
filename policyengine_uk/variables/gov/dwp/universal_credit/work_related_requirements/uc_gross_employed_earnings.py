@@ -49,6 +49,6 @@ class uc_gross_employed_earnings(Variable):
         )
         deductions = sum(
             exact_amount(person(name, period))
-            for name in ("employment_expenses", "payroll_giving")
+            for name in ("employment_expenses", "payroll_giving_deduction")
         )
         return max_(0, earnings - deductions)

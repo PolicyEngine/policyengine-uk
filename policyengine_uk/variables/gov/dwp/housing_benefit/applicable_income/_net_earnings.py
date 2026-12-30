@@ -300,7 +300,7 @@ def _tax_on_other_counted_income(
     pay = person("taxable_employment_income", period)
     letting = person("taxable_rent_a_room_income", period)
     let_profits = max_(0, taxable["taxable_property_income"] - letting)
-    payroll_giving = person("payroll_giving", period)
+    payroll_giving = person("payroll_giving_deduction", period)
     pension_relief = person("pension_contributions_relief", period)
     relieved_contributions = {
         with_pay: _relieved_pension_contributions(person, period, parameters, with_pay)

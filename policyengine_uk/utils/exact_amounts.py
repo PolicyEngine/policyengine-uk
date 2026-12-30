@@ -43,6 +43,7 @@ WORKED_OUT = frozenset(
         "net_pay_pension_relief",
         "other_investment_income",
         "payroll_giving",
+        "payroll_giving_deduction",
         "private_pension_income",
         "property_allowable_expenses",
         "property_allowance_deduction",
