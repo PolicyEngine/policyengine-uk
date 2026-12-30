@@ -364,7 +364,9 @@
     housing_benefit_family_premium: 907.40
     housing_benefit_child_disability_premiums: 3123.12
     housing_benefit_main_phase_esa_allowance_adjustment: 790.40
-    # Personal3010.80 + carer1799.20 + family907.40 + disabled child 3123.12 + ESA790.40.
+    # Personal3010.80 + carer1799.20 + family907.40 + disabled child 3123.12 + ESA790.40
+    # + the work-related activity component, 29.05 x 52 = 1510.60 (SI 2006/213 Sch 3
+    # paras 21 and 25), which the entered main phase brings.
     # Personal plus ESA is73.10/week, not two full personal allowances.
     # Fixed model component total excludes child personal allowance, not modelled (#2232).
-    housing_benefit_applicable_amount: 9630.92
+    housing_benefit_applicable_amount: 11141.52
