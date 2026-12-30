@@ -9,7 +9,8 @@ Invariants:
 
 1. Under current law a person's tax has the same bits whoever else is in the
    simulation, with people without gains around them or not. So it does under a
-   reform with an infinite relief rate or with rates below nothing.
+   reform with rates below nothing. An infinite relief rate gives the same
+   people a tax that is not a number, though not always with the same bits.
 2. Under current law a person without gains pays exactly nothing, not minus
    nothing. Rates below nothing give minus nothing, as the full formula does.
 3. The passes see the people with gains and one person without. They see
@@ -195,7 +196,7 @@ INFINITE_RELIEF_RATE = {CGT + "badr.rate": {str(YEAR): float("inf")}}
     [(None, 0.0), (INFINITE_RELIEF_RATE, np.nan), (BELOW_NOTHING, -0.0)],
     ids=("current-law", "infinite-rate", "rates-below-nothing"),
 )
-def test_everyone_gets_the_bits_they_would_get_alone(reform, without_gains):
+def test_everyone_gets_the_tax_they_would_get_alone(reform, without_gains):
     people = {
         "employment_income": np.array([30_000.0, 60_000, 0, 20_000]),
         "capital_gains_before_response": np.array([0.0, 40_000, 0, 9_000]),
@@ -205,7 +206,13 @@ def test_everyone_gets_the_bits_they_would_get_alone(reform, without_gains):
         for i in range(4)
     ]
     together = tax(people, reform)
-    assert together.tobytes() == np.concatenate(alone).tobytes()
+    alone = np.concatenate(alone)
+    # The bits of a value that is not a number depend on the processor and on
+    # how many people it works out at once, so compare only where they are.
+    broken = np.isnan(alone)
+    np.testing.assert_array_equal(np.isnan(together), broken)
+    assert together.dtype == alone.dtype
+    assert together[~broken].tobytes() == alone[~broken].tobytes()
     # Alone, too, the formula could lose the sign or the broken value.
     np.testing.assert_array_equal(together[[0, 2]], [without_gains] * 2)
     if not np.isnan(without_gains):
@@ -250,6 +257,19 @@ def test_a_reform_can_set_a_value_for_each_person(path, values, gain_input, expe
     people = fixed_gains([0, 0, 10_000, 10_000], gain_input)
     result = tax(people, {CGT + path: {str(YEAR): values}})
     assert result == pytest.approx(expected)
+
+
+def test_a_number_that_holds_a_rate_for_each_person_reaches_everybody():
+    class RateForEachPerson(float):
+        __array_priority__ = 1000
+
+        def __rmul__(self, amounts):
+            return amounts * np.array([0.1, 0.2, 0.3, 0.4])
+
+    # Relief gains after the £3,000 exemption: £7,000 at 20%, £12,000 at 40%.
+    people = fixed_gains([0, 10_000, 0, 15_000], "capital_gains_badr")
+    reform = {CGT + "badr.rate": {str(YEAR): RateForEachPerson(0.14)}}
+    assert tax(people, reform) == pytest.approx([0, 1_400, 0, 4_800])
 
 
 def test_some_of_the_households_never_get_another_persons_rate():

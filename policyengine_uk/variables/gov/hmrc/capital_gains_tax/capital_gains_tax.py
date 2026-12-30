@@ -187,8 +187,9 @@ class capital_gains_tax(Variable):
         # An amount of minus zero counts as a gain: it can change a zero's sign.
         # Do so only in the ordinary case: the exemption and the rates are plain
         # numbers of a usual size, and there is one amount or band for each
-        # person in a plain array, none of them not a number. Work everybody out in any other,
-        # for example where a reform sets a rate person by person.
+        # person in a plain array, none of them not a number. Work everybody
+        # out in any other, for example where a reform sets a rate person by
+        # person. A subclass of either type could hold a value for each person.
         settings = [aea, cgt.badr.rate]
         for schedule in rates.values():
             settings += [
@@ -203,7 +204,7 @@ class capital_gains_tax(Variable):
         ]
         position = None
         if all(
-            isinstance(value, (int, float)) and abs(value) < _USUAL_SIZE
+            type(value) in (int, float) and abs(value) < _USUAL_SIZE
             for value in settings
         ) and all(
             type(values) is np.ndarray
