@@ -3,51 +3,31 @@
 # inequality, deciles and the standard reform costings, 2025-26 to 2031-32.
 # For a pull request, the head is GitHub's merge commit and the base is that
 # commit's first parent, so the report is exactly what merging would change.
-# A pull request that changes only tests (policyengine_uk/tests/, apart from
-# the dataset pin) starts no run: the measurement runs none of them.
 #
 # Both sides run the pull request head's copy of the measurement tool
 # (policyengine_uk/utils/aggregate_impact), each in an environment synced
 # from its own uv.lock, on the dataset pinned in
 # policyengine_uk/tests/certified_dataset.yaml (bytes verified on each side).
-# Each side reads its own fiscal partition. The report fails on a crash, a
+# Each side reads its own fiscal partition. The job fails on a crash, a
 # different dataset, non-finite figures or a check the head breaks that the
 # base passes; moves above the flag thresholds are listed, not failed.
 #
-# Three jobs:
-# - commits chooses the two commits, so that every job measures the same
-#   ones even if a branch moves during the run, and checks for data access.
-# - parts measures each side's long parts, a share of one part on each
-#   runner: the counted-once check, which raises each of the partition's
-#   components in turn, and the standard reforms. Each uploads only its
-#   result.json, the share's totals.
-# - report measures current law on both sides at once, combines each side's
-#   parts with it (the tool's merge command) into the result that one
-#   measurement of the side gives, compares the two sides and posts the
-#   comment. It runs after a failed part, which it reports as a crash of
-#   that side.
-#
-# DATA PROTECTION. The dataset is licensed survey microdata. It is read on
-# each part job's runner and on the report job's, and never put in the
-# Actions cache. Household-level detail (a measurement's private/ directory,
-# for the decile comparison) is written only on the report job's runner, for
-# both sides there, and never uploaded. Only aggregates leave any runner:
-# each part's result.json, kept for one day, and the report job's two
-# result.json files, comment and summary. test_aggregate_impact_workflow.py
-# and test_aggregate_impact_parts.py enforce this.
+# Each runner measures both sides at once. The model runner checks that
+# components are counted once. The other runner costs reforms.
+# Only aggregates may leave a runner. Keep licensed household data on the
+# model runner for matching deciles. Never cache or upload survey records.
+# test_aggregate_impact_workflow.py enforces this.
 
 name: Aggregate impact
 
 on:
   pull_request:
+    # A draft skips this check. Marking it ready starts it.
+    types: [opened, synchronize, reopened, ready_for_review]
     branches:
       - main
-    # GitHub reads these in order: a changed file starts a run when the last
-    # pattern it matches is not a "!" one.
     paths:
       - policyengine_uk/**
-      - "!policyengine_uk/tests/**"
-      - policyengine_uk/tests/certified_dataset.yaml
       - pyproject.toml
       - uv.lock
       - .github/workflows/aggregate-impact.yaml
@@ -72,24 +52,28 @@ env:
   PYTHONUNBUFFERED: "1"
 
 jobs:
+  # Both parts must measure the same two commits, so name them once.
   commits:
     name: Choose the commits
-    # Fork pull requests cannot read the private certified dataset.
+    # Fork pull requests cannot read the private certified dataset. Drafts
+    # change too often for a report that takes hours. Start one by hand:
+    # gh workflow run aggregate-impact.yaml --ref <branch> -f base=<commit>
     if: >-
       github.event_name != 'pull_request' ||
-      github.event.pull_request.head.repo.full_name == github.repository
+      (!github.event.pull_request.draft &&
+      github.event.pull_request.head.repo.full_name == github.repository)
     runs-on: ubuntu-24.04-arm
-    timeout-minutes: 10
+    timeout-minutes: 5
     outputs:
-      base: ${{ steps.shas.outputs.base }}
-      head: ${{ steps.shas.outputs.head }}
+      base: ${{ steps.commits.outputs.base }}
+      head: ${{ steps.commits.outputs.head }}
       base_name: ${{ steps.commits.outputs.base_name }}
       head_name: ${{ steps.commits.outputs.head_name }}
-      measure: ${{ steps.access.outputs.measure }}
     steps:
       - name: Choose the commits
         id: commits
         env:
+          GH_TOKEN: ${{ github.token }}
           EVENT: ${{ github.event_name }}
           PR_BASE_REF: ${{ github.event.pull_request.base.ref }}
           PR_NUMBER: ${{ github.event.pull_request.number }}
@@ -102,8 +86,16 @@ jobs:
             base=""; head="$GITHUB_SHA"
             base_name="$PR_BASE_REF"; head_name="#$PR_NUMBER merged into $PR_BASE_REF"
           else
-            base="${INPUT_BASE:-main}"; head="${INPUT_HEAD:-$GITHUB_SHA}"
-            base_name="$base"; head_name="${INPUT_HEAD:-$GITHUB_REF_NAME}"
+            base_name="${INPUT_BASE:-main}"; head_name="${INPUT_HEAD:-$GITHUB_REF_NAME}"
+            # A branch can move while the parts start, or before one is rerun.
+            # Encoded, because gh drops everything after a "#" in a name.
+            encoded=$(jq -rn --arg name "$base_name" '$name | @uri')
+            base=$(gh api "repos/$GITHUB_REPOSITORY/commits/$encoded" --jq .sha)
+            head="$GITHUB_SHA"
+            if [ -n "$INPUT_HEAD" ]; then
+              encoded=$(jq -rn --arg name "$INPUT_HEAD" '$name | @uri')
+              head=$(gh api "repos/$GITHUB_REPOSITORY/commits/$encoded" --jq .sha)
+            fi
           fi
           {
             echo "base=$base"
@@ -112,10 +104,28 @@ jobs:
             echo "head_name=$head_name"
           } >> "$GITHUB_OUTPUT"
 
+  measure:
+    name: Measure ${{ matrix.part }}
+    strategy:
+      fail-fast: false
+      matrix:
+        part: [model, reforms]
+    outputs:
+      head_sha: ${{ steps.head.outputs.commit }}
+    needs: commits
+    if: >-
+      github.event_name != 'pull_request' ||
+      (!github.event.pull_request.draft &&
+      github.event.pull_request.head.repo.full_name == github.repository)
+    runs-on: ubuntu-24.04-arm
+    # Leave room to rerun a killed side on its own.
+    timeout-minutes: 345
+    steps:
       - name: Check out the head
+        id: head
         uses: actions/checkout@v6
         with:
-          ref: ${{ steps.commits.outputs.head }}
+          ref: ${{ needs.commits.outputs.head }}
           path: head
           # A pull request's merge commit and its parents, so that the next
           # step can read the base from it.
@@ -125,7 +135,7 @@ jobs:
         id: base
         env:
           EVENT: ${{ github.event_name }}
-          BASE: ${{ steps.commits.outputs.base }}
+          BASE: ${{ needs.commits.outputs.base }}
         run: |
           # A pull request's base is its merge commit's first parent: the tip
           # of the branch it merges into, as GitHub made the merge commit for
@@ -152,100 +162,28 @@ jobs:
           ref: ${{ steps.base.outputs.sha }}
           path: base
 
-      - name: Name both commits
-        id: shas
-        # By their SHAs, so that a branch or tag that moves during the run
-        # does not change what the later jobs measure.
-        run: |
-          echo "base=$(git -C base rev-parse HEAD)" >> "$GITHUB_OUTPUT"
-          echo "head=$(git -C head rev-parse HEAD)" >> "$GITHUB_OUTPUT"
-
-      - name: Check data access
-        id: access
-        # With no token (Dependabot runs, which get no secrets), no part job
-        # runs: the report job's measure step says why, and fails unless the
-        # run is Dependabot's.
-        env:
-          HUGGING_FACE_TOKEN: ${{ secrets.HUGGING_FACE_TOKEN }}
-        run: |
-          if [ -n "$HUGGING_FACE_TOKEN" ]; then
-            echo "measure=true" >> "$GITHUB_OUTPUT"
-          else
-            echo "::notice::HUGGING_FACE_TOKEN is not available, so no part job runs."
-            echo "measure=false" >> "$GITHUB_OUTPUT"
-          fi
-
-  parts:
-    name: Measure ${{ matrix.side }} ${{ matrix.part.name }} ${{ matrix.part.k }} of ${{ matrix.part.n }}
-    needs: commits
-    if: needs.commits.outputs.measure == 'true'
-    runs-on: ubuntu-24.04-arm
-    # Measured in December 2026 on the slower runners (about 40 s per
-    # current-law year): the counted-once check takes about 160 min a side
-    # and the reforms about 100, so a sixth of the check about 27 min and a
-    # fifth of the reforms at most 27 (share 1 also rebuilds current law).
-    # Setup adds about 5 min. 90 min leaves room for a slower runner.
-    timeout-minutes: 90
-    strategy:
-      # Every share runs, so that the report names every one that failed.
-      fail-fast: false
-      matrix:
-        side: [base, head]
-        # Share k of n of the counted-once check raises every n-th of the
-        # partition's components from the k-th; share k of n of the standard
-        # reforms costs the k-th n-th of them, in order (measure.py's
-        # share_items). test_the_shares_check_each_component_once checks
-        # that the shares cover each exactly once.
-        part:
-          - {name: counted-once, k: 1, n: 6}
-          - {name: counted-once, k: 2, n: 6}
-          - {name: counted-once, k: 3, n: 6}
-          - {name: counted-once, k: 4, n: 6}
-          - {name: counted-once, k: 5, n: 6}
-          - {name: counted-once, k: 6, n: 6}
-          - {name: reforms, k: 1, n: 5}
-          - {name: reforms, k: 2, n: 5}
-          - {name: reforms, k: 3, n: 5}
-          - {name: reforms, k: 4, n: 5}
-          - {name: reforms, k: 5, n: 5}
-    steps:
-      # The head has the tool and the dataset pin that both sides use.
-      - name: Check out the head
-        uses: actions/checkout@v6
-        with:
-          ref: ${{ needs.commits.outputs.head }}
-          path: head
-
-      - name: Check out the base
-        if: matrix.side == 'base'
-        uses: actions/checkout@v6
-        with:
-          ref: ${{ needs.commits.outputs.base }}
-          path: base
-
-      - &install-uv
-        name: Install uv
+      - name: Install uv
         uses: astral-sh/setup-uv@v8.1.0
+        with:
+          enable-cache: false
 
-      - name: Sync the side's environment from its own lock
-        env:
-          SIDE: ${{ matrix.side }}
-        run: (cd "$SIDE" && uv sync --frozen --no-dev)
+      - name: Sync each side's environment from its own lock
+        run: |
+          (cd base && uv sync --frozen --no-dev)
+          (cd head && uv sync --frozen --no-dev)
 
-      - &swap
-        name: Add swap space
+      - name: Add swap space
         # Swap pages can hold the licensed dataset's records. They stay on this
         # job's own ephemeral runner, just as the dataset and measured/private/
         # already do, and are never uploaded or cached.
         #
-        # Size swap from free disk after the checkouts and virtual environments
+        # Size swap from free disk after both checkouts and virtual environments
         # are already on disk. Reserve 6 GiB (6144 MiB) for the estimated
         # certified dataset download (~1 GiB, one shared Hugging Face cache
         # copy on /), measured/ (~0.5 GiB), report/, and runner headroom, and
-        # cap swap at 8 GiB (8192 MiB): in the report job, two 7.5-8.5 GiB
-        # peaks plus OS on a 16 GB runner overshoot RAM by 1-3 GiB, so 8 GiB
-        # absorbs peak overlaps with room to grow. Never fail the job if swap
-        # cannot be enabled.
+        # cap swap at 8 GiB (8192 MiB): two 7.5-8.5 GiB peaks plus OS on a
+        # 16 GB runner overshoot RAM by 1-3 GiB, so 8 GiB absorbs peak overlaps
+        # with room to grow. Never fail the job if swap cannot be enabled.
         continue-on-error: true
         timeout-minutes: 5
         run: |
@@ -308,119 +246,24 @@ jobs:
           echo "After adding swap:"
           show_resources
 
-      - name: Measure the share
-        env:
-          HUGGING_FACE_TOKEN: ${{ secrets.HUGGING_FACE_TOKEN }}
-          SIDE: ${{ matrix.side }}
-          PART: ${{ matrix.part.name }}
-          SHARE: ${{ matrix.part.k }}/${{ matrix.part.n }}
-          BASE_NAME: ${{ needs.commits.outputs.base_name }}
-          HEAD_NAME: ${{ needs.commits.outputs.head_name }}
-        run: |
-          mkdir -p "measured/$SIDE"
-          tool="$RUNNER_TEMP/tool"
-          mkdir -p "$tool"
-          cp -R head/policyengine_uk/utils/aggregate_impact "$tool/pe_uk_aggregate_impact"
-          # The same commit and name as the report job's current-law
-          # measurement of this side, which merge checks.
-          if [ "$SIDE" = base ]; then name="$BASE_NAME"; else name="$HEAD_NAME"; fi
-          sha=$(git -C "$SIDE" rev-parse HEAD)
-          # A crash is recorded in result.json for the report to name.
-          rc=0
-          (cd "$SIDE" && PYTHONPATH="$tool" .venv/bin/python -m pe_uk_aggregate_impact measure \
-            --label "$SIDE" \
-            --part "$PART" \
-            --share "$SHARE" \
-            --pin "$GITHUB_WORKSPACE/head/policyengine_uk/tests/certified_dataset.yaml" \
-            --fallback-partition "$GITHUB_WORKSPACE/head/policyengine_uk/data/fiscal_partition.yaml" \
-            --git-sha "$sha" \
-            --git-ref "$name" \
-            --out "$GITHUB_WORKSPACE/measured/$SIDE") || rc=$?
-          if [ ! -f "measured/$SIDE/result.json" ]; then
-            echo "::error::The $SIDE $PART share $SHARE wrote no result."
-          fi
-          exit "$rc"
-
-      - name: Upload the share's totals
-        # Even after a crash, whose result.json records it. Totals only: a
-        # share writes no household detail.
-        if: always()
-        uses: actions/upload-artifact@v4
-        with:
-          name: aggregate-impact-part-${{ matrix.side }}-${{ matrix.part.name }}-${{ matrix.part.k }}
-          path: measured/${{ matrix.side }}/result.json
-          if-no-files-found: ignore
-          retention-days: 1
-          # A part job run again replaces its earlier upload.
-          overwrite: true
-
-  report:
-    name: Aggregate impact
-    needs: [commits, parts]
-    # After failed parts too, so that the comment reports them, but not
-    # after a cancelled run (a newer push to the pull request).
-    if: >-
-      ${{ !cancelled() && (github.event_name != 'pull_request' ||
-      github.event.pull_request.head.repo.full_name == github.repository) }}
-    runs-on: ubuntu-24.04-arm
-    # Current law on both sides at once: seven years of about 37 s each on
-    # the slowest runner, so about 10 min with swapping, about 5 min to
-    # measure a killed side again by itself, and about 15 min for setup,
-    # combining, comparing and uploading = 30 min, doubled for slower runs.
-    timeout-minutes: 60
-    permissions:
-      contents: read
-      issues: write
-      pull-requests: write
-    steps:
-      - name: Check that the commits were chosen
-        env:
-          COMMITS: ${{ needs.commits.result }}
-        run: |
-          if [ "$COMMITS" != "success" ]; then
-            echo "::error::The commits job did not finish ($COMMITS), so there are no commits to measure."
-            exit 1
-          fi
-
-      - name: Check out the head
-        uses: actions/checkout@v6
-        with:
-          ref: ${{ needs.commits.outputs.head }}
-          path: head
-
-      - name: Check out the base
-        uses: actions/checkout@v6
-        with:
-          ref: ${{ needs.commits.outputs.base }}
-          path: base
-
-      - *install-uv
-
-      - name: Sync each side's environment from its own lock
-        run: |
-          (cd base && uv sync --frozen --no-dev)
-          (cd head && uv sync --frozen --no-dev)
-
-      - *swap
-
-      - name: Measure current law on base and head
+      - name: Measure base and head
         id: measure
         env:
           HUGGING_FACE_TOKEN: ${{ secrets.HUGGING_FACE_TOKEN }}
+          PART: ${{ matrix.part }}
           ACTOR: ${{ github.actor }}
           BASE_NAME: ${{ needs.commits.outputs.base_name }}
           HEAD_NAME: ${{ needs.commits.outputs.head_name }}
         run: |
           mkdir -p measured/base measured/head
-          # The comparison runs the tool even when nothing is measured, so set
-          # it up before any early exit.
+          # The model runner also uses this copy for deciles.
           tool="$RUNNER_TEMP/tool"
           mkdir -p "$tool"
           cp -R head/policyengine_uk/utils/aggregate_impact "$tool/pe_uk_aggregate_impact"
           if [ -z "$HUGGING_FACE_TOKEN" ]; then
             if [ "$ACTOR" = "dependabot[bot]" ]; then
               echo "::notice::Dependabot runs have no data access; the aggregate impact report is skipped."
-              echo '{"schema": "policyengine-uk-aggregate-impact/1", "status": "skipped", "reason": "Dependabot runs have no access to the certified dataset"}' \
+              printf '{"schema": "policyengine-uk-aggregate-impact/1", "label": "head", "part": "%s", "status": "skipped", "reason": "Dependabot runs have no access to the certified dataset"}\n' "$PART" \
                 > measured/head/result.json
               exit 0
             fi
@@ -436,8 +279,8 @@ jobs:
             echo 500 > /proc/self/oom_score_adj 2>/dev/null || true
             cd "$side" || exit 1
             PYTHONPATH="$tool" exec .venv/bin/python -m pe_uk_aggregate_impact measure \
+              --part "$PART" \
               --label "$side" \
-              --part current-law \
               --pin "$GITHUB_WORKSPACE/head/policyengine_uk/tests/certified_dataset.yaml" \
               --fallback-partition "$GITHUB_WORKSPACE/head/policyengine_uk/data/fiscal_partition.yaml" \
               --git-sha "$sha" \
@@ -547,49 +390,124 @@ jobs:
             exit 1
           fi
 
-      - name: Download the part results
-        # Each part's result.json, into parts/<artifact name>/. None when no
-        # part job ran.
-        continue-on-error: true
-        uses: actions/download-artifact@v4
-        with:
-          pattern: aggregate-impact-part-*
-          path: parts
-
-      - name: Combine each side's parts
+      - name: Compare deciles
+        if: matrix.part == 'model'
         run: |
-          # Into the result one measurement of the side gives. A missing or
-          # crashed part, or one of another measurement, makes the side a
-          # crash, which the comparison reports. A side that was not
-          # measured (a Dependabot run) is left as it is.
-          shopt -s nullglob
-          for side in base head; do
-            [ -f "measured/$side/result.json" ] || continue
-            PYTHONPATH="$RUNNER_TEMP/tool" head/.venv/bin/python -m pe_uk_aggregate_impact merge \
-              --current-law "measured/$side" \
-              --parts "$GITHUB_WORKSPACE"/parts/aggregate-impact-part-"$side"-* \
-              --out "measured/$side" || true
-          done
+          PYTHONPATH="$RUNNER_TEMP/tool" head/.venv/bin/python -m pe_uk_aggregate_impact deciles \
+            --base measured/base --head measured/head --out deciles.json
+
+      - name: Delete household detail
+        if: always() && matrix.part == 'model'
+        run: rm -rf measured/base/private measured/head/private
+
+      - name: Stage aggregates
+        env:
+          PART: ${{ matrix.part }}
+        run: |
+          mkdir transfer
+          mkdir transfer/base transfer/head
+          if [ -f measured/base/result.json ]; then
+            cp measured/base/result.json transfer/base/result.json
+          fi
+          cp measured/head/result.json transfer/head/result.json
+          if [ "$PART" = model ]; then
+            cp deciles.json transfer/deciles.json
+          fi
+
+      - name: Upload the part
+        uses: actions/upload-artifact@v4
+        with:
+          name: aggregate-impact-${{ matrix.part }}
+          path: transfer
+          if-no-files-found: error
+          overwrite: true
+          # Long enough to rerun a failed part some days later.
+          retention-days: 7
+
+  report:
+    name: Aggregate impact
+    needs: measure
+    if: >-
+      always() && (github.event_name != 'pull_request' ||
+      (!github.event.pull_request.draft &&
+      github.event.pull_request.head.repo.full_name == github.repository))
+    runs-on: ubuntu-24.04-arm
+    timeout-minutes: 15
+    permissions:
+      contents: read
+      issues: write
+      pull-requests: write
+    steps:
+      - name: Check out the reporting tool
+        uses: actions/checkout@v6
+        with:
+          ref: ${{ needs.measure.outputs.head_sha || github.sha }}
+          path: head
+          sparse-checkout: policyengine_uk/utils/aggregate_impact
+          persist-credentials: false
+
+      - name: Install uv
+        uses: astral-sh/setup-uv@v8.1.0
+        with:
+          enable-cache: false
+
+      - name: Install the report dependencies
+        run: |
+          uv venv head/.venv
+          uv pip install --python head/.venv/bin/python numpy==2.5.4 pyyaml==6.0.3
+
+      # Try both downloads even if one runner never reached its upload.
+      - name: Download model results
+        id: model
+        uses: actions/download-artifact@v4
+        continue-on-error: true
+        with:
+          name: aggregate-impact-model
+          path: parts/model
+
+      - name: Download reform results
+        id: reforms
+        uses: actions/download-artifact@v4
+        continue-on-error: true
+        with:
+          name: aggregate-impact-reforms
+          path: parts/reforms
 
       - name: Compare base with head
         id: compare
+        env:
+          ACTOR: ${{ github.actor }}
+          COMPLETE: ${{ needs.measure.result == 'success' && steps.model.outcome == 'success' && steps.reforms.outcome == 'success' }}
         run: |
-          mkdir -p report/base report/head
-          base_args=()
-          if [ -f measured/base/result.json ]; then
-            base_args=(--base measured/base)
-            cp measured/base/result.json report/base/result.json
-          fi
-          cp measured/head/result.json report/head/result.json
-          set +e
-          PYTHONPATH="$RUNNER_TEMP/tool" head/.venv/bin/python -m pe_uk_aggregate_impact compare \
-            "${base_args[@]}" \
-            --head measured/head \
+          mkdir report
+          mkdir -p "$RUNNER_TEMP/tool"
+          cp -R head/policyengine_uk/utils/aggregate_impact "$RUNNER_TEMP/tool/pe_uk_aggregate_impact"
+          export PYTHONPATH="$RUNNER_TEMP/tool"
+          tool=(head/.venv/bin/python -m pe_uk_aggregate_impact)
+          # A failed join writes a crash for compare to report. Dependabot
+          # supplies two skipped heads and no base.
+          for side in base head; do
+            if [ "$side" = base ] && [ "$ACTOR" = 'dependabot[bot]' ] &&
+               [ ! -f parts/model/base/result.json ] && [ ! -f parts/reforms/base/result.json ]; then
+              continue
+            fi
+            "${tool[@]}" join --label "$side" \
+              --model "parts/model/$side" --reforms "parts/reforms/$side" \
+              --out "report/$side" || COMPLETE=false
+          done
+          status=0
+          "${tool[@]}" compare \
+            --base report/base --head report/head \
+            --deciles parts/model/deciles.json \
             --markdown report/comment.md \
             --summary report/summary.json \
-            --run-url "$GITHUB_SERVER_URL/$GITHUB_REPOSITORY/actions/runs/$GITHUB_RUN_ID"
-          echo "status=$?" >> "$GITHUB_OUTPUT"
-          set -e
+            --run-url "$GITHUB_SERVER_URL/$GITHUB_REPOSITORY/actions/runs/$GITHUB_RUN_ID" || status=$?
+          # A cancelled rerun can leave a previous attempt's artifacts.
+          if [ "$COMPLETE" != true ] && [ "$status" = 0 ]; then
+            rm -f report/comment.md report/summary.json
+            status=1
+          fi
+          echo "status=$status" >> "$GITHUB_OUTPUT"
           if [ ! -s report/comment.md ]; then
             # The comparison crashed: say so in place of any earlier result.
             {
@@ -600,9 +518,6 @@ jobs:
             } > report/comment.md
           fi
           cat report/comment.md >> "$GITHUB_STEP_SUMMARY"
-          # Household-level detail is no longer needed; remove it before any
-          # later step could pick it up.
-          rm -rf measured
 
       - name: Post or update the pull request comment
         # Always, so a failed run replaces an earlier passing comment, even
@@ -639,9 +554,8 @@ jobs:
           name: aggregate-impact-report
           path: report
           if-no-files-found: ignore
-          retention-days: 30
-          # The report job run again replaces its earlier upload.
           overwrite: true
+          retention-days: 30
 
       - name: Fail on a structural failure
         if: steps.compare.outputs.status != '0'

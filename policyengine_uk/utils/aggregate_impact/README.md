@@ -14,22 +14,36 @@ The report covers:
 - the standard reform costings.
 
 The `Aggregate impact` workflow (`.github/workflows/aggregate-impact.yaml`)
-runs it on every pull request that changes more than tests, and keeps one
-comment on the PR up to date.
+runs on relevant pull requests within the repository and keeps one comment
+on the PR up to date. A draft has no report: marking it ready starts one. To
+measure a draft, start the workflow by hand on its branch, with the main commit
+that the branch contains as the base. The result is then in the run's summary,
+not in a comment:
+
+```bash
+gh workflow run aggregate-impact.yaml --ref my-branch \
+    -f base="$(git merge-base origin/main my-branch)"
+```
 
 ## Data protection
 
 The certified dataset is licensed survey microdata. Only aggregates may be
-published: `result.json`, the comment and the comparison summary. `measure`
-also writes household-level detail for the decile comparison to
-`private/households.npz`. Never upload, attach, commit or share anything
-under `private/`, and never put the dataset in a shared cache. The workflow
-measures current law for both sides in one job so that this detail stays on
-that runner. Its other jobs measure only parts that write no household
-detail (see "Measuring in parts"), and upload only their `result.json`.
-`test_aggregate_impact_workflow.py` and `test_aggregate_impact_parts.py` fail
-if the workflow could publish household detail.
-Check details give counts and weighted totals, never one household's value.
+published. Never upload, attach, commit or share anything under `private/`,
+and never put the dataset in a shared cache.
+
+CI measures base and head together on each of two runners. Both measure
+every year so the records needed to protect small cells stay local.
+
+- `model` runs the counted-once check, matches households for deciles and
+  deletes both `private/households.npz` files. It sends `base/result.json`,
+  `head/result.json` and `deciles.json` (only the public rows and notes).
+- `reforms` rebuilds the baseline and costs the reforms. It keeps baseline
+  records in memory and writes only `base/result.json` and `head/result.json`.
+- `Aggregate impact` joins each side, compares the results and updates the PR
+  comment. It needs no survey token. The report contains the two joined
+  results, `comment.md` and `summary.json`.
+
+`test_aggregate_impact_workflow.py` checks these limits.
 
 Small cells (`privacy.py`):
 
@@ -59,6 +73,41 @@ writes `result.json` (figures, checks, provenance) and
 `private/households.npz` (household detail for the decile comparison). If it crashes, it still writes a
 `result.json` recording the crash, so the comparison can report it.
 
+### Running in two parts
+
+For each checkout, use the same measurement arguments on both runners,
+including `--git-sha "$(git rev-parse HEAD)"`. Add `--part model` or
+`--part reforms` and use separate output directories. Both parts load the
+full reform definitions. Without `--part` the single run above is unchanged.
+
+Run the first command on the model runner before deleting household detail.
+Transfer only the files listed above. On the report runner, join both sides
+before comparing them.
+
+```bash
+python -m aggregate_impact deciles --base model/base --head model/head --out model/deciles.json
+
+for side in base head; do
+    python -m aggregate_impact join --label "$side" \
+        --model "model/$side" --reforms "reforms/$side" --out "report/$side"
+done
+python -m aggregate_impact compare --base report/base --head report/head \
+    --deciles model/deciles.json --markdown report/comment.md --summary report/summary.json
+```
+
+These commands assume the copied tool is on `PYTHONPATH` as `aggregate_impact`.
+The join requires the same commit, verified dataset, tool, definitions,
+partition, model fingerprint and installed packages. Yearly figures must
+agree within a relative tolerance of 1e-9 and suppress the same years.
+A failure in either copy of a check survives the join. Missing, crashed
+or inconsistent parts produce a crash result for the comparison.
+
+The joined timings use the model runner's yearly and counted-once times
+and the reforms runner's costing time. `timings.part_totals` gives both
+durations. Their sum in `timings.total` includes the repeated yearly work.
+
+### Measuring an older checkout
+
 To measure an older checkout with this version of the tool, copy this
 directory under another name and run it in that checkout's environment, as CI
 does. The tool imports only its own modules and `policyengine_uk`'s public
@@ -68,37 +117,6 @@ does. The tool imports only its own modules and `policyengine_uk`'s public
 cp -R policyengine_uk/utils/aggregate_impact /tmp/tool/pe_uk_aggregate_impact
 cd ../base-checkout && PYTHONPATH=/tmp/tool .venv/bin/python -m pe_uk_aggregate_impact measure ...
 ```
-
-### Measuring in parts
-
-The counted-once check and the standard reforms take most of a measurement's
-time, and need no household detail from the other side, so the workflow
-measures them in shares on runners of their own. `--part` chooses what one
-process measures:
-
-- `all` (the default): everything, as above.
-- `current-law`: current law over the horizon, with its household detail.
-- `counted-once --share K/N`: every N-th of the partition's components from
-  the K-th, each raised in turn by the counted-once check. The components
-  that cost most sit together in the partition, so every N-th spreads them
-  over the shares.
-- `reforms --share K/N`: the K-th of N runs of consecutive standard reforms, with
-  the current law their small-cell rules read. Share 1 also checks that a
-  rebuilt current law gives the same balance.
-
-A share writes only `result.json`. `merge` combines one side's parts into
-the `result.json` that one `--part all` measurement gives, with the same
-figures, checks and verdicts, apart from timings:
-
-```bash
-python -m policyengine_uk.utils.aggregate_impact merge \
-    --current-law out/head --parts parts/head-* --out out/head
-```
-
-It writes a crashed result, and exits 1, when a share is missing or crashed,
-or when the parts are not of one measurement: the same side, provenance,
-years, partition, installed packages and model. `compare` then reports the
-side as crashed, naming each problem.
 
 ### Comparing two datasets on one model
 

@@ -8,17 +8,6 @@
 ``measure`` exits 1 if the measurement crashed, after writing a result that
 records the crash; ``compare`` exits 1 when the change fails the report.
 
-``measure --part`` measures one part of that on a runner of its own:
-``current-law``, or share K of N (``--share K/N``) of the counted-once check
-(``counted-once``) or of the standard reforms (``reforms``). ``merge``
-combines one side's parts into the result of measuring it in one process:
-
-    python -m policyengine_uk.utils.aggregate_impact merge \
-        --current-law out/head --parts parts/head-* --out out/head
-
-It exits 1, after writing a result that records a crash, when the parts are
-not every part of one measurement or one of them crashed.
-
     python -m policyengine_uk.utils.aggregate_impact calibrate \
         out/2.130.1/result.json out/head/result.json
 
@@ -51,8 +40,6 @@ def cmd_measure(args) -> int:
     # policyengine_uk, the package has built the model already: that is
     # recorded, and the data axis refuses it (Sol re-review 7 of #2425).
     loaded_first = model_loaded()
-    fingerprint_at_start = model_fingerprint()
-
     provenance = {
         "git_sha": args.git_sha,
         "git_ref": args.git_ref,
@@ -60,6 +47,9 @@ def cmd_measure(args) -> int:
         "model_loaded_before_fingerprint": loaded_first,
     }
     try:
+        fingerprint_at_start = model_fingerprint()
+        if args.part and (args.no_guard or args.no_reforms):
+            raise ValueError("--part needs the full guard and reform definitions")
         from .measure import measure
         from .partition import default_partition_path, load_partition
         from .spec import DEFAULT_SPEC_PATH, load_spec
@@ -135,12 +125,10 @@ def cmd_measure(args) -> int:
             provenance=provenance,
             fingerprint_at_start=fingerprint_at_start,
             part=args.part,
-            share=args.share,
         )
         write_result(args.out, result, households)
-        measured = "" if args.part == "all" else f" ({part_name(args)})"
         print(
-            f"{args.label}{measured}: measured {len(result['metrics'])} figures in "
+            f"{args.label}: measured {len(result['metrics'])} figures in "
             f"{result['timings']['total']}s, peak memory {peak_memory()}"
         )
         return 0
@@ -152,84 +140,11 @@ def cmd_measure(args) -> int:
             "provenance": provenance,
             "error": traceback.format_exc(),
         }
-        if args.part != "all":
-            # So that merge can name the part that crashed.
-            crash["part"] = {"name": args.part, "share": list(args.share)}
+        if args.part:
+            crash["part"] = args.part
         write_result(args.out, crash)
         print(crash["error"], file=sys.stderr)
         return 1
-
-
-def part_name(args) -> str:
-    k, n = args.share
-    return args.part if args.part in ("all", "current-law") else f"{args.part} {k}/{n}"
-
-
-def share_argument(text: str) -> tuple:
-    """``K/N`` as ``(K, N)``; ``measure`` checks that 1 <= K <= N."""
-    k, separator, n = text.partition("/")
-    try:
-        if separator:
-            return int(k), int(n)
-    except ValueError:
-        pass
-    raise argparse.ArgumentTypeError(f"a share is K/N, such as 2/5, not {text!r}")
-
-
-def cmd_merge(args) -> int:
-    from .measure import read_result, write_result
-    from .parts import PartsError, merge_parts
-
-    current_law, households = read_result(args.current_law)
-    if current_law is None:
-        print(f"{args.current_law} holds no result to combine", file=sys.stderr)
-        return 1
-    if current_law.get("status") != "ok":
-        # Not measured (a Dependabot run), or crashed: compare reports it.
-        print(f"{current_law.get('label')}: {current_law.get('status')}, not combined")
-        if Path(args.out) != Path(args.current_law):
-            write_result(args.out, current_law)
-        return 0 if current_law.get("status") == "skipped" else 1
-    problems, parts = [], []
-    for directory in args.parts:
-        try:
-            result, _ = read_result(directory)
-        except ValueError as read_error:  # not JSON: a part stopped while writing
-            problems.append(f"{Path(directory).name} cannot be read: {read_error}")
-            continue
-        if result is None:
-            problems.append(f"{Path(directory).name} has no result")
-        else:
-            parts.append(result)
-    side = current_law.get("label")
-    error = ""
-    try:
-        merged = merge_parts(current_law, parts)
-    except PartsError as parts_error:
-        problems.append(str(parts_error))
-    except Exception:  # noqa: BLE001 - recorded for the comparison, then reported
-        error = traceback.format_exc()
-    if problems or error:
-        # The problems on one line, so that the report's crash message, the
-        # error's last line, shows them all.
-        problems_line = (
-            f"The {side} side's parts were not combined: " + "; ".join(problems)
-            if problems
-            else ""
-        )
-        crash = {
-            "schema": TOOL_SCHEMA,
-            "status": "crashed",
-            "label": side,
-            "provenance": current_law.get("provenance"),
-            "error": "\n".join(text for text in (problems_line, error) if text),
-        }
-        write_result(args.out, crash)
-        print(crash["error"], file=sys.stderr)
-        return 1
-    write_result(args.out, merged, households)
-    print(f"{merged['label']}: combined {len(parts)} parts with current law")
-    return 0
 
 
 def peak_memory() -> str:
@@ -243,6 +158,48 @@ def peak_memory() -> str:
     return f"{peak / (2**30 if sys.platform == 'darwin' else 2**20):.1f} GiB"
 
 
+def cmd_join(args) -> int:
+    from .join import join
+    from .measure import read_result, write_result
+
+    def load(part, paths):
+        if not paths:
+            return None
+        if len(paths) != 1:
+            raise ValueError(f"Duplicate {part} part")
+        try:
+            return read_result(paths[0], load_households=False)[0]
+        except (OSError, ValueError) as error:
+            raise ValueError(f"Cannot read {part} part: {error}") from error
+
+    try:
+        result = join(
+            load("model", args.model), load("reforms", args.reforms), label=args.label
+        )
+    except (KeyError, TypeError, ValueError, AttributeError) as error:
+        result = {
+            "schema": TOOL_SCHEMA,
+            "status": "crashed",
+            "label": args.label,
+            "error": f"Could not join {args.label}: {error}",
+        }
+    write_result(args.out, result)
+    return int(result["status"] == "crashed")
+
+
+def cmd_deciles(args) -> int:
+    from .compare import decile_report
+    from .measure import read_result
+
+    base, base_households = read_result(args.base)
+    head, head_households = read_result(args.head)
+    rows = decile_report(
+        base, head, base_households, head_households, (head or {}).get("years", [])
+    )
+    Path(args.out).write_text(json.dumps(rows))
+    return 0
+
+
 def cmd_compare(args) -> int:
     from .compare import compare
     from .measure import read_result
@@ -250,8 +207,29 @@ def cmd_compare(args) -> int:
     from .spec import DEFAULT_SPEC_PATH, load_spec
 
     spec = load_spec(Path(args.spec) if args.spec else DEFAULT_SPEC_PATH)
-    base, base_households = read_result(args.base) if args.base else (None, None)
-    head, head_households = read_result(args.head)
+    base, base_households = (
+        read_result(args.base, load_households=not args.deciles)
+        if args.base
+        else (None, None)
+    )
+    head, head_households = read_result(args.head, load_households=not args.deciles)
+    decile_rows = None
+    decile_error = None
+    if args.deciles and all(
+        (side or {}).get("status") == "ok" for side in (base, head)
+    ):
+        try:
+            decile_rows = json.loads(Path(args.deciles).read_text())
+            if (
+                not isinstance(decile_rows, dict)
+                or set(decile_rows) != {"deciles", "decile_notes"}
+                or not isinstance(decile_rows["deciles"], dict)
+                or not isinstance(decile_rows["decile_notes"], list)
+            ):
+                raise ValueError("expected decile rows and notes")
+        except (OSError, ValueError) as error:
+            decile_error = f"Cannot read the model's decile comparison: {error}"
+            decile_rows = {"deciles": {}, "decile_notes": []}
     summary = compare(
         base,
         head,
@@ -260,7 +238,11 @@ def cmd_compare(args) -> int:
         head_households=head_households,
         strict=args.strict,
         axis=args.axis,
+        decile_rows=decile_rows,
     )
+    if decile_error:
+        summary["failures"].append(decile_error)
+        summary["status"] = "fail"
     markdown = render(summary, spec, context={"run_url": args.run_url})
     if args.markdown:
         Path(args.markdown).write_text(markdown)
@@ -299,6 +281,9 @@ def main(argv=None) -> int:
 
     m = sub.add_parser("measure", help="measure one model checkout")
     m.add_argument("--label", required=True)
+    m.add_argument(
+        "--part", choices=("model", "reforms"), help="measure only this part"
+    )
     m.add_argument("--pin", help="dataset pin YAML")
     m.add_argument(
         "--dataset-file",
@@ -325,38 +310,26 @@ def main(argv=None) -> int:
     m.add_argument(
         "--no-guard", action="store_true", help="skip the counted-once check"
     )
-    m.add_argument(
-        "--part",
-        choices=("all", "current-law", "counted-once", "reforms"),
-        default="all",
-        help="measure one part, for merge to combine: current law over the "
-        "horizon, or a share of the counted-once check or of the reforms",
-    )
-    m.add_argument(
-        "--share",
-        type=share_argument,
-        default=(1, 1),
-        help="K/N: the share of the counted-once check or of the reforms to measure",
-    )
     m.add_argument("--out", required=True)
     m.set_defaults(func=cmd_measure)
 
-    g = sub.add_parser("merge", help="combine one side's parts into one measurement")
-    g.add_argument(
-        "--current-law", required=True, help="the side's current-law measurement"
-    )
-    g.add_argument(
-        "--parts",
-        nargs="*",
-        default=[],
-        help="the side's counted-once and reforms shares' measurements",
-    )
-    g.add_argument("--out", required=True)
-    g.set_defaults(func=cmd_merge)
+    j = sub.add_parser("join", help="join two parts of one measurement")
+    j.add_argument("--label", required=True)
+    j.add_argument("--model", action="append", help="model result directory")
+    j.add_argument("--reforms", action="append", help="reforms result directory")
+    j.add_argument("--out", required=True)
+    j.set_defaults(func=cmd_join)
+
+    d = sub.add_parser("deciles", help="write public decile rows and notes")
+    d.add_argument("--base", required=True)
+    d.add_argument("--head", required=True)
+    d.add_argument("--out", required=True)
+    d.set_defaults(func=cmd_deciles)
 
     c = sub.add_parser("compare", help="compare a base and a head measurement")
     c.add_argument("--base")
     c.add_argument("--head", required=True)
+    c.add_argument("--deciles", help="decile rows and notes from the model runner")
     c.add_argument("--spec")
     c.add_argument("--markdown")
     c.add_argument("--summary")

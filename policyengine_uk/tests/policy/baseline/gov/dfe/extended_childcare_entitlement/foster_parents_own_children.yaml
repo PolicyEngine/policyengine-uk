@@ -1,0 +1,133 @@
+# SI 2022/1134 regs 14, 16 and 17. Own child gets 15 x 38 x £6.61.
+# At £25,000, tax and Class 4 are 20% and 6% of £12,430.
+- name: Foster parent with £0 taxable profit qualifies for own child only
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    people:
+      parent:
+        age: 38
+        is_parent: true
+        is_foster_parent: true
+        foster_parent_work_agreed_for_free_hours: false
+        self_employment_income: 0
+        employment_income: 0
+      own:
+        age: 3
+        date_of_birth: 20230120
+      placed:
+        age: 3
+        date_of_birth: 20230115
+        is_looked_after_by_local_authority: true
+        foster_child_work_agreed_for_free_hours: true
+    benunits:
+      family:
+        members: [parent, own, placed]
+        would_claim_uc: false
+    households:
+      home:
+        members: [parent, own, placed]
+        region: LONDON
+  output:
+    income_tax: [0, 0, 0]
+    ni_class_4: [0, 0, 0]
+    extended_childcare_entitlement_per_child: [0, 3767.70, 0]
+
+- name: Foster parent with £1000 taxable profit qualifies for own child only
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    people:
+      parent:
+        age: 38
+        is_parent: true
+        is_foster_parent: true
+        foster_parent_work_agreed_for_free_hours: false
+        self_employment_income: 1000
+        employment_income: 0
+      own:
+        age: 3
+        date_of_birth: 20230120
+      placed:
+        age: 3
+        date_of_birth: 20230115
+        is_looked_after_by_local_authority: true
+        foster_child_work_agreed_for_free_hours: true
+    benunits:
+      family:
+        members: [parent, own, placed]
+        would_claim_uc: false
+    households:
+      home:
+        members: [parent, own, placed]
+        region: LONDON
+  output:
+    income_tax: [0, 0, 0]
+    ni_class_4: [0, 0, 0]
+    extended_childcare_entitlement_per_child: [0, 3767.70, 0]
+
+- name: Foster parent with £0 taxable profit and £1000 from an ended job qualifies for own child only
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    people:
+      parent:
+        age: 38
+        is_parent: true
+        is_foster_parent: true
+        foster_parent_work_agreed_for_free_hours: false
+        self_employment_income: 0
+        employment_income: 1000
+      own:
+        age: 3
+        date_of_birth: 20230120
+      placed:
+        age: 3
+        date_of_birth: 20230115
+        is_looked_after_by_local_authority: true
+        foster_child_work_agreed_for_free_hours: true
+    benunits:
+      family:
+        members: [parent, own, placed]
+        would_claim_uc: false
+    households:
+      home:
+        members: [parent, own, placed]
+        region: LONDON
+  output:
+    income_tax: [0, 0, 0]
+    ni_class_4: [0, 0, 0]
+    extended_childcare_entitlement_per_child: [0, 3767.70, 0]
+
+- name: Foster parent with £25000 taxable profit qualifies for own child only
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    people:
+      parent:
+        age: 38
+        is_parent: true
+        is_foster_parent: true
+        foster_parent_work_agreed_for_free_hours: false
+        self_employment_income: 25000
+        employment_income: 0
+      own:
+        age: 3
+        date_of_birth: 20230120
+      placed:
+        age: 3
+        date_of_birth: 20230115
+        is_looked_after_by_local_authority: true
+        foster_child_work_agreed_for_free_hours: true
+    benunits:
+      family:
+        members: [parent, own, placed]
+        would_claim_uc: false
+    households:
+      home:
+        members: [parent, own, placed]
+        region: LONDON
+  output:
+    income_tax: [2486, 0, 0]
+    ni_class_4: [745.8, 0, 0]
+    extended_childcare_entitlement_per_child: [0, 3767.70, 0]
