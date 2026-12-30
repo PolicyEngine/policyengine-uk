@@ -4,18 +4,37 @@ from contextlib import contextmanager
 
 import numpy as np
 
-from policyengine_uk.utils.supplied_inputs import _supplied_value
+from policyengine_uk.utils.supplied_inputs import (
+    _is_model_value,
+    _visible_branch_names,
+    stored_supplied_value,
+)
 
 
 def _inputs(simulation):
-    """Visible household entries, excluding calculations and scenario values."""
+    """Stored entries, even when a reform neutralised the variable."""
     entries = {}
+    visible = _visible_branch_names(simulation)
     for name, _, period in simulation._user_input_keys:
-        population = simulation.get_variable_population(name)
-        value = _supplied_value(population, name, period)
-        if value is not None:
-            entries[name, period] = value
+        holder = simulation.get_holder(name)
+        for branch in visible:
+            key = name, branch, period
+            if key not in simulation._user_input_keys:
+                continue
+            value = stored_supplied_value(holder, period, branch)
+            if value is not None:
+                if not _is_model_value(simulation, key, value):
+                    entries[name, period] = value
+                break
     return entries
+
+
+def remember_built_inputs(simulation):
+    """Copies and branches share this snapshot, including scenario overrides."""
+    simulation._built_inputs = {
+        key: value.copy() for key, value in _inputs(simulation).items()
+    }
+    simulation._inputs_may_differ = False
 
 
 @contextmanager
@@ -29,19 +48,32 @@ def current_law_at_inputs(simulation, baseline):
         yield baseline
         return
 
-    before = _inputs(baseline)
+    before = simulation._built_inputs
     # Current law doesn't have the inputs that a reform adds.
     known = baseline.tax_benefit_system.variables
-    now = {key: value for key, value in _inputs(simulation).items() if key[0] in known}
-    deleted = before.keys() - now.keys()
+    now = _inputs(simulation)
+    deleted = {key for key in before.keys() - now.keys() if key[0] in known}
     changed = {
         key: value
         for key, value in now.items()
-        if key not in before or not np.array_equal(value, before[key])
+        if key[0] in known
+        and (key not in before or not np.array_equal(value, before[key]))
     }
     if not deleted and not changed:
         yield baseline
         return
+
+    # One replacement array can mix edits with unchanged reform amounts.
+    # Leave the unedited families at their own current-law amounts.
+    original = _inputs(baseline)
+    for key in changed.keys() & before.keys() & original.keys():
+        value = changed[key]
+        if np.array_equal(before[key], original[key]):
+            continue
+        if value.shape == before[key].shape == original[key].shape:
+            same = np.asarray(value) == np.asarray(before[key])
+            changed[key] = value.copy()
+            changed[key][same] = original[key][same]
 
     name = "current_inputs"
     while name in baseline.branches or name == baseline.branch_name:

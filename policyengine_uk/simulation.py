@@ -703,6 +703,12 @@ class Simulation(CoreSimulation):
         self._construction_reform_state = None
         warn_shadowed_lcwra_reform(self)
 
+        from policyengine_uk.utils.current_law import remember_built_inputs
+
+        remember_built_inputs(self)
+        if scenario is None:
+            self.baseline._built_inputs = self._built_inputs
+
     def _refresh_capital_gains_projection(self) -> None:
         projection = self.tax_benefit_system.capital_gains_projection
         if self.disable_economic_assumptions and projection is not None:
