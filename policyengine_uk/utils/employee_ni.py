@@ -64,35 +64,34 @@ def by_employee_schedule(person, period, parameters, amount):
 def annual_director_ni(scale, earnings, *, split=False):
     """Annual primary Class 1, optionally split into main and additional amounts.
 
-    Only the declared main and additional bands enter the director's charge.
-    In 2022-23, setting the first rate to 5% leaves £2,303.11 due on £30,000.
-    Appending 5% above £100,000 leaves £6,787.11 due on £120,000. With ordered
-    limits, ESA and sacrifice still use the whole scale, including such edits.
+    Where the upper limit is above the primary threshold, the schedule applies
+    as it stands, with any band a reform adds. Where the two meet or cross,
+    there is no main band.
     """
-    main, additional = scale.brackets[1:3]
-    if not split and main.threshold < additional.threshold:
-        # Preserve the scale's double-precision total for ESA and sacrifice.
-        return scale.calc(earnings)
+    brackets = scale.brackets
+    if len(brackets) < 3 or brackets[1].threshold < brackets[2].threshold:
+        if not split:
+            return scale.calc(earnings)
+        # The scale leaves out bands without a finite threshold.
+        thresholds = [*scale.thresholds, np.inf, np.inf]
+        rates = [*scale.rates, 0, 0]
+        primary = rates[1] * np.minimum(
+            max_(earnings - thresholds[1], 0), thresholds[2] - thresholds[1]
+        )
+        return primary, rates[2] * max_(earnings - thresholds[2], 0)
 
     if not split:
         earnings = earnings.astype(np.float64)
-
     # SSCBA 1992 s. 6(1)(a) gates the whole charge. Under s. 8(1) a
     # crossed upper limit leaves the main band empty, but still starts
     # the additional band once the earner is liable.
-    # Test before subtracting so two infinite thresholds give an empty band.
-    width = (
-        additional.threshold - main.threshold
-        if additional.threshold > main.threshold
-        else 0
-    )
-    primary = main.rate * np.minimum(max_(earnings - main.threshold, 0), width)
+    main, additional = brackets[1:3]
     extra = where(
         earnings > main.threshold,
         additional.rate * max_(earnings - additional.threshold, 0),
         0,
     )
-    return (primary, extra) if split else primary + extra
+    return (np.zeros_like(earnings), extra) if split else extra
 
 
 def director_paydays(person, year):
