@@ -57,10 +57,12 @@ def carer_award_duration(award, rate, award_year, tapered):
 def carer_maternity_overlap(
     person, period, award, overlapping, pension, share, duration, share_paid, annual
 ):
-    """Apply regs 4 and 12 over the intersecting spells, shortest first.
+    """Apply regs 4 and 12 over the intersecting spells.
 
-    Amounts are totals over the weeks of the award (``duration``). Where those
-    are unknown, the ``annual`` comparison stays."""
+    The entries hold no dates, so the award, the pension and the Maternity
+    Allowance are taken to end together. Amounts are totals over the weeks of
+    the award (``duration``). Where those are unknown, the ``annual``
+    comparison stays."""
     weeks = person("maternity_allowance_weeks", period)
     maternity = min_(
         max_(0, person("maternity_allowance", period)), overlapping - pension
@@ -71,8 +73,8 @@ def carer_maternity_overlap(
     duration = where(duration > 0, duration, 1)
     fraction = where(partial, weeks / WEEKS_IN_YEAR, 1)
     base = award - share_paid * (overlapping - pension - maternity)
-    pension_share = where((duration == 1) | (share == 1), share, 0)
-    pension_rate = duration * pension / where(pension_share > 0, pension_share, 1)
+    pension_rate = duration * pension / where(share > 0, share, 1)
+    pension_share = min_(1, share / duration)
     maternity_rate = duration * maternity / fraction
     fraction = min_(1, fraction / duration)
     both = min_(pension_share, fraction)
