@@ -32,10 +32,10 @@ def with_everyone_in_a_group(system, situation, builder):
         groups = dict(groups)
         names = list(listed)
         for number, person in enumerate(left_out):
-            # Only the inputs of a group that lists nobody are meant for the
-            # people left over. Core takes the listed groups in turn.
-            source = names[number % len(names)]
-            group = {} if listed[source] else dict(groups[source])
+            # Where nobody is listed, the inputs are meant for these people.
+            # Core takes the groups in turn. Beside somebody who is listed, a
+            # group without people is an empty home.
+            group = {} if placed else dict(groups[names[number % len(names)]])
             name = person
             while name in groups:
                 name += "_"
