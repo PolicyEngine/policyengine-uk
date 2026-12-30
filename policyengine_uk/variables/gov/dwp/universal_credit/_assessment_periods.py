@@ -72,13 +72,11 @@ def counted_student_income(benunit, period, parameters):
 
 def allowance_adjustment_by_period(benunit, period, parameters):
     """Replace the average uplift in an annual total with each period's
-    uplift, still in annual units. A supplied allowance is spread evenly."""
+    uplift, still in annual units. Entered totals include the same increase."""
     uplift = parameters(
         period
     ).gov.dwp.universal_credit.standard_allowance.temporary_increase
     if not uplift.amount or not 0 < uplift.months < MONTHS_IN_YEAR:
-        return 0
-    if supplied(benunit, period, ["uc_standard_allowance"]):
         return 0
     months = np.arange(MONTHS_IN_YEAR)[:, None]
     return uplift.amount * (MONTHS_IN_YEAR * (months < uplift.months) - uplift.months)

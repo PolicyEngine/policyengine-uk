@@ -61,10 +61,11 @@ def test_reformed_increase(field, value, expected):
     assert sim.calculate("uc_deductions", 2021)[0] == pytest.approx(expected, abs=0.01)
 
 
-def test_entered_allowance_is_spread_evenly():
-    # £350 a month leaves £25 after student income in every period.
+def test_entered_allowance_includes_six_increased_periods():
+    # SI 2021/313 reg. 2: only £350 + £86.67 / 2 covers £325.
+    # Schedule 6 rounds 5% of £393.335 to £19.67 in each of six periods.
     sim = simulate([5220], allowance=4200)
-    assert sim.calculate("uc_deductions", 2021)[0] == pytest.approx(210, abs=0.01)
+    assert sim.calculate("uc_deductions", 2021)[0] == pytest.approx(118.0200, abs=0.01)
 
 
 def test_penny_protection_and_full_deduction_boundary():
