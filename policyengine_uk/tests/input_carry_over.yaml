@@ -17,6 +17,7 @@
 # utils/pip.py carries it: it takes each person's latest entry into later years,
 # and would read a copy there as a new assessment. The award goes on.
 stops:
+  - attendance_allowance_weeks
   - best_start_expected_babies
   - best_start_foods_pregnancy_paid_weeks
   - best_start_pregnancy_weeks
@@ -118,6 +119,7 @@ carries:
     - car_has_no_emissions_certificate
     - car_is_motor_caravan
     - car_is_qualifying_taxi
+    - car_is_used_import
     - car_is_ved_exempt
     - car_list_price
     - car_ved_reduction
@@ -496,6 +498,7 @@ carries:
     - other_tax_credits
     - other_tobacco_grams_per_week
     - outpatient_visits
+    - overseas_property_income
     - part_2_capital_income
     - part_2_capital_income_disregarded
     - part_2_capital_income_disregarded_for_council_tax_reduction
