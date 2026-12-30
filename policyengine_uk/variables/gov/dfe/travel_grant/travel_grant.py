@@ -36,7 +36,12 @@ class travel_grant(Variable):
         # Schedule 4 paragraphs 3(4) and 10.
         shares, alone = contribution_shares(person, period, dfe, household_income)
         household_income = income_assessed_alone(
-            person, period, household_income, alone, ["travel_grant_household_income"]
+            person,
+            period,
+            parameters,
+            household_income,
+            alone,
+            ["travel_grant_household_income"],
         )
         # Schedule 4 paragraph 9(1) counts complete steps. The rate is
         # expressed as pounds deducted per pound of excess income.
