@@ -30,7 +30,7 @@ class property_receipts_within_allowance(Variable):
         )
         receipts_known = where(
             overseas,
-            known_receipts(receipts, separate),
+            known_receipts(person, period, separate),
             (receipts > 0) & (receipts >= profit),
         )
         return where(receipts_known, receipts <= allowance, profit <= allowance)

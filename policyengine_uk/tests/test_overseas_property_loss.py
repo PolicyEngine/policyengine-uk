@@ -165,6 +165,21 @@ def test_receipt_precision(total, overseas, receipts, year, expected):
         )
 
 
+def test_receipts_beside_a_large_loss_abroad():
+    # £1,236.73 of UK rent without expenses, less one allowance.
+    sim = landlord(
+        2025,
+        employment_income=30000,
+        property_income=-427265.14,
+        overseas_property_income=-428501.87,
+        property_rental_income=1236.73,
+    )
+    amount = sim.calculate("taxable_property_income", 2025)[0]
+    assert amount == pytest.approx(236.73, abs=0.04)
+    # (£30,000 + £236.73 - £12,570) x 20%.
+    assert sim.calculate("income_tax", 2025)[0] == pytest.approx(3533.35, abs=0.01)
+
+
 @pytest.mark.parametrize(
     "receipts, overseas, expected",
     [
@@ -201,13 +216,22 @@ def test_fresh_total(receipts, overseas, expected):
         assert "enter it again, including zero" in guidance
 
 
-@pytest.mark.parametrize("counted", [4000, 0])
-def test_pensioner_counted_rent(counted):
+@pytest.mark.parametrize(
+    "counted, total, overseas, due",
+    [
+        (4000, 10000, 6000, 2286),
+        (0, 10000, 6000, 2286),
+        # UK profit of £10,000 beside a £6,000 loss abroad. Tax is due on all of
+        # the profit, and the £4,000 counted bears tax on £4,000.
+        (4000, 4000, -6000, 2286),
+    ],
+)
+def test_pensioner_counted_rent(counted, total, overseas, due):
     owner = {
         "age": 70,
         "private_pension_income": 14000,
-        "property_income": 10000,
-        "overseas_property_income": 6000,
+        "property_income": total,
+        "overseas_property_income": overseas,
     }
     if counted:
         owner.update(
@@ -239,7 +263,7 @@ def test_pensioner_counted_rent(counted):
     # Tax on £1,430 plus either £4,000 or nothing is £1,086 or £286.
     tax = 1086.0000 if counted else 286.0000
     ctr_tax = "council_tax_reduction_income_tax_on_other_counted_income"
-    assert sim.calculate("income_tax", 2025)[0] == 2286.0000
+    assert sim.calculate("income_tax", 2025)[0] == due
     income = sim.calculate("housing_benefit_applicable_income", 2025)[0]
     assert income == 14000 + counted - tax
     assert sim.calculate(ctr_tax, 2025)[0] == tax

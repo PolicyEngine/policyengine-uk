@@ -71,7 +71,8 @@ def retained_receipts(person, period, counted):
     return {
         **counted,
         "property_rental_income": where(rent >= profit, rent * share, 0),
-        "overseas_property_income": person("overseas_property_income", period) * share,
+        # The counted profit is already net of any business that made a loss.
+        "overseas_property_income": np.zeros_like(profit),
     }
 
 

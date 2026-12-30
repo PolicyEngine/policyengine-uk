@@ -76,7 +76,7 @@ class property_allowance_deduction_if_used(Variable):
         # Compare with actual profits after flooring each business separately.
         gross = exact_amount(receipts)
         known = known_receipts(
-            receipts, positive_profits(person, period, include_room=False)
+            person, period, positive_profits(person, period, include_room=False)
         )
         alternative = exact_amount(person("taxable_rent_a_room_income", period))
         alternative += max_(gross - allowance, 0)
