@@ -1,4 +1,5 @@
 from policyengine_uk.model_api import *
+from policyengine_uk.utils.single_precision import whole_pence
 
 
 class esa_income_claimant_remunerative_work(Variable):
@@ -38,18 +39,20 @@ class esa_income_claimant_remunerative_work(Variable):
 
     def formula(person, period, parameters):
         exempt_work = parameters(period).gov.dwp.ESA.exempt_work
-        # Earnings of exactly a limit are within it. A stored 32-bit week's
-        # earnings can be a few hundred-thousandths of a pound off, and a penny
-        # a year is two ten-thousandths of a pound a week.
-        earnings = np.round(
-            person("esa_exempt_work_earnings", period).astype(np.float64), 4
-        )
+
+        # Compare in annual pence. Rounding each week to pence would
+        # discard an annual penny above the limit (reg 45).
+        def annual_pence(weekly):
+            return whole_pence(np.asarray(weekly, dtype=np.float64) * WEEKS_IN_YEAR)
+
+        earnings = annual_pence(person("esa_exempt_work_earnings", period))
         hours = person("esa_income_remunerative_work_hours", period)
         # Reg 45(2): earnings of no more than the lower limit (with no
         # earnings, any hours are unpaid or within it).
-        within_lower_limit = earnings <= exempt_work.lower_earnings_limit
+        within_lower_limit = earnings <= annual_pence(exempt_work.lower_earnings_limit)
         # Reg 45(4): permitted work.
+        higher = person("esa_exempt_work_higher_earnings_limit", period)
         permitted_work = (hours < exempt_work.hours_limit) & (
-            earnings <= person("esa_exempt_work_higher_earnings_limit", period)
+            earnings <= annual_pence(higher)
         )
         return ~(within_lower_limit | permitted_work)
