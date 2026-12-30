@@ -99,10 +99,12 @@ def _inputs(simulation):
 
 
 def remember_built_inputs(simulation):
-    """Copies and branches share this snapshot, including scenario overrides."""
-    simulation._built_inputs = InputSnapshot(
-        {key: value.copy() for key, value in _inputs(simulation).items()}, {}
-    )
+    """Copies and branches share this snapshot, including scenario overrides.
+
+    It keeps the stored arrays themselves. A later entry stores a new array, and
+    a second copy of every year of a survey doesn't fit into memory.
+    """
+    simulation._built_inputs = InputSnapshot(_inputs(simulation), {})
     simulation._inputs_may_differ = False
 
 
