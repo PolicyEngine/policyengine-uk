@@ -1,0 +1,603 @@
+# SI 2006/213 and 214, Sch 1 para 2. DWP proposed rates for 2027.
+# 2027 has 22 Mondays from 5 April through 30 August, then 30 more weeks.
+
+- name: October sixteenth birthday in 2025 keeps the child rate all year
+  period: 2025
+  absolute_error_margin: 0.01
+  input:
+    people:
+      claimant:
+        age: 70
+      child0:
+        age: 16
+        current_education: UPPER_SECONDARY
+        months_since_last_birthday: 0
+    benunits:
+      family:
+        members: [claimant, child0]
+        would_claim_housing_benefit: true
+        meals_included_in_rent: AT_LEAST_THREE_A_DAY
+    households:
+      home:
+        members: [claimant, child0]
+        region: LONDON
+        tenure_type: RENT_FROM_COUNCIL
+        rent: 15600
+  output:
+    housing_benefit_meals_deduction: 2818.4
+    housing_benefit: 12781.6
+
+- name: October sixteenth birthday in 2026 keeps the child rate all year
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    people:
+      claimant:
+        age: 70
+      child0:
+        age: 16
+        current_education: UPPER_SECONDARY
+        months_since_last_birthday: 0
+    benunits:
+      family:
+        members: [claimant, child0]
+        would_claim_housing_benefit: true
+        meals_included_in_rent: AT_LEAST_THREE_A_DAY
+    households:
+      home:
+        members: [claimant, child0]
+        region: LONDON
+        tenure_type: RENT_FROM_COUNCIL
+        rent: 15600
+  output:
+    housing_benefit_meals_deduction: 2925
+    housing_benefit: 12675
+
+- name: October sixteenth birthday in 2027 keeps the child rate all year
+  period: 2027
+  absolute_error_margin: 0.01
+  input:
+    people:
+      claimant:
+        age: 70
+      child0:
+        age: 16
+        current_education: UPPER_SECONDARY
+        months_since_last_birthday: 0
+    benunits:
+      family:
+        members: [claimant, child0]
+        would_claim_housing_benefit: true
+        meals_included_in_rent: AT_LEAST_THREE_A_DAY
+    households:
+      home:
+        members: [claimant, child0]
+        region: LONDON
+        tenure_type: RENT_FROM_COUNCIL
+        rent: 15600
+  output:
+    housing_benefit_meals_deduction: 3026.4
+    housing_benefit: 12573.6
+
+- name: November of the previous year gives 22 child weeks and 30 adult weeks
+  period: 2027
+  absolute_error_margin: 0.01
+  input:
+    people:
+      claimant:
+        age: 70
+      child0:
+        age: 16
+        current_education: UPPER_SECONDARY
+        months_since_last_birthday: 11
+    benunits:
+      family:
+        members: [claimant, child0]
+        would_claim_housing_benefit: true
+        meals_included_in_rent: AT_LEAST_THREE_A_DAY
+    households:
+      home:
+        members: [claimant, child0]
+        region: LONDON
+        tenure_type: RENT_FROM_COUNCIL
+        rent: 15600
+  output:
+    housing_benefit_meals_deduction: 3596.4
+    housing_benefit: 12003.6
+
+- name: Two meals a day cost 25.75 plus 12.90 a week
+  period: 2027
+  absolute_error_margin: 0.01
+  input:
+    people:
+      claimant:
+        age: 70
+      child0:
+        age: 16
+        current_education: UPPER_SECONDARY
+        months_since_last_birthday: 0
+    benunits:
+      family:
+        members: [claimant, child0]
+        would_claim_housing_benefit: true
+        meals_included_in_rent: FEWER_THAN_THREE_A_DAY
+    households:
+      home:
+        members: [claimant, child0]
+        region: LONDON
+        tenure_type: RENT_FROM_COUNCIL
+        rent: 15600
+  output:
+    housing_benefit_meals_deduction: 2009.8
+    housing_benefit: 13590.2
+
+- name: Twins each cost 19.60 a week alongside the claimant
+  period: 2027
+  absolute_error_margin: 0.01
+  input:
+    people:
+      claimant:
+        age: 70
+      child0:
+        age: 16
+        current_education: UPPER_SECONDARY
+        months_since_last_birthday: 0
+      child1:
+        age: 16
+        current_education: UPPER_SECONDARY
+        months_since_last_birthday: 0
+    benunits:
+      family:
+        members: [claimant, child0, child1]
+        would_claim_housing_benefit: true
+        meals_included_in_rent: AT_LEAST_THREE_A_DAY
+    households:
+      home:
+        members: [claimant, child0, child1]
+        region: LONDON
+        tenure_type: RENT_FROM_COUNCIL
+        rent: 15600
+  output:
+    housing_benefit_meals_deduction: 4045.6
+    housing_benefit: 11554.4
+
+- name: Working age family with sixteenth birthday on September 5
+  period: 2027
+  absolute_error_margin: 0.01
+  input:
+    people:
+      claimant:
+        age: 40
+      child0:
+        age: 16
+        current_education: UPPER_SECONDARY
+        date_of_birth: 20110905
+    benunits:
+      family:
+        members: [claimant, child0]
+        would_claim_housing_benefit: true
+        meals_included_in_rent: AT_LEAST_THREE_A_DAY
+    households:
+      home:
+        members: [claimant, child0]
+        region: LONDON
+        tenure_type: RENT_FROM_COUNCIL
+        rent: 15600
+  output:
+    housing_benefit_meals_deduction: 3596.4
+
+- name: Working age family with sixteenth birthday on September 6
+  period: 2027
+  absolute_error_margin: 0.01
+  input:
+    people:
+      claimant:
+        age: 40
+      child0:
+        age: 16
+        current_education: UPPER_SECONDARY
+        date_of_birth: 20110906
+    benunits:
+      family:
+        members: [claimant, child0]
+        would_claim_housing_benefit: true
+        meals_included_in_rent: AT_LEAST_THREE_A_DAY
+    households:
+      home:
+        members: [claimant, child0]
+        region: LONDON
+        tenure_type: RENT_FROM_COUNCIL
+        rent: 15600
+  output:
+    housing_benefit_meals_deduction: 3026.4
+
+- name: Working age family with sixteenth birthday on September 7
+  period: 2027
+  absolute_error_margin: 0.01
+  input:
+    people:
+      claimant:
+        age: 40
+      child0:
+        age: 16
+        current_education: UPPER_SECONDARY
+        date_of_birth: 20110907
+    benunits:
+      family:
+        members: [claimant, child0]
+        would_claim_housing_benefit: true
+        meals_included_in_rent: AT_LEAST_THREE_A_DAY
+    households:
+      home:
+        members: [claimant, child0]
+        region: LONDON
+        tenure_type: RENT_FROM_COUNCIL
+        rent: 15600
+  output:
+    housing_benefit_meals_deduction: 3026.4
+
+- name: Previous September 6 birthday at the 2026 Monday boundary
+  period: 2027
+  absolute_error_margin: 0.01
+  input:
+    people:
+      claimant:
+        age: 70
+      child0:
+        age: 17
+        current_education: UPPER_SECONDARY
+        date_of_birth: 20100906
+    benunits:
+      family:
+        members: [claimant, child0]
+        would_claim_housing_benefit: true
+        meals_included_in_rent: AT_LEAST_THREE_A_DAY
+    households:
+      home:
+        members: [claimant, child0]
+        region: LONDON
+        tenure_type: RENT_FROM_COUNCIL
+        rent: 15600
+  output:
+    housing_benefit_meals_deduction: 4014.4
+
+- name: Previous September 7 birthday at the 2026 Monday boundary
+  period: 2027
+  absolute_error_margin: 0.01
+  input:
+    people:
+      claimant:
+        age: 70
+      child0:
+        age: 17
+        current_education: UPPER_SECONDARY
+        date_of_birth: 20100907
+    benunits:
+      family:
+        members: [claimant, child0]
+        would_claim_housing_benefit: true
+        meals_included_in_rent: AT_LEAST_THREE_A_DAY
+    households:
+      home:
+        members: [claimant, child0]
+        region: LONDON
+        tenure_type: RENT_FROM_COUNCIL
+        rent: 15600
+  output:
+    housing_benefit_meals_deduction: 3596.4
+
+- name: December and January birthdays both change the same September
+  period: 2027
+  absolute_error_margin: 0.01
+  input:
+    people:
+      claimant:
+        age: 70
+      child0:
+        age: 16
+        current_education: UPPER_SECONDARY
+        date_of_birth: 20101231
+      child1:
+        age: 16
+        current_education: UPPER_SECONDARY
+        date_of_birth: 20110101
+    benunits:
+      family:
+        members: [claimant, child0, child1]
+        would_claim_housing_benefit: true
+        meals_included_in_rent: AT_LEAST_THREE_A_DAY
+    households:
+      home:
+        members: [claimant, child0, child1]
+        region: LONDON
+        tenure_type: RENT_FROM_COUNCIL
+        rent: 15600
+  output:
+    housing_benefit_meals_deduction: 5185.6
+
+- name: A missing date uses entered months but an age alone keeps the adult rate
+  period: 2027
+  absolute_error_margin: 0.01
+  input:
+    people:
+      claimant:
+        age: 70
+      child0:
+        age: 16
+        current_education: UPPER_SECONDARY
+        date_of_birth: 20111006
+      child1:
+        age: 16
+        current_education: UPPER_SECONDARY
+        months_since_last_birthday: 0
+      child2:
+        age: 16
+        current_education: UPPER_SECONDARY
+    benunits:
+      family:
+        members: [claimant, child0, child1, child2]
+        would_claim_housing_benefit: true
+        meals_included_in_rent: AT_LEAST_THREE_A_DAY
+    households:
+      home:
+        members: [claimant, child0, child1, child2]
+        region: LONDON
+        tenure_type: RENT_FROM_COUNCIL
+        rent: 15600
+  output:
+    # (2 x 38.60 + 2 x 19.60) x 52
+    housing_benefit_meals_deduction: 6052.8
+
+- name: Age alone keeps the annual charge
+  period: 2027
+  absolute_error_margin: 0.01
+  input:
+    people:
+      claimant:
+        age: 70
+      child0:
+        age: 16
+        current_education: UPPER_SECONDARY
+    benunits:
+      family:
+        members: [claimant, child0]
+        would_claim_housing_benefit: true
+        meals_included_in_rent: AT_LEAST_THREE_A_DAY
+    households:
+      home:
+        members: [claimant, child0]
+        region: LONDON
+        tenure_type: RENT_FROM_COUNCIL
+        rent: 15600
+  output:
+    housing_benefit_meals_deduction: 4014.4
+
+- name: A sixteen year old claimant pays the claimant charge
+  period: 2027
+  absolute_error_margin: 0.01
+  input:
+    people:
+      claimant:
+        age: 16
+        months_since_last_birthday: 0
+    # Single claimant
+    benunits:
+      family:
+        members: [claimant]
+        would_claim_housing_benefit: true
+        meals_included_in_rent: AT_LEAST_THREE_A_DAY
+    households:
+      home:
+        members: [claimant]
+        region: LONDON
+        tenure_type: RENT_FROM_COUNCIL
+        rent: 15600
+  output:
+    housing_benefit_meals_deduction: 2007.2
+
+- name: Northern Ireland has the same rule (SR 2006/405 and 406 Sch 1 para 2)
+  period: 2027
+  absolute_error_margin: 0.01
+  input:
+    people:
+      claimant:
+        age: 70
+      child0:
+        age: 16
+        current_education: UPPER_SECONDARY
+        months_since_last_birthday: 0
+    benunits:
+      family:
+        members: [claimant, child0]
+        would_claim_housing_benefit: true
+        meals_included_in_rent: AT_LEAST_THREE_A_DAY
+    households:
+      home:
+        members: [claimant, child0]
+        region: NORTHERN_IRELAND
+        tenure_type: RENT_FROM_COUNCIL
+        rent: 15600
+  output:
+    housing_benefit_meals_deduction: 3026.4
+
+- name: Breakfast only costs 4.65 each
+  period: 2027
+  absolute_error_margin: 0.01
+  input:
+    people:
+      claimant:
+        age: 70
+      child0:
+        age: 16
+        current_education: UPPER_SECONDARY
+        months_since_last_birthday: 0
+    benunits:
+      family:
+        members: [claimant, child0]
+        would_claim_housing_benefit: true
+        meals_included_in_rent: BREAKFAST_ONLY
+    households:
+      home:
+        members: [claimant, child0]
+        region: LONDON
+        tenure_type: RENT_FROM_COUNCIL
+        rent: 15600
+  output:
+    housing_benefit_meals_deduction: 483.6
+
+- name: No meals included
+  period: 2027
+  absolute_error_margin: 0.01
+  input:
+    people:
+      claimant:
+        age: 70
+      child0:
+        age: 16
+        current_education: UPPER_SECONDARY
+        months_since_last_birthday: 0
+    benunits:
+      family:
+        members: [claimant, child0]
+        would_claim_housing_benefit: true
+        meals_included_in_rent: NONE
+    households:
+      home:
+        members: [claimant, child0]
+        region: LONDON
+        tenure_type: RENT_FROM_COUNCIL
+        rent: 15600
+  output:
+    housing_benefit_meals_deduction: 0
+
+- name: Rent one penny below the meal deduction
+  period: 2027
+  absolute_error_margin: 0.01
+  input:
+    people:
+      claimant:
+        age: 70
+      child0:
+        age: 16
+        current_education: UPPER_SECONDARY
+        months_since_last_birthday: 0
+    benunits:
+      family:
+        members: [claimant, child0]
+        would_claim_housing_benefit: true
+        meals_included_in_rent: AT_LEAST_THREE_A_DAY
+        housing_benefit_board_and_attendance_determination: true
+    households:
+      home:
+        members: [claimant, child0]
+        region: LONDON
+        tenure_type: RENT_FROM_COUNCIL
+        rent: 3026.39
+  output:
+    housing_benefit_meals_deduction: 3026.4
+    LHA_cap: 0
+
+- name: Rent one penny above the meal deduction
+  period: 2027
+  absolute_error_margin: 0.01
+  input:
+    people:
+      claimant:
+        age: 70
+      child0:
+        age: 16
+        current_education: UPPER_SECONDARY
+        months_since_last_birthday: 0
+    benunits:
+      family:
+        members: [claimant, child0]
+        would_claim_housing_benefit: true
+        meals_included_in_rent: AT_LEAST_THREE_A_DAY
+        housing_benefit_board_and_attendance_determination: true
+    households:
+      home:
+        members: [claimant, child0]
+        region: LONDON
+        tenure_type: RENT_FROM_COUNCIL
+        rent: 3026.41
+  output:
+    housing_benefit_meals_deduction: 3026.4
+    LHA_cap: 0.01
+
+- name: A mother of 16 who claims pays the adult rate beside a grandmother who doesn't claim
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    people:
+      grandmother: {age: 45, is_claimant_or_partner: false}
+      daughter: {age: 16, date_of_birth: 20100110, is_parent: true, is_claimant_or_partner: true}
+      baby: {age: 0, is_claimant_or_partner: false}
+    benunits:
+      family:
+        members: [grandmother, daughter, baby]
+        would_claim_housing_benefit: true
+        in_specified_or_temporary_accommodation: true
+        meals_included_in_rent: AT_LEAST_THREE_A_DAY
+    households:
+      home:
+        members: [grandmother, daughter, baby]
+        region: SCOTLAND
+        tenure_type: RENT_FROM_COUNCIL
+        rent: 15600
+  output:
+    # 52 x (2 x £37.30 + £18.95)
+    housing_benefit_meals_deduction: 4864.6
+
+- name: A head entered in one home doesn't make a claimant of 16 in another a child
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    people:
+      other: {age: 40, is_benunit_head: true}
+      mother: {age: 16, date_of_birth: 20100110, is_parent: true}
+      baby: {age: 0}
+    benunits:
+      other_family:
+        members: [other]
+      family:
+        members: [mother, baby]
+        would_claim_housing_benefit: true
+        in_specified_or_temporary_accommodation: true
+        meals_included_in_rent: AT_LEAST_THREE_A_DAY
+    households:
+      other_home:
+        members: [other]
+        region: SCOTLAND
+      home:
+        members: [mother, baby]
+        region: SCOTLAND
+        tenure_type: RENT_FROM_COUNCIL
+        rent: 15600
+  output:
+    # 52 x (£37.30 + £18.95)
+    housing_benefit_meals_deduction: [0, 2925]
+
+- name: A family of five in 2018-19 pays that year's amounts
+  period: 2018
+  absolute_error_margin: 0.01
+  input:
+    people:
+      parent: {age: 45}
+      partner: {age: 43}
+      child0: {age: 16, date_of_birth: 20020110, current_education: UPPER_SECONDARY}
+      child1: {age: 10}
+      child2: {age: 8}
+    benunits:
+      family:
+        members: [parent, partner, child0, child1, child2]
+        would_claim_housing_benefit: true
+        meals_included_in_rent: AT_LEAST_THREE_A_DAY
+    households:
+      home:
+        members: [parent, partner, child0, child1, child2]
+        region: LONDON
+        tenure_type: RENT_FROM_COUNCIL
+        rent: 15600
+  output:
+    # 52 x (3 x £27.90 + 2 x £14.15) less 22 x (£27.90 - £14.15)
+    housing_benefit_meals_deduction: 5521.5
