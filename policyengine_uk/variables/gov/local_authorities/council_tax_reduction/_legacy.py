@@ -2,6 +2,7 @@ from policyengine_uk.model_api import *
 from policyengine_uk.variables.gov.dwp.housing_benefit.non_dep_deduction._non_dependants import (
     deduction_per_family,
     has_earned_income,
+    lives_elsewhere,
 )
 from policyengine_uk.variables.gov.local_authorities.council_tax_reduction._suspended_floor import (
     add_suspended_floor_months,
@@ -510,8 +511,12 @@ def normal_gross_income_non_dep_deduction(
     # a person "to whom Schedule 1 to the 1992 Act applies (persons
     # disregarded for purposes of discount)". Oxford 47 (footnote 18)
     # covers "a person disregarded for the purposes of council tax discount".
+    # Merton 30(7), Kingston 30A(7), Newham 30B(7) and Oxford 47 make no
+    # deduction for someone who lives elsewhere. Westminster's summary
+    # describes a non-dependant as an adult living with the claimant.
     exempt = (
         full_time_student
+        | lives_elsewhere(person, period)
         | (
             exempt_if_disregarded_for_discount
             & disregarded_for_council_tax_discount_by_non_dep_rule(person, period)

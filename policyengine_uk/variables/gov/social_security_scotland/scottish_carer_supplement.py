@@ -1,10 +1,5 @@
 from policyengine_uk.model_api import *
-from policyengine_uk.utils.overlapping_benefits import (
-    award_after_overlap,
-    award_share,
-    war_widows_pension_in,
-)
-from policyengine_uk.utils.supplied_inputs import is_supplied_input
+from policyengine_uk.utils.overlapping_benefits import carer_support_payable_weeks
 
 
 class scottish_carer_supplement(Variable):
@@ -14,16 +9,10 @@ class scottish_carer_supplement(Variable):
     documentation = (
         "From 15 March 2026, Social Security Scotland pays the Scottish Carer "
         "Supplement for each award week in which Carer Support Payment is "
-        "payable. The formula counts those weeks from annual amounts: it "
-        "divides the larger of carer_support_payment_pre_overlap and "
-        "carer_support_payment by the weekly Carer Support Payment rate, keeps"
-        " any part week and caps the count at the model's 52 weeks a year. It "
-        "pays the weekly supplement rate for each of those weeks, and nothing "
-        "where carer_support_payment is £0, as where an overlapping benefit "
-        "such as State Pension takes the payment to £0. Where the model "
-        "computes the amount before the overlapping-benefit reduction, that "
-        "amount comes to 52 weekly rates or nothing, so a carer whose "
-        "overlapping benefit reduces the payment but leaves some keeps all 52 "
+        "payable. Enter carer_support_payment_weeks for known weeks. "
+        "Otherwise, if a payment in whole weeks shows that an overlapping "
+        "benefit cancelled weeks, only the remaining weeks count. Where "
+        "the amounts also fit a steady reduction we keep all the award "
         "weeks. Where a user supplies the payment and the inputs give no "
         "amount before the reduction, the formula divides the payment by the "
         "weekly rate to count the weeks. A carer who moves to England, for "
@@ -33,13 +22,11 @@ class scottish_carer_supplement(Variable):
         "weeks, or up to 25 after such a death, each counted from a Sunday. A "
         "move on any other day spreads the 13 weeks over 14 award weeks. The "
         "count differs from the law in these cases, among others. Where an "
-        "overlapping benefit or earnings vary within the year, the formula "
-        "counts 52 weeks or none from the annual amounts (except for a war "
-        "widow's pension whose weeks are entered), while Social "
-        "Security Scotland pays the supplement only for the award weeks in "
-        "which the payment stays payable. Where a user supplies a part-year "
+        "overlapping benefit or earnings vary within the year, annual totals "
+        "can hide unpaid weeks. Social Security Scotland pays only for weeks "
+        "in which the payment stays payable. Where a user supplies a part-year "
         "payment and also sets inputs that make the person eligible in "
-        "Scotland, the formula counts 52 weeks, since the model reads those "
+        "Scotland, the formula can count 52 weeks, since the model reads those "
         "inputs as a whole year. Where a user supplies a payment that an "
         "overlapping benefit has reduced, the formula counts fewer weeks than "
         "the award weeks in which that payment is payable, unless the inputs "
@@ -83,34 +70,4 @@ class scottish_carer_supplement(Variable):
 
     def formula(person, period, parameters):
         csp = parameters(period).gov.social_security_scotland.carer_support_payment
-        payable = person("carer_support_payment", period)
-        # The model computes the entitlement before the overlapping-benefit
-        # reduction as 52 weekly rates or nothing; a supplied payment with no
-        # such entitlement gives its own weeks.
-        amount = max_(person("carer_support_payment_pre_overlap", period), payable)
-        # 52 weekly rates in the amount's dtype, the value the model stores for
-        # a full year's entitlement, so that a full year counts exactly 52
-        # weeks. The share of the year is the award weeks over 52.
-        full_year = np.asarray(csp.rate * WEEKS_IN_YEAR, dtype=amount.dtype)
-        has_rate = full_year > 0
-        share = where(has_rate, amount / where(has_rate, full_year, 1), 0)
-        # Where a war widow's pension was paid for part of the year and takes the
-        # payment to nil in those weeks, only the others count (reg. 14A).
-        if not is_supplied_input(person, "carer_support_payment", period, payable):
-            overlapping = max_(
-                person("carer_support_payment_overlapping_benefits", period), 0
-            )
-            pension, pension_share = war_widows_pension_in(
-                person, period, overlapping, csp.overlapping_benefits
-            )
-            _, weeks_left = award_after_overlap(
-                amount,
-                overlapping,
-                pension,
-                pension_share,
-                award_share(amount, csp.rate),
-            )
-            share = share * where(pension > 0, weeks_left, 1)
-        # The model counts 52 award weeks in a year.
-        year_of_supplement = csp.supplement * WEEKS_IN_YEAR
-        return where(payable > 0, year_of_supplement * min_(share, 1), 0)
+        return csp.supplement * carer_support_payable_weeks(person, period, csp)
