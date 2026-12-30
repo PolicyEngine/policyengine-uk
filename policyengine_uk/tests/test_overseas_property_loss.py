@@ -1,5 +1,6 @@
 """Separate UK and overseas property businesses (ITA 2007 s.118)."""
 
+import numpy as np
 import pytest
 
 from policyengine_uk import Simulation
@@ -55,6 +56,10 @@ def test_rent_after_expenses(profit, files):
         (2025, 500, 800, 800, 0, 0),  # full relief
         (2025, 3500, 4000, 4000, 0, 3000),  # receipts less £1,000
         (2025, 6000, 3000, 6200, 0, 5200),  # one shared allowance
+        (2025, 1000.07, 36.19, 1000.07, 0, 0.07),  # no expenses at all
+        (2025, 1000.08, 36.19, 1000.08, 0, 0.08),
+        (2025, 999.94, -0.07, 1000.01, 0, 0.01),
+        (2025, 1000, 36.19, 1000, 0, 0),
         (2016, 6000, 2000, 0, 1500, 4500),
         (2016, 2000, 4000, 0, 500, 3500),
         (2016, 0, -0.01, 0, 0, 0.01),
@@ -74,6 +79,27 @@ def test_separate_profits(year, total, overseas, receipts, costs, expected):
     amount = sim.calculate("taxable_property_income", year)[0]
     assert amount == pytest.approx(expected, abs=0.01)
     assert (amount > 0) == (expected > 0)
+
+
+def test_receipts_without_expenses_get_the_whole_allowance():
+    draw = np.random.default_rng(4021)
+    people, homes, expected = {}, {}, []
+    for i in range(150):
+        uk, overseas = (int(x) for x in draw.integers(-60_000, 90_000, 2))
+        gross = max(uk, 0) + max(overseas, 0)
+        people[f"p{i}"] = {
+            "age": {2025: 44},
+            "property_income": {2025: (uk + overseas) / 100},
+            "overseas_property_income": {2025: overseas / 100},
+            "property_rental_income": {2025: gross / 100},
+        }
+        homes[f"h{i}"] = {"members": [f"p{i}"]}
+        expected.append(max(gross - 100_000, 0) / 100 if overseas else np.nan)
+    sim = Simulation(situation={"people": people, "households": homes})
+    amount = np.where(
+        np.isnan(expected), np.nan, sim.calculate("taxable_property_income", 2025)
+    )
+    np.testing.assert_allclose(amount, expected, rtol=0, atol=0.005)
 
 
 @pytest.mark.parametrize("pay, files", [(98000, False), (98001, True)])
