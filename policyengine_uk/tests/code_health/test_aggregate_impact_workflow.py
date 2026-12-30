@@ -526,13 +526,15 @@ def test_both_sides_run_at_once_and_a_killed_one_runs_again(tmp_path, killed):
 
 
 def test_timeout_covers_parallel_plus_single_side_fallback_under_github_limit():
-    """The report job measures only current law: seven years of about 37
-    seconds on the slowest runner, so about 10 min with both sides at once
+    """The report job measures only current law: seven years of about 40
+    seconds on the slower runners, so about 10 min with both sides at once
     and swapping, ~5 min to measure a killed side again alone, and ~15 min
-    for setup, combining, comparing and uploading = 30 min. A part job
-    measures one share of one side: the slowest share is estimated at about
-    42 min, plus ~10 min of setup. Both stay well below GitHub-hosted
-    runners' 360-min cap."""
+    for setup, combining, comparing and uploading = 30 min (it took 4 to 6
+    min in December 2026's timed runs). A part job measures one share of
+    one side: there, the slowest of five shares of consecutive components
+    took 58 min; six shares that each take every sixth component bring
+    that to about 27 min (42 allowed for), plus ~10 min of setup. Both stay
+    well below GitHub-hosted runners' 360-min cap."""
     jobs = yaml.safe_load(WORKFLOW.read_text())["jobs"]
     assert 10 + 5 + 15 <= jobs["report"]["timeout-minutes"] < 360
     assert 42 + 10 <= jobs["parts"]["timeout-minutes"] < 360

@@ -177,7 +177,16 @@ def merge_guards(shares: Sequence[Mapping], problems: list) -> dict:
         if any(guard.get(key) != guards[0].get(key) for guard in guards):
             problems.append(f"the counted-once shares have different {key}s")
     every = _shares_of(shares, "counted-once", problems)
-    components = [row for guard in guards for row in guard.get("components") or []]
+    # One check of the whole processes the components in the partition's
+    # order; a share takes every n-th (measure.share_items).
+    place = {variable: index for index, variable in enumerate(every)}
+
+    def in_order(rows):
+        return sorted(rows, key=lambda row: place.get(row["variable"], len(place)))
+
+    components = in_order(
+        row for guard in guards for row in guard.get("components") or []
+    )
     _each_once(
         "component",
         "checked",
@@ -185,26 +194,32 @@ def merge_guards(shares: Sequence[Mapping], problems: list) -> dict:
         [row["variable"] for row in components],
         problems,
     )
-    double_counts = [
+    double_counts = in_order(
         row for guard in guards for row in guard.get("double_counts") or []
-    ]
+    )
     seen = set()
     for row in double_counts:
         if row["variable"] in seen:
             problems.append(f"the double count {row['variable']} is checked twice")
         seen.add(row["variable"])
-    # Every share lists the heads and model totals the check could not read,
-    # then the components it raised that are not finite at baseline; one
-    # check of the whole lists each once, in the same order.
-    not_finite = {}
-    for guard in guards:
-        for item in guard.get("not_finite_at_baseline") or []:
-            earlier = not_finite.setdefault(item["variable"], item)
+    # Every share lists the heads and model totals the check could not read
+    # first, the same in each, then the components it raised that are not
+    # finite at baseline. One check of the whole lists each once: the first,
+    # then the components in the partition's order.
+    listed = [guard.get("not_finite_at_baseline") or [] for guard in guards]
+    variables = [{item["variable"] for item in items} for items in listed]
+    in_every = set.intersection(*variables) if variables else set()
+    first, raised = {}, {}
+    for items in listed:
+        for item in items:
+            found = first if item["variable"] in in_every else raised
+            earlier = found.setdefault(item["variable"], item)
             if earlier != item:
                 problems.append(
                     "the counted-once shares disagree on where "
                     f"{item['variable']} is not finite"
                 )
+    not_finite = [*first.values(), *in_order(raised.values())]
     merged = copy.deepcopy(guards[0])
     merged.update(
         components=copy.deepcopy(components),
@@ -215,7 +230,7 @@ def merge_guards(shares: Sequence[Mapping], problems: list) -> dict:
     )
     merged.pop("not_finite_at_baseline", None)
     if not_finite:
-        merged["not_finite_at_baseline"] = copy.deepcopy(list(not_finite.values()))
+        merged["not_finite_at_baseline"] = copy.deepcopy(not_finite)
     return merged
 
 

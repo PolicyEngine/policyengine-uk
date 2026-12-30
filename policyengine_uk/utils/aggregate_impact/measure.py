@@ -1794,17 +1794,32 @@ SHARED_PARTS = ("counted-once", "reforms")
 GUARD_NOT_REQUESTED = {"status": "skipped", "reason": "not requested"}
 
 
-def share_of(items: Sequence, share) -> list:
+def share_of(items: Sequence, share, interleaved: bool = False) -> list:
     """Share ``k`` of ``n`` of ``items``, for ``share = (k, n)``.
 
-    The shares are ``n`` runs of consecutive items, in order, as near equal
-    in length as can be, so that shares 1 to ``n`` hold every item once.
+    Shares 1 to ``n`` hold every item once, in order within each share, and
+    differ in length by one at most: runs of consecutive items, or with
+    ``interleaved`` every ``n``-th item from the ``k``-th.
     """
     k, n = share
     if not (type(k) is int and type(n) is int and 1 <= k <= n):
         raise ValueError(f"a share is k of n, with 1 <= k <= n, not {k} of {n}")
     items = list(items)
+    if interleaved:
+        return items[k - 1 :: n]
     return items[(k - 1) * len(items) // n : k * len(items) // n]
+
+
+def share_items(part: str, items: Sequence, share) -> list:
+    """What share ``(k, n)`` of a shared part measures, of all its ``items``.
+
+    The counted-once check's time per component comes in runs: the benefits
+    with many recipients sit together in the partition, and consecutive
+    shares of five took 10 to 58 minutes (December 2026). Its shares take
+    every n-th component. The reforms' times are even, so their shares are
+    runs of consecutive reforms.
+    """
+    return share_of(items, share, interleaved=part == "counted-once")
 
 
 def measure(
@@ -1926,7 +1941,7 @@ def measure(
             active=active_parameters(sim, partition, spec.guard_year),
             variables_to_check=guard_variables
             if part == "all"
-            else share_of(partition.component_variables(), share),
+            else share_items(part, partition.component_variables(), share),
         )
         timings["counted_once"] = round(time.time() - t, 2)
         record_guard_checks(rec, guard)
@@ -1940,7 +1955,7 @@ def measure(
             sim.tax_benefit_system.parameters,
             baseline_balance,
             baseline_targets,
-            reforms if part == "all" else share_of(reforms, share),
+            reforms if part == "all" else share_items(part, reforms, share),
             spec.years,
             rec,
             baseline=baseline,
@@ -1993,7 +2008,7 @@ def describe_part(part: str, share, partition: Partition, reforms=()) -> dict:
             if part == "counted-once"
             else [reform.id for reform in as_standard_reforms(reforms)]
         )
-        described.update(of=every, items=share_of(every, share))
+        described.update(of=every, items=share_items(part, every, share))
     return described
 
 

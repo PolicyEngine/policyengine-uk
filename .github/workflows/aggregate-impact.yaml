@@ -180,26 +180,29 @@ jobs:
     needs: commits
     if: needs.commits.outputs.measure == 'true'
     runs-on: ubuntu-24.04-arm
-    # The slowest share, estimated from 2026-12-29's runs scaled to 37 s per
-    # current-law year, takes about 42 min (a fifth of the counted-once
-    # check, or two reforms and the check of a rebuilt current law), plus
-    # about 10 min of setup.
+    # Measured in December 2026 on the slower runners (about 40 s per
+    # current-law year): the counted-once check takes about 160 min a side
+    # and the reforms about 100, so a sixth of the check about 27 min and a
+    # fifth of the reforms at most 27 (share 1 also rebuilds current law).
+    # Setup adds about 5 min. 90 min leaves room for a slower runner.
     timeout-minutes: 90
     strategy:
       # Every share runs, so that the report names every one that failed.
       fail-fast: false
       matrix:
         side: [base, head]
-        # Each share k of n measures the consecutive k-th n-th of the
-        # partition's components (counted-once) or of the standard reforms
-        # (measure.py's share_of). test_the_shares_check_each_component_once
-        # checks that the shares cover each exactly once.
+        # Share k of n of the counted-once check raises every n-th of the
+        # partition's components from the k-th; share k of n of the standard
+        # reforms costs the k-th n-th of them, in order (measure.py's
+        # share_items). test_the_shares_check_each_component_once checks
+        # that the shares cover each exactly once.
         part:
-          - {name: counted-once, k: 1, n: 5}
-          - {name: counted-once, k: 2, n: 5}
-          - {name: counted-once, k: 3, n: 5}
-          - {name: counted-once, k: 4, n: 5}
-          - {name: counted-once, k: 5, n: 5}
+          - {name: counted-once, k: 1, n: 6}
+          - {name: counted-once, k: 2, n: 6}
+          - {name: counted-once, k: 3, n: 6}
+          - {name: counted-once, k: 4, n: 6}
+          - {name: counted-once, k: 5, n: 6}
+          - {name: counted-once, k: 6, n: 6}
           - {name: reforms, k: 1, n: 5}
           - {name: reforms, k: 2, n: 5}
           - {name: reforms, k: 3, n: 5}

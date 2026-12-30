@@ -78,9 +78,11 @@ process measures:
 
 - `all` (the default): everything, as above.
 - `current-law`: current law over the horizon, with its household detail.
-- `counted-once --share K/N`: the K-th of N consecutive shares of the
-  partition's components, each raised in turn by the counted-once check.
-- `reforms --share K/N`: the K-th of N shares of the standard reforms, with
+- `counted-once --share K/N`: every N-th of the partition's components from
+  the K-th, each raised in turn by the counted-once check. The components
+  that cost most sit together in the partition, so every N-th spreads them
+  over the shares.
+- `reforms --share K/N`: the K-th of N runs of consecutive standard reforms, with
   the current law their small-cell rules read. Share 1 also checks that a
   rebuilt current law gives the same balance.
 
