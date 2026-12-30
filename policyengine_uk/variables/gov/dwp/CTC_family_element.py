@@ -2,7 +2,6 @@ import numpy as np
 
 from policyengine_uk.model_api import *
 from policyengine_uk.variables.gov.dwp._tax_credit_periods import (
-    child_days,
     parent_days,
 )
 from policyengine_uk.utils.dates import birth_day
@@ -141,10 +140,11 @@ class CTC_family_element(Variable):
             )
 
         person = benunit.members
-        durations = child_days(person, period, parameters)
         born_before = (
             birth_day(person, period) < p.eligibility.family_element_born_before
         )
         return element_for_year(
-            p.elements.family_element, period, benunit.max(durations * born_before)
+            p.elements.family_element,
+            period,
+            parent_days(benunit, period, parameters, born_before),
         )
