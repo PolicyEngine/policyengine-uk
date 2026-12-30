@@ -125,11 +125,9 @@ class support_for_mortgage_interest_loan(Variable):
         "nearest penny, with half a penny rounded up. Nil before 6 April 2018, "
         "when help with mortgage interest was part of the benefits instead: the "
         "model does not include that. "
-        "Deductions for non-dependants (see "
-        "support_for_mortgage_interest_non_dependant_deductions) all "
-        "come off the loan: the law shares them with other housing costs in the "
-        "benefit, such as service charges, which the model does not have for "
-        "owners. "
+        "Where Pension Credit also covers eligible housing costs, the loan "
+        "and those costs share one deduction for non-dependants in proportion "
+        "to their amounts before the deduction. "
         "Not modelled: loans for adaptations for a disabled person, which the "
         "limit leaves out, excess income beyond the tariff test on reported "
         "JSA and ESA awards, and the four "
@@ -221,8 +219,7 @@ class support_for_mortgage_interest_loan(Variable):
             max_(0, income_above_guarantee(benunit, period)),
             where(jsa, jsa_excess, where(esa, esa_excess, 0)),
         )
-        # Reg. 14: the deductions that apply to the claimant. The model has no
-        # other housing costs to share them with.
+        # Reg. 14: only the loan's share where Pension Credit also covers costs.
         non_dependants = where(
             legacy | pension_credit,
             exact_weekly_pence(

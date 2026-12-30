@@ -1,10 +1,5 @@
 from policyengine_uk.model_api import *
 from policyengine_uk.utils.single_precision import exact_pence
-from policyengine_uk.variables.gov.dwp.pension_credit.guarantee_credit.minimum_guarantee.additional._housing_costs_non_dependants import (
-    NonDependants,
-    claimant_exempts_everyone,
-    deduction_for_each_person,
-)
 
 
 class housing_costs_minimum_guarantee_addition(Variable):
@@ -33,25 +28,7 @@ class housing_costs_minimum_guarantee_addition(Variable):
         # Paragraph 15: a fraction of a penny a week counts as a penny.
         weekly_cost_pence = np.ceil(exact_pence(costs) / WEEKS_IN_YEAR)
         rounded_costs = weekly_cost_pence * WEEKS_IN_YEAR / 100
-        limits = parameters(
-            period
-        ).gov.dwp.pension_credit.guarantee_credit.non_dependant_deduction
-        non_dependants = NonDependants(benunit, period, costs, limits)
-        if not non_dependants.any.any():
-            return rounded_costs
-        # The deductions read other families' awards, which can read this
-        # addition. Fix it at zero in a temporary branch, so that calculating
-        # those awards cannot come back here.
-        with benunit.simulation.temporary_branch("pc_non_dependants") as branch:
-            branch.set_input(
-                "housing_costs_minimum_guarantee_addition",
-                period,
-                np.zeros(benunit.count),
-            )
-            amounts = deduction_for_each_person(
-                benunit, branch.populations["benunit"], period, limits, costs > 0
-            )
-        deduction = non_dependants.deductions(amounts)
-        # Paragraph 14(6), then 14(1): the deduction can't exceed the costs.
-        exempt = claimant_exempts_everyone(benunit, period)
-        return where(exempt, rounded_costs, max_(0, rounded_costs - deduction))
+        # Paragraph 14(2A) leaves only the balance after the loan deduction.
+        deduction = benunit("pension_credit_housing_costs_deduction", period)
+        loan_share = exact_pence(benunit("pension_credit_loan_deduction", period)) / 100
+        return max_(0, rounded_costs - (deduction - loan_share))

@@ -8,6 +8,7 @@ from policyengine_uk.variables.gov.dwp.support_for_mortgage_interest._qualifying
     LOANS_BEGAN,
     gets_legacy_benefit,
     loan_payable_share,
+    on_pension_credit_route,
 )
 from policyengine_uk.variables.household.consumption.rent.non_dependant_normally_resides_with import (
     _sum_of_rounded_shares,
@@ -93,7 +94,9 @@ class support_for_mortgage_interest_non_dependant_deductions(Variable):
         "whoever is the household head, and is nil for any other family. (If "
         "the home also has rent, the head's family is taken to be liable for "
         "it unless shares are entered.) Nil before 2018-19, when the loans "
-        "began. Weekly amounts and income bands follow Housing Benefit. "
+        "began. Where Pension Credit also covers housing costs, its rules "
+        "identify the non-dependants and only the loan share is shown here. "
+        "Otherwise weekly amounts and income bands follow Housing Benefit. "
         "For all four owner benefits, operations alone do not exempt a son "
         "or daughter. Enter is_in_full_time_education for full-time students, "
         "and only if they study full time for the whole tax year; otherwise "
@@ -141,6 +144,15 @@ class support_for_mortgage_interest_non_dependant_deductions(Variable):
         owes = capital > 0
         if not owes.any():
             return benunit.empty_array()
+        shared = owes & (benunit("pension_credit_eligible_housing_costs", period) > 0)
+        if shared.any():
+            shared = shared & on_pension_credit_route(benunit, period)
+        if shared.any():
+            loan_share = benunit("pension_credit_loan_deduction", period)
+            if not (owes & ~shared).any():
+                return loan_share
+        else:
+            loan_share = benunit.empty_array()
         person = benunit.members
         couple = person("is_claimant_or_partner", period)
         owner_family = benunit.project(owes)
@@ -210,4 +222,5 @@ class support_for_mortgage_interest_non_dependant_deductions(Variable):
         # None for someone whose deduction comes off the family's Housing
         # Benefit, such as a shared owner's (para. 18(7)(e); SPC para. 14(7)(dd)).
         taken_off_rent = benunit("housing_benefit_pre_benefit_cap", period) > 0
-        return where(owes & ~exempt & ~taken_off_rent, deductions, 0)
+        standalone = where(owes & ~exempt & ~taken_off_rent, deductions, 0)
+        return where(shared, loan_share, standalone)
