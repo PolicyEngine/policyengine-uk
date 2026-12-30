@@ -1262,3 +1262,89 @@ def test_hb_pension_share_at_pension_tax_allowance_taper_limits():
     np.testing.assert_allclose(
         simulation.calculate(HB_INCOME, 2027), expected, atol=0.01, rtol=0
     )
+
+
+def tagged_pension(gross, **inputs):
+    return dict(
+        age=72,
+        private_pension_income=gross,
+        part_2_capital_income=600,
+        part_2_capital_income_in_private_pension=600,
+        part_2_capital_value=10_000,
+        **inputs,
+    )
+
+
+def test_hb_working_pensioner_with_marriage_allowance():
+    people = [
+        tagged_pension(13_600, employment_income=10_000),
+        dict(age=72, private_pension_income=12_500),
+    ]
+    cases = [(LOCATIONS[0], people, 0, False)]
+    simulation = Simulation(situation=situation(2026, cases, rent=15_600))
+    # Reg 33(12). Tax on retained income is (23,000 - 12,570) × 20%
+    # less £252, plus £238 for the giver. £35,500 - £520 - £2,072.
+    assert simulation.calculate(HB_INCOME, 2026)[0] == 32_908.0000
+    # £15,600 - 65% × (£32,908 - £383.35 × 52).
+    assert simulation.calculate("housing_benefit", 2026)[0] == pytest.approx(
+        7_167.0300, abs=0.001
+    )
+
+
+def test_hb_pension_share_with_cps_supplied_allowances():
+    people = [
+        tagged_pension(
+            14_000,
+            allowances=12_570,
+            marriage_allowance_relinquished=0,
+            cps_baseline_marriage_allowance_debit=0,
+        ),
+        dict(
+            age=72,
+            private_pension_income=5_000,
+            allowances=11_310,
+            marriage_allowance_relinquished=1_260,
+            cps_baseline_marriage_allowance_debit=1_260,
+        ),
+    ]
+    inputs = situation(2026, [(LOCATIONS[0], people, 0, False)])
+    inputs["benunits"]["b0"]["is_married"] = {2026: True}
+    prefix = "gov.contrib.cps.marriage_tax_reforms.expanded_ma"
+    span = "2026-01-01.2026-12-31"
+    reform = {
+        f"{prefix}.ma_rate": {span: 1},
+        f"{prefix}.remove_income_condition": {span: True},
+        f"{prefix}.max_child_age": {span: 0},
+    }
+    simulation = Simulation(situation=inputs, reform=reform)
+    # £11,310 + £1,260 - £5,000 transfers £7,570. Neither pays tax.
+    assert simulation.calculate(HB_INCOME, 2026)[0] == 18_400.0000
+
+
+def test_hb_pension_share_northern_ireland_and_other_receipts():
+    cases = [
+        (NI_LOCATION, [tagged_pension(13_636)], 0, False),
+        (LOCATIONS[0], [tagged_pension(13_636, employment_income=40_000)], 0, False),
+        (
+            LOCATIONS[0],
+            [
+                dict(
+                    age=72,
+                    private_pension_income=12_700,
+                    miscellaneous_income=2_000,
+                    part_2_capital_income=2_000,
+                    part_2_capital_value=10_000,
+                )
+            ],
+            0,
+            False,
+        ),
+    ]
+    simulation = Simulation(situation=situation(2027, cases, rent=9_000))
+    # NI reg 31(11). £13,036 - 20% × £466. With wages, deduct
+    # £8,886.40 - £120 beneath earnings and the £260 disregard.
+    # Miscellaneous receipts alone still trigger a fresh allowance.
+    ni, wages, misc = simulation.calculate(HB_INCOME, 2027)
+    assert ni == pytest.approx(12_942.8000, abs=0.001)
+    assert wages / 12 == pytest.approx(44_009.6000 / 12, abs=0.001)
+    assert misc == 12_700.0000

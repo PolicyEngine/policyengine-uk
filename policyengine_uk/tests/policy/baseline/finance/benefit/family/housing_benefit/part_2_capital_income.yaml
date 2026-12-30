@@ -261,7 +261,7 @@
     housing_benefit_applicable_income: 12_942.80
     housing_benefit: 8_945.31
 
-- name: Pension share above the capital limit stays taxable and counted
+- name: Pension share above the £10,000 income disregard threshold stays taxable and counted
   # £13,636 - £213.20 = £13,422.80.
   # £9,000 - 65% of (£13,422.80 - £12,858.664) = £8,633.31.
   period: 2027
