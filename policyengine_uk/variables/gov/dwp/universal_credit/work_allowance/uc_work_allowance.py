@@ -51,10 +51,8 @@ class uc_work_allowance(Variable):
     )
     defined_for = "is_uc_work_allowance_eligible"
 
+    @september_amount("uc_work_allowance")
     def formula(benunit, period, parameters):
-        split = september_amount(benunit, period, "uc_work_allowance")
-        if split is not None:
-            return split
         p = parameters(period).gov.dwp.universal_credit.means_test
         housing = benunit("uc_housing_costs_element", period) > 0
         monthly_allowance = where(

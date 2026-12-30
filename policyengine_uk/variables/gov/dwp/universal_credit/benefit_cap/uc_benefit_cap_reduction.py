@@ -42,10 +42,8 @@ class uc_benefit_cap_reduction(Variable):
         "https://www.legislation.gov.uk/uksi/2013/376/regulation/81",
     )
 
+    @september_amount("uc_benefit_cap_reduction")
     def formula(benunit, period, parameters):
-        split = september_amount(benunit, period, "uc_benefit_cap_reduction")
-        if split is not None:
-            return split
         # Reg 80(2A): where the welfare benefit is Housing Benefit, "the
         # amount to be used is nil". benefit_cap_welfare_benefits counts it
         # for the Housing Benefit cap (HB Regs 2006 reg 75C(2)(b));

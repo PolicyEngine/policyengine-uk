@@ -1,9 +1,20 @@
 """Apply UC rules before combining the two parts of the tax year."""
 
+from functools import wraps
+
 import numpy as np
 
 from policyengine_uk.utils.dates import birth_day
-from policyengine_uk.utils.shared_calculations import shared_calculation
+from policyengine_uk.utils.household_subset import (
+    SHARED_CALCULATIONS,
+    WHOLE_POPULATION,
+    household_subset,
+)
+from policyengine_uk.utils.shared_calculations import (
+    SharedCalculations,
+    _keep,
+    shared_calculation,
+)
 
 APRIL_TO_AUGUST = 5
 PERIODS = "uc_pre_september_periods"
@@ -19,15 +30,17 @@ def pre_september_periods(person, period):
     before = person("is_before_first_september_following_16th_birthday", period)
     return np.select(
         [
-            september > year,
-            (september == year) | (before & (person("age", period) < 18)),
+            # An entered flag outside the possible crossing ages still
+            # establishes the annual route. There is no birthday to split.
+            (september > year) | (before & (person("age", period) >= 18)),
+            (september == year) | before,
         ],
         [12, APRIL_TO_AUGUST],
         default=0,
     )
 
 
-def september_parts(population, period, variable):
+def september_parts(population, period, variable, ordinary=None):
     """Reassess ranks, limits and award floors on each side of September.
 
     Use the same two branches for all amounts. Each sees only full-year
@@ -40,12 +53,50 @@ def september_parts(population, period, variable):
     if not crossing.any():
         return None
 
-    def amount(count):
-        inputs = {PERIODS: np.where(crossing, count, months)}
-        with shared_calculation(simulation, period, inputs) as branch:
-            return branch.populations[population.entity.key](variable, period).copy()
+    entity = population.entity.key
+    kept = simulation.__dict__.setdefault(SHARED_CALCULATIONS, SharedCalculations())
+    trace = simulation.tracer if simulation.trace else None
+    keys = [(period, trace, PERIODS, count) for count in (12, 0)]
 
-    return amount(12), amount(0)
+    def read(group):
+        return variable(group) if callable(variable) else group(variable, period)
+
+    def combine(positions, parts):
+        # Compute unaffected households once, in the ordinary simulation.
+        base = ordinary() if ordinary is not None else read(population)
+        results = []
+        for part in parts:
+            result = np.array(base, dtype=np.result_type(base, part), copy=True)
+            result[..., positions] = part
+            results.append(result)
+        return tuple(results)
+
+    if all(key in kept for key in keys):
+        early, late = (kept[key] for key in keys)
+        positions = getattr(early, WHOLE_POPULATION)[1][entity]
+        parts = [read(branch.populations[entity]) for branch in (early, late)]
+        return combine(positions, parts)
+
+    with household_subset(simulation, "uc_september", crossing) as subset:
+        small = subset.simulation
+        parts = []
+        for key in keys:
+            inputs = {
+                PERIODS: np.where(subset.take(crossing), key[-1], subset.take(months))
+            }
+            with shared_calculation(small, period, inputs) as branch:
+                parts.append(read(branch.populations[entity]).copy())
+            if small is not simulation:
+                # Move reusable branches out before household_subset releases
+                # its temporary parent. Input edits invalidate both together.
+                cache = getattr(small, SHARED_CALCULATIONS, {})
+                for slot, saved in list(cache.items()):
+                    if saved is branch:
+                        _keep(kept, key, cache.pop(slot))
+        if small is simulation:
+            return tuple(parts)
+        positions = getattr(small, WHOLE_POPULATION)[1][entity]
+    return combine(positions, parts)
 
 
 def period_total(benunit, period, amounts):
@@ -69,11 +120,24 @@ def period_total(benunit, period, amounts):
     )
 
 
-def september_amount(population, period, variable):
-    parts = september_parts(population, period, variable)
-    if parts is None:
-        return None
-    early, late = parts
+def september_amount(variable):
+    """Run the ordinary formula once for households outside the subset."""
+
+    def decorate(formula):
+        @wraps(formula)
+        def calculate(population, period, parameters):
+            def ordinary():
+                return formula(population, period, parameters)
+
+            parts = september_parts(population, period, variable, ordinary)
+            return ordinary() if parts is None else weighted_amount(*parts)
+
+        return calculate
+
+    return decorate
+
+
+def weighted_amount(early, late):
     return np.where(
         early == late,
         early,

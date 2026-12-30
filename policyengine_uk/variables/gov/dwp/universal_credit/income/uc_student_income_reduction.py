@@ -36,12 +36,10 @@ class uc_student_income_reduction(Variable):
         "https://www.legislation.gov.uk/uksi/2013/376/regulation/71",
     )
 
+    @september_amount("uc_student_income_reduction")
     def formula(benunit, period, parameters):
         if not (counted_student_income(benunit, period, parameters) > 0).any():
             return benunit.empty_array()
         if stands_as_supplied(benunit, period, AWARD_TOTALS):
             return benunit.empty_array()
-        split = september_amount(benunit, period, "uc_student_income_reduction")
-        if split is not None:
-            return split
         return student_income_reduction(benunit, period, parameters)

@@ -28,12 +28,8 @@ class uc_benefit_cap_reduction_after_floor(Variable):
     unit = GBP
     defined_for = "claims_universal_credit"
 
+    @september_amount("uc_benefit_cap_reduction_after_floor")
     def formula(benunit, period, parameters):
-        split = september_amount(
-            benunit, period, "uc_benefit_cap_reduction_after_floor"
-        )
-        if split is not None:
-            return split
         # JRF's September 2026 example (standard allowance £98 a week, a £15
         # Fair Repayment Rate deduction, an £80 cap reduction, an 85% floor)
         # limits the total to £15. Meeting the deduction first, as here,

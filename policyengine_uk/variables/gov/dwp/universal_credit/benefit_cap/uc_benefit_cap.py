@@ -19,10 +19,8 @@ class uc_benefit_cap(Variable):
         "https://www.legislation.gov.uk/uksi/2013/376/regulation/80A",
     )
 
+    @september_amount("uc_benefit_cap")
     def formula(benunit, period, parameters):
-        split = september_amount(benunit, period, "uc_benefit_cap")
-        if split is not None:
-            return split
         limit = benefit_cap_annual_limit(
             benunit,
             period,

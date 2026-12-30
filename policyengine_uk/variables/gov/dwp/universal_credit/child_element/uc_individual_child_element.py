@@ -10,10 +10,8 @@ class uc_individual_child_element(Variable):
     definition_period = YEAR
     unit = GBP
 
+    @september_amount("uc_individual_child_element")
     def formula(person, period, parameters):
-        split = september_amount(person, period, "uc_individual_child_element")
-        if split is not None:
-            return split
         p = parameters(period).gov.dwp.universal_credit.elements.child
         uc_child_index = person("uc_child_index", period)
         born_before_limit = person("uc_is_child_born_before_child_limit", period)

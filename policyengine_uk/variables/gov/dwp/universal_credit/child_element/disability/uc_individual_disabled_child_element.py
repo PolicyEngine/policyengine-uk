@@ -10,10 +10,8 @@ class uc_individual_disabled_child_element(Variable):
     unit = GBP
     reference = "https://www.legislation.gov.uk/uksi/2013/376/regulation/24/2"
 
+    @september_amount("uc_individual_disabled_child_element")
     def formula(person, period, parameters):
-        split = september_amount(person, period, "uc_individual_disabled_child_element")
-        if split is not None:
-            return split
         p = parameters(period).gov.dwp.universal_credit.elements.child.disabled
         child = person(
             "is_child_or_qualifying_young_person_for_universal_credit", period

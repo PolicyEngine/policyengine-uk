@@ -1,5 +1,5 @@
 from policyengine_uk.model_api import *
-from policyengine_uk.utils.uc_september import period_total, september_amount
+from policyengine_uk.utils.uc_september import september_parts, weighted_amount
 from policyengine_uk.utils.uc_suspension import suspended_months
 from policyengine_uk.variables.gov.dwp.universal_credit._assessment_periods import (
     award_before_student_income,
@@ -18,16 +18,19 @@ class uc_income_reduction(Variable):
     defined_for = "is_uc_eligible"
 
     def formula(benunit, period, parameters):
-        split = september_amount(benunit, period, "uc_income_reduction")
-        if split is not None:
-            return split
         p = parameters(period).gov.dwp.universal_credit.means_test
-        earned_income = benunit("uc_earned_income", period)
-        earned_income_reduction = p.reduction_rate * earned_income
-        unearned_income_reduction = benunit("uc_unearned_income", period)
+
+        def annual(group):
+            earned = p.reduction_rate * group("uc_earned_income", period)
+            total = earned + group("uc_unearned_income", period)
+            return min_(group("uc_maximum_amount", period), total)
+
+        # Apply the annual floor separately on each side. Where monthly
+        # awards are known, sum them before subtracting from the maximum
+        # so two separately stored reductions cannot lose another penny.
+        parts = september_parts(benunit, period, annual)
+        reduction = annual(benunit) if parts is None else weighted_amount(*parts)
         maximum_credit = benunit("uc_maximum_amount", period)
-        total_reduction = earned_income_reduction + unearned_income_reduction
-        reduction = min_(maximum_credit, total_reduction)
         student_income = benunit.sum(
             counted_student_income(benunit, period, parameters)
         )

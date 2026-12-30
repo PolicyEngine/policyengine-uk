@@ -28,10 +28,8 @@ class uc_deductions(Variable):
     unit = GBP
     defined_for = "claims_universal_credit"
 
+    @september_amount("uc_deductions")
     def formula(benunit, period, parameters):
-        split = september_amount(benunit, period, "uc_deductions")
-        if split is not None:
-            return split
         # Shared with uc_benefit_cap_reduction_after_floor. Under current law
         # the cap reduces the award first and deductions leave a penny of
         # what is left. Where a protected minimum floor binds, deductions are met

@@ -90,10 +90,8 @@ class uc_housing_costs_element(Variable):
         "https://www.legislation.gov.uk/nisr/2016/216/schedule/1/paragraph/4A",
     )
 
+    @september_amount("uc_housing_costs_element")
     def formula(benunit, period, parameters):
-        split = september_amount(benunit, period, "uc_housing_costs_element")
-        if split is not None:
-            return split
         # The family's own tenure: a boarder or lodger is a private renter
         # whatever the household's tenure (UC Regs 2013 Sch 4 para 20).
         tenure_type = benunit("benunit_tenure_type", period)
