@@ -4,6 +4,7 @@ from policyengine_uk.variables.gov.dfe.maintenance_loans.maintenance_loan import
 )
 from policyengine_uk.variables.gov.dfe.student_support_contribution import (
     contribution_shares,
+    income_assessed_alone,
 )
 
 
@@ -32,6 +33,11 @@ class travel_grant(Variable):
         p = dfe.travel_grant
         expenses = person("travel_grant_eligible_expenses", period)
         household_income = person("travel_grant_household_income", period)
+        # Schedule 4 paragraphs 3(4) and 10.
+        shares, alone = contribution_shares(person, period, dfe, household_income)
+        household_income = income_assessed_alone(
+            person, period, household_income, alone, ["travel_grant_household_income"]
+        )
         # Schedule 4 paragraph 9(1) counts complete steps. The rate is
         # expressed as pounds deducted per pound of excess income.
         rate = p.income_reduction.rate
@@ -39,8 +45,7 @@ class travel_grant(Variable):
         income_reduction = complete_steps(
             household_income, p.income_reduction.threshold, step
         )
-        # Schedule 4 paragraphs 9(2), 9(4) and 10.
-        shares = contribution_shares(person, period, dfe, household_income)
+        # Schedule 4 paragraphs 9(2) and 9(4).
         capped = min_(income_reduction, dfe.student_support_contribution.maximum)
         income_reduction = capped / shares
         return max_(0, expenses - p.initial_contribution - income_reduction)

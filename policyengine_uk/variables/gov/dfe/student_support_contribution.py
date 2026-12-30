@@ -40,20 +40,49 @@ class student_support_contribution(Variable):
     def formula_2015(person, period, parameters):
         dfe = parameters(period).gov.dfe
         p = dfe.student_support_contribution
-        household_income = exact_amount(
-            person("maintenance_loan_household_income", period)
+        shares, alone = contribution_shares(person, period, dfe)
+        household_income = income_assessed_alone(
+            person, period, person("maintenance_loan_household_income", period), alone
         )
         # Rounding to six places first keeps an exact number of steps from
         # falling a hair short.
         steps = np.floor(
             np.round(max_(0, household_income - p.threshold) / p.income_step, 6)
         )
-        shares = contribution_shares(person, period, dfe)
         return min_(steps, p.maximum) / shares
 
 
+def income_assessed_alone(person, period, income, alone, entered=()):
+    """Household income without the partner's, for whoever is assessed alone.
+
+    An entered household income stays as it is."""
+    income = exact_amount(income)
+    if not np.any(alone):
+        return income
+    for name in ("maintenance_loan_household_income", *entered):
+        alone = alone & ~supplied_rows(person, name, period)
+    partner_income = exact_amount(person("student_support_partner_income", period))
+    return where(alone, max_(0, income - partner_income), income)
+
+
+def claims_parents_learning_allowance(person, period):
+    """Whether a student qualifies for this grant before any income test."""
+    country = person.household("country", period)
+    children = person.benunit("parents_learning_allowance_dependent_children", period)
+    return (
+        (country == country.possible_values.ENGLAND)
+        & person("is_parent", period)
+        & (children > 0)
+        & person("parents_learning_allowance_course_eligible", period)
+        & person("would_claim_parents_learning_allowance", period)
+    )
+
+
 def contribution_shares(person, period, dfe, assessed_income=None):
-    """Schedule 4 paragraph 10, using the model's student couple proxy."""
+    """Schedule 4 paragraph 10, using the model's student couple proxy.
+
+    Returns how many share the contribution, and which partners paragraph 3(4)
+    assesses without each other's income."""
     student = person("student_support_is_claimant_or_partner", period) & person(
         "maintenance_loan_in_higher_education", period
     )
@@ -61,12 +90,14 @@ def contribution_shares(person, period, dfe, assessed_income=None):
     independent = person("age", period) >= independent_age
     shares_income = student & (person.benunit("is_married", period) | independent)
     if not np.any(person.benunit.sum(shares_income) > 1):
-        return 1
+        return 1, False
 
-    eligible = person("maintenance_loan_eligible", period)
-    if assessed_income is not None:
-        # A placement abroad can qualify without a maintenance loan.
-        eligible = eligible | person("travel_grant_eligible", period)
+    # A placement abroad or a dependent child can qualify without a loan.
+    eligible = person("maintenance_loan_eligible", period) | person(
+        "travel_grant_eligible", period
+    )
+    if np.any(shares_income & ~eligible):
+        eligible = eligible | claims_parents_learning_allowance(person, period)
     if np.any(shares_income & ~eligible):
         # An entry in another household must not veto the usual eligibility
         # of a student whose own household gave no answer.
@@ -78,15 +109,17 @@ def contribution_shares(person, period, dfe, assessed_income=None):
             & person("maintenance_loan_in_higher_education", period)
         )
     shares_income = shares_income & eligible
-    if np.any(person.benunit.sum(shares_income) > 1):
-        shares_income &= ~assessed_as_parents(person, period, independent_age, eligible)
+    alone = shares_income & (person.benunit.sum(shares_income) > 1)
+    if np.any(alone):
+        alone &= assessed_as_parents(person, period, independent_age, eligible)
+        shares_income &= ~alone
     count = person.benunit.sum(shares_income)
     if assessed_income is not None:
         # Travel Grant can have a separate assessment for each partner.
         pence = whole_pence(assessed_income)
         total = person.benunit.sum(where(shares_income, pence, 0))
         shares_income = shares_income & (total == count * pence)
-    return where(shares_income, count, 1)
+    return where(shares_income, count, 1), alone
 
 
 def assessed_as_parents(person, period, independent_age, eligible):
