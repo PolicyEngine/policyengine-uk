@@ -10,6 +10,7 @@ from policyengine_uk.model_api import *
 from policyengine_uk.utils.benefit_cap import uc_cap_exempt_share
 from policyengine_uk.variables.gov.dwp.universal_credit._assessment_periods import (
     adds_up,
+    allowance_adjustment_by_period,
     awards_by_period,
     benefit_cap_reductions_by_period,
     nearest_penny,
@@ -100,12 +101,12 @@ def allocate_uc_reductions(
     )
 
 
-def _deduction_demand(benunit, period):
+def _deduction_demand(benunit, period, allowance_adjustment=0):
     # No debt is repaid from an award only a reform creates
     # (uc_award_carries_deductions), whatever the rate, supplied or not.
     return (
         benunit("uc_deduction_rate", period)
-        * benunit("uc_standard_allowance", period)
+        * (benunit("uc_standard_allowance", period) + allowance_adjustment)
         * benunit("uc_award_carries_deductions", period)
     )
 
@@ -131,11 +132,12 @@ def uc_reductions_by_period(benunit, period, parameters):
         capped,
         spread_over_awards(cap_reduction, awards),
     )
+    adjustment = allowance_adjustment_by_period(benunit, period, parameters)
     deductions, cap_reductions = allocate_uc_reductions(
         awards,
         capped,
         # SI 2013/380 Sch 6 para 1(2), before the penny floor.
-        nearest_penny(_deduction_demand(benunit, period) / MONTHS_IN_YEAR),
+        nearest_penny(_deduction_demand(benunit, period, adjustment) / MONTHS_IN_YEAR),
         benunit("uc_maximum_reduction", period) / MONTHS_IN_YEAR,
         p.minimum_payable,
         # The entry counts the months of a grace period and doesn't say which
