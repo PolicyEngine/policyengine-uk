@@ -30,18 +30,18 @@ values:
   2003-10-06:
     - incapacity_benefit
     - sda
-    - attendance_allowance_for_annual_tests
+    - attendance_allowance
     - dla
   2008-10-27:
     - incapacity_benefit
     - sda
-    - attendance_allowance_for_annual_tests
+    - attendance_allowance
     - dla
     - esa_contrib
   2013-04-08:
     - incapacity_benefit
     - sda
-    - attendance_allowance_for_annual_tests
+    - attendance_allowance
     - dla
     - esa_contrib
     - pip
@@ -49,7 +49,7 @@ values:
   2022-03-21:
     - incapacity_benefit
     - sda
-    - attendance_allowance_for_annual_tests
+    - attendance_allowance
     - dla
     - esa_contrib
     - pip
