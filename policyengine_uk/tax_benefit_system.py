@@ -19,6 +19,7 @@ from policyengine_core.variables import Variable
 
 # PolicyEngine UK imports
 from policyengine_uk.entities import BenUnit, Household, Person
+from policyengine_uk.data.economic_assumptions import add_council_tax_indices
 from policyengine_uk.data.capital_gains_projection import (
     CapitalGainsProjection,
     add_capital_gains_projection,
@@ -152,6 +153,7 @@ GENERATION_STEPS = (
     add_uk_total_growth,
     create_economic_assumption_indices,
     add_energy_price_indices,
+    add_council_tax_indices,
     project_state_pension_rates,
     project_savings_credit_threshold,
     project_pension_age_allowances,

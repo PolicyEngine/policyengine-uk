@@ -816,48 +816,6 @@ finding = "holder.variable"
 reason = "Shared helper. A person who isn't in a later year's data gets the input's default value."
 
 [[include.exception]]
-rule = "core.formulas.current-law"
-path = "policyengine_uk/utils/council_tax_projection.py"
-function = "band_d_amounts_and_base_years"
-finding = "policyengine_uk.tax_benefit_system.projected_timelines"
-reason = "Only unreformed Band D publication dates can start a projection. Reform expiry restores a value without publishing a new one."
-
-[[include.exception]]
-rule = "core.formulas.dated-parameters"
-path = "policyengine_uk/utils/council_tax_projection.py"
-function = "band_d_amounts_and_base_years"
-finding = "parameters.gov.local_authorities.council_tax.band_d.amounts.name"
-reason = "The node name identifies each authority in the publication history and dated reforms."
-
-[[include.exception]]
-rule = "core.formulas.outside-data"
-path = "policyengine_uk/utils/council_tax_projection.py"
-function = "band_d_amounts_and_base_years"
-finding = "system.dated_assignments"
-reason = "A reform can freeze Band D at its last published value. Its dates identify the years to hold flat even when the amount is unchanged."
-
-[[include.exception]]
-rule = "core.formulas.outside-data"
-path = "policyengine_uk/utils/council_tax_projection.py"
-function = "band_d_amounts_and_base_years"
-finding = "system.legacy_overrides"
-reason = "A single-day freeze edits the annualised charge directly and has no dated assignment. Its bounds identify the annual read it covers."
-
-[[include.exception]]
-rule = "core.formulas.outside-data"
-path = "policyengine_uk/data/economic_assumptions.py"
-function = "_uprating_index_map"
-finding = "open(Path(__file__).parent / 'uprating_indices.yaml', 'r')"
-reason = "Projected Band D charges use the same packaged mapping as stored bills to identify the household weight growth series."
-
-[[include.exception]]
-rule = "core.formulas.outside-data"
-path = "policyengine_uk/data/economic_assumptions.py"
-function = "_uprating_index_map"
-finding = "yaml.safe_load(f)"
-reason = "Parsing the packaged uprating configuration keeps the divisor for projected council tax in step with the series that grows household weights."
-
-[[include.exception]]
 rule = "core.formulas.stored-values"
 path = "policyengine_uk/utils/statutory_parental_pay.py"
 function = "retain_leave_inputs"

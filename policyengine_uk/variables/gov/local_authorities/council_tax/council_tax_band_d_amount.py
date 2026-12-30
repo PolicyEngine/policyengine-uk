@@ -1,6 +1,4 @@
 from policyengine_uk.model_api import *
-from policyengine_uk.data.economic_assumptions import council_tax_bill_factors
-from policyengine_uk.utils.council_tax_projection import band_d_amounts_and_base_years
 
 
 class council_tax_band_d_amount(Variable):
@@ -38,17 +36,11 @@ class council_tax_band_d_amount(Variable):
     quantity_type = FLOW
 
     def formula(household, period, parameters):
-        bills, base = band_d_amounts_and_base_years(household, period, parameters)
-        year = period.start.year
-        if np.any(base < year):
-            regions, positions = np.unique(
-                household("region", period).decode_to_str(), return_inverse=True
-            )
-            for target in range(int(base.min()) + 1, year + 1):
-                factors = council_tax_bill_factors(parameters, target)
-                growth = np.array([factors[region] for region in regions])
-                bills *= where(base < target, growth[positions.reshape(-1)], 1)
-            bills = where(
-                base < year, np.floor(np.round(bills * 100, 6) + 0.5) / 100, bills
-            )
-        return bills
+        la = household("local_authority", period).decode_to_str()
+        amounts = parameters(period).gov.local_authorities.council_tax.band_d.amounts
+        # Trace each council once. Northern Ireland and abolished districts
+        # have no published amount.
+        names, index = np.unique(la, return_inverse=True)
+        children = amounts._children
+        found = np.array([children.get(name, 0) for name in names], dtype=float)
+        return found[index.reshape(-1)]

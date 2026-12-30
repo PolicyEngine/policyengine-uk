@@ -19,6 +19,9 @@ from policyengine_uk.data.isa_income import (
     ordinary_interest,
 )
 from policyengine_uk.data.entity_contract import align_years
+from policyengine_uk.parameters.gov.economic_assumptions.create_economic_assumption_indices import (
+    growth_horizon,
+)
 from policyengine_uk.parameters.gov.economic_assumptions.create_uk_total_growth import (
     UK_TOTAL_GROWTH,
 )
@@ -28,7 +31,7 @@ import hashlib
 from types import MappingProxyType
 
 import yaml
-from policyengine_core.parameters import ParameterNode
+from policyengine_core.parameters import Parameter, ParameterNode
 from policyengine_core.simulations.simulation import _uprating_index_value
 from pathlib import Path
 import numpy as np
@@ -1062,7 +1065,7 @@ def household_weight_growth_path(uprating: dict | None = None) -> str:
     return paths[0]
 
 
-def council_tax_bill_factors(parameters: ParameterNode, year) -> dict[str, float]:
+def _national_bill_factors(parameters, date, limit_date, weight_path):
     """Annual bill growth factors for stored bills and local Band D projections."""
     # Each country's series generally measures growth in council tax receipts, the
     # Band D level times the tax base, the number of Band D equivalent
@@ -1074,20 +1077,97 @@ def council_tax_bill_factors(parameters: ParameterNode, year) -> dict[str, float
     # dividing it out gives the published Band D bill growth.
 
     council_tax = parameters.gov.economic_assumptions.yoy_growth.obr.council_tax
-    weight_growth = parameters.get_child(household_weight_growth_path())(year)
-    factor_by_region = {
-        name: 1.0
-        if series is None
-        else (1 + council_tax.get_child(series)(year)) / (1 + weight_growth)
-        for name, series in _COUNCIL_TAX_GROWTH_SERIES.items()
+    weight_growth = parameters.get_child(weight_path)(date)
+    factors = {
+        nation: (1 + council_tax.get_child(nation)(date)) / (1 + weight_growth)
+        for nation in ("england", "scotland", "wales")
     }
-    limit = parameters.get_child(SCOTTISH_COUNCIL_TAX_GROWTH_LIMIT)(f"{year}-04-01")
+    limit = parameters.get_child(SCOTTISH_COUNCIL_TAX_GROWTH_LIMIT)(limit_date)
     if limit.in_effect:
         cap = limit.maximum_bill_growth
-        factor_by_region["SCOTLAND"] = (
-            1.0 if cap == 0 else min(factor_by_region["SCOTLAND"], 1 + cap)
+        factors["scotland"] = 1.0 if cap == 0 else min(factors["scotland"], 1 + cap)
+    return factors
+
+
+def council_tax_bill_factors(parameters: ParameterNode, year) -> dict[str, float]:
+    factors = _national_bill_factors(
+        parameters, year, f"{year}-04-01", household_weight_growth_path()
+    )
+    return {
+        region: 1.0 if nation is None else factors[nation]
+        for region, nation in _COUNCIL_TAX_GROWTH_SERIES.items()
+    }
+
+
+# Band D charges belong to the billing authority, even when a household
+# supplies no region. The other authorities with published charges are English.
+_SCOTTISH_COUNCILS = frozenset(
+    """
+    ABERDEEN_CITY ABERDEENSHIRE ANGUS ARGYLL_AND_BUTE CITY_OF_EDINBURGH
+    CLACKMANNANSHIRE DUMFRIES_AND_GALLOWAY DUNDEE_CITY EAST_AYRSHIRE
+    EAST_DUNBARTONSHIRE EAST_LOTHIAN EAST_RENFREWSHIRE FALKIRK FIFE
+    GLASGOW_CITY HIGHLAND INVERCLYDE MIDLOTHIAN MORAY NA_H_EILEANAN_SIAR
+    NORTH_AYRSHIRE NORTH_LANARKSHIRE ORKNEY_ISLANDS PERTH_AND_KINROSS
+    RENFREWSHIRE SCOTTISH_BORDERS SHETLAND_ISLANDS SOUTH_AYRSHIRE
+    SOUTH_LANARKSHIRE STIRLING WEST_DUNBARTONSHIRE WEST_LOTHIAN
+    """.split()
+)
+_WELSH_COUNCILS = frozenset(
+    """
+    BLAENAU_GWENT BRIDGEND CAERPHILLY CARDIFF CARMARTHENSHIRE CEREDIGION
+    CONWY DENBIGHSHIRE FLINTSHIRE GWYNEDD ISLE_OF_ANGLESEY MERTHYR_TYDFIL
+    MONMOUTHSHIRE NEATH_PORT_TALBOT NEWPORT PEMBROKESHIRE POWYS
+    RHONDDA_CYNON_TAF SWANSEA TORFAEN VALE_OF_GLAMORGAN WREXHAM
+    """.split()
+)
+
+
+def add_council_tax_indices(parameters: ParameterNode) -> ParameterNode:
+    """Index published Band D charges through the economic forecast horizon."""
+    band_d = parameters.gov.local_authorities.council_tax.band_d
+    weight_path = household_weight_growth_path()
+    horizon = growth_horizon(parameters.gov.economic_assumptions.yoy_growth)
+    indices = {
+        nation: {"2026-01-01": 1.0} for nation in ("england", "scotland", "wales")
+    }
+    for year in range(2027, horizon + 1):
+        # Before annualisation the year's rates are those on 30 April.
+        date = f"{year}-04-30"
+        factors = _national_bill_factors(parameters, date, date, weight_path)
+        for nation, values in indices.items():
+            values[f"{year}-01-01"] = values[f"{year - 1}-01-01"] * factors[nation]
+    for nation, values in indices.items():
+        name = f"{nation}_index"
+        band_d.add_child(
+            name,
+            Parameter(
+                f"{band_d.name}.{name}",
+                data={
+                    "values": values,
+                    "metadata": {"label": f"{nation.title()} Band D bill index"},
+                },
+            ),
         )
-    return factor_by_region
+
+    for name, charge in band_d.amounts.children.items():
+        nation = "england"
+        if name in _SCOTTISH_COUNCILS:
+            nation = "scotland"
+        elif name in _WELSH_COUNCILS:
+            nation = "wales"
+        last = charge.values_list[0].instant_str
+        year = int(last[:4]) + (last[5:] > "04-30")
+        # Base mode rounds half pennies up and never compounds rounded bills.
+        charge.metadata["uprating"] = {
+            "parameter": f"{band_d.name}.{nation}_index",
+            "base": {"period": f"{year}-04-30"},
+            "rounding": {"type": "nearest", "interval": 0.01},
+        }
+        # January-only histories already have their annual values. A dated
+        # publication or reform still needs the usual 30 April conversion.
+        if all(v.instant_str.endswith("-01-01") for v in charge.values_list):
+            charge.metadata["preserve_calendar_dates"] = True
+    return parameters
 
 
 def uprate_council_tax(

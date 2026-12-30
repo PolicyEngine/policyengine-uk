@@ -174,8 +174,8 @@
 - name: Scottish freeze holds the prior published charge
   period: 2027
   absolute_error_margin: 0.01
+  reforms: policyengine_uk.tests.test_council_tax_band_d_reform_amounts.ScottishFreeze
   input:
-    gov.contrib.scotland.council_tax_growth_limit.in_effect: true
     region: SCOTLAND
     local_authority: CITY_OF_EDINBURGH
   output:
@@ -184,8 +184,8 @@
 - name: Equal growth in receipts and household weights leaves the Welsh bill flat
   period: 2027
   absolute_error_margin: 0.01
+  reforms: policyengine_uk.tests.test_council_tax_band_d_reform_amounts.WelshReceipts
   input:
-    gov.economic_assumptions.yoy_growth.obr.council_tax.wales: 0.0013
     region: WALES
     local_authority: CARDIFF
   output:
@@ -194,8 +194,8 @@
 - name: An English receipts reform changes the bill after household growth
   period: 2027
   absolute_error_margin: 0.01
+  reforms: policyengine_uk.tests.test_council_tax_band_d_reform_amounts.EnglishReceipts
   input:
-    gov.economic_assumptions.yoy_growth.obr.council_tax.england: 0.10
     region: SOUTH_EAST
     local_authority: MAIDSTONE
   output:

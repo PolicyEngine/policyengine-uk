@@ -144,9 +144,13 @@ Household weights grow with population. The projection divides each country's gr
 
 For a Scottish freeze, set `gov.contrib.scotland.council_tax_growth_limit.in_effect` to true for the fiscal year. To cap the rise, also set `maximum_bill_growth` under that parameter group to the maximum nominal rate after adjusting for household weight growth. These settings apply to stored bills, reported reductions and projected Band D amounts.
 
-The simulated bill starts from the authority's latest published Band D charge. Years before 2025-26 still use the 2025-26 charge. After the last published year, the model compounds the same annual factors as for stored bills to 2032-33, using the household's region. A new published charge replaces that year's projection and becomes the base for later years. A reform that sets a charge holds it flat for the years it covers. When it ends, projection resumes from the latest published charge, including growth during the reform.
+The simulated bill starts from the authority's latest published Band D charge. Years before 2025-26 still use the 2025-26 charge. After the last published year, the model compounds the annual bill factors for the authority's nation. A new publication, even at the same price, becomes the base for later years.
 
-The OBR also forecasts council tax levels in Table 5.1. Our estimate can grow faster when household weights grow more slowly than the OBR’s forecast tax base. The last explicit receipts forecast is for 2031-32. Later years use the growth rates returned by the parameters. From 2033-34 the model carries stored bills forward unchanged and continues to project simulated charges.
+The parameter tree projects charges before the formula reads them. A reform can replace a council's charge with a fixed amount, including its last published price. When the change expires, the projected charge includes growth during the freeze. For example, setting Maidstone to £2,502.59 for 2027-28 alone leaves its 2028-29 charge at £2,773.15.
+
+Pass changes to receipts growth, household weight growth or Scottish caps as dated changes when constructing the simulation. Editing a growth rate after projection leaves the calculated charges in place. To change a charge directly on an existing simulation, cover the 1 January label of each intended year. For example, `year:2028:1` covers 2028-29.
+
+The OBR also forecasts council tax levels in Table 5.1. Our estimate can grow faster when household weights grow more slowly than the OBR’s forecast tax base. The last explicit receipts forecast is for 2031-32. Later years use the growth rates returned by the parameters. From 2033-34 the model carries stored bills forward unchanged. Simulated charges grow through the economic indices' horizon and then stay at the final indexed amount.
 
 The model rounds projected Band D to the nearest penny once, then applies the band ratio and rounds again, with half pennies rounded up. A supplied Band D charge bypasses projection. The simulated bill is separate from `council_tax`, the input used for Council Tax Reduction and household budgets.
 
