@@ -6,6 +6,7 @@ from policyengine_core.parameters import (
 
 
 UNROUNDED_INDICES = (
+    "gov.economic_assumptions.yoy_growth.obr.per_capita.gdp",
     "gov.economic_assumptions.yoy_growth.earnings_uprating",
     "gov.economic_assumptions.yoy_growth.triple_lock",
 )
@@ -125,6 +126,9 @@ def create_economic_assumption_indices(
                 # Rounding the triple lock index would add up to about 3e-6
                 # to its yearly growth, enough to tip a State Pension rate
                 # to the other 5p (create_rate_projection).
+                # Rounding GDP per person can put savings, ISAs or shares
+                # that are entered for an earlier year on the other side of
+                # a capital limit.
                 if full_name not in UNROUNDED_INDICES:
                     indices_value = round(indices_value, 5)
                 values[year] = indices_value

@@ -177,8 +177,10 @@ def test_an_undated_growth_reform_starts_the_index_in_its_first_year():
     # An undated change runs from 2000, before the 2020 base year.
     level = gdp_per_person_index_under(0.03)
     assert level(2000) == 1
-    # 1.03, 1.03 x 1.03 and 1.0609 x 1.03 = 1.092727, to five decimals.
-    assert [level(year) for year in (2001, 2002, 2003)] == [1.03, 1.0609, 1.09273]
+    # 1.03, 1.03 x 1.03 and 1.0609 x 1.03.
+    assert [level(year) for year in (2001, 2002, 2003)] == pytest.approx(
+        [1.03, 1.0609, 1.092727], rel=1e-12
+    )
     # The listed rates, such as 8.92% in 2021, no longer apply.
     for year in (2020, 2021, 2022, 2031):
         assert level(year) / level(year - 1) == pytest.approx(1.03, rel=ROUNDING), year
@@ -189,8 +191,10 @@ def test_a_growth_reform_from_the_base_year_grows_the_index_by_its_rate():
     for year in range(2015, 2021):
         assert level(year) == 1, year
     # 3% in 2021 and 2022, then the listed 5.22% in 2023:
-    # 1.0609 x 1.0522 = 1.11627898, to five decimals.
-    assert [level(year) for year in (2021, 2022, 2023)] == [1.03, 1.0609, 1.11628]
+    # 1.0609 x 1.0522 = 1.11627898.
+    assert [level(year) for year in (2021, 2022, 2023)] == pytest.approx(
+        [1.03, 1.0609, 1.11627898], rel=1e-12
+    )
 
 
 def test_direct_rail_input_dated_2020_grows_by_the_2021_step():
