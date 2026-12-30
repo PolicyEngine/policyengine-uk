@@ -302,11 +302,9 @@ class council_tax_reduction_working_age_earnings_disregard(Variable):
         "An award of Working Tax Credit with the 30-hour element also "
         "meets the London work condition while tax credits are in force. "
         "In Newham a couple with a child meet the work condition if one of "
-        "them works 16 hours. In Merton having a child is enough only where "
-        "the claim keeps the family premium "
-        "(council_tax_reduction_family_premium_protected, Schedule 3 "
-        "paragraph 4A), and in Kingston upon Thames it never is, because "
-        "the ordinary premium has ended. The other routes, such as a disabled "
+        "them works 16 hours. In Merton and Kingston upon Thames having a "
+        "child is enough only where the claim keeps the family premium "
+        "(council_tax_reduction_family_premium_protected). The other routes, such as a disabled "
         "worker, an ESA component or 30 hours at 25 or over, do not need the "
         "premium. "
         "The model does not track the eight weeks after a carer benefit ends. "
@@ -494,13 +492,11 @@ class _Disregards(NamedTuple):
         disabled_worker = benunit.any(claimant_or_partner & disabled & remunerative)
         children = benunit.sum(working_age_child(person, period))
         # Schedule 7 para 18(2)(b)(ii). Merton and Kingston require the
-        # family premium, nil for new claims under Schedule 3 para 4. Merton
-        # keeps it on a claim that para 4A protects.
+        # family premium, nil for new claims under Schedule 3 para 4. Both keep
+        # it on a claim from before May 2016.
         protected = (
-            in_merton
-            & ~has_trading_loss(benunit, period)
-            & benunit("council_tax_reduction_family_premium_protected", period)
-        )
+            (in_merton & ~has_trading_loss(benunit, period)) | in_kingston
+        ) & benunit("council_tax_reduction_family_premium_protected", period)
         family = (children > 0) & (~(in_merton | in_kingston) | protected)
         # Paragraph 18(2)(a) requires an actual award with the element.
         devolved = benunit("council_tax_reduction_devolved_working_age", period)

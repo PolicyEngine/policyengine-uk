@@ -8,7 +8,7 @@ class council_tax_reduction_family_premium_protected(Variable):
     documentation = (
         "Whether the family's working-age Council Tax Reduction claim keeps "
         "the family premium that the council no longer gives to new claims. "
-        "In Merton, set this for a family that was entitled to a reduction on "
+        "In Merton and Kingston upon Thames, set this for a family that was entitled to a reduction on "
         "30 April 2016 with a child or young person, has had one ever since "
         "and has made no new claim. In Newham, set it for a family that had "
         "the premium immediately before 6 April 2017, or that was claiming "
@@ -18,8 +18,9 @@ class council_tax_reduction_family_premium_protected(Variable):
         "does not change the reduction, because the schemes then take the "
         "Universal Credit maximum amount as the applicable amount, though "
         "council_tax_reduction_applicable_amount still shows the premium. "
-        "Kingston upon Thames ends the ordinary premium in May 2016. The "
-        "exceptional long-standing lone-parent premium is not modelled. An "
+        "In 2016-17 every family with a child gets the premium in Merton "
+        "and Kingston, whether or not this is set. The exceptional "
+        "long-standing lone-parent premium is not modelled. An "
         "input: the model has no claim history."
     )
     definition_period = YEAR
