@@ -1,4 +1,5 @@
 from policyengine_uk.model_api import *
+from policyengine_uk.utils.uc_september import period_total, september_amount
 from policyengine_uk.utils.uc_suspension import suspended_months
 from policyengine_uk.variables.gov.dwp.universal_credit._assessment_periods import (
     award_before_student_income,
@@ -17,6 +18,9 @@ class uc_income_reduction(Variable):
     defined_for = "is_uc_eligible"
 
     def formula(benunit, period, parameters):
+        split = september_amount(benunit, period, "uc_income_reduction")
+        if split is not None:
+            return split
         p = parameters(period).gov.dwp.universal_credit.means_test
         earned_income = benunit("uc_earned_income", period)
         earned_income_reduction = p.reduction_rate * earned_income
