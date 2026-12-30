@@ -14,6 +14,8 @@ We use the OBR's CPI projections to drive most benefit and consumption variables
 |-------------|------|------|------|------|------|------|------|------|------|------|
 | Growth rate | 9.1% | 7.3% | 2.5% | 3.4% | 3.1% | 3.4% | 2.1% | 2.1% | 2.0% | 2.0% |
 
+In household situations, statutory maternity and paternity pay and reported Maternity Allowance apply only to the year entered. If a payment crosses 6 April, enter each year’s share and its weeks separately. Only dataset projections uprate these payments into later years.
+
 We apply CPI to these variables:
 - Reported benefits, apart from the reported council tax reduction under Council tax below– `carers_allowance_reported`, `child_benefit_reported`, `child_tax_credit_reported`, `esa_contrib_reported`, `esa_income_reported`, `housing_benefit_reported`, `iidb_reported`, `incapacity_benefit_reported`, `income_support_reported`, `jsa_contrib_reported`, `jsa_income_reported`, `maternity_allowance_reported`, `pension_credit_reported`, `sda_reported`, `state_pension_reported`, `universal_credit_reported`, `winter_fuel_allowance_reported`, `working_tax_credit_reported`
 - All consumption categories EXCEPT energy– `alcohol_and_tobacco_consumption`, `clothing_and_footwear_consumption`, `communication_consumption`, `education_consumption`, `food_and_non_alcoholic_beverages_consumption`, `health_consumption`, `household_furnishings_consumption`, `housing_water_and_electricity_consumption`, `miscellaneous_consumption`, `recreation_consumption`, `restaurants_and_hotels_consumption`, `transport_consumption`
