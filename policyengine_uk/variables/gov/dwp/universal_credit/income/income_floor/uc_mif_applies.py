@@ -6,9 +6,9 @@ class uc_mif_applies(Variable):
     entity = Person
     label = "Universal Credit minimum income floor applies"
     documentation = (
-        "Whether the minimum income floor applies to this person: a claimant "
-        "in gainful self-employment, outside a start-up period, who would "
-        "apart from the floor and the earnings thresholds be subject to all "
+        "Whether the usual floor rules cover this claimant before any "
+        "general suspension. A claimant in gainful self-employment outside "
+        "a start-up period must otherwise be subject to all "
         "work-related requirements."
     )
     reference = "https://www.legislation.gov.uk/uksi/2013/376/regulation/62"

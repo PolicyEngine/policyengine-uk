@@ -10,12 +10,13 @@ By hand for a lone parent of five in 2015-16 and 2016-17, out of work, with
 council rent of 9,000:
 
 - Income Support 73.10 x 52 = 3,801.20
-- Child Tax Credit 545 + 5 x 2,780 = 14,445
+- Child Tax Credit 547.50 + 5 x 2,781.30 = 14,454 in 2016-17. In 2015-16, with
+  366 days, 545.34 + 5 x 2,781.60 = 14,453.34
 - Child Benefit (20.70 + 4 x 13.70) x 52 = 3,926
-- Housing Benefit 9,000, so 31,172.20 in all
-- 500 x 52 = 26,000: excess 5,172.20
-- 2016-17 in Northern Ireland: 5,172.20 x 310 / 365 = 4,392.83
-- 20,000: excess 11,172.20, limited to 9,000 - 26 = 8,974
+- Housing Benefit 9,000, so 31,181.20 in all, and 31,180.54 in 2015-16
+- 500 x 52 = 26,000: excess 5,181.20, and 5,180.54 in 2015-16
+- 2016-17 in Northern Ireland: 5,181.20 x 310 / 365 = 4,400.47
+- 20,000: excess 11,181.20, limited to 9,000 - 26 = 8,974
 """
 
 import numpy as np
@@ -63,23 +64,23 @@ def situation(year, units):
 @pytest.mark.parametrize(
     "year,northern_ireland,great_britain",
     [
-        (2015, 0, 5_172.20),
-        (2016, 5_172.20 * 310 / 365, 5_172.20),
+        (2015, 0, 5_180.54),
+        (2016, 5_181.20 * 310 / 365, 5_181.20),
         # Both cut to 26 a year of Housing Benefit, London over 23,000 too:
-        # 31,172.20 - 23,000 = 8,172.20.
+        # 31,181.20 - 23,000 = 8,181.20.
         (2017, 8_974, 8_974),
     ],
 )
 def test_lone_parent_of_five(year, northern_ireland, great_britain):
     units = [dict(FAMILY, region=region) for region in REGIONS]
     simulation = Simulation(situation=situation(year, units))
-    london = 8_172.20 if year == 2017 else great_britain
+    london = 8_181.20 if year == 2017 else great_britain
     expected = np.array(
         [northern_ireland, london, great_britain, great_britain, great_britain]
     )
     np.testing.assert_allclose(
         simulation.calculate("benefit_cap_welfare_benefits", year),
-        31_172.20,
+        31_180.54 if year == 2015 else 31_181.20,
         atol=0.01,
     )
     np.testing.assert_allclose(
@@ -147,7 +148,7 @@ def test_reform_can_start_the_cap_earlier():
     units = [dict(FAMILY, region="NORTHERN_IRELAND")]
     simulation = Simulation(situation=situation(2015, units), reform=reform)
     assert simulation.calculate("benefit_cap_reduction", 2015)[0] == pytest.approx(
-        5_172.20, abs=0.01
+        5_180.54, abs=0.01
     )
 
 

@@ -493,3 +493,157 @@ def test_a_neighbours_enrolment_for_two_years_at_once(first):
         ]
         assert together == alone
         assert ("TERTIARY" in together) == (year == 2026)
+
+
+def test_neighbours_income_subtotal_leaves_loan_interest_alone():
+    """Plan 2 interest adds an income up in whole pence, unless its subtotal
+    is entered. £38,212.49 is a penny under halfway between the thresholds."""
+    reform = {"gov.hmrc.student_loans.interest_rates.rpi_to_march": {"2024": 0.064}}
+    borrower = adult(
+        student_loan_plan="PLAN_2",
+        employment_income=34_426.71,
+        private_pension_income=1_592.10,
+        savings_interest_income=1_172.67,
+        dividend_income=1_021.01,
+    )
+    subtotal = {"net_income_before_trade_loss_relief": 31_000}
+    neighbour = adult(student_loan_plan="PLAN_2", **subtotal)
+
+    def rates(*people):
+        homes = [([person], {}) for person in people]
+        simulation = simulate(2024, *homes, reform=reform)
+        return simulation.calculate("plan_2_interest_rate", 2024).tolist()
+
+    alone = rates(borrower) + rates(neighbour)
+    # RPI of 6.4% and 1.5 points for income: 7.9%, less than the caps allow.
+    assert alone[0] == pytest.approx(0.079, abs=1e-6)
+    assert alone[1] < alone[0]
+    assert rates(borrower, neighbour) == alone
+    assert rates(neighbour, borrower) == alone[::-1]
+
+
+@pytest.mark.parametrize("first", [True, False])
+@pytest.mark.parametrize("entered", ["total_income", "taxable_dividend_income"])
+@pytest.mark.parametrize("dividend, within", [(97.69, True), (97.70, False)])
+def test_neighbours_total_leaves_a_penny_limit_alone(first, entered, dividend, within):
+    """£33,756.94 + £112.19 + £1,015.42 + £17.76 + £97.69 is £35,000.00, the
+    surcharge deferral's income limit. Stored in 32 bits it is £35,000.0078."""
+    home = {
+        "region": "LONDON",
+        "tenure_type": "OWNED_OUTRIGHT",
+        "main_residence_value": 2_300_000,
+        "savings": 100_000,
+    }
+    at_the_limit = (
+        [
+            adult(
+                employment_income=33_756.94,
+                private_pension_income=112.19,
+                property_income=1_015.42,
+                savings_interest_income=17.76,
+                dividend_income=dividend,
+            )
+        ],
+        home,
+    )
+    neighbour = ([adult(employment_income=30_000, **{entered: 20_000})], home)
+    homes = [at_the_limit, neighbour] if first else [neighbour, at_the_limit]
+    eligible = simulate(2028, *homes).calculate(
+        "high_value_council_tax_surcharge_deferral_eligible", 2028
+    )
+    assert eligible[0 if first else 1] == within
+
+
+def test_neighbours_pay_leaves_carried_pay_without_a_bound():
+    """Pay entered for 2025 grows to 2026 in fractions of a penny, so nothing
+    bounds its distance from an entry. Pay entered for 2026 in whole pence is
+    exact, and pay with a lost fraction of a penny has no bound."""
+    from policyengine_core.periods import period
+
+    from policyengine_uk.utils.income_tax_allocation import _held_error
+
+    pay = [{2025: 40_200}, {2026: 40_200}, {2026: 40_200.001}, {}]
+    simulation = Simulation(
+        situation={
+            "people": {
+                f"p{i}": {"age": {2026: 40}, "employment_income_before_lsr": entry}
+                for i, entry in enumerate(pay)
+            },
+            "benunits": {f"b{i}": {"members": [f"p{i}"]} for i in range(4)},
+            "households": {f"h{i}": {"members": [f"p{i}"]} for i in range(4)},
+        }
+    )
+    bound = _held_error(
+        simulation.persons,
+        period(2026),
+        simulation.tax_benefit_system.parameters("2026-04-30").gov.hmrc.income_tax,
+        "employment_income_before_lsr",
+        {},
+    )
+    assert bound.tolist() == [np.inf, 0, np.inf, 0]
+
+
+# UC standard allowance from 25, 2026-27: £424.90 x 12. No Housing Benefit.
+CAP_TOTAL = 424.90 * 12
+
+
+def capped(**inputs):
+    return {
+        "people": [{"age": 42}],
+        "family": {
+            name: {2026: value if value is not None else CAP_TOTAL}
+            for name, value in inputs.items()
+        },
+    }
+
+
+def with_cap_entries(*homes):
+    situation = {"people": {}, "benunits": {}, "households": {}}
+    for number, home in enumerate(homes):
+        members = [f"person_{number}_{i}" for i in range(len(home["people"]))]
+        for name, person in zip(members, home["people"]):
+            situation["people"][name] = {k: {2026: v} for k, v in person.items()}
+        situation["benunits"][f"family_{number}"] = {
+            "members": members,
+            **home["family"],
+        }
+        situation["households"][f"home_{number}"] = {"members": members}
+    return Simulation(situation=situation)
+
+
+BOTH_TOTALS = capped(
+    benefit_cap_welfare_benefits=None, uc_benefit_cap_welfare_benefits=None
+)
+TOTAL_AND_HOUSING_BENEFIT = capped(
+    benefit_cap_welfare_benefits=None, housing_benefit_pre_benefit_cap=0
+)
+ONLY_THE_TOTAL = capped(benefit_cap_welfare_benefits=None)
+WORKER = {"people": [{"age": 35, "employment_income": 24_000}], "family": {}}
+
+
+@pytest.mark.parametrize("entered", [BOTH_TOTALS, TOTAL_AND_HOUSING_BENEFIT])
+@pytest.mark.parametrize("worker_first", [True, False])
+def test_neighbours_cap_totals_do_not_stop_a_worker(entered, worker_first):
+    """The first run for the worker saw the neighbour's total without the
+    neighbour's other entry, and raised that entry's error for both."""
+    homes = [WORKER, entered] if worker_first else [entered, WORKER]
+    step = 1 if worker_first else -1
+    simulation = with_cap_entries(*homes)
+    assert simulation.calculate("uc_benefit_cap_welfare_benefits", 2026)[
+        ::step
+    ].tolist() == pytest.approx([0, CAP_TOTAL], abs=0.01)
+    alone = [
+        with_cap_entries(home).calculate("household_net_income", 2026)[0]
+        for home in homes
+    ]
+    assert simulation.calculate("household_net_income", 2026).tolist() == (
+        pytest.approx(alone, abs=0.01)
+    )
+
+
+@pytest.mark.parametrize("beside", [[], [WORKER], [BOTH_TOTALS], [WORKER, WORKER]])
+def test_an_incomplete_cap_total_still_stops(beside):
+    """The error is the household's own, so it stands with any neighbour."""
+    simulation = with_cap_entries(ONLY_THE_TOTAL, *beside)
+    with pytest.raises(ValueError, match="housing_benefit_pre_benefit_cap"):
+        simulation.calculate("uc_benefit_cap_welfare_benefits", 2026)

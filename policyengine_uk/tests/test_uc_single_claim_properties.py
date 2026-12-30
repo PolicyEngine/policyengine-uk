@@ -434,6 +434,8 @@ def single_amount(families, year, parameters):
                 if family["claimant"]["age"] >= threshold
                 else p.amount.SINGLE_YOUNG
             )
+            # The coronavirus increase of 2021-22, for six months.
+            + p.temporary_increase.amount * p.temporary_increase.months
             for family in families
         ]
     )

@@ -1,0 +1,25 @@
+description: Housing Benefit exemption from the non-dependant deduction for a non-dependant who is away on armed forces operations.
+great_britain:
+  description: Whether Housing Benefit makes no deduction in Great Britain for a non-dependant who is away on armed forces operations.
+  values:
+    2006-03-06: false
+    2013-04-01: true
+  metadata:
+    label: Housing Benefit deduction exemption for armed forces operations in Great Britain
+    unit: bool
+    reference:
+      - title: Housing Benefit (Amendment) Regulations 2013 (SI 2013/665) regs 1, 2 and 3
+        href: https://www.legislation.gov.uk/uksi/2013/665/made
+northern_ireland:
+  description: Whether Housing Benefit makes no deduction in Northern Ireland for a non-dependant who is away on armed forces operations. The model reads the value on 30 April for each year, so the exemption applies from 2017-18.
+  values:
+    2006-03-06: false
+    2017-02-20: true
+  metadata:
+    label: Housing Benefit deduction exemption for armed forces operations in Northern Ireland
+    unit: bool
+    reference:
+      - title: Housing Benefit (Amendment No. 2) Regulations (Northern Ireland) 2016 (SR 2016/326) regs 1(3), 3(4) and 4(4)
+        href: https://www.legislation.gov.uk/nisr/2016/326/made
+      - title: Social Security (Miscellaneous Amendments) Regulations (Northern Ireland) 2016 (SR 2016/432) reg 7
+        href: https://www.legislation.gov.uk/nisr/2016/432/regulation/7/made

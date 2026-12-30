@@ -1,0 +1,1233 @@
+# Council Tax Reduction makes no deduction for a non-dependant who is disregarded
+# for the council tax discount: SI 2012/2885 Sch 1 para 8(8)(b) and the same rule
+# in Wales, Scotland, Merton, Kingston upon Thames, Newham and Oxford. An
+# applicant's own benefit ends the deduction only where the scheme lists it.
+#
+# Every home has a bill of 2,000 and no income except where a case says so, so the
+# reduction is the whole supported bill less the deduction. The sums come from the
+# schemes' own weekly amounts, not from a model run. Newham supports 70% of the
+# bill: 2,000 * 0.7 = 1,400.
+
+- name: An applicant of 40 with Adult Disability Payment in Wales has no deduction for a severely mentally impaired son
+  # WSI 2013/3029 Sch 6 para 5(8)(b): disregarded for the discount, so the reduction is 2,000.
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    people:
+      parent:
+        age: 40
+        adp_daily_living: 4_000
+      son:
+        age: 40
+        council_tax_liability_disregard_category: SEVERELY_MENTALLY_IMPAIRED
+    benunits:
+      parent_unit:
+        members: [parent]
+        would_claim_uc: false
+      son_unit:
+        members: [son]
+        would_claim_uc: false
+    households:
+      home:
+        members: [parent, son]
+        country: WALES
+        region: WALES
+        local_authority: CARDIFF
+        council_tax: 2_000
+  output:
+    council_tax_reduction_applicant_has_non_dep_exemption: [false, false]
+    council_tax_reduction: 2_000
+
+- name: An applicant of 40 with Adult Disability Payment in Wales has no deduction for a son who is a resident carer
+  # WSI 2013/3029 Sch 6 para 5(8)(b), with the other disregard input.
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    people:
+      parent:
+        age: 40
+        adp_daily_living: 4_000
+      son:
+        age: 40
+        has_other_council_tax_discount_disregard: true
+    benunits:
+      parent_unit:
+        members: [parent]
+        would_claim_uc: false
+      son_unit:
+        members: [son]
+        would_claim_uc: false
+    households:
+      home:
+        members: [parent, son]
+        country: WALES
+        region: WALES
+        local_authority: CARDIFF
+        council_tax: 2_000
+  output:
+    council_tax_reduction_applicant_has_non_dep_exemption: [false, false]
+    council_tax_reduction: 2_000
+
+- name: An applicant of 40 with Adult Disability Payment in Wales has the deduction for a son who isn't disregarded
+  # 6.70 * 52 = 348.40; 2,000 - 348.40 = 1,651.60.
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    people:
+      parent:
+        age: 40
+        adp_daily_living: 4_000
+      son:
+        age: 40
+        council_tax_liability_disregard_category: NOT_DISREGARDED
+    benunits:
+      parent_unit:
+        members: [parent]
+        would_claim_uc: false
+      son_unit:
+        members: [son]
+        would_claim_uc: false
+    households:
+      home:
+        members: [parent, son]
+        country: WALES
+        region: WALES
+        local_authority: CARDIFF
+        council_tax: 2_000
+  output:
+    council_tax_reduction_applicant_has_non_dep_exemption: [false, false]
+    council_tax_reduction: 1_651.60
+
+- name: A pensioner with Adult Disability Payment in Wales has no deduction for a severely mentally impaired son
+  # WSI 2013/3029 Sch 1 para 3(8)(b): disregarded for the discount, so the reduction is 2,000.
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    people:
+      parent:
+        age: 70
+        adp_daily_living: 4_000
+      son:
+        age: 40
+        council_tax_liability_disregard_category: SEVERELY_MENTALLY_IMPAIRED
+    benunits:
+      parent_unit:
+        members: [parent]
+        would_claim_uc: false
+      son_unit:
+        members: [son]
+        would_claim_uc: false
+    households:
+      home:
+        members: [parent, son]
+        country: WALES
+        region: WALES
+        local_authority: CARDIFF
+        council_tax: 2_000
+  output:
+    council_tax_reduction_applicant_has_non_dep_exemption: [false, false]
+    council_tax_reduction: 2_000
+
+- name: A pensioner with Adult Disability Payment in Wales has no deduction for a son who is a resident carer
+  # WSI 2013/3029 Sch 1 para 3(8)(b), with the other disregard input.
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    people:
+      parent:
+        age: 70
+        adp_daily_living: 4_000
+      son:
+        age: 40
+        has_other_council_tax_discount_disregard: true
+    benunits:
+      parent_unit:
+        members: [parent]
+        would_claim_uc: false
+      son_unit:
+        members: [son]
+        would_claim_uc: false
+    households:
+      home:
+        members: [parent, son]
+        country: WALES
+        region: WALES
+        local_authority: CARDIFF
+        council_tax: 2_000
+  output:
+    council_tax_reduction_applicant_has_non_dep_exemption: [false, false]
+    council_tax_reduction: 2_000
+
+- name: A pensioner with Adult Disability Payment in Wales has the deduction for a son who isn't disregarded
+  # 6.70 * 52 = 348.40; 2,000 - 348.40 = 1,651.60.
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    people:
+      parent:
+        age: 70
+        adp_daily_living: 4_000
+      son:
+        age: 40
+        council_tax_liability_disregard_category: NOT_DISREGARDED
+    benunits:
+      parent_unit:
+        members: [parent]
+        would_claim_uc: false
+      son_unit:
+        members: [son]
+        would_claim_uc: false
+    households:
+      home:
+        members: [parent, son]
+        country: WALES
+        region: WALES
+        local_authority: CARDIFF
+        council_tax: 2_000
+  output:
+    council_tax_reduction_applicant_has_non_dep_exemption: [false, false]
+    council_tax_reduction: 1_651.60
+
+- name: An applicant of 40 with Adult Disability Payment in Kingston upon Thames has no deduction for a severely mentally impaired son
+  # Para 30A(8)(b): disregarded for the discount, so the reduction is 2,000.
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    people:
+      parent:
+        age: 40
+        adp_daily_living: 4_000
+      son:
+        age: 40
+        council_tax_liability_disregard_category: SEVERELY_MENTALLY_IMPAIRED
+    benunits:
+      parent_unit:
+        members: [parent]
+        would_claim_uc: false
+      son_unit:
+        members: [son]
+        would_claim_uc: false
+    households:
+      home:
+        members: [parent, son]
+        country: ENGLAND
+        region: LONDON
+        local_authority: KINGSTON_UPON_THAMES
+        council_tax: 2_000
+  output:
+    council_tax_reduction_applicant_has_non_dep_exemption: [false, false]
+    council_tax_reduction: 2_000
+
+- name: An applicant of 40 with Adult Disability Payment in Kingston upon Thames has no deduction for a son who is a resident carer
+  # Para 30A(8)(b), with the other disregard input.
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    people:
+      parent:
+        age: 40
+        adp_daily_living: 4_000
+      son:
+        age: 40
+        has_other_council_tax_discount_disregard: true
+    benunits:
+      parent_unit:
+        members: [parent]
+        would_claim_uc: false
+      son_unit:
+        members: [son]
+        would_claim_uc: false
+    households:
+      home:
+        members: [parent, son]
+        country: ENGLAND
+        region: LONDON
+        local_authority: KINGSTON_UPON_THAMES
+        council_tax: 2_000
+  output:
+    council_tax_reduction_applicant_has_non_dep_exemption: [false, false]
+    council_tax_reduction: 2_000
+
+- name: An applicant of 40 with Adult Disability Payment in Kingston upon Thames has the deduction for a son who isn't disregarded
+  # 5.64 * 52 = 293.28; 2,000 - 293.28 = 1,706.72.
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    people:
+      parent:
+        age: 40
+        adp_daily_living: 4_000
+      son:
+        age: 40
+        council_tax_liability_disregard_category: NOT_DISREGARDED
+    benunits:
+      parent_unit:
+        members: [parent]
+        would_claim_uc: false
+      son_unit:
+        members: [son]
+        would_claim_uc: false
+    households:
+      home:
+        members: [parent, son]
+        country: ENGLAND
+        region: LONDON
+        local_authority: KINGSTON_UPON_THAMES
+        council_tax: 2_000
+  output:
+    council_tax_reduction_applicant_has_non_dep_exemption: [false, false]
+    council_tax_reduction: 1_706.72
+
+- name: An applicant of 40 with Adult Disability Payment in Newham has no deduction for a severely mentally impaired son
+  # Para 30B(8)(b): disregarded for the discount, so the reduction is 1,400.
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    people:
+      parent:
+        age: 40
+        adp_daily_living: 4_000
+      son:
+        age: 40
+        council_tax_liability_disregard_category: SEVERELY_MENTALLY_IMPAIRED
+    benunits:
+      parent_unit:
+        members: [parent]
+        would_claim_uc: false
+      son_unit:
+        members: [son]
+        would_claim_uc: false
+    households:
+      home:
+        members: [parent, son]
+        country: ENGLAND
+        region: LONDON
+        local_authority: NEWHAM
+        council_tax: 2_000
+  output:
+    council_tax_reduction_applicant_has_non_dep_exemption: [false, false]
+    council_tax_reduction: 1_400
+
+- name: An applicant of 40 with Adult Disability Payment in Newham has no deduction for a son who is a resident carer
+  # Para 30B(8)(b), with the other disregard input.
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    people:
+      parent:
+        age: 40
+        adp_daily_living: 4_000
+      son:
+        age: 40
+        has_other_council_tax_discount_disregard: true
+    benunits:
+      parent_unit:
+        members: [parent]
+        would_claim_uc: false
+      son_unit:
+        members: [son]
+        would_claim_uc: false
+    households:
+      home:
+        members: [parent, son]
+        country: ENGLAND
+        region: LONDON
+        local_authority: NEWHAM
+        council_tax: 2_000
+  output:
+    council_tax_reduction_applicant_has_non_dep_exemption: [false, false]
+    council_tax_reduction: 1_400
+
+- name: An applicant of 40 with Adult Disability Payment in Newham has the deduction for a son who isn't disregarded
+  # 7.54 * 52 = 392.08; 1,400 - 392.08 = 1,007.92.
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    people:
+      parent:
+        age: 40
+        adp_daily_living: 4_000
+      son:
+        age: 40
+        council_tax_liability_disregard_category: NOT_DISREGARDED
+    benunits:
+      parent_unit:
+        members: [parent]
+        would_claim_uc: false
+      son_unit:
+        members: [son]
+        would_claim_uc: false
+    households:
+      home:
+        members: [parent, son]
+        country: ENGLAND
+        region: LONDON
+        local_authority: NEWHAM
+        council_tax: 2_000
+  output:
+    council_tax_reduction_applicant_has_non_dep_exemption: [false, false]
+    council_tax_reduction: 1_007.92
+
+- name: A pensioner with Child Disability Payment in Leeds has no deduction for a severely mentally impaired son
+  # SI 2012/2885 Sch 1 para 8(8)(b): disregarded for the discount, so the reduction is 2,000.
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    people:
+      parent:
+        age: 70
+        cdp_care: 4_000
+      son:
+        age: 40
+        council_tax_liability_disregard_category: SEVERELY_MENTALLY_IMPAIRED
+    benunits:
+      parent_unit:
+        members: [parent]
+        would_claim_uc: false
+      son_unit:
+        members: [son]
+        would_claim_uc: false
+    households:
+      home:
+        members: [parent, son]
+        country: ENGLAND
+        region: YORKSHIRE
+        local_authority: LEEDS
+        council_tax: 2_000
+  output:
+    council_tax_reduction_applicant_has_non_dep_exemption: [false, false]
+    council_tax_reduction: 2_000
+
+- name: A pensioner with Child Disability Payment in Leeds has no deduction for a son who is a resident carer
+  # SI 2012/2885 Sch 1 para 8(8)(b), with the other disregard input.
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    people:
+      parent:
+        age: 70
+        cdp_care: 4_000
+      son:
+        age: 40
+        has_other_council_tax_discount_disregard: true
+    benunits:
+      parent_unit:
+        members: [parent]
+        would_claim_uc: false
+      son_unit:
+        members: [son]
+        would_claim_uc: false
+    households:
+      home:
+        members: [parent, son]
+        country: ENGLAND
+        region: YORKSHIRE
+        local_authority: LEEDS
+        council_tax: 2_000
+  output:
+    council_tax_reduction_applicant_has_non_dep_exemption: [false, false]
+    council_tax_reduction: 2_000
+
+- name: A pensioner with Child Disability Payment in Leeds has the deduction for a son who isn't disregarded
+  # 5.20 * 52 = 270.40; 2,000 - 270.40 = 1,729.60.
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    people:
+      parent:
+        age: 70
+        cdp_care: 4_000
+      son:
+        age: 40
+        council_tax_liability_disregard_category: NOT_DISREGARDED
+    benunits:
+      parent_unit:
+        members: [parent]
+        would_claim_uc: false
+      son_unit:
+        members: [son]
+        would_claim_uc: false
+    households:
+      home:
+        members: [parent, son]
+        country: ENGLAND
+        region: YORKSHIRE
+        local_authority: LEEDS
+        council_tax: 2_000
+  output:
+    council_tax_reduction_applicant_has_non_dep_exemption: [false, false]
+    council_tax_reduction: 1_729.60
+
+- name: An applicant of 40 with Child Disability Payment in Merton has no deduction for a severely mentally impaired son
+  # Para 30(8)(b): disregarded for the discount, so the reduction is 2,000.
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    people:
+      parent:
+        age: 40
+        cdp_care: 4_000
+      son:
+        age: 40
+        council_tax_liability_disregard_category: SEVERELY_MENTALLY_IMPAIRED
+    benunits:
+      parent_unit:
+        members: [parent]
+        would_claim_uc: false
+      son_unit:
+        members: [son]
+        would_claim_uc: false
+    households:
+      home:
+        members: [parent, son]
+        country: ENGLAND
+        region: LONDON
+        local_authority: MERTON
+        council_tax: 2_000
+  output:
+    council_tax_reduction_applicant_has_non_dep_exemption: [false, false]
+    council_tax_reduction: 2_000
+
+- name: An applicant of 40 with Child Disability Payment in Merton has no deduction for a son who is a resident carer
+  # Para 30(8)(b), with the other disregard input.
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    people:
+      parent:
+        age: 40
+        cdp_care: 4_000
+      son:
+        age: 40
+        has_other_council_tax_discount_disregard: true
+    benunits:
+      parent_unit:
+        members: [parent]
+        would_claim_uc: false
+      son_unit:
+        members: [son]
+        would_claim_uc: false
+    households:
+      home:
+        members: [parent, son]
+        country: ENGLAND
+        region: LONDON
+        local_authority: MERTON
+        council_tax: 2_000
+  output:
+    council_tax_reduction_applicant_has_non_dep_exemption: [false, false]
+    council_tax_reduction: 2_000
+
+- name: An applicant of 40 with Child Disability Payment in Merton has the deduction for a son who isn't disregarded
+  # 5.20 * 52 = 270.40; 2,000 - 270.40 = 1,729.60.
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    people:
+      parent:
+        age: 40
+        cdp_care: 4_000
+      son:
+        age: 40
+        council_tax_liability_disregard_category: NOT_DISREGARDED
+    benunits:
+      parent_unit:
+        members: [parent]
+        would_claim_uc: false
+      son_unit:
+        members: [son]
+        would_claim_uc: false
+    households:
+      home:
+        members: [parent, son]
+        country: ENGLAND
+        region: LONDON
+        local_authority: MERTON
+        council_tax: 2_000
+  output:
+    council_tax_reduction_applicant_has_non_dep_exemption: [false, false]
+    council_tax_reduction: 1_729.60
+
+- name: An applicant of 40 in Scotland has no deduction for a severely mentally impaired son
+  # SSI 2021/249 reg 90(8)(b): disregarded for the discount, so the reduction is 2,000.
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    people:
+      parent:
+        age: 40
+      son:
+        age: 40
+        council_tax_liability_disregard_category: SEVERELY_MENTALLY_IMPAIRED
+    benunits:
+      parent_unit:
+        members: [parent]
+        would_claim_uc: false
+      son_unit:
+        members: [son]
+        would_claim_uc: false
+    households:
+      home:
+        members: [parent, son]
+        country: SCOTLAND
+        region: SCOTLAND
+        local_authority: CITY_OF_EDINBURGH
+        council_tax: 2_000
+  output:
+    council_tax_reduction_applicant_has_non_dep_exemption: [false, false]
+    council_tax_reduction: 2_000
+
+- name: An applicant of 40 in Scotland has no deduction for a son who is a resident carer
+  # SSI 2021/249 reg 90(8)(b), with the other disregard input.
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    people:
+      parent:
+        age: 40
+      son:
+        age: 40
+        has_other_council_tax_discount_disregard: true
+    benunits:
+      parent_unit:
+        members: [parent]
+        would_claim_uc: false
+      son_unit:
+        members: [son]
+        would_claim_uc: false
+    households:
+      home:
+        members: [parent, son]
+        country: SCOTLAND
+        region: SCOTLAND
+        local_authority: CITY_OF_EDINBURGH
+        council_tax: 2_000
+  output:
+    council_tax_reduction_applicant_has_non_dep_exemption: [false, false]
+    council_tax_reduction: 2_000
+
+- name: An applicant of 40 in Scotland has the deduction for a son who isn't disregarded
+  # 5.55 * 52 = 288.60; 2,000 - 288.60 = 1,711.40.
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    people:
+      parent:
+        age: 40
+      son:
+        age: 40
+        council_tax_liability_disregard_category: NOT_DISREGARDED
+    benunits:
+      parent_unit:
+        members: [parent]
+        would_claim_uc: false
+      son_unit:
+        members: [son]
+        would_claim_uc: false
+    households:
+      home:
+        members: [parent, son]
+        country: SCOTLAND
+        region: SCOTLAND
+        local_authority: CITY_OF_EDINBURGH
+        council_tax: 2_000
+  output:
+    council_tax_reduction_applicant_has_non_dep_exemption: [false, false]
+    council_tax_reduction: 1_711.40
+
+- name: A pensioner in Scotland has no deduction for a severely mentally impaired son
+  # SSI 2012/319 reg 48(8)(b): disregarded for the discount, so the reduction is 2,000.
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    people:
+      parent:
+        age: 70
+      son:
+        age: 40
+        council_tax_liability_disregard_category: SEVERELY_MENTALLY_IMPAIRED
+    benunits:
+      parent_unit:
+        members: [parent]
+        would_claim_uc: false
+      son_unit:
+        members: [son]
+        would_claim_uc: false
+    households:
+      home:
+        members: [parent, son]
+        country: SCOTLAND
+        region: SCOTLAND
+        local_authority: CITY_OF_EDINBURGH
+        council_tax: 2_000
+  output:
+    council_tax_reduction_applicant_has_non_dep_exemption: [false, false]
+    council_tax_reduction: 2_000
+
+- name: A pensioner in Scotland has no deduction for a son who is a resident carer
+  # SSI 2012/319 reg 48(8)(b), with the other disregard input.
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    people:
+      parent:
+        age: 70
+      son:
+        age: 40
+        has_other_council_tax_discount_disregard: true
+    benunits:
+      parent_unit:
+        members: [parent]
+        would_claim_uc: false
+      son_unit:
+        members: [son]
+        would_claim_uc: false
+    households:
+      home:
+        members: [parent, son]
+        country: SCOTLAND
+        region: SCOTLAND
+        local_authority: CITY_OF_EDINBURGH
+        council_tax: 2_000
+  output:
+    council_tax_reduction_applicant_has_non_dep_exemption: [false, false]
+    council_tax_reduction: 2_000
+
+- name: A pensioner in Scotland has the deduction for a son who isn't disregarded
+  # 5.55 * 52 = 288.60; 2,000 - 288.60 = 1,711.40.
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    people:
+      parent:
+        age: 70
+      son:
+        age: 40
+        council_tax_liability_disregard_category: NOT_DISREGARDED
+    benunits:
+      parent_unit:
+        members: [parent]
+        would_claim_uc: false
+      son_unit:
+        members: [son]
+        would_claim_uc: false
+    households:
+      home:
+        members: [parent, son]
+        country: SCOTLAND
+        region: SCOTLAND
+        local_authority: CITY_OF_EDINBURGH
+        council_tax: 2_000
+  output:
+    council_tax_reduction_applicant_has_non_dep_exemption: [false, false]
+    council_tax_reduction: 1_711.40
+
+- name: An applicant of 40 in Oxford has no deduction for a severely mentally impaired son
+  # Para 47: disregarded for the discount, so the reduction is 2,000.
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    people:
+      parent:
+        age: 40
+      son:
+        age: 40
+        council_tax_liability_disregard_category: SEVERELY_MENTALLY_IMPAIRED
+    benunits:
+      parent_unit:
+        members: [parent]
+        would_claim_uc: false
+      son_unit:
+        members: [son]
+        would_claim_uc: false
+    households:
+      home:
+        members: [parent, son]
+        country: ENGLAND
+        region: SOUTH_EAST
+        local_authority: OXFORD
+        council_tax: 2_000
+  output:
+    council_tax_reduction_applicant_has_non_dep_exemption: [false, false]
+    council_tax_reduction: 2_000
+
+- name: An applicant of 40 in Oxford has no deduction for a son who is a resident carer
+  # Para 47, with the other disregard input.
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    people:
+      parent:
+        age: 40
+      son:
+        age: 40
+        has_other_council_tax_discount_disregard: true
+    benunits:
+      parent_unit:
+        members: [parent]
+        would_claim_uc: false
+      son_unit:
+        members: [son]
+        would_claim_uc: false
+    households:
+      home:
+        members: [parent, son]
+        country: ENGLAND
+        region: SOUTH_EAST
+        local_authority: OXFORD
+        council_tax: 2_000
+  output:
+    council_tax_reduction_applicant_has_non_dep_exemption: [false, false]
+    council_tax_reduction: 2_000
+
+- name: An applicant of 40 in Oxford has the deduction for a son who isn't disregarded
+  # 5.20 * 52 = 270.40; 2,000 - 270.40 = 1,729.60.
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    people:
+      parent:
+        age: 40
+      son:
+        age: 40
+        council_tax_liability_disregard_category: NOT_DISREGARDED
+    benunits:
+      parent_unit:
+        members: [parent]
+        would_claim_uc: false
+      son_unit:
+        members: [son]
+        would_claim_uc: false
+    households:
+      home:
+        members: [parent, son]
+        country: ENGLAND
+        region: SOUTH_EAST
+        local_authority: OXFORD
+        council_tax: 2_000
+  output:
+    council_tax_reduction_applicant_has_non_dep_exemption: [false, false]
+    council_tax_reduction: 1_729.60
+
+- name: Westminster deducts for a severely mentally impaired son of an applicant of 40
+  # Appendix A charges "Everyone that does not fall into one of the categories
+  # listed above" and doesn't list him: 5.20 * 52 = 270.40.
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    people:
+      parent:
+        age: 40
+      son:
+        age: 40
+        council_tax_liability_disregard_category: SEVERELY_MENTALLY_IMPAIRED
+    benunits:
+      parent_unit:
+        members: [parent]
+        would_claim_uc: false
+      son_unit:
+        members: [son]
+        would_claim_uc: false
+    households:
+      home:
+        members: [parent, son]
+        country: ENGLAND
+        region: LONDON
+        local_authority: WESTMINSTER
+        council_tax: 2_000
+  output:
+    council_tax_reduction_applicant_has_non_dep_exemption: [false, false]
+    council_tax_reduction: 1_729.60
+
+- name: A Westminster pensioner has no deduction for a severely mentally impaired son
+  # The pension-age scheme applies in every council.
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    people:
+      parent:
+        age: 70
+      son:
+        age: 40
+        council_tax_liability_disregard_category: SEVERELY_MENTALLY_IMPAIRED
+    benunits:
+      parent_unit:
+        members: [parent]
+        would_claim_uc: false
+      son_unit:
+        members: [son]
+        would_claim_uc: false
+    households:
+      home:
+        members: [parent, son]
+        country: ENGLAND
+        region: LONDON
+        local_authority: WESTMINSTER
+        council_tax: 2_000
+  output:
+    council_tax_reduction_applicant_has_non_dep_exemption: [false, false]
+    council_tax_reduction: 2_000
+
+- name: Adult Disability Payment ends the deduction in Westminster at 40
+  # The council's summary doesn't give its list. Merton and Oxford name the
+  # payment, and the model treats Westminster as they do.
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    people:
+      parent:
+        age: 40
+        adp_daily_living: 4_000
+      son:
+        age: 40
+    benunits:
+      parent_unit:
+        members: [parent]
+        would_claim_uc: false
+      son_unit:
+        members: [son]
+        would_claim_uc: false
+    households:
+      home:
+        members: [parent, son]
+        country: ENGLAND
+        region: LONDON
+        local_authority: WESTMINSTER
+        council_tax: 2_000
+  output:
+    council_tax_reduction_applicant_has_non_dep_exemption: [true, false]
+    council_tax_reduction: 2_000
+
+- name: Child Disability Payment does not end the deduction in Westminster at 40
+  # 5.20 * 52 = 270.40.
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    people:
+      parent:
+        age: 40
+        cdp_care: 4_000
+      son:
+        age: 40
+    benunits:
+      parent_unit:
+        members: [parent]
+        would_claim_uc: false
+      son_unit:
+        members: [son]
+        would_claim_uc: false
+    households:
+      home:
+        members: [parent, son]
+        country: ENGLAND
+        region: LONDON
+        local_authority: WESTMINSTER
+        council_tax: 2_000
+  output:
+    council_tax_reduction_applicant_has_non_dep_exemption: [false, false]
+    council_tax_reduction: 1_729.60
+
+- name: Adult Disability Payment does not end the deduction for an English pensioner in 2022-23
+  # SI 2023/16 reg 1(3): the payment joins the list for schemes from 2023-24.
+  # 4.20 * 52 = 218.40.
+  period: 2022
+  absolute_error_margin: 0.01
+  input:
+    people:
+      parent:
+        age: 70
+        adp_daily_living: 4_000
+      son:
+        age: 40
+    benunits:
+      parent_unit:
+        members: [parent]
+        would_claim_uc: false
+      son_unit:
+        members: [son]
+        would_claim_uc: false
+    households:
+      home:
+        members: [parent, son]
+        country: ENGLAND
+        region: YORKSHIRE
+        local_authority: LEEDS
+        council_tax: 2_000
+  output:
+    council_tax_reduction_applicant_has_non_dep_exemption: [false, false]
+    council_tax_reduction: 1_781.60
+
+- name: Adult Disability Payment does not end the deduction for a Merton pensioner in 2022-23
+  # The pension-age scheme applies, not Merton's own: 4.20 * 52 = 218.40.
+  period: 2022
+  absolute_error_margin: 0.01
+  input:
+    people:
+      parent:
+        age: 70
+        adp_daily_living: 4_000
+      son:
+        age: 40
+    benunits:
+      parent_unit:
+        members: [parent]
+        would_claim_uc: false
+      son_unit:
+        members: [son]
+        would_claim_uc: false
+    households:
+      home:
+        members: [parent, son]
+        country: ENGLAND
+        region: LONDON
+        local_authority: MERTON
+        council_tax: 2_000
+  output:
+    council_tax_reduction_applicant_has_non_dep_exemption: [false, false]
+    council_tax_reduction: 1_781.60
+
+- name: Adult Disability Payment ends the deduction for an English pensioner from 2023-24
+  # SI 2012/2885 Sch 1 para 8(6)(b)(iiia).
+  period: 2023
+  absolute_error_margin: 0.01
+  input:
+    people:
+      parent:
+        age: 70
+        adp_daily_living: 4_000
+      son:
+        age: 40
+    benunits:
+      parent_unit:
+        members: [parent]
+        would_claim_uc: false
+      son_unit:
+        members: [son]
+        would_claim_uc: false
+    households:
+      home:
+        members: [parent, son]
+        country: ENGLAND
+        region: YORKSHIRE
+        local_authority: LEEDS
+        council_tax: 2_000
+  output:
+    council_tax_reduction_applicant_has_non_dep_exemption: [true, false]
+    council_tax_reduction: 2_000
+
+- name: STUDENTS_ETC alone does not end the deduction
+  # Para 8(8)(b) leaves out students, and the category doesn't say who is one:
+  # 5.20 * 52 = 270.40.
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    people:
+      parent:
+        age: 70
+      son:
+        age: 40
+        council_tax_liability_disregard_category: STUDENTS_ETC
+    benunits:
+      parent_unit:
+        members: [parent]
+        would_claim_uc: false
+      son_unit:
+        members: [son]
+        would_claim_uc: false
+    households:
+      home:
+        members: [parent, son]
+        country: ENGLAND
+        region: YORKSHIRE
+        local_authority: LEEDS
+        council_tax: 2_000
+  output:
+    council_tax_reduction: 1_729.60
+
+- name: An apprentice entered in both inputs brings no deduction
+  # An apprentice isn't a student in LGFA 1992 Sch 1 para 4.
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    people:
+      parent:
+        age: 70
+      son:
+        age: 20
+        council_tax_liability_disregard_category: STUDENTS_ETC
+        has_other_council_tax_discount_disregard: true
+    benunits:
+      parent_unit:
+        members: [parent]
+        would_claim_uc: false
+      son_unit:
+        members: [son]
+        would_claim_uc: false
+    households:
+      home:
+        members: [parent, son]
+        country: ENGLAND
+        region: YORKSHIRE
+        local_authority: LEEDS
+        council_tax: 2_000
+  output:
+    council_tax_reduction: 2_000
+
+- name: A resident carer who also works brings no deduction
+  # Without the disregard, 20,000 / 52 = 384.62 a week costs 10.60 * 52 = 551.20.
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    people:
+      parent:
+        age: 70
+      son:
+        age: 40
+        employment_income: 20_000
+        weekly_hours: 35
+        has_other_council_tax_discount_disregard: true
+    benunits:
+      parent_unit:
+        members: [parent]
+        would_claim_uc: false
+      son_unit:
+        members: [son]
+        would_claim_uc: false
+    households:
+      home:
+        members: [parent, son]
+        country: ENGLAND
+        region: YORKSHIRE
+        local_authority: LEEDS
+        council_tax: 2_000
+  output:
+    council_tax_reduction: 2_000
+
+- name: A working son who is not disregarded brings the deduction for his pay
+  # 20,000 / 52 = 384.62 a week: 10.60 * 52 = 551.20.
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    people:
+      parent:
+        age: 70
+      son:
+        age: 40
+        employment_income: 20_000
+        weekly_hours: 35
+        council_tax_liability_disregard_category: NOT_DISREGARDED
+    benunits:
+      parent_unit:
+        members: [parent]
+        would_claim_uc: false
+      son_unit:
+        members: [son]
+        would_claim_uc: false
+    households:
+      home:
+        members: [parent, son]
+        country: ENGLAND
+        region: YORKSHIRE
+        local_authority: LEEDS
+        council_tax: 2_000
+  output:
+    council_tax_reduction: 1_448.80
+
+- name: One disregarded son does not end the deduction for his brother
+  # One deduction of 5.20 * 52 = 270.40.
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    people:
+      parent:
+        age: 70
+      son:
+        age: 40
+        council_tax_liability_disregard_category: SEVERELY_MENTALLY_IMPAIRED
+      brother:
+        age: 38
+    benunits:
+      parent_unit:
+        members: [parent]
+        would_claim_uc: false
+      son_unit:
+        members: [son]
+        would_claim_uc: false
+      brother_unit:
+        members: [brother]
+        would_claim_uc: false
+    households:
+      home:
+        members: [parent, son, brother]
+        country: ENGLAND
+        region: YORKSHIRE
+        local_authority: LEEDS
+        council_tax: 2_000
+  output:
+    council_tax_reduction_individual_non_dep_deduction: [0, 0, 270.40]
+    council_tax_reduction: 1_729.60
+
+- name: One of a non-dependant couple is disregarded and the other is not
+  # Para 8(3): one deduction, the higher of nothing and 5.20 * 52 = 270.40.
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    people:
+      parent:
+        age: 70
+      son:
+        age: 40
+        council_tax_liability_disregard_category: SEVERELY_MENTALLY_IMPAIRED
+      wife:
+        age: 38
+        is_claimant_or_partner: true
+    benunits:
+      parent_unit:
+        members: [parent]
+        would_claim_uc: false
+      son_unit:
+        members: [son, wife]
+        would_claim_uc: false
+    households:
+      home:
+        members: [parent, son, wife]
+        country: ENGLAND
+        region: YORKSHIRE
+        local_authority: LEEDS
+        council_tax: 2_000
+  output:
+    council_tax_reduction_individual_non_dep_deduction: [0, 0, 270.40]
+    council_tax_reduction: 1_729.60
+
+- name: The discount disregard does not change Housing Benefit or Universal Credit
+  # SI 2006/213 reg 74, SI 2006/214 reg 55 and SI 2013/376 Sch 4 para 16 have no
+  # such exemption.
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    people:
+      parent:
+        age: 40
+      son:
+        age: 40
+        council_tax_liability_disregard_category: SEVERELY_MENTALLY_IMPAIRED
+        has_other_council_tax_discount_disregard: true
+    benunits:
+      parent_unit:
+        members: [parent]
+        would_claim_uc: false
+      son_unit:
+        members: [son]
+        would_claim_uc: false
+    households:
+      home:
+        members: [parent, son]
+        country: WALES
+        region: WALES
+        local_authority: CARDIFF
+        council_tax: 2_000
+  output:
+    council_tax_reduction_non_dep_deduction_exempt: [false, true]
+    housing_benefit_non_dep_deduction_exempt: [false, false]
+    uc_non_dep_deduction_exempt: [false, false]
+    council_tax_reduction: 2_000

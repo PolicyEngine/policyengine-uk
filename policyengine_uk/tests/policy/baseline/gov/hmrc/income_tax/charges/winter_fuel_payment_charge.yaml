@@ -1053,6 +1053,8 @@
     benunits:
       unit_a:
         members: [claimant, partner, child_1, child_2, child_3, child_4, child_5]
+        # Only the partner reached State Pension age before April 2016.
+        has_continuous_savings_credit_award_since_before_april_2016: true
         would_claim_pc: true
         would_claim_uc: false
       unit_b:

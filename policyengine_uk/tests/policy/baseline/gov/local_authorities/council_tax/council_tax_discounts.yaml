@@ -61,7 +61,8 @@
   output:
     simulated_council_tax: 2502.59
     council_tax_discount_rate: 0.5
-    simulated_council_tax_less_discounts: 1251.30
+    # Occupied only by under-18s, so exempt (SI 1992/558 article 3 Class S).
+    simulated_council_tax_less_discounts: 0
 
 - name: Three resident adults in England receive no discount
   period: 2026

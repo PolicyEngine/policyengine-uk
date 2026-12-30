@@ -5,7 +5,7 @@
 # Each child's working parent hours are the part of its funded hours above the
 # universal (3-4) or targeted (2) hours: Childcare Act 2016 s.1(6)(a), and DfE's
 # statutory guidance (April 2026) para A1.11 for a 2-year-old eligible for both.
-# Rates per hour: 2025 £8.53 (age 2); 2026 £12.04 (under 2),
+# Rates per hour: 2025 £11.54 (under 2) and £8.53 (age 2); 2026 £12.04 (under 2),
 # £8.90 (age 2) and £6.61 (3-4).
 - name: A 2-year-old has targeted first hours only from September
   period: 2026
@@ -24,7 +24,7 @@
     extended_childcare_entitlement_per_child: 7_957.20
     extended_childcare_entitlement: 7_957.20
 
-- name: The annual 2025 schedule has summer working hours before targeted provision
+- name: In 2025 working hours are 15 before targeted provision and 30 beside it
   period: 2025
   absolute_error_margin: 0.05
   input:
@@ -38,7 +38,7 @@
         targeted_childcare_entitlement_eligible: true
   output:
     targeted_childcare_entitlement: 3_241.40
-    extended_childcare_entitlement_per_child: 2_192.60
+    extended_childcare_entitlement_per_child: 5_434.00
 
 - name: A 1-year-old has no universal or targeted hours to come off
   period: 2026
@@ -257,7 +257,7 @@
     is_child_receiving_targeted_childcare: true
     is_child_receiving_extended_childcare: true
 
-- name: Before expansion the summer working hours precede targeted provision
+- name: In the expansion year the summer working hours precede targeted provision
   period: 2025
   absolute_error_margin: 0.05
   input:
@@ -272,7 +272,7 @@
         would_claim_targeted_childcare: false
   output:
     targeted_childcare_entitlement: 3_241.40
-    extended_childcare_entitlement_per_child: 2_192.60
+    extended_childcare_entitlement_per_child: 5_434.00
 
 - name: Legal targeted eligibility alone does not create take-up
   period: 2026
@@ -374,6 +374,6 @@
   output:
     targeted_childcare_entitlement_eligible: true
     targeted_childcare_entitlement: 3_241.40
-    extended_childcare_entitlement_per_child: 2_192.60
+    extended_childcare_entitlement_per_child: 5_434.00
     is_child_receiving_targeted_childcare: true
     is_child_receiving_extended_childcare: true

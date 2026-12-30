@@ -19,6 +19,13 @@ limit at £5,000 through 2030-31 and disapplies s21 for those years. From
 to the previous rounded year's limit. Future September CPI is a model
 forecast, not a known statutory future amount.
 
+s57 also raises Blind Person's Allowance (s38(1)) and the maximum and minimum
+Married Couple's Allowance (ss43, 45(3) and 46(3)) by the steps of the
+personal allowance, and the income limit above which Married Couple's
+Allowance falls (ss45(4) and 46(4)) by the percentage, rounded up to a
+multiple of £100 (s57(4)). None of these is frozen, so
+``add_married_and_blind_allowance_indexation`` projects them from 2027-28.
+
 Finance Act 2021 s5, as amended by Finance Act 2023 s5 and Finance Act 2026
 s10, sets the basic rate limit at £37,700 and the personal allowance at
 £12,570 for 2022-23 to 2030-31 and disapplies ss21 and 57 for those years.
@@ -41,6 +48,17 @@ them. The aligned NICs thresholds are aligned again after a change to one
 of them alone. An indexed value starts on 1 January unless a reform's change
 runs past that date without covering the year's 30 April sample, in which
 case it starts the day after the change.
+
+Two more limits follow from these. The higher rate limit, above which the
+additional rate starts, is twice the s35(1) allowance plus the s35(2) income
+at which the allowance starts to fall (s10(5A)). Finance Act 2023 s6(4) fixes
+it at £125,140 to 2027-28, and the formula gives the same amount while the
+allowance stays at £12,570, to 2030-31, which the file states. Dividends bear
+the dividend rates where they "would otherwise be charged at" the basic,
+higher or additional rate (s13(1) to (2A)), so the dividend scale's two limits
+equal the main ones after their own last stated values. A reform that changes
+the allowance or the income at which it starts to fall moves the higher rate
+limit in those later years, as s10(5A) does, unless it states that limit too.
 
 National Insurance
 ------------------
@@ -96,9 +114,9 @@ The values are computed when the parameters are processed. Every reform route
 (a reform dict, ``parameter_changes``, ``Reform.from_dict``) writes its changes
 onto the parameters before they are processed, as does a simulation modifier
 that resets and reprocesses them (as ``no_economic_assumptions`` does), so the
-values are rebuilt with the change: a changed CPI forecast moves all ten,
-and a change to the personal allowance or basic rate limit after 2030-31 also
-moves the aligned NICs thresholds (see ``policyengine_uk.utils.dated_reforms``).
+values are rebuilt with the change: a changed CPI forecast moves them all, and
+a change to the personal allowance or basic rate limit after 2030-31 also moves
+the limits that follow them (see ``policyengine_uk.utils.dated_reforms``).
 The exceptions edit the processed parameters, so they do not move the others:
 ``Scenario.apply`` on an already-built simulation, and a reform-dict key naming
 a single day or month (other than 1 January on a calendar-year series, such as
@@ -137,6 +155,9 @@ FILES_LAST_TAX_YEAR = "files_last_tax_year"
 INDEXED_THRESHOLDS = (
     "gov.hmrc.income_tax.allowances.personal_allowance.amount",
     "gov.hmrc.income_tax.rates.uk[1].threshold",
+    "gov.hmrc.income_tax.rates.uk[2].threshold",
+    "gov.hmrc.income_tax.rates.dividends[1].threshold",
+    "gov.hmrc.income_tax.rates.dividends[2].threshold",
     "gov.hmrc.income_tax.rates.savings_starter_rate.allowance",
     "gov.hmrc.national_insurance.class_1.employee_scale[1].threshold",
     "gov.hmrc.national_insurance.class_1.employee_scale[2].threshold",
@@ -145,6 +166,10 @@ INDEXED_THRESHOLDS = (
     "gov.hmrc.national_insurance.class_1.thresholds.apprentice_upper_secondary_threshold",
     "gov.hmrc.national_insurance.class_4.contribution_scale[1].threshold",
     "gov.hmrc.national_insurance.class_4.contribution_scale[2].threshold",
+    "gov.hmrc.income_tax.allowances.blind_persons_allowance.amount",
+    "gov.hmrc.income_tax.allowances.married_couples_allowance.maximum",
+    "gov.hmrc.income_tax.allowances.married_couples_allowance.minimum",
+    "gov.hmrc.income_tax.allowances.married_couples_allowance.income_limit",
 )
 
 
@@ -184,6 +209,20 @@ def index_savings_starting_rate_limit(previous: Decimal, increase: Decimal) -> D
         return previous
     amount = previous * (1 + increase)
     return round_up_to_multiple(amount, SAVINGS_STARTING_RATE_LIMIT_MULTIPLE)
+
+
+def higher_rate_limit(
+    personal_allowance: Decimal, income_limit: Decimal, previous: Decimal
+) -> Decimal:
+    """ITA 2007 s10(5A): where the additional rate starts.
+
+    ``income_limit`` is the s35(2) income at which the allowance starts to
+    fall. A reform that removes it with an infinite amount leaves the limit
+    where it was the year before.
+    """
+    if not income_limit.is_finite():
+        return previous
+    return 2 * personal_allowance + income_limit
 
 
 def weekly_equivalent(annual: Decimal) -> Decimal:
@@ -334,13 +373,19 @@ def add_threshold_indexation(parameters: ParameterNode) -> ParameterNode:
     class_1 = parameters.gov.hmrc.national_insurance.class_1
     class_4 = parameters.gov.hmrc.national_insurance.class_4
     personal_allowance_parameter = income_tax.allowances.personal_allowance.amount
+    income_limit_parameter = income_tax.allowances.personal_allowance.maximum_ANI
     basic_rate_limit_parameter = income_tax.rates.uk.brackets[1].threshold
+    higher_rate_limit_parameter = income_tax.rates.uk.brackets[2].threshold
+    dividend_brackets = income_tax.rates.dividends.brackets
     savings_starting_rate_limit_parameter = (
         income_tax.rates.savings_starter_rate.allowance
     )
     indexed = [
         personal_allowance_parameter,
         basic_rate_limit_parameter,
+        higher_rate_limit_parameter,
+        dividend_brackets[1].threshold,
+        dividend_brackets[2].threshold,
         savings_starting_rate_limit_parameter,
         class_1.employee_scale.brackets[1].threshold,
         class_1.employee_scale.brackets[2].threshold,
@@ -369,6 +414,19 @@ def add_threshold_indexation(parameters: ParameterNode) -> ParameterNode:
         increases,
         index_savings_starting_rate_limit,
     )
+    states_higher_rate_limit = stated_tax_year(higher_rate_limit_parameter)
+    additional_rate_start = {}
+    for year in years:
+        if states_higher_rate_limit(year):
+            additional_rate_start[year] = value_in_tax_year(
+                higher_rate_limit_parameter, year
+            )
+        else:
+            additional_rate_start[year] = higher_rate_limit(
+                personal_allowance[year],
+                value_in_tax_year(income_limit_parameter, year),
+                additional_rate_start[year - 1],
+            )
     higher_rate_threshold = {
         year: personal_allowance[year] + basic_rate_limit[year] for year in years
     }
@@ -381,6 +439,9 @@ def add_threshold_indexation(parameters: ParameterNode) -> ParameterNode:
 
     write_unstated_tax_years(personal_allowance_parameter, personal_allowance)
     write_unstated_tax_years(basic_rate_limit_parameter, basic_rate_limit)
+    write_unstated_tax_years(higher_rate_limit_parameter, additional_rate_start)
+    write_unstated_tax_years(dividend_brackets[1].threshold, basic_rate_limit)
+    write_unstated_tax_years(dividend_brackets[2].threshold, additional_rate_start)
     write_unstated_tax_years(
         savings_starting_rate_limit_parameter, savings_starting_rate_limit
     )
@@ -410,5 +471,34 @@ def add_threshold_indexation(parameters: ParameterNode) -> ParameterNode:
         class_1.employer_scale.brackets[1].threshold, secondary_threshold
     )
     for parameter in indexed:
+        (parameter.metadata or {}).pop(FILES_LAST_TAX_YEAR, None)
+    return parameters
+
+
+def add_married_and_blind_allowance_indexation(
+    parameters: ParameterNode,
+) -> ParameterNode:
+    """Index Blind Person's Allowance and Married Couple's Allowance after their
+    last stated values, each year from the rounded amount of the year before
+    (ITA 2007 s57(3) and (4)).
+
+    Runs after ``create_economic_assumption_indices``, like
+    ``add_threshold_indexation``.
+    """
+    increases = september_cpi_increases(parameters)
+    allowances = parameters.gov.hmrc.income_tax.allowances
+    married_couples_allowance = allowances.married_couples_allowance
+    for parameter, step in (
+        (allowances.blind_persons_allowance.amount, index_personal_allowance),
+        (married_couples_allowance.maximum, index_personal_allowance),
+        (married_couples_allowance.minimum, index_personal_allowance),
+        # s57(4) rounds the raised limit to £100, as s21(3) does the basic rate
+        # limit.
+        (married_couples_allowance.income_limit, index_basic_rate_limit),
+    ):
+        years = range(last_stated_tax_year(parameter), max(increases) + 1)
+        write_unstated_tax_years(
+            parameter, tax_year_path(parameter, years, increases, step)
+        )
         (parameter.metadata or {}).pop(FILES_LAST_TAX_YEAR, None)
     return parameters

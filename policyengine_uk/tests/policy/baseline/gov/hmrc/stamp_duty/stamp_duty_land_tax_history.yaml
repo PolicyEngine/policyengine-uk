@@ -235,32 +235,25 @@
     stamp_duty_land_tax: [10_000, 7_250, 22_000]
 
 - name: Lease rent pays 1% above each year's nil band
-  # A £100,000 rent on £200,000 already paid: 1% of the rent above the nil
-  # band (Finance Act 2003 Sch5 para 2(3)). The nil band is £125,000 in
-  # 2020, 2022 and 2025, £500,000 in 2021 (2020 Act s1(4)) and £250,000 in
-  # 2023 and 2024 (2023 Act s1(4)).
+  # A lease granted in each year with rent worth £300,000 over its term: 1% of
+  # the value above the nil band (Finance Act 2003 Sch5 para 2(3)). The nil
+  # band is £125,000 in 2020, 2022 and 2025 (1% of £175,000), £500,000 in 2021
+  # (2020 Act s1(4)) and £250,000 in 2023 and 2024 (2023 Act s1(4)).
   period: 2020
   absolute_error_margin: 0.01
   input:
-    cumulative_residential_rent:
-      2020: 200_000
-      2021: 200_000
-      2022: 200_000
-      2023: 200_000
-      2024: 200_000
-      2025: 200_000
-    rent:
-      2020: 100_000
-      2021: 100_000
-      2022: 100_000
-      2023: 100_000
-      2024: 100_000
-      2025: 100_000
+    new_residential_lease_rent_net_present_value:
+      2020: 300_000
+      2021: 300_000
+      2022: 300_000
+      2023: 300_000
+      2024: 300_000
+      2025: 300_000
   output:
     sdlt_on_residential_property_rent:
-      2020: 1_000
+      2020: 1_750
       2021: 0
-      2022: 1_000
+      2022: 1_750
       2023: 500
       2024: 500
-      2025: 1_000
+      2025: 1_750

@@ -1461,12 +1461,14 @@ parameters:
     row: "2026-27 'Limited Capability for Work and Work-Related Activity amount' (new-claimant row)"
     values:
       2026: 217.26
+  # 2021 is DWP's October 2021 to March 2022 row. The April to September row adds
+  # the £86.67 in standard_allowance.temporary_increase.
   gov.dwp.universal_credit.standard_allowance.amount.COUPLE_OLD:
     row: "UC Standard allowance - Joint claimants, one or both 25 or over"
     values:
       2019: 498.89
       2020: 594.04
-      2021: 596.58
+      2021: 509.91
       2022: 525.72
       2023: 578.82
       2024: 617.6
@@ -1477,7 +1479,7 @@ parameters:
     values:
       2019: 395.2
       2020: 488.59
-      2021: 490.6
+      2021: 403.93
       2022: 416.45
       2023: 458.51
       2024: 489.23
@@ -1488,7 +1490,7 @@ parameters:
     values:
       2019: 317.82
       2020: 409.89
-      2021: 411.51
+      2021: 324.84
       2022: 334.91
       2023: 368.74
       2024: 393.45
@@ -1499,7 +1501,7 @@ parameters:
     values:
       2019: 251.77
       2020: 342.72
-      2021: 344
+      2021: 257.33
       2022: 265.31
       2023: 292.11
       2024: 311.68

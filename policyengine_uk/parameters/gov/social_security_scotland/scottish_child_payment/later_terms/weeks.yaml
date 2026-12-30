@@ -1,0 +1,21 @@
+description: The number of weeks in the year for which Social Security Scotland pays Scottish Child Payment on terms that began partway through the year.
+# 2020-21: applications made in the 14 weeks from 9 November 2020 count as made
+# on 16 February 2021 (SSI 2020/351 regulations 24 and 25), seven weeks before
+# 6 April 2021. 2022-23: the new terms began on Monday 14 November 2022 (SSI
+# 2022/336 regulation 1), and 20 whole weeks end by 2 April 2023. The other weeks
+# of the model's 52-week year take scottish_child_payment.amount and max_age.
+values:
+  0001-01-01: 0
+  2020-04-06: 7
+  2021-04-06: 0
+  2022-04-06: 20
+  2023-04-06: 0
+metadata:
+  unit: week
+  period: year
+  label: Scottish Child Payment weeks on later terms
+  reference:
+    - title: The Scottish Child Payment Regulations 2020, regulations 24 and 25
+      href: https://www.legislation.gov.uk/ssi/2020/351/regulation/25/2020-11-09
+    - title: The Social Security (Miscellaneous Amendment and Transitional Provision) (Scotland) Regulations 2022, regulation 1
+      href: https://www.legislation.gov.uk/ssi/2022/336/regulation/1/made

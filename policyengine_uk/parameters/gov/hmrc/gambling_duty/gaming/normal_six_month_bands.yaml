@@ -24,7 +24,7 @@ metadata:
   type: marginal_rate
   unit: /1
   threshold_unit: currency-GBP
-  label: normal six-month casino gaming duty bands
+  label: Normal six-month casino gaming duty bands
   reference:
   - title: Finance Act 1997, section 11(2), as at 6 April 2024
     href: https://www.legislation.gov.uk/ukpga/1997/16/section/11/2024-04-06

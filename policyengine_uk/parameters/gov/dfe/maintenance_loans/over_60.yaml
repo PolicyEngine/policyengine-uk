@@ -14,6 +14,15 @@ max_amount:
       - title: "Student finance: how you're assessed and paid 2026 to 2027"
         href: https://www.gov.uk/government/publications/student-finance-how-youre-assessed-and-paid/student-finance-how-youre-assessed-and-paid-2026-to-2027
   values:
+    2016-01-01: 3_469
+    2017-01-01: 3_566
+    2018-01-01: 3_680
+    2019-01-01: 3_783
+    2020-01-01: 3_893
+    2021-01-01: 4_014
+    2022-01-01: 4_106
+    2023-01-01: 4_221
+    2024-01-01: 4_327
     2025-01-01: 4_461
     2026-01-01: 4_582
 reduction_per_pound:
@@ -31,6 +40,15 @@ reduction_per_pound:
       - title: "Student finance: how you're assessed and paid 2026 to 2027"
         href: https://www.gov.uk/government/publications/student-finance-how-youre-assessed-and-paid/student-finance-how-youre-assessed-and-paid-2026-to-2027
   values:
+    2016-01-01: 5.46
+    2017-01-01: 5.31
+    2018-01-01: 5.15
+    2019-01-01: 5.01
+    2020-01-01: 4.87
+    2021-01-01: 4.73
+    2022-01-01: 4.63
+    2023-01-01: 4.51
+    2024-01-01: 4.4
     2025-01-01: 4.27
     2026-01-01: 4.16
 minimum_amount:
@@ -48,5 +66,14 @@ minimum_amount:
       - title: "Student finance: how you're assessed and paid 2026 to 2027"
         href: https://www.gov.uk/government/publications/student-finance-how-youre-assessed-and-paid/student-finance-how-youre-assessed-and-paid-2026-to-2027
   values:
+    2016-01-01: 50
+    2017-01-01: 50
+    2018-01-01: 50
+    2019-01-01: 50
+    2020-01-01: 50
+    2021-01-01: 50
+    2022-01-01: 50
+    2023-01-01: 50
+    2024-01-01: 50
     2025-01-01: 50
     2026-01-01: 50

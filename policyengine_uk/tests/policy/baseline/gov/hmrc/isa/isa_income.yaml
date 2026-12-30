@@ -1,4 +1,4 @@
-# ISA Regulations1998 reg22; additive current household-input convention.
+# ISA Regulations 1998 reg 22; additive current household-input convention.
 # SI 2026/1218 reg 12 revokes the final charge on cash interest in non-cash ISAs
 # (SI 2026/1018 reg 15) from 6 April 2027, so the charge is tested as a reform.
 
@@ -121,5 +121,5 @@
     individual_savings_account_dividend_income: 300
   output:
     total_income: 33_000
-    # Step1 ordinary investment income3000, less the300 disregard, plus wages.
+    # Step 1 ordinary investment income 3000, less the 300 disregard, plus wages.
     tax_credits_current_year_income: 32_700

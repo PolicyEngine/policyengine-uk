@@ -131,12 +131,13 @@ def test_actual_class_1_curves_charge_the_excess_once(pair, year):
     # Independent piecewise annual curves, not the reporting measures.
     def employee(earnings):
         pt, uel = (
-            p.thresholds.primary_threshold * 52,
-            p.thresholds.upper_earnings_limit * 52,
+            p.employee_scale.components[1].threshold * 52,
+            p.employee_scale.components[2].threshold * 52,
         )
         liability = (
-            np.minimum(np.maximum(earnings - pt, 0), uel - pt) * p.rates.employee.main
-            + np.maximum(earnings - uel, 0) * p.rates.employee.additional
+            np.minimum(np.maximum(earnings - pt, 0), uel - pt)
+            * p.employee_scale.components[1].rate
+            + np.maximum(earnings - uel, 0) * p.employee_scale.components[2].rate
         )
         return np.where(
             np.array([False, False, False, False, True, True, True, True, True]),
@@ -149,10 +150,10 @@ def test_actual_class_1_curves_charge_the_excess_once(pair, year):
         unlimited, "national_insurance", year
     )
     np.testing.assert_allclose(actual_employee, expected_employee, atol=0.02, rtol=1e-6)
-    st = p.thresholds.secondary_threshold * 52
+    st = p.employer_scale.components[1].threshold * 52
     expected_employer = (
         np.maximum(wages + excess - st, 0) - np.maximum(wages - st, 0)
-    ) * p.rates.employer
+    ) * p.employer_scale.components[1].rate
     np.testing.assert_allclose(
         values(capped, "ni_class_1_employer", year)
         - values(unlimited, "ni_class_1_employer", year),
@@ -161,7 +162,7 @@ def test_actual_class_1_curves_charge_the_excess_once(pair, year):
         rtol=1e-6,
     )
     # £49k crosses the UEL: each slice, rather than all £3k at one rate.
-    assert 0 < expected_employee[4] < 3_000 * p.rates.employee.main
+    assert 0 < expected_employee[4] < 3_000 * p.employee_scale.components[1].rate
 
 
 def test_dc_inputs_and_final_household_effect_conserve_real_payments(pair):
@@ -241,8 +242,8 @@ def test_ni_reporting_measures_equal_the_change_in_class_1_liability(pair):
         assert values(capped, "salary_sacrifice_pension_ni_employee", year)[0] == 0
         assert values(capped, "salary_sacrifice_pension_ni_employer", year)[
             0
-        ] == pytest.approx(28_000 * p.rates.employer, abs=0.02)
-        assert 28_000 * p.rates.employer == pytest.approx(4_200)
+        ] == pytest.approx(28_000 * p.employer_scale.components[1].rate, abs=0.02)
+        assert 28_000 * p.employer_scale.components[1].rate == pytest.approx(4_200)
         assert np.all(values(capped, "salary_sacrifice_returned_to_income", year) == 0)
 
 

@@ -1,0 +1,207 @@
+- name: Belfast pension-age Housing Benefit counts taxable receipts
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    age: 72
+    region: NORTHERN_IRELAND
+    local_authority: BELFAST
+    would_claim_pc: false
+    would_claim_uc: false
+    state_pension: 12570
+    private_pension_income: 1500
+    part_2_capital_income_in_private_pension: 1500
+    part_2_capital_income: 1500
+    part_2_capital_value: 10001
+  output:
+    # State pension uses the allowance. Add 80% of counted receipts.
+    housing_benefit_applicable_income: 13770
+
+- name: Belfast pension-age Housing Benefit excludes receipts at the limit
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    age: 72
+    region: NORTHERN_IRELAND
+    local_authority: BELFAST
+    would_claim_pc: false
+    would_claim_uc: false
+    state_pension: 12570
+    private_pension_income: 1500
+    part_2_capital_income_in_private_pension: 1500
+    part_2_capital_income: 1500
+    part_2_capital_value: 10000
+  output:
+    # State pension uses the allowance. Add 80% of counted receipts.
+    housing_benefit_applicable_income: 12570
+
+- name: England pension-age Housing Benefit excludes receipts at the limit
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    age: 72
+    region: SOUTH_EAST
+    local_authority: MAIDSTONE
+    would_claim_pc: false
+    would_claim_uc: false
+    state_pension: 12570
+    private_pension_income: 1500
+    part_2_capital_income_in_private_pension: 1500
+    part_2_capital_income: 1500
+    part_2_capital_value: 10000
+  output:
+    # State pension uses the allowance. Add 80% of counted receipts.
+    housing_benefit_applicable_income: 12570
+
+- name: England pension-age Housing Benefit counts taxable receipts
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    age: 72
+    region: SOUTH_EAST
+    local_authority: MAIDSTONE
+    would_claim_pc: false
+    would_claim_uc: false
+    state_pension: 12570
+    private_pension_income: 1500
+    part_2_capital_income_in_private_pension: 1500
+    part_2_capital_income: 1500
+    part_2_capital_value: 10001
+  output:
+    # State pension uses the allowance. Add 80% of counted receipts.
+    housing_benefit_applicable_income: 13770
+
+# SR 2006/406 Sch 6 paras 12, 13, 15 and 16 disregard the same payments as
+# Great Britain's Sch 5 paras 11, 12, 14 and 15, so the same default applies.
+- name: Belfast pension-age Housing Benefit uses the reported payment disregard as in England
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    age: 72
+    region: NORTHERN_IRELAND
+    local_authority: BELFAST
+    would_claim_pc: false
+    would_claim_uc: false
+    state_pension: 12570
+    private_pension_income: 1500
+    part_2_capital_income_in_private_pension: 1500
+    part_2_capital_income: 1500
+    part_2_capital_value: 10001
+    part_2_capital_income_disregarded: 500
+  output:
+    # 12,570 + (1,500 - 500) x 80%.
+    housing_benefit_applicable_income: 13370
+
+- name: Belfast pension-age Housing Benefit uses the reported Housing Benefit disregard
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    age: 72
+    region: NORTHERN_IRELAND
+    local_authority: BELFAST
+    would_claim_pc: false
+    would_claim_uc: false
+    state_pension: 12570
+    private_pension_income: 1500
+    part_2_capital_income_in_private_pension: 1500
+    part_2_capital_income: 1500
+    part_2_capital_value: 10001
+    part_2_capital_income_disregarded_for_housing_benefit_supplied: true
+    part_2_capital_income_disregarded_for_housing_benefit: 500
+  output:
+    # State pension uses the allowance. Add 80% of counted receipts.
+    housing_benefit_applicable_income: 13370
+
+- name: Belfast pension-age Housing Benefit counts trust receipts
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    age: 72
+    region: NORTHERN_IRELAND
+    local_authority: BELFAST
+    would_claim_pc: false
+    would_claim_uc: false
+    state_pension: 10000
+    miscellaneous_income: 1500
+    part_2_capital_income: 1500
+    part_2_capital_value: 10001
+  output:
+    # Both amounts together are below the personal allowance.
+    housing_benefit_applicable_income: 11500
+
+- name: Belfast pension-age Housing Benefit excludes trust receipts at the limit
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    age: 72
+    region: NORTHERN_IRELAND
+    local_authority: BELFAST
+    would_claim_pc: false
+    would_claim_uc: false
+    state_pension: 10000
+    miscellaneous_income: 1500
+    part_2_capital_income: 1500
+    part_2_capital_value: 10000
+  output:
+    # Both amounts together are below the personal allowance.
+    housing_benefit_applicable_income: 10000
+
+- name: Belfast counts only the net interest on Part 2 capital above the limit
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    age: 72
+    region: NORTHERN_IRELAND
+    local_authority: BELFAST
+    would_claim_pc: false
+    would_claim_uc: false
+    state_pension: 17570
+    savings_interest_income: 1500
+    part_2_capital_income_source: SAVINGS_INTEREST_INCOME
+    part_2_capital_income: 1500
+    part_2_capital_value: 10001
+  output:
+    # Pension uses the personal allowance and exhausts the savings starting
+    # rate band. Tax is 20% of £5,000 plus 20% of interest above £1,000.
+    # £17,570 + £1,500 - £1,000 - £100 = £17,970.
+    housing_benefit_applicable_income: 17970
+
+- name: A Belfast couple's Part 2 capital is added together
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    people:
+      claimant:
+        age: 72
+        state_pension: 10000
+        miscellaneous_income: 1500
+        part_2_capital_income: 1500
+        part_2_capital_value: 6000
+      partner:
+        age: 72
+        part_2_capital_value: 4001
+    benunits:
+      couple:
+        members: [claimant, partner]
+        would_claim_pc: false
+        would_claim_uc: false
+    households:
+      home:
+        members: [claimant, partner]
+        region: NORTHERN_IRELAND
+        local_authority: BELFAST
+  output:
+    housing_benefit_applicable_income: 11500
+
+- name: Working-age Housing Benefit in Belfast still leaves out marked receipts
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    age: 50
+    region: NORTHERN_IRELAND
+    local_authority: BELFAST
+    would_claim_uc: false
+    miscellaneous_income: 1500
+    part_2_capital_income: 1500
+    part_2_capital_value: 10001
+  output:
+    housing_benefit_applicable_income: 0

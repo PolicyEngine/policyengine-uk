@@ -1,6 +1,6 @@
 from policyengine_uk.model_api import *
 from policyengine_uk.utils.uc_work_related_requirements import (
-    other_member_of_single_claim,
+    has_claimant_with_lcwra,
 )
 
 
@@ -37,15 +37,28 @@ class uc_LCWRA_element(Variable):
     ]
 
     def formula(benunit, period, parameters):
-        p = parameters(period).gov.dwp.universal_credit.elements.disabled
-        person = benunit.members
+        # The scenario applies both regulation 36 rates through the data
+        # projection. Section 2 of the UC Act 2025 has no such end date.
+        # Import here because the scenario wraps this variable.
+        from policyengine_uk.scenarios.uc_reform import (
+            NEW_CLAIMANT_STATUS,
+            REBALANCING_YEARS,
+            _at_rebalancing_amounts,
+        )
+
+        uc = parameters(period).gov.dwp.universal_credit
+        year = period.start.year
+        if year > REBALANCING_YEARS[-1] and uc.rebalancing.active:
+            return _at_rebalancing_amounts(
+                benunit.simulation,
+                year,
+                has_claimant_with_lcwra(benunit, period),
+                benunit(NEW_CLAIMANT_STATUS, period),
+            )
+        p = uc.elements.disabled
         # Reg. 27(1): the element is "in respect of the fact that a claimant
-        # has limited capability for work and work-related activity".
-        claimant = person(
-            "is_uc_assessed_claimant", period
-        ) & ~other_member_of_single_claim(person, period)
-        limited_capability = claimant & person("uc_limited_capability_for_WRA", period)
-        # Reg. 27(4)(a): "In the case of joint claimants, where each of them
-        # has limited capability for work and work-related activity, the
-        # award is only to include one LCWRA element".
-        return benunit.any(limited_capability) * p.amount * MONTHS_IN_YEAR
+        # has limited capability for work and work-related activity". Reg.
+        # 27(4)(a): "In the case of joint claimants, where each of them has
+        # limited capability for work and work-related activity, the award is
+        # only to include one LCWRA element".
+        return has_claimant_with_lcwra(benunit, period) * p.amount * MONTHS_IN_YEAR

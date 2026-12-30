@@ -24,7 +24,8 @@
 #   SINGLE_YOUNG £311.68 a month in 2024-25 and £338.58 in 2026-27;
 #   COUPLE_OLD £617.60 in 2024-25; the child amount for a child born after
 #   5 April 2017 £287.92 in 2024-25 (elements/child/amount.yaml).
-#   Child Tax Credit child element £3,455 a year in 2024-25
+#   Child Tax Credit child element £3,455 a year in 2024-25,
+#   which is £9.47 a day or £3,456.55
 #   (tax_credits/child_tax_credit/elements/child_element.yaml).
 
 - name: An 18-year-old claimant's own income-related ESA report leaves them a qualifying young person once they claim Universal Credit.
@@ -182,7 +183,7 @@
 - name: An 18-year-old lone parent's own Child Tax Credit report excludes them while they don't claim Universal Credit.
   # Tax credits pay in 2024 and the claimant doesn't claim Universal Credit,
   # so the model pays Child Tax Credit for the child born after 5 April 2017:
-  # the child element of 3,455, with no family element and no income to taper
+  # the child element of 3,456.55, with no family element and no income to taper
   # it.
   period: 2024
   absolute_error_margin: 0.01
@@ -208,7 +209,7 @@
         tenure_type: OWNED_OUTRIGHT
   output:
     is_CTC_eligible: true
-    child_tax_credit: 3_455
+    child_tax_credit: 3_456.55
     is_qualifying_young_person_for_universal_credit: [false, false]
     universal_credit: 0
 
@@ -250,7 +251,7 @@
 
 - name: An 18-year-old claimant whose partner reports the couple's Child Tax Credit isn't a qualifying young person while the couple doesn't claim Universal Credit.
   # Tax credits pay in 2024 and the couple doesn't claim Universal Credit, so
-  # the model pays the couple's Child Tax Credit (child element 3,455) and the
+  # the model pays the couple's Child Tax Credit (child element 3,456.55) and the
   # claimant shares the joint award.
   period: 2024
   absolute_error_margin: 0.01
@@ -279,7 +280,7 @@
         tenure_type: OWNED_OUTRIGHT
   output:
     is_CTC_eligible: true
-    child_tax_credit: 3_455
+    child_tax_credit: 3_456.55
     is_qualifying_young_person_for_universal_credit: [false, false, false]
     universal_credit: 0
 

@@ -1,0 +1,14 @@
+description: Weekly work-related activity component of contributory Employment and Support Allowance. It ended for new claims on 3 April 2017; claimants who kept it after then are not modelled.
+metadata:
+  label: Contributory ESA work-related activity component
+  unit: currency-GBP
+  period: week
+  economy: false
+  reference:
+    - title: Employment and Support Allowance Regulations 2013 (SI 2013/379) reg. 62
+      href: https://www.legislation.gov.uk/uksi/2013/379/regulation/62
+    - title: Welfare Reform and Work Act 2016 s. 15
+      href: https://www.legislation.gov.uk/ukpga/2016/7/section/15
+values:
+  2015-04-01: 29.05
+  2017-04-03: 0

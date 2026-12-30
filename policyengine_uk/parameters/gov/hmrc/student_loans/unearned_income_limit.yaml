@@ -1,0 +1,12 @@
+description: Student loan repayments leave out a borrower's unearned income of up to this amount a year. Where it is higher, all of it counts.
+values:
+  2015-04-06: 2_000
+metadata:
+  unit: currency-GBP
+  period: year
+  label: Student loan unearned income limit
+  reference:
+    - title: SI 2009/470 reg. 29(4)(c) and (5)
+      href: https://www.legislation.gov.uk/uksi/2009/470/regulation/29
+    - title: HMRC Collection of Student Loans Manual CSLM16035
+      href: https://www.gov.uk/hmrc-internal-manuals/collection-of-student-loans-manual/cslm16035

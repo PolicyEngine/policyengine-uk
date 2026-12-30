@@ -482,6 +482,36 @@ def test_someone_listed_in_no_family_does_not_get_the_neighbours_award(
     assert simulation.calculate("rent", 2026).tolist() == [6_000, 0]
 
 
+@pytest.mark.parametrize("empty_first", [True, False])
+@pytest.mark.parametrize("nobody", [{"members": []}, {}])
+def test_an_empty_home_is_not_given_to_somebody_listed_nowhere(empty_first, nobody):
+    empty = {
+        "benunits": {"empty": {**nobody, "universal_credit": {2026: 0}}},
+        "households": {"empty": {**nobody, "council_tax": {2026: 1_650}}},
+    }
+    lived_in = {
+        "benunits": {"a": {"members": ["a"], "universal_credit": {2026: 0}}},
+        "households": {"a": {"members": ["a"], "council_tax": {2026: 1_200}}},
+    }
+    order = (empty, lived_in) if empty_first else (lived_in, empty)
+    simulation = Simulation(
+        situation={
+            "people": {
+                "a": {"age": {2026: 40}, "employment_income": {2026: 60_000}},
+                "b": {"age": {2026: 35}},
+            },
+            **{kind: {**order[0][kind], **order[1][kind]} for kind in empty},
+        }
+    )
+    values = {
+        name: simulation.calculate(name, 2026, map_to="person").tolist()
+        for name in ("council_tax", "universal_credit")
+    }
+    assert values["council_tax"] == [1_200, 0]
+    # The single standard allowance of £424.90 a month.
+    assert values["universal_credit"] == pytest.approx([0, 424.90 * 12], abs=0.05)
+
+
 @pytest.mark.parametrize("listed", ["one home", "two homes"])
 def test_someone_listed_in_no_household_pays_nobody_elses_rent(listed):
     # Core repeats the first home's rent for them, or stops with an error
@@ -532,8 +562,9 @@ def test_an_exported_simulation_reloads_the_same():
     names = ("personal_allowance", "care_hours", "current_education", "income_tax")
     original = Simulation(situation=situation)
     exported = Simulation(situation=situation)
-    assert exported.to_input_dict()["care_hours"]["2026"] == [35, 10]
-    reloaded = Simulation(dataset=exported.to_input_dataframe())
+    frame = exported.to_input_dataframe()
+    assert frame["care_hours__2026"].tolist() == [35, 10]
+    reloaded = Simulation(dataset=frame)
     for name in names:
         assert (
             np.asarray(reloaded.calculate(name, 2026)).tolist()
@@ -655,3 +686,33 @@ def test_landlords_choice_beside_someone_given_a_tax_or_payment(given, reform):
     beside = simulate(2026, couple, neighbour(age=70, **{given: value}), **options)
     outputs = ("uses_property_allowance", "income_tax", "household_net_income")
     assert_same_first_home(alone, beside, 2026, outputs)
+
+
+@pytest.mark.parametrize("position", [0, 2], ids=["first", "last"])
+@pytest.mark.parametrize("month", ["2026-01", "2026-05", "2026-12"])
+def test_one_month_beside_years_with_different_months(position, month):
+    from policyengine_core.periods import period as period_
+
+    from policyengine_uk.utils.unrelated_inputs import unrelated_rows
+
+    payment = "ni_class_1_employee"
+    flag = "school_meals_registered_pupil"
+    single = one_adult("single", **{payment: {month: 7}, flag: {month: True}})
+    homes = [
+        one_adult(
+            "march", **{payment: {"2026-03": 60, 2026: 1160}, flag: {2026: False}}
+        ),
+        one_adult("july", **{payment: {"2026-07": 10, 2026: 120}, flag: {2026: True}}),
+    ]
+    homes.insert(position, single)
+    alone = simulate(2026, single)
+    mixed = simulate(2026, *homes)
+    for when in MONTHS:
+        # A flag may carry forward, but that does not make it a new entry.
+        for name in (payment, flag):
+            missing = unrelated_rows(mixed.get_holder(name), period_(when), "default")
+            assert bool(missing is not None and missing[position]) == (when != month)
+        assert mixed.calculate(flag, when)[position] == alone.calculate(flag, when)[0]
+        assert mixed.calculate(payment, when)[position] == pytest.approx(
+            7 if when == month else 0, abs=0.01
+        )

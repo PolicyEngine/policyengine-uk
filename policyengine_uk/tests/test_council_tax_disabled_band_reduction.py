@@ -95,7 +95,10 @@ def test_drawn_homes_pay_less_and_neighbours_do_not_matter(year):
     # The discount is taken from the reduced amount (regulation 4(4) and (5)).
     rates = simulation.calculate("council_tax_discount_rate", year)
     net = simulation.calculate("simulated_council_tax_less_discounts", year)
-    assert list(net) == pytest.approx(list(taxes * (1 - rates)), abs=0.01)
+    # A home where everyone is under 18 is exempt, so nothing is due.
+    adults_live_there = [max(home[4]) >= 18 for home in homes]
+    due = taxes * (1 - rates) * adults_live_there
+    assert list(net) == pytest.approx(list(due), abs=0.01)
 
 
 def test_band_i_outside_wales_is_left_alone():

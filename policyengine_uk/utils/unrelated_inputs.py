@@ -36,6 +36,9 @@ from policyengine_core.errors import CycleError, SpiralError
 from policyengine_core.periods import period as period_
 from policyengine_core.simulations.simulation import _latest_input_key
 
+from policyengine_uk.utils.input_omissions import _record_omissions
+
+
 ATTRIBUTE = "_unrelated_omissions"
 
 # The State Pension split settles its inputs person by person, from its own
@@ -88,16 +91,32 @@ def _households_with(simulation, population, rows):
 
 
 def record_unrelated_omissions(simulation, builder) -> None:
-    """Put on each holder the rows ``utils.situation_builder`` found were
-    given nothing for an input that another household was given."""
-    for name, omissions in builder.unrelated_omissions.items():
+    """A household omitted an entry only if none of its rows supplied it."""
+    if builder.entity_counts.get("households", 0) < 2:
+        return
+    for name, periods in builder.input_rows.items():
+        entity = builder.get_variable_entity(name)
+        if all(
+            len(rows) == builder.entity_counts[entity.plural]
+            for _, rows in periods.values()
+        ):
+            continue
         holder = simulation.get_holder(name)
+        population = holder.population
+        omitted = getattr(holder, "_split_omissions", None)
+        if omitted is None:
+            omitted = _record_omissions(population, builder, name)
+        if not omitted:
+            continue
+        homes = _household_of_rows(simulation, population.entity.key)
         stored = set(holder.get_input_periods("default"))
-        kept = {
-            ("default", when): rows
-            for when, rows in omissions.items()
-            if when in stored
-        }
+        kept = {}
+        for slot, missing in omitted.items():
+            if slot[1] not in stored:
+                continue
+            absent = (homes >= 0) & ~np.isin(homes, homes[~missing])
+            if absent.any():
+                kept[slot] = absent
         if kept:
             setattr(holder, ATTRIBUTE, kept)
             simulation._has_unrelated_omissions = True
@@ -346,6 +365,13 @@ def fill_rows(missing, value, stored):
     return _choose(missing, value, stored)
 
 
+def entered_in_period(population, name, period):
+    """Whether this formula's households entered the exact period."""
+    holder = population.get_holder(name)
+    periods = holder.get_input_periods(population.simulation.branch_name)
+    return period in periods and not told_not_supplied(population, name, period)
+
+
 def periods_told_of(population, variable_name, periods) -> list:
     """``periods``, those a formula read from the variable's holder, without
     the ones the households it is worked out for were given nothing for."""
@@ -412,6 +438,16 @@ def finish_run(token) -> None:
     _answers.reset(token)
 
 
+def households_told_so(simulation, answers, needed=None):
+    """The households, of those in ``needed`` where it is given, that were
+    given exactly the inputs a run of a formula was told were supplied, among
+    those it asked about."""
+    told = np.ones(simulation.populations["household"].count, dtype=bool)
+    for key, missing in answers.asked.items():
+        told &= missing == (key in answers.not_supplied)
+    return told if needed is None else told & needed
+
+
 def separate_households(simulation, variable, period, first, answers, run, needed=None):
     """``first``, the result of the variable's formula, with the rows of each
     household that was not given an input the formula asked about replaced by
@@ -422,9 +458,7 @@ def separate_households(simulation, variable, period, first, answers, run, neede
     the two would add to the depth of every formula's stack."""
     asked = dict(answers.asked)
     rows = _household_of_rows(simulation, variable.entity.key)
-    done = np.ones(simulation.populations["household"].count, dtype=bool)
-    for key, missing in asked.items():
-        done &= missing == (key in answers.not_supplied)
+    done = households_told_so(simulation, answers)
     if needed is not None:
         done |= ~needed
     if done.all():

@@ -20,9 +20,10 @@
     reduced_rate_vat_consumption: 1_000
   output:
     # The deprecated combined factor has one undated value, so 2024 takes the
-    # two factors' product too: 2,050 / 0.483
-    vat: 4_244.31
-    baseline_vat: 4_244.31
+    # two factors' product too, less the fees' share of 2024-25 receipts:
+    # 2,050 / 0.483 x (1 - 0.002690) = 4,232.89
+    vat: 4_232.89
+    baseline_vat: 4_232.89
 
 - name: With both factors at one, VAT is the statutory liability on recorded consumption
   period: 2025

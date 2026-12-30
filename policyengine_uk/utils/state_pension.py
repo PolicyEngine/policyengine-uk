@@ -2,8 +2,10 @@ import warnings
 from typing import NamedTuple, Tuple
 
 import numpy as np
-from policyengine_core.periods import key_period_size, period as period_
+from policyengine_core.holders.helpers import get_stored_input
+from policyengine_core.periods import period as period_
 
+from policyengine_uk.utils.input_omissions import _record_omissions
 from policyengine_uk.model_api import WEEKS_IN_YEAR
 from policyengine_uk.utils.household_subset import WHOLE_POPULATION
 from policyengine_uk.utils.supplied_inputs import (
@@ -17,6 +19,7 @@ from policyengine_uk.variables.gov.dwp.state_pension_age_addition import (
     state_pension_data_year,
 )
 
+SEPTEMBER_STATUS = "is_before_first_september_following_16th_birthday"
 FLAT_SHARE = "state_pension_flat_share"
 ADDON_WEEKLY_BASE = "state_pension_addon_weekly_base"
 SPLIT_TYPE = "state_pension_split_type"
@@ -114,56 +117,36 @@ def _abolished(simulation, name, period) -> bool:
         return False
 
 
-def record_split_omissions(person, builder):
-    """Keep the row information lost when Core fills other people with zero.
+def record_split_omissions(person, situation, builder, *, extra_names=()):
+    """Keep the row information lost when Core fills omitted amounts with zero."""
+    from policyengine_uk.utils.statutory_parental_pay import WEEKS
 
-    ``builder`` is the ``utils.situation_builder.SituationBuilder`` that
-    stored the inputs, each household's as if it were alone."""
-    for name in (FLAT_SHARE, ADDON_WEEKLY_BASE):
-        given = builder.given.get(name)
-        if not given:
+    week_inputs = [name for names in WEEKS.values() for name in names]
+    family_inputs = ("benunit_rent", "is_couple", "relation_type")
+    for name in (
+        FLAT_SHARE,
+        ADDON_WEEKLY_BASE,
+        SEPTEMBER_STATUS,
+        *week_inputs,
+        *extra_names,
+        *family_inputs,
+    ):
+        if name not in builder.input_buffer:
             continue
-        homes = builder.household_of_rows(person.entity)
-        # The people of each household given each period.
-        supplied = {}
-        for row in sorted(given):
-            own = supplied.setdefault(int(homes[row]), {})
-            for when in given[row]:
-                own.setdefault(when, set()).add(row)
-
-        holder = person.get_holder(name)
-        stores = {}
-        for own in supplied.values():
-            # Core's finalize_variables_init sorts the buffered periods with
-            # key_period_size: by unit, then by the size as text.
-            # A year replaces its own array, including any explicit zeros.
-            kept = {}
-            for when in sorted(map(period_, own), key=key_period_size):
-                rows = own[str(when)]
-                if when.unit == "year":
-                    kept[holder._storage_period(when)] = rows
-                    continue
-                # set_input_dispatch_by_period fills only empty years and
-                # carries an existing year's array forward into later gaps.
-                start = when.start
-                end = start.offset(when.size, when.unit)
-                while start < end:
-                    annual = holder._storage_period(start.period("year"))
-                    rows = kept.setdefault(annual, rows)
-                    start = start.offset(1, "year")
-            for annual, rows in kept.items():
-                stores[annual] = stores.get(annual, set()) | rows
-
-        # Each axis cell repeats the prototype in row order. Core's expanded
-        # IDs can collide, for example p in cell 10 and p1 in cell 0.
-        omitted = {}
-        for when, rows in stores.items():
-            if len(rows) < len(homes):
-                missing = np.ones(len(homes), dtype=bool)
-                missing[list(rows)] = False
-                omitted["default", when] = np.tile(missing, person.count // len(homes))
+        population = (
+            person.simulation.populations["benunit"]
+            if name in family_inputs
+            else person
+        )
+        omitted = _record_omissions(population, builder, name)
         if omitted:
+            holder = population.get_holder(name)
             holder._split_omissions = omitted
+            if name == SEPTEMBER_STATUS:
+                holder._september_inputs = {
+                    (branch, when): get_stored_input(holder, when, branch)
+                    for branch, when in omitted
+                }
 
 
 def split_amount_rows(person, name, period, value):
@@ -184,6 +167,12 @@ def split_amount_rows(person, name, period, value):
             ) in simulation._user_input_keys and holder._stores_user_input(
                 period, branch
             ):
+                # Clones and branches can copy the original input array.
+                if name == SEPTEMBER_STATUS and not np.array_equal(
+                    get_stored_input(holder, period, branch),
+                    holder._september_inputs.get((branch, period)),
+                ):
+                    break
                 missing = omitted.get((branch, period))
                 if missing is not None:
                     return ~missing

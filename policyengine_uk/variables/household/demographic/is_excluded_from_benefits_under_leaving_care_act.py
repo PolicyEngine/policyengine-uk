@@ -20,8 +20,12 @@ class is_excluded_from_benefits_under_leaving_care_act(Variable):
         "except in Scotland's working-age scheme from April 2022 "
         "(is_child_or_young_person_for_council_tax_reduction). In England and "
         "Wales an applicant with no partner is still a lone parent "
-        "(is_council_tax_reduction_lone_parent). No other "
-        "benefit in the model reads this input. For someone still looked "
+        "(is_council_tax_reduction_lone_parent). "
+        "Housing Benefit leaves them out too, and there a claimant with nobody "
+        "else in the family is a single claimant "
+        "(is_care_leaver_outside_housing_benefit_family). In Northern Ireland "
+        "that follows section 6 of the Children (Leaving Care) Act (Northern "
+        "Ireland) 2002. No other benefit in the model reads this input. For someone still looked "
         "after, set is_looked_after_by_local_authority too."
     )
     definition_period = YEAR

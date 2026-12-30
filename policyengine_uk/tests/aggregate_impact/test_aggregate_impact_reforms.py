@@ -14,6 +14,7 @@ from policyengine_uk.utils.aggregate_impact.reforms import (
     DEFAULT_REFORMS_PATH,
     ReformSpecError,
     Responds,
+    StandardReform,
     calibrate,
     calibrated_minimum,
     load_reforms,
@@ -22,6 +23,7 @@ from policyengine_uk.utils.aggregate_impact.reforms import (
     reform_parameters,
     responsiveness,
 )
+from policyengine_uk.utils.parameters import REMOVED_PARAMETERS
 from policyengine_uk.utils.aggregate_impact.spec import fiscal_year_label, load_spec
 
 TESTS = Path(__file__).resolve().parents[1]
@@ -167,6 +169,21 @@ def test_a_calendar_dated_parameter_cannot_be_scaled(system):
     )[0]
     with pytest.raises(ReformSpecError):
         reform_parameters(reform, system.parameters, YEARS)
+
+
+@pytest.mark.parametrize("field", ["scale", "parameters"])
+@pytest.mark.parametrize("prefix", ["", "baseline."])
+def test_a_reform_of_a_removed_parameter_names_its_replacement(system, prefix, field):
+    live = "gov.dwp.housing_benefit.means_test.income_disregard.lone_parent"
+    before = system.parameters.get_child(live)("2025")
+    for path, removed in REMOVED_PARAMETERS.items():
+        name = prefix + path
+        # The live parameter comes first, as a valid change.
+        reform = StandardReform("x", "x", **{field: {live: 2, name: 2}})
+        with pytest.raises(ValueError) as error:
+            reform_parameters(reform, system.parameters, [2025])
+        assert f"{name} has been removed. {removed.replacement}" in str(error.value)
+    assert system.parameters.get_child(live)("2025") == before == 25
 
 
 def test_a_scaled_reform_sets_exactly_the_horizon_years_in_the_model():
