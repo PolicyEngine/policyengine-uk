@@ -1,5 +1,6 @@
 from policyengine_uk.model_api import *
 from policyengine_uk.utils.state_pension import split_amount_rows
+from policyengine_uk.utils.supplied_inputs import supplied_input
 
 
 def input_periods(population, name):
@@ -16,11 +17,10 @@ def entered_choice(benunit, period):
 
 
 def entered_payment(benunit, period):
-    # A calculated UC award can depend on this family's tax credits via
-    # non-dependants' Pension Credit. Only read an actual payment input.
-    if period not in input_periods(benunit, "universal_credit"):
-        return benunit.filled_array(False)
-    return benunit("universal_credit", period) > 0
+    # A calculated UC award depends on the claim this answers, so read only
+    # entered payments. Another household's entry must not work out this one's.
+    payment = supplied_input(benunit, "universal_credit", period)
+    return benunit.filled_array(False) if payment is None else payment > 0
 
 
 def claim_ends_report(benunit, period):
