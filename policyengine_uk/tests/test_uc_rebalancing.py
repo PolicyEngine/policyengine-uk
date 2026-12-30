@@ -939,7 +939,9 @@ def test_zero_compared_with_one_penny_in_2029_and_first_year_after_rebalancing(
             NEW_CLAIMANT_LCWRA_ANNUAL, rel=0, abs=0.01
         )
     else:
-        # UC Act 2025 s. 4(2): protected floor never falls below £429.80 * 12.
+        # UC Act 2025 s. 4(2) protects the sum of the standard allowance and
+        # the element. The model also projects at least £429.80 per month
+        # for the protected element itself.
         assert (
             zero_sim.calculate("uc_LCWRA_element", 2029)[0]
             >= PROTECTED_LCWRA_2026_ANNUAL
