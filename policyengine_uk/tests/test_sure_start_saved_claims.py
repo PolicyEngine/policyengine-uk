@@ -100,9 +100,10 @@ def test_delivery_across_month_end():
         )
         for date, flagged in [(20190202, True), (20190203, True), (20190201, False)]
     ]
-    # Outside the match, £300 for a later child plus £300 if marked multiple.
+    # Schedule 2 para 1(b) excludes both marked twins covered by Sure Start.
+    # The unmarked later child still receives the £300 subsequent rate.
     sim = simulate(2018, families)
-    assert list(sim.calculate("best_start_grant", 2018)) == [0.0000, 600.0000, 300.0000]
+    assert list(sim.calculate("best_start_grant", 2018)) == [0.0000, 0.0000, 300.0000]
 
 
 def test_twins_without_a_saved_receipt():

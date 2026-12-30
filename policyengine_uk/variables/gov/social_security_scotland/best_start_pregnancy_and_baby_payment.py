@@ -6,7 +6,10 @@ from policyengine_uk.utils.dates import (
     grid_month,
     yyyymmdd_to_grid_months,
 )
-from policyengine_uk.variables.gov.dwp.ssmg_reported import saved_scottish_receipt
+from policyengine_uk.variables.gov.dwp.ssmg_reported import (
+    first_delivery,
+    saved_scottish_receipt,
+)
 
 
 class best_start_pregnancy_and_baby_payment(Variable):
@@ -23,7 +26,7 @@ class best_start_pregnancy_and_baby_payment(Variable):
         "June 2018. A reported Sure Start Maternity Grant in that year is "
         "assigned to the first birth in the family, or to the pregnancy "
         "if there is no birth. The first delivery includes marked multiples "
-        "born up to two calendar days later. Extra payments for multiple births use the existing "
+        "born up to 140 calendar days later. Extra payments for multiple births use the existing "
         "multiple-birth flag or, before birth, the number of babies expected."
     )
     value_type = float
@@ -60,13 +63,7 @@ class best_start_pregnancy_and_baby_payment(Variable):
             had_maternity_grant = benunit.any(
                 saved_scottish_receipt(person, period) > 0
             )
-            # Count calendar days even when the delivery spans a month end.
-            months = (birth_date // 10000 - 1970) * 12 + birth_date // 100 % 100 - 1
-            first_day = months.astype("datetime64[M]").astype("datetime64[D]")
-            days = first_day.astype(np.int64) + birth_date % 100 - 1
-            first = benunit.min(where(in_year, days, np.inf))
-            elapsed = days - benunit.project(first)
-            same_delivery = (elapsed == 0) | (multiple & (elapsed <= 2))
+            same_delivery = first_delivery(person, period)
             born_this_year &= ~(benunit.project(had_maternity_grant) & same_delivery)
         newborns = benunit.sum(born_this_year)
         assessment_date = where(
