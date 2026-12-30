@@ -165,6 +165,19 @@ def forget_omission(holder, branch_name, period) -> None:
         )
 
 
+def rewrite_input(simulation, name, period, value) -> None:
+    """Store ``value`` for an input the model restates from the entry, such as
+    at a scenario's rates. It is still only the entry of the households that
+    gave it, so the others are still worked out."""
+    holder = simulation.get_holder(name)
+    slot = simulation.branch_name, period_(period)
+    missing = (getattr(holder, ATTRIBUTE, None) or {}).get(slot)
+    simulation.set_input(name, period, value)
+    if missing is not None:
+        current = getattr(holder, ATTRIBUTE, None) or {}
+        setattr(holder, ATTRIBUTE, {**current, slot: missing})
+
+
 def before_move(simulation, donor, target):
     """What a move of ``donor``'s values to ``target`` would lose: the rows
     the donor was not given for, and what the target already holds there."""
