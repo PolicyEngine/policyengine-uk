@@ -7,6 +7,8 @@ from policyengine_core.parameters import (
 
 UNROUNDED_INDICES = (
     "gov.economic_assumptions.yoy_growth.obr.per_capita.gdp",
+    # A copy of GDP per person (add_capital_gains_projection).
+    "gov.economic_assumptions.yoy_growth.capital_gains",
     "gov.economic_assumptions.yoy_growth.earnings_uprating",
     "gov.economic_assumptions.yoy_growth.triple_lock",
 )
