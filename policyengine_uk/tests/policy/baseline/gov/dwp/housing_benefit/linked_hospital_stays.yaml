@@ -1,6 +1,10 @@
 # Enter the result of the linking test, not the admission dates.
 - name: Four 14-week stays with 14-day gaps remove both deductions but keep the bedroom
-  # 56 inpatient weeks. HB keeps the full £190 weekly rent. The deductions
+  # From 6 January 2025, four 98-day stays with 14 days home after each.
+  # Day 365 was 16 February 2026. From Monday 30 March 2026 repeat
+  # 82 inpatient days then a weekend home through April 2027. Each new
+  # benefit week starts in hospital, already over the limit.
+  # HB keeps the full £190 weekly rent. The deductions
   # would otherwise be £20.40 and £5.20 a week respectively.
   period: 2026
   absolute_error_margin: 0.01
@@ -74,7 +78,10 @@
     housing_benefit_non_dep_deductions: [1_060.80, 0]
     council_tax_reduction_non_dep_deductions: [270.40, 0]
 
-- name: Northern Ireland links 365 inpatient days with gaps of 28 days
+- name: Northern Ireland links stays across 28-day gaps before the year starts
+  # From 11 November 2024, four 98-day stays with 28 days home after each.
+  # Day 365 was 2 February 2026. From 30 March use the same 82-day
+  # stays and weekends home as above, so every benefit week qualifies.
   period: 2026
   absolute_error_margin: 0.01
   input:

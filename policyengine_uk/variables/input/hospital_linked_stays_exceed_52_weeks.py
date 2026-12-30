@@ -8,15 +8,27 @@ class hospital_linked_stays_exceed_52_weeks(Variable):
     default_value = False
     label = "Linked hospital stays exceed 52 weeks"
     documentation = (
-        "Enter for each year in which a non-dependant is away as an inpatient "
-        "and their current and earlier stays total more than 364 inpatient "
-        "days. Count back only across gaps of 28 days or less. Exclude the "
-        "days between stays. This exempts the patient from Housing Benefit "
-        "and applicable Council Tax Reduction deductions. It does not change "
+        "Enter true only if the exemption covers more than half of the benefit weeks "
+        "in this year. Otherwise leave false. The model applies one answer to "
+        "the whole year. For each non-dependant separately, count only inpatient "
+        "days across gaps of 28 days or less. A longer gap restarts the count. "
+        "Oxford's working-age scheme requires substantial stays on both sides "
+        "of each gap (footnote 16). For Housing Benefit count from the next "
+        "benefit week after inpatient day 365 until the next benefit week after "
+        "returning home. For pension-age Housing Benefit and English pensioner "
+        "Council Tax Reduction, allow for the 26 weeks before a deduction "
+        "resumes after a return home. Keep the returning adult listed. This "
+        "entry removes their deduction from Housing Benefit, Pension Credit "
+        "housing costs and applicable Council Tax Reduction. It does not change "
         "residence, bedrooms or Universal Credit. For one unbroken stay over "
         "52 weeks use is_hospital_patient_for_over_52_weeks."
     )
     reference = (
+        "https://www.legislation.gov.uk/uksi/2002/1792/schedule/II/paragraph/14",
+        "https://www.legislation.gov.uk/uksi/2006/213/regulation/79",
+        "https://www.legislation.gov.uk/uksi/2006/214/regulation/59",
+        "https://www.legislation.gov.uk/uksi/2012/2885/schedule/1/paragraph/46",
+        "https://www.legislation.gov.uk/ssi/2012/303/regulation/67/made",
         "https://www.legislation.gov.uk/uksi/2006/213/regulation/74",
         "https://www.legislation.gov.uk/uksi/2006/214/regulation/55",
         "https://www.legislation.gov.uk/nisr/2006/405/regulation/72",
