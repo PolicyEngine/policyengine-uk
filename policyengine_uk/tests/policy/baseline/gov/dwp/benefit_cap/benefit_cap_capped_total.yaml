@@ -714,3 +714,37 @@
     # as income, so add the full entitlement of 52 * 27.05.
     benefit_cap_welfare_benefits: 26_406.60
     housing_benefit_benefit_cap_reduction: 1_083.60
+
+- name: Supplied Child Benefit counts in both totals before the carer exemption
+  # Test only the sum of entered awards, without applying a cap or
+  # inferring eligibility from the historical parameters.
+  period: 2013
+  absolute_error_margin: 0.01
+  input:
+    age: 35
+    is_uc_assessed_claimant: true
+    is_claimant_or_partner: true
+    jsa_contrib: 0
+    esa_contrib: 0
+    incapacity_benefit: 0
+    sda: 0
+    maternity_allowance: 0
+    widowed_parents_allowance: 0
+    carers_allowance: 0
+    guardians_allowance: 0
+    in_specified_accommodation: false
+    in_specified_or_temporary_accommodation: false
+    benefit_cap_share_of_year_in_operation: 1
+    housing_benefit_widowed_parents_allowance_income: 0
+    child_benefit: 500
+    universal_credit_pre_benefit_cap: 20_000
+    housing_benefit_pre_benefit_cap: 0
+    child_tax_credit: 0
+    income_support: 0
+    claimant_or_partner_jsa_income: 0
+    claimant_or_partner_esa_income: 0
+    jsa_income: 0
+    esa_income: 0
+  output:
+    benefit_cap_welfare_benefits: 20_500
+    uc_benefit_cap_welfare_benefits: 20_500
