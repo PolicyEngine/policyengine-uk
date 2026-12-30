@@ -510,7 +510,9 @@ class low_earners_pension_payment(Variable):
         "and therefore the other partner's payment. The payment is "
         "not taxable and does not count for benefits. HMRC pays it after the tax year; the model counts it "
         "in the year of the contributions, and assumes that everyone claims "
-        "it. Identify the community investment part of other_tax_credits "
+        "it. The 2026 wording of s. 193A (SI 2026/671) names no first tax "
+        "year, and the model applies it from 2024-25. "
+        "Identify the community investment part of other_tax_credits "
         "in community_investment_tax_relief."
     )
     definition_period = YEAR
