@@ -76,6 +76,9 @@ def net_income_for_rate_test(person, period, parameters):
     ):
         return exact_amount_if_unique(stored)
 
+    loss = exact_amount_if_unique(
+        person("trade_loss_relief_against_general_income", period)
+    )
     before = person("net_income_before_trade_loss_relief", period)
     total = exact_amount_if_unique(before)
     if not entered_or_reformed(net_income_before_trade_loss_relief):
@@ -95,10 +98,11 @@ def net_income_for_rate_test(person, period, parameters):
             )
         # A reported State Pension split in float32 can leave its parts a step
         # off the penny. Bring the sum back, or it passes a limit it equals.
+        # Not beside a loss with a fraction of a penny: the income then has
+        # the same fraction, and the two cancel.
         whole = np.round(calculated, 2)
-        calculated = where(np.abs(calculated - whole) <= 0.002, whole, calculated)
+        near = np.abs(calculated - whole) <= 0.002
+        near &= np.abs(loss - np.round(loss, 2)) < 0.000_001
+        calculated = where(near, whole, calculated)
         total = source_total(before, calculated, calculated)
-    loss = exact_amount_if_unique(
-        person("trade_loss_relief_against_general_income", period)
-    )
     return source_total(stored, max_(0, total - loss), total)
