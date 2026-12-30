@@ -120,6 +120,83 @@ def elder_then_less_work(person, period):
 _TRIAL_ELECTION = ContextVar("trial_carer_election", default=None)
 
 
+_EARNINGS = {
+    "employment_income",
+    "self_employment_income",
+    "statutory_sick_pay",
+    "statutory_maternity_pay_received",
+    "statutory_paternity_pay_received",
+}
+
+
+def _remember_paid_carers(trial, period, paid, award, kept):
+    """Keep only positive decisions that survive the tax counterfactuals.
+
+    With no earnings there is no tax deduction from UC earnings to change.
+    Without childcare costs there is no top-up to take instead. Even removing
+    all housing costs in the non-dependant calculation must leave UC payable
+    (the work allowance cannot fall). Allow a pound for float arithmetic.
+    """
+    if not paid.any():
+        return
+    eligible = paid & (award > trial.benunit("uc_housing_costs_element", period) + 1)
+    for name in (
+        *sorted(_EARNINGS),
+        "miscellaneous_income",
+        "uc_company_self_employed_earnings",
+        "childcare_expenses",
+        "tax_free_childcare_without_universal_credit",
+    ):
+        eligible &= ~trial.household.any(trial(name, period) != 0)
+    eligible &= trial.benunit("uc_earned_income_before_work_allowance", period) == 0
+    kept.update(np.asarray(trial.ids)[eligible])
+
+
+def _paid_carers(person, period):
+    # A single calculate call fixes the people, care, disability and rules.
+    # Only the tax comparisons, their household subsets and the zero-housing
+    # comparison may read the root trial. Other branches decide independently.
+    simulation = person.simulation
+    trials = getattr(simulation, "carer_trials", None)
+    if not trials:
+        return None
+    known = trials.get((simulation.tax_benefit_system, period))
+    if not known:
+        return None
+    names = simulation._get_visible_branch_names()
+    allowed = {
+        "marriage_allowance_first_elects",
+        "marriage_allowance_second_elects",
+        "marriage_allowance_without_election",
+        "electing_households",
+        "means_test_adjusted_inputs",
+        "uc_non_dep_pension_credit",
+    }
+    if any(name.rstrip("_") not in allowed for name in names[:-1]):
+        return None
+    # The means tests can replace more than wages. Capital income and the
+    # Scottish supplements are outside UC unearned income (reg 66). A change
+    # to any other source, such as an ESA report, needs its own trial.
+    changed = simulation.branch_input_names(names[:-1])
+    ignored = {
+        "uc_housing_costs_element",
+        "carers_allowance_supplement",
+        "scottish_carer_supplement",
+        "savings_interest_income",
+        "dividend_income",
+        "property_income",
+        "other_investment_income",
+        "income_tax_charges",
+        "benefits_in_kind",
+    }
+    if changed - _EARNINGS - ignored:
+        return None
+    paid = np.isin(person.ids, list(known))
+    for name in sorted(changed & _EARNINGS):
+        paid &= ~person.household.any(person(name, period) != 0)
+    return paid
+
+
 def _uc_under_election(person, period, families, moves):
     """Two results with the carer benefit moved to the partner without limited
     capability (moves) or left where it is: whether that person has a paid UC
@@ -151,6 +228,17 @@ def _uc_under_election(person, period, families, moves):
                 award = np.maximum(
                     trial.benunit("universal_credit_pre_benefit_cap", period), 0
                 )
+                source = person.simulation
+                trials = getattr(source, "carer_trials", None)
+                if moves and trials is not None and source.branch_name == "default":
+                    key = (source.tax_benefit_system, period)
+                    _remember_paid_carers(
+                        trial,
+                        period,
+                        paid & households.take(families),
+                        award,
+                        trials.setdefault(key, set()),
+                    )
             return households.expand(paid), households.expand(award)
         finally:
             _TRIAL_ELECTION.reset(token)
@@ -165,14 +253,21 @@ def _moves_to_non_limited_carer(person, period, mixed, able, selected, payment):
     if trial is not None:
         return mixed & trial
     benunit = person.benunit
+    loss = benunit.max(selected * payment) - benunit.max(able * payment)
+    paid = _paid_carers(person, period)
+    reuse = np.zeros_like(mixed)
+    if paid is not None:
+        reuse = mixed & benunit.any(able & paid) & (loss < HALF_PENNY)
+        mixed = mixed & ~reuse
+        if not mixed.any():
+            return reuse
     paid, moved = _uc_under_election(person, period, mixed, moves=True)
     moves = mixed & benunit.any(able & paid)
-    loss = benunit.max(selected * payment) - benunit.max(able * payment)
     loses = moves & (loss >= HALF_PENNY)
     if loses.any():
         _, left = _uc_under_election(person, period, loses, moves=False)
         moves = moves & ~(loses & (moved - left - loss < HALF_PENNY))
-    return moves
+    return moves | reuse
 
 
 def limit_carer_benefit_to_one_partner(person, period, candidate, annual=None):

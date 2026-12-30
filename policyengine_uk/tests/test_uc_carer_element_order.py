@@ -623,3 +623,52 @@ def test_overlap_before_pay():
         assert round(result["household_net_income"], 2) == gross + 100 - 180
         assert round(result["household_net_income"], 2) == 16_415.40
         assert result["carers_allowance"]["worker"] == pytest.approx(86.45 * 52)
+
+
+def election_home():
+    carer = {"care_hours": {2026: 40}, "would_claim_carers_allowance": {2026: True}}
+    return Simulation(
+        situation={
+            "people": {
+                "older": {
+                    **carer,
+                    "age": {2026: 40},
+                    "is_disabled_for_benefits": {2026: True},
+                },
+                "younger": {**carer, "age": {2026: 35}},
+            },
+            "benunits": {"couple": {"members": ["older", "younger"]}},
+            "households": {"home": {"members": ["older", "younger"]}},
+        }
+    )
+
+
+def test_one_trial_for_a_couple_without_earnings(monkeypatch):
+    from policyengine_uk.utils import couple_carer_award
+
+    trials = []
+    original = couple_carer_award._uc_under_election
+
+    def count(person, period, families, moves):
+        trials.append(moves)
+        return original(person, period, families, moves)
+
+    monkeypatch.setattr(couple_carer_award, "_uc_under_election", count)
+    simulation = election_home()
+    simulation.calculate("household_net_income", 2026)
+    assert trials == [True]
+
+
+@pytest.mark.parametrize("clone", [False, True])
+@pytest.mark.parametrize("reset", [False, True])
+def test_changed_disability_changes_carer_election(clone, reset):
+    simulation = election_home()
+    entitled = "is_entitled_to_carer_benefit"
+    assert simulation.calculate(entitled, 2026).tolist() == [False, True]
+    changed = simulation.clone() if clone else simulation
+    changed.set_input("is_disabled_for_benefits", 2026, [False, False])
+    if reset:
+        changed.reset_calculations()
+    assert changed.calculate(entitled, 2026).tolist() == [True, False]
+    if clone:
+        assert simulation.calculate(entitled, 2026).tolist() == [False, True]

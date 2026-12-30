@@ -1001,6 +1001,20 @@ finding = "simulation.branches"
 reason = "It names the trial so that a trial inside another one cannot take its place, and drops it when the award is read."
 
 [[include.exception]]
+rule = "core.formulas.state-outside-values"
+path = "policyengine_uk/utils/couple_carer_award.py"
+function = "_uc_under_election"
+finding = "trials.setdefault(key, set())"
+reason = "Within one calculation, tax comparisons can reuse a paid carer election when no earnings or childcare costs can change the result and the award survives removal of housing costs."
+
+[[include.exception]]
+rule = "core.formulas.branches"
+path = "policyengine_uk/utils/couple_carer_award.py"
+function = "_uc_under_election"
+finding = "source.branch_name"
+reason = "Only the original calculation can supply an election for its tax comparisons. A trial with replaced inputs must never supply the original calculation."
+
+[[include.exception]]
 rule = "core.formulas.parameters-argument"
 path = "policyengine_uk/variables/gov/hmrc/pensions/low_earners_pension_payment.py"
 function = "tax_reductions"
@@ -1789,6 +1803,22 @@ job = "Lint"
 invocation = "policyengine-core check-usage"
 
 # Trying both choices of a couple's carer.
+
+[[include.exception]]
+rule = "core.usage.private-names"
+path = "policyengine_uk/simulation.py"
+function = "Simulation.branch_input_names"
+finding = "self._user_input_keys"
+reason = "The UK simulation's existing input log identifies replacements on intermediate branches as well as the current branch. The carer comparison needs both."
+until = "Core exposes the variables supplied on each branch through a public method."
+
+[[include.exception]]
+rule = "core.usage.private-names"
+path = "policyengine_uk/utils/couple_carer_award.py"
+function = "_paid_carers"
+finding = "simulation._get_visible_branch_names"
+reason = "Check the whole chain of tax comparisons for changed inputs before using a carer election, including a means test above a Marriage Allowance comparison."
+until = "Core has a public way to list the branches that a branch was made from."
 
 [[include.exception]]
 rule = "core.usage.private-names"

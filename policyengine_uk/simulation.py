@@ -979,6 +979,14 @@ class Simulation(CoreSimulation):
         self._refresh_store_history()
         self._external_input_change_pending = False
 
+    def branch_input_names(self, branches):
+        """Variables with an input recorded on any of the given branches."""
+        return {
+            variable
+            for variable, branch, _ in self._user_input_keys or ()
+            if branch in branches
+        }
+
     @property
     def _user_input_keys(self) -> set:
         try:
@@ -3167,6 +3175,11 @@ class Simulation(CoreSimulation):
             neutralized = self._cgt_is_neutralized(variable_name, period)
             record = self._cgt_calculation_record(variable_name, period, neutralized)
         self._cgt_calculation_depth += 1
+        # Only branches made during this request can share its carer trials.
+        # Clear the shared dictionary even on branches retained by means tests.
+        owns_trials = outer_calculation and not calculation_in_flight()
+        if owns_trials:
+            self.carer_trials = {}
         try:
             with calculation():
                 if draw_source is _UNCHECKED or draw_source is None:
@@ -3184,6 +3197,9 @@ class Simulation(CoreSimulation):
                     self._record_cgt_calculation(variable_name, period, record)
                 self._cgt_operation_inputs.add((variable_name, str(period)))
         finally:
+            if owns_trials:
+                self.carer_trials.clear()
+                del self.carer_trials
             self._cgt_calculation_depth -= 1
         if outer_calculation and self._cgt_operation_inputs:
             for input_period in sorted({p for _, p in self._cgt_operation_inputs}):
