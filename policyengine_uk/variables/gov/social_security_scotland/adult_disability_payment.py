@@ -9,7 +9,8 @@ class adult_disability_payment(Variable):
         "category and score inputs still work after transfer. Set "
         "has_transferred_to_adp for an award during the rollout years. "
         "A directly supplied PIP payment amount remains an explicit PIP "
-        "override. The model does not assess individual activities, "
+        "override. From age 16 the model can derive both components from "
+        "individual activity descriptors or points. It does not assess "
         "presence rules or award weeks."
     )
     entity = Person

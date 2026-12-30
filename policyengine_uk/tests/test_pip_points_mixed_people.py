@@ -117,3 +117,35 @@ def test_a_persons_later_points_beat_their_own_earlier_category_only():
         "STANDARD",
         "STANDARD",
     ]
+
+
+@pytest.mark.parametrize("reverse", [False, True])
+def test_child_points_with_parent_and_reported_award(reverse):
+    points = {
+        "pip_dl_activity_points": {2026: 12},
+        "pip_m_activity_points": {2026: 12},
+        "pip_dl_category": {2026: "NONE"},
+        "pip_m_category": {2026: "NONE"},
+    }
+    people = {
+        "parent": points | {"age": {2026: 39}},
+        "child": points | {"age": {2026: 15}},
+        "reported": {
+            "age": {2026: 15},
+            "pip_m_category": {2026: "STANDARD"},
+            "pip_dl_category": {2026: "ENHANCED"},
+        },
+    }
+    sim = Simulation(
+        situation={
+            "people": dict(reversed(people.items())) if reverse else people,
+            "households": {
+                "family": {"members": ["parent", "child"]},
+                "other": {"members": ["reported"]},
+            },
+        }
+    )
+    expected = [10119.20, 0, 7534.80]
+    assert sim.calculate("pip", 2026).tolist() == pytest.approx(
+        expected[::-1] if reverse else expected, abs=0.01
+    )

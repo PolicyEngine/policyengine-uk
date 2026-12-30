@@ -127,3 +127,14 @@
   output:
     pip_dl_category: NONE
     pip_m_category: ENHANCED
+
+- name: Neither PIP component starts before 16 from total points
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    age: [12, 15, 15, 15, 15, 16, 16, 16, 16]
+    pip_dl_points: [12, 7, 8, 11, 12, 7, 8, 11, 12]
+    pip_m_points: [12, 7, 8, 11, 12, 7, 8, 11, 12]
+  output:
+    pip_dl: [0, 0, 0, 0, 0, 0, 3988.40, 3988.40, 5959.20]
+    pip_m: [0, 0, 0, 0, 0, 0, 1575.60, 1575.60, 4160]

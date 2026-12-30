@@ -381,3 +381,14 @@
     pip_dl_activity_points: 8
     pip_dl_category: STANDARD
     pip_dl: 3988.40 # 76.70 × 52
+
+- name: Single descriptors score before 16 without creating an award
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    age: [15, 16, 15, 16]
+    pip_dl_preparing_food: [F, F, NOT_GIVEN, NOT_GIVEN]
+    pip_m_moving_around: [NOT_GIVEN, NOT_GIVEN, F, F]
+  output:
+    pip_dl: [0, 3988.40, 0, 0]
+    pip_m: [0, 0, 0, 4160]

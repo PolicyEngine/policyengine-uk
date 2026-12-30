@@ -101,3 +101,16 @@
     child_disability_payment: [0, 0]
     pip_dl: [3988.40, 0]
     dla_sc: [0, 5959.20]
+
+- name: Scottish assessments start at 16 without paying PIP below that age
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    age: [15, 15, 16]
+    region: [SCOTLAND, SCOTLAND, SCOTLAND]
+    has_transferred_to_adp: [false, true, false]
+    pip_dl_points: [12, 12, 12]
+    pip_m_points: [12, 12, 12]
+  output:
+    pip: [0, 0, 0]
+    adult_disability_payment: [0, 0, 10119.20]

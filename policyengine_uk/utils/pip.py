@@ -100,7 +100,7 @@ def standard_mobility_points_for_duty(person, period, pip, adp, uses_adp):
 
     def eligible(schedule, adp_category):
         thresholds = schedule.mobility.points_thresholds
-        level = category_from_points(latest, thresholds)
+        level = category_from_points(person, period, latest, thresholds)
         if not (level == standard).any():
             return False
         limited = _mobility_limit(
@@ -198,8 +198,10 @@ def activity_points(person, period: Period, parameters, component: str):
     return points
 
 
-def category_from_points(points, thresholds):
-    """The index of the category that ``points`` reach."""
+def category_from_points(person, period, points, thresholds):
+    """Apply the claim age only to scores, before explicit awards take priority."""
+    # SI 2013/387 reg 5 and SSI 2022/54 reg 22(1)(a).
+    points = np.where(person("age", period) >= 16, points, NOT_ASSESSED)
     return select(
         [points >= thresholds.enhanced, points >= thresholds.standard],
         [PIPCategory.ENHANCED.index, PIPCategory.STANDARD.index],
@@ -269,7 +271,7 @@ def pip_category(
             points_are_newer,
         )
 
-    from_points = category_from_points(points, thresholds)
+    from_points = category_from_points(person, period, points, thresholds)
     if period.start.year < 2016 and not include_current_category:
         country = person.household("country", period)
         from_points = np.where(
@@ -476,7 +478,7 @@ def _assessments(person, period, component, thresholds, adp_category, living=())
         evidence = activity_evidence(person, year, component)
         score = evidence[0] if evidence is not None else NOT_ASSESSED
         points = np.where(total != NOT_ASSESSED, total, score)
-        level = category_from_points(points, thresholds)
+        level = category_from_points(person, period, points, thresholds)
         yield (
             start.year,
             assessed & (entered == none),
@@ -629,12 +631,16 @@ def _with_descriptors(
     # In the order they are applied within a year, the last one winning.
     kinds = [
         {
-            start: np.where(given, category_from_points(points, thresholds), -1)
+            start: np.where(
+                given, category_from_points(person, period, points, thresholds), -1
+            )
             for start, given in years.items()
         },
         {
             start: np.where(
-                total != NOT_ASSESSED, category_from_points(total, thresholds), -1
+                total != NOT_ASSESSED,
+                category_from_points(person, period, total, thresholds),
+                -1,
             )
             for start, total in entries(
                 person, f"pip_{component}_points", period, NOT_ASSESSED
