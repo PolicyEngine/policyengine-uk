@@ -428,8 +428,10 @@ def add_universal_credit_reform(sim: Microsimulation):
         if entered is not None:
             # An entered element says who has one. It is paid at the
             # rebalancing's amounts too, and is still an entry.
+            # Calculated, not read from storage: a status entered for some
+            # households only is stored with the default for the others.
             is_new_claimant = np.asarray(
-                sim.get_array(NEW_CLAIMANT_STATUS, year), dtype=bool
+                sim.calculate(NEW_CLAIMANT_STATUS, year), dtype=bool
             )
             # The entry of the households that gave one, and nobody else's.
             rewrite_input(
