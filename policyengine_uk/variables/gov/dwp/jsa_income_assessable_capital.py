@@ -4,6 +4,7 @@ from policyengine_uk.utils.capital_valuation import (
     valued_capital,
     valued_person_capital,
 )
+from policyengine_uk.utils.ni_awards import new_claim_capital
 
 
 class jsa_income_assessable_capital(Variable):
@@ -12,7 +13,8 @@ class jsa_income_assessable_capital(Variable):
     label = "Assessable capital for income-based JSA"
     documentation = (
         "Household capital apportioned to the benefit unit for the income-based JSA "
-        "capital test. "
+        "capital test. For new Northern Ireland claims before Universal Credit, "
+        "a recorded financial total replaces financial assets only. "
         "The formula values each household source, less the ISA balances it "
         "counts in their holders' own benunits, at market value less 10% where a sale would incur "
         "expenses and less any debt secured on it (reg. 111), and values each "
@@ -63,4 +65,7 @@ class jsa_income_assessable_capital(Variable):
             household_reporting_claimants > 0, claiming_proxy, fallback_proxy
         )
         # The model rounds down at the final assessment under baseline policy.
-        return round_to_penny(household_share + person_capital, JSA.capital.round_down)
+        ordinary = round_to_penny(
+            household_share + person_capital, JSA.capital.round_down
+        )
+        return new_claim_capital(benunit, period, parameters, ordinary)

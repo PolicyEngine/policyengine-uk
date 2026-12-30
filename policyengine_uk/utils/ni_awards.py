@@ -3,12 +3,54 @@
 import numpy as np
 
 from policyengine_uk.model_api import WEEKS_IN_YEAR
+from policyengine_uk.utils.capital_valuation import (
+    exact_amount,
+    round_to_penny,
+    valued_household_sources,
+)
 from policyengine_uk.utils.household_subset import household_subset
 from policyengine_uk.utils.shared_calculations import shared_calculation
 from policyengine_uk.utils.supplied_inputs import supplied_input
 from policyengine_uk.variables.gov.dwp.can_claim_tax_credits_before_uc import (
     new_working_age_claim_before_uc,
 )
+
+
+def new_claim_capital(benunit, period, parameters, ordinary):
+    """Use the financial report plus the family's share of countable property.
+
+    As in Housing Benefit, attribute unassigned property by adult count.
+    SR 2008/280 reg 113 values it net of sale expenses and secured debt.
+    """
+    financial = benunit("benunit_reported_capital", period)
+    if not (financial >= 0).any():
+        return ordinary
+    use_total = (financial >= 0) & new_working_age_claim_before_uc(benunit, period)
+    if not use_total.any():
+        return ordinary
+    # A direct take-up override can coexist with a continuing award.
+    for name in (
+        "income_support_reported",
+        "jsa_income_reported",
+        "esa_income_reported",
+    ):
+        use_total = use_total & ~benunit.any(benunit.members(name, period) > 0)
+    rules = parameters(period).gov.dwp.housing_benefit.means_test.capital
+    household = benunit.household
+    group = household.reference_entity
+    amounts = {
+        source: exact_amount(group(source, period))
+        for source in rules.property_sources
+        if source in rules.sources
+    }
+    property_value = household.transform_and_bubble_up(
+        valued_household_sources(group, period, rules, amounts)
+    )
+    adults = benunit.members("is_claimant_or_partner", period)
+    total = household.transform_and_bubble_up(group.sum(adults))
+    share = property_value * benunit.sum(adults) / np.maximum(1, total)
+    capital = round_to_penny(exact_amount(financial) + share, rules.round_down)
+    return np.where(use_total, capital, ordinary)
 
 
 def esa_claims(unit, period, rules):
@@ -94,21 +136,9 @@ def _assessed_award(benunit, period, parameters, benefit, new):
     """Whether each benefit unit with a new claim gets the benefit, and its
     yearly amount."""
     dwp = parameters(period).gov.dwp
-    # As in HB, a financial total cannot replace a share of property.
-    capital = benunit("benunit_reported_capital", period)
-    use_total = new & (capital >= 0)
-    hb = dwp.housing_benefit.means_test.capital
-    for source in hb.property_sources:
-        if source in hb.sources:
-            use_total = use_total & (benunit.household(source, period) <= 0)
-
     # IS eligibility reads both awards. LCWRA also reads the person's own
-    # ESA. Decide priority with neither new award in payment. Only this
-    # assessment uses the financial total in the two existing tariff tests.
+    # ESA. Decide priority with neither new award in payment.
     inputs = {"jsa_income": benunit.empty_array(), "esa_income": benunit.empty_array()}
-    if use_total.any():
-        for name in ("jsa_income_assessable_capital", "esa_income_assessable_capital"):
-            inputs[name] = np.where(use_total, capital, benunit(name, period))
     with shared_calculation(benunit.simulation, period, inputs) as branch:
         unit = branch.populations["benunit"]
         person = unit.members
