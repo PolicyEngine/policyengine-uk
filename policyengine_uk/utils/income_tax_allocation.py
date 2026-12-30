@@ -1193,7 +1193,10 @@ def _held_error(person, period, income_tax, name, known, corrections=None):
         # tax calculation would not otherwise run.
         bound = _entry_error(held)
         lost = entry_correction(person, name, period)
-        if lost is not None:
+        if lost is not None and lost.dtype == bool:
+            # A dataset's marks don't hold the amount, so there is no bound.
+            bound = np.where(lost, np.inf, bound)
+        elif lost is not None:
             if corrections is not None:
                 corrections[name] = lost
             bound = np.where(
