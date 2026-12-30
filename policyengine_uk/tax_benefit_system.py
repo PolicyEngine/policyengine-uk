@@ -14,6 +14,7 @@ from policyengine_core.parameters.operations.propagate_parameter_metadata import
 from policyengine_core.parameters.operations.uprate_parameters import (
     uprate_parameters,
 )
+from policyengine_core.simulations._parameter_trees import _garbage_collection_paused
 from policyengine_core.taxbenefitsystems import TaxBenefitSystem
 from policyengine_core.variables import Variable
 
@@ -588,6 +589,9 @@ class CountryTaxBenefitSystem(TaxBenefitSystem):
         if self.legacy_overrides:
             apply_legacy_overrides(self.parameters, self.legacy_overrides)
 
+    # Projecting and cloning hundreds of council timelines repeatedly triggers
+    # collections while the entire tree is still live. Use core's scoped pause.
+    @_garbage_collection_paused()
     def __init__(self, capital_gains_projection: CapitalGainsProjection | None = None):
         """Initialize the UK tax-benefit system with entities and parameters."""
         super().__init__(entities=[Person, BenUnit, Household])
