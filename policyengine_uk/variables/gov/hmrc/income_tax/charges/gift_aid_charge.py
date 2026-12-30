@@ -23,6 +23,34 @@ def section_425_tax(person, period, income_tax):
     return max_(0, tax - max_(0, reductions))
 
 
+def credit_from_withdrawal(person, period, income_tax):
+    """Maximum further credit when s. 423 takes away the allowances."""
+    credit = income_tax.rates.dividend_tax_credit
+    if period.start.year != 2015 or not credit:
+        return person.empty_array()
+    sheltered = person("received_allowances_dividend_income", period)
+    if not (sheltered > 0).any():
+        return person.empty_array()
+    withdrawn = add(
+        person,
+        period,
+        [
+            "personal_allowance",
+            "blind_persons_allowance",
+            "blind_persons_allowance_from_claim",
+        ],
+    )
+    # ITA 2007 s. 16: wages and savings use the remaining deductions
+    # first. Trade losses stay deducted in net income. Only dividends
+    # newly brought into charge earn a further credit (ITTOIA s. 397(3)).
+    remaining = max_(0, income_tax_base(person, "allowances", period) - withdrawn)
+    taxable = max_(0, income_tax_base(person, "net_income", period) - remaining)
+    dividends = income_tax_base(person, "taxable_dividend_income", period)
+    already_taxed = max_(0, dividends - sheltered)
+    exposed = max_(0, min_(dividends, taxable) - already_taxed)
+    return exposed * credit / (1 + credit)
+
+
 def tax_without_relief_at_source(person, period, income_tax, at_source, people):
     """The donors' tax with contributions relieved at source left in income.
 
@@ -55,7 +83,10 @@ def tax_without_relief_at_source(person, period, income_tax, at_source, people):
             # income here so its NI calculation does not sit under the tax
             # reductions and band calculations inside an election.
             donor("net_income", period)
-            return donors.expand(section_425_tax(donor, period, income_tax))
+            return (
+                donors.expand(section_425_tax(donor, period, income_tax)),
+                donors.expand(credit_from_withdrawal(donor, period, income_tax)),
+            )
         finally:
             # Core keeps a removed branch until the outermost calculation ends.
             release_branch(source.branches.pop(name))
@@ -73,7 +104,9 @@ class gift_aid_charge(Variable):
         "needed to make them equal (s. 423), and any difference left is "
         "charged as income tax (s. 424). Together these bring the two taxes up "
         "to the tax treated as deducted, so this variable holds the whole "
-        "difference and leaves the allowances as they are. Income tax here is "
+        "difference and leaves the allowances as they are. In 2015-16 it "
+        "deducts the credit on dividends brought back into charge by the "
+        "restriction (ITTOIA 2005 s. 397(3)). Income tax here is "
         "the Step 5 tax less the Step 6 reductions, without Step 7 charges "
         "(s. 425). Section 425(4) ignores the reductions for maintenance and "
         "foreign tax. Section 29(4A) caps investment reductions collectively "
@@ -133,15 +166,17 @@ class gift_aid_charge(Variable):
             for component in income_tax.adjusted_net_income_components:
                 has_income |= income_tax_base(person, component, period) > 0
             recalculate &= has_income
+        credit = credit_from_withdrawal(person, period, income_tax)
         if recalculate.any():
-            tax = where(
-                recalculate,
-                tax_without_relief_at_source(
-                    person, period, income_tax, at_source, recalculate
-                ),
-                tax,
+            revised_tax, revised_credit = tax_without_relief_at_source(
+                person, period, income_tax, at_source, recalculate
             )
+            tax = where(recalculate, revised_tax, tax)
+            credit = where(recalculate, revised_credit, credit)
         uncovered = max_(0, treated_as_deducted - tax)
         if not (uncovered > 0).any():
             return uncovered
-        return max_(0, uncovered - max_(0, person("capital_gains_tax", period)))
+        shortfall = max_(0, uncovered - max_(0, person("capital_gains_tax", period)))
+        # The ordinary dividend rate equals the credit on gross dividends.
+        # Stop withdrawing allowance as soon as the reclaim is covered.
+        return max_(0, shortfall - credit)
