@@ -1,5 +1,9 @@
 from policyengine_uk.model_api import *
-from policyengine_uk.utils.entered_couples import COUPLE_INPUTS, is_entered_as_couple
+from policyengine_uk.utils.entered_couples import (
+    COUPLE_INPUTS,
+    couple_entry,
+    is_entered_as_couple,
+)
 
 
 class is_claimant_or_partner(Variable):
@@ -136,4 +140,6 @@ class is_claimant_or_partner(Variable):
                 pool,
             )
         partner = pool & (person.get_rank(person.benunit, -age, condition=pool) == 0)
-        return where(parents_are_couple, parent_couple, claimant | partner)
+        inferred = where(parents_are_couple, parent_couple, claimant | partner)
+        supplied, roles = couple_entry(person, "is_claimant_or_partner", period)
+        return where(supplied, roles, inferred)
