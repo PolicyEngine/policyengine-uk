@@ -153,11 +153,14 @@ def hold_behavioural_responses(branch, period, held: dict) -> None:
     branch, so the branch reads them instead of measuring them again."""
     for response, values in held.items():
         branch.set_input(response, period, values)
-    hold_deduction_status(branch.parent_branch, branch, period)
 
 
 def hold_deduction_status(parent, branch, period):
-    """A marginal step measures income for the same existing UC claimants."""
+    """A marginal step measures income for the same existing UC claimants.
+
+    It works out every family's Universal Credit, so call it only where the
+    step measures net income.
+    """
     if getattr(parent, "changed_from_baseline", False):
         name = "uc_award_carries_deductions"
         award = parent.calculate("universal_credit_pre_benefit_cap", period)
