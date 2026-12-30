@@ -18,13 +18,16 @@ class would_be_cared_for_by_carer_benefit_recipient_but_for_hospital_stay(Variab
         "Schedule 3 paragraph 6(7)(b), GB working-age Schedule 3 paragraph "
         "14(5)(b) and NI working-age Schedule 4 paragraph 14(5)(b)) and by "
         "pensioner Council Tax Reduction in England, Wales and Scotland "
-        "(council_tax_reduction_pensioner_severe_disability_premium). That "
+        "(council_tax_reduction_pensioner_severe_disability_premium), and in "
+        "Wales by the working-age scheme (Schedule 7 paragraph 11(5)). That "
         "scheme may not list all three benefits; "
         "carer_benefit_for_caring_for_this_person says which one stopped. The caller "
         "must establish a carer head active for that jurisdiction and year, "
         "including any conditional UC commencement; no later head is "
         "automatically backdated. It does "
-        "not change actual carer-benefit receipt or attribution. This annual "
+        "not change who receives a carer benefit. Those two rules count the "
+        "stopped benefit and give the person no other carer from the household. "
+        "This annual "
         "snapshot does not calculate hospital duration or within-year changes "
         "and defaults to false."
     )
@@ -36,5 +39,6 @@ class would_be_cared_for_by_carer_benefit_recipient_but_for_hospital_stay(Variab
         "https://www.legislation.gov.uk/nisr/2006/405/schedule/4/paragraph/14",
         "https://www.legislation.gov.uk/uksi/2012/2885/schedule/2/paragraph/6",
         "https://www.legislation.gov.uk/wsi/2013/3029/schedule/2/paragraph/6",
+        "https://www.legislation.gov.uk/wsi/2013/3029/schedule/7/paragraph/11",
         "https://www.legislation.gov.uk/ssi/2012/319/schedule/1/paragraph/7",
     )
