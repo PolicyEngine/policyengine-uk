@@ -36,11 +36,15 @@ class is_child_or_qualifying_young_person_for_child_tax_credit(Variable):
     ]
 
     def formula(person, period, parameters):
-        child_or_qualifying_young_person = person(
-            "is_child_for_child_tax_credit", period
-        ) | person("is_qualifying_young_person_for_child_tax_credit", period)
+        # Rule 4, Cases D and F apply only to qualifying young people.
+        # A positive personal report is evidence of an award in their own right.
+        own_award = (person("child_tax_credit_reported", period) > 0) | (
+            person("working_tax_credit_reported", period) > 0
+        )
+        child = person("is_child_for_child_tax_credit", period)
+        young_person = person("is_qualifying_young_person_for_child_tax_credit", period)
         return (
-            child_or_qualifying_young_person
+            (child | (young_person & ~own_award))
             & ~person("is_claimant_or_partner", period)
             & ~person("is_looked_after_child", period)
         )

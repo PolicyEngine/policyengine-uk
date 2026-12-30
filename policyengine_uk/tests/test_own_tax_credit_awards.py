@@ -75,3 +75,96 @@ def test_either_owner_can_report(credit, reverse):
     assert sim.calculate(f"{credit}_tax_credit", 2024).tolist() == pytest.approx(
         [0] * 4 + [amount, amount], abs=0.01
     )
+
+
+@pytest.mark.parametrize("credit", ["working", "child"])
+@pytest.mark.parametrize("reverse", [False, True])
+def test_own_award_excludes_student(credit, reverse):
+    parent = {"age": 35, "weekly_hours": 0, "child_tax_credit_reported": 1}
+    report = f"{credit}_tax_credit_reported"
+    young = student(**{report: 3000})
+    sim = families(
+        [parent, young],
+        [parent, young, CHILD],
+        [parent, student(**{report: 0.01})],
+        [parent, student(working_tax_credit_reported=0, child_tax_credit_reported=0)],
+        [parent, student()],
+        [parent, student(**{report: -0.01})],
+        reverse=reverse,
+    )
+    # SI 2002/2007 reg 7 and SI 2002/2008 reg 8, daily ceilings
+    # of £1.50, £9.47 and £11.43 respectively for 365 days.
+    for variable, remaining, full in (
+        ("CTC_family_element", 547.5000, 547.5000),
+        ("CTC_child_element", 3456.5500, 3456.5500),
+        ("CTC_disabled_child_element", 0, 4171.9500),
+        ("child_tax_credit", 4004.0500, 8176.0000),
+    ):
+        assert sim.calculate(variable, 2024).tolist() == pytest.approx(
+            [0, remaining, 0, full, full, full], abs=0.01
+        )
+
+
+def test_own_award_and_claim_ownership_together():
+    young = student(working_tax_credit_reported=3000)
+    sim = families(
+        [{**WORKER, "child_tax_credit_reported": 1}, young],
+        [{**WORKER, "working_tax_credit_reported": 1}, young],
+        [WORKER, young, CHILD],
+    )
+    assert sim.calculate("child_tax_credit", 2024).tolist() == [0, 0, 0]
+    # A worker with their own claim keeps basic and 30-hour elements
+    # (6.68 + 2.79) x 365, without the lone parent element.
+    assert sim.calculate("working_tax_credit", 2024).tolist() == pytest.approx(
+        [0, 3456.5500, 0], abs=0.01
+    )
+    assert sim.calculate("WTC_lone_parent_element", 2024).tolist() == [0, 0, 0]
+    assert sim.calculate("WTC_childcare_element", 2024).tolist() == [0, 0, 0]
+
+
+def test_only_qualifying_young_people_lose_responsibility():
+    sim = families(
+        *[
+            [WORKER, student(age=age, working_tax_credit_reported=1)]
+            for age in (15, 16, 18, 19, 20)
+        ],
+        [WORKER, student(current_education="NOT_IN_EDUCATION")],
+        [WORKER, student(child_tax_credit_reported=1), {"age": 5}, {"age": 3}],
+    )
+    included = sim.calculate("is_CTC_child_element_included", 2024).tolist()
+    assert included[:12:2] == [False] * 6
+    assert included[1:12:2] == [True, False, False, False, False, False]
+    assert included[12:] == [False, False, True, True]
+
+
+def test_wtc_hours_after_excluding_student():
+    young = student(working_tax_credit_reported=3000)
+    units = []
+    for offset in (-0.01, 0, 0.01):
+        worker = {"age": 35, "working_tax_credit_reported": 1}
+        units.extend(
+            [
+                [{**worker, "weekly_hours": 16 + offset}, young, CHILD],
+                [
+                    {**worker, "weekly_hours": 16},
+                    {"age": 33, "weekly_hours": 8 + offset},
+                    young,
+                    CHILD,
+                ],
+                [{**worker, "weekly_hours": 30 + offset}, young],
+            ]
+        )
+    sim = families(*units)
+    assert sim.calculate("is_WTC_eligible", 2024).tolist() == [False] * 3 + [True] * 6
+
+
+@pytest.mark.parametrize("year", range(2015, 2031))
+def test_own_awards_across_tax_years(year):
+    young = student(working_tax_credit_reported=1, child_tax_credit_reported=1)
+    sim = families(
+        [WORKER, young, {"age": 5}],
+        [{**WORKER, "child_tax_credit_reported": 1}, young],
+        year=year,
+    )
+    for credit in ("child_tax_credit", "working_tax_credit"):
+        assert sim.calculate(credit, year).tolist() == [0, 0]
