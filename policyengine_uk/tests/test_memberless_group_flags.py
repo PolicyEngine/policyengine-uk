@@ -10,6 +10,8 @@ nothing, so a family entered as not claiming Universal Credit was awarded it.
 
 import pytest
 
+from policyengine_core.errors import SituationParsingError
+
 from policyengine_uk import Simulation
 
 YEAR = 2025
@@ -91,3 +93,31 @@ def test_open_esa_report_only_pays_the_reporting_family():
         [0, 0.01], abs=0.01
     )
     assert simulation.calculate("esa_income", YEAR)[1] > 0
+
+
+def two_people(kind, members):
+    """Person 0 stands in ``kind`` "first", person 1 in "second"."""
+    people = {name: {"age": {2026: 40}} for name in ("0", "1")}
+    situation = {
+        "people": people,
+        "benunits": {"first": {"members": ["0"]}, "second": {"members": ["1"]}},
+        "households": {"first": {"members": ["0"]}, "second": {"members": ["1"]}},
+    }
+    situation[kind]["first"]["members"] = members
+    return situation
+
+
+@pytest.mark.parametrize("kind", ["benunits", "households"])
+@pytest.mark.parametrize("members", [0, "0", [0]])
+def test_a_member_can_be_given_as_a_number(kind, members):
+    simulation = Simulation(situation=two_people(kind, members))
+    population = simulation.populations[kind[:-1]]
+    assert list(population.ids) == ["first", "second"]
+    assert list(population.members_entity_id) == [0, 1]
+
+
+@pytest.mark.parametrize("kind", ["benunits", "households"])
+@pytest.mark.parametrize("members", [1.5, {"0": 1}, 7, [7]])
+def test_core_says_why_it_refuses_a_member(kind, members):
+    with pytest.raises(SituationParsingError):
+        Simulation(situation=two_people(kind, members))

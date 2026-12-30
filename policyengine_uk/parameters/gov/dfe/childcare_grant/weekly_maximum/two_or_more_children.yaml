@@ -1,5 +1,15 @@
 description: Maximum weekly Childcare Grant amount for two or more children.
 values:
+  2015-01-01: 266.15
+  2016-01-01: 266.15
+  2017-01-01: 273.60
+  2018-01-01: 282.36
+  2019-01-01: 290.27
+  2020-01-01: 298.69
+  2021-01-01: 307.95
+  2022-01-01: 315.03
+  2023-01-01: 323.85
+  2024-01-01: 331.95
   2025-01-01: 342.24
   2026-01-01: 342.24
 metadata:
@@ -7,6 +17,26 @@ metadata:
   period: week
   label: Childcare Grant weekly maximum for two or more children
   reference:
+    - title: Education (Student Support) Regulations 2011, regulation 45(5)(b), 2015/16
+      href: https://www.legislation.gov.uk/uksi/2011/1986/part/5/chapter/4/2015-08-01
+    - title: Education (Student Support) Regulations 2011, regulation 45(5)(b), 2016/17
+      href: https://www.legislation.gov.uk/uksi/2011/1986/part/5/chapter/4/2016-08-01
+    - title: Education (Student Support) Regulations 2011, regulation 45(5)(b), 2017/18
+      href: https://www.legislation.gov.uk/uksi/2011/1986/part/5/chapter/4/2017-08-01
+    - title: Education (Student Support) Regulations 2011, regulation 45(5)(b), 2018/19
+      href: https://www.legislation.gov.uk/uksi/2011/1986/part/5/chapter/4/2018-08-01
+    - title: Education (Student Support) Regulations 2011, regulation 45(5)(b), 2019/20
+      href: https://www.legislation.gov.uk/uksi/2011/1986/part/5/chapter/4/2019-08-01
+    - title: Education (Student Support) Regulations 2011, regulation 45(5)(b), 2020/21
+      href: https://www.legislation.gov.uk/uksi/2011/1986/part/5/chapter/4/2020-08-01
+    - title: Education (Student Support) Regulations 2011, regulation 45(5)(b), 2021/22
+      href: https://www.legislation.gov.uk/uksi/2011/1986/part/5/chapter/4/2021-08-01
+    - title: Education (Student Support) Regulations 2011, regulation 45(5)(b), 2022/23
+      href: https://www.legislation.gov.uk/uksi/2011/1986/part/5/chapter/4/2022-08-01
+    - title: Education (Student Support) Regulations 2011, regulation 45(5)(b), 2023/24
+      href: https://www.legislation.gov.uk/uksi/2011/1986/part/5/chapter/4/2023-08-01
+    - title: Education (Student Support) Regulations 2011, regulation 45(5)(b), 2024/25
+      href: https://www.legislation.gov.uk/uksi/2011/1986/part/5/chapter/4/2024-08-01
     - title: Education (Student Support) Regulations 2011, regulation 45, 2025/26
       href: https://www.legislation.gov.uk/uksi/2011/1986/regulation/45/2025-08-01
     - title: Education (Student Support) Regulations 2011, regulation 45, 2026/27
