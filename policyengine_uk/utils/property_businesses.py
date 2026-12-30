@@ -16,6 +16,13 @@ def positive_profits(person, period, *, include_room=True):
     return np.round(np.maximum(uk, 0) + np.maximum(overseas, 0), 6)
 
 
+def known_receipts(receipts, profit):
+    """Allow for fractional pennies and two float32 steps on large rents."""
+    with np.errstate(under="ignore", over="ignore", invalid="ignore"):
+        margin = np.maximum(0.02, 2 * np.spacing(receipts).astype(np.float64))
+    return (receipts > 0) & (exact_amount(receipts) + margin >= profit)
+
+
 def separate_profits(person, period):
     # Section 272A restricts costs of the business with the loan. With only
     # one cost input, assume costs in proportion to positive profits. This

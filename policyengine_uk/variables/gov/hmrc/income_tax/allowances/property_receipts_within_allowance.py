@@ -1,5 +1,5 @@
 from policyengine_uk.model_api import *
-from policyengine_uk.utils.property_businesses import positive_profits
+from policyengine_uk.utils.property_businesses import known_receipts, positive_profits
 
 
 class property_receipts_within_allowance(Variable):
@@ -23,11 +23,14 @@ class property_receipts_within_allowance(Variable):
     def formula(person, period, parameters):
         allowance = parameters(period).gov.hmrc.income_tax.allowances.property_allowance
         receipts = person("property_rental_income", period)
+        overseas = person("overseas_property_income", period) != 0
+        separate = positive_profits(person, period, include_room=False)
         profit = where(
-            person("overseas_property_income", period) != 0,
-            positive_profits(person, period, include_room=False).astype(receipts.dtype),
-            person("property_income", period),
+            overseas, separate.astype(receipts.dtype), person("property_income", period)
         )
-        # Receipts below profit (including the default zero) mean unknown.
-        receipts_known = (receipts > 0) & (receipts >= profit)
+        receipts_known = where(
+            overseas,
+            known_receipts(receipts, separate),
+            (receipts > 0) & (receipts >= profit),
+        )
         return where(receipts_known, receipts <= allowance, profit <= allowance)
