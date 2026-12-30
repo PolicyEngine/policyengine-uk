@@ -1,4 +1,7 @@
 from policyengine_uk.model_api import *
+from policyengine_uk.variables.gov.dwp.housing_benefit.non_dep_deduction._non_dependants import (
+    lives_elsewhere,
+)
 from policyengine_uk.variables.household.income._householder_rent import (
     commercial_payer_excluded_by_uc,
 )
@@ -39,4 +42,6 @@ class uc_individual_non_dep_deduction_eligible(Variable):
             & age_eligible
             & ~exempt
             & ~commercial_payer_excluded_by_uc(person, period)
+            # Paras 9(2) and 11(6): not a member of the extended benefit unit.
+            & ~lives_elsewhere(person, period)
         )
