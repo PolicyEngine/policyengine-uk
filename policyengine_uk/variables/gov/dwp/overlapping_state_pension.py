@@ -39,11 +39,14 @@ def state_pension_overlapping_part(person, period, age_addition_overlaps: bool):
     )
     # A supplied split moves part of a report between the flat parts and the
     # add-on, so where it gives the components, the overlap uses the cap
-    # split. Everywhere else it uses the components Core sums.
+    # split. Everywhere else it uses the components Core sums. A deferral
+    # increase is worked out on the entered parts, so it goes with those.
     assessed = person("state_pension_use_assessed_category_d", period)
     uses_split = np.zeros_like(assessed)
     if not np.all(assessed):
-        uses_split = state_pension_split_applies(person, period, applies=~assessed)
+        uses_split = state_pension_split_applies(
+            person, period, applies=~assessed & (increase <= 0)
+        )
     if uses_split.any():
         parameters = person.simulation.tax_benefit_system.parameters
         cap_basic, cap_new, cap_additional = state_pension_cap_components(
@@ -87,8 +90,10 @@ class overlapping_state_pension(Variable):
         "of that additional pension, or its age addition. "
         "For a reported pension, the overlap share uses the part up to the "
         "full rate and the excess above it, even where Microcosm supplies a "
-        "split for uprating. Everywhere else it uses the components the "
-        "model sums. A State Pension "
+        "split for uprating. With a deferral increase, and everywhere else, "
+        "it uses the components the model sums. So enter basic_state_pension "
+        "and additional_state_pension separately where you know them: a total "
+        "within the full rate counts as basic. A State Pension "
         "supplied directly, with no components, overlaps in full as an "
         "input convention."
     )
