@@ -45,7 +45,9 @@ class child_benefit(Variable):
         paid = entitlement * ~(opts_out & remains_opted_out)
         split = separate_recipients(person, period, parameters)
         if split is not None:
-            awards = separate_awards(person, period, parameters, split)
+            awards = separate_awards(
+                person, period, parameters, split, neutralized=charge.is_neutralized
+            )
             liable = person("is_liable_for_child_benefit_charge", period)
             paid = where(
                 benunit.any(split[0]) & (entitlement > 0),

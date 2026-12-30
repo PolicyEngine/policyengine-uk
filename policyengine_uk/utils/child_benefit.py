@@ -22,16 +22,8 @@ def separate_recipients(person, period, parameters):
     recipient = (report > 0) & (person("age", period) >= minimum)
     if not (person.benunit.sum(recipient) > 1).any():
         return None
-    roles, marked = reform_roles(person, period)
-    pair = roles
-    # Three positive roles identify eligible people but do not say who
-    # belongs to the couple. Only split if the usual inference finds a
-    # pair within the named group and a reporter outside that pair.
-    multiple = marked & (person.benunit.sum(roles) > 2)
-    if multiple.any():
-        system = person.simulation.tax_benefit_system
-        infer = system.variables["is_claimant_or_partner"].get_formula(period)
-        pair = np.where(multiple, roles & infer(person, period, parameters), roles)
+    pair, marked = reform_roles(person, period, identify_pair=True)
+    roles = person("is_claimant_or_partner", period)
     separate = (
         recipient
         & ~pair
@@ -44,7 +36,7 @@ def separate_recipients(person, period, parameters):
     return separate, np.where(recipient & (pair | separate), report, 0), pair
 
 
-def separate_awards(person, period, parameters, split):
+def separate_awards(person, period, parameters, split, *, neutralized=False):
     """Each independent report and the couple's combined reports, before rounding.
 
     Apply the family's opt-out choice to each award using its own payer's
@@ -56,8 +48,7 @@ def separate_awards(person, period, parameters, split):
     pair_total = person.benunit.sum(np.where(separate, 0, report))
     award = np.where(separate, report, pair_total)
     opts_out = person.benunit("child_benefit_opts_out", period)
-    charge = person.simulation.tax_benefit_system.get_variable("CB_HITC")
-    if opts_out.any() and not charge.is_neutralized:
+    if opts_out.any() and not neutralized:
         hmrc = parameters(period).gov.hmrc
         band = hmrc.income_tax.charges.CB_HITC
         income = person("child_benefit_charge_income", period)

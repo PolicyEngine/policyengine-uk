@@ -26,7 +26,7 @@ def entered(population, name, period):
     return period in holder.get_input_periods(population.simulation.branch_name)
 
 
-def reform_roles(person, period):
+def reform_roles(person, period, *, identify_pair=False):
     """Return couple members and which families supplied their own roles.
 
     Keep false entries beside a named claimant. An entirely false family
@@ -38,11 +38,15 @@ def reform_roles(person, period):
     supplied = np.zeros(person.count, dtype=bool)
     if value is not None:
         supplied = person.benunit.any(value)
-        if not supplied.all():
+        # More than two named claimants can include an independent
+        # recipient. Find the couple within those names when requested.
+        multiple = identify_pair & (person.benunit.sum(value) > 2)
+        if not supplied.all() or multiple.any():
             system = person.simulation.tax_benefit_system
             infer = system.variables[name].get_formula(period)
             inferred = infer(person, period, system.parameters)
             roles = np.where(supplied, roles, inferred)
+            roles = np.where(multiple, roles & inferred, roles)
     single = single_claimant(person, period) & ~supplied
     if single.any():
         rank = rank_members(
