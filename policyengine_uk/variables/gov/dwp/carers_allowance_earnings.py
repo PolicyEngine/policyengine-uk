@@ -8,6 +8,7 @@ from policyengine_uk.utils.employee_ni import (
 )
 from policyengine_uk.utils.income_tax import (
     calc_main_income_tax,
+    personal_allowance_amount,
     uk_or_scottish_basic_rate,
 )
 from policyengine_uk.utils.supplied_inputs import replaces_definition
@@ -198,7 +199,10 @@ def earnings_components(person, period, parameters, *, weekly=False):
     # Welsh PAYE applies to pay, but reg. 14(1) names only a Scottish
     # exception to the UK basic rate for trading profits.
     basic_rate = uk_or_scottish_basic_rate(person, period, income_tax.rates)
-    trading_tax = basic_rate * max_(0, profit - personal_allowance)
+    trading_allowance = personal_allowance_amount(
+        person, period, parameters(period).gov
+    )
+    trading_tax = basic_rate * max_(0, profit - trading_allowance)
     trading_class_4 = (
         person("ni_class_4_liable", period)
         * class_4.contribution_scale.components[1].rate
