@@ -1,4 +1,7 @@
-description: Northern Ireland adds this weekly support component to income-related ESA for the pre-Universal Credit claims modelled here.
+description: >-
+  The annual model assumes this weekly support component for the whole
+  year for Northern Ireland income-related ESA before Universal Credit.
+  Carrying the same rate into 2017-18 is a modelling assumption.
 metadata:
   label: Northern Ireland ESA support component
   unit: currency-GBP

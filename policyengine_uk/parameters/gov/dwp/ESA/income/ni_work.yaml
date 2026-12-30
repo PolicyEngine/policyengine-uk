@@ -1,4 +1,7 @@
-description: Northern Ireland adds this weekly work-related activity component to income-related ESA for the pre-Universal Credit claims modelled here.
+description: >-
+  The annual model uses this weekly work-related activity component for the
+  whole year. From 3 April 2017 it assumes a saved claim under SR 2017/51.
+  The inputs cannot distinguish a new claim without that protection.
 metadata:
   label: Northern Ireland ESA work-related activity component
   unit: currency-GBP

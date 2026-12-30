@@ -55,9 +55,11 @@ class jsa_income(Variable):
         "Reported income-based JSA screened through bounded capital and "
         "remunerative work tests (jsa_income_eligible). "
         "In Northern Ireland in 2015-16 to 2017-18 a working-age family "
-        "claiming all benefits without reports can instead qualify after "
+        "claiming all benefits without means-tested reports can qualify after "
         "Income Support and income-related ESA, using the IS means test "
-        "with JSA earnings disregards and capital rules."
+        "with JSA earnings disregards and capital rules. The model assumes "
+        "an adult of working age outside full-time education and below the "
+        "claimant hours limit is available for and seeking work."
     )
     definition_period = YEAR
     unit = GBP
