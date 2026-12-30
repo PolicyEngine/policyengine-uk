@@ -87,6 +87,27 @@ def test_under_21_zero_secondary_rate():
     )
 
 
+@pytest.mark.parametrize(
+    "pay, class_4",
+    [
+        # £3,237.65 less 12% of £136, which the £33.15 rebate absorbs.
+        (8_200, 3_221.33),
+        # 12% of £294.79 and 1.4% of £2,526.79 are both £35.37.
+        (8_358.79, 3_202.28),
+        (8_358.80, 3_441.55),
+        # One even job pays £385.97, so nil means separate jobs, none of
+        # them above £672 a month. The ordinary charge stands.
+        (12_000, 3_441.55),
+        (24_120, 3_441.55),
+    ],
+)
+def test_class_4_with_employee_contribution_entered_as_nil(pay, class_4):
+    sim = simulation(pay, profits=60_000)
+    sim.set_input("ni_class_2", 2015, [0])
+    sim.set_input("ni_class_1_employee", 2015, [0])
+    assert sim.calculate("ni_class_4", 2015)[0] == pytest.approx(class_4, abs=0.005)
+
+
 def test_class_4_maximum_uses_unreduced_primary():
     # SI 2001/1004 reg 100(4). At the upper profits limit, Step Four
     # includes one spare week of Class 2 (53 less 52 weeks).

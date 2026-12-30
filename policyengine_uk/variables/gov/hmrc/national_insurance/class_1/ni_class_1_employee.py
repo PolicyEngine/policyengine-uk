@@ -34,9 +34,7 @@ class ni_class_1_employee(Variable):
         ):
             return primary + additional
         band = person("ni_class_1_contracted_out_earnings", period)
-        base = (
-            primary
-            if has_primary_payment(person, period.this_year)
-            else max_(primary, 0)
-        )
+        base = primary
+        if np.any(primary < 0) and not has_primary_payment(person, period.this_year):
+            base = max_(primary, 0)
         return primary - min_(base, band * rebate.employee_rate) + additional

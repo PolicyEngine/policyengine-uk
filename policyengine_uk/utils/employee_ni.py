@@ -3,6 +3,9 @@ from policyengine_core.model_api import WEEKS_IN_YEAR, max_, where
 from policyengine_core.periods import MONTH, YEAR
 
 from policyengine_uk.utils.supplied_inputs import _supplied_value
+from policyengine_uk.variables.gov.hmrc.national_insurance.class_1.ni_class_1_contracted_out_earnings import (
+    monthly_rebate_band,
+)
 
 
 def model_payday(month):
@@ -104,20 +107,31 @@ def monthly_primary_threshold(month, weekly):
     return monthly
 
 
-def has_primary_payment(person, year):
-    """A single entered month rules out assuming an even year of pay."""
+def _any_month_supplied(person, name, year):
+    # Ask about every month at once: a formula runs again for each question
+    # that households answer differently.
     return any(
-        _supplied_value(person, "ni_class_1_employee_primary", month) is not None
-        for month in year.get_subperiods(MONTH)
+        [
+            _supplied_value(person, name, month) is not None
+            for month in year.get_subperiods(MONTH)
+        ]
     )
 
 
+def has_primary_payment(person, year):
+    """A single entered month rules out assuming an even year of pay."""
+    return _any_month_supplied(person, "ni_class_1_employee_primary", year)
+
+
 def contracted_out_primary(person, period, class_1, paydays):
-    """Unreduced main Class 1 on liable paydays for regulation 100(4)."""
+    """Unreduced main Class 1 on liable paydays for regulation 100(4).
+
+    Nil where the rebate doesn't absorb it: a payment is then due, and an
+    employee contribution entered as nil means separate jobs.
+    """
     # A supplied band can represent separate jobs with separate thresholds.
-    if has_primary_payment(person, period) or any(
-        _supplied_value(person, "ni_class_1_contracted_out_earnings", month) is not None
-        for month in period.get_subperiods(MONTH)
+    if has_primary_payment(person, period) or _any_month_supplied(
+        person, "ni_class_1_contracted_out_earnings", period
     ):
         return 0
     pay = person("ni_class_1_income", period)
@@ -140,7 +154,13 @@ def contracted_out_primary(person, period, class_1, paydays):
         limit = where(director, limit, 12 * 3_532)
     band = max_(np.minimum(earnings, limit) - threshold, 0)
     member = person("is_in_contracted_out_pension_scheme", period)
-    return member * main.rate * band * where(director, 1, share)
+    charge = member * main.rate * band * where(director, 1, share)
+    rebate = (
+        class_1.contracted_out.employee_rate
+        * paydays
+        * monthly_rebate_band(person, period, class_1, pay)
+    )
+    return where(charge <= rebate, charge, 0)
 
 
 def primary_class_1_on_pay(person, period, parameters, pay):
