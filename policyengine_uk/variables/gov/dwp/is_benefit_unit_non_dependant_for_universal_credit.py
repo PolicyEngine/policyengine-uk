@@ -1,7 +1,30 @@
 from policyengine_uk.model_api import *
+from policyengine_uk.variables.gov.dwp.housing_benefit.non_dep_deduction._non_dependants import (
+    lives_elsewhere,
+)
 from policyengine_uk.variables.household.income._householder_rent import (
     uc_commercial_payer,
 )
+
+
+def non_dependant_within_benefit_unit(person, period):
+    """Whether someone would be a non-dependant in their own family's claim if
+    they normally lived in the home."""
+    # UC Regs 2013 Sch 4 para 9(1)(a)-(b) and (2)(a), (b), (c), (g); WRA 2012 s.40.
+    not_a_child = ~person("is_child_for_universal_credit", period)
+    claimant_or_partner = person("is_uc_assessed_claimant", period)
+    qualifying_young_person = person(
+        "is_qualifying_young_person_for_universal_credit", period
+    )
+    # Para 9(2)(c) and (3): the claimant's or partner's foster child.
+    foster_child = person("is_lha_foster_child", period)
+    return (
+        not_a_child
+        & ~claimant_or_partner
+        & ~qualifying_young_person
+        & ~uc_commercial_payer(person, period)
+        & ~foster_child
+    )
 
 
 class is_benefit_unit_non_dependant_for_universal_credit(Variable):
@@ -31,11 +54,16 @@ class is_benefit_unit_non_dependant_for_universal_credit(Variable):
         "for commercial payments to the householder is excluded under "
         "para 9(2)(d), whoever heads the household. Where the renter claims as a "
         "single person under reg 3(3) (uc_is_ineligible_partner), "
-        "para 9(2)(b) excludes the other member of the couple."
+        "para 9(2)(b) excludes the other member of the couple. Someone who "
+        "does not normally live in the accommodation is left out, such as a "
+        "hospital patient of more than 52 weeks "
+        "(is_hospital_patient_for_over_52_weeks): para 11(6) excludes a "
+        "non-dependant whose absence exceeds 6 months."
     )
     definition_period = YEAR
     reference = (
         "https://www.legislation.gov.uk/uksi/2013/376/schedule/4/paragraph/9",
+        "https://www.legislation.gov.uk/uksi/2013/376/schedule/4/paragraph/11",
         "https://www.legislation.gov.uk/uksi/2013/376/regulation/3",
         "https://www.legislation.gov.uk/uksi/2013/376/regulation/4",
         "https://www.legislation.gov.uk/uksi/2013/376/regulation/5",
@@ -43,18 +71,7 @@ class is_benefit_unit_non_dependant_for_universal_credit(Variable):
     )
 
     def formula(person, period, parameters):
-        # UC Regs 2013 Sch 4 para 9(1)(a)-(b) and (2)(a), (b), (c), (g); WRA 2012 s.40.
-        not_a_child = ~person("is_child_for_universal_credit", period)
-        claimant_or_partner = person("is_uc_assessed_claimant", period)
-        qualifying_young_person = person(
-            "is_qualifying_young_person_for_universal_credit", period
-        )
-        # Para 9(2)(c) and (3): the claimant's or partner's foster child.
-        foster_child = person("is_lha_foster_child", period)
-        return (
-            not_a_child
-            & ~claimant_or_partner
-            & ~qualifying_young_person
-            & ~uc_commercial_payer(person, period)
-            & ~foster_child
+        # Paras 9(2) and 11(6): someone who has left the home is not one.
+        return non_dependant_within_benefit_unit(person, period) & ~lives_elsewhere(
+            person, period
         )

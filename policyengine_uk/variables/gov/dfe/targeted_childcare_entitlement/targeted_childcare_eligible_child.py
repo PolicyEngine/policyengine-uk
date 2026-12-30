@@ -14,7 +14,8 @@ class targeted_childcare_eligible_child(Variable):
         "Disability Living Allowance, an education, health and care plan, or "
         "care: a local authority in England or Wales looks after the child, or "
         "did until one of the three orders in child_left_care_status. The award "
-        "applies age, term and participation rules separately."
+        "also continues for a child who already took up a place. Age, term "
+        "and participation rules apply separately."
     )
     definition_period = YEAR
     reference = "https://www.legislation.gov.uk/uksi/2014/2147/regulation/1"
@@ -44,4 +45,14 @@ class targeted_childcare_eligible_child(Variable):
             | (person("dla", period) > 0)
             | person("has_education_health_and_care_plan", period)
         )
-        return family | ((country == country.possible_values.ENGLAND) & own_route)
+        continuing = person("had_targeted_childcare_place", period)
+        # Before SI 2018/146, UC alone sufficed (SI 2013/650 art. 2).
+        # Preserve the historical annual estimate without a reported start.
+        reported = person("targeted_childcare_first_term", period) > 0
+        if period.start.year < 2018 and np.any(reported):
+            own_route = own_route | (
+                reported & (person.benunit("universal_credit", period) > 0)
+            )
+        return family | (
+            (country == country.possible_values.ENGLAND) & (own_route | continuing)
+        )
