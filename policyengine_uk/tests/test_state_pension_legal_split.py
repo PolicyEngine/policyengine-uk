@@ -2086,8 +2086,8 @@ def test_constructor_rechecks_the_pair_after_the_post_load_modifier(
 
 @pytest.mark.parametrize("reverse", [False, True])
 def test_deferral_with_supplied_split(reverse):
-    # The overlap uses the statutory cap split, not the uprating shares.
-    # £50.25 includes the 25p age addition. £200.25 also includes an
+    # With an increase the overlap uses the entered parts. Here they are the
+    # same as the statutory cap split. £50.25 includes the 25p age addition. £200.25 also includes an
     # additional pension above the 2026 basic rate of £184.90.
     people = [pensioner(85, 50.25), pensioner(85, 200.25)]
     basic = [50, 184.90]

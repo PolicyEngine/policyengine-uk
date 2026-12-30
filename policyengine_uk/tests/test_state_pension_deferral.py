@@ -240,6 +240,10 @@ def test_carer_with_an_additional_pension(age, region, benefit, expected):
         additional_state_pension=1_040,
         state_pension_weeks_deferred=50,
     )
+    assert benefit_of(person, region, benefit) == pytest.approx(expected, abs=0.01)
+
+
+def benefit_of(person, region, benefit):
     sim = Simulation(
         situation={
             "people": {"p": {name: {2026: value} for name, value in person.items()}},
@@ -247,4 +251,29 @@ def test_carer_with_an_additional_pension(age, region, benefit, expected):
             "households": {"h": {"members": ["p"], "region": {2026: region}}},
         }
     )
-    assert sim.calculate(benefit, 2026)[0] == pytest.approx(expected, abs=0.01)
+    return sim.calculate(benefit, 2026)[0]
+
+
+@pytest.mark.parametrize(
+    "region,benefit,expected",
+    [
+        # £4,495.40 less £30 x 52 and its £3 x 52 of the £5 increase.
+        ("LONDON", "carers_allowance", 2_779.40),
+        # £4,495.40 less £30, £5 and the 25p age addition, x 52.
+        ("SCOTLAND", "carer_support_payment", 2_662.40),
+    ],
+)
+def test_carer_with_an_entered_split(region, benefit, expected):
+    # £50 a week and the age addition, reported as one amount. The split says
+    # that £20 of it is additional pension.
+    person = dict(
+        age=85,
+        care_hours=35,
+        would_claim_carers_allowance=True,
+        state_pension_reported=2_613,
+        state_pension_flat_share=30 / 184.9,
+        state_pension_addon_weekly_base=20,
+        state_pension_split_type="BASIC",
+        state_pension_weeks_deferred=50,
+    )
+    assert benefit_of(person, region, benefit) == pytest.approx(expected, abs=0.01)
