@@ -32,6 +32,9 @@ from types import MappingProxyType
 
 import yaml
 from policyengine_core.parameters import Parameter, ParameterNode
+from policyengine_core.parameters.operations.uprate_parameters import (
+    uprate_parameter_from_base,
+)
 from policyengine_core.simulations.simulation import _uprating_index_value
 from pathlib import Path
 import numpy as np
@@ -1151,12 +1154,19 @@ def add_council_tax_indices(parameters: ParameterNode) -> ParameterNode:
     indices = {
         nation: {f"{first}-01-01": 1.0} for nation in ("england", "scotland", "wales")
     }
+    zero_from = {}
     for year in range(first + 1, horizon + 1):
         # Before annualisation the year's rates are those on 30 April.
         date = f"{year}-04-30"
         factors = _national_bill_factors(parameters, date, date, weight_path)
         for nation, values in indices.items():
-            values[f"{year}-01-01"] = values[f"{year - 1}-01-01"] * factors[nation]
+            if nation in zero_from:
+                continue
+            index = values[f"{year - 1}-01-01"] * factors[nation]
+            if index == 0:
+                zero_from[nation] = year
+            else:
+                values[f"{year}-01-01"] = index
     for nation, values in indices.items():
         name = f"{nation}_index"
         band_d.add_child(
@@ -1177,11 +1187,21 @@ def add_council_tax_indices(parameters: ParameterNode) -> ParameterNode:
         elif name in _WELSH_COUNCILS:
             nation = "wales"
         # Base mode rounds half pennies up and never compounds rounded bills.
-        charge.metadata["uprating"] = {
+        uprating = {
             "parameter": f"{band_d.name}.{nation}_index",
             "base": {"period": f"{last_published[name]}-04-30"},
             "rounding": {"type": "nearest", "interval": 0.01},
         }
+        if nation not in zero_from:
+            charge.metadata["uprating"] = uprating
+            continue
+        # Base mode requires positive indices. Project the positive years
+        # now, then carry zero forward without overwriting a publication.
+        uprate_parameter_from_base(charge, parameters, uprating)
+        start = max(zero_from[nation], last_published[name] + 1)
+        charge.update(start=f"{start}-01-01", value=0)
+    for nation, year in zero_from.items():
+        band_d.get_child(f"{nation}_index").update(start=f"{year}-01-01", value=0)
     return parameters
 
 
