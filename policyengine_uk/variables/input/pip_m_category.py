@@ -19,6 +19,7 @@ class pip_m_category(Variable):
         return with_descriptors(
             person,
             period,
+            parameters,
             thresholds,
             "m",
             category,

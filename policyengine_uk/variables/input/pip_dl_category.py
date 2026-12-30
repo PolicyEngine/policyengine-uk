@@ -15,4 +15,4 @@ class pip_dl_category(Variable):
     def formula(person, period, parameters):
         thresholds = parameters(period).gov.dwp.pip.daily_living.points_thresholds
         category = pip_category(person, period, thresholds, "dl")
-        return with_descriptors(person, period, thresholds, "dl", category)
+        return with_descriptors(person, period, parameters, thresholds, "dl", category)

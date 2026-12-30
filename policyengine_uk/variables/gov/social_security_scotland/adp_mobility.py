@@ -25,6 +25,7 @@ class adp_mobility(Variable):
         category = with_descriptors(
             person,
             period,
+            parameters,
             p.points_thresholds,
             "m",
             category,

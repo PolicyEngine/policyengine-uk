@@ -31,6 +31,7 @@ class adp_daily_living(Variable):
         category = with_descriptors(
             person,
             period,
+            parameters,
             p.points_thresholds,
             "dl",
             category,

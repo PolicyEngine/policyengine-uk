@@ -57,11 +57,13 @@ class car_vehicle_excise_duty(Variable):
         scottish = rates.social_security_scotland.adult_disability_payment
         uses_adp = person("uses_adp", period)
         recovered = (pip == levels.NONE) & standard_mobility_points_for_duty(
-            person, period, rates.dwp.pip, scottish, uses_adp
+            person, period, parameters, rates.dwp.pip, scottish, uses_adp
         )
-        pip_own, pip_capped = mobility_for_duty(person, period, rates.dwp.pip, points)
+        pip_own, pip_capped = mobility_for_duty(
+            person, period, parameters, rates.dwp.pip, points
+        )
         adp_own, adp_capped = mobility_for_duty(
-            person, period, scottish, points, "adp_mobility_category"
+            person, period, parameters, scottish, points, "adp_mobility_category"
         )
         own = where(uses_adp, adp_own, pip_own)
         capped = where(uses_adp, adp_capped, pip_capped)

@@ -74,7 +74,7 @@ def _valid_assessment(person, period, start, assessed):
     return assessed
 
 
-def standard_mobility_points_for_duty(person, period, pip, adp, uses_adp):
+def standard_mobility_points_for_duty(person, period, parameters, pip, adp, uses_adp):
     """Whose latest own mobility entry is a standard points assessment?"""
     points = entries(person, "pip_m_points", period, NOT_ASSESSED)
     if not points:
@@ -106,6 +106,7 @@ def standard_mobility_points_for_duty(person, period, pip, adp, uses_adp):
         limited = _mobility_limit(
             person,
             period,
+            parameters,
             thresholds,
             level,
             adp_category,
@@ -415,7 +416,7 @@ def pip_weeks(person, period, component, full_year):
     return full_year
 
 
-def _mobility_payments(person, period, living):
+def _mobility_payments(person, period, parameters, living):
     """Match supplied amounts to whole awards, to the penny, at prior rates."""
     none = PIPCategory.NONE.index
     standard = PIPCategory.STANDARD.index
@@ -429,7 +430,7 @@ def _mobility_payments(person, period, living):
             amount = supplied_input(person, name, year)
             if amount is None:
                 continue
-            gov = person.simulation.tax_benefit_system.parameters(year).gov
+            gov = parameters(year).gov
             schedule = gov.dwp.pip
             weeks = WEEKS_IN_YEAR
             if name == "adp_mobility":
@@ -444,9 +445,10 @@ def _mobility_payments(person, period, living):
                 daily = next((a for y, _, a in living if y == start.year), none)
                 rates = schedule.daily_living
                 weekly = np.where(daily == enhanced, rates.enhanced, rates.standard)
+                daily_weeks = pip_weeks(person, year, "dl", WEEKS_IN_YEAR)
                 paid = np.where(
                     daily != none,
-                    paid - np.rint(100 * weekly * pip_weeks(person, year, "dl", weeks)),
+                    paid - np.rint(100 * weekly * daily_weeks),
                     0,
                 )
             rates = schedule.mobility
@@ -459,7 +461,7 @@ def _mobility_payments(person, period, living):
     return payments
 
 
-def _assessments(person, period, component, thresholds, adp_category, living=()):
+def _assessments(person, period, component, thresholds, adp_category, payments=None):
     """Score each year's own descriptors before applying later changes."""
     none = PIPCategory.NONE.index
     history = {
@@ -468,7 +470,7 @@ def _assessments(person, period, component, thresholds, adp_category, living=())
             person, period, component, adp_category
         )
     }
-    payments = _mobility_payments(person, period, living) if component == "m" else {}
+    payments = payments or {}
     for start in sorted(history.keys() | payments.keys()):
         assessed, total, entered = history.get(start, (False, NOT_ASSESSED, none))
         if start in payments:
@@ -487,7 +489,7 @@ def _assessments(person, period, component, thresholds, adp_category, living=())
 
 
 def _mobility_limit(
-    person, period, thresholds, category, adp_category, daily_thresholds
+    person, period, parameters, thresholds, category, adp_category, daily_thresholds
 ):
     """Limit later increases under SI 2013/377 regs 25-27 and SSI 2022/54 reg 25."""
     if not _from_assessment(person, period, "m", adp_category).any():
@@ -508,8 +510,9 @@ def _mobility_limit(
     limit = np.full(person.count, -1)
     ended = np.full(person.count, -1)
     former = np.full(person.count, none)
+    payments = _mobility_payments(person, period, parameters, living)
     for year, assessed, level in _assessments(
-        person, period, "m", thresholds, adp_category, living
+        person, period, "m", thresholds, adp_category, payments
     ):
         # A prior daily living award alone is evidence of no mobility.
         # Missing entries, including other people's defaults, are not.
@@ -542,6 +545,7 @@ def _mobility_limit(
 def with_descriptors(
     person,
     period,
+    parameters,
     thresholds,
     component,
     category,
@@ -555,7 +559,13 @@ def with_descriptors(
     )
     if component == "m":
         result = _mobility_limit(
-            person, period, thresholds, result, adp_category, daily_thresholds
+            person,
+            period,
+            parameters,
+            thresholds,
+            result,
+            adp_category,
+            daily_thresholds,
         )
     if period.start.year < 2016 and not adp_category:
         return np.where(
@@ -566,7 +576,7 @@ def with_descriptors(
     return result
 
 
-def mobility_for_duty(person, period, schedule, points, adp_category=None):
+def mobility_for_duty(person, period, parameters, schedule, points, adp_category=None):
     """Return the person's own activity award and whether only the age cap
     made it standard. An unanswered car must not become exempt just because
     a reassessment now keeps the previous standard rate.
@@ -578,6 +588,7 @@ def mobility_for_duty(person, period, schedule, points, adp_category=None):
         return with_descriptors(
             person,
             period,
+            parameters,
             thresholds,
             "m",
             missing,
@@ -588,7 +599,9 @@ def mobility_for_duty(person, period, schedule, points, adp_category=None):
         person, period, thresholds, "m", missing, adp_category=adp_category
     )
     raw = np.where(own >= 0, own, points)
-    award = _mobility_limit(person, period, thresholds, raw, adp_category, daily)
+    award = _mobility_limit(
+        person, period, parameters, thresholds, raw, adp_category, daily
+    )
     capped = (raw == PIPCategory.ENHANCED.index) & (award == PIPCategory.STANDARD.index)
     # Keep the existing treatment of other people's category defaults.
     return np.where((own >= 0) | (raw != award), award, missing), capped
