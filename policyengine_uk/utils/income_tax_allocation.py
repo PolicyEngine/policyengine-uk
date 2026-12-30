@@ -163,11 +163,11 @@ though no amount the test reads reaches £65,536. An amount the function
 cannot follow gets no bound either: a formula it does not list, such as the
 State Pension or a company car benefit, a relief the law caps, or a formula a
 reform replaces, whose amount stops matching the parts listed here. The
-function assumes entries in whole pence. An entry in fractions of a penny
-reads as an error and adds to the bound, and gets no bound where float32 drops
-the fraction: pay of £40,200.001 is held as £40,200
-(``policyengine_uk.utils.entered_fractions``). Nor does an amount Core uprated
-from an earlier year.
+function assumes whole pence unless the simulation recorded a signed
+fraction. The search adds those fractions back through the sums and
+deductions, so £40,200.001 and £40,199.999 can fall on opposite sides of
+a limit even though both store as £40,200. An amount Core uprated from
+an earlier year still gets no bound.
 
 A formula the function does not list can also come out at nil because float32
 hid the last penny of it, as where payments for private use take all but a
@@ -331,7 +331,7 @@ import numpy as np
 from policyengine_core import periods
 from policyengine_core.parameters import get_parameter
 
-from policyengine_uk.utils.entered_fractions import entered_in_fractions
+from policyengine_uk.utils.entered_fractions import entry_correction
 from policyengine_uk.utils.gift_aid import grossed_up_gift
 from policyengine_uk.utils.income_tax import (
     exact_total,
@@ -542,10 +542,18 @@ def _inputs(person, period, income_tax):
             & (partner_offer > 0)
             & person("would_claim_marriage_allowance", period)
         )
+    corrections = {}
     can_hide_an_excess, rate_test_slack = _hidden_excess(
-        person, period, income_tax, limits, earned_exclusions
+        person, period, income_tax, limits, earned_exclusions, corrections
     )
+    # Keep the tax on each share unchanged. Only the rate test needs to
+    # distinguish an entry just over a limit from one just under it.
+    zero = np.zeros_like(savings)
     return dict(
+        rate_test_correction=corrections.get("net_income", zero)
+        - corrections.get("allowances", zero),
+        savings_correction=corrections.get("taxable_savings_interest_income", zero),
+        dividend_correction=corrections.get("taxable_dividend_income", zero),
         savings=savings,
         marriage_allowance_candidate=candidate,
         dividends=values("taxable_dividend_income"),
@@ -694,6 +702,14 @@ def _build(inputs, income_tax):
     # The model's own answer to the test for the old order, which it gives a
     # person the search leaves there (``_old_order_meets_rate_test``).
     c.old_order_meets_rate_test = columns.get("old_order_meets_rate_test", zero > 0)
+    c.rate_test_correction = columns.get("rate_test_correction", zero)
+    c.savings_correction = columns.get("savings_correction", zero)
+    c.dividend_correction = columns.get("dividend_correction", zero)
+    c.corrected = (
+        (c.rate_test_correction != 0)
+        | (c.savings_correction != 0)
+        | (c.dividend_correction != 0)
+    )
     non_savings_limit = columns.get("rate_test_non_savings_limit", zero)
     basic_rate_limit = c.bands[1]
     # The rate test reads all the non-savings income, so it adds what s. 25(3A)
@@ -829,7 +845,7 @@ def _definition_in(variable, root, period):
         variable = choose(root, period)
 
 
-def _held_error(person, period, income_tax, name, known):
+def _held_error(person, period, income_tax, name, known, corrections=None):
     """A bound, in pounds, on how far the float32 amount the model holds for
     ``name`` can sit from the amount the entries give, or infinity where the
     function cannot give one.
@@ -843,9 +859,9 @@ def _held_error(person, period, income_tax, name, known):
       supplied amount in place of the variable's formula or sum, so the
       function applies this rule before the rules below and reads none of the
       amounts that formula or sum would. A value the model stored itself
-      (``set_model_value``) is not supplied. An entry in fractions of a penny
-      that float32 drops gets no bound (``entered_in_fractions``), and nor
-      does an amount Core uprated from an entry for an earlier year.
+      (``set_model_value``) is not supplied. Signed entry corrections are
+      tracked separately from the remaining uncertainty. An amount Core
+      uprated from an entry for an earlier year gets no bound.
     - A scalar parameter: nil. Its value is read at the period's start,
       without storage as a float32 variable. The sum that includes it still
       accounts for rounding when that sum is stored.
@@ -879,7 +895,7 @@ def _held_error(person, period, income_tax, name, known):
         return np.asarray(amount, dtype=np.float64)
 
     def error(variable):
-        return _held_error(person, period, income_tax, variable, known)
+        return _held_error(person, period, income_tax, variable, known, corrections)
 
     def unless_nil(amount, bound):
         return np.where(amount == 0, 0.0, bound)
@@ -894,9 +910,14 @@ def _held_error(person, period, income_tax, name, known):
         # The model reads this amount as supplied and never works out its
         # parts, so neither does this function: a part can be a formula the
         # tax calculation would not otherwise run.
-        known[name] = np.where(
-            entered_in_fractions(person, name, period), np.inf, _entry_error(held)
-        )
+        known[name] = _entry_error(held)
+        lost = entry_correction(person, name, period)
+        if lost is not None:
+            if corrections is not None:
+                corrections[name] = lost
+            known[name] = np.where(
+                lost != 0, 0.0 if corrections is not None else np.abs(lost), known[name]
+            )
         return known[name]
     variable = _definition_in(
         variable, person.simulation.tax_benefit_system.parameters, period
@@ -958,12 +979,26 @@ def _held_error(person, period, income_tax, name, known):
         total = sum(read_part(part, values) for part in plus) - sum(
             (read_part(part, values) for part in minus), np.zeros_like(held)
         )
+        subtotal = total
         if floored:
             total = np.maximum(0, total)
         total = total + sum((values(part) for part in after), np.zeros_like(held))
         bound = np.abs(held - total) + sum(
             read_part(part, error) for part in plus + minus + after
         )
+        if corrections and any(part in corrections for part in plus + minus + after):
+
+            def change(parts):
+                return sum(
+                    read_part(part, corrections.get)
+                    for part in parts
+                    if part in corrections
+                )
+
+            delta = change(plus) - change(minus)
+            if floored:
+                delta = np.maximum(0, subtotal + delta) - np.maximum(0, subtotal)
+            corrections[name] = delta + change(after)
     elif variable.is_input_variable():
         # Not supplied for this year, so carried over from an earlier year's
         # entry. Growth leaves an amount in fractions of a penny.
@@ -985,7 +1020,9 @@ def _can_hide_an_excess(person, period, income_tax, limits, earned_exclusions):
     return _hidden_excess(person, period, income_tax, limits, earned_exclusions)[0]
 
 
-def _hidden_excess(person, period, income_tax, limits, earned_exclusions):
+def _hidden_excess(
+    person, period, income_tax, limits, earned_exclusions, corrections=None
+):
     """People for whom float32 can have moved the amounts the Marriage
     Allowance rate test reads by as much as the least amount the entries can
     sit over a limit. For them income the model holds at a limit may have been
@@ -1018,7 +1055,7 @@ def _hidden_excess(person, period, income_tax, limits, earned_exclusions):
     never meet, so the slack is ``b``. It is nil elsewhere."""
     known = {}
     bound = sum(
-        _held_error(person, period, income_tax, name, known)
+        _held_error(person, period, income_tax, name, known, corrections)
         for name in ("net_income", "allowances")
     )
     # The walk reaches the other amounts the test reads, unless it stopped at
@@ -1026,7 +1063,9 @@ def _hidden_excess(person, period, income_tax, limits, earned_exclusions):
     # net income. Then each gets its own bound.
     for name in READ_WITH_NET_INCOME:
         if name not in known:
-            bound = bound + _held_error(person, period, income_tax, name, known)
+            bound = bound + _held_error(
+                person, period, income_tax, name, known, corrections
+            )
     held_gross = np.asarray(person("gift_aid_grossed_up", period), dtype=np.float64)
     if is_supplied_input(person, "gift_aid_grossed_up", period, held_gross):
         # A gross gift supplied in place of its formula is an entry.
@@ -1143,6 +1182,14 @@ def _meets_rate_test(c, x, s, v):
     (``c.low_precision``), whose limits carry it (``c.rate_test_limits``).
     ``TIE`` covers float64 rounding of a share that leaves income at a limit,
     savings at the savings allowance or no dividends."""
+    if c.corrected.any():
+        # Keep fully deducted components at zero. The rest of the
+        # correction belongs to non-savings income after deductions.
+        ds = np.where(s > 0, np.maximum(-s, c.savings_correction), 0)
+        dv = np.where(v > 0, np.maximum(-v, c.dividend_correction), 0)
+        x = x + c.rate_test_correction - ds - dv
+        s = s + ds
+        v = v + dv
     return meets_marriage_allowance_rate_test(
         x + c.non_savings_below_first,
         s,
@@ -1495,10 +1542,11 @@ def _rate_test_on_stored(c, to_savings, to_dividends, moved):
     (``_meets_rate_test``, with room for a person the test holds to it,
     ``c.low_precision``) or in float32 as the model has always applied it:
     ``_float32_meets_rate_test`` where ``moved``, and the old order's own
-    answer (``_old_order_meets_rate_test``) elsewhere."""
+    answer (``_old_order_meets_rate_test``) elsewhere. A moved share cannot
+    rely on float32 rounding where a signed entry resolves the limit."""
     single = np.where(
         moved,
-        _float32_meets_rate_test(c, to_savings, to_dividends),
+        _float32_meets_rate_test(c, to_savings, to_dividends) & ~c.corrected,
         c.old_order_meets_rate_test,
     )
     return _meets_rate_test(c, *_share_left(c, to_savings, to_dividends)) | single

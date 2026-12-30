@@ -131,3 +131,23 @@ def test_whole_pence(when):
     assert sim.calculate(HOURS, 2020, map_to="benunit") == pytest.approx(
         [2234.4000, 2234.4000], abs=0.001
     )
+
+
+def test_saver_overwrites_fraction_with_limit():
+    sim = homes(
+        2023,
+        [
+            [
+                {
+                    "age": 41,
+                    "employment_income": {2023: 40200.001, "month:2023-01:12": 40200},
+                    "savings_interest_income": 9000,
+                    "dividend_income": 1570,
+                },
+                {"age": 39},
+            ]
+        ],
+        married=True,
+    )
+    # The last entry reaches the limit. £37,700 x 20% less £252.
+    assert sim.calculate("income_tax", 2023)[0] == pytest.approx(7288.0000, abs=0.001)
