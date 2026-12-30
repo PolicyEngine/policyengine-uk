@@ -131,6 +131,7 @@ def award_after_overlap(award, overlapping, pension, share, award_year, share_pa
 def assessed_jsa_overlap(
     person,
     period,
+    parameters,
     benefits,
     gross,
     overlap,
@@ -147,7 +148,7 @@ def assessed_jsa_overlap(
     put JSA in free weeks first, overlapping other timed payments only
     where the year has no room. The carer award ends with those payments.
     """
-    if period.start.year < 2025 or "jsa_contrib" not in benefits:
+    if parameters is None or period.start.year < 2025 or "jsa_contrib" not in benefits:
         return None
     assessed = person("jsa_contrib_use_assessed_award", period)
     if not assessed.any():
@@ -161,7 +162,7 @@ def assessed_jsa_overlap(
     calculated = person("jsa_contrib_calculated", period)
     if is_supplied_input(person, "jsa_contrib_calculated", period, calculated):
         return None
-    p = person.simulation.tax_benefit_system.parameters(period).gov.dwp.JSA.contrib
+    p = parameters(period).gov.dwp.JSA.contrib
     weeks = assessed_payable_weeks(person, period, p)
     active &= (weeks > 0) & (jsa == calculated) & (overlap >= jsa)
     # The assessment pays a constant penny rate in every complete week.
@@ -197,7 +198,9 @@ def assessed_jsa_overlap(
     return active, paid, payable
 
 
-def carer_support_payable_weeks(person, period, csp, *, additional=False):
+def carer_support_payable_weeks(
+    person, period, csp, *, parameters=None, additional=False
+):
     """Weeks payable under SSI 2023/302 regs 14A, 14B and 16.
 
     A reported payment in whole unreduced weeks can reveal weeks cancelled
@@ -285,6 +288,7 @@ def carer_support_payable_weeks(person, period, csp, *, additional=False):
     assessed = assessed_jsa_overlap(
         person,
         period,
+        parameters,
         csp.overlapping_benefits,
         gross,
         overlap,

@@ -56,6 +56,7 @@ class carer_support_payment(Variable):
         assessed = assessed_jsa_overlap(
             person,
             period,
+            parameters,
             csp.overlapping_benefits,
             pre_overlap,
             overlapping,

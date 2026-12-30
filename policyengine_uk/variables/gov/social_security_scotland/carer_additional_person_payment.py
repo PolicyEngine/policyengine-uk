@@ -39,6 +39,10 @@ class carer_additional_person_payment(Variable):
         scotland = parameters(period).gov.social_security_scotland
         count = max_(person("carer_additional_people_count", period), 0)
         weeks = carer_support_payable_weeks(
-            person, period, scotland.carer_support_payment, additional=True
+            person,
+            period,
+            scotland.carer_support_payment,
+            parameters=parameters,
+            additional=True,
         )
         return count * weeks * scotland.carer_additional_person_payment.rate
