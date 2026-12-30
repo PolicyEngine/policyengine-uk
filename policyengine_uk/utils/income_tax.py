@@ -549,6 +549,8 @@ def first_extended_scottish_threshold(scale):
 
 # The main rates of 2015-16 and 2016-17.
 ENACTED_MAIN_RATES = {"basic": 0.2, "higher": 0.4, "additional": 0.45}
+# Where the UK scale's extra bracket starts unless a reform uses it.
+UNUSED_EXTRA_BRACKET = 10_000_000
 
 
 def savings_income_rates(rates, year):
@@ -558,8 +560,13 @@ def savings_income_rates(rates, year):
     before the UK scale starts in 2015 on their existing parameter path.
     A reform that sets a savings rate itself keeps that rate, unless it sets
     the enacted 20%, 40% or 45%, which looks like an unchanged rate.
+
+    Savings have three bands. Where a reform uses the extra bracket of the UK
+    scale, the three can't follow it, so they keep the savings rates.
     """
     if year not in (2015, 2016):
+        return rates.savings
+    if len(rates.uk.thresholds) > 3 and rates.uk.thresholds[3] < UNUSED_EXTRA_BRACKET:
         return rates.savings
     chosen = {}
     for name, uk_rate in zip(ENACTED_MAIN_RATES, rates.uk.rates):

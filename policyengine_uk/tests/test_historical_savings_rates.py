@@ -114,6 +114,39 @@ def test_a_reform_of_the_savings_rates_stands(uk_too, tax):
     assert simulation.calculate("income_tax", 2015)[0] == pytest.approx(tax, abs=0.01)
 
 
+@pytest.mark.parametrize(
+    "threshold,rate,tax",
+    [
+        # £31,785 at 20%, £68,215 at 40%, £50,000 at 43% and £25,000 at 45%.
+        (100_000, 0.43, 66_393),
+        # £20,000 at 20%, £11,785 at 30%, £118,215 at 40% and £25,000 at 45%.
+        (20_000, 0.30, 66_071.50),
+        # £31,785 at 20%, £118,215 at 40% and £25,000 at 45%.
+        (180_000, 0.55, 64_893),
+    ],
+)
+def test_a_reform_of_the_extra_bracket_keeps_the_savings_rates(threshold, rate, tax):
+    # £160,000 of pay and £15,000 of interest, all of it above £150,000.
+    bracket = "gov.hmrc.income_tax.rates.uk[3]."
+    year = "2015-01-01.2015-12-31"
+    simulation = Simulation(
+        situation={
+            "people": {
+                "saver": {
+                    "age": {2015: 45},
+                    "employment_income": {2015: 160_000},
+                    "savings_interest_income": {2015: 15_000},
+                }
+            }
+        },
+        reform={
+            bracket + "threshold": {year: threshold},
+            bracket + "rate": {year: rate},
+        },
+    )
+    assert simulation.calculate("income_tax", 2015)[0] == pytest.approx(tax, abs=0.01)
+
+
 def test_separate_savings_rates_from_2017():
     # £10,000 at 22%, then £1,000 at the independent 20% savings rate.
     savings_case(2017, 0, 0.22, [(21_500, 2_000, 2_400), (21_500, 0, 2_200)])
