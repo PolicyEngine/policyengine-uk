@@ -19,6 +19,7 @@ from policyengine_uk.utils.uc_september import (
     calendar_periods,
     period_total,
     september_parts,
+    weighted_amount,
 )
 from policyengine_uk.utils.uc_suspension import claimant_earnings, suspended_months
 from policyengine_uk.variables.gov.dwp.pension_credit.pension_credit_earnings_income_tax import (
@@ -209,7 +210,19 @@ def stands_as_supplied(benunit, period, variables):
 def student_income_reduction(benunit, period, parameters):
     """What student income takes off the award the model works out."""
     award, income = award_and_student_income(benunit, period, parameters)
-    return period_total(benunit, period, min_(award, income))
+    amounts = min_(award, income)
+    total = period_total(benunit, period, amounts)
+    crossing = benunit.any(
+        benunit.members("uc_pre_september_periods", period) == APRIL_TO_AUGUST
+    )
+    if not crossing.any():
+        return total
+    # For pupils assessed without branches, preserve the precision of
+    # each stored annual reduction before combining the two sets of months.
+    early = amounts[:APRIL_TO_AUGUST].mean(axis=0) * MONTHS_IN_YEAR
+    late = amounts[APRIL_TO_AUGUST:].mean(axis=0) * MONTHS_IN_YEAR
+    combined = weighted_amount(early.astype(np.float32), late.astype(np.float32))
+    return where(crossing, combined, total)
 
 
 def spread_over_awards(total, awards):

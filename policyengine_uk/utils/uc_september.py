@@ -58,6 +58,28 @@ def calendar_periods(person, period):
     return months
 
 
+def needs_split(person, period, mask):
+    """Keep all crossings in a home if education ends or care costs can change."""
+    studying = (
+        person(
+            "meets_qualifying_young_person_education_or_training_condition_for_universal_credit",
+            period,
+        )
+        & person(
+            "meets_qualifying_young_person_entry_condition_for_universal_credit", period
+        )
+        & person(
+            "meets_qualifying_young_person_terminal_date_condition_for_universal_credit",
+            period,
+        )
+    )
+    households = person.simulation.populations["household"]
+    affected = households.any(
+        (mask & ~studying) | (person("childcare_expenses", period) > 0)
+    )
+    return mask & households.project(affected)
+
+
 def september_parts(population, period, variable, ordinary=None):
     """Reassess ranks, limits and award floors on each side of September.
 
@@ -66,8 +88,11 @@ def september_parts(population, period, variable, ordinary=None):
     original precision where neither the family nor its award changes.
     """
     simulation = population.simulation
-    months = simulation.populations["person"](PERIODS, period)
+    person = simulation.populations["person"]
+    months = person(PERIODS, period)
     crossing = months == APRIL_TO_AUGUST
+    if crossing.any():
+        crossing = needs_split(person, period, crossing)
     if not crossing.any():
         return None
 

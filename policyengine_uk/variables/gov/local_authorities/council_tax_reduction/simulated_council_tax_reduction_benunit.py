@@ -202,6 +202,8 @@ def _scottish_september_award(formula):
         parts = september_parts(
             benunit, period, "simulated_council_tax_reduction_benunit", lambda: ordinary
         )
+        if parts is None:
+            return ordinary
         return where(affected, weighted_amount(*parts), ordinary)
 
     return calculate
