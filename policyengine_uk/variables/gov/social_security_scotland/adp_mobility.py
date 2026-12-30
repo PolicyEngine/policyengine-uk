@@ -13,9 +13,8 @@ class adp_mobility(Variable):
     reference = "https://www.legislation.gov.uk/ssi/2022/54/regulation/34"
 
     def formula(person, period, parameters):
-        p = parameters(
-            period
-        ).gov.social_security_scotland.adult_disability_payment.mobility
+        adp = parameters(period).gov.social_security_scotland.adult_disability_payment
+        p = adp.mobility
         category_variable = "adp_mobility_category"
         if supplied_by(person, category_variable, period):
             category = person(category_variable, period)
@@ -30,6 +29,7 @@ class adp_mobility(Variable):
             "m",
             category,
             adp_category=category_variable,
+            daily_thresholds=adp.daily_living.points_thresholds,
         )
         enhanced = category == PIPCategory.ENHANCED.index
         standard = category == PIPCategory.STANDARD.index

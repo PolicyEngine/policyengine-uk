@@ -2,6 +2,12 @@ from policyengine_uk.model_api import *
 from policyengine_uk.variables.gov.local_authorities.council_tax_reduction._legacy import (
     is_independent_ctr_joint_tenant,
 )
+from policyengine_uk.variables.gov.local_authorities.council_tax_reduction.config import (
+    is_newham_area,
+)
+from policyengine_uk.variables.gov.local_authorities.council_tax_reduction.council_tax_reduction_joint_liability_share import (
+    confirmed_full_time_student,
+)
 from policyengine_uk.variables.household.consumption.rent.liable_for_share_of_household_rent import (
     shares_rent_with_head,
 )
@@ -29,7 +35,11 @@ class council_tax_reduction_liable_person(Variable):
         "primary group. All-disregarded primary groups retain liability. "
         "Section 9 adds otherwise-nonliable resident partners except those "
         "with a qualified disregard. Unknown interests preserve the legacy "
-        "inference; unknown primary categories prevent unproved removal. "
+        "inference. In shared Newham homes with incomplete interests, "
+        "the model applies section 6(4) to inferred tenants, without those "
+        "whose entered interest ranks below another resident's. Where the "
+        "category is unknown it uses enrolment with confirmed full-time "
+        "study as a proxy for the student disregard. "
         "Other countries and explicit final-liability inputs retain their "
         "existing treatment. "
         "From 1 April 2026, the Welsh partner exception in section 9(2A)(b) "
@@ -104,4 +114,21 @@ class council_tax_reduction_liable_person(Variable):
         added_partner = (
             adult & claimant_or_partner & ~primary & partner_of_primary & ~disregarded
         )
+        # In Newham apply s 6(4) before either scheme divides a shared
+        # bill. A couple alone and an entirely disregarded group keep
+        # their existing liability. Verified interests take precedence.
+        newham = is_newham_area(person.household("local_authority", period), country)
+        shared = person.household.any(legacy & ~head_family)
+        inferred = newham & ~use_verified_facts & shared
+        if inferred.any():
+            # S 6(2): somebody whose entered interest ranks below another
+            # resident's isn't liable, except as a liable person's partner.
+            outranked = (rank < 99) & (rank > first_rank)
+            partner_is_liable = person.benunit.any(claimant_or_partner & ~outranked)
+            kept = claimant_or_partner & partner_is_liable
+            legacy = legacy & ~(inferred & outranked & ~kept)
+            student = confirmed_full_time_student(person, period)
+            ignore = disregarded | ((category == categories.UNKNOWN) & student)
+            ordinary = person.household.any(legacy & ~ignore)
+            legacy = legacy & ~(inferred & ordinary & ignore)
         return where(use_verified_facts, retained_primary | added_partner, legacy)

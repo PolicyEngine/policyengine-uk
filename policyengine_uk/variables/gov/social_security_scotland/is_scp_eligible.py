@@ -1,4 +1,5 @@
 from policyengine_uk.model_api import *
+from policyengine_uk.utils.scottish_child_payment import other_qualifying_benefit
 
 
 class is_scp_eligible(Variable):
@@ -37,7 +38,7 @@ class is_scp_eligible(Variable):
             benunit("working_tax_credit", period) > 0
         ) & qb.working_tax_credit
         receives_income_support = (
-            benunit("income_support", period) > 0
+            benunit("income_support_for_annual_tests", period) > 0
         ) & qb.income_support
         # SSI 2020/351 reg 18(e)-(f): the individual responsible for the child
         # (through their own or their partner's Child Benefit, Pension Credit or
