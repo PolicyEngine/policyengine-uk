@@ -112,3 +112,10 @@ def test_receipt_boundary():
         atol=0.001,
         rtol=0,
     )
+
+
+def test_no_trade_receipt_before_2015():
+    for year in (2012, 2013, 2014):
+        sim = simulate(year, [manager(0, 10_000)])
+        assert sim.calculate("carried_interest_taxed_as_income", year)[0] == 0
+        assert sim.calculate("carried_interest_profits", year)[0] == 0
