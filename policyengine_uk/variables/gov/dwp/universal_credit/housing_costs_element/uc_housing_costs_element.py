@@ -12,8 +12,7 @@ def _disability_amount_missing(benunit, period):
     spare bedroom reduction would usually take it further from the law."""
     person = benunit.members
     # DLA or PIP gives a child the disabled child addition (UC Regs 2013 reg
-    # 24(2)). Below the highest care or daily living rate the model gives it
-    # only with is_disabled_for_benefits, until #3429 adds it.
+    # 24(2)).
     additions = [
         "uc_individual_disabled_child_element",
         "uc_individual_severely_disabled_child_element",
