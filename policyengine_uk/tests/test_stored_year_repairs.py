@@ -1,4 +1,4 @@
-"""Annual entries, carried parental pay and edits to critical-worker pay."""
+"""Annual entries, last year's parental pay and edits to critical-worker pay."""
 
 import pytest
 
@@ -34,12 +34,8 @@ def homes(year, families, married=False):
 
 @pytest.mark.parametrize("when", [2026, "month:2026-01:12"])
 @pytest.mark.parametrize("reverse", [False, True])
-@pytest.mark.parametrize(
-    # Cash times the OBR CPI index ratio 1.66019 / 1.61012.
-    "kind,cash,carried",
-    [("paternity", 187.18, 193.0007), ("maternity", 5000, 5155.4853)],
-)
-def test_neighbour_keeps_carried_pay(when, reverse, kind, cash, carried):
+@pytest.mark.parametrize("kind,cash", [("paternity", 187.18), ("maternity", 5000)])
+def test_last_years_pay_ends_beside_a_neighbours_weeks(when, reverse, kind, cash):
     pay = f"statutory_{kind}_pay"
     parent = {
         "age": 34,
@@ -55,8 +51,8 @@ def test_neighbour_keeps_carried_pay(when, reverse, kind, cash, carried):
     families = [[parent], [{"age": 32, pay: {2025: cash}}]]
     sim = homes(2026, families[::-1] if reverse else families)
     received = sim.calculate(pay + "_received", 2026)
-    # Prior cash uprated as in test_parental_pay_carry, with no weeks supplied.
-    assert received[0 if reverse else 1] == pytest.approx(carried, abs=0.001)
+    # Cash entered for 2025 says nothing about 2026, as in test_parental_pay_carry.
+    assert received[0 if reverse else 1] == 0
     if kind == "paternity":
         # £194.32 plus three days at £27.76.
         assert received[1 if reverse else 0] == pytest.approx(277.6000, abs=0.001)
