@@ -200,7 +200,11 @@ def test_private_school_vat_never_falls_as_a_rate_rises(households, p, rise):
 @SETTINGS
 @given(households=st.lists(household, min_size=1, max_size=3), p=parameter_set)
 def test_school_specific_policy_leaves_residual_vat_unchanged(households, p):
-    vat = calc(households, p, "vat")
+    # Both comparisons use the same original households and policy.
+    original = Simulation(
+        situation=situation(households, p["year"]), reform=reform_for(p)
+    )
+    vat = np.asarray(original.calculate("vat", p["year"]), dtype=float)
     for overrides in (
         {"exempt": True, "contrib": 0.0},
         {"exempt": False, "contrib": 0.35},
@@ -211,7 +215,7 @@ def test_school_specific_policy_leaves_residual_vat_unchanged(households, p):
     ]
     assert_close(
         calc(no_consumption, p, "private_school_vat"),
-        calc(households, p, "private_school_vat"),
+        np.asarray(original.calculate("private_school_vat", p["year"]), dtype=float),
     )
 
 
