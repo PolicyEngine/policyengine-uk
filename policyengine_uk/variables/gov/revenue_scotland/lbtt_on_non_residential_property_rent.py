@@ -4,10 +4,9 @@ from policyengine_uk.model_api import *
 class lbtt_on_non_residential_property_rent(Variable):
     label = "LBTT on non-residential property"
     documentation = (
-        "LBTT on the rent of a non-residential lease granted this year: the "
-        "bands apply once, to the net present value of the rent over the term. "
-        "The model does not work out the further returns due every three years, "
-        "which change the tax only if the rent or the term has changed."
+        "Tax on the net present value of non-residential rent over the "
+        "whole term, less tax on the value already charged under the lease. "
+        "Use the grant year for both values when the lease runs on."
     )
     entity = Household
     definition_period = YEAR
@@ -21,4 +20,8 @@ class lbtt_on_non_residential_property_rent(Variable):
         rent_value = household(
             "new_non_residential_lease_rent_net_present_value", period
         )
-        return lbtt.rent.calc(rent_value)
+        already_charged = household(
+            "new_non_residential_lease_rent_net_present_value_already_charged", period
+        )
+        bands = lbtt.rent
+        return max_(bands.calc(rent_value) - bands.calc(already_charged), 0)
