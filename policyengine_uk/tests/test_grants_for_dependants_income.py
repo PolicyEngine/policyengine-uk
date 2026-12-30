@@ -518,7 +518,8 @@ def awards_by_hand(student, partner, children, married):
     left = min(6_210, max(0, round(over * 100)) // 873)
 
     adult = 0
-    if partner is not None and student["age"] >= 25 and income <= 15_835.98:
+    # Regs 42(1)(h) and 44(2)(a) include a spouse even under 25.
+    if counts and income <= 15_835.98:
         adult = 3_545 - max(0, income - 8_746) / 2
     learning = 0
     if income <= 18_957.98:

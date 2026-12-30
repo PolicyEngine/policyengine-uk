@@ -1,5 +1,6 @@
 from policyengine_uk.model_api import *
 from policyengine_uk.utils.single_precision import exact_amount
+from policyengine_uk.utils.supplied_inputs import is_supplied_input
 from policyengine_uk.variables.gov.dwp.pension_credit.pension_credit_earnings_income_tax import (
     PRE_CHARGE_TAX,
     person_variable_with_inputs,
@@ -121,7 +122,7 @@ class student_support_child_net_income(Variable):
     unit = GBP
     reference = "https://www.legislation.gov.uk/uksi/2011/1986/regulation/42"
 
-    def formula(person, period, parameters):
+    def formula_2015_01_01(person, period, parameters):
         is_child = person("is_dependent_child_for_student_support", period)
         taxed_benefits = person("social_security_income", period)
         counted_benefits = max_(
@@ -135,9 +136,21 @@ class student_support_child_net_income(Variable):
 
         # The liabilities, worked out or entered, and the part of each that is
         # not payable on counted income.
+        tax = person("income_tax", period)
+        if is_supplied_input(
+            person, "is_dependent_child_for_student_support", period, is_child
+        ) and not is_supplied_input(person, "income_tax", period, tax):
+            # Reg 42(2). The general couple proxy can give the child a
+            # spouse's tax reduction. Keep entered tax liabilities intact.
+            displaced = (
+                is_child
+                & person("is_claimant_or_partner", period)
+                & ~person("student_support_is_claimant_or_partner", period)
+            )
+            tax = tax + displaced * person("marriage_allowance_tax_reduction", period)
         liable = np.array(
             [
-                exact_amount(person("income_tax", period)),
+                exact_amount(tax),
                 exact_amount(person("national_insurance", period)),
             ]
         )

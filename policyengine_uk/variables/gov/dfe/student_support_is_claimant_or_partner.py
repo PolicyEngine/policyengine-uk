@@ -16,7 +16,8 @@ class student_support_is_claimant_or_partner(Variable):
         "unless a student in the family has a child and is neither of the two. "
         "In a couple the two oldest adults count unless the parents live with "
         "grandparents. In that case only the younger generation of parents counts. "
-        "A partner whom an entered marriage shows is found as for benefits."
+        "In an entered marriage, an explicitly identified dependent child "
+        "cannot displace the student's partner."
     )
     definition_period = YEAR
 
@@ -44,4 +45,19 @@ class student_support_is_claimant_or_partner(Variable):
             & (person.benunit.sum(roles) == 2)
             & ~person.benunit.any(student_parent)
         )
-        return where(named, roles, inferred)
+        children = person("is_dependent_child_for_student_support", period)
+        identified = children & is_supplied_input(
+            person, "is_dependent_child_for_student_support", period, children
+        )
+        candidates = ~identified
+        # Reg 42(1). Resolve an entered marriage only where excluding the
+        # named children leaves the student and exactly one possible spouse.
+        resolved = (
+            married
+            & person.benunit.any(identified)
+            & (person.benunit.sum(candidates) == 2)
+            & person.benunit.any(
+                candidates & person("maintenance_loan_in_higher_education", period)
+            )
+        )
+        return where(resolved, candidates, where(named, roles, inferred))

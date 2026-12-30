@@ -1,4 +1,5 @@
 from policyengine_uk.model_api import *
+from policyengine_uk.utils.supplied_inputs import is_supplied_input
 
 
 class adult_dependants_grant_adult_eligible(Variable):
@@ -8,12 +9,12 @@ class adult_dependants_grant_adult_eligible(Variable):
     documentation = (
         "Whether the student has a dependant adult who can qualify them for Adult Dependants' Grant. "
         "By default, the model treats co-resident couple students aged 25 or over as satisfying the partner rule, "
-        "and provides an explicit input path for other adult dependants or under-25 married/civil-partner cases."
+        "and counts an explicitly entered marriage or civil partnership at any age."
     )
     definition_period = YEAR
     set_input = set_input_dispatch_by_period
 
-    def formula(person, period, parameters):
+    def formula_2015_01_01(person, period, parameters):
         p = parameters(period).gov.dfe.adult_dependants_grant
         is_couple = person.benunit("is_couple", period) | person.benunit(
             "student_support_entered_couple", period
@@ -26,11 +27,16 @@ class adult_dependants_grant_adult_eligible(Variable):
 
         # The couple may be the student's parents, not the student and a partner.
         claimant_or_partner = person("student_support_is_claimant_or_partner", period)
+        # Compare the supplied family array before projecting to people.
+        families = person.simulation.get_variable_population("is_married")
+        entered_marriage = person.benunit("is_married", period) & is_supplied_input(
+            families, "is_married", period, families("is_married", period)
+        )
         partner_path = (
             is_couple
             & claimant_or_partner
             & (person.benunit.sum(claimant_or_partner) >= 2)
-            & (age >= 25)
+            & ((age >= 25) | entered_marriage)
         )
         other_adult_path = has_other_adult_dependant & (
             other_adult_income <= p.other_adult_income_limit
