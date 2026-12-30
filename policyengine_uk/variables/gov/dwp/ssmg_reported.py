@@ -34,6 +34,11 @@ def first_delivery(person, period):
 class ssmg_reported(Variable):
     label = "Sure Start Maternity Grant (reported)"
     documentation = (
+        "Sure Start Maternity Grant received in the year. "
+        "In a simulation of a household situation, it applies only to the "
+        "year it is entered for. Enter it again for a later year it is also "
+        "paid in. In a dataset it carries into later years, where this year's "
+        "recipients stand for each later year's. "
         "For Scotland in 2018-19 only that year's entry counts, so enter the "
         "Sure Start amount for a claim made before 10 December 2018 and leave "
         "it blank for a later claim or a Best Start Grant."
