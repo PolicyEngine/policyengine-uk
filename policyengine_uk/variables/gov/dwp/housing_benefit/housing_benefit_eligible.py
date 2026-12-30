@@ -1,6 +1,11 @@
 from policyengine_uk.model_api import *
+from policyengine_uk.utils.ni_awards import new_claim_capital
+from policyengine_uk.utils.supplied_inputs import replaces_definition
 from policyengine_uk.variables.gov.dwp.can_claim_tax_credits_before_uc import (
     new_working_age_claim_before_uc,
+)
+from policyengine_uk.variables.gov.dwp.housing_benefit.housing_benefit_assessable_capital import (
+    housing_benefit_assessable_capital,
 )
 from policyengine_uk.variables.household.income._householder_rent import (
     claim_share_of_direct_rent,
@@ -144,6 +149,23 @@ class housing_benefit_eligible(Variable):
             "housing_benefit_pension_age_regulations_apply", period
         )
         capital = benunit("housing_benefit_assessable_capital", period)
+        new_claim = new_working_age_claim_before_uc(benunit, period)
+        # SR 2006/405 reg 40. Once the passport ends, apply the limit
+        # to the same financial total and property as the new legacy claim.
+        if new_claim.any() and not replaces_definition(
+            benunit, housing_benefit_assessable_capital, period
+        ):
+            use_balance = (
+                new_claim
+                & ~already_claiming
+                & ~benunit("housing_benefit_on_passporting_benefit", period)
+                & (benunit("housing_benefit_reported_capital", period) < 0)
+            )
+            capital = where(
+                use_balance,
+                new_claim_capital(benunit, period, parameters, capital),
+                capital,
+            )
         hb_capital = parameters(period).gov.dwp.housing_benefit.means_test.capital
         limit = where(
             pension_age_regulations,
@@ -160,12 +182,7 @@ class housing_benefit_eligible(Variable):
             )
         )
         return (
-            (
-                pension_age
-                | continuing_award
-                | accommodation
-                | new_working_age_claim_before_uc(benunit, period)
-            )
+            (pension_age | continuing_award | accommodation | new_claim)
             & (social | renting)
             & liable
             & (capital <= limit)

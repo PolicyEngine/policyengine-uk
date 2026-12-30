@@ -211,3 +211,27 @@ def test_parent_with_land_uses_one_balance_for_both_claims():
         np.testing.assert_allclose(
             sim.calculate(name, 2016), expected, atol=0.001, rtol=0
         )
+
+
+def test_rent_after_loss_of_passport_with_land():
+    family = dict(
+        adults=[21, 20],
+        children=[7],
+        tenure="RENT_FROM_COUNCIL",
+        earnings=4134,
+        hours=15.9,
+    )
+    homes = situation(2017, [family] * 4)
+    for i, balance in enumerate((15099.99, 15100, 15100.01, 16000.01)):
+        homes["households"][f"h{i}"].update(
+            rent={2017: 4000}, savings={2017: 6000}, owned_land={2017: 1000}
+        )
+        homes["people"][f"a{i}_0"]["trading_loss"] = {2017: 1200}
+        homes["benunits"][f"b{i}"]["benunit_reported_capital"] = {2017: balance}
+    sim = Simulation(situation=homes)
+    # SR 2006/405 reg 40. £900 land after sale expenses leaves room for
+    # £15,100 financial capital. The £6,000 savings are already in the total.
+    np.testing.assert_array_equal(
+        sim.calculate("housing_benefit_eligible", 2017), [True, True, False, False]
+    )
+    np.testing.assert_array_equal(sim.calculate("housing_benefit", 2017)[2:], 0)

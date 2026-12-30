@@ -120,6 +120,7 @@ SUPPLIED_INPUT_VARIABLES = frozenset(
         "housing_benefit_applicable_amount",
         "housing_benefit_applicable_income",
         "has_own_esa_award",
+        "housing_benefit_assessable_capital",
         "housing_benefit_applicable_income_childcare_element",
         "housing_benefit_applicable_income_disregard",
         "housing_benefit_childcare_earnings_limit",
