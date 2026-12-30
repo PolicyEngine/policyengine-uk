@@ -102,6 +102,53 @@ def monthly_primary_threshold(month, weekly):
     return monthly
 
 
+def contribution_pennies(amount):
+    """SI 2001/1004 reg 12(1): disregard half a penny or less."""
+    # Strip binary noise at a halfpenny before rounding ties down.
+    return np.ceil(np.round(amount * 100, 8) - 0.5) / 100
+
+
+def class_1_for_earnings_test(person, period, parameters, pay, directors=None):
+    """Round the charge on recovered pay once per earnings period (regs 8, 12)."""
+    months = period.get_subperiods(MONTH)
+    if directors is not None:
+        liable_pay = pay * director_paydays(person, period) / len(months)
+        return contribution_pennies(directors.employee_scale.calc(liable_pay))
+
+    class_1 = parameters(period).gov.hmrc.national_insurance.class_1
+    scale = class_1.employee_scale
+    lower, upper = [
+        np.float64(scale.components[i].threshold) * WEEKS_IN_YEAR for i in (1, 2)
+    ]
+    above = max_(0, pay - upper)
+    main = scale.components[1].rate * max_(0, max_(0, pay - lower) - above)
+    rebate = class_1.contracted_out.employee_rate
+    if rebate:
+        from policyengine_uk.variables.gov.hmrc.national_insurance.class_1.ni_class_1_contracted_out_earnings import (
+            monthly_rebate_band,
+        )
+
+        band = monthly_rebate_band(person, period, class_1, pay)
+        main = max_(0, main - len(months) * band * rebate)
+
+    def on_payday(month):
+        liable = person("ni_class_1_primary_liable", month)
+        threshold = monthly_primary_threshold(month, scale.components[1].threshold)
+        additional = (
+            (pay / len(months) > threshold)
+            * above
+            * employee_additional_rate(parameters, month)
+        )
+        return liable * (main + additional) / len(months)
+
+    charges = [on_payday(month) for month in months]
+    return where(
+        person("is_full_year_category_a_director", period),
+        contribution_pennies(sum(charges)),
+        sum(contribution_pennies(charge) for charge in charges),
+    )
+
+
 def primary_class_1_on_pay(person, period, parameters, pay):
     """Primary Class 1 on annual pay spread evenly over the year's paydays,
     on those when the person's age makes it payable.

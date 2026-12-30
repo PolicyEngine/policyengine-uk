@@ -2,12 +2,14 @@ from policyengine_uk.model_api import *
 from policyengine_uk.utils.capital_valuation import exact_amount
 from policyengine_uk.utils.class_2 import class_2_liable
 from policyengine_uk.utils.employee_ni import (
+    class_1_for_earnings_test,
     employee_additional_rate,
     full_year_director_schedule,
     monthly_primary_threshold,
 )
 from policyengine_uk.utils.income_tax import (
     calc_main_income_tax,
+    personal_allowance_amount,
     uk_or_scottish_basic_rate,
 )
 from policyengine_uk.utils.supplied_inputs import replaces_definition
@@ -100,7 +102,7 @@ class carers_allowance_earnings(Variable):
 
 
 def precise_class_1(person, period, parameters):
-    """Recalculate ordinary employee contributions only for the weekly test.
+    """Recalculate employee contributions only for the weekly test.
 
     An annual input becomes twelve monthly shares. Add them in float64 and
     recover annual pennies when dividing them reproduces the stored shares.
@@ -151,11 +153,11 @@ def precise_class_1(person, period, parameters):
         )
         for month in months
     ) / len(months)
-    # Directors in the years with rates of their own, and members of a
-    # contracted-out scheme in 2015-16, don't pay the ordinary contribution
-    # worked out above. Take the one the model works out for them.
+    # Avoid summing twelve float32 shares of the annual director charge.
+    # Contracted-out members also need the rebate before rounding.
     class_1 = parameters(period).gov.hmrc.national_insurance.class_1
-    if full_year_director_schedule(class_1) is not None:
+    directors = full_year_director_schedule(class_1)
+    if directors is not None:
         other_rates = person("is_full_year_category_a_director", period)
     elif class_1.contracted_out.employee_rate:
         other_rates = person("is_in_contracted_out_pension_scheme", period)
@@ -163,7 +165,7 @@ def precise_class_1(person, period, parameters):
         return worked_out
     return where(
         other_rates,
-        exact_amount(person("ni_class_1_employee", period)),
+        class_1_for_earnings_test(person, period, parameters, pay, directors),
         worked_out,
     )
 
@@ -198,7 +200,10 @@ def earnings_components(person, period, parameters, *, weekly=False):
     # Welsh PAYE applies to pay, but reg. 14(1) names only a Scottish
     # exception to the UK basic rate for trading profits.
     basic_rate = uk_or_scottish_basic_rate(person, period, income_tax.rates)
-    trading_tax = basic_rate * max_(0, profit - personal_allowance)
+    trading_allowance = personal_allowance_amount(
+        person, period, parameters(period).gov
+    )
+    trading_tax = basic_rate * max_(0, profit - trading_allowance)
     trading_class_4 = (
         person("ni_class_4_liable", period)
         * class_4.contribution_scale.components[1].rate
