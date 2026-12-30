@@ -1089,6 +1089,9 @@ class Simulation(CoreSimulation):
         populations, adopted = copy_other_populations(self, populations)
         super().build_from_populations(populations)
         forget_shared_calculations(self)
+        # The remembered entries belong to the replaced populations.
+        self.__dict__.pop("_built_inputs", None)
+        self.__dict__.pop("_inputs_may_differ", None)
         self.__dict__.pop("_state_pension_split_decisions", None)
         # Formulas read the fast cache, so drop what it holds for the replaced
         # populations, as _start_new_population does.

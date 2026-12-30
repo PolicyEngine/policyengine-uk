@@ -401,6 +401,7 @@ def _apply(
     or for the simulation it is a copy of."""
     start_instant = simulation.start_instant
     snapshot = getattr(simulation, "_built_inputs", None)
+    differ = getattr(simulation, "_inputs_may_differ", False)
     # Branches hold the populations the subsample replaces; formulas make
     # them again when they next ask for them.
     simulation.branches = {}
@@ -439,6 +440,7 @@ def _apply(
     simulation.dataset = subsample.dataset
     if snapshot is not None:
         simulation._built_inputs = snapshot
+        simulation._inputs_may_differ = differ
         restrict_snapshot(simulation, subsample.positions)
 
 
