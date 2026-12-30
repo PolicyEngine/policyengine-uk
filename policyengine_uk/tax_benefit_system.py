@@ -82,6 +82,7 @@ from policyengine_uk.parameters.gov.simulation.labour_supply_responses.aliases i
 )
 from policyengine_uk.utils.benefit_unit import CLAIMANT_OR_PARTNER_AWARDS
 from policyengine_uk.utils.uc_reclaim import check_reclaim_situation
+from policyengine_uk.utils.shown_sums import detach_shown_sums
 from policyengine_uk.utils.dated_reforms import (
     BACKDATED_FROM,
     CALENDAR_YEAR_SERIES,
@@ -361,6 +362,11 @@ class CountryTaxBenefitSystem(TaxBenefitSystem):
         _install_parameters(self, add_removed_parameter_aliases(self.parameters))
         # Keep the YAML anchors before a simulation modifier can edit them.
         self._enacted_parameters = self.parameters.clone()
+
+    def clone(self) -> "CountryTaxBenefitSystem":
+        new = super().clone()
+        detach_shown_sums(new.variables)
+        return new
 
     def process_parameters(self) -> None:
         """Process and transform parameters with UK-specific adjustments.

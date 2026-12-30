@@ -185,6 +185,7 @@ from policyengine_uk.utils.stored_draws import (
 )
 from policyengine_uk.reforms import create_structural_reforms_from_parameters
 from policyengine_uk.reforms.reforms import (
+    HELPER_VARIABLES,
     as_it_was,
     definition_state,
     on_new_definition,
@@ -554,8 +555,10 @@ class Simulation(CoreSimulation):
         self._construction_reform_state = None
         # The variables as they were before the scenario's modifier, while it
         # runs (_install_switched_on_reforms).
+        self._tracks_reform_switches = False
         self._variables_before_modifier = None
         self._definitions_before_modifier = None
+        self._installs_each_reform = False
         self._installed_reforms = frozenset()
 
         self.branch_name = "default"
@@ -652,6 +655,9 @@ class Simulation(CoreSimulation):
         )
         self.apply_reform(structural_reform)
         self._installed_reforms = structural_reform.installed
+        # From here a call can switch on a reform that the constructor did not
+        # install. The baseline is copied after this, so that it tracks them too.
+        self._tracks_reform_switches = True
 
         self.move_values("capital_gains", "capital_gains_before_response")
         self.move_values("employment_income", "employment_income_before_lsr")
@@ -701,18 +707,11 @@ class Simulation(CoreSimulation):
             if self._construction_reform_state is not None:
                 self._construction_reform_state.refresh_framework(self)
             if after_data_load.simulation_modifier is not None:
-                self._variables_before_modifier = (
-                    self.tax_benefit_system.variables.copy()
-                )
-                self._definitions_before_modifier = {
-                    name: definition_state(variable)
-                    for name, variable in self._variables_before_modifier.items()
-                }
-                with self._preserve_stored_inputs():
+                with (
+                    self._preserve_stored_inputs(),
+                    self._track_reform_switches(install_each=True),
+                ):
                     after_data_load.simulation_modifier(self)
-                    self._install_switched_on_reforms()
-                self._variables_before_modifier = None
-                self._definitions_before_modifier = None
                 self._refresh_calculated_values()
         self._refresh_capital_gains_projection()
         self._capture_cgt_supplied_inputs()
@@ -779,6 +778,44 @@ class Simulation(CoreSimulation):
             if added:
                 self.input_variables = list(input_variables) + added
 
+    @contextmanager
+    def _track_reform_switches(self, install_each=False):
+        """Share one set of original definitions across a scenario or tuple.
+
+        The switches are installed when the call ends. ``install_each`` also
+        installs them after each reform within it, as the constructor does, so
+        that the next one builds on the switched formula.
+        """
+        if not self._tracks_reform_switches:
+            # The constructor selects the reforms from the parameters itself.
+            yield
+            return
+        if self._variables_before_modifier is not None:
+            # Core calls apply_reform again for each entry of a tuple.
+            yield
+            if self._installs_each_reform:
+                self._install_switched_on_reforms()
+            return
+        # A branch that shares the system follows the constructor it is made in.
+        parent = getattr(self, "parent_branch", None)
+        self._installs_each_reform = install_each or (
+            parent is not None
+            and parent.tax_benefit_system is self.tax_benefit_system
+            and parent._variables_before_modifier is not None
+            and parent._installs_each_reform
+        )
+        self._variables_before_modifier = self.tax_benefit_system.variables.copy()
+        try:
+            self._definitions_before_modifier = {
+                name: definition_state(variable)
+                for name, variable in self._variables_before_modifier.items()
+            }
+            yield
+            self._install_switched_on_reforms()
+        finally:
+            self._variables_before_modifier = None
+            self._definitions_before_modifier = None
+
     def apply_reform(self, reform: dict | tuple | Type[Reform]) -> None:
         """Apply a runtime reform while keeping generated CGT assumptions coherent."""
         check_reform_names_no_removed_parameter(reform)
@@ -790,13 +827,12 @@ class Simulation(CoreSimulation):
         linked = getattr(system, "simulation", None)
         system.simulation = self
         try:
-            with self._preserve_stored_inputs():
+            with self._track_reform_switches(), self._preserve_stored_inputs():
                 super().apply_reform(reform)
                 self._refresh_capital_gains_projection()
         finally:
             if linked is not None:
                 system.simulation = linked
-        self._install_switched_on_reforms()
         use_restated_sums(self.tax_benefit_system.variables)
         self._update_split_exports()
         # A reform applied to a built simulation changes it from its baseline.
@@ -804,7 +840,7 @@ class Simulation(CoreSimulation):
             self.changed_from_baseline = True
 
     def _install_switched_on_reforms(self) -> None:
-        """Install the reforms that the scenario's modifier has switched on.
+        """Install the dated reforms switched on by a reform or scenario.
 
         The constructor installs the reforms its parameters switch on before
         it runs a scenario's modifier. A reform class, or a function that
@@ -815,10 +851,14 @@ class Simulation(CoreSimulation):
         updated without a formula of its own takes the reform's
         (``on_new_definition``). So the result is as if the reform had been
         switched on first, as a dictionary switches it on. Reforms that set
-        inputs run once, in the constructor, and nothing is installed on a
-        simulation that is already built. It runs at the end of the modifier,
-        after each reform the modifier applies, and before anything the
-        modifier calculates or branches, so that it reads reformed amounts.
+        inputs run once, in the constructor. It runs at the end of the call, in
+        the constructor also after each reform the modifier applies, and before
+        anything a modifier calculates or branches, so that it reads reformed
+        amounts.
+
+        Where a marriage reform came as a class in an earlier call, its switch
+        installs nothing beside it: the class stays as it was supplied, and
+        reads only the rate from the parameters.
         """
         before = getattr(self, "_variables_before_modifier", None)
         if before is None:
@@ -844,6 +884,7 @@ class Simulation(CoreSimulation):
             switch: reform
             for switch, reform in switched_on.items()
             if switch not in self._installed_reforms
+            and HELPER_VARIABLES.get(switch) not in before
         }
         if not new:
             return
@@ -1517,6 +1558,7 @@ class Simulation(CoreSimulation):
             ADDON_WEEKLY_BASE,
             "benunit_rent",
             "is_claimant_or_partner",
+            "is_in_full_time_education",
             "maintenance_loan_sponsor_income",
             *COUPLE_INPUTS,
         ):
@@ -2106,14 +2148,23 @@ class Simulation(CoreSimulation):
         self._start_new_population(built_from_dataset=False)
         self.build_from_populations(self.tax_benefit_system.instantiate_entities())
         # Import here to avoid circular dependency
-        from policyengine_uk.utils.situation_builder import SituationBuilder
+        from policyengine_core.simulations.simulation_builder import (
+            SimulationBuilder,
+        )
+        from policyengine_uk.utils.situation_builder import with_everyone_in_a_group
 
-        builder = SituationBuilder()
+        builder = SimulationBuilder()
+        situation = with_everyone_in_a_group(
+            self.tax_benefit_system, situation, builder
+        )
         builder.default_period = self.default_input_period
         builder.build_from_dict(self.tax_benefit_system, situation, self)
         self._join_one_year_rows(builder)
         record_split_omissions(
-            self.persons, situation, builder, extra_names=("is_claimant_or_partner",)
+            self.persons,
+            situation,
+            builder,
+            extra_names=("is_claimant_or_partner", "is_in_full_time_education"),
         )
         record_entered_fractions(self, situation, builder)
         join_couple_entries(self)
@@ -2370,20 +2421,6 @@ class Simulation(CoreSimulation):
         if variable.value_type is CoreEnum:
             return variable.possible_values.encode(worked_out)
         return worked_out
-
-    def to_input_dict(self, include_computed_variables: bool = False) -> dict:
-        data = super().to_input_dict(include_computed_variables)
-        if include_computed_variables:
-            return data
-        for name, years in data.items():
-            entity = self.tax_benefit_system.get_variable(name).entity.key
-            for when in years:
-                exported = self.input_to_export(name, period_(when), None)
-                if exported is not None:
-                    years[when] = self.map_result(
-                        exported, entity, self.persons.entity.key
-                    ).tolist()
-        return data
 
     def to_input_dataframe(
         self, include_computed_variables: bool = False

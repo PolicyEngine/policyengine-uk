@@ -1,15 +1,15 @@
 # Merton (Sch 3 para 4A) and Newham (Sch 3 para 4(1)(a)) keep the family premium
-# on claims that they protected when they ended it for new ones. Kingston upon
-# Thames sets it at nil for every week after 1 May 2016 (Sch 3 para 4(1A)(b)).
+# on claims that they protected when they ended it for new ones. So does Kingston
+# upon Thames: its introduction says that the end of the premium affects only new
+# claims and new births from 1 May 2016 (SI 2015/2041 reg 3).
 # Each figure is 52 x (the child's weekly amount + the premium).
 
-- name: Merton and Newham keep the premium on a protected claim and Kingston does not
-  # Merton 52 x (87.88 + 20.22) = 5,621.20. Newham 52 x (87.88 + 17.45) =
-  # 5,477.16. Kingston 52 x 87.88 = 4,569.76.
-  # Pay of 11,000 at 16 hours bears no tax or National Insurance. Merton's Sch 7
-  # para 18(2)(b)(ii) asks for the family premium, so the protected couple keep
-  # 52 x (10 + 17.10) = 1,409.20. Newham asks only for a child. Kingston's
-  # couple keep 520.
+- name: Merton, Newham and Kingston keep the premium on a protected claim
+  # Merton and Kingston 52 x (87.88 + 20.22) = 5,621.20. Newham 52 x (87.88 + 17.45) =
+  # 5,477.16.
+  # Pay of 11,000 at 16 hours bears no tax or National Insurance. Sch 7 para
+  # 18(2)(b)(ii) in Merton and Kingston asks for the family premium, so the
+  # protected couple keep 52 x (10 + 17.10) = 1,409.20. Newham asks only for a child.
   period: 2026
   absolute_error_margin: 0.01
   input:
@@ -32,9 +32,9 @@
       n: {members: [n, np, nc], region: LONDON, local_authority: NEWHAM}
       k: {members: [k, kp, kc], region: LONDON, local_authority: KINGSTON_UPON_THAMES}
   output:
-    council_tax_reduction_local_working_age_child_amounts: [5_621.20, 5_477.16, 4_569.76]
-    council_tax_reduction_working_age_earnings_disregard: [1_409.20, 1_409.20, 520]
-    council_tax_reduction_applicable_income: [9_590.80, 9_590.80, 10_480]
+    council_tax_reduction_local_working_age_child_amounts: [5_621.20, 5_477.16, 5_621.20]
+    council_tax_reduction_working_age_earnings_disregard: [1_409.20, 1_409.20, 1_409.20]
+    council_tax_reduction_applicable_income: [9_590.80, 9_590.80, 9_590.80]
 
 - name: An unprotected claim gets no premium
   # 52 x 87.88 in each council, and 520 of Merton's 11,000.

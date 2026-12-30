@@ -72,16 +72,17 @@ def test_full_floor_outside_suspension(year):
 
 
 @pytest.mark.parametrize("region", ["LONDON", "NORTHERN_IRELAND"])
-def test_four_periods_without_floor_in_2021(region):
+def test_five_periods_without_floor_in_2021(region):
     sim = household(2021, region=region)
-    # April to July include the uplift. The floor exhausts UC from August.
+    # SI 2021/807 and SR 2021/209 reg 2(2): an August decision restores the
+    # floor in September. April to August pay 5 x (£411.51 - £105).
     assert sim.calculate("universal_credit", 2021)[0] == pytest.approx(
-        4 * (324.84 + 86.67 - 0.63 * 2_000 / 12), abs=0.01
+        5 * (324.84 + 86.67 - 0.63 * 2_000 / 12), abs=0.01
     )
     gross = 8.91 * 35 * 52
     floor = gross - (gross - 12_570) * 0.20 - 52 * 3.05 - (gross - 9_568) * 0.09
     assert sim.calculate("uc_earned_income", 2021)[0] == pytest.approx(
-        (4 * 2_000 + 8 * floor) / 12, abs=0.01
+        (5 * 2_000 + 7 * floor) / 12, abs=0.01
     )
 
 
@@ -98,7 +99,9 @@ def test_no_floor_for_employee_or_startup(year, allowance, facts):
 
 
 @pytest.mark.parametrize(
-    "year, months, monthly", [(2020, 12, 594.04), (2021, 4, 509.91 + 86.67)]
+    # SI 2021/807 reg 2(2): through August, 5 x (£596.58 - £262.50).
+    "year, months, monthly",
+    [(2020, 12, 594.04), (2021, 5, 509.91 + 86.67)],
 )
 def test_couple_counts_both_actual_earnings_during_suspension(year, months, monthly):
     sim = household(year, partner=True)
@@ -145,10 +148,10 @@ def test_council_tax_reduction_without_floor(place, facts, earnings):
     assert reduction(2020, **place, **facts) == pytest.approx(
         on_award(earnings), abs=0.01
     )
-    # In 2021-22 it lasts from April to July. For the other eight months there
-    # is no award, and these earnings leave the whole bill covered.
+    # SI 2021/807 reg 2(2): 5 months through August on UC, then 7 without.
+    # Deduct 5/12 of 20% of 37% of the year's earnings from the bill.
     assert reduction(2021, **place, **facts) == pytest.approx(
-        (4 * on_award(earnings) + 8 * 1_500) / 12, abs=0.01
+        (5 * on_award(earnings) + 7 * 1_500) / 12, abs=0.01
     )
 
 
@@ -160,13 +163,15 @@ def test_council_tax_reduction_for_couple_with_a_partner_of_pension_age():
     london = {"area": "MERTON", "pensioner_partner": True}
     for place in (wales, london):
         assert reduction(2020, **place) == pytest.approx(on_award(2_000), abs=0.01)
+    # SI 2021/807 reg 2(2): Wales deducts 5/12 of £148 through August.
     assert reduction(2021, **wales) == pytest.approx(
-        (4 * on_award(2_000) + 8 * 1_500) / 12, abs=0.01
+        (5 * on_award(2_000) + 7 * 1_500) / 12, abs=0.01
     )
     assert reduction(2021, **london) == pytest.approx(1_500, abs=0.01)
 
 
-@pytest.mark.parametrize("year, share", [(2020, 1), (2021, 4 / 12)])
+# SI 2021/807 reg 2(2): Newham deducts 5/12 of £148 from £1,350.
+@pytest.mark.parametrize("year, share", [(2020, 1), (2021, 5 / 12)])
 def test_newham_covers_ninety_percent_of_the_bill(year, share):
     assert reduction(year, area="NEWHAM") == pytest.approx(
         0.90 * 1_500 - share * 0.20 * 0.37 * 2_000, abs=0.01
@@ -179,10 +184,12 @@ def test_council_tax_reduction_with_an_award_all_year(place):
     assert reduction(2020, rent=8_000, **place) == pytest.approx(
         on_award(2_000), abs=0.01
     )
-    sim = household(2021)
-    floor = sim.calculate("uc_individual_earned_income", 2021)[0]
+    # SI 2021/807 reg 2(2): five months at actual earnings, seven at the
+    # floor net of income tax and Class 2 and Class 4 contributions.
+    gross = 8.91 * 35 * 52
+    floor = gross - (gross - 12_570) * 0.20 - 52 * 3.05 - (gross - 9_568) * 0.09
     assert reduction(2021, rent=8_000, **place) == pytest.approx(
-        on_award((4 * 2_000 + 8 * floor) / 12), abs=0.01
+        on_award((5 * 2_000 + 7 * floor) / 12), abs=0.01
     )
 
 

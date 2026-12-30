@@ -30,6 +30,8 @@ class in_specified_or_temporary_accommodation(Variable):
         "only what it reports (would_claim_housing_benefit), and gets none; "
         "to model the claim, set housing_benefit_reported or "
         "would_claim_housing_benefit. "
+        "For specified accommodation set in_specified_accommodation as well: "
+        "its Housing Benefit then doesn't count towards the benefit cap. "
         "It defaults to False when absent from household or dataset inputs."
     )
     definition_period = YEAR
