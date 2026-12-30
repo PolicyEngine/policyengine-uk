@@ -7,11 +7,12 @@ first postcode districts only; the last districts opened on 5 December 2018
 Amounts by hand for a lone parent of two (born before April 2017) with
 £12,000 earned over 30 hours a week in 2016-17:
 
-- Working Tax Credit elements: 1,960 basic + 2,010 lone parent + 810 for 30
-  hours = 4,780.
-- Child Tax Credit elements: 545 family + 2 x 2,780 = 6,105.
+- Each element is a daily rate, rounded up to a penny, times 365 days.
+- Working Tax Credit elements: 5.37 basic + 5.51 lone parent + 2.22 for 30
+  hours = 13.10 a day, 4,781.50 a year.
+- Child Tax Credit elements: 1.50 family + 2 x 7.62 = 16.74 a day, 6,110.10.
 - Income reduction: 41% x (12,000 - 6,420) = 2,287.80, taken from Working Tax
-  Credit first, leaving 2,492.20 and the whole 6,105.
+  Credit first, leaving 2,493.70 and the whole 6,110.10.
 """
 
 import numpy as np
@@ -73,10 +74,10 @@ def test_lone_parent_in_2016_17_gets_tax_credits_not_universal_credit():
     simulation = Simulation(situation=situation(2016, [LONE_PARENT]))
     assert simulation.calculate("universal_credit", 2016)[0] == 0
     assert simulation.calculate("working_tax_credit", 2016)[0] == pytest.approx(
-        2_492.20, abs=0.01
+        2_493.70, abs=0.01
     )
     assert simulation.calculate("child_tax_credit", 2016)[0] == pytest.approx(
-        6_105, abs=0.01
+        6_110.10, abs=0.01
     )
 
 
@@ -94,14 +95,16 @@ def test_claims_open_in_2018_19_in_northern_ireland_only(year):
 
 
 def test_two_families_in_one_home_and_a_workless_family():
-    """The second family is also kept out; a family that reports no legacy
-    award gets none, as the variable documents."""
+    """The second family is also kept out, and gets Child Tax Credit without a
+    report: (1.50 + 7.62) x 365 days."""
     units = [LONE_PARENT, dict(adults=[40, 41], children=[10])]
     simulation = Simulation(situation=situation(2016, units, separate_homes=False))
     np.testing.assert_array_equal(
         simulation.calculate("universal_credit", 2016), [0, 0]
     )
-    np.testing.assert_array_equal(simulation.calculate("tax_credits", 2016)[1:], [0])
+    assert simulation.calculate("tax_credits", 2016)[1] == pytest.approx(
+        3_328.80, abs=0.01
+    )
 
 
 def test_reform_moves_the_start_for_both_the_claim_and_working_tax_credit():

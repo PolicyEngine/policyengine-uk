@@ -8,7 +8,7 @@ description: >-
   in Northern Ireland claims in 2017-18, when most districts were still
   closed. Great Britain's roll-out is not dated by this parameter.
 values:
-  2015-01-01: false
+  2000-01-01: false
   2017-09-27: true
 metadata:
   label: Universal Credit in operation in Northern Ireland
