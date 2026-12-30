@@ -3,6 +3,9 @@ from policyengine_uk.variables.gov.dwp.housing_benefit.non_dep_deduction._non_de
     is_on_legacy_income_related_benefit,
 )
 from policyengine_uk.variables.gov.local_authorities.council_tax_reduction.config import (
+    is_england_pensioner_scheme,
+    is_kingston_upon_thames_area,
+    is_merton_area,
     is_newham_area,
     is_newham_working_age,
     is_oxford_working_age,
@@ -110,19 +113,68 @@ def holds_interest_in_the_home(person, period):
     return (interest != interests.UNKNOWN) & (interest != interests.RESIDENT_ONLY)
 
 
-def liable_only_as_spouse(person, period):
+def resident_interest_rank(interest):
+    """LGFA 1992 s 6(2)(a)-(e), in order of precedence."""
+    interests = interest.possible_values
+    return np.select(
+        [
+            interest == interests.FREEHOLDER,
+            interest == interests.NON_INFERIOR_LEASEHOLDER,
+            interest == interests.STATUTORY_SECURE_OR_INTRODUCTORY_TENANT,
+            interest == interests.CONTRACTUAL_LICENSEE,
+            interest == interests.RESIDENT_ONLY,
+        ],
+        [1, 2, 3, 4, 5],
+        default=99,
+    )
+
+
+def independent_partner_deductions(benunit, period):
+    """SI 2012/2885 Sch 1 para 8(5), Merton 30(5), Kingston 30A(5)
+    and Newham 30B(5).
+
+    Use the verified local schemes from 2025-26 and carry the latest
+    rules forward for projections, as for the deduction rates.
+    """
+    person = benunit.members
+    partners = (
+        person("is_claimant_or_partner", period)
+        & person("council_tax_reduction_liable_person", period)
+        & holds_interest_in_the_home(person, period)
+    )
+    couple = benunit.sum(partners) > 1
+    shared_home = benunit.any(person.household.any(benunit.project(couple)))
+    country = benunit.household("country", period)
+    area = benunit.household("local_authority", period)
+    pensioner = benunit("council_tax_reduction_pensioner", period)
+    local = (
+        is_merton_area(area, country)
+        | is_newham_area(area, country)
+        | is_kingston_upon_thames_area(area, country)
+    )
+    return shared_home & (
+        is_england_pensioner_scheme(country, pensioner)
+        | ((period.start.year >= 2025) & local)
+    )
+
+
+def liable_only_as_spouse(person, period, *, compare_ranks=False):
     """Liability under LGFA 1992 s 9 (ss 77 and 77A in Scotland) alone, as
-    entered or because the person has no interest in the home and their partner
-    has one."""
+    entered or inferred from a partner's superior interest."""
     interest = person("council_tax_resident_interest", period)
+    liable = person("council_tax_reduction_liable_person", period)
     applicant = person("is_claimant_or_partner", period)
     partner_holds = person.benunit.any(
         applicant & holds_interest_in_the_home(person, period)
     )
-    no_interest = interest == interest.possible_values.RESIDENT_ONLY
-    return person("council_tax_reduction_liable_person", period) & (
+    subordinate = interest == interest.possible_values.RESIDENT_ONLY
+    if compare_ranks:
+        rank = resident_interest_rank(interest)
+        best = person.benunit.min(where(applicant & liable, rank, 99))
+        subordinate = subordinate | ((rank < 99) & (rank > best))
+    return liable & (
         person("council_tax_liable_only_as_spouse", period)
-        | (applicant & no_interest & partner_holds)
+        | (applicant & subordinate & partner_holds)
     )
 
 
@@ -130,15 +182,10 @@ def _partners_hold_equal_interests(benunit, period, partners):
     """Whether both partners are liable under LGFA 1992 s 6(3), because
     each holds the same class of interest in the home."""
     person = benunit.members
-    interest = person("council_tax_resident_interest", period)
+    rank = resident_interest_rank(person("council_tax_resident_interest", period))
     partners = partners & holds_interest_in_the_home(person, period)
-    return np.any(
-        [
-            benunit.sum(partners & (interest == kind)) > 1
-            for kind in interest.possible_values
-        ],
-        axis=0,
-    )
+    first = benunit.min(where(partners, rank, 99))
+    return benunit.sum(partners & (rank == benunit.project(first))) > 1
 
 
 def oxford_working_age_scheme(benunit, period):
@@ -200,13 +247,20 @@ def joint_liability_part(benunit, period, joint_occupier=None, of_the_tax=False)
         # The other schemes exclude liability solely under LGFA
         # s 9 or ss 77 and 77A (Merton para 30(5), SSI 2021/249 reg 90(5)).
         spouse_only = liable & liable_only_as_spouse(person, period)
+        independent = independent_partner_deductions(benunit, period)
         excluded = where(oxford, own_partner, household_count(spouse_only))
-        if joint_occupier is not None:
+        if independent.any():
+            # Count spouses under the scheme of the claim, even when
+            # the spouses themselves claim under a different scheme.
+            ranked = liable & liable_only_as_spouse(person, period, compare_ranks=True)
+            excluded = where(independent, household_count(ranked), excluded)
+        if joint_occupier is not None or independent.any():
             # Two owners who are a couple are two liable persons under para
             # 8(5). Without their interests, one can be liable under s 9 alone,
             # so a couple who are the only hosts bear the whole deduction.
-            jointly_with_others = jointly_with_others | _partners_hold_equal_interests(
-                benunit, period, own_people
+            jointly_with_others = jointly_with_others | (
+                (independent | (joint_occupier is not None))
+                & _partners_hold_equal_interests(benunit, period, own_people)
             )
     divisor = counted_people - excluded + applicant_is_student
     share = where(jointly_with_others, 1 / max_(divisor, 1), 1)
@@ -262,7 +316,11 @@ class council_tax_reduction_joint_liability_share(Variable):
         "partnership for the bill and leave them out of the deduction divisor "
         "when council_tax_liable_only_as_spouse is true, or when they have no "
         "interest in the home (council_tax_resident_interest) and their partner "
-        "has one."
+        "has one. For English pensioners and, from 2025-26, working-age "
+        "claims in Merton, Kingston upon Thames and Newham, a lower-ranking "
+        "partner also leaves the deduction divisor. Two liable partners "
+        "with equal property interests share a deduction even when they "
+        "alone are liable for the bill."
     )
     definition_period = YEAR
     unit = "/1"
