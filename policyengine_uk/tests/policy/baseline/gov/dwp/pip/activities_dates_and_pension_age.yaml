@@ -1,0 +1,159 @@
+- name: No PIP from activities or total points before NI commencement
+  period: 2015
+  absolute_error_margin: 0.01
+  input:
+    region: NORTHERN_IRELAND
+    pip_dl_activity_points: 12
+    pip_m_points: 12
+  output:
+    pip: 0
+    pip_dl_category: NONE
+    pip_m_category: NONE
+
+- name: NI commencement leaves 41 complete weeks from 20 June 2016
+  period: 2016
+  absolute_error_margin: 0.01
+  input:
+    region: NORTHERN_IRELAND
+    pip_dl_points: 12
+    pip_m_moving_around: E
+  output:
+    pip_dl: 3374.30 # 41 × 82.30
+    pip_m: 2355.45 # 41 × 57.45
+
+- name: NI entered category and payment take precedence
+  period: 2015
+  absolute_error_margin: 0.01
+  input:
+    region: NORTHERN_IRELAND
+    pip_dl_category: ENHANCED
+    pip_dl_points: 8
+    pip_m: 100
+    pip_m_moving_around: E
+  output:
+    pip_dl: 4279.60
+    pip_m: 100
+
+- name: Worsening mobility after pension age keeps standard mobility
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    age: 70
+    pip_m_category:
+      2025: STANDARD
+    pip_m_moving_around: E
+  output:
+    pip_m: 1575.60 # 52 × 30.30
+
+- name: Scottish daily living alone does not acquire mobility at 70
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    age: 70
+    region: SCOTLAND
+    adp_daily_living_category:
+      2025: STANDARD
+    pip_m_activity_points: 12
+  output:
+    adp_mobility: 0
+    adp_daily_living: 3988.40
+
+- name: Earlier assessment limits mobility only from pension age and only with history
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    age: [65, 70, 70, 70]
+    pip_m_moving_around:
+      2025: [C, C, NOT_GIVEN, E]
+    pip_m_points:
+      2026: [12, 12, 12, 8]
+  output:
+    pip_m: [4160, 1575.60, 4160, 1575.60]
+
+- name: A mobility award ending one year ago links but an older award does not
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    age: [70, 70]
+    pip_m_points:
+      2023: [8, 8]
+      2024: [-1, 0]
+      2025: [0, -1]
+      2026: [12, 12]
+  output:
+    pip_m: [1575.60, 0]
+
+- name: An increase before State Pension age carries forward after retirement
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    months_since_state_pension_age: [11, 12]
+    pip_m_activity_points:
+      2024: [8, 8]
+      2025: [12, 12]
+  output:
+    pip_m: [4160, 1575.60]
+
+- name: An explicit enhanced award wins over earlier standard mobility at age 70
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    age: 70
+    pip_m_category: ENHANCED
+    pip_m_activity_points:
+      2025: 8
+      2026: 8
+  output:
+    pip_m: 4160
+
+- name: NONE does not cancel descriptors but zero total points do
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    age: [40, 40]
+    pip_m_moving_around:
+      2025: [E, E]
+    pip_dl_communicating_verbally:
+      2025: [E, E]
+    pip_m_category: [NONE, NONE]
+    pip_dl_category: [NONE, NONE]
+    pip_m_points: [-1, 0]
+    pip_dl_points: [-1, 0]
+  output:
+    pip: [10119.20, 0]
+
+- name: NI partial-year enhanced mobility does not imply a standard award for car duty
+  period: 2016
+  absolute_error_margin: 0.01
+  input:
+    region: NORTHERN_IRELAND
+    pip_m_activity_points: 12
+    car_first_registration_date: '1996-05-01'
+    car_engine_size: 2000
+  output:
+    car_vehicle_excise_duty: 235
+
+- name: Pensionable age below 65 does not restrict mobility until 65
+  period: 2015
+  absolute_error_margin: 0.01
+  input:
+    region: [LONDON, LONDON]
+    age: [64, 65]
+    is_male: [false, false]
+    pip_m_category:
+      2014: [STANDARD, STANDARD]
+    pip_m_points: [12, 12]
+  output:
+    pip_m: [2987.40, 1133.60] # 52 × £57.45 or £21.80
+
+- name: Pre-commencement NI points are not an earlier mobility award
+  period: 2016
+  absolute_error_margin: 0.01
+  input:
+    region: NORTHERN_IRELAND
+    age: 70
+    pip_m_points:
+      2015: 8
+      2016: 12
+  output:
+    pip_m: 2355.45

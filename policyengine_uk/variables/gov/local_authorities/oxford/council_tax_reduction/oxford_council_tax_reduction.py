@@ -1,5 +1,10 @@
 from policyengine_uk.model_api import *
-import numpy as np
+from policyengine_uk.utils.single_precision import whole_pence
+from policyengine_uk.variables.gov.dwp.universal_credit._assessment_periods import (
+    STUDENT_INCOME,
+    without_student_income,
+)
+from policyengine_uk.utils.tariff_income import tariff_steps
 from policyengine_uk.variables.gov.local_authorities.council_tax_reduction._legacy import (
     applicant_has_universal_credit,
 )
@@ -12,10 +17,25 @@ class oxford_council_tax_reduction(Variable):
     value_type = float
     entity = BenUnit
     label = "Oxford Council Tax Reduction"
+    documentation = (
+        "Council Tax Reduction for working-age applicants under Oxford City "
+        "Council's own scheme. In 2025-26 the scheme also counts Universal Credit "
+        "that an applicant could claim but has not claimed; the model does not. "
+        "Years before 2025-26 use the 2025-26 bands and deductions. The council "
+        "counts student loans and grants under its own rules (Annex 8), over "
+        "the weeks of study, which the model does not hold. Universal Credit "
+        "counts student income, and the lower award would on its own raise "
+        "this reduction. So in a household with student income the model gives "
+        "the reduction it would give with none, and the income variables it "
+        "reads differ from the income behind this figure."
+    )
     definition_period = YEAR
     unit = GBP
     reference = (
+        "https://www.oxford.gov.uk/council-tax-reduction/council-tax-reduction-scheme-2025-26",
+        "https://www.oxford.gov.uk/council-tax-reduction/council-tax-reduction-scheme-2025-26/4",
         "https://www.oxford.gov.uk/council-tax-reduction/council-tax-reduction-scheme-2026-27",
+        "https://www.oxford.gov.uk/council-tax-reduction/council-tax-reduction-scheme-2026-27/3",
         "https://www.oxford.gov.uk/council-tax-reduction/council-tax-reduction-scheme-2026-27/4",
     )
 
@@ -49,20 +69,24 @@ class oxford_council_tax_reduction(Variable):
             benunit("council_tax_reduction_assessable_capital", period),
         )
         capital_eligible = capital <= ctr.means_test.capital_limit
-        weekly_tariff_income = np.ceil(
-            max_(0, capital - ctr.means_test.tariff_income_threshold)
-            / ctr.means_test.tariff_income_step
+        weekly_tariff_income = tariff_steps(
+            max_(0, capital - ctr.means_test.tariff_income_threshold),
+            ctr.means_test.tariff_income_step,
         )
 
         # Applicable income leaves out Child Benefit, as Appendix 5 requires.
+        # Paragraph 26 of the 2025-26 scheme also counts the Universal Credit
+        # that an applicant could claim but has not claimed. The model does
+        # not, so it can give such an applicant too high a reduction. The
+        # 2026-27 paragraph 26 does not name Universal Credit.
         annual_income = benunit("council_tax_reduction_applicable_income", period)
         weekly_income = annual_income / WEEKS_IN_YEAR
         weekly_income += where(has_uc_award, 0, weekly_tariff_income)
         # Oxford City Council assesses an applicant without Universal Credit
         # under paragraphs 14 to 27, and one with it under Appendix 3, on
         # DWP's net earned income, the award and other income (scheme para.
-        # 9). The model holds the 2026-27 scheme, and universal_credit.
-        # in_effect turns Appendix 3 on from April 2026. Before then an
+        # 9). universal_credit.in_effect turns Appendix 3 on from April 2025,
+        # when the first scheme the model holds starts. Before then an
         # applicant with an award keeps the income above, without Oxford's
         # tariff income.
         appendix_3 = has_uc_award & ctr.universal_credit.in_effect
@@ -75,7 +99,14 @@ class oxford_council_tax_reduction(Variable):
             relevant_income_based_benefit & ~has_uc_award, 0, weekly_income
         )
 
-        support_rate = ctr.income_band.maximum_support_rate.calc(weekly_income)
+        # The bands are set in whole pence (£500.00, then £500.01), so round the
+        # weekly income to the penny. The scheme does not say where a fraction
+        # of a penny between two bands falls. Without the rounding, 32-bit
+        # storage leaves an income of £500.01 a week just under that figure,
+        # in the band below.
+        support_rate = ctr.income_band.maximum_support_rate.calc(
+            whole_pence(weekly_income) / 100
+        )
         liability = household(
             "council_tax_reduction_maximum_eligible_liability", period
         ) * benunit("council_tax_reduction_joint_liability_share", period)
@@ -83,10 +114,24 @@ class oxford_council_tax_reduction(Variable):
             "oxford_council_tax_reduction_non_dep_deductions", period
         )
         award = max_(0, liability * support_rate - non_dep_deductions)
-        return (
+        reduction = (
             working_age
             * is_household_head_benunit
             * would_claim
             * capital_eligible
             * award
+        )
+        # Annex 8 is not modelled: keep the reduction the household would have
+        # with no student income. A couple who become pensioners because
+        # student income ends their award leave this scheme.
+        person = benunit.members
+        students = working_age & benunit.any(
+            person.household.any(person(STUDENT_INCOME, period) > 0)
+        )
+        if not students.any():
+            return reduction
+        return where(
+            students,
+            without_student_income(benunit, period, "oxford_council_tax_reduction"),
+            reduction,
         )

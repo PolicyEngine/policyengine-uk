@@ -1,0 +1,12 @@
+description: Most monthly periods without an award, because of earnings, after which a new Universal Credit award keeps transitional protection.
+values:
+  2019-07-24: 3
+metadata:
+  label: Universal Credit transitional protection maximum gap between awards
+  period: month
+  unit: month
+  reference:
+    - title: The Universal Credit (Transitional Provisions) Regulations 2014, regulation 57(2)
+      href: https://www.legislation.gov.uk/uksi/2014/1230/regulation/57
+    - title: The Universal Credit (Transitional Provisions) Regulations (Northern Ireland) 2016, regulation 58(2)
+      href: https://www.legislation.gov.uk/nisr/2016/226/regulation/58

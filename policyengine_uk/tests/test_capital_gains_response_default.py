@@ -426,7 +426,9 @@ def test_realised_gains_reach_net_income_only_as_income_and_through_the_tax():
     not keep only while gains reach net income as market income and through
     capital_gains_tax. This traces a net income calculation for a gainer with
     relief gains; if another variable starts reading capital_gains, the rate
-    has to count it."""
+    has to count it. Whether a student loan borrower files a tax return reads
+    them too, only to compare them with the annual exempt amount. The rate leaves
+    out that one-time step, as its documentation says."""
     sim = Simulation(
         situation=single(200_000, 500_000, capital_gains_badr=250_000), trace=True
     )
@@ -435,7 +437,30 @@ def test_realised_gains_reach_net_income_only_as_income_and_through_the_tax():
     for tree in sim.tracer.trees:
         _readers(tree, "capital_gains", readers)
 
-    assert readers == {"household_market_income", "capital_gains_tax"}
+    assert readers == {
+        "household_market_income",
+        "capital_gains_tax",
+        "student_loan_repaid_through_tax_return",
+    }
+
+
+def test_the_rate_on_gains_leaves_out_the_step_in_a_student_loan_repayment():
+    """£2,500 of gains and £1,000 more pass the exempt amount of £3,000. A borrower
+    with £5,000 of interest then files a return and repays 9% of the interest too.
+    The rate stays that of the tax: 18% on £500 of the £1,000."""
+    borrower = {"student_loan_plan": "PLAN_2", "savings_interest_income": 5_000}
+
+    def results(gains, **extra):
+        sim = Simulation(situation=single(35_000, gains, **extra))
+        return [
+            values(sim, name)[0]
+            for name in ("marginal_tax_rate_on_capital_gains", "student_loan_repayment")
+        ]
+
+    rate, repayment = results(2_500, **borrower)
+    assert rate == results(2_500, savings_interest_income=5_000)[0]
+    assert rate == pytest.approx(0.09, abs=1e-4)
+    assert results(3_500, **borrower)[1] - repayment > 0.09 * 5_000 - 12
 
 
 @pytest.mark.parametrize(

@@ -67,6 +67,10 @@ TAKEN_FROM_WHOLE_POPULATION = frozenset(
 # positions there of the people it holds.
 WHOLE_POPULATION = "_household_subset_of"
 
+# The attribute of a simulation holding the branches its formulas share (see
+# utils.shared_calculations).
+SHARED_CALCULATIONS = "_shared_calculations"
+
 
 class HouseholdSubset:
     """A simulation holding some of another's households, and where their
@@ -176,10 +180,6 @@ def _restricted_branch(simulation, name, positions, made, memo):
     made."""
     if id(simulation) in memo:
         return memo[id(simulation)]
-    # Alternate reported-benefit input arrays live outside holders that
-    # _restrict slices; fall back to the whole simulation when present.
-    if getattr(simulation, "_reported_benefit_inputs", None):
-        return None
     if any(
         holder._disk_storage is not None
         for population in simulation.populations.values()
@@ -228,6 +228,12 @@ def _restrict(branch, positions) -> bool:
                 holder._split_omissions = {
                     slot: missing[kept] for slot, missing in omissions.items()
                 }
+            # Compare later September writes with the same people as the mask.
+            september = getattr(holder, "_september_inputs", None)
+            if september:
+                holder._september_inputs = {
+                    slot: values[kept] for slot, values in september.items()
+                }
             # The branch's arrays are its own copies now, not views of its
             # parent's (see InMemoryStorage.clone).
             storage.__dict__.pop("_shared", None)
@@ -250,14 +256,29 @@ def _restrict(branch, positions) -> bool:
         for key, values in list(model_values.items()):
             entity = branch.tax_benefit_system.get_variable(key[0]).entity.key
             model_values[key] = values[positions[entity]]
+    # Entries whose fraction of a penny float32 dropped (see
+    # utils.entered_fractions).
+    marks = getattr(branch, "_entered_fractions", None)
+    if marks:
+        entities = branch.tax_benefit_system
+        branch._entered_fractions = {
+            key: lost[positions[entities.get_variable(key[0]).entity.key]]
+            for key, lost in marks.items()
+        }
     branch._fast_cache = {}
     return True
 
 
-def _release_branch(branch) -> None:
-    """Release a dropped branch and any remaining child branches."""
+def release_branch(branch) -> None:
+    """Release the arrays of a dropped branch, of any branches it still has
+    and of those its formulas share.
+
+    policyengine-core keeps each branch until the outermost calculation under
+    way ends, so without this they would last as long."""
     for child in list(getattr(branch, "branches", {}).values()):
-        _release_branch(child)
+        release_branch(child)
+    for shared in branch.__dict__.pop(SHARED_CALCULATIONS, {}).values():
+        release_branch(shared)
     if hasattr(branch, "branches"):
         branch.branches.clear()
     for population in branch.populations.values():
@@ -282,4 +303,4 @@ def _drop(made) -> None:
     for simulation, name in reversed(made):
         branch = simulation.branches.pop(name, None)
         if branch is not None:
-            _release_branch(branch)
+            release_branch(branch)

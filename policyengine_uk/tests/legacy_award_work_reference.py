@@ -113,9 +113,11 @@ def esa_weekly_earnings(adult, parameters):
     # taxable pay (net pay arrangements).
     tax_on_pay = basic_rate * max(0, pay - min(employee_pension, pay) - allowance)
     class_1 = hmrc.national_insurance.class_1
-    threshold = class_1.thresholds.primary_threshold * WEEKS
+    threshold = class_1.employee_scale.components[1].threshold * WEEKS
     class_1_on_pay = (
-        class_1.rates.employee.main * max(0, pay - threshold) if ni_liable else 0
+        class_1.employee_scale.components[1].rate * max(0, pay - threshold)
+        if ni_liable
+        else 0
     )
     net_pay = max(0, pay - tax_on_pay - class_1_on_pay - pension_from_pay / 2)
     # Reg 99(1): basic rate on the profit less the personal allowance, whatever
@@ -124,9 +126,10 @@ def esa_weekly_earnings(adult, parameters):
     notional_tax = basic_rate * max(0, profit - allowance)
     nics = hmrc.national_insurance
     class_4 = nics.class_4
-    assert profit <= class_4.thresholds.upper_profits_limit, adult
+    assert profit <= class_4.contribution_scale.components[2].threshold, adult
     notional_class_4 = (
-        class_4.rates.main * max(0, profit - class_4.thresholds.lower_profits_limit)
+        class_4.contribution_scale.components[1].rate
+        * max(0, profit - class_4.contribution_scale.components[1].threshold)
         if ni_liable
         else 0
     )

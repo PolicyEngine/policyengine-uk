@@ -1,20 +1,71 @@
 from policyengine_uk.model_api import *
 
 
+def allowance_before_april_2016(benunit, period, amounts):
+    """The highest amount that applies in the table until 11 April 2016.
+
+    A member of a couple who claims as a single person has the amount for
+    joint claimants (reg. 22(3)), so the partner always counts.
+    """
+    person = benunit.members
+    claimant = person("is_uc_assessed_claimant", period)
+    couple = benunit.sum(claimant) > 1
+    children = benunit(
+        "is_responsible_for_child_or_qualifying_young_person_for_universal_credit",
+        period,
+    )
+    limited_capability = benunit.any(
+        claimant & person("uc_limited_capability_for_work", period)
+    )
+    without_children = where(
+        couple, amounts.couple_without_children, amounts.single_without_children
+    )
+    with_children = where(
+        couple, amounts.couple_with_children, amounts.single_with_children
+    )
+    return max_(
+        max_(without_children, children * with_children),
+        limited_capability * amounts.limited_capability_for_work,
+    )
+
+
 class uc_work_allowance(Variable):
     value_type = float
     entity = BenUnit
     label = "Universal Credit work allowance"
+    documentation = (
+        "Twelve times the monthly work allowance in regulation 22. Until 11 "
+        "April 2016 (model year 2015) the amount depended on whether the "
+        "claim was single or joint, and people with neither a child nor "
+        "limited capability for work had one too. Universal Credit reached "
+        "Northern Ireland only on 27 September 2017, but the model pays it "
+        "there earlier too, with the amounts from April 2016."
+    )
     definition_period = YEAR
     unit = GBP
+    reference = (
+        "https://www.legislation.gov.uk/uksi/2013/376/regulation/22",
+        "https://www.legislation.gov.uk/uksi/2013/376/regulation/22/2015-04-15",
+        "https://www.legislation.gov.uk/uksi/2015/1649/made",
+    )
     defined_for = "is_uc_work_allowance_eligible"
 
     def formula(benunit, period, parameters):
-        p = parameters(period).gov.dwp.universal_credit.means_test.work_allowance
-        housing = benunit("uc_housing_costs_element", period)
+        p = parameters(period).gov.dwp.universal_credit.means_test
+        housing = benunit("uc_housing_costs_element", period) > 0
         monthly_allowance = where(
-            housing > 0,
-            p.with_housing,
-            p.without_housing,
+            housing,
+            p.work_allowance.with_housing,
+            p.work_allowance.without_housing,
         )
+        before = p.work_allowance_before_april_2016
+        if before.in_effect:
+            first_amounts = where(
+                housing,
+                allowance_before_april_2016(benunit, period, before.with_housing),
+                allowance_before_april_2016(benunit, period, before.without_housing),
+            )
+            country = benunit.household("country", period)
+            in_ni = country == country.possible_values.NORTHERN_IRELAND
+            monthly_allowance = where(in_ni, monthly_allowance, first_amounts)
         return monthly_allowance * MONTHS_IN_YEAR

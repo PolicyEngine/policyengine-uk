@@ -9,4 +9,8 @@ class housing_costs(Variable):
     definition_period = YEAR
     unit = GBP
 
-    adds = ["rent", "mortgage", "water_and_sewerage_charges"]
+    adds = [
+        "rent_after_contributed_change",
+        "mortgage",
+        "water_and_sewerage_charges",
+    ]

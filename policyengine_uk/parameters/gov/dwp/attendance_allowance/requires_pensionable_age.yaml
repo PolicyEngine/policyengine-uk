@@ -1,0 +1,13 @@
+description: Whether the age test for Attendance Allowance is pensionable age, in place of the fixed minimum age.
+values:
+  2013-04-08: false
+  # Pensions Act 2007 Schedule 1 paragraph 41 took effect on 6 December 2018.
+  # The model reads each year on 30 April, so 2018-19 keeps the age of 65.
+  2018-12-06: true
+metadata:
+  unit: bool
+  period: year
+  label: Attendance Allowance requires pensionable age
+  reference:
+    - title: Social Security Contributions and Benefits Act 1992 s. 64(1)
+      href: https://www.legislation.gov.uk/ukpga/1992/4/section/64

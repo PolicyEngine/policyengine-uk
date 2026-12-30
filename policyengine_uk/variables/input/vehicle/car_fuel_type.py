@@ -16,3 +16,7 @@ class car_fuel_type(Variable):
     entity = Person
     definition_period = YEAR
     label = "Car fuel type"
+    documentation = (
+        "The model assumes ordinary petrol if omitted. Enter ALTERNATIVE_FUEL "
+        "for a petrol-electric hybrid and ELECTRIC for a zero-emission car."
+    )

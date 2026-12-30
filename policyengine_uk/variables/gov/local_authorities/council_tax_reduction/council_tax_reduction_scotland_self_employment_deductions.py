@@ -1,5 +1,5 @@
 from policyengine_uk.model_api import *
-from policyengine_uk.utils.class_2 import class_2_contribution_weeks, class_2_liable
+from policyengine_uk.utils.class_2 import class_2_liable
 
 
 class council_tax_reduction_scotland_self_employment_deductions(Variable):
@@ -87,10 +87,12 @@ class council_tax_reduction_scotland_self_employment_deductions(Variable):
         class_4 = parameters(period).gov.hmrc.national_insurance.class_4
         lower = class_4.contribution_scale.components[1].threshold
         upper = class_4.contribution_scale.components[2].threshold
+        # No profits lie in the main band where a reform puts the upper limit
+        # below the lower one.
         notional_class_4 = where(
             person("ni_class_4_liable", period),
             class_4.contribution_scale.components[1].rate
-            * min_(max_(0, profit - lower), upper - lower),
+            * min_(max_(0, profit - lower), max(upper - lower, 0)),
             0,
         )
         # Reg 38(2)(a) and reg 37(2)(a) as they stood on 5 April 2024: the
@@ -99,10 +101,9 @@ class council_tax_reduction_scotland_self_employment_deductions(Variable):
         class_2 = parameters(period).gov.hmrc.national_insurance.class_2
         notional_class_2 = (
             (period.start.year < 2024)
-            * person("ni_liable", period)
+            * person("ni_class_2_weeks", period)
             * class_2_liable(profit, class_2)
             * class_2.flat_rate
-            * class_2_contribution_weeks(period.start.year)
         )
         return where(
             profit > 0,

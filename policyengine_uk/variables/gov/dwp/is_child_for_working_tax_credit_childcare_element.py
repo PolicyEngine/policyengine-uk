@@ -6,10 +6,11 @@ class is_child_for_working_tax_credit_childcare_element(Variable):
 
     Relevant childcare charges are for a child the claimant is responsible for
     (reg 14(1)). A person is a child until the last day of the week containing
-    the 1 September after their 15th birthday, or 16th if disabled: receiving
-    DLA or PIP, or certified blind (reg 14(3)-(4)). Annual ages approximate the
-    September cut-off. Looked-after children are not a claimant's
-    responsibility (Child Tax Credit Regulations 2002 reg 3).
+    the 1 September after their 15th birthday, or 16th if disabled: with a
+    disability living allowance or another listed benefit, or certified blind
+    (reg 14(3)-(4)). The model also accepts the generic disability input.
+    Annual ages approximate the September cut-off. Looked-after children are
+    not a claimant's responsibility (Child Tax Credit Regulations 2002 reg 3).
     """
 
     value_type = bool
@@ -28,6 +29,8 @@ class is_child_for_working_tax_credit_childcare_element(Variable):
         disabled = person("is_disabled_for_benefits", period) | person(
             "is_blind", period
         )
+        for benefit in p.disabled_child_benefits:
+            disabled = disabled | (person(benefit, period) > 0)
         age_limit = where(disabled, p.disabled, p.standard)
         return (
             ~person("is_claimant_or_partner", period)

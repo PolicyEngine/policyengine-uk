@@ -31,16 +31,10 @@ class pre_budget_change_household_tax(Variable):
     unit = GBP
 
     def formula(household, period, parameters):
-        abolish_council_tax = parameters.gov.contrib.abolish_council_tax(period)
-        if abolish_council_tax:
-            return add(
-                household,
-                period,
-                [
-                    tax
-                    for tax in PRE_BUDGET_CHANGE_HOUSEHOLD_TAX_VARIABLES
-                    if tax not in ["council_tax"]
-                ],
-            )
-        else:
-            return add(household, period, PRE_BUDGET_CHANGE_HOUSEHOLD_TAX_VARIABLES)
+        contrib = parameters(period).gov.contrib
+        taxes = PRE_BUDGET_CHANGE_HOUSEHOLD_TAX_VARIABLES
+        if contrib.abolish_council_tax:
+            taxes = [tax for tax in taxes if tax != "council_tax"]
+        if contrib.abolish_domestic_rates:
+            taxes = [tax for tax in taxes if tax != "domestic_rates"]
+        return add(household, period, taxes)

@@ -25,7 +25,12 @@ class housing_benefit_assessable_capital(Variable):
         "capital. It subtracts the ISA balances from the household capital before "
         "allocating the remainder. The formula allocates the unidentified household "
         "remainder by claimant and partner counts; children and young persons add no "
-        "weight. For savings credit alone, it uses the Pension Credit capital "
+        "weight. Where the home has no land or property to share, a "
+        "nonnegative benunit_reported_capital replaces this family's "
+        "ordinary assessment, including its ISAs. "
+        "A nonnegative housing_benefit_reported_capital replaces this family's "
+        "whole assessment without changing other families' shares. "
+        "For savings credit alone, it uses the Pension Credit capital "
         "assessment. For a family on Universal Credit, Income Support, income-based "
         "Jobseeker's Allowance or income-related Employment and Support Allowance "
         "(housing_benefit_on_passporting_benefit), and for a pension-age family "
@@ -37,6 +42,13 @@ class housing_benefit_assessable_capital(Variable):
     quantity_type = STOCK
     reference = (
         "https://www.legislation.gov.uk/uksi/2006/213/regulation/25",
+        "https://www.legislation.gov.uk/uksi/2006/213/regulation/44",
+        "https://www.legislation.gov.uk/uksi/2006/214/regulation/23",
+        "https://www.legislation.gov.uk/uksi/2006/214/regulation/44",
+        "https://www.legislation.gov.uk/nisr/2006/405/regulation/22",
+        "https://www.legislation.gov.uk/nisr/2006/405/regulation/41",
+        "https://www.legislation.gov.uk/nisr/2006/406/regulation/21",
+        "https://www.legislation.gov.uk/nisr/2006/406/regulation/42",
         "https://www.legislation.gov.uk/uksi/2006/213/schedule/6/paragraph/5",
         "https://www.legislation.gov.uk/nisr/2006/405/schedule/7/paragraph/5",
         "https://www.legislation.gov.uk/uksi/2006/213/regulation/2",
@@ -71,6 +83,20 @@ class housing_benefit_assessable_capital(Variable):
             / claimant_partner_divisor,
             0,
         )
+        # Financial reports exclude property. Keep the ordinary assessment
+        # whenever a property share would leave ownership uncertain.
+        has_property = np.zeros_like(household_capital, dtype=bool)
+        for source in p.property_sources:
+            if source in p.sources:
+                has_property = has_property | (benunit.household(source, period) > 0)
+        financial = exact_amount(benunit("benunit_reported_capital", period))
+        own_capital = where(
+            (financial >= 0) & ~has_property,
+            financial,
+            household_capital_proxy + person_capital,
+        )
+        complete = exact_amount(benunit("housing_benefit_reported_capital", period))
+        own_capital = where(complete >= 0, complete, own_capital)
         # SI 2006/214 reg 27(6) (NI: SR 2006/406 reg 25(6)): where the award of
         # Pension Credit is savings credit only, the Secretary of State's
         # calculation of capital is used, and the £16,000 limit applies to it.
@@ -84,7 +110,7 @@ class housing_benefit_assessable_capital(Variable):
         capital = where(
             savings_credit_only,
             exact_amount(benunit("pension_credit_assessable_capital", period)),
-            household_capital_proxy + person_capital,
+            own_capital,
         )
         # Guarantee Credit passport: SI 2006/214 reg 26 (NI: SR 2006/406
         # reg 24) disregards the whole of the capital and income of a

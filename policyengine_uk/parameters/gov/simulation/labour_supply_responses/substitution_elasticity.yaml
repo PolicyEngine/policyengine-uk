@@ -1,4 +1,4 @@
-description: Percent change in labour supply given a 1% change in the effective marginal wage. This applies only to employment income.
+description: Percent change in labour supply given a 1% change in the effective marginal wage. This applies only to employment income. The default of 0, no response, is a modelling choice with no law behind it.
 values:
   2020-01-01: 0
 metadata:

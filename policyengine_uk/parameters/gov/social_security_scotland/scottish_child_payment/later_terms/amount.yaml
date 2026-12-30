@@ -1,0 +1,16 @@
+description: Social Security Scotland pays this weekly Scottish Child Payment for each eligible child on terms that began partway through the year.
+values:
+  0001-01-01: 0
+  2020-04-06: 10
+  2021-04-06: 0
+  2022-04-06: 25
+  2023-04-06: 0
+metadata:
+  unit: currency-GBP
+  period: week
+  label: Scottish Child Payment weekly amount on later terms
+  reference:
+    - title: The Scottish Child Payment Regulations 2020, regulation 20, as in force on 9 November 2020
+      href: https://www.legislation.gov.uk/ssi/2020/351/regulation/20/2020-11-09
+    - title: The Scottish Child Payment Regulations 2020, regulation 20, as in force on 14 November 2022
+      href: https://www.legislation.gov.uk/ssi/2020/351/regulation/20/2022-11-14

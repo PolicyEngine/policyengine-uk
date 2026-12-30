@@ -1,6 +1,11 @@
 description: Social Security Scotland pays this one-off Early Learning Payment for each eligible child under the Best Start Grant.
 values:
   0001-01-01: 0
+  # The grant began on 29 April 2019 (early_learning_start_date).
+  2019-04-06: 250
+  2021-04-01: 252.5
+  2022-04-01: 267.65
+  2023-04-01: 294.7
   2024-04-01: 314.45
   2025-04-01: 319.8
   2026-04-01: 331.95
@@ -21,3 +26,5 @@ metadata:
       href: https://www.legislation.gov.uk/ssi/2018/370/schedule/3/paragraph/4
     - title: Scottish Government social security uprating for 2026-27
       href: https://www.gov.scot/publications/social-security-assistance-scotland-up-rating-inflation-2026-27/pages/7/
+    - title: The Social Security (Up-rating) (Miscellaneous Amendment) (Scotland) Regulations 2021 (first uprating)
+      href: https://www.legislation.gov.uk/ssi/2021/170/regulation/2/made

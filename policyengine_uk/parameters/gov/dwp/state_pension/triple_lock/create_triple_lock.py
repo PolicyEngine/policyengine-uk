@@ -1,11 +1,16 @@
 """Build the State Pension uprating series from the statutory inputs.
 
-Each April the basic and new State Pension rise by the highest of:
+Each April to 2029 the basic and new State Pension rise by the highest of:
 
 - earnings growth: average weekly earnings, total pay, whole economy, the
   three months May to July of the previous year on a year earlier;
 - CPI inflation: the 12-month rate in September of the previous year;
 - the minimum rate (2.5%).
+
+From April 2030 the adjusted triple lock announced at Budget 2026 (paragraph
+5.23 and Box 5A) replaces the first of these with the rise needed to keep the
+pension's value relative to earnings as reached in April 2029:
+``include_earnings`` is false and ``earnings_path_guarantee`` true.
 
 The inputs live in ``gov.economic_assumptions.statutory_uprating_inputs``,
 which ``create_statutory_uprating_inputs`` completes with forecasts before
@@ -16,18 +21,18 @@ With ``active`` false there is no triple lock, only the statutory minimum
 from the review under Social Security Administration Act 1992 s150A as it
 stands: the pension rises by earnings growth, and not at all when earnings
 fall. The one-year modifications of s150A for April 2021 and April 2022 are
-not applied, and ``include_earnings``, ``include_inflation`` and
-``minimum_rate`` are ignored.
+not applied, and ``include_earnings``, ``include_inflation``,
+``minimum_rate`` and ``earnings_path_guarantee`` are ignored.
 
 Years with a published rate that the rule cannot reproduce are overridden in
 ``triple_lock/outturn.yaml``. Only April 2011, when the basic State Pension
 rose by RPI during the switch to CPI, needs one; the April 2022 suspension of
 the earnings element is expressed through ``include_earnings``.
 
-``earnings_path_guarantee`` adds an optional floor for modelling reforms: in
-each year it applies, the pension also rises at least enough to stay on an
-earnings path started from its level in the year before the guarantee first
-applied. Current law leaves it off.
+In each year ``active`` and ``earnings_path_guarantee`` are both true, the
+pension also rises at least enough to stay on an earnings path started from
+its level in the year before the guarantee first applied. A rate in
+``triple_lock/outturn.yaml`` is paid without that top-up.
 
 The output parameter ``gov.economic_assumptions.yoy_growth.triple_lock`` holds
 the rate taking effect in April of each year, keyed to 1 January as the other
@@ -36,7 +41,9 @@ economic-assumption series.
 """
 
 from dataclasses import dataclass
-from decimal import ROUND_CEILING, ROUND_HALF_UP, Decimal
+from decimal import Decimal
+from fractions import Fraction
+from math import ceil, ulp
 from typing import Dict, Iterable, Optional
 
 from policyengine_core.parameters import Parameter, ParameterNode
@@ -50,9 +57,7 @@ from policyengine_uk.parameters.gov.economic_assumptions.create_statutory_uprati
 )
 
 FIRST_UPRATING_YEAR = 2011
-# Guards the round-up of a guaranteed minimum against floating-point noise,
-# so a ratio of 1.025000000000001 is not taken up to 2.6%.
-RATIO_PRECISION = Decimal("0.000000001")
+STEPS_PER_UNIT = int(1 / PUBLISHED_PRECISION)
 
 
 def uprating_instant(year: int) -> str:
@@ -66,10 +71,21 @@ def uprating_instant(year: int) -> str:
     return f"{year}-04-30"
 
 
-def round_up_to_published_precision(rate: float) -> float:
-    """Round a guaranteed minimum rate up to the next 0.1 percentage points."""
-    cleaned = Decimal(repr(float(rate))).quantize(RATIO_PRECISION, ROUND_HALF_UP)
-    return float(cleaned.quantize(PUBLISHED_PRECISION, ROUND_CEILING))
+def _exact_rate(rate: float) -> Fraction:
+    """Use the printed decimal of a published or reformed rate."""
+    return Fraction(Decimal(repr(float(rate))))
+
+
+def round_up_to_published_precision(rate: Fraction | float) -> Fraction | float:
+    """Ceiling to 0.1 percentage points, a model convention.
+
+    Budget 2026 specifies the earnings guarantee but gives no rounding
+    rule for its percentage. The guarantee always supplies an exact ratio.
+    """
+    if isinstance(rate, Fraction):
+        return Fraction(ceil(rate * STEPS_PER_UNIT), STEPS_PER_UNIT)
+    # Direct float callers can have cancellation noise after subtracting 1.
+    return ceil((rate - 2 * ulp(1.0)) * STEPS_PER_UNIT) / STEPS_PER_UNIT
 
 
 @dataclass(frozen=True)
@@ -123,19 +139,22 @@ def uprating_rates(years: Dict[int, UpratingYear]) -> Dict[int, float]:
     applies, it anchors an earnings path at the pension's level in the year
     before; each guaranteed year the path grows by that year's earnings input,
     and the rate is raised, rounding up, to keep the pension on or above it.
-    The path is dropped in any year the guarantee is off and re-anchored if it
-    returns.
+    The guarantee is part of the triple lock, so it is off in any year
+    ``active`` is false. The path is dropped in any year the guarantee is off
+    and re-anchored if it returns.
     """
     rates = {}
-    level = 1.0
+    level = Fraction(1)
     earnings_path = None
     for year in sorted(years):
         inputs = years[year]
-        rate = inputs.outturn if inputs.outturn is not None else rule_rate(inputs)
-        if inputs.earnings_path_guarantee:
+        earnings = _exact_rate(inputs.earnings)
+        selected = inputs.outturn if inputs.outturn is not None else rule_rate(inputs)
+        rate = earnings if selected == inputs.earnings else _exact_rate(selected)
+        if inputs.active and inputs.earnings_path_guarantee:
             if earnings_path is None:
                 earnings_path = level
-            earnings_path *= 1 + inputs.earnings
+            earnings_path *= 1 + earnings
             if inputs.outturn is None:
                 rate = max(
                     rate,
@@ -143,7 +162,7 @@ def uprating_rates(years: Dict[int, UpratingYear]) -> Dict[int, float]:
                 )
         else:
             earnings_path = None
-        rates[year] = rate
+        rates[year] = float(rate)
         level *= 1 + rate
     return rates
 

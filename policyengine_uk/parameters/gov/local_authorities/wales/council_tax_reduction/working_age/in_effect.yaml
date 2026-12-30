@@ -1,0 +1,11 @@
+description: Whether the Welsh 2013 prescribed requirements apply to the working-age scheme.
+values:
+  0001-01-01: false
+  2014-04-01: true
+metadata:
+  label: Welsh 2013 working-age Council Tax Reduction rules in effect
+  unit: bool
+  period: year
+  reference:
+    - title: Welsh prescribed requirements for Council Tax Reduction 2013
+      href: https://www.legislation.gov.uk/wsi/2013/3029

@@ -18,7 +18,9 @@ class council_tax_reduction_working_age_unearned_income_tax(Variable):
         "property income (earned_income_tax), less the Step 6 tax reductions "
         "that come off the tax on earnings first and less the tax on their "
         "earnings, shared pro rata with taxable income the schemes do not count (the "
-        "Scottish Carer Supplement). Wales disregards it from unearned income "
+        "Scottish Carer Supplement). It adds the tax that a Gift Aid shortfall "
+        "brings back on that income beyond the tax on a trade "
+        "(gift_aid_charge). Wales disregards it from unearned income "
         "(WSI 2013/3029 Sch 9 para 4); Scotland counts unearned income gross "
         "(SSI 2021/249 reg 57)."
     )

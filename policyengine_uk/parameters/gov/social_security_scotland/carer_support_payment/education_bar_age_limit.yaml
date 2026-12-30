@@ -1,0 +1,10 @@
+description: Age from which education or training no longer bars Carer Support Payment.
+values:
+  2023-11-19: 20
+metadata:
+  unit: year
+  period: year
+  label: Carer Support Payment education bar age limit
+  reference:
+    - title: The Carer's Assistance (Carer Support Payment) (Scotland) Regulations 2023, regulation 13(1)
+      href: https://www.legislation.gov.uk/ssi/2023/302/regulation/13

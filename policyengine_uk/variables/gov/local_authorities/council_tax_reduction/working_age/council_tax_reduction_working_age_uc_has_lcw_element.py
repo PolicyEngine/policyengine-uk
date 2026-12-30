@@ -9,7 +9,11 @@ class council_tax_reduction_working_age_uc_has_lcw_element(Variable):
         "Supply this when the Universal Credit award includes a protected "
         "limited capability for work element. The Scottish working-age "
         "Council Tax Reduction earnings disregard reads the award element "
-        "under the rules in force from 1 April to 19 June 2022."
+        "under the rules in force from 1 April to 19 June 2022. Later rules "
+        "look for an assessment of limited capability for work. Where one "
+        "member of the family holds the whole award, the element shows that "
+        "they have one. That gives the £20 disregard and rules out the "
+        "disability premium for a partner in hospital."
     )
     definition_period = YEAR
     reference = (

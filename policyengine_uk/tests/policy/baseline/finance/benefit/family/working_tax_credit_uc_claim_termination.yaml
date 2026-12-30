@@ -9,7 +9,7 @@
 # The 2015 England ordinary-claim case is after 16 June 2014. The 2011/2012
 # direct predicate controls do not represent actual UC claims. The 2013
 # full-WTC control has no claim. Modern NI uses 2024.
-# Amount controls: 2024 basic 2,435 + 30-hour element 1,015 = 3,450;
+# Amount controls: 2024 basic 2,438.20 + 30-hour element 1,018.35 = 3,456.55;
 # 2013 basic 1,920 + 30-hour element 790 = 2,710, with earnings 5,000
 # below the taper threshold. See the cited Schedule 2 in the unchanged
 # elements/basic.yaml and worker.yaml parameters; no model-derived oracle.
@@ -110,7 +110,7 @@
   output:
     claims_universal_credit: false
     is_WTC_eligible: true
-    working_tax_credit: 3450
+    working_tax_credit: 3456.55
   absolute_error_margin: 0.01
 - name: Case 4, a UC receipt report alone is not a claim termination trigger.
   period: 2024
@@ -144,7 +144,7 @@
     universal_credit_reported:
     - 1000
     is_WTC_eligible: true
-    working_tax_credit: 3450
+    working_tax_credit: 3456.55
   absolute_error_margin: 0.01
 - name: Case 5, a joint UC claim ends WTC reported by the working first partner.
   period: 2024

@@ -1,0 +1,10 @@
+description: Income Support limits the family's combined weekly disregard for war pensions, Armed Forces guaranteed income payments and Widowed Parent's Allowance in Great Britain to this amount.
+values:
+  2015-04-06: 20
+metadata:
+  period: week
+  unit: currency-GBP
+  label: Income Support family disregard limit
+  reference:
+    - title: The Income Support (General) Regulations 1987, Schedule 9 paragraph 36
+      href: https://www.legislation.gov.uk/uksi/1987/1967/schedule/9/paragraph/36

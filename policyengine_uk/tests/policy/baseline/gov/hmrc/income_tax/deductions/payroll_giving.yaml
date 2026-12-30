@@ -320,10 +320,10 @@
     income_tax: [2_246, 0]
     ni_class_1_employee: [994.40, 0]
     tax_credits_current_year_income: 23_800
-    CTC_maximum_rate: 4_000
+    CTC_maximum_rate: 4_004.05
     working_tax_credit: 0
-    child_tax_credit: 2_439.95
-    tax_credits: 2_439.95
+    child_tax_credit: 2_444
+    tax_credits: 2_444
 
 # Addendum: the positive-net-pay AND current-loss helper rebuild branch.
 # FA2004s193(2): 400000-100000PG-20000netpay=280000 statutory total income.
@@ -553,8 +553,9 @@
 # Insurance (SI 2009/470 regs. 41 and 44). The employer takes the donation
 # after National Insurance, so it does not reduce repayments:
 # 9% x (40,000 - 28,470) = 1,037.70, not 9% x (38,800 - 28,470) = 929.70.
-# Self Assessment uses total income after the donation (reg. 29(4)); the model
-# does not know who repays that way.
+# Each month's £86.475 is cut to £86, so £1,032 a year.
+# Self Assessment uses total income after the donation (reg. 29(4)); see
+# test_student_loan_repayment_income.py.
 # https://www.legislation.gov.uk/uksi/2009/470/regulation/41
 # https://www.legislation.gov.uk/uksi/2009/470/regulation/44
 # https://www.gov.uk/payroll-giving
@@ -571,7 +572,7 @@
   output:
     taxable_employment_income: 38_800
     net_income: 38_800
-    student_loan_repayment: 1_037.70
+    student_loan_repayment: 1_032
 
 # The 5,000 company car benefit is taxed but is not Class 1 earnings, so
 # repayments still fall on pay of 40,000.
@@ -588,16 +589,18 @@
         student_loan_plan: PLAN_2
   output:
     net_income: 43_800
-    student_loan_repayment: 1_037.70
+    student_loan_repayment: 1_032
 
 # Plan 2 interest uses the same Class 1 earnings for a PAYE borrower (SI
 # 2009/470 reg. 21A(11)(b)). Pay of 60,000 is above the higher threshold, so
-# the rate is RPI of about 4.33% plus 3%. The 25,000 left after the donation
-# is below the lower threshold and would bear RPI alone.
+# the rate is RPI plus 3%. RPI rose 4.3% to March 2024 and 3.2% to March 2025,
+# and 2025-26 has five months of the first and seven of the second: 3.66%. The
+# 25,000 left after the donation is below the lower threshold and would bear RPI
+# alone.
 # https://www.legislation.gov.uk/uksi/2009/470/regulation/21A
 - name: Case 18, payroll giving does not reduce the Plan 2 interest rate.
   period: 2025
-  absolute_error_margin: 0.005
+  absolute_error_margin: 0.0001
   input:
     people:
       person1:
@@ -606,4 +609,4 @@
         payroll_giving: 35_000
         student_loan_plan: PLAN_2
   output:
-    plan_2_interest_rate: 0.0733
+    plan_2_interest_rate: 0.0666

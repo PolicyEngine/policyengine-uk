@@ -5,6 +5,10 @@ class savings_income_tax(Variable):
     value_type = float
     entity = Person
     label = "Income tax on savings income"
+    documentation = (
+        "If you override this amount for anyone, enter it for everyone for that year. "
+        "Omitted entries count as zero."
+    )
     definition_period = YEAR
     reference = dict(
         title="Income Tax Act 2007, s. 11D",

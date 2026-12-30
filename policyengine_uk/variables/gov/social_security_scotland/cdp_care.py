@@ -8,6 +8,11 @@ class cdp_care(Variable):
     definition_period = YEAR
     value_type = float
     unit = GBP
+    documentation = (
+        "The model works out this amount only for someone living in Scotland, "
+        "from 2021-22. An amount entered for someone living elsewhere means "
+        "one still paid after they moved from Scotland."
+    )
     reference = "https://www.legislation.gov.uk/ssi/2021/174/contents"
 
     def formula(person, period, parameters):

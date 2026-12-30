@@ -1,0 +1,17 @@
+description: The Department for Education allows a working foster parent's partner to qualify through limited capability for work or a specified benefit.
+metadata:
+  preserve_calendar_dates: true
+  label: Partner exception for foster child working parent hours
+  unit: bool
+  period: year
+  reference:
+    - title: SI 2016/1257, regulation 9
+      href: https://www.legislation.gov.uk/uksi/2016/1257/regulation/9/made
+    - title: SI 2022/1134, regulation 15 as made
+      href: https://www.legislation.gov.uk/uksi/2022/1134/regulation/15/made
+    - title: SI 2023/276, regulations 1(2) and 15(1)(b)
+      href: https://www.legislation.gov.uk/uksi/2023/276/made
+values:
+  2015-01-01: true
+  2022-12-01: false
+  2023-03-30: true

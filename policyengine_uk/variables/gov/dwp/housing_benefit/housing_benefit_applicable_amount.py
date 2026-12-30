@@ -37,9 +37,9 @@ class housing_benefit_applicable_amount(Variable):
         u_25 = eldest_age < older_age_threshold
         o_25 = (eldest_age >= older_age_threshold) & ~pension_age_regulations
         o_18 = (eldest_age >= younger_age_threshold) * ~pension_age_regulations
-        single = benunit("is_single_person", period)
+        single = benunit("is_housing_benefit_single_claimant", period)
         couple = benunit("is_couple", period)
-        lone_parent = benunit("is_lone_parent", period)
+        lone_parent = benunit("is_housing_benefit_lone_parent", period)
         country = benunit.household("country", period)
         northern_ireland = country == country.possible_values.NORTHERN_IRELAND
 
