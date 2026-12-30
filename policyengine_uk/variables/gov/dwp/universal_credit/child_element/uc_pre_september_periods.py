@@ -13,7 +13,11 @@ class uc_pre_september_periods(Variable):
         "in the tax year gives five for most claims and four for periods "
         "starting on the 2nd to 6th. The model uses five. "
         "With whole age and no birthday information, the "
-        "household model places the birthday six months before 6 October."
+        "household model places the birthday six months before 6 October. "
+        "Data-built simulations retain the start-of-year status for all "
+        "twelve periods because surveys generally lack exact birthdays. "
+        "For a pupil aged 16 with £7,500 of eligible annual childcare, "
+        "this gives £6,375 instead of £2,656.25 at 85% coverage."
     )
     reference = (
         "https://www.legislation.gov.uk/uksi/2013/381/schedule/1/paragraph/20",

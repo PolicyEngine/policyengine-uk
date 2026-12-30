@@ -4,6 +4,7 @@ from functools import wraps
 
 import numpy as np
 
+from policyengine_uk.utils.data_source import built_from_data
 from policyengine_uk.utils.dates import birth_day
 from policyengine_uk.utils.household_subset import (
     SHARED_CALCULATIONS,
@@ -32,12 +33,14 @@ ANNUAL_RESULTS = (
 
 def pre_september_periods(person, period):
     """Count periods by birthday, independent of the part being assessed."""
+    before = person("is_before_first_september_following_16th_birthday", period)
+    if built_from_data(person.simulation):
+        return 12 * before
     dob = birth_day(person, period)
     september = dob // 10000 + 16 + (dob % 10000 >= 901)
     year = period.start.year
     # A supplied start-of-year flag can put a 17-year-old in the last
     # five periods even where age alone would put the date last year.
-    before = person("is_before_first_september_following_16th_birthday", period)
     return np.select(
         [
             # An entered flag outside the possible crossing ages still
