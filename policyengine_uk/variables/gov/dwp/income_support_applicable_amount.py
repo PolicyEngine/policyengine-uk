@@ -9,7 +9,7 @@ class income_support_applicable_amount(Variable):
     unit = GBP
     reference = "https://www.legislation.gov.uk/uksi/1987/1967/schedule/2"
 
-    def formula(benunit, period, parameters):
+    def formula_2015(benunit, period, parameters):
         IS = parameters(period).gov.dwp.income_support
         amounts = IS.amounts
         younger_age = benunit("youngest_claimant_or_partner_age", period)
@@ -62,4 +62,15 @@ class income_support_applicable_amount(Variable):
             "disability_premium", period
         )
         premiums = premiums + extra
+        # Schedule 2 paras 5 and 6 allow severe disability and carer
+        # premiums alongside the pensioner premium, but not enhanced or
+        # ordinary disability. Keep the Income Support severe disability test.
+        pensioner = benunit("income_support_pensioner_premium", period)
+        premiums = where(
+            pensioner > 0,
+            pensioner
+            + benunit("severe_disability_premium", period)
+            + benunit("carer_premium", period),
+            premiums,
+        )
         return personal_allowance + premiums

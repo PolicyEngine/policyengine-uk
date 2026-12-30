@@ -1,4 +1,7 @@
 from policyengine_uk.model_api import *
+from policyengine_uk.variables.gov.dwp.income_support_counts_untaxed_benefits import (
+    gb_benefit_rules,
+)
 from policyengine_uk.variables.gov.dwp.income_support_net_earnings import (
     income_support_member_earnings,
 )
@@ -31,7 +34,7 @@ class income_support_earnings_disregard(Variable):
         "https://www.legislation.gov.uk/uksi/1987/1967/regulation/38",
     )
 
-    def formula(benunit, period, parameters):
+    def formula_2015(benunit, period, parameters):
         mt = parameters(period).gov.dwp.income_support.means_test
         # Schedule 8 paras 5, 6 and 9 use mutually exclusive claimant types.
         weekly = (
@@ -42,7 +45,7 @@ class income_support_earnings_disregard(Variable):
         # Schedule 8 para 4 is independent of the Schedule 9 family cap.
         # Preserve the previous treatment outside the affected families.
         weekly = where(
-            benunit("income_support_counts_untaxed_benefits", period)
+            gb_benefit_rules(benunit, period)
             & (benunit("income_support_disability_premium", period) > 0),
             mt.income_disregard_disability,
             weekly,
@@ -52,7 +55,7 @@ class income_support_earnings_disregard(Variable):
         )
         # Paras 6(b), 6A and 6B: one ceiling, with the couple minimum.
         applies = (
-            benunit("income_support_counts_untaxed_benefits", period)
+            gb_benefit_rules(benunit, period)
             & (benunit("carer_premium", period) > 0)
             & (benunit("income_support_disability_premium", period) == 0)
             & ~benunit("is_lone_parent", period)

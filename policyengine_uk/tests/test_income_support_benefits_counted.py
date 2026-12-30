@@ -233,13 +233,12 @@ def test_combined_afcs_has_one_disregard_per_adult():
 @pytest.mark.parametrize(
     "year, other_age, payments, expected",
     [
-        # Retain the basic couple allowance until pensioner premiums exist. The
-        # claimant's own award gives the disability premium of £61.65. By law
-        # it's the pensioner premium of £201.95 less the award: £12,043.20.
-        (2025, 70, {"sda": 5980}, (144.65 + 61.65) * 52),
-        (2024, 70, {"afcs": 2444}, 142.25 * 52),
+        # Schedule 2 paras 5, 9 and 15 replace ordinary disability with the
+        # pensioner premium. Schedule 9 para 16 leaves £47 - £10 of AFCS.
+        (2025, 70, {"sda": 5980}, (144.65 + 201.95) * 52 - 5980),
+        (2024, 70, {"afcs": 2444}, (142.25 + 190.70 - 37) * 52),
         (2024, 65, {"afcs": 2444}, (142.25 - 37) * 52),
-        (2024, 66, {"afcs": 2444}, 142.25 * 52),
+        (2024, 66, {"afcs": 2444}, (142.25 + 190.70 - 37) * 52),
         # Schedule 2 paras 11-12 and 15. DLA is itself exempt.
         (2024, 3, {"dla_m": 1495, "iidb": 2303.60}, 6916 - 2303.60),
         (2024, 3, {"dla_m": 0, "iidb": 2303.60}, 4706 - 2303.60),
@@ -365,3 +364,117 @@ def test_maternity_allowance_spells_are_person_specific():
     assert simulation.calculate(
         "income_support_entitlement", 2024
     ).item() == pytest.approx(142.25 * 32 + 92.25 * 10)
+
+
+@pytest.mark.parametrize("entered_sda", [False, True])
+def test_income_support_adult_benefits_by_region(entered_sda):
+    # SR 1987/459 reg 40 and Sch 9, SR 2024/73. The shared premium
+    # survives overlap, but only the payment is income.
+    parent = {"age": 45, "income_support_reported": 1}
+    child = {"age": 3}
+    carer = {"age": 51, "care_hours": 40, "income_support_reported": 1}
+    partner = {"age": 53, "sda_reported": 1}
+    ni = "NORTHERN_IRELAND"
+    cases = [
+        (ni, dict(parent, sda_reported=1), child, (90.50 + 42.50 - 113.10) * 52),
+        (ni, dict(parent, iidb=2303.60), child, 4706 - 2303.60),
+        (ni, parent, dict(child, sda=1000, iidb=200), 4706),
+        (ni, dict(parent, sda=0, iidb=0, is_blind=False), child, 4706),
+        (ni, dict(parent, sda_pre_overlap=5881.20, sda=0), child, 6916),
+        (ni, dict(parent, sda_pre_overlap=5881.20, sda=1000), child, 5916),
+        (ni, dict(parent, sda=1000, is_disabled_for_benefits=True), child, 5916),
+        (ni, dict(parent, iidb=100, afcs=1000), child, 4606),
+        *[
+            (ni, dict(parent, iidb=amount), child, max(0, 4706 - amount))
+            for amount in (4705.99, 4706, 4706.01)
+        ],
+        *[
+            (
+                ni,
+                dict(parent, iidb=100, employment_income=pay),
+                child,
+                4606 - max(0, pay - 1040),
+            )
+            for pay in (1039.99, 1040, 1040.01)
+        ],
+        # GB Schedule 9 paras 16 and 36. The first £520 of each payment
+        # is disregarded, subject to £1,040 for the whole family.
+        *[
+            (
+                "LONDON",
+                dict(carer, afcs=amount),
+                {"age": 68, "state_pension": 0, "war_widows_pension": 520},
+                (142.25 + 45.60 + 190.70 - 81.90) * 52 - max(0, amount - 520),
+            )
+            for amount in (519.99, 520, 520.01)
+        ],
+        *[
+            (
+                "LONDON",
+                dict(carer, afcs=520),
+                {
+                    "age": 68,
+                    "state_pension": 0,
+                    "war_widows_pension": 260,
+                    "afcs": amount,
+                },
+                (142.25 + 45.60 + 190.70) * 52 - 4258.80 - max(0, amount - 260),
+            )
+            for amount in (259.99, 260, 260.01)
+        ],
+        *[
+            (
+                ni,
+                dict(
+                    parent,
+                    maternity_allowance=rate * weeks,
+                    maternity_allowance_weeks=weeks,
+                ),
+                child,
+                4706 - min(rate, 90.50) * weeks,
+            )
+            for weeks, rate in [(0, 90), (20, 90), (39, 184.03)]
+        ],
+        *[
+            (region, carer, partner, (142.25 + 45.60 + 60.60 - 81.90 - 113.10) * 52)
+            for region in (ni, "LONDON")
+        ],
+        # GB Schedule 2 paras 5, 6, 9-10 and 15. No ordinary disability
+        # premium on top of the pensioner premium.
+        *[
+            (
+                "LONDON",
+                carer,
+                dict(partner, age=age, state_pension=0),
+                (142.25 + 45.60 + 190.70 - 81.90 - 113.10) * 52,
+            )
+            for age in (66, 68, 75, 80)
+        ],
+    ]
+    people, families, homes, expected = {}, {}, {}, []
+    for region, first, second, award in cases:
+        # A direct SDA input overrides the formula across a simulation.
+        if ("sda" in first or "sda" in second) != entered_sda:
+            continue
+        for adults in ((first, second), (second, first)):
+            key = str(len(expected))
+            names = [f"a{key}", f"b{key}"]
+            for name, facts in zip(names, adults):
+                people[name] = {k: {2024: v} for k, v in facts.items()}
+                people[name]["is_claimant_or_partner"] = {2024: facts["age"] >= 18}
+                if "sda" in facts:
+                    people[name].setdefault("sda_pre_overlap", {2024: facts["sda"]})
+            families[key] = {
+                "members": names,
+                "would_claim_IS": {2024: True},
+                "would_claim_uc": {2024: False},
+                "would_claim_pc": {2024: False},
+            }
+            homes[key] = {"members": names, "region": {2024: region}}
+            expected.append(award)
+    sim = Simulation(
+        situation={"people": people, "benunits": families, "households": homes}
+    )
+    assert sim.calculate("income_support", 2024).tolist() == pytest.approx(
+        expected, abs=0.01
+    )

@@ -1,0 +1,21 @@
+description: Weekly Income Support pensioner premium for a couple in Great Britain. The three pensioner rates coincide.
+metadata:
+  label: Income Support couple pensioner premium
+  period: week
+  unit: currency-GBP
+  reference:
+    - title: Income Support (General) Regulations 1987, Schedule 2, paragraphs 9, 9A, 10 and 15
+      href: https://www.legislation.gov.uk/uksi/1987/1967/schedule/2
+values:
+  2015-04-01: 116.00
+  2016-04-01: 122.70
+  2017-04-01: 128.40
+  2018-04-01: 133.95
+  2019-04-01: 140.40
+  2020-04-01: 148.40
+  2021-04-01: 152.90
+  2022-04-01: 157.65
+  2023-04-01: 173.55
+  2024-04-01: 190.70
+  2025-04-01: 201.95
+  2026-04-01: 213.10

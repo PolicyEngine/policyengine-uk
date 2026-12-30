@@ -8,7 +8,7 @@ class income_support_entitlement(Variable):
     value_type = float
     unit = GBP
 
-    def formula(benunit, period, parameters):
+    def formula_2015(benunit, period, parameters):
         amount = benunit("income_support_applicable_amount", period)
         income = benunit("income_support_applicable_income", period)
         eligible = benunit("income_support_eligible", period)
@@ -21,7 +21,7 @@ class income_support_entitlement(Variable):
             "is_claimant_or_partner", period
         )
         weeks = person("maternity_allowance_weeks", period)
-        if (weeks < 0).any() and period.start.year >= 2015:
+        if (weeks < 0).any():
             pay = parameters(
                 period
             ).gov.dwp.tax_credits.means_test.statutory_parental_pay
