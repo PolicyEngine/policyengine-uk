@@ -51,11 +51,17 @@ assessed zero, not missing information. The conditions input records the
 assessed NI and non-financial result, and the receipt input records whether
 the person would claim. A zero payable-week count pays nothing.
 
-Enter `jsa_contrib_assessed_payable_weeks` separately for each year.
+Enter `jsa_contrib_assessed_payable_weeks` for each year with payable weeks.
 The assessed switch and other facts carry forward. Omitted weeks count as
 zero. For example, if 25 weeks are payable in one year and the last week
 falls in the next, enter 25 and then 1. The model does not subtract earlier
-weeks from a later entry.
+weeks from a later entry. A new award on later contribution years also
+needs its own entry.
+
+In `Simulation`, an entry without a year counts for 2025 by default.
+A multi-year entry such as `{"year:2026:2": 13}` supplies 13 weeks in
+2026 and 13 in 2027. Projecting a single year's data leaves the weeks
+in that year alone.
 
 Leave assessed mode off when any required assessment fact is unknown or
 incomplete. The model does not detect missing monetary facts, infer
@@ -70,7 +76,7 @@ jsa_contrib_assessed_conditions_met: true
 would_claim_jsa_contrib: true
 jsa_contrib_assessed_weekly_net_earnings: 20.00
 jsa_contrib_assessed_weekly_pension: 70.00
-jsa_contrib_assessed_payable_weeks: 26
+jsa_contrib_assessed_payable_weeks: {2026: 26}
 ```
 
 The existing 2026 age rate is £95.55 a week. The ordinary earnings deduction

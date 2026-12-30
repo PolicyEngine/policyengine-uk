@@ -296,6 +296,7 @@ ONE_YEAR_FACTS = frozenset(
         "housing_benefit_protected_social_rent",
         "is_before_child_benefit_terminal_date",
         "is_in_child_benefit_extension_period",
+        "jsa_contrib_assessed_payable_weeks",
         "lifetime_isa_withdrawals",
         "lifetime_isa_withdrawals_towards_first_home",
         "new_non_residential_lease_rent_net_present_value_reported",

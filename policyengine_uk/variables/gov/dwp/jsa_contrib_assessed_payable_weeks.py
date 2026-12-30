@@ -10,12 +10,10 @@ class jsa_contrib_assessed_payable_weeks(Variable):
         "National Insurance entitlement pair, after waiting periods, linked "
         "spells, sanctions and entitlement already used elsewhere. This "
         "supplied count does not infer or reset an entitlement clock. "
-        "Enter any remaining payable weeks separately for each year."
+        "Enter any remaining payable weeks for each year. Omitted years "
+        "count as zero. A new award on later contribution years also "
+        "needs its own entry."
     )
     definition_period = YEAR
     unit = "week"
     default_value = 0
-
-    def formula(person, period, parameters):
-        # A plain input would carry earlier weeks into a year with no entry.
-        return 0
