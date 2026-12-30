@@ -230,6 +230,20 @@ programs:
     parameter_prefix: gov.hmrc.student_loans
     verified_start_year: 2022
 
+  - id: relief_at_source_shortfall
+    name: Pension relief at source shortfall
+    full_name: Basic rate pension relief missing from the income tax deduction
+    category: Benefits
+    agency: HMRC
+    status: partial
+    coverage: UK
+    variable: relief_at_source_shortfall
+    budget: benefit
+    budget_uprating: []
+    parameter_prefix: gov.hmrc.income_tax.reliefs.pension_contribution
+    verified_start_year: 2015
+    notes: Only the part of the scheme payment not already reflected in lower income tax (Finance Act 2004 s. 192).
+
   - id: low_earners_pension_payment
     name: Low earner's pension payment
     full_name: Low earner's pension payment for net pay arrangements
@@ -1595,6 +1609,7 @@ budget_order:
     - northern_ireland_energy_payment
     - cold_weather_payment
     - low_earners_pension_payment
+    - relief_at_source_shortfall
     - ni_pip_supplementary_payment
     - young_carer_grant
     - northern_ireland_benefit_cap_payment

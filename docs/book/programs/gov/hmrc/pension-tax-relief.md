@@ -41,8 +41,11 @@ from taxable income, not a cash top-up. Under relief at source the £3,600
 gross contribution is £2,880 paid by the contributor plus £720 (20%) that the
 pension provider claims from HMRC and adds to the pension
 ([Finance Act 2004 s. 192](https://www.legislation.gov.uk/ukpga/2004/12/section/192)).
-PolicyEngine does not represent the £720 claim as a payment, and with no
-taxable income the deduction saves no income tax. Statutory Sick Pay and
+With no taxable income the deduction saves no tax, so
+`relief_at_source_shortfall` adds £720 to household net income through
+`household_benefits`. The same amount enters `gov_spending`. HMRC pays
+the scheme, so the amount is excluded from means-tested income.
+Statutory Sick Pay and
 Statutory Maternity Pay were added to relevant earnings by
 [#2464](https://github.com/PolicyEngine/policyengine-uk/pull/2464), merged on
 19 October 2026.
@@ -249,9 +252,10 @@ together make up the total relief:
    pushing income that would otherwise be taxed at the higher or
    additional rate down a band.
 
-PolicyEngine computes the **total** relief (both mechanisms together) as a
-reduction in income tax, because it operates on annual aggregates rather
-than walking the cash-flow steps. It gives less than the law where
+PolicyEngine keeps the income tax deduction and compares the person's tax
+with and without their personal contribution, leaving net pay contributions
+in place. It adds the positive difference between basic-rate relief on the
+eligible gross amount and the tax saved. This matters where
 basic-rate relief at source is worth more than the tax the deduction saves:
 on contributions above the person's taxable income, such as the £720 on a
 non-taxpayer's £3,600 contribution, and on contributions that come off
@@ -262,13 +266,13 @@ the only income that would be taxed above the basic rate limit is savings
 (from 2017-18), dividends or (from 2027-28) property income, s. 192(4) raises
 no limits, so the relief in law is the 20% the provider claims, while the
 model's deduction saves tax at the rates of the income it removes. The model
-can then give more or less than the law. An employee on £15,000 with £60,000
+can still give more than the law. An employee on £15,000 with £60,000
 of dividends who pays £10,000 gross into a personal pension saves £3,648 of
 income tax in the model in 2025-26, against £2,000 of relief at source in law
 (raising the limits regardless of the condition would give £4,500: the
 £2,000 plus £2,500 less tax on dividends moved from the 33.75% upper rate to
 the 8.75% ordinary rate). With £12,000 of earnings and £40,000 of dividends,
-the same contribution saves £1,308 in the model, below the £2,000 in law.
+the same contribution saves £1,308 in tax and adds £692 of missing relief.
 
 Relief at source leaves the statutory starting rate limit for savings
 unchanged. To offset its deduction, the model normally lowers the £5,000 limit

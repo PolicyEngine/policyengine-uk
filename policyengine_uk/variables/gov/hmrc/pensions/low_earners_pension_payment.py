@@ -13,6 +13,7 @@ from policyengine_uk.utils.income_tax import (
     effective_income_tax_allowances,
     employee_pension_relief,
     statutory_marriage_allowance_value,
+    uk_or_scottish_basic_rate,
     uses_welsh_income_tax,
     welsh_income_tax_scale,
 )
@@ -267,9 +268,22 @@ def relief_at_source_rules(person, period, parameters):
     a lower rate applies (the Scottish starter band), and the income above
     which relief at source raises their rate limits (s. 192(4) to (4B))."""
     rates = parameters(period).gov.hmrc.income_tax.rates
+    if period.start.year < 2018:
+        # Until 2018-19 Scotland had no starter band. In 2017-18 the
+        # second active bracket is already the higher rate.
+        limit = rates.uk.thresholds[1]
+        if period.start.year == 2017:
+            limit = where(
+                person("pays_scottish_income_tax", period),
+                rates.scotland.rates.thresholds[1],
+                limit,
+            )
+        return uk_or_scottish_basic_rate(person, period, rates), 0, limit
     basic = where(
         uses_welsh_income_tax(person, period),
-        welsh_income_tax_scale(rates).rates[0],
+        welsh_income_tax_scale(rates).rates[0]
+        if period.start.year >= 2019
+        else rates.uk.rates[0],
         rates.uk.rates[0],
     )
     scotland = rates.scotland.rates

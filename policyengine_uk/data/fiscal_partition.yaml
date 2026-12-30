@@ -1247,6 +1247,13 @@ spending_heads:
     totals: [gov_spending, household_benefits]
     sign: nonnegative
   # Pension support
+  - id: relief_at_source_shortfall
+    label: Pension relief at source shortfall
+    variable: relief_at_source_shortfall
+    entity: person
+    report_group: working_age_benefits
+    totals: [gov_spending, household_benefits]
+    sign: nonnegative
   - id: low_earners_pension_payment
     label: Low earner's pension payment
     variable: low_earners_pension_payment

@@ -1919,6 +1919,35 @@ def share_meets_marriage_allowance_rate_test(person, period, parameters):
     )[:, 0]
 
 
+def tax_without_personal_pension(person, period, income_tax, selected, eligible):
+    """Step 5 without relief at source where other allowances stay fixed.
+
+    Use the same allocation search as the actual bill. Removing the deduction
+    also restores the starting rate limit for savings.
+    """
+    inputs = {
+        name: values[selected]
+        for name, values in _inputs(person, period, income_tax).items()
+    }
+    inputs["allowances"] -= eligible[selected]
+    inputs["pension"] -= eligible[selected]
+    inputs["starting_limit_used"] = np.zeros_like(inputs["pension"])
+    default = old_order(
+        inputs["allowances"],
+        inputs["savings"],
+        inputs["dividends"],
+        inputs["net_income"],
+        inputs["relief"],
+        inputs["net_income"] + inputs["relief"],
+    )
+    savings, dividends = least_tax_deductions(
+        inputs, income_tax, default.savings, default.dividends
+    )
+    context = _build(inputs, income_tax)
+    share = _share_left(context, savings[:, None], dividends[:, None])
+    return step_5_tax(context, *share)[:, 0]
+
+
 def allocate_deductions(person, period, parameters):
     """Deductions against savings and dividend income in the share that gives
     the least Income Tax after the Marriage Allowance (ITA 2007 s. 25(2) and
