@@ -131,6 +131,8 @@ def record_split_omissions(person, situation, builder, *, extra_names=()):
         FLAT_SHARE,
         ADDON_WEEKLY_BASE,
         *SEPTEMBER_INPUTS,
+        "maintenance_loan_sponsor_income",
+        "council_tax_reduction_liable_person",
         *week_inputs,
         *extra_names,
         *family_inputs,
@@ -183,6 +185,14 @@ def split_amount_rows(person, name, period, value):
                     return ~missing
                 break
     return np.ones(person.count, dtype=bool)
+
+
+def explicitly_false_rows(person, name, period):
+    """False entries this year, excluding omitted rows filled with false."""
+    value = supplied_input(person, name, period)
+    if value is None:
+        return np.zeros(person.count, dtype=bool)
+    return split_amount_rows(person, name, period, value) & ~value
 
 
 def supplied_split_input(person, name, period):
