@@ -252,3 +252,50 @@ def test_a_charged_band_alone_pays_no_band_e_home(region, variable, year, amount
     )
     payments = Simulation(dataset=dataset).calculate(variable, year)
     assert list(payments) == [amount, 0, amount]
+
+
+@pytest.mark.parametrize("region", ["SCOTLAND", "WALES"])
+@pytest.mark.parametrize(
+    "variable, year, amount",
+    [("ebr_council_tax_rebate", 2022, 150), ("household_energy_payment", 2026, 100)],
+)
+def test_a_copied_dataset_pays_the_same(region, variable, year, amount):
+    """The first home's charged band gives the others band D in the copy."""
+    home = {
+        "region": region,
+        "council_tax": 1_500,
+        "council_tax_reduction": 0,
+        "rent": 0,
+        "tenure_type": "OWNED_OUTRIGHT",
+    }
+    homes = {
+        "a": {
+            "council_tax_band": "D",
+            "council_tax_band_after_disabled_band_reduction": "D",
+        },
+        "b": {"council_tax_band": "E"},
+        "c": {"council_tax_band": "E", REDUCED: True},
+        "d": {"council_tax_band": "F", REDUCED: True},
+    }
+    situation = {
+        "people": {name: {"age": {year: 40}} for name in homes},
+        "households": {
+            f"home {name}": {
+                "members": [name],
+                **{k: {year: v} for k, v in {**home, **entries}.items()},
+            }
+            for name, entries in homes.items()
+        },
+    }
+    simulation = Simulation(situation=situation)
+    simulation.default_input_period = year
+    copy = Simulation(dataset=simulation.dataset.copy())
+    # Wales paid any band with the reduction in 2026-27.
+    band_e_charged = amount if (region, year) == ("WALES", 2026) else 0
+    for sim in (simulation, copy):
+        assert list(sim.calculate(variable, year)) == [
+            amount,
+            0,
+            amount,
+            band_e_charged,
+        ]
