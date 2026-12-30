@@ -159,6 +159,68 @@ def test_until_2017_the_applicable_amount_decides_as_well(region, esa_phase):
     assert bool(couple(*facts)(CONDITION)) == support
 
 
+@pytest.mark.parametrize("year", [2015, 2016])
+def test_the_component_outlasts_an_award_that_the_time_limit_ended(year):
+    main_phase = {"housing_benefit_has_main_phase_esa": True}
+    disabled = {"is_disabled_for_benefits": True}
+    # Sch 3 paras 21(2), 21A and 13(9): £29.05 and no premium. Then para
+    # 17(2)(b)(iv): £20 + £17.10 for the disabled partner at 16 hours.
+    taper = 0.65 * (3000 + 7800 - (37.10 + 114.85 + 29.05) * 52)
+    for named in ({}, {"is_housing_benefit_claimant": True}):
+        first = {"private_pension_income": 3000, **named}
+        result = couple("LONDON", year, first, disabled, main_phase)
+        assert result("housing_benefit") == pytest.approx(6000 - taper, abs=0.01)
+    # Nobody disabled works here: £20 for the component alone.
+    first = {"private_pension_income": 3000}
+    result = couple("LONDON", year, first, {}, main_phase)
+    assert result("housing_benefit") == pytest.approx(
+        6000 - 0.65 * (3000 + 7800 - (20 + 114.85 + 29.05) * 52), abs=0.01
+    )
+
+
+def test_a_single_claimant_keeps_the_component_after_the_time_limit():
+    person = {
+        "age": 45,
+        "is_disabled_for_benefits": True,
+        "pip_m": 1133.60,
+        "private_pension_income": 7280,
+        "housing_benefit_reported": 1,
+    }
+    simulation = Simulation(
+        situation={
+            "people": {"claimant": {k: {2016: v} for k, v in person.items()}},
+            "benunits": {
+                "family": {
+                    "members": ["claimant"],
+                    "would_claim_uc": {2016: False},
+                    "housing_benefit_has_main_phase_esa": {2016: True},
+                }
+            },
+            "households": {
+                "home": {
+                    "members": ["claimant"],
+                    "region": {2016: "LONDON"},
+                    "tenure_type": {2016: "RENT_FROM_COUNCIL"},
+                    "num_bedrooms": {2016: 1},
+                    "rent": {2016: 6000},
+                }
+            },
+        }
+    )
+    taper = 0.65 * (7280 - (73.10 + 29.05) * 52)
+    assert simulation.calculate("housing_benefit", 2016)[0] == pytest.approx(
+        6000 - taper, abs=0.01
+    )
+
+
+@pytest.mark.parametrize("limited", [None, True])
+def test_two_people_in_the_assessment_phase_have_no_premium(limited):
+    award = {"esa_contrib_reported": 3801.20, "esa_includes_support_component": False}
+    family = {} if limited is None else {LCW: limited}
+    result = couple("LONDON", 2016, award, {**award, "pip_m": 1133.60}, family)
+    assert not result(CONDITION)
+
+
 def couple(region, year, first, worker, family=None):
     """A couple without children, the second working 16 hours for £7,800."""
 
