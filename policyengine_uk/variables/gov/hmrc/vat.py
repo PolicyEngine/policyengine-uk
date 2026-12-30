@@ -27,7 +27,13 @@ class vat(Variable):
         # Survey consumption under-records spending, and households bear only
         # part of VAT liabilities, so household VAT on recorded consumption is
         # grossed up to receipts net of VAT on energy bills.
-        raw_vat, direct = identified_vat(household, period, p.hmrc.vat, raw_vat)
+        raw_vat, direct = identified_vat(
+            household,
+            period,
+            p.hmrc.vat,
+            raw_vat,
+            p.simulation.vat.energy_input_price_basis_rate,
+        )
         gross_vat = raw_vat / vat_grossing_factor(p.simulation)
         # Those receipts include VAT on private school fees, which
         # private_school_vat counts. Every household's grossed-up VAT gives up

@@ -401,10 +401,23 @@ vat = G x (1 - private_school_share_of_receipts)
       + fuel_duty_vat_change
 ```
 
-When f is positive and the standard share differs from 0.5, G is zero.
-The direct charge also includes standard VAT on the reported standard base
-less named standard-day purchases, bounded between zero and unnamed
-consumption. Standalone heating bills carry direct VAT but do not reduce G.
+With a standard share other than 0.5, any named spending or confirmed
+bill makes G zero, even outside relief years. Both trees tax the same
+unnamed balance at their own standard rate. This balance is the reported
+standard base less named standard-day purchases under baseline dates,
+bounded between zero and unnamed consumption. In relief years any named
+standard spending above that base is allocated to relief days.
+
+Include confirmed bills in `housing_water_and_electricity_consumption`.
+Standalone bills do not reduce consumption. At the default share they
+carry a separate charge only if no unnamed consumption remains.
+Otherwise let S be standard VAT on named purchases less their direct VAT
+and B the omitted heating VAT. Keep the original estimate if 2B exceeds S.
+Under current coverage factors the estimate is at least standard VAT.
+The midpoint between the original and adjusted estimates therefore covers
+at least standard VAT on unnamed spending plus direct named VAT plus S/2.
+When S/2 covers B, moving to the adjusted estimate cannot increase the
+absolute error for purchases following the stated timing assumptions.
 
 The electricity and gas inputs are priced including 5% VAT by the data build
 (Microcosm UK at DESNZ Quarterly Energy Prices average prices paid; the legacy

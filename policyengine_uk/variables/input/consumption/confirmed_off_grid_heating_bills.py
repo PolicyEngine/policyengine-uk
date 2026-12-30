@@ -6,7 +6,10 @@ class confirmed_off_grid_heating_bills(Variable):
     documentation = (
         "Confirm only wholly qualifying domestic heating oil, bottled gas or "
         "solid fuel bills including VAT. Exclude road fuel and mixed use. "
-        "The combined bills count up to reported housing spending when given."
+        "Include the bills in housing_water_and_electricity_consumption too. "
+        "Positive housing spending caps the combined bills. Without it, a "
+        "standard share of 0.5 gives a separate charge only if no unnamed "
+        "spending remains."
     )
     entity = Household
     definition_period = YEAR

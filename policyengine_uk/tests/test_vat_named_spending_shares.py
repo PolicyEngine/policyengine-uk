@@ -81,7 +81,10 @@ def test_share_and_even_meals(share, named):
         other = rest * share * 0.2 / 0.483
     else:
         other = min(rest, max(1200 * share - named * 5 / 365, 0)) * 0.2
-    check(sim, 2021, round(other + named * 32.65 / 365, 4))
+    # With zero standard spending, only the 178 reduced and 182
+    # intermediate days remain (FA 2021 ss92–93).
+    meals = named * 31.65 / 360 if share == 0 else named * 32.65 / 365
+    check(sim, 2021, round(other + meals, 4))
 
 
 @pytest.mark.parametrize(
@@ -200,3 +203,168 @@ def test_entry_instructions(name, phrase):
     from policyengine_uk.system import system
 
     assert phrase in system.variables[name].documentation
+
+
+@pytest.mark.parametrize(
+    "year,share,expected",
+    [
+        (2021, None, 2898.5507),  # 1400 / .483
+        (2021, 8 / 14, 1650.0000),  # 8000 × 20% + 1050 / 21
+        (2026, None, 2874.2609),  # 1400 / .483 × .99162
+        (2026, 8 / 14, 1650.0000),
+    ],
+)
+def test_review_standalone_oil(year, share, expected):
+    sim = home(
+        year,
+        food_and_non_alcoholic_beverages_consumption=6000,
+        clothing_and_footwear_consumption=8000,
+        liquid_fuel_consumption=1050,
+        confirmed_off_grid_heating_bills=True,
+        **({} if share is None else {"full_rate_vat_expenditure_rate": share}),
+    )
+    check(sim, year, expected)
+
+
+@pytest.mark.parametrize(
+    "year,inputs,before,after",
+    [
+        (
+            2027,
+            dict(
+                food_and_non_alcoholic_beverages_consumption=19000,
+                restaurants_and_hotels_consumption=1000,
+                qualifying_hospitality_spending=1000,
+                reduced_hospitality_spending=1000,
+                full_rate_vat_expenditure_rate=0.4,
+            ),
+            1600.0000,  # 8000 × 20%
+            1450.0000,  # 7000 × 20% + 1000 × 5%
+        ),
+        (
+            2026,
+            dict(
+                food_and_non_alcoholic_beverages_consumption=5000,
+                recreation_consumption=1200,
+                qualifying_admissions_spending=960,
+                full_rate_vat_expenditure_rate=0.16428,
+            ),
+            212.7812,  # 6200 × .16428 × 20% + 960 × 69/365 × 5%
+            96.0031,  # subtract 960 × 296/365 × 15%
+        ),
+    ],
+)
+def test_review_extension(year, inputs, before, after):
+    sim = home(
+        year,
+        reform={"gov.hmrc.vat.hospitality.reduced": {"2026-04-06.2100-12-31": True}},
+        **inputs,
+    )
+    assert sim.calculate("baseline_vat", year)[0] == pytest.approx(before, abs=0.001)
+    assert sim.calculate("vat", year)[0] == pytest.approx(after, abs=0.001)
+    assert sim.calculate("vat_change", year)[0] == pytest.approx(
+        after - before, abs=0.001
+    )
+
+
+def test_review_july_zoo():
+    sim = home(
+        2026,
+        housing_water_and_electricity_consumption=5000,
+        recreation_consumption=1000,
+        qualifying_admissions_spending=1000,
+        full_rate_vat_expenditure_rate=0,
+    )
+    check(sim, 2026, 50.0000)  # No standard spending, 1000 × 5%.
+
+
+def test_review_intermediate_year():
+    sim = home(
+        2027,
+        reform={
+            "gov.hmrc.vat.hospitality.intermediate_rate": {
+                "2027-04-06.2100-12-31": 0.125
+            }
+        },
+        restaurants_and_hotels_consumption=1000,
+        qualifying_hospitality_spending=1000,
+        intermediate_hospitality_spending=900,
+    )
+    # The remaining £100 also bears 12.5%.
+    assert sim.calculate("vat", 2027)[0] == pytest.approx(125.0000, abs=0.001)
+
+
+def test_review_unnamed_purchases():
+    sim = home(
+        2021,
+        clothing_and_footwear_consumption=500,
+        miscellaneous_consumption=1200,
+        recreation_consumption=100,
+        qualifying_admissions_spending=100,
+        reduced_hospitality_spending=100,
+        full_rate_vat_expenditure_rate=500 / 1800,
+    )
+    # 500 × 20% + 100 × 5%. Unnamed child seats would add £60 in law.
+    check(sim, 2021, 105.0000)
+
+
+@pytest.mark.parametrize("extra", [-0.01, 0, 0.01])
+def test_review_standard_limit(extra):
+    sim = home(
+        2026,
+        recreation_consumption=365,
+        qualifying_admissions_spending=365,
+        housing_water_and_electricity_consumption=635,
+        full_rate_vat_expenditure_rate=(296 + extra) / 1000,
+    )
+    # The first £296 can be standard-day tickets. Any excess is unnamed.
+    expected = (296 + extra) * 0.2 + (69 - min(extra, 0)) * 0.05
+    check(sim, 2026, round(expected, 4))
+
+
+@pytest.mark.parametrize("extra", [-0.01, 0, 0.01])
+def test_review_standalone_limit(extra):
+    sim = home(
+        2021,
+        restaurants_and_hotels_consumption=1000 + extra,
+        qualifying_hospitality_spending=1000,
+        reduced_hospitality_spending=1000,
+        liquid_fuel_consumption=1050,
+        confirmed_off_grid_heating_bills=True,
+    )
+    # Only a positive unnamed balance keeps the receipts estimate.
+    expected = min(1000 + extra, 1000) * 0.05
+    expected += extra * 0.1 / 0.483 if extra > 0 else 50
+    check(sim, 2021, round(expected, 4))
+
+
+def test_review_mixed_standalone_estimate():
+    sim = home(
+        2026,
+        food_and_non_alcoholic_beverages_consumption=96,
+        clothing_and_footwear_consumption=1796,
+        recreation_consumption=1300,
+        qualifying_admissions_spending=1300,
+        liquid_fuel_consumption=1141,
+        confirmed_off_grid_heating_bills=True,
+    )
+    # VAT is 1796 × .2 + 1300 × 62.65/365 + 1141/21 = £636.6703.
+    # Keep 3192 × .1 / .483 × .99162 when dropping the bill risks
+    # a larger error than the original estimate.
+    check(sim, 2026, 655.3315)
+
+
+@pytest.mark.parametrize("bill", [1574.99, 1575, 1575.01])
+def test_review_mixed_estimate_limit(bill):
+    sim = home(
+        2021,
+        clothing_and_footwear_consumption=1000,
+        restaurants_and_hotels_consumption=1000,
+        qualifying_hospitality_spending=1000,
+        reduced_hospitality_spending=1000,
+        liquid_fuel_consumption=bill,
+        confirmed_off_grid_heating_bills=True,
+    )
+    # Half of £150 relief covers £1575 / 21. Above that, retain
+    # 200 / .483 instead of 100 / .483 + 50.
+    check(sim, 2021, 257.0393 if bill <= 1575 else 414.0787)

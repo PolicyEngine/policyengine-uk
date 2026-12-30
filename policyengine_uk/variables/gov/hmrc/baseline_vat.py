@@ -21,7 +21,12 @@ class baseline_vat(Variable):
         # part of VAT liabilities, so household VAT on recorded consumption is
         # grossed up to receipts net of VAT on energy bills.
         raw_vat, direct = identified_vat(
-            household, period, p.hmrc.vat, raw_vat, baseline=True
+            household,
+            period,
+            p.hmrc.vat,
+            raw_vat,
+            parameters(period).gov.simulation.vat.energy_input_price_basis_rate,
+            baseline=True,
         )
         gross_vat = raw_vat / vat_grossing_factor(p.simulation)
         # vat's allocation of private school fees' share of receipts. The

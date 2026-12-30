@@ -57,8 +57,8 @@ def hospitality_periods(schedule, year):
     return standard, reduced, intermediate, rate / intermediate if intermediate else 0
 
 
-def confirmed_bills(household, period, *, in_housing=False):
-    """Gross off-grid bills, including standalone bills only for direct VAT."""
+def confirmed_bills(household, period, *, direct=True):
+    """Gross off-grid bills, optionally restricted to separate charges."""
     confirmed = household("confirmed_off_grid_heating_bills", period)
     if not np.any(confirmed):
         return 0
@@ -66,15 +66,18 @@ def confirmed_bills(household, period, *, in_housing=False):
         household("solid_fuel_consumption", period), 0
     )
     housing = household("housing_water_and_electricity_consumption", period)
-    capped = np.where(
-        housing > 0, np.minimum(bills, housing), 0 if in_housing else bills
-    )
+    capped = np.where(housing > 0, np.minimum(bills, housing), bills)
+    if direct and np.any(confirmed & (housing <= 0) & (bills > 0)):
+        # A standalone bill cannot be removed from the receipts estimate.
+        estimating = household("full_rate_vat_expenditure_rate", period) == 0.5
+        unnamed = household("consumption", period) > named_spending(household, period)
+        capped = np.where((housing <= 0) & estimating & unnamed, 0, capped)
     return np.where(confirmed, capped, 0)
 
 
-def identified_vat(household, period, vat, raw_vat, *, baseline=False):
+def identified_vat(household, period, vat, raw_vat, priced_rate, *, baseline=False):
     """Separate the receipts estimate from amounts taxed directly."""
-    bills = confirmed_bills(household, period, in_housing=True)
+    bills = confirmed_bills(household, period, direct=False)
     named, standard_named, direct = hospitality_vat(
         household, period, vat, baseline=baseline
     )
@@ -82,13 +85,24 @@ def identified_vat(household, period, vat, raw_vat, *, baseline=False):
         return raw_vat, 0
 
     total = household("consumption", period)
-    identified = np.minimum(named + bills, np.maximum(total, 0))
+    housing = household("housing_water_and_electricity_consumption", period)
+    included = np.where(housing > 0, bills, 0)
+    identified = np.minimum(named + included, np.maximum(total, 0))
     fraction = identified / np.where(total > 0, total, 1)
     estimate = raw_vat * (1 - fraction)
 
     # Core records a supplied array, not which rows supplied the default.
     share = household("full_rate_vat_expenditure_rate", period)
-    entered = (identified > 0) & (share != 0.5)
+    # With a standalone bill and unnamed spending we omit the bill's VAT.
+    # The estimate covers at least standard VAT on the unnamed balance.
+    # Moving down is safe if even half the named saving covers the omitted
+    # VAT (then the midpoint is still at least the maximum liability).
+    mixed = (bills > included) & (share == 0.5) & (total > named)
+    omitted = np.asarray(bills, dtype=float) / (1 + priced_rate) * vat.reduced_rate
+    retain = mixed & (2 * omitted > named * vat.standard_rate - direct)
+    estimate = np.where(retain, raw_vat, estimate)
+    direct = np.where(retain, 0, direct)
+    entered = ((identified > 0) | (bills > included)) & (share != 0.5)
     standard = household("full_rate_vat_consumption", period)
     rest = np.clip(standard - standard_named, 0, np.maximum(total - identified, 0))
     return np.where(entered, 0, estimate), direct + np.where(
@@ -96,20 +110,12 @@ def identified_vat(household, period, vat, raw_vat, *, baseline=False):
     )
 
 
-def hospitality_vat(household, period, vat, *, baseline=False):
-    """Return identified spending, its standard-rated part and direct VAT."""
+def named_spending(household, period):
+    """Cap the two net amounts at their parents and total consumption."""
     meals = household("qualifying_hospitality_spending", period)
     tickets = household("qualifying_admissions_spending", period)
     if not np.any((meals > 0) | (tickets > 0)):
-        return 0, 0, 0
-
-    tree = household.simulation.tax_benefit_system.parameters
-    schedule = (tree.baseline if baseline else tree).gov.hmrc.vat.hospitality
-    standard, reduced, intermediate, rate = hospitality_periods(
-        schedule, period.start.year
-    )
-    if not (reduced or intermediate):
-        return 0, 0, 0
+        return 0
 
     meals = np.clip(
         meals, 0, np.maximum(household("restaurants_and_hotels_consumption", period), 0)
@@ -118,7 +124,44 @@ def hospitality_vat(household, period, vat, *, baseline=False):
         tickets, 0, np.maximum(household("recreation_consumption", period), 0)
     )
     total = household("consumption", period)
-    identified = np.minimum(meals + tickets, np.maximum(total, 0))
+    return np.minimum(meals + tickets, np.maximum(total, 0))
+
+
+def hospitality_vat(household, period, vat, *, baseline=False):
+    """Keep the unnamed standard base fixed when relief dates change."""
+    identified = named_spending(household, period)
+    if not np.any(identified):
+        return 0, 0, 0
+
+    tree = household.simulation.tax_benefit_system.parameters
+    year = period.start.year
+    original = hospitality_periods(tree.baseline.gov.hmrc.vat.hospitality, year)
+    current = (
+        original
+        if baseline
+        else hospitality_periods(tree.gov.hmrc.vat.hospitality, year)
+    )
+    entered = household("full_rate_vat_expenditure_rate", period) != 0.5
+    if not any(current[1:3]):
+        identified = np.where(entered, identified, 0)
+
+    limit = np.where(
+        entered,
+        np.maximum(household("full_rate_vat_consumption", period), 0),
+        identified,
+    )
+    standard_named, direct = allocate_hospitality(
+        household, period, vat, identified, original, limit
+    )
+    if current != original:
+        _, direct = allocate_hospitality(
+            household, period, vat, identified, current, limit
+        )
+    return identified, standard_named, direct
+
+
+def allocate_hospitality(household, period, vat, identified, calendar, limit):
+    standard, reduced, intermediate, rate = calendar
 
     # A reported zero rules out that period. Only unknown periods share
     # the balance, in proportion to their lengths.
@@ -146,9 +189,17 @@ def hospitality_vat(household, period, vat, *, baseline=False):
         direct += actual * applicable
         days = days + unknown * length
         weighted = weighted + unknown * length * applicable
-    # A full-year relief can leave no unreported days for the balance.
-    divisor = np.where(days > 0, days, 1)
-    balance = np.where(
-        days > 0, remaining * weighted / divisor, remaining * vat.reduced_rate
+    if not (reduced or intermediate):
+        return identified, identified * vat.standard_rate
+
+    # Spread any excess over unreported relief days. If none remain,
+    # use the relief rates in force, weighted by their active days.
+    open_days = days - standard
+    relief_rate = np.where(
+        open_days > 0,
+        (weighted - standard * vat.standard_rate) / np.maximum(open_days, 1),
+        (reduced * vat.reduced_rate + intermediate * rate) / (reduced + intermediate),
     )
-    return identified, remaining * standard / divisor, direct + balance
+    normal = np.minimum(remaining * standard / np.maximum(days, 1), limit)
+    balance = normal * vat.standard_rate + (remaining - normal) * relief_rate
+    return normal, direct + balance

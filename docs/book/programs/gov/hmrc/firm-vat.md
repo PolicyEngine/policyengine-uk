@@ -24,8 +24,9 @@ known liability. The historical fit to receipts remains unverified.
 
 For each tax year containing temporary relief, enter annual amounts
 **excluding VAT** in both the qualifying and parent categories. Each counts
-up to its parent, and together up to total consumption. Hospitality entries
-have no effect in years without temporary relief.
+up to its parent, and together up to total consumption. In years without
+relief the default estimate ignores these entries. With an entered share
+other than 0.5, named purchases then bear the standard rate.
 
 With the default standard-rate share, the model removes the fraction of
 consumption identified as qualifying spending or confirmed heating bills in
@@ -36,7 +37,13 @@ For any other share, include qualifying purchases on standard-rate days
 in the share and exclude reduced and intermediate purchases and confirmed
 heating bills. When spending is identified, the model subtracts its
 standard-rated portion from the standard-rated total and caps the balance
-at unnamed consumption. It taxes that balance directly without scaling.
+at unnamed consumption. It uses the baseline dates for this subtraction
+and taxes the same balance directly under both policies. In relief years,
+named standard-day spending cannot exceed the entered standard amount.
+Any excess follows the unreported relief days, or all relief days if
+none are unreported, weighted by days at each rate.
+The share cannot distinguish other reduced-rate purchases such as child
+car seats from zero-rated food, so their VAT can be missed.
 For example, £960 of zoo admissions at 5% and £240 of other recreation
 at 20% with a 20% share give £48 + £48 = £96.
 
@@ -70,8 +77,16 @@ and £300 at 12.5% leave £100 at 20%, giving £97.50 VAT.
 Set `confirmed_off_grid_heating_bills` only for wholly qualifying domestic
 heating oil, bottled gas and solid fuel. Enter `liquid_fuel_consumption`
 and `solid_fuel_consumption` **including VAT**. Exclude road fuel and mixed
-use. A positive housing total caps the combined bills. Zero or missing
-housing spending permits a standalone bill. The model divides bills by
+use. Include the bills in `housing_water_and_electricity_consumption` too.
+A positive housing total caps the combined bills. With zero or missing
+housing and the default share, the model charges the bills separately
+only when no unnamed spending remains. If unnamed spending remains and
+the omitted heating VAT exceeds half the saving on named purchases
+compared with standard VAT, the model keeps the original estimate for
+the whole household. This avoids a larger underestimate when little
+of the remaining spending is exempt or zero-rated.
+With any other share it charges
+standalone bills directly. The model divides bills by
 the input price factor (normally 1.05) and applies the reduced rate under
 [Schedule 7A](https://www.legislation.gov.uk/ukpga/1994/23/schedule/7A).
 Only bills included in housing reduce the spending left in the estimate.
