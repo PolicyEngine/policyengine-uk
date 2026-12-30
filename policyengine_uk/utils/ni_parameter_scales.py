@@ -320,8 +320,6 @@ def add_ni_scale_compatibility(parameters):
         ni = root.gov.hmrc.national_insurance
         for name in (
             "class_1.employee_scale",
-            "class_1.directors.full_year_category_a_2022_23.employee_scale",
-            "class_1.directors.full_year_category_a_2023_24.employee_scale",
             "class_1.employer_scale",
             "class_4.contribution_scale",
         ):

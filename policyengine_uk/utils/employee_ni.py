@@ -62,8 +62,14 @@ def by_employee_schedule(person, period, parameters, amount):
 
 
 def annual_director_ni(scale, earnings, *, split=False):
-    """Annual primary Class 1, optionally split into main and additional amounts."""
-    _, main, additional = scale.components
+    """Annual primary Class 1, optionally split into main and additional amounts.
+
+    Only the declared main and additional bands enter the director's charge.
+    In 2022-23, setting the first rate to 5% leaves £2,303.11 due on £30,000.
+    Appending 5% above £100,000 leaves £6,787.11 due on £120,000. With ordered
+    limits, ESA and sacrifice still use the whole scale, including such edits.
+    """
+    main, additional = scale.brackets[1:3]
     if not split and main.threshold < additional.threshold:
         # Preserve the scale's double-precision total for ESA and sacrifice.
         return scale.calc(earnings)
@@ -74,7 +80,12 @@ def annual_director_ni(scale, earnings, *, split=False):
     # SSCBA 1992 s. 6(1)(a) gates the whole charge. Under s. 8(1) a
     # crossed upper limit leaves the main band empty, but still starts
     # the additional band once the earner is liable.
-    width = max(additional.threshold - main.threshold, 0)
+    # Test before subtracting so two infinite thresholds give an empty band.
+    width = (
+        additional.threshold - main.threshold
+        if additional.threshold > main.threshold
+        else 0
+    )
     primary = main.rate * np.minimum(max_(earnings - main.threshold, 0), width)
     extra = where(
         earnings > main.threshold,
