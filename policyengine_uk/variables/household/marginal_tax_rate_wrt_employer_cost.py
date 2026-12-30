@@ -1,5 +1,9 @@
 from policyengine_uk.model_api import *
 from policyengine_core.variables import Variable
+from policyengine_uk.utils.employee_ni import (
+    hold_primary_in_pay_step,
+    primary_before_pay_step,
+)
 from policyengine_uk.utils.marginal_rates import marginal_rate_step
 from policyengine_uk.utils.measurement_branches import (
     held_behavioural_responses,
@@ -38,6 +42,7 @@ class marginal_tax_rate_wrt_employer_cost(Variable):
         # responses (labour supply and realised gains) at this simulation's
         # values.
         held_responses = held_behavioural_responses(person, period)
+        primary = primary_before_pay_step(simulation, period.start.year)
         for adult_index in range(1, 1 + adult_count):
             name = f"adult_{adult_index}_employer_cost_mtr"
             while name in simulation.branches or name == simulation.branch_name:
@@ -60,8 +65,9 @@ class marginal_tax_rate_wrt_employer_cost(Variable):
                     employment_income + mask * step,
                 )
                 alt_person = alt_simulation.person
-                new_net = alt_person.household("household_net_income", period)
-                new_employer_cost = alt_person("employer_cost", period)
+                with hold_primary_in_pay_step(alt_simulation, primary):
+                    new_net = alt_person.household("household_net_income", period)
+                    new_employer_cost = alt_person("employer_cost", period)
                 net_increase = new_net - baseline_net
                 employer_cost_increase = new_employer_cost - baseline_employer_cost
                 safe_denominator = where(

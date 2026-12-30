@@ -1,6 +1,9 @@
+from contextlib import contextmanager
+from contextvars import ContextVar
+
 import numpy as np
 from policyengine_core.model_api import WEEKS_IN_YEAR, max_, where
-from policyengine_core.periods import MONTH, YEAR
+from policyengine_core.periods import MONTH, YEAR, period as as_period
 
 from policyengine_uk.utils.supplied_inputs import _supplied_value
 from policyengine_uk.variables.gov.hmrc.national_insurance.class_1.ni_class_1_contracted_out_earnings import (
@@ -107,8 +110,44 @@ def monthly_primary_threshold(month, weekly):
     return monthly
 
 
+_held_primary = ContextVar("held_contracted_out_primary", default=None)
+
+
+def primary_before_pay_step(simulation, year):
+    """Keep an entered payment's match and charge at the unstepped pay."""
+    if year != 2015:
+        return None
+    period = as_period(str(year))
+    person = simulation.person
+    if not any(
+        _supplied_value(person, "ni_class_1_employee_primary", month) is not None
+        for month in period.get_subperiods(MONTH)
+    ):
+        return None
+    class_1 = simulation.tax_benefit_system.parameters(
+        period
+    ).gov.hmrc.national_insurance.class_1
+    return contracted_out_primary(
+        person, period, class_1, director_paydays(person, period)
+    )
+
+
+@contextmanager
+def hold_primary_in_pay_step(simulation, primary):
+    """Scope the hold to the measurement, including in-place progression steps."""
+    token = _held_primary.set((simulation, primary))
+    try:
+        yield
+    finally:
+        _held_primary.reset(token)
+
+
 def contracted_out_primary(person, period, class_1, paydays):
     """Unreduced main Class 1 on liable paydays for regulation 100(4)."""
+    held = _held_primary.get()
+    if held is not None and held[0] is person.simulation and period.start.year == 2015:
+        if held[1] is not None:
+            return held[1]
     months = period.get_subperiods(MONTH)
     entries = [
         (
