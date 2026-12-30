@@ -556,7 +556,8 @@ def savings_income_rates(rates, year):
 
     FA 2016 s. 6 introduced separate rates from 2017-18. Leave periods
     before the UK scale starts in 2015 on their existing parameter path.
-    A reform that sets a savings rate itself keeps that rate.
+    A reform that sets a savings rate itself keeps that rate, unless it sets
+    the enacted 20%, 40% or 45%, which looks like an unchanged rate.
     """
     if year not in (2015, 2016):
         return rates.savings
