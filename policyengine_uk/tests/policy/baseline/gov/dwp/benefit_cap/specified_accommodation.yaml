@@ -52,10 +52,11 @@
       2016: 20000
       2017: 20000
   output:
+    # Income-based Jobseeker's Allowance, 73.10 x 52 = 3801.20, counts each year.
     benefit_cap_welfare_benefits:
-      2015: 20000
-      2016: 0
-      2017: 0
+      2015: 23801.20
+      2016: 3801.20
+      2017: 3801.20
     benefit_cap_reduction:
       2015: 0
       2016: 0
