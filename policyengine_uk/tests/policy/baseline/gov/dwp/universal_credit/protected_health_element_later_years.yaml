@@ -1,0 +1,25 @@
+# UC Act 2025 ss. 2-4, UC Regulations 2013 reg. 36. The section 4
+# floor gives £460.8043321372 a month in 2029-30. Apply the health
+# index to both rows from then on, without rounding between years.
+- name: A protected claimant keeps the higher LCWRA rate in 2033-34
+  period: 2033
+  absolute_error_margin: 0.01
+  input:
+    age: 40
+    uc_limited_capability_for_WRA: true
+    uc_receives_new_claimant_health_element: false
+  output:
+    # 12 * 460.8043321372 * 1.9183695205 / 1.768807584
+    uc_LCWRA_element: 5997.21
+
+- name: Severe conditions criteria put a new claim on the protected row in 2074-75
+  period: 2074
+  absolute_error_margin: 0.01
+  input:
+    age: 40
+    uc_limited_capability_for_WRA: true
+    # Regulation 36 excludes this claimant from the lower rate.
+    uc_receives_new_claimant_health_element: false
+  output:
+    # 12 * 460.8043321372 * 4.3205445758 / 1.768807584
+    uc_LCWRA_element: 13506.90

@@ -65,9 +65,8 @@ def test_student_relief_with_old_sponsor_uses_income_before_loss(loss, place):
         tenure="OWNED_OUTRIGHT",
     )
     assert sim.calculate(INCOME, 2024)[1] == pytest.approx(45000, abs=0.01)
-    assert sim.calculate("travel_grant", 2024)[1] == pytest.approx(
-        2697 - 5204 / 8.73, abs=0.01
-    )
+    # £5,204 contains 596 complete £8.73 steps. £2,697 - £596 = £2,101.
+    assert sim.calculate("travel_grant", 2024)[1] == pytest.approx(2_101, abs=0.01)
 
 
 def test_entered_adjusted_income_that_is_all_pay():

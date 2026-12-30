@@ -13,7 +13,8 @@ class meets_universal_credit_criteria_for_targeted_childcare_entitlement(Variabl
     entity = BenUnit
     label = "meets Universal Credit criteria for targeted childcare entitlement"
     documentation = (
-        "Whether the parents are entitled to Universal Credit with earned "
+        "Before April 2018, any Universal Credit qualifies. From April "
+        "2018, the parents must receive Universal Credit with earned "
         "income, as Universal Credit calculates it and before the work "
         "allowance, not exceeding the limit. The regulation tests the "
         "assessment period before the request, or else the latest two or three "
@@ -32,6 +33,12 @@ class meets_universal_credit_criteria_for_targeted_childcare_entitlement(Variabl
     )
 
     def formula(benunit, period, parameters):
+        # SI 2014/2147 reg. 1(2) via Education Act 1996 s. 512ZB(4)
+        # and SI 2013/650 art. 2 required only receipt.
+        return benunit("universal_credit", period) > 0
+
+    # SI 2018/146 commenced on 1 April. Annual rules use 30 April.
+    def formula_2018(benunit, period, parameters):
         p = parameters(period).gov.dfe.targeted_childcare_entitlement
 
         # Check if receiving Universal Credit

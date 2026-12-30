@@ -1,3 +1,23 @@
+## [3.35.1] - 2026-12-30
+
+### Fixed
+
+- An ordinary withdrawal from a Lifetime ISA in 2017-18, its first year, now removes that year's bonus and carries no charge. The model paid the bonus and took a 25% charge.
+- Student loan deductions now add pay and statutory pay in whole pence. The tax return test respects restrictions on who receives income under a reform.
+- A lease that continues after its term can now be entered with the value already charged under it, so that the tax of the added year follows. The £175,000 band for home leases in 2008 and 2009 is in the parameters.
+
+
+## [3.35.0] - 2026-12-30
+
+### Added
+
+- Pull request checks refuse a new replacement of a policyengine-core method or function, and the 8 variables that replaced core's constructor to keep fifteen digits declare `dtype` instead. The package requires policyengine-core 3.63.0 or later, the first release that reads that declaration.
+
+### Fixed
+
+- Travel Grant now falls by whole pounds, £1 for each complete step of income above the limit, and no longer by part of a pound.
+
+
 ## [3.34.1] - 2026-12-29
 
 ### Changed
