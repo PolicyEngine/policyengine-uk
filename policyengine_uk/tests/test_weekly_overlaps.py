@@ -92,6 +92,42 @@ def test_maternity_allowance_beside_a_carer_award_for_part_of_the_year(weeks):
     )
 
 
+@pytest.mark.parametrize(
+    "award_weeks, pension, pension_weeks, allowance, allowance_weeks, expected",
+    [
+        # The pension is above £83.30 in every week of the award.
+        (51, 160, 51, 150, 25, 0),
+        (26, 160, 51, 150, 25, 0),
+        # Only the 13 weeks before the pension leave £83.30.
+        (39, 160, 26, 150, 10, 13 * 83.30),
+        # 11 weeks with neither, 15 with the pension, 25 with both.
+        (51, 30, 40, 20, 25, 11 * 83.30 + 15 * 53.30 + 25 * 33.30),
+        # 12 weeks with neither, 14 with the allowance, 25 with both.
+        (51, 30, 25, 20, 39, 12 * 83.30 + 14 * 63.30 + 25 * 33.30),
+        # An award for the whole year.
+        (52, 160, 26, 150, 10, 26 * 83.30),
+    ],
+)
+def test_a_war_widows_pension_and_maternity_allowance_beside_a_carer_award(
+    award_weeks, pension, pension_weeks, allowance, allowance_weeks, expected
+):
+    """SI 1979/597 regs 4, 6 and 12: each week's payments come off that week."""
+    sim = couple(
+        2025,
+        dict(
+            carers_allowance_pre_overlap=83.30 * award_weeks,
+            war_widows_pension_reported=pension * pension_weeks,
+            war_widows_pension_weeks=pension_weeks,
+            maternity_allowance_reported=allowance * allowance_weeks,
+            maternity_allowance_weeks=allowance_weeks,
+        ),
+        would_claim_IS=False,
+    )
+    assert sim.calculate("carers_allowance", 2025)[0] == pytest.approx(
+        expected, abs=0.01
+    )
+
+
 @pytest.mark.parametrize("weeks, pension", [(26, 0), (52, 7800)])
 def test_a_carer_award_at_a_published_rate_near_the_projected_one(weeks, pension):
     """At £89.50 a week either payment uses up every week of the award."""

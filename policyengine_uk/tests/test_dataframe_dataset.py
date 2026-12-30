@@ -873,7 +873,7 @@ def test_spending_on_a_small_frame_goes_to_the_deciles_it_holds(budget):
     )
 
     def values(simulation, name) -> np.ndarray:
-        return np.asarray(simulation.calculate(name, YEAR, unweighted=True))
+        return np.asarray(simulation.calculate(name, YEAR, use_weights=False))
 
     change = values(reloaded, variable)
     weights = values(reloaded, "household_weight")

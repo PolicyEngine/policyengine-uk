@@ -109,6 +109,85 @@ def test_non_dependant_contributes_after_reduction():
     assert sim.calculate(HB, 2026)[0] == 8256 - 520
 
 
+PATIENT = "is_hospital_patient_for_over_52_weeks"
+
+
+@pytest.mark.parametrize("patient, amount", [(False, 6_000), (True, 5_160)])
+@pytest.mark.parametrize("family", ["family", "son"])
+def test_a_long_term_patient_leaves_a_spare_bedroom(family, patient, amount):
+    # A claimant of 40 in a council flat with two bedrooms, and a son of 25 who
+    # has been in hospital for more than 52 weeks. He no longer occupies it as
+    # his home (HB Regs 2006 reg 7(17)), so one bedroom is spare: 14% of £6,000
+    # comes off (reg B13(3)(a) and (5)).
+    data = home(2, age=40)
+    data["households"]["home"]["rent"] = {2026: 6_000}
+    data["people"]["tenant"].update(
+        is_household_head={2026: True}, is_claimant_or_partner={2026: True}
+    )
+    add_person(data, "son", 25, family=family)
+    data["people"]["son"].update(
+        {PATIENT: {2026: patient}, "is_claimant_or_partner": {2026: family == "son"}}
+    )
+    data["benunits"]["family"].update(
+        housing_benefit_non_dep_deductions={2026: 0}, uc_non_dep_deductions={2026: 0}
+    )
+    sim = Simulation(situation=data)
+    assert sim.calculate(HB, 2026)[0] == amount
+    assert sim.calculate(UC, 2026)[0] == pytest.approx(amount, abs=0.001)
+
+
+@pytest.mark.parametrize("patients, spare", [(0, 0), (1, 0), (2, 1)])
+def test_the_partner_of_a_patient_keeps_a_bedroom(patients, spare):
+    # The other couple shares one bedroom of the two. With one of them in
+    # hospital the other still needs it. With both away it is spare.
+    data = home(2, age=40)
+    data["people"]["tenant"]["is_household_head"] = {2026: True}
+    data["people"]["tenant"]["is_claimant_or_partner"] = {2026: True}
+    for number, name in enumerate(["brother", "partner"]):
+        add_person(data, name, 45, family="couple", male=name == "brother")
+        data["people"][name].update(
+            {
+                PATIENT: {2026: number < patients},
+                "is_claimant_or_partner": {2026: True},
+            }
+        )
+    data["benunits"]["couple"]["is_married"] = {2026: True}
+    data["benunits"]["family"].update(
+        housing_benefit_non_dep_deductions={2026: 0}, uc_non_dep_deductions={2026: 0}
+    )
+    check(data, [9_600 - 1_344 * spare, 0], [9_600 - 1_344 * spare, 0])
+
+
+def test_the_input_does_nothing_for_the_tenants_own_family():
+    # The rules on the tenant's own absence are not modelled.
+    data = home(3, age=40)
+    add_person(data, "partner", 40, male=False)
+    add_person(data, "girl", 12, male=False)
+    add_person(data, "boy", 14)
+    for name in ["tenant", "partner", "girl", "boy"]:
+        data["people"][name][PATIENT] = {2026: True}
+    check(data, 9_600, 9_600)
+
+
+def test_a_patients_care_room_goes_with_them():
+    # At home the son of 25 needs his own bedroom and one for his carer.
+    for patient, amount in [(False, 9_600), (True, 7_200)]:
+        data = home(3)
+        data["people"]["tenant"]["is_household_head"] = {2026: True}
+        add_person(data, "son", 25, family="son")
+        data["people"]["son"].update(
+            meets_lha_overnight_care_condition={2026: True},
+            **{PATIENT: {2026: patient}},
+        )
+        data["benunits"]["family"].update(
+            housing_benefit_non_dep_deductions={2026: 0},
+            uc_non_dep_deductions={2026: 0},
+        )
+        sim = Simulation(situation=data)
+        assert sim.calculate(HB, 2026)[0] == amount
+        assert sim.calculate(UC, 2026)[0] == pytest.approx(amount, abs=0.001)
+
+
 @pytest.mark.parametrize("year", [2015, 2019, 2026])
 def test_mixed_age_hb(year):
     data = home(2, year, age=55)
@@ -468,14 +547,15 @@ PIP = dict(employment_income=10_000, hours_worked=10 * 52, pip_m_category="STAND
 @pytest.mark.parametrize(
     "person, facts, amount",
     [
-        # The applicable amount is £90.50 x 52 = £4,706 in each home.
+        # The applicable amount is £90.50 x 52 = £4,706 without what is named.
         # Pay of £12,000 less £42.10 a week leaves £9,810.80. The rent less
         # 65% of £5,104.80. By law, with £83.24 for the child, £6,375.39.
         (WORK, CHILD, 4_681.88),
         # £8,000 - 65% x (£6,000 + £8,942.50 of tax credits - £2,189.20 - £4,706).
         (CREDITS, CHILD, 2_769.26),
-        # £6,000 - 65% x £2,480.40. By law, £5,160.
-        (ESA, dict(rent=6_000), 4_387.74),
+        # The support component of £47.70 is in the allowance, so £7,186.40 is
+        # the whole of it and the rent of £6,000 is reduced by 14%.
+        (ESA, dict(rent=6_000), 5_160),
         # £8,000 - 65% x (£10,000 - £260 - £4,706). By law, £5,551.40.
         (PIP, {}, 4_727.90),
     ],
@@ -734,18 +814,19 @@ def test_work_related_esa_and_a_partners_pay():
 @pytest.mark.parametrize(
     "year, esa, amount",
     [
-        # £71.70 + £42.50 a week is less than the £90.50 + £35.95 of an award
-        # from before 3 April 2017, so the rent stays whole:
-        # £8,000 - 65% x (£6,706 - £5,938.40). By law £5,580 for this award.
-        (2024, 4_706, 7_501.06),
-        # £57.90 + £32.25 is less than £73.10 + £29.05, so the rent stays whole:
-        # £8,000 - 65% x (£7,311.80 - £4,687.80). By law £5,580.
-        (2016, 5_311.80, 6_294.40),
+        # The premium isn't in the allowance (Sch 3 para 13(9)). £71.70 a week is
+        # less than the £90.50 of the main phase, which the entries don't show,
+        # so the rent stays whole: £8,000 - 65% x (£6,706 - £3,728.40).
+        (2024, 4_706, 6_064.56),
+        # £57.90 is less than £73.10 + £29.05, so the rent stays whole:
+        # £8,000 - 65% x (£7,311.80 - £3,010.80).
+        (2016, 5_311.80, 5_204.35),
     ],
 )
 def test_under_25_on_work_related_esa_with_a_premium_the_law_rules_out(
     year, esa, amount
 ):
+    """By law £5,580 in both years, once the main phase is known."""
     data = tapered_home(
         {
             **WORK_RELATED,
@@ -804,10 +885,10 @@ def test_applicable_amount_entered_for_one_home_of_two():
                 facts["members"] = ["second tenant"]
             data[group][f"second {name}"] = facts
     # £6,880 - 65% x (£9,740 - £4,706) for the first. The second's omitted
-    # amount becomes 0 (#3350): £8,000 - 65% x £9,740, as on main.
+    # amount is worked out, and is the same.
     amounts = Simulation(situation=data).calculate(HB, 2024)
-    np.testing.assert_allclose(amounts, [3_607.90, 1_669], atol=0.01)
-    # With its amount entered too, it gets what the law gives.
+    np.testing.assert_allclose(amounts, [3_607.90, 3_607.90], atol=0.01)
+    # So it is with the amount entered too.
     data["benunits"]["second family"]["housing_benefit_applicable_amount"] = {
         2024: 4_706
     }

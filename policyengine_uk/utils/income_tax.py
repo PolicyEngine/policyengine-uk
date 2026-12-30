@@ -1,12 +1,20 @@
 import numpy as np
 from policyengine_core.errors import CycleError
 from policyengine_core.model_api import add, max_
+from policyengine_core.parameters import get_parameter
 
+from policyengine_uk.utils.dates import birth_day
 from policyengine_uk.utils.pensions import (
     pension_contributions_relief_amount,
     relevant_uk_earnings,
 )
+from policyengine_uk.utils.single_precision import (
+    STEPS,
+    ExactPounds,
+    exact_amount_if_unique,
+)
 from policyengine_uk.utils.supplied_inputs import is_supplied_input, supplied_input
+from policyengine_uk.utils.unrelated_inputs import people_not_given
 from policyengine_uk.variables.gov.hmrc.income_tax.allowances import (
     cps_baseline_marriage_allowance_debit as baseline_debit_input,
 )
@@ -64,23 +72,41 @@ def personal_allowance_amount(person, period, gov):
 def personal_allowance_before_election(
     person, period, parameters, *, ani=None, amount=None
 ):
-    """The tapered s. 35 allowance, before any transfer."""
+    """The tapered s. 35 or s. 37 allowance, before any transfer."""
     gov = parameters(period).gov
     allowance = gov.hmrc.income_tax.allowances.personal_allowance
     if amount is None:
         amount = personal_allowance_amount(person, period, gov)
     if ani is None:
-        ani = person("adjusted_net_income", period)
+        # Imported here because that module imports this one.
+        from policyengine_uk.utils.income_tax_allocation import (
+            adjusted_net_income_and_whether_exact,
+        )
+
+        ani, exact = adjusted_net_income_and_whether_exact(
+            person, period, parameters(period).gov.hmrc.income_tax
+        )
+    else:
+        exact = False
     # The allowance falls by whole pounds (s. 35(3)), so income held a float32
     # step under £50,770, say, can miss a pound of the reduction. Read income
-    # within a step of a whole penny as that penny.
+    # within a step of a whole penny as that penny unless reconstructed
+    # exactly (a gross dividend can be a ninth of a penny below a step).
     held = np.asarray(ani, dtype=np.float64)
     pence = np.round(held, 2)
     step = np.spacing(np.abs(held).astype(np.float32)).astype(np.float64)
-    ani = np.where(np.abs(held - pence) <= step, pence, held)
+    ani = np.where(exact, held, np.where(np.abs(held - pence) <= step, pence, held))
     excess = max_(0, ani - allowance.maximum_ANI)
     reduction = excess * allowance.reduction_rate
-    return max_(0, np.ceil(amount - reduction))
+    standard = max_(0, np.ceil(amount - reduction))
+    if period.start.year == 2015 and allowance.older_amount:
+        # ITA 2007 s. 37(2) tapers the higher amount down to the s. 35
+        # allowance. Only the latter has the whole-pound rounding rule.
+        excess = max_(0, ani - allowance.older_income_limit)
+        older = allowance.older_amount - excess * allowance.reduction_rate
+        eligible = birth_day(person, period) < allowance.older_birth_cutoff
+        return np.where(eligible, max_(standard, older), standard)
+    return standard
 
 
 def supplied_tax_input(person, name, period):
@@ -95,8 +121,17 @@ def supplied_tax_input(person, name, period):
 
 def _covered_supplied_allowances(person, period):
     if supplied_tax_input(person, ALLOWANCES, period) is not None:
-        return cps_full_transfer_mask(person, period)
+        return _given_allowances(person, period, cps_full_transfer_mask(person, period))
     return None
+
+
+def _given_allowances(person, period, covered):
+    """The covered people whose household was given ``allowances``. The others'
+    own transfer is worked out apart, so it is not checked against a total."""
+    others = people_not_given(person.simulation, "allowances", period)
+    if covered is None or others is None:
+        return covered
+    return covered & ~others
 
 
 def cps_debit_for_comparison(person, period):
@@ -202,7 +237,7 @@ def effective_income_tax_allowances(person, period, *, split=False):
     if CPS_FULL_TRANSFER in variables and is_supplied_input(
         person, "allowances", period, base
     ):
-        covered = person(CPS_FULL_TRANSFER, period)
+        covered = _given_allowances(person, period, person(CPS_FULL_TRANSFER, period))
         if covered.any():
             cut = person(CPS_RESTORED_STATUTORY_DEBIT, period)
             transfer = person("cps_personal_allowance_transfer", period)
@@ -279,6 +314,73 @@ def listed_statutory_marriage_allowance_value(person, period, name, list_name):
             "under CPS full Personal Allowance transfer. Supply the listed "
             "amount or resolve the dependency with an upstream input."
         ) from error
+
+
+def _adds_up_for_person(variable, period):
+    """Whether a person's variable is only the sum of the ones it lists."""
+    return (
+        bool(variable.adds)
+        and not variable.subtracts
+        and variable.entity.key == "person"
+        and variable.get_formula(period) is None
+    )
+
+
+def exact_total(person, period, name):
+    """The stored total ``name``, as the pennies its parts add up to.
+
+    Core adds a variable's ``adds`` in 32 bits, so whole pennies can come out a
+    few 32-bit steps from their total. An amount further from it was worked out
+    another way, and an amount that was entered is its own total: both stay as
+    stored."""
+    stored = person(name, period)
+    if isinstance(stored, ExactPounds):
+        return stored
+    system = person.simulation.tax_benefit_system
+    variables = system.variables
+    variable = variables[name]
+    parts = variable.adds or ()
+    if isinstance(parts, str):
+        parts = get_parameter(system.parameters, parts)(period.start)
+    if (
+        not all(part in variables for part in parts)
+        or variable.get_formula(period) is not None
+        or is_supplied_input(person, name, period, stored)
+    ):
+        return stored
+    # A part can be a total of its own.
+    total = sum(
+        exact_amount_if_unique(
+            exact_total(person, period, part)
+            if _adds_up_for_person(variables[part], period)
+            else add(person, period, [part])
+        )
+        for part in parts
+    )
+    # The step at zero is subnormal, which numpy reports as an underflow, and an
+    # infinite amount has none.
+    with np.errstate(invalid="ignore", under="ignore"):
+        near = np.abs(total - stored) <= STEPS * np.spacing(np.abs(stored))
+    return np.where(near, total, stored)
+
+
+def add_exact_with_statutory_marriage_allowance(person, period, names, list_name):
+    """The same sum, added in 64 bits from the amounts the stored 32-bit
+    numbers stand for, so that whole pennies add up to whole pennies. A reform
+    can list a yes-or-no variable, which Core's sum treats in its own way, so
+    a list with one keeps that sum."""
+    variables = person.simulation.tax_benefit_system.variables
+    amounts = [
+        exact_total(person, period, name)
+        if name not in STATUTORY_MARRIAGE_ALLOWANCE_VARIABLES
+        and name in variables
+        and _adds_up_for_person(variables[name], period)
+        else add_with_statutory_marriage_allowance(person, period, [name], list_name)
+        for name in names
+    ]
+    if any(np.asarray(amount).dtype == bool for amount in amounts):
+        return add_with_statutory_marriage_allowance(person, period, names, list_name)
+    return sum(exact_amount_if_unique(amount) for amount in amounts)
 
 
 def add_with_statutory_marriage_allowance(person, period, names, list_name):
@@ -487,6 +589,11 @@ def starting_rate_limit_used_by_relief_at_source(person, period):
     rates = income_tax.rates
     extra_band = 0
     scale = rates.scotland.rates
+    scottish = uses_scottish_income_tax(person, period)
+    on_uk_limits = uses_scottish_rates_on_uk_limits(person, period)
+    if on_uk_limits.any():
+        scale = scottish_rates_on_uk_limits(person, period, rates)
+        scottish = on_uk_limits
     basic_rate = rates.uk.rates[0]
     savings_rate = rates.savings.basic
     if len(scale.rates) > 1 and scale.rates[0] < basic_rate and savings_rate > 0:
@@ -505,7 +612,7 @@ def starting_rate_limit_used_by_relief_at_source(person, period):
         # Round towards relief at the model's float32 precision so a
         # rounded-up tax charge cannot eat into the starter-rate credit.
         adjusted = np.nextafter(adjusted.astype(np.float32), np.float32(0))
-        applies = person("pays_scottish_income_tax", period) & (missing > 0)
+        applies = scottish & (missing > 0)
         hidden = np.where(applies, adjusted, hidden)
         # Once taxed interest runs out, extra band can release allowances
         # against dividends at less than basic rate too.
@@ -514,16 +621,13 @@ def starting_rate_limit_used_by_relief_at_source(person, period):
     # Only the excess over taxable wages, pension, rent and taxed interest
     # risks giving relief at a lower dividend rate (#3346). The savings
     # allowance sits above the unused starting band (ITA 2007 ss. 12–12B).
-    if period.start.year < 2016:
-        # Until #3598 models the 2015-16 dividend credit, keep the old limit.
-        dividend_shortfall = dividends > 0
-    else:
-        starter = rates.savings_starter_rate
-        unused = np.maximum(0, starter.allowance - in_law * starter.phase_out)
-        taxed_interest = np.maximum(0, savings - unused - base("savings_allowance"))
-        dividend_shortfall = (dividends > income_tax.allowances.dividend_allowance) & (
-            at_source + extra_band > in_law + taxed_interest
-        )
+    # In 2015-16 the tax credit covers the basic rate on dividends.
+    starter = rates.savings_starter_rate
+    unused = np.maximum(0, starter.allowance - in_law * starter.phase_out)
+    taxed_interest = np.maximum(0, savings - unused - base("savings_allowance"))
+    dividend_shortfall = (dividends > income_tax.allowances.dividend_allowance) & (
+        at_source + extra_band > in_law + taxed_interest
+    )
     return np.where(dividend_shortfall, 0, hidden)
 
 
@@ -593,6 +697,139 @@ def scottish_property_tax_scale(scotland):
     return property_scale
 
 
+def _scottish_brackets_2016_17(person, period):
+    """The rate of each Scottish bracket in force in 2016-17, by its index.
+
+    Read each rate from its own bracket. The scale at an instant sorts its
+    brackets by the Scottish limits, which had no effect in that year.
+    """
+    brackets = person.simulation.tax_benefit_system.parameters.gov.hmrc.income_tax.rates.scotland.rates.brackets
+    return {
+        index: bracket.rate(period.start)
+        for index, bracket in enumerate(brackets)
+        if bracket.threshold(period.start) is not None
+        and bracket.rate(period.start) is not None
+    }
+
+
+def scottish_limits_apply(person, period):
+    """Whether the Scottish scale applies with its own limits in the year.
+
+    It does from 2017-18. For 2016-17 it does only where a reform adds or
+    removes a Scottish band: the UK limits have no place for such a band, so
+    the reform's own bands apply. The starter, intermediate and top brackets
+    (0, 2 and 5) came later.
+    """
+    if period.start.year != 2016:
+        return period.start.year > 2016
+    return set(_scottish_brackets_2016_17(person, period)) != {1, 3, 4}
+
+
+def uses_scottish_income_tax(person, period):
+    """Whether the Scottish rates and limits both apply to the person's income.
+
+    The Scottish Parliament first set its own limits for 2017-18. In 2016-17
+    it set rates only (``uses_scottish_rates_on_uk_limits``). In 2015-16 there
+    was no Scottish rate (SI 2015/2000 art. 3). The Scottish scale returns its
+    2017-18 values for earlier years, so test the year here.
+    https://www.legislation.gov.uk/ukpga/2007/3/section/11A/2016-04-06
+    https://www.legislation.gov.uk/uksi/2015/2000/article/3/made
+    """
+    if not scottish_limits_apply(person, period):
+        return person.filled_array(False)
+    return person("pays_scottish_income_tax", period)
+
+
+def uses_scottish_rates_on_uk_limits(person, period):
+    """Whether the person pays Scottish rates within the UK limits: 2016-17.
+
+    The Scottish Parliament set one Scottish rate, 10%, which replaced the 10
+    points taken off each UK rate (ITA 2007 s. 6A), and s. 11A(1)-(3) charged
+    the result on income that would otherwise bear each UK rate. So a Scottish
+    taxpayer paid 20%, 40% and 45% on the UK limits.
+    https://www.legislation.gov.uk/ukpga/2007/3/section/6A/2016-04-06
+    https://www.legislation.gov.uk/ukpga/2007/3/section/11A/2016-04-06
+    """
+    if period.start.year != 2016 or scottish_limits_apply(person, period):
+        return person.filled_array(False)
+    return person("pays_scottish_income_tax", period)
+
+
+# The Scottish basic, higher and additional rates of 2016-17 as enacted: the UK
+# rates less 10 points, plus the 10% Scottish rate.
+SCOTTISH_RATES_2016_17 = (0.2, 0.4, 0.45)
+
+
+def scottish_rate_changes_2016_17(person, period):
+    """How many points a reform adds to each Scottish rate of 2016-17: basic,
+    higher and additional.
+
+    ITA 2007 s. 6A worked out each Scottish rate from the UK rate, so a change
+    in a UK rate reaches Scottish taxpayers as well. The Scottish parameters
+    hold the resulting rates, 20%, 40% and 45%. A reform of one of them stands
+    for the points it adds to the rate that s. 6A gives. Read this only where
+    ``uses_scottish_rates_on_uk_limits`` holds for someone.
+    """
+    rates = _scottish_brackets_2016_17(person, period)
+    return tuple(
+        rates[index] - enacted
+        for index, enacted in zip((1, 3, 4), SCOTTISH_RATES_2016_17)
+    )
+
+
+def scottish_rates_on_uk_limits(person, period, rates):
+    """The Scottish basic, higher and additional rates on the UK limits.
+
+    The additional rate's change also applies to the model's optional extra
+    bracket, as the Welsh one does. Read this only for 2016-17.
+    """
+    changes = scottish_rate_changes_2016_17(person, period)
+    if not any(changes):
+        return rates.uk
+    scale = rates.uk.copy()
+    scale.rates = [
+        rate + changes[min(index, 2)] for index, rate in enumerate(rates.uk.rates)
+    ]
+    return scale
+
+
+def uk_or_scottish_basic_rate(person, period, rates):
+    """The basic rate, or for a Scottish taxpayer the Scottish basic rate.
+
+    There was no Scottish rate before 2016-17. In 2016-17 it follows the UK
+    rate (``scottish_rates_on_uk_limits``). From 2017-18 it is the second
+    bracket of the Scottish scale, after the starter rate. Read it from the
+    parameter tree, which keeps the null starter bracket of 2017-18 in place.
+
+    Where a reform removes that bracket, the law has no Scottish basic rate to
+    give. The band that then stands in its place counts: the lowest one left, or
+    the second from 2018-19, when Scotland has a starter rate. If no band is left,
+    the UK basic rate counts.
+
+    Always give one float64 rate a person. The benefit formulas multiply it by
+    float32 amounts, and a plain number would leave the product in float32. A
+    person's result would then depend on whether the simulation also holds a
+    Scottish taxpayer.
+    """
+    uk_rate = rates.uk.rates[0]
+    scottish = person("pays_scottish_income_tax", period)
+    if period.start.year < 2016 or not scottish.any():
+        return np.full(scottish.shape, uk_rate, dtype=np.float64)
+    if not scottish_limits_apply(person, period):
+        scottish_rate = scottish_rates_on_uk_limits(person, period, rates).rates[0]
+    else:
+        scottish_scale = person.simulation.tax_benefit_system.parameters.gov.hmrc.income_tax.rates.scotland.rates
+        basic = scottish_scale.brackets[1]
+        scottish_rate = basic.rate(period.start)
+        if scottish_rate is None or basic.threshold(period.start) is None:
+            in_force = rates.scotland.rates.rates
+            place = 1 if period.start.year >= 2018 else 0
+            scottish_rate = (
+                in_force[min(place, len(in_force) - 1)] if in_force else uk_rate
+            )
+    return np.where(scottish, scottish_rate, uk_rate)
+
+
 def uses_welsh_income_tax(person, period):
     """Apply the annual Welsh declaration from the first Welsh tax year.
 
@@ -628,6 +865,50 @@ def welsh_income_tax_scale(rates):
     return scale
 
 
+def dividend_scale_after_tax_credit(rates):
+    """The dividend scale less the dividend tax credit, on the grossed-up dividend.
+
+    Before 2016-17 a dividend carried a tax credit of one-ninth. The rates
+    applied to the dividend plus the credit (ITTOIA 2005 s. 398(1)), and the
+    credit then came off the tax (s. 397(2)). One-ninth of the dividend is a
+    tenth of the grossed-up amount, and allowances set against the dividend
+    reduce the credit in proportion (s. 397(3)). So the credit takes ten
+    points off each rate, on whatever part of the dividend is taxed.
+
+    The search for the share of allowances that gives the least tax prices
+    dividends on this scale. The law takes tax reductions off before the credit
+    (dividend_tax_credit_on_taxed_dividends), but neither can take the tax below
+    nil, so the tax left is the same in either order.
+    """
+    credit = rates.dividend_tax_credit
+    if not credit:
+        return rates.dividends
+    share_of_gross = credit / (1 + credit)
+    scale = rates.dividends.copy()
+    # Rounding keeps 10% less the credit at exactly nil.
+    scale.rates = [round(rate - share_of_gross, 12) for rate in rates.dividends.rates]
+    return scale
+
+
+def dividend_tax_credit_on_taxed_dividends(person, period):
+    """The dividend tax credit that can come off the tax, nil from 2016-17.
+
+    Before then it is one-ninth of the dividend, a tenth of the dividend and
+    credit together, and falls in proportion to the allowances set against them
+    (ITTOIA 2005 s. 397(1) and (3)).
+    """
+    parameters = person.simulation.tax_benefit_system.parameters(str(period))
+    credit = parameters.gov.hmrc.income_tax.rates.dividend_tax_credit
+    if not credit:
+        return 0
+    taxed = max_(
+        0,
+        income_tax_base(person, "taxable_dividend_income", period)
+        - person("received_allowances_dividend_income", period),
+    )
+    return taxed * credit / (1 + credit)
+
+
 def calc_main_income_tax(person, period, rates, income, gross_gift=None):
     """Tax at the person's main rates, extending limits only when given Gift Aid."""
     scottish = rates.scotland.rates
@@ -639,8 +920,19 @@ def calc_main_income_tax(person, period, rates, income, gross_gift=None):
             calc_income_tax_with_gift_aid(welsh, income, gross_gift),
             non_scottish_tax,
         )
+    scottish_on_uk_limits = uses_scottish_rates_on_uk_limits(person, period)
+    if scottish_on_uk_limits.any():
+        non_scottish_tax = np.where(
+            scottish_on_uk_limits,
+            calc_income_tax_with_gift_aid(
+                scottish_rates_on_uk_limits(person, period, rates),
+                income,
+                gross_gift,
+            ),
+            non_scottish_tax,
+        )
     return np.where(
-        person("pays_scottish_income_tax", period),
+        uses_scottish_income_tax(person, period),
         calc_income_tax_with_gift_aid(
             scottish,
             income,
