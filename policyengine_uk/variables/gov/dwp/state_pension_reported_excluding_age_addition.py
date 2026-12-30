@@ -2,9 +2,12 @@ from policyengine_uk.model_api import *
 from policyengine_uk.utils.state_pension import (
     current_law_state_pension,
     declared_increase,
+    observation_years,
+    observed_report,
 )
 from policyengine_uk.variables.gov.dwp.state_pension_age_addition import (
     over_age_on_basic_state_pension,
+    state_pension_data_year,
 )
 
 
@@ -26,16 +29,22 @@ class state_pension_reported_excluding_age_addition(Variable):
     reference = "https://www.legislation.gov.uk/ukpga/1992/4/section/79"
 
     def formula(person, period, parameters):
-        reported = person("state_pension_reported", period)
+        if state_pension_data_year(person) is None:
+            years = observation_years(person, period)
+            reported = observed_report(person, period, years)
+        else:
+            years = np.full(person.count, period.start.year)
+            reported = person("state_pension_reported", period)
         increase, _ = declared_increase(person, period, parameters)
         reported = reported - max_(increase, 0)
         # state_pension_reported was observed under the legislated rules, so
         # take off the legislated age addition, not a reformed one, as the
         # components split it at the legislated full rate
         # (PolicyEngine/policyengine-uk#2122).
-        p = current_law_state_pension().age_addition(period)
-        receives = over_age_on_basic_state_pension(person, period, p.age) & (
-            reported > 0
-        )
-        included = receives * p.amount * WEEKS_IN_YEAR
+        included = np.zeros(person.count)
+        for year in np.unique(years):
+            when = period if year == period.start.year else int(year)
+            p = current_law_state_pension().age_addition(when)
+            receives = over_age_on_basic_state_pension(person, when, p.age)
+            included[receives & (years == year)] = p.amount * WEEKS_IN_YEAR
         return max_(reported - included, 0)
