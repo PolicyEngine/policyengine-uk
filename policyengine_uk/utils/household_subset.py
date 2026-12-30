@@ -265,6 +265,9 @@ def _restrict(branch, positions) -> bool:
             key: lost[positions[entities.get_variable(key[0]).entity.key]]
             for key, lost in marks.items()
         }
+    from policyengine_uk.utils.current_law import restrict_snapshot
+
+    restrict_snapshot(branch, positions)
     branch._fast_cache = {}
     return True
 
