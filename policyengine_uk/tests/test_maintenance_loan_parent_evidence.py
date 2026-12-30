@@ -203,9 +203,7 @@ def test_a_couple_whose_younger_member_is_14_years_older(year, separate):
         dict(age=33, employment_income=20000),
     ]
     result = assess(year, adults, separate=separate)
-    # In the student's own family the younger is a step-parent. Another family
-    # in a private let may be housemates.
-    if separate:
-        assert result == (8610 if year == 2024 else 8877, 0)
-    else:
-        assert result == pytest.approx((standard(year), 50000), abs=0.01)
+    # Separate units here explicitly enter residence with parents. Count the
+    # couple's £50,000 in either case (Sch 4 para 3): £8,610 - floor(25,000 /
+    # 6.91) in 2024 and £8,877 - floor(25,000 / 6.71) in 2025 (reg 80A).
+    assert result == pytest.approx((standard(year), 50000), abs=0.01)

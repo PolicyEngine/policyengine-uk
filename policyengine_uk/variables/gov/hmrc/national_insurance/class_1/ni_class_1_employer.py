@@ -26,12 +26,22 @@ class ni_class_1_employer(Variable):
         " For a full-year category A director in 2022–23 the model applies "
         "14.53% without payday rate weights, reflecting the annual earnings "
         "period in regulation 8 of the Social Security (Contributions) "
-        "Regulations 2001. In 2015–16 the net "
+        "Regulations 2001. If that director turns 21 in the year, or 25 as an "
+        "apprentice, the pay before the birthday uses the annual bands first. "
+        "In 2015–16 the net "
         "amount includes any refundable contracted-out credit and can be negative."
     )
     definition_period = YEAR
     unit = GBP
     reference = [
+        dict(
+            title="Social Security (Contributions) Regulations 2001 reg. 8",
+            href="https://www.legislation.gov.uk/uksi/2001/1004/regulation/8",
+        ),
+        dict(
+            title="HMRC CA44, November 2022, paragraphs 57 to 59",
+            href="https://assets.publishing.service.gov.uk/media/635117b4d3bf7f6183b857dc/CA44_Nov_2022.pdf",
+        ),
         dict(
             title="Pension Schemes Act 1993 s.41(1B)–(1D)",
             href="https://www.legislation.gov.uk/ukpga/1993/48/section/41/2015-04-06",

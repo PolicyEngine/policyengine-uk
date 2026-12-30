@@ -18,6 +18,7 @@ from policyengine_core.model_api import *
 from policyengine_core import periods
 
 from policyengine_uk.utils.dated_reforms import apply_legacy_overrides
+from policyengine_uk.utils.shown_sums import SUMS, ShownSum, is_stated, shown_sum
 
 
 # The reforms that choose their formula in each year, by the parameter that
@@ -41,6 +42,16 @@ SWITCHES = (
     *PERIOD_AWARE_REFORMS,
     "gov.contrib.cps.marriage_tax_reforms.expanded_ma.ma_rate",
 )
+# A variable that only the reform adds. Where it stands already, somebody has
+# supplied the reform as a class (``expanded_ma_reform``).
+HELPER_VARIABLES = {
+    "gov.contrib.cps.marriage_tax_reforms.expanded_ma.remove_income_condition": (
+        "meets_expanded_ma_conditions"
+    ),
+    "gov.contrib.cps.marriage_tax_reforms.marriage_neutral_it.neutralise_income_tax": (
+        "meets_ma_neutral_tax_conditions"
+    ),
+}
 
 
 def switched_on_reforms(parameters, period, pending=()):
@@ -220,8 +231,8 @@ def apply_period_aware_reform(system, reform, names, active):
         if original.defined_for != replacement.defined_for:
             routed.defined_for = None
         routed.formulas.clear()
-        routed.adds = None
-        routed.subtracts = None
+        for key in SUMS:
+            setattr(routed, key, shown_sum(getattr(original, key)))
         routed.formulas[min(starts)] = period_aware_formula(
             original, replacement, active
         )
@@ -296,9 +307,9 @@ def on_new_definition(variable, old, new):
     variable = variable.clone()
     variable.formulas.clear()
     variable.formulas.update({**kept, **stated})
-    for key in ("adds", "subtracts"):
+    for key in SUMS:
         if getattr(variable, key) == getattr(old, key):
-            setattr(variable, key, getattr(new, key))
+            setattr(variable, key, copy.copy(getattr(new, key)))
     # A reform installed later finds it as an update of this one.
     variable.baseline_variable = new
     return variable
@@ -310,21 +321,27 @@ def use_restated_sums(variables):
     A reform class that states ``adds`` or ``subtracts`` for a variable with a
     ``period_aware_formula`` inherits that formula, and Core runs a formula in
     place of a sum. So the sum is passed on to the original and the
-    replacement: each uses it, unless it has a formula of its own.
+    replacement: each uses it, unless it has a formula of its own. A sum that
+    is only shown (``ShownSum``) was not stated, and each keeps its own. It
+    goes when the caller clears the formulas, which leaves only an input.
     """
 
     def with_sum(definition, stated):
         definition = definition.clone()
         for key, value in stated.items():
-            setattr(definition, key, value)
+            setattr(definition, key, copy.copy(value))
         return definition
 
     for variable in variables.values():
         stated = {
             key: getattr(variable, key)
-            for key in ("adds", "subtracts")
-            if getattr(variable, key) is not None
+            for key in SUMS
+            if is_stated(getattr(variable, key))
         }
+        if not variable.formulas:
+            for key in SUMS:
+                if isinstance(getattr(variable, key), ShownSum) and key not in stated:
+                    setattr(variable, key, None)
         if not stated:
             continue
         routed = {
@@ -338,4 +355,5 @@ def use_restated_sums(variables):
             variable.formulas[start] = period_aware_formula(
                 with_sum(original, stated), with_sum(replacement, stated), active
             )
-        variable.adds = variable.subtracts = None
+        for key, value in stated.items():
+            setattr(variable, key, shown_sum(value))

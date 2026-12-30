@@ -38,9 +38,15 @@ def _adults_and_others(person, period, claimant):
     flagged = person("is_parent", period)
     mixed = family.any(claimant & flagged) & family.any(claimant & ~flagged)
     unclear = mixed & (eldest - youngest >= 16)
-    grown_child = ~flagged & (youngest - age >= YOUNGEST_PARENT)
+    grown_child = ~flagged & (eldest - age >= YOUNGEST_PARENT)
     doubt = age - grown_child * (OLDEST_SIBLING - YOUNGEST_PARENT)
     return np.where(unclear, 0, youngest), family.max(np.where(claimant, 0, doubt))
+
+
+def _parent_age(eldest, youngest):
+    # Two adults less than 15 years apart are a couple, so the younger may be a
+    # step-parent of any age.
+    return np.where(eldest - youngest < YOUNGEST_PARENT, eldest, youngest)
 
 
 def has_unmarried_partner(person, period, independent_age):
@@ -68,9 +74,7 @@ def is_child_in_own_family(person, period, independent_age):
         return child
     youngest, other = _adults_and_others(person, period, claimant)
     eldest = family.max(np.where(claimant, age, 0))
-    # Two adults less than 15 years apart are a couple, so the younger may be a
-    # step-parent of any age.
-    parent = np.where(eldest - youngest < YOUNGEST_PARENT, eldest, youngest)
+    parent = _parent_age(eldest, youngest)
     child &= (parent >= age + YOUNGEST_PARENT) & (other < age + YOUNGEST_PARENT)
     # Two adults entered as not married, the elder at least 15 years older, are a
     # lone parent and a grown child, whom is_claimant_or_partner reads as a couple.
@@ -117,6 +121,7 @@ class ParentsInAnotherFamily:
         age = person("age", period)
         claimant = person("is_claimant_or_partner", period)
         youngest, other = _adults_and_others(person, period, claimant)
+        parent = _parent_age(person.benunit.max(np.where(claimant, age, 0)), youngest)
         eldest = person.get_rank(person.benunit, -age) == 0
         rank = person.get_rank(person.household, -age, condition=eldest)
         old_enough = age + YOUNGEST_PARENT
@@ -132,7 +137,7 @@ class ParentsInAnotherFamily:
             )
             clear |= (
                 can_be
-                & (parent_age >= old_enough)
+                & (self._from(stands, parent) >= old_enough)
                 & (self._from(stands, other) < old_enough)
             )
             number = number + can_be
