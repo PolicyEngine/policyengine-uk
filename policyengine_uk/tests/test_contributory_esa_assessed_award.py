@@ -973,7 +973,9 @@ def test_last_years_income_replaces_a_report_and_a_carers_benefit():
     support = {"work_related": 0, "support": 52}
     sim = tax_credit_families(2019, *entries, esa_contrib_reported=3_000, **support)
     assert sim.calculate(RELEVANT, 2019).tolist() == pytest.approx(
-        [17_505.80, 17_200], abs=0.01
+        # TCA s.7(3): £17,200 becomes £14,200 + £5,805.80 - £2,500 = £17,505.80.
+        [17_505.80, 17_505.80],
+        abs=0.01,
     )
     sim = tax_credit_families(
         2019,
@@ -984,14 +986,17 @@ def test_last_years_income_replaces_a_report_and_a_carers_benefit():
         **support,
     )
     assert sim.calculate(RELEVANT, 2019).tolist() == pytest.approx(
-        [17_505.80, 17_639.80], abs=0.01
+        # £17,639.80 becomes £14,200 + £5,805.80 - £2,500 = £17,505.80.
+        [17_505.80, 17_505.80],
+        abs=0.01,
     )
 
 
 def test_best_start_foods_follow_the_income_of_the_tax_credit_award():
     # SSI 2019/193 reg 10(3) takes relevant income from s.7(3). In 2023-24 Child
     # Tax Credit alone qualifies up to £18,725. £15,000 + 52 × £129.50 less £2,500 is
-    # £19,234. Without last year's income the reported allowance counts, £0.
+    # £19,234. The family without an entry moves from £15,000 (eligible)
+    # to £19,234 (ineligible) under the same calculation.
     family = {
         "would_claim_CTC": True,
         "would_claim_WTC": False,
@@ -1006,10 +1011,10 @@ def test_best_start_foods_follow_the_income_of_the_tax_credit_award():
         support=52,
         child_tax_credit_reported=1,
     )
-    assert sim.calculate(RELEVANT, 2023).tolist() == pytest.approx([19_234, 15_000])
+    assert sim.calculate(RELEVANT, 2023).tolist() == pytest.approx([19_234, 19_234])
     assert sim.calculate("best_start_foods_qualifying_benefit", 2023).tolist() == [
         False,
-        True,
+        False,
     ]
 
 
@@ -1124,14 +1129,22 @@ def test_work_group_carer_keeps_reported_basis_for_working_tax_credit():
             "WTC_maximum_rate": 4780,
         },
     )
-    # £4,780 - 41% of (£9,000 + 52 × £66.15 - £6,420), rounded down to £2,468.11.
+    # TCA s.7(3): £9,000 + £3,801.20 - £2,500 - £6,420 = £3,881.20.
+    # SI 2002/2008 reg 7: round 41% down to £1,591.29. The old £2,311.89
+    # becomes £4,780 - £1,591.29 = £3,188.71.
     assert sim.calculate("working_tax_credit", 2019)[0] == pytest.approx(
-        2311.89, abs=0.001
+        3188.71, abs=0.001
     )
     assert sim.calculate("esa_contrib", 2019)[0] == pytest.approx(3801.20, abs=0.01)
 
 
-@pytest.mark.parametrize("year,weekly", [(2016, 62.10), (2019, 66.15), (2023, 76.75)])
+# TCA s.7(3), with the support rate and the £2,500 rise disregard:
+# 2016: £12,229.20 becomes £9,000 + 52 × £109.30 - £2,500 = £12,183.60.
+# 2019: £12,439.80 becomes £9,000 + 52 × £111.65 - £2,500 = £12,305.80.
+# 2023: £12,991 becomes £9,000 + 52 × £129.50 - £2,500 = £13,234.
+@pytest.mark.parametrize(
+    "year,weekly", [(2016, 109.30), (2019, 111.65), (2023, 129.50)]
+)
 def test_tax_credit_taper_keeps_carer_income_before_esa(year, weekly):
     family = [
         claimant(
@@ -1153,7 +1166,7 @@ def test_tax_credit_taper_keeps_carer_income_before_esa(year, weekly):
         },
     )
     assert sim.calculate("tax_credits_applicable_income", year)[0] == pytest.approx(
-        9000 + weekly * 52, abs=0.01
+        9000 + weekly * 52 - 2500, abs=0.01
     )
     assert sim.calculate("carers_allowance", year)[0] == pytest.approx(0, abs=0.01)
 
