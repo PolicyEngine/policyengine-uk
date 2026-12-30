@@ -1,4 +1,4 @@
-description: The Department for Education qualifies Universal Credit recipients for targeted childcare entitlement if their income does not exceed this threshold.
+description: The Department for Education qualifies Universal Credit recipients for targeted childcare entitlement if their income does not exceed this threshold. Not tested before 1 April 2018.
 metadata:
   unit: currency-GBP 
   period: year
@@ -10,4 +10,6 @@ metadata:
       href: https://assets.publishing.service.gov.uk/media/5ab270baed915d4f2d097124/Government_response_FSM_and_EY_entitlements_under_Universal_Credit.pdf#page=5
     
 values:
-  2018-01-01: 15_400
+  # The annual proxy is inactive before SI 2018/146 comes into force.
+  2015-01-01: 0
+  2018-04-01: 15_400
