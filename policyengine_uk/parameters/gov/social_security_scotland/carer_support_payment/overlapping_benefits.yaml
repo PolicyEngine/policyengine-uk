@@ -19,9 +19,9 @@ values:
   # widow's or widower's pension. Its other overlapping
   # benefits (unemployability supplement, the other widow's and bereavement
   # benefits, industrial death benefit, training
-  # allowance) are not listed. Severe disablement allowance is taken before
-  # other benefits reduce it: annual amounts can't show the weeks in which it
-  # is paid, and its rate alone is more than Carer Support Payment.
+  # allowance) are not listed. The formula substitutes paid SDA for the
+  # entitlement for full-year overlaps. For partial spells the gross rate
+  # stands for the SDA paid in weeks without the other benefit.
   2023-11-19:
     - carer_support_payment_overlapping_state_pension
     - incapacity_benefit
