@@ -46,8 +46,10 @@ def test_driver_category(partner, separate, entered):
     if entered:
         driver["pip_m_category"] = {2025: "NONE"}
     # Over 255 g/km: £5,690. Only hidden, continuing points infer half.
+    # A different home leaves the points visible, as for a driver alone.
+    # Without a confirmed qualifying car, retain the para 1GC rate (#3942).
     assert duty(driver, partner, separate=separate) == (
-        5690 if entered or not partner else 2845
+        5690.0000 if entered or not partner or separate else 2845.0000
     )
 
 
