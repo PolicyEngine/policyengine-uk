@@ -56,10 +56,19 @@ class income_support_applicable_amount(Variable):
         # IS Regs 1987 Sch 2 Part III: the pension-age HB and CTR schedules
         # never apply to Income Support.
         premiums = benunit("working_age_benefits_premiums", period)
-        # Sch 2 paras 11 and 12(1)(a)(i). Keep the shared HB and CTR
-        # premium unchanged and never give the disability premium twice.
-        extra = benunit("income_support_disability_premium", period) - benunit(
-            "disability_premium", period
-        )
+        # Sch 2 paras 5, 9, 9A, 10 and 15. All three pensioner rates match
+        # the full ESA couple premium. Only the younger adult can claim IS.
+        highest = benunit("income_support_disability_premium", period)
+        if period.start.year >= 2015:
+            person = benunit.members
+            adult = person("is_claimant_or_partner", period)
+            pensioner = person(
+                "has_attained_state_pension_credit_qualifying_age", period
+            )
+            mixed = benunit.any(adult & pensioner) & benunit.any(adult & ~pensioner)
+            weekly = parameters(period).gov.dwp.ESA.income.couple_pensioner_premium
+            highest = where(mixed, max_(highest, weekly * WEEKS_IN_YEAR), highest)
+        # Replace only the shared disability premium, leaving HB and CTR alone.
+        extra = highest - benunit("disability_premium", period)
         premiums = premiums + extra
         return personal_allowance + premiums
