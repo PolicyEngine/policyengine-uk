@@ -99,6 +99,62 @@ def award_share(award, rate):
     return np.where(known, weeks / WEEKS_IN_YEAR, 0)
 
 
+def maternity_payable_weeks(
+    person, period, csp, parameters, gross, paid, overlap, award_year, fallback
+):
+    """Count weeks when MA and the paid balance identify the deduction.
+
+    SSI 2023/302 regs 14A, 14B and 16. A separate ESA spell at the
+    main rate takes whole weeks. Require the full deduction for both
+    spells before treating them as separate. Other combinations can
+    exhaust a week together, so retain the caller's estimate for those.
+    """
+    if (
+        period.start.year < 2026
+        or "maternity_allowance" not in csp.overlapping_benefits
+    ):
+        return fallback
+    weeks = person("maternity_allowance_weeks", period)
+    valid = (weeks > 0) & (weeks <= WEEKS_IN_YEAR) & (paid > 0) & (award_year > 0)
+    if not valid.any():
+        return fallback
+    rate = csp.rate
+    award = np.rint(gross / rate)
+    ma = person("maternity_allowance", period)
+    below = ma < weeks.astype(float) * rate - HALF_PENNY
+    esa = max_(0, person("esa_contrib", period))
+    esa_rate = parameters(period).gov.dwp.ESA.contrib.main_rate if parameters else 0
+    cancelled = np.rint(esa / max(esa_rate, 0.01))
+    separate = (
+        (award == WEEKS_IN_YEAR)
+        & (esa_rate >= rate)
+        & (abs(esa - cancelled * esa_rate) < HALF_PENNY)
+        & (weeks + cancelled <= award)
+        & (abs(gross - paid - ma - cancelled * rate) < HALF_PENNY)
+    )
+    # MA alone may start outside the award. Below the weekly rate
+    # every award week survives, even for a whole multiple of paid CSP.
+    lost = np.rint((gross - paid) / rate)
+    whole = (
+        (abs(gross - paid - lost * rate) < HALF_PENNY)
+        & (lost <= weeks)
+        & (lost >= award + weeks - WEEKS_IN_YEAR)
+    )
+    alone = (
+        (esa == 0)
+        & (paid <= gross)
+        & (gross - paid <= ma + HALF_PENNY)
+        & (below | whole)
+    )
+    known = (
+        valid
+        & (ma > 0)
+        & (abs(overlap - ma - esa) < HALF_PENNY)
+        & (alone | (below & separate))
+    )
+    return where(known, award - where(below, cancelled, lost), fallback)
+
+
 def award_after_overlap(award, overlapping, pension, share, award_year, share_paid=1):
     """A year's carer benefit after the benefits that overlap with it.
 
@@ -110,11 +166,20 @@ def award_after_overlap(award, overlapping, pension, share, award_year, share_pa
 
     Returns the award left and the share of its weeks that leave something."""
     others = share_paid * (overlapping - pension)
-    # A full-year pension overlaps every award week. Two partial periods
-    # have no dates to establish coincidence. In that case, or if the
-    # award duration is unknown, keep the result without this pension.
-    share = np.where((award_year == 1) | (share == 1), share, 0)
+    # Keep the undated fallback only up to the number of weeks that
+    # can fit outside the pension. A 51-week award and 51-week pension
+    # must coincide for at least 50 weeks in the model's 52-week year.
     weekly = np.where(share > 0, share, 1)
+    partial = (award_year > 0) & (award_year < 1) & (share < 1) & (pension > 0)
+    # award_year may be float64. Keep the pension share's precision
+    # so unrelated households retain their exact supplement amounts.
+    minimum = np.maximum(0, award_year + share - 1)
+    fraction = minimum / np.where(award_year > 0, award_year, 1)
+    share = np.where(
+        partial,
+        fraction.astype(share.dtype),
+        np.where((award_year == 1) | (share == 1), share, 0),
+    )
     with_pension = max_(award - others - award_year * pension / weekly, 0)
     without_pension = max_(award - others, 0)
     left = share * with_pension + (1 - share) * without_pension
@@ -124,7 +189,9 @@ def award_after_overlap(award, overlapping, pension, share, award_year, share_pa
     return left, weeks_left
 
 
-def carer_support_payable_weeks(person, period, csp, *, additional=False):
+def carer_support_payable_weeks(
+    person, period, csp, *, additional=False, parameters=None
+):
     """Weeks payable under SSI 2023/302 regs 14A, 14B and 16.
 
     A reported payment in whole unreduced weeks can reveal weeks cancelled
@@ -209,6 +276,9 @@ def carer_support_payable_weeks(person, period, csp, *, additional=False):
         & (war_pension == 0)
     )
     estimated = where(cancelled, paid / safe_rate, estimated)
+    estimated = maternity_payable_weeks(
+        person, period, csp, parameters, gross, paid, overlap, award_year, estimated
+    )
     supplied = person("carer_support_payment_weeks", period)
     if additional:
         care = person("carer_additional_person_weeks", period)

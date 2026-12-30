@@ -27,8 +27,10 @@ class carer_support_payment(Variable):
         "pension is the exception: war_widows_pension_weeks gives the weeks "
         "it was paid for. A full-year pension comes off for the award weeks "
         "only, inferred from whole multiples of the weekly rate. Where the "
-        "duration is unknown or both periods are partial, the model leaves "
-        "the pension out. An annual balance below half a penny is nil."
+        "duration is unknown the model leaves the pension out. For two "
+        "partial periods it deducts the pension for the minimum overlap "
+        "their lengths require in 52 weeks. An annual balance below half "
+        "a penny is nil."
     )
     definition_period = YEAR
     unit = GBP

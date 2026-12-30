@@ -1,5 +1,6 @@
 from policyengine_uk.model_api import *
 from policyengine_uk.utils.income_support_spells import (
+    counts_maternity_allowance,
     income_periods,
     statutory_pay_weeks,
 )
@@ -71,7 +72,7 @@ class income_support_entitlement(Variable):
             partial &= ~split
         return (
             where(
-                partial & benunit("income_support_counts_untaxed_benefits", period),
+                partial & counts_maternity_allowance(benunit, period),
                 max_(award, unpaid_award),
                 award,
             )
