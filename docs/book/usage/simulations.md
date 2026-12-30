@@ -54,6 +54,15 @@ The situation dictionary has three main sections:
 }
 ```
 
+Give two single adults a benefit unit each in the same household. Setting
+`relation_type` to `SINGLE` or `is_couple` to `false` does not split a claim
+or undo an inferred partner. If a situation says a unit is single and the
+model still finds a claimant and partner, it warns once and leaves the
+amounts unchanged. An explicit couple entry takes precedence.
+`is_married: false` alone can describe an unmarried couple.
+Supplying `is_claimant_or_partner` for everyone settles the roles without a
+warning. It does not create a second claim.
+
 **Households** group people who live together:
 ```python
 "households": {
