@@ -1,6 +1,7 @@
 from calendar import isleap
 
 from policyengine_uk.model_api import *
+from policyengine_uk.utils.carried_interest import assessed_without_carried_interest
 from policyengine_uk.utils.employee_ni import by_employee_schedule
 from policyengine_uk.utils.legacy_means_test_tax import TAXED_BUT_NOT_COUNTED_BENEFITS
 from policyengine_uk.utils.single_precision import exact_amount, whole_pence
@@ -266,6 +267,11 @@ class esa_income_mixed_age_limit(Variable):
     )
 
     def formula(benunit, period, parameters):
+        without = assessed_without_carried_interest(
+            benunit, period, "esa_income_mixed_age_limit"
+        )
+        if without is not None:
+            return without
         esa = parameters(period).gov.dwp.ESA.income
         # Schedule 4 paras 3, 5 and 11 to 13. Each component reduces the
         # pensioner premium pound for pound. The enhanced disability premium

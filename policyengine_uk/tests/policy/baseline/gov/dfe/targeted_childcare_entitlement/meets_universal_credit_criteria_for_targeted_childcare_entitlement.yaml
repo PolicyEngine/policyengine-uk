@@ -245,3 +245,61 @@
         rent: 9_600
   output:
     meets_universal_credit_criteria_for_targeted_childcare_entitlement: false
+
+- name: UC receipt and the annual earnings boundary in 2015
+  period: 2015
+  input:
+    universal_credit: [0, 0, 0, 0.01, 0.01, 0.01]
+    uc_earned_income_before_work_allowance: [15_399.99, 15_400, 15_400.01, 15_399.99, 15_400, 15_400.01]
+  output:
+    meets_universal_credit_criteria_for_targeted_childcare_entitlement: [false, false, false, true, true, true]
+
+- name: UC receipt and the annual earnings boundary in 2016
+  period: 2016
+  input:
+    universal_credit: [0, 0, 0, 0.01, 0.01, 0.01]
+    uc_earned_income_before_work_allowance: [15_399.99, 15_400, 15_400.01, 15_399.99, 15_400, 15_400.01]
+  output:
+    meets_universal_credit_criteria_for_targeted_childcare_entitlement: [false, false, false, true, true, true]
+
+- name: UC receipt and the annual earnings boundary in 2017
+  period: 2017
+  input:
+    universal_credit: [0, 0, 0, 0.01, 0.01, 0.01]
+    uc_earned_income_before_work_allowance: [15_399.99, 15_400, 15_400.01, 15_399.99, 15_400, 15_400.01]
+  output:
+    meets_universal_credit_criteria_for_targeted_childcare_entitlement: [false, false, false, true, true, true]
+
+- name: UC receipt and the annual earnings boundary in 2018
+  period: 2018
+  input:
+    universal_credit: [0, 0, 0, 0.01, 0.01, 0.01]
+    uc_earned_income_before_work_allowance: [15_399.99, 15_400, 15_400.01, 15_399.99, 15_400, 15_400.01]
+  output:
+    meets_universal_credit_criteria_for_targeted_childcare_entitlement: [false, false, false, true, true, false]
+
+- name: Supplied assessment periods cannot disqualify a UC recipient in 2017
+  period: 2017
+  input:
+    universal_credit: 0.01
+    uc_earned_income_before_work_allowance: 20_000
+    targeted_childcare_earned_income_latest_assessment_period: 2_000
+  output:
+    meets_universal_credit_criteria_for_targeted_childcare_entitlement: true
+
+# SI 2018/146, corrected by SI 2018/383 on 12 April. The annual model
+# samples 30 April, so all three totals around the original £2,556.67 pass.
+- name: One, two and three assessment periods at each penny boundary in 2018
+  period: 2018
+  input:
+    universal_credit: [1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1]
+    uc_earned_income_before_work_allowance: [0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0]
+    targeted_childcare_earned_income_latest_assessment_period:
+      [1_283.33, 1_283.34, 1_283.35, 1_500, 1_500, 1_500, 1_500, 1_500, 1_500, 1_500, 1_500, 1_500]
+    targeted_childcare_earned_income_second_latest_assessment_period:
+      [-1, -1, -1, 1_056.66, 1_056.67, 1_056.68, 1_066.66, 1_066.67, 1_066.68, 1_500, 1_500, 1_500]
+    targeted_childcare_earned_income_third_latest_assessment_period:
+      [-1, -1, -1, -1, -1, -1, -1, -1, -1, 849.99, 850, 850.01]
+  output:
+    meets_universal_credit_criteria_for_targeted_childcare_entitlement:
+      [true, true, false, true, true, true, true, true, false, true, true, false]

@@ -1,0 +1,179 @@
+- name: Maternity Allowance cancels ten weeks of the carer award
+  period: 2018
+  absolute_error_margin: 0.01
+  input:
+    age: 35
+    pip_m: 1
+    is_carer_for_benefits: true
+    carers_allowance_pre_overlap: 3359.20
+    maternity_allowance: 1451.80
+    maternity_allowance_weeks: 10
+    income_support_reported: 1
+    would_claim_IS: true
+    would_claim_uc: false
+  output:
+    # 42 x £64.60 and 42 x (£73.10 + £33.55 + £36 - £64.60).
+    carers_allowance: 2713.20
+    income_support: 3278.10
+
+- name: A lone parent gets Income Support in the 26 weeks without statutory pay
+  period: 2024
+  absolute_error_margin: 0.01
+  input:
+    people:
+      parent:
+        age: 35
+        income_support_reported: 1
+        iidb: 1040
+        statutory_maternity_pay: 3120
+        statutory_maternity_pay_weeks: 26
+      child:
+        age: 3
+    benunits:
+      family:
+        members: [parent, child]
+        would_claim_IS: true
+        would_claim_uc: false
+    households:
+      home:
+        members: [parent, child]
+  output:
+    # 26 x (£90.50 - £20).
+    income_support: 1833
+
+- name: A lone parent's income exceeds the allowance by £213.40
+  period: 2025
+  absolute_error_margin: 0.01
+  input:
+    people:
+      parent:
+        age: 35
+        income_support_reported: 1
+        iidb: 5000
+      child:
+        age: 3
+    benunits:
+      family:
+        members: [parent, child]
+        would_claim_IS: true
+        would_claim_uc: false
+        support_for_mortgage_interest_loan_capital: 200000
+    households:
+      home:
+        members: [parent, child]
+        tenure_type: OWNED_WITH_MORTGAGE
+  output:
+    # £200,000 x 3.66% - (£5,000 - 52 x £92.05).
+    income_support: 0
+    support_for_mortgage_interest_loan: 7106.60
+
+- name: A weekly award alone does not passport the family for the year
+  period: 2024
+  absolute_error_margin: 0.01
+  input:
+    age: 35
+    income_support_reported: 1
+    income_support_eligible: true
+    income_support_applicable_amount: 5200
+    statutory_maternity_pay: 5200
+    statutory_maternity_pay_weeks: 26
+    would_claim_IS: true
+    would_claim_uc: false
+  output:
+    # £200 a week leaves nothing for 26 weeks, £100 for the rest.
+    income_support: 2600
+    in_receipt_of_income_support_jsa_ib_or_esa_ir: false
+
+- name: An existing mortgage gets the loan only for the weeks below the upper limit
+  period: 2025
+  absolute_error_margin: 0.01
+  input:
+    age: 35
+    income_support_reported: 1
+    income_support_eligible: true
+    income_support_applicable_amount: 5200
+    income_support_applicable_income: 7800
+    statutory_maternity_pay: 7800
+    statutory_maternity_pay_weeks: 26
+    would_claim_IS: true
+    would_claim_uc: false
+    support_for_mortgage_interest_loan_capital: 200000
+  output:
+    # £300 - £100 exceeds the weekly loan. Half a year at 3.66%.
+    support_for_mortgage_interest_loan: 3660
+
+- name: Tariff income exceeds the open JSA award by £52
+  period: 2025
+  absolute_error_margin: 0.01
+  input:
+    age: 35
+    jsa_income_reported: 520
+    jsa_income_tariff_income: 572
+    would_claim_uc: false
+    support_for_mortgage_interest_loan_capital: 200000
+  output:
+    jsa_income: 0
+    support_for_mortgage_interest_loan: 7268
+
+- name: Tariff income exactly uses up an open ESA award
+  period: 2025
+  absolute_error_margin: 0.01
+  input:
+    age: 35
+    esa_income_reported: 520
+    esa_income_tariff_income: 520
+    would_claim_uc: false
+    support_for_mortgage_interest_loan_capital: 200000
+  output:
+    esa_income: 0
+    support_for_mortgage_interest_loan: 7320
+
+- name: An entered award leaves no excess beside £15,000 of injuries benefit
+  period: 2025
+  absolute_error_margin: 0.01
+  input:
+    people:
+      parent:
+        age: 35
+        iidb: 15000
+      child:
+        age: 3
+    benunits:
+      family:
+        members: [parent, child]
+        would_claim_IS: true
+        would_claim_uc: false
+        income_support: 3000
+        support_for_mortgage_interest_loan_capital: 200000
+    households:
+      home:
+        members: [parent, child]
+        tenure_type: OWNED_WITH_MORTGAGE
+  output:
+    # £200,000 x 3.66%. The award is in payment, so nothing comes off.
+    support_for_mortgage_interest_loan: 7320
+
+- name: An entered award leaves no excess beside £5,000 of injuries benefit
+  period: 2025
+  absolute_error_margin: 0.01
+  input:
+    people:
+      parent:
+        age: 35
+        iidb: 5000
+      child:
+        age: 3
+    benunits:
+      family:
+        members: [parent, child]
+        would_claim_IS: true
+        would_claim_uc: false
+        income_support: 3000
+        support_for_mortgage_interest_loan_capital: 200000
+    households:
+      home:
+        members: [parent, child]
+        tenure_type: OWNED_WITH_MORTGAGE
+  output:
+    # £200,000 x 3.66%.
+    support_for_mortgage_interest_loan: 7320

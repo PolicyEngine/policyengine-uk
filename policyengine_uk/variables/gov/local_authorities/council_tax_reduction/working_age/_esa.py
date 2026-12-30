@@ -1,6 +1,7 @@
 """Schedule 3 decisions for working-age claims in the three London schemes."""
 
 from policyengine_uk.model_api import *
+from policyengine_uk.utils.unrelated_inputs import entered_in_period
 from policyengine_uk.utils.assessed_esa_award import assessed_award_weeks
 from policyengine_uk.variables.gov.local_authorities.council_tax_reduction.working_age._earnings import (
     london_disregard_schemes,
@@ -16,16 +17,12 @@ def esa_decisions(person, period):
     is for, so one with weeks in the work-related activity group is a work
     decision.
 
-    If anyone supplies esa_includes_support_component, enter it for every
-    ESA recipient in the simulation. Omitted values then default to False.
-    In 2026 an entry in Camden can cut a Merton recipient’s annual award
-    from £846.16 to £93.72. An entry for a worker alone can cut a couple’s
-    £593.20 award to zero if the partner’s support component is omitted.
+    Within a household, an explicit support decision still leaves omitted
+    recipients with False. Enter the decision for every recipient there.
     """
 
     def entered(name):
-        holder = person.get_holder(name)
-        return period in holder.get_input_periods(person.simulation.branch_name)
+        return entered_in_period(person, name, period)
 
     work_given = entered("uc_limited_capability_for_work")
     wra_given = entered("uc_limited_capability_for_WRA")
@@ -36,7 +33,7 @@ def esa_decisions(person, period):
     work = (work_given & person("uc_limited_capability_for_work", period)) | (
         paid & (work_related > 0)
     )
-    # An input period covers the whole population. Only positive capability
+    # An input covers its household. Only positive capability
     # decisions distinguish this person from someone with no answer.
     typed = entered("esa_includes_support_component")
     support = (wra_given & person("uc_limited_capability_for_WRA", period)) | (

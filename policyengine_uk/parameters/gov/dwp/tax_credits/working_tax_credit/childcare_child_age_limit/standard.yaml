@@ -1,4 +1,4 @@
-description: Annual age below which a child's childcare charges count for the Working Tax Credit childcare element, approximating the week containing the 1 September after the child's 15th birthday.
+description: Working Tax Credit childcare for a child ends on the Saturday of the week containing 1 September after the 15th birthday. This age is one year above that birthday.
 values:
   2003-04-06: 16
 metadata:

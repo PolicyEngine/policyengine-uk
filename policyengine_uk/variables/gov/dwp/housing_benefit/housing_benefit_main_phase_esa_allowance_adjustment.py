@@ -1,4 +1,7 @@
 from policyengine_uk.model_api import *
+from policyengine_uk.variables.gov.dwp.housing_benefit._esa_components import (
+    main_phase_weeks,
+)
 
 
 class housing_benefit_main_phase_esa_allowance_adjustment(Variable):
@@ -24,9 +27,12 @@ class housing_benefit_main_phase_esa_allowance_adjustment(Variable):
         single = benunit("is_housing_benefit_single_claimant", period)
         lone_parent = benunit("is_housing_benefit_lone_parent", period)
         couple = benunit("is_couple", period)
-        qualifies = benunit("housing_benefit_has_main_phase_esa", period) & ~benunit(
-            "housing_benefit_pension_age_regulations_apply", period
-        )
+        # Para 1A requires the claimant personally. A lone award in a
+        # couple could be the partner's, so retain the claimant input there.
+        weeks = benunit("housing_benefit_has_main_phase_esa", period) * WEEKS_IN_YEAR
+        if period.start.year >= 2015:
+            support, work = main_phase_weeks(benunit, period)
+            weeks = max_(weeks, ~couple * benunit.max(support + work))
         weekly_adjustment = (
             single * (age < p.age_threshold.older) * (p.single.older - p.single.younger)
             + lone_parent
@@ -38,4 +44,8 @@ class housing_benefit_main_phase_esa_allowance_adjustment(Variable):
         )
         # A reform can reduce a higher allowance below the younger amount.
         # Preserve the signed difference rather than silently overriding it.
-        return where(qualifies, weekly_adjustment * WEEKS_IN_YEAR, 0)
+        return where(
+            benunit("housing_benefit_pension_age_regulations_apply", period),
+            0,
+            weekly_adjustment * weeks,
+        )
