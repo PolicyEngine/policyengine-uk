@@ -36,6 +36,7 @@ import pandas as pd
 import pytest
 from hypothesis import HealthCheck, given, settings
 from hypothesis import strategies as st
+from policyengine_core.periods import period
 
 import policyengine_uk
 from policyengine_uk import CountryTaxBenefitSystem, Microsimulation, Simulation
@@ -478,3 +479,24 @@ def test_empty_holders_are_created_only_when_the_subset_needs_them():
         assert name not in homes.simulation.populations["person"]._holders
         assert np.array_equal(homes.simulation.calculate(name, 2026), [0, 0])
     assert simulation.get_holder(name) is original
+
+
+@pytest.mark.parametrize(
+    "record,kept_rows",
+    [
+        ("_split_omissions", True),
+        ("_unrelated_omissions", True),
+        ("_a_record_added_later", False),
+    ],
+)
+def test_a_holder_with_a_record_but_no_value_stays_in_the_subset(record, kept_rows):
+    simulation = Simulation(situation=situation([NO_CHOICE, COUPLE], 2026))
+    holder = simulation.get_holder("gift_aid_charge")
+    assert not holder._memory_storage._arrays
+    slot = "default", period(2026)
+    setattr(holder, record, {slot: np.array([True, False, True])})
+    people = np.array([False, True, True])
+    with household_subset(simulation, "couple", people) as homes:
+        holders = homes.simulation.populations["person"]._holders
+        rows = getattr(holders["gift_aid_charge"], record)[slot]
+        assert rows.tolist() == ([False, True] if kept_rows else [True, False, True])

@@ -210,6 +210,24 @@ def _restricted_branch(simulation, name, positions, made, memo):
     return branch
 
 
+# What policyengine-core gives each holder, whether or not it holds a value.
+_OF_EVERY_HOLDER = frozenset(
+    {"population", "simulation", "variable", "_memory_storage"}
+)
+
+
+def _is_empty(holder) -> bool:
+    """Whether a holder has no value and no record about its inputs.
+
+    Anything else set on it counts as a record, so that a kind added later is
+    kept and not lost."""
+    return not holder._memory_storage._arrays and all(
+        value is None or value is False or (isinstance(value, dict) and not value)
+        for name, value in vars(holder).items()
+        if name not in _OF_EVERY_HOLDER
+    )
+
+
 def _restrict(branch, positions) -> bool:
     """Keep only the entities at ``positions`` in a new branch: its
     populations and every value it holds. False where a held value is not one
@@ -222,15 +240,10 @@ def _restrict(branch, positions) -> bool:
         # each election and Gift Aid branch need not clone them all again.
         holders = population._holders
         for name, holder in list(holders.items()):
-            storage = holder._memory_storage
-            if not (
-                storage._arrays
-                or getattr(holder, "_user_input_storage", None)
-                or getattr(holder, "_split_omissions", None)
-                or getattr(holder, "_september_inputs", None)
-            ):
+            if _is_empty(holder):
                 del holders[name]
                 continue
+            storage = holder._memory_storage
             for storage_key, values in list(storage._arrays.items()):
                 if np.ndim(values) != 1 or len(values) != population.count:
                     return False
