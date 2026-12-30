@@ -1,6 +1,7 @@
 from policyengine_uk.model_api import *
 from policyengine_uk.utils.dates import birth_instant, yyyymmdd_to_grid_months
 from policyengine_uk.utils.qualifying_week import qualifying_week
+from policyengine_uk.utils.supplied_inputs import is_supplied_input
 from policyengine_uk.variables.gov.dwp._legacy_award_payee import (
     is_payee_of_couple_award,
 )
@@ -9,8 +10,9 @@ from policyengine_uk.variables.gov.dwp._legacy_award_payee import (
 class winter_heating_payment(Variable):
     label = "Winter Heating Payment"
     documentation = (
-        "One payment to the qualifying claimant or couple in a Scottish "
-        "benefit unit. The model measures child age during the week "
+        "One payment for the qualifying claimant or couple, plus one for "
+        "each other member with their own qualifying ESA support group "
+        "award in the Scottish benefit unit. The model measures child age during the week "
         "starting on the first Monday in November. It uses annual benefits, "
         "employment and disability premiums as proxies for qualifying-week "
         "conditions and accepts direct inputs for mortgage support and the "
@@ -81,16 +83,24 @@ class winter_heating_payment(Variable):
         )
         # An ESA award payable only up to the July 2026 abolition is no
         # longer in payment for the November qualifying week.
-        esa_is_current = benunit.any(
-            claimant & (person("esa_income_payable_share", period) == 1)
-        )
+        current = person("esa_income_payable_share", period) == 1
+        esa_is_current = benunit.any(claimant & current)
         paid = benunit("claimant_or_partner_esa_income", period) > 0
+        on_esa = person("is_on_income_related_esa", period)
+        reported = person("esa_income_reported", period) > 0
+        closed = person("esa_income_report_closed", period)
+        support = person("esa_includes_support_component", period)
+        # Other members claim in their own right. Neither the couple's
+        # premiums nor its family-level work-related group apply to them.
+        independent = benunit.sum(
+            ~claimant & on_esa & reported & ~closed & current & support
+        )
         # Regulation 4(3)(e)(ii) asks about the individual awarded ESA.
         # The reform holds the couple's amount without its original payee.
         settings = parameters(benunit.simulation.default_input_period or period)
         holder = claimant
         if not settings.gov.contrib.policyengine.disable_simulated_benefits:
-            holder = claimant & person("is_on_income_related_esa", period)
+            holder = claimant & on_esa & ~(reported & closed)
             # An input for another family can leave both members unmarked.
             missing = paid & ~benunit.any(holder)
             if missing.any():
@@ -99,12 +109,31 @@ class winter_heating_payment(Variable):
                     period,
                     "esa_income_reported",
                     can_claim=~person("is_SP_age", period),
+                    open_reports=~closed,
                 )
                 holder = where(benunit.project(missing), payee, holder)
-            holder = holder & ~person("esa_income_report_closed", period)
-        esa_group = benunit.any(
-            holder & person("esa_includes_support_component", period)
-        ) | benunit("winter_heating_payment_esa_work_related_activity_group", period)
+            # Default UC take-up can close a report, but cannot disprove
+            # an entered current award when the payee reported nothing.
+            claims = benunit("claims_universal_credit", period)
+            uc_claim = (
+                (benunit("universal_credit", period) > 0)
+                | benunit("claims_uc_at_legacy_closure", period)
+                | (
+                    claims
+                    & is_supplied_input(
+                        benunit, "claims_universal_credit", period, claims
+                    )
+                )
+            )
+            holder = holder & ~where(
+                reported,
+                closed,
+                person("person_legacy_benefits_closed", period)
+                | benunit.project(uc_claim),
+            )
+        esa_group = benunit.any(holder & support) | benunit(
+            "winter_heating_payment_esa_work_related_activity_group", period
+        )
         esa_qualifies = (
             paid
             & esa_is_current
@@ -127,4 +156,5 @@ class winter_heating_payment(Variable):
             | esa_qualifies
             | mortgage_interest
         )
-        return (country == country.possible_values.SCOTLAND) * eligible * p.amount
+        payments = eligible + independent
+        return (country == country.possible_values.SCOTLAND) * payments * p.amount
