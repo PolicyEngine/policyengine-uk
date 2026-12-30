@@ -20,7 +20,7 @@ class council_tax_band_d_amount(Variable):
         "Authority context: the amount is looked up from the household's "
         "local_authority input, which the dataset must supply. Without it the "
         "household takes the enum default (Maidstone), so a dataset that does "
-        "not populate local_authority charges every household Maidstone's "
+        "not populate local_authority charges every household in Great Britain Maidstone's "
         "level. Microcosm UK assigns an authority to every household; the "
         "Enhanced FRS does not, and reweights a national sample per authority "
         "instead. Homes in Northern Ireland (domestic rates) and English "

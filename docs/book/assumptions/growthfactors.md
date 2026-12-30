@@ -148,9 +148,11 @@ The simulated bill starts from the authority's latest published Band D charge. Y
 
 The parameter tree projects charges before the formula reads them. A reform can replace a council's charge with a fixed amount, including its last published price. When the change expires, the projected charge includes growth during the freeze. For example, setting Maidstone to £2,502.59 for 2027-28 alone leaves its 2028-29 charge at £2,773.15.
 
-Pass changes to receipts growth, household weight growth or Scottish caps as dated changes when constructing the simulation. Editing a growth rate after projection leaves the calculated charges in place. To change a charge directly on an existing simulation, cover the 1 January label of each intended year. For example, `year:2028:1` covers 2028-29.
+Pass changes to receipts growth, household weight growth or Scottish caps as dated changes when constructing the simulation. A fall of 100% in receipts or a Scottish cap of −100% makes the projected charge zero for that year and later years. Editing a growth rate after projection leaves the calculated charges in place.
 
-The OBR also forecasts council tax levels in Table 5.1. Our estimate can grow faster when household weights grow more slowly than the OBR’s forecast tax base. The last explicit receipts forecast is for 2031-32. Later years use the growth rates returned by the parameters. From 2033-34 the model carries stored bills forward unchanged. Simulated charges grow through the economic indices' horizon and then stay at the final indexed amount.
+For a council's charge, `2028` selects 2028-29 both at construction and through `Scenario.from_reform(...).apply(sim)` on an existing simulation. The explicit period `year:2028:1` selects the same year. For a dated change on an existing simulation, cover the 1 January label of each intended year.
+
+The OBR also forecasts council tax levels in Table 5.1. Our estimate can grow faster when household weights grow more slowly than the OBR’s forecast tax base. The last explicit receipts forecast is for 2031-32. Later years use the growth rates returned by the parameters. From 2033-34 the model carries stored bills forward unchanged. Simulated charges grow through the economic indices' horizon, currently 2074-75, and then stay at the final indexed amount.
 
 The model rounds projected Band D to the nearest penny once, then applies the band ratio and rounds again, with half pennies rounded up. A supplied Band D charge bypasses projection. The simulated bill is separate from `council_tax`, the input used for Council Tax Reduction and household budgets.
 
