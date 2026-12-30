@@ -128,3 +128,166 @@ def test_tax_on_room_only_includes_uk_profit(loss, tax):
     assert sim.calculate("rent_a_room_income_tax", 2025)[0] == pytest.approx(
         tax, abs=0.01
     )
+
+
+@pytest.mark.parametrize(
+    "total, overseas, receipts, year, expected",
+    [
+        (3333.3333, 3333.3333, 3333.3333, 2025, 2333.3333),
+        (6066.6667, -600, 6666.6667, 2025, 5666.6667),
+        # £10,000 uprated by 1.0400025390625, less one allowance.
+        (10000, 10000, 10000, 2026, 9400.0254),
+        (139000.02, -1000.05, 140000.07, 2025, 139000.0700),
+        (5000, 2000, 4999.99, 2025, 3999.9900),
+        (5000, 2000, 4999.95, 2025, 5000.0000),
+    ],
+)
+def test_receipt_precision(total, overseas, receipts, year, expected):
+    # ITTOIA ss.783BH–BI replace expenses with £1,000. Five pence
+    # below profit is outside the rounding margin, so receipts are unknown.
+    sim = landlord(
+        2025,
+        employment_income=30000,
+        property_income=total,
+        overseas_property_income=overseas,
+        property_rental_income=receipts,
+    )
+    amount = float(sim.calculate("taxable_property_income", year)[0])
+    if receipts == 140000.07:
+        # Compare one month's share because annual float32 steps exceed 1p.
+        assert amount / 12 == pytest.approx(expected / 12, abs=0.001)
+    else:
+        assert amount == pytest.approx(expected, abs=0.001)
+    if receipts == 3333.3333:
+        # (£30,000 + £2,333.3333 - £12,570) × 20%.
+        assert sim.calculate("income_tax", year)[0] == pytest.approx(
+            3952.6667, abs=0.001
+        )
+
+
+@pytest.mark.parametrize(
+    "receipts, overseas, expected",
+    [
+        (6000, None, 7000.0000),
+        (8000, None, 7000.0000),
+        (6000, 0, 4000.0000),
+        (8000, 0, 4000.0000),
+        (6000, -2000, 5000.0000),
+    ],
+)
+def test_fresh_total(receipts, overseas, expected):
+    # A blank carries -£3,000. With an updated split, take the lower of
+    # UK profit and known receipts less £1,000 (ITTOIA s.783BH).
+    split = {2024: -3000}
+    if overseas is not None:
+        split[2025] = overseas
+    sim = Simulation(
+        situation={
+            "people": {
+                "owner": {
+                    "age": {2025: 35},
+                    "employment_income": {2025: 30000},
+                    "property_income": {2024: 4000, 2025: 4000},
+                    "overseas_property_income": split,
+                    "property_rental_income": {2025: receipts},
+                }
+            },
+            "households": {"home": {"members": ["owner"], "region": {2025: "LONDON"}}},
+        }
+    )
+    assert sim.calculate("taxable_property_income", 2025)[0] == expected
+    for name in ("property_income", "overseas_property_income"):
+        guidance = sim.tax_benefit_system.get_variable(name).documentation
+        assert "enter it again, including zero" in guidance
+
+
+@pytest.mark.parametrize("counted", [4000, 0])
+def test_pensioner_counted_rent(counted):
+    owner = {
+        "age": 70,
+        "private_pension_income": 14000,
+        "property_income": 10000,
+        "overseas_property_income": 6000,
+    }
+    if counted:
+        owner.update(
+            part_2_capital_value=20000,
+            part_2_capital_income=counted,
+            part_2_capital_income_source="PROPERTY_INCOME",
+        )
+    sim = Simulation(
+        situation={
+            "people": {"owner": {key: {2025: value} for key, value in owner.items()}},
+            "benunits": {
+                "family": {
+                    "members": ["owner"],
+                    "would_claim_pc": {2025: False},
+                    "would_claim_uc": {2025: False},
+                }
+            },
+            "households": {
+                "home": {
+                    "members": ["owner"],
+                    "region": {2025: "LONDON"},
+                    "tenure_type": {2025: "RENT_FROM_COUNCIL"},
+                    "rent": {2025: 7800},
+                }
+            },
+        }
+    )
+    # SI 2006/214 reg 33(12). The pension uses the personal allowance.
+    # Tax on £1,430 plus either £4,000 or nothing is £1,086 or £286.
+    tax = 1086.0000 if counted else 286.0000
+    ctr_tax = "council_tax_reduction_income_tax_on_other_counted_income"
+    assert sim.calculate("income_tax", 2025)[0] == 2286.0000
+    income = sim.calculate("housing_benefit_applicable_income", 2025)[0]
+    assert income == 14000 + counted - tax
+    assert sim.calculate(ctr_tax, 2025)[0] == tax
+
+
+@pytest.mark.parametrize(
+    "uk, loss, receipts, expected",
+    [
+        (1200, 500, 0, 1200.0000),
+        (1000.01, 500, 0, 1000.0100),
+        (1200, 500, 1200, 200.0000),
+        (1200, 500, 3000, 1200.0000),
+        (6000, 3000, 0, 6000.0000),
+    ],
+)
+def test_unknown_expenses_and_unclaimed_losses(uk, loss, receipts, expected):
+    # Missing receipts imply no extra allowance above £1,000. A claim
+    # against general income under ITA s.120 has no separate input.
+    sim = landlord(
+        2025,
+        property_income=uk - loss,
+        overseas_property_income=-loss,
+        property_rental_income=receipts,
+    )
+    assert sim.calculate("taxable_property_income", 2025)[0] == pytest.approx(
+        expected, abs=0.001
+    )
+
+
+def test_scottish_finance_cost_assumption():
+    # The single cost is assigned to the profitable UK letting.
+    # (£14,900 - £12,570) × 19% - £900 × 20%.
+    sim = Simulation(
+        situation={
+            "people": {
+                "parent": {
+                    "age": {2025: 44},
+                    "employment_income": {2025: 14000},
+                    "property_income": {2025: 0},
+                    "overseas_property_income": {2025: -900},
+                    "property_rental_income": {2025: 2400},
+                    "property_finance_costs": {2025: 900},
+                },
+                "child": {"age": {2025: 6}},
+            },
+            "households": {
+                "home": {"members": ["parent", "child"], "region": {2025: "SCOTLAND"}}
+            },
+        }
+    )
+    assert sim.calculate("income_tax", 2025)[0] == pytest.approx(262.7000, abs=0.001)
