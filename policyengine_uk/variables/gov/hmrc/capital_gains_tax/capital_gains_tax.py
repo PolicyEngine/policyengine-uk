@@ -106,7 +106,9 @@ class capital_gains_tax(Variable):
         # each against what is left of the realised gains so inconsistent
         # inputs cannot exceed the total; the remainder is charged at the main
         # rates.
-        before_response = person("capital_gains_before_response", period) - income_taxed
+        before_response = max_(
+            0, person("capital_gains_before_response", period) - income_taxed
+        )
         response = person("capital_gains_behavioural_response", period)
         badr_response = person("capital_gains_badr_behavioural_response", period)
         after_response = before_response + response
@@ -116,13 +118,13 @@ class capital_gains_tax(Variable):
             capital_gains / where(has_after_response, after_response, 1),
             1,
         )
-        relief_gains = badr_gains_before_response(person, period)
+        relief_gains = badr_gains_before_response(person, period, before_response)
         other_gains = before_response - relief_gains
         # Gains under the two reliefs share one response, in proportion.
         has_relief_gains = relief_gains > 0
         investors_response = badr_response * where(
             has_relief_gains,
-            investors_relief_gains_before_response(person, period)
+            investors_relief_gains_before_response(person, period, before_response)
             / where(has_relief_gains, relief_gains, 1),
             0,
         )
