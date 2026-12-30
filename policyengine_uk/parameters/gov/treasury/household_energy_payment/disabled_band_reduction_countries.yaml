@@ -1,7 +1,8 @@
-description: Countries where the model tests the Household Energy Payment on the band charged after the disabled band reduction, so that a band E home charged at band D qualifies. The Scottish and Welsh rules are not included, because issue 3289 still needs their guidance to be read.
+description: Countries where the model tests the Household Energy Payment on the band charged after the disabled band reduction, so that a band E home charged at band D qualifies. Wales pays homes with the reduction in any band, which reduced_in_any_band_countries sets.
 values:
   0001-01-01:
     - ENGLAND
+    - SCOTLAND
 metadata:
   economy: false
   unit: list
@@ -10,3 +11,5 @@ metadata:
   reference:
     - title: £100 Household Energy Payment factsheet (eligible households benefiting from the disabled band reduction scheme)
       href: https://www.gov.uk/government/news/100-household-energy-payment-factsheet
+    - title: Scottish Government, Local government finance circular 11/2026 (dwellings treated as band A to D because of the reductions for disabled people)
+      href: https://www.gov.scot/publications/local-government-finance-circular-11-2026-gbp100-energy-payment-guidance-for-local-authorities/
