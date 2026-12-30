@@ -3,16 +3,15 @@ from policyengine_uk.utils.category_d_state_pension import assessed_category_d_m
 from policyengine_uk.utils.parameters import uk_fiscal_year_period
 
 
-def state_pension_data_year(person, period) -> int:
-    """The year state_pension_reported was observed: the dataset's first year,
-    or the period itself in a simulation without a dataset."""
+def state_pension_data_year(person):
+    """The dataset's first year, or None for person-specific observations."""
     simulation = person.simulation
     if simulation.dataset is not None:
         try:
             return min(simulation.dataset.years)
-        except Exception:
-            return period.start.year
-    return period.start.year
+        except (AttributeError, TypeError, ValueError):
+            pass
+    return None
 
 
 def over_age_on_basic_state_pension(person, period, age_addition_age):
@@ -59,8 +58,13 @@ class state_pension_age_addition(Variable):
     def formula(person, period, parameters):
         assessed = assessed_category_d_mode(person, period)
         p = parameters(period).gov.dwp.state_pension.age_addition
-        data_year = state_pension_data_year(person, period)
-        reported = person("state_pension_reported", data_year) > 0
+        from policyengine_uk.utils.state_pension import (
+            observation_years,
+            observed_report,
+        )
+
+        raw = observed_report(person, period, observation_years(person, period))
+        reported = raw > 0
         components = (
             add(person, period, ["basic_state_pension", "additional_state_pension"]) > 0
         )
@@ -100,7 +104,9 @@ class state_pension_age_addition(Variable):
         # A report that the increase leaves too small for the legislated
         # addition holds only the rest of it. A reformed addition is paid in
         # full beside a report that held the legislated one.
-        rest = max_(0, person("state_pension_reported", period) - increase)
+        if state_pension_data_year(person) is not None:
+            raw = person("state_pension_reported", period)
+        rest = max_(0, raw - increase)
         legislated = current_law_state_pension().age_addition(period).amount
         short = (increase >= 0) & ~assessed & (rest < legislated * WEEKS_IN_YEAR)
         return where(short, min_(addition, rest), addition)

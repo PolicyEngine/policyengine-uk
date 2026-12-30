@@ -241,7 +241,8 @@ REQUIRED_STORED_INPUTS = frozenset(
 # category of PIP or Adult Disability Payment, the Class 4 balance of
 # earlier losses, the evidence of earlier study for a maintenance loan, the
 # weeks already paid of Northern Ireland's PIP supplementary payment, the
-# mobility categories that vehicle excise duty reads for standard mobility, and
+# mobility categories that vehicle excise duty reads for standard mobility, the
+# State Pension report of a person the year's own input leaves out, and
 # the adoptions and foster placements that name a couple's responsible carer. A
 # single-year export warns about earlier inputs supplied after construction
 # and about earlier supplementary weeks supplied at construction too.
@@ -273,6 +274,7 @@ READS_EARLIER_INPUTS = frozenset(
         "pip_m_moving_around",
         "pip_m_planning_and_following_journeys",
         "pip_m_points",
+        "state_pension_reported",
         "trading_loss",
         "uc_is_adopter_in_first_year",
         "uc_is_responsible_foster_parent_of_child_under_one",
