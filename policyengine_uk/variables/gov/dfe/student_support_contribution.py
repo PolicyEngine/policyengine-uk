@@ -1,5 +1,11 @@
 from policyengine_uk.model_api import *
 from policyengine_uk.utils.single_precision import exact_amount, whole_pence
+from policyengine_uk.utils.student_parents import (
+    ParentsInAnotherFamily,
+    is_child_in_own_family,
+    parents_home_is_likely,
+)
+from policyengine_uk.utils.supplied_inputs import supplied_rows
 
 
 class student_support_contribution(Variable):
@@ -14,8 +20,9 @@ class student_support_contribution(Variable):
         "student's own income other than pay for work, their partner's "
         "residual income, or a dependent student's parents' residual income, "
         "less an amount for each dependent child of the couple, or each other "
-        "dependent child of the parents (Sch 4 paras 3 to 6). Students in a couple who share the household income "
-        "split the contribution (para 10). For a student who began since August "
+        "dependent child of the parents (Sch 4 paras 3 to 6). Partners who both "
+        "qualify for support on shared household income split the contribution "
+        "(para 10). For a student who began since August "
         "2016 the law limits this contribution and the one that reduces the "
         "maintenance loan to the maximum together (para 9(1B) and (2)), without "
         "saying which gives way. The model applies the maximum to this one "
@@ -50,8 +57,29 @@ def contribution_shares(person, period, dfe, assessed_income=None):
     student = person("student_support_is_claimant_or_partner", period) & person(
         "maintenance_loan_in_higher_education", period
     )
-    independent = person("age", period) >= dfe.maintenance_loans.independent_student_age
+    independent_age = dfe.maintenance_loans.independent_student_age
+    independent = person("age", period) >= independent_age
     shares_income = student & (person.benunit("is_married", period) | independent)
+    if not np.any(person.benunit.sum(shares_income) > 1):
+        return 1
+
+    eligible = person("maintenance_loan_eligible", period)
+    if assessed_income is not None:
+        # A placement abroad can qualify without a maintenance loan.
+        eligible = eligible | person("travel_grant_eligible", period)
+    if np.any(shares_income & ~eligible):
+        # An entry in another household must not veto the usual eligibility
+        # of a student whose own household gave no answer.
+        given = supplied_rows(person, "maintenance_loan_eligible", period)
+        eligible = eligible | (
+            ~given
+            & person("maintenance_loan_in_england_system", period)
+            & (person("age", period) >= 18)
+            & person("maintenance_loan_in_higher_education", period)
+        )
+    shares_income = shares_income & eligible
+    if np.any(person.benunit.sum(shares_income) > 1):
+        shares_income &= ~assessed_as_parents(person, period, independent_age, eligible)
     count = person.benunit.sum(shares_income)
     if assessed_income is not None:
         # Travel Grant can have a separate assessment for each partner.
@@ -59,3 +87,35 @@ def contribution_shares(person, period, dfe, assessed_income=None):
         total = person.benunit.sum(where(shares_income, pence, 0))
         shares_income = shares_income & (total == count * pence)
     return where(shares_income, count, 1)
+
+
+def assessed_as_parents(person, period, independent_age, eligible):
+    """Paragraph 3(4) separates parents whose child has a parent-assessed award."""
+    family = person.benunit
+    claimant = person("is_claimant_or_partner", period)
+    dependent = (
+        eligible
+        & (person("age", period) < independent_age)
+        & ~(claimant & family("is_married", period) & family("is_couple", period))
+        & ~person("is_parent", period)
+        & ~person("maintenance_loan_self_supported", period)
+        & ~person("maintenance_loan_care_leaver", period)
+    )
+    if not np.any(dependent):
+        return np.zeros_like(dependent)
+    here = is_child_in_own_family(person, period, independent_age)
+    result = family.any(dependent & here)
+    if np.any(dependent & claimant & ~here):
+        parents = ParentsInAnotherFamily(person, period)
+        arrangement = person("maintenance_loan_living_arrangement", period)
+        at_home = arrangement == arrangement.possible_values.LIVING_WITH_PARENTS
+        child = dependent & claimant & ~here & parents.found
+        child &= at_home | parents_home_is_likely(
+            person, period, parents, independent_age
+        )
+        # Map each child back to just the family whose income counts.
+        for representative, candidate in parents.families:
+            result |= family.any(representative) & person.household.any(
+                child & candidate
+            )
+    return result

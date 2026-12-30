@@ -1,0 +1,145 @@
+"""Education (Student Support) Regulations 2011, Schedule 4 paras 3, 9 and 10."""
+
+import pytest
+
+from policyengine_uk import Simulation
+
+pytestmark = pytest.mark.usefixtures("cloned_uk_tax_benefit_system")
+
+
+def students(year, first, second, other=None, separate=False, married=None):
+    people = {}
+    units = {"partners": {"members": ["a", "b"]}}
+    if married is not None:
+        units["partners"]["is_married"] = {year: married}
+    homes = {"home": {"members": ["a", "b"], "region": {year: "LONDON"}}}
+    members = {"a": first, "b": second}
+    if other:
+        members["c"] = other
+        units["other"] = {"members": ["c"]}
+        if separate:
+            homes["other"] = {"members": ["c"], "region": {year: "LONDON"}}
+        else:
+            homes["home"]["members"].append("c")
+    for name, facts in members.items():
+        values = {"age": 30, "maintenance_loan_in_higher_education": True, **facts}
+        people[name] = {key: {year: value} for key, value in values.items()}
+    return Simulation(
+        situation={"people": people, "benunits": units, "households": homes}
+    )
+
+
+TRAVEL = {
+    "travel_grant_abroad_placement": True,
+    "travel_grant_eligible_expenses": 8_000,
+}
+
+
+@pytest.mark.parametrize(
+    "income, award", [(94_009.30, 1_487), (50_000, 6_529), (100_000, 1_487)]
+)
+def test_partner_without_award(income, award):
+    # £7,697 less 6,210 (capped) or 1,168 complete steps, with no division.
+    first = dict(
+        TRAVEL,
+        age=61,
+        maintenance_loan_eligible=True,
+        employment_income_before_lsr=income + 1_130,
+        travel_grant_income_assessed_support=True,
+    )
+    second = dict(
+        age=62, maintenance_loan_eligible=False, employment_income_before_lsr=income
+    )
+    assert students(2024, first, second).calculate("travel_grant", 2024)[0] == award
+
+
+@pytest.mark.parametrize(
+    "income, independent, award",
+    [
+        (94_009.30, False, 1_487),
+        (50_000, False, 6_529),
+        (94_009.30, True, 4_592),
+        (50_000, True, 7_113),
+    ],
+)
+def test_student_parents(income, independent, award):
+    # Only the independent twin leaves the parents sharing 6,210 or 1,168.
+    first = dict(TRAVEL, age=50, dividend_income=income)
+    second = dict(age=49, dividend_income=1_130)
+    child = dict(age=20, maintenance_loan_self_supported=independent)
+    sim = students(2024, first, second, child)
+    assert sim.calculate("travel_grant", 2024)[0] == award
+
+
+@pytest.mark.parametrize(
+    "year, income, award",
+    [
+        (2016, 50_000, 1_620),  # 2,757 - 1,137
+        (2016, 87_933.22, 0),  # 5,366 complete steps exhaust 2,757
+        (2017, 50_000, 1_666),  # 2,834 - 1,168
+        (2024, 50_000, 2_270),  # 3,438 - 1,168
+    ],
+)
+def test_dependant_without_award(year, income, award):
+    first = dict(
+        maintenance_loan_eligible=True,
+        dividend_income=income,
+        adult_dependants_grant_adult_receives_student_finance=False,
+    )
+    sim = students(year, first, {"maintenance_loan_eligible": False})
+    assert sim.calculate("adult_dependants_grant", year)[0] == award
+
+
+def test_eligibility_entered_for_another_household():
+    partner = {"maintenance_loan_household_income": 50_000}
+    other = {"maintenance_loan_eligible": False}
+    sim = students(2024, {**TRAVEL, **partner}, partner, other, separate=True)
+    assert sim.calculate("student_support_contribution", 2024)[0] == 584
+    assert sim.calculate("travel_grant", 2024)[0] == 7_113
+
+
+def test_traveller_without_loan_and_unequal_assessment():
+    for income, award in [(50_000, 7_113), (50_000.01, 6_529)]:
+        first = dict(TRAVEL, travel_grant_household_income=50_000)
+        second = dict(
+            maintenance_loan_eligible=True, travel_grant_household_income=income
+        )
+        sim = students(2024, first, second)
+        assert sim.calculate("travel_grant", 2024)[0] == award
+
+
+@pytest.mark.parametrize(
+    "year, married, total",
+    [
+        (2015, True, 5_260),
+        (2016, True, 5_260),
+        (2024, True, 5_257),
+        (2024, None, 5_257),
+        (2024, False, 5_120),
+    ],
+)
+def test_under_25_partners(year, married, total):
+    # £1,204 contains 134 or 137 steps. An unmarried pair pays twice at 24.
+    partner = dict(
+        TRAVEL,
+        age=24,
+        travel_grant_eligible_expenses=3_000,
+        travel_grant_household_income=41_000,
+    )
+    sim = students(year, partner, partner, married=married)
+    assert sim.calculate("travel_grant", year).tolist() == [total / 2] * 2
+
+
+@pytest.mark.parametrize("income", [120_000, 150_000])
+def test_continuing_course_couple(income):
+    # £8,000 - £303 - £6,210 / 2 for each partner.
+    partner = dict(TRAVEL, travel_grant_household_income=income)
+    sim = students(2027, partner, partner)
+    assert sim.calculate("travel_grant", 2027).tolist() == [4_592, 4_592]
+
+
+def test_one_student_with_an_adult_dependant():
+    # £2,757 - floor((£64,000 - £39,796) / £8.97) = £59.
+    first = {"dividend_income": 64_000}
+    sim = students(2016, first, {"maintenance_loan_in_higher_education": False})
+    assert sim.calculate("adult_dependants_grant", 2016)[0] == 59
