@@ -61,6 +61,39 @@ def by_employee_schedule(person, period, parameters, amount):
     )
 
 
+def annual_director_ni(scale, earnings, *, split=False):
+    """Annual primary Class 1, optionally split into main and additional amounts.
+
+    Where the upper limit is above the primary threshold, the schedule applies
+    as it stands, with any band a reform adds. Where the two meet or cross,
+    there is no main band.
+    """
+    brackets = scale.brackets
+    if len(brackets) < 3 or brackets[1].threshold < brackets[2].threshold:
+        if not split:
+            return scale.calc(earnings)
+        # The scale leaves out bands without a finite threshold.
+        thresholds = [*scale.thresholds, np.inf, np.inf]
+        rates = [*scale.rates, 0, 0]
+        primary = rates[1] * np.minimum(
+            max_(earnings - thresholds[1], 0), thresholds[2] - thresholds[1]
+        )
+        return primary, rates[2] * max_(earnings - thresholds[2], 0)
+
+    if not split:
+        earnings = earnings.astype(np.float64)
+    # SSCBA 1992 s. 6(1)(a) gates the whole charge. Under s. 8(1) a
+    # crossed upper limit leaves the main band empty, but still starts
+    # the additional band once the earner is liable.
+    main, additional = brackets[1:3]
+    extra = where(
+        earnings > main.threshold,
+        additional.rate * max_(earnings - additional.threshold, 0),
+        0,
+    )
+    return (np.zeros_like(earnings), extra) if split else extra
+
+
 def director_paydays(person, year):
     """How many of the year's 12 paydays a director's annual charge covers.
 
