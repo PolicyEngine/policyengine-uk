@@ -9,7 +9,8 @@ class overseas_property_income(Variable):
         "Enter the overseas profit or loss already included in property_income, "
         "the total for UK and overseas lettings before the property allowance "
         "and residential finance costs. Enter a loss as a negative amount. "
-        "Leave blank for zero to treat the whole total as UK income."
+        "Leave blank only if you have never entered the overseas part. "
+        "When you enter property_income for a new year, enter it again, including zero."
     )
     definition_period = YEAR
     unit = GBP
