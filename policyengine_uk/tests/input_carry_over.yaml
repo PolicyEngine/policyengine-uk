@@ -74,10 +74,13 @@ stops:
   - young_carer_grant_last_application
 
 # In HOUSEHOLD_YEAR_SPECIFIC_INPUTS: the same, but only in a household situation.
-# In a dataset this year's recipients stand for each later year's.
+# In a dataset this year's recipients and buyers stand for each later year's.
 stops_in_a_household:
+  - additional_residential_property_purchased
   - maternity_allowance_reported
   - maternity_allowance_weeks
+  - non_residential_property_purchased
+  - property_purchased
   - ssmg_reported
   - statutory_maternity_pay
   - statutory_maternity_pay_weeks
@@ -652,10 +655,6 @@ known_faults:
     - uc_is_foster_parent_or_new_friend_or_family_carer
     - uc_is_temporarily_absent_from_claimant_household
     - working_tax_credit_run_on
-  3268:
-    - additional_residential_property_purchased
-    - non_residential_property_purchased
-    - property_purchased
   3217:
     - bsp_higher_instalments
     - bsp_instalments_received_before_year

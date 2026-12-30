@@ -9,7 +9,8 @@ class property_purchased(Variable):
         "only. Purchases of additional dwellings and of non-residential "
         "property are separate inputs, so a main-residence purchase never "
         "charges the higher rates for additional dwellings on the household's "
-        "other property."
+        "other property. Enter this for each year in which the household buys "
+        "a main residence."
     )
     entity = Household
     definition_period = YEAR

@@ -12,7 +12,8 @@ class additional_residential_property_purchased(Variable):
         "(property_purchased) does not imply one: the household's stock of "
         "other residential property (other_residential_property_value) is not "
         "a purchase, so this is nil unless set directly or by a dataset that "
-        "imputes additional-dwelling purchases."
+        "imputes additional-dwelling purchases. Enter the price for each year "
+        "in which the household buys an additional dwelling."
     )
     entity = Household
     definition_period = YEAR
