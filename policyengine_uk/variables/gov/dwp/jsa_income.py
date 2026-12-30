@@ -29,6 +29,8 @@ def income_related_jsa_award_on_reports(benunit, period, reported, members=None)
         return benunit.empty_array()
     if members is not None:
         reported = reported * members
+    if not (reported > 0).any():
+        return benunit.empty_array()
     couple = person("is_claimant_or_partner", period)
     couple_award = income_related_jsa_award(
         benunit, period, benunit.sum(reported * couple)

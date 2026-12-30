@@ -10,7 +10,7 @@ from policyengine_uk.utils.capital_valuation import (
 )
 from policyengine_uk.utils.household_subset import household_subset
 from policyengine_uk.utils.shared_calculations import shared_calculation
-from policyengine_uk.utils.supplied_inputs import supplied_input
+from policyengine_uk.utils.supplied_inputs import replaces_definition, supplied_input
 from policyengine_uk.variables.gov.dwp.can_claim_tax_credits_before_uc import (
     new_working_age_claim_before_uc,
 )
@@ -71,6 +71,13 @@ def esa_claims(unit, period, rules):
     """
     person = unit.members
     adult = person("is_claimant_or_partner", period)
+    candidates = (
+        adult
+        & person("uc_limited_capability_for_work", period)
+        & ~person("is_SP_age", period)
+    )
+    if not candidates.any():
+        return candidates, unit.empty_array()
     hours = person("esa_income_remunerative_work_hours", period)
     works_as_partner = (
         adult
@@ -79,9 +86,7 @@ def esa_claims(unit, period, rules):
     )
     other_works = unit.project(unit.sum(works_as_partner)) > works_as_partner
     claims = (
-        adult
-        & person("uc_limited_capability_for_work", period)
-        & ~person("is_SP_age", period)
+        candidates
         & ~person("esa_income_claimant_remunerative_work", period)
         & ~other_works
     )
@@ -139,13 +144,27 @@ def _assessed_award(benunit, period, parameters, benefit, new):
     # IS eligibility reads both awards. LCWRA also reads the person's own
     # ESA. Decide priority with neither new award in payment.
     inputs = {"jsa_income": benunit.empty_array(), "esa_income": benunit.empty_array()}
+    # With income-related ESA set to zero there is no family payment to
+    # attribute. Avoid screening permitted work to select its payee. Import
+    # locally because the payee calculation itself imports esa_income.
+    from policyengine_uk.variables.gov.dwp.has_own_esa_award import has_own_esa_award
+
+    person = benunit.members
+    if not replaces_definition(person, has_own_esa_award, period):
+        inputs["has_own_esa_award"] = (
+            (person("esa_contrib", period) > 0)
+            | person("has_assessed_esa_contrib_award", period)
+            | (person("esa_income_reported", period) > 0)
+        )
     with shared_calculation(benunit.simulation, period, inputs) as branch:
         unit = branch.populations["benunit"]
         person = unit.members
         adult = person("is_claimant_or_partner", period)
-        income_support = unit("income_support", period)
         claims, ignored = esa_claims(unit, period, dwp.ESA)
         esa = unit.any(claims)
+        if benefit == "esa_income" and not esa.any():
+            return esa, unit.empty_array()
+        income_support = unit("income_support", period)
         single = unit("is_single", period)
         if benefit == "esa_income":
             rules = dwp.ESA.income

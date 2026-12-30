@@ -44,6 +44,8 @@ def income_related_esa_award_on_reports(benunit, period, reported, members=None)
     rules = benunit.simulation.tax_benefit_system.parameters(period).gov.dwp.ESA
     if members is not None:
         reported = reported * members
+    if not (reported > 0).any():
+        return benunit.empty_array()
     couple = person("is_claimant_or_partner", period)
     couple_award = income_related_esa_award(
         benunit, period, benunit.sum(reported * couple)
