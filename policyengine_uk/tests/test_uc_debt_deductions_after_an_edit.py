@@ -337,6 +337,16 @@ def test_subsample_keeps_current_law_health_element():
     )
 
 
+def test_a_capital_gains_rate_works_out_no_universal_credit():
+    # The rate reads capital gains tax alone. Universal Credit for a whole
+    # survey takes too much memory at this point.
+    case = singles(age=45, employment_income=60_000, capital_gains=50_000)
+    sim = Simulation(situation=case, reform=REFORM)
+    rate = sim.calculate("marginal_tax_rate_on_capital_gains", 2026)
+    assert rate == pytest.approx([0.24], abs=1e-4)
+    assert not sim.get_holder(AWARD).get_known_periods()
+
+
 def test_a_subset_shares_the_remembered_entries():
     from policyengine_uk.utils.current_law import built_inputs
     from policyengine_uk.utils.household_subset import household_subset

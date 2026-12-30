@@ -4,6 +4,7 @@ from policyengine_uk.utils.marginal_rates import marginal_rate_step
 from policyengine_uk.utils.measurement_branches import (
     held_behavioural_responses,
     hold_behavioural_responses,
+    hold_deduction_status,
     retained_input_variables,
 )
 
@@ -54,6 +55,7 @@ class marginal_tax_rate_wrt_employer_cost(Variable):
                     ):
                         alt_simulation.delete_arrays(variable)
                 hold_behavioural_responses(alt_simulation, period, held_responses)
+                hold_deduction_status(simulation, alt_simulation, period)
                 alt_simulation.set_input(
                     "employment_income",
                     period,
