@@ -1,10 +1,14 @@
 """Precision records follow the period stored by Core (#3673)."""
 
 import numpy as np
+import pandas as pd
 import pytest
 from policyengine_core.periods import period
 
-from policyengine_uk import Simulation
+from policyengine_uk import Microsimulation, Simulation
+from policyengine_uk.data.dataset_schema import UKSingleYearDataset
+from policyengine_uk.data.economic_assumptions import extend_single_year_dataset
+from policyengine_uk.system import system
 from policyengine_uk.utils.entered_fractions import entered_in_fractions
 
 PAY = "employment_income_before_lsr"
@@ -50,6 +54,42 @@ def test_overwrite_in_a_branch_leaves_the_original_and_omitted_row_alone():
 def test_other_periods_do_not_mark_the_calendar_year(when):
     sim = Simulation(situation={"people": {"a": {PAY: {when: 40_200.001}}}})
     assert not entered_in_fractions(sim.persons, PAY, period(2026)).any()
+
+
+def test_a_dataset_marks_the_fraction_without_its_amount():
+    # Projected amounts are seldom in whole pence, so a survey has a mark for
+    # nearly every input and year. One byte each fits into memory, eight don't.
+    data = UKSingleYearDataset(
+        person=pd.DataFrame(
+            {
+                "person_id": [0, 1],
+                "person_benunit_id": [0, 1],
+                "person_household_id": [0, 1],
+                "age": [40, 40],
+                "employment_income": [40_200.001, 40_200.0],
+            }
+        ),
+        benunit=pd.DataFrame({"benunit_id": [0, 1]}),
+        household=pd.DataFrame(
+            {
+                "household_id": [0, 1],
+                "household_weight": [1.0, 1.0],
+                "region": ["LONDON"] * 2,
+                "tenure_type": ["OWNED_OUTRIGHT"] * 2,
+                "council_tax": [0.0, 0.0],
+                "rent": [0.0, 0.0],
+            }
+        ),
+        fiscal_year=2026,
+    )
+    sim = Microsimulation(dataset=extend_single_year_dataset(data, system.parameters))
+    marks = sim._entered_fractions
+    assert marks and {lost.dtype for lost in marks.values()} == {np.dtype(bool)}
+    assert entered_in_fractions(sim.persons, PAY, period(2026)).tolist() == [
+        True,
+        False,
+    ]
+    assert np.isfinite(sim.calculate("income_tax", 2026)).all()
 
 
 def test_childcare_keeps_the_entered_penny_for_the_stored_year():
