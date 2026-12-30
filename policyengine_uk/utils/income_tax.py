@@ -584,7 +584,7 @@ def starting_rate_limit_used_by_relief_at_source(person, period):
     hidden = in_law - np.maximum(0, left)
 
     income_tax = person.simulation.tax_benefit_system.parameters(
-        str(period)
+        period.start
     ).gov.hmrc.income_tax
     rates = income_tax.rates
     extra_band = 0
@@ -897,7 +897,7 @@ def dividend_tax_credit_on_taxed_dividends(person, period):
     credit together, and falls in proportion to the allowances set against them
     (ITTOIA 2005 s. 397(1) and (3)).
     """
-    parameters = person.simulation.tax_benefit_system.parameters(str(period))
+    parameters = person.simulation.tax_benefit_system.parameters(period.start)
     credit = parameters.gov.hmrc.income_tax.rates.dividend_tax_credit
     if not credit:
         return 0

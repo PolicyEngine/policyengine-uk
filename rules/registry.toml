@@ -908,7 +908,7 @@ reason = "Shared helper. It reads who is in a later year, to line them up with t
 rule = "core.formulas.parameters-argument"
 path = "policyengine_uk/utils/income_tax.py"
 function = "dividend_tax_credit_on_taxed_dividends"
-finding = "person.simulation.tax_benefit_system.parameters(str(period))"
+finding = "person.simulation.tax_benefit_system.parameters(period.start)"
 reason = "The shared tax split needs the dividend credit for the calculation year, including in means tests that pass only a person and period."
 
 [[include.exception]]
@@ -1518,7 +1518,7 @@ until = "Core adds listed amounts in exact pence while preserving its entity and
 rule = "core.formulas.parameters-argument"
 path = "policyengine_uk/utils/income_tax.py"
 function = "starting_rate_limit_used_by_relief_at_source"
-finding = "person.simulation.tax_benefit_system.parameters(str(period))"
+finding = "person.simulation.tax_benefit_system.parameters(period.start)"
 reason = "It is called with a person and a period, from formulas that differ in their arguments, so it takes the parameters from the simulation."
 until = "Every formula that calls it passes its parameters"
 
