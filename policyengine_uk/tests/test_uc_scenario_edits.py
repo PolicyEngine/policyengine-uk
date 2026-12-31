@@ -115,9 +115,10 @@ def test_explicit_pay_array_replaces_both_responses():
 
 
 def test_first_award_on_a_pay_step_after_a_response():
-    reform = uc_reform("means_test.reduction_rate", 0.40)
-    reform["gov.simulation.labour_supply_responses.substitution_elasticity"] = {
-        "2026": 0.1
+    elasticity = "gov.simulation.labour_supply_responses.substitution_elasticity"
+    reform = {
+        **uc_reform("means_test.reduction_rate", 0.40),
+        elasticity: {"2026": 0.1},
     }
     sim = Simulation(
         situation=singles(age=35, employment_income=10608, care_hours=35, iidb=1300),
