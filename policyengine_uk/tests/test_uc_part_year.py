@@ -101,12 +101,13 @@ def test_limits(penny):
     "other, expected",
     [
         ({"is_blind": True}, [0, 6176.5200]),
-        ({"is_disabled_for_benefits": True}, [1977.4800, 0]),
-        ({"pip_dl_category": "STANDARD", "pip_dl": 1994.20}, [988.7400, 0]),
-        ({"pip_dl_category": "ENHANCED", "pip_dl": 2979.60}, [0, 3088.2600]),
+        # Reg 24(2): one higher DLA month leaves 11 generic lower months,
+        # or is followed by six standard or enhanced PIP months.
+        ({"is_disabled_for_benefits": True}, [1812.6900, 514.7100]),
+        ({"pip_dl_category": "STANDARD", "pip_dl": 1994.20}, [988.7400, 514.7100]),
+        ({"pip_dl_category": "ENHANCED", "pip_dl": 2979.60}, [0, 3602.9700]),
     ],
 )
-def test_largest_addition(other, expected):
-    # One month at £514.71 loses to six at £164.79.
+def test_higher_month_with_other_entitlement(other, expected):
     awards = {"dla_sc": 496.60, "dla_sc_category": "HIGHER", **other}
     assert additions(awards) == pytest.approx(expected, abs=0.01)

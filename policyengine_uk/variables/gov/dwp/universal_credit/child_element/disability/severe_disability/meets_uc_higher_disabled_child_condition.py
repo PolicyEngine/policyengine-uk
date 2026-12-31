@@ -12,7 +12,7 @@ class meets_uc_higher_disabled_child_condition(Variable):
         "blindness limb and qualifying DLA care or PIP daily living awards. "
         "For a known award category the amount divided by 52 weeks at that "
         "rate estimates the share of the year covered, capped at one. "
-        "The largest annual addition wins. Without a category the model "
+        "Any higher period qualifies, even at a zero rate. Without a category the model "
         "retains the full-year paid-amount proxies and their tolerances. "
         "Highest-rate CDP care and enhanced ADP daily living awards also "
         "qualify. The model reads paid awards. The child amount separately checks "
@@ -26,11 +26,5 @@ class meets_uc_higher_disabled_child_condition(Variable):
     )
 
     def formula(person, period, parameters):
-        p = parameters(period).gov.dwp.universal_credit.elements.child
-        lower, higher = award_shares(person, period, parameters)
-        # A full higher entitlement still excludes the lower tier if a
-        # reform sets the higher amount to zero.
-        return (higher == 1) | (
-            (higher > 0)
-            & (higher * p.severely_disabled.amount >= lower * p.disabled.amount)
-        )
+        _, higher = award_shares(person, period, parameters)
+        return higher > 0

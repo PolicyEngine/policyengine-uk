@@ -12,8 +12,9 @@ class uc_individual_disabled_child_element(Variable):
         "The lower disabled child addition, for a child or qualifying young "
         "person with an award of disability living allowance, personal "
         "independence payment, Child Disability Payment or Adult Disability "
-        "Payment who does not meet the higher condition. The model also "
-        "accepts the generic disability input (is_disabled_for_benefits)."
+        "Payment for periods outside the higher tier. Successive benefits "
+        "add up to at most a year. The generic disability input "
+        "(is_disabled_for_benefits) covers all remaining periods."
     )
     reference = (
         "https://www.legislation.gov.uk/uksi/2013/376/regulation/24",
@@ -26,5 +27,7 @@ class uc_individual_disabled_child_element(Variable):
             "is_child_or_qualifying_young_person_for_universal_credit", period
         ) & ~person("is_uc_claimant", period)
         higher_condition = person("meets_uc_higher_disabled_child_condition", period)
-        lower, _ = award_shares(person, period, parameters)
-        return (child & ~higher_condition) * p.amount * MONTHS_IN_YEAR * lower
+        lower, higher = award_shares(person, period, parameters)
+        # A direct higher condition without a measured share covers the year.
+        full_override = higher_condition & (higher == 0)
+        return (child & ~full_override) * p.amount * MONTHS_IN_YEAR * lower

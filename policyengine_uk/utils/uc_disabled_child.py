@@ -8,7 +8,7 @@ from policyengine_uk.utils.supplied_inputs import is_supplied_input
 
 
 def component_shares(person, period, component, rates, higher_proxy=None):
-    """Return lower and higher shares. Mobility only gives the lower tier."""
+    """Return paid and higher shares. Mobility only gives the lower tier."""
     amount = person(component, period)
     name = component + "_category"
     category = person(name, period)
@@ -35,11 +35,11 @@ def component_shares(person, period, component, rates, higher_proxy=None):
     if higher_proxy is None:
         return paid, 0
     higher = np.where(known, top * paid, higher_proxy)
-    return np.where(higher > 0, 0, paid), higher
+    return paid, higher
 
 
 def award_shares(person, period, parameters):
-    """Compare additions separately for each person, without filling gaps."""
+    """Add successive benefits, reserving higher periods before lower ones."""
     gov = parameters(period).gov
     dwp = gov.dwp
     child = dwp.universal_credit.elements.child
@@ -86,16 +86,19 @@ def award_shares(person, period, parameters):
     higher = person("is_blind", period)
     qualifying = child.disabled.qualifying_benefits
     for benefit, (care, mobility, rates, mobility_rates, proxy) in awards.items():
-        low, high = component_shares(person, period, care, rates, proxy)
-        higher = np.maximum(higher, high)
+        care_share, high = component_shares(person, period, care, rates, proxy)
+        higher = higher + high
         if benefit in qualifying:
             mobile, _ = component_shares(person, period, mobility, mobility_rates)
+            # Components can overlap. Only the longer duration is certain,
+            # and its higher periods already count towards the higher tier.
+            share = np.maximum(care_share, mobile)
             # A supplied total alone carries no information about duration.
-            share = np.maximum(low, mobile)
             total_only = (person(care, period) <= 0) & (person(mobility, period) <= 0)
             paid = positive_award(person, period, benefit)
-            lower = np.maximum(lower, paid * np.where(total_only, 1, share))
+            lower = lower + paid * np.maximum(0, np.where(total_only, 1, share) - high)
     for benefit in qualifying:
         if benefit not in awards:
             lower = np.maximum(lower, positive_award(person, period, benefit))
-    return lower, higher
+    higher = np.minimum(higher, 1)
+    return np.minimum(lower, 1 - higher), higher
