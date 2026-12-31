@@ -1,7 +1,7 @@
 # UC regs 5, 22, 24, 33 and 34. Count April to August as five periods.
 - name: London parent with upper-secondary pupil keeps child amount but only five months of childcare
   period: 2026
-  absolute_error_margin: 0.01
+  absolute_error_margin: 0.001
   input:
     people:
       parent:
@@ -26,7 +26,7 @@
 
 - name: Tertiary student born on 31 August loses child and disability amounts together
   period: 2026
-  absolute_error_margin: 0.01
+  absolute_error_margin: 0.001
   input:
     people:
       parent:
@@ -51,7 +51,7 @@
 
 - name: Northern Ireland birthday on 1 September runs to the following year
   period: 2026
-  absolute_error_margin: 0.01
+  absolute_error_margin: 0.001
   input:
     people:
       parent:
@@ -75,7 +75,7 @@
 
 - name: A September-born 17-year-old leaves a younger sibling first from September
   period: 2026
-  absolute_error_margin: 0.01
+  absolute_error_margin: 0.001
   input:
     people:
       parent:
@@ -104,7 +104,7 @@
 
 - name: With education imputed a 6 April birthday ends only childcare
   period: 2026
-  absolute_error_margin: 0.01
+  absolute_error_margin: 0.001
   input:
     people:
       parent:
@@ -126,7 +126,7 @@
 
 - name: An award exhausted after August keeps the five earlier payments
   period: 2026
-  absolute_error_margin: 0.01
+  absolute_error_margin: 0.001
   input:
     people:
       parent:
@@ -152,7 +152,7 @@
 
 - name: The June 2023 childcare increase applies to three of the five eligible periods
   period: 2023
-  absolute_error_margin: 0.01
+  absolute_error_margin: 0.001
   input:
     people:
       parent:

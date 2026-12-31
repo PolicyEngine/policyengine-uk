@@ -196,9 +196,9 @@ def test_supplied_september_status_matches_birthday(use_date):
         parent[flag], younger[flag], older[flag] = False, True, True
     sim = lone_parent(parent, [younger, older])
     # 5/12 of £1,020 plus the unchanged £10,297.80 award.
-    assert sim.calculate(ELEMENT, YEAR)[0] == pytest.approx(425, abs=0.01)
+    assert sim.calculate(ELEMENT, YEAR)[0] == pytest.approx(425, abs=0.001)
     assert sim.calculate("universal_credit", YEAR)[0] == pytest.approx(
-        10_722.80, abs=0.01
+        10_722.80, abs=0.001
     )
 
 
@@ -272,7 +272,7 @@ def test_september_input_preserves_other_families_birthdays():
     )
     # £1,200 x 85% x 5/12 for either child reaching the boundary.
     np.testing.assert_allclose(
-        sim.calculate(ELEMENT, YEAR)[::2], [0, 425, 425, 0], atol=0.01
+        sim.calculate(ELEMENT, YEAR)[::2], [0, 425, 425, 0], atol=0.001
     )
     # A subsequent full-array input explicitly sets every row.
     sim.set_input(flag, YEAR, [False] * sim.persons.count)
@@ -470,17 +470,17 @@ def test_september_omissions_in_household_subset(subset):
             for copy in (single, single.clone(), single.get_branch("copy")):
                 # Five assessment periods at £425.
                 assert copy.calculate(ELEMENT, YEAR)[0] == pytest.approx(
-                    2_125, abs=0.01
+                    2_125, abs=0.001
                 )
     else:
         # Without childcare the taper exhausts the award. Deductions
         # and the remaining award therefore run for five periods only.
         assert sim.calculate("uc_deductions", YEAR)[0] == pytest.approx(
-            400.14 * 0.15 * 5, abs=0.01
+            400.14 * 0.15 * 5, abs=0.001
         )
         assert sim.calculate("uc_award_carries_deductions", YEAR)[0]
         assert sim.calculate("universal_credit", YEAR)[0] == pytest.approx(
-            3_987.35 * 5 / 12, abs=0.01
+            3_987.35 * 5 / 12, abs=0.001
         )
 
 
@@ -550,6 +550,8 @@ def test_education_entered_only_for_another_family():
     # The second pupil keeps the age-imputed non-advanced course.
     # Reg 24 gives £339 for five or twelve periods. Both lose childcare.
     np.testing.assert_allclose(
-        sim.calculate("uc_child_element", YEAR)[::2], [1695, 4068], atol=0.01
+        sim.calculate("uc_child_element", YEAR)[::2], [1695, 4068], atol=0.001
     )
-    np.testing.assert_allclose(sim.calculate(ELEMENT, YEAR)[::2], [425, 425], atol=0.01)
+    np.testing.assert_allclose(
+        sim.calculate(ELEMENT, YEAR)[::2], [425, 425], atol=0.001
+    )

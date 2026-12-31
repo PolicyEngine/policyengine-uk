@@ -601,13 +601,13 @@ def test_exempt_families_have_no_cap_and_others_the_statutory_cap(drawn):
                     assert np.isinf(cap[i])
                 else:
                     assert cap[i] == pytest.approx(
-                        (5 * first + 7 * last) / 12, abs=0.01
+                        (5 * first + 7 * last) / 12, abs=0.001
                     )
                 welfare = total[part][i]
                 early_cut = 0 if exempt[i] else max(welfare - first, 0)
                 late_cut = 0 if late_exempt else max(welfare - last, 0)
                 assert reduction[i] == pytest.approx(
-                    (5 * early_cut + 7 * late_cut) / 12, abs=0.01
+                    (5 * early_cut + 7 * late_cut) / 12, abs=0.001
                 )
             elif exempt[i]:
                 assert np.isinf(cap[i]) and reduction[i] == 0, (scheme, units[i])

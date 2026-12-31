@@ -215,7 +215,7 @@
   # 2026-27: born 6 April 2010, before 6 April 2017, so the higher first-child
   # amount is 5 x 351.88 to August. Reg 22 gives 5 x 710 without housing.
   # Maximum = 12 x 424.90 standard allowance + 1,759.40.
-  absolute_error_margin: 0.01
+  absolute_error_margin: 0.001
   period: 2026
   input:
     people:
@@ -268,7 +268,7 @@
 - name: In 2025-26 the youngest gains the element from September under the two-child limit.
   # Reg 24A gives 5 x 339 for the eldest, 12 x 292.81 for the second
   # and 7 x 292.81 for the youngest. Both younger children were born after April 2017.
-  absolute_error_margin: 0.01
+  absolute_error_margin: 0.001
   period: 2025
   input:
     people:
