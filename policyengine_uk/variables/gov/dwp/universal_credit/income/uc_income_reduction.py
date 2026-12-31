@@ -38,10 +38,12 @@ class uc_income_reduction(Variable):
             # maximum still includes the standard allowance, so recover
             # the award from the maximum and reduction in each part.
             taken, maximum = weighted_amount(*parts)
+            # When both maxima include the allowance, the two expressions
+            # are equivalent. Keep the original precision in those cases.
+            loses_award = (parts[0][1] > 0) & (parts[1][1] == 0)
+            reduction = where(loses_award, maximum_credit - (maximum - taken), taken)
             nothing_left = np.all([part[0] == part[1] for part in parts], axis=0)
-            reduction = where(
-                nothing_left, maximum_credit, maximum_credit - (maximum - taken)
-            )
+            reduction = where(nothing_left, maximum_credit, reduction)
         student_income = benunit.sum(
             counted_student_income(benunit, period, parameters)
         )
