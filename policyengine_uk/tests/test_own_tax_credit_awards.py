@@ -73,7 +73,7 @@ def test_either_owner_can_report(credit, reverse):
     # Daily rates rounded up to pennies, 365 days, no withdrawal.
     amount = 5956.8000 if credit == "working" else 4004.0500
     assert sim.calculate(f"{credit}_tax_credit", 2024).tolist() == pytest.approx(
-        [0] * 4 + [amount, amount], abs=0.01
+        [0] * 4 + [amount, amount], abs=0.001
     )
 
 
@@ -101,7 +101,7 @@ def test_own_award_excludes_student(credit, reverse):
         ("child_tax_credit", 4004.0500, 8176.0000),
     ):
         assert sim.calculate(variable, 2024).tolist() == pytest.approx(
-            [0, remaining, 0, full, full, full], abs=0.01
+            [0, remaining, 0, full, full, full], abs=0.001
         )
 
 
@@ -116,7 +116,7 @@ def test_own_award_and_claim_ownership_together():
     # A worker with their own claim keeps basic and 30-hour elements
     # (6.68 + 2.79) x 365, without the lone parent element.
     assert sim.calculate("working_tax_credit", 2024).tolist() == pytest.approx(
-        [0, 3456.5500, 0], abs=0.01
+        [0, 3456.5500, 0], abs=0.001
     )
     assert sim.calculate("WTC_lone_parent_element", 2024).tolist() == [0, 0, 0]
     assert sim.calculate("WTC_childcare_element", 2024).tolist() == [0, 0, 0]
@@ -188,7 +188,7 @@ def test_joint_credit_correction(year, credit, reverse):
     # £1.49 + £7.60 for CTC and £5.36 + £5.50 + £2.22 for WTC, for 366 days.
     amount = 3326.9400 if credit == "child" else 4787.2800
     assert sim.calculate(f"{credit}_tax_credit", year).tolist() == pytest.approx(
-        [0.0000 if year < 2015 else amount], abs=0.01
+        [0.0000 if year < 2015 else amount], abs=0.001
     )
     sim = families(*units, [WORKER, {"age": 8, report: 1}], **options)
     assert sim.calculate(f"would_claim_{code}", year).tolist() == [
@@ -221,11 +221,11 @@ def test_sixteenth_birthday_awards(reverse):
     # Annual proxy until daily responsibility is modelled. SI 2002/2008
     # regs 7-8: 365 x (1.50 + 9.47 + 11.43), plus 365 x 9.47 per sibling.
     assert sim.calculate("child_tax_credit", 2024).tolist() == pytest.approx(
-        [8176.0000, 11632.5500, 8176.0000, 11632.5500, 0.0000], abs=0.01
+        [8176.0000, 11632.5500, 8176.0000, 11632.5500, 0.0000], abs=0.001
     )
     # Basic and lone-parent elements for 365 days at £6.68 + £6.85.
     assert sim.calculate("working_tax_credit", 2024).tolist() == pytest.approx(
-        [0.0000, 0.0000, 4938.4500, 4938.4500, 0.0000], abs=0.01
+        [0.0000, 0.0000, 4938.4500, 4938.4500, 0.0000], abs=0.001
     )
 
 
@@ -245,7 +245,7 @@ def test_sixteenth_birthday_boundaries():
     # An explicit zero date leaves the annual age test in place.
     sim = families(*units)
     assert sim.calculate("child_tax_credit", 2024).tolist() == pytest.approx(
-        [0.0000, 0.0000, 8176.0000, 8176.0000, 0.0000] * 2, abs=0.01
+        [0.0000, 0.0000, 8176.0000, 8176.0000, 0.0000] * 2, abs=0.001
     )
     # A date derived from age alone can also fall on 6 October.
     young = student(age=16, months_since_last_birthday=0, working_tax_credit_reported=1)
