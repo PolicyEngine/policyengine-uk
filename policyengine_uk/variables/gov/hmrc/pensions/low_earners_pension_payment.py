@@ -275,7 +275,7 @@ def relief_at_source_rules(person, period, parameters):
     scotland = rates.scotland.rates
     # In 2017-18 the three bands were basic, higher and additional.
     # Only the later scales have a starter band before the basic rate.
-    starter = len(scotland.rates) > 3 and scotland.rates[1] > scotland.rates[0]
+    starter = len(scotland.rates) > 3
     scottish_basic = 1 if starter else 0
     scottish = person("pays_scottish_income_tax", period)
     return (
