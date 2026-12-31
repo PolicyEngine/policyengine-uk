@@ -1,5 +1,8 @@
 from policyengine_uk.model_api import *
-from policyengine_uk.utils.single_precision import whole_pence
+
+# Unrounded notional tax can put equality about £0.0026 high per year.
+# Half an odd penny of pension (£0.005) is a genuine excess under reg 45.
+ANNUAL_EARNINGS_TOLERANCE_GBP = 0.004
 
 
 class esa_income_claimant_remunerative_work(Variable):
@@ -40,19 +43,19 @@ class esa_income_claimant_remunerative_work(Variable):
     def formula(person, period, parameters):
         exempt_work = parameters(period).gov.dwp.ESA.exempt_work
 
-        # Compare in annual pence. Rounding each week to pence would
-        # discard an annual penny above the limit (reg 45).
-        def annual_pence(weekly):
-            return whole_pence(np.asarray(weekly, dtype=np.float64) * WEEKS_IN_YEAR)
+        def annual(weekly):
+            return np.asarray(weekly, dtype=np.float64) * WEEKS_IN_YEAR
 
-        earnings = annual_pence(person("esa_exempt_work_earnings", period))
+        earnings = annual(person("esa_exempt_work_earnings", period))
+
+        def within(limit):
+            return earnings <= annual(limit) + ANNUAL_EARNINGS_TOLERANCE_GBP
+
         hours = person("esa_income_remunerative_work_hours", period)
         # Reg 45(2): earnings of no more than the lower limit (with no
         # earnings, any hours are unpaid or within it).
-        within_lower_limit = earnings <= annual_pence(exempt_work.lower_earnings_limit)
+        within_lower_limit = within(exempt_work.lower_earnings_limit)
         # Reg 45(4): permitted work.
         higher = person("esa_exempt_work_higher_earnings_limit", period)
-        permitted_work = (hours < exempt_work.hours_limit) & (
-            earnings <= annual_pence(higher)
-        )
+        permitted_work = (hours < exempt_work.hours_limit) & within(higher)
         return ~(within_lower_limit | permitted_work)
