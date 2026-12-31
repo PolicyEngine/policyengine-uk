@@ -27,13 +27,13 @@ def test_pensioner_carer_trading_tax(cloned_uk_tax_benefit_system):
             np.testing.assert_allclose(
                 sim.calculate("carers_allowance_earnings", 2026),
                 earnings,
-                atol=0.01,
+                atol=0.001,
                 rtol=0,
             )
             np.testing.assert_allclose(
                 sim.calculate("carers_allowance", 2026),
                 86.45 * 52 if earnings * 7 < 204.01 * 365 else 0,
-                atol=0.01,
+                atol=0.001,
                 rtol=0,
             )
 
@@ -51,6 +51,6 @@ def test_working_age_partner_keeps_ordinary_allowance():
         np.testing.assert_allclose(
             sim.calculate("carers_allowance_earnings", 2026),
             [16_000 if age == 70 else 16_000 - 686 - 205.80 for age in ages],
-            atol=0.01,
+            atol=0.001,
             rtol=0,
         )

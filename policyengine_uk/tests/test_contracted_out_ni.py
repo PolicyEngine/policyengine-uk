@@ -276,7 +276,7 @@ def test_contracted_out_director_carer_limit(offset):
         "carers_allowance_care_charges", 2015, np.array([5517 - offset * 0.52])
     )
     assert sim.calculate("carers_allowance", 2015)[0] == pytest.approx(
-        62.10 * 52 if offset <= 0 else 0, abs=0.01
+        62.10 * 52 if offset <= 0 else 0, abs=0.001
     )
 
 
