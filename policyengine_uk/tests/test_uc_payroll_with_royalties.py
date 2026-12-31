@@ -34,8 +34,8 @@ def test_payroll_with_royalties_and_casual_work():
             },
         }
     )
-    # £1,300 + £83.34 - £75 - £20.16 = £1,288.18 before the
-    # £0.08 × 20% / 12 tax estimate. Royalties come off in full.
-    # £728.84 - 55% × (£1,288.18 - £710) - £10 = £400.84 to pennies.
+    # Reg 55(5)(b): £1,300 + £83.34 - £75 - £20.16 = £1,288.18.
+    # Reg 66 royalties come off in full, so the unrounded amount is
+    # £728.84 - 55% × (£1,288.18 - £710) - £10 = £400.841.
     monthly = sim.calculate("universal_credit", 2026)[0] / 12
-    assert monthly == pytest.approx(400.8400, abs=0.005)
+    assert monthly == pytest.approx(400.8410, abs=0.005)

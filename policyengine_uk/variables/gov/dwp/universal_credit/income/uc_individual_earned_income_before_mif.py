@@ -20,11 +20,10 @@ class uc_individual_earned_income_before_mif(Variable):
         "The employment tax deduction can use reported payroll tax for the "
         "year. Miscellaneous earnings exclude royalties, trust income and "
         "overseas pensions counted in uc_unearned_miscellaneous_income. "
-        "In Great Britain the deduction adds estimated tax on the remaining "
-        "taxable earnings above pay to the reported payroll tax. "
-        "The annual estimate applies without "
-        "a report, for taxable basic income counted as earnings, and for "
-        "mixed payroll and taxable miscellaneous earnings in Northern Ireland. "
+        "A qualifying report replaces the whole non-trade tax estimate in "
+        "all four nations. No estimated tax on casual work is added. "
+        "The estimate applies without a qualifying report and when taxable "
+        "basic income counts as earnings. "
         "The minimum income floor compares this with the net threshold. "
         "Regulation 55(4) also treats statutory adoption, "
         "shared parental, parental bereavement and neonatal care pay as "
@@ -65,7 +64,7 @@ class uc_individual_earned_income_before_mif(Variable):
         # Miscellaneous income with a net loss counted as nil, so a loss does
         # not reduce pay, and before the trading allowance, an income tax
         # relief the UC earnings rules do not give (as a trade counts its
-        # profit before it). uc_income_tax_on_earnings deducts the tax on it.
+        # profit before it). Only the fallback estimate includes tax on it.
         # Overseas pensions, trust income and royalties within it are unearned
         # income (reg. 66(1)), so add_uc_earnings leaves
         # uc_unearned_miscellaneous_income out, and the tax on them is not
@@ -110,9 +109,7 @@ class uc_individual_earned_income_before_mif(Variable):
         # Employed earnings less the income tax and primary Class 1
         # contributions paid in respect of the employment (reg. 55(5)(b)).
         employment_tax = person("uc_income_tax_on_earnings", period) - trade_income_tax
-        reported_tax, use_report = uc_payroll_report(
-            person, period, parameters, non_trade_tax=employment_tax
-        )
+        reported_tax, use_report = uc_payroll_report(person, period, parameters)
         employment_tax = where(use_report, reported_tax, employment_tax)
         employment_tax_and_national_insurance = (
             employment_tax

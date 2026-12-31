@@ -105,22 +105,8 @@ def add_uc_earnings(person, period, components):
     )
 
 
-def _taxable_earnings(person, period, p, include_trade, *, pay_only=False):
-    """Taxable earnings for UC, without unearned miscellaneous income."""
-    components = _taxable_earnings_components(p, include_trade)
-    if pay_only:
-        components = [
-            name for name in components if name == "taxable_employment_income"
-        ]
-    return add_uc_earnings(person, period, components)
-
-
-def uc_payroll_report(person, period, parameters, *, non_trade_tax=None):
-    """Return the deduction and who can use it in place of the estimate.
-
-    UC supplies the estimate excluding trade tax. Other schemes requesting
-    payroll alone still require the report to cover their entire slice.
-    """
+def uc_payroll_report(person, period, parameters):
+    """Reg 55(5)(b) deducts the tax paid on employment, even beside odd jobs."""
     reported = person("employment_income_tax_paid", period)
     eligible = np.isfinite(reported) & (reported >= 0)
     if not eligible.any():
@@ -132,35 +118,25 @@ def uc_payroll_report(person, period, parameters, *, non_trade_tax=None):
         | (person("statutory_maternity_pay_received", period) > 0)
         | (person("statutory_paternity_pay_received", period) > 0)
     )
-    # Trade tax is deducted separately. Only UC supplies the estimate
-    # needed to separate the tax on other work from the tax on pay.
-    for component in _taxable_earnings_components(
-        parameters(period), include_trade=False
-    ):
-        if component == "taxable_employment_income":
-            continue
-        if component != "taxable_miscellaneous_income":
-            eligible &= person(component, period) == 0
-            continue
-        other = uc_taxable_earned_miscellaneous_income(person, period) != 0
-        if non_trade_tax is None or not (eligible & other).any():
-            eligible &= ~other
-            continue
-        country = person.household("country", period)
-        eligible &= ~(other & (country == country.possible_values.NORTHERN_IRELAND))
-        if (eligible & other).any():
-            # Reg 55(5)(b): replace only the tax on the job, giving
-            # it first use of allowances as in the trade split.
-            pay_tax = uc_income_tax_on_earnings_slice(
-                person, period, parameters, include_trade=False, pay_only=True
-            )
-            reported = reported + np.where(other, max_(0, non_trade_tax - pay_tax), 0)
+    # Keep the estimate for reforms that count taxable basic income.
+    components = _taxable_earnings_components(parameters(period), include_trade=False)
+    if "basic_income" in components:
+        eligible &= person("basic_income", period) == 0
     return reported, eligible
 
 
-def uc_income_tax_on_earnings_slice(
-    person, period, parameters, include_trade=True, *, pay_only=False
-):
+def ctr_payroll_report(person, period, parameters):
+    """Council Tax Reduction requires payroll to cover all non-trade earnings."""
+    reported, eligible = uc_payroll_report(person, period, parameters)
+    if not eligible.any():
+        return reported, eligible
+    components = _taxable_earnings_components(parameters(period), include_trade=False)
+    if "taxable_miscellaneous_income" in components:
+        eligible &= uc_taxable_earned_miscellaneous_income(person, period) == 0
+    return reported, eligible
+
+
+def uc_income_tax_on_earnings_slice(person, period, parameters, include_trade=True):
     """Income tax on the person's earnings taken as the lowest slice of income.
 
     With ``include_trade`` false, the slice is the person's employment and
@@ -193,7 +169,8 @@ def uc_income_tax_on_earnings_slice(
         for variable in exclusions
         if variable in income_tax.adjusted_net_income_components
     ]
-    earnings = _taxable_earnings(person, period, p, include_trade, pay_only=pay_only)
+    components = _taxable_earnings_components(p, include_trade)
+    earnings = add_uc_earnings(person, period, components)
     # The slice follows the order non-savings, savings, dividends, not the
     # least-tax share of the reliefs and allowances (ITA 2007 s. 25(2)):
     # the model follows PAYE coding, which sets the allowances against the
