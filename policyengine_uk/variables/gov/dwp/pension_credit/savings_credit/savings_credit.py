@@ -1,11 +1,19 @@
 from policyengine_uk.model_api import *
-from policyengine_uk.utils.supplied_inputs import stored_as_input
+from policyengine_uk.utils.supplied_inputs import replaces_definition
+from policyengine_uk.variables.gov.dwp.pension_credit.guarantee_credit.minimum_guarantee.minimum_guarantee import (
+    minimum_guarantee as minimum_guarantee_variable,
+)
+from policyengine_uk.variables.gov.dwp.pension_credit.guarantee_credit.minimum_guarantee.standard_minimum_guarantee import (
+    standard_minimum_guarantee as standard_guarantee_variable,
+)
 from policyengine_uk.variables.gov.dwp.pension_credit.pension_credit_income import (
     assessed_income,
     exact_pence,
+    pension_credit_income,
 )
 from policyengine_uk.variables.gov.dwp.pension_credit.savings_credit.savings_credit_income import (
     excluded_income,
+    savings_credit_income,
 )
 
 
@@ -52,13 +60,15 @@ class savings_credit(Variable):
         sc_reduction = sc.rate.phase_out * income_over_mg
         eligible = benunit("is_savings_credit_eligible", period)
         stored = max_(0, phased_in_sc - sc_reduction) * eligible
+        # Reconstruct only the model's own assessment. A reform can replace
+        # the income or guarantee calculation just as a caller can supply it.
         if not eligible.any() or any(
-            stored_as_input(benunit, name, period)
-            for name in (
-                "pension_credit_income",
-                "savings_credit_income",
-                "minimum_guarantee",
-                "standard_minimum_guarantee",
+            replaces_definition(benunit, variable, period)
+            for variable in (
+                pension_credit_income,
+                savings_credit_income,
+                minimum_guarantee_variable,
+                standard_guarantee_variable,
             )
         ):
             return stored
