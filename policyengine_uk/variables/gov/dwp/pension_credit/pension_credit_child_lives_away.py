@@ -9,7 +9,8 @@ class pension_credit_child_lives_away(Variable):
         "living abroad for a year. Exclude permitted temporary absences. "
         "The usual overseas limit is four weeks, extended to eight weeks "
         "for certain bereavements or 26 weeks for certain medical cases. "
-        "Include expected absences over the applicable limit."
+        "Include expected absences over the applicable limit. Leave it out "
+        "if the child is outside responsibility for less than half of the year."
     )
     entity = Person
     definition_period = YEAR

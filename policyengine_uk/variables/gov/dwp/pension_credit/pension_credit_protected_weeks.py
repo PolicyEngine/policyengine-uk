@@ -9,7 +9,10 @@ class pension_credit_protected_weeks(Variable):
         "end of one month beginning with its deadline day, without having "
         "applied for the pension at notice. Count from first entitlement "
         "until it ends or 52 weeks have passed across all years, whichever "
-        "comes first. Enter each year's weeks separately."
+        "comes first. Enter each year's weeks separately. The model ignores "
+        "weeks in 2024-25 because the first qualifying award begins on or "
+        "after 8 June 2024 and the inputs do not say how many weeks of "
+        "that year the award covers."
     )
     entity = Person
     definition_period = YEAR

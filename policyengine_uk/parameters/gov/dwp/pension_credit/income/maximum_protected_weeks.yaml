@@ -1,7 +1,7 @@
-description: Maximum weeks in the tax year for which Pension Credit ignores unclaimed pension income after tax credit closure. From 8 June 2024 to 5 April 2025 there are 43 whole weeks.
+description: Maximum weeks of protection modelled for unclaimed pension income after tax credit closure. The annual model cannot represent the part-year first award in 2024-25.
 values:
   2003-10-06: 0
-  2024-04-06: 43
+  2024-04-06: 0
   2025-04-06: 52
 metadata:
   unit: week

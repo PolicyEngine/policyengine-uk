@@ -79,7 +79,9 @@ def test_election_and_protection_are_personal(reverse):
         assert sim.calculate(variable, 2026).tolist() == [0, 0, 0]
 
 
-@pytest.mark.parametrize("year,limit", [(2023, 0), (2024, 43), (2025, 52)])
+# Reg 18(5A) starts at first entitlement, from 8 June 2024 at the
+# earliest. Without an award length count all £100 * 52 in 2024-25.
+@pytest.mark.parametrize("year,limit", [(2023, 0), (2024, 0), (2025, 52)])
 def test_protected_weeks(year, limit):
     weeks = [-1, 0, 1, 42, 43, 44, 51, 52, 53]
     homes = [
@@ -102,4 +104,29 @@ def test_election_cannot_increase_notional_pension():
     counted = sim.calculate("pension_credit_unclaimed_state_pension_income", 2026)
     assert counted.tolist() == pytest.approx(
         [5200, 5200, 0.01, 5199.99, 5200, 5200], abs=0.005
+    )
+
+
+def test_first_award_without_award_length():
+    # Reg 18(5A) starts on the first award day. With no award length
+    # the annual approximation retains (218.15 - weekly) * 52.
+    weeks = (1, 26, 36, 37, 43)
+    homes = [
+        ("ENGLAND", [[person(rate, pension_credit_protected_weeks=w)]])
+        for rate in (100, 50)
+        for w in weeks
+    ]
+    sim = simulate(2024, homes)
+    assert sim.calculate("guarantee_credit", 2024).tolist() == pytest.approx(
+        [6143.8000] * len(weeks) + [8743.8000] * len(weeks), abs=0.001
+    )
+
+
+def test_short_absence_guidance():
+    sim = simulate(2026, [("ENGLAND", [[person(), {"age": 7}]])])
+    entry = sim.tax_benefit_system.get_variable("pension_credit_child_lives_away")
+    assert "less than half of the year" in entry.documentation
+    # Five weeks abroad, or nine for bereavement: leave the annual flag out.
+    assert sim.calculate("child_minimum_guarantee_addition", 2026)[0] == pytest.approx(
+        3638.9600, abs=0.001
     )
