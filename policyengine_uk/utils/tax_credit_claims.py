@@ -67,30 +67,16 @@ def claims_uc(benunit, period):
     )
 
 
-def claim_ends_report(benunit, period, parameters, *, historical=False):
+def claim_ends_report(benunit, period, *, historical=False):
     filed, paid = recorded_claim(benunit, period, historical=historical)
     if not filed.any():
         return paid
-    filed &= benunit("wtc_terminated_by_universal_credit_claim", period)
-    # Before the 2022 changes, use only capital entered for the claim year.
-    # A payment is itself evidence that the financial test was satisfied.
-    if period.start.year < 2022 and filed.any():
-        remaining = filed.copy()
-        for name in (
-            "uc_assessable_capital",
-            "uc_reported_capital",
-            "benunit_reported_capital",
-        ):
-            if period not in input_periods(benunit, name):
-                continue
-            limit = parameters(period).gov.dwp.universal_credit.means_test.capital.limit
-            filed &= ~(remaining & entered_above(benunit, name, period, limit))
-            # An explicit zero also supersedes less complete reports.
-            remaining &= ~entered_above(benunit, name, period, -1)
-    return paid | filed
+    # SI 2014/1230 reg 8(2)(b) and SR 2016/226 reg 6(2)(b) cover
+    # claims even when capital prevents entitlement to UC.
+    return paid | (filed & benunit("wtc_terminated_by_universal_credit_claim", period))
 
 
-def earlier_claim_ended_report(benunit, period, parameters, name):
+def earlier_claim_ended_report(benunit, period, name):
     person = benunit.members
     reports = input_periods(person, name)
     closed = benunit.filled_array(False)
@@ -119,7 +105,5 @@ def earlier_claim_ended_report(benunit, period, parameters, name):
                 active &= ~benunit.any(entered_above(person, name, newer))
         if not active.any():
             break
-        closed |= active & claim_ends_report(
-            benunit, prior, parameters, historical=True
-        )
+        closed |= active & claim_ends_report(benunit, prior, historical=True)
     return closed

@@ -68,8 +68,9 @@ def test_earlier_financial_condition(capital):
     sim = family(2024, True)
     sim.set_input("would_claim_uc", 2021, [True])
     sim.set_input("uc_reported_capital", 2021, [capital])
-    assert sim.calculate("is_WTC_eligible", 2024)[0] == (capital > 16_000)
-    assert sim.calculate("is_CTC_eligible", 2024)[0] == (capital > 16_000)
+    # SI 2014/1230 reg 8(2)(b) ends both awards even if UC pays nothing.
+    assert not sim.calculate("is_WTC_eligible", 2024)[0]
+    assert not sim.calculate("is_CTC_eligible", 2024)[0]
 
 
 @pytest.mark.parametrize("year,amount", [(2023, 1124.8800), (2024, 1421.4000)])
@@ -189,9 +190,10 @@ def test_claim_after_old_reports(year):
 @pytest.mark.parametrize(
     "capital,ended",
     [
-        ({"benunit_reported_capital": 18_000}, False),
+        # SI 2014/1230 reg 8(2)(b) applies whichever capital entry is given.
+        ({"benunit_reported_capital": 18_000}, True),
         ({"benunit_reported_capital": 18_000, "uc_reported_capital": 0}, True),
-        ({"uc_assessable_capital": 18_000, "uc_reported_capital": 0}, False),
+        ({"uc_assessable_capital": 18_000, "uc_reported_capital": 0}, True),
     ],
 )
 def test_earlier_entered_capital_precedence(capital, ended):
@@ -201,3 +203,38 @@ def test_earlier_entered_capital_precedence(capital, ended):
     sim.set_input(DIRECT, 2021, [True])
     assert sim.calculate("wtc_report_closed", 2024)[0] == ended
     assert sim.calculate("is_CTC_eligible", 2024)[0] != ended
+
+
+@pytest.mark.parametrize("claim_year", range(2018, 2023))
+def test_claim_ends_both_credits_regardless_of_capital(claim_year):
+    people, units, homes = {}, {}, {}
+    for region, other in zip(REGIONS, [None, 34, 10, 10]):
+        for capital in (None, 0, 15_999.99, 16_000, 16_000.01, 18_000):
+            key = str(len(units))
+            members = [key]
+            people[key] = {
+                "age": {claim_year: 32, 2023: 34, 2024: 35},
+                "weekly_hours": {2023: 36, 2024: 36},
+                "employment_income": {2023: 6_000, 2024: 6_000},
+                "working_tax_credit_reported": {claim_year: 1_800},
+            }
+            if other:
+                members.append(key + "b")
+                people[members[1]] = {
+                    "age": {claim_year: other - 3, 2023: other, 2024: other}
+                }
+            if other == 10:
+                people[key]["child_tax_credit_reported"] = {claim_year: 3_000}
+            units[key] = {"members": members, DIRECT: {claim_year: True}}
+            if capital is not None:
+                units[key]["uc_reported_capital"] = {claim_year: capital}
+            homes[key] = {"members": members, "region": {claim_year: region}}
+
+    sim = Simulation(
+        situation={"people": people, "benunits": units, "households": homes}
+    )
+    # SI 2014/1230 reg 8 and SR 2016/226 reg 6. A failed financial condition
+    # leaves no continuing award of either credit, even before July 2022.
+    for year in (2023, 2024):
+        for credit in ("working_tax_credit", "child_tax_credit"):
+            assert (sim.calculate(credit, year) == 0.0000).all()

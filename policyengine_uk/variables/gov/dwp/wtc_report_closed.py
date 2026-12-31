@@ -13,9 +13,8 @@ class wtc_report_closed(Variable):
     documentation = (
         "In 2023-24 and 2024-25, evidence of a UC claim is an entered "
         "claim (including would_claim_uc), a positive UC payment or a "
-        "claim at legacy closure. For an earlier claim before 2022, "
-        "entered capital above the UC limit prevents termination unless "
-        "a payment was recorded. A report carried "
+        "claim at legacy closure. Capital does not prevent termination, "
+        "including for claims before 2022. A report carried "
         "forward across such a claim cannot establish a continuing award. "
         "A later positive report supplies fresh evidence of an award."
     )
@@ -30,10 +29,8 @@ class wtc_report_closed(Variable):
         return benunit("wtc_terminated_by_universal_credit_claim", period)
 
     def formula_2023_01_01(benunit, period, parameters):
-        return claim_ends_report(
-            benunit, period, parameters
-        ) | earlier_claim_ended_report(
-            benunit, period, parameters, "working_tax_credit_reported"
+        return claim_ends_report(benunit, period) | earlier_claim_ended_report(
+            benunit, period, "working_tax_credit_reported"
         )
 
     def formula_2025_01_01(benunit, period, parameters):

@@ -25,7 +25,7 @@ class is_CTC_eligible(Variable):
         )
         if 2023 <= period.start.year <= 2024:
             already_claiming &= ~earlier_claim_ended_report(
-                benunit, period, parameters, "child_tax_credit_reported"
+                benunit, period, "child_tax_credit_reported"
             )
         return (
             benunit.any(
