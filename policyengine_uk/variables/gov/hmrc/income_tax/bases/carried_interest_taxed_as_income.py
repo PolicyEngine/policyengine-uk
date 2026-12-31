@@ -10,8 +10,8 @@ class carried_interest_taxed_as_income(Variable):
     documentation = (
         "The whole of the person's carried interest in the years when it is "
         "taxed as trading income (from 2026-27), of which "
-        "carried_interest_profits is the taxable share. Total gains include "
-        "the receipt net of any other gains and losses. HBAI income leaves capital "
+        "carried_interest_profits is the taxable share. Total gains are "
+        "the receipt plus other gains, less losses. HBAI income leaves capital "
         "gains out but counts this, since it deducts the tax on it."
     )
     definition_period = YEAR

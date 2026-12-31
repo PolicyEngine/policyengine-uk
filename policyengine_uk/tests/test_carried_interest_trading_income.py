@@ -242,11 +242,13 @@ def test_a_loss_set_against_wages_reduces_its_class_4_later():
     assert class_4(60_000) == pytest.approx([29_000, 1_000, 1_000, 0], abs=0.01)
     # Wages of £12,000 took £12,000. The other £18,000 waits for its trade.
     assert class_4(12_000) == pytest.approx([12_000, 18_000, 0, 18_000], abs=0.01)
-    # Sch. 2 para. 3(4): the entire loss was deducted against wages, so
-    # all £5,000 still outstanding can reduce the £29,000, once only.
+    # An entered balance counts as it is: £5,000, although £30,000 was set
+    # against wages. The history shows that all of it can reduce any trade.
     assert class_4(60_000, 5_000) == pytest.approx([5_000, 0, 0, 0], abs=0.01)
     assert class_4(50_000, 30_000) == pytest.approx([29_000, 1_000, 1_000, 0], abs=0.01)
     assert class_4(0, 30_000) == pytest.approx([0, 30_000, 0, 30_000], abs=0.01)
+    # An entered 0 can be a default that somebody filled in, so the earlier
+    # loss still counts.
     assert class_4(50_000, 0) == pytest.approx([29_000, 1_000, 1_000, 0], abs=0.01)
     # Income of £22,000 took £22,000, of which that year's £10,000 of trade
     # profits used £10,000. The other £8,000 of the loss waits for its trade.
