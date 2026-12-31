@@ -39,11 +39,10 @@ YEAR = 2026
 # makes fewer, or a later rise back to it would pass.
 RECALCULATION_LIMITS = {
     # Weighing a couple's Marriage Allowance election: the couples'
-    # households, their tax in the three cases compared, and what each of them
-    # receives in a case that proposes no transfer.
+    # households, then their tax in the three cases compared, all worked out
+    # in one branch.
     "electing_households": 20,
     "marriage_allowance_cases": 10,
-    "marriage_allowance_receipts": 10,
     # Weighing a landlord's property allowance against their loan interest:
     # the landlords' households, then their tax on each route.
     "property_allowance_households": 6,
