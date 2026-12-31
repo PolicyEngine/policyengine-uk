@@ -495,6 +495,8 @@ def release_branch(branch) -> None:
         "_model_values",
         "_entered_fractions",
         "_current_law",
+        "_built_inputs",
+        "_held_deductions",
         "_state_pension_split_decisions",
         COMPARED,
         WHOLE_POPULATION,

@@ -441,7 +441,7 @@ def _apply(
     if snapshot is not None:
         simulation._built_inputs = snapshot
         simulation._inputs_may_differ = differ
-        restrict_snapshot(simulation, subsample.positions)
+        restrict_snapshot(simulation, subsample.positions, materialize=True)
 
 
 def _copy_sharing_arrays(simulation: "Simulation") -> "Simulation":

@@ -48,11 +48,12 @@ def forget_response(simulation, key):
         simulation._built_inputs = replace(snapshot, before_response=remaining)
 
 
-def restrict_snapshot(simulation, positions):
+def restrict_snapshot(simulation, positions, *, materialize=False):
     """Cut the comparison to the same rows without changing other copies.
 
     Many calculations take a subset, and few of them compare entries. So keep
-    the rows, and cut the entries only when they are compared.
+    the rows, and cut the entries only when they are compared. A persistent
+    subsample instead owns its entries so the full arrays can be released.
     """
     held = getattr(simulation, "_held_deductions", None)
     if held is not None:
@@ -62,12 +63,15 @@ def restrict_snapshot(simulation, positions):
     snapshot = getattr(simulation, "_built_inputs", None)
     if snapshot is None:
         return
-    simulation._built_inputs = InputSnapshot(
-        snapshot.built,
-        _take(simulation, snapshot.before_response, positions),
+    rows = (
         positions
         if snapshot.rows is None
-        else {key: snapshot.rows[key][kept] for key, kept in positions.items()},
+        else {key: snapshot.rows[key][kept] for key, kept in positions.items()}
+    )
+    simulation._built_inputs = InputSnapshot(
+        _take(simulation, snapshot.built, rows) if materialize else snapshot.built,
+        _take(simulation, snapshot.before_response, positions),
+        None if materialize else rows,
     )
 
 
