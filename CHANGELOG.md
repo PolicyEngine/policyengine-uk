@@ -1,3 +1,14 @@
+## [3.35.15] - 2026-12-31
+
+### Changed
+
+- Reduced the work needed to compare Gift Aid charges when households choose between allowances.
+
+### Fixed
+
+- Capital gains tax now gives each person their own rate when a reform enters a rate as a number of its own type that holds a rate for each person and claims to be an ordinary number. Such a reform could give a person someone else's rate before.
+
+
 ## [3.35.14] - 2026-12-31
 
 ### Fixed
