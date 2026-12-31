@@ -5,6 +5,7 @@ from policyengine_uk.variables.gov.dwp.num_disabled_claimants_or_partners_for_le
 )
 from policyengine_uk.variables.gov.dwp.housing_benefit._esa_components import (
     has_disability_premium,
+    hb_claimant_limited_capability,
     main_phase_weeks,
 )
 
@@ -44,9 +45,7 @@ def disabled_for_work_condition(benunit, period, parameters):
     pension_age = benunit.project(
         benunit("housing_benefit_pension_age_regulations_apply", period)
     )
-    barred = benunit.project(
-        benunit("housing_benefit_claimant_has_limited_capability_for_work", period)
-    )
+    barred = benunit.project(hb_claimant_limited_capability(benunit, period))
     # Sch 4 para 17(2)(b)(v) tests a couple's worker personally.
     # Only a single claimant's premium route depends on para 13(9).
     couple = benunit.project(benunit("is_couple", period))

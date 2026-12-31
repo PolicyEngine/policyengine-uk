@@ -125,7 +125,12 @@ def record_split_omissions(person, situation, builder, *, extra_names=()):
     from policyengine_uk.utils.statutory_parental_pay import WEEKS
 
     week_inputs = [name for names in WEEKS.values() for name in names]
-    family_inputs = ("benunit_rent", "is_couple", "relation_type")
+    family_inputs = (
+        "benunit_rent",
+        "is_couple",
+        "relation_type",
+        "housing_benefit_claimant_has_limited_capability_for_work",
+    )
     for name in (
         FLAT_SHARE,
         ADDON_WEEKLY_BASE,

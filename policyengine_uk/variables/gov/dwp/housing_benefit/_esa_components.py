@@ -6,6 +6,9 @@ from policyengine_core.model_api import WEEKS_IN_YEAR, where
 
 from policyengine_uk.utils.assessed_esa_award import assessed_award_weeks
 from policyengine_uk.utils.supplied_inputs import stored_as_input
+from policyengine_uk.variables.gov.dwp.housing_benefit.housing_benefit_claimant_has_limited_capability_for_work import (
+    hb_claimant_limited_capability,
+)
 
 
 def main_phase_weeks(benunit, period, personal=False):
@@ -48,8 +51,8 @@ def main_phase_weeks(benunit, period, personal=False):
 def excluded_premium(benunit, period):
     """Remove only the shared premium actually awarded, once. The hospital
     premium already applies paragraph 13(9) itself."""
-    return benunit("disability_premium", period) * benunit(
-        "housing_benefit_claimant_has_limited_capability_for_work", period
+    return benunit("disability_premium", period) * hb_claimant_limited_capability(
+        benunit, period
     )
 
 
@@ -87,7 +90,7 @@ def support_group_adjustment(benunit, period, parameters, support):
         "housing_benefit_hospital_disability_premium", period
     )
     capability = "housing_benefit_claimant_has_limited_capability_for_work"
-    excluded = benunit(capability, period)
+    excluded = hb_claimant_limited_capability(benunit, period)
     # An explicit no identifies the non-support claimant even without a
     # name. A partner's component can still count if no premium is due.
     other_claimant = (
