@@ -36,8 +36,8 @@ def test_marriage_allowance_at_the_savings_boundary(when):
     sim = Simulation(situation=dict(people=people, benunits=units, households=homes))
     reduction = sim.calculate("marriage_allowance_tax_reduction", 2026)[::2]
     tax = sim.calculate("income_tax", 2026)[::2]
-    assert tax == pytest.approx([7_288, 7_288, 7_440, 7_440], abs=0.01)
-    assert reduction == pytest.approx([252, 252, 0, 0], abs=0.01)
+    assert tax == pytest.approx([7_288, 7_288, 7_440, 7_440], abs=0.001)
+    assert reduction == pytest.approx([252, 252, 0, 0], abs=0.001)
 
 
 def savers_tax(homes, when=2026):
@@ -211,5 +211,5 @@ def test_critical_worker_income_without_the_extra_pay(when):
     def total(variable):
         return sim.calculate(variable, 2020, map_to="benunit")
 
-    assert total(TOP_UP) == pytest.approx([1_500, 0, 0], abs=0.01)
-    assert total(HOURS) == pytest.approx([2_234.40] * 3, abs=0.01)
+    assert total(TOP_UP) == pytest.approx([1_500, 0, 0], abs=0.001)
+    assert total(HOURS) == pytest.approx([2_234.40] * 3, abs=0.001)
