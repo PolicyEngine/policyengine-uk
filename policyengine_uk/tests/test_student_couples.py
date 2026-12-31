@@ -57,6 +57,86 @@ def test_parent_living_with_grandparents(reverse):
     assert sim.calculate("parents_learning_allowance", 2024)[2] == 924.0000
 
 
+STUDENT = dict(is_parent=True, maintenance_loan_in_higher_education=True)
+CHILD = dict(is_claimant_or_partner=False)
+STUDENT_CHILD = dict(CHILD, age=20, maintenance_loan_in_higher_education=True)
+NEIGHBOURS = ([{"age": 35}, {"age": 34}, {"age": 6}], {}, {})
+
+
+def test_student_child_counts_for_the_earlier_disregard():
+    # Regs 42(1)(e) and 47(7), 2017/18: two dependent children of a lone
+    # parent give £10,792. £1,617 - (£11,500 - £10,792).
+    parent = dict(
+        STUDENT, age=45, maintenance_income=11_500, is_claimant_or_partner=True
+    )
+    members = [parent, STUDENT_CHILD, dict(CHILD, age=10)]
+    sim = simulate(2017, [(members, {}, {}), NEIGHBOURS])
+    assert sim.calculate("parents_learning_allowance", 2017)[0] == pytest.approx(
+        909.0000, abs=0.001
+    )
+
+    # 2016/17: one dependent child of a couple gives £8,473, all of the
+    # partner's pay. No allowance, as the only child is a student.
+    student = dict(
+        STUDENT,
+        age=50,
+        is_claimant_or_partner=True,
+        adult_dependants_grant_adult_receives_student_finance=False,
+    )
+    partner = dict(age=49, employment_income=8_473, is_claimant_or_partner=True)
+    sim = simulate(
+        2016,
+        [([student, partner, STUDENT_CHILD], {"is_married": True}, {}), NEIGHBOURS],
+    )
+    assert sim.calculate("adult_dependants_grant", 2016)[0] == pytest.approx(
+        2_757.0000, abs=0.001
+    )
+    assert sim.calculate("parents_learning_allowance", 2016)[0] == 0.0000
+
+
+def test_entered_number_of_children_sets_the_earlier_disregard():
+    # Two entered children: £10,700 stays under £10,792. The second family
+    # enters nothing: £1,617 - (£10,700 - £9,627).
+    parent = dict(
+        STUDENT, age=45, maintenance_income=10_700, is_claimant_or_partner=True
+    )
+    members = [parent, dict(CHILD, age=10)]
+    families = []
+    for count in (2, None):
+        entered = {"parents_learning_allowance_dependent_children": count}
+        families.append((members, entered if count else {}, {}))
+    together = simulate(2017, families)
+    assert together.calculate("parents_learning_allowance", 2017)[::2] == pytest.approx(
+        [1_617.0000, 544.0000], abs=0.001
+    )
+    for count, award in ((2, 1_617.0000), (None, 544.0000)):
+        unit = (
+            {}
+            if count is None
+            else {"parents_learning_allowance_dependent_children": count}
+        )
+        sim = simulate(2017, [(members, unit, {}), NEIGHBOURS])
+        assert sim.calculate("parents_learning_allowance", 2017)[0] == pytest.approx(
+            award, abs=0.001
+        )
+
+
+@pytest.mark.parametrize("grant", [1, 532, 1_168, 1_807])
+def test_entered_childcare_grant_has_used_up_the_contribution(grant):
+    # Reg 103(b) and (c): a grant that is still paid leaves none of the
+    # £1,168 contribution for the £1,963 allowance.
+    parent = dict(
+        STUDENT,
+        age=40,
+        maintenance_loan_household_income=50_000,
+        childcare_grant=grant,
+        is_claimant_or_partner=True,
+    )
+    sim = simulate(2024, [([parent, dict(CHILD, age=5)], {}, {}), NEIGHBOURS])
+    assert sim.calculate("student_support_contribution", 2024)[0] == 1_168.0000
+    assert sim.calculate("parents_learning_allowance", 2024)[0] == 1_963.0000
+
+
 @pytest.mark.parametrize("reverse", [False, True])
 def test_student_child_cannot_absorb_contribution(reverse):
     first = dict(TRAVEL, age=50, is_parent=True, dividend_income=50_000)

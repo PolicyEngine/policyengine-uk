@@ -3,6 +3,7 @@ from policyengine_uk.variables.gov.dfe.maintenance_loans.maintenance_loan import
     complete_steps,
 )
 from policyengine_uk.variables.gov.dfe.parents_learning_allowance.parents_learning_allowance import (
+    childcare_grant_for_contribution,
     learning_allowance_terms,
 )
 from policyengine_uk.variables.gov.dfe.student_support_contribution import (
@@ -21,7 +22,9 @@ class travel_grant(Variable):
         "reduced for household income above the published threshold. Placement status and eligible expenses "
         "must be provided explicitly because they are not recoverable from the survey. "
         "From 2015, partners who both qualify and are assessed together each "
-        "pay half their own capped contribution, even if their assessments differ. "
+        "pay half their own capped contribution, even if their assessments differ, "
+        "as the Student Loans Company's guidance does (Assessing financial "
+        "entitlement 2025/26, section 5.5.3). "
         "Without a course start date the model keeps the continuing-course rules "
         "even for new courses starting from January 2027 (SI 2026/858). "
         "Only the contribution left after grants for dependants reduces travel "
@@ -69,7 +72,7 @@ def contribution_used_by_dependants(person, period, parameters):
     if not np.any(contribution > 0):
         return contribution
     adult = person("adult_dependants_grant_before_contribution", period)
-    childcare = person("childcare_grant_before_contribution", period)
+    childcare = childcare_grant_for_contribution(person, period)
     eligible = person("parents_learning_allowance_eligible", period)
     available = adult + childcare
     if np.any(eligible):

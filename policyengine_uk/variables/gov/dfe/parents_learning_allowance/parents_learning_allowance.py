@@ -1,6 +1,7 @@
 from policyengine_uk.model_api import *
 from policyengine_uk.utils.dependants_grants import grant_terms
 from policyengine_uk.utils.single_precision import exact_amount
+from policyengine_uk.utils.supplied_inputs import supplied_rows
 
 
 class parents_learning_allowance(Variable):
@@ -31,11 +32,24 @@ class parents_learning_allowance(Variable):
             0,
             person("student_support_contribution", period)
             - person("adult_dependants_grant_before_contribution", period)
-            - person("childcare_grant_before_contribution", period),
+            - childcare_grant_for_contribution(person, period),
         )
         return max_(
             min_(before_contribution, minimum), before_contribution - contribution_left
         )
+
+
+def childcare_grant_for_contribution(person, period):
+    """Childcare Grant that the contribution reduces first (reg 103(b)).
+
+    A calculated award is never above the amount before the contribution. An
+    award entered without its costs shows that the contribution left it over."""
+    before = person("childcare_grant_before_contribution", period)
+    award = person("childcare_grant", period)
+    entered = supplied_rows(person, "childcare_grant", period) & (award > 0)
+    return where(
+        entered, max_(before, person("student_support_contribution", period)), before
+    )
 
 
 def learning_allowance_terms(person, period, parameters):
