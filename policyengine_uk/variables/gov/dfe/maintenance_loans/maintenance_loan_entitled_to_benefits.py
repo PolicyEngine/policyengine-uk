@@ -11,8 +11,10 @@ class maintenance_loan_entitled_to_benefits(Variable):
         "income-related ESA payable to the student (HB Regs 2006 reg 56(2)(a)), and, for a student "
         "who is the claimant or partner, a disability or severe disability premium in their applicable "
         "amount (reg 56(2)(c)), which a partner's disability benefit can give. The premiums are the "
-        "model's disability_premium and severe_disability_premium, which do not apply the State "
-        "Pension Credit age or limited capability for work conditions."
+        "model's disability_premium and severe_disability_premium. The ordinary "
+        "premium tests the claimant's limited capability for work and the "
+        "award holder's Pension Credit age for the listed award route. "
+        "The generic disability input and Scottish payments bypass those tests."
     )
     definition_period = YEAR
     reference = (

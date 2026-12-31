@@ -13,7 +13,9 @@ class statutory_paternity_pay_weeks(Variable):
         "tax credit income test leaves out £100 for each. Enter the number "
         "when it is known. The default, -1, means it is not: "
         "tax_credits_statutory_parental_pay then estimates it. "
-        "Weeks carry to later years, as the pay does. When entering pay for "
-        "a later year, enter its weeks too, or -1 to have them estimated."
+        "In a simulation of a household situation, the weeks apply only to the "
+        "year they are entered for, as the pay does. In a dataset both carry "
+        "into later years, so when entering pay for a later year there, enter "
+        "its weeks too, or -1 to have them estimated."
     )
     reference = "https://www.legislation.gov.uk/uksi/2002/2006/regulation/4"

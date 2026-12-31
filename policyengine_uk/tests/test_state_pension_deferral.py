@@ -191,3 +191,60 @@ def test_exact_total_has_the_increase():
     simulation = pensioner(241.30, 52)
     total = exact_from_parts(simulation.persons, "state_pension", 2026)
     assert total[0] == 13_272.48
+
+
+@pytest.mark.parametrize(
+    "age,inputs,expected",
+    [
+        (80, {"state_pension_deferral_increase": 300}, 1_508.40),
+        (79, {"state_pension_deferral_increase": 300}, 1_495.40),
+        (80, {"state_pension_weeks_deferred": 50}, 1_548.40),
+        (80, {"state_pension_weeks_deferred": 0}, 1_808.40),
+        (80, {"state_pension_deferral_increase": 1_808.39}, 0.01),
+        (80, {"state_pension_deferral_increase": 1_808.40}, 0),
+        (80, {"state_pension_deferral_increase": 1_808.41}, 0),
+    ],
+)
+def test_carer_after_deferral(age, inputs, expected):
+    # £86.45 × 52 less £2,700 and the increase (£5 × 52 for 50 weeks).
+    # SI 1979/597 reg 4(3) excludes exactly £13 from age 80.
+    sim = pensioner(2_700 / 52, age=age)
+    for name, value in dict(
+        care_hours=35, would_claim_carers_allowance=True, **inputs
+    ).items():
+        sim.set_input(name, 2026, [value])
+    assert sim.calculate("carers_allowance", 2026)[0] == pytest.approx(
+        expected, abs=0.01
+    )
+
+
+@pytest.mark.parametrize("age", [79, 80])
+@pytest.mark.parametrize(
+    "region,benefit,expected",
+    [
+        # £86.45 x 52 less £30 x 52 of basic pension and its £3 x 52 of the
+        # £5 increase. The £2 of the £20 additional pension doesn't count.
+        ("LONDON", "carers_allowance", 2_779.40),
+        # SSI 2023/302 reg 16 leaves out the additional pension alone.
+        ("SCOTLAND", "carer_support_payment", 2_675.40),
+    ],
+)
+def test_carer_with_an_additional_pension(age, region, benefit, expected):
+    if region == "SCOTLAND" and age == 80:
+        expected -= 0.25 * 52  # The age addition counts in Scotland.
+    person = dict(
+        age=age,
+        care_hours=35,
+        would_claim_carers_allowance=True,
+        basic_state_pension=1_560,
+        additional_state_pension=1_040,
+        state_pension_weeks_deferred=50,
+    )
+    sim = Simulation(
+        situation={
+            "people": {"p": {name: {2026: value} for name, value in person.items()}},
+            "benunits": {"b": {"members": ["p"]}},
+            "households": {"h": {"members": ["p"], "region": {2026: region}}},
+        }
+    )
+    assert sim.calculate(benefit, 2026)[0] == pytest.approx(expected, abs=0.01)

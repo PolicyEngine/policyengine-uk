@@ -3,11 +3,15 @@ import numpy as np
 from policyengine_uk.model_api import *
 from policyengine_uk.utils.carried_interest import assessed_without_carried_interest
 from policyengine_uk.utils.employee_ni import (
+    annual_director_ni,
     by_employee_schedule,
     director_paydays,
     primary_class_1_on_pay,
 )
-from policyengine_uk.utils.income_tax import calc_main_income_tax
+from policyengine_uk.utils.income_tax import (
+    calc_main_income_tax,
+    uk_or_scottish_basic_rate,
+)
 from policyengine_uk.utils.single_precision import exact_amount, whole_pence
 from policyengine_uk.variables.gov.hmrc.national_insurance.class_1.ni_class_1_contracted_out_earnings import (
     monthly_rebate_band,
@@ -95,7 +99,6 @@ class esa_exempt_work_earnings(Variable):
         p = parameters(period)
         income_tax = p.gov.hmrc.income_tax
         rates = income_tax.rates
-        scottish = person("pays_scottish_income_tax", period)
         allowances = add(
             person,
             period,
@@ -121,16 +124,10 @@ class esa_exempt_work_earnings(Variable):
             return exact_amount(net)
 
         # Self-employment, reg 98(3) and reg 99. Reg 99(1): tax at the basic
-        # rate on the profit less the personal reliefs. The UK basic rate is
-        # the first UK band; the Scottish basic rate is the first Scottish
-        # band, or the second once the starter rate came in on 6 April 2018.
+        # rate on the profit less the personal reliefs.
         # Welsh PAYE applies to pay, but reg. 99 names only a Scottish
         # exception to the UK basic rate for trading profits.
-        scottish_rates = rates.scotland.rates.rates
-        scottish_basic_rate = (
-            scottish_rates[1] if period.start.year >= 2018 else scottish_rates[0]
-        )
-        basic_rate = where(scottish, scottish_basic_rate, rates.uk.rates[0])
+        basic_rate = uk_or_scottish_basic_rate(person, period, rates)
         notional_tax = basic_rate * max_(0, profit - allowances)
         # Reg 99(3)(b): Class 4 at the main rate on the chargeable income
         # between the profits limits. Chargeable income (reg 99(4)) is the
@@ -242,7 +239,9 @@ def esa_pay_deductions(person, period, parameters, directors=None):
     else:
         # A director's contributions come off the pay at the director's own rates.
         share = director_paydays(person, period) / MONTHS_IN_YEAR
-        class_1_on_pay = directors.employee_scale.calc(pay * share).astype(np.float32)
+        class_1_on_pay = annual_director_ni(
+            directors.employee_scale, pay * share
+        ).astype(np.float32)
     pension_from_pay = (
         employee_pension + personal_pension - personal_pension_from_profit
     )

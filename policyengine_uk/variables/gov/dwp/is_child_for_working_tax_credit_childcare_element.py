@@ -1,4 +1,5 @@
 from policyengine_uk.model_api import *
+from policyengine_uk.variables.gov.dwp._tax_credit_periods import childcare_end_year
 
 
 class is_child_for_working_tax_credit_childcare_element(Variable):
@@ -9,7 +10,7 @@ class is_child_for_working_tax_credit_childcare_element(Variable):
     the 1 September after their 15th birthday, or 16th if disabled: with a
     disability living allowance or another listed benefit, or certified blind
     (reg 14(3)-(4)). The model also accepts the generic disability input.
-    Annual ages approximate the September cut-off. Looked-after children are
+    Eligibility for any part of the tax year counts here. Looked-after children are
     not a claimant's responsibility (Child Tax Credit Regulations 2002 reg 3).
     """
 
@@ -23,17 +24,9 @@ class is_child_for_working_tax_credit_childcare_element(Variable):
     )
 
     def formula(person, period, parameters):
-        p = parameters(
-            period
-        ).gov.dwp.tax_credits.working_tax_credit.childcare_child_age_limit
-        disabled = person("is_disabled_for_benefits", period) | person(
-            "is_blind", period
-        )
-        for benefit in p.disabled_child_benefits:
-            disabled = disabled | (person(benefit, period) > 0)
-        age_limit = where(disabled, p.disabled, p.standard)
+        year = childcare_end_year(person, period, parameters)
         return (
             ~person("is_claimant_or_partner", period)
             & ~person("is_looked_after_by_local_authority", period)
-            & (person("age", period) < age_limit)
+            & (year >= period.start.year)
         )
