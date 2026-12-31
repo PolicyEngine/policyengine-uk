@@ -17,7 +17,8 @@ description: >
   nonnegative benunit_reported_capital replaces these financial proxies and
   covered person-level sources, including a Lifetime ISA. Each benefit unit's
   complete uc_reported_capital override, otherwise its observed financial
-  total, reduces this financial pool. Subtracting complete overrides retains
+  total, less its Lifetime ISAs at surrender value, reduces this financial
+  pool, by at least its own ISAs in the pool. Subtracting complete overrides retains
   the inherited allocation convention. Before regulation 77 substitution,
   each report includes its claimant's and partner's company holdings.
   The household budget draws first on shares with sale expenses, including
