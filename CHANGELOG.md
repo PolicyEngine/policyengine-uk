@@ -1,3 +1,10 @@
+## [3.35.13] - 2026-12-31
+
+### Fixed
+
+- Publish the package to PyPI again. Versions 3.35.7 to 3.35.11 were numbered but not published, because a test looked for a documentation page that the installed package does not contain. This version holds all their changes.
+
+
 ## [3.35.12] - 2026-12-31
 
 ### Fixed
