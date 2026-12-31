@@ -154,6 +154,7 @@ def _may_have_carried_interest(person) -> bool:
     """
     simulation = person.simulation
     name = "capital_gains_carried_interest"
+    simulation.record_carried_interest_read()
     if not simulation.tax_benefit_system.variables[name].is_input_variable():
         return True
     holder = simulation.get_holder(name)
@@ -184,7 +185,7 @@ def income_taxed_carried_interest(person, period, parameters) -> np.ndarray:
     ):
         return np.zeros(person.count, dtype=np.float32)
     carried = person("capital_gains_carried_interest", period)
-    return np.maximum(carried, 0)
+    return np.maximum(person.simulation.carried_interest_amount(period, carried), 0)
 
 
 def _carried_interest_changes_tax(person, period, parameters) -> np.ndarray:

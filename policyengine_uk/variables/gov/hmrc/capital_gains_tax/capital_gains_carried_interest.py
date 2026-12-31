@@ -13,7 +13,6 @@ class capital_gains_carried_interest(Variable):
     entity = Person
     definition_period = YEAR
     value_type = float
-    dtype = np.float64
     unit = GBP
     quantity_type = FLOW
     reference = "Taxation of Chargeable Gains Act 1992 ss. 1H, 103KA"
