@@ -57,8 +57,9 @@ def family(case):
         (2, 1_963 - 1_039 + 7_697),
         # £60,000 gives 2,314 steps shared by two qualifying students.
         (3, 1_963 - 1_157),
-        # £60,000 gives 2,252 steps of £8.97, exhausting all but £50.
-        (4, 50),
+        # SI 2011/1986 Schedule 4 paragraphs 9 and 10. £60,000 gives
+        # 2,252 steps of £8.97. £1,573 - £2,252 / 2 = £447.
+        (4, 1_573 - 2_252 / 2),
         # £52,870 gives 1,497 steps, all used by the allowance.
         (5, 1_963 - 1_497 + 7_697),
         # £50,000 gives 1,168 steps and £1,130 gives none.
@@ -133,7 +134,9 @@ def test_shared_income_in_whole_pence(year, step):
                     for age, value in [(50, income), (49, income + difference)]
                 ]
                 cases.append((pair, {"is_married": True}, {}))
-                expected.append(due if difference else due / 2)
+                # SI 2011/1986 Schedule 4 paragraphs 9 and 10. In both
+                # years, halve each assessment up to £6,210 / 2 = £3,105.
+                expected.append(due / 2)
     sim = simulate(year, cases)
     assert sim.calculate("student_support_contribution", year)[::2].tolist() == expected
 

@@ -1,10 +1,11 @@
 from policyengine_uk.model_api import *
-from policyengine_uk.utils.single_precision import exact_amount, whole_pence
+from policyengine_uk.utils.single_precision import exact_amount
 from policyengine_uk.utils.state_pension import split_amount_rows
 from policyengine_uk.utils.student_income import partners_counted_income
 from policyengine_uk.utils.student_parents import (
     ParentsInAnotherFamily,
     is_child_in_own_family,
+    is_parent_in_grandparents_family,
     parents_home_is_likely,
 )
 from policyengine_uk.utils.supplied_inputs import supplied_rows
@@ -26,8 +27,9 @@ class student_support_contribution(Variable):
         "residual income, or a dependent student's parents' residual income, "
         "less an amount for each dependent child of the couple, or each other "
         "dependent child of the parents (Sch 4 paras 3 to 6). Partners who both "
-        "qualify for support on shared household income split the contribution "
-        "(para 10). For a student who began since August "
+        "qualify and are assessed together each pay half their own capped "
+        "contribution, even when their assessments differ (paras 9 and 10). "
+        "For a student who began since August "
         "2016 the law limits this contribution and the one that reduces the "
         "maintenance loan to the maximum together (para 9(1B) and (2)), without "
         "saying which gives way. The model applies the maximum to this one "
@@ -46,7 +48,7 @@ class student_support_contribution(Variable):
         dfe = parameters(period).gov.dfe
         p = dfe.student_support_contribution
         income = person("maintenance_loan_household_income", period)
-        shares, alone = contribution_shares(person, period, dfe, income)
+        shares, alone = contribution_shares(person, period, dfe)
         household_income = income_assessed_alone(
             person,
             period,
@@ -88,7 +90,7 @@ def qualifies_for_parents_learning_allowance(person, period):
     )
 
 
-def contribution_shares(person, period, dfe, assessed_income):
+def contribution_shares(person, period, dfe):
     """Schedule 4 paragraph 10, using the model's student couple proxy.
 
     Returns how many share the contribution, and which partners paragraph 3(4)
@@ -125,23 +127,23 @@ def contribution_shares(person, period, dfe, assessed_income):
     shares_income = shares_income & eligible
     # Paragraph 3(4) depends on the child's award, even when the partner
     # has no award of their own. Only paragraph 10 needs two qualifiers.
-    alone = shares_income & assessed_as_parents(
-        person, period, independent_age, eligible
+    alone = (
+        shares_income
+        & ~is_parent_in_grandparents_family(person, period)
+        & assessed_as_parents(person, period, independent_age, eligible, shares_income)
     )
     shares_income &= ~alone
     count = person.benunit.sum(shares_income)
-    pence = whole_pence(assessed_income)
-    total = person.benunit.sum(where(shares_income, pence, 0))
-    shares_income &= total == count * pence
     return where(shares_income, count, 1), alone
 
 
-def has_parents_elsewhere(person, period, arrangement):
+def has_parents_elsewhere(person, period, arrangement, one_qualifier):
     """Whether to take the entries to mean that a student with a family of
     their own isn't the child of the older couple in the home.
 
-    Require both parental income and an entry of living away. Zero income
-    and away outside London together can be a form's defaults.
+    Require both parental income and an entry of living away. With one
+    qualifying partner, zero income counts even outside London. With two,
+    treat that combination as possible form defaults.
     """
     name = "maintenance_loan_sponsor_income"
     entered = supplied_rows(person, name, period)
@@ -156,11 +158,11 @@ def has_parents_elsewhere(person, period, arrangement):
         entered
         & located
         & away
-        & ((amount > 0) | (arrangement == places.AWAY_IN_LONDON))
+        & (one_qualifier | (amount > 0) | (arrangement == places.AWAY_IN_LONDON))
     )
 
 
-def assessed_as_parents(person, period, independent_age, eligible):
+def assessed_as_parents(person, period, independent_age, eligible, shares_income):
     """Paragraph 3(4) separates parents whose child has a parent-assessed award."""
     family = person.benunit
     claimant = person("is_claimant_or_partner", period)
@@ -181,7 +183,8 @@ def assessed_as_parents(person, period, independent_age, eligible):
         arrangement = person("maintenance_loan_living_arrangement", period)
         at_home = arrangement == arrangement.possible_values.LIVING_WITH_PARENTS
         child = dependent & claimant & ~here & parents.found
-        child &= ~has_parents_elsewhere(person, period, arrangement)
+        one_qualifier = parents.amount(family.sum(shares_income)) == 1
+        child &= ~has_parents_elsewhere(person, period, arrangement, one_qualifier)
         child &= at_home | parents_home_is_likely(
             person, period, parents, independent_age
         )

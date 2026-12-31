@@ -20,8 +20,8 @@ class travel_grant(Variable):
         "This first-pass model reimburses eligible travel expenses above the published initial contribution, "
         "reduced for household income above the published threshold. Placement status and eligible expenses "
         "must be provided explicitly because they are not recoverable from the survey. "
-        "From 2015 the model caps the grant contribution before sharing it "
-        "between partners who both qualify for support on the same household income. "
+        "From 2015, partners who both qualify and are assessed together each "
+        "pay half their own capped contribution, even if their assessments differ. "
         "Without a course start date the model keeps the continuing-course rules "
         "even for new courses starting from January 2027 (SI 2026/858). "
         "Only the contribution left after grants for dependants reduces travel "
@@ -38,7 +38,7 @@ class travel_grant(Variable):
         expenses = person("travel_grant_eligible_expenses", period)
         household_income = person("travel_grant_household_income", period)
         # Schedule 4 paragraphs 3(4) and 10.
-        shares, alone = contribution_shares(person, period, dfe, household_income)
+        shares, alone = contribution_shares(person, period, dfe)
         household_income = income_assessed_alone(
             person,
             period,
