@@ -85,7 +85,7 @@ def _london_childcare_last_age(benunit, period, london_rate):
     person = benunit.members
     newham = is_newham(person.household("local_authority", period))
     disabled = (
-        (person("attendance_allowance", period) > 0)
+        (person("attendance_allowance_for_annual_tests", period) > 0)
         | (person("dla_sc", period) > 0)
         | (person("pip_dl", period) > 0)
         | (person("child_disability_payment", period) > 0)
@@ -172,7 +172,7 @@ def _london_childcare_charges(
     # Merton para 58(10), Kingston para 58(11), Newham para 58B(11).
     # Attribute the incapacity to the partner who is not working.
     incapacity_benefits = [
-        "attendance_allowance",
+        "attendance_allowance_for_annual_tests",
         "incapacity_benefit",
         "sda",
         "dla",
