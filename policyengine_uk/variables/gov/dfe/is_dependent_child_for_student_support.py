@@ -55,8 +55,8 @@ class is_dependent_child_for_student_support(Variable):
         "at least 15 years younger than the eldest student parent count by "
         "default. Without a student parent, use the eldest younger-generation "
         "parent. The age test does not apply to an entered couple with no "
-        "other adults. Enter dependency for everyone for the year. Once "
-        "anyone has an answer, omitted members in any family read as no. "
+        "other adults. Enter dependency for everyone in the household for "
+        "the year. If anyone there has an answer, omitted members read as no. "
         "A yes overrides the age test for eligibility but not for child income."
     )
     definition_period = YEAR

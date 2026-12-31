@@ -53,9 +53,13 @@ def test_individual_dependency_answers(reverse):
     rows = values.reshape(4, 3)
     if reverse:
         rows = rows[:, ::-1]
-    # A partial input replaces the default for everyone in this period.
+    # Only the first two households entered dependency. Within each of
+    # those, the omitted six-year-old reads as no, as on main.
     assert rows.tolist() == [
-        [False, answer, False] for answer in (True, False, False, False)
+        [False, True, False],
+        [False, False, False],
+        [False, True, True],
+        [False, False, True],
     ]
 
 

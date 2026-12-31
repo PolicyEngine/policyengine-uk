@@ -55,8 +55,9 @@ def test_inferred_generation(reverse, gap):
     # The baby's explicit no leaves all omitted answers at no.
     assert sim.calculate(DEPENDENT, 2026).sum() == 0
     assert sim.calculate("student_support_dependants_income", 2026)[2] == 0.0000
-    # Check the age boundary separately when nobody enters dependency.
-    members[3] = dict(age=1)
+    # Keep the baby outside the count without entering dependency, so
+    # the older child's default still tests the age boundary.
+    members[3] = dict(age=1, is_looked_after_by_local_authority=True)
     sim = simulate(2026, [(members[::-1] if reverse else members, {}, {})])
     assert sim.calculate(DEPENDENT, 2026).sum() == int(gap >= 15)
     income = sim.calculate("student_support_dependants_income", 2026)
