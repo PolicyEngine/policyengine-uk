@@ -59,6 +59,13 @@ modes = ["wheel"]
 why = "Tests of the CI scripts in .github skip themselves in an installed wheel, which does not contain .github; they run against the source tree on every PR."
 
 [[allow]]
+nodeid = "policyengine_uk/tests/aggregate_impact/test_aggregate_impact_shares.py::test_the_report_job_joins_every_share"
+outcome = "skipped"
+reason = '\.github folder'
+modes = ["wheel"]
+why = "Runs the report job from .github/workflows, which an installed wheel does not contain; it runs against the source tree on every PR."
+
+[[allow]]
 nodeid = "policyengine_uk/tests/code_health/test_docs_toc.py"
 outcome = "collect-skipped"
 reason = 'myst\.yml'
