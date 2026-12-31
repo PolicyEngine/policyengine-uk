@@ -24,7 +24,7 @@ class housing_benefit_non_dep_deductions_claimant_exempt(Variable):
         claimant_or_partner = person("is_claimant_or_partner", period)
         qualifying = (
             person("is_blind", period)
-            | (person("attendance_allowance", period) > 0)
+            | (person("attendance_allowance_for_annual_tests", period) > 0)
             | (person("dla_sc", period) > 0)
             | (person("pip_dl", period) > 0)
             | (person("adp_daily_living", period) > 0)
