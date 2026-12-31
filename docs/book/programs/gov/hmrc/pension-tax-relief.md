@@ -57,6 +57,20 @@ The shortfall is £720 − £286 = £434. If the deduction already saves at
 least £720, the shortfall is zero. This comparison cannot correct excess
 relief or calculate an additional higher-rate claim.
 
+An entered Personal Allowance stays fixed in the comparison. If you enter
+total allowances, include the pension deduction. The comparison removes
+only the eligible personal contribution from that total. For example, with
+no Personal Allowance, £12,000 of London pay and a £3,600 contribution in
+2025-26, tax falls from £2,400 to £1,680. The deduction already saves £720.
+Conflicting tax entries prevent the model from establishing a shortfall.
+
+The poverty measure (`hbai_household_net_income`) still deducts the gross
+contribution and leaves out this payment. The model treats personal
+contributions as relief at source. It cannot distinguish older retirement
+annuity contracts with relief by claim. In 2015-16 the comparison precedes
+the dividend tax credit, so someone receiving £30,000 of dividends and
+contributing £3,600 gets only £360 of the £720 relief.
+
 Statutory Sick Pay and
 Statutory Maternity Pay were added to relevant earnings by
 [#2464](https://github.com/PolicyEngine/policyengine-uk/pull/2464), merged on
