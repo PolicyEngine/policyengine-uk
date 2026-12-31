@@ -91,6 +91,8 @@ class northern_ireland_benefit_cap_payment(Variable):
         p = parameters(period).gov.dfc.welfare_supplementary_payment.benefit_cap
         country = benunit.household("country", period)
         in_northern_ireland = country == country.possible_values.NORTHERN_IRELAND
+        if not in_northern_ireland.any():
+            return benunit.empty_array()
         # Housing Benefit: a child or young person who normally lives with the
         # person, placed there or not (SR 2016/178 regulation 3(2); HB Regs
         # 2006 reg. 20(1)).
