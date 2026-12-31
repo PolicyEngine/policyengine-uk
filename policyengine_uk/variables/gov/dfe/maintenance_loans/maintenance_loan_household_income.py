@@ -1,5 +1,6 @@
 from policyengine_uk.model_api import *
 from policyengine_uk.utils.single_precision import whole_pence
+from policyengine_uk.utils.state_pension import split_amount_rows
 from policyengine_uk.utils.student_income import relatives_income, students_own_income
 from policyengine_uk.utils.student_parents import (
     YOUNGEST_PARENT,
@@ -60,7 +61,8 @@ class maintenance_loan_household_income(Variable):
         "It is the student's own income without their pay (maintenance_loan_student_own_pay), plus the income "
         "of the parents of a dependent student or of an independent student's partner. "
         "Each income is before losses and after pension contributions that get tax relief, and £1,130 less "
-        "for a parent or partner who is a student. £1,130 comes off for each other child who depends on the "
+        "for a parent or partner who studies. Loan eligibility stands in for holding a statutory award. "
+        "£1,130 comes off for each other child who depends on the "
         "parents, or on the student and partner. An older child without income or in higher education counts. "
         "A student is dependent unless one of the tests the model can see makes them independent "
         "(para 2(1)): aged 25 or over (a), married (b), a care leaver (f), caring for a child (j), "
@@ -71,7 +73,8 @@ class maintenance_loan_household_income(Variable):
         "with a member at least 15 years older, where the ages show it. Where they don't, a dependent student is "
         "assessed on the whole of their own family's income. Then enter is_claimant_or_partner for everyone in the "
         "simulation (anyone left out counts as no claimant), or the parents' residual income as "
-        "maintenance_loan_sponsor_income, which counts for any dependent student. Enter LIVING_WITH_PARENTS too where "
+        "maintenance_loan_sponsor_income. An entered zero counts when the parents are found or the student "
+        "is entered as LIVING_WITH_PARENTS. Enter LIVING_WITH_PARENTS too where "
         "the model doesn't find the parents in the home, such as a lone parent who rents privately. "
         "The income is the simulated year's: the law counts an earlier year's for parents and partners. "
         "For people who are not students in England it is the family's net income."
@@ -153,11 +156,26 @@ class maintenance_loan_household_income(Variable):
             in_parents_family, others_counted, parents.amount(counted)
         ) - whole_pence(siblings * allowance)
         sponsor_income = whole_pence(person("maintenance_loan_sponsor_income", period))
-        if replaces_definition(person, maintenance_loan_sponsor_income, period):
-            parents_income = sponsor_income
         if stored_as_input(person, "maintenance_loan_sponsor_income", period):
-            # An entered amount counts wherever the parents live.
+            # An entry for one student says nothing about another's parents.
+            entered = split_amount_rows(
+                person, "maintenance_loan_sponsor_income", period, sponsor_income
+            )
+            parents_income = where(entered, sponsor_income, parents_income)
             sponsor = sponsor | (sponsor_income > 0)
+            # A form can send zero for a blank field. Where ages are ambiguous,
+            # require both this student's entry and explicit residence at home.
+            if stored_as_input(person, "maintenance_loan_living_arrangement", period):
+                sponsor |= (
+                    entered
+                    & (sponsor_income == 0)
+                    & (
+                        arrangement
+                        == MaintenanceLoanLivingArrangement.LIVING_WITH_PARENTS
+                    )
+                )
+        elif replaces_definition(person, maintenance_loan_sponsor_income, period):
+            parents_income = sponsor_income
         # Para 1(1)(i): no partner without marriage under 25.
         has_partner = ~has_unmarried_partner(person, period, p.independent_student_age)
         partner_income = has_partner * others_counted - whole_pence(

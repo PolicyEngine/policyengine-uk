@@ -1,42 +1,28 @@
-from decimal import Decimal
+from fractions import Fraction
+from math import ceil, floor, inf, nextafter
 
 import numpy as np
 from policyengine_core.simulations.simulation import _uprating_index_value
 
 from policyengine_uk.model_api import *
+from policyengine_uk.utils.unrelated_inputs import periods_told_of
 
 HOUSE_PRICES = "gov.economic_assumptions.indices.obr.house_prices"
+# The mark of a dataset's projected years (uprate_residential_property).
+SOURCE_YEAR = "residential_property_source_year"
 
 
-def valuation_factor(parameters, valuation, given, year):
-    """Compound the listed rates exactly unless the index itself was changed."""
-    # Dividing two binary index levels can put the limit one stored step
-    # above a home entered at the exact decimal boundary. Check the levels
-    # against the generator's arithmetic so explicit index reforms still win.
-    rates = parameters.get_child("gov.economic_assumptions.yoy_growth.obr.house_prices")
-    level = valuation
-    factor = Decimal(1)
-    for step in range(2027, year + 1):
-        rate = rates(step)
-        if rate is None:
-            break
-        level *= 1 + rate
-        factor *= 1 + Decimal(str(rate))
-    else:
-        if level == given:
-            return factor
-    return Decimal(str(given)) / Decimal(str(valuation))
+def thresholds_in_the_prices_of(period, thresholds, household, value_name, above=False):
+    """The value of the home and the bands' 2026 limits in the same prices.
 
+    Growing a home's value with the price index rounds it, which can put a home
+    worth exactly a limit in the band below. So the value is taken as it was
+    entered, and the 2026 limits are moved to the prices of that year. A
+    household's own latest entry counts: one that another household gave for a
+    later year says nothing about this home.
 
-def thresholds_in_the_prices_of(period, thresholds, household, value_name):
-    """The bands' 2026 thresholds, moved to the year's prices as the value was.
-
-    A value entered for one year grows with house prices to the year asked
-    for. A dataset's grows in two steps after its last projected year: from
-    the year it was given for to its last year, and from there. In binary
-    arithmetic two steps and one can differ in the last digit, which would
-    put a home worth exactly a threshold in the band below. So the thresholds
-    take the steps that the value took. No margin is added to them.
+    A home worth exactly a limit is in the band that starts there. With
+    ``above`` it is still in the band below: compare with ``>``.
     """
     simulation = household.simulation
     index = simulation.tax_benefit_system.parameters.get_child(HOUSE_PRICES)
@@ -44,49 +30,107 @@ def thresholds_in_the_prices_of(period, thresholds, household, value_name):
     def level(instant):
         return _uprating_index_value(index, instant)
 
-    def growth(start, end):
-        # As Core's uprating has it: an index at zero grows nothing.
-        return end / start if start else 1
-
     valuation = level("2026-01-01")
     holder = simulation.get_holder(value_name)
     latest = max(
         (
             stored
-            for stored in holder.get_input_periods(simulation.branch_name)
+            for stored in periods_told_of(
+                household,
+                value_name,
+                holder.get_input_periods(simulation.branch_name),
+            )
             if stored.start <= period.start
         ),
         key=lambda stored: stored.start,
         default=None,
     )
-    last = level(latest.start) if latest else valuation
-    given = last
-    given_year = latest.start.year if latest else 2026
+    variable = simulation.tax_benefit_system.get_variable(value_name)
+    calculated = variable.get_formula(period) or variable.adds or variable.subtracts
+    if latest and latest.start < period.start and calculated:
+        # A reform that works out the value comes before an older entry.
+        latest = None
+    values = None
+    given = level(latest.start) if latest else None
+    grown = 1
+    root_level = None
     if latest:
+        values = holder.get_array(latest, simulation.branch_name)
         years = getattr(simulation.dataset, "datasets", {})
         projection = years.get(latest.start.year)
         table = projection.household if projection is not None else None
+        source = None
         if table is not None and value_name in table:
-            source = table.attrs.get("residential_property_source_year")
             # A later set_input can replace even a projected year. Compare in
             # the same household order as the simulation's dataset loader.
             order = np.argsort(table["household_id"].to_numpy())
-            if source is not None and np.array_equal(
-                holder.get_array(latest, simulation.branch_name),
-                table[value_name].to_numpy()[order],
-            ):
-                given = level(f"{source}-01-01")
-                given_year = source
+            if np.array_equal(values, table[value_name].to_numpy()[order]):
+                source = table.attrs.get(SOURCE_YEAR)
+        source_level = level(f"{source}-01-01") if source is not None else None
+        if source_level and given is not None:
+            # The dataset grew these values from an earlier year. The original
+            # values say the same without rounding: use them if the dataset
+            # still holds them and they grow to exactly these. An edited year
+            # stands for itself, and the limits grow in the same step.
+            step = given / source_level
+            original = years[source].household if source in years else {}
+            matches = False
+            if value_name in original:
+                order = np.argsort(original["household_id"].to_numpy())
+                entered = original[value_name].to_numpy(dtype=values.dtype)[order]
+                matches = np.array_equal(values, entered * step)
+            if matches:
+                values, given = entered, source_level
+                # A year cut out of a projection was itself grown before.
+                root = original.attrs.get(SOURCE_YEAR)
+                root_level = level(f"{root}-01-01") if root is not None else None
+            elif step:
+                given, grown = source_level, step
 
-    factor = valuation_factor(
-        simulation.tax_benefit_system.parameters, valuation, given, given_year
-    )
+    # Core carries a value forward unchanged from a zero index. Compare
+    # in the requested year's prices when there is no usable entry basis.
+    if values is None or not given > 0:
+        values = household(value_name, period)
+        given = level(period.start)
+        grown = 1
+        root_level = None
+
+    def limit(threshold, given, grown):
+        """The threshold in the prices of ``given``, times ``grown``."""
+        ratio = (
+            Fraction(str(given)) / Fraction(str(valuation))
+            if valuation and given
+            else 1
+        )
+        pence = Fraction(str(threshold)) * 100 * ratio
+        boundary = float(pence / 100)
+        if above:
+            # A home of exactly the limit can be entered as the product of the
+            # stored numbers, a hair above. A whole penny above still counts.
+            boundary = max(
+                boundary, threshold * (given / valuation if ratio != 1 else 1)
+            )
+            if pence < ceil(pence) and boundary >= ceil(pence) / 100:
+                boundary = nextafter(ceil(pence) / 100, -inf)
+            return boundary * grown
+        # Keep the stored boundary for sub-penny inputs, except when it
+        # rounds down onto a whole penny strictly below the exact limit.
+        if pence > floor(pence) and boundary == floor(pence) / 100:
+            boundary = nextafter(boundary, inf)
+        return boundary * grown
 
     def move(threshold):
-        exact = float(Decimal(str(threshold)) * factor)
-        return exact * growth(given, last) * growth(last, level(period.start))
+        if not np.isfinite(threshold):
+            return threshold
+        moved = limit(threshold, given, grown)
+        if root_level:
+            # The home was entered for an earlier year still. Growing that
+            # year's limit in the same step rounds it as it rounded the home.
+            closest = max if above else min
+            moved = closest(moved, limit(threshold, root_level, given / root_level))
+        return moved
 
-    return [move(threshold) for threshold in thresholds]
+    return values, [move(threshold) for threshold in thresholds]
 
 
 def surcharge_on_home(household, value_name, country_name, period, parameters):
@@ -99,12 +143,12 @@ def surcharge_on_home(household, value_name, country_name, period, parameters):
     charge_scale = parameters(
         period
     ).gov.hmrc.council_tax.high_value_surcharge.amount.copy()
-    charge_scale.thresholds = thresholds_in_the_prices_of(
+    values, charge_scale.thresholds = thresholds_in_the_prices_of(
         period, charge_scale.thresholds, household, value_name
     )
     country = household(country_name, period)
     in_england = country == country.possible_values.ENGLAND
-    return where(in_england, charge_scale.calc(household(value_name, period)), 0)
+    return where(in_england, charge_scale.calc(values), 0)
 
 
 class high_value_council_tax_surcharge_liability(Variable):

@@ -20,6 +20,15 @@ REPORT_CLOSED = {
 }
 
 
+def occupied_value(benunit, value, default=0):
+    """Use a neutral value when no member can supply a family amount.
+
+    Core's extrema over no members are infinite. Replace them before
+    arithmetic, preserving the full range of values for occupied families.
+    """
+    return np.where(benunit.nb_persons() > 0, value, default)
+
+
 def add_for_members(benunit, period, variables, members, exact=False):
     """Sum variables over the benefit-unit members a means test counts.
 

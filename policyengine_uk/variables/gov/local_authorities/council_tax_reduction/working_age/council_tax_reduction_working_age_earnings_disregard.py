@@ -2,13 +2,12 @@ from typing import NamedTuple
 from datetime import date
 
 from policyengine_uk.model_api import *
+from policyengine_uk.utils.unrelated_inputs import entered_in_period
 from policyengine_uk.variables.gov.local_authorities.council_tax_reduction.working_age.council_tax_reduction_esa_component import (
     selected_esa_component,
 )
-from policyengine_uk.variables.gov.dwp.num_disabled_claimants_or_partners_for_legacy_benefits import (
-    meets_legacy_disability_premium_condition,
-)
 from policyengine_uk.variables.gov.local_authorities.council_tax_reduction.working_age._applicant import (
+    ctr_disability_condition,
     applicant_family,
     award_includes_limited_capability,
     sole_claimant_has_limited_capability_element,
@@ -86,7 +85,7 @@ def _london_childcare_last_age(benunit, period, london_rate):
     person = benunit.members
     newham = is_newham(person.household("local_authority", period))
     disabled = (
-        (person("attendance_allowance", period) > 0)
+        (person("attendance_allowance_for_annual_tests", period) > 0)
         | (person("dla_sc", period) > 0)
         | (person("pip_dl", period) > 0)
         | (person("child_disability_payment", period) > 0)
@@ -125,9 +124,7 @@ def _london_eligible_childcare(benunit, period, london_rate, for_income):
         # The only September in this tax year. If the qualifying birthday
         # falls on or after its first Monday, the following one is next year.
         # Ignore dates inferred from age, and zeros for other family members.
-        if period in person.get_holder("date_of_birth").get_input_periods(
-            person.simulation.branch_name
-        ):
+        if entered_in_period(person, "date_of_birth", period):
             september = date(period.start.year, 9, 1)
             monday = period.start.year * 10_000 + 901 + (-september.weekday()) % 7
             born = np.asarray(person("date_of_birth", period), dtype=np.int64)
@@ -175,7 +172,7 @@ def _london_childcare_charges(
     # Merton para 58(10), Kingston para 58(11), Newham para 58B(11).
     # Attribute the incapacity to the partner who is not working.
     incapacity_benefits = [
-        "attendance_allowance",
+        "attendance_allowance_for_annual_tests",
         "incapacity_benefit",
         "sda",
         "dla",
@@ -240,7 +237,7 @@ def london_childcare_charges(benunit, period, parameters, for_income):
         _main_phase_esa(benunit, period, london)
         | (selected_esa_component(benunit, period) > 0),
         benunit.project(has_disability_premium)
-        & meets_legacy_disability_premium_condition(person, period),
+        & ctr_disability_condition(benunit, period, parameters),
         london_rate,
         for_income,
     )
@@ -488,7 +485,7 @@ class _Disregards(NamedTuple):
         # para 18(2)(b)(v), Scotland Sch 3 para 15(2)(b)(iv)).
         disabled = where(
             benunit.project(london),
-            meets_legacy_disability_premium_condition(person, period),
+            ctr_disability_condition(benunit, period, parameters),
             person("is_disabled_for_benefits", period),
         )
         disabled_worker = benunit.any(claimant_or_partner & disabled & remunerative)

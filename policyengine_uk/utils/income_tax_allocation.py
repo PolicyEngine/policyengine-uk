@@ -356,6 +356,7 @@ from policyengine_uk.utils.income_tax import (
     has_cps_full_transfer,
     income_tax_base,
     listed_statutory_marriage_allowance_value,
+    savings_income_rates,
     scottish_property_tax_scale,
     scottish_rate_changes_2016_17,
     starting_rate_limit_used_by_relief_at_source,
@@ -371,7 +372,7 @@ from policyengine_uk.utils.marriage_allowance import (
     meets_marriage_allowance_rate_test,
 )
 from policyengine_uk.utils.single_precision import whole_pence
-from policyengine_uk.utils.supplied_inputs import is_supplied_input
+from policyengine_uk.utils.supplied_inputs import is_supplied_input, supplied_rows
 
 # A share replaces the order non-savings, savings, dividends only where it
 # saves more than this (in pounds). So float32 rounding moves a deduction only
@@ -688,7 +689,18 @@ def _from_entries(person, period, income_tax, name):
     held = values(name)
     if name not in system.variables:
         return held
-    if is_supplied_input(person, name, period, held):
+    variable = _definition_in(system.variables[name], system.parameters, period)
+    plus, minus, floored, after = _parts(person, period, income_tax, name, variable)
+    # An input holds an entry or its default, so don't ask which. The question
+    # runs the formula again for each set of entries the households were given
+    # (``utils.unrelated_inputs``), for the same answer.
+    plain = (
+        variable.is_input_variable()
+        and not (plus or minus)
+        and name not in EXACT
+        and name not in WHOLE_OR_CAPPED
+    )
+    if plain or is_supplied_input(person, name, period, held):
         return _only_entry(held)
     if name in EXACT:
         return held
@@ -696,8 +708,6 @@ def _from_entries(person, period, income_tax, name):
         source = WHOLE_OR_CAPPED[name]
         whole = np.where(held == values(source), again(source), np.nan)
         return np.where(held == 0, 0.0, whole)
-    variable = _definition_in(system.variables[name], system.parameters, period)
-    plus, minus, floored, after = _parts(person, period, income_tax, name, variable)
     if STATUTORY_MARRIAGE_ALLOWANCE_VARIABLES.intersection(plus + minus):
         # Only a reform lists these, and reading them here could be circular.
         return np.full(person.count, np.nan)
@@ -718,8 +728,6 @@ def _from_entries(person, period, income_tax, name):
         parts = [values(part) for part in plus + minus + after]
         follows = _comes_from(held, total_of(values), parts)
         return np.where(follows, total_of(again), np.nan)
-    if variable.is_input_variable():
-        return _only_entry(held)
     return np.where(held == 0, 0.0, np.nan)
 
 
@@ -810,10 +818,11 @@ def passes_limits_as_entered(person, period, income_tax):
 def _context(person, period, parameters):
     """Everything the tax on a share depends on, as float64 columns."""
     income_tax = parameters(period).gov.hmrc.income_tax
-    return _build(_inputs(person, periods.period(period), income_tax), income_tax)
+    period = periods.period(period)
+    return _build(_inputs(person, period, income_tax), income_tax, period.start.year)
 
 
-def _build(inputs, income_tax):
+def _build(inputs, income_tax, year=None):
     """The context for the people in ``inputs`` (see ``_inputs``)."""
     rates = income_tax.rates
     columns = {name: values[:, None] for name, values in inputs.items()}
@@ -841,7 +850,7 @@ def _build(inputs, income_tax):
     used = np.minimum(deductions, non_savings + savings + dividends)
     gift = columns["gift"]
     uk_thresholds = rates.uk.thresholds
-    savings_rates = rates.savings
+    savings_rates = savings_income_rates(rates, year)
     property_rates = rates.property
     scottish_scale = rates.scotland.rates
     first_extended = first_extended_scottish_threshold(scottish_scale)
@@ -1163,6 +1172,17 @@ def _held_error(person, period, income_tax, name, known):
 
     variable = system.variables[name]
     held = values(name)
+    if variable.is_input_variable() and name not in EXACT and name not in SUMS:
+        bound = np.where(
+            entered_in_fractions(person, name, period), np.inf, _entry_error(held)
+        )
+        if getattr(variable, "uprating", None) is not None:
+            # Not supplied for this year, so carried over from an earlier year's
+            # entry. Growth leaves an amount in fractions of a penny.
+            entered = supplied_rows(person, name, period)
+            bound = np.where(entered, bound, unless_nil(held, np.inf))
+        known[name] = bound
+        return bound
     if is_supplied_input(person, name, period, held):
         # The model reads this amount as supplied and never works out its
         # parts, so neither does this function: a part can be a formula the
@@ -1223,11 +1243,6 @@ def _held_error(person, period, income_tax, name, known):
         bound = np.abs(held - total) + sum(
             read_part(part, error) for part in plus + minus + after
         )
-    elif variable.is_input_variable():
-        # Not supplied for this year, so carried over from an earlier year's
-        # entry. Growth leaves an amount in fractions of a penny.
-        grown = getattr(variable, "uprating", None) is not None
-        bound = unless_nil(held, np.inf) if grown else _entry_error(held)
     else:
         bound = np.where(
             (held == 0) & _nil_is_certain(person, period, income_tax, name),
@@ -1925,12 +1940,13 @@ def allocate_deductions(person, period, parameters):
         income_tax,
         default.savings,
         default.dividends,
+        year=period.start.year,
     )
     return SimpleNamespace(savings=savings, dividends=dividends)
 
 
 def least_tax_deductions(
-    inputs, income_tax, to_savings, to_dividends, search_all=False
+    inputs, income_tax, to_savings, to_dividends, search_all=False, *, year=None
 ):
     """The deductions from savings and dividends: the old order's
     (``to_savings`` and ``to_dividends``) unless another share, as the model
@@ -1943,7 +1959,7 @@ def least_tax_deductions(
     if search_all:
         search = np.ones(len(to_savings), dtype=bool)
     else:
-        everyone = _build(inputs, income_tax)
+        everyone = _build(inputs, income_tax, year)
         old_order = to_savings[:, None], to_dividends[:, None]
         search = (
             ~_old_order_is_least(everyone, *old_order)
@@ -1951,7 +1967,8 @@ def least_tax_deductions(
         )[:, 0]
     if not search.any():
         return to_savings, to_dividends
-    c = _build({name: values[search] for name, values in inputs.items()}, income_tax)
+    subset = {name: values[search] for name, values in inputs.items()}
+    c = _build(subset, income_tax, year)
     x, s, v = _least_tax_share(c)
     # Both sides as the model holds them: the share's deductions rounded to
     # float32, and the old order's as given, each with the model's own answer

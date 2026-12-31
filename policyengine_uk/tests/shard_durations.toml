@@ -4,15 +4,17 @@
 # Ordinary tests below 20 seconds or missing from these logs use a node id
 # hash. Dataset times include every marked test in each file so a module
 # fixture counts once. Update the keys here when renaming a listed test.
+# The two test_capital_share_components.py times are estimates for tests that
+# build fewer simulations than they did in that run.
 [seconds]
-"policyengine_uk/tests/test_capital_share_components.py::test_unitemised_inputs_match_the_lists_before_itemising" = 1460
+"policyengine_uk/tests/test_capital_share_components.py::test_unitemised_inputs_match_the_lists_before_itemising" = 365
 "policyengine_uk/tests/test_mixed_age_couple_properties.py::test_mixed_age_couple_invariants" = 491
 "policyengine_uk/tests/test_private_school_vat_properties.py::test_school_specific_policy_leaves_residual_vat_unchanged" = 401
 "policyengine_uk/tests/test_household_subset.py::test_the_election_does_not_depend_on_other_households" = 361
 "policyengine_uk/tests/test_fiscal_partition.py::test_each_total_is_the_sum_of_its_heads" = 351
 "policyengine_uk/tests/test_pension_tax_allowance_properties.py::test_the_full_new_state_pension_pays_no_income_tax_at_any_rate" = 327
 "policyengine_uk/tests/test_tax_credits_pension_credit_passport_properties.py::test_passport_matches_an_independent_passported_simulation" = 319
-"policyengine_uk/tests/test_capital_share_components.py::test_a_consistent_split_exempts_trusts_and_isas" = 312
+"policyengine_uk/tests/test_capital_share_components.py::test_a_consistent_split_exempts_trusts_and_isas" = 260
 "policyengine_uk/tests/test_tax_credits_state_pension_step_one_properties.py::test_state_pension_is_step_one_income" = 295
 "policyengine_uk/tests/test_council_tax_reduction_tax_deduction_properties.py::test_scottish_working_age_income_never_falls_with_pay" = 291
 "policyengine_uk/tests/test_tax_credits_pension_credit_passport_properties.py::test_results_do_not_depend_on_request_order" = 291
