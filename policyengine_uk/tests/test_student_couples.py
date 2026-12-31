@@ -137,6 +137,91 @@ def test_entered_childcare_grant_has_used_up_the_contribution(grant):
     assert sim.calculate("parents_learning_allowance", 2024)[0] == 1_963.0000
 
 
+@pytest.mark.parametrize(
+    "child", [dict(age=17), dict(age=20, maintenance_loan_eligible=False)]
+)
+def test_child_with_only_a_travel_grant_is_an_eligible_student(child):
+    parent = dict(
+        TRAVEL, STUDENT, age=50, dividend_income=60_000, is_claimant_or_partner=True
+    )
+    child = dict(TRAVEL, CHILD, maintenance_loan_in_higher_education=True, **child)
+    sim = simulate(2024, [([parent, child], {}, {}), NEIGHBOURS])
+    # Regs 42(1)(c) and 46(1): no allowance for a child who is an eligible
+    # student. £8,000 - £303 - floor((£58,870 - £39,796) / £8.73).
+    assert sim.calculate("parents_learning_allowance", 2024)[0] == 0.0000
+    assert sim.calculate("travel_grant", 2024)[0] == 5_513.0000
+
+
+def test_student_parents_with_their_student_child_at_the_grandparents():
+    grandparents = [dict(age=age, is_claimant_or_partner=True) for age in (75, 73)]
+    first = dict(TRAVEL, STUDENT, CHILD, age=45, dividend_income=50_000)
+    second = dict(STUDENT, CHILD, age=44)
+    for parent in (first, second):
+        parent["would_claim_parents_learning_allowance"] = False
+    members = [*grandparents, first, second, STUDENT_CHILD]
+    sim = simulate(2024, [(members, {}, {}), NEIGHBOURS])
+    # Sch 4 para 3(4): assessed without the other parent, so nothing is
+    # shared. £8,000 - £303 - floor((£48,870 - £39,796) / £8.73).
+    assert sim.calculate("travel_grant", 2024)[2] == 6_658.0000
+
+
+@pytest.mark.parametrize("beside", [False, True])
+def test_declined_travel_in_another_home_changes_nothing(beside):
+    declines = dict(
+        TRAVEL,
+        maintenance_loan_in_higher_education=True,
+        maintenance_loan_eligible=False,
+        would_claim_travel_grant=False,
+    )
+    parent = dict(
+        TRAVEL,
+        age=50,
+        dividend_income=50_000,
+        maintenance_loan_in_higher_education=True,
+        maintenance_loan_eligible=True,
+        is_claimant_or_partner=True,
+    )
+    spouse = dict(age=49, employment_income=55_000, is_claimant_or_partner=True)
+    home = ([parent, spouse, dict(declines, CHILD, age=20)], {"is_married": True}, {})
+    other = ([dict(declines, age=30)], {}, {}) if beside else NEIGHBOURS
+    sim = simulate(2024, [home, other])
+    # £105,000 reaches the cap. £8,000 - £303 - £6,210.
+    assert sim.calculate("travel_grant", 2024)[0] == 1_487.0000
+
+
+def test_bursary_year_abroad_has_no_travel_grant():
+    student = dict(
+        TRAVEL, age=30, maintenance_loan_in_higher_education=True, dividend_income=5_000
+    )
+    barred = dict(student, travel_grant_receives_means_tested_nhs_bursary=True)
+    sim = simulate(2024, [([barred], {}, {}), ([student], {}, {})])
+    # Reg 38(4)(a). Without a bursary: £8,000 - £303.
+    assert sim.calculate("travel_grant", 2024).tolist() == [0.0000, 7_697.0000]
+
+
+def test_allowance_entered_as_nil_uses_none_of_the_contribution():
+    parent = dict(
+        TRAVEL,
+        STUDENT,
+        age=40,
+        maintenance_loan_household_income=50_000,
+        is_claimant_or_partner=True,
+    )
+    child = dict(CHILD, age=5)
+    sim = simulate(
+        2024,
+        [
+            ([dict(parent, parents_learning_allowance=0), child], {}, {}),
+            ([parent, child], {}, {}),
+        ],
+    )
+    # Reg 103: £1,168 falls on travel, or on the allowance due.
+    assert sim.calculate("travel_grant", 2024)[::2].tolist() == [
+        6_529.0000,
+        7_697.0000,
+    ]
+
+
 @pytest.mark.parametrize("reverse", [False, True])
 def test_student_child_cannot_absorb_contribution(reverse):
     first = dict(TRAVEL, age=50, is_parent=True, dividend_income=50_000)

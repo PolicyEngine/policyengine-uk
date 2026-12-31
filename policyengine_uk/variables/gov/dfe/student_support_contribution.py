@@ -3,6 +3,7 @@ from policyengine_uk.utils.single_precision import exact_amount
 from policyengine_uk.utils.state_pension import split_amount_rows
 from policyengine_uk.utils.student_income import partners_counted_income
 from policyengine_uk.utils.student_parents import (
+    YOUNGEST_PARENT,
     ParentsInAnotherFamily,
     is_child_in_own_family,
     is_parent_in_grandparents_family,
@@ -114,8 +115,9 @@ def contribution_shares(person, period, dfe):
     )
     if np.any(shares_income & ~eligible):
         declined = ~person("would_claim_travel_grant", period)
-        if np.any(shares_income & declined & ~eligible):
-            eligible |= declined & qualifies_for_travel_grant(person, period)
+        eligible |= (
+            shares_income & declined & qualifies_for_travel_grant(person, period)
+        )
         eligible |= qualifies_for_parents_learning_allowance(person, period)
     if np.any(in_higher_education & ~eligible):
         # An entry in another household must not veto the usual eligibility
@@ -130,11 +132,18 @@ def contribution_shares(person, period, dfe):
     shares_income = shares_income & eligible
     # Paragraph 3(4) depends on the child's award, even when the partner
     # has no award of their own. Only paragraph 10 needs two qualifiers.
-    alone = (
-        shares_income
-        & ~is_parent_in_grandparents_family(person, period)
-        & assessed_as_parents(person, period, independent_age, eligible, shares_income)
+    alone = shares_income & assessed_as_parents(
+        person, period, independent_age, eligible, shares_income
     )
+    if np.any(alone):
+        # In the grandparents' family a student too old to be this parent's
+        # child is a brother or sister, whose award is no reason to separate.
+        age = person("age", period)
+        student_child = eligible & in_higher_education & ~person("is_parent", period)
+        youngest = person.benunit.min(where(student_child, age, np.inf))
+        alone &= ~is_parent_in_grandparents_family(person, period) | (
+            youngest <= age - YOUNGEST_PARENT
+        )
     shares_income &= ~alone
     count = person.benunit.sum(shares_income)
     return where(shares_income, count, 1), alone
