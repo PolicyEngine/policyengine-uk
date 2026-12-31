@@ -6,6 +6,12 @@ from policyengine_uk import Simulation
 from policyengine_uk.utils.state_pension import StatePensionSplitIgnoredWarning
 
 
+def weekly(sim, year):
+    # Pension rates are weekly amounts. A year's total can miss a tenth of a
+    # penny because the model stores the price index to five places.
+    return (sim.calculate("state_pension", year).astype(float) / 52).tolist()
+
+
 def pensions(people):
     names = list(people)
     groups = {"couple": {"members": names[:2]}, "other": {"members": names[2:]}}
@@ -52,7 +58,7 @@ def test_partner_reports_in_another_year(reverse):
         ("a", {"age": {2025: 70}, "state_pension_reported": {2025: 11973}}),
         ("b", {"age": {2025: 70}, "state_pension_reported": {2026: 9000}}),
     ]
-    expected = [241.30 * 52, 9000]
+    expected = [241.30, 9000 / 52]
     if reverse:
         pair.reverse()
         expected.reverse()
@@ -66,8 +72,8 @@ def test_partner_reports_in_another_year(reverse):
             },
         }
     )
-    assert sim.calculate("state_pension", 2026).tolist() == pytest.approx(
-        expected + [(184.90 + 35 * 1.038) * 52], abs=0.001
+    assert weekly(sim, 2026) == pytest.approx(
+        expected + [184.90 + 35 * 1.038], abs=0.001
     )
 
 
@@ -89,8 +95,13 @@ def test_full_rate_boundary(year, age, old, new, prices):
             for i, amount in enumerate(amounts)
         }
     )
-    assert sim.calculate("state_pension", 2026).tolist() == pytest.approx(
-        [amounts[0] * new / old, new * 52, new * 52 + 0.01 * prices], abs=0.001
+    below, at, above = weekly(sim, 2026)
+    assert [below, at, above] == pytest.approx(
+        [amounts[0] / 52 * new / old, new, new + 0.01 / 52 * prices], abs=0.001
+    )
+    # The penny on either side of the full rate, over the year.
+    assert [(at - below) * 52, (above - at) * 52] == pytest.approx(
+        [0.01 * new / old, 0.01 * prices], abs=0.001
     )
 
 
@@ -114,8 +125,8 @@ def test_old_pension_and_replacements():
     )
     # The 25p was already in the report. September 2015 gave no rise.
     prices = 1.01 * 1.03 * 1.024 * 1.017 * 1.005 * 1.031 * 1.101 * 1.067 * 1.017 * 1.038
-    assert sim.calculate("state_pension", 2026).tolist() == pytest.approx(
-        [(184.90 + 0.25) * 52 + 520 * prices, 0, 9000], abs=0.001
+    assert weekly(sim, 2026) == pytest.approx(
+        [184.90 + 0.25 + 10 * prices, 0, 9000 / 52], abs=0.001
     )
 
 
@@ -133,7 +144,7 @@ def test_supplied_split_below_full_rate():
             "c": {"age": {2025: 70}, "state_pension_reported": {2025: 13000}},
         }
     )
-    assert sim.calculate("state_pension", 2026).tolist() == pytest.approx(
-        [(241.30 / 2 + 25.95) * 52, 9000, 12547.60 + (13000 - 11973) * 1.038],
+    assert weekly(sim, 2026) == pytest.approx(
+        [241.30 / 2 + 25.95, 9000 / 52, 241.30 + (13000 - 11973) / 52 * 1.038],
         abs=0.001,
     )
