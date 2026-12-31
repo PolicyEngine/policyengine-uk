@@ -978,13 +978,20 @@ def test_unitemised_inputs_match_the_lists_before_itemising(rows):
     ]
     itemised = Simulation(situation=_situation(households))
     unitemised = Simulation(situation=_situation(households), reform=UNITEMISED_REFORM)
-    for path in UNITEMISED_REFORM:
-        law = _node(path)
-        reformed = unitemised.tax_benefit_system.parameters.get_child(path)
-        for year in (YEAR, YEAR + 1, YEAR + 2):
-            day = f"{year}-01-01"
-            expected = law(day) if year == YEAR + 2 else _unitemised(law(day))
-            assert list(reformed(day)) == list(expected), (path, year)
+    # The two sides must differ while the reform lasts, in every means test, or
+    # the comparison below would say nothing.
+    for node in NODES.values():
+        for name in ("sources", "sale_expenses.sources"):
+            path = f"{node}.{name}"
+            law, reformed = (
+                sim.tax_benefit_system.parameters.get_child(path)
+                for sim in (itemised, unitemised)
+            )
+            for year in (YEAR, YEAR + 1, YEAR + 2):
+                day = f"{year}-01-01"
+                assert WITH in law(day), (path, year)
+                expected = law(day) if year == YEAR + 2 else _unitemised(law(day))
+                assert list(reformed(day)) == list(expected), (path, year)
     # A projected year as well, where the inputs are uprated, and the first
     # year after the reform, which must be back on current law. Each period is
     # the first that its copies are asked for.
