@@ -1106,6 +1106,13 @@ finding = "baseline.temporary_branch(name)"
 reason = "A private branch keeps household edits out of the baseline shared with other simulations."
 
 [[include.exception]]
+rule = "core.formulas.population-calls"
+path = "policyengine_uk/utils/current_law.py"
+function = "current_law_at_inputs"
+finding = "baseline.calculate(*key)"
+reason = "When only the scenario stored an amount, unedited rows need the value current law calculates for that variable and period."
+
+[[include.exception]]
 rule = "core.formulas.state-outside-values"
 path = "policyengine_uk/utils/shared_calculations.py"
 function = "forget_shared_calculations"
