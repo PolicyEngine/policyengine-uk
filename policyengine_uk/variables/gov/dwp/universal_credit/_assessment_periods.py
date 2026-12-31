@@ -5,9 +5,9 @@ Student income counts in some assessment periods and not in others (Universal
 Credit Regulations 2013 reg. 68(1)). The benefit cap, deductions for debts and
 Scotland's Council Tax Reduction each compare an amount with the award of one
 period, so for these families the model works them out period by period and
-adds them up. It takes everything else to be the same in every period. A
-family with no student income keeps the yearly calculation, except in 2021-22,
-when the floor and the temporary increase changed within the year.
+adds them up. Without student income the model uses annual amounts on each
+side of any September change, except in 2021-22, when the floor and the
+temporary increase changed within the year.
 """
 
 from policyengine_uk.model_api import *
@@ -153,8 +153,8 @@ def award_and_student_income(benunit, period, parameters):
     annual = counted_student_income(benunit, period, parameters)
     income = np.rint(annual.astype(np.float64) * 100 / periods) / 100
     award = calendar_awards(benunit, period, parameters)
-    # Reg. 68. The default course starts in October. Only a September
-    # reassessment changes the placement of the entered number of periods.
+    # Reg. 68. Place the course from October whenever the family crosses
+    # the boundary, even for a continuing pupil without childcare costs.
     crossing = benunit.any(calendar_periods(person, period) == APRIL_TO_AUGUST)
     start = benunit.project(crossing) * 6
     income = np.stack(
