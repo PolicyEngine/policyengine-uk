@@ -33,4 +33,6 @@ class westminster_council_tax_reduction_individual_non_dep_deduction(Variable):
             # does not fall into one of the categories listed above". It
             # doesn't list persons disregarded for the council tax discount.
             exempt_if_disregarded_for_discount=False,
+            # The published list does not link separate hospital stays.
+            link_hospital_stays=False,
         )

@@ -256,9 +256,11 @@ Changing that formula to carry every direct input would alter situation
 semantics.
 
 Source coverage and processed parameter dates are distinct. Cumulative
-economic indices compound to the last year any growth series covers, which is
-one year past `yoy_growth.yaml` because the lagged series run a year past
-their source. A series that ends sooner holds its final growth rate to that
+economic indices compound to the last year covered by growth series other
+than private pensions (normally one year past `yoy_growth.yaml`), with only
+the private pension index continuing further if needed to reflect the previous
+year's RPI. In that extra year private pensions rise, while benefit rates, tax
+thresholds and pay stay at the common end year's level. A series that ends sooner holds its final growth rate to that
 year: that is an extrapolation, and it matters more the further a series
 falls short of the horizon. Past the horizon a parameter lookup retains the
 final scalar; for a raw growth series that repeats the growth rate, but for a

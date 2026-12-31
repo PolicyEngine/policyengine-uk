@@ -25,21 +25,21 @@ metadata:
       href: https://www.legislation.gov.uk/ssi/2022/54/contents
 values:
   1992-07-01:
-    - attendance_allowance
+    - attendance_allowance_for_annual_tests
     - dla_sc_middle_plus
   2013-04-08:
-    - attendance_allowance
+    - attendance_allowance_for_annual_tests
     - dla_sc_middle_plus
     - pip_dl
     - armed_forces_independence_payment
   2021-07-26:
-    - attendance_allowance
+    - attendance_allowance_for_annual_tests
     - dla_sc_middle_plus
     - pip_dl
     - armed_forces_independence_payment
     - has_middle_or_higher_cdp_care_award
   2022-03-21:
-    - attendance_allowance
+    - attendance_allowance_for_annual_tests
     - dla_sc_middle_plus
     - pip_dl
     - armed_forces_independence_payment
