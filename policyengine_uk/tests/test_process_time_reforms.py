@@ -427,13 +427,18 @@ def test_generated_parameters_are_the_series_processing_builds():
         "gov.dwp.housing_benefit.allowances.protected_pension_age_uprating"
     )
     savings_credit_index = "gov.dwp.pension_credit.savings_credit.threshold_uprating"
-    # Pension-age forecast indices are generated in their program trees, and
-    # the energy price indices beside their inputs.
+    # Pension-age forecast indices are generated in their program trees, the
+    # council tax indices beside the councils' charges, and the energy price
+    # indices beside their inputs.
     generated_prefixes = (
         f"{INDICES}.",
         f"{GROWTH}.",
         f"{protected_allowance_index}.",
         f"{savings_credit_index}.",
+        *(
+            f"gov.local_authorities.council_tax.band_d.{nation}_index"
+            for nation in ("england", "wales", "scotland")
+        ),
         *(
             f"{ENERGY_PRICES}.{kind}."
             for kind in ("quarterly", "calendar_year", "fiscal_year")
