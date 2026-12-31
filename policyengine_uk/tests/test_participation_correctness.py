@@ -1,5 +1,6 @@
 """Participation contracts; controlled incentives are not population predictions."""
 
+import copy
 from types import SimpleNamespace
 
 import numpy as np
@@ -25,6 +26,13 @@ class PeriodSimulation:
         }
         self.roles = roles or {year: np.ones(n, dtype=int) for year in (2025, 2027)}
         self.populations = {"benunit": SimpleNamespace(members_entity_id=np.arange(n))}
+
+    def clone(self):
+        # set_input replaces a year's series, so the copy needs its own dictionaries.
+        copied = copy.copy(self)
+        copied.pay = dict(self.pay)
+        copied.hours = dict(self.hours)
+        return copied
 
     @property
     def compares_with_current_law(self):
