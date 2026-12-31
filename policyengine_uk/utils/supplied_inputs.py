@@ -270,6 +270,8 @@ READS_EARLIER_INPUTS = frozenset(
         "claims_uc_at_legacy_closure",
         "claims_universal_credit",
         "uc_assessable_capital",
+        "uc_migration_claim",
+        "uc_migration_from_tax_credits",
         "uc_reported_capital",
         "universal_credit",
         "universal_credit_reported",

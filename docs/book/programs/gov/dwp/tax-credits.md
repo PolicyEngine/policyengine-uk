@@ -31,7 +31,12 @@ is the **maximum WTC amount** minus the shared `tax_credits_reduction`
 from the means test, gated by `would_claim_WTC` and by a reported award
 (`is_WTC_eligible` needs a positive `working_tax_credit_reported`). A
 Universal Credit claim ends the award, unless every claimant has reached
-the Pension Credit qualifying age. `would_claim_uc` defaults to true, so
+the Pension Credit qualifying age. For 2023-24 and 2024-25, a
+hand-entered family that reports Working Tax Credit counts as having made
+no claim until you enter one: set `would_claim_uc` to true, or enter the
+payment in `universal_credit_reported`. This needs 16 hours of work a week
+or a Child Tax Credit report as well. In other years, and for a family
+that reports only Child Tax Credit, `would_claim_uc` defaults to true, so
 set it to false in a hand-entered household on tax credits.
 
 ### Elements (`gov.dwp.tax_credits.working_tax_credit.elements`)

@@ -13,9 +13,10 @@ class claims_universal_credit(Variable):
         "A family may also claim when DWP moves it off its "
         "legacy benefits or the abolition of income-related ESA reaches its "
         "award (claims_uc_at_legacy_closure). In 2023-24 and 2024-25 a "
-        "family reporting Working Tax Credit needs an affirmative entry, "
-        "a positive UC payment input or a closure claim instead of the "
-        "default choice. Working Tax Credit follows "
+        "family that reports Working Tax Credit and either works 16 hours a "
+        "week or reports Child Tax Credit needs an affirmative entry, a "
+        "positive UC payment input, a recorded migration claim or a closure "
+        "claim instead of the default choice. Working Tax Credit follows "
         "wtc_terminated_by_universal_credit_claim, retaining an award where "
         "all its claimants have attained the Pension Credit qualifying age. "
         "Universal Credit is "
@@ -39,4 +40,4 @@ class claims_universal_credit(Variable):
     )
 
     def formula(benunit, period, parameters):
-        return claims_uc(benunit, period)
+        return claims_uc(benunit, period, parameters)
