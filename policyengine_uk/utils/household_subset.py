@@ -220,8 +220,10 @@ def _has_record(holder) -> bool:
     """Whether a holder has a record about its inputs, such as whom they left
     out.
 
-    Anything set on it that core doesn't give every holder counts as one, so
-    that a kind added later is kept and not lost."""
+    Anything set on it that core doesn't give every holder counts as one,
+    unless it is None, False or an empty dictionary: every attribute known
+    today says nothing then. A kind added later that means something in one of
+    those states has to be named here."""
     return not all(
         value is None or value is False or (isinstance(value, dict) and not value)
         for name, value in vars(holder).items()

@@ -45,6 +45,7 @@ from policyengine_uk.utils.household_subset import (
     TAKEN_FROM_WHOLE_POPULATION,
     WHOLE_POPULATION,
     WHOLE_POPULATION_VARIABLES,
+    _has_record,
     household_subset,
 )
 
@@ -500,3 +501,16 @@ def test_a_holder_with_a_record_but_no_value_stays_in_the_subset(record, kept_ro
         holders = homes.simulation.populations["person"]._holders
         rows = getattr(holders["gift_aid_charge"], record)[slot]
         assert rows.tolist() == ([False, True] if kept_rows else [True, False, True])
+
+
+def test_a_holder_with_only_a_calculated_value_stays_in_the_subset():
+    simulation = Simulation(situation=situation([NO_CHOICE, COUPLE], 2026))
+    name = "gift_aid_charge"
+    holder = simulation.get_holder(name)
+    values = np.array([10, 20, 30], dtype=np.float32)
+    holder.put_in_cache(values, period(2026), derived=True)
+    assert not _has_record(holder)
+    people = np.array([False, True, True])
+    with household_subset(simulation, "couple", people) as homes:
+        assert homes.simulation.calculate(name, 2026).tolist() == [20, 30]
+    assert holder.get_array(period(2026)).tolist() == [10, 20, 30]
