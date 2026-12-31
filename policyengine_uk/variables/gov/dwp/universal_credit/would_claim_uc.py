@@ -9,7 +9,7 @@ class would_claim_uc(Variable):
         "For tax-credit history an affirmative household entry represents "
         "a Universal Credit claim actually made. Even a nil award can end "
         "Working Tax Credit unless all UC claimants have reached Pension "
-        "Credit qualifying age. "
+        "Credit qualifying age. Enter a continuing claim again for each year. "
         "Generated stochastically in the dataset using take-up rates."
     )
     definition_period = YEAR

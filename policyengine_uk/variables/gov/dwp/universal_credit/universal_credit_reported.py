@@ -8,6 +8,7 @@ class universal_credit_reported(Variable):
     documentation = (
         "Reported amount of Universal Credit. A positive household entry "
         "for the claimant or partner records a claim for that year only. "
+        "Enter a continuing claim again for each year. "
         "In simulations built from data this report is not claim evidence."
     )
     definition_period = YEAR
