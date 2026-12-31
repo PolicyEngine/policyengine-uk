@@ -158,11 +158,11 @@ def test_parents_without_a_loan_share_the_contribution():
     sim = students(2024, first, second, married=True, child={"age": 8})
     assert sim.calculate("student_support_contribution", 2024)[0] == 1_092
     assert sim.calculate("parents_learning_allowance", 2024)[0] == 871
-    # Only the first claims: nobody shares it, and £50 is always paid.
+    # Sch 4 para 10 counts both qualifiers even when only one claims.
     second["would_claim_parents_learning_allowance"] = False
     sim = students(2024, first, second, married=True, child={"age": 8})
-    assert sim.calculate("student_support_contribution", 2024)[0] == 2_184
-    assert sim.calculate("parents_learning_allowance", 2024)[0] == 50
+    assert sim.calculate("student_support_contribution", 2024)[0] == 1_092
+    assert sim.calculate("parents_learning_allowance", 2024)[:2].tolist() == [871, 0]
 
 
 @pytest.mark.parametrize(
@@ -183,7 +183,8 @@ def test_student_childs_parents_are_assessed_alone(
     sim = students(year, first, second, {"age": 20}, married=True, child={"age": 10})
     assert sim.calculate("student_support_contribution", year)[0] == steps
     assert sim.calculate("parents_learning_allowance", year)[0] == allowance
-    assert sim.calculate("travel_grant", year)[0] == 7_697 - steps
+    # Reg 103(c), (e). The allowance absorbs all the steps in both years.
+    assert sim.calculate("travel_grant", year)[0] == 7_697
 
 
 def test_another_homes_entry_does_not_hide_the_student_child():
@@ -196,7 +197,9 @@ def test_another_homes_entry_does_not_hide_the_student_child():
     for other in (None, stranger):
         sim = students(2024, first, second, other, separate=True, child=child)
         awards = sim.calculate("travel_grant", 2024)
-        assert awards[:2].tolist() == [6_658, 7_697]
+        assert sim.calculate("student_support_contribution", 2024)[0] == 1_039
+        # Reg 103(c), (e). The £1,039 comes off the allowance first.
+        assert awards[:2].tolist() == [7_697, 7_697]
 
 
 def test_the_partners_share_comes_off_as_it_was_added():
@@ -299,7 +302,10 @@ def test_parents_of_a_child_whose_income_is_entered_are_assessed_alone(own_famil
         person["maintenance_loan_eligible"] = True
     place = {"child": child} if own_family else {"other": child}
     sim = students(2024, first, second, married=True, **place)
-    due = 6_658 if own_family else 6_529
+    contribution = 1_039 if own_family else 1_168
+    assert sim.calculate("student_support_contribution", 2024)[0] == contribution
+    # Reg 103(c), (e). Only the own-family case has an allowance to reduce.
+    due = 7_697 if own_family else 6_529
     assert sim.calculate("travel_grant", 2024)[:2].tolist() == [due, 7_697]
 
 
@@ -311,4 +317,5 @@ def test_an_entered_household_income_stays_as_it_is():
     second = dict(age=49, is_parent=True, employment_income_before_lsr=15_000)
     sim = students(2024, first, second, {"age": 20}, married=True, child={"age": 10})
     assert sim.calculate("student_support_contribution", 2024)[0] == 1_168
-    assert sim.calculate("travel_grant", 2024)[0] == 6_529
+    # Reg 103(c), (e). £1,168 is less than £1,963 - £50.
+    assert sim.calculate("travel_grant", 2024)[0] == 7_697

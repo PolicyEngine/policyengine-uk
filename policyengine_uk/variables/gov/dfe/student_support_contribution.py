@@ -8,6 +8,9 @@ from policyengine_uk.utils.student_parents import (
     parents_home_is_likely,
 )
 from policyengine_uk.utils.supplied_inputs import supplied_rows
+from policyengine_uk.variables.gov.dfe.travel_grant.travel_grant_eligible import (
+    qualifies_for_travel_grant,
+)
 
 
 class student_support_contribution(Variable):
@@ -42,12 +45,13 @@ class student_support_contribution(Variable):
     def formula_2015(person, period, parameters):
         dfe = parameters(period).gov.dfe
         p = dfe.student_support_contribution
-        shares, alone = contribution_shares(person, period, dfe)
+        income = person("maintenance_loan_household_income", period)
+        shares, alone = contribution_shares(person, period, dfe, income)
         household_income = income_assessed_alone(
             person,
             period,
             parameters,
-            person("maintenance_loan_household_income", period),
+            income,
             alone,
         )
         # Rounding to six places first keeps an exact number of steps from
@@ -72,7 +76,7 @@ def income_assessed_alone(person, period, parameters, income, alone, entered=())
     return where(alone, max_(0, income - partner_income), income)
 
 
-def claims_parents_learning_allowance(person, period):
+def qualifies_for_parents_learning_allowance(person, period):
     """Whether a student qualifies for this grant before any income test."""
     country = person.household("country", period)
     children = person.benunit("parents_learning_allowance_dependent_children", period)
@@ -81,11 +85,10 @@ def claims_parents_learning_allowance(person, period):
         & person("is_parent", period)
         & (children > 0)
         & person("parents_learning_allowance_course_eligible", period)
-        & person("would_claim_parents_learning_allowance", period)
     )
 
 
-def contribution_shares(person, period, dfe, assessed_income=None):
+def contribution_shares(person, period, dfe, assessed_income):
     """Schedule 4 paragraph 10, using the model's student couple proxy.
 
     Returns how many share the contribution, and which partners paragraph 3(4)
@@ -97,7 +100,7 @@ def contribution_shares(person, period, dfe, assessed_income=None):
     independent_age = dfe.maintenance_loans.independent_student_age
     independent = person("age", period) >= independent_age
     shares_income = student & (person.benunit("is_married", period) | independent)
-    if not np.any(person.benunit.sum(shares_income) > 1):
+    if not np.any(shares_income):
         return 1, False
 
     # A placement abroad or a dependent child can qualify without a loan.
@@ -105,7 +108,10 @@ def contribution_shares(person, period, dfe, assessed_income=None):
         "travel_grant_eligible", period
     )
     if np.any(shares_income & ~eligible):
-        eligible = eligible | claims_parents_learning_allowance(person, period)
+        declined = ~person("would_claim_travel_grant", period)
+        if np.any(shares_income & declined & ~eligible):
+            eligible |= declined & qualifies_for_travel_grant(person, period)
+        eligible |= qualifies_for_parents_learning_allowance(person, period)
     if np.any(in_higher_education & ~eligible):
         # An entry in another household must not veto the usual eligibility
         # of a student whose own household gave no answer, the child included.
@@ -117,16 +123,16 @@ def contribution_shares(person, period, dfe, assessed_income=None):
             & in_higher_education
         )
     shares_income = shares_income & eligible
-    alone = shares_income & (person.benunit.sum(shares_income) > 1)
-    if np.any(alone):
-        alone &= assessed_as_parents(person, period, independent_age, eligible)
-        shares_income &= ~alone
+    # Paragraph 3(4) depends on the child's award, even when the partner
+    # has no award of their own. Only paragraph 10 needs two qualifiers.
+    alone = shares_income & assessed_as_parents(
+        person, period, independent_age, eligible
+    )
+    shares_income &= ~alone
     count = person.benunit.sum(shares_income)
-    if assessed_income is not None:
-        # Travel Grant can have a separate assessment for each partner.
-        pence = whole_pence(assessed_income)
-        total = person.benunit.sum(where(shares_income, pence, 0))
-        shares_income = shares_income & (total == count * pence)
+    pence = whole_pence(assessed_income)
+    total = person.benunit.sum(where(shares_income, pence, 0))
+    shares_income &= total == count * pence
     return where(shares_income, count, 1), alone
 
 
@@ -134,11 +140,8 @@ def has_parents_elsewhere(person, period, arrangement):
     """Whether to take the entries to mean that a student with a family of
     their own isn't the child of the older couple in the home.
 
-    An income entered for the parents is taken to say so, unless the student is
-    entered as living with them. That isn't proof: with the living arrangement
-    left out, the couple can still be the parents. Nothing entered as £0 can be
-    a blank field of a form, so it needs an entry of living away that isn't the
-    form's default.
+    Require both parental income and an entry of living away. Zero income
+    and away outside London together can be a form's defaults.
     """
     name = "maintenance_loan_sponsor_income"
     entered = supplied_rows(person, name, period)
@@ -148,9 +151,13 @@ def has_parents_elsewhere(person, period, arrangement):
     entered = entered & split_amount_rows(person, name, period, amount)
     located = supplied_rows(person, "maintenance_loan_living_arrangement", period)
     places = arrangement.possible_values
-    with_parents = located & (arrangement == places.LIVING_WITH_PARENTS)
-    away = located & (arrangement == places.AWAY_IN_LONDON)
-    return entered & where(amount > 0, ~with_parents, away)
+    away = arrangement != places.LIVING_WITH_PARENTS
+    return (
+        entered
+        & located
+        & away
+        & ((amount > 0) | (arrangement == places.AWAY_IN_LONDON))
+    )
 
 
 def assessed_as_parents(person, period, independent_age, eligible):

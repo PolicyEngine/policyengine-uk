@@ -24,24 +24,27 @@ class parents_learning_allowance(Variable):
     defined_for = "parents_learning_allowance_eligible"
 
     def formula(person, period, parameters):
-        p = parameters(period).gov.dfe.parents_learning_allowance
-        maximum, threshold, _ = grant_terms(person, period, parameters, learning=True)
-        income = exact_amount(
-            person("parents_learning_allowance_household_income", period)
+        before_contribution, minimum = learning_allowance_terms(
+            person, period, parameters
         )
-        reduction = p.reduction_rate * max_(0, income - threshold)
-        reduced = np.round(maximum - reduction, 4)
-        # Reg 47(6): £0.01 or more but less than £50 is paid as £50.
-        minimum = min_(p.minimum, maximum)
-        before_contribution = where(reduced >= 0.01, max_(reduced, minimum), 0)
-        # Reg 103: the contribution reduces Adult Dependants' Grant, then
-        # Childcare Grant, then this allowance except its first £50.
         contribution_left = max_(
             0,
             person("student_support_contribution", period)
             - person("adult_dependants_grant_before_contribution", period)
-            - person("childcare_grant", period),
+            - person("childcare_grant_before_contribution", period),
         )
         return max_(
             min_(before_contribution, minimum), before_contribution - contribution_left
         )
+
+
+def learning_allowance_terms(person, period, parameters):
+    """Regulation 47 amount and the part protected by regulation 103(c)."""
+    p = parameters(period).gov.dfe.parents_learning_allowance
+    maximum, threshold, _ = grant_terms(person, period, parameters, learning=True)
+    income = exact_amount(person("parents_learning_allowance_household_income", period))
+    reduction = p.reduction_rate * max_(0, income - threshold)
+    reduced = np.round(maximum - reduction, 4)
+    # Reg 47(6): £0.01 or more but less than £50 is paid as £50.
+    minimum = min_(p.minimum, maximum)
+    return where(reduced >= 0.01, max_(reduced, minimum), 0), minimum

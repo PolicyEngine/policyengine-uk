@@ -192,7 +192,8 @@ def test_who_counts_in_the_contribution():
         family({"employment_income": 12_746}, {"employment_income": 40_000}),
         # Two students. £17,000 - £1,130 leaves £2,024 - £960 / 2 = £1,544.
         # Household income is £30,000 + £15,870 - £1,130 = £44,740, or 566 steps
-        # over £39,796, shared between them (para 10): £1,544 - £283.
+        # over £39,796. The partner's own pay is excluded on their assessment,
+        # so para 10 does not divide the £566. £1,544 - £566 = £978.
         family(
             {"employment_income": 17_000, "maintenance_loan_in_higher_education": True},
             interest,
@@ -203,7 +204,7 @@ def test_who_counts_in_the_contribution():
     members, _, household = family({"employment_income": 90_000}, young)
     families.append((members, {"is_married": False}, household))
     learning, adult = awards(families)
-    np.testing.assert_allclose(learning, [2_024, 2_024, 1_261, 0, 2_024], atol=0.002)
+    np.testing.assert_allclose(learning, [2_024, 2_024, 978, 0, 2_024], atol=0.002)
     np.testing.assert_allclose(adult, [0, 1_545, 0, 0, 0], atol=0.002)
 
 
@@ -389,11 +390,13 @@ def test_a_lone_parents_own_parent_is_no_partner():
 
 
 def test_two_students_share_a_contribution_from_one_income():
-    # £45,000 - £1,130 is 466 steps over £39,796: £2,024 - £233 = £1,791.
+    # £45,000 - £1,130 is 466 steps over £39,796. The partner's assessment
+    # also deducts £1,130 for the student. Sch 4 para 10 requires equal
+    # assessments, so the full £466 comes off. £2,024 - £466 = £1,558.
     student = {"maintenance_loan_in_higher_education": True}
     families = [family(student, {"savings_interest_income": 45_000})]
     learning, _ = awards(families)
-    np.testing.assert_allclose(learning, [1_791], atol=0.002)
+    np.testing.assert_allclose(learning, [1_558], atol=0.002)
 
 
 def test_what_comes_off_a_dependants_income():
