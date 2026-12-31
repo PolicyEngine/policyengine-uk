@@ -27,7 +27,9 @@ class carer_support_payment(Variable):
         "would. Assessed contribution-based JSA comes off only in its "
         "payable weeks where award duration is known. In that comparison, "
         "maternity_allowance_weeks confines Maternity Allowance to its "
-        "paid weeks. JSA occupies other weeks first. For a war widow's "
+        "paid weeks. JSA occupies other weeks first. If entered "
+        "carer_support_payment_weeks can be matched, the model uses the "
+        "nearest JSA start that leaves that many payable weeks. For a war widow's "
         "pension, war_widows_pension_weeks gives the weeks "
         "it was paid for. A full-year pension comes off for the award weeks "
         "only, inferred from whole multiples of the weekly rate. Where the "
@@ -65,6 +67,7 @@ class carer_support_payment(Variable):
             pension,
             share,
             duration,
+            support_weeks=person("carer_support_payment_weeks", period),
         )
         paid, _ = award_after_overlap(
             pre_overlap, overlapping, pension, share, duration
