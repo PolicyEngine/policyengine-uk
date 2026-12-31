@@ -154,14 +154,20 @@ def current_law_at_inputs(simulation, baseline):
     # One replacement array can mix edits with unchanged reform amounts.
     # Leave the unedited families at their own current-law amounts.
     original = _inputs(baseline)
-    for key in changed.keys() & before.keys() & original.keys():
+    for key in changed.keys() & before.keys():
         value = changed[key]
-        if np.array_equal(before[key], original[key]):
+        if value.shape != before[key].shape:
             continue
-        if value.shape == before[key].shape == original[key].shape:
-            same = np.asarray(value) == np.asarray(before[key])
+        same = np.asarray(value) == np.asarray(before[key])
+        if not same.any():
+            continue
+        # A modifier can store a value that current law calculates.
+        current = original.get(key)
+        if current is None:
+            current = np.asarray(baseline.calculate(*key))
+        if current.shape == value.shape and not np.array_equal(before[key], current):
             changed[key] = value.copy()
-            changed[key][same] = original[key][same]
+            changed[key][same] = current[same]
 
     name = "current_inputs"
     while name in baseline.branches or name == baseline.branch_name:
