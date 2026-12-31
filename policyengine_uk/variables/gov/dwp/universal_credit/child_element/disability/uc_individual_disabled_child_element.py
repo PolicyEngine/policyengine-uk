@@ -1,5 +1,5 @@
 from policyengine_uk.model_api import *
-from policyengine_uk.utils.disability_awards import positive_award
+from policyengine_uk.utils.uc_disabled_child import award_shares
 
 
 class uc_individual_disabled_child_element(Variable):
@@ -26,7 +26,5 @@ class uc_individual_disabled_child_element(Variable):
             "is_child_or_qualifying_young_person_for_universal_credit", period
         ) & ~person("is_uc_claimant", period)
         higher_condition = person("meets_uc_higher_disabled_child_condition", period)
-        disabled = person("is_disabled_for_benefits", period)
-        for benefit in p.qualifying_benefits:
-            disabled = disabled | positive_award(person, period, benefit)
-        return (child & disabled & ~higher_condition) * p.amount * MONTHS_IN_YEAR
+        lower, _ = award_shares(person, period, parameters)
+        return (child & ~higher_condition) * p.amount * MONTHS_IN_YEAR * lower

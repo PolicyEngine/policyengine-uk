@@ -1,0 +1,101 @@
+"""Annual approximation to UC Reg 24(2) and NI Reg 25(2)."""
+
+import numpy as np
+
+from policyengine_uk.model_api import WEEKS_IN_YEAR
+from policyengine_uk.utils.disability_awards import positive_award
+from policyengine_uk.utils.supplied_inputs import is_supplied_input
+
+
+def component_shares(person, period, component, rates, higher_proxy=None):
+    """Return lower and higher shares. Mobility only gives the lower tier."""
+    amount = person(component, period)
+    name = component + "_category"
+    category = person(name, period)
+    c = category.possible_values
+    known = category != c.NONE
+    # PIP points can generate a category without anyone entering one.
+    if (
+        component in ("pip_dl", "pip_m")
+        and known.any()
+        and not is_supplied_input(person, name, period, category)
+    ):
+        known = False
+    if component in ("pip_dl", "pip_m", "adp_daily_living", "adp_mobility"):
+        top = category == c.ENHANCED
+        weekly = np.where(top, rates.enhanced, rates.standard)
+    else:
+        top = category == c.HIGHER
+        weekly = np.where(top, rates.higher, rates.lower)
+        if component in ("dla_sc", "cdp_care"):
+            weekly = np.where(category == c.MIDDLE, rates.middle, weekly)
+    annual = weekly * WEEKS_IN_YEAR
+    share = np.divide(amount, annual, out=np.zeros_like(amount), where=annual > 0)
+    paid = np.where(known, np.clip(share, 0, 1), amount > 0)
+    if higher_proxy is None:
+        return paid, 0
+    higher = np.where(known, top * paid, higher_proxy)
+    return np.where(higher > 0, 0, paid), higher
+
+
+def award_shares(person, period, parameters):
+    """Compare additions separately for each person, without filling gaps."""
+    gov = parameters(period).gov
+    dwp = gov.dwp
+    child = dwp.universal_credit.elements.child
+    tolerance = child.severely_disabled.benefit_amount_tolerance * WEEKS_IN_YEAR
+    scotland = gov.social_security_scotland
+    cdp = scotland.child_disability_payment
+    adp = scotland.adult_disability_payment
+    awards = {
+        "dla": (
+            "dla_sc",
+            "dla_m",
+            dwp.dla.self_care,
+            dwp.dla.mobility,
+            person("dla_sc", period)
+            >= dwp.dla.self_care.higher * WEEKS_IN_YEAR - tolerance,
+        ),
+        "pip": (
+            "pip_dl",
+            "pip_m",
+            dwp.pip.daily_living,
+            dwp.pip.mobility,
+            person("pip_dl", period)
+            >= dwp.pip.daily_living.enhanced * WEEKS_IN_YEAR - tolerance,
+        ),
+    }
+    if cdp.in_effect:
+        awards["child_disability_payment"] = (
+            "cdp_care",
+            "cdp_mobility",
+            cdp.care,
+            cdp.mobility,
+            person("has_highest_cdp_care_award", period),
+        )
+    if adp.in_effect:
+        awards["adult_disability_payment"] = (
+            "adp_daily_living",
+            "adp_mobility",
+            adp.daily_living,
+            adp.mobility,
+            person("has_enhanced_adp_daily_living_award", period),
+        )
+
+    lower = person("is_disabled_for_benefits", period)
+    higher = person("is_blind", period)
+    qualifying = child.disabled.qualifying_benefits
+    for benefit, (care, mobility, rates, mobility_rates, proxy) in awards.items():
+        low, high = component_shares(person, period, care, rates, proxy)
+        higher = np.maximum(higher, high)
+        if benefit in qualifying:
+            mobile, _ = component_shares(person, period, mobility, mobility_rates)
+            # A supplied total alone carries no information about duration.
+            share = np.maximum(low, mobile)
+            total_only = (person(care, period) <= 0) & (person(mobility, period) <= 0)
+            paid = positive_award(person, period, benefit)
+            lower = np.maximum(lower, paid * np.where(total_only, 1, share))
+    for benefit in qualifying:
+        if benefit not in awards:
+            lower = np.maximum(lower, positive_award(person, period, benefit))
+    return lower, higher

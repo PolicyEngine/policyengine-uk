@@ -1,4 +1,5 @@
 from policyengine_uk.model_api import *
+from policyengine_uk.utils.uc_disabled_child import award_shares
 
 
 class uc_individual_severely_disabled_child_element(Variable):
@@ -15,4 +16,6 @@ class uc_individual_severely_disabled_child_element(Variable):
         child = person(
             "is_child_or_qualifying_young_person_for_universal_credit", period
         ) & ~person("is_uc_claimant", period)
-        return (child * p.amount) * MONTHS_IN_YEAR
+        _, higher = award_shares(person, period, parameters)
+        # A direct override of the condition alone implies the whole year.
+        return (child * p.amount) * MONTHS_IN_YEAR * where(higher > 0, higher, 1)
