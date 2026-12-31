@@ -1564,6 +1564,7 @@ class Simulation(CoreSimulation):
         if variable in (
             FLAT_SHARE,
             ADDON_WEEKLY_BASE,
+            "state_pension_reported",
             "benunit_rent",
             "is_claimant_or_partner",
             "pip_m_category",

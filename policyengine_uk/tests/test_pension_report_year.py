@@ -124,3 +124,20 @@ def test_carried_weeks_use_the_projected_rate():
     assert sim.calculate("state_pension", 2026)[0] == pytest.approx(
         13272.4800, abs=0.001
     )
+
+
+@pytest.mark.parametrize("replacement", [0, 5000])
+def test_later_write_replaces_an_omitted_report(replacement):
+    sim = household(
+        2026,
+        {"age": {2025: 70}, "state_pension_reported": {2025: 11973}},
+        {"age": {2025: 70}, "state_pension_reported": {2026: 9000}},
+    )
+    # SI 2026/148 art 6(1): £241.30 * 52 until A supplies a new total.
+    assert sim.calculate("state_pension", 2026).tolist() == pytest.approx(
+        [12547.6000, 9000.0000], abs=0.001
+    )
+    sim.set_input("state_pension_reported", 2026, [replacement, 9000])
+    assert sim.calculate("state_pension", 2026).tolist() == pytest.approx(
+        [replacement, 9000.0000], abs=0.001
+    )
