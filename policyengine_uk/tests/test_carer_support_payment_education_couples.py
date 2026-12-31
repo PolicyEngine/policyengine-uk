@@ -13,11 +13,15 @@ with each input that can supply or take away an entitlement. Then:
 2. No couple has more partners entitled to a carer benefit, or more Carer
    Support Payment before overlapping benefits.
 3. The Universal Credit carer element, the Pension Credit carer addition and the
-   carer premiums, Council Tax Reduction's included, are never higher, with two
+   carer premiums, Council Tax Reduction's included, are never higher, with three
    exceptions that follow from other rules:
    - A couple who care for the same person can gain their one carer element
      where the award passes to a partner in full-time education, who needs it
      for the element (Universal Credit Regulations 2013 reg 30(1)(b)).
+   - The payment kept the element from the other partner (Social Security
+     Contributions and Benefits Act 1992 s. 70(7ZC) and (7A)), and the one who
+     had it could have only the element for limited capability (reg 29(4)). A
+     couple in which nobody has the payment any more can gain the carer element.
    - Losing the payment can start a Universal Credit award, and Scotland's
      Council Tax Reduction counts a carer element in payment (SSI 2021/249 Sch 1
      para 6(1)(c)). In these couples it adds a premium only where the caller
@@ -140,6 +144,8 @@ def test_the_education_input_never_adds_a_carer(supplied):
 
     student = by_couple(with_bar, "is_in_full_time_education_for_carers_allowance")
     passes_to_student = same & (entitled & ~entitled_before & student).any(axis=1)
+    limited = by_couple(without, "uc_limited_capability_for_WRA")
+    freed = same & (entitled_before & limited).any(axis=1) & ~entitled.any(axis=1)
     award_starts = (with_bar.calculate("universal_credit", year) > 0) & (
         without.calculate("universal_credit", year) == 0
     )
@@ -148,7 +154,7 @@ def test_the_education_input_never_adds_a_carer(supplied):
         before = without.calculate(name, year)
         higher = after > before
         if name == "uc_carer_element":
-            higher &= ~(passes_to_student & (before == 0))
+            higher &= ~((passes_to_student | freed) & (before == 0))
         elif supplied == "is_entitled_to_carer_benefit":
             if name.startswith("council_tax_reduction"):
                 higher &= ~award_starts
@@ -259,12 +265,16 @@ def test_equal_age_transfer_follows_csp_in_either_order(reverse):
     )
 
 
-def test_no_transfer_preserves_existing_uc_election():
-    sim = training_couple(False, True, "elder")
-    # The elder already had CSP. Removing a losing candidate changes nothing.
+@pytest.mark.parametrize("barred", [True, False])
+def test_no_transfer_leaves_the_elders_award_and_its_effect(barred):
+    sim = training_couple(False, True, "elder", barred=barred)
+    # The elder already had CSP, and has the LCWRA element, so only that one.
+    # Nobody else can have the carer element for the person the elder has CSP
+    # for (SSCBA 1992 s. 70(7ZC) and (7A)). Removing a losing candidate changes
+    # nothing.
     sim.set_input("carers_allowance_reported", 2026, [0, 4000])
     np.testing.assert_array_equal(
-        sim.calculate("uc_carer_element_included_for_claimant", 2026), [True, False]
+        sim.calculate("uc_carer_element_included_for_claimant", 2026), [False, False]
     )
 
 
