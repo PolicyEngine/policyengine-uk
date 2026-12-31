@@ -36,7 +36,7 @@ def test_placement_without_dependency(reverse):
         ("parents_learning_allowance", 2 * 2_024),
     ):
         totals = sim.calculate(name, 2026).reshape(2, 3).sum(axis=1)
-        assert totals.tolist() == pytest.approx([0, amount], abs=0.01)
+        assert totals.tolist() == pytest.approx([0, amount], abs=0.001)
 
 
 @pytest.mark.parametrize("reverse", [False, True])
@@ -77,7 +77,7 @@ def test_unclaimed_uc_does_not_exclude_childcare_grant():
     assert sim.calculate("universal_credit", 2026)[0] == 0
     # Regulation 45(3)(b) requires an award. 85% of £5,200 is £4,420.
     assert sim.calculate("childcare_grant", 2026).sum() == pytest.approx(
-        4_420, abs=0.01
+        4_420, abs=0.001
     )
 
 
