@@ -150,8 +150,9 @@
     simulated_council_tax_reduction_benunit: 1_558.16
 
 - name: Wales still counts student income that ends the award
-  # Income £12,000 less the maximum amount of £8,746.08 is £3,253.92. Reduction:
-  # £1,800 - 20% x £3,253.92 = £1,149.22.
+  # The UC assessment still counts £12,000. Without an award WSI 2013/3029
+  # Sch 11 para 4 and Sch 7 give £1,800 - 20% x (£13,320 - £303 - £390
+  # - 52 x (£101.85 + £87.88 + £20.22)) = £1,458.08.
   period: 2026
   absolute_error_margin: 0.01
   input:
@@ -180,7 +181,7 @@
   output:
     universal_credit: 0
     council_tax_reduction_working_age_applicable_income: 12_000
-    simulated_council_tax_reduction_benunit: 1_149.22
+    simulated_council_tax_reduction_benunit: 1_458.0800
 
 - name: A couple with a partner over Pension Credit age become pensioners when student income ends their award
   # SI 2012/2885 reg. 3: the older partner is a pensioner unless either has an

@@ -1,0 +1,30 @@
+- name: Wales spreads the grant over nine periods without UC
+  # WSI 2013/3029 Sch 11 para 4. (£8,700 - £693) / 39 weeks
+  # is below £101.85 + £87.88 + £20.22. UC covers the other three.
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    people:
+      parent:
+        age: 30
+        student_grant_counted_for_benefits: 8_700
+        council_tax_benefit_reported: 100
+      child:
+        age: 5
+    benunits:
+      family:
+        members: [parent, child]
+        would_claim_uc: true
+        claims_all_entitled_benefits: true
+        uc_housing_costs_element: 0
+        uc_deduction_rate: 0
+    households:
+      home:
+        members: [parent, child]
+        country: WALES
+        region: WALES
+        council_tax: 1_800
+        savings: 0
+  output:
+    universal_credit: 2_186.5200
+    simulated_council_tax_reduction_benunit: 1_800.0000

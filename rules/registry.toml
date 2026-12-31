@@ -1631,6 +1631,22 @@ reason = "It sets the addition to zero in that temporary branch only, before it 
 until = "Core has a public call that works out a variable again with another input changed"
 
 [[include.exception]]
+rule = "core.formulas.branches"
+path = "policyengine_uk/variables/gov/local_authorities/council_tax_reduction/_welsh_student_grant.py"
+function = "welsh_grant_reduction"
+finding = "benunit.simulation.temporary_branch('welsh_grant_without_uc')"
+reason = "The same family needs both Welsh assessments in one year. The branch reuses the scheme's earnings, childcare, premium and income formulas for periods without an award."
+until = "Core has a public call that works out a variable again with another input changed"
+
+[[include.exception]]
+rule = "core.formulas.stores-values"
+path = "policyengine_uk/variables/gov/local_authorities/council_tax_reduction/_welsh_student_grant.py"
+function = "welsh_grant_reduction"
+finding = "branch.set_input('council_tax_reduction_working_age_has_universal_credit', period, has_uc & ~eligible)"
+reason = "Only the temporary Welsh assessment switches off the award indicator for students whose grant ends UC. The annual award and the original assessment stay intact."
+until = "Core has a public call that works out a variable again with another input changed"
+
+[[include.exception]]
 rule = "core.formulas.current-law"
 path = "policyengine_uk/variables/gov/dwp/council_tax_benefit.py"
 function = "_hold_at_current_law"

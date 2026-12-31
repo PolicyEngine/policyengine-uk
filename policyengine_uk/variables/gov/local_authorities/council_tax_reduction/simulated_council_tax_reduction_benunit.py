@@ -15,6 +15,9 @@ from policyengine_uk.variables.gov.dwp.housing_benefit.non_dep_deduction._non_de
 from policyengine_uk.variables.gov.local_authorities.council_tax_reduction._suspended_floor import (
     add_suspended_floor_months,
 )
+from policyengine_uk.variables.gov.local_authorities.council_tax_reduction._welsh_student_grant import (
+    welsh_grant_reduction,
+)
 from policyengine_uk.variables.gov.local_authorities.council_tax_reduction.config import (
     is_england_pensioner_scheme,
     is_newham_working_age,
@@ -154,6 +157,12 @@ class simulated_council_tax_reduction_benunit(Variable):
         "case. The model keeps the pensioner's award and divides any remaining "
         "tax between those working-age claims in proportion to their awards "
         "if the total would exceed the bill. "
+        "In Wales, where a student grant ends a modelled Universal Credit "
+        "award, the working-age scheme uses its own income and allowances "
+        "in those assessment periods (WSI 2013/3029 Schedules 6, 7 and 11). "
+        "The grant covers the same periods as for Universal Credit, each "
+        "lasting 52/12 weeks. With no student loan the travel and equipment "
+        "deductions come off the grant before it is spread. "
         "In Scotland a claim for a home in council tax bands E to H gets the "
         "larger of the ordinary reduction and a separate one, which takes off "
         "the rise in those bands' multipliers on 1 April 2017. The separate "
@@ -274,6 +283,18 @@ class simulated_council_tax_reduction_benunit(Variable):
             - excess_income * withdrawal_rate
             - non_dep_deductions,
         )
+        if (wales & devolved_working_age).any():
+            preliminary_award = welsh_grant_reduction(
+                benunit,
+                period,
+                parameters,
+                wales & devolved_working_age,
+                preliminary_award,
+                liability * max_support - non_dep_deductions,
+                withdrawal_rate,
+                applicable_income,
+                applicable_amount,
+            )
         # A claim gets whichever Scottish reduction is larger (SSI 2021/249
         # regs 13(4) and 14(1)(b); SSI 2012/319 regs 14(3A) and 14A(1)(b)).
         preliminary_award = max_(
