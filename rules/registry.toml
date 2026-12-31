@@ -1148,6 +1148,13 @@ finding = "person.simulation.tax_benefit_system.parameters"
 reason = "It also runs in the branches that work tax out again, where no parameters argument is passed on. It reads the simulation's own parameters, reforms included."
 
 [[include.exception]]
+rule = "core.formulas.branches"
+path = "policyengine_uk/utils/household_subset.py"
+function = "household_subset"
+finding = "source.branches"
+reason = "Detach restricted current-law baselines from their temporary owners so the retained September calculations can still read their household membership."
+
+[[include.exception]]
 rule = "core.formulas.stored-values"
 path = "policyengine_uk/utils/household_subset.py"
 function = "release_branch"
