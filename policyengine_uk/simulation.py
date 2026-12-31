@@ -1559,6 +1559,8 @@ class Simulation(CoreSimulation):
             "benunit_rent",
             "is_claimant_or_partner",
             "is_in_full_time_education",
+            "would_claim_uc",
+            "age",
             *COUPLE_INPUTS,
         ):
             # An accepted array write supplies every row, even for an
@@ -2163,7 +2165,7 @@ class Simulation(CoreSimulation):
             self.persons,
             situation,
             builder,
-            extra_names=("is_claimant_or_partner", "is_in_full_time_education"),
+            extra_names=("is_claimant_or_partner", "is_in_full_time_education", "age"),
         )
         record_entered_fractions(self, situation, builder)
         join_couple_entries(self)
