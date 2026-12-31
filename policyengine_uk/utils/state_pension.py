@@ -10,6 +10,7 @@ from policyengine_uk.model_api import WEEKS_IN_YEAR
 from policyengine_uk.utils.household_subset import WHOLE_POPULATION
 from policyengine_uk.utils.supplied_inputs import (
     _visible_branch_names,
+    is_supplied_input,
     reads_nonderived_value,
     redefines,
     stored_as_input,
@@ -77,6 +78,14 @@ def current_law_state_pension():
     return processed_parameters().gov.dwp.state_pension
 
 
+def _report_rate(rates, leaf, year):
+    """Use the first published rate for observations before a series starts."""
+    first = 2016 if leaf == "new_state_pension" else 2002
+    if isinstance(year, int) and year < first:
+        year = first
+    return getattr(rates, leaf).amount(year)
+
+
 def rate_by_type(pension_type, rates, year):
     """Each person's full weekly rate for their type in a year; zero for NONE.
 
@@ -87,7 +96,7 @@ def rate_by_type(pension_type, rates, year):
     for kind, leaf in RATE_LEAVES:
         has_type = pension_type == pension_type.possible_values[kind]
         if has_type.any():
-            rate = np.where(has_type, getattr(rates, leaf).amount(year), rate)
+            rate = np.where(has_type, _report_rate(rates, leaf, year), rate)
     return rate
 
 
@@ -132,6 +141,7 @@ def record_split_omissions(person, situation, builder, *, extra_names=()):
         FLAT_SHARE,
         ADDON_WEEKLY_BASE,
         "state_pension_reported",
+        "age",
         *SEPTEMBER_INPUTS,
         "maintenance_loan_sponsor_income",
         "council_tax_reduction_liable_person",
@@ -285,6 +295,39 @@ def observation_years(person, period):
     return years
 
 
+def report_age_and_basic_status(person, period, year):
+    """Keep explicit report ages. Otherwise date the calculation-year cohort."""
+
+    def basic(at):
+        kind = person("state_pension_type", at)
+        return kind == kind.possible_values.BASIC
+
+    when = period_(year)
+    age = person("age", when)
+    supplied = age if is_supplied_input(person, "age", when, age) else None
+    given = split_amount_rows(person, "age", when, supplied)
+    if np.all(given):
+        return age, basic(when)
+
+    # Asking for the earlier pension type can validate a supplied birth
+    # date against a default age of 40. Use the current cohort instead.
+    birth = person("date_of_birth", period)
+    current = person("age", period)
+    if is_supplied_input(person, "date_of_birth", period, birth):
+        dated = period.start.year - birth // 10000 - (birth % 10000 > 1006)
+        current = np.where(birth > 0, dated, current)
+    inferred = current - (period.start.year - year)
+    on_basic = basic(period)
+    if given.any():
+        earlier_birth = person("date_of_birth", when)
+        if not (
+            is_supplied_input(person, "date_of_birth", when, earlier_birth)
+            and np.any(~given & (earlier_birth > 0))
+        ):
+            on_basic = np.where(given, basic(when), on_basic)
+    return np.where(given, age, inferred), on_basic
+
+
 def observed_report(person, period, years):
     """Recover reports on rows filled with zero for another person's entry."""
     result = person("state_pension_reported", period)
@@ -355,7 +398,10 @@ def _uprating(parameters, period, data_year):
     if period == period_(data_year):
         return 1.0
     september_cpi = parameters.gov.economic_assumptions.indices.september_cpi_uprating
-    return september_cpi(period) / september_cpi(data_year)
+    if period.start.year < FIRST_SEPTEMBER_CPI_YEAR:
+        return 1.0
+    base_year = max(data_year, FIRST_SEPTEMBER_CPI_YEAR)
+    return september_cpi(period) / september_cpi(base_year)
 
 
 def declared_increase(person, period, parameters):
@@ -447,7 +493,7 @@ def _cap_component(person, period, parameters, report, component):
     if not has_type.any():
         return np.zeros(len(weekly))
     share = _cap_share(
-        weekly, getattr(current_law_state_pension(), leaf).amount(data_year)
+        weekly, _report_rate(current_law_state_pension(), leaf, data_year)
     )
     rate = getattr(parameters.gov.dwp.state_pension, leaf).amount(period)
     return np.where(has_type, share * rate, 0) * WEEKS_IN_YEAR
@@ -486,7 +532,7 @@ def data_year_cap_split(person, period, year=None) -> Tuple[np.ndarray, np.ndarr
     for kind, leaf in RATE_LEAVES:
         has_type = pension_type == pension_type.possible_values[kind]
         if has_type.any():
-            rate = getattr(rates, leaf).amount(data_year)
+            rate = _report_rate(rates, leaf, data_year)
             share = np.where(has_type, _cap_share(weekly, rate), share)
     cap = rate_by_type(pension_type, rates, data_year)
     return share, np.maximum(weekly - cap, 0)
@@ -733,14 +779,15 @@ def _restrict_split_decision(decision, positions):
     return uses.size, np.packbits(uses).tobytes()
 
 
-def _record_split_decision(simulation, period, decision) -> None:
+def _record_split_decision(simulation, period, decision, data_year=None) -> None:
     """Compare with the decisions inherited alongside this branch's cache."""
     ids = simulation.populations["person"].ids
     people = ids if isinstance(ids, np.ndarray) else np.fromiter(ids, dtype=object)
     by_population = getattr(simulation, "_state_pension_split_decisions", {})
     # Core's holder stores by the serialized period, including when different
     # start days can read the same stored annual entry.
-    key = str(period)
+    # Each observation group makes its own decision for the same payment year.
+    key = (str(period), data_year)
     current = (simulation.branch_name, key)
     visible = [(name, key) for name in _visible_branch_names(simulation)]
     slot = len(by_population)
@@ -834,7 +881,7 @@ def _split_in_use(person, period, data_year, *, applies=None):
                 f"a component is stored for {period}, redefined or abolished",
             )
         if not follow.any():
-            _record_split_decision(simulation, period, "component")
+            _record_split_decision(simulation, period, "component", data_year)
             return None, None
         share, addon, fitted = only_for(follow)
     has_share = split_amount_rows(person, FLAT_SHARE, data_period, share) & follow
@@ -900,9 +947,11 @@ def _split_in_use(person, period, data_year, *, applies=None):
         & person("is_SP_age", data_year)
     )
     if not uses.any():
-        _record_split_decision(simulation, period, "no eligible rows")
+        _record_split_decision(simulation, period, "no eligible rows", data_year)
         return None, report
-    _record_split_decision(simulation, period, (uses.size, np.packbits(uses).tobytes()))
+    _record_split_decision(
+        simulation, period, (uses.size, np.packbits(uses).tobytes()), data_year
+    )
     # Rejected add-ons can overflow float32 even though they are finite.
     return (np.where(uses, share, 0), np.where(uses, addon, 0), uses), report
 

@@ -4,6 +4,7 @@ from policyengine_uk.utils.state_pension import (
     declared_increase,
     observation_years,
     observed_report,
+    report_age_and_basic_status,
 )
 from policyengine_uk.variables.gov.dwp.state_pension_age_addition import (
     over_age_on_basic_state_pension,
@@ -45,6 +46,10 @@ class state_pension_reported_excluding_age_addition(Variable):
         for year in np.unique(years):
             when = period if year == period.start.year else int(year)
             p = current_law_state_pension().age_addition(when)
-            receives = over_age_on_basic_state_pension(person, when, p.age)
+            if year == period.start.year:
+                receives = over_age_on_basic_state_pension(person, when, p.age)
+            else:
+                age, basic = report_age_and_basic_status(person, period, int(year))
+                receives = basic & (age >= p.age)
             included[receives & (years == year)] = p.amount * WEEKS_IN_YEAR
         return max_(reported - included, 0)

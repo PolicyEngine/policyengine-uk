@@ -1,0 +1,122 @@
+"""Report-year regressions using annual situations."""
+
+import pytest
+
+from policyengine_uk import Simulation
+
+pytestmark = pytest.mark.usefixtures("cloned_uk_tax_benefit_system")
+
+
+def household(year, *people):
+    names = [str(i) for i in range(len(people))]
+    return Simulation(
+        situation={
+            "people": dict(zip(names, people)),
+            "benunits": {"family": {"members": names}},
+            "households": {"home": {"members": names, "region": {year: "LONDON"}}},
+        }
+    )
+
+
+def test_two_split_years():
+    def partner(year, report, addon):
+        return {
+            "age": {2025: 70},
+            "state_pension_reported": {year: report},
+            "state_pension_flat_share": {year: 0.5},
+            "state_pension_addon_weekly_base": {year: addon},
+            "state_pension_split_type": {year: "NEW"},
+        }
+
+    sim = household(2026, partner(2025, 7286.50, 25), partner(2026, 6793.80, 10))
+    # SI 2026/148: (241.30 / 2 + 25 * 1.038) * 52, then the current report.
+    assert sim.calculate("state_pension", 2026).tolist() == pytest.approx(
+        [7623.2000, 6793.8000], abs=0.001
+    )
+
+
+@pytest.mark.parametrize(
+    "year,age,report,partner,expected",
+    [
+        # Full basic rate plus s.79 addition: (184.90 + 0.25) * 52.
+        (2009, {2009: 70, 2026: 87}, 4953, False, [9627.8000]),
+        (2014, {2014: 70, 2026: 82}, 5881.20, True, [9627.8000, 0]),
+        # Fixed age 70 gives NEW in 2026. Use 5881.20 * 241.30 / 155.65.
+        (2014, {2014: 70}, 5881.20, False, [9117.4659]),
+    ],
+)
+def test_early_report(year, age, report, partner, expected):
+    people = [{"age": age, "state_pension_reported": {year: report}}]
+    if partner:
+        people.append({"age": {2026: 68}})
+    sim = household(2026, *people)
+    assert sim.calculate("state_pension", 2026).tolist() == pytest.approx(
+        expected, abs=0.001
+    )
+
+
+@pytest.mark.parametrize(
+    "age,birth,report,expected",
+    [
+        (71, {2025: 19550601}, 11973, 12547.6000),
+        # Remove £13 before multiplying by 184.90 / 176.45, then restore it.
+        (82, {}, 273, 285.4511),
+        (82, {2026: 19440601}, 9188.40, 9627.8000),
+    ],
+)
+def test_age_only_in_calculation_year(age, birth, report, expected):
+    person = {"age": {2026: age}, "state_pension_reported": {2025: report}}
+    if birth:
+        person["date_of_birth"] = birth
+    sim = household(2026, person)
+    assert sim.calculate("state_pension", 2026)[0] == pytest.approx(expected, abs=0.001)
+
+
+@pytest.mark.parametrize(
+    "year,expected",
+    [(2015, 2600.0000), (2020, 2613.0000), (2024, 2644.2000)],
+)
+def test_additional_pension_only(year, expected):
+    # £50 * 52, raised by 0%, 0.5% and 1.7% respectively under s.150.
+    sim = household(
+        year + 1,
+        {
+            "age": {year: 78},
+            "state_pension_type": {year: "BASIC"},
+            "state_pension_reported": {year: 2600},
+            "state_pension_flat_share": {year: 0},
+            "state_pension_addon_weekly_base": {year: 50},
+            "state_pension_split_type": {year: "BASIC"},
+        },
+    )
+    assert sim.calculate("state_pension", year + 1)[0] == pytest.approx(
+        expected, abs=0.001
+    )
+
+
+def test_incomplete_split_in_previous_year():
+    sim = household(
+        2026,
+        {
+            "age": {2025: 70},
+            "state_pension_reported": {2025: 11973},
+            "state_pension_flat_share": {2025: 1},
+        },
+    )
+    with pytest.raises(ValueError, match="must be supplied for 2025"):
+        sim.calculate("state_pension", 2026)
+
+
+def test_carried_weeks_use_the_projected_rate():
+    sim = household(
+        2026,
+        {
+            "age": {2025: 70},
+            "state_pension_reported": {2025: 11973},
+            "state_pension_weeks_deferred": {2025: 52},
+        },
+    )
+    # Annual simplification: (241.30 + round(241.30 * 52 / 900, 2)) * 52.
+    assert sim.calculate("state_pension", 2026)[0] == pytest.approx(
+        13272.4800, abs=0.001
+    )
