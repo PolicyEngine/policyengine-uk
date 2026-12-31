@@ -1,5 +1,8 @@
 from policyengine_uk.model_api import *
+from policyengine_uk.utils.benefit_unit import HALF_PENNY
 from policyengine_uk.utils.uc_september import (
+    APRIL_TO_AUGUST,
+    PERIODS,
     period_total,
     september_parts,
     weighted_amount,
@@ -68,6 +71,18 @@ class uc_income_reduction(Variable):
             loses_award = (parts[0][1] > 0) & (parts[1][1] == 0)
             reduction = where(loses_award, maximum_credit - (maximum - taken), taken)
             nothing_left = np.all([part[0] == part[1] for part in parts], axis=0)
+            # A fraction of a penny in every month can still passport a
+            # family to Scottish benefits. Check the rounded deductions
+            # only for crossings below half a penny per month on both sides.
+            threshold = MONTHS_IN_YEAR * HALF_PENNY
+            small = np.all([part[1] - part[0] < threshold for part in parts], axis=0)
+            check = small & ~nothing_left
+            if check.any():
+                crossing = benunit.any(
+                    benunit.members(PERIODS, period) == APRIL_TO_AUGUST
+                )
+                before = award_before_student_income(benunit, period, parameters)
+                nothing_left |= check & crossing & (before == 0)
             reduction = where(nothing_left, maximum_credit, reduction)
         student_income = benunit.sum(
             counted_student_income(benunit, period, parameters)
