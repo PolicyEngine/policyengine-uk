@@ -518,6 +518,10 @@ REVIEWED_READERS = {
         "low_earners_pension_payment.py": 1,
         "makes_marriage_allowance_election.py": 3,
         "marriage_tax_reforms.py": 1,
+        # Held at the person's own amount while the tax on receipts that Housing
+        # Benefit doesn't count is worked out. The CPS transfer is calculated
+        # again from the reduced income and added to the allowances separately.
+        "part_2_tax.py": 2,
         # Whether a State Pension needed a tax return in 2015-16: the pensioner's
         # own allowance, after any Marriage Allowance they give up. The CPS
         # transfer doesn't change it.
@@ -534,6 +538,8 @@ REVIEWED_READERS = {
         # Married Couple's Allowance. No tax is worked out from it, and a
         # reform's own amount is not an entry.
         "married_couples_allowance_from_claim.py": 1,
+        # Held at the person's own amount in the same calculation.
+        "part_2_tax.py": 2,
     },
     "allowances": {
         # Route the raw aggregate, check its provenance and household,

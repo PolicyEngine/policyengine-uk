@@ -217,6 +217,7 @@ UNCOUNTED_INCOME = (
     "dividend_income",
     "income_tax_charges",
     "other_investment_income",
+    "overseas_property_income",
     "property_income",
     "savings_interest_income",
     "scottish_carer_supplement",

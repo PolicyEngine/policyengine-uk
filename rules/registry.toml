@@ -878,6 +878,13 @@ reason = "Shared helper of `is_payee_of_couple_award`, which many formulas call 
 
 [[include.exception]]
 rule = "core.formulas.variable-definitions"
+path = "policyengine_uk/variables/gov/dwp/housing_benefit/housing_benefit_meals_deduction.py"
+function = "child_rate_weeks"
+finding = "person.get_holder(name).variable"
+reason = "The bare Core builder fills omitted months with the variable's default and keeps no per-person record. That default cannot establish a birthday for Housing Benefit."
+
+[[include.exception]]
+rule = "core.formulas.variable-definitions"
 path = "policyengine_uk/utils/statutory_parental_pay.py"
 function = "received"
 finding = "person.simulation.tax_benefit_system.variables[payment]"
@@ -910,6 +917,27 @@ path = "policyengine_uk/utils/statutory_parental_pay.py"
 function = "retain_leave_inputs"
 finding = "ids.get_array(when, branch)"
 reason = "Shared helper. It reads who is in a later year, to line them up with the people of the first."
+
+[[include.exception]]
+rule = "core.formulas.current-law"
+path = "policyengine_uk/utils/vat.py"
+function = "hospitality_vat"
+finding = "tree.baseline"
+reason = "Baseline VAT needs the unreformed hospitality periods on the same statutory timeline."
+
+[[include.exception]]
+rule = "core.formulas.parameters-argument"
+path = "policyengine_uk/utils/vat.py"
+function = "hospitality_vat"
+finding = "household.simulation.tax_benefit_system.parameters"
+reason = "A single period snapshot omits hospitality rate changes within the fiscal year."
+
+[[include.exception]]
+rule = "core.formulas.dated-parameters"
+path = "policyengine_uk/utils/vat.py"
+function = "hospitality_periods"
+finding = "leaf.values_list"
+reason = "Split the fiscal year at the effective dates of temporary hospitality relief without repeating statutory dates in code."
 
 [[include.exception]]
 rule = "core.formulas.parameters-argument"
@@ -1146,6 +1174,20 @@ path = "policyengine_uk/variables/gov/hmrc/income_tax/allowances/uses_property_a
 function = "hold_gains_fixed"
 finding = "branch.tax_benefit_system.get_variable(variable)"
 reason = "Shared helper of the same two comparisons. It asks whether a measurement has already neutralised the response, because a neutralised variable takes no input."
+
+[[include.exception]]
+rule = "core.formulas.variable-definitions"
+path = "policyengine_uk/variables/gov/dwp/attendance_allowance.py"
+function = "attendance_allowance.formula"
+finding = "person.entity.get_variable('attendance_allowance_weeks')"
+reason = "Read the input's default so a person who leaves weeks blank keeps the annual exclusion rule even when another person enters weeks. Zero and negative counts such as -1 must give no payment."
+
+[[include.exception]]
+rule = "core.formulas.variable-definitions"
+path = "policyengine_uk/variables/gov/dwp/attendance_allowance_for_annual_tests.py"
+function = "attendance_allowance_for_annual_tests.formula"
+finding = "person.entity.get_variable('attendance_allowance_weeks')"
+reason = "Use the same per-person omission value as the award so blank weeks preserve receipt and explicit counts of 26 or less do not qualify."
 
 [[include.exception]]
 rule = "core.formulas.stores-values"
@@ -1885,6 +1927,15 @@ rules = [
 workflow = ".github/workflows/pr_code_changes.yaml"
 job = "Lint"
 invocation = "policyengine-core check-usage"
+
+# Building the tax-benefit system faster.
+
+[[include.exception]]
+rule = "core.usage.private-names"
+path = "policyengine_uk/tax_benefit_system.py"
+finding = "from policyengine_core.simulations._parameter_trees import _garbage_collection_paused"
+reason = "Projecting the charge of every council makes many objects while the whole parameter tree is in use. Core's pause of the garbage collection makes building the system about a third faster."
+until = "Core has a public way to pause the garbage collection."
 
 # Building the tax-benefit system, and its old and removed parameter paths.
 
