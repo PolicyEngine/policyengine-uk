@@ -45,5 +45,7 @@ class best_start_early_learning_payment(Variable):
             & (last_day >= p.early_learning_start_date)
         )
         return (
-            person.benunit("best_start_grant_eligible", period) & eligible_this_year
+            person.benunit("best_start_grant_eligible", period)
+            & person("best_start_responsible_for_child", period)
+            & eligible_this_year
         ) * p.early_learning_amount
