@@ -85,7 +85,7 @@ class housing_benefit_savings_credit_only_income(Variable):
         # are not deducted again. Other special-standard grounds do not
         # independently modify the Pension Credit assessment. This route
         # has no specified-accommodation disregard.
-        lone_parent = benunit("is_lone_parent", period)
+        lone_parent = benunit("is_housing_benefit_lone_parent", period)
         permitted = max_(exactly("housing_benefit_permitted_work_disregard"), 0)
         standard = exactly("housing_benefit_applied_standard_earnings_disregard")
         additional = max_(

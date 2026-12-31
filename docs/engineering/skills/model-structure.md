@@ -26,6 +26,12 @@ devolved programs, use the appropriate devolved agency path, such as
 - Use `np.ceil` and other NumPy functions where OpenFisca formulas need array
   behavior.
 - Cite durable policy sources in `reference` fields when available.
+- Give every variable a label. A name that starts with `num_` is for a whole
+  number, and one that starts with `is_` for true or false.
+- Give an input no `defined_for`, formula, `adds` or `subtracts`: its value is
+  the one the user or the dataset supplies.
+- Name each variable once in a list that a formula adds up, such as the benefits
+  that count towards the benefit cap. One named twice counts twice.
 - Parameter labels should be concise, use sentence case, and stay stable.
 - Add or update focused tests alongside variables and parameters.
 
@@ -41,8 +47,8 @@ and semantic review.
 ## Keep Amounts Of Money Current
 
 An amount of money under `parameters/gov` needs one of three things: a value for
-the current tax year, uprating that applies this year, or a `held_flat` line in its metadata that says
-why it stands still. The value in force this year has to be dated this year: one
+the current tax year, uprating that applies this year, or a `held_flat` line in
+its metadata that says why it stands still. The value in force this year has to be dated this year: one
 from years ago doesn't count because a later change is also stated. The line can
 sit on the parameter, on its scale, or on a node above it, where it covers
 everything below. Write the reason, not just that it is held:
@@ -56,8 +62,8 @@ metadata:
 For a rate that a later law replaced, write `ended` instead, and name the law:
 `ended: Finance (No. 2) Act 2023 replaced this rate on 1 August 2023.`
 
-`policyengine_uk/tests/test_money_parameters_kept_current.py` checks this. The
-amounts that had none of the three on 24 December 2026 are listed by name in
+`policyengine_uk/tests/code_health/test_money_parameters_kept_current.py` checks this. The
+amounts that had none of the three on 31 December 2026 are listed by name in
 `money_parameters_standing_still.yaml` beside it. Don't add names to that list;
 take a name out when you fix its parameter. A line about an amount that the
 government freezes for some years belongs on dated values instead, one for each
@@ -66,6 +72,43 @@ year of the freeze.
 Each April, once the new amounts are in, set `CURRENT_TAX_YEAR` in the test to
 the new year and deal with the amounts it then names. The test warns from 1 July
 if nobody has, but the date never fails it.
+
+## Formulas And policyengine-core
+
+After editing a formula, or a function that a formula calls, run:
+
+```bash
+uv run policyengine-core check-formulas --base-ref origin/main
+```
+
+It fails when one of the formula rules that [rules/registry.toml](../../../rules/registry.toml)
+includes from policyengine-core has more findings than on `main`, such as a
+formula that reads current law through `simulation.baseline`. Each message gives
+the form to use: write the formula that way. If none fits, add an
+`[[include.exception]]` row to `rules/registry.toml` with the reason, in the
+same pull request. When you remove a finding that has a row, delete the row too:
+one that accepts nothing fails the check. The Lint job runs this check on every
+pull request. It also runs `policyengine-core rules guard`, which fails when a
+test file in `policyengine_uk/tests/code_health/` has no rule in that registry,
+so add a `[[rule]]` with a new file.
+
+A class in this package doesn't replace a method of policyengine-core's, except
+one that core asks a package to write, such as `Reform.apply`, and no code
+assigns onto a class or module of core's: declare what you need instead, as
+[core's guide](https://github.com/PolicyEngine/policyengine-core/blob/master/docs/engineering/skills/usage-rules.md)
+shows. Where core has no declaration for it yet, open an issue in
+policyengine-core. A variable whose amounts need more than seven digits, such as
+pence on amounts above about £130,000, declares `dtype = np.float64`. After you
+change how the package uses core, run:
+
+```bash
+uv run policyengine-core check-usage --base-ref origin/main
+```
+
+The Lint job runs this check too. `rules/registry.toml` lists the replacements
+that are left. A new row doesn't let you raise their number, and a row goes
+together with its replacement. A new use of one of core's private names needs a
+row with the reason.
 
 ## Program Registry
 

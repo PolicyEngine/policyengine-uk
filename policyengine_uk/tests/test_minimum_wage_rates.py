@@ -14,7 +14,9 @@ force on 30 April Y. That is the value PolicyEngine UK uses for year Y:
 neither) at 30 April of each year from 2015 to 2040, and uses that value for
 the whole year. A rate that changed on 1 October (until October 2016)
 therefore first appears in the following year's row, and the October 2016
-rates never appear.
+rates never appear. ``read_on_6_october`` metadata keeps the October rates on
+their own dates for the Universal Credit earnings thresholds; they are tested
+in ``test_uc_earnings_thresholds.py``.
 
 Columns are the rate bands: apprentice, under 18, 18 to 20, 21 to 22, 23 to 24
 and 25 or over. The national living wage applied from age 25 from 1 April 2016

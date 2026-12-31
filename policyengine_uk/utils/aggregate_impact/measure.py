@@ -29,7 +29,7 @@ from .privacy import (
     withheld_text,
 )
 from . import TOOL_SCHEMA
-from .guard import counted_once, snapshot_inputs
+from .guard import counted_once, discard_formula_results, snapshot_inputs
 from .partition import Partition, closure_problems, group_label, read_model_lists
 from .reforms import StandardReform, parse_reforms, reform_parameters, responsiveness
 from .spec import Spec, fiscal_year_label
@@ -148,8 +148,9 @@ class Recorder:
 def array(sim, variable: str, period, map_to: Optional[str] = None) -> np.ndarray:
     """A variable's raw values, without survey weights."""
     try:
-        result = sim.calculate(variable, period, map_to=map_to, unweighted=True)
+        result = sim.calculate(variable, period, map_to=map_to, use_weights=False)
     except TypeError:
+        # The base commit's class may have no ``use_weights`` yet.
         result = sim.calculate(variable, period, map_to=map_to)
     return np.asarray(getattr(result, "values", result))
 
@@ -338,15 +339,27 @@ def _local_installs() -> list:
     return sorted(out)
 
 
-def stable_runtime(rec: "Recorder", fingerprint_at_start: Optional[str]) -> dict:
+def stable_runtime(
+    rec: "Recorder", fingerprint_at_start: Optional[str], record: bool = True
+) -> dict:
     """The runtime identity, with no model fingerprint if the files changed.
 
-    Records ``model:unchanged``; a model whose files differ between the start
-    and the end of a measurement gets no fingerprint, so a data comparison
-    refuses it.
+    Records ``model:unchanged``, unless ``record`` is false; a model whose
+    files differ between the start and the end of a measurement gets no
+    fingerprint, so a data comparison refuses it, and ``join`` refuses the
+    part.
     """
     runtime = runtime_identity()
     unchanged = runtime["policyengine_uk_fingerprint"] == fingerprint_at_start
+    if record:
+        record_model_unchanged(rec, unchanged)
+    if not unchanged:
+        runtime["policyengine_uk_fingerprint"] = None
+    return runtime
+
+
+def record_model_unchanged(rec: "Recorder", unchanged: bool) -> None:
+    """Record whether the model's files stayed the same while it was measured."""
     rec.check(
         "model:unchanged",
         "The policyengine_uk files did not change during the measurement",
@@ -355,9 +368,6 @@ def stable_runtime(rec: "Recorder", fingerprint_at_start: Optional[str]) -> dict
         section="data",
         scope="",
     )
-    if not unchanged:
-        runtime["policyengine_uk_fingerprint"] = None
-    return runtime
 
 
 def runtime_identity() -> dict:
@@ -463,7 +473,12 @@ def _identity_check(
 
 
 def measure_year(
-    sim, partition: Partition, spec: Spec, year: int, rec: Recorder, households: dict
+    sim,
+    partition: Partition,
+    spec: Spec,
+    year: int,
+    rec: Recorder,
+    households: Optional[dict],
 ):
     tbs_variables = sim.tax_benefit_system.variables
     weights = {e: array(sim, f"{e}_weight", year).astype(np.float64) for e in ENTITIES}
@@ -938,7 +953,7 @@ def measure_year(
                 if record["values"].get(str(year)) is not None:
                     record["values"][str(year)] = None
                     record.setdefault("suppressed", []).append(str(year))
-    if income is not None:
+    if income is not None and households is not None:
         households[str(year)] = {
             "household_id": array(sim, "household_id", year).astype(np.int64),
             "household_weight": hw.astype(np.float64),
@@ -1292,8 +1307,14 @@ def component_guard_diagnostic(row: Mapping, partition: Partition) -> dict:
     }
 
 
-def record_guard_checks(rec: Recorder, guard: dict) -> None:
-    """Record the counted-once result (``guard.counted_once``) as checks."""
+def record_guard_checks(rec: Recorder, guard: dict, published: bool = False) -> None:
+    """Record the counted-once result (``guard.counted_once``) as checks.
+
+    ``published`` says the guard is already ``publishable_guard``'s, as a
+    result.json holds it, which is how ``join`` records the checks of a
+    model part measured in shares. The checks are the same either way: they
+    read only what the published guard keeps.
+    """
     for result in guard.get("components", []):
         check_id = f"counted_once:{result['variable']}"
         label = (
@@ -1331,7 +1352,8 @@ def record_guard_checks(rec: Recorder, guard: dict) -> None:
                 scope=f"{item['total']}:{item['head']}:{item['kind']}",
             )
     # Details from the published guard, with small cells removed.
-    for result in publishable_guard(guard).get("double_counts", []):
+    shown = guard if published else publishable_guard(guard)
+    for result in shown.get("double_counts", []):
         rec.check(
             f"double_count_present:{result['variable']}",
             f"{result['variable']} is still contained in {result['contained_in']}",
@@ -1382,6 +1404,21 @@ def _finite_metrics_check(rec: Recorder):
         "; ".join(bad[:20]) + (f" and {len(bad) - 20} more" if len(bad) > 20 else ""),
         section="finite",
     )
+
+
+def free_results(sim) -> None:
+    """Drop a finished year's results from a simulation and its baseline.
+
+    A dataset's simulation holds gigabytes of results a year, and one built
+    with a reform carries a second, current-law simulation as ``baseline``,
+    which a reset of the first does not reach. Supplied inputs survive, so a
+    later year gives the same figures as it would have.
+    """
+    discard_formula_results(sim)
+    baseline = getattr(sim, "baseline", None)
+    if baseline is not None:
+        discard_formula_results(baseline)
+    gc.collect()
 
 
 def weighted_total(sim, variable: str, year: int) -> float:
@@ -1567,6 +1604,91 @@ def as_standard_reforms(reforms) -> list:
     return parse_reforms({"reforms": reforms})
 
 
+def share_of(items: Sequence, share, interleaved: bool = False) -> list:
+    """Share ``k`` of ``n`` of ``items``, for ``share = (k, n)``.
+
+    Shares 1 to ``n`` hold every item once, in order within each share, and
+    differ in length by one at most: runs of consecutive items, or with
+    ``interleaved`` every ``n``-th item from the ``k``-th.
+    """
+    k, n = share
+    if not (type(k) is int and type(n) is int and 1 <= k <= n):
+        raise ValueError(f"a share is k of n, with 1 <= k <= n, not {k} of {n}")
+    items = list(items)
+    if interleaved:
+        return items[k - 1 :: n]
+    return items[(k - 1) * len(items) // n : k * len(items) // n]
+
+
+def share_items(part: str, items: Sequence, share) -> list:
+    """What share ``(k, n)`` of a part measures, of all its ``items``.
+
+    A model share checks components of the partition, and the time each
+    takes comes in runs: the benefits with many recipients sit together, and
+    five shares of consecutive components took 10 to 58 minutes (December
+    2026). So a model share takes every n-th component. A reforms share costs
+    a run of consecutive reforms, whose times are even.
+    """
+    return share_of(items, share, interleaved=part == "model")
+
+
+def describe_share(part: str, share, partition: Partition, reforms) -> dict:
+    """The ``share`` a part's result records: which of what it measured."""
+    every = (
+        partition.component_variables()
+        if part == "model"
+        else [reform.id for reform in as_standard_reforms(reforms)]
+    )
+    k, n = share
+    return {"k": k, "n": n, "of": every, "items": share_items(part, every, share)}
+
+
+def record_reform_runs(rec: Recorder, outcomes: Sequence[Mapping]) -> None:
+    """Record whether each reform ran, after all of them were costed."""
+    for outcome in outcomes:
+        rec.check(
+            f"reform_runs:{outcome['id']}",
+            f"The reform '{outcome['name']}' runs",
+            outcome["error"] is None,
+            outcome["error"] or "",
+            section="reforms",
+        )
+
+
+def _check_rebuilt_baseline(
+    factory: Callable,
+    baseline_balance: Mapping[int, float],
+    years: Sequence[int],
+    rec: Recorder,
+) -> None:
+    """Check that a rebuilt unreformed simulation reproduces the baseline."""
+    try:
+        fresh = factory(reform=None)
+        for year in years:
+            again = weighted_total(fresh, "gov_balance", year)
+            rec.check(
+                "determinism:rebuilt_baseline",
+                "A rebuilt unreformed simulation reproduces the baseline gov_balance exactly",
+                again == baseline_balance[year],
+                # No amounts: an exact gov_balance, less the published heads,
+                # would give a suppressed head back (Sol re-review 3 of #2335).
+                f"{fiscal_year_label(year)}: the rebuilt baseline's gov_balance "
+                "differs from the first run's",
+                section="determinism",
+                scope=str(year),
+            )
+            free_results(fresh)
+        del fresh
+    except Exception as error:  # noqa: BLE001
+        rec.check(
+            "determinism:rebuilt_baseline",
+            "A rebuilt unreformed simulation reproduces the baseline gov_balance exactly",
+            False,
+            f"{type(error).__name__}: {error}",
+            section="determinism",
+        )
+
+
 def measure_reforms(
     factory: Callable,
     baseline_parameters,
@@ -1577,6 +1699,7 @@ def measure_reforms(
     rec: Recorder,
     baseline: Optional[Mapping[int, Mapping]] = None,
     components: Sequence[str] = (),
+    rebuild_check: bool = True,
 ) -> list:
     """Cost each reform against the baseline run, and check it responds.
 
@@ -1596,33 +1719,12 @@ def measure_reforms(
 
     First rebuilds an unreformed simulation the same way, which must
     reproduce the baseline exactly: otherwise reform costings would include
-    differences that no reform caused.
+    differences that no reform caused. With ``rebuild_check`` false it does
+    not: of a part measured in shares, only the first checks it.
     """
     outcomes = []
-    try:
-        fresh = factory(reform=None)
-        for year in years:
-            again = weighted_total(fresh, "gov_balance", year)
-            rec.check(
-                "determinism:rebuilt_baseline",
-                "A rebuilt unreformed simulation reproduces the baseline gov_balance exactly",
-                again == baseline_balance[year],
-                # No amounts: an exact gov_balance, less the published heads,
-                # would give a suppressed head back (Sol re-review 3 of #2335).
-                f"{fiscal_year_label(year)}: the rebuilt baseline's gov_balance "
-                "differs from the first run's",
-                section="determinism",
-                scope=str(year),
-            )
-        del fresh
-    except Exception as error:  # noqa: BLE001
-        rec.check(
-            "determinism:rebuilt_baseline",
-            "A rebuilt unreformed simulation reproduces the baseline gov_balance exactly",
-            False,
-            f"{type(error).__name__}: {error}",
-            section="determinism",
-        )
+    if rebuild_check:
+        _check_rebuilt_baseline(factory, baseline_balance, years, rec)
     gc.collect()
     for reform in reforms:
         outcome = {
@@ -1681,6 +1783,7 @@ def measure_reforms(
                     _record_reasons(
                         rec.metrics[f"reform_targets.{reform.id}"], year, reasons
                     )
+                free_results(reformed)
             del reformed
         except Exception as error:  # noqa: BLE001 - one reform's failure is reported, not fatal
             outcome["error"] = f"{type(error).__name__}: {error}"
@@ -1743,12 +1846,36 @@ def measure(
     provenance: Optional[Mapping] = None,
     guard_variables: Optional[Sequence[str]] = None,
     fingerprint_at_start: Optional[str] = None,
+    part: Optional[str] = None,
+    share=(1, 1),
 ) -> tuple:
     """Measure a simulation over the spec's horizon.
 
     ``sim`` is a fresh simulation on the dataset; ``factory(reform=None)``
     builds another on the same dataset. Returns ``(result, households)``.
+    Every reforms share and the first model share measure every year, and
+    only the first model share keeps decile inputs.
+
+    ``share = (k, n)`` measures share k of n of a part (``share_items``):
+    the counted-once check of every n-th component, or a run of the reforms.
+    Model shares after the first measure no year and keep no household
+    detail. ``join`` records the checks that read more than one runner's
+    figures: a part leaves out whether every figure is finite, and a share
+    of more than one also leaves out the counted-once checks, which reforms
+    ran and whether the model stayed the same.
     """
+    if part not in (None, "model", "reforms"):
+        raise ValueError(f"Unknown measurement part {part!r}")
+    k, n = share
+    share_of((), share)
+    if part is None and n != 1:
+        raise ValueError("Only a part is measured in shares, not the whole")
+    if n > 1 and guard_variables is not None:
+        raise ValueError("A share chooses its own components to check")
+    in_shares = n > 1
+    run_guard = run_guard and part != "reforms"
+    cost_reforms = part != "model"
+    measure_years = not (part == "model" and k > 1)
     started = time.time()
     timings = {}
     rec = Recorder()
@@ -1778,30 +1905,32 @@ def measure(
             section="partition",
             scope=problem_text,
         )
-    snapshot = snapshot_inputs(sim, partition.component_variables())
+    if part != "reforms":
+        snapshot = snapshot_inputs(sim, partition.component_variables())
 
+    # Both parts must fingerprint the full set of reforms.
     reforms = as_standard_reforms(reforms)
     target_variables = sorted({r.responds.variable for r in reforms if r.responds})
-    households = {}
+    households = {} if part != "reforms" and measure_years else None
     baseline_balance, baseline_targets, baseline = {}, {}, {}
-    reset = getattr(sim, "_invalidate_all_caches", None)
-    for year in spec.years:
+    for year in spec.years if measure_years else []:
         t = time.time()
         rec.scope = str(year)
         measure_year(sim, partition, spec, year, rec, households)
         rec.scope = ""
-        baseline_balance[year] = weighted_total(sim, "gov_balance", year)
-        baseline_targets[year] = {
-            variable: weighted_total(sim, variable, year)
-            for variable in target_variables
-        }
-        # So that reform figures from a small cell are withheld.
-        baseline[year] = baseline_records(sim, partition, rec, year, target_variables)
+        if cost_reforms:
+            baseline_balance[year] = weighted_total(sim, "gov_balance", year)
+            baseline_targets[year] = {
+                variable: weighted_total(sim, variable, year)
+                for variable in target_variables
+            }
+            # Keep these records on the machine that checks small cells.
+            baseline[year] = baseline_records(
+                sim, partition, rec, year, target_variables
+            )
         timings[f"year_{year}"] = round(time.time() - t, 2)
-        if reset is not None:
-            # Keep memory flat across the horizon; supplied inputs survive.
-            reset()
-            gc.collect()
+        # Keep memory flat across the horizon.
+        free_results(sim)
 
     guard = {"status": "skipped", "reason": "not requested"}
     if run_guard:
@@ -1813,35 +1942,39 @@ def measure(
             spec.counted_once_tolerance,
             snapshot,
             active=active_parameters(sim, partition, spec.guard_year),
-            variables_to_check=guard_variables,
+            variables_to_check=(
+                share_items(part, partition.component_variables(), share)
+                if in_shares
+                else guard_variables
+            ),
         )
         timings["counted_once"] = round(time.time() - t, 2)
-        record_guard_checks(rec, guard)
+        if not in_shares:
+            record_guard_checks(rec, guard)
+        free_results(sim)
 
-    t = time.time()
-    reform_outcomes = measure_reforms(
-        factory,
-        sim.tax_benefit_system.parameters,
-        baseline_balance,
-        baseline_targets,
-        reforms,
-        spec.years,
-        rec,
-        baseline=baseline,
-        components=partition.component_variables(),
-    )
-    timings["reforms"] = round(time.time() - t, 2)
-    for outcome in reform_outcomes:
-        rec.check(
-            f"reform_runs:{outcome['id']}",
-            f"The reform '{outcome['name']}' runs",
-            outcome["error"] is None,
-            outcome["error"] or "",
-            section="reforms",
+    reform_outcomes = []
+    if cost_reforms:
+        t = time.time()
+        reform_outcomes = measure_reforms(
+            factory,
+            sim.tax_benefit_system.parameters,
+            baseline_balance,
+            baseline_targets,
+            share_items(part, reforms, share) if in_shares else reforms,
+            spec.years,
+            rec,
+            baseline=baseline,
+            components=partition.component_variables(),
+            rebuild_check=k == 1,
         )
-    # After the reform costings, so that they are covered too.
-    _finite_metrics_check(rec)
-    runtime = stable_runtime(rec, fingerprint_at_start)
+        timings["reforms"] = round(time.time() - t, 2)
+    if not in_shares:
+        record_reform_runs(rec, reform_outcomes)
+    if part is None:
+        # After the reform costings, so that they are covered too.
+        _finite_metrics_check(rec)
+    runtime = stable_runtime(rec, fingerprint_at_start, record=not in_shares)
     timings["total"] = round(time.time() - started, 2)
 
     provenance = dict(provenance or {})
@@ -1865,6 +1998,9 @@ def measure(
         "reforms": reform_outcomes,
         "timings": timings,
     }
+    if part:
+        result["part"] = part
+        result["share"] = describe_share(part, share, partition, reforms)
     return result, households
 
 
@@ -1894,7 +2030,7 @@ def write_result(out_dir, result: Mapping, households: Optional[Mapping] = None)
         np.savez_compressed(private / HOUSEHOLDS_FILE, **arrays)
 
 
-def read_result(out_dir) -> tuple:
+def read_result(out_dir, *, load_households=True) -> tuple:
     """Load ``(result, households)`` written by :func:`write_result`."""
     out_dir = Path(out_dir)
     path = out_dir / "result.json"
@@ -1904,7 +2040,8 @@ def read_result(out_dir) -> tuple:
         result = json.load(f)
     households = None
     npz = out_dir / PRIVATE_DIRECTORY / HOUSEHOLDS_FILE
-    if npz.exists():
+    # A crash can leave an incomplete archive. Keep its original error.
+    if load_households and result.get("status") != "crashed" and npz.exists():
         households = {}
         with np.load(npz) as data:
             for key in data.files:

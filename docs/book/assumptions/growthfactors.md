@@ -14,6 +14,8 @@ We use the OBR's CPI projections to drive most benefit and consumption variables
 |-------------|------|------|------|------|------|------|------|------|------|------|
 | Growth rate | 9.1% | 7.3% | 2.5% | 3.4% | 3.1% | 3.4% | 2.1% | 2.1% | 2.0% | 2.0% |
 
+In household situations, statutory maternity and paternity pay and reported Maternity Allowance apply only to the year entered. If a payment crosses 6 April, enter each year’s share and its weeks separately. Only dataset projections uprate these payments into later years.
+
 We apply CPI to these variables:
 - Reported benefits, apart from the reported council tax reduction under Council tax below– `carers_allowance_reported`, `child_benefit_reported`, `child_tax_credit_reported`, `esa_contrib_reported`, `esa_income_reported`, `housing_benefit_reported`, `iidb_reported`, `incapacity_benefit_reported`, `income_support_reported`, `jsa_contrib_reported`, `jsa_income_reported`, `maternity_allowance_reported`, `pension_credit_reported`, `sda_reported`, `state_pension_reported`, `universal_credit_reported`, `winter_fuel_allowance_reported`, `working_tax_credit_reported`
 - All consumption categories EXCEPT energy– `alcohol_and_tobacco_consumption`, `clothing_and_footwear_consumption`, `communication_consumption`, `education_consumption`, `food_and_non_alcoholic_beverages_consumption`, `health_consumption`, `household_furnishings_consumption`, `housing_water_and_electricity_consumption`, `miscellaneous_consumption`, `recreation_consumption`, `restaurants_and_hotels_consumption`, `transport_consumption`
@@ -85,7 +87,8 @@ exist in the base year, while the other nations' plans for those intakes are
 already in the data. Plan 1 loans first paid before September 2006 (the 2005
 and earlier intakes) are written off at 65, later ones about 29 years after
 the course started. Take-up stays at a fixed 40%
-probability with a draw keyed on person ID. These routes and the write-off
+probability with a draw keyed on person ID, unless the dataset supplies
+`would_claim_student_loan`. These routes and the write-off
 ages decide only which new loans we assign. Existing holders keep their
 recorded plan and repayment, because the data hold no course or repayment
 dates that could establish a new plan or a cancellation.
@@ -106,13 +109,13 @@ We derive these rates as calendar-year nominal GDP growth from the OBR's October
 |-------------|------|------|------|------|------|------|------|------|------|------|
 | Growth rate | 10.0% | 5.2% | 4.0% | 4.6% | 4.0% | 3.1% | 3.4% | 3.6% | 3.4% | 3.3% |
 
-We use per capita GDP for these variables: `benunit_reported_capital`, `cash_isa`, `cash_isa_balance`, `consumer_debt`, `corporate_wealth`, `directly_held_shares`, `dividend_income`, `gross_financial_wealth`, `household_lifetime_isa_balance`, `income_not_otherwise_charged`, `individual_savings_account_dividend_income`, `lifetime_isa_balance`, `lump_sum_income`, `maintenance_income`, `miscellaneous_income`, `mortgage_capital_repayment`, `mortgage_debt`, `net_financial_wealth`, `non_residential_property_purchased`, `non_residential_property_secured_debt`, `non_residential_property_value`, `other_property_value`, `other_residential_property_secured_debt`, `overseas_property_value`, `owned_company_capital`, `owned_company_holding_value`, `owned_company_trade_assets`, `owned_land`, `owned_land_secured_debt`, `pension_credit_reported_capital`, `pension_income`, `private_pension_wealth`, `private_transfer_income`, `property_income`, `property_rental_income`, `rent_paid_as_boarder`, `rent_paid_as_lodger`, `savings`, `spousal_maintenance_income`, `stocks_and_shares_isa`, `stocks_and_shares_isa_balance`, `sublet_income`, `uc_reported_capital`, `unit_and_investment_trusts`
+We use per capita GDP for these variables: `benunit_reported_capital`, `cash_isa`, `cash_isa_balance`, `consumer_debt`, `corporate_wealth`, `directly_held_shares`, `dividend_income`, `gross_financial_wealth`, `household_lifetime_isa_balance`, `income_not_otherwise_charged`, `individual_savings_account_dividend_income`, `lifetime_isa_balance`, `lump_sum_income`, `maintenance_income`, `miscellaneous_income`, `miscellaneous_income_from_overseas_pensions`, `miscellaneous_income_from_royalties`, `miscellaneous_income_from_trusts`, `mortgage_capital_repayment`, `mortgage_debt`, `net_financial_wealth`, `non_residential_property_purchased`, `non_residential_property_secured_debt`, `non_residential_property_value`, `other_property_value`, `other_residential_property_secured_debt`, `overseas_property_value`, `owned_company_capital`, `owned_company_holding_value`, `owned_company_trade_assets`, `owned_land`, `owned_land_secured_debt`, `pension_credit_reported_capital`, `pension_income`, `private_pension_wealth`, `private_transfer_income`, `property_income`, `property_rental_income`, `rent_paid_as_boarder`, `rent_paid_as_lodger`, `savings`, `spousal_maintenance_income`, `stocks_and_shares_isa`, `stocks_and_shares_isa_balance`, `student_loan_balance`, `sublet_income`, `uc_reported_capital`, `unit_and_investment_trusts`
 
 ## Capital gains
 
 By default we grow capital gains at the per capita GDP rates above. A simulation can supply a versioned projection of aggregate gains instead, and we convert it to factors for each record using population growth. See the [capital gains projection guide](https://github.com/PolicyEngine/policyengine-uk/blob/main/docs/capital-gains-projection.md).
 
-We apply this to: `capital_gains`, `capital_gains_badr`, `capital_gains_before_response`, `capital_gains_carried_interest`, `capital_gains_residential_property`
+We apply this to: `capital_gains`, `capital_gains_badr`, `capital_gains_before_response`, `capital_gains_carried_interest`, `capital_gains_investors_relief`, `capital_gains_residential_property`
 
 ## Savings income
 
@@ -141,7 +144,19 @@ The table shows the inputs to council tax uprating. We use the OBR's October 202
 
 Household weights grow with population. The projection divides each country's growth factor by the household weight growth factor to get the factor for individual bills. Where the inputs follow receipts, this makes the weighted total grow with receipts. The two Scottish Band D inputs make Scottish bills grow by 8.83% in 2025-26 and 7.14% in 2026-27. Northern Ireland has no council tax (it has domestic rates), so any `council_tax` a dataset gives its households is held flat. A person's `council_tax_benefit_reported` grows by the same factor as their household's `council_tax`, so a reported reduction keeps its share of the bill.
 
-For a Scottish freeze, set `gov.contrib.scotland.council_tax_growth_limit.in_effect` to true for the fiscal year. To cap the rise, also set `maximum_bill_growth` under that parameter group to the maximum nominal rate after adjusting for household weight growth. These settings apply when the model projects a dataset's stored bills and reported reductions.
+For a Scottish freeze, set `gov.contrib.scotland.council_tax_growth_limit.in_effect` to true for the fiscal year. To cap the rise, also set `maximum_bill_growth` under that parameter group to the maximum nominal rate after adjusting for household weight growth. These settings apply to stored bills, reported reductions and projected Band D amounts.
+
+The simulated bill starts from the authority's latest published Band D charge. Years before 2025-26 still use the 2025-26 charge. After the last published year, the model compounds the annual bill factors for the authority's nation. A new publication, even at the same price, becomes the base for later years.
+
+The parameter tree projects charges before the formula reads them. A reform can replace a council's charge with a fixed amount, including its last published price. When the change expires, the projected charge includes growth during the freeze. For example, setting Maidstone to £2,502.59 for 2027-28 alone leaves its 2028-29 charge at £2,773.15.
+
+Pass changes to receipts growth, household weight growth or Scottish caps as dated changes when constructing the simulation. A fall of 100% in receipts or a Scottish cap of −100% makes the projected charge zero for that year and later years. Editing a growth rate after projection leaves the calculated charges in place.
+
+For a council's charge, `2028` selects 2028-29 both at construction and through `Scenario.from_reform(...).apply(sim)` on an existing simulation. The explicit period `year:2028:1` selects the same year. For a dated change on an existing simulation, cover the 1 January label of each intended year.
+
+The OBR also forecasts council tax levels in Table 5.1. Our estimate can grow faster when household weights grow more slowly than the OBR’s forecast tax base. The last explicit receipts forecast is for 2031-32. Later years use the growth rates returned by the parameters. From 2033-34 the model carries stored bills forward unchanged. Simulated charges grow through the economic indices' horizon, currently 2074-75, and then stay at the final indexed amount.
+
+The model rounds projected Band D to the nearest penny once, then applies the band ratio and rounds again, with half pennies rounded up. A supplied Band D charge bypasses projection. The simulated bill is separate from `council_tax`, the input used for Council Tax Reduction and household budgets.
 
 For a gross estimate of Scotland's proposed Bands I and J from 2028-29, enable `gov.contrib.scotland.high_value_council_tax.in_effect`. The model subtracts the old gross band charge from the proposed gross charge for owner-occupied main residences using the local Band D amount and a house-price index proxy for April 2026 valuations. Transitional protection, exemptions, discounts and Council Tax Reduction are outside this gross estimate. Population estimates require data covering Scottish homes above the thresholds. [Scottish Parliament bill](https://www.parliament.scot/bills-and-laws/bills/s7/council-tax-high-value-dwellings-etc-scotland-bill).
 
@@ -170,7 +185,7 @@ We use the OBR's house price growth (October 2026 EFO, economy Table 1.16).
 |-------------|------|------|------|------|------|------|------|------|------|------|
 | Growth rate | 9.3% | 0.4% | 0.7% | 2.6% | 2.1% | 2.4% | 2.8% | 2.8% | 2.8% | 2.8% |
 
-We apply this to: `additional_residential_property_purchased`, `buy_to_let_property_value`, `main_residence_value`, `other_residential_property_value`
+We apply this to: `additional_home_value`, `additional_residential_property_purchased`, `buy_to_let_property_value`, `main_residence_land_value`, `main_residence_value`, `other_residential_property_value`
 
 ## Mortgage interest
 

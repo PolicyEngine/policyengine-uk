@@ -1,0 +1,406 @@
+- name: School leaver on 6 April gets 148 days at £9.47 plus £1.50
+  period: 2024
+  absolute_error_margin: 0.01
+  input:
+    people:
+      parent:
+        age: 40
+        is_claimant_or_partner: true
+        weekly_hours: 0
+        employment_income: 0
+        child_tax_credit_reported: 1
+        working_tax_credit_reported: 0
+      child: {age: 16, current_education: NOT_IN_EDUCATION, date_of_birth: 20080406, is_claimant_or_partner: false}
+    benunits:
+      family:
+        members: [parent, child]
+        would_claim_uc: false
+  output:
+    child_tax_credit: 1623.56
+
+- name: Ten hours and £29697 leave less than £26 over 148 days
+  period: 2024
+  absolute_error_margin: 0.01
+  input:
+    people:
+      parent:
+        age: 40
+        is_claimant_or_partner: true
+        weekly_hours: 10
+        employment_income: 29697
+        child_tax_credit_reported: 1
+        working_tax_credit_reported: 0
+      child: {age: 16, current_education: NOT_IN_EDUCATION, date_of_birth: 20080406, is_claimant_or_partner: false}
+    benunits:
+      family:
+        members: [parent, child]
+        would_claim_uc: false
+  output:
+    tax_credits: 0
+
+- name: £4938.45 plus £4004.05 plus £3640 times 155 over 365 rounded up
+  period: 2024
+  absolute_error_margin: 0.01
+  input:
+    people:
+      parent:
+        age: 40
+        is_claimant_or_partner: true
+        weekly_hours: 16
+        employment_income: 7500
+        child_tax_credit_reported: 1
+        working_tax_credit_reported: 1
+      child: {age: 15, date_of_birth: 20090406, is_claimant_or_partner: false, childcare_expenses: 5200}
+    benunits:
+      family:
+        members: [parent, child]
+        would_claim_uc: false
+  output:
+    WTC_childcare_element: 1545.76
+    tax_credits: 10488.26
+
+- name: 31 August birthday needs regulation 5 on the birthday, 147 times £10.97
+  period: 2024
+  absolute_error_margin: 0.01
+  input:
+    people:
+      parent:
+        age: 40
+        is_claimant_or_partner: true
+        weekly_hours: 0
+        employment_income: 0
+        child_tax_credit_reported: 1
+        working_tax_credit_reported: 0
+      child: {age: 16, current_education: NOT_IN_EDUCATION, date_of_birth: 20080831, is_claimant_or_partner: false}
+    benunits:
+      family:
+        members: [parent, child]
+        would_claim_uc: false
+  output:
+    child_tax_credit: 1612.59
+
+- name: 1 September birthday gives another year
+  period: 2024
+  absolute_error_margin: 0.01
+  input:
+    people:
+      parent:
+        age: 40
+        is_claimant_or_partner: true
+        weekly_hours: 0
+        employment_income: 0
+        child_tax_credit_reported: 1
+        working_tax_credit_reported: 0
+      child: {age: 16, current_education: NOT_IN_EDUCATION, date_of_birth: 20080901, is_claimant_or_partner: false}
+    benunits:
+      family:
+        members: [parent, child]
+        would_claim_uc: false
+  output:
+    child_tax_credit: 4004.05
+
+- name: 5 April birthday still reaches the next August in this year
+  period: 2024
+  absolute_error_margin: 0.01
+  input:
+    people:
+      parent:
+        age: 40
+        is_claimant_or_partner: true
+        weekly_hours: 0
+        employment_income: 0
+        child_tax_credit_reported: 1
+        working_tax_credit_reported: 0
+      child: {age: 16, current_education: NOT_IN_EDUCATION, date_of_birth: 20080405, is_claimant_or_partner: false}
+    benunits:
+      family:
+        members: [parent, child]
+        would_claim_uc: false
+  output:
+    child_tax_credit: 1623.56
+
+- name: Pupil continues after August
+  period: 2024
+  absolute_error_margin: 0.01
+  input:
+    people:
+      parent:
+        age: 40
+        is_claimant_or_partner: true
+        weekly_hours: 0
+        employment_income: 0
+        child_tax_credit_reported: 1
+        working_tax_credit_reported: 0
+      child: {age: 16, date_of_birth: 20080406, is_claimant_or_partner: false, is_in_non_advanced_education: true}
+    benunits:
+      family:
+        members: [parent, child]
+        would_claim_uc: false
+  output:
+    child_tax_credit: 4004.05
+
+- name: Disabled pupil gets childcare through 7 September
+  period: 2024
+  absolute_error_margin: 0.01
+  input:
+    people:
+      parent:
+        age: 40
+        is_claimant_or_partner: true
+        weekly_hours: 16
+        employment_income: 7500
+        child_tax_credit_reported: 1
+        working_tax_credit_reported: 1
+      child: {age: 16, date_of_birth: 20080406, is_claimant_or_partner: false, is_in_non_advanced_education: true, is_disabled_for_benefits: true, childcare_expenses: 5200}
+    benunits:
+      family:
+        members: [parent, child]
+        would_claim_uc: false
+  output:
+    WTC_childcare_element: 1545.76
+
+- name: Younger sibling keeps £9.47 for 365 days and family rate ends after 148
+  period: 2024
+  absolute_error_margin: 0.01
+  input:
+    people:
+      parent:
+        age: 40
+        is_claimant_or_partner: true
+        weekly_hours: 0
+        employment_income: 0
+        child_tax_credit_reported: 1
+        working_tax_credit_reported: 0
+      child: {age: 16, current_education: NOT_IN_EDUCATION, date_of_birth: 20080406, is_claimant_or_partner: false}
+      sibling: {age: 5, is_claimant_or_partner: false}
+    benunits:
+      family:
+        members: [parent, child, sibling]
+        would_claim_uc: false
+  output:
+    child_tax_credit: 5080.11
+
+- name: 2016 individual £7.62 and family £1.50 for 148 days
+  period: 2016
+  absolute_error_margin: 0.01
+  input:
+    people:
+      parent:
+        age: 40
+        is_claimant_or_partner: true
+        weekly_hours: 16
+        employment_income: 0
+        child_tax_credit_reported: 1
+        working_tax_credit_reported: 1
+      child: {age: 16, current_education: NOT_IN_EDUCATION, is_claimant_or_partner: false}
+    benunits:
+      family:
+        members: [parent, child]
+        would_claim_uc: false
+  output:
+    child_tax_credit: 1349.76
+
+- name: Last child leaves and 16 hours cease to qualify, 148 times £13.53
+  period: 2024
+  absolute_error_margin: 0.01
+  input:
+    people:
+      parent:
+        age: 40
+        is_claimant_or_partner: true
+        weekly_hours: 16
+        employment_income: 7500
+        child_tax_credit_reported: 1
+        working_tax_credit_reported: 1
+      child: {age: 16, current_education: NOT_IN_EDUCATION, is_claimant_or_partner: false}
+    benunits:
+      family:
+        members: [parent, child]
+        would_claim_uc: false
+  output:
+    working_tax_credit: 2002.44
+
+- name: No credit after abolition
+  period: 2025
+  absolute_error_margin: 0.01
+  input:
+    people:
+      parent:
+        age: 40
+        is_claimant_or_partner: true
+        weekly_hours: 16
+        employment_income: 7500
+        child_tax_credit_reported: 1
+        working_tax_credit_reported: 1
+      child: {age: 16, current_education: NOT_IN_EDUCATION, is_claimant_or_partner: false}
+    benunits:
+      family:
+        members: [parent, child]
+        would_claim_uc: false
+  output:
+    tax_credits: 0
+
+- name: Part-year taper leaves £26.11 above the combined minimum
+  # Income rounded down and threshold up over 148/365, then 41% rounded down.
+  period: 2024
+  absolute_error_margin: 0.01
+  input:
+    people:
+      parent: {age: 40, child_tax_credit_reported: 1, is_claimant_or_partner: true}
+      child: {age: 16, current_education: NOT_IN_EDUCATION, is_claimant_or_partner: false}
+    benunits:
+      family:
+        members: [parent, child]
+        tax_credits_applicable_income: 29604
+        would_claim_uc: false
+  output:
+    child_tax_credit_pre_minimum: 26.11
+    child_tax_credit: 26.11
+
+- name: Part-year taper leaves £25.94 below the combined minimum
+  # Income rounded down and threshold up over 148/365, then 41% rounded down.
+  period: 2024
+  absolute_error_margin: 0.01
+  input:
+    people:
+      parent: {age: 40, child_tax_credit_reported: 1, is_claimant_or_partner: true}
+      child: {age: 16, current_education: NOT_IN_EDUCATION, is_claimant_or_partner: false}
+    benunits:
+      family:
+        members: [parent, child]
+        tax_credits_applicable_income: 29605
+        would_claim_uc: false
+  output:
+    child_tax_credit_pre_minimum: 25.94
+    child_tax_credit: 0
+
+- name: A second child takes a place under the limit when the leaver goes
+  # Two individual elements all year, family element for 148 days.
+  period: 2024
+  absolute_error_margin: 0.01
+  input:
+    people:
+      adult: {age: 42, child_tax_credit_reported: 1, is_claimant_or_partner: true}
+      leaver: {age: 16, current_education: NOT_IN_EDUCATION, is_claimant_or_partner: false}
+      older: {age: 6, is_claimant_or_partner: false}
+      younger: {age: 4, is_claimant_or_partner: false}
+    benunits:
+      family:
+        members: [adult, leaver, older, younger]
+        would_claim_uc: false
+  output:
+    child_tax_credit: 7135.10
+
+- name: The independent 30-hour route survives the last child's departure
+  # £6.68 and £2.79 for 365 days, plus £6.85 for 148 days.
+  period: 2024
+  absolute_error_margin: 0.01
+  input:
+    people:
+      parent: {age: 40, weekly_hours: 30, working_tax_credit_reported: 1, is_claimant_or_partner: true}
+      child: {age: 16, current_education: NOT_IN_EDUCATION, is_claimant_or_partner: false}
+    benunits:
+      family:
+        members: [parent, child]
+        would_claim_uc: false
+  output:
+    WTC_lone_parent_element: 1013.80
+    working_tax_credit: 4470.35
+
+- name: The two-child childcare cap falls to the one-child cap
+  # 70% of £42.86 x 155 plus 70% of £25 x 210.
+  period: 2024
+  absolute_error_margin: 0.01
+  input:
+    people:
+      parent: {age: 40, weekly_hours: 16, working_tax_credit_reported: 1, is_claimant_or_partner: true}
+      older: {age: 15, childcare_expenses: 10400, is_claimant_or_partner: false}
+      younger: {age: 8, childcare_expenses: 10400, is_claimant_or_partner: false}
+    benunits:
+      family:
+        members: [parent, older, younger]
+        would_claim_uc: false
+  output:
+    WTC_childcare_element: 8325.31
+
+- name: In 2023-24 the week ends on 2 September and February has 29 days
+  # £3,640 x 150 / 366 rounded up.
+  period: 2023
+  absolute_error_margin: 0.01
+  input:
+    people:
+      parent: {age: 40, weekly_hours: 16, working_tax_credit_reported: 1, is_claimant_or_partner: true}
+      child: {age: 15, childcare_expenses: 5200, is_claimant_or_partner: false}
+    benunits:
+      family:
+        members: [parent, child]
+        would_claim_uc: false
+  output:
+    WTC_childcare_element: 1491.81
+
+# £109 x 52 x 70% for the whole year (SI 2002/2005 reg 16(1)(b)).
+- name: A fall of £9 a week in September leaves the childcare element
+  period: 2024
+  absolute_error_margin: 0.01
+  input:
+    people:
+      parent:
+        age: 40
+        is_claimant_or_partner: true
+        weekly_hours: 16
+        employment_income: 7500
+        child_tax_credit_reported: 1
+        working_tax_credit_reported: 1
+      older: {age: 15, date_of_birth: 20090406, is_claimant_or_partner: false, childcare_expenses: 468}
+      younger: {age: 8, date_of_birth: 20160406, is_claimant_or_partner: false, childcare_expenses: 5200}
+    benunits:
+      family:
+        members: [parent, older, younger]
+        would_claim_uc: false
+  output:
+    WTC_childcare_element: 3967.60
+    tax_credits: 16366.65
+
+# £110 x 52 x 70% x 155 / 365 = £1,700.33, then £100 x 52 x 70% x 210 / 365 = £2,094.25.
+- name: A fall of £10 a week in September starts a new period
+  period: 2024
+  absolute_error_margin: 0.01
+  input:
+    people:
+      parent:
+        age: 40
+        is_claimant_or_partner: true
+        weekly_hours: 16
+        employment_income: 7500
+        child_tax_credit_reported: 1
+        working_tax_credit_reported: 1
+      older: {age: 15, date_of_birth: 20090406, is_claimant_or_partner: false, childcare_expenses: 520}
+      younger: {age: 8, date_of_birth: 20160406, is_claimant_or_partner: false, childcare_expenses: 5200}
+    benunits:
+      family:
+        members: [parent, older, younger]
+        would_claim_uc: false
+  output:
+    WTC_childcare_element: 3794.58
+
+# £9.50 rounds up to £10 (reg 15(1)), so this is the case above again.
+- name: A fall of £9.50 a week in September counts as £10
+  period: 2024
+  absolute_error_margin: 0.01
+  input:
+    people:
+      parent:
+        age: 40
+        is_claimant_or_partner: true
+        weekly_hours: 16
+        employment_income: 7500
+        child_tax_credit_reported: 1
+        working_tax_credit_reported: 1
+      older: {age: 15, date_of_birth: 20090406, is_claimant_or_partner: false, childcare_expenses: 494}
+      younger: {age: 8, date_of_birth: 20160406, is_claimant_or_partner: false, childcare_expenses: 5200}
+    benunits:
+      family:
+        members: [parent, older, younger]
+        would_claim_uc: false
+  output:
+    WTC_childcare_element: 3794.58

@@ -15,7 +15,7 @@ Invariants:
    per-child cap.
 2. Extended childcare (SI 2022/1134 regs 11A, 13-15 and 18). A family is
    eligible if and only if it has a young child of the minimum age for the
-   year (3, 2 in 2024, nine months from 2025), under 5 and not looked after.
+   year (3, and nine months from September 2024), under 5 and not looked after.
    Each claimant or partner must also meet reg 14(3)/15(3), meaning earnings
    of at least 16 x minimum wage x 13 a quarter and adjusted net income of at
    most £100,000, or meet reg 14(4)/15(4): a specified benefit or limited
@@ -31,15 +31,14 @@ Invariants:
    matter. Reg 13(2)(b) deems the minimum income for anyone regarded as in
    paid work.
 4. Maintenance loan household income (SI 2011/1986 Sch 4 para 2(1)(a)). A
-   student's assessed income is their own benefit unit's income plus the
-   sponsor's only if they are under 25 and the model detects a sponsor. At 25
-   or over it is exactly their own, so it never falls when the sponsor's
-   income falls, and never exceeds the dependent-student figure.
+   student living alone in a benefit unit here has their own assessed income
+   plus the other adult's where the model finds a parent or fallback sponsor
+   and the student is under 25. From 25, the parent's income drops out.
 
 Scope: these test the encoded conditions, not full entitlement. Travel costs
 under Care to Learn, the reg 16/17 leave exemptions and National Insurance
-number conditions of the extended entitlement, and Sch 4 para 2(1)(b)-(k)
-beyond the couple and parent proxies are not modelled. Sources were fetched on
+number conditions of the extended entitlement are not modelled. The drawn
+students exercise only the age test for independence. Sources were fetched on
 2026-09-28:
 https://www.gov.uk/government/publications/care-to-learn-conditions-of-grant-funding/care-to-learn-academic-year-2026-to-2027-conditions-of-grant-funding
 https://www.legislation.gov.uk/uksi/2022/1134/regulation/13
@@ -211,7 +210,7 @@ extended_family = st.tuples(
     st.lists(extended_child, min_size=0, max_size=2),
     st.sampled_from(UC_AWARDS),
 )
-YOUNG_CHILD_MINIMUM_AGE = {2023: 3, 2024: 2, 2025: 0.75, 2026: 0.75}
+YOUNG_CHILD_MINIMUM_AGE = {2023: 3, 2024: 0.75, 2025: 0.75, 2026: 0.75}
 
 
 def meets_work_and_income(adult):
@@ -438,7 +437,8 @@ def test_maintenance_loan_household_income_applies_the_age_25_test(households):
 
     for h, (parent_value, student_value) in zip(households, income):
         age, parent_age = h["student_age"], h["parent_age"]
-        has_sponsor = parent_age >= 29 and age + 10 <= parent_age <= age + 35
+        # Another family can be the parents' up to 50 years older (#3737).
+        has_sponsor = parent_age >= 29 and age + 10 <= parent_age <= age + 50
         dependent = age < 25 and has_sponsor
         expected = h["student_income"] + dependent * h["parent_income"]
         assert close(student_value, expected), h

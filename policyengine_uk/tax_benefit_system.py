@@ -14,11 +14,13 @@ from policyengine_core.parameters.operations.propagate_parameter_metadata import
 from policyengine_core.parameters.operations.uprate_parameters import (
     uprate_parameters,
 )
+from policyengine_core.simulations._parameter_trees import _garbage_collection_paused
 from policyengine_core.taxbenefitsystems import TaxBenefitSystem
 from policyengine_core.variables import Variable
 
 # PolicyEngine UK imports
 from policyengine_uk.entities import BenUnit, Household, Person
+from policyengine_uk.data.economic_assumptions import add_council_tax_indices
 from policyengine_uk.data.capital_gains_projection import (
     CapitalGainsProjection,
     add_capital_gains_projection,
@@ -67,6 +69,7 @@ from policyengine_uk.parameters.gov.economic_assumptions.create_statutory_uprati
     add_statutory_uprating_inputs,
 )
 from policyengine_uk.parameters.gov.hmrc.create_threshold_indexation import (
+    add_married_and_blind_allowance_indexation,
     add_threshold_indexation,
 )
 from policyengine_uk.parameters.gov.economic_assumptions.lag_average_earnings import (
@@ -81,6 +84,7 @@ from policyengine_uk.parameters.gov.simulation.labour_supply_responses.aliases i
 )
 from policyengine_uk.utils.benefit_unit import CLAIMANT_OR_PARTNER_AWARDS
 from policyengine_uk.utils.uc_reclaim import check_reclaim_situation
+from policyengine_uk.utils.shown_sums import detach_shown_sums
 from policyengine_uk.utils.dated_reforms import (
     BACKDATED_FROM,
     CALENDAR_YEAR_SERIES,
@@ -98,6 +102,7 @@ from policyengine_uk.utils.dated_reforms import (
 from policyengine_uk.utils.parameters import (
     add_removed_parameter_aliases,
     backdate_parameters,
+    check_reform_names_no_removed_parameter,
     convert_to_fiscal_year_parameters,
 )
 
@@ -150,10 +155,12 @@ GENERATION_STEPS = (
     add_uk_total_growth,
     create_economic_assumption_indices,
     add_energy_price_indices,
+    add_council_tax_indices,
     project_state_pension_rates,
     project_savings_credit_threshold,
     project_pension_age_allowances,
     add_threshold_indexation,
+    add_married_and_blind_allowance_indexation,
     add_uc_standard_allowance_uprating,
     add_uc_health_element_uprating,
     add_lsr_deprecation_aliases,
@@ -301,19 +308,33 @@ class CountryTaxBenefitSystem(TaxBenefitSystem):
     # claimant-or-partner part (CLAIMANT_OR_PARTNER_AWARDS). Neutralizing a
     # variable neutralizes its parts, so a value entered or set for a part
     # (as disable_simulated_benefits sets the claimant's and partner's awards
-    # for each year) cannot outlive the award it is part of.
+    # for each year) cannot outlive the award it is part of. The entitlement to
+    # Severe Disablement Allowance ends with the allowance too.
     variable_parts: Dict[str, Tuple[str, ...]] = {
-        award: (part,) for award, part in CLAIMANT_OR_PARTNER_AWARDS.items()
+        **{award: (part,) for award, part in CLAIMANT_OR_PARTNER_AWARDS.items()},
+        "sda": ("sda_pre_overlap",),
     }
 
     def preprocess_situation(self, situation: dict, default_period=None) -> dict:
         check_reclaim_situation(situation, default_period)
         return situation
 
+    def apply_reform_set(self, reform) -> None:
+        """Apply a reform, unless it names a removed parameter."""
+        check_reform_names_no_removed_parameter(reform)
+        super().apply_reform_set(reform)
+
+    def modify_parameters(self, modifier_function):
+        """Change the parameters, unless a dictionary names a removed one."""
+        check_reform_names_no_removed_parameter(modifier_function)
+        return super().modify_parameters(modifier_function)
+
     def neutralize_variable(self, variable_name: str) -> None:
-        super().neutralize_variable(variable_name)
-        for part in self.variable_parts.get(variable_name, ()):
-            super().neutralize_variable(part)
+        for name in (variable_name, *self.variable_parts.get(variable_name, ())):
+            neutralized = self.variables.get(name)
+            super().neutralize_variable(name)
+            # Core's copy keeps no link to the variable it was made from.
+            self.variables[name].baseline_variable = neutralized
 
     def reset_parameter_caches(self):
         """Clear dated views through their Core owners, retaining the tree."""
@@ -344,6 +365,11 @@ class CountryTaxBenefitSystem(TaxBenefitSystem):
         _install_parameters(self, add_removed_parameter_aliases(self.parameters))
         # Keep the YAML anchors before a simulation modifier can edit them.
         self._enacted_parameters = self.parameters.clone()
+
+    def clone(self) -> "CountryTaxBenefitSystem":
+        new = super().clone()
+        detach_shown_sums(new.variables)
+        return new
 
     def process_parameters(self) -> None:
         """Process and transform parameters with UK-specific adjustments.
@@ -569,6 +595,9 @@ class CountryTaxBenefitSystem(TaxBenefitSystem):
         if self.legacy_overrides:
             apply_legacy_overrides(self.parameters, self.legacy_overrides)
 
+    # Projecting and cloning hundreds of council timelines repeatedly triggers
+    # collections while the entire tree is still live. Use core's scoped pause.
+    @_garbage_collection_paused()
     def __init__(self, capital_gains_projection: CapitalGainsProjection | None = None):
         """Initialize the UK tax-benefit system with entities and parameters."""
         super().__init__(entities=[Person, BenUnit, Household])

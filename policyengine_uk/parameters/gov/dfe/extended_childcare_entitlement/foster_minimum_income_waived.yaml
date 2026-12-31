@@ -1,0 +1,18 @@
+description: The Department for Education waives the minimum earnings requirement for foster parents working outside fostering for the foster child's working parent hours.
+metadata:
+  preserve_calendar_dates: true
+  label: Foster parent minimum earnings waiver
+  unit: bool
+  period: year
+  reference:
+    - title: SI 2018/794, regulation 17
+      href: https://www.legislation.gov.uk/uksi/2018/794/made
+    - title: SI 2022/1134, regulations 16 and 17 as made
+      href: https://www.legislation.gov.uk/uksi/2022/1134/regulation/16/made
+    - title: SI 2023/276, regulation 16
+      href: https://www.legislation.gov.uk/uksi/2023/276/regulation/16/made
+values:
+  2015-01-01: false
+  2018-08-31: true
+  2022-12-01: false
+  2023-03-30: true

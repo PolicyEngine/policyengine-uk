@@ -1,4 +1,11 @@
 from policyengine_uk.model_api import *
+from policyengine_uk.utils.uc_suspension import suspended_months
+from policyengine_uk.variables.gov.dwp.universal_credit._assessment_periods import (
+    award_before_student_income,
+    counted_student_income,
+    stands_as_supplied,
+    student_income_reduction,
+)
 
 
 class uc_income_reduction(Variable):
@@ -16,7 +23,29 @@ class uc_income_reduction(Variable):
         unearned_income_reduction = benunit("uc_unearned_income", period)
         maximum_credit = benunit("uc_maximum_amount", period)
         total_reduction = earned_income_reduction + unearned_income_reduction
-        return min_(
-            maximum_credit,
-            total_reduction,
+        reduction = min_(maximum_credit, total_reduction)
+        student_income = benunit.sum(
+            counted_student_income(benunit, period, parameters)
         )
+        # In 2021-22 the temporary increase and the suspension of the minimum
+        # income floor ended within the year, so an award can last for some
+        # assessment periods only. It is their sum, as for families with student
+        # income. Every other family keeps the annual calculation, including
+        # those in a mixed simulation.
+        changes = 0 < suspended_months(parameters, period) < MONTHS_IN_YEAR
+        if not changes and not (student_income > 0).any():
+            return reduction
+        before = award_before_student_income(benunit, period, parameters)
+        # Student income counts only in some assessment periods, so it takes off
+        # the year's award what it takes off in those periods.
+        # Beside a supplied award uc_student_income_reduction is nil, but this
+        # still shows the reduction the model works out.
+        if not (student_income > 0).any():
+            taken_off = benunit.empty_array()
+        elif stands_as_supplied(benunit, period, ["universal_credit_pre_benefit_cap"]):
+            taken_off = student_income_reduction(benunit, period, parameters)
+        else:
+            taken_off = benunit("uc_student_income_reduction", period)
+        remaining = max_(0, before - np.round(taken_off.astype(np.float64), 2))
+        by_period = max_(0, maximum_credit - remaining)
+        return where(changes | (student_income > 0), by_period, reduction)

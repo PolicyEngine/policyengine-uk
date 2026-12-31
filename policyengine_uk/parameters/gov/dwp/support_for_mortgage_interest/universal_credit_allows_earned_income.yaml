@@ -1,0 +1,15 @@
+description: Whether a Universal Credit claimant with earned income can get a Support for Mortgage Interest loan.
+values:
+  2018-04-06: false
+  2023-04-03: true
+metadata:
+  unit: bool
+  period: year
+  label: Support for Mortgage Interest with earned income on Universal Credit
+  reference:
+    - title: The Loans for Mortgage Interest Regulations 2017 reg. 3(4), as at 6 April 2018
+      href: https://www.legislation.gov.uk/uksi/2017/725/regulation/3/2018-04-06
+    - title: The Loans for Mortgage Interest (Amendment) Regulations 2023 reg. 2
+      href: https://www.legislation.gov.uk/uksi/2023/226/regulation/2
+    - title: The Loans for Mortgage Interest Regulations (Northern Ireland) 2017 reg. 3(4), as at 31 March 2023
+      href: https://www.legislation.gov.uk/nisr/2017/176/regulation/3/2023-03-31

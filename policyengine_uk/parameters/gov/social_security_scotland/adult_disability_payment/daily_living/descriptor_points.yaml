@@ -1,0 +1,370 @@
+description: The points that each daily living descriptor scores in the Adult Disability Payment assessment.
+metadata:
+  label: Adult Disability Payment daily living descriptor points
+  unit: point
+  propagate_metadata_to_children: true
+  reference:
+    - title: Disability Assistance for Working Age People (Scotland) Regulations 2022, schedule 1 Part 2
+      href: https://www.legislation.gov.uk/ssi/2022/54/schedule/1
+    - title: Disability Assistance for Working Age People (Scotland) Regulations 2022, reg. 8(2)
+      href: https://www.legislation.gov.uk/ssi/2022/54/regulation/8
+preparing_food:
+  metadata:
+    label: Adult Disability Payment points for preparing food
+  A:
+    description: "Adult Disability Payment points for preparing food, descriptor a: prepares and cooks a simple meal unaided."
+    metadata:
+      label: Adult Disability Payment points for preparing food, descriptor a
+    values:
+      2022-03-21: 0
+  B:
+    description: "Adult Disability Payment points for preparing food, descriptor b: needs an aid or appliance to prepare or cook a simple meal."
+    metadata:
+      label: Adult Disability Payment points for preparing food, descriptor b
+    values:
+      2022-03-21: 2
+  C:
+    description: "Adult Disability Payment points for preparing food, descriptor c: can cook a simple meal with a microwave but not a conventional cooker."
+    metadata:
+      label: Adult Disability Payment points for preparing food, descriptor c
+    values:
+      2022-03-21: 2
+  D:
+    description: "Adult Disability Payment points for preparing food, descriptor d: needs prompting to prepare or cook a simple meal."
+    metadata:
+      label: Adult Disability Payment points for preparing food, descriptor d
+    values:
+      2022-03-21: 2
+  E:
+    description: "Adult Disability Payment points for preparing food, descriptor e: needs supervision or assistance to prepare or cook a simple meal."
+    metadata:
+      label: Adult Disability Payment points for preparing food, descriptor e
+    values:
+      2022-03-21: 4
+  F:
+    description: "Adult Disability Payment points for preparing food, descriptor f: cannot prepare and cook food."
+    metadata:
+      label: Adult Disability Payment points for preparing food, descriptor f
+    values:
+      2022-03-21: 8
+taking_nutrition:
+  metadata:
+    label: Adult Disability Payment points for taking nutrition
+  A:
+    description: "Adult Disability Payment points for taking nutrition, descriptor a: takes nutrition unaided."
+    metadata:
+      label: Adult Disability Payment points for taking nutrition, descriptor a
+    values:
+      2022-03-21: 0
+  B:
+    description: "Adult Disability Payment points for taking nutrition, descriptor b: needs an aid or appliance or supervision to take nutrition, or assistance to cut up food."
+    metadata:
+      label: Adult Disability Payment points for taking nutrition, descriptor b
+    values:
+      2022-03-21: 2
+  C:
+    description: "Adult Disability Payment points for taking nutrition, descriptor c: needs a therapeutic source, such as tube feeding, to take nutrition."
+    metadata:
+      label: Adult Disability Payment points for taking nutrition, descriptor c
+    values:
+      2022-03-21: 2
+  D:
+    description: "Adult Disability Payment points for taking nutrition, descriptor d: needs prompting to take nutrition."
+    metadata:
+      label: Adult Disability Payment points for taking nutrition, descriptor d
+    values:
+      2022-03-21: 4
+  E:
+    description: "Adult Disability Payment points for taking nutrition, descriptor e: needs assistance to manage a therapeutic source."
+    metadata:
+      label: Adult Disability Payment points for taking nutrition, descriptor e
+    values:
+      2022-03-21: 6
+  F:
+    description: "Adult Disability Payment points for taking nutrition, descriptor f: needs another person to convey food and drink to their mouth."
+    metadata:
+      label: Adult Disability Payment points for taking nutrition, descriptor f
+    values:
+      2022-03-21: 10
+managing_therapy:
+  metadata:
+    label: Adult Disability Payment points for managing therapy or monitoring a health condition
+  A:
+    description: "Adult Disability Payment points for managing therapy or monitoring a health condition, descriptor a: has no medication, therapy or condition to manage, or manages it unaided."
+    metadata:
+      label: Adult Disability Payment points for managing therapy or monitoring a health condition, descriptor a
+    values:
+      2022-03-21: 0
+  B:
+    description: "Adult Disability Payment points for managing therapy or monitoring a health condition, descriptor b: needs an aid or appliance to manage medication, or help to manage medication or monitor a health condition."
+    metadata:
+      label: Adult Disability Payment points for managing therapy or monitoring a health condition, descriptor b
+    values:
+      2022-03-21: 1
+  C:
+    description: "Adult Disability Payment points for managing therapy or monitoring a health condition, descriptor c: needs help with therapy that takes up to 3.5 hours a week."
+    metadata:
+      label: Adult Disability Payment points for managing therapy or monitoring a health condition, descriptor c
+    values:
+      2022-03-21: 2
+  D:
+    description: "Adult Disability Payment points for managing therapy or monitoring a health condition, descriptor d: needs help with therapy that takes over 3.5 and up to 7 hours a week."
+    metadata:
+      label: Adult Disability Payment points for managing therapy or monitoring a health condition, descriptor d
+    values:
+      2022-03-21: 4
+  E:
+    description: "Adult Disability Payment points for managing therapy or monitoring a health condition, descriptor e: needs help with therapy that takes over 7 and up to 14 hours a week."
+    metadata:
+      label: Adult Disability Payment points for managing therapy or monitoring a health condition, descriptor e
+    values:
+      2022-03-21: 6
+  F:
+    description: "Adult Disability Payment points for managing therapy or monitoring a health condition, descriptor f: needs help with therapy that takes over 14 hours a week."
+    metadata:
+      label: Adult Disability Payment points for managing therapy or monitoring a health condition, descriptor f
+    values:
+      2022-03-21: 8
+washing_and_bathing:
+  metadata:
+    label: Adult Disability Payment points for washing and bathing
+  A:
+    description: "Adult Disability Payment points for washing and bathing, descriptor a: washes and bathes unaided."
+    metadata:
+      label: Adult Disability Payment points for washing and bathing, descriptor a
+    values:
+      2022-03-21: 0
+  B:
+    description: "Adult Disability Payment points for washing and bathing, descriptor b: needs an aid or appliance to wash or bathe."
+    metadata:
+      label: Adult Disability Payment points for washing and bathing, descriptor b
+    values:
+      2022-03-21: 2
+  C:
+    description: "Adult Disability Payment points for washing and bathing, descriptor c: needs supervision or prompting to wash or bathe."
+    metadata:
+      label: Adult Disability Payment points for washing and bathing, descriptor c
+    values:
+      2022-03-21: 2
+  D:
+    description: "Adult Disability Payment points for washing and bathing, descriptor d: needs assistance to wash their hair or their body below the waist."
+    metadata:
+      label: Adult Disability Payment points for washing and bathing, descriptor d
+    values:
+      2022-03-21: 2
+  E:
+    description: "Adult Disability Payment points for washing and bathing, descriptor e: needs assistance to get in or out of a bath or shower."
+    metadata:
+      label: Adult Disability Payment points for washing and bathing, descriptor e
+    values:
+      2022-03-21: 3
+  F:
+    description: "Adult Disability Payment points for washing and bathing, descriptor f: needs assistance to wash their body between the shoulders and waist."
+    metadata:
+      label: Adult Disability Payment points for washing and bathing, descriptor f
+    values:
+      2022-03-21: 4
+  G:
+    description: "Adult Disability Payment points for washing and bathing, descriptor g: needs another person to wash their entire body."
+    metadata:
+      label: Adult Disability Payment points for washing and bathing, descriptor g
+    values:
+      2022-03-21: 8
+managing_toilet_needs:
+  metadata:
+    label: Adult Disability Payment points for managing toilet needs or incontinence
+  A:
+    description: "Adult Disability Payment points for managing toilet needs or incontinence, descriptor a: manages toilet needs or incontinence unaided."
+    metadata:
+      label: Adult Disability Payment points for managing toilet needs or incontinence, descriptor a
+    values:
+      2022-03-21: 0
+  B:
+    description: "Adult Disability Payment points for managing toilet needs or incontinence, descriptor b: needs an aid or appliance to manage toilet needs or incontinence."
+    metadata:
+      label: Adult Disability Payment points for managing toilet needs or incontinence, descriptor b
+    values:
+      2022-03-21: 2
+  C:
+    description: "Adult Disability Payment points for managing toilet needs or incontinence, descriptor c: needs supervision or prompting to manage toilet needs."
+    metadata:
+      label: Adult Disability Payment points for managing toilet needs or incontinence, descriptor c
+    values:
+      2022-03-21: 2
+  D:
+    description: "Adult Disability Payment points for managing toilet needs or incontinence, descriptor d: needs assistance to manage toilet needs."
+    metadata:
+      label: Adult Disability Payment points for managing toilet needs or incontinence, descriptor d
+    values:
+      2022-03-21: 4
+  E:
+    description: "Adult Disability Payment points for managing toilet needs or incontinence, descriptor e: needs assistance to manage incontinence of the bladder or the bowel."
+    metadata:
+      label: Adult Disability Payment points for managing toilet needs or incontinence, descriptor e
+    values:
+      2022-03-21: 6
+  F:
+    description: "Adult Disability Payment points for managing toilet needs or incontinence, descriptor f: needs assistance to manage incontinence of both the bladder and the bowel."
+    metadata:
+      label: Adult Disability Payment points for managing toilet needs or incontinence, descriptor f
+    values:
+      2022-03-21: 8
+dressing_and_undressing:
+  metadata:
+    label: Adult Disability Payment points for dressing and undressing
+  A:
+    description: "Adult Disability Payment points for dressing and undressing, descriptor a: dresses and undresses unaided."
+    metadata:
+      label: Adult Disability Payment points for dressing and undressing, descriptor a
+    values:
+      2022-03-21: 0
+  B:
+    description: "Adult Disability Payment points for dressing and undressing, descriptor b: needs an aid or appliance to dress or undress."
+    metadata:
+      label: Adult Disability Payment points for dressing and undressing, descriptor b
+    values:
+      2022-03-21: 2
+  C:
+    description: "Adult Disability Payment points for dressing and undressing, descriptor c: needs prompting to dress, undress or know when to stay clothed, or prompting or assistance to choose suitable clothing."
+    metadata:
+      label: Adult Disability Payment points for dressing and undressing, descriptor c
+    values:
+      2022-03-21: 2
+  D:
+    description: "Adult Disability Payment points for dressing and undressing, descriptor d: needs assistance to dress or undress their lower body."
+    metadata:
+      label: Adult Disability Payment points for dressing and undressing, descriptor d
+    values:
+      2022-03-21: 2
+  E:
+    description: "Adult Disability Payment points for dressing and undressing, descriptor e: needs assistance to dress or undress their upper body."
+    metadata:
+      label: Adult Disability Payment points for dressing and undressing, descriptor e
+    values:
+      2022-03-21: 4
+  F:
+    description: "Adult Disability Payment points for dressing and undressing, descriptor f: cannot dress or undress at all."
+    metadata:
+      label: Adult Disability Payment points for dressing and undressing, descriptor f
+    values:
+      2022-03-21: 8
+communicating_verbally:
+  metadata:
+    label: Adult Disability Payment points for communicating verbally
+  A:
+    description: "Adult Disability Payment points for communicating verbally, descriptor a: expresses and understands verbal information unaided."
+    metadata:
+      label: Adult Disability Payment points for communicating verbally, descriptor a
+    values:
+      2022-03-21: 0
+  B:
+    description: "Adult Disability Payment points for communicating verbally, descriptor b: needs an aid or appliance to speak or hear."
+    metadata:
+      label: Adult Disability Payment points for communicating verbally, descriptor b
+    values:
+      2022-03-21: 2
+  C:
+    description: "Adult Disability Payment points for communicating verbally, descriptor c: needs communication support to express or understand complex verbal information."
+    metadata:
+      label: Adult Disability Payment points for communicating verbally, descriptor c
+    values:
+      2022-03-21: 4
+  D:
+    description: "Adult Disability Payment points for communicating verbally, descriptor d: needs communication support to express or understand basic verbal information."
+    metadata:
+      label: Adult Disability Payment points for communicating verbally, descriptor d
+    values:
+      2022-03-21: 8
+  E:
+    description: "Adult Disability Payment points for communicating verbally, descriptor e: cannot express or understand verbal information even with communication support."
+    metadata:
+      label: Adult Disability Payment points for communicating verbally, descriptor e
+    values:
+      2022-03-21: 12
+reading_and_understanding:
+  metadata:
+    label: Adult Disability Payment points for reading and understanding signs, symbols and words
+  A:
+    description: "Adult Disability Payment points for reading and understanding signs, symbols and words, descriptor a: reads and understands written information unaided or with glasses or contact lenses."
+    metadata:
+      label: Adult Disability Payment points for reading and understanding signs, symbols and words, descriptor a
+    values:
+      2022-03-21: 0
+  B:
+    description: "Adult Disability Payment points for reading and understanding signs, symbols and words, descriptor b: needs an aid or appliance other than glasses or contact lenses to read or understand written information."
+    metadata:
+      label: Adult Disability Payment points for reading and understanding signs, symbols and words, descriptor b
+    values:
+      2022-03-21: 2
+  C:
+    description: "Adult Disability Payment points for reading and understanding signs, symbols and words, descriptor c: needs prompting to read or understand complex written information."
+    metadata:
+      label: Adult Disability Payment points for reading and understanding signs, symbols and words, descriptor c
+    values:
+      2022-03-21: 2
+  D:
+    description: "Adult Disability Payment points for reading and understanding signs, symbols and words, descriptor d: needs prompting to read or understand basic written information."
+    metadata:
+      label: Adult Disability Payment points for reading and understanding signs, symbols and words, descriptor d
+    values:
+      2022-03-21: 4
+  E:
+    description: "Adult Disability Payment points for reading and understanding signs, symbols and words, descriptor e: cannot read or understand signs, symbols or words at all."
+    metadata:
+      label: Adult Disability Payment points for reading and understanding signs, symbols and words, descriptor e
+    values:
+      2022-03-21: 8
+engaging_with_people:
+  metadata:
+    label: Adult Disability Payment points for engaging with other people face to face
+  A:
+    description: "Adult Disability Payment points for engaging with other people face to face, descriptor a: engages with other people unaided."
+    metadata:
+      label: Adult Disability Payment points for engaging with other people face to face, descriptor a
+    values:
+      2022-03-21: 0
+  B:
+    description: "Adult Disability Payment points for engaging with other people face to face, descriptor b: needs prompting to engage with other people."
+    metadata:
+      label: Adult Disability Payment points for engaging with other people face to face, descriptor b
+    values:
+      2022-03-21: 2
+  C:
+    description: "Adult Disability Payment points for engaging with other people face to face, descriptor c: needs social support to engage with other people."
+    metadata:
+      label: Adult Disability Payment points for engaging with other people face to face, descriptor c
+    values:
+      2022-03-21: 4
+  D:
+    description: "Adult Disability Payment points for engaging with other people face to face, descriptor d: cannot engage with other people because of overwhelming psychological distress or a substantial risk of harm."
+    metadata:
+      label: Adult Disability Payment points for engaging with other people face to face, descriptor d
+    values:
+      2022-03-21: 8
+making_budgeting_decisions:
+  metadata:
+    label: Adult Disability Payment points for making budgeting decisions
+  A:
+    description: "Adult Disability Payment points for making budgeting decisions, descriptor a: manages complex budgeting decisions unaided."
+    metadata:
+      label: Adult Disability Payment points for making budgeting decisions, descriptor a
+    values:
+      2022-03-21: 0
+  B:
+    description: "Adult Disability Payment points for making budgeting decisions, descriptor b: needs prompting or assistance to make complex budgeting decisions."
+    metadata:
+      label: Adult Disability Payment points for making budgeting decisions, descriptor b
+    values:
+      2022-03-21: 2
+  C:
+    description: "Adult Disability Payment points for making budgeting decisions, descriptor c: needs prompting or assistance to make simple budgeting decisions."
+    metadata:
+      label: Adult Disability Payment points for making budgeting decisions, descriptor c
+    values:
+      2022-03-21: 4
+  D:
+    description: "Adult Disability Payment points for making budgeting decisions, descriptor d: cannot make any budgeting decisions at all."
+    metadata:
+      label: Adult Disability Payment points for making budgeting decisions, descriptor d
+    values:
+      2022-03-21: 6

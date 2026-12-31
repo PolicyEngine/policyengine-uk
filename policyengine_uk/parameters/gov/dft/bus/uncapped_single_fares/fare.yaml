@@ -4,7 +4,7 @@ description: Mean uncapped single bus fare in England outside London in each ban
 metadata:
   unit: currency-GBP
   period: year
-  label: mean uncapped single bus fare by band
+  label: Mean uncapped single bus fare by band
   propagate_metadata_to_children: true
   uprating: gov.economic_assumptions.indices.obr.consumer_price_index
   reference:

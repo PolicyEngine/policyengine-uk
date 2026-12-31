@@ -172,13 +172,13 @@ class LastComputationSim(FakeSim):
         super().__init__(formulas, inputs, weights)
         self.watched, self.after, self.at, self.computations = watched, after, at, 0
 
-    def calculate(self, variable, period, unweighted=True, map_to=None):
+    def calculate(self, variable, period, use_weights=False, map_to=None):
         key = (variable, str(period))
         if variable == self.watched and key not in self.inputs | self.cache:
             self.computations += 1
             if self.computations == self.at:
                 self.cache[key] = np.asarray(self.after, dtype=float)
-        return super().calculate(variable, period, unweighted, map_to)
+        return super().calculate(variable, period, use_weights, map_to)
 
 
 @pytest.mark.parametrize(

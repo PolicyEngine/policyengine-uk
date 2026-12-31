@@ -3,6 +3,11 @@ from policyengine_uk.model_api import *
 
 class additional_minimum_guarantee(Variable):
     label = "Additional Minimum Guarantee"
+    documentation = (
+        "Includes disability, carer, child and housing additions. Excludes "
+        "transitional amounts for former income-related benefit recipients "
+        "and protection on closure of Child Tax Credit (regulation 6(6)(b) and (e))."
+    )
     entity = BenUnit
     definition_period = YEAR
     value_type = float

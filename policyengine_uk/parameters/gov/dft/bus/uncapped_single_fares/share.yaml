@@ -4,7 +4,7 @@ description: Share of single bus tickets in England outside London in each band 
 metadata:
   unit: /1
   period: year
-  label: share of single tickets by uncapped fare band
+  label: Share of single tickets by uncapped fare band
   propagate_metadata_to_children: true
   reference:
   - title: Frontier Economics and SYSTRA for DfT, evaluation of the first 10 months of the GBP 2

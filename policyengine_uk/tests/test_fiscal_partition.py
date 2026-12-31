@@ -28,7 +28,8 @@ model's lists, so these tests compare two specifications:
    (#2159), moves its totals by 2 x delta.
 5. Identity (property-based): on random households, some with a child at
    private school, years 2025-2030, and under SDLT abolition, council tax
-   abolition and a restored private school VAT exemption, each total equals
+   abolition, domestic rates abolition and a restored private school VAT
+   exemption, each total equals
    the sum of its heads, less the heads ``dropped_when`` names. Heads marked
    ``sign: nonnegative`` are non-negative and heads marked
    ``zero_at_baseline: expected`` are zero at current law; at most one of
@@ -509,6 +510,7 @@ SCENARIOS = {
     "baseline": None,
     "sdlt_abolished": {"gov.hmrc.stamp_duty.abolish": {ALWAYS: True}},
     "council_tax_abolished": {"gov.contrib.abolish_council_tax": {ALWAYS: True}},
+    "domestic_rates_abolished": {"gov.contrib.abolish_domestic_rates": {ALWAYS: True}},
     "private_school_exemption_restored": {
         "gov.hmrc.vat.private_school_fees_exempt": {ALWAYS: True}
     },
@@ -525,6 +527,7 @@ random_household = st.fixed_dictionaries(
         "main_residential_property_purchased": amount(3_000_000),
         "shareholding": st.one_of(st.just(0.0), st.floats(1e-9, 1e-5)),
         "council_tax": amount(5_000),
+        "domestic_rates": amount(5_000),
         "consumption": amount(80_000),
         "main_residence_value": amount(5_000_000),
         "owner": st.booleans(),
@@ -560,8 +563,8 @@ def random_situation(drawn: list, year: int) -> dict:
     return {"people": people, "benunits": benunits, "households": households}
 
 
-# Always one household with a pupil, so the private school checks are never
-# vacuous.
+# Always one household with a pupil and one with a domestic rates bill, so the
+# private school and domestic rates checks are never vacuous.
 PUPIL_HOUSEHOLD = {
     "region": "LONDON",
     "age": 45,
@@ -571,10 +574,18 @@ PUPIL_HOUSEHOLD = {
     "main_residential_property_purchased": 0.0,
     "shareholding": 0.0,
     "council_tax": 2_500.0,
+    "domestic_rates": 0.0,
     "consumption": 50_000.0,
     "main_residence_value": 900_000.0,
     "owner": True,
     "pupil": True,
+}
+NORTHERN_IRELAND_HOUSEHOLD = {
+    **PUPIL_HOUSEHOLD,
+    "region": "NORTHERN_IRELAND",
+    "council_tax": 0.0,
+    "domestic_rates": 1_200.0,
+    "pupil": False,
 }
 
 
@@ -588,8 +599,9 @@ PUPIL_HOUSEHOLD = {
     drawn=st.lists(random_household, min_size=2, max_size=2),
     year=st.integers(2025, 2030),
 )
-@example(drawn=[PUPIL_HOUSEHOLD, {**PUPIL_HOUSEHOLD, "pupil": False}], year=2026)
+@example(drawn=[PUPIL_HOUSEHOLD, NORTHERN_IRELAND_HOUSEHOLD], year=2026)
 def test_each_total_is_the_sum_of_its_heads(drawn, year):
+    baseline_totals = {}
     for scenario, reform in SCENARIOS.items():
         sim = Simulation(situation=random_situation(drawn, year), reform=reform)
         values = {h["id"]: household_values(sim, h["variable"], year) for h in heads()}
@@ -609,6 +621,18 @@ def test_each_total_is_the_sum_of_its_heads(drawn, year):
                 tolerance(value, np.sum(np.abs(parts), axis=0)) + 1e-9,
                 err_msg=f"{scenario}: {total} is not the sum of its heads",
             )
+            if scenario == "baseline":
+                baseline_totals[total] = value
+            if scenario == "domestic_rates_abolished":
+                # The bill is an input the switch leaves alone, so each total
+                # falls by exactly it, and by nothing where there is no bill.
+                bills = np.array([h["domestic_rates"] for h in drawn])
+                np.testing.assert_allclose(values["domestic_rates"], bills, rtol=1e-6)
+                np.testing.assert_array_less(
+                    np.abs(baseline_totals[total] - value - bills),
+                    tolerance(value, np.sum(np.abs(parts), axis=0), bills) + 1e-9,
+                    err_msg=f"{total} did not fall by the domestic rates bill",
+                )
         property_taxes = np.stack(
             [
                 values[i] != 0

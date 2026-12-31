@@ -1,0 +1,97 @@
+- name: An exhausted assessed claim pays nothing in the next year
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    country: ENGLAND
+    age: 40
+    jsa_contrib_use_assessed_award: true
+    jsa_contrib_assessed_conditions_met: true
+    would_claim_jsa_contrib: true
+    jsa_contrib_assessed_weekly_net_earnings: 0
+    jsa_contrib_assessed_weekly_pension: 0
+    jsa_contrib_assessed_payable_weeks: 26
+  output:
+    # 26 x £95.55 uses all 182 days for this contribution-year pair.
+    jsa_contrib: {2026: 2484.30, 2027: 0}
+    jsa_contrib_assessed_payable_weeks: {2027: 0}
+
+- name: Weeks entered as zero pay nothing, like weeks left out
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    age: 40
+    jsa_contrib_use_assessed_award: true
+    jsa_contrib_assessed_conditions_met: true
+    would_claim_jsa_contrib: true
+    jsa_contrib_assessed_payable_weeks: {2026: 26, 2027: 0}
+  output:
+    jsa_contrib: {2026: 2484.30, 2027: 0}
+
+- name: Reported awards need no payable weeks in either year
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    age: 40
+    jsa_contrib_reported: {2026: 750, 2027: 425}
+  output:
+    jsa_contrib: {2026: 750, 2027: 425}
+
+- name: Only the year with an award counts it for tax, benefits and the cap
+  period: 2025
+  absolute_error_margin: 0.01
+  input:
+    age: 40
+    region: WALES
+    jsa_contrib_use_assessed_award: true
+    jsa_contrib_assessed_conditions_met: true
+    would_claim_jsa_contrib: true
+    jsa_contrib_assessed_payable_weeks: 1
+    would_claim_uc: false
+    universal_credit_pre_benefit_cap: {2025: 0, 2026: 0}
+    housing_benefit_pre_benefit_cap: {2025: 0, 2026: 0}
+  output:
+    # One week at the 2025 adult rate is the only income in these tests.
+    taxable_social_security_income: {2025: 92.05, 2026: 0}
+    uc_unearned_income: {2025: 92.05, 2026: 0}
+    housing_benefit_applicable_income: {2025: 92.05, 2026: 0}
+    council_tax_reduction_working_age_unearned_income: {2025: 92.05, 2026: 0}
+    benefit_cap_welfare_benefits: {2025: 92.05, 2026: 0}
+
+- name: Each entered GB adult week uses its own year's rate from 2015
+  period: 2015
+  absolute_error_margin: 0.01
+  input:
+    age: 40
+    region: SCOTLAND
+    jsa_contrib_use_assessed_award: true
+    jsa_contrib_assessed_conditions_met: true
+    would_claim_jsa_contrib: true
+    jsa_contrib_assessed_payable_weeks:
+      2015: 1
+      2016: 1
+      2017: 1
+      2018: 1
+      2019: 1
+      2020: 1
+      2021: 1
+      2022: 1
+      2023: 1
+      2024: 1
+      2025: 1
+      2026: 1
+  output:
+    # Regulation 49 adult weekly rates, with no deductions.
+    jsa_contrib:
+      2015: 73.10
+      2016: 73.10
+      2017: 73.10
+      2018: 73.10
+      2019: 73.10
+      2020: 74.35
+      2021: 74.70
+      2022: 77
+      2023: 84.80
+      2024: 90.50
+      2025: 92.05
+      2026: 95.55
+      2027: 0

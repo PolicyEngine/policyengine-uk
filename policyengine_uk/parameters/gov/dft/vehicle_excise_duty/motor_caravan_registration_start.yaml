@@ -1,0 +1,15 @@
+description: Motor caravans first registered on or after this date pay the general rate of vehicle excise duty instead of the emissions schedules.
+values:
+  '2020-03-12':
+  - 2020
+  - 3
+  - 12
+metadata:
+  unit: date
+  period: year
+  label: vehicle excise duty motor caravan registration start
+  reference:
+  - title: Vehicle Excise and Registration Act 1994, Schedule 1, paragraph 1GA(1A)
+    href: https://www.legislation.gov.uk/ukpga/1994/22/schedule/1/paragraph/1GA
+  - title: Finance Act 2020, section 86
+    href: https://www.legislation.gov.uk/ukpga/2020/14/section/86

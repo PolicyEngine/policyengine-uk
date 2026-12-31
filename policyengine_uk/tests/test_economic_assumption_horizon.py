@@ -7,20 +7,24 @@ the State Pension included, froze at its 2039 level with no error.
 
 Invariants:
 
-1. Horizon: every index ends in the last year any growth series covers, which
-   is one year past the raw series because the lagged series run a year past
-   their source. The indices read each series on 1 January, so a value dated
+1. Horizon: non-pension growth series set the common end year. The private
+   pension index alone can continue to its last lagged RPI observation.
+   The indices read each series on 1 January, so a value dated
    later in a year counts from the next year.
 2. Compounding: each index is 1 in its first year and, for every later year to
    the horizon, the previous year's value times one plus that year's growth,
    rounded to 5 decimal places (the earnings and triple lock indices keep their
-   full precision).
+   full precision). The five in ``INDEX_BASES`` start from a fixed level
+   in a later year and work backwards without rounding for earlier years
+   (``test_cpi_rpi_outturn.py``).
    A series that ends sooner holds its final growth rate.
 3. Uprating: every parameter uprated by an index that still moves after 2039
    moves with it, unless its value is zero.
 4. Reforms: the horizon follows a reformed series. A dated change inside the
-   horizon leaves it where it is; a dated change past it extends it; an undated
-   change states the series to 2100, and every index follows it there.
+   horizon leaves the common horizon where it is, though after a change of RPI
+   the private pension index can end a year later. A dated change past it
+   extends it. An undated change states the series to 2100, and every index
+   follows it there. A change of private pension growth moves only that index.
 """
 
 from pathlib import Path
@@ -101,7 +105,7 @@ def test_every_index_compounds_its_growth_through_the_horizon():
 
     Backdating fills each processed series and index back to 2015 with its
     first value, so the recursion only holds from the year a series starts.
-    ``test_indices_end_where_any_growth_series_ends`` checks it from the
+    ``test_only_private_pensions_can_outlast_the_common_horizon`` checks it from the
     start year on generated series.
     """
     first_checked = 2030
@@ -188,6 +192,13 @@ def growth_trees(draw):
         node[f"series_{number}"] = {"values": values}
     if nested:
         series["nested"] = nested
+    # Start after the fixed 2022 base so the same compounding check applies.
+    pension_end = draw(st.integers(min_value=2023, max_value=2090))
+    series["obr"] = {
+        "private_pension_index": {
+            "values": {"2023-01-01": 0.02, f"{pension_end}-01-01": 0.03}
+        }
+    }
     return ParameterNode(
         "",
         data={"gov": {"economic_assumptions": {"yoy_growth": series}}},
@@ -196,13 +207,15 @@ def growth_trees(draw):
 
 @settings(max_examples=200, deadline=None)
 @given(tree=growth_trees())
-def test_indices_end_where_any_growth_series_ends(tree):
+def test_only_private_pensions_can_outlast_the_common_horizon(tree):
     growth = tree.gov.economic_assumptions.yoy_growth
-    horizon = max(last_year(series) for series in _parameters(growth))
+    pension = growth.obr.private_pension_index
+    common = max(last_year(s) for s in _parameters(growth) if s is not pension)
 
     create_economic_assumption_indices(tree)
 
     for series in _parameters(growth):
+        horizon = max(common, last_year(pension)) if series is pension else common
         index = get_parameter(tree, series.name.replace("yoy_growth", "indices"))
         start = int(series.values_list[-1].instant_str[:4])
 
@@ -268,8 +281,9 @@ def test_a_dated_growth_reform_past_the_data_extends_the_index():
     """A change ending on 31 March 2080 restores the old rate on 1 April.
 
     The builder sees that April value, so the index runs to January 2081.
-    Fiscal conversion then moves it to January 2080, so a horizon read from the
-    converted series is a year short of the index, which is right regardless.
+    Fiscal conversion then moves the RPI series to January 2080. Private
+    pensions rise by the RPI of the year before, so their growth series has a
+    value for one more year, and the horizon read from all the series is 2081.
     """
     reformed = reformed_system({"2080-01-01.2080-03-31": 0.05}, series=RPI_GROWTH)
     assumptions = reformed.parameters.gov.economic_assumptions
@@ -277,7 +291,7 @@ def test_a_dated_growth_reform_past_the_data_extends_the_index():
     held_rate = ECONOMIC_ASSUMPTIONS.yoy_growth.obr.rpi(str(HORIZON))
 
     assert last_year(index) == 2081
-    assert growth_horizon(assumptions.yoy_growth) == 2080
+    assert growth_horizon(assumptions.yoy_growth) == 2081
     assert index("2080") == round(index("2079") * 1.05, 5)
     assert index("2081") == round(index("2080") * (1 + held_rate), 5)
 

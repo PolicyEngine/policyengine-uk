@@ -54,8 +54,7 @@ Invariants, for every dataset, sample size ``n``, seed, sampling period and
 10. Trace and inputs: the tracer starts again, and a supplied input stored on
     disk is kept, not a value calculated later and cached over it in memory.
 11. Model values and origins: a value the model stored as its own
-    (``set_model_value``, as the Universal Credit health element reform does
-    for every simulation) stays the model's, not supplied, and the record of
+    (``set_model_value``) stays the model's, not supplied, and the record of
     where each capital gains input came from is unchanged.
 12. Stored draws: after a subsample, a read of each stored draw and of the
     stored student loan decision gives the value the dataset stored for the
@@ -512,14 +511,16 @@ def test_a_model_value_stays_the_models():
     set_model_value(simulation, "uc_LCWRA_element", 2026, model)
     simulation.set_input("uc_carer_element", 2026, np.full(len(benunits), 7.0))
     model_by_benunit = dict(zip(benunits, model))
-    # The Universal Credit health element reform stores the model's own
-    # values for other years in every simulation.
-    model_periods = {
-        str(period)
+    for holding in (simulation, simulation.baseline):
+        set_model_value(holding, "uc_LCWRA_element", 2027, model)
+    # Name them: the build also stores the new claimants it draws, for each year.
+    model_values = {
+        (name, str(period))
         for name, period, values in supplied_input_arrays(simulation)
         if is_model_value(simulation, name, period, values)
     }
-    assert {"2026", "2027"} <= model_periods
+    here_only = ("uc_LCWRA_element", "2026")
+    assert {here_only, ("uc_LCWRA_element", "2027")} <= model_values
 
     simulation.subsample(n=3, seed=1)
 
@@ -534,10 +535,10 @@ def test_a_model_value_stays_the_models():
     )
     for held in (simulation, simulation.baseline):
         assert {
-            str(period)
+            (name, str(period))
             for name, period, values in supplied_input_arrays(held)
             if is_model_value(held, name, period, values)
-        } >= model_periods - {"2026"}
+        } >= model_values - {here_only}
 
 
 @pytest.mark.parametrize("model", [False, True], ids=["supplied", "model"])

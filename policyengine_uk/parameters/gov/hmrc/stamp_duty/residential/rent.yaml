@@ -9,6 +9,10 @@ brackets:
     2003-07-10: 60000
     2005-04-07: 120000
     2006-07-19: 125000
+    # By statute from 22 April 2009. SI 2008/2339 exempted leases of 21 years or
+    # more up to this value from 3 September 2008. Annual 2009 reads 1 January.
+    2008-09-03: 175000
+    2010-01-01: 125000
     2020-07-08:
       value: 500000
       metadata:
@@ -45,8 +49,8 @@ brackets:
           title: Stamp Duty Land Tax (Temporary Relief) Act 2023 s. 1(1)(b)
         - href: https://www.legislation.gov.uk/ukpga/2003/14/schedule/5/paragraph/2
           title: Finance Act 2003 schedule 5 paragraph 2(3) Table A
-description: Stamp Duty Land Tax progressive rates for cumulative rents on residential
-  property.
+description: HMRC charges Stamp Duty Land Tax at these rates on the net present value
+  of the rent payable over the term of a residential lease (Table A).
 metadata:
   economy: false
   label: SDLT residential lease rent rates
@@ -55,6 +59,8 @@ metadata:
   reference:
   - href: https://www.legislation.gov.uk/ukpga/2003/14/schedule/5
     title: Finance Act 2003 schedule 5
+  - href: https://www.legislation.gov.uk/ukpga/2009/10/section/10/enacted
+    title: Finance Act 2009, temporary residential SDLT relief
   - href: https://www.legislation.gov.uk/ukpga/2020/15/section/1/enacted
     title: Stamp Duty Land Tax (Temporary Relief) Act 2020
   - href: https://www.legislation.gov.uk/ukpga/2021/26/section/87/enacted

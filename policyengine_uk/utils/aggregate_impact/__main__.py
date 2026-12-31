@@ -13,6 +13,16 @@ records the crash; ``compare`` exits 1 when the change fails the report.
 
 prints each standard reform's smallest yearly effect across the given
 measurements and the minimum standard_reforms.yaml's calibration rule sets.
+
+The workflow measures a checkout in two parts, on separate runners, and each
+part in shares: ``measure --part model --share 2/6`` checks every sixth of
+the partition's components from the second, and ``--part reforms --share
+1/5`` costs the first fifth of the standard reforms. ``join`` combines them
+into the result one whole measurement gives:
+
+    python -m policyengine_uk.utils.aggregate_impact join --label head \
+        --model parts/model-1/head --model parts/model-2/head \
+        --reforms parts/reforms-1/head --out out/head
 """
 
 from __future__ import annotations
@@ -40,8 +50,6 @@ def cmd_measure(args) -> int:
     # policyengine_uk, the package has built the model already: that is
     # recorded, and the data axis refuses it (Sol re-review 7 of #2425).
     loaded_first = model_loaded()
-    fingerprint_at_start = model_fingerprint()
-
     provenance = {
         "git_sha": args.git_sha,
         "git_ref": args.git_ref,
@@ -49,6 +57,11 @@ def cmd_measure(args) -> int:
         "model_loaded_before_fingerprint": loaded_first,
     }
     try:
+        fingerprint_at_start = model_fingerprint()
+        if args.part and (args.no_guard or args.no_reforms):
+            raise ValueError("--part needs the full guard and reform definitions")
+        if args.share != (1, 1) and not args.part:
+            raise ValueError("--share needs --part")
         from .measure import measure
         from .partition import default_partition_path, load_partition
         from .spec import DEFAULT_SPEC_PATH, load_spec
@@ -123,6 +136,8 @@ def cmd_measure(args) -> int:
             run_guard=not args.no_guard,
             provenance=provenance,
             fingerprint_at_start=fingerprint_at_start,
+            part=args.part,
+            share=args.share,
         )
         write_result(args.out, result, households)
         print(
@@ -138,6 +153,9 @@ def cmd_measure(args) -> int:
             "provenance": provenance,
             "error": traceback.format_exc(),
         }
+        if args.part:
+            crash["part"] = args.part
+            crash["share"] = dict(zip(("k", "n"), args.share))
         write_result(args.out, crash)
         print(crash["error"], file=sys.stderr)
         return 1
@@ -154,6 +172,67 @@ def peak_memory() -> str:
     return f"{peak / (2**30 if sys.platform == 'darwin' else 2**20):.1f} GiB"
 
 
+def cmd_join(args) -> int:
+    from .join import join
+    from .measure import read_result, write_result
+
+    def load(part, paths):
+        """The results in ``paths``, one for each share of the part.
+
+        A directory holding no result is left out: join names the share
+        that is missing.
+        """
+        results = []
+        for path in paths or []:
+            try:
+                result = read_result(path, load_households=False)[0]
+            except (OSError, ValueError) as error:
+                raise ValueError(
+                    f"Cannot read {part} part in {path}: {error}"
+                ) from error
+            if result is not None:
+                results.append(result)
+        return results
+
+    try:
+        result = join(
+            load("model", args.model), load("reforms", args.reforms), label=args.label
+        )
+    except (KeyError, TypeError, ValueError, AttributeError) as error:
+        result = {
+            "schema": TOOL_SCHEMA,
+            "status": "crashed",
+            "label": args.label,
+            "error": f"Could not join {args.label}: {error}",
+        }
+    write_result(args.out, result)
+    return int(result["status"] == "crashed")
+
+
+def share_argument(text: str) -> tuple:
+    """``K/N``: share K of N of a part."""
+    try:
+        k, n = (int(number) for number in text.split("/"))
+    except ValueError:
+        raise argparse.ArgumentTypeError(f"expected K/N, not {text!r}") from None
+    if not 1 <= k <= n:
+        raise argparse.ArgumentTypeError(f"expected 1 <= K <= N, not {text!r}")
+    return k, n
+
+
+def cmd_deciles(args) -> int:
+    from .compare import decile_report
+    from .measure import read_result
+
+    base, base_households = read_result(args.base)
+    head, head_households = read_result(args.head)
+    rows = decile_report(
+        base, head, base_households, head_households, (head or {}).get("years", [])
+    )
+    Path(args.out).write_text(json.dumps(rows))
+    return 0
+
+
 def cmd_compare(args) -> int:
     from .compare import compare
     from .measure import read_result
@@ -161,8 +240,29 @@ def cmd_compare(args) -> int:
     from .spec import DEFAULT_SPEC_PATH, load_spec
 
     spec = load_spec(Path(args.spec) if args.spec else DEFAULT_SPEC_PATH)
-    base, base_households = read_result(args.base) if args.base else (None, None)
-    head, head_households = read_result(args.head)
+    base, base_households = (
+        read_result(args.base, load_households=not args.deciles)
+        if args.base
+        else (None, None)
+    )
+    head, head_households = read_result(args.head, load_households=not args.deciles)
+    decile_rows = None
+    decile_error = None
+    if args.deciles and all(
+        (side or {}).get("status") == "ok" for side in (base, head)
+    ):
+        try:
+            decile_rows = json.loads(Path(args.deciles).read_text())
+            if (
+                not isinstance(decile_rows, dict)
+                or set(decile_rows) != {"deciles", "decile_notes"}
+                or not isinstance(decile_rows["deciles"], dict)
+                or not isinstance(decile_rows["decile_notes"], list)
+            ):
+                raise ValueError("expected decile rows and notes")
+        except (OSError, ValueError) as error:
+            decile_error = f"Cannot read the model's decile comparison: {error}"
+            decile_rows = {"deciles": {}, "decile_notes": []}
     summary = compare(
         base,
         head,
@@ -171,7 +271,11 @@ def cmd_compare(args) -> int:
         head_households=head_households,
         strict=args.strict,
         axis=args.axis,
+        decile_rows=decile_rows,
     )
+    if decile_error:
+        summary["failures"].append(decile_error)
+        summary["status"] = "fail"
     markdown = render(summary, spec, context={"run_url": args.run_url})
     if args.markdown:
         Path(args.markdown).write_text(markdown)
@@ -210,6 +314,16 @@ def main(argv=None) -> int:
 
     m = sub.add_parser("measure", help="measure one model checkout")
     m.add_argument("--label", required=True)
+    m.add_argument(
+        "--part", choices=("model", "reforms"), help="measure only this part"
+    )
+    m.add_argument(
+        "--share",
+        type=share_argument,
+        default=(1, 1),
+        metavar="K/N",
+        help="measure share K of N of the part (measure.share_items)",
+    )
     m.add_argument("--pin", help="dataset pin YAML")
     m.add_argument(
         "--dataset-file",
@@ -239,9 +353,27 @@ def main(argv=None) -> int:
     m.add_argument("--out", required=True)
     m.set_defaults(func=cmd_measure)
 
+    j = sub.add_parser("join", help="join the parts of one measurement")
+    j.add_argument("--label", required=True)
+    j.add_argument(
+        "--model", action="append", help="model result directory, one per share"
+    )
+    j.add_argument(
+        "--reforms", action="append", help="reforms result directory, one per share"
+    )
+    j.add_argument("--out", required=True)
+    j.set_defaults(func=cmd_join)
+
+    d = sub.add_parser("deciles", help="write public decile rows and notes")
+    d.add_argument("--base", required=True)
+    d.add_argument("--head", required=True)
+    d.add_argument("--out", required=True)
+    d.set_defaults(func=cmd_deciles)
+
     c = sub.add_parser("compare", help="compare a base and a head measurement")
     c.add_argument("--base")
     c.add_argument("--head", required=True)
+    c.add_argument("--deciles", help="decile rows and notes from the model runner")
     c.add_argument("--spec")
     c.add_argument("--markdown")
     c.add_argument("--summary")

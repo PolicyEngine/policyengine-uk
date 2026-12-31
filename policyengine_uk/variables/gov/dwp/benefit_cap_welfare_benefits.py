@@ -1,5 +1,9 @@
 from policyengine_uk.model_api import *
-from policyengine_uk.utils.benefit_cap import benefit_cap_couple
+from policyengine_uk.utils.benefit_cap import (
+    benefit_cap_couple,
+    counted_carers_allowance,
+    counted_guardians_allowance,
+)
 from policyengine_uk.utils.benefit_unit import award_of_couple
 from policyengine_uk.variables.gov.dwp.esa_income import (
     income_related_esa_award_on_reports,
@@ -26,11 +30,9 @@ from policyengine_uk.variables.gov.dwp.jsa_income import (
 # family receiving it outside the Housing Benefit cap. A family in specified
 # or temporary accommodation can receive both awards (housing_benefit_eligible),
 # and DWP then counts its Housing Benefit as nil in the Universal Credit cap.
-# Where the Housing Benefit cap applies, to a family without Universal Credit,
-# the council counts Housing Benefit for specified accommodation as nil (reg.
-# 75C(2)(a)); the model's input in_specified_or_temporary_accommodation does
-# not separate specified from temporary accommodation, so the formula counts
-# that Housing Benefit at its amount before the cap.
+# On the Housing Benefit-only route, specified accommodation counts as
+# nil (GB reg. 75C(2)(a), NI reg. 73C(2)(a)). Temporary accommodation
+# alone still counts at the pre-cap amount.
 CLAIMANT_OR_PARTNER_BENEFITS = [
     "jsa_contrib",
     "esa_contrib",
@@ -66,7 +68,11 @@ class benefit_cap_welfare_benefits(Variable):
         "another member of the benefit unit claims in their own right do not "
         "count. The total includes Universal Credit and Housing Benefit "
         "before the cap (universal_credit_pre_benefit_cap, "
-        "housing_benefit_pre_benefit_cap). Universal Credit's cap reads "
+        "housing_benefit_pre_benefit_cap). Without Universal Credit, the "
+        "calculated total excludes Housing Benefit for specified accommodation "
+        "when both in_specified_accommodation and "
+        "in_specified_or_temporary_accommodation are true and the cap is "
+        "in operation. Universal Credit's cap reads "
         "uc_benefit_cap_welfare_benefits, which takes Housing Benefit as nil "
         "(UC Regs 2013 reg. 80(2A)) and counts Widowed Parent's Allowance in "
         "full. Without an award of Universal Credit before the cap, this "
@@ -86,7 +92,8 @@ class benefit_cap_welfare_benefits(Variable):
         "calculates Universal Credit's cap. A reform of this variable changes "
         "the Housing Benefit cap. To change the Universal Credit cap's basket, "
         "replace uc_benefit_cap_welfare_benefits. The total includes Maternity "
-        "Allowance and widowed parent's allowance. The model has no variable "
+        "Allowance and widowed parent's allowance, up to 2015-16 Guardian's "
+        "Allowance, and in Great Britain up to 2016-17 Carer's Allowance. The model has no variable "
         "for three other welfare benefits Parliament lists in Welfare Reform "
         "Act 2012 s. 96(10): bereavement allowance, widow's pension and "
         "widowed mother's allowance."
@@ -99,6 +106,7 @@ class benefit_cap_welfare_benefits(Variable):
         "https://www.legislation.gov.uk/uksi/2013/376/regulation/80",
         "https://www.legislation.gov.uk/uksi/2006/213/regulation/75A",
         "https://www.legislation.gov.uk/uksi/2006/213/regulation/75C",
+        "https://www.legislation.gov.uk/nisr/2006/405/regulation/73C",
         "https://www.legislation.gov.uk/uksi/2006/213/schedule/5/paragraph/16",
     )
 
@@ -138,4 +146,16 @@ class benefit_cap_welfare_benefits(Variable):
             "housing_benefit_widowed_parents_allowance_income", period
         )
         on_universal_credit = benunit("universal_credit_pre_benefit_cap", period) > 0
-        return total - where(on_universal_credit, 0, gross_wpa - counted_wpa)
+        exclude_hb = (
+            ~on_universal_credit
+            & benunit("in_specified_or_temporary_accommodation", period)
+            & benunit("in_specified_accommodation", period)
+            & (benunit("benefit_cap_share_of_year_in_operation", period) > 0)
+        )
+        return (
+            total
+            - where(exclude_hb, benunit("housing_benefit_pre_benefit_cap", period), 0)
+            - where(on_universal_credit, 0, gross_wpa - counted_wpa)
+            + counted_carers_allowance(benunit, period, parameters, couple)
+            + counted_guardians_allowance(benunit, period, parameters, couple)
+        )

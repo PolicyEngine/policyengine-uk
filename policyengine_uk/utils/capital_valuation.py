@@ -55,6 +55,21 @@ SECURED_DEBT = {
 }
 
 
+def _switched_off(simulation, variable, period):
+    """Core returns the default before evaluating a neutralised or abolished source."""
+    if variable.is_neutralized:
+        return True
+    try:
+        return bool(
+            simulation.tax_benefit_system.parameters(period).gov.abolitions[
+                variable.name
+            ]
+        )
+    except (AttributeError, KeyError):
+        # The baseline has no abolitions node, and a reform may omit this source.
+        return False
+
+
 def uses_baseline_formula(household, period, baseline):
     name = baseline.__name__
     variable = household.simulation.tax_benefit_system.get_variable(name)
@@ -63,7 +78,7 @@ def uses_baseline_formula(household, period, baseline):
     return (
         formula is not None
         and formula.__code__ == baseline.formula.__code__
-        and not variable.is_neutralized
+        and not _switched_off(household.simulation, variable, period)
         and variable.defined_for is None
         and supplied_input(household, name, period) is None
     )
@@ -78,7 +93,7 @@ def precise_isa_total(household, period, source, stored):
         variable.adds != [balance]
         or variable.subtracts
         or variable.get_formula(period) is not None
-        or variable.is_neutralized
+        or _switched_off(simulation, variable, period)
         or variable.defined_for is not None
         or is_supplied_input(household, source, period, stored)
     ):
@@ -214,7 +229,14 @@ def secured_capital(market_value, rate, debt, round_down, round_up=False):
 
 
 def valued_person_capital(
-    benunit, period, parameters, capital, counted, round_up=False
+    benunit,
+    period,
+    parameters,
+    capital,
+    counted,
+    round_up=False,
+    *,
+    outside_pool_only=False,
 ):
     """Sum ``capital.person_sources`` over the benefit unit's members for whom
     ``counted`` is true (its claimant and partner), in float64.
@@ -229,6 +251,8 @@ def valued_person_capital(
     apply the programme's penny rounding. Any other source is a stored
     amount.
 
+    With ``outside_pool_only``, count only sources absent from the household
+    pool, so a report draws on that pool only for its remaining value.
     The function counts only the sources ``counted_person_sources`` keeps. A
     person source that a household source includes (``household_sources``,
     under the law at ``period``) holds pounds the formulas moved out of that
@@ -244,6 +268,8 @@ def valued_person_capital(
     held_in = household_sources(law)
     total = 0
     for source in counted_person_sources(capital, law):
+        if outside_pool_only and source in held_in:
+            continue
         stored = person(source, period)
         value = exact_amount(stored)
         if held_in.get(source) in capital.sale_expenses.sources:
@@ -257,7 +283,7 @@ def valued_person_capital(
             # A holder can predate a reform; the system owns the active formula.
             variable = person.simulation.tax_benefit_system.get_variable(source)
             if (
-                not variable.is_neutralized
+                not _switched_off(person.simulation, variable, period)
                 and variable.get_formula(period) is calculate
                 and supplied_input(person, source, period) is None
             ):

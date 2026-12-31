@@ -1,0 +1,14 @@
+description: >-
+  Weekly hours at the apprentice minimum wage rate that set the earnings
+  threshold of a Universal Credit claimant employed under a contract of
+  apprenticeship, unless their expected hours are fewer. An apprentice who
+  earns this much is subject to no work-related requirements.
+values:
+  2013-04-29: 30
+metadata:
+  unit: hour
+  period: week
+  label: Universal Credit apprentice earnings threshold hours
+  reference:
+    - title: The Universal Credit Regulations 2013 reg. 90(4)
+      href: https://www.legislation.gov.uk/uksi/2013/376/regulation/90

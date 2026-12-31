@@ -188,9 +188,22 @@ share-like part that holds the ISAs, from `sources` drops the balances with it.
 For a Universal Credit unit that reports its capital
 (`benunit_reported_capital` or `uc_reported_capital`, zero or more), the formula
 leaves the unit's claimant's and partner's ISAs in the pool and subtracts the
-report, as it does for their company holdings. A nonnegative
+report less their Lifetime ISAs at surrender value, as it does for their company
+holdings. At least their own ISAs leave the pool: a report can be lower because
+some capital is disregarded, and the ISAs still aren't another family's. If a
+Lifetime ISA itself is disregarded, enter 0 as `lifetime_isa_countable_capital`.
+A nonnegative
 `pension_credit_reported_capital` replaces the unit's calculated Pension Credit
-capital.
+capital. Likewise, `housing_benefit_reported_capital` includes countable ISAs,
+land and property. It replaces only that family's total before Savings Credit
+and passport rules. Housing
+Benefit also accepts the family's financial total in `benunit_reported_capital`
+including its claimant's and partner's valued ISAs. Only the excess over those
+ISAs reduces the savings shared among families without financial entries, and
+only in the year the total was entered for.
+Neither deduction can leave a negative balance. All families share property
+by claimant and partner counts. Only the complete Housing Benefit total leaves
+other families' shares unchanged when entered on its own.
 
 Ordinary accessible cash ISA balances enter the capital sources for Universal
 Credit, Housing Benefit, Pension Credit, Income Support, income-based JSA and
@@ -233,10 +246,16 @@ define these conditions.
 
 `lifetime_isa_withdrawals` is the gross withdrawal, including any charge,
 excluding qualifying transfers between Lifetime ISAs and withdrawals on
-death. All such withdrawals are exempt at the charge-free age of 60 or when
+death. Enter one total per person per year. Each person’s entry applies
+only to its own year. If several months are supplied for one person, January
+takes priority, otherwise the last month wins. Months are not summed.
+All such withdrawals are exempt at the charge-free age of 60 or when
 `lifetime_isa_terminally_ill` is true. That flag means the investor has a
 registered medical practitioner's written evidence of life expectancy below one year;
 it is not a generic benefit-eligibility flag.
+In 2017-18, the first year, any such withdrawal except with that flag cancels
+the account: it brings no bonus and carries no charge (ISA Regulations
+regulation 4(12) and (13)).
 
 `lifetime_isa_withdrawals_towards_first_home` is the part paid directly to an
 eligible conveyancer towards the purchase price, with required declarations

@@ -9,6 +9,10 @@ metadata:
     - title: GOV.UK - Student loan interest rates
       href: https://www.gov.uk/repaying-your-student-loan/interest
   documentation: |
+    Retains the previous income calculation when course status is unknown.
+    Reform both this parameter and post_course_additional_rate to cover
+    unanswered and explicit post-course cases.
+
     Maximum additional interest rate for Plan 2 student loans.
     Added to the base rate for higher earners.
 

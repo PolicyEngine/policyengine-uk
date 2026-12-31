@@ -19,6 +19,7 @@ from policyengine_core.parameters import Parameter, ParameterNode
 CGT_INPUTS = (
     "capital_gains_before_response",
     "capital_gains_badr",
+    "capital_gains_investors_relief",
     "capital_gains_residential_property",
     "capital_gains_carried_interest",
 )
@@ -29,6 +30,10 @@ CGT_INDEX_PATH = "gov.economic_assumptions.indices.capital_gains"
 
 class UnusedCapitalGainsProjectionWarning(UserWarning):
     """Supplied CGT inputs bypass the selected projection for a calculation."""
+
+
+class UnprojectedCarriedInterestWarning(UserWarning):
+    """Income Tax leaves carried interest out of a year the projection lacks."""
 
 
 def capital_gains_application_metadata(records: dict) -> dict:
@@ -166,8 +171,11 @@ class CapitalGainsProjection:
     def fingerprint(self) -> str:
         return _fingerprint(self.metadata)
 
+    def covers(self, source_year: int, target_year: int) -> bool:
+        return self.base_year <= source_year <= target_year <= self.end_year
+
     def validate_span(self, source_year: int, target_year: int) -> None:
-        if not self.base_year <= source_year <= target_year <= self.end_year:
+        if not self.covers(source_year, target_year):
             raise ValueError(
                 f"Capital gains projection {self.name!r} supports "
                 f"{self.base_year}–{self.end_year}, not {source_year}–{target_year}. "

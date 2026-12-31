@@ -1,4 +1,5 @@
 from policyengine_uk.model_api import *
+from policyengine_uk.utils.uc_suspension import suspended_months, claimant_earnings
 
 
 class uc_earned_income_before_work_allowance(Variable):
@@ -38,6 +39,12 @@ class uc_earned_income_before_work_allowance(Variable):
         # of joint claimants, their combined earned income)", so only the
         # claimants' earned income counts.
         claimants = benunit.members("is_uc_assessed_claimant", period)
-        return add_for_members(
+        with_floor = add_for_members(
             benunit, period, ["uc_individual_earned_income"], claimants
         )
+        months = suspended_months(parameters, period)
+        if months == 0:
+            return with_floor
+        actual = claimant_earnings(benunit, period)
+        # Apply the couple limit before weighting the extra earnings.
+        return actual + (with_floor - actual) * (1 - months / MONTHS_IN_YEAR)

@@ -1,4 +1,5 @@
 from policyengine_uk.model_api import *
+from policyengine_uk.utils.overlapping_benefits import total_above_nil
 
 
 class carer_support_payment_overlapping_benefits(Variable):
@@ -13,4 +14,9 @@ class carer_support_payment_overlapping_benefits(Variable):
     definition_period = YEAR
     unit = GBP
     reference = "https://www.legislation.gov.uk/ssi/2023/302/regulation/16"
-    adds = "gov.social_security_scotland.carer_support_payment.overlapping_benefits"
+
+    def formula(person, period, parameters):
+        benefits = parameters(
+            period
+        ).gov.social_security_scotland.carer_support_payment.overlapping_benefits
+        return total_above_nil(person, period, benefits)

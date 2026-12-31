@@ -620,7 +620,7 @@ def test_the_branch_closes_and_its_passport_branch_reads_no_award(monkeypatch):
         )
     )
     assert sim.calculate("esa_income", year).tolist() == [0]
-    assert sim.calculate("pension_credit", year) == pytest.approx([370.40], abs=0.01)
+    assert sim.calculate("pension_credit", year) == pytest.approx([369.20], abs=0.01)
     bar_branches = log.bar_branches()
     assert bar_branches
     passports = [
