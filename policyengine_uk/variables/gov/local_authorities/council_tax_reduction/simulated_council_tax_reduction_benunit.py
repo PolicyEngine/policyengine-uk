@@ -199,6 +199,14 @@ def _scottish_september_award(formula):
         if not affected.any():
             return ordinary
 
+        # Annual tax credits cannot be placed in the periods when they
+        # were paid. Keep them with the annual child premium.
+        affected &= (benunit("child_tax_credit", period) <= 0) & (
+            benunit("working_tax_credit", period) <= 0
+        )
+        if not affected.any():
+            return ordinary
+
         parts = september_parts(
             benunit, period, "simulated_council_tax_reduction_benunit", lambda: ordinary
         )
