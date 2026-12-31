@@ -165,6 +165,7 @@ def _paid_carers(person, period):
         return None
     names = simulation._get_visible_branch_names()
     allowed = {
+        "marriage_allowance_cases",
         "marriage_allowance_first_elects",
         "marriage_allowance_second_elects",
         "marriage_allowance_without_election",
