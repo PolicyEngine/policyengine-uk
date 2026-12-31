@@ -1,6 +1,10 @@
 """Which annual Universal Credit claims end a reported tax-credit award."""
 
+import numpy as np
+
 from policyengine_uk.utils.data_source import built_from_data
+from policyengine_uk.utils.dates import grid_month, yyyymmdd_to_grid_months
+from policyengine_uk.utils.shared_calculations import shared_calculation
 from policyengine_uk.utils.state_pension import split_amount_rows
 from policyengine_uk.utils.supplied_inputs import supplied_rows
 
@@ -69,11 +73,66 @@ def claims_uc(benunit, period):
 
 def claim_ends_report(benunit, period, *, historical=False):
     filed, paid = recorded_claim(benunit, period, historical=historical)
-    if not filed.any():
-        return paid
+    claim = filed | paid
+    if not claim.any():
+        return claim
     # SI 2014/1230 reg 8(2)(b) and SR 2016/226 reg 6(2)(b) cover
     # claims even when capital prevents entitlement to UC.
-    return paid | (filed & benunit("wtc_terminated_by_universal_credit_claim", period))
+    return claim & benunit("wtc_terminated_by_universal_credit_claim", period)
+
+
+def historical_claim_ends_report(benunit, prior, measured):
+    """Fill missing ages only for the historical test, never on the caller."""
+    person = benunit.members
+    ages = input_periods(person, "age")
+    dates = input_periods(person, "date_of_birth")
+    year = prior.start.year
+    known = person.filled_array(False)
+    age = person.filled_array(0.0)
+    birth = person.filled_array(0)
+    for when in sorted(set(ages) | set(dates), key=lambda p: p.start):
+        if when.start < prior.start:
+            continue
+        if when in dates:
+            given = entered_above(person, "date_of_birth", when) & ~known
+            if given.any():
+                birth[given] = person("date_of_birth", when)[given]
+                months = grid_month(year, 10) - yyyymmdd_to_grid_months(birth[given])
+                age[given] = np.floor(months / 12)
+                known |= given
+        if when in ages:
+            values = person("age", when)
+            given = supplied_rows(person, "age", when) & ~known
+            given &= split_amount_rows(person, "age", when, values)
+            age[given] = values[given] - (when.start.year - year)
+            known |= given
+        if known.all():
+            break
+
+    # Reuse the ordinary role, qualifying-age and rollout rules. A previous
+    # calculation may already have cached those rules at the default age.
+    inputs = {"age": np.maximum(age, 0)}
+    # A child born after the claim cannot supply a birth date consistent
+    # with a nonnegative age then, or be a claimant in that year.
+    birth[age < 0] = 0
+    if birth.any():
+        inputs["date_of_birth"] = birth
+    role = "is_claimant_or_partner"
+    current = person(role, measured) & known & (age >= 16)
+    # A couple may have given their relationship only for the measured year.
+    # Never displace roles explicitly given for the claim year.
+    with shared_calculation(benunit.simulation, prior, inputs) as probe:
+        family = probe.populations["benunit"]
+        inferred = family.members(role, prior)
+        use_current = (benunit.sum(current) > benunit.sum(inferred)) | benunit.any(
+            supplied_rows(person, role, measured)
+        )
+        use_current &= ~benunit.any(supplied_rows(person, role, prior))
+        if not use_current.any():
+            return claim_ends_report(family, prior, historical=True)
+        inputs[role] = np.where(benunit.project(use_current), current, inferred)
+    with shared_calculation(benunit.simulation, prior, inputs) as probe:
+        return claim_ends_report(probe.populations["benunit"], prior, historical=True)
 
 
 def earlier_claim_ended_report(benunit, period, name):
@@ -105,5 +164,5 @@ def earlier_claim_ended_report(benunit, period, name):
                 active &= ~benunit.any(entered_above(person, name, newer))
         if not active.any():
             break
-        closed |= active & claim_ends_report(benunit, prior, historical=True)
+        closed |= active & historical_claim_ends_report(benunit, prior, period)
     return closed
