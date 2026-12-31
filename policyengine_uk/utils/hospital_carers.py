@@ -17,18 +17,25 @@ def resident_carers(person, period, element_counts=True):
     return receives | (element & element_counts & ~(same_person & partner_receives))
 
 
-def match_hospital_carers(person, period, stopped, carer, original):
+def match_hospital_carers(
+    person, period, stopped, carer, original, *, element_counts=True
+):
     """Return the people cared for by residents after hospital deeming.
 
-    A stated benefit identifies a target even if they are a child. For the
+    Only a couple triggers rematching, but no stopped award identifies a
+    current recipient. Where UC carers are excluded from the pool, exclude
+    their stated recipients too. A stated child can still take priority. For the
     remaining places keep the ordinary preference for care within a family,
     then take claimants and partners in order of their family's eldest member.
     These are attribution assumptions, not statutory priorities.
     """
     adult = person("is_claimant_or_partner", period)
-    stopped = stopped & adult & person.benunit("is_couple", period)
+    couple_stopped = stopped & adult & person.benunit("is_couple", period)
     eligible = person("is_severely_disabled_for_carers_allowance", period) & ~stopped
     kind = person("carer_benefit_for_caring_for_this_person", period)
+    eligible &= element_counts | (
+        kind != kind.possible_values.UNIVERSAL_CREDIT_CARER_ELEMENT
+    )
     stated = kind != kind.possible_values.NOT_STATED
     total = person.household.sum(carer)
     # A sole carer cannot care for themselves. With two or more awards
@@ -55,4 +62,4 @@ def match_hospital_carers(person, period, stopped, carer, original):
     matched = target & (
         person.get_rank(person.household, order, condition=target) < total
     )
-    return np.where(person.household.any(stopped), matched, original)
+    return np.where(person.household.any(couple_stopped), matched, original)

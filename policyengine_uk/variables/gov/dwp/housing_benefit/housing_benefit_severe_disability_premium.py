@@ -187,10 +187,11 @@ class housing_benefit_severe_disability_premium(Variable):
             # the UC element joined the lists during 2015 (NI during 2017).
             nation = person.household("country", period)
             ni = nation == nation.possible_values.NORTHERN_IRELAND
-            carers = resident_carers(
-                person, period, period.start.year > where(ni, 2017, 2015)
+            element_counts = period.start.year > where(ni, 2017, 2015)
+            carers = resident_carers(person, period, element_counts)
+            current = match_hospital_carers(
+                person, period, carer, carers, current, element_counts=element_counts
             )
-            current = match_hospital_carers(person, period, carer, carers, current)
         pa_rates, pa_actual, pa_couple = _assessed_hospital_rates(
             benunit, period, parameters, aa_dla | modern, carer, current
         )
