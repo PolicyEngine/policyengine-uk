@@ -84,8 +84,8 @@ def birth_periods(benunit, period, parameters, starts, ends, work, dependent, ca
             week = where(active & care, week, 0)
             update = (
                 (week == 0)
-                | (week > previous_week)
-                | (previous_week - week >= MINIMUM_WEEKLY_CHANGE)
+                | (previous_week == 0)
+                | (np.abs(week - previous_week) >= MINIMUM_WEEKLY_CHANGE)
             )
             previous_week = where(update, week, previous_week)
             rate = where(update, where(week > 0, rate, 0), previous_rate)
