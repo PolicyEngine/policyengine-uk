@@ -62,13 +62,37 @@ def record_choice(branch, variable, period, choice, inputs, nested, kept):
     this = SimpleNamespace(
         period=period,
         system=branch.tax_benefit_system,
-        people=branch.populations["person"].ids,
         choice=np.array(choice),
         inputs=inputs,
         nested=nested,
         kept=kept,
     )
-    setattr(branch, COMPARED, {**getattr(branch, COMPARED, {}), variable: this})
+    set_compared_choices(branch, {**getattr(branch, COMPARED, {}), variable: this})
+
+
+def set_compared_choices(branch, compared):
+    """Give ``branch`` a record of its own, which replaces the one it shares with
+    the simulation it was made from."""
+    setattr(branch, COMPARED, compared)
+
+
+def restrict_compared_choices(branch, kept):
+    """Keep what ``branch`` records of each compared choice for the people at
+    ``kept`` only, the positions of those a household subset holds.
+
+    The record then stays in the order of the branch's people. Their identifiers
+    could not say whose choice is whose, since the copies of a household share
+    them and each copy can hold a choice of its own."""
+    restricted = {}
+    for variable, this in getattr(branch, COMPARED, {}).items():
+        inputs = {
+            name: np.asarray(values)[kept] for name, values in this.inputs.items()
+        }
+        restricted[variable] = SimpleNamespace(
+            **{**vars(this), "choice": this.choice[kept], "inputs": inputs}
+        )
+    if restricted:
+        set_compared_choices(branch, restricted)
 
 
 def keep_compared_choice(branch, variable):
@@ -85,7 +109,7 @@ def keep_compared_choice(branch, variable):
     if choice_to_keep(branch, variable):
         compared = getattr(branch, COMPARED)
         kept = SimpleNamespace(**{**vars(compared[variable]), "kept": True})
-        setattr(branch, COMPARED, {**compared, variable: kept})
+        set_compared_choices(branch, {**compared, variable: kept})
 
 
 def choice_to_keep(simulation, variable):
@@ -106,17 +130,13 @@ def choice_being_compared(person, variable, period):
     compared = getattr(person.simulation, COMPARED, {}).get(variable)
     if compared is None or compared.period != period:
         return nobody, nobody
-    # A branch of some households holds fewer people than the comparison did.
-    order = np.argsort(compared.people)
-    position = order[np.searchsorted(compared.people, person.ids, sorter=order)]
-    choice = compared.choice[position]
     if compared.kept or compared.nested >= MOST_NESTED:
-        return ~nobody, choice
+        return ~nobody, compared.choice
     # A measurement under other rules is another question.
     if person.simulation.tax_benefit_system is not compared.system:
-        return nobody, choice
+        return nobody, compared.choice
     changed = np.zeros(person.count, dtype=bool)
     for name, values in compared.inputs.items():
         now = np.asarray(person(name, period))
-        changed |= now != np.asarray(values)[position]
-    return ~person.household.any(changed), choice
+        changed |= now != np.asarray(values)
+    return ~person.household.any(changed), compared.choice

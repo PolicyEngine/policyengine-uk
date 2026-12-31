@@ -1,4 +1,7 @@
 from policyengine_uk.model_api import *
+from policyengine_uk.variables.gov.hmrc.high_value_council_tax_surcharge_liability import (
+    thresholds_in_the_prices_of,
+)
 
 
 class scottish_high_value_council_tax(Variable):
@@ -32,17 +35,15 @@ class scottish_high_value_council_tax(Variable):
         owns_home = (tenure == tenure.possible_values.OWNED_OUTRIGHT) | (
             tenure == tenure.possible_values.OWNED_WITH_MORTGAGE
         )
-        value = household("main_residence_value", period)
-        current_index = parameters(
-            period
-        ).gov.economic_assumptions.indices.obr.house_prices
-        base_index = parameters(
-            "2026"
-        ).gov.economic_assumptions.indices.obr.house_prices
-        # Scale the thresholds to the inputs' year and stored precision.
-        threshold_i, threshold_j = np.array(
-            [p.band_i_threshold, p.band_j_threshold], dtype=value.dtype
-        ) * (current_index / base_index)
+        # Both in the prices of the entry, so a home worth exactly a threshold in
+        # April 2026 never counts as worth more.
+        value, (threshold_i, threshold_j) = thresholds_in_the_prices_of(
+            period,
+            [p.band_i_threshold, p.band_j_threshold],
+            household,
+            "main_residence_value",
+            above=True,
+        )
         # A home with the disabled band reduction is charged the band below
         # (regulation 4(1) of SI 1992/1335).
         reduced = household("has_council_tax_disabled_band_reduction", period)

@@ -11,6 +11,9 @@ class household_uc_reported_financial_capital(Variable):
     documentation = (
         "Amount taken out of the household financial pool by each benefit "
         "unit's nonnegative complete override or, if absent, financial report. "
+        "First exclude the claimant's and partner's separately counted capital "
+        "outside the pool, such as Lifetime ISAs at surrender value. "
+        "Their own ISAs in the pool always leave it. "
         "The formula removes the covered holdings from the gross share "
         "sources before valuation. A financial report consumes any excess "
         "over its holdings backed by counted sources. A complete override "
