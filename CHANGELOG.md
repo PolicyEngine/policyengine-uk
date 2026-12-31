@@ -1,3 +1,58 @@
+## [3.35.18] - 2026-12-31
+
+### Changed
+
+- Pull requests now fail a test when a 2026 current-law run of thirteen described households makes any kind of temporary recalculation branch more often than its recorded limit.
+
+
+## [3.35.17] - 2026-12-31
+
+### Changed
+
+- Build each simulation once in the slowest test, which compares the itemised capital lists with those before them, and cover the projected year with its reform too.
+
+
+## [3.35.16] - 2026-12-31
+
+### Changed
+
+- Marriage Allowance elections now weigh their three cases in one income tax calculation instead of three, which makes simulations faster. A branch holding some households takes their values when it first reads them, which lowers simulations' peak memory. Results under current law and under the package's own reforms don't change.
+
+
+## [3.35.15] - 2026-12-31
+
+### Changed
+
+- Reduced the work needed to compare Gift Aid charges when households choose between allowances.
+
+### Fixed
+
+- Capital gains tax now gives each person their own rate when a reform enters a rate as a number of its own type that holds a rate for each person and claims to be an ordinary number. Such a reform could give a person someone else's rate before.
+
+
+## [3.35.14] - 2026-12-31
+
+### Fixed
+
+- Publish the package to PyPI again. Versions 3.35.7 to 3.35.13 were numbered but not published, because two tests need files that the installed package does not contain. This version holds all their changes.
+
+
+## [3.35.13] - 2026-12-31
+
+### Fixed
+
+- Publish the package to PyPI again. Versions 3.35.7 to 3.35.11 were numbered but not published, because a test looked for a documentation page that the installed package does not contain. This version holds all their changes.
+
+
+## [3.35.12] - 2026-12-31
+
+### Fixed
+
+- Preserve source pennies and fractional gross Gift Aid when testing whether a low earner's pension payment includes higher-rate relief.
+- Count the State Pension deferral increase in the pension that reduces Carer's Allowance (without the part that belongs to an additional State Pension) and Carer Support Payment.
+- Use the £8.97 student contribution step in 2015/16 and 2016/17, cap the Travel Grant reduction at £6,210 before division and share the contribution only between partners who both qualify for support on shared household income.
+
+
 ## [3.35.11] - 2026-12-31
 
 ### Fixed
