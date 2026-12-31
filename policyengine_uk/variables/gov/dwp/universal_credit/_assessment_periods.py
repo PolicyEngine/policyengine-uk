@@ -70,10 +70,23 @@ def counted_student_income(benunit, period, parameters):
     return counted * benunit.project(benunit("uc_unearned_income", period) == modelled)
 
 
+def allowance_adjustment_by_period(benunit, period, parameters):
+    """Replace the average uplift in an annual total with each period's
+    uplift, still in annual units. Entered totals include the same increase."""
+    uplift = parameters(
+        period
+    ).gov.dwp.universal_credit.standard_allowance.temporary_increase
+    if not uplift.amount or not 0 < uplift.months < MONTHS_IN_YEAR:
+        return 0
+    months = np.arange(MONTHS_IN_YEAR)[:, None]
+    return uplift.amount * (MONTHS_IN_YEAR * (months < uplift.months) - uplift.months)
+
+
 def monthly_award_before_student_income(benunit, period, parameters):
     """Round each reg. 22 deduction separately under regs. 6 and 73."""
     p = parameters(period).gov.dwp.universal_credit.means_test
     maximum = benunit("uc_maximum_amount", period).astype(np.float64)
+    maximum = maximum + allowance_adjustment_by_period(benunit, period, parameters)
     earnings = benunit("uc_earned_income", period).astype(np.float64)
     # A total that a caller supplies stands, and holds no student income.
     counted = benunit.sum(counted_student_income(benunit, period, parameters))
@@ -92,12 +105,6 @@ def monthly_award_before_student_income(benunit, period, parameters):
             benunit, period, ["uc_individual_earned_income"], claimants
         )
         months = np.arange(MONTHS_IN_YEAR)[:, None]
-        uplift = parameters(
-            period
-        ).gov.dwp.universal_credit.standard_allowance.temporary_increase
-        maximum = maximum + uplift.amount * (
-            MONTHS_IN_YEAR * (months < uplift.months) - uplift.months
-        )
         split = where(months < suspended, actual, floor).astype(np.float64)
         if not supplied(benunit, period, ["uc_earned_income"]):
             earnings = where(
