@@ -120,8 +120,10 @@ def test_replace_pay(when, calculated, branch):
 
 @pytest.mark.parametrize("when", [2020, "month:2020-01:12"])
 def test_whole_pence(when):
-    # In whole pence the first excess is covered and the second is
-    # mainly extra work. Three £500 quarters and 380 hours at £5.88.
+    # The model rounds to whole pence before testing eligibility. This gives
+    # three £500 quarters in the first case and 380 hours at £5.88 in the
+    # second. Applying the law to the exact amounts gives zero for each:
+    # £100,000.001 exceeds the limit, and exactly half is not mainly.
     sim = workers(when, [(140000.011, 40000.01), (140000.01, 20000.005)])
     assert sim.calculate(TOP_UP, 2020, map_to="benunit").tolist() == [1500.0000, 0.0000]
     assert sim.calculate(HOURS, 2020, map_to="benunit") == pytest.approx(
