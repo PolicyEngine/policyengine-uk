@@ -174,6 +174,7 @@ def september_parts(population, period, variable, ordinary=None):
                 for slot, saved in list(cache.items()):
                     if saved is branch:
                         _keep(kept, key, cache.pop(slot))
+                        subset.keep_baselines = True
         if small is simulation:
             return tuple(parts)
         positions = getattr(small, WHOLE_POPULATION)[1][entity]

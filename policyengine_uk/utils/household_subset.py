@@ -163,6 +163,7 @@ class HouseholdSubset:
         self.person = person
         self.count = count
         self.copies = copies
+        self.keep_baselines = False
 
     def members(self, copy: int) -> slice:
         """Where the people of one copy, counted from 0, are in the subset."""
@@ -233,7 +234,14 @@ def household_subset(simulation, name: str, people: np.ndarray, copies: int = 1)
             yield HouseholdSubset(simulation, None, count)
         else:
             branch, person = subset
-            yield HouseholdSubset(branch, person, count, copies)
+            selected = HouseholdSubset(branch, person, count, copies)
+            yield selected
+            if selected.keep_baselines:
+                # The first branch is temporary. Its restricted baselines
+                # now belong to the calculations kept by the caller.
+                while len(made) > 1:
+                    source, baseline = made.pop()
+                    source.branches.pop(baseline.branch_name, None)
     finally:
         _drop(made)
 
