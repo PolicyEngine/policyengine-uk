@@ -7,7 +7,11 @@ class student_grant_counted_for_benefits(Variable):
     label = "Student grant for a course year that means tests count"
     documentation = (
         "The part of a student's grants for one course year that Universal "
-        "Credit counts as student income, before any disregard. For a student "
+        "Credit counts as student income, before any disregard. Until 1 April "
+        "2024, Universal Credit counted Scotland's young student's bursary "
+        "as part of the student loan (reg. 68(7)). For those periods enter "
+        "it in student_loan_counted_for_benefits and leave it out here. "
+        "For a student "
         "who has a student or postgraduate loan, or could get one by taking "
         "reasonable steps, enter only amounts for rent that the award's "
         "housing costs element covers and amounts to maintain another person "

@@ -1,0 +1,640 @@
+# SSI 2021/249 and SSI 2012/303 reg 20. With no assessed income
+# an eligible family keeps the full supplied bill. The bill is an input.
+- name: A sole student owner with a non-working adult son gets second adult rebate and the energy payment
+  # Ordinary relief is exhausted after the deduction. Band G would pay
+  # 2350 - 2350 / 1.175 - 52 * 5.55 = 61.40 before the student exclusion.
+  # Schedule 2 para 4 gives £2,350 / 0.75 x 15% = £470. Circular 11/2026
+  # includes second adult rebate in the £100 energy payment.
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    people:
+      owner:
+        age: 45
+        is_claimant_or_partner: true
+        in_HE: true
+        is_in_full_time_education: true
+      son:
+        age: 24
+        is_claimant_or_partner: false
+    benunits:
+      family:
+        members: [owner, son]
+        would_claim_uc: false
+        council_tax_reduction_working_age_applicable_income: 16640
+    households:
+      home:
+        members: [owner, son]
+        region: SCOTLAND
+        council_tax_band: G
+        council_tax: 2350
+  output:
+    council_tax_reduction: 470.0000
+    household_energy_payment: 100
+
+- name: A sole full-time student gets no ordinary reduction
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    people:
+      student:
+        age: 40
+        in_HE: true
+        is_in_full_time_education: true
+    benunits:
+      family:
+        members: [student]
+        would_claim_uc: false
+        council_tax_reduction_working_age_applicable_income: 0
+    households:
+      home:
+        members: [student]
+        region: SCOTLAND
+        council_tax: 1200
+  output:
+    council_tax_reduction: 0
+
+- name: The previous Scottish scheme also excludes a sole full-time student
+  period: 2021
+  absolute_error_margin: 0.01
+  input:
+    people:
+      student:
+        age: 40
+        in_HE: true
+        is_in_full_time_education: true
+    benunits:
+      family:
+        members: [student]
+        would_claim_uc: false
+        council_tax_reduction_working_age_applicable_income: 0
+    households:
+      home:
+        members: [student]
+        region: SCOTLAND
+        council_tax: 1200
+  output:
+    council_tax_reduction: 0
+
+- name: A part-time student can claim
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    people:
+      student:
+        age: 40
+        in_HE: true
+        is_in_full_time_education: false
+    benunits:
+      family:
+        members: [student]
+        would_claim_uc: false
+        council_tax_reduction_working_age_applicable_income: 0
+    households:
+      home:
+        members: [student]
+        region: SCOTLAND
+        council_tax: 1200
+  output:
+    council_tax_reduction: 1200
+
+- name: Enrolment alone does not establish full-time study
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    people:
+      student:
+        age: 40
+        in_HE: true
+    benunits:
+      family:
+        members: [student]
+        would_claim_uc: false
+        council_tax_reduction_working_age_applicable_income: 0
+    households:
+      home:
+        members: [student]
+        region: SCOTLAND
+        council_tax: 1200
+  output:
+    council_tax_reduction: 1200
+
+- name: A pensioner can claim while studying full time
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    people:
+      student:
+        age: 75
+        in_HE: true
+        is_in_full_time_education: true
+    benunits:
+      family:
+        members: [student]
+        would_claim_uc: false
+        council_tax_reduction_working_age_applicable_income: 0
+    households:
+      home:
+        members: [student]
+        region: SCOTLAND
+        council_tax: 1200
+  output:
+    council_tax_reduction: 1200
+
+- name: A student couple without children cannot claim
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    people:
+      student:
+        age: 40
+        in_HE: true
+        is_in_full_time_education: true
+      partner:
+        age: 39
+        in_HE: true
+        is_in_full_time_education: true
+    benunits:
+      family:
+        members: [student, partner]
+        would_claim_uc: false
+        council_tax_reduction_working_age_applicable_income: 0
+    households:
+      home:
+        members: [student, partner]
+        region: SCOTLAND
+        council_tax: 1200
+  output:
+    council_tax_reduction: 0
+
+- name: A liable worker can claim beside a student partner
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    people:
+      student:
+        age: 40
+        in_HE: true
+        is_in_full_time_education: true
+      partner:
+        age: 39
+        employment_income: 1000
+    benunits:
+      family:
+        members: [student, partner]
+        would_claim_uc: false
+        council_tax_reduction_working_age_applicable_income: 0
+    households:
+      home:
+        members: [student, partner]
+        region: SCOTLAND
+        council_tax: 1200
+  output:
+    council_tax_reduction: 1200
+
+- name: A lone student parent can claim
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    people:
+      student:
+        age: 40
+        in_HE: true
+        is_in_full_time_education: true
+      child:
+        age: 6
+    benunits:
+      family:
+        members: [student, child]
+        would_claim_uc: false
+        council_tax_reduction_working_age_applicable_income: 0
+    households:
+      home:
+        members: [student, child]
+        region: SCOTLAND
+        council_tax: 1200
+  output:
+    council_tax_reduction: 1200
+
+- name: Two students responsible for a child can claim
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    people:
+      student:
+        age: 40
+        in_HE: true
+        is_in_full_time_education: true
+      partner:
+        age: 39
+        in_HE: true
+        is_in_full_time_education: true
+      child:
+        age: 6
+    benunits:
+      family:
+        members: [student, partner, child]
+        would_claim_uc: false
+        council_tax_reduction_working_age_applicable_income: 0
+    households:
+      home:
+        members: [student, partner, child]
+        region: SCOTLAND
+        council_tax: 1200
+  output:
+    council_tax_reduction: 1200
+
+- name: A student with a disability premium can claim
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    people:
+      student:
+        age: 40
+        in_HE: true
+        is_in_full_time_education: true
+    benunits:
+      family:
+        members: [student]
+        would_claim_uc: false
+        council_tax_reduction_working_age_applicable_income: 0
+        disability_premium: 2000
+    households:
+      home:
+        members: [student]
+        region: SCOTLAND
+        council_tax: 1200
+  output:
+    council_tax_reduction: 1200
+
+- name: A student with Universal Credit can claim
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    people:
+      student:
+        age: 40
+        in_HE: true
+        is_in_full_time_education: true
+    benunits:
+      family:
+        members: [student]
+        would_claim_uc: false
+        council_tax_reduction_working_age_applicable_income: 0
+        universal_credit: 1000
+    households:
+      home:
+        members: [student]
+        region: SCOTLAND
+        council_tax: 1200
+  output:
+    council_tax_reduction: 1200
+
+- name: A student on an income-related legacy benefit can claim
+  period: 2021
+  absolute_error_margin: 0.01
+  input:
+    people:
+      student:
+        age: 40
+        in_HE: true
+        is_in_full_time_education: true
+    benunits:
+      family:
+        members: [student]
+        would_claim_uc: false
+        council_tax_reduction_working_age_applicable_income: 0
+        council_tax_reduction_relevant_income_based_benefit: true
+    households:
+      home:
+        members: [student]
+        region: SCOTLAND
+        council_tax: 1200
+  output:
+    council_tax_reduction: 1200
+
+- name: An English student keeps a reported award outside simulated schemes
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    people:
+      student:
+        age: 40
+        in_HE: true
+        is_in_full_time_education: true
+        council_tax_benefit_reported: 500
+    benunits:
+      family:
+        members: [student]
+        would_claim_uc: false
+        council_tax_reduction_working_age_applicable_income: 0
+    households:
+      home:
+        members: [student]
+        region: NORTH_WEST
+        council_tax: 1200
+  output:
+    council_tax_reduction: 500
+
+- name: A reported amount cannot restore the excluded Scottish award
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    people:
+      student:
+        age: 40
+        in_HE: true
+        is_in_full_time_education: true
+        council_tax_benefit_reported: 500
+    benunits:
+      family:
+        members: [student]
+        would_claim_uc: false
+        council_tax_reduction_working_age_applicable_income: 0
+    households:
+      home:
+        members: [student]
+        region: SCOTLAND
+        council_tax: 1200
+  output:
+    council_tax_reduction: 0
+
+- name: A liable worker in another family keeps the full share beside an excluded student
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    people:
+      worker:
+        age: 45
+        employment_income: 1000
+        is_household_head: true
+        council_tax_reduction_liable_person: true
+      student:
+        age: 32
+        in_HE: true
+        is_in_full_time_education: true
+        council_tax_reduction_liable_person: true
+    benunits:
+      worker_family:
+        members: [worker]
+        council_tax_reduction_working_age_applicable_income: 0
+      student_family:
+        members: [student]
+        would_claim_uc: false
+    households:
+      home:
+        members: [worker, student]
+        region: SCOTLAND
+        council_tax: 1200
+  output:
+    simulated_council_tax_reduction_benunit: [1200, 0]
+    council_tax_reduction: 1200
+
+- name: Full-time further education excludes only the family that entered it
+  # An eligible band G claim without deductions gets 2350 - 2350 / 1.175.
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    people:
+      full_time:
+        age: 45
+        in_FE: true
+        is_in_full_time_education: true
+      unspecified:
+        age: 45
+        in_HE: true
+    benunits:
+      full_time_family:
+        members: [full_time]
+        would_claim_uc: false
+        council_tax_reduction_working_age_applicable_income: 16640
+      unspecified_family:
+        members: [unspecified]
+        would_claim_uc: false
+        council_tax_reduction_working_age_applicable_income: 16640
+    households:
+      full_time_home:
+        members: [full_time]
+        region: SCOTLAND
+        council_tax_band: G
+        council_tax: 2350
+      unspecified_home:
+        members: [unspecified]
+        region: SCOTLAND
+        council_tax_band: G
+        council_tax: 2350
+  output:
+    council_tax_reduction: [0, 350]
+    household_energy_payment: [0, 100]
+
+- name: A full-time student with limited capability for work keeps the reduction
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    age: 40
+    in_HE: true
+    is_in_full_time_education: true
+    limited_capability_for_work_for_196_days: true
+    would_claim_uc: false
+    council_tax_reduction_working_age_applicable_income: 0
+    region: SCOTLAND
+    council_tax: 1200
+  output:
+    council_tax_reduction: 1200
+
+- name: A blind student meets the disability premium condition even without a disability flag
+  # SSI 2021/249 Schedule 1 paragraph 12(1)(a)(v).
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    age: 40
+    in_HE: true
+    is_in_full_time_education: true
+    is_blind: true
+    would_claim_uc: false
+    council_tax_reduction_working_age_applicable_income: 0
+    region: SCOTLAND
+    council_tax: 1200
+  output:
+    council_tax_reduction: 1200
+
+- name: A disabled student receiving PIP mobility keeps the reduction
+  # SSI 2021/249 Schedule 1 paragraph 12(1)(a)(i).
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    age: 40
+    in_HE: true
+    is_in_full_time_education: true
+    pip_m: 1500
+    would_claim_uc: false
+    council_tax_reduction_working_age_applicable_income: 0
+    region: SCOTLAND
+    council_tax: 1200
+  output:
+    council_tax_reduction: 1200
+
+- name: Another family's premium entry cannot hide a student's disability
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    people:
+      first:
+        age: 40
+        in_HE: true
+        is_in_full_time_education: true
+      second:
+        age: 40
+        in_HE: true
+        is_in_full_time_education: true
+        is_disabled_for_benefits: true
+    benunits:
+      first_family:
+        members: [first]
+        disability_premium: 2000
+        would_claim_uc: false
+        council_tax_reduction_working_age_applicable_income: 0
+      second_family:
+        members: [second]
+        would_claim_uc: false
+        council_tax_reduction_working_age_applicable_income: 0
+    households:
+      first_home:
+        members: [first]
+        region: SCOTLAND
+        council_tax: 1200
+      second_home:
+        members: [second]
+        region: SCOTLAND
+        council_tax: 1200
+  output:
+    council_tax_reduction: [1200, 1200]
+
+- name: An excluded band G student cannot qualify for the 2022 rebate through a reduction
+  period: 2022
+  absolute_error_margin: 0.01
+  input:
+    age: 40
+    current_education: TERTIARY
+    is_in_full_time_education: true
+    would_claim_uc: false
+    council_tax_reduction_working_age_applicable_income: 0
+    region: SCOTLAND
+    council_tax_band: G
+    council_tax: 2350
+  output:
+    council_tax_reduction: 0
+    ebr_council_tax_rebate: 0
+
+- name: A student couple on disability Working Tax Credit gets the disability premium
+  # SSI 2012/303 Sch 1 para 10. (£117.40 + £50.05) x 52 = £8,707.40,
+  # above £7,310.95. Only the adult's £4.30 x 52 comes off £1,760.
+  period: 2021
+  absolute_error_margin: 0.01
+  input:
+    people:
+      first:
+        age: 45
+        is_claimant_or_partner: true
+        in_HE: true
+        is_in_full_time_education: true
+        weekly_hours: 16
+        self_employment_income: 500
+        meets_wtc_disability_conditions: true
+        working_tax_credit_reported: 1
+      second:
+        age: 43
+        is_claimant_or_partner: true
+        in_HE: true
+        is_in_full_time_education: true
+      son:
+        age: 24
+        is_claimant_or_partner: false
+    benunits:
+      family:
+        members: [first, second, son]
+        would_claim_uc: false
+        would_claim_WTC: true
+        would_claim_council_tax_reduction: true
+    households:
+      home:
+        members: [first, second, son]
+        region: SCOTLAND
+        council_tax_band: D
+        council_tax: 1760
+  output:
+    council_tax_reduction: 1536.40
+
+- name: Second adults in a couple count both incomes and one family award
+  # £6,000 + £6,000 + £4,000 = £16,000, between £282 and £383
+  # per week. Schedule 2 gives 7.5% of £1,200 = £90.
+  period: 2026
+  input:
+    people:
+      owner:
+        age: 55
+        in_HE: true
+        is_in_full_time_education: true
+        council_tax_reduction_liable_person: true
+      son:
+        age: 30
+        employment_income: 6000
+        council_tax_reduction_liable_person: false
+      partner:
+        age: 29
+        employment_income: 6000
+        council_tax_reduction_liable_person: false
+    benunits:
+      student:
+        members: [owner]
+        would_claim_uc: false
+        universal_credit: 0
+      couple:
+        members: [son, partner]
+        universal_credit: 4000
+    households:
+      home:
+        members: [owner, son, partner]
+        council_tax: 1200
+        region: SCOTLAND
+  output:
+    council_tax_reduction: 90
+
+- name: A rent-paying lodger bars both the student rebate and the band G energy payment
+  # Reg 13(7)(a) bars the rebate despite the non-working son.
+  # With no reduction the band G home cannot qualify under circular 11/2026.
+  period: 2026
+  input:
+    people:
+      owner:
+        age: 45
+        in_HE: true
+        is_in_full_time_education: true
+        council_tax_reduction_liable_person: true
+      son:
+        age: 24
+        council_tax_reduction_liable_person: false
+      lodger:
+        age: 28
+        pays_rent_to_householder: true
+        council_tax_reduction_liable_person: false
+    benunits:
+      claim:
+        members: [owner]
+        would_claim_uc: false
+        council_tax_reduction_working_age_applicable_income: 25000
+      relative:
+        members: [son]
+        would_claim_uc: false
+      tenant:
+        members: [lodger]
+        would_claim_uc: false
+    households:
+      home:
+        members: [owner, son, lodger]
+        council_tax_band: G
+        council_tax: 2350
+        region: SCOTLAND
+  output:
+    council_tax_reduction: 0
+    household_energy_payment: 0
