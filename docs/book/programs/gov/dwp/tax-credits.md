@@ -122,8 +122,7 @@ individual-element cutoff. The annual rate stays £545.
 In 2015-16 and 2016-17, before the condition applies, the family element is
 the flat amount. The activation parameter is false from 6 April 2003, when
 CTC began; its 2015-01-01 entry anchors model coverage. Annual parameters
-use the existing April sampling convention; this is not a part-year award
-model.
+use the existing April sampling convention.
 
 The rule reuses `birth_day`: a supplied valid `date_of_birth` must agree
 with legal age on 6 October. A missing or zero date uses the existing
@@ -171,6 +170,10 @@ do:
   £3,455 child element is £9.47 a day, or £3,456.55.
 - The model divides annual childcare charges by 52 and rounds the total up
   to a whole pound a week. Enter charges on each child who incurs them.
+  For a baby too, enter the weekly charge times 52, not what you paid from
+  the birth. A first charge counts from birth. An increase to existing
+  charges counts if the rounded weekly total rises by at least £10
+  ([SI 2002/2005, regulation 16](https://www.legislation.gov.uk/uksi/2002/2005/regulation/16)).
   A total on the claimant alone uses the one-child cap even with two children.
   In 2024-25, £20,800 on the claimant gives £6,387.50. Entering £10,400
   on each of two eligible children gives £10,950.73.
@@ -182,8 +185,11 @@ do:
 From 2015-16 a qualifying child counts from the day of birth, assuming
 responsibility and any necessary claim start that day. Enter a positive
 `date_of_birth` or a positive, non-default `months_since_last_birthday`.
-Age alone, generated birthdays and default entries leave the start at
-6 April. Use the date for a birth on 6 October. Enter age −1 for a child
+Age alone and default entries leave the start at 6 April. Months generated
+in a full dataset also leave that start unchanged. An extracted household
+carries those months as an entry, so a positive, non-default value can
+move the start to the estimated birthday.
+Use the date for a birth on 6 October. Enter age −1 for a child
 born after that day in the tax year.
 
 The model apportions income and thresholds by days when the maximum
@@ -192,6 +198,11 @@ joint 30-hour element or childcare charges. A change to CTC alone leaves
 the WTC period intact. For example, a first child born on 6 October 2016
 brings 182 days at £7.62 plus £1.50 per day, or £1,659.84 before taper.
 The minimum applies to the combined award after adding the periods.
+
+Enter childcare charges and disability facts where possible. If the
+periods reconstructed at a birth differ from either credit's maximum by
+more than a penny, the model uses the annual income test and annual
+child count. A directly entered child element or CTC maximum still applies.
 
 Crossing the £26 minimum can bring Scottish Child Payment. The model also stops
 Tax-Free Childcare once there is an award. By law a new award doesn't end it: a

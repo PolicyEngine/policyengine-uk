@@ -113,7 +113,8 @@ class CTC_family_element(Variable):
         "constant while each child exists. This is not a rounded historical "
         "daily monetary award or a certification of the historical taper. "
         "From 2015 the daily rate is rounded up to the penny and counts "
-        "until the last qualifying child leaves the family element."
+        "from the first qualifying child's birth until the last qualifying "
+        "child leaves the family element."
     )
     definition_period = YEAR
     reference = [

@@ -544,7 +544,7 @@ def test_historical_inputs_and_request_order_do_not_leak_between_years():
     assert sim.calculate("CTC_family_element", 2011)[0] == 545
 
 
-def test_2016_existing_annual_status_family_contract_is_preserved():
+def test_2016_family_element_starts_on_the_day_of_birth():
     facts = _historical_family_situation(2016, ["2016-10-06"])
     # SI 2002/2008 reg 8: 182 days from 6 October at £1.50.
     assert Simulation(situation=facts).calculate("CTC_family_element", 2016)[0] == 273
