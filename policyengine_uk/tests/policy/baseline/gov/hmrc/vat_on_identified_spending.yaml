@@ -1,0 +1,95 @@
+- name: Meals span three rates in 2021
+  period: 2021
+  absolute_error_margin: 0.01
+  input:
+    restaurants_and_hotels_consumption: 1200
+    qualifying_hospitality_spending: 1200
+  output:
+    # 1200 * (178 * .05 + 182 * .125 + 5 * .20) / 365
+    vat: 107.34
+    baseline_vat: 107.34
+    consumption: 1200
+
+- name: Confirmed domestic heating oil includes VAT
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    region: NORTHERN_IRELAND
+    housing_water_and_electricity_consumption: 1050
+    liquid_fuel_consumption: 1050
+    confirmed_off_grid_heating_bills: true
+    full_rate_vat_expenditure_rate: 0
+  output:
+    # 1050 / 1.05 * .05
+    vat: 50
+    baseline_vat: 50
+    consumption: 1050
+
+- name: A reduced rate reform reaches meals and oil independently of electricity
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    gov.hmrc.vat.reduced_rate: 0.10
+    gov.hmrc.vat.domestic_electricity_rate.great_britain: 0
+    restaurants_and_hotels_consumption: 1000
+    qualifying_hospitality_spending: 1000
+    reduced_hospitality_spending: 1000
+    liquid_fuel_consumption: 1050
+    confirmed_off_grid_heating_bills: true
+  output:
+    # Each base is 1000, taxed at 10% instead of 5%.
+    domestic_energy_vat: 100
+    baseline_domestic_energy_vat: 50
+    vat: 200
+    baseline_vat: 100
+    vat_change: 100
+
+- name: Standard rate reform reaches only the five standard days
+  period: 2021
+  absolute_error_margin: 0.01
+  input:
+    gov.hmrc.vat.standard_rate: 0.25
+    recreation_consumption: 3650
+    qualifying_admissions_spending: 3650
+  output:
+    # 10 a day times (178 * .05 + 182 * .125 + 5 * .25)
+    vat: 329
+    baseline_vat: 326.50
+
+- name: Actual totals for both periods override even spending
+  period: 2021
+  absolute_error_margin: 0.01
+  input:
+    recreation_consumption: 200
+    restaurants_and_hotels_consumption: 1000
+    qualifying_admissions_spending: 200
+    qualifying_hospitality_spending: 1000
+    reduced_hospitality_spending: 800
+    intermediate_hospitality_spending: 300
+  output:
+    # 800 * .05 + 300 * .125 + 100 * .20
+    vat: 97.50
+    baseline_vat: 97.50
+
+- name: Alcohol and excluded tickets remain estimated
+  period: 2021
+  absolute_error_margin: 0.01
+  input:
+    restaurants_and_hotels_consumption: 900
+    recreation_consumption: 300
+    qualifying_hospitality_spending: 600
+  output:
+    # 600 * .5 * .2 / .483 + 600 * 32.65 / 365
+    vat: 177.89
+    baseline_vat: 177.89
+
+- name: Children's meals over the summer and the rest of 2026
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    restaurants_and_hotels_consumption: 1200
+    qualifying_hospitality_spending: 1200
+  output:
+    # 1200 * (69 * .05 + 296 * .20) / 365
+    vat: 205.97
+    baseline_vat: 205.97
