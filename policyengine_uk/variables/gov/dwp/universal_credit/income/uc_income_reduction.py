@@ -34,11 +34,14 @@ class uc_income_reduction(Variable):
         if parts is None:
             reduction = annual(benunit)[0]
         else:
-            # The stored maximum is a sum of separately averaged elements. It
-            # can differ from the averaged reduction in the last digit, and a
-            # year without an award must not be left with that digit.
+            # A student can lose eligibility in September. The annual
+            # maximum still includes the standard allowance, so recover
+            # the award from the maximum and reduction in each part.
+            taken, maximum = weighted_amount(*parts)
             nothing_left = np.all([part[0] == part[1] for part in parts], axis=0)
-            reduction = where(nothing_left, maximum_credit, weighted_amount(*parts)[0])
+            reduction = where(
+                nothing_left, maximum_credit, maximum_credit - (maximum - taken)
+            )
         student_income = benunit.sum(
             counted_student_income(benunit, period, parameters)
         )
