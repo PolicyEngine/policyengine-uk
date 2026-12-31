@@ -1,4 +1,5 @@
 from policyengine_uk.model_api import *
+from policyengine_uk.utils.benefit_unit import occupied_value
 from policyengine_uk.utils.contributed_rent import raised_rent, rent_multiplier
 from policyengine_uk.variables.gov.local_authorities.council_tax_reduction._legacy import (
     in_other_non_liable_family,
@@ -128,6 +129,7 @@ def home_letting_income(
         benunit.max(household.sum(counted_board + counted_lodger_pension_age)),
         benunit.max(household.sum(counted_board + counted_lodger_working_age)),
     )
+    from_occupiers = occupied_value(benunit, from_occupiers)
     # Each household has one resolved household head.
     head_share = benunit.any(head & counted)
     return (counted_sublet + from_occupiers * head_share) * WEEKS_IN_YEAR

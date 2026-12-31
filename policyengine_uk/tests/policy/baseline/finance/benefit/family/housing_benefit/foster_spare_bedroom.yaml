@@ -732,7 +732,7 @@
   output:
     housing_benefit: 8975.20
 
-- name: A carer with PIP but no disability indicator and income above the applicable amount keeps main's award
+- name: A carer with PIP but no disability indicator and income above the applicable amount keeps the extra bedroom
   period: 2024
   absolute_error_margin: 0.01
   input: &pip_mobility
@@ -751,9 +751,10 @@
     num_bedrooms: 1
     housing_benefit_unused_bedrooms: 0
   output:
-    # Main £4,984.20, now £4,984.20, law £5,072.86 (see the next case). Without
-    # the bedroom it would be £3,129.36.
-    housing_benefit: 4984.20
+    # The award gives the premium and £15 more of disregarded earnings, as the
+    # disability indicator does in the next case. Law £5,072.86, on £8,975.20:
+    # a taper still keeps the bedroom that the zero rules out.
+    housing_benefit: 6927.70
 
 - name: With the disability indicator the same carer still keeps main's award
   period: 2024
@@ -769,7 +770,7 @@
 
 # Weekly rates in the cases below. Maidstone: 2016 B £123.58; 2018 B £127.29,
 # C £157.56; 2024 as above. Belfast 2024 to 2026: B £139.34, C £155.77.
-- name: A carer with Severe Disablement Allowance and income above the applicable amount keeps main's award
+- name: A carer with Severe Disablement Allowance and income above the applicable amount keeps the extra bedroom
   period: 2018
   absolute_error_margin: 0.01
   input: &severe_disablement
@@ -779,9 +780,9 @@
     sda_reported: 4500  # paid at the maximum, £4,641 a year
     private_pension_income: 4000
   output:
-    # Main and now £8,193.12 - 65% x (£8,641 - £3,801.20) = £5,047.25, law
-    # £4,607.20 (see the next case). Without the bedroom it would be £3,473.21.
-    housing_benefit: 5047.25
+    # £8,193.12 - 65% x (£8,641 - £3,801.20 - 52 x £33.55), law the same on
+    # £6,619.08 = £4,607.20.
+    housing_benefit: 6181.24
 
 - name: With the disability indicator that carer still keeps main's award
   period: 2018
@@ -820,7 +821,7 @@
     # the same on £6,426.16 = £3,876.99.
     housing_benefit: 5643.95
 
-- name: A blind carer with income above the applicable amount keeps main's award
+- name: A blind carer with income above the applicable amount keeps the extra bedroom
   period: 2024
   absolute_error_margin: 0.01
   input: &blind
@@ -829,7 +830,7 @@
     is_blind: true
   output:
     # The same amounts as for PIP mobility.
-    housing_benefit: 4984.20
+    housing_benefit: 6927.70
 
 - name: With the disability indicator the blind carer still keeps main's award
   period: 2024
@@ -841,7 +842,7 @@
     # Main and now £6,927.70, law £5,072.86.
     housing_benefit: 6927.70
 
-- name: A carer with Disability Living Allowance and income above the applicable amount keeps main's award
+- name: A carer with Disability Living Allowance and income above the applicable amount keeps the extra bedroom
   period: 2024
   absolute_error_margin: 0.01
   input:
@@ -850,9 +851,9 @@
     dla_sc_category: LOWER
   output:
     # The same amounts as for PIP mobility.
-    housing_benefit: 4984.20
+    housing_benefit: 6927.70
 
-- name: A carer with Armed Forces Independence Payment and income above the applicable amount keeps main's award
+- name: A carer with Armed Forces Independence Payment and income above the applicable amount keeps the extra bedroom
   period: 2024
   absolute_error_margin: 0.01
   input:
@@ -860,12 +861,10 @@
     pip_m_category: NONE
     armed_forces_independence_payment: 9000
   output:
-    # The model gives the severe and enhanced premiums, £81.50 and £20.85 a
-    # week, but not the disability premium of £42.50. Main and now £10,830.04 -
-    # 65% x (£12,919.60 - £10,028.20) = £8,950.63, law £8,975.20 - 65% x
-    # (£12,919.60 - £12,238.20) = £8,532.29. Without the bedroom it would be
-    # £7,095.79.
-    housing_benefit: 8950.63
+    # The severe, enhanced and disability premiums are £81.50, £20.85 and £42.50
+    # a week. £10,830.04 - 65% x (£12,919.60 - £12,238.20) = £10,387.13, law the
+    # same on £8,975.20 = £8,532.29.
+    housing_benefit: 10387.13
 
 - name: A foster carer with a placed child and income above the applicable amount keeps main's award
   period: 2024
@@ -968,7 +967,7 @@
     # Main £8,100.04, now £7,245.68, law £7,245.68.
     housing_benefit: 7245.68
 
-- name: A taper that ends in October 2026 keeps main's award
+- name: Without a taper a blind carer in temporary accommodation keeps the extra bedroom
   period: 2026
   absolute_error_margin: 0.01
   input: &temporary_accommodation
@@ -978,13 +977,12 @@
     employment_income: 7100
     in_specified_or_temporary_accommodation: true
   output:
-    # Until 4 October income of £6,840 is above the £4,968.60 applicable
-    # amount. Main and now £8,100.04 - 65% x £1,871.40 x 182/365 = £7,493.50.
-    # In exempt accommodation the law has no LHA limit (NI reg 14C(5)(b)) and
-    # the disability premium ends the taper, so it gives the £21,000 rent
-    # unless the Housing Executive finds that unreasonable. Without the
-    # bedroom it would be £6,639.14.
-    housing_benefit: 7493.50
+    # The disability premium makes the applicable amount £7,300.80, above the
+    # income, so nothing is tapered: £155.77 x 52 = £8,100.04. In exempt
+    # accommodation the law has no LHA limit (NI reg 14C(5)(b)), so it gives the
+    # £21,000 rent unless the Housing Executive finds that unreasonable. Without
+    # the bedroom it would be £7,245.68.
+    housing_benefit: 8100.04
 
 - name: With the disability indicator there is no taper and the extra bedroom stays
   period: 2026
