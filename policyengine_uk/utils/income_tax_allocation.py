@@ -356,6 +356,7 @@ from policyengine_uk.utils.income_tax import (
     has_cps_full_transfer,
     income_tax_base,
     listed_statutory_marriage_allowance_value,
+    savings_income_rates,
     scottish_property_tax_scale,
     scottish_rate_changes_2016_17,
     starting_rate_limit_used_by_relief_at_source,
@@ -825,10 +826,11 @@ def passes_limits_as_entered(person, period, income_tax):
 def _context(person, period, parameters):
     """Everything the tax on a share depends on, as float64 columns."""
     income_tax = parameters(period).gov.hmrc.income_tax
-    return _build(_inputs(person, periods.period(period), income_tax), income_tax)
+    period = periods.period(period)
+    return _build(_inputs(person, period, income_tax), income_tax, period.start.year)
 
 
-def _build(inputs, income_tax):
+def _build(inputs, income_tax, year=None):
     """The context for the people in ``inputs`` (see ``_inputs``)."""
     rates = income_tax.rates
     columns = {name: values[:, None] for name, values in inputs.items()}
@@ -856,7 +858,7 @@ def _build(inputs, income_tax):
     used = np.minimum(deductions, non_savings + savings + dividends)
     gift = columns["gift"]
     uk_thresholds = rates.uk.thresholds
-    savings_rates = rates.savings
+    savings_rates = savings_income_rates(rates, year)
     property_rates = rates.property
     scottish_scale = rates.scotland.rates
     first_extended = first_extended_scottish_threshold(scottish_scale)
@@ -1984,12 +1986,13 @@ def allocate_deductions(person, period, parameters):
         income_tax,
         default.savings,
         default.dividends,
+        year=period.start.year,
     )
     return SimpleNamespace(savings=savings, dividends=dividends)
 
 
 def least_tax_deductions(
-    inputs, income_tax, to_savings, to_dividends, search_all=False
+    inputs, income_tax, to_savings, to_dividends, search_all=False, *, year=None
 ):
     """The deductions from savings and dividends: the old order's
     (``to_savings`` and ``to_dividends``) unless another share, as the model
@@ -2002,7 +2005,7 @@ def least_tax_deductions(
     if search_all:
         search = np.ones(len(to_savings), dtype=bool)
     else:
-        everyone = _build(inputs, income_tax)
+        everyone = _build(inputs, income_tax, year)
         old_order = to_savings[:, None], to_dividends[:, None]
         search = (
             ~_old_order_is_least(everyone, *old_order)
@@ -2010,7 +2013,8 @@ def least_tax_deductions(
         )[:, 0]
     if not search.any():
         return to_savings, to_dividends
-    c = _build({name: values[search] for name, values in inputs.items()}, income_tax)
+    subset = {name: values[search] for name, values in inputs.items()}
+    c = _build(subset, income_tax, year)
     x, s, v = _least_tax_share(c)
     # Both sides as the model holds them: the share's deductions rounded to
     # float32, and the old order's as given, each with the model's own answer

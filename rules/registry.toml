@@ -919,6 +919,27 @@ finding = "ids.get_array(when, branch)"
 reason = "Shared helper. It reads who is in a later year, to line them up with the people of the first."
 
 [[include.exception]]
+rule = "core.formulas.current-law"
+path = "policyengine_uk/utils/vat.py"
+function = "hospitality_vat"
+finding = "tree.baseline"
+reason = "Baseline VAT needs the unreformed hospitality periods on the same statutory timeline."
+
+[[include.exception]]
+rule = "core.formulas.parameters-argument"
+path = "policyengine_uk/utils/vat.py"
+function = "hospitality_vat"
+finding = "household.simulation.tax_benefit_system.parameters"
+reason = "A single period snapshot omits hospitality rate changes within the fiscal year."
+
+[[include.exception]]
+rule = "core.formulas.dated-parameters"
+path = "policyengine_uk/utils/vat.py"
+function = "hospitality_periods"
+finding = "leaf.values_list"
+reason = "Split the fiscal year at the effective dates of temporary hospitality relief without repeating statutory dates in code."
+
+[[include.exception]]
 rule = "core.formulas.parameters-argument"
 path = "policyengine_uk/utils/income_tax.py"
 function = "dividend_tax_credit_on_taxed_dividends"

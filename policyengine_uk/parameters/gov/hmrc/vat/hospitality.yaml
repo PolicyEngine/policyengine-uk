@@ -1,0 +1,37 @@
+description: Temporary VAT treatment of qualifying hospitality and admissions.
+metadata:
+  label: Temporary hospitality VAT
+reduced:
+  description: Apply the reduced rate to Groups 14 to 16 in 2020 and 2021 and only Groups 17 and 18 in 2026.
+  metadata:
+    label: Reduced hospitality VAT applies
+    preserve_calendar_dates: true
+    unit: bool
+    reference:
+      - title: SI 2020/728, articles 2 to 4
+        href: https://www.legislation.gov.uk/uksi/2020/728/made
+      - title: SI 2020/1413, article 2
+        href: https://www.legislation.gov.uk/uksi/2020/1413/made
+      - title: Finance Act 2021, section 92
+        href: https://www.legislation.gov.uk/ukpga/2021/26/section/92
+      - title: SI 2026/576, articles 2 to 4
+        href: https://www.legislation.gov.uk/uksi/2026/576/made
+  values:
+    2015-04-06: false
+    2020-07-15: true
+    2021-10-01: false
+    2026-06-25: true
+    2026-09-02: false
+intermediate_rate:
+  description: Temporary replacement for the reduced rate on Groups 14 to 16, zero when inactive.
+  metadata:
+    label: Intermediate hospitality VAT rate
+    preserve_calendar_dates: true
+    unit: /1
+    reference:
+      - title: Finance Act 2021, section 93
+        href: https://www.legislation.gov.uk/ukpga/2021/26/section/93
+  values:
+    2015-04-06: 0
+    2021-10-01: 0.125
+    2022-04-01: 0
