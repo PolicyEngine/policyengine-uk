@@ -1,3 +1,10 @@
+## [3.35.18] - 2026-12-31
+
+### Changed
+
+- Pull requests now fail a test when a 2026 current-law run of thirteen described households makes any kind of temporary recalculation branch more often than its recorded limit.
+
+
 ## [3.35.17] - 2026-12-31
 
 ### Changed
