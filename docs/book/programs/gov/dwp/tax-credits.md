@@ -170,10 +170,20 @@ do:
   £3,455 child element is £9.47 a day, or £3,456.55.
 - The model divides annual childcare charges by 52 and rounds the total up
   to a whole pound a week. Enter charges on each child who incurs them.
-  For a baby too, enter the weekly charge times 52, not what you paid from
-  the birth. A first charge counts from birth. An increase to existing
+  For Working Tax Credit, enter each child's weekly charge times 52,
+  even when care starts at birth or ends in September. Universal Credit,
+  Tax-Free Childcare, Childcare Grant, Care to Learn, Housing Benefit and
+  Council Tax Reduction read the same entry as actual spending. For a baby
+  receiving £100 of care a week for 26 weeks, Working Tax Credit needs
+  £5,200 and the other programmes need £2,600. No single entry gives both
+  results in that year.
+  A first charge counts from birth. An increase to existing
   charges counts if the rounded weekly total rises by at least £10
   ([SI 2002/2005, regulation 16](https://www.legislation.gov.uk/uksi/2002/2005/regulation/16)).
+  For a smaller rise the model keeps both the previous charge and its limit,
+  following [HMRC TCTM02660](https://www.gov.uk/hmrc-internal-manuals/tax-credits-technical-manual/tctm02660).
+  [Regulation 20(3)(b)](https://www.legislation.gov.uk/uksi/2002/2005/regulation/20)
+  could instead be read to raise the limit as soon as a second child has paid care.
   A total on the claimant alone uses the one-child cap even with two children.
   In 2024-25, £20,800 on the claimant gives £6,387.50. Entering £10,400
   on each of two eligible children gives £10,950.73.
@@ -199,10 +209,17 @@ the WTC period intact. For example, a first child born on 6 October 2016
 brings 182 days at £7.62 plus £1.50 per day, or £1,659.84 before taper.
 The minimum applies to the combined award after adding the periods.
 
-Enter childcare charges and disability facts where possible. If the
-periods reconstructed at a birth differ from either credit's maximum by
-more than a penny, the model uses the annual income test and annual
-child count. A directly entered child element or CTC maximum still applies.
+Enter charges, disability facts and the specific child-limit exceptions
+to calculate awards from birth. If you enter any WTC or CTC element or
+maximum directly, even zero, the model counts every child in that family
+from 6 April for both credits and their income test. The same applies to
+an entered `is_CTC_child_limit_exception`, `is_CTC_child_element_included`,
+`is_CTC_child_limit_own_exception`, `is_CTC_child_limit_exempt` or
+`ctc_child_limit_position`. School leavers still have their usual end dates.
+This convention can overstate an award when only part of the year qualifies.
+
+Counting a first child from birth can reduce the award below £26 and end
+support tied to receiving tax credits, such as a Cost of Living Payment.
 
 Crossing the £26 minimum can bring Scottish Child Payment. The model also stops
 Tax-Free Childcare once there is an award. By law a new award doesn't end it: a

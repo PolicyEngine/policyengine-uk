@@ -24,7 +24,7 @@ def children():
     ],
 )
 def test_entered_childcare(income, expected):
-    # Annual fallback: 365 x £16.32 + £3,640 WTC and 730 x £9.47 CTC.
+    # Entered element: 365 x £16.32 + £3,640 WTC and 730 x £9.47 CTC.
     # Reg 8 Step 4: £7,955 + ceil(£9,596.80 / 41%) = £31,361.83.
     sim = award(children(), hours=35, income=income, WTC_childcare_element=3640)
     assert sim.calculate("tax_credits", 2024)[0] == pytest.approx(expected, abs=0.001)
@@ -32,7 +32,7 @@ def test_entered_childcare(income, expected):
 
 @pytest.mark.parametrize("income,expected", [(40000, 2883.0000), (50000, 0.0000)])
 def test_entered_disability(income, expected):
-    # Annual fallback: £6,913.10 + £4,171.95 less 41% above £19,995.
+    # Entered element: £6,913.10 + £4,171.95 less 41% above £19,995.
     sim = award(children(), income=income, CTC_disabled_child_element=4171.95)
     assert sim.calculate("tax_credits", 2024)[0] == pytest.approx(expected, abs=0.001)
 
@@ -116,6 +116,7 @@ def test_multiple_birth_exception(exception, expected):
     ],
 )
 def test_part_year_spending_is_treated_as_annual(weekly, expected):
+    # This records the input convention, not the law's amount.
     # Entering just 26 weeks implies half the weekly cost. Above the
     # change threshold: £1,824.99 + ceil((100 + ceil(weekly / 2))
     # x 52 x 70% x 182/365), rounding the period amount up to pennies.
@@ -200,6 +201,7 @@ def test_joint_hours_birth():
     ],
 )
 def test_first_charge_entered_as_26_weeks(weekly, twins, joint, expected):
+    # This records the input convention, not the law's amount.
     # £88, £150 and £50 a week respectively x 52 x 70% x 182/365.
     family = children()
     if joint:
