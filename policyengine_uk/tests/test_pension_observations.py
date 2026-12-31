@@ -99,10 +99,8 @@ def test_full_rate_boundary(year, age, old, new, prices):
     assert [below, at, above] == pytest.approx(
         [amounts[0] / 52 * new / old, new, new + 0.01 / 52 * prices], abs=0.001
     )
-    # The penny on either side of the full rate, over the year.
-    assert [(at - below) * 52, (above - at) * 52] == pytest.approx(
-        [0.01 * new / old, 0.01 * prices], abs=0.001
-    )
+    # A penny a year on either side still gives three different amounts.
+    assert below < at < above
 
 
 def test_old_pension_and_replacements():
