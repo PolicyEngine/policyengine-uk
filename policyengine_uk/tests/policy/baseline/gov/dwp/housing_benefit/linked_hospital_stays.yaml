@@ -1,0 +1,213 @@
+# Enter the result of the linking test, not the admission dates.
+- name: Four 14-week stays with 14-day gaps remove both deductions but keep the bedroom
+  # From 6 January 2025, four 98-day stays with 14 days home after each.
+  # Day 365 was 16 February 2026. From Monday 30 March 2026 repeat
+  # 82 inpatient days then a weekend home through April 2027. Each new
+  # benefit week starts in hospital, already over the limit.
+  # HB keeps the full £190 weekly rent. The deductions
+  # would otherwise be £20.40 and £5.20 a week respectively.
+  period: 2026
+  absolute_error_margin: 0.01
+  input: &linked
+    people:
+      parent: &parent
+        age: 70
+        is_household_head: true
+      son: &son
+        age: 40
+        current_education: NOT_IN_EDUCATION
+        weekly_hours: 0
+        hospital_linked_stays_exceed_52_weeks: true
+    benunits:
+      parent_unit:
+        members: [parent]
+        guarantee_credit: 520
+        would_claim_housing_benefit: true
+        housing_benefit_eligible: true
+        housing_benefit_applicable_income: 0
+      son_unit: &son_unit
+        members: [son]
+        would_claim_uc: false
+        would_claim_housing_benefit: false
+        income_support: 0
+        jsa_income: 0
+        esa_income: 0
+        pension_credit: 0
+    households:
+      home: &home
+        members: [parent, son]
+        region: SOUTH_EAST
+        brma: MAIDSTONE
+        tenure_type: RENT_PRIVATELY
+        rent: 9_880
+        council_tax: 2_000
+  output:
+    housing_benefit_LHA_allowed_bedrooms: [2, 1]
+    housing_benefit_non_dep_deductions: [0, 0]
+    housing_benefit: [9_880, 0]
+    council_tax_reduction_non_dep_deductions: [0, 0]
+
+- name: Exactly 364 inpatient days with a 27-day gap do not qualify
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    <<: *linked
+    people:
+      parent: *parent
+      son:
+        <<: *son
+        hospital_linked_stays_exceed_52_weeks: false
+  output:
+    housing_benefit_LHA_allowed_bedrooms: [2, 1]
+    housing_benefit_non_dep_deductions: [1_060.80, 0]
+    housing_benefit: [8_819.20, 0]
+    council_tax_reduction_non_dep_deductions: [270.40, 0]
+
+- name: A 29-day gap breaks the link so the input can be omitted
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    <<: *linked
+    people:
+      parent: *parent
+      son:
+        age: 40
+        current_education: NOT_IN_EDUCATION
+        weekly_hours: 0
+  output:
+    housing_benefit_non_dep_deductions: [1_060.80, 0]
+    council_tax_reduction_non_dep_deductions: [270.40, 0]
+
+- name: Northern Ireland links stays across 28-day gaps before the year starts
+  # From 11 November 2024, four 98-day stays with 28 days home after each.
+  # Day 365 was 2 February 2026. From 30 March use the same 82-day
+  # stays and weekends home as above, so every benefit week qualifies.
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    <<: *linked
+    households:
+      home:
+        <<: *home
+        region: NORTHERN_IRELAND
+        brma: BELFAST
+  output:
+    housing_benefit_non_dep_deductions: [0, 0]
+    housing_benefit_LHA_allowed_bedrooms: [2, 1]
+
+- name: Each short absence keeps the UC contribution and bedroom
+  # Schedule 4 paras 11 and 14. £96.55 x 12 = £1,158.60.
+  period: 2026
+  absolute_error_margin: 0.01
+  input: &working_age
+    <<: *linked
+    people:
+      parent:
+        <<: *parent
+        age: 62
+      son: *son
+    benunits:
+      parent_unit:
+        members: [parent]
+        would_claim_uc: true
+      son_unit: *son_unit
+  output:
+    benunits:
+      parent_unit:
+        LHA_allowed_bedrooms: 2
+        uc_non_dep_deductions: 1_158.60
+        housing_benefit_non_dep_deductions: 0
+
+- name: Scotland links stays for working-age CTR
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    <<: *working_age
+    households:
+      home:
+        <<: *home
+        region: SCOTLAND
+        local_authority: GLASGOW_CITY
+  output:
+    benunits:
+      parent_unit:
+        council_tax_reduction_non_dep_deductions: 0
+
+- name: Wales links stays for working-age CTR
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    <<: *working_age
+    households:
+      home:
+        <<: *home
+        region: WALES
+        local_authority: CARDIFF
+  output:
+    benunits:
+      parent_unit:
+        council_tax_reduction_non_dep_deductions: 0
+
+- name: Merton links stays for working-age CTR
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    <<: *working_age
+    households:
+      home:
+        <<: *home
+        region: LONDON
+        local_authority: MERTON
+  output:
+    benunits:
+      parent_unit:
+        merton_council_tax_reduction_non_dep_deductions: 0
+
+- name: Westminster still counts the returning resident under its published summary
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    <<: *working_age
+    households:
+      home:
+        <<: *home
+        region: LONDON
+        local_authority: WESTMINSTER
+  output:
+    benunits:
+      parent_unit:
+        westminster_council_tax_reduction_non_dep_deductions: 270.40
+
+- name: The partner at home still brings the higher of the couple's two deductions
+  # Pension-age HB reg 55(3). The higher of nil and £20.40 is £20.40.
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    people:
+      parent:
+        <<: *parent
+        is_claimant_or_partner: true
+      son:
+        <<: *son
+        is_claimant_or_partner: true
+      partner:
+        age: 44
+        is_claimant_or_partner: true
+        weekly_hours: 0
+        current_education: NOT_IN_EDUCATION
+    benunits:
+      parent_unit:
+        members: [parent]
+        guarantee_credit: 520
+      son_unit:
+        <<: *son_unit
+        members: [son, partner]
+        is_couple: true
+    households:
+      home:
+        <<: *home
+        members: [parent, son, partner]
+  output:
+    housing_benefit_LHA_allowed_bedrooms: [2, 1]
+    housing_benefit_non_dep_deduction_exempt: [false, true, false]
+    housing_benefit_non_dep_deductions: [1_060.80, 0]

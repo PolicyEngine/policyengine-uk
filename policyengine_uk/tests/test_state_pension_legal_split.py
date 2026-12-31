@@ -2082,3 +2082,31 @@ def test_constructor_rechecks_the_pair_after_the_post_load_modifier(
         np.testing.assert_array_equal(parts(sim, DATA_YEAR)[:, 0], [4407, 0, 1560, 13])
     assert bool(split_ignored(caught)) == read_during_setup
     assert events == ["UC setup", "UC setup", "post-load modifier"]
+
+
+@pytest.mark.parametrize("reverse", [False, True])
+def test_deferral_with_supplied_split(reverse):
+    # The overlap uses the statutory cap split, not the uprating shares.
+    # £50.25 includes the 25p age addition. £200.25 also includes an
+    # additional pension above the 2026 basic rate of £184.90.
+    people = [pensioner(85, 50.25), pensioner(85, 200.25)]
+    basic = [50, 184.90]
+    if reverse:
+        people.reverse()
+        basic.reverse()
+    inputs = split_for_records(people, ["BASIC"] * 2, year=2026)
+    data = year_dataset(people, 2026, person_inputs=inputs)
+    sim = Microsimulation(dataset=data)
+    sim.set_input("state_pension_deferral_increase", 2026, [300, 300])
+    basic = np.array(basic)
+    # Carer's Allowance leaves out the additional pension's part of the
+    # increase, £15.10 of £200 (SI 1979/597 reg 2(2)).
+    pension = np.where(basic == 50, 50, 200)
+    for name, expected in [
+        ("overlapping_state_pension", basic * 52 + 300 * basic / pension),
+        (
+            "carer_support_payment_overlapping_state_pension",
+            basic * 52 + 300 + 13,
+        ),
+    ]:
+        np.testing.assert_allclose(calculate(sim, name, 2026), expected, atol=0.01)
