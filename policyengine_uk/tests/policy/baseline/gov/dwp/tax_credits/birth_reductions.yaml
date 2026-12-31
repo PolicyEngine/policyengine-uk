@@ -1,0 +1,57 @@
+- name: Pay of £50,000 exhausts the award including entered childcare
+  # SI 2002/2008 regs 7 and 8. Even the annual £9,596.80 WTC and
+  # £6,913.10 CTC are exhausted at this income.
+  period: 2024
+  absolute_error_margin: 0.001
+  input:
+    people:
+      parent:
+        age: 35
+        weekly_hours: 35
+        employment_income: 50000
+        child_tax_credit_reported: 1
+        working_tax_credit_reported: 1
+      older:
+        age: 4
+        date_of_birth: 20200501
+      baby:
+        age: 0
+        date_of_birth: 20241006
+    benunits:
+      family:
+        members: [parent, older, baby]
+        would_claim_uc: false
+        WTC_childcare_element: 3640
+  output:
+    tax_credits: 0.0000
+
+- name: A £9 weekly increase at birth leaves the existing charge unchanged
+  # SI 2002/2005 reg 16. 365 x (£13.53 + £18.94) + £100 x 52 x 70%.
+  period: 2024
+  absolute_error_margin: 0.001
+  input:
+    people:
+      parent:
+        age: 35
+        weekly_hours: 16
+        self_employment_income: 6000
+        child_tax_credit_reported: 1
+        working_tax_credit_reported: 1
+      older:
+        age: 4
+        date_of_birth: 20200501
+        childcare_expenses: 5200
+      second:
+        age: 2
+        date_of_birth: 20220602
+      baby:
+        age: 0
+        date_of_birth: 20241006
+        childcare_expenses: 468
+    benunits:
+      family:
+        members: [parent, older, second, baby]
+        would_claim_uc: false
+  output:
+    WTC_childcare_element: 3640.0000
+    tax_credits: 15491.5500
