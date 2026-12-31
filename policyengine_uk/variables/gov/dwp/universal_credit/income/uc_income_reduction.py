@@ -38,9 +38,7 @@ class uc_income_reduction(Variable):
             # can differ from the averaged reduction in the last digit, and a
             # year without an award must not be left with that digit.
             nothing_left = np.all([part[0] == part[1] for part in parts], axis=0)
-            reduction = where(
-                nothing_left, maximum_credit, weighted_amount(*parts)[0]
-            )
+            reduction = where(nothing_left, maximum_credit, weighted_amount(*parts)[0])
         student_income = benunit.sum(
             counted_student_income(benunit, period, parameters)
         )
