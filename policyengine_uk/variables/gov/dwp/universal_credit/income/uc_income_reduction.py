@@ -1,11 +1,19 @@
 from policyengine_uk.model_api import *
-from policyengine_uk.utils.uc_september import september_parts, weighted_amount
+from policyengine_uk.utils.uc_september import (
+    period_total,
+    september_parts,
+    weighted_amount,
+)
 from policyengine_uk.utils.uc_suspension import suspended_months
 from policyengine_uk.variables.gov.dwp.universal_credit._assessment_periods import (
     award_before_student_income,
     counted_student_income,
+    monthly_award_before_student_income,
     stands_as_supplied,
     student_income_reduction,
+)
+from policyengine_uk.variables.gov.dwp.universal_credit.childcare_element.uc_childcare_element import (
+    childcare_adjustment,
 )
 
 
@@ -23,10 +31,25 @@ class uc_income_reduction(Variable):
         def annual(group, known_maximum=None):
             earned = p.reduction_rate * group("uc_earned_income", period)
             total = earned + group("uc_unearned_income", period)
+            maximum = known_maximum
+            if maximum is None:
+                maximum = group("uc_maximum_amount", period)
+            taken = min_(maximum, total)
+            adjustment = childcare_adjustment(group, period, parameters)
+            if adjustment is not None:
+                # Reg 22 floors the award before adding the months. Use
+                # the ordinary calculation where the floor never binds.
+                difference = maximum.astype(float) + adjustment - total
+                straddles = (difference.min(axis=0) < 0) & (difference.max(axis=0) > 0)
+                if straddles.any():
+                    awards = monthly_award_before_student_income(
+                        group, period, parameters
+                    )
+                    remaining = period_total(group, period, awards)
+                    taken = where(straddles, maximum - remaining, taken)
             if known_maximum is not None:
-                return min_(known_maximum, total)
-            maximum = group("uc_maximum_amount", period)
-            return np.stack([min_(maximum, total), maximum])
+                return taken
+            return np.stack([taken, maximum])
 
         # Apply the annual floor separately on each side. Where monthly
         # awards are known, sum them before subtracting from the maximum

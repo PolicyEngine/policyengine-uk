@@ -7,7 +7,8 @@ Scotland's Council Tax Reduction each compare an amount with the award of one
 period, so for these families the model works them out period by period and
 adds them up. Without student income the model uses annual amounts on each
 side of any September change, except in 2021-22, when the floor and the
-temporary increase changed within the year.
+temporary increase changed within the year, and for the June 2023
+childcare increase within a September assessment.
 """
 
 from policyengine_uk.model_api import *
@@ -24,6 +25,9 @@ from policyengine_uk.utils.uc_september import (
 from policyengine_uk.utils.uc_suspension import claimant_earnings, suspended_months
 from policyengine_uk.variables.gov.dwp.pension_credit.pension_credit_earnings_income_tax import (
     person_variable_with_inputs,
+)
+from policyengine_uk.variables.gov.dwp.universal_credit.childcare_element.uc_childcare_element import (
+    childcare_adjustment,
 )
 
 STUDENT_INCOME = "uc_student_income"
@@ -94,6 +98,9 @@ def monthly_award_before_student_income(benunit, period, parameters):
     p = parameters(period).gov.dwp.universal_credit.means_test
     maximum = benunit("uc_maximum_amount", period).astype(np.float64)
     maximum = maximum + allowance_adjustment_by_period(benunit, period, parameters)
+    childcare = childcare_adjustment(benunit, period, parameters)
+    if childcare is not None:
+        maximum = maximum + childcare
     earnings = benunit("uc_earned_income", period).astype(np.float64)
     # A total that a caller supplies stands, and holds no student income.
     counted = benunit.sum(counted_student_income(benunit, period, parameters))

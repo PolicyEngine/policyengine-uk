@@ -1,6 +1,11 @@
 from policyengine_uk.model_api import *
 from policyengine_uk.utils.uc_childcare_charges import uc_childcare_charges
-from policyengine_uk.utils.uc_september import APRIL_TO_AUGUST, period_total
+from policyengine_uk.utils.uc_september import (
+    APRIL_TO_AUGUST,
+    PERIODS,
+    calendar_periods,
+    period_total,
+)
 from policyengine_uk.variables.gov.dwp.universal_credit.childcare_element.uc_maximum_childcare_element_amount import (
     uc_childcare_limit_by_assessment_period,
 )
@@ -33,6 +38,36 @@ def uc_childcare_element_by_assessment_period(
     ]
 
 
+def childcare_adjustment(benunit, period, parameters):
+    """Replace a September part's mean with each month's annualised element."""
+    # SI 2023/593 changed the maximum in June, inside the first part.
+    if period.start.year != 2023:
+        return None
+    person = benunit.members
+    months = person(PERIODS, period)
+    natural = calendar_periods(person, period)
+    split = benunit.any((natural == APRIL_TO_AUGUST) & (months != natural))
+    if not split.any():
+        return None
+    element = benunit("uc_childcare_element", period)
+    if not (split & (element > 0)).any():
+        return None
+    amounts = np.stack(childcare_periods(benunit, period, parameters))
+    # Leave supplied totals and families outside this reassessment alone.
+    mean = period_total(benunit, period, amounts) / MONTHS_IN_YEAR
+    calculated = split & (mean.astype(np.float32) == element)
+    return where(calculated, amounts - mean, 0)
+
+
+def childcare_periods(benunit, period, parameters):
+    p = parameters(period).gov.dwp.universal_credit.elements.childcare
+    covered_expenses = uc_childcare_charges(benunit, period) * p.coverage_rate
+    max_childcare = benunit("uc_maximum_childcare_element_amount", period)
+    return uc_childcare_element_by_assessment_period(
+        benunit, period, parameters, max_childcare, covered_expenses
+    )
+
+
 class uc_childcare_element(Variable):
     value_type = float
     entity = BenUnit
@@ -59,12 +94,7 @@ class uc_childcare_element(Variable):
     defined_for = "uc_childcare_element_claimed"
 
     def formula(benunit, period, parameters):
-        p = parameters(period).gov.dwp.universal_credit.elements.childcare
-        covered_expenses = uc_childcare_charges(benunit, period) * p.coverage_rate
-        max_childcare = benunit("uc_maximum_childcare_element_amount", period)
-        periods = uc_childcare_element_by_assessment_period(
-            benunit, period, parameters, max_childcare, covered_expenses
-        )
+        periods = childcare_periods(benunit, period, parameters)
         if all(np.array_equal(element, periods[0]) for element in periods):
             return periods[0]
         return period_total(benunit, period, np.stack(periods)) / len(periods)
