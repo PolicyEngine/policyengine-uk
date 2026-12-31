@@ -28,6 +28,35 @@ def class_2_contribution_weeks(year: int) -> int:
     return (end - first_sunday).days // 7 + 1
 
 
+def class_2_weeks_within_ages(
+    year: int, sixteenth_birthday, pension_age_day
+) -> np.ndarray:
+    """Contribution weeks of the tax year that a person's age leaves payable.
+
+    s.11(7) SSCBA 1992 rules out any week "before that in which the earner
+    attains the age of 16" or "after that in which the earner attains
+    pensionable age", so the weeks in which they do are both payable. The two
+    days are YYYYMMDD numbers.
+    """
+    start = datetime.date(year, 4, 6)
+    first_sunday = np.datetime64(
+        start + datetime.timedelta(days=(6 - start.weekday()) % 7)
+    )
+
+    def week_of(day):
+        # Contribution weeks counted from the year's first, which is week 0.
+        day = np.asarray(day, dtype=np.int64)
+        month = (day // 10_000 - 1970) * 12 + day // 100 % 100 - 1
+        date = month.astype("datetime64[M]").astype("datetime64[D]") + (
+            day % 100 - 1
+        ).astype("timedelta64[D]")
+        return np.floor_divide((date - first_sunday).astype(np.int64), 7)
+
+    first = np.maximum(week_of(sixteenth_birthday), 0)
+    last = np.minimum(week_of(pension_age_day), class_2_contribution_weeks(year) - 1)
+    return np.maximum(last - first + 1, 0)
+
+
 def class_2_liable(relevant_profits, class_2):
     """Whether relevant profits meet the s.11(2) SSCBA 1992 profit condition
     for the year.

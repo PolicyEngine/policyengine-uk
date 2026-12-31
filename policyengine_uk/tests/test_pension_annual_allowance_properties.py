@@ -552,7 +552,11 @@ def test_gift_aid_never_increases_tax_with_stable_ras_eligibility(people, year):
     )
     no_gift_gate, gift_gate, more_gift_gate = np.split(qualifies, 3)
     stable_gate = (no_gift_gate == gift_gate) & (gift_gate == more_gift_gate)
-    before, with_gift, with_more = np.split(get("income_tax"), 3)
+    # Before the charge on donors whose own tax does not cover the gift (ITA 2007
+    # ss. 423-424), which rises with the gift: see test_gift_aid_charge.py.
+    before, with_gift, with_more = np.split(
+        get("income_tax_before_winter_fuel_payment_charge"), 3
+    )
     slack = TOLERANCE + RELATIVE_TOLERANCE * np.maximum(abs(before), abs(with_gift))
     assert np.all(with_gift[stable_gate] <= (before + slack)[stable_gate])
     assert np.all(with_more[stable_gate] <= (with_gift + slack)[stable_gate])

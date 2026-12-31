@@ -190,12 +190,16 @@ def model_rates(system, year):
     class_1 = system.get_parameters_at_instant(
         str(year)
     ).gov.hmrc.national_insurance.class_1
-    return class_1.rates.employer, class_1.rates.employee.main
+    return (
+        class_1.employer_scale.components[1].rate,
+        class_1.employee_scale.components[1].rate,
+    )
 
 
 def test_neither_rate_is_blended(system):
-    rates = system.parameters.gov.hmrc.national_insurance.class_1.rates
-    for param in (rates.employer, rates.employee.main):
+    class_1 = system.parameters.gov.hmrc.national_insurance.class_1
+    for scale in (class_1.employer_scale, class_1.employee_scale):
+        param = scale.brackets[1].rate
         assert not (param.metadata or {}).get("fiscal_year_blend", False)
 
 
@@ -244,7 +248,6 @@ def test_additional_rate_keeps_payment_dates_through_processing():
             ("2024-04-06", 0.02),
         ):
             assert rate(day) == expected, (processed, day)
-            assert class_1.rates.employee.additional(day) == expected, (processed, day)
             assert class_1.employee_scale(day).components[2].rate == expected
 
 
@@ -301,7 +304,7 @@ def test_one_year_additional_rate_reform_stays_in_its_tax_year():
             "households": {"h": {"members": ["p"]}},
         },
         reform={
-            "gov.hmrc.national_insurance.class_1.rates.employee.additional": {"2024": 0}
+            "gov.hmrc.national_insurance.class_1.employee_scale[2].rate": {"2024": 0}
         },
     )
     # The £12,000 excess is exactly the pay above the model limit.
@@ -336,7 +339,7 @@ def test_esa_exempt_work_earnings_follow_the_exact_payday(payday, model_month, s
         "households": {"h": {"members": ["p"]}},
     }
     reform = {
-        "gov.hmrc.national_insurance.class_1.rates.employee.additional": {
+        "gov.hmrc.national_insurance.class_1.employee_scale[2].rate": {
             f"{payday}.{payday}": 0
         }
     }
@@ -368,7 +371,7 @@ def test_salary_sacrifice_uses_the_same_month_end_as_the_additional_charge(
     # With steady earnings, sampling at month start simply swaps April and
     # November. Extend the levy through November to distinguish the two.
     extension = {
-        "gov.hmrc.national_insurance.class_1.rates.employee.additional": {
+        "gov.hmrc.national_insurance.class_1.employee_scale[2].rate": {
             "2022-11-06.2022-11-30": 0.0325
         }
     }

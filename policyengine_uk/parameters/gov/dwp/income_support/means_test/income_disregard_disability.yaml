@@ -1,0 +1,10 @@
+description: Weekly earnings disregarded for a family receiving the Income Support disability premium, limited to net earnings.
+values:
+  2015-04-01: 20
+metadata:
+  label: Income Support earnings disregard for disability
+  period: week
+  unit: currency-GBP
+  reference:
+    - title: Income Support (General) Regulations 1987, Schedule 8 paragraph 4
+      href: https://www.legislation.gov.uk/uksi/1987/1967/schedule/8/paragraph/4

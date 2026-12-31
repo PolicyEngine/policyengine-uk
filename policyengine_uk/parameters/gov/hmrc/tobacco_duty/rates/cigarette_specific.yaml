@@ -1,5 +1,38 @@
 description: Tobacco duty cigarette specific amount per cigarette.
 values:
+  '2015-03-18':
+    value: 0.18949
+    metadata:
+      effective_time: '18:00:00'
+  '2016-03-16':
+    value: 0.19642
+    metadata:
+      effective_time: '18:00:00'
+  '2017-03-08':
+    value: 0.20799
+    metadata:
+      effective_time: '18:00:00'
+  '2017-11-22':
+    value: 0.21723
+    metadata:
+      effective_time: '18:00:00'
+  '2018-10-29':
+    value: 0.22829
+    metadata:
+      effective_time: '18:00:00'
+  '2020-03-11':
+    value: 0.23734
+    metadata:
+      effective_time: '18:00:00'
+  '2020-11-16': 0.24478
+  '2021-10-27':
+    value: 0.2629
+    metadata:
+      effective_time: '18:00:00'
+  '2023-03-15':
+    value: 0.29472
+    metadata:
+      effective_time: '18:00:00'
   '2023-11-22':
     value: 0.3167
     metadata:

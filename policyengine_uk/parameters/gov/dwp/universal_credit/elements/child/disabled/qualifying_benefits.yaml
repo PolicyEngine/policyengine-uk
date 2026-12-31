@@ -1,0 +1,22 @@
+description: The Department for Work and Pensions adds the lower disabled child amount to a Universal Credit award for a child or qualifying young person entitled to any of these benefits, unless the higher amount applies.
+metadata:
+  economy: false
+  label: Universal Credit disabled child addition qualifying benefits
+  period: year
+  unit: list
+  propagate_metadata_to_children: true
+  reference:
+    - title: The Universal Credit Regulations 2013 reg. 24(2)(a)
+      href: https://www.legislation.gov.uk/uksi/2013/376/regulation/24
+    - title: The Universal Credit Regulations (Northern Ireland) 2016 reg. 25
+      href: https://www.legislation.gov.uk/nisr/2016/216/regulation/25
+values:
+  # The Scottish payments joined the regulation as each began (Child Disability
+  # Payment in 2021, Adult Disability Payment in 2022). The model pays neither
+  # before then, so one list serves every year. DLA stands for Scottish Adult
+  # Disability Living Allowance too.
+  2013-04-29:
+    - dla
+    - pip
+    - child_disability_payment
+    - adult_disability_payment

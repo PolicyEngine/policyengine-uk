@@ -553,6 +553,6 @@
         brma: MAIDSTONE
   output:
     claims_universal_credit: [true, false]
-    uc_non_dependants_counted: [true, false]
+    uc_non_dependant_claim: [0, 1]
     uc_non_dep_deductions: [1_116.24, 0]
     LHA_allowed_bedrooms: [2, 1]

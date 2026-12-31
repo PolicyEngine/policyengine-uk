@@ -99,6 +99,21 @@ def uses_pre_appendix_3_oxford_ctr(benunit, period, parameters):
     )
 
 
+def counts_floor_in_universal_credit_income(benunit, period):
+    """Whether the council's scheme takes the Secretary of State's income
+    figure for an award of Universal Credit, minimum income floor included
+    (WSI 2013/3029 Sch 6 para 9; Default Scheme, SI 2012/2886 Sch para 37)."""
+    area = benunit.household("local_authority", period)
+    country = benunit.household("country", period)
+    return (
+        is_wales_scheme(country)
+        | is_merton_area(area, country)
+        | is_newham_area(area, country)
+        | is_westminster_area(area, country)
+        | is_kingston_upon_thames_area(area, country)
+    )
+
+
 def is_supported_scheme(country, has_pensioner, local_authority):
     return (
         is_england_pensioner_scheme(country, has_pensioner)

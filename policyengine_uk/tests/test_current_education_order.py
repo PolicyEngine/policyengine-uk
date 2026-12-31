@@ -62,20 +62,13 @@ def age_band(age: float) -> str:
     return "NOT_IN_EDUCATION"
 
 
-def expected_enrolment(year, ages, entered, entered_years):
+def expected_enrolment(year, ages, entered):
     """Invariant 2 for one person: ``ages`` maps year to age and ``entered``
-    to the enrolment entered for them. Inputs are whole arrays, so in any
-    year someone was given an enrolment (``entered_years``) everyone else
-    holds the default as an entered value."""
-
-    def value(input_year):
-        return entered.get(input_year, "NOT_IN_EDUCATION")
-
-    if year in entered_years:
-        return value(year)
-    earlier = [y for y in entered_years if y < year]
-    if earlier:
-        return value(max(earlier))
+    to the enrolment entered for them. Each person is a household of their
+    own, so an enrolment entered for someone else says nothing about them."""
+    known = [y for y in entered if y <= year]
+    if known:
+        return entered[max(known)]
     return age_band(ages[year])
 
 
@@ -279,9 +272,5 @@ def test_enrolment_is_order_independent_and_matches_the_reference(case):
     # Invariant 1, bitwise.
     assert np.array_equal(fresh, after)
     # Invariant 2.
-    entered_years = {year for _, entered in people for year in entered}
-    expected = [
-        expected_enrolment(target, ages, entered, entered_years)
-        for ages, entered in people
-    ]
+    expected = [expected_enrolment(target, ages, entered) for ages, entered in people]
     assert list(fresh) == expected

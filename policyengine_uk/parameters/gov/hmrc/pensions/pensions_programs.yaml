@@ -1,4 +1,4 @@
-description: Pensions programs.
+description: The model's variables that add up to pension_contributions, the pension contributions a person makes, without their employer's. A modelling list with no law behind it.
 values:
   0000-01-01:
     - personal_pension_contributions

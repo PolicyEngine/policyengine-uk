@@ -67,6 +67,10 @@ TAKEN_FROM_WHOLE_POPULATION = frozenset(
 # positions there of the people it holds.
 WHOLE_POPULATION = "_household_subset_of"
 
+# The attribute of a simulation holding the branches its formulas share (see
+# utils.shared_calculations).
+SHARED_CALCULATIONS = "_shared_calculations"
+
 
 class HouseholdSubset:
     """A simulation holding some of another's households, and where their
@@ -176,10 +180,6 @@ def _restricted_branch(simulation, name, positions, made, memo):
     made."""
     if id(simulation) in memo:
         return memo[id(simulation)]
-    # Alternate reported-benefit input arrays live outside holders that
-    # _restrict slices; fall back to the whole simulation when present.
-    if getattr(simulation, "_reported_benefit_inputs", None):
-        return None
     if any(
         holder._disk_storage is not None
         for population in simulation.populations.values()
@@ -210,6 +210,27 @@ def _restricted_branch(simulation, name, positions, made, memo):
     return branch
 
 
+# What policyengine-core gives each holder, whether or not it holds a value.
+_OF_EVERY_HOLDER = frozenset(
+    {"population", "simulation", "variable", "_memory_storage"}
+)
+
+
+def _has_record(holder) -> bool:
+    """Whether a holder has a record about its inputs, such as whom they left
+    out.
+
+    Anything set on it that core doesn't give every holder counts as one,
+    unless it is None, False or an empty dictionary: every attribute known
+    today says nothing then. A kind added later that means something in one of
+    those states has to be named here."""
+    return not all(
+        value is None or value is False or (isinstance(value, dict) and not value)
+        for name, value in vars(holder).items()
+        if name not in _OF_EVERY_HOLDER
+    )
+
+
 def _restrict(branch, positions) -> bool:
     """Keep only the entities at ``positions`` in a new branch: its
     populations and every value it holds. False where a held value is not one
@@ -217,16 +238,35 @@ def _restrict(branch, positions) -> bool:
     people = positions["person"]
     for key, population in branch.populations.items():
         kept = positions[key]
-        for holder in population._holders.values():
+        # Core creates holders on demand. A simulation built from tables can
+        # have an empty one for nearly every variable. Leave those out so
+        # each election and Gift Aid branch need not clone them all again.
+        holders = population._holders
+        for name, holder in list(holders.items()):
             storage = holder._memory_storage
-            for storage_key, values in list(storage._arrays.items()):
+            arrays = storage._arrays
+            if not arrays and not _has_record(holder):
+                del holders[name]
+                continue
+            for storage_key, values in list(arrays.items()):
                 if np.ndim(values) != 1 or len(values) != population.count:
                     return False
-                storage._arrays[storage_key] = values[kept]
+                arrays[storage_key] = values[kept]
             omissions = getattr(holder, "_split_omissions", None)
             if omissions:
                 holder._split_omissions = {
                     slot: missing[kept] for slot, missing in omissions.items()
+                }
+            omissions = getattr(holder, "_unrelated_omissions", None)
+            if omissions:
+                holder._unrelated_omissions = {
+                    slot: missing[kept] for slot, missing in omissions.items()
+                }
+            # Compare later September writes with the same people as the mask.
+            september = getattr(holder, "_september_inputs", None)
+            if september:
+                holder._september_inputs = {
+                    slot: values[kept] for slot, values in september.items()
                 }
             # The branch's arrays are its own copies now, not views of its
             # parent's (see InMemoryStorage.clone).
@@ -250,14 +290,29 @@ def _restrict(branch, positions) -> bool:
         for key, values in list(model_values.items()):
             entity = branch.tax_benefit_system.get_variable(key[0]).entity.key
             model_values[key] = values[positions[entity]]
+    # Entries whose fraction of a penny float32 dropped (see
+    # utils.entered_fractions).
+    marks = getattr(branch, "_entered_fractions", None)
+    if marks:
+        entities = branch.tax_benefit_system
+        branch._entered_fractions = {
+            key: lost[positions[entities.get_variable(key[0]).entity.key]]
+            for key, lost in marks.items()
+        }
     branch._fast_cache = {}
     return True
 
 
-def _release_branch(branch) -> None:
-    """Release a dropped branch and any remaining child branches."""
+def release_branch(branch) -> None:
+    """Release the arrays of a dropped branch, of any branches it still has
+    and of those its formulas share.
+
+    policyengine-core keeps each branch until the outermost calculation under
+    way ends, so without this they would last as long."""
     for child in list(getattr(branch, "branches", {}).values()):
-        _release_branch(child)
+        release_branch(child)
+    for shared in branch.__dict__.pop(SHARED_CALCULATIONS, {}).values():
+        release_branch(shared)
     if hasattr(branch, "branches"):
         branch.branches.clear()
     for population in branch.populations.values():
@@ -282,4 +337,4 @@ def _drop(made) -> None:
     for simulation, name in reversed(made):
         branch = simulation.branches.pop(name, None)
         if branch is not None:
-            _release_branch(branch)
+            release_branch(branch)

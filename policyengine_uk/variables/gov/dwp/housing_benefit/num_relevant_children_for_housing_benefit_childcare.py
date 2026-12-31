@@ -29,7 +29,7 @@ class num_relevant_children_for_housing_benefit_childcare(Variable):
             period
         ).gov.dwp.housing_benefit.means_test.childcare.child_age_limit
         child_or_young_person = person(
-            "is_child_or_young_person_for_legacy_benefits", period
+            "is_child_or_young_person_for_housing_benefit", period
         )
         disabled = person("is_disabled_for_benefits", period) | person(
             "is_blind", period

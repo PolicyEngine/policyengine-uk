@@ -1,4 +1,4 @@
-description: Education, vocational training and closely related board and lodging supplied by a private school are exempt from VAT if this is true. From 1 January 2025 they are not exempt, so the fees bear VAT at the standard rate.
+description: Education, vocational training and closely related board and lodging supplied by a private school are exempt from VAT if this is true. From 1 January 2025 they are not exempt, so the fees bear VAT at the standard rate. The model reads one value for each fiscal year, except that in 2024-25 it reads the spring term of 2025 from its own dates.
 values:
   1973-04-01:
     value: true

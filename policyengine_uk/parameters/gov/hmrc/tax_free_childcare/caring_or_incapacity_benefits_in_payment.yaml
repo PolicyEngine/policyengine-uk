@@ -19,6 +19,7 @@ values:
     - carers_allowance  # 13(1)(b)(iv): the amount payable after overlapping benefits
     - receives_carers_allowance  # 13(1)(b)(iv): carer's allowance supplied as received
     - esa_contrib  # 13(1)(b)(v)
+    - has_assessed_esa_contrib_award  # 13(1)(b)(vi): the credits stay where a pension reduces the allowance to nil
     - receives_limited_capability_for_work_credits  # 13(1)(b)(vi): entitled to a credit
   # SI 2022/1148 reg 2(6)(b) inserted 13(1)(b)(vii) from 1 December 2022.
   2022-12-01:
@@ -26,6 +27,7 @@ values:
     - sda
     - carers_allowance
     - esa_contrib
+    - has_assessed_esa_contrib_award
     - receives_limited_capability_for_work_credits
     - carer_support_payment  # 13(1)(b)(vii): the amount payable after overlapping benefits
     - receives_carer_benefit  # 13(1)(b)(iv) and (vii): a carer benefit supplied as received

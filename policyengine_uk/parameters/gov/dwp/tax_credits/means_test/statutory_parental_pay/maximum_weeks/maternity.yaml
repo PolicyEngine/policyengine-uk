@@ -1,0 +1,10 @@
+description: Most weeks of statutory maternity pay for one birth, used to estimate the weeks a yearly amount covers for the tax credit income test.
+values:
+  2015-04-06: 39
+metadata:
+  label: Statutory maternity pay maximum weeks
+  unit: week
+  period: year
+  reference:
+    - title: The Statutory Maternity Pay (General) Regulations 1986, regulation 2(2)
+      href: https://www.legislation.gov.uk/uksi/1986/1960/regulation/2

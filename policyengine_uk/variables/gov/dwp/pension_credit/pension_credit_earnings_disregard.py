@@ -52,11 +52,24 @@ class pension_credit_earnings_disregard(Variable):
         pc = parameters(period).gov.dwp.pension_credit
         p = pc.earnings_disregard
         person = benunit.members
+        # Read the charge before the ESA award. The branch that calculates
+        # benefits without that award drops everything stored after it. Under a
+        # reform it would then measure how gains respond again, deep inside the
+        # means tests (see universal_credit_pre_benefit_cap).
+        person("gift_aid_charge", period)
         claimant_or_partner = person("is_claimant_or_partner", period)
 
-        on_disability_benefit = (
-            add(person, period, p.higher.disability_benefits) > 0
-        ) | person("is_blind", period)
+        # The statutory list names the award. Apply the annual receipt
+        # approximation only when the list includes Attendance Allowance.
+        benefits = [
+            "attendance_allowance_for_annual_tests"
+            if benefit == "attendance_allowance"
+            else benefit
+            for benefit in p.higher.disability_benefits
+        ]
+        on_disability_benefit = (add(person, period, benefits) > 0) | person(
+            "is_blind", period
+        )
         unit_disability_benefits = p.higher.disability_benefit_unit_benefits
         unit_on_disability_benefit = (
             add(benunit, period, unit_disability_benefits) > 0

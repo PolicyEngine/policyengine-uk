@@ -1,4 +1,5 @@
 from policyengine_uk.model_api import *
+from policyengine_uk.utils.benefit_unit import occupied_value
 from policyengine_uk.utils.single_precision import whole_pence
 from policyengine_uk.utils.supplied_inputs import is_supplied_input
 
@@ -59,7 +60,7 @@ def income_related_esa_award_on_reports(benunit, period, reported, members=None)
     # abolition date (SI 2025/1148 art. 3A; SR 2025/176 art. 3A). The
     # claimant and partner share one claim, so one share.
     share = person("esa_income_payable_share", period)
-    couple_share = benunit.max(where(couple, share, 0))
+    couple_share = occupied_value(benunit, benunit.max(where(couple, share, 0)))
     return couple_award * couple_share + benunit.sum(own_awards * share)
 
 
@@ -89,4 +90,8 @@ class esa_income(Variable):
         reported_award = person("esa_income_reported", period) * ~person(
             "esa_income_report_closed", period
         )
+        if not (reported_award > 0).any():
+            # Every award starts from a report, so the work and capital tests
+            # need not run.
+            return benunit.empty_array()
         return income_related_esa_award_on_reports(benunit, period, reported_award)

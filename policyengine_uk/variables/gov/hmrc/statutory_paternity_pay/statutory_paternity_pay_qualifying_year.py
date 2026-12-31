@@ -1,0 +1,27 @@
+from policyengine_uk.model_api import *
+
+
+class statutory_paternity_pay_qualifying_year(Variable):
+    value_type = int
+    entity = Person
+    label = "Tax year of the lower earnings limit for Statutory Paternity Pay"
+    documentation = (
+        "Enter the starting year of the tax year whose lower earnings limit "
+        "applies (2025 for 2025-26). Normally use the 15th week before the "
+        "expected birth week. If birth before the 14th week triggers the "
+        "early birth exception, use the limit in force immediately before "
+        "the birth week. Enter the qualifying year for each payment year "
+        "or calculated pay is zero, even for continuing leave. Years before "
+        "2014-15 count as missing."
+    )
+    definition_period = YEAR
+    default_value = 0
+    reference = (
+        "https://www.legislation.gov.uk/uksi/2002/2822/regulation/5",
+        "https://www.legislation.gov.uk/ukpga/1992/4/section/171ZA",
+        "https://www.legislation.gov.uk/ukpga/1992/7/section/167ZA",
+    )
+
+    # Without a formula Core carries the previous birth's year forward.
+    def formula(person, period, parameters):
+        return person.filled_array(0)

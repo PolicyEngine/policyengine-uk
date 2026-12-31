@@ -131,9 +131,11 @@
 
 - name: Case 9, Class 1 employee contributions still stop at State Pension age within the year.
   # SSCBA 1992 s.6(3): no primary Class 1 contributions on earnings paid after
-  # pensionable age. The annual model treats the person as over it for the
-  # year from 6 October; Class 4 follows reg 91 instead.
+  # pensionable age, 6 September 2026. The five paydays before it (April to
+  # August) each bear 8% x (2,500 - 1,047.50) = 116.20. Class 4 follows reg 91
+  # instead.
   period: 2026
+  absolute_error_margin: 0.01
   input:
     people:
       person1:
@@ -142,5 +144,5 @@
         employment_income: 30_000
   output:
     ni_liable: false
-    ni_class_1_employee: 0
+    ni_class_1_employee: 581.00
     ni_class_4_liable: true

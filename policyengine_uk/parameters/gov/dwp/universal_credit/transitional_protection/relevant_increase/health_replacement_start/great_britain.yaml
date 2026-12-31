@@ -1,0 +1,10 @@
+description: From this date in Great Britain, given as year, month and day, only the difference reduces the Universal Credit transitional element when the higher health element replaces the lower one.
+values:
+  0001-01-01: [2022, 7, 25]
+metadata:
+  label: Universal Credit health element replacement start date in Great Britain
+  period: year
+  unit: date
+  reference:
+    - title: The Universal Credit (Transitional Provisions) Amendment Regulations 2022, regulations 1(1) and 7(3)
+      href: https://www.legislation.gov.uk/uksi/2022/752/regulation/7

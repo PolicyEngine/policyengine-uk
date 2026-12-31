@@ -2039,7 +2039,22 @@ def test_equal_branch_age_input_keeps_the_split_after_reform_replay():
     assert not split_ignored(caught)
 
 
-def test_constructor_rechecks_the_pair_after_the_post_load_modifier(monkeypatch):
+def test_an_ignored_split_warns_when_the_pension_is_first_read():
+    """Building a simulation reads no State Pension, so it gives no warning."""
+    with warnings.catch_warnings(record=True) as caught:
+        warnings.simplefilter("always")
+        sim = Microsimulation(dataset=legal_pieces_dataset(is_SP_age=[False]))
+    assert not split_ignored(caught)
+    with pytest.warns(StatePensionSplitIgnoredWarning):
+        np.testing.assert_array_equal(parts(sim, DATA_YEAR)[:, 0], [0, 0, 0, 0])
+
+
+@pytest.mark.parametrize("read_during_setup", [True, False])
+def test_constructor_rechecks_the_pair_after_the_post_load_modifier(
+    monkeypatch, read_during_setup
+):
+    """A pension read before the modifier warns that the split is ignored, and
+    is split again after it. One first read after the modifier never warns."""
     from policyengine_uk.scenarios import universal_credit_july_2025_reform
 
     setup = universal_credit_july_2025_reform.simulation_modifier
@@ -2048,6 +2063,8 @@ def test_constructor_rechecks_the_pair_after_the_post_load_modifier(monkeypatch)
     def record_setup(sim):
         events.append("UC setup")
         setup(sim)
+        if read_during_setup:
+            parts(sim, DATA_YEAR)
 
     def override(sim):
         events.append("post-load modifier")
@@ -2056,10 +2073,40 @@ def test_constructor_rechecks_the_pair_after_the_post_load_modifier(monkeypatch)
     monkeypatch.setattr(
         universal_credit_july_2025_reform, "simulation_modifier", record_setup
     )
-    with pytest.warns(StatePensionSplitIgnoredWarning):
+    with warnings.catch_warnings(record=True) as caught:
+        warnings.simplefilter("always")
         sim = Microsimulation(
             dataset=legal_pieces_dataset(is_SP_age=[False]),
             scenario=Scenario(simulation_modifier=override),
         )
-    np.testing.assert_array_equal(parts(sim, DATA_YEAR)[:, 0], [4407, 0, 1560, 13])
+        np.testing.assert_array_equal(parts(sim, DATA_YEAR)[:, 0], [4407, 0, 1560, 13])
+    assert bool(split_ignored(caught)) == read_during_setup
     assert events == ["UC setup", "UC setup", "post-load modifier"]
+
+
+@pytest.mark.parametrize("reverse", [False, True])
+def test_deferral_with_supplied_split(reverse):
+    # The overlap uses the statutory cap split, not the uprating shares.
+    # £50.25 includes the 25p age addition. £200.25 also includes an
+    # additional pension above the 2026 basic rate of £184.90.
+    people = [pensioner(85, 50.25), pensioner(85, 200.25)]
+    basic = [50, 184.90]
+    if reverse:
+        people.reverse()
+        basic.reverse()
+    inputs = split_for_records(people, ["BASIC"] * 2, year=2026)
+    data = year_dataset(people, 2026, person_inputs=inputs)
+    sim = Microsimulation(dataset=data)
+    sim.set_input("state_pension_deferral_increase", 2026, [300, 300])
+    basic = np.array(basic)
+    # Carer's Allowance leaves out the additional pension's part of the
+    # increase, £15.10 of £200 (SI 1979/597 reg 2(2)).
+    pension = np.where(basic == 50, 50, 200)
+    for name, expected in [
+        ("overlapping_state_pension", basic * 52 + 300 * basic / pension),
+        (
+            "carer_support_payment_overlapping_state_pension",
+            basic * 52 + 300 + 13,
+        ),
+    ]:
+        np.testing.assert_allclose(calculate(sim, name, 2026), expected, atol=0.01)

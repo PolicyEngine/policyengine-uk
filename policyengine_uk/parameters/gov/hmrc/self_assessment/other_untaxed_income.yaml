@@ -1,0 +1,14 @@
+description: A person must send a tax return if they have untaxed income other than rent, savings and dividends, such as tips, and it comes to this amount or more in the year together with any rent after expenses.
+values:
+  2015-04-06: 2_500
+metadata:
+  unit: currency-GBP
+  period: year
+  label: Other untaxed income for a tax return
+  reference:
+    - title: HMRC Self Assessment Manual SAM100060 (criteria for an SA record)
+      href: https://www.gov.uk/hmrc-internal-manuals/self-assessment-manual/sam100060
+    - title: HMRC Self Assessment Manual SAM100050 (who needs an SA record)
+      href: https://www.gov.uk/hmrc-internal-manuals/self-assessment-manual/sam100050
+    - title: GOV.UK - Who must send a tax return, as updated on 6 April 2016
+      href: https://web.archive.org/web/20160505/https://www.gov.uk/self-assessment-tax-returns/who-must-send-a-tax-return

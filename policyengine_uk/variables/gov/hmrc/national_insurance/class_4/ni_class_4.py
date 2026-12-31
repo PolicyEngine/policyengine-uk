@@ -1,4 +1,5 @@
 from policyengine_uk.model_api import *
+from policyengine_uk.utils.employee_ni import contracted_out_primary, director_paydays
 
 
 class ni_class_4(Variable):
@@ -19,12 +20,14 @@ class ni_class_4(Variable):
             profits - class_4.contribution_scale.components[2].threshold,
             0,
         )
-        main_rate_income = (
+        # Nil where a reform puts the upper limit below the lower one.
+        main_rate_income = max_(
             max_(
                 profits - class_4.contribution_scale.components[1].threshold,
                 0,
             )
-            - add_rate_income
+            - add_rate_income,
+            0,
         )
         pre_maximum_amount = (
             main_rate_income * class_4.contribution_scale.components[1].rate
@@ -38,6 +41,13 @@ class ni_class_4(Variable):
         maximum_applies = (person("ni_class_1_employee", period) > 0) | np.logical_and(
             includes_class_2, person("ni_class_2", period) > 0
         )
+        if period.start.year == 2015:
+            # A section 41 rebate can absorb the entire primary contribution.
+            class_1 = parameters(period).gov.hmrc.national_insurance.class_1
+            paydays = director_paydays(person, period)
+            maximum_applies |= (
+                contracted_out_primary(person, period, class_1, paydays) > 0
+            )
         return max_(
             where(
                 maximum_applies,

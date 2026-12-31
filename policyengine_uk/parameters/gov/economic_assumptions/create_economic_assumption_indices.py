@@ -1,14 +1,35 @@
 from policyengine_core.parameters import (
     ParameterNode,
     Parameter,
-    get_parameter,
 )
 
+
+PRIVATE_PENSION = "gov.economic_assumptions.yoy_growth.obr.private_pension_index"
 
 UNROUNDED_INDICES = (
     "gov.economic_assumptions.yoy_growth.earnings_uprating",
     "gov.economic_assumptions.yoy_growth.triple_lock",
 )
+
+# The year and level some indices are counted from, forwards and backwards. An
+# index with no entry is 1 in its start year. Later levels are rounded,
+# so counting from another level shifts the ratios between them a little, and a
+# limit that moves by pence can move a person across it. These are the levels
+# the indices had before CPI and RPI growth to 2021 was corrected (#3244). A
+# correction to growth up to the base year leaves them, and every later level,
+# as they were.
+INDEX_BASES = {
+    "gov.economic_assumptions.yoy_growth.obr.consumer_price_index": (2021, 1.29848),
+    "gov.economic_assumptions.yoy_growth.obr.rpi": (2021, 1.30407),
+    # UK spending combines CPI with population growth from 2021.
+    "gov.economic_assumptions.yoy_growth.uk_totals.consumer_price_index": (
+        2021,
+        1.30316,
+    ),
+    # These two read the previous year's CPI or RPI growth.
+    "gov.economic_assumptions.yoy_growth.obr.lagged_cpi": (2022, 1.29848),
+    PRIVATE_PENSION: (2022, 1.07632),
+}
 
 
 def last_year(parameter: Parameter) -> int:
@@ -18,8 +39,8 @@ def last_year(parameter: Parameter) -> int:
     return year if final_instant.endswith("-01-01") else year + 1
 
 
-def growth_horizon(yoy_growth: ParameterNode) -> int:
-    """The last year any growth series covers, where the indices end.
+def growth_horizon(yoy_growth: ParameterNode, *, exclude: str | None = None) -> int:
+    """The last year covered by the included growth series.
 
     The indices read each series on 1 January, so a value dated later in a
     year first reaches them the year after. Pass the series as the builder
@@ -30,10 +51,26 @@ def growth_horizon(yoy_growth: ParameterNode) -> int:
         (
             last_year(parameter)
             for parameter in yoy_growth.get_descendants()
-            if isinstance(parameter, Parameter)
+            if isinstance(parameter, Parameter) and parameter.name != exclude
         ),
         default=0,
     )
+
+
+def index_start_year(parameter: Parameter) -> int:
+    """The index starts one year before its first growth step.
+
+    By default the first growth year is the index base, so its growth is not in
+    the index. A series can set `index_base_year` to an earlier year to anchor
+    the start there instead, so the first growth step is included. The start
+    level is 1 unless INDEX_BASES sets a later level. A reform can state growth in
+    or before that year (an undated change starts in 2000); the index then
+    starts in the reform's first year, as it does for a series without the
+    setting.
+    """
+    first_growth_year = int(parameter.values_list[-1].instant_str[:4])
+    base_year = (parameter.metadata or {}).get("index_base_year")
+    return first_growth_year if base_year is None else min(first_growth_year, base_year)
 
 
 def create_economic_assumption_indices(
@@ -41,7 +78,8 @@ def create_economic_assumption_indices(
 ) -> ParameterNode:
     econ_assumptions: ParameterNode = parameters.gov.economic_assumptions
     yoy_growth: ParameterNode = econ_assumptions.yoy_growth
-    horizon = growth_horizon(yoy_growth)
+    # Only private pensions need the extra year to read a restored RPI rate.
+    common_horizon = growth_horizon(yoy_growth, exclude=PRIVATE_PENSION)
     # Index levels dated 1 January, one per calendar year, so a bare-year
     # reform key names the calendar year (policyengine_uk.utils.dated_reforms).
     indices = ParameterNode(
@@ -60,19 +98,29 @@ def create_economic_assumption_indices(
         full_name = descendant.name
         child_name = full_name.split(".")[-1]
         if isinstance(descendant, ParameterNode):
+            # A group without a label is shown by its name, as "Obr".
+            label = descendant.metadata.get("label")
             mirror_node = ParameterNode(
                 name=descendant.name.replace("yoy_growth", "indices"),
-                data={},
+                data={"metadata": {"label": label}} if label else {},
             )
             parent_node.add_child(
                 child_name,
                 mirror_node,
             )
         else:
-            start_year = int(descendant.values_list[-1].instant_str[:4])
-            values = {start_year: 1.0}
+            horizon = max(common_horizon, last_year(descendant))
+            start_year = index_start_year(descendant)
+            base_year, base_level = INDEX_BASES.get(full_name, (start_year, 1.0))
+            if not start_year <= base_year <= horizon:
+                base_year, base_level = start_year, 1.0
+            values = {base_year: base_level}
 
-            for year in range(start_year + 1, horizon + 1):
+            # Not rounded: under a reform with fast growth these are small.
+            for year in range(base_year, start_year, -1):
+                values[year - 1] = values[year] / (1 + descendant(year))
+
+            for year in range(base_year + 1, horizon + 1):
                 yoy_growth = descendant(year)
                 indices_value = values[year - 1] * (1 + yoy_growth)
                 # Rounding an earnings index down can put the projected
@@ -88,7 +136,7 @@ def create_economic_assumption_indices(
                 name=descendant.name.replace("yoy_growth", "indices"),
                 data={
                     "values": {
-                        f"{year}-01-01": value for year, value in values.items()
+                        f"{year}-01-01": values[year] for year in sorted(values)
                     },
                 },
             )

@@ -20,6 +20,15 @@ REPORT_CLOSED = {
 }
 
 
+def occupied_value(benunit, value, default=0):
+    """Use a neutral value when no member can supply a family amount.
+
+    Core's extrema over no members are infinite. Replace them before
+    arithmetic, preserving the full range of values for occupied families.
+    """
+    return np.where(benunit.nb_persons() > 0, value, default)
+
+
 def add_for_members(benunit, period, variables, members, exact=False):
     """Sum variables over the benefit-unit members a means test counts.
 
@@ -47,7 +56,7 @@ def add_for_members(benunit, period, variables, members, exact=False):
     return total
 
 
-def has_sixteen_year_old_dependant(benunit, period):
+def has_sixteen_year_old_dependant(benunit, period, excluded=False):
     """Whether a member aged 16 who is not the claimant or partner is present.
 
     Such a member is a dependant for part of the year under either scheme,
@@ -62,11 +71,16 @@ def has_sixteen_year_old_dependant(benunit, period):
     Benefit cap exceptions read the model's Child Benefit qualifying young
     person, which counts a 16-year-old for the year too, whatever their
     education (Child Benefit (General) Regulations 2006 reg. 4).
+
+    ``excluded`` marks members who are no dependants under the caller's scheme.
     """
     person = benunit.members
     age = person("age", period)
     return benunit.any(
-        (age >= 16) & (age < 17) & ~person("is_claimant_or_partner", period)
+        (age >= 16)
+        & (age < 17)
+        & ~person("is_claimant_or_partner", period)
+        & np.logical_not(excluded)
     )
 
 

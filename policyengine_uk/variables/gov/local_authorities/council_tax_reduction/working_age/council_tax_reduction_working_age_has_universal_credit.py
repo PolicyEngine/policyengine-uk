@@ -17,7 +17,8 @@ class council_tax_reduction_working_age_has_universal_credit(Variable):
         "A household head applying alone can qualify through their own Universal "
         "Credit award. The award is attributed to its single or joint claimants. "
         "Scottish model years before 2022 use modelled entitlement for the "
-        "benefit unit's family."
+        "benefit unit's family. An award that student income alone ends still "
+        "counts (student_income_ends_uc_award)."
     )
     definition_period = YEAR
     reference = (
@@ -28,6 +29,10 @@ class council_tax_reduction_working_age_has_universal_credit(Variable):
     def formula(benunit, period, parameters):
         return where(
             uses_pre_2022_scottish_ctr(benunit, period, parameters),
-            benunit("is_uc_entitled", period) & applicant_family(benunit, period),
+            (
+                benunit("is_uc_entitled", period)
+                | benunit("student_income_ends_uc_award", period)
+            )
+            & applicant_family(benunit, period),
             benunit("council_tax_reduction_universal_credit_award", period),
         )

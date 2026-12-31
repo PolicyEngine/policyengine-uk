@@ -13,7 +13,7 @@
   absolute_error_margin: 0.01
   input:
     age: 40
-    aa_category: LOWER
+    attendance_allowance: 3_988.40
   output:
     receives_severe_disability_premium_qualifying_benefit: true
     severe_disability_premium: 4474.60
@@ -23,7 +23,7 @@
   absolute_error_margin: 0.01
   input:
     age: 40
-    aa_category: HIGHER
+    attendance_allowance: 5_959.20
   output:
     severe_disability_premium: 4474.60
 
@@ -202,7 +202,7 @@
         pip_dl_category: STANDARD
       partner:
         age: 42
-        aa_category: LOWER
+        attendance_allowance: 3_988.40
         receives_carer_benefit: true
     benunits:
       family:
@@ -222,7 +222,7 @@
         receives_carer_benefit: true
       partner:
         age: 42
-        aa_category: LOWER
+        attendance_allowance: 3_988.40
         receives_carer_benefit: true
     benunits:
       family:
@@ -707,10 +707,8 @@
 # Flow-through to the applicable amounts.
 
 - name: The premium is part of the legacy benefit premiums
-  # Isolates the severe premium. PIP also qualifies for the disability premium
-  # (HB Regs 2006 Sch 3 para 13(1)(a)(i)), but its flag is_disabled_for_benefits
-  # is an input with no formula (the Enhanced FRS supplies it), so it is set
-  # false here rather than left to its default.
+  # PIP also gives the disability premium (HB Regs 2006 Sch 3 para
+  # 13(1)(a)(i)): 86.05 * 52 + 44.85 * 52 = 6,806.80.
   period: 2026
   absolute_error_margin: 0.01
   input:
@@ -719,4 +717,4 @@
     is_disabled_for_benefits: false
   output:
     carer_premium: 0
-    benefits_premiums: 4474.60
+    benefits_premiums: 6806.80

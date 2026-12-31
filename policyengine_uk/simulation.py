@@ -16,6 +16,7 @@ import pandas as pd
 from policyengine_core.data import Dataset
 from policyengine_core.data_storage.store_history import next_sequence_number
 from policyengine_core.enums import Enum as CoreEnum
+from policyengine_core.errors import CycleError, SpiralError
 from policyengine_core.periods import YEAR, Period, period as period_
 from policyengine_core.parameters import Parameter
 from policyengine_core.reforms import Reform
@@ -32,11 +33,13 @@ from policyengine_core.tracers import FullTracer, SimpleTracer
 from policyengine_uk.utils.dated_reforms import read_parameter_changes
 from policyengine_uk.utils.uc_reclaim import (
     RECLAIM_VARIABLES,
+    check_reclaim_calculation,
     check_reclaim_input,
     check_reclaim_start,
 )
 from policyengine_uk.utils.parameters import (
     check_parameter_not_removed,
+    check_reform_names_no_removed_parameter,
     uk_fiscal_year_period,
 )
 
@@ -51,11 +54,20 @@ from policyengine_uk.data.entity_contract import (
     identifier_positions,
     whole_identifiers,
 )
+from policyengine_uk.utils.entered_fractions import (
+    lost_fractions,
+    mark_entry,
+    move_marks,
+    record_entered_fractions,
+)
 from policyengine_uk.utils.entity_ids import ENTITY_ID_VARIABLES, check_entity_ids
 from policyengine_uk.utils.scenario import ConstructionReformState, Scenario
 from policyengine_uk.data.economic_assumptions import (
+    HOUSEHOLD_YEAR_SPECIFIC_INPUTS,
     BEREAVEMENT_SPLIT_INPUTS,
     STORED_HOUSEHOLD_TOTALS,
+    ONE_YEAR_FACTS,
+    YEAR_SPECIFIC_INPUTS,
     extend_single_year_dataset,
     reset_growthfactor_uprating,
     stored_total_uprating,
@@ -99,6 +111,7 @@ from policyengine_uk.data.capital_gains_projection import (
     CGT_INPUTS,
     CGT_DATASET_INPUTS,
     CGT_INDEX_PATH,
+    UnprojectedCarriedInterestWarning,
     UnusedCapitalGainsProjectionWarning,
     add_capital_gains_projection,
     capital_gains_application_metadata,
@@ -111,7 +124,13 @@ from policyengine_uk.utils.measurement_branches import (
     drop_calculated_years,
     retained_input_variables,
 )
+from policyengine_uk.utils.shared_calculations import (
+    SHARED_CALCULATIONS,
+    forget_shared_calculations,
+)
 from policyengine_uk.utils.subsample import subsample_simulation
+from policyengine_uk.utils.uk_totals import PREFIX as UK_TOTAL_PREFIX
+from policyengine_uk.utils.uk_totals import uk_total_columns
 from policyengine_uk.utils.supplied_inputs import (
     SUPPLIED_INPUT_VARIABLES,
     _visible_branch_names,
@@ -124,6 +143,7 @@ from policyengine_uk.utils.supplied_inputs import (
     keep_population_records,
     model_value_input_records,
 )
+from policyengine_uk.utils.entered_couples import COUPLE_INPUTS, join_couple_entries
 from policyengine_uk.utils.state_pension import (
     ADDON_WEEKLY_BASE,
     COMPONENTS as PENSION_COMPONENTS,
@@ -132,6 +152,26 @@ from policyengine_uk.utils.state_pension import (
     SPLIT_INPUTS,
     has_reformed_pension_type,
     record_split_omissions,
+)
+from policyengine_uk.utils.unrelated_inputs import (
+    after_move,
+    answers_when_filling,
+    before_move,
+    carried_apart,
+    carries_filled_rows,
+    fill_rows,
+    finish_run,
+    forget_omission,
+    has_omissions,
+    households_being_filled,
+    omissions_by_id,
+    record_omissions_by_id,
+    record_unrelated_omissions,
+    households_told_so,
+    separate_households,
+    start_run,
+    unrelated_rows,
+    value_without_input,
 )
 from policyengine_uk.utils.stored_draws import (
     REGISTERED_DRAW_NAMES,
@@ -145,6 +185,15 @@ from policyengine_uk.utils.stored_draws import (
     input_source,
 )
 from policyengine_uk.reforms import create_structural_reforms_from_parameters
+from policyengine_uk.reforms.reforms import (
+    HELPER_VARIABLES,
+    as_it_was,
+    definition_state,
+    on_new_definition,
+    switched_on_reforms,
+    updates,
+    use_restated_sums,
+)
 from policyengine_uk.parameters.gov.simulation.labour_supply_responses.aliases import (
     canonicalize_parameter_changes,
 )
@@ -153,6 +202,7 @@ from .tax_benefit_system import (
     CountryTaxBenefitSystem,
     DEFAULT_DATASET_ENV_VAR,
     parameter_reads_calendar_years,
+    reform_parameter_defines,
 )
 
 
@@ -182,6 +232,19 @@ def _scenario_assignments(scenario) -> list:
     return assignments
 
 
+def _pending_overrides(dated_reforms) -> list:
+    """The changes a scenario's reform dicts leave to its modifier, such as a
+    ``"2027-01-01"`` key (see ``policyengine_uk.utils.dated_reforms``)."""
+    pending = []
+    for dated in dated_reforms or ():
+        _, overrides = dated.read(
+            reform_parameter_defines(),
+            calendar_years=parameter_reads_calendar_years(),
+        )
+        pending += overrides
+    return pending
+
+
 def _canonical_parameter_paths(changes: dict) -> dict:
     """Changes keyed by canonical parameter paths (labour supply aliases)."""
     return canonicalize_parameter_changes(changes)
@@ -199,7 +262,9 @@ class _InputKeyLog(set):
     variable's end, one for a neutralized variable, or one for a sub-period
     that a ``set_input`` helper skips because it already holds an input.
     This set also adds each key to the logs of operations recording writes
-    to its variable or to the whole simulation.
+    to its variable or to the whole simulation. ``Holder.delete_arrays``
+    removes the keys of the inputs it deleted, on every route too. ``changes``
+    counts the inputs stored and the deletions of inputs.
 
     An accepted pension amount replaces any row omissions in a situation.
     Each accepted capital gains input also records its origin. A copy or
@@ -207,13 +272,16 @@ class _InputKeyLog(set):
     when it next accesses the record.
     """
 
-    def __init__(self, keys, logs, record_input):
+    def __init__(self, keys, logs, record_input, inputs_deleted):
         super().__init__(keys)
         self.logs = logs
         self.record_input = record_input
+        self.inputs_deleted = inputs_deleted
+        self.changes = 0
 
     def add(self, key) -> None:
         super().add(key)
+        self.changes += 1
         origin = None
         if self.logs:
             for variable, stored, moved_origin in tuple(self.logs.values()):
@@ -222,6 +290,14 @@ class _InputKeyLog(set):
                     if moved_origin is not None:
                         origin = moved_origin
         self.record_input(*key, origin)
+
+    def difference_update(self, *others) -> None:
+        count = len(self)
+        super().difference_update(*others)
+        # Core calls this for every deletion, of calculated values too.
+        if len(self) < count:
+            self.changes += 1
+            self.inputs_deleted()
 
     def __reduce__(self):
         return set, (list(self),)
@@ -478,6 +554,13 @@ class Simulation(CoreSimulation):
         # overrides from a user modifier's separate from_reform call.
         self._building_dated_reforms = scenario.dated_reforms if scenario else None
         self._construction_reform_state = None
+        # The variables as they were before the scenario's modifier, while it
+        # runs (_install_switched_on_reforms).
+        self._tracks_reform_switches = False
+        self._variables_before_modifier = None
+        self._definitions_before_modifier = None
+        self._installs_each_reform = False
+        self._installed_reforms = frozenset()
 
         self.branch_name = "default"
         self.invalidated_caches = set()
@@ -569,9 +652,13 @@ class Simulation(CoreSimulation):
         structural_reform = create_structural_reforms_from_parameters(
             self.tax_benefit_system.parameters,
             period_(self.default_input_period),
+            _pending_overrides(self._building_dated_reforms),
         )
-        if structural_reform is not None:
-            self.apply_reform(structural_reform)
+        self.apply_reform(structural_reform)
+        self._installed_reforms = structural_reform.installed
+        # From here a call can switch on a reform that the constructor did not
+        # install. The baseline is copied after this, so that it tracks them too.
+        self._tracks_reform_switches = True
 
         self.move_values("capital_gains", "capital_gains_before_response")
         self.move_values("employment_income", "employment_income_before_lsr")
@@ -621,7 +708,10 @@ class Simulation(CoreSimulation):
             if self._construction_reform_state is not None:
                 self._construction_reform_state.refresh_framework(self)
             if after_data_load.simulation_modifier is not None:
-                with self._preserve_stored_inputs():
+                with (
+                    self._preserve_stored_inputs(),
+                    self._track_reform_switches(install_each=True),
+                ):
                     after_data_load.simulation_modifier(self)
                 self._refresh_calculated_values()
         self._refresh_capital_gains_projection()
@@ -689,8 +779,47 @@ class Simulation(CoreSimulation):
             if added:
                 self.input_variables = list(input_variables) + added
 
+    @contextmanager
+    def _track_reform_switches(self, install_each=False):
+        """Share one set of original definitions across a scenario or tuple.
+
+        The switches are installed when the call ends. ``install_each`` also
+        installs them after each reform within it, as the constructor does, so
+        that the next one builds on the switched formula.
+        """
+        if not self._tracks_reform_switches:
+            # The constructor selects the reforms from the parameters itself.
+            yield
+            return
+        if self._variables_before_modifier is not None:
+            # Core calls apply_reform again for each entry of a tuple.
+            yield
+            if self._installs_each_reform:
+                self._install_switched_on_reforms()
+            return
+        # A branch that shares the system follows the constructor it is made in.
+        parent = getattr(self, "parent_branch", None)
+        self._installs_each_reform = install_each or (
+            parent is not None
+            and parent.tax_benefit_system is self.tax_benefit_system
+            and parent._variables_before_modifier is not None
+            and parent._installs_each_reform
+        )
+        self._variables_before_modifier = self.tax_benefit_system.variables.copy()
+        try:
+            self._definitions_before_modifier = {
+                name: definition_state(variable)
+                for name, variable in self._variables_before_modifier.items()
+            }
+            yield
+            self._install_switched_on_reforms()
+        finally:
+            self._variables_before_modifier = None
+            self._definitions_before_modifier = None
+
     def apply_reform(self, reform: dict | tuple | Type[Reform]) -> None:
         """Apply a runtime reform while keeping generated CGT assumptions coherent."""
+        check_reform_names_no_removed_parameter(reform)
         # Reforms that set inputs (disable_simulated_benefits, adjust_budgets)
         # reach the simulation through its tax-benefit system's link. A clone
         # or branch may share its parent's system, so link the system to this
@@ -699,16 +828,97 @@ class Simulation(CoreSimulation):
         linked = getattr(system, "simulation", None)
         system.simulation = self
         try:
-            with self._preserve_stored_inputs():
+            with self._track_reform_switches(), self._preserve_stored_inputs():
                 super().apply_reform(reform)
                 self._refresh_capital_gains_projection()
         finally:
             if linked is not None:
                 system.simulation = linked
+        use_restated_sums(self.tax_benefit_system.variables)
         self._update_split_exports()
         # A reform applied to a built simulation changes it from its baseline.
         if self.compares_with_current_law:
             self.changed_from_baseline = True
+
+    def _install_switched_on_reforms(self) -> None:
+        """Install the dated reforms switched on by a reform or scenario.
+
+        The constructor installs the reforms its parameters switch on before
+        it runs a scenario's modifier. A reform class, or a function that
+        edits the parameters, can switch on one of ``PERIOD_AWARE_REFORMS``
+        only when the modifier runs. It is installed here on the variables as
+        they were before the modifier, and then each variable the modifier
+        has added, replaced or removed is put back. One that the modifier
+        updated without a formula of its own takes the reform's
+        (``on_new_definition``). So the result is as if the reform had been
+        switched on first, as a dictionary switches it on. Reforms that set
+        inputs run once, in the constructor. It runs at the end of the call, in
+        the constructor also after each reform the modifier applies, and before
+        anything a modifier calculates or branches, so that it reads reformed
+        amounts.
+
+        Where a marriage reform came as a class in an earlier call, its switch
+        installs nothing beside it: the class stays as it was supplied, and
+        reads only the rate from the parameters.
+        """
+        before = getattr(self, "_variables_before_modifier", None)
+        if before is None:
+            # A branch made earlier in the modifier shares its parent's system.
+            parent = getattr(self, "parent_branch", None)
+            if (
+                parent is not None
+                and parent.tax_benefit_system is self.tax_benefit_system
+            ):
+                installed = parent._installed_reforms
+                parent._install_switched_on_reforms()
+                if parent._installed_reforms != installed:
+                    self._installed_reforms = parent._installed_reforms
+                    self._invalidate_all_caches()
+            return
+        system = self.tax_benefit_system
+        # Sums the modifier states apply with or without a new reform.
+        use_restated_sums(system.variables)
+        switched_on = switched_on_reforms(
+            system.parameters, period_(self.default_input_period)
+        )
+        new = {
+            switch: reform
+            for switch, reform in switched_on.items()
+            if switch not in self._installed_reforms
+            and HELPER_VARIABLES.get(switch) not in before
+        }
+        if not new:
+            return
+        variables = system.variables
+        modified = variables.copy()
+        states = self._definitions_before_modifier
+        original = {
+            name: as_it_was(variable, states[name]) for name, variable in before.items()
+        }
+        variables.clear()
+        variables.update(original)
+        for reform in new.values():
+            reform.apply(system)
+        self._variables_before_modifier = variables.copy()
+        self._definitions_before_modifier = {
+            name: definition_state(variable) for name, variable in variables.items()
+        }
+        self._installed_reforms = self._installed_reforms.union(new)
+        for name in before.keys() - modified.keys():
+            del variables[name]
+        variables.update(
+            {
+                name: (
+                    on_new_definition(variable, original[name], variables[name])
+                    if name in before and updates(variable, before[name])
+                    else variable
+                )
+                for name, variable in modified.items()
+                if original.get(name) is not variable
+            }
+        )
+        use_restated_sums(variables)
+        self._invalidate_all_caches()
 
     def _update_split_exports(self):
         """Keep a reform's export exclusions local to this simulation."""
@@ -755,6 +965,7 @@ class Simulation(CoreSimulation):
         make it with ``get_branch(name, clone_system=True)``; the drop marks a
         branch with its own system."""
         dropped = super().drop_computed_arrays()
+        forget_shared_calculations(self)
         self.__dict__.pop("_state_pension_split_decisions", None)
         self._forget_cgt_default_records()
         parent = getattr(self, "parent_branch", None)
@@ -768,6 +979,7 @@ class Simulation(CoreSimulation):
 
     def _invalidate_all_caches(self) -> None:
         super()._invalidate_all_caches()
+        forget_shared_calculations(self)
         self.__dict__.pop("_state_pension_split_decisions", None)
         if not self.read_only:
             self._forget_cgt_default_records()
@@ -804,7 +1016,12 @@ class Simulation(CoreSimulation):
     def _user_input_keys(self, keys) -> None:
         if keys is not None:
             logs = _input_key_logs.get(id(self), ())
-            keys = _InputKeyLog(keys, logs, self._record_input)
+            keys = _InputKeyLog(
+                keys,
+                logs,
+                self._record_input,
+                lambda: forget_shared_calculations(self),
+            )
         self.__dict__["_user_input_keys"] = keys
 
     @_user_input_keys.deleter
@@ -836,6 +1053,7 @@ class Simulation(CoreSimulation):
         try:
             super().delete_arrays(variable, period)
         finally:
+            forget_shared_calculations(self)
             # A reformed type can depend on any input. During a calculation
             # keep the narrower rule above, including on marginal-rate branches.
             if (holder is not None and stored_before != holder._stored_keys()) or (
@@ -887,6 +1105,7 @@ class Simulation(CoreSimulation):
         # the other's values or records.
         populations, adopted = copy_other_populations(self, populations)
         super().build_from_populations(populations)
+        forget_shared_calculations(self)
         self.__dict__.pop("_state_pension_split_decisions", None)
         # Formulas read the fast cache, so drop what it holds for the replaced
         # populations, as _start_new_population does.
@@ -896,6 +1115,11 @@ class Simulation(CoreSimulation):
         # the values the new populations hold, and only those: an equal value
         # a rebuild stores later (from a situation or a frame) is supplied.
         keep_population_records(self, adopted)
+        self._has_unrelated_omissions = any(
+            has_omissions(holder)
+            for population in populations.values()
+            for holder in population._holders.values()
+        )
         unchanged = {
             name
             for population in populations.values()
@@ -979,9 +1203,12 @@ class Simulation(CoreSimulation):
                 if external or refresh_split
                 else nullcontext(stored)
             )
+            # _record_input marks each slot this stores.
+            self._entry_lost_fractions = lost_fractions(value)
             with recording as stored:
                 super().set_input(variable_name, period, value)
         finally:
+            self._entry_lost_fractions = None
             forget_replaced_model_values(self, variable_name, records)
             if stored and refresh_split:
                 # The split inspects stores without calling their formulas.
@@ -996,12 +1223,18 @@ class Simulation(CoreSimulation):
         hold_identifiers_in(self, variable_name, period)
 
     def clone(self, *args, **kwargs) -> "Simulation":
+        self._install_switched_on_reforms()
         clone = super().clone(*args, **kwargs)
         clone._construction_reform_state = copy.deepcopy(
             getattr(self, "_construction_reform_state", None)
         )
+        clone._variables_before_modifier = None
+        clone._definitions_before_modifier = None
         copy_model_values(self, clone)
+        clone._filling_unrelated_rows = set()
         clone.__dict__.pop("_state_pension_split_ignored_warned", None)
+        # The branches this simulation's formulas share stay its own.
+        clone.__dict__.pop(SHARED_CALCULATIONS, None)
         clone._cgt_input_provenance = copy.deepcopy(
             getattr(self, "_cgt_input_provenance", {})
         )
@@ -1153,12 +1386,133 @@ class Simulation(CoreSimulation):
         stored = self.get_holder(variable.name).get_array(source, self.branch_name)
         return stored * self._index_growth(index_name, source, period)
 
+    def _is_one_year_input(self, variable, period) -> bool:
+        # Preserve existing UC awards in these two years until the model
+        # can determine the minimum income floor by assessment period. A
+        # start-up period running on 13 March 2020 kept its remaining months for
+        # after the floor returned in August 2021 (SI 2021/807 reg 2(2)(b)).
+        if variable.name in {
+            "uc_is_in_pregnancy_or_post_confinement_period",
+            "uc_is_in_startup_period",
+        } and period.start.year in (2020, 2021):
+            return False
+        # A year-specific input that no formula decides in this period: neither
+        # its own nor one a reform gives it. Those that data report too are
+        # year-specific only in a household situation.
+        return (
+            (
+                variable.name in YEAR_SPECIFIC_INPUTS
+                or (
+                    variable.name in HOUSEHOLD_YEAR_SPECIFIC_INPUTS
+                    and not built_from_data(self)
+                )
+            )
+            and variable.definition_period == "year"
+            and variable.get_formula(period) is None
+            and not variable.adds
+            and not variable.subtracts
+        )
+
+    def _one_year_input(self, variable, period):
+        # The input entered for this period's year, or the default once an
+        # earlier one has ended. With none entered by this year, None leaves the
+        # default to Core, which doesn't cache it: a cached one would be
+        # exported, and read back as an entry. An input belongs to the year it
+        # starts in, so one entered by months doesn't reach the next. One
+        # entered for several years belongs to each. Where two cover the year,
+        # the one that starts last applies. An entry for exactly the year comes
+        # first: Core reads it without asking here (_join_one_year_rows).
+        holder = self.get_holder(variable.name)
+        year = period.start.year
+        entered = [
+            source
+            for source in holder.get_input_periods(self.branch_name)
+            if source.start.year <= year
+            and holder.get_array(source, self.branch_name) is not None
+        ]
+        if not entered:
+            return None
+        self._record_derived(variable.name)
+
+        def covers(source):
+            if source.unit == "eternity":
+                return True
+            years = source.size if source.unit == "year" else source.size / 12
+            return year < source.start.year + years
+
+        sources = [source for source in entered if covers(source)]
+        if not sources:
+            return holder.default_array()
+        source = max(sources, key=lambda source: (source.start, source.stop))
+        return holder.get_array(source, self.branch_name)
+
+    def _uk_total_without_weights(self, variable, period):
+        # A UK total's own index grows it with population, as Core grows the
+        # household weights. Data with no weights count each household as one
+        # in every year, so there the total grows like the column it sums. A
+        # situation's household is not the whole UK: its total grows with the
+        # UK's population, whether or not the household has a weight. A reform's
+        # own variable can share the prefix and keeps its own index.
+        if not built_from_data(self) or variable.name not in uk_total_columns():
+            return None
+        # Weights set later for this year or an earlier one change the result.
+        self._record_derived("household_weight")
+        if self._latest_source("household_weight", period) is not None:
+            return None
+        self._record_derived(variable.name)
+        source = self._latest_source(variable.name, period)
+        if source is None:
+            return None
+        column = self.tax_benefit_system.variables[
+            variable.name.removeprefix(UK_TOTAL_PREFIX)
+        ]
+        stored = self.get_holder(variable.name).get_array(source, self.branch_name)
+        return stored * self._index_growth(column.uprating, source, period)
+
     def _run_formula(self, variable, population, period):
+        if self._is_one_year_input(variable, period):
+            entered = self._one_year_input(variable, period)
+            if entered is not None:
+                return entered
         if variable.name in STORED_HOUSEHOLD_TOTALS:
             stored = self._stored_household_total(variable, period)
             if stored is not None:
                 return stored
-        result = super()._run_formula(variable, population, period)
+        if getattr(self, "_has_unrelated_omissions", False):
+            answers, token = start_run(
+                self, answers_when_filling(self, variable.name, period)
+            )
+            try:
+                result = super()._run_formula(variable, population, period)
+            except (CycleError, SpiralError):
+                raise
+            except Exception:
+                # This run read several households' entries together. If no
+                # household has that combination, its error is nobody's, and
+                # each one is worked out with its own entries below.
+                needed = households_being_filled(self, variable.name, period)
+                if households_told_so(self, answers, needed).any():
+                    raise
+                result = None
+            finally:
+                finish_run(token)
+            if answers.asked:
+                run = super()._run_formula
+                result = separate_households(
+                    self,
+                    variable,
+                    period,
+                    result,
+                    answers,
+                    lambda: run(variable, population, period),
+                    households_being_filled(self, variable.name, period),
+                )
+        else:
+            result = super()._run_formula(variable, population, period)
+        if result is None and variable.name.startswith(UK_TOTAL_PREFIX):
+            return self._uk_total_without_weights(variable, period)
+        if result is None and getattr(self, "_has_unrelated_omissions", False):
+            result = carried_apart(self, variable, period)
         if (
             result is not None
             or variable.name != SAVINGS_INTEREST
@@ -1198,7 +1552,26 @@ class Simulation(CoreSimulation):
     def _record_input(
         self, variable: str, branch: str, period: Period, origin: Optional[dict]
     ) -> None:
-        if variable in (FLAT_SHARE, ADDON_WEEKLY_BASE):
+        forget_omission(self.get_holder(variable), branch, period)
+        forget_shared_calculations(self)
+        mark_entry(
+            self,
+            variable,
+            branch,
+            period,
+            self.__dict__.get("_entry_lost_fractions"),
+        )
+        if variable in (
+            FLAT_SHARE,
+            ADDON_WEEKLY_BASE,
+            "benunit_rent",
+            "is_claimant_or_partner",
+            "pip_m_category",
+            "adp_mobility_category",
+            "is_in_full_time_education",
+            "maintenance_loan_sponsor_income",
+            *COUPLE_INPUTS,
+        ):
             # An accepted array write supplies every row, even for an
             # unchanged zero. Clones share the old mapping until a write.
             holder = self.get_holder(variable)
@@ -1737,6 +2110,45 @@ class Simulation(CoreSimulation):
             self._invalidate_all_caches()
             self._update_split_exports()
 
+    def _join_one_year_rows(self, builder):
+        # Core fills omitted rows with defaults. Resolve overlapping periods
+        # while the builder still distinguishes those rows from explicit zeros.
+        # An exact annual input bypasses _run_formula, so join it here too.
+        for name in ONE_YEAR_FACTS.intersection(builder.input_rows):
+            holder = self.get_holder(name)
+            variable = holder.variable
+            rows = builder.input_rows[name]
+            if variable.definition_period != YEAR or len(rows) < 2:
+                continue
+            stride = builder.entity_counts[variable.entity.plural]
+            positions = np.arange(holder.population.count) % stride
+            by_year = {}
+            for key, (_, given) in rows.items():
+                source = period_(key)
+                if source.unit == "day" or (
+                    source.unit == "month" and source.size < 12
+                ):
+                    source = source.start.period(YEAR)
+                array = holder.get_array(source, self.branch_name)
+                if array is None:
+                    continue
+                mask = np.isin(positions, list(given))
+                years = source.size if source.unit == YEAR else source.size // 12
+                for year in range(source.start.year, source.start.year + years):
+                    by_year.setdefault(year, []).append((source, mask, array))
+            for year, entries in by_year.items():
+                annual = period_(year)
+                if len(entries) < 2 or not self._is_one_year_input(variable, annual):
+                    continue
+                result = holder.default_array()
+                # Core prefers an exact match, then the latest starting input.
+                for source, mask, array in sorted(
+                    entries,
+                    key=lambda item: (item[0] == annual, item[0].start, item[0].stop),
+                ):
+                    result[mask] = array[mask]
+                holder.set_input(annual, result, self.branch_name)
+
     def build_from_situation(self, situation: Dict) -> None:
         """Build simulation from a situation dictionary.
 
@@ -1745,14 +2157,32 @@ class Simulation(CoreSimulation):
         """
         self._start_new_population(built_from_dataset=False)
         self.build_from_populations(self.tax_benefit_system.instantiate_entities())
+        # Import here to avoid circular dependency
         from policyengine_core.simulations.simulation_builder import (
             SimulationBuilder,
-        )  # Import here to avoid circular dependency
+        )
+        from policyengine_uk.utils.situation_builder import with_everyone_in_a_group
 
         builder = SimulationBuilder()
+        situation = with_everyone_in_a_group(
+            self.tax_benefit_system, situation, builder
+        )
         builder.default_period = self.default_input_period
         builder.build_from_dict(self.tax_benefit_system, situation, self)
-        record_split_omissions(self.persons, situation, builder)
+        self._join_one_year_rows(builder)
+        record_split_omissions(
+            self.persons,
+            situation,
+            builder,
+            extra_names=(
+                "is_claimant_or_partner",
+                "is_in_full_time_education",
+                "pip_m_category",
+                "adp_mobility_category",
+            ),
+        )
+        record_entered_fractions(self, situation, builder)
+        join_couple_entries(self)
         self.has_axes = builder.has_axes
         self._capture_cgt_supplied_inputs()
 
@@ -1764,6 +2194,12 @@ class Simulation(CoreSimulation):
         # defaults there, a value core never stored (a later year holds the
         # input), so its record was never shown; the caller calculated nothing.
         self._forget_cgt_default_records(period=self.default_input_period)
+        # Last, so that building the simulation calculates none of the values
+        # an input was not given for.
+        record_unrelated_omissions(self, builder)
+        self.dataset._unrelated_omissions = omissions_by_id(
+            self, self.default_input_period
+        )
 
     def build_from_dataset_source(
         self, dataset_source: Union[str, os.PathLike]
@@ -1987,6 +2423,20 @@ class Simulation(CoreSimulation):
             for name in components:
                 self.calculate(name, stored_period)
 
+    def input_to_export(self, variable_name: str, period: Period, values):
+        """``values``, the input recorded for the variable and period, as a
+        reloaded simulation has to be given it. An export holds a whole array,
+        so the rows a situation gave nothing for take the values this
+        simulation works out for them, not the default stored there."""
+        holder = self.get_holder(variable_name)
+        if unrelated_rows(holder, period, self.branch_name) is None:
+            return values
+        worked_out = np.asarray(self.calculate(variable_name, period))
+        variable = self.tax_benefit_system.get_variable(variable_name)
+        if variable.value_type is CoreEnum:
+            return variable.possible_values.encode(worked_out)
+        return worked_out
+
     def to_input_dataframe(
         self, include_computed_variables: bool = False
     ) -> pd.DataFrame:
@@ -1995,7 +2445,8 @@ class Simulation(CoreSimulation):
 
         Export supplied values, including overrides of variables with formulas,
         for the periods they were set for. Calculated caches and values stored
-        by the model itself are not supplied inputs.
+        by the model itself are not supplied inputs. The new claimants the model
+        draws are exported all the same (``EXPORTED_MODEL_VALUES``).
         The identifiers are also given for every whole year a column names,
         where a simulation built from the frame holds them, so that the
         default export loads back to a simulation that exports the same
@@ -2092,10 +2543,42 @@ class Simulation(CoreSimulation):
         )
         self._savings_income_projection = savings_income_projection
 
-        # Match payroll reports on the original IDs. Core stores only their
+        # Match year-specific reports on the original IDs. Core stores only their
         # low 32 bits, and casting a large float directly can lose even those.
-        payroll = "employment_income_tax_paid"
-        payroll_ids = {}
+        preserved = (ONE_YEAR_FACTS | {"employment_income_tax_paid"}).intersection(data)
+        report_ids = {
+            self.tax_benefit_system.variables[name].entity.key: {}
+            for name in preserved
+            if name in self.tax_benefit_system.variables
+        }
+
+        def of_its_year(by_period, period, name):
+            # What is stored for the period itself, for one that starts on the same
+            # day (Core stores a month of a yearly input as a year from that
+            # month), or for the year it starts in.
+            if period in by_period:
+                return by_period[period]
+            for stored, value in by_period.items():
+                if stored.start == period.start:
+                    return value
+            annual = period_(period.start.year)
+            if annual in by_period or name not in ONE_YEAR_FACTS:
+                return by_period.get(annual)
+            # An annual report may have identifiers only for a month.
+            # Never guess between conflicting orders in the same year.
+            candidates = [
+                value
+                for stored, value in by_period.items()
+                if stored.start.year == period.start.year
+            ]
+            if not candidates:
+                return None
+            if any(
+                not np.array_equal(candidates[0], other) for other in candidates[1:]
+            ):
+                raise ValueError(f"Ambiguous identifier order for {name} in {annual}")
+            return candidates[0]
+
         for variable in data:
             for time_period in data[variable]:
                 if variable not in self.tax_benefit_system.variables:
@@ -2105,18 +2588,24 @@ class Simulation(CoreSimulation):
                 # Leave scalars for Core to normalize and validate against
                 # the population size; only arrays have a group row order.
                 if entity in group_orders and np.ndim(values) > 0:
-                    order = group_orders[entity].get(
-                        time_period, group_orders[entity][first_time_period]
-                    )
+                    orders = group_orders[entity]
+                    if variable in preserved:
+                        # A month's rows follow the identifiers of its year.
+                        orders = {period_(key): orders[key] for key in orders}
+                        order = of_its_year(orders, period_(time_period), variable)
+                    else:
+                        order = orders.get(time_period)
+                    if order is None:
+                        order = group_orders[entity][first_time_period]
                     values = np.asarray(values)[order]
                 if variable in ENTITY_ID_VARIABLES and (
                     time_period == first_time_period
-                    or (variable == "person_id" and payroll in data)
+                    or (variable == f"{entity}_id" and entity in report_ids)
                 ):
                     period = period_(time_period)
                     values = whole_identifiers(variable, values, period.start.year)
-                    if variable == "person_id":
-                        payroll_ids[period] = values
+                    if variable == f"{entity}_id" and entity in report_ids:
+                        report_ids[entity][period] = values
                 self.set_input(variable, time_period, values)
 
         # Now convert to the new UKSingleYearDataset
@@ -2127,21 +2616,23 @@ class Simulation(CoreSimulation):
         # actually stored, so a later report neither disappears nor causes
         # the first year's default to become a supplied input.
         reports = {}
-        if payroll in self.input_variables:
-            self.input_variables.remove(payroll)
-            holder = self.get_holder(payroll)
-            base_ids = payroll_ids[period_(first_time_period)]
+        for name in preserved.intersection(self.input_variables):
+            self.input_variables.remove(name)
+            holder = self.get_holder(name)
+            entity = holder.variable.entity.key
+            ids_by_period = report_ids[entity]
+            base_ids = ids_by_period[period_(first_time_period)]
             for period in holder.get_input_periods(self.branch_name):
                 report = holder.get_array(period, self.branch_name)
-                # The rebuild keeps the first year's people. Only a period
-                # without stored IDs implicitly uses their original order.
-                ids = payroll_ids.get(period)
+                # The rebuild keeps the first year's rows. Only a period
+                # in a year without stored IDs implicitly uses their original order.
+                ids = of_its_year(ids_by_period, period, name)
                 if ids is not None and ids is not base_ids:
                     positions = identifier_positions(ids, base_ids)
                     report = np.where(
                         positions >= 0, report[positions], holder.variable.default_value
                     )
-                reports[period] = report
+                reports[name, period] = report
 
         dataset = UKSingleYearDataset.from_simulation(
             self,
@@ -2151,16 +2642,19 @@ class Simulation(CoreSimulation):
             _for_rebuild=True,
         )
         multi_year_dataset = self._extend_dataset_with_cgt_provenance(dataset)
-        for year in multi_year_dataset.years:
-            report = reports.pop(period_(year), None)
-            if report is not None:
-                multi_year_dataset[year].person[payroll] = report
+        for name, period in list(reports):
+            year = period.start.year
+            if year in multi_year_dataset.years and period == period_(year):
+                entity = self.get_holder(name).variable.entity.key
+                getattr(multi_year_dataset[year], entity)[name] = reports.pop(
+                    (name, period)
+                )
 
         self.dataset = multi_year_dataset
         self.build_from_multi_year_dataset(multi_year_dataset)
         # Reports outside the projection horizon still apply in their own year.
-        for period, report in reports.items():
-            self.set_input(payroll, period, report)
+        for (name, period), report in reports.items():
+            self.set_input(name, period, report)
         self._restore_cgt_extension_provenance(multi_year_dataset)
 
     def build_from_single_year_dataset(self, dataset: UKSingleYearDataset) -> None:
@@ -2170,11 +2664,15 @@ class Simulation(CoreSimulation):
             dataset: UKSingleYearDataset containing one year of data
         """
 
+        # The snapshot of a situation says who was given nothing for an input.
+        omissions = getattr(dataset, "_unrelated_omissions", None)
+        year = int(dataset.time_period)
         dataset = self._extend_dataset_with_cgt_provenance(dataset)
         _pre_encode_enum_columns(dataset, self.tax_benefit_system)
         self.dataset = dataset
         self.build_from_multi_year_dataset(dataset)
         self._restore_cgt_extension_provenance(dataset)
+        record_omissions_by_id(self, omissions, year)
 
     def build_from_multi_year_dataset(self, dataset: UKMultiYearDataset) -> None:
         """Build simulation from a multi-year UK dataset.
@@ -2260,7 +2758,9 @@ class Simulation(CoreSimulation):
         cached for the previous one, so rebuilding in place (e.g. a clone)
         never reads arrays sized for the old population."""
         self.built_from_dataset = built_from_dataset
+        self.__dict__.pop("_has_unrelated_omissions", None)
         self.__dict__.pop("_state_pension_split_decisions", None)
+        self.__dict__.pop("_entered_fractions", None)
         if getattr(self, "_fast_cache", None) is not None:
             self._fast_cache = {}
         if getattr(self, "_user_input_keys", None) is not None:
@@ -2479,15 +2979,20 @@ class Simulation(CoreSimulation):
             variable_donor: Variable to move values from.
             variable_target: Variable to move values to.
         """
+        # The write covers the whole array, but a household that a situation
+        # gave no donor value keeps what it was given for the recipient.
+        kept = before_move(self, variable_donor, variable_target)
         if (
             variable_donor not in CGT_DATASET_INPUTS
             or variable_target not in CGT_INPUTS
         ):
+            marks = self.__dict__.get("_entered_fractions")
             self._move_default_values(variable_donor, variable_target)
-            return
-
-        for simulation in list(self.branches.values()) + [self]:
-            simulation._move_cgt_values(variable_donor, variable_target)
+            move_marks(self, marks, variable_donor, variable_target)
+        else:
+            for simulation in list(self.branches.values()) + [self]:
+                simulation._move_cgt_values(variable_donor, variable_target)
+        after_move(self, variable_target, kept)
 
     def _move_default_values(self, variable_donor: str, variable_target: str) -> None:
         """Move ordinary default slots using snapshots and actual input stores."""
@@ -2664,7 +3169,114 @@ class Simulation(CoreSimulation):
                         self.calculate(name, source)
                     if split:
                         return self.calculate(variable_name, source)
+        if getattr(self, "_has_unrelated_omissions", False):
+            value = self._value_with_unrelated_rows(variable_name, period)
+            if value is not None:
+                return value
         return super()._calculate(variable_name, period)
+
+    def _value_with_unrelated_rows(self, variable_name: str, period: Period):
+        """The input a situation gave some households, with the others' rows
+        worked out as if it had not been entered. None where the engine's own
+        answer stands (see ``policyengine_uk.utils.unrelated_inputs``)."""
+        population = self.get_variable_population(variable_name)
+        holder = population._holders.get(variable_name)
+        if holder is None or not has_omissions(holder):
+            return None
+        variable = self.tax_benefit_system.get_variable(variable_name)
+        if (
+            period.unit != variable.definition_period
+            # An input given for several years at once is stored for all of
+            # them, and a formula works out one year.
+            or period.size != 1
+            or variable.is_neutralized
+            or self._abolished(variable_name, period)
+        ):
+            return None
+        stored = holder.get_array(period, self.branch_name)
+        missing = unrelated_rows(holder, period, self.branch_name)
+        if stored is not None and missing is None:
+            return None
+        if stored is None and not carries_filled_rows(self, variable, holder, period):
+            return None
+        filling = self.__dict__.setdefault("_filling_unrelated_rows", set())
+        if (variable_name, period) in filling:
+            return None
+        # Core skips the fast cache for a mapped or traced read.
+        kept = (getattr(self, "_fast_cache", None) or {}).get((variable_name, period))
+        if kept is not None:
+            return kept
+        state = self._calculation_start()
+        filling.add((variable_name, period))
+        try:
+            value = value_without_input(self, variable, holder, period)
+        finally:
+            filling.discard((variable_name, period))
+            # A formula that reads its own earlier years ends in a spiral when
+            # none holds an input. Core then deletes what every calculation on
+            # the stack stored, which must not take the entered input.
+            if stored is not None and self.invalidated_caches:
+                self.invalidated_caches.discard((variable_name, period))
+        if stored is None:
+            if value is None:
+                return None
+        else:
+            # Without a value to work out, it is the default. Core can store
+            # something else there: a share of the default it spread over the
+            # months, or a copy of the value given to a group listed before.
+            if value is None:
+                value = holder.default_array()
+            value = fill_rows(missing, value, stored)
+        # The holder keeps the input as entered, so only the fast cache holds
+        # this. Number it as a store, so that what reads it counts as later
+        # and an input that changes it drops both.
+        holder._record_store(period, next_sequence_number())
+        if hasattr(self, "_fast_cache") and self._may_keep(state):
+            self._fast_cache[(variable_name, period)] = value
+        return value
+
+    def _capital_gains_projection_span(self, variable_name: str, period: Period):
+        """The years a selected projection has to cover to give this input: the
+        last one entered and the one asked for. None where it isn't needed."""
+        if (
+            self.tax_benefit_system.capital_gains_projection is None
+            or variable_name not in CGT_INPUTS
+        ):
+            return None
+        holder = self.get_holder(variable_name)
+        annual_period = period.this_year
+        if holder.get_array(annual_period, self.branch_name) is not None:
+            return None
+        entered = [
+            p.start.year
+            for p in holder.get_input_periods(self.branch_name)
+            if p.unit == "year"
+            and p.start < annual_period.start
+            and holder.get_array(p, self.branch_name) is not None
+        ]
+        return (max(entered), annual_period.start.year) if entered else None
+
+    def _carried_interest_beyond_projection(self, period: Period) -> bool:
+        """Whether a gains projection the caller selected can't give this year.
+
+        Capital Gains Tax stops there. Income Tax didn't read gains before
+        2026-27 and goes on without the carried interest, with a warning.
+        """
+        projection = self.tax_benefit_system.capital_gains_projection
+        spans = [
+            self._capital_gains_projection_span(name, period) for name in CGT_INPUTS
+        ]
+        if all(span is None or projection.covers(*span) for span in spans):
+            return False
+        warnings.warn(
+            f"Capital gains projection {projection.name!r} ends in "
+            f"{projection.end_year}. Income Tax and National Insurance for "
+            f"{period.start.year} leave out carried interest. Enter the year's gains "
+            "or select a projection that covers it.",
+            UnprojectedCarriedInterestWarning,
+            stacklevel=2,
+        )
+        return True
 
     def calculate(
         self,
@@ -2685,6 +3297,7 @@ class Simulation(CoreSimulation):
             self._refresh_calculated_values()
         tracer: SimpleTracer = self.tracer
         if len(tracer.stack) == 0:
+            self._install_switched_on_reforms()
             # Only decode enums to string values when we're not within
             # the simulation tree.
             decode_enums = True
@@ -2696,23 +3309,12 @@ class Simulation(CoreSimulation):
 
         # A cache hit in Core can bypass both formula and period validation.
         if variable_name in RECLAIM_VARIABLES:
-            check_reclaim_start(period)
+            check_reclaim_calculation(variable_name, period)
 
-        projection = self.tax_benefit_system.capital_gains_projection
-        if projection is not None and variable_name in CGT_INPUTS:
-            holder = self.get_holder(variable_name)
-            annual_period = period.this_year
-            if holder.get_array(annual_period, self.branch_name) is None:
-                earlier_inputs = [
-                    p
-                    for p in holder.get_input_periods(self.branch_name)
-                    if p.unit == "year"
-                    and p.start < annual_period.start
-                    and holder.get_array(p, self.branch_name) is not None
-                ]
-                if earlier_inputs:
-                    source_year = max(p.start.year for p in earlier_inputs)
-                    projection.validate_span(source_year, annual_period.start.year)
+        span = self._capital_gains_projection_span(variable_name, period)
+        if span is not None:
+            projection = self.tax_benefit_system.capital_gains_projection
+            projection.validate_span(*span)
 
         if variable_name in SUPPLIED_INPUT_VARIABLES:
             # Rebuilding the populations leaves the input records of the
@@ -2784,7 +3386,7 @@ class Simulation(CoreSimulation):
     def calculate_add(self, variable_name: str, period: Period = None, *args, **kwargs):
         # Core splits the period into months starting on the first.
         if variable_name in RECLAIM_VARIABLES:
-            check_reclaim_start(period)
+            check_reclaim_calculation(variable_name, period)
         if variable_name in REGISTERED_DRAW_NAMES and built_from_data(self):
             check_option_request(self, variable_name, "calculate_add")
         with calculation():

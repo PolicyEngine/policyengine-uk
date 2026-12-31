@@ -6,11 +6,36 @@ values:
       reference:
         - title: Plan 5 student loan repayment threshold
           href: https://www.gov.uk/government/publications/student-loan-and-postgraduate-loan-thresholds/student-loan-and-postgraduate-loan-thresholds-for-the-2024-to-2025-academic-year
+  2027-04-06:
+    value: 26_025
+    metadata:
+      reference:
+        - title: Student Loans Repayment Threshold Announcement, 12 November 2026
+          href: https://www.gov.uk/government/news/student-loans-repayment-threshold-announcement
+        - title: The Education (Student Loans) (Repayment) Regulations 2009, Schedule 1A
+          href: https://www.legislation.gov.uk/uksi/2009/470/schedule/1A
 metadata:
   label: Plan 5 threshold
   unit: currency-GBP
   period: year
-  uprating: gov.economic_assumptions.indices.obr.rpi
+  # Each 6 April the threshold rises by the RPI increase between the two
+  # Marches before the start of the previous tax year, rounded up to the
+  # nearest £5 (SI 2009/470 reg. 8B and Sch. 1A).
+  # The model has calendar-year RPI, so April of year Y takes growth in year
+  # Y - 1, the year of the later March.
+  uprating:
+    parameter: gov.economic_assumptions.indices.obr.rpi
+    at_defined_interval:
+      start: "0001-01-01"
+      end: "0002-01-01"
+      enactment: "0003-04-06"
+    rounding:
+      type: upwards
+      interval: 5
   reference:
     - title: GOV.UK Student loan repayment thresholds
       href: https://www.gov.uk/repaying-your-student-loan/what-you-pay
+    - title: The Education (Student Loans) (Repayment) Regulations 2009, Schedule 1A
+      href: https://www.legislation.gov.uk/uksi/2009/470/schedule/1A
+    - title: The Education (Student Loans) (Repayment) Regulations 2009, regulation 8B
+      href: https://www.legislation.gov.uk/uksi/2009/470/regulation/8B

@@ -1,0 +1,39 @@
+description: >-
+  Weekly ESA components in the working-age Council Tax Reduction applicable
+  amount in Kingston upon Thames. The 2025-26 and 2026-27 schemes print £29.55
+  for work-related activity and £39.20 for support. The introduction uprates
+  personal allowances and premiums without naming components. The model
+  extends that policy to components using Housing Benefit rates of £36.55
+  and £48.50 in 2025-26 and £37.95 and £50.35 in 2026-27.
+metadata:
+  label: Kingston upon Thames Council Tax Reduction ESA components
+work_related_activity:
+  description: Weekly work-related activity component for a qualifying applicant or partner in Kingston upon Thames.
+  values:
+    0001-01-01: 0
+    2025-04-01: 36.55
+    2026-04-01: 37.95
+  metadata:
+    label: Kingston upon Thames Council Tax Reduction work-related activity component
+    unit: currency-GBP
+    period: week
+    uprating: gov.benefit_uprating_cpi
+    reference: &sources
+      - title: Kingston upon Thames Council Tax Reduction Scheme 2025-26, introduction and Schedule 3 paragraphs 1, 2, 17 and 18 to 24
+        href: https://www.kingston.gov.uk/sites/default/files/2025-04/Council_Tax_Reduction_Scheme_2025_26.pdf
+      - title: Kingston upon Thames Council Tax Reduction Scheme 2026-27, introduction and Schedule 3 paragraphs 1, 2, 17 and 18 to 24
+        href: https://www.kingston.gov.uk/sites/default/files/2026-03/Council%20Tax%20Reduction%20Scheme%202026%20-%202027.pdf
+      - title: Housing Benefit Regulations 2006, Schedule 3 Part 6
+        href: https://www.legislation.gov.uk/uksi/2006/213/schedule/3/part/6
+support:
+  description: Weekly support component for a qualifying applicant or partner in Kingston upon Thames.
+  values:
+    0001-01-01: 0
+    2025-04-01: 48.50
+    2026-04-01: 50.35
+  metadata:
+    label: Kingston upon Thames Council Tax Reduction support component
+    unit: currency-GBP
+    period: week
+    uprating: gov.benefit_uprating_cpi
+    reference: *sources

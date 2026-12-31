@@ -154,8 +154,8 @@ def situation(h, year, with_added):
 def calculate(h, year, with_added):
     sim = Simulation(situation=situation(h, year, with_added))
     values = {v: np.asarray(sim.calculate(v, year), dtype=float) for v in HOST_OUTPUTS}
-    values["is_uc_non_dependant_of_household_head"] = np.asarray(
-        sim.calculate("is_uc_non_dependant_of_household_head", year)
+    values["uc_non_dependant_claim"] = np.asarray(
+        sim.calculate("uc_non_dependant_claim", year)
     )
     return values
 
@@ -174,4 +174,4 @@ def test_a_commercial_lodgers_child_changes_nothing_for_the_heads_universal_cred
         )
     # The added person comes after the members of the first lodger unit.
     added = len(h["head_unit"]) + len(h["others"][0])
-    assert not with_child["is_uc_non_dependant_of_household_head"][added]
+    assert with_child["uc_non_dependant_claim"][added] != 1

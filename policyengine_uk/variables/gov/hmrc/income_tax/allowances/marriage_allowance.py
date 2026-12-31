@@ -29,8 +29,9 @@ class marriage_allowance(Variable):
     label = "Marriage Allowance received"
     documentation = (
         "The transferable amount this person's spouse or civil partner gives "
-        "up under a Marriage Allowance election. This person's tax falls by "
-        "the appropriate percentage of it (marriage_allowance_tax_reduction); "
+        "up under a Marriage Allowance election. This person's tax reduction "
+        "at Step 6 is the appropriate percentage of it "
+        "(marriage_allowance_tax_reduction); "
         "the allowance itself does not come off their taxable income."
     )
     definition_period = YEAR

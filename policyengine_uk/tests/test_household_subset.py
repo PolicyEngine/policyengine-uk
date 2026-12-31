@@ -36,6 +36,7 @@ import pandas as pd
 import pytest
 from hypothesis import HealthCheck, given, settings
 from hypothesis import strategies as st
+from policyengine_core.periods import period
 
 import policyengine_uk
 from policyengine_uk import CountryTaxBenefitSystem, Microsimulation, Simulation
@@ -44,6 +45,7 @@ from policyengine_uk.utils.household_subset import (
     TAKEN_FROM_WHOLE_POPULATION,
     WHOLE_POPULATION,
     WHOLE_POPULATION_VARIABLES,
+    _has_record,
     household_subset,
 )
 
@@ -355,10 +357,16 @@ def test_every_formula_that_reads_beyond_its_households_is_listed():
 # reads there: a calculation depth (Simulation.set_input), branch names or
 # whether the parent may differ from current law (its changed_from_baseline,
 # read by Simulation.drop_computed_arrays), which are the same in a household
-# subset, or an ancestor's labour supply response (response_source), which a
-# subset takes from the whole population instead.
+# subset, which reforms are installed on the system that a branch shares with its
+# parent (Simulation._install_switched_on_reforms and _track_reform_switches), or an ancestor's labour supply response (response_source), which a subset takes
+# from the whole population instead.
 REVIEWED_ANCESTOR_WALKS = {
-    "simulation.py": {"drop_computed_arrays", "set_input"},
+    "simulation.py": {
+        "_install_switched_on_reforms",
+        "_track_reform_switches",
+        "drop_computed_arrays",
+        "set_input",
+    },
     "utils/aggregate_impact/guard.py": {"_visible_branches"},
     "utils/labour_supply_responses.py": {"response_source"},
     "utils/supplied_inputs.py": {"_visible_branch_names"},
@@ -463,22 +471,46 @@ def test_dropped_subset_releases_branch_arrays():
     )
 
 
-def test_subset_falls_back_when_reported_benefit_inputs_present():
-    simulation = Simulation(
-        situation=situation([NO_CHOICE, COUPLE, EMPLOYED], 2026),
-        reform={
-            "gov.hmrc.income_tax.rates.uk[0].rate": {"2026-01-01.2100-12-31": 0.21}
-        },
-    )
-    people = np.array([False, True, True, False])
-    simulation._reported_benefit_inputs = {"2026": True}
-    with household_subset(simulation, "reported_parent", people) as subset:
-        assert subset.simulation is simulation
-        assert subset.person is None
-    del simulation._reported_benefit_inputs
-    simulation.baseline._reported_benefit_inputs = {"2026": True}
-    with household_subset(simulation, "reported_baseline", people) as subset:
-        assert subset.simulation is simulation
-        assert subset.person is None
-    assert "reported_baseline" not in simulation.branches
-    assert "reported_baseline" not in simulation.baseline.branches
+def test_empty_holders_are_created_only_when_the_subset_needs_them():
+    simulation = Simulation(situation=situation([NO_CHOICE, COUPLE], 2026))
+    name = "gift_aid_charge"
+    original = simulation.get_holder(name)
+    people = np.array([False, True, True])
+    with household_subset(simulation, "couple", people) as homes:
+        assert name not in homes.simulation.populations["person"]._holders
+        assert np.array_equal(homes.simulation.calculate(name, 2026), [0, 0])
+    assert simulation.get_holder(name) is original
+
+
+@pytest.mark.parametrize(
+    "record,kept_rows",
+    [
+        ("_split_omissions", True),
+        ("_unrelated_omissions", True),
+        ("_a_record_added_later", False),
+    ],
+)
+def test_a_holder_with_a_record_but_no_value_stays_in_the_subset(record, kept_rows):
+    simulation = Simulation(situation=situation([NO_CHOICE, COUPLE], 2026))
+    holder = simulation.get_holder("gift_aid_charge")
+    assert not holder._memory_storage._arrays
+    slot = "default", period(2026)
+    setattr(holder, record, {slot: np.array([True, False, True])})
+    people = np.array([False, True, True])
+    with household_subset(simulation, "couple", people) as homes:
+        holders = homes.simulation.populations["person"]._holders
+        rows = getattr(holders["gift_aid_charge"], record)[slot]
+        assert rows.tolist() == ([False, True] if kept_rows else [True, False, True])
+
+
+def test_a_holder_with_only_a_calculated_value_stays_in_the_subset():
+    simulation = Simulation(situation=situation([NO_CHOICE, COUPLE], 2026))
+    name = "gift_aid_charge"
+    holder = simulation.get_holder(name)
+    values = np.array([10, 20, 30], dtype=np.float32)
+    holder.put_in_cache(values, period(2026), derived=True)
+    assert not _has_record(holder)
+    people = np.array([False, True, True])
+    with household_subset(simulation, "couple", people) as homes:
+        assert homes.simulation.calculate(name, 2026).tolist() == [20, 30]
+    assert holder.get_array(period(2026)).tolist() == [10, 20, 30]

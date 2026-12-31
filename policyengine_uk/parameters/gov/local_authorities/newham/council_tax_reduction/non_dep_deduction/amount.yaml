@@ -1,30 +1,45 @@
 description: >-
   Weekly working-age non-dependant deduction schedule under the Newham Council
-  Tax Reduction scheme. The model uses the 2025–26 thresholds and amounts for
-  earlier years.
+  Tax Reduction scheme. The council's scheme texts for 2013, 2014, 2017, 2022
+  and 2023 set the same amounts and income bands. The council raised the
+  amounts by 10 per cent in April 2025 and set new ones in April 2026, with the
+  same bands.
+  For 2015-16, 2016-17 and 2018-19 to 2021-22 the model cites no paper that
+  states the amounts. It carries them across those years because the council's
+  papers report no change to them and the texts on either side agree. For
+  2024-25 it uses the 2023 amounts, because the 2025-26 amounts are 10 per cent
+  above them.
 brackets:
   - threshold:
+      2013-04-01: 0
       2025-04-01: 0
       2026-04-01: 0
     amount:
+      2013-04-01: 6.60
       2025-04-01: 7.26
       2026-04-01: 7.54
   - threshold:
+      2013-04-01: 183
       2025-04-01: 183
       2026-04-01: 183
     amount:
+      2013-04-01: 13.10
       2025-04-01: 14.41
       2026-04-01: 14.96
   - threshold:
+      2013-04-01: 316
       2025-04-01: 316
       2026-04-01: 316
     amount:
+      2013-04-01: 16.50
       2025-04-01: 18.15
       2026-04-01: 18.84
   - threshold:
+      2013-04-01: 394
       2025-04-01: 394
       2026-04-01: 394
     amount:
+      2013-04-01: 19.80
       2025-04-01: 21.78
       2026-04-01: 22.61
 metadata:
@@ -34,7 +49,29 @@ metadata:
   type: single_amount
   label: Newham Council Tax Reduction non-dependant deduction schedule
   reference:
-    - title: Council Tax Reduction Scheme 2025–26, paragraph 30B(1)–(2)
+    - title: Council Tax Reduction Scheme 2013 (Appendix 1), para. 30A(1)-(2)
+      href: https://mgov.newham.gov.uk/documents/s74450/Appendix%201%20-%20LB%20Newham%20Local%20CTR%20Scheme_16_01_13.pdf
+    - title: Council Tax Reduction Scheme 2014, para. 30A(1)-(2)
+      href: https://mgov.newham.gov.uk/documents/s85542/LB%20Newham%20Local%20CTR%20Scheme_1415_12_11_13A.pdf
+    - title: Budget proposals report (Council, 23 February 2015), appendix 1, para. 7.12 (the 2015/16 scheme "will remain unchanged")
+      href: https://mgov.newham.gov.uk/documents/s94929/Mayors%20Budget%20Proposals%20Report%20-%20appendix%201.pdf
+    - title: Budget proposals report (Council, 22 February 2016), para. 7.15 (the 2016/17 scheme "will remain unchanged")
+      href: https://mgov.newham.gov.uk/documents/s102326/Mayors%20Budget%20Proposals%20Report%20PDF.pdf
+    - title: Council Tax Reduction Scheme 2017 (Appendix 1), para. 30A(1)-(2)
+      href: https://mgov.newham.gov.uk/documents/s110300/Appendix%201%20LB%20Newham%20Local%20CTR%20Scheme%201718.pdf
+    - title: Council report on the 2019-20 scheme, 18 February 2019, paras. 3.2 to 3.4 (the scheme from 2013/14 to 2018/19)
+      href: https://mgov.newham.gov.uk/documents/s126210/Council%20-%20Proposals%20for%20revisions%20to%20the%20Council%20Tax%20Support%20Scheme%202019-20%20v3.pdf
+    - title: Budget report 2020-21 (Council, 2 March 2020), para. 4.31 (no changes proposed)
+      href: https://mgov.newham.gov.uk/documents/s135762/Budget%20Report%202020-21%20to%202022-23.pdf
+    - title: Budget report 2021-22 (Council, 1 March 2021), para. 5.19 (no changes proposed)
+      href: https://mgov.newham.gov.uk/documents/s143898/210219%20Budget%20report%202021-22%20-%202023%20FINAL.pdf
+    - title: Council, 28 February 2022, supplementary agenda (Council Tax Reduction Scheme 2022), para. 30B(1)-(2)
+      href: https://mgov.newham.gov.uk/documents/b31136/Supplementary%20Agenda%20-%20Council%20Tax%20Reduction%20Scheme%2028th-Feb-2022%2019.00%20Council.pdf?T=9
+    - title: Council Tax Reduction Scheme 2023, para. 30B(1)-(2)
+      href: https://www.newham.gov.uk/downloads/file/5876/council-tax-reduction-scheme-2023
+    - title: Budget setting report 2025-26 (Council, 27 February 2025), para. 8.5 (non-dependant deductions up by 10%)
+      href: https://mgov.newham.gov.uk/documents/s179147/Final%20Budget%20Setting%20Report%20Full%20Councilx.pdf
+    - title: Council Tax Reduction Scheme 2025–26, para. 30B(1)-(2)
       href: https://www.newham.gov.uk/downloads/file/8575/council-tax-reduction-scheme-202526
-    - title: Council Tax Reduction Scheme 2026
+    - title: Council Tax Reduction Scheme 2026, para. 30B(1)-(2)
       href: https://www.newham.gov.uk/downloads/file/10753/council-tax-reduction-scheme-2026

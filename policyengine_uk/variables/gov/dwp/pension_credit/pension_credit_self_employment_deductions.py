@@ -1,6 +1,9 @@
 from policyengine_uk.model_api import *
-from policyengine_uk.utils.class_2 import class_2_contribution_weeks, class_2_liable
-from policyengine_uk.utils.income_tax import personal_reliefs_for_income_tax
+from policyengine_uk.utils.class_2 import class_2_liable
+from policyengine_uk.utils.income_tax import (
+    personal_reliefs_for_income_tax,
+    uk_or_scottish_basic_rate,
+)
 
 
 class pension_credit_self_employment_deductions(Variable):
@@ -33,16 +36,7 @@ class pension_credit_self_employment_deductions(Variable):
     def formula(person, period, parameters):
         profit = max_(0, person("self_employment_income", period))
         rates = parameters(period).gov.hmrc.income_tax.rates
-        # The Scottish basic rate is the band after the starter rate; read the
-        # band itself, since the scale at an instant leaves out the starter
-        # band before 2018-19.
-        scottish_bands = parameters.gov.hmrc.income_tax.rates.scotland.rates
-        scottish_basic_rate = scottish_bands.brackets[1].rate(period.start)
-        basic_rate = where(
-            person("pays_scottish_income_tax", period),
-            scottish_basic_rate,
-            rates.uk.rates[0],
-        )
+        basic_rate = uk_or_scottish_basic_rate(person, period, rates)
         # Chapter 2 relieves income through personal and blind person's allowances.
         # The transferor's personal allowance already reflects the cut under
         # ITA 2007 s. 55B(6).
@@ -64,10 +58,12 @@ class pension_credit_self_employment_deductions(Variable):
         class_4 = parameters(period).gov.hmrc.national_insurance.class_4
         lower = class_4.contribution_scale.components[1].threshold
         upper = class_4.contribution_scale.components[2].threshold
+        # No profits lie in the main band where a reform puts the upper limit
+        # below the lower one.
         notional_class_4 = where(
             person("ni_class_4_liable", period),
             class_4.contribution_scale.components[1].rate
-            * min_(max_(0, profit - lower), upper - lower),
+            * min_(max_(0, profit - lower), max(upper - lower, 0)),
             0,
         )
         class_2 = parameters(period).gov.hmrc.national_insurance.class_2
@@ -76,10 +72,9 @@ class pension_credit_self_employment_deductions(Variable):
         # or other employment losses. SSCBA s.11 supplies the rate and
         # age-liability rules. The compulsory rate is nil from 2024-25.
         notional_class_2 = (
-            person("ni_liable", period)
+            person("ni_class_2_weeks", period)
             * class_2_liable(profit, class_2)
             * class_2.flat_rate
-            * class_2_contribution_weeks(period.start.year)
         )
         return where(
             profit > 0,

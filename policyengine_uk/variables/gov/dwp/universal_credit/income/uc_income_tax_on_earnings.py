@@ -1,5 +1,9 @@
 from policyengine_uk.model_api import *
-from policyengine_uk.utils.uc_income_tax import uc_income_tax_on_earnings_slice
+from policyengine_uk.utils.carried_interest import assessed_without_carried_interest
+from policyengine_uk.utils.uc_income_tax import (
+    tax_on_trade_from_withdrawn_allowance,
+    uc_income_tax_on_earnings_slice,
+)
 
 
 class uc_income_tax_on_earnings(Variable):
@@ -7,6 +11,7 @@ class uc_income_tax_on_earnings(Variable):
     entity = Person
     label = "Universal Credit deduction for income tax on the person's earnings"
     documentation = (
+        "Includes tax on profits from Gift Aid allowance withdrawal. "
         "The annual estimate of income tax attributable to the person's "
         "earnings for Universal Credit, including self-employment. "
         "The earned income calculation can use reported payroll tax for "
@@ -32,4 +37,10 @@ class uc_income_tax_on_earnings(Variable):
     ]
 
     def formula(person, period, parameters):
-        return uc_income_tax_on_earnings_slice(person, period, parameters)
+        without = assessed_without_carried_interest(
+            person, period, "uc_income_tax_on_earnings"
+        )
+        if without is not None:
+            return without
+        tax = uc_income_tax_on_earnings_slice(person, period, parameters)
+        return tax + tax_on_trade_from_withdrawn_allowance(person, period, parameters)
