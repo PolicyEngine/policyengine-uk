@@ -60,9 +60,9 @@ def test_missing_basic_rate_relief(template):
     # £3,600 × 80% = £2,880. Scotland saves £2,827 × 19% + £773 × 20%.
     cost = change("household_benefits") - change("household_net_income")
     correction = change(SHORTFALL)
-    np.testing.assert_allclose(cost - correction, 2880, atol=0.01, rtol=0)
+    np.testing.assert_allclose(cost - correction, 2880, atol=0.001, rtol=0)
     np.testing.assert_allclose(
-        correction, [720, 720, 434, 405, 0, 28.27], atol=0.01, rtol=0
+        correction, [720, 720, 434, 405, 0, 28.27], atol=0.001, rtol=0
     )
 
 
@@ -95,7 +95,7 @@ def test_limits(template):
     expected.append(0)
     sim = simulate(template, homes)
     np.testing.assert_allclose(
-        sim.calculate(SHORTFALL, 2025), expected, atol=0.01, rtol=0
+        sim.calculate(SHORTFALL, 2025), expected, atol=0.001, rtol=0
     )
 
 
@@ -110,7 +110,7 @@ def test_two_contributors(template, reverse):
     sim = simulate(template, [("LONDON", adults), ("WALES", [adults[0]])])
     expected = [0, 720] if reverse else [720, 0]
     np.testing.assert_allclose(
-        sim.calculate(SHORTFALL, 2025), expected + expected[:1], atol=0.01, rtol=0
+        sim.calculate(SHORTFALL, 2025), expected + expected[:1], atol=0.001, rtol=0
     )
 
 
@@ -120,7 +120,7 @@ def test_model_years(template, year):
     sim = simulate(template, homes, year)
     # UK income tax scales in this model start in 2015.
     np.testing.assert_allclose(
-        sim.calculate(SHORTFALL, year), 720 if year >= 2015 else 0, atol=0.01
+        sim.calculate(SHORTFALL, year), 720 if year >= 2015 else 0, atol=0.001
     )
 
 
@@ -138,7 +138,7 @@ def test_annual_allowance_charge_is_separate(template):
     # The charge crosses the higher-rate boundary. Ordinary tax saves £286
     # in both cases, irrespective of where the charge falls.
     np.testing.assert_allclose(
-        sim.calculate(SHORTFALL, 2025), [434, 434], atol=0.01, rtol=0
+        sim.calculate(SHORTFALL, 2025), [434, 434], atol=0.001, rtol=0
     )
 
 
@@ -192,9 +192,9 @@ def test_household_relief_and_government_balance(template):
     # £2,827 × 19% + £773 × 20% in Scotland.
     expected = np.array([720, 720, 434, 405, 0, 28.27, 720, 0, 0, 0])
     np.testing.assert_allclose(
-        change("household_net_income"), expected, atol=0.01, rtol=0
+        change("household_net_income"), expected, atol=0.001, rtol=0
     )
-    np.testing.assert_allclose(change("gov_balance"), -expected, atol=0.01, rtol=0)
+    np.testing.assert_allclose(change("gov_balance"), -expected, atol=0.001, rtol=0)
     for name in (
         "universal_credit",
         "housing_benefit",
@@ -214,5 +214,5 @@ def test_scottish_relief_before_starter_band(template):
     ]
     sim = simulate(template, homes, 2017)
     np.testing.assert_allclose(
-        sim.calculate(SHORTFALL, 2017), [720, 0], atol=0.01, rtol=0
+        sim.calculate(SHORTFALL, 2017), [720, 0], atol=0.001, rtol=0
     )
