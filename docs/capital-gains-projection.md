@@ -238,6 +238,12 @@ household projections record the new one. Direct mutation of holder storage
 is outside this provenance contract. Rebuilding a simulation's population
 starts fresh application records and permits a new relevant warning;
 rebuilding a clone leaves the original simulation's records unchanged.
+`Simulation.build_from_populations` with another simulation's populations
+copies that simulation's records of their inputs, so an amount it projected
+when it loaded its data stays `projected`, with the name and fingerprint of
+the projection it used. Amounts it calculated from an earlier input are not
+taken. An amount projected by a projection of another name counts as supplied
+for the unused-projection warning.
 
 Before selecting a replacement default:
 

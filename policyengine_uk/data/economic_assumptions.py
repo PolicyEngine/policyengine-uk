@@ -1120,6 +1120,10 @@ def _national_bill_factors(parameters, date, limit_date, weight_path):
     # The Scottish inputs for 2025 and 2026 include weight growth so that
     # dividing it out gives the published Band D bill growth.
 
+    # Data without bills have none to grow: an export of a household whose bill
+    # nobody entered, for example. The model then works with its default.
+    if "council_tax" not in previous_year.household.columns:
+        return current_year
     council_tax = parameters.gov.economic_assumptions.yoy_growth.obr.council_tax
     weight_growth = parameters.get_child(weight_path)(date)
     factors = {
@@ -1316,7 +1320,13 @@ def uprate_rent(
     parameters: ParameterNode,
 ):
     # Uprate rent for a single year dataset.
-    is_private_rented = current_year.household["tenure_type"] == "RENT_PRIVATELY"
+
+    # As with council tax: without a rent there is none to grow, and a home
+    # whose tenure nobody entered has the model's default, a private tenancy.
+    if "rent" not in previous_year.household.columns:
+        return current_year
+    tenure = current_year.household.get("tenure_type", "RENT_PRIVATELY")
+    is_private_rented = tenure == "RENT_PRIVATELY"
     region = current_year.household["region"]
     prev_rent = previous_year.household["rent"]
     growth = parameters.gov.economic_assumptions.yoy_growth
@@ -1458,7 +1468,10 @@ def uprate_student_loan_plans(
 
     # Initialize output arrays
     new_plan = base_plan.copy()
-    repayments = person["student_loan_repayments"].values.copy()
+    # Data can hold a plan without a repayment, which the model then works out.
+    repayments = None
+    if "student_loan_repayments" in person.columns:
+        repayments = person["student_loan_repayments"].values.copy()
 
     # Whether each person takes up a loan as a new borrower: the dataset's
     # stored decision where it supplies one, else one draw per person, the
@@ -1475,7 +1488,8 @@ def uprate_student_loan_plans(
         """Assign the funding-nation plan to new borrowers who take it up."""
         sampled = mask & would_claim & (new_borrower_plan != "NONE")
         new_plan[sampled] = new_borrower_plan[sampled]
-        repayments[sampled] = 0.0
+        if repayments is not None:
+            repayments[sampled] = 0.0
 
     # === Step 1: Retain observed loan holders ===
     # Missing course and repayment dates do not establish a new plan or a
@@ -1540,7 +1554,8 @@ def uprate_student_loan_plans(
     # Write back to the person table (without the merged region column).
     person_out = current_year.person.copy()
     person_out["student_loan_plan"] = new_plan
-    person_out["student_loan_repayments"] = repayments
+    if repayments is not None:
+        person_out["student_loan_repayments"] = repayments
     current_year.person = person_out
 
     return current_year
