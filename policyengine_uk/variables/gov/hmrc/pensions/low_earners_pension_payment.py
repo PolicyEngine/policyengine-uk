@@ -116,19 +116,19 @@ def tax_results_entered(person, period):
     ]
 
 
-def entries_conflict(person, period, entered):
+def entries_conflict(person, period, entered, *, keep=()):
     """Whether an entered result is another than the model's own for someone
     in the household, or changes a choice or an allowance there.
 
-    The comparison leaves the entries out, so it would then measure another
-    household's tax, which can't show a shortfall."""
+    Rebuild the tax bill from the facts, including any allowances the
+    comparison will keep fixed."""
     names = [*dict.fromkeys((*CHOICES, *HELD_ALLOWANCES, *entered))]
     calculated = person_variable_with_inputs(
         person.simulation,
         period,
         {},
         lambda people, period: [people(name, period) for name in names],
-        recalculate=COMPARED,
+        recalculate=tuple(name for name in COMPARED if name not in keep),
     )
     conflict = np.zeros(person.count, dtype=bool)
     for name, value in zip(names, calculated):
