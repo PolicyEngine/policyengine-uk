@@ -7,9 +7,9 @@ the State Pension included, froze at its 2039 level with no error.
 
 Invariants:
 
-1. Horizon: every index ends in the last year any growth series covers, which
-   is one year past the raw series because the lagged series run a year past
-   their source. The indices read each series on 1 January, so a value dated
+1. Horizon: non-pension growth series set the common end year. The private
+   pension index alone can continue to its last lagged RPI observation.
+   The indices read each series on 1 January, so a value dated
    later in a year counts from the next year.
 2. Compounding: each index is 1 in its first year and, for every later year to
    the horizon, the previous year's value times one plus that year's growth,
@@ -21,8 +21,10 @@ Invariants:
 3. Uprating: every parameter uprated by an index that still moves after 2039
    moves with it, unless its value is zero.
 4. Reforms: the horizon follows a reformed series. A dated change inside the
-   horizon leaves it where it is; a dated change past it extends it; an undated
-   change states the series to 2100, and every index follows it there.
+   horizon leaves the common horizon where it is, though after a change of RPI
+   the private pension index can end a year later. A dated change past it
+   extends it. An undated change states the series to 2100, and every index
+   follows it there. A change of private pension growth moves only that index.
 """
 
 from pathlib import Path
@@ -103,7 +105,7 @@ def test_every_index_compounds_its_growth_through_the_horizon():
 
     Backdating fills each processed series and index back to 2015 with its
     first value, so the recursion only holds from the year a series starts.
-    ``test_indices_end_where_any_growth_series_ends`` checks it from the
+    ``test_only_private_pensions_can_outlast_the_common_horizon`` checks it from the
     start year on generated series.
     """
     first_checked = 2030
@@ -190,6 +192,13 @@ def growth_trees(draw):
         node[f"series_{number}"] = {"values": values}
     if nested:
         series["nested"] = nested
+    # Start after the fixed 2022 base so the same compounding check applies.
+    pension_end = draw(st.integers(min_value=2023, max_value=2090))
+    series["obr"] = {
+        "private_pension_index": {
+            "values": {"2023-01-01": 0.02, f"{pension_end}-01-01": 0.03}
+        }
+    }
     return ParameterNode(
         "",
         data={"gov": {"economic_assumptions": {"yoy_growth": series}}},
@@ -198,13 +207,15 @@ def growth_trees(draw):
 
 @settings(max_examples=200, deadline=None)
 @given(tree=growth_trees())
-def test_indices_end_where_any_growth_series_ends(tree):
+def test_only_private_pensions_can_outlast_the_common_horizon(tree):
     growth = tree.gov.economic_assumptions.yoy_growth
-    horizon = max(last_year(series) for series in _parameters(growth))
+    pension = growth.obr.private_pension_index
+    common = max(last_year(s) for s in _parameters(growth) if s is not pension)
 
     create_economic_assumption_indices(tree)
 
     for series in _parameters(growth):
+        horizon = max(common, last_year(pension)) if series is pension else common
         index = get_parameter(tree, series.name.replace("yoy_growth", "indices"))
         start = int(series.values_list[-1].instant_str[:4])
 
