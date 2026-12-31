@@ -10,5 +10,5 @@ class receives_higher_rate_attendance_allowance(Variable):
 
     def formula(person, period, parameters):
         category = person("aa_category", period)
-        in_payment = person("attendance_allowance", period) > 0
+        in_payment = person("attendance_allowance_for_annual_tests", period) > 0
         return in_payment & (category == category.possible_values.HIGHER)
