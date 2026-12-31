@@ -34,7 +34,7 @@ awards and circumstances, as a stand-in for the days of the cold period.
 | --- | --- |
 | Pension Credit | Any award |
 | Universal Credit, disabled child amount | Any award that includes the lower or higher amount, in work or not |
-| Universal Credit, other | No claimant is employed or gainfully self-employed, and a claimant has limited capability for work or the family has a child under 5 |
+| Universal Credit, other | No claimant is employed or gainfully self-employed, and a claimant has limited capability for work or the family has a child under 5. In Great Britain in 2015-16 and 2016-17, limited capability counts only where the award includes a health element, or the claimant's carer element in its place |
 | Income Support, income-based Jobseeker's Allowance | A child under 5; a disability, severe disability, enhanced disability or pensioner premium; or a child tax credit disability element |
 | Income-related Employment and Support Allowance | The same, except the disability premium, or the person whose award it is belongs to the support group or the work-related activity group |
 | Income-related Employment and Support Allowance of someone outside the couple | Their own award is in payment (`is_on_income_related_esa`) and they belong to the support group (`esa_includes_support_component`) |

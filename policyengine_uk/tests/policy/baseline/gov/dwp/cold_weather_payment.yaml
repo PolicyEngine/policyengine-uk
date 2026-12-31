@@ -764,7 +764,7 @@
       two: {members: [third, fourth], universal_credit: 1000, income_support: 0, uc_LCW_element: 0}
       three: {members: [fifth], universal_credit: 1000, income_support: 0, uc_LCW_element: 0}
       four: {members: [sixth], universal_credit: 1000, income_support: 0, uc_LCW_element: -0.01}
-      five: {members: [seventh], universal_credit: 1000, income_support: 0, uc_LCWRA_element: -0.01}
+      five: {members: [seventh], universal_credit: 1000, income_support: 0, uc_LCW_element: 0, uc_LCWRA_element: -0.01}
     households:
       home1: {members: [first, second], region: WALES, cold_weather_payment_periods: 1}
       home2: {members: [third, fourth], region: WALES, cold_weather_payment_periods: 1}
