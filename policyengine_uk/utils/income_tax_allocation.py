@@ -584,18 +584,30 @@ def _inputs(person, period, income_tax):
             & (partner_offer > 0)
             & person("would_claim_marriage_allowance", period)
         )
-    corrections = {}
+    fractional = np.zeros_like(spouse, dtype=bool)
+    # Avoid retaining a second array per component for unmarked situations
+    # and for datasets, whose boolean marks carry no signed differences.
+    marks = getattr(person.simulation, "_entered_fractions", {})
+    corrections = (
+        {"fractional": fractional}
+        if any(mark.dtype != bool for mark in marks.values())
+        else {}
+    )
     can_hide_an_excess, rate_test_slack = _hidden_excess(
-        person, period, income_tax, limits, earned_exclusions, corrections
+        person, period, income_tax, limits, earned_exclusions, corrections or None
     )
     # Keep the tax on each share unchanged. Only the rate test needs to
     # distinguish an entry just over a limit from one just under it.
     zero = np.zeros_like(savings)
+
+    def correction(name):
+        return np.where(fractional, corrections.get(name, zero), 0.0)
+
     inputs = dict(
-        rate_test_correction=corrections.get("net_income", zero)
-        - corrections.get("allowances", zero),
-        savings_correction=corrections.get("taxable_savings_interest_income", zero),
-        dividend_correction=corrections.get("taxable_dividend_income", zero),
+        fractional=fractional,
+        rate_test_correction=correction("net_income") - correction("allowances"),
+        savings_correction=correction("taxable_savings_interest_income"),
+        dividend_correction=correction("taxable_dividend_income"),
         savings=savings,
         marriage_allowance_candidate=candidate,
         dividends=values("taxable_dividend_income"),
@@ -963,11 +975,7 @@ def _build(inputs, income_tax, year=None):
     c.rate_test_correction = columns.get("rate_test_correction", zero)
     c.savings_correction = columns.get("savings_correction", zero)
     c.dividend_correction = columns.get("dividend_correction", zero)
-    c.corrected = (
-        (c.rate_test_correction != 0)
-        | (c.savings_correction != 0)
-        | (c.dividend_correction != 0)
-    )
+    c.corrected = columns.get("fractional", zero > 0)
     non_savings_limit = columns.get("rate_test_non_savings_limit", zero)
     basic_rate_limit = c.bands[1]
     # The rate test reads all the non-savings income, so it adds what s. 25(3A)
@@ -988,7 +996,8 @@ def _build(inputs, income_tax, year=None):
     # been entered over it. For anyone whose float32 error the model bounds
     # well under the least excess, income held over a limit by no more than
     # that bound was entered at the limit (``_hidden_excess``).
-    slack = TIE + columns.get("rate_test_slack", zero)
+    # A signed correction already restores the entered amount.
+    slack = np.where(c.corrected, 0.0, TIE + columns.get("rate_test_slack", zero))
     room = RATE_TEST_ROOM + RATE_TEST_ROOM_FRACTION * np.maximum(
         np.maximum(np.abs(non_savings_limit), np.abs(basic_rate_limit)),
         np.abs(c.non_savings_below_first + c.step_3_income),
@@ -1195,12 +1204,16 @@ def _held_error(person, period, income_tax, name, known, corrections=None):
         # tax calculation would not otherwise run.
         bound = _entry_error(held)
         lost = entry_correction(person, name, period)
+        if corrections is not None:
+            # Another component may carry the fraction for this person.
+            corrections[name] = _whole_pence(held) - held
         if lost is not None and lost.dtype == bool:
             # A dataset's marks don't hold the amount, so there is no bound.
             bound = np.where(lost, np.inf, bound)
         elif lost is not None:
             if corrections is not None:
-                corrections[name] = lost
+                corrections["fractional"] |= lost != 0
+                corrections[name] = np.where(lost != 0, lost, corrections[name])
             bound = np.where(
                 lost != 0, 0.0 if corrections is not None else np.abs(lost), bound
             )
@@ -1224,11 +1237,15 @@ def _held_error(person, period, income_tax, name, known, corrections=None):
         # 32-bit step or so from the total the model holds.
         contributions = exact_total(person, period, "pension_contributions")
         whole = held == np.asarray(contributions, dtype=np.float32)
-        gap = np.abs(held - values("pension_contributions"))
+        gap = values("pension_contributions") - held
         bound = unless_nil(
             held,
-            np.where(whole, error("pension_contributions") + gap, np.inf),
+            np.where(whole, error("pension_contributions") + np.abs(gap), np.inf),
         )
+        if corrections is not None and "pension_contributions" in corrections:
+            corrections[name] = np.where(
+                whole, gap + corrections["pension_contributions"], 0.0
+            )
     elif plus or minus:
         masked = frozenset()
         if name in (
@@ -1275,7 +1292,7 @@ def _held_error(person, period, income_tax, name, known, corrections=None):
             delta = change(plus) - change(minus)
             if floored:
                 delta = np.maximum(0, subtotal + delta) - np.maximum(0, subtotal)
-            corrections[name] = delta + change(after)
+            corrections[name] = delta + change(after) + (total - held)
     else:
         bound = np.where(
             (held == 0) & _nil_is_certain(person, period, income_tax, name),
@@ -1476,7 +1493,7 @@ def _meets_rate_test(c, x, s, v):
     meets = meets_marriage_allowance_rate_test(
         x + c.non_savings_below_first,
         s,
-        np.maximum(0, v - TIE),
+        np.maximum(0, v - np.where(c.corrected, 0.0, TIE)),
         c.rate_test_limits,
     )
     return _settled_or(c, meets)

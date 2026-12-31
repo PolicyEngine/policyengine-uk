@@ -184,3 +184,44 @@ def test_partner_pay_copy(branch):
     assert sim.calculate("marginal_tax_rate", 2020)[1] == pytest.approx(
         0.3200, abs=0.0001
     )
+
+
+@pytest.mark.parametrize("year", range(2023, 2027))
+@pytest.mark.parametrize("months", [False, True])
+def test_fractional_saver_entries(year, months):
+    when = f"month:{year}-01:12" if months else year
+    cases = [
+        (40200, 9000.001, 1570, 0, 0),
+        (41197.92, 8002.085, 1570, 0, 0),
+        (40200, 9000, 1570.001, 0, 0),
+        (40200.0005, 9000.0005, 1570, 0, 0),
+        (41200, 9000, 1570, 999.999, 0),
+        (41200, 9000, 1570, 0, 999.999),
+        (40200.000001, 9000, 1570, 0, 0),
+        (40200, 9000, 1570, 0, 0),
+    ]
+    sim = homes(
+        year,
+        [
+            [
+                {
+                    "age": 40,
+                    "employment_income": {when: pay},
+                    "savings_interest_income": {when: interest},
+                    "dividend_income": {when: dividends},
+                    "employment_expenses": {when: expenses},
+                    "employee_pension_contributions": {when: pension},
+                },
+                {"age": 38},
+            ]
+            for pay, interest, dividends, expenses, pension in cases
+        ],
+        married=True,
+    )
+    # Above £38,200, tax 20% of £37,200 (£36,700 in 2023) plus
+    # 20% of the excess. At equality deduct £252 from £7,540.
+    base = 7340.0000 if year == 2023 else 7440.0000
+    expected = [base + 0.0002, base + 0.0010] + [base + 0.0002] * 4
+    assert sim.calculate("income_tax", year)[::2] == pytest.approx(
+        expected + [base, 7288.0000], abs=0.001
+    )
