@@ -12,8 +12,9 @@ class wtc_report_closed(Variable):
     label = "Reported Working Tax Credit award ended by a Universal Credit claim"
     documentation = (
         "In 2023-24 and 2024-25, evidence of a UC claim is an entered "
-        "claim (including would_claim_uc), a positive UC payment or a "
-        "claim at legacy closure. Capital does not prevent termination, "
+        "claim (including would_claim_uc), a positive UC payment, a "
+        "recorded migration claim (uc_migration_claim or "
+        "uc_migration_from_tax_credits) or a claim at legacy closure. Capital does not prevent termination, "
         "including for claims before 2022. A report carried "
         "forward across such a claim cannot establish a continuing award. "
         "A later positive report supplies fresh evidence of an award."

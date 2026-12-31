@@ -26,7 +26,7 @@ def entered_above(population, name, period, threshold=0):
     if name == "would_claim_uc":
         # The default for a row which omitted this choice is True.
         rows &= split_amount_rows(population, name, period, value)
-    return rows & (value > threshold)
+    return rows & (np.asarray(value) > threshold)
 
 
 def reported_payment(benunit, period):
@@ -37,6 +37,15 @@ def reported_payment(benunit, period):
     if not paid.any():
         return benunit.filled_array(False)
     return benunit.any(paid & person("is_claimant_or_partner", period))
+
+
+def migration_claim(benunit, period):
+    """A claim after a migration notice is a claim for Universal Credit
+    (SI 2014/1230 regs 8 and 48)."""
+    # The first entry of uc_migration_claim's list, 0, is no qualifying claim.
+    return entered_above(benunit, "uc_migration_claim", period) | entered_above(
+        benunit, "uc_migration_from_tax_credits", period
+    )
 
 
 def recorded_claim(benunit, period, *, historical=False):
@@ -53,17 +62,29 @@ def recorded_claim(benunit, period, *, historical=False):
     filed = (
         entered_above(benunit, "would_claim_uc", period)
         | entered_above(benunit, "claims_universal_credit", period)
+        | migration_claim(benunit, period)
         | closure
     )
     return filed, paid
 
 
-def claims_uc(benunit, period):
+def claims_uc(benunit, period, parameters):
     choice = benunit("would_claim_uc", period)
     if 2023 <= period.start.year <= 2024:
-        reported = benunit.sum(benunit.members("working_tax_credit_reported", period))
+        person = benunit.members
+        reported = benunit.sum(person("working_tax_credit_reported", period)) > 0
+        # Without 16 hours of work there is no Working Tax Credit to keep
+        # (SI 2002/2005 reg 4(1)), so the ordinary default applies.
+        lower = parameters(
+            period
+        ).gov.dwp.tax_credits.working_tax_credit.min_hours.lower
+        works = benunit.any(
+            person("is_claimant_or_partner", period)
+            & (person("weekly_hours", period) >= lower)
+        )
+        child = benunit.sum(person("child_tax_credit_reported", period)) > 0
         filed, paid = recorded_claim(benunit, period)
-        return filed | paid | ((reported <= 0) & choice)
+        return filed | paid | (~(reported & (works | child)) & choice)
     return (
         choice
         | benunit("claims_uc_at_legacy_closure", period)
@@ -82,17 +103,22 @@ def claim_ends_report(benunit, period, *, historical=False):
 
 
 def historical_claim_ends_report(benunit, prior, measured):
-    """Fill missing ages only for the historical test, never on the caller."""
+    """Fill missing ages only for the historical test, never on the caller.
+
+    The nearest age or birth date entered for the claim year or later counts.
+    Otherwise the nearest earlier one does, unchanged, as the engine carries it
+    forward. Where nothing was entered, the age is the input's default."""
     person = benunit.members
     ages = input_periods(person, "age")
     dates = input_periods(person, "date_of_birth")
     year = prior.start.year
     known = person.filled_array(False)
-    age = person.filled_array(0.0)
+    age = person.get_holder("age").default_array().astype(float)
     birth = person.filled_array(0)
-    for when in sorted(set(ages) | set(dates), key=lambda p: p.start):
-        if when.start < prior.start:
-            continue
+    entered = sorted(set(ages) | set(dates), key=lambda p: p.start)
+    later = [when for when in entered if when.start >= prior.start]
+    earlier = [when for when in entered if when.start < prior.start]
+    for when in later + earlier[::-1]:
         if when in dates:
             given = entered_above(person, "date_of_birth", when) & ~known
             if given.any():
@@ -104,7 +130,7 @@ def historical_claim_ends_report(benunit, prior, measured):
             values = person("age", when)
             given = supplied_rows(person, "age", when) & ~known
             given &= split_amount_rows(person, "age", when, values)
-            age[given] = values[given] - (when.start.year - year)
+            age[given] = values[given] - max(when.start.year - year, 0)
             known |= given
         if known.all():
             break
@@ -146,6 +172,8 @@ def earlier_claim_ended_report(benunit, period, name):
         "would_claim_uc",
         "claims_universal_credit",
         "claims_uc_at_legacy_closure",
+        "uc_migration_claim",
+        "uc_migration_from_tax_credits",
         "universal_credit",
     ):
         claims.update(input_periods(benunit, variable))
@@ -165,4 +193,5 @@ def earlier_claim_ended_report(benunit, period, name):
         if not active.any():
             break
         closed |= active & historical_claim_ends_report(benunit, prior, period)
+        active &= ~closed
     return closed

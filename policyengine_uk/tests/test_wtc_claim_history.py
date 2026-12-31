@@ -105,6 +105,125 @@ def test_payment_evidences_claim(payment):
     assert sim.calculate("wtc_report_closed", 2024)[0] == (payment > 0)
 
 
+def carried(age, report, *, partner=None, year=2024, **unit):
+    """Facts entered once, before the claim year, and carried forward."""
+    adult = {
+        "age": age,
+        "weekly_hours": {year: 31},
+        "self_employment_income": {year: 4_800},
+        "working_tax_credit_reported": report,
+    }
+    people = {"p": adult}
+    if partner:
+        people |= partner
+        adult["child_tax_credit_reported"] = report
+    situation = {
+        "people": people,
+        "benunits": {
+            "b": {
+                "members": list(people),
+                "is_married": {min(age): bool(partner)},
+                "uc_reported_capital": {year: 18_000},
+                "would_claim_pc": {year: False},
+                **unit,
+            }
+        },
+        "households": {
+            "h": {
+                "members": list(people),
+                "region": {min(age): "NORTH_EAST"},
+                "tenure_type": {min(age): "OWNED_OUTRIGHT"},
+            }
+        },
+    }
+    return Simulation(situation=situation)
+
+
+def test_payment_counts_with_an_age_entered_earlier():
+    # SI 2014/1230 reg 8(2): the claim behind the 2022 payment ended the award.
+    sim = carried({2021: 35}, {2021: 1_800})
+    sim.set_input("universal_credit_reported", 2022, [3_000])
+    assert sim.calculate("tax_credits", 2024)[0] == 0
+
+
+def test_partners_payment_counts_with_ages_entered_earlier():
+    others = {
+        "child": {"age": {2021: 7}},
+        "partner": {"age": {2021: 34}, "universal_credit_reported": {2022: 3_000}},
+        "younger": {"age": {2021: 5}},
+    }
+    sim = carried({2021: 35}, {2021: 1_800}, partner=others)
+    assert sim.calculate("tax_credits", 2024)[0] == 0
+
+
+@pytest.mark.parametrize("year, award", [(2023, 3231.7800), (2024, 3456.5500)])
+def test_pensioner_keeps_award_with_an_age_entered_earlier(year, award):
+    # Over the qualifying age at the claim, so reg 8(1)(b) kept the award:
+    # (6.23 + 2.60) x 366 and (6.68 + 2.79) x 365.
+    sim = carried(
+        {2020: 70}, {2020: 1_800}, year=year, would_claim_uc={2021: True, year: False}
+    )
+    assert sim.calculate("working_tax_credit", year)[0] == pytest.approx(
+        award, abs=0.001
+    )
+
+
+def low_paid(year, **unit):
+    adult = {
+        "age": {year: 35},
+        "weekly_hours": {year: 31},
+        "employment_income": {year: 1_200},
+        "working_tax_credit_reported": {year - 1: 2_000},
+    }
+    return Simulation(
+        situation={
+            "people": {"p": adult},
+            "benunits": {"b": {"members": ["p"], **unit}},
+            "households": {
+                "h": {
+                    "members": ["p"],
+                    "region": {year: "WALES"},
+                    "tenure_type": {year: "OWNED_OUTRIGHT"},
+                }
+            },
+        }
+    )
+
+
+@pytest.mark.parametrize("year, award", [(2023, 3764.8800), (2024, 4061.4000)])
+@pytest.mark.parametrize(
+    "name, value",
+    [("uc_migration_claim", "QUALIFYING"), ("uc_migration_from_tax_credits", True)],
+)
+def test_migration_is_a_claim(year, award, name, value):
+    # SI 2014/1230 regs 8 and 48. 12 x (368.74 and 393.45 - 55% x 100).
+    sim = low_paid(year, **{name: {year: value}})
+    assert sim.calculate("working_tax_credit", year)[0] == 0
+    assert sim.calculate("universal_credit", year)[0] == pytest.approx(award, abs=0.01)
+
+
+@pytest.mark.parametrize(
+    "name", ["uc_migration_claim", "uc_migration_from_tax_credits"]
+)
+def test_earlier_migration_ended_the_award(name):
+    value = "QUALIFYING" if name == "uc_migration_claim" else True
+    unit = {name: {2023: value}, "would_claim_uc": {2024: False}}
+    sim = low_paid(2024, **unit)
+    assert sim.calculate("tax_credits", 2024)[0] == 0
+
+
+@pytest.mark.parametrize("hours, claims", [(0, True), (15.99, True), (16, False)])
+def test_no_award_to_keep_without_sixteen_hours(hours, claims):
+    # SI 2002/2005 reg 4(1). Universal Credit without earnings: 12 x 393.45.
+    sim = low_paid(2024)
+    sim.set_input("weekly_hours", 2024, [hours])
+    sim.set_input("employment_income", 2024, [0])
+    assert sim.calculate("claims_universal_credit", 2024)[0] == claims
+    assert sim.calculate("universal_credit", 2024)[0] == pytest.approx(
+        4721.4000 if claims else 0, abs=0.01
+    )
+
+
 def test_explicit_no_without_history():
     sim = worker(choice={2024: False})
     assert sim.calculate("working_tax_credit", 2024)[0] == pytest.approx(
