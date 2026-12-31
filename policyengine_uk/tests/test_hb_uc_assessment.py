@@ -89,11 +89,13 @@ def test_who_can_claim():
         ([first, second], {ANSWER: True}),
     )
     # Sch 3: 52 x (£142.25 plus £60.60 if available), single 52 x £90.50.
+    # Nobody is named in the third couple. The partner's claim gives the
+    # higher amount: 52 x (£142.25 + £29.75) (paras 13(9) and 15(1)(a)).
     assert result("housing_benefit_applicable_amount") == pytest.approx(
         [
             10548.2000,
             10548.2000,
-            7397.0000,
+            8944.0000,
             10548.2000,
             10548.2000,
             10548.2000,
@@ -105,6 +107,25 @@ def test_who_can_claim():
     assert not result(
         "council_tax_reduction_applicant_has_limited_capability_for_work"
     )[6]
+
+
+@pytest.mark.parametrize("reverse", [False, True])
+def test_unnamed_couple_takes_the_higher_claim(reverse):
+    first = {"age": 42, "is_disabled_for_benefits": True, "housing_benefit_reported": 1}
+    second = {"age": 40, "private_pension_income": 8_900}
+    pairs = [
+        # Both assessed. The second member's claim: 52 x (£142.25 + £29.75).
+        ({**first, "pip_m": 1_492.40, LCW: True}, {**second, WRA: True}),
+        # The first member claims without a decision and keeps £60.60.
+        (first, {**second, WRA: True}),
+        # Only the first member is assessed. The second one's claim keeps it.
+        ({**first, WRA: True}, second),
+    ]
+    result = claims(2024, *((pair[::-1] if reverse else pair, {}) for pair in pairs))
+    assert result("housing_benefit_applicable_amount") == pytest.approx(
+        [8944.0000, 10548.2000, 10548.2000], abs=0.001
+    )
+    assert result("housing_benefit") == pytest.approx([7000.0000] * 3, abs=0.001)
 
 
 def test_two_families_share_one_home():
