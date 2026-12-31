@@ -92,11 +92,12 @@ def test_assessed_person(reverse):
         ([assessed], {}),
     )
     # Without a disability award the base is 52 x 133.30. Single 52 x (84.80 + 19.55).
+    # Nobody is named in the third pair, so the assessed member's claim counts.
     assert result("housing_benefit_applicable_amount") == pytest.approx(
         [
             8382.4000,
             6931.6000,
-            6931.6000,
+            8382.4000,
             8382.4000,
             6931.6000,
             8382.4000,

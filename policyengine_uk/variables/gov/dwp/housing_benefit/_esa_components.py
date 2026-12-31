@@ -2,12 +2,11 @@
 paras 3 and 17. In Northern Ireland see SR 2006/405 Schs 4 and 5.
 """
 
-from policyengine_core.model_api import WEEKS_IN_YEAR, where
+from policyengine_core.model_api import WEEKS_IN_YEAR, max_, where
 
 from policyengine_uk.utils.assessed_esa_award import assessed_award_weeks
 from policyengine_uk.utils.supplied_inputs import stored_as_input, supplied_input
 from policyengine_uk.variables.gov.dwp.housing_benefit.housing_benefit_claimant_has_limited_capability_for_work import (
-    claimant_assessed,
     hb_claimant_limited_capability,
 )
 
@@ -83,9 +82,19 @@ def support_group_adjustment(benunit, period, parameters, support):
     # Paragraph 13(9) and paragraph 15(1)(a) use the same decision. Respect
     # an explicit family no through the ordinary premium exclusion.
     excluded = hb_claimant_limited_capability(benunit, period)
+    capability = "housing_benefit_claimant_has_limited_capability_for_work"
+    # A couple that names nobody gets the higher of the two members' claims:
+    # one may lose the ordinary premium and gain the enhanced one while the
+    # other keeps the ordinary premium. A family answer settles the choice.
+    open_choice = (
+        couple
+        & ~benunit.any(named)
+        & ~excluded
+        & ~stored_as_input(benunit, capability, period)
+    )
     activity = supplied_input(person, "uc_limited_capability_for_WRA", period)
     if activity is not None:
-        assessed = excluded & claimant_assessed(benunit, period, activity)
+        assessed = (excluded | open_choice) & benunit.any(candidate & activity)
         weeks = where(assessed, WEEKS_IN_YEAR, weeks)
     enhanced = weeks * where(couple, rates.enhanced_couple, rates.enhanced_single)
     # An existing award through a disability benefit covers all 52 weeks.
@@ -96,7 +105,6 @@ def support_group_adjustment(benunit, period, parameters, support):
     included = benunit("disability_premium", period) + benunit(
         "housing_benefit_hospital_disability_premium", period
     )
-    capability = "housing_benefit_claimant_has_limited_capability_for_work"
     # An explicit no identifies the non-support claimant even without a
     # name. A partner's component can still count if no premium is due.
     other_claimant = (
@@ -113,5 +121,9 @@ def support_group_adjustment(benunit, period, parameters, support):
     return where(
         benunit.max(support) > 0,
         where(take_ordinary, ordinary, through_support) - included,
-        extra - benunit("disability_premium", period) * excluded,
+        where(
+            open_choice,
+            max_(extra - included, 0),
+            extra - benunit("disability_premium", period) * excluded,
+        ),
     )
