@@ -4,7 +4,12 @@ from policyengine_uk.utils.child_benefit import (
     round_down_to_pounds,
 )
 from policyengine_uk.utils.entries_for_one_year import entered_for
+from policyengine_uk.utils.exact_parts import exact_from_parts
 from policyengine_uk.utils.household_subset import household_subset
+from policyengine_uk.utils.single_precision import exact_amount_if_unique, source_total
+from policyengine_uk.variables.gov.hmrc.income_tax.net_income import (
+    net_income_for_rate_test,
+)
 from policyengine_uk.utils.supplied_inputs import is_supplied_input
 from policyengine_uk.utils.income_tax import (
     ALLOWANCES,
@@ -236,6 +241,30 @@ def rate_position(person, period):
             income,
             person("earned_taxable_income", period),
         )
+    # At the rate boundary, reconstruct the taxable slice using the
+    # allocation chosen in this counterfactual (ITA 2007 s. 25).
+    total = exact_amount_if_unique(person("net_income", period))
+    left = total - exact_from_parts(person, "allowances", period)
+    left -= exact_amount_if_unique(person("taxable_savings_interest_income", period))
+    left -= exact_amount_if_unique(person("taxable_dividend_income", period))
+    # A moved allocation can itself contain float32 noise at the limit.
+    # Keep the original half-penny guard for that calculated share only.
+    moved = (person("received_allowances_savings_income", period) > 0) | (
+        person("received_allowances_dividend_income", period) > 0
+    )
+    if period.start.year >= 2027:
+        left = left - where(
+            person("pays_scottish_income_tax", period),
+            0,
+            exact_amount_if_unique(
+                person("taxable_property_income_after_allowances", period)
+            ),
+        )
+    income = where(
+        moved,
+        income.astype(float) - HALF_PENNY,
+        source_total(income, max_(0, left), total),
+    )
     return (
         income,
         person(PERSONAL_ALLOWANCE, period),
@@ -248,16 +277,20 @@ def income_for_personal_pension_extension(person, period):
     income, _, _ = rate_position(person, period)
     # ITA 2007 s. 25(2) maximises tax saved; s. 25(3A) ends the choice in 2027-28.
     if period.start.year < 2027:
-        total = person("net_income", period)
+        total = exact_amount_if_unique(person("net_income", period))
         non_savings = (
             total
-            - person("taxable_savings_interest_income", period)
-            - person("taxable_dividend_income", period)
-            - person("pension_contributions_relief", period)
+            - exact_amount_if_unique(person("taxable_savings_interest_income", period))
+            - exact_amount_if_unique(person("taxable_dividend_income", period))
+            - exact_amount_if_unique(person("pension_contributions_relief", period))
             # A trading loss can go against savings and dividends too.
-            + person("trade_loss_relief_against_general_income", period)
+            + exact_amount_if_unique(
+                person("trade_loss_relief_against_general_income", period)
+            )
         )
-        allowances = effective_income_tax_allowances(person, period)
+        allowances = exact_amount_if_unique(
+            effective_income_tax_allowances(person, period)
+        )
         income = max_(income, min_(non_savings, total - allowances))
     return (income,)
 
@@ -297,6 +330,17 @@ def payment_to(
     at_source = where(contributor, max_(0, relief - contributions), 0)
     income_before_relief = person("net_income", period)
     gift = person("gift_aid_grossed_up", period)
+    # The counterfactuals hold net income fixed as a float32 input. Restore
+    # its source pennies here, before comparing with the fractional gift.
+    income_adjustment = net_income_for_rate_test(
+        person, period, parameters
+    ) - exact_amount_if_unique(income_before_relief)
+    limit = basic_rate_limit + exact_from_parts(person, "gift_aid_grossed_up", period)
+
+    def above_limit(income):
+        # Allow only for float64 arithmetic at equality (FA 2004 s. 192(4)).
+        return income + income_adjustment > limit + 0.000_001
+
     nil = np.zeros(person.count)
     held = {name: person(name, period) for name in CHOICES}
     # What the contributor would have chosen without the relief.
@@ -367,7 +411,7 @@ def payment_to(
                 income, _, _ = outcomes(net_pay, rate_position)
             else:
                 (income,) = outcomes(net_pay, income_for_personal_pension_extension)
-            return at_source * (income > basic_rate_limit + gift + HALF_PENNY)
+            return at_source * above_limit(income)
 
         raised = raised_by_relief_at_source(nil)
         elects = contributor & (held["marriage_allowance_relinquished"] > 0)
@@ -427,9 +471,7 @@ def payment_to(
             income, allowance, tax = outcomes(
                 nil, rate_position, raised, assumed_ras=contributions
             )
-            extends = (
-                contributor & named & (income > basic_rate_limit + gift + HALF_PENNY)
-            )
+            extends = contributor & named & above_limit(income)
             if extends.any():
                 _, _, tax_extended = outcomes(
                     nil,
@@ -463,10 +505,14 @@ class low_earners_pension_payment(Variable):
         "upper rate, and Step 3 does not "
         "name the rules for Scottish and Welsh taxpayers). Marriage "
         "Allowance elections stay as made, unless the person could not have "
-        "elected without the relief (ITA 2007 s. 55C(1)(c)). The payment is "
+        "elected without the relief (ITA 2007 s. 55C(1)(c)). When calculating "
+        "marginal rates, a pay rise for one partner can change the election "
+        "and therefore the other partner's payment. The payment is "
         "not taxable and does not count for benefits. HMRC pays it after the tax year; the model counts it "
         "in the year of the contributions, and assumes that everyone claims "
-        "it. Identify the community investment part of other_tax_credits "
+        "it. The 2026 wording of s. 193A (SI 2026/671) names no first tax "
+        "year, and the model applies it from 2024-25. "
+        "Identify the community investment part of other_tax_credits "
         "in community_investment_tax_relief."
     )
     definition_period = YEAR

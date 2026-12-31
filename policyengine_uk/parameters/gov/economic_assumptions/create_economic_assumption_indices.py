@@ -1,9 +1,10 @@
 from policyengine_core.parameters import (
     ParameterNode,
     Parameter,
-    get_parameter,
 )
 
+
+PRIVATE_PENSION = "gov.economic_assumptions.yoy_growth.obr.private_pension_index"
 
 UNROUNDED_INDICES = (
     "gov.economic_assumptions.yoy_growth.earnings_uprating",
@@ -27,7 +28,7 @@ INDEX_BASES = {
     ),
     # These two read the previous year's CPI or RPI growth.
     "gov.economic_assumptions.yoy_growth.obr.lagged_cpi": (2022, 1.29848),
-    "gov.economic_assumptions.yoy_growth.obr.private_pension_index": (2022, 1.07632),
+    PRIVATE_PENSION: (2022, 1.07632),
 }
 
 
@@ -38,8 +39,8 @@ def last_year(parameter: Parameter) -> int:
     return year if final_instant.endswith("-01-01") else year + 1
 
 
-def growth_horizon(yoy_growth: ParameterNode) -> int:
-    """The last year any growth series covers, where the indices end.
+def growth_horizon(yoy_growth: ParameterNode, *, exclude: str | None = None) -> int:
+    """The last year covered by the included growth series.
 
     The indices read each series on 1 January, so a value dated later in a
     year first reaches them the year after. Pass the series as the builder
@@ -50,7 +51,7 @@ def growth_horizon(yoy_growth: ParameterNode) -> int:
         (
             last_year(parameter)
             for parameter in yoy_growth.get_descendants()
-            if isinstance(parameter, Parameter)
+            if isinstance(parameter, Parameter) and parameter.name != exclude
         ),
         default=0,
     )
@@ -77,7 +78,8 @@ def create_economic_assumption_indices(
 ) -> ParameterNode:
     econ_assumptions: ParameterNode = parameters.gov.economic_assumptions
     yoy_growth: ParameterNode = econ_assumptions.yoy_growth
-    horizon = growth_horizon(yoy_growth)
+    # Only private pensions need the extra year to read a restored RPI rate.
+    common_horizon = growth_horizon(yoy_growth, exclude=PRIVATE_PENSION)
     # Index levels dated 1 January, one per calendar year, so a bare-year
     # reform key names the calendar year (policyengine_uk.utils.dated_reforms).
     indices = ParameterNode(
@@ -107,6 +109,7 @@ def create_economic_assumption_indices(
                 mirror_node,
             )
         else:
+            horizon = max(common_horizon, last_year(descendant))
             start_year = index_start_year(descendant)
             base_year, base_level = INDEX_BASES.get(full_name, (start_year, 1.0))
             if not start_year <= base_year <= horizon:

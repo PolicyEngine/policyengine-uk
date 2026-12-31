@@ -1,4 +1,5 @@
 from policyengine_uk.model_api import *
+from policyengine_uk.utils.property_businesses import known_receipts, positive_profits
 
 
 class property_receipts_within_allowance(Variable):
@@ -9,7 +10,7 @@ class property_receipts_within_allowance(Variable):
         "Whether the person's relevant property income (gross receipts) does "
         "not exceed the property allowance, so that full relief applies unless "
         "the person elects out of it. Without gross receipts, a "
-        "property_income within the allowance is taken as coming from "
+        "sum of positive business profits within the allowance implies "
         "receipts within it. property_income is measured before finance "
         "costs, so receipts are never below it."
     )
@@ -21,8 +22,15 @@ class property_receipts_within_allowance(Variable):
 
     def formula(person, period, parameters):
         allowance = parameters(period).gov.hmrc.income_tax.allowances.property_allowance
-        profit = person("property_income", period)
         receipts = person("property_rental_income", period)
-        # Receipts below profit (including the default zero) mean unknown.
-        receipts_known = (receipts > 0) & (receipts >= profit)
+        overseas = person("overseas_property_income", period) != 0
+        separate = positive_profits(person, period, include_room=False)
+        profit = where(
+            overseas, separate.astype(receipts.dtype), person("property_income", period)
+        )
+        receipts_known = where(
+            overseas,
+            known_receipts(person, period, separate),
+            (receipts > 0) & (receipts >= profit),
+        )
         return where(receipts_known, receipts <= allowance, profit <= allowance)

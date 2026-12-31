@@ -9,26 +9,35 @@
 # To stop a plain input, add it to ONE_YEAR_FACTS in
 # policyengine_uk/data/economic_assumptions.py and list it under `stops`. That
 # drops it from the years projected from a dataset too, so don't use it for an
-# input whose holders in the data stand for each later year's holders.
+# input whose holders in the data stand for each later year's holders. Add that
+# one to HOUSEHOLD_YEAR_SPECIFIC_INPUTS and `stops_in_a_household` instead.
 
 # In YEAR_SPECIFIC_INPUTS. The UC pregnancy and start-up flags still carry into
 # 2020-21 and 2021-22 in household simulations. A PIP descriptor stops because
 # utils/pip.py carries it: it takes each person's latest entry into later years,
 # and would read a copy there as a new assessment. The award goes on.
 stops:
+  - attendance_allowance_weeks
   - best_start_expected_babies
   - best_start_foods_pregnancy_paid_weeks
   - best_start_pregnancy_weeks
   - carer_support_payment_weeks
+  - confirmed_off_grid_heating_bills
+  - intermediate_hospitality_spending
+  - qualifying_admissions_spending
+  - qualifying_hospitality_spending
+  - reduced_hospitality_spending
   - coronavirus_critical_worker_extra_income
   - esa_contrib_assessed_assessment_phase_weeks
   - esa_contrib_assessed_support_group_weeks
   - esa_contrib_assessed_weekly_pension
   - esa_contrib_assessed_work_related_group_weeks
+  - hospital_linked_stays_exceed_52_weeks
   - has_other_uc_shared_rate_exemption
   - housing_benefit_protected_social_rent
   - is_before_child_benefit_terminal_date
   - is_in_child_benefit_extension_period
+  - jsa_contrib_assessed_payable_weeks
   - lifetime_isa_withdrawals
   - lifetime_isa_withdrawals_towards_first_home
   - new_non_residential_lease_rent_net_present_value_already_charged
@@ -72,6 +81,17 @@ stops:
   - young_carer_grant_carer_benefit_bar
   - young_carer_grant_last_application
 
+# In HOUSEHOLD_YEAR_SPECIFIC_INPUTS: the same, but only in a household situation.
+# In a dataset this year's recipients stand for each later year's.
+stops_in_a_household:
+  - maternity_allowance_reported
+  - maternity_allowance_weeks
+  - ssmg_reported
+  - statutory_maternity_pay
+  - statutory_maternity_pay_weeks
+  - statutory_paternity_pay
+  - statutory_paternity_pay_weeks
+
 carries:
   # A state, choice, right or stock that lasts until something changes it.
   lasting:
@@ -90,6 +110,7 @@ carries:
     - benunit_reported_capital
     - best_start_foods_estimated_delivery_date
     - best_start_foods_no_public_funds_eligible
+    - best_start_responsible_for_looked_after_child
     - bsp_add_calculated_award
     - bsp_initial_payment_rate
     - bsp_initial_payment_year
@@ -105,6 +126,7 @@ carries:
     - car_has_no_emissions_certificate
     - car_is_motor_caravan
     - car_is_qualifying_taxi
+    - car_is_used_import
     - car_is_ved_exempt
     - car_list_price
     - car_ved_reduction
@@ -483,6 +505,7 @@ carries:
     - other_tax_credits
     - other_tobacco_grams_per_week
     - outpatient_visits
+    - overseas_property_income
     - part_2_capital_income
     - part_2_capital_income_disregarded
     - part_2_capital_income_disregarded_for_council_tax_reduction
@@ -633,15 +656,8 @@ known_faults:
     - jsa_contrib_reported
     - lifetime_isa_months_since_first_payment
     - lump_sum_income
-    - maternity_allowance_reported
-    - maternity_allowance_weeks
     - pension_annual_allowance_taxable_lump_sum_death_benefits
     - property_finance_costs_brought_forward
-    - ssmg_reported
-    - statutory_maternity_pay
-    - statutory_maternity_pay_weeks
-    - statutory_paternity_pay
-    - statutory_paternity_pay_weeks
     - statutory_sick_pay
     - uc_has_offer_of_paid_work_starting_by_end_of_next_assessment_period
     - uc_is_foster_parent_or_new_friend_or_family_carer
@@ -655,7 +671,6 @@ known_faults:
     - bsp_higher_instalments
     - bsp_instalments_received_before_year
     - bsp_standard_instalments
-    - jsa_contrib_assessed_payable_weeks
   2087:
     - loss_relief
     - trading_loss

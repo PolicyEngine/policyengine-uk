@@ -338,24 +338,12 @@ def without_records(home):
 @PROPERTY_SETTINGS
 @given(st.lists(homes(), min_size=5, max_size=30))
 def test_reported_savings_and_investments_count_as_for_universal_credit(population):
-    # No Lifetime ISAs: Universal Credit takes a whole record off the home's
-    # savings, the family's Lifetime ISA included.
-    sim = simulate(
-        [
-            {
-                **home,
-                "owned_land": 0,
-                "families": [{**f, "lifetime_isas": [0, 0]} for f in home["families"]],
-            }
-            for home in population
-        ]
-    )
-    records = sim.calculate("benunit_reported_capital", YEAR)
+    sim = simulate([{**home, "owned_land": 0} for home in population])
     uc = sim.calculate("uc_assessable_capital", YEAR)
     actual = sim.calculate("housing_benefit_assessable_capital", YEAR)
-    # A record below the holder's ISA cannot put that ISA back in the pool.
+    # A record below the holder's ISAs can't put them back in the pool.
     expected = expected_capital(population, financial_only=True)
-    np.testing.assert_array_equal(actual[records >= 0], uc[records >= 0])
+    np.testing.assert_allclose(uc, expected, rtol=0, atol=0.01)
     np.testing.assert_allclose(actual, expected, rtol=0, atol=0.01)
 
 
@@ -368,7 +356,7 @@ def expected_capital(population, financial_only=False):
         # The draw offers only £5,000.15 land and £3,000.45 shares or zero.
         # 90% gives £4,500.135 and £2,700.405, both rounded up at half a penny.
         property_value = 4_500.14 if home["owned_land"] and not financial_only else 0
-        balances = [f["cash_isa"] if financial_only else isas(f) for f in families]
+        balances = [isas(f) for f in families]
         pool = (
             home["savings"]
             + home["unit_and_investment_trusts"]
@@ -764,11 +752,17 @@ def pensioner(name, savings, reported=None, **home):
     }
 
 
-def test_a_report_of_last_year_does_not_divide_later_savings():
-    """£20,000 of savings and £900 of land count, whatever last year's zero."""
+@pytest.mark.parametrize(
+    "reported",
+    [{YEAR - 1: 0}, {f"{YEAR - 1}-06": 0, f"{YEAR}-06": 0}],
+    ids=["last year's", "one each June"],
+)
+def test_a_report_of_last_year_does_not_divide_later_savings(reported):
+    """£20,000 of savings and £900 of land count, whatever last year's zero.
+    The year's value can't come from a report that starts in June."""
     sim = Simulation(
         situation=pensioner(
-            "tenant", {YEAR: 20_000}, reported={YEAR - 1: 0}, owned_land=1_000
+            "tenant", {YEAR: 20_000}, reported=reported, owned_land=1_000
         )
     )
     assert capital_and_award(sim) == pytest.approx([20_900, 0], abs=0.01)
