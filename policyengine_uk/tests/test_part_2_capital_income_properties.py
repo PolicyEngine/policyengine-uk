@@ -915,12 +915,12 @@ def test_pension_share_tax_keeps_partners_marriage_allowance_effect():
     simulation = Simulation(
         situation=situation(year, [(LOCATIONS[0], people, 0, False)])
     )
-    # Without the pension share, the first partner can transfer £1,260
-    # under ITA 2007 s.55B. The second partner's tax falls by £252.
+    # HB (SPC) reg 33(12), ITA 2007 s.55B. No actual election, so HB
+    # counts £11,310 + £15,570 - £600. CTR still models a £252 saving.
     for variable, expected in (
         ("income_tax", [148, 600]),
         ("council_tax_reduction_tax_deduction", [348]),
-        (HB_INCOME, [26_532]),
+        (HB_INCOME, [26_280]),
         (CTR_INCOME, [26_532]),
     ):
         np.testing.assert_allclose(
@@ -1130,3 +1130,294 @@ def test_childs_tag_does_not_reprice_applicants_supplied_ctr_tax():
     np.testing.assert_array_equal(
         simulation.calculate("council_tax_reduction_tax_deduction", year), [350, 350]
     )
+
+
+def test_hb_pension_share_keeps_full_income_for_marriage_allowance():
+    # ITA 2007 s.55B(2)(b). A penny of higher-rate income prevents
+    # the £252 reduction even when HB disregards £600 of the pension.
+    cases = []
+    expected = []
+    for gross in (50_269.99, 50_270, 50_270.01):
+        recipient = dict(
+            age=72,
+            private_pension_income=gross,
+            part_2_capital_income=600,
+            part_2_capital_income_in_private_pension=600,
+            part_2_capital_value=10_000,
+        )
+        spouse = dict(age=71)
+        retained = gross - 600
+        tax = (retained - 12_570) * 0.20 - (252 if gross <= 50_270 else 0)
+        for pair in ([recipient, spouse], [spouse, recipient]):
+            cases.append((LOCATIONS[0], pair, 0, False))
+            expected.append(retained - tax)
+    simulation = Simulation(situation=situation(2026, cases))
+    np.testing.assert_allclose(
+        simulation.calculate(HB_INCOME, 2026), expected, atol=0.01, rtol=0
+    )
+
+
+def test_hb_pension_share_tax_at_capital_limit_and_with_defaults():
+    # Reg 33(12) and Sch 5 para 24. Retained tax is £93.20 below
+    # or at the limit. Above it all £213.20 remains deductible.
+    recipient = dict(
+        age=72,
+        private_pension_income=13_636,
+        part_2_capital_income=600,
+        part_2_capital_income_in_private_pension=600,
+    )
+    people = [
+        dict(recipient, part_2_capital_value=value)
+        for value in (9_999.99, 10_000, 10_000.01)
+    ]
+    people.append(
+        dict(
+            age=72,
+            private_pension_income=13_636,
+            part_2_capital_income_in_private_pension=0,
+            **NIL_TOTALS,
+        )
+    )
+    cases = [(LOCATIONS[0], [person], 0, False) for person in people]
+    simulation = Simulation(situation=situation(2027, cases))
+    np.testing.assert_allclose(
+        simulation.calculate(HB_INCOME, 2027),
+        [12_942.80, 12_942.80, 13_422.80, 13_422.80],
+        atol=0.01,
+        rtol=0,
+    )
+    np.testing.assert_allclose(
+        simulation.calculate(PC_INCOME, 2027), [13_422.80] * 4, atol=0.01, rtol=0
+    )
+
+
+def test_hb_pension_share_keeps_partial_taper_and_caps_removed_tax():
+    # £180 over the full pension leaves £94 - £60 = £34 relief.
+    # Retained tax is 20% of £546.40 less £34 = £75.28. The excluded
+    # £100 bears £20, limited to £10 for the lower supplied assessment.
+    cases = []
+    for assessment in (95.28, 10):
+        person = dict(
+            age=72,
+            private_pension_income=13_216.40,
+            part_2_capital_income=100,
+            part_2_capital_income_in_private_pension=100,
+            part_2_capital_value=10_000,
+            income_tax_before_winter_fuel_payment_charge=assessment,
+        )
+        cases.append((LOCATIONS[0], [person], 0, False))
+    simulation = Simulation(situation=situation(2027, cases))
+    np.testing.assert_allclose(
+        simulation.calculate(HB_INCOME, 2027),
+        [13_041.12, 13_116.40],
+        atol=0.01,
+        rtol=0,
+    )
+
+
+def test_hb_pension_share_keeps_personal_allowance_taper():
+    # ITA 2007 s.35(2)-(3). £2 above £100,000 costs £1 of allowance.
+    # The first £37,700 of taxable pension bears 20%, the rest 40%.
+    cases = []
+    expected = []
+    for gross in (99_999.99, 100_000, 100_000.01, 100_002):
+        person = dict(
+            age=72,
+            private_pension_income=gross,
+            winter_fuel_payment=0,
+            part_2_capital_income=600,
+            part_2_capital_income_in_private_pension=600,
+            part_2_capital_value=10_000,
+        )
+        cases.append((LOCATIONS[0], [person], 0, False))
+        allowance = 12_569 if gross == 100_002 else 12_570
+        retained = gross - 600
+        expected.append(retained - 7_540 - (retained - allowance - 37_700) * 0.4)
+    simulation = Simulation(situation=situation(2026, cases))
+    np.testing.assert_allclose(
+        simulation.calculate(HB_INCOME, 2026), expected, atol=0.01, rtol=0
+    )
+
+
+def test_hb_pension_share_at_pension_tax_allowance_taper_limits():
+    # Treasury explainer, 28 October 2026. The £94 reduction falls
+    # by £1 per £3 of full income and cannot exceed the remaining tax.
+    cases = []
+    expected = []
+    for limit in (13_036.40, 13_318.40):
+        for delta in (-0.01, 0, 0.01):
+            gross = limit + delta
+            person = dict(
+                age=72,
+                private_pension_income=gross,
+                part_2_capital_income=100,
+                part_2_capital_income_in_private_pension=100,
+                part_2_capital_value=10_000,
+            )
+            cases.append((LOCATIONS[0], [person], 0, False))
+            relief = max(0, 94 - max(0, gross - 13_036.40) / 3)
+            retained = gross - 100
+            expected.append(retained - max(0, (retained - 12_570) * 0.20 - relief))
+    simulation = Simulation(situation=situation(2027, cases))
+    np.testing.assert_allclose(
+        simulation.calculate(HB_INCOME, 2027), expected, atol=0.01, rtol=0
+    )
+
+
+def tagged_pension(gross, **inputs):
+    return dict(
+        age=72,
+        private_pension_income=gross,
+        part_2_capital_income=600,
+        part_2_capital_income_in_private_pension=600,
+        part_2_capital_value=10_000,
+        **inputs,
+    )
+
+
+def test_hb_working_pensioner_with_marriage_allowance():
+    people = [
+        tagged_pension(13_600, employment_income=10_000),
+        dict(age=72, private_pension_income=12_500),
+    ]
+    cases = [(LOCATIONS[0], people, 0, False)]
+    simulation = Simulation(situation=situation(2026, cases, rent=15_600))
+    # Reg 33(12). Tax on retained income is (23,000 - 12,570) × 20%
+    # less £252, plus £238 for the giver. £35,500 - £520 - £2,072.
+    assert simulation.calculate(HB_INCOME, 2026)[0] == 32_908.0000
+    # £15,600 - 65% × (£32,908 - £383.35 × 52).
+    assert simulation.calculate("housing_benefit", 2026)[0] == pytest.approx(
+        7_167.0300, abs=0.001
+    )
+
+
+def test_hb_pension_share_with_cps_supplied_allowances():
+    people = [
+        tagged_pension(
+            14_000,
+            allowances=12_570,
+            marriage_allowance_relinquished=0,
+            cps_baseline_marriage_allowance_debit=0,
+        ),
+        dict(
+            age=72,
+            private_pension_income=5_000,
+            allowances=11_310,
+            marriage_allowance_relinquished=1_260,
+            cps_baseline_marriage_allowance_debit=1_260,
+        ),
+    ]
+    inputs = situation(2026, [(LOCATIONS[0], people, 0, False)])
+    inputs["benunits"]["b0"]["is_married"] = {2026: True}
+    prefix = "gov.contrib.cps.marriage_tax_reforms.expanded_ma"
+    span = "2026-01-01.2026-12-31"
+    reform = {
+        f"{prefix}.ma_rate": {span: 1},
+        f"{prefix}.remove_income_condition": {span: True},
+        f"{prefix}.max_child_age": {span: 0},
+    }
+    simulation = Simulation(situation=inputs, reform=reform)
+    # £11,310 + £1,260 - £5,000 transfers £7,570. Neither pays tax.
+    assert simulation.calculate(HB_INCOME, 2026)[0] == 18_400.0000
+
+
+def test_hb_pension_share_northern_ireland_and_other_receipts():
+    cases = [
+        (NI_LOCATION, [tagged_pension(13_636)], 0, False),
+        (LOCATIONS[0], [tagged_pension(13_636, employment_income=40_000)], 0, False),
+        (
+            LOCATIONS[0],
+            [
+                dict(
+                    age=72,
+                    private_pension_income=12_700,
+                    miscellaneous_income=2_000,
+                    part_2_capital_income=2_000,
+                    part_2_capital_value=10_000,
+                )
+            ],
+            0,
+            False,
+        ),
+    ]
+    simulation = Simulation(situation=situation(2027, cases, rent=9_000))
+    # NI reg 31(11). £13,036 - 20% × £466. With wages, deduct
+    # £8,886.40 - £120 beneath earnings and the £260 disregard.
+    # Miscellaneous receipts alone still trigger a fresh allowance.
+    ni, wages, misc = simulation.calculate(HB_INCOME, 2027)
+    assert ni == pytest.approx(12_942.8000, abs=0.001)
+    assert wages / 12 == pytest.approx(44_009.6000 / 12, abs=0.001)
+    assert misc == 12_700.0000
+
+
+def test_hb_pension_share_beside_tax_taken_from_sick_pay():
+    # £13,700 + £3,000 - £12,570 at 20%, less £252, is £574, all of it taken
+    # from the sick pay (SR 2006/406 regs 31(11), 33(1)(h) and 34(2)(a)).
+    cases = [
+        (
+            NI_LOCATION,
+            [
+                tagged_pension(
+                    13_700,
+                    employment_income=pay,
+                    statutory_sick_pay=3_000 - pay,
+                    employment_income_tax_paid=574,
+                ),
+                dict(age=72, private_pension_income=5_000),
+            ],
+            0,
+            False,
+        )
+        for pay in (0, 1)
+    ]
+    inputs = situation(2026, cases, rent=13_000)
+    for unit in inputs["benunits"].values():
+        unit["is_married"] = {2026: True}
+    counted = Simulation(situation=inputs).calculate(HB_INCOME, 2026)
+    # The pension without its £600 share, less £10 a week off the pay.
+    law = 13_100 + 3_000 + 5_000 - 520 - 574
+    assert counted == pytest.approx([law, law], abs=0.005)
+
+
+def test_hb_pension_share_beside_payroll_tax_the_means_test_leaves_out():
+    # £23,700 - £12,570 at 20%, less £252, is £1,974. The means test uses no
+    # payroll report in Northern Ireland, nor beside a trade. (Location, trade,
+    # spouse's pension, tax taken from the wages, tax by law.) With £12,400 the
+    # spouse pays 20% × (£12,400 - £11,310) = £218 after giving up £1,260.
+    rows = [
+        (NI_LOCATION, 0, 5_000, 1_974, 1_974),
+        (NI_LOCATION, 0, 12_400, 1_974, 1_974 + 218),
+        (NI_LOCATION, 0, 12_400, 1_862, 1_862 + 218),
+        # £13,830 of allowances and relief covers the pension: at most £120.
+        (NI_LOCATION, 0, 12_400, 1_854, 1_854 + 218),
+        # The trading allowance covers the £100, so the wages bore all the tax.
+        (LOCATIONS[0], 100, 5_000, 1_974, 1_974),
+        (LOCATIONS[0], 0, 5_000, 1_974, 1_974),
+    ]
+    cases = [
+        (
+            location,
+            [
+                tagged_pension(
+                    13_700,
+                    employment_income=10_000,
+                    self_employment_income=trade,
+                    employment_income_tax_paid=payroll,
+                ),
+                dict(age=72, private_pension_income=spouse),
+            ],
+            0,
+            False,
+        )
+        for location, trade, spouse, payroll, _ in rows
+    ]
+    inputs = situation(2026, cases, rent=13_000)
+    for unit in inputs["benunits"].values():
+        unit["is_married"] = {2026: True}
+    counted = Simulation(situation=inputs).calculate(HB_INCOME, 2026)
+    # The pension without its £600 share, less £10 a week off the pay.
+    expected = [
+        13_100 + 10_000 + trade + spouse - 520 - tax
+        for _, trade, spouse, _, tax in rows
+    ]
+    assert counted == pytest.approx(expected, abs=0.005)

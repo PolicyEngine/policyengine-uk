@@ -13,6 +13,7 @@ from policyengine_uk.model_api import *
 from policyengine_uk.utils.single_precision import exact_pence, whole_pence
 from policyengine_uk.utils.supplied_inputs import is_supplied_input, supplied_by
 from policyengine_uk.variables.gov.dwp.housing_benefit.non_dep_deduction._non_dependants import (
+    lives_elsewhere,
     universal_credit_award,
 )
 from policyengine_uk.variables.gov.local_authorities.council_tax_reduction.council_tax_reduction_joint_liability_share import (
@@ -218,7 +219,7 @@ def claimant_exempts_everyone(benunit, period):
         person("is_blind", period)
         # (b)(i) attendance allowance, and (ia) pension age disability payment,
         # which is entered as attendance allowance
-        | (person("attendance_allowance", period) > 0)
+        | (person("attendance_allowance_for_annual_tests", period) > 0)
         # (b)(ii) the care component of disability living allowance, and (iia) of
         # Scottish adult disability living allowance, which is entered the same way
         | (person("dla_sc", period) > 0)
@@ -345,7 +346,10 @@ def deduction_for_each_person(benunit, awards, period, limits, pays_costs):
     young_on_support_or_jsa = young & on_support_or_jsa
     # 14(7)(dd): a deduction in a pension-age Housing Benefit claim
     housing_benefit = deducted_by_housing_benefit(benunit, awards, period, pays_costs)
-    # 14(7)(e): long-stay patients and prisoners aren't entered in the household.
+    # 14(7)(e) applies independently of a Housing Benefit deduction.
+    patient = lives_elsewhere(person, period) | person(
+        "hospital_linked_stays_exceed_52_weeks", period
+    )
     # 14(7)(f): "in receipt of state pension credit"
     on_pension_credit = (pension_credit > 0) | claimants("is_on_pension_credit", period)
     # 14(7)(g): income-related employment and support allowance "which does not
@@ -388,6 +392,7 @@ def deduction_for_each_person(benunit, awards, period, limits, pays_costs):
         | student
         | young_on_support_or_jsa
         | housing_benefit
+        | patient
         | on_pension_credit
         | young_on_esa
         | young_on_uc

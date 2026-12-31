@@ -1,5 +1,6 @@
-description: Largest contribution a student makes in a year. The model applies it to the contribution that reduces the grants for dependants.
+description: Maximum annual contribution before sharing between students, used for grants for dependants and Travel Grant.
 values:
+  2015-01-01: 6_210
   2025-01-01: 6_210
   2026-01-01: 6_210
 metadata:
@@ -7,6 +8,12 @@ metadata:
   period: year
   label: Student support maximum contribution
   reference:
+    - title: Education (Student Support) Regulations 2011, schedule 4, paragraph 9(2), 2015/16
+      href: https://www.legislation.gov.uk/uksi/2011/1986/schedule/4/2015-08-01
+    - title: Education (Student Support) Regulations 2011, schedule 4, paragraphs 9 and 10, 2016/17
+      href: https://www.legislation.gov.uk/uksi/2011/1986/schedule/4/2016-08-01
+    - title: Education (Student Support) Regulations 2011, schedule 4, paragraphs 9 and 10, 2024/25
+      href: https://www.legislation.gov.uk/uksi/2011/1986/schedule/4/2024-08-01
     - title: Education (Student Support) Regulations 2011, schedule 4, paragraph 9(2), 2025/26
       href: https://www.legislation.gov.uk/uksi/2011/1986/schedule/4/2025-08-01
     - title: Education (Student Support) Regulations 2011, schedule 4, paragraph 9(2), 2026/27
