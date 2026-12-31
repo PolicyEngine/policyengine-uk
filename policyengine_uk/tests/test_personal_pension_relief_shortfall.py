@@ -94,8 +94,9 @@ def test_limits(template):
     homes.append(("LONDON", [{}]))
     expected.append(0)
     sim = simulate(template, homes)
+    # The relief is paid in whole pence, so a fifth of a penny rounds off.
     np.testing.assert_allclose(
-        sim.calculate(SHORTFALL, 2025), expected, atol=0.001, rtol=0
+        sim.calculate(SHORTFALL, 2025), np.round(expected, 2), atol=0.001, rtol=0
     )
 
 
