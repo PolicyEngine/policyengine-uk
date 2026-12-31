@@ -94,8 +94,9 @@ def september_parts(population, period, variable, ordinary=None):
     person = simulation.populations["person"]
     months = person(PERIODS, period)
     crossing = months == APRIL_TO_AUGUST
-    if crossing.any():
-        crossing = needs_split(person, period, crossing)
+    if not crossing.any():
+        return None
+    crossing = needs_split(person, period, crossing)
     if not crossing.any():
         return None
 

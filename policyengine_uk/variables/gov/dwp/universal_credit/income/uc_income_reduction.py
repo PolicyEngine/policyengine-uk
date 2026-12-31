@@ -20,9 +20,11 @@ class uc_income_reduction(Variable):
     def formula(benunit, period, parameters):
         p = parameters(period).gov.dwp.universal_credit.means_test
 
-        def annual(group):
+        def annual(group, known_maximum=None):
             earned = p.reduction_rate * group("uc_earned_income", period)
             total = earned + group("uc_unearned_income", period)
+            if known_maximum is not None:
+                return min_(known_maximum, total)
             maximum = group("uc_maximum_amount", period)
             return np.stack([min_(maximum, total), maximum])
 
@@ -32,7 +34,7 @@ class uc_income_reduction(Variable):
         parts = september_parts(benunit, period, annual)
         maximum_credit = benunit("uc_maximum_amount", period)
         if parts is None:
-            reduction = annual(benunit)[0]
+            reduction = annual(benunit, maximum_credit)
         else:
             # A student can lose eligibility in September. The annual
             # maximum still includes the standard allowance, so recover
