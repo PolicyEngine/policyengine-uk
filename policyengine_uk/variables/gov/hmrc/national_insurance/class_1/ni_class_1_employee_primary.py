@@ -8,6 +8,15 @@ from policyengine_uk.utils.employee_ni import (
 
 class ni_class_1_employee_primary(Variable):
     label = "NI Class 1 employee-side primary contributions"
+    documentation = (
+        "Enter the main contribution paid after any contracted-out rebate, "
+        "excluding additional NI. The calculated amount is before the rebate. "
+        "An entry for any month leaves the Class 4 calculation based on "
+        "the supplied payment for that month, which can leave Class 4 too "
+        "high after a rebate. For two jobs in 2015–16, "
+        "also enter the combined qualifying earnings "
+        "in ni_class_1_contracted_out_earnings, even if no contribution was paid."
+    )
     entity = Person
     definition_period = MONTH
     value_type = float
