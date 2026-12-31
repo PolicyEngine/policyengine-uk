@@ -61,10 +61,9 @@ def calculate_derivative(
     new_target_values = original_target_values.copy()
 
     # Keep the measurement inputs local, including the pre-step debt status.
-    if getattr(sim, "changed_from_baseline", False):
-        parent = sim
-        sim = parent.clone()
-        hold_deduction_status(parent, sim, year)
+    parent = sim
+    sim = parent.clone()
+    hold_deduction_status(parent, sim, year)
 
     # Apply the step to each adult sequentially to calculate marginal effects
     for i in range(count_adults):
@@ -88,10 +87,6 @@ def calculate_derivative(
 
     # Set non-adult observations to NaN
     rel_marginal_wages[~np.isin(adult_index, range(1, count_adults + 1))] = np.nan
-
-    # Reset simulation to original state
-    sim.reset_calculations()
-    sim.set_input(input_variable, year, input_variable_values)
 
     return rel_marginal_wages.round(4)
 

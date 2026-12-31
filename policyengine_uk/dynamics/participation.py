@@ -424,12 +424,9 @@ def calculate_gain_to_work(
     in_work_income = household_net_income.copy()
 
     # Calculate both in-work and out-of-work income for each adult group
-    original_employment = employment_income.copy()
-
-    # Impute wages on the original simulation. Isolate the temporary pay
-    # writes so they cannot overwrite a previous labour supply response.
-    if getattr(sim, "changed_from_baseline", False):
-        sim = sim.clone()
+    # A trial pay entry on the baseline would hide later changes to
+    # employment_income_before_lsr in the current-law comparison.
+    sim = sim.clone()
 
     # Net income by the earnings it was calculated on. Where every adult i has
     # no pay, taking it away changes nothing, and where every adult i works,
@@ -470,10 +467,6 @@ def calculate_gain_to_work(
             ].astype(temp_employment_in.dtype)
 
             in_work_income[is_adult_i] = net_income_on(temp_employment_in)[is_adult_i]
-
-    # Reset to original state
-    sim.reset_calculations()
-    sim.set_input("employment_income", year, original_employment)
 
     # Calculate gain to work
     gain_to_work = in_work_income - out_of_work_income

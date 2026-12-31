@@ -125,9 +125,9 @@ def test_a_participation_step_calculates_each_side_four_times(monkeypatch):
     simulation = Simulation(situation=homes(2025, (28_000, 0)), reform=REFORM)
     calculated = count(monkeypatch)
     p.apply_participation_responses(simulation, 2025)
-    # It was five on each side. The reform's trial steps run on a copy, so
-    # everything that isn't the baseline counts for its side.
-    baseline = calculated.count(simulation.baseline)
+    # Both sides run their trial steps on copies with the same reform
+    # status as the simulation whose earnings they measure.
+    baseline = sum(not run.changed_from_baseline for run in calculated)
     assert baseline == 4
     assert len(calculated) - baseline == 4
 
