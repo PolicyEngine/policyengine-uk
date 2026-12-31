@@ -180,11 +180,11 @@ def test_reported_maternity_grant_is_not_counted_twice():
         simulation = simulate(year, [([mother, {"age": age}], ON_UC)], region=region)
         return float(simulation.calculate("ssmg", year)[0])
 
-    # £500 grant. Scotland's own grant replaced it for births from 10 December
-    # 2018; the first birth below is on 6 April 2018, the second in January.
+    # SI 2018/1138 art 4 preserves the £500 grant claimed before 10 December
+    # 2018 even for the January birth. The claim date determines the saving.
     assert reported(2017, "SCOTLAND") == 500
     assert reported(2018, "SCOTLAND") == 500
-    assert reported(2018, "SCOTLAND", age=-0.25) == 0
+    assert reported(2018, "SCOTLAND", age=-0.25) == pytest.approx(500, abs=0.01)
     assert reported(2019, "SCOTLAND") == 0
     assert reported(2023, "SCOTLAND") == 0
     for region in ("LONDON", "WALES", "NORTHERN_IRELAND"):
