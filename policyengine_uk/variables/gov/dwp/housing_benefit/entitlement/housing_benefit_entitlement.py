@@ -120,9 +120,11 @@ def _earnings_disregard_too_low(benunit, period):
     # The limited capability input doesn't say which partner has it, so it
     # counts here for a single claimant only.
     single = benunit("is_housing_benefit_single_claimant", period)
-    permitted_work = benunit.any(earner & award) | (works & single & limited_capability)
+    qualifying_earner = benunit.any(earner & award) | (
+        works & single & limited_capability
+    )
     # It adds nothing where the other disregard takes all the pay off.
-    permitted_work = permitted_work & (
+    permitted_work = qualifying_earner & (
         benunit("housing_benefit_net_earnings", period)
         > benunit("housing_benefit_special_earnings_disregard", period)
     )
@@ -130,7 +132,7 @@ def _earnings_disregard_too_low(benunit, period):
     # entered for the family already takes its disregards off.
     # A calculated replacement resolves the shortfall just as an entered
     # one does, including when a partner still has taxable earnings.
-    replaced = benunit.any(earner & award) & (
+    replaced = qualifying_earner & (
         benunit("housing_benefit_applied_standard_earnings_disregard", period)
         > benunit("housing_benefit_special_earnings_disregard", period)
     )
@@ -160,7 +162,10 @@ class housing_benefit_entitlement(Variable):
         "family above its applicable amount where the model leaves out part "
         "of that amount (children's amounts, an ESA component, the full "
         "allowance on main-phase ESA under 25 or a disability premium), or "
-        "the earnings disregard of a carer or a family on ESA. Where the Local "
+        "an earnings disregard for caring, incapacity or limited capability "
+        "for work. For a single claimant with limited capability for work, "
+        "a larger permitted-work disregard calculated from credits alone "
+        "also resolves the earnings shortfall. Where the Local "
         "Housing Allowance applies, the eligible rent is the maximum rent "
         "(LHA), which is the "
         "lower of the LHA rate and the rent, so the cap applies before the "
