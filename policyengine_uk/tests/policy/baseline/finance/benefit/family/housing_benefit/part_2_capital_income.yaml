@@ -235,3 +235,52 @@
     income_tax: 0
     housing_benefit_tariff_income: 0
     housing_benefit_applicable_income: 5_000
+
+- name: Disregarding pension income does not create a Pension Tax Allowance
+  # HB (SPC) reg 33(12), Sch 5 para 24. Full income exceeds £13,318.40.
+  # £13,036 - 20% of £466 = £12,942.80. With projected applicable amount,
+  # £9,000 - 65% of (£12,942.80 - £12,858.664) = £8,945.31.
+  period: 2027
+  absolute_error_margin: 0.01
+  input:
+    age: 72
+    private_pension_income: 13_636
+    part_2_capital_income: 600
+    part_2_capital_income_in_private_pension: 600
+    part_2_capital_value: 10_000
+    would_claim_pc: false
+    would_claim_uc: false
+    would_claim_housing_benefit: true
+    country: ENGLAND
+    tenure_type: RENT_FROM_COUNCIL
+    rent: 9_000
+  output:
+    income_tax: 213.20
+    pension_tax_allowance: 0
+    pension_credit_income: 13_422.80
+    housing_benefit_applicable_income: 12_942.80
+    housing_benefit: 8_945.31
+
+- name: Pension share above the £10,000 income disregard threshold stays taxable and counted
+  # £13,636 - £213.20 = £13,422.80.
+  # £9,000 - 65% of (£13,422.80 - £12,858.664) = £8,633.31.
+  period: 2027
+  absolute_error_margin: 0.01
+  input:
+    age: 72
+    private_pension_income: 13_636
+    part_2_capital_income: 600
+    part_2_capital_income_in_private_pension: 600
+    part_2_capital_value: 10_001
+    would_claim_pc: false
+    would_claim_uc: false
+    would_claim_housing_benefit: true
+    country: ENGLAND
+    tenure_type: RENT_FROM_COUNCIL
+    rent: 9_000
+  output:
+    income_tax: 213.20
+    pension_tax_allowance: 0
+    pension_credit_income: 13_422.80
+    housing_benefit_applicable_income: 13_422.80
+    housing_benefit: 8_633.31
