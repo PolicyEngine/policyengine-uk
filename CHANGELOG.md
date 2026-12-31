@@ -1,3 +1,12 @@
+## [3.35.12] - 2026-12-31
+
+### Fixed
+
+- Preserve source pennies and fractional gross Gift Aid when testing whether a low earner's pension payment includes higher-rate relief.
+- Count the State Pension deferral increase in the pension that reduces Carer's Allowance (without the part that belongs to an additional State Pension) and Carer Support Payment.
+- Use the £8.97 student contribution step in 2015/16 and 2016/17, cap the Travel Grant reduction at £6,210 before division and share the contribution only between partners who both qualify for support on shared household income.
+
+
 ## [3.35.11] - 2026-12-31
 
 ### Fixed
