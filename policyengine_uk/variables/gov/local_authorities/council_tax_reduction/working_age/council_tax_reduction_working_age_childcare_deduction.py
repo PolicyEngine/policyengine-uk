@@ -40,7 +40,7 @@ def _within_childcare_age(person, period):
         person("is_disabled_for_benefits", period)
         | person("is_severely_disabled_for_benefits", period)
         | person("is_blind", period)
-        | (person("attendance_allowance", period) > 0)
+        | (person("attendance_allowance_for_annual_tests", period) > 0)
         | person("would_receive_aa_or_dla_care_but_for_hospital_stay", period)
         | person(
             "would_receive_pip_adp_padp_or_scottish_adult_dla_but_for_hospital_stay",
