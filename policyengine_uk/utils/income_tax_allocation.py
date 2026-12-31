@@ -1209,9 +1209,21 @@ def _held_error(person, period, income_tax, name, known, corrections=None):
         # tax calculation would not otherwise run.
         bound = _entry_error(held)
         lost = entry_correction(person, name, period)
+        grown = plain and getattr(variable, "uprating", None) is not None
+        entered = supplied_rows(person, name, period) if grown else None
         if corrections is not None:
-            # Another component may carry the fraction for this person.
-            corrections[name] = _whole_pence(held) - held
+            # Another component may carry the fraction for this person. An
+            # amount that no whole number of pence stores as was entered with
+            # a fraction float32 holds, so it stands as it is.
+            whole = _whole_pence(held)
+            stands = (np.abs(held) < INDISTINCT) & (
+                whole.astype(np.float32) != held.astype(np.float32)
+            )
+            if entered is not None:
+                stands &= entered
+            corrections["fractional"] |= stands
+            corrections[name] = np.where(stands, 0.0, whole - held)
+            bound = np.where(stands, 0.0, bound)
         if lost is not None and lost.dtype == bool:
             # A dataset's marks don't hold the amount, so there is no bound.
             bound = np.where(lost, np.inf, bound)
@@ -1222,9 +1234,8 @@ def _held_error(person, period, income_tax, name, known, corrections=None):
             bound = np.where(
                 lost != 0, 0.0 if corrections is not None else np.abs(lost), bound
             )
-        if plain and getattr(variable, "uprating", None) is not None:
+        if grown:
             # Growth of an earlier entry can leave fractions of a penny.
-            entered = supplied_rows(person, name, period)
             bound = np.where(entered, bound, unless_nil(held, np.inf))
         known[name] = bound
         return bound

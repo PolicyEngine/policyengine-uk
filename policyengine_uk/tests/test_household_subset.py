@@ -843,6 +843,19 @@ def test_a_dropped_subset_keeps_no_array(copies):
     assert [array().shape for array in kept if array() is not None] == []
 
 
+def test_a_dropped_subset_frees_its_recorded_pennies():
+    simulation = Simulation(situation=situation([COUPLE, EMPLOYED], 2026))
+    pay = np.array([140_000.011, 6_000.0, 30_000.0])
+    simulation.set_input("employment_income_before_lsr", 2026, pay)
+    in_the_couple = np.array([True, True, False])
+    with household_subset(simulation, "test", in_the_couple) as subset:
+        branch = subset.simulation
+        assert list(branch._childcare_pennies.values()) == [{0: 140_000.011}]
+        del subset
+    assert "_childcare_pennies" not in branch.__dict__
+    assert simulation._childcare_pennies
+
+
 def test_empty_holders_are_created_only_when_the_subset_needs_them():
     simulation = Simulation(situation=situation([NO_CHOICE, COUPLE], 2026))
     name = "gift_aid_charge"
