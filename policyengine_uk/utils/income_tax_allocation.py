@@ -168,8 +168,8 @@ cannot follow gets no bound either: a formula it does not list, such as the
 State Pension or a company car benefit, a relief the law caps, or a formula a
 reform replaces, whose amount stops matching the parts listed here. The
 function assumes whole pence unless the simulation recorded a signed
-fraction. The search adds those fractions back through the sums and
-deductions, so £40,200.001 and £40,199.999 can fall on opposite sides of
+fraction. The rate test adds those fractions back to the income that a
+share leaves, so £40,200.001 and £40,199.999 can fall on opposite sides of
 a limit even though both store as £40,200. An amount Core uprated from
 an earlier year still gets no bound.
 
@@ -383,6 +383,9 @@ TOLERANCE = 1e-3
 # The search treats shares whose tax differs by less than this (in pounds)
 # as equally good.
 TIE = 1e-6
+# The same for a person whose entered fractions the test adds back: enough for
+# float64 noise, and far below a tenth of a penny.
+FRACTION_TIE = 1e-9
 # Bound on people times candidates evaluated at once, to bound memory.
 CHUNK = 2_000_000
 # A float32 rounding of a share can set more than the shared allowances against
@@ -997,7 +1000,9 @@ def _build(inputs, income_tax, year=None):
     # well under the least excess, income held over a limit by no more than
     # that bound was entered at the limit (``_hidden_excess``).
     # A signed correction already restores the entered amount.
-    slack = np.where(c.corrected, 0.0, TIE + columns.get("rate_test_slack", zero))
+    slack = np.where(
+        c.corrected, FRACTION_TIE, TIE + columns.get("rate_test_slack", zero)
+    )
     room = RATE_TEST_ROOM + RATE_TEST_ROOM_FRACTION * np.maximum(
         np.maximum(np.abs(non_savings_limit), np.abs(basic_rate_limit)),
         np.abs(c.non_savings_below_first + c.step_3_income),
@@ -1481,19 +1486,22 @@ def _meets_rate_test(c, x, s, v):
     limit meets it (s. 10(2)), except for a person the test holds to room
     (``c.low_precision``), whose limits carry it (``c.rate_test_limits``).
     ``TIE`` covers float64 rounding of a share that leaves income at a limit,
-    savings at the savings allowance or no dividends."""
+    savings at the savings allowance or no dividends (``FRACTION_TIE`` with
+    entered fractions added back)."""
     if c.corrected.any():
-        # Keep fully deducted components at zero. The rest of the
+        # Savings or dividends that bear a deduction are left at what the
+        # share says, and the deduction takes their fraction. So they carry a
+        # correction only where all of them is left. The rest of the total's
         # correction belongs to non-savings income after deductions.
-        ds = np.where(s > 0, np.maximum(-s, c.savings_correction), 0)
-        dv = np.where(v > 0, np.maximum(-v, c.dividend_correction), 0)
+        ds = np.where((s > 0) & (s >= c.savings), c.savings_correction, 0)
+        dv = np.where((v > 0) & (v >= c.dividends), c.dividend_correction, 0)
         x = x + c.rate_test_correction - ds - dv
         s = s + ds
         v = v + dv
     meets = meets_marriage_allowance_rate_test(
         x + c.non_savings_below_first,
         s,
-        np.maximum(0, v - np.where(c.corrected, 0.0, TIE)),
+        np.maximum(0, v - np.where(c.corrected, FRACTION_TIE, TIE)),
         c.rate_test_limits,
     )
     return _settled_or(c, meets)

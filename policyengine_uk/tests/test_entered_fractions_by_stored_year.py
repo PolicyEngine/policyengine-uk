@@ -40,6 +40,66 @@ def test_marriage_allowance_at_the_savings_boundary(when):
     assert reduction == pytest.approx([252, 252, 0, 0], abs=0.01)
 
 
+def savers_tax(homes, when=2026):
+    """Income tax of married London savers whose spouses have no income."""
+    people, units, places = {}, {}, {}
+    for i, (pay, interest, dividends) in enumerate(homes):
+        members = [f"e{i}", f"s{i}"]
+        people[f"e{i}"] = {
+            "age": {2026: 40},
+            "employment_income": {when: pay},
+            "savings_interest_income": {when: interest},
+            "dividend_income": {when: dividends},
+        }
+        people[f"s{i}"] = {"age": {2026: 38}}
+        units[f"b{i}"] = {"members": members, "is_married": {2026: True}}
+        places[f"h{i}"] = {"members": members, "region": {2026: "LONDON"}}
+    sim = Simulation(situation=dict(people=people, benunits=units, households=places))
+    return sim.calculate("income_tax", 2026)[::2]
+
+
+@pytest.mark.parametrize("when", [2026, YEAR])
+def test_part_of_a_penny_below_the_limit(when):
+    # The deductions leave £500 of interest at nil and no dividends. The rest
+    # up to £37,700 is taxed at 20%, less £252 (ITA 2007 ss 10, 12B, 25, 55B).
+    homes = [
+        (42_760.01, 8_002.085, 0),  # £38,192.095: £37,692.095 of pay
+        (41_190.01, 8_002.085, 1_570),
+        (40_190, 9_000.001, 1_570),  # £38,190.001
+        (41_190.02, 8_002.07, 1_570.005),
+        # Exactly £38,200, with fractions that add up to nothing.
+        (40_200, 8_999.995, 1_570.005),
+        (40_200.001, 8_999.999, 1_570),
+        # Half a penny over: £500 each of interest and dividends at nil.
+        (41_197.92, 8_002.085, 1_570),
+    ]
+    expected = [7_286.4190, 7_286.4190, 7_286.0002, 7_286.4190, 7_288, 7_288, 7_440.001]
+    assert savers_tax(homes, when) == pytest.approx(expected, abs=0.001)
+
+
+@pytest.mark.parametrize("fraction", ["interest", "dividends"])
+def test_joint_savings_across_the_band(fraction):
+    # Half of an odd number of pence, as on a joint account. Taxable income of
+    # £37,700 to £38,200 keeps the reduction, and half a penny more loses it.
+    random = np.random.default_rng(3673)
+    homes, expected = [], []
+    for i in range(400):
+        interest = int(random.integers(50_100, 1_100_000))
+        dividends = int(random.integers(50_000, 150_000))
+        taxable = int(random.integers(3_770_100, 3_819_900))
+        over = i % 4 == 0
+        if over:
+            taxable = 3_820_000
+        pay = taxable + 1_257_000 - interest - dividends
+        half = [0.5 * (fraction == name) for name in ("interest", "dividends")]
+        homes.append(
+            (pay / 100, (interest + half[0]) / 100, (dividends + half[1]) / 100)
+        )
+        nil = 100_000 if over else 50_000
+        expected.append(0.2 * (taxable + 0.5 - nil) / 100 - 252 * (not over))
+    assert savers_tax(homes) == pytest.approx(expected, abs=0.002)
+
+
 def test_overwrite_in_a_branch_leaves_the_original_and_omitted_row_alone():
     sim = Simulation(situation={"people": {"a": {PAY: {YEAR: 40_200.001}}, "b": {}}})
     branch = sim.get_branch("overwrite")
