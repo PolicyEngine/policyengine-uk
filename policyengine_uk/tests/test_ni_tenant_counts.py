@@ -99,3 +99,17 @@ def test_shared_tenant_counts(sizes, shares, names, claim, child, expected):
     assert sim.calculate("uc_eligible_rent", 2026)[claim] == pytest.approx(
         expected, abs=0.001
     )
+
+
+def test_later_zero_replaces_omitted_rent_share():
+    situation = shared_home([1, 2, 1], (None, 0.5, 0.25), (0, 0, 1), 1)
+    sim = Simulation(situation=situation)
+    # The omitted quarter gives four tenants and two listed people.
+    assert sim.calculate("uc_eligible_rent", 2026)[1] == pytest.approx(
+        6_000.0000, abs=0.001
+    )
+    sim.set_input("share_of_household_rent", 2026, [0, 0.5, 0.25])
+    # No total fits the explicit zero. Keep the original £12,000 × 2 / 3.
+    assert sim.calculate("uc_eligible_rent", 2026)[1] == pytest.approx(
+        8_000.0000, abs=0.001
+    )

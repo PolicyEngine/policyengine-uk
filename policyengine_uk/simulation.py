@@ -1557,6 +1557,7 @@ class Simulation(CoreSimulation):
             FLAT_SHARE,
             ADDON_WEEKLY_BASE,
             "benunit_rent",
+            "share_of_household_rent",
             "is_claimant_or_partner",
             "is_in_full_time_education",
             *COUPLE_INPUTS,
