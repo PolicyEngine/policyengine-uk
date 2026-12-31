@@ -58,8 +58,10 @@ in 100,000, and over longer spans by more. An input supplied for one year and
 read in a later one grows by that ratio. A property value that close to a
 price limit can land on the other side of it, and the tax bill then moves by
 the whole step at that limit. Dataset projection multiplies by the growth
-rates themselves. The exception is residential property, which reads the
-`obr.house_prices` index.
+rates themselves. There are two exceptions. Residential property reads the
+`obr.house_prices` index, and UK totals read the population index where only
+the first year stores weights. Keep that index above zero: a total that
+reaches zero stays there.
 
 The dedicated `capital_gains` growth/index paths copy GDP per capita by
 default. A simulation can instead supply a versioned aggregate gains
