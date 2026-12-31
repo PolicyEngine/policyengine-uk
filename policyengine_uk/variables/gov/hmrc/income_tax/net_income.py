@@ -98,8 +98,9 @@ def net_income_for_rate_test(person, period, parameters):
             )
         # A reported State Pension split in float32 can leave its parts a step
         # off the penny. Bring the sum back, or it passes a limit it equals.
-        # Not beside a loss with a fraction of a penny: the income then has
-        # the same fraction, and the two cancel.
+        # Not beside a loss with a fraction of a penny: the income can have
+        # the same fraction, and the two cancel. A split State Pension keeps
+        # its step there (#4075).
         whole = np.round(calculated, 2)
         near = np.abs(calculated - whole) <= 0.002
         near &= np.abs(loss - np.round(loss, 2)) < 0.000_001
