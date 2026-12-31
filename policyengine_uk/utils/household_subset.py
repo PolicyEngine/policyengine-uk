@@ -210,6 +210,27 @@ def _restricted_branch(simulation, name, positions, made, memo):
     return branch
 
 
+# What policyengine-core gives each holder, whether or not it holds a value.
+_OF_EVERY_HOLDER = frozenset(
+    {"population", "simulation", "variable", "_memory_storage"}
+)
+
+
+def _has_record(holder) -> bool:
+    """Whether a holder has a record about its inputs, such as whom they left
+    out.
+
+    Anything set on it that core doesn't give every holder counts as one,
+    unless it is None, False or an empty dictionary: every attribute known
+    today says nothing then. A kind added later that means something in one of
+    those states has to be named here."""
+    return not all(
+        value is None or value is False or (isinstance(value, dict) and not value)
+        for name, value in vars(holder).items()
+        if name not in _OF_EVERY_HOLDER
+    )
+
+
 def _restrict(branch, positions) -> bool:
     """Keep only the entities at ``positions`` in a new branch: its
     populations and every value it holds. False where a held value is not one
@@ -217,12 +238,20 @@ def _restrict(branch, positions) -> bool:
     people = positions["person"]
     for key, population in branch.populations.items():
         kept = positions[key]
-        for holder in population._holders.values():
+        # Core creates holders on demand. A simulation built from tables can
+        # have an empty one for nearly every variable. Leave those out so
+        # each election and Gift Aid branch need not clone them all again.
+        holders = population._holders
+        for name, holder in list(holders.items()):
             storage = holder._memory_storage
-            for storage_key, values in list(storage._arrays.items()):
+            arrays = storage._arrays
+            if not arrays and not _has_record(holder):
+                del holders[name]
+                continue
+            for storage_key, values in list(arrays.items()):
                 if np.ndim(values) != 1 or len(values) != population.count:
                     return False
-                storage._arrays[storage_key] = values[kept]
+                arrays[storage_key] = values[kept]
             omissions = getattr(holder, "_split_omissions", None)
             if omissions:
                 holder._split_omissions = {

@@ -35,8 +35,10 @@ def family_capital(benunit, period, parameters, p):
     recorded = report >= 0
     if not recorded.any():
         return ordinary
+    # The latest report that the year's value can come from: one that starts by
+    # its first day.
     entered = latest_supplied_input_period(
-        benunit, "benunit_reported_capital", period.offset(1)
+        benunit, "benunit_reported_capital", period.offset(1, "day")
     )
     if entered is not None and entered.start < period.start:
         # A report divides the savings of the year it was entered for. Carried

@@ -9,7 +9,7 @@ from policyengine_uk.utils.benefit_cap import benefit_cap_exempts_carers, guardi
 # includes widow/widower pensions (reg 75F(2)(b); NI reg 73F(2)) and the Armed Forces
 # Compensation Scheme's guaranteed income payments (reg 75F(2)(a)).
 CLAIMANT_OR_PARTNER_BENEFITS = [
-    "attendance_allowance",
+    "attendance_allowance_for_annual_tests",
     "iidb",
     "afcs",
     "war_widows_pension",
