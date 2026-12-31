@@ -107,9 +107,12 @@ class carers_allowance_supplement(Variable):
         "together and taking the larger total on a tie. Where the rounding "
         "margin can hide a whole week at a constant reduced rate, an exact "
         "shorter award takes priority and the model counts starts of that "
-        "award instead. Otherwise an entered award worth more than 26 full "
+        "award instead. A 2023-24 transfer counts both parts of the award "
+        "where there was earlier Carer's Allowance. Otherwise the model "
+        "assumes an unbroken award. One worth at least 26 full "
         "weeks but less than the year brings October's payment alone, and a "
-        "smaller one brings none. Where the award covered only part of the "
+        "smaller one brings none. An award with breaks can miss both dates. "
+        "Where the award covered only part of the "
         "year or had a break, or a war widow's pension left nothing to pay in "
         "some weeks, enter carers_allowance_supplement: the payment "
         "for the date or dates it covered, or 0 if it covered neither. It "
@@ -192,7 +195,10 @@ class carers_allowance_supplement(Variable):
 
         paid = allowance
         estimate = payments(allowance, "carers_allowance")
-        if year in (2024, 2025):
+        if year in (2023, 2024, 2025):
+            # Both 2023 qualifying dates preceded the start of CSP.
+            if year == 2023:
+                support = where(allowance > 0, support, 0)
             paid = allowance + support
             # A transfer can split one award between the two benefits.
             for award in (support, paid):
@@ -200,7 +206,7 @@ class carers_allowance_supplement(Variable):
         full = (whole_pence(paid) > 0) & (
             full_pence - whole_pence(paid) <= full_pence / 100
         )
-        fallback = (paid - 26 * rate > HALF_PENNY) * october
+        fallback = (paid - 26 * rate >= -HALF_PENNY) * october
         total = where(full, april + october, where(estimate >= 0, estimate, fallback))
         if year >= 2026:
             # SI 2002/1457 art. 4 saved Carer's Allowance only for people who
