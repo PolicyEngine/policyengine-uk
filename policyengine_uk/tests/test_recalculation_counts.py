@@ -2,7 +2,8 @@
 
 Some formulas compare what a household would pay under other inputs: whether
 a couple gains from a Marriage Allowance election, whether a landlord gains
-from the property allowance, what a claimant's tax would be without earnings.
+from the property allowance, what a claimant's tax would be without earnings,
+what a low earner's pension contributions save them.
 Each comparison calculates part of the model again in a branch, a temporary
 copy of the simulation made with ``Simulation.get_branch``. Branches made
 inside other branches multiply, and most of a run's time can go on them. This
@@ -28,9 +29,12 @@ YEAR = 2026
 # keep property income (a pensioner's Council Tax Reduction leaves it out).
 # The Marriage Allowance election is weighed ten times: for the simulation, in
 # each of the three means-test calculations, and on both routes of each
-# property allowance choice. The branches holding only some households
-# (``household_subset``) count twice, because the simulation's current-law
-# copy gets one too.
+# property allowance choice. Tax with other inputs is worked out ten times:
+# three times for the means tests, four times without a Scottish carer's
+# supplement (once for each formula that needs the tax it adds), and three
+# times for the low earner's pension payment. The branches holding only some
+# households (``household_subset``) count twice, because the simulation's
+# current-law copy gets one too.
 #
 # If this test fails, first look for a way to calculate less: share one
 # calculation between the formulas that need it, or keep the new one out of
@@ -48,8 +52,17 @@ RECALCULATION_LIMITS = {
     "property_allowance_households": 6,
     "property_allowance_used": 3,
     "property_allowance_not_used": 3,
-    # Tax with some of everyone's income set to nil, for means tests.
-    "means_test_adjusted_inputs": 3,
+    # Tax with other inputs, such as everyone's earnings set to nil.
+    "means_test_adjusted_inputs": 10,
+    # The tax that a Scottish carer's supplement adds: the carers' households.
+    "supplement_tax": 8,
+    # Whether pension contributions saved a low earner less tax than relief at
+    # source would have: the contributors' households.
+    "low_earners_pension_payment": 2,
+    # Whether a donor's tax covers their Gift Aid, with their personal pension
+    # contributions left in income: the donors' households, then their tax.
+    "gift_aid_donors": 2,
+    "without_relief_at_source": 1,
     # Whether a Universal Credit claimant's non-dependants get Pension Credit.
     "uc_non_dep_pension_credit": 1,
 }
@@ -273,22 +286,78 @@ HOUSEHOLDS = {
         ],
         "inputs": {"council_tax": 1_500, **SOCIAL_RENT},
     },
+    # Wages below the Personal Allowance, so pension contributions taken from
+    # pay before tax save nothing: the low earner's pension payment compares
+    # tax with and without them.
+    "low_earner_with_workplace_pension": {
+        "families": [
+            {
+                "married": False,
+                "members": {
+                    "worker": {
+                        "age": 30,
+                        "employment_income": 12_000,
+                        "employee_pension_contributions": 600,
+                    }
+                },
+            }
+        ],
+        "inputs": {},
+    },
+    # Scotland pays carers a supplement that is taxed but that the older means
+    # tests don't count, so the tax it adds is worked out.
+    "scottish_carer": {
+        "families": [
+            {"married": False, "members": {"carer": {"age": 45, "care_hours": 40}}}
+        ],
+        "inputs": {"country": "SCOTLAND", **SOCIAL_RENT},
+    },
+    # Tax too low to cover the gift, and a personal pension contribution, which
+    # the Gift Aid charge puts back into income to work out that tax.
+    "donor_with_personal_pension": {
+        "families": [
+            {
+                "married": False,
+                "members": {
+                    "donor": {
+                        "age": 60,
+                        "employment_income": 14_000,
+                        "personal_pension_contributions": 1_000,
+                        "gift_aid": 2_000,
+                    }
+                },
+            }
+        ],
+        "inputs": {},
+    },
 }
 
 
 def described_households():
-    """HOUSEHOLDS as one situation, each input given for YEAR."""
+    """HOUSEHOLDS as one situation, each input given for YEAR.
+
+    Everyone gets every input that any person here has, as in a dataset, with
+    nil where none is given. The model can work a formula out again for people
+    whose inputs were left out, which a run on a dataset never needs.
+    """
 
     def for_year(inputs):
         return {variable: {YEAR: value} for variable, value in inputs.items()}
 
+    nil_inputs = {
+        variable: 0
+        for household in HOUSEHOLDS.values()
+        for family in household["families"]
+        for inputs in family["members"].values()
+        for variable in inputs
+    }
     situation = {"people": {}, "benunits": {}, "households": {}}
     for household_name, household in HOUSEHOLDS.items():
         everyone = []
         for number, family in enumerate(household["families"]):
             names = [f"{household_name}_{role}" for role in family["members"]]
             for name, inputs in zip(names, family["members"].values()):
-                situation["people"][name] = for_year(inputs)
+                situation["people"][name] = for_year({**nil_inputs, **inputs})
             situation["benunits"][f"{household_name}_family_{number}"] = {
                 "members": names,
                 **for_year({"is_married": family["married"]}),

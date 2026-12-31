@@ -29,14 +29,16 @@ Use this skill whenever adding, moving, or reviewing tests.
 
 `policyengine_uk/tests/test_recalculation_counts.py` counts the branches
 (temporary copies of a simulation, in which formulas calculate part of the model
-again) that a 2026 current-law run of ten described households makes, and fails
-when any branch name is made more often than its number in
+again) that a 2026 current-law run of thirteen described households makes, and
+fails when any branch name is made more often than its number in
 `RECALCULATION_LIMITS`. It counts because each branch costs time in every run
 and branches made inside branches multiply, while a count, unlike a time, is the
 same on every machine.
 
 Each limit is for one branch name. The test also fails when a branch has a name
-with no limit, and when a name with a limit is never made.
+with no limit, and when a name with a limit is never made. It counts only what
+its households need, so a new rule that calculates part of the model again needs
+a household there that the rule applies to.
 
 - **Raise a limit, or add one for a new name,** only when a rule cannot be worked
   out without the extra calculation, after looking for one it could share. Say
