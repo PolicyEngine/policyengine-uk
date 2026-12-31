@@ -103,6 +103,11 @@ def thresholds_in_the_prices_of(period, thresholds, household, value_name, above
             else 1
         )
         pence = Fraction(str(threshold)) * 100 * ratio
+        # The index levels are binary products of the growth rates, so a limit
+        # of whole pence can come out a hair away from it.
+        whole = round(pence)
+        if abs(pence - whole) < Fraction(1, 10**6):
+            pence = Fraction(whole)
         boundary = float(pence / 100)
         if above:
             # A home of exactly the limit can be entered as the product of the
