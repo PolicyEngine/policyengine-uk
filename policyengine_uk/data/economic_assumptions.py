@@ -305,6 +305,7 @@ ONE_YEAR_FACTS = frozenset(
         "esa_contrib_assessed_support_group_weeks",
         "esa_contrib_assessed_weekly_pension",
         "esa_contrib_assessed_work_related_group_weeks",
+        "hospital_linked_stays_exceed_52_weeks",
         "has_other_uc_shared_rate_exemption",
         "housing_benefit_protected_social_rent",
         "is_before_child_benefit_terminal_date",
