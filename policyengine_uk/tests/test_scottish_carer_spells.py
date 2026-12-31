@@ -85,9 +85,10 @@ def test_maternity_weeks():
         (26, 2247.69, 26, 0.0100, 26),
         (26, 2247.70, 26, 0.0000, 0),
         (26, 2247.71, 26, 0.0000, 0),
-        # Unknown duration spreads £1,170 over 52 weeks.
-        (26, 1170, -1, 1662.7000, 26),
-        (26, 1170, 0, 1662.7000, 26),
+        # Unknown duration retains £4,495.40 - £2,484.30 - £1,170
+        # and the annual estimate of 52 positive weeks.
+        (26, 1170, -1, 841.1000, 52),
+        (26, 1170, 0, 841.1000, 52),
     ]
     sim = households(
         2026,

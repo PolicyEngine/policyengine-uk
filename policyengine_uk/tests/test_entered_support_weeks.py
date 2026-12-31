@@ -113,14 +113,14 @@ def test_cancellation_boundary(earnings):
     row = partial(0)
     row["jsa_contrib_assessed_weekly_net_earnings"] = earnings
     paid, _, _ = awards(row)
-    expected = 1987.7000 if earnings > 24.10 else 0.0000
+    # Annual comparison leaves 26 x (£76.45 - £76.44).
+    expected = 0.2600 if earnings > 24.10 else 0.0000
     assert paid[0] == pytest.approx(expected, abs=0.001)
 
 
 def test_nearest_matching_start():
-    # Pension cancels 13 weeks. £50 JSA must cover all 13 maternity-only
-    # weeks (£41.45 left). Starting 13 weeks back is closest to 26 weeks
-    # back and puts the other 13 JSA weeks outside both deductions.
+    # Matching 26 would put JSA inside maternity (reg 15). Retain
+    # 39/52 x (£4,495.40 - £1,170 - 26 x £50) outside pension weeks.
     paid, supplement, _ = awards(
         dict(
             war_widows_pension=1950,
@@ -131,5 +131,5 @@ def test_nearest_matching_start():
             carer_support_payment_weeks=26,
         )
     )
-    assert paid[0] == pytest.approx(13 * (86.4500 + 36.4500), abs=0.001)
+    assert paid[0] == pytest.approx(1519.0500, abs=0.001)
     assert supplement[0] == pytest.approx(26 * 11.7000, abs=0.001)

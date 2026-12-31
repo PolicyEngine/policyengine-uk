@@ -128,11 +128,13 @@ def award_after_overlap(award, overlapping, pension, share, award_year, share_pa
     return left, weeks_left
 
 
-def _jsa_start_for_payable_weeks(start, weeks, target, active, spells, weekly):
-    """Choose the closest whole-week JSA start consistent with payable CSP."""
-    rows = active & (target >= 0)
+def _jsa_start_for_payable_weeks(
+    start, weeks, target, active, spells, weekly, maternity_weeks, length
+):
+    """Find the nearest feasible start or retain the annual comparison."""
+    rows = active & (target >= 0) & (target <= length)
     if not rows.any():
-        return start
+        return start, active
 
     # Each column is a possible start counted back from year end. Only
     # weeks with a positive balance that JSA extinguishes can change count.
@@ -150,12 +152,18 @@ def _jsa_start_for_payable_weeks(start, weeks, target, active, spells, weekly):
             positive * (np.maximum(0, stop - low) - cancelled * shared)
         ).astype(int)
 
-    matches = (ends <= WEEKS_IN_YEAR) & (payable == target[rows, None])
+    matches = (
+        (starts >= maternity_weeks[rows, None])
+        & (ends <= WEEKS_IN_YEAR)
+        & (payable == target[rows, None])
+    )
     distance = np.abs(starts - start[rows, None])
     nearest = np.argmin(np.where(matches, distance, np.inf), axis=1)
     result = start.copy()
-    result[rows] = np.where(matches.any(axis=1), nearest, start[rows])
-    return result
+    result[rows] = nearest
+    eligible = active.copy()
+    eligible[rows] = matches.any(axis=1)
+    return result, eligible
 
 
 def assessed_jsa_overlap(
@@ -174,11 +182,10 @@ def assessed_jsa_overlap(
 ):
     """Return the award and positive weeks where assessed JSA gives a spell.
 
-    Keep the annual comparison elsewhere. As in income_support_spells,
-    put JSA in free weeks first, overlapping other timed payments only
-    where the year has no room, unless entered payable CSP weeks identify
-    a different feasible placement. For both CA and CSP, entered maternity
-    weeks and the carer award are assumed to end together.
+    Count back from year end, starting JSA at zero without a timed
+    deduction, otherwise just beyond the timed spells as space allows.
+    JSA cannot share maternity weeks (JSA Regulations 1996 reg 15).
+    Keep the prior comparison if the entries cannot be placed.
     """
     if parameters is None or period.start.year < 2025 or "jsa_contrib" not in benefits:
         return None
@@ -201,15 +208,22 @@ def assessed_jsa_overlap(
     weekly = np.round(jsa.astype(float) / np.maximum(1, weeks), 2)
     length = duration * WEEKS_IN_YEAR
     war = where(pension > 0, share * WEEKS_IN_YEAR, 0)
-    maternity = ma = 0
+    maternity = 0
+    ma = np.zeros_like(weeks)
     if "maternity_allowance" in benefits:
         count = person("maternity_allowance_weeks", period)
         amount = max_(0, person("maternity_allowance", period))
         maternity = where((count > 0) & (count < WEEKS_IN_YEAR), amount, 0)
         ma = where(maternity > 0, count, 0)
-    # Retain the existing pension rule for two undated partial awards.
-    war = where((duration == 1) | (share == 1) | (ma > 0), war, 0)
     steady = share_paid * (overlap - jsa - pension - maternity)
+    # Undated income cannot be spread across JSA weeks. In particular,
+    # ESA and JSA are separate (Welfare Reform Act 2007 s1(3)).
+    active &= (overlap - jsa - pension - maternity <= HALF_PENNY) & (
+        ma + weeks <= WEEKS_IN_YEAR
+    )
+    # Retain the existing pension rule for two undated partial awards.
+    dropped = (war > 0) & (duration < 1) & (share < 1) & (ma == 0)
+    war = where(dropped, 0, war)
     rate = (gross.astype(float) - steady) / where(length > 0, length, 1)
     war_rate = pension / np.maximum(1, war)
     ma_rate = maternity / np.maximum(1, ma)
@@ -223,8 +237,8 @@ def assessed_jsa_overlap(
         balance = rate - (war > low) * war_rate - (ma > low) * ma_rate
         spells.append((low, stop, balance))
     if support_weeks is not None:
-        start = _jsa_start_for_payable_weeks(
-            start, weeks, support_weeks, active, spells, weekly
+        start, active = _jsa_start_for_payable_weeks(
+            start, weeks, support_weeks, active, spells, weekly, ma, length
         )
     paid = payable = 0
     for low, stop, balance in spells:
@@ -234,6 +248,8 @@ def assessed_jsa_overlap(
             positive = net * WEEKS_IN_YEAR > HALF_PENNY
             paid += count * where(positive, net, 0)
             payable += count * positive
+    # A pension left out of the comparison must fit outside payable weeks.
+    active &= ~dropped | (share * WEEKS_IN_YEAR + payable <= WEEKS_IN_YEAR)
     return active, paid, payable
 
 

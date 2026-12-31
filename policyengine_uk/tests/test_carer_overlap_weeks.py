@@ -77,7 +77,8 @@ def test_projected_rates(region):
 @pytest.mark.parametrize(
     "extras,due",
     [
-        ({"state_pension": 520}, 26 * (86.45 - 10)),
+        # Undated income retains £4,495.40 - £2,484.30 - £520.
+        ({"state_pension": 520}, 1491.1000),
         ({"jsa_contrib_assessed_conditions_met": False}, 4495.4000),
         ({"jsa_contrib": 2484.30}, 2011.1000),
         (
@@ -94,3 +95,103 @@ def test_projected_rates(region):
 def test_other_income(extras, due):
     sim = carer(2026, "WALES", **extras)
     assert sim.calculate("carers_allowance", 2026)[0] == pytest.approx(due, abs=0.001)
+
+
+def test_esa_after_jsa():
+    # Jobseekers Act s1 and Welfare Reform Act 2007 s1. Two separate
+    # spells of 26 weeks at £95.55 exhaust all 52 weeks at £86.45.
+    sim = carer(2026, "LONDON", age=35, esa_contrib_reported=2484.30)
+    assert sim.calculate("carers_allowance", 2026)[0] == 0.0000
+
+
+@pytest.mark.parametrize("weeks", [26, 27, 39])
+def test_partial_pension_space(weeks):
+    # 26 payable weeks leave room for at most 26 pension weeks.
+    # Otherwise retain £3,371.55 less 13 x £95.55.
+    sim = carer(
+        2026,
+        "LONDON",
+        weeks=13,
+        carers_allowance_pre_overlap=3371.55,
+        war_widows_pension=150 * weeks,
+        war_widows_pension_weeks=weeks,
+    )
+    expected = 2247.7000 if weeks == 26 else 2129.4000
+    assert sim.calculate("carers_allowance", 2026)[0] == pytest.approx(
+        expected, abs=0.001
+    )
+
+
+@pytest.mark.parametrize(
+    "extras, payment, supplement",
+    [
+        # Undated maternity. £4,495.40 - £2,484.30 - £1,170.
+        (dict(maternity_allowance=1170), 841.1000, 608.4000),
+        # No room for 27 + 26 weeks (JSA Regulations 1996 reg 15).
+        (
+            dict(maternity_allowance=1215, maternity_allowance_weeks=27),
+            796.1000,
+            608.4000,
+        ),
+        # £3,371.55 - £2,484.30 when the partial pension is left out.
+        (
+            dict(
+                carer_support_payment_pre_overlap=3371.55,
+                war_widows_pension=1950,
+                war_widows_pension_weeks=13,
+                carer_support_payment_weeks=0,
+            ),
+            887.2500,
+            0.0000,
+        ),
+        # JSA and maternity alone exceed the gross award.
+        (
+            dict(
+                war_widows_pension=1950,
+                war_widows_pension_weeks=13,
+                maternity_allowance=13 * 194.32,
+                maternity_allowance_weeks=13,
+                carer_support_payment_weeks=0,
+            ),
+            0.0000,
+            0.0000,
+        ),
+        # JSA cannot cover maternity. Annual balance £1,426.10 less
+        # 13/52 x £1,426.10, plus 26 x £11.70 (SSI 2023/302 reg 14A).
+        (
+            dict(
+                war_widows_pension=585,
+                war_widows_pension_weeks=13,
+                maternity_allowance=585,
+                maternity_allowance_weeks=13,
+                carer_support_payment_weeks=26,
+            ),
+            1069.5750,
+            304.2000,
+        ),
+    ],
+)
+def test_unplaceable_weeks(extras, payment, supplement):
+    sim = carer(2026, "SCOTLAND", **extras)
+    assert sim.calculate("carer_support_payment", 2026)[0] == pytest.approx(
+        payment, abs=0.001
+    )
+    assert sim.calculate("scottish_carer_supplement", 2026)[0] == pytest.approx(
+        supplement, abs=0.001
+    )
+
+
+def test_transfer_qualifying_dates():
+    # Both dates precede the transfer. 52 x £76.75 + 2 x £270.50.
+    sim = carer(2023, "SCOTLAND", weeks=0, carer_support_payment=76.75)
+    assert sim.calculate("carers_allowance_supplement", 2023)[0] == pytest.approx(
+        541.0000, abs=0.001
+    )
+
+
+def test_jsa_leaves_one_qualifying_date():
+    # 2018 Act s81. 26 x £83.30 leaves one payment of £293.50.
+    sim = carer(2025, "SCOTLAND")
+    assert sim.calculate("carers_allowance_supplement", 2025)[0] == pytest.approx(
+        293.5000, abs=0.001
+    )
