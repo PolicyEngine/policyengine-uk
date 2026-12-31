@@ -646,3 +646,121 @@ def test_saved_property_sale_rate_still_applies_only_to_property(
         == property_capital
     )
     assert sim.calculate("uc_assessable_capital", year)[0] == total
+
+
+@pytest.mark.parametrize("report, expected", [(-1, 16_666.67), (9_000, 25_000)])
+def test_sons_lifetime_isa_leaves_parents_over_uc_limit(report, expected):
+    # Without a report the parents get two thirds. With one the son's
+    # £12,000 x 75% accounts for all £9,000 and none of the £25,000.
+    year = 2026
+    sim = Simulation(
+        situation={
+            "people": {
+                "mother": {"age": {year: 50}},
+                "father": {"age": {year: 48}},
+                "son": {
+                    "age": {year: 40},
+                    "employment_income": {year: 30_000},
+                    "lifetime_isa_balance": {year: 12_000},
+                },
+            },
+            "benunits": {
+                "parents": {
+                    "members": ["mother", "father"],
+                    "would_claim_uc": {year: True},
+                },
+                "son_unit": {
+                    "members": ["son"],
+                    "benunit_reported_capital": {year: report},
+                },
+            },
+            "households": {
+                "home": {
+                    "members": ["mother", "father", "son"],
+                    "region": {year: "SOUTH_EAST"},
+                    "tenure_type": {year: "RENT_FROM_COUNCIL"},
+                    "rent": {year: 7_200},
+                    "savings": {year: 25_000},
+                }
+            },
+        }
+    )
+    assert _values(sim, "universal_credit", year)[0] == pytest.approx(0, abs=0.01)
+    assert _values(sim, year=year)[0] == pytest.approx(expected, abs=0.01)
+
+
+@pytest.mark.parametrize(
+    "capital, steps",
+    [
+        (5_999.99, 0),
+        (6_000, 0),
+        (6_000.01, 1),
+        (6_249.99, 1),
+        (6_250, 1),
+        (6_250.01, 2),
+        (15_999.99, 40),
+        (16_000, 40),
+        (16_000.01, None),
+    ],
+)
+def test_reported_lifetime_isa_preserves_other_units_tariff_steps(capital, steps):
+    # Each £1,000.03 pays £750.02. Only £100 of the report draws on savings.
+    situation = _situation(
+        [{}, {"adults": 2, "financial": 1_600.04}], {"savings": capital + 100}
+    )
+    for name in ("p1_0", "p1_1"):
+        situation["people"][name]["lifetime_isa_balance"] = {YEAR: 1_000.03}
+    sim = Simulation(situation=situation)
+    assert _values(sim)[0] == pytest.approx(capital, abs=0.01)
+    assert bool(_values(sim, "is_uc_eligible")[0]) == (steps is not None)
+    assert _values(sim, "uc_tariff_income")[0] == pytest.approx(
+        (steps or 0) * 4.35 * 12, abs=0.01
+    )
+
+
+@pytest.mark.parametrize("country", ["ENGLAND", "NORTHERN_IRELAND"])
+@pytest.mark.parametrize(
+    "year, age, report, override, deduction",
+    [
+        (2017, 35, 750, -1, 0),
+        (2020, 38, 900, -1, 100),  # 20% charge from 6 March 2020.
+        (2021, 39, 900, -1, 150),  # 25% again from 6 April 2021.
+        (2026, 60, 1_100, -1, 100),
+        (2026, 44, 500, -1, 0),
+        (2026, 44, 0, -1, 0),
+        (2026, 44, 500, 900, 150),
+        (2026, 44, 900, 0, 0),
+    ],
+)
+def test_only_report_above_lifetime_isa_draws_on_savings(
+    country, year, age, report, override, deduction
+):
+    sim = Simulation(
+        situation={
+            "people": {
+                "a": {"age": {year: 35}},
+                "b": {"age": {year: age}, "lifetime_isa_balance": {year: 1_000}},
+            },
+            "benunits": {
+                "other": {"members": ["a"]},
+                "holder": {
+                    "members": ["b"],
+                    "benunit_reported_capital": {year: report},
+                    "uc_reported_capital": {year: override},
+                },
+            },
+            "households": {
+                "home": {
+                    "members": ["a", "b"],
+                    "country": {year: country},
+                    "savings": {year: 10_000},
+                }
+            },
+        }
+    )
+    assert _values(sim, "household_uc_reported_financial_capital", year)[
+        0
+    ] == pytest.approx(deduction, abs=0.01)
+    assert _values(sim, year=year) == pytest.approx(
+        [10_000 - deduction, override if override >= 0 else report], abs=0.01
+    )
