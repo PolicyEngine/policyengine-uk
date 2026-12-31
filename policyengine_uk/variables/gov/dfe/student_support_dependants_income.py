@@ -1,8 +1,7 @@
 from policyengine_uk.model_api import *
 from policyengine_uk.utils.single_precision import exact_amount
-from policyengine_uk.utils.student_parents import (
-    YOUNGEST_PARENT,
-    is_parent_in_grandparents_family,
+from policyengine_uk.variables.gov.dfe.is_dependent_child_for_student_support import (
+    could_be_students_child,
 )
 
 
@@ -34,13 +33,7 @@ class student_support_dependants_income(Variable):
         is_child = (
             person("is_dependent_child_for_student_support", period)
             & ~claimant_or_partner
-        )
-        # In the grandparents' unit a younger adult can be the student's
-        # sibling. Use the same minimum age gap as the loan assessment.
-        parent = is_parent_in_grandparents_family(person, period)
-        age = person("age", period)
-        is_child &= ~person.benunit.any(parent) | (
-            age <= person.benunit.max(parent * age) - YOUNGEST_PARENT
+            & could_be_students_child(person, period)
         )
         # Add the exact pence that the stored amounts stand for.
         child_income = (

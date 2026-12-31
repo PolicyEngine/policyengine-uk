@@ -1,10 +1,25 @@
 from policyengine_uk.model_api import *
+from policyengine_uk.utils.student_parents import (
+    YOUNGEST_PARENT,
+    is_parent_in_grandparents_family,
+)
+
+
+def could_be_students_child(person, period):
+    """In a grandparents' unit, distinguish the student's children from siblings."""
+    parent = is_parent_in_grandparents_family(person, period)
+    age = person("age", period)
+    return ~person.benunit.any(parent) | (
+        age <= person.benunit.max(parent * age) - YOUNGEST_PARENT
+    )
 
 
 def inferred_dependency(person, period):
     """Default for a whole population or omitted rows in a partial entry."""
-    return ~person("is_claimant_or_partner", period) & ~person(
-        "is_looked_after_child", period
+    return (
+        ~person("is_claimant_or_partner", period)
+        & ~person("is_looked_after_child", period)
+        & could_be_students_child(person, period)
     )
 
 
@@ -25,8 +40,10 @@ class is_dependent_child_for_student_support(Variable):
     entity = Person
     label = "Dependent child for student support"
     documentation = (
-        "By default, everyone except the claimant, partner and looked-after "
-        "children counts as dependent. A placement alone does not establish "
+        "The default excludes the claimant, partner and looked-after children. "
+        "When a parent lives in the grandparents' benefit unit, only members "
+        "at least 15 years younger than the eldest such parent count as "
+        "dependent by default. A placement alone does not establish "
         "financial dependence. Enter yes or no for an individual to override "
         "this assumption for the year. Omitted members retain the default."
     )
