@@ -1,5 +1,6 @@
 """Annual entries, last year's parental pay and edits to critical-worker pay."""
 
+import numpy as np
 import pytest
 
 from policyengine_uk import Simulation
@@ -9,6 +10,7 @@ from policyengine_uk.tests.test_childcare_critical_worker_income_limit import (
     adult,
     child,
 )
+from policyengine_uk.utils.household_subset import household_subset
 
 pytestmark = pytest.mark.usefixtures("cloned_uk_tax_benefit_system")
 
@@ -116,6 +118,28 @@ def test_replace_pay(when, calculated, branch):
     assert total(sim) == 0.0000
     if branch:
         assert total(original) == 1500.0000
+
+
+@pytest.mark.parametrize("when", [2020, "month:2020-01:12"])
+@pytest.mark.parametrize("copies", [1, 2])
+@pytest.mark.parametrize(
+    "pairs, award",
+    [
+        # Without the extra work the second parent has £100,000.00, which is
+        # within reg 15's limit: three quarters at £500.
+        ([(110000, 15000), (140000.01, 40000.01)], 1500.0000),
+        ([(140000.02, 40000.01), (140000.01, 40000.01)], 1500.0000),
+        # Here the second parent has £100,000.01.
+        ([(140000.01, 40000.01), (140000.02, 40000.01)], 0.0000),
+    ],
+)
+def test_selected_households_keep_their_own_pennies(when, copies, pairs, award):
+    sim = workers(when, pairs)
+    second = np.array([False, False, True, True])
+    with household_subset(sim, "second", second, copies=copies) as subset:
+        held = subset.simulation.calculate(TOP_UP, 2020, map_to="benunit")
+        assert held.tolist() == [award] * copies
+    assert sim.calculate(TOP_UP, 2020, map_to="benunit")[1] == award
 
 
 @pytest.mark.parametrize("when", [2020, "month:2020-01:12"])

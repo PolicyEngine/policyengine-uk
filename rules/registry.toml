@@ -1819,6 +1819,14 @@ reason = "It empties a branch that no formula reads any more, so its arrays don'
 until = "Core frees the arrays of a dropped branch itself"
 
 [[include.exception]]
+rule = "core.formulas.state-outside-values"
+path = "policyengine_uk/utils/household_subset.py"
+function = "_restrict"
+finding = "branch._childcare_pennies"
+reason = "The exact pennies of large entries are recorded by person. The branch holds fewer people, so its record is numbered by the people that it holds."
+until = "Core has a public branch that holds chosen households (https://github.com/PolicyEngine/policyengine-uk/issues/3450)"
+
+[[include.exception]]
 rule = "core.formulas.current-law"
 path = "policyengine_uk/reforms/cps/marriage_tax_reforms.py"
 function = "create_expanded_ma_reform.meets_expanded_ma_conditions.formula"
