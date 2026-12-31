@@ -53,7 +53,8 @@ class housing_benefit_meals_deduction(Variable):
         "The amount of the rent that is ineligible for Housing Benefit "
         "because it pays for meals. A fixed weekly amount applies to each "
         "person covered by the charge, by the meals provided and whether the "
-        "person is 16 or over. The named claimant pays the adult rate. "
+        "person is 16 or over. A uniquely named claimant pays the adult "
+        "rate at any age. "
         "For their partner, use the usual age estimate if undated. "
         "Where a birthday is known or estimated, "
         "the family member's rate changes on the first Monday in September "
@@ -77,6 +78,9 @@ class housing_benefit_meals_deduction(Variable):
         provision = meals.possible_values
         age = person("age", period)
         adult = age >= 16
+        named = np.asarray(person("is_housing_benefit_claimant", period), dtype=bool)
+        unique = benunit.project(benunit.sum(named) == 1)
+        adult_rate = adult | (unique & named)
         full = p.at_least_three_a_day
         partial = p.fewer_than_three_a_day
         three = meals == provision.AT_LEAST_THREE_A_DAY
@@ -84,8 +88,8 @@ class housing_benefit_meals_deduction(Variable):
         weekly = select(
             [three, fewer, meals == provision.BREAKFAST_ONLY],
             [
-                where(adult, full.aged_16_or_over, full.under_16),
-                where(adult, partial.aged_16_or_over, partial.under_16),
+                where(adult_rate, full.aged_16_or_over, full.under_16),
+                where(adult_rate, partial.aged_16_or_over, partial.under_16),
                 p.breakfast_only,
             ],
             default=0,
@@ -98,8 +102,6 @@ class housing_benefit_meals_deduction(Variable):
             return annual
         # Equal flags leave the existing head, then age, ordering intact.
         couple = np.asarray(person("is_claimant_or_partner", period), dtype=bool)
-        named = np.asarray(person("is_housing_benefit_claimant", period), dtype=bool)
-        unique = benunit.project(benunit.sum(named) == 1)
         claimant = (
             rank_members(
                 person,
