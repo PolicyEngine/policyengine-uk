@@ -1,5 +1,6 @@
 import sys
 from contextlib import contextmanager
+from typing import NamedTuple, Optional
 
 from policyengine_uk.model_api import *
 from policyengine_uk.utils.compared_choices import (
@@ -8,7 +9,7 @@ from policyengine_uk.utils.compared_choices import (
     hold_choice,
 )
 from policyengine_uk.utils.entries_for_one_year import entered_for
-from policyengine_uk.utils.household_subset import household_subset
+from policyengine_uk.utils.household_subset import household_subset, release_branch
 from policyengine_uk.utils.income_tax import (
     CPS_RESTORED_STATUTORY_DEBIT,
     CPS_SPLIT_ELECTION,
@@ -19,7 +20,11 @@ from policyengine_uk.utils.income_tax import (
 )
 from policyengine_uk.utils.rank_members import rank_members
 from policyengine_uk.utils.stated_heads import stated_heads
-from policyengine_uk.utils.supplied_inputs import is_supplied_input, set_model_value
+from policyengine_uk.utils.supplied_inputs import (
+    is_supplied_input,
+    set_model_value,
+    uses_outside_definition,
+)
 from policyengine_uk.utils.unrelated_inputs import unrelated_rows
 from policyengine_uk.variables.gov.hmrc.income_tax.allowances.uses_property_allowance import (
     INDEPENDENT_OF_ROUTE,
@@ -38,6 +43,8 @@ from policyengine_uk.variables.gov.hmrc.income_tax.allowances.uses_property_allo
 # branches.
 COMPARED_TAX = "income_tax_before_winter_fuel_payment_charge"
 REDUCTION = "marriage_allowance_tax_reduction"
+RELINQUISHED = "marriage_allowance_relinquished"
+RECEIPT = "marriage_allowance_if_income_conditions_met"
 BRANCH_OUTPUTS = [
     COMPARED_TAX,
     "personal_allowance",
@@ -75,23 +82,57 @@ INDEPENDENT_OF_ELECTION = [
 ]
 
 
-def tax_position(
-    simulation,
-    name,
-    period,
-    relinquished,
-    held,
-    route_inputs,
-    *,
-    receivable=None,
-    gaining=None,
-):
-    """Calculate tax with a given election, or with none.
+class Case(NamedTuple):
+    """One election a couple's choice compares, or none, as arrays over
+    everyone."""
+
+    # What each person gives up of their personal allowance (s. 55B(6)). The
+    # people with a positive amount elect.
+    relinquished: np.ndarray
+    # The transfer proposed to each person, or None where the case proposes
+    # none and they receive what the simulation gives them with no election.
+    receivable: Optional[np.ndarray] = None
+
+
+def tax_positions(homes, period, cases, held, route_inputs):
+    """Calculate tax in each case, for the people ``homes`` holds.
+
+    ``cases`` maps each case's name to its Case, ``held`` each variable held
+    (see ``hold``) to the simulation's values, and ``route_inputs`` each value
+    the property allowance route turns on to the simulation's. The result maps
+    each name to that case's BRANCH_OUTPUTS, for the people of one copy.
+
+    Where ``homes`` holds the households once for each case, each case is
+    set on a copy of its own and one calculation gives them all. Where it
+    holds them once (see ``copies_for``, or a subset could not be made), the
+    cases are calculated one after another. The case with no election comes last,
+    since it needs the others' reductions (see ``with_gift_aid_charge``).
+    """
+    if homes.copies == len(cases):
+        return calculate_cases(
+            homes, "marriage_allowance_cases", period, cases, held, route_inputs
+        )
+    positions = {}
+    for name, case in cases.items():
+        positions |= calculate_cases(
+            homes,
+            f"marriage_allowance_{name}",
+            period,
+            {name: case},
+            held,
+            route_inputs,
+            earlier=list(positions.values()),
+        )
+    return positions
+
+
+def calculate_cases(homes, name, period, cases, held, route_inputs, earlier=()):
+    """Calculate ``cases`` in one branch, each on its own copy in ``homes``.
 
     The people with a positive ``relinquished`` amount elect. The branch cuts
     their allowance by it (ITA 2007 s. 55B(6)) and lets the allocation search
     consider ``receivable``, the transfer each partner could receive (s. 25(2)).
-    At most one spouse of a couple elects in a branch, as in the couple's real
+    At most one spouse of a couple elects in a case, as in the couple's real
     choice, so a rule that looks at both spouses reads a position they could
     be in. The branch holds the election and these amounts as values it
     calculated, so a counterfactual made from it with inputs changed makes its own
@@ -109,10 +150,26 @@ def tax_position(
     cached arrays, copying each as it first reads it, and is dropped
     afterwards so a later period starts from a fresh branch.
 
-    The tax includes any Gift Aid shortfall (``gift_aid_charge``) of the people
-    in ``gaining``: by default, the couples where the election gives a tax
-    reduction here. No other couple may elect, so theirs is never weighed.
+    The tax includes any Gift Aid shortfall (see ``with_gift_aid_charge``).
+    ``earlier`` holds the results of the cases calculated before, each with an
+    election.
     """
+    relinquished = homes.take_each([case.relinquished for case in cases.values()])
+    proposed = {RELINQUISHED: relinquished}
+    if any(case.receivable is not None for case in cases.values()):
+        # One array holds every copy's receipts. Without an election a person
+        # receives nothing (see ``copies_for``).
+        proposed[RECEIPT] = homes.take_each(
+            [
+                np.zeros_like(case.relinquished)
+                if case.receivable is None
+                else case.receivable
+                for case in cases.values()
+            ]
+        )
+    held = {variable: homes.take(value) for variable, value in held.items()}
+    route_inputs = {name: homes.take(value) for name, value in route_inputs.items()}
+    simulation = homes.simulation
     while name in simulation.branches or name == simulation.branch_name:
         name += "_"
     branch = simulation.get_branch(name)
@@ -125,9 +182,6 @@ def tax_position(
         if donors.any():
             hold_gains_fixed(branch, period)
         election = "makes_marriage_allowance_election"
-        proposed = {"marriage_allowance_relinquished": relinquished}
-        if receivable is not None:
-            proposed["marriage_allowance_if_income_conditions_met"] = receivable
         # Setting an input drops the values that may have been calculated from
         # another election. Then each is held as a value the branch calculated,
         # so a counterfactual made from it makes its own election.
@@ -143,18 +197,79 @@ def tax_position(
         route = "uses_property_allowance"
         hold_choice(branch, route, period, held[route], route_inputs)
         population = branch.populations["person"]
-        result = {variable: population(variable, period) for variable in BRANCH_OUTPUTS}
-        # Either spouse's change in tax can be offset by their own shortfall.
-        if gaining is None:
-            gaining = population.benunit.any(result[REDUCTION] > 0)
+        outputs = {
+            variable: population(variable, period) for variable in BRANCH_OUTPUTS
+        }
         if donors.any():
-            result[COMPARED_TAX] = result[COMPARED_TAX] + compared_gift_aid_charge(
-                branch, period, donors, gaining
+            outputs[COMPARED_TAX] = with_gift_aid_charge(
+                homes, branch, period, cases, outputs, donors, earlier
             )
-        return result
     finally:
         del simulation.branches[name]
-        release(branch)
+        release_branch(branch)
+    return {
+        case_name: {
+            variable: homes.one_copy(values, copy)
+            for variable, values in outputs.items()
+        }
+        for copy, case_name in enumerate(cases)
+    }
+
+
+def with_gift_aid_charge(homes, branch, period, cases, outputs, donors, earlier):
+    """The compared tax in ``branch``, with the Gift Aid shortfall
+    (``gift_aid_charge``) of the ``donors`` whose couple the election could save
+    tax.
+
+    Either spouse's change in tax can be offset by their own shortfall. In a case
+    with an election, the shortfall counts for the couples it gives a tax
+    reduction. With no election, it counts for those that any election gives one,
+    here or in the ``earlier`` cases. No other couple may elect, so theirs is
+    never weighed.
+    """
+    reduced = [
+        homes.one_copy(outputs[REDUCTION], copy) > 0 for copy in range(len(cases))
+    ]
+    elections = [position[REDUCTION] > 0 for position in earlier] + [
+        gains
+        for case, gains in zip(cases.values(), reduced)
+        if case.receivable is not None
+    ]
+    by_any_election = sum(elections) > 0
+    gaining = homes.take_each(
+        [
+            homes.expand(by_any_election if case.receivable is None else gains)
+            for case, gains in zip(cases.values(), reduced)
+        ]
+    )
+    weighed = branch.populations["person"].benunit.any(gaining)
+    return outputs[COMPARED_TAX] + compared_gift_aid_charge(
+        branch, period, donors, weighed
+    )
+
+
+def copies_for(cases, person, period):
+    """How many copies of the couples' households to weigh ``cases`` on.
+
+    One for each case, so that one calculation gives them all. That relies on
+    two things, which the model's own formulas keep to:
+
+    - A case that proposes no transfer has its receipts held at nil, which is
+      what the model's formula gives with no election.
+    - Income tax reads nothing beyond a person's own household that repeating
+      the households changes (see utils.household_subset).
+
+    A reform's own formula can give a receipt with no election, or read other
+    households. A receipt the simulation stores, as an input or as the model's
+    own value, may be nonzero. The cases are then weighed one after another, on
+    households held once.
+    """
+    if (
+        uses_outside_definition(person)
+        or person.simulation.get_array(RECEIPT, period) is not None
+    ):
+        return 1
+    return len(cases)
 
 
 # Choices settled before the election. Under the CPS reforms, the caller's
@@ -215,7 +330,7 @@ def hold(branch, period, held):
     if different:
         # Core keeps an input the branch reads in place of a calculated
         # value. The branch's only inputs are the simulation's own and those
-        # tax_position sets, so this does not happen.
+        # calculate_cases sets, so this does not happen.
         raise ValueError(
             f"The {branch.branch_name} branch holds other values than the "
             f"simulation's for {different}."
@@ -283,24 +398,6 @@ def room_for_nested_tax():
         sys.setrecursionlimit(limit)
 
 
-def release(branch):
-    """Free the arrays a deleted branch holds.
-
-    policyengine-core records each new branch in every calculation then
-    under way, which keeps it until they finish. Without this, the branches
-    and their copies of the simulation's arrays would last until the
-    calculation that asked for the election (household net income, say)
-    ended. The storage is cleared directly: deleting values through the
-    branch would record a change in each of those calculations, though
-    nothing reads the branch again.
-    """
-    for population in branch.populations.values():
-        population._holders.clear()
-    branch._fast_cache = {}
-    if hasattr(branch, "_model_values"):
-        branch._model_values.clear()
-
-
 class makes_marriage_allowance_election(Variable):
     value_type = bool
     entity = Person
@@ -359,9 +456,8 @@ class makes_marriage_allowance_election(Variable):
         # A supplied relinquished amount fixes the cut (s. 55B(6)), so it
         # says who elected: each spouse who gave allowance up. Their partner
         # receives the amount if they meet the income conditions.
-        variable = "marriage_allowance_relinquished"
-        value = simulation.get_array(variable, period)
-        if value is not None and is_supplied_input(person, variable, period, value):
+        value = simulation.get_array(RELINQUISHED, period)
+        if value is not None and is_supplied_input(person, RELINQUISHED, period, value):
             return person("is_marriage_allowance_spouse", period) & (value > 0)
         # A supplied receipt or reduction already determines the award. The
         # model cannot add to it by cutting the other spouse's allowance.
@@ -461,48 +557,31 @@ class makes_marriage_allowance_election(Variable):
             person.get_rank(person.benunit, np.zeros(person.count), condition=spouse)
             == 0
         )
+
+        def electing(elector):
+            # The elector gives up the transferable amount, and their partner
+            # could receive it.
+            given_up = elector * transferable
+            return Case(relinquished=given_up, receivable=spouse * partner(given_up))
+
+        cases = {
+            "first_elects": electing(first),
+            "second_elects": electing(spouse & ~first),
+            "without_election": Case(relinquished=np.zeros_like(transferable)),
+        }
+        copies = copies_for(cases, person, period)
         with (
             room_for_nested_tax(),
-            household_subset(simulation, "electing_households", compare) as homes,
+            household_subset(
+                simulation, "electing_households", compare, copies=copies
+            ) as homes,
         ):
-            subset_held = {name: homes.take(value) for name, value in held.items()}
-            route_inputs = {
-                name: homes.take(value) for name, value in route_inputs.items()
-            }
-            amount = homes.take(transferable)
-
-            def with_elector(name, elector):
-                # The elector gives up the transferable amount, and their
-                # partner could receive it.
-                given_up = elector * transferable
-                return tax_position(
-                    homes.simulation,
-                    name,
-                    period,
-                    homes.take(given_up),
-                    subset_held,
-                    route_inputs,
-                    receivable=homes.take(spouse * partner(given_up)),
-                )
-
-            first_elects = with_elector("marriage_allowance_first_elects", first)
-            second_elects = with_elector(
-                "marriage_allowance_second_elects", spouse & ~first
-            )
-            reduced = (first_elects[REDUCTION] > 0) | (second_elects[REDUCTION] > 0)
-            without = tax_position(
-                homes.simulation,
-                "marriage_allowance_without_election",
-                period,
-                np.zeros_like(amount),
-                subset_held,
-                route_inputs,
-                gaining=homes.simulation.populations["person"].benunit.any(reduced),
-            )
-        # Each spouse's position in the branch in which they elect, and in the
-        # branch in which their partner does. One pair of branches gives both
+            positions = tax_positions(homes, period, cases, held, route_inputs)
+        first_elects, second_elects, without = positions.values()
+        # Each spouse's position in the case in which they elect, and in the
+        # case in which their partner does. One pair of cases gives both
         # directions for every couple.
-        is_first = homes.take(first)
+        is_first = homes.one_copy(homes.take(first))
         relinquishing = {
             variable: where(is_first, first_elects[variable], second_elects[variable])
             for variable in BRANCH_OUTPUTS
@@ -518,6 +597,7 @@ class makes_marriage_allowance_election(Variable):
         # change, or a reform that replaces them), the branches cannot weigh
         # what electing costs them: their tax would not move and the
         # partner's reduction would come free.
+        amount = homes.one_copy(homes.take(transferable))
         cut = np.minimum(amount, without["personal_allowance"])
         allowances_fall = without["allowances"] - relinquishing["allowances"]
         # The tolerance covers float32 rounding. A cut it would swallow (a
@@ -526,13 +606,13 @@ class makes_marriage_allowance_election(Variable):
             allowances_fall >= cut - 0.01 - 1e-6 * abs(without["allowances"])
         ) & ((cut <= 0) | (allowances_fall > 0))
         # Compare the fall in the partner's tax with the rise in the elector's
-        # own, both in the branch in which this spouse elects. Under current
+        # own, both in the case in which this spouse elects. Under current
         # law they are the Step 6 saving after the recipient's allocation and
         # the tax cost of the transferor's reduced personal allowance. A charge
         # or relief a reform gives either spouse for the election counts too.
         # Both positions include any Gift Aid shortfall.
         # Only the changes and eligibility flags are zero outside the
-        # comparison. The parent keeps its own tax and allowances.
+        # comparison. The simulation keeps its own tax and allowances.
         partner_saving = partner(
             homes.expand(without[COMPARED_TAX] - receiving[COMPARED_TAX])
         )
