@@ -121,7 +121,7 @@ In a year in which you enter weeks for one person, enter them for everybody:
 a person left out has zero weeks.
 
 For example, enter 52 weeks and £12,547.60 for 2026. With no new inputs in
-2027, the model again adds £724.88. If you report a 2027 total of £13,670.65
+2027, the model adds £14.48 × 52, or £752.96. If you report a 2027 total of £13,670.65
 that already includes the price-uprated increase, explicitly enter 0 for
 `state_pension_weeks_deferred` in 2027. Otherwise the model adds £789.88
 and pays £14,460.53 instead of £13,670.65.
@@ -291,9 +291,13 @@ less (s.151A(3)). The model pays exactly September CPI, the floor and what
 every Order has given. A reform that raises the part above the full rate by
 more has no parameter to set; it needs a reform to this variable.
 
-A dataset can separate additional pension even below the full rate. Supply
+To separate additional pension below the full rate, supply
 `state_pension_flat_share`, `state_pension_addon_weekly_base` and
-`state_pension_split_type` (BASIC, NEW or NONE) for its first year only.
+`state_pension_split_type` (BASIC, NEW or NONE) for the person's report year
+or the dataset's first year. An additional pension with no basic pension
+needs this split. For £50 a week of additional pension alone, enter a share
+of 0, a weekly add-on of 50 and type BASIC. Without the split the model
+treats the £50 as a partial basic pension and raises it with the basic rate.
 The share times that year's legislated weekly rate plus the weekly add-on
 must match the weekly report less any age addition, allowing for rounding.
 The person must have reached State Pension age in that year and have the

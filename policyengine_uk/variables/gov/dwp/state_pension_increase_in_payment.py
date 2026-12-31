@@ -11,7 +11,8 @@ class state_pension_increase_in_payment(Variable):
     documentation = (
         "Annual deferral increase included in state_pension_reported. "
         "It is capped at the report. In later years it rises with prices until "
-        "replaced, while the rest of the report stays as entered. "
+        "replaced. The flat part follows the full rate, the additional "
+        "pension follows prices and the age addition stays fixed. "
         "Leave it out to calculate from state_pension_weeks_deferred. "
         "Use weeks only with a pension before the increase. For a total in "
         "payment, enter the annual increase it contains, including zero if "
