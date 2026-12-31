@@ -1,0 +1,153 @@
+"""Household edits alongside scenario and labour supply changes."""
+
+import numpy as np
+import pytest
+
+from policyengine_uk import Scenario, Simulation
+from policyengine_uk.scenarios import reform_pip_phase_in
+from policyengine_uk.tests.test_uc_debt_deductions_after_an_edit import (
+    REFORM,
+    singles,
+    uc_reform,
+    weighted_singles,
+)
+from policyengine_uk.utils.current_law import current_law_at_inputs
+
+pytestmark = pytest.mark.usefixtures("cloned_uk_tax_benefit_system")
+
+
+def test_pay_cut_in_another_home():
+    scenario = Scenario(
+        parameter_changes={"gov.dwp.universal_credit.means_test.reduction_rate": 0.40},
+        simulation_modifier=lambda sim: sim.set_input(
+            "employment_income", 2026, [8370, 8370]
+        ),
+    )
+    sim = Simulation(
+        situation=singles(regions=["LONDON"] * 2, age=35, employment_income=9300),
+        scenario=scenario,
+    )
+    sim.set_input("employment_income", 2026, [9000, 8370])
+    # Regs 22 and 36. Only £9,000 qualifies at 55%. At 40% the second
+    # award is £424.90 x 12 - £8,370 x 40%, with no debt.
+    assert sim.calculate("uc_deductions", 2026) == pytest.approx(
+        [764.8200, 0.0000], abs=0.001
+    )
+    assert sim.calculate("universal_credit", 2026)[1] == pytest.approx(
+        1750.8000, abs=0.001
+    )
+
+
+def test_health_element_added_by_a_modifier():
+    case = singles(
+        regions=["LONDON"] * 2,
+        age=35,
+        private_pension_income=11000,
+        uc_limited_capability_for_WRA=True,
+    )
+    for family in case["benunits"].values():
+        family["uc_receives_new_claimant_health_element"] = {2026: False}
+    scenario = Scenario(
+        simulation_modifier=lambda sim: sim.set_input(
+            "uc_LCWRA_element", 2026, [7200, 7200]
+        )
+    )
+    sim = Simulation(situation=case, scenario=scenario)
+    sim.set_input("uc_LCWRA_element", 2026, [0, 7200])
+    # (£424.90 + £429.80) x 12 falls short of £11,000.
+    # (£424.90 + £600) x 12 - £11,000 is a reform-only award.
+    assert sim.calculate("universal_credit", 2026)[1] == pytest.approx(
+        1298.8000, abs=0.001
+    )
+
+
+def test_pip_phase_in_preserves_the_other_persons_components():
+    case = singles(regions=["LONDON"] * 2, age=35, pip_dl=1000, pip_phase_in_draw=0)
+    sim = Simulation(situation=case, scenario=reform_pip_phase_in)
+    assert sim.calculate("pip", 2026).tolist() == [0, 0]
+    sim.set_input("pip", 2026, [500, 0])
+    with current_law_at_inputs(sim, sim.current_law_simulation()) as current:
+        # The second person's £1,000 daily living component still counts.
+        assert current.calculate("pip", 2026).tolist() == [500, 1000]
+
+
+def test_pay_edit_before_dynamics():
+    sim = weighted_singles(
+        1, REFORM, employment_income=60000, hours_worked=1820, is_male=True
+    )
+    sim.set_input("employment_income_before_lsr", 2026, [0])
+    for after in (False, True):
+        if after:
+            sim.apply_dynamics(2026)
+        # No earnings. Deduct 15% of £424.90 x 12 under both systems.
+        assert sim.calculate("uc_deductions", 2026)[0] == pytest.approx(
+            764.8200, abs=0.001
+        )
+        assert sim.calculate("universal_credit", 2026)[0] == pytest.approx(
+            4333.9800, abs=0.001
+        )
+
+
+def test_subsample_releases_unselected_entries():
+    sim = weighted_singles(3, REFORM, employment_income=9300)
+    sim.subsample(n=1, time_period=2026, seed=3653)
+    assert all(len(values) == 1 for values in sim._built_inputs.built.values())
+
+
+def test_explicit_pay_array_replaces_both_responses():
+    sim = weighted_singles(
+        2,
+        uc_reform("means_test.reduction_rate", 0.40),
+        employment_income=9300,
+        hours_worked=1820,
+        is_male=True,
+    )
+    sim.apply_dynamics(2026)
+    assert np.asarray(sim.calculate("uc_deductions", 2026)).tolist() == [0, 0]
+    pay = np.array(sim.calculate("employment_income", 2026))
+    assert pay[1] * 0.55 < 5098.8000
+    pay[0] = 8672
+    sim.set_input("employment_income", 2026, pay)
+    # Both entered wages leave an award at 55%. Debt is 15% of £5,098.80.
+    assert np.asarray(sim.calculate("uc_deductions", 2026)) == pytest.approx(
+        [764.8200, 764.8200], abs=0.001
+    )
+
+
+def test_first_award_on_a_pay_step_after_a_response():
+    reform = uc_reform("means_test.reduction_rate", 0.40)
+    reform["gov.simulation.labour_supply_responses.substitution_elasticity"] = {
+        "2026": 0.1
+    }
+    sim = Simulation(
+        situation=singles(age=35, employment_income=10608, care_hours=35, iidb=1300),
+        reform=reform,
+    )
+    pay = float(sim.calculate("employment_income", 2026)[0])
+    # Regs 22, 30, 36 and 66. The step ends Carer's Allowance, leaving
+    # (£424.90 + £209.34) x 12 less IIDB and the taper. Current law pays
+    # too, so the reform collects 15% of the standard allowance.
+    assert pay < 204 * 52 < pay + 1000
+    assert 7610.8800 - 1300 - 0.55 * (pay + 1000) > 0
+    uc = 7610.8800 - 1300 - 0.40 * (pay + 1000) - 764.8200
+    tax_saved = (pay + 4495.4000 - 12570) * 0.20
+    # Benefits and each net income are stored as float32. The common
+    # £80 household charge cancels in the difference.
+    before = np.float32(pay + np.float32(1300 + 4495.4000)) - np.float32(tax_saved)
+    after = np.float32(pay + 1000 + np.float32(1300 + uc))
+    assert sim.calculate("marginal_tax_rate", 2026)[0] == pytest.approx(
+        1 - (after - before) / 1000, abs=0.000001
+    )
+
+
+def test_release_drops_comparison_arrays():
+    from policyengine_uk.utils.household_subset import release_branch
+    from policyengine_uk.utils.measurement_branches import hold_deduction_status
+
+    sim = Simulation(situation=singles(age=35), reform=REFORM)
+    branch = sim.get_branch("step")
+    hold_deduction_status(sim, branch, 2026)
+    release_branch(branch)
+    assert not hasattr(branch, "_built_inputs")
+    assert not hasattr(branch, "_held_deductions")
+    assert sim._built_inputs.built
