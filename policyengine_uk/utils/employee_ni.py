@@ -169,31 +169,36 @@ def class_1_for_earnings_test(person, period, parameters, pay, directors=None):
         np.float64(scale.components[i].threshold) * WEEKS_IN_YEAR for i in (1, 2)
     ]
     above = max_(0, pay - upper)
-    main = scale.components[1].rate * max_(0, max_(0, pay - lower) - above)
+    rate = scale.components[1].rate
+    director_main = rate * max_(0, max_(0, pay - lower) - above)
+    monthly_pay = pay / len(months)
     rebate = class_1.contracted_out.employee_rate
     if rebate:
-        from policyengine_uk.variables.gov.hmrc.national_insurance.class_1.ni_class_1_contracted_out_earnings import (
-            monthly_rebate_band,
-        )
-
         band = monthly_rebate_band(person, period, class_1, pay)
-        main = max_(0, main - len(months) * band * rebate)
+        director_main = max_(0, director_main - len(months) * band * rebate)
+        rebate = band * rebate
 
     def on_payday(month):
         liable = person("ni_class_1_primary_liable", month)
         threshold = monthly_primary_threshold(month, scale.components[1].threshold)
+        # Reg 11: the ordinary threshold belongs to this payday, including
+        # the July 2022 increase. Apply the rebate before reg 12 rounding.
+        band_pay = max_(0, monthly_pay - threshold - above / len(months))
+        main = max_(0, rate * band_pay - rebate)
         additional = (
-            (pay / len(months) > threshold)
+            (monthly_pay > threshold)
             * above
             * employee_additional_rate(parameters, month)
         )
-        return liable * (main + additional) / len(months)
+        director = liable * (director_main + additional) / len(months)
+        ordinary = contribution_pennies(liable * (main + additional / len(months)))
+        return director, ordinary
 
-    charges = [on_payday(month) for month in months]
+    annual, monthly = zip(*(on_payday(month) for month in months))
     return where(
         person("is_full_year_category_a_director", period),
-        contribution_pennies(sum(charges)),
-        sum(contribution_pennies(charge) for charge in charges),
+        contribution_pennies(sum(annual)),
+        sum(monthly),
     )
 
 

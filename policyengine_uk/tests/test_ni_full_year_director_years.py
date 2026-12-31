@@ -381,13 +381,13 @@ def test_employer_rate_reform_without_directors():
     [
         # 30,000 of pay, less 3,486 of income tax and the contributions:
         # (30,000 - 12,570) x 11.5% = 2,004.45 for the director and
-        # (30,000 - 12,569.96) x 12% = 2,091.60 for the employee.
-        (2023, (30_000 - 3_486 - 2_004.45) / 52, (30_000 - 3_486 - 2_091.6048) / 52),
+        # 12 x (2,500 - 1,048) x 12% = 2,090.88 for the employee.
+        (2023, (30_000 - 3_486 - 2_004.45) / 52, 469.6754),
         # (30,000 - 11,908) x 12.73% = 2,303.11 for the director and
-        # (30,000 - 9,880) x 13.25% = 2,665.90 for the employee.
-        (2022, (30_000 - 3_486 - 2_303.1116) / 52, (30_000 - 3_486 - 2_665.90) / 52),
-        # No schedule for directors: (30,000 - 12,569.96) x 8% for both.
-        (2024, (30_000 - 3_486 - 1_394.4032) / 52, (30_000 - 3_486 - 1_394.4032) / 52),
+        # 13.25% above £823 then £1,048: 3 x 222.20 + 9 x 192.39.
+        (2022, (30_000 - 3_486 - 2_303.1116) / 52, 463.7671),
+        # Annual director band. Employee: 12 x (2,500 - 1,048) x 8% = 1,393.92.
+        (2024, (30_000 - 3_486 - 1_394.4032) / 52, 483.0785),
     ],
 )
 def test_esa_takes_a_directors_own_contributions_off_pay(year, director, employee):
@@ -402,8 +402,8 @@ def test_an_ordinary_rate_reform_leaves_a_directors_esa_earnings_alone():
     earnings = two_employees(2023, reform=reform).calculate(
         "esa_exempt_work_earnings", 2023
     )
-    # The director as before. The employee: (30,000 - 12,569.96) x 20%.
-    expected = [(30_000 - 3_486 - 2_004.45) / 52, (30_000 - 3_486 - 3_486.008) / 52]
+    # Employee: (30,000 - 3,486 - 12 x (2,500 - 1,048) x 20%) / 52.
+    expected = [(30_000 - 3_486 - 2_004.45) / 52, 442.8692]
     np.testing.assert_allclose(earnings, expected, rtol=0, atol=0.002)
 
 

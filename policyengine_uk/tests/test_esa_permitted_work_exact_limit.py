@@ -127,13 +127,18 @@ def test_a_reformed_wage_moves_the_exact_limit():
         # Directors: £49.956 -> £49.96 and £139.2662 -> £139.27.
         (2023, True, 13_004.40, 8_540.88, 167),
         (2022, True, 13_002, 9_744.66, 152),
-        # Ordinary model main band: (13,002 - 9,880) x 13.25% / 12
-        # gives £34.47 per payday. Both 2022 cases also pay £86.40 tax.
-        (2022, False, 13_002, 9_195.92, 152),
-        # Halfpennies round down: £3 x 11.5% = £0.345 annually,
-        # £72 x 13.25% / 12 = £0.795 monthly.
+        # Regs 11–12: 13.25% of £1,083.50 less £823 then £1,048.
+        (
+            2022,
+            False,
+            13_002,
+            9_195.92,
+            (13_002 - 86.40 - 3 * 34.52 - 9 * 4.70 - 4_597.96) / 52,
+        ),
+        # Halfpennies round down: £3 x 11.5% = £0.345 annually.
         (2023, True, 12_573, 7_777.32, 167),
-        (2022, False, 9_952, 4_077.04, 152),
+        # (9,952 / 12 - 823) x 13.25% -> £0.84, nil from July.
+        (2022, False, 9_952, 4_077.04, (9_952 - 3 * 0.84 - 2_038.52) / 52),
     ],
 )
 def test_class_1_at_permitted_work_limit(year, director, pay, pension, limit):
@@ -153,7 +158,9 @@ def test_class_1_at_permitted_work_limit(year, director, pay, pension, limit):
         }
         families.append(([member], {"would_claim_uc": False}, {}))
     sim = simulate(year, families)
-    np.testing.assert_array_equal(sim.calculate("esa_income", year), [5000, 5000, 0, 0])
+    # Both ordinary employees exceed £152 even at the lowest earnings.
+    awards = [5000, 5000, 0, 0] if director else [0, 0, 0, 0]
+    np.testing.assert_array_equal(sim.calculate("esa_income", year), awards)
     np.testing.assert_allclose(
         sim.calculate("esa_exempt_work_earnings", year),
         [limit - 0.01, limit, limit + 0.01, limit],

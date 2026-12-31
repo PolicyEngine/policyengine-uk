@@ -172,10 +172,10 @@ def test_esa_permitted_work(sick_pay):
     sim.set_input("employee_pension_contributions", 2015, [6_960])
     sim.set_input("statutory_sick_pay", 2015, [sick_pay])
     sim.set_input("weekly_hours", 2015, [15])
-    # SI 2001/1004 reg 12(1): £9.40 less 1.4% of £264
-    # rounds to £5.70 on each of the 12 monthly paydays.
+    # SI 2001/1004 regs 11–12: (750 - 672) x 12% - (750 - 486) x 1.4%
+    # = £5.664 -> £5.66 each month, or £67.92 a year.
     assert sim.calculate("esa_exempt_work_earnings", 2015)[0] == pytest.approx(
-        (9_000 - 68.40 - 3_480) / 52, abs=0.0001
+        (9_000 - 67.92 - 3_480) / 52, abs=0.0001
     )
     assert sim.calculate("esa_income_claimant_remunerative_work", 2015)[0]
 
