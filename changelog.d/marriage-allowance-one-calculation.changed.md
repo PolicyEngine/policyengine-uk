@@ -1,1 +1,0 @@
-Marriage Allowance elections now weigh their three cases in one income tax calculation instead of three, which makes simulations faster. A branch holding some households takes their values when it first reads them, which lowers simulations' peak memory. Results under current law and under the package's own reforms don't change.
