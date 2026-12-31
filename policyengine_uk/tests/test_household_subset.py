@@ -834,11 +834,13 @@ def test_a_dropped_subset_keeps_no_array(copies):
             for array in arrays_of(simulation_dropped)
         ]
         assert branch._entered_fractions
+        assert branch._childcare_pennies
         assert len(kept) > 100
         del subset, benunit
     assert branch.branch_name == "test"
     for simulation_dropped in (branch, *shared):
         assert arrays_of(simulation_dropped) == []
+        assert "_childcare_pennies" not in simulation_dropped.__dict__
     assert SHARED_CALCULATIONS not in branch.__dict__
     assert [array().shape for array in kept if array() is not None] == []
 

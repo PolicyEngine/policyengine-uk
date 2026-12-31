@@ -1210,8 +1210,13 @@ def _held_error(person, period, income_tax, name, known, corrections=None):
         bound = _entry_error(held)
         lost = entry_correction(person, name, period)
         if corrections is not None:
-            # Another component may carry the fraction for this person.
-            corrections[name] = _whole_pence(held) - held
+            # Another component may carry the fraction for this person. An
+            # amount that no whole number of pence stores as was entered with
+            # a fraction float32 holds, so it stands as it is.
+            whole = _whole_pence(held)
+            stands = whole.astype(np.float32) != held.astype(np.float32)
+            corrections[name] = np.where(stands, 0.0, whole - held)
+            bound = np.where(stands & (np.abs(held) < INDISTINCT), 0.0, bound)
         if lost is not None and lost.dtype == bool:
             # A dataset's marks don't hold the amount, so there is no bound.
             bound = np.where(lost, np.inf, bound)

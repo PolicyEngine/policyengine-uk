@@ -72,8 +72,13 @@ def test_part_of_a_penny_below_the_limit(when):
         (40_200.001, 8_999.999, 1_570),
         # Half a penny over: £500 each of interest and dividends at nil.
         (41_197.92, 8_002.085, 1_570),
+        # float32 holds £40,200.375 exactly: £38,199.997, below the limit.
+        # The whole pence next to it give £38,200.002, above.
+        (40_200.375, 8_999.622, 1_570),
+        (40_200.38, 8_999.622, 1_570),
     ]
     expected = [7_286.4190, 7_286.4190, 7_286.0002, 7_286.4190, 7_288, 7_288, 7_440.001]
+    expected += [7_287.9994, 7_440.0004]
     assert savers_tax(homes, when) == pytest.approx(expected, abs=0.001)
 
 
