@@ -438,6 +438,50 @@ def test_working_tax_credit_beside_a_premium_in_housing_benefit(premium, credit)
     )
 
 
+@pytest.mark.parametrize("claims, credit", [(True, 15_367.68), (False, 0)])
+def test_the_premium_counts_only_in_a_housing_benefit_claim(claims, credit):
+    # As above, but the model works out the premium. Severe Disablement Allowance
+    # brings it, and it counts where Housing Benefit is payable.
+    year = 2024
+    people = {
+        "worker": {
+            "age": 40,
+            "hours_worked": 16 * 52,
+            "employment_income": 9_152,
+            "working_tax_credit_reported": 1,
+            "housing_benefit_reported": 1 if claims else 0,
+        },
+        "ill": {"age": 45, "sda_reported": 1, "war_widows_pension": 5_881.20},
+        "older": {"age": 7, "childcare_expenses": 7_800},
+        "younger": {"age": 5, "childcare_expenses": 7_800},
+    }
+    members = list(people)
+    simulation = Simulation(
+        situation={
+            "people": {
+                name: {key: {year: value} for key, value in person.items()}
+                for name, person in people.items()
+            },
+            "benunits": {
+                "family": {"members": members, "would_claim_uc": {year: False}}
+            },
+            "households": {
+                "home": {
+                    "members": members,
+                    "region": {year: "LONDON"},
+                    "tenure_type": {year: "RENT_FROM_COUNCIL"},
+                    "rent": {year: 7_800},
+                }
+            },
+        }
+    )
+    assert simulation.calculate("disability_premium", year)[0] > 0
+    assert (simulation.calculate("housing_benefit", year)[0] > 0) == claims
+    assert simulation.calculate("working_tax_credit", year)[0] == pytest.approx(
+        credit, abs=0.01
+    )
+
+
 def test_a_reform_to_the_list_or_the_rate():
     path = "gov.dwp.sda.overlapping_benefits"
     person = {"incapacity_benefit": 1_400}

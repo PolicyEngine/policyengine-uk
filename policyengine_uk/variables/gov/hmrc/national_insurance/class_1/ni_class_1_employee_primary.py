@@ -1,5 +1,6 @@
 from policyengine_uk.model_api import *
 from policyengine_uk.utils.employee_ni import (
+    annual_director_ni,
     director_paydays,
     full_year_director_schedule,
 )
@@ -7,6 +8,15 @@ from policyengine_uk.utils.employee_ni import (
 
 class ni_class_1_employee_primary(Variable):
     label = "NI Class 1 employee-side primary contributions"
+    documentation = (
+        "Enter the main contribution paid after any contracted-out rebate, "
+        "excluding additional NI. The calculated amount is before the rebate. "
+        "An entry for any month leaves the Class 4 calculation based on "
+        "the supplied payment for that month, which can leave Class 4 too "
+        "high after a rebate. For two jobs in 2015–16, "
+        "also enter the combined qualifying earnings "
+        "in ni_class_1_contracted_out_earnings, even if no contribution was paid."
+    )
     entity = Person
     definition_period = MONTH
     value_type = float
@@ -52,10 +62,7 @@ class ni_class_1_employee_primary(Variable):
         annual_income = person("ni_class_1_income", period.this_year) * (
             paydays / MONTHS_IN_YEAR
         )
-        annual_primary = scale.rates[1] * min_(
-            max_(annual_income - scale.thresholds[1], 0),
-            scale.thresholds[2] - scale.thresholds[1],
-        )
+        annual_primary, _ = annual_director_ni(scale, annual_income, split=True)
         return where(
             person("is_full_year_category_a_director", period.this_year),
             where(

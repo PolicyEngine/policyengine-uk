@@ -424,8 +424,10 @@ def test_measure_records_an_unpinned_dataset_by_its_bytes(tmp_path, monkeypatch)
         provenance,
         fingerprint_at_start=None,
         part=None,
+        share=(1, 1),
     ):
         assert part is None
+        assert share == (1, 1)
         return {
             "schema": "x",
             "status": "ok",

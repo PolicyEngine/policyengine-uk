@@ -1,0 +1,74 @@
+- name: A son's £24,000 leaves the couple £6,000 of £30,000
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    people:
+      son: {age: 40, employment_income: 30_000}
+      mother: {age: 80, private_pension_income: 9_500}
+      father: {age: 71, private_pension_income: 9_500}
+    benunits:
+      son: {members: son, benunit_reported_capital: 24_000}
+      parents: {members: [mother, father]}
+    households:
+      home:
+        members: [mother, father, son]
+        country: ENGLAND
+        tenure_type: RENT_FROM_COUNCIL
+        rent: 7_200
+        savings: 30_000
+  output:
+    housing_benefit_assessable_capital: [24_000, 6_000]
+
+- name: North West tenant counts £16,500 plus 90% of £1,000 less £400
+  period: 2025
+  absolute_error_margin: 0.01
+  input:
+    age: 81
+    region: NORTH_WEST
+    state_pension: 13_520
+    ni_class_3: 907.40
+    rent: 8_320
+    tenure_type: RENT_FROM_COUNCIL
+    benunit_reported_capital: 16_500
+    other_residential_property_value: 1_000
+    other_residential_property_secured_debt: 400
+  output:
+    housing_benefit_assessable_capital: 17_000
+    housing_benefit: 0
+
+- name: Welsh tenant counts £16,001 plus half of £90
+  period: 2025
+  absolute_error_margin: 0.01
+  input:
+    people:
+      tenant: {age: 80, state_pension: 14_100, ni_class_3: 907.40}
+      child: {age: 32}
+    benunits:
+      tenant: {members: tenant, benunit_reported_capital: 16_001}
+      child: {members: child, benunit_reported_capital: 0, would_claim_uc: false}
+    households:
+      home:
+        members: [tenant, child]
+        region: WALES
+        rent: 7_800
+        tenure_type: RENT_FROM_COUNCIL
+        other_residential_property_value: 100
+  output:
+    housing_benefit_assessable_capital: [16_046, 45]
+    housing_benefit: [0, 0]
+
+- name: Negative equity leaves the tenant's £5,000 report intact
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    age: 80
+    would_claim_pc: false
+    savings: 20_000
+    benunit_reported_capital: 5_000
+    owned_land: 1_000
+    owned_land_secured_debt: 2_000
+    tenure_type: RENT_FROM_COUNCIL
+    rent: 7_200
+  output:
+    housing_benefit_assessable_capital: 5_000
+    housing_benefit: 7_200
