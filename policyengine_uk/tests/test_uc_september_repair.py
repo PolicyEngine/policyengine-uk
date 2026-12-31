@@ -74,6 +74,19 @@ def test_younger_children_keep_childcare(year):
     )
 
 
+def test_no_award_in_any_month_is_no_award_for_the_year():
+    # At this pay the reduction is more than the maximum in every month, so
+    # Scottish Child Payment and Best Start Foods have nothing to follow.
+    leaver = [(16, False, 0), (2, False, 0)]
+    pays = [*range(60_000, 90_000, 500), 72_000]
+    cases = [(pay, leaver, 0, "SCOTLAND") for pay in pays]
+    sim = families(2026, [*cases, (72_000, [(15, False, 0)], 0, "SCOTLAND")])
+    for name in ("universal_credit_pre_benefit_cap", "is_uc_entitled"):
+        assert not sim.calculate(name, 2026).any(), name
+    for name in ("scottish_child_payment", "best_start_foods"):
+        assert not sim.calculate(name, 2026).any(), name
+
+
 def calendar_cases():
     return [
         (pay, [(age, False, 0)], 0, "WALES")

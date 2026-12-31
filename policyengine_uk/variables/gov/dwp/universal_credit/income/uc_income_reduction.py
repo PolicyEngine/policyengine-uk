@@ -23,14 +23,24 @@ class uc_income_reduction(Variable):
         def annual(group):
             earned = p.reduction_rate * group("uc_earned_income", period)
             total = earned + group("uc_unearned_income", period)
-            return min_(group("uc_maximum_amount", period), total)
+            maximum = group("uc_maximum_amount", period)
+            return np.stack([min_(maximum, total), maximum])
 
         # Apply the annual floor separately on each side. Where monthly
         # awards are known, sum them before subtracting from the maximum
         # so two separately stored reductions cannot lose another penny.
         parts = september_parts(benunit, period, annual)
-        reduction = annual(benunit) if parts is None else weighted_amount(*parts)
         maximum_credit = benunit("uc_maximum_amount", period)
+        if parts is None:
+            reduction = annual(benunit)[0]
+        else:
+            # The stored maximum is a sum of separately averaged elements. It
+            # can differ from the averaged reduction in the last digit, and a
+            # year without an award must not be left with that digit.
+            nothing_left = np.all([part[0] == part[1] for part in parts], axis=0)
+            reduction = where(
+                nothing_left, maximum_credit, weighted_amount(*parts)[0]
+            )
         student_income = benunit.sum(
             counted_student_income(benunit, period, parameters)
         )
