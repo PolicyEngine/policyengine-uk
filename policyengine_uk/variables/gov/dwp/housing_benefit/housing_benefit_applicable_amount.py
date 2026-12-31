@@ -1,6 +1,5 @@
 from policyengine_uk.model_api import *
 from policyengine_uk.variables.gov.dwp.housing_benefit._esa_components import (
-    excluded_premium,
     has_disability_premium,
     main_phase_weeks,
     support_group_adjustment,
@@ -114,11 +113,7 @@ class housing_benefit_applicable_amount(Variable):
                 0,
                 work_weeks * dwp.ESA.contrib.work_related_activity_component,
             )
-            adjustment = where(
-                support_weeks > 0,
-                support_group_adjustment(benunit, period, parameters, support),
-                -excluded_premium(benunit, period),
-            )
+            adjustment = support_group_adjustment(benunit, period, parameters, support)
             premiums = premiums + where(
                 pension_age_regulations,
                 0,

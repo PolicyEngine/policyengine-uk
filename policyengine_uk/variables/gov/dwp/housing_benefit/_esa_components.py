@@ -5,8 +5,9 @@ paras 3 and 17. In Northern Ireland see SR 2006/405 Schs 4 and 5.
 from policyengine_core.model_api import WEEKS_IN_YEAR, where
 
 from policyengine_uk.utils.assessed_esa_award import assessed_award_weeks
-from policyengine_uk.utils.supplied_inputs import stored_as_input
+from policyengine_uk.utils.supplied_inputs import stored_as_input, supplied_input
 from policyengine_uk.variables.gov.dwp.housing_benefit.housing_benefit_claimant_has_limited_capability_for_work import (
+    claimant_assessed,
     hb_claimant_limited_capability,
 )
 
@@ -66,10 +67,9 @@ def support_group_adjustment(benunit, period, parameters, support):
     """Choose the higher applicable amount where either member can claim.
 
     The component can come from either member, but a claimant entitled to the
-    ordinary premium gets none (Sch 3 para 22(1)). Only the claimant's own
-    support weeks bring the enhanced premium (paras 6 and 15(1)(a)), and that
-    claimant has no ordinary premium (para 13(9)). So the choice is between
-    the ordinary premium alone and the component with any enhanced premium.
+    ordinary premium gets none (Sch 3 para 22(1)). The claimant's own support
+    weeks or an entered LCWRA decision bring the enhanced premium (paras 6
+    and 15(1)(a)). The decision alone gives no ESA component.
     In Northern Ireland see SR 2006/405 Sch 4.
     """
     person = benunit.members
@@ -80,6 +80,13 @@ def support_group_adjustment(benunit, period, parameters, support):
     dwp = parameters(period).gov.dwp
     rates = dwp.disability_premia
     couple = benunit("is_couple", period)
+    # Paragraph 13(9) and paragraph 15(1)(a) use the same decision. Respect
+    # an explicit family no through the ordinary premium exclusion.
+    excluded = hb_claimant_limited_capability(benunit, period)
+    activity = supplied_input(person, "uc_limited_capability_for_WRA", period)
+    if activity is not None:
+        assessed = excluded & claimant_assessed(benunit, period, activity)
+        weeks = where(assessed, WEEKS_IN_YEAR, weeks)
     enhanced = weeks * where(couple, rates.enhanced_couple, rates.enhanced_single)
     # An existing award through a disability benefit covers all 52 weeks.
     extra = where(benunit("enhanced_disability_premium", period) > 0, 0, enhanced)
@@ -90,7 +97,6 @@ def support_group_adjustment(benunit, period, parameters, support):
         "housing_benefit_hospital_disability_premium", period
     )
     capability = "housing_benefit_claimant_has_limited_capability_for_work"
-    excluded = hb_claimant_limited_capability(benunit, period)
     # An explicit no identifies the non-support claimant even without a
     # name. A partner's component can still count if no premium is due.
     other_claimant = (
@@ -104,4 +110,8 @@ def support_group_adjustment(benunit, period, parameters, support):
     take_ordinary = (ordinary > 0) & (
         other_claimant | (weeks == 0) | (ordinary >= through_support)
     )
-    return where(take_ordinary, ordinary, through_support) - included
+    return where(
+        benunit.max(support) > 0,
+        where(take_ordinary, ordinary, through_support) - included,
+        extra - benunit("disability_premium", period) * excluded,
+    )

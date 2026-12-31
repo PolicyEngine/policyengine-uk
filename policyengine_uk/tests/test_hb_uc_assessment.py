@@ -63,6 +63,10 @@ def test_named_claimant(year, expected, assessment, reverse):
     result = claims(year, (pair, {}), (pair, {ANSWER: False}))
     # Reg 71: 7000 - 65% of income above 52 x £114.85 or £142.25.
     # With the premium add £45.95 or £60.60 per week, capped at rent.
+    # Sch 3 para 15(1)(a): LCWRA adds 65% x 52 x £22.60 or £29.75
+    # to the award unless the family rules out limited capability.
+    if assessment == WRA:
+        expected = 5145.8100 if year == 2015 else 6313.6000
     assert result("housing_benefit") == pytest.approx(
         [expected, 5935.0400 if year == 2015 else 7000.0000], abs=0.001
     )
