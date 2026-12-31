@@ -2,6 +2,11 @@ import numpy as np
 from policyengine_core.model_api import WEEKS_IN_YEAR, max_, where
 from policyengine_core.periods import MONTH, YEAR
 
+from policyengine_uk.utils.supplied_inputs import _supplied_value
+from policyengine_uk.variables.gov.hmrc.national_insurance.class_1.ni_class_1_contracted_out_earnings import (
+    monthly_rebate_band,
+)
+
 
 def model_payday(month):
     """The last day of the month a model month stands for.
@@ -61,6 +66,47 @@ def by_employee_schedule(person, period, parameters, amount):
     )
 
 
+def annual_director_ni(scale, earnings, *, split=False):
+    """Annual primary Class 1, optionally split into main and additional amounts.
+
+    The second declared bracket is the main band and the third the additional
+    one, so a reform that lists them again has to keep that order.
+
+    Where the upper limit is above the primary threshold, or a reform takes a
+    threshold or rate away from either band, the schedule applies as it stands.
+    The total then includes any band a reform adds; the split covers only the
+    first two bands above the primary threshold. Where the two limits meet or
+    cross, there is no main band.
+    """
+    bands = scale.brackets[1:3]
+    complete = len(bands) == 2 and all(
+        value is not None for band in bands for value in (band.threshold, band.rate)
+    )
+    if not complete or bands[0].threshold < bands[1].threshold:
+        if not split:
+            return scale.calc(earnings)
+        # The scale leaves out bands without a threshold or a rate.
+        thresholds = [*scale.thresholds, np.inf, np.inf]
+        rates = [*scale.rates, 0, 0]
+        primary = rates[1] * np.minimum(
+            max_(earnings - thresholds[1], 0), thresholds[2] - thresholds[1]
+        )
+        return primary, rates[2] * max_(earnings - thresholds[2], 0)
+
+    if not split:
+        earnings = earnings.astype(np.float64)
+    # SSCBA 1992 s. 6(1)(a) gates the whole charge. Under s. 8(1) a
+    # crossed upper limit leaves the main band empty, but still starts
+    # the additional band once the earner is liable.
+    main, additional = bands
+    extra = where(
+        earnings > main.threshold,
+        additional.rate * max_(earnings - additional.threshold, 0),
+        0,
+    )
+    return (np.zeros_like(earnings), extra) if split else extra
+
+
 def director_paydays(person, year):
     """How many of the year's 12 paydays a director's annual charge covers.
 
@@ -100,6 +146,62 @@ def monthly_primary_threshold(month, weekly):
     if year == 2022 and month.start.month not in (4, 5, 6):
         return 1_048
     return monthly
+
+
+def _any_month_supplied(person, name, year):
+    # Ask about every month at once: a formula runs again for each question
+    # that households answer differently.
+    return any(
+        [
+            _supplied_value(person, name, month) is not None
+            for month in year.get_subperiods(MONTH)
+        ]
+    )
+
+
+def has_primary_payment(person, year):
+    """A single entered month rules out assuming an even year of pay."""
+    return _any_month_supplied(person, "ni_class_1_employee_primary", year)
+
+
+def contracted_out_primary(person, period, class_1, paydays):
+    """Unreduced main Class 1 on liable paydays for regulation 100(4).
+
+    Nil where the rebate doesn't absorb it: a payment is then due, and an
+    employee contribution entered as nil means separate jobs.
+    """
+    # A supplied band can represent separate jobs with separate thresholds.
+    if has_primary_payment(person, period) or _any_month_supplied(
+        person, "ni_class_1_contracted_out_earnings", period
+    ):
+        return 0
+    pay = person("ni_class_1_income", period)
+    scale = class_1.employee_scale.components
+    main, upper = scale[1], scale[2]
+    director = person("is_full_year_category_a_director", period)
+    # Regulation 11(3): £672 monthly, £8,060 annually in 2015–16.
+    threshold = where(
+        director,
+        main.threshold * WEEKS_IN_YEAR,
+        monthly_primary_threshold(period, main.threshold) * 12,
+    )
+    # Regulation 8(3): apply the full annual limits to a director's pay
+    # on liable paydays. Ordinary employees have a separate period each month.
+    share = paydays / 12
+    earnings = where(director, pay * share, pay)
+    # Regulation 11(2A)(a) prescribes £3,532 per month in 2015–16.
+    limit = upper.threshold * WEEKS_IN_YEAR
+    if period.start.year == 2015 and upper.threshold == 815:
+        limit = where(director, limit, 12 * 3_532)
+    band = max_(np.minimum(earnings, limit) - threshold, 0)
+    member = person("is_in_contracted_out_pension_scheme", period)
+    charge = member * main.rate * band * where(director, 1, share)
+    rebate = (
+        class_1.contracted_out.employee_rate
+        * paydays
+        * monthly_rebate_band(person, period, class_1, pay)
+    )
+    return where(charge <= rebate, charge, 0)
 
 
 def primary_class_1_on_pay(person, period, parameters, pay):
