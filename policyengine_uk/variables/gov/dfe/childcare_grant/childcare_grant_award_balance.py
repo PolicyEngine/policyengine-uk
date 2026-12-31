@@ -1,4 +1,5 @@
 from policyengine_uk.model_api import *
+from policyengine_uk.utils.supplied_inputs import supplied_rows
 
 
 class childcare_grant_award_balance(Variable):
@@ -8,8 +9,9 @@ class childcare_grant_award_balance(Variable):
     documentation = (
         "The 52-week award ceiling less the reduction for reported assessed "
         "dependants' income. Above the statutory upper income limit this is "
-        "zero. Without an assessment this is the unreduced annual ceiling, "
-        "and the household-income proxy is tested separately."
+        "zero. From 2019, estimate dependants' income when neither an "
+        "assessment nor household income is entered. The household-income "
+        "cutoff also applies whenever the assessment is missing."
     )
     definition_period = YEAR
     unit = GBP
@@ -36,6 +38,17 @@ class childcare_grant_award_balance(Variable):
             one_child, p.income_limit.one_child, p.income_limit.two_or_more_children
         )
         income = person("childcare_grant_assessed_dependants_income", period)
+        # Reg 47(2A)–(2B) applies from academic year 2019/20.
+        if period.start.year >= 2019:
+            estimate = (income < 0) & ~supplied_rows(
+                person, "childcare_grant_household_income", period
+            )
+            if estimate.any():
+                income = where(
+                    estimate,
+                    person("student_support_dependants_income", period),
+                    income,
+                )
 
         # Core stores currency inputs as float32. Recover whole pence before
         # comparing to the ceiling or subtracting two large amounts near it.

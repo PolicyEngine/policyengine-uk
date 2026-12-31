@@ -52,6 +52,12 @@ def test_inferred_generation(reverse, gap):
         dict(age=34 - gap, savings_interest_income=100),
     ]
     sim = simulate(2026, [(members[::-1] if reverse else members, {}, {})])
+    # The baby's explicit no leaves all omitted answers at no.
+    assert sim.calculate(DEPENDENT, 2026).sum() == 0
+    assert sim.calculate("student_support_dependants_income", 2026)[2] == 0.0000
+    # Check the age boundary separately when nobody enters dependency.
+    members[3] = dict(age=1)
+    sim = simulate(2026, [(members[::-1] if reverse else members, {}, {})])
     assert sim.calculate(DEPENDENT, 2026).sum() == int(gap >= 15)
     income = sim.calculate("student_support_dependants_income", 2026)
     assert income[2] == (100.0000 if gap >= 15 else 0.0000)
@@ -79,13 +85,15 @@ def grant_cases():
     # Reg 46: £2,024 per qualifying student before income reductions.
     yield [student, foster], 0.0000, 0.0000
     yield [student, yes], 10_380.2400, 2_024.0000
-    yield [student, no, own], 10_380.2400, 2_024.0000
+    # Omitted own child reads as no: no qualifying charges or allowance.
+    yield [student, no, own], 0.0000, 0.0000
     yield [student, no, {**own, DEPENDENT: False}], 0.0000, 0.0000
     yield [student, low, foster], 4_420.0000, 2_024.0000
-    yield [student, yes, own], 17_796.4800, 2_024.0000
+    # Only the placement is answered yes: 52 x £199.62.
+    yield [student, yes, own], 10_380.2400, 2_024.0000
     yield [student, student, dict(PLACEMENT, childcare_expenses=5_200)], 0.0000, 0.0000
-    yield [paid, partner, own], 10_380.2400, 0.0000
     # Reg 47: £10,380.24 less (£19,000 - £9,727).
+    yield [paid, partner, own], 1_107.2400, 0.0000
     assessed = dict(paid, childcare_grant_assessed_dependants_income=19_000)
     yield [assessed, partner, own], 1_107.2400, 0.0000
     for cost in (12_212.05, 12_212.57):
@@ -159,7 +167,7 @@ def test_unclaimed_childcare_with_and_without_an_element():
     assert sim.calculate("uc_childcare_element", 2026).tolist() == pytest.approx(
         [0.0000, 12_853.0800], abs=0.001
     )
-    # No UC award. Both reach the one-child cap of £199.62 x 52.
+    # Reg 47: £199.62 x 52 less (£19,000 - £9,727) for the first family.
     assert sim.calculate("childcare_grant", 2026)[::3].tolist() == pytest.approx(
-        [10_380.2400, 10_380.2400], abs=0.001
+        [1_107.2400, 10_380.2400], abs=0.001
     )
