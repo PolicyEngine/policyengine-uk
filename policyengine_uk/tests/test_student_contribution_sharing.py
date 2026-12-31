@@ -239,6 +239,8 @@ def test_the_partners_share_comes_off_as_it_was_added():
             },
             6_529,
         ),
+        # Nobody entered where the lodger lives.
+        ({"maintenance_loan_sponsor_income": 25_000}, 6_529),
         # Their own child: paragraph 3(4) leaves the spouse's income out.
         ({"maintenance_loan_living_arrangement": "LIVING_WITH_PARENTS"}, 7_697),
         # Their own child, with the couple's £51,130 - £1,130 entered.

@@ -131,12 +131,14 @@ def contribution_shares(person, period, dfe, assessed_income=None):
 
 
 def has_parents_elsewhere(person, period, arrangement):
-    """Whether the entries say that a student with a family of their own isn't
-    the child of the older couple in the home.
+    """Whether to take the entries to mean that a student with a family of
+    their own isn't the child of the older couple in the home.
 
-    An income entered for the parents says so, unless the student is entered as
-    living with them. Nothing entered as £0 can be a blank field of a form, so
-    it needs an entry of living away that isn't the form's default.
+    An income entered for the parents is the way to say so
+    (maintenance_loan_living_arrangement), but it's no proof. The couple can be
+    the parents all the same, and then LIVING_WITH_PARENTS has to be entered
+    too. Nothing entered as £0 can be a blank field of a form, so it needs an
+    entry of living away that isn't the form's default.
     """
     name = "maintenance_loan_sponsor_income"
     entered = supplied_rows(person, name, period)
