@@ -1,4 +1,7 @@
 from policyengine_uk.model_api import *
+from policyengine_uk.variables.gov.dwp.pension_credit.pension_credit_income import (
+    exact_pence,
+)
 
 
 class savings_credit_income(Variable):
@@ -18,18 +21,23 @@ class savings_credit_income(Variable):
 
     def formula(benunit, period, parameters):
         guarantee_credit_income = benunit("pension_credit_income", period)
-        pc = parameters(period).gov.dwp.pension_credit
-        person = benunit.members
-        is_claimant_or_partner = person("is_claimant_or_partner", period)
-        excluded_income = 0
-        for source in pc.savings_credit.excluded_income:
-            # Person-level sources count for the claimant and partner only,
-            # each floored at nil as pension_credit_income counts them;
-            # benefit-unit sources (working tax credit) count once.
-            if person.entity.get_variable(source).entity.is_person:
-                excluded_income += benunit.sum(
-                    max_(0, person(source, period)) * is_claimant_or_partner
-                )
-            else:
-                excluded_income += add(benunit, period, [source])
-        return max_(0, guarantee_credit_income - excluded_income)
+        excluded = excluded_income(benunit, period, parameters)
+        return max_(0, guarantee_credit_income - excluded)
+
+
+def excluded_income(benunit, period, parameters, *, in_pence=False):
+    pc = parameters(period).gov.dwp.pension_credit
+    person = benunit.members
+    total = 0
+    for source in pc.savings_credit.excluded_income:
+        # Count only the claimant and partner, flooring each source at nil.
+        # Benefit-unit sources (working tax credit) count once.
+        if person.entity.get_variable(source).entity.is_person:
+            amount = max_(0, person(source, period)) * person(
+                "is_claimant_or_partner", period
+            )
+            total += benunit.sum(exact_pence(amount) if in_pence else amount)
+        else:
+            amount = add(benunit, period, [source])
+            total += exact_pence(amount) if in_pence else amount
+    return total

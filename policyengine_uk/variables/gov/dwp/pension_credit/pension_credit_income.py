@@ -35,11 +35,24 @@ class pension_credit_income(Variable):
     )
 
     def formula(benunit, period, parameters):
-        without = assessed_without_carried_interest(
-            benunit, period, "pension_credit_income"
-        )
-        if without is not None:
-            return without
+        return assessed_income(benunit, period, parameters)
+
+
+def exact_pence(amount):
+    """Recover whole pence only when they uniquely reproduce the stored value."""
+    amount = np.asarray(amount)
+    pence = np.rint(amount.astype(np.float64) * 100)
+    matches = (pence / 100).astype(amount.dtype) == amount
+    unique = np.spacing(np.abs(amount)) < 0.01
+    return where(matches & unique, pence, np.nan)
+
+
+def assessed_income(benunit, period, parameters, *, in_pence=False):
+    """For Savings Credit, sum pence before storage. NaN means use stored income."""
+    without = assessed_without_carried_interest(
+        benunit, period, "pension_credit_income"
+    )
+    if without is None:
         pc = parameters(period).gov.dwp.pension_credit
         sources = pc.guarantee_credit.income
         person = benunit.members
@@ -51,11 +64,11 @@ class pension_credit_income(Variable):
                 # or SPC Regs 2002 regs. 15 to 18 lets a loss on one source
                 # be set against another, so a negative source, such as a
                 # property loss, counts as nil.
-                total += benunit.sum(
-                    max_(0, person(source, period)) * is_claimant_or_partner
-                )
+                amount = max_(0, person(source, period)) * is_claimant_or_partner
+                total += benunit.sum(exact_pence(amount) if in_pence else amount)
             else:
-                total += add(benunit, period, [source])
+                amount = add(benunit, period, [source])
+                total += exact_pence(amount) if in_pence else amount
 
         # Under Schedule IV paragraph 18, DWP excepts Part II capital
         # from the actual-income disregard at any capital value.
@@ -67,20 +80,19 @@ class pension_credit_income(Variable):
         other_part_2_income = sum(
             amount for source, amount in matched.items() if source not in sources
         )
-        total += benunit.sum(
-            (other_part_2_income - disregarded) * is_claimant_or_partner
-        )
+        amount = (other_part_2_income - disregarded) * is_claimant_or_partner
+        total += benunit.sum(exact_pence(amount) if in_pence else amount)
         if "private_pension_income" not in sources:
-            total += benunit.sum(private_pension_part_2_income * is_claimant_or_partner)
+            amount = private_pension_part_2_income * is_claimant_or_partner
+            total += benunit.sum(exact_pence(amount) if in_pence else amount)
 
         # Benefit-unit sources (pension_credit_earnings, which already counts
         # only the claimant and partner, working tax credit and tariff income)
         # are counted once.
         bi = parameters(period).gov.contrib.ubi_center.basic_income
         if bi.interactions.include_in_means_tests:
-            total += benunit.sum(
-                person("basic_income", period) * is_claimant_or_partner
-            )
+            amount = person("basic_income", period) * is_claimant_or_partner
+            total += benunit.sum(exact_pence(amount) if in_pence else amount)
         pension_contributions = benunit.sum(
             person("pension_contributions", period) * is_claimant_or_partner
         )
@@ -127,7 +139,11 @@ class pension_credit_income(Variable):
         deductions = tax + pension_contributions * pen_con_deduction_rate
         # Schedule VI earnings disregards (reg. 17(9)).
         earnings_disregard = benunit("pension_credit_earnings_disregard", period)
+        if in_pence:
+            deductions = exact_pence(deductions)
+            earnings_disregard = exact_pence(earnings_disregard)
         return max_(0, total - deductions - earnings_disregard)
+    return np.full_like(without, np.nan, dtype=np.float64) if in_pence else without
 
 
 def capital_after_class_3_exclusion(benunit, period, applicable):

@@ -1,4 +1,12 @@
 from policyengine_uk.model_api import *
+from policyengine_uk.utils.supplied_inputs import stored_as_input
+from policyengine_uk.variables.gov.dwp.pension_credit.pension_credit_income import (
+    assessed_income,
+    exact_pence,
+)
+from policyengine_uk.variables.gov.dwp.pension_credit.savings_credit.savings_credit_income import (
+    excluded_income,
+)
 
 
 class savings_credit(Variable):
@@ -19,7 +27,9 @@ class savings_credit(Variable):
         "An explicitly supplied input overrides the computed component. The "
         "component is calculated before Pension Credit take-up, which applies "
         "later to total Pension Credit entitlement; a positive component does "
-        "not by itself establish an award in payment."
+        "not by itself establish an award in payment. The annual calculation "
+        "subtracts B from A before storage where income is known in pence. "
+        "It omits weekly rounding under regulations 7(4) and 24A."
     )
     defined_for = "is_pension_credit_eligible"
 
@@ -41,4 +51,34 @@ class savings_credit(Variable):
         )
         sc_reduction = sc.rate.phase_out * income_over_mg
         eligible = benunit("is_savings_credit_eligible", period)
-        return max_(0, phased_in_sc - sc_reduction) * eligible
+        stored = max_(0, phased_in_sc - sc_reduction) * eligible
+        if not eligible.any() or any(
+            stored_as_input(benunit, name, period)
+            for name in (
+                "pension_credit_income",
+                "savings_credit_income",
+                "minimum_guarantee",
+                "standard_minimum_guarantee",
+            )
+        ):
+            return stored
+
+        # Section 3(4): multiply whole pence by whole percentages so equal
+        # amounts cancel exactly. Convert to pounds only after subtraction.
+        income_pence = assessed_income(benunit, period, parameters, in_pence=True)
+        qualifying = income_pence - excluded_income(
+            benunit, period, parameters, in_pence=True
+        )
+        standard = exact_pence(standard_minimum_guarantee)
+        guarantee = standard + exact_pence(
+            benunit("additional_minimum_guarantee", period)
+        )
+        threshold_pence = exact_pence(sc.threshold[relation_type]) * WEEKS_IN_YEAR
+        a = exact_pence(sc.rate.phase_in) * max_(
+            0, min_(standard, qualifying) - threshold_pence
+        )
+        b = exact_pence(sc.rate.phase_out) * max_(0, income_pence - guarantee)
+        difference = a - b
+        return where(
+            np.isfinite(difference), max_(0, difference) / 10_000 * eligible, stored
+        )
