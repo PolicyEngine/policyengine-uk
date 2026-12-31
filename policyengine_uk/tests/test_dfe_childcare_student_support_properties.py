@@ -31,15 +31,14 @@ Invariants:
    matter. Reg 13(2)(b) deems the minimum income for anyone regarded as in
    paid work.
 4. Maintenance loan household income (SI 2011/1986 Sch 4 para 2(1)(a)). A
-   student's assessed income is their own benefit unit's income plus the
-   sponsor's only if they are under 25 and the model detects a sponsor. At 25
-   or over it is exactly their own, so it never falls when the sponsor's
-   income falls, and never exceeds the dependent-student figure.
+   student living alone in a benefit unit here has their own assessed income
+   plus the other adult's where the model finds a parent or fallback sponsor
+   and the student is under 25. From 25, the parent's income drops out.
 
 Scope: these test the encoded conditions, not full entitlement. Travel costs
 under Care to Learn, the reg 16/17 leave exemptions and National Insurance
-number conditions of the extended entitlement, and Sch 4 para 2(1)(b)-(k)
-beyond the couple and parent proxies are not modelled. Sources were fetched on
+number conditions of the extended entitlement are not modelled. The drawn
+students exercise only the age test for independence. Sources were fetched on
 2026-09-28:
 https://www.gov.uk/government/publications/care-to-learn-conditions-of-grant-funding/care-to-learn-academic-year-2026-to-2027-conditions-of-grant-funding
 https://www.legislation.gov.uk/uksi/2022/1134/regulation/13
