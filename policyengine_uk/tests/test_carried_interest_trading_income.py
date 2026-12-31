@@ -16,6 +16,7 @@ from policyengine_uk.data.capital_gains_projection import (
     CapitalGainsProjection,
     UnprojectedCarriedInterestWarning,
 )
+from policyengine_uk.utils.household_subset import household_subset
 
 SHARE = "gov.hmrc.income_tax.carried_interest.taxable_share"
 STATIC = {"gov.simulation.capital_gains_responses.elasticity": {"2026": 0}}
@@ -341,6 +342,36 @@ def test_income_up_to_100_000_keeps_tax_free_childcare(wages, carried, over, awa
     )
     # 20% of £8,000, up to and including £100,000 of income.
     assert simulation.calculate("tax_free_childcare", 2026).sum() == award
+
+
+@pytest.mark.parametrize("copies", [1, 2])
+@pytest.mark.parametrize("receipts", [(0.40, 0.41), (0.41, 0.40)])
+def test_selected_households_keep_their_own_receipts(receipts, copies):
+    # Both receipts are one float32 number. 72.5% of £131,072.40 is £95,027.49,
+    # which with £20,072.51 of pay less £15,100 of relief makes £100,000.00.
+    # A penny more of the receipt goes over the limit.
+    people, benunits, homes = {}, {}, {}
+    for i, pennies in enumerate(receipts):
+        facts = manager(20_072.51, 131_072 + pennies)
+        facts["pension_contributions_relief"] = 15_100
+        people[f"parent_{i}"] = {
+            "age": {2026: 45},
+            **{name: {2026: value} for name, value in facts.items()},
+        }
+        people[f"child_{i}"] = {"age": {2026: 5}, "childcare_expenses": {2026: 8_000}}
+        members = [f"parent_{i}", f"child_{i}"]
+        benunits[f"family_{i}"] = {"members": members, "would_claim_uc": {2026: False}}
+        homes[f"home_{i}"] = {"members": members, "region": {2026: "LONDON"}}
+    simulation = Simulation(
+        situation={"people": people, "benunits": benunits, "households": homes}
+    )
+    award = 1_600 if receipts[1] == 0.40 else 0
+    second = np.array([False, False, True, True])
+    with household_subset(simulation, "second", second, copies=copies) as subset:
+        held = subset.simulation.calculate("tax_free_childcare", 2026, map_to="benunit")
+        assert held.tolist() == [award] * copies
+    held = simulation.calculate("tax_free_childcare", 2026, map_to="benunit")
+    assert held[1] == award
 
 
 @pytest.mark.parametrize("carried, repaid", [(0, 444), (2_000, 580.5), (4_000, 711)])
