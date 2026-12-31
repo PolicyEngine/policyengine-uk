@@ -198,7 +198,8 @@ class capital_gains_tax(Variable):
         # numbers of a usual size, and there is one amount or band for each
         # person in a plain array, none of them not a number. Work everybody
         # out in any other, for example where a reform sets a rate person by
-        # person. A subclass of either type could hold a value for each person.
+        # person. A subclass of either type could hold a value for each person,
+        # and one can claim to equal them, so compare the types by identity.
         settings = [aea, cgt.badr.rate]
         for schedule in rates.values():
             settings += [
@@ -213,7 +214,7 @@ class capital_gains_tax(Variable):
         ]
         position = None
         if all(
-            type(value) in (int, float) and abs(value) < _USUAL_SIZE
+            (type(value) is int or type(value) is float) and abs(value) < _USUAL_SIZE
             for value in settings
         ) and all(
             type(values) is np.ndarray
