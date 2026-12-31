@@ -69,6 +69,18 @@ def exact_amount_if_unique(stored):
     )
 
 
+def source_total(stored, calculated, size):
+    """Keep a derived sum's source pennies through a float32 cache.
+
+    Unlike a raw input, a sum above £131,072 can be disambiguated by
+    its parts. Allow for rounding before cancellation of large terms.
+    """
+    with np.errstate(invalid="ignore", under="ignore"):
+        difference = np.abs(calculated - np.asarray(stored, dtype=float))
+        near = difference <= STEPS * _step(size)
+    return np.where(near, calculated, exact_amount_if_unique(stored))
+
+
 def exact_difference(amount, *deductions):
     """``amount`` less ``deductions``, from the whole pennies they stand for.
 

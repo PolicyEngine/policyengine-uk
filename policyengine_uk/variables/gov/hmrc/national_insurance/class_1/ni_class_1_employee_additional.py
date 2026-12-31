@@ -1,5 +1,6 @@
 from policyengine_uk.model_api import *
 from policyengine_uk.utils.employee_ni import (
+    annual_director_ni,
     director_paydays,
     employee_additional_rate,
     full_year_director_schedule,
@@ -56,9 +57,7 @@ class ni_class_1_employee_additional(Variable):
         annual_income = person("ni_class_1_income", period.this_year) * (
             paydays / MONTHS_IN_YEAR
         )
-        annual_additional = scale.rates[2] * max_(
-            annual_income - scale.thresholds[2], 0
-        )
+        _, annual_additional = annual_director_ni(scale, annual_income, split=True)
         return where(
             person("is_full_year_category_a_director", period.this_year),
             where(
