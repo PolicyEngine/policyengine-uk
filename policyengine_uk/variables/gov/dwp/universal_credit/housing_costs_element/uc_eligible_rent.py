@@ -1,5 +1,10 @@
 from policyengine_uk.model_api import *
 from policyengine_uk.utils.contributed_rent import rent_multiplier
+from policyengine_uk.utils.state_pension import split_amount_rows
+from policyengine_uk.utils.supplied_inputs import supplied_rows
+from policyengine_uk.variables.gov.dwp.universal_credit.housing_costs_element.non_dep_deduction._uc_claims import (
+    claim_home,
+)
 from policyengine_uk.utils.uc_social_rent import is_uc_social_rent, claims_fit_bill
 from policyengine_uk.variables.household.income.pays_rent_to_householder import (
     household_total_over_families,
@@ -9,25 +14,52 @@ from policyengine_uk.variables.household.income._householder_rent import (
 )
 
 
-def tenants_from_shares(benunit, period, named, unnamed, shares):
-    """Infer whole tenant counts only when the household shares agree."""
-    known = named > 0
-    people = household_total_over_families(benunit, named, known)
-    fraction = household_total_over_families(benunit, shares, known)
-    # Pool known families so the result is independent of their order.
-    implied = shares * people / where(fraction > 0, fraction, 1)
-    count = np.rint(implied)
-    adults = benunit.sum(benunit.members("is_claimant_or_partner", period))
-    inconsistent = (
-        (shares < 0)
-        | (abs(implied - count) > 0.001)
-        | (known & (count != named))
-        | (unnamed & ((count < 1) | (count > adults)))
+def tenants_from_shares(benunit, period, social, liable, shares):
+    """Return tenant counts and homes requiring the original bill calculation."""
+    tenants = benunit.sum(liable)
+    fallback = np.zeros(benunit.count, dtype=bool)
+    entered = supplied_rows(benunit, "share_of_household_rent", period)
+    if not (social & entered).any():
+        return tenants, fallback
+
+    named = benunit.sum(
+        liable & supplied_rows(benunit.members, "is_liable_for_household_rent", period)
     )
-    total = household_total_over_families(benunit, shares, known | unnamed)
-    conflicts = household_total_over_families(benunit, inconsistent, inconsistent)
-    valid = (fraction > 0) & (abs(total - 1) <= 0.001) & (conflicts == 0)
-    return named + where(unnamed & valid, count, unnamed)
+    home = claim_home(benunit, period)
+    # A zero alone is not evidence of omission. Use only recorded gaps.
+    missing = ~split_amount_rows(benunit, "share_of_household_rent", period, shares)
+    remainder = 1 - np.bincount(home, weights=shares)[home]
+    sole = missing & (np.bincount(home, weights=missing)[home] == 1)
+    shares = where(sole & (remainder > 0), remainder, shares)
+    unnamed = social & entered & (shares > 0) & (named == 0)
+    if not unnamed.any():
+        return tenants, fallback
+
+    # Only homes with an unnamed share need to try candidate totals.
+    rows = np.isin(home, home[unnamed])
+    _, group = np.unique(home[rows], return_inverse=True)
+    adults = benunit.sum(benunit.members("is_claimant_or_partner", period))[rows]
+    limits = np.bincount(group, weights=adults)
+    share = shares[rows]
+    minimum = np.maximum(named[rows], share > 0)
+    matches = np.zeros(len(limits), dtype=int)
+    result = np.zeros_like(share)
+    for total in range(1, int(limits.max()) + 1):
+        count = np.rint(share * total)
+        # Half a percentage point for two-place rounding, plus float32 storage.
+        valid = (
+            (share >= 0)
+            & (abs(share - count / total) <= 0.0050001)
+            & (count >= minimum)
+            & (count <= adults)
+        )
+        fits = (limits >= total) & (np.bincount(group, weights=count) == total)
+        fits &= np.bincount(group, weights=~valid) == 0
+        matches += fits
+        result[fits[group]] = count[fits[group]]
+    fallback[rows] = matches[group] != 1
+    tenants[rows] = result
+    return tenants, fallback
 
 
 class uc_eligible_rent(Variable):
@@ -43,13 +75,18 @@ class uc_eligible_rent(Variable):
         "a relationship recorded as PARENT), or under a "
         "known noncommercial agreement. For shared social rent in Northern "
         "Ireland, paragraph 34(4) divides the bill by all liable people and "
-        "multiplies by the number of listed people. A positive family share "
-        "without named tenants counts in proportion to known tenants' shares "
-        "when this gives a consistent whole number of eligible adults. "
-        "Otherwise it counts as one tenant. A family declining "
-        "Universal Credit still counts towards liability but adds no claim "
-        "against the bill. If the claims together exceed "
-        "the bill, the model uses the liable tenants' shares under paragraph 34(5). "
+        "multiplies by the number of listed people. From model year 2017, "
+        "a declining tenant counts towards liability without adding a claim. "
+        "For unnamed shares the model tries whole tenant counts consistent "
+        "with shares rounded to two decimals, entered liabilities (excluding "
+        "defaults) and each family's adults. A single gap takes the remainder "
+        "only when the input record distinguishes it from zero. If no unique "
+        "total fits, the earlier calculation applies, "
+        "counting assessed claimants for unnamed shares outside the head's "
+        "family and testing all tenant families against the bill. "
+        "If claims exceed the bill, using the liable tenants' shares is "
+        "the model's choice under paragraph 34(5), which gives the "
+        "Department discretion. "
         "For a £12,000 bill, a couple with one liable partner and a second tenant "
         "claiming separately get £6,000 each instead of £12,000 and £6,000. "
         "A claim cannot cover another adult's "
@@ -84,34 +121,48 @@ class uc_eligible_rent(Variable):
 
         # Paragraph 34(4) counts liable people even outside a claim.
         liable = person("is_liable_for_household_rent", period)
-        named = benunit.sum(liable)
         shares = benunit("share_of_household_rent", period)
-        unnamed = (
-            (named == 0) & (shares > 0) & benunit("benunit_is_rent_liable", period)
-        )
-        # Keep the hypothetical calculation before the first NI claims
-        # in 2017-18 (SR 2017/190). It attributed an unnamed share to
-        # each assessed claimant outside the head's family.
-        before_rollout = period.start.year < 2017
-        if before_rollout:
-            unnamed = unnamed & ~benunit("benunit_contains_household_head", period)
-            liable = liable | (
-                benunit.project(unnamed) & person("is_uc_assessed_claimant", period)
-            )
-            tenants = benunit.sum(liable)
-            listed_payers = benunit.sum(listed & liable)
-        else:
-            tenants = tenants_from_shares(benunit, period, named, unnamed, shares)
-            listed_payers = benunit.sum(listed & liable) + (
-                unnamed & benunit.any(person("is_uc_assessed_claimant", period))
-            )
-        payers = household_total_over_families(benunit, tenants, tenants > 0)
         bill = benunit.household("rent", period) * rent_multiplier(benunit, period)
         tenure = benunit("benunit_tenure_type", period)
+        social = ni & is_uc_social_rent(benunit, period, tenure)
+        if not social.any():
+            return rent
+
+        # Before the first NI claims (SR 2017/190), and where shares do
+        # not identify one total, retain both parts of the original rule.
+        assessed = person("is_uc_assessed_claimant", period)
+        if period.start.year < 2017:
+            fallback = np.ones(benunit.count, dtype=bool)
+            tenants = benunit.sum(liable)
+        else:
+            tenants, fallback = tenants_from_shares(
+                benunit, period, social, liable, shares
+            )
+        listed_payers = np.minimum(tenants, benunit.sum(listed & liable))
+        listed_payers = where(
+            (tenants > 0) & ~benunit.any(liable) & benunit.any(assessed),
+            1,
+            listed_payers,
+        )
+        payers = household_total_over_families(benunit, tenants, tenants > 0)
+        if fallback.any():
+            unnamed = (
+                ~benunit.any(liable)
+                & ~benunit("benunit_contains_household_head", period)
+                & (shares > 0)
+                & benunit("benunit_is_rent_liable", period)
+            )
+            original = liable | (benunit.project(unnamed) & assessed)
+            tenants = where(fallback, benunit.sum(original), tenants)
+            payers = where(
+                fallback, benunit.max(person.household.sum(original)), payers
+            )
+            listed_payers = where(
+                fallback, benunit.sum(listed & original), listed_payers
+            )
         listed_count = benunit.sum(listed)
         shared = (
-            ni
-            & is_uc_social_rent(benunit, period, tenure)
+            social
             & (listed_payers > 0)
             & (payers > listed_payers)
             & (listed_count > listed_payers)
@@ -123,8 +174,8 @@ class uc_eligible_rent(Variable):
         # Only competing claims can trigger the paragraph 34(5) fallback.
         # Keep the ordinary eligible rent for a family declining UC.
         claiming = tenants > 0
-        if not before_rollout:
-            claiming = claiming & benunit("claims_universal_credit", period)
+        if not fallback.all():
+            claiming &= fallback | benunit("claims_universal_credit", period)
         proposed = where(shared, bill * listed_count / max_(1, payers), rent)
         total = household_total_over_families(benunit, proposed, claiming)
         return where(shared & claiming & claims_fit_bill(total, bill), proposed, rent)

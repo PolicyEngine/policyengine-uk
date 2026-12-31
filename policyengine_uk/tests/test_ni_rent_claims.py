@@ -119,14 +119,15 @@ def test_tenants_from_family_shares(reverse):
         ([35], [32, 30], third, 2 * third, 12_000, 8_000.0000)
         for third in (1 / 3, 0.333, 0.3333333)
     ] + [
-        # Two known partners imply four tenants. A child is listed only.
+        # Model rule: two or four tenants fit. Keep the original bill test,
+        # which gives half even with a child (9,900 + 6,600 > 13,200).
         ([38, 36], [33, 31], 0.5, 0.5, 13_200, 6_600.0000),
-        ([38, 36], [33, 31, 7], 0.5, 0.5, 13_200, 9_900.0000),
-        # Fractional or impossible counts leave one unnamed tenant.
-        ([35], [32, 30], 0.4, 0.6, 12_000, 12_000.0000),
-        ([35], [32, 30], 0.25, 0.75, 12_000, 12_000.0000),
-        # The ratio is two, but the shares account for only 90% of the bill.
-        ([35], [32, 30], 0.3, 0.6, 12_000, 12_000.0000),
+        ([38, 36], [33, 31, 7], 0.5, 0.5, 13_200, 6_600.0000),
+        # Model rule: no count fits. Keep the original two assessed
+        # adults out of three, £12,000 × 2 / 3.
+        ([35], [32, 30], 0.4, 0.6, 12_000, 8_000.0000),
+        ([35], [32, 30], 0.25, 0.75, 12_000, 8_000.0000),
+        ([35], [32, 30], 0.3, 0.6, 12_000, 8_000.0000),
     ]
     for i, (first, second, a, b, bill, amount) in enumerate(cases):
         members = [f"h{i}p{j}" for j in range(len(first + second))]
