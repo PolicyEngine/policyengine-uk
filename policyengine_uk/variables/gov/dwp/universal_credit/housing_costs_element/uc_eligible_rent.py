@@ -171,8 +171,8 @@ class uc_eligible_rent(Variable):
         if not shared.any():
             return rent
 
-        # Only competing claims can trigger the paragraph 34(5) fallback.
-        # Keep the ordinary eligible rent for a family declining UC.
+        # Where the number of tenants is known, only families that claim count
+        # towards the bill. Elsewhere every tenant family does, as before.
         claiming = tenants > 0
         if not fallback.all():
             claiming &= fallback | benunit("claims_universal_credit", period)

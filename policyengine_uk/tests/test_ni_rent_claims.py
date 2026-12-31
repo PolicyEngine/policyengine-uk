@@ -63,7 +63,7 @@ def test_declined_claim_on_shared_bill(reverse, others, named, rate, expected):
     # then multiply by the two listed members of the couple.
     index = list(families).index("couple")
     assert sim.calculate("uc_eligible_rent", year)[index] == pytest.approx(
-        expected, abs=0.01
+        expected, abs=0.001
     )
 
 
@@ -101,10 +101,10 @@ def test_separate_bills_and_claim_defaults():
     # Only the first couple has two listed people and no competing claim
     # under paragraph 34. Private rent and GB count only liable members.
     assert sim.calculate("uc_eligible_rent", year)[::2] == pytest.approx(
-        [12_000, 6_000, 6_000, 6_000], abs=0.01
+        [12_000, 6_000, 6_000, 6_000], abs=0.001
     )
     assert sim.calculate("uc_housing_costs_element", year)[0] == pytest.approx(
-        12_000, abs=0.01
+        12_000, abs=0.001
     )
 
 
