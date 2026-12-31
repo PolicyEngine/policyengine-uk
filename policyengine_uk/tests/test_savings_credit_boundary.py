@@ -111,10 +111,7 @@ def test_fractional_penny_preserves_stored_income():
     sim = tenants()
     pensions = np.full(60, 6997.935)
     sim.set_input("state_pension", YEAR, pensions)
-    # The fraction cannot be recovered as whole pence. Use the stored
-    # operands, including the original float32 subtraction for B.
-    guarantee = np.float32(11809.20)
-    income = np.float32(np.float32(6997.935) + 7320 - 260)
-    a = 0.6 * (float(guarantee) - 198.27 * 52)
-    b = np.float32(0.4 * (income - guarantee))
-    assert sim.calculate("savings_credit", YEAR)[0] == np.float32(a - b)
+    # Fractional pennies retain the stored calculation. In exact fractions,
+    # A = 3/5 * (11809.2001953125 - 198.27 * 52) = 899.4961171875.
+    # Stored B = 899.494140625. A - B = 253/128000 = £0.0019765625.
+    assert sim.calculate("savings_credit", YEAR)[0] == np.float32(253 / 128000)
