@@ -1,0 +1,211 @@
+# Compound receipts / population factors without intermediate rounding.
+# Population growth in basis points for 2027-31 is 13, 17, 21, 25, 24.
+# England receipts grow by 524, 561, 555, 542, 531 bp, Scotland by 386
+# and Wales by 740 each year. A is 2/3 of D, H twice D (Scotland 882/360).
+- name: MAIDSTONE bands A, D and H in 2026
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    region: [SOUTH_EAST, SOUTH_EAST, SOUTH_EAST]
+    local_authority: [MAIDSTONE, MAIDSTONE, MAIDSTONE]
+    council_tax_band: [A, D, H]
+  output:
+    council_tax_band_d_amount: [2502.59, 2502.59, 2502.59]
+    simulated_council_tax: [1668.39, 2502.59, 5005.18]
+
+- name: MAIDSTONE bands A, D and H in 2027
+  period: 2027
+  absolute_error_margin: 0.01
+  input:
+    region: [SOUTH_EAST, SOUTH_EAST, SOUTH_EAST]
+    local_authority: [MAIDSTONE, MAIDSTONE, MAIDSTONE]
+    council_tax_band: [A, D, H]
+  output:
+    council_tax_band_d_amount: [2630.31, 2630.31, 2630.31]
+    simulated_council_tax: [1753.54, 2630.31, 5260.62]
+
+- name: MAIDSTONE bands A, D and H in 2028
+  period: 2028
+  absolute_error_margin: 0.01
+  input:
+    region: [SOUTH_EAST, SOUTH_EAST, SOUTH_EAST]
+    local_authority: [MAIDSTONE, MAIDSTONE, MAIDSTONE]
+    council_tax_band: [A, D, H]
+  output:
+    council_tax_band_d_amount: [2773.15, 2773.15, 2773.15]
+    simulated_council_tax: [1848.77, 2773.15, 5546.3]
+
+- name: MAIDSTONE bands A, D and H in 2031
+  period: 2031
+  absolute_error_margin: 0.01
+  input:
+    region: [SOUTH_EAST, SOUTH_EAST, SOUTH_EAST]
+    local_authority: [MAIDSTONE, MAIDSTONE, MAIDSTONE]
+    council_tax_band: [A, D, H]
+  output:
+    council_tax_band_d_amount: [3226.92, 3226.92, 3226.92]
+    simulated_council_tax: [2151.28, 3226.92, 6453.84]
+
+- name: CITY_OF_EDINBURGH bands A, D and H in 2026
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    region: [SCOTLAND, SCOTLAND, SCOTLAND]
+    local_authority: [CITY_OF_EDINBURGH, CITY_OF_EDINBURGH, CITY_OF_EDINBURGH]
+    council_tax_band: [A, D, H]
+  output:
+    council_tax_band_d_amount: [1626.05, 1626.05, 1626.05]
+    simulated_council_tax: [1084.03, 1626.05, 3983.82]
+
+- name: CITY_OF_EDINBURGH bands A, D and H in 2027
+  period: 2027
+  absolute_error_margin: 0.01
+  input:
+    region: [SCOTLAND, SCOTLAND, SCOTLAND]
+    local_authority: [CITY_OF_EDINBURGH, CITY_OF_EDINBURGH, CITY_OF_EDINBURGH]
+    council_tax_band: [A, D, H]
+  output:
+    council_tax_band_d_amount: [1686.62, 1686.62, 1686.62]
+    simulated_council_tax: [1124.41, 1686.62, 4132.22]
+
+- name: CITY_OF_EDINBURGH bands A, D and H in 2028
+  period: 2028
+  absolute_error_margin: 0.01
+  input:
+    region: [SCOTLAND, SCOTLAND, SCOTLAND]
+    local_authority: [CITY_OF_EDINBURGH, CITY_OF_EDINBURGH, CITY_OF_EDINBURGH]
+    council_tax_band: [A, D, H]
+  output:
+    council_tax_band_d_amount: [1748.75, 1748.75, 1748.75]
+    simulated_council_tax: [1165.83, 1748.75, 4284.44]
+
+- name: CITY_OF_EDINBURGH bands A, D and H in 2031
+  period: 2031
+  absolute_error_margin: 0.01
+  input:
+    region: [SCOTLAND, SCOTLAND, SCOTLAND]
+    local_authority: [CITY_OF_EDINBURGH, CITY_OF_EDINBURGH, CITY_OF_EDINBURGH]
+    council_tax_band: [A, D, H]
+  output:
+    council_tax_band_d_amount: [1945.53, 1945.53, 1945.53]
+    simulated_council_tax: [1297.02, 1945.53, 4766.55]
+
+- name: CARDIFF bands A, D and H in 2026
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    region: [WALES, WALES, WALES]
+    local_authority: [CARDIFF, CARDIFF, CARDIFF]
+    council_tax_band: [A, D, H]
+  output:
+    council_tax_band_d_amount: [2013.18, 2013.18, 2013.18]
+    simulated_council_tax: [1342.12, 2013.18, 4026.36]
+
+- name: CARDIFF bands A, D and H in 2027
+  period: 2027
+  absolute_error_margin: 0.01
+  input:
+    region: [WALES, WALES, WALES]
+    local_authority: [CARDIFF, CARDIFF, CARDIFF]
+    council_tax_band: [A, D, H]
+  output:
+    council_tax_band_d_amount: [2159.35, 2159.35, 2159.35]
+    simulated_council_tax: [1439.57, 2159.35, 4318.7]
+
+- name: CARDIFF bands A, D and H in 2028
+  period: 2028
+  absolute_error_margin: 0.01
+  input:
+    region: [WALES, WALES, WALES]
+    local_authority: [CARDIFF, CARDIFF, CARDIFF]
+    council_tax_band: [A, D, H]
+  output:
+    council_tax_band_d_amount: [2315.2, 2315.2, 2315.2]
+    simulated_council_tax: [1543.47, 2315.2, 4630.4]
+
+- name: CARDIFF bands A, D and H in 2031
+  period: 2031
+  absolute_error_margin: 0.01
+  input:
+    region: [WALES, WALES, WALES]
+    local_authority: [CARDIFF, CARDIFF, CARDIFF]
+    council_tax_band: [A, D, H]
+  output:
+    council_tax_band_d_amount: [2848.17, 2848.17, 2848.17]
+    simulated_council_tax: [1898.78, 2848.17, 5696.34]
+
+- name: Maidstone's single resident pays three quarters of projected Band D
+  period: 2028
+  absolute_error_margin: 0.01
+  input:
+    age: 40
+    region: SOUTH_EAST
+    local_authority: MAIDSTONE
+    council_tax_band: D
+    council_tax: 1234
+  output:
+    simulated_council_tax_less_discounts: 2079.86
+    council_tax: 1234
+
+- name: Edinburgh Band J adds 1666/360 of projected D less the rounded H charge
+  period: 2028
+  absolute_error_margin: 0.01
+  input:
+    gov.contrib.scotland.high_value_council_tax.in_effect: true
+    region: SCOTLAND
+    local_authority: CITY_OF_EDINBURGH
+    tenure_type: OWNED_OUTRIGHT
+    main_residence_value: 3000000
+    council_tax_band: H
+  output:
+    scottish_high_value_council_tax: 3808.39
+
+- name: An entered Band D amount replaces the projection
+  period: 2028
+  absolute_error_margin: 0.01
+  input:
+    region: WALES
+    local_authority: CARDIFF
+    council_tax_band_d_amount: 1400
+    council_tax_band: H
+  output:
+    simulated_council_tax: 2800
+
+- name: Scottish freeze holds the prior published charge
+  period: 2027
+  absolute_error_margin: 0.01
+  reforms: policyengine_uk.tests.test_council_tax_band_d_reform_amounts.ScottishFreeze
+  input:
+    region: SCOTLAND
+    local_authority: CITY_OF_EDINBURGH
+  output:
+    council_tax_band_d_amount: 1626.05
+
+- name: Equal growth in receipts and household weights leaves the Welsh bill flat
+  period: 2027
+  absolute_error_margin: 0.01
+  reforms: policyengine_uk.tests.test_council_tax_band_d_reform_amounts.WelshReceipts
+  input:
+    region: WALES
+    local_authority: CARDIFF
+  output:
+    council_tax_band_d_amount: 2013.18
+
+- name: An English receipts reform changes the bill after household growth
+  period: 2027
+  absolute_error_margin: 0.01
+  reforms: policyengine_uk.tests.test_council_tax_band_d_reform_amounts.EnglishReceipts
+  input:
+    region: SOUTH_EAST
+    local_authority: MAIDSTONE
+  output:
+    # £2,502.59 × 1.10 / 1.0013
+    council_tax_band_d_amount: 2749.27
+
+- name: A home in Northern Ireland that names no district has no Band D charge
+  period: 2031
+  input:
+    region: NORTHERN_IRELAND
+  output:
+    council_tax_band_d_amount: 0
+    simulated_council_tax: 0

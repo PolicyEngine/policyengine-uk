@@ -1,7 +1,7 @@
 description: Benefits whose receipt meets the qualifying-benefit condition of the Housing Benefit severe disability premium.
 values:
   2013-04-08:
-    - attendance_allowance
+    - attendance_allowance_for_annual_tests
     - dla_sc_middle_plus
     - pip_dl
     - armed_forces_independence_payment

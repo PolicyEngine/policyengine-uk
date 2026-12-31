@@ -12,11 +12,16 @@
 # different dataset, non-finite figures or a check the head breaks that the
 # base passes; moves above the flag thresholds are listed, not failed.
 #
-# Each runner measures both sides at once. The model runner checks that
-# components are counted once. The other runner costs reforms.
+# Each runner measures both sides at once. The model part checks that
+# components are counted once, in six shares that each check every sixth
+# component; the first also measures the yearly figures and compares the
+# deciles. The reforms part costs the standard reforms, in five shares of
+# consecutive reforms. Each share is a job of its own, so the comment comes
+# within about an hour; the report job joins the shares (measure.py's
+# share_items, join.py).
 # Only aggregates may leave a runner. Keep licensed household data on the
-# model runner for matching deciles. Never cache or upload survey records.
-# test_aggregate_impact_workflow.py enforces this.
+# first model runner for matching deciles. Never cache or upload survey
+# records. test_aggregate_impact_workflow.py enforces this.
 
 name: Aggregate impact
 
@@ -26,8 +31,13 @@ on:
     types: [opened, synchronize, reopened, ready_for_review]
     branches:
       - main
+    # A change to tests only starts no run: the measurement reads none of
+    # them, apart from the dataset pin. GitHub reads these in order, and the
+    # last pattern a file matches decides.
     paths:
       - policyengine_uk/**
+      - "!policyengine_uk/tests/**"
+      - policyengine_uk/tests/certified_dataset.yaml
       - pyproject.toml
       - uv.lock
       - .github/workflows/aggregate-impact.yaml
@@ -105,11 +115,30 @@ jobs:
           } >> "$GITHUB_OUTPUT"
 
   measure:
-    name: Measure ${{ matrix.part }}
+    name: Measure ${{ matrix.part.name }} ${{ matrix.part.k }} of ${{ matrix.part.n }}
     strategy:
       fail-fast: false
       matrix:
-        part: [model, reforms]
+        # Share k of n of the model part checks every n-th of the partition's
+        # components from the k-th; share k of n of the reforms part costs
+        # the k-th n-th of the standard reforms, in order (measure.py's
+        # share_items). The components that cost most sit together in the
+        # partition, so the model shares interleave. A share of either takes
+        # about 30 minutes with both sides at once on the slower runners.
+        # test_the_shares_measure_each_component_and_reform_once checks that
+        # the shares cover each exactly once.
+        part:
+          - {name: model, k: 1, n: 6}
+          - {name: model, k: 2, n: 6}
+          - {name: model, k: 3, n: 6}
+          - {name: model, k: 4, n: 6}
+          - {name: model, k: 5, n: 6}
+          - {name: model, k: 6, n: 6}
+          - {name: reforms, k: 1, n: 5}
+          - {name: reforms, k: 2, n: 5}
+          - {name: reforms, k: 3, n: 5}
+          - {name: reforms, k: 4, n: 5}
+          - {name: reforms, k: 5, n: 5}
     outputs:
       head_sha: ${{ steps.head.outputs.commit }}
     needs: commits
@@ -118,8 +147,9 @@ jobs:
       (!github.event.pull_request.draft &&
       github.event.pull_request.head.repo.full_name == github.repository)
     runs-on: ubuntu-24.04-arm
-    # Leave room to rerun a killed side on its own.
-    timeout-minutes: 345
+    # About 30 min with both sides at once, and room to rerun a killed side
+    # on its own (test_timeout_covers_parallel_plus_single_side_fallback).
+    timeout-minutes: 120
     steps:
       - name: Check out the head
         id: head
@@ -250,20 +280,21 @@ jobs:
         id: measure
         env:
           HUGGING_FACE_TOKEN: ${{ secrets.HUGGING_FACE_TOKEN }}
-          PART: ${{ matrix.part }}
+          PART: ${{ matrix.part.name }}
+          SHARE: ${{ matrix.part.k }}/${{ matrix.part.n }}
           ACTOR: ${{ github.actor }}
           BASE_NAME: ${{ needs.commits.outputs.base_name }}
           HEAD_NAME: ${{ needs.commits.outputs.head_name }}
         run: |
           mkdir -p measured/base measured/head
-          # The model runner also uses this copy for deciles.
+          # The first model share also uses this copy for deciles.
           tool="$RUNNER_TEMP/tool"
           mkdir -p "$tool"
           cp -R head/policyengine_uk/utils/aggregate_impact "$tool/pe_uk_aggregate_impact"
           if [ -z "$HUGGING_FACE_TOKEN" ]; then
             if [ "$ACTOR" = "dependabot[bot]" ]; then
               echo "::notice::Dependabot runs have no data access; the aggregate impact report is skipped."
-              printf '{"schema": "policyengine-uk-aggregate-impact/1", "label": "head", "part": "%s", "status": "skipped", "reason": "Dependabot runs have no access to the certified dataset"}\n' "$PART" \
+              printf '{"schema": "policyengine-uk-aggregate-impact/1", "label": "head", "part": "%s", "share": {"k": %s, "n": %s}, "status": "skipped", "reason": "Dependabot runs have no access to the certified dataset"}\n' "$PART" "${SHARE%/*}" "${SHARE#*/}" \
                 > measured/head/result.json
               exit 0
             fi
@@ -280,6 +311,7 @@ jobs:
             cd "$side" || exit 1
             PYTHONPATH="$tool" exec .venv/bin/python -m pe_uk_aggregate_impact measure \
               --part "$PART" \
+              --share "$SHARE" \
               --label "$side" \
               --pin "$GITHUB_WORKSPACE/head/policyengine_uk/tests/certified_dataset.yaml" \
               --fallback-partition "$GITHUB_WORKSPACE/head/policyengine_uk/data/fiscal_partition.yaml" \
@@ -391,18 +423,19 @@ jobs:
           fi
 
       - name: Compare deciles
-        if: matrix.part == 'model'
+        # Only the first model share keeps household detail.
+        if: matrix.part.name == 'model' && matrix.part.k == 1
         run: |
           PYTHONPATH="$RUNNER_TEMP/tool" head/.venv/bin/python -m pe_uk_aggregate_impact deciles \
             --base measured/base --head measured/head --out deciles.json
 
       - name: Delete household detail
-        if: always() && matrix.part == 'model'
+        if: always()
         run: rm -rf measured/base/private measured/head/private
 
       - name: Stage aggregates
         env:
-          PART: ${{ matrix.part }}
+          DECILES: ${{ matrix.part.name == 'model' && matrix.part.k == 1 }}
         run: |
           mkdir transfer
           mkdir transfer/base transfer/head
@@ -410,14 +443,14 @@ jobs:
             cp measured/base/result.json transfer/base/result.json
           fi
           cp measured/head/result.json transfer/head/result.json
-          if [ "$PART" = model ]; then
+          if [ "$DECILES" = true ]; then
             cp deciles.json transfer/deciles.json
           fi
 
       - name: Upload the part
         uses: actions/upload-artifact@v4
         with:
-          name: aggregate-impact-${{ matrix.part }}
+          name: aggregate-impact-${{ matrix.part.name }}-${{ matrix.part.k }}
           path: transfer
           if-no-files-found: error
           overwrite: true
@@ -456,22 +489,23 @@ jobs:
           uv venv head/.venv
           uv pip install --python head/.venv/bin/python numpy==2.5.4 pyyaml==6.0.3
 
-      # Try both downloads even if one runner never reached its upload.
+      # Try both downloads even if one runner never reached its upload. Each
+      # share's artifact goes to parts/<its name>/; join names a missing one.
       - name: Download model results
         id: model
         uses: actions/download-artifact@v4
         continue-on-error: true
         with:
-          name: aggregate-impact-model
-          path: parts/model
+          pattern: aggregate-impact-model-*
+          path: parts
 
       - name: Download reform results
         id: reforms
         uses: actions/download-artifact@v4
         continue-on-error: true
         with:
-          name: aggregate-impact-reforms
-          path: parts/reforms
+          pattern: aggregate-impact-reforms-*
+          path: parts
 
       - name: Compare base with head
         id: compare
@@ -485,20 +519,27 @@ jobs:
           export PYTHONPATH="$RUNNER_TEMP/tool"
           tool=(head/.venv/bin/python -m pe_uk_aggregate_impact)
           # A failed join writes a crash for compare to report. Dependabot
-          # supplies two skipped heads and no base.
+          # supplies skipped heads and no base.
+          shopt -s nullglob
+          bases=(parts/aggregate-impact-*/base/result.json)
           for side in base head; do
             if [ "$side" = base ] && [ "$ACTOR" = 'dependabot[bot]' ] &&
-               [ ! -f parts/model/base/result.json ] && [ ! -f parts/reforms/base/result.json ]; then
+               [ "${#bases[@]}" -eq 0 ]; then
               continue
             fi
-            "${tool[@]}" join --label "$side" \
-              --model "parts/model/$side" --reforms "parts/reforms/$side" \
+            shares=()
+            for part in model reforms; do
+              for folder in parts/aggregate-impact-"$part"-*/"$side"; do
+                shares+=("--$part" "$folder")
+              done
+            done
+            "${tool[@]}" join --label "$side" "${shares[@]}" \
               --out "report/$side" || COMPLETE=false
           done
           status=0
           "${tool[@]}" compare \
             --base report/base --head report/head \
-            --deciles parts/model/deciles.json \
+            --deciles parts/aggregate-impact-model-1/deciles.json \
             --markdown report/comment.md \
             --summary report/summary.json \
             --run-url "$GITHUB_SERVER_URL/$GITHUB_REPOSITORY/actions/runs/$GITHUB_RUN_ID" || status=$?

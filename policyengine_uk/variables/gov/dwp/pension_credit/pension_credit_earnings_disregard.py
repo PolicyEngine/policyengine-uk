@@ -59,9 +59,17 @@ class pension_credit_earnings_disregard(Variable):
         person("gift_aid_charge", period)
         claimant_or_partner = person("is_claimant_or_partner", period)
 
-        on_disability_benefit = (
-            add(person, period, p.higher.disability_benefits) > 0
-        ) | person("is_blind", period)
+        # The statutory list names the award. Apply the annual receipt
+        # approximation only when the list includes Attendance Allowance.
+        benefits = [
+            "attendance_allowance_for_annual_tests"
+            if benefit == "attendance_allowance"
+            else benefit
+            for benefit in p.higher.disability_benefits
+        ]
+        on_disability_benefit = (add(person, period, benefits) > 0) | person(
+            "is_blind", period
+        )
         unit_disability_benefits = p.higher.disability_benefit_unit_benefits
         unit_on_disability_benefit = (
             add(benunit, period, unit_disability_benefits) > 0

@@ -1,4 +1,5 @@
 from policyengine_uk.model_api import *
+from policyengine_uk.utils.benefit_unit import occupied_value
 
 
 class benunit_weight(Variable):
@@ -8,4 +9,6 @@ class benunit_weight(Variable):
     definition_period = YEAR
 
     def formula(benunit, period, parameters):
-        return benunit.max(benunit.members("person_weight", period))
+        # The largest of no weights is minus infinity.
+        weight = benunit.max(benunit.members("person_weight", period))
+        return occupied_value(benunit, weight)
