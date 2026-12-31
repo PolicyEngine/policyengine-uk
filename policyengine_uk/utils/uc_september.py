@@ -113,13 +113,20 @@ def september_parts(population, period, variable, ordinary=None):
     def read(group):
         branch = group.simulation
         if branch is not simulation and reuse:
-            positions = getattr(branch, WHOLE_POPULATION)[1]
+            # A branch that holds every home needs no positions. The ones it
+            # copied belong to the selection this simulation may itself be.
+            count = branch.populations["person"].count
+            positions = (
+                None if count == person.count else getattr(branch, WHOLE_POPULATION)[1]
+            )
             for name in ANNUAL_RESULTS:
                 values = simulation.get_array(name, period)
                 if values is not None and branch.get_array(name, period) is None:
                     holder = branch.get_holder(name)
+                    if positions is not None:
+                        values = values[positions[holder.variable.entity.key]]
                     holder.put_in_cache(
-                        values[positions[holder.variable.entity.key]],
+                        values.copy(),
                         period,
                         branch.branch_name,
                         derived=True,
@@ -130,10 +137,7 @@ def september_parts(population, period, variable, ordinary=None):
     # two branches, so look up the saved calculations only afterwards.
     # Read only this simulation's results, including its own reform and
     # input replacements. A branch's existing inputs always take precedence.
-    reuse = (
-        not simulation.trace
-        and not simulation.populations["household"].any(crossing).all()
-    )
+    reuse = not simulation.trace
 
     def annual():
         return ordinary() if ordinary is not None else read(population)
@@ -164,8 +168,6 @@ def september_parts(population, period, variable, ordinary=None):
     ):
         kept = getattr(simulation, SHARED_CALCULATIONS)
         small = simulation if subset.simulation is source else subset.simulation
-        if small is simulation:
-            reuse = False
         parts = []
         for key in keys:
             inputs = {
