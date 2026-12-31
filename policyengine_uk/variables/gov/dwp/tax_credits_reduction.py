@@ -61,7 +61,7 @@ def work_period_loss(means, income, days, length, basic, care):
     threshold = rounded_up(means.income_threshold * 100 * length / days)
     maximum = basic * length + rounded_up(care * length)
     taper = rounded_down(means.income_reduction_rate * max_(0, earnings - threshold))
-    return maximum, min_(maximum, taper)
+    return min_(maximum, taper)
 
 
 def child_period_loss(means, income, days, length, basic, care, child):
@@ -77,13 +77,12 @@ def child_period_loss(means, income, days, length, basic, care, child):
 
 
 def period_reductions(benunit, period, parameters, annual, *, wtc_only=False):
-    """Total and WTC reductions in pence, and births needing annual treatment."""
-    fallback = False
+    """Total and WTC reductions in pence."""
     wtc = whole_pence(benunit("WTC_maximum_rate", period))
     ordinary = min_(annual, wtc)
     p = parameters(period).gov.dwp.tax_credits
     if period.start.year < 2015 or not p.active or (wtc_only and not np.any(wtc)):
-        return annual, ordinary, fallback
+        return annual, ordinary
     days = days_in_tax_year(period)
     durations = child_ends(benunit.members, period, parameters)
     starts = birth_offsets(benunit.members, period, parameters)
@@ -91,7 +90,7 @@ def period_reductions(benunit, period, parameters, annual, *, wtc_only=False):
     leaving = (durations > 0) & (durations < days)
     care = whole_pence(benunit("WTC_childcare_element", period))
     if not np.any(leaving) and not np.any(care) and not np.any(births):
-        return annual, ordinary, fallback
+        return annual, ordinary
     parent = parent_days(benunit, period, parameters)
     work = worker_days(benunit, period, parameters)
     early, late = daily_childcare(benunit, period, parameters)
@@ -115,7 +114,7 @@ def period_reductions(benunit, period, parameters, annual, *, wtc_only=False):
         | ((parent < days) & (dependent > 0))
     )
     if not np.any(split | births):
-        return annual, ordinary, fallback
+        return annual, ordinary
     basic = (wtc - care - dependent) / max_(1, work)
     parent_rate = dependent / max_(1, parent)
     income = exact_pence(benunit("tax_credits_applicable_income", period))
@@ -127,7 +126,6 @@ def period_reductions(benunit, period, parameters, annual, *, wtc_only=False):
         # until the corresponding maximum changes, then apply its own taper.
         work_length = child_length = 0
         work_loss = child_loss = 0
-        work_max = child_max = 0.0
         previous_basic = previous_care = previous_child = 0
         periods = birth_periods(
             benunit,
@@ -142,16 +140,13 @@ def period_reductions(benunit, period, parameters, annual, *, wtc_only=False):
         for start, end, present, responsible, active, daily_care, changed in periods:
             daily_work = basic * active + parent_rate * responsible
             daily_child = ctc_daily(benunit, period, parameters, present)
-            child_max += daily_child * (end - start)
             work_span = where(changed, work_length, 0)
             child_span = where(
                 changed | (daily_child != previous_child), child_length, 0
             )
-            maximum, loss = work_period_loss(
+            work_loss += work_period_loss(
                 means, income, days, work_span, previous_basic, previous_care
             )
-            work_max += maximum
-            work_loss += loss
             if not wtc_only:
                 child_loss += child_period_loss(
                     means,
@@ -167,17 +162,9 @@ def period_reductions(benunit, period, parameters, annual, *, wtc_only=False):
             previous_basic = daily_work
             previous_care = daily_care
             previous_child = daily_child
-        maximum, loss = work_period_loss(
+        work_loss += work_period_loss(
             means, income, days, work_length, previous_basic, previous_care
         )
-        work_max += maximum
-        work_loss += loss
-        # An entered element may have no underlying charge or disability
-        # flag. Never cap the taper at an incomplete reconstruction.
-        ctc = whole_pence(benunit("CTC_maximum_rate", period))
-        matched = (np.abs(work_max - wtc) <= 1) & (np.abs(child_max - ctc) <= 1)
-        fallback = births & ~matched
-        use_periods = births & matched
         if not wtc_only:
             child_loss += child_period_loss(
                 means,
@@ -188,11 +175,11 @@ def period_reductions(benunit, period, parameters, annual, *, wtc_only=False):
                 previous_care,
                 previous_child,
             )
-            annual = where(use_periods, work_loss + child_loss, annual)
-        ordinary = where(use_periods, work_loss, ordinary)
+            annual = where(births, work_loss + child_loss, annual)
+        ordinary = where(births, work_loss, ordinary)
         split &= ~births
         if not np.any(split):
-            return annual, ordinary, fallback
+            return annual, ordinary
 
     def amounts(start, end):
         length = end - start
@@ -215,7 +202,7 @@ def period_reductions(benunit, period, parameters, annual, *, wtc_only=False):
         start = end
 
     if wtc_only:
-        return annual, where(split, wtc_loss, ordinary), fallback
+        return annual, where(split, wtc_loss, ordinary)
 
     # Reg 8(2): split wherever either maximum changes.
     august = august_days(period)
@@ -247,7 +234,6 @@ def period_reductions(benunit, period, parameters, annual, *, wtc_only=False):
     return (
         where(split, wtc_loss + ctc_loss, annual),
         where(split, wtc_loss, ordinary),
-        fallback,
     )
 
 
@@ -297,5 +283,5 @@ class tax_credits_reduction(Variable):
             min_(WTC_reduction, WTC_pence) + CTC_reduction,
             WTC_reduction,
         )
-        total, _, _ = period_reductions(benunit, period, parameters, pence)
+        total, _ = period_reductions(benunit, period, parameters, pence)
         return total / 100

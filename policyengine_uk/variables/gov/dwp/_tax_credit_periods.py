@@ -9,6 +9,9 @@ from policyengine_uk.variables.household.demographic.highest_education import (
 )
 from policyengine_uk.utils.dates import birth_day
 from policyengine_uk.utils.reform_roles import entered
+from policyengine_uk.utils.supplied_inputs import supplied_rows
+from policyengine_uk.variables.gov.dwp.CTC_maximum_rate import CTC_maximum_rate
+from policyengine_uk.variables.gov.dwp.WTC_maximum_rate import WTC_maximum_rate
 from policyengine_uk.variables.gov.dwp._tax_credit_rates import days_in_tax_year
 
 
@@ -40,6 +43,28 @@ def childcare_end_year(person, period, parameters):
     )
 
 
+def annual_assessment(person, period):
+    """An entered assessment gives no breakdown across a birth."""
+    units = person.simulation.populations["benunit"]
+    annual = np.zeros(units.count, dtype=bool)
+    for name in (
+        "WTC_maximum_rate",
+        "CTC_maximum_rate",
+        *WTC_maximum_rate.adds,
+        *CTC_maximum_rate.adds,
+    ):
+        annual |= supplied_rows(units, name, period)
+    for name in (
+        "is_CTC_child_limit_exception",
+        "is_CTC_child_element_included",
+        "is_CTC_child_limit_own_exception",
+        "is_CTC_child_limit_exempt",
+        "ctc_child_limit_position",
+    ):
+        annual |= units.any(supplied_rows(person, name, period))
+    return units.project(annual)
+
+
 def birth_offsets(person, period, parameters):
     """First possible day of responsibility, zero for unobserved birthdays."""
     year = period.start.year
@@ -61,6 +86,8 @@ def birth_offsets(person, period, parameters):
     fiscal_start = np.datetime64(f"{year}-04-06")
     elapsed = (months.astype("datetime64[D]") - fiscal_start).astype(int)
     offsets[observed] = np.clip(elapsed + dates % 100 - 1, 0, days_in_tax_year(period))
+    if offsets.any():
+        offsets[annual_assessment(person, period)] = 0
     return offsets
 
 
