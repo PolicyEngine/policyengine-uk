@@ -67,7 +67,7 @@ def test_partner_reports_in_another_year(reverse):
         }
     )
     assert sim.calculate("state_pension", 2026).tolist() == pytest.approx(
-        expected + [(184.90 + 35 * 1.038) * 52], abs=0.01
+        expected + [(184.90 + 35 * 1.038) * 52], abs=0.001
     )
 
 
@@ -90,7 +90,7 @@ def test_full_rate_boundary(year, age, old, new, prices):
         }
     )
     assert sim.calculate("state_pension", 2026).tolist() == pytest.approx(
-        [amounts[0] * new / old, new * 52, new * 52 + 0.01 * prices], abs=0.01
+        [amounts[0] * new / old, new * 52, new * 52 + 0.01 * prices], abs=0.001
     )
 
 
@@ -115,7 +115,7 @@ def test_old_pension_and_replacements():
     # The 25p was already in the report. September 2015 gave no rise.
     prices = 1.01 * 1.03 * 1.024 * 1.017 * 1.005 * 1.031 * 1.101 * 1.067 * 1.017 * 1.038
     assert sim.calculate("state_pension", 2026).tolist() == pytest.approx(
-        [(184.90 + 0.25) * 52 + 520 * prices, 0, 9000], abs=0.01
+        [(184.90 + 0.25) * 52 + 520 * prices, 0, 9000], abs=0.001
     )
 
 
@@ -135,5 +135,5 @@ def test_supplied_split_below_full_rate():
     )
     assert sim.calculate("state_pension", 2026).tolist() == pytest.approx(
         [(241.30 / 2 + 25.95) * 52, 9000, 12547.60 + (13000 - 11973) * 1.038],
-        abs=0.01,
+        abs=0.001,
     )
