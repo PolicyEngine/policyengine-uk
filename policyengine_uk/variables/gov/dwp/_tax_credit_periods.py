@@ -175,7 +175,8 @@ def included_children(benunit, period, parameters, remaining):
     )
 
 
-def child_element_days(benunit, period, parameters, durations):
+def annual_child_element_days(benunit, period, parameters, durations):
+    """Count from April, retaining school leavers' August end dates."""
     total = days_in_tax_year(period)
     count = benunit.sum(benunit.members("is_CTC_child_element_included", period))
     result = count * total
@@ -184,6 +185,11 @@ def child_element_days(benunit, period, parameters, durations):
             later = included_children(benunit, period, parameters, durations > end)
             result += (later - count) * (total - end)
             count = later
+    return result
+
+
+def child_element_days(benunit, period, parameters, durations):
+    result = annual_child_element_days(benunit, period, parameters, durations)
     starts = birth_offsets(benunit.members, period, parameters)
     affected = benunit.any((starts > 0) & (durations > 0))
     if not affected.any():

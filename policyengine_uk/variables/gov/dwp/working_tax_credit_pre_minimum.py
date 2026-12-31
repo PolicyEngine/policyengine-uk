@@ -16,7 +16,7 @@ class working_tax_credit_pre_minimum(Variable):
         # In whole pence, which the stored 32-bit amounts stand for.
         maximum = whole_pence(benunit("WTC_maximum_rate", period))
         reduction = whole_pence(benunit("tax_credits_reduction", period))
-        _, wtc_loss = period_reductions(
+        _, wtc_loss, _ = period_reductions(
             benunit, period, parameters, reduction, wtc_only=True
         )
         return max_(0, maximum - wtc_loss) / 100
