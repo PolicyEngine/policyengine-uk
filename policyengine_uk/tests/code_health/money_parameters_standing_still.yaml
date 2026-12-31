@@ -79,7 +79,6 @@
 - gov.dwp.child_maintenance_service.basic_rate.gross_weekly_income_cap
 - gov.dwp.child_maintenance_service.basic_rate.minimum_gross_weekly_income
 - gov.dwp.child_maintenance_service.basic_rate.upper_band_threshold
-- gov.dwp.cold_weather_payment.amount
 - gov.dwp.disability_premia.top_rate_amount_tolerance
 - gov.dwp.housing_benefit.allowances.couple.aged_under_65.amount
 - gov.dwp.housing_benefit.allowances.lone_parent.aged_under_65.amount
@@ -183,11 +182,9 @@
 - gov.hmrc.national_insurance.class_1.directors.full_year_category_a_2022_23.employee_scale[1].threshold
 - gov.hmrc.national_insurance.class_1.directors.full_year_category_a_2022_23.employee_scale[2].threshold
 - gov.hmrc.national_insurance.class_2.lower_profits_threshold
-- gov.hmrc.self_assessment.job_expenses
 - gov.hmrc.self_assessment.other_untaxed_income
 - gov.hmrc.self_assessment.rent_after_expenses
 - gov.hmrc.self_assessment.rent_before_expenses
-- gov.hmrc.self_assessment.savings_and_dividends
 - gov.hmrc.stamp_duty.non_residential.purchase[1].threshold
 - gov.hmrc.stamp_duty.non_residential.purchase[2].threshold
 - gov.hmrc.stamp_duty.non_residential.rent[1].threshold

@@ -59,7 +59,8 @@ metadata:
   held_flat: The regulations fix the sum and provide for no annual rise.
 ```
 
-For a rate that a later law replaced, write `ended` instead, and name the law:
+For a rate that was replaced or has ended, write `ended` instead, and say what
+replaced or ended it, and when:
 `ended: Finance (No. 2) Act 2023 replaced this rate on 1 August 2023.`
 
 `policyengine_uk/tests/code_health/test_money_parameters_kept_current.py` checks this. The

@@ -8,7 +8,7 @@ An amount of money in the parameters needs one of three things:
 2. uprating that applies this year, through its ``uprating`` metadata or a
    script that projects it. Uprating starts after the last stated value;
 3. a ``held_flat`` line that says why it stands still, or an ``ended`` line that
-   says what replaced it, in its own metadata or that of its scale or a node
+   says what replaced or ended it, in its own metadata or that of its scale or a node
    above it.
 
 The parameters that had none of them when this test was written are listed by
@@ -160,7 +160,7 @@ def test_no_other_money_parameter_has_stopped(stopped, exceptions):
         f"{(CURRENT_TAX_YEAR + 1) % 100}, no uprating that applies this year and "
         "no `held_flat` or `ended` reason. Add the current value, or uprating, or "
         "a `held_flat` line in the metadata that says why the amount stands still, "
-        "or an `ended` line that says what law replaced it:\n" + "\n".join(new)
+        "or an `ended` line that says what replaced or ended it:\n" + "\n".join(new)
     )
 
 

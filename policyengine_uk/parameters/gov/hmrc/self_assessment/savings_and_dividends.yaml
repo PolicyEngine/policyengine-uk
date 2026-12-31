@@ -2,6 +2,7 @@ description: A person must send a tax return if their taxable interest and divid
 values:
   2015-04-06: 10_000
 metadata:
+  held_flat: HMRC sets the limit in guidance, with no annual rise. Its guides still gave £10,000 in December 2026.
   unit: currency-GBP
   period: year
   label: Savings and dividend income for a tax return
