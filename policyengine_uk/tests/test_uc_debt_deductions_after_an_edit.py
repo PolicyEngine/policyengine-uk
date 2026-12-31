@@ -37,7 +37,7 @@ def test_edited_age_keeps_the_deduction():
         ("universal_credit", 4333.98),
         ("household_net_income", 4253.98),
     ):
-        assert sim.calculate(name, 2026)[0] == pytest.approx(amount, abs=0.01)
+        assert sim.calculate(name, 2026)[0] == pytest.approx(amount, abs=0.001)
 
 
 @pytest.mark.parametrize("copy", ["original", "clone", "branch"])
@@ -45,13 +45,13 @@ def test_edited_age_keeps_the_deduction():
 def test_removing_income_restores_a_current_law_award(copy, calculated):
     sim = Simulation(situation=singles(age=35, employment_income=60000), reform=REFORM)
     if calculated:
-        assert sim.calculate("uc_deductions", 2026)[0] == pytest.approx(0, abs=0.01)
+        assert sim.calculate("uc_deductions", 2026)[0] == pytest.approx(0, abs=0.001)
     if copy == "clone":
         sim = sim.clone()
     elif copy == "branch":
         sim = sim.get_branch("no_pay")
     sim.delete_arrays("employment_income_before_lsr", 2026)
-    assert sim.calculate("uc_deductions", 2026)[0] == pytest.approx(764.82, abs=0.01)
+    assert sim.calculate("uc_deductions", 2026)[0] == pytest.approx(764.82, abs=0.001)
 
 
 def test_supplied_nil_award_expires_on_edit():
@@ -60,7 +60,7 @@ def test_supplied_nil_award_expires_on_edit():
     sim = Simulation(situation=case, reform=REFORM)
     sim.supply_current_law_values(export_current_law_values(current, 2026))
     sim.set_input("age", 2026, [35])
-    assert sim.calculate("uc_deductions", 2026)[0] == pytest.approx(764.82, abs=0.01)
+    assert sim.calculate("uc_deductions", 2026)[0] == pytest.approx(764.82, abs=0.001)
 
 
 @pytest.mark.parametrize("year", range(2015, 2031))
@@ -90,7 +90,7 @@ def test_demand_either_side_of_available_uc():
     deductions, _ = allocate_uc_reductions(
         100.12, 0, np.array([99.99, 100, 100.01]), np.inf, 0.12
     )
-    assert deductions == pytest.approx([99.99, 100, 100], abs=0.01)
+    assert deductions == pytest.approx([99.99, 100, 100], abs=0.001)
 
 
 @pytest.mark.parametrize("calculated", [False, True])
@@ -105,24 +105,24 @@ def test_new_pay_makes_the_award_reform_only(calculated):
     sim = Simulation(situation=singles(age=35), reform=reform)
     if calculated:
         assert sim.calculate("uc_deductions", 2026)[0] == pytest.approx(
-            764.82, abs=0.01
+            764.82, abs=0.001
         )
     sim.set_input("employment_income", 2026, [40000])
-    assert sim.calculate(AWARD, 2026)[0] == pytest.approx(5098.80, abs=0.01)
-    assert sim.calculate("uc_deductions", 2026)[0] == pytest.approx(0, abs=0.01)
+    assert sim.calculate(AWARD, 2026)[0] == pytest.approx(5098.80, abs=0.001)
+    assert sim.calculate("uc_deductions", 2026)[0] == pytest.approx(0, abs=0.001)
 
 
 def test_branch_overrides_age_after_calculation_without_changing_parent():
     sim = Simulation(situation=singles(age=70), reform=REFORM)
-    assert sim.calculate("uc_deductions", 2026)[0] == pytest.approx(0, abs=0.01)
+    assert sim.calculate("uc_deductions", 2026)[0] == pytest.approx(0, abs=0.001)
     branch = sim.get_branch("younger")
     branch.set_input("age", 2026, [35])
     clone = branch.clone()
     branch.set_input("age", 2026, [70])
-    assert clone.calculate("uc_deductions", 2026)[0] == pytest.approx(764.82, abs=0.01)
+    assert clone.calculate("uc_deductions", 2026)[0] == pytest.approx(764.82, abs=0.001)
     for original in (branch, sim):
         assert original.calculate("uc_deductions", 2026)[0] == pytest.approx(
-            0, abs=0.01
+            0, abs=0.001
         )
 
 
@@ -424,5 +424,5 @@ def test_a_copy_built_again_from_another_situation():
     )
     # (£20,000 - £12,570) x 20%, and £1,260 x 20% less for the couple.
     assert copy.calculate("income_tax", 2026).tolist() == pytest.approx(
-        [1_486, 1_234, 0], abs=0.01
+        [1_486, 1_234, 0], abs=0.001
     )
