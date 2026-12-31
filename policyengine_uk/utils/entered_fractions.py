@@ -75,6 +75,41 @@ def _stored_entries(values):
             yield _buffer_period(key), value
 
 
+def _needs_penny(value):
+    return (
+        value >= 131_072
+        and np.isfinite(value)
+        and round(value, 2) != round(float(np.float32(value)), 2)
+    )
+
+
+def replace_childcare_pennies(simulation, variable, period, value):
+    """Keep copies of stored pay, but take new pay from the original write."""
+    pennies = simulation.__dict__.get("_childcare_pennies")
+    is_pay = variable in ("employment_income", "employment_income_before_lsr")
+    if pennies is None or (not is_pay and (variable, period) not in pennies):
+        return
+    updated = pennies.copy()
+    if is_pay:
+        previous = updated.pop(("employment_income", period), {})
+        before = updated.pop(("employment_income_before_lsr", period), {})
+        entries = {}
+        if value is not None:
+            pay = np.asarray(value, dtype=np.float64).reshape(-1)
+            for row in np.flatnonzero(pay >= 131_072):
+                amount = float(pay[row])
+                old = previous.get(row, before.get(row))
+                if old is not None and amount == float(np.float32(old)):
+                    entries[row] = old
+                elif _needs_penny(amount):
+                    entries[row] = amount
+        if entries:
+            updated[variable, period] = entries
+    else:
+        updated.pop((variable, period), None)
+    simulation._childcare_pennies = updated
+
+
 def record_entered_fractions(simulation, situation, builder):
     """Mark the entries of a situation, which Core's builder puts straight
     into float32 arrays."""
@@ -91,11 +126,7 @@ def record_entered_fractions(simulation, situation, builder):
             if not isinstance(values, dict):
                 values = {builder.default_period: values}
             for when, value in _stored_entries(values):
-                if (
-                    value >= 131_072
-                    and np.isfinite(value)
-                    and round(value, 2) != round(float(np.float32(value)), 2)
-                ):
+                if _needs_penny(value):
                     key = (name, when)
                     pennies.setdefault(key, {})[row] = value
                 lost = lost_fractions(value)

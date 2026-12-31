@@ -147,3 +147,40 @@ def test_saver_overwrites_fraction_with_limit():
     )
     # The last entry reaches the limit. £37,700 x 20% less £252.
     assert sim.calculate("income_tax", 2023)[0] == pytest.approx(7288.0000, abs=0.001)
+
+
+@pytest.mark.parametrize("branch", [False, True])
+@pytest.mark.parametrize("when", [2020, "month:2020-01:12"])
+def test_neighbour_pay_edit(when, branch):
+    original = homes(
+        2020,
+        [
+            [adult({when: 140000.01}, 40000.01), child()],
+            [{"age": 40, "employment_income": 30000}],
+            [adult({when: 149999.99}, 49999.98), child()],
+            [adult({when: 140000.02}, 40000.01), child()],
+        ],
+    )
+    sim = original.get_branch("edit") if branch else original
+    sim.set_input(
+        "employment_income", 2020, [140000.01, 0, 31000, 149999.99, 0, 140000.01, 0]
+    )
+    # Reg 15 allows three £500 quarters at £100,000, none a penny over.
+    assert sim.calculate(TOP_UP, 2020, map_to="benunit").tolist() == [
+        1500.0000,
+        0.0000,
+        0.0000,
+        1500.0000,
+    ]
+
+
+@pytest.mark.parametrize("branch", [False, True])
+def test_partner_pay_copy(branch):
+    original = homes(
+        2020, [[adult(140000.01, 40000.01), adult(30000, age=33), child()]]
+    )
+    sim = original.get_branch("couple") if branch else original
+    # The partner keeps £680 of £1,000 after 20% tax and 12% NI.
+    assert sim.calculate("marginal_tax_rate", 2020)[1] == pytest.approx(
+        0.3200, abs=0.0001
+    )

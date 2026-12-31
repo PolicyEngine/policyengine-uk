@@ -59,6 +59,7 @@ from policyengine_uk.utils.entered_fractions import (
     mark_entry,
     move_marks,
     record_entered_fractions,
+    replace_childcare_pennies,
 )
 from policyengine_uk.utils.entity_ids import ENTITY_ID_VARIABLES, check_entity_ids
 from policyengine_uk.utils.scenario import ConstructionReformState, Scenario
@@ -1211,9 +1212,11 @@ class Simulation(CoreSimulation):
             self._entry_lost_fractions = lost_fractions(
                 value, signed=not built_from_data(self)
             )
+            self._entry_value = value
             with recording as stored:
                 super().set_input(variable_name, period, value)
         finally:
+            self._entry_value = None
             self._entry_lost_fractions = None
             forget_replaced_model_values(self, variable_name, records)
             if stored and refresh_split:
@@ -1567,15 +1570,9 @@ class Simulation(CoreSimulation):
             period,
             self.__dict__.get("_entry_lost_fractions"),
         )
-        # A later write replaces the pennies even for identical float32 pay.
-        pennies = self.__dict__.get("_childcare_pennies")
-        if pennies:
-            pay = ("employment_income", "employment_income_before_lsr")
-            names = pay if variable in pay else (variable,)
-            if any((name, period) in pennies for name in names):
-                self._childcare_pennies = pennies.copy()
-                for name in names:
-                    self._childcare_pennies.pop((name, period), None)
+        replace_childcare_pennies(
+            self, variable, period, self.__dict__.get("_entry_value")
+        )
         if variable in (
             FLAT_SHARE,
             ADDON_WEEKLY_BASE,
