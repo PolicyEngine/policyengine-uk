@@ -53,8 +53,9 @@ def test_individual_dependency_answers(reverse):
     rows = values.reshape(4, 3)
     if reverse:
         rows = rows[:, ::-1]
+    # A partial input replaces the default for everyone in this period.
     assert rows.tolist() == [
-        [False, answer, True] for answer in (True, False, True, False)
+        [False, answer, False] for answer in (True, False, False, False)
     ]
 
 

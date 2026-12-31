@@ -9,13 +9,23 @@ def could_be_students_child(person, period):
     """In a grandparents' unit, distinguish the student's children from siblings."""
     parent = is_parent_in_grandparents_family(person, period)
     age = person("age", period)
-    return ~person.benunit.any(parent) | (
-        age <= person.benunit.max(parent * age) - YOUNGEST_PARENT
+    family = person.benunit
+    couple = family("student_support_entered_couple", period) & (
+        family.sum(age >= 18) == 2
     )
+    student = (
+        person("is_parent", period)
+        & person("maintenance_loan_in_higher_education", period)
+        & (person("is_claimant_or_partner", period) | parent)
+    )
+    parent_age = where(
+        family.any(student), family.max(student * age), family.max(parent * age)
+    )
+    return couple | ~family.any(parent) | (age <= parent_age - YOUNGEST_PARENT)
 
 
 def inferred_dependency(person, period):
-    """Default for a whole population or omitted rows in a partial entry."""
+    """Default when nobody has entered dependency for the year."""
     return (
         ~person("is_claimant_or_partner", period)
         & ~person("is_looked_after_child", period)
@@ -42,10 +52,12 @@ class is_dependent_child_for_student_support(Variable):
     documentation = (
         "The default excludes the claimant, partner and looked-after children. "
         "When a parent lives in the grandparents' benefit unit, only members "
-        "at least 15 years younger than the eldest such parent count as "
-        "dependent by default. A placement alone does not establish "
-        "financial dependence. Enter yes or no for an individual to override "
-        "this assumption for the year. Omitted members retain the default."
+        "at least 15 years younger than the eldest student parent count by "
+        "default. Without a student parent, use the eldest younger-generation "
+        "parent. The age test does not apply to an entered couple with no "
+        "other adults. Enter dependency for everyone for the year. Once "
+        "anyone has an answer, omitted members in any family read as no. "
+        "A yes overrides the age test for eligibility but not for child income."
     )
     definition_period = YEAR
     reference = "https://www.legislation.gov.uk/uksi/2011/1986/regulation/42"
