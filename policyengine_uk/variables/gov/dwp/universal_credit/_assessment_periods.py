@@ -15,10 +15,13 @@ from policyengine_uk.model_api import *
 from policyengine_uk.utils.benefit_unit import HALF_PENNY
 from policyengine_uk.utils.single_precision import exact_amount
 from policyengine_uk.utils.supplied_inputs import is_supplied_input, supplied_input
+from policyengine_uk.utils.uc_assessment_periods import assessment_period_values
+from policyengine_uk.utils.uc_childcare_charges import uc_childcare_charges
 from policyengine_uk.utils.uc_september import (
     APRIL_TO_AUGUST,
     calendar_periods,
     period_total,
+    september_leavers,
     september_parts,
     weighted_amount,
 )
@@ -156,6 +159,35 @@ def award_before_student_income(benunit, period, parameters):
     return monthly * MONTHS_IN_YEAR
 
 
+def september_change(benunit, period, parameters):
+    """Use the same course dates in both branches of a benefit unit."""
+    person = benunit.members
+    months = calendar_periods(person, period)
+    crossing = months == APRIL_TO_AUGUST
+    if not crossing.any():
+        return benunit.any(crossing)
+    leaver = benunit.any(september_leavers(person, period, crossing))
+    pupil = benunit.any(crossing) & ~leaver
+    if not pupil.any() or not (person("childcare_expenses", period) > 0).any():
+        return leaver
+    # For continuing pupils compare the covered costs, including a lower
+    # limit on a sibling's costs. Use the original calendar even in a part.
+    p = parameters(period).gov.dwp.universal_credit.elements.childcare
+    charges = uc_childcare_charges(benunit, period, months=months)
+    eligible = (person("uc_child_index", period) != -1) & (months > 0)
+    counts = np.stack([benunit.sum(eligible), benunit.sum(eligible & ~crossing)])
+    one, two = [
+        assessment_period_values(
+            benunit, period, p.cap[n], f"elements.childcare.cap.{n}"
+        )[APRIL_TO_AUGUST]
+        for n in ("1", "2")
+    ]
+    limits = select([counts == 0, counts == 1], [0, one], default=two)
+    early, late = min_(charges * p.coverage_rate, limits * MONTHS_IN_YEAR)
+    claimed = benunit("uc_childcare_element_claimed", period)
+    return leaver | (pupil & claimed & (early != late))
+
+
 def award_and_student_income(benunit, period, parameters):
     """The award in an assessment period without student income, and the
     student income in each of the twelve."""
@@ -167,10 +199,8 @@ def award_and_student_income(benunit, period, parameters):
     annual = counted_student_income(benunit, period, parameters)
     income = np.rint(annual.astype(np.float64) * 100 / periods) / 100
     award = calendar_awards(benunit, period, parameters)
-    # Reg. 68. Place the course from October whenever the family crosses
-    # the boundary, even for a continuing pupil without childcare costs.
-    crossing = benunit.any(calendar_periods(person, period) == APRIL_TO_AUGUST)
-    start = benunit.project(crossing) * 6
+    # Reg. 68. Keep the April convention unless September changes the award.
+    start = benunit.project(september_change(benunit, period, parameters)) * 6
     income = np.stack(
         [
             benunit.sum(income * ((number - start) % MONTHS_IN_YEAR < periods))
@@ -231,8 +261,8 @@ def student_income_reduction(benunit, period, parameters):
     )
     if not crossing.any():
         return total
-    # For pupils assessed without branches, preserve the precision of
-    # each stored annual reduction before combining the two sets of months.
+    crossing &= september_change(benunit, period, parameters)
+    # Keep the ordinary sum for pupils whose award is unchanged.
     early = amounts[:APRIL_TO_AUGUST].mean(axis=0) * MONTHS_IN_YEAR
     late = amounts[APRIL_TO_AUGUST:].mean(axis=0) * MONTHS_IN_YEAR
     combined = weighted_amount(early.astype(np.float32), late.astype(np.float32))

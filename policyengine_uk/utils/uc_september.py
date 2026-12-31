@@ -61,8 +61,8 @@ def calendar_periods(person, period):
     return months
 
 
-def needs_split(person, period, mask):
-    """Keep all crossings in a home if education ends or care costs can change."""
+def september_leavers(person, period, mask):
+    """Young people without the education or training route after August."""
     studying = (
         person(
             "meets_qualifying_young_person_education_or_training_condition_for_universal_credit",
@@ -76,9 +76,15 @@ def needs_split(person, period, mask):
             period,
         )
     )
+    return mask & ~studying
+
+
+def needs_split(person, period, mask):
+    """Keep all crossings in a home if education ends or care costs can change."""
     households = person.simulation.populations["household"]
     affected = households.any(
-        (mask & ~studying) | (person("childcare_expenses", period) > 0)
+        september_leavers(person, period, mask)
+        | (person("childcare_expenses", period) > 0)
     )
     return mask & households.project(affected)
 

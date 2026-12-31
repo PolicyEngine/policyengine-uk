@@ -30,7 +30,7 @@ def possible_partner(person, period):
     return ~role & (person("age", period) >= presumed.age_limit)
 
 
-def uc_childcare_charges(benunit, period, *, reconstruct_pennies=False):
+def uc_childcare_charges(benunit, period, *, reconstruct_pennies=False, months=None):
     """The year's charges for children the claimants are responsible for.
 
     UC Regs 2013 reg. 33(1)(a) (NI: SR 2016/216 reg. 34(1)(b)) covers a child
@@ -76,6 +76,7 @@ def uc_childcare_charges(benunit, period, *, reconstruct_pennies=False):
         parent_costs = adult & benunit.project(has_child)
         return benunit.sum(charges * (parent_costs | eligible))
 
-    months = person("uc_pre_september_periods", period)
+    if months is None:
+        months = person("uc_pre_september_periods", period)
     eligible = child & (months > 0)
     return np.stack([total(eligible), total(eligible & (months != APRIL_TO_AUGUST))])
