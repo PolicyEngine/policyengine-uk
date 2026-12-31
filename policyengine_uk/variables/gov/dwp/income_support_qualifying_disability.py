@@ -21,7 +21,7 @@ class income_support_qualifying_disability(Variable):
                 | (person("pip_dl", period) > 0)
                 | (person("pip_m", period) > 0)
                 | (person("armed_forces_independence_payment", period) > 0)
-                | (person("attendance_allowance", period) > 0)
+                | (person("attendance_allowance_for_annual_tests", period) > 0)
                 | person("is_blind", period)
                 | (
                     (person("incapacity_benefit", period) > 0)
