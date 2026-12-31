@@ -154,7 +154,9 @@ def class_1_for_earnings_test(person, period, parameters, pay, directors=None):
     months = period.get_subperiods(MONTH)
     if directors is not None:
         liable_pay = pay * director_paydays(person, period) / len(months)
-        return contribution_pennies(directors.employee_scale.calc(liable_pay))
+        return contribution_pennies(
+            annual_director_ni(directors.employee_scale, liable_pay)
+        )
 
     class_1 = parameters(period).gov.hmrc.national_insurance.class_1
     scale = class_1.employee_scale
