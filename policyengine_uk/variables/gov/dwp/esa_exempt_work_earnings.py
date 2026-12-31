@@ -25,9 +25,10 @@ class esa_exempt_work_earnings(Variable):
         "Employment (reg 96(3)): gross pay less the income tax and primary "
         "Class 1 contributions deducted from it and half the person's "
         "occupational and personal pension contributions. The regulation "
-        "takes the tax and contributions actually deducted, which the "
-        "model's inputs do not record. The model approximates them on the "
-        "pay alone. Income tax: the rates on the pay less allowable "
+        "takes the tax and contributions actually deducted. For contracted-out "
+        "employees the model uses entered primary contributions, including "
+        "zero, where the pay bases agree. Otherwise it estimates contributions "
+        "on the pay alone. Income tax: the rates on the pay less allowable "
         "employment deductions (expenses and Payroll Giving donations) and "
         "employee pension contributions (net pay arrangements), "
         "above the personal and blind person's allowances, less the married "
@@ -40,8 +41,10 @@ class esa_exempt_work_earnings(Variable):
         "(such as foreign tax credit relief) are not taken off it. Class 1: "
         "the main and additional primary rates on the pay between the primary "
         "threshold and the upper earnings limit and above it. The model "
-        "spreads pay evenly across month ends from April to March and uses "
-        "the additional rate in force on each payday, and leaves out paydays "
+        "spreads pay evenly across month ends from April to March. Ordinary "
+        "employees use each payday's primary threshold and additional rate, "
+        "with the year's main rate and upper limit. Contributions are rounded "
+        "after any rebate on each payday. The model leaves out paydays "
         "outside the ages of liability (ni_class_1_primary_liable). A full-year "
         "category A director pays the annual rates for directors in the years "
         "that have them (2022-23 and 2023-24), on the pay of the same paydays. "
@@ -220,7 +223,7 @@ def esa_pay_deductions(person, period, parameters, directors=None):
     mca_reduction = person("married_couples_allowance_deduction", period)
     tax_on_pay = max_(0, tax_on_pay - mca_reduction)
     class_1_on_pay = class_1_for_earnings_test(
-        person, period, parameters, exact_amount(pay), directors
+        person, period, parameters, exact_amount(pay), directors, use_entered=True
     )
     pension_from_pay = (
         employee_pension + personal_pension - personal_pension_from_profit

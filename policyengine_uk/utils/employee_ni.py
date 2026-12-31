@@ -2,7 +2,8 @@ import numpy as np
 from policyengine_core.model_api import WEEKS_IN_YEAR, max_, where
 from policyengine_core.periods import MONTH, YEAR
 
-from policyengine_uk.utils.supplied_inputs import _supplied_value
+from policyengine_uk.utils.single_precision import exact_amount
+from policyengine_uk.utils.supplied_inputs import _supplied_value, supplied_rows
 from policyengine_uk.variables.gov.hmrc.national_insurance.class_1.ni_class_1_contracted_out_earnings import (
     monthly_rebate_band,
 )
@@ -154,7 +155,9 @@ def contribution_pennies(amount):
     return np.ceil(np.round(amount * 100, 8) - 0.5) / 100
 
 
-def class_1_for_earnings_test(person, period, parameters, pay, directors=None):
+def class_1_for_earnings_test(
+    person, period, parameters, pay, directors=None, *, use_entered=False
+):
     """Round the charge on recovered pay once per earnings period (regs 8, 12)."""
     months = period.get_subperiods(MONTH)
     if directors is not None:
@@ -173,6 +176,12 @@ def class_1_for_earnings_test(person, period, parameters, pay, directors=None):
     director_main = rate * max_(0, max_(0, pay - lower) - above)
     monthly_pay = pay / len(months)
     rebate = class_1.contracted_out.employee_rate
+    use_entered = use_entered and rebate and has_primary_payment(person, period)
+    if use_entered:
+        member = person("is_in_contracted_out_pension_scheme", period)
+        same_pay = person("employment_income", period) == person(
+            "ni_class_1_income", period
+        )
     if rebate:
         band = monthly_rebate_band(person, period, class_1, pay)
         director_main = max_(0, director_main - len(months) * band * rebate)
@@ -192,6 +201,15 @@ def class_1_for_earnings_test(person, period, parameters, pay, directors=None):
         )
         director = liable * (director_main + additional) / len(months)
         ordinary = contribution_pennies(liable * (main + additional / len(months)))
+        if use_entered:
+            # ESA reg 96(3): an entered primary payment already includes
+            # the rebate. A zero can represent two separate low-paid jobs.
+            entered = supplied_rows(person, "ni_class_1_employee_primary", month)
+            ordinary = where(
+                member & same_pay & entered,
+                exact_amount(person("ni_class_1_employee", month)),
+                ordinary,
+            )
         return director, ordinary
 
     annual, monthly = zip(*(on_payday(month) for month in months))
