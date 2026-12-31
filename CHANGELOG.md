@@ -1,3 +1,10 @@
+## [3.35.19] - 2026-12-31
+
+### Fixed
+
+- Correct Cold Weather Payment for Universal Credit claimants waiting for a health element in Great Britain in 2015–16 and 2016–17.
+
+
 ## [3.35.18] - 2026-12-31
 
 ### Changed
