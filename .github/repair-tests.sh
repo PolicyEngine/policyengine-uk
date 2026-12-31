@@ -1,0 +1,7 @@
+#!/bin/bash
+set -u
+( uv run --no-sync python -m pytest -q --maxfail=30 -n 4 --dist worksteal policyengine_uk/tests/test_stored_year_repairs.py policyengine_uk/tests/test_budget_2026_savings_property_rates_properties.py policyengine_uk/tests/test_childcare_costs_of_much_younger_partner.py policyengine_uk/tests/test_childcare_funding_rates.py policyengine_uk/tests/test_council_tax_reduction_wales_childcare_tax_credits.py policyengine_uk/tests/test_dividend_band_dates.py policyengine_uk/tests/test_historical_savings_rates.py policyengine_uk/tests/test_housing_benefit_childcare_properties.py policyengine_uk/tests/test_income_tax_allocation.py policyengine_uk/tests/test_marriage_allowance_boundary_cases.py policyengine_uk/tests/test_marriage_allowance_election_reforms.py policyengine_uk/tests/test_marriage_allowance_rounding_increment.py policyengine_uk/tests/test_removed_marriage_allowance_eligible_bands_parameter.py policyengine_uk/tests/test_savings_credit_only_receipt_properties.py policyengine_uk/tests/test_savings_nil_rate_properties.py policyengine_uk/tests/test_single_precision.py policyengine_uk/tests/test_uc_childcare_charges.py policyengine_uk/tests/test_uc_tax_free_childcare_choice.py policyengine_uk/tests/test_wales_childcare_offer_exact_limit.py policyengine_uk/tests/test_dataset_export_later_inputs.py ) > out0.txt 2>&1 & p0=$!
+rc=0
+wait $p0 || rc=1
+echo "@@@@ 0"; grep -v "Warning\|^$" out0.txt | tail -90; echo "-- failures"; grep -a "^FAILED\|^E  \|Error: " out0.txt | head -60
+echo "@@@@ end"; exit $rc
