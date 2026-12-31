@@ -102,7 +102,12 @@ def test_younger_worker(year, amount, explicit):
     assert sim.calculate("working_tax_credit", year)[0] == pytest.approx(
         amount if explicit else 0, abs=0.001
     )
-    assert sim.calculate(PAYMENT, year)[0] == 0
+    # Without a relationship the older adult counts alone and works no hours,
+    # so Universal Credit's default stays: 12 x 368.74 and 12 x 393.45.
+    alone = {2023: 4_424.8800, 2024: 4_721.4000}[year]
+    assert sim.calculate(PAYMENT, year)[0] == pytest.approx(
+        0 if explicit else alone, abs=0.001
+    )
 
 
 @pytest.mark.parametrize("year", [2023, 2024])
@@ -128,15 +133,20 @@ def test_no_current_claim_evidence(year, basic):
     assert sim.calculate(PAYMENT, year)[0] == 0
 
 
-@pytest.mark.parametrize("year", [2023, 2024])
-def test_past_payment_does_not_establish_current_receipt(year):
+@pytest.mark.parametrize("year, award", [(2023, 1_124.8800), (2024, 1_421.4000)])
+@pytest.mark.parametrize("hours", [10, 16])
+def test_past_payment_does_not_establish_current_receipt(year, award, hours):
     sim = family(year, capital=0)
-    sim.set_input("weekly_hours", year, [10])
+    sim.set_input("weekly_hours", year, [hours])
     sim.set_input("self_employment_income", year, [0])
     sim.set_input("employment_income", year, [6_000])
     sim.set_input(PAYMENT, 2022, [100])
     assert sim.calculate("tax_credits", year)[0] == 0
-    assert sim.calculate(PAYMENT, year)[0] == 0
+    # With 10 hours there is no award to keep, so the default claim stays:
+    # 12 x (368.74 and 393.45 - 55% x £500).
+    assert sim.calculate(PAYMENT, year)[0] == pytest.approx(
+        award if hours == 10 else 0, abs=0.001
+    )
 
 
 @pytest.mark.parametrize("recipient", ["partner", "child", "other", "zero", "data"])
