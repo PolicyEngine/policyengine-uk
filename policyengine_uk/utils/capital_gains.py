@@ -154,7 +154,10 @@ def _may_have_carried_interest(person) -> bool:
     """
     simulation = person.simulation
     name = "capital_gains_carried_interest"
-    simulation.record_carried_interest_read()
+    # Core's own Simulation keeps no such record.
+    record_read = getattr(simulation, "record_carried_interest_read", None)
+    if record_read is not None:
+        record_read()
     if not simulation.tax_benefit_system.variables[name].is_input_variable():
         return True
     holder = simulation.get_holder(name)
