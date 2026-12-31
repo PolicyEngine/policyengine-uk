@@ -29,10 +29,11 @@ def test_two_split_years():
         }
 
     sim = household(2026, partner(2025, 7286.50, 25), partner(2026, 6793.80, 10))
-    # SI 2026/148: (241.30 / 2 + 25 * 1.038) * 52, then the current report.
-    assert sim.calculate("state_pension", 2026).tolist() == pytest.approx(
-        [7623.2000, 6793.8000], abs=0.001
-    )
+    # SI 2026/148 art 6(1): £241.30 / 2 = £120.65. Article 6(3) raises
+    # the add-on by 3.8%: £25 * 1.038 = £25.95, giving £146.60 a week.
+    first, second = sim.calculate("state_pension", 2026)
+    assert first / 52 == pytest.approx(146.6000, abs=0.001)
+    assert second == pytest.approx(6793.8000, abs=0.001)
 
 
 @pytest.mark.parametrize(
@@ -74,10 +75,13 @@ def test_age_only_in_calculation_year(age, birth, report, expected):
 
 @pytest.mark.parametrize(
     "year,expected",
-    [(2015, 2600.0000), (2020, 2613.0000), (2024, 2644.2000)],
+    [
+        (2015, 2600.0000),  # No rise, £50 * 52 for the year.
+        (2020, 50.2500),  # SI 2021/162: £50 * 1.005 a week (0.5%).
+        (2024, 50.8500),  # SI 2025/295 art 4: £50 * 1.017 a week (1.7%).
+    ],
 )
 def test_additional_pension_only(year, expected):
-    # £50 * 52, raised by 0%, 0.5% and 1.7% respectively under s.150.
     sim = household(
         year + 1,
         {
@@ -89,9 +93,9 @@ def test_additional_pension_only(year, expected):
             "state_pension_split_type": {year: "BASIC"},
         },
     )
-    assert sim.calculate("state_pension", year + 1)[0] == pytest.approx(
-        expected, abs=0.001
-    )
+    annual = sim.calculate("state_pension", year + 1)[0]
+    amount = annual if year == 2015 else annual / 52
+    assert amount == pytest.approx(expected, abs=0.001)
 
 
 def test_incomplete_split_in_previous_year():

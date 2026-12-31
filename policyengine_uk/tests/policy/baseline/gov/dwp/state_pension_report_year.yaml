@@ -31,8 +31,10 @@
     state_pension_addon_weekly_base: {2024: 50}
     state_pension_split_type: {2024: BASIC}
   output:
-    # 50 * 52 * 1.017
-    state_pension: 2644.2000
+    # SI 2025/295 art 4: £50 * 1.017 = £50.85 weekly (1.7%).
+    # One month is £50.85 * 52 / 12 = £220.35.
+    state_pension:
+      2025-05: 220.3500
 
 - name: A five-week or nine-week absence leaves the annual child entry unset
   period: 2026
