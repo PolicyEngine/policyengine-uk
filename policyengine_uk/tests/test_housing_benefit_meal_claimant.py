@@ -71,7 +71,7 @@ def test_named_claimant_pays_adult_rate(
     if baby:
         members.append({"age": 1})
     assert deductions(year, members, reverse) == pytest.approx(
-        [expected, control], abs=0.01
+        [expected, control], abs=0.001
     )
 
 
@@ -92,7 +92,7 @@ def test_fractional_pupil_age(age, expected, reverse):
     pupil = {"age": age, "current_education": "UPPER_SECONDARY"}
     assert deductions(
         2018, [{"age": 70}, pupil], reverse, couple=False
-    ) == pytest.approx([expected, 2901.6000], abs=0.01)
+    ) == pytest.approx([expected, 2901.6000], abs=0.001)
 
 
 @pytest.mark.parametrize("reverse", [False, True])
@@ -102,7 +102,7 @@ def test_equal_claimant_flags_keep_head_first(named, reverse):
     head = {"age": 19, "is_benunit_head": True, "is_housing_benefit_claimant": named}
     # 82 * 37.30 + 22 * 18.95
     assert deductions(2026, [young, head], reverse) == pytest.approx(
-        [3475.5000, 3879.2000], abs=0.01
+        [3475.5000, 3879.2000], abs=0.001
     )
 
 
@@ -159,7 +159,7 @@ def test_claimant_rate_across_sixteenth_birthday(
     # Explicit False leaves the other family at 52 * the child rate.
     control = 1019.2000 if year == 2027 else 985.4000
     assert sim.calculate("housing_benefit_meals_deduction", year) == pytest.approx(
-        [expected, control], abs=0.01
+        [expected, control], abs=0.001
     )
 
 
@@ -167,5 +167,5 @@ def test_single_claimant_under_sixteen():
     # Para 2(2): 52 * 38.60 for the claimant, 104 * 38.60 for the control.
     single = {"age": 15.99, "is_housing_benefit_claimant": True}
     assert deductions(2027, [single], False, couple=False) == pytest.approx(
-        [2007.2000, 4014.4000], abs=0.01
+        [2007.2000, 4014.4000], abs=0.001
     )
