@@ -1,4 +1,6 @@
 from policyengine_uk.model_api import *
+from policyengine_uk.utils.dates import birth_day
+from policyengine_uk.utils.supplied_inputs import is_supplied_input
 
 
 class is_child_or_qualifying_young_person_for_child_tax_credit(Variable):
@@ -43,6 +45,18 @@ class is_child_or_qualifying_young_person_for_child_tax_credit(Variable):
         )
         child = person("is_child_for_child_tax_credit", period)
         young_person = person("is_qualifying_young_person_for_child_tax_credit", period)
+        # Cases D and F cannot remove days before the 16th birthday.
+        # Keep the annual award if an entered date puts that birthday
+        # after 6 April. An inferred birthday must not change the age test.
+        excluded = own_award & young_person & ~child
+        if excluded.any():
+            limit = parameters(period).gov.dwp.tax_credits.child_tax_credit.eligibility
+            cutoff = (period.start.year - limit.child_age_limit) * 10000 + 406
+            birth = person("date_of_birth", period)
+            if (excluded & (birth > cutoff)).any() and is_supplied_input(
+                person, "date_of_birth", period, birth
+            ):
+                own_award &= (birth == 0) | (birth_day(person, period) <= cutoff)
         return (
             (child | (young_person & ~own_award))
             & ~person("is_claimant_or_partner", period)

@@ -197,3 +197,57 @@ def test_joint_credit_correction(year, credit, reverse):
         True,
         False,
     ]
+
+
+@pytest.mark.parametrize("reverse", [False, True])
+def test_sixteenth_birthday_awards(reverse):
+    parent = {"age": 35, "weekly_hours": 0, "child_tax_credit_reported": 100}
+    worker = {
+        "age": 35,
+        "weekly_hours": 16,
+        "child_tax_credit_reported": 1,
+        "working_tax_credit_reported": 1,
+    }
+    sibling = {"age": 10}
+    young = student(age=16, date_of_birth=20081006, working_tax_credit_reported=3000)
+    sim = families(
+        [parent, young],
+        [parent, young, sibling],
+        [worker, young],
+        [worker, young, sibling],
+        [parent, {**young, "age": 17, "date_of_birth": 20071006}],
+        reverse=reverse,
+    )
+    # Annual proxy until daily responsibility is modelled. SI 2002/2008
+    # regs 7-8: 365 x (1.50 + 9.47 + 11.43), plus 365 x 9.47 per sibling.
+    assert sim.calculate("child_tax_credit", 2024).tolist() == pytest.approx(
+        [8176.0000, 11632.5500, 8176.0000, 11632.5500, 0.0000], abs=0.01
+    )
+    # Basic and lone-parent elements for 365 days at £6.68 + £6.85.
+    assert sim.calculate("working_tax_credit", 2024).tolist() == pytest.approx(
+        [0.0000, 0.0000, 4938.4500, 4938.4500, 0.0000], abs=0.01
+    )
+
+
+def test_sixteenth_birthday_boundaries():
+    parent = {"age": 35, "child_tax_credit_reported": 1}
+    units = []
+    for report in ("working_tax_credit_reported", "child_tax_credit_reported"):
+        for birth in (20080405, 20080406, 20080407, 20090405, 0):
+            young = student(
+                age=15 if birth == 20090405 else 16,
+                date_of_birth=birth,
+                months_since_last_birthday=0,
+                **{report: 0.01},
+            )
+            units.append([parent, young])
+    # Cases D and F apply from the first tax year starting at age 16.
+    # An explicit zero date leaves the annual age test in place.
+    sim = families(*units)
+    assert sim.calculate("child_tax_credit", 2024).tolist() == pytest.approx(
+        [0.0000, 0.0000, 8176.0000, 8176.0000, 0.0000] * 2, abs=0.01
+    )
+    # A date derived from age alone can also fall on 6 October.
+    young = student(age=16, months_since_last_birthday=0, working_tax_credit_reported=1)
+    sim = families([parent, young])
+    assert sim.calculate("child_tax_credit", 2024).tolist() == [0.0000]
