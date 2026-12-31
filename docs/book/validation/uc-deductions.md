@@ -183,17 +183,22 @@ We compare entries with those on the same simulation when construction ended.
 Later additions, replacements and deletions are replayed on a temporary copy
 of current law. For example, changing age with `set_input` can restore debts
 if the claimant now qualifies under current law. A benefit abolished by the
-reform or a health element repriced during construction keeps its current-law
-value in the comparison. We calculate that award only for households with an
-award under the reform.
+reform keeps its current-law treatment. If a scenario sets pay or a health
+element during construction and a later edit changes only some rows, the
+other rows keep their current-law values, including calculated amounts.
+We calculate that award only for households with an award under the reform.
 
 When measuring a marginal rate, we keep the debt decision for families with
-an award before the pay or capital gains step. For a family that first gets
+an award before the pay step. For a family that first gets
 an award during the step, we compare with current law at the stepped inputs.
+This rule takes precedence even when the step starts from pay that already
+includes a labour supply response.
 
 For a labour supply response, we compare with current law at the pay and
 hours before the model applied the response, including any earlier household
-edits. Selecting a subset of households keeps each family's own comparison.
+edits. Writing a pay array after a response makes every row an explicit
+entry, including rows that repeat the model's response.
+Selecting a subset of households keeps each family's own comparison.
 Inputs set by a modifier after construction count as household entries.
 
 ## Validation against DWP deductions statistics
