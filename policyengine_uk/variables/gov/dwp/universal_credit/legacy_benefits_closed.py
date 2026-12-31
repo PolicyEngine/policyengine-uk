@@ -6,10 +6,10 @@ def claimant_or_partner_reports(benunit, period, variable):
     person = benunit.members
     owners = person("is_claimant_or_partner", period)
     amounts = person(variable, period)
-    # Keep the historical net report test before 2015-16. From then on,
-    # a correction cannot cancel the other claimant's positive report.
+    # Before 2015-16 retain the historical family net test as well as
+    # requiring a positive net report from the claimant and partner.
     if period.start.year < 2015:
-        return benunit.sum(amounts * owners) > 0
+        return (benunit.sum(amounts * owners) > 0) & (benunit.sum(amounts) > 0)
     return benunit.any(owners & (amounts > 0))
 
 

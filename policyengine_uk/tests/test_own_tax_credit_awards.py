@@ -251,3 +251,39 @@ def test_sixteenth_birthday_boundaries():
     young = student(age=16, months_since_last_birthday=0, working_tax_credit_reported=1)
     sim = families([parent, young])
     assert sim.calculate("child_tax_credit", 2024).tolist() == [0.0000]
+
+
+@pytest.mark.parametrize("year", [2003, 2013, 2014, 2015])
+def test_adult_child_credit_correction(year):
+    def family(owner, correction):
+        return [
+            {
+                "age": 50,
+                "weekly_hours": 30,
+                "child_tax_credit_reported": owner,
+                "working_tax_credit_reported": owner,
+            },
+            {
+                "age": 22,
+                "child_tax_credit_reported": correction,
+                "working_tax_credit_reported": correction,
+            },
+            {"age": 8},
+        ]
+
+    options = dict(year=year, claims_all_entitled_benefits=False)
+    offsets = family(0.01, -0.01)
+    if year < 2015:
+        # A zero family total must not require missing historical rates.
+        sim = families(offsets, offsets[::-1], **options)
+        for credit in ("child_tax_credit", "working_tax_credit"):
+            assert sim.calculate(credit, year).tolist() == [0.0000, 0.0000]
+
+    # Whole-family totals of -1p, zero, half a penny and 1p. A positive
+    # family total alone cannot establish a claim for the parent.
+    units = [family(0.01, amount) for amount in (-0.02, -0.01, -0.005, 0)]
+    units.extend(family(owner, 0.02) for owner in (-0.01, 0))
+    sim = families(*units, *(unit[::-1] for unit in units), **options)
+    expected = [year >= 2015, year >= 2015, True, True, False, False]
+    for claim in ("would_claim_CTC", "would_claim_WTC"):
+        assert sim.calculate(claim, year).tolist() == expected * 2
