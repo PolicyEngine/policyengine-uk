@@ -21,7 +21,7 @@ def test_dla_then_pip():
     # 6 × £164.79 + 3 × £514.71 = £2,532.87.
     student = {"age": 16, "current_education": "UPPER_SECONDARY"}
     awards = student | highest(1489.80) | STANDARD
-    assert additions(awards) == pytest.approx([988.7400, 1544.1300], abs=0.01)
+    assert additions(awards) == pytest.approx([988.7400, 1544.1300], abs=0.001)
 
 
 @pytest.mark.parametrize(
@@ -61,7 +61,7 @@ def test_dla_then_pip():
     ],
 )
 def test_priority_and_year_cap(awards, lower, higher):
-    assert additions(awards) == pytest.approx([lower, higher], abs=0.01)
+    assert additions(awards) == pytest.approx([lower, higher], abs=0.001)
 
 
 @pytest.mark.parametrize("penny", [-0.01, 0, 0.01])
@@ -84,7 +84,7 @@ def test_scottish_transfer():
         "adp_daily_living": 1994.20,
     }
     assert additions(awards, "SCOTLAND") == pytest.approx(
-        [988.7400, 3088.2600], abs=0.01
+        [988.7400, 3088.2600], abs=0.001
     )
 
 
@@ -123,5 +123,5 @@ def test_zero_rate_priority(weeks, expected, reverse):
     condition = sim.calculate("meets_uc_higher_disabled_child_condition", 2026)
     assert condition.tolist() == [False, True, False, False]
     assert sim.calculate("uc_disability_elements", 2026).tolist() == pytest.approx(
-        [expected + 988.7400, 0.0000], abs=0.01
+        [expected + 988.7400, 0.0000], abs=0.001
     )

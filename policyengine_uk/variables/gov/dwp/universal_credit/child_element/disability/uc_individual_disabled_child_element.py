@@ -14,7 +14,9 @@ class uc_individual_disabled_child_element(Variable):
         "independence payment, Child Disability Payment or Adult Disability "
         "Payment for periods outside the higher tier. Successive benefits "
         "add up to at most a year. The generic disability input "
-        "(is_disabled_for_benefits) covers all remaining periods."
+        "(is_disabled_for_benefits) supplies a full lower year only when "
+        "no paid care, daily living or mobility component has an entered "
+        "category and a positive rate from which to estimate duration."
     )
     reference = (
         "https://www.legislation.gov.uk/uksi/2013/376/regulation/24",

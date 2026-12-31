@@ -51,7 +51,9 @@ def additions(awards, region="LONDON", reverse=False):
 def test_half_year_higher_award(region, component, category, reverse):
     # 26 weeks at £114.60 represents six months at £514.71.
     awards = {component: 2979.60, component + "_category": category}
-    assert additions(awards, region, reverse) == pytest.approx([0, 3088.2600], abs=0.01)
+    assert additions(awards, region, reverse) == pytest.approx(
+        [0, 3088.2600], abs=0.001
+    )
 
 
 @pytest.mark.parametrize(
@@ -70,13 +72,15 @@ def test_half_year_higher_award(region, component, category, reverse):
 def test_half_year_lower_award(component, category, amount):
     # 26 × £76.70, £30.30 or £80 gives six months at £164.79.
     awards = {component: amount, component + "_category": category}
-    assert additions(awards) == pytest.approx([988.7400, 0], abs=0.01)
+    assert additions(awards) == pytest.approx([988.7400, 0], abs=0.001)
 
 
 @pytest.mark.parametrize("months", [0, 1, 6, 11, 12, 13])
 def test_duration(months):
     awards = {"dla_sc": 5959.20 * months / 12, "dla_sc_category": "HIGHER"}
-    assert additions(awards) == pytest.approx([0, min(months, 12) * 514.7100], abs=0.01)
+    assert additions(awards) == pytest.approx(
+        [0, min(months, 12) * 514.7100], abs=0.001
+    )
 
 
 @pytest.mark.parametrize("penny", [-0.01, 0, 0.01])
@@ -90,7 +94,7 @@ def test_limits(penny):
             "is_blind": False,
         }
         expected = [1977.4800, 0] if penny < 0 else [0, 6176.5200]
-        assert additions(awards) == pytest.approx(expected, abs=0.01)
+        assert additions(awards) == pytest.approx(expected, abs=0.001)
     for limit in (0, 5959.20):
         awards = {"dla_sc": limit + penny, "dla_sc_category": "HIGHER"}
         share = np.clip((limit + penny) / 5959.20, 0, 1)
@@ -101,13 +105,13 @@ def test_limits(penny):
     "other, expected",
     [
         ({"is_blind": True}, [0, 6176.5200]),
-        # Reg 24(2): one higher DLA month leaves 11 generic lower months,
-        # or is followed by six standard or enhanced PIP months.
-        ({"is_disabled_for_benefits": True}, [1812.6900, 514.7100]),
+        # Reg 24(2): only one month qualifies (£514.71). The flag
+        # establishes no further entitlement, unlike a separate PIP award.
+        ({"is_disabled_for_benefits": True}, [0.0000, 514.7100]),
         ({"pip_dl_category": "STANDARD", "pip_dl": 1994.20}, [988.7400, 514.7100]),
         ({"pip_dl_category": "ENHANCED", "pip_dl": 2979.60}, [0, 3602.9700]),
     ],
 )
 def test_higher_month_with_other_entitlement(other, expected):
     awards = {"dla_sc": 496.60, "dla_sc_category": "HIGHER", **other}
-    assert additions(awards) == pytest.approx(expected, abs=0.01)
+    assert additions(awards) == pytest.approx(expected, abs=0.001)

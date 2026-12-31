@@ -8,7 +8,7 @@ from policyengine_uk.utils.supplied_inputs import is_supplied_input
 
 
 def component_shares(person, period, component, rates, higher_proxy=None):
-    """Return paid and higher shares. Mobility only gives the lower tier."""
+    """Return paid and higher shares and whether the amount shows duration."""
     amount = person(component, period)
     name = component + "_category"
     category = person(name, period)
@@ -32,10 +32,15 @@ def component_shares(person, period, component, rates, higher_proxy=None):
     annual = weekly * WEEKS_IN_YEAR
     share = np.divide(amount, annual, out=np.zeros_like(amount), where=annual > 0)
     paid = np.where(known, np.clip(share, 0, 1), amount > 0)
+    measured = known & (amount > 0) & (weekly > 0)
     if higher_proxy is None:
-        return paid, 0
-    higher = np.where(known, top * paid, higher_proxy)
-    return paid, higher
+        return paid, 0, measured
+    # A zero cash rate leaves the top category as evidence of entitlement
+    # but gives no way to estimate a shorter duration.
+    higher = np.where(
+        known, top * np.where(weekly == 0, 1, paid), (amount > 0) & higher_proxy
+    )
+    return paid, higher, measured
 
 
 def award_shares(person, period, parameters):
@@ -82,14 +87,21 @@ def award_shares(person, period, parameters):
             person("has_enhanced_adp_daily_living_award", period),
         )
 
-    lower = person("is_disabled_for_benefits", period)
+    lower = 0
+    measured = False
     higher = person("is_blind", period)
     qualifying = child.disabled.qualifying_benefits
     for benefit, (care, mobility, rates, mobility_rates, proxy) in awards.items():
-        care_share, high = component_shares(person, period, care, rates, proxy)
+        care_share, high, care_measured = component_shares(
+            person, period, care, rates, proxy
+        )
+        measured = measured | care_measured
         higher = higher + high
         if benefit in qualifying:
-            mobile, _ = component_shares(person, period, mobility, mobility_rates)
+            mobile, _, mobile_measured = component_shares(
+                person, period, mobility, mobility_rates
+            )
+            measured = measured | mobile_measured
             # Components can overlap. Only the longer duration is certain,
             # and its higher periods already count towards the higher tier.
             share = np.maximum(care_share, mobile)
@@ -100,5 +112,8 @@ def award_shares(person, period, parameters):
     for benefit in qualifying:
         if benefit not in awards:
             lower = np.maximum(lower, positive_award(person, period, benefit))
+    # The disability flag reports an award without specifying its length.
+    fallback = person("is_disabled_for_benefits", period) & ~measured
+    lower = np.maximum(lower, fallback)
     higher = np.minimum(higher, 1)
     return np.minimum(lower, 1 - higher), higher
