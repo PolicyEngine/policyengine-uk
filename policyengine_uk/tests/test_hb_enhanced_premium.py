@@ -59,13 +59,13 @@ def award(year, pension, region="LONDON", rent=7000, credits=False, partner_shar
 )
 def test_claimant_without_esa(region, year, pension, applicable, benefit):
     assert award(year, pension, region) == pytest.approx(
-        (applicable, benefit), abs=0.01
+        (applicable, benefit), abs=0.001
     )
 
 
 def test_credits_alone_do_not_establish_support_component():
     assert award(2023, 10000, credits=True) == pytest.approx(
-        (8382.4000, 5948.5600), abs=0.01
+        (8382.4000, 5948.5600), abs=0.001
     )
 
 
@@ -105,7 +105,7 @@ def test_assessed_person(reverse):
             6931.6000,
             5426.2000,
         ],
-        abs=0.01,
+        abs=0.001,
     )
 
 
@@ -114,7 +114,7 @@ def test_calculated_decision_is_not_evidence():
     result = claims(2023, ([adult, {"age": 40}], {ANSWER: True}))
     assert result(WRA)[0]
     assert result("housing_benefit_applicable_amount")[0] == pytest.approx(
-        6931.6000, abs=0.01
+        6931.6000, abs=0.001
     )
 
 
@@ -129,7 +129,7 @@ def test_one_enhanced_premium():
     result = claims(2023, ([pip, {"age": 40}], {}), ([esa, {"age": 40}], {}))
     # Only the support award adds another 52 x 44.70.
     assert result("housing_benefit_applicable_amount") == pytest.approx(
-        [8382.4000, 10706.8000], abs=0.01
+        [8382.4000, 10706.8000], abs=0.001
     )
 
 
