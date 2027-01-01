@@ -92,6 +92,34 @@ def test_receipt_and_cessation():
     ]
 
 
+@pytest.mark.parametrize("pension", [False, True])
+def test_a_carer_for_each_partner_keeps_the_shared_rate(pension):
+    # Schedule 3 paragraph 14(2)(b) and pension age paragraph 6(2)(b): no
+    # carer, or a carer for only one partner. Paragraphs 14(5) and 6(7) count
+    # the carer whose benefit the stay stopped.
+    adult = {"age": 78, "state_pension": 13000} if pension else {}
+    paid = {**adult, "aa_category": "HIGHER"} if pension else PAID
+    patient = {**adult, ORDINARY: True}
+    cared = {"is_cared_for_by_carer_benefit_recipient": True}
+    stopped = {
+        "would_be_cared_for_by_carer_benefit_recipient_but_for_hospital_stay": True
+    }
+    sim = homes(
+        ({**paid, **cared}, {**patient, **stopped}),
+        ({**patient, **stopped}, {**patient, **stopped}),
+        ({**paid, **cared}, patient),
+        (paid, {**patient, **stopped}),
+        ({**patient, **stopped, **cared}, paid),
+    )
+    expected = [False, False, True, True, True]
+    assert sim.calculate(APPLIES, 2026).tolist() == expected
+    # Maidstone A £102.37 and B £172.60, each for 52 weeks.
+    assert sim.calculate("LHA_cap", 2026).tolist() == pytest.approx(
+        [8975.2000 if one_bedroom else 5323.2400 for one_bedroom in expected],
+        abs=0.001,
+    )
+
+
 def test_resident_cannot_use_couple_deeming():
     resident = {"is_claimant_or_partner": False, "age": 26, ORDINARY: True}
     couple = (
