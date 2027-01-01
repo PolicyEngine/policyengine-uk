@@ -152,11 +152,7 @@ def in_households_of(person, people, name, function, amounts, *arguments, cached
     Each comparison works out income tax again, and only some households need
     one. ``amounts`` holds a figure for each person under each name, and
     ``function`` gets those of its own people."""
-    # These prices use the claim's own tax rules and inputs. Labour supply
-    # responses already come from the parent via whole_population_value.
-    with household_subset(
-        person.simulation, name, people, copy_baseline=False
-    ) as homes:
+    with household_subset(person.simulation, name, people) as homes:
         those = homes.simulation.populations["person"]
         taken = {key: homes.take(values) for key, values in amounts.items()}
         if cached is not None:
