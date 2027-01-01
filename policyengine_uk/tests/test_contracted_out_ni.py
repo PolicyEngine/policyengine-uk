@@ -97,7 +97,7 @@ def test_under_21_zero_secondary_rate():
         # Regs 12 and 100(4): (£35.376 − £35.3752) / 12 rounds to nil.
         # Deduct £35.376 from £3,237.65 before rounding.
         (8_358.80, 3_202.2740),
-        # One even job pays £385.97, so nil means separate jobs, none of
+        # One even job pays £385.92, so nil means separate jobs, none of
         # them above £672 a month. The ordinary charge stands.
         (12_000, 3_441.55),
         (24_120, 3_441.55),
