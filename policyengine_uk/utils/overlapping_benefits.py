@@ -121,8 +121,19 @@ def maternity_payable_weeks(
     rate = csp.rate
     award = np.rint(gross / rate)
     ma = person("maternity_allowance", period)
-    below = ma < weeks.astype(float) * rate - HALF_PENNY
     esa = max_(0, person("esa_contrib", period))
+    deducted = gross - paid
+    lost = np.rint(deducted / rate)
+    whole_weeks = abs(deducted - lost * rate) < HALF_PENNY
+    # An average rate can hide a higher one that cancelled whole weeks.
+    # A deduction in whole carer weeks must also fit weeks at the average.
+    average = ma / np.where(weeks > 0, weeks, 1)
+    at_average = (
+        abs(deducted - np.rint(deducted / max_(average, 0.01)) * average) < HALF_PENNY
+    )
+    below = (ma < weeks.astype(float) * rate - HALF_PENNY) & (
+        (esa > 0) | ~whole_weeks | at_average
+    )
     esa_rate = parameters(period).gov.dwp.ESA.contrib.main_rate if parameters else 0
     cancelled = np.rint(esa / max(esa_rate, 0.01))
     separate = (
@@ -132,14 +143,9 @@ def maternity_payable_weeks(
         & (weeks + cancelled <= award)
         & (abs(gross - paid - ma - cancelled * rate) < HALF_PENNY)
     )
-    # MA alone may start outside the award. Below the weekly rate
-    # every award week survives, even for a whole multiple of paid CSP.
-    lost = np.rint((gross - paid) / rate)
-    whole = (
-        (abs(gross - paid - lost * rate) < HALF_PENNY)
-        & (lost <= weeks)
-        & (lost >= award + weeks - WEEKS_IN_YEAR)
-    )
+    # MA alone may start outside the award. At a constant rate below the
+    # weekly one every award week survives.
+    whole = whole_weeks & (lost <= weeks) & (lost >= award + weeks - WEEKS_IN_YEAR)
     alone = (
         (esa == 0)
         & (paid <= gross)
@@ -169,8 +175,16 @@ def award_after_overlap(award, overlapping, pension, share, award_year, share_pa
     # Keep the undated fallback only up to the number of weeks that
     # can fit outside the pension. A 51-week award and 51-week pension
     # must coincide for at least 50 weeks in the model's 52-week year.
+    # Another overlapping benefit comes off for the whole year, more than a
+    # part-year award owes, so the pension is then left out as before.
     weekly = np.where(share > 0, share, 1)
-    partial = (award_year > 0) & (award_year < 1) & (share < 1) & (pension > 0)
+    partial = (
+        (award_year > 0)
+        & (award_year < 1)
+        & (share < 1)
+        & (pension > 0)
+        & (others < HALF_PENNY)
+    )
     # award_year may be float64. Keep the pension share's precision
     # so unrelated households retain their exact supplement amounts.
     minimum = np.maximum(0, award_year + share - 1)

@@ -14,7 +14,8 @@ class war_widows_pension_weeks(Variable):
         "whole year. A full-year pension reduces only known award weeks. "
         "If both periods are partial, only weeks that must coincide in a "
         "52-week year count, except when Carer's Allowance uses the common "
-        "end date for the award, Maternity Allowance and pension."
+        "end date for the award, Maternity Allowance and pension. With "
+        "another overlapping benefit the pension is then left out."
     )
     definition_period = YEAR
     unit = "week"
