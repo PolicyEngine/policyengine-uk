@@ -1,4 +1,7 @@
 from policyengine_uk.model_api import *
+from policyengine_uk.variables.gov.dwp.universal_credit.legacy_benefits_closed import (
+    can_hold_own_tax_credits,
+)
 
 
 class cost_of_living_means_tested_payment(Variable):
@@ -11,7 +14,9 @@ class cost_of_living_means_tested_payment(Variable):
         "with a qualifying benefit, and HMRC pays one with a qualifying tax "
         "credit and no qualifying benefit. In 2022-23 HMRC pays a benefit "
         "unit on tax credits alone only where its yearly award of either "
-        "credit reaches minimum_tax_credit_award. The model tests awards over "
+        "credit reaches minimum_tax_credit_award. Tax credits reported for a "
+        "pupil in their own right count too, and a benefit unit gets one "
+        "payment. The model tests awards over "
         "the year. The first 2023-24 payment (decided_before_year) goes by an "
         "award in February 2023 instead where "
         "cost_of_living_payment_february_2023_award is entered."
@@ -37,12 +42,17 @@ class cost_of_living_means_tested_payment(Variable):
         # The formula tests each credit's own award against the minimum,
         # following "the credit in question" in section 2(2) of the 2022 Act,
         # not the credits' sum.
+        # The family's credits leave out a pupil's own award, and the report
+        # is all the model knows of it.
         on_tax_credit = False
+        own = can_hold_own_tax_credits(benunit.members, period)
         for credit in p.qualifying_tax_credits:
             award = benunit(credit, period)
-            on_tax_credit = on_tax_credit | (
-                (award > 0) & (award >= p.minimum_tax_credit_award)
-            )
+            own_award = benunit.max(own * benunit.members(f"{credit}_reported", period))
+            for amount in (award, own_award):
+                on_tax_credit = on_tax_credit | (
+                    (amount > 0) & (amount >= p.minimum_tax_credit_award)
+                )
         qualifies = on_benefit | on_tax_credit
         # The first 2023-24 payment goes by an award in February 2023. Without
         # an entry the award for the year stands for that one too.
