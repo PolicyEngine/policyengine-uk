@@ -1,4 +1,7 @@
 from policyengine_uk.model_api import *
+from policyengine_uk.variables.gov.dwp.can_claim_tax_credits_before_uc import (
+    new_working_age_claim_before_uc,
+)
 from policyengine_uk.variables.gov.dwp.housing_benefit._esa_components import (
     excluded_premium,
     has_disability_premium,
@@ -125,6 +128,17 @@ class housing_benefit_applicable_amount(Variable):
                 adjustment + work_component,
             )
         family_premium = benunit("housing_benefit_family_premium", period)
+        child_allowance = 0
+        if 2015 <= period.start.year <= 2017:
+            new = new_working_age_claim_before_uc(benunit, period)
+            if new.any():
+                new = new & (add(benunit, period, ["housing_benefit_reported"]) <= 0)
+                children = benunit.sum(
+                    benunit.members(
+                        "is_child_or_young_person_for_housing_benefit", period
+                    )
+                )
+                child_allowance = new * children * p.ni_child * WEEKS_IN_YEAR
         child_premiums = benunit("housing_benefit_child_disability_premiums", period)
         esa_adjustment = benunit(
             "housing_benefit_main_phase_esa_allowance_adjustment", period
@@ -133,6 +147,7 @@ class housing_benefit_applicable_amount(Variable):
             personal_allowance
             + premiums
             + family_premium
+            + child_allowance
             + child_premiums
             + esa_adjustment
         )
