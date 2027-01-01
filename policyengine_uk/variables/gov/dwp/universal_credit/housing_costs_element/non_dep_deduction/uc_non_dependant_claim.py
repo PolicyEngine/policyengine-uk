@@ -35,8 +35,9 @@ class uc_non_dependant_claim(Variable):
         "of the year (uc_young_adult_housing_costs_excluded) comes after "
         "every other claim. Someone away on armed forces operations "
         "(is_away_on_armed_forces_operations) keeps a place only with their "
-        "own parent. If recorded with a renter as their non-dependant, "
-        "they count only there. In a family of their own, even with a "
+        "own parent. A non-dependant recorded with a claimant at least "
+        "the presumed parent-child age gap older counts only in that "
+        "family, even if it has no rent liability. In their own family with a "
         "partner still at home, use uc_non_dependant_first_treated_by "
         "to name the parent's claim. "
         "A hospital patient of more than 52 weeks "
@@ -125,13 +126,17 @@ class uc_non_dependant_claim(Variable):
         # history names it.
         # Someone alone in a family without a claimant has no parent there.
         away = person("is_away_on_armed_forces_operations", period)
-        # A partner's role in a family without rent liability does not
-        # identify a parent. Use the recorded parent claim in that case.
+        # A claimant could be a parent or stepparent even without a tenancy.
+        # A partner of similar age does not identify the parental family.
         renter = tenant | lodging | separate
+        age = person("age", period)
+        family = parameters(period).household.demographic.benefit_unit
+        gap = family.presumed_child.minimum_age_gap
+        oldest = person.benunit.max(where(claimant, age, -np.inf))
         in_family = (
             local
             & person.benunit.any(claimant)
-            & (renter[source] | ~(head_first | other_first))
+            & (renter[source] | ~(head_first | other_first) | (oldest - age >= gap))
         )
         # Paras 4A to 4C. A claim without a housing element treats nobody as a
         # non-dependant, so another claim comes first. In 2016-17 the rule
