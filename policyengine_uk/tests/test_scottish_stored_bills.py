@@ -81,6 +81,12 @@ def projected_bill(year, council, p=parameters, region="SCOTLAND"):
 
 @pytest.mark.parametrize("year", [2015, 2025, 2027, 2030])
 def test_synthetic_charges_do_not_supply_local_growth(year):
+    if year == 2025:
+        # Both charges are published: £1,000 × 1,532.76 / 1,393.42.
+        assert projected_bill(year, "ABERDEENSHIRE") == pytest.approx(
+            1099.9986, abs=0.001
+        )
+        return
     assert projected_bill(year, "ABERDEENSHIRE") == projected_bill(year, None)
 
 
@@ -113,3 +119,118 @@ def test_limit_applies_to_local_growth(cap, charge, expected):
     assert projected_bill(2026, "ABERDEENSHIRE", p) == pytest.approx(
         expected, abs=0.005
     )
+
+
+def project(households, year, destinations=None):
+    previous = SimpleNamespace(household=households, person=pd.DataFrame())
+    current = SimpleNamespace(
+        household=households.copy(), time_period=str(year), person=pd.DataFrame()
+    )
+    if destinations is not None:
+        current.household["local_authority"] = destinations
+        current.household["region"] = "SCOTLAND"
+    uprate_council_tax(current, previous, parameters)
+    return current.household
+
+
+def test_all_scottish_bills_from_2024():
+    # Scottish Government Band D rates by year, excluding water charges.
+    rates = [
+        ("ABERDEEN_CITY", 1489.55, 1636.2700, 1747.5400),
+        ("ABERDEENSHIRE", 1393.42, 1532.7600, 1686.0400),
+        ("ANGUS", 1316.68, 1461.5200, 1598.6500),
+        ("ARGYLL_AND_BUTE", 1479.20, 1625.6400, 1783.3300),
+        ("CITY_OF_EDINBURGH", 1447.69, 1563.5100, 1626.0500),
+        ("CLACKMANNANSHIRE", 1410.96, 1594.3800, 1683.6700),
+        ("DUMFRIES_AND_GALLOWAY", 1334.85, 1454.9800, 1578.6500),
+        ("DUNDEE_CITY", 1486.43, 1605.3400, 1729.6900),
+        ("EAST_AYRSHIRE", 1487.44, 1606.4400, 1717.2800),
+        ("EAST_DUNBARTONSHIRE", 1415.66, 1599.7000, 1751.6700),
+        ("EAST_LOTHIAN", 1435.62, 1579.1800, 1697.6200),
+        ("EAST_RENFREWSHIRE", 1415.22, 1528.4400, 1620.1500),
+        ("FALKIRK", 1363.82, 1576.7700, 1715.0900),
+        ("FIFE", 1385.18, 1498.7600, 1573.7000),
+        ("GLASGOW_CITY", 1499.00, 1611.0000, 1706.0000),
+        ("HIGHLAND", 1427.19, 1527.0900, 1633.9900),
+        ("INVERCLYDE", 1547.01, 1551.3000, 1673.8500),
+        ("MIDLOTHIAN", 1514.73, 1666.2000, 1816.1600),
+        ("MORAY", 1430.69, 1573.7600, 1731.1400),
+        ("NA_H_EILEANAN_SIAR", 1290.75, 1387.5600, 1505.5000),
+        ("NORTH_AYRSHIRE", 1452.12, 1553.7700, 1685.8400),
+        ("NORTH_LANARKSHIRE", 1320.78, 1452.8600, 1554.5600),
+        ("ORKNEY_ISLANDS", 1369.21, 1574.6000, 1669.0700),
+        ("PERTH_AND_KINROSS", 1403.69, 1537.0400, 1673.8400),
+        ("RENFREWSHIRE", 1436.17, 1572.6100, 1690.5600),
+        ("SCOTTISH_BORDERS", 1356.11, 1491.7200, 1618.5200),
+        ("SHETLAND_ISLANDS", 1260.61, 1386.6700, 1487.9000),
+        ("SOUTH_AYRSHIRE", 1453.16, 1569.4100, 1694.9600),
+        ("SOUTH_LANARKSHIRE", 1300.81, 1378.8500, 1468.4700),
+        ("STIRLING", 1481.50, 1611.7800, 1752.8700),
+        ("WEST_DUNBARTONSHIRE", 1398.98, 1559.8600, 1681.5300),
+        ("WEST_LOTHIAN", 1390.96, 1515.4500, 1627.5900),
+    ]
+    names, bills, first, second = zip(*rates)
+    homes = pd.DataFrame(
+        {"region": "SCOTLAND", "local_authority": names, "council_tax": bills}
+    )
+    homes = project(homes, 2025)
+    assert homes.council_tax.tolist() == pytest.approx(first, abs=0.001)
+    assert project(homes, 2026).council_tax.tolist() == pytest.approx(second, abs=0.001)
+
+
+def test_highland_from_2022():
+    homes = pd.DataFrame(
+        {"region": "SCOTLAND", "local_authority": "HIGHLAND", "council_tax": [1372.29]}
+    )
+    for year, charge in enumerate([1427.1800, 1427.1900, 1527.0900, 1633.9900], 2023):
+        homes = project(homes, year)
+        assert homes.council_tax.iloc[0] == pytest.approx(charge, abs=0.001)
+
+
+def test_discount_from_rounded_bill():
+    homes = pd.DataFrame(
+        {
+            "region": "SCOTLAND",
+            "local_authority": "NA_H_EILEANAN_SIAR",
+            "council_tax": [968.06],
+        }
+    )
+    # Each published charge times 968.06 / 1290.75.
+    for year, expected in enumerate([1040.6673, 1129.1221], 2025):
+        homes = project(homes, year)
+        assert homes.council_tax.iloc[0] == pytest.approx(expected, abs=0.001)
+
+
+def test_previous_council_on_move():
+    city, shire = "ABERDEEN_CITY", "ABERDEENSHIRE"
+    homes = pd.DataFrame(
+        {
+            "region": ["SCOTLAND", "SCOTLAND", "SOUTH_EAST", "SCOTLAND", "SCOTLAND"],
+            "local_authority": [city, shire, "MAIDSTONE", None, "MAIDSTONE"],
+            "council_tax": [1636.27, 1532.76, 2403.78, 1000.0, 1000.0],
+        }
+    )
+    moved = project(homes, 2026, [shire, city, shire, shire, shire])
+    national = 1000 * 1.073509 / 1.002
+    assert moved.council_tax.tolist() == pytest.approx(
+        [1686.0400, 1747.5400, 1686.0400, national, national], abs=0.001
+    )
+
+
+def test_scottish_history_preserves_earlier_proxy():
+    amount = parameters.gov.local_authorities.council_tax.band_d.amounts.MORAY
+    assert amount("2021") == 1573.7600
+    assert amount("2022") == 1362.5600
+    assert projected_bill(2022, "MORAY") == projected_bill(2022, None)
+
+
+def test_scottish_growth_reform_only_moves_unpublished_steps():
+    p = parameters.clone()
+    growth = p.gov.economic_assumptions.yoy_growth.obr.council_tax.scotland
+    growth.update(start=instant("2025-01-01"), value=0.0)
+    assert projected_bill(2025, "ABERDEENSHIRE", p) == pytest.approx(
+        1099.9986, abs=0.001
+    )
+    assert projected_bill(2025, None, p) != projected_bill(2025, None)
+    assert projected_bill(2027, "ABERDEENSHIRE", p) == projected_bill(2027, None, p)
+    assert projected_bill(2027, None, p) != projected_bill(2027, None)

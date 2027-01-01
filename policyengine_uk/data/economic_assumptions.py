@@ -459,8 +459,8 @@ def uprating_input_paths() -> list:
 
     ``apply_single_year_uprating`` and the functions it calls read these, and
     no other parameters: the growth rates in ``uprating_indices.yaml``, the
-    council tax and rent series, the Scottish council tax growth limit, the
-    cumulative residential property index,
+    council tax and rent series, published Band D charges, the Scottish
+    council tax growth limit, the cumulative residential property index,
     the annual energy price indices, the indices of the input variables that
     file leaves out (after ``LEGACY_PROJECTION_END_YEAR``) and the capital
     gains projection's metadata (``CGT_INDEX_PATH``). A path may name a node
@@ -475,6 +475,7 @@ def uprating_input_paths() -> list:
         | {f"{WATER_BILLS_GROWTH}.{name}" for name in water_series}
         | {
             SCOTTISH_COUNCIL_TAX_GROWTH_LIMIT,
+            "gov.local_authorities.council_tax.band_d.amounts",
             SOCIAL_RENT_GROWTH,
             PRIVATE_RENT_GROWTH,
             CGT_INDEX_PATH,
@@ -491,8 +492,8 @@ def uprating_input_fingerprint(parameters: ParameterNode) -> str:
 
     Two parameter trees with the same fingerprint uprate a dataset
     identically, so an uprated dataset can be shared between them. It covers
-    each read parameter's full timeline and the capital gains projection's
-    metadata.
+    each read parameter's full timeline, the published Band D years and
+    the capital gains projection's metadata.
     """
     from policyengine_core.parameters import Parameter
 
@@ -512,6 +513,7 @@ def uprating_input_fingerprint(parameters: ParameterNode) -> str:
             parts.append(
                 (
                     leaf.name,
+                    tuple(leaf.metadata.get("published_years", ())),
                     tuple(
                         (entry.instant_str, repr(entry.value))
                         for entry in leaf.values_list
@@ -1093,7 +1095,7 @@ def _limited_scottish_factor(factor, limit):
     if not limit.in_effect:
         return factor
     cap = limit.maximum_bill_growth
-    return 1.0 if cap == 0 else min(factor, 1 + cap)
+    return 1.0 if cap == 0 else np.minimum(factor, 1 + cap)
 
 
 def council_tax_bill_factors(parameters: ParameterNode, year) -> dict[str, float]:
@@ -1160,15 +1162,18 @@ def add_council_tax_indices(parameters: ParameterNode) -> ParameterNode:
         nation = "england"
         if name in _SCOTTISH_COUNCILS:
             nation = "scotland"
-            # Record actual observations before backdating and projection
-            # fill out the timeline with synthetic charges.
-            charge.metadata["published_years"] = [
-                int(v.instant_str[:4]) + (v.instant_str[5:] > "04-30")
-                for v in charge.values_list
-                if v.value is not None
-            ]
+            # Keep the existing pre-2022 proxy outside the published history.
+            if charge.values_list[-1].instant_str == "2022-01-01":
+                charge.metadata.setdefault("backdated_value", charge("2025"))
         elif name in _WELSH_COUNCILS:
             nation = "wales"
+        # A move into Scotland can also start in England or Wales. Record
+        # observations before backdating and projection fill in other years.
+        charge.metadata["published_years"] = [
+            int(v.instant_str[:4]) + (v.instant_str[5:] > "04-30")
+            for v in charge.values_list
+            if v.value is not None
+        ]
         last = charge.values_list[0].instant_str
         year = int(last[:4]) + (last[5:] > "04-30")
         # Base mode rounds half pennies up and never compounds rounded bills.
@@ -1182,6 +1187,15 @@ def add_council_tax_indices(parameters: ParameterNode) -> ParameterNode:
         if all(v.instant_str.endswith("-01-01") for v in charge.values_list):
             charge.metadata["preserve_calendar_dates"] = True
     return parameters
+
+
+def _published_charges(amounts, councils, year):
+    charges = {}
+    for name in councils.unique():
+        charge = amounts.children.get(name)
+        if charge is not None and year in charge.metadata.get("published_years", ()):
+            charges[name] = charge(str(year))
+    return councils.map(charges)
 
 
 def uprate_council_tax(
@@ -1198,29 +1212,35 @@ def uprate_council_tax(
         )
     factors = region.map(
         council_tax_bill_factors(parameters, current_year.time_period)
-    ).to_numpy()
+    ).to_numpy(copy=True)
     if "local_authority" in current_year.household:
         # Use the ratio, not the level, to preserve the stored bill's band
         # and discounts. A projected or backdated charge is not an observation.
         year = int(current_year.time_period)
         councils = pd.Series(np.asarray(current_year.household["local_authority"]))
-        scottish = region == "SCOTLAND"
+        scottish = (region == "SCOTLAND") & councils.isin(_SCOTTISH_COUNCILS)
+        # A single shared council column describes both years. An explicit
+        # missing value in an earlier column keeps national growth.
+        earlier = pd.Series(
+            np.asarray(previous_year.household.get("local_authority", councils))
+        )
+        old_region = pd.Series(
+            np.asarray(previous_year.household.get("region", region))
+        )
+        # Maidstone is also the authority default for homes outside England.
+        earlier = earlier.mask(
+            (earlier == "MAIDSTONE") & ~old_region.isin(_ENGLAND_REGIONS)
+        )
         amounts = parameters.gov.local_authorities.council_tax.band_d.amounts
-        limit = parameters.get_child(SCOTTISH_COUNCIL_TAX_GROWTH_LIMIT)(f"{year}-04-01")
-        local = {}
-        for name in _SCOTTISH_COUNCILS.intersection(councils[scottish]):
-            charge = amounts.children.get(name)
-            if charge is None:
-                continue
-            years = charge.metadata.get("published_years", ())
-            if year - 1 in years and year in years:
-                before, after = charge(str(year - 1)), charge(str(year))
-                if before and before > 0 and after is not None:
-                    local[name] = _limited_scottish_factor(after / before, limit)
-        if local:
-            factors = np.where(
-                scottish & councils.isin(local), councils.map(local), factors
+        before = _published_charges(amounts, earlier[scottish], year - 1)
+        after = _published_charges(amounts, councils[scottish], year)
+        valid = (before > 0) & after.notna()
+        if valid.any():
+            limit = parameters.get_child(SCOTTISH_COUNCIL_TAX_GROWTH_LIMIT)(
+                f"{year}-04-01"
             )
+            ratios = after[valid] / before[valid]
+            factors[ratios.index] = _limited_scottish_factor(ratios, limit)
 
     current_year.household["council_tax"] = (
         previous_year.household["council_tax"] * factors
