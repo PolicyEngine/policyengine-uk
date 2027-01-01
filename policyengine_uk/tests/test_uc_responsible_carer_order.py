@@ -346,3 +346,88 @@ def test_an_adopter_who_cannot_claim_is_not_nominated():
     people = family({**trader, ADOPTER: True, "uc_is_ineligible_partner": True}, trader)
     for result in in_every_order(people, [NOMINEE]):
         assert nominee(result) == ["second"]
+
+
+PREGNANCY = "uc_is_in_pregnancy_or_post_confinement_period"
+
+
+def after_pregnancy(homes, reform=None):
+    """Run each couple both ways round, alongside the other families."""
+    situation = {"people": {}, "benunits": {}, "households": {}}
+    for fact, child_age, profit in homes:
+        defaults = {ADOPTER: False, FOSTER_PARENT_OF_BABY: False}
+        people = family(defaults, defaults, child_age, self_employment_income=profit)
+        for order in (list(people), ["second", "first", "child"]):
+            key = str(len(situation["households"]))
+            members = [name + key for name in order]
+            for name in order:
+                row = {k: {2026: v} for k, v in people[name].items()}
+                if name == "first" and fact:
+                    row[fact] = {2026: True}
+                if name == "second":
+                    row[PREGNANCY] = {2025: True}
+                situation["people"][name + key] = row
+            situation["benunits"][key] = {
+                "members": members,
+                "would_claim_uc": {2026: True},
+            }
+            situation["households"][key] = {
+                "members": members,
+                "region": {2026: "NORTH_WEST"},
+                "rent": {2026: 0},
+                "council_tax": {2026: 0},
+            }
+    return Simulation(situation=situation, reform=reform)
+
+
+def test_settled_carer_after_pregnancy():
+    sim = after_pregnancy(
+        [(ADOPTER, 1, 6000), (FOSTER_PARENT_OF_BABY, 1, 6000), (None, 1, 6000)]
+    )
+    # Regs. 62 and 86: only the partner has a floor. Before penny rounding
+    # it is 35 * 52 * 12.71 - 2112.44 - 633.732 = 20386.028.
+    # 11650.92 - 55% of (20386.028 - 8520), or of (12000 - 8520)
+    # where neither fact names a carer.
+    assert sim.calculate(AWARD, 2026).tolist() == pytest.approx(
+        [5124.6046] * 4 + [9736.9200] * 2, abs=0.001
+    )
+
+
+def test_reform_answers_pregnancy_for_the_award_year():
+    from policyengine_core.reforms import Reform
+
+    from policyengine_uk.model_api import YEAR, Person, Variable
+
+    class uc_is_in_pregnancy_or_post_confinement_period(Variable):
+        value_type = bool
+        entity = Person
+        definition_period = YEAR
+
+        def formula_2026(person, period, parameters):
+            return np.zeros(person.count, dtype=bool)
+
+    class EndPregnancy(Reform):
+        def apply(self):
+            self.update_variable(uc_is_in_pregnancy_or_post_confinement_period)
+
+    sim = after_pregnancy([(None, 8, 4000)], reform=EndPregnancy)
+    # Regs. 62 and 88: 11650.92 - 55% of (38326.65 - 8520) is negative.
+    assert sim.calculate(AWARD, 2026).tolist() == pytest.approx(
+        [0.0000, 0.0000], abs=0.001
+    )
+
+
+def test_floor_after_pregnancy_at_income_and_age_boundaries():
+    # A loss or profit indicates a trade. At zero the default is no trade.
+    # Reg. 88: an unresolved nomination matters only below age 13.
+    homes = [
+        (fact, age, total / 2)
+        for fact in (ADOPTER, None)
+        for age in (12, 13, 14)
+        for total in (-0.01, 0.00, 0.01, 8519.99, 8520.00, 8520.01)
+    ]
+    sim = after_pregnancy(homes)
+    floors = sim.calculate("uc_mif_applies", 2026).reshape(-1, 2, 3)
+    for (fact, age, profit), pair in zip(homes, floors):
+        expected = profit != 0 and (fact == ADOPTER or age >= 13)
+        assert pair[0, 1] == pair[1, 0] == expected
