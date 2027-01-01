@@ -2,6 +2,11 @@ from policyengine_uk.model_api import *
 from policyengine_uk.variables.gov.dwp.housing_benefit.housing_benefit_has_non_dependant import (
     has_other_family_non_dependant,
 )
+from policyengine_uk.variables.gov.dwp.housing_benefit.housing_benefit_severe_disability_premium import (
+    _working_age_hospital_scope,
+    hospital_receipt,
+    pension_age_hospital_scope,
+)
 
 
 class housing_benefit_severe_disability_premium_applies(Variable):
@@ -20,7 +25,10 @@ class housing_benefit_severe_disability_premium_applies(Variable):
         "non-dependant, whatever its rent (as for "
         "housing_benefit_has_non_dependant). A hospital patient of more than "
         "52 weeks (is_hospital_patient_for_over_52_weeks) no longer resides "
-        "with them. A partner who is blind and "
+        "with them. For couples only, qualifying receipt includes payments "
+        "suspended in hospital under the Housing Benefit premium's GB and "
+        "Northern Ireland working-age rules and GB pension-age rules. "
+        "A partner who is blind and "
         "receives no qualifying benefit is treated as not being the "
         "claimant's partner, so the claimant is tested as a single person. "
         "Not modelled: who receives Carer's Allowance, Carer Support Payment "
@@ -50,6 +58,20 @@ class housing_benefit_severe_disability_premium_applies(Variable):
         all_qualify = benunit.all(
             qualifying | blind | ~claimant_or_partner
         ) & benunit.any(claimant_or_partner & qualifying)
+        # Paragraph 14(5) applies only to the couple condition in (2)(b).
+        # Keep actual receipt for the single and resident tests.
+        pa_receipt, wa_receipt, _ = hospital_receipt(benunit, period, parameters)
+        if np.any(pa_receipt & claimant_or_partner & ~qualifying):
+            pension = pension_age_hospital_scope(benunit, period)
+            working = _working_age_hospital_scope(benunit, period, parameters)
+            covered = (benunit.project(pension) & pa_receipt) | (
+                benunit.project(working) & wa_receipt
+            )
+            all_qualify = all_qualify | (
+                benunit("is_couple", period)
+                & (benunit.sum(claimant_or_partner) == 2)
+                & benunit.all(~claimant_or_partner | qualifying | covered)
+            )
         # Para 14(2)(a)(ii), (b)(iii) with (4): no non-dependant aged 18 or
         # over, disregarding one who receives a qualifying benefit or is
         # blind. Within the family, an adult who is neither claimant nor
