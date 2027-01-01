@@ -44,10 +44,10 @@ def test_scottish_maternity_weeks(award, ma, weeks, paid, esa, due):
     )
     sim = homes(2026, "SCOTLAND", [facts, dict(facts, carer_additional_person_weeks=2)])
     assert sim.calculate("scottish_carer_supplement", 2026) == pytest.approx(
-        [due * 11.70] * 2, abs=0.01
+        [due * 11.70] * 2, abs=0.001
     )
     assert sim.calculate("carer_additional_person_payment", 2026) == pytest.approx(
-        [due * 10.40, 20.80], abs=0.01
+        [due * 10.40, 20.80], abs=0.001
     )
 
 
@@ -62,10 +62,10 @@ def test_maternity_boundary(rate, due):
     )
     sim = homes(2026, "SCOTLAND", [facts])
     assert sim.calculate("scottish_carer_supplement", 2026)[0] == pytest.approx(
-        due * 11.70, abs=0.01
+        due * 11.70, abs=0.001
     )
     assert sim.calculate("carer_additional_person_payment", 2026)[0] == pytest.approx(
-        due * 10.40, abs=0.01
+        due * 10.40, abs=0.001
     )
 
 
@@ -196,7 +196,7 @@ def test_minimum_pension_overlap(reverse):
         ("scottish_carer_supplement", 11.70),
     ):
         assert sim.calculate(name, 2026) == pytest.approx(
-            [min(n, 52 - n) * rate for n in lengths], abs=0.01
+            [min(n, 52 - n) * rate for n in lengths], abs=0.001
         )
 
 
@@ -211,7 +211,7 @@ def test_common_end_with_maternity(award, pension, due):
     )
     sim = homes(2025, "ENGLAND", [facts], [0])
     assert sim.calculate("carers_allowance", 2025)[0] == pytest.approx(
-        due * 83.30, abs=0.01
+        due * 83.30, abs=0.001
     )
 
 
@@ -233,9 +233,9 @@ def test_ni_maternity(reported):
         would_claim_uc=False,
     )
     # Each of the 52 weeks has £130 against £92.05.
-    assert sim.calculate("income_support", 2025)[0] == pytest.approx(0, abs=0.01)
+    assert sim.calculate("income_support", 2025)[0] == pytest.approx(0, abs=0.001)
     assert sim.calculate("income_support_applicable_income", 2025)[0] == pytest.approx(
-        52 * 130, abs=0.01
+        52 * 130, abs=0.001
     )
 
 
@@ -261,7 +261,7 @@ def test_unknown_weeks_and_combined_deductions():
     )
     sim = homes(2026, "SCOTLAND", adults)
     assert sim.calculate("carer_additional_person_payment", 2026) == pytest.approx(
-        [14 * 10.40] * 4 + [10 * 10.40], abs=0.01
+        [14 * 10.40] * 4 + [10 * 10.40], abs=0.001
     )
 
 
@@ -281,7 +281,7 @@ def test_ni_maternity_only(rate):
         would_claim_uc=False,
     )
     assert sim.calculate("income_support", 2025)[0] == pytest.approx(
-        26 * (92.05 + max(0, 92.05 - rate)), abs=0.01
+        26 * (92.05 + max(0, 92.05 - rate)), abs=0.001
     )
 
 
@@ -316,4 +316,4 @@ def test_pension_rate_in_unavoidable_weeks(reverse):
         ("carer_additional_person_payment", [530.4000, 10.4000, 10.4000]),
     ):
         expected = [[0, x] if reverse else [x, 0] for x in amounts]
-        assert sim.calculate(name, 2026) == pytest.approx(sum(expected, []), abs=0.01)
+        assert sim.calculate(name, 2026) == pytest.approx(sum(expected, []), abs=0.001)
