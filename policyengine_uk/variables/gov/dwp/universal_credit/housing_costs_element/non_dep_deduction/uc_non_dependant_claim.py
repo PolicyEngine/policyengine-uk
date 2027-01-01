@@ -52,8 +52,9 @@ class uc_non_dependant_claim(Variable):
         "marked as parents. It ignores the is_parent flags of the "
         "householder and their partner for a child recorded as "
         "NOT_CLOSE_RELATIVE. If parents go to "
-        "different claims, the child's own history selects an eligible "
-        "claim. Otherwise the first eligible claim in input order wins. If "
+        "different claims, the child's own history can select only a "
+        "claim counting a resident responsible adult. In input order, "
+        "prefer claims of resident adults when there is no match. If "
         "none can, no claim counts the child. "
         "If you enter this for one person, enter it for every non-dependant in "
         "the simulation: anyone without an entry then counts in no claim."
@@ -175,16 +176,22 @@ class uc_non_dependant_claim(Variable):
         lodger = np.zeros_like(assigned)
         counted_by = order[start[assigned] + claim[assigned] - 1]
         lodger[assigned] = lodging[counted_by]
-        # Para 9(2)(f). Match the child's own history against claims
-        # counting responsible adults, before falling back to input order.
+        # Para 9(2)(f),(g). Only a resident adult can match the child's
+        # history. Keep the provisional claim of a lone absent parent so
+        # their child at home still has a room.
         by_head = np.zeros_like(assigned)
         by_other = np.zeros_like(assigned)
-        by_head[assigned] = head[counted_by]
+        by_head[assigned] = head[counted_by] & ~gone[assigned]
         by_other[assigned] = (
-            direct[counted_by] & ~head[counted_by] & ~lodging[counted_by]
+            direct[counted_by]
+            & ~head[counted_by]
+            & ~lodging[counted_by]
+            & ~gone[assigned]
         )
         for children, responsible in child_responsibility(person, period):
-            candidates = where(responsible & assigned, claim, np.inf)
+            eligible = responsible & assigned
+            eligible &= ~gone | ~person.benunit.any(eligible & ~gone)
+            candidates = where(eligible, claim, np.inf)
             first = person.benunit.min(candidates)
             if lodger.any():
                 first = where(
