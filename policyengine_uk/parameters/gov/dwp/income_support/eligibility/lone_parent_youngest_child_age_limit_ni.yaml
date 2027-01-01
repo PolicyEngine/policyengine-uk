@@ -1,0 +1,13 @@
+description: A lone parent in Northern Ireland qualifies for Income Support on this ground if their youngest child is under this age.
+values:
+  # Start of the modelled comparison with the GB limit, not commencement.
+  2012-05-21: 7
+  2017-01-16: 5
+metadata:
+  unit: year
+  label: Northern Ireland Income Support lone parent child age limit
+  reference:
+    - title: Welfare Reform (Northern Ireland) Order 2015, Article 64(1)
+      href: https://www.legislation.gov.uk/nisi/2015/2006/article/64
+    - title: Welfare Reform (Northern Ireland) Order 2015 (Commencement No. 1) Order 2016, Article 5(b)
+      href: https://www.legislation.gov.uk/nisr/2016/46/made
