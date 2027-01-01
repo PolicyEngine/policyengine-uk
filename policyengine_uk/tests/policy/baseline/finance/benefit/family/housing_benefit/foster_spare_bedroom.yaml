@@ -575,10 +575,9 @@
     employment_income: 5200
     hours_worked: 520
   output:
-    # The law disregards the £100 a week (Sch 4 para 10A), so £127.29 x 52 =
-    # £6,619.08. Main and now £157.56 x 52 - 65% x (£8,801 - £5,545.80) =
-    # £6,077.24. Without the bedroom it would be £4,503.20.
-    housing_benefit: 6077.24
+    # Sch 4 para 10A disregards £100 a week at 10 hours, below the
+    # £125.50 limit. £4,641 is below £5,545.80, so £127.29 x 52.
+    housing_benefit: 6619.0800
 
 - name: With the permitted-work disregard entered the extra bedroom goes
   period: 2018

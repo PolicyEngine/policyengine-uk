@@ -38,7 +38,8 @@ class carer_benefit_for_caring_for_this_person(Variable):
         "still get none. It does not "
         "affect Housing Benefit or Pension Credit, which list all three. "
         "council_tax_reduction_pensioner_severe_disability_premium reads it, "
-        "for a couple whom the hospital rules reach."
+        "and so does council_tax_reduction_severe_disability_premium in "
+        "Scotland and Wales, for a couple whom the hospital rules reach."
     )
     definition_period = YEAR
     reference = (

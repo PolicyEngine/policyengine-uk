@@ -227,9 +227,9 @@ def person_variable_with_inputs(simulation, period, inputs, output, *, recalcula
     """Evaluate a person variable or function on a branch with replaced inputs.
 
     Inputs that remove all of a person's employed earnings also remove their
-    Payroll Giving donation. Everyone keeps the Scottish carers' supplements
-    they get. Without this, a carer whose pay is over the Carer's Allowance
-    limit would be taxed, with the pay removed, on one that nobody pays them.
+    Payroll Giving donation. Keep actual carer payments and supplements
+    unless the caller replaces them. Otherwise removing earnings can create
+    a taxable award that the person did not receive.
 
     ``recalculate`` names the variables to calculate from the replaced inputs
     even where the simulation holds an input for them. Formulas that replace
@@ -238,10 +238,20 @@ def person_variable_with_inputs(simulation, period, inputs, output, *, recalcula
     """
     inputs = without_unpaid_payroll_giving(simulation, period, inputs)
     person = simulation.populations["person"]
+    benefits = TAXED_BUT_NOT_COUNTED_BENEFITS
+    # These two payments count as income. Only care hours or a reported
+    # award can let lower earnings create an award. Entered amounts already
+    # carry over to the branch even when neither is present.
+    if (
+        person("care_hours", period).any()
+        or person("carers_allowance_reported", period).any()
+    ):
+        benefits = (*benefits, "carers_allowance", "carer_support_payment")
     inputs = {
         **{
             benefit: person(benefit, period)
-            for benefit in TAXED_BUT_NOT_COUNTED_BENEFITS
+            for benefit in benefits
+            if benefit not in inputs
         },
         **inputs,
     }

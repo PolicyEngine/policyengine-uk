@@ -40,6 +40,7 @@ metadata:
   economy: false
   label: SDLT non-residential lease rent rates
   propagate_metadata_to_children: true
+  retain_dated_scale: true
   rate_unit: /1
   reference:
   - href: https://www.legislation.gov.uk/ukpga/2003/14/schedule/5

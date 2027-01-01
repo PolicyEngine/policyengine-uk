@@ -939,7 +939,9 @@ def test_zero_compared_with_one_penny_in_2029_and_first_year_after_rebalancing(
             NEW_CLAIMANT_LCWRA_ANNUAL, rel=0, abs=0.01
         )
     else:
-        # UC Act 2025 s. 4(2): protected floor never falls below £429.80 * 12.
+        # UC Act 2025 s. 4(2) protects the sum of the standard allowance and
+        # the element. The model also projects at least £429.80 per month
+        # for the protected element itself.
         assert (
             zero_sim.calculate("uc_LCWRA_element", 2029)[0]
             >= PROTECTED_LCWRA_2026_ANNUAL
@@ -1007,3 +1009,137 @@ def test_two_benefit_units_one_entitled_and_one_not_with_zero_amount(new_claiman
     assert list(sim.calculate("universal_credit", 2026)) == pytest.approx(
         [expected_uc, SINGLE_OLD_SA_2026_ANNUAL], rel=0, abs=0.01
     )
+
+
+def _rewrap_after_label_change(sim):
+    from policyengine_core.reforms import Reform
+    from policyengine_uk.model_api import Variable
+
+    class uc_LCWRA_element(Variable):
+        label = "Health element"
+
+    class Relabel(Reform):
+        def apply(self):
+            self.update_variable(uc_LCWRA_element)
+
+    Scenario.from_reform(Relabel).apply(sim)
+    uc_reform.add_universal_credit_reform(sim)
+
+
+@pytest.mark.parametrize("amount", [0, 0.01, 1])
+def test_repeated_wrappers_keep_protected_award(amount):
+    situation = _uc_claimant(24)  # 25 in 2026
+    situation["benunits"]["benunit"]["uc_receives_new_claimant_health_element"] = {
+        2026: False
+    }
+    with pytest.warns(uc_reform.UCHealthElementOverrideWarning):
+        sim = _build_with_lcwra_amount(situation, "year_key", amount)
+    expected = pytest.approx(PROTECTED_UC_2026_ANNUAL, rel=0, abs=0.001)
+    assert sim.calculate("universal_credit", 2026)[0] == expected
+    uc_reform.add_universal_credit_reform(sim)
+    for _ in range(2):
+        _rewrap_after_label_change(sim)
+        assert sim.calculate("universal_credit", 2026)[0] == expected
+        assert sim.calculate("is_uc_benefit_cap_exempt_specified_benefit", 2026)[0]
+
+
+@pytest.mark.parametrize("direct", [True, False])
+@pytest.mark.parametrize("reverse", [True, False])
+def test_repeated_wrappers_respect_entries_and_replacement_formulas(direct, reverse):
+    from policyengine_core.reforms import Reform
+    from policyengine_uk.model_api import Variable
+
+    amounts = [-100, -0.01, 0, 0.01]
+    if reverse:
+        amounts.reverse()
+    situation = {"people": {}, "benunits": {}, "households": {}}
+    for i, amount in enumerate(amounts):
+        name = f"person{i}"
+        # Give the model the opposite eligibility to the entry or reform.
+        situation["people"][name] = {
+            "age": {2026: 25},
+            "employment_income": {2026: 0},
+            "uc_limited_capability_for_WRA": {2026: amount <= 0},
+        }
+        unit = {"members": [name]}
+        if direct:
+            unit["uc_LCWRA_element"] = {2026: amount}
+        situation["benunits"][f"unit{i}"] = unit
+        situation["households"][f"home{i}"] = {"members": [name]}
+
+    class uc_LCWRA_element(Variable):
+        def formula(benunit, period, parameters):
+            return np.array(amounts)
+
+    class Replace(Reform):
+        def apply(self):
+            self.update_variable(uc_LCWRA_element)
+
+    with pytest.warns(uc_reform.UCHealthElementOverrideWarning):
+        sim = _build_with_lcwra_amount(situation, "year_key", 0)
+    if not direct:
+        Scenario.from_reform(Replace).apply(sim)
+        uc_reform.add_universal_credit_reform(sim)
+    for _ in range(2):
+        _rewrap_after_label_change(sim)
+    included = np.array(amounts) > 0
+    expected = included * PROTECTED_LCWRA_2026_ANNUAL
+    assert sim.calculate("uc_LCWRA_element", 2026) == pytest.approx(
+        expected, rel=0, abs=0.001
+    )
+    assert sim.calculate("universal_credit", 2026) == pytest.approx(
+        SINGLE_OLD_SA_2026_ANNUAL + expected, rel=0, abs=0.001
+    )
+    np.testing.assert_array_equal(
+        sim.calculate("is_uc_benefit_cap_exempt_specified_benefit", 2026), included
+    )
+
+
+def test_carer_taper_only_recognises_the_model_formula_after_rewrapping():
+    from policyengine_core.periods import period
+    from policyengine_core.reforms import Reform
+    from policyengine_uk.model_api import Variable
+    from policyengine_uk.utils.carers_allowance_taper import calculated_by_model
+    from policyengine_uk.variables.gov.dwp.carers_allowance_pre_couple_limit import (
+        carers_allowance_pre_couple_limit as model,
+    )
+
+    class carers_allowance_pre_couple_limit(Variable):
+        def formula(person, period, parameters):
+            return model.formula(person, period, parameters)
+
+    class Replace(Reform):
+        def apply(self):
+            self.update_variable(carers_allowance_pre_couple_limit)
+
+    sim = Simulation(situation=_uc_claimant(24))
+    _rewrap_after_label_change(sim)
+    assert calculated_by_model(sim.populations["person"], period(2030), model)
+    Scenario.from_reform(Replace).apply(sim)
+    _rewrap_after_label_change(sim)
+    assert not calculated_by_model(sim.populations["person"], period(2030), model)
+
+
+def test_missing_or_cyclic_wrapper_origin_is_not_the_model(monkeypatch):
+    from types import SimpleNamespace
+    from policyengine_core.periods import period
+    from policyengine_uk.utils.formula_origin import calculated_by
+
+    def outer():
+        pass
+
+    def inner():
+        pass
+
+    year = period(2026)
+    variable = SimpleNamespace(get_formula=lambda p: outer)
+    system = SimpleNamespace(get_variable=lambda name: variable)
+    population = SimpleNamespace(simulation=SimpleNamespace(tax_benefit_system=system))
+    model = SimpleNamespace(formula=outer)
+    origins = uc_reform._REBALANCING_FORMULA_ORIGINS
+    monkeypatch.setitem(origins, outer, SimpleNamespace(get_formula=lambda p: inner))
+    for target in (None, outer):
+        monkeypatch.setitem(
+            origins, inner, SimpleNamespace(get_formula=lambda p: target)
+        )
+        assert not calculated_by(population, "uc_LCWRA_element", year, model)
