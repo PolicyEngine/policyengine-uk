@@ -22,11 +22,12 @@ def test_net_income_over_a_non_calendar_year(start, paid):
     np.testing.assert_allclose(hidden, [paid], atol=0.001, rtol=0)
 
 
+@pytest.mark.parametrize("as_text", [False, True])
 @pytest.mark.parametrize("start", ["2015", "year:2015-04", "year:2015-07"])
-def test_dividend_credit_over_a_non_calendar_year(start):
+def test_dividend_credit_over_a_non_calendar_year(start, as_text):
     # Wages use the whole allowance. ITTOIA 2005 s. 397 gives £4,500 / 9.
     sim = simulate(start, [[dict(employment_income=20_000, dividend_income=4_500)]])
     credit = dividend_tax_credit_on_taxed_dividends(
-        sim.populations["person"], period(start)
+        sim.populations["person"], start if as_text else period(start)
     )
     np.testing.assert_allclose(credit, [500.0000], atol=0.001, rtol=0)
