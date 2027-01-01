@@ -1,4 +1,5 @@
 from policyengine_uk.model_api import *
+from policyengine_uk.utils.uc_september import september_amount
 from policyengine_uk.utils.uc_social_rent import is_uc_social_rent
 from policyengine_uk.utils.social_rent import rent_after_size_criteria
 from policyengine_uk.variables.gov.dwp.universal_credit.housing_costs_element.non_dep_deduction._uc_claims import (
@@ -88,6 +89,7 @@ class uc_housing_costs_element(Variable):
         "https://www.legislation.gov.uk/nisr/2016/216/schedule/1/paragraph/4A",
     )
 
+    @september_amount("uc_housing_costs_element")
     def formula(benunit, period, parameters):
         # The family's own tenure: a boarder or lodger is a private renter
         # whatever the household's tenure (UC Regs 2013 Sch 4 para 20).

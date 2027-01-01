@@ -1,4 +1,5 @@
 from policyengine_uk.model_api import *
+from policyengine_uk.utils.uc_september import september_amount
 
 
 class uc_individual_severely_disabled_child_element(Variable):
@@ -10,6 +11,7 @@ class uc_individual_severely_disabled_child_element(Variable):
     defined_for = "meets_uc_higher_disabled_child_condition"
     reference = "https://www.legislation.gov.uk/uksi/2013/376/regulation/24/2"
 
+    @september_amount("uc_individual_severely_disabled_child_element")
     def formula(person, period, parameters):
         p = parameters(period).gov.dwp.universal_credit.elements.child.severely_disabled
         child = person(

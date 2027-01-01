@@ -5,18 +5,32 @@ Student income counts in some assessment periods and not in others (Universal
 Credit Regulations 2013 reg. 68(1)). The benefit cap, deductions for debts and
 Scotland's Council Tax Reduction each compare an amount with the award of one
 period, so for these families the model works them out period by period and
-adds them up. It takes everything else to be the same in every period. A
-family with no student income keeps the yearly calculation, except in 2021-22,
-when the floor and the temporary increase changed within the year.
+adds them up. Without student income the model uses annual amounts on each
+side of any September change, except in 2021-22, when the floor and the
+temporary increase changed within the year, and for the June 2023
+childcare increase within a September assessment.
 """
 
 from policyengine_uk.model_api import *
 from policyengine_uk.utils.benefit_unit import HALF_PENNY
 from policyengine_uk.utils.single_precision import exact_amount
 from policyengine_uk.utils.supplied_inputs import is_supplied_input, supplied_input
+from policyengine_uk.utils.uc_assessment_periods import assessment_period_values
+from policyengine_uk.utils.uc_childcare_charges import uc_childcare_charges
+from policyengine_uk.utils.uc_september import (
+    APRIL_TO_AUGUST,
+    calendar_periods,
+    period_total,
+    september_leavers,
+    september_parts,
+    weighted_amount,
+)
 from policyengine_uk.utils.uc_suspension import claimant_earnings, suspended_months
 from policyengine_uk.variables.gov.dwp.pension_credit.pension_credit_earnings_income_tax import (
     person_variable_with_inputs,
+)
+from policyengine_uk.variables.gov.dwp.universal_credit.childcare_element.uc_childcare_element import (
+    childcare_adjustment,
 )
 
 STUDENT_INCOME = "uc_student_income"
@@ -87,6 +101,9 @@ def monthly_award_before_student_income(benunit, period, parameters):
     p = parameters(period).gov.dwp.universal_credit.means_test
     maximum = benunit("uc_maximum_amount", period).astype(np.float64)
     maximum = maximum + allowance_adjustment_by_period(benunit, period, parameters)
+    childcare = childcare_adjustment(benunit, period, parameters)
+    if childcare is not None:
+        maximum = maximum + childcare
     earnings = benunit("uc_earned_income", period).astype(np.float64)
     # A total that a caller supplies stands, and holds no student income.
     counted = benunit.sum(counted_student_income(benunit, period, parameters))
@@ -98,7 +115,7 @@ def monthly_award_before_student_income(benunit, period, parameters):
     suspended = suspended_months(parameters, period)
     if 0 < suspended < MONTHS_IN_YEAR:
         # In 2021-22 the first five months have no floor and the first
-        # six have the uplift. Align student periods from the year's start.
+        # six have the uplift.
         claimants = benunit.members("is_uc_assessed_claimant", period)
         actual = claimant_earnings(benunit, period)
         floor = add_for_members(
@@ -120,10 +137,55 @@ def monthly_award_before_student_income(benunit, period, parameters):
     )
 
 
+def calendar_awards(benunit, period, parameters):
+    """Use each month's maximum and earnings before applying student income."""
+
+    def monthly(group):
+        values = monthly_award_before_student_income(group, period, parameters)
+        return np.broadcast_to(values, (MONTHS_IN_YEAR, group.count))
+
+    parts = september_parts(benunit, period, monthly)
+    if parts is None:
+        return monthly_award_before_student_income(benunit, period, parameters)
+    early, late = parts
+    return np.concatenate((early[:APRIL_TO_AUGUST], late[APRIL_TO_AUGUST:]))
+
+
 def award_before_student_income(benunit, period, parameters):
     """The year's award before student income: the sum of its periods."""
-    monthly = monthly_award_before_student_income(benunit, period, parameters)
-    return monthly.sum(axis=0) if monthly.ndim == 2 else monthly * MONTHS_IN_YEAR
+    monthly = calendar_awards(benunit, period, parameters)
+    if monthly.ndim == 2:
+        return period_total(benunit, period, monthly)
+    return monthly * MONTHS_IN_YEAR
+
+
+def september_change(benunit, period, parameters):
+    """Use the same course dates in both branches of a benefit unit."""
+    person = benunit.members
+    months = calendar_periods(person, period)
+    crossing = months == APRIL_TO_AUGUST
+    if not crossing.any():
+        return benunit.any(crossing)
+    leaver = benunit.any(september_leavers(person, period, crossing))
+    pupil = benunit.any(crossing) & ~leaver
+    if not pupil.any() or not (person("childcare_expenses", period) > 0).any():
+        return leaver
+    # For continuing pupils compare the covered costs, including a lower
+    # limit on a sibling's costs. Use the original calendar even in a part.
+    p = parameters(period).gov.dwp.universal_credit.elements.childcare
+    charges = uc_childcare_charges(benunit, period, months=months)
+    eligible = (person("uc_child_index", period) != -1) & (months > 0)
+    counts = np.stack([benunit.sum(eligible), benunit.sum(eligible & ~crossing)])
+    one, two = [
+        assessment_period_values(
+            benunit, period, p.cap[n], f"elements.childcare.cap.{n}"
+        )[APRIL_TO_AUGUST]
+        for n in ("1", "2")
+    ]
+    limits = select([counts == 0, counts == 1], [0, one], default=two)
+    early, late = min_(charges * p.coverage_rate, limits * MONTHS_IN_YEAR)
+    claimed = benunit("uc_childcare_element_claimed", period)
+    return leaver | (pupil & claimed & (early != late))
 
 
 def award_and_student_income(benunit, period, parameters):
@@ -136,9 +198,14 @@ def award_and_student_income(benunit, period, parameters):
     # The yearly student amount already consists of whole monthly pennies.
     annual = counted_student_income(benunit, period, parameters)
     income = np.rint(annual.astype(np.float64) * 100 / periods) / 100
-    award = monthly_award_before_student_income(benunit, period, parameters)
+    award = calendar_awards(benunit, period, parameters)
+    # Reg. 68. Keep the April convention unless September changes the award.
+    start = benunit.project(september_change(benunit, period, parameters)) * 6
     income = np.stack(
-        [benunit.sum(income * (periods > number)) for number in range(MONTHS_IN_YEAR)]
+        [
+            benunit.sum(income * ((number - start) % MONTHS_IN_YEAR < periods))
+            for number in range(MONTHS_IN_YEAR)
+        ]
     )
     return award, income
 
@@ -163,10 +230,12 @@ def periods_in_payment(benunit, period, parameters):
     return whole_year & periods_with_an_award(benunit, period, parameters)
 
 
-def adds_up(amounts, total):
+def adds_up(amounts, total, benunit, period):
     """Whether the amounts for the periods add up to the year's total, but for
     32-bit storage. They need not where a reform works out the total."""
-    return np.isclose(amounts.sum(axis=0), total, rtol=1e-6, atol=0.01)
+    return np.isclose(
+        period_total(benunit, period, amounts), total, rtol=1e-6, atol=0.01
+    )
 
 
 # A caller who supplies one of these fixes the award for the year.
@@ -185,13 +254,26 @@ def stands_as_supplied(benunit, period, variables):
 def student_income_reduction(benunit, period, parameters):
     """What student income takes off the award the model works out."""
     award, income = award_and_student_income(benunit, period, parameters)
-    return min_(award, income).sum(axis=0)
+    amounts = min_(award, income)
+    total = period_total(benunit, period, amounts)
+    crossing = benunit.any(
+        benunit.members("uc_pre_september_periods", period) == APRIL_TO_AUGUST
+    )
+    if not crossing.any():
+        return total
+    crossing &= september_change(benunit, period, parameters)
+    # Keep the ordinary sum for pupils whose award is unchanged.
+    early = amounts[:APRIL_TO_AUGUST].mean(axis=0) * MONTHS_IN_YEAR
+    late = amounts[APRIL_TO_AUGUST:].mean(axis=0) * MONTHS_IN_YEAR
+    combined = weighted_amount(early.astype(np.float32), late.astype(np.float32))
+    return where(crossing, combined, total)
 
 
-def spread_over_awards(total, awards):
+def spread_over_awards(benunit, period, total, awards):
     """A year's total, shared out in proportion to the periods' awards. A
-    period with no award has none of it."""
-    year = awards.sum(axis=0)
+    period with no award has none of it. In a part of the year before or after
+    September, ``total`` is that part's own periods put on a yearly footing."""
+    year = period_total(benunit, period, awards)
     return where(year > 0, total * awards / where(year > 0, year, 1), 0)
 
 
@@ -206,7 +288,7 @@ def awards_by_period(benunit, period, parameters):
     award, income = award_and_student_income(benunit, period, parameters)
     awards = max_(0, award - income)
     known = (benunit.sum(student_income) > 0) & adds_up(
-        awards, benunit("universal_credit_pre_benefit_cap", period)
+        awards, benunit("universal_credit_pre_benefit_cap", period), benunit, period
     )
     return known, awards
 

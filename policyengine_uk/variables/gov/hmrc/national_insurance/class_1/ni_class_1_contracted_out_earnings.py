@@ -6,7 +6,10 @@ class ni_class_1_contracted_out_earnings(Variable):
     documentation = (
         "For two jobs in 2015–16, enter the combined qualifying earnings "
         "even if no primary contribution was paid or entered. Apply the "
-        "limits separately to unrelated jobs before adding the amounts."
+        "limits separately to unrelated jobs before adding the amounts. For "
+        "one job whose pay changed during the year, or that ran beyond pension "
+        "age, enter each month's own amount too: without it the model spreads "
+        "the year's pay evenly."
     )
     entity = Person
     definition_period = MONTH

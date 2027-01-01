@@ -1,3 +1,24 @@
+## [3.35.28] - 2027-01-01
+
+### Fixed
+
+- From 2015–16, an optional grant date selects the SDLT rent bands in force when the lease was granted. Purchases keep the bands of the year.
+- Scottish carer additions now use entered Maternity Allowance weeks where the payment amounts identify payable weeks. Carer awards account for unavoidable overlap with a part-year war widow’s pension, and Northern Ireland Income Support counts Maternity Allowance in its paid weeks.
+- Universal Credit in all four nations now deducts reported payroll tax as entered, and no longer replaces it with an estimate where somebody also has casual work. Tax on trade profits remains separate.
+- Welsh working-age Council Tax Reduction assumes that tax restored by a Gift Aid shortfall on counted miscellaneous non-earnings was paid. For an adult with £12,000 in royalties, £400 in Gift Aid and £2,400 in council tax in 2026–27, the reduction rises from £1,059.24 to £1,079.24.
+- Fixed Working Tax Credit childcare continuing for an extra year when a child has Adult Disability Payment, or scores for both PIP components, and a general disability flag but no qualifying award or blindness certificate.
+- Correct the 2015–16 Class 4 maximum when a contracted-out employee's or director's contribution after rebate rounds to zero in the earnings period, if the employee contribution and Class 2 are both entered as nil.
+
+
+## [3.35.27] - 2027-01-01
+
+### Fixed
+
+- Household calculations no longer repeat property purchases in later years. Enter each main home, additional home or non-residential purchase for every year in which the household buys. Survey projections continue to include buyers in later years.
+- Keep the Universal Credit health element at an underlying rate of zero when a change without a new formula and a second call of the rebalancing reform follow the first.
+- Count Child Benefit towards the Universal Credit and Housing Benefit caps when a claimant elects to stop payments.
+
+
 ## [3.35.26] - 2027-01-01
 
 ### Fixed

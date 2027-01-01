@@ -899,6 +899,34 @@ reason = "Shared helper. A person who isn't in a later year's data gets the inpu
 
 [[include.exception]]
 rule = "core.formulas.stored-values"
+path = "policyengine_uk/utils/uc_september.py"
+function = "september_parts.read"
+finding = "simulation.get_array(name, period)"
+reason = "Read only already calculated annual results whose independence of the September boundary is checked in test_uc_september_reuse.py."
+
+[[include.exception]]
+rule = "core.formulas.stored-values"
+path = "policyengine_uk/utils/uc_september.py"
+function = "september_parts.read"
+finding = "branch.get_array(name, period)"
+reason = "Check the September branch first so that a copied value never replaces an input or a result already held there."
+
+[[include.exception]]
+rule = "core.formulas.stores-values"
+path = "policyengine_uk/utils/uc_september.py"
+function = "september_parts.read"
+finding = "holder.put_in_cache(values[positions[holder.variable.entity.key]], period, branch.branch_name, derived=True)"
+reason = "The branch takes only its households' annual values, marked as derived so they expire with calculated results."
+
+[[include.exception]]
+rule = "core.formulas.variable-definitions"
+path = "policyengine_uk/utils/uc_september.py"
+function = "september_parts.read"
+finding = "holder.variable"
+reason = "Use the variable's declared entity to select the correct person or benefit unit positions for each annual result."
+
+[[include.exception]]
+rule = "core.formulas.stored-values"
 path = "policyengine_uk/utils/statutory_parental_pay.py"
 function = "received"
 finding = "person.get_holder(payment).get_array(earlier, person.simulation.branch_name)"
@@ -1064,6 +1092,20 @@ finding = "simulation.tax_benefit_system.parameters"
 reason = "The limits need house price levels for 2026 and the year the value was entered for."
 
 [[include.exception]]
+rule = "core.formulas.parameters-argument"
+path = "policyengine_uk/variables/gov/hmrc/sdlt_on_residential_property_rent.py"
+function = "sdlt_on_residential_property_rent.formula"
+finding = "household.simulation.tax_benefit_system.parameters"
+reason = "The simulation's residential rent scale retains the grant-date bands alongside the annual bands. The formula argument returns only annualised bands even for a November grant."
+
+[[include.exception]]
+rule = "core.formulas.parameters-argument"
+path = "policyengine_uk/variables/gov/hmrc/sdlt_on_non_residential_property_rent.py"
+function = "sdlt_on_non_residential_property_rent.formula"
+finding = "household.simulation.tax_benefit_system.parameters"
+reason = "The simulation's business rent scale retains the grant-date bands alongside the annual bands. The formula argument loses the 17 March 2016 change within the tax year."
+
+[[include.exception]]
 rule = "core.formulas.outside-data"
 path = "policyengine_uk/variables/gov/hmrc/high_value_council_tax_surcharge_liability.py"
 function = "thresholds_in_the_prices_of"
@@ -1107,6 +1149,13 @@ reason = "The parameters name the kinds of income and capital that count. Some b
 
 [[include.exception]]
 rule = "core.formulas.variable-definitions"
+path = "policyengine_uk/variables/gov/dwp/benefit_cap_child_benefit.py"
+function = "benefit_cap_child_benefit.formula"
+finding = "benunit.simulation.tax_benefit_system.get_variable('child_benefit')"
+reason = "A reform can switch Child Benefit off by neutralising its variable. Nothing counts towards the cap then."
+
+[[include.exception]]
+rule = "core.formulas.variable-definitions"
 path = "policyengine_uk/variables/gov/hmrc/high_value_council_tax_surcharge_deferral_eligible.py"
 function = "surcharge_abolished"
 finding = "system.get_variable(SURCHARGE)"
@@ -1118,6 +1167,13 @@ path = "policyengine_uk/variables/gov/hmrc/pensions/low_earners_pension_payment.
 function = "tax_reductions"
 finding = "person.simulation.tax_benefit_system.parameters"
 reason = "It also runs in the branches that work tax out again, where no parameters argument is passed on. It reads the simulation's own parameters, reforms included."
+
+[[include.exception]]
+rule = "core.formulas.branches"
+path = "policyengine_uk/utils/household_subset.py"
+function = "household_subset"
+finding = "source.branches"
+reason = "Detach restricted current-law baselines from their temporary owners so the retained September calculations can still read their household membership."
 
 [[include.exception]]
 rule = "core.formulas.stored-values"

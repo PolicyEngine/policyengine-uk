@@ -412,14 +412,13 @@ def test_projected_tenant_is_not_taxed_on_an_unpaid_weekly_supplement():
     assert supplement(sim, 2027) == 0
     assert sim.calculate("scottish_carer_supplement", 2027)[0] == 0
     # £8,200 taxable after the personal and trading allowances, plus
-    # £5,000 taxable interest. Without pay the model recalculates ordinary
-    # CSP (£89.50 a week), but must not invent the weekly supplement.
-    # £8,200 + 52 × £89.50 - £12,570 = £284 above the allowance, reducing
-    # the savings starting band by £284. CTR also excludes its starter tax.
+    # £5,000 taxable interest. HB (SPC) reg 33(12) and SPC reg 17(10)(a)
+    # use tax payable. With neither CSP nor its supplement paid, the
+    # pension is below the allowance and the interest bears no tax without pay.
     tax = 4_102.67 * 0.19 + (8_200 - 4_102.67) * 0.20 + 5_000 * 0.24
-    income = 12_570 + 500 + 8_200 - 52 * 5 - (tax - 284 * 0.24)
+    income = 12_570 + 500 + 8_200 - 52 * 5 - tax
     hb = 9_000 - 0.65 * (income - 12_858.66)
-    ctr = 1_500 - 0.20 * (income + 284 * 0.19 - 13_825.27)
+    ctr = 1_500 - 0.20 * (income - 13_825.27)
     assert sim.calculate("housing_benefit", 2027)[0] == pytest.approx(hb, abs=0.01)
     assert sim.calculate("council_tax_reduction", 2027)[0] == pytest.approx(
         ctr, abs=0.01
@@ -472,11 +471,15 @@ def test_housing_benefit_leaves_out_a_weekly_supplement_nobody_pays():
     for entered in ({}, {"scottish_carer_supplement": 0}):
         sim = simulate(2026, [([{**person, **entered}], NO_UC, home)])
         assert sim.calculate("scottish_carer_supplement", 2026)[0] == 0
+        # Without pay neither CSP nor the supplement is paid. All the tax
+        # comes off earnings: 19% × £3,967 + 20% × (£8,200 - £3,967 + £5,000).
+        # Income is £21,270 - £260 - £2,600.33 = £18,409.67. HB tapers at
+        # 65% above £238 × 52 and CTR at 20% above £256 × 52.
         assert sim.calculate("housing_benefit", 2026)[0] == pytest.approx(
-            5_061.81, abs=0.02
+            5_078.1145, abs=0.02
         )
         assert sim.calculate("council_tax_reduction", 2026)[0] == pytest.approx(
-            475.45, abs=0.02
+            480.4660, abs=0.02
         )
 
 

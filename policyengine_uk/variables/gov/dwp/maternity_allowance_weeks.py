@@ -8,7 +8,9 @@ class maternity_allowance_weeks(Variable):
     documentation = (
         "Enter paid weeks and the annual total in maternity_allowance, "
         "especially for lower rates. Carer's Allowance uses entered weeks "
-        "only. If omitted, Income Support estimates "
+        "only. The Scottish Carer Supplement and Carer Additional Person "
+        "Payment use entered weeks to distinguish a partial deduction from "
+        "a week with no Carer Support Payment. If omitted, Income Support estimates "
         "weeks at the flat rate, allowing 39 weeks per claim and 52 across "
         "claims. Above a full year's payment it spreads the total over "
         "52 weeks. Both adults' spells are assumed to end together. "

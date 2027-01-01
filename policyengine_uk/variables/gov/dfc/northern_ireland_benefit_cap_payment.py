@@ -1,6 +1,7 @@
 from policyengine_uk.model_api import *
 from policyengine_uk.utils.benefit_cap import guardian_share, uc_grace_period_share
 from policyengine_uk.utils.supplied_inputs import is_supplied_input
+from policyengine_uk.utils.uc_september import september_amount
 from policyengine_uk.variables.gov.dwp.housing_benefit.benefit_cap.housing_benefit_benefit_cap_reduction import (
     housing_benefit_reduction,
 )
@@ -85,12 +86,13 @@ class northern_ireland_benefit_cap_payment(Variable):
         "https://www.legislation.gov.uk/nisr/2025/60/regulation/19/made",
     )
 
+    @september_amount("northern_ireland_benefit_cap_payment")
     def formula(benunit, period, parameters):
         p = parameters(period).gov.dfc.welfare_supplementary_payment.benefit_cap
         country = benunit.household("country", period)
         in_northern_ireland = country == country.possible_values.NORTHERN_IRELAND
-        # The two caps already count a 16-year-old dependant for the whole
-        # year, so the payments do too.
+        if not in_northern_ireland.any():
+            return benunit.empty_array()
         # Housing Benefit: a child or young person who normally lives with the
         # person, placed there or not (SR 2016/178 regulation 3(2); HB Regs
         # 2006 reg. 20(1)).
@@ -111,6 +113,7 @@ class northern_ireland_benefit_cap_payment(Variable):
         # authority looks after (SR 2025/60 regulation 18(6)(b)).
         has_universal_credit_sixteen_year_old = benunit.any(
             sixteen_year_old
+            & (person("uc_pre_september_periods", period) > 0)
             & ~person("is_uc_assessed_claimant", period)
             & ~person("is_looked_after_by_local_authority", period)
             & ~own_benefits

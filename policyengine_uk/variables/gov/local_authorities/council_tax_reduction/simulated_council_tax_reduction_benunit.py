@@ -1,3 +1,5 @@
+from functools import wraps
+
 from policyengine_uk.model_api import *
 from policyengine_uk.utils.assessed_esa_award import assessed_award_weeks
 from policyengine_uk.utils.capital_valuation import (
@@ -10,6 +12,13 @@ from policyengine_uk.utils.part_2_capital import (
     pension_credit_supplies_capital,
 )
 from policyengine_uk.utils.single_precision import exact_amount, exact_pence
+from policyengine_uk.utils.uc_september import (
+    APRIL_TO_AUGUST,
+    PERIODS,
+    calendar_periods,
+    september_parts,
+    weighted_amount,
+)
 from policyengine_uk.variables.gov.dwp.housing_benefit.non_dep_deduction._non_dependants import (
     FAMILY_GROSS_INCOME_BENEFITS,
     has_earned_income,
@@ -380,6 +389,72 @@ def _scottish_bands_e_to_h_reduction(
     return where(scotland, reduction, 0)
 
 
+def _allocate_childcare(benunit, period, income, rules):
+    """Keep the annual reg 78(3) weekly rounding when all care ends in August."""
+    person = benunit.members
+    months = person(PERIODS, period)
+    natural = calendar_periods(person, period)
+    early = benunit.any((natural == APRIL_TO_AUGUST) & (months == MONTHS_IN_YEAR))
+    if not early.any():
+        return income
+    other_child = benunit.any(
+        (natural == MONTHS_IN_YEAR) & (person("uc_child_index", period) != -1)
+    )
+    costs = exact_amount(benunit("uc_childcare_element", period)) / (
+        rules.childcare.universal_credit_costs_covered
+    )
+    weeks = WEEKS_IN_YEAR * MONTHS_IN_YEAR / APRIL_TO_AUGUST
+    allocated = round_to_penny(costs / weeks, round_down=False) * weeks
+    current = exact_amount(
+        benunit("council_tax_reduction_working_age_childcare_deduction", period)
+    )
+    # Leave a capped deduction or a family outside the UC route alone.
+    weekly_pence = np.rint(round_to_penny(costs / WEEKS_IN_YEAR, False) * 100)
+    uncapped = np.rint(current * 100) == weekly_pence * WEEKS_IN_YEAR
+    return where(
+        early & ~other_child & uncapped,
+        max_(0, income + current - allocated),
+        income,
+    )
+
+
+def _scottish_september_award(formula):
+    """Keep reg 6 status and reg 57 income together through both means tests."""
+
+    @wraps(formula)
+    def calculate(benunit, period, parameters):
+        ordinary = formula(benunit, period, parameters)
+        rules = parameters(
+            period
+        ).gov.local_authorities.scotland.council_tax_reduction.working_age
+        if not rules.young_person_follows_universal_credit:
+            return ordinary
+        affected = (
+            is_scotland_scheme(benunit.household("country", period))
+            & ~benunit("council_tax_reduction_pensioner", period)
+            & benunit.any(benunit.members(PERIODS, period) == APRIL_TO_AUGUST)
+        )
+        if not affected.any():
+            return ordinary
+
+        # Annual tax credits cannot be placed in the periods when they
+        # were paid. Keep them with the annual child premium.
+        affected &= (benunit("child_tax_credit", period) <= 0) & (
+            benunit("working_tax_credit", period) <= 0
+        )
+        if not affected.any():
+            return ordinary
+
+        parts = september_parts(
+            benunit, period, "simulated_council_tax_reduction_benunit", lambda: ordinary
+        )
+        if parts is None:
+            return ordinary
+        return where(affected, weighted_amount(*parts), ordinary)
+
+    return calculate
+
+
 class simulated_council_tax_reduction_benunit(Variable):
     value_type = float
     entity = BenUnit
@@ -435,6 +510,7 @@ class simulated_council_tax_reduction_benunit(Variable):
         "https://www.newham.gov.uk/downloads/file/10753/council-tax-reduction-scheme-2026",
     )
 
+    @_scottish_september_award
     def formula(benunit, period, parameters):
         local_authority_parameters = parameters(period).gov.local_authorities
         england_pensioners_ctr = (
@@ -483,6 +559,13 @@ class simulated_council_tax_reduction_benunit(Variable):
                 benunit("council_tax_reduction_applicable_income", period),
             )
         )
+        if (
+            scotland_ctr.working_age.young_person_follows_universal_credit
+            and (scotland & ~has_pensioner).any()
+        ):
+            applicable_income = _allocate_childcare(
+                benunit, period, applicable_income, scotland_ctr.working_age
+            )
         non_dep_deductions = _exact_deductions(
             benunit("council_tax_reduction_non_dep_deductions", period)
         )
