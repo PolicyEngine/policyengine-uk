@@ -8,9 +8,7 @@ shared premium uses one list for the whole of Great Britain.
 
 from policyengine_uk.model_api import *
 from policyengine_uk.utils.supplied_inputs import is_supplied_input
-from policyengine_uk.variables.household.demographic.is_cared_for_by_carer_benefit_recipient import (
-    match_paid_carers,
-)
+from policyengine_uk.utils.hospital_carers import match_hospital_carers, resident_carers
 
 
 def receives_only(person, period, parameters, benefits):
@@ -80,7 +78,6 @@ def has_listed_carer(
     award_stopped,
     support_payment_counts,
     carer_element_counts,
-    possibly=False,
 ):
     """Whether this person has a carer, as is_cared_for_by_carer_benefit_recipient
     says, who isn't on a benefit that the scheme leaves out.
@@ -100,9 +97,8 @@ def has_listed_carer(
     ``award_stopped`` says whose carer's award stopped in hospital. The scheme
     counts that award, so a carer at home cares for somebody else.
 
-    ``possibly`` also counts a carer who isn't stated where both a carer on such a
-    benefit and one on a listed benefit are at home and could be theirs. It returns
-    the number of carers at home on listed benefits too.
+    Return definite and possible listed matches, the number of listed carers
+    at home and the match before checking which benefits the scheme lists.
     """
     variable = "is_cared_for_by_carer_benefit_recipient"
     cared_for = person(variable, period)
@@ -117,19 +113,14 @@ def has_listed_carer(
     others_unlisted = person.household.sum(unlisted) - unlisted
     others_listed = person.household.sum(listed) - listed
     listed_at_home = person.household.sum(listed)
+    matched = cared_for
     if not is_supplied_input(person, variable, period, cared_for):
         # The variable's formula worked out who is cared for, by a carer at home. It
         # leaves out the carer element of someone whose partner is paid for the same
         # person, and gives people a carer from their own family before one from
         # another family. A stated benefit counts only if such a carer gets one that
         # the scheme lists.
-        partner_receives = person.benunit.any(
-            person("is_claimant_or_partner", period) & receives
-        )
-        same_person = person.benunit(
-            "partners_care_for_same_severely_disabled_person", period
-        )
-        carer = receives | (carer_element & ~(same_person & partner_receives))
+        carer = resident_carers(person, period)
 
         def others(kind):
             kind = carer & kind
@@ -139,15 +130,14 @@ def has_listed_carer(
                 person.household.sum(kind) - kind,
             )
 
-        cared_for = match_paid_carers(person, period, left_out=award_stopped) & (
-            others(listed) > 0
-        )
+        matched = match_hospital_carers(person, period, award_stopped, carer, cared_for)
         others_unlisted = others(unlisted)
         others_listed = others(listed)
+        cared_for = matched & (others_listed > 0)
     stated = person("carer_benefit_for_caring_for_this_person", period)
     result = cared_for & where(
         stated == stated.possible_values.NOT_STATED,
-        (others_unlisted == 0) | (possibly & (others_listed > 0)),
+        others_unlisted == 0,
         stated_carer_benefit_counts(
             person,
             period,
@@ -155,4 +145,7 @@ def has_listed_carer(
             carer_element_counts=carer_element_counts,
         ),
     )
-    return (result, listed_at_home) if possibly else result
+    possible = result | (
+        cared_for & (stated == stated.possible_values.NOT_STATED) & (others_listed > 0)
+    )
+    return result, possible, listed_at_home, matched

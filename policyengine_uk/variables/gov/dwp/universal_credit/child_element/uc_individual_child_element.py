@@ -1,4 +1,5 @@
 from policyengine_uk.model_api import *
+from policyengine_uk.utils.uc_september import september_amount
 
 
 class uc_individual_child_element(Variable):
@@ -9,6 +10,7 @@ class uc_individual_child_element(Variable):
     definition_period = YEAR
     unit = GBP
 
+    @september_amount("uc_individual_child_element")
     def formula(person, period, parameters):
         p = parameters(period).gov.dwp.universal_credit.elements.child
         uc_child_index = person("uc_child_index", period)

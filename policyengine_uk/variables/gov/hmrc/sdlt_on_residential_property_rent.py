@@ -1,4 +1,5 @@
 from policyengine_uk.model_api import *
+from policyengine_uk.utils.lease_rent import sdlt_rent_due
 
 
 class sdlt_on_residential_property_rent(Variable):
@@ -15,10 +16,18 @@ class sdlt_on_residential_property_rent(Variable):
     reference = "https://www.legislation.gov.uk/ukpga/2003/14/schedule/5"
 
     def formula(household, period, parameters):
-        stamp_duty = parameters(period).gov.hmrc.stamp_duty
+        grant_dates = household("sdlt_lease_grant_date", period)
         rent_value = household("new_residential_lease_rent_net_present_value", period)
         already_charged = household(
             "new_residential_lease_rent_net_present_value_already_charged", period
         )
-        bands = stamp_duty.residential.rent
-        return max_(bands.calc(rent_value) - bands.calc(already_charged), 0)
+        stamp_duty = (
+            household.simulation.tax_benefit_system.parameters.gov.hmrc.stamp_duty
+        )
+        return sdlt_rent_due(
+            stamp_duty.residential.rent,
+            period,
+            grant_dates,
+            rent_value,
+            already_charged,
+        )

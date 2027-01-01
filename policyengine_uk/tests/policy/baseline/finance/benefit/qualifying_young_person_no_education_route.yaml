@@ -213,11 +213,9 @@
 
 - name: A lone parent with a 16-year-old outside education gets the child element and a work allowance.
   # 2026-27: born 6 April 2010, before 6 April 2017, so the higher first-child
-  # amount: GBP 351.88 a month x 12 = GBP 4,222.56. Responsibility for a
-  # qualifying young person gives the work allowance (reg. 22(1)(b)): no
-  # housing element, so GBP 710 a month x 12 = GBP 8,520. Maximum amount: the
-  # single 25-or-over standard allowance GBP 424.90 x 12 = GBP 5,098.80, plus
-  # the child element, = GBP 9,321.36.
+  # amount is 5 x 351.88 to August. Reg 22 gives 5 x 710 without housing.
+  # Maximum = 12 x 424.90 standard allowance + 1,759.40.
+  absolute_error_margin: 0.001
   period: 2026
   input:
     people:
@@ -234,12 +232,12 @@
       household:
         members: [parent, young_person]
   output:
-    uc_individual_child_element: [0, 4_222.56]
-    uc_child_element: 4_222.56
+    uc_individual_child_element: [0, 1_759.40]
+    uc_child_element: 1_759.40
     is_responsible_for_child_or_qualifying_young_person_for_universal_credit: true
     is_uc_work_allowance_eligible: true
-    uc_work_allowance: 8_520
-    uc_maximum_amount: 9_321.36
+    uc_work_allowance: 3_550
+    uc_maximum_amount: 6_858.20
     is_uc_benefit_cap_single_claimant_rate: false
 
 - name: A pensioner with a 16-year-old outside education gets the Pension Credit child addition.
@@ -267,13 +265,10 @@
     standard_minimum_guarantee: 12_376
     minimum_guarantee: 16_591.64
 
-- name: In 2025-26 the 16-year-old counts first under the two-child limit, and the youngest child loses the element.
-  # 2025-26: the 16-year-old (born 6 April 2009) is a qualifying young person
-  # through reg. 5(1)(a), so the eldest of three. The higher first-child
-  # amount: GBP 339 a month x 12 = GBP 4,068. The 7-year-old (born 6 April
-  # 2018): GBP 292.81 x 12 = GBP 3,513.72. The 5-year-old (born 6 April 2020,
-  # after 6 April 2017) is the third child, so no element (reg. 24A). Total
-  # GBP 7,581.72.
+- name: In 2025-26 the youngest gains the element from September under the two-child limit.
+  # Reg 24A gives 5 x 339 for the eldest, 12 x 292.81 for the second
+  # and 7 x 292.81 for the youngest. Both younger children were born after April 2017.
+  absolute_error_margin: 0.001
   period: 2025
   input:
     people:
@@ -295,9 +290,9 @@
         members: [parent, young_person, child_7, child_5]
   output:
     uc_child_index: [-1, 1, 2, 3]
-    uc_individual_child_element: [0, 4_068, 3_513.72, 0]
+    uc_individual_child_element: [0, 1_695, 3_513.72, 2_049.67]
     uc_is_child_limit_affected: [false, false, false, true]
-    uc_child_element: 7_581.72
+    uc_child_element: 7_258.39
 
 - name: A date of birth given for one person leaves another's age-placed date unchanged.
   # The 17-year-old's date of birth (15 September 2009) puts them in the
