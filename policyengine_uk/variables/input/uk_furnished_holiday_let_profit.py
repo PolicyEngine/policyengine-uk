@@ -11,7 +11,8 @@ class uk_furnished_holiday_let_profit(Variable):
     documentation = (
         "The part of this year's taxable property profit already included in "
         "property_income that comes from qualifying UK furnished holiday lets. "
-        "Enter the profit after deductions. Through 2024-25 it counts towards "
+        "Enter the profit after deductions, and after its share of the "
+        "property allowance and of any finance costs. Through 2024-25 it counts towards "
         "student loan repayments on a tax return even when other unearned "
         "income is £2,000 or less."
     )
