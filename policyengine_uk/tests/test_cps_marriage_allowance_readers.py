@@ -504,9 +504,6 @@ REVIEWED_READERS = {
         "gift_aid_charge.py": 2,
         # Trade profits, pensions and benefits sheltered after the transfer.
         "uc_income_tax.py": 1,
-        # The allowance without earnings, held while CTR leaves out income.
-        # Its tax still reads the total through the signed CPS transfer.
-        "council_tax_reduction_income_tax_on_other_counted_income.py": 1,
         "council_tax_reduction_scotland_self_employment_deductions.py": 1,
         # ESA's notional tax on profit, and its tax on pay (regs 96 and 99).
         "esa_exempt_work_earnings.py": 2,
@@ -522,9 +519,8 @@ REVIEWED_READERS = {
         "low_earners_pension_payment.py": 1,
         "makes_marriage_allowance_election.py": 3,
         "marriage_tax_reforms.py": 1,
-        # Held at the person's own amount while the tax on receipts that Housing
-        # Benefit doesn't count is worked out. The CPS transfer is calculated
-        # again from the reduced income and added to the allowances separately.
+        # HB and CTR hold the person's actual allowance. CTR also keeps the
+        # signed CPS transfer separately when comparing counted receipts.
         "part_2_tax.py": 2,
         # Whether a State Pension needed a tax return in 2015-16: the pensioner's
         # own allowance, after any Marriage Allowance they give up. The CPS
@@ -534,9 +530,6 @@ REVIEWED_READERS = {
         "unused_personal_allowance.py": 1,
     },
     "marriage_allowance": {
-        # The receipt without earnings, held in the same way. The CPS tax
-        # readers still leave it out for covered couples.
-        "council_tax_reduction_income_tax_on_other_counted_income.py": 1,
         "income_tax.py": 3,
         "income_tax_allocation.py": 1,
         "makes_marriage_allowance_election.py": 1,
