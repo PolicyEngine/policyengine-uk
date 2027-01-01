@@ -94,9 +94,9 @@ def test_receipt_and_cessation():
 
 @pytest.mark.parametrize("pension", [False, True])
 def test_a_carer_for_each_partner_keeps_the_shared_rate(pension):
-    # Schedule 3 paragraph 14(2)(b) and pension age paragraph 6(2)(b): no
-    # carer, or a carer for only one partner. Paragraphs 14(5) and 6(7) count
-    # the carer whose benefit the stay stopped.
+    # Schedule 3 paragraph 14(2)(b): no carer, or a carer for only one partner.
+    # Paragraph 14(5) counts the carer whose benefit the stay stopped.
+    # At pension age the stay never brings the one-bedroom rate.
     adult = {"age": 78, "state_pension": 13000} if pension else {}
     paid = {**adult, "aa_category": "HIGHER"} if pension else PAID
     patient = {**adult, ORDINARY: True}
@@ -111,7 +111,7 @@ def test_a_carer_for_each_partner_keeps_the_shared_rate(pension):
         (paid, {**patient, **stopped}),
         ({**patient, **stopped, **cared}, paid),
     )
-    expected = [False, False, True, True, True]
+    expected = [False, False] + [not pension] * 3
     assert sim.calculate(APPLIES, 2026).tolist() == expected
     # Maidstone A £102.37 and B £172.60, each for 52 weeks.
     assert sim.calculate("LHA_cap", 2026).tolist() == pytest.approx(
@@ -136,9 +136,28 @@ def test_award_first_made_in_hospital_was_never_stopped(pension, country):
         year=2025,
         country=country,
     )
-    # Northern Ireland's pension-age rule isn't in the model.
-    kept = not (pension and country == "NORTHERN_IRELAND")
+    kept = not pension
     assert sim.calculate(APPLIES, 2025).tolist() == [False, False, kept, kept]
+
+
+@pytest.mark.parametrize("country", ["ENGLAND", "SCOTLAND", "WALES"])
+def test_pensioners_keep_the_shared_rate_during_a_hospital_stay(country):
+    # SI 2006/214 regulation 13D(2)(a): the shared rate applies where neither
+    # partner has the premium "or" the partner is not a care leaver.
+    claimant = {"age": 78, "aa_category": "HIGHER", "housing_benefit_reported": 3000}
+    sim = homes(
+        (claimant, {"age": 76, ORDINARY: True}),
+        (claimant, {"age": 76, "aa_category": "HIGHER"}),
+        country=country,
+    )
+    assert sim.calculate(APPLIES, 2026).tolist() == [False, True]
+    # Paragraph 6(7) still gives the couple the premium: £86.05 x 52.
+    premium = sim.calculate("housing_benefit_severe_disability_premium", 2026)
+    assert premium[0] == pytest.approx(4474.6000, abs=0.001)
+    # Maidstone A, £102.37 x 52.
+    assert sim.calculate("housing_benefit", 2026)[0] == pytest.approx(
+        5323.2400, abs=0.001
+    )
 
 
 def test_resident_cannot_use_couple_deeming():
@@ -163,13 +182,12 @@ def test_resident_cannot_use_couple_deeming():
         ("NORTHERN_IRELAND", 2017, False, True, True),
         ("WALES", 2018, False, True, True),
         ("SCOTLAND", 2019, False, True, True),
-        ("SCOTLAND", 2026, True, True, True),
+        ("SCOTLAND", 2026, True, False, False),
         ("NORTHERN_IRELAND", 2026, True, False, False),
         ("ENGLAND", 2030, False, True, True),
     ],
 )
 def test_routes(country, year, pension, ordinary, modern):
-    # Northern Ireland has the same rule at pension age; the model lacks it.
     adult = {"age": 78, "state_pension": 13000} if pension else {}
     paid = {**adult, "aa_category": "HIGHER"} if pension else PAID
     sim = homes(
