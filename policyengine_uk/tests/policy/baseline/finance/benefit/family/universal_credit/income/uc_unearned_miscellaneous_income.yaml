@@ -148,10 +148,8 @@
     uc_unearned_income: 3_000
 
 - name: Royalties do not stop a payroll report being used
-  # The employer took 700. Miscellaneous income in earnings makes the model
-  # keep its own estimate, because the report leaves out the tax on it.
-  # Royalties are outside earnings, so the report stands: 15,600 - 700 -
-  # 242.40 = 14,657.60.
+  # The employer took 700, and reg. 55(5)(b) deducts what was paid. Royalties
+  # are outside earnings: 15,600 - 700 - 242.40 = 14,657.60.
   period: 2026
   absolute_error_margin: 0.01
   input:
@@ -204,10 +202,8 @@
     universal_credit: 3_930.36
 
 - name: A payroll report made usable by royalties can raise Universal Credit
-  # Counted as earnings, royalties of 100 make the model keep its own estimate:
-  # 15,700 - 20% x (15,700 - 12,570) - 242.40 = 14,831.60, and an award of
-  # 8,746.08 - 55% x 6,311.60 = 5,274.70. As unearned income they leave the
-  # employer's 900 usable: 15,600 - 900 - 242.40 = 14,457.60. Award 8,746.08 -
+  # The employer's 900 comes off, and the royalties of 100 count as unearned
+  # income: 15,600 - 900 - 242.40 = 14,457.60. Award 8,746.08 -
   # 55% x (14,457.60 - 8,520) - 100 = 8,746.08 - 3,265.68 - 100 = 5,380.40.
   period: 2026
   absolute_error_margin: 0.01
