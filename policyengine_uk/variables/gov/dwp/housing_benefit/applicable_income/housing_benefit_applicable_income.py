@@ -15,6 +15,7 @@ from policyengine_uk.variables.gov.dwp.housing_benefit.applicable_income._net_ea
     without_excluded_basic_income,
     legacy_applicable_income_tax,
     legacy_national_insurance,
+    payroll_tax_beyond_the_estimate,
 )
 from policyengine_uk.variables.gov.dwp.legacy_benefits_home_letting_income import (
     tax_on_disregarded_non_dependant_rent,
@@ -289,7 +290,7 @@ def hb_income_tax(
 
     # HB Regs 2006 Sch 5 para 1 and HB (SPC) Regs 2006 reg 33(12) disregard
     # tax on income the council takes into account.
-    return legacy_applicable_income_tax(
+    deducted = legacy_applicable_income_tax(
         benunit,
         period,
         parameters,
@@ -298,6 +299,12 @@ def hb_income_tax(
         estimated_tax=estimated_tax,
         counted_income_changes=counted_income_changes,
     )
+    if not pension_age.any():
+        return deducted
+    beyond = payroll_tax_beyond_the_estimate(
+        person, period, parameters, p.pension_contribution_deduction_rate
+    )
+    return deducted + benunit.sum(beyond * members)
 
 
 class housing_benefit_applicable_income(Variable):

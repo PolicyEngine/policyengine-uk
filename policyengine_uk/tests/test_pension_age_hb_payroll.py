@@ -15,8 +15,11 @@ NET = "housing_benefit_net_earnings"
 LIMIT = "housing_benefit_applied_standard_earnings_disregard"
 
 
-def couple(location, worker, reverse=False):
-    people = [dict(age=72, **worker), dict(age=72, private_pension_income=15_570)]
+def couple(location, worker, reverse=False, pension=15_570):
+    people = [
+        {"age": 72, **worker},
+        {"age": 72, "private_pension_income": pension},
+    ]
     return location, people[::-1] if reverse else people, 0, False
 
 
@@ -56,6 +59,62 @@ def test_pensioner_payroll_limits_housing_benefit():
         assert sim.calculate(name, 2026) == pytest.approx(expected * 8, abs=0.001)
 
 
+@pytest.mark.parametrize("reverse", [False, True])
+def test_tax_taken_from_a_small_wage_is_no_income(reverse):
+    cases, expected = [], []
+    for location, wage, tax, trade, pension, counted in (
+        (LOCATIONS[0], 400, 80, 20, 10_000, 20_000),
+        (NI_LOCATION, 400, 80, 0, 10_000, 20_000),
+        (NI_LOCATION, 519.99, 104, 0, 10_000, 20_000),
+        (NI_LOCATION, 520, 104, 0, 10_000, 20_000),
+        (NI_LOCATION, 520.01, 104, 0, 10_000, 20_000),
+        # The wage adds 20% of £130. £12,300 + £10,000 - £0 stays.
+        (NI_LOCATION, 400, 80, 0, 12_300, 22_300),
+    ):
+        worker = dict(
+            employment_income=wage,
+            employment_income_tax_paid=tax,
+            self_employment_income=trade,
+            private_pension_income=pension,
+        )
+        cases.append(couple(location, worker, reverse, 10_000))
+        expected.append(counted)
+    sim = Simulation(situation=situation(2026, cases, rent=13_000))
+    # Regs 33(12) and 36(2)(a): only the two pensions count.
+    assert sim.calculate(HB_INCOME, 2026) == pytest.approx(expected, abs=0.005)
+    # £13,000 - 65% x (£20,000 - £383.35 x 52) = £12,957.23.
+    assert sim.calculate("housing_benefit", 2026)[:5] == pytest.approx(
+        [12_957.2300] * 5, abs=0.005
+    )
+
+
+def test_trade_relief_before_april_2016():
+    # Reg 40(1) then allowed £10,600 alone: 20% of £1,000 = £200.
+    workers = [
+        dict(
+            employment_income=2_500,
+            is_blind=True,
+            claims_blind_persons_allowance=True,
+        ),
+        dict(employment_income=60, age=80),
+    ]
+    cases = [
+        couple(
+            LOCATIONS[0],
+            {
+                "employment_income_tax_paid": 0,
+                "self_employment_income": 11_600,
+                **worker,
+            },
+        )
+        for worker in workers
+    ]
+    sim = Simulation(situation=situation(2015, cases))
+    assert sim.calculate(NET, 2015) == pytest.approx(
+        [13_900.0000, 11_460.0000], abs=0.001
+    )
+
+
 def test_payroll_boundaries_and_trade():
     cases = []
     for location in (*LOCATIONS, NI_LOCATION):
@@ -63,7 +122,7 @@ def test_payroll_boundaries_and_trade():
             worker = dict(
                 employment_income=600,
                 employment_income_tax_paid=tax,
-                self_employment_income=-100,
+                trading_loss=100,
                 private_pension_income=15_000,
             )
             cases.append(couple(location, worker))

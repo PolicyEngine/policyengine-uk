@@ -170,6 +170,70 @@ def _legacy_payroll_report(
     return min_(reported, remaining), can_use_report
 
 
+def payroll_tax_for_earnings(
+    person,
+    period,
+    parameters,
+    statutory_pay_is_earnings,
+    pension_contribution_deduction_rate,
+):
+    """Tax that net earnings take off a person's pay and trade, where it was
+    reported, and whether it was."""
+    reported, use_report = _legacy_payroll_report(
+        person,
+        period,
+        parameters,
+        statutory_pay_is_earnings,
+        pension_contribution_deduction_rate,
+        hb_earnings_limit=statutory_pay_is_earnings,
+    )
+    profit = person("self_employment_income", period)
+    beside_profit = use_report & (profit > 0)
+    if statutory_pay_is_earnings and beside_profit.any():
+        # Pension-age HB regs 39(2)(b) and 40. Only the profit above
+        # personal reliefs bears notional tax, independently of PAYE.
+        hmrc = parameters(period).gov.hmrc.income_tax
+        rate = uk_or_scottish_basic_rate(person, period, hmrc.rates)
+        reliefs = personal_reliefs_for_income_tax(
+            person, period, include_marriage_allowance=True
+        )
+        reduction = person("married_couples_allowance_deduction", period)
+        if period.start.year < 2016:
+            # Until 5 April 2016 reg 40(1) allowed the ordinary personal
+            # relief alone (SI 2016/233 reg 5(5)).
+            reliefs = min_(reliefs, hmrc.allowances.personal_allowance.amount)
+            reduction = 0
+        trade_tax = max_(0, rate * max_(0, profit - reliefs) - reduction)
+        reported = reported + where(beside_profit, trade_tax, 0)
+    return reported, use_report
+
+
+def payroll_tax_beyond_the_estimate(
+    person, period, parameters, pension_contribution_deduction_rate
+):
+    """Pension-age tax taken from earnings above what the model says they add.
+
+    Net earnings use the report in Northern Ireland and beside a trade, while
+    the deduction from counted income keeps the estimate there. Without this
+    the difference would count as income (SI 2006/214 regs 33(12), 36(2)(a))."""
+    tax, use_report = payroll_tax_for_earnings(
+        person, period, parameters, True, pension_contribution_deduction_rate
+    )
+    if use_report.any():
+        _, in_deduction = _legacy_payroll_report(
+            person, period, parameters, True, pension_contribution_deduction_rate
+        )
+        use_report = use_report & ~in_deduction
+    if not use_report.any():
+        return np.zeros(person.count)
+    estimate = max_(
+        0,
+        person("income_tax_before_winter_fuel_payment_charge", period)
+        - person("pension_credit_income_tax_without_earnings", period),
+    )
+    return where(use_report, max_(0, tax - estimate), 0)
+
+
 def _income_tax_after_reductions(person, period):
     """Income tax without the Step 7 charges, which are not tax on income."""
     return max_(
@@ -638,29 +702,13 @@ def person_net_earnings(
         tax = where(supplement_beside_pay, max_(0, tax - added), tax)
     income_tax = tax * min_(earnings_share, 1)
     if use_reported_employment_tax:
-        reported, use_report = _legacy_payroll_report(
+        reported, use_report = payroll_tax_for_earnings(
             person,
             period,
             parameters,
             statutory_pay_is_earnings,
             pension_contribution_deduction_rate,
-            hb_earnings_limit=statutory_pay_is_earnings,
         )
-        reported_with_profit = use_report & (self_employment_income > 0)
-        if statutory_pay_is_earnings and reported_with_profit.any():
-            # Pension-age HB regs 39(2)(b) and 40. Only the profit above
-            # personal reliefs bears notional tax, independently of PAYE.
-            rates = parameters(period).gov.hmrc.income_tax.rates
-            rate = uk_or_scottish_basic_rate(person, period, rates)
-            reliefs = personal_reliefs_for_income_tax(
-                person, period, include_marriage_allowance=True
-            )
-            trade_tax = max_(
-                0,
-                rate * max_(0, self_employment_income - reliefs)
-                - person("married_couples_allowance_deduction", period),
-            )
-            reported = reported + where(reported_with_profit, trade_tax, 0)
         income_tax = where(use_report, reported, income_tax)
     if statutory_pay_is_earnings:
         national_insurance = add(
