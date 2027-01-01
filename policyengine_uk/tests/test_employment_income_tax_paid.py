@@ -474,7 +474,7 @@ def test_uc_report_replaces_the_full_non_trade_estimate():
     # the £1,600 attributed to £4,000 of other earnings at 40%.
     assert amount(reported, "uc_earned_income") - amount(
         control, "uc_earned_income"
-    ) == pytest.approx(PAYE + 1_600 - 7_000, abs=0.01)
+    ) == pytest.approx(PAYE + 1_600 - 7_000, abs=0.001)
 
 
 def test_reported_payroll_reaches_pension_age_housing_benefit():
