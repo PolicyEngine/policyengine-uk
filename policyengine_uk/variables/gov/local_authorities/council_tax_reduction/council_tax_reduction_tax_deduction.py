@@ -1,10 +1,11 @@
 from policyengine_uk.model_api import *
+from policyengine_uk.utils.carried_interest import assessed_without_carried_interest
 from policyengine_uk.variables.gov.dwp.housing_benefit.applicable_income._net_earnings import (
     legacy_national_insurance,
 )
 from policyengine_uk.utils.part_2_capital import ctr_part_2_income
 from policyengine_uk.utils.part_2_tax import tax_on_disregarded_income
-from policyengine_uk.utils.uc_income_tax import uc_payroll_report
+from policyengine_uk.utils.uc_income_tax import ctr_payroll_report
 from policyengine_uk.variables.gov.dwp.housing_benefit.applicable_income._net_earnings import (
     without_excluded_basic_income,
 )
@@ -49,7 +50,7 @@ def _oxford_payroll_report(benunit, period, parameters, oxford, members):
     to 27: every assessed applicant before Appendix 3, and one without an award
     of Universal Credit since."""
     person = benunit.members
-    reported, use_report = uc_payroll_report(person, period, parameters)
+    reported, use_report = ctr_payroll_report(person, period, parameters)
     use_report &= members & benunit.project(oxford)
     if not use_report.any():
         return reported, use_report
@@ -211,6 +212,11 @@ class council_tax_reduction_tax_deduction(Variable):
 
     @without_excluded_basic_income(ctr=True)
     def formula(benunit, period, parameters):
+        without = assessed_without_carried_interest(
+            benunit, period, "council_tax_reduction_tax_deduction"
+        )
+        if without is not None:
+            return without
         person = benunit.members
         members = person("is_council_tax_reduction_applicant_or_partner", period)
 

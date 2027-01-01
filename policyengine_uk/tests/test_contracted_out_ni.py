@@ -92,10 +92,12 @@ def test_under_21_zero_secondary_rate():
     [
         # £3,237.65 less 12% of £136, which the £33.15 rebate absorbs.
         (8_200, 3_221.33),
-        # 12% of £294.79 and 1.4% of £2,526.79 are both £35.37.
+        # 12% of £294.79 rounds to £35.37 and 1.4% of £2,526.79 to £35.38.
         (8_358.79, 3_202.28),
-        (8_358.80, 3_441.55),
-        # One even job pays £385.97, so nil means separate jobs, none of
+        # Regs 12 and 100(4): (£35.376 − £35.3752) / 12 rounds to nil.
+        # Deduct £35.376 from £3,237.65 before rounding.
+        (8_358.80, 3_202.2740),
+        # One even job pays £385.92, so nil means separate jobs, none of
         # them above £672 a month. The ordinary charge stands.
         (12_000, 3_441.55),
         (24_120, 3_441.55),
@@ -172,9 +174,10 @@ def test_esa_permitted_work(sick_pay):
     sim.set_input("employee_pension_contributions", 2015, [6_960])
     sim.set_input("statutory_sick_pay", 2015, [sick_pay])
     sim.set_input("weekly_hours", 2015, [15])
-    # NI = £112.80 less 1.4% of £3,168.
+    # SI 2001/1004 regs 11–12: (750 - 672) x 12% - (750 - 486) x 1.4%
+    # = £5.664 -> £5.66 each month, or £67.92 a year.
     assert sim.calculate("esa_exempt_work_earnings", 2015)[0] == pytest.approx(
-        (9_000 - 68.448 - 3_480) / 52, abs=0.0001
+        (9_000 - 67.92 - 3_480) / 52, abs=0.0001
     )
     assert sim.calculate("esa_income_claimant_remunerative_work", 2015)[0]
 
@@ -262,6 +265,21 @@ def test_carers_allowance_counts_the_lower_contribution(contracted):
     sim.set_input("care_hours", 2015, np.array([40.0]))
     allowance = sim.calculate("carers_allowance", 2015)[0]
     assert allowance == pytest.approx(0 if contracted else 62.10 * 52, abs=0.01)
+
+
+@pytest.mark.parametrize("offset", [-1, 0, 1])
+def test_contracted_out_director_carer_limit(offset):
+    # (25,004.71 - 8,060) x 12% less (25,004.71 - 5,824) x 1.4%
+    # gives £1,764.84. Net £5,720.515 is just below £110.01 a week.
+    sim = simulation(25_004.71, director=True)
+    sim.set_input("employee_pension_contributions", 2015, np.array([24_004.71]))
+    sim.set_input("care_hours", 2015, np.array([40]))
+    sim.set_input(
+        "carers_allowance_care_charges", 2015, np.array([5517 - offset * 0.52])
+    )
+    assert sim.calculate("carers_allowance", 2015)[0] == pytest.approx(
+        62.10 * 52 if offset <= 0 else 0, abs=0.001
+    )
 
 
 def test_negative_primary_rate_outside_scheme():

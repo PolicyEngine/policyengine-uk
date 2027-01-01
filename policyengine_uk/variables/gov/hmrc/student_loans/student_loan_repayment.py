@@ -35,7 +35,9 @@ class student_loan_repayment(Variable):
         "a return, unearned income (interest, dividends, rent, "
         "miscellaneous income and contribution-based Jobseeker's Allowance) "
         "counts only where it is over £2,000 in the year, and then all of it "
-        "does. Incapacity Benefit and Employment and Support Allowance never "
+        "does. Until 2024-25 the profit of a UK furnished holiday let "
+        "(uk_furnished_holiday_let_profit) always counts and isn't part of "
+        "that £2,000 (reg. 29(4)(c) and (5)(b)). Incapacity Benefit and Employment and Support Allowance never "
         "count. student_loan_repaid_through_tax_return says whom the model takes "
         "to file; enter files_tax_return for anyone else who does."
     )

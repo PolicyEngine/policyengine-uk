@@ -8,6 +8,10 @@ from policyengine_uk.variables.household.demographic.highest_education import (
     EducationType,
 )
 from policyengine_uk.utils.dates import birth_day
+from policyengine_uk.utils.reform_roles import entered
+from policyengine_uk.utils.supplied_inputs import supplied_rows
+from policyengine_uk.variables.gov.dwp.CTC_maximum_rate import CTC_maximum_rate
+from policyengine_uk.variables.gov.dwp.WTC_maximum_rate import WTC_maximum_rate
 from policyengine_uk.variables.gov.dwp._tax_credit_rates import days_in_tax_year
 
 
@@ -30,7 +34,37 @@ def childcare_end_year(person, period, parameters):
     p = parameters(
         period
     ).gov.dwp.tax_credits.working_tax_credit.childcare_child_age_limit
-    disabled = person("is_disabled_for_benefits", period) | person("is_blind", period)
+    # Reg 14(4) lists PIP but not ADP. CDP counts only from 6 April 2020.
+    # Zero payments alone can be defaults. A completed PIP assessment
+    # distinguishes no award from no information (-1 for unassessed),
+    # unless a hospital stay stopped the award (reg 14(4)(a) and (d)).
+    assessed = (person("pip_dl_points", period) >= 0) & (
+        person("pip_m_points", period) >= 0
+    )
+    if assessed.any():
+        stopped = person("disability_benefit_stopped_by_hospital_stay", period)
+        kinds = stopped.possible_values
+        assessed &= ~(
+            person("would_receive_aa_or_dla_care_but_for_hospital_stay", period)
+            | (
+                person(
+                    "would_receive_pip_adp_padp_or_scottish_adult_dla_but_for_hospital_stay",
+                    period,
+                )
+                & (
+                    (stopped == kinds.PERSONAL_INDEPENDENCE_PAYMENT)
+                    | (stopped == kinds.NOT_STATED)
+                )
+            )
+        )
+    evidence = (
+        assessed
+        | (person("adult_disability_payment", period) > 0)
+        | (person("child_disability_payment", period) > 0)
+    )
+    disabled = person("is_blind", period) | (
+        person("is_disabled_for_benefits", period) & ~evidence
+    )
     for benefit in p.disabled_child_benefits:
         disabled |= person(benefit, period) > 0
     # The parameters give the first excluded age, one above the birthday.
@@ -39,7 +73,55 @@ def childcare_end_year(person, period, parameters):
     )
 
 
-def child_days(person, period, parameters):
+def annual_assessment(person, period):
+    """An entered assessment gives no breakdown across a birth."""
+    units = person.simulation.populations["benunit"]
+    annual = np.zeros(units.count, dtype=bool)
+    for name in (
+        "WTC_maximum_rate",
+        "CTC_maximum_rate",
+        *WTC_maximum_rate.adds,
+        *CTC_maximum_rate.adds,
+    ):
+        annual |= supplied_rows(units, name, period)
+    for name in (
+        "is_CTC_child_limit_exception",
+        "is_CTC_child_element_included",
+        "is_CTC_child_limit_own_exception",
+        "is_CTC_child_limit_exempt",
+        "ctc_child_limit_position",
+    ):
+        annual |= units.any(supplied_rows(person, name, period))
+    return units.project(annual)
+
+
+def birth_offsets(person, period, parameters):
+    """First possible day of responsibility, zero for unobserved birthdays."""
+    year = period.start.year
+    offsets = np.zeros(person.count, dtype=np.int64)
+    if year < 2015 or not parameters(period).gov.dwp.tax_credits.active:
+        return offsets
+    observed = np.zeros(person.count, dtype=bool)
+    if entered(person, "date_of_birth", period):
+        observed |= person("date_of_birth", period) > 0
+    if entered(person, "months_since_last_birthday", period):
+        months = person("months_since_last_birthday", period)
+        observed |= (months != 6) & (months > 0)
+    if not observed.any():
+        return offsets
+    dates = birth_day(person, period)[observed].astype(np.int64)
+    months = ((dates // 10000 - 1970) * 12 + dates // 100 % 100 - 1).astype(
+        "datetime64[M]"
+    )
+    fiscal_start = np.datetime64(f"{year}-04-06")
+    elapsed = (months.astype("datetime64[D]") - fiscal_start).astype(int)
+    offsets[observed] = np.clip(elapsed + dates % 100 - 1, 0, days_in_tax_year(period))
+    if offsets.any():
+        offsets[annual_assessment(person, period)] = 0
+    return offsets
+
+
+def child_ends(person, period, parameters):
     """Days of responsibility, retaining the annual education and extension inputs."""
     child = person("is_child_or_qualifying_young_person_for_child_tax_credit", period)
     days = days_in_tax_year(period)
@@ -66,10 +148,27 @@ def child_days(person, period, parameters):
     return child * np.where(ends & ~continuing & ~extension, last, days)
 
 
-def parent_days(benunit, period, parameters):
+def child_days(person, period, parameters):
+    return np.maximum(
+        0,
+        child_ends(person, period, parameters)
+        - birth_offsets(person, period, parameters),
+    )
+
+
+def parent_days(benunit, period, parameters, qualifying=None):
     days = days_in_tax_year(period)
-    last = benunit.max(child_days(benunit.members, period, parameters))
-    return np.where(last > 0, last, days)
+    ends = child_ends(benunit.members, period, parameters)
+    starts = birth_offsets(benunit.members, period, parameters)
+    if qualifying is not None:
+        ends = ends * qualifying
+    # Existing children cover a prefix, newborns a suffix. Count overlap once.
+    prefix = benunit.max(ends * (starts == 0))
+    suffix = benunit.max(np.where(starts > 0, np.maximum(0, ends - starts), 0))
+    covered = np.minimum(days, prefix + suffix)
+    if qualifying is not None:
+        return covered
+    return np.where(benunit.any(ends > 0), covered, days)
 
 
 def worker_days(benunit, period, parameters):
@@ -133,7 +232,8 @@ def included_children(benunit, period, parameters, remaining):
     )
 
 
-def child_element_days(benunit, period, parameters, durations):
+def annual_child_element_days(benunit, period, parameters, durations):
+    """Count from April, retaining school leavers' August end dates."""
     total = days_in_tax_year(period)
     count = benunit.sum(benunit.members("is_CTC_child_element_included", period))
     result = count * total
@@ -143,3 +243,34 @@ def child_element_days(benunit, period, parameters, durations):
             result += (later - count) * (total - end)
             count = later
     return result
+
+
+def child_element_days(benunit, period, parameters, durations):
+    result = annual_child_element_days(benunit, period, parameters, durations)
+    starts = birth_offsets(benunit.members, period, parameters)
+    affected = benunit.any((starts > 0) & (durations > 0))
+    if not affected.any():
+        return result
+    revised = 0
+    for start, end, present in child_intervals(benunit, period, starts, durations):
+        count = included_children(benunit, period, parameters, present)
+        revised += count * (end - start)
+    return np.where(affected, revised, result)
+
+
+def child_intervals(benunit, period, starts, ends, *, care=False):
+    """Advance each unit to its next event, grouping simultaneous births."""
+    days = days_in_tax_year(period)
+    start = np.zeros(benunit.count, dtype=np.int64)
+    while np.any(start < days):
+        current = benunit.project(start)
+        present = (starts <= current) & (current < ends)
+        event = np.where(starts > current, starts, np.where(present, ends, days))
+        # A family without members has no event: its minimum is infinite, and
+        # some processors turn that into a negative whole number.
+        end = np.minimum(benunit.min(event), days).astype(np.int64)
+        if care:
+            change = childcare_days(period)
+            end = np.where(start < change, np.minimum(end, change), end)
+        yield start, end, present
+        start = end
