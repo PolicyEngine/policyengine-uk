@@ -549,8 +549,10 @@ REVIEWED_READERS = {
         # Four routed reads, three uses of the resulting allocation column, one
         # rounding check of the raw aggregate and its components, and two for the
         # 2015-16 limits: they work the raw aggregate from the amounts entered,
-        # and leave out anyone whose routed aggregate differs.
-        "income_tax_allocation.py": 10,
+        # and leave out anyone whose routed aggregate differs. One more names the
+        # fractions of a penny that the entries behind the aggregate lost. A
+        # transfer is worked out, not entered, so it has none.
+        "income_tax_allocation.py": 11,
         # Recovers the pennies of taxed income the model already holds. Where a
         # CPS transfer makes the aggregate differ from the allowances used, the
         # result isn't near that income and the held amount stays.
