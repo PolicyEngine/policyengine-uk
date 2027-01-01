@@ -299,8 +299,21 @@ def observation_years(person, period):
 
 
 def _report_age_given(person, period, when):
-    rows = supplied_rows(person, "age", when)
-    return rows & split_amount_rows(person, "age", when, rows)
+    """Keep an age carried into the report unless a later age dates it."""
+
+    def entered(at):
+        rows = supplied_rows(person, "age", at)
+        return rows & split_amount_rows(person, "age", at, rows)
+
+    given = entered(when)
+    if not given.all():
+        undated = ~given & ~entered(period)
+        if undated.any():
+            holder = person.get_holder("age")
+            for earlier in holder.get_input_periods(person.simulation.branch_name):
+                if earlier.start < when.start:
+                    given |= undated & entered(earlier)
+    return given
 
 
 def report_age_and_basic_status(person, period, year):

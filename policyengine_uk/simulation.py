@@ -1565,6 +1565,7 @@ class Simulation(CoreSimulation):
             FLAT_SHARE,
             ADDON_WEEKLY_BASE,
             "state_pension_reported",
+            "age",
             "benunit_rent",
             "is_claimant_or_partner",
             "pip_m_category",
