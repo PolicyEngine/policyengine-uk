@@ -370,7 +370,7 @@ def test_uk_holiday_let_profit_on_return():
     )
     assert repayments(
         [borrower, dict(borrower, savings_interest_income=1_000)], 2024
-    ) == pytest.approx([630.90, 630.90], abs=0.01)
+    ) == pytest.approx([630.90, 630.90], abs=0.001)
 
 
 @pytest.mark.parametrize("year, threshold", [(2024, 24_990), (2025, 26_065)])
@@ -399,7 +399,7 @@ def test_holiday_let_and_other_unearned_income(year, threshold):
             if other > 2_000:
                 counted += other
             expected.append(0.09 * (30_000 + counted - threshold))
-    assert repayments(borrowers, year) == pytest.approx(expected, abs=0.01)
+    assert repayments(borrowers, year) == pytest.approx(expected, abs=0.001)
 
 
 @pytest.mark.parametrize("region", REGIONS)
@@ -429,7 +429,7 @@ def test_holiday_let_plan_thresholds_and_caps(region):
         borrowers.append(dict(borrowers[3], student_loan_balance=balance))
         expected.append(min(180, balance))
     actual = repayments(borrowers, 2024, region=region)
-    assert actual == pytest.approx(expected, abs=0.01)
+    assert actual == pytest.approx(expected, abs=0.001)
     assert np.all(actual[2:16:4] > 0)
 
 
@@ -455,7 +455,7 @@ def test_holiday_let_profit_bounded_by_taxable_property_profit():
     ]
     counted = [0, 0, 0, 0.01, 1_999.99, 2_000, 2_000, 2_000]
     assert repayments(cases, 2024) == pytest.approx(
-        [0.09 * (5_010 + amount) for amount in counted], abs=0.01
+        [0.09 * (5_010 + amount) for amount in counted], abs=0.001
     )
 
 

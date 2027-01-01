@@ -986,7 +986,7 @@ def test_holiday_let_does_not_decide_filing(year, payroll, annual, reverse):
     neighbour = dict(borrower, files_tax_return=False)
     s = simulate([couple, [neighbour]], year)
     assert s.calculate("student_loan_repayment", year) == pytest.approx(
-        [*expected, payroll], abs=0.01
+        [*expected, payroll], abs=0.001
     )
 
 
