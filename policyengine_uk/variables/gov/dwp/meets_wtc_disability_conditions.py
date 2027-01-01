@@ -21,7 +21,7 @@ class meets_wtc_disability_conditions(Variable):
             person("is_disabled_for_benefits", period)
             | (person("pip", period) > 0)
             | (person("dla", period) > 0)
-            | (person("attendance_allowance", period) > 0)
+            | (person("attendance_allowance_for_annual_tests", period) > 0)
             | (person("armed_forces_independence_payment", period) > 0)
         )
         wtc = parameters(period).gov.dwp.tax_credits.working_tax_credit

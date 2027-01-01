@@ -10,10 +10,15 @@ from policyengine_uk.model_api import *
 from policyengine_uk.utils.benefit_cap import uc_cap_exempt_share
 from policyengine_uk.variables.gov.dwp.universal_credit._assessment_periods import (
     adds_up,
+    allowance_adjustment_by_period,
     awards_by_period,
     benefit_cap_reductions_by_period,
     nearest_penny,
     spread_over_awards,
+    supplied,
+)
+from policyengine_uk.variables.gov.dwp.universal_credit.deductions.uc_deduction_rate import (
+    deduction_rate_for_allowance,
 )
 
 
@@ -100,14 +105,18 @@ def allocate_uc_reductions(
     )
 
 
-def _deduction_demand(benunit, period):
+def _deduction_demand(benunit, period, parameters, allowance_adjustment=0):
+    allowance = benunit("uc_standard_allowance", period) + allowance_adjustment
+    rate = benunit("uc_deduction_rate", period)
+    # A final rate entered by the caller is a percentage throughout.
+    # Otherwise keep advance instalments fixed as the allowance changes.
+    if np.any(allowance_adjustment) and not supplied(
+        benunit, period, ["uc_deduction_rate"]
+    ):
+        rate = deduction_rate_for_allowance(benunit, period, parameters, allowance)
     # No debt is repaid from an award only a reform creates
     # (uc_award_carries_deductions), whatever the rate, supplied or not.
-    return (
-        benunit("uc_deduction_rate", period)
-        * benunit("uc_standard_allowance", period)
-        * benunit("uc_award_carries_deductions", period)
-    )
+    return rate * allowance * benunit("uc_award_carries_deductions", period)
 
 
 def uc_reductions_by_period(benunit, period, parameters, *, apply_grace=True):
@@ -132,11 +141,14 @@ def uc_reductions_by_period(benunit, period, parameters, *, apply_grace=True):
         capped,
         spread_over_awards(cap_reduction, awards),
     )
+    adjustment = allowance_adjustment_by_period(benunit, period, parameters)
     deductions, cap_reductions = allocate_uc_reductions(
         awards,
         capped,
         # SI 2013/380 Sch 6 para 1(2), before the penny floor.
-        nearest_penny(_deduction_demand(benunit, period) / MONTHS_IN_YEAR),
+        nearest_penny(
+            _deduction_demand(benunit, period, parameters, adjustment) / MONTHS_IN_YEAR
+        ),
         benunit("uc_maximum_reduction", period) / MONTHS_IN_YEAR,
         p.minimum_payable,
         # The entry counts the months of a grace period and doesn't say which
@@ -155,7 +167,7 @@ def uc_reductions(benunit, period, parameters, *, apply_grace=True):
     deductions, cap_reduction = allocate_uc_reductions(
         benunit("universal_credit_pre_benefit_cap", period),
         benunit("uc_benefit_cap_reduction", period),
-        _deduction_demand(benunit, period),
+        _deduction_demand(benunit, period, parameters),
         benunit("uc_maximum_reduction", period),
         p.minimum_payable * MONTHS_IN_YEAR,
         uc_cap_exempt_share(benunit, period, parameters) if apply_grace else 0,

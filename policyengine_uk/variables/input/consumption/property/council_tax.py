@@ -6,7 +6,8 @@ class council_tax(Variable):
     entity = Household
     label = "Council Tax"
     documentation = (
-        "Gross annual Council Tax liability before Council Tax Reduction. "
+        "Annual Council Tax liability after discounts and before Council "
+        "Tax Reduction. "
         "This is currently supplied by the household dataset rather than "
         "recomputed from local authority council tax schedules."
     )
