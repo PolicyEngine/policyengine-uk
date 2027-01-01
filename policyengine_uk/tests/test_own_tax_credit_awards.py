@@ -241,16 +241,17 @@ def test_sixteenth_birthday_boundaries():
                 **{report: 0.01},
             )
             units.append([parent, young])
-    # Cases D and F apply from the first tax year starting at age 16.
-    # An explicit zero date leaves the annual age test in place.
+    # Rule 4, Cases D and F cannot apply before 16. With a zero date,
+    # zero months places the birthday on 6 October. The annual proxy
+    # keeps 365 x (£1.50 + £9.47 + £11.43) under SI 2002/2008 reg 8.
     sim = families(*units)
     assert sim.calculate("child_tax_credit", 2024).tolist() == pytest.approx(
-        [0.0000, 0.0000, 8176.0000, 8176.0000, 0.0000] * 2, abs=0.001
+        [0.0000, 0.0000, 8176.0000, 8176.0000, 8176.0000] * 2, abs=0.001
     )
-    # A date derived from age alone can also fall on 6 October.
+    # Omitting the date gives the same 6 October birthday and annual award.
     young = student(age=16, months_since_last_birthday=0, working_tax_credit_reported=1)
     sim = families([parent, young])
-    assert sim.calculate("child_tax_credit", 2024).tolist() == [0.0000]
+    assert sim.calculate("child_tax_credit", 2024).tolist() == [8176.0000]
 
 
 @pytest.mark.parametrize("year", [2003, 2013, 2014, 2015])
@@ -287,3 +288,42 @@ def test_adult_child_credit_correction(year):
     expected = [year >= 2015, year >= 2015, True, True, False, False]
     for claim in ("would_claim_CTC", "would_claim_WTC"):
         assert sim.calculate(claim, year).tolist() == expected * 2
+
+
+@pytest.mark.parametrize("reverse", [False, True])
+def test_sixteenth_birthday_by_months(reverse):
+    parent = {"age": 35, "weekly_hours": 0, "child_tax_credit_reported": 1}
+    young = student(age=16, working_tax_credit_reported=1)
+    units = [
+        [parent, {**young, "months_since_last_birthday": months}] for months in range(8)
+    ]
+    sim = families(*units, [parent, young], reverse=reverse)
+    # October back to May is after 6 April. Six months (also the
+    # age-only default) lands on it. Annual CTC is 365 x £22.40.
+    assert sim.calculate("child_tax_credit", 2024).tolist() == pytest.approx(
+        [8176.0000] * 6 + [0.0000] * 3, abs=0.001
+    )
+
+
+@pytest.mark.parametrize("reverse", [False, True])
+def test_sixteenth_birthday_entries_are_personal(reverse):
+    parent = {"age": 35, "child_tax_credit_reported": 1}
+    young = student(age=16, child_tax_credit_reported=0.01)
+    october = {**young, "months_since_last_birthday": 0}
+    april = {**october, "date_of_birth": 20080406}
+    late = {**young, "date_of_birth": 20081006, "months_since_last_birthday": 7}
+    defaults = {**young, "date_of_birth": 0, "months_since_last_birthday": 6}
+    sim = families(
+        [parent, october, april],
+        [parent, late, defaults],
+        [parent, young],
+        reverse=reverse,
+    )
+    # The date takes precedence. Only the October birthdays count.
+    expected = [[False, True, False], [False, True, False], [False, False]]
+    included = sim.calculate(
+        "is_child_or_qualifying_young_person_for_child_tax_credit", 2024
+    )
+    assert included.tolist() == [
+        value for unit in expected for value in (unit[::-1] if reverse else unit)
+    ]

@@ -1,6 +1,6 @@
 from policyengine_uk.model_api import *
 from policyengine_uk.utils.dates import birth_day
-from policyengine_uk.utils.supplied_inputs import is_supplied_input
+from policyengine_uk.utils.supplied_inputs import supplied_rows
 
 
 class is_child_or_qualifying_young_person_for_child_tax_credit(Variable):
@@ -45,20 +45,25 @@ class is_child_or_qualifying_young_person_for_child_tax_credit(Variable):
         )
         child = person("is_child_for_child_tax_credit", period)
         young_person = person("is_qualifying_young_person_for_child_tax_credit", period)
-        # Cases D and F cannot remove days before the 16th birthday.
-        # Keep the annual award if an entered date puts that birthday
-        # after 6 April. An inferred birthday must not change the age test.
-        excluded = own_award & young_person & ~child
-        if excluded.any():
-            limit = parameters(period).gov.dwp.tax_credits.child_tax_credit.eligibility
-            cutoff = (period.start.year - limit.child_age_limit) * 10000 + 406
-            birth = person("date_of_birth", period)
-            if (excluded & (birth > cutoff)).any() and is_supplied_input(
-                person, "date_of_birth", period, birth
-            ):
-                own_award &= (birth == 0) | (birth_day(person, period) <= cutoff)
-        return (
-            (child | (young_person & ~own_award))
+        eligible = (
+            (child | young_person)
             & ~person("is_claimant_or_partner", period)
             & ~person("is_looked_after_child", period)
         )
+        excluded = eligible & own_award & ~child
+        # Cases D and F cannot remove days before the 16th birthday.
+        # Keep the annual award when a date or months entered for the
+        # year place that birthday after 6 April. Ignore survey estimates.
+        if excluded.any():
+            limit = parameters(period).gov.dwp.tax_credits.child_tax_credit.eligibility
+            cutoff = (period.start.year - limit.child_age_limit) * 10000 + 406
+            later = excluded & (birth_day(person, period) > cutoff)
+            if later.any():
+                dated = later & (person("date_of_birth", period) > 0)
+                if dated.any():
+                    entered = supplied_rows(person, "date_of_birth", period)
+                    excluded &= ~(dated & entered)
+                if (later & excluded).any():
+                    months = supplied_rows(person, "months_since_last_birthday", period)
+                    excluded &= ~(later & months)
+        return eligible & ~excluded
