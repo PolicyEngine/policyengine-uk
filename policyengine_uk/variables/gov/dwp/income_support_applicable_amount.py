@@ -1,4 +1,21 @@
 from policyengine_uk.model_api import *
+from policyengine_uk.variables.gov.dwp.income_support_counts_untaxed_benefits import (
+    has_stopped_carer,
+    has_untaxed_payment,
+)
+from policyengine_uk.variables.household.demographic.country import Country
+
+
+def pensioner_premium_applies(benunit, period):
+    """Mixed-age couples, except where NI payments remain uncounted or the
+    severe disability premium misses a carer stopped by a hospital stay."""
+    person = benunit.members
+    adult = person("is_claimant_or_partner", period)
+    pensioner = person("has_attained_state_pension_credit_qualifying_age", period)
+    mixed = benunit.any(adult & pensioner) & benunit.any(adult & ~pensioner)
+    ni = benunit.household("country", period) == Country.NORTHERN_IRELAND
+    uncounted = ni & has_untaxed_payment(benunit, period)
+    return mixed & ~uncounted & ~has_stopped_carer(benunit, period)
 
 
 class income_support_applicable_amount(Variable):
@@ -56,10 +73,21 @@ class income_support_applicable_amount(Variable):
         # IS Regs 1987 Sch 2 Part III: the pension-age HB and CTR schedules
         # never apply to Income Support.
         premiums = benunit("working_age_benefits_premiums", period)
-        # Sch 2 paras 11 and 12(1)(a)(i). Keep the shared HB and CTR
-        # premium unchanged and never give the disability premium twice.
-        extra = benunit("income_support_disability_premium", period) - benunit(
-            "disability_premium", period
+        shared = benunit("disability_premium", period)
+        disability = benunit("income_support_disability_premium", period)
+        ordinary = personal_allowance + (premiums + (disability - shared))
+        if period.start.year < 2015:
+            return ordinary
+
+        # Sch 2 paras 5, 9, 9A, 10 and 15. All three pensioner rates match
+        # the full ESA couple premium. Only the younger adult can claim IS.
+        applies = pensioner_premium_applies(benunit, period)
+        weekly = parameters(period).gov.dwp.ESA.income.couple_pensioner_premium
+        basic = (personal_allowance_weekly + weekly) * WEEKS_IN_YEAR
+        # Sch 2 para 6 preserves severe disability and carer premiums only.
+        enhanced = benunit("enhanced_disability_premium", period)
+        return where(
+            applies & (weekly * WEEKS_IN_YEAR > disability),
+            basic + (premiums - shared - enhanced),
+            ordinary,
         )
-        premiums = premiums + extra
-        return personal_allowance + premiums

@@ -1,3 +1,23 @@
+## [3.35.31] - 2027-01-01
+
+### Fixed
+
+- With `placement_public_funding_status` entered, Child Benefit counts a foster child for whom the authority pays nothing and leaves out a child placed for adoption whom the authority pays for as a looked-after child.
+- Universal Credit now matches a child's claim history to a responsible adult who isn't in hospital for more than 52 weeks when the parents count in different claims.
+- Scottish non-exempt homes where every adult explicitly reports no council tax liability lose the 2022 and 2026 band payments. In a qualifying band they keep the 2022 Cost of Living Award if any family reports specified or temporary accommodation, including a refuge, for 2022-23 or the year before, or if the entries for the year before show a liable resident, an owner in bands A to D, a council tax bill, Council Tax Reduction or an exempt home.
+- Count couple, marriage and claimant entries in every full year they cover so that couples with a large age gap receive the joint Universal Credit allowance, and the Marriage Allowance follows the entry. Check multi-year single entries for conflicting partners one year at a time.
+
+
+## [3.35.30] - 2027-01-01
+
+### Fixed
+
+- Universal Credit now counts eligible directly owned land after deducting sale costs and secured borrowing.
+- Universal Credit now respects an established carer nomination or a reform's pregnancy formula when deciding whether an earlier pregnancy still exempts a claimant from the minimum income floor.
+- Corrected Scottish Young Carer Grant application dates, including birthdays and anniversaries before 16 November 2025. Partners caring for different people can gain a second grant when both apply before another carer. Partners sharing a recipient can reapply on their own anniversary but must wait until the day after the other partner’s anniversary.
+- When a couple's carer award stops in hospital, Housing Benefit and Council Tax Reduction match resident carers once across the home, excluding everyone whose award stopped and putting a partner with a stated carer before a child. Unless it is entered who has a carer, Housing Benefit then also excludes stated UC carer element recipients before that element counts.
+
+
 ## [3.35.29] - 2027-01-01
 
 ### Fixed

@@ -3,6 +3,7 @@ from functools import wraps
 from policyengine_uk.model_api import *
 from policyengine_uk.utils.single_precision import exact_amount
 from policyengine_uk.utils.income_tax import (
+    dividend_tax_credit_on_taxed_dividends,
     first_extended_scottish_threshold,
     supplied_tax_input,
     uses_scottish_income_tax,
@@ -166,10 +167,13 @@ def _legacy_payroll_report(
 
 def _income_tax_after_reductions(person, period):
     """Income tax without the Step 7 charges, which are not tax on income."""
+    # SI 2006/214 reg 33(12) disregards only the tax payable. Recompute
+    # the credit on each branch as the pay can change which dividends are taxed.
     return max_(
         0,
         person("income_tax_pre_charges", period)
-        - person("income_tax_reductions", period),
+        - person("income_tax_reductions", period)
+        - dividend_tax_credit_on_taxed_dividends(person, period),
     )
 
 
