@@ -192,7 +192,7 @@
     # Reg 80A gives (5 x 22020 + 7 x 14753) / 12. HB retains its own dates.
     is_uc_benefit_cap_single_claimant_rate: false
     is_housing_benefit_benefit_cap_single_claimant_rate: false
-    uc_benefit_cap: 17_780.92
+    uc_benefit_cap: 17_780.9167
     housing_benefit_benefit_cap: 22_020
 
 - name: A looked-after foster child does not give the claimant the family cap.
@@ -470,5 +470,5 @@
         members: [parent, teenager]
         region: SOUTH_EAST
   output:
-    uc_benefit_cap: 17_780.92
+    uc_benefit_cap: 17_780.9167
     housing_benefit_benefit_cap: 22_020
