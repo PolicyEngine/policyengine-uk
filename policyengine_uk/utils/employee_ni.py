@@ -137,6 +137,17 @@ _PRIMARY_THRESHOLDS = {
 }
 
 
+# SI 2001/1004 reg 11(2A)(a). The monthly limit is prescribed separately.
+_UPPER_LIMITS = {
+    2015: (815, 3_532),
+    2016: (827, 3_583),
+    2017: (866, 3_750),
+    2018: (892, 3_863),
+    2019: (962, 4_167),
+    2020: (962, 4_167),
+}
+
+
 def monthly_primary_threshold(month, weekly):
     """Section 6 liability threshold for an ordinary monthly payday."""
     year = month.start.year
@@ -156,7 +167,14 @@ def contribution_pennies(amount):
 
 
 def class_1_for_earnings_test(
-    person, period, parameters, pay, directors=None, *, use_entered=False
+    person,
+    period,
+    parameters,
+    pay,
+    directors=None,
+    *,
+    use_entered=False,
+    payday_rates=False,
 ):
     """Round the charge on recovered pay once per earnings period (regs 8, 12)."""
     months = period.get_subperiods(MONTH)
@@ -172,9 +190,19 @@ def class_1_for_earnings_test(
         np.float64(scale.components[i].threshold) * WEEKS_IN_YEAR for i in (1, 2)
     ]
     above = max_(0, pay - upper)
+    year = period.start.year
+    baseline, monthly_upper = _UPPER_LIMITS.get(year, (966.73, 4_189))
+    if year < 2015 or scale.components[2].threshold != baseline:
+        monthly_upper = upper / len(months)
+    # Reg 11(3)(b). Keep a weekly reform's annual equivalent.
+    if year == 2020 and scale.components[1].threshold == 183:
+        lower = 9_500
+    elif year >= 2023 and scale.components[1].threshold == 241.73:
+        lower = 12_570
     rate = scale.components[1].rate
     director_main = rate * max_(0, max_(0, pay - lower) - above)
     monthly_pay = pay / len(months)
+    monthly_above = max_(0, monthly_pay - monthly_upper)
     rebate = class_1.contracted_out.employee_rate
     use_entered = use_entered and rebate and has_primary_payment(person, period)
     if use_entered:
@@ -184,23 +212,43 @@ def class_1_for_earnings_test(
         )
     if rebate:
         band = monthly_rebate_band(person, period, class_1, pay)
-        director_main = max_(0, director_main - len(months) * band * rebate)
-        rebate = band * rebate
 
     def on_payday(month):
         liable = person("ni_class_1_primary_liable", month)
+        reduction = 0
+        if rebate:
+            name = "ni_class_1_contracted_out_earnings"
+            entered_band = supplied_rows(person, name, month)
+            qualifying = band
+            if np.any(entered_band):
+                qualifying = where(
+                    entered_band, exact_amount(person(name, month)), band
+                )
+            reduction = qualifying * rebate
         threshold = monthly_primary_threshold(month, scale.components[1].threshold)
         # Reg 11: the ordinary threshold belongs to this payday, including
         # the July 2022 increase. Apply the rebate before reg 12 rounding.
-        band_pay = max_(0, monthly_pay - threshold - above / len(months))
-        main = max_(0, rate * band_pay - rebate)
-        additional = (
-            (monthly_pay > threshold)
-            * above
-            * employee_additional_rate(parameters, month)
+        band_pay = max_(0, monthly_pay - threshold - monthly_above)
+        # Schedule 8 needs the marginal contribution on statutory pay.
+        # The main rate parameter retains only April's rate, so restore the
+        # two mid-year cuts for that calculation unless the rate was reformed.
+        main_rate = rate
+        if payday_rates:
+            if (
+                year == 2022
+                and rate == 0.1325
+                and month.start.month in (11, 12, 1, 2, 3)
+            ):
+                main_rate = 0.12  # Health and Social Care Levy (Repeal) Act 2022 s 2
+            elif year == 2023 and rate == 0.12 and month.start.month <= 3:
+                main_rate = 0.10  # January to March 2024
+        main = max_(0, main_rate * band_pay - reduction)
+        additional = (monthly_pay > threshold) * employee_additional_rate(
+            parameters, month
         )
-        director = liable * (director_main + additional) / len(months)
-        ordinary = contribution_pennies(liable * (main + additional / len(months)))
+        reduced = max_(0, director_main - len(months) * reduction)
+        director = liable * (reduced + above * additional) / len(months)
+        ordinary = contribution_pennies(liable * (main + monthly_above * additional))
         if use_entered:
             # ESA reg 96(3): an entered primary payment already includes
             # the rebate. A zero can represent two separate low-paid jobs.

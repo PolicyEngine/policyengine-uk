@@ -298,15 +298,15 @@
         members: [claimant]
   output:
     # Health and Social Care Levy (Repeal) Act 2022 s.2, from 6 November.
-    # The upper limit is £966.73 × 52 / 12 = £4,189.16 a month, and the monthly
+    # Regulation 11(2A) prescribes £4,189 a month, with a monthly
     # threshold £823 until June and £1,048 from July (SI 2001/1004 reg 11).
-    # April to June: 13.25% × £3,366.16 + 3.25% × £999.84 = £478.51.
-    # July to October: 13.25% × £3,141.16 + 3.25% × £999.84 = £448.70.
-    # From November: 13.25% × £3,141.16 + 2% × £999.84 = £436.20.
-    # 3 × £478.51 + 4 × £448.70 + 5 × £436.20 = £5,411.33. The model keeps the
+    # April to June: 13.25% × £3,366 + 3.25% × £1,000 = £478.495 → £478.49.
+    # July to October: 13.25% × £3,141 + 3.25% × £1,000 → £448.68.
+    # From November: 13.25% × £3,141 + 2% × £1,000 → £436.18.
+    # 3 × £478.49 + 4 × £448.68 + 5 × £436.18 = £5,411.09. The model keeps the
     # main rate of 30 April for the whole year.
-    # (£62,268 - £12,339.20 PAYE - £5,411.33) / 52 = £856.1052.
-    esa_exempt_work_earnings: 856.1052
+    # (£62,268 - £12,339.20 PAYE - £5,411.09) / 52 = £856.1098.
+    esa_exempt_work_earnings: 856.1098
     esa_income_claimant_remunerative_work: true
     esa_income: 0
 
@@ -398,9 +398,9 @@
     esa_income_reported: [5_000, 5_000]
     would_claim_uc: [false, false]
   output:
-    # PAYE 20% × (14,000 - 12,570) = 286. Class 1 ≈ 8% × 1,430 = 114.40.
-    # (14,000 - 286 - 114.40 - 6,860 / 2) / 52 = £195.57.
-    esa_exempt_work_earnings: [195.57, 195.57]
+    # PAYE 20% × (14,000 - 12,570) = 286. Class 1 is 12 × £9.49 = £113.88.
+    # (14,000 - 286 - 113.88 - 6,860 / 2) / 52 = £195.5792.
+    esa_exempt_work_earnings: [195.5792, 195.5792]
     esa_income_eligible: [false, false]
 
 - name: Higher Welsh PAYE brings a 15-hour working week within the £195.50 limit
@@ -666,9 +666,9 @@
       household:
         members: [claimant]
   output:
-    # (£13,000 - £86 - £34.40 - £2,750) / 52 = £194.80: the credit is settled
+    # (£13,000 - £86 - 12 × £2.83 - £2,750) / 52 = £194.8085. The credit is settled
     # through a tax return, not deducted from the pay.
-    esa_exempt_work_earnings: 194.80
+    esa_exempt_work_earnings: 194.8085
     esa_income_claimant_remunerative_work: false
     esa_income_eligible: true
 
@@ -1476,6 +1476,8 @@
   output:
     # Class 1 on each monthly payday: 12% x (1,083.33 - 1,048) = 4.24.
     # (13,000 - 86 - 12 x 4.24 - 4,180) / 52.
+    # At April's rate this stays within £167. With three £3.53 payments
+    # from January it would be £167.0240, above the limit.
     esa_exempt_work_earnings: 166.9831
     esa_income_claimant_remunerative_work: false
     esa_income: 5_000

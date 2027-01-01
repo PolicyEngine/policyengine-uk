@@ -340,10 +340,10 @@ def test_esa_exempt_work_deducts_the_contributions_paid():
     # is 37,700 x 20% + 49,730 x 40% = 27,432, so the weekly figure is
     # (100,000 - 27,432 - Class 1) / 52. There, Class 1 is worked out on each
     # payday, with the monthly threshold of £823 until June and £1,048 from
-    # July (SI 2001/1004 regs 11 and 12):
-    # 3 x (446.0167 + 134.6855) = 3 x 580.70,
-    # 4 x (416.2042 + 134.6855) = 4 x 550.89, 416.2042 + 82.8834 = 499.09.
-    paydays = 3 * 580.70 + 4 * 550.89 + 499.09
+    # July and £4,189 upper limit (SI 2001/1004 regs 11 and 12).
+    # 3 x (445.995 + 134.6908) rounds per month to 3 x 580.69,
+    # then 4 x (416.1825 + 134.6908) and 416.1825 + 82.8867.
+    paydays = 3 * 580.69 + 4 * 550.87 + 499.07
     main = 8 * 0.1325 * (50_270 - 190 * 52) / 12
     additional = (7 * 0.0325 + 0.02) * (100_000 - 50_270) / 12
     simulation = simulate(2022, [(D(1956, 12, 6), {"employment_income": 100_000})])
