@@ -6,6 +6,8 @@ from policyengine_uk.utils.state_pension import (
     _uprating,
     declared_increase,
     deferral_years,
+    observation_years,
+    pension_in_year,
 )
 
 
@@ -56,12 +58,24 @@ class state_pension_deferral_increase(Variable):
             # components at claim, even with only a calculation-year age.
             net = person("state_pension_reported_excluding_age_addition", period)
             annual = where(carried, net, annual)
+            observed = observation_years(person, period)
+            # An earlier claim uses the new pension's first rate, as its report
+            # does, where the pension that the model gives is a new one.
+            first_new_rate = deferral.new_weeks_per_percent("2016-04-06")
             for year in np.unique(years[carried]):
                 rows = carried & (years == year)
+                # Weeks entered after the report belong to that year's pension.
+                later = rows & (observed < year)
+                if np.any(later):
+                    annual = where(
+                        later,
+                        pension_in_year(person, period, parameters, int(year)),
+                        annual,
+                    )
                 claim = str(uk_fiscal_year_period(int(year)).start)
                 new_weeks_per_percent = where(
                     rows,
-                    deferral.new_weeks_per_percent(claim) or np.inf,
+                    deferral.new_weeks_per_percent(claim) or first_new_rate or np.inf,
                     new_weeks_per_percent,
                 )
                 basic_weeks_per_percent = where(

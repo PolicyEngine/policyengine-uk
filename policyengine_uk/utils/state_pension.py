@@ -432,8 +432,7 @@ def _uprating(parameters, period, data_year):
 
 
 def deferral_years(person, period):
-    """A fresh weeks entry uses the payment year. Carried weeks alongside
-    an earlier report use that report unless replaced after it."""
+    """The year of the claim: the report's, or that of a later weeks entry."""
     current = period.start.year
     if state_pension_data_year(person) is not None:
         return np.full(person.count, current)
@@ -444,8 +443,24 @@ def deferral_years(person, period):
         if when.start.year <= current:
             missing = people_not_given(person.simulation, name, when)
             later = years < when.start.year
-            years[later if missing is None else later & ~missing] = current
+            rows = later if missing is None else later & ~missing
+            years[rows] = when.start.year
     return years
+
+
+def pension_in_year(person, period, parameters, year):
+    """The annual pension before an increase in an earlier year: take the
+    rises since then off each component."""
+    rates = parameters.gov.dwp.state_pension
+    total = person("additional_state_pension", period) / _uprating(
+        parameters, period, year
+    )
+    for component, (_, leaf) in zip(COMPONENTS, RATE_LEAVES):
+        amount = person(component, period)
+        if np.any(amount):
+            now = getattr(rates, leaf).amount(period)
+            total = total + amount * (_report_rate(rates, leaf, year) / now)
+    return total
 
 
 def declared_increase(person, period, parameters):
