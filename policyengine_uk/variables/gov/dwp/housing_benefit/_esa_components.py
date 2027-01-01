@@ -2,6 +2,7 @@
 paras 3 and 17. In Northern Ireland see SR 2006/405 Schs 4 and 5.
 """
 
+import numpy as np
 from policyengine_core.model_api import WEEKS_IN_YEAR, max_, min_, where
 
 from policyengine_uk.utils.assessed_esa_award import assessed_award_weeks
@@ -83,10 +84,13 @@ def support_component_weeks(benunit, period, support, work):
     assessed = own_support + own_work + assessment > 0
     duration = where(assessed, own_support, WEEKS_IN_YEAR)
     extra = min_(benunit.max(decided * duration), benunit.max(support + work))
-    # Sch 3 para 22(2) in 2015–16 and 2016–17 gives the claimant priority.
+    # Sch 3 para 22(2) in 2015–16 and 2016–17 gives the claimant priority: a
+    # claimant in the work-related group keeps that component.
+    own_component = np.zeros(benunit.count, dtype=bool)
     if period.start.year < 2017:
         named = member & person("is_housing_benefit_claimant", period)
-        extra = where(benunit.any(named & (work > 0)), 0, extra)
+        own_component = benunit.any(named & (work > 0) & ~decided)
+        extra = where(own_component, 0, extra)
     # Para 21(2) replaces entitlement, but still requires a claim. Para 21
     # asks for the claim, the decision and the credits of either adult, so
     # they needn't all be one person's.
@@ -98,7 +102,9 @@ def support_component_weeks(benunit, period, support, work):
         )
     )
     award = benunit.any(member & person("has_own_esa_award", period))
-    return where(continuing & ~award, WEEKS_IN_YEAR, max_(weeks, extra))
+    return where(
+        continuing & ~award & ~own_component, WEEKS_IN_YEAR, max_(weeks, extra)
+    )
 
 
 def support_group_adjustment(benunit, period, parameters, support, work):

@@ -90,6 +90,50 @@ def test_claim_decision_and_credits_of_either_partner(reverse):
 
 
 @pytest.mark.parametrize("reverse", [False, True])
+def test_reduced_rent_once_the_component_counts(reverse):
+    past = "had_main_phase_esa_claim"
+    credits = "receives_limited_capability_for_work_credits"
+    both = {past: True, credits: True}
+    # £10,000 x 75% less 65% of £12,000 above 52 x (£90.50 + £20.85 + £47.70).
+    single = tenant(12_000, **{WRA: True}, **both)
+    assert award([single], bedrooms=3, rent=10_000) == pytest.approx(
+        5075.8900, abs=0.001
+    )
+    # The claim is one partner's and the credits are the other's. £7,000 x 75%
+    # less 65% of £12,000 above 52 x (£142.25 + £47.70).
+    claimant = tenant(12_000, **CLAIMS, **{past: True, credits: False})
+    partner = {"age": 40, WRA: True, past: False, credits: True}
+    assert award([claimant, partner], bedrooms=3, reverse=reverse) == pytest.approx(
+        3870.3100, abs=0.001
+    )
+    # The claimant has the decision on work-related activity: £29.75 more.
+    claimant = {**claimant, WRA: True}
+    partner = {**partner, WRA: False, "uc_limited_capability_for_work": True}
+    assert award(
+        [claimant, partner], bedrooms=3, rent=10_000, reverse=reverse
+    ) == pytest.approx(7125.8600, abs=0.001)
+
+
+@pytest.mark.parametrize("reverse", [False, True])
+@pytest.mark.parametrize("year", [2015, 2016])
+def test_claimants_own_component_beside_credits(year, reverse):
+    both = {
+        "had_main_phase_esa_claim": True,
+        "receives_limited_capability_for_work_credits": True,
+        "uc_limited_capability_for_work": True,
+    }
+    claimant = {"age": 45, "private_pension_income": 9_500, **CLAIMS, **both}
+    pair = [claimant, {"age": 40, WRA: True, **both}]
+    result = claims(
+        year,
+        (pair[::-1] if reverse else pair, {"housing_benefit_has_main_phase_esa": True}),
+    )
+    # Para 22(2): £29.05, not the partner's £36.20.
+    # £7,000 less 65% of £9,500 above 52 x (£114.85 + £29.05).
+    assert result("housing_benefit") == pytest.approx([5688.8200], abs=0.001)
+
+
+@pytest.mark.parametrize("reverse", [False, True])
 def test_partners_component(reverse):
     partner = esa(
         esa_contrib_assessed_work_related_group_weeks=0,

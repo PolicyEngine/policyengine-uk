@@ -174,7 +174,11 @@ def _applicable_amount_too_low(benunit, period, parameters, decision):
             benunit.project(decision)
             & supplied_rows(person, "had_main_phase_esa_claim", period)
         )
-    component_possible = benunit.any(credits) | past_claim
+    # Nothing is missing once the component is in the applicable amount, except
+    # the full allowance for a claimant under 25 (para 1A).
+    component_possible = (benunit.any(credits) | past_claim) & (
+        ~counted | lower_allowance
+    )
     ruled_out = limited_capability | (
         hb_claimant_limited_capability(benunit, period) & ~component_possible
     )
