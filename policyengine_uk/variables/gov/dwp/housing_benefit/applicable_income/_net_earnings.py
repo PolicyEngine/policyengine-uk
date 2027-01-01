@@ -38,6 +38,16 @@ HB_STATUTORY_PAY = [
 COUNTED_TAXABLE_INCOME = ("taxable_pension_income", "taxable_social_security_income")
 
 
+def assessment_units(person, benunit):
+    """Continue the calling formula on a branch with changed income.
+
+    Simulation.calculate decodes enum values outside a formula. Keep the
+    caller's calculation stack while assessing the benefit units.
+    """
+    person.simulation.tracer = benunit.simulation.tracer
+    return person.simulation.populations["benunit"]
+
+
 def without_excluded_basic_income(*, ctr=False):
     """Price both the tax deduction and net earnings on the same inputs.
 
@@ -68,10 +78,7 @@ def without_excluded_basic_income(*, ctr=False):
                     return assessment(benunit, period, parameters, *args)
 
             def adjusted(person, period):
-                # This callback runs inside the original formula. Keep its
-                # calculation stack so enum inputs stay encoded (Simulation.calculate).
-                person.simulation.tracer = benunit.simulation.tracer
-                units = person.simulation.populations["benunit"]
+                units = assessment_units(person, benunit)
                 return assessment(units, period, parameters, *args)
 
             return person_variable_with_inputs(
@@ -209,14 +216,10 @@ def payroll_tax_for_earnings(
     return reported, use_report
 
 
-def payroll_tax_beyond_the_estimate(
+def payroll_tax_for_comparison(
     person, period, parameters, pension_contribution_deduction_rate
 ):
-    """Pension-age tax taken from earnings above what the model says they add.
-
-    Net earnings use the report in Northern Ireland and beside a trade, while
-    the deduction from counted income keeps the estimate there. Without this
-    the difference would count as income (SI 2006/214 regs 33(12), 36(2)(a))."""
+    """Reports used for net earnings but absent from the ordinary deduction."""
     tax, use_report = payroll_tax_for_earnings(
         person, period, parameters, True, pension_contribution_deduction_rate
     )
@@ -225,13 +228,23 @@ def payroll_tax_beyond_the_estimate(
             person, period, parameters, True, pension_contribution_deduction_rate
         )
         use_report = use_report & ~in_deduction
+    return tax, use_report
+
+
+def payroll_tax_beyond_the_estimate(person, period, parameters, tax, use_report):
+    """Pension-age tax taken from earnings above what the model says they add.
+
+    Net earnings use the report in Northern Ireland and beside a trade, while
+    the deduction from counted income keeps the estimate there. Without this
+    the difference would count as income (SI 2006/214 regs 33(12), 36(2)(a))."""
     if not use_report.any():
         return np.zeros(person.count)
     without_earnings = supplied_tax_input(person, NO_EARNINGS, period)
     if without_earnings is None:
         # The couple doesn't choose again about the Marriage Allowance: an
         # election that only the missing pay brings is tax that nobody owes.
-        # The employer also takes the tax on benefits in kind from the pay.
+        # The employer may take only part of a company car's tax from pay.
+        # Reg 35(2)(a) leaves the car out of both sides of the estimate.
         pay = [*earnings_sources(parameters, period, NO_EARNINGS), "benefits_in_kind"]
         election = "makes_marriage_allowance_election"
         without_earnings = calculated_income_tax(

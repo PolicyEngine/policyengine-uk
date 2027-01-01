@@ -1,5 +1,6 @@
 from policyengine_uk.model_api import *
 from policyengine_uk.utils.carried_interest import assessed_without_carried_interest
+from policyengine_uk.utils.legacy_means_test_tax import TAXED_BUT_NOT_COUNTED_BENEFITS
 from policyengine_uk.utils.part_2_capital import (
     council_part_2_income,
     part_2_capital_total,
@@ -12,10 +13,12 @@ from policyengine_uk.utils.part_2_tax import (
 from policyengine_uk.utils.single_precision import exact_amount
 from policyengine_uk.variables.gov.dwp.housing_benefit.applicable_income._net_earnings import (
     HB_STATUTORY_PAY,
+    assessment_units,
     without_excluded_basic_income,
     legacy_applicable_income_tax,
     legacy_national_insurance,
     payroll_tax_beyond_the_estimate,
+    payroll_tax_for_comparison,
 )
 from policyengine_uk.variables.gov.dwp.legacy_benefits_home_letting_income import (
     tax_on_disregarded_non_dependant_rent,
@@ -228,6 +231,78 @@ def hb_income_tax(
     miscellaneous_disregard,
     pension_age,
 ):
+    person = benunit.members
+    tax = use_report = None
+    if pension_age.any():
+        means_test = parameters(period).gov.dwp.housing_benefit.means_test
+        tax, use_report = payroll_tax_for_comparison(
+            person, period, parameters, means_test.pension_contribution_deduction_rate
+        )
+        use_report = use_report & person("is_claimant_or_partner", period)
+
+    def deduction(units, excluded):
+        return _hb_tax_deduction(
+            units,
+            period,
+            parameters,
+            counted,
+            excluded,
+            miscellaneous_disregard,
+            pension_age,
+            tax,
+            use_report,
+        )
+
+    if use_report is None or not use_report.any():
+        return deduction(benunit, pension_disregard)
+
+    # Compare both taxes on the same receipts (reg 33(12), NI reg 31(11)).
+    # Remove the pension share here only once, before the ordinary deduction
+    # can limit its tax to what the employer has not already collected.
+    car = person("benefits_in_kind", period)
+    supplement = add(person, period, list(TAXED_BUT_NOT_COUNTED_BENEFITS))
+    affected = benunit.any(use_report) & (
+        benunit.any(use_report & ((car > 0) | (pension_disregard > 0)))
+        | benunit.any(supplement > 0)
+    )
+    if not affected.any():
+        return deduction(benunit, pension_disregard)
+
+    # ITA 2007 ss 55B and 55C: keep the year's election throughout this
+    # assessment, including in without_supplements on either partner's tax.
+    # Other benefits and families without a report keep their own assessments.
+    election = "makes_marriage_allowance_election"
+    inputs = {election: person(election, period)}
+    if (use_report & (car > 0)).any():
+        inputs["benefits_in_kind"] = where(use_report, 0, car)
+    if (use_report & (pension_disregard > 0)).any():
+        inputs["private_pension_income"] = person(
+            "private_pension_income", period
+        ) - where(use_report, pension_disregard, 0)
+
+    def on_counted_income(people, period):
+        return deduction(
+            assessment_units(people, benunit),
+            where(use_report, 0, pension_disregard),
+        )
+
+    revised = calculated_tax(person, period, inputs, on_counted_income)
+    if affected.all():
+        return revised
+    return where(affected, revised, deduction(benunit, pension_disregard))
+
+
+def _hb_tax_deduction(
+    benunit,
+    period,
+    parameters,
+    counted,
+    pension_disregard,
+    miscellaneous_disregard,
+    pension_age,
+    tax,
+    use_report,
+):
     p = parameters(period).gov.dwp.housing_benefit.means_test
     person = benunit.members
     members = person("is_claimant_or_partner", period)
@@ -299,10 +374,10 @@ def hb_income_tax(
         estimated_tax=estimated_tax,
         counted_income_changes=counted_income_changes,
     )
-    if not pension_age.any():
+    if use_report is None or not use_report.any():
         return deducted
     beyond = payroll_tax_beyond_the_estimate(
-        person, period, parameters, p.pension_contribution_deduction_rate
+        person, period, parameters, tax, use_report
     )
     return deducted + benunit.sum(beyond * members)
 
@@ -351,7 +426,11 @@ class housing_benefit_applicable_income(Variable):
         "Britain, the model can use reported payroll tax for the pay of a "
         "person with no self-employment income. At pension age, what the "
         "employer took from the pay above the model's estimate also comes off "
-        "in Northern Ireland and beside self-employment income. The report is "
+        "in Northern Ireland and beside self-employment income. For those "
+        "reports the model removes benefits in kind and the disregarded "
+        "pension share before estimating tax, keeping the year's Marriage "
+        "Allowance election when leaving out Scottish carer supplements. "
+        "The report is "
         "limited to "
         "their earnings after Class 1 National Insurance and the pension "
         "deduction. Their other counted income then bears the rest of the "
