@@ -164,7 +164,7 @@ A simulation is compared with its baseline where it may differ from it
 - **Built with a reform.** Its baseline is the current-law simulation.
 - **Changed after it was built,** by `apply_reform` or by a step that ends with
   `drop_computed_arrays`, as policyengine.py's simulation modifiers do. Its
-  baseline is the copy made when it was built.
+  comparison starts from the current-law copy made when it was built.
 
 `drop_computed_arrays` on a branch that shares its parent's tax-benefit system
 leaves the branch compared only where its parent is, unless `apply_reform`
@@ -176,10 +176,30 @@ parameters on a branch and compare it, make it with
 the change.
 
 In any other simulation every award carries deductions, so a plain current-law
-run does not work out Universal Credit twice, in those branches either. A
-`set_input` alone does not count as a change. The comparison works out the
-baseline award only for the households holding an award, in a branch holding
-only them.
+run does not work out Universal Credit twice, in those branches either.
+
+Once a comparison applies, it uses the household's present circumstances.
+We compare entries with those on the same simulation when construction ended.
+Later additions, replacements and deletions are replayed on a temporary copy
+of current law. For example, changing age with `set_input` can restore debts
+if the claimant now qualifies under current law. A benefit abolished by the
+reform keeps its current-law treatment. If a scenario sets pay or a health
+element during construction and a later edit changes only some rows, the
+other rows keep their current-law values, including calculated amounts.
+We calculate that award only for households with an award under the reform.
+
+When measuring a marginal rate, we keep the debt decision for families with
+an award before the pay step. For a family that first gets
+an award during the step, we compare with current law at the stepped inputs.
+This rule takes precedence even when the step starts from pay that already
+includes a labour supply response.
+
+For a labour supply response, we compare with current law at the pay and
+hours before the model applied the response, including any earlier household
+edits. Writing a pay array after a response makes every row an explicit
+entry, including rows that repeat the model's response.
+Selecting a subset of households keeps each family's own comparison.
+Inputs set by a modifier after construction count as household entries.
 
 ## Validation against DWP deductions statistics
 

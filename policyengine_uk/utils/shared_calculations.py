@@ -103,6 +103,10 @@ def shared_calculation(simulation, period, inputs, recalculate=(), keep_choices=
 
 def forget_shared_calculations(simulation) -> None:
     """Release the branches ``simulation`` keeps for its formulas to share."""
+    # Only stores and deletions after the construction snapshot can be
+    # household edits. Copies inherit this flag even before a first calculation.
+    if "_built_inputs" in simulation.__dict__:
+        simulation._inputs_may_differ = True
     for branch in simulation.__dict__.pop(SHARED_CALCULATIONS, {}).values():
         release_branch(branch)
 
