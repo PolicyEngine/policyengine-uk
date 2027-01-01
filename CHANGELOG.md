@@ -1,3 +1,12 @@
+## [3.35.27] - 2027-01-01
+
+### Fixed
+
+- Household calculations no longer repeat property purchases in later years. Enter each main home, additional home or non-residential purchase for every year in which the household buys. Survey projections continue to include buyers in later years.
+- Keep the Universal Credit health element at an underlying rate of zero when a change without a new formula and a second call of the rebalancing reform follow the first.
+- Count Child Benefit towards the Universal Credit and Housing Benefit caps when a claimant elects to stop payments.
+
+
 ## [3.35.26] - 2027-01-01
 
 ### Fixed
