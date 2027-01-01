@@ -363,7 +363,11 @@ def payment_to(
     Tax is calculated again in several cases. Each calculation holds the
     contributors' households twice over and weighs two cases, one on each copy
     (``outcomes``), so the cases are taken in rounds: each round holds cases
-    that need nothing from each other, and gives what the next round needs."""
+    that need nothing from each other, and gives what the next round needs.
+
+    Where a formula comes from outside the model's own code, or no subset of
+    the households can be made, each calculation holds the households once and
+    weighs one case."""
     relief = person("pension_contributions_relief", period)
     # The person's contributions relieved at source. The model gives their
     # relief as a deduction from income. In law it is not one: it lowers

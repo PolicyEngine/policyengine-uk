@@ -969,6 +969,58 @@ def test_each_tax_calculation_weighs_two_cases(monkeypatch, outside, calculation
 
 
 @pytest.mark.parametrize(
+    "outside, calculations",
+    [(False, 5), (True, 7)],
+    ids=["the model's own formulas", "a formula from outside the model"],
+)
+def test_an_election_barred_despite_relief_at_source(
+    monkeypatch, outside, calculations
+):
+    """The contributor pays £50,000 of their £60,000 into a net pay scheme and
+    £5,000 gross into a personal pension relieved at source, and gives part of
+    their allowance to their spouse on £30,000. Without the net pay the £5,000
+    raises their basic rate limit to £42,700 (FA 2004 s. 192(4)), but their
+    pay above £55,270 is still taxed at the higher rate, so they couldn't elect
+    (ITA 2007 s. 55C(1)(c)). Without the net pay, tax is £8,540 + £4,730 x 40%
+    = £10,432, all of which the net pay saves. Step 3 gives £10,000 at the
+    basic rate and £946 of higher rate relief: £10,432 less the £9,486 due with
+    the limit raised by all £55,000. The payment is £10,946 - £10,432 = £514,
+    as it is without the personal pension.
+
+    The first four cases take two calculations. The election is then barred,
+    so the tax without the net pay is worked out again without it, alone, for
+    the limit that relief at source raises. The tax without the net pay with
+    that limit is weighed with Step 3's relief at source; the tax with the net
+    pay was the fourth case. Step 3 with the limit extended takes the last
+    calculation."""
+    contributor = worker(60_000, 50_000, personal_pension_contributions=5_000)
+    # A household without contributions, which the payment leaves out.
+    people = [contributor, worker(30_000, 0), worker(30_000, 0)]
+    homes = [["person_0", "person_1"], ["person_2"]]
+    simulation = simulate(2025, people, benunits=homes, households=homes)
+    formula = simulation.tax_benefit_system.get_variable(PAYMENT).get_formula()
+    monkeypatch.setitem(
+        formula.__globals__, "uses_outside_definition", lambda person: outside
+    )
+    simulation.calculate("income_tax", 2025)
+    made = []
+    get_branch = Simulation.get_branch
+
+    def recording(simulation, name="branch", *args, **kwargs):
+        # A name in use gets underscores.
+        made.append((simulation.branch_name.rstrip("_"), name.rstrip("_")))
+        return get_branch(simulation, name, *args, **kwargs)
+
+    monkeypatch.setattr(Simulation, "get_branch", recording)
+    np.testing.assert_allclose(
+        simulation.calculate(PAYMENT, 2025), [514, 0, 0], atol=0.01
+    )
+    elects = simulation.calculate("makes_marriage_allowance_election", 2025)
+    assert elects.tolist() == [True, False, False]
+    assert made.count((PAYMENT, "means_test_adjusted_inputs")) == calculations
+
+
+@pytest.mark.parametrize(
     "contributor, spouse, expected",
     [
         # Without the investment relief the Marriage Allowance covers £252 of the
