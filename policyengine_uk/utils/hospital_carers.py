@@ -24,7 +24,8 @@ def match_hospital_carers(
 
     Only a couple triggers rematching, but no stopped award identifies a
     current recipient. Where UC carers are excluded from the pool, exclude
-    their stated recipients too. Everybody with a stated carer keeps one. For the
+    their stated recipients too. Everybody with a stated carer keeps one; Council
+    Tax Reduction still leaves out a carer from outside the home. For the
     remaining places keep the ordinary preference for care within a family,
     then take claimants and partners in order of their family's eldest member.
     Stated claimants and partners come before stated children, in any order
@@ -45,8 +46,9 @@ def match_hospital_carers(
     # also one whose carer element isn't counted yet.
     at_home = person.household.any(resident_carers(person, period))
     outside = eligible & stated & at_home & (total <= carer)
-    # A sole carer cannot care for themselves. With two or more awards
-    # distinct recipients can always be paired without any self-care.
+    # A sole carer cannot care for themselves. With two or more awards distinct
+    # recipients can be paired without any self-care, unless a stated benefit
+    # takes every award but the carer's own.
     eligible &= total > carer
 
     age = person("age", period)
