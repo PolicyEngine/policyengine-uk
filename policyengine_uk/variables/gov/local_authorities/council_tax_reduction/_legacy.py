@@ -443,6 +443,7 @@ def normal_gross_income_non_dep_deduction(
     additional_gross_income=0,
     exempt_if_disregarded_for_discount=True,
     use_either_partners_work=False,
+    link_hospital_stays=True,
 ):
     """The deduction a non-dependant brings under one council's scheme.
 
@@ -526,11 +527,15 @@ def normal_gross_income_non_dep_deduction(
     # disregarded for purposes of discount)". Oxford 47 (footnote 18)
     # covers "a person disregarded for the purposes of council tax discount".
     # Merton 30(7), Kingston 30A(7), Newham 30B(7) and Oxford 47 make no
-    # deduction for someone who lives elsewhere. Westminster's summary
-    # describes a non-dependant as an adult living with the claimant.
+    # deduction for someone who lives elsewhere and link hospital stays
+    # for the deduction (Oxford footnote 16).
     exempt = (
         full_time_student
         | lives_elsewhere(person, period)
+        | (
+            link_hospital_stays
+            & person("hospital_linked_stays_exceed_52_weeks", period)
+        )
         | (
             exempt_if_disregarded_for_discount
             & disregarded_for_council_tax_discount_by_non_dep_rule(person, period)
