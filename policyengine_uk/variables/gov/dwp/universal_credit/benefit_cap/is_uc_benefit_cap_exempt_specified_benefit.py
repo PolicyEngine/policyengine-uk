@@ -110,9 +110,7 @@ class is_uc_benefit_cap_exempt_specified_benefit(Variable):
         # A child or qualifying young person a claimant is responsible for
         # (UC Regs 2013 regs 4-5), which includes every 16-year-old until the
         # 1 September after their birthday (reg 5(1)(a)), unless they receive
-        # Universal Credit, ESA or JSA themselves (reg 5(5)). Annual ages
-        # cannot place that date, so any such 16-year-old counts, as for the
-        # family rate in is_uc_benefit_cap_single_claimant_rate.
+        # Universal Credit, ESA or JSA themselves (reg 5(5)).
         age = person("age", period)
         child_or_young_person = ~couple & person(
             "is_child_or_qualifying_young_person_for_universal_credit", period
@@ -120,6 +118,7 @@ class is_uc_benefit_cap_exempt_specified_benefit(Variable):
         sixteen = (
             (age >= 16)
             & (age < 17)
+            & (person("uc_pre_september_periods", period) > 0)
             & ~couple
             & ~person("is_looked_after_by_local_authority", period)
             & ~person("receives_benefits_in_own_right", period)

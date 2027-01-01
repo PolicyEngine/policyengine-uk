@@ -436,7 +436,7 @@ def reference_cap(members, scheme):
     # Each scheme's rate: a single claimant (UC reg 80A(2)(c)) or a claimant
     # who neither has a partner nor is a lone parent (HB regs 2(1), 75CA(2)),
     # with no child or young person. The family-rate helper counts any
-    # 16-year-old for the year (UC reg 5(1)(a); for HB, Child Benefit reg 4
+    # 16-year-old initially (UC reg 5(1)(a); for HB, Child Benefit reg 4
     # and its school-leaver terminal dates, which annual ages cannot place); it does
     # not yet apply reg 5(5) to one receiving benefits in their own right.
     # Older young persons cease to count when they report their own award:
@@ -584,8 +584,32 @@ def test_exempt_families_have_no_cap_and_others_the_statutory_cap(drawn):
         exempt = sim.calculate(names["exempt"], YEAR)[part]
         cap = sim.calculate(names["cap"], YEAR)[part]
         reduction = sim.calculate(names["reduction"], YEAR)[part]
-        for i, (members, _) in enumerate(units):
-            if exempt[i]:
+        for i, (members, inputs) in enumerate(units):
+            if scheme == "uc" and any(m["age"] == 16 for m in members):
+                # Reg 5(1)(a) ends after five periods. Recheck both the
+                # reg 80A family rate and the reg 83 exemption for seven.
+                later = [
+                    m
+                    for m in members
+                    if m["age"] != 16
+                    or (m["_role"] == "young_person" and not own_benefits(m))
+                ]
+                first = reference_cap(members, scheme)
+                last = reference_cap(later, scheme)
+                late_exempt = reference_exempt(later, inputs, scheme)
+                if exempt[i] or late_exempt:
+                    assert np.isinf(cap[i])
+                else:
+                    assert cap[i] == pytest.approx(
+                        (5 * first + 7 * last) / 12, abs=0.001
+                    )
+                welfare = total[part][i]
+                early_cut = 0 if exempt[i] else max(welfare - first, 0)
+                late_cut = 0 if late_exempt else max(welfare - last, 0)
+                assert reduction[i] == pytest.approx(
+                    (5 * early_cut + 7 * late_cut) / 12, abs=0.001
+                )
+            elif exempt[i]:
                 assert np.isinf(cap[i]) and reduction[i] == 0, (scheme, units[i])
             else:
                 assert cap[i] == reference_cap(members, scheme), (scheme, units[i])

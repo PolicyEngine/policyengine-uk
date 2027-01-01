@@ -29,7 +29,9 @@ WTC was paid to working-age adults whose hours and income met the
 eligibility test. PolicyEngine computes it via `wtc_entitlement`, which
 is the **maximum WTC amount** minus the shared `tax_credits_reduction`
 from the means test, gated by `would_claim_WTC` and by a reported award
-(`is_WTC_eligible` needs a positive `working_tax_credit_reported`). A
+(`is_WTC_eligible` needs a positive `working_tax_credit_reported`; an
+award that a pupil of 16 to 19 reports in their own right doesn't count
+for the parents). A
 Universal Credit claim ends the award, unless every claimant has reached
 the Pension Credit qualifying age. For 2023-24 and 2024-25, a
 hand-entered family that reports Working Tax Credit counts as having made
@@ -105,7 +107,8 @@ CTC supported families with children regardless of whether anyone in the
 benunit worked. PolicyEngine computes it via `ctc_entitlement`, gated by
 `would_claim_CTC` and by a reported award (`is_CTC_eligible` needs a
 positive `child_tax_credit_reported`). A Universal Credit claim ends the
-award.
+award. A pupil or trainee of 16 to 19 who reports tax credits of their own
+no longer counts as the parents' child (SI 2002/2007 regulation 3, rule 4).
 
 ### Elements (`gov.dwp.tax_credits.child_tax_credit.elements`)
 

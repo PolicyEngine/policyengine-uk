@@ -1,0 +1,174 @@
+# UC regs 5, 22, 24, 33 and 34. Count April to August as five periods.
+- name: London parent with upper-secondary pupil keeps child amount but only five months of childcare
+  period: 2026
+  absolute_error_margin: 0.001
+  input:
+    people:
+      parent:
+        age: 35
+        employment_income: 27000
+        childcare_expenses: 7500
+      pupil:
+        age: 16
+        current_education: UPPER_SECONDARY
+    benunits:
+      family:
+        members: [parent, pupil]
+    households:
+      home:
+        members: [parent, pupil]
+        region: LONDON
+  output:
+    # 7500 * 85% * 5/12. Education keeps 12 * 351.88 and 12 * 710.
+    uc_childcare_element: 2656.25
+    uc_child_element: 4222.56
+    uc_work_allowance: 8520
+
+- name: Tertiary student born on 31 August loses child and disability amounts together
+  period: 2026
+  absolute_error_margin: 0.001
+  input:
+    people:
+      parent:
+        age: 35
+      student:
+        age: 16
+        date_of_birth: 20100831
+        current_education: TERTIARY
+        is_disabled_for_benefits: true
+    benunits:
+      family:
+        members: [parent, student]
+    households:
+      home:
+        members: [parent, student]
+  output:
+    # Five lots of 351.88, 164.79 and 710. A non-dependant still has a room.
+    uc_child_element: 1759.40
+    uc_individual_disabled_child_element: [0, 823.95]
+    uc_work_allowance: 3550
+    LHA_allowed_bedrooms: 2
+
+- name: Northern Ireland birthday on 1 September runs to the following year
+  period: 2026
+  absolute_error_margin: 0.001
+  input:
+    people:
+      parent:
+        age: 35
+        employment_income: 27000
+      child:
+        age: 16
+        date_of_birth: 20100901
+        current_education: NOT_IN_EDUCATION
+        childcare_expenses: 1200
+    benunits:
+      family:
+        members: [parent, child]
+    households:
+      home:
+        members: [parent, child]
+        region: NORTHERN_IRELAND
+  output:
+    uc_child_element: 4222.56
+    uc_childcare_element: 1020
+
+- name: A September-born 17-year-old leaves a younger sibling first from September
+  period: 2026
+  absolute_error_margin: 0.001
+  input:
+    people:
+      parent:
+        age: 35
+        employment_income: 27000
+      older:
+        age: 17
+        date_of_birth: 20090901
+        current_education: NOT_IN_EDUCATION
+        childcare_expenses: 1200
+      younger:
+        age: 15
+        date_of_birth: 20110405
+        childcare_expenses: 1200
+    benunits:
+      family:
+        members: [parent, older, younger]
+    households:
+      home:
+        members: [parent, older, younger]
+  output:
+    # Younger gets 5 * 303.94 + 7 * 351.88. Charges cover 17 child-months.
+    uc_individual_child_element: [0, 1759.40, 3982.86]
+    uc_childcare_element: 1445
+    uc_work_allowance: 8520
+
+- name: With education imputed a 6 April birthday ends only childcare
+  period: 2026
+  absolute_error_margin: 0.001
+  input:
+    people:
+      parent:
+        age: 35
+        employment_income: 27000
+      child:
+        age: 16
+        date_of_birth: 20100406
+        childcare_expenses: 1200
+    benunits:
+      family:
+        members: [parent, child]
+    households:
+      home:
+        members: [parent, child]
+  output:
+    uc_child_element: 4222.56
+    uc_childcare_element: 425
+
+- name: An award exhausted after August keeps the five earlier payments
+  period: 2026
+  absolute_error_margin: 0.001
+  input:
+    people:
+      parent:
+        age: 35
+        employment_income: 27000
+      student:
+        age: 16
+        current_education: TERTIARY
+        is_disabled_for_benefits: true
+    benunits:
+      family:
+        members: [parent, student]
+        uc_has_deduction: false
+    households:
+      home:
+        members: [parent, student]
+        region: LONDON
+  output:
+    # Pay after tax and NI = 22959.60. Five months at
+    # 424.90 + 351.88 + 164.79 - 55% * (22959.60/12 - 710).
+    # For seven months the earnings deduction exceeds 424.90.
+    # 5 * (941.57 - 661.815) = 1398.775, before any rounding.
+    universal_credit: 1398.775
+
+- name: The June 2023 childcare increase applies to three of the five eligible periods
+  period: 2023
+  absolute_error_margin: 0.001
+  input:
+    people:
+      parent:
+        age: 35
+        employment_income: 9000
+      child:
+        age: 16
+        childcare_expenses: 20000
+    benunits:
+      family:
+        members: [parent, child]
+    households:
+      home:
+        members: [parent, child]
+  output:
+    # Two periods at 646.35 and three at 950.92.
+    uc_childcare_element: 4145.46
+    uc_maximum_childcare_element_amount: 4145.46
