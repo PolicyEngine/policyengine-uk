@@ -298,6 +298,11 @@ def observation_years(person, period):
     return years
 
 
+def _report_age_given(person, period, when):
+    rows = supplied_rows(person, "age", when)
+    return rows & split_amount_rows(person, "age", when, rows)
+
+
 def report_age_and_basic_status(person, period, year):
     """Keep explicit report ages. Otherwise date the calculation-year cohort."""
 
@@ -307,8 +312,7 @@ def report_age_and_basic_status(person, period, year):
 
     when = period_(year)
     age = person("age", when)
-    supplied = age if is_supplied_input(person, "age", when, age) else None
-    given = split_amount_rows(person, "age", when, supplied)
+    given = _report_age_given(person, period, when)
     if np.all(given):
         return age, basic(when)
 
@@ -837,6 +841,30 @@ def _record_split_decision(simulation, period, decision, data_year=None) -> None
         }
 
 
+def _split_cohort(person, period, when, current):
+    """Use the same birth cohort as the age addition for undated reports."""
+    if when == period or state_pension_data_year(person) is not None:
+        return person("state_pension_type", when), person("is_SP_age", when)
+    given = _report_age_given(person, period, when)
+    if given.all():
+        return person("state_pension_type", when), person("is_SP_age", when)
+
+    # Reaching pension age before the new scheme is a property of the
+    # cohort. Move the October attainment test back by the elapsed months.
+    elapsed = 12 * (period.start.year - when.start.year)
+    eligible = person("months_since_state_pension_age", period) >= elapsed
+    kind = current.copy()
+    kind[~eligible] = current.possible_values.NONE.index
+    if given.any():
+        # A birth date on a missing row cannot be validated against the
+        # default age. In that case retain the calculation-year cohort.
+        birth = person("date_of_birth", when)
+        if not np.any(~given & (birth > 0)):
+            kind[given] = person("state_pension_type", when)[given]
+            eligible = np.where(given, person("is_SP_age", when), eligible)
+    return kind, eligible
+
+
 def _split_in_use(person, period, data_year, *, applies=None):
     """Use only a split fitted to this person's live type and net report.
 
@@ -923,7 +951,9 @@ def _split_in_use(person, period, data_year, *, applies=None):
     weekly, tolerance = _check_split_inputs(
         data_year, report.reported, fitted == "NONE", share, addon, raw
     )
-    data_type = person("state_pension_type", data_year)
+    data_type, eligible = _split_cohort(
+        person, period, data_period, report.pension_type
+    )
     kind = data_type.decode_to_str()
     matches = has_share & (fitted != "NOT_SUPPLIED") & (kind == fitted)
     rate = rate_by_type(data_type, current_law_state_pension(), data_year)
@@ -947,7 +977,7 @@ def _split_in_use(person, period, data_year, *, applies=None):
         & fits
         & (kind != "NONE")
         & (report.pension_type.decode_to_str() == kind)
-        & person("is_SP_age", data_year)
+        & eligible
     )
     if not uses.any():
         _record_split_decision(simulation, period, "no eligible rows", data_year)
