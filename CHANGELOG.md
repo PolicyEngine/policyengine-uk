@@ -1,3 +1,18 @@
+## [3.35.20] - 2027-01-01
+
+### Fixed
+
+- Fixed shared calculations so reusing a replacement input array before the tax is worked out no longer changes it.
+- Corrected UK spending and corporate wealth totals for datasets that store household weights only in the first year. The earlier fix in #2693 missed these datasets when annual population growth differed from the index Core uses to carry weights forward.
+
+
+## [3.35.19] - 2026-12-31
+
+### Fixed
+
+- Correct Cold Weather Payment for Universal Credit claimants waiting for a health element in Great Britain in 2015–16 and 2016–17.
+
+
 ## [3.35.18] - 2026-12-31
 
 ### Changed
