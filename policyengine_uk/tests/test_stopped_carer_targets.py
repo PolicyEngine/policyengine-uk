@@ -81,6 +81,61 @@ def test_stopped_single_cannot_take_current_carer(reverse):
     )
 
 
+def disabled_child(year, reverse, child_kind, two):
+    """A stopped patient, a partner and a child, both with a stated carer."""
+    paid = {"attendance_allowance": 2860, "state_pension": 16000}
+    people = {
+        "patient": {**paid, "age": 80, CARER_STOPPED: True, "is_household_head": True},
+        "child": {"age": 13, "dla_sc_category": "MIDDLE", KIND: child_kind},
+        "partner": {**paid, "age": 78, KIND: "CARERS_ALLOWANCE"},
+        "resident": {"age": 45, "pip_dl": 2860, "receives_carers_allowance": True},
+    }
+    second = ["resident"]
+    if two:
+        second.append("other")
+        people["other"] = {"age": 44, "has_uc_award_with_carer_element": True}
+        for name in second:
+            people[name]["is_blind"] = True
+            people[name].pop("pip_dl", None)
+    people = {k: {n: {year: v} for n, v in facts.items()} for k, facts in people.items()}
+    if reverse:
+        people = dict(reversed(people.items()))
+    first = [name for name in people if name not in second]
+    declines = {"would_claim_uc": {year: False}}
+    return Simulation(
+        situation={
+            "people": people,
+            "benunits": {
+                "first": {"members": first, **declines},
+                "second": {"members": second, **declines},
+            },
+            "households": {
+                "home": {
+                    "members": list(people),
+                    "country": {year: "ENGLAND"},
+                    "region": {year: "LONDON"},
+                    "rent": {year: 10400},
+                    "tenure_type": {year: "RENT_FROM_COUNCIL"},
+                    "council_tax": {year: 3000},
+                }
+            },
+        }
+    )
+
+
+@pytest.mark.parametrize("reverse", [False, True])
+@pytest.mark.parametrize(
+    "child_kind, two",
+    [("CARERS_ALLOWANCE", False), ("UNIVERSAL_CREDIT_CARER_ELEMENT", True)],
+)
+def test_stated_partner_comes_before_a_stated_child(child_kind, two, reverse):
+    sim = disabled_child(2026, reverse, child_kind, two)
+    # The patient's carer still counts and the partner's is paid, so
+    # (2 - 2) x £86.05 x 52, whoever is entered first.
+    for name in (HB, PREMIUM):
+        assert sim.calculate(name, 2026)[0] == pytest.approx(0.0000, abs=0.001)
+
+
 @pytest.mark.parametrize("reverse", [False, True])
 def test_two_allowances_go_to_current_recipients(reverse):
     sim = homes(2026, reverse, single=True, two=True)
