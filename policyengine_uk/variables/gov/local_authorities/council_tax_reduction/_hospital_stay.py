@@ -133,7 +133,9 @@ def has_listed_carer(
         matched = match_hospital_carers(person, period, award_stopped, carer, cared_for)
         others_unlisted = others(unlisted)
         others_listed = others(listed)
-        cared_for = matched & (others_listed > 0)
+        # A stated carer whom nobody else at home can be lives elsewhere.
+        outside = others(carer) == 0
+        cared_for = matched & ((others_listed > 0) | outside)
     stated = person("carer_benefit_for_caring_for_this_person", period)
     result = cared_for & where(
         stated == stated.possible_values.NOT_STATED,
