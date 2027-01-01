@@ -171,6 +171,54 @@ def test_two_named_partners_beside_a_grown_child(ages):
     )
 
 
+@pytest.mark.parametrize(
+    "ages, entered, pay, claimants, award",
+    [
+        # Reg. 36: £424.90 x 12 for a single claimant, £666.97 x 12 for two.
+        ((55, 25), {55: False}, {}, {25}, 5098.8000),
+        ((40, 21), {21: False}, {}, {40}, 5098.8000),
+        ((55, 25, 37), {37: False}, {}, {55, 25}, 8003.6400),
+        ((55, 25, 37), {37: False}, {37: 12_000}, {55, 25}, 8003.6400),
+        ((50, 31, 33), {33: False}, {}, {50, 31}, 8003.6400),
+        ((55, 25, 30), {25: True}, {30: 12_000}, {55, 25}, 8003.6400),
+    ],
+)
+@pytest.mark.parametrize("reverse", [False, True])
+def test_a_role_left_out(ages, entered, pay, claimants, award, reverse):
+    data = homes(ages[::-1] if reverse else ages)
+    if len(claimants) == 2:
+        enter(data, "is_couple", {SPAN: True})
+    for age, role in entered.items():
+        data["people"][f"entered{age}"][ROLES] = {SPAN: role}
+    for age, amount in pay.items():
+        data["people"][f"entered{age}"]["employment_income"] = {SPAN: amount}
+    sim = Simulation(situation=data)
+    members = ages[::-1] if reverse else ages
+    for year in (2026, 2027):
+        roles = sim.calculate(ROLES, year)[: len(ages)]
+        assert {a for a, role in zip(members, roles) if role} == claimants
+    assert sim.calculate("universal_credit", 2026)[0] == pytest.approx(award, abs=0.001)
+
+
+def test_marriage_beside_a_grown_child_left_out():
+    data = homes((55, 25, 37))
+    data["people"]["entered55"]["employment_income"] = {SPAN: 36_000}
+    data["people"]["entered55"]["is_benunit_head"] = {SPAN: True}
+    data["people"]["entered25"][ROLES] = {SPAN: True}
+    enter(data, "is_married", {SPAN: True})
+    sim = Simulation(situation=data)
+    # ITA 2007 s. 55B: £4,686 less 20% of £1,260.
+    assert sim.calculate("income_tax", 2026)[0] == pytest.approx(4434.0000, abs=0.001)
+
+
+def test_the_latest_of_two_longer_entries_counts():
+    data = homes()
+    enter(data, "is_couple", {"year:2025:3": False, SPAN: True})
+    sim = Simulation(situation=data)
+    assert sim.calculate("is_couple", 2026)[0]
+    assert sim.calculate("is_couple", 2027)[0]
+
+
 def test_a_marriage_entered_later_for_every_family():
     data = homes()
     enter(data, "is_married", {2026: True})

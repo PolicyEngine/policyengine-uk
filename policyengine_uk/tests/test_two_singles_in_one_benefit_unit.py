@@ -83,8 +83,8 @@ def test_parent_and_child():
     ],
 )
 def test_an_entry_for_two_years_at_once(entry):
-    # Roles are worked out for one year at a time, so the check leaves out an
-    # entry for more. It must not stop the neighbour's calculation either.
+    # The check asks about each covered year. It must not stop the neighbour's
+    # calculation either.
     data = home((25, 40))
     data["benunits"] = {
         "single": {"members": ["p0"], **entry},

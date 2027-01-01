@@ -18,8 +18,8 @@ COUPLE_INPUTS = ("is_couple", "relation_type")
 def couple_entry(population, name, period):
     """Rows supplied and rows answering yes, for a family entry or a role.
 
-    Prefer the exact year, then the latest start. A default stored for
-    another family's entry cannot displace a row's own longer entry.
+    Prefer the exact year, then the latest start. A default stored for an
+    entry in another household cannot displace a row's own longer entry.
     """
     given = np.zeros(population.count, dtype=bool)
     yes = np.zeros(population.count, dtype=bool)
