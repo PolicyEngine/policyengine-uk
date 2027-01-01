@@ -8,7 +8,8 @@ period, so for these families the model works them out period by period and
 adds them up. Without student income the model uses annual amounts on each
 side of any September change, except in 2021-22, when the floor and the
 temporary increase changed within the year, and for the June 2023
-childcare increase within a September assessment.
+childcare increase within a September assessment. A disabled child's
+addition can also vary between assessment periods.
 """
 
 from policyengine_uk.model_api import *
@@ -17,6 +18,7 @@ from policyengine_uk.utils.single_precision import exact_amount
 from policyengine_uk.utils.supplied_inputs import is_supplied_input, supplied_input
 from policyengine_uk.utils.uc_assessment_periods import assessment_period_values
 from policyengine_uk.utils.uc_childcare_charges import uc_childcare_charges
+from policyengine_uk.utils.uc_disabled_child import award_shares
 from policyengine_uk.utils.uc_september import (
     APRIL_TO_AUGUST,
     calendar_periods,
@@ -96,14 +98,74 @@ def allowance_adjustment_by_period(benunit, period, parameters):
     return uplift.amount * (MONTHS_IN_YEAR * (months < uplift.months) - uplift.months)
 
 
+def disabled_child_adjustment(benunit, period, parameters):
+    """Reg 24 additions in annual units less their annual totals, by month."""
+    person = benunit.members
+    low = "uc_individual_disabled_child_element"
+    high = "uc_individual_severely_disabled_child_element"
+    lower = person(low, period)
+    higher = person(high, period)
+    if not ((lower > 0) | (higher > 0)).any():
+        return None
+    child = parameters(period).gov.dwp.universal_credit.elements.child
+    low_rate = child.disabled.amount
+    high_rate = child.severely_disabled.amount
+    partial = ((lower > 0) & (lower < np.float32(12 * low_rate))) | (
+        (higher > 0) & (higher < np.float32(12 * high_rate))
+    )
+    if not partial.any():
+        return None
+    # Annual inputs and replacement formulas give no monthly breakdown.
+    variables = benunit.simulation.tax_benefit_system.variables
+    totals = ["uc_maximum_amount", "uc_disability_elements"]
+    if any(variables[name].baseline_variable is not None for name in totals):
+        return None
+    if supplied(benunit, period, totals):
+        return None
+    # Keep the same shares on both sides of a school leaver's September.
+    crossing = calendar_periods(person, period) == APRIL_TO_AUGUST
+    if crossing.any():
+        partial &= ~september_leavers(person, period, crossing)
+    if not partial.any():
+        return None
+    lower_share, higher_share = award_shares(person, period, parameters)
+    # Dates are unknown. All children start together, higher months first,
+    # then lower months, then months without an addition.
+    month = np.arange(MONTHS_IN_YEAR)[:, None]
+    start = np.rint(12 * higher_share)
+    adjustment = 0
+    for name, amount, rate, share, first in (
+        (high, higher, high_rate, higher_share, 0),
+        (low, lower, low_rate, lower_share, start),
+    ):
+        count = np.rint(12 * share)
+        active = partial & (amount > 0) & (count > 0) & (count < 12)
+        if not active.any() or variables[name].baseline_variable is not None:
+            continue
+        if is_supplied_input(person, name, period, amount):
+            continue
+        covered = (month >= first) & (month < first + count)
+        changes = np.where(active, covered * (12 * rate) - amount, 0)
+        adjustment = adjustment + np.stack([benunit.sum(row) for row in changes])
+    return adjustment if np.any(adjustment) else None
+
+
+def element_adjustment(benunit, period, parameters):
+    disability = disabled_child_adjustment(benunit, period, parameters)
+    childcare = childcare_adjustment(benunit, period, parameters, disability)
+    if disability is None:
+        return childcare
+    return disability if childcare is None else disability + childcare
+
+
 def monthly_award_before_student_income(benunit, period, parameters):
     """Round each reg. 22 deduction separately under regs. 6 and 73."""
     p = parameters(period).gov.dwp.universal_credit.means_test
     maximum = benunit("uc_maximum_amount", period).astype(np.float64)
     maximum = maximum + allowance_adjustment_by_period(benunit, period, parameters)
-    childcare = childcare_adjustment(benunit, period, parameters)
-    if childcare is not None:
-        maximum = maximum + childcare
+    adjustment = element_adjustment(benunit, period, parameters)
+    if adjustment is not None:
+        maximum = maximum + adjustment
     earnings = benunit("uc_earned_income", period).astype(np.float64)
     # A total that a caller supplies stands, and holds no student income.
     counted = benunit.sum(counted_student_income(benunit, period, parameters))

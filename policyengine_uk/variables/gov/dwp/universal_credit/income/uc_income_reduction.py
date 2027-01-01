@@ -11,12 +11,10 @@ from policyengine_uk.utils.uc_suspension import suspended_months
 from policyengine_uk.variables.gov.dwp.universal_credit._assessment_periods import (
     award_before_student_income,
     counted_student_income,
+    element_adjustment,
     monthly_award_before_student_income,
     stands_as_supplied,
     student_income_reduction,
-)
-from policyengine_uk.variables.gov.dwp.universal_credit.childcare_element.uc_childcare_element import (
-    childcare_adjustment,
 )
 
 
@@ -38,7 +36,7 @@ class uc_income_reduction(Variable):
             if maximum is None:
                 maximum = group("uc_maximum_amount", period)
             taken = min_(maximum, total)
-            adjustment = childcare_adjustment(group, period, parameters)
+            adjustment = element_adjustment(group, period, parameters)
             if adjustment is not None:
                 # Reg 22 floors the award before adding the months. Use
                 # the ordinary calculation where the floor never binds.

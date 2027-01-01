@@ -1,0 +1,139 @@
+"""UC regulations 21, 22 and 24: floor each assessment period separately."""
+
+import pytest
+from policyengine_core.reforms import Reform
+
+from policyengine_uk import Simulation
+
+pytestmark = pytest.mark.usefixtures("cloned_uk_tax_benefit_system")
+
+
+def family(pension, category, amount, year=2026, age=9, scotland=False):
+    component = "cdp_care" if scotland else "dla_sc"
+    members = ["parent", "child"]
+    return {
+        "people": {
+            "parent": {
+                "age": {year: 58},
+                "private_pension_income": {year: pension},
+            },
+            "child": {
+                "age": {year: age},
+                component: {year: amount},
+                component + "_category": {year: category},
+                "is_blind": {year: False},
+                "dla_m": {year: 0},
+            },
+        },
+        "benunits": {"family": {"members": members}},
+        "households": {
+            "home": {
+                "members": members,
+                "region": {year: "SCOTLAND" if scotland else "LONDON"},
+            }
+        },
+    }
+
+
+def test_two_higher_months():
+    sim = Simulation(situation=family(9883.68, "HIGHER", 993.20))
+    # Two months at 728.84 + 514.71 - 823.64.
+    assert sim.calculate("universal_credit", 2026)[0] == pytest.approx(
+        839.8200, abs=0.001
+    )
+
+
+@pytest.mark.parametrize(
+    "pension,amount,age,expected",
+    [
+        (13546.08, 5466.50, 8, 1032.3900),  # 9 * (514.71 - 400)
+        (10546.08, 2326.57, 9, 103.5300),  # 7 * (164.79 - 150)
+        (0, 2326.57, 9, 9899.6100),  # 12 * 728.84 + 7 * 164.79
+    ],
+)
+def test_middle_care(pension, amount, age, expected):
+    sim = Simulation(situation=family(pension, "MIDDLE", amount, age=age))
+    assert sim.calculate("universal_credit", 2026)[0] == pytest.approx(
+        expected, abs=0.001
+    )
+
+
+@pytest.mark.parametrize("amount,months", [(4466.79, 10), (4466.80, 11), (4466.81, 11)])
+def test_half_month(amount, months):
+    # 52 * (60 + 10.5 / 12 * (89.60 - 60)) = 4466.80.
+    sim = Simulation(situation=family(0, "MIDDLE", amount, year=2021))
+    high = sim.calculate("uc_individual_severely_disabled_child_element", 2021)
+    assert high[1] == pytest.approx(months * 402.4100, abs=0.001)
+
+
+def test_zero_middle_rate():
+    reform = Reform.from_dict(
+        {"gov.dwp.dla.self_care.middle": {"2026-01-01.2026-12-31": 0}},
+        country_id="uk",
+    )
+    sim = Simulation(situation=family(0, "MIDDLE", 0.01), reform=reform)
+    lower = sim.calculate("uc_individual_disabled_child_element", 2026)
+    assert lower[1] == pytest.approx(1977.4800, abs=0.001)  # 12 * 164.79
+
+
+def test_scottish_passport():
+    sim = Simulation(situation=family(9883.68, "HIGHER", 993.20, scotland=True))
+    payment = sim.calculate("scottish_child_payment", 2026)
+    assert payment[1] == pytest.approx(1466.4000, abs=0.001)  # 52 * 28.20
+
+
+@pytest.mark.parametrize("reverse", [False, True])
+def test_siblings_and_another_family(reverse):
+    facts = family(14793.36, "HIGHER", 993.20)
+    facts["people"]["sibling"] = {
+        "age": {2026: 6},
+        "dla_sc_category": {2026: "MIDDLE"},
+        "dla_sc": {2026: 1329.47},
+    }
+    facts["people"]["other"] = {"age": {2026: 40}}
+    facts["benunits"]["family"]["members"] = ["parent", "child", "sibling"]
+    facts["benunits"]["other"] = {"members": ["other"]}
+    if reverse:
+        for key in ("people", "benunits"):
+            facts[key] = dict(reversed(facts[key].items()))
+    facts["households"]["home"]["members"] = list(facts["people"])
+    sim = Simulation(situation=facts)
+    # £200 above 424.90 + 2 * 303.94. Only the two months of overlap pay.
+    expected = [959.0000, 5098.8000]  # 2 * (514.71 + 164.79 - 200), 12 * 424.90
+    assert sim.calculate("universal_credit", 2026).tolist() == pytest.approx(
+        expected[::-1] if reverse else expected, abs=0.001
+    )
+
+
+@pytest.mark.parametrize("penny", [-0.01, 0, 0.01])
+@pytest.mark.parametrize("limit", [728.84, 1243.55])
+def test_monthly_floor(limit, penny):
+    income = limit + penny
+    sim = Simulation(situation=family(12 * income, "HIGHER", 993.20))
+    expected = 2 * max(0, 1243.5500 - income) + 10 * max(0, 728.8400 - income)
+    assert sim.calculate("universal_credit", 2026)[0] == pytest.approx(
+        expected, abs=0.001
+    )
+
+
+def test_childcare_limit_changes_after_two_higher_months():
+    facts = family(20160, "HIGHER", 993.20, year=2023)
+    facts["people"]["parent"]["employment_income"] = {2023: 6000}
+    facts["people"]["child"]["childcare_expenses"] = {2023: 16000}
+    sim = Simulation(situation=facts)
+    # 2 * (368.74 + 315 + 646.35 + 456.89 - 1680). The later
+    # maximum of 368.74 + 315 + 950.92 is below the pension.
+    assert sim.calculate("universal_credit", 2023)[0] == pytest.approx(
+        213.9600, abs=0.001
+    )
+
+
+def test_student_income_in_higher_months():
+    facts = family(9883.68, "HIGHER", 993.20, scotland=True)
+    facts["people"]["parent"]["student_loan_counted_for_benefits"] = {2026: 3000}
+    facts["people"]["parent"]["uc_student_income_assessment_periods"] = {2026: 9}
+    sim = Simulation(situation=facts)
+    # 2 * (419.91 - (333.33 - 110)). No award in the other ten months.
+    assert sim.calculate("universal_credit", 2026)[0] == pytest.approx(
+        393.1600, abs=0.001
+    )

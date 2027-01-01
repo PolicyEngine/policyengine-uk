@@ -38,8 +38,8 @@ def uc_childcare_element_by_assessment_period(
     ]
 
 
-def childcare_adjustment(benunit, period, parameters):
-    """Replace a September part's mean with each month's annualised element."""
+def childcare_adjustment(benunit, period, parameters, disability=None):
+    """Replace the mean with each month's element where periods matter."""
     # SI 2023/593 changed the maximum in June, inside the first part.
     if period.start.year != 2023:
         return None
@@ -47,15 +47,18 @@ def childcare_adjustment(benunit, period, parameters):
     months = person(PERIODS, period)
     natural = calendar_periods(person, period)
     split = benunit.any((natural == APRIL_TO_AUGUST) & (months != natural))
-    if not split.any():
+    reassess = split
+    if disability is not None:
+        reassess = split | np.any(disability != 0, axis=0)
+    if not reassess.any():
         return None
     element = benunit("uc_childcare_element", period)
-    if not (split & (element > 0)).any():
+    if not (reassess & (element > 0)).any():
         return None
     amounts = np.stack(childcare_periods(benunit, period, parameters))
     # Leave supplied totals and families outside this reassessment alone.
     mean = period_total(benunit, period, amounts) / MONTHS_IN_YEAR
-    calculated = split & (mean.astype(np.float32) == element)
+    calculated = reassess & (mean.astype(np.float32) == element)
     return where(calculated, amounts - mean, 0)
 
 
