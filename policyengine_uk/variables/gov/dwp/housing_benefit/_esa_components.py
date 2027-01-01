@@ -70,7 +70,9 @@ def support_group_adjustment(benunit, period, parameters, support):
     weeks or an entered LCWRA decision bring the enhanced premium (paras 6
     and 15(1)(a)). The decision alone gives no ESA component. One member's ESA
     claim beside the other's LCWRA decision can bring the component too (para 21),
-    which isn't counted yet. An entered decision counts for the whole year.
+    which isn't counted yet. An entered decision counts for the whole year, except
+    where the same person's assessed award goes from the assessment phase to the
+    support group: then it counts for the support weeks.
     In Northern Ireland see SR 2006/405 Sch 4.
     """
     person = benunit.members
@@ -97,8 +99,10 @@ def support_group_adjustment(benunit, period, parameters, support):
     )
     activity = supplied_input(person, "uc_limited_capability_for_WRA", period)
     if activity is not None:
-        assessed = (excluded | open_choice) & benunit.any(candidate & activity)
-        weeks = where(assessed, WEEKS_IN_YEAR, weeks)
+        own_support, _, assessment = assessed_award_weeks(person, period)
+        dated = (own_support > 0) & (assessment > 0)
+        decided = candidate * activity * where(dated, own_support, WEEKS_IN_YEAR)
+        weeks = where(excluded | open_choice, max_(weeks, benunit.max(decided)), weeks)
     enhanced = weeks * where(couple, rates.enhanced_couple, rates.enhanced_single)
     # An existing award through a disability benefit covers all 52 weeks.
     extra = where(benunit("enhanced_disability_premium", period) > 0, 0, enhanced)

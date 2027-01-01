@@ -22,6 +22,9 @@ from policyengine_uk.variables.gov.dwp.housing_benefit.applicable_income.housing
     hb_apply_defined_for,
     hb_uses_annual_override,
 )
+from policyengine_uk.variables.gov.dwp.housing_benefit.housing_benefit_claimant_has_limited_capability_for_work import (
+    hb_claimant_limited_capability,
+)
 from policyengine_uk.variables.gov.dwp.housing_benefit.housing_benefit_eligible_rent import (
     eligible_rent_pence,
 )
@@ -86,9 +89,20 @@ def _applicable_amount_too_low(benunit, period, parameters):
         "incapacity_benefit",
     ]
     qualifies = (add(person, period, awards) > 0) | person("is_blind", period)
-    return too_low | (
-        benunit.any(claimant & qualifies) & ~has_premium & ~limited_capability
+    # A decision entered for Universal Credit rules the premium out too, so it
+    # isn't missing. National Insurance credits or a past claim for ESA can
+    # bring a component that the amount doesn't hold yet (#4116).
+    component_possible = benunit.any(
+        claimant
+        & (
+            person("receives_limited_capability_for_work_credits", period)
+            | person("had_main_phase_esa_claim", period)
+        )
     )
+    ruled_out = limited_capability | (
+        hb_claimant_limited_capability(benunit, period) & ~component_possible
+    )
+    return too_low | (benunit.any(claimant & qualifies) & ~has_premium & ~ruled_out)
 
 
 def _earnings_disregard_too_low(benunit, period):
