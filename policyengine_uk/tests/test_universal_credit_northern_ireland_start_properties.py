@@ -230,7 +230,8 @@ def test_before_the_start_the_claim_flag_changes_nothing(units, year):
     controls = []
     for unit, older in zip(units, pension):
         control = dict(unit, would_claim_uc=False)
-        if not older and unit["would_claim_uc"] and (unit["ctc"] or unit["wtc"]):
+        reports = unit["ctc"] or unit["wtc"] or unit["hb"]
+        if not older and unit["would_claim_uc"] and reports:
             control.update(ctc=1000, wtc=1000)
         controls.append(control)
     never = Simulation(situation=situation(year, controls))
