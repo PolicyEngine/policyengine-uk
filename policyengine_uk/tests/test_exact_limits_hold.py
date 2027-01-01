@@ -478,6 +478,7 @@ LIMITS = [
         ("employment_income", "self_employment_income"),
         ((2_328_10, 8_253_90), (8_366_73, 2_215_27)),
         person={"weekly_hours": 10},
+        step=52,  # ESA reg 3(a): one whole penny per week.
     ),
     # £3,850 over three assessment periods is £15,400 a year. A month counts to the
     # nearest penny, up to £1,283.34 (SI 2014/2147 reg. 1(4), UC Regs 2013 reg. 6),

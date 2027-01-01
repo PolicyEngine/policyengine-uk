@@ -2,8 +2,8 @@ from policyengine_uk.model_api import *
 from policyengine_core.simulations import *
 from policyengine_uk.utils.capital_gains import (
     badr_gains_before_response,
-    income_taxed_carried_interest,
     realisation_factors,
+    residual_gains,
 )
 
 
@@ -31,12 +31,8 @@ class capital_gains_behavioural_response(Variable):
             return 0
         main_factor, _ = factors
 
-        capital_gains = person("capital_gains_before_response", period)
-        other_gains = (
-            capital_gains
-            - badr_gains_before_response(person, period)
-            - income_taxed_carried_interest(person, period, parameters)
-        )
+        gains = residual_gains(person, period, parameters)
+        other_gains = gains - badr_gains_before_response(person, period, gains)
         return other_gains * (main_factor - 1) + person(
             "capital_gains_badr_behavioural_response", period
         )

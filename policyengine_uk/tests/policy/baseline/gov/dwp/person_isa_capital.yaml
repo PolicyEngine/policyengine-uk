@@ -612,7 +612,7 @@
     # counts none of it.
     uc_assessable_capital: [0, 0]
 
-- name: Case 20, a UC report keeps the inherited override, so the part of a reporter's ISA above the report stays in the pool.
+- name: Case 20, a UC report below the reporter's own ISA leaves none of that ISA to the other unit.
   period: 2025
   absolute_error_margin: 0
   input:
@@ -668,10 +668,10 @@
       household_4:
         members: [holder_4, other_4]
   output:
-    # The formula leaves a reporting unit's own ISA in the pool and
-    # subtracts only the reported amount, so the unit without a report
-    # counts the rest of the household's capital.
-    uc_assessable_capital: [0, 1, 0, 1, 0, 10_000, 6_000, 4_000]
+    # A report can be lower than the ISA because some capital is disregarded
+    # (UC Regs 2013 Sch 10). The ISA is still the holder's (reg 18), so the
+    # other unit counts none of it.
+    uc_assessable_capital: [0, 0, 0, 0, 0, 0, 6_000, 0]
 
 - name: Case 21, a Pension Credit report replaces the reporting unit's capital and shares none of it.
   period: 2025

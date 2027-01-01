@@ -1,4 +1,5 @@
 from policyengine_uk.model_api import *
+from policyengine_uk.utils.carried_interest import assessed_without_carried_interest
 from policyengine_uk.utils.pension_credit import employed_earnings_sources
 
 
@@ -49,6 +50,11 @@ class pension_credit_earnings_disregard(Variable):
     )
 
     def formula(benunit, period, parameters):
+        without = assessed_without_carried_interest(
+            benunit, period, "pension_credit_earnings_disregard"
+        )
+        if without is not None:
+            return without
         pc = parameters(period).gov.dwp.pension_credit
         p = pc.earnings_disregard
         person = benunit.members
@@ -59,9 +65,17 @@ class pension_credit_earnings_disregard(Variable):
         person("gift_aid_charge", period)
         claimant_or_partner = person("is_claimant_or_partner", period)
 
-        on_disability_benefit = (
-            add(person, period, p.higher.disability_benefits) > 0
-        ) | person("is_blind", period)
+        # The statutory list names the award. Apply the annual receipt
+        # approximation only when the list includes Attendance Allowance.
+        benefits = [
+            "attendance_allowance_for_annual_tests"
+            if benefit == "attendance_allowance"
+            else benefit
+            for benefit in p.higher.disability_benefits
+        ]
+        on_disability_benefit = (add(person, period, benefits) > 0) | person(
+            "is_blind", period
+        )
         unit_disability_benefits = p.higher.disability_benefit_unit_benefits
         unit_on_disability_benefit = (
             add(benunit, period, unit_disability_benefits) > 0

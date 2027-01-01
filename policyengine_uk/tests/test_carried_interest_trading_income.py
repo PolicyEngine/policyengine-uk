@@ -16,6 +16,7 @@ from policyengine_uk.data.capital_gains_projection import (
     CapitalGainsProjection,
     UnprojectedCarriedInterestWarning,
 )
+from policyengine_uk.utils.household_subset import household_subset
 
 SHARE = "gov.hmrc.income_tax.carried_interest.taxable_share"
 STATIC = {"gov.simulation.capital_gains_responses.elasticity": {"2026": 0}}
@@ -127,10 +128,10 @@ def test_it_tapers_the_allowance_of_the_person_who_receives_it():
 
 def test_amounts_that_are_not_carried_interest_gains():
     people = [
-        # Entered without matching gains, or below zero, it is ignored.
+        # ITTOIA s.23I counts positive receipts independently of gains.
         {"employment_income": 30_000, "capital_gains_carried_interest": 20_000},
         manager(30_000, -5_000),
-        # Entered as more than the gains, it counts up to them.
+        # An unrelated capital loss cannot reduce the receipt.
         {
             "employment_income": 30_000,
             "capital_gains_before_response": 10_000,
@@ -138,27 +139,25 @@ def test_amounts_that_are_not_carried_interest_gains():
         },
     ]
     profits = simulate(2026, people).calculate("carried_interest_profits", 2026)
-    np.testing.assert_allclose(profits, [0, 0, 7_250], atol=0.01)
+    # £20,000 x 72.5% in both positive cases.
+    np.testing.assert_allclose(profits, [14_500, 0, 14_500], atol=0.01, rtol=0)
 
 
 def test_investors_relief_gains_come_before_carried_interest():
-    """The named parts share the person's gains in order, with Investors' Relief
-    before carried interest, so no pound bears both taxes."""
+    """Only gains left after excluding the receipt can get Investors' Relief."""
     relief = {"capital_gains_investors_relief": 60_000}
     people = [
         # Parts that fit: £57,000 at 18%, and 72.5% x £100,000 at 45%.
         manager(200_000, 100_000, 60_000, **relief),
-        # Gains of £100,000 leave £40,000 of carried interest: £29,000 at 45%.
+        # TCGA s.103KA leaves no gain. ITTOIA s.23I still gives £72,500 at 45%.
         manager(200_000, 100_000, 0, **relief),
         manager(200_000, 0),
     ]
     result = taxes(simulate(2026, people), 2026)
-    np.testing.assert_allclose(
-        result["capital_gains_tax"], [10_260, 10_260, 0], atol=0.02
-    )
+    np.testing.assert_allclose(result["capital_gains_tax"], [10_260, 0, 0], atol=0.01)
     income_tax = result["income_tax"]
     assert income_tax[0] - income_tax[2] == pytest.approx(32_625, abs=0.05)
-    assert income_tax[1] - income_tax[2] == pytest.approx(13_050, abs=0.05)
+    assert income_tax[1] - income_tax[2] == pytest.approx(32_625, abs=0.01)
 
 
 def test_a_reform_to_the_share():
@@ -244,8 +243,14 @@ def test_a_loss_set_against_wages_reduces_its_class_4_later():
     assert class_4(60_000) == pytest.approx([29_000, 1_000, 1_000, 0], abs=0.01)
     # Wages of £12,000 took £12,000. The other £18,000 waits for its trade.
     assert class_4(12_000) == pytest.approx([12_000, 18_000, 0, 18_000], abs=0.01)
-    # Nothing says how a supplied balance arose, so it waits too.
-    assert class_4(60_000, 5_000) == pytest.approx([0, 5_000, 0, 5_000], abs=0.01)
+    # An entered balance counts as it is: £5,000, although £30,000 was set
+    # against wages. The history shows that all of it can reduce any trade.
+    assert class_4(60_000, 5_000) == pytest.approx([5_000, 0, 0, 0], abs=0.01)
+    assert class_4(50_000, 30_000) == pytest.approx([29_000, 1_000, 1_000, 0], abs=0.01)
+    assert class_4(0, 30_000) == pytest.approx([0, 30_000, 0, 30_000], abs=0.01)
+    # An entered 0 can be a default that somebody filled in, so the earlier
+    # loss still counts.
+    assert class_4(50_000, 0) == pytest.approx([29_000, 1_000, 1_000, 0], abs=0.01)
     # Income of £22,000 took £22,000, of which that year's £10,000 of trade
     # profits used £10,000. The other £8,000 of the loss waits for its trade.
     mixed = class_4(12_000, profit=10_000)
@@ -337,6 +342,36 @@ def test_income_up_to_100_000_keeps_tax_free_childcare(wages, carried, over, awa
     )
     # 20% of £8,000, up to and including £100,000 of income.
     assert simulation.calculate("tax_free_childcare", 2026).sum() == award
+
+
+@pytest.mark.parametrize("copies", [1, 2])
+@pytest.mark.parametrize("receipts", [(0.40, 0.41), (0.41, 0.40)])
+def test_selected_households_keep_their_own_receipts(receipts, copies):
+    # Both receipts are one float32 number. 72.5% of £131,072.40 is £95,027.49,
+    # which with £20,072.51 of pay less £15,100 of relief makes £100,000.00.
+    # A penny more of the receipt goes over the limit.
+    people, benunits, homes = {}, {}, {}
+    for i, pennies in enumerate(receipts):
+        facts = manager(20_072.51, 131_072 + pennies)
+        facts["pension_contributions_relief"] = 15_100
+        people[f"parent_{i}"] = {
+            "age": {2026: 45},
+            **{name: {2026: value} for name, value in facts.items()},
+        }
+        people[f"child_{i}"] = {"age": {2026: 5}, "childcare_expenses": {2026: 8_000}}
+        members = [f"parent_{i}", f"child_{i}"]
+        benunits[f"family_{i}"] = {"members": members, "would_claim_uc": {2026: False}}
+        homes[f"home_{i}"] = {"members": members, "region": {2026: "LONDON"}}
+    simulation = Simulation(
+        situation={"people": people, "benunits": benunits, "households": homes}
+    )
+    award = 1_600 if receipts[1] == 0.40 else 0
+    second = np.array([False, False, True, True])
+    with household_subset(simulation, "second", second, copies=copies) as subset:
+        held = subset.simulation.calculate("tax_free_childcare", 2026, map_to="benunit")
+        assert held.tolist() == [award] * copies
+    held = simulation.calculate("tax_free_childcare", 2026, map_to="benunit")
+    assert held[1] == award
 
 
 @pytest.mark.parametrize("carried, repaid", [(0, 444), (2_000, 580.5), (4_000, 711)])
