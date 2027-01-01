@@ -70,6 +70,10 @@ the same share pays £241.30 × 52, or £12,547.60. A later report replaces
 that person's earlier amount, even when the replacement is zero. A partner's
 entry leaves it alone. Enter any included annual late-claim increase as
 `state_pension_increase_in_payment` so that it follows prices separately.
+For the split and the 25p addition, the model uses the age entered for
+the report year. If only an earlier age is available, it stays fixed.
+If only the calculation year has an age, the model dates the report from
+that person's age or birth date in the calculation year.
 
 With zero weeks the model adds no further increase. With weeks it
 adds an increase on the whole reported amount apart from the age addition, so
@@ -115,16 +119,20 @@ calculations. Assessed Category D cases remain outside this calculation.
 The result is a full year's award at claim. Later increases follow prices
 under [section 150](https://www.legislation.gov.uk/ukpga/1992/5/section/150).
 The model has no claim date or separate history of awards. **Weeks carry
-forward until you enter 0 for a later year.** The model recalculates the
-increase on each year’s pension, which can reflect triple-lock rises.
+forward until you enter 0 for a later year.** With the original pension
+report and weeks carried forward, the model applies September price growth
+to the weekly increase at claim and rounds to pennies. Entering weeks
+again, even the same number, calculates a fresh award on that year's rate.
 In a year in which you enter weeks for one person, enter them for everybody:
 a person left out has zero weeks.
 
 For example, enter 52 weeks and £12,547.60 for 2026. With no new inputs in
-2027, the model adds £14.48 × 52, or £752.96. If you report a 2027 total of £13,670.65
-that already includes the price-uprated increase, explicitly enter 0 for
-`state_pension_weeks_deferred` in 2027. Otherwise the model adds £789.88
-and pays £14,460.53 instead of £13,670.65.
+2027, the weekly award rises to £14.43, giving (£250.70 + £14.43) × 52
+= £13,786.76. A declared annual increase follows prices without weekly
+rounding, giving £13,036.40 + £724.88 × 1.035 = £13,786.65. If you report
+that total in 2027, enter 0 for `state_pension_weeks_deferred` or declare
+the included increase. Otherwise the model adds £15.32 × 52 = £796.64
+and pays £14,583.29.
 
 ## Assessed Category D awards (from 2026–27)
 
@@ -294,8 +302,8 @@ more has no parameter to set; it needs a reform to this variable.
 To separate additional pension below the full rate, supply
 `state_pension_flat_share`, `state_pension_addon_weekly_base` and
 `state_pension_split_type` (BASIC, NEW or NONE) for the person's report year
-or the dataset's first year. An additional pension with no basic pension
-needs this split. For £50 a week of additional pension alone, enter a share
+or the dataset's first year. A small basic pension combined with a larger
+additional pension also needs this split. For £50 a week of additional pension alone, enter a share
 of 0, a weekly add-on of 50 and type BASIC. Without the split the model
 treats the £50 as a partial basic pension and raises it with the basic rate.
 The share times that year's legislated weekly rate plus the weekly add-on

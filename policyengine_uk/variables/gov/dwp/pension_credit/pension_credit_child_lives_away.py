@@ -7,6 +7,7 @@ class pension_credit_child_lives_away(Variable):
         "Enter for a child or qualifying young person for whom the claimant "
         "is not responsible this year under Schedule IIA, for example a child "
         "living abroad for a year. Exclude permitted temporary absences. "
+        "Within Great Britain the limit is 52 weeks. "
         "The usual overseas limit is four weeks, extended to eight weeks "
         "for certain bereavements or 26 weeks for certain medical cases. "
         "Include expected absences over the applicable limit. Leave it out "
