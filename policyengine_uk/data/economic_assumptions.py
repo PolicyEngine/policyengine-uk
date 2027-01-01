@@ -363,6 +363,7 @@ ONE_YEAR_FACTS = frozenset(
         "uc_is_in_pregnancy_or_post_confinement_period",
         "uc_is_in_startup_period",
         "uc_is_responsible_foster_parent_of_child_under_one",
+        "uk_furnished_holiday_let_profit",
         "young_carer_grant_care_weeks",
         "young_carer_grant_carer_benefit_bar",
         "young_carer_grant_last_application",
@@ -413,14 +414,16 @@ YEAR_SPECIFIC_INPUTS = ONE_YEAR_FACTS | frozenset(
     }
 )
 
-# Amounts paid once for each birth, which survey data report, and the weeks of
-# the pay. In a simulation of a household situation they apply only to the year
-# they are entered for. In a dataset this year's recipients stand for each later
-# year's, so there they are projected like other income (#3286).
+# Birth-related payments, weeks of pay and property purchases apply only to
+# the years entered in a household situation. In survey projections this year's
+# recipients and buyers stand for each later year's (#3286, #3268).
 HOUSEHOLD_YEAR_SPECIFIC_INPUTS = frozenset(
     {
+        "additional_residential_property_purchased",
         "maternity_allowance_reported",
         "maternity_allowance_weeks",
+        "non_residential_property_purchased",
+        "property_purchased",
         "ssmg_reported",
         "statutory_maternity_pay",
         "statutory_maternity_pay_weeks",
