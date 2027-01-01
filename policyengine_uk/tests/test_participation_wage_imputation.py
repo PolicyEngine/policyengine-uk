@@ -1,5 +1,7 @@
 """Synthetic donor and consumer contracts for the participation wage hierarchy."""
 
+import copy
+
 import numpy as np
 import pandas as pd
 import pytest
@@ -57,6 +59,12 @@ class DonorSimulation:
 
     def reset_calculations(self):
         pass
+
+    def clone(self):
+        # set_input replaces arrays, so the copy needs only its own dictionary.
+        copied = copy.copy(self)
+        copied.data = dict(self.data)
+        return copied
 
 
 def donors(rate, *, age=42, sex="FEMALE", region="LONDON", n=5, weights=None):

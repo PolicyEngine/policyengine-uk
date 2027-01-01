@@ -188,6 +188,9 @@ SEGMENTED_VARIABLES = {
     "housing_benefit_entitlement": ("housing_benefit", 2026),
     "tv_licence_free_licence_share": ("tv_licence", 2020),
     "support_for_mortgage_interest_loan": ("mortgage_interest", 2024),
+    "pension_credit_housing_costs_deduction": ("pension_credit_mortgage", 2024),
+    "pension_credit_loan_deduction": ("pension_credit_mortgage", 2024),
+    "housing_costs_minimum_guarantee_addition": ("pension_credit_mortgage", 2024),
 }
 
 
@@ -264,6 +267,19 @@ def traced_and_untraced(request):
             },
             {"tenure_type": {2024: "OWNED_WITH_MORTGAGE"}},
         ),
+        "pension_credit_mortgage": (
+            {
+                "age": {2024: 70},
+                "state_pension": {2024: 200 * 52},
+                "is_claimant_or_partner": {2024: True},
+            },
+            {
+                "claims_all_entitled_benefits": {2024: True},
+                "pension_credit_eligible_housing_costs": {2024: 150 * 52},
+                "support_for_mortgage_interest_loan_capital": {2024: 100_000},
+            },
+            {"tenure_type": {2024: "OWNED_WITH_MORTGAGE"}},
+        ),
     }
     case = request.param
     positive_first_segment = case.endswith("_positive_first_segment")
@@ -287,6 +303,14 @@ def traced_and_untraced(request):
             "pension_credit": {2020: 1_000},
         }
         situation["households"]["claimant"] = {"members": ["claimant"]}
+    if case == "pension_credit_mortgage":
+        # A grown child brings the deduction that costs and loan share.
+        situation["people"]["child"] = {
+            "age": {2024: 25},
+            "is_claimant_or_partner": {2024: False},
+        }
+        situation["benunits"]["benunit"]["members"].append("child")
+        situation["households"]["household"]["members"].append("child")
     parameter_changes = {}
     if case == "working_tax_credit":
         parameter_changes["gov.dwp.tax_credits.active"] = {"2026": True}

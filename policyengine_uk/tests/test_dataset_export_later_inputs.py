@@ -229,6 +229,7 @@ EARLIER = {
     "brma": ["GREATER_GLASGOW", "CARDIFF"],
     "bus_in_london_trips": [100, 0],
     "cash_isa": [1_000, 0],
+    "council_tax_reduction_liable_person": [True, False],
     "current_education": ["UPPER_SECONDARY", "TERTIARY"],
     "ni_class_4_losses_brought_forward": [1_000, 0],
     "pip_dl_category": ["ENHANCED", "NONE"],

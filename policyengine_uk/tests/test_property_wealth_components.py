@@ -207,13 +207,17 @@ def test_property_capital_lists_preserve_each_source_once(
     # and shares ISAs) is counted once, at full value.
     assert sources.count("share_like_capital_without_sale_expenses") == 1
     assert "share_like_capital_without_sale_expenses" not in sale_sources
-    # Preserve UC's existing omission; the aggregate change does not decide it.
+    # UC counts land once through net property, outside financial sources.
     if "universal_credit" in capital_path:
         assert "owned_land" not in sources
         property_sources = list(
             parameters.get_child(f"{capital_path}.property_sources")(year)
         )
-        for variable in ("uc_overseas_property_capital", "uc_other_property_capital"):
+        for variable in (
+            "uc_owned_land_capital",
+            "uc_overseas_property_capital",
+            "uc_other_property_capital",
+        ):
             assert property_sources.count(variable) == 1
     else:
         assert sources.count("owned_land") == 1

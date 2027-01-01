@@ -1,3 +1,72 @@
+## [3.35.33] - 2027-01-01
+
+### Fixed
+
+- README setup no longer tells readers to run a `policyengine-uk` command, which the package does not have.
+- Universal Credit estimates from the amount of a disability award how much of the year each disabled child addition covers, and can count both rates in one year.
+- The model places assessed contribution-based Jobseeker’s Allowance in whole weeks only where the entries allow it. Otherwise it keeps the present carer benefit amount. Jobseeker’s Allowance cannot share weeks with Maternity Allowance.
+
+  An entered number of payable weeks within the award can change Carer Support Payment as well as its weekly supplements. The model keeps the annual comparison if no start fits that count.
+
+  Scottish carers who enter Carer Support Payment in 2023–24 or 2024–25 no longer receive calculated Carer’s Allowance for the same weeks. Where they also enter earlier Carer’s Allowance entitlement, only weeks beyond a combined 52 weeks are deducted.
+
+  Carer’s Allowance Supplement now counts both parts of a 2023–24 transfer. The model estimates one qualifying payment for an unbroken award of exactly 26 full weeks. Beside assessed Jobseeker’s Allowance it uses the number of weeks that the two share.
+- Share each non-dependant deduction between joint occupiers and between Pension Credit housing costs and Support for Mortgage Interest for each interest-rate period. Explain how to enter an employer-provided college course.
+- Pension-age Housing Benefit now limits the earnings disregard using pay after reported payroll tax in Northern Ireland and when the worker also has self-employment income across the UK.
+
+
+## [3.35.32] - 2027-01-01
+
+### Fixed
+
+- PIP and Adult Disability Payment now use a person's own points or earlier award when someone else in the home supplies an award category. Vehicle duty no longer counts older points after an entered end of the Scottish award.
+- Housing Benefit now applies the social-sector spare-room reduction to assessed work-related ESA awards at age 25 and over and when main phase is confirmed, unless the family has a child, or the other partner has an award without such weeks or limited capability for work-related activity.
+- Gave Gift Aid donors the 2015-16 dividend credit on dividends that lose the personal allowance because of the gift, so they pay less tax.
+  Accounted for the dividend credit when assessing Housing Benefit for pensioners with reported payroll tax.
+  Read income tax parameters at the start of years that begin outside January.
+- Apply the Income Support pensioner premium to mixed-age couples without stacking ordinary or enhanced disability premiums. Count eligible couples’ Working Tax Credit alongside the pensioner premium. In Great Britain, count relevant payments even when the Incapacity Benefit term is unknown and use only the younger adult’s disability for the couple’s disability earnings disregard. Retain the previous Northern Ireland calculation for couples with uncounted payments.
+
+
+## [3.35.31] - 2027-01-01
+
+### Fixed
+
+- With `placement_public_funding_status` entered, Child Benefit counts a foster child for whom the authority pays nothing and leaves out a child placed for adoption whom the authority pays for as a looked-after child.
+- Universal Credit now matches a child's claim history to a responsible adult who isn't in hospital for more than 52 weeks when the parents count in different claims.
+- Scottish non-exempt homes where every adult explicitly reports no council tax liability lose the 2022 and 2026 band payments. In a qualifying band they keep the 2022 Cost of Living Award if any family reports specified or temporary accommodation, including a refuge, for 2022-23 or the year before, or if the entries for the year before show a liable resident, an owner in bands A to D, a council tax bill, Council Tax Reduction or an exempt home.
+- Count couple, marriage and claimant entries in every full year they cover so that couples with a large age gap receive the joint Universal Credit allowance, and the Marriage Allowance follows the entry. Check multi-year single entries for conflicting partners one year at a time.
+
+
+## [3.35.30] - 2027-01-01
+
+### Fixed
+
+- Universal Credit now counts eligible directly owned land after deducting sale costs and secured borrowing.
+- Universal Credit now respects an established carer nomination or a reform's pregnancy formula when deciding whether an earlier pregnancy still exempts a claimant from the minimum income floor.
+- Corrected Scottish Young Carer Grant application dates, including birthdays and anniversaries before 16 November 2025. Partners caring for different people can gain a second grant when both apply before another carer. Partners sharing a recipient can reapply on their own anniversary but must wait until the day after the other partner’s anniversary.
+- When a couple's carer award stops in hospital, Housing Benefit and Council Tax Reduction match resident carers once across the home, excluding everyone whose award stopped and putting a partner with a stated carer before a child. Unless it is entered who has a carer, Housing Benefit then also excludes stated UC carer element recipients before that element counts.
+
+
+## [3.35.29] - 2027-01-01
+
+### Fixed
+
+- An award of Child Tax Credit or Working Tax Credit in a qualifying young person's own right now excludes them from the parent's tax credit award.
+  In the year they turn 16, the model keeps the parent's annual award if an entered birth date or age and months since the last birthday place the birthday after 6 April. Age alone is measured on 6 October.
+  Working Tax Credit that a pupil or trainee of 16 to 19 reports in their own right no longer creates an award for the parents. It counts for the Cost of Living Payments.
+- Universal Credit debt deductions now reflect household edits made before labour supply responses. Editing one household preserves the current-law pay and health element of other households in the scenario.
+- Means-tested benefits now keep the Carer's Allowance and Carer Support Payment people actually receive when calculating how much income tax their earnings cause.
+- Working-age Housing Benefit in Great Britain now disregards qualifying permitted-work earnings for people receiving incapacity or limited capability for work credits, contributory ESA, Incapacity Benefit or Severe Disablement Allowance.
+  The spare-bedroom reduction now applies to couples as well as single claimants when a larger permitted-work disregard resolves the earnings shortfall and the applicable amount is complete. From 2017–18, the model treats claims shown by credits alone, or by contributory ESA within its main rate, as new claims, unless a support component may be missing or the claimant is under 25. The award never exceeds the reduced rent where a permitted-work disregard was calculated.
+- Universal Credit now counts childcare up to the assessment period before 1 September following a child's 16th birthday. Younger siblings still count towards the childcare maximum under the two-child limit. The model reassesses child amounts, work allowances, student eligibility and the benefit cap, including Northern Ireland's cap payment. It uses the relevant months for student income and the 2021 income floor. Changes to Universal Credit can also affect Council Tax Reduction in Scotland, Wales, Merton, Kingston, Newham, Westminster and Oxford.
+
+  The model applies the June 2023 childcare increase before flooring each month's award. A family whose award September leaves alone keeps the April student calendar. In Northern Ireland in 2021–22, a parent earning £27,000 with a 16-year-old pupil and £20,000 in childcare costs loses the £200 Energy Payment because Universal Credit ends in August, before the December qualifying week.
+
+  From 2022–23, Scotland's working-age Council Tax Reduction reassesses the child premium even for families without Universal Credit. Families receiving Child Tax Credit or Working Tax Credit keep the annual calculation because the model lacks monthly tax credit amounts.
+
+  These September adjustments apply to households entered as situations. Simulations built from data retain the whole-year calculation because survey birthdays are generally unknown.
+
+
 ## [3.35.28] - 2027-01-01
 
 ### Fixed

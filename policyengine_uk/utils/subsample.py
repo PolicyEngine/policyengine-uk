@@ -46,6 +46,7 @@ from policyengine_uk.data.dataset_schema import (
     UKSingleYearDataset,
 )
 from policyengine_uk.data.entity_contract import align_years
+from policyengine_uk.utils.current_law import restrict_snapshot
 from policyengine_uk.utils.supplied_inputs import (
     is_model_value,
     set_model_value,
@@ -291,6 +292,7 @@ class _Subsample:
     """What one simulation holds once it is subsampled."""
 
     simulation: "Simulation"
+    positions: Dict[str, np.ndarray]
     # The arguments of Simulation.build_from_ids.
     ids: Tuple[np.ndarray, ...]
     # Each supplied input, cut down to the sample, and whether it is the
@@ -374,6 +376,7 @@ def _plan(
     kept_people = positions["person"]
     return _Subsample(
         simulation=simulation,
+        positions=positions,
         ids=(
             np.asarray(person.ids)[kept_people],
             np.asarray(benunit.ids)[person_benunit[kept_people]],
@@ -397,6 +400,8 @@ def _apply(
     """Rebuild ``simulation`` on ``subsample``, which was worked out for it
     or for the simulation it is a copy of."""
     start_instant = simulation.start_instant
+    snapshot = getattr(simulation, "_built_inputs", None)
+    differ = getattr(simulation, "_inputs_may_differ", False)
     # Branches hold the populations the subsample replaces; formulas make
     # them again when they next ask for them.
     simulation.branches = {}
@@ -433,6 +438,10 @@ def _apply(
     # Drop results calculated on the populations the subsample replaced.
     simulation._invalidate_all_caches()
     simulation.dataset = subsample.dataset
+    if snapshot is not None:
+        simulation._built_inputs = snapshot
+        simulation._inputs_may_differ = differ
+        restrict_snapshot(simulation, subsample.positions, materialize=True)
 
 
 def _copy_sharing_arrays(simulation: "Simulation") -> "Simulation":

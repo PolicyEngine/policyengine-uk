@@ -1380,8 +1380,9 @@ def test_hb_pension_share_beside_tax_taken_from_sick_pay():
 
 
 def test_hb_pension_share_beside_payroll_tax_the_means_test_leaves_out():
-    # £23,700 - £12,570 at 20%, less £252, is £1,974. The means test uses no
-    # payroll report in Northern Ireland, nor beside a trade. (Location, trade,
+    # £23,700 - £12,570 at 20%, less £252, is £1,974. In Northern Ireland and
+    # beside a trade the means test uses a payroll report only for what it has
+    # above the estimate. (Location, trade,
     # spouse's pension, tax taken from the wages, tax by law.) With £12,400 the
     # spouse pays 20% × (£12,400 - £11,310) = £218 after giving up £1,260.
     rows = [
