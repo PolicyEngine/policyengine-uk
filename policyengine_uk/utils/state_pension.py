@@ -139,6 +139,7 @@ def record_split_omissions(person, situation, builder, *, extra_names=()):
         "share_of_household_rent",
         "is_couple",
         "relation_type",
+        "is_married",
         "would_claim_uc",
         "housing_benefit_claimant_has_limited_capability_for_work",
     )

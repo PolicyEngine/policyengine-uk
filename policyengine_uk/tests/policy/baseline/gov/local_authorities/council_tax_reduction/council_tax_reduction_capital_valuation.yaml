@@ -72,7 +72,7 @@
   output:
     council_tax_reduction_assessable_capital: 0
 
-- name: Post-2022 Scottish working-age CTR deducts secured land debt even with a UC award
+- name: Post-2022 Scottish working-age CTR deducts secured land debt when land rules out UC
   period: 2026
   absolute_error_margin: 0
   input:
@@ -91,7 +91,9 @@
         owned_land: 50_000
         owned_land_secured_debt: 20_000
   output:
-    universal_credit: 5_098.80
+    # UC regs 46, 49 and 18: 50,000 × 90% − 20,000 = 25,000, above 16,000.
+    uc_assessable_capital: 25_000.0000
+    universal_credit: 0.0000
     council_tax_reduction_assessable_capital: 25_000
 
 
@@ -300,11 +302,9 @@
 - name: A working-age applicant with a Universal Credit award has overseas and other real estate counted through Universal Credit's capital
   # SI 2012/2886 Sch para 37(6): with an award of Universal Credit, the
   # authority uses the Secretary of State's calculation of capital.
-  # uc_assessable_capital counts the overseas property and other real estate
-  # less 10% (UC Regs 2013 reg 49(1)): 9,000 + 4,500 = 13,500. Universal
-  # Credit counts no land, where the household route would add the 1,000 of
-  # land less 10%, 900, and give 14,400. Capital of 13,500 leaves the
-  # applicant within the 16,000 limit with an award.
+  # UC Regs 2013 regs 46 and 49(1): deduct 10% from overseas property,
+  # other real estate and land. 9,000 + 4,500 + 900 = 14,400, within the
+  # 16,000 limit, so the applicant retains an award.
   period: 2026
   absolute_error_margin: 0
   input:
@@ -324,6 +324,31 @@
         other_property_value: 5_000
         owned_land: 1_000
   output:
-    uc_assessable_capital: 13_500
+    uc_assessable_capital: 14_400.0000
     council_tax_reduction_universal_credit_award: true
-    council_tax_reduction_assessable_capital: 13_500
+    council_tax_reduction_assessable_capital: 14_400.0000
+
+- name: Scottish CTR values land independently of a complete UC capital report
+  # SSI 2021/249 reg 70: 50,000 × 90% − 20,000 = 25,000 even with a UC award.
+  period: 2026
+  absolute_error_margin: 0
+  input:
+    people:
+      applicant:
+        age: 40
+    benunits:
+      unit:
+        members: applicant
+        would_claim_uc: true
+        uc_reported_capital: 5_000
+    households:
+      household:
+        members: applicant
+        country: SCOTLAND
+        local_authority: GLASGOW_CITY
+        owned_land: 50_000
+        owned_land_secured_debt: 20_000
+  output:
+    uc_assessable_capital: 5_000.0000
+    council_tax_reduction_universal_credit_award: true
+    council_tax_reduction_assessable_capital: 25_000.0000

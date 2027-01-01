@@ -454,6 +454,9 @@ def _restrict(branch, positions, copies) -> None:
             key: lost[positions[entities.get_variable(key[0]).entity.key]]
             for key, lost in marks.items()
         }
+    from policyengine_uk.utils.current_law import restrict_snapshot
+
+    restrict_snapshot(branch, positions)
     # The exact pennies of large entries, recorded by person.
     pennies = getattr(branch, "_childcare_pennies", None)
     if pennies:
@@ -512,6 +515,8 @@ def release_branch(branch) -> None:
         "_entered_fractions",
         "_childcare_pennies",
         "_current_law",
+        "_built_inputs",
+        "_held_deductions",
         "_state_pension_split_decisions",
         COMPARED,
         WHOLE_POPULATION,

@@ -98,13 +98,23 @@ nearly all recipients qualify for the highest age-related addition.
 
 ## Income Support income treatment
 
-These rules cover working-age families in Great Britain receiving one of
-the newly counted benefits. Where either adult has reached Pension Credit
-qualifying age, the model retains its previous calculation pending support
-for the pensioner premiums. In Northern Ireland it keeps the previous
-treatment. It counts Widowed Parent's Allowance above £10 a
-week and omits the other benefits listed below because current disregard
-amounts under SR 1987/459 have not been implemented here.
+These rules cover Great Britain claimants below Pension Credit qualifying
+age, including those with an older partner. From 2015 the model uses the
+full ESA couple pensioner premium rate for mixed-age couples when it exceeds
+the ordinary disability premium. Under [Schedule 2 paragraphs 5 and 6](https://www.legislation.gov.uk/uksi/1987/1967/schedule/2)
+the pensioner premium replaces both ordinary and enhanced disability
+premiums. Severe disability and carer premiums can still apply.
+
+In Northern Ireland the model counts Widowed Parent's Allowance above £10
+a week. It omits SDA, IIDB, Maternity Allowance, war widow's pensions and
+Armed Forces compensation. As an interim rule pending verification of
+[Schedule 9 to SR 1987/459](https://www.legislation.gov.uk/nisr/1987/459/schedule/9),
+it retains the previous applicable amount without the pensioner premium
+when either adult has one of those omitted payments. Other mixed-age
+couples receive the premium. In 2025–26, with no other income or additional
+premiums, £5,980 of SDA gives £10,727.60 instead of the £12,043.20 obtained
+by counting SDA against £18,023.20. With £11,715.60 of IIDB the model gives
+£7,521.80 instead of £6,307.60.
 
 Under [regulation 40](https://www.legislation.gov.uk/uksi/1987/1967/regulation/40)
 and [Schedule 9](https://www.legislation.gov.uk/uksi/1987/1967/schedule/9),
@@ -131,8 +141,12 @@ for one Income Support disability premium. Scottish Adult Disability Payment
 qualifies through the shared premium from 2022. Enter
 `incapacity_benefit_long_term` as 1 for long-term or 0 for short-term receipt.
 If the distinction determines the premium and the term is unknown, the
-previous means test applies. A child's
-payment does not qualify. For these working-age families with a disability
+previous means test applies. Where the pensioner premium applies, the
+model counts the other payments even if the term is unknown. A child's
+payment does not qualify. Under paragraph 11(1)(b)(ii), a partner's own
+award only qualifies them below qualifying age. An older partner's
+Attendance Allowance alone therefore leaves the ordinary couple earnings
+disregard at £10 a week. For families qualifying for the disability
 premium, [Schedule 8 paragraph 4](https://www.legislation.gov.uk/uksi/1987/1967/schedule/8/paragraph/4)
 disregards up to £20 a week of net earnings separately from war pensions.
 
