@@ -123,7 +123,7 @@ def test_a_carer_for_each_partner_keeps_the_shared_rate(pension):
 @pytest.mark.parametrize("country", ["ENGLAND", "SCOTLAND", "NORTHERN_IRELAND"])
 @pytest.mark.parametrize("pension", [False, True])
 def test_award_first_made_in_hospital_was_never_stopped(pension, country):
-    # Schedule 3 paragraph 14(5)(c) to (f): "payment ceasing". SI 2013/377
+    # Schedule 3 paragraph 14(5)(c) and (d): "payment ceasing". SI 2013/377
     # regulation 30(2): an award made in hospital isn't paid from the start.
     adult = {"age": 78, "state_pension": 13000} if pension else {}
     paid = {**adult, "aa_category": "HIGHER"} if pension else {**adult, **PAID}
