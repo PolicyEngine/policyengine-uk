@@ -118,8 +118,6 @@ def test_whole_periods(category, amount, lower, higher):
         ("NORTHERN_IRELAND", "dla_sc", "MIDDLE", 5794.97, 11),
         ("LONDON", "dla_sc", "LOWER", 5593.90, 11),
         ("LONDON", "pip_dl", "STANDARD", 5794.97, 11),
-        ("SCOTLAND", "cdp_care", "MIDDLE", 5794.97, 11),
-        ("SCOTLAND", "adp_daily_living", "STANDARD", 5794.97, 11),
         # Nine months and three.
         ("LONDON", "dla_sc", "MIDDLE", 5466.50, 9),
         # Less than the amount that shows the highest rate on its own.
@@ -129,12 +127,36 @@ def test_whole_periods(category, amount, lower, higher):
 )
 def test_rate_that_fell_late_in_the_year(region, care, category, amount, months):
     child = {care: amount, care + "_category": category}
-    if care in ("pip_dl", "adp_daily_living"):
+    if care == "pip_dl":
         child.update(age=16, current_education="UPPER_SECONDARY")
-    if care == "adp_daily_living":
-        child["has_transferred_to_adp"] = True
     # Reg 36: £514.71 for each month at the highest rate, £164.79 for the others.
     assert additions(child, region) == pytest.approx(
+        [(12 - months) * 164.7900, months * 514.7100], abs=0.001
+    )
+
+
+@pytest.mark.parametrize("adult", [False, True])
+@pytest.mark.parametrize("entered", [False, True])
+def test_rate_that_fell_late_in_the_year_in_scotland(adult, entered):
+    # The Scottish variables ask for an amount nearer to a full year at the top
+    # rate: 51 weeks at £114.60 and one at £76.70, which round to twelve months.
+    # Entering the award itself lets a lower amount split the months.
+    amount, months = (5794.97, 11) if entered else (5921.30, 12)
+    if adult:
+        child = {
+            "age": 16,
+            "current_education": "UPPER_SECONDARY",
+            "has_transferred_to_adp": True,
+            "adp_daily_living": amount,
+            "adp_daily_living_category": "STANDARD",
+        }
+        award = "has_enhanced_adp_daily_living_award"
+    else:
+        child = {"cdp_care": amount, "cdp_care_category": "MIDDLE"}
+        award = "has_highest_cdp_care_award"
+    if entered:
+        child[award] = True
+    assert additions(child, "SCOTLAND") == pytest.approx(
         [(12 - months) * 164.7900, months * 514.7100], abs=0.001
     )
 
