@@ -1,3 +1,23 @@
+## [3.35.25] - 2027-01-01
+
+### Fixed
+
+- Apply the proposed pensioner personal allowance to notional tax on self-employed earnings for Carer's Allowance.
+- In the ESA permitted-work and Carer's Allowance earnings tests, a fraction of a penny a week is disregarded. Use the prescribed monthly limits for employees and annual thresholds for directors in the ESA test, count entered contracted-out bands and calculate the contribution on statutory pay consistently for mixed-age couples.
+- Keep reported Working Tax Credit in 2023–24 and 2024–25 without evidence of a Universal Credit claim, for families that work the hours it needs or also report Child Tax Credit, unless an earlier claim ended the award. An affirmative `would_claim_uc` entry represents a claim made, which can end Working Tax Credit even if Universal Credit pays nothing unless all claimants have reached Pension Credit qualifying age. Count closure claims, recorded migration claims and household reports of payments to the claimant or partner. Prevent old Working or Child Tax Credit reports from reviving awards ended by earlier claims, including qualifying claims before 2022. A claim before 2022 by a full-time student who did not meet the education condition of Universal Credit leaves the award alone.
+  Capital above the Universal Credit limit does not keep either tax credit award alive after a qualifying claim.
+  In every year, a positive Universal Credit payment reported for a claimant or partner in a household simulation counts as a claim for that year. Enter continuing claims each year. Apply the pension-age exception to payments too, and use later age evidence to identify claimants and their ages when the earlier claim lacks it. A choice set after entering the household replaces an omitted choice.
+- Assess student parents separately when their child's award depends on parental income. Otherwise, qualifying partners each pay half their own capped contribution even when their assessments differ, as the Student Loans Company's guidance does (Student Support Regulations 2011, Schedule 4 paragraphs 9 and 10; Assessing financial entitlement 2025/26, section 5.5.3). Exclude eligible students from dependent children for Parents' Learning Allowance and apply the contribution once across grants for dependants and Travel Grant in England.
+
+
+## [3.35.24] - 2027-01-01
+
+### Fixed
+
+- Student grants in England now exclude looked-after children by default. In a grandparents’ family, the model measures the 15-year gap from the eldest student parent. An explicit yes for a child closer in age counts for eligibility but still excludes the child’s income. Enter dependency for everyone, as omitted answers read as no. From 2019, Childcare Grant requires an actual Universal Credit award with childcare costs to trigger exclusion, and the model estimates dependants’ income when neither an assessment nor `childcare_grant_household_income` is supplied.
+- Housing Benefit now charges the adult meal rate to the claimant at any age (the member named as claimant, or else the entered head, or else the elder), recognises fractional ages as known birthdays and uses the 6 April midpoint for other undated members aged 16 or 17 when exactly one claimant is named or the ranked claimant is under 16.
+
+
 ## [3.35.23] - 2027-01-01
 
 ### Fixed
