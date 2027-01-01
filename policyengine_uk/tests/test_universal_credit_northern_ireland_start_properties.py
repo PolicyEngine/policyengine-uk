@@ -77,10 +77,10 @@ def test_lone_parent_in_2016_17_gets_tax_credits_not_universal_credit(reported):
     simulation = Simulation(situation=situation(2016, [unit]))
     assert simulation.calculate("universal_credit", 2016)[0] == 0
     assert simulation.calculate("working_tax_credit", 2016)[0] == pytest.approx(
-        2_493.70, abs=0.01
+        2_493.70, abs=0.001
     )
     assert simulation.calculate("child_tax_credit", 2016)[0] == pytest.approx(
-        6_110.10, abs=0.01
+        6_110.10, abs=0.001
     )
 
 
@@ -106,7 +106,7 @@ def test_two_families_in_one_home_and_a_workless_family():
         simulation.calculate("universal_credit", 2016), [0, 0]
     )
     np.testing.assert_allclose(
-        simulation.calculate("tax_credits", 2016), [8_603.80, 3_328.80], atol=0.01
+        simulation.calculate("tax_credits", 2016), [8_603.80, 3_328.80], atol=0.001
     )
 
 
@@ -140,7 +140,7 @@ def test_a_universal_credit_report_from_before_the_start_blocks_nothing(report):
         inputs["people"][name]["universal_credit_reported"] = {2016: report}
     simulation = Simulation(situation=inputs)
     np.testing.assert_allclose(
-        simulation.calculate("tax_credits", 2016), [8_603.8000, 8_603.8000], atol=0.01
+        simulation.calculate("tax_credits", 2016), [8_603.8000, 8_603.8000], atol=0.001
     )
 
 
@@ -151,7 +151,7 @@ def test_an_entered_universal_credit_award_takes_the_place_of_tax_credits():
     inputs["benunits"]["b1"]["universal_credit"] = {2016: 0}
     simulation = Simulation(situation=inputs)
     np.testing.assert_allclose(
-        simulation.calculate("tax_credits", 2016), [0, 8_603.80], atol=0.01
+        simulation.calculate("tax_credits", 2016), [0, 8_603.80], atol=0.001
     )
 
 

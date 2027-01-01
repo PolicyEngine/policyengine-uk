@@ -143,4 +143,4 @@ def test_reporting_one_tax_credit_does_not_add_the_other():
         paid = [
             sim.calculate(n, 2016) for n in ("working_tax_credit", "child_tax_credit")
         ]
-        np.testing.assert_allclose(np.transpose(paid), expected, atol=0.01, rtol=0)
+        np.testing.assert_allclose(np.transpose(paid), expected, atol=0.001, rtol=0)

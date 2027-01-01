@@ -13,7 +13,7 @@ def test_jobseeker_with_rent():
     homes = situation(2016, [dict(adults=[30], tenure="RENT_FROM_COUNCIL")])
     homes["households"]["h0"]["rent"] = {2016: 4_000}
     sim = Simulation(situation=homes)
-    assert sim.calculate("jsa_income", 2016)[0] == pytest.approx(73.10 * 52, abs=0.01)
+    assert sim.calculate("jsa_income", 2016)[0] == pytest.approx(73.10 * 52, abs=0.001)
     assert sim.calculate("housing_benefit", 2016)[0] == 4_000
 
 
@@ -50,7 +50,7 @@ def test_capital_and_passport(year, ill, reported):
     np.testing.assert_allclose(
         sim.calculate("esa_income" if ill else "jsa_income", year),
         expected,
-        atol=0.01,
+        atol=0.001,
         rtol=0,
     )
     np.testing.assert_array_equal(
@@ -74,9 +74,11 @@ def test_work_and_priority():
     expected = [114.85 * 52, 0, 0] * 2 + [73.10 * 52 - 3000 + 5 * 52, 0, 0]
     expected += [0] + [57.90 * 52] * 3 + [73.10 * 52] * 2 + [0, 0, 73.10 * 52]
     np.testing.assert_allclose(
-        sim.calculate("jsa_income", 2016), expected, atol=0.01, rtol=0
+        sim.calculate("jsa_income", 2016), expected, atol=0.001, rtol=0
     )
-    assert sim.calculate("income_support", 2016)[15] == pytest.approx(3801.20, abs=0.01)
+    assert sim.calculate("income_support", 2016)[15] == pytest.approx(
+        3801.20, abs=0.001
+    )
 
 
 def test_support_group_and_reported_awards():
@@ -97,7 +99,7 @@ def test_support_group_and_reported_awards():
     expected = [(73.10 + 36.55 + 15.90) * 52, 73.10 * 52, 0, 1000]
     expected += [(114.85 + 36.55 + 22.85) * 52] * 2
     np.testing.assert_allclose(
-        sim.calculate("esa_income", 2017), expected, atol=0.01, rtol=0
+        sim.calculate("esa_income", 2017), expected, atol=0.001, rtol=0
     )
     np.testing.assert_array_equal(sim.calculate("jsa_income", 2017), 0)
 
@@ -164,7 +166,7 @@ def test_income_and_work_by_hand(case):
             homes["people"][f"a0_{i}"][name] = {2016: value}
     sim = Simulation(situation=homes)
     awards = [sim.calculate(n, 2016)[0] for n in ("esa_income", "jsa_income")]
-    np.testing.assert_allclose(awards, [esa, jsa], atol=0.01, rtol=0)
+    np.testing.assert_allclose(awards, [esa, jsa], atol=0.001, rtol=0)
     if esa or jsa:
         assert sim.calculate("income_support", 2016)[0] == 0
 
@@ -189,5 +191,7 @@ def test_a_reform_that_delays_the_start_keeps_these_benefits_open():
     }
     homes = situation(2018, [dict(adults=[30])])
     delayed = Simulation(situation=homes, reform=reform)
-    assert delayed.calculate("jsa_income", 2018)[0] == pytest.approx(3_801.20, abs=0.01)
+    assert delayed.calculate("jsa_income", 2018)[0] == pytest.approx(
+        3_801.20, abs=0.001
+    )
     assert Simulation(situation=homes).calculate("jsa_income", 2018)[0] == 0

@@ -187,4 +187,4 @@ def test_a_home_in_northern_ireland_beside_one_in_great_britain():
     families = [(1, 0, None, 0, 5_000)] * 2
     simulation = simulate(families, 2015, regions=["NORTHERN_IRELAND", "LONDON"])
     award = simulation.calculate("universal_credit", 2015)[::2]
-    np.testing.assert_allclose(award, [0, 1_429.64], atol=0.01)
+    np.testing.assert_allclose(award, [0, 1_429.64], atol=0.001)
