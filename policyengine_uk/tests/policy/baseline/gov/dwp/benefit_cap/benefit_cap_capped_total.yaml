@@ -683,9 +683,10 @@
   output:
     child_benefit: 0
     # SSAA s.13A, UC regs 80 and 80A. Deduct (27.05 + 17.90) * 52
-    # from the London family limit of 25,323.
+    # from the London family limit of 25,323: 22,985.60 a year. A year's
+    # amount of this size is stored in steps of 0.002, so check one month.
     child_benefit_entitlement: 2_337.40
-    universal_credit: 22_985.60
+    universal_credit: {2026-01: 1_915.4667}
 
 - name: Housing Benefit counts the elected award despite the income disregard
   period: 2026
