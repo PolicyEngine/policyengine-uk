@@ -351,6 +351,11 @@ the applicable amount, in these cases:
   applicable amount leaves out the ESA components. Work-related awards from
   before 3 April 2017 still have one, and the model can't tell them from later
   awards. A family with the disability premium has no work-related component.
+  From 2017-18 the reduction does apply where the weeks in the work-related
+  group are entered (`esa_contrib_assessed_work_related_group_weeks`), because
+  they stand for an award without the component. Report a protected award as an
+  amount that holds its component instead. The rent still stays whole if the other partner has an award
+  without such weeks, or has `uc_limited_capability_for_WRA`.
 - A single claimant under 25 has ESA or limited capability for work. Enter
   `housing_benefit_has_main_phase_esa` for the full allowance.
 - An award such as PIP or DLA, or blindness, is entered without
@@ -375,7 +380,8 @@ In Universal Credit it applies in these cases:
   such an award from a later one. If the ESA began later, enter
   `uc_limited_capability_for_work`.
 
-Each entry named here gives the missing amount, and the reduction then applies.
+Each entry that a point tells you to make gives the missing amount, and the
+reduction then applies.
 For children's amounts and ESA components, enter the family's full
 `housing_benefit_applicable_amount`.
 

@@ -9,9 +9,9 @@ class adp_mobility_category(Variable):
         "disability benefit inputs for this component, including a category of None. "
         "The exception is a person with PIP mobility descriptors or activity "
         "points for this or an earlier year, which Adult Disability Payment also "
-        "uses. A category given for one person is stored for everyone, with None "
-        "for anyone not given one, so for that person None counts as not given, "
-        "and their latest evidence decides. To say that such a person has no "
+        "uses. For that person None counts as not given and their latest "
+        "evidence decides. Someone else's category never overrides the "
+        "person's own points or earlier award. To say that a person with activities has no "
         "award, enter total points of 0 (`pip_m_points`) and no standard or "
         "enhanced category for the same year, which would come first."
     )

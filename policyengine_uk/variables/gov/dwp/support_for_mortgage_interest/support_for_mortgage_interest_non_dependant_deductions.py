@@ -1,4 +1,7 @@
 from policyengine_uk.model_api import *
+from policyengine_uk.variables.gov.dwp.pension_credit.guarantee_credit.minimum_guarantee.additional.pension_credit_housing_costs_deduction import (
+    joint_debt,
+)
 from policyengine_uk.utils.single_precision import exact_pence, exact_weekly_pence
 from policyengine_uk.variables.gov.dwp.housing_benefit.non_dep_deduction._non_dependants import (
     has_earned_income,
@@ -8,6 +11,7 @@ from policyengine_uk.variables.gov.dwp.support_for_mortgage_interest._qualifying
     LOANS_BEGAN,
     gets_legacy_benefit,
     loan_payable_share,
+    on_pension_credit_route,
 )
 from policyengine_uk.variables.household.consumption.rent.non_dependant_normally_resides_with import (
     _sum_of_rounded_shares,
@@ -93,14 +97,24 @@ class support_for_mortgage_interest_non_dependant_deductions(Variable):
         "whoever is the household head, and is nil for any other family. (If "
         "the home also has rent, the head's family is taken to be liable for "
         "it unless shares are entered.) Nil before 2018-19, when the loans "
-        "began. Weekly amounts and income bands follow Housing Benefit. "
+        "began. For Pension Credit in a home with eligible housing costs, "
+        "families with costs or qualifying debt share each deduction by costs "
+        "plus interest on capped debt before excess income. Only the loan "
+        "share is shown here, averaged over the interest-rate periods, and the "
+        "exemptions are those of Pension Credit. The exception is a home where "
+        "another adult works 16 hours a week or more and also has entered leave "
+        "pay or a reported Income Support, income-based JSA or income-related "
+        "ESA award: the model doesn't read the weeks, so the loan and the costs "
+        "each bear a deduction of their own. "
+        "Otherwise weekly amounts and income bands follow Housing Benefit. "
         "For all four owner benefits, operations alone do not exempt a son "
         "or daughter. Enter is_in_full_time_education for full-time students, "
         "and only if they study full time for the whole tax year; otherwise "
         "leave it false. "
         "An education level alone or a missing full-time entry leaves the "
-        "deduction in place. For under-25s on income-related ESA, only the "
-        "assessment phase exempts them (smi_esa_assessment_phase). "
+        "deduction in place. Where the costs don't share the deduction, only "
+        "the assessment phase exempts under-25s on income-related ESA "
+        "(smi_esa_assessment_phase). "
         "The non-dependants are "
         "the adults of the household outside the family, and adults in it who "
         "are not the claimant, their partner or a child or young person. "
@@ -109,7 +123,8 @@ class support_for_mortgage_interest_non_dependant_deductions(Variable):
         "anyone in their family. "
         "If several families in the household have a debt entered, they are "
         "co-owners: none of their claimants and partners is a non-dependant of "
-        "another. Each deduction is shared among owners for whom the person "
+        "another. Outside the Pension Credit housing costs calculation, "
+        "each deduction is shared among owners for whom the person "
         "is a non-dependant, in proportion to "
         "the debts entered, each part to the nearest penny a week. A debt above "
         "£131,072 is stored to about a penny and a half, so a co-owner's part "
@@ -141,6 +156,15 @@ class support_for_mortgage_interest_non_dependant_deductions(Variable):
         owes = capital > 0
         if not owes.any():
             return benunit.empty_array()
+        shared = joint_debt(benunit, period, parameters) > 0
+        if shared.any():
+            shared = shared & on_pension_credit_route(benunit, period)
+        if shared.any():
+            loan_share = benunit("pension_credit_loan_deduction", period)
+            if not (owes & ~shared).any():
+                return loan_share
+        else:
+            loan_share = benunit.empty_array()
         person = benunit.members
         couple = person("is_claimant_or_partner", period)
         owner_family = benunit.project(owes)
@@ -210,4 +234,5 @@ class support_for_mortgage_interest_non_dependant_deductions(Variable):
         # None for someone whose deduction comes off the family's Housing
         # Benefit, such as a shared owner's (para. 18(7)(e); SPC para. 14(7)(dd)).
         taken_off_rent = benunit("housing_benefit_pre_benefit_cap", period) > 0
-        return where(owes & ~exempt & ~taken_off_rent, deductions, 0)
+        standalone = where(owes & ~exempt & ~taken_off_rent, deductions, 0)
+        return where(shared, loan_share, standalone)
