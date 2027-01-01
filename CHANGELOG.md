@@ -1,3 +1,20 @@
+## [3.35.33] - 2027-01-01
+
+### Fixed
+
+- README setup no longer tells readers to run a `policyengine-uk` command, which the package does not have.
+- Universal Credit estimates from the amount of a disability award how much of the year each disabled child addition covers, and can count both rates in one year.
+- The model places assessed contribution-based Jobseeker’s Allowance in whole weeks only where the entries allow it. Otherwise it keeps the present carer benefit amount. Jobseeker’s Allowance cannot share weeks with Maternity Allowance.
+
+  An entered number of payable weeks within the award can change Carer Support Payment as well as its weekly supplements. The model keeps the annual comparison if no start fits that count.
+
+  Scottish carers who enter Carer Support Payment in 2023–24 or 2024–25 no longer receive calculated Carer’s Allowance for the same weeks. Where they also enter earlier Carer’s Allowance entitlement, only weeks beyond a combined 52 weeks are deducted.
+
+  Carer’s Allowance Supplement now counts both parts of a 2023–24 transfer. The model estimates one qualifying payment for an unbroken award of exactly 26 full weeks. Beside assessed Jobseeker’s Allowance it uses the number of weeks that the two share.
+- Share each non-dependant deduction between joint occupiers and between Pension Credit housing costs and Support for Mortgage Interest for each interest-rate period. Explain how to enter an employer-provided college course.
+- Pension-age Housing Benefit now limits the earnings disregard using pay after reported payroll tax in Northern Ireland and when the worker also has self-employment income across the UK.
+
+
 ## [3.35.32] - 2027-01-01
 
 ### Fixed
