@@ -7,6 +7,7 @@ from policyengine_uk.utils.dates import grid_month, yyyymmdd_to_grid_months
 from policyengine_uk.utils.shared_calculations import shared_calculation
 from policyengine_uk.utils.state_pension import split_amount_rows
 from policyengine_uk.utils.supplied_inputs import supplied_rows
+from policyengine_uk.utils.working_hours import reaches_joint_hours
 
 
 def input_periods(population, name):
@@ -29,6 +30,15 @@ def entered_above(population, name, period, threshold=0):
     return rows & (np.asarray(value) > threshold)
 
 
+def entered_during(population, name, period):
+    """``entered_above``, also where a month of the year has the entry."""
+    rows = entered_above(population, name, period)
+    for month in input_periods(population, name):
+        if month != period and month.start.year == period.start.year:
+            rows = rows | entered_above(population, name, month)
+    return rows
+
+
 def reported_payment(benunit, period):
     if built_from_data(benunit.simulation):
         return benunit.filled_array(False)
@@ -43,7 +53,7 @@ def migration_claim(benunit, period):
     """A claim after a migration notice is a claim for Universal Credit
     (SI 2014/1230 regs 8 and 48)."""
     # The first entry of uc_migration_claim's list, 0, is no qualifying claim.
-    return entered_above(benunit, "uc_migration_claim", period) | entered_above(
+    return entered_during(benunit, "uc_migration_claim", period) | entered_during(
         benunit, "uc_migration_from_tax_credits", period
     )
 
@@ -68,23 +78,66 @@ def recorded_claim(benunit, period, *, historical=False):
     return filed, paid
 
 
+def works_enough_hours(benunit, period, parameters):
+    """Whether the hours and ages alone meet SI 2002/2005 reg 4(1).
+
+    Left out: a disabled worker or a partner with an exception who is known
+    only by a benefit, because that benefit can depend on the claim for
+    Universal Credit that this decides. The ordinary default stays for them."""
+    p = parameters(period).gov.dwp.tax_credits.working_tax_credit
+    person = benunit.members
+    claimant = person("is_claimant_or_partner", period)
+    hours = person("weekly_hours", period) * claimant
+    age = person("age", period)
+    disabled = claimant & person("is_disabled_for_benefits", period)
+    lower = (hours >= p.min_hours.lower) & (age >= p.min_age)
+    # Whether a young person counts can depend on benefits of their own, and
+    # those on this claim. Age and education decide here.
+    education = person("current_education", period)
+    pupil = person(
+        "meets_qualifying_young_person_age_condition_for_child_tax_credit", period
+    ) & (education != education.possible_values.NOT_IN_EDUCATION)
+    child = benunit.any(
+        ~claimant
+        & ~person("is_looked_after_child", period)
+        & (person("is_child_for_child_tax_credit", period) | pupil)
+    )
+    joint = reaches_joint_hours(benunit, hours, p.min_hours.couple_with_children)
+    enough_for_parents = (
+        ~benunit("is_couple", period) | joint | benunit.any(disabled & ~lower)
+    )
+    without_child = benunit.any(
+        (age >= p.min_age_without_children_or_disability)
+        & (hours >= p.min_hours.default)
+    )
+    return benunit.any(lower & (disabled | (age >= p.min_hours.old_age))) | np.where(
+        child, benunit.any(lower) & enough_for_parents, without_child
+    )
+
+
 def claims_uc(benunit, period, parameters):
     choice = benunit("would_claim_uc", period)
     if 2023 <= period.start.year <= 2024:
         person = benunit.members
         reported = benunit.sum(person("working_tax_credit_reported", period)) > 0
-        # Without 16 hours of work there is no Working Tax Credit to keep
-        # (SI 2002/2005 reg 4(1)), so the ordinary default applies.
-        lower = parameters(
-            period
-        ).gov.dwp.tax_credits.working_tax_credit.min_hours.lower
-        works = benunit.any(
-            person("is_claimant_or_partner", period)
-            & (person("weekly_hours", period) >= lower)
-        )
-        child = benunit.sum(person("child_tax_credit_reported", period)) > 0
         filed, paid = recorded_claim(benunit, period)
-        return filed | paid | (~(reported & (works | child)) & choice)
+        open_question = reported & choice & ~filed & ~paid
+        if not open_question.any():
+            return filed | paid | choice
+        # An omitted answer is no claim only where there is an award to keep.
+        # Otherwise the ordinary default applies.
+        works = works_enough_hours(benunit, period, parameters)
+        child = benunit.sum(person("child_tax_credit_reported", period)) > 0
+        keeps = (
+            works
+            & ~earlier_claim_ended_report(
+                benunit, period, "working_tax_credit_reported"
+            )
+        ) | (
+            child
+            & ~earlier_claim_ended_report(benunit, period, "child_tax_credit_reported")
+        )
+        return filed | paid | (choice & ~(reported & keeps))
     return (
         choice
         | benunit("claims_uc_at_legacy_closure", period)
@@ -106,8 +159,8 @@ def historical_claim_ends_report(benunit, prior, measured):
     """Fill missing ages only for the historical test, never on the caller.
 
     The nearest age or birth date entered for the claim year or later counts.
-    Otherwise the nearest earlier one does, unchanged, as the engine carries it
-    forward. Where nothing was entered, the age is the input's default."""
+    Otherwise the nearest earlier one does. Either way the years between are
+    counted. Where nothing was entered, the age is the input's default."""
     person = benunit.members
     ages = input_periods(person, "age")
     dates = input_periods(person, "date_of_birth")
@@ -130,7 +183,7 @@ def historical_claim_ends_report(benunit, prior, measured):
             values = person("age", when)
             given = supplied_rows(person, "age", when) & ~known
             given &= split_amount_rows(person, "age", when, values)
-            age[given] = values[given] - max(when.start.year - year, 0)
+            age[given] = values[given] - (when.start.year - year)
             known |= given
         if known.all():
             break

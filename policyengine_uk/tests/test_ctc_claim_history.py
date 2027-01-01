@@ -142,11 +142,9 @@ def test_past_payment_does_not_establish_current_receipt(year, award, hours):
     sim.set_input("employment_income", year, [6_000])
     sim.set_input(PAYMENT, 2022, [100])
     assert sim.calculate("tax_credits", year)[0] == 0
-    # With 10 hours there is no award to keep, so the default claim stays:
+    # The claim of 2022 left no award to keep, so the default claim stays:
     # 12 x (368.74 and 393.45 - 55% x £500).
-    assert sim.calculate(PAYMENT, year)[0] == pytest.approx(
-        award if hours == 10 else 0, abs=0.001
-    )
+    assert sim.calculate(PAYMENT, year)[0] == pytest.approx(award, abs=0.001)
 
 
 @pytest.mark.parametrize("recipient", ["partner", "child", "other", "zero", "data"])
@@ -171,7 +169,9 @@ def test_earlier_person_payment_and_fresh_award(fresh):
     sim.set_input("uc_reported_capital", 2021, [18_000])
     if fresh:
         sim.set_input(f"{fresh}_reported", 2023, [1_000, 0])
-    assert not sim.calculate(DIRECT, 2024)[0]
+    # Without a fresh report the payment ended both awards, so an omitted
+    # answer keeps its ordinary default.
+    assert sim.calculate(DIRECT, 2024)[0] == (fresh is None)
     assert sim.calculate("is_WTC_eligible", 2024)[0] == (fresh == "working_tax_credit")
     assert sim.calculate("is_CTC_eligible", 2024)[0] == (fresh == "child_tax_credit")
 

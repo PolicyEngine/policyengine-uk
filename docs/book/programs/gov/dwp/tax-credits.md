@@ -34,10 +34,15 @@ Universal Credit claim ends the award, unless every claimant has reached
 the Pension Credit qualifying age. For 2023-24 and 2024-25, a
 hand-entered family that reports Working Tax Credit counts as having made
 no claim until you enter one: set `would_claim_uc` to true, or enter the
-payment in `universal_credit_reported`. This needs 16 hours of work a week
-or a Child Tax Credit report as well. In other years, and for a family
-that reports only Child Tax Credit, `would_claim_uc` defaults to true, so
-set it to false in a hand-entered household on tax credits.
+payment in `universal_credit_reported`. The same holds in a dataset that
+leaves the answer out. It needs an award to keep: the hours that Working
+Tax Credit asks for (30, or 16 from age 60, for a disabled worker, for a
+lone parent, or in a couple with children who work 24 together), or a Child
+Tax Credit report, and no earlier claim that ended the award. A worker or
+partner whose disability shows only in a benefit counts as having claimed.
+Elsewhere, in other years, and for a family that reports only Child Tax
+Credit, `would_claim_uc` defaults to true, so set it to false in a
+hand-entered household on tax credits.
 
 ### Elements (`gov.dwp.tax_credits.working_tax_credit.elements`)
 
