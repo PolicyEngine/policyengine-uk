@@ -189,6 +189,58 @@ def test_transfer_qualifying_dates():
     )
 
 
+@pytest.mark.parametrize(
+    "weeks, extras, payment",
+    [
+        # 2018 Act s81. One gap of fewer than 26 weeks leaves both dates in
+        # most positions, 2 x £293.50. SSI 2023/302 reg 16 for the payment.
+        (5, {}, 47 * 83.30),
+        (13, {}, 39 * 83.30),
+        # 39 weeks at £83.30 - £60, then 13 weeks of JSA.
+        (
+            13,
+            {"maternity_allowance": 2340, "maternity_allowance_weeks": 39},
+            39 * 23.30,
+        ),
+        # A war widow's pension of £43.42 all year and a week of JSA.
+        (1, {"war_widows_pension": 52 * 43.42}, 51 * 39.88),
+    ],
+)
+def test_jsa_for_a_few_weeks_leaves_both_dates(weeks, extras, payment):
+    sim = carer(2025, "SCOTLAND", weeks, age=35, **extras)
+    assert sim.calculate("carer_support_payment", 2025)[0] == pytest.approx(
+        payment, abs=0.001
+    )
+    assert sim.calculate("carers_allowance_supplement", 2025)[0] == pytest.approx(
+        587.0000, abs=0.001
+    )
+
+
+@pytest.mark.parametrize("pension", [0, 0.52, 520])
+def test_a_pension_all_year_does_not_move_the_jsa_weeks(pension):
+    # SI 1979/597 reg 4: more to deduct never raises the allowance.
+    sim = carer(
+        2026,
+        "WALES",
+        age=35,
+        carers_allowance_pre_overlap=26 * 86.45,
+        war_widows_pension=pension,
+    )
+    assert sim.calculate("carers_allowance", 2026)[0] == 0
+
+
+def test_a_pension_for_part_of_the_year_keeps_the_annual_comparison():
+    # Nothing shows whether the pension and JSA weeks coincide.
+    sim = carer(
+        2026, "WALES", age=35, war_widows_pension=3900, war_widows_pension_weeks=26
+    )
+    # Half a year at £4,495.40 - £2,484.30, and in the other half less the
+    # pension's £7,800 a year.
+    assert sim.calculate("carers_allowance", 2026)[0] == pytest.approx(
+        1005.5500, abs=0.001
+    )
+
+
 def test_jsa_leaves_one_qualifying_date():
     # 2018 Act s81. 26 x £83.30 leaves one payment of £293.50.
     sim = carer(2025, "SCOTLAND")

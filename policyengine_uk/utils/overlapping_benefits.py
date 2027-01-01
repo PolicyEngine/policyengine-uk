@@ -182,8 +182,10 @@ def assessed_jsa_overlap(
 ):
     """Return the award and positive weeks where assessed JSA gives a spell.
 
-    Count back from year end, starting JSA at zero without a timed
-    deduction, otherwise just beyond the timed spells as space allows.
+    Count back from year end, starting JSA at zero, or just beyond the
+    weeks of Maternity Allowance. A pension paid all year moves nothing. One
+    paid for part of the year can lie on either side of the JSA weeks, so
+    it needs an entered number of payable weeks.
     JSA cannot share maternity weeks (JSA Regulations 1996 reg 15).
     Keep the prior comparison if the entries cannot be placed.
     """
@@ -224,11 +226,16 @@ def assessed_jsa_overlap(
     # Retain the existing pension rule for two undated partial awards.
     dropped = (war > 0) & (duration < 1) & (share < 1) & (ma == 0)
     war = where(dropped, 0, war)
+    timed = (war > 0) & (share < 1)
+    if support_weeks is None:
+        active &= ~timed
+    else:
+        active &= ~timed | ((support_weeks >= 0) & (support_weeks <= length))
     rate = (gross.astype(float) - steady) / where(length > 0, length, 1)
     war_rate = pension / np.maximum(1, war)
     ma_rate = maternity / np.maximum(1, ma)
     # Count back from year end. Both existing timed spells end there.
-    end = max_(war, ma)
+    end = max_(where(timed, war, 0), ma)
     start = max_(0, min_(end, WEEKS_IN_YEAR - weeks))
     boundaries = [0, min_(war, ma), end, WEEKS_IN_YEAR]
     spells = []

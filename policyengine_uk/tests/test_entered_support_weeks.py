@@ -56,13 +56,11 @@ def partial(weeks):
 @pytest.mark.parametrize("weeks", [0, 1, 13, 25, 26, 27, 52, -1])
 def test_partial_award(weeks):
     # £95.55 JSA cancels each shared week. Outside it £86.45 - £10
-    # remains. Impossible counts keep JSA separate and still set supplement weeks.
+    # remains. Without a possible count, JSA lies in the award's weeks.
     paid, supplement, additional = awards(partial(weeks))
-    left = weeks if 0 <= weeks <= 26 else 26
+    left = weeks if 0 <= weeks <= 26 else 0
     assert paid[0] == pytest.approx(left * 76.4500, abs=0.001)
-    assert supplement[0] == pytest.approx(
-        (26 if weeks == -1 else weeks) * 11.7000, abs=0.001
-    )
+    assert supplement[0] == pytest.approx(left * 11.7000, abs=0.001)
     assert additional[0] == 0.0000
 
 
@@ -97,7 +95,7 @@ def test_mixed_households(reverse):
     assert paid[i] == pytest.approx(13 * 76.4500, abs=0.001)
     assert supplement[i] == pytest.approx(13 * 11.7000, abs=0.001)
     assert additional[i] == pytest.approx(10.4000, abs=0.001)
-    assert paid[2] == pytest.approx(26 * 76.4500, abs=0.001)
+    assert paid[2] == 0.0000
 
 
 def test_reported_payment():

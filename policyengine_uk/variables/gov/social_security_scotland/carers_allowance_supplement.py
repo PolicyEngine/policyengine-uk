@@ -4,6 +4,7 @@ from policyengine_uk.model_api import *
 from policyengine_uk.utils.benefit_unit import HALF_PENNY
 from policyengine_uk.utils.dates import birth_day
 from policyengine_uk.utils.overlapping_benefits import (
+    assessed_jsa_overlap,
     award_after_overlap,
     war_widows_pension_in,
 )
@@ -99,7 +100,8 @@ class carers_allowance_supplement(Variable):
         "works out, or an entered one within 1% (or a halfpenny a week) of 52 "
         "weeks at the weekly rate less any overlapping benefit. War widow's "
         "pension comes off only in the weeks it is paid for "
-        "(war_widows_pension_weeks). Where it leaves nothing to pay in some "
+        "(war_widows_pension_weeks), and assessed JSA in the weeks in which "
+        "the payment places it. Where it leaves nothing to pay in some "
         "weeks, the model counts every possible start of one unbroken gap "
         "from the first Monday on or after 6 April. April's date is in week "
         "one in 2021-24 and week two in 2018-20 and 2025-26. October is 26 "
@@ -162,6 +164,29 @@ class carers_allowance_supplement(Variable):
             left, share_left = award_after_overlap(
                 full_rate, overlapping, pension, share, 1
             )
+            # The payment places assessed JSA in whole weeks. Use those weeks.
+            full_year = np.ones_like(overlapping)
+            assessed = assessed_jsa_overlap(
+                person,
+                period,
+                parameters,
+                lists[benefit].overlapping_benefits,
+                full_year * full_rate,
+                overlapping,
+                pension,
+                share,
+                full_year,
+                support_weeks=(
+                    person("carer_support_payment_weeks", period)
+                    if benefit == "carer_support_payment"
+                    else None
+                ),
+            )
+            placed = False
+            if assessed is not None:
+                placed, amount, weeks = assessed
+                left = where(placed, amount, left)
+                share_left = where(placed, weeks / WEEKS_IN_YEAR, share_left)
             left = whole_pence(left)
             # Weekly amounts are whole pence, so the margin is at least 26p.
             margin = max_(WEEKS_IN_YEAR * HALF_PENNY * 100, left / 100)
@@ -174,7 +199,8 @@ class carers_allowance_supplement(Variable):
             weekly = left / WEEKS_IN_YEAR
             duration = paid_pence / max_(weekly, 1)
             short = (
-                ((pension == 0) | (share == 1))
+                np.logical_not(placed)
+                & ((pension == 0) | (share == 1))
                 & (weekly > 0)
                 & (weekly <= margin)
                 & (weekly == np.rint(weekly))
