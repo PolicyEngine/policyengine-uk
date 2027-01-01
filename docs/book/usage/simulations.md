@@ -1157,10 +1157,11 @@ dependant follows the responsible adult along with their own child. When
 parents count in different claims, the child's own
 `uc_non_dependant_first_treated_by` selects a claim that counts a responsible
 adult who still lives in the home and can count the child. A patient in
-hospital for more than 52 weeks cannot match that history. If there is no
+hospital for more than 52 weeks cannot match that history. Enter the history
+for every child in the family. If there is no
 match, the first eligible claim in benefit unit order counts the child,
 preferring a responsible adult who still lives there. A child left at home
-can still keep a room through a lone absent parent. If no claim can count the child,
+can still keep a room when every parent entered is absent. If no claim can count the child,
 or no claim counts the responsible adult, no claim counts the child. The same
 rules identify who qualifies for the
 [under-five exemption](https://www.legislation.gov.uk/uksi/2013/376/schedule/4/paragraph/16).
