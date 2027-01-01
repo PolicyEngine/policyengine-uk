@@ -133,7 +133,7 @@ def test_entries_for_the_day_that_counts(year, variable, award):
     before = year - 1
     people, benunits, households = {}, {}, {}
 
-    def home(name, age=35, last=None, reduction=None, family=None, **entries):
+    def home(name, age=35, last=None, reduction=None, family=None, own=None, **entries):
         people[name] = {
             "age": {before: age, year: age + 1},
             "employment_income_before_lsr": {before: 24_000, year: 24_000},
@@ -156,6 +156,8 @@ def test_entries_for_the_day_that_counts(year, variable, award):
             households[name]["council_tax_reduction"] = {before: reduction, year: 0}
         if family is not None:
             benunits[name]["council_tax_benefit"] = {before: family}
+        for entry, value in (own or {}).items():
+            households[name].setdefault(entry, {})[before] = value
 
     student = "is_relevant_person_for_council_tax_exemption"
     category = "council_tax_liability_disregard_category"
@@ -179,10 +181,24 @@ def test_entries_for_the_day_that_counts(year, variable, award):
     home("reported", **{reported: (500, 0)})
     home("penny", **{reported: (0.01, 0)})
     home("nothing_reported", **{reported: (0, 0)})
+    # LGFA 1992 s.75(2)(a): a resident owner is liable first. Bands A to D
+    # only (para 12), also after the disabled band reduction.
+    owned = {"tenure_type": "OWNED_OUTRIGHT"}
+    reduced = {"has_council_tax_disabled_band_reduction": True}
+    home("owner", own={**owned, "council_tax_band": "D"})
+    home("owner_h", own={**owned, "council_tax_band": "H"})
+    home("owner_reduced", own={**owned, **reduced, "council_tax_band": "E"})
+    home("owner_denied", last=False, own={**owned, "council_tax_band": "D"})
+    home("owner_no_band", own=owned)
+    home("renter", own={"council_tax_band": "D"})
+    # A bill for the residents themselves, and none.
+    home("billed", own={"council_tax": 1_300})
+    home("not_billed", own={"council_tax": 0})
     simulation = Simulation(
         situation={"people": people, "benunits": benunits, "households": households}
     )
     payments = dict(zip(households, simulation.calculate(variable, year), strict=True))
     paid = {"liable", "care_leaver", "young", "impaired", "reduction"}
     paid |= {"spouse", "family", "reported", "penny"}
+    paid |= {"owner", "owner_reduced", "billed"}
     assert payments == {name: award if name in paid else 0 for name in households}

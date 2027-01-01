@@ -28,7 +28,8 @@ spike in domestic energy prices. Two strands:
   explicitly reports no council tax liability, unless any family reports
   `in_specified_or_temporary_accommodation` for 2022–23 or for 2021–22, the
   year that holds 14 February 2022, or the entries for 2021–22 show a
-  resident who was liable, Council Tax Reduction or an exempt home
+  resident who was liable, an owner in bands A to D, a council tax bill,
+  Council Tax Reduction or an exempt home
   (paragraphs 10, 12, 16 and 31). Keeping the award for a refuge or
   temporary accommodation approximates the separate route for those and for
   Housing Support Services on 14 February 2022 (Circular 2/2022,
@@ -182,7 +183,7 @@ receiving care, and in bands A to D where the exemption is for students. The
 model withholds Scotland's current-law band payment for a non-exempt home
 when every adult explicitly reports no council tax liability. Temporary
 accommodation does not override this check in 2026–27. A liable adult or
-an omitted answer preserves the band payment. The model does not check
+an adult's omitted answer preserves the band payment. The model does not check
 landlord liability in England or Wales or apply all exemption rules.
 Survey data cover main homes only. When
 `has_council_tax_disabled_band_reduction` is supplied, it pays a band E home
