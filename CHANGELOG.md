@@ -1,3 +1,24 @@
+## [3.35.19] - 2026-12-31
+
+### Fixed
+
+- Correct Cold Weather Payment for Universal Credit claimants waiting for a health element in Great Britain in 2015–16 and 2016–17.
+
+
+## [3.35.18] - 2026-12-31
+
+### Changed
+
+- Pull requests now fail a test when a 2026 current-law run of thirteen described households makes any kind of temporary recalculation branch more often than its recorded limit.
+
+
+## [3.35.17] - 2026-12-31
+
+### Changed
+
+- Build each simulation once in the slowest test, which compares the itemised capital lists with those before them, and cover the projected year with its reform too.
+
+
 ## [3.35.16] - 2026-12-31
 
 ### Changed
