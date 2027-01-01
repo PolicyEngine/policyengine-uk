@@ -183,7 +183,7 @@ def test_single_claimant_under_sixteen():
         # April birthday or midpoint: 82 * 38.60 + 22 * 19.60.
         (2027, 15.99, 16.50, False, "AT_LEAST_THREE_A_DAY", 3596.4000),
         (2027, 15.99, 16.00, False, "AT_LEAST_THREE_A_DAY", 3596.4000),
-        # No unique name and head at least 16: keep 104 * 38.60.
+        # No unique name, head at least 16 and no known birthday: keep 104 * 38.60.
         (2027, 16.00, 16.00, False, "AT_LEAST_THREE_A_DAY", 4014.4000),
         (2027, 16.01, 16.00, False, "AT_LEAST_THREE_A_DAY", 4014.4000),
         (2027, 17.99, 16.00, False, "AT_LEAST_THREE_A_DAY", 4014.4000),
