@@ -34,6 +34,8 @@ INDEPENDENT_OF_ROUTE = [
 # keeps the route being compared.
 ROUTE_INPUTS = [
     "property_income",
+    "overseas_property_income",
+    "taxable_rent_a_room_income",
     "property_rental_income",
     "property_receipts_within_allowance",
     "property_allowance_deduction_if_used",
@@ -354,7 +356,7 @@ class uses_property_allowance(Variable):
         # The finance-cost reduction needs property profits to relieve.
         reduction_at_stake = (
             person("property_finance_costs_relievable", period) > 0
-        ) & (profit > 0)
+        ) & ((profit > 0) | (person("overseas_property_income", period) != 0))
         # Without a reduction at stake, lower taxable property income means
         # lower tax before the winter fuel payment charge (under current law; a
         # structural reform can change that, see the documentation), so the allowance

@@ -1,5 +1,6 @@
 from policyengine_uk.model_api import *
 from policyengine_uk.utils.employee_ni import (
+    annual_director_ni,
     director_paydays,
     employee_additional_rate,
     full_year_director_schedule,
@@ -68,6 +69,7 @@ class salary_sacrifice_pension_ni_employee(Variable):
         scale = directors.employee_scale
         return where(
             person("is_full_year_category_a_director", period),
-            scale.calc(earnings) - scale.calc(earnings - excess),
+            annual_director_ni(scale, earnings)
+            - annual_director_ni(scale, earnings - excess),
             charge,
         )

@@ -1,0 +1,166 @@
+# SI 2001/1004 regs 11, 100. Ordinary Class 4 is
+# 34,325 x 9% + 17,615 x 2% = 3,441.55. Case 1 caps it at
+# 3,089.25 + 53 x 2.80 less unreduced primary NI.
+- name: The rebate uses all primary NI at £8,200
+  period: 2015
+  absolute_error_margin: 0.01
+  input:
+    age: 40
+    employment_income: 8200
+    is_in_contracted_out_pension_scheme: true
+    self_employment_income: 60000
+    ni_class_2: 0
+  output:
+    ni_class_4: 3221.33
+
+# Directors have an annual threshold of £8,060. Monthly workers
+# need more than £672 x 12. At £8,200 this gives 12% x £136 = £16.32.
+- name: Director earning £8059.99
+  period: 2015
+  absolute_error_margin: 0.01
+  input:
+    age: 40
+    employment_income: 8059.99
+    is_in_contracted_out_pension_scheme: true
+    self_employment_income: 60000
+    ni_class_2: 0
+    is_full_year_category_a_director: true
+  output:
+    ni_class_4: 3441.55
+
+- name: Director earning £8060
+  period: 2015
+  absolute_error_margin: 0.01
+  input:
+    age: 40
+    employment_income: 8060
+    is_in_contracted_out_pension_scheme: true
+    self_employment_income: 60000
+    ni_class_2: 0
+    is_full_year_category_a_director: true
+  output:
+    ni_class_4: 3441.55
+
+- name: Director earning £8060.01
+  period: 2015
+  absolute_error_margin: 0.01
+  input:
+    age: 40
+    employment_income: 8060.01
+    is_in_contracted_out_pension_scheme: true
+    self_employment_income: 60000
+    ni_class_2: 0
+    is_full_year_category_a_director: true
+  output:
+    ni_class_4: 3237.65
+
+- name: Monthly member earning £8063.99
+  period: 2015
+  absolute_error_margin: 0.01
+  input:
+    age: 40
+    employment_income: 8063.99
+    is_in_contracted_out_pension_scheme: true
+    self_employment_income: 60000
+    ni_class_2: 0
+  output:
+    ni_class_4: 3441.55
+
+- name: Monthly member earning £8064
+  period: 2015
+  absolute_error_margin: 0.01
+  input:
+    age: 40
+    employment_income: 8064
+    is_in_contracted_out_pension_scheme: true
+    self_employment_income: 60000
+    ni_class_2: 0
+  output:
+    ni_class_4: 3441.55
+
+- name: Monthly member earning £8064.01
+  period: 2015
+  absolute_error_margin: 0.01
+  input:
+    age: 40
+    employment_income: 8064.01
+    is_in_contracted_out_pension_scheme: true
+    self_employment_income: 60000
+    ni_class_2: 0
+  output:
+    ni_class_4: 3237.65
+
+- name: Monthly member earning £8354.25
+  period: 2015
+  absolute_error_margin: 0.01
+  input:
+    age: 40
+    employment_income: 8354.25
+    is_in_contracted_out_pension_scheme: true
+    self_employment_income: 60000
+    ni_class_2: 0
+  output:
+    ni_class_4: 3202.82
+
+- name: Monthly member earning £8354.26
+  period: 2015
+  absolute_error_margin: 0.01
+  input:
+    age: 40
+    employment_income: 8354.26
+    is_in_contracted_out_pension_scheme: true
+    self_employment_income: 60000
+    ni_class_2: 0
+  output:
+    ni_class_4: 3202.82
+
+# Above the model's crossover it already applies the maximum using
+# the ordinary scale. Keep £3,237.65 - 12% x (£8,354.27 - £8,060).
+- name: Monthly member earning £8354.27
+  period: 2015
+  absolute_error_margin: 0.01
+  input:
+    age: 40
+    employment_income: 8354.27
+    is_in_contracted_out_pension_scheme: true
+    self_employment_income: 60000
+    ni_class_2: 0
+  output:
+    ni_class_4: 3202.34
+
+# £42,385 + (£3,221.33 - £3,089.25) / 2% = £48,989.
+- name: Profits of £48988 at the Case 1 boundary
+  period: 2015
+  absolute_error_margin: 0.01
+  input:
+    age: 40
+    employment_income: 8200
+    is_in_contracted_out_pension_scheme: true
+    self_employment_income: 48988
+    ni_class_2: 0
+  output:
+    ni_class_4: 3221.31
+
+- name: Profits of £48989 at the Case 1 boundary
+  period: 2015
+  absolute_error_margin: 0.01
+  input:
+    age: 40
+    employment_income: 8200
+    is_in_contracted_out_pension_scheme: true
+    self_employment_income: 48989
+    ni_class_2: 0
+  output:
+    ni_class_4: 3221.33
+
+- name: Profits of £48990 at the Case 1 boundary
+  period: 2015
+  absolute_error_margin: 0.01
+  input:
+    age: 40
+    employment_income: 8200
+    is_in_contracted_out_pension_scheme: true
+    self_employment_income: 48990
+    ni_class_2: 0
+  output:
+    ni_class_4: 3221.33
