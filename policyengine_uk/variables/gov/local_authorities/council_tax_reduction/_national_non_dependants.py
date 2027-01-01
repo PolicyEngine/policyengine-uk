@@ -121,6 +121,7 @@ def non_dep_deduction_exempt(person, period, parameters, pensioner_applicant):
         full_time_student
         | away_on_operations
         | lives_elsewhere(person, period)  # Sch 1 para 8(7) and equivalents
+        | person("hospital_linked_stays_exceed_52_weeks", period)
         | qualifying_income_related_benefit_claimant
         | on_pension_credit
         # Sch 1 para 8(8)(b)

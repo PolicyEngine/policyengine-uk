@@ -271,7 +271,9 @@ def test_only_childcare_grant_still_counts_pay(
 def test_either_side_of_the_three_grants_limits(grant, limit, amount, pay):
     """The couple's income in 2025/26, with the student's pay or without any."""
     # With £9,000 of pay the partner alone is below both taper thresholds.
-    awards = (amount, 0, 0)
+    # Childcare Grant without the student's pay, a penny below the limit:
+    # £10,380.24 - (£20,107.22 - £9,727) (reg 47(2A)). Main's cutoff ends it.
+    awards = (amount if pay else 0.02, 0, 0)
     if grant != "childcare_grant":
         awards = (
             (amount,) * 3

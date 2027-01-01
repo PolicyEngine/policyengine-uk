@@ -5,9 +5,8 @@
 consumption*: the `vat` variable applies `gov.hmrc.vat.standard_rate` and
 `gov.hmrc.vat.reduced_rate` to each household's standard- and reduced-rate
 spending (`full_rate_vat_consumption`, `reduced_rate_vat_consumption`), then
-grosses the result up to VAT receipts. VAT on the household's own electricity
-and gas bills (`domestic_energy_vat`, at `gov.hmrc.vat.domestic_electricity_rate`
-and `gov.hmrc.vat.reduced_rate`) is added once, without the gross-up. There is
+grosses the estimate up to VAT receipts. The model adds direct VAT on
+identified hospitality and household energy bills separately. There is
 no business side. This page
 sets out the scope for adding firm-level VAT and a `Firm` entity, tracked in
 [#1320](https://github.com/PolicyEngine/policyengine-uk/issues/1320), which is
@@ -15,6 +14,84 @@ still open (October 2026). The companion analysis issue,
 [#1333](https://github.com/PolicyEngine/policyengine-uk/issues/1333), was
 closed on 20 October 2026 as a duplicate of #1320.
 ```
+
+## Identifying household spending
+
+The household model scales estimated VAT to receipts to allow for
+under-recorded spending and the share households bear. It charges VAT on
+identified spending directly. This modelling convention avoids scaling a
+known liability. The historical fit to receipts remains unverified.
+
+For each tax year containing temporary relief, enter annual amounts
+**excluding VAT** in both the qualifying and parent categories. Each counts
+up to its parent, and together up to total consumption. In years without
+relief the default estimate ignores these entries. With an entered share
+other than 0.5, named purchases then bear the standard rate.
+
+With the default standard-rate share, the model removes the fraction of
+consumption identified as qualifying spending or confirmed heating bills in
+housing before scaling estimated VAT. An explicit 0.5 also uses this method
+because the model cannot distinguish it from an omitted share in a batch.
+
+For any other share, include qualifying purchases on standard-rate days
+in the share and exclude reduced and intermediate purchases and confirmed
+heating bills. When spending is identified, the model subtracts its
+standard-rated portion from the standard-rated total and caps the balance
+at unnamed consumption. It uses the baseline dates for this subtraction
+and taxes the same balance directly under both policies. In relief years,
+named standard-day spending cannot exceed the entered standard amount.
+Any excess follows the unreported relief days, or all relief days if
+none are unreported, weighted by days at each rate.
+The share cannot distinguish other reduced-rate purchases such as child
+car seats from zero-rated food, so their VAT can be missed.
+For example, £960 of zoo admissions at 5% and £240 of other recreation
+at 20% with a 20% share give £48 + £48 = £96.
+
+* `qualifying_hospitality_spending` falls within
+  `restaurants_and_hotels_consumption`. For 2020–21 and 2021–22 include
+  taxable eat-in food and drink, hot takeaways and qualifying holiday
+  accommodation. Exclude alcohol. For 2026–27 include only taxable meals
+  sold exclusively as children's meals and consumed on the premises.
+* `qualifying_admissions_spending` falls within `recreation_consumption`.
+  Use [Group 16](https://www.legislation.gov.uk/uksi/2020/728/made) in
+  the earlier years and [Group 18](https://www.legislation.gov.uk/uksi/2026/576/made)
+  in 2026–27. In summer 2026 shows, exhibitions, theatres, concerts and
+  cinemas require tickets sold only for children or families including a
+  child. Other listed attractions such as zoos and museums have no such
+  ticket restriction. Exclude sport, physical education or recreation and
+  exempt admissions. Check each attraction in a bundle. All admission dates
+  must fall in the window unless a multiple-date ticket starts inside it
+  and costs no more than admission on that first date.
+
+The model assumes even daily spending from 6 April to 5 April. To use actual
+timing, enter the combined net portion of the two annual amounts in each
+known period. Use `reduced_hospitality_spending` for 15 July 2020 through
+30 September 2021 or 25 June through 1 September 2026, and
+`intermediate_hospitality_spending` for 1 October 2021 through 31 March
+2022. Zero rules a period out. Each portion is capped at the annual total.
+Overlapping totals are rejected beyond 1.5p for three rounded amounts plus
+an allowance for storage precision. The remainder is spread across unreported
+periods and standard days. For example, of £1,200 in 2021–22, £800 at 5%
+and £300 at 12.5% leave £100 at 20%, giving £97.50 VAT.
+
+Set `confirmed_off_grid_heating_bills` only for wholly qualifying domestic
+heating oil, bottled gas and solid fuel. Enter `liquid_fuel_consumption`
+and `solid_fuel_consumption` **including VAT**. Exclude road fuel and mixed
+use. Include the bills in `housing_water_and_electricity_consumption` too.
+A positive housing total caps the combined bills. With zero or missing
+housing and the default share, the model charges the bills separately
+only when no unnamed spending remains. If unnamed spending remains and
+the omitted heating VAT exceeds half the saving on named purchases
+compared with standard VAT, the model keeps the original estimate for
+the whole household. This avoids a larger underestimate when little
+of the remaining spending is exempt or zero-rated.
+With any other share it charges
+standalone bills directly. The model divides bills by
+the input price factor (normally 1.05) and applies the reduced rate under
+[Schedule 7A](https://www.legislation.gov.uk/ukpga/1994/23/schedule/7A).
+Only bills included in housing reduce the spending left in the estimate.
+Electricity and gas retain their own rates. Confirmation and
+all hospitality entries apply only to the year supplied.
 
 ## Why firm-level VAT?
 
