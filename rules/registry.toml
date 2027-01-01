@@ -1945,6 +1945,22 @@ workflow = ".github/workflows/pr_code_changes.yaml"
 job = "Lint"
 invocation = "policyengine-core check-usage"
 
+# Recording which entries hold a fraction of a penny.
+
+[[include.exception]]
+rule = "core.usage.private-names"
+path = "policyengine_uk/utils/entered_fractions.py"
+finding = "from policyengine_core.simulations._builder_entities import _buffer_period"
+reason = "It records an entry under the period that core stores it for."
+until = "Core says which period it stores an entry for."
+
+[[include.exception]]
+rule = "core.usage.private-names"
+path = "policyengine_uk/utils/entered_fractions.py"
+finding = "from policyengine_core.simulations._builder_entities import _input_key"
+reason = "A year can be entered in several ways. Core makes one key of them, and the record has to use the same key."
+until = "Core says which period it stores an entry for."
+
 # Holding some of the households, once or several times, in a branch.
 
 [[include.exception]]
