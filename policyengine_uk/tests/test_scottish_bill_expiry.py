@@ -156,6 +156,80 @@ def test_moray_proxy(window):
         assert bill == pytest.approx(expected.get(year, 1573.7600), abs=0.001)
 
 
+def named_charges(charges):
+    return Simulation(
+        reform={TAX + f"band_d.amounts.{k}": v for k, v in charges.items()},
+        situation={"people": {"p": {"age": {2026: 35}}}},
+    ).tax_benefit_system.parameters
+
+
+@pytest.mark.parametrize("reverse", [False, True])
+def test_named_charge_before_the_first_publication(reverse):
+    p = named_charges({"CITY_OF_EDINBURGH": {"2021": 1650}, "MORAY": {"2021": 1200}})
+    councils = ["CITY_OF_EDINBURGH", "MORAY", "CITY_OF_EDINBURGH"]
+    old = homes(2021, councils, "D", [1650.00, 1200.00, 825.00], reverse)
+    # Full bills follow the published charges, and half a bill stays half.
+    for edinburgh, moray in (
+        (1378.75, 1362.56),
+        (1447.69, 1430.69),
+        (1447.69, 1430.69),
+        (1563.51, 1573.76),
+        (1626.05, 1731.14),
+    ):
+        old = step(old, p)
+        assert old.household.council_tax.tolist() == pytest.approx(
+            [edinburgh, moray, edinburgh / 2], abs=0.001
+        )
+
+
+@pytest.mark.parametrize("reverse", [False, True])
+def test_named_charge_after_the_last_publication(reverse):
+    p = named_charges(
+        {
+            "SOUTH_AYRSHIRE": {"2027": 5274.30},
+            "NORTH_LANARKSHIRE": {"2027-01-01.2028-12-31": 0.01},
+            "SCOTTISH_BORDERS": {"2027-01-01.2100-12-31": 771.665},
+        }
+    )
+    councils = [
+        "SOUTH_AYRSHIRE",
+        "NORTH_LANARKSHIRE",
+        "SCOTTISH_BORDERS",
+        "SOUTH_AYRSHIRE",
+        "GLASGOW_CITY",
+    ]
+    old = homes(2026, councils, "D", [1694.96, 1554.56, 1618.52, 847.48, 1706], reverse)
+    # South Ayrshire returns to 1694.96 * 1.0386 / 1.0013 * 1.0386 / 1.0017,
+    # to the penny. Glasgow isn't named and keeps national growth.
+    for expected in (
+        [5274.3000, 0.0100, 771.6650, 2637.1500, 1769.5512],
+        [1822.8600, 0.0100, 771.6650, 911.4300, 1834.7368],
+    ):
+        old = step(old, p)
+        assert old.household.council_tax.tolist() == pytest.approx(expected, abs=0.001)
+        reports = [v / 2 for v in expected] + [0.0000] * 5
+        if reverse:
+            reports.reverse()
+        assert old.person.council_tax_benefit_reported.tolist() == pytest.approx(
+            reports, abs=0.001
+        )
+    old = step(old, p)
+    forecast = p.gov.local_authorities.council_tax.band_d.amounts.NORTH_LANARKSHIRE
+    assert old.household.council_tax.iloc[1] == pytest.approx(
+        forecast("2029"), abs=0.001
+    )
+    assert old.household.council_tax.iloc[2] == pytest.approx(771.6650, abs=0.001)
+
+
+def test_zero_then_a_named_charge():
+    p = named_charges({"GLASGOW_CITY": {"2026": 0, "2027": 1000}})
+    old = homes(2025, "GLASGOW_CITY", "D", [1611.00])
+    # 1834.74 is 1706 * 1.0386 / 1.0013 * 1.0386 / 1.0017 to the penny.
+    for expected in (0.0000, 1000.0000, 1834.7400):
+        old = step(old, p)
+        assert old.household.council_tax.iloc[0] == pytest.approx(expected, abs=0.001)
+
+
 def test_persistent_zero_and_reversal():
     p = parameters.clone()
     amount = p.gov.local_authorities.council_tax.band_d.amounts.GLASGOW_CITY
