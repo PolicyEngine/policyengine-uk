@@ -1,5 +1,9 @@
 from policyengine_uk.model_api import *
-from policyengine_uk.utils.entered_couples import COUPLE_INPUTS, is_entered_as_couple
+from policyengine_uk.utils.entered_couples import (
+    COUPLE_INPUTS,
+    couple_entry,
+    is_entered_as_couple,
+)
 
 
 class is_claimant_or_partner(Variable):
@@ -69,6 +73,9 @@ class is_claimant_or_partner(Variable):
       unflagged grandparent head with a flagged daughter is read as a couple).
       Supply this variable for such households.
     - Any further adults are neither claimant nor partner.
+    - In an entry for several years, a member left out is still inferred: nobody
+      entered as false is chosen, and the members entered as true take the two
+      places first. In an entry for one year, a member left out counts as false.
     """
 
     value_type = bool
@@ -85,7 +92,10 @@ class is_claimant_or_partner(Variable):
     def formula(person, period, parameters):
         p = parameters(period).household.demographic.benefit_unit.presumed_child
         age = person("age", period)
-        adult = person("is_hbai_adult", period)
+        # Someone entered as neither takes no place. A role left out is inferred.
+        supplied, roles = couple_entry(person, "is_claimant_or_partner", period)
+        ruled_out = supplied & ~roles
+        adult = person("is_hbai_adult", period) & ~ruled_out
         is_head = person("is_benunit_head", period)
         head_is_adult = person.benunit.any(is_head & adult)
         eldest_adult = adult & (
@@ -128,7 +138,7 @@ class is_claimant_or_partner(Variable):
         as_a_couple = is_entered_as_couple(person.benunit, period, COUPLE_INPUTS)
         for entry, candidate in (
             (entered, adult),
-            (as_a_couple, age >= child_age),
+            (as_a_couple, (age >= child_age) & ~ruled_out),
         ):
             pool = where(
                 person.benunit.project(entry) & ~person.benunit.any(pool),
@@ -136,4 +146,11 @@ class is_claimant_or_partner(Variable):
                 pool,
             )
         partner = pool & (person.get_rank(person.benunit, -age, condition=pool) == 0)
-        return where(parents_are_couple, parent_couple, claimant | partner)
+        inferred = where(parents_are_couple, parent_couple, claimant | partner)
+        # The people named take the two places first, then the claimant, then
+        # the partner.
+        spare = inferred & ~roles
+        order = person.get_rank(
+            person.benunit, where(claimant, -np.inf, -age), condition=spare
+        )
+        return roles | (spare & (order < 2 - person.benunit.sum(roles)))

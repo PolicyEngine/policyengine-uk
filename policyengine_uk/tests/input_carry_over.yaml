@@ -318,6 +318,7 @@ carries:
     - pip_at_reassessment_weekly
     - pip_dl_points
     - pip_m_points
+    - placement_public_funding_status
     - pre_transfer_dla_weekly
     - private_pension_wealth
     - receives_benefits_in_own_right

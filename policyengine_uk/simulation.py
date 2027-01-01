@@ -1608,6 +1608,8 @@ class Simulation(CoreSimulation):
             "benunit_rent",
             "share_of_household_rent",
             "is_claimant_or_partner",
+            "pip_dl_category",
+            "adp_daily_living_category",
             "council_tax_reduction_liable_person",
             "statutory_maternity_pay_earnings_related_weeks",
             "statutory_maternity_pay_later_weeks",
@@ -1619,6 +1621,7 @@ class Simulation(CoreSimulation):
             "would_claim_uc",
             "age",
             "maintenance_loan_sponsor_income",
+            "is_married",
             *COUPLE_INPUTS,
         ):
             # An accepted array write supplies every row, even for an
@@ -2227,6 +2230,8 @@ class Simulation(CoreSimulation):
                 "is_claimant_or_partner",
                 "is_in_full_time_education",
                 "months_since_last_birthday",
+                "pip_dl_category",
+                "adp_daily_living_category",
                 "age",
                 "pip_m_category",
                 "adp_mobility_category",

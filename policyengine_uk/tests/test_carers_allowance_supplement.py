@@ -75,7 +75,8 @@ def test_annual_award_at_published_rates(year, expected):
         # Carer Support Payment began on 19 November 2023, after the
         # qualifying date in October, and qualified from April 2024.
         (2023, {"carers_allowance": 0, "carer_support_payment": 1_500}, 0),
-        (2023, {"carers_allowance": 2_500, "carer_support_payment": 1_500}, 270.50),
+        # £2,500 + £1,500 covers 52 x £76.75. Both dates give 2 x £270.50.
+        (2023, {"carers_allowance": 2_500, "carer_support_payment": 1_500}, 541.00),
         (2024, {"carers_allowance": 0, "carer_support_payment": 2_500}, 288.60),
         (2024, {"carers_allowance": 1_200, "carer_support_payment": 1_200}, 288.60),
         (2025, {"state_pension": 5000}, 0),
@@ -99,7 +100,8 @@ def test_who_qualifies(year, inputs, expected):
     [
         # 2021-22: £67.60 a week. The dates were 12 April and 11 October 2021.
         (2021, {"carers_allowance": 10 * 67.60}, 0),
-        (2021, {"carers_allowance": 26 * 67.60}, 0),
+        # 26 x £67.60 covers one date. October estimate = 1 x £462.80.
+        (2021, {"carers_allowance": 26 * 67.60}, 462.80),
         (2021, {"carers_allowance": 27 * 67.60}, 462.80),
         # 2020-21: from July to April, so October's payment alone.
         (2020, {"carers_allowance": 40 * 67.25}, 230.10),
@@ -118,7 +120,8 @@ def test_who_qualifies(year, inputs, expected):
             {"age": 70, "state_pension": 60 * 52, "carers_allowance": 7.60 * 10},
             0,
         ),
-        (2024, {"carers_allowance": 0, "carer_support_payment": 26 * 81.90}, 0),
+        # 26 x £81.90 covers one date = 1 x £288.60.
+        (2024, {"carers_allowance": 0, "carer_support_payment": 26 * 81.90}, 288.60),
         # 14 weeks of one benefit and then 14 of the other.
         (
             2024,
@@ -1313,3 +1316,22 @@ def test_the_limits_between_two_payments_one_and_none(weeks, expected):
     assert paid(weeks) == pytest.approx(expected, abs=0.01)
     if weeks == 49:
         assert paid(50) == 0
+
+
+def test_half_year_boundary():
+    # Section 81. The dates are 26 weeks apart. At 26 x £81.90
+    # an unbroken award includes one date, worth £288.60.
+    homes = [
+        ([dict(carers_allowance=amount, carer_support_payment=0)], {}, {})
+        for amount in (2129.39, 2129.40, 2129.41)
+    ]
+    sim = simulate(2024, homes)
+    assert sim.calculate("carers_allowance_supplement", 2024) == pytest.approx(
+        [0.0000, 288.6000, 288.6000], abs=0.001
+    )
+
+
+def test_support_alone_after_october_2023():
+    # No earlier allowance on either qualifying date.
+    sim = carer(2023, carers_allowance=0, carer_support_payment=2500)
+    assert supplement(sim, 2023) == 0.0000
