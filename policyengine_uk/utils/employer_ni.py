@@ -306,6 +306,8 @@ class _ContractedOutBands(list):
             )
             / MONTHS_IN_YEAR
         )
+        if main.rate < 0 and all(paid is None for _, paid in self.paydays):
+            primary = max_(primary, 0)
         return sum(
             liable
             * (

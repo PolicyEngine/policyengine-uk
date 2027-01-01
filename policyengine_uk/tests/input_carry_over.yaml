@@ -22,11 +22,17 @@ stops:
   - best_start_foods_pregnancy_paid_weeks
   - best_start_pregnancy_weeks
   - carer_support_payment_weeks
+  - confirmed_off_grid_heating_bills
+  - intermediate_hospitality_spending
+  - qualifying_admissions_spending
+  - qualifying_hospitality_spending
+  - reduced_hospitality_spending
   - coronavirus_critical_worker_extra_income
   - esa_contrib_assessed_assessment_phase_weeks
   - esa_contrib_assessed_support_group_weeks
   - esa_contrib_assessed_weekly_pension
   - esa_contrib_assessed_work_related_group_weeks
+  - hospital_linked_stays_exceed_52_weeks
   - has_other_uc_shared_rate_exemption
   - housing_benefit_protected_social_rent
   - is_before_child_benefit_terminal_date
@@ -107,6 +113,7 @@ carries:
     - benunit_reported_capital
     - best_start_foods_estimated_delivery_date
     - best_start_foods_no_public_funds_eligible
+    - best_start_responsible_for_looked_after_child
     - bsp_add_calculated_award
     - bsp_initial_payment_rate
     - bsp_initial_payment_year
