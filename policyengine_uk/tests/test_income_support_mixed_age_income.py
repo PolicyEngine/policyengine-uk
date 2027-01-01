@@ -107,13 +107,12 @@ def test_carer_stopped_by_a_hospital_stay():
         )
         for stopped in (False, True)
     ]
-    # Nobody cares for either: (£346.60 + £165.80) x 52. With the stopped carer
+    # Nobody cares for either: £346.60 + £165.80 a week. With the stopped carer
     # £82.90 a week is due (Sch 2 para 15(5)(b)(i)), which the model doesn't
-    # work out yet (#4013). It keeps (£144.65 + £61.65 + £165.80) x 52.
+    # work out yet (#4013). It keeps £144.65 + £61.65 + £165.80.
     award = couples(2025, cases).calculate("income_support", 2025)
-    assert award.tolist() == pytest.approx(
-        [26644.8000] * 2 + [19349.2000] * 2, abs=0.001
-    )
+    weekly = [amount / 52 for amount in award.tolist()]
+    assert weekly == pytest.approx([512.4000] * 2 + [372.1000] * 2, abs=0.001)
 
 
 def test_disregard_capped_at_earnings():
