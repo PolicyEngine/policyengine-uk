@@ -976,11 +976,19 @@ def _split_in_use(person, period, data_year, *, applies=None):
     half = has_share != has_addon
     if half.any() and period != data_period:
         # Where a component entered for the year of the report took the place
-        # of half a split, later years don't go back to that half either.
-        replaced = half & ~components_follow_formulas(person, data_period)
-        share, addon, fitted = only_for(~replaced)
-        has_share, has_addon = has_share & ~replaced, has_addon & ~replaced
-        half = half & ~replaced
+        # of half a split, later years don't go back to that half either. In a
+        # household they leave half a split out anyway. A dataset is refused,
+        # because its one data year feeds every other year.
+        leave_out = half & ~components_follow_formulas(person, data_period)
+        if state_pension_data_year(person) is None:
+            if np.any(half & ~leave_out):
+                _warn_split_ignored(
+                    person, data_year, "half", "only one of its two amounts is entered"
+                )
+            leave_out = half
+        share, addon, fitted = only_for(~leave_out)
+        has_share, has_addon = has_share & ~leave_out, has_addon & ~leave_out
+        half = half & ~leave_out
     incomplete = np.flatnonzero(half)
     if incomplete.size:
         row = incomplete[0]
