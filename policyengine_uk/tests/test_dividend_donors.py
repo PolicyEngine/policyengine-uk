@@ -96,6 +96,36 @@ def test_interest_at_nil_takes_allowances_after_dividends(reverse):
     )
 
 
+@pytest.mark.parametrize("reverse", [False, True])
+def test_a_trading_loss_takes_dividends_before_interest_at_nil(reverse):
+    # ITA 2007 ss. 25(2) and 64. The loss stays deducted, as a share gift does.
+    # £8,000 of it covers £3,000 of interest above the starting band and all
+    # £5,000 of dividends, so the £500 reclaim brings no credit.
+    small = dict(
+        savings_interest_income=8_000,
+        dividend_income=4_500,
+        trading_loss=8_000,
+        gift_aid=2_000,
+    )
+    # Gross dividends £20,000. The £5,000 loss stays on them, so withdrawing the
+    # £10,600 allowance taxes £15,000 at 10% with a credit of the same £1,500,
+    # and the other £500 of the £2,000 reclaim is charged (s. 424).
+    larger = dict(
+        savings_interest_income=5_000,
+        dividend_income=18_000,
+        trading_loss=5_000,
+        gift_aid=8_000,
+    )
+    neighbour = dict(
+        dividend_income=0, gift_aid=0, savings_interest_income=0, trading_loss=0
+    )
+    homes = [[neighbour, x] if reverse else [x, neighbour] for x in (small, larger)]
+    due = values(simulate(2015, homes), "income_tax", 2015)
+    assert due[1 if reverse else 0 :: 2] == pytest.approx(
+        [500.0000, 500.0000], abs=0.001
+    )
+
+
 def test_withdrawal_at_the_raised_basic_limit():
     # £25,428 / 4 = 10% of (£31,785 + £25,428 / 0.8).
     # Another penny leaves £0.00125 at the upper rate before credit.
