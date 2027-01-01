@@ -47,7 +47,7 @@ def test_both_partners_before_third_carer(born, reverse):
     # The first-application placeholder and a grant already won on 6 April.
     pair = [(19, 20070406, 20191021), (18, 20080406, 20260406)]
     paid = awards(2026, pair, False, (int(born == 20101006) + 15, born), reverse)
-    np.testing.assert_allclose(paid, [405.10, 405.10, 0, 405.10], atol=0.01)
+    np.testing.assert_allclose(paid, [405.10, 405.10, 0, 405.10], atol=0.001)
 
 
 @pytest.mark.parametrize("reverse", [False, True])
@@ -56,13 +56,13 @@ def test_shared_december_window(reverse):
     # anniversary only the younger partner is still under 19.
     pair = [(18, 20051201, 20231201), (18, 20051220)]
     paid = awards(2024, pair, True, reverse=reverse)
-    np.testing.assert_allclose(paid, [0, 383.75, 0, 383.75], atol=0.01)
+    np.testing.assert_allclose(paid, [0, 383.75, 0, 383.75], atol=0.001)
 
 
 def test_two_reported_histories_do_not_identify_previous_recipients():
     pair = [(20, 20060501, 20240501), (20, 20061001, 20251201)]
     np.testing.assert_allclose(
-        awards(2026, pair, True), [405.10, 0, 0, 405.10], atol=0.01
+        awards(2026, pair, True), [405.10, 0, 0, 405.10], atol=0.001
     )
 
 
@@ -88,7 +88,7 @@ def test_siblings_without_a_recipient_identifier(last, expected):
         }
     )
     np.testing.assert_allclose(
-        sim.calculate("young_carer_grant", 2026), [0, 0, expected], atol=0.01
+        sim.calculate("young_carer_grant", 2026), [0, 0, expected], atol=0.001
     )
 
 
@@ -98,11 +98,11 @@ def test_shared_assumed_applications(reverse):
     # apply in June 2024 and has a third grant in June 2026.
     pair = [(21, 20050601), (19, 20061201)]
     np.testing.assert_allclose(
-        awards(2026, pair, True, reverse=reverse), [0, 405.10, 0, 405.10], atol=0.01
+        awards(2026, pair, True, reverse=reverse), [0, 405.10, 0, 405.10], atol=0.001
     )
     # Separate histories give the younger four grants by December 2025.
     np.testing.assert_allclose(
-        awards(2026, pair, False, reverse=reverse), [0, 0, 0, 405.10], atol=0.01
+        awards(2026, pair, False, reverse=reverse), [0, 0, 0, 405.10], atol=0.001
     )
 
 
@@ -112,7 +112,7 @@ def test_earlier_success_for_third_carer(reverse):
     # 6 April precedes both partners' 7 April anniversaries.
     pair = [(19, 20070406, 20250407), (18, 20080406, 20250407)]
     paid = awards(2026, pair, False, (16, 20100406, 20260406), reverse)
-    np.testing.assert_allclose(paid, [0, 0, 405.10, 405.10], atol=0.01)
+    np.testing.assert_allclose(paid, [0, 0, 405.10, 405.10], atol=0.001)
 
 
 @pytest.mark.parametrize("reverse", [False, True])
@@ -125,7 +125,7 @@ def test_shared_anniversary_against_upper_birthday(born, expected, reverse):
     # only someone born later is still under 19 and gets reg 12's £383.75.
     pair = [(18, 20051201, 20231220), (18, born)]
     paid = awards(2024, pair, True, reverse=reverse)
-    np.testing.assert_allclose(paid, [0, expected, 0, 383.75], atol=0.01)
+    np.testing.assert_allclose(paid, [0, expected, 0, 383.75], atol=0.001)
 
 
 @pytest.mark.parametrize("reverse", [False, True])
@@ -134,7 +134,7 @@ def test_simultaneous_shared_claims_with_defaults(reverse):
     pair = [(16, 20100406, 0), (16, 20100406, 0)]
     paid = awards(2026, pair, True, reverse=reverse)
     expected = [0, 405.10] if reverse else [405.10, 0]
-    np.testing.assert_allclose(paid, [*expected, 0, 405.10], atol=0.01)
+    np.testing.assert_allclose(paid, [*expected, 0, 405.10], atol=0.001)
 
 
 @pytest.mark.parametrize("reverse", [False, True])
