@@ -1,4 +1,5 @@
 from policyengine_uk.model_api import *
+from policyengine_uk.utils.uc_september import september_amount
 
 
 def allowance_before_april_2016(benunit, period, amounts):
@@ -50,6 +51,7 @@ class uc_work_allowance(Variable):
     )
     defined_for = "is_uc_work_allowance_eligible"
 
+    @september_amount("uc_work_allowance")
     def formula(benunit, period, parameters):
         p = parameters(period).gov.dwp.universal_credit.means_test
         housing = benunit("uc_housing_costs_element", period) > 0
