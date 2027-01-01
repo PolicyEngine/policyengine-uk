@@ -1819,6 +1819,14 @@ reason = "It empties a branch that no formula reads any more, so its arrays don'
 until = "Core frees the arrays of a dropped branch itself"
 
 [[include.exception]]
+rule = "core.formulas.state-outside-values"
+path = "policyengine_uk/utils/household_subset.py"
+function = "_restrict"
+finding = "branch._childcare_pennies"
+reason = "The exact pennies of large entries are recorded by person. The branch holds fewer people, so its record is numbered by the people that it holds."
+until = "Core has a public branch that holds chosen households (https://github.com/PolicyEngine/policyengine-uk/issues/3450)"
+
+[[include.exception]]
 rule = "core.formulas.current-law"
 path = "policyengine_uk/reforms/cps/marriage_tax_reforms.py"
 function = "create_expanded_ma_reform.meets_expanded_ma_conditions.formula"
@@ -1936,6 +1944,22 @@ rules = [
 workflow = ".github/workflows/pr_code_changes.yaml"
 job = "Lint"
 invocation = "policyengine-core check-usage"
+
+# Recording which entries hold a fraction of a penny.
+
+[[include.exception]]
+rule = "core.usage.private-names"
+path = "policyengine_uk/utils/entered_fractions.py"
+finding = "from policyengine_core.simulations._builder_entities import _buffer_period"
+reason = "It records an entry under the period that core stores it for."
+until = "Core says which period it stores an entry for."
+
+[[include.exception]]
+rule = "core.usage.private-names"
+path = "policyengine_uk/utils/entered_fractions.py"
+finding = "from policyengine_core.simulations._builder_entities import _input_key"
+reason = "A year can be entered in several ways. Core makes one key of them, and the record has to use the same key."
+until = "Core says which period it stores an entry for."
 
 # Holding some of the households, once or several times, in a branch.
 
