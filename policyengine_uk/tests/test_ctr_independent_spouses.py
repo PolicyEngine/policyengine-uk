@@ -105,7 +105,7 @@ def test_independently_liable_spouses():
         ).items()
     }
     awards = Simulation(situation=situation).calculate("council_tax_benefit", 2026)
-    np.testing.assert_allclose(awards, expected, atol=0.01, rtol=0)
+    np.testing.assert_allclose(awards, expected, atol=0.001, rtol=0)
 
 
 def test_local_partner_exceptions():
@@ -152,4 +152,4 @@ def test_local_partner_exceptions():
         )
         name = f"{area.lower()}_council_tax_reduction_non_dep_deductions"
         amount = simulation.calculate(name, 2026)[0]
-        np.testing.assert_allclose(amount, weekly * 52 / divisor, atol=0.01, rtol=0)
+        np.testing.assert_allclose(amount, weekly * 52 / divisor, atol=0.001, rtol=0)
