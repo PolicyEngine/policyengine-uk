@@ -29,13 +29,13 @@ YEAR = 2026
 # keep property income (a pensioner's Council Tax Reduction leaves it out).
 # The Marriage Allowance election is weighed ten times: for the simulation, in
 # each of the three means-test calculations, and on both routes of each
-# property allowance choice. Tax with other inputs is worked out eleven times:
+# property allowance choice. Tax with other inputs is worked out ten times:
 # three times for the means tests, four times without a Scottish carer's
-# supplement (once for each formula that needs the tax it adds), three times
-# for the low earner's pension payment, and once without personal pension
-# contributions, for the relief they get. The branches holding only some
-# households (``household_subset``) count twice, because the simulation's
-# current-law copy gets one too.
+# supplement (once for each formula that needs the tax it adds), twice for the
+# low earner's pension payment, which weighs two of its cases in each
+# calculation, and once without personal pension contributions, for the relief
+# they get. The branches holding only some households (``household_subset``)
+# count twice, because the simulation's current-law copy gets one too.
 #
 # If this test fails, first look for a way to calculate less: share one
 # calculation between the formulas that need it, or keep the new one out of
@@ -54,7 +54,7 @@ RECALCULATION_LIMITS = {
     "property_allowance_used": 3,
     "property_allowance_not_used": 3,
     # Tax with other inputs, such as everyone's earnings set to nil.
-    "means_test_adjusted_inputs": 11,
+    "means_test_adjusted_inputs": 10,
     # The tax that a Scottish carer's supplement adds: the carers' households.
     "supplement_tax": 8,
     # Whether pension contributions saved a low earner less tax than relief at

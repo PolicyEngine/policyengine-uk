@@ -374,6 +374,26 @@ EMPLOYED = dict(
     ],
     country="ENGLAND",
 )
+# Pay into a net pay scheme and a personal pension relieved at source, which
+# raises the rate limits: the low earner's pension payment weighs its cases on
+# copies of the household.
+CONTRIBUTOR = dict(
+    families=[
+        dict(
+            adults=[
+                dict(
+                    age=40,
+                    employment_income=56_000,
+                    employee_pension_contributions=2_000,
+                    personal_pension_contributions=8_000,
+                )
+            ],
+            claims_pc=False,
+            claims_uc=False,
+        )
+    ],
+    country="ENGLAND",
+)
 LABOUR_SUPPLY_RESPONSES = {
     "gov.simulation.labour_supply_responses.income_elasticity": {
         "2026-01-01.2100-12-31": -0.05
@@ -717,7 +737,8 @@ def test_a_subset_works_out_no_formula_that_reads_beyond_its_households(
     # so the subset works out the charge and the relevant benefits it reads;
     # the couple claim them, and with labour supply responses earnings
     # respond to the reform. The couple are married, so their Marriage
-    # Allowance election is weighed on copies of their household.
+    # Allowance election is weighed on copies of their household, and so are
+    # the contributor's cases for the low earner's pension payment.
     worked_out, worked_out_on_copies = set(), set()
     run_formula = Simulation._run_formula
 
@@ -731,7 +752,7 @@ def test_a_subset_works_out_no_formula_that_reads_beyond_its_households(
         return run_formula(simulation, variable, population, period)
 
     monkeypatch.setattr(Simulation, "_run_formula", recording)
-    households = [NO_CHOICE, COUPLE, EMPLOYED] + ELECTING
+    households = [NO_CHOICE, COUPLE, EMPLOYED] + ELECTING + [CONTRIBUTOR]
     inputs = situation(households, 2026)
     inputs["benunits"]["b1_0"]["is_married"] = {2026: True}
     for name in inputs["benunits"]["b1_0"]["members"]:
@@ -739,6 +760,9 @@ def test_a_subset_works_out_no_formula_that_reads_beyond_its_households(
     simulation = Simulation(situation=inputs, reform=reform)
     simulation.calculate("income_tax", 2026)
     assert "income_tax_before_winter_fuel_payment_charge" in worked_out_on_copies
+    worked_out_on_copies.clear()
+    simulation.calculate("low_earners_pension_payment", 2026)
+    assert "income_tax_pre_charges" in worked_out_on_copies
     charge = {
         "winter_fuel_payment_charge",
         "is_on_pension_credit",

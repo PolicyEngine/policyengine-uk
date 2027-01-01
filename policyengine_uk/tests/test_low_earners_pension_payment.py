@@ -917,6 +917,58 @@ def test_the_comparison_keeps_no_arrays(monkeypatch):
 
 
 @pytest.mark.parametrize(
+    "outside, calculations",
+    [(False, 4), (True, 6)],
+    ids=["the model's own formulas", "a formula from outside the model"],
+)
+def test_each_tax_calculation_weighs_two_cases(monkeypatch, outside, calculations):
+    """The contributor pays £2,000 into a net pay scheme and £8,000 gross into a
+    personal pension relieved at source. They give part of their allowance to
+    their spouse, as they may, though it gains them nothing: both pay the basic
+    rate. Relief at source raises their rate limits, with the net pay and
+    without it.
+
+    The payment works their tax out again in six cases: without the net pay
+    and with it, rate limits not raised; without it, limits raised, to see
+    whether they could still elect; with it, limits raised; Step 3's relief at
+    source; and Step 3 with the limits extended. A calculation holds their
+    household twice and weighs two cases, so the first two take one, the next
+    two another, and Step 3 one for each of its two, since the second needs the
+    first. Where a formula comes from outside the model's own code, it could
+    read beyond a household, so each case takes a calculation of its own."""
+    contributor = worker(
+        56_000,
+        2_000,
+        personal_pension_contributions=8_000,
+        makes_marriage_allowance_election=True,
+    )
+    # A household without contributions, which the payment leaves out.
+    people = [contributor, worker(20_000, 0), worker(30_000, 0)]
+    homes = [["person_0", "person_1"], ["person_2"]]
+    simulation = simulate(2025, people, benunits=homes, households=homes)
+    formula = simulation.tax_benefit_system.get_variable(PAYMENT).get_formula()
+    monkeypatch.setitem(
+        formula.__globals__, "uses_outside_definition", lambda person: outside
+    )
+    simulation.calculate("income_tax", 2025)
+    made = []
+    get_branch = Simulation.get_branch
+
+    def recording(simulation, name="branch", *args, **kwargs):
+        # A name in use gets underscores.
+        made.append((simulation.branch_name.rstrip("_"), name.rstrip("_")))
+        return get_branch(simulation, name, *args, **kwargs)
+
+    monkeypatch.setattr(Simulation, "get_branch", recording)
+    # Relief at source would give £400 on the £2,000, all of which net pay
+    # saved them at the basic rate.
+    np.testing.assert_allclose(
+        simulation.calculate(PAYMENT, 2025), [0, 0, 0], atol=0.01
+    )
+    assert made.count((PAYMENT, "means_test_adjusted_inputs")) == calculations
+
+
+@pytest.mark.parametrize(
     "contributor, spouse, expected",
     [
         # Without the investment relief the Marriage Allowance covers £252 of the
