@@ -164,9 +164,9 @@ class uc_non_dependant_claim(Variable):
         lodger = np.zeros_like(assigned)
         counted_by = order[start[assigned] + claim[assigned] - 1]
         lodger[assigned] = lodging[counted_by]
-        # Para 9(2)(f),(g). Only a resident adult can match the child's
-        # history. Keep the provisional claim of a lone absent parent so
-        # their child at home still has a room.
+        # Para 9(2)(f),(g). Only an adult who isn't in hospital for more than
+        # 52 weeks can match the child's history. Keep the provisional claim of
+        # absent parents so their child at home still has a room.
         by_head = np.zeros_like(assigned)
         by_other = np.zeros_like(assigned)
         by_head[assigned] = head[counted_by] & ~gone[assigned]
