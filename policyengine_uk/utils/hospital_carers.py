@@ -40,6 +40,11 @@ def match_hospital_carers(
     )
     stated = kind != kind.possible_values.NOT_STATED
     total = person.household.sum(carer)
+    # A stated carer whom no award here can be lives elsewhere: that person
+    # keeps them, and takes no award in the home. This asks for a carer at home,
+    # also one whose carer element isn't counted yet.
+    at_home = person.household.any(resident_carers(person, period))
+    outside = eligible & stated & at_home & (total <= carer)
     # A sole carer cannot care for themselves. With two or more awards
     # distinct recipients can always be paired without any self-care.
     eligible &= total > carer
@@ -67,7 +72,11 @@ def match_hospital_carers(
     order = tier * width + unit_order
     # A stated carer is kept also where more people are stated than awards are
     # counted, as where one of the carers lives elsewhere.
-    matched = target & (
-        stated | (person.get_rank(person.household, order, condition=target) < total)
+    matched = outside | (
+        target
+        & (
+            stated
+            | (person.get_rank(person.household, order, condition=target) < total)
+        )
     )
     return np.where(person.household.any(couple_stopped), matched, original)

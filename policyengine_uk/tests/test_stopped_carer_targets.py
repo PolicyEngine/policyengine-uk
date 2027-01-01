@@ -223,6 +223,20 @@ def test_a_carer_placed_in_another_family_is_not_the_partners(other, reverse):
 
 
 @pytest.mark.parametrize("reverse", [False, True])
+def test_the_only_carer_at_home_keeps_a_carer_from_outside(reverse):
+    first = [
+        pensioner(80, **{CARER_STOPPED: True}),
+        pensioner(78),
+        {"age": 11, "dla_sc_category": "MIDDLE", **STATED},
+    ]
+    second = [pensioner(76, **ALLOWANCE, **STATED), pensioner(74)]
+    # The 76-year-old cares for the child, and somebody outside the home is
+    # paid for caring for them: each couple has one carer, (2 - 1) x £86.05 x 52.
+    for amounts in premiums([first, second], reverse):
+        assert amounts == pytest.approx([4474.6000] * 2, abs=0.001)
+
+
+@pytest.mark.parametrize("reverse", [False, True])
 def test_two_allowances_go_to_current_recipients(reverse):
     sim = homes(2026, reverse, single=True, two=True)
     # The 82-year-old and the partner take the two awards. Both partners
