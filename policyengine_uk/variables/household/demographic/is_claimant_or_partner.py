@@ -142,4 +142,6 @@ class is_claimant_or_partner(Variable):
         partner = pool & (person.get_rank(person.benunit, -age, condition=pool) == 0)
         inferred = where(parents_are_couple, parent_couple, claimant | partner)
         supplied, roles = couple_entry(person, "is_claimant_or_partner", period)
-        return where(supplied, roles, inferred)
+        # Never more than two: with both named, nobody else is inferred.
+        named = person.benunit.sum(roles) >= 2
+        return where(supplied | named, roles, inferred)

@@ -1607,6 +1607,7 @@ class Simulation(CoreSimulation):
             "adp_mobility_category",
             "is_in_full_time_education",
             "maintenance_loan_sponsor_income",
+            "is_married",
             *COUPLE_INPUTS,
         ):
             # An accepted array write supplies every row, even for an

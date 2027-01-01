@@ -140,3 +140,40 @@ def test_another_homes_exact_year_does_not_hide_a_longer_entry(name):
     sim = Simulation(situation=data)
     assert sim.calculate(ROLES, 2027)[:2].all()
     assert sim.calculate("is_couple", 2027).tolist() == [True, False]
+
+
+def test_not_married_for_several_years():
+    data = homes()
+    data["people"]["entered55"]["employment_income"] = {SPAN: 36_000}
+    enter(data, "is_couple", {SPAN: True})
+    enter(data, "is_married", {SPAN: False})
+    sim = Simulation(situation=data)
+    for year in (2026, 2027):
+        assert sim.calculate("is_couple", year).tolist() == [True, False]
+        assert not sim.calculate("is_married", year).any()
+    # ITA 2007 s. 55B: no transfer. 20% of £36,000 - £12,570 = £4,686.
+    assert sim.calculate("income_tax", 2026)[0] == pytest.approx(4686.0000, abs=0.001)
+
+
+@pytest.mark.parametrize("ages", [(55, 30, 25), (25, 30, 55), (30, 55, 25)])
+def test_two_named_partners_beside_a_grown_child(ages):
+    data = homes(ages)
+    data["people"]["entered30"]["employment_income"] = {SPAN: 12_000}
+    enter(data, "is_couple", {SPAN: True})
+    for age in (55, 25):
+        data["people"][f"entered{age}"][ROLES] = {SPAN: True}
+    sim = Simulation(situation=data)
+    for year in (2026, 2027):
+        assert sim.calculate(ROLES, year)[:3].tolist() == [age != 30 for age in ages]
+    # Reg. 36: £666.97 x 12. The grown child is no part of the claim.
+    assert sim.calculate("universal_credit", 2026)[0] == pytest.approx(
+        8003.6400, abs=0.001
+    )
+
+
+def test_a_marriage_entered_later_for_every_family():
+    data = homes()
+    enter(data, "is_married", {2026: True})
+    sim = Simulation(situation=data)
+    sim.set_input("is_married", 2026, [True, True])
+    assert sim.calculate(ROLES, 2026).all()
