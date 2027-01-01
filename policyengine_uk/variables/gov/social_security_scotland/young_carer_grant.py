@@ -39,9 +39,9 @@ def assumed_application(born, period, parameters, other=None, reported=None):
             last > 0, add_months_to_yyyymmdd(np.maximum(last, 10101), MONTHS_IN_YEAR), 0
         )
         day = np.maximum(np.maximum(lower, opening_day(year)), again)
-        if other is not None and year == 2025:
-            # SSI 2025/340 reg 2. A shared anniversary before 16 November
-            # still counts if the applicant qualified under the old limits.
+        if year == 2025:
+            # SSI 2025/340 reg 2. First applications and anniversaries
+            # before 16 November still count under the old limits.
             earlier = np.maximum(np.maximum(lower, 20250406), again)
             old_upper = add_months_to_yyyymmdd(born, MONTHS_IN_YEAR * 19)
             day = np.where((earlier < old_upper) & (grants < 3), earlier, day)
@@ -90,8 +90,10 @@ class young_carer_grant(Variable):
         "young_carer_grant_carer_benefit_bar. A home gets one grant, for the "
         "oldest eligible carer and then the first listed, because the entries "
         "don't say whom each carer looks after. Partners who care for "
-        "different people each get one when they are the only eligible "
-        "carers or both apply before any other eligible carer. With both "
+        "different people each get one if both are eligible and apply strictly "
+        "before all other eligible carers, including when there are no others. "
+        "A reported success elsewhere in the home in the same tax year "
+        "overrides this exception even if it came later. With both "
         "birthdays and partners_care_for_same_severely_disabled_person true, "
         "assumed applications share a one-year wait. If both give previous "
         "dates, their past recipients are unknown and the dates are treated "
@@ -103,11 +105,12 @@ class young_carer_grant(Variable):
         "Enter young_carer_grant_last_application to enforce a year between "
         "successful applications. An application in the tax year itself is the "
         "one that is paid in that year, whoever else in the home could apply. "
-        "Otherwise the model assumes with an entered birthday that the carer "
-        "applied on the first day they could and again a year after each "
-        "grant, so there is none in the year of the upper age unless the last "
-        "application is entered. Without a birthday, applications are on 6 "
-        "October. Other applicants outside the home are outside the model. "
+        "With a birthday and no reported date, assume the first eligible "
+        "day and then the earliest eligible day at least a year after each "
+        "grant. Ages 16 to 18 could still apply before 16 November 2025. "
+        "Without a birthday, use 6 October or a later anniversary, no earlier "
+        "than 21 October in 2019 or 16 November in 2025 for those already 19. "
+        "Other applicants outside the home are outside the model. "
         "For UC, if gross savings include a grant received in the last 52 "
         "weeks, enter the unit's complete capital excluding the retained "
         "grant in uc_reported_capital. No saving is assumed automatically."
@@ -152,7 +155,11 @@ class young_carer_grant(Variable):
             # the birthday on 6 April and gives the October result anyway.
             given |= person("months_since_last_birthday", period) != 6
 
-        application = np.full(person.count, year * 10000 + 1006, dtype=np.int64)
+        application = np.full(
+            person.count, max(scheme_opening, year * 10000 + 1006), dtype=np.int64
+        )
+        if year == 2025:
+            application = np.where(age >= 19, opening, application)
         if days_to_opening or given.any() or last.any():
             born = birth_day(person, period)
             upper = add_months_to_yyyymmdd(born, MONTHS_IN_YEAR * p.maximum_age)
@@ -164,8 +171,16 @@ class young_carer_grant(Variable):
             can_apply = (lower < next_year) & (upper > opening)
             age_ok = where(given, can_apply, age_ok)
             anniversary = add_months_to_yyyymmdd(last, MONTHS_IN_YEAR)
-            application = np.maximum(
-                np.where(given, np.maximum(lower, opening), application), anniversary
+            earliest = np.maximum(np.maximum(lower, scheme_opening), anniversary)
+            if year == 2025:
+                # A reported anniversary before age 19 need not wait for
+                # the extension. A last date alone gives no grant count.
+                old_upper = add_months_to_yyyymmdd(born, MONTHS_IN_YEAR * 19)
+                earliest = np.where(
+                    earliest < old_upper, earliest, np.maximum(earliest, opening)
+                )
+            application = np.where(
+                given, earliest, np.maximum(application, anniversary)
             )
             application = np.where(applied, last, application)
             age_ok &= (last == 0) | ((anniversary < upper) & (anniversary < next_year))
