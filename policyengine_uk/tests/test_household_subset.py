@@ -717,7 +717,8 @@ def test_a_subset_works_out_no_formula_that_reads_beyond_its_households(
     # so the subset works out the charge and the relevant benefits it reads;
     # the couple claim them, and with labour supply responses earnings
     # respond to the reform. The couple are married, so their Marriage
-    # Allowance election is weighed on copies of their household.
+    # Allowance election is weighed on copies of their household. Tax without
+    # earnings is worked out only for the households with earnings.
     worked_out, worked_out_on_copies = set(), set()
     run_formula = Simulation._run_formula
 
@@ -738,6 +739,7 @@ def test_a_subset_works_out_no_formula_that_reads_beyond_its_households(
         inputs["people"][name]["is_claimant_or_partner"] = {2026: True}
     simulation = Simulation(situation=inputs, reform=reform)
     simulation.calculate("income_tax", 2026)
+    simulation.calculate("pension_credit_income_tax_without_earnings", 2026)
     assert "income_tax_before_winter_fuel_payment_charge" in worked_out_on_copies
     charge = {
         "winter_fuel_payment_charge",

@@ -765,3 +765,185 @@ def test_a_calculation_that_fails_is_not_shared(monkeypatch):
     assert sim.branches == {}
     tax_without_earnings(sim)
     assert len(calculations) == 2
+
+
+# Each home is one benefit unit in one household, in 2026: its people's
+# inputs, and whether they are married.
+NARROWED_YEAR = 2026
+EARNING_AND_OTHER_HOMES = {
+    "worker_home": ({"worker": {"age": 40, "employment_income": 30_000}}, False),
+    "trader_home": ({"trader": {"age": 45, "self_employment_income": 20_000}}, False),
+    "pensioner_home": (
+        {"pensioner": {"age": 70, "private_pension_income": 15_000}},
+        False,
+    ),
+}
+# Homes without earnings whose tax turns on something besides their own
+# pay: the Child Benefit charge on dividends, and a pensioner landlord's
+# property allowance and Marriage Allowance choices.
+HOMES_WITH_CHOICES_AND_CHARGES = {
+    "earning_parent_home": (
+        {
+            "earning_parent": {"age": 38, "employment_income": 70_000},
+            "earning_parents_child": {"age": 5},
+        },
+        False,
+    ),
+    "investing_parent_home": (
+        {
+            "investing_parent": {"age": 45, "dividend_income": 70_000},
+            "investing_parents_child": {"age": 7},
+        },
+        False,
+    ),
+    "pensioner_landlords_home": (
+        {
+            "pensioner_landlord": {
+                "age": 70,
+                "private_pension_income": 11_000,
+                "property_income": 1_700,
+                "property_rental_income": 2_000,
+                "property_finance_costs": 100,
+            },
+            "pensioner_landlords_spouse": {
+                "age": 68,
+                "private_pension_income": 30_000,
+            },
+        },
+        True,
+    ),
+}
+BASIC_RATE_REFORM = {
+    "gov.hmrc.income_tax.rates.uk[0].rate": {"2026-01-01.2100-12-31": 0.20020042}
+}
+
+
+def homes_simulation(homes, reform=None, **supplied):
+    """A simulation of ``homes``, with each person's ``supplied`` inputs
+    (variable to amount, by person) added."""
+    people, benunits, households = {}, {}, {}
+    for home, (members, married) in homes.items():
+        for name, inputs in members.items():
+            people[name] = {
+                variable: {NARROWED_YEAR: amount} for variable, amount in inputs.items()
+            }
+        benunits[f"{home}_family"] = {
+            "members": list(members),
+            "is_married": {NARROWED_YEAR: married},
+        }
+        households[home] = {"members": list(members)}
+    for variable, amounts in supplied.items():
+        for name, amount in amounts.items():
+            people[name][variable] = {NARROWED_YEAR: amount}
+    return Simulation(
+        situation={"people": people, "benunits": benunits, "households": households},
+        reform=reform,
+    )
+
+
+def households_held(simulation):
+    """The households that each calculation ``simulation`` keeps holds."""
+    kept = simulation.__dict__.get("_shared_calculations", {})
+    return sorted(
+        sorted(branch.populations["household"].ids) for branch in kept.values()
+    )
+
+
+def calculate_both_pension_credit_taxes(simulation):
+    for variable in (
+        "pension_credit_income_tax_without_employment_income",
+        "pension_credit_income_tax_without_earnings",
+    ):
+        simulation.calculate(variable, NARROWED_YEAR)
+
+
+def test_tax_without_earnings_holds_only_the_households_whose_inputs_change():
+    simulation = homes_simulation(EARNING_AND_OTHER_HOMES)
+    calculate_both_pension_credit_taxes(simulation)
+    # Without employed earnings only the worker's inputs change, and without
+    # any earnings the trader's too. The pensioner's stay as they are.
+    assert households_held(simulation) == [
+        ["trader_home", "worker_home"],
+        ["worker_home"],
+    ]
+
+
+def test_a_supplied_tax_keeps_its_household_in_the_calculation():
+    # The calculations work the tax out again, while the simulation keeps the
+    # amount supplied, so the pensioner's tax differs between them.
+    simulation = homes_simulation(
+        EARNING_AND_OTHER_HOMES, **{PRE_CHARGE_TAX: {"pensioner": 1_000}}
+    )
+    calculate_both_pension_credit_taxes(simulation)
+    held = households_held(simulation)
+    assert len(held) == 2
+    assert all("pensioner_home" in households for households in held)
+
+
+def tax_and_part_without_capital():
+    from policyengine_uk.variables.gov.dwp.legacy_means_test_uncounted_income_tax_without_earnings import (
+        _tax_and_part_without_capital,
+    )
+
+    return _tax_and_part_without_capital
+
+
+@pytest.mark.parametrize(
+    "reform", [None, BASIC_RATE_REFORM], ids=["current law", "basic rate reform"]
+)
+@pytest.mark.parametrize(
+    "output, recalculate",
+    [
+        (PRE_CHARGE_TAX, (PRE_CHARGE_TAX,)),
+        ("tax and part without capital", (PRE_CHARGE_TAX,)),
+        ("CB_HITC", (PRE_CHARGE_TAX, "legacy_means_test_income_tax")),
+    ],
+    ids=["income tax", "tax and part without capital", "Child Benefit charge"],
+)
+def test_households_left_out_get_the_simulations_own_values(
+    monkeypatch, reform, output, recalculate
+):
+    from policyengine_uk.variables.gov.dwp.pension_credit import (
+        pension_credit_earnings_income_tax as earnings_tax,
+    )
+
+    if output == "tax and part without capital":
+        output = tax_and_part_without_capital()
+    homes = {**EARNING_AND_OTHER_HOMES, **HOMES_WITH_CHOICES_AND_CHARGES}
+
+    def without_earnings(simulation):
+        count = simulation.populations["person"].count
+        inputs = dict.fromkeys(
+            EMPLOYED_EARNINGS + ("self_employment_income",), np.zeros(count)
+        )
+        return person_variable_with_inputs(
+            simulation,
+            periods.period(NARROWED_YEAR),
+            inputs,
+            output,
+            recalculate=recalculate,
+        )
+
+    narrowed = without_earnings(homes_simulation(homes, reform))
+    everyone = homes_simulation(homes, reform)
+    # Every household counts as changed, so the calculation holds them all.
+    monkeypatch.setattr(
+        earnings_tax,
+        "changed_households",
+        lambda simulation, *arguments: np.ones(
+            simulation.populations["person"].count, dtype=bool
+        ),
+        raising=False,
+    )
+    whole = without_earnings(everyone)
+    if isinstance(whole, tuple):
+        assert len(narrowed) == len(whole)
+        for narrowed_part, whole_part in zip(narrowed, whole):
+            np.testing.assert_array_equal(narrowed_part, whole_part)
+    else:
+        np.testing.assert_array_equal(narrowed, whole)
+    charge = everyone.calculate("CB_HITC", NARROWED_YEAR)
+    # The household left out of the calculation pays the charge.
+    assert (
+        charge[list(everyone.populations["person"].ids).index("investing_parent")] > 0
+    )
