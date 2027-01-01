@@ -1607,6 +1607,8 @@ class Simulation(CoreSimulation):
             "adp_mobility_category",
             "is_in_full_time_education",
             "months_since_last_birthday",
+            "would_claim_uc",
+            "age",
             "maintenance_loan_sponsor_income",
             *COUPLE_INPUTS,
         ):
@@ -2216,6 +2218,7 @@ class Simulation(CoreSimulation):
                 "is_claimant_or_partner",
                 "is_in_full_time_education",
                 "months_since_last_birthday",
+                "age",
                 "pip_m_category",
                 "adp_mobility_category",
             ),

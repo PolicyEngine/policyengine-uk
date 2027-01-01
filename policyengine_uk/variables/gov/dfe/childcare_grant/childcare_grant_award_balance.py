@@ -1,4 +1,27 @@
 from policyengine_uk.model_api import *
+from policyengine_uk.utils.single_precision import exact_amount
+from policyengine_uk.utils.supplied_inputs import supplied_rows
+
+
+def estimated_dependants_income(person, period, parameters):
+    """This year's income of the student's dependants, in place of the prior
+    financial year's (reg 42(1)(ga)).
+
+    An entered household income is an assessment of that earlier year. It holds
+    the partner's income less an amount for each dependent child (Sch 4 paras 3
+    to 6), so the partner's income was at most the two together."""
+    income = exact_amount(person("student_support_dependants_income", period))
+    name = "maintenance_loan_household_income"
+    entered = supplied_rows(person, name, period)
+    if not entered.any():
+        return income
+    family = person.benunit
+    children = family.sum(person("is_dependent_child_for_student_support", period))
+    deduction = parameters(period).gov.dfe.student_support_contribution.child_deduction
+    # Somebody left out of an entry for the family reads as 0.
+    most = family.max(exact_amount(person(name, period))) + children * deduction
+    partner = exact_amount(person("student_support_partner_income", period))
+    return where(entered, income - max_(partner - most, 0), income)
 
 
 class childcare_grant_award_balance(Variable):
@@ -8,8 +31,12 @@ class childcare_grant_award_balance(Variable):
     documentation = (
         "The 52-week award ceiling less the reduction for reported assessed "
         "dependants' income. Above the statutory upper income limit this is "
-        "zero. Without an assessment this is the unreduced annual ceiling, "
-        "and the household-income proxy is tested separately."
+        "zero. From 2019, estimate dependants' income when neither an "
+        "assessment nor childcare_grant_household_income is entered. An entered "
+        "maintenance_loan_household_income limits the partner's income in that "
+        "estimate. The household-income cutoff also applies whenever the "
+        "assessment is missing. The reduction comes off the ceiling, as in the "
+        "Student Finance England guide, and not off 85% of lower charges."
     )
     definition_period = YEAR
     unit = GBP
@@ -36,6 +63,17 @@ class childcare_grant_award_balance(Variable):
             one_child, p.income_limit.one_child, p.income_limit.two_or_more_children
         )
         income = person("childcare_grant_assessed_dependants_income", period)
+        # Reg 47(2A)–(2B) applies from academic year 2019/20.
+        if period.start.year >= 2019:
+            estimate = (income < 0) & ~supplied_rows(
+                person, "childcare_grant_household_income", period
+            )
+            if estimate.any():
+                income = where(
+                    estimate,
+                    estimated_dependants_income(person, period, parameters),
+                    income,
+                )
 
         # Core stores currency inputs as float32. Recover whole pence before
         # comparing to the ceiling or subtracting two large amounts near it.
