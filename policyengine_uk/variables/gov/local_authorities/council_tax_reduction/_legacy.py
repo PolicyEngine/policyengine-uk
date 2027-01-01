@@ -1,4 +1,5 @@
 from policyengine_uk.model_api import *
+from policyengine_uk.utils.benefit_unit import occupied_value
 from policyengine_uk.variables.gov.dwp.housing_benefit.non_dep_deduction._non_dependants import (
     deduction_per_family,
     has_earned_income,
@@ -179,7 +180,9 @@ def council_tax_reduction_joint_liability_non_dep_deductions(
     # Council tax liability includes independent tenants and joint owners.
     sharers = benunit.any(shares_council_tax_with_head(person, period))
     every = resides_with_every_joint_occupier(benunit, period, sharers=sharers)
-    in_household = benunit.max(person.household.sum(counted * every))
+    in_household = occupied_value(
+        benunit, benunit.max(person.household.sum(counted * every))
+    )
     # For a shared deduction, remove the applicant's own family but keep
     # their in-unit non-dependants. A restricted deduction is routed below.
     own_family = where(benunit.any(every), family_amount - own_in_unit, 0)
@@ -237,12 +240,15 @@ def household_non_dep_deductions(benunit, period, amounts, both_members_of_coupl
     # payer belongs to their unit.
     in_unit = person("is_benefit_unit_non_dependant_for_council_tax_reduction", period)
     own_in_unit = per_family(~joint_tenant & in_unit & ~commercial)
-    head_deduction = benunit.max(
-        person.household.sum(
-            person("is_benunit_head", period) * benunit.project(head_only)
-        )
+    head_deduction = occupied_value(
+        benunit,
+        benunit.max(
+            person.household.sum(
+                person("is_benunit_head", period) * benunit.project(head_only)
+            )
+        ),
     )
-    return (
+    deductions = (
         council_tax_reduction_joint_liability_non_dep_deductions(
             benunit, period, shared, family_amount - shared, own_in_unit
         )
@@ -254,6 +260,8 @@ def household_non_dep_deductions(benunit, period, amounts, both_members_of_coupl
         )
         + benunit("benunit_contains_household_head", period) * head_deduction
     )
+    # Residence-based shares have no household to draw on for an empty unit.
+    return occupied_value(benunit, deductions)
 
 
 def applicant_has_universal_credit(benunit, period):
@@ -435,6 +443,7 @@ def normal_gross_income_non_dep_deduction(
     additional_gross_income=0,
     exempt_if_disregarded_for_discount=True,
     use_either_partners_work=False,
+    link_hospital_stays=True,
 ):
     """The deduction a non-dependant brings under one council's scheme.
 
@@ -518,11 +527,15 @@ def normal_gross_income_non_dep_deduction(
     # disregarded for purposes of discount)". Oxford 47 (footnote 18)
     # covers "a person disregarded for the purposes of council tax discount".
     # Merton 30(7), Kingston 30A(7), Newham 30B(7) and Oxford 47 make no
-    # deduction for someone who lives elsewhere. Westminster's summary
-    # describes a non-dependant as an adult living with the claimant.
+    # deduction for someone who lives elsewhere and link hospital stays
+    # for the deduction (Oxford footnote 16).
     exempt = (
         full_time_student
         | lives_elsewhere(person, period)
+        | (
+            link_hospital_stays
+            & person("hospital_linked_stays_exceed_52_weeks", period)
+        )
         | (
             exempt_if_disregarded_for_discount
             & disregarded_for_council_tax_discount_by_non_dep_rule(person, period)

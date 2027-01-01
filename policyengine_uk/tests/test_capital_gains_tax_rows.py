@@ -170,6 +170,7 @@ def test_an_income_that_is_not_a_number_still_shows():
     )
     result = np.asarray(simulation.calculate("capital_gains_tax", YEAR))
     assert np.isnan(result).tolist() == [True, False, True, False]
+    assert result[[1, 3]].tobytes() == tax(people)[[1, 3]].tobytes()
 
 
 BELOW_NOTHING = {
@@ -259,12 +260,23 @@ def test_a_reform_can_set_a_value_for_each_person(path, values, gain_input, expe
     assert result == pytest.approx(expected)
 
 
-def test_a_number_that_holds_a_rate_for_each_person_reaches_everybody():
-    class RateForEachPerson(float):
+class EqualsFloat(type):
+    """The type of a class that claims to equal float."""
+
+    def __eq__(cls, other):
+        return other is float or cls is other
+
+    __hash__ = type.__hash__
+
+
+@pytest.mark.parametrize("kind", [type, EqualsFloat])
+def test_a_number_that_holds_a_rate_for_each_person_reaches_everybody(kind):
+    class RateForEachPerson(float, metaclass=kind):
         __array_priority__ = 1000
 
         def __rmul__(self, amounts):
-            return amounts * np.array([0.1, 0.2, 0.3, 0.4])
+            # Fits any number of people, so a wrong row gives a wrong amount.
+            return amounts * np.array([0.1, 0.2, 0.3, 0.4])[: len(amounts)]
 
     # Relief gains after the £3,000 exemption: £7,000 at 20%, £12,000 at 40%.
     people = fixed_gains([0, 10_000, 0, 15_000], "capital_gains_badr")
