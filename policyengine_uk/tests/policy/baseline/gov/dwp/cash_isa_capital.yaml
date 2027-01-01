@@ -64,7 +64,7 @@
   output:
     uc_assessable_capital: 0
 
-- name: A reported financial total consumes the ISA pool once and leaves the other unit its residual
+- name: A report covered by a Lifetime ISA leaves the other unit the cash ISA and savings
   period: 2026
   input:
     people:
@@ -87,7 +87,9 @@
         savings: 5_000
         cash_isa: 3_000
   output:
-    uc_assessable_capital: [3_000, 5_000]
+    # The Lifetime ISA pays 75% of £4,000 = £3,000 (reg 49), the whole report.
+    # The other unit keeps £5,000 of savings plus the £3,000 cash ISA.
+    uc_assessable_capital: [3_000, 8_000]
 
 - name: Pension Credit reports replace cash ISA and personal LISA including observed zero
   period: 2026
