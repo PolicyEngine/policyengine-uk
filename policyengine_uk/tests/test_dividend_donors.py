@@ -48,3 +48,31 @@ def test_credit_stays_with_the_donor(reverse):
     sim = simulate(2015, [pair, [dict(gift_aid=2_000)]])
     due = [200.0000, 0.0000] if reverse else [0.0000, 200.0000]
     assert values(sim, "income_tax", 2015) == pytest.approx(due + [500.0000], abs=0.01)
+
+
+@pytest.mark.parametrize("reverse", [False, True])
+def test_credit_stops_when_the_reclaim_is_covered(reverse):
+    # £2,385 at 10% leaves £821.50 at 32.5%. The tax left after
+    # credit is £821.50 x 22.5/32.5. The neighbour starts £115
+    # above the limit and ends £71.50 / 32.5% = £220 above it.
+    donor = dict(dividend_income=72_000, gift_aid=32_000)
+    partner = dict(dividend_income=0, gift_aid=0, employment_income=0)
+    pair = [partner, donor] if reverse else [donor, partner]
+    sim = simulate(2015, [pair, [dict(dividend_income=67_500, gift_aid=26_000)]])
+    due = [0.0000, 568.7308] if reverse else [568.7308, 0.0000]
+    assert values(sim, "income_tax", 2015) == pytest.approx(due + [49.5000], abs=0.001)
+
+
+def test_withdrawal_at_the_raised_basic_limit():
+    # £25,428 / 4 = 10% of (£31,785 + £25,428 / 0.8).
+    # Another penny leaves £0.00125 at the upper rate before credit.
+    # At £38,572 the limit reaches all £80,000 of gross dividends.
+    # All three gifts there exhaust the allowance, leaving gift/4 - £8,000.
+    homes = [
+        [dict(dividend_income=cash, gift_aid=gift + change)]
+        for cash, gift in [(63_000, 25_428), (72_000, 38_572)]
+        for change in (-0.01, 0, 0.01)
+    ]
+    assert values(simulate(2015, homes), "income_tax", 2015) == pytest.approx(
+        [0.0000, 0.0000, 0.0009, 1642.9975, 1643.0000, 1643.0025], abs=0.001
+    )

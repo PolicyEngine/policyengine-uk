@@ -23,14 +23,14 @@ def section_425_tax(person, period, income_tax):
     return max_(0, tax - max_(0, reductions))
 
 
-def credit_from_withdrawal(person, period, income_tax):
-    """Maximum further credit when s. 423 takes away the allowances."""
+def dividend_exposure(person, period, income_tax):
+    """Gross dividends that could lose relief, and the amount already taxed."""
     credit = income_tax.rates.dividend_tax_credit
     if period.start.year != 2015 or not credit:
-        return person.empty_array()
+        return person.empty_array(), person.empty_array()
     sheltered = person("received_allowances_dividend_income", period)
     if not (sheltered > 0).any():
-        return person.empty_array()
+        return person.empty_array(), person.empty_array()
     withdrawn = add(
         person,
         period,
@@ -40,15 +40,34 @@ def credit_from_withdrawal(person, period, income_tax):
             "blind_persons_allowance_from_claim",
         ],
     )
-    # ITA 2007 s. 16: wages and savings use the remaining deductions
-    # first. Trade losses stay deducted in net income. Only dividends
-    # newly brought into charge earn a further credit (ITTOIA s. 397(3)).
+    # ITA 2007 s. 25(2) requires the greatest reduction in liability.
+    # We give pay and taxed interest the remaining allowances before
+    # dividends. Trade losses stay deducted in net income.
     remaining = max_(0, income_tax_base(person, "allowances", period) - withdrawn)
     taxable = max_(0, income_tax_base(person, "net_income", period) - remaining)
     dividends = income_tax_base(person, "taxable_dividend_income", period)
     already_taxed = max_(0, dividends - sheltered)
     exposed = max_(0, min_(dividends, taxable) - already_taxed)
-    return exposed * credit / (1 + credit)
+    return exposed, already_taxed
+
+
+def credit_from_withdrawal(rates, gross_gift, shortfall, exposed, already_taxed):
+    """Stop withdrawing relief when the reclaim is covered (s. 423(4))."""
+    scale = rates.dividends
+    ordinary, upper, additional = scale.rates[:3]
+    # Only people whose allowances reach dividends can gain credit.
+    # For them the income already in charge consists solely of dividends.
+    basic_room = max_(0, scale.thresholds[1] + gross_gift - already_taxed)
+    higher_room = max_(0, scale.thresholds[2] + gross_gift - already_taxed)
+    basic_tax = min_(shortfall, basic_room * ordinary)
+    rest = shortfall - basic_tax
+    upper_tax = min_(rest, (higher_room - basic_room) * upper)
+    needed = basic_tax / ordinary + upper_tax / upper + (rest - upper_tax) / additional
+    # ITTOIA 2005 s. 397(3) gives credit only on newly taxed dividends.
+    credit = rates.dividend_tax_credit
+    maximum = exposed * credit / (1 + credit)
+    # At the ordinary rate the credit cancels the tax exactly.
+    return where(rest > 0, min_(maximum, needed * credit / (1 + credit)), maximum)
 
 
 def tax_without_relief_at_source(person, period, income_tax, at_source, people):
@@ -83,10 +102,9 @@ def tax_without_relief_at_source(person, period, income_tax, at_source, people):
             # income here so its NI calculation does not sit under the tax
             # reductions and band calculations inside an election.
             donor("net_income", period)
-            return (
-                donors.expand(section_425_tax(donor, period, income_tax)),
-                donors.expand(credit_from_withdrawal(donor, period, income_tax)),
-            )
+            tax = section_425_tax(donor, period, income_tax)
+            exposed, taxed = dividend_exposure(donor, period, income_tax)
+            return donors.expand(tax), donors.expand(exposed), donors.expand(taxed)
         finally:
             # Core keeps a removed branch until the outermost calculation ends.
             release_branch(source.branches.pop(name))
@@ -105,8 +123,9 @@ class gift_aid_charge(Variable):
         "charged as income tax (s. 424). Together these bring the two taxes up "
         "to the tax treated as deducted, so this variable holds the whole "
         "difference and leaves the allowances as they are. In 2015-16 it "
-        "deducts the credit on dividends brought back into charge by the "
-        "restriction (ITTOIA 2005 s. 397(3)). Income tax here is "
+        "deducts the credit only on dividends needed at the successive "
+        "dividend rates to cover the shortfall, up to the dividends exposed "
+        "by the restriction (ITTOIA 2005 s. 397(3)). Income tax here is "
         "the Step 5 tax less the Step 6 reductions, without Step 7 charges "
         "(s. 425). Section 425(4) ignores the reductions for maintenance and "
         "foreign tax. Section 29(4A) caps investment reductions collectively "
@@ -166,17 +185,25 @@ class gift_aid_charge(Variable):
             for component in income_tax.adjusted_net_income_components:
                 has_income |= income_tax_base(person, component, period) > 0
             recalculate &= has_income
-        credit = credit_from_withdrawal(person, period, income_tax)
+        exposed, taxed = dividend_exposure(person, period, income_tax)
         if recalculate.any():
-            revised_tax, revised_credit = tax_without_relief_at_source(
+            revised_tax, revised_exposed, revised_taxed = tax_without_relief_at_source(
                 person, period, income_tax, at_source, recalculate
             )
             tax = where(recalculate, revised_tax, tax)
-            credit = where(recalculate, revised_credit, credit)
+            exposed = where(recalculate, revised_exposed, exposed)
+            taxed = where(recalculate, revised_taxed, taxed)
         uncovered = max_(0, treated_as_deducted - tax)
         if not (uncovered > 0).any():
             return uncovered
         shortfall = max_(0, uncovered - max_(0, person("capital_gains_tax", period)))
-        # The ordinary dividend rate equals the credit on gross dividends.
-        # Stop withdrawing allowance as soon as the reclaim is covered.
+        if not (exposed > 0).any():
+            return shortfall
+        credit = credit_from_withdrawal(
+            income_tax.rates,
+            person("gift_aid_grossed_up", period),
+            shortfall,
+            exposed,
+            taxed,
+        )
         return max_(0, shortfall - credit)
