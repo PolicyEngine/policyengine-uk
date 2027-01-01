@@ -1,3 +1,11 @@
+## [3.35.34] - 2027-01-01
+
+### Fixed
+
+- Working-age couples who qualify for the severe disability premium through benefits suspended during a hospital stay can now receive the one-bedroom Housing Benefit rent limit when sharing accommodation. Claims under the pension-age regulations keep the rate they had.
+- Scottish council tax calculations now use published Band D charges from 2022-23. Stored bills and reported reductions follow the charges in each year's council when both are available, including after a move or a change of band.
+
+
 ## [3.35.33] - 2027-01-01
 
 ### Fixed
