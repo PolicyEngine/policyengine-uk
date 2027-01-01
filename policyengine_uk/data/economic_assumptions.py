@@ -1285,19 +1285,27 @@ def _published_charges(amounts, councils, year):
     return councils.map(charges)
 
 
-def _band_proportions(parameters, regions, bands, year):
-    """Each home's statutory share of Band D, missing for an unknown band."""
-    ratios = parameters.gov.local_authorities.council_tax.band_ratios
-    nations = regions.map(_COUNCIL_TAX_GROWTH_SERIES)
+def _band_proportions(parameters, nations, bands, reduced, year):
+    """Each home's statutory share of Band D, missing for an unknown band.
+
+    The disabled band reduction charges the band below, and five ninths of
+    Band D in band A (reg 4 of SI 1992/554 and of SI 1992/1335)."""
+    council_tax = parameters.gov.local_authorities.council_tax
+    ratios = council_tax.band_ratios
+    date = f"{year}-04-30"
     shares = pd.Series(np.nan, index=bands.index)
     for nation in ("england", "scotland", "wales"):
         rows = nations == nation
         if rows.any():
             table = {
-                name: share(f"{year}-04-30")
-                for name, share in ratios.children[nation].children.items()
+                name: share(date)
+                for name, share in sorted(ratios.children[nation].children.items())
             }
-            shares[rows] = bands[rows].map(table).astype(float)
+            below_a = council_tax.disabled_band_reduction.band_a_ratio(date)
+            below = dict(zip(table, [below_a * table["D"], *table.values()]))
+            shares[rows] = np.where(
+                reduced[rows], bands[rows].map(below), bands[rows].map(table)
+            ).astype(float)
     return shares
 
 
@@ -1346,7 +1354,6 @@ def uprate_council_tax(
                 f"{year}-04-01"
             )
             ratios = after[valid] / before[valid]
-            ratios = _limited_scottish_factor(ratios, limit)
             if "council_tax_band" in current_year.household:
                 # Sections 5 and 74 of the 1992 Act set other proportions in
                 # bands E to H, and a move can change the band.
@@ -1354,12 +1361,34 @@ def uprate_council_tax(
                 old_band = pd.Series(
                     np.asarray(previous_year.household.get("council_tax_band", band))
                 )
+                flag = "has_council_tax_disabled_band_reduction"
+                none = pd.Series(False, index=band.index)
+                reduced = pd.Series(np.asarray(current_year.household.get(flag, none)))
+                old_reduced = pd.Series(
+                    np.asarray(previous_year.household.get(flag, reduced))
+                )
+                # The council tells the nation, also where no region is entered.
+                nation = pd.Series("england", index=band.index)
+                nation[earlier.isin(_SCOTTISH_COUNCILS)] = "scotland"
+                nation[earlier.isin(_WELSH_COUNCILS)] = "wales"
                 rows = valid.index[valid]
-                now = _band_proportions(parameters, region[rows], band[rows], year)
+                now = _band_proportions(
+                    parameters,
+                    pd.Series("scotland", index=rows),
+                    band[rows],
+                    reduced[rows].fillna(False).astype(bool),
+                    year,
+                )
                 then = _band_proportions(
-                    parameters, old_region[rows], old_band[rows], year - 1
+                    parameters,
+                    nation[rows],
+                    old_band[rows],
+                    old_reduced[rows].fillna(False).astype(bool),
+                    year - 1,
                 )
                 ratios = ratios * (now / then).fillna(1)
+            # A freeze or cap holds the whole bill, also after a move.
+            ratios = _limited_scottish_factor(ratios, limit)
             factors[valid.index[valid]] = ratios
 
     current_year.household["council_tax"] = (

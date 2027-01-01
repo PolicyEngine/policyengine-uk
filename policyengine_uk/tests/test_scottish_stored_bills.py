@@ -255,6 +255,89 @@ def test_band_and_border_on_move():
     )
 
 
+def moved_bill(before, after, p=parameters):
+    """The bill for 2026-27 of a home with these entries for 2025-26."""
+    now = SimpleNamespace(
+        household=pd.DataFrame([{"region": "SCOTLAND", **after}]),
+        time_period="2026",
+        person=pd.DataFrame(),
+    )
+    then = SimpleNamespace(household=pd.DataFrame([before]), person=pd.DataFrame())
+    uprate_council_tax(now, then, p)
+    return now.household.council_tax.iloc[0]
+
+
+@pytest.mark.parametrize(
+    "old, council, cap, expected",
+    [
+        # The parameter holds the bill flat, or lets it grow by a tenth, at most.
+        (("WALES", "CARDIFF", "H", 3852.36), "ABERDEENSHIRE", 0, 3852.3600),
+        (("SOUTH_EAST", "MAIDSTONE", "A", 1602.52), "ABERDEENSHIRE", 0, 1602.5200),
+        (("SCOTLAND", "FIFE", "A", 999.17), "CITY_OF_EDINBURGH", 0.1, 1099.0870),
+        # A limit far above the growth: £3,755.26 x £1,686.04 / £1,532.76.
+        (("SCOTLAND", "ABERDEENSHIRE", "H", 3755.26), "ABERDEENSHIRE", 9, 4130.7958),
+    ],
+)
+def test_limit_holds_the_bill_after_a_move(old, council, cap, expected):
+    p = parameters.clone()
+    limit = p.gov.contrib.scotland.council_tax_growth_limit
+    limit.in_effect.update(start=instant("2026-04-01"), value=True)
+    limit.maximum_bill_growth.update(start=instant("2026-04-01"), value=cap)
+    names = ["region", "local_authority", "council_tax_band", "council_tax"]
+    after = {"local_authority": council, "council_tax_band": "H"}
+    bill = moved_bill(dict(zip(names, old)), after, p)
+    assert bill == pytest.approx(expected, abs=0.001)
+
+
+def test_earlier_council_tells_the_nation():
+    # Cardiff band H is 18/9 of band D. No earlier region is entered.
+    before = {
+        "local_authority": "CARDIFF",
+        "council_tax_band": "H",
+        "council_tax": 3852.36,
+    }
+    after = {"local_authority": "ABERDEENSHIRE", "council_tax_band": "H"}
+    assert moved_bill(before, after) == pytest.approx(4130.7980, abs=0.001)
+
+
+@pytest.mark.parametrize(
+    "old, new, expected",
+    [
+        # SI 1992/1335 reg 4: the band below. Edinburgh's bands D and C.
+        (("FIFE", "D", True, 1332.23), ("CITY_OF_EDINBURGH", "E", True), 1626.0486),
+        (("FIFE", "E", True, 1498.76), ("CITY_OF_EDINBURGH", "D", True), 1445.3778),
+        # It starts: band C, and five ninths of band D in band A.
+        (
+            ("ABERDEENSHIRE", "D", False, 1532.76),
+            ("ABERDEENSHIRE", "D", True),
+            1498.7022,
+        ),
+        (
+            ("ABERDEENSHIRE", "A", False, 1021.84),
+            ("ABERDEENSHIRE", "A", True),
+            936.6889,
+        ),
+        # It stays, and it ends.
+        (
+            ("ABERDEENSHIRE", "D", True, 1362.45),
+            ("ABERDEENSHIRE", "D", True),
+            1498.6986,
+        ),
+        (
+            ("ABERDEENSHIRE", "D", True, 1362.45),
+            ("ABERDEENSHIRE", "D", False),
+            1686.0360,
+        ),
+    ],
+)
+def test_disabled_band_reduction(old, new, expected):
+    flag = "has_council_tax_disabled_band_reduction"
+    names = ["local_authority", "council_tax_band", flag, "council_tax"]
+    before = {"region": "SCOTLAND", **dict(zip(names, old))}
+    bill = moved_bill(before, dict(zip(names, new)))
+    assert bill == pytest.approx(expected, abs=0.001)
+
+
 def test_scottish_history_preserves_earlier_proxy():
     amount = parameters.gov.local_authorities.council_tax.band_d.amounts.MORAY
     assert amount("2021") == 1573.7600
