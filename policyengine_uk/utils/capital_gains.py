@@ -118,20 +118,27 @@ def measure_capital_gains_mtrs(person, period) -> tuple[np.ndarray, np.ndarray]:
     return reform_mtr, baseline_mtr
 
 
-def badr_gains_before_response(person, period) -> np.ndarray:
+def residual_gains(person, period, parameters) -> np.ndarray:
+    """Exclude the trade receipt before allocating gains to CGT schedules."""
+    gains = person("capital_gains_before_response", period)
+    receipt = income_taxed_carried_interest(person, period, parameters).astype(
+        gains.dtype, copy=False
+    )
+    return np.where(receipt > 0, np.maximum(gains - receipt, 0), gains)
+
+
+def badr_gains_before_response(person, period, gains) -> np.ndarray:
     """Gains qualifying for Business Asset Disposal Relief or Investors' Relief
     before any response, up to the person's total gains. The lifetime limits
     are not applied: gains above them still qualify, and are charged at the
     main rates."""
-    gains = person("capital_gains_before_response", period)
     badr = np.maximum(0, np.minimum(person("capital_gains_badr", period), gains))
-    return badr + investors_relief_gains_before_response(person, period)
+    return badr + investors_relief_gains_before_response(person, period, gains)
 
 
-def investors_relief_gains_before_response(person, period) -> np.ndarray:
+def investors_relief_gains_before_response(person, period, gains) -> np.ndarray:
     """The part of those gains under Investors' Relief: what Business Asset
     Disposal Relief gains leave of the person's total gains."""
-    gains = person("capital_gains_before_response", period)
     badr = np.maximum(0, np.minimum(person("capital_gains_badr", period), gains))
     left = np.maximum(0, gains - badr)
     return np.clip(person("capital_gains_investors_relief", period), 0, left)
@@ -147,6 +154,10 @@ def _may_have_carried_interest(person) -> bool:
     """
     simulation = person.simulation
     name = "capital_gains_carried_interest"
+    # Core's own Simulation keeps no such record.
+    record_read = getattr(simulation, "record_carried_interest_read", None)
+    if record_read is not None:
+        record_read()
     if not simulation.tax_benefit_system.variables[name].is_input_variable():
         return True
     holder = simulation.get_holder(name)
@@ -163,9 +174,8 @@ def income_taxed_carried_interest(person, period, parameters) -> np.ndarray:
     """Carried interest charged to Income Tax rather than Capital Gains Tax.
 
     From 2026-27 carried interest is the profits of a trade and no longer a
-    chargeable gain (ITTOIA 2005 s. 23I; TCGA 1992 s. 103KA). It stays inside
-    capital_gains, a component of it as before: what the person's other
-    schedules leave of their total gains before any response. It has no
+    chargeable gain (ITTOIA 2005 s. 23I; TCGA 1992 s. 103KA). A capital loss
+    can reduce the reported total without reducing the receipt. It has no
     realisation response, which is a response to the tax on gains. Nil while
     gov.hmrc.income_tax.carried_interest.taxable_share is zero, and in a year
     that a selected gains projection doesn't reach.
@@ -178,12 +188,7 @@ def income_taxed_carried_interest(person, period, parameters) -> np.ndarray:
     ):
         return np.zeros(person.count, dtype=np.float32)
     carried = person("capital_gains_carried_interest", period)
-    if not np.any(carried > 0):
-        return np.zeros_like(carried)
-    gains = np.maximum(0, person("capital_gains_before_response", period))
-    left = gains - badr_gains_before_response(person, period)
-    left = left - np.clip(person("capital_gains_residential_property", period), 0, left)
-    return np.clip(carried, 0, left)
+    return np.maximum(person.simulation.carried_interest_amount(period, carried), 0)
 
 
 def _carried_interest_changes_tax(person, period, parameters) -> np.ndarray:

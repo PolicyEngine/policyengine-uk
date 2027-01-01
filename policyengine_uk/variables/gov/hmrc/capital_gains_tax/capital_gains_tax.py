@@ -85,7 +85,11 @@ class capital_gains_tax(Variable):
         )
         # From 2026-27 carried interest is trading income, not a chargeable
         # gain (TCGA 1992 s. 103KA), so it leaves the gains charged here.
-        income_taxed = income_taxed_carried_interest(person, period, parameters)
+        # Match the precision of the inclusive gains total when removing
+        # the receipt so equal entries leave exactly zero.
+        income_taxed = income_taxed_carried_interest(person, period, parameters).astype(
+            np.float32, copy=False
+        )
         capital_gains = person("capital_gains", period) - income_taxed
         gains = max_(0, capital_gains)
         aea = cgt.annual_exempt_amount
@@ -109,7 +113,9 @@ class capital_gains_tax(Variable):
         # each against what is left of the realised gains so inconsistent
         # inputs cannot exceed the total; the remainder is charged at the main
         # rates.
-        before_response = person("capital_gains_before_response", period) - income_taxed
+        before_response = max_(
+            0, person("capital_gains_before_response", period) - income_taxed
+        )
         response = person("capital_gains_behavioural_response", period)
         badr_response = person("capital_gains_badr_behavioural_response", period)
         after_response = before_response + response
@@ -119,13 +125,13 @@ class capital_gains_tax(Variable):
             capital_gains / where(has_after_response, after_response, 1),
             1,
         )
-        relief_gains = badr_gains_before_response(person, period)
+        relief_gains = badr_gains_before_response(person, period, before_response)
         other_gains = before_response - relief_gains
         # Gains under the two reliefs share one response, in proportion.
         has_relief_gains = relief_gains > 0
         investors_response = badr_response * where(
             has_relief_gains,
-            investors_relief_gains_before_response(person, period)
+            investors_relief_gains_before_response(person, period, before_response)
             / where(has_relief_gains, relief_gains, 1),
             0,
         )
@@ -171,7 +177,10 @@ class capital_gains_tax(Variable):
         )
         carried = min_(
             component(
-                (person("capital_gains_carried_interest", period) - income_taxed)
+                (
+                    person("capital_gains_carried_interest", period).astype(np.float32)
+                    - income_taxed
+                )
                 * other_scale
             ),
             gains - relieved - residential,
