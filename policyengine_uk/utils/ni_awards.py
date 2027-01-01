@@ -9,6 +9,7 @@ from policyengine_uk.utils.capital_valuation import (
     valued_household_sources,
 )
 from policyengine_uk.utils.household_subset import household_subset
+from policyengine_uk.utils.income_support_spells import income_periods
 from policyengine_uk.utils.shared_calculations import shared_calculation
 from policyengine_uk.utils.supplied_inputs import replaces_definition, supplied_input
 from policyengine_uk.variables.gov.dwp.can_claim_tax_credits_before_uc import (
@@ -102,8 +103,25 @@ def esa_claims(unit, period, rules):
     return claims, unit.max(np.where(claims, own + partner, 0))
 
 
+def jobseekers(unit, period, work):
+    """NI 1995/2705 art 3(2). Unspecified status defaults to unemployed."""
+    person = unit.members
+    adult = person("is_claimant_or_partner", period)
+    hours = person("jsa_remunerative_work_hours", period)
+    status = person("employment_status", period)
+    seeker = (
+        adult
+        & (person("age", period) >= 18)
+        & ~person("is_in_full_time_education", period)
+        & (status != status.possible_values.RETIRED)
+        & (status != status.possible_values.OTHER_INACTIVE)
+        & (hours < work.claimant_hours)
+    )
+    return unit.any(seeker) & ~unit.any(adult & (hours >= work.partner_hours))
+
+
 def new_ni_award(benunit, period, parameters, benefit, reported):
-    """Apply NI 1995/2705 art 5, SR 1996/198 regs 51, 83 and SR 2008/280
+    """Apply NI 1995/2705 art 5 and SR 2008/280
     regs 41 to 45, 67 and Schs 4, 7 and 8. Keep the reported-claim screens
     separate. A family that could claim Income Support or ESA gets the higher.
     """
@@ -116,6 +134,8 @@ def new_ni_award(benunit, period, parameters, benefit, reported):
         others.append("jsa_income")
     else:
         # The ESA formula doesn't read JSA, so its result can be read here.
+        work = parameters(period).gov.dwp.JSA.remunerative_work
+        new = new & jobseekers(benunit, period, work)
         new = new & (benunit("esa_income", period) <= 0)
     for name in others:
         entered = supplied_input(benunit, name, period)
@@ -190,21 +210,7 @@ def _assessed_award(benunit, period, parameters, benefit, new):
             disregard = ignored
         else:
             rules = dwp.JSA.income
-            work = dwp.JSA.remunerative_work
-            hours = person("jsa_remunerative_work_hours", period)
-            seeker = (
-                adult
-                & (person("age", period) >= 18)
-                & ~person("is_in_full_time_education", period)
-                & (hours < work.claimant_hours)
-            )
-            eligible = (
-                new
-                & (income_support <= 0)
-                & ~esa
-                & unit.any(seeker)
-                & ~unit.any(adult & (hours >= work.partner_hours))
-            )
+            eligible = new & (income_support <= 0) & ~esa
             component = 0
             disregard = np.where(
                 unit("is_lone_parent", period),
@@ -242,6 +248,15 @@ def _assessed_award(benunit, period, parameters, benefit, new):
         income = np.maximum(0, income) + unit.sum(np.maximum(0, contributory) * adult)
         income += unit("working_tax_credit", period)
         award = np.maximum(0, amount - income)
+        # Apply the IS spell convention only to families receiving MA.
+        # Keep the ESA/JSA tariff, earnings disregard and WTC throughout.
+        maternity = unit.any(adult & (person("maternity_allowance", period) > 0))
+        if (eligible & maternity).any():
+            extra = income - unit("income_support_applicable_income", period)
+            timed = unit.empty_array()
+            for start, end, current in income_periods(unit, period, parameters):
+                timed += (end - start) * np.maximum(0, amount - extra - current)
+            award = np.where(maternity, timed, award)
         if benefit == "esa_income":
             eligible = eligible & (award > income_support)
         return eligible, award

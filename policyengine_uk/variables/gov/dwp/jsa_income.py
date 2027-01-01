@@ -60,7 +60,8 @@ class jsa_income(Variable):
         "Income Support and income-related ESA, using the IS means test "
         "with JSA earnings disregards and capital rules. The model assumes "
         "an adult of working age outside full-time education and below the "
-        "claimant hours limit is available for and seeking work."
+        "claimant hours limit is available for and seeking work unless "
+        "entered as retired or otherwise inactive."
     )
     definition_period = YEAR
     unit = GBP

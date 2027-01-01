@@ -1,0 +1,22 @@
+- name: Retired claimant before Northern Ireland rollout does not seek work
+  period: 2016
+  input:
+    region: NORTHERN_IRELAND
+    age: 35
+    employment_status: RETIRED
+    would_claim_uc: false
+  output:
+    jsa_income: 0
+
+- name: One Housing Benefit report does not close a jobseeker claim
+  period: 2017
+  absolute_error_margin: 0.001
+  input:
+    region: NORTHERN_IRELAND
+    tenure_type: RENT_FROM_COUNCIL
+    rent: 3900
+    age: 35
+    housing_benefit_reported: 1
+  output:
+    jsa_income: 3801.2000
+    housing_benefit: 3900.0000
