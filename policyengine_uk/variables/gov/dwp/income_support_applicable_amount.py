@@ -1,18 +1,21 @@
 from policyengine_uk.model_api import *
 from policyengine_uk.variables.gov.dwp.income_support_counts_untaxed_benefits import (
+    has_stopped_carer,
     has_untaxed_payment,
 )
 from policyengine_uk.variables.household.demographic.country import Country
 
 
 def pensioner_premium_applies(benunit, period):
-    """Mixed-age couples, except where NI payments remain uncounted."""
+    """Mixed-age couples, except where NI payments remain uncounted or the
+    severe disability premium misses a carer stopped by a hospital stay."""
     person = benunit.members
     adult = person("is_claimant_or_partner", period)
     pensioner = person("has_attained_state_pension_credit_qualifying_age", period)
     mixed = benunit.any(adult & pensioner) & benunit.any(adult & ~pensioner)
     ni = benunit.household("country", period) == Country.NORTHERN_IRELAND
-    return mixed & ~(ni & has_untaxed_payment(benunit, period))
+    uncounted = ni & has_untaxed_payment(benunit, period)
+    return mixed & ~uncounted & ~has_stopped_carer(benunit, period)
 
 
 class income_support_applicable_amount(Variable):

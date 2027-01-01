@@ -16,6 +16,22 @@ def has_untaxed_payment(benunit, period):
     )
 
 
+def has_stopped_carer(benunit, period):
+    """A carer's benefit that stopped because the patient is in hospital.
+
+    It still counts against the severe disability premium (Sch 2 para
+    13(3A)(b)), but Income Support pays that premium in full (#4013). Mixed-age
+    couples keep the earlier amount until then."""
+    person = benunit.members
+    return benunit.any(
+        person("is_claimant_or_partner", period)
+        & person(
+            "would_be_cared_for_by_carer_benefit_recipient_but_for_hospital_stay",
+            period,
+        )
+    )
+
+
 class income_support_counts_untaxed_benefits(Variable):
     value_type = bool
     entity = BenUnit
@@ -32,6 +48,9 @@ class income_support_counts_untaxed_benefits(Variable):
         adult = person("is_claimant_or_partner", period)
         pensioner = person("has_attained_state_pension_credit_qualifying_age", period)
         has_claimant = benunit.any(adult & ~pensioner)
+        keeps_earlier_test = benunit.any(adult & pensioner) & has_stopped_carer(
+            benunit, period
+        )
         country = benunit.household("country", period)
         # Gross IB alone cannot establish Schedule 2 paragraph 12(1)(a).
         # From 2015 the mixed-age pensioner rate wins for either term.
@@ -51,6 +70,7 @@ class income_support_counts_untaxed_benefits(Variable):
                 | benunit("income_support_qualifying_disability", period)
             )
             & has_claimant
+            & ~keeps_earlier_test
             & (
                 (country == Country.ENGLAND)
                 | (country == Country.SCOTLAND)

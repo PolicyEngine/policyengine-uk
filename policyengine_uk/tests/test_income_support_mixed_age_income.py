@@ -87,11 +87,32 @@ def test_only_younger_adults_disability_raises_disregard():
         payment = {"afcs_reported": 7815.60}
         cases.append((country, wages, {**payment, **disability}))
         cases.append((country, {**wages, **disability}, payment))
-    # Sch 2 para 11 and Sch 8 paras 4 and 6. £18,023.20 - £7,295.60
-    # less £1,560 net of either £520 or £1,040.
+    # Sch 2 paras 11 and 12 and Sch 8 paras 4 and 6. £18,023.20 - £7,295.60
+    # less £1,560 net of either £520 or £1,040. Child Disability Payment doesn't
+    # bring the premium.
     sim = couples(2025, cases)
     assert sim.calculate("income_support", 2025).tolist() == pytest.approx(
-        [9687.6000, 9687.6000, 10207.6000, 10207.6000] * 3, abs=0.001
+        [9687.6000, 9687.6000, 10207.6000, 10207.6000] * 2 + [9687.6000] * 4,
+        abs=0.001,
+    )
+
+
+def test_carer_stopped_by_a_hospital_stay():
+    name = "would_be_cared_for_by_carer_benefit_recipient_but_for_hospital_stay"
+    cases = [
+        (
+            "ENGLAND",
+            {"dla_sc_category": "MIDDLE"},
+            {"aa_category": "LOWER", "income_support_reported": 0, name: stopped},
+        )
+        for stopped in (False, True)
+    ]
+    # Nobody cares for either: (£346.60 + £165.80) x 52. With the stopped carer
+    # £82.90 a week is due (Sch 2 para 15(5)(b)(i)), which the model doesn't
+    # work out yet (#4013). It keeps (£144.65 + £61.65 + £165.80) x 52.
+    award = couples(2025, cases).calculate("income_support", 2025)
+    assert award.tolist() == pytest.approx(
+        [26644.8000] * 2 + [19349.2000] * 2, abs=0.001
     )
 
 

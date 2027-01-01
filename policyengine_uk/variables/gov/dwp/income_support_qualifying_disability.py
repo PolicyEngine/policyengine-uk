@@ -19,14 +19,14 @@ class income_support_qualifying_disability(Variable):
             & benunit.any(adult & pensioner)
         )
         # Sch 2 para 11(1)(b)(ii) tests the award holder's own age.
-        # The shared premium accepts these three facts at any age.
+        # The shared premium accepts these facts at any age, and Child Disability
+        # Payment too, which para 12(1)(a)(i) doesn't list.
         shared = benunit("disability_premium", period) > 0
         own = benunit.any(
             younger
             & (
                 person("is_disabled_for_benefits", period)
                 | (person("adult_disability_payment", period) > 0)
-                | (person("child_disability_payment", period) > 0)
             )
         )
         return where(mixed, own, shared) | benunit.any(
