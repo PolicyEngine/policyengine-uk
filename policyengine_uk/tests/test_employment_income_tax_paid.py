@@ -465,12 +465,16 @@ def test_payroll_report_leaves_the_tax_on_a_pension_in_place():
         )
 
 
-def test_uc_report_does_not_replace_tax_attributed_to_miscellaneous_earnings():
+def test_uc_report_replaces_the_full_non_trade_estimate():
     facts = {"miscellaneous_income": 4_000}
     control = Simulation(situation=employment_situation(**facts))
     reported = Simulation(situation=employment_situation(**facts, **{INPUT: 7_000}))
     assert amount(control, "taxable_miscellaneous_income") > 0
-    assert amount(reported, "uc_earned_income") == amount(control, "uc_earned_income")
+    # UC reg 55(5)(b): £7,000 replaces the entire estimate, including
+    # the £1,600 attributed to £4,000 of other earnings at 40%.
+    assert amount(reported, "uc_earned_income") - amount(
+        control, "uc_earned_income"
+    ) == pytest.approx(PAYE + 1_600 - 7_000, abs=0.01)
 
 
 def test_reported_payroll_reaches_pension_age_housing_benefit():

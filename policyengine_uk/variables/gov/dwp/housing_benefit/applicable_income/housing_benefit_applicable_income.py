@@ -15,6 +15,7 @@ from policyengine_uk.variables.gov.dwp.housing_benefit.applicable_income._net_ea
     without_excluded_basic_income,
     legacy_applicable_income_tax,
     legacy_national_insurance,
+    payroll_tax_beyond_the_estimate,
 )
 from policyengine_uk.variables.gov.dwp.legacy_benefits_home_letting_income import (
     tax_on_disregarded_non_dependant_rent,
@@ -256,6 +257,7 @@ def hb_income_tax(
                 # in Northern Ireland (SR 2006/406 reg 31).
                 miscellaneous_disregard * benunit.project(pension_age),
                 adjustment,
+                housing_benefit=True,
             )
             - uncounted_rent_tax
         )
@@ -288,7 +290,7 @@ def hb_income_tax(
 
     # HB Regs 2006 Sch 5 para 1 and HB (SPC) Regs 2006 reg 33(12) disregard
     # tax on income the council takes into account.
-    return legacy_applicable_income_tax(
+    deducted = legacy_applicable_income_tax(
         benunit,
         period,
         parameters,
@@ -297,6 +299,12 @@ def hb_income_tax(
         estimated_tax=estimated_tax,
         counted_income_changes=counted_income_changes,
     )
+    if not pension_age.any():
+        return deducted
+    beyond = payroll_tax_beyond_the_estimate(
+        person, period, parameters, p.pension_contribution_deduction_rate
+    )
+    return deducted + benunit.sum(beyond * members)
 
 
 class housing_benefit_applicable_income(Variable):
@@ -325,10 +333,13 @@ class housing_benefit_applicable_income(Variable):
         "income once if the claimant's and partner's Part 2 capital totals "
         "more than £10,000, then subtracts the capped separate payment "
         "disregard for Housing Benefit. At £10,000 or less it removes the "
-        "whole tagged private-pension share. Regulation 33(12) disregards "
-        "tax on income taken into account. Within each source the model "
-        "gives counted receipts the allowances first. The regulation does "
-        "not prescribe this order. Tax on disregarded receipts is excluded. "
+        "whole tagged private-pension share. Regulation 33(12) and Northern "
+        "Ireland regulation 31(11) disregard tax on counted income. When "
+        "estimating tax on a disregarded pension share, the model keeps "
+        "full-income allowances and gives counted receipts priority. It "
+        "takes the larger tax difference with and without earnings, capped "
+        "at the share's tax before reductions beneath earnings. The "
+        "regulations do not prescribe this order. "
         "Councils exclude Part 2 capital from the capital limit and tariff "
         "income under HB (SPC) reg 44(2), following DWP HBGM BP1 para P1.210. "
         "Rent for letting part of the home stays income after disregards. "
@@ -338,7 +349,10 @@ class housing_benefit_applicable_income(Variable):
         "premises that councils disregard as capital also stays income, but the model "
         "cannot identify those premises. Under the general rules in Great "
         "Britain, the model can use reported payroll tax for the pay of a "
-        "person with no self-employment income. The report is limited to "
+        "person with no self-employment income. At pension age, what the "
+        "employer took from the pay above the model's estimate also comes off "
+        "in Northern Ireland and beside self-employment income. The report is "
+        "limited to "
         "their earnings after Class 1 National Insurance and the pension "
         "deduction. Their other counted income then bears the rest of the "
         "tax due on both, but no less than its tax without the pay and no "

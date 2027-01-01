@@ -86,10 +86,10 @@ are parameters in `gov.dwp.pip.{daily_living,mobility}.descriptor_points`:
 - Each of these entries carries forward to later years until the person has one
   for a later year.
 - A category given for one person in a year is stored for everyone in the
-  simulation, with NONE for anyone not given one. The model can't tell that
-  NONE from one the user entered. So for a person who has a descriptor or
-  activity points for that or an earlier year, NONE counts as not given, and
-  their own latest evidence decides the award. To say that such a person has no
+  household, with NONE for anyone not given one. The award goes by the person's
+  own entries. For a person who has a descriptor or
+  activity points for that or an earlier year, an entered NONE also counts as not
+  given, and their own latest evidence decides the award. To say that such a person has no
   award, enter total points of 0 for the year, and no standard or enhanced
   category for the same year, which would come first. This goes component by
   component: mobility descriptors do nothing for daily living.
@@ -98,10 +98,9 @@ are parameters in `gov.dwp.pip.{daily_living,mobility}.descriptor_points`:
   `pip_dl_activity_points` and `pip_m_activity_points` read back as -1 for a
   person left out in a year when they are entered for someone else. `pip_dl`,
   `pip_m`, `adp_daily_living` and `adp_mobility` hold the award.
-- A person with total points, but no descriptors or activity points for a
-  component, gets no award of it in a year when someone else has a category for
-  it. Give everyone a category for that year, or enter points or descriptors for
-  everyone instead.
+- A category given for someone else leaves a person's own total points and
+  earlier category alone. A dataset column covers everyone, so a NONE in it
+  counts as entered.
 - A descriptor carries forward to later years until the person has a new one
   for that activity. So a new descriptor for one activity is added to the latest
   ones for the others, also where a total, a category or activity points for a
@@ -135,9 +134,8 @@ A first step merged on 21 October 2026 as
 [#1661](https://github.com/PolicyEngine/policyengine-uk/pull/1661): total
 points inputs (`pip_dl_points`, `pip_m_points`) and the 8- and 12-point
 thresholds under `gov.dwp.pip.{daily_living,mobility}.points_thresholds`.
-The category is derived from points only when no category is given as an
-input for the year. A category given for a year is stored for everyone in
-the simulation, with NONE for anyone not given one. Otherwise the person's
+The category is derived from points only when no category is given for the
+person for the year. Otherwise the person's
 latest assessed points (not -1) for that year or an earlier one set the
 category, except that
 a category given for an earlier year carries forward unless those points are
@@ -145,7 +143,8 @@ for a later year than it; with neither, the category is NONE
 (`policyengine_uk/utils/pip.py`). In December 2026 the descriptor inputs above
 were added. They follow the same rule: a person's latest points decide,
 whether from a total, from descriptors or from activity points. A NONE category
-hides the total points of a person who has no descriptors or activity points
+entered for a person hides their total points if they have no descriptors or
+activity points
 for that component.
 
 Since [microcosm #1550](https://github.com/PolicyEngine/microcosm/pull/1550)

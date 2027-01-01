@@ -1,4 +1,5 @@
 from policyengine_uk.model_api import *
+from policyengine_uk.utils.uc_september import september_amount
 
 
 class uc_earned_income(Variable):
@@ -24,6 +25,7 @@ class uc_earned_income(Variable):
         ),
     ]
 
+    @september_amount("uc_earned_income")
     def formula(benunit, period, parameters):
         # Reg. 22(1)(b) deducts "the claimant's earned income (or, in the case
         # of joint claimants, their combined earned income)". Each claimant's

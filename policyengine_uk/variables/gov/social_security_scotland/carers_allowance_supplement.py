@@ -4,7 +4,9 @@ from policyengine_uk.model_api import *
 from policyengine_uk.utils.benefit_unit import HALF_PENNY
 from policyengine_uk.utils.dates import birth_day
 from policyengine_uk.utils.overlapping_benefits import (
+    assessed_jsa_overlap,
     award_after_overlap,
+    award_share,
     war_widows_pension_in,
 )
 from policyengine_uk.utils.single_precision import whole_pence
@@ -99,7 +101,9 @@ class carers_allowance_supplement(Variable):
         "works out, or an entered one within 1% (or a halfpenny a week) of 52 "
         "weeks at the weekly rate less any overlapping benefit. War widow's "
         "pension comes off only in the weeks it is paid for "
-        "(war_widows_pension_weeks). Where it leaves nothing to pay in some "
+        "(war_widows_pension_weeks). Assessed JSA takes off the number of "
+        "weeks that it shares with the payment, wherever in the year they "
+        "lie. Where it leaves nothing to pay in some "
         "weeks, the model counts every possible start of one unbroken gap "
         "from the first Monday on or after 6 April. April's date is in week "
         "one in 2021-24 and week two in 2018-20 and 2025-26. October is 26 "
@@ -107,9 +111,14 @@ class carers_allowance_supplement(Variable):
         "together and taking the larger total on a tie. Where the rounding "
         "margin can hide a whole week at a constant reduced rate, an exact "
         "shorter award takes priority and the model counts starts of that "
-        "award instead. Otherwise an entered award worth more than 26 full "
+        "award instead. The same goes for a pre-overlap award of 27 to 51 "
+        "full weeks beside a part-year pension that leaves something in every "
+        "week. A 2023-24 transfer counts both parts of the award "
+        "where there was earlier Carer's Allowance. Otherwise the model "
+        "assumes an unbroken award. One worth at least 26 full "
         "weeks but less than the year brings October's payment alone, and a "
-        "smaller one brings none. Where the award covered only part of the "
+        "smaller one brings none. An award with breaks can miss both dates. "
+        "Where the award covered only part of the "
         "year or had a break, or a war widow's pension left nothing to pay in "
         "some weeks, enter carers_allowance_supplement: the payment "
         "for the date or dates it covered, or 0 if it covered neither. It "
@@ -159,6 +168,29 @@ class carers_allowance_supplement(Variable):
             left, share_left = award_after_overlap(
                 full_rate, overlapping, pension, share, 1
             )
+            # The payment places assessed JSA in whole weeks. Use those weeks.
+            full_year = np.ones_like(overlapping)
+            assessed = assessed_jsa_overlap(
+                person,
+                period,
+                parameters,
+                lists[benefit].overlapping_benefits,
+                full_year * full_rate,
+                overlapping,
+                pension,
+                share,
+                full_year,
+                support_weeks=(
+                    person("carer_support_payment_weeks", period)
+                    if benefit == "carer_support_payment"
+                    else None
+                ),
+            )
+            placed = False
+            if assessed is not None:
+                placed, amount, weeks = assessed
+                left = where(placed, amount, left)
+                share_left = where(placed, weeks / WEEKS_IN_YEAR, share_left)
             left = whole_pence(left)
             # Weekly amounts are whole pence, so the margin is at least 26p.
             margin = max_(WEEKS_IN_YEAR * HALF_PENNY * 100, left / 100)
@@ -171,7 +203,8 @@ class carers_allowance_supplement(Variable):
             weekly = left / WEEKS_IN_YEAR
             duration = paid_pence / max_(weekly, 1)
             short = (
-                ((pension == 0) | (share == 1))
+                np.logical_not(placed)
+                & ((pension == 0) | (share == 1))
                 & (weekly > 0)
                 & (weekly <= margin)
                 & (weekly == np.rint(weekly))
@@ -188,11 +221,36 @@ class carers_allowance_supplement(Variable):
                     year, april, october, where(short, duration, 0), gap=False
                 )
                 estimate = where(short, awards, estimate)
+            # A part-year pension that leaves something to pay in every week
+            # lowers the sum and not the number of award weeks. More than 26
+            # of them always cover a qualifying date.
+            own = allowance if benefit == "carers_allowance" else support
+            gross = max_(person(f"{benefit}_pre_overlap", period), 0)
+            weeks = np.rint(WEEKS_IN_YEAR * award_share(gross, lists[benefit].rate))
+            lowered = (
+                (estimate < 0)
+                & (pension > 0)
+                & (share < 1)
+                & (gaps == 0)
+                & (left > 0)
+                & (own > 0)
+                & (paid == own)
+                & (weeks > 26)
+                & (weeks < WEEKS_IN_YEAR)
+            )
+            if np.any(lowered):
+                awards = likely_supplement(
+                    year, april, october, where(lowered, weeks, 0), gap=False
+                )
+                estimate = where(lowered, awards, estimate)
             return estimate
 
         paid = allowance
         estimate = payments(allowance, "carers_allowance")
-        if year in (2024, 2025):
+        if year in (2023, 2024, 2025):
+            # Both 2023 qualifying dates preceded the start of CSP.
+            if year == 2023:
+                support = where(allowance > 0, support, 0)
             paid = allowance + support
             # A transfer can split one award between the two benefits.
             for award in (support, paid):
@@ -200,7 +258,7 @@ class carers_allowance_supplement(Variable):
         full = (whole_pence(paid) > 0) & (
             full_pence - whole_pence(paid) <= full_pence / 100
         )
-        fallback = (paid - 26 * rate > HALF_PENNY) * october
+        fallback = (paid - 26 * rate >= -HALF_PENNY) * october
         total = where(full, april + october, where(estimate >= 0, estimate, fallback))
         if year >= 2026:
             # SI 2002/1457 art. 4 saved Carer's Allowance only for people who

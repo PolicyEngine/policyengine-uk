@@ -1,0 +1,14 @@
+description: In Great Britain, the Universal Credit limited capability route to Cold Weather Payment requires a health element in the award or one displaced by the carer element.
+values:
+  # The model covers Universal Credit health elements from 2015-16.
+  0001-01-01: false
+  2015-04-06: true
+  2017-04-03: false
+metadata:
+  unit: bool
+  label: Cold Weather Payment requires a Universal Credit health element
+  reference:
+    - title: Social Fund Cold Weather Payments (General) Regulations 1988, regulation 1A(3)(f)(ii)
+      href: https://www.legislation.gov.uk/uksi/1988/1724/regulation/1A/2015-04-06
+    - title: SI 2017/204, regulation 1 and Schedule 1 paragraph 11
+      href: https://www.legislation.gov.uk/uksi/2017/204/made

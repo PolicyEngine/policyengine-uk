@@ -1,5 +1,6 @@
 from policyengine_uk.model_api import *
 from policyengine_uk.utils.benefit_cap import uc_cap_exempt_share
+from policyengine_uk.utils.uc_september import period_total
 from policyengine_uk.variables.gov.local_authorities.council_tax_reduction.config import (
     is_scotland_scheme,
 )
@@ -92,7 +93,7 @@ class council_tax_reduction_relevant_universal_credit_payments(Variable):
             # A supplied payment can differ from the award after the cap. It
             # belongs to the periods that have an award.
             average = awards - (1 - share) * cap_reductions
-            payments = spread_over_awards(award, average)
+            payments = spread_over_awards(benunit, period, award, average)
             monthly = elements / MONTHS_IN_YEAR
             relevant = min_(monthly, payments)
             # The payment of each period in proportion to its average award.
@@ -105,7 +106,7 @@ class council_tax_reduction_relevant_universal_credit_payments(Variable):
             )
             counted = where(
                 known & (payments.sum(axis=0) > 0),
-                relevant.sum(axis=0),
+                period_total(benunit, period, relevant),
                 counted,
             )
         has_universal_credit = benunit(

@@ -138,7 +138,7 @@ change them either.
 
 One limit comes from how the model stores inputs, not from this route: don't
 supply `basic_state_pension`, `additional_state_pension` or
-`state_pension_age_addition` directly in a simulation that also has an assessed
+`state_pension_age_addition` directly in a household that also has an assessed
 person. An input given for some people is stored as zero for the others, so the
 assessed person's own amount becomes zero and the total is too low.
 

@@ -60,7 +60,7 @@ class is_severely_disabled_for_benefits(Variable):
         aa_categories = aa_category.possible_values
         attendance_allowance_higher = where(
             aa_category == aa_categories.NONE,
-            person("attendance_allowance", period)
+            person("attendance_allowance_for_annual_tests", period)
             >= dwp.attendance_allowance.higher * WEEKS_IN_YEAR - THRESHOLD_SAFETY_GAP,
             person("receives_higher_rate_attendance_allowance", period),
         )
