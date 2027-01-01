@@ -16,7 +16,7 @@ def new_claim_before_uc(benunit, period):
         ~benunit("is_universal_credit_in_operation", period)
         & benunit("claims_all_entitled_benefits", period)
         & ~benunit("claims_universal_credit", period)
-        & ~(entered_award > 0)
+        & np.logical_not(entered_award > 0)
     )
 
 
@@ -39,9 +39,9 @@ class can_claim_tax_credits_before_uc(Variable):
         "(is_universal_credit_in_operation). Great Britain's local rollout is "
         "unknown. A modelled Universal Credit claim blocks this assumption "
         "even if the award is nil, and so does an entered award above nil. A "
-        "report of either tax credit shows which one the family claimed, so the "
-        "other is assumed only where claims_all_entitled_benefits is entered as "
-        "true. Reported tax credits follow their own rules."
+        "working-age family reporting one credit can claim the other if it "
+        "would claim UC. An explicit claims_all_entitled_benefits takes "
+        "precedence. Reported tax credits follow their own rules."
     )
     reference = (
         "https://www.legislation.gov.uk/ukpga/2002/21/section/3",
@@ -55,4 +55,9 @@ class can_claim_tax_credits_before_uc(Variable):
         entered = supplied_input(benunit, "claims_all_entitled_benefits", period)
         if entered is not None:
             assumed = assumed | entered
+        elif period.start.year <= 2017:
+            assumed = assumed | (
+                benunit("would_claim_uc", period)
+                & ~benunit("meets_pension_credit_age_conditions", period)
+            )
         return new_claim_before_uc(benunit, period) & assumed

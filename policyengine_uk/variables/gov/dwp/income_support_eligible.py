@@ -1,7 +1,5 @@
 from policyengine_uk.model_api import *
-from policyengine_uk.variables.gov.dwp.can_claim_tax_credits_before_uc import (
-    new_working_age_claim_before_uc,
-)
+from policyengine_uk.utils.ni_awards import new_means_tested_claim
 
 
 class income_support_eligible(Variable):
@@ -82,9 +80,7 @@ class income_support_eligible(Variable):
         has_award = claimant_or_partner & (
             person("income_support_reported", period) > 0
         )
-        new_claim = new_working_age_claim_before_uc(benunit, period) & ~benunit.any(
-            has_award
-        )
+        new_claim = new_means_tested_claim(benunit, period)
         # s.124(1)(e), reg 4ZA and Sch 1B: the claimant falls within a
         # prescribed category. The model covers three of them. Para 1 is a
         # lone parent responsible for a child under 5; Schedule 1B para 1

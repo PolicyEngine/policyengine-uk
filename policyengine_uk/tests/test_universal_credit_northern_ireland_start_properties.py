@@ -132,15 +132,15 @@ def test_reform_that_delays_the_start_keeps_tax_credits_open(year, last_open):
 
 @pytest.mark.parametrize("report", [1, 8_000])
 def test_a_universal_credit_report_from_before_the_start_blocks_nothing(report):
-    """The family gets the same tax credits as one that reports nothing. A
-    family that reports an older benefit gets only what it reports."""
+    """Neither early UC nor reported HB closes tax credits.
+    Both families get £2,493.70 WTC plus £6,110.10 CTC."""
     unit = dict(LONE_PARENT, wtc=0, ctc=0)
     inputs = situation(2016, [unit, dict(unit, hb=3_000)])
     for name in ["a0_0", "a1_0"]:
         inputs["people"][name]["universal_credit_reported"] = {2016: report}
     simulation = Simulation(situation=inputs)
     np.testing.assert_allclose(
-        simulation.calculate("tax_credits", 2016), [8_603.80, 0], atol=0.01
+        simulation.calculate("tax_credits", 2016), [8_603.8000, 8_603.8000], atol=0.01
     )
 
 

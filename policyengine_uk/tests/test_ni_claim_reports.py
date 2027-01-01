@@ -35,7 +35,8 @@ def test_tax_credit_reports_leave_other_claims_open():
     # SR 2015/124. Couple £114.85 weekly, single £73.10, ESA adds £29.05.
     jsa = sim.calculate("jsa_income", 2016)
     np.testing.assert_allclose(jsa[:3], 5972.2000, atol=0.001, rtol=0)
-    assert jsa[5] == 0
+    # Reporting HB alongside CTC leaves the same £114.85 x 52 JSA.
+    assert jsa[5] == pytest.approx(5972.2000, abs=0.001)
     assert sim.calculate("income_support", 2016)[6] == pytest.approx(
         3801.2000, abs=0.001
     )
@@ -121,14 +122,15 @@ def test_annual_pay_and_unspecified_relationship():
 
 
 def test_reporting_one_tax_credit_does_not_add_the_other():
-    """A report of one credit stands alone, unless the family is entered as
-    claiming everything. 2016-17 amounts: 2,493.70 and 6,110.10."""
+    """Declining UC leaves one credit alone unless all claims are explicit."""
     units = [dict(LONE_PARENT, wtc=100, ctc=0), dict(LONE_PARENT, wtc=0, ctc=100)]
     for entered, expected in (
         (False, [[2_493.70, 0], [0, 6_110.10]]),
         (True, [[2_493.70, 6_110.10]] * 2),
     ):
         homes = situation(2016, units)
+        for unit in homes["benunits"].values():
+            unit["would_claim_uc"] = {2016: False}
         if entered:
             for unit in homes["benunits"].values():
                 unit["claims_all_entitled_benefits"] = {2016: True}
