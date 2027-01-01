@@ -1585,6 +1585,7 @@ class Simulation(CoreSimulation):
             FLAT_SHARE,
             ADDON_WEEKLY_BASE,
             "benunit_rent",
+            "share_of_household_rent",
             "is_claimant_or_partner",
             "pip_m_category",
             "adp_mobility_category",
