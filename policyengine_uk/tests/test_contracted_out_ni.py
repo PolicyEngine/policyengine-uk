@@ -92,9 +92,11 @@ def test_under_21_zero_secondary_rate():
     [
         # £3,237.65 less 12% of £136, which the £33.15 rebate absorbs.
         (8_200, 3_221.33),
-        # 12% of £294.79 and 1.4% of £2,526.79 are both £35.37.
+        # 12% of £294.79 rounds to £35.37 and 1.4% of £2,526.79 to £35.38.
         (8_358.79, 3_202.28),
-        (8_358.80, 3_441.55),
+        # Regs 12 and 100(4): (£35.376 − £35.3752) / 12 rounds to nil.
+        # Deduct £35.376 from £3,237.65 before rounding.
+        (8_358.80, 3_202.2740),
         # One even job pays £385.97, so nil means separate jobs, none of
         # them above £672 a month. The ordinary charge stands.
         (12_000, 3_441.55),
