@@ -1,5 +1,6 @@
 description: Share of qualifying carried interest charged to Income Tax and Class 4 National Insurance as the profits of a trade. While the share is zero, carried interest is a capital gain instead, charged at the gov.hmrc.cgt.carried_interest rates.
 values:
+  2012-01-01: 0
   2015-04-06: 0
   2026-04-06: 0.725
 metadata:

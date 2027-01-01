@@ -192,7 +192,8 @@ def test_who_counts_in_the_contribution():
         family({"employment_income": 12_746}, {"employment_income": 40_000}),
         # Two students. £17,000 - £1,130 leaves £2,024 - £960 / 2 = £1,544.
         # Household income is £30,000 + £15,870 - £1,130 = £44,740, or 566 steps
-        # over £39,796, shared between them (para 10): £1,544 - £283.
+        # over £39,796. SI 2011/1986 Schedule 4 paragraphs 9 and 10
+        # halve the contribution. £1,544 - £566 / 2 = £1,261.
         family(
             {"employment_income": 17_000, "maintenance_loan_in_higher_education": True},
             interest,
@@ -389,7 +390,8 @@ def test_a_lone_parents_own_parent_is_no_partner():
 
 
 def test_two_students_share_a_contribution_from_one_income():
-    # £45,000 - £1,130 is 466 steps over £39,796: £2,024 - £233 = £1,791.
+    # SI 2011/1986 Schedule 4 paragraphs 9 and 10. £45,000 - £1,130
+    # is 466 steps over £39,796. £2,024 - £466 / 2 = £1,791.
     student = {"maintenance_loan_in_higher_education": True}
     families = [family(student, {"savings_interest_income": 45_000})]
     learning, _ = awards(families)

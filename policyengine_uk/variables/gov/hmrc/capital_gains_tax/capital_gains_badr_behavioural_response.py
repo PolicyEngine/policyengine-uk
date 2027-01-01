@@ -3,6 +3,7 @@ from policyengine_core.simulations import *
 from policyengine_uk.utils.capital_gains import (
     badr_gains_before_response,
     realisation_factors,
+    residual_gains,
 )
 
 
@@ -28,4 +29,5 @@ class capital_gains_badr_behavioural_response(Variable):
         if factors is None:
             return 0
         _, badr_factor = factors
-        return badr_gains_before_response(person, period) * (badr_factor - 1)
+        gains = residual_gains(person, period, parameters)
+        return badr_gains_before_response(person, period, gains) * (badr_factor - 1)

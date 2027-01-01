@@ -427,7 +427,10 @@ def assert_definitions(families, year=YEAR):
     assert_values(
         sim,
         "is_dependent_child_for_student_support",
-        [not claimant for claimant in claimants],
+        [
+            not claimant and not looked_after_child(p)
+            for claimant, p in zip(claimants, people)
+        ],
         year,
     )
     assert_hbai_partition(sim, people, hbai, year)
