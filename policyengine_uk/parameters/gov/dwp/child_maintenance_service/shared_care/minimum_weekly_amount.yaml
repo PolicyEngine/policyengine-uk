@@ -3,6 +3,7 @@ values:
   2012-12-10: 5
   2013-11-25: 7
 metadata:
+  held_flat: The Act states a fixed sum, with no annual rise. It is unchanged in the text of 2026.
   period: week
   unit: currency-GBP
   label: Child Maintenance Service minimum weekly amount after shared care

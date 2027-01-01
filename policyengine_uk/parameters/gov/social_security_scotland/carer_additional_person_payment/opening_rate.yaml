@@ -2,6 +2,7 @@ description: Weekly rate at which the Carer Additional Person Payment began on 1
 values:
   0001-01-01: 10.00
 metadata:
+  ended: The weekly rate from April 2026 replaced it.
   period: week
   unit: currency-GBP
   label: Carer Additional Person Payment opening rate

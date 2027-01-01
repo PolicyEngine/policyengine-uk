@@ -2,6 +2,7 @@ description: The flat rate applies to gross weekly income up to this amount, unl
 values:
   2012-12-10: 100
 metadata:
+  held_flat: The Act states a fixed sum, with no annual rise. It is unchanged in the text of 2026.
   period: week
   unit: currency-GBP
   label: Child Maintenance Service flat-rate maximum gross weekly income

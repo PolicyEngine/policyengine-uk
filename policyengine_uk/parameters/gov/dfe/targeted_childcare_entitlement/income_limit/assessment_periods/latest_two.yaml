@@ -1,5 +1,6 @@
 description: The Department for Education qualifies Universal Credit recipients for targeted childcare entitlement if their earned income in the two assessment periods before the request together does not exceed this amount.
 metadata:
+  held_flat: The Regulations state a fixed sum, with no annual rise. It is unchanged in the text of 2026.
   unit: currency-GBP
   label: Targeted childcare Universal Credit earned income limit for the latest two assessment periods
   reference:

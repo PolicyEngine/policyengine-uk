@@ -2,6 +2,7 @@ description: Maximum weekly earnings disregarded for carers in the Income Suppor
 values:
   2015-04-01: 20
 metadata:
+  held_flat: The Regulations state a fixed sum, with no annual rise. It is unchanged in the text of 2026.
   label: Income Support earnings disregard for carers
   period: week
   unit: currency-GBP

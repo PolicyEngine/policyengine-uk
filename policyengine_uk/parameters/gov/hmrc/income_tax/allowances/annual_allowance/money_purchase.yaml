@@ -5,6 +5,7 @@ values:
   2017-04-06: 4_000
   2023-04-06: 10_000
 metadata:
+  held_flat: The Act states a fixed sum, with no annual rise. It is unchanged in the text of 2026.
   unit: currency-GBP
   label: Money purchase annual allowance
   reference:

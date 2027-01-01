@@ -10,6 +10,7 @@ values:
   # permanently from 1 November 2010.
   2008-04-01: 25
 metadata:
+  held_flat: The regulations state a fixed sum, with no annual rise. GOV.UK gives £25 for the winter of 2026-27.
   unit: currency-GBP
   label: Cold Weather Payment amount
   reference:

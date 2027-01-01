@@ -2,6 +2,7 @@ description: Amount of statutory maternity or paternity pay for each week of pay
 values:
   2015-04-06: 100
 metadata:
+  ended: Tax credits ended on 5 April 2025.
   label: Tax credits weekly statutory parental pay disregard
   unit: currency-GBP
   period: week

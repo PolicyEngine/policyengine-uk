@@ -488,6 +488,23 @@ workflow = ".github/workflows/test-suite.yaml"
 job = "Python"
 invocation = 'pytest "$TESTS"'
 
+[[rule]]
+id = "uk.parameters.money-parameters-kept-current"
+category = "parameters"
+statement = "Every amount of money under policyengine_uk/parameters/gov has a value for the current tax year, uprating that applies this year, or a held_flat or ended line that says why it stands still, or is on the list of amounts that had none of them when the rule began."
+rationale = "policyengine_uk/tests/code_health/test_money_parameters_kept_current.py"
+scope = ["policyengine_uk/parameters/gov/**/*.yaml"]
+tier = "mechanical"
+status = "enforced"
+autofix = false
+[rule.enforcer]
+kind = "pytest"
+nodes = ["policyengine_uk/tests/code_health/test_money_parameters_kept_current.py"]
+[[rule.ci]]
+workflow = ".github/workflows/test-suite.yaml"
+job = "Python"
+invocation = 'pytest "$TESTS"'
+
 # --- Use of policyengine-core ------------------------------------------------
 
 [[rule]]

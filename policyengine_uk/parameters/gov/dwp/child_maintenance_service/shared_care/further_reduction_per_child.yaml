@@ -9,6 +9,7 @@ brackets:
     amount:
       2012-12-10: 7
 metadata:
+  held_flat: The Act states a fixed sum, with no annual rise. It is unchanged in the text of 2026.
   type: single_amount
   threshold_unit: night
   amount_unit: currency-GBP

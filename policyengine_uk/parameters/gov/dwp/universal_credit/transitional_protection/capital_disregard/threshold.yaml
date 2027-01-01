@@ -2,6 +2,7 @@ description: Capital above this amount is disregarded for a former tax credit cl
 values:
   2019-07-24: 16_000
 metadata:
+  held_flat: The Regulations state a fixed sum, with no annual rise. It is unchanged in the text of 2026.
   label: Universal Credit transitional capital disregard threshold
   period: year
   unit: currency-GBP

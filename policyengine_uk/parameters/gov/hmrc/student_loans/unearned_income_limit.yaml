@@ -2,6 +2,7 @@ description: Student loan repayments leave out a borrower's unearned income of u
 values:
   2015-04-06: 2_000
 metadata:
+  held_flat: The Regulations state a fixed sum, with no annual rise. It is unchanged in the text of 2026.
   unit: currency-GBP
   period: year
   label: Student loan unearned income limit

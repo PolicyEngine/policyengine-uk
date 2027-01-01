@@ -2,6 +2,7 @@ description: Income Support limits the family's combined weekly disregard for wa
 values:
   2015-04-06: 20
 metadata:
+  held_flat: The Regulations state a fixed sum, with no annual rise. It is unchanged in the text of 2026.
   period: week
   unit: currency-GBP
   label: Income Support family disregard limit

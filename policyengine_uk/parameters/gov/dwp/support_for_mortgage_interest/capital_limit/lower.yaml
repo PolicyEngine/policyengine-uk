@@ -2,6 +2,7 @@ description: The most debt a Support for Mortgage Interest loan covers in all ot
 values:
   2018-04-06: 100_000
 metadata:
+  held_flat: The Regulations state a fixed sum, with no annual rise. It is unchanged in the text of 2026.
   unit: currency-GBP
   period: year
   label: Support for Mortgage Interest lower capital limit

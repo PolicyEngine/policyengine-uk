@@ -2,6 +2,7 @@ description: Northern Ireland requires at least this weekly loss on transfer fro
 values:
   2015-01-01: 10
 metadata:
+  held_flat: The Regulations state a fixed sum, with no annual rise. It is unchanged in the text of 2026.
   label: Minimum weekly loss for the PIP supplementary payment
   unit: currency-GBP
   period: week

@@ -1,5 +1,6 @@
 description: Weekly pension above which contributory Employment and Support Allowance is reduced.
 metadata:
+  held_flat: The Regulations state a fixed sum, with no annual rise. It is unchanged in the text of 2026.
   label: Contributory ESA pension disregard
   unit: currency-GBP
   period: week

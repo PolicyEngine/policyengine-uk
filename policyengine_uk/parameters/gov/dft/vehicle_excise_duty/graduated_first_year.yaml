@@ -51,6 +51,7 @@ brackets:
     '2015-04-01': 1100
     '2016-04-01': 1120
 metadata:
+  ended: It covers cars first registered to 31 March 2017. Later cars pay the rates in first_year.
   type: single_amount
   unit: currency-GBP
   period: year

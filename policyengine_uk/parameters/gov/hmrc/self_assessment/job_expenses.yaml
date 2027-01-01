@@ -1,6 +1,7 @@
 description: An employee must send a tax return if they claim tax relief on job expenses of more than this in the year.
 values:
   2015-04-06: 2_500
+  2026-04-06: 2_500
   2028-04-06:
     value: .inf
     metadata:
