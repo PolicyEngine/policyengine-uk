@@ -117,3 +117,58 @@ def test_edinburgh_refuge(year, variable, award):
     assert list(payments) == [
         *[paid, nothing, nothing, paid, paid, nothing, paid, paid]
     ]
+
+
+@pytest.mark.parametrize(
+    "year, variable, award",
+    [
+        (2022, "ebr_council_tax_rebate", 150.0000),
+        # Circular 11/2026 para 8 counts 30 November 2026, in the year itself.
+        (2026, "household_energy_payment", 0.0000),
+    ],
+)
+def test_entries_for_the_day_that_counts(year, variable, award):
+    # Circular 2/2022 para 31: the circumstances on 14 February 2022 count.
+    # Nobody is liable, and nothing else qualifies, in the year after.
+    before = year - 1
+    people, benunits, households = {}, {}, {}
+
+    def home(name, age=35, last=None, reduction=None, **entries):
+        people[name] = {
+            "age": {before: age, year: age + 1},
+            "employment_income_before_lsr": {before: 24_000, year: 24_000},
+            "council_tax_reduction_liable_person": {year: False},
+        }
+        if last is not None:
+            people[name]["council_tax_reduction_liable_person"][before] = last
+        for entry, (then, now) in entries.items():
+            people[name][entry] = {before: then, year: now}
+        benunits[name] = {"members": [name]}
+        households[name] = {
+            "members": [name],
+            "region": {year: "SCOTLAND"},
+            "local_authority": {year: "CITY_OF_EDINBURGH"},
+            "council_tax_band": {year: "D"},
+            "tenure_type": {year: "RENT_PRIVATELY"},
+            "rent": {year: 7_200},
+        }
+        if reduction is not None:
+            households[name]["council_tax_reduction"] = {before: reduction, year: 0}
+
+    student = "is_relevant_person_for_council_tax_exemption"
+    category = "council_tax_liability_disregard_category"
+    impaired = ("SEVERELY_MENTALLY_IMPAIRED", "NOT_DISREGARDED")
+    home("never", last=False)
+    home("blank")
+    home("liable", last=True)
+    home("care_leaver", age=25, last=False, **{student: (True, False)})
+    home("young", age=17, last=False)
+    home("impaired", last=False, **{category: impaired})
+    home("reduction", reduction=500)
+    home("no_reduction", reduction=0)
+    simulation = Simulation(
+        situation={"people": people, "benunits": benunits, "households": households}
+    )
+    payments = dict(zip(households, simulation.calculate(variable, year), strict=True))
+    paid = {"liable", "care_leaver", "young", "impaired", "reduction"}
+    assert payments == {name: award if name in paid else 0 for name in households}
