@@ -10,7 +10,7 @@ PAID = {"pip_dl_category": "STANDARD"}
 APPLIES = "housing_benefit_severe_disability_premium_applies"
 
 
-def homes(*families, year=2026, country="ENGLAND", rent=9880, premium=None):
+def homes(*families, year=2026, country="ENGLAND", rent=9880, premium=None, uc=None):
     people, units, households = {}, {}, {}
     for i, family in enumerate(families):
         members = []
@@ -25,6 +25,8 @@ def homes(*families, year=2026, country="ENGLAND", rent=9880, premium=None):
         }
         if premium is not None:
             unit["housing_benefit_severe_disability_premium"] = {year: premium}
+        if uc is not None:
+            unit["would_claim_uc"] = {year: uc}
         units[f"unit{i}"] = unit
         households[f"home{i}"] = {
             "members": members,
@@ -157,6 +159,28 @@ def test_pensioners_keep_the_shared_rate_during_a_hospital_stay(country):
     # Maidstone A, £102.37 x 52.
     assert sim.calculate("housing_benefit", 2026)[0] == pytest.approx(
         5323.2400, abs=0.001
+    )
+
+
+@pytest.mark.parametrize("older_first", [True, False])
+@pytest.mark.parametrize("esa", [5000, 0])
+def test_mixed_age_couple_follows_the_regulations_of_its_claim(esa, older_first):
+    # SI 2006/214 regulation 5: an award of income-related ESA keeps the claim
+    # under the working-age regulations, so the stay counts as at working age.
+    older = {"age": 70, "aa_category": "HIGHER", "state_pension_reported": 9000}
+    younger = {"age": 50, "esa_income_reported": esa, MODERN: True}
+    older, younger = [
+        {**person, "is_claimant_or_partner": True} for person in (older, younger)
+    ]
+    couple = (older, younger) if older_first else (younger, older)
+    sim = homes(couple, year=2025, uc=False)
+    working_age = esa > 0
+    route = sim.calculate("housing_benefit_pension_age_regulations_apply", 2025)
+    assert route.tolist() == [not working_age]
+    assert sim.calculate(APPLIES, 2025).tolist() == [working_age]
+    # Maidstone B £172.60 and A £102.37, each for 52 weeks.
+    assert sim.calculate("LHA_cap", 2025)[0] == pytest.approx(
+        8975.2000 if working_age else 5323.2400, abs=0.001
     )
 
 
