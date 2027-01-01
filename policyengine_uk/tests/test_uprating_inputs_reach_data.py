@@ -396,6 +396,7 @@ def test_the_fingerprint_covers_every_parameter_the_uprating_reads(monkeypatch):
     extend_single_year_dataset(dataset, parameters)
     dataset.household.loc[1, "region"] = "SCOTLAND"
     dataset.household["local_authority"] = ["CAMDEN", "ABERDEENSHIRE"]
+    dataset.household["council_tax_band"] = ["D", "A"]
     extend_single_year_dataset(dataset, parameters)
     monkeypatch.undo()
 
