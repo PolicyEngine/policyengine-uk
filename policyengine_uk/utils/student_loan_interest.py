@@ -248,7 +248,15 @@ def total_income_before_job_expenses_exceeds(limit, person, period, parameters):
     }
     for component in components:
         if component in sources:
-            total = total + max_(0, highest_sum(*sources[component], person, period))
+            amount = max_(0, highest_sum(*sources[component], person, period))
+            if component == "taxable_property_income":
+                # The linear sum cannot reproduce the separate loss floors.
+                amount = where(
+                    person("overseas_property_income", period) != 0,
+                    highest(component),
+                    amount,
+                )
+            total = total + amount
         elif list(separate_amounts([component], person, period)) != [component]:
             total = total + highest(component)
         else:
