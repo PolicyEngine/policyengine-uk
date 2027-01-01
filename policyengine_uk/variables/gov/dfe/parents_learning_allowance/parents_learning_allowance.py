@@ -45,10 +45,13 @@ def childcare_grant_for_contribution(person, period):
     A calculated award is never above the amount before the contribution. A
     positive award entered without its costs shows that the contribution left
     it over. With the costs the calculation finds the family's one award,
-    which takes up the contribution of one partner only."""
+    which takes up the contribution of one partner only: of the parent for
+    whom the payment is entered, or else of the one the model pays."""
     before = person("childcare_grant_before_contribution", period)
     award = person("childcare_grant", period)
     entered = supplied_rows(person, "childcare_grant", period) & (award > 0)
+    one_payee = person.benunit.sum(entered) == 1
+    before = where(one_payee, entered * person.benunit.max(before), before)
     entered &= ~person.benunit.any(before > 0)
     return where(
         entered, max_(before, person("student_support_contribution", period)), before

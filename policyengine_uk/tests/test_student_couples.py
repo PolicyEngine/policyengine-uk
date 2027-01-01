@@ -219,9 +219,73 @@ def test_one_childcare_grant_takes_up_one_contribution(payee, nil):
     child = dict(CHILD, age=5, childcare_expenses=2_000)
     sim = simulate(2024, [([*parents, child], {"is_married": True}, {}), NEIGHBOURS])
     # Reg 103: £1,168 / 2 each. £2,000 x 85% - £584 is the one grant, and the
-    # other £584 reduces one allowance: £1,963 x 2 - £584.
+    # other parent's £584 reduces their own allowance of £1,963.
     assert sim.calculate("childcare_grant", 2024)[:2].sum() == 1_116.0000
-    assert sim.calculate("parents_learning_allowance", 2024)[:2].sum() == 3_342.0000
+    allowances = sim.calculate("parents_learning_allowance", 2024)[:2]
+    assert allowances[payee] == 1_963.0000
+    assert allowances[1 - payee] == 1_379.0000
+
+
+@pytest.mark.parametrize("reverse", [False, True])
+@pytest.mark.parametrize("nil", [False, True])
+@pytest.mark.parametrize(
+    "incomes,grant,allowances",
+    [
+        # The younger parent's £584 is already off £2,000 x 85%.
+        ((39_796, 50_000), 1_116, (1_963, 1_963)),
+        # The younger parent owes nothing, the older one's £584 remains.
+        ((50_000, 39_796), 1_700, (1_379, 1_963)),
+    ],
+)
+def test_entered_childcare_grant_takes_up_its_own_payees_contribution(
+    incomes, grant, allowances, nil, reverse
+):
+    older, younger = [
+        dict(
+            STUDENT,
+            age=age,
+            maintenance_loan_household_income=income,
+            childcare_grant_full_time_student=True,
+            childcare_grant_assessed_dependants_income=0,
+            is_claimant_or_partner=True,
+        )
+        for age, income in zip((45, 44), incomes)
+    ]
+    younger["childcare_grant"] = grant
+    if nil:
+        older["childcare_grant"] = 0
+    pair = [younger, older] if reverse else [older, younger]
+    child = dict(CHILD, age=5, childcare_expenses=2_000)
+    sim = simulate(2024, [([*pair, child], {"is_married": True}, {}), NEIGHBOURS])
+    # Sch 4 paras 9 and 10: floor((£50,000 - £39,796) / £8.73) / 2 = £584.
+    assert sim.calculate("childcare_grant", 2024)[:2].sum() == grant
+    result = sim.calculate("parents_learning_allowance", 2024)[:2].tolist()
+    assert result == list(allowances[::-1] if reverse else allowances)
+
+
+def test_entered_childcare_grant_beside_a_parent_who_declines_the_allowance():
+    older, younger = [
+        dict(
+            STUDENT,
+            age=age,
+            maintenance_loan_household_income=50_000,
+            childcare_grant_full_time_student=True,
+            childcare_grant_assessed_dependants_income=0,
+            is_claimant_or_partner=True,
+        )
+        for age in (45, 44)
+    ]
+    older["would_claim_parents_learning_allowance"] = False
+    younger["childcare_grant"] = 1_116
+    child = dict(CHILD, age=5, childcare_expenses=2_000)
+    sim = simulate(
+        2024, [([older, younger, child], {"is_married": True}, {}), NEIGHBOURS]
+    )
+    # The younger parent's £584 came off the grant, so the allowance is whole.
+    assert sim.calculate("parents_learning_allowance", 2024)[:2].tolist() == [
+        0.0000,
+        1_963.0000,
+    ]
 
 
 def test_allowance_entered_as_nil_uses_none_of_the_contribution():
