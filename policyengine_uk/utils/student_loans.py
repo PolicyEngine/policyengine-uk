@@ -10,9 +10,8 @@ from policyengine_uk.variables.gov.hmrc.national_insurance.class_1.ni_class_1_in
 )
 
 # Reg. 29(5): income charged neither by ITEPA 2003 (pay, pensions and benefits)
-# nor as trading profits (ITTOIA 2005 Part 2), and jobseeker's allowance. The
-# model can't tell furnished holiday lets, which were earned until 2024-25, from
-# other lets.
+# nor as trading profits (ITTOIA 2005 Part 2), and jobseeker's allowance.
+# The unanswered Plan 2 estimate keeps the original list, including all rent.
 UNEARNED_INCOME = (
     "taxable_property_income",
     "taxable_savings_interest_income",
@@ -76,8 +75,20 @@ def tax_return_income(person, period, parameters, pence):
         person("benefits_in_kind", period),
     )
     unearned = [person(name, period) for name in UNEARNED_INCOME]
+    unearned_pence = sum(pence(amount) for amount in unearned)
+    if period.start.year < 2025:
+        # Reg. 29(5)(b): the UK profit is already in net income. ITA 2007
+        # s. 127(2) ceased to apply in 2025-26 (FA 2025 Sch. 5 paras 3, 12).
+        # Convert each amount before subtraction to preserve penny boundaries.
+        index = UNEARNED_INCOME.index("taxable_property_income")
+        qualifying = min_(
+            max_(0, unearned[index]),
+            max_(0, person("uk_furnished_holiday_let_profit", period)),
+        )
+        unearned_pence = unearned_pence - pence(qualifying)
+        unearned[index] = unearned[index] - qualifying
     limit = parameters(period).gov.hmrc.student_loans.unearned_income_limit
-    over_limit = sum(pence(amount) for amount in unearned) > whole_pence(limit)
+    over_limit = unearned_pence > whole_pence(limit)
     left_out = where(over_limit, 0, sum(unearned))
     left_out += sum(person(name, period) for name in BENEFITS_NEVER_COUNTED)
     left_out += person("pension_contributions_relief", period)
