@@ -68,7 +68,9 @@ def support_group_adjustment(benunit, period, parameters, support):
     The component can come from either member, but a claimant entitled to the
     ordinary premium gets none (Sch 3 para 22(1)). The claimant's own support
     weeks or an entered LCWRA decision bring the enhanced premium (paras 6
-    and 15(1)(a)). The decision alone gives no ESA component.
+    and 15(1)(a)). The decision alone gives no ESA component. One member's ESA
+    claim beside the other's LCWRA decision can bring the component too (para 21),
+    which isn't counted yet. An entered decision counts for the whole year.
     In Northern Ireland see SR 2006/405 Sch 4.
     """
     person = benunit.members
@@ -79,7 +81,8 @@ def support_group_adjustment(benunit, period, parameters, support):
     dwp = parameters(period).gov.dwp
     rates = dwp.disability_premia
     couple = benunit("is_couple", period)
-    # Paragraph 13(9) and paragraph 15(1)(a) use the same decision. Respect
+    # Limited capability for work is enough for paragraph 13(9). Paragraph
+    # 15(1)(a) needs the decision on work-related activity as well. Respect
     # an explicit family no through the ordinary premium exclusion.
     excluded = hb_claimant_limited_capability(benunit, period)
     capability = "housing_benefit_claimant_has_limited_capability_for_work"
