@@ -47,7 +47,7 @@ def test_credit_stays_with_the_donor(reverse):
     # neighbouring donor with no income to cover the £500 reclaim.
     sim = simulate(2015, [pair, [dict(gift_aid=2_000)]])
     due = [200.0000, 0.0000] if reverse else [0.0000, 200.0000]
-    assert values(sim, "income_tax", 2015) == pytest.approx(due + [500.0000], abs=0.01)
+    assert values(sim, "income_tax", 2015) == pytest.approx(due + [500.0000], abs=0.001)
 
 
 @pytest.mark.parametrize("reverse", [False, True])
