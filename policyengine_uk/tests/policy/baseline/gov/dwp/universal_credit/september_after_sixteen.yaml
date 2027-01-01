@@ -148,7 +148,8 @@
     # Pay after tax and NI = 22959.60. Five months at
     # 424.90 + 351.88 + 164.79 - 55% * (22959.60/12 - 710).
     # For seven months the earnings deduction exceeds 424.90.
-    universal_credit: 1398.78
+    # 5 * (941.57 - 661.815) = 1398.775, before any rounding.
+    universal_credit: 1398.775
 
 - name: The June 2023 childcare increase applies to three of the five eligible periods
   period: 2023

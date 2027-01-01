@@ -269,10 +269,11 @@ def student_income_reduction(benunit, period, parameters):
     return where(crossing, combined, total)
 
 
-def spread_over_awards(total, awards):
+def spread_over_awards(benunit, period, total, awards):
     """A year's total, shared out in proportion to the periods' awards. A
-    period with no award has none of it."""
-    year = awards.sum(axis=0)
+    period with no award has none of it. In a part of the year before or after
+    September, ``total`` is that part's own periods put on a yearly footing."""
+    year = period_total(benunit, period, awards)
     return where(year > 0, total * awards / where(year > 0, year, 1), 0)
 
 

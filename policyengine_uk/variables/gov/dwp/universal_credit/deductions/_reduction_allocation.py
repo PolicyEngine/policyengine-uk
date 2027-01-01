@@ -140,7 +140,7 @@ def uc_reductions_by_period(benunit, period, parameters, *, apply_grace=True):
     capped = where(
         adds_up(capped, cap_reduction, benunit, period),
         capped,
-        spread_over_awards(cap_reduction, awards),
+        spread_over_awards(benunit, period, cap_reduction, awards),
     )
     adjustment = allowance_adjustment_by_period(benunit, period, parameters)
     deductions, cap_reductions = allocate_uc_reductions(
