@@ -518,8 +518,8 @@ def uprating_input_paths() -> list:
 
     ``apply_single_year_uprating`` and the functions it calls read these, and
     no other parameters: the growth rates in ``uprating_indices.yaml``, the
-    council tax and rent series, the Scottish council tax growth limit, the
-    cumulative residential property and population indices,
+    council tax and rent series, published Band D charges, the band proportions,
+    the Scottish council tax growth limit, the cumulative residential property and population indices,
     the annual energy price indices, the indices of the input variables that
     file leaves out (after ``LEGACY_PROJECTION_END_YEAR``) and the capital
     gains projection's metadata (``CGT_INDEX_PATH``). A path may name a node
@@ -534,6 +534,9 @@ def uprating_input_paths() -> list:
         | {f"{WATER_BILLS_GROWTH}.{name}" for name in water_series}
         | {
             SCOTTISH_COUNCIL_TAX_GROWTH_LIMIT,
+            "gov.local_authorities.council_tax.band_d.amounts",
+            "gov.local_authorities.council_tax.band_ratios",
+            "gov.local_authorities.council_tax.disabled_band_reduction",
             SOCIAL_RENT_GROWTH,
             PRIVATE_RENT_GROWTH,
             CGT_INDEX_PATH,
@@ -551,8 +554,8 @@ def uprating_input_fingerprint(parameters: ParameterNode) -> str:
 
     Two parameter trees with the same fingerprint uprate a dataset
     identically, so an uprated dataset can be shared between them. It covers
-    each read parameter's full timeline and the capital gains projection's
-    metadata.
+    each read parameter's full timeline, the published Band D years and
+    the capital gains projection's metadata.
     """
     from policyengine_core.parameters import Parameter
 
@@ -572,6 +575,7 @@ def uprating_input_fingerprint(parameters: ParameterNode) -> str:
             parts.append(
                 (
                     leaf.name,
+                    tuple(leaf.metadata.get("published_years", ())),
                     tuple(
                         (entry.instant_str, repr(entry.value))
                         for entry in leaf.values_list
@@ -1149,10 +1153,15 @@ def _national_bill_factors(parameters, date, limit_date, weight_path):
         for nation in ("england", "scotland", "wales")
     }
     limit = parameters.get_child(SCOTTISH_COUNCIL_TAX_GROWTH_LIMIT)(limit_date)
-    if limit.in_effect:
-        cap = limit.maximum_bill_growth
-        factors["scotland"] = 1.0 if cap == 0 else min(factors["scotland"], 1 + cap)
+    factors["scotland"] = _limited_scottish_factor(factors["scotland"], limit)
     return factors
+
+
+def _limited_scottish_factor(factor, limit):
+    if not limit.in_effect:
+        return factor
+    cap = limit.maximum_bill_growth
+    return 1.0 if cap == 0 else np.minimum(factor, 1 + cap)
 
 
 def council_tax_bill_factors(parameters: ParameterNode, year) -> dict[str, float]:
@@ -1238,8 +1247,18 @@ def add_council_tax_indices(parameters: ParameterNode) -> ParameterNode:
         nation = "england"
         if name in _SCOTTISH_COUNCILS:
             nation = "scotland"
+            # Keep the existing pre-2022 proxy outside the published history.
+            if charge.values_list[-1].instant_str == "2022-01-01":
+                charge.metadata.setdefault("backdated_value", charge("2025"))
         elif name in _WELSH_COUNCILS:
             nation = "wales"
+        # A move into Scotland can also start in England or Wales. Record
+        # observations before backdating and projection fill in other years.
+        charge.metadata["published_years"] = [
+            int(v.instant_str[:4]) + (v.instant_str[5:] > "04-30")
+            for v in charge.values_list
+            if v.value is not None
+        ]
         # Base mode rounds half pennies up and never compounds rounded bills.
         uprating = {
             "parameter": f"{band_d.name}.{nation}_index",
@@ -1259,6 +1278,39 @@ def add_council_tax_indices(parameters: ParameterNode) -> ParameterNode:
     return parameters
 
 
+def _published_charges(amounts, councils, year):
+    charges = {}
+    for name in councils.unique():
+        charge = amounts.children.get(name)
+        if charge is not None and year in charge.metadata.get("published_years", ()):
+            charges[name] = charge(str(year))
+    return councils.map(charges)
+
+
+def _band_proportions(parameters, nations, bands, reduced, year):
+    """Each home's statutory share of Band D, missing for an unknown band.
+
+    The disabled band reduction charges the band below, and five ninths of
+    Band D in band A (reg 4 of SI 1992/554 and of SI 1992/1335)."""
+    council_tax = parameters.gov.local_authorities.council_tax
+    ratios = council_tax.band_ratios
+    date = f"{year}-04-30"
+    shares = pd.Series(np.nan, index=bands.index)
+    for nation in ("england", "scotland", "wales"):
+        rows = nations == nation
+        if rows.any():
+            table = {
+                name: share(date)
+                for name, share in sorted(ratios.children[nation].children.items())
+            }
+            below_a = council_tax.disabled_band_reduction.band_a_ratio(date)
+            below = dict(zip(table, [below_a * table["D"], *table.values()]))
+            shares[rows] = np.where(
+                reduced[rows], bands[rows].map(below), bands[rows].map(table)
+            ).astype(float)
+    return shares
+
+
 def uprate_council_tax(
     current_year: UKSingleYearDataset,
     previous_year: UKSingleYearDataset,
@@ -1273,7 +1325,84 @@ def uprate_council_tax(
         )
     factors = region.map(
         council_tax_bill_factors(parameters, current_year.time_period)
-    ).to_numpy()
+    ).to_numpy(copy=True)
+    if "local_authority" in current_year.household:
+        # Use the ratio, not the level, to preserve the stored bill's band
+        # and discounts. A projected or backdated charge is not an observation.
+        year = int(current_year.time_period)
+        councils = pd.Series(np.asarray(current_year.household["local_authority"]))
+        scottish = (region == "SCOTLAND") & councils.isin(_SCOTTISH_COUNCILS)
+        # A single shared council column describes both years. An explicit
+        # missing value in an earlier column keeps national growth.
+        earlier = pd.Series(
+            np.asarray(previous_year.household.get("local_authority", councils))
+        )
+        old_region = pd.Series(
+            np.asarray(previous_year.household.get("region", region))
+        )
+        if "local_authority" not in previous_year.household:
+            # A home that arrived from elsewhere wasn't in this council before.
+            earlier = earlier.mask(old_region != "SCOTLAND")
+        # Maidstone is also the authority default for homes outside England.
+        earlier = earlier.mask(
+            (earlier == "MAIDSTONE") & ~old_region.isin(_ENGLAND_REGIONS)
+        )
+        amounts = parameters.gov.local_authorities.council_tax.band_d.amounts
+        before = _published_charges(amounts, earlier[scottish], year - 1)
+        after = _published_charges(amounts, councils[scottish], year)
+        valid = (before > 0) & after.notna()
+        if valid.any():
+            limit = parameters.get_child(SCOTTISH_COUNCIL_TAX_GROWTH_LIMIT)(
+                f"{year}-04-01"
+            )
+            ratios = after[valid] / before[valid]
+            if "council_tax_band" in current_year.household:
+                # Sections 5 and 74 of the 1992 Act set other proportions in
+                # bands E to H, and a move can change the band.
+                band = pd.Series(np.asarray(current_year.household["council_tax_band"]))
+                old_band = pd.Series(
+                    np.asarray(previous_year.household.get("council_tax_band", band))
+                )
+                flag = "has_council_tax_disabled_band_reduction"
+                none = pd.Series(False, index=band.index)
+                # A reduction goes on until a later year says otherwise.
+                kept = previous_year.household.get(flag, none)
+                reduced = pd.Series(np.asarray(current_year.household.get(flag, kept)))
+                old_reduced = pd.Series(
+                    np.asarray(previous_year.household.get(flag, reduced))
+                )
+                # The council tells the nation, also where no region is entered.
+                nation = pd.Series(
+                    np.select(
+                        [
+                            earlier.isin(_SCOTTISH_COUNCILS),
+                            earlier.isin(_WELSH_COUNCILS),
+                        ],
+                        ["scotland", "wales"],
+                        "england",
+                    ),
+                    index=band.index,
+                )
+                rows = valid.index[valid]
+                now = _band_proportions(
+                    parameters,
+                    pd.Series("scotland", index=rows),
+                    band[rows],
+                    reduced[rows].fillna(False).astype(bool),
+                    year,
+                )
+                then = _band_proportions(
+                    parameters,
+                    nation[rows],
+                    old_band[rows],
+                    old_reduced[rows].fillna(False).astype(bool),
+                    year - 1,
+                )
+                # A proportion of nothing, as a charge of nothing, has no ratio.
+                ratios = ratios * (now / then.where(then > 0)).fillna(1)
+            # A freeze or cap holds the whole bill, also after a move.
+            ratios = _limited_scottish_factor(ratios, limit)
+            factors[valid.index[valid]] = ratios
 
     current_year.household["council_tax"] = (
         previous_year.household["council_tax"] * factors
