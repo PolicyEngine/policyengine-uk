@@ -279,8 +279,9 @@ def other_members(draw):
 # the person liable for the council tax, whom the model takes to be the
 # household head (is_resolved_household_head; PolicyEngine/policyengine-uk#2009
 # and #2078). These families flag no head, so the head is the eldest member: an
-# added member older than the claimant and partner becomes the liable head,
-# who then applies alone (council_tax_reduction_head_applies_alone). Their
+# added member older than everyone else becomes the liable head, who then
+# applies alone (council_tax_reduction_head_applies_alone), also where another
+# adult outside the couple was the head and applied alone before. Their
 # presence then changes the applicant, which is intended, so those families
 # are left out of the comparison with the family on its own for these
 # readers. What the added member reports still never changes them: the first
@@ -295,16 +296,18 @@ CTR_APPLICANT_READERS = [
 
 def became_ctr_applicant(sim, k, starts, sizes):
     """For each of the first k units, whether the member added in unit k + i
-    made it a family whose household head applies alone, and checks that this
-    happens only where that member is the resolved household head."""
+    is the household head who applies alone. That changes the applicant, from
+    the couple or from an adult outside it who was the head before. Also checks
+    that a family starts to have such an applicant only through that member."""
     head_alone = sim.calculate("council_tax_reduction_head_applies_alone", YEAR)
     head = sim.calculate("is_resolved_household_head", YEAR)
     changed = []
     for i in range(k):
-        became = bool(head_alone[k + i]) and not bool(head_alone[i])
-        if became:
-            added = starts[k + i] + sizes[k + i] - 1
+        added = starts[k + i] + sizes[k + i] - 1
+        if head_alone[k + i] and not head_alone[i]:
             assert head[added], i
+        became = bool(head_alone[k + i]) and bool(head[added])
+        if became:
             event("added member became the Council Tax Reduction applicant")
         changed.append(became)
     return changed
@@ -408,8 +411,26 @@ JSA_COUPLE_WITH_LODGER = (
     {"country": "ENGLAND", "savings": 0},
 )
 
+# An adult outside the couple is already the eldest, so they are the household
+# head and apply for Council Tax Reduction alone. An older added member takes
+# over as the applicant: in the first family the assessed income goes from the
+# 48-year-old's pay to nothing, and in the second the personal allowance goes
+# from the rate under 25 to the rate from 25. Hypothesis found both families.
+EARNING_OUTSIDER_IS_HEAD = (
+    [parent(45), parent(43)],
+    [{"age": 0}, outside_adult(48, employment_income=8_000)],
+    {"country": "ENGLAND", "savings": 0},
+)
+YOUNG_OUTSIDER_IS_HEAD = (
+    [{**parent(18), "is_parent": False}, {**parent(18), "is_parent": False}],
+    [outside_adult(20)],
+    {"country": "ENGLAND", "savings": 0},
+)
+
 
 @SETTINGS
+@example([(EARNING_OUTSIDER_IS_HEAD, outside_adult(49))])
+@example([(YOUNG_OUTSIDER_IS_HEAD, outside_adult(49))])
 @example([(SEVERELY_DISABLED_CLAIMANT, outside_adult(18))])
 @example(
     [(SEVERELY_DISABLED_CLAIMANT, outside_adult(18, income_support_reported=3_000))]
