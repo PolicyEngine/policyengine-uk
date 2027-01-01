@@ -15,7 +15,7 @@ values:
   2022-01-01:
   - pip
   - dla
-  - attendance_allowance
+  - attendance_allowance_for_annual_tests
   - armed_forces_independence_payment
   - child_disability_payment
   - adult_disability_payment

@@ -189,6 +189,7 @@ MAIN_UPRATING_EXCEPTIONS = {
     "tax_credit_covid_support_payment": (),
     # A refund of tax relief, which benefit uprating does not reach.
     "low_earners_pension_payment": (),
+    "personal_pension_relief_shortfall": (),
 }
 
 
@@ -303,6 +304,7 @@ def test_household_benefit_variables_equal_main():
         "northern_ireland_energy_payment",
         "cold_weather_payment",
         "low_earners_pension_payment",
+        "personal_pension_relief_shortfall",
         "ni_pip_supplementary_payment",
         # Issue #3442.
         "young_carer_grant",

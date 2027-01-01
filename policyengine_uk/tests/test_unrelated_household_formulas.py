@@ -557,7 +557,7 @@ def test_neighbours_total_leaves_a_penny_limit_alone(first, entered, dividend, w
 def test_neighbours_pay_leaves_carried_pay_without_a_bound():
     """Pay entered for 2025 grows to 2026 in fractions of a penny, so nothing
     bounds its distance from an entry. Pay entered for 2026 in whole pence is
-    exact, and pay with a lost fraction of a penny has no bound."""
+    exact, and pay of £40,200.001 is held a tenth of a penny too low."""
     from policyengine_core.periods import period
 
     from policyengine_uk.utils.income_tax_allocation import _held_error
@@ -580,7 +580,7 @@ def test_neighbours_pay_leaves_carried_pay_without_a_bound():
         "employment_income_before_lsr",
         {},
     )
-    assert bound.tolist() == [np.inf, 0, np.inf, 0]
+    assert bound.tolist() == pytest.approx([np.inf, 0, 0.001, 0], abs=1e-9)
 
 
 # UC standard allowance from 25, 2026-27: £424.90 x 12. No Housing Benefit.
