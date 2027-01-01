@@ -4,6 +4,7 @@ import numpy as np
 from policyengine_core.periods import Period
 
 from policyengine_uk.model_api import select
+from policyengine_uk.utils.state_pension import split_amount_rows
 from policyengine_uk.utils.supplied_inputs import (
     reads_nonderived_value,
     redefines,
@@ -63,6 +64,73 @@ def entries(person, variable: str, period: Period, missing) -> dict:
         if given.any():
             by_start[start] = np.where(given, values, by_start.get(start, missing))
     return by_start
+
+
+def _valid_assessment(person, period, start, assessed):
+    # SR 2016/215 art 3: earlier NI scores cannot establish an award.
+    if start.year < 2016:
+        country = person.household("country", period)
+        return assessed & (country != country.possible_values.NORTHERN_IRELAND)
+    return assessed
+
+
+def standard_mobility_points_for_duty(person, period, pip, adp, uses_adp):
+    """Whose latest own mobility entry is a standard points assessment?"""
+    points = entries(person, "pip_m_points", period, NOT_ASSESSED)
+    if not points:
+        return False
+    # Only duty distinguishes an entered NONE from an omitted category.
+    categories = {}
+    no_award = {}
+    for name in ("pip_m_category", "adp_mobility_category"):
+        for year in supplied_input_periods(person, name):
+            if year.start > period.start:
+                break
+            values = supplied_input(person, name, year)
+            rows = split_amount_rows(person, name, year, values)
+            categories[year.start] = categories.get(year.start, False) | rows
+            if values is not None:
+                ended = rows & (np.asarray(values) == PIPCategory.NONE.index)
+                if ended.any():
+                    no_award[year.start] = no_award.get(year.start, False) | ended
+    latest = np.full(person.count, NOT_ASSESSED)
+    for start in sorted(points.keys() | categories.keys()):
+        if start in points:
+            values = points[start]
+            assessed = _valid_assessment(person, period, start, values != NOT_ASSESSED)
+            latest = np.where(assessed, values, latest)
+        if start in categories:
+            latest = np.where(categories[start], NOT_ASSESSED, latest)
+    standard = PIPCategory.STANDARD.index
+
+    def eligible(schedule, adp_category):
+        benefit, component = (
+            ("adult_disability_payment", "adp_mobility")
+            if adp_category
+            else ("pip", "pip_m")
+        )
+        if _switched_off(person, benefit, period) or _switched_off(
+            person, component, period
+        ):
+            return False
+        thresholds = schedule.mobility.points_thresholds
+        level = category_from_points(latest, thresholds)
+        if not (level == standard).any():
+            return False
+        limited = _mobility_limit(
+            person,
+            period,
+            thresholds,
+            level,
+            adp_category,
+            schedule.daily_living.points_thresholds,
+            no_award=no_award,
+        )
+        return (level == standard) & (limited == standard)
+
+    return np.where(
+        uses_adp, eligible(adp, "adp_mobility_category"), eligible(pip, None)
+    )
 
 
 def latest_descriptors(person, period: Period, component: str):
@@ -316,11 +384,16 @@ def activity_evidence(person, period: Period, component: str):
     return points, years
 
 
-def _award_entries(person, period, component, adp_category=None):
+def _award_entries(person, period, component, adp_category=None, no_award=None):
     """Per-person assessment years and explicit overrides, oldest first."""
     evidence = activity_evidence(person, period, component)
     activities = evidence[1] if evidence is not None else {}
     totals = entries(person, f"pip_{component}_points", period, NOT_ASSESSED)
+    # Duty alone records an entered NONE. Treat it like a zero assessment
+    # so that the pension limit and its one-year linking rule both apply.
+    if no_award:
+        for start, rows in no_award.items():
+            totals[start] = np.where(rows, 0, totals.get(start, NOT_ASSESSED))
     none = PIPCategory.NONE.index
     categories = entries(person, f"pip_{component}_category", period, none)
     if adp_category:
@@ -360,16 +433,13 @@ def pip_weeks(person, period, component, full_year):
     return full_year
 
 
-def _assessments(person, period, component, thresholds, adp_category):
+def _assessments(person, period, component, thresholds, adp_category, no_award=None):
     """Score each year's own descriptors before applying later changes."""
     none = PIPCategory.NONE.index
     for start, assessed, total, entered in _award_entries(
-        person, period, component, adp_category
+        person, period, component, adp_category, no_award
     ):
-        # Before commencement NI scores cannot establish an earlier award.
-        if start.year < 2016:
-            country = person.household("country", period)
-            assessed = assessed & (country != country.possible_values.NORTHERN_IRELAND)
+        assessed = _valid_assessment(person, period, start, assessed)
         year = period.offset(start.year - period.start.year)
         evidence = activity_evidence(person, year, component)
         score = evidence[0] if evidence is not None else NOT_ASSESSED
@@ -383,7 +453,7 @@ def _assessments(person, period, component, thresholds, adp_category):
 
 
 def _mobility_limit(
-    person, period, thresholds, category, adp_category, daily_thresholds
+    person, period, thresholds, category, adp_category, daily_thresholds, no_award=None
 ):
     """Limit later increases under SI 2013/377 regs 25-27 and SSI 2022/54 reg 25."""
     if not _from_assessment(person, period, "m", adp_category).any():
@@ -405,7 +475,7 @@ def _mobility_limit(
     ended = np.full(person.count, -1)
     former = np.full(person.count, none)
     for year, assessed, level in _assessments(
-        person, period, "m", thresholds, adp_category
+        person, period, "m", thresholds, adp_category, no_award
     ):
         # A prior daily living award alone is evidence of no mobility.
         # Missing entries, including other people's defaults, are not.

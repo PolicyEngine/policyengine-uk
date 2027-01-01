@@ -1254,6 +1254,13 @@ spending_heads:
     report_group: working_age_benefits
     totals: [gov_spending, household_benefits]
     sign: nonnegative
+  - id: personal_pension_relief_shortfall
+    label: Personal pension relief shortfall
+    variable: personal_pension_relief_shortfall
+    entity: person
+    report_group: working_age_benefits
+    totals: [gov_spending, household_benefits]
+    sign: nonnegative
   # Childcare and education support
   - id: tax_free_childcare
     label: Tax-Free Childcare

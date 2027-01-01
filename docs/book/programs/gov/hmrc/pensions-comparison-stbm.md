@@ -22,7 +22,7 @@ more detail on the PolicyEngine side.
 |---|---|---|
 | How relief is given | Reduces taxable income by the contribution (`pension_contributions_relief`) | Treats contributions as paid net of basic rate: grosses them up by 1/(1 − basic rate) and raises the basic-rate limit and every rate limit above it by the gross amount, as under relief at source. For savings and dividend income it raises every limit, including the starting-rate limit for savings and the top of the 0% dividend band (the dividend allowance), neither of which relief at source raises |
 | Contributions that get relief | The person's own contributions | Employee contributions, additional voluntary contributions **and employer contributions** |
-| Basic-rate relief added to the pot | Not shown separately | Recorded separately (`pension_relief_at_source`) |
+| Basic-rate relief added to the pot | `personal_pension_relief_shortfall` shows the part the income tax deduction misses | Recorded separately (`pension_relief_at_source`) |
 | Earnings limit | Relief capped at relevant UK earnings (employment income, employer-paid Statutory Sick Pay, Statutory Maternity Pay and Statutory Paternity Pay, taxable benefits in kind (company cars and car fuel), and self-employment profit), or £3,600 for relief-at-source contributions if earnings are lower | No earnings cap; when total income is below a basic-amount parameter the limit is that amount (£10,000 in its 2023-24 to 2026-27 systems, £3,600 before) |
 | Annual allowance | £60,000 (`pension_annual_allowance`), tapered only when adjusted income is above £260,000 and threshold income is above £200,000, as in FA 2004 s. 228ZA | Tapered on total income above a threshold-income parameter |
 | Contributions above the allowance | Annual allowance charge on the excess, taxed as the top slice of income (`personal_pension_contributions_tax`) | Relief stops at the allowance; no separate charge |
@@ -42,9 +42,10 @@ savings and dividend limits rise.
 
 In STBM's Scottish systems, for an income-tax payer with only non-savings
 income whose contribution stays inside one band above the Scottish starter
-rate, the two methods give the same total relief. They can differ when the
-person pays little or no income tax: STBM still records the basic-rate
-addition to the pot, which PolicyEngine UK does not show. They also differ
+rate, the two methods give the same total relief. When the person pays
+little or no income tax, STBM records the full basic-rate addition to the
+pot. PolicyEngine UK shows the part missing from the tax saving as
+`personal_pension_relief_shortfall`. The two methods can differ
 when dividends exceed the dividend allowance, because STBM widens the 0%
 dividend band by the gross contribution and PolicyEngine UK does not.
 Savings income in the starting-rate band does not make them differ: that

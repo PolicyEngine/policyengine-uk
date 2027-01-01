@@ -7,7 +7,9 @@ class cost_of_living_disability_payment(Variable):
         "The Disability Cost of Living Payment to the person in the year. The "
         "Secretary of State pays it to each individual with a qualifying "
         "disability benefit, so each person in a household who has one gets "
-        "it."
+        "it. The model uses annual receipt as a proxy for entitlement on "
+        "25 May 2022 or 1 April 2023. Entered Attendance Allowance weeks "
+        "count only if they cover more than half the year."
     )
     entity = Person
     definition_period = YEAR

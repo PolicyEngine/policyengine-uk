@@ -1,4 +1,5 @@
 from policyengine_uk.model_api import *
+from policyengine_uk.utils.employee_ni import contracted_out_primary, director_paydays
 
 
 class ni_class_4(Variable):
@@ -40,6 +41,13 @@ class ni_class_4(Variable):
         maximum_applies = (person("ni_class_1_employee", period) > 0) | np.logical_and(
             includes_class_2, person("ni_class_2", period) > 0
         )
+        if period.start.year == 2015:
+            # A section 41 rebate can absorb the entire primary contribution.
+            class_1 = parameters(period).gov.hmrc.national_insurance.class_1
+            paydays = director_paydays(person, period)
+            maximum_applies |= (
+                contracted_out_primary(person, period, class_1, paydays) > 0
+            )
         return max_(
             where(
                 maximum_applies,

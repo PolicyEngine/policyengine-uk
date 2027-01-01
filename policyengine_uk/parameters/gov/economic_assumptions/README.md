@@ -28,11 +28,17 @@ The two `uk_totals` series combine a column's growth with population growth,
 each as its own index has it: no growth up to the year in which that index
 starts. `uk_totals.consumer_price_index` therefore starts with CPI, in 2009, and
 population joins it from 2021. An input carried forward by the indices then
-keeps step with the household amounts and weights it sums, from any year and
-under any reform of the growth rates. Setting the level of an index itself,
+tracks the household amounts and weights it sums, subject to rounding of
+the index levels. Setting the level of an index itself,
 such as `indices.ons.population`, moves the column or the weights but not the
-combined index. Dataset projection grows a total by the growth rates it grows
-the column and the weights by, so there too the total keeps step from any year.
+combined index.
+
+Dataset projection grows a total with its household column. Where every year
+stores weights, both the weights and the total also take the annual population
+growth rate. Where only the first year stores weights, Core carries them
+forward by the population index. The total then uses the ratio of successive
+1 January index levels. This ratio is one before the index starts and can
+differ from the annual rate when a reform starts partway through a year.
 It does not read the two `uk_totals` series: to change a total's growth, change
 the growth of its column or of population.
 
@@ -52,8 +58,10 @@ in 100,000, and over longer spans by more. An input supplied for one year and
 read in a later one grows by that ratio. A property value that close to a
 price limit can land on the other side of it, and the tax bill then moves by
 the whole step at that limit. Dataset projection multiplies by the growth
-rates themselves. The exception is residential property, which reads the
-`obr.house_prices` index.
+rates themselves. There are two exceptions. Residential property reads the
+`obr.house_prices` index, and UK totals read the population index where only
+the first year stores weights. Keep that index above zero: a total that
+reaches zero stays there.
 
 The dedicated `capital_gains` growth/index paths copy GDP per capita by
 default. A simulation can instead supply a versioned aggregate gains
@@ -256,9 +264,11 @@ Changing that formula to carry every direct input would alter situation
 semantics.
 
 Source coverage and processed parameter dates are distinct. Cumulative
-economic indices compound to the last year any growth series covers, which is
-one year past `yoy_growth.yaml` because the lagged series run a year past
-their source. A series that ends sooner holds its final growth rate to that
+economic indices compound to the last year covered by growth series other
+than private pensions (normally one year past `yoy_growth.yaml`), with only
+the private pension index continuing further if needed to reflect the previous
+year's RPI. In that extra year private pensions rise, while benefit rates, tax
+thresholds and pay stay at the common end year's level. A series that ends sooner holds its final growth rate to that
 year: that is an extrapolation, and it matters more the further a series
 falls short of the horizon. Past the horizon a parameter lookup retains the
 final scalar; for a raw growth series that repeats the growth rate, but for a
