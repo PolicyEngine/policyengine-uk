@@ -29,7 +29,8 @@ class carer_support_payment(Variable):
         "only, inferred from whole multiples of the weekly rate. Where the "
         "duration is unknown the model leaves the pension out. For two "
         "partial periods it deducts the pension for the minimum overlap "
-        "their lengths require in 52 weeks. An annual balance below half "
+        "their lengths require in 52 weeks, unless another overlapping "
+        "benefit comes off too. An annual balance below half "
         "a penny is nil."
     )
     definition_period = YEAR

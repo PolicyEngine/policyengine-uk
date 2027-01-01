@@ -7,9 +7,17 @@ from policyengine_uk.variables.household.demographic.country import Country
 
 
 def counts_maternity_allowance(family, period):
-    """NI SR 1987/459 reg 40 and Sch 9 count MA independently of GB premiums."""
+    """NI SR 1987/459 reg 40 and Sch 9 count MA independently of GB premiums.
+
+    As in Great Britain, mixed-age couples keep the earlier means test until
+    the pensioner premiums (Sch 2 para 9) are modelled."""
+    person = family.members
+    pensioner = family.any(
+        person("is_claimant_or_partner", period)
+        & person("has_attained_state_pension_credit_qualifying_age", period)
+    )
     return family("income_support_counts_untaxed_benefits", period) | (
-        family.household("country", period) == Country.NORTHERN_IRELAND
+        (family.household("country", period) == Country.NORTHERN_IRELAND) & ~pensioner
     )
 
 
