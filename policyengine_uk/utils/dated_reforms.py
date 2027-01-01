@@ -956,6 +956,12 @@ def write_assignment(
     next_str = str(assignment.stop.offset(1, "day"))
     old: Timeline = list(parameter.values_list)
     first = min((entry.instant_str for entry in old), default=None)
+    if name.startswith("gov.local_authorities.council_tax.band_d.amounts."):
+        # A bounded assignment can splice the whole forecast into this list.
+        # Record publications and the Scottish historical proxy before that.
+        from policyengine_uk.data.economic_assumptions import record_publications
+
+        record_publications(parameter)
     if first is not None and start_str <= first and BACKDATED_FROM < first:
         # Processing backdates a parameter's earliest value to
         # BACKDATED_FROM, after the generation steps. A change starting on or

@@ -1203,6 +1203,22 @@ def _last_published_year(charge: Parameter) -> int:
     return int(last[:4]) + (last[5:] > "04-30")
 
 
+def record_publications(charge: Parameter):
+    """Keep the original observations separate from dated edits and forecasts."""
+    if "published_years" in charge.metadata:
+        return
+    charge.metadata["published_years"] = [
+        int(v.instant_str[:4]) + (v.instant_str[5:] > "04-30")
+        for v in charge.values_list
+        if v.value is not None
+    ]
+    if (
+        charge.name.split(".")[-1] in _SCOTTISH_COUNCILS
+        and charge.values_list[-1].instant_str == "2022-01-01"
+    ):
+        charge.metadata.setdefault("backdated_value", charge("2025"))
+
+
 def add_council_tax_indices(parameters: ParameterNode) -> ParameterNode:
     """Index published Band D charges through the economic forecast horizon."""
     band_d = parameters.gov.local_authorities.council_tax.band_d
@@ -1244,21 +1260,12 @@ def add_council_tax_indices(parameters: ParameterNode) -> ParameterNode:
         )
 
     for name, charge in band_d.amounts.children.items():
+        record_publications(charge)
         nation = "england"
         if name in _SCOTTISH_COUNCILS:
             nation = "scotland"
-            # Keep the existing pre-2022 proxy outside the published history.
-            if charge.values_list[-1].instant_str == "2022-01-01":
-                charge.metadata.setdefault("backdated_value", charge("2025"))
         elif name in _WELSH_COUNCILS:
             nation = "wales"
-        # A move into Scotland can also start in England or Wales. Record
-        # observations before backdating and projection fill in other years.
-        charge.metadata["published_years"] = [
-            int(v.instant_str[:4]) + (v.instant_str[5:] > "04-30")
-            for v in charge.values_list
-            if v.value is not None
-        ]
         # Base mode rounds half pennies up and never compounds rounded bills.
         uprating = {
             "parameter": f"{band_d.name}.{nation}_index",
@@ -1326,6 +1333,8 @@ def uprate_council_tax(
     factors = region.map(
         council_tax_bill_factors(parameters, current_year.time_period)
     ).to_numpy(copy=True)
+    suspended = pd.Series(False, index=region.index)
+    previous_basis = getattr(previous_year, "_council_tax_basis", None)
     if "local_authority" in current_year.household:
         # Use the ratio, not the level, to preserve the stored bill's band
         # and discounts. A projected or backdated charge is not an observation.
@@ -1350,12 +1359,33 @@ def uprate_council_tax(
         amounts = parameters.gov.local_authorities.council_tax.band_d.amounts
         before = _published_charges(amounts, earlier[scottish], year - 1)
         after = _published_charges(amounts, councils[scottish], year)
-        valid = (before > 0) & after.notna()
+        # LGFA 1992 ss 74 and 78: a nil charge belongs to its own year.
+        # Grow the last payable bill through that year using the original
+        # charge. Only the amount shown for the year is zero.
+        nil = {
+            name
+            for name in councils[scottish].unique()
+            if name in amounts.children and amounts.children[name](str(year)) == 0
+        }
+        suspended |= scottish & councils.isin(nil)
+        if (before == 0).any() or (after == 0).any():
+            original = (
+                parameters.baseline.gov.local_authorities.council_tax.band_d.amounts
+            )
+            before = before.mask(
+                before == 0, _published_charges(original, earlier[scottish], year - 1)
+            )
+            after = after.mask(
+                after == 0, _published_charges(original, councils[scottish], year)
+            )
+        local = (before > 0) & after.notna()
+        valid = local | earlier[scottish].isin(amounts.children)
         if valid.any():
             limit = parameters.get_child(SCOTTISH_COUNCIL_TAX_GROWTH_LIMIT)(
                 f"{year}-04-01"
             )
-            ratios = after[valid] / before[valid]
+            rows = valid.index[valid]
+            ratios = (after[valid] / before[valid]).where(local, factors[rows])
             if "council_tax_band" in current_year.household:
                 # Sections 5 and 74 of the 1992 Act set other proportions in
                 # bands E to H, and a move can change the band.
@@ -1375,7 +1405,6 @@ def uprate_council_tax(
                 nation = pd.Series("england", index=band.index)
                 nation[earlier.isin(_SCOTTISH_COUNCILS)] = "scotland"
                 nation[earlier.isin(_WELSH_COUNCILS)] = "wales"
-                rows = valid.index[valid]
                 now = _band_proportions(
                     parameters,
                     pd.Series("scotland", index=rows),
@@ -1390,15 +1419,52 @@ def uprate_council_tax(
                     old_reduced[rows].fillna(False).astype(bool),
                     year - 1,
                 )
-                # A proportion of nothing, as a charge of nothing, has no ratio.
+                suspended.loc[rows] |= now.eq(0)
+                # On national growth steps apply the band step for reforms.
+                # Leave current-law bills (including the 2017 change) alone.
+                projected = ~local.loc[rows]
+                if projected.any() or now.eq(0).any() or then.eq(0).any():
+                    base_now = _band_proportions(
+                        parameters.baseline,
+                        pd.Series("scotland", index=rows),
+                        band[rows],
+                        reduced[rows].fillna(False).astype(bool),
+                        year,
+                    )
+                    base_then = _band_proportions(
+                        parameters.baseline,
+                        nation[rows],
+                        old_band[rows],
+                        old_reduced[rows].fillna(False).astype(bool),
+                        year - 1,
+                    )
+                    unchanged = projected & now.eq(base_now) & then.eq(base_then)
+                    now = now.mask(now == 0, base_now).mask(unchanged)
+                    then = then.mask(then == 0, base_then)
                 ratios = ratios * (now / then.where(then > 0)).fillna(1)
-            # A freeze or cap holds the whole bill, also after a move.
-            ratios = _limited_scottish_factor(ratios, limit)
-            factors[valid.index[valid]] = ratios
+            # A freeze holds the bill. A cap limits the increase from the
+            # last payable bill, never the growth of a hypothetical bill.
+            if previous_basis is not None:
+                ratios *= previous_basis[2][rows]
+            if limit.in_effect and limit.maximum_bill_growth == 0:
+                suspended.loc[rows] = False
+            factors[rows] = ratios.where(
+                suspended[rows], _limited_scottish_factor(ratios, limit)
+            )
 
-    current_year.household["council_tax"] = (
-        previous_year.household["council_tax"] * factors
-    )
+    # Projection state only. Replaying from the observed tables reconstructs
+    # it, and a zero observation never acquires a positive bill.
+    bills = previous_year.household["council_tax"]
+    if previous_basis is not None:
+        bills = previous_basis[0]
+    if suspended.any():
+        # Carry the last bill and reports unchanged, accumulating the steps
+        # between their council, band and reduction and the next payable year.
+        deferred = np.where(suspended, factors, 1.0)
+        factors[suspended.to_numpy()] = 1.0
+    bills = bills * factors
+    reports = None
+    current_year.household["council_tax"] = bills
     if (
         "council_tax_benefit_reported" in previous_year.person.columns
         and "council_tax_benefit_reported" in current_year.person.columns
@@ -1411,11 +1477,22 @@ def uprate_council_tax(
             household_factors
         )
         person = current_year.person.copy()
-        person["council_tax_benefit_reported"] = (
-            previous_year.person["council_tax_benefit_reported"].to_numpy()
-            * person_factors.to_numpy()
-        )
+        reports = previous_year.person["council_tax_benefit_reported"].to_numpy()
+        if previous_basis is not None and previous_basis[1] is not None:
+            reports = previous_basis[1]
+        reports = reports * person_factors.to_numpy()
+        person["council_tax_benefit_reported"] = reports
+        if suspended.any():
+            ids = current_year.household["household_id"][suspended.to_numpy()]
+            person.loc[
+                person.person_household_id.isin(ids), "council_tax_benefit_reported"
+            ] = 0
         current_year.person = person
+    if suspended.any():
+        current_year._council_tax_basis = (bills, reports, deferred)
+        current_year.household.loc[suspended.to_numpy(), "council_tax"] = 0
+    elif hasattr(current_year, "_council_tax_basis"):
+        del current_year._council_tax_basis
     return current_year
 
 

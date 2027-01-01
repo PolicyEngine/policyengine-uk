@@ -1,0 +1,241 @@
+from types import SimpleNamespace
+
+import pandas as pd
+import pytest
+from policyengine_core.periods import instant
+
+from policyengine_uk import Simulation, parameters
+from policyengine_uk.data.economic_assumptions import uprate_council_tax
+
+TAX = "gov.local_authorities.council_tax."
+
+
+def homes(year, councils, bands, bills, reverse=False):
+    ids = list(range(len(bills)))
+    people = pd.DataFrame(
+        {
+            "person_household_id": ids * 2,
+            "council_tax_benefit_reported": [v / 2 for v in bills] + [0.0] * len(ids),
+        }
+    )
+    return SimpleNamespace(
+        time_period=str(year),
+        household=pd.DataFrame(
+            {
+                "household_id": ids,
+                "region": "SCOTLAND",
+                "local_authority": councils,
+                "council_tax_band": bands,
+                "has_council_tax_disabled_band_reduction": False,
+                "council_tax": bills,
+            }
+        ),
+        person=people.iloc[::-1] if reverse else people,
+    )
+
+
+def step(old, p, **changes):
+    new = SimpleNamespace(
+        time_period=str(int(old.time_period) + 1),
+        household=old.household.assign(**changes),
+        person=old.person.copy(),
+    )
+    uprate_council_tax(new, old, p)
+    assert set(new.household) == set(old.household)
+    return new
+
+
+@pytest.fixture(scope="module")
+def reform():
+    return Simulation(
+        reform={
+            TAX + "band_d.amounts.GLASGOW_CITY": {"2026": 0},
+            TAX + "band_ratios.scotland.H": {"2026": 3},
+        },
+        situation={"people": {"p": {"age": {2026: 35}}}},
+    ).tax_benefit_system.parameters
+
+
+def test_publications_end_before_projection(reform):
+    amount = reform.gov.local_authorities.council_tax.band_d.amounts.GLASGOW_CITY
+    assert amount.metadata["published_years"] == [2026, 2025, 2024, 2023, 2022]
+
+
+@pytest.mark.parametrize("reverse", [False, True])
+def test_last_published_year(reform, reverse):
+    old = homes(
+        2025,
+        ["CITY_OF_EDINBURGH", "GLASGOW_CITY", "GLASGOW_CITY"],
+        ["H", "D", "D"],
+        [3830.60, 1611.00, 0.0],
+        reverse,
+    )
+    # Local Government Finance Act 1992 ss 74 and 78. Edinburgh starts
+    # at 3830.60 * 1626.05 / 1563.51, with 3 / 2.45 for 2026 alone.
+    # Glasgow resumes from 1706. Both grow by 1.0386 / 1.0013 then
+    # 1.0386 / 1.0017, without rounding the stored share.
+    for expected in (
+        [4878.1506, 0.0000, 0.0000],
+        [4132.2267, 1769.5512, 0.0000],
+        [4284.4471, 1834.7368, 0.0000],
+    ):
+        old = step(old, reform)
+        assert old.household.council_tax.tolist() == pytest.approx(expected, abs=0.001)
+        reports = [v / 2 for v in expected] + [0.0000] * 3
+        if reverse:
+            reports.reverse()
+        assert old.person.council_tax_benefit_reported.tolist() == pytest.approx(
+            reports, abs=0.001
+        )
+
+
+@pytest.mark.parametrize(
+    "path,band,bill,expected",
+    [
+        ("band_d.amounts.ABERDEENSHIRE", "D", 1339.83, 1686.0400),
+        ("band_ratios.scotland.B", "B", 1042.09, 1311.3644),
+        ("disabled_band_reduction.band_a_ratio", "A", 744.35, 936.6889),
+    ],
+)
+def test_earlier_zero(path, band, bill, expected):
+    p = parameters.clone()
+    p.get_child(TAX + path).update(
+        start=instant("2023-01-01"), stop=instant("2023-12-31"), value=0
+    )
+    old = homes(2022, "ABERDEENSHIRE", band, [bill])
+    old.household["has_council_tax_disabled_band_reduction"] = band == "A"
+    old = step(old, p)
+    assert old.household.council_tax.iloc[0] == 0.0000
+    # The stored share is bill / 1339.83 (1, 7/9 or 5/9).
+    for charge in (1393.4200, 1532.7600, 1686.0400):
+        old = step(old, p)
+        assert old.household.council_tax.iloc[0] == pytest.approx(
+            bill * charge / 1339.83, abs=0.001
+        )
+    assert old.household.council_tax.iloc[0] == pytest.approx(expected, abs=0.001)
+
+
+def test_move_during_two_zero_years():
+    p = parameters.clone()
+    p.gov.local_authorities.council_tax.band_d.amounts.ABERDEENSHIRE.update(
+        start=instant("2023-01-01"), stop=instant("2024-12-31"), value=0
+    )
+    old = homes(2022, "GLASGOW_CITY", "D", [1428.00])
+    old = step(old, p, local_authority="ABERDEENSHIRE", council_tax_band="B")
+    assert old.household.council_tax.iloc[0] == 0.0000
+    old = step(old, p)
+    assert old.household.council_tax.iloc[0] == 0.0000
+    # 1532.76 * 7/9, from a full Glasgow D bill.
+    assert step(old, p).household.council_tax.iloc[0] == pytest.approx(
+        1192.1467, abs=0.001
+    )
+
+
+@pytest.mark.parametrize("window", ["2025", "2025-01-01.2025-12-31"])
+def test_moray_proxy(window):
+    years = [2015, 2016, 2017, 2018, 2019, 2021, 2025, 2026]
+    sim = Simulation(
+        reform={TAX + "band_d.amounts.MORAY": {window: 0, "2019": 1200}},
+        situation={
+            "people": {i: {"age": dict.fromkeys(years, 40)} for i in "ab"},
+            "benunits": {"b": {"members": ["a", "b"]}},
+            "households": {
+                "h": {
+                    "members": ["a", "b"],
+                    "local_authority": dict.fromkeys(years, "MORAY"),
+                    "region": dict.fromkeys(years, "SCOTLAND"),
+                    "council_tax_band": dict.fromkeys(years, "D"),
+                }
+            },
+        },
+    )
+    # Unreformed 2025 proxy, except where the earlier year itself is named.
+    expected = {2019: 1200.0000, 2025: 0.0000, 2026: 1731.1400}
+    for year in years:
+        bill = sim.calculate("simulated_council_tax_less_discounts", year)[0]
+        assert bill == pytest.approx(expected.get(year, 1573.7600), abs=0.001)
+
+
+def test_persistent_zero_and_reversal():
+    p = parameters.clone()
+    amount = p.gov.local_authorities.council_tax.band_d.amounts.GLASGOW_CITY
+    amount.update(start=instant("2026-01-01"), value=0)
+    old = homes(2025, "GLASGOW_CITY", "D", [1611.00])
+    for year in range(2026, 2029):
+        old = step(old, p)
+        assert old.household.council_tax.iloc[0] == 0.0000
+    amount.update(start=instant("2026-01-01"), value=1706)
+    base = homes(2025, "GLASGOW_CITY", "D", [1611.00])
+    assert step(base, p).household.council_tax.iloc[0] == pytest.approx(
+        1706.0000, abs=0.001
+    )
+
+
+def test_zero_in_observed_year():
+    p = parameters.clone()
+    amount = p.gov.local_authorities.council_tax.band_d.amounts.GLASGOW_CITY
+    amount.update(start=instant("2025-01-01"), stop=instant("2025-12-31"), value=0)
+    old = homes(2025, "GLASGOW_CITY", "D", [0.00, 1611.00])
+    # A positive observation still describes the original published charge.
+    assert step(old, p).household.council_tax.tolist() == pytest.approx(
+        [0.0000, 1706.0000], abs=0.001
+    )
+
+
+def test_projection_rebuilt_from_observations(reform):
+    old = homes(2025, "GLASGOW_CITY", "D", [1611.00])
+    exported = [frame.to_dict("list") for frame in (old.household, old.person)]
+    reloaded = SimpleNamespace(
+        time_period="2025",
+        household=pd.DataFrame(exported[0]),
+        person=pd.DataFrame(exported[1]),
+    )
+    for _ in range(3):
+        old = step(old, reform)
+        reloaded = step(reloaded, reform)
+        pd.testing.assert_frame_equal(
+            reloaded.household, old.household, check_exact=True
+        )
+        pd.testing.assert_frame_equal(reloaded.person, old.person, check_exact=True)
+
+
+@pytest.mark.parametrize(
+    "cap,charge,expected",
+    [
+        (0, 1100, 1000.0000),
+        (0.1, 1099.99, 1099.9900),
+        (0.1, 1100, 1100.0000),
+        (0.1, 1100.01, 1100.0000),
+    ],
+)
+def test_limit_after_zero(cap, charge, expected):
+    p = parameters.clone()
+    amount = p.gov.local_authorities.council_tax.band_d.amounts.ABERDEENSHIRE
+    for year, value in [(2024, 1000), (2025, 0), (2026, charge)]:
+        amount.update(start=instant(str(year)), value=value)
+    limit = p.gov.contrib.scotland.council_tax_growth_limit
+    limit.in_effect.update(start=instant("2026-04-01"), value=True)
+    limit.maximum_bill_growth.update(start=instant("2026-04-01"), value=cap)
+    old = homes(2024, "ABERDEENSHIRE", "D", [1000.00])
+    # A freeze holds 1000, a 10% cap allows at most 1000 * 1.1.
+    old = step(old, p)
+    assert old.household.council_tax.iloc[0] == 0.0000
+    assert step(old, p).household.council_tax.iloc[0] == pytest.approx(
+        expected, abs=0.001
+    )
+
+
+def test_zero_proportion_in_forecast():
+    p = parameters.clone()
+    share = p.gov.local_authorities.council_tax.band_ratios.scotland.D
+    share.update(start=instant("2027-01-01"), stop=instant("2027-12-31"), value=0)
+    old = homes(2026, ["GLASGOW_CITY", "CARDIFF"], "D", [1706.00, 2013.18])
+    old.household["region"] = ["SCOTLAND", "WALES"]
+    control = step(old, parameters)
+    old = step(old, p)
+    assert old.household.council_tax.iloc[0] == 0.0000
+    assert old.household.council_tax.iloc[1] == control.household.council_tax.iloc[1]
+    # 1706 * 1.0386 / 1.0013 * 1.0386 / 1.0017.
+    assert step(old, p).household.council_tax.iloc[0] == pytest.approx(
+        1834.7368, abs=0.001
+    )
