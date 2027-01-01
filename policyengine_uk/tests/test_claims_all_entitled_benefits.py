@@ -135,8 +135,8 @@ class TestPerBenefitUnit:
 
 @pytest.mark.microsimulation
 def test_survey_takeup_follows_reports_in_microdata():
-    """On the survey the flag keeps main's value, false for every family, so
-    the legacy take-up flags that read it are reporters only (review r6)."""
+    """With the survey flag false, a positive report by either claimant
+    or partner establishes tax credit take-up in these years."""
     sim = Microsimulation()
     for year in (2024, YEAR):
         flag = sim.calculate("claims_all_entitled_benefits", year).values
@@ -145,7 +145,9 @@ def test_survey_takeup_follows_reports_in_microdata():
             ("would_claim_CTC", "child_tax_credit_reported"),
             ("would_claim_WTC", "working_tax_credit_reported"),
         ):
-            reports = sim.calculate(reported, year, map_to="benunit").values > 0
+            positive = sim.calculate(reported, year).values > 0
+            owners = sim.calculate("is_claimant_or_partner", year).values
+            reports = sim.map_result(positive & owners, "person", "benunit") > 0
             claims = sim.calculate(takeup, year).values.astype(bool)
             assert np.array_equal(claims, reports), (takeup, year)
         is_reports = (
