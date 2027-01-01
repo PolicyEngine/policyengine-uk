@@ -94,8 +94,9 @@ def test_assessment_and_reports():
         dict(met=False, report=4706),
     ]
     # Support brings the enhanced premium, covering the pension. Two spare
-    # rooms cost 25%. NI compensation and ambiguous reports keep whole rent.
-    expected = [6542.0000, 6880.0000, 5662.0000] + [7662.0000] * 5
+    # rooms cost 25%. NI compensation keeps the whole rent. A report of no more
+    # than the main rate holds no component, so the room counts there too.
+    expected = [6542.0000, 6880.0000, 5662.0000, 7662.0000] + [6542.0000] * 4
     assert awards(2024, cases) == pytest.approx(expected, abs=0.001)
 
 

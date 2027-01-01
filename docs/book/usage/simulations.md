@@ -354,7 +354,7 @@ the applicable amount, in these cases:
   From 2017-18 the reduction does apply where the weeks in the work-related
   group are entered (`esa_contrib_assessed_work_related_group_weeks`), because
   they stand for an award without the component. Report a protected award as an
-  amount instead. The rent still stays whole if the other partner has an award
+  amount that holds its component instead. The rent still stays whole if the other partner has an award
   without such weeks, or has `uc_limited_capability_for_WRA`.
 - A single claimant under 25 has ESA or limited capability for work. Enter
   `housing_benefit_has_main_phase_esa` for the full allowance.
