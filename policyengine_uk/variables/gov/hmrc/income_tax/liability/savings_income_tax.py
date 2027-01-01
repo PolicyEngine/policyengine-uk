@@ -1,4 +1,5 @@
 from policyengine_uk.model_api import *
+from policyengine_uk.utils.income_tax import savings_income_rates
 
 
 class savings_income_tax(Variable):
@@ -17,7 +18,8 @@ class savings_income_tax(Variable):
     unit = GBP
 
     def formula(person, period, parameters):
-        savings_rates = parameters(period).gov.hmrc.income_tax.rates.savings
+        rates = parameters(period).gov.hmrc.income_tax.rates
+        savings_rates = savings_income_rates(rates, period.start.year)
         basic_rate_amount = person("basic_rate_savings_income", period)
         higher_rate_amount = person("higher_rate_savings_income", period)
         add_rate_amount = person("add_rate_savings_income", period)
