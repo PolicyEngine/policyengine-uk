@@ -10,11 +10,27 @@ class income_support_qualifying_disability(Variable):
 
     def formula(benunit, period, parameters):
         person = benunit.members
-        # The shared premium already recognises Scottish ADP (from 2022).
-        return (benunit("disability_premium", period) > 0) | benunit.any(
-            person("is_claimant_or_partner", period)
-            # Sch 2 para 11(1)(b)(ii) tests the award holder's own age.
-            & ~person("has_attained_state_pension_credit_qualifying_age", period)
+        adult = person("is_claimant_or_partner", period)
+        pensioner = person("has_attained_state_pension_credit_qualifying_age", period)
+        younger = adult & ~pensioner
+        mixed = (
+            (period.start.year >= 2015)
+            & benunit.any(younger)
+            & benunit.any(adult & pensioner)
+        )
+        # Sch 2 para 11(1)(b)(ii) tests the award holder's own age.
+        # The shared premium accepts these three facts at any age.
+        shared = benunit("disability_premium", period) > 0
+        own = benunit.any(
+            younger
+            & (
+                person("is_disabled_for_benefits", period)
+                | (person("adult_disability_payment", period) > 0)
+                | (person("child_disability_payment", period) > 0)
+            )
+        )
+        return where(mixed, own, shared) | benunit.any(
+            younger
             & (
                 # Sch. 2 para. 7(1)(a) looks past the overlapping benefits rules.
                 (person("sda_pre_overlap", period) > 0)
