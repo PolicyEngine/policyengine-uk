@@ -62,15 +62,32 @@ def has_disability_premium(benunit, period):
     ) | (benunit("housing_benefit_hospital_disability_premium", period) > 0)
 
 
-def support_group_adjustment(benunit, period, parameters, support):
+def support_component_weeks(benunit, period, support, work):
+    """Weeks of the support component (Sch 3 paras 21(1) and 24).
+
+    The claim for ESA and the decision on work-related activity can each be
+    the claimant's or the partner's. So an entered decision of either brings
+    the component for all weeks past the assessment phase, also where the
+    award itself is in the work-related activity group.
+    """
+    person = benunit.members
+    weeks = benunit.max(support)
+    activity = supplied_input(person, "uc_limited_capability_for_WRA", period)
+    if activity is None:
+        return weeks
+    member = person("is_claimant_or_partner", period)
+    decided = benunit.any(member & activity)
+    return where(decided, max_(weeks, benunit.max(support + work)), weeks)
+
+
+def support_group_adjustment(benunit, period, parameters, support, work):
     """Choose the higher applicable amount where either member can claim.
 
     The component can come from either member, but a claimant entitled to the
     ordinary premium gets none (Sch 3 para 22(1)). The claimant's own support
     weeks or an entered LCWRA decision bring the enhanced premium (paras 6
-    and 15(1)(a)). The decision alone gives no ESA component. One member's ESA
-    claim beside the other's LCWRA decision can bring the component too (para 21),
-    which isn't counted yet. An entered decision counts for the whole year, except
+    and 15(1)(a)). The decision alone gives no ESA component: it needs weeks past
+    the assessment phase (support_component_weeks). An entered decision counts for the whole year, except
     where the same person's assessed award goes from the assessment phase to the
     support group: then it counts for the support weeks.
     In Northern Ireland see SR 2006/405 Sch 4.
@@ -107,7 +124,8 @@ def support_group_adjustment(benunit, period, parameters, support):
     # An existing award through a disability benefit covers all 52 weeks.
     extra = where(benunit("enhanced_disability_premium", period) > 0, 0, enhanced)
 
-    component = benunit.max(support) * dwp.housing_benefit.support_component
+    component_weeks = support_component_weeks(benunit, period, support, work)
+    component = component_weeks * dwp.housing_benefit.support_component
 
     included = benunit("disability_premium", period) + benunit(
         "housing_benefit_hospital_disability_premium", period
@@ -126,7 +144,7 @@ def support_group_adjustment(benunit, period, parameters, support):
         other_claimant | (weeks == 0) | (ordinary >= through_support)
     )
     return where(
-        benunit.max(support) > 0,
+        component_weeks > 0,
         where(take_ordinary, ordinary, through_support) - included,
         where(
             open_choice,

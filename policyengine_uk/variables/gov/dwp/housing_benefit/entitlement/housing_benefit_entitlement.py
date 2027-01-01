@@ -9,6 +9,7 @@ from policyengine_uk.utils.social_rent import rent_after_size_criteria
 from policyengine_uk.utils.supplied_inputs import stored_as_input
 from policyengine_uk.variables.gov.dwp.housing_benefit._esa_components import (
     main_phase_weeks,
+    support_component_weeks,
 )
 from policyengine_uk.variables.gov.dwp.housing_benefit.applicable_income.housing_benefit_applicable_income import (
     hb_income_before_deductions,
@@ -74,6 +75,7 @@ def _applicable_amount_too_low(benunit, period, parameters):
         contrib = parameters(period).gov.dwp.ESA.contrib
         complete = (contrib.work_related_activity_component > 0) | lower_allowance
         counted = benunit.any(support > 0) | (benunit.any(work > 0) & complete)
+        counted |= support_component_weeks(benunit, period, support, work) > 0
         supported = supported & (support == 0)
     too_low = esa & ~counted & (~has_premium | lower_allowance)
     # The support component (para 24) brings the enhanced disability premium

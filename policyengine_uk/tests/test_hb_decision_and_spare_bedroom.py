@@ -9,10 +9,12 @@ WORK = "uc_limited_capability_for_work"
 ACTIVITY = "uc_limited_capability_for_WRA"
 
 
-def award(adults, bedrooms=2, reverse=False):
-    """Housing Benefit in 2024-25 on £7,000 of council rent in London."""
+def award(
+    adults, bedrooms=2, reverse=False, rent=7000, year=2024, name="housing_benefit"
+):
+    """Housing Benefit on a council rent in London, unless stated in 2024-25."""
     people = {
-        f"adult{i}": {key: {2024: value} for key, value in facts.items()}
+        f"adult{i}": {key: {year: value} for key, value in facts.items()}
         for i, facts in enumerate(adults)
     }
     if reverse:
@@ -28,7 +30,7 @@ def award(adults, bedrooms=2, reverse=False):
         "region": "LONDON",
         "tenure_type": "RENT_FROM_COUNCIL",
         "num_bedrooms": bedrooms,
-        "rent": 7000,
+        "rent": rent,
     }
     sim = Simulation(
         situation={
@@ -36,18 +38,18 @@ def award(adults, bedrooms=2, reverse=False):
             "benunits": {
                 "family": {
                     "members": members,
-                    **{key: {2024: value} for key, value in family.items()},
+                    **{key: {year: value} for key, value in family.items()},
                 }
             },
             "households": {
                 "home": {
                     "members": members,
-                    **{key: {2024: value} for key, value in home.items()},
+                    **{key: {year: value} for key, value in home.items()},
                 }
             },
         }
     )
-    return sim.calculate("housing_benefit", 2024)[0]
+    return sim.calculate(name, year)[0]
 
 
 def tenant(pension, **facts):
@@ -94,6 +96,54 @@ def test_past_claim_keeps_the_whole_rent():
     # it the applicable amount is above the pension, so £6,020 is due.
     facts = {ACTIVITY: True, "had_main_phase_esa_claim": True}
     assert award([tenant(7000, **facts)]) > 6020
+
+
+def esa(**facts):
+    """A worked-out ESA award with a full year in the work-related group."""
+    return {
+        "age": 45,
+        "esa_contrib_use_assessed_award": True,
+        "esa_contrib_assessed_conditions_met": True,
+        "esa_contrib_assessed_work_related_group_weeks": 52,
+        **facts,
+    }
+
+
+CLAIMS = {"housing_benefit_reported": 5200, "is_housing_benefit_claimant": True}
+
+
+@pytest.mark.parametrize("reverse", [False, True])
+def test_claim_of_one_partner_and_decision_of_the_other(reverse):
+    # The claimant has the award. Income £4,706 + £4,420 is below the applicable
+    # amount, 52 x (£142.25 + £47.70) = £9,877.40, so 86% of the rent is due.
+    adults = [esa(private_pension_income=4420, **CLAIMS), {"age": 44, ACTIVITY: True}]
+    assert award(adults, rent=8000, reverse=reverse) == pytest.approx(
+        6880.0000, abs=0.001
+    )
+    # The claimant has the decision, so the enhanced premium comes too:
+    # 52 x (£142.25 + £47.70 + £29.75). Income £4,706 + £6,200.
+    decided = {"age": 42, "private_pension_income": 6200, ACTIVITY: True, **CLAIMS}
+    for name, expected in (
+        ("housing_benefit_applicable_amount", 11424.4000),
+        ("housing_benefit", 7000.0000),
+    ):
+        amount = award([decided, esa()], bedrooms=1, reverse=reverse, name=name)
+        assert amount == pytest.approx(expected, abs=0.001)
+
+
+@pytest.mark.parametrize(
+    "decision, expected",
+    [
+        # 52 x (£114.85 + £36.20), and no work-related component beside it.
+        (True, 7854.6000),
+        # 52 x (£114.85 + £29.05).
+        (False, 7482.8000),
+    ],
+)
+def test_one_component_in_2016(decision, expected):
+    adults = [esa(**CLAIMS), {"age": 44, ACTIVITY: decision}]
+    amount = award(adults, year=2016, name="housing_benefit_applicable_amount")
+    assert amount == pytest.approx(expected, abs=0.001)
 
 
 @pytest.mark.parametrize("reverse", [False, True])
