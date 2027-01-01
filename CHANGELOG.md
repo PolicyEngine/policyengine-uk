@@ -1,3 +1,20 @@
+## [3.35.27] - 2027-01-01
+
+### Fixed
+
+- Household calculations no longer repeat property purchases in later years. Enter each main home, additional home or non-residential purchase for every year in which the household buys. Survey projections continue to include buyers in later years.
+- Keep the Universal Credit health element at an underlying rate of zero when a change without a new formula and a second call of the rebalancing reform follow the first.
+- Count Child Benefit towards the Universal Credit and Housing Benefit caps when a claimant elects to stop payments.
+
+
+## [3.35.26] - 2027-01-01
+
+### Fixed
+
+- Working-age couples in Scotland and Wales can keep the single severe disability premium in Council Tax Reduction when a hospital stay of more than 28 days prevents payment of a qualifying disability benefit.
+- Count qualifying UK furnished holiday let profits towards student loan repayments on tax returns through 2024-25 before testing other unearned income against the £2,000 limit.
+
+
 ## [3.35.25] - 2027-01-01
 
 ### Fixed
