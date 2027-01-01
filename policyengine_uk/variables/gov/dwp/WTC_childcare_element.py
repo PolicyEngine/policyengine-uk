@@ -1,5 +1,8 @@
 from policyengine_uk.model_api import *
 from policyengine_uk.variables.gov.dwp._tax_credit_periods import (
+    birth_offsets,
+    child_ends,
+    child_intervals,
     childcare_days,
     childcare_end_year,
     worker_days,
@@ -16,7 +19,7 @@ from policyengine_uk.variables.gov.dwp._tax_credit_rates import (
 MINIMUM_WEEKLY_CHANGE = 10
 
 
-def daily_childcare(benunit, period, parameters):
+def daily_childcare(benunit, period, parameters, *, present=None):
     """Unrounded daily pence before and after the last eligible Saturday.
 
     A new relevant period needs a fall of £10 or more in the weekly charge, or
@@ -50,11 +53,46 @@ def daily_childcare(benunit, period, parameters):
         )
         return amount, week
 
+    if present is not None:
+        return daily(child & present)
     before, week_before = daily(child)
     continuing = childcare_end_year(person, period, parameters) > period.start.year
     after, week_after = daily(child & continuing)
     small = (week_after > 0) & (week_before - week_after < MINIMUM_WEEKLY_CHANGE)
     return before, where(small, before, after)
+
+
+def birth_periods(benunit, period, parameters, starts, ends, work, dependent, care):
+    """Reg 7 boundaries, retaining intermediate CTC changes for reg 8."""
+    person = benunit.members
+    days = days_in_tax_year(period)
+    if np.any(care):
+        continuing = childcare_end_year(person, period, parameters) > period.start.year
+    previous_week = previous_rate = 0
+    previous_parent = np.zeros(benunit.count, dtype=bool)
+    intervals = child_intervals(benunit, period, starts, ends, care=True)
+    for start, end, present in intervals:
+        parent = benunit.any(present)
+        active = parent | (work == days)
+        changed = (parent != previous_parent) & ((work < days) | dependent)
+        if np.any(care):
+            still_young = continuing | benunit.project(start < childcare_days(period))
+            born = starts <= benunit.project(start)
+            rate, week = daily_childcare(
+                benunit, period, parameters, present=born & still_young
+            )
+            week = where(active & care, week, 0)
+            update = (
+                (week == 0)
+                | (previous_week == 0)
+                | (np.abs(week - previous_week) >= MINIMUM_WEEKLY_CHANGE)
+            )
+            previous_week = where(update, week, previous_week)
+            rate = where(update, where(week > 0, rate, 0), previous_rate)
+            changed |= rate != previous_rate
+            previous_rate = rate
+        yield start, end, present, parent, active, previous_rate, changed
+        previous_parent = parent
 
 
 class WTC_childcare_element(Variable):
@@ -65,8 +103,10 @@ class WTC_childcare_element(Variable):
         "The family's average weekly charge, a fifty-second of its annual "
         "qualifying charges, is rounded up to a whole pound. Charges are "
         "reassessed after the week containing 1 September if they fall by £10 "
-        "or more a week, or to nil. An annual amount counts as spread evenly "
-        "over the year, so enter the weekly charge times 52. Period costs are "
+        "or more a week, or to nil. Working Tax Credit needs each child's "
+        "weekly charge times 52, while other programmes use actual spending, "
+        "so one entry cannot represent both for care starting partway through "
+        "the year at birth. Period costs are "
         "capped by the number of eligible children with paid charges, at a daily "
         "limit rounded up to the penny. Charges entered on a claimant are treated "
         "as unallocated family charges and use the one-child cap unless at least "
@@ -106,4 +146,21 @@ class WTC_childcare_element(Variable):
         first = min_(parent_days(benunit, period, parameters), end)
         pence = rounded_up(early * first) + rounded_up(early * (end - first))
         pence += rounded_up(late * (days - end))
+        starts = birth_offsets(person, period, parameters)
+        if np.any(starts) and np.any(early):
+            ends = child_ends(person, period, parameters)
+            affected = benunit.any((starts > 0) & (ends > 0))
+            dependent = (benunit("WTC_lone_parent_element", period) > 0) | (
+                (benunit("WTC_worker_element", period) > 0)
+                & ~benunit.any(
+                    claimant & (person("weekly_hours", period) >= WTC.min_hours.default)
+                )
+            )
+            total = pending = 0.0
+            for start, stop, _, _, _, rate, changed in birth_periods(
+                benunit, period, parameters, starts, ends, days, dependent, early > 0
+            ):
+                total += where(changed, rounded_up(pending), 0)
+                pending = where(changed, 0, pending) + rate * (stop - start)
+            pence = where(affected, total + rounded_up(pending), pence)
         return meets_work_test * pence / 100
