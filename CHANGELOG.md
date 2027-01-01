@@ -1,3 +1,15 @@
+## [3.35.32] - 2027-01-01
+
+### Fixed
+
+- PIP and Adult Disability Payment now use a person's own points or earlier award when someone else in the home supplies an award category. Vehicle duty no longer counts older points after an entered end of the Scottish award.
+- Housing Benefit now applies the social-sector spare-room reduction to assessed work-related ESA awards at age 25 and over and when main phase is confirmed, unless the family has a child, or the other partner has an award without such weeks or limited capability for work-related activity.
+- Gave Gift Aid donors the 2015-16 dividend credit on dividends that lose the personal allowance because of the gift, so they pay less tax.
+  Accounted for the dividend credit when assessing Housing Benefit for pensioners with reported payroll tax.
+  Read income tax parameters at the start of years that begin outside January.
+- Apply the Income Support pensioner premium to mixed-age couples without stacking ordinary or enhanced disability premiums. Count eligible couples’ Working Tax Credit alongside the pensioner premium. In Great Britain, count relevant payments even when the Incapacity Benefit term is unknown and use only the younger adult’s disability for the couple’s disability earnings disregard. Retain the previous Northern Ireland calculation for couples with uncounted payments.
+
+
 ## [3.35.31] - 2027-01-01
 
 ### Fixed
