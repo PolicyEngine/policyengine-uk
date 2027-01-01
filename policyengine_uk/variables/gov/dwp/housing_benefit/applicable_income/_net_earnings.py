@@ -19,6 +19,7 @@ from policyengine_uk.utils.supplied_inputs import set_model_value, stored_as_inp
 from policyengine_uk.variables.gov.dwp.pension_credit.pension_credit_earnings_income_tax import (
     NO_EARNINGS,
     PRE_CHARGE_TAX,
+    calculated_income_tax,
     earnings_sources,
     person_variable_with_inputs,
 )
@@ -226,11 +227,22 @@ def payroll_tax_beyond_the_estimate(
         use_report = use_report & ~in_deduction
     if not use_report.any():
         return np.zeros(person.count)
-    estimate = max_(
-        0,
-        person("income_tax_before_winter_fuel_payment_charge", period)
-        - person("pension_credit_income_tax_without_earnings", period),
-    )
+    without_earnings = supplied_tax_input(person, NO_EARNINGS, period)
+    if without_earnings is None:
+        # The couple doesn't choose again about the Marriage Allowance: an
+        # election that only the missing pay brings is tax that nobody owes.
+        # The employer also takes the tax on benefits in kind from the pay.
+        pay = [*earnings_sources(parameters, period, NO_EARNINGS), "benefits_in_kind"]
+        election = "makes_marriage_allowance_election"
+        without_earnings = calculated_income_tax(
+            person,
+            period,
+            {
+                **dict.fromkeys(pay, np.zeros(person.count)),
+                election: person(election, period),
+            },
+        )
+    estimate = max_(0, person(PRE_CHARGE_TAX, period) - without_earnings)
     return where(use_report, max_(0, tax - estimate), 0)
 
 
