@@ -128,6 +128,46 @@ def test_childcare_limit_changes_after_two_higher_months():
     )
 
 
+@pytest.mark.parametrize(
+    "year,pay,pension,childcare,amount,expected",
+    [
+        # Below the floor all year. 2023-24: 5 * 953.32 + 7 * 683.74 of
+        # ordinary maximum, 5 * 1062.50 + 7 * 950.92 of childcare and
+        # 2 * 456.89. 2026-27: 5 * 1080.72 + 7 * 728.84 + 2 * 514.71.
+        (2023, 6000, 0, 15000, 881.83, 22435.5000),
+        (2026, 6000, 0, 0, 993.20, 11534.9000),
+        # 2 * (1080.72 + 514.71 - 750) + 3 * (1080.72 - 750). From September
+        # the maximum is 728.84.
+        (2026, 0, 9000, 0, 993.20, 2683.0200),
+        (2026, 0, 10800, 0, 993.20, 1933.0200),  # The same with 900.
+        (2026, 0, 14400, 0, 993.20, 790.8600),  # 2 * (1595.43 - 1200)
+    ],
+)
+@pytest.mark.parametrize("reverse", [False, True])
+def test_sibling_who_leaves_school(
+    year, pay, pension, childcare, amount, expected, reverse
+):
+    facts = family(pension, "HIGHER", amount, year=year)
+    facts["people"]["parent"]["employment_income"] = {year: pay}
+    facts["people"]["child"]["childcare_expenses"] = {year: childcare}
+    facts["people"]["leaver"] = {
+        "age": {year: 16},
+        "months_since_last_birthday": {year: 7},
+        "current_education": {year: "NOT_IN_EDUCATION"},
+    }
+    if reverse:
+        facts["people"] = dict(reversed(facts["people"].items()))
+    members = list(facts["people"])
+    facts["benunits"]["family"]["members"] = members
+    facts["households"]["home"]["members"] = members
+    sim = Simulation(situation=facts)
+    # Both additions of £514.71 (£456.89) fall before September. Above about
+    # £16,384 the 32-bit total is stored to the nearest 0.002.
+    assert sim.calculate("universal_credit", year)[0] / 52 == pytest.approx(
+        expected / 52, abs=0.001
+    )
+
+
 def test_student_income_in_higher_months():
     facts = family(9883.68, "HIGHER", 993.20, scotland=True)
     facts["people"]["parent"]["student_loan_counted_for_benefits"] = {2026: 3000}

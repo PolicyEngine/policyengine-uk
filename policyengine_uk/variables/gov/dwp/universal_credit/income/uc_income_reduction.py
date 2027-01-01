@@ -42,6 +42,10 @@ class uc_income_reduction(Variable):
                 # the ordinary calculation where the floor never binds.
                 difference = maximum.astype(float) + adjustment - total
                 straddles = (difference.min(axis=0) < 0) & (difference.max(axis=0) > 0)
+                # On one side of September the additions of its own months
+                # can differ from the year's mean in the maximum.
+                own = period_total(group, period, adjustment)
+                straddles |= (np.abs(own) > MONTHS_IN_YEAR * HALF_PENNY) & (total > 0)
                 if straddles.any():
                     awards = monthly_award_before_student_income(
                         group, period, parameters

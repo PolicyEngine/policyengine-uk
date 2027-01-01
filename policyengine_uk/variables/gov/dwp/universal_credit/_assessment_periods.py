@@ -18,7 +18,6 @@ from policyengine_uk.utils.single_precision import exact_amount
 from policyengine_uk.utils.supplied_inputs import is_supplied_input, supplied_input
 from policyengine_uk.utils.uc_assessment_periods import assessment_period_values
 from policyengine_uk.utils.uc_childcare_charges import uc_childcare_charges
-from policyengine_uk.utils.uc_disabled_child import award_shares
 from policyengine_uk.utils.uc_september import (
     APRIL_TO_AUGUST,
     calendar_periods,
@@ -98,6 +97,13 @@ def allowance_adjustment_by_period(benunit, period, parameters):
     return uplift.amount * (MONTHS_IN_YEAR * (months < uplift.months) - uplift.months)
 
 
+def whole_months(amount, rate):
+    """How many monthly rates a year's addition holds, at most twelve."""
+    if rate <= 0:
+        return np.zeros_like(amount)
+    return np.clip(np.rint(amount / rate), 0, MONTHS_IN_YEAR)
+
+
 def disabled_child_adjustment(benunit, period, parameters):
     """Reg 24 additions in annual units less their annual totals, by month."""
     person = benunit.members
@@ -128,17 +134,18 @@ def disabled_child_adjustment(benunit, period, parameters):
         partial &= ~september_leavers(person, period, crossing)
     if not partial.any():
         return None
-    lower_share, higher_share = award_shares(person, period, parameters)
     # Dates are unknown. All children start together, higher months first,
-    # then lower months, then months without an addition.
+    # then lower months, then months without an addition. A calculated
+    # addition is a whole number of monthly rates, so it shows the months.
     month = np.arange(MONTHS_IN_YEAR)[:, None]
-    start = np.rint(12 * higher_share)
+    higher_months = whole_months(higher, high_rate)
+    lower_months = whole_months(lower, low_rate)
+    start = np.minimum(higher_months, MONTHS_IN_YEAR - lower_months)
     adjustment = 0
-    for name, amount, rate, share, first in (
-        (high, higher, high_rate, higher_share, 0),
-        (low, lower, low_rate, lower_share, start),
+    for name, amount, rate, count, first in (
+        (high, higher, high_rate, higher_months, 0),
+        (low, lower, low_rate, lower_months, start),
     ):
-        count = np.rint(12 * share)
         active = partial & (amount > 0) & (count > 0) & (count < 12)
         if not active.any() or variables[name].baseline_variable is not None:
             continue
