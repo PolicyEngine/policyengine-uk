@@ -47,6 +47,24 @@ def test_tax_credit_reports_leave_other_claims_open():
     assert hb[3] == hb[4] > 0
 
 
+def test_a_family_that_declines_universal_credit_gets_what_it_reports():
+    couple = dict(adults=[35, 36], children=[2, 8], tenure="RENT_FROM_COUNCIL", hb=1)
+    homes = situation(2016, [couple, dict(couple, would_claim_uc=False)])
+    for home in homes["households"].values():
+        home["rent"] = {2016: 4160}
+    sim = Simulation(situation=homes)
+    # Main pays the second couple its Housing Benefit alone. The first would
+    # have had Universal Credit there: now £114.85 x 52 and £16.74 x 365.
+    for name, paid in {
+        "housing_benefit": [4160, 4160],
+        "jsa_income": [5972.2000, 0],
+        "child_tax_credit": [6110.1000, 0],
+    }.items():
+        np.testing.assert_allclose(
+            sim.calculate(name, 2016), paid, atol=0.001, rtol=0, err_msg=name
+        )
+
+
 def test_new_work_related_claim_after_april_2017():
     homes = situation(
         2017,

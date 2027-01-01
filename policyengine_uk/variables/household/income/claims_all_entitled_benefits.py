@@ -19,7 +19,10 @@ class claims_all_entitled_benefits(Variable):
         "after its abolition: it records the family's claiming history. A Universal "
         "Credit report doesn't count where nobody could claim it yet "
         "(is_universal_credit_in_operation). In Northern Ireland in 2015-16 "
-        "to 2017-18 before rollout, working-age families default to true. "
+        "to 2017-18 before rollout, a report closes nothing else for a "
+        "working-age family that would claim Universal Credit "
+        "(would_claim_uc). For one that wouldn't, its reports stay the "
+        "complete set. "
         "Individual benefits still apply their own claim restrictions. "
         "Council Tax "
         "Reduction, Pension Credit and Child Benefit are not among these "
@@ -56,7 +59,13 @@ class claims_all_entitled_benefits(Variable):
         universal_credit = add(benunit, period, ["universal_credit_reported"])
         in_operation = benunit("is_universal_credit_in_operation", period)
         if 2015 <= period.start.year <= 2017 and not in_operation.all():
-            # Reports identify individual awards, not a refusal of other help.
-            working_age = ~benunit("meets_pension_credit_age_conditions", period)
-            older_benefits = where(~in_operation & working_age, 0, older_benefits)
+            # The older benefits stand in for the Universal Credit that a
+            # family would claim but can't yet. A family that wouldn't claim
+            # it still has just what it reports.
+            instead = (
+                ~in_operation
+                & benunit("would_claim_uc", period)
+                & ~benunit("meets_pension_credit_age_conditions", period)
+            )
+            older_benefits = where(instead, 0, older_benefits)
         return older_benefits + universal_credit * in_operation < 1
