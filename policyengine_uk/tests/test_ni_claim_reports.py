@@ -124,16 +124,21 @@ def test_annual_pay_and_unspecified_relationship():
 def test_reporting_one_tax_credit_does_not_add_the_other():
     """Declining UC leaves one credit alone unless all claims are explicit."""
     units = [dict(LONE_PARENT, wtc=100, ctc=0), dict(LONE_PARENT, wtc=0, ctc=100)]
-    for entered, expected in (
-        (False, [[2_493.70, 0], [0, 6_110.10]]),
-        (True, [[2_493.70, 6_110.10]] * 2),
+    # £4,781.50 less £2,287.80 WTC taper, plus £16.74 x 365 CTC.
+    both = [[2_493.7000, 6_110.1000]] * 2
+    reported = [[2_493.7000, 0], [0, 6_110.1000]]
+    for willing, entered, expected in (
+        (False, None, reported),
+        (True, None, both),
+        (False, True, both),
+        (True, True, both),
+        (True, False, reported),
     ):
         homes = situation(2016, units)
         for unit in homes["benunits"].values():
-            unit["would_claim_uc"] = {2016: False}
-        if entered:
-            for unit in homes["benunits"].values():
-                unit["claims_all_entitled_benefits"] = {2016: True}
+            unit["would_claim_uc"] = {2016: willing}
+            if entered is not None:
+                unit["claims_all_entitled_benefits"] = {2016: entered}
         sim = Simulation(situation=homes)
         paid = [
             sim.calculate(n, 2016) for n in ("working_tax_credit", "child_tax_credit")

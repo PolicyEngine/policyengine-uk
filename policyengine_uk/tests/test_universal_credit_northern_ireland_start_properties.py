@@ -223,12 +223,17 @@ OUTPUTS = [
     year=st.integers(2015, 2017),
 )
 def test_before_the_start_the_claim_flag_changes_nothing(units, year):
-    """No award before the start, and the same legacy awards as a family that
-    would not claim Universal Credit."""
+    """No UC before rollout. A working-age family willing to claim UC
+    that reports one credit gets the same treatment as reporting both."""
     drawn = Simulation(situation=situation(year, units))
-    never = Simulation(
-        situation=situation(year, [dict(u, would_claim_uc=False) for u in units])
-    )
+    pension = drawn.calculate("meets_pension_credit_age_conditions", year)
+    controls = []
+    for unit, older in zip(units, pension):
+        control = dict(unit, would_claim_uc=False)
+        if not older and unit["would_claim_uc"] and (unit["ctc"] or unit["wtc"]):
+            control.update(ctc=1000, wtc=1000)
+        controls.append(control)
+    never = Simulation(situation=situation(year, controls))
     assert not drawn.calculate("claims_universal_credit", year).any()
     assert not drawn.calculate("universal_credit", year).any()
     for name in OUTPUTS:
