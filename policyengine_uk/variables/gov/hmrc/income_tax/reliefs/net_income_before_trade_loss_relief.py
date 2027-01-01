@@ -5,6 +5,22 @@ from policyengine_uk.utils.income_tax import (
 from policyengine_uk.utils.single_precision import exact_amount_if_unique
 
 
+def income_before_trade_loss_relief(person, period, parameters):
+    """The components of income added up to the penny, before it is stored."""
+    p = parameters(period)
+    # A person whose income is exactly a limit must not be a fraction of a
+    # penny above it, so add the amounts the stored numbers stand for.
+    income = add_exact_with_statutory_marriage_allowance(
+        person,
+        period,
+        p.gov.hmrc.income_tax.adjusted_net_income_components,
+        "adjusted_net_income_components",
+    )
+    if p.gov.contrib.ubi_center.basic_income.interactions.include_in_taxable_income:
+        income = income + exact_amount_if_unique(person("basic_income", period))
+    return income
+
+
 class net_income_before_trade_loss_relief(Variable):
     value_type = float
     entity = Person
@@ -26,15 +42,4 @@ class net_income_before_trade_loss_relief(Variable):
     )
 
     def formula(person, period, parameters):
-        p = parameters(period)
-        # A person whose income is exactly a limit must not be a fraction of a
-        # penny above it, so add the amounts the stored numbers stand for.
-        income = add_exact_with_statutory_marriage_allowance(
-            person,
-            period,
-            p.gov.hmrc.income_tax.adjusted_net_income_components,
-            "adjusted_net_income_components",
-        )
-        if p.gov.contrib.ubi_center.basic_income.interactions.include_in_taxable_income:
-            income = income + exact_amount_if_unique(person("basic_income", period))
-        return income
+        return income_before_trade_loss_relief(person, period, parameters)

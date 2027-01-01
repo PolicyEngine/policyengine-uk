@@ -267,3 +267,141 @@
       home: {members: [other, claimant, partner], region: SCOTLAND}
   output:
     winter_heating_payment: [0, 55.05]
+
+- name: Case 21, An entered ESA award needs no personal report.
+  period: 2023
+  absolute_error_margin: 0.01
+  input:
+    age: 45
+    region: SCOTLAND
+    esa_includes_support_component: true
+    esa_income: 4000
+    universal_credit: 0
+  output:
+    winter_heating_payment: 55.05
+
+- name: Case 22, A young adult has an independent support group award.
+  period: 2023
+  absolute_error_margin: 0.01
+  input:
+    people:
+      a: {age: 48}
+      b: {age: 46}
+      c: {age: 20, esa_income_reported: 4000, esa_includes_support_component: true}
+    benunits:
+      family: {members: [a, b, c], would_claim_uc: false}
+    households:
+      home: {members: [a, b, c], region: SCOTLAND}
+  output:
+    winter_heating_payment: 55.05
+
+- name: Case 23, A partner's closed report does not identify the current payee.
+  period: 2025
+  absolute_error_margin: 0.01
+  input:
+    people:
+      a: {age: 48, esa_includes_support_component: true}
+      b: {age: 46, esa_income_reported: 3000, esa_income_report_closed: true}
+    benunits:
+      family: {members: [a, b], esa_income: 4000, would_claim_uc: false}
+    households:
+      home: {members: [a, b], region: SCOTLAND}
+  output:
+    winter_heating_payment: 59.75
+
+- name: Case 24, Only the independent claimant has a qualifying award.
+  period: 2025
+  absolute_error_margin: 0.01
+  input:
+    people:
+      a: {age: 48, esa_income_reported: 3600, esa_includes_support_component: false}
+      b: {age: 46, esa_includes_support_component: true}
+      c: {age: 20, esa_income_reported: 3000, esa_includes_support_component: true}
+    benunits:
+      family: {members: [a, b, c], would_claim_uc: false}
+    households:
+      home: {members: [a, b, c], region: SCOTLAND}
+  output:
+    esa_income: 6600
+    winter_heating_payment: 59.75
+
+- name: Case 25, Two separate awards in one family and a closed award in another.
+  period: 2025
+  absolute_error_margin: 0.01
+  input:
+    people:
+      c: {age: 20, esa_income_reported: 3000, esa_includes_support_component: true}
+      b: {age: 46}
+      a: {age: 48, esa_income_reported: 3600, esa_includes_support_component: true}
+      d: {age: 42, esa_income_reported: 4000, esa_income_report_closed: true, esa_includes_support_component: true}
+    benunits:
+      family: {members: [c, b, a], would_claim_uc: false}
+      other: {members: [d], would_claim_uc: false}
+    households:
+      home: {members: [c, b, a, d], region: SCOTLAND}
+  output:
+    winter_heating_payment: [119.50, 0]
+
+- name: Case 26, Reversed couple beside an independent award in Wales.
+  period: 2025
+  absolute_error_margin: 0.01
+  input:
+    people:
+      b: {age: 46, esa_income_reported: 3000, esa_income_report_closed: true}
+      a: {age: 48, esa_income_reported: 0, esa_income_report_closed: false, esa_includes_support_component: true}
+      x: {age: 48}
+      y: {age: 46}
+      z: {age: 20, esa_income_reported: 3000, esa_includes_support_component: true}
+    benunits:
+      family: {members: [b, a], esa_income: 4000, would_claim_uc: false}
+      other: {members: [x, y, z], esa_income: 3000, would_claim_uc: false}
+    households:
+      home: {members: [b, a], region: SCOTLAND}
+      elsewhere: {members: [x, y, z], region: WALES}
+  output:
+    winter_heating_payment: [59.75, 0]
+
+- name: Case 27, An explicit UC claim ends even an entered ESA award.
+  period: 2023
+  absolute_error_margin: 0.01
+  input:
+    age: 45
+    region: SCOTLAND
+    esa_includes_support_component: true
+    esa_income: 4000
+    claims_universal_credit: true
+    universal_credit: 0
+  output:
+    winter_heating_payment: 0
+
+- name: Case 28, Only a positive independent award after tariff income qualifies.
+  period: 2025
+  absolute_error_margin: 0.01
+  input:
+    people:
+      a: {age: 48}
+      b: {age: 46}
+      below: {age: 22, esa_income_reported: 51.99, esa_includes_support_component: true}
+      equal: {age: 21, esa_income_reported: 52, esa_includes_support_component: true}
+      above: {age: 20, esa_income_reported: 52.01, esa_includes_support_component: true}
+    benunits:
+      family: {members: [a, b, below, equal, above], esa_income_tariff_income: 52, would_claim_uc: false}
+    households:
+      home: {members: [a, b, below, equal, above], region: SCOTLAND}
+  output:
+    winter_heating_payment: 59.75
+
+- name: Case 29, A partial-year independent award ends before November.
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    people:
+      a: {age: 48}
+      b: {age: 46}
+      c: {age: 20, esa_income_reported: 4000, esa_includes_support_component: true}
+    benunits:
+      family: {members: [a, b, c], would_claim_uc: false}
+    households:
+      home: {members: [a, b, c], region: SCOTLAND}
+  output:
+    winter_heating_payment: 0
