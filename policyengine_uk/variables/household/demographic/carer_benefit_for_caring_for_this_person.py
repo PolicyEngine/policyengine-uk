@@ -43,7 +43,8 @@ class carer_benefit_for_caring_for_this_person(Variable):
         "carers in the home care, and, before Universal Credit's carer element "
         "counted there, whose carer is left out. "
         "council_tax_reduction_pensioner_severe_disability_premium reads it, "
-        "for a couple whom the hospital rules reach."
+        "and so does council_tax_reduction_severe_disability_premium in "
+        "Scotland and Wales, for a couple whom the hospital rules reach."
     )
     definition_period = YEAR
     reference = (

@@ -8,8 +8,12 @@ from policyengine_uk.variables.gov.local_authorities.council_tax_reduction._hosp
     stated_carer_benefit_counts,
     stopped_benefit_counts,
 )
+from policyengine_uk.variables.gov.local_authorities.council_tax_reduction.council_tax_reduction_pensioner import (
+    welsh_mixed_age_applicant,
+)
 from policyengine_uk.variables.gov.local_authorities.council_tax_reduction.working_age._applicant import (
     possible_applicants,
+    working_age_applicant_or_partner,
 )
 
 
@@ -85,10 +89,18 @@ class council_tax_reduction_pensioner_severe_disability_premium(Variable):
         return hospital_premium(benunit, period, parameters, baseline)
 
 
-def hospital_premium(benunit, period, parameters, baseline, *, welsh_working_age=False):
-    """WSI 2013/3029 Sch 7 para 11(5) mirrors the pensioner hospital rule."""
+def hospital_premium(benunit, period, parameters, baseline, *, working_age=False):
+    """Apply the couple-only hospital rule and its single-rate limit.
+
+    WSI 2013/3029 Sch 7 para 11(5), SSI 2012/303 Sch 1 para 11(5)
+    and SSI 2021/249 Sch 1 para 13(5) mirror the pensioner rule.
+    """
     person = benunit.members
-    claimant_or_partner = person("is_claimant_or_partner", period)
+    claimant_or_partner = (
+        working_age_applicant_or_partner(person, period)
+        if working_age
+        else person("is_claimant_or_partner", period)
+    )
     aa_or_dla_stopped = person(
         "would_receive_aa_or_dla_care_but_for_hospital_stay", period
     )
@@ -114,8 +126,19 @@ def hospital_premium(benunit, period, parameters, baseline, *, welsh_working_age
         # reg 1(3)), Pension Age Disability Payment and Carer Support Payment from
         # 2025-26 (SI 2025/39 reg 1(3)) and Scottish Adult Disability Living
         # Allowance from 2026-27 (SI 2026/27). Wales lists none of them.
-        adult_payment_counts = scotland | (england & (year >= 2023))
-        support_payment_counts = scotland | (england & (year >= 2025))
+        if working_age:
+            # At the April snapshot, SSI 2021/249 Sch 1 para 13 as made
+            # lists CDP. ADP follows in the amended list, then PADP and
+            # Scottish adult DLA. Wales lists none of these payments.
+            adult_payment_counts = scotland & (year >= 2022)
+            support_payment_counts = scotland & (year >= 2024)
+            pension_age_payment_counts = scotland & (year >= 2025)
+            scottish_adult_dla_counts = scotland & (year >= 2025)
+        else:
+            adult_payment_counts = scotland | (england & (year >= 2023))
+            support_payment_counts = scotland | (england & (year >= 2025))
+            pension_age_payment_counts = scotland | (england & (year >= 2025))
+            scottish_adult_dla_counts = scotland | (england & (year >= 2026))
         element = parameters(
             period
         ).gov.local_authorities.council_tax_reduction.pensioners.severe_disability_premium_counts_uc_carer_element
@@ -132,8 +155,8 @@ def hospital_premium(benunit, period, parameters, baseline, *, welsh_working_age
                 person,
                 period,
                 adult_payment_counts=adult_payment_counts,
-                pension_age_payment_counts=scotland | (england & (year >= 2025)),
-                scottish_adult_dla_counts=scotland | (england & (year >= 2026)),
+                pension_age_payment_counts=pension_age_payment_counts,
+                scottish_adult_dla_counts=scottish_adult_dla_counts,
             )
         )
         # SI 2012/2885 Sch 2 para 6(7)(d); WSI 2013/3029 Sch 2 para 6(7)(d);
@@ -153,6 +176,9 @@ def hospital_premium(benunit, period, parameters, baseline, *, welsh_working_age
                 person, period, parameters, [child_payment, "adp_daily_living"]
             )
         )
+        if working_age:
+            # Scotland lists CDP for either adult and for residents.
+            unlisted_only = wales & unlisted_only
         receives_shared = person(
             "receives_severe_disability_premium_qualifying_benefit", period
         )
@@ -199,7 +225,7 @@ def hospital_premium(benunit, period, parameters, baseline, *, welsh_working_age
         p = parameters(period).gov.dwp.disability_premia
         barred_by_resident = benunit(
             "has_non_dependant_for_council_tax_reduction_severe_disability_premium"
-            if welsh_working_age
+            if working_age
             else "has_non_dependant_for_severe_disability_premium",
             period,
         ) | _has_counted_resident(
@@ -268,8 +294,16 @@ def hospital_premium(benunit, period, parameters, baseline, *, welsh_working_age
             amount,
         )
         rules_apply = rules_apply | changed
-        if welsh_working_age:
-            return where(both_partners_qualify & rules_apply, amount, baseline)
+        if working_age:
+            # Preserve the existing Welsh mixed-age route for a stopped
+            # carer award alone. Other couples need a stopped disability award.
+            covered = benunit.any(welsh_mixed_age_applicant(benunit, period)) | (
+                benunit("council_tax_reduction_devolved_working_age", period)
+                & benunit.any(claimant_or_partner & benefit_stopped)
+            )
+            return where(
+                covered & both_partners_qualify & rules_apply, amount, baseline
+            )
         return where(
             benunit("council_tax_reduction_pensioner", period)
             & benunit.any(england | scotland | wales)
