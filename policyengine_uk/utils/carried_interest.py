@@ -16,6 +16,7 @@ def assessed_without_carried_interest(population, period, variable):
     """
     from policyengine_uk.variables.gov.dwp.pension_credit.pension_credit_earnings_income_tax import (
         person_variable_with_inputs,
+        reads_variables_only,
     )
 
     simulation = population.simulation
@@ -24,6 +25,7 @@ def assessed_without_carried_interest(population, period, variable):
         return None
     key = population.entity.key
 
+    @reads_variables_only
     def assess(person, period):
         return person.simulation.populations[key](variable, period)
 

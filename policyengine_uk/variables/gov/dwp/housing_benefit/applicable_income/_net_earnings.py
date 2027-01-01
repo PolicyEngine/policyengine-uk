@@ -23,6 +23,7 @@ from policyengine_uk.variables.gov.dwp.pension_credit.pension_credit_earnings_in
     calculated_income_tax,
     earnings_sources,
     person_variable_with_inputs,
+    reads_variables_only,
 )
 from policyengine_uk.variables.household.demographic.country import Country
 
@@ -68,6 +69,9 @@ def without_excluded_basic_income(*, ctr=False):
                 if np.array_equal(amount, retained):
                     return assessment(benunit, period, parameters, *args)
 
+            # It sets only a tracer, which on the benefit unit's own simulation
+            # is the one it has.
+            @reads_variables_only
             def adjusted(person, period):
                 # This callback runs inside the original formula. Keep its
                 # calculation stack so enum inputs stay encoded (Simulation.calculate).

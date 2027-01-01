@@ -17,6 +17,7 @@ from policyengine_uk.variables.gov.dwp.pension_credit.pension_credit_earnings_in
     PRE_CHARGE_TAX,
     adjusted_assessment,
     person_variable_with_inputs,
+    reads_variables_only,
 )
 
 # Rebuild dependent bases on both sides of a comparison, even if supplied.
@@ -186,6 +187,7 @@ def tax_on_disregarded_income(
     return min_(removed, max_(0, deductible))
 
 
+@reads_variables_only
 def _capital_tax(person, period):
     return legacy_means_test_tax_split(person, period)["capital_after_reductions"]
 

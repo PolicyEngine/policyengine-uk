@@ -17,6 +17,9 @@ from policyengine_uk.variables.gov.dwp.housing_benefit.applicable_income._net_ea
     legacy_national_insurance,
     payroll_tax_beyond_the_estimate,
 )
+from policyengine_uk.variables.gov.dwp.pension_credit.pension_credit_earnings_income_tax import (
+    reads_variables_only,
+)
 from policyengine_uk.variables.gov.dwp.legacy_benefits_home_letting_income import (
     tax_on_disregarded_non_dependant_rent,
 )
@@ -35,6 +38,7 @@ def taxable_part_2_income(person, period, counted):
         return {}
     letting = person("taxable_rent_a_room_income", period)
 
+    @reads_variables_only
     def taxable(people, period):
         return {
             # Rent for letting part of the home is counted separately.

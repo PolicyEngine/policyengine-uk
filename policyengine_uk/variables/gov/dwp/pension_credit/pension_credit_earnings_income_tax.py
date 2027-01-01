@@ -1,7 +1,8 @@
 import copy
+from itertools import combinations
 
 from policyengine_uk.model_api import *
-from policyengine_uk.utils.household_subset import household_subset
+from policyengine_uk.utils.household_subset import WHOLE_POPULATION, household_subset
 from policyengine_uk.utils.income_tax import supplied_tax_input
 from policyengine_uk.utils.legacy_means_test_tax import TAXED_BUT_NOT_COUNTED_BENEFITS
 from policyengine_uk.utils.pension_credit import employed_earnings_sources
@@ -223,6 +224,25 @@ def without_unpaid_payroll_giving(simulation, period, inputs):
     return {**inputs, "payroll_giving": where(unpaid, 0, donations)}
 
 
+# The attribute of an ``output`` function that only reads variables (see
+# reads_variables_only).
+READS_VARIABLES_ONLY = "_reads_variables_only"
+
+
+def reads_variables_only(output):
+    """Mark ``output``, a function given to ``person_variable_with_inputs``, as
+    one that only reads the variables of the people it is given and stores
+    nothing on their simulation.
+
+    Such a function can be called on the whole simulation for the households
+    whose inputs don't change, so the branch holds only the others. A function
+    that stores a value on the simulation it is given, as one that settles a
+    choice before it works out tax does, is not marked: the whole simulation
+    would keep what it stored."""
+    setattr(output, READS_VARIABLES_ONLY, True)
+    return output
+
+
 def person_variable_with_inputs(simulation, period, inputs, output, *, recalculate=()):
     """Evaluate a person variable or function on a branch with replaced inputs.
 
@@ -235,6 +255,15 @@ def person_variable_with_inputs(simulation, period, inputs, output, *, recalcula
     even where the simulation holds an input for them. Formulas that replace
     the same inputs share one branch, unless a function given as ``output``
     changes the branch's inputs.
+
+    For a variable, or a function marked with ``reads_variables_only``, the
+    branch holds only the households whose inputs change (see
+    ``changed_households``). The others get the simulation's own values, which
+    are what the branch would give them: their inputs are the simulation's,
+    and their tax depends only on their own household. Where no household
+    changes there is no branch. A simulation that is itself a household subset
+    holds whole households in its branches, as do calculations in which every
+    household changes.
     """
     inputs = without_unpaid_payroll_giving(simulation, period, inputs)
     person = simulation.populations["person"]
@@ -261,14 +290,139 @@ def person_variable_with_inputs(simulation, period, inputs, output, *, recalcula
     if PRE_CHARGE_TAX in recalculate:
         recalculate = (*recalculate, NO_WAGES, NO_EARNINGS)
         keep_choices = ("uses_property_allowance",)
+    households = None
+    if not callable(output) or getattr(output, READS_VARIABLES_ONLY, False):
+        changed = changed_households(simulation, period, inputs, recalculate)
+        if not changed.any():
+            return copy.deepcopy(_evaluate(simulation, period, output))
+        if (
+            not changed.all()
+            and getattr(simulation, WHOLE_POPULATION, None) is None
+            and _entities_told_apart(simulation, changed)
+        ):
+            households = changed
     with shared_calculation(
-        simulation, period, inputs, recalculate, keep_choices
+        simulation, period, inputs, recalculate, keep_choices, households
     ) as branch:
-        people = branch.populations["person"]
-        values = output(people, period) if callable(output) else people(output, period)
         # The branch keeps its own arrays for the next caller. A function can
         # return several.
-        return copy.deepcopy(values)
+        values = copy.deepcopy(_evaluate(branch, period, output))
+        whole = getattr(branch, WHOLE_POPULATION, None)
+    if whole is None or whole[0] is not simulation:
+        return values
+    # The simulation's own values, read once the branch is no longer in use.
+    return _written_over(
+        simulation, whole[1], _evaluate(simulation, period, output), values
+    )
+
+
+def changed_households(simulation, period, inputs, recalculate):
+    """Whether each person's household has an input, among ``inputs``, that
+    differs from the simulation's own value in ``period``.
+
+    Every household changes where a variable in ``recalculate`` has a supplied
+    value: the branch works it out again, while the simulation keeps the value
+    supplied. So does every household where an input doesn't hold one number
+    or boolean for each person, which can't be compared person by person."""
+    person = simulation.populations["person"]
+    everyone = np.ones(person.count, dtype=bool)
+    system = simulation.tax_benefit_system
+    for name in recalculate:
+        population = simulation.populations[system.get_variable(name).entity.key]
+        if supplied_tax_input(population, name, period) is not None:
+            return everyone
+    changed = np.zeros(person.count, dtype=bool)
+    for name, values in inputs.items():
+        if system.get_variable(name).entity.key != "person":
+            return everyone
+        own = person(name, period)
+        if values is own:
+            continue
+        if not (
+            _one_amount_each(values, person.count)
+            and _one_amount_each(own, person.count)
+        ):
+            return everyone
+        changed |= values != own
+    return person.household.any(changed)
+
+
+def _one_amount_each(values, count) -> bool:
+    """Whether ``values`` is a plain array of ``count`` numbers or booleans."""
+    return (
+        type(values) is np.ndarray
+        and values.shape == (count,)
+        and values.dtype.kind in "biuf"
+    )
+
+
+def _entities_told_apart(simulation, people) -> bool:
+    """Whether a branch holding the households of ``people`` tells by the
+    number of entries which kind of entity an array is for.
+
+    Two kinds with as many entities as each other in the simulation, and in
+    the branch, must then be at the same positions, as they are where each
+    household is one person in one benefit unit."""
+    held = []
+    for key, population in simulation.populations.items():
+        kept = people if key == "person" else population.any(people)
+        held.append((population.count, np.flatnonzero(kept)))
+    return all(
+        first_count != second_count
+        or len(first) != len(second)
+        or np.array_equal(first, second)
+        for (first_count, first), (second_count, second) in combinations(held, 2)
+    )
+
+
+def _evaluate(simulation, period, output):
+    people = simulation.populations["person"]
+    return output(people, period) if callable(output) else people(output, period)
+
+
+def _written_over(simulation, positions, own, part):
+    """``own``, values worked out on ``simulation``, with ``part``, those of a
+    branch holding some of its households, written over the entries of the
+    entities the branch holds, at ``positions`` (by kind of entity).
+
+    A function can return an array, or a tuple, list or dictionary of them.
+    Each array has an entry for each entity of one kind on its last axis.
+    """
+    if isinstance(part, dict):
+        return {
+            name: _written_over(simulation, positions, own[name], values)
+            for name, values in part.items()
+        }
+    if isinstance(part, (tuple, list)):
+        combined = [
+            _written_over(simulation, positions, whole, values)
+            for whole, values in zip(own, part, strict=True)
+        ]
+        return tuple(combined) if isinstance(part, tuple) else combined
+    held = positions[_entity_of(simulation, positions, own, part)]
+    if own.dtype == part.dtype:
+        # Keeps an enum's or a masked array's own kind of array.
+        result = own.copy()
+    else:
+        result = np.array(own, dtype=np.result_type(own, part))
+    result[..., held] = part
+    return result
+
+
+def _entity_of(simulation, positions, own, part) -> str:
+    """The kind of entity that the last axis of ``own`` and ``part`` is for."""
+    if np.ndim(own) and np.shape(own)[:-1] == np.shape(part)[:-1]:
+        for key, population in simulation.populations.items():
+            if (population.count, len(positions[key])) == (
+                np.shape(own)[-1],
+                np.shape(part)[-1],
+            ):
+                return key
+    raise TypeError(
+        "An output of person_variable_with_inputs must be an array with an "
+        "entry for each entity of one kind on its last axis, or a tuple, list "
+        f"or dictionary of them. Got {np.shape(own)} and {np.shape(part)}."
+    )
 
 
 class pension_credit_income_tax_without_employment_income(Variable):

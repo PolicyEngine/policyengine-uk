@@ -33,9 +33,10 @@ YEAR = 2026
 # three times for the means tests, four times without a Scottish carer's
 # supplement (once for each formula that needs the tax it adds), three times
 # for the low earner's pension payment, and once without personal pension
-# contributions, for the relief they get. The branches holding only some
-# households (``household_subset``) count twice, because the simulation's
-# current-law copy gets one too.
+# contributions, for the relief they get. Each of the three for the means
+# tests holds only the households whose inputs change. The branches holding
+# only some households (``household_subset``) count twice, because the
+# simulation's current-law copy gets one too.
 #
 # If this test fails, first look for a way to calculate less: share one
 # calculation between the formulas that need it, or keep the new one out of
@@ -55,6 +56,9 @@ RECALCULATION_LIMITS = {
     "property_allowance_not_used": 3,
     # Tax with other inputs, such as everyone's earnings set to nil.
     "means_test_adjusted_inputs": 11,
+    # The households whose inputs change, for each of the three means-test
+    # calculations.
+    "means_test_changed_households": 6,
     # The tax that a Scottish carer's supplement adds: the carers' households.
     "supplement_tax": 8,
     # Whether pension contributions saved a low earner less tax than relief at

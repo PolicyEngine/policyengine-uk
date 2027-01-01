@@ -28,6 +28,7 @@ from policyengine_uk.utils.uc_september import (
 from policyengine_uk.utils.uc_suspension import claimant_earnings, suspended_months
 from policyengine_uk.variables.gov.dwp.pension_credit.pension_credit_earnings_income_tax import (
     person_variable_with_inputs,
+    reads_variables_only,
 )
 from policyengine_uk.variables.gov.dwp.universal_credit.childcare_element.uc_childcare_element import (
     childcare_adjustment,
@@ -322,7 +323,9 @@ def without_student_income(benunit, period, variable):
         benunit.simulation,
         period,
         {STUDENT_INCOME: np.zeros(benunit.members.count)},
-        lambda people, period: people.simulation.populations["benunit"](
-            variable, period
+        reads_variables_only(
+            lambda people, period: people.simulation.populations["benunit"](
+                variable, period
+            )
         ),
     )

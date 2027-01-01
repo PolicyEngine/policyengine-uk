@@ -3,6 +3,7 @@ from policyengine_uk.utils.single_precision import exact_amount
 from policyengine_uk.variables.gov.dwp.pension_credit.pension_credit_earnings_income_tax import (
     PRE_CHARGE_TAX,
     person_variable_with_inputs,
+    reads_variables_only,
 )
 
 # Regulation 42(2) counts "income from all sources". Each entry is one source,
@@ -82,6 +83,7 @@ def exact_total(person, period, variables):
     return sum(exact_amount(person(name, period)) for name in variables)
 
 
+@reads_variables_only
 def tax_and_contributions(person, period):
     """Income Tax without the charges, and National Insurance without Class 3."""
     tax = exact_amount(person("income_tax_pre_charges", period)) - exact_amount(

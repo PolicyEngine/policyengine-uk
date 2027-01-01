@@ -11,7 +11,10 @@ from policyengine_uk.utils.household_subset import (
     WHOLE_POPULATION,
     household_subset,
 )
-from policyengine_uk.utils.shared_calculations import _keep, shared_calculation
+from policyengine_uk.utils.shared_calculations import (
+    keep_on_simulation,
+    shared_calculation,
+)
 from policyengine_uk.utils.supplied_inputs import is_supplied_input
 
 APRIL_TO_AUGUST = 5
@@ -162,7 +165,6 @@ def september_parts(population, period, variable, ordinary=None):
         shared_calculation(simulation, period, {}) as source,
         household_subset(source, "uc_september", crossing) as subset,
     ):
-        kept = getattr(simulation, SHARED_CALCULATIONS)
         small = simulation if subset.simulation is source else subset.simulation
         if small is simulation:
             reuse = False
@@ -176,11 +178,7 @@ def september_parts(population, period, variable, ordinary=None):
             if small is not simulation:
                 # Move reusable branches out before household_subset releases
                 # its temporary parent. Input edits invalidate both together.
-                cache = getattr(small, SHARED_CALCULATIONS, {})
-                for slot, saved in list(cache.items()):
-                    if saved is branch:
-                        _keep(kept, key, cache.pop(slot))
-                        subset.keep_baselines = True
+                keep_on_simulation(simulation, key, subset, branch)
         if small is simulation:
             return tuple(parts)
         positions = getattr(small, WHOLE_POPULATION)[1][entity]

@@ -13,6 +13,7 @@ from policyengine_uk.variables.gov.dwp.pension_credit.pension_credit_earnings_in
     earnings_sources,
     limit_uncounted_benefit_tax,
     person_variable_with_inputs,
+    reads_variables_only,
     replace_selected,
     supplement_households,
     without_supplements,
@@ -35,6 +36,7 @@ def _excluded_tax(person, period):
     )
 
 
+@reads_variables_only
 def _tax_and_part_without_capital(person, period):
     return person(PRE_CHARGE_TAX, period), tax_without_capital_and_charges(
         person, period
