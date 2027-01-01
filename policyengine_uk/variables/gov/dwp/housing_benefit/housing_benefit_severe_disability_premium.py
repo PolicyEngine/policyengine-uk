@@ -3,9 +3,7 @@ from policyengine_uk.variables.household.demographic.has_non_dependant_for_sever
     counts_for_severe_disability_premium,
 )
 from policyengine_uk.utils.supplied_inputs import is_supplied_input
-from policyengine_uk.variables.household.demographic.is_cared_for_by_carer_benefit_recipient import (
-    match_paid_carers,
-)
+from policyengine_uk.utils.hospital_carers import match_hospital_carers, resident_carers
 
 
 def _has_counted_resident(benunit, period, counted):
@@ -107,33 +105,25 @@ def paid_carer_beside_hospital(benunit, period, hospital_carer):
     home cares for somebody else.
     """
     person = benunit.members
-    actual_carer = person("is_cared_for_by_carer_benefit_recipient", period)
+    variable = "is_cared_for_by_carer_benefit_recipient"
+    current = person(variable, period)
     if not np.any(hospital_carer) or is_supplied_input(
-        person, "is_cared_for_by_carer_benefit_recipient", period, actual_carer
+        person, variable, period, current
     ):
-        return actual_carer
-    # Universal Credit's carer element came into the lists later in 2015
-    # (SI 2015/1754 regs 17 and 18), and in Northern Ireland during 2017
-    # (SR 2006/405 Sch 4 para 14).
-    country = person.household("country", period)
-    not_listed_until = where(
-        country == country.possible_values.NORTHERN_IRELAND, 2017, 2015
-    )
-    claimant_or_partner = person("is_claimant_or_partner", period)
-    return where(
-        benunit.project(benunit.any(claimant_or_partner & hospital_carer)),
-        match_paid_carers(
-            person,
-            period,
-            left_out=hospital_carer,
-            carer_element_counts=period.start.year > not_listed_until,
-        ),
-        actual_carer,
+        return current
+    # SI 2015/1754 regs 17-18 and SR 2006/405 Sch 4 para 14: the UC element
+    # joined the lists during 2015 (NI during 2017).
+    nation = person.household("country", period)
+    ni = nation == nation.possible_values.NORTHERN_IRELAND
+    element_counts = period.start.year > where(ni, 2017, 2015)
+    carers = resident_carers(person, period, element_counts)
+    return match_hospital_carers(
+        person, period, hospital_carer, carers, current, element_counts=element_counts
     )
 
 
 def _assessed_hospital_rates(
-    benunit, period, parameters, hospital_receipt, hospital_carer
+    benunit, period, parameters, hospital_receipt, hospital_carer, other_carer
 ):
     """Assess the complete couple head without inferring rates from supplied cash."""
     person = benunit.members
@@ -150,7 +140,6 @@ def _assessed_hospital_rates(
     )
     actual_carer = person("is_cared_for_by_carer_benefit_recipient", period)
     actual_cared_for = benunit.sum(actual_qualifying_member & actual_carer)
-    other_carer = paid_carer_beside_hospital(benunit, period, hospital_carer)
     deemed_cared_for = benunit.sum(
         deemed_qualifying_member & (other_carer | hospital_carer)
     )
@@ -248,8 +237,9 @@ class housing_benefit_severe_disability_premium(Variable):
             "would_be_cared_for_by_carer_benefit_recipient_but_for_hospital_stay",
             period,
         )
+        current = paid_carer_beside_hospital(benunit, period, carer)
         pa_rates, pa_actual, pa_couple = _assessed_hospital_rates(
-            benunit, period, parameters, pa_receipt, carer
+            benunit, period, parameters, pa_receipt, carer, current
         )
         pension_scope = pension_age_hospital_scope(benunit, period)
         apply_pa = pension_scope & pa_couple & (pa_rates != pa_actual)
@@ -259,6 +249,7 @@ class housing_benefit_severe_disability_premium(Variable):
             parameters,
             wa_receipt,
             carer & ordinary,
+            current,
         )
         apply_wa = working_age_scope & wa_couple & (wa_rates != wa_actual)
         rates = where(apply_pa, pa_rates, wa_rates)

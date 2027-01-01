@@ -160,8 +160,11 @@ A complete `uc_reported_capital` override replaces the ordinary assessment
 before the existing company-capital substitution. All countable property
 shares remain allocated across all claimant/partner adults, with
 complete-override units consuming their shares rather than redistributing
-them. Direct `owned_land` remains outside UC countable sources; adding it
-requires a separate model decision.
+them. Under regulations 46 and 49, `uc_owned_land_capital` counts direct UK
+land once in this property pool. It deducts 10% for sale expenses, then
+`owned_land_secured_debt`, with a zero floor. Leave the main home and land
+used for the claimant's trade out of `owned_land` for UC. The model cannot
+identify these Schedule 10 disregards within a reported land total.
 
 Pension Credit retains its source lists and pension-age-adult allocation.
 Its assessment combines a financial-only benefit-unit report with separately
@@ -249,9 +252,10 @@ capital; subsequent recalibration can also change weighted outputs.
 
 ## Datasets and validation
 
-The two new inputs default to zero. A dataset that supplies neither keeps the
-same countable capital. Its property and total wealth rise by `owned_land`,
-which no wealth total counted before.
+Overseas and unclassified other property default to zero. Even when both
+are absent, positive net UK land increases ordinary UC capital and flows
+through to Council Tax Reduction where the scheme uses the UC assessment.
+Property and total wealth include the gross value of `owned_land`.
 
 A stored `property_wealth` overrides the formula, and no formula can repair
 it. Household land reads the component inputs directly, so a stored total
