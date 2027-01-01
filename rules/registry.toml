@@ -1923,6 +1923,13 @@ finding = "branch.set_input('esa_contrib_use_assessed_award', period, benunit.me
 reason = "It switches the calculated award off in that branch only. It works out a family's income again with the reported Employment and Support Allowance, where a calculated award applies and last year's income isn't entered. The allowance also decides which carer benefits are paid."
 until = "Core has a public call that works out a variable again with another input changed"
 
+[[include.exception]]
+rule = "core.formulas.variable-definitions"
+path = "policyengine_uk/utils/uc_work_related_requirements.py"
+function = "may_be_carer_after_pregnancy"
+finding = "person.simulation.tax_benefit_system.get_variable(pregnancy)"
+reason = "A reform's formula can answer false for the award year. The value alone cannot distinguish that answer from the default for a missing entry, which leaves the earlier pregnancy relevant."
+
 # --- Core's shared usage rules -------------------------------------------------
 #
 # How this package uses policyengine-core. The rows below name each method of
