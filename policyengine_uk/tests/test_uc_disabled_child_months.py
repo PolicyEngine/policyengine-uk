@@ -44,6 +44,33 @@ def test_two_higher_months():
 
 
 @pytest.mark.parametrize(
+    "pension, amount, rate, expected",
+    [
+        # SI 2013/380 Sch 6 paras 3(1)(a) and 4. 15% of 424.90 is 63.74 a month.
+        # Two months with an award: 2 * (419.91 - 63.74).
+        (9883.68, 993.20, 0.15, 712.3400),
+        # One month with an award of 10.00, and 5% is 21.25. A penny stays.
+        (14802.60, 496.60, 0.05, 0.0100),
+        # Ten months of 10.00 keep a penny each, two of 524.71 pay 63.74.
+        (8626.08, 993.20, 0.15, 922.0400),
+        # Ordinary months of 63.74, 63.75 and 63.76: 1, 1 and 2 pennies stay.
+        (7981.20, 993.20, 0.15, 1029.5200),
+        (7981.08, 993.20, 0.15, 1029.5400),
+        (7980.96, 993.20, 0.15, 1029.6600),
+    ],
+)
+def test_debts_come_out_of_each_month(pension, amount, rate, expected):
+    situation = family(pension, "HIGHER", amount)
+    situation["benunits"]["family"].update(
+        uc_has_deduction={2026: True}, uc_deduction_rate={2026: rate}
+    )
+    sim = Simulation(situation=situation)
+    assert sim.calculate("universal_credit", 2026)[0] == pytest.approx(
+        expected, abs=0.001
+    )
+
+
+@pytest.mark.parametrize(
     "pension,amount,age,expected",
     [
         (13546.08, 5466.50, 8, 1032.3900),  # 9 * (514.71 - 400)
