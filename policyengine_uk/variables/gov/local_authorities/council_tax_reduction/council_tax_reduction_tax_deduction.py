@@ -33,7 +33,8 @@ from policyengine_uk.variables.gov.local_authorities.council_tax_reduction.confi
     uses_pre_appendix_3_oxford_ctr,
 )
 from policyengine_uk.variables.gov.local_authorities.council_tax_reduction.council_tax_reduction_income_tax_on_other_counted_income import (
-    assessment_and_reliefs,
+    assessment_and_available_tax,
+    ctr_reliefs,
     entered_charges_without_pay,
     pensioner_assessments,
     pensioner_income_tax_inputs,
@@ -129,7 +130,7 @@ class council_tax_reduction_tax_deduction(Variable):
         "income taken into account, so the formula deducts T less T(E), "
         "never negative, plus T(E, U) when the claim includes wages "
         "but no trade, or T(E, S, U) otherwise. Setting U, or a disregarded "
-        "pension, to nil keeps the income-tested reliefs of T(E) or T(E, S), "
+        "pension, to nil keeps the income-tested reliefs of T, "
         "so it cannot create a relief. The tax on earnings and on other "
         "income together cannot exceed T less the Step 7 charges that the "
         "wages do not bring in; a supplied T can be below the calculated tax. "
@@ -402,7 +403,7 @@ class council_tax_reduction_tax_deduction(Variable):
                         earnings_sources(parameters, period, assessment),
                         np.zeros(person.count),
                     )
-                    _, available, reliefs = assessment_and_reliefs(
+                    _, available = assessment_and_available_tax(
                         person, period, earnings, calculated_tax
                     )
 
@@ -412,7 +413,12 @@ class council_tax_reduction_tax_deduction(Variable):
                         return min_(people(PRE_CHARGE_TAX, period), available)
 
                     inputs = pensioner_income_tax_inputs(
-                        person, period, parameters, counted, assessment, reliefs
+                        person,
+                        period,
+                        parameters,
+                        counted,
+                        assessment,
+                        ctr_reliefs(person, period),
                     )
                     disregarded_pension_tax = tax_on_disregarded_income(
                         person,
@@ -421,6 +427,7 @@ class council_tax_reduction_tax_deduction(Variable):
                         {"private_pension_income": disregarded},
                         deductible,
                         tax_payable,
+                        keep_reliefs=True,
                     )
                     tax_on_other_counted_income -= min_(
                         tax_on_other_counted_income,

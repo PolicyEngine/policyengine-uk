@@ -82,9 +82,12 @@ def retained_receipts(person, period, counted):
 
 
 def calculated_tax(
-    person, period, inputs, output=PRE_CHARGE_TAX, *, keep_reliefs=False
+    person, period, inputs, output=PRE_CHARGE_TAX, *, keep_reliefs=False, assess=None
 ):
     """Calculate tax for a hypothetical set of receipts without changing the parent."""
+    # Outside Part 2, CTR preserves supplied intermediate tax bases.
+    if assess is None:
+        assess = _assess_tax
     if np.any(keep_reliefs):
         # HB (SPC) reg 33(12) disregards tax payable on counted income.
         # Keep ITA 2007 ss.35 and 55B allowances and the Pension Tax
@@ -102,12 +105,12 @@ def calculated_tax(
         debit = cps_debit_for_comparison(person, period)
         if debit is not None:
             fixed[CPS_RESTORED_STATUTORY_DEBIT] = debit
-        tax = _assess_tax(person, period, fixed, output)
+        tax = assess(person, period, fixed, output)
         if np.all(keep_reliefs):
             return tax
         # Other families in the batch keep their usual assessment.
-        return where(keep_reliefs, tax, _assess_tax(person, period, inputs, output))
-    return _assess_tax(person, period, inputs, output)
+        return where(keep_reliefs, tax, assess(person, period, inputs, output))
+    return assess(person, period, inputs, output)
 
 
 def _assess_tax(person, period, inputs, output):

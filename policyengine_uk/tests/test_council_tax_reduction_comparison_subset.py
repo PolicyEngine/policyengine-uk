@@ -44,10 +44,10 @@ def test_only_one_home_reprices_tax(monkeypatch, wages, rate):
         prices.append(person.count)
         return original(person, period, parameters)
 
-    def restricted(branch, positions):
+    def restricted(branch, positions, count):
         if branch.branch_name.startswith("council_tax_reduction_other_tax"):
             copies.append(branch.branch_name)
-        return restrict(branch, positions)
+        return restrict(branch, positions, count)
 
     monkeypatch.setitem(formulas, start, priced)
     monkeypatch.setattr(household_subset, "_restrict", restricted)
@@ -57,4 +57,7 @@ def test_only_one_home_reprices_tax(monkeypatch, wages, rate):
     # Pension Credit prices wages once for everyone. The assessment without
     # earnings and the price with reliefs held each run once for this home.
     assert sorted(prices) == [1, 1] + ([21] if wages else [])
-    assert copies == ["council_tax_reduction_other_tax"]
+    # One comparison and one restricted copy of each current-law baseline.
+    assert copies == ["council_tax_reduction_other_tax"] * len(
+        household_subset._with_baselines(sim)
+    )

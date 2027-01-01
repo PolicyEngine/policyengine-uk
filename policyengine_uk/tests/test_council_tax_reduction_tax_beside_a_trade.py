@@ -56,15 +56,12 @@ def couple_with_a_trade(dividends, pay=6_500):
 @pytest.mark.parametrize(
     "dividends, deduction",
     [
-        # £28,870 + £21,400 = £50,270, the most income a Marriage Allowance
-        # allows. The couple would have one without pay or trade, so leaving out
-        # the dividends changes no relief and the deduction is as before:
-        # the pay above the trade, (£19,136 - £12,570) x 20% - (£12,636 -
-        # £12,570) x 20% = £1,300, and (£28,870 - £12,570) x 20% - £252 = £3,008.
-        (21_400, 4_308),
-        # A penny more, and they have no Marriage Allowance. The counted pension
+        # Even at £50,270 the transfer saves nothing: with pay and profit the
+        # donor would pay the full £252 saved by the recipient. Keep the real
+        # election under ITA s.55B on both sides of the limit. The counted pension
         # and pay bear (£16,736 - £12,570) x 20% + (£28,870 - £12,570) x 20%. The
         # profit bears no notional tax, because it is below the allowance.
+        (21_400, 4_093.2000),
         (21_400.01, 4_093.20),
         (31_000, 4_093.20),
     ],
