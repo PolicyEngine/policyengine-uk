@@ -121,7 +121,9 @@ under [section 150](https://www.legislation.gov.uk/ukpga/1992/5/section/150).
 The model has no claim date or separate history of awards. **Weeks carry
 forward until you enter 0 for a later year.** With the original pension
 report and weeks carried forward, the model applies September price growth
-to the weekly increase at claim and rounds to pennies. Entering weeks
+to the increase at claim. It rounds the new pension's weekly award to
+pennies. For the basic pension it raises the sum of rounded increments.
+Entering weeks
 again, even the same number, calculates a fresh award on that year's rate.
 In a year in which you enter weeks for one person, enter them for everybody:
 a person left out has zero weeks.

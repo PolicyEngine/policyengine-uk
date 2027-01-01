@@ -117,3 +117,24 @@ def test_new_pension_after_deferral():
     # £13.30 * 1.038 rounds to £13.81. Tax at 20% above £12,570, plus £120.
     net = sim.calculate("household_net_income", 2026)[0]
     assert net == pytest.approx(13246.5760, abs=0.001)
+
+
+@pytest.mark.parametrize(
+    "year,report,weeks,weekly",
+    [
+        (2015, 6029.40, 336, 196.5800),  # 119.30 + 336 * 0.23
+        (2020, 6981.00, 500, 273.2750),  # 137.60 + 500 * 0.27 * 1.005
+    ],
+)
+def test_basic_increments_follow_prices(year, report, weeks, weekly):
+    # Schedule 5 rounds the increment at claim. The 2021 price rise
+    # in SI 2021/162 is 0.5%.
+    sim = homes(
+        {
+            "age": {year: 75},
+            "state_pension_reported": {year: report},
+            "state_pension_weeks_deferred": {year: weeks},
+        }
+    )
+    amount = sim.calculate("state_pension", year + 1)[0]
+    assert amount / 52 == pytest.approx(weekly, abs=0.001)

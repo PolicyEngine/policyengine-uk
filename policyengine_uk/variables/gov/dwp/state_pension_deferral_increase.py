@@ -89,8 +89,13 @@ class state_pension_deferral_increase(Variable):
             [new, basic],
             default=0,
         )
-        # Uprate the awarded weekly pence, not the pension used to earn them.
-        weekly = np.floor(weekly * prices + 0.5)
+        # The new pension rounds the weekly award. Schedule 5 has already
+        # rounded each basic increment, so apply prices to their sum.
+        weekly = where(
+            pension_type == types.NEW,
+            np.floor(weekly * prices + 0.5),
+            weekly * prices,
+        )
         calculated = where(
             assessed_category_d_mode(person, period), 0, weekly * WEEKS_IN_YEAR / 100
         )
