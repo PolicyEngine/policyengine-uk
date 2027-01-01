@@ -1,6 +1,7 @@
 from policyengine_uk.model_api import *
 from policyengine_uk.variables.gov.local_authorities.council_tax.council_tax_band_after_disabled_band_reduction import (
     band_for_rebates,
+    exclude_nonliable_scottish_residents,
 )
 
 
@@ -20,19 +21,18 @@ class household_energy_payment(Variable):
         "dwellings from its main scheme and supports eligible exempt groups "
         "through its discretionary fund; Scotland includes some exempt groups, "
         "such as care leavers in any band and students in bands A to D. The "
-        "model pays every household in a "
-        "qualifying band: survey data hold only main homes, so second homes "
-        "and empty properties do not arise, but the model doesn't check "
-        "whether a landlord is liable for council tax (council tax in the "
-        "rent), even where a household enters it, or whether an exemption "
-        "rules out the payment, so it pays them, which "
-        "slightly overstates recipients. When "
+        "model excludes a non-exempt Scottish home from the current-law "
+        "band payment when every adult explicitly reports no liability, "
+        "even in a refuge or temporary accommodation (Circular 11/2026, "
+        "paragraphs 2 and 10 to 16). "
+        "It doesn't check landlord liability elsewhere or whether an "
+        "exemption rules out the payment. Survey data hold only main homes. When "
         "has_council_tax_disabled_band_reduction is supplied, it pays that "
         "home in any band in Wales, and a band E home charged at band D in "
         "Scotland and England. England's factsheet doesn't say whether homes "
         "in higher bands with the reduction qualify, so the model doesn't "
-        "pay them. It also leaves out Scottish exempt "
-        "households in bands E to H. Scotland tests receipt of Council Tax "
+        "pay them. The model has no separate route for Scottish exempt "
+        "homes above band D. Scotland tests receipt of Council Tax "
         "Reduction on 30 November 2026, but the model reads council_tax_reduction "
         "for the whole year, so it also pays a household whose reduction ended "
         "before that date or began after it. That variable includes Scotland's "
@@ -81,6 +81,10 @@ class household_energy_payment(Variable):
             country_str, list(p.reduced_in_any_band_countries)
         )
         eligible = in_country & (in_band | reduced_in_any_band)
+        if p.amount and not gov.contrib.scotland.household_energy_payment.in_effect:
+            eligible = exclude_nonliable_scottish_residents(
+                household, period, eligible, country
+            )
         needs_reduction_check = pays_reduction_recipients & ~eligible
         if p.amount and np.any(needs_reduction_check):
             receives_reduction = household("council_tax_reduction", period) > 0

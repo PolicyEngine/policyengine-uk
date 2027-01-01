@@ -3,10 +3,10 @@ description: >
   formulas deduct from capital where there would be expenses attributable to
   sale. The formulas deduct a flat 10% whatever the actual costs, from the
   gross value and before any encumbrance secured on the asset. They apply it
-  to the countable property in property_sources (other residential,
-  non-residential, overseas and unclassified other property, which they treat
-  as having costs of sale) and to the financial sources in
-  sale_expenses.sources.
+  to directly owned land and the other countable property in property_sources
+  (other residential, non-residential, overseas and unclassified other
+  property), all assumed to incur sale costs, and to the financial sources
+  in sale_expenses.sources.
 values:
   2013-04-29: 0.1
 metadata:

@@ -71,7 +71,8 @@ def test_each_child(region):
 def test_the_first_of_september_after_the_sixteenth_birthday():
     """Turning 16 on 31 August 2024 ends it on 1 September 2024, before
     2025-26. Turning 16 a day later ends it on 1 September 2025."""
-    born = [(20080831, 0), (20080901, 5_100), (20090831, 5_100), (20090901, 5_100)]
+    # Reg 33 covers 5/12 of £5,100 in the year of the boundary.
+    born = [(20080831, 0), (20080901, 2_125), (20090831, 2_125), (20090901, 5_100)]
     families = [
         (
             1,
@@ -194,9 +195,10 @@ def test_supplied_september_status_matches_birthday(use_date):
     else:
         parent[flag], younger[flag], older[flag] = False, True, True
     sim = lone_parent(parent, [younger, older])
-    assert sim.calculate(ELEMENT, YEAR)[0] == 1_020
+    # 5/12 of £1,020 plus the unchanged £10,297.80 award.
+    assert sim.calculate(ELEMENT, YEAR)[0] == pytest.approx(425, abs=0.001)
     assert sim.calculate("universal_credit", YEAR)[0] == pytest.approx(
-        11_317.80, abs=0.01
+        10_722.80, abs=0.001
     )
 
 
@@ -268,7 +270,10 @@ def test_september_input_preserves_other_families_birthdays():
             (1, [({"age": 16, flag: False}, 1_200)], "WALES"),
         ]
     )
-    np.testing.assert_allclose(sim.calculate(ELEMENT, YEAR)[::2], [0, 1_020, 1_020, 0])
+    # £1,200 x 85% x 5/12 for either child reaching the boundary.
+    np.testing.assert_allclose(
+        sim.calculate(ELEMENT, YEAR)[::2], [0, 425, 425, 0], atol=0.001
+    )
     # A subsequent full-array input explicitly sets every row.
     sim.set_input(flag, YEAR, [False] * sim.persons.count)
     np.testing.assert_array_equal(sim.calculate(ELEMENT, YEAR), 0)
@@ -383,7 +388,8 @@ def test_september_omissions_in_copies(sibling):
             },
         }
     )
-    expected = 9_418.02 + (2_550 if sibling else 5_100)
+    # Only five months of the older child's costs meet regulation 33.
+    expected = 9_418.02 + (2_550 if sibling else 5_100) * 5 / 12
     for copy in (sim.clone(), sim.get_branch("copy")):
         assert copy.calculate("universal_credit", YEAR)[0] == pytest.approx(
             expected, abs=0.01
@@ -462,15 +468,19 @@ def test_september_omissions_in_household_subset(subset):
             single = homes.simulation
             assert single.persons.count == 3
             for copy in (single, single.clone(), single.get_branch("copy")):
-                assert copy.calculate(ELEMENT, YEAR)[0] == 5_100
+                # Five assessment periods at £425.
+                assert copy.calculate(ELEMENT, YEAR)[0] == pytest.approx(
+                    2_125, abs=0.001
+                )
     else:
-        # 15% of the £400.14 monthly standard allowance for 12 months.
+        # Without childcare the taper exhausts the award. Deductions
+        # and the remaining award therefore run for five periods only.
         assert sim.calculate("uc_deductions", YEAR)[0] == pytest.approx(
-            720.25, abs=0.01
+            400.14 * 0.15 * 5, abs=0.001
         )
         assert sim.calculate("uc_award_carries_deductions", YEAR)[0]
         assert sim.calculate("universal_credit", YEAR)[0] == pytest.approx(
-            3_987.35, abs=0.01
+            3_987.35 * 5 / 12, abs=0.001
         )
 
 
@@ -524,3 +534,24 @@ def test_non_uc_mobility_only_dla(year, region, deduction):
     assert sim.calculate(name, year)[0] == deduction
     if year in (2016, 2019):
         assert sim.calculate("council_tax_reduction", year)[0] == 2_000
+
+
+def test_education_entered_only_for_another_family():
+    sim = simulate(
+        [
+            (
+                1,
+                [({"age": 16, "current_education": "NOT_IN_EDUCATION"}, 1200)],
+                "WALES",
+            ),
+            (1, [({"age": 16}, 1200)], "WALES"),
+        ]
+    )
+    # The second pupil keeps the age-imputed non-advanced course.
+    # Reg 24 gives £339 for five or twelve periods. Both lose childcare.
+    np.testing.assert_allclose(
+        sim.calculate("uc_child_element", YEAR)[::2], [1695, 4068], atol=0.001
+    )
+    np.testing.assert_allclose(
+        sim.calculate(ELEMENT, YEAR)[::2], [425, 425], atol=0.001
+    )

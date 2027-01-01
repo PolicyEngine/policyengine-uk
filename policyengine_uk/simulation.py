@@ -118,6 +118,7 @@ from policyengine_uk.data.capital_gains_projection import (
     add_capital_gains_projection,
     capital_gains_application_metadata,
 )
+from policyengine_uk.utils.current_law import forget_response, remember_built_inputs
 from policyengine_uk.utils.dependencies import get_variable_dependencies
 from policyengine_uk.utils.data_source import built_from_data
 from policyengine_uk.utils.input_dataframe_export import input_dataframe
@@ -731,6 +732,10 @@ class Simulation(CoreSimulation):
         self._construction_reform_state = None
         warn_shadowed_lcwra_reform(self)
 
+        remember_built_inputs(self)
+        if scenario is None:
+            self.baseline._built_inputs = self._built_inputs
+
     def _refresh_capital_gains_projection(self) -> None:
         projection = self.tax_benefit_system.capital_gains_projection
         if self.disable_economic_assumptions and projection is not None:
@@ -1113,6 +1118,9 @@ class Simulation(CoreSimulation):
         populations, adopted = copy_other_populations(self, populations)
         super().build_from_populations(populations)
         forget_shared_calculations(self)
+        # The remembered entries belong to the replaced populations.
+        self.__dict__.pop("_built_inputs", None)
+        self.__dict__.pop("_inputs_may_differ", None)
         self.__dict__.pop("_state_pension_split_decisions", None)
         # Formulas read the fast cache, so drop what it holds for the replaced
         # populations, as _start_new_population does.
@@ -1565,6 +1573,7 @@ class Simulation(CoreSimulation):
     ) -> None:
         forget_omission(self.get_holder(variable), branch, period)
         forget_shared_calculations(self)
+        forget_response(self, (variable, period))
         if variable == "capital_gains_carried_interest":
             # A later write can share the old float32 value but differ by
             # a penny. Keep the original situation's marks on sibling branches.
@@ -1608,9 +1617,11 @@ class Simulation(CoreSimulation):
             "pip_m_category",
             "adp_mobility_category",
             "is_in_full_time_education",
+            "months_since_last_birthday",
             "would_claim_uc",
             "age",
             "maintenance_loan_sponsor_income",
+            "is_married",
             *COUPLE_INPUTS,
         ):
             # An accepted array write supplies every row, even for an
@@ -2218,6 +2229,7 @@ class Simulation(CoreSimulation):
             extra_names=(
                 "is_claimant_or_partner",
                 "is_in_full_time_education",
+                "months_since_last_birthday",
                 "age",
                 "pip_m_category",
                 "adp_mobility_category",

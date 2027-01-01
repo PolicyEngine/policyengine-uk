@@ -251,7 +251,7 @@ def hospital_premium(benunit, period, parameters, baseline, *, working_age=False
         )
         # Para 6(2)(b) (Scotland 7(2)(b)) allows a paid carer for only one of the
         # couple.
-        paid_carer = has_listed_carer(
+        paid_carer, possible_carer, listed_at_home, matched = has_listed_carer(
             person,
             period,
             award_stopped=carer_award_stopped,
@@ -263,14 +263,6 @@ def hospital_premium(benunit, period, parameters, baseline, *, working_age=False
         )
         # Where one carer at home gets a listed benefit and another doesn't, and
         # nobody says whose carer is whose, keep the shared premium's answer.
-        possible_carer, listed_at_home = has_listed_carer(
-            person,
-            period,
-            award_stopped=carer_award_stopped,
-            support_payment_counts=support_payment_counts,
-            carer_element_counts=carer_element_counts,
-            possibly=True,
-        )
         needs_one = claimant_or_partner & ~stopped_carer & possible_carer
         both_might_have_a_carer = (
             benunit.sum(claimant_or_partner & (stopped_carer | possible_carer)) == 2
@@ -286,6 +278,22 @@ def hospital_premium(benunit, period, parameters, baseline, *, working_age=False
             0,
             p.severe_single * WEEKS_IN_YEAR,
         )
+        # A second couple without a stopped award can gain or lose a
+        # resident carer too. They retain the ordinary double rate when
+        # neither partner has a carer (no hospital cap for this couple).
+        original = person("is_cared_for_by_carer_benefit_recipient", period)
+        changed = benunit.sum(claimant_or_partner & matched) != benunit.sum(
+            claimant_or_partner & original
+        )
+        amount = where(
+            changed
+            & ~rules_apply
+            & ~barred_by_resident
+            & ~benunit.any(claimant_or_partner & paid_carer),
+            p.severe_couple * WEEKS_IN_YEAR,
+            amount,
+        )
+        rules_apply = rules_apply | changed
         if working_age:
             # Preserve the existing Welsh mixed-age route for a stopped
             # carer award alone. Other couples need a stopped disability award.

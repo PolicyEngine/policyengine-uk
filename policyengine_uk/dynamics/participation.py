@@ -15,6 +15,7 @@ from policyengine_uk import Simulation
 
 from policyengine_uk.dynamics.demographics import benunit_age_18_composition
 from policyengine_uk.model_api import WEEKS_IN_YEAR
+from policyengine_uk.utils.current_law import store_response
 from policyengine_uk.variables.household.demographic.geography import Region
 
 # Weekly hours treated as full time when putting non-workers on a comparable
@@ -423,7 +424,9 @@ def calculate_gain_to_work(
     in_work_income = household_net_income.copy()
 
     # Calculate both in-work and out-of-work income for each adult group
-    original_employment = employment_income.copy()
+    # A trial pay entry on the baseline would hide later changes to
+    # employment_income_before_lsr in the current-law comparison.
+    sim = sim.clone()
 
     # Net income by the earnings it was calculated on. Where every adult i has
     # no pay, taking it away changes nothing, and where every adult i works,
@@ -464,10 +467,6 @@ def calculate_gain_to_work(
             ].astype(temp_employment_in.dtype)
 
             in_work_income[is_adult_i] = net_income_on(temp_employment_in)[is_adult_i]
-
-    # Reset to original state
-    sim.reset_calculations()
-    sim.set_input("employment_income", year, original_employment)
 
     # Calculate gain to work
     gain_to_work = in_work_income - out_of_work_income
@@ -814,7 +813,7 @@ def apply_participation_responses(
     participation_response[entered] = True
 
     # Update simulation with new employment incomes
-    sim.set_input("employment_income", year, new_employment_income)
+    store_response(sim, "employment_income", year, new_employment_income)
 
     # Update hours worked for new entrants
     hours_worked = sim.calculate("hours_worked", year)
@@ -829,7 +828,7 @@ def apply_participation_responses(
     left_work = currently_working & (new_employment_income == 0)
     new_hours_worked[left_work] = 0
 
-    sim.set_input("hours_worked", year, new_hours_worked)
+    store_response(sim, "hours_worked", year, new_hours_worked)
 
     # Create results DataFrame
     results = pd.DataFrame(
