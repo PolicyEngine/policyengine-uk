@@ -17,6 +17,8 @@ pytestmark = pytest.mark.usefixtures("cloned_uk_tax_benefit_system")
         # Annual £35.4432 less £35.43904.
         (8_355.36, True, 3_202.2068),
         (8_355.35, True, 3_202.2080),
+        # Contribution and rebate are rounded together here. HMRC's manual
+        # rounds each apart in its examples: then this row and £8,359.44 are nil.
         (8_355.37, True, 3_441.5500),  # £0.00522 remains.
         # £696.61 and £696.62 leave £0.00466 and £0.00572 per month.
         (8_359.32, False, 3_202.2116),
