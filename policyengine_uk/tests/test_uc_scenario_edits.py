@@ -190,7 +190,11 @@ def test_health_element_written_back_before_its_2026_amounts(year, pension, awar
             private_pension_income=pension,
             uc_limited_capability_for_WRA=True,
         ),
-        reform=uc_reform("standard_allowance.amount.SINGLE_OLD", 500),
+        reform={
+            "gov.dwp.universal_credit.standard_allowance.amount.SINGLE_OLD": {
+                "2024-01-01.2100-12-31": 500
+            }
+        },
     )
     sim.set_input("uc_LCWRA_element", year, sim.calculate("uc_LCWRA_element", year))
     # Reg 36. 2024-25: (£393.45 + £416.19) x 12 falls short of £9,800, and
