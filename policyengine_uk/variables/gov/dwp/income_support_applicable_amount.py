@@ -1,4 +1,8 @@
 from policyengine_uk.model_api import *
+from policyengine_uk.variables.gov.dwp.income_support_counts_untaxed_benefits import (
+    has_untaxed_payment,
+)
+from policyengine_uk.variables.household.demographic.country import Country
 
 
 class income_support_applicable_amount(Variable):
@@ -68,12 +72,18 @@ class income_support_applicable_amount(Variable):
         adult = person("is_claimant_or_partner", period)
         pensioner = person("has_attained_state_pension_credit_qualifying_age", period)
         mixed = benunit.any(adult & pensioner) & benunit.any(adult & ~pensioner)
+        # Retain the previous NI amount until the Schedule 9 disregards
+        # for these payments can be applied alongside the premium.
+        ni = benunit.household("country", period) == Country.NORTHERN_IRELAND
+        uncounted = ni & has_untaxed_payment(benunit, period)
         weekly = parameters(period).gov.dwp.ESA.income.couple_pensioner_premium
         # Annualise together so equal income leaves no fraction of a penny
         # of entitlement that would passport the couple to another benefit.
         basic = (personal_allowance_weekly + weekly) * WEEKS_IN_YEAR
+        # Sch 2 para 6 preserves severe disability and carer premiums only.
+        enhanced = benunit("enhanced_disability_premium", period)
         return where(
-            mixed & (weekly * WEEKS_IN_YEAR > disability),
-            basic + (premiums - shared),
+            mixed & ~uncounted & (weekly * WEEKS_IN_YEAR > disability),
+            basic + (premiums - shared - enhanced),
             ordinary,
         )
