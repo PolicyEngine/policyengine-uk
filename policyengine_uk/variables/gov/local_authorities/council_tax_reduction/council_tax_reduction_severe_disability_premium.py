@@ -18,7 +18,8 @@ class council_tax_reduction_severe_disability_premium(Variable):
         "In Scotland and Wales, severe_disability_premium_before_non_dependant_test "
         "uses actual receipt. This variable also counts a benefit either partner "
         "would receive but for a hospital stay exceeding 28 days. Unlike the "
-        "ordinary premium, this test does not require earlier payment. A couple "
+        "ordinary premium for Attendance Allowance, Disability Living Allowance "
+        "and PIP, this test does not require earlier payment. A couple "
         "who need this rule get one single rate unless both have a qualifying "
         "carer or a resident bars the premium. Pensioner claims are separate."
     )
@@ -29,6 +30,9 @@ class council_tax_reduction_severe_disability_premium(Variable):
         "https://www.legislation.gov.uk/ssi/2012/303/schedule/1/paragraph/11",
         "https://www.legislation.gov.uk/ssi/2021/249/regulation/8",
         "https://www.legislation.gov.uk/ssi/2021/249/schedule/1/paragraph/13",
+        "https://www.legislation.gov.uk/wsi/2013/3029/schedule/7/paragraph/17",
+        "https://www.legislation.gov.uk/ssi/2012/303/schedule/1/paragraph/17",
+        "https://www.legislation.gov.uk/ssi/2021/249/schedule/1/paragraph/17",
     )
 
     def formula(benunit, period, parameters):

@@ -64,17 +64,13 @@ def test_couple_keeps_single_rate():
 def test_hospital_conditions(country):
     paid = dict(age=40, pip_dl=1)
     patient = {"age": 38, STOPPED: True}
-    # The fact itself means more than 28 days. Paragraph (5) asks
-    # "would ... be in receipt", without requiring an earlier payment.
+    # The fact itself means more than 28 days: no day count reaches the model.
+    # Paragraph (5) asks "would ... be in receipt", without requiring an
+    # earlier payment.
     single = 4_474.6000  # 86.05 * 52
     cases = [
-        (
-            [paid, {"age": 38, STOPPED: days > 28, OTHER: False}],
-            single if days > 28 else 0,
-        )
-        for days in (27, 28, 29)
-    ]
-    cases += [
+        ([paid, {"age": 38, STOPPED: False, OTHER: False}], 0),
+        ([paid, {"age": 38, STOPPED: True, OTHER: False}], single),
         ([patient], 0),
         ([patient, {"age": 40, OTHER: True}], single),
         (
@@ -105,6 +101,24 @@ def test_hospital_conditions(country):
     sim = simulate(2026, [(country, adults) for adults, _ in cases])
     np.testing.assert_allclose(
         sim.calculate(SEVERE, 2026), [amount for _, amount in cases], atol=0.01, rtol=0
+    )
+
+
+def test_adult_disability_payment_counts_from_2022():
+    adults = [
+        {"age": 40, "adp_daily_living_category": "STANDARD"},
+        {
+            "age": 38,
+            OTHER: True,
+            "disability_benefit_stopped_by_hospital_stay": "ADULT_DISABILITY_PAYMENT",
+        },
+    ]
+    for adult in adults:
+        adult["has_transferred_to_adp"] = True
+    sim = simulate(2022, [("SCOTLAND", adults), ("SCOTLAND", adults[::-1])])
+    # SSI 2021/249 Sch 1 para 17, 69.40 * 52.
+    np.testing.assert_allclose(
+        sim.calculate(SEVERE, 2022), 3_608.8000, atol=0.001, rtol=0
     )
 
 
