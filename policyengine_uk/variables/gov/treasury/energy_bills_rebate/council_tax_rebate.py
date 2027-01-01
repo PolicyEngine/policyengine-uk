@@ -1,8 +1,35 @@
 from policyengine_uk.model_api import *
+from policyengine_uk.utils.supplied_inputs import supplied_input, supplied_rows
 from policyengine_uk.variables.gov.local_authorities.council_tax.council_tax_band_after_disabled_band_reduction import (
     band_for_rebates,
     exclude_nonliable_scottish_residents,
 )
+from policyengine_uk.variables.gov.local_authorities.council_tax.is_council_tax_exempt_dwelling import (
+    only_exempt_occupants,
+)
+
+
+def qualified_last_year(household, period, parameters):
+    """Homes whose entries for the year that holds 14 February 2022, the day
+    that counts (Circular 2/2022 para 31), show the band award: somebody was
+    liable (paras 6 and 12), they received Council Tax Reduction (para 10) or
+    the home was exempt (para 16)."""
+    last_year = period.last_year
+    # These are Scottish homes, also where last year's region isn't entered.
+    qualified = household(
+        "is_council_tax_exempt_dwelling", last_year
+    ) | only_exempt_occupants(household, last_year, parameters)
+    # Calculated answers for that year would fill in what nobody entered.
+    liable = supplied_input(
+        household.members, "council_tax_reduction_liable_person", last_year
+    )
+    if liable is not None:
+        qualified = qualified | household.any(liable)
+    reported = supplied_rows(household, "council_tax_reduction", last_year)
+    if reported.any():
+        reduction = household("council_tax_reduction", last_year)
+        qualified = qualified | (reported & (reduction > 0))
+    return qualified
 
 
 class ebr_council_tax_rebate(Variable):
@@ -27,7 +54,8 @@ class ebr_council_tax_rebate(Variable):
         "a non-exempt home loses the band award if every adult explicitly "
         "reports no liability, unless any family reports specified or "
         "temporary accommodation for 2022-23 or for 2021-22, the year that "
-        "holds 14 February 2022. This preserves the band award for refuges "
+        "holds 14 February 2022, or the entries for 2021-22 show a liable "
+        "resident, Council Tax Reduction or an exempt home. This preserves the band award for refuges "
         "and temporary accommodation without modelling the full separate "
         "route in paragraph 18. The model leaves exempt homes unchanged "
         "and doesn't apply all exemption rules (paragraphs 15 and 16). "
@@ -72,9 +100,15 @@ class ebr_council_tax_rebate(Variable):
             ) | household.members.benunit(name, period.last_year)
             protected = scottish & in_qualifying_band & household.any(accommodation)
             needs_check = in_qualifying_band & ~by_reduction & ~protected
-            in_qualifying_band = protected | exclude_nonliable_scottish_residents(
+            kept = exclude_nonliable_scottish_residents(
                 household, period, needs_check, country
             )
+            refused = needs_check & ~kept
+            if refused.any():
+                kept = kept | (
+                    refused & qualified_last_year(household, period, parameters)
+                )
+            in_qualifying_band = protected | kept
         eligible = in_qualifying_band | by_reduction
         # Northern Ireland has no council tax bands, so its input band means
         # nothing here (the enhanced FRS gives every NI household band A).

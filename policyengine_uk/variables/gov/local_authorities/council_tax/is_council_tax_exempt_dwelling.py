@@ -2,6 +2,20 @@ from policyengine_uk.model_api import *
 from policyengine_uk.utils.state_pension import explicitly_false_rows
 
 
+def only_exempt_occupants(household, period, parameters):
+    """Scotland's rule (SI 1997/728 Sch 1 paras 10, 18 and 23): everyone is
+    under 18, severely mentally impaired, or a student or similar."""
+    people = household.members
+    exemptions = parameters(period).gov.local_authorities.council_tax.exemptions
+    category = people("council_tax_liability_disregard_category", period)
+    exempt = (
+        (people("age", period) < exemptions.young_occupant_age_limit)
+        | (category == category.possible_values.SEVERELY_MENTALLY_IMPAIRED)
+        | people("is_relevant_person_for_council_tax_exemption", period)
+    )
+    return ~household.any(~exempt)
+
+
 class is_council_tax_exempt_dwelling(Variable):
     value_type = bool
     entity = Household
@@ -80,7 +94,7 @@ class is_council_tax_exempt_dwelling(Variable):
         england_and_wales = (
             all_under_18 | residents_all_relevant | all_relevant | class_u
         )
-        scotland = ~household.any(~under_18 & ~impaired & ~relevant)
+        scotland = only_exempt_occupants(household, period, parameters)
 
         return occupied & select(
             [np.isin(country, ["ENGLAND", "WALES"]), country == "SCOTLAND"],
