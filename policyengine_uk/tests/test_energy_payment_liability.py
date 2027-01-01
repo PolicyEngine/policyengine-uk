@@ -133,7 +133,7 @@ def test_entries_for_the_day_that_counts(year, variable, award):
     before = year - 1
     people, benunits, households = {}, {}, {}
 
-    def home(name, age=35, last=None, reduction=None, **entries):
+    def home(name, age=35, last=None, reduction=None, family=None, **entries):
         people[name] = {
             "age": {before: age, year: age + 1},
             "employment_income_before_lsr": {before: 24_000, year: 24_000},
@@ -154,6 +154,8 @@ def test_entries_for_the_day_that_counts(year, variable, award):
         }
         if reduction is not None:
             households[name]["council_tax_reduction"] = {before: reduction, year: 0}
+        if family is not None:
+            benunits[name]["council_tax_benefit"] = {before: family}
 
     student = "is_relevant_person_for_council_tax_exemption"
     category = "council_tax_liability_disregard_category"
@@ -166,9 +168,21 @@ def test_entries_for_the_day_that_counts(year, variable, award):
     home("impaired", last=False, **{category: impaired})
     home("reduction", reduction=500)
     home("no_reduction", reduction=0)
+    spouse, reported = (
+        "council_tax_liable_only_as_spouse",
+        "council_tax_benefit_reported",
+    )
+    home("spouse", **{spouse: (True, False)})
+    home("spouse_now", **{spouse: (False, True)})
+    home("family", family=500)
+    home("no_family", family=0)
+    home("reported", **{reported: (500, 0)})
+    home("penny", **{reported: (0.01, 0)})
+    home("nothing_reported", **{reported: (0, 0)})
     simulation = Simulation(
         situation={"people": people, "benunits": benunits, "households": households}
     )
     payments = dict(zip(households, simulation.calculate(variable, year), strict=True))
     paid = {"liable", "care_leaver", "young", "impaired", "reduction"}
+    paid |= {"spouse", "family", "reported", "penny"}
     assert payments == {name: award if name in paid else 0 for name in households}

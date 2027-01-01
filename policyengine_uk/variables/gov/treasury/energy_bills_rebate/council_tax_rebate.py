@@ -12,8 +12,8 @@ from policyengine_uk.variables.gov.local_authorities.council_tax.is_council_tax_
 def qualified_last_year(household, period, parameters):
     """Homes whose entries for the year that holds 14 February 2022, the day
     that counts (Circular 2/2022 para 31), show the band award: somebody was
-    liable (paras 6 and 12), they received Council Tax Reduction (para 10) or
-    the home was exempt (para 16)."""
+    liable (paras 6 and 12), also as a partner, they received Council Tax
+    Reduction (para 10) or the home was exempt (para 16)."""
     last_year = period.last_year
     # These are Scottish homes, also where last year's region isn't entered.
     qualified = household(
@@ -29,7 +29,17 @@ def qualified_last_year(household, period, parameters):
     if reported.any():
         reduction = household("council_tax_reduction", last_year)
         qualified = qualified | (reported & (reduction > 0))
-    return qualified
+    # The same two facts, entered for a person or a family.
+    person = household.members
+    shown = person("council_tax_liable_only_as_spouse", last_year) | (
+        person("council_tax_benefit_reported", last_year) > 0
+    )
+    family = person.benunit
+    entered = supplied_rows(family, "council_tax_benefit", last_year)
+    if entered.any():
+        award = family("council_tax_benefit", last_year)
+        shown = shown | (family.project(entered) & (award > 0))
+    return qualified | household.any(shown)
 
 
 class ebr_council_tax_rebate(Variable):

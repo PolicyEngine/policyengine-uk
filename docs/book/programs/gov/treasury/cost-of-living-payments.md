@@ -29,9 +29,10 @@ spike in domestic energy prices. Two strands:
   `in_specified_or_temporary_accommodation` for 2022–23 or for 2021–22, the
   year that holds 14 February 2022, or the entries for 2021–22 show a
   resident who was liable, Council Tax Reduction or an exempt home
-  (paragraphs 10, 12, 16 and 31). This approximates the separate
-  route for temporary accommodation, refuges and Housing Support Services
-  on 14 February 2022 (Circular 2/2022, paragraph 18). The model only
+  (paragraphs 10, 12, 16 and 31). Keeping the award for a refuge or
+  temporary accommodation approximates the separate route for those and for
+  Housing Support Services on 14 February 2022 (Circular 2/2022,
+  paragraph 18). The model only
   preserves an existing band award and cannot identify everyone receiving
   housing support. In Scotland, Council
   Tax Reduction includes the separate one for bands E to H (regulation 14A;
