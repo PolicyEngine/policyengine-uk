@@ -26,11 +26,10 @@ class ebr_council_tax_rebate(Variable):
         "has_council_tax_disabled_band_reduction is supplied. In Scotland "
         "a non-exempt home loses the band award if every adult explicitly "
         "reports no liability. The model leaves exempt homes unchanged and "
-        "doesn't apply the full exemption rules (paragraphs 15 to 18). "
-        "It doesn't simulate "
-        "second adult rebate, so a Scottish household in band E or above on "
-        "that alone misses the payment. council_tax_reduction does include "
-        "Scotland's separate reduction for bands E to H."
+        "doesn't apply the full exemption rules (paragraphs 15 to 16). "
+        "In Scotland "
+        "council_tax_reduction includes the separate reduction for bands E "
+        "to H and second adult rebate for excluded working-age students."
     )
     entity = Household
     definition_period = YEAR
