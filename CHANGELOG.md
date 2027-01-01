@@ -1,3 +1,18 @@
+## [3.35.23] - 2027-01-01
+
+### Fixed
+
+- One amount entered for a year as a single twelve-month period now gives the same Marriage Allowance, income tax and critical-worker childcare support as the same amount entered for the year; twelve separate monthly entries are unchanged. The Marriage Allowance rate test for savers now accounts for recorded fractions of a penny in income and deductions. Editing pay updates childcare pennies only for people whose pay changed. A comparison that covers only some of the households reads each person's own pennies.
+- Count Child Tax Credit and parent-dependent Working Tax Credit from birth where the birthday is entered, which can end linked support such as a Cost of Living Payment. Keep the 6 April start for every family in a home where somebody enters a credit element, maximum or calculated child-limit result. Retain the previous childcare charge and limit for weekly increases below £10.
+
+
+## [3.35.22] - 2027-01-01
+
+### Fixed
+
+- Household income now includes basic-rate personal pension relief missed by the income-tax deduction, with entered allowances respected. For 2015–16 dividends covered by the dividend tax credit, it still gives only half the relief.
+
+
 ## [3.35.21] - 2027-01-01
 
 ### Fixed

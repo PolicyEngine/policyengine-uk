@@ -502,6 +502,7 @@ def release_branch(branch) -> None:
     for name in (
         "_model_values",
         "_entered_fractions",
+        "_childcare_pennies",
         "_current_law",
         "_state_pension_split_decisions",
         COMPARED,
