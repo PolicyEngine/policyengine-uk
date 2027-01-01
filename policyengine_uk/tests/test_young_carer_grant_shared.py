@@ -118,10 +118,11 @@ def test_earlier_success_for_third_carer(reverse):
 @pytest.mark.parametrize("reverse", [False, True])
 @pytest.mark.parametrize(
     "born, expected",
-    [(20051219, 0), (20051220, 0), (20051221, 383.75)],
+    [(20051219, 0), (20051220, 0), (20051221, 0.0000), (20051222, 383.7500)],
 )
 def test_shared_anniversary_against_upper_birthday(born, expected, reverse):
-    # The wait ends on 20 December, but that day must precede birthday 19.
+    # Reg 7(4) bars the other partner through 20 December. On 21 December
+    # only someone born later is still under 19 and gets reg 12's £383.75.
     pair = [(18, 20051201, 20231220), (18, born)]
     paid = awards(2024, pair, True, reverse=reverse)
     np.testing.assert_allclose(paid, [0, expected, 0, 383.75], atol=0.01)
@@ -134,3 +135,60 @@ def test_simultaneous_shared_claims_with_defaults(reverse):
     paid = awards(2026, pair, True, reverse=reverse)
     expected = [0, 405.10] if reverse else [405.10, 0]
     np.testing.assert_allclose(paid, [*expected, 0, 405.10], atol=0.01)
+
+
+@pytest.mark.parametrize("reverse", [False, True])
+@pytest.mark.parametrize(
+    "year, pair, amount, neighbour",
+    [
+        # After 20 December 2025 the other partner must wait until turning 20.
+        (2026, [(19, 20061220), (19, 20061221)], 0.0000, 405.1000),
+        # Reg 7(4) pushes the other partner's 5 April anniversary into
+        # the next tax year. Both can apply on 6 April for one reg 12 grant.
+        (2026, [(19, 20061101, 20250405), (19, 20061201)], 405.1000, 405.1000),
+        (2024, [(19, 20050717), (18, 20051228, 20230405)], 383.7500, 383.7500),
+    ],
+)
+def test_other_partners_wait(year, pair, amount, neighbour, reverse):
+    paid = awards(year, pair, True, reverse=reverse)
+    np.testing.assert_allclose(
+        paid, [amount, 0.0000, 0.0000, neighbour], atol=0.001, rtol=0
+    )
+
+
+@pytest.mark.parametrize("reverse", [False, True])
+def test_six_months_before_october(reverse):
+    # Regs 7(4) and 10(3). The April carer comes before June and July,
+    # while an omitted birthday places the carer after both partners.
+    people, units, homes = {}, {}, {}
+    for home in ("months", "date", "omitted"):
+        a, b, c = [home + suffix for suffix in "abc"]
+        pair = [b, a] if reverse else [a, b]
+        for name in [*pair, c]:
+            people[name] = {
+                "age": {2026: 17 if name == c else 16},
+                "care_hours": {2026: 16},
+                "is_claimant_or_partner": {2026: True},
+                "young_carer_grant_last_application": {2026: 0},
+            }
+        people[a]["date_of_birth"] = {2026: 20100601}
+        people[b]["date_of_birth"] = {2026: 20100701}
+        if home == "months":
+            people[c]["months_since_last_birthday"] = {2026: 6}
+        elif home == "date":
+            people[c]["date_of_birth"] = {2026: 20090406}
+        units[home] = {
+            "members": pair,
+            "partners_care_for_same_severely_disabled_person": {2026: False},
+        }
+        units[c] = {"members": [c]}
+        homes[home] = {"members": [*pair, c], "region": {2026: "SCOTLAND"}}
+    sim = Simulation(
+        situation={"people": people, "benunits": units, "households": homes}
+    )
+    np.testing.assert_allclose(
+        sim.calculate("young_carer_grant", 2026),
+        [0.0000, 0.0000, 405.1000] * 2 + [405.1000, 405.1000, 0.0000],
+        atol=0.001,
+        rtol=0,
+    )
