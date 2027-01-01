@@ -268,11 +268,11 @@ def hb_income_tax(
     if not affected.any():
         return deduction(benunit, pension_disregard)
 
-    # ITA 2007 ss 55B and 55C: keep the year's election throughout this
-    # assessment, including in without_supplements on either partner's tax.
+    # ITA 2007 ss 35, 55B and 55C: keep the year's allowances and election
+    # throughout this assessment, including in without_supplements on either
+    # partner's tax. A car left out here still withdraws the allowance.
     # Other benefits and families without a report keep their own assessments.
-    election = "makes_marriage_allowance_election"
-    inputs = {election: person(election, period)}
+    inputs = {}
     if (use_report & (car > 0)).any():
         inputs["benefits_in_kind"] = where(use_report, 0, car)
     if (use_report & (pension_disregard > 0)).any():
@@ -286,7 +286,9 @@ def hb_income_tax(
             where(use_report, 0, pension_disregard),
         )
 
-    revised = calculated_tax(person, period, inputs, on_counted_income)
+    revised = calculated_tax(
+        person, period, inputs, on_counted_income, keep_reliefs=True
+    )
     if affected.all():
         return revised
     return where(affected, revised, deduction(benunit, pension_disregard))
