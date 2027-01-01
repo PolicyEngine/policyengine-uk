@@ -44,7 +44,7 @@ def test_omitted_choice_is_no_claim():
     # SI 2002/2005 Sch 2 and SI 2002/2008 reg 7, steps 1-2.
     # £2,435 / 365 rounded up to £6.68 per day.
     assert worker().calculate("working_tax_credit", 2024)[0] == pytest.approx(
-        6.68 * 365, abs=0.01
+        6.68 * 365, abs=0.001
     )
 
 
@@ -199,7 +199,7 @@ def test_migration_is_a_claim(year, award, name, value):
     # SI 2014/1230 regs 8 and 48. 12 x (368.74 and 393.45 - 55% x 100).
     sim = low_paid(year, **{name: {year: value}})
     assert sim.calculate("working_tax_credit", year)[0] == 0
-    assert sim.calculate("universal_credit", year)[0] == pytest.approx(award, abs=0.01)
+    assert sim.calculate("universal_credit", year)[0] == pytest.approx(award, abs=0.001)
 
 
 @pytest.mark.parametrize(
@@ -220,7 +220,7 @@ def test_no_award_to_keep_without_thirty_hours(hours, claims):
     sim.set_input("employment_income", 2024, [0])
     assert sim.calculate("claims_universal_credit", 2024)[0] == claims
     assert sim.calculate("universal_credit", 2024)[0] == pytest.approx(
-        4721.4000 if claims else 0, abs=0.01
+        4721.4000 if claims else 0, abs=0.001
     )
 
 
@@ -261,7 +261,7 @@ def test_parents_who_share_hours(partner_hours, disabled, claims, reverse):
     # partner. Else 12 x (£617.60 + £333.33), earnings below the allowance.
     assert sim.calculate("claims_universal_credit", 2024)[0] == claims
     assert sim.calculate("universal_credit", 2024)[0] == pytest.approx(
-        11_411.1600 if claims else 0.0000, abs=0.01
+        11_411.1600 if claims else 0.0000, abs=0.001
     )
 
 
@@ -271,7 +271,7 @@ def test_award_that_a_payment_ended_leaves_the_default():
     sim.set_input("universal_credit", 2023, [100])
     # 12 x £393.45 - 55% x £6,000.
     assert sim.calculate("universal_credit", 2024)[0] == pytest.approx(
-        1_421.4000, abs=0.01
+        1_421.4000, abs=0.001
     )
 
 
@@ -295,14 +295,14 @@ def test_migration_entered_for_a_month(name, value):
     assert sim.calculate("working_tax_credit", 2024)[0] == 0
     # SI 2014/1230 regs 8 and 48. 12 x (393.45 - 55% x 100).
     assert sim.calculate("universal_credit", 2024)[0] == pytest.approx(
-        4_061.4000, abs=0.01
+        4_061.4000, abs=0.001
     )
 
 
 def test_explicit_no_without_history():
     sim = worker(choice={2024: False})
     assert sim.calculate("working_tax_credit", 2024)[0] == pytest.approx(
-        6.68 * 365, abs=0.01
+        6.68 * 365, abs=0.001
     )
 
 
