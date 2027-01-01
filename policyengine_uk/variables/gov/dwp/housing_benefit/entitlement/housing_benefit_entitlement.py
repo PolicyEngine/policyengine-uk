@@ -17,6 +17,9 @@ from policyengine_uk.variables.gov.dwp.housing_benefit.applicable_income.housing
 from policyengine_uk.variables.gov.dwp.housing_benefit.applicable_income.housing_benefit_applicable_income_disregard import (
     hb_segment_deductions,
 )
+from policyengine_uk.variables.gov.dwp.housing_benefit.applicable_income.housing_benefit_applied_standard_earnings_disregard import (
+    has_work_not_found_exempt,
+)
 from policyengine_uk.variables.gov.dwp.housing_benefit.applicable_income.housing_benefit_specified_or_temporary_accommodation_disregard import (
     hb_accommodation_segments,
     hb_apply_defined_for,
@@ -49,10 +52,17 @@ def _applicable_amount_too_low(benunit, period, parameters):
     esa = limited_capability | benunit.any(
         claimant & person("has_own_esa_award", period)
     )
-    if period.start.year >= 2017 and limited_capability.any():
-        # Sch 3 para 21(2), SI 2017/204. Assume a credits-only claim
-        # began on or after 3 April 2017. A credited adult may still be
-        # missing the support component (para 24).
+    # Entering housing_benefit_has_main_phase_esa gives the full allowance.
+    lower_allowance = (
+        (benunit("eldest_claimant_or_partner_age", period) < 25)
+        & benunit("is_housing_benefit_single_claimant", period)
+        & ~benunit("housing_benefit_has_main_phase_esa", period)
+    )
+    if period.start.year >= 2017 and esa.any():
+        # Sch 3 para 21(2), SI 2017/204. Assume that a claim shown by credits
+        # alone, or by contributory ESA within the main rate and so without a
+        # component, began on or after 3 April 2017. Either adult may still
+        # be missing the support component (para 24).
         credited = claimant & person(
             "receives_limited_capability_for_work_credits", period
         )
@@ -60,23 +70,36 @@ def _applicable_amount_too_low(benunit, period, parameters):
         own_award = person("has_own_esa_award", period) | (
             add(person, period, ["incapacity_benefit", "sda"]) > 0
         )
-        credits_only = (
-            benunit.any(credited)
-            & ~benunit.any(claimant & own_award)
-            & ~benunit("housing_benefit_has_main_phase_esa", period)
+        esa_rates = parameters(period).gov.dwp.ESA.contrib
+        reported = person("esa_contrib_reported", period)
+        # A private pension above £85 a week can bring an award that holds a
+        # component below the main rate.
+        without_component = (
+            claimant
+            & (reported > 0)
+            & (reported <= esa_rates.main_rate * WEEKS_IN_YEAR + 0.005)
+            & (
+                person("private_pension_income", period)
+                <= esa_rates.pension_disregard * WEEKS_IN_YEAR
+            )
+            & (person("esa_income_reported", period) <= 0)
+            & (add(person, period, ["incapacity_benefit", "sda"]) <= 0)
+            & ~person("esa_includes_support_component", period)
+        )
+        recent_claim = (
+            benunit.any(credited | without_component)
+            & ~benunit.any(claimant & own_award & ~without_component)
+            & (
+                benunit.any(without_component)
+                | ~benunit("housing_benefit_has_main_phase_esa", period)
+            )
             & (country != country.possible_values.NORTHERN_IRELAND)
             & ~benunit("housing_benefit_pension_age_regulations_apply", period)
         )
         possible_support = benunit.any(
-            credited & person("uc_limited_capability_for_WRA", period)
+            claimant & person("uc_limited_capability_for_WRA", period)
         )
-        esa = esa & (~credits_only | possible_support)
-    # Entering housing_benefit_has_main_phase_esa gives the full allowance.
-    lower_allowance = (
-        (benunit("eldest_claimant_or_partner_age", period) < 25)
-        & benunit("is_housing_benefit_single_claimant", period)
-        & ~benunit("housing_benefit_has_main_phase_esa", period)
-    )
+        esa = esa & (~recent_claim | possible_support | lower_allowance)
     # No component goes with the disability premium (para 22(1)). Where para
     # 13(9) rules out the premium that the model gives, it is still larger than
     # the component, but smaller than the component and the full allowance.
@@ -111,7 +134,16 @@ def _applicable_amount_too_low(benunit, period, parameters):
     )
 
 
-def _earnings_disregard_too_low(benunit, period):
+def _permitted_work_was_calculated(benunit, period):
+    """Whether the calculated permitted-work amount (Sch 4 para 10A) replaces
+    the other disregards (para 10A(2))."""
+    return (benunit("housing_benefit_permitted_work_disregard", period) == 0) & (
+        benunit("housing_benefit_applied_standard_earnings_disregard", period)
+        > benunit("housing_benefit_special_earnings_disregard", period)
+    )
+
+
+def _earnings_disregard_too_low(benunit, period, parameters):
     """Whether a claimant or partner has pay with a larger disregard (SI
     2006/213 Sch 4) that hasn't been entered: £20 a week for a carer's pay
     (para 5) or for either partner's beside ESA (para 3(2)), or the
@@ -152,10 +184,10 @@ def _earnings_disregard_too_low(benunit, period):
     # entered for the family already takes its disregards off.
     # The calculation already checks each worker's credits, including
     # partners the family-level limited capability flag cannot identify.
-    replaced = works & (
-        benunit("housing_benefit_applied_standard_earnings_disregard", period)
-        > benunit("housing_benefit_special_earnings_disregard", period)
-    )
+    # It may still miss exempt pay of the other partner.
+    replaced = works & _permitted_work_was_calculated(benunit, period)
+    if replaced.any():
+        replaced &= ~has_work_not_found_exempt(benunit, period, parameters)
     return (
         (twenty_pounds | permitted_work)
         & ~replaced
@@ -185,9 +217,12 @@ class housing_benefit_entitlement(Variable):
         "an earnings disregard for caring, incapacity or limited capability "
         "for work. A larger applied disregard resolves the earnings shortfall "
         "for either partner or a single claimant. From 2017–18, assume "
-        "working-age GB credits-only claims began on or after 3 April 2017 "
+        "working-age GB claims shown by credits alone, or by contributory "
+        "ESA within its main rate, began on or after 3 April 2017 "
         "and need no work-related activity component. Retain the safeguard "
-        "where a support component may be missing. Where the Local "
+        "where a support component may be missing or the claimant is under "
+        "25. Beside a calculated permitted-work amount the award never "
+        "exceeds the reduced rent less non-dependant deductions. Where the Local "
         "Housing Allowance applies, the eligible rent is the maximum rent "
         "(LHA), which is the "
         "lower of the LHA rate and the rent, so the cap applies before the "
@@ -299,7 +334,11 @@ class housing_benefit_entitlement(Variable):
         # the disregards.
         keeps_whole_rent = _applicable_amount_too_low(
             benunit, period, parameters
-        ) | _earnings_disregard_too_low(benunit, period)
+        ) | _earnings_disregard_too_low(benunit, period, parameters)
+        # The law never pays more than the reduced rent less deductions. The
+        # whole rent makes up for a disregard that is too low, and a
+        # calculated permitted-work amount no longer is.
+        capped = _permitted_work_was_calculated(benunit, period)
         # 65% of the excess of income over the applicable amount is deducted
         # from the maximum (SSCBA 1992 s.130(3)(b), SI 2006/213 reg 71,
         # SI 2006/214 reg 51; NI: SSCB(NI)A 1992 s.129(3)(b), regs 69(b) and
@@ -317,10 +356,9 @@ class housing_benefit_entitlement(Variable):
             rent = where(
                 keeps_whole_rent & tapered, rent_before_reduction, eligible_rent
             )
-            return _payable_award(
-                rent - deductions - excess * hb.means_test.withdrawal_rate,
-                hb.minimum_weekly_amount,
-            )
+            award = rent - deductions - excess * hb.means_test.withdrawal_rate
+            award = where(capped, min_(award, eligible_rent - deductions), award)
+            return _payable_award(award, hb.minimum_weekly_amount)
 
         segments = list(hb_accommodation_segments(benunit, period, parameters))
         if len(segments) == 1 or hb_uses_annual_override(

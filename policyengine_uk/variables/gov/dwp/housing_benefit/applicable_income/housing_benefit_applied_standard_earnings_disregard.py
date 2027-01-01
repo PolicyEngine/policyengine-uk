@@ -5,17 +5,53 @@ from policyengine_uk.variables.gov.dwp.housing_benefit.applicable_income._net_ea
 )
 
 
-@without_excluded_basic_income()
-def permitted_work_amount(benunit, period, parameters):
-    """Working-age GB Sch 4 para 10A, before the net earnings cap."""
-    person = benunit.members
-    adult = person("is_claimant_or_partner", period)
-    qualifying = adult & (
+def qualifies_for_permitted_work(person, period):
+    """Claimants and partners with a benefit or credits in Sch 4 para 10A(5)."""
+    return person("is_claimant_or_partner", period) & (
         person("receives_limited_capability_for_work_credits", period)
         | (person("esa_contrib", period) > 0)
         | (person("incapacity_benefit", period) > 0)
         | (person("sda", period) > 0)
     )
+
+
+def exempt_work(person, period, parameters):
+    """Whose work is exempt, and whose by the higher limit (ESA reg 45(2), (4)
+    and (9A)). As in the ESA work test, remove float32 noise without losing a
+    penny of annual earnings."""
+    work = parameters(period).gov.dwp.ESA.exempt_work
+    earnings = np.round(person("esa_exempt_work_earnings", period).astype(float), 4)
+    hours = person("esa_income_remunerative_work_hours", period)
+    # Before April 2017 the higher route also needed a specified period
+    # of work or LCWRA. Leave that assessment to the supplied amount.
+    within_higher = (
+        (period.start.year >= 2017)
+        & (hours > 0)
+        & (hours < work.hours_limit)
+        & (earnings <= person("esa_exempt_work_higher_earnings_limit", period))
+    )
+    exempt = (earnings > 0) & ((earnings <= work.lower_earnings_limit) | within_higher)
+    return exempt, within_higher
+
+
+def has_work_not_found_exempt(benunit, period, parameters):
+    """A claimant or partner with such a benefit or credits has pay that the
+    calculation doesn't find exempt, such as supervised work."""
+    person = benunit.members
+    exempt, _ = exempt_work(person, period, parameters)
+    return benunit.any(
+        qualifies_for_permitted_work(person, period)
+        & (person("esa_exempt_work_earnings", period) > 0)
+        & ~exempt
+    )
+
+
+@without_excluded_basic_income()
+def permitted_work_amount(benunit, period, parameters):
+    """Working-age GB Sch 4 para 10A, before the net earnings cap."""
+    person = benunit.members
+    adult = person("is_claimant_or_partner", period)
+    qualifying = qualifies_for_permitted_work(person, period)
     if not qualifying.any():
         return 0
 
@@ -25,23 +61,10 @@ def permitted_work_amount(benunit, period, parameters):
         & ~benunit("housing_benefit_pension_age_regulations_apply", period)
         & ~benunit("housing_benefit_on_passporting_benefit", period)
     )
-    # ESA reg 45(2), (4) and (9A). As in the ESA work test, remove
-    # float32 noise without losing a penny of annual earnings.
     p = parameters(period)
-    work = p.gov.dwp.ESA.exempt_work
-    earnings = np.round(person("esa_exempt_work_earnings", period).astype(float), 4)
-    hours = person("esa_income_remunerative_work_hours", period)
     higher = person("esa_exempt_work_higher_earnings_limit", period)
-    lower = work.lower_earnings_limit
-    # Before April 2017 the higher route also needed a specified period
-    # of work or LCWRA. Leave that assessment to the supplied amount.
-    within_higher = (
-        (period.start.year >= 2017)
-        & (hours > 0)
-        & (hours < work.hours_limit)
-        & (earnings <= higher)
-    )
-    exempt = adult & (earnings > 0) & ((earnings <= lower) | within_higher)
+    lower = p.gov.dwp.ESA.exempt_work.lower_earnings_limit
+    exempt, within_higher = exempt_work(person, period, parameters)
     worker = qualifying & exempt
     if not worker.any():
         return 0
