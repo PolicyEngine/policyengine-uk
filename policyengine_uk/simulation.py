@@ -1606,6 +1606,8 @@ class Simulation(CoreSimulation):
             "pip_m_category",
             "adp_mobility_category",
             "is_in_full_time_education",
+            "would_claim_uc",
+            "age",
             "maintenance_loan_sponsor_income",
             *COUPLE_INPUTS,
         ):
@@ -2214,6 +2216,7 @@ class Simulation(CoreSimulation):
             extra_names=(
                 "is_claimant_or_partner",
                 "is_in_full_time_education",
+                "age",
                 "pip_m_category",
                 "adp_mobility_category",
             ),
