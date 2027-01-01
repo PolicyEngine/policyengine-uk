@@ -10,10 +10,15 @@ from policyengine_uk.model_api import *
 from policyengine_uk.utils.benefit_cap import uc_cap_exempt_share
 from policyengine_uk.variables.gov.dwp.universal_credit._assessment_periods import (
     adds_up,
+    allowance_adjustment_by_period,
     awards_by_period,
     benefit_cap_reductions_by_period,
     nearest_penny,
     spread_over_awards,
+    supplied,
+)
+from policyengine_uk.variables.gov.dwp.universal_credit.deductions.uc_deduction_rate import (
+    deduction_rate_for_allowance,
 )
 
 
@@ -100,65 +105,76 @@ def allocate_uc_reductions(
     )
 
 
-def _deduction_demand(benunit, period):
+def _deduction_demand(benunit, period, parameters, allowance_adjustment=0):
+    allowance = benunit("uc_standard_allowance", period) + allowance_adjustment
+    rate = benunit("uc_deduction_rate", period)
+    # A final rate entered by the caller is a percentage throughout.
+    # Otherwise keep advance instalments fixed as the allowance changes.
+    if np.any(allowance_adjustment) and not supplied(
+        benunit, period, ["uc_deduction_rate"]
+    ):
+        rate = deduction_rate_for_allowance(benunit, period, parameters, allowance)
     # No debt is repaid from an award only a reform creates
     # (uc_award_carries_deductions), whatever the rate, supplied or not.
-    return (
-        benunit("uc_deduction_rate", period)
-        * benunit("uc_standard_allowance", period)
-        * benunit("uc_award_carries_deductions", period)
-    )
+    return rate * allowance * benunit("uc_award_carries_deductions", period)
 
 
-def uc_reductions_by_period(benunit, period, parameters):
+def uc_reductions_by_period(benunit, period, parameters, *, apply_grace=True):
     """For families with student income: whether their awards in the twelve
     assessment periods add up to the year's, and in each period the award
     before the cap, the deductions and the cap reduction applied. None if
     nobody has student income.
 
-    Where a supplied total of welfare benefits, or a reform, fixes another cap
-    reduction for the year, that is shared out in proportion to the awards.
-    Debts still come only out of the periods that have an award."""
+    Where a caller or a reform fixes another cap reduction for the year, that
+    is shared out in proportion to the awards.
+    Debts still come only out of the periods that have an award. Scotland
+    needs the capped amounts before weighting them by the grace share."""
     by_period = awards_by_period(benunit, period, parameters)
     if by_period is None:
         return None
     p = parameters(period).gov.dwp.universal_credit.deductions
     known, awards = by_period
-    capped = benefit_cap_reductions_by_period(benunit, period, awards)
     cap_reduction = benunit("uc_benefit_cap_reduction", period)
+    capped = benefit_cap_reductions_by_period(benunit, period, awards)
     capped = where(
         adds_up(capped, cap_reduction),
         capped,
         spread_over_awards(cap_reduction, awards),
     )
+    adjustment = allowance_adjustment_by_period(benunit, period, parameters)
     deductions, cap_reductions = allocate_uc_reductions(
         awards,
         capped,
         # SI 2013/380 Sch 6 para 1(2), before the penny floor.
-        nearest_penny(_deduction_demand(benunit, period) / MONTHS_IN_YEAR),
+        nearest_penny(
+            _deduction_demand(benunit, period, parameters, adjustment) / MONTHS_IN_YEAR
+        ),
         benunit("uc_maximum_reduction", period) / MONTHS_IN_YEAR,
         p.minimum_payable,
         # The entry counts the months of a grace period and doesn't say which
         # they are, so each period has the year's share of it.
-        uc_cap_exempt_share(benunit, period, parameters),
+        uc_cap_exempt_share(benunit, period, parameters) if apply_grace else 0,
     )
     return known, awards, deductions, cap_reductions
 
 
-def uc_reductions(benunit, period, parameters):
+def uc_reductions(benunit, period, parameters, *, apply_grace=True):
     """The year's (deductions, applied cap reduction). A family with student
     income can have an award in some assessment periods only, and debts come
-    out of those, so its reductions are worked out in each and added up."""
+    out of those, so its reductions are worked out in each and added up.
+    ``apply_grace`` as in uc_reductions_by_period."""
     p = parameters(period).gov.dwp.universal_credit.deductions
     deductions, cap_reduction = allocate_uc_reductions(
         benunit("universal_credit_pre_benefit_cap", period),
         benunit("uc_benefit_cap_reduction", period),
-        _deduction_demand(benunit, period),
+        _deduction_demand(benunit, period, parameters),
         benunit("uc_maximum_reduction", period),
         p.minimum_payable * MONTHS_IN_YEAR,
-        uc_cap_exempt_share(benunit, period, parameters),
+        uc_cap_exempt_share(benunit, period, parameters) if apply_grace else 0,
     )
-    by_period = uc_reductions_by_period(benunit, period, parameters)
+    by_period = uc_reductions_by_period(
+        benunit, period, parameters, apply_grace=apply_grace
+    )
     if by_period is None:
         return deductions, cap_reduction
     known, _, period_deductions, period_cap_reductions = by_period

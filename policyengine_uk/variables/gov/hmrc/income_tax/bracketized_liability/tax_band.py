@@ -3,6 +3,7 @@ from policyengine_uk.utils.income_tax import (
     first_extended_scottish_threshold,
     income_tax_base,
 )
+from policyengine_uk.utils.income_tax_allocation import passes_limits_as_entered
 
 
 class TaxBand(Enum):
@@ -19,17 +20,22 @@ def uk_tax_band_above_limits(person, period, parameters):
     limit in the next band."""
     allowances = income_tax_base(person, "allowances", period)
     ani = income_tax_base(person, "net_income", period)
-    rates = parameters(period).gov.hmrc.income_tax.rates
+    income_tax = parameters(period).gov.hmrc.income_tax
+    rates = income_tax.rates
     gross_gift = person("gift_aid_grossed_up", period)
     limits = [
         threshold + (gross_gift if index in (1, 2) else 0)
         for index, threshold in enumerate(rates.uk.thresholds)
     ]
-    basic = allowances + limits[0]
-    higher = allowances + limits[1]
-    add = allowances + limits[2]
+    passes = [ani > allowances + limit for limit in limits]
+    if rates.dividend_tax_credit:
+        # A dividend with its credit of one-ninth can end a ninth of a penny from
+        # a limit, so before 2016-17 use the amounts entered, as the Marriage
+        # Allowance test does.
+        entered, known = passes_limits_as_entered(person, period, income_tax)
+        passes = [where(known, new, old) for new, old in zip(entered, passes)]
     return select(
-        [ani > add, ani > higher, ani > basic],
+        [passes[2], passes[1], passes[0]],
         [TaxBand.ADDITIONAL, TaxBand.HIGHER, TaxBand.BASIC],
         default=TaxBand.NONE,
     )

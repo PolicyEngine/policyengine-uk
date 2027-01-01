@@ -31,8 +31,20 @@ is the **maximum WTC amount** minus the shared `tax_credits_reduction`
 from the means test, gated by `would_claim_WTC` and by a reported award
 (`is_WTC_eligible` needs a positive `working_tax_credit_reported`). A
 Universal Credit claim ends the award, unless every claimant has reached
-the Pension Credit qualifying age. `would_claim_uc` defaults to true, so
-set it to false in a hand-entered household on tax credits.
+the Pension Credit qualifying age. For 2023-24 and 2024-25, a
+hand-entered family that reports Working Tax Credit counts as having made
+no claim until you enter one: set `would_claim_uc` to true, or enter the
+payment in `universal_credit_reported`. The same holds in a dataset that
+leaves the answer out. It needs an award to keep: the hours that Working
+Tax Credit asks for (30, or 16 from age 60, for a disabled worker, for a
+lone parent, or in a couple with children who work 24 together), or a Child
+Tax Credit report, and no earlier claim that ended the award. A claim before
+2022 by a full-time student who couldn't get Universal Credit didn't end it:
+enter `is_in_full_time_education` and `current_education` for that year. A worker or
+partner whose disability shows only in a benefit counts as having claimed.
+Elsewhere, in other years, and for a family that reports only Child Tax
+Credit, `would_claim_uc` defaults to true, so set it to false in a
+hand-entered household on tax credits.
 
 ### Elements (`gov.dwp.tax_credits.working_tax_credit.elements`)
 
@@ -122,8 +134,7 @@ individual-element cutoff. The annual rate stays £545.
 In 2015-16 and 2016-17, before the condition applies, the family element is
 the flat amount. The activation parameter is false from 6 April 2003, when
 CTC began; its 2015-01-01 entry anchors model coverage. Annual parameters
-use the existing April sampling convention; this is not a part-year award
-model.
+use the existing April sampling convention.
 
 The rule reuses `birth_day`: a supplied valid `date_of_birth` must agree
 with legal age on 6 October. A missing or zero date uses the existing
@@ -171,6 +182,23 @@ do:
   £3,455 child element is £9.47 a day, or £3,456.55.
 - The model divides annual childcare charges by 52 and rounds the total up
   to a whole pound a week. Enter charges on each child who incurs them.
+  For Working Tax Credit, enter each child's weekly charge times 52,
+  even when care starts at birth or ends in September. Universal Credit,
+  Tax-Free Childcare, Childcare Grant, Care to Learn, Housing Benefit and
+  Council Tax Reduction read the same entry as actual spending. For a baby
+  receiving £100 of care a week for 26 weeks, Working Tax Credit needs
+  £5,200 and the other programmes need £2,600. No single entry gives both
+  results in that year.
+  A first charge counts from birth. An increase to existing
+  charges counts if the rounded weekly total rises by at least £10
+  ([SI 2002/2005, regulation 16](https://www.legislation.gov.uk/uksi/2002/2005/regulation/16)).
+  For a smaller rise the model keeps both the previous charge and its limit,
+  following [HMRC TCTM02660](https://www.gov.uk/hmrc-internal-manuals/tax-credits-technical-manual/tctm02660).
+  The higher limit for two children then waits too: a period has one charge
+  and one limit, and a rise below £10 starts no new period
+  ([SI 2002/2008, regulation 7](https://www.legislation.gov.uk/uksi/2002/2008/regulation/7)).
+  HMRC counts a rise from the Sunday of its week. The model counts it from
+  the birth, up to six days later.
   A total on the claimant alone uses the one-child cap even with two children.
   In 2024-25, £20,800 on the claimant gives £6,387.50. Entering £10,400
   on each of two eligible children gives £10,950.73.
@@ -179,8 +207,35 @@ do:
 - The model sums claimant income components in double precision before
   rounding income and the reduction down to the penny.
 
-The model treats the whole tax year as one period, so an award that starts or
-changes during the year is not rounded period by period.
+From 2015-16 a qualifying child counts from the day of birth, assuming
+responsibility and any necessary claim start that day. Enter a positive
+`date_of_birth` or a positive, non-default `months_since_last_birthday`.
+Age alone and default entries leave the start at 6 April. Months generated
+in a full dataset also leave that start unchanged. An extracted household
+carries those months as an entry, so a positive, non-default value can
+move the start to the estimated birthday.
+Use the date for a birth on 6 October. Enter age −1 for a child
+born after that day in the tax year.
+
+The model apportions income and thresholds by days when the maximum
+changes. A birth can start the parent hours route, lone-parent element,
+joint 30-hour element or childcare charges. A change to CTC alone leaves
+the WTC period intact. For example, a first child born on 6 October 2016
+brings 182 days at £7.62 plus £1.50 per day, or £1,659.84 before taper.
+The minimum applies to the combined award after adding the periods.
+
+Enter charges, disability facts and the specific child-limit exceptions
+to calculate awards from birth. If you enter any WTC or CTC element or
+maximum directly, even zero, the model counts every child of every family
+in that home from 6 April for both credits and their income test. The same
+applies to
+an entered `is_CTC_child_limit_exception`, `is_CTC_child_element_included`,
+`is_CTC_child_limit_own_exception`, `is_CTC_child_limit_exempt` or
+`ctc_child_limit_position`. School leavers still have their usual end dates.
+This convention can overstate an award when only part of the year qualifies.
+
+Counting a first child from birth can reduce the award below £26 and end
+support tied to receiving tax credits, such as a Cost of Living Payment.
 
 Crossing the £26 minimum can bring Scottish Child Payment. The model also stops
 Tax-Free Childcare once there is an award. By law a new award doesn't end it: a
@@ -215,9 +270,10 @@ For pay calculated from employment and leave facts, the model uses the
 weeks it paid in that tax year. For pay entered as an amount, enter the
 weeks as `statutory_maternity_pay_weeks` and
 `statutory_paternity_pay_weeks`. Without them the model assumes that every
-week was paid at the flat rate, up to 39 weeks and 2 weeks. Weeks carry to
-later years, as the pay does: when you enter pay for a later year, enter its
-weeks too, or -1 to have them estimated.
+week was paid at the flat rate, up to 39 weeks and 2 weeks. In a
+household situation the pay and its weeks apply only to the year they are
+entered for. In a dataset both carry to later years: when you enter pay for a
+later year there, enter its weeks too, or -1 to have them estimated.
 
 ### Previous year's income
 
