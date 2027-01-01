@@ -11,12 +11,12 @@ metadata:
   unit: list
 values:
   2002-01-01:
-  - attendance_allowance
+  - attendance_allowance_for_annual_tests
   - dla_sc_middle_plus
   - pip_dl
   - armed_forces_independence_payment
   2022-03-21:
-  - attendance_allowance
+  - attendance_allowance_for_annual_tests
   - dla_sc_middle_plus
   - pip_dl
   - armed_forces_independence_payment
