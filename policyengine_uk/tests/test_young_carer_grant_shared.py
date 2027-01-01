@@ -157,6 +157,65 @@ def test_other_partners_wait(year, pair, amount, neighbour, reverse):
 
 
 @pytest.mark.parametrize("reverse", [False, True])
+def test_months_left_out_beside_partners_who_enter_them(reverse):
+    # Regs 7(4) and 10(3). Left out, the third carer applies in October, after
+    # both partners. Written later, six months mean 6 April, before them.
+    people = {
+        name: {
+            "age": {2026: age},
+            "care_hours": {2026: 16},
+            "is_claimant_or_partner": {2026: True},
+            "young_carer_grant_last_application": {2026: 0},
+            **entries,
+        }
+        for name, age, entries in [
+            (
+                "a",
+                16,
+                {
+                    "date_of_birth": {2026: 20100601},
+                    "months_since_last_birthday": {2026: 4},
+                },
+            ),
+            (
+                "b",
+                16,
+                {
+                    "date_of_birth": {2026: 20100701},
+                    "months_since_last_birthday": {2026: 3},
+                },
+            ),
+            ("c", 17, {}),
+        ]
+    }
+    order = ["c", "b", "a"] if reverse else ["a", "b", "c"]
+    people = {name: people[name] for name in order}
+    sim = Simulation(
+        situation={
+            "people": people,
+            "benunits": {
+                "pair": {
+                    "members": [name for name in order if name != "c"],
+                    "partners_care_for_same_severely_disabled_person": {2026: False},
+                },
+                "third": {"members": ["c"]},
+            },
+            "households": {"home": {"members": order, "region": {2026: "SCOTLAND"}}},
+        }
+    )
+    paid = dict(zip(order, sim.calculate("young_carer_grant", 2026)))
+    assert [paid[name] for name in "abc"] == pytest.approx(
+        [405.1000, 405.1000, 0.0000], abs=0.001
+    )
+    months = {"a": 4, "b": 3, "c": 6}
+    sim.set_input("months_since_last_birthday", 2026, [months[name] for name in order])
+    paid = dict(zip(order, sim.calculate("young_carer_grant", 2026)))
+    assert [paid[name] for name in "abc"] == pytest.approx(
+        [0.0000, 0.0000, 405.1000], abs=0.001
+    )
+
+
+@pytest.mark.parametrize("reverse", [False, True])
 def test_six_months_before_october(reverse):
     # Regs 7(4) and 10(3). The April carer comes before June and July,
     # while an omitted birthday places the carer after both partners.
