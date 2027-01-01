@@ -1,4 +1,5 @@
-"""SI 2013/377 and SSI 2022/54 regulations 5 and 6 assess each person."""
+"""SI 2013/377 and SR 2016/217 regulations 5 and 6 and SSI 2022/54 regulations
+8 and 9 assess each person."""
 
 import pytest
 
@@ -60,6 +61,41 @@ def test_own_points_beside_another_category(
     later = simulation.calculate(award, 2027)
     assert later[names.index("a")] == later[names.index("carried")] > 0
     assert later[names.index("none")] == 0.0000
+
+
+@pytest.mark.usefixtures("cloned_uk_tax_benefit_system")
+@pytest.mark.parametrize(
+    "country, driver, other, expected",
+    [
+        # An entered NONE ends the Scottish award. Schedule 1 para 1: £375.
+        (
+            "SCOTLAND",
+            {"pip_m_points": {2022: 8}, "adp_mobility_category": {2023: "NONE"}},
+            {"pip_m_category": {2022: "NONE"}},
+            375.0000,
+        ),
+        # Earlier points keep the calculation for an unanswered car beside
+        # somebody else's category for the year of the charge.
+        (
+            "ENGLAND",
+            {"pip_m_points": {2025: 8}},
+            {"pip_m_category": {2026: "NONE"}},
+            200.0000,
+        ),
+        # So does an entered mobility amount.
+        (
+            "ENGLAND",
+            {"pip_m_points": {2024: 8}, "pip_m": {2026: 1575.60}},
+            {"pip_m_category": {2025: "NONE"}},
+            200.0000,
+        ),
+    ],
+)
+def test_older_points_and_an_unanswered_car(country, driver, other, expected):
+    from policyengine_uk.tests.test_car_ved_reduction import NO_CATEGORY, duty
+
+    people = {"driver": NO_CATEGORY | driver, "other": {"age": 42, **other}}
+    assert duty(2026, people, country) == pytest.approx([expected, 0.0000], abs=0.001)
 
 
 @pytest.mark.usefixtures("cloned_uk_tax_benefit_system")
