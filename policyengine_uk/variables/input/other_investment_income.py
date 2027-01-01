@@ -19,4 +19,4 @@ class other_investment_income(Variable):
     )
     definition_period = YEAR
     unit = GBP
-    uprating = "gov.economic_assumptions.indices.obr.per_capita.gdp"
+    uprating = "gov.economic_assumptions.indices.obr.per_capita.savings_income_then_gdp"

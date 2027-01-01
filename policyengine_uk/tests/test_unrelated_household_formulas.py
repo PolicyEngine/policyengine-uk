@@ -322,7 +322,7 @@ def test_a_neighbours_pension_component_leaves_a_split_alone(component):
 )
 @pytest.mark.parametrize("year", [2025, 2026])
 def test_isa_interest_grows_from_the_households_own_input(own, next_door, year):
-    # £1,000 of ISA interest in 2025 grows by 3.02% in 2026.
+    # £1,000 of ISA interest in 2025 grows by 4.00% in 2026, as GDP per head.
     names = dict(
         total="individual_savings_account_interest_income",
         detail="non_cash_isa_cash_interest",
@@ -333,14 +333,14 @@ def test_isa_interest_grows_from_the_households_own_input(own, next_door, year):
         ([adult(**{names[next_door]: {year: 5}})], {}),
     )
     assert simulation.calculate("tax_free_savings_income", 2026)[0] == pytest.approx(
-        1_030.2, abs=0.01
+        1_040, abs=0.01
     )
 
 
 def test_isa_interest_beside_a_household_with_none():
     # The formula gives nothing for the last household, which must not undo
-    # what it gives the first. £1,000 in 2024 is 2.76% less in 2025 and then
-    # grows by 3.02%.
+    # what it gives the first. £1,000 in 2024 grows by 0.32% in 2025, as
+    # savings income per head, and then by 4.00%.
     total = "individual_savings_account_interest_income"
     simulation = simulate(
         2026,
@@ -350,7 +350,7 @@ def test_isa_interest_beside_a_household_with_none():
         ([adult()], {}),
     )
     assert simulation.calculate(total, 2026).tolist() == pytest.approx(
-        [1_000 * 0.9724 * 1.0302, 5 * 1.0302, 9, 0], abs=0.02
+        [1_000 * 1.0032 * 1.04, 5 * 1.04, 9, 0], abs=0.02
     )
 
 

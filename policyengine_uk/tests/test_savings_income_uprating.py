@@ -19,6 +19,10 @@ years: after 2025, and before 2022, where the series has no source and the
 parameter only repeats its first value. A dataset that declares nothing, as
 every dataset built before the declaration existed, grows them by GDP per
 head in every year, as before.
+
+policyengine-core carries an amount entered for one year into a later one by
+the index the input declares. That is the OBR rule's path as one generated
+series, obr.per_capita.savings_income_then_gdp (#1862).
 """
 
 from copy import deepcopy
@@ -33,13 +37,14 @@ from hypothesis import strategies as st
 
 from policyengine_core.data import Dataset
 
-from policyengine_uk import Microsimulation
+from policyengine_uk import Microsimulation, Simulation
 from policyengine_uk.data.dataset_schema import UKMultiYearDataset, UKSingleYearDataset
 from policyengine_uk.data.filter_dataset import filter_dataset
 from policyengine_uk.data.savings_income_projection import (
     DEFAULT_SAVINGS_INCOME_PROJECTION,
     GDP_PER_HEAD,
     OBR_SAVINGS_INCOME_2022_2025,
+    SAVINGS_INCOME_INDEX,
     SAVINGS_INCOME_PROJECTION_KEY,
     core_dataset_savings_income_projection,
     read_savings_income_projection,
@@ -55,6 +60,7 @@ from policyengine_uk.data.economic_assumptions import (
     extend_single_year_dataset,
     growth_rate,
 )
+from policyengine_uk.model_api import Scenario
 from policyengine_uk.system import system
 
 PARAMETERS = system.parameters
@@ -575,3 +581,165 @@ def test_a_core_dataset_projects_by_its_rule(source_kind, rule, tmp_path):
     assert sim._savings_income_projection == expected
     assert sim.dataset.savings_income_projection == expected
     assert_grows_by(sim.dataset, expected)
+
+
+# An amount entered for one year, carried into a later one by the index its
+# variable declares (#1862).
+
+ISA_INTEREST = "individual_savings_account_interest_income"
+# The index is not rounded, so only float32 storage separates the two paths.
+STORAGE_ROUNDING = 1e-6
+
+
+def entered(amounts, year, scenario=None):
+    """One person whose ``amounts`` are entered for ``year`` alone."""
+    return Simulation(
+        situation={
+            "people": {
+                "person": {
+                    "age": {year: 45},
+                    **{name: {year: amount} for name, amount in amounts.items()},
+                }
+            },
+            "benunits": {"benunit": {"members": ["person"]}},
+            "households": {"household": {"members": ["person"]}},
+        },
+        scenario=scenario,
+    )
+
+
+@pytest.mark.parametrize("name", SAVINGS_INPUTS)
+def test_the_savings_inputs_declare_the_joined_index(name):
+    assert system.variables[name].uprating == SAVINGS_INCOME_INDEX
+
+
+def test_an_entered_amount_grows_by_published_growth():
+    """£1,000 entered for 2023-24, worked from the published figures.
+
+    To 2025-26 the OBR's savings income grows 34.961% and 0.650% and the
+    population 0.97% and 0.33%: 1.34961 x 1.00650 / (1.0097 x 1.0033) = 1.3409.
+    GDP per head then grows 4.00% in 2026-27.
+    """
+    simulation = entered({"savings_interest_income": 1_000}, 2023)
+    for year, expected in ((2024, 1_336.6), (2025, 1_340.9), (2026, 1_394.5)):
+        assert simulation.calculate("savings_interest_income", year)[
+            0
+        ] == pytest.approx(expected, abs=0.5)
+
+
+@pytest.mark.parametrize("name", [*SAVINGS_INPUTS, ISA_INTEREST])
+@pytest.mark.parametrize("start", [2020, 2021, 2022, 2023, 2024, 2025, 2026])
+def test_an_entered_amount_grows_as_dataset_projection_grows_it(start, name):
+    """Core's carry and the projection under the OBR rule agree on every
+    input, from every starting year, to the projection's last year."""
+    projected = extend_single_year_dataset(
+        dataset(start, ADDITIVE, [PEOPLE[0]]), PARAMETERS
+    )
+    simulation = entered({name: PEOPLE[0][name]}, start)
+    for year in projected.years:
+        assert simulation.calculate(name, int(year))[0] == pytest.approx(
+            projected[int(year)].person[name].iloc[0], rel=STORAGE_ROUNDING
+        ), year
+
+
+@pytest.mark.parametrize(
+    "source, reformed_year, unmoved_year",
+    [("savings_income", 2025, 2027), ("gdp", 2027, 2025)],
+)
+def test_a_reform_of_either_source_moves_entered_amounts_and_data(
+    source, reformed_year, unmoved_year
+):
+    """The joined series is rebuilt from the reformed sources, so a reform
+    reaches an entered amount in the years its source serves, and a dataset
+    alike."""
+    scenario = Scenario(
+        parameter_changes={
+            f"gov.economic_assumptions.yoy_growth.obr.per_capita.{source}": {
+                f"year:{year}-01-01:1": 0.5 for year in (reformed_year, unmoved_year)
+            }
+        },
+        applied_before_data_load=True,
+    )
+    by_entry = entered({"savings_interest_income": 1_000}, 2024, scenario)
+    by_data = Microsimulation(
+        dataset=dataset(2024, ADDITIVE, PEOPLE), scenario=scenario
+    )
+    for simulation in (by_entry, by_data):
+
+        def step(year):
+            now, before = (
+                np.array(simulation.calculate("savings_interest_income", each))
+                for each in (year, year - 1)
+            )
+            return now / before
+
+        assert step(reformed_year) == pytest.approx(1.5, rel=STORAGE_ROUNDING)
+        assert step(unmoved_year) == pytest.approx(
+            1
+            + growth_rate(
+                PARAMETERS,
+                SAVINGS_INCOME_GROWTH,
+                unmoved_year,
+                OBR_SAVINGS_INCOME_2022_2025,
+            ),
+            rel=STORAGE_ROUNDING,
+        )
+
+
+@pytest.mark.parametrize("contract", [LEGACY, ADDITIVE], ids=["legacy", "additive"])
+def test_years_after_the_projection_keep_to_gdp_per_head(contract):
+    """Core carries the last projected year by the declared index. Under the
+    legacy contract interest is stored gross of ISA interest, which stays
+    flat, so the two together grow."""
+    sim = Microsimulation(dataset=dataset(2024, contract, PEOPLE))
+
+    def values(name, year):
+        if name == "interest":
+            return values("savings_interest_income", year) + (
+                values(ISA_INTEREST, year) if contract == LEGACY else 0
+            )
+        return np.array(sim.calculate(name, year))
+
+    factor = 1 + at(YOY.obr.per_capita.gdp, 2034)
+    for name in ("interest", *SAVINGS_INPUTS[1:]):
+        assert values(name, 2033).any()
+        np.testing.assert_allclose(
+            values(name, 2034), values(name, 2033) * factor, rtol=STORAGE_ROUNDING
+        )
+
+
+@pytest.mark.parametrize(
+    "start, year, pay, amount, grown, tax",
+    [
+        # £40,000 x 1.04 + £8,670.01 = £50,270.01, a penny over the higher rate
+        # threshold, so the Personal Savings Allowance is £500: 20% of
+        # (£50,270 - £12,570 - £500) is £7,440, less £1,000 (see below).
+        (2025, 2026, 8_670.01, 40_000, 41_600, 6_440.00),
+        # £20,000 x 1.0344 + £29,582 = £50,270, exactly the threshold.
+        (2027, 2028, 29_582, 20_000, 20_688, 8_127.52),
+    ],
+)
+def test_index_rounding_does_not_change_the_savings_allowance(
+    start, year, pay, amount, grown, tax
+):
+    """An index rounded to 5 decimals moved these amounts by pence, across the
+    threshold that halves the Personal Savings Allowance."""
+    simulation = Simulation(
+        situation={
+            "people": {
+                "person": {
+                    "age": {year: 45},
+                    "employment_income": {year: pay},
+                    "other_investment_income": {start: amount},
+                }
+            },
+            "benunits": {"benunit": {"members": ["person"]}},
+            "households": {
+                "household": {"members": ["person"], "region": {year: "LONDON"}}
+            },
+        }
+    )
+    assert simulation.calculate("other_investment_income", year)[0] == pytest.approx(
+        grown, abs=0.005
+    )
+    assert simulation.calculate("income_tax", year)[0] == pytest.approx(tax, abs=0.01)

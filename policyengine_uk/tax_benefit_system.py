@@ -59,6 +59,9 @@ from policyengine_uk.parameters.gov.economic_assumptions.create_earnings_upratin
 from policyengine_uk.parameters.gov.economic_assumptions.create_economic_assumption_indices import (
     create_economic_assumption_indices,
 )
+from policyengine_uk.parameters.gov.economic_assumptions.create_savings_income_growth import (
+    add_savings_income_growth,
+)
 from policyengine_uk.parameters.gov.economic_assumptions.create_uk_total_growth import (
     add_uk_total_growth,
 )
@@ -153,6 +156,7 @@ GENERATION_STEPS = (
     add_triple_lock,
     add_september_cpi_uprating,
     add_uk_total_growth,
+    add_savings_income_growth,
     create_economic_assumption_indices,
     add_energy_price_indices,
     add_council_tax_indices,
