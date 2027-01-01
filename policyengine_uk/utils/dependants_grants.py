@@ -3,6 +3,7 @@
 import numpy as np
 
 from policyengine_uk.utils.single_precision import exact_amount
+from policyengine_uk.utils.supplied_inputs import supplied_rows
 
 
 def grant_terms(person, period, parameters, *, learning=False):
@@ -19,7 +20,15 @@ def grant_terms(person, period, parameters, *, learning=False):
     # Reg 47(7), courses beginning on or after 1 August 2013.
     thresholds = dfe.dependants_grants_threshold
     family = person.benunit
-    children = family("parents_learning_allowance_dependent_children", period)
+    # Reg 42(1)(e) and 47(7): a child who is a student is still a dependent
+    # child here, although Parents' Learning Allowance leaves them out.
+    name = "parents_learning_allowance_dependent_children"
+    dependent = person("is_dependent_child_for_student_support", period)
+    children = np.where(
+        family.project(supplied_rows(family, name, period)),
+        family(name, period),
+        family.sum(dependent),
+    )
     couple = family("student_support_entered_couple", period) | (
         family.sum(person("student_support_is_claimant_or_partner", period)) >= 2
     )
