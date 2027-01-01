@@ -1,16 +1,35 @@
 from policyengine_uk.model_api import *
 
 
-def claimant_or_partner_reports(benunit, period, variable):
-    """Evidence of a single or joint claim (Tax Credits Act 2002 s. 3)."""
+def can_hold_own_tax_credits(person, period):
+    """Pupils and trainees of 16 to 19 who aren't the claimant or partner.
+
+    Their reported tax credits are an award of their own (Tax Credits Act
+    2002 s. 3(3), SI 2002/2007 reg. 3 rule 4 Cases D and F). A child under
+    16 can't claim, so a report there is the family's.
+    """
+    return (
+        person(
+            "meets_qualifying_young_person_age_condition_for_child_tax_credit", period
+        )
+        & person(
+            "meets_qualifying_young_person_education_or_training_condition_for_child_tax_credit",
+            period,
+        )
+        & ~person("is_claimant_or_partner", period)
+    )
+
+
+def family_reports_working_tax_credit(benunit, period):
+    """Whether the family reports Working Tax Credit beside its pupils' own.
+
+    Child Tax Credit needs no such test: an award says that a child lives in
+    the home (Tax Credits Act 2002 s. 8(1)), whoever in the family has it.
+    """
     person = benunit.members
-    owners = person("is_claimant_or_partner", period)
-    amounts = person(variable, period)
-    # Before 2015-16 retain the historical family net test as well as
-    # requiring a positive net report from the claimant and partner.
-    if period.start.year < 2015:
-        return (benunit.sum(amounts * owners) > 0) & (benunit.sum(amounts) > 0)
-    return benunit.any(owners & (amounts > 0))
+    amounts = person("working_tax_credit_reported", period)
+    own = can_hold_own_tax_credits(person, period)
+    return (benunit.sum(amounts) > 0) & (benunit.sum(amounts * ~own) > 0)
 
 
 def moves_working_age_awards(reports, pension_age_route, mixed_age_couple):
