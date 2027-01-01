@@ -60,6 +60,68 @@ def _working_age_hospital_scope(benunit, period, parameters):
     )
 
 
+def pension_age_hospital_scope(benunit, period):
+    return benunit(
+        "housing_benefit_pension_age_regulations_apply", period
+    ) & _in_great_britain(benunit.household("country", period))
+
+
+def hospital_receipt(benunit, period, parameters):
+    """Return pension-age receipt, working-age receipt and ordinary coverage.
+
+    Keep the person masks separate for the premium's resident assessment.
+    Residents follow the claimant's route, even across benefit units.
+    """
+    person = benunit.members
+    aa_dla = person("would_receive_aa_or_dla_care_but_for_hospital_stay", period)
+    modern = person(
+        "would_receive_pip_adp_padp_or_scottish_adult_dla_but_for_hospital_stay",
+        period,
+    )
+    ordinary = aa_dla & False
+    modern_covered = modern & False
+    if period.start.year >= 2006:
+        coverage = parameters(
+            period
+        ).gov.dwp.housing_benefit.hospital_severe_disability_premium
+        country = person.household("country", period)
+        gb = _in_great_britain(country)
+        ni = country == country.possible_values.NORTHERN_IRELAND
+        ordinary = (gb & coverage.great_britain.ordinary) | (
+            ni & coverage.northern_ireland.ordinary
+        )
+        modern_covered = ordinary & (
+            (gb & coverage.great_britain.modern_disability)
+            | (ni & coverage.northern_ireland.modern_disability)
+        )
+    working_receipt = (aa_dla & ordinary) | (modern & modern_covered)
+    return aa_dla | modern, working_receipt, ordinary
+
+
+def paid_carer_beside_hospital(benunit, period, hospital_carer):
+    """Who has a carer at home whose benefit is paid.
+
+    The stopped carer already counts for a couple's own patient, so a carer at
+    home cares for somebody else.
+    """
+    person = benunit.members
+    variable = "is_cared_for_by_carer_benefit_recipient"
+    current = person(variable, period)
+    if not np.any(hospital_carer) or is_supplied_input(
+        person, variable, period, current
+    ):
+        return current
+    # SI 2015/1754 regs 17-18 and SR 2006/405 Sch 4 para 14: the UC element
+    # joined the lists during 2015 (NI during 2017).
+    nation = person.household("country", period)
+    ni = nation == nation.possible_values.NORTHERN_IRELAND
+    element_counts = period.start.year > where(ni, 2017, 2015)
+    carers = resident_carers(person, period, element_counts)
+    return match_hospital_carers(
+        person, period, hospital_carer, carers, current, element_counts=element_counts
+    )
+
+
 def _assessed_hospital_rates(
     benunit, period, parameters, hospital_receipt, hospital_carer, other_carer
 ):
@@ -162,7 +224,6 @@ class housing_benefit_severe_disability_premium(Variable):
     )
 
     def formula(benunit, period, parameters):
-        pension_age = benunit("housing_benefit_pension_age_regulations_apply", period)
         working_age_scope = _working_age_hospital_scope(benunit, period, parameters)
         baseline = where(
             working_age_scope,
@@ -171,63 +232,23 @@ class housing_benefit_severe_disability_premium(Variable):
         )
         p = parameters(period).gov.dwp.disability_premia
         person = benunit.members
-        aa_dla = person("would_receive_aa_or_dla_care_but_for_hospital_stay", period)
-        modern = person(
-            "would_receive_pip_adp_padp_or_scottish_adult_dla_but_for_hospital_stay",
-            period,
-        )
+        pa_receipt, wa_receipt, ordinary = hospital_receipt(benunit, period, parameters)
         carer = person(
             "would_be_cared_for_by_carer_benefit_recipient_but_for_hospital_stay",
             period,
         )
-        variable = "is_cared_for_by_carer_benefit_recipient"
-        current = person(variable, period)
-        if np.any(carer) and not is_supplied_input(person, variable, period, current):
-            # SI 2015/1754 regs 17-18 and SR 2006/405 Sch 4 para 14:
-            # the UC element joined the lists during 2015 (NI during 2017).
-            nation = person.household("country", period)
-            ni = nation == nation.possible_values.NORTHERN_IRELAND
-            element_counts = period.start.year > where(ni, 2017, 2015)
-            carers = resident_carers(person, period, element_counts)
-            current = match_hospital_carers(
-                person, period, carer, carers, current, element_counts=element_counts
-            )
+        current = paid_carer_beside_hospital(benunit, period, carer)
         pa_rates, pa_actual, pa_couple = _assessed_hospital_rates(
-            benunit, period, parameters, aa_dla | modern, carer, current
+            benunit, period, parameters, pa_receipt, carer, current
         )
-        country = benunit.household("country", period)
-        apply_pa = (
-            pension_age
-            & _in_great_britain(country)
-            & pa_couple
-            & (pa_rates != pa_actual)
-        )
-        person_ordinary = aa_dla & False
-        person_modern = modern & False
-        if period.start.year >= 2006:
-            coverage = parameters(
-                period
-            ).gov.dwp.housing_benefit.hospital_severe_disability_premium
-            # A resident is assessed under the claimant household's country,
-            # not the resident's own benefit unit's pension-age route.
-            person_country = person.household("country", period)
-            person_gb = _in_great_britain(person_country)
-            person_ni = (
-                person_country == person_country.possible_values.NORTHERN_IRELAND
-            )
-            person_ordinary = (person_gb & coverage.great_britain.ordinary) | (
-                person_ni & coverage.northern_ireland.ordinary
-            )
-            person_modern = person_ordinary & (
-                (person_gb & coverage.great_britain.modern_disability)
-                | (person_ni & coverage.northern_ireland.modern_disability)
-            )
+        pension_scope = pension_age_hospital_scope(benunit, period)
+        apply_pa = pension_scope & pa_couple & (pa_rates != pa_actual)
         wa_rates, wa_actual, wa_couple = _assessed_hospital_rates(
             benunit,
             period,
             parameters,
-            (aa_dla & person_ordinary) | (modern & person_modern),
-            carer & person_ordinary,
+            wa_receipt,
+            carer & ordinary,
             current,
         )
         apply_wa = working_age_scope & wa_couple & (wa_rates != wa_actual)
