@@ -56,7 +56,7 @@ def test_couple_keeps_single_rate():
         ),
     ):
         np.testing.assert_allclose(
-            sim.calculate(name, 2026), expected, atol=0.01, rtol=0
+            sim.calculate(name, 2026), expected, atol=0.001, rtol=0
         )
 
 
@@ -100,7 +100,7 @@ def test_hospital_conditions(country):
     ]
     sim = simulate(2026, [(country, adults) for adults, _ in cases])
     np.testing.assert_allclose(
-        sim.calculate(SEVERE, 2026), [amount for _, amount in cases], atol=0.01, rtol=0
+        sim.calculate(SEVERE, 2026), [amount for _, amount in cases], atol=0.001, rtol=0
     )
 
 
@@ -128,5 +128,5 @@ def test_scottish_predecessor():
     )
     # SSI 2012/303 Sch 1 Part 4, 61.85 * 52.
     np.testing.assert_allclose(
-        sim.calculate(SEVERE, 2015), 3_216.2000, atol=0.01, rtol=0
+        sim.calculate(SEVERE, 2015), 3_216.2000, atol=0.001, rtol=0
     )
