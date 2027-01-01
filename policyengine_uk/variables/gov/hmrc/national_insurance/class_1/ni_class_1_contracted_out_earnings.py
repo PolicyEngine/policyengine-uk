@@ -3,6 +3,11 @@ from policyengine_uk.model_api import *
 
 class ni_class_1_contracted_out_earnings(Variable):
     label = "Earnings qualifying for contracted-out Class 1 rebates"
+    documentation = (
+        "For two jobs in 2015–16, enter the combined qualifying earnings "
+        "even if no primary contribution was paid or entered. Apply the "
+        "limits separately to unrelated jobs before adding the amounts."
+    )
     entity = Person
     definition_period = MONTH
     value_type = float

@@ -29,7 +29,7 @@ from policyengine_uk.variables.gov.dwp.universal_credit.disability_element.limit
 # pension ((2)(a)(i) in both); and a guaranteed income payment under the
 # Armed Forces Compensation Scheme (GB reg 83(1)(e), NI reg 83(1)(f)).
 CLAIMANT_BENEFITS = [
-    "attendance_allowance",
+    "attendance_allowance_for_annual_tests",
     "armed_forces_independence_payment",
     "iidb",
     "war_widows_pension",

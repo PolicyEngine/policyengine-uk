@@ -1,6 +1,7 @@
 from policyengine_uk.model_api import *
 from policyengine_uk.utils.income_tax_allocation import taxable_dividends_in_pence
 from policyengine_uk.utils.pensions import trading_profits_before_losses
+from policyengine_uk.utils.property_businesses import separate_profits
 from policyengine_uk.utils.single_precision import whole_pence
 from policyengine_uk.utils.student_loan_interest import (
     total_income_before_job_expenses_exceeds,
@@ -66,10 +67,12 @@ class student_loan_repaid_through_tax_return(Variable):
         )
         # The property allowance is no expense, so it doesn't come off here.
         lodger_rent = pence("taxable_rent_a_room_income")
-        rent_after_expenses = (
+        rent_after_expenses = where(
+            person("overseas_property_income", period) != 0,
+            whole_pence(separate_profits(person, period)),
             pence("property_income")
             + lodger_rent
-            - pence("deductible_property_finance_costs")
+            - pence("deductible_property_finance_costs"),
         )
         lets_property = (
             (lodger_rent > 0)
