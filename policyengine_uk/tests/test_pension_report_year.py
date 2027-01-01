@@ -1,5 +1,6 @@
 """Report-year regressions using annual situations."""
 
+import numpy as np
 import pytest
 
 from policyengine_uk import Simulation
@@ -99,17 +100,32 @@ def test_additional_pension_only(year, expected):
     assert amount == pytest.approx(expected, abs=0.001)
 
 
-def test_incomplete_split_in_previous_year():
-    sim = household(
-        2026,
-        {
-            "age": {2025: 70},
-            "state_pension_reported": {2025: 11973},
-            "state_pension_flat_share": {2025: 1},
-        },
-    )
+@pytest.mark.parametrize("half", ["flat_share", "addon_weekly_base"])
+def test_incomplete_split_in_previous_year(half):
+    person = {"age": {2025: 70}, "state_pension_reported": {2025: 11973}}
+    given = {**person, f"state_pension_{half}": {2025: 1}}
+    whole = {
+        **person,
+        "state_pension_reported": {2025: 7286.5},
+        "state_pension_flat_share": {2025: 0.5},
+        "state_pension_addon_weekly_base": {2025: 25},
+        "state_pension_split_type": {2025: "NEW"},
+    }
+    # Half a split is left out a year later, beside a whole one too:
+    # £241.30 * 52, and 52 * (£241.30 / 2 + £25 * 1.038).
+    for people, expected in (
+        ([given], [12547.6000]),
+        ([given, whole], [12547.6000, 7623.2000]),
+        ([whole, given], [7623.2000, 12547.6000]),
+    ):
+        sim = household(2026, *people)
+        with pytest.warns(UserWarning, match="only one of its two amounts"):
+            pension = sim.calculate("state_pension", 2026)
+        assert pension.tolist() == pytest.approx(expected, abs=0.001)
+        assert np.isfinite(sim.calculate("household_net_income", 2026)).all()
+    # The year of the report itself still asks for both.
     with pytest.raises(ValueError, match="must be supplied for 2025"):
-        sim.calculate("state_pension", 2026)
+        household(2025, given).calculate("state_pension", 2025)
 
 
 def test_carried_weeks_use_the_projected_rate():
