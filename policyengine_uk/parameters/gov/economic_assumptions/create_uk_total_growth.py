@@ -19,7 +19,9 @@ two indices itself does not reach the combined index.
 Dataset projection grows the column and the weights by their growth rates in
 every year, also before their indices start, so it works out a total's growth
 from the same two rates and not from these series (uk_total_growth_rate in
-policyengine_uk/data/economic_assumptions.py). In data without household weights
+policyengine_uk/data/economic_assumptions.py). Where only the first year stores
+weights, it takes population from the level of its index, as Core does for the
+weights. In data without household weights
 each household counts as one in every year, so there a total takes the column's
 growth alone, in dataset projection and after it (_uk_total_without_weights in
 policyengine_uk/simulation.py).

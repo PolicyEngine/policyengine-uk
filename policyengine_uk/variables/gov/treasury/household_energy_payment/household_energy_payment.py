@@ -1,4 +1,7 @@
 from policyengine_uk.model_api import *
+from policyengine_uk.variables.gov.local_authorities.council_tax.council_tax_band_after_disabled_band_reduction import (
+    band_for_rebates,
+)
 
 
 class household_energy_payment(Variable):
@@ -19,25 +22,24 @@ class household_energy_payment(Variable):
         "such as care leavers in any band and students in bands A to D. The "
         "model pays every household in a "
         "qualifying band: survey data hold only main homes, so second homes "
-        "and empty properties do not arise, but the model can't tell which "
-        "households have a landlord liable for council tax (council tax in the "
-        "rent) or an exemption that rules out the payment, so it pays them, which "
-        "slightly overstates recipients. Wales also pays homes receiving a "
-        "disabled band reduction in any band, and Scotland pays homes that the "
-        "reduction brings down to band D; the model pays those homes in "
-        "bands E to I only when they also receive Council Tax Reduction. In "
-        "England it pays a band E home charged at band D when "
-        "has_council_tax_disabled_band_reduction is supplied; the factsheet "
-        "doesn't say whether homes in higher bands with the reduction "
-        "qualify, so it doesn't pay them. It also leaves out Scottish exempt "
+        "and empty properties do not arise, but the model doesn't check "
+        "whether a landlord is liable for council tax (council tax in the "
+        "rent), even where a household enters it, or whether an exemption "
+        "rules out the payment, so it pays them, which "
+        "slightly overstates recipients. When "
+        "has_council_tax_disabled_band_reduction is supplied, it pays that "
+        "home in any band in Wales, and a band E home charged at band D in "
+        "Scotland and England. England's factsheet doesn't say whether homes "
+        "in higher bands with the reduction qualify, so the model doesn't "
+        "pay them. It also leaves out Scottish exempt "
         "households in bands E to H. Scotland tests receipt of Council Tax "
         "Reduction on 30 November 2026, but the model reads council_tax_reduction "
         "for the whole year, so it also pays a household whose reduction ended "
         "before that date or began after it. That variable includes Scotland's "
         "separate reduction for bands E to H (SSI 2021/249 regulations 14 and "
-        "79(2)). It doesn't include second adult rebate, so a Scottish "
-        "household in band E or above on that alone misses the payment unless "
-        "council_tax_reduction is entered directly. The model omits local authority "
+        "79(2)) and second adult rebate for excluded working-age students. "
+        "Other second adult rebates require a direct council_tax_reduction "
+        "entry. The model omits local authority "
         "discretionary funds and Northern Ireland's Home Heating Oil Support "
         "Scheme (no heating-fuel input). The optional Scottish reform replaces "
         "the current-law payment in Scotland with its "
@@ -66,23 +68,20 @@ class household_energy_payment(Variable):
         band = household("council_tax_band", period)
         country = household("country", period)
         country_str = country.decode_to_str()
-        charged_band = household(
-            "council_tax_band_after_disabled_band_reduction", period
-        )
+        reduced = household("has_council_tax_disabled_band_reduction", period)
         in_band = np.isin(
-            where(
-                np.isin(country_str, list(p.disabled_band_reduction_countries)),
-                charged_band.decode_to_str(),
-                band.decode_to_str(),
-            ),
+            band_for_rebates(household, period, p.disabled_band_reduction_countries),
             list(p.bands),
         )
         in_country = np.isin(country_str, list(p.countries))
         pays_reduction_recipients = in_country & np.isin(
             country_str, list(p.council_tax_reduction_countries)
         )
-        eligible = in_country & in_band
-        needs_reduction_check = pays_reduction_recipients & ~in_band
+        reduced_in_any_band = reduced & np.isin(
+            country_str, list(p.reduced_in_any_band_countries)
+        )
+        eligible = in_country & (in_band | reduced_in_any_band)
+        needs_reduction_check = pays_reduction_recipients & ~eligible
         if p.amount and np.any(needs_reduction_check):
             receives_reduction = household("council_tax_reduction", period) > 0
             eligible |= needs_reduction_check & receives_reduction

@@ -20,12 +20,13 @@ class council_tax_band_d_amount(Variable):
         "Authority context: the amount is looked up from the household's "
         "local_authority input, which the dataset must supply. Without it the "
         "household takes the enum default (Maidstone), so a dataset that does "
-        "not populate local_authority charges every household Maidstone's "
+        "not populate local_authority charges every household in Great Britain Maidstone's "
         "level. Microcosm UK assigns an authority to every household; the "
         "Enhanced FRS does not, and reweights a national sample per authority "
-        "instead. Northern Ireland districts (domestic rates) and English "
+        "instead. Homes in Northern Ireland (domestic rates) and English "
         "districts abolished in April 2021 or April 2023 have no Band D "
-        "amount and return zero. Downstream calibration should not consume "
+        "amount and return zero, in Northern Ireland also without a "
+        "district. Downstream calibration should not consume "
         "this variable as a national total until the dataset supplies "
         "local_authority; "
         "policyengine-uk-data's Band D level target needs "
@@ -43,4 +44,8 @@ class council_tax_band_d_amount(Variable):
         names, index = np.unique(la, return_inverse=True)
         children = amounts._children
         found = np.array([children.get(name, 0) for name in names], dtype=float)
-        return found[index.reshape(-1)]
+        # A home that names no district would take the default council's.
+        in_northern_ireland = (
+            household("country", period).decode_to_str() == "NORTHERN_IRELAND"
+        )
+        return np.where(in_northern_ireland, 0, found[index.reshape(-1)])

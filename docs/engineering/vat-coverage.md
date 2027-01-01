@@ -382,18 +382,42 @@ to zero; this change supplies no population data or new calibration.
 ## Energy bills are not grossed up
 
 
-VAT on domestic electricity and gas is charged on each household's own bills
+VAT on domestic electricity, gas and confirmed off-grid heating is charged on each household's own bills
 (`domestic_energy_vat`, PolicyEngine/policyengine-uk#2166), and the ONS domestic
 fuel and power share of spending comes out of the generic reduced-rate share.
-Those bills are calibrated to national energy use (NEED), and households bear
-VAT on them in full, so neither factor applies to them:
+Electricity and gas bills are calibrated to national energy use (NEED).
+Households bear bill VAT in full. Neither factor applies to direct charges.
+With the default standard share (including an explicit 0.5), let f be the
+fraction of consumption identified as qualifying hospitality and admissions
+in relief years or confirmed off-grid bills included in housing.
 
 ```
-vat = (standard rate x full_rate_vat_consumption
+G = (standard rate x full_rate_vat_consumption
        + reduced rate x reduced_rate_vat_consumption)
+      x (1 - f)
       / (survey_consumption_coverage x household_share_of_receipts)
-      + domestic_energy_vat
+vat = G x (1 - private_school_share_of_receipts)
+      + direct hospitality and admissions VAT + domestic_energy_vat
+      + fuel_duty_vat_change
 ```
+
+With a standard share other than 0.5, any named spending or confirmed
+bill makes G zero, even outside relief years. Both trees tax the same
+unnamed balance at their own standard rate. This balance is the reported
+standard base less named standard-day purchases under baseline dates,
+bounded between zero and unnamed consumption. In relief years any named
+standard spending above that base is allocated to relief days.
+
+Include confirmed bills in `housing_water_and_electricity_consumption`.
+Standalone bills do not reduce consumption. At the default share they
+carry a separate charge only if no unnamed consumption remains.
+Otherwise let S be standard VAT on named purchases less their direct VAT
+and B the omitted heating VAT. Keep the original estimate if 2B exceeds S.
+Under current coverage factors the estimate is at least standard VAT.
+The midpoint between the original and adjusted estimates therefore covers
+at least standard VAT on unnamed spending plus direct named VAT plus S/2.
+When S/2 covers B, moving to the adjusted estimate cannot increase the
+absolute error for purchases following the stated timing assumptions.
 
 The electricity and gas inputs are priced including 5% VAT by the data build
 (Microcosm UK at DESNZ Quarterly Energy Prices average prices paid; the legacy
@@ -452,14 +476,15 @@ coverage unchanged.
 
 For each household, let `G` be the grossed-up VAT on recorded consumption
 other than energy bills (the statutory liability divided by the two factors),
-`E` be `domestic_energy_vat`, `s` be
+`E` be `domestic_energy_vat`, `D` be direct VAT on hospitality, admissions
+and any remaining reported standard base, `s` be
 `gov.simulation.vat.private_school_share_of_receipts`, `P0` be
 `baseline_private_school_vat` (baseline policy with this simulation's
 attendance, fee and VAT-basis assumptions) and `P` be `private_school_vat`:
 
 ```text
-vat          = G  * (1 - s) + E
-baseline_vat = G0 * (1 - s) + E0
+vat          = G  * (1 - s) + E  + D + fuel_duty_vat_change
+baseline_vat = G0 * (1 - s) + E0 + D0
 combined VAT = vat + P
 ```
 
@@ -500,12 +525,12 @@ Properties of the split:
   `P` to zero and leaves `vat` unchanged, so receipts fall by the weighted
   school charge, `sum(w * P0)`, with no second grossing factor. A contributed
   rate moves only `P`.
-- A standard-rate change moves `G * (1 - s)` and `P`, each on its own base:
-  recorded consumption and the fees. `E` moves only with the domestic
-  electricity and reduced rates.
+- A standard-rate change can move the estimated charge, the standard-rated
+  part of `D` and school VAT. `E` depends on the domestic electricity, gas
+  and reduced rates.
 - With household weights `w`, current-law combined receipts are
-  `sum(w * G) - s * sum(w * G) + sum(w * E) + sum(w * P0)`. They equal the
-  receipt-calibrated total `sum(w * G) + sum(w * E)` when the population's
+  `sum(w * G) - s * sum(w * G) + sum(w * (E + D)) + sum(w * P0)`. They equal
+  `sum(w * G) + sum(w * (E + D))` when the population's
   school charge is the share `s` of its grossed-up VAT, and otherwise differ
   from it by `sum(w * P0) - s * sum(w * G)`.
 - `s` is a share of total receipts, but `G` is calibrated to receipts net of

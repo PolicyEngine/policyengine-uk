@@ -79,3 +79,13 @@ def relatives_income(person, period, parameters, student_deduction):
         income,
         person("pension_contributions_relief", period) + student * student_deduction,
     )
+
+
+def partners_counted_income(person, period, parameters):
+    """What maintenance_loan_household_income adds for a claimant's partner."""
+    allowance = parameters(
+        period
+    ).gov.dfe.maintenance_loans.household_income.dependent_child_deduction
+    claimant = person("is_claimant_or_partner", period)
+    counted = claimant * relatives_income(person, period, parameters, allowance)
+    return (person.benunit.sum(counted) - counted) / 100

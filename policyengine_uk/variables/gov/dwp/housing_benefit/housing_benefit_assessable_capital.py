@@ -2,9 +2,68 @@ from policyengine_uk.model_api import *
 from policyengine_uk.utils.capital_valuation import (
     exact_amount,
     round_to_penny,
-    valued_capital,
+    household_capital_amounts,
+    valued_household_sources,
     valued_person_capital,
 )
+from policyengine_uk.utils.supplied_inputs import latest_supplied_input_period
+from policyengine_uk.variables.gov.dwp._person_capital_pool import (
+    counted_person_sources,
+)
+
+
+def family_capital(benunit, period, parameters, p):
+    """Keep the original order of operations in homes without a financial report."""
+    household = benunit.household
+    group = household.reference_entity
+    amounts = household_capital_amounts(group, period, parameters, p)
+    adults = benunit.members("is_claimant_or_partner", period)
+    own_isas = valued_person_capital(benunit, period, parameters, p, adults)
+    count = benunit.sum(adults)
+    total = household.transform_and_bubble_up(group.sum(adults))
+    report = exact_amount(benunit("benunit_reported_capital", period))
+    financial = {k: v for k, v in amounts.items() if k not in p.property_sources}
+    if not financial and not counted_person_sources(p, parameters(period)):
+        report = np.full_like(report, -1)
+
+    def value(sources):
+        return household.transform_and_bubble_up(
+            valued_household_sources(group, period, p, sources)
+        )
+
+    ordinary = where(total > 0, value(amounts) * count / max_(1, total), 0) + own_isas
+    recorded = report >= 0
+    if not recorded.any():
+        return ordinary
+    # The latest report that the year's value can come from: one that starts by
+    # its first day.
+    entered = latest_supplied_input_period(
+        benunit, "benunit_reported_capital", period.offset(1, "day")
+    )
+    if entered is not None and entered.start < period.start:
+        # A report divides the savings of the year it was entered for. Carried
+        # forward, it holds for its own family only, in a home without property.
+        has_property = np.zeros_like(recorded)
+        for source in amounts:
+            if source in p.property_sources:
+                has_property |= household(source, period) > 0
+        return where(recorded & ~has_property, report, ordinary)
+
+    # Count each report once, even when the head input is absent or incomplete.
+    covered = benunit.project(recorded)
+    first = benunit.members_position == 0
+    deduction = benunit.project(max_(0, report - own_isas))
+    claimed = household.transform_and_bubble_up(group.sum(where(first, deduction, 0)))
+    remaining = max_(0, value(financial) - claimed)
+    missing = household.transform_and_bubble_up(group.sum(adults & ~covered))
+    savings = where(recorded, report, own_isas + remaining * count / max_(1, missing))
+    property_value = value(
+        {k: v for k, v in amounts.items() if k in p.property_sources}
+    )
+    shared = savings + property_value * count / max_(1, total)
+    return where(
+        household.transform_and_bubble_up(group.any(covered)), shared, ordinary
+    )
 
 
 class housing_benefit_assessable_capital(Variable):
@@ -25,9 +84,13 @@ class housing_benefit_assessable_capital(Variable):
         "capital. It subtracts the ISA balances from the household capital before "
         "allocating the remainder. The formula allocates the unidentified household "
         "remainder by claimant and partner counts; children and young persons add no "
-        "weight. Where the home has no land or property to share, a "
-        "nonnegative benunit_reported_capital replaces this family's "
-        "ordinary assessment, including its ISAs. "
+        "weight. A nonnegative benunit_reported_capital includes the family's "
+        "own ISAs. Only its excess over them reduces the savings shared among "
+        "families without reports. Reports don't count when no financial "
+        "source does. All families share net property by claimant and partner counts. "
+        "This needs reports entered for the year itself. A report carried "
+        "forward from an earlier year counts for its own family only, in a home "
+        "without land or property. "
         "A nonnegative housing_benefit_reported_capital replaces this family's "
         "whole assessment without changing other families' shares. "
         "For savings credit alone, it uses the Pension Credit capital "
@@ -59,42 +122,11 @@ class housing_benefit_assessable_capital(Variable):
     )
 
     def formula(benunit, period, parameters):
-        person = benunit.members
         pension_age_regulations = benunit(
             "housing_benefit_pension_age_regulations_apply", period
         )
         p = parameters(period).gov.dwp.housing_benefit.means_test.capital
-        household_capital = valued_capital(benunit, period, parameters, p)
-        claimant_or_partner = person("is_claimant_or_partner", period)
-        person_capital = valued_person_capital(
-            benunit, period, parameters, p, claimant_or_partner
-        )
-        benunit_claimants_and_partners = add(
-            benunit, period, ["is_claimant_or_partner"]
-        )
-        household_claimants_and_partners = benunit.max(
-            person.household.sum(person("is_claimant_or_partner", period))
-        )
-        claimant_partner_divisor = max_(1, household_claimants_and_partners)
-        household_capital_proxy = where(
-            household_claimants_and_partners > 0,
-            household_capital
-            * benunit_claimants_and_partners
-            / claimant_partner_divisor,
-            0,
-        )
-        # Financial reports exclude property. Keep the ordinary assessment
-        # whenever a property share would leave ownership uncertain.
-        has_property = np.zeros_like(household_capital, dtype=bool)
-        for source in p.property_sources:
-            if source in p.sources:
-                has_property = has_property | (benunit.household(source, period) > 0)
-        financial = exact_amount(benunit("benunit_reported_capital", period))
-        own_capital = where(
-            (financial >= 0) & ~has_property,
-            financial,
-            household_capital_proxy + person_capital,
-        )
+        own_capital = family_capital(benunit, period, parameters, p)
         complete = exact_amount(benunit("housing_benefit_reported_capital", period))
         own_capital = where(complete >= 0, complete, own_capital)
         # SI 2006/214 reg 27(6) (NI: SR 2006/406 reg 25(6)): where the award of

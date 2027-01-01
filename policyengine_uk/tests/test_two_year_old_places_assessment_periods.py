@@ -134,7 +134,9 @@ def test_reports_change_nothing_before_the_limits_began(year):
     amounts = [(), (0,), (1_400, 1_400, 1_400)]
     families = [[(pay, a)] for pay in (UNDER, OVER) for a in amounts]
     met = simulate(families, year).calculate(MET, year)
-    np.testing.assert_array_equal(met, [True] * 3 + [False] * 3)
+    # SI 2013/650 art. 2: all six receive UC, so both pay levels qualify
+    # with or without a report until SI 2018/146 introduces the limits.
+    np.testing.assert_array_equal(met, [True] * 6)
 
 
 def test_without_the_latest_period_the_year_is_tested():

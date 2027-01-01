@@ -1,5 +1,7 @@
 from policyengine_uk.model_api import *
+from policyengine_uk.utils.income_tax_allocation import taxable_dividends_in_pence
 from policyengine_uk.utils.pensions import trading_profits_before_losses
+from policyengine_uk.utils.property_businesses import separate_profits
 from policyengine_uk.utils.single_precision import whole_pence
 from policyengine_uk.utils.student_loan_interest import (
     total_income_before_job_expenses_exceeds,
@@ -22,7 +24,8 @@ class student_loan_repaid_through_tax_return(Variable):
         "rent over £2,500 after expenses or £10,000 before them, or from a lodger "
         "over the rent-a-room limit; other untaxed income, such as tips, of £2,500 "
         "or more together with any rent after expenses; interest and dividends of "
-        "£10,000 or more; job expenses over £2,500 until 2027-28; capital gains "
+        "£10,000 or more before tax, which until 2015-16 includes the tax credit "
+        "on dividends; job expenses over £2,500 until 2027-28; capital gains "
         "above the annual exempt amount; the pension annual allowance charge; work "
         "through their own company under the off-payroll working rules; the High "
         "Income Child Benefit Charge until 2023-24; total income before job "
@@ -64,19 +67,21 @@ class student_loan_repaid_through_tax_return(Variable):
         )
         # The property allowance is no expense, so it doesn't come off here.
         lodger_rent = pence("taxable_rent_a_room_income")
-        rent_after_expenses = (
+        rent_after_expenses = where(
+            person("overseas_property_income", period) != 0,
+            whole_pence(separate_profits(person, period)),
             pence("property_income")
             + lodger_rent
-            - pence("deductible_property_finance_costs")
+            - pence("deductible_property_finance_costs"),
         )
         lets_property = (
             (lodger_rent > 0)
             | (rent_after_expenses > whole_pence(p.rent_after_expenses))
             | (pence("property_rental_income") > whole_pence(p.rent_before_expenses))
         )
-        savings_and_dividends = pence("taxable_savings_interest_income") + pence(
-            "taxable_dividend_income"
-        )
+        savings_and_dividends = pence(
+            "taxable_savings_interest_income"
+        ) + taxable_dividends_in_pence(person, period, hmrc.income_tax)
         # Tips and other untaxed income count together with rent. Rent alone has the
         # test above, and a loss on rent takes nothing off.
         other_untaxed = max_(pence("miscellaneous_income"), 0)
