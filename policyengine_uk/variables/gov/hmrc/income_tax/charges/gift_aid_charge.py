@@ -59,7 +59,9 @@ def dividend_exposure(person, period, income_tax):
     )
     at_nil = min_(interest, income_tax.rates.savings_starter_rate.allowance)
     misplaced = min_(at_nil, already_taxed)
-    before_nil = max_(0, net_income - dividends - at_nil)
+    # Negative where a trading loss already took more than the other income: the
+    # rest of the loss belongs on dividends too, before interest at 0%.
+    before_nil = net_income - dividends - at_nil
     misplaced_after = min_(
         min_(at_nil, max_(0, remaining - before_nil)), exposed + already_taxed
     )
