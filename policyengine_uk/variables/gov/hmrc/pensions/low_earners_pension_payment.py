@@ -6,11 +6,15 @@ from policyengine_uk.utils.child_benefit import (
 from policyengine_uk.utils.entries_for_one_year import entered_for
 from policyengine_uk.utils.exact_parts import exact_from_parts
 from policyengine_uk.utils.household_subset import household_subset
+from policyengine_uk.utils.shared_calculations import _digest
 from policyengine_uk.utils.single_precision import exact_amount_if_unique, source_total
 from policyengine_uk.variables.gov.hmrc.income_tax.net_income import (
     net_income_for_rate_test,
 )
-from policyengine_uk.utils.supplied_inputs import is_supplied_input
+from policyengine_uk.utils.supplied_inputs import (
+    is_supplied_input,
+    uses_outside_definition,
+)
 from policyengine_uk.utils.income_tax import (
     ALLOWANCES,
     STATUTORY_MARRIAGE_ALLOWANCE,
@@ -320,10 +324,46 @@ def relief_at_source_rules(person, period, parameters):
     )
 
 
+# The outcomes ``payment_to`` reads from a calculation of tax, by name.
+OUTCOMES = {
+    "rate_position": rate_position,
+    "income_for_personal_pension_extension": income_for_personal_pension_extension,
+    "tax_measures": tax_measures,
+    "may_elect": may_elect,
+}
+
+
+def inputs_key(inputs):
+    """What tells one case's inputs from another's: each input's type, shape,
+    values and mask, as the shared calculations compare them (``_digest``).
+
+    Amounts are compared in float64, which holds a float32 amount exactly. A
+    nil rise in the rate limits can come as the number 0, which leaves the
+    float32 Gift Aid a float32 input, or as an array, which makes it float64.
+    A simulation stores both the same way, and marks only float64 entries
+    that float32 would change (``utils.entered_fractions``)."""
+    key = []
+    for name in sorted(inputs):
+        values = np.asanyarray(inputs[name])
+        if values.dtype.kind == "f":
+            values = values.astype(np.float64)
+        key.append((name, _digest(values)))
+    return tuple(key)
+
+
 def payment_to(
     person, period, parameters, contributor, contributions, rate, basic_rate_limit
 ):
-    """The payment to each ``contributor``, at most one in a household."""
+    """The payment to each ``contributor``, at most one in a household.
+
+    Tax is calculated again in several cases. Each calculation holds the
+    contributors' households twice over and weighs two cases, one on each copy
+    (``outcomes``), so the cases are taken in rounds: each round holds cases
+    that need nothing from each other, and gives what the next round needs.
+
+    Where a formula comes from outside the model's own code, or no subset of
+    the households can be made, each calculation holds the households once and
+    weighs one case."""
     relief = person("pension_contributions_relief", period)
     # The person's contributions relieved at source. The model gives their
     # relief as a deduction from income. In law it is not one: it lowers
@@ -347,16 +387,23 @@ def payment_to(
     held = {name: person(name, period) for name in CHOICES}
     # What the contributor would have chosen without the relief.
     held_without_relief = dict(held)
+    # A formula from outside the model's own code can read beyond a household
+    # or ignore the copies' inputs. Then each case is calculated alone, on
+    # households held once.
+    copies = 1 if uses_outside_definition(person) else 2
     with household_subset(
-        person.simulation, "low_earners_pension_payment", contributor
+        person.simulation, "low_earners_pension_payment", contributor, copies=copies
     ) as homes:
+        # What each case calculated so far gave, by its inputs (``inputs_key``).
+        calculated = {}
 
         def where_no_relief(net_pay):
             return held_without_relief if net_pay is nil else held
 
-        def outcomes(net_pay, output, raised=0, assumed_ras=0, **changes):
-            """``output`` with ``net_pay`` as the contributor's only deduction
-            for pension contributions, and rate limits raised by ``raised``."""
+        def case(wanted, net_pay, raised=0, assumed_ras=0, **changes):
+            """The outcomes ``wanted`` (names in OUTCOMES) with ``net_pay`` as
+            the contributor's only deduction for pension contributions, and
+            rate limits raised by ``raised``, with the inputs that give them."""
             inputs = {
                 **where_no_relief(net_pay),
                 "pension_contributions_relief": where(contributor, net_pay, relief),
@@ -393,36 +440,111 @@ def payment_to(
                 income_before_relief - gift - net_pay - at_source - assumed_ras,
                 person("adjusted_net_income", period),
             )
+            return wanted, inputs
+
+        def outcomes_together(cases, wanted):
+            """The outcomes ``wanted`` of one or two cases, given by their
+            inputs, from one calculation: each case on a copy of its own, and a
+            single case on every copy."""
+            on_copies = [
+                cases[min(copy, len(cases) - 1)] for copy in range(homes.copies)
+            ]
             values = person_variable_with_inputs(
                 homes.simulation,
                 period,
-                {name: homes.take(value) for name, value in inputs.items()},
-                output,
+                {
+                    name: homes.take_each([inputs[name] for inputs in on_copies])
+                    for name in cases[0]
+                },
+                lambda people, period: {
+                    name: OUTCOMES[name](people, period) for name in wanted
+                },
                 recalculate=TAX_RESULTS,
             )
-            return [homes.expand(value) for value in values]
+            return [
+                {
+                    name: tuple(
+                        homes.expand(homes.one_copy(value, copy)) for value in outcome
+                    )
+                    for name, outcome in values.items()
+                }
+                for copy in range(len(cases))
+            ]
 
-        def raised_by_relief_at_source(net_pay, allowance_on_savings=False):
+        def outcomes(*cases):
+            """Each case's outcomes, in order.
+
+            A case with the same inputs as one calculated before gives what
+            that one gave. The others are calculated in order, as many at a
+            time as ``homes`` holds copies. Only cases that replace the same
+            inputs share a calculation: an input that one of them replaces,
+            the other would work out."""
+            keys = [inputs_key(inputs) for _, inputs in cases]
+            waiting = {}
+            for key, (wanted, inputs) in zip(keys, cases):
+                if set(wanted) <= calculated.get(key, {}).keys():
+                    continue
+                names, _ = waiting.setdefault(key, (set(), inputs))
+                names.update(wanted)
+            alike = {}
+            for key, (names, inputs) in waiting.items():
+                alike.setdefault(frozenset(inputs), []).append((key, names, inputs))
+            for group in alike.values():
+                for start in range(0, len(group), homes.copies):
+                    together = group[start : start + homes.copies]
+                    names = set().union(*(names for _, names, _ in together))
+                    results = outcomes_together(
+                        [inputs for _, _, inputs in together],
+                        [name for name in OUTCOMES if name in names],
+                    )
+                    for (key, _, _), result in zip(together, results):
+                        calculated.setdefault(key, {}).update(result)
+            return [calculated[key] for key in keys]
+
+        def raised_by_relief_at_source(income):
             if not at_source.any():
                 return np.zeros(person.count)
-            # Of the two taxes, only the one with net pay takes the larger income.
-            # A limit raised in the tax without it could bring that tax below what
-            # s. 25(2) allows, and the payment would be for relief that the person
-            # already has.
-            if not allowance_on_savings:
-                income, _, _ = outcomes(net_pay, rate_position)
-            else:
-                (income,) = outcomes(net_pay, income_for_personal_pension_extension)
             return at_source * above_limit(income)
 
-        raised = raised_by_relief_at_source(nil)
         elects = contributor & (held["marriage_allowance_relinquished"] > 0)
+        # Tax without and with the net pay, rate limits not raised. Of the two
+        # taxes, only the one with net pay takes the larger income of s. 25(2)
+        # for the limits. A limit raised in the tax without it could bring that
+        # tax below what s. 25(2) allows, and the payment would be for relief
+        # that the person already has. An election takes the larger income
+        # too (below).
+        election_outcomes = (
+            ("income_for_personal_pension_extension", "may_elect")
+            if elects.any()
+            else ()
+        )
+        without_net_pay, with_net_pay = outcomes(
+            case(("rate_position", "tax_measures", *election_outcomes), nil),
+            case(
+                ("income_for_personal_pension_extension", "tax_measures"),
+                contributions,
+            ),
+        )
+        income, _, _ = without_net_pay["rate_position"]
+        raised = raised_by_relief_at_source(income)
+        (income,) = with_net_pay["income_for_personal_pension_extension"]
+        raised_after = raised_by_relief_at_source(income)
         if elects.any():
             # The relief can keep someone out of the higher rate. Without it
             # they could not elect, and would keep their whole allowance.
             # Setting allowance against savings or dividends can bring the higher
-            # limits (s. 25(2)), and with them the election.
-            (allowed,) = outcomes(nil, may_elect, raised_by_relief_at_source(nil, True))
+            # limits (s. 25(2)), and with them the election. The tax with net
+            # pay needs nothing from this, so it is calculated with it.
+            (income,) = without_net_pay["income_for_personal_pension_extension"]
+            election, _ = outcomes(
+                case(
+                    ("may_elect", "tax_measures"),
+                    nil,
+                    raised_by_relief_at_source(income),
+                ),
+                case(("tax_measures",), contributions, raised_after),
+            )
+            (allowed,) = election["may_elect"]
             barred = elects & ~(allowed > 0)
             held_without_relief["makes_marriage_allowance_election"] = where(
                 barred, False, held["makes_marriage_allowance_election"]
@@ -430,14 +552,12 @@ def payment_to(
             held_without_relief["marriage_allowance_relinquished"] = where(
                 barred, 0, held["marriage_allowance_relinquished"]
             )
-            if barred.any():
-                raised = raised_by_relief_at_source(nil)
-        before = outcomes(nil, tax_measures, raised)
-        raised_after = raised_by_relief_at_source(contributions, True)
-        after = outcomes(contributions, tax_measures, raised_after)
-        charged = income_charges(person, period, parameters)
-        charges_saved = charged(*before[1:]) - charged(*after[1:])
-        tax_saved = before[0] - after[0]
+            if barred.any() and at_source.any():
+                (without_election,) = outcomes(
+                    case(("rate_position", "tax_measures"), nil)
+                )
+                income, _, _ = without_election["rate_position"]
+                raised = raised_by_relief_at_source(income)
         # s. 193A(2)(b): the tax saved had the contributor neither reduction.
         # The other reductions are then set against the tax those two used.
         credits = person("other_tax_credits", period)
@@ -449,39 +569,59 @@ def payment_to(
         couple = (
             person("married_couples_allowance_deduction", period) > 0
         ) | entered_for(person.benunit, "claims_married_couples_allowance", period)
-        if (contributor & (couple | (investment > 0))).any():
-            neither = dict(
-                married_couples_allowance_deduction=nil,
-                other_tax_credits=credits - investment,
-            )
-            (before_b, *_) = outcomes(nil, tax_measures, raised, **neither)
-            (after_b, *_) = outcomes(
-                contributions, tax_measures, raised_after, **neither
-            )
-            tax_saved = max_(tax_saved, before_b - after_b)
-        tax_saved = tax_saved + charges_saved
-        relief_at_source = rate * contributions
+        leaves_out_both = (contributor & (couple | (investment > 0))).any()
         # Step 3 names s. 192(4) alone, not the provisions for Scottish and
         # Welsh taxpayers. Hold the Personal Allowance: only the limits move.
         named = ~person("pays_scottish_income_tax", period) & ~uses_welsh_income_tax(
             person, period
         )
-        if (contributor & named).any():
+        step_3 = (contributor & named).any()
+        cases = [
+            case(("tax_measures",), nil, raised),
+            case(("tax_measures",), contributions, raised_after),
+        ]
+        if leaves_out_both:
+            neither = dict(
+                married_couples_allowance_deduction=nil,
+                other_tax_credits=credits - investment,
+            )
+            cases += [
+                case(("tax_measures",), nil, raised, **neither),
+                case(("tax_measures",), contributions, raised_after, **neither),
+            ]
+        if step_3:
             # FA 2004 s. 193A(3) assumes relief at source throughout Step 3.
             # Deduct the gross contribution from adjusted net income in both
             # cases (ITA 2007 s. 58), leaving taxable pay intact.
-            income, allowance, tax = outcomes(
-                nil, rate_position, raised, assumed_ras=contributions
+            cases.append(
+                case(("rate_position",), nil, raised, assumed_ras=contributions)
             )
+        results = outcomes(*cases)
+        before = results[0]["tax_measures"]
+        after = results[1]["tax_measures"]
+        charged = income_charges(person, period, parameters)
+        charges_saved = charged(*before[1:]) - charged(*after[1:])
+        tax_saved = before[0] - after[0]
+        if leaves_out_both:
+            (before_b, *_) = results[2]["tax_measures"]
+            (after_b, *_) = results[3]["tax_measures"]
+            tax_saved = max_(tax_saved, before_b - after_b)
+        tax_saved = tax_saved + charges_saved
+        relief_at_source = rate * contributions
+        if step_3:
+            income, allowance, tax = results[-1]["rate_position"]
             extends = contributor & named & above_limit(income)
             if extends.any():
-                _, _, tax_extended = outcomes(
-                    nil,
-                    rate_position,
-                    raised + contributions * extends,
-                    assumed_ras=contributions,
-                    personal_allowance=allowance,
+                (extended,) = outcomes(
+                    case(
+                        ("rate_position",),
+                        nil,
+                        raised + contributions * extends,
+                        assumed_ras=contributions,
+                        personal_allowance=allowance,
+                    )
                 )
+                _, _, tax_extended = extended["rate_position"]
                 relief_at_source = relief_at_source + where(
                     extends, max_(0, tax - tax_extended), 0
                 )
