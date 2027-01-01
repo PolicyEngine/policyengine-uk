@@ -238,11 +238,13 @@
   output:
     # The top-slice convention takes off the actual tax on profit. The
     # schemes deduct notional tax of (20,000 - 12,570) x 20% = 1,486.
-    # With 32.40 on the other counted income the deduction is 1,518.40.
+    # SI 2012/2885 Sch 1 paras 17(13) and 30. Actual income of £33,136
+    # leaves no PTA. The pension bears (13,036 - 12,570) × 20% = 93.20,
+    # in addition to 1,486 notional tax. Pension Credit is unchanged.
     pension_credit_income_tax_without_earnings: 32.40
     pension_credit_self_employment_deductions: 1_486
-    council_tax_reduction_income_tax_on_other_counted_income: 32.40
-    council_tax_reduction_tax_deduction: 1_518.40
+    council_tax_reduction_income_tax_on_other_counted_income: 93.2000
+    council_tax_reduction_tax_deduction: 1_579.2000
 
 - name: Case 15, an existing positive Marriage Allowance is retained.
   period: 2027
