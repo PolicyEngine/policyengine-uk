@@ -7,10 +7,14 @@ class childcare_grant_eligible_before_income(Variable):
     label = "Eligible for Childcare Grant before the income test"
     documentation = (
         "Whether the person meets every condition of childcare_grant_eligible "
-        "but the one on the income of their dependants."
+        "but the one on the income of their dependants. From 2019 a Universal "
+        "Credit childcare element rules the grant out only with an award. "
+        "Before 2019 the element alone still does, because the model doesn't "
+        "yet take a partner's income off the charges for those years."
     )
     definition_period = YEAR
     defined_for = "would_claim_childcare_grant"
+    reference = "https://www.legislation.gov.uk/uksi/2011/1986/regulation/45"
 
     def formula(person, period, parameters):
         in_england = (
@@ -34,7 +38,10 @@ class childcare_grant_eligible_before_income(Variable):
 
         tax_free_childcare = benunit.sum(benunit.members("tax_free_childcare", period))
         wtc_childcare = benunit("WTC_childcare_element", period)
-        uc_childcare = benunit("uc_childcare_element", period)
+        # Regulation 45(3)(b): an element alone is not an award.
+        uc_childcare = benunit("uc_childcare_element", period) > 0
+        if period.start.year >= 2019 and uc_childcare.any():
+            uc_childcare = uc_childcare & (benunit("universal_credit", period) > 0)
         nhs_childcare_support = benunit.any(
             benunit.members("childcare_grant_receives_nhs_childcare_support", period)
         )
@@ -42,7 +49,7 @@ class childcare_grant_eligible_before_income(Variable):
         has_incompatible_support = (
             (tax_free_childcare > 0)
             | (wtc_childcare > 0)
-            | (uc_childcare > 0)
+            | uc_childcare
             | nhs_childcare_support
         )
 

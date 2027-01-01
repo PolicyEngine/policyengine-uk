@@ -1,4 +1,5 @@
 from policyengine_uk.model_api import *
+from policyengine_uk.utils.tax_credit_claims import claims_uc
 
 
 class claims_universal_credit(Variable):
@@ -6,10 +7,17 @@ class claims_universal_credit(Variable):
     entity = BenUnit
     label = "Claims Universal Credit"
     documentation = (
-        "Whether this family claims Universal Credit: it would claim it "
-        "anyway (would_claim_uc), or it claims when DWP moves it off its "
+        "An affirmative household entry for would_claim_uc represents a "
+        "claim made. A positive payment reported for a claimant or partner "
+        "also records a claim for that year in household entries only. "
+        "A family may also claim when DWP moves it off its "
         "legacy benefits or the abolition of income-related ESA reaches its "
-        "award (claims_uc_at_legacy_closure). Working Tax Credit follows "
+        "award (claims_uc_at_legacy_closure). In 2023-24 and 2024-25 a "
+        "family that reports Working Tax Credit and either works the hours it "
+        "needs or reports Child Tax Credit, with no earlier claim that ended "
+        "the award, needs an affirmative entry, a "
+        "positive UC payment input, a recorded migration claim or a closure "
+        "claim instead of the default choice. Working Tax Credit follows "
         "wtc_terminated_by_universal_credit_claim, retaining an award where "
         "all its claimants have attained the Pension Credit qualifying age. "
         "Universal Credit is "
@@ -33,6 +41,4 @@ class claims_universal_credit(Variable):
     )
 
     def formula(benunit, period, parameters):
-        return benunit("would_claim_uc", period) | benunit(
-            "claims_uc_at_legacy_closure", period
-        )
+        return claims_uc(benunit, period, parameters)

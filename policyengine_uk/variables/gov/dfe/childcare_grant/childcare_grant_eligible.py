@@ -22,9 +22,7 @@ class childcare_grant_eligible(Variable):
             p.income_limit.two_or_more_children,
         )
         assessed_income = person("childcare_grant_assessed_dependants_income", period)
-        income_eligible = where(
-            assessed_income >= 0,
-            person("childcare_grant_award_balance", period) > 0,
-            household_income < income_limit,
+        balance = person("childcare_grant_award_balance", period)
+        return (balance > 0) & (
+            (assessed_income >= 0) | (household_income < income_limit)
         )
-        return income_eligible
