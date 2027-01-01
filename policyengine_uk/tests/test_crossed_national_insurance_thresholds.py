@@ -128,6 +128,10 @@ def test_monthly_liability_for_employees_esa_and_uc(year, changes, expected):
         )
     # 20% PAYE above £12,570. Compare annual deductions to the penny.
     net_pay = np.array(pay) - [0, 0, 0, 1.20, 3.60] - expected
+    if year == 2022:
+        # SI 2001/1004 reg 12(1): £1,049 x 3.25% rounds to £34.09
+        # on seven paydays, then £1,049 x 2% is £20.98 on five.
+        net_pay[-1] = 12_588 - 3.60 - 7 * 34.09 - 5 * 20.98
     np.testing.assert_allclose(
         52 * simulation.calculate("esa_exempt_work_earnings", year), net_pay, atol=0.01
     )
