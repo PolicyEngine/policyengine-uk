@@ -4,6 +4,7 @@ from contextlib import contextmanager
 from dataclasses import dataclass, replace
 
 import numpy as np
+from policyengine_core.enums import Enum
 from policyengine_core.periods import period as period_
 
 from policyengine_uk.utils.supplied_inputs import (
@@ -158,6 +159,7 @@ def current_law_at_inputs(simulation, baseline):
     # One replacement array can mix edits with unchanged reform amounts.
     # Leave the unedited families at their own current-law amounts.
     original = _inputs(baseline)
+    calculated = {}
     for key in changed.keys() & before.keys():
         value = changed[key]
         if value.shape != before[key].shape:
@@ -165,11 +167,11 @@ def current_law_at_inputs(simulation, baseline):
         same = np.asarray(value) == np.asarray(before[key])
         if not same.any():
             continue
-        # A modifier can store a value that current law calculates.
         current = original.get(key)
         if current is None:
-            current = np.asarray(baseline.calculate(*key))
-        if current.shape == value.shape and not np.array_equal(before[key], current):
+            # A modifier can store a value that current law calculates.
+            calculated[key] = same
+        elif current.shape == value.shape and not np.array_equal(before[key], current):
             changed[key] = value.copy()
             changed[key][same] = current[same]
 
@@ -179,8 +181,57 @@ def current_law_at_inputs(simulation, baseline):
     with baseline.temporary_branch(name) as branch:
         for variable, period in deleted:
             branch.delete_arrays(variable, period)
-        for (variable, period), value in changed.items():
-            # Replay already validated arrays in their stored periods.
-            branch.get_holder(variable).set_input(period, value, branch.branch_name)
+        for key, value in changed.items():
+            if key not in calculated:
+                _replay(branch, key, value)
         branch.drop_computed_arrays()
+        # Work these out after the other edits, which can change them. One can
+        # be calculated from another, so go round once for each.
+        for turn in range(len(calculated)):
+            for (variable, period), same in calculated.items():
+                if turn:
+                    branch.delete_arrays(variable, period)
+                value = np.array(changed[variable, period])
+                value[same] = _calculated(branch, variable, period)[same]
+                _replay(branch, (variable, period), value)
+                branch.drop_computed_arrays()
+        _reprice_health_elements(branch, changed)
         yield branch
+
+
+def _replay(branch, key, value):
+    """Store an already validated array in its stored period."""
+    name, period = key
+    branch.get_holder(name).set_input(period, value, branch.branch_name)
+
+
+def _calculated(simulation, name, period):
+    """A calculated array in its stored form, with categories as numbers."""
+    value = simulation.calculate(name, period)
+    variable = simulation.tax_benefit_system.get_variable(name)
+    if variable.value_type is Enum:
+        value = variable.possible_values.encode(value)
+    return np.asarray(value)
+
+
+def _reprice_health_elements(branch, changed):
+    """An entered health element says who has one. Current law pays it at its
+    own amounts, as it does for an element entered at the start."""
+    from policyengine_uk.scenarios.uc_reform import (
+        HEALTH_ELEMENT,
+        NEW_CLAIMANT_STATUS,
+        _at_rebalancing_amounts,
+    )
+
+    rebalancing = (
+        branch.tax_benefit_system.parameters.gov.dwp.universal_credit.rebalancing
+    )
+    for name, period in changed:
+        year = period.start.year
+        if name != HEALTH_ELEMENT or not rebalancing.active(year):
+            continue
+        entitled = np.asarray(branch.calculate(name, period)) > 0
+        new_claimant = np.asarray(branch.calculate(NEW_CLAIMANT_STATUS, period))
+        amount = _at_rebalancing_amounts(branch, year, entitled, new_claimant)
+        _replay(branch, (name, period), amount)
+        branch.drop_computed_arrays()

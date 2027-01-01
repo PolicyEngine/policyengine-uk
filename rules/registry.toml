@@ -1108,9 +1108,30 @@ reason = "A private branch keeps household edits out of the baseline shared with
 [[include.exception]]
 rule = "core.formulas.population-calls"
 path = "policyengine_uk/utils/current_law.py"
-function = "current_law_at_inputs"
-finding = "baseline.calculate(*key)"
+function = "_calculated"
+finding = "simulation.calculate(name, period)"
 reason = "When only the scenario stored an amount, unedited rows need the value current law calculates for that variable and period."
+
+[[include.exception]]
+rule = "core.formulas.parameters-argument"
+path = "policyengine_uk/utils/current_law.py"
+function = "_reprice_health_elements"
+finding = "branch.tax_benefit_system.parameters"
+reason = "The comparison runs outside a formula's own parameters and needs to know whether current law's rebalancing is active in the entry's year."
+
+[[include.exception]]
+rule = "core.formulas.population-calls"
+path = "policyengine_uk/utils/current_law.py"
+function = "_reprice_health_elements"
+finding = "branch.calculate(NEW_CLAIMANT_STATUS, period)"
+reason = "Which of current law's two amounts applies depends on the family's claimant status on the temporary branch."
+
+[[include.exception]]
+rule = "core.formulas.population-calls"
+path = "policyengine_uk/utils/current_law.py"
+function = "_reprice_health_elements"
+finding = "branch.calculate(name, period)"
+reason = "An entered health element says who has one, whatever the amount written."
 
 [[include.exception]]
 rule = "core.formulas.state-outside-values"
@@ -1136,9 +1157,16 @@ reason = "Discard calculations inherited from the old household before calculati
 [[include.exception]]
 rule = "core.formulas.stores-values"
 path = "policyengine_uk/utils/current_law.py"
-function = "current_law_at_inputs"
-finding = "branch.get_holder(variable).set_input(period, value, branch.branch_name)"
+function = "_replay"
+finding = "branch.get_holder(name).set_input(period, value, branch.branch_name)"
 reason = "Replay the household's validated arrays for their stored periods only on the temporary branch."
+
+[[include.exception]]
+rule = "core.formulas.stores-values"
+path = "policyengine_uk/utils/current_law.py"
+function = "_reprice_health_elements"
+finding = "branch.drop_computed_arrays()"
+reason = "Discard awards calculated with the entered amount before calculating at current law's own."
 
 [[include.exception]]
 rule = "core.formulas.variable-definitions"
@@ -1181,6 +1209,13 @@ path = "policyengine_uk/utils/current_law.py"
 function = "restrict_snapshot"
 finding = "simulation._held_deductions"
 reason = "A measurement restricted to fewer families must keep the award and debt masks for exactly those families."
+
+[[include.exception]]
+rule = "core.formulas.variable-definitions"
+path = "policyengine_uk/utils/current_law.py"
+function = "_calculated"
+finding = "simulation.tax_benefit_system.get_variable(name)"
+reason = "A category is stored as a number, and only the variable's definition holds its categories."
 
 [[include.exception]]
 rule = "core.formulas.variable-definitions"

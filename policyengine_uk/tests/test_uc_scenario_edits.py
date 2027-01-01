@@ -61,6 +61,124 @@ def test_health_element_added_by_a_modifier():
     )
 
 
+def test_category_stored_by_a_modifier():
+    council, owned = "RENT_FROM_COUNCIL", "OWNED_OUTRIGHT"
+    scenario = Scenario(
+        simulation_modifier=lambda sim: sim.set_input(
+            "tenure_type", 2026, np.array([council, council])
+        )
+    )
+    sim = Simulation(
+        situation=singles(regions=["LONDON"] * 2, age=35), scenario=scenario
+    )
+    sim.set_input("tenure_type", 2026, np.array([owned, council]))
+    with current_law_at_inputs(sim, sim.current_law_simulation()) as current:
+        # Current law has no entry for the second home: the model's default.
+        assert list(current.calculate("tenure_type", 2026)) == [
+            owned,
+            "RENT_PRIVATELY",
+        ]
+    # Reg 36: £424.90 x 12, less 15% for debts.
+    assert sim.calculate("universal_credit", 2026) == pytest.approx(
+        [4333.9800, 4333.9800], abs=0.001
+    )
+
+
+def pay_scenario(pay):
+    return Scenario(
+        parameter_changes={"gov.dwp.universal_credit.means_test.reduction_rate": 0.40},
+        simulation_modifier=lambda sim: sim.set_input("employment_income", 2026, pay),
+    )
+
+
+def test_underlying_pay_edited_beside_unchanged_scenario_pay():
+    case = singles(
+        regions=["LONDON"] * 2,
+        age=35,
+        employment_income=8400,
+        private_pension_income=1200,
+    )
+    sim = Simulation(situation=case, scenario=pay_scenario([7200, 7200]))
+    sim.set_input("employment_income_before_lsr", 2026, [8400, 6000])
+    sim.set_input("employment_income", 2026, [9000, 7200])
+    # Regs 22 and 36 at £6,000: £5,098.80 - £1,200 - £3,300 = £598.80, so the
+    # debt of 15% stays. At 40% of £7,200 the award before it is £1,018.80.
+    assert sim.calculate("uc_deductions", 2026)[1] == pytest.approx(764.8200, abs=0.001)
+    assert sim.calculate("universal_credit", 2026)[1] == pytest.approx(
+        253.9800, abs=0.001
+    )
+
+
+def test_one_partners_underlying_pay_edited():
+    case = singles(regions=["LONDON"] * 2, age=35)
+    for person, pay in (("0", 6000), ("1", 8000)):
+        case["people"][person]["employment_income"] = {2026: pay}
+    case["benunits"] = {
+        "0": {
+            "members": ["0", "1"],
+            "is_married": {2026: True},
+            "uc_deduction_random_draw": {2026: 0.2},
+            "uc_latent_deduction_rate": {2026: 0.10},
+        }
+    }
+    case["households"] = {"0": {"members": ["0", "1"], "region": {2026: "LONDON"}}}
+    sim = Simulation(situation=case, scenario=pay_scenario([5000, 7000]))
+    sim.set_input("employment_income_before_lsr", 2026, [8000, 5000])
+    sim.set_input("employment_income", 2026, [8000, 7000])
+    # Regs 22 and 36: £666.97 x 12 - 55% x (£8,000 + £5,000) = £853.64 at
+    # current law. The scenario pays £8,003.64 - 40% x £15,000, less 10%.
+    assert sim.calculate("uc_deductions", 2026)[0] == pytest.approx(800.3640, abs=0.001)
+    assert sim.calculate("universal_credit", 2026)[0] == pytest.approx(
+        1203.2760, abs=0.001
+    )
+
+
+def test_stored_values_calculated_from_each_other():
+    def store(sim):
+        sim.set_input("employment_income", 2026, [18000, 18000])
+        sim.set_input("national_insurance", 2026, [0, 0])
+
+    sim = Simulation(
+        situation=singles(regions=["LONDON"] * 2, age=35, employment_income=20000),
+        scenario=Scenario(simulation_modifier=store),
+    )
+    sim.set_input("employment_income", 2026, [15000, 18000])
+    sim.set_input("national_insurance", 2026, [0, 5])
+    with current_law_at_inputs(sim, sim.current_law_simulation()) as current:
+        # SSCBA 1992 s. 8: 8% of £15,000 above the model's weekly £241.73 x 52.
+        assert current.calculate("national_insurance", 2026) == pytest.approx(
+            [194.4032, 5.0000], abs=0.001
+        )
+        assert current.calculate("employment_income", 2026).tolist() == [15000, 20000]
+
+
+@pytest.mark.parametrize("first", [None, 0])
+def test_health_element_written_back_at_the_reforms_amount(first):
+    case = singles(
+        regions=["LONDON"] * 2,
+        age=35,
+        private_pension_income=11000,
+        uc_limited_capability_for_WRA=True,
+    )
+    for family in case["benunits"].values():
+        family["uc_receives_new_claimant_health_element"] = {2026: False}
+    sim = Simulation(
+        situation=case,
+        reform=uc_reform("rebalancing.protected_health_element", 600),
+    )
+    element = np.array(sim.calculate("uc_LCWRA_element", 2026))
+    assert element.tolist() == [7200, 7200]
+    if first is not None:
+        element[0] = first
+    sim.set_input("uc_LCWRA_element", 2026, element)
+    # Reg 36: (£424.90 + £429.80) x 12 falls short of £11,000, so only the
+    # reform pays (£424.90 + £600) x 12 - £11,000 and no debt comes out.
+    assert sim.calculate("uc_deductions", 2026).tolist() == [0, 0]
+    assert sim.calculate("universal_credit", 2026)[1] == pytest.approx(
+        1298.8000, abs=0.001
+    )
+
+
 def test_pip_phase_in_preserves_the_other_persons_components():
     case = singles(regions=["LONDON"] * 2, age=35, pip_dl=1000, pip_phase_in_draw=0)
     sim = Simulation(situation=case, scenario=reform_pip_phase_in)
