@@ -1587,6 +1587,8 @@ class Simulation(CoreSimulation):
             "benunit_rent",
             "share_of_household_rent",
             "is_claimant_or_partner",
+            "pip_dl_category",
+            "adp_daily_living_category",
             "pip_m_category",
             "adp_mobility_category",
             "is_in_full_time_education",
@@ -2198,6 +2200,8 @@ class Simulation(CoreSimulation):
             extra_names=(
                 "is_claimant_or_partner",
                 "is_in_full_time_education",
+                "pip_dl_category",
+                "adp_daily_living_category",
                 "pip_m_category",
                 "adp_mobility_category",
             ),
