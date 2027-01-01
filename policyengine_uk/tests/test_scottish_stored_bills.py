@@ -328,6 +328,8 @@ def test_earlier_council_tells_the_nation():
             ("ABERDEENSHIRE", "D", False),
             1686.0360,
         ),
+        # It stays too if the later year doesn't mention it.
+        (("ABERDEENSHIRE", "D", True, 1362.45), ("ABERDEENSHIRE", "D"), 1498.6986),
     ],
 )
 def test_disabled_band_reduction(old, new, expected):
@@ -336,6 +338,22 @@ def test_disabled_band_reduction(old, new, expected):
     before = {"region": "SCOTLAND", **dict(zip(names, old))}
     bill = moved_bill(before, dict(zip(names, new)))
     assert bill == pytest.approx(expected, abs=0.001)
+
+
+@pytest.mark.parametrize("bill, expected", [(0, 0), (1021.84, 1124.0267)])
+def test_band_without_a_charge_for_one_year(bill, expected):
+    p = parameters.clone()
+    share = p.gov.local_authorities.council_tax.band_ratios.scotland.A
+    share.update(start=instant("2025-01-01"), stop=instant("2025-12-31"), value=0)
+    before = {
+        "region": "SCOTLAND",
+        "local_authority": "ABERDEENSHIRE",
+        "council_tax_band": "A",
+        "council_tax": bill,
+    }
+    after = {"local_authority": "ABERDEENSHIRE", "council_tax_band": "A"}
+    # Nothing to compare with, so only the charge: x £1,686.04 / £1,532.76.
+    assert moved_bill(before, after, p) == pytest.approx(expected, abs=0.001)
 
 
 def test_scottish_history_preserves_earlier_proxy():

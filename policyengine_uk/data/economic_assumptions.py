@@ -536,6 +536,7 @@ def uprating_input_paths() -> list:
             SCOTTISH_COUNCIL_TAX_GROWTH_LIMIT,
             "gov.local_authorities.council_tax.band_d.amounts",
             "gov.local_authorities.council_tax.band_ratios",
+            "gov.local_authorities.council_tax.disabled_band_reduction",
             SOCIAL_RENT_GROWTH,
             PRIVATE_RENT_GROWTH,
             CGT_INDEX_PATH,
@@ -1364,7 +1365,9 @@ def uprate_council_tax(
                 )
                 flag = "has_council_tax_disabled_band_reduction"
                 none = pd.Series(False, index=band.index)
-                reduced = pd.Series(np.asarray(current_year.household.get(flag, none)))
+                # A reduction goes on until a later year says otherwise.
+                kept = previous_year.household.get(flag, none)
+                reduced = pd.Series(np.asarray(current_year.household.get(flag, kept)))
                 old_reduced = pd.Series(
                     np.asarray(previous_year.household.get(flag, reduced))
                 )
@@ -1387,7 +1390,8 @@ def uprate_council_tax(
                     old_reduced[rows].fillna(False).astype(bool),
                     year - 1,
                 )
-                ratios = ratios * (now / then).fillna(1)
+                # A proportion of nothing, as a charge of nothing, has no ratio.
+                ratios = ratios * (now / then.where(then > 0)).fillna(1)
             # A freeze or cap holds the whole bill, also after a move.
             ratios = _limited_scottish_factor(ratios, limit)
             factors[valid.index[valid]] = ratios
