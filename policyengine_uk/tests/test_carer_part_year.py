@@ -69,6 +69,110 @@ def test_maternity_boundary(rate, due):
     )
 
 
+def test_two_maternity_rates_with_cancelled_weeks():
+    # Ten weeks at £194.32 cancel ten of 25 award weeks, and 27 weeks at £27
+    # come after the award. The £864.50 deducted is ten weeks at £86.45 and
+    # no whole number of weeks at the average of £72.22.
+    facts = dict(
+        carer_support_payment_pre_overlap=25 * 86.45,
+        carer_support_payment=15 * 86.45,
+        maternity_allowance=10 * 194.32 + 27 * 27,
+        maternity_allowance_weeks=37,
+        carer_additional_people_count=1,
+    )
+    sim = homes(2026, "SCOTLAND", [facts])
+    assert sim.calculate("scottish_carer_supplement", 2026)[0] == pytest.approx(
+        15 * 11.70, abs=0.001
+    )
+    assert sim.calculate("carer_additional_person_payment", 2026)[0] == pytest.approx(
+        15 * 10.40, abs=0.001
+    )
+
+
+@pytest.mark.parametrize("benefit", ["carer_support_payment", "carers_allowance"])
+def test_lower_pension_keeps_the_october_supplement(benefit):
+    # Social Security (Scotland) Act 2018 s. 81(2). £43.42 a week leaves
+    # £39.88 of £83.30, so every award week is a week of receipt. 27 weeks or
+    # more cover a qualifying date, 51 weeks both from either start.
+    adults = [
+        {
+            f"{benefit}_pre_overlap": award * 83.30,
+            "war_widows_pension": weeks * rate,
+            "war_widows_pension_weeks": weeks,
+        }
+        for award, weeks, rate in (
+            (32, 32, 43.42),
+            (40, 40, 43.42),
+            (51, 51, 43.42),
+            (26, 32, 43.42),
+        )
+    ]
+    sim = homes(2025, "SCOTLAND", adults)
+    assert sim.calculate("carers_allowance_supplement", 2025) == pytest.approx(
+        [293.5000, 293.5000, 587.0000, 0.0000], abs=0.001
+    )
+
+
+def test_state_pension_beside_two_partial_periods():
+    # The model takes the State Pension off for 52 weeks where the law takes
+    # it off for the 40 of the award. £846.40 is due, or £529.00 at least.
+    facts = dict(
+        age=68,
+        carers_allowance_pre_overlap=40 * 86.45,
+        state_pension=52 * 60,
+        war_widows_pension=20 * 188.15,
+        war_widows_pension_weeks=20,
+    )
+    sim = homes(2026, "ENGLAND", [facts], would_claim_pc=False)
+    assert sim.calculate("carers_allowance", 2026)[0] == pytest.approx(
+        338.0000, abs=0.001
+    )
+
+
+def test_ni_mixed_age_couple_keeps_the_earlier_test():
+    # The pensioner premium of NI SR 1987/459 Sch 2 para 9 isn't modelled.
+    # With it the law gives £8,143.20. Without it, counting the allowance
+    # would leave a quarter of 52 x £144.65 - £5,200.
+    people = {
+        "mother": dict(
+            age=35,
+            is_claimant_or_partner=True,
+            care_hours=40,
+            would_claim_carers_allowance=False,
+            income_support_reported=1,
+            maternity_allowance=39 * 120,
+            maternity_allowance_weeks=39,
+        ),
+        "partner": dict(age=68, is_claimant_or_partner=True, state_pension=5_200),
+        "baby": dict(age=0, is_claimant_or_partner=False),
+    }
+    sim = Simulation(
+        situation={
+            "people": {
+                name: {key: {2025: value} for key, value in facts.items()}
+                for name, facts in people.items()
+            },
+            "benunits": {
+                "family": {
+                    "members": list(people),
+                    "would_claim_IS": {2025: True},
+                    "would_claim_uc": {2025: False},
+                    "would_claim_pc": {2025: False},
+                }
+            },
+            "households": {
+                "home": {
+                    "members": list(people),
+                    "country": {2025: "NORTHERN_IRELAND"},
+                }
+            },
+        }
+    )
+    assert sim.calculate("income_support", 2025)[0] == pytest.approx(
+        2321.8000, abs=0.001
+    )
+
+
 @pytest.mark.parametrize("reverse", [True, False])
 def test_minimum_pension_overlap(reverse):
     # Even with no dates, 51 + 51 - 52 = 50 weeks coincide.
