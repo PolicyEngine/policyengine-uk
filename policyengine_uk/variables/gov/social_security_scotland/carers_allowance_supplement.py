@@ -6,6 +6,7 @@ from policyengine_uk.utils.dates import birth_day
 from policyengine_uk.utils.overlapping_benefits import (
     assessed_jsa_overlap,
     award_after_overlap,
+    award_share,
     war_widows_pension_in,
 )
 from policyengine_uk.utils.single_precision import whole_pence
@@ -109,7 +110,9 @@ class carers_allowance_supplement(Variable):
         "together and taking the larger total on a tie. Where the rounding "
         "margin can hide a whole week at a constant reduced rate, an exact "
         "shorter award takes priority and the model counts starts of that "
-        "award instead. A 2023-24 transfer counts both parts of the award "
+        "award instead. The same goes for a pre-overlap award of 27 to 51 "
+        "full weeks beside a part-year pension that leaves something in every "
+        "week. A 2023-24 transfer counts both parts of the award "
         "where there was earlier Carer's Allowance. Otherwise the model "
         "assumes an unbroken award. One worth at least 26 full "
         "weeks but less than the year brings October's payment alone, and a "
@@ -217,6 +220,28 @@ class carers_allowance_supplement(Variable):
                     year, april, october, where(short, duration, 0), gap=False
                 )
                 estimate = where(short, awards, estimate)
+            # A part-year pension that leaves something to pay in every week
+            # lowers the sum and not the number of award weeks. More than 26
+            # of them always cover a qualifying date.
+            own = allowance if benefit == "carers_allowance" else support
+            gross = max_(person(f"{benefit}_pre_overlap", period), 0)
+            weeks = np.rint(WEEKS_IN_YEAR * award_share(gross, lists[benefit].rate))
+            lowered = (
+                (estimate < 0)
+                & (pension > 0)
+                & (share < 1)
+                & (gaps == 0)
+                & (left > 0)
+                & (own > 0)
+                & (paid == own)
+                & (weeks > 26)
+                & (weeks < WEEKS_IN_YEAR)
+            )
+            if np.any(lowered):
+                awards = likely_supplement(
+                    year, april, october, where(lowered, weeks, 0), gap=False
+                )
+                estimate = where(lowered, awards, estimate)
             return estimate
 
         paid = allowance

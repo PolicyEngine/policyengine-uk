@@ -24,6 +24,9 @@ class carer_additional_person_payment(Variable):
         "unreduced rate. A war widow's pension counts as steady for the weeks "
         "in war_widows_pension_weeks: the award weeks in which it leaves "
         "nothing don't count. "
+        "Entered Maternity Allowance weeks take precedence over annual "
+        "estimates where the amounts identify the payable weeks, including "
+        "separate main-rate ESA weeks confirmed by paid CSP. "
         "Annual amounts cover 52 weeks. "
         "The annual snapshot first includes the payment in "
         "2026-27 and misses the March 2026 start."
@@ -42,7 +45,7 @@ class carer_additional_person_payment(Variable):
             person,
             period,
             scotland.carer_support_payment,
-            parameters=parameters,
             additional=True,
+            parameters=parameters,
         )
         return count * weeks * scotland.carer_additional_person_payment.rate
