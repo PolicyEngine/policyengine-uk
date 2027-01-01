@@ -182,8 +182,11 @@ do:
   ([SI 2002/2005, regulation 16](https://www.legislation.gov.uk/uksi/2002/2005/regulation/16)).
   For a smaller rise the model keeps both the previous charge and its limit,
   following [HMRC TCTM02660](https://www.gov.uk/hmrc-internal-manuals/tax-credits-technical-manual/tctm02660).
-  [Regulation 20(3)(b)](https://www.legislation.gov.uk/uksi/2002/2005/regulation/20)
-  could instead be read to raise the limit as soon as a second child has paid care.
+  The higher limit for two children then waits too: a period has one charge
+  and one limit, and a rise below £10 starts no new period
+  ([SI 2002/2008, regulation 7](https://www.legislation.gov.uk/uksi/2002/2008/regulation/7)).
+  HMRC counts a rise from the Sunday of its week. The model counts it from
+  the birth, up to six days later.
   A total on the claimant alone uses the one-child cap even with two children.
   In 2024-25, £20,800 on the claimant gives £6,387.50. Entering £10,400
   on each of two eligible children gives £10,950.73.
@@ -211,8 +214,9 @@ The minimum applies to the combined award after adding the periods.
 
 Enter charges, disability facts and the specific child-limit exceptions
 to calculate awards from birth. If you enter any WTC or CTC element or
-maximum directly, even zero, the model counts every child in that family
-from 6 April for both credits and their income test. The same applies to
+maximum directly, even zero, the model counts every child of every family
+in that home from 6 April for both credits and their income test. The same
+applies to
 an entered `is_CTC_child_limit_exception`, `is_CTC_child_element_included`,
 `is_CTC_child_limit_own_exception`, `is_CTC_child_limit_exempt` or
 `ctc_child_limit_position`. School leavers still have their usual end dates.

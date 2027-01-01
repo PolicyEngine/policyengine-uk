@@ -1,9 +1,15 @@
 """SI 2002/2008 regs 7–9, continuing claims effective from birth."""
 
+import numpy as np
 import pytest
+from policyengine_core.periods import period
 
 from policyengine_uk import Simulation
 from policyengine_uk.tests.test_ctc_family_element import child, situation
+from policyengine_uk.variables.gov.dwp._tax_credit_periods import (
+    birth_offsets,
+    child_intervals,
+)
 
 
 def award(children, year=2024, hours=0, income=0, **inputs):
@@ -28,6 +34,23 @@ def test_october_birth(year, expected):
     assert sim.calculate("child_tax_credit", year)[0] == pytest.approx(
         expected, abs=0.001
     )
+
+
+def test_family_without_members_beside_a_birth():
+    facts = situation(child(20241006, 0), 2024, {"child_tax_credit_reported": 1}, {})
+    facts["benunits"]["empty"] = {"members": []}
+    sim = Simulation(situation=facts)
+    # SI 2002/2008 reg 7: 182 days at £9.47 for the baby, none for nobody.
+    assert sim.calculate("tax_credits", 2024).tolist() == pytest.approx(
+        [1_723.5400, 0.0000], abs=0.001
+    )
+    starts = birth_offsets(
+        sim.persons, period("2024"), sim.tax_benefit_system.parameters
+    )
+    ends = np.full(sim.persons.count, 365)
+    steps = child_intervals(sim.populations["benunit"], period("2024"), starts, ends)
+    # Every family's last step ends with the tax year, on any processor.
+    assert [end.tolist() for _, end, _ in steps] == [[183, 365], [365, 365]]
 
 
 @pytest.mark.parametrize(

@@ -236,7 +236,9 @@ def child_intervals(benunit, period, starts, ends, *, care=False):
         current = benunit.project(start)
         present = (starts <= current) & (current < ends)
         event = np.where(starts > current, starts, np.where(present, ends, days))
-        end = benunit.min(event).astype(np.int64)
+        # A family without members has no event: its minimum is infinite, and
+        # some processors turn that into a negative whole number.
+        end = np.minimum(benunit.min(event), days).astype(np.int64)
         if care:
             change = childcare_days(period)
             end = np.where(start < change, np.minimum(end, change), end)
