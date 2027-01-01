@@ -25,10 +25,10 @@ def test_parent_without_reports(year):
     # £73.10 a week and the full council rent. The other parent opts out.
     for name, amount in (("income_support", 73.10 * 52), ("housing_benefit", 5_200)):
         np.testing.assert_allclose(
-            sim.calculate(name, year), [amount, 0, amount], rtol=0, atol=0.01
+            sim.calculate(name, year), [amount, 0, amount], rtol=0, atol=0.001
         )
         np.testing.assert_allclose(
-            choices.calculate(name, year), [amount, 0, 0], rtol=0, atol=0.01
+            choices.calculate(name, year), [amount, 0, 0], rtol=0, atol=0.001
         )
 
 
@@ -43,7 +43,7 @@ def test_tenant_capital_limit():
         Simulation(situation=homes).calculate("housing_benefit", 2016),
         [4_000, 4_000, 0],
         rtol=0,
-        atol=0.01,
+        atol=0.001,
     )
 
 
@@ -72,7 +72,7 @@ def test_new_income_support_claim_limits():
         Simulation(situation=homes).calculate("income_support", 2016),
         [weekly * 52 for _, _, _, weekly in cases],
         rtol=0,
-        atol=0.01,
+        atol=0.001,
     )
 
 
@@ -104,5 +104,5 @@ def test_universal_credit_reported_or_entered_before_it_started():
         simulation.calculate("jsa_income", 2016),
         [3_801.20, 3_801.20, 0],
         rtol=0,
-        atol=0.01,
+        atol=0.001,
     )
