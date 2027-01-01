@@ -29,7 +29,9 @@ class housing_benefit_severe_disability_premium_applies(Variable):
         "with them. For couples only, qualifying receipt includes payments "
         "suspended in hospital under the Housing Benefit premium's GB and "
         "Northern Ireland working-age rules and GB pension-age rules, unless "
-        "both partners have a carer, paid or stopped by the stay. "
+        "both partners have a carer, paid or stopped by the stay. A Personal "
+        "Independence Payment or Scottish award first made in hospital and never "
+        "paid doesn't count (disability_benefit_first_awarded_during_hospital_stay). "
         "A partner who is blind and "
         "receives no qualifying benefit is treated as not being the "
         "claimant's partner, so the claimant is tested as a single person. "
@@ -70,6 +72,11 @@ class housing_benefit_severe_disability_premium_applies(Variable):
             covered = (benunit.project(pension) & pa_receipt) | (
                 benunit.project(working) & wa_receipt
             )
+            # Paragraph 14(5)(c) to (f) speaks of a payment that the stay stopped.
+            # A PIP or Scottish award first made in hospital was never paid.
+            covered &= person(
+                "would_receive_aa_or_dla_care_but_for_hospital_stay", period
+            ) | ~person("disability_benefit_first_awarded_during_hospital_stay", period)
             # Paragraph 14(2)(b): no carer, or a carer for only one of them.
             # The stopped carer counts as paid (paragraph 14(5)(b)).
             hospital_carer = person(

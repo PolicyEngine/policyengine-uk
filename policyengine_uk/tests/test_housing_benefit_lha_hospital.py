@@ -120,6 +120,27 @@ def test_a_carer_for_each_partner_keeps_the_shared_rate(pension):
     )
 
 
+@pytest.mark.parametrize("country", ["ENGLAND", "SCOTLAND", "NORTHERN_IRELAND"])
+@pytest.mark.parametrize("pension", [False, True])
+def test_award_first_made_in_hospital_was_never_stopped(pension, country):
+    # Schedule 3 paragraph 14(5)(c) to (f): "payment ceasing". SI 2013/377
+    # regulation 30(2): an award made in hospital isn't paid from the start.
+    adult = {"age": 78, "state_pension": 13000} if pension else {}
+    paid = {**adult, "aa_category": "HIGHER"} if pension else {**adult, **PAID}
+    first = {**adult, "disability_benefit_first_awarded_during_hospital_stay": True}
+    sim = homes(
+        (paid, {**first, MODERN: True}),
+        ({**first, MODERN: True}, paid),
+        (paid, {**first, MODERN: True, ORDINARY: True}),
+        (paid, {**adult, MODERN: True}),
+        year=2025,
+        country=country,
+    )
+    # Northern Ireland's pension-age rule isn't in the model.
+    kept = not (pension and country == "NORTHERN_IRELAND")
+    assert sim.calculate(APPLIES, 2025).tolist() == [False, False, kept, kept]
+
+
 def test_resident_cannot_use_couple_deeming():
     resident = {"is_claimant_or_partner": False, "age": 26, ORDINARY: True}
     couple = (
@@ -148,6 +169,7 @@ def test_resident_cannot_use_couple_deeming():
     ],
 )
 def test_routes(country, year, pension, ordinary, modern):
+    # Northern Ireland has the same rule at pension age; the model lacks it.
     adult = {"age": 78, "state_pension": 13000} if pension else {}
     paid = {**adult, "aa_category": "HIGHER"} if pension else PAID
     sim = homes(

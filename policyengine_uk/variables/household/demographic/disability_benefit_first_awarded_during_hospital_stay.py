@@ -29,7 +29,10 @@ class disability_benefit_first_awarded_during_hospital_stay(Variable):
         "first award on the second of those inputs still counts there. "
         "The severe disability "
         "premium asks only whether they would receive it now, so it does not "
-        "read this input. The default is false: the benefit was in payment "
+        "read this input. Housing Benefit's shared accommodation rate does, for "
+        "the second of those inputs "
+        "(housing_benefit_severe_disability_premium_applies). "
+        "The default is false: the benefit was in payment "
         "before the stay stopped it."
     )
     definition_period = YEAR
