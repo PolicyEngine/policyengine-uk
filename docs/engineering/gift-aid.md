@@ -59,8 +59,9 @@ What s. 424 adds falls on no income, so no test deducts it.
   allowance first too.
 - Universal Credit counts the profit of a trade, after wages have used the
   allowance (UC Regulations 2013 reg. 57(2), step 3). Working-age council tax
-  reduction in Wales also deducts, from pensions and benefits, what the trade
-  doesn't bear (WSI 2013/3029 Sch. 9 para. 4). Scotland counts them gross.
+  reduction in Wales also deducts, from pensions, benefits and counted
+  miscellaneous income such as royalties, what the trade doesn't bear (WSI
+  2013/3029 Sch. 9 para. 4). Scotland counts them gross.
 
 For employment below pension age, enter the actual employment tax in
 `employment_income_tax_paid`, excluding the residual s. 424 charge. The annual

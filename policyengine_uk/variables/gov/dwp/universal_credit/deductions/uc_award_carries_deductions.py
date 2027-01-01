@@ -1,4 +1,5 @@
 from policyengine_uk.model_api import *
+from policyengine_uk.utils.current_law import current_law_at_inputs
 from policyengine_uk.utils.household_subset import household_subset
 
 
@@ -29,9 +30,9 @@ class uc_award_carries_deductions(Variable):
         "changed_from_baseline only where the parent has it, and leaves it set "
         "where apply_reform changed the branch. In any other simulation every "
         "award carries deductions. Where a finished current-law run has "
-        "supplied its awards (supply_current_law_values), they are used, and "
-        "the baseline works out none, except on a branch holding only some of "
-        "the households (household_subset), whose baseline works them out."
+        "supplied its awards (supply_current_law_values), they are used "
+        "until inputs may have changed. After an edit or on a household "
+        "subset, current law is calculated for the households as they are."
     )
     definition_period = YEAR
     reference = "https://www.legislation.gov.uk/uksi/2013/380/schedule/6"
@@ -45,24 +46,39 @@ class uc_award_carries_deductions(Variable):
             or not award.any()
         ):
             return np.ones(benunit.count, dtype=bool)
+        # A family without an award before the step has no debt decision
+        # to hold. Compare its first award at the stepped inputs.
+        held = getattr(simulation, "_held_deductions", None)
+        result = np.ones(benunit.count, dtype=bool)
+        if held is not None and held[0] == str(period):
+            _, existing, status = held
+            result[existing & award] = status[existing & award]
+            award = award & ~existing
+            if not award.any():
+                return result
         supplied_award = simulation.supplied_current_law_value(
             "universal_credit_pre_benefit_cap", period
         )
-        if supplied_award is not None:
-            return ~award | (supplied_award > 0)
+        if supplied_award is not None and not getattr(
+            simulation, "_inputs_may_differ", False
+        ):
+            return result & (~award | (supplied_award > 0))
         baseline = simulation.current_law_simulation()
         if baseline.populations["person"].count != benunit.members.count:
-            return np.ones(benunit.count, dtype=bool)
+            return result
         # Only an award here can lose its deductions, so the baseline award
         # is worked out for the households holding one, in a branch holding
         # only them.
-        with household_subset(
-            baseline, "uc_award_in_baseline", benunit.project(award)
-        ) as households:
+        with (
+            current_law_at_inputs(simulation, baseline) as current,
+            household_subset(
+                current, "uc_award_in_baseline", benunit.project(award)
+            ) as households,
+        ):
             in_baseline = households.expand(
                 households.simulation.populations["person"].benunit(
                     "universal_credit_pre_benefit_cap", period
                 )
                 > 0
             )
-        return ~award | benunit.any(in_baseline)
+        return result & (~award | benunit.any(in_baseline))

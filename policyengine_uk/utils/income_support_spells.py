@@ -3,6 +3,22 @@
 import numpy as np
 
 from policyengine_uk.model_api import WEEKS_IN_YEAR
+from policyengine_uk.variables.household.demographic.country import Country
+
+
+def counts_maternity_allowance(family, period):
+    """NI SR 1987/459 reg 40 and Sch 9 count MA independently of GB premiums.
+
+    As in Great Britain, mixed-age couples keep the earlier means test until
+    the pensioner premiums (Sch 2 para 9) are modelled."""
+    person = family.members
+    pensioner = family.any(
+        person("is_claimant_or_partner", period)
+        & person("has_attained_state_pension_credit_qualifying_age", period)
+    )
+    return family("income_support_counts_untaxed_benefits", period) | (
+        (family.household("country", period) == Country.NORTHERN_IRELAND) & ~pensioner
+    )
 
 
 def statutory_pay_weeks(person, name, period):
@@ -45,9 +61,7 @@ def income_periods(family, period, parameters):
             * member
         )
         if maternity:
-            counted = family.project(
-                family("income_support_counts_untaxed_benefits", period)
-            )
+            counted = family.project(counts_maternity_allowance(family, period))
             paid = paid * counted
             if not (paid > 0).any():
                 continue

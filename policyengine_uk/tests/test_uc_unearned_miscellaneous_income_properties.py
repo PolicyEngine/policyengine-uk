@@ -8,13 +8,12 @@ pence, work out what is left in earnings in whole pence, and check that:
 
 - the unearned part is the sum of the parts, up to the whole, and a single
   penny outside the parts stays in earnings;
-- the tax an employer reports replaces the model's estimate exactly when
-  nothing taxable is left in earnings beside the pay, including where the
-  trading allowance of £1,000 covers the rest or leaves a penny of it;
+- UC deducts the reported payroll tax even when taxable earnings
+  remain above the £1,000 trading allowance;
 - the unearned part never moves the pay, even by a fraction of a penny, so a
   person on the benefit cap's exact earnings limit stays on it;
-- with no part entered, the report is used only where the stored taxable
-  miscellaneous income is exactly zero, as before the inputs existed.
+- for Council Tax Reduction the report alone suffices only where the
+  remaining taxable miscellaneous income is exactly zero.
 """
 
 import numpy as np
@@ -22,7 +21,7 @@ import pytest
 from policyengine_core.periods import period
 
 from policyengine_uk import Simulation
-from policyengine_uk.utils.uc_income_tax import uc_payroll_report
+from policyengine_uk.utils.uc_income_tax import ctr_payroll_report, uc_payroll_report
 from policyengine_uk.variables.gov.local_authorities.council_tax_reduction.working_age._earnings import (
     working_age_earnings,
 )
@@ -64,10 +63,10 @@ def in_pence(sim, name, year=YEAR):
     return np.round(sim.calculate(name, year).astype(float) * 100).astype(int)
 
 
-def uses_report(sim, year=YEAR):
+def uses_report(sim, report, year=YEAR):
     when = period(year)
     parameters = sim.tax_benefit_system.get_parameters_at_instant
-    return uc_payroll_report(sim.persons, when, lambda p: parameters(p.start))[1]
+    return report(sim.persons, when, lambda p: parameters(p.start))[1]
 
 
 def drawn_parts(rng, whole, short):
@@ -93,7 +92,7 @@ def test_a_penny_outside_the_parts_is_earnings(largest):
     assert ((earned == 0) == (whole == expected)).all()
 
 
-def test_a_report_is_used_exactly_when_no_other_taxable_earnings_are_left():
+def test_uc_keeps_the_report_when_other_taxable_earnings_are_left():
     rng = np.random.default_rng(1961)
     unearned = rng.integers(1, 1_500_000, N)
     # Odd jobs near the £1,000 trading allowance, and a few pence of other
@@ -115,19 +114,18 @@ def test_a_report_is_used_exactly_when_no_other_taxable_earnings_are_left():
     )
     assert (in_pence(sim, "uc_unearned_miscellaneous_income") == unearned).all()
     taxable_rest = other + np.maximum(0, odd_jobs - ALLOWANCE)
-    used = uses_report(sim)
+    used = uses_report(sim, ctr_payroll_report)
     assert 0.2 < used.mean() < 0.8
     assert (used == (taxable_rest == 0)).all()
-    # The estimate is 20% of the pay and the taxable rest above £12,570.
-    estimate = 0.2 * (PAY + taxable_rest - 1_257_000)
-    tax = np.where(taxable_rest == 0, REPORTED_TAX, estimate)
-    expected = PAY + odd_jobs + other - tax - NATIONAL_INSURANCE
+    # UC reg 55(5)(b) deducts only the tax paid on the employment.
+    assert uses_report(sim, uc_payroll_report).all()
+    expected = PAY + odd_jobs + other - REPORTED_TAX - NATIONAL_INSURANCE
     earned = sim.calculate("uc_individual_earned_income_before_mif", YEAR)
     assert earned.astype(float) * 100 == pytest.approx(expected, abs=0.7)
 
 
 @pytest.mark.parametrize("entered", [False, True])
-def test_with_no_part_a_report_needs_exactly_no_taxable_miscellaneous_income(entered):
+def test_payroll_with_omitted_or_zero_unearned_parts(entered):
     rng = np.random.default_rng(1000)
     trade = rng.integers(0, ALLOWANCE + 1, N)
     odd_jobs = np.maximum(0, ALLOWANCE - trade + rng.integers(-2, 3, N))
@@ -141,7 +139,9 @@ def test_with_no_part_a_report_needs_exactly_no_taxable_miscellaneous_income(ent
         **parts,
     )
     taxable = sim.calculate("taxable_miscellaneous_income", YEAR)
-    assert (uses_report(sim) == (taxable == 0)).all()
+    assert (uses_report(sim, ctr_payroll_report) == (taxable == 0)).all()
+    # Reg 55(5)(b) applies regardless of the remaining taxable amount.
+    assert uses_report(sim, uc_payroll_report).all()
 
 
 def test_amounts_carried_to_a_later_year_still_make_up_the_whole():
