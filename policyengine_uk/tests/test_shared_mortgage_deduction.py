@@ -65,6 +65,53 @@ def test_one_deduction(adults, share, credit, loan):
     assert sim.calculate(LOAN, 2026)[0] / 52 == pytest.approx(loan, abs=0.001)
 
 
+@pytest.mark.parametrize(
+    "leave, costs, credit, loan",
+    [
+        # SPC Regs Sch II para 2(7): out of work only on the days of the leave.
+        # A week of sick pay leaves £118.67, more than £70.38 + £10.
+        ({"statutory_sick_pay": 120}, 10, 38.0000, 0.0000),
+        # £3,000 is 29.7% of a year at £194.32: £90.32 a week, £28.85 on SMI.
+        ({"statutory_maternity_pay": 3000}, 150, 126.5300, 41.5346),
+    ],
+)
+def test_leave_counts_for_its_share_of_the_year(leave, costs, credit, loan):
+    worker = {
+        "age": 30,
+        "employment_income": 500 * 52,
+        "weekly_hours": 37,
+        "current_education": "NOT_IN_EDUCATION",
+        "is_in_full_time_education": False,
+        **leave,
+    }
+    sim = homes([worker], costs=costs)
+    assert sim.calculate("pension_credit", 2026)[0] / 52 == pytest.approx(
+        credit, abs=0.001
+    )
+    assert sim.calculate(LOAN, 2026)[0] / 52 == pytest.approx(loan, abs=0.001)
+
+
+def test_an_entered_deduction_in_a_year_with_several_rates():
+    person = {"age": {2023: 70}, "state_pension": {2023: 110 * 52}}
+    family = {
+        "members": ["owner"],
+        "claims_all_entitled_benefits": {2023: True},
+        "pension_credit_eligible_housing_costs": {2023: 520},
+        LOAN + "_capital": {2023: 100_000},
+        DEDUCTION: {2023: 941.20},
+    }
+    home = {"members": ["owner"], "region": {2023: "LONDON"}}
+    sim = Simulation(
+        situation={
+            "people": {"owner": person},
+            "benunits": {"family": family},
+            "households": {"home": home},
+        }
+    )
+    # 2.09% for 34 days, 2.65% for 215 and 3.16% for 117 of 366: £2,761.01.
+    assert sim.calculate(LOAN, 2023)[0] == pytest.approx(1819.8100, abs=0.01)
+
+
 @pytest.mark.parametrize("offset", [-0.01, 0, 0.01])
 @pytest.mark.parametrize(
     "limit, override, share",

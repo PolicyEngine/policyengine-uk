@@ -63,7 +63,15 @@ def owner_deductions(benunit, period, parameters):
             )
             families = branch.populations["benunit"]
             amounts = deduction_for_each_person(
-                benunit, families, period, limits, occupiers
+                benunit,
+                families,
+                period,
+                limits,
+                occupiers,
+                debt=capital,
+                leave_rate=parameters(
+                    period
+                ).gov.hmrc.statutory_maternity_pay.flat_rate,
             )
             if capital.any():
                 higher = families(

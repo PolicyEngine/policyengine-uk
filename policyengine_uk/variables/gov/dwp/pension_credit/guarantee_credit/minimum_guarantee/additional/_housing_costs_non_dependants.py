@@ -230,7 +230,9 @@ def claimant_exempts_everyone(benunit, period):
     return benunit.any(person("is_claimant_or_partner", period) & exempt)
 
 
-def deduction_for_each_person(benunit, awards, period, limits, pays_costs):
+def deduction_for_each_person(
+    benunit, awards, period, limits, pays_costs, debt=None, leave_rate=None
+):
     """Paragraphs 2 and 14(1) to (4), (7) and (8): the deduction a year for each
     person, if they are a non-dependant. A couple's one deduction is on one of
     the partners.
@@ -239,6 +241,8 @@ def deduction_for_each_person(benunit, awards, period, limits, pays_costs):
     can depend on a benefit award. Entries with a list of values, such as
     current_education, must come from ``benunit``: read directly in a branch they
     are plain text, which equals none of the values."""
+    # ``debt`` and ``leave_rate``: in a home with a mortgage loan, pay for leave
+    # counts for the share of the year that it covers at this weekly rate.
     person = benunit.members
     claimants = awards.members
     couple = person("is_claimant_or_partner", period)
@@ -264,20 +268,18 @@ def deduction_for_each_person(benunit, awards, period, limits, pays_costs):
         | claimants("is_on_income_based_jsa", period)
     )
     # 2(7): nor on maternity, paternity or similar leave, or off sick. Pay for
-    # part of the year counts for the whole year.
-    on_leave = (
-        add(
-            person,
-            period,
-            [
-                "statutory_maternity_pay",
-                "statutory_paternity_pay",
-                "statutory_sick_pay",
-                "maternity_allowance",
-            ],
-        )
-        > 0
+    # part of the year counts for the whole year, except beside a loan.
+    leave_pay = add(
+        person,
+        period,
+        [
+            "statutory_maternity_pay",
+            "statutory_paternity_pay",
+            "statutory_sick_pay",
+            "maternity_allowance",
+        ],
     )
+    on_leave = leave_pay > 0
     working = enough_hours & ~on_support_or_jsa & ~on_leave
 
     # 14(1) and (2): the highest amount for someone in remunerative work unless
@@ -286,6 +288,19 @@ def deduction_for_each_person(benunit, awards, period, limits, pays_costs):
     income = _gross_income(awards, period, support, jsa, esa, uc, pension_credit)
     weekly = where(working, income / WEEKS_IN_YEAR, 0)
     amounts = limits.amount.calc(max_(0, weekly)) * WEEKS_IN_YEAR
+    if debt is not None and debt.any():
+        part = (
+            on_leave
+            & enough_hours
+            & ~on_support_or_jsa
+            & person.household.any(benunit.project(debt > 0))
+        )
+        if part.any():
+            # "on any day on which" somebody is on leave: average the days.
+            band = limits.amount.calc(max_(0, where(part, income / WEEKS_IN_YEAR, 0)))
+            away = min_(1, leave_pay / (WEEKS_IN_YEAR * leave_rate))
+            average = away * amounts / WEEKS_IN_YEAR + (1 - away) * band
+            amounts = where(part, np.round(average, 2) * WEEKS_IN_YEAR, amounts)
 
     # 14(7)(a): "the dwelling occupied as his home is normally elsewhere"
     home_elsewhere = exception == kinds.HOME_ELSEWHERE

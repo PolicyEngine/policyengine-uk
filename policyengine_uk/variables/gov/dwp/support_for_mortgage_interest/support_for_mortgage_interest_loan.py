@@ -7,7 +7,7 @@ import numpy as np
 from policyengine_uk.model_api import *
 from policyengine_uk.utils.excise import fiscal_year_segments
 from policyengine_uk.utils.income_support_spells import income_periods
-from policyengine_uk.utils.supplied_inputs import is_supplied_input
+from policyengine_uk.utils.supplied_inputs import is_supplied_input, supplied_rows
 from policyengine_uk.utils.single_precision import (
     exact_pence,
     exact_weekly_pence,
@@ -294,7 +294,16 @@ class support_for_mortgage_interest_loan(Variable):
                 joint_debt,
             )
 
-            shared = pension_credit & (joint_debt(benunit, period) > 0)
+            # An entered deduction holds for the whole year.
+            shared = (
+                pension_credit
+                & (joint_debt(benunit, period) > 0)
+                & ~supplied_rows(
+                    benunit,
+                    "support_for_mortgage_interest_non_dependant_deductions",
+                    period,
+                )
+            )
             if shared.any() and (non_dependants[shared] > 0).any():
                 by_rate = deduction_shares(benunit, period, parameters)
         payable = start = NIL
