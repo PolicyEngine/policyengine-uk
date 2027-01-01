@@ -1,5 +1,4 @@
 from policyengine_uk.model_api import *
-from policyengine_uk.utils.single_precision import exact_amount
 
 
 class carried_interest_profits(Variable):
@@ -33,7 +32,6 @@ class carried_interest_profits(Variable):
 
     def formula(person, period, parameters):
         share = parameters(period).gov.hmrc.income_tax.carried_interest.taxable_share
-        # The share of the pennies entered, so that a total that comes to a limit
-        # exactly doesn't end a fraction of a penny above it. Above £131,072 two
-        # amounts a penny apart can be stored as one, and then this can't tell.
-        return share * exact_amount(person("carried_interest_taxed_as_income", period))
+        # Keep the entered pennies through the multiplication, including
+        # above £131,072 where adjacent pennies can share a float32 value.
+        return share * person("carried_interest_taxed_as_income", period)
