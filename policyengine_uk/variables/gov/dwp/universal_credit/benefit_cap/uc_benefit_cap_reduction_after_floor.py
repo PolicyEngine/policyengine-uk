@@ -1,4 +1,5 @@
 from policyengine_uk.model_api import *
+from policyengine_uk.utils.uc_september import september_amount
 from policyengine_uk.variables.gov.dwp.universal_credit.deductions._reduction_allocation import (
     uc_reductions,
 )
@@ -27,6 +28,7 @@ class uc_benefit_cap_reduction_after_floor(Variable):
     unit = GBP
     defined_for = "claims_universal_credit"
 
+    @september_amount("uc_benefit_cap_reduction_after_floor")
     def formula(benunit, period, parameters):
         # JRF's September 2026 example (standard allowance £98 a week, a £15
         # Fair Repayment Rate deduction, an £80 cap reduction, an 85% floor)

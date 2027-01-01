@@ -1,6 +1,37 @@
 from policyengine_uk.model_api import *
 
 
+def can_hold_own_tax_credits(person, period):
+    """Pupils and trainees of 16 to 19 who aren't the claimant or partner.
+
+    Their reported tax credits are an award of their own (Tax Credits Act
+    2002 s. 3(3), SI 2002/2007 reg. 3 rule 4 Cases D and F). A child under
+    16 can't claim, so a report there is the family's.
+    """
+    return (
+        person(
+            "meets_qualifying_young_person_age_condition_for_child_tax_credit", period
+        )
+        & person(
+            "meets_qualifying_young_person_education_or_training_condition_for_child_tax_credit",
+            period,
+        )
+        & ~person("is_claimant_or_partner", period)
+    )
+
+
+def family_reports_working_tax_credit(benunit, period):
+    """Whether the family reports Working Tax Credit beside its pupils' own.
+
+    Child Tax Credit needs no such test: an award says that a child lives in
+    the home (Tax Credits Act 2002 s. 8(1)), whoever in the family has it.
+    """
+    person = benunit.members
+    amounts = person("working_tax_credit_reported", period)
+    own = can_hold_own_tax_credits(person, period)
+    return (benunit.sum(amounts) > 0) & (benunit.sum(amounts * ~own) > 0)
+
+
 def moves_working_age_awards(reports, pension_age_route, mixed_age_couple):
     """Whether closing a working-age legacy award moves its owners.
 
