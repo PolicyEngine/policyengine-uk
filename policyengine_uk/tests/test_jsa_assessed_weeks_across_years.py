@@ -42,11 +42,20 @@ def test_projection_does_not_renew_an_exhausted_award():
 
 
 def test_documented_example_places_the_weeks_in_2026():
-    page = (
-        Path(__file__).parents[2]
-        / "docs/book/programs/gov/dwp/jsa-contrib-assessed-awards.md"
-    )
-    facts = yaml.safe_load(page.read_text().split("```yaml")[1].split("```")[0])
+    facts = {
+        "age": 60,
+        **CLAIM,
+        "jsa_contrib_assessed_weekly_net_earnings": 20.00,
+        "jsa_contrib_assessed_weekly_pension": 70.00,
+        WEEKS: {2026: 26},
+    }
+    repository = Path(__file__).parents[2]
+    # The release workflow tests the installed wheel, which has no docs.
+    if (repository / "myst.yml").is_file():
+        page = (
+            repository / "docs/book/programs/gov/dwp/jsa-contrib-assessed-awards.md"
+        ).read_text(encoding="utf-8")
+        assert yaml.safe_load(page.split("```yaml")[1].split("```")[0]) == facts
     sim = Simulation(situation={"people": {"adult": facts}})
     # 26 x (£95.55 - £15 earnings - £20 pension).
     assert award(sim, 2026) == pytest.approx(1574.3000, abs=0.001)

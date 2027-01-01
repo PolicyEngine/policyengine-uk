@@ -695,3 +695,108 @@
   output:
     has_own_esa_award: [true, false, true, false, false, true]
     cold_weather_payment: [25, 25, 0]
+
+- name: Case 7a, UC health element waiting period in winter 2015
+  # SI 1988/1724 reg 1A(3)(f)(ii), UC regs 28 and 29(4). A carer
+  # element can displace LCW, but cannot displace LCWRA during the wait.
+  period: 2015
+  absolute_error_margin: 0.01
+  input: &health_awards
+    people:
+      waiting: &limited {age: 35, uc_limited_capability_for_work: true, uc_limited_capability_for_WRA: false, is_full_year_category_a_director: false}
+      lower: *limited
+      higher: {age: 35, uc_limited_capability_for_work: true, uc_limited_capability_for_WRA: true}
+      displaced: {age: 35, uc_limited_capability_for_work: true, uc_has_regular_and_substantial_caring_responsibilities: true}
+      carer: {age: 35, uc_has_regular_and_substantial_caring_responsibilities: true}
+      waiting_carer: {age: 35, uc_limited_capability_for_work: true, uc_limited_capability_for_WRA: true, uc_has_regular_and_substantial_caring_responsibilities: true}
+      employed: {age: 35, uc_limited_capability_for_work: true, is_full_year_category_a_director: true}
+      mild: *limited
+    benunits:
+      a: {members: [waiting], universal_credit: 1000, income_support: 0, uc_LCW_element: 0, uc_LCWRA_element: 0}
+      b: {members: [lower], universal_credit: 1000, income_support: 0, uc_LCW_element: 0.01}
+      c: {members: [higher], universal_credit: 1000, income_support: 0, uc_LCWRA_element: 0.01}
+      d: {members: [displaced], universal_credit: 1000, income_support: 0}
+      e: {members: [carer], universal_credit: 1000, income_support: 0}
+      f: {members: [waiting_carer], universal_credit: 1000, income_support: 0, uc_LCWRA_element: 0}
+      g: {members: [employed], universal_credit: 1000, income_support: 0, uc_LCW_element: 1000}
+      h: {members: [mild], universal_credit: 1000, income_support: 0, uc_LCW_element: 1000}
+    households:
+      home1: {members: [waiting], region: NORTH_EAST, cold_weather_payment_periods: 1}
+      home2: {members: [lower], region: NORTH_EAST, cold_weather_payment_periods: 1}
+      home3: {members: [higher], region: NORTH_EAST, cold_weather_payment_periods: 1}
+      home4: {members: [displaced], region: NORTH_EAST, cold_weather_payment_periods: 1}
+      home5: {members: [carer], region: NORTH_EAST, cold_weather_payment_periods: 1}
+      home6: {members: [waiting_carer], region: NORTH_EAST, cold_weather_payment_periods: 1}
+      home7: {members: [employed], region: NORTH_EAST, cold_weather_payment_periods: 1}
+      home8: {members: [mild], region: NORTH_EAST, cold_weather_payment_periods: 0}
+  output:
+    cold_weather_payment: [0, 25, 25, 25, 0, 0, 0, 0]
+
+- name: Case 7b, UC health element waiting period in winter 2016
+  period: 2016
+  absolute_error_margin: 0.01
+  input: *health_awards
+  output:
+    cold_weather_payment: [0, 25, 25, 25, 0, 0, 0, 0]
+
+- name: Case 7c, UC determination suffices from winter 2017
+  # SI 2017/204 Sch 1 para 11. One cold period pays £25 under reg 3.
+  period: 2017
+  absolute_error_margin: 0.01
+  input: *health_awards
+  output:
+    cold_weather_payment: [25, 25, 25, 25, 0, 25, 0, 0]
+
+- name: Case 7d, only the same claimant's carer element displaces LCW
+  period: 2016
+  absolute_error_margin: 0.01
+  input:
+    people:
+      first: &waiter {age: 35, is_claimant_or_partner: true, uc_limited_capability_for_work: true}
+      second: &other {age: 37, is_claimant_or_partner: true, uc_has_regular_and_substantial_caring_responsibilities: true}
+      third: *other
+      fourth: *waiter
+      fifth: {age: 35, is_claimant_or_partner: true, uc_limited_capability_for_work: true, uc_has_regular_and_substantial_caring_responsibilities: true}
+      sixth: *waiter
+      seventh: *waiter
+    benunits:
+      one: {members: [first, second], universal_credit: 1000, income_support: 0, uc_LCW_element: 0}
+      two: {members: [third, fourth], universal_credit: 1000, income_support: 0, uc_LCW_element: 0}
+      three: {members: [fifth], universal_credit: 1000, income_support: 0, uc_LCW_element: 0}
+      four: {members: [sixth], universal_credit: 1000, income_support: 0, uc_LCW_element: -0.01}
+      five: {members: [seventh], universal_credit: 1000, income_support: 0, uc_LCW_element: 0, uc_LCWRA_element: -0.01}
+    households:
+      home1: {members: [first, second], region: WALES, cold_weather_payment_periods: 1}
+      home2: {members: [third, fourth], region: WALES, cold_weather_payment_periods: 1}
+      home3: {members: [fifth], region: SCOTLAND, cold_weather_payment_periods: 1}
+      home4: {members: [sixth], region: NORTH_EAST, cold_weather_payment_periods: 1}
+      home5: {members: [seventh], region: NORTH_EAST, cold_weather_payment_periods: 1}
+  output:
+    cold_weather_payment: [0, 0, 25, 0, 0]
+
+- name: Case 7e, the carer amount must be included and child routes remain independent
+  period: 2015
+  absolute_error_margin: 0.01
+  input:
+    people:
+      below: &caring {age: 35, uc_limited_capability_for_work: true, uc_carer_element_included_for_claimant: true}
+      nil: *caring
+      above: *caring
+      parent: *limited
+      young: {age: 2}
+      worker: {age: 35, is_employed_or_holds_office: true}
+      disabled: {age: 9, uc_individual_disabled_child_element: 1000}
+    benunits:
+      a: {members: [below], universal_credit: 1000, income_support: 0, uc_LCW_element: 0, uc_carer_element: -0.01}
+      b: {members: [nil], universal_credit: 1000, income_support: 0, uc_LCW_element: 0, uc_carer_element: 0}
+      c: {members: [above], universal_credit: 1000, income_support: 0, uc_LCW_element: 0, uc_carer_element: 0.01}
+      d: {members: [parent, young], universal_credit: 1000, income_support: 0, uc_LCW_element: 0}
+      e: {members: [worker, disabled], universal_credit: 1000, income_support: 0}
+    households:
+      home1: {members: [below], region: NORTH_EAST, cold_weather_payment_periods: 1}
+      home2: {members: [nil], region: NORTH_EAST, cold_weather_payment_periods: 1}
+      home3: {members: [above], region: NORTH_EAST, cold_weather_payment_periods: 1}
+      home4: {members: [parent, young], region: NORTH_EAST, cold_weather_payment_periods: 1}
+      home5: {members: [worker, disabled], region: NORTH_EAST, cold_weather_payment_periods: 1}
+  output:
+    cold_weather_payment: [0, 0, 25, 25, 25]
