@@ -45,7 +45,7 @@ def test_adp_does_not_extend_childcare():
     sim = families(dict(adult_disability_payment=1000))
     # Reg 14(4): no childcare. Daily WTC and CTC rates rounded up:
     # (6.68 + 6.85 + 1.50 + 9.47 + 11.43) * 365.
-    assert sim.calculate("tax_credits", 2024)[0] == pytest.approx(13114.4500, abs=0.01)
+    assert sim.calculate("tax_credits", 2024)[0] == pytest.approx(13114.4500, abs=0.001)
 
 
 @pytest.mark.parametrize("reverse", [False, True])
@@ -59,7 +59,7 @@ def test_evidence_is_per_child(reverse):
     )
     # £175 x 52 x 70% x 155 / 365, rounded up to the penny.
     assert sim.calculate("WTC_childcare_element", 2024) == pytest.approx(
-        [0, 2705.0700, 0, 2705.0700], abs=0.01
+        [0, 2705.0700, 0, 2705.0700], abs=0.001
     )
 
 
