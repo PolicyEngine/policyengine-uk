@@ -1,6 +1,32 @@
 """The net present value of the rent payable over the term of a lease."""
 
+from datetime import date
+
 import numpy as np
+
+
+def sdlt_rent_due(scale, period, grant_dates, value, charged):
+    """Use the same grant bands for the extended and previously charged values."""
+    year = period.start.year
+    bands = scale(period.start)
+    due = np.maximum(bands.calc(value) - bands.calc(charged), 0)
+    # Older annual labels predate fiscal-year sampling. Their historic
+    # thresholds do not capture all the effective dates and exceptions.
+    if year < 2015:
+        return due
+    # Group households so each distinct effective date needs only one lookup.
+    for number in np.unique(grant_dates[grant_dates != 0]):
+        day = date.fromisoformat(str(number))
+        if not date(year, 4, 6) <= day < date(year + 1, 4, 6):
+            raise ValueError(
+                "Enter sdlt_lease_grant_date in the original grant tax year."
+            )
+        selected = grant_dates == number
+        bands = scale.dated_scale(day.isoformat())
+        due[selected] = np.maximum(
+            bands.calc(value[selected]) - bands.calc(charged[selected]), 0
+        )
+    return due
 
 
 def lease_rent_net_present_value(annual_rent, term, discount_rate):
