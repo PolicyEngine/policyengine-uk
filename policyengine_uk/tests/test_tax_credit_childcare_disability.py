@@ -90,7 +90,10 @@ def test_evidence_is_per_child(reverse):
         (dict(adult_disability_payment=1000, child_disability_payment=1), True),
         (dict(adult_disability_payment=1000, is_disabled_for_benefits=False), False),
         # Assessed without an award, and under 16 for only part of the year.
-        (dict(pip_dl_points=0, pip_m_points=0, date_of_birth=20080901), True),
+        (
+            dict(pip_dl_points=0, pip_m_points=0, age=16, date_of_birth=20080901),
+            True,
+        ),
     ],
 )
 def test_regulation_14(evidence, eligible):
