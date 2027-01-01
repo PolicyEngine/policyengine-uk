@@ -71,7 +71,8 @@ that person's earlier amount, even when the replacement is zero. A partner's
 entry leaves it alone. Enter any included annual late-claim increase as
 `state_pension_increase_in_payment` so that it follows prices separately.
 For the split and the 25p addition, the model uses the age entered for
-the report year. If only an earlier age is available, it stays fixed.
+the report year, or else a birth date entered for that year. If only an
+earlier age is available, it stays fixed.
 If only the calculation year has an age, the model dates the report from
 that person's age or birth date in the calculation year.
 

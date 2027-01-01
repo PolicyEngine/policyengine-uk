@@ -88,6 +88,8 @@ EARLIER_AGE = {
     "age": {2024: 80},
     "state_pension_reported": {2025: (176.45 + 0.25) * 52},
 }
+# Turned 81 by 6 October 2025. The age for 2024 says nothing about 2025.
+EARLIER_AGE_AND_BIRTH = {**EARLIER_AGE, "date_of_birth": {2025: 19440601}}
 NEW = {"age": {2025: 70}, "state_pension_reported": {2025: 230.25 * 52}}
 NEW_BY_BIRTH = {
     "age": {2026: 71},
@@ -104,6 +106,33 @@ ADDITIONAL = {
 WORKER = {"age": {2026: 40}}
 
 
+@pytest.mark.parametrize(
+    "ages,birth,weekly",
+    [
+        # 79 on 6 October 2025, so the 25p in the report is extra pension and
+        # rises by 3.8%. The 25p for being 80 comes on top in 2026.
+        ({2024: 78, 2026: 80}, 19451007, 184.90 + 0.25 * 1.038 + 0.25),
+        # 80 that day, so the 25p in the report is the one that never rises.
+        ({2024: 79, 2026: 81}, 19451006, 184.90 + 0.25),
+    ],
+)
+def test_birth_date_beats_an_earlier_age(ages, birth, weekly):
+    sim = Simulation(
+        situation={
+            "people": {
+                "pensioner": {
+                    "age": ages,
+                    "date_of_birth": {2025: birth},
+                    "state_pension_reported": {2025: 176.70 * 52},
+                }
+            }
+        }
+    )
+    assert sim.calculate("state_pension", 2026)[0] / 52 == pytest.approx(
+        weekly, abs=0.001
+    )
+
+
 @pytest.mark.parametrize("one_home", [False, True])
 @pytest.mark.parametrize("backwards", [False, True])
 @pytest.mark.parametrize(
@@ -113,6 +142,8 @@ WORKER = {"age": {2026: 40}}
         # £50 of additional pension.
         ((OLD_BASIC, OLD_BASIC_BY_BIRTH), (185.15, 185.15)),
         ((EARLIER_AGE, OLD_BASIC_BY_BIRTH), (185.15, 185.15)),
+        ((EARLIER_AGE_AND_BIRTH,), (185.15,)),
+        ((EARLIER_AGE_AND_BIRTH, NEW, WORKER), (185.15, 241.30, 0)),
         ((ADDITIONAL, NEW_BY_BIRTH, NEW, WORKER), (51.90, 241.30, 241.30, 0)),
         (
             (OLD_BASIC, EARLIER_AGE, OLD_BASIC_BY_BIRTH, NEW_BY_BIRTH, NEW, WORKER),

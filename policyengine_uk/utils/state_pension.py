@@ -313,8 +313,15 @@ def observation_years(person, period):
     return years
 
 
+def _birth_date_given(person, when):
+    """The people with a date of birth entered for ``when``, row by row."""
+    rows = supplied_rows(person, "date_of_birth", when)
+    return rows & (person("date_of_birth", when) > 0) if rows.any() else rows
+
+
 def _report_age_given(person, period, when):
-    """Keep an age carried into the report unless a later age dates it."""
+    """Keep an age carried into the report unless something later dates it:
+    an age for the calculation year, or a birth date for the report's own."""
 
     def entered(at):
         rows = supplied_rows(person, "age", at)
@@ -322,7 +329,7 @@ def _report_age_given(person, period, when):
 
     given = entered(when)
     if not given.all():
-        undated = ~given & ~entered(period)
+        undated = ~given & ~entered(period) & ~_birth_date_given(person, when)
         if undated.any():
             holder = person.get_holder("age")
             for earlier in holder.get_input_periods(person.simulation.branch_name):
@@ -352,13 +359,17 @@ def report_age_and_basic_status(person, period, year):
         dated = period.start.year - birth // 10000 - (birth % 10000 > 1006)
         current = np.where(birth > 0, dated, current)
     inferred = current - (period.start.year - year)
+    # Ask person by person. One answer for everybody would be no for a home
+    # without a birth date, and send another home's date to the validator.
+    born = _birth_date_given(person, when)
+    if born.any():
+        birth = person("date_of_birth", when)
+        inferred = np.where(
+            born, year - birth // 10000 - (birth % 10000 > 1006), inferred
+        )
     on_basic = basic(period)
-    if given.any():
-        # Ask person by person. One answer for everybody would be no for a home
-        # without a birth date, and send another home's date to the validator.
-        dated = supplied_rows(person, "date_of_birth", when)
-        if not np.any(~given & dated & (person("date_of_birth", when) > 0)):
-            on_basic = np.where(given, basic(when), on_basic)
+    if given.any() and not np.any(~given & born):
+        on_basic = np.where(given, basic(when), on_basic)
     return np.where(given, age, inferred), on_basic
 
 
