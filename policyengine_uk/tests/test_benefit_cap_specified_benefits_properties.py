@@ -1193,5 +1193,5 @@ def test_child_benefit_election_counts_once_for_each_cap(reverse):
         ("universal_credit", awards),
     ]:
         np.testing.assert_allclose(
-            sim.calculate(name, 2026), expected, atol=0.01, rtol=0
+            sim.calculate(name, 2026), expected, atol=0.001, rtol=0
         )

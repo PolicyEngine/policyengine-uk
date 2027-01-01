@@ -664,7 +664,7 @@
 
 - name: London parent electing against payment retains Child Benefit in the UC cap
   period: 2026
-  absolute_error_margin: 0.01
+  absolute_error_margin: 0.001
   input:
     people:
       parent: {age: 35, adjusted_net_income: 120_000}
@@ -689,7 +689,7 @@
 
 - name: Housing Benefit counts the elected award despite the income disregard
   period: 2026
-  absolute_error_margin: 0.01
+  absolute_error_margin: 0.001
   input:
     people:
       parent: {age: 35, adjusted_net_income: 120_000}
@@ -719,7 +719,7 @@
   # Test only the sum of entered awards, without applying a cap or
   # inferring eligibility from the historical parameters.
   period: 2013
-  absolute_error_margin: 0.01
+  absolute_error_margin: 0.001
   input:
     age: 35
     is_uc_assessed_claimant: true
