@@ -68,7 +68,8 @@ def test_one_deduction(adults, share, credit, loan):
 @pytest.mark.parametrize(
     "leave, costs, credit",
     [
-        # £238 - £200 + costs - £20.40. The costs bear the lowest deduction, and
+        # As before the split, not the law: #4137. £238 - £200 + costs - £20.40,
+        # where the costs less the lowest deduction don't fall below nil. The
         # £119.85 or £131.45 for the work is more than the loan of £70.38.
         ({"statutory_sick_pay": 120}, 10, 38.0000),
         ({"statutory_sick_pay": 739.50}, 30, 47.6000),
