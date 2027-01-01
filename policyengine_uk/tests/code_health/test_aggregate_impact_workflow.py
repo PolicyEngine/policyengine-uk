@@ -49,8 +49,14 @@ from policyengine_uk.utils.aggregate_impact.measure import (
     PRIVATE_DIRECTORY,
     Recorder,
     read_result,
+    share_items,
     write_result,
 )
+from policyengine_uk.utils.aggregate_impact.partition import (
+    default_partition_path,
+    load_partition,
+)
+from policyengine_uk.utils.aggregate_impact.reforms import load_reforms
 
 REPO = Path(__file__).resolve().parents[3]
 WORKFLOW = REPO / ".github" / "workflows" / "aggregate-impact.yaml"
@@ -61,6 +67,7 @@ if not WORKFLOW.exists():
         allow_module_level=True,
     )
 PARTS = ("model", "reforms")
+SHARES = {"model": 6, "reforms": 5}
 RUN_CONDITION = (
     "github.event_name != 'pull_request' || "
     "(!github.event.pull_request.draft && "
@@ -77,7 +84,11 @@ def steps(job=None):
 
 def test_only_the_staged_aggregates_and_report_are_uploaded():
     for job, name, path in (
-        ("measure", "aggregate-impact-${{ matrix.part }}", "transfer"),
+        (
+            "measure",
+            "aggregate-impact-${{ matrix.part.name }}-${{ matrix.part.k }}",
+            "transfer",
+        ),
         ("report", "aggregate-impact-report", "report"),
     ):
         [upload] = [s for s in steps(job) if "upload-artifact" in s.get("uses", "")]
@@ -88,7 +99,7 @@ def test_only_the_staged_aggregates_and_report_are_uploaded():
     assert not [s for s in steps("measure") if "download-artifact" in s.get("uses", "")]
     downloads = [s for s in steps("report") if "download-artifact" in s.get("uses", "")]
     assert [s["with"] for s in downloads] == [
-        {"name": f"aggregate-impact-{part}", "path": f"parts/{part}"} for part in PARTS
+        {"pattern": f"aggregate-impact-{part}-*", "path": "parts"} for part in PARTS
     ]
     for step in downloads:
         assert step["uses"].startswith("actions/download-artifact@")
@@ -120,9 +131,14 @@ def test_nothing_private_is_copied_into_the_report():
         if step.get("name") != "Delete household detail":
             assert PRIVATE_DIRECTORY not in step.get("run", "")
             assert HOUSEHOLDS_FILE not in step.get("run", "")
-    assert step_named("Compare deciles")["if"] == "matrix.part == 'model'"
+    first_model_share = "matrix.part.name == 'model' && matrix.part.k == 1"
+    assert step_named("Compare deciles")["if"] == first_model_share
+    assert step_named("Stage aggregates")["env"] == {
+        "DECILES": f"${{{{ {first_model_share} }}}}"
+    }
+    # Every share deletes it, although only the first model share writes it.
     cleanup = step_named("Delete household detail")
-    assert cleanup["if"] == "always() && matrix.part == 'model'"
+    assert cleanup["if"] == "always()"
     assert cleanup["run"] == "rm -rf measured/base/private measured/head/private"
     names = [s["name"] for s in steps("measure")]
     assert names[-5:] == [
@@ -145,8 +161,19 @@ def test_each_part_runs_both_sides_itself():
         for key in ("base", "head", "base_name", "head_name")
     }
     measure, report = (workflow["jobs"][name] for name in ("measure", "report"))
-    assert measure["name"] == "Measure ${{ matrix.part }}"
-    assert measure["strategy"] == {"fail-fast": False, "matrix": {"part": list(PARTS)}}
+    assert measure["name"] == (
+        "Measure ${{ matrix.part.name }} ${{ matrix.part.k }} of ${{ matrix.part.n }}"
+    )
+    assert measure["strategy"] == {
+        "fail-fast": False,
+        "matrix": {
+            "part": [
+                {"name": part, "k": k, "n": count}
+                for part, count in SHARES.items()
+                for k in range(1, count + 1)
+            ]
+        },
+    }
     assert measure["needs"] == "commits"
     assert measure["if"] == RUN_CONDITION
     assert measure["runs-on"] == "ubuntu-24.04-arm"
@@ -159,8 +186,12 @@ def test_each_part_runs_both_sides_itself():
     ):
         step = step_named(name)
         assert step in measure["steps"] and "if" not in step
-    assert step_named("Measure base and head")["env"]["PART"] == "${{ matrix.part }}"
-    assert step_named("Stage aggregates")["env"]["PART"] == "${{ matrix.part }}"
+    assert step_named("Measure base and head")["env"]["PART"] == (
+        "${{ matrix.part.name }}"
+    )
+    assert step_named("Measure base and head")["env"]["SHARE"] == (
+        "${{ matrix.part.k }}/${{ matrix.part.n }}"
+    )
     assert report["name"] == "Aggregate impact"
     assert report["needs"] == "measure"
     assert report["if"] == f"always() && ({RUN_CONDITION})"
@@ -212,6 +243,101 @@ def test_a_draft_has_no_report_until_it_is_ready():
         assert not runs(job, "pull_request", fork=True)
         # Somebody who asks for a report by hand gets it, on a draft's branch too.
         assert runs(job, "workflow_dispatch", draft=None, fork=True)
+
+
+def _pattern(glob: str) -> re.Pattern:
+    """A GitHub path filter as a regular expression: ``**`` matches any
+    characters, ``*`` and ``?`` any but a slash."""
+    out = ""
+    index = 0
+    while index < len(glob):
+        if glob.startswith("**", index):
+            out += ".*"
+            index += 2
+        elif glob[index] == "*":
+            out += "[^/]*"
+            index += 1
+        elif glob[index] == "?":
+            out += "[^/]"
+            index += 1
+        else:
+            out += re.escape(glob[index])
+            index += 1
+    return re.compile(out + r"\Z")
+
+
+def starts_a_run(path: str, patterns) -> bool:
+    """Whether a pull request changing only ``path`` starts the workflow.
+
+    GitHub reads the patterns in order: a path is included when the last
+    pattern that matches it is not a negation (one starting with ``!``).
+    """
+    included = False
+    for pattern in patterns:
+        negated = pattern.startswith("!")
+        if _pattern(pattern[1:] if negated else pattern).match(path):
+            included = not negated
+    return included
+
+
+@pytest.mark.parametrize(
+    "path, starts",
+    [
+        ("policyengine_uk/tests/policy/baseline/gov/hmrc/income_tax.yaml", False),
+        ("policyengine_uk/tests/code_health/test_aggregate_impact_workflow.py", False),
+        (
+            "policyengine_uk/tests/aggregate_impact/test_aggregate_impact_shares.py",
+            False,
+        ),
+        ("policyengine_uk/tests/conftest.py", False),
+        ("policyengine_uk/tests/certified_dataset.yaml", True),
+        ("policyengine_uk/variables/gov/hmrc/income_tax/income_tax.py", True),
+        ("policyengine_uk/parameters/gov/hmrc/income_tax/rates/uk.yaml", True),
+        ("policyengine_uk/utils/aggregate_impact/measure.py", True),
+        ("policyengine_uk/data/fiscal_partition.yaml", True),
+        ("pyproject.toml", True),
+        ("uv.lock", True),
+        (".github/workflows/aggregate-impact.yaml", True),
+        ("changelog.d/aggregate-impact-part-jobs.changed.md", False),
+        ("docs/book/index.md", False),
+    ],
+)
+def test_a_change_to_tests_only_starts_no_measurement(path, starts):
+    assert (
+        starts_a_run(
+            path, yaml.safe_load(WORKFLOW.read_text())[True]["pull_request"]["paths"]
+        )
+        == starts
+    )
+
+
+def test_the_trigger_paths_leave_out_tests_after_the_model_and_keep_the_pin():
+    paths = yaml.safe_load(WORKFLOW.read_text())[True]["pull_request"]["paths"]
+    model = paths.index("policyengine_uk/**")
+    tests = paths.index("!policyengine_uk/tests/**")
+    pin = paths.index("policyengine_uk/tests/certified_dataset.yaml")
+    assert model < tests < pin
+
+
+def test_the_shares_measure_each_component_and_reform_once():
+    """The shares check each of the shipped partition's components, and cost
+    each standard reform, exactly once."""
+    matrix = yaml.safe_load(WORKFLOW.read_text())["jobs"]["measure"]["strategy"]
+    every = {
+        "model": load_partition(default_partition_path()).component_variables(),
+        "reforms": [reform.id for reform in load_reforms()],
+    }
+    assert every["model"] and every["reforms"]
+    for part, items in every.items():
+        shares = [entry for entry in matrix["matrix"]["part"] if entry["name"] == part]
+        assert {entry["n"] for entry in shares} == {len(shares)}, part
+        assert sorted(entry["k"] for entry in shares) == list(range(1, len(shares) + 1))
+        chosen = [
+            item
+            for entry in shares
+            for item in share_items(part, items, (entry["k"], entry["n"]))
+        ]
+        assert sorted(chosen, key=items.index) == items, part
 
 
 def test_the_survey_token_and_comment_permissions_are_separate():
@@ -567,10 +693,14 @@ def _stage(workspace, runner, part, report, skipped=False):
         assert not list((workspace / "measured").rglob(PRIVATE_DIRECTORY))
     # Any broader copy of the measurement directory would pick this up.
     (workspace / "measured/head/other.txt").write_text("must stay here")
-    process, _ = run_step("Stage aggregates", workspace, PART=part)
+    process, _ = run_step(
+        "Stage aggregates", workspace, DECILES=str(part == "model").lower()
+    )
     assert process.returncode == 0, process.stdout + process.stderr
     assert _files(workspace / "transfer") == expected
-    shutil.copytree(workspace / "transfer", report / "parts" / part)
+    shutil.copytree(
+        workspace / "transfer", report / "parts" / f"aggregate-impact-{part}-1"
+    )
 
 
 def test_a_dependabot_run_is_reported_as_skipped_and_passes(tmp_path):
@@ -584,6 +714,7 @@ def test_a_dependabot_run_is_reported_as_skipped_and_passes(tmp_path):
             "Measure base and head",
             workspace,
             PART=part,
+            SHARE="1/1",
             ACTOR="dependabot[bot]",
             **env,
         )
@@ -708,11 +839,13 @@ def test_report_scripts_require_both_complete_parts(tmp_path, problem):
             continue  # Timed out before upload.
         _stage_sample(tmp_path / part, part, report)
     if problem == "missing":
-        (report / "parts/model/base/result.json").unlink()
+        (report / "parts/aggregate-impact-model-1/base/result.json").unlink()
     if problem == "truncated":
-        (report / "parts/reforms/head/result.json").write_text('{"part":')
+        (report / "parts/aggregate-impact-reforms-1/head/result.json").write_text(
+            '{"part":'
+        )
     if problem == "no deciles":
-        (report / "parts/model/deciles.json").unlink()
+        (report / "parts/aggregate-impact-model-1/deciles.json").unlink()
     # A cancelled rerun can still find two complete artifacts.
     complete = "false" if problem in ("cut off", "cancelled") else "true"
     compared, outputs = run_step(
@@ -752,7 +885,7 @@ def test_report_scripts_require_both_complete_parts(tmp_path, problem):
 # out, and leaves no result.
 STAND_IN = """#!/bin/bash
 side=$(basename "$PWD")
-[[ " $* " == *" --part $PART "* ]] || exit 1
+[[ " $* " == *" --part $PART --share $SHARE "* ]] || exit 1
 [ "$side" = base ] && other=head || other=base
 echo "$side" >> "$RUNNER_TEMP/starts"
 for _ in $(seq 100); do
@@ -790,6 +923,7 @@ def test_both_sides_run_at_once_and_a_killed_one_runs_again(tmp_path, killed, pa
         RUNNER_TEMP=str(tmp_path / "runner_temp"),
         KILLED_ONCE=killed,
         PART=part,
+        SHARE="2/6",
     )
 
     assert measured.returncode == 0, measured.stdout + measured.stderr
@@ -806,13 +940,17 @@ def test_both_sides_run_at_once_and_a_killed_one_runs_again(tmp_path, killed, pa
 
 
 def test_timeout_covers_parallel_plus_single_side_fallback_under_github_limit():
-    """Worst case: 173 min parallel + ~120 min single-side rerun + 15 min other
-    steps = 308 min, while staying below GitHub-hosted runners' 360-min cap."""
+    """Worst case for one share: ~40 min with both sides at once on the
+    slower runners (in December 2026 the counted-once check took about 160
+    min a side and the reforms about 100, both sides at once ~15% longer,
+    in six and five shares) + ~35 min to rerun a killed side alone + 15 min
+    other steps = 90 min, while staying below GitHub-hosted runners'
+    360-min cap."""
     workflow = yaml.safe_load(WORKFLOW.read_text())
     timeout = workflow["jobs"]["measure"]["timeout-minutes"]
-    worst_case_min = 173 + 120 + 15
+    worst_case_min = 40 + 35 + 15
     assert worst_case_min <= timeout < 360
-    assert timeout == 345
+    assert timeout == 120
 
 
 def test_workflow_never_sets_test_override_env_vars():

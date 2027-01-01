@@ -1,22 +1,28 @@
 from fractions import Fraction
-from math import floor, inf, nextafter
+from math import ceil, floor, inf, nextafter
 
 import numpy as np
 from policyengine_core.simulations.simulation import _uprating_index_value
 
 from policyengine_uk.model_api import *
+from policyengine_uk.utils.unrelated_inputs import periods_told_of
 
 HOUSE_PRICES = "gov.economic_assumptions.indices.obr.house_prices"
 # The mark of a dataset's projected years (uprate_residential_property).
 SOURCE_YEAR = "residential_property_source_year"
 
 
-def thresholds_in_the_prices_of(period, thresholds, household, value_name):
+def thresholds_in_the_prices_of(period, thresholds, household, value_name, above=False):
     """The value of the home and the bands' 2026 limits in the same prices.
 
     Growing a home's value with the price index rounds it, which can put a home
     worth exactly a limit in the band below. So the value is taken as it was
-    entered, and the 2026 limits are moved to the prices of that year.
+    entered, and the 2026 limits are moved to the prices of that year. A
+    household's own latest entry counts: one that another household gave for a
+    later year says nothing about this home.
+
+    A home worth exactly a limit is in the band that starts there. With
+    ``above`` it is still in the band below: compare with ``>``.
     """
     simulation = household.simulation
     index = simulation.tax_benefit_system.parameters.get_child(HOUSE_PRICES)
@@ -29,7 +35,11 @@ def thresholds_in_the_prices_of(period, thresholds, household, value_name):
     latest = max(
         (
             stored
-            for stored in holder.get_input_periods(simulation.branch_name)
+            for stored in periods_told_of(
+                household,
+                value_name,
+                holder.get_input_periods(simulation.branch_name),
+            )
             if stored.start <= period.start
         ),
         key=lambda stored: stored.start,
@@ -94,6 +104,15 @@ def thresholds_in_the_prices_of(period, thresholds, household, value_name):
         )
         pence = Fraction(str(threshold)) * 100 * ratio
         boundary = float(pence / 100)
+        if above:
+            # A home of exactly the limit can be entered as the product of the
+            # stored numbers, a hair above. A whole penny above still counts.
+            boundary = max(
+                boundary, threshold * (given / valuation if ratio != 1 else 1)
+            )
+            if pence < ceil(pence) and boundary >= ceil(pence) / 100:
+                boundary = nextafter(ceil(pence) / 100, -inf)
+            return boundary * grown
         # Keep the stored boundary for sub-penny inputs, except when it
         # rounds down onto a whole penny strictly below the exact limit.
         if pence > floor(pence) and boundary == floor(pence) / 100:
@@ -107,7 +126,8 @@ def thresholds_in_the_prices_of(period, thresholds, household, value_name):
         if root_level:
             # The home was entered for an earlier year still. Growing that
             # year's limit in the same step rounds it as it rounded the home.
-            moved = min(moved, limit(threshold, root_level, given / root_level))
+            closest = max if above else min
+            moved = closest(moved, limit(threshold, root_level, given / root_level))
         return moved
 
     return values, [move(threshold) for threshold in thresholds]

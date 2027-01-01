@@ -19,7 +19,7 @@ values:
     - has_middle_or_higher_cdp_care_award
     - adp_daily_living
   2025-01-27:
-    - attendance_allowance
+    - attendance_allowance_for_annual_tests
     - armed_forces_independence_payment
     - dla_sc_middle_plus
     - pip_dl

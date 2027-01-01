@@ -1,4 +1,5 @@
 from policyengine_uk.model_api import *
+from policyengine_uk.utils.benefit_unit import occupied_value
 from policyengine_uk.utils.single_precision import exact_weekly_pence
 from policyengine_uk.variables.household.consumption.rent.non_dependant_normally_resides_with import (
     housing_benefit_deductions_by_share,
@@ -123,4 +124,4 @@ class housing_benefit_non_dep_deductions(Variable):
         claimant_exempt = benunit(
             "housing_benefit_non_dep_deductions_claimant_exempt", period
         )
-        return where(claimant_exempt, 0, from_joint_occupiers)
+        return where(claimant_exempt, 0, occupied_value(benunit, from_joint_occupiers))
