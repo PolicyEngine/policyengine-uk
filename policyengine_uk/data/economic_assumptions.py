@@ -363,6 +363,7 @@ ONE_YEAR_FACTS = frozenset(
         "uc_is_in_pregnancy_or_post_confinement_period",
         "uc_is_in_startup_period",
         "uc_is_responsible_foster_parent_of_child_under_one",
+        "uk_furnished_holiday_let_profit",
         "young_carer_grant_care_weeks",
         "young_carer_grant_carer_benefit_bar",
         "young_carer_grant_last_application",

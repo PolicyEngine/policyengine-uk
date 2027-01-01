@@ -2,7 +2,10 @@ from calendar import isleap
 
 from policyengine_uk.model_api import *
 from policyengine_uk.utils.carried_interest import assessed_without_carried_interest
-from policyengine_uk.utils.employee_ni import by_employee_schedule
+from policyengine_uk.utils.employee_ni import (
+    by_employee_schedule,
+    class_1_for_earnings_test,
+)
 from policyengine_uk.utils.legacy_means_test_tax import TAXED_BUT_NOT_COUNTED_BENEFITS
 from policyengine_uk.utils.single_precision import exact_amount, whole_pence
 from policyengine_uk.variables.gov.dwp.esa_exempt_work_earnings import (
@@ -126,9 +129,22 @@ def other_income_deductions(person, period, parameters):
 
     def balance(directors):
         pay_tax, pay_ni, pension = esa_pay_deductions(
-            person, period, parameters, directors
+            person, period, parameters, directors, payday_rates=True
         )
-        extra_ni = max_(0, add(person, period, ["ni_class_1_employee"]) - pay_ni)
+        # Schedule 8 para 4(a): use the same earnings periods on both bases.
+        combined = exact_amount(person("employment_income", period)) + exact_amount(
+            statutory
+        )
+        total_ni = class_1_for_earnings_test(
+            person,
+            period,
+            parameters,
+            combined,
+            directors,
+            use_entered=True,
+            payday_rates=True,
+        )
+        extra_ni = max_(0, total_ni - pay_ni)
         available_pay = max_(0, person("employment_income", period) - pay_tax - pay_ni)
         unused_pension = max_(0, pension / 2 - available_pay)
         return max_(0, tax - pay_tax) + min_(statutory, extra_ni + unused_pension)
