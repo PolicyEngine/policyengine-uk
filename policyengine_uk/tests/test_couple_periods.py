@@ -57,7 +57,7 @@ def test_joint_claim(name, ages, months):
         assert not is_entered_as_single(sim.populations["benunit"], period(year)).any()
     # Regulation 36, either aged 25 or over, £666.97 x 12 = £8,003.64.
     assert sim.calculate("universal_credit", 2026)[0] == pytest.approx(
-        8003.6400, abs=0.01
+        8003.6400, abs=0.001
     )
 
 
