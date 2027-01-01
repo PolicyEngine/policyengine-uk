@@ -1,3 +1,19 @@
+## [3.35.21] - 2027-01-01
+
+### Fixed
+
+- In Northern Ireland, a tenant who doesn't claim Universal Credit no longer uses up the shared social rent when the model checks the claims against the bill. Where a family enters a share of that rent without naming a tenant, the model works out the number of tenants from the shares and the entered liabilities if only one number fits, and otherwise calculates as before. Clarified how Universal Credit take-up applies to reported legacy awards.
+- From 2026–27, tax qualifying carried interest as trading income even when unrelated capital losses reduce total gains.
+
+
+## [3.35.20] - 2027-01-01
+
+### Fixed
+
+- Fixed shared calculations so reusing a replacement input array before the tax is worked out no longer changes it.
+- Corrected UK spending and corporate wealth totals for datasets that store household weights only in the first year. The earlier fix in #2693 missed these datasets when annual population growth differed from the index Core uses to carry weights forward.
+
+
 ## [3.35.19] - 2026-12-31
 
 ### Fixed

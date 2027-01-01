@@ -62,6 +62,7 @@ from policyengine_uk.utils.entered_fractions import (
 )
 from policyengine_uk.utils.entity_ids import ENTITY_ID_VARIABLES, check_entity_ids
 from policyengine_uk.utils.scenario import ConstructionReformState, Scenario
+from policyengine_uk.utils.single_precision import exact_amount_if_unique
 from policyengine_uk.data.economic_assumptions import (
     HOUSEHOLD_YEAR_SPECIFIC_INPUTS,
     BEREAVEMENT_SPLIT_INPUTS,
@@ -997,6 +998,7 @@ class Simulation(CoreSimulation):
 
     def _refresh_calculated_values(self) -> None:
         drop_calculated_values(self)
+        self._read_carried_interest = False
         self.__dict__.pop("_state_pension_split_decisions", None)
         self._refresh_store_history()
         self._external_input_change_pending = False
@@ -1554,6 +1556,24 @@ class Simulation(CoreSimulation):
     ) -> None:
         forget_omission(self.get_holder(variable), branch, period)
         forget_shared_calculations(self)
+        if variable == "capital_gains_carried_interest":
+            # A later write can share the old float32 value but differ by
+            # a penny. Keep the original situation's marks on sibling branches.
+            pennies = getattr(self, "_childcare_pennies", None)
+            if pennies and (variable, period) in pennies:
+                self._childcare_pennies = pennies.copy()
+                del self._childcare_pennies[variable, period]
+        # Branch holders invalidate recorded dependencies themselves. On
+        # the root a direct holder write bypasses Simulation.set_input.
+        if (
+            variable == "capital_gains_carried_interest"
+            and origin is None
+            and branch == self.branch_name
+            and getattr(self, "parent_branch", None) is None
+            and getattr(self, "_read_carried_interest", False)
+            and not calculation_in_flight()
+        ):
+            self._external_input_change_pending = True
         mark_entry(
             self,
             variable,
@@ -1565,6 +1585,7 @@ class Simulation(CoreSimulation):
             FLAT_SHARE,
             ADDON_WEEKLY_BASE,
             "benunit_rent",
+            "share_of_household_rent",
             "is_claimant_or_partner",
             "pip_m_category",
             "adp_mobility_category",
@@ -2761,6 +2782,8 @@ class Simulation(CoreSimulation):
         self.__dict__.pop("_has_unrelated_omissions", None)
         self.__dict__.pop("_state_pension_split_decisions", None)
         self.__dict__.pop("_entered_fractions", None)
+        self.__dict__.pop("_childcare_pennies", None)
+        self._read_carried_interest = False
         if getattr(self, "_fast_cache", None) is not None:
             self._fast_cache = {}
         if getattr(self, "_user_input_keys", None) is not None:
@@ -3255,6 +3278,39 @@ class Simulation(CoreSimulation):
             and holder.get_array(p, self.branch_name) is not None
         ]
         return (max(entered), annual_period.start.year) if entered else None
+
+    def record_carried_interest_read(self):
+        # A zero inferred from empty stores depends on every input year,
+        # just like a default returned by Core.
+        self._record_derived("capital_gains_carried_interest")
+        self._read_carried_interest = True
+
+    def carried_interest_amount(self, period, stored):
+        """Recover entered pennies before applying the trading profit share."""
+        name = "capital_gains_carried_interest"
+        record = self._cgt_calculation_record(name, period)
+        growth = 1
+        if record["method"] == "input_uprating":
+            source = period_(record["source_period"])
+            growth = self._index_growth(CGT_INDEX_PATH, source, period)
+            entered = self.get_holder(name).get_array(source, self.branch_name)
+            if entered is None:
+                return stored.astype(np.float64)
+        elif record["status"] == "supplied":
+            source, entered = period, stored
+        else:
+            return stored.astype(np.float64)
+
+        amount = exact_amount_if_unique(entered)
+        # For large situation entries the builder saves exceptions to
+        # rounding the stored amount to the nearest penny.
+        pennies = getattr(self, "_childcare_pennies", None)
+        if pennies is not None and np.any(entered >= 131_072):
+            amount = np.where(entered >= 131_072, np.round(amount, 2), amount)
+            for row, value in pennies.get((name, source), {}).items():
+                if row < len(amount) and entered[row] == np.float32(value):
+                    amount[row] = value
+        return amount * growth
 
     def _carried_interest_beyond_projection(self, period: Period) -> bool:
         """Whether a gains projection the caller selected can't give this year.
