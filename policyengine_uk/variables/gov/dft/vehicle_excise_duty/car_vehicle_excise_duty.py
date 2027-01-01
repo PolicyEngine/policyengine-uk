@@ -7,9 +7,10 @@ from policyengine_uk.utils.pip import (
     mobility_for_duty,
     pip_category,
     pip_weeks,
+    scottish_mobility_award_ended,
     standard_mobility_points_for_duty,
 )
-from policyengine_uk.utils.supplied_inputs import supplied_input_periods
+from policyengine_uk.utils.supplied_inputs import supplied_input_periods, supplied_rows
 
 
 class car_vehicle_excise_duty(Variable):
@@ -60,8 +61,13 @@ class car_vehicle_excise_duty(Variable):
             )
         thresholds = rates.dwp.pip.mobility.points_thresholds
         points = pip_category(person, period, thresholds, "m")
-        standard = (points == levels.STANDARD.index) & (pip != levels.ENHANCED)
+        standard = (
+            (points == levels.STANDARD.index)
+            & (pip != levels.ENHANCED)
+            & ~scottish_mobility_award_ended(person, period, uses_adp)
+        )
         enhanced = paid == levels.ENHANCED.index
+        print("DBG1", period, uses_adp, points, standard, scottish_mobility_award_ended(person, period, uses_adp), supplied_input_periods(person,"adp_mobility_category"), supplied_input_periods(person,"pip_m_points"))
         for name, category in [("pip_m_category", pip), ("adp_mobility_category", adp)]:
             levels = category.possible_values
             enhanced = enhanced | (category == levels.ENHANCED)
@@ -113,7 +119,12 @@ class car_vehicle_excise_duty(Variable):
                 standard = standard | ((np.abs(amount) > 0.01) & ~at_enhanced_rate)
         # Earlier points hidden by a category have their own eligibility
         # check below, including the date mobility awards began in NI.
+        # An entered mobility amount is judged as an amount instead.
+        for name in ("pip", "pip_m", "adult_disability_payment", "adp_mobility"):
+            entered = supplied_rows(person, name, period)
+            hidden = hidden & ~(entered & (person(name, period) > 0.01))
         hidden = hidden & (own < 0)
+        print("DBG2", standard, capped, hidden, own, paid, [(t,person(t,period)) for t in ("pip","pip_m","adult_disability_payment","adp_mobility")])
         previous = (reduction == answers.UNKNOWN) & person.household.any(
             standard & ~capped & ~hidden
         )

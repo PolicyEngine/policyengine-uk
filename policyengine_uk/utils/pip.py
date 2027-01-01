@@ -98,9 +98,15 @@ def standard_mobility_points_for_duty(person, period, pip, adp, uses_adp):
                 ended = rows & (np.asarray(values) == PIPCategory.NONE.index)
                 if ended.any():
                     no_award[year.start] = no_award.get(year.start, False) | ended
-    if not categories:
+    # Only a PIP category from before the charge year hides older points.
+    earlier = [
+        year.start
+        for year in supplied_input_periods(person, "pip_m_category")
+        if year.start < period.start
+    ]
+    if not earlier:
         return hidden, hidden
-    last_category = max(categories)
+    last_category = max(earlier)
     latest = np.full(person.count, NOT_ASSESSED)
     for start in sorted(points.keys() | categories.keys()):
         if start in points:
@@ -253,6 +259,16 @@ def _latest_category(person, name, period, *, include_current=True):
             category = np.where(rows, np.asarray(values), category)
             year = np.where(rows, when.start.year, year)
     return category, year
+
+
+def scottish_mobility_award_ended(person, period, uses_adp):
+    """Whose own latest Scottish mobility category is NONE, with no newer points."""
+    category, year = _latest_category(person, "adp_mobility_category", period)
+    assessed = np.zeros(person.count, dtype=int)
+    for start, values in entries(person, "pip_m_points", period, NOT_ASSESSED).items():
+        assessed = np.where(values != NOT_ASSESSED, start.year, assessed)
+    ended = (year > 0) & (category == PIPCategory.NONE.index)
+    return uses_adp & ended & (year >= assessed)
 
 
 def adp_award_category(person, period, thresholds, component, name):
