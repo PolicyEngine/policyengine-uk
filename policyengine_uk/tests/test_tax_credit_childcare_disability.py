@@ -103,6 +103,19 @@ def test_regulation_14(evidence, eligible):
 
 
 @pytest.mark.parametrize("reverse", [False, True])
+def test_sixteenth_birthday_on_1_september(reverse):
+    turns_16 = dict(age=16, date_of_birth=20080901)
+    sim = families(
+        turns_16, dict(**turns_16, pip_dl_points=0, pip_m_points=0), reverse=reverse
+    )
+    # With the flag alone the whole year counts, £175 x 52 x 70%. Assessed
+    # without an award, childcare counts to Saturday 7 September 2024, 155 days.
+    assert sim.calculate("WTC_childcare_element", 2024) == pytest.approx(
+        [6370.0000, 2705.0700], abs=0.001
+    )
+
+
+@pytest.mark.parametrize("reverse", [False, True])
 def test_pip_stopped_by_a_hospital_stay(reverse):
     pip = dict(pip_dl_points=8, pip_m_points=0, pip=0)
     hospital = {
