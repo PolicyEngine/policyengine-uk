@@ -351,11 +351,17 @@ def test_an_adopter_who_cannot_claim_is_not_nominated():
 PREGNANCY = "uc_is_in_pregnancy_or_post_confinement_period"
 
 
-def after_pregnancy(homes, reform=None):
-    """Run each couple both ways round, alongside the other families."""
+def after_pregnancy(homes, reform=None, fact_year=2026, pay=None):
+    """Run each couple both ways round, alongside the other families.
+
+    `fact_year` is the year the fact is entered for. With `pay` the second parent
+    is an employee instead of a trader.
+    """
     situation = {"people": {}, "benunits": {}, "households": {}}
     for fact, child_age, profit in homes:
         defaults = {ADOPTER: False, FOSTER_PARENT_OF_BABY: False}
+        if fact_year != 2026:
+            defaults = {}
         people = family(defaults, defaults, child_age, self_employment_income=profit)
         for order in (list(people), ["second", "first", "child"]):
             key = str(len(situation["households"]))
@@ -363,9 +369,12 @@ def after_pregnancy(homes, reform=None):
             for name in order:
                 row = {k: {2026: v} for k, v in people[name].items()}
                 if name == "first" and fact:
-                    row[fact] = {2026: True}
+                    row[fact] = {fact_year: True}
                 if name == "second":
                     row[PREGNANCY] = {2025: True}
+                    if pay is not None:
+                        row["self_employment_income"] = {2026: 0}
+                        row["employment_income"] = {2026: pay}
                 situation["people"][name + key] = row
             situation["benunits"][key] = {
                 "members": members,
@@ -390,6 +399,19 @@ def test_settled_carer_after_pregnancy():
     # where neither fact names a carer.
     assert sim.calculate(AWARD, 2026).tolist() == pytest.approx(
         [5124.6046] * 4 + [9736.9200] * 2, abs=0.001
+    )
+
+
+@pytest.mark.parametrize("pay,expected", [(None, 0.0000), (10_000, 969.5768)])
+def test_nomination_of_an_earlier_year_stands(pay, expected):
+    # Reg. 86(4): who adopted in 2025 stays the nominated carer. With a child of 8
+    # that floor is 30 hours, £17,940.62, and the other parent's 35, £20,386.03.
+    # Two traders: £38,326.65 leaves nothing. An employee has no floor but adds to
+    # the couple's threshold (reg. 90(3)(a)), so the pay counts beside the first
+    # parent's floor: £11,650.92 - 55% x (£17,940.624 + £10,000 - £8,520).
+    sim = after_pregnancy([(ADOPTER, 8, 4000)], fact_year=2025, pay=pay)
+    assert sim.calculate(AWARD, 2026).tolist() == pytest.approx(
+        [expected] * 2, abs=0.001
     )
 
 

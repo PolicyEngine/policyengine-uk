@@ -77,6 +77,8 @@ def nomination_year(person, period):
 
     The model infers nomination from first-year adoption or responsibility
     for a foster child under one. It stands until changed (reg. 86(4)).
+    An only foster parent needs no nomination (reg. 85), so a couple who
+    nominated the other parent has to enter `uc_is_responsible_carer`.
     The combined foster or kinship care flag leaves the choice open.
     """
     return np.maximum(
