@@ -109,6 +109,36 @@ def test_whole_periods(category, amount, lower, higher):
     assert additions(awards) == pytest.approx([lower, higher], abs=0.001)
 
 
+@pytest.mark.parametrize(
+    "region, care, category, amount, months",
+    [
+        # Eleven months at the highest rate, one at the rate entered:
+        # 52 / 12 x (11 x £114.60 + £76.70), or + £30.30 for the lowest.
+        ("LONDON", "dla_sc", "MIDDLE", 5794.97, 11),
+        ("NORTHERN_IRELAND", "dla_sc", "MIDDLE", 5794.97, 11),
+        ("LONDON", "dla_sc", "LOWER", 5593.90, 11),
+        ("LONDON", "pip_dl", "STANDARD", 5794.97, 11),
+        ("SCOTLAND", "cdp_care", "MIDDLE", 5794.97, 11),
+        ("SCOTLAND", "adp_daily_living", "STANDARD", 5794.97, 11),
+        # Nine months and three.
+        ("LONDON", "dla_sc", "MIDDLE", 5466.50, 9),
+        # Less than the amount that shows the highest rate on its own.
+        ("LONDON", "dla_sc", "MIDDLE", 4000, 0),
+        ("LONDON", "dla_sc", "MIDDLE", 3988.40, 0),
+    ],
+)
+def test_rate_that_fell_late_in_the_year(region, care, category, amount, months):
+    child = {care: amount, care + "_category": category}
+    if care in ("pip_dl", "adp_daily_living"):
+        child.update(age=16, current_education="UPPER_SECONDARY")
+    if care == "adp_daily_living":
+        child["has_transferred_to_adp"] = True
+    # Reg 36: £514.71 for each month at the highest rate, £164.79 for the others.
+    assert additions(child, region) == pytest.approx(
+        [(12 - months) * 164.7900, months * 514.7100], abs=0.001
+    )
+
+
 def test_zero_rate_with_points():
     reform = Reform.from_dict(
         {"gov.dwp.pip.daily_living.enhanced": {"2026-01-01.2026-12-31": 0}},

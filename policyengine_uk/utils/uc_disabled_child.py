@@ -26,10 +26,12 @@ def component_shares(person, period, component, rates, higher_proxy=None):
         known = False
     if component in ("pip_dl", "pip_m", "adp_daily_living", "adp_mobility"):
         top = category == c.ENHANCED
-        weekly = np.where(top, rates.enhanced, rates.standard)
+        top_weekly = rates.enhanced
+        weekly = np.where(top, top_weekly, rates.standard)
     else:
         top = category == c.HIGHER
-        weekly = np.where(top, rates.higher, rates.lower)
+        top_weekly = rates.higher
+        weekly = np.where(top, top_weekly, rates.lower)
         if component in ("dla_sc", "cdp_care"):
             weekly = np.where(category == c.MIDDLE, rates.middle, weekly)
     annual = weekly * WEEKS_IN_YEAR
@@ -43,6 +45,14 @@ def component_shares(person, period, component, rates, higher_proxy=None):
     # but gives no way to estimate a shorter duration.
     higher = np.where(known, top * paid, higher_proxy)
     higher = np.where(top & (weekly == 0), 1, higher)
+    # More than a year at the entered rate, and enough to show the top rate on
+    # its own: the rate fell during the year. Split the months by the amount.
+    # The margin keeps a full year at the entered rate out.
+    gap = top_weekly * WEEKS_IN_YEAR - annual
+    fell = known & ~top & (share > 1.001) & (gap > 0) & higher_proxy
+    above = np.divide(amount - annual, gap, out=np.zeros_like(amount), where=gap > 0)
+    months = np.floor(12 * np.clip(above, 0, 1) + 0.5)
+    higher = np.where(fell, months / 12, higher)
     return paid, higher, measured
 
 
