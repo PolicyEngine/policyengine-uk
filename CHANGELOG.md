@@ -1,3 +1,10 @@
+## [3.35.22] - 2027-01-01
+
+### Fixed
+
+- Household income now includes basic-rate personal pension relief missed by the income-tax deduction, with entered allowances respected. For 2015–16 dividends covered by the dividend tax credit, it still gives only half the relief.
+
+
 ## [3.35.21] - 2027-01-01
 
 ### Fixed
