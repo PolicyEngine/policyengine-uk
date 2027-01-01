@@ -514,8 +514,8 @@ def uprating_input_paths() -> list:
 
     ``apply_single_year_uprating`` and the functions it calls read these, and
     no other parameters: the growth rates in ``uprating_indices.yaml``, the
-    council tax and rent series, published Band D charges, the Scottish council
-    tax growth limit, the cumulative residential property and population indices,
+    council tax and rent series, published Band D charges, the band proportions,
+    the Scottish council tax growth limit, the cumulative residential property and population indices,
     the annual energy price indices, the indices of the input variables that
     file leaves out (after ``LEGACY_PROJECTION_END_YEAR``) and the capital
     gains projection's metadata (``CGT_INDEX_PATH``). A path may name a node
@@ -531,6 +531,7 @@ def uprating_input_paths() -> list:
         | {
             SCOTTISH_COUNCIL_TAX_GROWTH_LIMIT,
             "gov.local_authorities.council_tax.band_d.amounts",
+            "gov.local_authorities.council_tax.band_ratios",
             SOCIAL_RENT_GROWTH,
             PRIVATE_RENT_GROWTH,
             CGT_INDEX_PATH,
@@ -1281,6 +1282,22 @@ def _published_charges(amounts, councils, year):
     return councils.map(charges)
 
 
+def _band_proportions(parameters, regions, bands, year):
+    """Each home's statutory share of Band D, missing for an unknown band."""
+    ratios = parameters.gov.local_authorities.council_tax.band_ratios
+    nations = regions.map(_COUNCIL_TAX_GROWTH_SERIES)
+    shares = pd.Series(np.nan, index=bands.index)
+    for nation in ("england", "scotland", "wales"):
+        rows = nations == nation
+        if rows.any():
+            table = {
+                name: share(f"{year}-04-30")
+                for name, share in ratios.children[nation].children.items()
+            }
+            shares[rows] = bands[rows].map(table).astype(float)
+    return shares
+
+
 def uprate_council_tax(
     current_year: UKSingleYearDataset,
     previous_year: UKSingleYearDataset,
@@ -1310,6 +1327,9 @@ def uprate_council_tax(
         old_region = pd.Series(
             np.asarray(previous_year.household.get("region", region))
         )
+        if "local_authority" not in previous_year.household:
+            # A home that arrived from elsewhere wasn't in this council before.
+            earlier = earlier.mask(old_region != "SCOTLAND")
         # Maidstone is also the authority default for homes outside England.
         earlier = earlier.mask(
             (earlier == "MAIDSTONE") & ~old_region.isin(_ENGLAND_REGIONS)
@@ -1323,7 +1343,21 @@ def uprate_council_tax(
                 f"{year}-04-01"
             )
             ratios = after[valid] / before[valid]
-            factors[ratios.index] = _limited_scottish_factor(ratios, limit)
+            ratios = _limited_scottish_factor(ratios, limit)
+            if "council_tax_band" in current_year.household:
+                # Sections 5 and 74 of the 1992 Act set other proportions in
+                # bands E to H, and a move can change the band.
+                band = pd.Series(np.asarray(current_year.household["council_tax_band"]))
+                old_band = pd.Series(
+                    np.asarray(previous_year.household.get("council_tax_band", band))
+                )
+                rows = valid.index[valid]
+                now = _band_proportions(parameters, region[rows], band[rows], year)
+                then = _band_proportions(
+                    parameters, old_region[rows], old_band[rows], year - 1
+                )
+                ratios = ratios * (now / then).fillna(1)
+            factors[valid.index[valid]] = ratios
 
     current_year.household["council_tax"] = (
         previous_year.household["council_tax"] * factors
