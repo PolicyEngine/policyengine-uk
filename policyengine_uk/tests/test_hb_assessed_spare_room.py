@@ -1,0 +1,113 @@
+"""SI 2006/213 reg B13 and Sch 3 paras 1A and 21–25."""
+
+from itertools import product
+
+import pytest
+
+from policyengine_uk import Simulation
+
+
+def awards(year, cases):
+    """Run the families together so one person's assessment cannot affect another."""
+    situation = {"people": {}, "benunits": {}, "households": {}}
+
+    def dated(**facts):
+        return {key: {year: value} for key, value in facts.items()}
+
+    for index, case in enumerate(cases):
+        name = str(index)
+        family = dated(would_claim_uc=False)
+        if "income" in case:
+            family.update(dated(housing_benefit_applicable_income=case["income"]))
+        if "confirmed" in case:
+            family.update(dated(housing_benefit_has_main_phase_esa=case["confirmed"]))
+        recipient = dated(
+            age=case.get("age", 25),
+            housing_benefit_reported=1,
+            private_pension_income=case.get("pension", 520),
+            esa_contrib_use_assessed_award=case.get("use", True),
+            esa_contrib_assessed_conditions_met=case.get("met", True),
+            esa_contrib_assessed_assessment_phase_weeks=case.get("assessment", 0),
+            esa_contrib_assessed_work_related_group_weeks=case.get("work", 52),
+            esa_contrib_assessed_support_group_weeks=case.get("support", 0),
+            esa_contrib_reported=case.get("report", 0),
+        )
+        if case.get("report"):
+            # Without this fact the model assumes a report includes support.
+            recipient.update(dated(esa_includes_support_component=False))
+        people = {name: recipient}
+        if "hours" in case:
+            family.update(dated(is_married=True))
+            partner = name + "p"
+            people[partner] = dated(age=35, hours_worked=case["hours"] * 52)
+            claimant = partner if case["partner"] else name
+            people[claimant].update(dated(is_housing_benefit_claimant=True))
+            if case["reverse"]:
+                people = dict(reversed(people.items()))
+        situation["people"].update(people)
+        situation["benunits"][name] = {"members": list(people), **family}
+        situation["households"][name] = {
+            "members": list(people),
+            **dated(
+                region=case.get("region", "LONDON"),
+                tenure_type="RENT_FROM_COUNCIL",
+                rent=8000,
+                num_bedrooms=case.get("rooms", 2),
+            ),
+        }
+    return Simulation(situation=situation).calculate("housing_benefit", year)
+
+
+def test_full_allowance():
+    # £90.50 x 52 cancels ESA. £8,000 x 86% less 65% of £520.
+    cases = [
+        dict(age=age, confirmed=confirmed, region=region)
+        for age, confirmed, region in product(
+            [23, 24, 25, 35], [False, True], ["LONDON", "WALES", "SCOTLAND"]
+        )
+    ]
+    assert awards(2024, cases) == pytest.approx([6542.0000] * len(cases), abs=0.001)
+
+
+def test_income_boundary():
+    cases = [
+        dict(age=age, income=income)
+        for age, income in product([23, 24, 25, 35], [4705.99, 4706, 4706.01])
+    ]
+    # Reg 71 takes 65% of the penny above the allowance.
+    expected = [6880.0000, 6880.0000, 6879.9935] * 4
+    assert awards(2024, cases) == pytest.approx(expected, abs=0.001)
+
+
+def test_assessment_and_reports():
+    cases = [
+        dict(assessment=13, work=39),
+        dict(assessment=13, work=0, support=39),
+        dict(rooms=3),
+        dict(region="NORTHERN_IRELAND"),
+        dict(work=0, report=4706, confirmed=True),
+        dict(work=0, use=False, met=False, confirmed=False, report=4706),
+        dict(report=4706, confirmed=True),
+        dict(met=False, report=4706),
+    ]
+    # Support brings the enhanced premium, covering the pension. Two spare
+    # rooms cost 25%. NI compensation and ambiguous reports keep whole rent.
+    expected = [6542.0000, 6880.0000, 5662.0000] + [7662.0000] * 5
+    assert awards(2024, cases) == pytest.approx(expected, abs=0.001)
+
+
+def test_either_claimant():
+    cases = [
+        dict(hours=hours, partner=partner, reverse=reverse, pension=3120)
+        for hours, partner, reverse in product(
+            [15, 16, 17], [False, True], [False, True]
+        )
+    ]
+    # No pay. £6,880 less 65% of (£4,706 + £3,120 - £142.25 x 52).
+    assert awards(2024, cases) == pytest.approx([6601.1500] * len(cases), abs=0.001)
+
+
+@pytest.mark.parametrize("year", [2016, 2017, 2018, 2025, 2026])
+def test_component_in_both_or_neither(year):
+    # Before abolition the work component is in both ESA and the allowance.
+    assert awards(year, [{}])[0] == pytest.approx(6542.0000, abs=0.001)
