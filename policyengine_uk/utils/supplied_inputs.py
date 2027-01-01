@@ -257,7 +257,8 @@ REQUIRED_STORED_INPUTS = frozenset(
 # has an input of its own: an assessed year's PIP points and an earlier year's
 # category of PIP or Adult Disability Payment, the Class 4 balance of
 # earlier losses, the evidence of earlier study for a maintenance loan, the
-# weeks already paid of Northern Ireland's PIP supplementary payment, the
+# weeks already paid of Northern Ireland's PIP supplementary payment, who was
+# liable for council tax on the day that counts for Scotland's 2022 award, the
 # mobility categories that vehicle excise duty reads for standard mobility, and
 # the adoptions and foster placements that name a couple's responsible carer. A
 # single-year export warns about earlier inputs supplied after construction
@@ -281,6 +282,7 @@ READS_EARLIER_INPUTS = frozenset(
         "would_claim_uc",
         "adp_daily_living_category",
         "adp_mobility_category",
+        "council_tax_reduction_liable_person",
         "current_education",
         "in_HE",
         "ni_class_4_trading_loss",
