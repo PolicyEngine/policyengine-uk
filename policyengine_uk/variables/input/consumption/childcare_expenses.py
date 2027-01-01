@@ -10,7 +10,10 @@ class childcare_expenses(Variable):
     documentation = (
         "Total annual childcare spending. Universal Credit spreads this "
         "evenly over twelve assessment periods. Enter costs on each child "
-        "to identify which charges stop counting from September."
+        "to identify which charges stop counting from September. "
+        "Working Tax Credit needs each child's weekly charge times 52, "
+        "while other programmes use actual spending, so one entry cannot "
+        "represent both for care starting partway through the year at birth."
     )
     definition_period = YEAR
     unit = GBP

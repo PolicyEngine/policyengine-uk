@@ -1,6 +1,6 @@
 from policyengine_uk.model_api import *
 from policyengine_uk.variables.gov.dwp._tax_credit_periods import (
-    child_days,
+    child_ends,
     child_element_days,
 )
 from policyengine_uk.variables.gov.dwp._tax_credit_rates import element_for_year
@@ -18,6 +18,6 @@ class CTC_child_element(Variable):
     def formula(benunit, period, parameters):
         person = benunit.members
         child_tax_credit = parameters(period).gov.dwp.tax_credits.child_tax_credit
-        durations = child_days(person, period, parameters)
+        durations = child_ends(person, period, parameters)
         days = child_element_days(benunit, period, parameters, durations)
         return element_for_year(child_tax_credit.elements.child_element, period, days)
