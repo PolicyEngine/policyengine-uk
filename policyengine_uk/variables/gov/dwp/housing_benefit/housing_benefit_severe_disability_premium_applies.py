@@ -32,6 +32,9 @@ class housing_benefit_severe_disability_premium_applies(Variable):
         "both partners have a carer, paid or stopped by the stay. A Personal "
         "Independence Payment or Scottish award first made in hospital and never "
         "paid doesn't count (disability_benefit_first_awarded_during_hospital_stay). "
+        "An Attendance Allowance or Disability Living Allowance care award "
+        "first made there does. A partner whose absence will be much longer "
+        "than 52 weeks is no longer a partner: enter the claimant alone. "
         "A partner who is blind and "
         "receives no qualifying benefit is treated as not being the "
         "claimant's partner, so the claimant is tested as a single person. "
@@ -72,8 +75,9 @@ class housing_benefit_severe_disability_premium_applies(Variable):
             covered = (benunit.project(pension) & pa_receipt) | (
                 benunit.project(working) & wa_receipt
             )
-            # Paragraph 14(5)(c) to (f) speaks of a payment that the stay stopped.
-            # A PIP or Scottish award first made in hospital was never paid.
+            # Paragraph 14(5)(c) and (d) speak of a payment "ceasing"; (e) and (f)
+            # name only the rule that stops a running award. A PIP or Scottish
+            # award first made in hospital was never paid.
             covered &= person(
                 "would_receive_aa_or_dla_care_but_for_hospital_stay", period
             ) | ~person("disability_benefit_first_awarded_during_hospital_stay", period)
