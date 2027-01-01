@@ -179,6 +179,64 @@ def test_health_element_written_back_at_the_reforms_amount(first):
     )
 
 
+@pytest.mark.parametrize(
+    "year,pension,award", [(2024, 9800, 1194.2800), (2025, 9900, 1179.2400)]
+)
+def test_health_element_written_back_before_its_2026_amounts(year, pension, award):
+    sim = Simulation(
+        situation=singles(
+            year,
+            age=35,
+            private_pension_income=pension,
+            uc_limited_capability_for_WRA=True,
+        ),
+        reform=uc_reform("standard_allowance.amount.SINGLE_OLD", 500),
+    )
+    sim.set_input("uc_LCWRA_element", year, sim.calculate("uc_LCWRA_element", year))
+    # Reg 36. 2024-25: (£393.45 + £416.19) x 12 falls short of £9,800, and
+    # (£500 + £416.19) x 12 doesn't. 2025-26: £400.14, £423.27 and £9,900.
+    assert sim.calculate("uc_deductions", year)[0] == pytest.approx(0, abs=0.001)
+    assert sim.calculate("universal_credit", year)[0] == pytest.approx(award, abs=0.001)
+
+
+@pytest.mark.parametrize("element_first", [False, True])
+@pytest.mark.parametrize("element_stored", [False, True])
+def test_unchanged_maximum_beside_an_edited_health_element(
+    element_first, element_stored
+):
+    case = singles(
+        regions=["LONDON"] * 2,
+        age=35,
+        private_pension_income=11000,
+        uc_limited_capability_for_WRA=True,
+    )
+    for family in case["benunits"].values():
+        family["uc_receives_new_claimant_health_element"] = {2026: False}
+
+    def store(sim):
+        sim.set_input("uc_maximum_amount", 2026, [12298.80, 12298.80])
+        if element_stored:
+            sim.set_input("uc_LCWRA_element", 2026, [6000, 7200])
+
+    edits = [
+        ("uc_LCWRA_element", [7200, 7200]),
+        ("uc_maximum_amount", [12000, 12298.80]),
+    ]
+    sim = Simulation(situation=case, scenario=Scenario(simulation_modifier=store))
+    for name, values in edits if element_first else edits[::-1]:
+        sim.set_input(name, 2026, values)
+    with current_law_at_inputs(sim, sim.current_law_simulation()) as current:
+        # Reg 36: (£424.90 + £429.80) x 12 for the family nobody edited.
+        assert current.calculate("uc_maximum_amount", 2026) == pytest.approx(
+            [12000.0000, 10256.4000], abs=0.001
+        )
+    # That falls short of £11,000. £12,298.80 - £11,000 is a reform-only award.
+    assert sim.calculate("uc_deductions", 2026)[1] == pytest.approx(0, abs=0.001)
+    assert sim.calculate("universal_credit", 2026)[1] == pytest.approx(
+        1298.8000, abs=0.001
+    )
+
+
 def test_pip_phase_in_preserves_the_other_persons_components():
     case = singles(regions=["LONDON"] * 2, age=35, pip_dl=1000, pip_phase_in_draw=0)
     sim = Simulation(situation=case, scenario=reform_pip_phase_in)

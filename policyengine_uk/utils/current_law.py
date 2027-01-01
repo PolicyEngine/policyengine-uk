@@ -181,10 +181,12 @@ def current_law_at_inputs(simulation, baseline):
     with baseline.temporary_branch(name) as branch:
         for variable, period in deleted:
             branch.delete_arrays(variable, period)
-        for key, value in changed.items():
-            if key not in calculated:
-                _replay(branch, key, value)
+        stored = changed.keys() - calculated.keys()
+        for key in stored:
+            _replay(branch, key, changed[key])
         branch.drop_computed_arrays()
+        # Price the element first: the amounts below can be calculated from it.
+        _reprice_health_elements(branch, stored)
         # Work these out after the other edits, which can change them. One can
         # be calculated from another, so go round once for each.
         for turn in range(len(calculated)):
@@ -195,7 +197,8 @@ def current_law_at_inputs(simulation, baseline):
                 value[same] = _calculated(branch, variable, period)[same]
                 _replay(branch, (variable, period), value)
                 branch.drop_computed_arrays()
-        _reprice_health_elements(branch, changed)
+                stored.add((variable, period))
+                _reprice_health_elements(branch, stored)
         yield branch
 
 
@@ -214,10 +217,11 @@ def _calculated(simulation, name, period):
     return np.asarray(value)
 
 
-def _reprice_health_elements(branch, changed):
-    """An entered health element says who has one. Current law pays it at its
-    own amounts, as it does for an element entered at the start."""
+def _reprice_health_elements(branch, stored):
+    """An entered health element says who has one. From 2026 current law pays it
+    at its own amounts, as it does for an element entered at the start."""
     from policyengine_uk.scenarios.uc_reform import (
+        FIRST_REBALANCING_YEAR,
         HEALTH_ELEMENT,
         NEW_CLAIMANT_STATUS,
         _at_rebalancing_amounts,
@@ -226,9 +230,11 @@ def _reprice_health_elements(branch, changed):
     rebalancing = (
         branch.tax_benefit_system.parameters.gov.dwp.universal_credit.rebalancing
     )
-    for name, period in changed:
+    for name, period in stored:
         year = period.start.year
-        if name != HEALTH_ELEMENT or not rebalancing.active(year):
+        if name != HEALTH_ELEMENT or year < FIRST_REBALANCING_YEAR:
+            continue
+        if not rebalancing.active(year):
             continue
         entitled = np.asarray(branch.calculate(name, period)) > 0
         new_claimant = np.asarray(branch.calculate(NEW_CLAIMANT_STATUS, period))
