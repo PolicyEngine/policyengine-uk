@@ -27,7 +27,7 @@ def test_aberdeenshire_stored_bill():
         person=previous.person.copy(),
     )
     uprate_council_tax(current, previous, parameters)
-    assert current.household.council_tax.iloc[0] == pytest.approx(1686.04, abs=0.01)
+    assert current.household.council_tax.iloc[0] == pytest.approx(1686.04, abs=0.001)
 
 
 @pytest.mark.parametrize("reverse", [False, True])
@@ -59,10 +59,10 @@ def test_local_growth_preserves_shares_and_person_order(reverse):
     )
     uprate_council_tax(current, previous, parameters)
     assert current.household.council_tax.tolist() == pytest.approx(
-        [843.02, 1747.54], abs=0.01
+        [843.02, 1747.54], abs=0.001
     )
     assert current.person.council_tax_benefit_reported.tolist() == pytest.approx(
-        expected, abs=0.01
+        expected, abs=0.001
     )
 
 
@@ -94,7 +94,7 @@ def test_synthetic_charges_do_not_supply_local_growth(year):
 def test_missing_or_default_council_keeps_national_growth(council):
     # 2026 Scottish receipts growth, divided by household weight growth.
     assert projected_bill(2026, council) == pytest.approx(
-        1000 * 1.073509 / 1.002, abs=0.01
+        1000 * 1.073509 / 1.002, abs=0.001
     )
 
 
