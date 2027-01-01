@@ -89,6 +89,8 @@ def test_evidence_is_per_child(reverse):
         ),
         (dict(adult_disability_payment=1000, child_disability_payment=1), True),
         (dict(adult_disability_payment=1000, is_disabled_for_benefits=False), False),
+        # Assessed without an award, and under 16 for only part of the year.
+        (dict(pip_dl_points=0, pip_m_points=0, date_of_birth=20080901), True),
     ],
 )
 def test_regulation_14(evidence, eligible):
@@ -97,6 +99,31 @@ def test_regulation_14(evidence, eligible):
     assert bool(children[1]) == eligible
 
 
+@pytest.mark.parametrize("reverse", [False, True])
+def test_pip_stopped_by_a_hospital_stay(reverse):
+    pip = dict(pip_dl_points=8, pip_m_points=0, pip=0)
+    hospital = {
+        "would_receive_pip_adp_padp_or_scottish_adult_dla_but_for_hospital_stay": True
+    }
+    kind = "disability_benefit_stopped_by_hospital_stay"
+    sim = families(
+        {**pip, **hospital, kind: "PERSONAL_INDEPENDENCE_PAYMENT"},
+        {**pip, **hospital},
+        {**pip, **hospital, kind: "ADULT_DISABILITY_PAYMENT"},
+        {**pip, kind: "PERSONAL_INDEPENDENCE_PAYMENT"},
+        {**pip, "would_receive_aa_or_dla_care_but_for_hospital_stay": True},
+        year=2015,
+        reverse=reverse,
+    )
+    # Reg 14(4)(a) and (d). Childcare counts to Saturday 5 September 2015:
+    # £175 x 52 x 70% x 153 / 366, rounded up to the penny.
+    assert sim.calculate("WTC_childcare_element", 2015) == pytest.approx(
+        [2662.8700, 2662.8700, 0, 0, 2662.8700], abs=0.001
+    )
+
+
+# The parameter counts the payment from 6 April 2020, when the regulation named
+# it. The payment itself began in 2021.
 @pytest.mark.parametrize("year", [2019, 2020])
 def test_scottish_child_award(year):
     sim = families(dict(child_disability_payment=1000), year=year)

@@ -172,7 +172,11 @@ The model uses `is_disabled_for_benefits` as a fallback for each child.
 Zero payment amounts alone can be defaults. If both PIP components have
 assessment scores (including zero), or the child has a disability payment
 above, the listed awards and `is_blind` decide. Unassessed PIP components
-have a score of −1.
+have a score of −1. Scores don't count against a child whose PIP or DLA only
+a hospital stay stopped. Enter that stay, and name PIP in
+`disability_benefit_stopped_by_hospital_stay`. In a year in which PIP became
+Adult Disability Payment, enter the PIP paid too. The model has no entry for a
+blindness certificate that ended in the 28 weeks before the claim.
 
 ## Rounding by the day, the week and the penny
 
