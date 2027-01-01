@@ -4,7 +4,9 @@ from policyengine_uk.model_api import *
 from policyengine_uk.utils.single_precision import exact_amount
 from policyengine_uk.utils.income_tax import (
     first_extended_scottish_threshold,
+    personal_reliefs_for_income_tax,
     supplied_tax_input,
+    uk_or_scottish_basic_rate,
     uses_scottish_income_tax,
 )
 from policyengine_uk.utils.legacy_means_test_tax import (
@@ -105,6 +107,8 @@ def _legacy_payroll_report(
     parameters,
     statutory_pay_is_earnings,
     pension_contribution_deduction_rate,
+    *,
+    hb_earnings_limit=False,
 ):
     """Return each report and whether it replaces the estimated tax on pay.
 
@@ -132,13 +136,15 @@ def _legacy_payroll_report(
         | (country == Country.SCOTLAND)
         | (country == Country.WALES)
     )
-    # Keep the existing split where trade also contributes to earnings.
-    can_use_report = (
-        has_earnings
-        & (person("self_employment_income", period) == 0)
-        & in_great_britain
-        & valid_report
-    )
+    eligible = in_great_britain & (person("self_employment_income", period) == 0)
+    if hb_earnings_limit:
+        # SI 2006/214 reg 36(2)(a) and SR 2006/406 reg 34(2)(a).
+        # The wage limits the disregard independently of the overall tax
+        # deduction in applicable income, even alongside a trade.
+        eligible |= person.benunit(
+            "housing_benefit_pension_age_regulations_apply", period
+        )
+    can_use_report = has_earnings & eligible & valid_report
     if not can_use_report.any():
         return reported, can_use_report
 
@@ -568,6 +574,8 @@ def person_net_earnings(
     HB and IS use a qualifying payroll report (_legacy_payroll_report) for
     the person's pay, here and in applicable income. Other taxable income
     does not rule a report out, unless it is from self-employment.
+    For the pension-age HB earnings limit alone, a report also applies
+    in Northern Ireland and alongside separately assessed trade profits.
     Applicable income adds the tax on other counted income.
     Council Tax Reduction uses the estimate in this helper. In Wales and
     Scotland, the working-age schemes take Universal Credit recipients'
@@ -636,7 +644,23 @@ def person_net_earnings(
             parameters,
             statutory_pay_is_earnings,
             pension_contribution_deduction_rate,
+            hb_earnings_limit=statutory_pay_is_earnings,
         )
+        reported_with_profit = use_report & (self_employment_income > 0)
+        if statutory_pay_is_earnings and reported_with_profit.any():
+            # Pension-age HB regs 39(2)(b) and 40. Only the profit above
+            # personal reliefs bears notional tax, independently of PAYE.
+            rates = parameters(period).gov.hmrc.income_tax.rates
+            rate = uk_or_scottish_basic_rate(person, period, rates)
+            reliefs = personal_reliefs_for_income_tax(
+                person, period, include_marriage_allowance=True
+            )
+            trade_tax = max_(
+                0,
+                rate * max_(0, self_employment_income - reliefs)
+                - person("married_couples_allowance_deduction", period),
+            )
+            reported = reported + where(reported_with_profit, trade_tax, 0)
         income_tax = where(use_report, reported, income_tax)
     if statutory_pay_is_earnings:
         national_insurance = add(
