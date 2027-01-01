@@ -43,7 +43,8 @@
     region: LONDON
   output:
     # £18,000 x 10/9 less £10,600 leaves £9,400 taxed at 10%.
-    # The £940 covered by the credit counts once against £4,000 / 4.
+    # ITA s. 423 brings £600 more into charge to cover £4,000 / 4.
+    # ITTOIA s. 397(3) credits the extra £60 against the charge.
     dividend_income_tax: 940
-    gift_aid_charge: 60
-    income_tax: 60
+    gift_aid_charge: 0
+    income_tax: 0
