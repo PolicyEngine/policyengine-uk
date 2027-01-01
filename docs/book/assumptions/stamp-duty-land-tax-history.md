@@ -156,8 +156,11 @@ out if the buyer elected the old rates of March 2016
 ([Finance Act 2016 section 127](https://www.legislation.gov.uk/ukpga/2016/24/section/127))
 or for one of several linked leases. Where the rent is exempt or relieved,
 enter no lease: a shared ownership home with first-time buyer relief, a market
-value election, a grant under a divorce order. With a date, a reform of the
-rent bands counts only if its key is a whole year or a range of dates.
+value election, a grant under a divorce order.
+
+With a date, a reform of the rent bands counts only if its key is a whole year
+or a range of dates. A reform keyed by single days, such as
+`{"2023-01-01": 0, "2024-01-01": 0}`, leaves the tax on a dated lease as it is.
 
 With zero or no date, annual calculations use 30 April from 2015 onwards.
 Purchases, LBTT and LTT still use annual bands, and so does the premium of a
