@@ -18,8 +18,9 @@ class would_be_cared_for_by_carer_benefit_recipient_but_for_hospital_stay(Variab
         "Schedule 3 paragraph 6(7)(b), GB working-age Schedule 3 paragraph "
         "14(5)(b) and NI working-age Schedule 4 paragraph 14(5)(b)) and by "
         "pensioner Council Tax Reduction in England, Wales and Scotland "
-        "(council_tax_reduction_pensioner_severe_disability_premium), and in "
-        "Wales by the working-age scheme (Schedule 7 paragraph 11(5)). That "
+        "(council_tax_reduction_pensioner_severe_disability_premium), and by "
+        "the working-age schemes of Scotland and Wales "
+        "(council_tax_reduction_severe_disability_premium). A "
         "scheme may not list all three benefits; "
         "carer_benefit_for_caring_for_this_person says which one stopped. The caller "
         "must establish a carer head active for that jurisdiction and year, "
@@ -41,4 +42,5 @@ class would_be_cared_for_by_carer_benefit_recipient_but_for_hospital_stay(Variab
         "https://www.legislation.gov.uk/wsi/2013/3029/schedule/2/paragraph/6",
         "https://www.legislation.gov.uk/wsi/2013/3029/schedule/7/paragraph/11",
         "https://www.legislation.gov.uk/ssi/2012/319/schedule/1/paragraph/7",
+        "https://www.legislation.gov.uk/ssi/2021/249/schedule/1/paragraph/13",
     )

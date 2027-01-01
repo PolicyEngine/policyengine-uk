@@ -26,7 +26,9 @@ class disability_benefit_stopped_by_hospital_stay(Variable):
         "true. It does not affect Housing Benefit or Pension Credit, which "
         "list all four. If it is not stated, the model takes the benefit to be "
         "one that the household's scheme lists. "
-        "council_tax_reduction_pensioner_severe_disability_premium reads it."
+        "council_tax_reduction_pensioner_severe_disability_premium reads it, "
+        "and so does council_tax_reduction_severe_disability_premium in "
+        "Scotland and Wales."
     )
     definition_period = YEAR
     reference = (
