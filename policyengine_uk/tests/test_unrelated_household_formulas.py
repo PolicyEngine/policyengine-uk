@@ -9,6 +9,7 @@ import numpy as np
 import pytest
 
 from policyengine_uk import Simulation
+from policyengine_uk.scenarios.uc_reform import add_universal_credit_reform
 
 
 def simulate(year, *homes, **options):
@@ -647,3 +648,108 @@ def test_an_incomplete_cap_total_still_stops(beside):
     simulation = with_cap_entries(ONLY_THE_TOTAL, *beside)
     with pytest.raises(ValueError, match="housing_benefit_pre_benefit_cap"):
         simulation.calculate("uc_benefit_cap_welfare_benefits", 2026)
+
+
+def with_health_elements(year, *homes, **options):
+    """Single 40-year-olds: whether each is ill, and any element entered."""
+    situation = {"people": {}, "benunits": {}, "households": {}}
+    for number, (ill, entered) in enumerate(homes):
+        situation["people"][f"person_{number}"] = {
+            "age": {year: 40},
+            "is_disabled_for_benefits": {year: ill},
+        }
+        situation["benunits"][f"family_{number}"] = {
+            "members": [f"person_{number}"],
+            **({} if entered is None else {"uc_LCWRA_element": {year: entered}}),
+        }
+        situation["households"][f"home_{number}"] = {"members": [f"person_{number}"]}
+    return Simulation(situation=situation, **options)
+
+
+# £429.80 a month for someone who already had the element, in 2026-27.
+HEALTH_ELEMENT = 5_157.60
+# £424.90 a month for a single person aged 25 or over.
+STANDARD_ALLOWANCE = 5_098.80
+
+
+@pytest.mark.parametrize("entered, paid", [(0, 0), (1_000, HEALTH_ELEMENT)])
+@pytest.mark.parametrize("ill_first", [True, False])
+def test_neighbours_health_element_leaves_an_ill_persons_alone(
+    entered, paid, ill_first
+):
+    """The rebalancing restates an entered element at its own rates, and
+    stored that for everyone: the ill person lost theirs."""
+    homes = [(True, None), (False, entered), (False, None)]
+    step = 1 if ill_first else -1
+    simulation = with_health_elements(2026, *homes[::step])
+    elements = np.array([HEALTH_ELEMENT, paid, 0])
+    assert simulation.calculate("uc_LCWRA_element", 2026)[::step].tolist() == (
+        pytest.approx(elements.tolist(), abs=0.01)
+    )
+    assert simulation.calculate("universal_credit", 2026)[::step].tolist() == (
+        pytest.approx((elements + STANDARD_ALLOWANCE).tolist(), abs=0.01)
+    )
+
+
+@pytest.mark.parametrize(
+    "year, reform",
+    [
+        (2015, None),
+        (2025, None),
+        (2026, None),
+        (2028, None),
+        (
+            2026,
+            {"gov.dwp.universal_credit.standard_allowance.amount.SINGLE_OLD": 500},
+        ),
+    ],
+)
+def test_neighbours_health_element_changes_nothing_in_any_year(year, reform):
+    options = {} if reform is None else {"reform": reform}
+    alone = with_health_elements(year, (True, None), **options)
+    beside = with_health_elements(year, (True, None), (False, 0), **options)
+    for name in ("uc_LCWRA_element", "universal_credit"):
+        assert beside.calculate(name, year)[0] == pytest.approx(
+            alone.calculate(name, year)[0], abs=0.01
+        )
+        assert beside.calculate(name, year + 1)[0] == pytest.approx(
+            alone.calculate(name, year + 1)[0], abs=0.01
+        )
+
+
+@pytest.mark.parametrize("clone_system", [False, True])
+def test_neighbours_health_element_on_a_branch(clone_system):
+    """The branch reads the record of the simulation it was made from."""
+    simulation = with_health_elements(2026, (True, None), (False, 0))
+    branch = simulation.get_branch("again", clone_system=clone_system)
+    add_universal_credit_reform(branch)
+    assert branch.calculate("uc_LCWRA_element", 2026).tolist() == pytest.approx(
+        [HEALTH_ELEMENT, 0], abs=0.01
+    )
+
+
+@pytest.mark.parametrize("beside", [False, True])
+def test_neighbours_claimant_status_leaves_an_entered_element_alone(beside):
+    """A new claimant in 2026 is still one in 2027, whatever a neighbour
+    enters for 2027. The new claimants' rate is frozen at £217.26 a month."""
+    status = "uc_receives_new_claimant_health_element"
+    families = [{"uc_LCWRA_element": {2027: 1_000}, status: {2026: True}}]
+    if beside:
+        families.append({status: {2027: False}})
+    simulation = Simulation(
+        situation={
+            "people": {
+                f"person_{i}": {"age": {2026: 40}} for i in range(len(families))
+            },
+            "benunits": {
+                f"family_{i}": {"members": [f"person_{i}"], **family}
+                for i, family in enumerate(families)
+            },
+            "households": {
+                f"home_{i}": {"members": [f"person_{i}"]} for i in range(len(families))
+            },
+        }
+    )
+    assert simulation.calculate("uc_LCWRA_element", 2027)[0] == pytest.approx(
+        2_607.12, abs=0.01
+    )

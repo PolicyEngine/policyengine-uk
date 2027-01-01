@@ -5,6 +5,7 @@ from policyengine_uk.data.economic_assumptions import PROJECTION_END_YEAR
 from policyengine_uk.utils.formula_origin import calculated_by
 from policyengine_uk.utils.supplied_inputs import set_model_value, supplied_input
 from policyengine_uk.utils.stored_draws import input_source
+from policyengine_uk.utils.unrelated_inputs import rewrite_input
 from policyengine_uk.utils.uc_work_related_requirements import (
     has_claimant_with_lcwra,
 )
@@ -427,10 +428,14 @@ def add_universal_credit_reform(sim: Microsimulation):
         if entered is not None:
             # An entered element says who has one. It is paid at the
             # rebalancing's amounts too, and is still an entry.
+            # Calculated, not read from storage: a status entered for some
+            # households only is stored with the default for the others.
             is_new_claimant = np.asarray(
-                sim.get_array(NEW_CLAIMANT_STATUS, year), dtype=bool
+                sim.calculate(NEW_CLAIMANT_STATUS, year), dtype=bool
             )
-            sim.set_input(
+            # The entry of the households that gave one, and nobody else's.
+            rewrite_input(
+                sim,
                 HEALTH_ELEMENT,
                 year,
                 _at_rebalancing_amounts(sim, year, entered > 0, is_new_claimant),
