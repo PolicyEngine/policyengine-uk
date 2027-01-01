@@ -134,8 +134,6 @@ def new_ni_award(benunit, period, parameters, benefit, reported):
         others.append("jsa_income")
     else:
         # The ESA formula doesn't read JSA, so its result can be read here.
-        work = parameters(period).gov.dwp.JSA.remunerative_work
-        new = new & jobseekers(benunit, period, work)
         new = new & (benunit("esa_income", period) <= 0)
     for name in others:
         entered = supplied_input(benunit, name, period)
@@ -144,23 +142,50 @@ def new_ni_award(benunit, period, parameters, benefit, reported):
     if not new.any():
         return reported
 
+    award = benunit("ni_legacy_award", period)
+    amount = award if benefit == "esa_income" else -award
+    return np.where(new, np.maximum(0, amount), reported)
+
+
+def combined_award(benunit, period, parameters):
+    """One assessment for the two mutually exclusive awards."""
+    new = new_means_tested_claim(benunit, period)
+    if not new.any():
+        return benunit.empty_array()
+    work = parameters(period).gov.dwp.JSA.remunerative_work
+    seekers = jobseekers(benunit, period, work)
+    # Reading calculated LCW here would recurse through the person's ESA.
+    # Keep possible assessed awards for the full screen inside the copy.
+    person = benunit.members
+    illness = supplied_input(person, "uc_limited_capability_for_work", period)
+    if illness is None:
+        illness = person("is_disabled_for_benefits", period) | person(
+            "esa_contrib_use_assessed_award", period
+        )
+        support = supplied_input(person, "uc_limited_capability_for_WRA", period)
+        if support is not None:
+            illness = illness | support
+    adults = person("is_claimant_or_partner", period)
+    new = new & (seekers | benunit.any(illness & adults))
+    if not new.any():
+        return benunit.empty_array()
     # The means test works out the household's income again, so only the
     # households with a new claim are assessed, in a branch holding only them.
     claiming = benunit.project(new)
     with household_subset(benunit.simulation, "new_ni_award", claiming) as homes:
         unit = homes.simulation.populations["benunit"]
-        eligible, award = _assessed_award(
-            unit, period, parameters, benefit, unit.any(homes.take(claiming))
+        award = _assessed_award(
+            unit,
+            period,
+            parameters,
+            unit.any(homes.take(claiming)),
+            unit.any(homes.take(benunit.project(seekers))),
         )
-        eligible = benunit.any(homes.expand(unit.project(eligible)))
-        award = benunit.max(homes.expand(unit.project(award)))
-    return np.where(eligible, award, reported)
+        return benunit.max(homes.expand(unit.project(award)))
 
 
-def _assessed_award(benunit, period, parameters, benefit, new):
-    """Whether each benefit unit with a new claim gets the benefit, and its
-    yearly amount."""
-    dwp = parameters(period).gov.dwp
+def _assessed_award(benunit, period, parameters, new, seekers):
+    """Positive for ESA, negative for JSA, zero for neither."""
     # IS eligibility reads both awards. LCWRA also reads the person's own
     # ESA. Decide priority with neither new award in payment.
     inputs = {"jsa_income": benunit.empty_array(), "esa_income": benunit.empty_array()}
@@ -178,15 +203,22 @@ def _assessed_award(benunit, period, parameters, benefit, new):
         )
     with shared_calculation(benunit.simulation, period, inputs) as branch:
         unit = branch.populations["benunit"]
-        person = unit.members
-        adult = person("is_claimant_or_partner", period)
-        claims, ignored = esa_claims(unit, period, dwp.ESA)
-        esa = unit.any(claims)
-        if benefit == "esa_income" and not esa.any():
-            return esa, unit.empty_array()
-        income_support = unit("income_support", period)
-        single = unit("is_single", period)
+        return _amount(unit, period, parameters, new, seekers)
+
+
+def _amount(unit, period, parameters, new, seekers):
+    dwp = parameters(period).gov.dwp
+    person = unit.members
+    adult = person("is_claimant_or_partner", period)
+    claims, ignored = esa_claims(unit, period, dwp.ESA)
+    esa = unit.any(claims)
+    income_support = unit("income_support", period)
+    single = unit("is_single", period)
+    result = unit.empty_array()
+    for benefit in ("esa_income", "jsa_income"):
         if benefit == "esa_income":
+            if not esa.any():
+                continue
             rules = dwp.ESA.income
             eligible = new & esa
             support = unit.any(claims & person("uc_limited_capability_for_WRA", period))
@@ -210,7 +242,7 @@ def _assessed_award(benunit, period, parameters, benefit, new):
             disregard = ignored
         else:
             rules = dwp.JSA.income
-            eligible = new & (income_support <= 0) & ~esa
+            eligible = new & seekers & (income_support <= 0) & ~esa
             component = 0
             disregard = np.where(
                 unit("is_lone_parent", period),
@@ -223,7 +255,7 @@ def _assessed_award(benunit, period, parameters, benefit, new):
             unit(benefit + "_assessable_capital", period) <= rules.capital.limit
         )
         if not eligible.any():
-            return eligible, unit.empty_array()
+            continue
         amount = (
             unit("income_support_applicable_amount", period) + component * WEEKS_IN_YEAR
         )
@@ -259,4 +291,7 @@ def _assessed_award(benunit, period, parameters, benefit, new):
             award = np.where(maternity, timed, award)
         if benefit == "esa_income":
             eligible = eligible & (award > income_support)
-        return eligible, award
+        else:
+            award = -award
+        result = np.where(eligible, award, result)
+    return result

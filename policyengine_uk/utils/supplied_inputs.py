@@ -149,6 +149,8 @@ SUPPLIED_INPUT_VARIABLES = frozenset(
         "is_married",
         "is_pension_credit_eligible",
         "jsa_income",
+        "uc_limited_capability_for_work",
+        "uc_limited_capability_for_WRA",
         "lifetime_isa_countable_capital",
         "local_bus_trips",
         "local_bus_uncapped_single_fare",
