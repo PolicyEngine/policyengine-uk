@@ -55,3 +55,35 @@
         region: LONDON
   output:
     child_minimum_guarantee_addition: 3638.9600  # 69.98 * 52
+
+- name: A later age identifies the earlier additional pension
+  period: 2025
+  absolute_error_margin: 0.001
+  input:
+    age: {2025: 78}
+    state_pension_reported: {2024: 2600}
+    state_pension_flat_share: {2024: 0}
+    state_pension_addon_weekly_base: {2024: 50}
+    state_pension_split_type: {2024: BASIC}
+  output:
+    state_pension:
+      2025-05: 220.3500  # £50 * 1.017 * 52 / 12
+
+- name: A carried age includes the fixed 25p in the report
+  period: 2026
+  absolute_error_margin: 0.001
+  input:
+    age: {2024: 80}
+    state_pension_reported: {2025: 9188.40}
+  output:
+    state_pension: 9627.8000  # (184.90 + 0.25) * 52
+
+- name: The 2015 deferral increment remains 23p in 2016
+  period: 2016
+  absolute_error_margin: 0.001
+  input:
+    age: {2015: 75}
+    state_pension_reported: {2015: 6029.40}
+    state_pension_weeks_deferred: {2015: 400}
+  output:
+    state_pension: 10987.6000  # (119.30 + 400 * 0.23) * 52

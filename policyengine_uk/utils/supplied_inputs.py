@@ -376,16 +376,21 @@ def _counted_input(simulation, holder, key) -> Optional[np.ndarray]:
     return value
 
 
-def supplied_input_periods(population, variable_name: str) -> List[Period]:
+def supplied_input_periods(
+    population, variable_name: str, *, all_households=False
+) -> List[Period]:
     """Periods for which ``variable_name`` was supplied as an input, on this
     branch or one it was made from, and the supplied value is still stored,
     earliest first. A period whose input a value carried over, calculated or
-    cached in its place has replaced is left out."""
+    cached in its place has replaced is left out. Use all_households only
+    when the caller checks supplied rows itself, across every household."""
     _check_registered(variable_name)
-    return _supplied_periods(population, variable_name)
+    return _supplied_periods(population, variable_name, all_households=all_households)
 
 
-def _supplied_periods(population, variable_name: str) -> List[Period]:
+def _supplied_periods(
+    population, variable_name: str, *, all_households=False
+) -> List[Period]:
     """``supplied_input_periods``, for any variable."""
     simulation = population.simulation
     branch_names = set(_visible_branch_names(simulation))
@@ -402,7 +407,10 @@ def _supplied_periods(population, variable_name: str) -> List[Period]:
             and _supplied_without_reading(
                 simulation, holder, (name, branch_name, period)
             )
-            and not told_not_supplied(population, variable_name, period)
+            and (
+                all_households
+                or not told_not_supplied(population, variable_name, period)
+            )
         },
         key=lambda period: period.start,
     )

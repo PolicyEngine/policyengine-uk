@@ -16,6 +16,7 @@ from policyengine_uk.utils.supplied_inputs import (
     stored_as_input,
     supplied_input,
     supplied_input_periods,
+    supplied_rows,
 )
 from policyengine_uk.utils.unrelated_inputs import people_not_given
 from policyengine_uk.variables.gov.dwp.state_pension_age_addition import (
@@ -287,10 +288,12 @@ def observation_years(person, period):
         return np.full(person.count, dataset_year)
     years = np.full(person.count, period.start.year)
     name = "state_pension_reported"
-    for when in supplied_input_periods(person, name):
+    # Split decisions cover the whole population. A formula replayed for
+    # one household must still use every other person's own report year.
+    for when in supplied_input_periods(person, name, all_households=True):
         if when.start.year <= period.start.year and when == period_(when.start.year):
-            value = supplied_input(person, name, when)
-            rows = split_amount_rows(person, name, when, value)
+            rows = supplied_rows(person, name, when)
+            rows = rows & split_amount_rows(person, name, when, rows)
             years[rows] = when.start.year
     return years
 
