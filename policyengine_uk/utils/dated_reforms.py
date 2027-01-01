@@ -962,6 +962,11 @@ def write_assignment(
         from policyengine_uk.data.economic_assumptions import record_publications
 
         record_publications(parameter)
+        # A positive charge that a reform names counts in its own years.
+        parameter.metadata["assigned_periods"] = (
+            *parameter.metadata.get("assigned_periods", ()),
+            (start_str, stop_str),
+        )
     if first is not None and start_str <= first and BACKDATED_FROM < first:
         # Processing backdates a parameter's earliest value to
         # BACKDATED_FROM, after the generation steps. A change starting on or

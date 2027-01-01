@@ -554,8 +554,8 @@ def uprating_input_fingerprint(parameters: ParameterNode) -> str:
 
     Two parameter trees with the same fingerprint uprate a dataset
     identically, so an uprated dataset can be shared between them. It covers
-    each read parameter's full timeline, the published Band D years and
-    the capital gains projection's metadata.
+    each read parameter's full timeline, the published Band D years, the
+    periods a reform names and the capital gains projection's metadata.
     """
     from policyengine_core.parameters import Parameter
 
@@ -576,6 +576,7 @@ def uprating_input_fingerprint(parameters: ParameterNode) -> str:
                 (
                     leaf.name,
                     tuple(leaf.metadata.get("published_years", ())),
+                    tuple(leaf.metadata.get("assigned_periods", ())),
                     tuple(
                         (entry.instant_str, repr(entry.value))
                         for entry in leaf.values_list
@@ -1285,13 +1286,46 @@ def add_council_tax_indices(parameters: ParameterNode) -> ParameterNode:
     return parameters
 
 
-def _published_charges(amounts, councils, year):
-    charges = {}
+def _reform_names_charge(charge, year):
+    """Whether a dated reform sets a positive charge for this year."""
+    day = f"{year}-04-30"
+    periods = charge.metadata.get("assigned_periods", ())
+    return any(start <= day <= stop for start, stop in periods) and (
+        (charge(str(year)) or 0) > 0
+    )
+
+
+def _named_councils(amounts, councils, year):
+    return councils.isin(
+        [
+            name
+            for name in councils.unique()
+            if name in amounts.children
+            and _reform_names_charge(amounts.children[name], year)
+        ]
+    )
+
+
+def _local_charges(amounts, councils, year, beside_named):
+    """Each council's charge, where it is published or a reform names it.
+
+    Beside a year whose charge a reform names, the forecast counts too: the
+    bill moves to the named charge and back from it.
+    """
+    known, forecast = {}, {}
     for name in councils.unique():
         charge = amounts.children.get(name)
-        if charge is not None and year in charge.metadata.get("published_years", ()):
-            charges[name] = charge(str(year))
-    return councils.map(charges)
+        if charge is None:
+            continue
+        published = charge.metadata.get("published_years", ())
+        if year in published or _reform_names_charge(charge, year):
+            known[name] = charge(str(year))
+        elif published and year > max(published):
+            forecast[name] = charge(str(year))
+    charges = councils.map(known).astype(float)
+    return charges.where(
+        charges.notna() | ~beside_named, councils.map(forecast).astype(float)
+    )
 
 
 def _band_proportions(parameters, nations, bands, reduced, year):
@@ -1357,8 +1391,10 @@ def uprate_council_tax(
             (earlier == "MAIDSTONE") & ~old_region.isin(_ENGLAND_REGIONS)
         )
         amounts = parameters.gov.local_authorities.council_tax.band_d.amounts
-        before = _published_charges(amounts, earlier[scottish], year - 1)
-        after = _published_charges(amounts, councils[scottish], year)
+        was_named = _named_councils(amounts, earlier[scottish], year - 1)
+        is_named = _named_councils(amounts, councils[scottish], year)
+        before = _local_charges(amounts, earlier[scottish], year - 1, is_named)
+        after = _local_charges(amounts, councils[scottish], year, was_named)
         # LGFA 1992 ss 74 and 78: a nil charge belongs to its own year.
         # Grow the last payable bill through that year using the original
         # charge. Only the amount shown for the year is zero.
@@ -1373,10 +1409,12 @@ def uprate_council_tax(
                 parameters.baseline.gov.local_authorities.council_tax.band_d.amounts
             )
             before = before.mask(
-                before == 0, _published_charges(original, earlier[scottish], year - 1)
+                before == 0,
+                _local_charges(original, earlier[scottish], year - 1, is_named),
             )
             after = after.mask(
-                after == 0, _published_charges(original, councils[scottish], year)
+                after == 0,
+                _local_charges(original, councils[scottish], year, was_named),
             )
         local = (before > 0) & after.notna()
         valid = local | earlier[scottish].isin(amounts.children)
