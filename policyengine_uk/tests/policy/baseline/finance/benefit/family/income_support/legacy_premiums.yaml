@@ -144,7 +144,7 @@
         is_disabled_for_benefits: true
         is_enhanced_disabled_for_benefits: true
         is_severely_disabled_for_benefits: true
-        pip_dl_category: ENHANCED
+        dla_sc_category: HIGHER
     benunits:
       family:
         members: [parent, child]

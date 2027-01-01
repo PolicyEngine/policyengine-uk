@@ -10,6 +10,8 @@ class receives_enhanced_pip_dl(Variable):
     value_type = bool
 
     def formula(person, period, parameters):
-        return ~person("uses_adp", period) & (
-            award_category(person, period, "dl") == PIPCategory.ENHANCED.index
-        )
+        # As in pip_dl: no award below the minimum age, or where Adult
+        # Disability Payment replaces PIP.
+        old_enough = person("age", period) >= parameters(period).gov.dwp.pip.min_age
+        enhanced = award_category(person, period, "dl") == PIPCategory.ENHANCED.index
+        return enhanced & old_enough & ~person("uses_adp", period)
