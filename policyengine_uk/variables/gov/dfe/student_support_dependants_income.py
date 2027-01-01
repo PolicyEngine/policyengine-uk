@@ -1,8 +1,7 @@
 from policyengine_uk.model_api import *
 from policyengine_uk.utils.single_precision import exact_amount
-from policyengine_uk.utils.student_parents import (
-    YOUNGEST_PARENT,
-    is_parent_in_grandparents_family,
+from policyengine_uk.variables.gov.dfe.is_dependent_child_for_student_support import (
+    could_be_students_child,
 )
 
 
@@ -12,13 +11,17 @@ class student_support_dependants_income(Variable):
     label = "Income of a student's dependants for the grants for dependants"
     documentation = (
         "The income that regulation 47 of the Education (Student Support) "
-        "Regulations 2011 sets against Parents' Learning Allowance and Adult "
-        "Dependants' Grant: the residual income of the student's partner and "
+        "Regulations 2011 sets against Parents' Learning Allowance, Adult "
+        "Dependants' Grant and, from 2019, Childcare Grant when neither an "
+        "assessment nor household income is entered. It includes the "
+        "residual income of the student's partner and "
         "any adult dependants and the net income of the dependent children, "
         "added together. The student's own income is not part of it. A "
         "child's income is after the Income Tax and National Insurance payable "
         "on it (student_support_child_net_income), and includes "
-        "maintenance paid to the student for them. The model "
+        "maintenance paid to the student for them. In a grandparents' family "
+        "the age test still applies to child income even when dependency "
+        "is entered as yes. The model "
         "uses this year's income in place of the prior financial year's, and "
         "adds the income entered for a non-partner adult dependant."
     )
@@ -34,13 +37,7 @@ class student_support_dependants_income(Variable):
         is_child = (
             person("is_dependent_child_for_student_support", period)
             & ~claimant_or_partner
-        )
-        # In the grandparents' unit a younger adult can be the student's
-        # sibling. Use the same minimum age gap as the loan assessment.
-        parent = is_parent_in_grandparents_family(person, period)
-        age = person("age", period)
-        is_child &= ~person.benunit.any(parent) | (
-            age <= person.benunit.max(parent * age) - YOUNGEST_PARENT
+            & could_be_students_child(person, period)
         )
         # Add the exact pence that the stored amounts stand for.
         child_income = (
