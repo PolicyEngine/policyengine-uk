@@ -53,6 +53,48 @@ def test_a_household_flag_reaches_the_adult(key):
     assert adults_value(situation, "property_purchased")
 
 
+@pytest.mark.parametrize("ages", [(30, 35), (45, 18)])
+@pytest.mark.parametrize("reverse", [False, True])
+def test_inferred_family_matches_explicit_membership(ages, reverse):
+    people = {
+        str(age): {"age": {YEAR: age}} for age in (ages[::-1] if reverse else ages)
+    }
+    if 18 in ages:
+        people["18"]["current_education"] = {YEAR: "UPPER_SECONDARY"}
+    inferred = Simulation(situation={"people": people, "benunit": {}})
+    explicit = Simulation(
+        situation={"people": people, "benunit": {"members": list(people)}}
+    )
+    for name in (
+        "benunit_weight",
+        "esa_income",
+        "housing_benefit",
+        "income_support",
+        "benefit_cap_reduction",
+        "universal_credit",
+        "household_benefits",
+    ):
+        (actual,) = inferred.calculate(name, YEAR)
+        (expected,) = explicit.calculate(name, YEAR)
+        assert actual == pytest.approx(expected, abs=0.01), name
+
+
+def test_open_esa_report_only_pays_the_reporting_family():
+    situation = {
+        "people": {"adult": {"age": {YEAR: 30}, "esa_income_reported": {YEAR: 0.01}}},
+        "benunits": {
+            "empty": {},
+            "claimant": {"members": ["adult"], "would_claim_uc": {YEAR: False}},
+        },
+    }
+    simulation = Simulation(situation=situation)
+    # No tariff or earnings. The sole claimant retains the whole penny.
+    assert simulation.calculate("esa_income", YEAR) == pytest.approx(
+        [0, 0.01], abs=0.01
+    )
+    assert simulation.calculate("esa_income", YEAR)[1] > 0
+
+
 def two_people(kind, members):
     """Person 0 stands in ``kind`` "first", person 1 in "second"."""
     people = {name: {"age": {2026: 40}} for name in ("0", "1")}

@@ -1,4 +1,5 @@
 from policyengine_uk.model_api import *
+from policyengine_uk.utils.benefit_unit import occupied_value
 from policyengine_uk.variables.gov.dwp.housing_benefit.non_dep_deduction._non_dependants import (
     is_on_legacy_income_related_benefit,
 )
@@ -179,7 +180,7 @@ def joint_liability_part(benunit, period, joint_occupier=None, of_the_tax=False)
         count = benunit.max(person.household.sum(people & ~excluded_student))
         if newham.any():
             count = where(newham, benunit.max(person.household.sum(people)), count)
-        return count
+        return occupied_value(benunit, count)
 
     counted_people = household_count(liable)
     own_people = (

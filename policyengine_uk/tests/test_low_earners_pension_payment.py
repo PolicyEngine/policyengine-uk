@@ -264,7 +264,7 @@ def test_an_election_the_relief_makes_possible_is_not_kept_without_it():
         worker(50_270, 45_000),
         # £10,054 is less than the £13,404.62 of tax on wages and dividends.
         worker(50_270, 50_270, dividend_income=20_000),
-        # Able to elect with or without the relief: £120 - £86 for wages of
+        # Able to elect with or without the relief: £120 - £120 for wages of
         # £13,000, whose cut allowance of £11,310 leaves all £600 saving 20%.
         worker(13_000),
         worker(11_000),
@@ -286,9 +286,10 @@ def test_an_election_the_relief_makes_possible_is_not_kept_without_it():
     "personal, interest, expected",
     [
         # Setting £10 of allowance against interest leaves £37,700 of wages
-        # taxed and extends the limit (ITA 2007 s. 25(2)), so they can elect
-        # without the relief too. The law gives £142: £7,760 - £7,618. The model
-        # doesn't make that choice in the tax without relief, so it pays nothing.
+        # taxed. A penny more exceeds the limit and extends it (ITA 2007
+        # s. 25(2), FA 2004 s. 192(4)), so they can elect without the relief
+        # too. The law gives £142: £7,760 - £7,618. The model doesn't make that
+        # choice in the tax without relief, so it pays nothing.
         (13_000, 1_400, 0),
         # £7,760 - £7,538: they can elect either way.
         (13_000, 0, 222),
@@ -1017,3 +1018,80 @@ def test_rounding_in_the_income_left_does_not_stop_the_payment(interest):
     )
     payment = simulate(2029, [person], "NORTHERN_IRELAND").calculate(PAYMENT, 2029)
     assert payment[0] == pytest.approx(250.34, abs=0.02)
+
+
+@pytest.mark.parametrize("reverse", [False, True])
+def test_source_pennies_at_the_higher_rate_limit(reverse):
+    # £20,000 annual allowance excess. Above the limit the extra relief
+    # offsets £4,000 of charge. A leaves £1.08 of pay, B leaves 1p.
+    gift = dict(
+        employer_pension_contributions=29_731, gift_aid=0.06, capital_gains=10_000
+    )
+    loss = dict(
+        employer_pension_contributions=29_730,
+        benefits_in_kind=18_398.18,
+        trading_loss=46_753.76,
+        charitable_investment_gifts=42_453.36,
+    )
+    # Gross Gift Aid raises £37,700 to £37,700.075. B's deductions
+    # leave precisely £50,270 at £121,078.94 of wages.
+    for penny, due in [
+        (-1, [0, 0]),
+        (0, [0, 0]),
+        (1, [2_513.78, 2_514]),
+        (2, [2_513.78, 2_514]),
+    ]:
+        people = [
+            worker(50_270.07 + penny / 100, 50_269, **gift),
+            worker(121_078.94 + penny / 100, 50_270, **loss),
+        ]
+        if reverse:
+            people.reverse()
+            due.reverse()
+        sim = simulate(
+            2026,
+            [*people, worker(12_000)],
+            households=[["person_0", "person_1"], ["person_2"]],
+        )
+        assert sim.calculate(PAYMENT, 2026) == pytest.approx([*due, 120], abs=0.01)
+
+
+@pytest.mark.parametrize("pension,due", [(100.109375, 0), (100.11, 2_514)])
+def test_loss_with_a_fraction_of_a_penny_at_the_higher_rate_limit(pension, due):
+    # Pension less loss is nothing, or £0.000625 above the £50,270 limit. Above
+    # it, £10,054 of relief and £4,000 less charge exceed the £11,540 saved.
+    person = worker(
+        50_270,
+        50_270,
+        employer_pension_contributions=29_730,
+        private_pension_income=pension,
+        trading_loss=100.109375,
+    )
+    payment = simulate(2026, [person]).calculate(PAYMENT, 2026)[0]
+    assert payment == pytest.approx(due, abs=0.02)
+
+
+@pytest.mark.parametrize("penny,due", [(-1, 0), (0, 0), (1, 637.52)])
+def test_reported_state_pension_at_the_higher_rate_limit(penny, due):
+    # £41,887.60 of pay and £161.20 a week of State Pension are £50,270. The
+    # limit isn't passed, and £8,377.52 of relief is less than the £11,740 of
+    # tax saved: £7,540, £4,000 of the annual allowance charge and the £200 charge
+    # on Winter Fuel Payment. A penny above it, the allowance charge falls by
+    # £4,000 with relief at source too.
+    person = worker(
+        41_887.60 + penny / 100,
+        41_887.60,
+        age=68,
+        employer_pension_contributions=38_112.40,
+        state_pension_reported=8_382.40,
+    )
+    payment = simulate(2026, [person]).calculate(PAYMENT, 2026)[0]
+    assert payment == pytest.approx(due, abs=0.02)
+
+
+@pytest.mark.parametrize("override,due", [({}, 0), ({"net_income": 50_270.01}, 2_514)])
+def test_entered_penny_above_limit(override, due):
+    person = worker(50_270, 50_270, employer_pension_contributions=29_730, **override)
+    assert simulate(2026, [person]).calculate(PAYMENT, 2026)[0] == pytest.approx(
+        due, abs=0.01
+    )
