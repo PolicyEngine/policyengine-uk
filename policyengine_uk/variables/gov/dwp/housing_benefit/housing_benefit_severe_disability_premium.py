@@ -2,6 +2,10 @@ from policyengine_uk.model_api import *
 from policyengine_uk.variables.household.demographic.has_non_dependant_for_severe_disability_premium import (
     counts_for_severe_disability_premium,
 )
+from policyengine_uk.utils.supplied_inputs import is_supplied_input
+from policyengine_uk.variables.household.demographic.is_cared_for_by_carer_benefit_recipient import (
+    match_paid_carers,
+)
 
 
 def _has_counted_resident(benunit, period, counted):
@@ -76,8 +80,31 @@ def _assessed_hospital_rates(
     )
     actual_carer = person("is_cared_for_by_carer_benefit_recipient", period)
     actual_cared_for = benunit.sum(actual_qualifying_member & actual_carer)
+    # The stopped carer already counts for a couple's own patient, so a carer at
+    # home cares for somebody else.
+    # Universal Credit's carer element came into the lists later in 2015
+    # (SI 2015/1754 regs 17 and 18), and in Northern Ireland during 2017
+    # (SR 2006/405 Sch 4 para 14).
+    country = person.household("country", period)
+    not_listed_until = where(
+        country == country.possible_values.NORTHERN_IRELAND, 2017, 2015
+    )
+    other_carer = actual_carer
+    if np.any(hospital_carer) and not is_supplied_input(
+        person, "is_cared_for_by_carer_benefit_recipient", period, actual_carer
+    ):
+        other_carer = where(
+            benunit.project(benunit.any(claimant_or_partner & hospital_carer)),
+            match_paid_carers(
+                person,
+                period,
+                left_out=hospital_carer,
+                carer_element_counts=period.start.year > not_listed_until,
+            ),
+            actual_carer,
+        )
     deemed_cared_for = benunit.sum(
-        deemed_qualifying_member & (actual_carer | hospital_carer)
+        deemed_qualifying_member & (other_carer | hospital_carer)
     )
     is_couple = benunit("is_couple", period)
     couple = is_couple & (benunit.sum(claimant_or_partner) == 2)

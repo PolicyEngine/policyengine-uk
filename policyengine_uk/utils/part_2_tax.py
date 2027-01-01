@@ -3,6 +3,11 @@
 import numpy as np
 
 from policyengine_uk.model_api import max_, min_, where
+from policyengine_uk.utils.household_subset import household_subset
+from policyengine_uk.utils.income_tax import (
+    CPS_RESTORED_STATUTORY_DEBIT,
+    cps_debit_for_comparison,
+)
 from policyengine_uk.utils.legacy_means_test_tax import (
     TAXED_BUT_NOT_COUNTED_BENEFITS,
     legacy_means_test_tax_split,
@@ -68,31 +73,117 @@ def retained_receipts(person, period, counted):
     share = np.divide(
         counted["property_income"], profit, out=np.zeros_like(profit), where=profit > 0
     )
-    return {**counted, "property_rental_income": where(rent >= profit, rent * share, 0)}
+    return {
+        **counted,
+        "property_rental_income": where(rent >= profit, rent * share, 0),
+        # The counted profit is already net of any business that made a loss.
+        "overseas_property_income": np.zeros_like(profit),
+    }
 
 
-def calculated_tax(person, period, inputs, output=PRE_CHARGE_TAX):
+def calculated_tax(
+    person, period, inputs, output=PRE_CHARGE_TAX, *, keep_reliefs=False
+):
     """Calculate tax for a hypothetical set of receipts without changing the parent."""
+    if np.any(keep_reliefs):
+        # HB (SPC) reg 33(12) disregards tax payable on counted income.
+        # Keep ITA 2007 ss.35 and 55B allowances and the Pension Tax
+        # Allowance taper base, but let Step 6 cap relief at the new tax.
+        fixed = {
+            **inputs,
+            "personal_allowance": person("personal_allowance", period),
+            "marriage_allowance": person("marriage_allowance", period),
+            "makes_marriage_allowance_election": person(
+                "makes_marriage_allowance_election", period
+            ),
+            "total_income": person("total_income", period),
+        }
+        # Resolve the debit before the held personal allowance looks supplied.
+        debit = cps_debit_for_comparison(person, period)
+        if debit is not None:
+            fixed[CPS_RESTORED_STATUTORY_DEBIT] = debit
+        tax = _assess_tax(person, period, fixed, output)
+        if np.all(keep_reliefs):
+            return tax
+        # Other families in the batch keep their usual assessment.
+        return where(keep_reliefs, tax, _assess_tax(person, period, inputs, output))
+    return _assess_tax(person, period, inputs, output)
+
+
+def _assess_tax(person, period, inputs, output):
     tax = person_variable_with_inputs(
         person.simulation, period, inputs, output, recalculate=TAX_BASES_AND_LIABILITY
     )
-    if output != PRE_CHARGE_TAX:
-        return tax
-    return adjusted_assessment(person, period, inputs, tax, TAX_BASES_AND_LIABILITY)
+    if output == PRE_CHARGE_TAX:
+        tax = adjusted_assessment(person, period, inputs, tax, TAX_BASES_AND_LIABILITY)
+    return tax
 
 
 def tax_on_disregarded_income(
-    person, period, inputs, excluded, deductible, output=PRE_CHARGE_TAX
+    person,
+    period,
+    inputs,
+    excluded,
+    deductible,
+    output=PRE_CHARGE_TAX,
+    *,
+    keep_reliefs=False,
+    earnings=(),
 ):
     """Remove only the tax added by the disregarded part of pension or miscellaneous income."""
     if not any((amount > 0).any() for amount in excluded.values()):
         return np.zeros_like(deductible)
-    full = calculated_tax(person, period, inputs, output)
+    full = calculated_tax(person, period, inputs, output, keep_reliefs=keep_reliefs)
     reduced = {name: person(name, period) - amount for name, amount in excluded.items()}
-    remaining = calculated_tax(person, period, {**inputs, **reduced}, output)
+    remaining = calculated_tax(
+        person, period, {**inputs, **reduced}, output, keep_reliefs=keep_reliefs
+    )
+    removed = full - remaining
+    if np.any(keep_reliefs) and earnings:
+        working = keep_reliefs & np.logical_or.reduce(
+            [person(name, period) != 0 for name in earnings]
+        )
+        if working.any():
+            # A reduction used against wages can mask the share's tax when
+            # wages are nil. Keep earnings on both sides too, but never
+            # price the share above its Step 5 tax beneath earnings.
+            with household_subset(
+                person.simulation, "hb_pension_tax", working
+            ) as homes:
+                people = homes.simulation.populations["person"]
+                retained = {k: homes.take(v) for k, v in reduced.items()}
+                without = {k: homes.take(v) for k, v in inputs.items()}
+                with_pay = {k: v for k, v in without.items() if k not in earnings}
+
+                def difference(receipts, variable):
+                    return calculated_tax(
+                        people, period, receipts, variable, keep_reliefs=True
+                    ) - calculated_tax(
+                        people,
+                        period,
+                        {**receipts, **retained},
+                        variable,
+                        keep_reliefs=True,
+                    )
+
+                cap = homes.expand(difference(without, "income_tax_pre_charges"))
+                paid = homes.expand(difference(with_pay, output))
+                removed = where(working, min_(cap, max_(removed, paid)), removed)
+            # Tax that the employer took from the wages is no tax on the share
+            # (HB (SPC) reg 34(2)(a), 36(2)(a) in Great Britain), also where the
+            # means test can't use the report for the wages themselves.
+            # Statutory sick or parental pay is wages here (reg 33(1)(h), GB
+            # reg 35(1)(h)).
+            reported = person("employment_income_tax_paid", period)
+            has_report = working & (reported >= 0)
+            has_report &= (person("employment_income", period) > 0) | (
+                person("employment_benefits", period) > 0
+            )
+            on_other_income = max_(0, deductible - reported)
+            removed = where(has_report, min_(removed, on_other_income), removed)
     # Cap at the person's own deduction, keeping signed changes to a
     # partner's tax, for example through Marriage Allowance.
-    return min_(full - remaining, max_(0, deductible))
+    return min_(removed, max_(0, deductible))
 
 
 def _capital_tax(person, period):
@@ -108,6 +199,8 @@ def part_2_legacy_income_tax(
     pension,
     miscellaneous,
     adjustment=0,
+    *,
+    housing_benefit=False,
 ):
     """Adjust the HB and Pension Credit deduction beneath earnings.
 
@@ -133,8 +226,21 @@ def part_2_legacy_income_tax(
         "private_pension_income": pension * members,
         "miscellaneous_income": miscellaneous * members,
     }
+    keep_reliefs = False
+    if housing_benefit and (excluded["private_pension_income"] > 0).any():
+        # GB reg 33(12) and NI reg 31(11). An election affects both spouses.
+        keep_reliefs = benunit.project(
+            benunit.any(excluded["private_pension_income"] > 0)
+        )
     removed = tax_on_disregarded_income(
-        person, period, inputs, excluded, deductible, "legacy_means_test_income_tax"
+        person,
+        period,
+        inputs,
+        excluded,
+        deductible,
+        "legacy_means_test_income_tax",
+        keep_reliefs=keep_reliefs,
+        earnings=earnings,
     )
     total -= max_(0, benunit.sum(removed * members))
 
@@ -149,7 +255,9 @@ def part_2_legacy_income_tax(
         for name, amount in excluded.items():
             inputs[name] = person(name, period) - amount
         # Within a source the counted receipts take allowances first.
-        tax = calculated_tax(person, period, inputs, _capital_tax)
+        tax = calculated_tax(
+            person, period, inputs, _capital_tax, keep_reliefs=keep_reliefs
+        )
         available = person(
             "legacy_means_test_uncounted_income_tax_without_earnings", period
         )

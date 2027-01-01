@@ -44,14 +44,14 @@ metadata:
       href: https://www.legislation.gov.uk/nisr/2016/228/regulation/34/5/b
 values:
   2006-03-06:
-    - attendance_allowance
+    - attendance_allowance_for_annual_tests
     - dla_sc_middle_plus
   2013-12-24:
-    - attendance_allowance
+    - attendance_allowance_for_annual_tests
     - dla_sc_middle_plus
     - armed_forces_independence_payment
   2016-06-20:
-    - attendance_allowance
+    - attendance_allowance_for_annual_tests
     - dla_sc_middle_plus
     - pip_dl
     - armed_forces_independence_payment

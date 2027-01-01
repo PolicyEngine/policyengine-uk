@@ -18,7 +18,15 @@ class cold_weather_payment(Variable):
         "number of periods is entered. Pension Credit qualifies alone. Universal Credit qualifies "
         "with a disabled child amount, or where no claimant is in work and "
         "one has limited capability for work or the family has a child under "
-        "5. Income Support, income-based Jobseeker's Allowance and "
+        "5. In Great Britain in 2015-16 and 2016-17 the limited capability "
+        "route requires a UC health element or a carer element in its place. "
+        "Enter zero for the health elements if the wait covers the winter's "
+        "cold periods; otherwise enter the amount paid in the year. With an "
+        "entered carer element, enter uc_carer_element_included_for_claimant "
+        "too. "
+        "The model cannot distinguish a carer waiting for the lower element "
+        "from one whose carer element displaced it. "
+        "Income Support, income-based Jobseeker's Allowance and "
         "income-related Employment and Support Allowance qualify with a "
         "child under 5, a disability or pensioner premium or a child tax "
         "credit disability element, and Employment and Support Allowance "
@@ -62,16 +70,32 @@ class cold_weather_payment(Variable):
             "uc_is_in_gainful_self_employment", period
         )
         no_claimant_in_work = ~benunit.any(uc_claimant & in_work)
-        limited_capability = benunit.any(
-            uc_claimant & person("uc_limited_capability_for_work", period)
-        )
+        country = benunit.household("country", period)
+        limited = uc_claimant & person("uc_limited_capability_for_work", period)
+        capability_route = benunit.any(limited)
+        if p.uc_health_element_required:
+            # UC regs 28 and 29(4): only the lower element can be displaced
+            # by caring, and only for the claimant who gets the carer element.
+            health_amount = (benunit("uc_LCW_element", period) > 0) | (
+                benunit("uc_LCWRA_element", period) > 0
+            )
+            displaced = (benunit("uc_carer_element", period) > 0) & benunit.any(
+                limited
+                & ~person("uc_limited_capability_for_WRA", period)
+                & person("uc_carer_element_included_for_claimant", period)
+            )
+            capability_route = where(
+                country == country.possible_values.NORTHERN_IRELAND,
+                capability_route,
+                health_amount | displaced,
+            )
         disabled_child_amount = benunit.any(
             (person("uc_individual_disabled_child_element", period) > 0)
             | (person("uc_individual_severely_disabled_child_element", period) > 0)
         )
         uc_qualifies = (benunit("universal_credit", period) > 0) & (
             disabled_child_amount
-            | (no_claimant_in_work & (uc_young_child | limited_capability))
+            | (no_claimant_in_work & (uc_young_child | capability_route))
         )
 
         # The legacy benefits: regulation 1A(3)(a) to (e).
@@ -148,7 +172,6 @@ class cold_weather_payment(Variable):
         payments = eligible + benunit.sum(own_esa_qualifies)
         # Regulation 1A(8) ends the scheme for homes in Scotland, so a number of
         # periods entered there pays nothing after it.
-        country = benunit.household("country", period)
         in_scheme = (country != country.possible_values.SCOTLAND) | p.scotland_in_scheme
         periods = max_(0, benunit.household("cold_weather_payment_periods", period))
         return payments * in_scheme * periods * p.amount

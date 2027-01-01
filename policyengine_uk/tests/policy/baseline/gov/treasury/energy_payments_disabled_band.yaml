@@ -1,0 +1,114 @@
+# The disabled band reduction charges a home one band lower (SI 1992/554 and
+# SI 1992/1335 reg 4). The £150 of 2022-23 and the £100 of 2026-27 count it.
+
+- name: Edinburgh band E home charged at band D gets the 2022 award
+  # Circular 2/2022: bands A to D include homes there through the reduction.
+  period: 2022
+  input:
+    age: 40
+    region: SCOTLAND
+    local_authority: CITY_OF_EDINBURGH
+    council_tax_band: E
+    has_council_tax_disabled_band_reduction: true
+    council_tax_reduction: 0
+  output:
+    ebr_council_tax_rebate: 150
+
+- name: Edinburgh band F home charged at band E gets no 2022 award
+  period: 2022
+  input:
+    age: 40
+    region: SCOTLAND
+    local_authority: CITY_OF_EDINBURGH
+    council_tax_band: F
+    has_council_tax_disabled_band_reduction: true
+    council_tax_reduction: 0
+  output:
+    ebr_council_tax_rebate: 0
+
+- name: Edinburgh band E home without the reduction gets no 2022 award
+  period: 2022
+  input:
+    age: 40
+    region: SCOTLAND
+    local_authority: CITY_OF_EDINBURGH
+    council_tax_band: E
+    has_council_tax_disabled_band_reduction: false
+    council_tax_reduction: 0
+  output:
+    ebr_council_tax_rebate: 0
+
+- name: Cardiff band E home charged at band D gets the 2022 payment
+  # The Welsh guide uses the revised band.
+  period: 2022
+  input:
+    age: 40
+    region: WALES
+    local_authority: CARDIFF
+    council_tax_band: E
+    has_council_tax_disabled_band_reduction: true
+    council_tax_reduction: 0
+  output:
+    ebr_council_tax_rebate: 150
+
+- name: Cardiff band F home charged at band E gets no 2022 payment
+  period: 2022
+  input:
+    age: 40
+    region: WALES
+    local_authority: CARDIFF
+    council_tax_band: F
+    has_council_tax_disabled_band_reduction: true
+    council_tax_reduction: 0
+  output:
+    ebr_council_tax_rebate: 0
+
+- name: Edinburgh band E home charged at band D gets the 2026 payment
+  # Circular 11/2026.
+  period: 2026
+  input:
+    age: 40
+    region: SCOTLAND
+    local_authority: CITY_OF_EDINBURGH
+    council_tax_band: E
+    has_council_tax_disabled_band_reduction: true
+    council_tax_reduction: 0
+  output:
+    household_energy_payment: 100
+
+- name: Edinburgh band F home charged at band E gets no 2026 payment
+  period: 2026
+  input:
+    age: 40
+    region: SCOTLAND
+    local_authority: CITY_OF_EDINBURGH
+    council_tax_band: F
+    has_council_tax_disabled_band_reduction: true
+    council_tax_reduction: 0
+  output:
+    household_energy_payment: 0
+
+- name: Cardiff band I home with the reduction gets the 2026 payment
+  # Condition C pays reduced homes in any band.
+  period: 2026
+  input:
+    age: 40
+    region: WALES
+    local_authority: CARDIFF
+    council_tax_band: I
+    has_council_tax_disabled_band_reduction: true
+    council_tax_reduction: 0
+  output:
+    household_energy_payment: 100
+
+- name: Cardiff band E home without the reduction gets no 2026 payment
+  period: 2026
+  input:
+    age: 40
+    region: WALES
+    local_authority: CARDIFF
+    council_tax_band: E
+    has_council_tax_disabled_band_reduction: false
+    council_tax_reduction: 0
+  output:
+    household_energy_payment: 0

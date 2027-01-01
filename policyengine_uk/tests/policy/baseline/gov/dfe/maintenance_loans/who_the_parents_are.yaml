@@ -1,0 +1,416 @@
+# SI 2011/1986 Sch 4 paras 3-7 and regs 80A and 90. Student pay is excluded.
+# On £50,000 the home rate less complete steps above £25,000 gives
+# 2024: 8610 - 3617, 2025: 8877 - 3725, 2026: 9118 - 3822.
+- name: Working brother of 33 beside both parents
+  period: 2024
+  absolute_error_margin: 0.01
+  input:
+    people:
+      father: {age: 55, employment_income: 30000}
+      mother: {age: 47, employment_income: 20000}
+      other: {age: 33, employment_income: 5000}
+      student: {age: 19, in_HE: true, employment_income: 8000}
+    benunits:
+      family: {members: [father, mother, other, student]}
+    households:
+      home:
+        members: [father, mother, other, student]
+        region: NORTH_WEST
+        tenure_type: RENT_FROM_COUNCIL
+  output:
+    maintenance_loan: [0, 0, 0, 4993]
+
+- name: Working brother of 34 beside both parents
+  period: 2024
+  absolute_error_margin: 0.01
+  input:
+    people:
+      father: {age: 55, employment_income: 30000}
+      mother: {age: 47, employment_income: 20000}
+      other: {age: 34, employment_income: 5000}
+      student: {age: 19, in_HE: true, employment_income: 8000}
+    benunits:
+      family: {members: [father, mother, other, student]}
+    households:
+      home:
+        members: [father, mother, other, student]
+        region: NORTH_WEST
+        tenure_type: RENT_FROM_COUNCIL
+  output:
+    maintenance_loan: [0, 0, 0, 4993]
+
+- name: Working brother of 35 beside both parents
+  period: 2024
+  absolute_error_margin: 0.01
+  input:
+    people:
+      father: {age: 55, employment_income: 30000}
+      mother: {age: 47, employment_income: 20000}
+      other: {age: 35, employment_income: 5000}
+      student: {age: 19, in_HE: true, employment_income: 8000}
+    benunits:
+      family: {members: [father, mother, other, student]}
+    households:
+      home:
+        members: [father, mother, other, student]
+        region: NORTH_WEST
+        tenure_type: RENT_FROM_COUNCIL
+  output:
+    maintenance_loan: [0, 0, 0, 4993]
+
+- name: Working brother of 38 beside both parents
+  period: 2024
+  absolute_error_margin: 0.01
+  input:
+    people:
+      father: {age: 55, employment_income: 30000}
+      mother: {age: 47, employment_income: 20000}
+      other: {age: 38, employment_income: 5000}
+      student: {age: 19, in_HE: true, employment_income: 8000}
+    benunits:
+      family: {members: [father, mother, other, student]}
+    households:
+      home:
+        members: [father, mother, other, student]
+        region: NORTH_WEST
+        tenure_type: RENT_FROM_COUNCIL
+  output:
+    maintenance_loan: [0, 0, 0, 4993]
+
+- name: Possible intervening parent of 39 keeps whole family income and away rate
+  period: 2024
+  absolute_error_margin: 0.01
+  input:
+    people:
+      father: {age: 55, employment_income: 30000}
+      mother: {age: 47, employment_income: 20000}
+      other: {age: 39, employment_income: 5000}
+      student: {age: 19, in_HE: true, employment_income: 8000}
+    benunits:
+      family: {members: [father, mother, other, student]}
+    households:
+      home:
+        members: [father, mother, other, student]
+        region: NORTH_WEST
+        tenure_type: RENT_FROM_COUNCIL
+  output:
+    maintenance_loan: [0, 0, 0, 5842]
+
+- name: Possible intervening parent of 40 keeps whole family income and away rate
+  period: 2024
+  absolute_error_margin: 0.01
+  input:
+    people:
+      father: {age: 55, employment_income: 30000}
+      mother: {age: 47, employment_income: 20000}
+      other: {age: 40, employment_income: 5000}
+      student: {age: 19, in_HE: true, employment_income: 8000}
+    benunits:
+      family: {members: [father, mother, other, student]}
+    households:
+      home:
+        members: [father, mother, other, student]
+        region: NORTH_WEST
+        tenure_type: RENT_FROM_COUNCIL
+  output:
+    maintenance_loan: [0, 0, 0, 5842]
+
+- name: Stepfather of 28 in another family with entered residence
+  period: 2024
+  absolute_error_margin: 0.01
+  input:
+    people:
+      mother: {age: 42, employment_income: 30000}
+      stepfather: {age: 28, employment_income: 20000}
+      student: {age: 19, in_HE: true, employment_income: 30000, maintenance_loan_living_arrangement: LIVING_WITH_PARENTS}
+    benunits:
+      family: {members: [mother, stepfather]}
+      separate: {members: [student]}
+    households:
+      home:
+        members: [mother, stepfather, student]
+        region: NORTH_WEST
+        tenure_type: RENT_FROM_COUNCIL
+  output:
+    maintenance_loan: [0, 0, 4993]
+
+- name: Stepfather of 28 in another family with inferred residence
+  period: 2024
+  absolute_error_margin: 0.01
+  input:
+    people:
+      mother: {age: 42, employment_income: 30000}
+      stepfather: {age: 28, employment_income: 20000}
+      student: {age: 19, in_HE: true, employment_income: 30000}
+    benunits:
+      family: {members: [mother, stepfather]}
+      separate: {members: [student]}
+    households:
+      home:
+        members: [mother, stepfather, student]
+        region: NORTH_WEST
+        tenure_type: RENT_FROM_COUNCIL
+  output:
+    maintenance_loan: [0, 0, 4993]
+
+- name: Stepfather of 33 in another family with entered residence
+  period: 2024
+  absolute_error_margin: 0.01
+  input:
+    people:
+      mother: {age: 43, employment_income: 30000}
+      stepfather: {age: 33, employment_income: 20000}
+      student: {age: 19, in_HE: true, employment_income: 30000, maintenance_loan_living_arrangement: LIVING_WITH_PARENTS}
+    benunits:
+      family: {members: [mother, stepfather]}
+      separate: {members: [student]}
+    households:
+      home:
+        members: [mother, stepfather, student]
+        region: NORTH_WEST
+        tenure_type: RENT_FROM_COUNCIL
+  output:
+    maintenance_loan: [0, 0, 4993]
+
+- name: Stepfather of 33 in another family with inferred residence
+  period: 2024
+  absolute_error_margin: 0.01
+  input:
+    people:
+      mother: {age: 43, employment_income: 30000}
+      stepfather: {age: 33, employment_income: 20000}
+      student: {age: 19, in_HE: true, employment_income: 30000}
+    benunits:
+      family: {members: [mother, stepfather]}
+      separate: {members: [student]}
+    households:
+      home:
+        members: [mother, stepfather, student]
+        region: NORTH_WEST
+        tenure_type: RENT_FROM_COUNCIL
+  output:
+    maintenance_loan: [0, 0, 4993]
+
+- name: Stepfather of 40 in another family with entered residence
+  period: 2024
+  absolute_error_margin: 0.01
+  input:
+    people:
+      mother: {age: 43, employment_income: 30000}
+      stepfather: {age: 40, employment_income: 20000}
+      student: {age: 19, in_HE: true, employment_income: 30000, maintenance_loan_living_arrangement: LIVING_WITH_PARENTS}
+    benunits:
+      family: {members: [mother, stepfather]}
+      separate: {members: [student]}
+    households:
+      home:
+        members: [mother, stepfather, student]
+        region: NORTH_WEST
+        tenure_type: RENT_FROM_COUNCIL
+  output:
+    maintenance_loan: [0, 0, 4993]
+
+- name: Stepfather of 40 in another family with inferred residence
+  period: 2024
+  absolute_error_margin: 0.01
+  input:
+    people:
+      mother: {age: 43, employment_income: 30000}
+      stepfather: {age: 40, employment_income: 20000}
+      student: {age: 19, in_HE: true, employment_income: 30000}
+    benunits:
+      family: {members: [mother, stepfather]}
+      separate: {members: [student]}
+    households:
+      home:
+        members: [mother, stepfather, student]
+        region: NORTH_WEST
+        tenure_type: RENT_FROM_COUNCIL
+  output:
+    maintenance_loan: [0, 0, 4993]
+
+- name: Brother of 34 and parental income 0
+  period: 2024
+  absolute_error_margin: 0.01
+  input:
+    people:
+      father: {age: 55}
+      mother: {age: 47}
+      brother: {age: 34, employment_income: 45000}
+      student: {age: 19, in_HE: true, maintenance_loan_living_arrangement: LIVING_WITH_PARENTS, maintenance_loan_sponsor_income: 0}
+    benunits:
+      family: {members: [father, mother, brother, student]}
+    households:
+      home:
+        members: [father, mother, brother, student]
+        region: NORTH_WEST
+        tenure_type: RENT_FROM_COUNCIL
+  output:
+    maintenance_loan: [0, 0, 0, 8610]
+
+- name: Brother of 34 and parental income 1
+  period: 2024
+  absolute_error_margin: 0.01
+  input:
+    people:
+      father: {age: 55}
+      mother: {age: 47}
+      brother: {age: 34, employment_income: 45000}
+      student: {age: 19, in_HE: true, maintenance_loan_living_arrangement: LIVING_WITH_PARENTS, maintenance_loan_sponsor_income: 1}
+    benunits:
+      family: {members: [father, mother, brother, student]}
+    households:
+      home:
+        members: [father, mother, brother, student]
+        region: NORTH_WEST
+        tenure_type: RENT_FROM_COUNCIL
+  output:
+    maintenance_loan: [0, 0, 0, 8610]
+
+- name: Brother of 34 and parental income omitted
+  period: 2024
+  absolute_error_margin: 0.01
+  input:
+    people:
+      father: {age: 55}
+      mother: {age: 47}
+      brother: {age: 34, employment_income: 45000}
+      student: {age: 19, in_HE: true, maintenance_loan_living_arrangement: LIVING_WITH_PARENTS}
+    benunits:
+      family: {members: [father, mother, brother, student]}
+    households:
+      home:
+        members: [father, mother, brother, student]
+        region: NORTH_WEST
+        tenure_type: RENT_FROM_COUNCIL
+  output:
+    maintenance_loan: [0, 0, 0, 8610]
+
+- name: Brother of 39 and parental income 0
+  period: 2024
+  absolute_error_margin: 0.01
+  input:
+    people:
+      father: {age: 55}
+      mother: {age: 47}
+      brother: {age: 39, employment_income: 45000}
+      student: {age: 19, in_HE: true, maintenance_loan_living_arrangement: LIVING_WITH_PARENTS, maintenance_loan_sponsor_income: 0}
+    benunits:
+      family: {members: [father, mother, brother, student]}
+    households:
+      home:
+        members: [father, mother, brother, student]
+        region: NORTH_WEST
+        tenure_type: RENT_FROM_COUNCIL
+  output:
+    maintenance_loan: [0, 0, 0, 8610]
+
+- name: Brother of 39 and parental income 1
+  period: 2024
+  absolute_error_margin: 0.01
+  input:
+    people:
+      father: {age: 55}
+      mother: {age: 47}
+      brother: {age: 39, employment_income: 45000}
+      student: {age: 19, in_HE: true, maintenance_loan_living_arrangement: LIVING_WITH_PARENTS, maintenance_loan_sponsor_income: 1}
+    benunits:
+      family: {members: [father, mother, brother, student]}
+    households:
+      home:
+        members: [father, mother, brother, student]
+        region: NORTH_WEST
+        tenure_type: RENT_FROM_COUNCIL
+  output:
+    maintenance_loan: [0, 0, 0, 8610]
+
+- name: Brother of 39 and parental income omitted
+  period: 2024
+  absolute_error_margin: 0.01
+  input:
+    people:
+      father: {age: 55}
+      mother: {age: 47}
+      brother: {age: 39, employment_income: 45000}
+      student: {age: 19, in_HE: true, maintenance_loan_living_arrangement: LIVING_WITH_PARENTS}
+    benunits:
+      family: {members: [father, mother, brother, student]}
+    households:
+      home:
+        members: [father, mother, brother, student]
+        region: NORTH_WEST
+        tenure_type: RENT_FROM_COUNCIL
+  output:
+    maintenance_loan: [0, 0, 0, 5716]
+
+- name: Eligibility alone shows a course with entered roles
+  period: 2025
+  absolute_error_margin: 0.01
+  input:
+    people:
+      father: {age: 55, employment_income: 30000, is_claimant_or_partner: true}
+      mother: {age: 47, employment_income: 20000, is_claimant_or_partner: true}
+      student: {age: 19, maintenance_loan_eligible: true, is_claimant_or_partner: false}
+    benunits:
+      family: {members: [father, mother, student]}
+    households:
+      home:
+        members: [father, mother, student]
+        region: NORTH_WEST
+        tenure_type: RENT_FROM_COUNCIL
+  output:
+    maintenance_loan: [0, 0, 5152]
+
+- name: Eligibility alone shows a course with inferred roles
+  period: 2025
+  absolute_error_margin: 0.01
+  input:
+    people:
+      father: {age: 55, employment_income: 30000}
+      mother: {age: 47, employment_income: 20000}
+      student: {age: 19, maintenance_loan_eligible: true}
+    benunits:
+      family: {members: [father, mother, student]}
+    households:
+      home:
+        members: [father, mother, student]
+        region: NORTH_WEST
+        tenure_type: RENT_FROM_COUNCIL
+  output:
+    maintenance_loan: [0, 0, 5152]
+
+- name: Eligibility alone at home in 2026
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    people:
+      father: {age: 55, employment_income: 30000}
+      mother: {age: 47, employment_income: 20000}
+      student: {age: 19, maintenance_loan_eligible: true}
+    benunits:
+      family: {members: [father, mother, student]}
+    households:
+      home:
+        members: [father, mother, student]
+        region: NORTH_WEST
+        tenure_type: RENT_FROM_COUNCIL
+  output:
+    maintenance_loan: [0, 0, 5296]
+
+- name: A clinical placement alone gives no loan
+  period: 2024
+  absolute_error_margin: 0.01
+  input:
+    people:
+      father: {age: 55, employment_income: 30000}
+      mother: {age: 47, employment_income: 20000}
+      student: {age: 19, travel_grant_clinical_placement: true}
+    benunits:
+      family: {members: [father, mother, student]}
+    households:
+      home:
+        members: [father, mother, student]
+        region: NORTH_WEST
+        tenure_type: RENT_FROM_COUNCIL
+  output:
+    maintenance_loan: [0, 0, 0]
