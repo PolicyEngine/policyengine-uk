@@ -40,6 +40,7 @@ from policyengine_uk.variables.gov.dwp.pension_credit.pension_credit_earnings_in
 PENSIONER_UNCOUNTED_INCOME = [
     *TAXED_BUT_NOT_COUNTED_BENEFITS,
     "benefits_in_kind",
+    "overseas_property_income",
     *(source for source in PART_2_OTHER_SOURCES if source != "miscellaneous_income"),
 ]
 

@@ -22,7 +22,8 @@ class housing_benefit_non_dep_deduction_exempt(Variable):
         "operations (reg 74(7)(g); reg 55(7)(g); "
         "is_away_on_armed_forces_operations); and a hospital patient of more "
         "than 52 weeks (reg 74(7)(f); reg 55(7)(f); "
-        "is_hospital_patient_for_over_52_weeks). Not modelled: "
+        "is_hospital_patient_for_over_52_weeks or "
+        "hospital_linked_stays_exceed_52_weeks). Not modelled: "
         "a working student's summer vacation (reg 74(7)(d)), under-25s on "
         "assessment-phase income-related ESA (no ESA group input), youth "
         "training allowances, a normal home elsewhere, and absence in prison."
@@ -69,6 +70,7 @@ class housing_benefit_non_dep_deduction_exempt(Variable):
             full_time_student
             | away_on_operations
             | lives_elsewhere(person, period)
+            | person("hospital_linked_stays_exceed_52_weeks", period)
             | on_pension_credit
             | (
                 under_age_limit
