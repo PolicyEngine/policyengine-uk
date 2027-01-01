@@ -20,8 +20,9 @@ class uc_LCWRA_element(Variable):
         "Joint claimants who both have limited capability have one element. "
         "When active rebalancing applies to an entered amount or wraps a "
         "reform's formula, a positive amount gives the claimant their cohort's "
-        "rate. Zero or a negative amount counts as £0 and does not reduce "
-        "the rest of the award."
+        "rate. From 2026-27 to 2032-33 zero or a negative amount that is there "
+        "when the simulation is built counts as £0 and does not reduce the "
+        "rest of the award."
     )
     definition_period = YEAR
     unit = GBP
