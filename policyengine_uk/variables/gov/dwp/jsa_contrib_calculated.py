@@ -14,6 +14,14 @@ def _to_pence(amount):
     )
 
 
+def assessed_payable_weeks(person, period, p):
+    """One assessed NI-year pair only, without a calendar-year reset."""
+    return min_(
+        max_(person("jsa_contrib_assessed_payable_weeks", period), 0),
+        p.maximum_payable_weeks,
+    )
+
+
 class jsa_contrib_calculated(Variable):
     value_type = float
     entity = Person
@@ -57,11 +65,7 @@ class jsa_contrib_calculated(Variable):
         weekly_pence = where(
             weekly_pence >= _to_pence(p.minimum_weekly_amount), weekly_pence, 0
         )
-        # One assessed NI-year pair only; this is not a calendar-year reset.
-        payable_weeks = min_(
-            max_(person("jsa_contrib_assessed_payable_weeks", period), 0),
-            p.maximum_payable_weeks,
-        )
+        payable_weeks = assessed_payable_weeks(person, period, p)
         conditions_met = person("jsa_contrib_assessed_conditions_met", period)
         would_claim = person("would_claim_jsa_contrib", period)
         return where(
