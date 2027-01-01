@@ -79,7 +79,9 @@ def shared_calculation(simulation, period, inputs, recalculate=(), keep_choices=
             for variable in recalculate:
                 branch.delete_arrays(variable, period)
             for variable, values in inputs.items():
-                branch.set_input(variable, period, values)
+                # Core may retain the array. Keep its contents in sync with
+                # the key even if the caller reuses its buffer.
+                branch.set_input(variable, period, np.asanyarray(values).copy())
         record = branch._user_input_keys
         # None on core's own simulation, whose record is a plain set.
         changes = getattr(record, "changes", None)

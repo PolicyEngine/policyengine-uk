@@ -256,6 +256,7 @@ def hb_income_tax(
                 # in Northern Ireland (SR 2006/406 reg 31).
                 miscellaneous_disregard * benunit.project(pension_age),
                 adjustment,
+                housing_benefit=True,
             )
             - uncounted_rent_tax
         )
@@ -325,10 +326,13 @@ class housing_benefit_applicable_income(Variable):
         "income once if the claimant's and partner's Part 2 capital totals "
         "more than £10,000, then subtracts the capped separate payment "
         "disregard for Housing Benefit. At £10,000 or less it removes the "
-        "whole tagged private-pension share. Regulation 33(12) disregards "
-        "tax on income taken into account. Within each source the model "
-        "gives counted receipts the allowances first. The regulation does "
-        "not prescribe this order. Tax on disregarded receipts is excluded. "
+        "whole tagged private-pension share. Regulation 33(12) and Northern "
+        "Ireland regulation 31(11) disregard tax on counted income. When "
+        "estimating tax on a disregarded pension share, the model keeps "
+        "full-income allowances and gives counted receipts priority. It "
+        "takes the larger tax difference with and without earnings, capped "
+        "at the share's tax before reductions beneath earnings. The "
+        "regulations do not prescribe this order. "
         "Councils exclude Part 2 capital from the capital limit and tariff "
         "income under HB (SPC) reg 44(2), following DWP HBGM BP1 para P1.210. "
         "Rent for letting part of the home stays income after disregards. "
