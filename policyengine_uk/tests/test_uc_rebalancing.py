@@ -1034,7 +1034,7 @@ def test_repeated_wrappers_keep_protected_award(amount):
     }
     with pytest.warns(uc_reform.UCHealthElementOverrideWarning):
         sim = _build_with_lcwra_amount(situation, "year_key", amount)
-    expected = pytest.approx(PROTECTED_UC_2026_ANNUAL, rel=0, abs=0.01)
+    expected = pytest.approx(PROTECTED_UC_2026_ANNUAL, rel=0, abs=0.001)
     assert sim.calculate("universal_credit", 2026)[0] == expected
     uc_reform.add_universal_credit_reform(sim)
     for _ in range(2):
@@ -1085,10 +1085,10 @@ def test_repeated_wrappers_respect_entries_and_replacement_formulas(direct, reve
     included = np.array(amounts) > 0
     expected = included * PROTECTED_LCWRA_2026_ANNUAL
     assert sim.calculate("uc_LCWRA_element", 2026) == pytest.approx(
-        expected, rel=0, abs=0.01
+        expected, rel=0, abs=0.001
     )
     assert sim.calculate("universal_credit", 2026) == pytest.approx(
-        SINGLE_OLD_SA_2026_ANNUAL + expected, rel=0, abs=0.01
+        SINGLE_OLD_SA_2026_ANNUAL + expected, rel=0, abs=0.001
     )
     np.testing.assert_array_equal(
         sim.calculate("is_uc_benefit_cap_exempt_specified_benefit", 2026), included
