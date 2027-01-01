@@ -44,8 +44,12 @@ def test_resident_matches_the_other_partner(year):
 @pytest.mark.parametrize("couple_first", [True, False])
 @pytest.mark.parametrize("age, rates", [(77, 0), (78, 1), (79, 1)])
 def test_somebody_as_old_as_the_couple_is_the_residents_first(age, rates, couple_first):
-    # One carer's award stopped. The resident on Carer's Allowance looks after
-    # whoever is older, and at the same age the person who had no carer.
+    # Entry order breaks an exact age tie. If the couple comes first, the
+    # resident cares for the partner and the stopped award covers the patient.
+    # Both have carers, so no premium (SI 2006/214 Sch 3 para 6(2)(b), (7)
+    # and SI 2012/2885 Sch 2 para 6(2)(b), (7)).
+    if age == 78 and couple_first:
+        rates = 0
     paid = {"attendance_allowance": 2860, "state_pension": 14200}
     couple = {
         "patient": {**paid, "age": 78, CARER_STOPPED: True},

@@ -14,8 +14,9 @@ class young_carer_grant_last_application(Variable):
         "the grant of that year. Use the application date even if payment "
         "came later. Zero means unknown: with a birthday entered, the model "
         "then assumes an application on the first possible day and one a year "
-        "after each grant. For a first application, enter any day more than a "
-        "year earlier, such as 20191021. "
+        "after each grant when eligible. For a first application, enter "
+        "20180101. A date from 21 October 2019 counts as a real grant when "
+        "partners share a care recipient. "
         "Enter this separately each year, with the birthday for exact timing."
     )
     reference = "https://www.legislation.gov.uk/ssi/2019/324/regulation/7"
