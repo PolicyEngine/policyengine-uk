@@ -69,7 +69,8 @@ def pay_and_profit(pence, count):
 def test_earnings_of_exactly_the_higher_limit_are_exempt(year):
     families, expected = [], []
     year_pence = round(HIGHER_LIMIT[year] * 100) * 52
-    for pence, working in ((-1, False), (0, False), (1, True)):
+    # Reg 3(a) disregards fractions until the first whole weekly penny.
+    for pence, working in ((-1, False), (0, False), (51, False), (52, True)):
         for number, parts in enumerate(pay_and_profit(year_pence + pence, 60)):
             families.append(([worker(*parts)], {}, {"region": NATIONS[number % 4]}))
             expected.append(working)
@@ -82,23 +83,27 @@ def test_the_case_in_the_issue_and_the_lower_limit():
     families = [
         # £2,328.10 + £8,253.90 = £10,582.00, 52 weeks of £203.50.
         ([worker(232_810, 825_390)], {}, {}),
-        ([worker(232_810, 825_391)], {}, {}),
+        ([worker(232_810, 825_441)], {}, {}),
+        ([worker(232_810, 825_442)], {}, {}),
         # At 16 hours or more only the £20 a week limit is left: £1,040 a year.
         ([worker(33_333, 70_667, hours=20)], {}, {}),
-        ([worker(33_333, 70_668, hours=20)], {}, {}),
+        ([worker(33_333, 70_718, hours=20)], {}, {}),
+        ([worker(33_333, 70_719, hours=20)], {}, {}),
         ([worker(232_810, 825_390, hours=16)], {}, {}),
         # A loss counts as nil, so the pay alone is at the limit.
         ([worker(1_058_200, -300_000)], {}, {}),
-        ([worker(1_058_201, -300_000)], {}, {}),
+        ([worker(1_058_251, -300_000)], {}, {}),
+        ([worker(1_058_252, -300_000)], {}, {}),
         ([worker(0, 0)], {}, {}),
         # A partner's earnings are not the claimant's.
         ([worker(232_810, 825_390), worker(900_000, 0)], {}, {}),
     ]
     simulation = simulate(2026, families)
     result = of_first_members(simulation, WORKING, 2026, families)
-    np.testing.assert_array_equal(
-        result, [False, True, False, True, True, False, True, False, False]
-    )
+    # Equality and 51p over pass, 52p over fails under reg 3(a).
+    boundary = [False, False, True]
+    expected = boundary + boundary + [True] + boundary + [False, False]
+    np.testing.assert_array_equal(result, expected)
 
 
 def test_a_reformed_wage_moves_the_exact_limit():
@@ -112,7 +117,8 @@ def test_a_reformed_wage_moves_the_exact_limit():
         country_id="uk",
     )
     families, expected = [], []
-    for pence, working in ((1_081_600, False), (1_081_601, True)):
+    # Reg 3(a) still disregards 51p / 52 after the wage reform.
+    for pence, working in ((1_081_600, False), (1_081_651, False), (1_081_652, True)):
         for parts in pay_and_profit(pence, 60):
             families.append(([worker(*parts)], {}, {}))
             expected.append(working)

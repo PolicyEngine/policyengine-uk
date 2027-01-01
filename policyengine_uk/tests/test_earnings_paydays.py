@@ -37,7 +37,8 @@ def test_contracted_out_carer(home):
     "pay, pension, primary, band, annual, award",
     [
         # Reg 96(3): pay less twelve actual payments and half the pension.
-        (9024, 7090.20, 5.88, None, 5408.3400, 0),
+        # Reg 3(a): £5408.34 / 52 = £104.0065 counts as £104.
+        (9024, 7090.20, 5.88, None, 5408.3400, 4800),
         (9024, 7090.88, 5.88, None, 5408.0000, 4800),
         (9024, 7091.40, 5.88, None, 5407.7400, 4800),
         (9024, 6464.92, 5.88, None, 5720.9800, 0),
@@ -120,6 +121,7 @@ def test_annual_halfpenny(year, higher, paid_pension, hours):
             person.update(age=35, hours_worked=hours * 52, esa_income_reported=4800)
             families.append(([person], {"would_claim_uc": False}, {}))
     sim = simulate(year, families)
+    # Reg 3(a) disregards the annual halfpenny divided by 52.
     np.testing.assert_array_equal(
-        sim.calculate("esa_income", year), [4800] * len(cases) + [0] * len(cases)
+        sim.calculate("esa_income", year), [4800] * len(families)
     )

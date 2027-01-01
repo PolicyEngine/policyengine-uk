@@ -1,8 +1,8 @@
 from policyengine_uk.model_api import *
 
-# Unrounded notional tax can put equality about £0.0026 high per year.
-# Half an odd penny of pension (£0.005) is a genuine excess under reg 45.
-ANNUAL_EARNINGS_TOLERANCE_GBP = 0.004
+from policyengine_uk.variables.gov.dwp.carers_allowance_weekly_earnings_above_limit import (
+    weekly_earnings_pence,
+)
 
 
 class esa_income_claimant_remunerative_work(Variable):
@@ -18,7 +18,8 @@ class esa_income_claimant_remunerative_work(Variable):
         "work in reg 40(2)(f) that its inputs can identify: work with "
         "earnings of no more than the lower limit in any week, whatever the "
         "hours (reg 45(2)), and work of less than 16 hours a week with "
-        "earnings of no more than the higher limit (reg 45(4)). Before 3 "
+        "earnings of no more than the higher limit (reg 45(4)). A fraction "
+        "of a penny a week is disregarded (reg 3(a)). Before 3 "
         "April 2017, reg 45(4) also limited such work to a 52-week period "
         "unless the claimant had limited capability for work-related "
         "activity; that limit is not modelled. The other reg 40(2) work is "
@@ -37,19 +38,17 @@ class esa_income_claimant_remunerative_work(Variable):
         "https://www.legislation.gov.uk/ukpga/2007/5/schedule/1/paragraph/6",
         "https://www.legislation.gov.uk/uksi/2008/794/regulation/40",
         "https://www.legislation.gov.uk/uksi/2008/794/regulation/41",
+        "https://www.legislation.gov.uk/uksi/2008/794/regulation/3",
         "https://www.legislation.gov.uk/uksi/2008/794/regulation/45",
     )
 
     def formula(person, period, parameters):
         exempt_work = parameters(period).gov.dwp.ESA.exempt_work
 
-        def annual(weekly):
-            return np.asarray(weekly, dtype=np.float64) * WEEKS_IN_YEAR
-
-        earnings = annual(person("esa_exempt_work_earnings", period))
+        earnings = weekly_earnings_pence(person("esa_exempt_work_earnings", period))
 
         def within(limit):
-            return earnings <= annual(limit) + ANNUAL_EARNINGS_TOLERANCE_GBP
+            return earnings <= np.rint(np.asarray(limit, dtype=np.float64) * 100)
 
         hours = person("esa_income_remunerative_work_hours", period)
         # Reg 45(2): earnings of no more than the lower limit (with no
