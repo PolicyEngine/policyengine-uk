@@ -37,16 +37,18 @@ class pension_credit_non_dependant_exception(Variable):
         "partner still brings a deduction. "
         "CO_OWNER: someone who owns the home together with the claimant or "
         "partner. The co-owner's partner brings no deduction either. A co-owner "
-        "who pays part of the costs can have that part entered in "
-        "pension_credit_eligible_housing_costs instead, and then also shares the "
-        "deductions for other people. "
+        "whose family enters eligible costs or qualifying mortgage debt is "
+        "recognised automatically and shares deductions for other people. Enter "
+        "CO_OWNER as well if another adult in the home has leave pay or a "
+        "reported award, because that can switch the automatic rule off. "
         "HOME_ELSEWHERE: someone who stays with the claimant but whose home is "
         "normally another dwelling. "
         "YOUTH_TRAINING_ALLOWANCE: someone who receives a training allowance "
         "for youth training under section 2 of the Employment and Training Act "
         "1973 or of the Enterprise and New Towns (Scotland) Act 1990. An "
         "apprentice's wage is not such an allowance. "
-        "Nothing else in the model reads this input."
+        "These exceptions also affect the loan when Pension Credit housing "
+        "costs and Support for Mortgage Interest share a deduction."
     )
     reference = (
         "https://www.legislation.gov.uk/uksi/2002/1792/schedule/II/paragraph/1",
