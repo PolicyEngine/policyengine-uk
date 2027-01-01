@@ -204,7 +204,7 @@
 - name: November 2021 London home uses the grant date
   # £600,000 / 1.035 less £125,000, at 1% (FA 2021 s87 relief ended in September).
   period: 2021
-  absolute_error_margin: 0.01
+  absolute_error_margin: 0.001
   input:
     region: LONDON
     rent: 600000
@@ -216,7 +216,7 @@
 - name: Relief changes in July and October only for dated grants
   # FA 2021 s87. At £600,000 the excess is £100k, £350k or £475k.
   period: 2021
-  absolute_error_margin: 0.01
+  absolute_error_margin: 0.001
   input:
     region: [LONDON, LONDON, NORTHERN_IRELAND, LONDON, LONDON]
     sdlt_lease_grant_date: [20210630, 20210701, 20210930, 20211001, 0]
@@ -227,7 +227,7 @@
 - name: A penny either side of each 2021 residential rent threshold
   # 1% of a penny above the threshold is less than a penny of duty.
   period: 2021
-  absolute_error_margin: 0.01
+  absolute_error_margin: 0.001
   input:
     region: [LONDON, LONDON, LONDON, LONDON, LONDON, LONDON, LONDON, LONDON, LONDON]
     sdlt_lease_grant_date: [20210630, 20210630, 20210630, 20210701, 20210701, 20210701, 20211001, 20211001, 20211001]
@@ -238,7 +238,7 @@
 - name: Both values on an extended lease use the November grant bands
   # 1% of £400,000 less 1% of £200,000, with the same nil band deducted twice.
   period: 2021
-  absolute_error_margin: 0.01
+  absolute_error_margin: 0.001
   input:
     region: LONDON
     sdlt_lease_grant_date: 20211101
@@ -250,7 +250,7 @@
 - name: Shop grants either side of the second Table B rate
   # FA 2016 s127. £48,500 plus 1% or 2% of the last £10,000.
   period: 2015
-  absolute_error_margin: 0.01
+  absolute_error_margin: 0.001
   input:
     region: [YORKSHIRE, YORKSHIRE]
     sdlt_lease_grant_date: [20160316, 20160317]
@@ -261,7 +261,7 @@
 - name: Reported shop values with and without the first review exception
   # Table B charges 1% above £150,000 on each supplied NPV.
   period: 2026
-  absolute_error_margin: 0.01
+  absolute_error_margin: 0.001
   input:
     region: [LONDON, LONDON]
     new_non_residential_lease_rent_net_present_value_reported: [332664.21, 379099.47]
@@ -270,7 +270,7 @@
 
 - name: The July 2020 relief starts on the eighth
   period: 2020
-  absolute_error_margin: 0.01
+  absolute_error_margin: 0.001
   input:
     region: [LONDON, LONDON]
     sdlt_lease_grant_date: [20200707, 20200708]
@@ -280,7 +280,7 @@
 
 - name: September relief applies to the couple only
   period: 2022
-  absolute_error_margin: 0.01
+  absolute_error_margin: 0.001
   input:
     people:
       a: {age: 40}
@@ -305,7 +305,7 @@
 
 - name: September relief with the couple entered in reverse order
   period: 2022
-  absolute_error_margin: 0.01
+  absolute_error_margin: 0.001
   input:
     people:
       b: {age: 35}
@@ -330,7 +330,7 @@
 
 - name: Relief ends before the end of the 2024 tax year
   period: 2024
-  absolute_error_margin: 0.01
+  absolute_error_margin: 0.001
   input:
     region: [LONDON, LONDON]
     sdlt_lease_grant_date: [20250331, 20250401]
