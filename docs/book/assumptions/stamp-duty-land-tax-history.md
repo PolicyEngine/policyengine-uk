@@ -136,7 +136,7 @@ previous net present value, including the part in the nil band, in
 The model applies the same bands to both values and subtracts the earlier tax,
 with a minimum of zero. It does not schedule payments or remember earlier returns.
 It leaves out the surcharge that a non-resident tenant pays on the added years.
-Scotland repays tax if a review finds less due, but the model shows zero.
+Tax is repaid if a review finds less due, but the model shows zero.
 
 For a Leeds shop let from June 2015 at £60,000 a year, use 2015, a term of
 11 and a previous value of £498,996.32 for the first extension after ten years.
@@ -146,15 +146,33 @@ reported value there is no charge.
 
 ### Which bands apply
 
-As for purchases, annual calculations use 30 April from 2015 onwards and
-1 January for earlier years. There is no grant date input. The £175,000
+For SDLT on rent from 2015–16, enter the effective date of the original
+grant in `sdlt_lease_grant_date` as an eight-digit number. For example, use
+`20211101` in 2021 for a grant on 1 November 2021. The date must fall in
+the selected tax year (6 April to 5 April). It selects the bands for both
+residential and business rent, including the value already charged on a
+continuation. Calculate grants on different dates separately. Leave the date
+out if the buyer elected the old rates of March 2016
+([Finance Act 2016 section 127](https://www.legislation.gov.uk/ukpga/2016/24/section/127))
+or for one of several linked leases. Where the rent is exempt or relieved,
+enter no lease: a shared ownership home with first-time buyer relief, a market
+value election, a grant under a divorce order.
+
+With a date, a reform of the rent bands counts only if its key is a whole year
+or a range of dates. A reform keyed by single days, such as
+`{"2023-01-01": 0, "2024-01-01": 0}`, leaves the tax on a dated lease as it is.
+
+With zero or no date, annual calculations use 30 April from 2015 onwards.
+Purchases, LBTT and LTT still use annual bands, and so does the premium of a
+lease: for a business lease of 17 March to 5 April 2016 the total can be up to
+about £5,500 too high. Before 2015 the date input
+has no effect and annual calculations use 1 January. The £175,000
 residential rent threshold from 3 September 2008 through 31 December 2009
 therefore applies to annual 2009 only. By statute it starts on 22 April 2009
 ([Finance Act 2009 section 10](https://www.legislation.gov.uk/ukpga/2009/10/section/10/enacted)).
 Before, SI 2008/2339 exempted most home leases up to that value, but not those
-under 21 years. Changes within a year can matter. If the bands changed between the
-day the model reads and the grant, use a year of the same tax whose reading day
-has the bands of the grant.
+under 21 years. The table compares annual bands with the bands at grant.
+The date input covers the London cases from 2020 onwards in this table.
 
 | Grant | Rent value | Annual model | At grant |
 |---|---:|---:|---:|

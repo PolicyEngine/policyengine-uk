@@ -6,6 +6,7 @@ from policyengine_core.model_api import max_
 from policyengine_uk.utils.capital_valuation import exact_amount
 from policyengine_uk.utils.state_pension import SEPTEMBER_STATUS, split_amount_rows
 from policyengine_uk.utils.supplied_inputs import is_supplied_input
+from policyengine_uk.utils.uc_september import APRIL_TO_AUGUST
 from policyengine_uk.variables.household.demographic.is_before_first_september_following_16th_birthday import (
     is_before_first_september_following_16th_birthday,
 )
@@ -29,14 +30,14 @@ def possible_partner(person, period):
     return ~role & (person("age", period) >= presumed.age_limit)
 
 
-def uc_childcare_charges(benunit, period, *, reconstruct_pennies=False):
+def uc_childcare_charges(benunit, period, *, reconstruct_pennies=False, months=None):
     """The year's charges for children the claimants are responsible for.
 
     UC Regs 2013 reg. 33(1)(a) (NI: SR 2016/216 reg. 34(1)(b)) covers a child
     and a qualifying young person before the 1 September after their 16th
     birthday, "for whom the claimant is responsible". The looked-after
-    input must reflect the exceptions in reg. 4A. The annual model counts
-    the whole tax year in which that September falls. Claimant and partner
+    input must reflect the exceptions in reg. 4A. Return annualised charges
+    before and from September, spread evenly. Claimant and partner
     costs count only if the family has an eligible child, and so do those
     of a possible partner.
     """
@@ -68,7 +69,14 @@ def uc_childcare_charges(benunit, period, *, reconstruct_pennies=False):
     count_only = benunit.all(claimant) & (
         benunit("uc_childcare_element_eligible_children", period) > 0
     )
-    has_child = benunit.any(child) | count_only
     adult = claimant | possible_partner(person, period)
-    parent_costs = adult & benunit.project(has_child)
-    return benunit.sum(charges * (parent_costs | child))
+
+    def total(eligible):
+        has_child = benunit.any(eligible) | count_only
+        parent_costs = adult & benunit.project(has_child)
+        return benunit.sum(charges * (parent_costs | eligible))
+
+    if months is None:
+        months = person("uc_pre_september_periods", period)
+    eligible = child & (months > 0)
+    return np.stack([total(eligible), total(eligible & (months != APRIL_TO_AUGUST))])

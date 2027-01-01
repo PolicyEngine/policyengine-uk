@@ -8,6 +8,7 @@ graph acyclic.
 
 from policyengine_uk.model_api import *
 from policyengine_uk.utils.benefit_cap import uc_cap_exempt_share
+from policyengine_uk.utils.uc_september import period_total
 from policyengine_uk.variables.gov.dwp.universal_credit._assessment_periods import (
     adds_up,
     allowance_adjustment_by_period,
@@ -137,9 +138,9 @@ def uc_reductions_by_period(benunit, period, parameters, *, apply_grace=True):
     cap_reduction = benunit("uc_benefit_cap_reduction", period)
     capped = benefit_cap_reductions_by_period(benunit, period, awards)
     capped = where(
-        adds_up(capped, cap_reduction),
+        adds_up(capped, cap_reduction, benunit, period),
         capped,
-        spread_over_awards(cap_reduction, awards),
+        spread_over_awards(benunit, period, cap_reduction, awards),
     )
     adjustment = allowance_adjustment_by_period(benunit, period, parameters)
     deductions, cap_reductions = allocate_uc_reductions(
@@ -179,6 +180,8 @@ def uc_reductions(benunit, period, parameters, *, apply_grace=True):
         return deductions, cap_reduction
     known, _, period_deductions, period_cap_reductions = by_period
     return (
-        where(known, period_deductions.sum(axis=0), deductions),
-        where(known, period_cap_reductions.sum(axis=0), cap_reduction),
+        where(known, period_total(benunit, period, period_deductions), deductions),
+        where(
+            known, period_total(benunit, period, period_cap_reductions), cap_reduction
+        ),
     )

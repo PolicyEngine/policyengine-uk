@@ -1,0 +1,115 @@
+- name: The June childcare increase leaves three payable periods in Wales
+  period: 2023
+  absolute_error_margin: 0.001
+  input:
+    people:
+      parent:
+        age: 57
+        employment_income: 6000
+        private_pension_income: 18960
+        student_loan_counted_for_benefits: 0
+      pupil:
+        age: 16
+        current_education: UPPER_SECONDARY
+        childcare_expenses: 20000
+    benunits:
+      family:
+        members: [parent, pupil]
+        would_claim_uc: true
+        uc_has_deduction: false
+    households:
+      home:
+        members: [parent, pupil]
+        region: WALES
+  output:
+    # Reg 22. Only June through August pay 683.74 + 950.92 - 1580.
+    universal_credit: 163.9800
+
+- name: A continuing pupil keeps the April student calendar in Wales
+  period: 2021
+  absolute_error_margin: 0.001
+  input:
+    people:
+      parent:
+        age: 35
+        employment_income: 0
+        private_pension_income: 0
+        student_loan_counted_for_benefits: 10000
+        uc_student_income_assessment_periods: 5
+      pupil:
+        age: 16
+        current_education: UPPER_SECONDARY
+        childcare_expenses: 0
+    benunits:
+      family:
+        members: [parent, pupil]
+        would_claim_uc: true
+        uc_has_deduction: false
+    households:
+      home:
+        members: [parent, pupil]
+        region: WALES
+  output:
+    # Reg 68. September at 694.01 plus six months at 607.34.
+    universal_credit: 4338.0500
+
+- name: No Scottish passport at monthly pension exhaustion
+  period: 2025
+  absolute_error_margin: 0.001
+  input:
+    people:
+      parent:
+        age: 57
+        employment_income: 6000
+        private_pension_income: 13403.39
+        student_loan_counted_for_benefits: 0
+      leaver:
+        age: 16
+        current_education: NOT_IN_EDUCATION
+        childcare_expenses: 1200
+      sibling:
+        age: 2
+        childcare_expenses: 0
+    benunits:
+      family:
+        members: [parent, leaver, sibling]
+        would_claim_uc: true
+        uc_has_deduction: false
+    households:
+      home:
+        members: [parent, leaver, sibling]
+        region: SCOTLAND
+  output:
+    # 13403.39 / 12 rounds to the full 1116.95 maximum.
+    universal_credit: 0.0000
+    scottish_child_payment: 0.0000
+    best_start_foods: 0.0000
+
+- name: The Northern Ireland award ends before the December qualifying week
+  period: 2021
+  absolute_error_margin: 0.001
+  input:
+    people:
+      parent:
+        age: 35
+        employment_income: 27000
+        private_pension_income: 0
+        student_loan_counted_for_benefits: 0
+      pupil:
+        age: 16
+        current_education: UPPER_SECONDARY
+        childcare_expenses: 20000
+    benunits:
+      family:
+        members: [parent, pupil]
+        would_claim_uc: true
+        uc_has_deduction: false
+    households:
+      home:
+        members: [parent, pupil]
+        region: NORTHERN_IRELAND
+  output:
+    # Five payments of 508.65 and none in December.
+    universal_credit: 2543.2500
+    num_uc_award_months: 5
+    northern_ireland_energy_payment: 0.0000
