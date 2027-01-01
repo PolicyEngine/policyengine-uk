@@ -344,10 +344,9 @@ def test_what_a_person_with_descriptors_enters_beside_them(region, component):
 
 
 @pytest.mark.parametrize("component", ["dl", "m"])
-def test_anothers_category_still_hides_total_points_without_descriptors(component):
-    # A person with neither descriptors nor activity points is treated as
-    # before those existed. Give everyone in the household a category for the
-    # year, or nobody.
+def test_anothers_category_leaves_total_points_without_descriptors_alone(component):
+    # SI 2013/377 regs 5, 6 and 24. Twelve points give the enhanced rate,
+    # £114.60 for daily living or £80 for mobility, for 52 weeks.
     category, points = f"pip_{component}_category", f"pip_{component}_points"
 
     def award(a):
@@ -367,7 +366,8 @@ def test_anothers_category_still_hides_total_points_without_descriptors(componen
         return simulation.calculate(f"pip_{component}", 2026)[0]
 
     total = {points: {"2026": 12}}
-    assert award(total) == 0
+    expected = {"dl": 5959.2000, "m": 4160.0000}
+    assert award(total) == pytest.approx(expected[component], abs=0.001)
     # Total points count for a person who has a descriptor too.
     assert award({**total, **TWELVE_POINTS[component]}) > 0
 
