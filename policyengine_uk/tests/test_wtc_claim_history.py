@@ -212,8 +212,8 @@ def test_earlier_migration_ended_the_award(name):
     assert sim.calculate("tax_credits", 2024)[0] == 0
 
 
-@pytest.mark.parametrize("hours, claims", [(0, True), (15.99, True), (16, False)])
-def test_no_award_to_keep_without_sixteen_hours(hours, claims):
+@pytest.mark.parametrize("hours, claims", [(0, True), (29.99, True), (30, False)])
+def test_no_award_to_keep_without_thirty_hours(hours, claims):
     # SI 2002/2005 reg 4(1). Universal Credit without earnings: 12 x 393.45.
     sim = low_paid(2024)
     sim.set_input("weekly_hours", 2024, [hours])
@@ -221,6 +221,81 @@ def test_no_award_to_keep_without_sixteen_hours(hours, claims):
     assert sim.calculate("claims_universal_credit", 2024)[0] == claims
     assert sim.calculate("universal_credit", 2024)[0] == pytest.approx(
         4721.4000 if claims else 0, abs=0.01
+    )
+
+
+@pytest.mark.parametrize("reverse", [False, True])
+@pytest.mark.parametrize(
+    "partner_hours, disabled, claims",
+    [(7, False, True), (8, False, False), (0, True, False)],
+)
+def test_parents_who_share_hours(partner_hours, disabled, claims, reverse):
+    people = {
+        "worker": {
+            "age": {2024: 35},
+            "weekly_hours": {2024: 16},
+            "employment_income": {2024: 1_200},
+            "working_tax_credit_reported": {2019: 2_000},
+        },
+        "partner": {
+            "age": {2024: 36},
+            "weekly_hours": {2024: partner_hours},
+            "is_disabled_for_benefits": {2024: disabled},
+        },
+        "child": {"age": {2024: 10}},
+    }
+    members = list(people)[::-1] if reverse else list(people)
+    home = {
+        "members": members,
+        "region": {2024: "WALES"},
+        "tenure_type": {2024: "OWNED_OUTRIGHT"},
+    }
+    sim = Simulation(
+        situation={
+            "people": {name: people[name] for name in members},
+            "benunits": {"b": {"members": members, "is_couple": {2024: True}}},
+            "households": {"h": home},
+        }
+    )
+    # SI 2002/2005 reg 4(1): 24 hours together, or 16 beside a disabled
+    # partner. Else 12 x (£617.60 + £333.33), earnings below the allowance.
+    assert sim.calculate("claims_universal_credit", 2024)[0] == claims
+    assert sim.calculate("universal_credit", 2024)[0] == pytest.approx(
+        11_411.1600 if claims else 0.0000, abs=0.01
+    )
+
+
+def test_award_that_a_payment_ended_leaves_the_default():
+    sim = low_paid(2024)
+    sim.set_input("employment_income", 2024, [6_000])
+    sim.set_input("universal_credit", 2023, [100])
+    # 12 x £393.45 - 55% x £6,000.
+    assert sim.calculate("universal_credit", 2024)[0] == pytest.approx(
+        1_421.4000, abs=0.01
+    )
+
+
+@pytest.mark.parametrize("age, award", [(63, 0.0000), (64, 3456.5500), (65, 3456.5500)])
+def test_earlier_age_grows_until_the_claim(age, award):
+    # Two years pass between the entry and the claim of 2021, when the
+    # qualifying age was 66.
+    choices = {2021: True, 2024: False}
+    sim = carried({2019: age}, {2019: 1_800}, would_claim_uc=choices)
+    assert sim.calculate("working_tax_credit", 2024)[0] == pytest.approx(
+        award, abs=0.001
+    )
+
+
+@pytest.mark.parametrize(
+    "name, value",
+    [("uc_migration_claim", "QUALIFYING"), ("uc_migration_from_tax_credits", True)],
+)
+def test_migration_entered_for_a_month(name, value):
+    sim = low_paid(2024, **{name: {"2024-05": value}})
+    assert sim.calculate("working_tax_credit", 2024)[0] == 0
+    # SI 2014/1230 regs 8 and 48. 12 x (393.45 - 55% x 100).
+    assert sim.calculate("universal_credit", 2024)[0] == pytest.approx(
+        4_061.4000, abs=0.01
     )
 
 
