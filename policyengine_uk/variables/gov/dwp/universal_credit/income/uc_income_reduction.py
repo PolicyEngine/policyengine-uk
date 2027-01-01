@@ -1,10 +1,22 @@
 from policyengine_uk.model_api import *
+from policyengine_uk.utils.benefit_unit import HALF_PENNY
+from policyengine_uk.utils.uc_september import (
+    APRIL_TO_AUGUST,
+    PERIODS,
+    period_total,
+    september_parts,
+    weighted_amount,
+)
 from policyengine_uk.utils.uc_suspension import suspended_months
 from policyengine_uk.variables.gov.dwp.universal_credit._assessment_periods import (
     award_before_student_income,
     counted_student_income,
+    monthly_award_before_student_income,
     stands_as_supplied,
     student_income_reduction,
+)
+from policyengine_uk.variables.gov.dwp.universal_credit.childcare_element.uc_childcare_element import (
+    childcare_adjustment,
 )
 
 
@@ -18,12 +30,60 @@ class uc_income_reduction(Variable):
 
     def formula(benunit, period, parameters):
         p = parameters(period).gov.dwp.universal_credit.means_test
-        earned_income = benunit("uc_earned_income", period)
-        earned_income_reduction = p.reduction_rate * earned_income
-        unearned_income_reduction = benunit("uc_unearned_income", period)
+
+        def annual(group, known_maximum=None):
+            earned = p.reduction_rate * group("uc_earned_income", period)
+            total = earned + group("uc_unearned_income", period)
+            maximum = known_maximum
+            if maximum is None:
+                maximum = group("uc_maximum_amount", period)
+            taken = min_(maximum, total)
+            adjustment = childcare_adjustment(group, period, parameters)
+            if adjustment is not None:
+                # Reg 22 floors the award before adding the months. Use
+                # the ordinary calculation where the floor never binds.
+                difference = maximum.astype(float) + adjustment - total
+                straddles = (difference.min(axis=0) < 0) & (difference.max(axis=0) > 0)
+                if straddles.any():
+                    awards = monthly_award_before_student_income(
+                        group, period, parameters
+                    )
+                    remaining = period_total(group, period, awards)
+                    taken = where(straddles, maximum - remaining, taken)
+            if known_maximum is not None:
+                return taken
+            return np.stack([taken, maximum])
+
+        # Apply the annual floor separately on each side. Where monthly
+        # awards are known, sum them before subtracting from the maximum
+        # so two separately stored reductions cannot lose another penny.
+        parts = september_parts(benunit, period, annual)
         maximum_credit = benunit("uc_maximum_amount", period)
-        total_reduction = earned_income_reduction + unearned_income_reduction
-        reduction = min_(maximum_credit, total_reduction)
+        if parts is None:
+            reduction = annual(benunit, maximum_credit)
+        else:
+            # A student can lose eligibility in September. The annual
+            # maximum still includes the standard allowance, so recover
+            # the award from the maximum and reduction in each part.
+            taken, maximum = weighted_amount(*parts)
+            # When both maxima include the allowance, the two expressions
+            # are equivalent. Keep the original precision in those cases.
+            loses_award = (parts[0][1] > 0) & (parts[1][1] == 0)
+            reduction = where(loses_award, maximum_credit - (maximum - taken), taken)
+            nothing_left = np.all([part[0] == part[1] for part in parts], axis=0)
+            # A fraction of a penny in every month can still passport a
+            # family to Scottish benefits. Check the rounded deductions
+            # only for crossings below half a penny per month on both sides.
+            threshold = MONTHS_IN_YEAR * HALF_PENNY
+            small = np.all([part[1] - part[0] < threshold for part in parts], axis=0)
+            check = small & ~nothing_left
+            if check.any():
+                crossing = benunit.any(
+                    benunit.members(PERIODS, period) == APRIL_TO_AUGUST
+                )
+                before = award_before_student_income(benunit, period, parameters)
+                nothing_left |= check & crossing & (before == 0)
+            reduction = where(nothing_left, maximum_credit, reduction)
         student_income = benunit.sum(
             counted_student_income(benunit, period, parameters)
         )

@@ -332,6 +332,7 @@ ONE_YEAR_FACTS = frozenset(
         "new_residential_lease_rent_net_present_value_already_charged",
         "new_residential_lease_rent_net_present_value_reported",
         "new_residential_lease_term",
+        "sdlt_lease_grant_date",
         "pip_dl_communicating_verbally",
         "pip_dl_dressing_and_undressing",
         "pip_dl_engaging_with_people",

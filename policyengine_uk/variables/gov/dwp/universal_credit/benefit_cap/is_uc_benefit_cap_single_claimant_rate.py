@@ -21,8 +21,8 @@ class is_uc_benefit_cap_single_claimant_rate(Variable):
         "claims as a single person because the other member cannot be a "
         "joint claimant (reg. 3(3)) is a single claimant (ADM E5007 note 3), "
         "although the welfare benefits capped are still the couple's (regs. "
-        "78(2) and 79(1)). A 16-year-old member counts as a qualifying young "
-        "person for the year (reg. 5(1)(a))."
+        "78(2) and 79(1)). The annual flag describes the start of the year. "
+        "The cap is reassessed from September (reg. 5(1)(a))."
     )
     definition_period = YEAR
     reference = (
@@ -53,5 +53,7 @@ class is_uc_benefit_cap_single_claimant_rate(Variable):
         responsible = benunit(
             "is_responsible_for_child_or_qualifying_young_person_for_universal_credit",
             period,
-        ) | has_sixteen_year_old_dependant(benunit, period)
+        ) | has_sixteen_year_old_dependant(
+            benunit, period, excluded=person("uc_pre_september_periods", period) == 0
+        )
         return single_claimant & ~responsible
