@@ -90,3 +90,33 @@ def test_tax_on_counted_pay():
     assert sim.calculate("housing_benefit", 2026) == pytest.approx(
         expected * 2, abs=0.001
     )
+
+
+def test_car_that_withdraws_the_personal_allowance():
+    cases = [
+        couple(
+            NI_LOCATION,
+            dict(
+                private_pension_income=16_500,
+                employment_income=500,
+                employment_income_tax_paid=200,
+                benefits_in_kind=car,
+                part_2_capital_income=0,
+                part_2_capital_value=0,
+            ),
+            reverse,
+            9_000,
+        )
+        for reverse in (False, True)
+        for car in (93_000, 120_000)
+    ]
+    sim = Simulation(situation=situation(2026, cases, rent=13_000))
+    # The car is no income here, but ITA 2007 s 35 still counts it. Income of
+    # £110,000 leaves an allowance of £7,570, and £137,000 leaves none.
+    # Tax on the pension: 20% of £8,930 or of £16,500. The £300 of pay left
+    # after PAYE is within the £520 disregard, so none of it counts.
+    # With the partner's £9,000, income is £23,714 or £22,200.
+    # Rent less 65% of the part above £383.35 a week.
+    assert sim.calculate("housing_benefit", 2026) == pytest.approx(
+        [10_543.1300, 11_527.2300] * 2, abs=0.001
+    )
