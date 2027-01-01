@@ -22,7 +22,9 @@ class is_full_year_category_a_director(Variable):
         "timing or a whole year in category M (under 21) or H (apprentice "
         "under 25). For employer NI in 2022–23, set it for a full-year "
         "director moving from M or H to A on their birthday. Earlier "
-        "month-end payments use the annual bands first."
+        "month-end payments use the annual bands first. Cold Weather Payment "
+        "treats the director as holding office in every year this is true, even "
+        "without pay."
     )
     entity = Person
     definition_period = YEAR
