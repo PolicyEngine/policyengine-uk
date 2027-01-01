@@ -129,6 +129,66 @@ def test_history_does_not_replace_other_years_inputs():
     assert sim.calculate("is_claimant_or_partner", 2021).tolist() == roles.tolist()
 
 
+@pytest.mark.parametrize("year,amount", [(2023, 3231.7800), (2024, 3456.5500)])
+@pytest.mark.parametrize("region", ["NORTH_EAST", "NORTHERN_IRELAND"])
+def test_students_claim_before_2022_left_the_award(year, amount, region):
+    course = {"current_education": {2021: "TERTIARY"}}
+    refused = {"meets_uc_education_condition": {2021: False}}
+    paid = {"universal_credit_reported": {2021: 500}}
+    worker = {
+        "age": {year: 35},
+        "weekly_hours": {year: 31},
+        "self_employment_income": {year: 4800},
+        "working_tax_credit_reported": {2021: 1800},
+    }
+    other = {"age": {year: 35}}
+    # Who is in the family, and whether the claim of 2021 left the award.
+    cases = [
+        ([dict(worker, **course)], True),
+        ([dict(worker, **refused)], True),
+        ([worker], False),
+        ([dict(worker, **course, **paid)], False),
+        ([dict(worker, **course), other], False),
+        ([dict(worker, **course), dict(other, **course)], True),
+    ]
+    people, units, homes = {}, {}, {}
+    for i, (adults, _) in enumerate(cases):
+        names = [f"p{i}_{j}" for j in range(len(adults))]
+        people.update(zip(names, adults))
+        units[f"b{i}"] = {
+            "members": names,
+            "is_married": {2021: len(names) == 2},
+            "would_claim_uc": {2021: True, year: False},
+        }
+        homes[f"h{i}"] = {
+            "members": names,
+            "region": {2021: region},
+            "tenure_type": {2021: "OWNED_OUTRIGHT"},
+        }
+    sim = Simulation(
+        situation={"people": people, "benunits": units, "households": homes}
+    )
+    # WRA 2012 s 4(1)(d), SI 2014/1230 reg 8 before SI 2022/752. Basic and
+    # 30-hour elements, and the second adult's in the last home.
+    couple = {2023: 5574.1800, 2024: 5956.8000}[year]
+    expected = [
+        (couple if len(adults) == 2 else amount) * kept for adults, kept in cases
+    ]
+    assert sim.calculate("working_tax_credit", year) == pytest.approx(
+        expected, abs=0.001
+    )
+
+
+def test_students_claim_from_2022_ends_the_award():
+    sim = household([35])
+    sim.set_input("would_claim_uc", 2021, [False])
+    sim.set_input("would_claim_uc", 2022, [True])
+    sim.set_input("would_claim_uc", 2024, [False])
+    sim.set_input("meets_uc_education_condition", 2022, [False])
+    # SI 2014/1230 reg 8(2B), from 25 July 2022.
+    assert sim.calculate("working_tax_credit", 2024)[0] == 0
+
+
 def test_child_born_after_claim():
     sim = household([35, 2, 34])
     sim.set_input("date_of_birth", 2024, [0, 20220406, 0])

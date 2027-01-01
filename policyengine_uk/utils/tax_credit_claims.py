@@ -152,7 +152,17 @@ def claim_ends_report(benunit, period, *, historical=False):
         return claim
     # SI 2014/1230 reg 8(2)(b) and SR 2016/226 reg 6(2)(b) cover
     # claims even when capital prevents entitlement to UC.
-    return claim & benunit("wtc_terminated_by_universal_credit_claim", period)
+    ends = claim & benunit("wtc_terminated_by_universal_credit_claim", period)
+    if not historical or period.start.year >= 2022 or not ends.any():
+        return ends
+    # Before 25 July 2022 (SI 2022/752 reg 5) a claim ended the award only if
+    # the claimant met the basic conditions, among them not receiving
+    # education (Welfare Reform Act 2012 s 4(1)(d)). As in is_uc_eligible one
+    # claimant is enough. A payment shows that they were met.
+    person = benunit.members
+    claimant = person("is_uc_single_or_joint_claimant", period)
+    meets = claimant & person("meets_uc_education_condition", period)
+    return ends & (paid | ~benunit.any(claimant) | benunit.any(meets))
 
 
 def historical_claim_ends_report(benunit, prior, measured):
