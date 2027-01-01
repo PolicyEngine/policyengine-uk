@@ -12,6 +12,9 @@ description: >-
   sets it to false in later years ends the exemption for Carer Support Payment
   without counting the payment.
 values:
+  # Summing supplied awards can precede the first cap limit. No carer
+  # exemption applied then either. This does not bring the cap into force.
+  0001-01-01: false
   2013-04-15: false
   2016-11-07: true
 metadata:
