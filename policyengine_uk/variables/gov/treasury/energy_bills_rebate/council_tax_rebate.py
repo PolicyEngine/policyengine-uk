@@ -26,7 +26,8 @@ class ebr_council_tax_rebate(Variable):
         "has_council_tax_disabled_band_reduction is supplied. In Scotland "
         "a non-exempt home loses the band award if every adult explicitly "
         "reports no liability, unless any family reports specified or "
-        "temporary accommodation. This preserves the band award for refuges "
+        "temporary accommodation for 2022-23 or for 2021-22, the year that "
+        "holds 14 February 2022. This preserves the band award for refuges "
         "and temporary accommodation without modelling the full separate "
         "route in paragraph 18. The model leaves exempt homes unchanged "
         "and doesn't apply all exemption rules (paragraphs 15 and 16). "
@@ -62,11 +63,13 @@ class ebr_council_tax_rebate(Variable):
         by_reduction = pays_reduction_recipients & receives_reduction
         if p.amount:
             # Circular 2/2022 para 18: protect the existing band award if
-            # any family is in a refuge or temporary accommodation.
+            # any family is in a refuge or temporary accommodation. The day
+            # that counts, 14 February 2022 (para 31), is in the year before.
             scottish = country == country.possible_values.SCOTLAND
+            name = "in_specified_or_temporary_accommodation"
             accommodation = household.members.benunit(
-                "in_specified_or_temporary_accommodation", period
-            )
+                name, period
+            ) | household.members.benunit(name, period.last_year)
             protected = scottish & in_qualifying_band & household.any(accommodation)
             needs_check = in_qualifying_band & ~by_reduction & ~protected
             in_qualifying_band = protected | exclude_nonliable_scottish_residents(

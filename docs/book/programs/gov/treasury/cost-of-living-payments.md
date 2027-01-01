@@ -26,7 +26,8 @@ spike in domestic energy prices. Two strands:
   `has_council_tax_disabled_band_reduction` is supplied. In Scotland, the
   model withholds the band award for a non-exempt home if every adult
   explicitly reports no council tax liability, unless any family reports
-  `in_specified_or_temporary_accommodation`. This approximates the separate
+  `in_specified_or_temporary_accommodation` for 2022–23 or for 2021–22, the
+  year that holds 14 February 2022. This approximates the separate
   route for temporary accommodation, refuges and Housing Support Services
   on 14 February 2022 (Circular 2/2022, paragraph 18). The model only
   preserves an existing band award and cannot identify everyone receiving
