@@ -12,6 +12,7 @@ import pandas as pd
 from policyengine_uk import Simulation
 from policyengine_uk.dynamics.demographics import benunit_age_18_composition
 from policyengine_uk.utils.marginal_rates import marginal_rate_step
+from policyengine_uk.utils.measurement_branches import hold_deduction_status
 
 
 def calculate_derivative(
@@ -59,6 +60,11 @@ def calculate_derivative(
     )
     new_target_values = original_target_values.copy()
 
+    # Keep the measurement inputs local, including the pre-step debt status.
+    parent = sim
+    sim = parent.clone()
+    hold_deduction_status(parent, sim, year)
+
     # Apply the step to each adult sequentially to calculate marginal effects
     for i in range(count_adults):
         gets_pay_rise = np.asarray(adult_index == i + 1)
@@ -81,10 +87,6 @@ def calculate_derivative(
 
     # Set non-adult observations to NaN
     rel_marginal_wages[~np.isin(adult_index, range(1, count_adults + 1))] = np.nan
-
-    # Reset simulation to original state
-    sim.reset_calculations()
-    sim.set_input(input_variable, year, input_variable_values)
 
     return rel_marginal_wages.round(4)
 

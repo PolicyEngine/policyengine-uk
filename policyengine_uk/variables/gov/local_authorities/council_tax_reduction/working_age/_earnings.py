@@ -240,8 +240,8 @@ def working_age_earnings(person, period, parameters):
         ) * (1 - months / MONTHS_IN_YEAR)
     _, _, miscellaneous_tax = _pay_and_miscellaneous_tax(person, period)
     miscellaneous = uc_earned_miscellaneous_income(person, period)
-    # A qualifying payroll report replaces the whole non-trade estimate.
-    # UC then deducted tax on pay alone, even if a reform excluded other income.
+    # Where Universal Credit took the entered payroll tax off, it deducted
+    # nothing for casual work, so no tax on that work is added back.
     _, use_report = uc_payroll_report(person, period, parameters)
     miscellaneous_tax = where(use_report, 0, miscellaneous_tax)
     scotland_universal_credit = max_(
@@ -281,14 +281,30 @@ def working_age_unearned_income_tax(person, period, parameters):
     income, is added (_pay_and_miscellaneous_tax). earned_income_tax
     leaves out the tax that a Gift Aid shortfall brings back. So the part on a
     trade comes out of the tax on earnings here, and what the trade doesn't bear
-    is added as far as it falls on pensions and benefits.
+    is added as far as it falls on pensions, benefits and, in Wales,
+    counted miscellaneous income.
     """
     trade_tax = tax_on_trade_from_withdrawn_allowance(person, period, parameters)
     earnings_tax = person("uc_income_tax_on_earnings", period) - trade_tax
-    withdrawn = min_(
-        tax_on_counted_income_from_withdrawn_allowance(person, period, parameters),
-        max_(0, person("gift_aid_charge", period) - trade_tax),
-    )
+    # WSI 2013/3029 Sch 6 para 17 and Sch 9 para 4. Wales counts gross
+    # non-earnings, but only their taxable part can bear the restored tax.
+    charge = person("gift_aid_charge", period)
+    withdrawn = person.empty_array()
+    if (charge > 0).any():
+        miscellaneous = min_(
+            person("miscellaneous_income_before_trading_allowance", period),
+            max_(0, person("taxable_miscellaneous_income", period)),
+        )
+        wales = is_wales_scheme(person.household("country", period))
+        withdrawn = min_(
+            tax_on_counted_income_from_withdrawn_allowance(
+                person,
+                period,
+                parameters,
+                counted_miscellaneous=where(wales, miscellaneous, 0),
+            ),
+            max_(0, charge - trade_tax),
+        )
     other_non_savings_tax = max_(
         0,
         person("earned_income_tax", period)

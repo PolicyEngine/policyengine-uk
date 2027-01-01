@@ -9,7 +9,10 @@ class non_residential_property_purchased(Variable):
         "purchase (property_purchased) does not imply one: the household's "
         "stock of non-residential property (non_residential_property_value) is "
         "not a purchase, so this is nil unless set directly or by a dataset "
-        "that imputes non-residential purchases."
+        "that imputes non-residential purchases. Enter the price for each year "
+        "in which the household buys non-residential property. Years "
+        "run from 6 April, so enter a purchase made in January to March under "
+        "the year before."
     )
     entity = Household
     definition_period = YEAR

@@ -46,6 +46,7 @@ stops:
   - new_residential_lease_rent_net_present_value_already_charged
   - new_residential_lease_rent_net_present_value_reported
   - new_residential_lease_term
+  - sdlt_lease_grant_date
   - pip_dl_communicating_verbally
   - pip_dl_dressing_and_undressing
   - pip_dl_engaging_with_people
@@ -77,15 +78,19 @@ stops:
   - uc_is_in_pregnancy_or_post_confinement_period
   - uc_is_in_startup_period
   - uc_is_responsible_foster_parent_of_child_under_one
+  - uk_furnished_holiday_let_profit
   - young_carer_grant_care_weeks
   - young_carer_grant_carer_benefit_bar
   - young_carer_grant_last_application
 
 # In HOUSEHOLD_YEAR_SPECIFIC_INPUTS: the same, but only in a household situation.
-# In a dataset this year's recipients stand for each later year's.
+# In a dataset this year's recipients and buyers stand for each later year's.
 stops_in_a_household:
+  - additional_residential_property_purchased
   - maternity_allowance_reported
   - maternity_allowance_weeks
+  - non_residential_property_purchased
+  - property_purchased
   - ssmg_reported
   - statutory_maternity_pay
   - statutory_maternity_pay_weeks
@@ -663,10 +668,6 @@ known_faults:
     - uc_is_foster_parent_or_new_friend_or_family_carer
     - uc_is_temporarily_absent_from_claimant_household
     - working_tax_credit_run_on
-  3268:
-    - additional_residential_property_purchased
-    - non_residential_property_purchased
-    - property_purchased
   3217:
     - bsp_higher_instalments
     - bsp_instalments_received_before_year
