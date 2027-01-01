@@ -1,0 +1,64 @@
+description: >-
+  Price of each kilowatt hour for electricity on a single-rate meter under
+  Ofgem's default tariff cap, for customers paying by Direct Debit, averaged
+  across Great Britain and excluding VAT. The value is Ofgem's annual cap
+  level at benchmark consumption, less the level at nil consumption, divided
+  by the benchmark consumption. Ofgem publishes the pence rates with 5% VAT to
+  September 2026 and no VAT from October 2026, when the temporary zero rate
+  starts (gov.hmrc.vat.domestic_electricity_rate). Ofgem has set the cap to 31
+  March 2027; later dates repeat the last value.
+# Levels are pounds a year per customer, "Total_GB average" (excluding VAT), in
+# sheet "1b Historical level tables" of the Annex 9 workbook, "Other Payment
+# Method": row 28 at nil consumption, row 47 at benchmark consumption.
+# Benchmark consumption is in sheet "Notes", row 91.
+values:
+  # AB47 less AB28: (902.4389 - 190.3173) / 2,700
+  2026-01-01:
+    value: 0.263749
+    metadata:
+      reference:
+        - title: Ofgem, Annex 9 levelised cap levels, 1 January to 31 March 2027, sheet "1b Historical level tables", column AB
+          href: https://www.ofgem.gov.uk/sites/default/files/2026-11/annex-9-levelisation-allowance-methodology-and-levelised-cap-levels.xlsx
+        - title: Ofgem, Changes to energy price cap between 1 January and 31 March 2026 (the rate in pence)
+          href: https://www.ofgem.gov.uk/news/changes-energy-price-cap-between-1-january-and-31-march-2026
+  # AC47 less AC28: (833.3451 - 198.8594) / 2,700
+  2026-04-01:
+    value: 0.234995
+    metadata:
+      reference:
+        - title: Ofgem, Annex 9 levelised cap levels, 1 January to 31 March 2027, sheet "1b Historical level tables", column AC
+          href: https://www.ofgem.gov.uk/sites/default/files/2026-11/annex-9-levelisation-allowance-methodology-and-levelised-cap-levels.xlsx
+        - title: Ofgem, Changes to energy price cap between 1 April and 30 June 2026 (the rate in pence)
+          href: https://www.ofgem.gov.uk/news/changes-energy-price-cap-between-1-april-and-30-june-2026
+  # AD47 less AD28: (820.4755 - 198.8073) / 2,500
+  2026-07-01:
+    value: 0.248667
+    metadata:
+      reference:
+        - title: Ofgem, Annex 9 levelised cap levels, 1 January to 31 March 2027, sheet "1b Historical level tables", column AD
+          href: https://www.ofgem.gov.uk/sites/default/files/2026-11/annex-9-levelisation-allowance-methodology-and-levelised-cap-levels.xlsx
+        - title: Ofgem, Changes to energy price cap between 1 July and 30 September 2026 (the rate in pence)
+          href: https://www.ofgem.gov.uk/news/changes-energy-price-cap-between-1-july-and-30-september-2026
+  # AE47 less AE28: (858.2005 - 200.1442) / 2,500
+  2026-10-01:
+    value: 0.263223
+    metadata:
+      reference:
+        - title: Ofgem, Annex 9 levelised cap levels, 1 January to 31 March 2027, sheet "1b Historical level tables", column AE
+          href: https://www.ofgem.gov.uk/sites/default/files/2026-11/annex-9-levelisation-allowance-methodology-and-levelised-cap-levels.xlsx
+        - title: Ofgem, Changes to energy price cap between 1 October and 31 December 2026 (the rate in pence)
+          href: https://www.ofgem.gov.uk/news/changes-energy-price-cap-between-1-october-and-31-december-2026
+  # AF47 less AF28: (1017.1607 - 199.8998) / 2,500
+  2027-01-01:
+    value: 0.326904
+    metadata:
+      reference:
+        - title: Ofgem, Annex 9 levelised cap levels, 1 January to 31 March 2027, sheet "1b Historical level tables", column AF
+          href: https://www.ofgem.gov.uk/sites/default/files/2026-11/annex-9-levelisation-allowance-methodology-and-levelised-cap-levels.xlsx
+        - title: Ofgem, Changes to energy price cap between 1 January and 31 March 2027 (the rate in pence)
+          href: https://www.ofgem.gov.uk/news/changes-energy-price-cap-between-1-january-and-31-march-2027
+metadata:
+  unit: currency-GBP/kWh
+  period: year
+  label: Default tariff cap unit rate, Direct Debit, electricity
+  preserve_calendar_dates: true

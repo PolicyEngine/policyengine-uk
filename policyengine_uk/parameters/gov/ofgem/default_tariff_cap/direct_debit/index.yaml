@@ -1,0 +1,6 @@
+description: >-
+  Default tariff cap rates for customers paying by Direct Debit, which Ofgem's
+  workbooks call "Other Payment Method". The rates are averages across Great
+  Britain; each region has its own.
+metadata:
+  label: Default tariff cap, Direct Debit
