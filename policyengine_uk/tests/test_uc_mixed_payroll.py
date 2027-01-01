@@ -30,7 +30,7 @@ def test_payroll_and_casual_work():
         situation=dict(people=people, benunits=units, households=households)
     )
     net = sim.calculate("uc_individual_earned_income_before_mif", 2026)
-    assert net.tolist() == pytest.approx(expected, abs=0.01)
+    assert net.tolist() == pytest.approx(expected, abs=0.001)
 
 
 def test_scottish_council_tax_reduction_adds_back_no_tax():
@@ -100,10 +100,10 @@ def test_trade_and_partner_keep_their_own_deductions():
     # £400 on profits separately from the £900 paid under reg 55(5)(b).
     net = 15600 + 1500 + 2000 - 900 - 400 - 241.92
     assert sim.calculate("uc_income_tax_on_trade", 2026).tolist() == pytest.approx(
-        [400, 0, 0, 400], abs=0.01
+        [400, 0, 0, 400], abs=0.001
     )
     earnings = sim.calculate("uc_individual_earned_income_before_mif", 2026)
-    assert earnings.tolist() == pytest.approx([net, 0, 0, net], abs=0.01)
+    assert earnings.tolist() == pytest.approx([net, 0, 0, net], abs=0.001)
 
 
 def test_payroll_as_entered_in_all_four_nations():

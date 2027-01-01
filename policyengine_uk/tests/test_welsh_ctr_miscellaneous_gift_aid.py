@@ -49,9 +49,9 @@ def test_gift_aid_on_counted_non_earnings():
     # £2,400 - 20% × (£12,000 - tax - 52 × £101.85).
     awards = sim.calculate("council_tax_benefit", 2026)
     assert awards[:4].tolist() == pytest.approx(
-        [1079.24, 1059.24, 1079.24, 1079.24], abs=0.01
+        [1079.24, 1059.24, 1079.24, 1079.24], abs=0.001
     )
     tax = sim.calculate("council_tax_reduction_working_age_unearned_income_tax", 2026)
     assert tax.tolist() == pytest.approx(
-        [100, 0, 100, 100, 0, 0, 100, 100, 40], abs=0.01
+        [100, 0, 100, 100, 0, 0, 100, 100, 40], abs=0.001
     )
