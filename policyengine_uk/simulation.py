@@ -59,6 +59,7 @@ from policyengine_uk.utils.entered_fractions import (
     mark_entry,
     move_marks,
     record_entered_fractions,
+    replace_childcare_pennies,
 )
 from policyengine_uk.utils.entity_ids import ENTITY_ID_VARIABLES, check_entity_ids
 from policyengine_uk.utils.scenario import ConstructionReformState, Scenario
@@ -662,7 +663,11 @@ class Simulation(CoreSimulation):
         self._tracks_reform_switches = True
 
         self.move_values("capital_gains", "capital_gains_before_response")
+        # This move copies the same pay in float32. Keep the original pennies.
+        pennies = self.__dict__.get("_childcare_pennies")
         self.move_values("employment_income", "employment_income_before_lsr")
+        if pennies:
+            self._childcare_pennies = pennies
         self.move_values(
             "employee_pension_contributions",
             "employee_pension_contributions_reported",
@@ -1206,10 +1211,14 @@ class Simulation(CoreSimulation):
                 else nullcontext(stored)
             )
             # _record_input marks each slot this stores.
-            self._entry_lost_fractions = lost_fractions(value)
+            self._entry_lost_fractions = lost_fractions(
+                value, signed=not built_from_data(self)
+            )
+            self._entry_value = value
             with recording as stored:
                 super().set_input(variable_name, period, value)
         finally:
+            self._entry_value = None
             self._entry_lost_fractions = None
             forget_replaced_model_values(self, variable_name, records)
             if stored and refresh_split:
@@ -1581,6 +1590,9 @@ class Simulation(CoreSimulation):
             period,
             self.__dict__.get("_entry_lost_fractions"),
         )
+        replace_childcare_pennies(
+            self, variable, period, self.__dict__.get("_entry_value")
+        )
         if variable in (
             FLAT_SHARE,
             ADDON_WEEKLY_BASE,
@@ -1589,9 +1601,15 @@ class Simulation(CoreSimulation):
             "is_claimant_or_partner",
             "pip_dl_category",
             "adp_daily_living_category",
+            "council_tax_reduction_liable_person",
+            "statutory_maternity_pay_earnings_related_weeks",
+            "statutory_maternity_pay_later_weeks",
+            "statutory_paternity_pay_paid_weeks",
             "pip_m_category",
             "adp_mobility_category",
             "is_in_full_time_education",
+            "would_claim_uc",
+            "age",
             "maintenance_loan_sponsor_income",
             *COUPLE_INPUTS,
         ):
@@ -2202,6 +2220,7 @@ class Simulation(CoreSimulation):
                 "is_in_full_time_education",
                 "pip_dl_category",
                 "adp_daily_living_category",
+                "age",
                 "pip_m_category",
                 "adp_mobility_category",
             ),

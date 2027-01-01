@@ -1,0 +1,94 @@
+- name: A student's brother is not her dependent child under regulation 42
+  period: 2026
+  input:
+    people:
+      father:
+        age: 50
+        is_parent: true
+      mother:
+        age: 48
+        is_parent: true
+      student:
+        age: 20
+        is_parent: true
+        current_education: TERTIARY
+        childcare_grant_full_time_student: true
+      baby:
+        age: 1
+        is_dependent_child_for_student_support: false
+      brother:
+        age: 10
+        childcare_expenses: 5200
+    benunits:
+      family:
+        members: [father, mother, student, baby, brother]
+        would_claim_uc: false
+    households:
+      home:
+        members: [father, mother, student, baby, brother]
+        region: LONDON
+  output:
+    parents_learning_allowance: [0, 0, 0, 0, 0]
+    childcare_grant: [0, 0, 0, 0, 0]
+
+- name: Neither a grandmother nor a placement qualifies by default under regulation 42
+  period: 2026
+  input:
+    people:
+      grandmother:
+        age: 75
+      student:
+        age: 35
+        is_parent: true
+        current_education: TERTIARY
+      partner:
+        age: 36
+        is_parent: true
+      child:
+        age: 4
+        is_looked_after_by_local_authority: true
+    benunits:
+      family:
+        members: [grandmother, student, partner, child]
+        would_claim_uc: false
+    households:
+      home:
+        members: [grandmother, student, partner, child]
+        region: LONDON
+  output:
+    is_dependent_child_for_student_support: [false, false, false, false]
+    parents_learning_allowance: [0, 0, 0, 0]
+
+- name: A student grandmother can claim for her own son under regulation 45
+  period: 2026
+  absolute_error_margin: 0.001
+  input:
+    people:
+      mother:
+        age: 45
+        is_parent: true
+        current_education: TERTIARY
+        childcare_grant_full_time_student: true
+      father:
+        age: 47
+        is_parent: true
+        employment_income: 9000
+      daughter:
+        age: 20
+        is_parent: true
+      baby:
+        age: 1
+      son:
+        age: 10
+        childcare_expenses: 5200
+    benunits:
+      family:
+        members: [mother, father, daughter, baby, son]
+        would_claim_uc: false
+    households:
+      home:
+        members: [mother, father, daughter, baby, son]
+        region: LONDON
+  output:
+    # 85% of £5,200, with partner pay below the disregard.
+    childcare_grant: [4420.0000, 0.0000, 0.0000, 0.0000, 0.0000]
