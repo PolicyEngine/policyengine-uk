@@ -1650,6 +1650,13 @@ reason = "It reads the National Living Wage on the first day of each assessment 
 until = "Projected rates are dated 1 April or marked as projections, and the function reads the dated values from its parameters argument (https://github.com/PolicyEngine/policyengine-uk/issues/3450)"
 
 [[include.exception]]
+rule = "core.formulas.variable-definitions"
+path = "policyengine_uk/variables/gov/dwp/universal_credit/_assessment_periods.py"
+function = "disabled_child_adjustment"
+finding = "benunit.simulation.tax_benefit_system.variables"
+reason = "A reform can replace a child addition, disability total or maximum with an annual amount equal to the calculated one. Only the variable definition distinguishes that replacement from a monthly entitlement."
+
+[[include.exception]]
 rule = "core.formulas.current-law"
 path = "policyengine_uk/utils/uc_assessment_periods.py"
 function = "assessment_period_values"
