@@ -1,5 +1,3 @@
-from hashlib import blake2b
-
 from policyengine_uk.model_api import *
 from policyengine_uk.utils.child_benefit import (
     child_benefit_charge_percentage,
@@ -8,6 +6,7 @@ from policyengine_uk.utils.child_benefit import (
 from policyengine_uk.utils.entries_for_one_year import entered_for
 from policyengine_uk.utils.exact_parts import exact_from_parts
 from policyengine_uk.utils.household_subset import household_subset
+from policyengine_uk.utils.shared_calculations import _digest
 from policyengine_uk.utils.single_precision import exact_amount_if_unique, source_total
 from policyengine_uk.variables.gov.hmrc.income_tax.net_income import (
     net_income_for_rate_test,
@@ -335,8 +334,8 @@ OUTCOMES = {
 
 
 def inputs_key(inputs):
-    """What tells one case's inputs from another's: each input's values and
-    mask.
+    """What tells one case's inputs from another's: each input's type, shape,
+    values and mask, as the shared calculations compare them (``_digest``).
 
     Amounts are compared in float64, which holds a float32 amount exactly. A
     nil rise in the rate limits can come as the number 0, which leaves the
@@ -346,12 +345,9 @@ def inputs_key(inputs):
     key = []
     for name in sorted(inputs):
         values = np.asanyarray(inputs[name])
-        data = np.ma.getdata(values)
-        if data.dtype.kind == "f":
-            data = data.astype(np.float64)
-        bits = blake2b(data.tobytes())
-        bits.update(np.ma.getmaskarray(values).tobytes())
-        key.append((name, data.dtype.str, data.shape, bits.digest()))
+        if values.dtype.kind == "f":
+            values = values.astype(np.float64)
+        key.append((name, _digest(values)))
     return tuple(key)
 
 
