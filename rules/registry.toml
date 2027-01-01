@@ -1204,6 +1204,13 @@ finding = "formula(person, period, system.parameters, homes & weighed)"
 reason = "Shared helper of the Marriage Allowance and property allowance comparisons. It asks the charge's own formula for the donors whose charge can change the choice, in the comparison's branch. Reading the variable would need a branch of its own for them in each comparison."
 
 [[include.exception]]
+rule = "core.formulas.stored-values"
+path = "policyengine_uk/utils/tax_credit_claims.py"
+function = "entered_above"
+finding = "population.get_holder(name).get_array(period, population.simulation.branch_name)"
+reason = "Only rows supplied for the claim year count. Calculating Universal Credit here would depend on the claim being decided and could turn a calculated award into claim evidence."
+
+[[include.exception]]
 rule = "core.formulas.parameters-argument"
 path = "policyengine_uk/variables/gov/hmrc/income_tax/allowances/uses_property_allowance.py"
 function = "compared_gift_aid_charge"
@@ -1944,6 +1951,22 @@ rules = [
 workflow = ".github/workflows/pr_code_changes.yaml"
 job = "Lint"
 invocation = "policyengine-core check-usage"
+
+# Recording which entries hold a fraction of a penny.
+
+[[include.exception]]
+rule = "core.usage.private-names"
+path = "policyengine_uk/utils/entered_fractions.py"
+finding = "from policyengine_core.simulations._builder_entities import _buffer_period"
+reason = "It records an entry under the period that core stores it for."
+until = "Core says which period it stores an entry for."
+
+[[include.exception]]
+rule = "core.usage.private-names"
+path = "policyengine_uk/utils/entered_fractions.py"
+finding = "from policyengine_core.simulations._builder_entities import _input_key"
+reason = "A year can be entered in several ways. Core makes one key of them, and the record has to use the same key."
+until = "Core says which period it stores an entry for."
 
 # Holding some of the households, once or several times, in a branch.
 
