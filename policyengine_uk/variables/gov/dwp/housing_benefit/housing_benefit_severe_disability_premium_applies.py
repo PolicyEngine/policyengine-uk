@@ -6,7 +6,6 @@ from policyengine_uk.variables.gov.dwp.housing_benefit.housing_benefit_severe_di
     _working_age_hospital_scope,
     hospital_receipt,
     paid_carer_beside_hospital,
-    pension_age_hospital_scope,
 )
 
 
@@ -28,8 +27,10 @@ class housing_benefit_severe_disability_premium_applies(Variable):
         "52 weeks (is_hospital_patient_for_over_52_weeks) no longer resides "
         "with them. For couples only, qualifying receipt includes payments "
         "suspended in hospital under the Housing Benefit premium's GB and "
-        "Northern Ireland working-age rules and GB pension-age rules, unless "
-        "both partners have a carer, paid or stopped by the stay. A Personal "
+        "Northern Ireland working-age rules, unless "
+        "both partners have a carer, paid or stopped by the stay. Pension-age "
+        "couples need both benefits in payment here: their regulation 13D(2)(a) "
+        "can be read to keep the shared rate even beside the premium. A Personal "
         "Independence Payment or Scottish award first made in hospital and never "
         "paid doesn't count (disability_benefit_first_awarded_during_hospital_stay). "
         "An Attendance Allowance or Disability Living Allowance care award "
@@ -68,13 +69,12 @@ class housing_benefit_severe_disability_premium_applies(Variable):
         ) & benunit.any(claimant_or_partner & qualifying)
         # Paragraph 14(5) applies only to the couple condition in (2)(b).
         # Keep actual receipt for the single and resident tests.
-        pa_receipt, wa_receipt, ordinary = hospital_receipt(benunit, period, parameters)
-        if np.any(pa_receipt & claimant_or_partner & ~qualifying):
-            pension = pension_age_hospital_scope(benunit, period)
-            working = _working_age_hospital_scope(benunit, period, parameters)
-            covered = (benunit.project(pension) & pa_receipt) | (
-                benunit.project(working) & wa_receipt
+        _, wa_receipt, ordinary = hospital_receipt(benunit, period, parameters)
+        if np.any(wa_receipt & claimant_or_partner & ~qualifying):
+            working = benunit.project(
+                _working_age_hospital_scope(benunit, period, parameters)
             )
+            covered = working & wa_receipt
             # Paragraph 14(5)(c) and (d) speak of a payment "ceasing"; (e) and (f)
             # name only the rule that stops a running award. A PIP or Scottish
             # award first made in hospital was never paid.
@@ -83,10 +83,14 @@ class housing_benefit_severe_disability_premium_applies(Variable):
             ) | ~person("disability_benefit_first_awarded_during_hospital_stay", period)
             # Paragraph 14(2)(b): no carer, or a carer for only one of them.
             # The stopped carer counts as paid (paragraph 14(5)(b)).
-            hospital_carer = person(
-                "would_be_cared_for_by_carer_benefit_recipient_but_for_hospital_stay",
-                period,
-            ) & (benunit.project(pension) | (benunit.project(working) & ordinary))
+            hospital_carer = (
+                working
+                & ordinary
+                & person(
+                    "would_be_cared_for_by_carer_benefit_recipient_but_for_hospital_stay",
+                    period,
+                )
+            )
             carer = hospital_carer | paid_carer_beside_hospital(
                 benunit, period, hospital_carer
             )
