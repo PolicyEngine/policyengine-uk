@@ -20,4 +20,4 @@ def test_pensioner_with_payroll_tax_and_trust_dividends():
     income = amount(sim, "housing_benefit_applicable_income", 2015)
     assert income / 12 == pytest.approx(18_360 / 12, abs=0.001)
     # £10,400 less 65% of (£18,360 - £166.05 x 52).
-    assert amount(sim, "housing_benefit", 2015) == pytest.approx(4_078.4900, abs=0.01)
+    assert amount(sim, "housing_benefit", 2015) == pytest.approx(4_078.4900, abs=0.001)
