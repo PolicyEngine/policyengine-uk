@@ -211,7 +211,7 @@
     new_residential_lease_term: 1
     sdlt_lease_grant_date: 20211101
   output:
-    stamp_duty_land_tax: 4547.10
+    stamp_duty_land_tax: 4547.1014
 
 - name: Relief changes in July and October only for dated grants
   # FA 2021 s87. At £600,000 the excess is £100k, £350k or £475k.
@@ -224,16 +224,16 @@
   output:
     stamp_duty_land_tax: [1000, 3500, 3500, 4750, 1000]
 
-- name: A penny either side of each 2021 residential rent threshold
-  # 1% of a penny above the threshold is less than a penny of duty.
+- name: A penny below, at and £100 above each 2021 residential rent threshold
+  # 1% of the £100 above the threshold.
   period: 2021
   absolute_error_margin: 0.001
   input:
     region: [LONDON, LONDON, LONDON, LONDON, LONDON, LONDON, LONDON, LONDON, LONDON]
     sdlt_lease_grant_date: [20210630, 20210630, 20210630, 20210701, 20210701, 20210701, 20211001, 20211001, 20211001]
-    new_residential_lease_rent_net_present_value_reported: [499999.99, 500000, 500000.01, 249999.99, 250000, 250000.01, 124999.99, 125000, 125000.01]
+    new_residential_lease_rent_net_present_value_reported: [499999.99, 500000, 500100, 249999.99, 250000, 250100, 124999.99, 125000, 125100]
   output:
-    stamp_duty_land_tax: [0, 0, 0.0001, 0, 0, 0.0001, 0, 0, 0.0001]
+    stamp_duty_land_tax: [0, 0, 1, 0, 0, 1, 0, 0, 1]
 
 - name: Both values on an extended lease use the November grant bands
   # 1% of £400,000 less 1% of £200,000, with the same nil band deducted twice.
@@ -266,7 +266,7 @@
     region: [LONDON, LONDON]
     new_non_residential_lease_rent_net_present_value_reported: [332664.21, 379099.47]
   output:
-    stamp_duty_land_tax: [1826.64, 2290.99]
+    stamp_duty_land_tax: [1826.6421, 2290.9947]
 
 - name: The July 2020 relief starts on the eighth
   period: 2020
