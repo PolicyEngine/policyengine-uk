@@ -14,19 +14,20 @@ class travel_grant_eligible(Variable):
     defined_for = "would_claim_travel_grant"
 
     def formula(person, period, parameters):
-        country = person.household("country", period)
-        in_england = country == country.possible_values.ENGLAND
+        return qualifies_for_travel_grant(person, period)
 
-        abroad_placement = person("travel_grant_abroad_placement", period)
-        clinical_placement = person("travel_grant_clinical_placement", period)
-        receives_nhs_bursary = person(
-            "travel_grant_receives_means_tested_nhs_bursary", period
-        )
-        income_assessed_support = person("travel_grant_income_assessed_support", period)
-        expenses = person("travel_grant_eligible_expenses", period)
 
-        clinical_path = (
-            clinical_placement & income_assessed_support & ~receives_nhs_bursary
-        )
+def qualifies_for_travel_grant(person, period):
+    """Schedule 4 paragraph 10 counts students even if they decline payment.
 
-        return in_england & (abroad_placement | clinical_path) & (expenses > 0)
+    Reg 38(4)(a) bars every grant in a year with a means-tested healthcare
+    bursary, on a placement abroad too."""
+    country = person.household("country", period)
+    in_england = country == country.possible_values.ENGLAND
+    abroad = person("travel_grant_abroad_placement", period)
+    clinical = person("travel_grant_clinical_placement", period) & person(
+        "travel_grant_income_assessed_support", period
+    )
+    bursary = person("travel_grant_receives_means_tested_nhs_bursary", period)
+    expenses = person("travel_grant_eligible_expenses", period)
+    return in_england & (abroad | clinical) & ~bursary & (expenses > 0)
