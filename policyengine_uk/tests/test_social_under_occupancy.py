@@ -823,7 +823,7 @@ def test_work_related_esa_and_a_partners_pay():
     assert amounts["allowance"] == pytest.approx(1_537.15, abs=0.01)
     # The law disregards £1,040 (Sch 4 para 3(2)). £90.50 a week holds no
     # component: £3,440 - 65% x £3,269, also with the allowance entered.
-    assert amounts["disregard"] == pytest.approx(1_315.15, abs=0.01)
+    assert amounts["disregard"] == pytest.approx(1_315.15, abs=0.001)
     assert amounts["both"] == pytest.approx(1_315.15, abs=0.01)
 
 

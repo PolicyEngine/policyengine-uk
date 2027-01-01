@@ -1,6 +1,6 @@
 - name: Credits protect permitted work in a council home with one spare bedroom
   period: 2024
-  absolute_error_margin: 0.01
+  absolute_error_margin: 0.001
   input:
     people:
       parent:
@@ -33,7 +33,7 @@
 
 - name: Without credits the same lone parent keeps the ordinary disregard
   period: 2024
-  absolute_error_margin: 0.01
+  absolute_error_margin: 0.001
   input:
     people:
       parent:
@@ -64,7 +64,7 @@
 
 - name: April 2024 limits are inclusive for earnings and strict for hours
   period: 2024
-  absolute_error_margin: 0.01
+  absolute_error_margin: 0.001
   input:
     age: [45, 45, 45, 45, 45, 45, 45, 45, 45]
     country: [ENGLAND, ENGLAND, ENGLAND, WALES, WALES, WALES, SCOTLAND, SCOTLAND, SCOTLAND]
@@ -80,7 +80,7 @@
 
 - name: Partner allocation follows the worker in either order and stays in the family
   period: 2024
-  absolute_error_margin: 0.01
+  absolute_error_margin: 0.001
   input:
     people:
       a: {age: 45, employment_income: 5200, weekly_hours: 8, receives_limited_capability_for_work_credits: true}
@@ -118,7 +118,7 @@
 
 - name: A calculated ESA disregard leaves a pension excess subject to the taper
   period: 2024
-  absolute_error_margin: 0.01
+  absolute_error_margin: 0.001
   input:
     age: 45
     country: ENGLAND
