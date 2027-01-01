@@ -10,7 +10,12 @@ class uc_owned_land_capital(Variable):
         "Under regulations 46 and 49 of the Universal Credit Regulations 2013 "
         "and their Northern Ireland equivalents, count eligible UK land at "
         "market value less sale expenses and secured debt, floored at zero. "
-        "The input must exclude land disregarded under Schedule 10."
+        "The input must exclude land disregarded under Schedule 10, unless "
+        "uc_reported_capital gives the family's whole capital."
+    )
+    reference = (
+        "https://www.legislation.gov.uk/uksi/2013/376/regulation/46",
+        "https://www.legislation.gov.uk/uksi/2013/376/regulation/49",
     )
     definition_period = YEAR
     unit = GBP

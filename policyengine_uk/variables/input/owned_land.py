@@ -6,9 +6,12 @@ class owned_land(Variable):
     label = "owned land value"
     documentation = (
         "Gross market value of UK land-only plots owned directly by the "
-        "household, separate from the main home. For Universal Credit, leave "
-        "out land used for the claimant's trade and other holdings disregarded "
-        "under Schedule 10. There is no separate trade-use input."
+        "household, separate from the main home. Universal Credit shares it "
+        "equally among the claimants and partners in the home. Where only one "
+        "of them owns it, or the land is used wholly or mainly for the "
+        "claimant's trade or otherwise disregarded under Schedule 10, enter the "
+        "capital that counts for each family in uc_reported_capital, 0 if none "
+        "does. There is no separate trade-use input."
     )
     unit = GBP
     definition_period = YEAR
