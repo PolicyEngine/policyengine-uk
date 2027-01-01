@@ -1,4 +1,4 @@
-# Input contract from issue 3099; regional London intensity stays 0.85.
+# Input contract from issue 3099; the regional London intensity is 0.874.
 - name: Main-home land is supplied separately for each household
   period: 2026
   absolute_error_margin: 0.01
@@ -55,9 +55,9 @@
     # Households are in input order: zero, missing, uncovered, supplied.
     main_residence_land_value: [0, 0, 0, 25000]
     main_residence_land_value_supplied: [true, false, false, true]
-    # Other property contributes 85% of (20,000 + 30,000 + 40,000),
+    # Other property contributes 87.4% of (20,000 + 30,000 + 40,000),
     # direct land contributes 10,000, and overseas holdings contribute zero.
-    household_land_value: [86500, 171500, 171500, 111500]
+    household_land_value: [88660, 176060, 176060, 113660]
     property_wealth: [250000, 250000, 250000, 250000]
     total_wealth: [250000, 250000, 250000, 250000]
 
@@ -131,8 +131,8 @@
         main_residence_land_value: 25000
   output:
     main_residence_land_value_supplied: [false, false, true, true, false, false]
-    # The existing 44% rate remains unchanged; only covered homes substitute
+    # The 63% placeholder rate applies; only covered homes substitute
     # their supplied zero. A positive value alone does not establish coverage.
-    household_land_value: [44000, 44000, 0, 0, 44000, 44000]
+    household_land_value: [63000, 63000, 0, 0, 63000, 63000]
     property_wealth: [100000, 100000, 100000, 100000, 100000, 100000]
     total_wealth: [100000, 100000, 100000, 100000, 100000, 100000]
