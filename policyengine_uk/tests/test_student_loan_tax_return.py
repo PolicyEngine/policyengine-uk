@@ -964,6 +964,42 @@ def test_scottish_loans_had_the_plan_1_threshold_until_april_2021(year, threshol
 
 
 @pytest.mark.parametrize(
+    "year, payroll, annual", [(2024, 444, 630.90), (2025, 348, 354.15)]
+)
+@pytest.mark.parametrize("reverse", [False, True])
+def test_holiday_let_does_not_decide_filing(year, payroll, annual, reverse):
+    # £30,000 pay, £2,000 UK profit. Payroll drops pence each month.
+    # A return counts £32,000 in 2024-25 and £30,000 in 2025-26.
+    borrower = {
+        "age": 35,
+        "employment_income": 30_000,
+        "student_loan_plan": "PLAN_1",
+        "student_loan_balance": 40_000,
+        "property_income": 2_000,
+        "uk_furnished_holiday_let_profit": 2_000,
+    }
+    couple = [dict(borrower, files_tax_return=True), borrower]
+    expected = [annual, payroll]
+    if reverse:
+        couple.reverse()
+        expected.reverse()
+    neighbour = dict(borrower, files_tax_return=False)
+    s = simulate([couple, [neighbour]], year)
+    assert s.calculate("student_loan_repayment", year) == pytest.approx(
+        [*expected, payroll], abs=0.001
+    )
+
+
+def test_uk_holiday_let_profit_is_specific_to_the_tax_year():
+    name = "uk_furnished_holiday_let_profit"
+    years = (2012, 2013, 2014, 2015, 2023, 2030)
+    s = simulate([[{name: dict.fromkeys(years, 2_000)}]], 2023)
+    for year in years:
+        assert s.calculate(name, year)[0] == 2_000
+    assert s.calculate(name, 2024)[0] == 0
+
+
+@pytest.mark.parametrize(
     "dividend, interest, due",
     [
         # A ninth of a penny under £10,000 with the credit: no return.

@@ -104,9 +104,9 @@ def join_couple_entries(simulation):
     role_counts = {}
     for name in COUPLE_INPUTS:
         for period in supplied_input_periods(benunit, name):
-            periods.add(period)
             if period.unit != YEAR or period.size != 1:
                 continue
+            periods.add(period)
             value = supplied_input(benunit, name, period)
             is_enum = name == "relation_type"
             couple = value.possible_values.COUPLE.index if is_enum else True

@@ -17,9 +17,13 @@ rates for a person who was a director throughout the tax year, had one
 employment and was in category A until State Pension age. The input defaults
 to `False` and
 the model does not infer it from salary, dividends or company ownership.
-In other model years, even an explicit `True` leaves the ordinary calculation
-unchanged, with one exception: in 2015–16 it gives a member of a contracted-out
-pension scheme the yearly limits of the rebate. A value entered for one year carries forward to later years, like
+In 2015–16, `True` selects the annual rebate limits for a contracted-out
+director. When the rebate absorbs the calculated contribution, the Class 4
+maximum uses the £8,060 annual primary threshold on pay from liable paydays.
+This calculation assumes one job. It does not apply if you enter primary
+NI for any month or supply qualifying earnings separately.
+In the other years `True` leaves the ordinary calculation unchanged.
+A value entered for one year carries forward to later years, like
 other inputs, so enter `False` for a later year in which it is not so.
 
 Regulation 8(3) also gives the whole-year earnings period to a person who was a

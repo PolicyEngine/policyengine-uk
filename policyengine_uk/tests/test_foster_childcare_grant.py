@@ -16,8 +16,8 @@ from policyengine_uk import Simulation
         ("LONDON", 20_800, 0, None, 12_853.08, 0, True),
         ("LONDON", 0, 20_800, True, 0, 17_680, True),
         ("LONDON", 0, 5_200, False, 0, 0, True),
-        # Without a UC childcare claim the grant already paid on main.
-        ("LONDON", 0, 5_200, None, 0, 4_420, False),
+        # Regulations 42 and 45: 85% of £0 qualifying charges, even without UC.
+        ("LONDON", 0, 5_200, None, 0, 0, False),
         ("WALES", 0, 20_800, None, 0, 0, True),
         ("SCOTLAND", 0, 20_800, None, 0, 0, True),
         ("NORTHERN_IRELAND", 0, 20_800, None, 0, 0, True),

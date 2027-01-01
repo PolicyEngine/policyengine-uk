@@ -1,4 +1,5 @@
 from policyengine_uk.model_api import *
+from policyengine_uk.utils.carried_interest import assessed_without_carried_interest
 from policyengine_uk.utils.legacy_means_test_tax import (
     tax_on_counted_income_from_withdrawn_allowance,
 )
@@ -73,6 +74,11 @@ class legacy_means_test_deducted_income_tax(Variable):
     )
 
     def formula(person, period, parameters):
+        without = assessed_without_carried_interest(
+            person, period, "legacy_means_test_deducted_income_tax"
+        )
+        if without is not None:
+            return without
         # The second term below reads this too. Working it out here first keeps
         # the calculation from nesting one level deeper.
         person("legacy_means_test_uncounted_benefit_income_tax", period)
