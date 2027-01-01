@@ -182,7 +182,9 @@ class esa_exempt_work_earnings(Variable):
         return (exact_net_pay + exact_amount(net_profit)) / WEEKS_IN_YEAR
 
 
-def esa_pay_deductions(person, period, parameters, directors=None):
+def esa_pay_deductions(
+    person, period, parameters, directors=None, *, payday_rates=False
+):
     """PAYE, employee Class 1 and pension contributions allocated to wages.
 
     ``directors`` is the annual schedule for full-year category A directors, or
@@ -223,7 +225,13 @@ def esa_pay_deductions(person, period, parameters, directors=None):
     mca_reduction = person("married_couples_allowance_deduction", period)
     tax_on_pay = max_(0, tax_on_pay - mca_reduction)
     class_1_on_pay = class_1_for_earnings_test(
-        person, period, parameters, exact_amount(pay), directors, use_entered=True
+        person,
+        period,
+        parameters,
+        exact_amount(pay),
+        directors,
+        use_entered=True,
+        payday_rates=payday_rates,
     )
     pension_from_pay = (
         employee_pension + personal_pension - personal_pension_from_profit
