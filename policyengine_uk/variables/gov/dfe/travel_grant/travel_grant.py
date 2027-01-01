@@ -1,4 +1,5 @@
 from policyengine_uk.model_api import *
+from policyengine_uk.utils.supplied_inputs import supplied_rows
 from policyengine_uk.variables.gov.dfe.maintenance_loans.maintenance_loan import (
     complete_steps,
 )
@@ -73,7 +74,10 @@ def contribution_used_by_dependants(person, period, parameters):
         return contribution
     adult = person("adult_dependants_grant_before_contribution", period)
     childcare = childcare_grant_for_contribution(person, period)
-    eligible = person("parents_learning_allowance_eligible", period)
+    # An allowance that is due is never below £50, so £0 entered means none.
+    name = "parents_learning_allowance"
+    none = supplied_rows(person, name, period) & (person(name, period) <= 0)
+    eligible = person("parents_learning_allowance_eligible", period) & ~none
     available = adult + childcare
     if np.any(eligible):
         allowance, protected = learning_allowance_terms(person, period, parameters)

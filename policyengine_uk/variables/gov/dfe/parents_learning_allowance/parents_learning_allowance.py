@@ -42,11 +42,14 @@ class parents_learning_allowance(Variable):
 def childcare_grant_for_contribution(person, period):
     """Childcare Grant that the contribution reduces first (reg 103(b)).
 
-    A calculated award is never above the amount before the contribution. An
-    award entered without its costs shows that the contribution left it over."""
+    A calculated award is never above the amount before the contribution. A
+    positive award entered without its costs shows that the contribution left
+    it over. With the costs the calculation finds the family's one award,
+    which takes up the contribution of one partner only."""
     before = person("childcare_grant_before_contribution", period)
     award = person("childcare_grant", period)
     entered = supplied_rows(person, "childcare_grant", period) & (award > 0)
+    entered &= ~person.benunit.any(before > 0)
     return where(
         entered, max_(before, person("student_support_contribution", period)), before
     )
