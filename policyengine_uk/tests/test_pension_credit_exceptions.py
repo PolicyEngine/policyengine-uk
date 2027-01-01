@@ -12,7 +12,7 @@ def test_tax_credit_closure():
     adult = person(100, pension_credit_protected_weeks=52)
     sim = simulate(2025, [("ENGLAND", [[adult, {"age": 5}]])])
     assert sim.calculate("guarantee_credit", 2025)[0] == pytest.approx(
-        (227.10 + 67.42) * 52, abs=0.01
+        (227.10 + 67.42) * 52, abs=0.001
     )
 
 
@@ -22,7 +22,7 @@ def test_lump_sum_election():
     )
     sim = simulate(2026, [("SCOTLAND", [[adult]])])
     assert sim.calculate("guarantee_credit", 2026)[0] == pytest.approx(
-        (238 - 100) * 52, abs=0.01
+        (238 - 100) * 52, abs=0.001
     )
 
 
@@ -48,7 +48,7 @@ def test_responsibility_before_ranking(reverse):
         ],
     )
     assert sim.calculate("child_minimum_guarantee_addition", 2026).tolist() == (
-        pytest.approx([81.07 * 52, (81.07 + 69.98) * 52], abs=0.01)
+        pytest.approx([81.07 * 52, (81.07 + 69.98) * 52], abs=0.001)
     )
 
 
@@ -90,7 +90,7 @@ def test_protected_weeks(year, limit):
     sim = simulate(year, homes)
     counted = sim.calculate("pension_credit_unclaimed_state_pension_income", year)
     assert counted.tolist() == pytest.approx(
-        [100 * (52 - min(max(w, 0), limit)) for w in weeks], abs=0.01
+        [100 * (52 - min(max(w, 0), limit)) for w in weeks], abs=0.001
     )
 
 
