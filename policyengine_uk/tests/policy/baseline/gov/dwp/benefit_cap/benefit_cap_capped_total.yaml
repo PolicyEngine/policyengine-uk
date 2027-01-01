@@ -661,3 +661,91 @@
     uc_benefit_cap_reduction: 1_980
     housing_benefit_benefit_cap_reduction: 0
     universal_credit: 18_020
+
+- name: London parent electing against payment retains Child Benefit in the UC cap
+  period: 2026
+  absolute_error_margin: 0.001
+  input:
+    people:
+      parent: {age: 35, adjusted_net_income: 120_000}
+      younger: {age: 2}
+      older: {age: 7}
+    benunits:
+      family:
+        members: [parent, younger, older]
+        child_benefit_opts_out: true
+    households:
+      home:
+        members: [parent, younger, older]
+        region: LONDON
+        tenure_type: RENT_FROM_COUNCIL
+        rent: 23_000
+  output:
+    child_benefit: 0
+    # SSAA s.13A, UC regs 80 and 80A. Deduct (27.05 + 17.90) * 52
+    # from the London family limit of 25,323: 22,985.60 a year. A year's
+    # amount of this size is stored in steps of 0.002, so check one month.
+    child_benefit_entitlement: 2_337.40
+    universal_credit: {2026-01: 1_915.4667}
+
+- name: Housing Benefit counts the elected award despite the income disregard
+  period: 2026
+  absolute_error_margin: 0.001
+  input:
+    people:
+      parent: {age: 35, adjusted_net_income: 120_000}
+      child: {age: 5}
+    benunits:
+      family:
+        members: [parent, child]
+        child_benefit_opts_out: true
+        universal_credit_pre_benefit_cap: 0
+        housing_benefit_pre_benefit_cap: 25_000
+        would_claim_housing_benefit: true
+        would_claim_uc: false
+        child_tax_credit: 0
+        income_support: 0
+    households:
+      home:
+        members: [parent, child]
+        region: LONDON
+  output:
+    child_benefit: 0
+    # HB reg 75C(1), (4) and Sch 5 para 65. No amount is assessed
+    # as income, so add the full entitlement of 52 * 27.05.
+    benefit_cap_welfare_benefits: 26_406.60
+    housing_benefit_benefit_cap_reduction: 1_083.60
+
+- name: Supplied Child Benefit counts in both totals before the carer exemption
+  # Test only the sum of entered awards, without applying a cap or
+  # inferring eligibility from the historical parameters.
+  period: 2013
+  absolute_error_margin: 0.001
+  input:
+    age: 35
+    is_uc_assessed_claimant: true
+    is_claimant_or_partner: true
+    jsa_contrib: 0
+    esa_contrib: 0
+    incapacity_benefit: 0
+    sda: 0
+    maternity_allowance: 0
+    widowed_parents_allowance: 0
+    carers_allowance: 0
+    guardians_allowance: 0
+    in_specified_accommodation: false
+    in_specified_or_temporary_accommodation: false
+    benefit_cap_share_of_year_in_operation: 1
+    housing_benefit_widowed_parents_allowance_income: 0
+    child_benefit: 500
+    universal_credit_pre_benefit_cap: 20_000
+    housing_benefit_pre_benefit_cap: 0
+    child_tax_credit: 0
+    income_support: 0
+    claimant_or_partner_jsa_income: 0
+    claimant_or_partner_esa_income: 0
+    jsa_income: 0
+    esa_income: 0
+  output:
+    benefit_cap_welfare_benefits: 20_500
+    uc_benefit_cap_welfare_benefits: 20_500
