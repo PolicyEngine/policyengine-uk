@@ -79,12 +79,59 @@ def test_tax_taken_from_a_small_wage_is_no_income(reverse):
         )
         cases.append(couple(location, worker, reverse, 10_000))
         expected.append(counted)
-    sim = Simulation(situation=situation(2026, cases, rent=13_000))
+    inputs = situation(2026, cases, rent=13_000)
+    # Without this the spouse on £10,000 transfers £1,260 to the worker.
+    for name in ("p5_0", "p5_1"):
+        inputs["people"][name]["makes_marriage_allowance_election"] = {2026: False}
+    sim = Simulation(situation=inputs)
     # Regs 33(12) and 36(2)(a): only the two pensions count.
     assert sim.calculate(HB_INCOME, 2026) == pytest.approx(expected, abs=0.005)
     # £13,000 - 65% x (£20,000 - £383.35 x 52) = £12,957.23.
     assert sim.calculate("housing_benefit", 2026)[:5] == pytest.approx(
         [12_957.2300] * 5, abs=0.005
+    )
+
+
+@pytest.mark.parametrize("reverse", [False, True])
+def test_couple_keeps_its_election_without_the_pay(reverse):
+    rows = [
+        # Location, worker's pension, trade, benefits in kind, payroll tax,
+        # spouse's pension and counted income. Tax of £595.52 is all on the
+        # wage of £3,000. The spouse owes 20% x £2,477.60 = £495.52.
+        # £27,595.20 - £495.52 + £3,000 - £595.52 - £520.
+        (NI_LOCATION, 12_547.60, 0, 0, 595.52, 15_047.60, 28_984.16),
+        # £26,000 - £286 + £3,000 - £486 - £520.
+        (NI_LOCATION, 12_000, 0, 0, 486, 14_000, 27_708),
+        # The spouse transfers £1,260, which costs £247.52 and saves £252.
+        # £26,095.20 - £247.52 + £3,000 - £543.52 - £520.
+        (NI_LOCATION, 13_547.60, 0, 0, 543.52, 12_547.60, 27_784.16),
+        # The first couple with £100 of trade profit, which bears no tax.
+        (LOCATIONS[0], 12_547.60, 100, 0, 595.52, 15_047.60, 29_084.16),
+        # 20% x (£3,000 + £4,000) = £1,400 is taken from the wage.
+        # £25,570 - £86 + £3,000 - £1,400 - £520.
+        (NI_LOCATION, 12_570, 0, 4_000, 1_400, 13_000, 26_564),
+    ]
+    cases = [
+        couple(
+            location,
+            dict(
+                private_pension_income=pension,
+                employment_income=3_000,
+                self_employment_income=trade,
+                benefits_in_kind=car,
+                employment_income_tax_paid=tax,
+            ),
+            reverse,
+            spouse,
+        )
+        for location, pension, trade, car, tax, spouse, _ in rows
+    ]
+    sim = Simulation(situation=situation(2026, cases, rent=13_000))
+    counted = [row[-1] for row in rows]
+    assert sim.calculate(HB_INCOME, 2026) == pytest.approx(counted, abs=0.005)
+    # £13,000 less 65% of counted income above £383.35 x 52.
+    assert sim.calculate("housing_benefit", 2026) == pytest.approx(
+        [7_117.5260, 7_947.0300, 7_897.5260, 7_052.5260, 8_690.6300], abs=0.005
     )
 
 
