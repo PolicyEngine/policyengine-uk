@@ -1,3 +1,11 @@
+## [3.35.24] - 2027-01-01
+
+### Fixed
+
+- Student grants in England now exclude looked-after children by default. In a grandparents’ family, the model measures the 15-year gap from the eldest student parent. An explicit yes for a child closer in age counts for eligibility but still excludes the child’s income. Enter dependency for everyone, as omitted answers read as no. From 2019, Childcare Grant requires an actual Universal Credit award with childcare costs to trigger exclusion, and the model estimates dependants’ income when neither an assessment nor `childcare_grant_household_income` is supplied.
+- Housing Benefit now charges the adult meal rate to the claimant at any age (the member named as claimant, or else the entered head, or else the elder), recognises fractional ages as known birthdays and uses the 6 April midpoint for other undated members aged 16 or 17 when exactly one claimant is named or the ranked claimant is under 16.
+
+
 ## [3.35.23] - 2027-01-01
 
 ### Fixed
