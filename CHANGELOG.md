@@ -1,3 +1,13 @@
+## [3.35.30] - 2027-01-01
+
+### Fixed
+
+- Universal Credit now counts eligible directly owned land after deducting sale costs and secured borrowing.
+- Universal Credit now respects an established carer nomination or a reform's pregnancy formula when deciding whether an earlier pregnancy still exempts a claimant from the minimum income floor.
+- Corrected Scottish Young Carer Grant application dates, including birthdays and anniversaries before 16 November 2025. Partners caring for different people can gain a second grant when both apply before another carer. Partners sharing a recipient can reapply on their own anniversary but must wait until the day after the other partner’s anniversary.
+- When a couple's carer award stops in hospital, Housing Benefit and Council Tax Reduction match resident carers once across the home, excluding everyone whose award stopped and putting a partner with a stated carer before a child. Unless it is entered who has a carer, Housing Benefit then also excludes stated UC carer element recipients before that element counts.
+
+
 ## [3.35.29] - 2027-01-01
 
 ### Fixed
