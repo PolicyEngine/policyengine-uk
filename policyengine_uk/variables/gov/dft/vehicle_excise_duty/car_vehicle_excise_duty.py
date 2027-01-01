@@ -2,12 +2,15 @@ import numpy as np
 
 from policyengine_uk.model_api import *
 from policyengine_uk.utils.pip import (
+    adp_award_category,
+    award_category,
     mobility_for_duty,
     pip_category,
     pip_weeks,
+    scottish_mobility_award_ended,
     standard_mobility_points_for_duty,
 )
-from policyengine_uk.utils.supplied_inputs import supplied_input_periods
+from policyengine_uk.utils.supplied_inputs import supplied_input_periods, supplied_rows
 
 
 class car_vehicle_excise_duty(Variable):
@@ -36,27 +39,46 @@ class car_vehicle_excise_duty(Variable):
         reduction = person("car_ved_reduction", period)
         answers = reduction.possible_values
         rates = parameters(period).gov
-        # A category entered for one person gives everyone else NONE for that year.
-        # Recover standard points hidden by that default for duty only.
+        # The stored categories can read NONE beside another person's entry.
+        # Use the same per-person category as the applicable mobility award.
         pip = person("pip_m_category", period)
         adp = person("adp_mobility_category", period)
         levels = pip.possible_values
+        scottish = rates.social_security_scotland.adult_disability_payment
+        uses_adp = person("uses_adp", period)
+        paid = award_category(person, period, "m")
+        if uses_adp.any():
+            paid = where(
+                uses_adp,
+                adp_award_category(
+                    person,
+                    period,
+                    scottish.mobility.points_thresholds,
+                    "m",
+                    "adp_mobility_category",
+                ),
+                paid,
+            )
         thresholds = rates.dwp.pip.mobility.points_thresholds
         points = pip_category(person, period, thresholds, "m")
-        standard = (points == levels.STANDARD.index) & (pip != levels.ENHANCED)
-        enhanced = False
+        # An entered end of the Scottish award also ends what older points gave.
+        ended = scottish_mobility_award_ended(person, period, uses_adp)
+        standard = (points == levels.STANDARD.index) & (pip != levels.ENHANCED) & ~ended
+        ended = ended & ~supplied_rows(person, "pip_m_category", period)
+        enhanced = paid == levels.ENHANCED.index
         for name, category in [("pip_m_category", pip), ("adp_mobility_category", adp)]:
             levels = category.possible_values
             enhanced = enhanced | (category == levels.ENHANCED)
             for year in [period, *supplied_input_periods(person, name)]:
                 if year.start <= period.start:
                     entered = person(name, year) == levels.STANDARD
+                    if name == "pip_m_category" and year == period:
+                        entered = entered & ~ended
                     standard = standard | (entered & (category != levels.ENHANCED))
         # A person with activity descriptors or points has a category of their own,
         # whatever another person's entry stores for them (#1069).
-        scottish = rates.social_security_scotland.adult_disability_payment
-        uses_adp = person("uses_adp", period)
-        recovered = (pip == levels.NONE) & standard_mobility_points_for_duty(
+        standard = standard & (paid != levels.ENHANCED.index)
+        hidden, recovered = standard_mobility_points_for_duty(
             person, period, rates.dwp.pip, scottish, uses_adp
         )
         pip_own, pip_capped = mobility_for_duty(person, period, rates.dwp.pip, points)
@@ -95,8 +117,15 @@ class car_vehicle_excise_duty(Variable):
             for amount, margin in [(mobility, full / 10), (rest * unexplained, 1)]:
                 at_enhanced_rate = enhanced & (np.abs(amount - full) < margin)
                 standard = standard | ((np.abs(amount) > 0.01) & ~at_enhanced_rate)
+        # Earlier points hidden by a category have their own eligibility
+        # check below, including the date mobility awards began in NI.
+        # An entered mobility amount is judged as an amount instead.
+        for name in ("pip", "pip_m", "adult_disability_payment", "adp_mobility"):
+            entered = supplied_rows(person, name, period)
+            hidden = hidden & ~(entered & (person(name, period) > 0.01))
+        hidden = hidden & (own < 0)
         previous = (reduction == answers.UNKNOWN) & person.household.any(
-            standard & ~capped
+            standard & ~capped & ~hidden
         )
 
         # One twelve-month licence per VED rate year (1 April to 31 March),

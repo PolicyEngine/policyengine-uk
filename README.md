@@ -23,15 +23,19 @@ PolicyEngine UK enhances this dataset by fusing it to other surveys and reweight
 [^1]: Department for Work and Pensions, Office for National Statistics, NatCen Social Research. (2021). Family Resources Survey, 2019-2020. [data collection]. UK Data Service. SN: 8802, http://doi.org/10.5255/UKDA-SN-8802-1
 
 
-## Fast setup instructions (Linux / macOS)
+## Install
 
-1. Run `pip install policyengine-uk`
+To calculate taxes and benefits for a household, install this package:
 
-2. Run `policyengine-uk` and go through the prompt to setup microdata.
+```bash
+pip install policyengine-uk
+```
+
+To estimate effects across the population, use [policyengine.py](https://github.com/PolicyEngine/policyengine.py#population-analysis). Its UK data is private, so you need a Hugging Face token from an account with access.
 
 ## Contact
 
-The primary maintainer for PolicyEngine UK is Nikhil Woodruff, co-founder and CTO of PolicyEngine (nikhil@policyengine.org).
+Report a problem or ask a question in [GitHub issues](https://github.com/PolicyEngine/policyengine-uk/issues), or email hello@policyengine.org.
 
 
 ## Citation

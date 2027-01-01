@@ -7,7 +7,7 @@ import numpy as np
 from policyengine_uk.model_api import *
 from policyengine_uk.utils.excise import fiscal_year_segments
 from policyengine_uk.utils.income_support_spells import income_periods
-from policyengine_uk.utils.supplied_inputs import is_supplied_input
+from policyengine_uk.utils.supplied_inputs import is_supplied_input, supplied_rows
 from policyengine_uk.utils.single_precision import (
     exact_pence,
     exact_weekly_pence,
@@ -125,11 +125,11 @@ class support_for_mortgage_interest_loan(Variable):
         "nearest penny, with half a penny rounded up. Nil before 6 April 2018, "
         "when help with mortgage interest was part of the benefits instead: the "
         "model does not include that. "
-        "Deductions for non-dependants (see "
-        "support_for_mortgage_interest_non_dependant_deductions) all "
-        "come off the loan: the law shares them with other housing costs in the "
-        "benefit, such as service charges, which the model does not have for "
-        "owners. "
+        "Where Pension Credit also covers eligible housing costs, the loan "
+        "and those costs share one deduction for non-dependants in proportion "
+        "to their amounts before the deduction in each interest-rate period, "
+        "unless another adult works 16 hours a week or more and also has leave "
+        "pay or a reported Income Support, JSA or ESA award. "
         "Not modelled: loans for adaptations for a disabled person, which the "
         "limit leaves out, excess income beyond the tariff test on reported "
         "JSA and ESA awards, and the four "
@@ -221,8 +221,7 @@ class support_for_mortgage_interest_loan(Variable):
             max_(0, income_above_guarantee(benunit, period)),
             where(jsa, jsa_excess, where(esa, esa_excess, 0)),
         )
-        # Reg. 14: the deductions that apply to the claimant. The model has no
-        # other housing costs to share them with.
+        # Reg. 14: only the loan's share where Pension Credit also covers costs.
         non_dependants = where(
             legacy | pension_credit,
             exact_weekly_pence(
@@ -286,16 +285,42 @@ class support_for_mortgage_interest_loan(Variable):
                     support & ~entered, max_(0, exact_pence(assessed) - amount), 0
                 )
                 periods.append((exact(first), exact(last), deductions + exact(excess)))
+        rates = parameters.gov.dwp.support_for_mortgage_interest.standard_interest_rate
+        schedule = list(fiscal_year_segments({"standard_interest_rate": rates}, year))
+        # Reg 14 applies to each payment before the nil floor. A single
+        # rate already has its exact weekly deduction in non_dependants.
+        by_rate = None
+        if len(schedule) > 1 and pension_credit.any():
+            from policyengine_uk.variables.gov.dwp.support_for_mortgage_interest.pension_credit_loan_deduction import (
+                deduction_shares,
+                joint_debt,
+            )
+
+            # An entered deduction holds for the whole year.
+            shared = (
+                pension_credit
+                & (joint_debt(benunit, period, parameters) > 0)
+                & ~supplied_rows(
+                    benunit,
+                    "support_for_mortgage_interest_non_dependant_deductions",
+                    period,
+                )
+            )
+            if shared.any() and (non_dependants[shared] > 0).any():
+                by_rate = deduction_shares(benunit, period, parameters)
         payable = start = NIL
-        for rates, share in fiscal_year_segments(
-            {
-                "standard_interest_rate": parameters.gov.dwp.support_for_mortgage_interest.standard_interest_rate
-            },
-            year,
-        ):
+        for index, (rates, share) in enumerate(schedule):
             end = start + Fraction(round(share * days_in_year), days_in_year)
             interest = covered * published_decimal(rates.standard_interest_rate)
+            if by_rate:
+                _, _, part, income = by_rate[index]
+                both = shared & (
+                    benunit("pension_credit_eligible_housing_costs", period) > 0
+                )
+                adjusted = exact(where(both, income, excess_income) + whole_pence(part))
             for first, last, costs in periods:
+                if by_rate:
+                    costs = where(shared[rows], adjusted, costs)
                 payable_share = np.maximum(
                     NIL,
                     np.minimum(last, np.minimum(end, payable_until))

@@ -126,8 +126,8 @@ def test_the_charge_follows_the_smaller_payment():
 
 
 def test_a_child_placed_for_adoption_still_counts():
-    """Reg 16(4) excludes them only while the authority pays for their keep,
-    which the model does not hold."""
+    """Reg 16(4) excludes them only while the authority pays for their keep
+    under a power it lists. Left out, the model assumes that it doesn't."""
     result, _ = simulate(
         2026,
         [("SCOTLAND", [[CARER, dict(age=3, is_placed_for_adoption=True)]])],

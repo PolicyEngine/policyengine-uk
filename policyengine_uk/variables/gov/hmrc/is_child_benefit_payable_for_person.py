@@ -7,18 +7,17 @@ class is_child_benefit_payable_for_person(Variable):
     label = "Child Benefit is payable for this person"
     documentation = (
         "Whether the benefit unit's Child Benefit includes an amount for this "
-        "person: they are its child or qualifying young person, they are not "
-        "a foster child, and Child Benefit is not barred by remunerative "
-        "work. No one is entitled to Child Benefit for a child in the care of "
-        "a local authority (SSCBA 1992 Sch 9 para 1(c); Child Benefit "
-        "(General) Regulations 2006 reg. 18), and the eight weeks and the "
-        "days at home that reg. 16(1) allows do not help a foster carer whom "
-        "the authority pays (reg. 16(3)). So a person flagged "
-        "is_looked_after_by_local_authority, which means placed with this "
-        "family, and under 18 brings no Child Benefit. A child placed for "
-        "adoption (is_placed_for_adoption) still does: they are excluded only "
-        "while the authority pays for their keep (reg. 16(4)), which is not "
-        "an input. Child Benefit is not "
+        "person. Under the Child Benefit (General) Regulations 2006, reg. 18, "
+        "a foster child is excluded if the authority that placed the child (in "
+        "Northern Ireland, any public funds) bears any of the cost of "
+        "accommodation or maintenance. Regulation 16(3)(b) names a duty of the authority in Northern "
+        "Ireland. Regulation 18 still requires public funding there. For a "
+        "child placed for adoption, the exclusion applies while the authority "
+        "pays towards accommodation or maintenance under one of the powers "
+        "that reg. 16(4) lists. With unknown "
+        "placement_public_funding_status we assume funding for foster care "
+        "only. The first eight weeks and days at home under reg. 16(1) are "
+        "not modelled. Child Benefit is not "
         "payable for a qualifying young person 'by virtue of' the terminal "
         "date rule for any week they are in remunerative work (Child Benefit "
         "(General) Regulations 2006 reg. 7(3)). So a young person who "
@@ -62,8 +61,23 @@ class is_child_benefit_payable_for_person(Variable):
         barred = only_through_terminal_date & person(
             "is_in_remunerative_work_for_child_benefit", period
         )
-        return (
+        eligible = (
             person("is_child_or_qualifying_young_person_for_child_benefit", period)
             & ~barred
-            & ~person("is_looked_after_child", period)
         )
+        age_limit = parameters(
+            period
+        ).household.demographic.looked_after_child_age_limit
+        foster = person("is_looked_after_child", period)
+        adoption = person("is_placed_for_adoption", period) & (
+            person("age", period) < age_limit
+        )
+        placed = foster | adoption
+        if not np.any(eligible & placed):
+            return eligible
+        funding = person("placement_public_funding_status", period)
+        status = funding.possible_values
+        excluded = (placed & (funding == status.FUNDED)) | (
+            foster & (funding == status.UNKNOWN)
+        )
+        return eligible & ~excluded

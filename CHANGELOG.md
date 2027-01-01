@@ -1,3 +1,42 @@
+## [3.35.33] - 2027-01-01
+
+### Fixed
+
+- README setup no longer tells readers to run a `policyengine-uk` command, which the package does not have.
+- Universal Credit estimates from the amount of a disability award how much of the year each disabled child addition covers, and can count both rates in one year.
+- The model places assessed contribution-based Jobseeker’s Allowance in whole weeks only where the entries allow it. Otherwise it keeps the present carer benefit amount. Jobseeker’s Allowance cannot share weeks with Maternity Allowance.
+
+  An entered number of payable weeks within the award can change Carer Support Payment as well as its weekly supplements. The model keeps the annual comparison if no start fits that count.
+
+  Scottish carers who enter Carer Support Payment in 2023–24 or 2024–25 no longer receive calculated Carer’s Allowance for the same weeks. Where they also enter earlier Carer’s Allowance entitlement, only weeks beyond a combined 52 weeks are deducted.
+
+  Carer’s Allowance Supplement now counts both parts of a 2023–24 transfer. The model estimates one qualifying payment for an unbroken award of exactly 26 full weeks. Beside assessed Jobseeker’s Allowance it uses the number of weeks that the two share.
+- Share each non-dependant deduction between joint occupiers and between Pension Credit housing costs and Support for Mortgage Interest for each interest-rate period. Explain how to enter an employer-provided college course.
+- Pension-age Housing Benefit now limits the earnings disregard using pay after reported payroll tax in Northern Ireland and when the worker also has self-employment income across the UK.
+
+
+## [3.35.32] - 2027-01-01
+
+### Fixed
+
+- PIP and Adult Disability Payment now use a person's own points or earlier award when someone else in the home supplies an award category. Vehicle duty no longer counts older points after an entered end of the Scottish award.
+- Housing Benefit now applies the social-sector spare-room reduction to assessed work-related ESA awards at age 25 and over and when main phase is confirmed, unless the family has a child, or the other partner has an award without such weeks or limited capability for work-related activity.
+- Gave Gift Aid donors the 2015-16 dividend credit on dividends that lose the personal allowance because of the gift, so they pay less tax.
+  Accounted for the dividend credit when assessing Housing Benefit for pensioners with reported payroll tax.
+  Read income tax parameters at the start of years that begin outside January.
+- Apply the Income Support pensioner premium to mixed-age couples without stacking ordinary or enhanced disability premiums. Count eligible couples’ Working Tax Credit alongside the pensioner premium. In Great Britain, count relevant payments even when the Incapacity Benefit term is unknown and use only the younger adult’s disability for the couple’s disability earnings disregard. Retain the previous Northern Ireland calculation for couples with uncounted payments.
+
+
+## [3.35.31] - 2027-01-01
+
+### Fixed
+
+- With `placement_public_funding_status` entered, Child Benefit counts a foster child for whom the authority pays nothing and leaves out a child placed for adoption whom the authority pays for as a looked-after child.
+- Universal Credit now matches a child's claim history to a responsible adult who isn't in hospital for more than 52 weeks when the parents count in different claims.
+- Scottish non-exempt homes where every adult explicitly reports no council tax liability lose the 2022 and 2026 band payments. In a qualifying band they keep the 2022 Cost of Living Award if any family reports specified or temporary accommodation, including a refuge, for 2022-23 or the year before, or if the entries for the year before show a liable resident, an owner in bands A to D, a council tax bill, Council Tax Reduction or an exempt home.
+- Count couple, marriage and claimant entries in every full year they cover so that couples with a large age gap receive the joint Universal Credit allowance, and the Marriage Allowance follows the entry. Check multi-year single entries for conflicting partners one year at a time.
+
+
 ## [3.35.30] - 2027-01-01
 
 ### Fixed
