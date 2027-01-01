@@ -105,8 +105,15 @@ def test_edinburgh_refuge(year, variable, award):
     # Preserve the existing band boundary until a separate route is modelled.
     home("above", [True], "E")
     home("reduced", [True], "E", reduced=True)
+    # In the refuge on the day that counts, 14 February 2022, and out of it
+    # in the year after (paras 18 and 31).
+    home("left", [False])
+    benunits["left_0"]["in_specified_or_temporary_accommodation"][year - 1] = True
     simulation = Simulation(
         situation={"people": people, "benunits": benunits, "households": households}
     )
     payments = simulation.calculate(variable, year)
-    assert list(payments) == [award, 0.0000, 0.0000, award, award, 0.0000, award]
+    paid, nothing = award, 0.0000
+    assert list(payments) == [
+        *[paid, nothing, nothing, paid, paid, nothing, paid, paid]
+    ]
