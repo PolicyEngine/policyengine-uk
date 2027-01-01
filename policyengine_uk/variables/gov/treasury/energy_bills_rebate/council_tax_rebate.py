@@ -25,9 +25,12 @@ class ebr_council_tax_rebate(Variable):
         "paragraph 12, Wales's condition B). The model pays those homes when "
         "has_council_tax_disabled_band_reduction is supplied. In Scotland "
         "a non-exempt home loses the band award if every adult explicitly "
-        "reports no liability. The model leaves exempt homes unchanged and "
-        "doesn't apply the full exemption rules (paragraphs 15 to 16). "
-        "In Scotland "
+        "reports no liability, unless any family reports specified or "
+        "temporary accommodation. This preserves the band award for refuges "
+        "and temporary accommodation without modelling the full separate "
+        "route in paragraph 18. The model leaves exempt homes unchanged "
+        "and doesn't apply all exemption rules (paragraphs 15 and 16). "
+        "In Scotland, "
         "council_tax_reduction includes the separate reduction for bands E "
         "to H and second adult rebate for excluded working-age students."
     )
@@ -58,8 +61,16 @@ class ebr_council_tax_rebate(Variable):
         receives_reduction = household("council_tax_reduction", period) > 0
         by_reduction = pays_reduction_recipients & receives_reduction
         if p.amount:
-            in_qualifying_band = exclude_nonliable_scottish_residents(
-                household, period, in_qualifying_band & ~by_reduction, country
+            # Circular 2/2022 para 18: protect the existing band award if
+            # any family is in a refuge or temporary accommodation.
+            scottish = country == country.possible_values.SCOTLAND
+            accommodation = household.members.benunit(
+                "in_specified_or_temporary_accommodation", period
+            )
+            protected = scottish & in_qualifying_band & household.any(accommodation)
+            needs_check = in_qualifying_band & ~by_reduction & ~protected
+            in_qualifying_band = protected | exclude_nonliable_scottish_residents(
+                household, period, needs_check, country
             )
         eligible = in_qualifying_band | by_reduction
         # Northern Ireland has no council tax bands, so its input band means

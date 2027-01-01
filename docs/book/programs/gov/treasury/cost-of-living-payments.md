@@ -23,7 +23,14 @@ spike in domestic energy prices. Two strands:
   February 2022. The model reads `council_tax_reduction` for the whole year.
   Councils in all three nations also paid band E homes they charged at band
   D under the disabled band reduction. The model pays those homes when
-  `has_council_tax_disabled_band_reduction` is supplied. In Scotland, Council
+  `has_council_tax_disabled_band_reduction` is supplied. In Scotland, the
+  model withholds the band award for a non-exempt home if every adult
+  explicitly reports no council tax liability, unless any family reports
+  `in_specified_or_temporary_accommodation`. This approximates the separate
+  route for temporary accommodation, refuges and Housing Support Services
+  on 14 February 2022 (Circular 2/2022, paragraph 18). The model only
+  preserves an existing band award and cannot identify everyone receiving
+  housing support. In Scotland, Council
   Tax Reduction includes the separate one for bands E to H (regulation 14A;
   SSI 2016/253) and second adult rebate for excluded working-age students.
   Other second adult rebates require a direct `council_tax_reduction` entry. Northern
@@ -168,16 +175,16 @@ eligible exempt groups through its £8 million discretionary fund. Scotland
 includes some exempt households: in any band where all occupants are under 18,
 care leavers or severely mentally impaired, or the resident is away giving or
 receiving care, and in bands A to D where the exemption is for students. The
-model pays every household in a qualifying band. Survey data hold only main
-homes, so the second homes and empty properties the schemes exclude do not
-arise. The model doesn't check whether a landlord is liable for council tax
-(council tax in the rent), even where a household enters it, or whether an
-exemption rules out the payment, so it pays them, which slightly overstates
-recipients. When
+model withholds Scotland's current-law band payment for a non-exempt home
+when every adult explicitly reports no council tax liability. Temporary
+accommodation does not override this check in 2026–27. A liable adult or
+an omitted answer preserves the band payment. The model does not check
+landlord liability in England or Wales or apply all exemption rules.
+Survey data cover main homes only. When
 `has_council_tax_disabled_band_reduction` is supplied, it pays a band E home
 charged at band D in England and Scotland, and a home in any band in Wales.
-Exempt Scottish households in bands E to H
-are left out too.
+Above band D, a Scottish exemption alone does not trigger a payment in
+the model.
 
 Scotland tests receipt of Council Tax Reduction on 30 November 2026. The model
 reads `council_tax_reduction` for the whole year, so it also pays a household
