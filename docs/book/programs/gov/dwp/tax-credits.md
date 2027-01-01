@@ -40,7 +40,7 @@ Tax Credit asks for (30, or 16 from age 60, for a disabled worker, for a
 lone parent, or in a couple with children who work 24 together), or a Child
 Tax Credit report, and no earlier claim that ended the award. A claim before
 2022 by a full-time student who couldn't get Universal Credit didn't end it:
-enter their education for that year. A worker or
+enter `is_in_full_time_education` and `current_education` for that year. A worker or
 partner whose disability shows only in a benefit counts as having claimed.
 Elsewhere, in other years, and for a family that reports only Child Tax
 Credit, `would_claim_uc` defaults to true, so set it to false in a

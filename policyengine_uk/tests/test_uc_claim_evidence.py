@@ -132,7 +132,10 @@ def test_history_does_not_replace_other_years_inputs():
 @pytest.mark.parametrize("year,amount", [(2023, 3231.7800), (2024, 3456.5500)])
 @pytest.mark.parametrize("region", ["NORTH_EAST", "NORTHERN_IRELAND"])
 def test_students_claim_before_2022_left_the_award(year, amount, region):
-    course = {"current_education": {2021: "TERTIARY"}}
+    course = {
+        "current_education": {2021: "TERTIARY"},
+        "is_in_full_time_education": {2021: True},
+    }
     refused = {"meets_uc_education_condition": {2021: False}}
     paid = {"universal_credit_reported": {2021: 500}}
     worker = {
