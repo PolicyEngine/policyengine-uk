@@ -71,13 +71,13 @@ def test_stopped_single_cannot_take_current_carer(reverse):
     sim = homes(2026, reverse, single=True)
     # Both partners have counted care, (2 - 2) x £86.05 x 52.
     for name in (HB, PREMIUM):
-        assert sim.calculate(name, 2026)[::3] == pytest.approx([0.0000] * 2, abs=0.01)
+        assert sim.calculate(name, 2026)[::3] == pytest.approx([0.0000] * 2, abs=0.001)
     # £10,400 less 65% of (£30,628 - £383.35 x 52).
     assert sim.calculate("housing_benefit", 2026)[::3] == pytest.approx(
-        [3449.0300] * 2, abs=0.01
+        [3449.0300] * 2, abs=0.001
     )
     assert sim.calculate("council_tax_reduction", 2026) == pytest.approx(
-        [861.2400] * 2, abs=0.01
+        [861.2400] * 2, abs=0.001
     )
 
 
@@ -87,7 +87,7 @@ def test_two_allowances_go_to_current_recipients(reverse):
     # The 82-year-old and the partner take the two awards. Both partners
     # still have counted care, so neither has a premium.
     for name in (HB, PREMIUM):
-        assert sim.calculate(name, 2026)[::5] == pytest.approx([0.0000] * 2, abs=0.01)
+        assert sim.calculate(name, 2026)[::5] == pytest.approx([0.0000] * 2, abs=0.001)
 
 
 @pytest.mark.parametrize("reverse", [False, True])
@@ -100,7 +100,7 @@ def test_only_listed_award_takes_a_place(year, nation, working, reverse):
     # UC element also counts in A. One rate is £61.85 x 52 in both years.
     expected = [3216.2000 if year == 2015 else 0.0000, 3216.2000]
     assert sim.calculate(HB, year)[[0, 1, 4, 5]] == pytest.approx(
-        expected * 2, abs=0.01
+        expected * 2, abs=0.001
     )
 
 
@@ -111,5 +111,5 @@ def test_ni_working_age_element_start(year, reverse):
     # SR 2006/405 Sch 4 para 14. £62.45 x 52, then £64.30 x 52.
     expected = [3247.4000, 3247.4000] if year == 2017 else [0.0000, 3343.6000]
     assert sim.calculate(HB, year)[[0, 1, 4, 5]] == pytest.approx(
-        expected * 2, abs=0.01
+        expected * 2, abs=0.001
     )

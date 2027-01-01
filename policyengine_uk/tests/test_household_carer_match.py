@@ -69,7 +69,7 @@ def test_child_has_the_resident_carer(reverse):
     # One stopped carer, no current carer for either adult. £65.85 x 52.
     for name in (HB, PREMIUM):
         assert sim.calculate(name, 2019)[::2] == pytest.approx(
-            [3424.2000, 3424.2000], abs=0.01
+            [3424.2000, 3424.2000], abs=0.001
         )
 
 
@@ -83,7 +83,7 @@ def test_two_couples_share_one_resident(reverse, gap, both):
     rates = [int(second_first), 2 - both - second_first, 1, 2 - both]
     for name in (HB, PREMIUM):
         amounts = sim.calculate(name, 2026)[[0, 1, 3, 4]]
-        assert amounts == pytest.approx([4474.6000 * n for n in rates], abs=0.01)
+        assert amounts == pytest.approx([4474.6000 * n for n in rates], abs=0.001)
 
 
 @pytest.mark.parametrize("override", [False, True])
@@ -91,5 +91,5 @@ def test_direct_answer_wins(override):
     sim = homes(2026, False, override=override, child=True)
     for name in (HB, PREMIUM):
         assert sim.calculate(name, 2026)[0] == pytest.approx(
-            0.0000 if override else 4474.6000, abs=0.01
+            0.0000 if override else 4474.6000, abs=0.001
         )
