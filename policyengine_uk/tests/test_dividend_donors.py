@@ -63,6 +63,39 @@ def test_credit_stops_when_the_reclaim_is_covered(reverse):
     assert values(sim, "income_tax", 2015) == pytest.approx(due + [49.5000], abs=0.001)
 
 
+@pytest.mark.parametrize("reverse", [False, True])
+def test_interest_at_nil_takes_allowances_after_dividends(reverse):
+    # ITA 2007 s. 25(2): the allowance goes to dividends at 10% before
+    # interest at 0%. £3,000 of interest, £70,000 of gross dividends, limit
+    # 31,785 + 33,750 = 65,535. All £10,600 goes to the dividends:
+    # 59,400 x 10% = 5,940, and the reclaim is 6,750. Of the £810 missing,
+    # £313.50 comes at 10% (3,135) and £496.50 at 32.5% (1,527.69). Dividends
+    # in charge 64,062.69, credit 6,406.27: 6,750 - 6,406.27.
+    partial = dict(savings_interest_income=3_000, dividend_income=63_000)
+    # The £8,000 share gift stays deducted (s. 24): £3,000 of it on interest
+    # above the starting band, £5,000 on all the dividends. No dividend comes
+    # into charge, so no credit: the reclaim of £500 is charged (s. 424).
+    share_gift = dict(
+        savings_interest_income=8_000,
+        dividend_income=4_500,
+        charitable_investment_gifts=8_000,
+    )
+    # By law £482.19. The model's income tax gives £5,000 of the allowance to
+    # the interest, and the charge doesn't undo that.
+    full_band = dict(savings_interest_income=5_000, dividend_income=63_000)
+    donors = [
+        dict(**partial, gift_aid=27_000),
+        dict(**share_gift, gift_aid=2_000),
+        dict(**full_band, gift_aid=27_000),
+    ]
+    neighbour = dict(dividend_income=0, gift_aid=0, savings_interest_income=0)
+    homes = [[neighbour, x] if reverse else [x, neighbour] for x in donors]
+    due = values(simulate(2015, homes), "income_tax", 2015)
+    assert due[1 if reverse else 0 :: 2] == pytest.approx(
+        [343.7308, 500.0000, 310.0000], abs=0.001
+    )
+
+
 def test_withdrawal_at_the_raised_basic_limit():
     # £25,428 / 4 = 10% of (£31,785 + £25,428 / 0.8).
     # Another penny leaves £0.00125 at the upper rate before credit.
