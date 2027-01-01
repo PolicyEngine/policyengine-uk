@@ -59,6 +59,7 @@ stops:
   - pip_dl_washing_and_bathing
   - pip_m_moving_around
   - pip_m_planning_and_following_journeys
+  - rate_relief_assessed_excess
   - smi_esa_assessment_phase
   - student_grant_counted_for_benefits
   - student_loan_counted_for_benefits
@@ -224,6 +225,7 @@ carries:
     - has_flexibly_accessed_pension
     - has_non_resident_overnight_carer
     - has_other_council_tax_discount_disregard
+    - has_other_lone_pensioner_allowance_disregard
     - has_transferred_to_adp
     - has_transferred_to_cdp
     - highest_education
@@ -321,6 +323,7 @@ carries:
     - placement_public_funding_status
     - pre_transfer_dla_weekly
     - private_pension_wealth
+    - qualifies_for_domestic_rates_disabled_persons_allowance
     - receives_benefits_in_own_right
     - receives_limited_capability_for_work_credits
     - region
@@ -375,6 +378,7 @@ carries:
     - would_claim_disabled_students_allowance
     - would_claim_extended_childcare
     - would_claim_jsa_contrib
+    - would_claim_lone_pensioner_allowance
     - would_claim_marriage_allowance
     - would_claim_parents_learning_allowance
     - would_claim_pc
@@ -388,6 +392,7 @@ carries:
     - would_claim_uc_childcare
     - would_claim_uc_housing_costs_element
     - would_claim_universal_childcare
+    - would_claim_universal_credit_rate_relief
     - would_claim_wales_childcare_offer
     - would_evade_tv_licence_fee
     - would_receive_aa_or_dla_care_but_for_hospital_stay

@@ -345,6 +345,7 @@ ONE_YEAR_FACTS = frozenset(
         "pip_dl_washing_and_bathing",
         "pip_m_moving_around",
         "pip_m_planning_and_following_journeys",
+        "rate_relief_assessed_excess",
         "smi_esa_assessment_phase",
         "student_grant_counted_for_benefits",
         "student_loan_counted_for_benefits",

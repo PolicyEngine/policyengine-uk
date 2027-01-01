@@ -1,0 +1,10 @@
+description: Share of income above the Universal Credit maximum amount that comes off Rate Relief in Northern Ireland.
+values:
+  2017-09-27: 0.15
+metadata:
+  label: Rate Relief withdrawal rate
+  unit: /1
+  period: year
+  reference:
+    - title: The Rate Relief Regulations (Northern Ireland) 2017, regulation 10(3)(b)
+      href: https://www.legislation.gov.uk/nisr/2017/184/regulation/10
