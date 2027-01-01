@@ -75,11 +75,16 @@ def _valid_assessment(person, period, start, assessed):
 
 
 def standard_mobility_points_for_duty(person, period, pip, adp, uses_adp):
-    """Whose latest own mobility entry is a standard points assessment?"""
+    """Return hidden earlier assessments and those qualifying for half duty.
+
+    A category for someone else can hide even a pre-commencement assessment.
+    Restoring that row must not establish a vehicle reduction in its own right.
+    """
     points = entries(person, "pip_m_points", period, NOT_ASSESSED)
+    hidden = np.zeros(person.count, dtype=bool)
     if not points:
-        return False
-    # Only duty distinguishes an entered NONE from an omitted category.
+        return hidden, hidden
+    # An entered NONE ends the award. An omitted category leaves points alone.
     categories = {}
     no_award = {}
     for name in ("pip_m_category", "adp_mobility_category"):
@@ -93,14 +98,31 @@ def standard_mobility_points_for_duty(person, period, pip, adp, uses_adp):
                 ended = rows & (np.asarray(values) == PIPCategory.NONE.index)
                 if ended.any():
                     no_award[year.start] = no_award.get(year.start, False) | ended
+    # Only a PIP category from before the charge year hides older points.
+    earlier = [
+        year.start
+        for year in supplied_input_periods(person, "pip_m_category")
+        if year.start < period.start
+    ]
+    if not earlier:
+        return hidden, hidden
+    last_category = max(earlier)
     latest = np.full(person.count, NOT_ASSESSED)
     for start in sorted(points.keys() | categories.keys()):
         if start in points:
             values = points[start]
-            assessed = _valid_assessment(person, period, start, values != NOT_ASSESSED)
+            given = values != NOT_ASSESSED
+            assessed = _valid_assessment(person, period, start, given)
             latest = np.where(assessed, values, latest)
+            # Current points already count in the unanswered-car calculation.
+            hidden = np.where(
+                given, start < period.start and start <= last_category, hidden
+            )
         if start in categories:
+            hidden &= ~categories[start]
             latest = np.where(categories[start], NOT_ASSESSED, latest)
+    if not hidden.any():
+        return hidden, hidden
     standard = PIPCategory.STANDARD.index
 
     def eligible(schedule, adp_category):
@@ -128,7 +150,7 @@ def standard_mobility_points_for_duty(person, period, pip, adp, uses_adp):
         )
         return (level == standard) & (limited == standard)
 
-    return np.where(
+    return hidden, hidden & np.where(
         uses_adp, eligible(adp, "adp_mobility_category"), eligible(pip, None)
     )
 
@@ -222,6 +244,44 @@ def category_from_points(points, thresholds):
     )
 
 
+def _latest_category(person, name, period, *, include_current=True):
+    """Each person's last entered category, including NONE, and its year."""
+    category = np.full(person.count, PIPCategory.NONE.index)
+    year = np.zeros(person.count, dtype=int)
+    for when in supplied_input_periods(person, name):
+        if when.start > period.start or (
+            not include_current and when.start == period.start
+        ):
+            break
+        values = supplied_input(person, name, when)
+        if values is not None:
+            rows = split_amount_rows(person, name, when, values)
+            category = np.where(rows, np.asarray(values), category)
+            year = np.where(rows, when.start.year, year)
+    return category, year
+
+
+def scottish_mobility_award_ended(person, period, uses_adp):
+    """Whose own latest Scottish mobility category is NONE, with no newer points."""
+    category, year = _latest_category(person, "adp_mobility_category", period)
+    assessed = np.zeros(person.count, dtype=int)
+    for start, values in entries(person, "pip_m_points", period, NOT_ASSESSED).items():
+        assessed = np.where(values != NOT_ASSESSED, start.year, assessed)
+    ended = (year > 0) & (category == PIPCategory.NONE.index)
+    return uses_adp & ended & (year >= assessed)
+
+
+def adp_award_category(person, period, thresholds, component, name):
+    """An entered ADP category carries forward ahead of legacy PIP evidence."""
+    category, year = _latest_category(person, name, period)
+    if year.all():
+        return category
+    legacy = pip_category(
+        person, period, thresholds, component, include_current_category=True
+    )
+    return np.where(year > 0, category, legacy)
+
+
 def pip_category(
     person,
     period: Period,
@@ -232,8 +292,7 @@ def pip_category(
 ):
     """The PIP category for ``component`` ("dl" or "m") in ``period``.
 
-    A category supplied for the period is an input, so this only runs when
-    there is none. Each person's evidence is then the more recent of their
+    Each person's evidence is the more recent of their
     points and the category supplied for an earlier year, which carries
     forward as it would for an input-only variable:
 
@@ -244,10 +303,7 @@ def pip_category(
     - otherwise the earlier category carries forward. With neither, the
       category is NONE.
 
-    Points are decided per person: one person's points for a year leave
-    another person's carried category alone. A category supplied for a year
-    is stored for the whole population, so it applies to everyone that year,
-    with NONE for anyone not given one, as before the points existed.
+    For ADP, also consider each person's current PIP category.
 
     This leaves out the activity points: ``with_descriptors`` puts in the
     category of each person who has any.
@@ -255,18 +311,9 @@ def pip_category(
     category_variable = f"pip_{component}_category"
     points_variable = f"pip_{component}_points"
 
-    # ADP reads the legacy input, without using the PIP points thresholds.
-    if include_current_category:
-        current_category = supplied_input(person, category_variable, period)
-        if current_category is not None:
-            return np.asarray(current_category)
-
-    earlier_categories = [
-        p
-        for p in supplied_input_periods(person, category_variable)
-        if p.start < period.start
-    ]
-    category_period = earlier_categories[-1] if earlier_categories else None
+    carried, category_year = _latest_category(
+        person, category_variable, period, include_current=include_current_category
+    )
 
     points = np.full(person.count, NOT_ASSESSED)
     # Whether the person's latest points are for a later year than the
@@ -278,11 +325,7 @@ def pip_category(
         values = supplied_input(person, points_variable, points_period)
         assessed = values != NOT_ASSESSED
         points = np.where(assessed, values, points)
-        points_are_newer = np.where(
-            assessed,
-            category_period is None or points_period.start > category_period.start,
-            points_are_newer,
-        )
+        points_are_newer |= assessed & (points_period.start.year > category_year)
 
     from_points = category_from_points(points, thresholds)
     if period.start.year < 2016 and not include_current_category:
@@ -292,9 +335,6 @@ def pip_category(
             PIPCategory.NONE.index,
             from_points,
         )
-    if category_period is None:
-        return from_points
-    carried = np.asarray(supplied_input(person, category_variable, category_period))
     return np.where(points_are_newer, from_points, carried)
 
 
@@ -389,7 +429,7 @@ def _award_entries(person, period, component, adp_category=None, no_award=None):
     evidence = activity_evidence(person, period, component)
     activities = evidence[1] if evidence is not None else {}
     totals = entries(person, f"pip_{component}_points", period, NOT_ASSESSED)
-    # Duty alone records an entered NONE. Treat it like a zero assessment
+    # For duty, treat an entered NONE like a zero assessment
     # so that the pension limit and its one-year linking rule both apply.
     if no_award:
         for start, rows in no_award.items():
@@ -631,21 +671,18 @@ def _with_descriptors(
 def award_category(person, period: Period, component: str):
     """The index of the PIP category that each person's award is paid at.
 
-    This is ``pip_{component}_category``, except where that was given as an
-    input for ``period`` and a person with activity points has NONE there:
-    then it is what the variable's formula gives them.
+    Run the formula for omitted rows and for NONE beside activity evidence.
     """
     name = f"pip_{component}_category"
     category = np.asarray(person(name, period))
-    if supplied_input(person, name, period) is None or _switched_off(
-        person, name, period
-    ):
+    values = supplied_input(person, name, period)
+    if values is None or _switched_off(person, name, period):
         return category
+    left_out = ~split_amount_rows(person, name, period, values)
     evidence = activity_evidence(person, period, component)
-    if evidence is None:
-        return category
-    points, _ = evidence
-    left_out = (points != NOT_ASSESSED) & (category == PIPCategory.NONE.index)
+    if evidence is not None:
+        points, _ = evidence
+        left_out |= (points != NOT_ASSESSED) & (category == PIPCategory.NONE.index)
     if not left_out.any():
         return category
     own = _formula_result(person, name, period)

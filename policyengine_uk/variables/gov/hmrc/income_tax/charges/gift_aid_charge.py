@@ -23,6 +23,83 @@ def section_425_tax(person, period, income_tax):
     return max_(0, tax - max_(0, reductions))
 
 
+def dividend_exposure(person, period, income_tax):
+    """Gross dividends that could lose relief, those already taxed, and the
+    allowances on interest at 0% that the law sets against dividends."""
+    credit = income_tax.rates.dividend_tax_credit
+    nothing = person.empty_array()
+    if period.start.year != 2015 or not credit:
+        return nothing, nothing, nothing
+    sheltered = person("received_allowances_dividend_income", period)
+    if not (sheltered > 0).any():
+        return nothing, nothing, nothing
+    withdrawn = add(
+        person,
+        period,
+        [
+            "personal_allowance",
+            "blind_persons_allowance",
+            "blind_persons_allowance_from_claim",
+        ],
+    )
+    # Pay and interest take the remaining allowances before dividends, as in
+    # the model's income tax. Trade losses stay deducted in net income.
+    remaining = max_(0, income_tax_base(person, "allowances", period) - withdrawn)
+    net_income = income_tax_base(person, "net_income", period)
+    taxable = max_(0, net_income - remaining)
+    dividends = income_tax_base(person, "taxable_dividend_income", period)
+    already_taxed = max_(0, dividends - sheltered)
+    exposed = max_(0, min_(dividends, taxable) - already_taxed)
+    # ITA 2007 s. 25(2) asks for the greatest reduction in the liability under
+    # s. 23, which doesn't know the dividend credit. So dividends at 10% come
+    # before interest at 0%. Whoever has allowances on dividends has all pay
+    # covered, and the starting rate for savings covers its full band.
+    interest = max_(
+        0, income_tax_base(person, "taxable_savings_interest_income", period)
+    )
+    at_nil = min_(interest, income_tax.rates.savings_starter_rate.allowance)
+    misplaced = min_(at_nil, already_taxed)
+    # Negative where a trading loss already took more than the other income: the
+    # rest of the loss belongs on dividends too, before interest at 0%.
+    before_nil = net_income - dividends - at_nil
+    misplaced_after = min_(
+        min_(at_nil, max_(0, remaining - before_nil)), exposed + already_taxed
+    )
+    return max_(0, exposed - misplaced_after), already_taxed, misplaced
+
+
+def credit_from_withdrawal(
+    rates, gross_gift, shortfall, exposed, already_taxed, misplaced
+):
+    """Stop withdrawing relief when the reclaim is covered (s. 423(4)).
+
+    Setting the ``misplaced`` allowances against dividends lowers the tax
+    before the credit, and the credit, by the same amount. So that much more
+    has to be covered, and that much of the dividends brings no further credit.
+    """
+    scale = rates.dividends
+    ordinary, upper, additional = scale.rates[:3]
+    # Only people whose allowances reach dividends can gain credit. In the
+    # model's order the income in charge is then all dividends; by law part of
+    # it is interest at 0%, and the total is the same.
+    basic_room = max_(0, scale.thresholds[1] + gross_gift - already_taxed)
+    higher_room = max_(0, scale.thresholds[2] + gross_gift - already_taxed)
+    shortfall = shortfall + misplaced * ordinary
+    basic_tax = min_(shortfall, basic_room * ordinary)
+    rest = shortfall - basic_tax
+    upper_tax = min_(rest, (higher_room - basic_room) * upper)
+    needed = basic_tax / ordinary + upper_tax / upper + (rest - upper_tax) / additional
+    # ITTOIA 2005 s. 397(3) gives credit only on newly taxed dividends.
+    credit = rates.dividend_tax_credit
+    maximum = exposed * credit / (1 + credit)
+    # At the ordinary rate the credit cancels the tax exactly, unless the
+    # dividends also push capital gains into the higher rate.
+    # Where the law gives less credit than the model's income tax already did,
+    # that income tax stays.
+    partial = max_(0, needed - misplaced) * credit / (1 + credit)
+    return where(rest > 0, min_(maximum, partial), maximum)
+
+
 def tax_without_relief_at_source(person, period, income_tax, at_source, people):
     """The donors' tax with contributions relieved at source left in income.
 
@@ -55,7 +132,9 @@ def tax_without_relief_at_source(person, period, income_tax, at_source, people):
             # income here so its NI calculation does not sit under the tax
             # reductions and band calculations inside an election.
             donor("net_income", period)
-            return donors.expand(section_425_tax(donor, period, income_tax))
+            tax = section_425_tax(donor, period, income_tax)
+            exposure = dividend_exposure(donor, period, income_tax)
+            return tuple(donors.expand(values) for values in (tax, *exposure))
         finally:
             # Core keeps a removed branch until the outermost calculation ends.
             release_branch(source.branches.pop(name))
@@ -73,7 +152,17 @@ class gift_aid_charge(Variable):
         "needed to make them equal (s. 423), and any difference left is "
         "charged as income tax (s. 424). Together these bring the two taxes up "
         "to the tax treated as deducted, so this variable holds the whole "
-        "difference and leaves the allowances as they are. Income tax here is "
+        "difference and leaves the allowances as they are. In 2015-16 it "
+        "deducts the credit only on dividends needed at the successive "
+        "dividend rates to cover the shortfall, up to the dividends exposed "
+        "by the restriction (ITTOIA 2005 s. 397(3)). A donor with interest at "
+        "0% gets no credit for dividends which the allowances on that interest "
+        "would have covered by law (s. 25(2)); their income tax itself keeps "
+        "the model's order, which can leave it up to £500 too low. For a donor "
+        "with capital gains the credit can be too high, because the sum leaves "
+        "out the gains that move to the higher rate. Section 423 gives no order "
+        "between the personal allowance and the married couple's allowance; "
+        "the personal allowance goes first here. Income tax here is "
         "the Step 5 tax less the Step 6 reductions, without Step 7 charges "
         "(s. 425). Section 425(4) ignores the reductions for maintenance and "
         "foreign tax. Section 29(4A) caps investment reductions collectively "
@@ -133,15 +222,28 @@ class gift_aid_charge(Variable):
             for component in income_tax.adjusted_net_income_components:
                 has_income |= income_tax_base(person, component, period) > 0
             recalculate &= has_income
+        exposure = dividend_exposure(person, period, income_tax)
         if recalculate.any():
-            tax = where(
-                recalculate,
-                tax_without_relief_at_source(
-                    person, period, income_tax, at_source, recalculate
-                ),
-                tax,
+            revised = tax_without_relief_at_source(
+                person, period, income_tax, at_source, recalculate
             )
+            tax, *exposure = [
+                where(recalculate, new, old)
+                for new, old in zip(revised, (tax, *exposure))
+            ]
+        exposed, taxed, misplaced = exposure
         uncovered = max_(0, treated_as_deducted - tax)
         if not (uncovered > 0).any():
             return uncovered
-        return max_(0, uncovered - max_(0, person("capital_gains_tax", period)))
+        shortfall = max_(0, uncovered - max_(0, person("capital_gains_tax", period)))
+        if not (exposed > 0).any():
+            return shortfall
+        credit = credit_from_withdrawal(
+            income_tax.rates,
+            person("gift_aid_grossed_up", period),
+            shortfall,
+            exposed,
+            taxed,
+            misplaced,
+        )
+        return max_(0, shortfall - credit)

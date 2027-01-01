@@ -1934,3 +1934,26 @@
     # £1,200 × 96/365 and Ben (£1,200 − £72.16 × 12) × 96/365.
     uc_housing_costs_element: [315.62, 87.87, 0]
     uc_non_dependant_claim: [0, 0, 2]
+
+- name: Ben counted the child first even though Ava is listed first
+  period: 2026
+  absolute_error_margin: 0.001
+  input:
+    people:
+      ava: *ava48
+      ben: &ben49 {<<: *ben, age: 49}
+      pat: {<<: *parent, age: 25, is_parent: true, uc_non_dependant_first_treated_by: HOUSEHOLD_HEAD_FAMILY}
+      quinn: {<<: *parent, age: 26, is_parent: true, uc_non_dependant_first_treated_by: OTHER_JOINT_OCCUPIERS}
+      child: {<<: *ben_first, age: 4}
+    benunits:
+      a: *a
+      b: *solo
+      p: {<<: *n, members: [pat, quinn, child]}
+    households:
+      home: {<<: *home, members: [ava, ben, pat, quinn, child], rent: 27_000}
+  output:
+    # Paras 9, 10 and 16. Both parents care for a child under five.
+    # Two rooms cap Ava at £905 × 12. Three cover Ben's £27,000 / 2.
+    uc_non_dependant_claim: [0, 0, 1, 2, 2]
+    LHA_allowed_bedrooms: [2, 3, 2]
+    uc_housing_costs_element: [10_860, 13_500, 0]

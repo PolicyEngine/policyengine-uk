@@ -499,8 +499,9 @@ def test_pension_credit_reads_current_personal_reliefs_after_profit_changes():
 REVIEWED_READERS = {
     "personal_allowance": {
         "allowances.py": 1,
-        # Held at its settled value, transfers included, on a branch.
-        "gift_aid_charge.py": 1,
+        # Held at its settled value, transfers included, on a branch. In 2015-16
+        # also taken off the routed aggregate, which leaves what a donor keeps.
+        "gift_aid_charge.py": 2,
         # Trade profits, pensions and benefits sheltered after the transfer.
         "uc_income_tax.py": 1,
         "council_tax_reduction_scotland_self_employment_deductions.py": 1,
@@ -562,6 +563,8 @@ REVIEWED_READERS = {
         # for uncovered couples, and covered spouses have no transferable
         # amount to cut. The split reads its pooled aggregate separately.
         "makes_marriage_allowance_election.py": 4,
+        # The routed aggregate, for 2015-16 only, before the reform's years.
+        "gift_aid_charge.py": 1,
         # Register and route the pooled aggregate to the shared reader, and
         # name the variable among those the expanded reform replaces only in
         # its own years.

@@ -1,4 +1,5 @@
 from policyengine_uk.model_api import *
+from policyengine_uk.utils.assessed_esa_award import assessed_award_weeks
 from policyengine_uk.utils.carried_interest import assessed_without_carried_interest
 from policyengine_uk.utils.single_precision import (
     exact_amount,
@@ -49,9 +50,8 @@ def _applicable_amount_too_low(benunit, period, parameters):
     limited_capability = benunit(
         "housing_benefit_claimant_has_limited_capability_for_work", period
     )
-    esa = limited_capability | benunit.any(
-        claimant & person("has_own_esa_award", period)
-    )
+    award = claimant & person("has_own_esa_award", period)
+    esa = limited_capability | benunit.any(award)
     # Entering housing_benefit_has_main_phase_esa gives the full allowance.
     lower_allowance = (
         (benunit("eldest_claimant_or_partner_age", period) < 25)
@@ -107,12 +107,25 @@ def _applicable_amount_too_low(benunit, period, parameters):
     counted = np.zeros(benunit.count, dtype=bool)
     supported = claimant & person("esa_includes_support_component", period)
     if period.start.year >= 2015:
-        # The applicable amount holds these components, and the full allowance
-        # with them. Somebody under 25 whose work-related weeks bring that
-        # allowance has no component left over from before April 2017.
+        # The applicable amount includes the components still payable and
+        # the full allowance for work-group weeks (Sch 3 para 1A).
         support, work = main_phase_weeks(benunit, period)
         contrib = parameters(period).gov.dwp.ESA.contrib
         complete = (contrib.work_related_activity_component > 0) | lower_allowance
+        if period.start.year >= 2017 and (work > 0).any():
+            # Main-phase confirmation alone can describe a protected award.
+            # Accepted work-group weeks establish the plain allowance at any
+            # age. Keep the safeguard for a partner's separate report, and for a
+            # partner found to have limited capability for work-related activity
+            # without an award: the enhanced disability premium (para 15(1)(a))
+            # or the support component (para 21) may be missing.
+            _, assessed_work, _ = assessed_award_weeks(person, period)
+            other = (assessed_work == 0) & (
+                award | (claimant & person("uc_limited_capability_for_WRA", period))
+            )
+            complete = complete | (
+                benunit.any(claimant & (assessed_work > 0)) & ~benunit.any(other)
+            )
         counted = benunit.any(support > 0) | (benunit.any(work > 0) & complete)
         supported = supported & (support == 0)
     too_low = esa & ~counted & (~has_premium | lower_allowance)
@@ -221,7 +234,9 @@ class housing_benefit_entitlement(Variable):
         "ESA within its main rate, began on or after 3 April 2017 "
         "and need no work-related activity component. Retain the safeguard "
         "where a support component may be missing or the claimant is under "
-        "25. Beside a calculated permitted-work amount the award never "
+        "25. Entered weeks in the work-related group establish the full "
+        "allowance at any age. Beside a calculated permitted-work amount "
+        "the award never "
         "exceeds the reduced rent less non-dependant deductions. Where the Local "
         "Housing Allowance applies, the eligible rent is the maximum rent "
         "(LHA), which is the "

@@ -10,7 +10,7 @@ Where nothing points to one, the general rule applies.
 """
 
 from policyengine_uk.model_api import *
-from policyengine_uk.utils.single_precision import exact_pence, whole_pence
+from policyengine_uk.utils.single_precision import whole_pence
 from policyengine_uk.utils.supplied_inputs import is_supplied_input, supplied_by
 from policyengine_uk.variables.gov.dwp.housing_benefit.non_dep_deduction._non_dependants import (
     lives_elsewhere,
@@ -35,6 +35,32 @@ from policyengine_uk.variables.household.income.pays_rent_to_householder import 
 )
 
 
+LEAVE_PAY = [
+    "statutory_maternity_pay",
+    "statutory_paternity_pay",
+    "statutory_sick_pay",
+    "maternity_allowance",
+]
+OUT_OF_WORK_AWARDS = [
+    "income_support_reported",
+    "jsa_income_reported",
+    "esa_income_reported",
+]
+
+
+def works_part_of_the_year(benunit, period, limits, owners):
+    """Whether each person, other than an owner or their partner, has a job and
+    also leave pay or an award for people out of work. Paragraph 2(6) and (7) go
+    by the week and the day, and the entries cover the year."""
+    person = benunit.members
+    owner = person("is_claimant_or_partner", period) & benunit.project(owners)
+    return (
+        ~owner
+        & (person("weekly_hours", period) >= limits.remunerative_work_hours)
+        & (add(person, period, LEAVE_PAY + OUT_OF_WORK_AWARDS) > 0)
+    )
+
+
 def _or_partner(person, period, condition):
     """Whether ``condition`` holds for the person or for their partner."""
     couple = person("is_claimant_or_partner", period)
@@ -44,18 +70,17 @@ def _or_partner(person, period, condition):
 class NonDependants:
     """Paragraph 1(4) to (9): who is a non-dependant of which claimant.
 
-    A claimant's family is one with eligible costs entered (``costs``).
+    Joint occupiers have eligible costs or qualifying loan capital.
     """
 
-    def __init__(self, benunit, period, costs, limits):
+    def __init__(self, benunit, period, pays_costs, limits):
         person = benunit.members
         couple = person("is_claimant_or_partner", period)
         exception = person("pension_credit_non_dependant_exception", period)
         kinds = exception.possible_values
         self.benunit = benunit
         self.period = period
-        self.costs = costs
-        self.pays_costs = pays_costs = costs > 0
+        self.pays_costs = pays_costs
 
         # 1(5)(a): "a partner of the claimant". Schedule III paragraph 1(8)
         # adds any additional spouse in a polygamous marriage.
@@ -132,12 +157,11 @@ class NonDependants:
             benunit.project(pays_costs)
         )
 
-    def deductions(self, amounts):
+    def deductions(self, amounts, share):
         """Paragraph 14(5): each family's part of the deductions. ``amounts``
         has one deduction a year for each person."""
         benunit, period = self.benunit, self.period
         position = benunit.members.household.members_position
-        share = exact_pence(self.costs)
         residence = benunit.members.benunit(
             "non_dependant_normally_resides_with", period
         )
@@ -268,19 +292,7 @@ def deduction_for_each_person(benunit, awards, period, limits, pays_costs):
     )
     # 2(7): nor on maternity, paternity or similar leave, or off sick. Pay for
     # part of the year counts for the whole year.
-    on_leave = (
-        add(
-            person,
-            period,
-            [
-                "statutory_maternity_pay",
-                "statutory_paternity_pay",
-                "statutory_sick_pay",
-                "maternity_allowance",
-            ],
-        )
-        > 0
-    )
+    on_leave = add(person, period, LEAVE_PAY) > 0
     working = enough_hours & ~on_support_or_jsa & ~on_leave
 
     # 14(1) and (2): the highest amount for someone in remunerative work unless

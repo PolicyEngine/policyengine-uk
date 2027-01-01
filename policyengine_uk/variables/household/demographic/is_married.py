@@ -1,4 +1,5 @@
 from policyengine_uk.model_api import *
+from policyengine_uk.utils.entered_couples import couple_entry
 
 
 class is_married(Variable):
@@ -14,4 +15,6 @@ class is_married(Variable):
     definition_period = YEAR
 
     def formula(benunit, period, parameters):
-        return benunit("is_couple", period)
+        # An entry for several years covers each of them.
+        given, married = couple_entry(benunit, "is_married", period)
+        return where(given, married, benunit("is_couple", period))
