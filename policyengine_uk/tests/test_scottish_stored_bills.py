@@ -217,6 +217,44 @@ def test_previous_council_on_move():
     )
 
 
+def test_band_and_border_on_move():
+    # LGFA 1992 ss. 5 and 74: band H is 18/9 of band D in Wales and 882/360 in
+    # Scotland, and band A 240/360. Last: no council entered before the move.
+    shire = "ABERDEENSHIRE"
+    homes = pd.DataFrame(
+        {
+            "region": ["WALES", "SCOTLAND", "SCOTLAND", "SCOTLAND", "SCOTLAND"],
+            "local_authority": ["CARDIFF", "SOUTH_LANARKSHIRE", shire, shire, shire],
+            "council_tax_band": ["H", "H", "H", "H", None],
+            "council_tax": [3852.36, 2533.64, 3755.26, 3755.26, 1532.76],
+        }
+    )
+    current = homes.copy()
+    current["region"] = "SCOTLAND"
+    current["local_authority"] = [shire, "STIRLING", shire, shire, shire]
+    current["council_tax_band"] = ["H", "A", "D", "H", "D"]
+
+    def bills(before, after):
+        now = SimpleNamespace(
+            household=after.copy(), time_period="2026", person=pd.DataFrame()
+        )
+        before = SimpleNamespace(household=before, person=pd.DataFrame())
+        uprate_council_tax(now, before, parameters)
+        return now.household.council_tax.tolist()
+
+    assert bills(homes, current) == pytest.approx(
+        [4130.7980, 876.4361, 1686.0391, 4130.7958, 1686.0400], abs=0.001
+    )
+    english = homes.iloc[:1].drop(columns="local_authority")
+    english = english.assign(
+        region="SOUTH_EAST", council_tax_band="D", council_tax=2403.78
+    )
+    arrived = current.iloc[:1].assign(council_tax_band="D")
+    assert bills(english, arrived) == pytest.approx(
+        [2403.78 * 1.073509 / 1.002], abs=0.001
+    )
+
+
 def test_scottish_history_preserves_earlier_proxy():
     amount = parameters.gov.local_authorities.council_tax.band_d.amounts.MORAY
     assert amount("2021") == 1573.7600
