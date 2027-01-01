@@ -27,6 +27,7 @@ class best_start_school_age_payment(Variable):
         birth = birth_instant(person, period)
         return (
             person.benunit("best_start_grant_eligible", period)
+            & person("best_start_responsible_for_child", period)
             & (birth >= cohort_start)
             & (birth < cohort_end)
         ) * p.school_age_amount
