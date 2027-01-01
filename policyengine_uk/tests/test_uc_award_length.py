@@ -67,11 +67,69 @@ def test_award_duration(region, care, mobility, top, low, flag):
     ],
 )
 def test_flag_fallback(facts, lower):
-    # One penny of known highest care covers 0.01 / 5959.20 of a year.
-    higher = 0.0104 if facts.get("dla_sc") == 0.01 else 0.0000
+    # One penny of known highest care shows one period: £514.71.
+    higher = 514.7100 if facts.get("dla_sc") == 0.01 else 0.0000
     assert additions({"is_disabled_for_benefits": True} | facts) == pytest.approx(
         [lower, higher], abs=0.001
     )
+
+
+@pytest.mark.parametrize("flag", [True, False])
+@pytest.mark.parametrize(
+    "facts",
+    [
+        {"has_highest_cdp_care_award": True},
+        {
+            "has_enhanced_adp_daily_living_award": True,
+            "age": 17,
+            "current_education": "UPPER_SECONDARY",
+        },
+    ],
+)
+def test_scottish_award_entered_by_itself(facts, flag):
+    # Reg 24(2)(b): £514.71 x 12, without a category or an amount.
+    child = {"is_disabled_for_benefits": flag, **facts}
+    assert additions(child, "SCOTLAND") == pytest.approx([0.0000, 6176.5200], abs=0.001)
+
+
+@pytest.mark.parametrize(
+    "category, amount, lower, higher",
+    [
+        # 52 x £30.30 = £1,575.60 in whole pounds.
+        ("LOWER", 1575, 1977.4800, 0.0000),
+        # 4 weeks at £110.40 and 48 at £114.60: a first payment in arrears.
+        ("HIGHER", 5942.40, 0.0000, 6176.5200),
+        # Half a period on either side: 11.5 x 496.60 = £5,710.90.
+        ("HIGHER", 5710.80, 0.0000, 5661.8100),
+        ("HIGHER", 5711.00, 0.0000, 6176.5200),
+    ],
+)
+def test_whole_periods(category, amount, lower, higher):
+    awards = {"dla_sc": amount, "dla_sc_category": category}
+    assert additions(awards) == pytest.approx([lower, higher], abs=0.001)
+
+
+def test_zero_rate_with_points():
+    reform = Reform.from_dict(
+        {"gov.dwp.pip.daily_living.enhanced": {"2026-01-01.2026-12-31": 0}},
+        country_id="uk",
+    )
+    student = {"age": {2026: 16}, "current_education": {2026: "UPPER_SECONDARY"}}
+    people = {
+        "parent": {"age": {2026: 35}, "is_benunit_head": {2026: True}},
+        "points": {**student, "pip_dl_points": {2026: 12}},
+        "none": student,
+    }
+    sim = Simulation(
+        situation={
+            "people": people,
+            "benunits": {"family": {"members": list(people)}},
+            "households": {"home": {"members": list(people)}},
+        },
+        reform=reform,
+    )
+    result = sim.calculate("uc_individual_severely_disabled_child_element", 2026)
+    assert result.tolist() == pytest.approx([0.0000, 6176.5200, 0.0000], abs=0.001)
 
 
 @pytest.mark.parametrize("reverse", [False, True])

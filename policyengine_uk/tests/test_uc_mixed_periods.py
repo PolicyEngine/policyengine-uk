@@ -68,8 +68,7 @@ def test_priority_and_year_cap(awards, lower, higher):
 def test_successive_awards_at_year_limit(penny):
     # Six higher months leave at most six lower months.
     awards = highest(2979.60) | STANDARD | {"pip_dl": 1994.20 + penny}
-    lower = 988.7400 * min(1, (1994.20 + penny) / 1994.20)
-    assert additions(awards) == pytest.approx([lower, 3088.2600], abs=0.001)
+    assert additions(awards) == pytest.approx([988.7400, 3088.2600], abs=0.001)
 
 
 def test_scottish_transfer():
@@ -89,9 +88,10 @@ def test_scottish_transfer():
 
 
 @pytest.mark.parametrize("reverse", [False, True])
-@pytest.mark.parametrize("weeks, expected", [(51, 38.0285), (52, 0.0000)])
+@pytest.mark.parametrize("weeks, expected", [(47, 164.7900), (52, 0.0000)])
 def test_zero_rate_priority(weeks, expected, reverse):
-    # £164.79 × 12 × (1 - weeks / 52), even when higher periods pay £0.
+    # 47 weeks show 11 periods and leave one at £164.79, even when higher
+    # periods pay £0.
     reform = Reform.from_dict(
         {
             "gov.dwp.universal_credit.elements.child.severely_disabled.amount": {

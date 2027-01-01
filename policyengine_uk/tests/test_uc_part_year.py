@@ -97,8 +97,8 @@ def test_limits(penny):
         assert additions(awards) == pytest.approx(expected, abs=0.001)
     for limit in (0, 5959.20):
         awards = {"dla_sc": limit + penny, "dla_sc_category": "HIGHER"}
-        share = np.clip((limit + penny) / 5959.20, 0, 1)
-        assert additions(awards) == pytest.approx([0, share * 6176.5200], abs=0.001)
+        periods = 12 if limit else (penny > 0)
+        assert additions(awards) == pytest.approx([0, periods * 514.7100], abs=0.001)
 
 
 @pytest.mark.parametrize(

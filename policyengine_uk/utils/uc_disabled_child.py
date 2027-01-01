@@ -8,7 +8,10 @@ from policyengine_uk.utils.supplied_inputs import is_supplied_input
 
 
 def component_shares(person, period, component, rates, higher_proxy=None):
-    """Return paid and higher shares and whether the amount shows duration."""
+    """Return paid and higher shares and whether the amount shows duration.
+
+    Each assessment period has an addition or none, so a share is a whole
+    number of twelfths, and at least one where anything was paid."""
     amount = person(component, period)
     name = component + "_category"
     category = person(name, period)
@@ -31,15 +34,15 @@ def component_shares(person, period, component, rates, higher_proxy=None):
             weekly = np.where(category == c.MIDDLE, rates.middle, weekly)
     annual = weekly * WEEKS_IN_YEAR
     share = np.divide(amount, annual, out=np.zeros_like(amount), where=annual > 0)
-    paid = np.where(known, np.clip(share, 0, 1), amount > 0)
+    periods = np.maximum(np.floor(12 * np.clip(share, 0, 1) + 0.5), 1)
+    paid = np.where(known & (amount > 0), periods / 12, amount > 0)
     measured = known & (amount > 0) & (weekly > 0)
     if higher_proxy is None:
         return paid, 0, measured
     # A zero cash rate leaves the top category as evidence of entitlement
     # but gives no way to estimate a shorter duration.
-    higher = np.where(
-        known, top * np.where(weekly == 0, 1, paid), (amount > 0) & higher_proxy
-    )
+    higher = np.where(known, top * paid, higher_proxy)
+    higher = np.where(top & (weekly == 0), 1, higher)
     return paid, higher, measured
 
 
@@ -58,16 +61,22 @@ def award_shares(person, period, parameters):
             "dla_m",
             dwp.dla.self_care,
             dwp.dla.mobility,
-            person("dla_sc", period)
-            >= dwp.dla.self_care.higher * WEEKS_IN_YEAR - tolerance,
+            (person("dla_sc", period) > 0)
+            & (
+                person("dla_sc", period)
+                >= dwp.dla.self_care.higher * WEEKS_IN_YEAR - tolerance
+            ),
         ),
         "pip": (
             "pip_dl",
             "pip_m",
             dwp.pip.daily_living,
             dwp.pip.mobility,
-            person("pip_dl", period)
-            >= dwp.pip.daily_living.enhanced * WEEKS_IN_YEAR - tolerance,
+            (person("pip_dl", period) > 0)
+            & (
+                person("pip_dl", period)
+                >= dwp.pip.daily_living.enhanced * WEEKS_IN_YEAR - tolerance
+            ),
         ),
     }
     if cdp.in_effect:
