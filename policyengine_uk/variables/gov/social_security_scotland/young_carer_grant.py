@@ -31,6 +31,11 @@ def assumed_application(born, period, parameters, other=None, reported=None):
     day = np.zeros(born.shape, dtype=np.int64)
     last = grants = day
     if other is not None:
+        # The scheme's first day stands for "no earlier grant" where the carer
+        # turned 16 after it: no grant on that day, and none inferred later.
+        sixteen = add_months_to_yyyymmdd(born, MONTHS_IN_YEAR * 16)
+        first_time = (reported == OPENINGS[2019]) & (sixteen > OPENINGS[2019])
+        reported = np.where(first_time, 1, reported)
         # Reg 10 leaves simultaneous claims to Ministers. Use the existing
         # oldest-first convention, then entry order for identical birthdays.
         priority = (born < born[other]) | (

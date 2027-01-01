@@ -59,6 +59,29 @@ def test_shared_december_window(reverse):
     np.testing.assert_allclose(paid, [0, 383.75, 0, 383.75], atol=0.001)
 
 
+@pytest.mark.parametrize("reverse", [False, True])
+@pytest.mark.parametrize(
+    "year, age, first_time, partner, amount, paid_to_first",
+    [
+        # The partner has grants on 1 June 2020, 2021 and 2022. The first
+        # applicant is free from 2 June and turns 19 on 1 July 2023.
+        (2023, 19, 20040701, 20040601, 359.65, True),
+        # The partner applied on 21 October 2019, 2020 and 2021, so the first
+        # applicant is free from 22 October 2022, if still under 19.
+        (2022, 18, 20031022, 20031020, 326.65, False),
+        (2022, 18, 20031023, 20031020, 326.65, True),
+        (2022, 18, 20031024, 20031020, 326.65, True),
+    ],
+)
+def test_first_application_beside_a_partners_grants(
+    year, age, first_time, partner, amount, paid_to_first, reverse
+):
+    pair = [(age, first_time, 20191021), (age, partner)]
+    paid = awards(year, pair, True, reverse=reverse)
+    expected = [amount * paid_to_first, 0, 0, amount]
+    np.testing.assert_allclose(paid, expected, atol=0.001)
+
+
 def test_two_reported_histories_do_not_identify_previous_recipients():
     pair = [(20, 20060501, 20240501), (20, 20061001, 20251201)]
     np.testing.assert_allclose(
