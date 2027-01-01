@@ -1,5 +1,6 @@
 from policyengine_uk.model_api import *
 from policyengine_uk.utils.carried_interest import assessed_without_carried_interest
+from policyengine_uk.utils.income_support_spells import counts_maternity_allowance
 from policyengine_uk.utils.legacy_means_test_tax import TAXED_BUT_NOT_COUNTED_BENEFITS
 from policyengine_uk.variables.gov.dwp.housing_benefit.applicable_income._net_earnings import (
     legacy_applicable_income_tax,
@@ -22,8 +23,10 @@ class income_support_applicable_income(Variable):
         "war pensions and guaranteed income payments, "
         "and the Schedule 8 earnings disregard, "
         "which is capped at net earnings (income_support_earnings_disregard). "
-        "Only for working-age families in Great Britain does the model count IIDB, SDA, Maternity "
-        "Allowance, war pensions and guaranteed income payments and cap "
+        "Maternity Allowance counts for working-age families in Northern "
+        "Ireland and under the Great Britain working-age rules. Only under "
+        "those Great Britain rules "
+        "does the model count IIDB, SDA, war pensions and guaranteed income payments and cap "
         "the combined disregards at £20 a week. Elsewhere the model keeps "
         "the £10 weekly Widowed Parent's Allowance disregard alone. "
         "Child maintenance is disregarded, and so are Carer's Allowance "
@@ -53,6 +56,8 @@ class income_support_applicable_income(Variable):
     definition_period = YEAR
     unit = GBP
     reference = (
+        "https://www.legislation.gov.uk/nisr/1987/459/regulation/40",
+        "https://www.legislation.gov.uk/nisr/1987/459/schedule/9",
         "https://www.legislation.gov.uk/uksi/1987/1967/schedule/8",
         "https://www.legislation.gov.uk/uksi/1987/1967/regulation/36",
         "https://www.legislation.gov.uk/uksi/1987/1967/regulation/38",
@@ -124,14 +129,17 @@ class income_support_applicable_income(Variable):
         guaranteed = min_(
             afcs, max_(0, person("afcs_guaranteed_income_payment", period))
         )
-        for payment in (
-            max_(0, person("iidb", period)),
-            max_(0, person("sda", period)),
-            max_(0, person("maternity_allowance", period)),
-            afcs,
-            widow_pension,
+        for payment, counted in (
+            (max_(0, person("iidb", period)), applies),
+            (max_(0, person("sda", period)), applies),
+            (
+                max_(0, person("maternity_allowance", period)),
+                counts_maternity_allowance(benunit, period),
+            ),
+            (afcs, applies),
+            (widow_pension, applies),
         ):
-            income += where(applies, benunit.sum(payment * members), 0)
+            income += where(counted, benunit.sum(payment * members), 0)
         bi = parameters(period).gov.contrib.ubi_center.basic_income
         if bi.interactions.include_in_means_tests:
             income += add_for_members(benunit, period, ["basic_income"], members)

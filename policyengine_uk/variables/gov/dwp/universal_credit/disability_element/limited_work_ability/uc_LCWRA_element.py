@@ -17,7 +17,12 @@ class uc_LCWRA_element(Variable):
         "disabled child addition instead (`uc_individual_disabled_child_element`), "
         "and a partner who cannot be a joint claimant, so that the other "
         "member claims as a single person (reg. 3(3)), is not a claimant. "
-        "Joint claimants who both have limited capability have one element."
+        "Joint claimants who both have limited capability have one element. "
+        "When active rebalancing applies to an entered amount or wraps a "
+        "reform's formula, a positive amount gives the claimant their cohort's "
+        "rate. From 2026-27 to 2032-33 zero or a negative amount that is there "
+        "when the simulation is built counts as £0 and does not reduce the "
+        "rest of the award."
     )
     definition_period = YEAR
     unit = GBP
