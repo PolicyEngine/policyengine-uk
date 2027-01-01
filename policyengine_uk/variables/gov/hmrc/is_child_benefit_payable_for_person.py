@@ -8,7 +8,8 @@ class is_child_benefit_payable_for_person(Variable):
     documentation = (
         "Whether the benefit unit's Child Benefit includes an amount for this "
         "person. Under the Child Benefit (General) Regulations 2006, reg. 18, "
-        "a foster child is excluded if public funds bear any of the cost of "
+        "a foster child is excluded if the authority that placed the child (in "
+        "Northern Ireland, any public funds) bears any of the cost of "
         "accommodation or maintenance. Regulation 16(3)(b) names a duty of the authority in Northern "
         "Ireland. Regulation 18 still requires public funding there. For a "
         "child placed for adoption, the exclusion applies while the authority "
