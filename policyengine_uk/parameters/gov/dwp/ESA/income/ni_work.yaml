@@ -1,0 +1,15 @@
+description: >-
+  Weekly work-related activity component for new income-related ESA claims
+  in Northern Ireland. Enter a protected continuing award as a report.
+metadata:
+  label: Northern Ireland ESA work-related activity component
+  unit: currency-GBP
+  period: week
+  reference:
+    - title: Employment and Support Allowance Regulations (Northern Ireland) 2008, Schedule 4
+      href: https://www.legislation.gov.uk/nisr/2008/280/schedule/4/2016-04-06
+    - title: SR 2017/51, regulation 2(4)(c)(ii) and Schedule 2
+      href: https://www.legislation.gov.uk/nisr/2017/51/made
+values:
+  2015-04-01: 29.05
+  2017-04-03: 0.00

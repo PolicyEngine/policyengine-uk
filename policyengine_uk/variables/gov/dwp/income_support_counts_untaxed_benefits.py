@@ -1,11 +1,12 @@
 from policyengine_uk.model_api import *
+from policyengine_uk.utils.ni_awards import new_means_tested_claim
 from policyengine_uk.variables.household.demographic.country import Country
 
 
 class income_support_counts_untaxed_benefits(Variable):
     value_type = bool
     entity = BenUnit
-    label = "Income Support applies the Great Britain working-age benefit rules"
+    label = "Income Support counts untaxed working-age benefits"
     definition_period = YEAR
     reference = "https://www.legislation.gov.uk/uksi/1987/1967/schedule/2"
 
@@ -34,7 +35,11 @@ class income_support_counts_untaxed_benefits(Variable):
             & (person("incapacity_benefit", period) > 0)
             & (person("incapacity_benefit_long_term", period) < 0)
         )
-        return (
+        if 2015 <= period.start.year <= 2017 and has_payment.any():
+            new = new_means_tested_claim(benunit, period)
+        else:
+            new = benunit.filled_array(False)
+        return (new & has_payment) | (
             has_payment
             & (~unknown_term | benunit("income_support_qualifying_disability", period))
             & ~pensioner

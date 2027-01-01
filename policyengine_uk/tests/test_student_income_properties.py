@@ -94,7 +94,7 @@ def draw_families(year):
     return families
 
 
-def simulate(families, year, **benunit_inputs):
+def simulate(families, year, reform=None, **benunit_inputs):
     """``benunit_inputs`` gives a value for each family."""
     people, benunits, households = {}, {}, {}
     for number, family in enumerate(families):
@@ -111,7 +111,8 @@ def simulate(families, year, **benunit_inputs):
                 **{name: {year: value} for name, value in inputs.items()},
             }
     return Simulation(
-        situation={"people": people, "benunits": benunits, "households": households}
+        situation={"people": people, "benunits": benunits, "households": households},
+        reform=reform,
     )
 
 
@@ -134,12 +135,21 @@ def without_students(families, scale=0):
 
 @lru_cache(maxsize=None)
 def results(year, scale, everyone_in=None):
-    """``everyone_in`` puts every family in that place (a number in PLACES)."""
+    """``everyone_in`` puts every family in that place (a number in PLACES), with
+    Universal Credit in operation in Northern Ireland from 2015 and no debts: the
+    model repays none from an award that only a reform creates."""
+    reform = None
     families = without_students(draw_families(year), scale)
     if everyone_in is not None:
         for family in families:
             family["household"] = {**family["household"], **PLACES[everyone_in]}
-    sim = simulate(families, year)
+            family["benunit"] = {**family["benunit"], "uc_deduction_rate": 0.0}
+        reform = {
+            "gov.dwp.universal_credit.in_operation_in_northern_ireland": {
+                "2015-01-01.2017-12-31": True
+            }
+        }
+    sim = simulate(families, year, reform)
     names = [
         *RESULTS,
         "uc_maximum_amount",
@@ -244,9 +254,12 @@ def test_the_cap_for_part_of_the_year_in_northern_ireland(year):
     2016, the date of Housing Benefit's cap (SR 2016/55 reg. 1), so it takes its
     share of the year out of each assessment period, and nothing in 2015-16.
     Universal Credit itself came to Northern Ireland later, from 27 September
-    2017 (SR 2017/190)."""
+    2017 (SR 2017/190), so a reform starts it in 2015."""
     northern_ireland = len(PLACES) - 1
-    families = draw_families(year)
+    families = [
+        {**family, "benunit": {**family["benunit"], "uc_deduction_rate": 0.0}}
+        for family in draw_families(year)
+    ]
     plain, student = (results(year, scale, northern_ireland) for scale in (0, 1))
     expected = np.array(
         [reference_payment(family, plain, i) for i, family in enumerate(families)]

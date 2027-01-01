@@ -56,7 +56,13 @@ def test_the_model_applies_the_exemption_by_fiscal_year(region, year, exempt):
         situation={
             "people": {"son": person(23, True), "brother": person(24, False)},
             "benunits": {
-                name: {"members": [name], "universal_credit_pre_benefit_cap": {year: 0}}
+                name: {
+                    "members": [name],
+                    "universal_credit_pre_benefit_cap": {year: 0},
+                    # Otherwise each gets Jobseeker's Allowance in Northern
+                    # Ireland before 2018, which exempts a person under 25.
+                    "claims_all_entitled_benefits": {year: False},
+                }
                 for name in ("son", "brother")
             },
             "households": {

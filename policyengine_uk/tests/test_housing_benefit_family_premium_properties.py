@@ -75,6 +75,9 @@ def build(rows, year, scenario=None):
             "housing_benefit_has_main_phase_esa": {year: row.get("mainphase", False)},
             "benefits_premiums": {year: row.get("adult_premium", 0)},
             "is_uc_entitled": {year: False},
+            # A new claim in Northern Ireland before 2018 also has children's
+            # allowances (SR 2006/405 Sch 4 Part 1), which aren't tested here.
+            "claims_all_entitled_benefits": {year: False},
             "council_tax_reduction_relevant_income_based_benefit": {year: False},
         }
         if "pension" in row:

@@ -586,6 +586,9 @@ def test_other_records_leave_only_unreported_savings_to_share(
             "would_claim_uc": {year: False},
             "would_claim_pc": {year: False},
             "would_claim_housing_benefit": {year: True},
+            # Without this an unreported family in Northern Ireland before 2018
+            # gets Jobseeker's Allowance, and its savings are then ignored.
+            "claims_all_entitled_benefits": {year: False},
         }
     # The child's £2,000 is included in the £16,500 household balance.
     savings = 16_500 if child else 18_000

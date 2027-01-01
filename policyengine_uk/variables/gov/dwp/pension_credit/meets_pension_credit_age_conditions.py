@@ -54,6 +54,9 @@ class meets_pension_credit_age_conditions(Variable):
             )
             > 0
         )
+        # A report from before Universal Credit started where the couple lives
+        # can't keep them on it (Northern Ireland, SR 2017/190).
+        reports_uc = reports_uc & benunit("is_universal_credit_in_operation", period)
         before_exclusion = np.logical_not(excluded) & ~reports_uc
         mixed_age_route = benunit("is_mixed_age_couple", period) & (
             before_exclusion | saving

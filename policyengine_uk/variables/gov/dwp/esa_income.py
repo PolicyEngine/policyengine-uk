@@ -1,5 +1,6 @@
 from policyengine_uk.model_api import *
 from policyengine_uk.utils.benefit_unit import occupied_value
+from policyengine_uk.utils.ni_awards import new_ni_award
 from policyengine_uk.utils.single_precision import whole_pence
 from policyengine_uk.utils.supplied_inputs import is_supplied_input
 
@@ -44,6 +45,8 @@ def income_related_esa_award_on_reports(benunit, period, reported, members=None)
     rules = benunit.simulation.tax_benefit_system.parameters(period).gov.dwp.ESA
     if members is not None:
         reported = reported * members
+    if not (reported > 0).any():
+        return benunit.empty_array()
     couple = person("is_claimant_or_partner", period)
     couple_award = income_related_esa_award(
         benunit, period, benunit.sum(reported * couple)
@@ -80,7 +83,13 @@ class esa_income(Variable):
         "partner of a family that claims Universal Credit, or the abolition "
         "of income-related ESA has ended the award. The model pays each claim "
         "for the share of the year before its abolition date "
-        "(esa_income_payable_share). This is not a full entitlement model."
+        "(esa_income_payable_share). In Northern Ireland in 2015-16 to "
+        "2017-18, calculated awards are new claims past the assessment phase. "
+        "From 3 April 2017 new claims have no work-related activity component. "
+        "The support component continues. Earlier protected claims keep the "
+        "work-related component under SR 2017/51. Enter the full award in "
+        "esa_income_reported. Use reports for contributory ESA in Northern Ireland. "
+        "The assessment weeks in assessed mode do not date this component."
     )
     definition_period = YEAR
     unit = GBP
@@ -90,8 +99,7 @@ class esa_income(Variable):
         reported_award = person("esa_income_reported", period) * ~person(
             "esa_income_report_closed", period
         )
-        if not (reported_award > 0).any():
-            # Every award starts from a report, so the work and capital tests
-            # need not run.
-            return benunit.empty_array()
-        return income_related_esa_award_on_reports(benunit, period, reported_award)
+        paid = benunit.empty_array()
+        if (reported_award > 0).any():
+            paid = income_related_esa_award_on_reports(benunit, period, reported_award)
+        return new_ni_award(benunit, period, parameters, "esa_income", paid)

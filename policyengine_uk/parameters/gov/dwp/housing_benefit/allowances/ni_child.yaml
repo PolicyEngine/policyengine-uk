@@ -1,0 +1,10 @@
+description: Weekly Housing Benefit allowance for each child or young person on a new Northern Ireland working-age claim before Universal Credit.
+metadata:
+  label: Northern Ireland Housing Benefit child allowance
+  unit: currency-GBP
+  period: week
+  reference:
+    - title: Housing Benefit Regulations (Northern Ireland) 2006, Schedule 4 Part I
+      href: https://www.legislation.gov.uk/nisr/2006/405/schedule/4/part/I
+values:
+  2015-04-01: 66.90
