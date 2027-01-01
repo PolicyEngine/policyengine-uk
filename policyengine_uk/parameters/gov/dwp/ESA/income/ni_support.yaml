@@ -1,7 +1,6 @@
 description: >-
   The annual model assumes this weekly support component for the whole
   year for Northern Ireland income-related ESA before Universal Credit.
-  Carrying the same rate into 2017-18 is a modelling assumption.
 metadata:
   label: Northern Ireland ESA support component
   unit: currency-GBP
@@ -9,5 +8,8 @@ metadata:
   reference:
     - title: Employment and Support Allowance Regulations (Northern Ireland) 2008, Schedule 4
       href: https://www.legislation.gov.uk/nisr/2008/280/schedule/4/2016-04-06
+    - title: Social Security Benefits Up-rating Order (Northern Ireland) 2017
+      href: https://www.legislation.gov.uk/nisr/2017/56/made
 values:
   2015-04-01: 36.20
+  2017-04-10: 36.55

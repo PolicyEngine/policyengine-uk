@@ -93,8 +93,9 @@ def test_support_group_and_reported_awards():
     # single person and 22.85 for a couple in 2017-18 (Sch 4 para 7(1)(a)).
     # The second claimant keeps the main-phase rate but has no work-related
     # component on a new claim from 3 April 2017 (SR 2017/51).
-    expected = [(73.10 + 36.20 + 15.90) * 52, 73.10 * 52, 0, 1000]
-    expected += [(114.85 + 36.20 + 22.85) * 52] * 2
+    # SR 2017/56 uprates Sch 4 para 13 from 10 April 2017.
+    expected = [(73.10 + 36.55 + 15.90) * 52, 73.10 * 52, 0, 1000]
+    expected += [(114.85 + 36.55 + 22.85) * 52] * 2
     np.testing.assert_allclose(
         sim.calculate("esa_income", 2017), expected, atol=0.01, rtol=0
     )
