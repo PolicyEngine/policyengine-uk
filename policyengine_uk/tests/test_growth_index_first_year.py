@@ -560,3 +560,50 @@ def test_a_reforms_own_variable_named_like_a_uk_total_keeps_its_index():
     assert simulation.calculate("uk_total_visits", 2034) == pytest.approx(
         [100 * prices] * 2, rel=1e-6
     )
+
+
+@pytest.mark.parametrize(
+    "year, reform, expected",
+    [
+        # Population is flat before 2021. CPI grows by 0.88%.
+        (2019, "current law", 100_880.00),
+        # January levels precede the April reform. £102.50 × 1,000
+        # × 1.03770 / 1.02773, using the five-decimal population index.
+        (2023, "population from April 2024", 103_494.35),
+    ],
+)
+def test_first_year_weight_uses_population_index(year, reform, expected):
+    years = []
+    for date in range(year, year + 3):
+        data = whole_uk_dataset([1_000.0, 0.0], date)
+        household = data.household.iloc[:1].copy()
+        if date != year:
+            household = household.drop(columns="household_weight")
+        years.append(
+            UKSingleYearDataset(
+                person=data.person.iloc[:1].copy(),
+                benunit=data.benunit.iloc[:1].copy(),
+                household=household,
+                fiscal_year=date,
+            )
+        )
+    projected = apply_uprating(UKMultiYearDataset(datasets=years), tree_under(reform))
+    simulation = Simulation(
+        dataset=projected,
+        scenario=Scenario(
+            parameter_changes={
+                YOY + name: change for name, change in UK_TOTAL_REFORMS[reform].items()
+            }
+        ),
+    )
+    total = projected[year + 1].household["uk_total_health_consumption"].iloc[0]
+    assert total == pytest.approx(expected, abs=0.01)
+    for later in (year + 1, year + 2):
+        weight = float(simulation.calculate("household_weight", later)[0])
+        for column in COLUMNS:
+            amount = float(simulation.calculate(column, later)[0])
+            total = float(simulation.calculate(total_name(column), later)[0])
+            assert total == pytest.approx(amount * weight, abs=0.01), column
+        for share in SHARES:
+            value = float(simulation.calculate(share, later)[0])
+            assert value * weight == pytest.approx(1, rel=1e-6), share

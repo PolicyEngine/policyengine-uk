@@ -5,7 +5,9 @@ class full_rate_vat_expenditure_rate(Variable):
     label = "Share of expenditure subject to standard-rate VAT"
     documentation = (
         "Share of household consumption subject to the standard rate of VAT. "
-        "The model assumes half unless the caller or dataset supplies a share."
+        "Include named hospitality and admissions on standard-rate days only. "
+        "Exclude confirmed heating bills. A share of 0.5 uses the default "
+        "estimate even when entered explicitly."
     )
     entity = Household
     definition_period = YEAR
