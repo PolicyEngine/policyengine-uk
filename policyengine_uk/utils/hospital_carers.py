@@ -27,6 +27,8 @@ def match_hospital_carers(
     their stated recipients too. A stated child can still take priority. For the
     remaining places keep the ordinary preference for care within a family,
     then take claimants and partners in order of their family's eldest member.
+    Stated claimants and partners come before stated children, in any order
+    of entry.
     These are attribution assumptions, not statutory priorities.
     """
     adult = person("is_claimant_or_partner", period)
@@ -56,7 +58,7 @@ def match_hospital_carers(
     within &= person.get_rank(person.benunit, priority, condition=within) < local
     target = eligible & (stated | within | adult)
     # Use ranks as separate keys. No shift in age can reverse a close pair.
-    tier = np.where(stated, 0, np.where(within, 1, 2))
+    tier = np.where(stated, 1 - adult, np.where(within, 2, 3))
     width = len(age) + 1
     order = tier * width + unit_order
     matched = target & (

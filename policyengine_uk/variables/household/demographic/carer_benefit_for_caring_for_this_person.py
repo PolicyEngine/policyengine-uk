@@ -35,8 +35,11 @@ class carer_benefit_for_caring_for_this_person(Variable):
         "person's gets only a benefit that the scheme leaves out. Where another "
         "carer in the household who could be this person's gets a benefit that "
         "the scheme lists, a couple with no premium under the shared rules "
-        "still get none. It does not "
-        "affect Housing Benefit or Pension Credit, which list all three. "
+        "still get none. Pension "
+        "Credit doesn't read it. Housing Benefit lists all three, and reads it "
+        "only in a home where a couple's carer award stopped: for whom the "
+        "carers in the home care, and, before Universal Credit's carer element "
+        "counted there, whose carer is left out. "
         "council_tax_reduction_pensioner_severe_disability_premium reads it, "
         "for a couple whom the hospital rules reach."
     )
