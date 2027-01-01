@@ -48,12 +48,16 @@ def test_student_cannot_claim_for_parent():
         [WORKER, student(child_tax_credit_reported=3000), CHILD],
     )
     assert sim.calculate("working_tax_credit", 2024).tolist() == [0, 0]
-    assert sim.calculate("child_tax_credit", 2024).tolist() == [0, 0]
+    # A Child Tax Credit award says that a child lives in the home (s. 8(1)):
+    # the child of 8, (1.50 + 9.47) x 365, and not the student.
+    assert sim.calculate("child_tax_credit", 2024).tolist() == pytest.approx(
+        [0.0000, 4004.0500], abs=0.001
+    )
 
 
 @pytest.mark.parametrize("reverse", [False, True])
 @pytest.mark.parametrize("credit", ["working", "child"])
-def test_either_owner_can_report(credit, reverse):
+def test_any_row_but_a_pupils_shows_the_familys_claim(credit, reverse):
     report = f"{credit}_tax_credit_reported"
     partner = {"age": 33}
     units = [
@@ -63,17 +67,17 @@ def test_either_owner_can_report(credit, reverse):
     for owner in (0, 1):
         unit = [WORKER.copy(), partner.copy(), CHILD]
         unit[owner][report] = 0.01
-        unit[1 - owner][report] = -1
         units.append(unit)
     sim = families(*units, reverse=reverse, claims_all_entitled_benefits=False)
     code = "WTC" if credit == "working" else "CTC"
-    expected = [False] * 4 + [True, True]
+    # A child of 8 can't claim (s. 3(3)), so the award there is the parents'.
+    expected = [False] * 2 + [True] * 4
     for variable in (f"would_claim_{code}", f"is_{code}_eligible"):
         assert sim.calculate(variable, 2024).tolist() == expected
     # Daily rates rounded up to pennies, 365 days, no withdrawal.
     amount = 5956.8000 if credit == "working" else 4004.0500
     assert sim.calculate(f"{credit}_tax_credit", 2024).tolist() == pytest.approx(
-        [0] * 4 + [amount, amount], abs=0.001
+        [0] * 2 + [amount] * 4, abs=0.001
     )
 
 
@@ -162,7 +166,7 @@ def test_wtc_hours_after_excluding_student():
 def test_own_awards_across_tax_years(year):
     young = student(working_tax_credit_reported=1, child_tax_credit_reported=1)
     sim = families(
-        [WORKER, young, {"age": 5}],
+        [WORKER, student(working_tax_credit_reported=1), {"age": 5}],
         [{**WORKER, "child_tax_credit_reported": 1}, young],
         year=year,
     )
@@ -184,18 +188,13 @@ def test_joint_credit_correction(year, credit, reverse):
     # Check the award separately so a positive net claim in another unit
     # cannot require historical parameters missing from the model.
     sim = families(units[1], **options)
-    # SI 2002/2008 regs 7-8: in 2015-16 the daily rates are
-    # £1.49 + £7.60 for CTC and £5.36 + £5.50 + £2.22 for WTC, for 366 days.
-    amount = 3326.9400 if credit == "child" else 4787.2800
-    assert sim.calculate(f"{credit}_tax_credit", year).tolist() == pytest.approx(
-        [0.0000 if year < 2015 else amount], abs=0.001
-    )
+    assert sim.calculate(f"{credit}_tax_credit", year).tolist() == [0.0000]
     sim = families(*units, [WORKER, {"age": 8, report: 1}], **options)
     assert sim.calculate(f"would_claim_{code}", year).tolist() == [
-        year >= 2015,
-        year >= 2015,
-        True,
         False,
+        False,
+        True,
+        True,
     ]
 
 
@@ -280,14 +279,126 @@ def test_adult_child_credit_correction(year):
         for credit in ("child_tax_credit", "working_tax_credit"):
             assert sim.calculate(credit, year).tolist() == [0.0000, 0.0000]
 
-    # Whole-family totals of -1p, zero, half a penny and 1p. A positive
-    # family total alone cannot establish a claim for the parent.
+    # Whole-family totals of -1p, zero, half a penny, 1p, 1p and 2p. At 22
+    # the grown child isn't a pupil, so the family's total decides.
     units = [family(0.01, amount) for amount in (-0.02, -0.01, -0.005, 0)]
     units.extend(family(owner, 0.02) for owner in (-0.01, 0))
     sim = families(*units, *(unit[::-1] for unit in units), **options)
-    expected = [year >= 2015, year >= 2015, True, True, False, False]
+    expected = [False, False, True, True, True, True]
     for claim in ("would_claim_CTC", "would_claim_WTC"):
         assert sim.calculate(claim, year).tolist() == expected * 2
+
+
+@pytest.mark.parametrize("reverse", [False, True])
+def test_pupil_with_a_baby_keeps_the_award(reverse):
+    # Case D. The daughter's award is for her baby, born 6 April 2016:
+    # (1.50 + 7.62) x 365. The grandmother has no award and no claim.
+    grandmother = {"age": 45}
+    daughter = student(child_tax_credit_reported=3328.80, weekly_hours=0)
+    sim = families([grandmother, daughter, {"age": 1}], year=2017, reverse=reverse)
+    assert sim.calculate("child_tax_credit", 2017).tolist() == pytest.approx(
+        [3328.8000], abs=0.001
+    )
+
+
+@pytest.mark.parametrize("reverse", [False, True])
+def test_partner_whose_relationship_was_left_out(reverse):
+    young = {"age": 17, "current_education": "NOT_IN_EDUCATION"}
+    sim = families(
+        [{"age": 24}, {**young, "child_tax_credit_reported": 100}, {"age": 1}],
+        [
+            {"age": 55, "weekly_hours": 30},
+            {"age": 32, "child_tax_credit_reported": 100},
+            {"age": 12},
+        ],
+        reverse=reverse,
+    )
+    # 9.47 x 365 for a child born after 5 April 2017, (1.50 + 9.47) x 365.
+    assert sim.calculate("child_tax_credit", 2024).tolist() == pytest.approx(
+        [3456.5500, 4004.0500], abs=0.001
+    )
+    # The claim stands at 30 hours: (6.23 + 2.60) x 366 in 2023-24. The couple
+    # element of 6.40 a day needs the relationship.
+    worker = {"age": 32, "weekly_hours": 30}
+    sim = families(
+        [worker, {**young, "working_tax_credit_reported": 100}],
+        year=2023,
+        reverse=reverse,
+    )
+    assert sim.calculate("working_tax_credit", 2023).tolist() == pytest.approx(
+        [3231.7800], abs=0.001
+    )
+
+
+def test_two_families_with_roles_for_one():
+    people = {
+        "a": {"age": 40, "child_tax_credit_reported": 100},
+        "b": {"age": 12},
+        "c": {"age": 36, "child_tax_credit_reported": 100},
+        "d": {"age": 10},
+    }
+    people = {n: {k: {2024: v} for k, v in p.items()} for n, p in people.items()}
+    people["a"]["is_claimant_or_partner"] = {2024: True}
+    people["b"]["is_claimant_or_partner"] = {2024: False}
+    claim = {"would_claim_uc": {2024: False}}
+    sim = Simulation(
+        situation={
+            "people": people,
+            "benunits": {
+                "one": {"members": ["a", "b"], **claim},
+                "two": {"members": ["c", "d"], **claim},
+            },
+            "households": {
+                "home": {"members": list(people), "region": {2024: "LONDON"}}
+            },
+        }
+    )
+    assert sim.calculate("child_tax_credit", 2024).tolist() == pytest.approx(
+        [4004.0500, 4004.0500], abs=0.001
+    )
+
+
+@pytest.mark.parametrize("reverse", [False, True])
+@pytest.mark.parametrize(
+    "year, minimum, payment", [(2022, 26, 650.0000), (2023, 0.01, 900.0000)]
+)
+def test_pupils_own_award_brings_the_cost_of_living_payment(
+    year, minimum, payment, reverse
+):
+    # Social Security (Additional Payments) Act 2022 ss 1-2 and 2023 ss 1, 3.
+    parent = {**WORKER, "employment_income": 36_000, "child_tax_credit_reported": 1}
+    sim = families(
+        *[
+            [parent, student(working_tax_credit_reported=award)]
+            for award in (minimum - 0.01, minimum, minimum + 0.01, 3000)
+        ],
+        [WORKER, student(working_tax_credit_reported=3000)],
+        [WORKER, student(child_tax_credit_reported=3000)],
+        year=year,
+        reverse=reverse,
+    )
+    paid = sim.calculate("cost_of_living_means_tested_payment", year)
+    # At zero in 2023-24 the pupil has no award and the parent's goes on.
+    first = payment if year == 2023 else 0.0000
+    assert paid.tolist() == pytest.approx([first] + [payment] * 5, abs=0.001)
+    credits = sim.calculate("tax_credits", year).tolist()
+    assert credits[1:] == [0.0000] * 5
+
+
+@pytest.mark.parametrize("reverse", [False, True])
+def test_fraction_of_age_gives_the_birthday(reverse):
+    parent = {"age": 35, "weekly_hours": 0, "child_tax_credit_reported": 1}
+    sim = families(
+        *[
+            [parent, student(age=age, working_tax_credit_reported=1)]
+            for age in (16, 16.25, 16.5, 16.75)
+        ],
+        reverse=reverse,
+    )
+    # 16.25 on 6 October is born on 6 July, after 6 April. 365 x £22.40.
+    assert sim.calculate("child_tax_credit", 2024).tolist() == pytest.approx(
+        [0.0000, 8176.0000, 0.0000, 0.0000], abs=0.001
+    )
 
 
 @pytest.mark.parametrize("reverse", [False, True])

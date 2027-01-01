@@ -65,5 +65,7 @@ class is_child_or_qualifying_young_person_for_child_tax_credit(Variable):
                     excluded &= ~(dated & entered)
                 if (later & excluded).any():
                     months = supplied_rows(person, "months_since_last_birthday", period)
+                    # An age such as 16.25 also gives the birthday.
+                    months = months | (person("age", period) % 1 > 0)
                     excluded &= ~(later & months)
         return eligible & ~excluded
