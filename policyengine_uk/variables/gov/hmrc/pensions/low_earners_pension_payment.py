@@ -121,19 +121,19 @@ def tax_results_entered(person, period):
     ]
 
 
-def entries_conflict(person, period, entered):
+def entries_conflict(person, period, entered, *, keep=()):
     """Whether an entered result is another than the model's own for someone
     in the household, or changes a choice or an allowance there.
 
-    The comparison leaves the entries out, so it would then measure another
-    household's tax, which can't show a shortfall."""
+    Rebuild the tax bill from the facts, including any allowances the
+    comparison will keep fixed."""
     names = [*dict.fromkeys((*CHOICES, *HELD_ALLOWANCES, *entered))]
     calculated = person_variable_with_inputs(
         person.simulation,
         period,
         {},
         lambda people, period: [people(name, period) for name in names],
-        recalculate=COMPARED,
+        recalculate=tuple(name for name in COMPARED if name not in keep),
     )
     conflict = np.zeros(person.count, dtype=bool)
     for name, value in zip(names, calculated):
@@ -306,7 +306,9 @@ def relief_at_source_rules(person, period, parameters):
         rates.uk.rates[0],
     )
     scotland = rates.scotland.rates
-    starter = len(scotland.rates) > 1 and scotland.rates[1] > scotland.rates[0]
+    # In 2017-18 the three bands were basic, higher and additional.
+    # Only the later scales have a starter band before the basic rate.
+    starter = len(scotland.rates) > 3
     scottish_basic = 1 if starter else 0
     scottish = person("pays_scottish_income_tax", period)
     return (

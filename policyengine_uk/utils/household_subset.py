@@ -446,6 +446,17 @@ def _restrict(branch, positions, copies) -> None:
             key: lost[positions[entities.get_variable(key[0]).entity.key]]
             for key, lost in marks.items()
         }
+    # The exact pennies of large entries, recorded by person.
+    pennies = getattr(branch, "_childcare_pennies", None)
+    if pennies:
+        branch._childcare_pennies = {
+            key: {
+                row: entries[person]
+                for row, person in enumerate(people.tolist())
+                if person in entries
+            }
+            for key, entries in pennies.items()
+        }
     restrict_compared_choices(branch, people)
     branch._fast_cache = {}
 
@@ -491,6 +502,7 @@ def release_branch(branch) -> None:
     for name in (
         "_model_values",
         "_entered_fractions",
+        "_childcare_pennies",
         "_current_law",
         "_state_pension_split_decisions",
         COMPARED,

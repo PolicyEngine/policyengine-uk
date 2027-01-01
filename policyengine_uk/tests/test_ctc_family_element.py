@@ -382,9 +382,8 @@ def test_2015_computed_family_rate_reaches_the_final_ctc_pipeline():
     # facts isolate plumbing within the existing 2015 parameter horizon.
     # The £1,000 non-family assessment is supplied, not a claimed historic
     # statutory child rate. No family/max/pre-minimum/paid CTC is supplied.
-    # 2015 keeps the annual-status calculation: a first qualifying birth on
-    # 6 October brings the family element for all of the year's 366 days, at
-    # £1.49 a day, and not for 183 of them.
+    # The entered elements keep the annual assessment. SI 2002/2008
+    # reg 8 daily rate of £1.49 x 366 = £545.34, plus £1,000 supplied.
     facts = _historical_family_situation(2015, ["2015-10-06"])
     facts["benunits"]["family"].update(
         {
@@ -398,8 +397,8 @@ def test_2015_computed_family_rate_reaches_the_final_ctc_pipeline():
         }
     )
     sim = Simulation(situation=facts)
-    assert sim.calculate("CTC_family_element", 2015)[0] == pytest.approx(545.34)
-    assert sim.calculate("CTC_maximum_rate", 2015)[0] == pytest.approx(1545.34)
+    assert sim.calculate("CTC_family_element", 2015)[0] == pytest.approx(545.3400)
+    assert sim.calculate("CTC_maximum_rate", 2015)[0] == pytest.approx(1545.3400)
     assert sim.calculate("tax_credits_reduction", 2015)[0] == 0
     for variable in [
         "child_tax_credit_pre_minimum",
@@ -407,7 +406,7 @@ def test_2015_computed_family_rate_reaches_the_final_ctc_pipeline():
         "ctc_entitlement",
         "child_tax_credit",
     ]:
-        assert sim.calculate(variable, 2015)[0] == pytest.approx(1545.34)
+        assert sim.calculate(variable, 2015)[0] == pytest.approx(1545.3400)
 
 
 def _historical_award_situation(year, births):
@@ -546,9 +545,10 @@ def test_historical_inputs_and_request_order_do_not_leak_between_years():
     assert sim.calculate("CTC_family_element", 2011)[0] == 545
 
 
-def test_2016_existing_annual_status_family_contract_is_preserved():
+def test_2016_family_element_starts_on_the_day_of_birth():
     facts = _historical_family_situation(2016, ["2016-10-06"])
-    assert Simulation(situation=facts).calculate("CTC_family_element", 2016)[0] == 547.5
+    # SI 2002/2008 reg 8: 182 days from 6 October at £1.50.
+    assert Simulation(situation=facts).calculate("CTC_family_element", 2016)[0] == 273
 
 
 def test_historical_fiscal_year_2003_reaches_the_commencement_rate():
@@ -563,8 +563,9 @@ def test_historical_fiscal_year_2003_reaches_the_commencement_rate():
     [
         (True, 20150101, 0),
         (True, 20151006, 0),
-        (False, 20150101, 545.34),
-        (True, 20151007, 545.34),
+        # Entered elements keep 366 days at £1.49 (SI 2002/2008 reg 8).
+        (False, 20150101, 545.3400),
+        (True, 20151007, 545.3400),
     ],
     ids=["after-cutoff", "exact-cutoff", "condition-off", "before-cutoff"],
 )
