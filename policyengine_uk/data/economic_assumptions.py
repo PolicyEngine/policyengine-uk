@@ -1372,9 +1372,17 @@ def uprate_council_tax(
                     np.asarray(previous_year.household.get(flag, reduced))
                 )
                 # The council tells the nation, also where no region is entered.
-                nation = pd.Series("england", index=band.index)
-                nation[earlier.isin(_SCOTTISH_COUNCILS)] = "scotland"
-                nation[earlier.isin(_WELSH_COUNCILS)] = "wales"
+                nation = pd.Series(
+                    np.select(
+                        [
+                            earlier.isin(_SCOTTISH_COUNCILS),
+                            earlier.isin(_WELSH_COUNCILS),
+                        ],
+                        ["scotland", "wales"],
+                        "england",
+                    ),
+                    index=band.index,
+                )
                 rows = valid.index[valid]
                 now = _band_proportions(
                     parameters,
