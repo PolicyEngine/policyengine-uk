@@ -3,6 +3,7 @@ import numpy as np
 from policyengine_uk.model_api import *
 from policyengine_uk.utils.carried_interest import assessed_without_carried_interest
 from policyengine_uk.utils.employee_ni import (
+    annual_director_ni,
     by_employee_schedule,
     director_paydays,
     primary_class_1_on_pay,
@@ -238,7 +239,9 @@ def esa_pay_deductions(person, period, parameters, directors=None):
     else:
         # A director's contributions come off the pay at the director's own rates.
         share = director_paydays(person, period) / MONTHS_IN_YEAR
-        class_1_on_pay = directors.employee_scale.calc(pay * share).astype(np.float32)
+        class_1_on_pay = annual_director_ni(
+            directors.employee_scale, pay * share
+        ).astype(np.float32)
     pension_from_pay = (
         employee_pension + personal_pension - personal_pension_from_profit
     )

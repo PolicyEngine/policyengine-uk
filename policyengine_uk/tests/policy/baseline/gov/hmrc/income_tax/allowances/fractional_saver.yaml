@@ -1,0 +1,25 @@
+- name: Half of £16,004.17 of joint interest puts a saver over the Marriage Allowance limit
+  period: 2026
+  absolute_error_margin: 0.001
+  input:
+    people:
+      earner:
+        age: 40
+        employment_income: 41197.92
+        savings_interest_income: 8002.085
+        dividend_income: 1570
+      spouse:
+        age: 38
+    benunits:
+      couple:
+        members: [earner, spouse]
+        is_married: true
+    households:
+      home:
+        members: [earner, spouse]
+        region: LONDON
+  output:
+    # £50,770.005 less £12,570 exceeds £38,200 (ITA ss 10 and 55B).
+    # 20% of (£38,200.005 less £500 each for savings and dividends).
+    income_tax: [7440.0010, 0.0000]
+    marriage_allowance_tax_reduction: [0.0000, 0.0000]

@@ -121,7 +121,7 @@ class uc_is_excepted_from_education_condition(Variable):
         # living allowance, ... or personal independence payment", and the
         # decision maker has determined limited capability for work.
         disability_benefit = (
-            (person("attendance_allowance", period) > 0)
+            (person("attendance_allowance_for_annual_tests", period) > 0)
             | (person("armed_forces_independence_payment", period) > 0)
             | (person("dla", period) > 0)
             | (person("pip", period) > 0)

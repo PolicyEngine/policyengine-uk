@@ -133,8 +133,12 @@ def _unitemised(sources):
     return out
 
 
+# For the projected year too: a bare year would leave the next on current law.
+# The year after both is on current law again.
 UNITEMISED_REFORM = {
-    f"{node}.{name}": {str(YEAR): _unitemised(_parameter(f"{node}.{name}"))}
+    f"{node}.{name}": {
+        f"{YEAR}-01-01.{YEAR + 1}-12-31": _unitemised(_parameter(f"{node}.{name}"))
+    }
     for node in NODES.values()
     for name in ("sources", "sale_expenses.sources")
 }
@@ -160,7 +164,22 @@ def _situation(households, age=None):
 
 
 def _results(households, reform=None, period=YEAR, age=None):
-    sim = Simulation(situation=_situation(households, age), reform=reform)
+    return _read(
+        Simulation(situation=_situation(households, age), reform=reform), period
+    )
+
+
+def _fresh(simulation):
+    """A copy with only what building ``simulation`` stored or calculated.
+
+    That holds while nothing is calculated in ``simulation`` itself. The copy
+    stands in for building it again, which with a reform rebuilds every
+    parameter.
+    """
+    return simulation.clone(clone_tax_benefit_system=False)
+
+
+def _read(sim, period=YEAR):
     out = {v: sim.calculate(v, period) for v in NODES}
     out["is_uc_eligible"] = sim.calculate("is_uc_eligible", period)
     for v in ("share_like_capital", WITH, WITHOUT):
@@ -957,10 +976,35 @@ def test_unitemised_inputs_match_the_lists_before_itemising(rows):
         {"savings": 6_001, "corporate_wealth": -2},
         {"savings": 0, "corporate_wealth": 17_777.78},  # 90% is £16,000.002
     ]
-    # A projected year as well, where the inputs are uprated.
-    for period in (YEAR, f"{YEAR}-01", YEAR + 1, f"{YEAR + 1}-01"):
-        new = _results(households, period=period)
-        old = _results(households, reform=UNITEMISED_REFORM, period=period)
+    itemised = Simulation(situation=_situation(households))
+    unitemised = Simulation(situation=_situation(households), reform=UNITEMISED_REFORM)
+    # The two sides must differ while the reform lasts, in every means test, or
+    # the comparison below would say nothing.
+    for node in NODES.values():
+        for name in ("sources", "sale_expenses.sources"):
+            path = f"{node}.{name}"
+            law, reformed = (
+                sim.tax_benefit_system.parameters.get_child(path)
+                for sim in (itemised, unitemised)
+            )
+            for year in (YEAR, YEAR + 1, YEAR + 2):
+                day = f"{year}-01-01"
+                assert WITH in law(day), (path, year)
+                expected = law(day) if year == YEAR + 2 else _unitemised(law(day))
+                assert list(reformed(day)) == list(expected), (path, year)
+    # A projected year as well, where the inputs are uprated, and the first
+    # year after the reform, which must be back on current law. Each period is
+    # the first that its copies are asked for.
+    for period in (
+        YEAR,
+        f"{YEAR}-01",
+        YEAR + 1,
+        f"{YEAR + 1}-01",
+        YEAR + 2,
+        f"{YEAR + 2}-01",
+    ):
+        new = _read(_fresh(itemised), period)
+        old = _read(_fresh(unitemised), period)
         for variable in (*NODES, "is_uc_eligible"):
             assert np.array_equal(new[variable], old[variable]), (variable, period)
 
@@ -978,7 +1022,8 @@ def test_a_consistent_split_exempts_trusts_and_isas(rows):
         }
         for savings, components in rows
     ]
-    new = _results(households, age=30)
+    itemised = Simulation(situation=_situation(households, age=30))
+    new = _read(_fresh(itemised))
     old = _results(households, reform=UNITEMISED_REFORM, age=30)
     for i, (_, (_, trusts, isa)) in enumerate(rows):
         exempt = np.float32(trusts) + np.float32(isa)
@@ -987,7 +1032,7 @@ def test_a_consistent_split_exempts_trusts_and_isas(rows):
         ] == pytest.approx(LEGAL_RATE * exempt, rel=1e-5, abs=0.05)
     # Uprated separately in float32, the components still round to their
     # aggregate in a projected year, so share-like capital is the aggregate.
-    sim = Simulation(situation=_situation(households, age=30))
+    sim = _fresh(itemised)
     for year in (YEAR, YEAR + 1):
         assert np.array_equal(
             sim.calculate("share_like_capital", year),
