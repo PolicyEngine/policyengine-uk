@@ -15,7 +15,8 @@ def test_pensioner_with_payroll_tax_and_trust_dividends():
         part_2_capital_value=60_000,
     )
     # SI 2006/214 reg 33(12). £19,500 less £880 and £5 x 52.
-    # The £500 dividend tax is covered by the credit. Check a month.
+    # The credit covers £500 of tax. Compare annual income divided by 12
+    # for precision, then check the annual Housing Benefit award.
     income = amount(sim, "housing_benefit_applicable_income", 2015)
     assert income / 12 == pytest.approx(18_360 / 12, abs=0.001)
     # £10,400 less 65% of (£18,360 - £166.05 x 52).
