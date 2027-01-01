@@ -80,6 +80,7 @@ GOV_SPENDING_VARIABLES = [
     "northern_ireland_energy_payment",
     "cold_weather_payment",
     "low_earners_pension_payment",
+    "personal_pension_relief_shortfall",
     "ni_pip_supplementary_payment",
     "northern_ireland_benefit_cap_payment",
 ]

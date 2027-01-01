@@ -1,0 +1,76 @@
+# The YAML builder supplies the whole category array, including NONE for
+# the driver. Simulation(situation=...) preserves omissions in the Python cases.
+- name: A complete category array ends the driver's earlier standard points
+  period: 2025
+  absolute_error_margin: 0.01
+  input:
+    people:
+      driver:
+        age: 44
+        pip_m_points: {2023: 8}
+        car_first_registration_date: '2025-05-01'
+        car_fuel_type: PETROL
+        car_engine_size: 1549
+        car_has_no_emissions_certificate: true
+      partner:
+        age: 42
+        pip_m_category: {2024: ENHANCED}
+    benunits:
+      couple:
+        members: [driver, partner]
+    households:
+      home:
+        members: [driver, partner]
+  output:
+    vehicle_excise_duty: 220  # Schedule 1 para 1, up to 1,549 cc. No current award for para 1ZA.
+
+# Section 62(1C), UK registration on 1 December after over 6,000 km.
+# Schedule 1, standard £180 in 2023 and £190 in 2024, first rate £2,605.
+- name: A qualifying used import has no first licence
+  period: 2023
+  absolute_error_margin: 0.01
+  input:
+    car_first_registration_date: '2023-05-01'
+    car_engine_size: 2000
+    car_fuel_type: PETROL
+    car_co2_emissions: 256
+    car_is_used_import: true
+  output:
+    car_vehicle_excise_duty: 180
+- name: Ordinary renewal after import
+  period: 2024
+  absolute_error_margin: 0.01
+  input:
+    car_first_registration_date: '2023-05-01'
+    car_co2_emissions: 256
+    car_is_used_import: {2023: true}
+  output:
+    car_vehicle_excise_duty: 190
+- name: A car outside the exception still pays the first rate
+  period: 2023
+  absolute_error_margin: 0.01
+  input:
+    car_first_registration_date: '2023-05-01'
+    car_co2_emissions: 256
+    car_is_used_import: false
+  output:
+    car_vehicle_excise_duty: 2605
+- name: A used import pays the higher ordinary rate only above the price threshold
+  period: 2023
+  absolute_error_margin: 0.01
+  input:
+    car_first_registration_date: ['2023-05-01', '2023-05-01']
+    car_co2_emissions: [256, 256]
+    car_list_price: [40000, 40001]
+    car_is_used_import: [true, true]
+  output:
+    car_vehicle_excise_duty: [180, 570]  # Schedule 1 paragraphs 1GD and 1GE.
+- name: The used import exception also applies to the earlier graduated table
+  period: 2015
+  absolute_error_margin: 0.01
+  input:
+    car_first_registration_date: ['2015-05-01', '2015-05-01']
+    car_co2_emissions: [256, 256]
+    car_is_used_import: [true, false]
+  output:
+    car_vehicle_excise_duty: [505, 1100]  # Schedule 1 paragraph 1B, over 255 g/km.

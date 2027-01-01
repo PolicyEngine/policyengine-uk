@@ -33,10 +33,11 @@ class maintenance_loan_sponsor_income(Variable):
     documentation = (
         "Proxy sponsor income used for maintenance loan assessment. "
         "This captures the selected sponsor benefit unit's income. "
-        "An amount that is entered is used as it is for any dependent student, wherever the parents live, so enter "
+        "A positive entry counts wherever the parents live. Where the model cannot find the parents, "
+        "enter LIVING_WITH_PARENTS for a dependent student at home to confirm a zero. Enter "
         "the parents' residual income after £1,130 for each other dependent child (Education (Student Support) "
         "Regulations 2011 Sch 4 paras 3 and 5). An entry for one student sets it to nothing for every other student "
-        "in the simulation without one."
+        "in the same home without one, unless the model finds that student's parents."
     )
     definition_period = YEAR
     unit = GBP

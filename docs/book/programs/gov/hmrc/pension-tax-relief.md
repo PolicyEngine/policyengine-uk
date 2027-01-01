@@ -41,8 +41,44 @@ from taxable income, not a cash top-up. Under relief at source the £3,600
 gross contribution is £2,880 paid by the contributor plus £720 (20%) that the
 pension provider claims from HMRC and adds to the pension
 ([Finance Act 2004 s. 192](https://www.legislation.gov.uk/ukpga/2004/12/section/192)).
-PolicyEngine does not represent the £720 claim as a payment, and with no
-taxable income the deduction saves no income tax. Statutory Sick Pay and
+With no taxable income the deduction saves no income tax.
+`personal_pension_relief_shortfall` reports the missing £720 separately.
+HMRC pays the scheme, so the contributor pays £2,880. The model subtracts
+the gross contribution from household income and includes the missing relief
+once through `household_benefits`. The same amount increases government
+spending. It does not enter means tests or benefit uprating.
+
+From 2015-16 the shortfall compares basic-rate relief on the eligible
+personal contribution with the income tax saved by the deduction. The
+calculation keeps employee pension relief and the person's elections in
+place and excludes separate tax charges. For example, on £14,000 of wages
+in London in 2025-26, the deduction saves (£14,000 − £12,570) × 20% = £286.
+The shortfall is £720 − £286 = £434. If the deduction already saves at
+least £720, the shortfall is zero. This comparison cannot correct excess
+relief or calculate an additional higher-rate claim.
+
+Keeping the couple's Marriage Allowance election in place leaves two gaps
+([#4082](https://github.com/PolicyEngine/policyengine-uk/issues/4082)). Where
+the deduction leaves the contributor no tax, the couple makes no election,
+and the relief can stay up to £252 short. Where the deduction takes a
+contributor's dividends below the basic rate limit, the model can allow an
+election that the law bars and add relief on top of it.
+
+An entered Personal Allowance stays fixed in the comparison. If you enter
+total allowances, include the pension deduction. The comparison removes
+only the eligible personal contribution from that total. For example, with
+no Personal Allowance, £12,000 of London pay and a £3,600 contribution in
+2025-26, tax falls from £2,400 to £1,680. The deduction already saves £720.
+Conflicting tax entries prevent the model from establishing a shortfall.
+
+The poverty measure (`hbai_household_net_income`) still deducts the gross
+contribution and leaves out this payment. The model treats personal
+contributions as relief at source. It cannot distinguish older retirement
+annuity contracts with relief by claim. In 2015-16 the comparison precedes
+the dividend tax credit, so someone receiving £30,000 of dividends and
+contributing £3,600 gets only £360 of the £720 relief.
+
+Statutory Sick Pay and
 Statutory Maternity Pay were added to relevant earnings by
 [#2464](https://github.com/PolicyEngine/policyengine-uk/pull/2464), merged on
 19 October 2026.
@@ -251,13 +287,14 @@ together make up the total relief:
 
 PolicyEngine computes the **total** relief (both mechanisms together) as a
 reduction in income tax, because it operates on annual aggregates rather
-than walking the cash-flow steps. It gives less than the law where
-basic-rate relief at source is worth more than the tax the deduction saves:
-on contributions above the person's taxable income, such as the £720 on a
-non-taxpayer's £3,600 contribution, and on contributions that come off
+than walking the cash-flow steps. The deduction saves less than the provider
+claims where basic-rate relief at source is worth more than the tax it
+saves: on contributions above the person's taxable income, such as the £720
+on a non-taxpayer's £3,600 contribution, and on contributions that come off
 income taxed below 20%, such as dividends at the dividend ordinary rate or a
 Scottish taxpayer's starter rate band. The provider still claims 20% in those
-cases (s. 192(1)-(3)), but the model has less or no tax to reduce. Where
+cases (s. 192(1)-(3)). `personal_pension_relief_shortfall` adds the
+difference. Where
 the only income that would be taxed above the basic rate limit is savings
 (from 2017-18), dividends or (from 2027-28) property income, s. 192(4) raises
 no limits, so the relief in law is the 20% the provider claims, while the
@@ -268,7 +305,8 @@ income tax in the model in 2025-26, against £2,000 of relief at source in law
 (raising the limits regardless of the condition would give £4,500: the
 £2,000 plus £2,500 less tax on dividends moved from the 33.75% upper rate to
 the 8.75% ordinary rate). With £12,000 of earnings and £40,000 of dividends,
-the same contribution saves £1,308 in the model, below the £2,000 in law.
+the same contribution saves £1,307.50 of income tax in the model. The
+shortfall adds £692.50, which gives the £2,000 in law.
 
 Relief at source leaves the statutory starting rate limit for savings
 unchanged. To offset its deduction, the model normally lowers the £5,000 limit

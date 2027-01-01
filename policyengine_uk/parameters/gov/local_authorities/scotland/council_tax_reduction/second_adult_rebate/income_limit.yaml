@@ -1,0 +1,61 @@
+description: Weekly gross income limits for Scotland's working-age second adult rebate.
+lower:
+  description: Weekly income at which the lower percentage of the bill starts to apply.
+  values:
+    2015-04-01: 186
+    2016-04-01: 191
+    2017-04-01: 196
+    2018-04-01: 200
+    2019-04-01: 205
+    2020-04-01: 209
+    2022-04-01: 224
+    2023-04-01: 237
+    2024-04-01: 256
+    2025-04-01: 269
+    2026-04-01: 282
+  metadata:
+    label: Scottish second adult rebate lower income limit
+    unit: currency-GBP
+    period: week
+    reference: &limits
+      - title: SSI 2012/303 Schedule 2 paragraph 1(b), April 2015
+        href: https://www.legislation.gov.uk/ssi/2012/303/schedule/2/2015-04-06
+      - title: SSI 2012/303 Schedule 2 paragraph 1(b), April 2016
+        href: https://www.legislation.gov.uk/ssi/2012/303/schedule/2/2016-04-06
+      - title: SSI 2012/303 Schedule 2 paragraph 1(b), April 2017
+        href: https://www.legislation.gov.uk/ssi/2012/303/schedule/2/2017-04-06
+      - title: SSI 2012/303 Schedule 2 paragraph 1(b), April 2018
+        href: https://www.legislation.gov.uk/ssi/2012/303/schedule/2/2018-04-06
+      - title: SSI 2012/303 Schedule 2 paragraph 1(b), April 2019
+        href: https://www.legislation.gov.uk/ssi/2012/303/schedule/2/2019-04-06
+      - title: SSI 2012/303 Schedule 2 paragraph 1(b), April 2020 and 2021
+        href: https://www.legislation.gov.uk/ssi/2012/303/schedule/2/2020-04-06
+      - title: SSI 2021/249 Schedule 2 paragraph 1(b), April 2022
+        href: https://www.legislation.gov.uk/ssi/2021/249/schedule/2/2022-04-06
+      - title: SSI 2021/249 Schedule 2 paragraph 1(b), April 2023
+        href: https://www.legislation.gov.uk/ssi/2021/249/schedule/2/2023-04-06
+      - title: SSI 2021/249 Schedule 2 paragraph 1(b), April 2024
+        href: https://www.legislation.gov.uk/ssi/2021/249/schedule/2/2024-04-06
+      - title: SSI 2021/249 Schedule 2 paragraph 1(b), April 2025
+        href: https://www.legislation.gov.uk/ssi/2021/249/schedule/2/2025-04-06
+      - title: SSI 2021/249 Schedule 2 paragraph 1(b), April 2026
+        href: https://www.legislation.gov.uk/ssi/2021/249/schedule/2/2026-04-06
+upper:
+  description: Weekly income at which the income-tested second adult rebate ends.
+  values:
+    2015-04-01: 242
+    2016-04-01: 249
+    2017-04-01: 255
+    2018-04-01: 261
+    2019-04-01: 268
+    2020-04-01: 273
+    2022-04-01: 292
+    2023-04-01: 308
+    2024-04-01: 333
+    2025-04-01: 365
+    2026-04-01: 383
+  metadata:
+    label: Scottish second adult rebate upper income limit
+    unit: currency-GBP
+    period: week
+    reference: *limits

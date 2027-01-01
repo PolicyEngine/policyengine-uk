@@ -183,6 +183,8 @@ def test_join_matches_the_whole_run_including_deciles(runs, tmp_path):
             checks = {c["id"] for c in part["checks"]}
             assert ("determinism:rebuilt_baseline" in checks) == (part is reforms)
             assert ("counted_once:tax_a" in checks) == (part is model)
+            # It reads the figures of both parts, so join records it.
+            assert "finite:metrics" not in checks
         assert _join(runs, side, tmp_path / side) == 0
         joined = _read(tmp_path / side)
         del whole["timings"]
@@ -260,8 +262,10 @@ def test_missing_wrong_or_duplicate_part_is_a_crash(parts, tmp_path, part):
     assert f"Missing {part}" in _failed_join(
         tmp_path / "missing", {k: v for k, v in parts.items() if k != part}
     )
+    # A second directory is another share; the same one twice is a duplicate.
+    duplicate = tmp_path / "duplicate"
     assert f"Duplicate {part}" in _failed_join(
-        tmp_path / "duplicate", parts, "--" + part, "again"
+        duplicate, parts, "--" + part, duplicate / part / "head"
     )
     parts[part]["part"] = "reforms" if part == "model" else "model"
     assert f"Expected {part}" in _failed_join(tmp_path / "wrong", parts)

@@ -215,9 +215,10 @@ For pay calculated from employment and leave facts, the model uses the
 weeks it paid in that tax year. For pay entered as an amount, enter the
 weeks as `statutory_maternity_pay_weeks` and
 `statutory_paternity_pay_weeks`. Without them the model assumes that every
-week was paid at the flat rate, up to 39 weeks and 2 weeks. Weeks carry to
-later years, as the pay does: when you enter pay for a later year, enter its
-weeks too, or -1 to have them estimated.
+week was paid at the flat rate, up to 39 weeks and 2 weeks. In a
+household situation the pay and its weeks apply only to the year they are
+entered for. In a dataset both carry to later years: when you enter pay for a
+later year there, enter its weeks too, or -1 to have them estimated.
 
 ### Previous year's income
 
