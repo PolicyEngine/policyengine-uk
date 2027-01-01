@@ -1,0 +1,45 @@
+description: Scottish working-age second adult rebate shares of council tax before discount, except that the full rebate uses the discounted bill.
+below_lower:
+  description: Share below the lower weekly income limit.
+  values:
+    2015-04-01: 0.15
+    2022-04-01: 0.15
+  metadata:
+    label: Scottish second adult rebate below the lower limit
+    unit: /1
+    period: year
+    reference: &schedule
+      - title: SSI 2012/303 Schedule 2 paragraph 1 (2015 to March 2022)
+        href: https://www.legislation.gov.uk/ssi/2012/303/schedule/2/2022-03-31
+      - title: SSI 2021/249 Schedule 2 paragraph 1 (from April 2022)
+        href: https://www.legislation.gov.uk/ssi/2021/249/schedule/2
+below_upper:
+  description: Share from the lower weekly income limit up to the upper limit.
+  values:
+    2015-04-01: 0.075
+    2022-04-01: 0.075
+  metadata:
+    label: Scottish second adult rebate between income limits
+    unit: /1
+    period: year
+    reference: *schedule
+all_on_benefit:
+  description: Share when all second adults receive qualifying benefits and another occupant prevents the full rebate.
+  values:
+    2015-04-01: 0.25
+    2022-04-01: 0.25
+  metadata:
+    label: Scottish second adult rebate for qualifying benefit recipients
+    unit: /1
+    period: year
+    reference: *schedule
+otherwise_only_students:
+  description: Share when only students excluded under regulation 20(2) would remain without the second adults on qualifying benefits.
+  values:
+    2015-04-01: 1
+    2022-04-01: 1
+  metadata:
+    label: Scottish second adult rebate for an otherwise student household
+    unit: /1
+    period: year
+    reference: *schedule

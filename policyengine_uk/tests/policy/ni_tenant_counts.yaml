@@ -1,0 +1,64 @@
+- name: Rounded thirds count the declining tenant on the NI social rent bill
+  period: 2026
+  absolute_error_margin: 0.001
+  input:
+    people:
+      head:
+        age: 35
+        is_household_head: true
+      claimant:
+        age: 32
+      partner:
+        age: 30
+    benunits:
+      first:
+        members: [head]
+        would_claim_uc: false
+        would_claim_uc_at_legacy_closure: false
+        share_of_household_rent: 0.33
+      second:
+        members: [claimant, partner]
+        would_claim_uc: true
+        share_of_household_rent: 0.67
+    households:
+      home:
+        members: [head, claimant, partner]
+        country: NORTHERN_IRELAND
+        tenure_type: RENT_FROM_COUNCIL
+        rent: 12000
+  output:
+    benunits:
+      second:
+        uc_eligible_rent: 8000.0000  # 12000 / 3 × 2
+
+- name: The declining head has the remaining third of the NI tenancy
+  period: 2026
+  absolute_error_margin: 0.001
+  input:
+    people:
+      head:
+        age: 40
+        is_household_head: true
+      claimant:
+        age: 35
+      partner:
+        age: 33
+    benunits:
+      first:
+        members: [head]
+        would_claim_uc: false
+        would_claim_uc_at_legacy_closure: false
+      second:
+        members: [claimant, partner]
+        would_claim_uc: true
+        share_of_household_rent: 0.6666667
+    households:
+      home:
+        members: [head, claimant, partner]
+        country: NORTHERN_IRELAND
+        tenure_type: RENT_FROM_COUNCIL
+        rent: 12000
+  output:
+    benunits:
+      second:
+        uc_eligible_rent: 8000.0000  # 12000 / 3 × 2
