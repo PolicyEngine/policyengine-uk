@@ -1,3 +1,23 @@
+## [3.35.29] - 2027-01-01
+
+### Fixed
+
+- An award of Child Tax Credit or Working Tax Credit in a qualifying young person's own right now excludes them from the parent's tax credit award.
+  In the year they turn 16, the model keeps the parent's annual award if an entered birth date or age and months since the last birthday place the birthday after 6 April. Age alone is measured on 6 October.
+  Working Tax Credit that a pupil or trainee of 16 to 19 reports in their own right no longer creates an award for the parents. It counts for the Cost of Living Payments.
+- Universal Credit debt deductions now reflect household edits made before labour supply responses. Editing one household preserves the current-law pay and health element of other households in the scenario.
+- Means-tested benefits now keep the Carer's Allowance and Carer Support Payment people actually receive when calculating how much income tax their earnings cause.
+- Working-age Housing Benefit in Great Britain now disregards qualifying permitted-work earnings for people receiving incapacity or limited capability for work credits, contributory ESA, Incapacity Benefit or Severe Disablement Allowance.
+  The spare-bedroom reduction now applies to couples as well as single claimants when a larger permitted-work disregard resolves the earnings shortfall and the applicable amount is complete. From 2017–18, the model treats claims shown by credits alone, or by contributory ESA within its main rate, as new claims, unless a support component may be missing or the claimant is under 25. The award never exceeds the reduced rent where a permitted-work disregard was calculated.
+- Universal Credit now counts childcare up to the assessment period before 1 September following a child's 16th birthday. Younger siblings still count towards the childcare maximum under the two-child limit. The model reassesses child amounts, work allowances, student eligibility and the benefit cap, including Northern Ireland's cap payment. It uses the relevant months for student income and the 2021 income floor. Changes to Universal Credit can also affect Council Tax Reduction in Scotland, Wales, Merton, Kingston, Newham, Westminster and Oxford.
+
+  The model applies the June 2023 childcare increase before flooring each month's award. A family whose award September leaves alone keeps the April student calendar. In Northern Ireland in 2021–22, a parent earning £27,000 with a 16-year-old pupil and £20,000 in childcare costs loses the £200 Energy Payment because Universal Credit ends in August, before the December qualifying week.
+
+  From 2022–23, Scotland's working-age Council Tax Reduction reassesses the child premium even for families without Universal Credit. Families receiving Child Tax Credit or Working Tax Credit keep the annual calculation because the model lacks monthly tax credit amounts.
+
+  These September adjustments apply to households entered as situations. Simulations built from data retain the whole-year calculation because survey birthdays are generally unknown.
+
+
 ## [3.35.28] - 2027-01-01
 
 ### Fixed
