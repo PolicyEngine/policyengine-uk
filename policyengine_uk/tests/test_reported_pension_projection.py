@@ -106,6 +106,46 @@ def test_claim_year(weeks, annual):
     assert sim.calculate("state_pension", 2016)[0] == pytest.approx(annual, abs=0.001)
 
 
+@pytest.mark.parametrize(
+    "report,weeks,year,weekly",
+    [
+        # Claim in 2025: 52 weeks on £230.25 give £13.30, then 3.8%.
+        ({2024: 11502.40}, {2025: 52}, 2026, 255.1100),
+        ({2024: 11502.40}, {2025: 52}, 2025, 243.5500),
+        # £50 above the full rate follows prices: £50.85 and then £52.78 a week.
+        # 52 weeks on £281.10 give £16.24, then £16.86.
+        ({2024: 14102.40}, {2025: 52}, 2026, 310.9423),
+        # The latest entry counts.
+        ({2023: 10600.20}, {2024: 52, 2025: 52}, 2026, 255.1100),
+    ],
+)
+def test_weeks_entered_after_the_report(report, weeks, year, weekly):
+    sim = homes(
+        {
+            "age": {min(report): 70},
+            "state_pension_reported": report,
+            "state_pension_weeks_deferred": weeks,
+        }
+    )
+    amount = sim.calculate("state_pension", year)[0]
+    assert amount / 52 == pytest.approx(weekly, abs=0.001)
+
+
+def test_claim_before_the_first_rate_of_the_new_pension():
+    # The age stays 70, so the model gives a new pension. £113.10 / £155.65 of
+    # £179.60, and 260 weeks at 1% for nine weeks: £32.67, which prices
+    # raise to £36.00 in 2021.
+    sim = homes(
+        {
+            "age": {2014: 70},
+            "state_pension_reported": {2014: 5881.20},
+            "state_pension_weeks_deferred": {2014: 260},
+        }
+    )
+    amount = sim.calculate("state_pension", 2021)[0]
+    assert amount / 52 == pytest.approx(166.5028, abs=0.001)
+
+
 def test_new_pension_after_deferral():
     sim = homes(
         {
