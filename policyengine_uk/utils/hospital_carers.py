@@ -24,7 +24,7 @@ def match_hospital_carers(
 
     Only a couple triggers rematching, but no stopped award identifies a
     current recipient. Where UC carers are excluded from the pool, exclude
-    their stated recipients too. A stated child can still take priority. For the
+    their stated recipients too. Everybody with a stated carer keeps one. For the
     remaining places keep the ordinary preference for care within a family,
     then take claimants and partners in order of their family's eldest member.
     Stated claimants and partners come before stated children, in any order
@@ -56,12 +56,18 @@ def match_hospital_carers(
     within = eligible & (local > carer)
     priority = 4 * ~stated + 2 * ~adult + carer
     within &= person.get_rank(person.benunit, priority, condition=within) < local
-    target = eligible & (stated | within | adult)
+    # An adult without a carer in the family takes one only if another family
+    # has an award that is not used within it.
+    spare = local - person.benunit.sum(within)
+    free = total - person.household.sum(within)
+    target = eligible & (stated | within | (adult & (free > spare)))
     # Use ranks as separate keys. No shift in age can reverse a close pair.
     tier = np.where(stated, 1 - adult, np.where(within, 2, 3))
     width = len(age) + 1
     order = tier * width + unit_order
+    # A stated carer is kept also where more people are stated than awards are
+    # counted, as where one of the carers lives elsewhere.
     matched = target & (
-        person.get_rank(person.household, order, condition=target) < total
+        stated | (person.get_rank(person.household, order, condition=target) < total)
     )
     return np.where(person.household.any(couple_stopped), matched, original)
