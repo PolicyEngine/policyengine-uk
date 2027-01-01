@@ -287,8 +287,8 @@ def has_primary_payment(person, year):
 def contracted_out_primary(person, period, class_1, paydays):
     """Unreduced main Class 1 on liable paydays for regulation 100(4).
 
-    Nil where the rebate doesn't absorb it: a payment is then due, and an
-    employee contribution entered as nil means separate jobs.
+    If one evenly paid job would leave a positive contribution after the
+    rebate and rounding, we assume an entered nil represents separate jobs.
     """
     # A supplied band can represent separate jobs with separate thresholds.
     if has_primary_payment(person, period) or _any_month_supplied(
@@ -307,6 +307,8 @@ def contracted_out_primary(person, period, class_1, paydays):
     )
     # Regulation 8(3): apply the full annual limits to a director's pay
     # on liable paydays. Ordinary employees have a separate period each month.
+    # Both callers must compare the halfpenny boundary in float64.
+    paydays = paydays.astype(np.float64)
     share = paydays / 12
     earnings = where(director, pay * share, pay)
     # Regulation 11(2A)(a) prescribes £3,532 per month in 2015–16.
@@ -321,7 +323,11 @@ def contracted_out_primary(person, period, class_1, paydays):
         * paydays
         * monthly_rebate_band(person, period, class_1, pay)
     )
-    return where(charge <= rebate, charge, 0)
+    # Regulation 12(1)(b) disregards up to half a penny after the rebate
+    # in each earnings period. With even pay, compare the totals using
+    # one halfpenny per liable month or one for the director's whole year.
+    periods = where(director, 1, paydays)
+    return where(charge <= rebate + 0.005 * periods, charge, 0)
 
 
 def primary_class_1_on_pay(person, period, parameters, pay):

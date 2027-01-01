@@ -1,5 +1,6 @@
 from policyengine_uk.model_api import *
 from policyengine_uk.utils.uc_disabled_child import award_shares
+from policyengine_uk.utils.uc_september import september_amount
 
 
 class uc_individual_disabled_child_element(Variable):
@@ -23,6 +24,7 @@ class uc_individual_disabled_child_element(Variable):
         "https://www.legislation.gov.uk/nisr/2016/216/regulation/25",
     )
 
+    @september_amount("uc_individual_disabled_child_element")
     def formula(person, period, parameters):
         p = parameters(period).gov.dwp.universal_credit.elements.child.disabled
         child = person(

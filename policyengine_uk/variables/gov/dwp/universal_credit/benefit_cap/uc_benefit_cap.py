@@ -1,4 +1,5 @@
 from policyengine_uk.model_api import *
+from policyengine_uk.utils.uc_september import september_amount
 from policyengine_uk.utils.benefit_cap import benefit_cap_annual_limit
 
 
@@ -18,6 +19,7 @@ class uc_benefit_cap(Variable):
         "https://www.legislation.gov.uk/uksi/2013/376/regulation/80A",
     )
 
+    @september_amount("uc_benefit_cap")
     def formula(benunit, period, parameters):
         limit = benefit_cap_annual_limit(
             benunit,

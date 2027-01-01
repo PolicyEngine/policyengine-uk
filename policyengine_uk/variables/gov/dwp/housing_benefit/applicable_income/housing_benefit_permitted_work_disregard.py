@@ -15,11 +15,12 @@ class housing_benefit_permitted_work_disregard(Variable):
         "qualifying benefit/credit status, exempt work, its statutory specified "
         "amount, and the earnings available for this deduction, including the "
         "partner allocation and limit. This is not gross permitted-work income "
-        "or an unrestricted exemption of all earnings. Enter zero where the "
-        "provision does not apply. No dataset mapping has been verified; the "
-        "zero default retains the ordinary-disregard approximation and may "
-        "understate qualifying awards. The model caps the supplied amount at "
-        "net earnings but does not reconstruct permitted-work entitlement."
+        "or an unrestricted exemption of all earnings. A positive amount "
+        "takes precedence, capped at net earnings. At zero the working-age "
+        "GB calculation tests exempt work under ESA regulation 45(2) and, "
+        "from April 2017, (4). Supply the assessment for supervised work, "
+        "earlier specified periods, separate jobs or irregular weekly pay "
+        "that annual earnings and average hours cannot identify."
     )
     reference = (
         "https://www.legislation.gov.uk/uksi/2006/213/schedule/4/paragraph/10A",

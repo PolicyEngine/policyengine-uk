@@ -1,5 +1,11 @@
 from policyengine_uk.model_api import *
 from policyengine_uk.utils.uc_childcare_charges import uc_childcare_charges
+from policyengine_uk.utils.uc_september import (
+    APRIL_TO_AUGUST,
+    PERIODS,
+    calendar_periods,
+    period_total,
+)
 from policyengine_uk.variables.gov.dwp.universal_credit.childcare_element.uc_maximum_childcare_element_amount import (
     uc_childcare_limit_by_assessment_period,
 )
@@ -15,18 +21,51 @@ def uc_childcare_element_by_assessment_period(
     maximum as their own limits do.
     """
     limits = uc_childcare_limit_by_assessment_period(benunit, period, parameters)
+    charges = [covered[0]] * APRIL_TO_AUGUST + [covered[1]] * (
+        len(limits) - APRIL_TO_AUGUST
+    )
     if all(np.array_equal(limit, limits[0]) for limit in limits):
-        return [min_(maximum, covered)] * len(limits)
+        return [min_(maximum, charge) for charge in charges]
     average = sum(limits) / len(limits)
     return [
         min_(
             where(
                 average > 0, maximum * limit / where(average > 0, average, 1), maximum
             ),
-            covered,
+            charge,
         )
-        for limit in limits
+        for charge, limit in zip(charges, limits)
     ]
+
+
+def childcare_adjustment(benunit, period, parameters):
+    """Replace a September part's mean with each month's annualised element."""
+    # SI 2023/593 changed the maximum in June, inside the first part.
+    if period.start.year != 2023:
+        return None
+    person = benunit.members
+    months = person(PERIODS, period)
+    natural = calendar_periods(person, period)
+    split = benunit.any((natural == APRIL_TO_AUGUST) & (months != natural))
+    if not split.any():
+        return None
+    element = benunit("uc_childcare_element", period)
+    if not (split & (element > 0)).any():
+        return None
+    amounts = np.stack(childcare_periods(benunit, period, parameters))
+    # Leave supplied totals and families outside this reassessment alone.
+    mean = period_total(benunit, period, amounts) / MONTHS_IN_YEAR
+    calculated = split & (mean.astype(np.float32) == element)
+    return where(calculated, amounts - mean, 0)
+
+
+def childcare_periods(benunit, period, parameters):
+    p = parameters(period).gov.dwp.universal_credit.elements.childcare
+    covered_expenses = uc_childcare_charges(benunit, period) * p.coverage_rate
+    max_childcare = benunit("uc_maximum_childcare_element_amount", period)
+    return uc_childcare_element_by_assessment_period(
+        benunit, period, parameters, max_childcare, covered_expenses
+    )
 
 
 class uc_childcare_element(Variable):
@@ -35,8 +74,7 @@ class uc_childcare_element(Variable):
     label = "Universal Credit childcare element"
     documentation = (
         "Universal Credit covers childcare for children the claimants are "
-        "responsible for. The model counts the whole tax year in which the "
-        "first 1 September after a child's 16th birthday falls. Costs entered "
+        "responsible for through August after age 16. Costs entered "
         "on a claimant or partner count only with an eligible child. "
         "Regulation 34 pays a share of charges up to the "
         "maximum amount in regulation 36. The year's charges are spread "
@@ -56,12 +94,7 @@ class uc_childcare_element(Variable):
     defined_for = "uc_childcare_element_claimed"
 
     def formula(benunit, period, parameters):
-        p = parameters(period).gov.dwp.universal_credit.elements.childcare
-        covered_expenses = uc_childcare_charges(benunit, period) * p.coverage_rate
-        max_childcare = benunit("uc_maximum_childcare_element_amount", period)
-        periods = uc_childcare_element_by_assessment_period(
-            benunit, period, parameters, max_childcare, covered_expenses
-        )
+        periods = childcare_periods(benunit, period, parameters)
         if all(np.array_equal(element, periods[0]) for element in periods):
             return periods[0]
-        return sum(periods) / len(periods)
+        return period_total(benunit, period, np.stack(periods)) / len(periods)
