@@ -107,7 +107,9 @@ def test_dependency_and_grant_limits(year):
         (5_200, 0.01, 0.01),
     ]:
         case(charge, award, element)
-        expected.append(0 if award and element else charge * 0.85)
+        # Before 2019 the element alone still rules the grant out.
+        excluded = element and (award or year < 2019)
+        expected.append(0 if excluded else charge * 0.85)
     caps = [
         (155.24, 266.15),
         (155.24, 266.15),

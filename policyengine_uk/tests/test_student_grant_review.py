@@ -115,6 +115,50 @@ def test_partner_pay(pay, partner, charge, count, expected):
     assert grant(members) == pytest.approx(expected, abs=0.001)
 
 
+@pytest.mark.parametrize("reverse", [False, True])
+@pytest.mark.parametrize(
+    "income, expected",
+    [
+        # Reg 47(2AA): a prior-year income below £9,727 takes nothing off.
+        (0, 10_380.2400),
+        (8_597, 10_380.2400),
+        # £8,598 + £1,130 = £9,728 at most, £1 above the limit.
+        (8_598, 10_379.2400),
+        # £17,870 + £1,130 = £19,000, this year's income.
+        (17_870, 1_107.2400),
+        (19_000, 1_107.2400),
+    ],
+)
+def test_entered_household_income_limits_partner(income, expected, reverse):
+    members = [
+        dict(STUDENT, maintenance_loan_household_income=income),
+        dict(age=36, is_parent=True, employment_income=19_000),
+        dict(age=4, childcare_expenses=20_800),
+    ]
+    assert grant(members[::-1] if reverse else members) == pytest.approx(
+        expected, abs=0.001
+    )
+
+
+@pytest.mark.parametrize("year, pays", [(2016, False), (2018, False), (2019, True)])
+def test_working_couple_without_an_award(year, pays):
+    members = [
+        dict(STUDENT, employment_income=600),
+        dict(age=36, is_parent=True, employment_income=19_000),
+        dict(age=4, childcare_expenses=5_200),
+    ]
+    sim = simulate(year, [(members, dict(would_claim_uc=False), {})])
+    # By law £0 before 2019: £19,000 takes up the childcare amount (reg 47(1)).
+    # From 2019 £169.31 x 52 is used up by £19,000 less the lower limit.
+    assert sim.calculate("uc_childcare_element", year)[0] > 0
+    p = sim.tax_benefit_system.parameters(year).gov.dfe.childcare_grant
+    limit = p.assessed_income.lower_limit.one_child
+    left = 8_804.1200 - (19_000 - limit) if pays else 0
+    assert sim.calculate("childcare_grant", year).sum() == pytest.approx(
+        max(left, 0), abs=0.001
+    )
+
+
 def test_entered_child_under_fifteen_year_gap():
     members = [
         dict(age=50, is_parent=True),
