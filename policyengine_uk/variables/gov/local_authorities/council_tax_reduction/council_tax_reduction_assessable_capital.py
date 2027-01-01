@@ -1,9 +1,16 @@
 from policyengine_uk.model_api import *
+from policyengine_uk.utils.capital_valuation import (
+    SECURED_DEBT,
+    exact_amount,
+    household_capital_amounts,
+)
+from policyengine_uk.utils.part_2_capital import equitable_life_capital_total
+from policyengine_uk.variables.gov.dwp._person_capital_pool import (
+    counted_person_sources,
+)
 from policyengine_uk.variables.gov.dwp.pension_credit.pension_credit_income import (
     capital_after_class_3_exclusion,
 )
-from policyengine_uk.utils.capital_valuation import SECURED_DEBT, exact_amount
-from policyengine_uk.utils.part_2_capital import equitable_life_capital_total
 from policyengine_uk.variables.gov.local_authorities.council_tax_reduction.config import (
     is_scotland_scheme,
     is_wales_scheme,
@@ -41,17 +48,22 @@ class council_tax_reduction_assessable_capital(Variable):
         "Jobseeker's Allowance or income-related Employment and Support "
         "Allowance; the English local schemes that do the same apply it in "
         "their own formulas. Otherwise the household's capital stands in for "
-        "the applicant's: savings, land and property other than the home "
+        "the applicant's: savings, cash ISAs, land and property other than the home "
         "(gov.local_authorities.council_tax_reduction.capital.sources), with "
         "land and property valued at market value less 10% for the expenses "
         "of sale, then less any debt secured on that land or property (which "
-        "defaults to nil because the survey does not record it). "
+        "defaults to nil because the survey does not record it). A cash or "
+        "Lifetime ISA balance that names its holder counts only where the holder "
+        "is the applicant or partner. A cash ISA that names no holder counts "
+        "only up to what the family's recorded financial total "
+        "(benunit_reported_capital) leaves after savings and named ISAs, and in "
+        "full where none is recorded. "
         "For pensioner claims in England, Wales or Scotland made by this "
         "benefit unit's claimant or partner, a recorded zero financial total "
-        "(benunit_reported_capital) replaces only the savings proxy. When excluding "
-        "Class 3 ends Pension Credit, a positive financial report also replaces "
-        "that proxy. Other positive, "
-        "unrecorded or nonfinite reports retain that proxy, as does a household "
+        "(benunit_reported_capital) replaces only the savings and ISA proxy. When "
+        "excluding Class 3 ends Pension Credit, a positive financial report also "
+        "replaces that proxy. Other positive, "
+        "unrecorded or nonfinite reports retain the savings proxy, as does a household "
         "head who applies alone. Land and property retain the valuation above. "
         "The schemes also "
         "count shares and other investments, but this household route does not "
@@ -149,10 +161,23 @@ class council_tax_reduction_assessable_capital(Variable):
         # expenses of sale, then less any encumbrance secured on it (SI
         # 2012/2885 Sch 1 para 32 and equivalents).
         household_capital = 0
-        for source in p.sources:
-            value = max_(0, exact_amount(benunit.household(source, period)))
+        counted_savings = 0
+        unnamed_isa = 0
+        household = benunit.household
+        amounts = household_capital_amounts(
+            household.reference_entity, period, parameters, p
+        )
+        for source, amount in amounts.items():
+            value = max_(0, household.transform_and_bubble_up(amount))
+            # The report is the family's whole financial capital, so it stands
+            # for the ISAs too.
             if source == "savings":
                 value = where(use_report, report, value)
+                counted_savings = value
+            elif source == "cash_isa":
+                # Counted below, after the family's own holdings.
+                unnamed_isa = where(use_report, 0, value)
+                continue
             if source in p.sale_expenses.sources:
                 value = value * (1 - p.sale_expenses.rate)
             if source in SECURED_DEBT:
@@ -161,11 +186,24 @@ class council_tax_reduction_assessable_capital(Variable):
                 )
                 value = max_(0, value - debt)
             household_capital = household_capital + value
-        # Scottish councils count retained Equitable Life payments as ordinary
-        # capital under reg 41 on the pensioner general route.
         members = benunit.members(
             "is_council_tax_reduction_applicant_or_partner", period
         )
+        # The amounts above leave out the ISA balances that name their holder.
+        # Only the applicant's and partner's own count (SI 2012/2885 Sch 1
+        # para 11).
+        named = 0
+        for source in counted_person_sources(p, parameters(period)):
+            held = max_(0, exact_amount(benunit.members(source, period)))
+            named = named + where(use_report, 0, benunit.sum(held * members))
+        # A cash ISA that names no holder may be a child's or another adult's.
+        # The family's report is all its financial capital, so no more of the
+        # ISA can be theirs than the report leaves after what is counted.
+        reported = applicant_family & np.isfinite(report) & (report >= 0)
+        room = max_(0, where(reported, report, np.inf) - counted_savings - named)
+        household_capital = household_capital + named + min_(unnamed_isa, room)
+        # Scottish councils count retained Equitable Life payments as ordinary
+        # capital under reg 41 on the pensioner general route.
         household_capital += where(
             scotland & ~working_age,
             equitable_life_capital_total(benunit, period, members),

@@ -1,0 +1,34 @@
+description: >
+  Person-level model variables counted as capital of the council tax reduction
+  applicant and partner, outside the Pension Credit and Universal Credit
+  routes. The schemes count the whole of their capital unless a schedule
+  disregards it, and no schedule disregards an ISA. A cash ISA balance that
+  names its holder leaves the household's `cash_isa` and counts only where the
+  holder is the applicant or partner, so another adult's or a child's balance
+  is left out. A Lifetime ISA counts at its surrender value: the schemes value
+  capital at its current market or surrender value, in the same words as the
+  DWP benefits. Lifetime ISAs exist from 6 April 2017. Stocks and shares ISAs
+  are not counted yet (issue 1936).
+metadata:
+  label: Council tax reduction person-level capital sources
+  period: year
+  unit: list
+  reference:
+    - title: The Council Tax Reduction Schemes (Prescribed Requirements) (England) Regulations 2012 Schedule 1 para. 31
+      href: https://www.legislation.gov.uk/uksi/2012/2885/schedule/1/paragraph/31
+    - title: The Council Tax Reduction Schemes (Prescribed Requirements) (England) Regulations 2012 Schedule 1 para. 32 (valuation)
+      href: https://www.legislation.gov.uk/uksi/2012/2885/schedule/1/paragraph/32
+    - title: The Council Tax Reduction Schemes (Prescribed Requirements) (England) Regulations 2012 Schedule 6 (capital disregards)
+      href: https://www.legislation.gov.uk/uksi/2012/2885/schedule/6
+    - title: The Council Tax Reduction Schemes and Prescribed Requirements (Wales) Regulations 2013 Schedule 1 para. 25
+      href: https://www.legislation.gov.uk/wsi/2013/3029/schedule/1/paragraph/25
+    - title: The Council Tax Reduction (State Pension Credit) (Scotland) Regulations 2012 reg. 41
+      href: https://www.legislation.gov.uk/ssi/2012/319/regulation/41
+    - title: The Council Tax Reduction (Scotland) Regulations 2021 reg. 69
+      href: https://www.legislation.gov.uk/ssi/2021/249/regulation/69
+values:
+  2013-04-01:
+    - cash_isa_countable_capital
+  2017-04-06:
+    - cash_isa_countable_capital
+    - lifetime_isa_countable_capital
