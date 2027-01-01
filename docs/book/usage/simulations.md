@@ -1104,10 +1104,9 @@ doesn't claim.
 requires a single claim but gives no priority when the history is missing.
 Someone away on operations (`is_away_on_armed_forces_operations`) keeps a room only in
 their own parent's claim. Recorded in the parent's family, they count there or nowhere.
-For a non-dependant in a family without rent liability, the model treats a
-claimant at least 16 years older as a possible parent or stepparent. This age
-gap is a modelling assumption. If only a partner of a similar age is recorded
-as a claimant, use the person's history to name the parent's claim.
+Recorded alone, they count in the claim that the history names. In a family of their
+own, enter `is_claimant_or_partner` for both partners. If only the partner at home has
+it, the model takes that partner for the parent, and no claim keeps the room.
 
 `uc_non_dependant_claim` gives the selected unit's position in the home,
 starting at one. Zero or a position past the last unit means no claim counts

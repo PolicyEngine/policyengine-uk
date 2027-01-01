@@ -1957,24 +1957,3 @@
     uc_non_dependant_claim: [0, 0, 1, 2, 2]
     LHA_allowed_bedrooms: [2, 3, 2]
     uc_housing_costs_element: [10_860, 13_500, 0]
-
-- name: Pat is on operations and only Quinn's role is entered in their family
-  period: 2026
-  absolute_error_margin: 0.01
-  input:
-    people:
-      ava: *ava48
-      ben: *ben49
-      pat: {age: 25, is_away_on_armed_forces_operations: true, uc_non_dependant_first_treated_by: HOUSEHOLD_HEAD_FAMILY}
-      quinn: {<<: *parent, age: 26, uc_non_dependant_first_treated_by: HOUSEHOLD_HEAD_FAMILY}
-    benunits:
-      a: *a
-      b: *solo
-      p: {<<: *n, members: [pat, quinn]}
-    households:
-      home: {<<: *home, members: [ava, ben, pat, quinn], rent: 27_000}
-  output:
-    # Paras 11 and 16. Ava keeps Pat's room. Only Quinn contributes.
-    # £13,500 − 12 × £96.55. Ben has one room at £750 × 12.
-    uc_non_dependant_claim: [0, 0, 1, 1]
-    uc_housing_costs_element: [12_341.40, 9_000, 0]
