@@ -75,6 +75,74 @@ def test_age_only_in_calculation_year(age, birth, report, expected):
     assert sim.calculate("state_pension", 2026)[0] == pytest.approx(expected, abs=0.001)
 
 
+OLD_BASIC = {
+    "age": {2025: 79, 2026: 80},
+    "state_pension_reported": {2025: 176.45 * 52},
+}
+OLD_BASIC_BY_BIRTH = {
+    "age": {2026: 82},
+    "date_of_birth": {2025: 19440601},
+    "state_pension_reported": {2025: (176.45 + 0.25) * 52},
+}
+EARLIER_AGE = {
+    "age": {2024: 80},
+    "state_pension_reported": {2025: (176.45 + 0.25) * 52},
+}
+NEW = {"age": {2025: 70}, "state_pension_reported": {2025: 230.25 * 52}}
+NEW_BY_BIRTH = {
+    "age": {2026: 71},
+    "date_of_birth": {2025: 19550601},
+    "state_pension_reported": {2025: 230.25 * 52},
+}
+ADDITIONAL = {
+    "age": {2025: 78},
+    "state_pension_reported": {2025: 50 * 52},
+    "state_pension_flat_share": {2025: 0},
+    "state_pension_addon_weekly_base": {2025: 50},
+    "state_pension_split_type": {2025: "BASIC"},
+}
+WORKER = {"age": {2026: 40}}
+
+
+@pytest.mark.parametrize("one_home", [False, True])
+@pytest.mark.parametrize("backwards", [False, True])
+@pytest.mark.parametrize(
+    "people,weekly",
+    [
+        # SI 2026/148: £184.90 basic, 25p from 80, £241.30 new, and 3.8% on
+        # £50 of additional pension.
+        ((OLD_BASIC, OLD_BASIC_BY_BIRTH), (185.15, 185.15)),
+        ((EARLIER_AGE, OLD_BASIC_BY_BIRTH), (185.15, 185.15)),
+        ((ADDITIONAL, NEW_BY_BIRTH, NEW, WORKER), (51.90, 241.30, 241.30, 0)),
+        (
+            (OLD_BASIC, EARLIER_AGE, OLD_BASIC_BY_BIRTH, NEW_BY_BIRTH, NEW, WORKER),
+            (185.15, 185.15, 185.15, 241.30, 241.30, 0),
+        ),
+    ],
+)
+def test_birth_date_without_an_age_beside_others(people, weekly, backwards, one_home):
+    # A birth date for the report year whose age comes only a year later must
+    # not be held against the default age of 40 because somebody else has none.
+    if backwards:
+        people, weekly = people[::-1], weekly[::-1]
+    names = [str(i) for i in range(len(people))]
+    units = {name: {"members": [name]} for name in names}
+    homes = {"home": {"members": names}} if one_home else units
+    sim = Simulation(
+        situation={
+            "people": dict(zip(names, people)),
+            "benunits": units,
+            "households": {
+                name: {**home, "region": {2026: "LONDON"}}
+                for name, home in homes.items()
+            },
+        }
+    )
+    assert (sim.calculate("state_pension", 2026) / 52).tolist() == pytest.approx(
+        weekly, abs=0.001
+    )
+
+
 @pytest.mark.parametrize(
     "year,expected",
     [

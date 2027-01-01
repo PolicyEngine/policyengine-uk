@@ -354,11 +354,10 @@ def report_age_and_basic_status(person, period, year):
     inferred = current - (period.start.year - year)
     on_basic = basic(period)
     if given.any():
-        earlier_birth = person("date_of_birth", when)
-        if not (
-            is_supplied_input(person, "date_of_birth", when, earlier_birth)
-            and np.any(~given & (earlier_birth > 0))
-        ):
+        # Ask person by person. One answer for everybody would be no for a home
+        # without a birth date, and send another home's date to the validator.
+        dated = supplied_rows(person, "date_of_birth", when)
+        if not np.any(~given & dated & (person("date_of_birth", when) > 0)):
             on_basic = np.where(given, basic(when), on_basic)
     return np.where(given, age, inferred), on_basic
 
