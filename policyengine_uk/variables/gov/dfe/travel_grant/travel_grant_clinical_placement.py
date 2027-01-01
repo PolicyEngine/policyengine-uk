@@ -7,7 +7,8 @@ class travel_grant_clinical_placement(Variable):
     label = "Has an eligible UK clinical placement for Travel Grant"
     documentation = (
         "Whether the student is on an essential medical or dental clinical placement in the UK for Travel Grant purposes. "
-        "This must be set explicitly in simulations."
+        "Enter this explicitly. A placement alone does not establish maintenance loan eligibility. "
+        "Enter in_HE or other evidence of a course as well."
     )
     definition_period = YEAR
     default_value = False

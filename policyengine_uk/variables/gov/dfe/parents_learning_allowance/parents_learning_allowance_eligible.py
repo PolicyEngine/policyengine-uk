@@ -1,4 +1,5 @@
 from policyengine_uk.model_api import *
+from policyengine_uk.utils.dependants_grants import grant_terms
 from policyengine_uk.utils.single_precision import whole_pence
 
 
@@ -16,7 +17,7 @@ class parents_learning_allowance_eligible(Variable):
     defined_for = "would_claim_parents_learning_allowance"
 
     def formula(person, period, parameters):
-        p = parameters(period).gov.dfe.parents_learning_allowance
+        _, _, limit = grant_terms(person, period, parameters, learning=True)
         country = person.household("country", period)
         in_england = country == country.possible_values.ENGLAND
         is_parent = person("is_parent", period)
@@ -31,6 +32,5 @@ class parents_learning_allowance_eligible(Variable):
             & is_parent
             & (dependent_children > 0)
             & course_eligible
-            # Reg 47(3B): nil where the income exceeds the limit.
-            & (whole_pence(household_income) <= whole_pence(p.income_limit))
+            & (whole_pence(household_income) <= whole_pence(limit))
         )

@@ -2,11 +2,16 @@ from policyengine_uk.model_api import *
 from policyengine_uk.utils.capital_valuation import exact_amount
 from policyengine_uk.utils.class_2 import class_2_liable
 from policyengine_uk.utils.employee_ni import (
+    class_1_for_earnings_test,
     employee_additional_rate,
     full_year_director_schedule,
     monthly_primary_threshold,
 )
-from policyengine_uk.utils.income_tax import calc_main_income_tax
+from policyengine_uk.utils.income_tax import (
+    calc_main_income_tax,
+    personal_allowance_amount,
+    uk_or_scottish_basic_rate,
+)
 from policyengine_uk.utils.supplied_inputs import replaces_definition
 from policyengine_uk.variables.gov.hmrc.national_insurance.class_1.ni_class_1_employee import (
     ni_class_1_employee,
@@ -97,7 +102,7 @@ class carers_allowance_earnings(Variable):
 
 
 def precise_class_1(person, period, parameters):
-    """Recalculate ordinary employee contributions only for the weekly test.
+    """Recalculate employee contributions only for the weekly test.
 
     An annual input becomes twelve monthly shares. Add them in float64 and
     recover annual pennies when dividing them reproduces the stored shares.
@@ -148,11 +153,11 @@ def precise_class_1(person, period, parameters):
         )
         for month in months
     ) / len(months)
-    # Directors in the years with rates of their own, and members of a
-    # contracted-out scheme in 2015-16, don't pay the ordinary contribution
-    # worked out above. Take the one the model works out for them.
+    # Avoid summing twelve float32 shares of the annual director charge.
+    # Contracted-out members also need the rebate before rounding.
     class_1 = parameters(period).gov.hmrc.national_insurance.class_1
-    if full_year_director_schedule(class_1) is not None:
+    directors = full_year_director_schedule(class_1)
+    if directors is not None:
         other_rates = person("is_full_year_category_a_director", period)
     elif class_1.contracted_out.employee_rate:
         other_rates = person("is_in_contracted_out_pension_scheme", period)
@@ -160,7 +165,7 @@ def precise_class_1(person, period, parameters):
         return worked_out
     return where(
         other_rates,
-        exact_amount(person("ni_class_1_employee", period)),
+        class_1_for_earnings_test(person, period, parameters, pay, directors),
         worked_out,
     )
 
@@ -170,7 +175,6 @@ def earnings_components(person, period, parameters, *, weekly=False):
     p = parameters(period).gov.hmrc
     income_tax = p.income_tax
     class_4 = p.national_insurance.class_4
-    scottish = person("pays_scottish_income_tax", period)
     personal_allowance = income_tax.allowances.personal_allowance.amount
 
     # Recover pennies before subtracting in float64. Otherwise a float32
@@ -195,19 +199,11 @@ def earnings_components(person, period, parameters, *, weekly=False):
     profit = max_(0, exact_amount(person("self_employment_income", period)))
     # Welsh PAYE applies to pay, but reg. 14(1) names only a Scottish
     # exception to the UK basic rate for trading profits.
-    # The basic rate is the first band of the rest-of-UK scale (ITA 2007
-    # s. 6(2)). The Scottish basic rate is the second bracket of the
-    # Scottish scale, after the starter rate; read it from the parameter
-    # tree, which keeps the null starter bracket of years before 2018-19 in
-    # place. The scale at an instant drops null brackets, so its index 1
-    # was the higher rate in 2016-17 and 2017-18.
-    scottish_scale = person.simulation.tax_benefit_system.parameters.gov.hmrc.income_tax.rates.scotland.rates
-    basic_rate = where(
-        scottish,
-        scottish_scale.brackets[1].rate(period.start),
-        income_tax.rates.uk.rates[0],
+    basic_rate = uk_or_scottish_basic_rate(person, period, income_tax.rates)
+    trading_allowance = personal_allowance_amount(
+        person, period, parameters(period).gov
     )
-    trading_tax = basic_rate * max_(0, profit - personal_allowance)
+    trading_tax = basic_rate * max_(0, profit - trading_allowance)
     trading_class_4 = (
         person("ni_class_4_liable", period)
         * class_4.contribution_scale.components[1].rate

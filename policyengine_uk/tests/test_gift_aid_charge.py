@@ -143,7 +143,7 @@ def test_a_covered_gift_costs_the_comparisons_no_branch(monkeypatch, contributio
 
     without = names(0)
     assert "property_allowance_used" in without
-    assert "marriage_allowance_first_elects" in without
+    assert "marriage_allowance_cases" in without
     assert names(100) == without
 
 
@@ -160,7 +160,7 @@ def test_the_tax_without_relief_is_worked_out_only_where_a_choice_needs_it(
     sim = simulate(2026, homes, married=True)
     made = branches_made(monkeypatch, sim)
     names = [name for name, _ in made]
-    assert "marriage_allowance_first_elects" in names
+    assert "marriage_allowance_cases" in names
     assert names.count("without_relief_at_source") == 3
     assert "compared_donors" not in names
     for name, branch in made:
@@ -279,12 +279,12 @@ def test_uk_dividend_credit_only_affects_gift_aid_before_abolition():
         "NORTHERN_IRELAND",
     )
     assert values(sim, "gift_aid_charge", 2015) == pytest.approx(
-        [0, 0, 0, 100], abs=0.01
+        # £2,400 / 4 less £5,000 / 9. The first three gifts are covered.
+        [0, 0, 0, 44.44],
+        abs=0.01,
     )
-    # Keep main's 7.5% on dividends above £5,000 outside the Gift Aid calculation.
-    assert values(sim, "income_tax", 2015) == pytest.approx(
-        [0, 375, 1_875, 100], abs=0.01
-    )
+    # Gift Aid extends the basic band, so the credit covers all dividend tax.
+    assert values(sim, "income_tax", 2015) == pytest.approx([0, 0, 0, 44.44], abs=0.01)
     # The new £5,000 nil-rate band provides no tax credit.
     sim = simulate(
         2016,

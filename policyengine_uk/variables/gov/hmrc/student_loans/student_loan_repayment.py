@@ -20,10 +20,10 @@ class student_loan_repayment(Variable):
         "the years before. Nor is anything due on a Plan 2 loan in a tax year for "
         "which in_plan_2_course_period is answered yes (reg. 15(2)): only "
         "deductions that are entered count then. "
-        "A borrower who doesn't file a tax return repays through payroll: on "
-        "Class 1 earnings alone, in twelve equal months, with each month's "
+        "The model assumes one job and twelve equal months of Class 1 "
+        "earnings when estimating payroll deductions, with each month's "
         "deduction cut to a whole pound (regs. 41 and 44). Pensions, savings, "
-        "dividends and rent don't count. A tax return works out a figure on the "
+        "dividends and rent don't count for payroll. A tax return works out a figure on the "
         "year's total income, pay included (reg. 29(4)), less pension "
         "contributions that get tax relief. The borrower pays what that figure is "
         "above the payroll deductions (reg. 31(1)(b)). Where those are more they "
@@ -35,7 +35,9 @@ class student_loan_repayment(Variable):
         "a return, unearned income (interest, dividends, rent, "
         "miscellaneous income and contribution-based Jobseeker's Allowance) "
         "counts only where it is over £2,000 in the year, and then all of it "
-        "does. Incapacity Benefit and Employment and Support Allowance never "
+        "does. Until 2024-25 the profit of a UK furnished holiday let "
+        "(uk_furnished_holiday_let_profit) always counts and isn't part of "
+        "that £2,000 (reg. 29(4)(c) and (5)(b)). Incapacity Benefit and Employment and Support Allowance never "
         "count. student_loan_repaid_through_tax_return says whom the model takes "
         "to file; enter files_tax_return for anyone else who does."
     )
@@ -95,9 +97,7 @@ class student_loan_repayment(Variable):
                 has_deemed_employer | on_course,
             ],
             [0, on_p60, 0],
-            default=payroll_repayment(
-                rate, person("ni_class_1_income", period), threshold
-            ),
+            default=payroll_repayment(rate, person, period, threshold),
         )
         # A return adds what its figure is above the payroll deductions (reg.
         # 31(1)(b)). Deductions that are more than its figure stand: they are paid

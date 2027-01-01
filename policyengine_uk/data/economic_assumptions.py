@@ -19,6 +19,9 @@ from policyengine_uk.data.isa_income import (
     ordinary_interest,
 )
 from policyengine_uk.data.entity_contract import align_years
+from policyengine_uk.parameters.gov.economic_assumptions.create_economic_assumption_indices import (
+    growth_horizon,
+)
 from policyengine_uk.parameters.gov.economic_assumptions.create_uk_total_growth import (
     UK_TOTAL_GROWTH,
 )
@@ -28,7 +31,10 @@ import hashlib
 from types import MappingProxyType
 
 import yaml
-from policyengine_core.parameters import ParameterNode
+from policyengine_core.parameters import Parameter, ParameterNode
+from policyengine_core.parameters.operations.uprate_parameters import (
+    uprate_parameter_from_base,
+)
 from policyengine_core.simulations.simulation import _uprating_index_value
 from pathlib import Path
 import numpy as np
@@ -143,6 +149,7 @@ SAVINGS_INCOME_GROWTH_FIRST_YEAR, SAVINGS_INCOME_GROWTH_LAST_YEAR = (
 # dataset without weights each household counts as one in every year, so its
 # totals grow with the column alone.
 POPULATION_GROWTH = "gov.economic_assumptions.yoy_growth.ons.population"
+POPULATION_INDEX = "gov.economic_assumptions.indices.ons.population"
 UK_TOTAL_COLUMN_GROWTH = {
     f"gov.economic_assumptions.yoy_growth.uk_totals.{name}": (
         f"gov.economic_assumptions.yoy_growth.{path}"
@@ -173,14 +180,26 @@ def growth_rate(
 
 
 def uk_total_growth_rate(
-    parameters: ParameterNode, index_name: str, year, weights_grow: bool
+    parameters: ParameterNode,
+    index_name: str,
+    year,
+    weights_grow: bool,
+    *,
+    weight_stored: bool = True,
 ) -> float:
-    """Growth into ``year`` of the UK totals listed under ``index_name``: the
-    growth of the column they sum, combined with that of the household weights
-    where ``weights_grow``."""
+    """Combine column growth with the growth of stored or carried weights."""
     column = parameters.get_child(UK_TOTAL_COLUMN_GROWTH[index_name])(year)
     if not weights_grow:
         return column
+    if not weight_stored:
+        # Core carries the weight by January index levels. Their ratio can
+        # differ from the raw rate before the index starts or after a reform.
+        index = parameters.get_child(POPULATION_INDEX)
+        previous = _uprating_index_value(index, f"{int(year) - 1}-01-01")
+        current = _uprating_index_value(index, f"{year}-01-01")
+        if previous in (None, 0) or current is None:
+            return column
+        return (1 + column) * (current / previous) - 1
     weights = parameters.get_child(POPULATION_GROWTH)(year)
     return (1 + column) * (1 + weights) - 1
 
@@ -284,22 +303,33 @@ BEREAVEMENT_SPLIT_INPUTS = frozenset(
 # Lease terms and rent values apply only in the year of grant (#2332).
 ONE_YEAR_FACTS = frozenset(
     {
+        "attendance_allowance_weeks",
         "best_start_expected_babies",
         "best_start_foods_pregnancy_paid_weeks",
         "best_start_pregnancy_weeks",
         "carer_support_payment_weeks",
+        "confirmed_off_grid_heating_bills",
+        "intermediate_hospitality_spending",
+        "qualifying_admissions_spending",
+        "qualifying_hospitality_spending",
+        "reduced_hospitality_spending",
         "coronavirus_critical_worker_extra_income",
         "esa_contrib_assessed_assessment_phase_weeks",
         "esa_contrib_assessed_support_group_weeks",
         "esa_contrib_assessed_weekly_pension",
         "esa_contrib_assessed_work_related_group_weeks",
+        "hospital_linked_stays_exceed_52_weeks",
+        "has_other_uc_shared_rate_exemption",
         "housing_benefit_protected_social_rent",
         "is_before_child_benefit_terminal_date",
         "is_in_child_benefit_extension_period",
+        "jsa_contrib_assessed_payable_weeks",
         "lifetime_isa_withdrawals",
         "lifetime_isa_withdrawals_towards_first_home",
+        "new_non_residential_lease_rent_net_present_value_already_charged",
         "new_non_residential_lease_rent_net_present_value_reported",
         "new_non_residential_lease_term",
+        "new_residential_lease_rent_net_present_value_already_charged",
         "new_residential_lease_rent_net_present_value_reported",
         "new_residential_lease_term",
         "pip_dl_communicating_verbally",
@@ -319,6 +349,8 @@ ONE_YEAR_FACTS = frozenset(
         "student_loan_counted_for_benefits",
         "support_for_mortgage_interest_insurance_payments",
         "support_for_mortgage_interest_months_on_benefit",
+        "had_targeted_childcare_place",
+        "targeted_childcare_first_term",
         "tax_free_childcare_on_adoption_leave",
         "tax_free_childcare_on_carers_leave",
         "tax_free_childcare_on_qualifying_leave",
@@ -331,8 +363,10 @@ ONE_YEAR_FACTS = frozenset(
         "uc_is_in_pregnancy_or_post_confinement_period",
         "uc_is_in_startup_period",
         "uc_is_responsible_foster_parent_of_child_under_one",
+        "uk_furnished_holiday_let_profit",
         "young_carer_grant_care_weeks",
         "young_carer_grant_carer_benefit_bar",
+        "young_carer_grant_last_application",
     }
 )
 YEAR_SPECIFIC_INPUTS = ONE_YEAR_FACTS | frozenset(
@@ -377,6 +411,22 @@ YEAR_SPECIFIC_INPUTS = ONE_YEAR_FACTS | frozenset(
         "uc_young_adult_housing_costs_excluded",
         "unused_pension_annual_allowance",
         "war_widows_pension_weeks",
+    }
+)
+
+# Amounts paid once for each birth, which survey data report, and the weeks of
+# the pay. In a simulation of a household situation they apply only to the year
+# they are entered for. In a dataset this year's recipients stand for each later
+# year's, so there they are projected like other income (#3286).
+HOUSEHOLD_YEAR_SPECIFIC_INPUTS = frozenset(
+    {
+        "maternity_allowance_reported",
+        "maternity_allowance_weeks",
+        "ssmg_reported",
+        "statutory_maternity_pay",
+        "statutory_maternity_pay_weeks",
+        "statutory_paternity_pay",
+        "statutory_paternity_pay_weeks",
     }
 )
 
@@ -444,8 +494,19 @@ def _uprating_index_map() -> dict:
     # Project stored whole-family assessments together. Situation inputs
     # still default to -1 in any year without a supplied assessment.
     for variables in uprating.values():
+        # Keep the overseas component on the same index as its total.
+        if (
+            "property_income" in variables
+            and "overseas_property_income" not in variables
+        ):
+            variables.append("overseas_property_income")
         if "pension_credit_reported_capital" in variables:
             variables.append("housing_benefit_reported_capital")
+    # A projected column already includes each year's increase. For a
+    # household entry the pension calculation caps it before applying CPI.
+    uprating.setdefault(
+        "gov.economic_assumptions.yoy_growth.september_cpi_uprating", []
+    ).append("state_pension_increase_in_payment")
     return uprating
 
 
@@ -455,7 +516,7 @@ def uprating_input_paths() -> list:
     ``apply_single_year_uprating`` and the functions it calls read these, and
     no other parameters: the growth rates in ``uprating_indices.yaml``, the
     council tax and rent series, the Scottish council tax growth limit, the
-    cumulative residential property index,
+    cumulative residential property and population indices,
     the annual energy price indices, the indices of the input variables that
     file leaves out (after ``LEGACY_PROJECTION_END_YEAR``) and the capital
     gains projection's metadata (``CGT_INDEX_PATH``). A path may name a node
@@ -474,6 +535,7 @@ def uprating_input_paths() -> list:
             PRIVATE_RENT_GROWTH,
             CGT_INDEX_PATH,
             RESIDENTIAL_PROPERTY_INDEX,
+            POPULATION_INDEX,
             f"{ENERGY_PRICES}.calendar_year",
             f"{ENERGY_PRICES}.fiscal_year",
         }
@@ -805,7 +867,11 @@ def apply_single_year_uprating(
     for index_name, variables in uprating.items():
         if index_name in UK_TOTAL_COLUMN_GROWTH:
             index_rel_change = uk_total_growth_rate(
-                parameters, index_name, current_year.time_period, weights_grow
+                parameters,
+                index_name,
+                current_year.time_period,
+                weights_grow,
+                weight_stored="household_weight" in current_year.household,
             )
         else:
             index_rel_change = growth_rate(
@@ -1062,13 +1128,8 @@ def household_weight_growth_path(uprating: dict | None = None) -> str:
     return paths[0]
 
 
-def uprate_council_tax(
-    current_year: UKSingleYearDataset,
-    previous_year: UKSingleYearDataset,
-    parameters: ParameterNode,
-):
-    # Uprate council tax for a single year dataset.
-    #
+def _national_bill_factors(parameters, date, limit_date, weight_path):
+    """Annual bill growth factors for stored bills and local Band D projections."""
     # Each country's series generally measures growth in council tax receipts, the
     # Band D level times the tax base, the number of Band D equivalent
     # dwellings. Household weights grow too, by their own series, so each bill
@@ -1079,6 +1140,127 @@ def uprate_council_tax(
     # dividing it out gives the published Band D bill growth.
 
     council_tax = parameters.gov.economic_assumptions.yoy_growth.obr.council_tax
+    weight_growth = parameters.get_child(weight_path)(date)
+    factors = {
+        nation: (1 + council_tax.get_child(nation)(date)) / (1 + weight_growth)
+        for nation in ("england", "scotland", "wales")
+    }
+    limit = parameters.get_child(SCOTTISH_COUNCIL_TAX_GROWTH_LIMIT)(limit_date)
+    if limit.in_effect:
+        cap = limit.maximum_bill_growth
+        factors["scotland"] = 1.0 if cap == 0 else min(factors["scotland"], 1 + cap)
+    return factors
+
+
+def council_tax_bill_factors(parameters: ParameterNode, year) -> dict[str, float]:
+    factors = _national_bill_factors(
+        parameters, year, f"{year}-04-01", household_weight_growth_path()
+    )
+    return {
+        region: 1.0 if nation is None else factors[nation]
+        for region, nation in _COUNCIL_TAX_GROWTH_SERIES.items()
+    }
+
+
+# Band D charges belong to the billing authority, even when a household
+# supplies no region. The other authorities with published charges are English.
+_SCOTTISH_COUNCILS = frozenset(
+    """
+    ABERDEEN_CITY ABERDEENSHIRE ANGUS ARGYLL_AND_BUTE CITY_OF_EDINBURGH
+    CLACKMANNANSHIRE DUMFRIES_AND_GALLOWAY DUNDEE_CITY EAST_AYRSHIRE
+    EAST_DUNBARTONSHIRE EAST_LOTHIAN EAST_RENFREWSHIRE FALKIRK FIFE
+    GLASGOW_CITY HIGHLAND INVERCLYDE MIDLOTHIAN MORAY NA_H_EILEANAN_SIAR
+    NORTH_AYRSHIRE NORTH_LANARKSHIRE ORKNEY_ISLANDS PERTH_AND_KINROSS
+    RENFREWSHIRE SCOTTISH_BORDERS SHETLAND_ISLANDS SOUTH_AYRSHIRE
+    SOUTH_LANARKSHIRE STIRLING WEST_DUNBARTONSHIRE WEST_LOTHIAN
+    """.split()
+)
+_WELSH_COUNCILS = frozenset(
+    """
+    BLAENAU_GWENT BRIDGEND CAERPHILLY CARDIFF CARMARTHENSHIRE CEREDIGION
+    CONWY DENBIGHSHIRE FLINTSHIRE GWYNEDD ISLE_OF_ANGLESEY MERTHYR_TYDFIL
+    MONMOUTHSHIRE NEATH_PORT_TALBOT NEWPORT PEMBROKESHIRE POWYS
+    RHONDDA_CYNON_TAF SWANSEA TORFAEN VALE_OF_GLAMORGAN WREXHAM
+    """.split()
+)
+
+
+def _last_published_year(charge: Parameter) -> int:
+    """The first fiscal year whose 30 April value is the latest published charge."""
+    last = charge.values_list[0].instant_str
+    return int(last[:4]) + (last[5:] > "04-30")
+
+
+def add_council_tax_indices(parameters: ParameterNode) -> ParameterNode:
+    """Index published Band D charges through the economic forecast horizon."""
+    band_d = parameters.gov.local_authorities.council_tax.band_d
+    weight_path = household_weight_growth_path()
+    horizon = growth_horizon(parameters.gov.economic_assumptions.yoy_growth)
+    last_published = {
+        name: _last_published_year(charge)
+        for name, charge in band_d.amounts.children.items()
+    }
+    # The index has to hold the last published year of every authority.
+    first = min(last_published.values())
+    indices = {
+        nation: {f"{first}-01-01": 1.0} for nation in ("england", "scotland", "wales")
+    }
+    zero_from = {}
+    for year in range(first + 1, horizon + 1):
+        # Before annualisation the year's rates are those on 30 April.
+        date = f"{year}-04-30"
+        factors = _national_bill_factors(parameters, date, date, weight_path)
+        for nation, values in indices.items():
+            if nation in zero_from:
+                continue
+            index = values[f"{year - 1}-01-01"] * factors[nation]
+            if index == 0:
+                zero_from[nation] = year
+            else:
+                values[f"{year}-01-01"] = index
+    for nation, values in indices.items():
+        name = f"{nation}_index"
+        band_d.add_child(
+            name,
+            Parameter(
+                f"{band_d.name}.{name}",
+                data={
+                    "values": values,
+                    "metadata": {"label": f"{nation.title()} Band D bill index"},
+                },
+            ),
+        )
+
+    for name, charge in band_d.amounts.children.items():
+        nation = "england"
+        if name in _SCOTTISH_COUNCILS:
+            nation = "scotland"
+        elif name in _WELSH_COUNCILS:
+            nation = "wales"
+        # Base mode rounds half pennies up and never compounds rounded bills.
+        uprating = {
+            "parameter": f"{band_d.name}.{nation}_index",
+            "base": {"period": f"{last_published[name]}-04-30"},
+            "rounding": {"type": "nearest", "interval": 0.01},
+        }
+        if nation not in zero_from:
+            charge.metadata["uprating"] = uprating
+            continue
+        # Base mode requires positive indices. Project the positive years
+        # now, then carry zero forward without overwriting a publication.
+        uprate_parameter_from_base(charge, parameters, uprating)
+        start = max(zero_from[nation], last_published[name] + 1)
+        charge.update(start=f"{start}-01-01", value=0)
+    for nation, year in zero_from.items():
+        band_d.get_child(f"{nation}_index").update(start=f"{year}-01-01", value=0)
+    return parameters
+
+
+def uprate_council_tax(
+    current_year: UKSingleYearDataset,
+    previous_year: UKSingleYearDataset,
+    parameters: ParameterNode,
+):
     region = pd.Series(np.asarray(current_year.household["region"]).astype(str))
     unrecognised = set(region) - set(_COUNCIL_TAX_GROWTH_SERIES)
     if unrecognised:
@@ -1086,25 +1268,9 @@ def uprate_council_tax(
             "Cannot uprate council tax for unrecognised regions: "
             f"{sorted(unrecognised)}"
         )
-    weight_growth = parameters.get_child(household_weight_growth_path())(
-        current_year.time_period
-    )
-    factor_by_region = {
-        name: 1.0
-        if series is None
-        else (1 + council_tax.get_child(series)(current_year.time_period))
-        / (1 + weight_growth)
-        for name, series in _COUNCIL_TAX_GROWTH_SERIES.items()
-    }
-    limit = parameters.get_child(SCOTTISH_COUNCIL_TAX_GROWTH_LIMIT)(
-        f"{current_year.time_period}-04-01"
-    )
-    if limit.in_effect:
-        cap = limit.maximum_bill_growth
-        factor_by_region["SCOTLAND"] = (
-            1.0 if cap == 0 else min(factor_by_region["SCOTLAND"], 1 + cap)
-        )
-    factors = region.map(factor_by_region).to_numpy()
+    factors = region.map(
+        council_tax_bill_factors(parameters, current_year.time_period)
+    ).to_numpy()
 
     current_year.household["council_tax"] = (
         previous_year.household["council_tax"] * factors
