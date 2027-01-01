@@ -2,6 +2,7 @@ from policyengine_uk.model_api import *
 from policyengine_uk.utils.carried_interest import assessed_without_carried_interest
 from policyengine_uk.utils.legacy_means_test_tax import TAXED_BUT_NOT_COUNTED_BENEFITS
 from policyengine_uk.utils.shared_calculations import shared_calculation
+from policyengine_uk.variables.gov.dwp._tax_credit_rates import days_in_tax_year
 from policyengine_uk.variables.gov.dwp.income_support_applicable_amount import (
     pensioner_premium_applies,
 )
@@ -127,7 +128,11 @@ class income_support_applicable_income(Variable):
                     eligible = mixed & units("is_WTC_eligible", period)
                     if eligible.any():
                         maximum = units("WTC_maximum_rate", period)
-                        income += where(eligible, maximum, 0)
+                        # Reg 32(1)(b)(iii): a year's award counts by the day,
+                        # times 7 for a week. Other yearly income is divided
+                        # by 52 (iiia).
+                        share = 7 * WEEKS_IN_YEAR / days_in_tax_year(period)
+                        income += where(eligible, maximum * share, 0)
         applies = benunit("income_support_counts_untaxed_benefits", period)
         # Reg 38(11): losses cannot offset other earnings. Otherwise the
         # new premium can turn an unrecognised loss into a larger overpayment.

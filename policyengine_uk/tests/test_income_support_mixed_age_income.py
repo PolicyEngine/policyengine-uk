@@ -34,11 +34,13 @@ def couples(year, cases):
 @pytest.mark.parametrize(
     "year, pay, report, pension, before_credit, after_credit",
     [
-        # SI 2002/2008 regs 4 and 7. £12,004.20 - £5,200 - 366 × (£5.36 + £5.50).
-        (2015, 5720, 3970, 0, 6804.2000, 2829.4400),
-        # £17,313.40 - £8,998.08 - pension - 365 × (£6.68 + £6.85).
-        (2024, 9518.08, 4935, 3000, 5315.3200, 376.8700),
-        (2024, 9518.08, 4935, 0, 8315.3200, 3376.8700),
+        # SI 2002/2008 regs 4 and 7 give a daily rate. SI 1987/1967 reg
+        # 32(1)(b)(iii) counts seven days of it a week, 364 in 52 weeks.
+        # £12,004.20 - £5,200 - 364 × (£5.36 + £5.50).
+        (2015, 5720, 3970, 0, 6804.2000, 2851.1600),
+        # £17,313.40 - £8,998.08 - pension - 364 × (£6.68 + £6.85).
+        (2024, 9518.08, 4935, 3000, 5315.3200, 390.4000),
+        (2024, 9518.08, 4935, 0, 8315.3200, 3390.4000),
     ],
 )
 def test_working_tax_credit(year, pay, report, pension, before_credit, after_credit):
@@ -56,6 +58,21 @@ def test_working_tax_credit(year, pay, report, pension, before_credit, after_cre
             expected.extend([after_credit if hours >= 16 else before_credit] * 2)
     award = couples(year, cases).calculate("income_support", year)
     assert award.tolist() == pytest.approx(expected, abs=0.001)
+
+
+def test_working_tax_credit_beside_armed_forces_payment():
+    partner = {
+        "employment_income": 5824,
+        "weekly_hours": 16,
+        "working_tax_credit_reported": 3970,
+        "is_disabled_for_benefits": False,
+        "afcs_reported": 2600,
+    }
+    sim = couples(2015, [("ENGLAND", {"working_tax_credit_reported": 0}, partner)])
+    # £12,004.20 - (£5,824 - £520) - (£2,600 - £520) - 364 × £10.86.
+    assert sim.calculate("income_support", 2015).tolist() == pytest.approx(
+        [667.1600] * 2, abs=0.001
+    )
 
 
 def test_only_younger_adults_disability_raises_disregard():
