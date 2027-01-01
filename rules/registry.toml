@@ -1107,6 +1107,13 @@ reason = "The parameters name the kinds of income and capital that count. Some b
 
 [[include.exception]]
 rule = "core.formulas.variable-definitions"
+path = "policyengine_uk/variables/gov/dwp/benefit_cap_child_benefit.py"
+function = "benefit_cap_child_benefit.formula"
+finding = "benunit.simulation.tax_benefit_system.get_variable('child_benefit')"
+reason = "A reform can switch Child Benefit off by neutralising its variable. Nothing counts towards the cap then."
+
+[[include.exception]]
+rule = "core.formulas.variable-definitions"
 path = "policyengine_uk/variables/gov/hmrc/high_value_council_tax_surcharge_deferral_eligible.py"
 function = "surcharge_abolished"
 finding = "system.get_variable(SURCHARGE)"
