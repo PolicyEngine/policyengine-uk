@@ -124,7 +124,7 @@ def test_a_trading_loss_takes_dividends_before_interest_at_nil(reverse):
     homes = [[neighbour, x] if reverse else [x, neighbour] for x in (small, large)]
     due = values(simulate(2015, homes), "income_tax", 2015)
     assert due[1 if reverse else 0 :: 2] == pytest.approx(
-        [500.0000, 27_979.0000], abs=0.01
+        [500.0000, 27_979.0000], abs=0.001
     )
 
 
