@@ -233,13 +233,12 @@ def test_combined_afcs_has_one_disregard_per_adult():
 @pytest.mark.parametrize(
     "year, other_age, payments, expected",
     [
-        # Retain the basic couple allowance until pensioner premiums exist. The
-        # claimant's own award gives the disability premium of £61.65. By law
-        # it's the pensioner premium of £201.95 less the award: £12,043.20.
-        (2025, 70, {"sda": 5980}, (144.65 + 61.65) * 52),
-        (2024, 70, {"afcs": 2444}, 142.25 * 52),
+        # Sch 2 paras 5 and 15: pensioner replaces disability. Reg 40 counts SDA.
+        (2025, 70, {"sda": 5980}, (144.65 + 201.95) * 52 - 5980),
+        # Sch 9 para 16: £47 weekly less £10 disregarded, including at age 66.
+        (2024, 70, {"afcs": 2444}, (142.25 + 190.70 - 37) * 52),
         (2024, 65, {"afcs": 2444}, (142.25 - 37) * 52),
-        (2024, 66, {"afcs": 2444}, 142.25 * 52),
+        (2024, 66, {"afcs": 2444}, (142.25 + 190.70 - 37) * 52),
         # Schedule 2 paras 11-12 and 15. DLA is itself exempt.
         (2024, 3, {"dla_m": 1495, "iidb": 2303.60}, 6916 - 2303.60),
         (2024, 3, {"dla_m": 0, "iidb": 2303.60}, 4706 - 2303.60),
