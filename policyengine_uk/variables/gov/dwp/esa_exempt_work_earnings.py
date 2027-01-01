@@ -3,19 +3,14 @@ import numpy as np
 from policyengine_uk.model_api import *
 from policyengine_uk.utils.carried_interest import assessed_without_carried_interest
 from policyengine_uk.utils.employee_ni import (
-    annual_director_ni,
     by_employee_schedule,
-    director_paydays,
-    primary_class_1_on_pay,
+    class_1_for_earnings_test,
 )
 from policyengine_uk.utils.income_tax import (
     calc_main_income_tax,
     uk_or_scottish_basic_rate,
 )
 from policyengine_uk.utils.single_precision import exact_amount, whole_pence
-from policyengine_uk.variables.gov.hmrc.national_insurance.class_1.ni_class_1_contracted_out_earnings import (
-    monthly_rebate_band,
-)
 
 
 class esa_exempt_work_earnings(Variable):
@@ -30,9 +25,10 @@ class esa_exempt_work_earnings(Variable):
         "Employment (reg 96(3)): gross pay less the income tax and primary "
         "Class 1 contributions deducted from it and half the person's "
         "occupational and personal pension contributions. The regulation "
-        "takes the tax and contributions actually deducted, which the "
-        "model's inputs do not record. The model approximates them on the "
-        "pay alone. Income tax: the rates on the pay less allowable "
+        "takes the tax and contributions actually deducted. For contracted-out "
+        "employees the model uses entered primary contributions, including "
+        "zero, where the pay bases agree. Otherwise it estimates contributions "
+        "on the pay alone. Income tax: the rates on the pay less allowable "
         "employment deductions (expenses and Payroll Giving donations) and "
         "employee pension contributions (net pay arrangements), "
         "above the personal and blind person's allowances, less the married "
@@ -45,8 +41,10 @@ class esa_exempt_work_earnings(Variable):
         "(such as foreign tax credit relief) are not taken off it. Class 1: "
         "the main and additional primary rates on the pay between the primary "
         "threshold and the upper earnings limit and above it. The model "
-        "spreads pay evenly across month ends from April to March and uses "
-        "the additional rate in force on each payday, and leaves out paydays "
+        "spreads pay evenly across month ends from April to March. Ordinary "
+        "employees use each payday's primary threshold and additional rate, "
+        "with the year's main rate and upper limit. Contributions are rounded "
+        "after any rebate on each payday. The model leaves out paydays "
         "outside the ages of liability (ni_class_1_primary_liable). A full-year "
         "category A director pays the annual rates for directors in the years "
         "that have them (2022-23 and 2023-24), on the pay of the same paydays. "
@@ -119,9 +117,15 @@ class esa_exempt_work_earnings(Variable):
             tax_on_pay, class_1_on_pay, pension_from_pay = esa_pay_deductions(
                 person, period, parameters, directors
             )
-            net = max_(0, pay - tax_on_pay - class_1_on_pay - pension_from_pay / 2)
-            # Add the exact pence that the stored 32-bit amounts stand for.
-            return exact_amount(net)
+            # Without Class 1, keep the original net-pay calculation,
+            # including its recovery of pennies after the deductions.
+            without_ni = exact_amount(max_(0, pay - tax_on_pay - pension_from_pay / 2))
+            employee = exact_amount(person("employee_pension_contributions", period))
+            pension = employee + where(profit > 0, 0, exact_amount(personal_pension))
+            with_ni = max_(
+                0, exact_amount(pay) - tax_on_pay - class_1_on_pay - pension / 2
+            )
+            return where(class_1_on_pay > 0, with_ni, without_ni)
 
         # Self-employment, reg 98(3) and reg 99. Reg 99(1): tax at the basic
         # rate on the profit less the personal reliefs.
@@ -178,7 +182,9 @@ class esa_exempt_work_earnings(Variable):
         return (exact_net_pay + exact_amount(net_profit)) / WEEKS_IN_YEAR
 
 
-def esa_pay_deductions(person, period, parameters, directors=None):
+def esa_pay_deductions(
+    person, period, parameters, directors=None, *, payday_rates=False
+):
     """PAYE, employee Class 1 and pension contributions allocated to wages.
 
     ``directors`` is the annual schedule for full-year category A directors, or
@@ -218,30 +224,15 @@ def esa_pay_deductions(person, period, parameters, directors=None):
     # and losses move.
     mca_reduction = person("married_couples_allowance_deduction", period)
     tax_on_pay = max_(0, tax_on_pay - mca_reduction)
-    if directors is None:
-        class_1_on_pay = primary_class_1_on_pay(person, period, parameters, pay)
-        class_1 = p.gov.hmrc.national_insurance.class_1
-        rate = class_1.contracted_out.employee_rate
-        if rate:
-            # Use actual contributions where the bases agree. Otherwise keep
-            # statutory pay out of both the ordinary charge and the rebate.
-            member = person("is_in_contracted_out_pension_scheme", period)
-            band = monthly_rebate_band(person, period, class_1, pay)
-            months = sum(
-                person("ni_class_1_primary_liable", month)
-                for month in period.get_subperiods(MONTH)
-            )
-            class_1_on_pay = where(
-                member & (pay == person("ni_class_1_income", period)),
-                person("ni_class_1_employee", period),
-                max_(0, class_1_on_pay - months * band * rate),
-            )
-    else:
-        # A director's contributions come off the pay at the director's own rates.
-        share = director_paydays(person, period) / MONTHS_IN_YEAR
-        class_1_on_pay = annual_director_ni(
-            directors.employee_scale, pay * share
-        ).astype(np.float32)
+    class_1_on_pay = class_1_for_earnings_test(
+        person,
+        period,
+        parameters,
+        exact_amount(pay),
+        directors,
+        use_entered=True,
+        payday_rates=payday_rates,
+    )
     pension_from_pay = (
         employee_pension + personal_pension - personal_pension_from_profit
     )
