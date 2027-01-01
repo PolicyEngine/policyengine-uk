@@ -92,7 +92,8 @@ def credit_from_withdrawal(
     # ITTOIA 2005 s. 397(3) gives credit only on newly taxed dividends.
     credit = rates.dividend_tax_credit
     maximum = exposed * credit / (1 + credit)
-    # At the ordinary rate the credit cancels the tax exactly.
+    # At the ordinary rate the credit cancels the tax exactly, unless the
+    # dividends also push capital gains into the higher rate.
     # Where the law gives less credit than the model's income tax already did,
     # that income tax stays.
     partial = max_(0, needed - misplaced) * credit / (1 + credit)
@@ -157,7 +158,11 @@ class gift_aid_charge(Variable):
         "by the restriction (ITTOIA 2005 s. 397(3)). A donor with interest at "
         "0% gets no credit for dividends which the allowances on that interest "
         "would have covered by law (s. 25(2)); their income tax itself keeps "
-        "the model's order, which can leave it up to £500 too low. Income tax here is "
+        "the model's order, which can leave it up to £500 too low. For a donor "
+        "with capital gains the credit can be too high, because the sum leaves "
+        "out the gains that move to the higher rate. Section 423 gives no order "
+        "between the personal allowance and the married couple's allowance; "
+        "the personal allowance goes first here. Income tax here is "
         "the Step 5 tax less the Step 6 reductions, without Step 7 charges "
         "(s. 425). Section 425(4) ignores the reductions for maintenance and "
         "foreign tax. Section 29(4A) caps investment reductions collectively "
