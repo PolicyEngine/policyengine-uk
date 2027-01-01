@@ -1,10 +1,10 @@
-from fractions import Fraction
-
 from policyengine_uk.model_api import *
-from policyengine_uk.utils.excise import fiscal_year_segments
 from policyengine_uk.utils.single_precision import exact_pence, whole_pence
+from policyengine_uk.variables.gov.dwp.pension_credit.guarantee_credit.minimum_guarantee.additional.pension_credit_housing_costs_deduction import (
+    joint_debt,
+    owner_deductions,
+)
 from policyengine_uk.variables.gov.dwp.support_for_mortgage_interest._qualifying_benefit import (
-    LOANS_BEGAN,
     income_above_guarantee,
     on_pension_credit_route,
 )
@@ -12,7 +12,6 @@ from policyengine_uk.variables.gov.dwp.support_for_mortgage_interest.support_for
     as_fractions,
     lowest_whole_pence,
     nearest_penny,
-    published_decimal,
 )
 
 
@@ -28,28 +27,28 @@ class pension_credit_loan_deduction(Variable):
     )
 
     def formula(benunit, period, parameters):
-        year = period.start.year
-        result = np.zeros(benunit.count)
-        if year < LOANS_BEGAN:
-            return result
-        capital = benunit("support_for_mortgage_interest_loan_capital", period)
-        costs = benunit("pension_credit_eligible_housing_costs", period)
-        both = (capital > 0) & (costs > 0)
-        if not both.any():
-            return result
-        total = benunit("pension_credit_housing_costs_deduction", period)
-        both = both & (total > 0)
-        if not both.any():
-            return result
+        if not joint_debt(benunit, period).any():
+            return benunit.empty_array()
+        periods = deduction_shares(benunit, period, parameters)
+        return sum(weight * share for weight, _, share, _ in periods)
 
+
+def deduction_shares(benunit, period, parameters):
+    """Weight, total and loan deductions in pounds, and excess income in pence."""
+    periods = owner_deductions(benunit, period, parameters)
+    result = np.zeros(benunit.count)
+    capital = joint_debt(benunit, period)
+    costs = benunit("pension_credit_eligible_housing_costs", period)
+    if periods[0][0] is None:
+        return [(1, periods[0][2], result, result)]
+    if capital.any():
         # The guarantee includes the very housing addition we are finding.
         # Get the excess over the rest of it once, then add housing back below.
         with benunit.simulation.temporary_branch("pc_before_housing") as branch:
             branch.set_input("housing_costs_minimum_guarantee_addition", period, result)
             families = branch.populations["benunit"]
-            rows = np.flatnonzero(both & on_pension_credit_route(families, period))
-            if not rows.size:
-                return result
+            owners = (capital > 0) & on_pension_credit_route(families, period)
+            rows = np.flatnonzero(owners & (costs > 0))
             excess = income_above_guarantee(families, period)[rows]
             higher = families(
                 "support_for_mortgage_interest_higher_limit_applies", period
@@ -61,33 +60,34 @@ class pension_credit_loan_deduction(Variable):
         debt = as_fractions(min_(lowest_whole_pence(capital[rows]), limit * 100))
         weeks = WEEKS_IN_YEAR
         housing = np.ceil(exact_pence(costs[rows]) / weeks) * weeks
-        deduction = whole_pence(total[rows])
         housing_pence = as_fractions(housing)
-        weekly = as_fractions(deduction) / weeks
-        rates = parameters.gov.dwp.support_for_mortgage_interest.standard_interest_rate
-        payments = [
-            (
-                debt * published_decimal(rate.interest),
-                Fraction(weight).limit_denominator(366),
-            )
-            for rate, weight in fiscal_year_segments({"interest": rates}, year)
-        ]
+        payments = []
+        for rate, weight, total in periods:
+            loan_share = where(owners, total, 0)
+            income = np.zeros(benunit.count)
+            if rows.size:
+                share, excess_pence = payment_share(
+                    whole_pence(total[rows]), housing_pence, debt * rate, excess
+                )
+                loan_share[rows] = share / 100
+                income[rows] = excess_pence
+            payments.append((weight, total, loan_share, income))
+        return payments
 
-        # Reg 14 step 3 applies to the total. Like joint occupier shares, the
-        # model rounds the weekly share to the nearest penny, half up. A smaller
-        # share can increase excess income and reduce the loan again. Starting
-        # at the full deduction gives a decreasing sequence of whole pence.
-        share = deduction
-        while True:
-            addition = max_(0, housing - deduction + share)
-            income = as_fractions(max_(0, excess - addition))
-            apportioned = 0
-            for interest, weight in payments:
-                loan = max_(0, interest - income)
-                apportioned += weight * (loan / (loan + housing_pence))
-            updated = nearest_penny(apportioned * weekly) * weeks
-            if np.array_equal(updated, share):
-                break
-            share = updated
-        result[rows] = share / 100
-        return result
+
+def payment_share(deduction, housing, interest, excess):
+    weeks = WEEKS_IN_YEAR
+    weekly = as_fractions(deduction) / weeks
+
+    # Reg 14 step 3 applies to each payment. A smaller share can increase
+    # excess income and reduce the loan again. Starting at the full
+    # deduction gives a decreasing sequence of whole weekly pence.
+    share = deduction
+    while True:
+        addition = max_(0, housing - deduction + share)
+        income = as_fractions(max_(0, excess - addition))
+        loan = max_(0, interest - income)
+        updated = nearest_penny(weekly * loan / (loan + housing)) * weeks
+        if np.array_equal(updated, share):
+            return share, income
+        share = updated

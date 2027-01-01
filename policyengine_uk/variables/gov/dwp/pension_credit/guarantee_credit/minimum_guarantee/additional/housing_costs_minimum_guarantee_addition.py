@@ -1,5 +1,8 @@
 from policyengine_uk.model_api import *
 from policyengine_uk.utils.single_precision import exact_pence
+from policyengine_uk.variables.gov.dwp.support_for_mortgage_interest.pension_credit_loan_deduction import (
+    deduction_shares,
+)
 
 
 class housing_costs_minimum_guarantee_addition(Variable):
@@ -16,9 +19,9 @@ class housing_costs_minimum_guarantee_addition(Variable):
         "The eligible housing costs entered for the family, less a deduction for "
         "each adult non-dependant who lives with it (State Pension Credit "
         "Regulations 2002, Schedule II, paragraphs 1, 13 and 14). Families in the "
-        "same home that each enter costs are joint occupiers: they bring no "
-        "deduction for each other and share the deductions for the others by "
-        "their costs."
+        "same home with eligible costs or qualifying mortgage debt share each "
+        "deduction by costs plus capped interest. The addition averages the "
+        "non-negative balances over the year's interest-rate periods."
     )
 
     def formula(benunit, period, parameters):
@@ -29,6 +32,9 @@ class housing_costs_minimum_guarantee_addition(Variable):
         weekly_cost_pence = np.ceil(exact_pence(costs) / WEEKS_IN_YEAR)
         rounded_costs = weekly_cost_pence * WEEKS_IN_YEAR / 100
         # Paragraph 14(2A) leaves only the balance after the loan deduction.
-        deduction = benunit("pension_credit_housing_costs_deduction", period)
-        loan_share = exact_pence(benunit("pension_credit_loan_deduction", period)) / 100
-        return max_(0, rounded_costs - (deduction - loan_share))
+        return sum(
+            weight * max_(0, rounded_costs - (total - loan_share))
+            for weight, total, loan_share, _ in deduction_shares(
+                benunit, period, parameters
+            )
+        )

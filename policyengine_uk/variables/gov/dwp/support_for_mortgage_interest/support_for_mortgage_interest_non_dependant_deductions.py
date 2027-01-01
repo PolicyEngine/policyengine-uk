@@ -1,4 +1,7 @@
 from policyengine_uk.model_api import *
+from policyengine_uk.variables.gov.dwp.pension_credit.guarantee_credit.minimum_guarantee.additional.pension_credit_housing_costs_deduction import (
+    joint_debt,
+)
 from policyengine_uk.utils.single_precision import exact_pence, exact_weekly_pence
 from policyengine_uk.variables.gov.dwp.housing_benefit.non_dep_deduction._non_dependants import (
     has_earned_income,
@@ -94,8 +97,10 @@ class support_for_mortgage_interest_non_dependant_deductions(Variable):
         "whoever is the household head, and is nil for any other family. (If "
         "the home also has rent, the head's family is taken to be liable for "
         "it unless shares are entered.) Nil before 2018-19, when the loans "
-        "began. Where Pension Credit also covers housing costs, its rules "
-        "identify the non-dependants and only the loan share is shown here. "
+        "began. For Pension Credit in a home with eligible housing costs, "
+        "families with costs or qualifying debt share each deduction by costs "
+        "plus interest on capped debt before excess income. Only the loan "
+        "share is shown here, averaged over the interest-rate periods. "
         "Otherwise weekly amounts and income bands follow Housing Benefit. "
         "For all four owner benefits, operations alone do not exempt a son "
         "or daughter. Enter is_in_full_time_education for full-time students, "
@@ -112,7 +117,8 @@ class support_for_mortgage_interest_non_dependant_deductions(Variable):
         "anyone in their family. "
         "If several families in the household have a debt entered, they are "
         "co-owners: none of their claimants and partners is a non-dependant of "
-        "another. Each deduction is shared among owners for whom the person "
+        "another. Outside the Pension Credit housing costs calculation, "
+        "each deduction is shared among owners for whom the person "
         "is a non-dependant, in proportion to "
         "the debts entered, each part to the nearest penny a week. A debt above "
         "£131,072 is stored to about a penny and a half, so a co-owner's part "
@@ -144,7 +150,7 @@ class support_for_mortgage_interest_non_dependant_deductions(Variable):
         owes = capital > 0
         if not owes.any():
             return benunit.empty_array()
-        shared = owes & (benunit("pension_credit_eligible_housing_costs", period) > 0)
+        shared = joint_debt(benunit, period) > 0
         if shared.any():
             shared = shared & on_pension_credit_route(benunit, period)
         if shared.any():

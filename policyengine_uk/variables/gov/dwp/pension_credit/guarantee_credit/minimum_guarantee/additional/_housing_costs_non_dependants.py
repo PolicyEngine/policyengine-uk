@@ -10,7 +10,7 @@ Where nothing points to one, the general rule applies.
 """
 
 from policyengine_uk.model_api import *
-from policyengine_uk.utils.single_precision import exact_pence, whole_pence
+from policyengine_uk.utils.single_precision import whole_pence
 from policyengine_uk.utils.supplied_inputs import is_supplied_input, supplied_by
 from policyengine_uk.variables.gov.dwp.housing_benefit.non_dep_deduction._non_dependants import (
     universal_credit_award,
@@ -43,18 +43,17 @@ def _or_partner(person, period, condition):
 class NonDependants:
     """Paragraph 1(4) to (9): who is a non-dependant of which claimant.
 
-    A claimant's family is one with eligible costs entered (``costs``).
+    Joint occupiers have eligible costs or qualifying loan capital.
     """
 
-    def __init__(self, benunit, period, costs, limits):
+    def __init__(self, benunit, period, pays_costs, limits):
         person = benunit.members
         couple = person("is_claimant_or_partner", period)
         exception = person("pension_credit_non_dependant_exception", period)
         kinds = exception.possible_values
         self.benunit = benunit
         self.period = period
-        self.costs = costs
-        self.pays_costs = pays_costs = costs > 0
+        self.pays_costs = pays_costs
 
         # 1(5)(a): "a partner of the claimant". Schedule III paragraph 1(8)
         # adds any additional spouse in a polygamous marriage.
@@ -131,12 +130,11 @@ class NonDependants:
             benunit.project(pays_costs)
         )
 
-    def deductions(self, amounts):
+    def deductions(self, amounts, share):
         """Paragraph 14(5): each family's part of the deductions. ``amounts``
         has one deduction a year for each person."""
         benunit, period = self.benunit, self.period
         position = benunit.members.household.members_position
-        share = exact_pence(self.costs)
         residence = benunit.members.benunit(
             "non_dependant_normally_resides_with", period
         )
