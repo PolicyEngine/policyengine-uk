@@ -975,12 +975,15 @@ def _split_in_use(person, period, data_year, *, applies=None):
         has_share, has_addon = has_share & applies, has_addon & applies
     half = has_share != has_addon
     if half.any() and period != data_period:
-        # Where a component entered for the year of the report took the place
-        # of half a split, later years don't go back to that half either.
-        replaced = half & ~components_follow_formulas(person, data_period)
-        share, addon, fitted = only_for(~replaced)
-        has_share, has_addon = has_share & ~replaced, has_addon & ~replaced
-        half = half & ~replaced
+        # Half a split stops the year of the report. Later years leave it out,
+        # also where a component entered for that year took its place.
+        if np.any(half & components_follow_formulas(person, data_period)):
+            _warn_split_ignored(
+                person, data_year, "half", "only one of its two amounts is entered"
+            )
+        share, addon, fitted = only_for(~half)
+        has_share, has_addon = has_share & ~half, has_addon & ~half
+        half = np.zeros_like(half)
     incomplete = np.flatnonzero(half)
     if incomplete.size:
         row = incomplete[0]
