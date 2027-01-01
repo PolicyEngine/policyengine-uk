@@ -17,6 +17,7 @@ from policyengine_core.model_api import (
     where,
 )
 
+from policyengine_uk.utils.benefit_unit import occupied_value
 from policyengine_uk.utils.supplied_inputs import is_supplied_input
 from policyengine_uk.utils.uc_work_related_requirements import (
     other_member_of_single_claim,
@@ -139,7 +140,8 @@ def guardian_share(benunit, period, parameters, *, uc):
         )
     weeks = person("guardians_allowance_full_rate_child_weeks", period)
     duration = where(weeks > 0, min_(weeks, WEEKS_IN_YEAR), WEEKS_IN_YEAR)
-    return benunit.max(where(entitled & eligible, duration, 0)) / WEEKS_IN_YEAR
+    weeks = benunit.max(where(entitled & eligible, duration, 0))
+    return occupied_value(benunit, weeks) / WEEKS_IN_YEAR
 
 
 def grace_period_share(benunit, period, variable, periods_in_year):

@@ -562,12 +562,11 @@ PLACEMENT = dict(
     [
         # in_HE is the usual entry.
         (20, dict(in_HE=True), 4_993, 50_000),
-        # Without it the rate for living away stays unless the home is entered:
-        # 10,227 - floor(25,000 / 6.84).
-        (20, LOAN_ENTRY, 6_573, 50_000),
+        # Eligibility shows a course at home (reg 90): 8,610 - floor(25,000 / 6.91).
+        (20, LOAN_ENTRY, 4_993, 50_000),
         (20, dict(**LOAN_ENTRY, **{ARRANGEMENT: HOME}), 4_993, 50_000),
-        # Independent from 25.
-        (26, LOAN_ENTRY, 10_227, 0),
+        # Independent from 25, still at home: 8,610 with no reduction.
+        (26, LOAN_ENTRY, 8_610, 0),
     ],
 )
 def test_every_entry_for_a_student_counts_the_parents(age, inputs, loan, income, apart):
