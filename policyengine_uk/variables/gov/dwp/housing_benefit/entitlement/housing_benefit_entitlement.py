@@ -42,15 +42,35 @@ def _applicable_amount_too_low(benunit, period, parameters):
     person = benunit.members
     claimant = person("is_claimant_or_partner", period)
     # An award from before 3 April 2017 keeps the work-related activity
-    # component (para 23), and the model can't tell it from a later one. So any
-    # ESA award may lack a component. So may limited capability for work without
-    # one, for someone who gets National Insurance credits only (para 21(2)).
+    # component (para 23), and the model can't tell it from a later one.
     limited_capability = benunit(
         "housing_benefit_claimant_has_limited_capability_for_work", period
     )
     esa = limited_capability | benunit.any(
         claimant & person("has_own_esa_award", period)
     )
+    if period.start.year >= 2017 and limited_capability.any():
+        # Sch 3 para 21(2), SI 2017/204. Assume a credits-only claim
+        # began on or after 3 April 2017. A credited adult may still be
+        # missing the support component (para 24).
+        credited = claimant & person(
+            "receives_limited_capability_for_work_credits", period
+        )
+        country = benunit.household("country", period)
+        own_award = person("has_own_esa_award", period) | (
+            add(person, period, ["incapacity_benefit", "sda"]) > 0
+        )
+        credits_only = (
+            benunit.any(credited)
+            & ~benunit.any(claimant & own_award)
+            & ~benunit("housing_benefit_has_main_phase_esa", period)
+            & (country != country.possible_values.NORTHERN_IRELAND)
+            & ~benunit("housing_benefit_pension_age_regulations_apply", period)
+        )
+        possible_support = benunit.any(
+            credited & person("uc_limited_capability_for_WRA", period)
+        )
+        esa = esa & (~credits_only | possible_support)
     # Entering housing_benefit_has_main_phase_esa gives the full allowance.
     lower_allowance = (
         (benunit("eldest_claimant_or_partner_age", period) < 25)
@@ -130,9 +150,9 @@ def _earnings_disregard_too_low(benunit, period):
     )
     # The permitted-work amount replaces the others (para 10A(2)). An income
     # entered for the family already takes its disregards off.
-    # A calculated replacement resolves the shortfall just as an entered
-    # one does, including when a partner still has taxable earnings.
-    replaced = qualifying_earner & (
+    # The calculation already checks each worker's credits, including
+    # partners the family-level limited capability flag cannot identify.
+    replaced = works & (
         benunit("housing_benefit_applied_standard_earnings_disregard", period)
         > benunit("housing_benefit_special_earnings_disregard", period)
     )
@@ -163,9 +183,11 @@ class housing_benefit_entitlement(Variable):
         "of that amount (children's amounts, an ESA component, the full "
         "allowance on main-phase ESA under 25 or a disability premium), or "
         "an earnings disregard for caring, incapacity or limited capability "
-        "for work. For a single claimant with limited capability for work, "
-        "a larger permitted-work disregard calculated from credits alone "
-        "also resolves the earnings shortfall. Where the Local "
+        "for work. A larger applied disregard resolves the earnings shortfall "
+        "for either partner or a single claimant. From 2017–18, assume "
+        "working-age GB credits-only claims began on or after 3 April 2017 "
+        "and need no work-related activity component. Retain the safeguard "
+        "where a support component may be missing. Where the Local "
         "Housing Allowance applies, the eligible rent is the maximum rent "
         "(LHA), which is the "
         "lower of the LHA rate and the rent, so the cap applies before the "
