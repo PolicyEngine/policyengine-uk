@@ -1,4 +1,5 @@
 from policyengine_uk.model_api import *
+from policyengine_uk.utils.assessed_esa_award import assessed_award_weeks
 from policyengine_uk.utils.capital_valuation import (
     exact_amount as exact_capital,
     exact_total,
@@ -10,6 +11,9 @@ from policyengine_uk.utils.part_2_capital import (
 )
 from policyengine_uk.utils.single_precision import exact_amount, exact_pence
 from policyengine_uk.variables.gov.dwp.housing_benefit.non_dep_deduction._non_dependants import (
+    FAMILY_GROSS_INCOME_BENEFITS,
+    has_earned_income,
+    is_on_legacy_income_related_benefit,
     universal_credit_award,
 )
 from policyengine_uk.variables.gov.local_authorities.council_tax_reduction._suspended_floor import (
@@ -21,6 +25,14 @@ from policyengine_uk.variables.gov.local_authorities.council_tax_reduction.confi
     is_scotland_scheme,
     is_wales_scheme,
     uses_pre_2022_scottish_ctr,
+)
+from policyengine_uk.variables.gov.local_authorities.council_tax_reduction.council_tax_reduction_joint_liability_share import (
+    is_full_time_ctr_student,
+)
+from policyengine_uk.variables.gov.local_authorities.council_tax_reduction.working_age._applicant import (
+    working_age_adult_premium_conditions,
+    working_age_couple,
+    working_age_child,
 )
 from policyengine_uk.variables.household.income.pays_rent_to_householder import (
     household_total_over_families,
@@ -48,6 +60,245 @@ def _exact_deductions(deductions):
     who share the bill. Whole sixtieths of a penny cover up to six people."""
     pence = np.asarray(deductions, dtype=np.float64) * 100
     return exact_pence(deductions, np.round(pence * 60) / 60) / 100
+
+
+def _responsible_for_placement(benunit, period, parameters):
+    # SSI 2012/303 regs 4, 10 and 11. A placement can confer responsibility
+    # without making the child a household member. Exclude care leavers.
+    person = benunit.members
+    leaving_care = (
+        person("is_excluded_from_benefits_under_leaving_care_act", period)
+        & ~person("is_child_for_child_benefit", period)
+        & (
+            person("age", period)
+            < parameters(period).household.demographic.looked_after_child_age_limit
+        )
+    )
+    return benunit.any(
+        person("is_child_or_young_person_placed_with_family", period) & ~leaving_care
+    )
+
+
+def _scottish_student_conditions(benunit, period, parameters, working_age_scotland):
+    """Regulation 20 of SSI 2021/249 and, before April 2022, SSI 2012/303."""
+    if not working_age_scotland.any():
+        return working_age_scotland, working_age_scotland, None
+    person = benunit.members
+    liable = person("council_tax_reduction_liable_person", period) & person(
+        "is_council_tax_reduction_applicant_or_partner", period
+    )
+    # Enrolment alone says nothing about hours. Either liable partner can apply.
+    student = person("is_in_full_time_education", period) & is_full_time_ctr_student(
+        person, period
+    )
+    students_only = (
+        working_age_scotland & benunit.any(liable) & ~benunit.any(liable & ~student)
+    )
+    if not students_only.any():
+        return students_only, students_only, None
+
+    disability, enhanced, severe, _ = working_age_adult_premium_conditions(
+        benunit, period, parameters
+    )
+    # Schedule 1 para 12: individual awards can be entered without the
+    # legacy disability flag. A non-dependant's award cannot qualify the family.
+    disabled = (
+        person("is_blind", period)
+        | person("is_disabled_for_benefits", period)
+        | (
+            add(
+                person,
+                period,
+                [
+                    "pip",
+                    "dla",
+                    "adult_disability_payment",
+                    "child_disability_payment",
+                    "armed_forces_independence_payment",
+                    "sda",
+                    "war_pension_mobility_supplement",
+                ],
+            )
+            > 0
+        )
+        | (
+            (person("incapacity_benefit", period) > 0)
+            & (person("incapacity_benefit_long_term", period) != 0)
+        )
+    )
+    # Reg 20(3)(i): the year of the 21st birthday only counts on a
+    # continuing course. Unknown entry age defaults to 1000.
+    age = person("age", period)
+    level = person("current_education", period)
+    below_he = ~person("in_HE", period) & (
+        person("in_FE", period)
+        | (level == level.possible_values.UPPER_SECONDARY)
+        | (level == level.possible_values.POST_SECONDARY)
+    )
+    start = person("age_started_or_accepted_current_education_or_training", period)
+    # At 21 retain the award if the start of this course is unknown.
+    started_before_21 = (start < 21) | (start == 1000)
+    young = (
+        person("is_child_for_child_benefit", period)
+        | person("is_qualifying_young_person_for_child_benefit", period)
+        | (below_he & ((age < 21) | ((age == 21) & started_before_21)))
+    )
+    # Reg 20(3)(e)-(f): either liable student can meet the duration test.
+    # A full year after assessment qualifies. A year including the
+    # assessment phase needs separate evidence of the 196 days.
+    support, work_related, _ = assessed_award_weeks(person, period)
+    long_spell = person("limited_capability_for_work_for_196_days", period) | (
+        support + work_related >= WEEKS_IN_YEAR
+    )
+    placed = (
+        benunit("is_single", period)
+        & benunit.any(person("is_child_or_young_person_placed_with_family", period))
+    ) | (
+        uses_pre_2022_scottish_ctr(benunit, period, parameters)
+        & _responsible_for_placement(benunit, period, parameters)
+    )
+    wtc_disability = (benunit("working_tax_credit", period) > 0) & (
+        add(benunit, period, ["WTC_disabled_element", "WTC_severely_disabled_element"])
+        > 0
+    )
+    family_exception = (
+        benunit.any(working_age_child(person, period))
+        | benunit("council_tax_reduction_universal_credit_award", period)
+        | benunit("council_tax_reduction_relevant_income_based_benefit", period)
+        | placed
+        | disability
+        | enhanced
+        | severe
+        | benunit.any(
+            person("is_council_tax_reduction_applicant_or_partner", period) & disabled
+        )
+    )
+    individual = young | long_spell
+    exempt = family_exception | benunit.any(liable & individual)
+    otherwise_excluded = students_only & ~exempt
+    # Schedule 2 asks about the remaining occupants, including students
+    # who are not liable for the bill. Keep family awards with the couple.
+    excepted_student = student & (
+        individual
+        | disabled
+        | is_on_legacy_income_related_benefit(person, period)
+        | (
+            person("is_claimant_or_partner", period)
+            & benunit.project(family_exception | wtc_disability)
+        )
+    )
+    return (
+        otherwise_excluded & ~wtc_disability,
+        otherwise_excluded & wtc_disability,
+        excepted_student,
+    )
+
+
+def _student_second_adult_rate(benunit, period, parameters, excluded, excepted_student):
+    """Reg 20(1) preserves the alternative maximum under reg 13 (formerly 14)."""
+    person = benunit.members
+
+    def total(values):
+        return benunit.max(person.household.sum(values))
+
+    # Reg 13(7)-(8): a rent payer bars the whole claim unless disregarded.
+    disregarded = person("is_disregarded_for_council_tax_discount", period)
+    rent = person("pays_rent_to_householder", period)
+
+    # Identify second adults separately from their partners.
+    claimant = benunit.project(excluded) & person(
+        "is_council_tax_reduction_applicant_or_partner", period
+    )
+    student = person("is_in_full_time_education", period) & is_full_time_ctr_student(
+        person, period
+    )
+    adult = (
+        person("age", period)
+        >= parameters(
+            period
+        ).gov.local_authorities.council_tax.discounts.resident_minimum_age
+    ) & ~student
+    no_lodger = total(adult & rent & ~disregarded) == 0
+    other = (
+        adult
+        & ~claimant
+        & ~person("council_tax_reduction_liable_person", period)
+        & ~disregarded
+    )
+
+    present = no_lodger & (total(other) > 0)
+    if not present.any():
+        return benunit.empty_array()
+
+    # Schedule 2 paras 1 and 3: ignore supported people's income. Include
+    # a counted adult's partner even if disregarded, and family awards once.
+    family = person("is_claimant_or_partner", period)
+    uc = universal_credit_award(benunit, period)
+    legacy = benunit("council_tax_reduction_relevant_income_based_benefit", period) | (
+        benunit("pension_credit", period) > 0
+    )
+    qualifying_uc = (
+        ~uses_pre_2022_scottish_ctr(benunit, period, parameters)
+        & (uc > 0)
+        & ~benunit.any(family & has_earned_income(person, period))
+    )
+    supported = (
+        (family & benunit.project(legacy | qualifying_uc))
+        | is_on_legacy_income_related_benefit(person, period)
+        | person("is_on_pension_credit", period)
+    )
+    counted = other & ~supported
+    families = benunit.any(family & counted)
+    include = counted | (family & benunit.project(families) & ~supported)
+    gross = total(
+        include
+        * exact_amount(person("council_tax_reduction_non_dep_gross_income", period))
+    )
+    gross += household_total_over_families(
+        benunit,
+        exact_amount(add(benunit, period, FAMILY_GROSS_INCOME_BENEFITS))
+        + exact_amount(uc),
+        families,
+    )
+
+    # Sch 2 gives the full rate where only students excluded by reg 20(2)
+    # would remain without the supported second adults. Anyone else, such as
+    # a second adult's child or an excepted student, rules it out.
+    ctr = parameters(period).gov.local_authorities.scotland.council_tax_reduction
+    limits = ctr.second_adult_rebate.income_limit
+    rate = ctr.second_adult_rebate.rate
+    excluded_student = student & ~excepted_student
+    full = total(~(other & supported) & ~excluded_student) == 0
+    # Schedule 2 para 4 takes the section 79 discount off only for the
+    # full award. The household discount can lack a separately verified
+    # student disregard. In that case count the students identified here.
+    discount = benunit.household("council_tax_discount_rate", period)
+    discounts = parameters(period).gov.local_authorities.council_tax.discounts
+    residents = total(adult & ~disregarded)
+    single = discounts.appropriate_percentage.scotland
+    discount = where(
+        (discount == 0) & (total(student & ~disregarded) > 0),
+        single
+        * where(residents == 0, discounts.all_disregarded_multiple, residents == 1),
+        discount,
+    )
+    share = select(
+        [
+            full,
+            total(counted) == 0,
+            gross < limits.lower * WEEKS_IN_YEAR,
+            gross < limits.upper * WEEKS_IN_YEAR,
+        ],
+        [
+            rate.otherwise_only_students,
+            rate.all_on_benefit,
+            rate.below_lower,
+            rate.below_upper,
+        ],
+        default=0,
+    )
+    # Express the award as a share of the entered bill, capped at that bill.
+    return present * min_(1, share / where(full, 1, 1 - discount))
 
 
 def _scottish_bands_e_to_h_reduction(
@@ -86,23 +337,10 @@ def _scottish_bands_e_to_h_reduction(
     # that a foster carer is not responsible.
     # Both 2012 schemes exclude 16- and 17-year-olds covered by the
     # Leaving Care Act from "young person" (reg 4(2)(b)), even if placed.
-    person = benunit.members
-    leaving_care = (
-        person("is_excluded_from_benefits_under_leaving_care_act", period)
-        & ~person("is_child_for_child_benefit", period)
-        & (
-            person("age", period)
-            < parameters(period).household.demographic.looked_after_child_age_limit
-        )
-    )
     has_child = benunit(
         "is_responsible_for_child_or_young_person_for_council_tax_reduction", period
     ) | (
-        (pensioner | pre_2022)
-        & benunit.any(
-            person("is_child_or_young_person_placed_with_family", period)
-            & ~leaving_care
-        )
+        (pensioner | pre_2022) & _responsible_for_placement(benunit, period, parameters)
     )
     threshold = where(
         applicant_family & (benunit("is_couple", period) | has_child),
@@ -154,6 +392,11 @@ class simulated_council_tax_reduction_benunit(Variable):
         "case. The model keeps the pensioner's award and divides any remaining "
         "tax between those working-age claims in proportion to their awards "
         "if the total would exceed the bill. "
+        "Both Scottish working-age reductions exclude families whose only "
+        "liable applicants are full-time students, subject to exceptions for "
+        "children, disability, limited capability for work, Universal Credit "
+        "and income-related legacy benefits. For this test the model requires "
+        "is_in_full_time_education as well as enrolment. "
         "In Scotland a claim for a home in council tax bands E to H gets the "
         "larger of the ordinary reduction and a separate one, which takes off "
         "the rise in those bands' multipliers on 1 April 2017. The separate "
@@ -172,7 +415,10 @@ class simulated_council_tax_reduction_benunit(Variable):
         "can still give a small award. "
         "A reduction under a national scheme that comes to less than half a "
         "penny a year is nil, except beside a reported fallback claim. "
-        "The model doesn't simulate second adult rebate."
+        "The model calculates second adult rebate only for excluded Scottish "
+        "students. A liable student can establish 196 days of limited capability "
+        "for work through limited_capability_for_work_for_196_days or a full "
+        "year of assessed contributory ESA after assessment."
     )
     definition_period = YEAR
     unit = GBP
@@ -180,6 +426,8 @@ class simulated_council_tax_reduction_benunit(Variable):
         "https://www.legislation.gov.uk/ukpga/1992/14/section/13A",
         "https://www.legislation.gov.uk/uksi/2012/2885/schedule/1/paragraph/7",
         "https://www.legislation.gov.uk/ssi/2021/249/regulation/14",
+        "https://www.legislation.gov.uk/ssi/2021/249/regulation/20",
+        "https://www.legislation.gov.uk/ssi/2012/303/regulation/20/2022-03-31",
         "https://www.legislation.gov.uk/ssi/2021/249/regulation/79",
         "https://www.legislation.gov.uk/ssi/2012/319/regulation/14A",
         "https://www.legislation.gov.uk/ssi/2012/319/regulation/47",
@@ -266,6 +514,20 @@ class simulated_council_tax_reduction_benunit(Variable):
             ],
             default=0.0,
         )
+
+        excluded, needs_premium, excepted_student = _scottish_student_conditions(
+            benunit, period, parameters, scotland & ~has_pensioner
+        )
+        if needs_premium.any():
+            # Schedule 1 para 12 (formerly para 10): the element restores
+            # the premium as well as eligibility. Do not add it twice.
+            premium = scotland_ctr.working_age.adult_premiums.disability_premium
+            weekly = where(
+                working_age_couple(benunit, period), premium.couple, premium.single
+            )
+            applicable_amount = (
+                applicable_amount + needs_premium * weekly * WEEKS_IN_YEAR
+            )
 
         excess_income = max_(0, applicable_income - applicable_amount)
         preliminary_award = max_(
@@ -367,6 +629,20 @@ class simulated_council_tax_reduction_benunit(Variable):
             withdrawal_rate,
             wales,
         )
+        # Keep a simulated claim even at zero, so a reported award cannot
+        # replace the excluded reduction.
+        if excluded.any():
+            rate = _student_second_adult_rate(
+                benunit, period, parameters, excluded, excepted_student
+            )
+            rebate = (
+                liability
+                * rate
+                * is_household_head_benunit
+                * would_claim
+                * capital_eligible
+            )
+            national_ctr = where(excluded, rebate, national_ctr)
         local_ctr = add(benunit, period, LOCAL_COUNCIL_TAX_REDUCTION_VARIABLES)
         award = national_ctr + local_ctr
         newham = is_newham_working_age(
