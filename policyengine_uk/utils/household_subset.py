@@ -449,6 +449,17 @@ def _restrict(branch, positions, copies) -> None:
     from policyengine_uk.utils.current_law import restrict_snapshot
 
     restrict_snapshot(branch, positions)
+    # The exact pennies of large entries, recorded by person.
+    pennies = getattr(branch, "_childcare_pennies", None)
+    if pennies:
+        branch._childcare_pennies = {
+            key: {
+                row: entries[person]
+                for row, person in enumerate(people.tolist())
+                if person in entries
+            }
+            for key, entries in pennies.items()
+        }
     restrict_compared_choices(branch, people)
     branch._fast_cache = {}
 
