@@ -1,0 +1,42 @@
+- name: No Personal Allowance - the deduction already saves the full basic rate
+  period: 2025
+  absolute_error_margin: 0
+  input:
+    region: LONDON
+    age: 40
+    employment_income: 12000
+    employee_pension_contributions: 0
+    personal_pension_contributions: 3600
+    personal_allowance: 0
+  output:
+    # FA 2004 s.192. £2,400 less £1,680 already saves £720.
+    income_tax: 1680.0000
+    personal_pension_relief_shortfall: 0.0000
+
+- name: Total allowances consist entirely of pension relief
+  period: 2025
+  absolute_error_margin: 0
+  input:
+    region: LONDON
+    age: 40
+    employment_income: 12000
+    employee_pension_contributions: 0
+    personal_pension_contributions: 3600
+    allowances: 3600
+  output:
+    income_tax: 1680.0000
+    personal_pension_relief_shortfall: 0.0000
+
+- name: A supplied total retains £12570 after removing the contribution
+  period: 2025
+  absolute_error_margin: 0
+  input:
+    region: WALES
+    age: 40
+    employment_income: 14000
+    employee_pension_contributions: 0
+    personal_pension_contributions: 3600
+    allowances: 16170
+  output:
+    # £720 less £1,430 × 20%.
+    personal_pension_relief_shortfall: 434.0000

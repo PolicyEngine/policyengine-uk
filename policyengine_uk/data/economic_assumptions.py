@@ -149,6 +149,7 @@ SAVINGS_INCOME_GROWTH_FIRST_YEAR, SAVINGS_INCOME_GROWTH_LAST_YEAR = (
 # dataset without weights each household counts as one in every year, so its
 # totals grow with the column alone.
 POPULATION_GROWTH = "gov.economic_assumptions.yoy_growth.ons.population"
+POPULATION_INDEX = "gov.economic_assumptions.indices.ons.population"
 UK_TOTAL_COLUMN_GROWTH = {
     f"gov.economic_assumptions.yoy_growth.uk_totals.{name}": (
         f"gov.economic_assumptions.yoy_growth.{path}"
@@ -179,14 +180,26 @@ def growth_rate(
 
 
 def uk_total_growth_rate(
-    parameters: ParameterNode, index_name: str, year, weights_grow: bool
+    parameters: ParameterNode,
+    index_name: str,
+    year,
+    weights_grow: bool,
+    *,
+    weight_stored: bool = True,
 ) -> float:
-    """Growth into ``year`` of the UK totals listed under ``index_name``: the
-    growth of the column they sum, combined with that of the household weights
-    where ``weights_grow``."""
+    """Combine column growth with the growth of stored or carried weights."""
     column = parameters.get_child(UK_TOTAL_COLUMN_GROWTH[index_name])(year)
     if not weights_grow:
         return column
+    if not weight_stored:
+        # Core carries the weight by January index levels. Their ratio can
+        # differ from the raw rate before the index starts or after a reform.
+        index = parameters.get_child(POPULATION_INDEX)
+        previous = _uprating_index_value(index, f"{int(year) - 1}-01-01")
+        current = _uprating_index_value(index, f"{year}-01-01")
+        if previous in (None, 0) or current is None:
+            return column
+        return (1 + column) * (current / previous) - 1
     weights = parameters.get_child(POPULATION_GROWTH)(year)
     return (1 + column) * (1 + weights) - 1
 
@@ -350,6 +363,7 @@ ONE_YEAR_FACTS = frozenset(
         "uc_is_in_pregnancy_or_post_confinement_period",
         "uc_is_in_startup_period",
         "uc_is_responsible_foster_parent_of_child_under_one",
+        "uk_furnished_holiday_let_profit",
         "young_carer_grant_care_weeks",
         "young_carer_grant_carer_benefit_bar",
         "young_carer_grant_last_application",
@@ -400,14 +414,16 @@ YEAR_SPECIFIC_INPUTS = ONE_YEAR_FACTS | frozenset(
     }
 )
 
-# Amounts paid once for each birth, which survey data report, and the weeks of
-# the pay. In a simulation of a household situation they apply only to the year
-# they are entered for. In a dataset this year's recipients stand for each later
-# year's, so there they are projected like other income (#3286).
+# Birth-related payments, weeks of pay and property purchases apply only to
+# the years entered in a household situation. In survey projections this year's
+# recipients and buyers stand for each later year's (#3286, #3268).
 HOUSEHOLD_YEAR_SPECIFIC_INPUTS = frozenset(
     {
+        "additional_residential_property_purchased",
         "maternity_allowance_reported",
         "maternity_allowance_weeks",
+        "non_residential_property_purchased",
+        "property_purchased",
         "ssmg_reported",
         "statutory_maternity_pay",
         "statutory_maternity_pay_weeks",
@@ -502,7 +518,7 @@ def uprating_input_paths() -> list:
     ``apply_single_year_uprating`` and the functions it calls read these, and
     no other parameters: the growth rates in ``uprating_indices.yaml``, the
     council tax and rent series, the Scottish council tax growth limit, the
-    cumulative residential property index,
+    cumulative residential property and population indices,
     the annual energy price indices, the indices of the input variables that
     file leaves out (after ``LEGACY_PROJECTION_END_YEAR``) and the capital
     gains projection's metadata (``CGT_INDEX_PATH``). A path may name a node
@@ -521,6 +537,7 @@ def uprating_input_paths() -> list:
             PRIVATE_RENT_GROWTH,
             CGT_INDEX_PATH,
             RESIDENTIAL_PROPERTY_INDEX,
+            POPULATION_INDEX,
             f"{ENERGY_PRICES}.calendar_year",
             f"{ENERGY_PRICES}.fiscal_year",
         }
@@ -852,7 +869,11 @@ def apply_single_year_uprating(
     for index_name, variables in uprating.items():
         if index_name in UK_TOTAL_COLUMN_GROWTH:
             index_rel_change = uk_total_growth_rate(
-                parameters, index_name, current_year.time_period, weights_grow
+                parameters,
+                index_name,
+                current_year.time_period,
+                weights_grow,
+                weight_stored="household_weight" in current_year.household,
             )
         else:
             index_rel_change = growth_rate(
