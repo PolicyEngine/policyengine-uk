@@ -13,7 +13,7 @@ from policyengine_uk.utils.uc_income_tax import (
     earnings_tax_reductions,
     uc_earned_miscellaneous_income,
     tax_on_trade_from_withdrawn_allowance,
-    ctr_payroll_report,
+    uc_payroll_report,
     uc_taxable_earned_miscellaneous_income,
     uc_taxable_unearned_miscellaneous_income,
 )
@@ -240,9 +240,9 @@ def working_age_earnings(person, period, parameters):
         ) * (1 - months / MONTHS_IN_YEAR)
     _, _, miscellaneous_tax = _pay_and_miscellaneous_tax(person, period)
     miscellaneous = uc_earned_miscellaneous_income(person, period)
-    # A qualifying payroll report replaces the whole non-trade estimate.
-    # UC then deducted tax on pay alone, even if a reform excluded other income.
-    _, use_report = ctr_payroll_report(person, period, parameters)
+    # Where Universal Credit took the entered payroll tax off, it deducted
+    # nothing for casual work, so no tax on that work is added back.
+    _, use_report = uc_payroll_report(person, period, parameters)
     miscellaneous_tax = where(use_report, 0, miscellaneous_tax)
     scotland_universal_credit = max_(
         0,

@@ -33,6 +33,50 @@ def test_payroll_and_casual_work():
     assert net.tolist() == pytest.approx(expected, abs=0.01)
 
 
+def test_scottish_council_tax_reduction_adds_back_no_tax():
+    # Ordinary Scottish PAYE on the pay, and casual work without a breakdown.
+    cases = [(18_000, 1_046.33, 3_000), (21_000, 1_646.33, 1_500)]
+    people, units, homes, expected = {}, {}, {}, []
+    for i, (pay, paid, casual) in enumerate(cases):
+        members = [f"parent{i}", f"younger{i}", f"older{i}"]
+        facts = dict(
+            age=35,
+            employment_income=pay,
+            employment_income_tax_paid=paid,
+            miscellaneous_income=casual,
+        )
+        people[members[0]] = {k: {2026: v} for k, v in facts.items()}
+        people[members[1]] = {"age": {2026: 5}}
+        people[members[2]] = {"age": {2026: 8}}
+        units[f"family{i}"] = {
+            "members": members,
+            "would_claim_uc": {2026: True},
+            "uc_deduction_rate": {2026: 0},
+        }
+        homes[f"home{i}"] = {
+            "members": members,
+            "region": {2026: "SCOTLAND"},
+            "tenure_type": {2026: "OWNED_OUTRIGHT"},
+            "council_tax": {2026: 2_000},
+            "savings": {2026: 0},
+        }
+        # SSI 2021/249 reg 49(6)(b) takes the tax deducted from the pay off,
+        # as UC Regulations reg 55(5)(b) does. Nothing comes off casual work.
+        earnings = pay + casual - paid - 0.08 * (pay - 12_570)
+        credit = 12 * (424.90 + 2 * 303.94) - 0.55 * (earnings - 8_520)
+        # Both child elements exceed the award, so all of it counts, less
+        # £25 a week of earnings. Applicable amount 95.55 + 2 x 109.85.
+        excess = earnings + credit - 52 * (25 + 95.55 + 2 * 109.85)
+        expected.append((credit, 2_000 - 0.2 * excess))
+    sim = Simulation(situation=dict(people=people, benunits=units, households=homes))
+    assert sim.calculate("universal_credit", 2026).tolist() == pytest.approx(
+        [credit for credit, _ in expected], abs=0.001
+    )
+    reduction = sim.calculate("council_tax_reduction", 2026).tolist()
+    assert reduction == pytest.approx([award for _, award in expected], abs=0.001)
+    assert reduction == pytest.approx([365.9937, 306.5937], abs=0.001)
+
+
 def test_trade_and_partner_keep_their_own_deductions():
     worker = dict(
         age=35,
