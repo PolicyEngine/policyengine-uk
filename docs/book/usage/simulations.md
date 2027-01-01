@@ -380,7 +380,8 @@ In Universal Credit it applies in these cases:
   such an award from a later one. If the ESA began later, enter
   `uc_limited_capability_for_work`.
 
-Each entry named here gives the missing amount, and the reduction then applies.
+Each entry that a point tells you to make gives the missing amount, and the
+reduction then applies.
 For children's amounts and ESA components, enter the family's full
 `housing_benefit_applicable_amount`.
 
