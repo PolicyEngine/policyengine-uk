@@ -326,14 +326,13 @@ def changed_households(simulation, period, inputs, recalculate):
     or boolean for each person, which can't be compared person by person."""
     person = simulation.populations["person"]
     everyone = np.ones(person.count, dtype=bool)
-    system = simulation.tax_benefit_system
     for name in recalculate:
-        population = simulation.populations[system.get_variable(name).entity.key]
+        population = simulation.get_variable_population(name)
         if supplied_tax_input(population, name, period) is not None:
             return everyone
     changed = np.zeros(person.count, dtype=bool)
     for name, values in inputs.items():
-        if system.get_variable(name).entity.key != "person":
+        if simulation.get_variable_population(name) is not person:
             return everyone
         own = person(name, period)
         if values is own:

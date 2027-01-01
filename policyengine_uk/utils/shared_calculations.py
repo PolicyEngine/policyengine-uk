@@ -82,53 +82,16 @@ def shared_calculation(
     ):
         release_branch(branch)
         branch = None
-    leaves_some_out = (
-        households is not None
+    if (
+        branch is None
+        and households is not None
         and not simulation.populations["household"].any(households).all()
-    )
-    if branch is None and leaves_some_out:
-        with household_subset(
-            simulation, "means_test_changed_households", households
-        ) as subset:
-            if subset.simulation is simulation:
-                # No subset can be made (see household_subset).
-                with _calculation(
-                    simulation,
-                    kept,
-                    key,
-                    None,
-                    period,
-                    inputs,
-                    recalculate,
-                    keep_choices,
-                ) as whole:
-                    yield whole
-                return
-            taken = {
-                variable: subset.take(values) for variable, values in inputs.items()
-            }
-            with shared_calculation(
-                subset.simulation, period, taken, recalculate, keep_choices
-            ) as some:
-                yield some
-            # The simulation keeps others in a new dictionary, or none, if it
-            # forgot its calculations while this one ran.
-            if simulation.__dict__.get(SHARED_CALCULATIONS) is kept:
-                keep_on_simulation(simulation, key, subset, some)
+    ):
+        with _calculation_for_households(
+            simulation, kept, key, period, inputs, recalculate, keep_choices, households
+        ) as branch:
+            yield branch
         return
-    with _calculation(
-        simulation, kept, key, branch, period, inputs, recalculate, keep_choices
-    ) as branch:
-        yield branch
-
-
-@contextmanager
-def _calculation(
-    simulation, kept, key, branch, period, inputs, recalculate, keep_choices
-):
-    """``branch``, kept under ``key`` in ``kept``, or a new branch of
-    ``simulation`` with the replaced inputs where it is None, in use while the
-    block runs (see ``shared_calculation``)."""
     new = branch is None
     if new:
         branch = simulation.get_branch(_unused_name(simulation, kept))
@@ -164,6 +127,35 @@ def _calculation(
             _keep(kept, key, branch)
         else:
             release_branch(branch)
+
+
+@contextmanager
+def _calculation_for_households(
+    simulation, kept, key, period, inputs, recalculate, keep_choices, households
+):
+    """A new shared calculation holding the households of the people where
+    ``households`` is true, kept under ``key`` in ``kept``, the simulation's
+    kept branches (see ``shared_calculation``)."""
+    with household_subset(
+        simulation, "means_test_changed_households", households
+    ) as subset:
+        if subset.simulation is simulation:
+            # No subset can be made (see household_subset), so the branch
+            # holds every household.
+            with shared_calculation(
+                simulation, period, inputs, recalculate, keep_choices
+            ) as branch:
+                yield branch
+            return
+        taken = {variable: subset.take(values) for variable, values in inputs.items()}
+        with shared_calculation(
+            subset.simulation, period, taken, recalculate, keep_choices
+        ) as branch:
+            yield branch
+        # As in shared_calculation, where the simulation forgot its
+        # calculations while this one ran.
+        if simulation.__dict__.get(SHARED_CALCULATIONS) is kept:
+            keep_on_simulation(simulation, key, subset, branch)
 
 
 def keep_on_simulation(simulation, key, subset, branch) -> None:
