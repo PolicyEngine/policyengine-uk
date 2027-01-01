@@ -1,4 +1,5 @@
 from policyengine_uk.model_api import *
+from policyengine_uk.utils.carried_interest import assessed_without_carried_interest
 from policyengine_uk.variables.gov.dwp.housing_benefit.applicable_income._net_earnings import (
     person_net_earnings,
 )
@@ -56,6 +57,11 @@ class income_support_net_earnings(Variable):
     )
 
     def formula(benunit, period, parameters):
+        without = assessed_without_carried_interest(
+            benunit, period, "income_support_net_earnings"
+        )
+        if without is not None:
+            return without
         return benunit.sum(income_support_member_earnings(benunit, period, parameters))
 
 

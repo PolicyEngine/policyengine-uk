@@ -143,7 +143,7 @@ def test_a_covered_gift_costs_the_comparisons_no_branch(monkeypatch, contributio
 
     without = names(0)
     assert "property_allowance_used" in without
-    assert "marriage_allowance_first_elects" in without
+    assert "marriage_allowance_cases" in without
     assert names(100) == without
 
 
@@ -160,7 +160,7 @@ def test_the_tax_without_relief_is_worked_out_only_where_a_choice_needs_it(
     sim = simulate(2026, homes, married=True)
     made = branches_made(monkeypatch, sim)
     names = [name for name, _ in made]
-    assert "marriage_allowance_first_elects" in names
+    assert "marriage_allowance_cases" in names
     assert names.count("without_relief_at_source") == 3
     assert "compared_donors" not in names
     for name, branch in made:
