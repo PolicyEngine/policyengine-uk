@@ -1064,6 +1064,20 @@ finding = "simulation.tax_benefit_system.parameters"
 reason = "The limits need house price levels for 2026 and the year the value was entered for."
 
 [[include.exception]]
+rule = "core.formulas.parameters-argument"
+path = "policyengine_uk/variables/gov/hmrc/sdlt_on_residential_property_rent.py"
+function = "sdlt_on_residential_property_rent.formula"
+finding = "household.simulation.tax_benefit_system.parameters"
+reason = "The simulation's residential rent scale retains the grant-date bands alongside the annual bands. The formula argument returns only annualised bands even for a November grant."
+
+[[include.exception]]
+rule = "core.formulas.parameters-argument"
+path = "policyengine_uk/variables/gov/hmrc/sdlt_on_non_residential_property_rent.py"
+function = "sdlt_on_non_residential_property_rent.formula"
+finding = "household.simulation.tax_benefit_system.parameters"
+reason = "The simulation's business rent scale retains the grant-date bands alongside the annual bands. The formula argument loses the 17 March 2016 change within the tax year."
+
+[[include.exception]]
 rule = "core.formulas.outside-data"
 path = "policyengine_uk/variables/gov/hmrc/high_value_council_tax_surcharge_liability.py"
 function = "thresholds_in_the_prices_of"
@@ -1104,6 +1118,13 @@ path = "policyengine_uk/variables/gov/hmrc/high_value_council_tax_surcharge_defe
 function = "high_value_council_tax_surcharge_deferral_eligible.formula"
 finding = "household.simulation.tax_benefit_system.get_variable(source)"
 reason = "The parameters name the kinds of income and capital that count. Some belong to people and some to the home, and the formula adds each up accordingly."
+
+[[include.exception]]
+rule = "core.formulas.variable-definitions"
+path = "policyengine_uk/variables/gov/dwp/benefit_cap_child_benefit.py"
+function = "benefit_cap_child_benefit.formula"
+finding = "benunit.simulation.tax_benefit_system.get_variable('child_benefit')"
+reason = "A reform can switch Child Benefit off by neutralising its variable. Nothing counts towards the cap then."
 
 [[include.exception]]
 rule = "core.formulas.variable-definitions"

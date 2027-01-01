@@ -1,5 +1,6 @@
 from policyengine_uk.model_api import *
 from policyengine_uk.utils.carried_interest import assessed_without_carried_interest
+from policyengine_uk.utils.income_support_spells import counts_maternity_allowance
 from policyengine_uk.utils.legacy_means_test_tax import TAXED_BUT_NOT_COUNTED_BENEFITS
 from policyengine_uk.utils.shared_calculations import shared_calculation
 from policyengine_uk.variables.gov.dwp._tax_credit_rates import days_in_tax_year
@@ -27,10 +28,12 @@ class income_support_applicable_income(Variable):
         "war pensions and guaranteed income payments, "
         "and the Schedule 8 earnings disregard, "
         "which is capped at net earnings (income_support_earnings_disregard). "
-        "In Great Britain the model counts IIDB, SDA, Maternity Allowance, "
-        "war pensions and guaranteed income payments for working-age and "
-        "mixed-age families covered by income_support_counts_untaxed_benefits, "
-        "with combined disregards capped at £20 a week. Elsewhere it keeps "
+        "Maternity Allowance counts for working-age families in Northern "
+        "Ireland too. In Great Britain the model counts IIDB, SDA, Maternity "
+        "Allowance, war pensions and guaranteed income payments for "
+        "working-age and mixed-age families covered by "
+        "income_support_counts_untaxed_benefits, with combined disregards "
+        "capped at £20 a week. Elsewhere it keeps "
         "the £10 weekly Widowed Parent's Allowance disregard alone. "
         "From 2015 until tax credits ended, couples covered by the pensioner "
         "premium calculation also count their maximum Working Tax Credit "
@@ -62,6 +65,8 @@ class income_support_applicable_income(Variable):
     definition_period = YEAR
     unit = GBP
     reference = (
+        "https://www.legislation.gov.uk/nisr/1987/459/regulation/40",
+        "https://www.legislation.gov.uk/nisr/1987/459/schedule/9",
         "https://www.legislation.gov.uk/uksi/1987/1967/schedule/8",
         "https://www.legislation.gov.uk/uksi/1987/1967/regulation/36",
         "https://www.legislation.gov.uk/uksi/1987/1967/regulation/38",
@@ -154,14 +159,17 @@ class income_support_applicable_income(Variable):
         guaranteed = min_(
             afcs, max_(0, person("afcs_guaranteed_income_payment", period))
         )
-        for payment in (
-            max_(0, person("iidb", period)),
-            max_(0, person("sda", period)),
-            max_(0, person("maternity_allowance", period)),
-            afcs,
-            widow_pension,
+        for payment, counted in (
+            (max_(0, person("iidb", period)), applies),
+            (max_(0, person("sda", period)), applies),
+            (
+                max_(0, person("maternity_allowance", period)),
+                counts_maternity_allowance(benunit, period),
+            ),
+            (afcs, applies),
+            (widow_pension, applies),
         ):
-            income += where(applies, benunit.sum(payment * members), 0)
+            income += where(counted, benunit.sum(payment * members), 0)
         bi = parameters(period).gov.contrib.ubi_center.basic_income
         if bi.interactions.include_in_means_tests:
             income += add_for_members(benunit, period, ["basic_income"], members)
