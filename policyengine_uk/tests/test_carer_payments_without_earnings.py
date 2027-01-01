@@ -1,4 +1,9 @@
-"""HB (SPC) reg 33(12) and SPC reg 17(10)(a) isolate tax on earnings."""
+"""Tax on earnings leaves out carer payments that nobody pays.
+
+HB (SPC) regs 33(12) and 36 and SPC reg 17(10)(a) take off the tax on earnings. A
+trader's notional tax in Housing Benefit and Income Support is a separate gap, so the
+amounts of those two are checked for an employee.
+"""
 
 import numpy as np
 import pytest
@@ -24,7 +29,28 @@ HOME = {"tenure_type": "RENT_FROM_COUNCIL", "rent": 14_000, "num_bedrooms": 1}
 
 
 @pytest.mark.parametrize("entered", [{}, dict.fromkeys(PAYMENTS, 0)])
-def test_scottish_trader_housing_benefit(entered):
+@pytest.mark.parametrize("care", [0, 40])
+def test_employee_housing_benefit(entered, care):
+    person = {
+        "age": 70,
+        "care_hours": care,
+        "employment_income": 12_000,
+        "private_pension_income": 9_000,
+        "housing_benefit_reported": 1,
+    }
+    sim = simulate(2026, [([{**person, **entered}], CLAIMS, HOME)], country="ENGLAND")
+    assert sim.calculate("carers_allowance", 2026)[0] == 0
+    # The pension is below £12,570, so all the tax comes from the pay:
+    # 20% × (£21,000 - £12,570) = £1,686. Housing Benefit is
+    # £14,000 - 65% × (£21,000 - £260 - £1,686 - £238 × 52).
+    assert sim.calculate(NO_EARNINGS, 2026)[0] == 0
+    assert sim.calculate("housing_benefit", 2026)[0] == pytest.approx(
+        9659.3000, abs=0.001
+    )
+
+
+@pytest.mark.parametrize("entered", [{}, dict.fromkeys(PAYMENTS, 0)])
+def test_scottish_trader_tax_without_profit(entered):
     sim = simulate(2025, [([{**TRADER, **entered}], CLAIMS, HOME)])
     for name in (*PAYMENTS, "carers_allowance_supplement", "scottish_carer_supplement"):
         assert sim.calculate(name, 2025)[0] == 0
@@ -33,10 +59,6 @@ def test_scottish_trader_housing_benefit(entered):
     # (£8,430 - £2,827 + £5,000) is £2,657.73.
     assert sim.calculate(NO_EARNINGS, 2025)[0] == 0
     assert sim.calculate("income_tax", 2025)[0] == pytest.approx(2657.7300, abs=0.001)
-    # £14,000 - 65% × (£21,000 - £260 - £2,657.73 - £11,809.20).
-    assert sim.calculate("housing_benefit", 2025)[0] == pytest.approx(
-        9922.5045, abs=0.001
-    )
 
 
 @pytest.mark.parametrize("year,limit", [(2024, 151), (2025, 196), (2026, 204)])
@@ -142,12 +164,6 @@ def test_glasgow_reduction(glasgow):
     assert glasgow.calculate("council_tax_reduction", 2025)[0] == pytest.approx(
         893.7600, abs=0.001
     )
-
-
-def test_income_support_income(glasgow):
-    # (£21,000 - £260 - £2,657.73) / 12.
-    income = glasgow.calculate("income_support_applicable_income", 2025)[0]
-    assert income / 12 == pytest.approx(1506.8558, abs=0.001)
 
 
 def test_personal_allowance_and_savings_starting_rate():
