@@ -350,7 +350,7 @@ def test_esa_exempt_work_deducts_the_contributions_paid():
     paid = values(simulation, "ni_class_1_employee", 2022)
     weekly = values(simulation, "esa_exempt_work_earnings", 2022)
     assert paid[0] == pytest.approx(main + additional, abs=0.02)
-    assert weekly[0] == pytest.approx((100_000 - 27_432 - paydays) / 52, abs=0.01)
+    assert weekly[0] == pytest.approx((100_000 - 27_432 - paydays) / 52, abs=0.001)
 
 
 def test_minimum_income_floor_class_1_follows_each_payday():
