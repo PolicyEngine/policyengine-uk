@@ -83,8 +83,8 @@ def test_parent_and_child():
     ],
 )
 def test_an_entry_for_two_years_at_once(entry):
-    # Roles are worked out for one year at a time, so the check leaves out an
-    # entry for more. It must not stop the neighbour's calculation either.
+    # The check asks about each covered year. It must not stop the neighbour's
+    # calculation either.
     data = home((25, 40))
     data["benunits"] = {
         "single": {"members": ["p0"], **entry},
@@ -99,12 +99,18 @@ def test_an_entry_for_two_years_at_once(entry):
 
 
 def test_a_later_year_is_checked_beside_an_entry_for_two_years():
-    entries = {"year:2026:2": False, "2028": False}
+    entries = {"year:2026:2": True, "2028": False}
     data = home(is_couple=entries)
     for person in data["people"].values():
         person["age"][2028] = person["age"][2026] + 2
     (message,) = build(data)[1]
     assert "2028" in message
+
+
+def test_an_entry_for_two_years_is_checked_itself():
+    data = home(is_couple={"year:2026:2": False, "2028": False})
+    (message,) = build(data)[1]
+    assert "in 2026 was entered as single" in message
 
 
 def test_separate_claims():

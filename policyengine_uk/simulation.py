@@ -1619,6 +1619,7 @@ class Simulation(CoreSimulation):
             "would_claim_uc",
             "age",
             "maintenance_loan_sponsor_income",
+            "is_married",
             *COUPLE_INPUTS,
         ):
             # An accepted array write supplies every row, even for an
