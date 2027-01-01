@@ -103,7 +103,9 @@ def test_eligibility_entered_for_another_household():
 
 
 def test_traveller_without_loan_and_unequal_assessment():
-    for income, award in [(50_000, 7_113), (50_000.01, 6_529)]:
+    # SI 2011/1986 Schedule 4 paragraphs 9 and 10. Even a penny apart,
+    # £8,000 - £303 - 1,168 / 2 = £7,113.
+    for income, award in [(50_000, 7_113), (50_000.01, 7_113)]:
         first = dict(TRAVEL, travel_grant_household_income=50_000)
         second = dict(
             maintenance_loan_eligible=True, travel_grant_household_income=income
@@ -158,11 +160,11 @@ def test_parents_without_a_loan_share_the_contribution():
     sim = students(2024, first, second, married=True, child={"age": 8})
     assert sim.calculate("student_support_contribution", 2024)[0] == 1_092
     assert sim.calculate("parents_learning_allowance", 2024)[0] == 871
-    # Only the first claims: nobody shares it, and £50 is always paid.
+    # Sch 4 para 10 counts both qualifiers even when only one claims.
     second["would_claim_parents_learning_allowance"] = False
     sim = students(2024, first, second, married=True, child={"age": 8})
-    assert sim.calculate("student_support_contribution", 2024)[0] == 2_184
-    assert sim.calculate("parents_learning_allowance", 2024)[0] == 50
+    assert sim.calculate("student_support_contribution", 2024)[0] == 1_092
+    assert sim.calculate("parents_learning_allowance", 2024)[:2].tolist() == [871, 0]
 
 
 @pytest.mark.parametrize(
@@ -183,7 +185,8 @@ def test_student_childs_parents_are_assessed_alone(
     sim = students(year, first, second, {"age": 20}, married=True, child={"age": 10})
     assert sim.calculate("student_support_contribution", year)[0] == steps
     assert sim.calculate("parents_learning_allowance", year)[0] == allowance
-    assert sim.calculate("travel_grant", year)[0] == 7_697 - steps
+    # Reg 103(c), (e). The allowance absorbs all the steps in both years.
+    assert sim.calculate("travel_grant", year)[0] == 7_697
 
 
 def test_another_homes_entry_does_not_hide_the_student_child():
@@ -196,6 +199,9 @@ def test_another_homes_entry_does_not_hide_the_student_child():
     for other in (None, stranger):
         sim = students(2024, first, second, other, separate=True, child=child)
         awards = sim.calculate("travel_grant", 2024)
+        assert sim.calculate("student_support_contribution", 2024)[0] == 1_039
+        # SI 2011/1986 reg 42(1)(c) excludes the student. Reg 103 applies
+        # the Schedule 4 paragraphs 9 and 10 amount to travel. £7,697 - £1,039 = £6,658.
         assert awards[:2].tolist() == [6_658, 7_697]
 
 
@@ -222,22 +228,25 @@ def test_the_partners_share_comes_off_as_it_was_added():
 @pytest.mark.parametrize(
     "lodger, award",
     [
-        # The award of a lodger uses the income of parents elsewhere, so the
-        # couple keeps its shared £51,130 - £1,130: 1,168 steps of £8.73.
+        # SI 2011/1986 Schedule 4 paragraphs 9 and 10. The lodger's parents
+        # live elsewhere. £50,000 - £39,796 holds 1,168 steps of £8.73.
+        # Two qualify, so 1,168 / 2 = 584. £8,000 - £303 - £584 = £7,113.
         (
             {
                 "maintenance_loan_living_arrangement": "AWAY_IN_LONDON",
                 "maintenance_loan_sponsor_income": 25_000,
             },
-            6_529,
+            7_113,
         ),
-        # The same with parents who have no income.
+        # SI 2011/1986 Schedule 4 paragraphs 9 and 10. Even with zero parental
+        # income elsewhere, £50,000 - £39,796 holds 1,168 steps of £8.73.
+        # Two qualify, so 1,168 / 2 = 584. £8,000 - £303 - £584 = £7,113.
         (
             {
                 "maintenance_loan_living_arrangement": "AWAY_IN_LONDON",
                 "maintenance_loan_sponsor_income": 0,
             },
-            6_529,
+            7_113,
         ),
         # Their own child: paragraph 3(4) leaves the spouse's income out.
         ({"maintenance_loan_living_arrangement": "LIVING_WITH_PARENTS"}, 7_697),
@@ -299,6 +308,11 @@ def test_parents_of_a_child_whose_income_is_entered_are_assessed_alone(own_famil
         person["maintenance_loan_eligible"] = True
     place = {"child": child} if own_family else {"other": child}
     sim = students(2024, first, second, married=True, **place)
+    contribution = 1_039 if own_family else 1_168
+    assert sim.calculate("student_support_contribution", 2024)[0] == contribution
+    # SI 2011/1986 reg 42(1)(c) excludes the student in either family.
+    # Reg 103 applies the Schedule 4 paragraphs 9 and 10 amount to travel.
+    # £7,697 - £1,039 = £6,658 or £7,697 - £1,168 = £6,529.
     due = 6_658 if own_family else 6_529
     assert sim.calculate("travel_grant", 2024)[:2].tolist() == [due, 7_697]
 
@@ -311,4 +325,5 @@ def test_an_entered_household_income_stays_as_it_is():
     second = dict(age=49, is_parent=True, employment_income_before_lsr=15_000)
     sim = students(2024, first, second, {"age": 20}, married=True, child={"age": 10})
     assert sim.calculate("student_support_contribution", 2024)[0] == 1_168
-    assert sim.calculate("travel_grant", 2024)[0] == 6_529
+    # Reg 103(c), (e). £1,168 is less than £1,963 - £50.
+    assert sim.calculate("travel_grant", 2024)[0] == 7_697
