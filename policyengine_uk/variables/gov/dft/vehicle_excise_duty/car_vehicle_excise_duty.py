@@ -7,9 +7,10 @@ from policyengine_uk.utils.pip import (
     mobility_for_duty,
     pip_category,
     pip_weeks,
+    scottish_mobility_award_ended,
     standard_mobility_points_for_duty,
 )
-from policyengine_uk.utils.supplied_inputs import supplied_input_periods
+from policyengine_uk.utils.supplied_inputs import supplied_input_periods, supplied_rows
 
 
 class car_vehicle_excise_duty(Variable):
@@ -60,7 +61,10 @@ class car_vehicle_excise_duty(Variable):
             )
         thresholds = rates.dwp.pip.mobility.points_thresholds
         points = pip_category(person, period, thresholds, "m")
-        standard = (points == levels.STANDARD.index) & (pip != levels.ENHANCED)
+        # An entered end of the Scottish award also ends what older points gave.
+        ended = scottish_mobility_award_ended(person, period, uses_adp)
+        standard = (points == levels.STANDARD.index) & (pip != levels.ENHANCED) & ~ended
+        ended = ended & ~supplied_rows(person, "pip_m_category", period)
         enhanced = paid == levels.ENHANCED.index
         for name, category in [("pip_m_category", pip), ("adp_mobility_category", adp)]:
             levels = category.possible_values
@@ -68,6 +72,8 @@ class car_vehicle_excise_duty(Variable):
             for year in [period, *supplied_input_periods(person, name)]:
                 if year.start <= period.start:
                     entered = person(name, year) == levels.STANDARD
+                    if name == "pip_m_category" and year == period:
+                        entered = entered & ~ended
                     standard = standard | (entered & (category != levels.ENHANCED))
         # A person with activity descriptors or points has a category of their own,
         # whatever another person's entry stores for them (#1069).
@@ -113,6 +119,10 @@ class car_vehicle_excise_duty(Variable):
                 standard = standard | ((np.abs(amount) > 0.01) & ~at_enhanced_rate)
         # Earlier points hidden by a category have their own eligibility
         # check below, including the date mobility awards began in NI.
+        # An entered mobility amount is judged as an amount instead.
+        for name in ("pip", "pip_m", "adult_disability_payment", "adp_mobility"):
+            entered = supplied_rows(person, name, period)
+            hidden = hidden & ~(entered & (person(name, period) > 0.01))
         hidden = hidden & (own < 0)
         previous = (reduction == answers.UNKNOWN) & person.household.any(
             standard & ~capped & ~hidden
