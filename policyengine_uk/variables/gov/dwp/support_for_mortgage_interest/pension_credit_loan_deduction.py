@@ -27,7 +27,7 @@ class pension_credit_loan_deduction(Variable):
     )
 
     def formula(benunit, period, parameters):
-        if not joint_debt(benunit, period).any():
+        if not joint_debt(benunit, period, parameters).any():
             return benunit.empty_array()
         periods = deduction_shares(benunit, period, parameters)
         return sum(weight * share for weight, _, share, _ in periods)
@@ -37,7 +37,7 @@ def deduction_shares(benunit, period, parameters):
     """Weight, total and loan deductions in pounds, and excess income in pence."""
     periods = owner_deductions(benunit, period, parameters)
     result = np.zeros(benunit.count)
-    capital = joint_debt(benunit, period)
+    capital = joint_debt(benunit, period, parameters)
     costs = benunit("pension_credit_eligible_housing_costs", period)
     if periods[0][0] is None:
         return [(1, periods[0][2], result, result)]

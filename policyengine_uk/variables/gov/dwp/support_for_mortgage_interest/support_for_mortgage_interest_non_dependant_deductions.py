@@ -100,7 +100,11 @@ class support_for_mortgage_interest_non_dependant_deductions(Variable):
         "began. For Pension Credit in a home with eligible housing costs, "
         "families with costs or qualifying debt share each deduction by costs "
         "plus interest on capped debt before excess income. Only the loan "
-        "share is shown here, averaged over the interest-rate periods. "
+        "share is shown here, averaged over the interest-rate periods, and the "
+        "exemptions are those of Pension Credit. The exception is a home where "
+        "another adult works 16 hours a week or more and also has leave pay or a "
+        "reported Income Support, JSA or ESA award: the entries don't show the "
+        "weeks, so the loan and the costs each bear a deduction of their own. "
         "Otherwise weekly amounts and income bands follow Housing Benefit. "
         "For all four owner benefits, operations alone do not exempt a son "
         "or daughter. Enter is_in_full_time_education for full-time students, "
@@ -150,7 +154,7 @@ class support_for_mortgage_interest_non_dependant_deductions(Variable):
         owes = capital > 0
         if not owes.any():
             return benunit.empty_array()
-        shared = joint_debt(benunit, period) > 0
+        shared = joint_debt(benunit, period, parameters) > 0
         if shared.any():
             shared = shared & on_pension_credit_route(benunit, period)
         if shared.any():

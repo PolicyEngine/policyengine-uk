@@ -127,7 +127,9 @@ class support_for_mortgage_interest_loan(Variable):
         "model does not include that. "
         "Where Pension Credit also covers eligible housing costs, the loan "
         "and those costs share one deduction for non-dependants in proportion "
-        "to their amounts before the deduction in each interest-rate period. "
+        "to their amounts before the deduction in each interest-rate period, "
+        "unless another adult works 16 hours a week or more and also has leave "
+        "pay or a reported Income Support, JSA or ESA award. "
         "Not modelled: loans for adaptations for a disabled person, which the "
         "limit leaves out, excess income beyond the tariff test on reported "
         "JSA and ESA awards, and the four "
@@ -297,7 +299,7 @@ class support_for_mortgage_interest_loan(Variable):
             # An entered deduction holds for the whole year.
             shared = (
                 pension_credit
-                & (joint_debt(benunit, period) > 0)
+                & (joint_debt(benunit, period, parameters) > 0)
                 & ~supplied_rows(
                     benunit,
                     "support_for_mortgage_interest_non_dependant_deductions",

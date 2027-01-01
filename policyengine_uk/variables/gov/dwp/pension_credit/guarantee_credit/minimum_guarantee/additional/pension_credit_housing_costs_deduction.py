@@ -12,6 +12,7 @@ from policyengine_uk.variables.gov.dwp.pension_credit.guarantee_credit.minimum_g
     NonDependants,
     claimant_exempts_everyone,
     deduction_for_each_person,
+    works_part_of_the_year,
 )
 
 
@@ -30,14 +31,23 @@ class pension_credit_housing_costs_deduction(Variable):
         return sum(weight * total for _, weight, total in periods)
 
 
-def joint_debt(benunit, period):
-    """Only homes with paragraph 13 costs use the Pension Credit split."""
+def joint_debt(benunit, period, parameters):
+    """Only homes with paragraph 13 costs use the Pension Credit split.
+
+    Where another adult works for part of the year, one deduction for the whole
+    year would be too low for the loan as well. Such a home keeps the loan's own
+    deduction beside that of the costs."""
     costs = benunit("pension_credit_eligible_housing_costs", period) > 0
     if period.start.year < LOANS_BEGAN or not costs.any():
         return benunit.empty_array()
-    capital = benunit("support_for_mortgage_interest_loan_capital", period)
-    has_costs = benunit.any(benunit.members.household.any(benunit.project(costs)))
-    return where(has_costs, max_(0, capital), 0)
+    capital = max_(0, benunit("support_for_mortgage_interest_loan_capital", period))
+    limits = parameters(
+        period
+    ).gov.dwp.pension_credit.guarantee_credit.non_dependant_deduction
+    part_year = works_part_of_the_year(benunit, period, limits, costs | (capital > 0))
+    home = benunit.members.household
+    split = home.any(benunit.project(costs)) & ~home.any(part_year)
+    return where(benunit.any(split), capital, 0)
 
 
 def owner_deductions(benunit, period, parameters):
@@ -45,7 +55,7 @@ def owner_deductions(benunit, period, parameters):
     costs = max_(0, benunit("pension_credit_eligible_housing_costs", period))
     zero = [(None, 1, benunit.empty_array())]
     if costs.any():
-        capital = joint_debt(benunit, period)
+        capital = joint_debt(benunit, period, parameters)
         occupiers = (costs > 0) | (capital > 0)
         limits = parameters(
             period
@@ -68,10 +78,6 @@ def owner_deductions(benunit, period, parameters):
                 period,
                 limits,
                 occupiers,
-                debt=capital,
-                leave_rate=parameters(
-                    period
-                ).gov.hmrc.statutory_maternity_pay.flat_rate,
             )
             if capital.any():
                 higher = families(

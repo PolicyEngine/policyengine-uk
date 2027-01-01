@@ -66,16 +66,18 @@ def test_one_deduction(adults, share, credit, loan):
 
 
 @pytest.mark.parametrize(
-    "leave, costs, credit, loan",
+    "leave, costs, credit",
     [
-        # SPC Regs Sch II para 2(7): out of work only on the days of the leave.
-        # A week of sick pay leaves £118.67, more than £70.38 + £10.
-        ({"statutory_sick_pay": 120}, 10, 38.0000, 0.0000),
-        # £3,000 is 29.7% of a year at £194.32: £90.32 a week, £28.85 on SMI.
-        ({"statutory_maternity_pay": 3000}, 150, 126.5300, 41.5346),
+        # £238 - £200 + costs - £20.40. The costs bear the lowest deduction, and
+        # £119.85 or £131.45 for the work is more than the loan of £70.38.
+        ({"statutory_sick_pay": 120}, 10, 38.0000),
+        ({"statutory_sick_pay": 739.50}, 30, 47.6000),
+        ({"statutory_maternity_pay": 9286.40}, 150, 167.6000),
+        ({"jsa_income_reported": 200}, 150, 167.6000),
+        ({"income_support_reported": 200}, 150, 167.6000),
     ],
 )
-def test_leave_counts_for_its_share_of_the_year(leave, costs, credit, loan):
+def test_no_split_beside_work_for_part_of_the_year(leave, costs, credit):
     worker = {
         "age": 30,
         "employment_income": 500 * 52,
@@ -85,6 +87,25 @@ def test_leave_counts_for_its_share_of_the_year(leave, costs, credit, loan):
         **leave,
     }
     sim = homes([worker], costs=costs)
+    assert sim.calculate("pension_credit", 2026)[0] / 52 == pytest.approx(
+        credit, abs=0.001
+    )
+    assert sim.calculate(LOAN, 2026)[0] == 0
+
+
+@pytest.mark.parametrize("hours, split", [(15.99, True), (16, False), (16.01, False)])
+def test_split_ends_at_sixteen_hours(hours, split):
+    worker = {
+        "age": 30,
+        "employment_income": 500 * 52,
+        "weekly_hours": hours,
+        "current_education": "NOT_IN_EDUCATION",
+        "is_in_full_time_education": False,
+        "statutory_sick_pay": 120,
+    }
+    sim = homes([worker])
+    # Under 16 hours reg 14 gives £6.52 of £20.40 to the loan, as without work.
+    credit, loan = (174.1200, 63.8646) if split else (167.6000, 0.0000)
     assert sim.calculate("pension_credit", 2026)[0] / 52 == pytest.approx(
         credit, abs=0.001
     )

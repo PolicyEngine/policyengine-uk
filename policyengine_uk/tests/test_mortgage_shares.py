@@ -7,7 +7,7 @@ LOAN = "support_for_mortgage_interest_loan"
 ADDITION = "housing_costs_minimum_guarantee_addition"
 
 
-def homes(year, debt, costs, pay, relative=None, reverse=False):
+def homes(year, debt, costs, pay, relative=None, reverse=False, sick_pay=0):
     people, families, households = {}, {}, {}
     for i in range(2):
         members = ["owner"]
@@ -33,6 +33,7 @@ def homes(year, debt, costs, pay, relative=None, reverse=False):
                     weekly_hours=37.5 if role == "son" else 20,
                     current_education="NOT_IN_EDUCATION",
                     is_in_full_time_education=False,
+                    statutory_sick_pay=sick_pay,
                 )
             people[name] = {key: {year: value} for key, value in facts.items()}
             families[name] = {
@@ -86,9 +87,11 @@ def test_sisters(reverse):
     assert sum(pc[:2] + loans[:2]) == pytest.approx(8445.8000, abs=0.001)
 
 
+@pytest.mark.parametrize("sick_pay", [0, 120])
 @pytest.mark.parametrize("reverse", [False, True])
-def test_debt_identifies_son(reverse):
-    sim = homes(2026, 100000, 520, 36400, "son", reverse)
+def test_debt_identifies_son(reverse, sick_pay):
+    # A co-owner's own week off sick changes nothing: he brings no deduction.
+    sim = homes(2026, 100000, 520, 36400, "son", reverse, sick_pay)
     # Sch II para 1(7) excludes the son. (£238 - £200 + £10) × 52.
     owner = int(reverse)
     assert sim.calculate("pension_credit", 2026)[owner] == pytest.approx(
