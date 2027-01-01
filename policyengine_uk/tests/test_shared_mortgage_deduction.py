@@ -109,7 +109,7 @@ def test_an_entered_deduction_in_a_year_with_several_rates():
         }
     )
     # 2.09% for 34 days, 2.65% for 215 and 3.16% for 117 of 366: £2,761.01.
-    assert sim.calculate(LOAN, 2023)[0] == pytest.approx(1819.8100, abs=0.01)
+    assert sim.calculate(LOAN, 2023)[0] == pytest.approx(1819.8100, abs=0.001)
 
 
 @pytest.mark.parametrize("offset", [-0.01, 0, 0.01])
