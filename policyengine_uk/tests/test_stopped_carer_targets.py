@@ -138,6 +138,90 @@ def test_stated_partner_comes_before_a_stated_child(child_kind, two, reverse):
         assert sim.calculate(name, 2026)[0] == pytest.approx(0.0000, abs=0.001)
 
 
+def premiums(families, reverse):
+    """Both premiums of each family in one London home, in the order given."""
+    people, units = {}, {}
+    for i, family in enumerate(families):
+        names = [f"p{i}{j}" for j in range(len(family))]
+        people.update(zip(names, family))
+        units[f"u{i}"] = {"members": names, "would_claim_uc": {2026: False}}
+    members = {
+        name: {key: {2026: value} for key, value in facts.items()}
+        for name, facts in people.items()
+    }
+    if reverse:
+        members = dict(reversed(members.items()))
+    sim = Simulation(
+        situation={
+            "people": members,
+            "benunits": units,
+            "households": {
+                "home": {
+                    "members": list(members),
+                    "country": {2026: "ENGLAND"},
+                    "region": {2026: "LONDON"},
+                    "rent": {2026: 10400},
+                    "tenure_type": {2026: "RENT_FROM_COUNCIL"},
+                    "council_tax": {2026: 3000},
+                }
+            },
+        }
+    )
+    return [sim.calculate(name, 2026) for name in (HB, PREMIUM)]
+
+
+ALLOWANCE = {"receives_carers_allowance": True}
+STATED = {KIND: "CARERS_ALLOWANCE"}
+
+
+def pensioner(age, **facts):
+    return {"age": age, "attendance_allowance": 2860, "state_pension": 16000, **facts}
+
+
+@pytest.mark.parametrize("reverse", [False, True])
+@pytest.mark.parametrize("neighbour", [False, True])
+def test_a_stated_carer_inside_the_second_couple_is_kept(neighbour, reverse):
+    first = [pensioner(80, **{CARER_STOPPED: True}), pensioner(78, **STATED)]
+    second = [pensioner(76, **ALLOWANCE), pensioner(74, **STATED)]
+    families = [first, second]
+    if neighbour:
+        # The caring couple's allowance and carer element count as one award,
+        # so three people are stated and two awards are counted.
+        element = {KIND: "UNIVERSAL_CREDIT_CARER_ELEMENT"}
+        families += [
+            [pensioner(78, **element)],
+            [
+                {"age": 42, "is_blind": True, **ALLOWANCE},
+                {"age": 41, "is_blind": True, "has_uc_award_with_carer_element": True},
+            ],
+        ]
+    # First couple: one stopped and one paid carer, (2 - 2) x £86.05 x 52.
+    # Second couple: one paid carer, (2 - 1) x £86.05 x 52.
+    for amounts in premiums(families, reverse):
+        assert amounts[:2] == pytest.approx([0.0000, 4474.6000], abs=0.001)
+
+
+@pytest.mark.parametrize("reverse", [False, True])
+@pytest.mark.parametrize("other", ["couple", "child", "stated child"])
+def test_a_carer_placed_in_another_family_is_not_the_partners(other, reverse):
+    first = [pensioner(80, **{CARER_STOPPED: True}), pensioner(78, **ALLOWANCE)]
+    if other == "couple":
+        second = [pensioner(76), pensioner(74, **ALLOWANCE)]
+    else:
+        child = {"age": 9, "dla_sc_category": "MIDDLE"}
+        if other == "stated child":
+            child.update(STATED)
+        second = [{"age": 35, "is_blind": True, **ALLOWANCE}, child]
+    # Only the patient has a counted carer: (2 - 1) x £86.05 x 52. The other
+    # carer is placed in their own family, and nobody cares for themselves.
+    for amounts in premiums([first, second], reverse):
+        assert amounts[0] == pytest.approx(4474.6000, abs=0.001)
+        if other == "couple":
+            # The first partner's award is free, so the model gives it to the
+            # second couple's carer: both of them then have one.
+            assert amounts[1] == pytest.approx(0.0000, abs=0.001)
+
+
 @pytest.mark.parametrize("reverse", [False, True])
 def test_two_allowances_go_to_current_recipients(reverse):
     sim = homes(2026, reverse, single=True, two=True)
