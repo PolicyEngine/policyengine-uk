@@ -1,4 +1,5 @@
 from policyengine_uk.model_api import *
+from policyengine_uk.utils.supplied_inputs import is_supplied_input
 
 
 class simulated_council_tax(Variable):
@@ -62,5 +63,13 @@ class simulated_council_tax(Variable):
             ratio,
         )
 
+        bill = band_d * ratio
+        if period.start.year > 2026 and not is_supplied_input(
+            household, "council_tax_band_d_amount", period, band_d
+        ):
+            # Recover whole pence from Core's float32. Remove noise from
+            # nine-decimal statutory ratios before rounding half pennies up.
+            pence = np.rint(band_d.astype(float) * 100)
+            bill = np.floor(np.round(pence * ratio, 3) + 0.5) / 100
         # Northern Ireland uses domestic rates, not council tax.
-        return np.where(country == "NORTHERN_IRELAND", 0, band_d * ratio)
+        return np.where(country == "NORTHERN_IRELAND", 0, bill)

@@ -1,4 +1,5 @@
 from policyengine_uk.model_api import *
+from policyengine_uk.utils.household_subset import whole_population_value
 from policyengine_uk.utils.data_source import built_from_data
 from policyengine_uk.utils.uk_totals import carried_uk_total, validate_household_weights
 
@@ -24,6 +25,11 @@ class shareholding(Variable):
     unit = "/1"
 
     def formula(household, period, parameters):
+        # A branch holding only some households (utils.household_subset)
+        # keeps each household's share in the whole population.
+        whole = whole_population_value(household, "shareholding", period)
+        if whole is not None:
+            return whole
         wealth = household("corporate_sector_wealth", period)
         uk_total = carried_uk_total(household, "corporate_sector_wealth", period)
         carried = uk_total > 0

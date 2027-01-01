@@ -1,4 +1,5 @@
 from policyengine_uk.model_api import *
+from policyengine_uk.utils.carried_interest import assessed_without_carried_interest
 from policyengine_uk.variables.gov.dwp.housing_benefit.applicable_income._net_earnings import (
     legacy_national_insurance,
 )
@@ -211,6 +212,11 @@ class council_tax_reduction_tax_deduction(Variable):
 
     @without_excluded_basic_income(ctr=True)
     def formula(benunit, period, parameters):
+        without = assessed_without_carried_interest(
+            benunit, period, "council_tax_reduction_tax_deduction"
+        )
+        if without is not None:
+            return without
         person = benunit.members
         members = person("is_council_tax_reduction_applicant_or_partner", period)
 
