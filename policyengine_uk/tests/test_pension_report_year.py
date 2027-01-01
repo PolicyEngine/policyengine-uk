@@ -29,7 +29,8 @@ def test_two_split_years():
         }
 
     sim = household(2026, partner(2025, 7286.50, 25), partner(2026, 6793.80, 10))
-    # SI 2026/148 art 6(1): £241.30 / 2 = £120.65. Article 6(3) raises
+    # £25 is inherited deferral pension (2014 Act s9). SI 2026/148 art
+    # 6(1) gives £241.30 / 2 = £120.65. Article 6(3)(a) raises
     # the add-on by 3.8%: £25 * 1.038 = £25.95, giving £146.60 a week.
     first, second = sim.calculate("state_pension", 2026)
     assert first / 52 == pytest.approx(146.6000, abs=0.001)
@@ -120,9 +121,10 @@ def test_carried_weeks_use_the_projected_rate():
             "state_pension_weeks_deferred": {2025: 52},
         },
     )
-    # Annual simplification: (241.30 + round(241.30 * 52 / 900, 2)) * 52.
+    # Pensions Act 2014 s17(4), (6): £230.25 * 52 / 900 rounds to
+    # £13.30. £13.30 * 1.038 rounds to £13.81. (241.30 + 13.81) * 52.
     assert sim.calculate("state_pension", 2026)[0] == pytest.approx(
-        13272.4800, abs=0.001
+        13265.7200, abs=0.001
     )
 
 

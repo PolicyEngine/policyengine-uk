@@ -411,6 +411,23 @@ def _uprating(parameters, period, data_year):
     return september_cpi(period) / september_cpi(base_year)
 
 
+def deferral_years(person, period):
+    """A fresh weeks entry uses the payment year. Carried weeks alongside
+    an earlier report use that report unless replaced after it."""
+    current = period.start.year
+    if state_pension_data_year(person) is not None:
+        return np.full(person.count, current)
+    years = observation_years(person, period)
+    name = "state_pension_weeks_deferred"
+    holder = person.get_holder(name)
+    for when in holder.get_input_periods(person.simulation.branch_name):
+        if when.start.year <= current:
+            missing = people_not_given(person.simulation, name, when)
+            later = years < when.start.year
+            years[later if missing is None else later & ~missing] = current
+    return years
+
+
 def declared_increase(person, period, parameters):
     """The increase each person declares: how much of the report for
     ``period`` it is, and what it pays in ``period``. Both are negative where
