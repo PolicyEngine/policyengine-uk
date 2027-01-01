@@ -348,15 +348,20 @@ def spread_over_awards(benunit, period, total, awards):
 
 def awards_by_period(benunit, period, parameters):
     """The award before the benefit cap in each assessment period, and the
-    families to use it for: those with student income whose periods add up to
-    their award for the year. None if nobody has student income, or if a caller
-    supplies the award or the income reduction: that total stands for the year."""
+    families to use it for: those with student income, or with a disabled
+    child's addition for a part of the year, whose periods add up to their award
+    for the year. None if nobody has either, or if a caller supplies the award
+    or the income reduction: that total stands for the year."""
     student_income = counted_student_income(benunit, period, parameters)
-    if not (student_income > 0).any() or supplied(benunit, period, AWARD_TOTALS):
+    varies = benunit.sum(student_income) > 0
+    disability = disabled_child_adjustment(benunit, period, parameters)
+    if disability is not None:
+        varies = varies | (np.abs(disability) > HALF_PENNY).any(axis=0)
+    if not varies.any() or supplied(benunit, period, AWARD_TOTALS):
         return None
     award, income = award_and_student_income(benunit, period, parameters)
     awards = max_(0, award - income)
-    known = (benunit.sum(student_income) > 0) & adds_up(
+    known = varies & adds_up(
         awards, benunit("universal_credit_pre_benefit_cap", period), benunit, period
     )
     return known, awards

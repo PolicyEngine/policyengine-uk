@@ -19,8 +19,9 @@ class uc_deductions(Variable):
         "Annualized from the surveyed monthly rate: for deduction types "
         "with spells shorter than a year (e.g. advance recovery), annual "
         "per-household amounts are upper bounds. For a family with student "
-        "income, deductions come out of the award in the assessment periods "
-        "that have one."
+        "income, or a disabled child's addition for a part of the year, "
+        "deductions come out of the award in the assessment periods that have "
+        "one."
     )
     entity = BenUnit
     definition_period = YEAR
