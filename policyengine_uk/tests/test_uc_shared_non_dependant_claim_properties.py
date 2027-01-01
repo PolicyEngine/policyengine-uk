@@ -246,4 +246,4 @@ def test_returning_to_named_parent_when_partner_has_no_tenancy():
     sim = Simulation(situation=dict(people=people, benunits=units, households=homes))
     housing = dict(zip(units, sim.calculate("uc_housing_costs_element", 2026)))
     for unit, amount in awards.items():
-        assert np.isclose(housing[unit], amount, atol=0.01, rtol=0)
+        assert np.isclose(housing[unit], amount, atol=0.001, rtol=0)
