@@ -246,7 +246,9 @@ is why `NONE` doesn't cancel a person's points for the same year or their
 counting if anyone has a category entered for that year or for a later one
 before the year of the charge. The car can then get full duty although the
 person still has standard mobility. Answer `YES` or `NO` for every car to avoid
-both cases. If an award has ended, answer `NO`.
+both cases. If an award has ended, answer `NO`. A driver's own Scottish
+category is different: `NONE` entered for them ends the effect of their points
+for the same or an earlier year.
 
 A person with [mobility activity descriptors or activity points](../book/programs/gov/dwp/pip-points-plan.md)
 is judged on their own latest entry, of whatever kind. An earlier `STANDARD`
