@@ -4,6 +4,7 @@ import numpy as np
 from policyengine_core.errors import CycleError
 from policyengine_core.model_api import add, max_
 from policyengine_core.parameters import get_parameter
+from policyengine_core.periods import instant
 
 from policyengine_uk.utils.dates import birth_day
 from policyengine_uk.utils.pensions import (
@@ -617,7 +618,7 @@ def starting_rate_limit_used_by_relief_at_source(person, period):
     hidden = in_law - np.maximum(0, left)
 
     income_tax = person.simulation.tax_benefit_system.parameters(
-        str(period)
+        instant(period)
     ).gov.hmrc.income_tax
     rates = income_tax.rates
     extra_band = 0
@@ -930,7 +931,8 @@ def dividend_tax_credit_on_taxed_dividends(person, period):
     credit together, and falls in proportion to the allowances set against them
     (ITTOIA 2005 s. 397(1) and (3)).
     """
-    parameters = person.simulation.tax_benefit_system.parameters(str(period))
+    # The period may be a year given as text, so take its first day either way.
+    parameters = person.simulation.tax_benefit_system.parameters(instant(period))
     credit = parameters.gov.hmrc.income_tax.rates.dividend_tax_credit
     if not credit:
         return 0
