@@ -72,11 +72,16 @@ def _applicable_amount_too_low(benunit, period, parameters):
         if period.start.year >= 2017 and (work > 0).any():
             # Main-phase confirmation alone can describe a protected award.
             # Accepted work-group weeks establish the plain allowance at any
-            # age. Keep the safeguard for a partner's separate report.
+            # age. Keep the safeguard for a partner's separate report, and for a
+            # partner found to have limited capability for work-related activity
+            # without an award: the enhanced disability premium (para 15(1)(a))
+            # or the support component (para 21) may be missing.
             _, assessed_work, _ = assessed_award_weeks(person, period)
+            other = (assessed_work == 0) & (
+                award | (claimant & person("uc_limited_capability_for_WRA", period))
+            )
             complete = complete | (
-                benunit.any(claimant & (assessed_work > 0))
-                & ~benunit.any(award & (assessed_work == 0))
+                benunit.any(claimant & (assessed_work > 0)) & ~benunit.any(other)
             )
         counted = benunit.any(support > 0) | (benunit.any(work > 0) & complete)
         supported = supported & (support == 0)

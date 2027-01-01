@@ -39,7 +39,10 @@ def awards(year, cases):
         if "hours" in case:
             family.update(dated(is_married=True))
             partner = name + "p"
-            people[partner] = dated(age=35, hours_worked=case["hours"] * 52)
+            people[partner] = dated(
+                age=35, hours_worked=case["hours"] * 52, **case.get("other", {})
+            )
+            family.update(dated(**case.get("family", {})))
             claimant = partner if case["partner"] else name
             people[claimant].update(dated(is_housing_benefit_claimant=True))
             if case["reverse"]:
@@ -105,6 +108,33 @@ def test_either_claimant():
     ]
     # No pay. £6,880 less 65% of (£4,706 + £3,120 - £142.25 x 52).
     assert awards(2024, cases) == pytest.approx([6601.1500] * len(cases), abs=0.001)
+
+
+def test_partner_without_assessed_weeks():
+    decision = dict(
+        other=dict(
+            uc_limited_capability_for_WRA=True,
+            receives_limited_capability_for_work_credits=True,
+        ),
+        family=dict(housing_benefit_claimant_has_limited_capability_for_work=True),
+        pension=4160,
+    )
+    credits = {**decision, "other": dict(decision["other"])}
+    credits["other"]["uc_limited_capability_for_WRA"] = False
+    report = dict(other=dict(esa_contrib_reported=4706))
+    report["other"]["esa_includes_support_component"] = False
+    homes = [
+        dict(**case, hours=0, partner=partner, reverse=reverse)
+        for case in (decision, credits, report)
+        for partner, reverse in product([True, False], [False, True])
+    ]
+    # Income is £4,706 + £4,160, and the plain allowance £142.25 x 52 = £7,397.
+    # With the decision the law adds at least £29.75 a week, which covers the
+    # income, so the rent stays whole: £8,000 - 65% x £1,469. Without it the
+    # room counts: £6,880 - 65% x £1,469. With a report of £4,706 that may be
+    # protected the rent stays whole too: £8,000 - 65% x (£9,932 - £7,397).
+    expected = [7045.1500] * 4 + [5925.1500] * 4 + [6352.2500] * 4
+    assert awards(2024, homes) == pytest.approx(expected, abs=0.001)
 
 
 @pytest.mark.parametrize("year", [2016, 2017, 2018, 2025, 2026])
