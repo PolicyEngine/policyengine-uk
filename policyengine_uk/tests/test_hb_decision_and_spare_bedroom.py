@@ -98,6 +98,19 @@ def test_past_claim_keeps_the_whole_rent():
     assert award([tenant(7000, **facts)]) == pytest.approx(6020.0000, abs=0.001)
 
 
+@pytest.mark.parametrize("other", [{}, {"pip_m": 0, "is_blind": True}])
+def test_closed_claim_without_credits(other):
+    facts = {
+        ACTIVITY: True,
+        "had_main_phase_esa_claim": True,
+        "receives_limited_capability_for_work_credits": False,
+        **other,
+    }
+    # No component without the credits (Sch 3 para 21(2)(b)):
+    # £6,020 less 65% of (£7,000 - 52 x (£90.50 + £20.85)).
+    assert award([tenant(7000, **facts)]) == pytest.approx(5233.6300, abs=0.001)
+
+
 def esa(**facts):
     """A worked-out ESA award with a full year in the work-related group."""
     return {

@@ -87,14 +87,18 @@ def support_component_weeks(benunit, period, support, work):
     if period.start.year < 2017:
         named = member & person("is_housing_benefit_claimant", period)
         extra = where(benunit.any(named & (work > 0)), 0, extra)
-    # Para 21(2) replaces entitlement, but still requires a claim.
+    # Para 21(2) replaces entitlement, but still requires a claim. Para 21
+    # asks for the claim, the decision and the credits of either adult, so
+    # they needn't all be one person's.
     continuing = (
-        decided
-        & person("had_main_phase_esa_claim", period)
-        & person("receives_limited_capability_for_work_credits", period)
+        benunit.any(decided)
+        & benunit.any(member & person("had_main_phase_esa_claim", period))
+        & benunit.any(
+            member & person("receives_limited_capability_for_work_credits", period)
+        )
     )
     award = benunit.any(member & person("has_own_esa_award", period))
-    return where(benunit.any(continuing) & ~award, WEEKS_IN_YEAR, max_(weeks, extra))
+    return where(continuing & ~award, WEEKS_IN_YEAR, max_(weeks, extra))
 
 
 def support_group_adjustment(benunit, period, parameters, support, work):

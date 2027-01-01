@@ -68,6 +68,28 @@ def test_continuing_claim():
 
 
 @pytest.mark.parametrize("reverse", [False, True])
+def test_claim_decision_and_credits_of_either_partner(reverse):
+    past = "had_main_phase_esa_claim"
+    credits = "receives_limited_capability_for_work_credits"
+    named = dict(CLAIMS, age=45, is_blind=True, is_disabled_for_benefits=True)
+    named.update({"private_pension_income": 11_500, WRA: True})
+    partner = {"age": 40, "uc_limited_capability_for_work": True}
+    pairs = [
+        (named, {**partner, past: True, credits: True}),
+        ({**named, past: True}, {**partner, credits: True}),
+        (named, {**partner, past: True, credits: False}),
+        (named, {**partner, past: False, credits: True}),
+    ]
+    result = claims(2024, *((pair[::-1] if reverse else pair, {}) for pair in pairs))
+    # Sch 3 para 21(1) and (2) ask for the claim, the decision and the credits
+    # of "the claimant or the claimant's partner". £7,000 less 65% of £11,500
+    # above 52 x (£142.25 + £29.75 + £47.70), or without the last one.
+    assert result("housing_benefit") == pytest.approx(
+        [6950.8600, 6950.8600, 5338.6000, 5338.6000], abs=0.001
+    )
+
+
+@pytest.mark.parametrize("reverse", [False, True])
 def test_partners_component(reverse):
     partner = esa(
         esa_contrib_assessed_work_related_group_weeks=0,

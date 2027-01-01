@@ -56,11 +56,27 @@ def _applicable_amount_too_low(benunit, period, parameters, decision):
         "housing_benefit_claimant_has_limited_capability_for_work", period
     )
     award = claimant & person("has_own_esa_award", period)
-    # Sch 3 para 21: a family answer alone cannot establish a claim.
+    # Sch 3 para 21: a family answer alone cannot establish a claim. Without an
+    # award the credits have to go on (para 21(2)), so beside an entered
+    # decision an entered no to them closes that person's past claim.
     past = person("had_main_phase_esa_claim", period)
-    esa = benunit.any(award) | (
-        limited_capability & (~decision | benunit.any(claimant & past))
-    )
+    credits = claimant & person("receives_limited_capability_for_work_credits", period)
+    past_claim = benunit.any(claimant & past & ~credits)
+    if (past_claim & decision).any():
+        closed = (
+            decision
+            & ~benunit.any(award)
+            & ~benunit("housing_benefit_has_main_phase_esa", period)
+        )
+        answered = supplied_rows(
+            person, "receives_limited_capability_for_work_credits", period
+        )
+        past_claim = benunit.any(
+            claimant & past & ~credits & ~(benunit.project(closed) & answered)
+        )
+    # Either adult may have the credits beside the other one's claim.
+    past_claim |= benunit.any(claimant & past) & benunit.any(credits)
+    esa = benunit.any(award) | (limited_capability & (~decision | past_claim))
     # Entering housing_benefit_has_main_phase_esa gives the full allowance.
     lower_allowance = (
         (benunit("eldest_claimant_or_partner_age", period) < 25)
@@ -153,13 +169,12 @@ def _applicable_amount_too_low(benunit, period, parameters, decision):
     ]
     qualifies = (add(person, period, awards) > 0) | person("is_blind", period)
     # Credits may conceal a past claim unless that person ruled one out.
-    credits = claimant & person("receives_limited_capability_for_work_credits", period)
     if (benunit.any(credits & ~past) & decision).any():
-        credits &= ~(
+        credits = credits & ~(
             benunit.project(decision)
             & supplied_rows(person, "had_main_phase_esa_claim", period)
         )
-    component_possible = benunit.any(credits | (claimant & past))
+    component_possible = benunit.any(credits) | past_claim
     ruled_out = limited_capability | (
         hb_claimant_limited_capability(benunit, period) & ~component_possible
     )
