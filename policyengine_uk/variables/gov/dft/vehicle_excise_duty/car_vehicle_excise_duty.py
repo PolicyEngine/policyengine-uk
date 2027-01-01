@@ -1,7 +1,12 @@
 import numpy as np
 
 from policyengine_uk.model_api import *
-from policyengine_uk.utils.pip import mobility_for_duty, pip_category, pip_weeks
+from policyengine_uk.utils.pip import (
+    mobility_for_duty,
+    pip_category,
+    pip_weeks,
+    standard_mobility_points_for_duty,
+)
 from policyengine_uk.utils.supplied_inputs import supplied_input_periods
 
 
@@ -32,9 +37,7 @@ class car_vehicle_excise_duty(Variable):
         answers = reduction.possible_values
         rates = parameters(period).gov
         # A category entered for one person gives everyone else NONE for that year.
-        # So a person's points for the year and any earlier STANDARD category still
-        # count, unless the category for the year is ENHANCED. pip_category drops
-        # points from before another person's earlier category (#3786).
+        # Recover standard points hidden by that default for duty only.
         pip = person("pip_m_category", period)
         adp = person("adp_mobility_category", period)
         levels = pip.possible_values
@@ -53,6 +56,9 @@ class car_vehicle_excise_duty(Variable):
         # whatever another person's entry stores for them (#1069).
         scottish = rates.social_security_scotland.adult_disability_payment
         uses_adp = person("uses_adp", period)
+        recovered = (pip == levels.NONE) & standard_mobility_points_for_duty(
+            person, period, rates.dwp.pip, scottish, uses_adp
+        )
         pip_own, pip_capped = mobility_for_duty(person, period, rates.dwp.pip, points)
         adp_own, adp_capped = mobility_for_duty(
             person, period, scottish, points, "adp_mobility_category"
@@ -105,15 +111,19 @@ class car_vehicle_excise_duty(Variable):
             - registration_year.astype(int)
             + (registration_month < april)
         )
+        imported = person("car_is_used_import", period)
+        # Use the actual vehicle class for an import's first ordinary licence,
+        # even when the household has not answered the reduction question.
+        previous_class = previous & ~((licence_year == 0) & imported)
         # Schedule 1 paragraphs 1A and 1GA both require a certified figure. Since
         # the exemption ended, a zero-emission car's missing figure counts as zero.
         certified = (
-            previous
+            previous_class
             | ~person("car_has_no_emissions_certificate", period)
             | ((electric | (reported == 0)) & (not p.zero_emission_exempt))
         )
         motor_caravan = (
-            ~previous
+            ~previous_class
             & person("car_is_motor_caravan", period)
             & (registration >= np.datetime64(date(*p.motor_caravan_registration_start)))
         )
@@ -126,7 +136,7 @@ class car_vehicle_excise_duty(Variable):
             registration >= np.datetime64(date(*p.graduated_registration_start))
         )
         # The applicable CO2 figure exists only on the emissions schedules.
-        zero_emission = electric | (~previous & graduated & (reported == 0))
+        zero_emission = electric | (~previous_class & graduated & (reported == 0))
         # The previous diesel table used the ordinary first band at zero.
         first_year_rate = where(
             (fuel == fuel_types.DIESEL_NON_RDE2) & ~(previous & (emissions == 0)),
@@ -142,14 +152,15 @@ class car_vehicle_excise_duty(Variable):
             p.expensive_car_threshold,
         )
         taxi_exemption = (
-            ~previous
+            ~previous_class
             & p.taxi_exemption_applies
             & person("car_is_qualifying_taxi", period)
         )
+        # VERA 1994 s62(1C). The foreign registration still dates the
+        # six-year window for the higher rate (Schedule 1 paragraph 1GE).
+        first_licence = (licence_year == 0) & ~imported
         expensive = (
-            (price > threshold)
-            & (licence_year >= 1)
-            & (licence_year <= p.supplement_years)
+            (price > threshold) & ~first_licence & (licence_year <= p.supplement_years)
         )
         supplement = (
             expensive
@@ -165,7 +176,7 @@ class car_vehicle_excise_duty(Variable):
             )
         ) * p.expensive_car_supplement
         modern_rate = where(
-            licence_year == 0,
+            first_licence,
             first_year_rate,
             p.standard_rate - alternative * p.alternative_fuel_discount + supplement,
         )
@@ -178,7 +189,7 @@ class car_vehicle_excise_duty(Variable):
         # cap applies to later licences only.
         graduated_rate = max_(
             where(
-                (licence_year == 0) & p.graduated_first_year_applies,
+                first_licence & p.graduated_first_year_applies,
                 p.graduated_first_year.calc(emissions, right=True),
                 p.graduated.calc(graduated_emissions, right=True),
             )
@@ -212,5 +223,16 @@ class car_vehicle_excise_duty(Variable):
             | (registration < np.datetime64(cutoff))
             | (previous & (period.start.year < 2024))
         )
-        charge = where(reduction == answers.YES, charge / 2, charge)
+        # When another person's category hid the driver's points, use the
+        # actual rate for their sole car. The previous calculation can lose
+        # exemptions or treat a missing certificate as zero emissions.
+        inferred = (
+            recovered
+            & (own < 0)
+            & ~enhanced
+            & ~previous
+            & (reduction == answers.UNKNOWN)
+            & (person.household.sum(registration < year_end) == 1)
+        )
+        charge = where((reduction == answers.YES) | inferred, charge / 2, charge)
         return where((registration < year_end) & ~exempt, charge, 0)

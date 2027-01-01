@@ -265,7 +265,9 @@ class council_tax_reduction_applicable_income(Variable):
             "statutory_sick_pay",
             "statutory_maternity_pay_received",
             "statutory_paternity_pay_received",
-            "ssmg",
+            # Social Fund maternity grants are disregarded (SSI 2012/319
+            # reg 27(1)(j)(x), SI 2012/2886 Sch 8 para 37, WSI 2013/3029
+            # Sch 9 para 37).
         ]
         # Every scheme the model runs counts these three benefits. At pension
         # age they are social security benefits that the income lists do not

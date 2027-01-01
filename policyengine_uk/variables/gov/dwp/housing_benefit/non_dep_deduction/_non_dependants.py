@@ -2,6 +2,7 @@
 non-dependant deductions."""
 
 from policyengine_uk.model_api import *
+from policyengine_uk.utils.benefit_unit import occupied_value
 
 # Family benefits counted in a couple's gross income, besides Universal Credit.
 # They are awarded to the benefit unit, so the person-level gross income
@@ -157,7 +158,7 @@ def deduction_per_family(benunit, period, deductions, both_members_of_couple):
     couple = where(
         both_members_of_couple,
         benunit.sum(deductions * claimant_or_partner),
-        benunit.max(deductions * claimant_or_partner),
+        occupied_value(benunit, benunit.max(deductions * claimant_or_partner)),
     )
     return couple + benunit.sum(deductions * ~claimant_or_partner)
 

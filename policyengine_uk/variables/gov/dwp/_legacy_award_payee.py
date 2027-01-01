@@ -15,7 +15,9 @@ from policyengine_uk.variables.gov.dwp.esa_income import (
 AWARD_ON_REPORTS = {"esa_income": income_related_esa_award_on_reports}
 
 
-def is_payee_of_couple_award(person, period, reported, can_claim=None, couple=None):
+def is_payee_of_couple_award(
+    person, period, reported, can_claim=None, couple=None, open_reports=None
+):
     """Whether the claimant's or partner's family award is payable to this
     person. A person is on income-based JSA or income-related ESA on a day
     the allowance "is payable to him" (HB Regs 2006 reg 2(3) and (3A)); a
@@ -33,11 +35,14 @@ def is_payee_of_couple_award(person, period, reported, can_claim=None, couple=No
 
     couple, if given (a person-level mask), replaces the claimant and
     partner (is_claimant_or_partner) where a rule reads another couple, such
-    as the benefit cap's (benefit_cap_couple)."""
+    as the benefit cap's (benefit_cap_couple). When open_reports is given,
+    only those reports identify a payee before the usual fallback."""
     claimant_or_partner = (
         person("is_claimant_or_partner", period) if couple is None else couple
     )
     reported_award = person(reported, period) > 0
+    if open_reports is not None:
+        reported_award = reported_award & open_reports
     members = claimant_or_partner
     if can_claim is not None:
         able = members & can_claim
