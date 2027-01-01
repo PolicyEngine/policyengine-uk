@@ -75,10 +75,15 @@ def _valid_assessment(person, period, start, assessed):
 
 
 def standard_mobility_points_for_duty(person, period, pip, adp, uses_adp):
-    """Whose latest own mobility entry is a standard points assessment?"""
+    """Return hidden earlier assessments and those qualifying for half duty.
+
+    A category for someone else can hide even a pre-commencement assessment.
+    Restoring that row must not establish a vehicle reduction in its own right.
+    """
     points = entries(person, "pip_m_points", period, NOT_ASSESSED)
+    hidden = np.zeros(person.count, dtype=bool)
     if not points:
-        return False
+        return hidden, hidden
     # An entered NONE ends the award. An omitted category leaves points alone.
     categories = {}
     no_award = {}
@@ -93,14 +98,25 @@ def standard_mobility_points_for_duty(person, period, pip, adp, uses_adp):
                 ended = rows & (np.asarray(values) == PIPCategory.NONE.index)
                 if ended.any():
                     no_award[year.start] = no_award.get(year.start, False) | ended
+    if not categories:
+        return hidden, hidden
+    last_category = max(categories)
     latest = np.full(person.count, NOT_ASSESSED)
     for start in sorted(points.keys() | categories.keys()):
         if start in points:
             values = points[start]
-            assessed = _valid_assessment(person, period, start, values != NOT_ASSESSED)
+            given = values != NOT_ASSESSED
+            assessed = _valid_assessment(person, period, start, given)
             latest = np.where(assessed, values, latest)
+            # Current points already count in the unanswered-car calculation.
+            hidden = np.where(
+                given, start < period.start and start <= last_category, hidden
+            )
         if start in categories:
+            hidden &= ~categories[start]
             latest = np.where(categories[start], NOT_ASSESSED, latest)
+    if not hidden.any():
+        return hidden, hidden
     standard = PIPCategory.STANDARD.index
 
     def eligible(schedule, adp_category):
@@ -128,7 +144,7 @@ def standard_mobility_points_for_duty(person, period, pip, adp, uses_adp):
         )
         return (level == standard) & (limited == standard)
 
-    return np.where(
+    return hidden, hidden & np.where(
         uses_adp, eligible(adp, "adp_mobility_category"), eligible(pip, None)
     )
 

@@ -60,3 +60,32 @@ def test_own_points_beside_another_category(
     later = simulation.calculate(award, 2027)
     assert later[names.index("a")] == later[names.index("carried")] > 0
     assert later[names.index("none")] == 0.0000
+
+
+@pytest.mark.usefixtures("cloned_uk_tax_benefit_system")
+@pytest.mark.parametrize(
+    "country", ["ENGLAND", "WALES", "SCOTLAND", "NORTHERN_IRELAND"]
+)
+@pytest.mark.parametrize("theirs", ["STANDARD", "ENHANCED"])
+def test_driver_mobility_beside_another_category(country, theirs):
+    from policyengine_uk.tests.test_car_ved_reduction import NO_CATEGORY, duty
+
+    category = "adp_mobility_category" if country == "SCOTLAND" else "pip_m_category"
+    other = {"age": 42, category: theirs}
+    # Schedule 1 para 1 charges £375 above 1,549 cc without a certificate.
+    # With a current standard award in the home and no car-use answer,
+    # the existing calculation keeps the £200 ordinary renewal rate.
+    for score in (7, 8, 11, 12):
+        driver = NO_CATEGORY | {"pip_m_points": score}
+        expected = 200.0000 if theirs == "STANDARD" or 8 <= score <= 11 else 375.0000
+        assert duty(2026, {"driver": driver, "other": other}, country) == [
+            expected,
+            0.0000,
+        ]
+    # The driver's own enhanced category takes precedence over eight points.
+    driver = NO_CATEGORY | {"pip_m_points": 8, category: "ENHANCED"}
+    expected = 200.0000 if theirs == "STANDARD" else 375.0000
+    assert duty(2026, {"driver": driver, "other": other}, country) == [
+        expected,
+        0.0000,
+    ]
