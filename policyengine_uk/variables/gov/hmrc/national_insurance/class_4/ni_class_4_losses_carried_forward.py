@@ -1,4 +1,5 @@
 from policyengine_uk.model_api import *
+from policyengine_uk.utils.class_4_losses import class_4_opening_losses
 
 
 class ni_class_4_losses_carried_forward(Variable):
@@ -26,7 +27,6 @@ class ni_class_4_losses_carried_forward(Variable):
     ]
 
     def formula(person, period, parameters):
-        losses = person("ni_class_4_trading_loss", period) + max_(
-            person("ni_class_4_losses_brought_forward", period), 0
-        )
+        opening, _ = class_4_opening_losses(person, period)
+        losses = person("ni_class_4_trading_loss", period) + opening
         return losses - person("ni_class_4_loss_relief", period)

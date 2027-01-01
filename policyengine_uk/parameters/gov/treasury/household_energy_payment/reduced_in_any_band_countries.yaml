@@ -1,0 +1,12 @@
+description: Countries whose local authorities pay the Household Energy Payment to a home with the disabled band reduction in any council tax band.
+values:
+  0001-01-01:
+    - WALES
+metadata:
+  economy: false
+  unit: list
+  period: year
+  label: Household Energy Payment countries that pay disabled band reduction homes in any band
+  reference:
+    - title: Welsh Government, Household Energy Payment Scheme for Wales 2026 (Condition C, Disabled Band Reduction)
+      href: https://www.gov.wales/household-energy-payment-scheme-wales-2026
