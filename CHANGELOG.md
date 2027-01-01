@@ -1,3 +1,10 @@
+## [3.35.35] - 2027-01-01
+
+### Fixed
+
+- In Northern Ireland, a lone parent whose youngest child was five or six can now qualify for Income Support through 2016–17. From 2017–18 the youngest child must be under five to qualify on this ground.
+
+
 ## [3.35.34] - 2027-01-01
 
 ### Fixed
