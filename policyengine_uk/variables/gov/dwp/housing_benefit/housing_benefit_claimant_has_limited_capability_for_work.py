@@ -15,21 +15,35 @@ def claimant_assessed(benunit, period, assessed):
     )
 
 
+def entered_uc_decision(person, period):
+    # Calculated UC flags can reflect disability benefit receipt alone.
+    work = supplied_input(person, "uc_limited_capability_for_work", period)
+    activity = supplied_input(person, "uc_limited_capability_for_WRA", period)
+    if work is None and activity is None:
+        return person.filled_array(False)
+    return (False if work is None else work) | (False if activity is None else activity)
+
+
+def has_hb_child(benunit, period):
+    return benunit.any(
+        benunit.members("is_child_or_young_person_for_housing_benefit", period)
+    )
+
+
 def hb_claimant_limited_capability(benunit, period):
     """Apply the UC evidence only to HB. The shared premium and Council Tax
     Reduction also read the family variable directly."""
     name = "housing_benefit_claimant_has_limited_capability_for_work"
     answer = benunit(name, period)
     person = benunit.members
-    # Calculated UC flags can reflect disability benefit receipt alone.
-    work = supplied_input(person, "uc_limited_capability_for_work", period)
-    activity = supplied_input(person, "uc_limited_capability_for_WRA", period)
-    if work is None and activity is None:
+    uc = entered_uc_decision(person, period)
+    if not uc.any():
         return answer
-    uc = (False if work is None else work) | (False if activity is None else activity)
     assessed = person("has_own_esa_award", period) | uc
     return answer | (
         benunit.any(uc & person("is_claimant_or_partner", period))
+        # Keep the existing family answer until child allowances are included (#2825).
+        & ~has_hb_child(benunit, period)
         & ~explicitly_false_rows(benunit, name, period)
         & claimant_assessed(benunit, period, assessed)
     )
@@ -58,12 +72,15 @@ class housing_benefit_claimant_has_limited_capability_for_work(Variable):
         "For Housing Benefit alone, an entered Universal Credit assessment "
         "(uc_limited_capability_for_work or uc_limited_capability_for_WRA) "
         "also counts for that person unless the family enters false here. "
+        "For families with children or young people, the model keeps the "
+        "ordinary premium calculation while child allowances are missing. "
         "Neither a UC assessment nor this answer establishes ESA group membership. "
         "This input does not give the claimant the 20 pounds a week earnings "
         "disregard for the work-related activity group "
         "(housing_benefit_special_earnings_disregard_eligible). "
         "A claimant with limited capability for "
-        "work who has only National Insurance credits needs this input, because "
+        "work who has only National Insurance credits needs this input unless "
+        "a Universal Credit decision is entered, because "
         "the same credits also cover weeks of statutory sick pay."
     )
     definition_period = YEAR

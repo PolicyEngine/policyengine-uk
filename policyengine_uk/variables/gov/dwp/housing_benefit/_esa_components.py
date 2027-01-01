@@ -2,11 +2,13 @@
 paras 3 and 17. In Northern Ireland see SR 2006/405 Schs 4 and 5.
 """
 
-from policyengine_core.model_api import WEEKS_IN_YEAR, max_, where
+from policyengine_core.model_api import WEEKS_IN_YEAR, max_, min_, where
 
 from policyengine_uk.utils.assessed_esa_award import assessed_award_weeks
-from policyengine_uk.utils.supplied_inputs import stored_as_input, supplied_input
+from policyengine_uk.utils.state_pension import explicitly_false_rows
+from policyengine_uk.utils.supplied_inputs import supplied_input
 from policyengine_uk.variables.gov.dwp.housing_benefit.housing_benefit_claimant_has_limited_capability_for_work import (
+    has_hb_child,
     hb_claimant_limited_capability,
 )
 
@@ -65,10 +67,8 @@ def has_disability_premium(benunit, period):
 def support_component_weeks(benunit, period, support, work):
     """Weeks of the support component (Sch 3 paras 21(1) and 24).
 
-    The claim for ESA and the decision on work-related activity can each be
-    the claimant's or the partner's. So an entered decision of either brings
-    the component for all weeks past the assessment phase, also where the
-    award itself is in the work-related activity group.
+    Either adult can have the award. Limit an entered decision to that
+    person's own assessed support weeks and the family's main-phase weeks.
     """
     person = benunit.members
     weeks = benunit.max(support)
@@ -76,8 +76,25 @@ def support_component_weeks(benunit, period, support, work):
     if activity is None:
         return weeks
     member = person("is_claimant_or_partner", period)
-    decided = benunit.any(member & activity)
-    return where(decided, max_(weeks, benunit.max(support + work)), weeks)
+    decided = member & activity
+    if not decided.any():
+        return weeks
+    own_support, own_work, assessment = assessed_award_weeks(person, period)
+    assessed = own_support + own_work + assessment > 0
+    duration = where(assessed, own_support, WEEKS_IN_YEAR)
+    extra = min_(benunit.max(decided * duration), benunit.max(support + work))
+    # Sch 3 para 22(2) in 2015–16 and 2016–17 gives the claimant priority.
+    if period.start.year < 2017:
+        named = member & person("is_housing_benefit_claimant", period)
+        extra = where(benunit.any(named & (work > 0)), 0, extra)
+    # Para 21(2) replaces entitlement, but still requires a claim.
+    continuing = (
+        decided
+        & person("had_main_phase_esa_claim", period)
+        & person("receives_limited_capability_for_work_credits", period)
+    )
+    award = benunit.any(member & person("has_own_esa_award", period))
+    return where(benunit.any(continuing) & ~award, WEEKS_IN_YEAR, max_(weeks, extra))
 
 
 def support_group_adjustment(benunit, period, parameters, support, work):
@@ -86,8 +103,8 @@ def support_group_adjustment(benunit, period, parameters, support, work):
     The component can come from either member, but a claimant entitled to the
     ordinary premium gets none (Sch 3 para 22(1)). The claimant's own support
     weeks or an entered LCWRA decision bring the enhanced premium (paras 6
-    and 15(1)(a)). The decision alone gives no ESA component: it needs weeks past
-    the assessment phase (support_component_weeks). An entered decision counts for the whole year, except
+    and 15(1)(a)). A decision alone gives no ESA component. For the enhanced
+    premium an entered decision counts for the whole year, except
     where the same person's assessed award goes from the assessment phase to the
     support group: then it counts for the support weeks.
     In Northern Ireland see SR 2006/405 Sch 4.
@@ -108,14 +125,17 @@ def support_group_adjustment(benunit, period, parameters, support, work):
     # A couple that names nobody gets the higher of the two members' claims:
     # one may lose the ordinary premium and gain the enhanced one while the
     # other keeps the ordinary premium. A family answer settles the choice.
-    open_choice = (
-        couple
-        & ~benunit.any(named)
-        & ~excluded
-        & ~stored_as_input(benunit, capability, period)
-    )
+    declined = explicitly_false_rows(benunit, capability, period)
+    unnamed = couple & ~benunit.any(named) & ~excluded
+    open_choice = unnamed & ~declined
     activity = supplied_input(person, "uc_limited_capability_for_WRA", period)
     if activity is not None:
+        open_choice |= (
+            benunit.any(member & activity)
+            & has_hb_child(benunit, period)
+            & ~declined
+            & ~excluded
+        )
         own_support, _, assessment = assessed_award_weeks(person, period)
         dated = (own_support > 0) & (assessment > 0)
         decided = candidate * activity * where(dated, own_support, WEEKS_IN_YEAR)
@@ -132,13 +152,10 @@ def support_group_adjustment(benunit, period, parameters, support, work):
     )
     # An explicit no identifies the non-support claimant even without a
     # name. A partner's component can still count if no premium is due.
-    other_claimant = (
-        couple
-        & ~benunit.any(named)
-        & ~excluded
-        & stored_as_input(benunit, capability, period)
+    other_claimant = unnamed & declined
+    ordinary = where(
+        excluded | (benunit.any(named) & (weeks > 0) & ~open_choice), 0, included
     )
-    ordinary = where(excluded | (benunit.any(named) & (weeks > 0)), 0, included)
     through_support = component + where(other_claimant, 0, extra)
     take_ordinary = (ordinary > 0) & (
         other_claimant | (weeks == 0) | (ordinary >= through_support)

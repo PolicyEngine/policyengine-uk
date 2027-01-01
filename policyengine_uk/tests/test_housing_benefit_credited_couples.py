@@ -157,12 +157,12 @@ def test_cautions_that_stay():
     assert awards(2024, supervised, supervised[::-1], rent=8000) == pytest.approx(
         [3606.0000, 3606.0000], abs=0.001
     )
-    # The partner's decision brings £29.75 a week as the claimant: £7,800 less
-    # 65% of (£10,000 - £8,944). By law £6,708: the credits also bring the
-    # support component (Sch 3 para 21(2)), which the model leaves out.
+    # Credits do not establish an ESA claim (Sch 3 para 21). The enhanced
+    # premium adds £29.75 a week. B13 gives £7,800 x 86% less
+    # 65% of (£10,000 - £8,944).
     credited = worker(0, 0)
     partner = dict(uc_limited_capability_for_WRA=True, private_pension_income=10_000)
-    assert awards(2024, (credited, partner))[0] == pytest.approx(7113.6000, abs=0.001)
+    assert awards(2024, (credited, partner))[0] == pytest.approx(6021.6000, abs=0.001)
     # At 22 the full £90.50 may be due: £8,000 less 65% x (£5,200 - £3,728.40).
     young = (dict(worker(0, 0, private_pension_income=5200), age=22),)
     assert awards(2024, young, rent=8000)[0] == pytest.approx(7043.4600, abs=0.001)

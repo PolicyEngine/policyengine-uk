@@ -92,10 +92,10 @@ def test_couple_with_a_decision_each_and_a_spare_bedroom(reverse):
 
 
 def test_past_claim_keeps_the_whole_rent():
-    # The support component that a past claim can bring isn't counted yet. With
-    # it the applicable amount is above the pension, so £6,020 is due.
+    # A past claim alone does not establish continuing credits (Sch 3 para 21).
+    # Even where the allowance may be too low, B13 caps rent at £7,000 x 86%.
     facts = {ACTIVITY: True, "had_main_phase_esa_claim": True}
-    assert award([tenant(7000, **facts)]) > 6020
+    assert award([tenant(7000, **facts)]) == pytest.approx(6020.0000, abs=0.001)
 
 
 def esa(**facts):
@@ -134,8 +134,8 @@ def test_claim_of_one_partner_and_decision_of_the_other(reverse):
 @pytest.mark.parametrize(
     "decision, expected",
     [
-        # 52 x (£114.85 + £36.20), and no work-related component beside it.
-        (True, 7854.6000),
+        # Sch 3 para 22(2) in 2016: the named claimant keeps £29.05.
+        (True, 7482.8000),
         # 52 x (£114.85 + £29.05).
         (False, 7482.8000),
     ],

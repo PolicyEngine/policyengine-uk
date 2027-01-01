@@ -7,7 +7,7 @@ from policyengine_uk.utils.single_precision import (
     exact_weekly_pence,
 )
 from policyengine_uk.utils.social_rent import rent_after_size_criteria
-from policyengine_uk.utils.supplied_inputs import stored_as_input
+from policyengine_uk.utils.supplied_inputs import stored_as_input, supplied_rows
 from policyengine_uk.variables.gov.dwp.housing_benefit._esa_components import (
     main_phase_weeks,
     support_component_weeks,
@@ -28,6 +28,7 @@ from policyengine_uk.variables.gov.dwp.housing_benefit.applicable_income.housing
     hb_uses_annual_override,
 )
 from policyengine_uk.variables.gov.dwp.housing_benefit.housing_benefit_claimant_has_limited_capability_for_work import (
+    entered_uc_decision,
     hb_claimant_limited_capability,
 )
 from policyengine_uk.variables.gov.dwp.housing_benefit.housing_benefit_eligible_rent import (
@@ -35,8 +36,8 @@ from policyengine_uk.variables.gov.dwp.housing_benefit.housing_benefit_eligible_
 )
 
 
-def _applicable_amount_too_low(benunit, period, parameters):
-    """Whether the applicable amount leaves out something the law gives this
+def _applicable_amount_too_low(benunit, period, parameters, decision):
+    """Whether the applicable amount may leave out something the law gives this
     family (SI 2006/213 Sch 3): the children's amounts (para 2, #2825), an ESA
     component that the amount doesn't hold already (paras 23 and 24), the full
     allowance for a single claimant under 25 on main-phase ESA (paras 1(1)(a)
@@ -55,7 +56,11 @@ def _applicable_amount_too_low(benunit, period, parameters):
         "housing_benefit_claimant_has_limited_capability_for_work", period
     )
     award = claimant & person("has_own_esa_award", period)
-    esa = limited_capability | benunit.any(award)
+    # Sch 3 para 21: a family answer alone cannot establish a claim.
+    past = person("had_main_phase_esa_claim", period)
+    esa = benunit.any(award) | (
+        limited_capability & (~decision | benunit.any(claimant & past))
+    )
     # Entering housing_benefit_has_main_phase_esa gives the full allowance.
     lower_allowance = (
         (benunit("eldest_claimant_or_partner_age", period) < 25)
@@ -147,16 +152,14 @@ def _applicable_amount_too_low(benunit, period, parameters):
         "incapacity_benefit",
     ]
     qualifies = (add(person, period, awards) > 0) | person("is_blind", period)
-    # A decision entered for Universal Credit rules the premium out too, so it
-    # isn't missing. National Insurance credits or a past claim for ESA can
-    # bring a component that the amount doesn't hold yet (#4116).
-    component_possible = benunit.any(
-        claimant
-        & (
-            person("receives_limited_capability_for_work_credits", period)
-            | person("had_main_phase_esa_claim", period)
+    # Credits may conceal a past claim unless that person ruled one out.
+    credits = claimant & person("receives_limited_capability_for_work_credits", period)
+    if (benunit.any(credits & ~past) & decision).any():
+        credits &= ~(
+            benunit.project(decision)
+            & supplied_rows(person, "had_main_phase_esa_claim", period)
         )
-    )
+    component_possible = benunit.any(credits | (claimant & past))
     ruled_out = limited_capability | (
         hb_claimant_limited_capability(benunit, period) & ~component_possible
     )
@@ -240,7 +243,7 @@ class housing_benefit_entitlement(Variable):
         "non-dependant deductions), with social rent reduced for spare "
         "bedrooms before deductions, less 65% of the excess of applicable "
         "income over the applicable amount. Social rent stays unreduced for a "
-        "family above its applicable amount where the model leaves out part "
+        "family above its applicable amount where the model may leave out part "
         "of that amount (children's amounts, an ESA component, the full "
         "allowance on main-phase ESA under 25 or a disability premium), or "
         "an earnings disregard for caring, incapacity or limited capability "
@@ -251,8 +254,9 @@ class housing_benefit_entitlement(Variable):
         "and need no work-related activity component. Retain the safeguard "
         "where a support component may be missing or the claimant is under "
         "25. Entered weeks in the work-related group establish the full "
-        "allowance at any age. Beside a calculated permitted-work amount "
-        "the award never "
+        "allowance at any age. With a calculated permitted-work amount or "
+        "an entered Universal Credit limited capability decision for the "
+        "claimant or partner, the award never "
         "exceeds the reduced rent less non-dependant deductions. Where the Local "
         "Housing Allowance applies, the eligible rent is the maximum rent "
         "(LHA), which is the "
@@ -363,13 +367,18 @@ class housing_benefit_entitlement(Variable):
         # above the applicable amount there until the children's amounts
         # (#2825) are added and the model works out the under-25 allowance and
         # the disregards.
+        person = benunit.members
+        decision = benunit.any(
+            person("is_claimant_or_partner", period)
+            & entered_uc_decision(person, period)
+        )
         keeps_whole_rent = _applicable_amount_too_low(
-            benunit, period, parameters
+            benunit, period, parameters, decision
         ) | _earnings_disregard_too_low(benunit, period, parameters)
         # The law never pays more than the reduced rent less deductions. The
         # whole rent makes up for a disregard that is too low, and a
         # calculated permitted-work amount no longer is.
-        capped = _permitted_work_was_calculated(benunit, period)
+        capped = _permitted_work_was_calculated(benunit, period) | decision
         # 65% of the excess of income over the applicable amount is deducted
         # from the maximum (SSCBA 1992 s.130(3)(b), SI 2006/213 reg 71,
         # SI 2006/214 reg 51; NI: SSCB(NI)A 1992 s.129(3)(b), regs 69(b) and
