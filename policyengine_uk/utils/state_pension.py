@@ -7,7 +7,11 @@ from policyengine_core.periods import period as period_
 
 from policyengine_uk.utils.input_omissions import _record_omissions
 from policyengine_uk.model_api import WEEKS_IN_YEAR
-from policyengine_uk.utils.dates import yyyymmdd_to_grid_months
+from policyengine_uk.utils.dates import (
+    birth_instant_from_age,
+    grid_months_to_yyyymmdd,
+    yyyymmdd_to_grid_months,
+)
 from policyengine_uk.utils.household_subset import WHOLE_POPULATION
 from policyengine_uk.utils.state_pension_age import (
     age_attaining_pensionable_age,
@@ -326,6 +330,37 @@ def _birth_date_given(person, when):
     return rows & (person("date_of_birth", when) > 0) if rows.any() else rows
 
 
+def _exact_age_given(person, when):
+    """The people whose age for ``when`` is entered more exactly than in whole
+    years: as a fraction, or with the months since their birthday."""
+    age, months = person("age", when), "months_since_last_birthday"
+    exact = supplied_rows(person, "age", when) & (age != np.floor(age))
+    exact &= split_amount_rows(person, "age", when, exact)
+    rows = supplied_rows(person, months, when)
+    return exact | (rows & split_amount_rows(person, months, when, rows))
+
+
+def _births(person, when):
+    """Each person's instant and day of birth, from their own entries for
+    ``when`` alone. Nobody else's date or age is validated."""
+    instants = birth_instant_from_age(
+        when.start.year, person("age", when), person("months_since_last_birthday", when)
+    )
+    given = _birth_date_given(person, when)
+    if given.any():
+        dates = np.where(given, person("date_of_birth", when), 19700106)
+        instants = np.where(given, yyyymmdd_to_grid_months(dates), instants)
+    return instants, grid_months_to_yyyymmdd(instants)
+
+
+def _months_since_pension_age(person, period, parameters, instants, dates, rows):
+    """State Pension age status in ``period`` of the people born at ``instants``."""
+    timetable = parameters(period).gov.dwp.state_pension.age
+    male = person("is_male", period)[rows] & (dates < timetable.male.born_before)
+    attained = age_attaining_pensionable_age(timetable, instants, dates, male)
+    return months_since_attaining(instants, period.start.year, attained)
+
+
 def pension_cohort_months(person, period, parameters):
     """Date the scheme boundary without changing age or entitlement."""
     months = person("months_since_state_pension_age", period)
@@ -344,22 +379,21 @@ def pension_cohort_months(person, period, parameters):
             # Already drawing a pension long before the new scheme began.
             result[rows] = 12 * (period.start.year - year)
             continue
-        rows &= _birth_date_given(person, when)
+        rows &= _birth_date_given(person, when) | (
+            _exact_age_given(person, when) & ~_exact_age_given(person, period)
+        )
         if not rows.any():
             continue
-        birth = person("date_of_birth", when)
+        instants, birth = _births(person, when)
         age = period.start.year - birth // 10000 - (birth % 10000 > 1006)
         entered = supplied_rows(person, "age", period)
         entered &= split_amount_rows(person, "age", period, entered)
         rows &= ~entered | (age == np.floor(person("age", period)))
         if not rows.any():
             continue
-        dates = birth[rows]
-        instants = yyyymmdd_to_grid_months(dates)
-        timetable = parameters(period).gov.dwp.state_pension.age
-        male = person("is_male", period)[rows] & (dates < timetable.male.born_before)
-        attained = age_attaining_pensionable_age(timetable, instants, dates, male)
-        result[rows] = months_since_attaining(instants, period.start.year, attained)
+        result[rows] = _months_since_pension_age(
+            person, period, parameters, instants[rows], birth[rows], rows
+        )
     return result
 
 
@@ -1011,24 +1045,31 @@ def _split_cohort(person, period, when, current):
     given = _report_age_given(person, period, when)
     # A precise current date also identifies the cohort at observation.
     given &= ~_birth_date_given(person, period)
-    if given.any() and _worked_out_birth_conflicts(person, when):
-        given[:] = False
-    if given.all():
-        return person("state_pension_type", when), person("is_SP_age", when)
 
     # Reaching pension age before the new scheme is a property of the
-    # cohort. Move the October attainment test back by the elapsed months.
+    # cohort. Move the attainment test back by the elapsed months.
     elapsed = 12 * (period.start.year - when.start.year)
-    eligible = person("months_since_state_pension_age", period) >= elapsed
+    months = person("months_since_state_pension_age", period) - elapsed
     kind = current.copy()
-    kind[~eligible] = current.possible_values.NONE.index
     if given.any():
-        # A birth date on a missing row cannot be validated against the
-        # default age. In that case retain the calculation-year cohort.
-        birth = person("date_of_birth", when)
-        if not np.any(~given & (birth > 0)):
-            kind[given] = person("state_pension_type", when)[given]
-            eligible = np.where(given, person("is_SP_age", when), eligible)
+        if _worked_out_birth_conflicts(person, when):
+            # The worked-out date of somebody without an age would stop the
+            # calculation. Read only what each person entered.
+            parameters = person.simulation.tax_benefit_system.parameters
+            everybody = np.ones(person.count, dtype=bool)
+            own = _months_since_pension_age(
+                person, when, parameters, *_births(person, when), everybody
+            )
+        else:
+            own = person("months_since_state_pension_age", when)
+            at_report = person("state_pension_type", when)
+            known = given & (at_report != at_report.possible_values.NONE)
+            kind[known] = at_report[known]
+        months = np.where(given, own, months)
+    # A pension can begin after October, until the tax year ends. The default
+    # of six months since the birthday puts a whole age exactly on 6 April.
+    eligible = months >= -6
+    kind[~eligible] = current.possible_values.NONE.index
     return kind, eligible
 
 
@@ -1098,6 +1139,35 @@ def basic_split_at_boundary(person, period, parameters):
     return basic
 
 
+def _complete_split(person, period, data_year, applies, fitted, share, addon, has):
+    """Work out the half of a split that somebody left out.
+
+    The report is the flat share of the full rate plus the add-on, so with the
+    fitted type either half gives the other. Returns both halves and the rows.
+    """
+    has_share, has_addon = has
+    report = _report(person, period, applies=applies, data_year=data_year)
+    data_type, _ = _split_cohort(
+        person, period, period_(data_year), report.pension_type
+    )
+    kind = data_type.decode_to_str()
+    rate = rate_by_type(data_type, current_law_state_pension(), data_year)
+    weekly = report.reported.astype(float) / WEEKS_IN_YEAR
+    rows = (has_share != has_addon) & (kind == fitted) & (rate > 0) & (weekly > 0)
+    share, addon = (
+        np.zeros(person.count) if value is None else value.astype(float)
+        for value in (share, addon)
+    )
+    with np.errstate(all="ignore"):
+        flat = np.where(has_share, share * rate, weekly - addon)
+        rest = np.where(has_addon, addon, weekly - flat)
+        tolerance = _rounding_tolerance(weekly)
+        rows &= (flat >= -tolerance) & (flat <= rate + tolerance) & (rest >= -tolerance)
+        flat = np.divide(flat, rate, out=np.zeros_like(weekly), where=rows)
+    share = np.where(rows, np.clip(flat, 0, 1), share)
+    return share, np.where(rows, np.maximum(rest, 0), addon), rows
+
+
 def _split_in_use(person, period, data_year, *, applies=None):
     """Use only a split fitted to this person's live type and net report.
 
@@ -1155,10 +1225,21 @@ def _split_in_use(person, period, data_year, *, applies=None):
     if applies is not None:
         has_share, has_addon = has_share & applies, has_addon & applies
     half = has_share != has_addon
+    household = state_pension_data_year(person) is None
+    typed = half & (fitted != "NOT_SUPPLIED")
+    if household and period != data_period and typed.any():
+        has = has_share, has_addon
+        completed = _complete_split(
+            person, period, data_year, applies, fitted, share, addon, has
+        )
+        if completed[2].any():
+            share, addon, rows = completed
+            has_share, has_addon = has_share | rows, has_addon | rows
+            half = half & ~rows
     if half.any() and period != data_period:
         # Where a component entered for the year of the report took the place
         # of half a split, later years don't go back to that half either. In a
-        # household they leave half a split out anyway. A dataset is refused,
+        # household they leave it out unless the type settles it. A dataset is refused,
         # because its one data year feeds every other year.
         leave_out = half & ~components_follow_formulas(person, data_period)
         if state_pension_data_year(person) is None:
