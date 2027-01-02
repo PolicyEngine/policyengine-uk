@@ -62,6 +62,12 @@ A prior-year allocation is not a new payment. NI additionally uses
 negative weeks and positives after exhaustion must already be excluded from
 payable weeks. Counts cannot reconstruct their within-block order.
 
+For the second cash year of the Northern Ireland assessment, the model
+adds the first year's paid weeks to the count before that first block.
+It uses the higher of this total and the supplied second-year count.
+For example, one paid week after 116 confirmations exhausts the 117-week
+limit. Bonuses do not use confirmations.
+
 `ema_qualifying_bonus_count` supplies actual institution-qualified NI bonuses
 for that cash year, including objectives, signatures and payment-window facts.
 January/June alone do not earn a bonus. The model bounds a period's count, but
