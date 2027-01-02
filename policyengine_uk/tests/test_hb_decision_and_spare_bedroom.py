@@ -111,6 +111,75 @@ def test_closed_claim_without_credits(other):
     assert award([tenant(7000, **facts)]) == pytest.approx(5233.6300, abs=0.001)
 
 
+@pytest.mark.parametrize("reverse", [False, True])
+@pytest.mark.parametrize(
+    "bedrooms, rent, other, expected",
+    [
+        # 75% of the rent less 65% of £14,000 above 52 x (£142.25 + £29.75).
+        (3, 10000, {}, 4213.6000),
+        (3, 7000, {}, 1963.6000),
+        (2, 10000, {}, 5313.6000),
+        (3, 10000, {"pip_m": 0, "is_blind": True}, 4213.6000),
+    ],
+)
+def test_credits_of_one_partner_and_decision_of_the_other(
+    bedrooms, rent, other, expected, reverse
+):
+    # Sch 3 para 13(9): neither partner's claim brings the ordinary premium.
+    never = {"had_main_phase_esa_claim": False}
+    credited = {
+        **tenant(7000, **never),
+        WORK: False,
+        "receives_limited_capability_for_work_credits": True,
+        **other,
+    }
+    decided = {
+        "age": 40,
+        "private_pension_income": 7000,
+        WORK: True,
+        ACTIVITY: True,
+        "receives_limited_capability_for_work_credits": False,
+        **never,
+    }
+    adults = [credited, decided]
+    assert award(
+        adults, bedrooms=bedrooms, rent=rent, reverse=reverse
+    ) == pytest.approx(expected, abs=0.001)
+
+
+@pytest.mark.parametrize(
+    "pay, expected",
+    [
+        # 86% of £5,200 less 65% of (£6,000 + £4,258.80) above
+        # 52 x (£90.50 + £45.60 + £20.85). £20 a week of a carer's pay is left
+        # out (Sch 4 para 5).
+        (0, 3108.6900),
+        (208, 3108.6900),
+        (260, 3108.6900),
+        (260.01, 3108.6900),
+        (1040, 3108.6900),
+        (1040.01, 3108.6835),
+        (1300, 2939.6900),
+    ],
+)
+def test_pay_of_a_carer_with_a_decision(pay, expected):
+    carer = {
+        "age": 45,
+        "is_housing_benefit_claimant": True,
+        "housing_benefit_reported": 4000,
+        "private_pension_income": 6000,
+        "carers_allowance": 4258.80,
+        "employment_income": pay,
+        "weekly_hours": pay / 832,
+        "pip_m": 0,
+        WORK: True,
+        ACTIVITY: True,
+        "had_main_phase_esa_claim": False,
+        "receives_limited_capability_for_work_credits": False,
+    }
+    assert award([carer], rent=5200) == pytest.approx(expected, abs=0.001)
+
+
 def esa(**facts):
     """A worked-out ESA award with a full year in the work-related group."""
     return {
