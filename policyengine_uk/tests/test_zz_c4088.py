@@ -1,0 +1,67 @@
+import pytest
+
+# --- draw (pure Python, also read by compare.py)
+import random
+from datetime import date, timedelta
+
+
+def homes():
+    r = random.Random(4088)
+    out = []
+    for i in range(650):
+        year = 2015 + i % 13 if i < 260 else 2015 + i % 10
+        start = date(year, 4, 6)
+        kind = r.choice(["lone16", "lone30", "couple", "lone16", "single", "idle", "uc"]) if i < 260 else r.choice(["lone16", "lone30", "couple"])
+        n_old = r.choice([0, 1, 1, 2, 2, 3]) if kind != "single" else 0
+        n_new = r.choice([0, 0, 1, 1, 2]) if i < 260 else r.choice([1, 1, 1, 2])
+        if kind == "single":
+            n_new = 0
+        kids = []
+        for _ in range(n_old):
+            top = 16 if i < 260 else 11
+            b = start - timedelta(days=r.randint(0, int(top * 365.2)))
+            kids.append((b, r.choice([None, 0, 50, 80, 120.5, 175, 210, r.randint(1, 300)])))
+        for k in range(n_new):
+            span = 20 if r.random() < 0.3 else 380
+            b = start + timedelta(days=r.randint(0, span))
+            if k and r.random() < 0.5:
+                b = kids[-1][0] + timedelta(days=r.randint(0, 6))
+            kids.append((b, r.choice([None, 0, 5, 8, 9, 9.5, 10, 12, 60, 150, 200, 320])))
+        income = r.choice([0, 6000, 9000, 14000, 21000, 32000, 45000, 60000])
+        region = r.choice(["LONDON", "NORTH_EAST", "SCOTLAND", "WALES", "NORTHERN_IRELAND"])
+        out.append(dict(i=i, year=year, kind=kind, kids=[(int(b.strftime("%Y%m%d")), c) for b, c in kids], income=income, region=region))
+    return out
+
+
+# --- end of draw
+NAMES = ["WTC_childcare_element", "working_tax_credit", "child_tax_credit", "tax_credits", "WTC_maximum_rate", "CTC_maximum_rate", "tax_credits_reduction"]
+
+
+def test_diag():
+    from policyengine_uk import Simulation
+
+    lines = []
+    for year in range(2015, 2028):
+        people, units, houses = {}, {}, {}
+        drawn = [h for h in homes() if h["year"] == year]
+        for h in drawn:
+            n = f"h{h['i']}"
+            hours = {"lone16": 16, "lone30": 35, "couple": 16, "single": 35, "idle": 0, "uc": 20}[h["kind"]]
+            own = {f"{n}_p": {"age": 35, "weekly_hours": hours, "employment_income": h["income"], "child_tax_credit_reported": 1, "working_tax_credit_reported": 1}}
+            if h["kind"] == "couple":
+                own[f"{n}_q"] = {"age": 35, "weekly_hours": 16}
+            for k, (b, c) in enumerate(h["kids"]):
+                age = year - b // 10000 - (b % 10000 > 1006)
+                own[f"{n}_c{k}"] = {"age": age, "date_of_birth": b}
+                if c is not None:
+                    own[f"{n}_c{k}"]["childcare_expenses"] = round(c * 52, 2)
+            people.update({a: {x: {year: y} for x, y in v.items()} for a, v in own.items()})
+            units[n] = {"members": list(own), "would_claim_uc": {year: h["kind"] == "uc"}}
+            if h["i"] % 2 or h["i"] >= 260:
+                units[n]["tax_credits_applicable_income"] = {year: h["income"]}
+            houses[n] = {"members": list(own), "region": {year: h["region"]}}
+        sim = Simulation(situation={"people": people, "benunits": units, "households": houses})
+        got = [sim.calculate(x, year) for x in NAMES] + [sim.calculate("household_net_income", year)]
+        for k, h in enumerate(drawn):
+            lines.append(f"{h['i']} " + " ".join(float(g[k]).hex() for g in got))
+    raise AssertionError("\n".join("DIAG " + x for x in lines))
