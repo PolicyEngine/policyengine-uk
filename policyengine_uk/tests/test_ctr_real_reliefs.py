@@ -140,6 +140,81 @@ def test_wages_do_not_create_a_transfer_in_the_annual_charge(entered):
     )
 
 
+@pytest.mark.parametrize(
+    "region, first, second, expected",
+    [
+        # The first spouse receives £252. £3,967 x 19% + £1,383 x 20% - £252 is
+        # £778.33, and the donor pays (£14,120 - £11,310) x 19% = £533.90.
+        (
+            "SCOTLAND",
+            {
+                "private_pension_income": 13020,
+                "employment_income": 4900,
+                "savings_interest_income": 600,
+            },
+            pension(14120),
+            1312.2300,
+        ),
+        # £252 covers the first spouse's £1,200 x 19%. A profit of £2,300 bears
+        # notional tax only, here nil.
+        (
+            "SCOTLAND",
+            {
+                **pension(13020, trade=2300),
+                "employment_income": 750,
+                "savings_interest_income": 600,
+            },
+            pension(14120),
+            533.9000,
+        ),
+        (
+            "SCOTLAND",
+            {
+                **pension(13020, trade=2300),
+                "employment_income": 4900,
+                "savings_interest_income": 600,
+            },
+            pension(14120),
+            1312.2300,
+        ),
+        # No transfer: (£765 + £7,828) x 20%.
+        (
+            "WALES",
+            {
+                "private_pension_income": 12535,
+                "employment_income": 800,
+                "dividend_income": 500,
+            },
+            {"private_pension_income": 19598, "employment_income": 800},
+            1718.6000,
+        ),
+    ],
+)
+def test_pay_keeps_the_tax_of_both_spouses(region, first, second, expected):
+    """Without the pay the couple would make another choice."""
+    deduction, _ = results(
+        [(region, [first, second], 0, {}), (region, [second, first], 0, {})]
+    )
+    np.testing.assert_allclose(deduction, expected, rtol=0, atol=0.001)
+
+
+@pytest.mark.parametrize("gift", [0, 718, 719, 720])
+def test_gift_aid_that_the_pay_just_covers(gift):
+    # ITA 2007 s 423. Nobody transfers. £900 x 20% covers the £180 reclaimed on
+    # £720. The couple pay (£900 + £1,380) x 20%.
+    first = {
+        "private_pension_income": 13070,
+        "employment_income": 400,
+        "savings_interest_income": 350,
+        "gift_aid": gift,
+    }
+    adults = [first, pension(13950)]
+    deduction, _ = results(
+        [("SOUTH_EAST", adults, 0, {}), ("SOUTH_EAST", adults[::-1], 0, {})]
+    )
+    np.testing.assert_allclose(deduction, 456.0000, rtol=0, atol=0.001)
+
+
 def test_trade_alone_can_prevent_a_transfer():
     # £12,150 + £7,434 leaves no gain from transferring. Only the other
     # pension bears tax, (£20,792 - £12,570) × 20%. No rent is needed.
