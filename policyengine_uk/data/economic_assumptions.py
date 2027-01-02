@@ -1306,11 +1306,12 @@ def _named_councils(amounts, councils, year):
     )
 
 
-def _local_charges(amounts, councils, year, beside_named):
+def _local_charges(amounts, councils, year, with_forecast):
     """Each council's charge, where it is published or a reform names it.
 
-    Beside a year whose charge a reform names, the forecast counts too: the
-    bill moves to the named charge and back from it.
+    The forecast counts too beside a year whose charge a reform names, since
+    the bill moves to the named charge and back from it, and for a home that
+    moves, since it owes the new council's charge (LGFA 1992 s 78).
     """
     known, forecast = {}, {}
     for name in councils.unique():
@@ -1324,7 +1325,7 @@ def _local_charges(amounts, councils, year, beside_named):
             forecast[name] = charge(str(year))
     charges = councils.map(known).astype(float)
     return charges.where(
-        charges.notna() | ~beside_named, councils.map(forecast).astype(float)
+        charges.notna() | ~with_forecast, councils.map(forecast).astype(float)
     )
 
 
@@ -1391,10 +1392,11 @@ def uprate_council_tax(
             (earlier == "MAIDSTONE") & ~old_region.isin(_ENGLAND_REGIONS)
         )
         amounts = parameters.gov.local_authorities.council_tax.band_d.amounts
-        was_named = _named_councils(amounts, earlier[scottish], year - 1)
-        is_named = _named_councils(amounts, councils[scottish], year)
-        before = _local_charges(amounts, earlier[scottish], year - 1, is_named)
-        after = _local_charges(amounts, councils[scottish], year, was_named)
+        moved = (earlier != councils)[scottish]
+        from_named = moved | _named_councils(amounts, earlier[scottish], year - 1)
+        to_named = moved | _named_councils(amounts, councils[scottish], year)
+        before = _local_charges(amounts, earlier[scottish], year - 1, to_named)
+        after = _local_charges(amounts, councils[scottish], year, from_named)
         # LGFA 1992 ss 74 and 78: a nil charge belongs to its own year.
         # Grow the last payable bill through that year using the original
         # charge. Only the amount shown for the year is zero.
@@ -1410,11 +1412,11 @@ def uprate_council_tax(
             )
             before = before.mask(
                 before == 0,
-                _local_charges(original, earlier[scottish], year - 1, is_named),
+                _local_charges(original, earlier[scottish], year - 1, to_named),
             )
             after = after.mask(
                 after == 0,
-                _local_charges(original, councils[scottish], year, was_named),
+                _local_charges(original, councils[scottish], year, from_named),
             )
         local = (before > 0) & after.notna()
         valid = local | earlier[scottish].isin(amounts.children)

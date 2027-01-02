@@ -221,6 +221,52 @@ def test_named_charge_after_the_last_publication(reverse):
     assert old.household.council_tax.iloc[2] == pytest.approx(771.6650, abs=0.001)
 
 
+@pytest.mark.parametrize("reverse", [False, True])
+def test_move_in_a_forecast_year(reverse):
+    # LGFA 1992 s 78: the new council's charge. Forecasts to the penny:
+    # 1573.70, 1598.65 and 1633.99 in 2026 times 1.0386 / 1.0013 in 2027,
+    # then the bill grows by 1.0386 / 1.0017 in 2028.
+    councils = ["FIFE", "ANGUS", "HIGHLAND", "FIFE"]
+    charges = {k: {"2028": 1000} for k in councils}
+    bills = [1731.14, 1731.14, 1731.14, 865.57]
+    for p, expected in (
+        (named_charges(charges), [1000.0000] * 3 + [500.0000]),
+        (parameters, [1692.4504, 1719.2837, 1757.2942, 846.2252]),
+    ):
+        old = homes(2026, "MORAY", "D", bills, reverse)
+        old = step(old, p, local_authority=councils)
+        assert old.household.council_tax.tolist() == pytest.approx(
+            [1632.3200, 1658.2000, 1694.8600, 816.1600], abs=0.001
+        )
+        old = step(old, p)
+        assert old.household.council_tax.tolist() == pytest.approx(expected, abs=0.001)
+        reports = [v / 2 for v in expected] + [0.0000] * 4
+        if reverse:
+            reports.reverse()
+        assert old.person.council_tax_benefit_reported.tolist() == pytest.approx(
+            reports, abs=0.001
+        )
+
+
+def test_two_moves_into_a_named_charge():
+    p = named_charges({"FIFE": {"2029": 1000}})
+    old = homes(2026, "MORAY", "D", [1731.14])
+    old = step(old, p, local_authority="ANGUS", council_tax_band="H")
+    # Band H is 882 / 360 of band D.
+    assert old.household.council_tax.iloc[0] == pytest.approx(4062.5900, abs=0.001)
+    old = step(old, p, local_authority="FIFE", council_tax_band="D")
+    assert old.household.council_tax.iloc[0] == pytest.approx(1692.4500, abs=0.001)
+    old = step(old, p)
+    assert old.household.council_tax.iloc[0] == pytest.approx(1000.0000, abs=0.001)
+
+
+def test_arrival_from_wales_in_a_forecast_year():
+    old = homes(2026, "CARDIFF", "D", [2013.18])
+    old.household["region"] = "WALES"
+    new = step(old, parameters, region="SCOTLAND", local_authority="FIFE")
+    assert new.household.council_tax.iloc[0] == pytest.approx(1632.3200, abs=0.001)
+
+
 def test_zero_then_a_named_charge():
     p = named_charges({"GLASGOW_CITY": {"2026": 0, "2027": 1000}})
     old = homes(2025, "GLASGOW_CITY", "D", [1611.00])
