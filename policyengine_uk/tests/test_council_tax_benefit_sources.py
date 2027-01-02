@@ -389,3 +389,29 @@ def test_added_final_formula_mask_is_rejected():
     sim.tax_benefit_system.update_variable(council_tax_benefit)
     with pytest.raises(ValueError, match="formula"):
         api().council_tax_benefit_sources(sim, YEAR_VALUE)
+
+
+def test_transparent_wrapper_is_rejected_with_formula_context():
+    baseline = selector_sim()
+    original_formula = baseline.tax_benefit_system.variables[AWARD].get_formula(
+        period_(YEAR_VALUE)
+    )
+
+    class council_tax_benefit(Variable):
+        value_type = float
+        entity = BenUnit
+        definition_period = YEAR
+        label = "Wrapped final award"
+
+        def formula(benunit, period, parameters):
+            return original_formula(benunit, period, parameters)
+
+    wrapped = selector_sim()
+    wrapped.tax_benefit_system.update_variable(council_tax_benefit)
+    np.testing.assert_array_equal(
+        wrapped.calculate(AWARD, YEAR_VALUE), baseline.calculate(AWARD, YEAR_VALUE)
+    )
+    with pytest.raises(
+        ValueError, match="standard final award formula; wrapped or replaced formulas"
+    ):
+        api().council_tax_benefit_sources(wrapped, YEAR_VALUE)
