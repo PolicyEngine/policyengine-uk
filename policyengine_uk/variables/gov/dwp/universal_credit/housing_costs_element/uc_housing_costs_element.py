@@ -7,7 +7,7 @@ from policyengine_uk.variables.gov.dwp.universal_credit.housing_costs_element.no
 )
 
 
-def _disability_amount_missing(benunit, period):
+def _disability_amount_missing(benunit, period, parameters):
     """Whether the award leaves out an amount for a disabled child, or for a
     claimant whose ESA assessment Universal Credit takes over, so that the
     spare bedroom reduction would usually take it further from the law."""
@@ -40,12 +40,16 @@ def _disability_amount_missing(benunit, period):
     lcwra_element = support & ~any_claimant(
         person("uc_limited_capability_for_WRA", period)
     )
-    # Limited capability for work alone gives the work allowance (reg 22) and,
-    # for ESA from before 3 April 2017, still its own element (SI 2017/204 Sch 2
-    # para 13). The model can't tell such an award from a later one.
+    # Reg 22 gives the same work allowance for responsibility for a child.
+    # Follow uc_LCW_element for ordinary claims. The model has no start
+    # date for an award saved by SI 2017/204 Sch 2 para 13.
     lcw_amount = any_claimant(esa) & ~any_claimant(
         person("uc_limited_capability_for_work", period)
     )
+    if period.start.year >= 2017 and lcw_amount.any():
+        elements = parameters(period).gov.dwp.universal_credit.elements
+        if elements.limited_capability_for_work.amount == 0:
+            lcw_amount = lcw_amount & ~benunit("is_uc_work_allowance_eligible", period)
     return child_addition | lcwra_element | lcw_amount
 
 
@@ -63,7 +67,10 @@ class uc_housing_costs_element(Variable):
         "non-dependant deductions. Social rent stays unreduced where the model "
         "leaves out the disabled child addition for DLA or PIP, or the "
         "element or work allowance that an ESA claimant's limited capability "
-        "gives. The Secretary of State "
+        "gives. From 2017-18, responsibility for a child already gives the "
+        "work allowance and ordinary limited capability brings no separate "
+        "element. As in uc_LCW_element, historical protection is not inferred. "
+        "The Secretary of State "
         "excludes payments for specified or temporary accommodation from "
         "rent payments (UC Regs 2013 Sch 1 paras 3(h), 3(i), 3A and 3B; NI: "
         "SR 2016/216 Sch 1 paras 3(e), 3(ea), 4 and 4A), so the element is "
@@ -105,7 +112,7 @@ class uc_housing_costs_element(Variable):
             benunit, period, parameters, rent, social_rent, uc=True
         )
         social_amount = where(
-            _disability_amount_missing(benunit, period), rent, social_amount
+            _disability_amount_missing(benunit, period, parameters), rent, social_amount
         )
         max_housing_costs = select(
             [

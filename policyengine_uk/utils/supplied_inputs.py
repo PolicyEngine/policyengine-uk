@@ -121,6 +121,7 @@ SUPPLIED_INPUT_VARIABLES = frozenset(
         "pip",
         "early_years_term_share_before_school",
         "electricity_consumption_kwh",
+        "esa_includes_support_component",
         "extended_childcare_entitlement_term_share",
         "extended_childcare_entitlement_total_per_child",
         "gas_consumption_kwh",
