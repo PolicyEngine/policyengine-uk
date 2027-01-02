@@ -7,6 +7,7 @@ from policyengine_uk.variables.gov.dwp._tax_credit_periods import (
     childcare_end_year,
     worker_days,
     parent_days,
+    week_starts,
 )
 from policyengine_uk.utils.single_precision import whole_pence
 from policyengine_uk.variables.gov.dwp._tax_credit_rates import (
@@ -68,6 +69,17 @@ def birth_periods(benunit, period, parameters, starts, ends, work, dependent, ca
     days = days_in_tax_year(period)
     if np.any(care):
         continuing = childcare_end_year(person, period, parameters) > period.start.year
+        weeks = week_starts(period, starts)
+        # A higher charge has to last four weeks (reg 16(2)(a)). Where paid care
+        # for an older child ends sooner, the rise stays on the birth.
+        leaving = (
+            person("is_child_for_working_tax_credit_childcare_element", period)
+            & (person("childcare_expenses", period) > 0)
+            & ~continuing
+        )
+        weeks_left = childcare_days(period) - weeks
+        short = (weeks_left > 0) & (weeks_left < 28)
+        weeks = where(short & benunit.project(benunit.any(leaving)), starts, weeks)
     previous_week = previous_rate = 0
     previous_parent = np.zeros(benunit.count, dtype=bool)
     intervals = child_intervals(benunit, period, starts, ends, care=True)
@@ -89,6 +101,15 @@ def birth_periods(benunit, period, parameters, starts, ends, work, dependent, ca
             )
             previous_week = where(update, week, previous_week)
             rate = where(update, where(week > 0, rate, 0), previous_rate)
+            # A rise in existing charges counts from the Sunday of its week
+            # (SI 2002/2005 reg 16(5)(a)).
+            due = weeks <= benunit.project(start)
+            new_rate, week = daily_childcare(
+                benunit, period, parameters, present=due & still_young
+            )
+            rise = (previous_week > 0) & (week - previous_week >= MINIMUM_WEEKLY_CHANGE)
+            previous_week = where(rise, week, previous_week)
+            rate = where(rise, new_rate, rate)
             changed |= rate != previous_rate
             previous_rate = rate
         yield start, end, present, parent, active, previous_rate, changed
@@ -106,7 +127,8 @@ class WTC_childcare_element(Variable):
         "or more a week, or to nil. Working Tax Credit needs each child's "
         "weekly charge times 52, while other programmes use actual spending, "
         "so one entry cannot represent both for care starting partway through "
-        "the year at birth. Period costs are "
+        "the year at birth. A rise of £10 or more a week at a birth counts "
+        "from the Sunday of its week. Period costs are "
         "capped by the number of eligible children with paid charges, at a daily "
         "limit rounded up to the penny. Charges entered on a claimant are treated "
         "as unallocated family charges and use the one-child cap unless at least "
