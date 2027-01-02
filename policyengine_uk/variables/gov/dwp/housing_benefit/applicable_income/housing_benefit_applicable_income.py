@@ -1,6 +1,10 @@
 from policyengine_uk.model_api import *
 from policyengine_uk.utils.carried_interest import assessed_without_carried_interest
-from policyengine_uk.utils.legacy_means_test_tax import TAXED_BUT_NOT_COUNTED_BENEFITS
+from policyengine_uk.utils.income_tax import calc_main_income_tax
+from policyengine_uk.utils.legacy_means_test_tax import (
+    TAXED_BUT_NOT_COUNTED_BENEFITS,
+    tax_on_counted_income_from_withdrawn_allowance,
+)
 from policyengine_uk.utils.part_2_capital import (
     council_part_2_income,
     part_2_capital_total,
@@ -268,9 +272,8 @@ def hb_income_tax(
     if not affected.any():
         return deduction(benunit, pension_disregard)
 
-    # ITA 2007 ss 35, 55B and 55C: keep the year's allowances and election
-    # throughout this assessment, including in without_supplements on either
-    # partner's tax. A car left out here still withdraws the allowance.
+    # Keep the year's reliefs for the counted tax. Only the comparison
+    # without earnings can recover allowances withdrawn by those earnings.
     # Other benefits and families without a report keep their own assessments.
     inputs = {}
     if (use_report & (car > 0)).any():
@@ -281,13 +284,35 @@ def hb_income_tax(
         ) - where(use_report, pension_disregard, 0)
 
     def on_counted_income(people, period):
-        return deduction(
-            assessment_units(people, benunit),
-            where(use_report, 0, pension_disregard),
+        units = assessment_units(people, benunit)
+        result = deduction(units, where(use_report, 0, pension_disregard))
+        withdrawn = tax_on_counted_income_from_withdrawn_allowance(
+            people, period, parameters
         )
+        if not (use_report & (withdrawn > 0)).any():
+            return result
+        # ITA ss 423-425. A real shortfall can fall on the excluded
+        # receipts or already be collected through PAYE. Only the balance
+        # on counted income can be added to the ordinary deduction.
+        excluded_tax = calc_main_income_tax(
+            person,
+            period,
+            parameters(period).gov.hmrc.income_tax.rates,
+            car + pension_disregard + supplement,
+            person("gift_aid_grossed_up", period),
+        )
+        actual = person("income_tax_pre_charges", period) + withdrawn
+        already = max_(tax, people("income_tax_pre_charges", period))
+        available = max_(0, actual - excluded_tax - already)
+        return result - units.sum(where(use_report, max_(0, withdrawn - available), 0))
 
     revised = calculated_tax(
-        person, period, inputs, on_counted_income, keep_reliefs=True
+        person,
+        period,
+        inputs,
+        on_counted_income,
+        keep_reliefs=True,
+        payroll_parameters=parameters,
     )
     if affected.all():
         return revised
