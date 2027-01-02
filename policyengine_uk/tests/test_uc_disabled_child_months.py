@@ -46,7 +46,8 @@ def test_two_higher_months():
 @pytest.mark.parametrize(
     "pension, amount, rate, expected",
     [
-        # SI 2013/380 Sch 6 paras 1(2), 3(1)(a) and 4. 15% of 424.90 is 63.74.
+        # SI 2013/380 Sch 6 paras 1(2), 3(1)(a) and 4. 15% of 424.90 is
+        # 63.735, rounded to 63.74.
         # Two months with an award: 2 * (419.91 - 63.74).
         (9883.68, 993.20, 0.15, 712.3400),
         # One month with an award of 10.00, and 5% is 21.25. A penny stays.
@@ -64,6 +65,31 @@ def test_debts_come_out_of_each_month(pension, amount, rate, expected):
     situation["benunits"]["family"].update(
         uc_has_deduction={2026: True}, uc_deduction_rate={2026: rate}
     )
+    sim = Simulation(situation=situation)
+    assert sim.calculate("universal_credit", 2026)[0] == pytest.approx(
+        expected, abs=0.001
+    )
+
+
+@pytest.mark.parametrize(
+    "income, amount, debts, expected",
+    [
+        # Regs 6, 22 and 54: 55% of 1980.10 less 710 is 698.555, so 698.56.
+        # Two months of 1243.55 - 698.56 and ten of 728.84 - 698.56.
+        ("uc_individual_earned_income", 23761.20, False, 1392.7800),
+        # 2 * (544.99 - 63.74), and a penny stays in each month of 30.28.
+        ("uc_individual_earned_income", 23761.20, True, 962.6000),
+        # Months of 559.16 and 44.45 after income tax and National Insurance.
+        ("employment_income", 27684, True, 990.9400),
+    ],
+)
+def test_earnings_deduction_in_whole_pennies(income, amount, debts, expected):
+    situation = family(0, "HIGHER", 993.20, age=8)
+    situation["people"]["parent"][income] = {2026: amount}
+    if debts:
+        situation["benunits"]["family"].update(
+            uc_has_deduction={2026: True}, uc_deduction_rate={2026: 0.15}
+        )
     sim = Simulation(situation=situation)
     assert sim.calculate("universal_credit", 2026)[0] == pytest.approx(
         expected, abs=0.001
