@@ -3,6 +3,7 @@
 import numpy as np
 
 from policyengine_uk.utils.single_precision import exact_pence
+from policyengine_uk.utils.tenure import owes_site_payment
 from policyengine_uk.variables.gov.dwp.LHA_allowed_bedrooms import child_bedrooms
 from policyengine_uk.variables.gov.dwp.housing_benefit.non_dep_deduction._non_dependants import (
     lives_elsewhere,
@@ -106,8 +107,9 @@ def rent_after_size_criteria(benunit, period, parameters, rent, social, *, uc):
     p = parameters(period).gov.dwp.social_rent
     country = benunit.household("country", period)
     ni = country == country.possible_values.NORTHERN_IRELAND
-    # Include the effect of Northern Ireland compensation in both awards.
-    affected &= ~ni
+    # Include the effect of Northern Ireland compensation in both awards,
+    # except for an owner's site or mooring payment (NI UC Regs Sch 4 para 35).
+    affected &= ~ni | (uc & owes_site_payment(benunit, period))
     affected &= ~benunit("is_shared_ownership_tenancy", period)
     if p.sanctuary_exemption:
         affected &= ~benunit("meets_sanctuary_scheme_exemption", period)

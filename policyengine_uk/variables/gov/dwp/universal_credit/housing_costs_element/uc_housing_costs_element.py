@@ -2,6 +2,7 @@ from policyengine_uk.model_api import *
 from policyengine_uk.utils.uc_september import september_amount
 from policyengine_uk.utils.uc_social_rent import is_uc_social_rent
 from policyengine_uk.utils.social_rent import rent_after_size_criteria
+from policyengine_uk.utils.tenure import owes_site_payment
 from policyengine_uk.variables.gov.dwp.universal_credit.housing_costs_element.non_dep_deduction._uc_claims import (
     young_adult_exclusion_share,
 )
@@ -96,6 +97,8 @@ class uc_housing_costs_element(Variable):
         tenure_type = benunit("benunit_tenure_type", period)
         tenure_types = tenure_type.possible_values
         social_rent = is_uc_social_rent(benunit, period, tenure_type)
+        renting = tenure_type == tenure_types.RENT_PRIVATELY
+        site = owes_site_payment(benunit, period)
         rent = benunit("uc_eligible_rent", period)
         # Universal Credit has its own monthly national maximum, which is
         # set independently of the weekly Housing Benefit one.
@@ -110,7 +113,7 @@ class uc_housing_costs_element(Variable):
         max_housing_costs = select(
             [
                 social_rent,
-                tenure_type == tenure_types.RENT_PRIVATELY,
+                renting | site,
             ],
             [social_amount, capped_rent_amount],
             default=0,
@@ -120,6 +123,12 @@ class uc_housing_costs_element(Variable):
         # payments (Sch 1 para 3(h) and (i); NI: SR 2016/216 Sch 1 para 3(e)
         # and (ea)), so they bring no housing costs element.
         excluded = benunit("in_specified_or_temporary_accommodation", period)
+        # The first claims in Northern Ireland opened on 27 September 2017 (SR
+        # 2017/190), so 2018-19 is the first full year.
+        if period.start.year < 2018:
+            country = benunit.household("country", period)
+            ni = country == country.possible_values.NORTHERN_IRELAND
+            excluded = excluded | (ni & site & ~renting)
         element = max_(max_housing_costs - non_dependent_deductions, 0)
         barred = young_adult_exclusion_share(benunit, period, parameters)
         return where(excluded, 0, element * (1 - barred))
