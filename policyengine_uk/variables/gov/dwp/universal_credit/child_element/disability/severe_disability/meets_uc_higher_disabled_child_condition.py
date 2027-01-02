@@ -1,4 +1,5 @@
 from policyengine_uk.model_api import *
+from policyengine_uk.utils.uc_disabled_child import award_shares
 
 
 class meets_uc_higher_disabled_child_condition(Variable):
@@ -9,10 +10,16 @@ class meets_uc_higher_disabled_child_condition(Variable):
     documentation = (
         "The higher UC disabled child condition has an independent certified "
         "blindness limb and qualifying DLA care or PIP daily living awards. "
-        "The model reads DLA and PIP amounts, computed from their categories "
-        "unless an amount is supplied directly. It retains the existing "
-        "nonstatutory weekly amount tolerance for those paid-amount proxies; "
-        "they do not establish underlying entitlement from partial payments. "
+        "For a known award category the amount divided by 52 weeks at that "
+        "rate estimates the share of the year covered, in whole months, at "
+        "least one and at most twelve. Where a lower category has more than a "
+        "full year's amount, and enough to show the top rate, the model takes "
+        "the rate to have fallen during the year, and the amount splits the "
+        "months between the two. Arrears can give the same amount. "
+        "An entered highest care or enhanced daily living category counts "
+        "for a full year if its weekly rate is zero. Without a category "
+        "the full-year proxy requires a positive amount meeting the "
+        "threshold after tolerance. "
         "Highest-rate CDP care and enhanced ADP daily living awards also "
         "qualify. The model reads paid awards. The child amount separately checks "
         "dependent child or qualifying young person status and excludes "
@@ -25,23 +32,5 @@ class meets_uc_higher_disabled_child_condition(Variable):
     )
 
     def formula(person, period, parameters):
-        dwp = parameters(period).gov.dwp
-        tolerance = (
-            dwp.universal_credit.elements.child.severely_disabled.benefit_amount_tolerance
-            * WEEKS_IN_YEAR
-        )
-        highest_dla_care = (
-            person("dla_sc", period)
-            >= dwp.dla.self_care.higher * WEEKS_IN_YEAR - tolerance
-        )
-        enhanced_pip_daily_living = (
-            person("pip_dl", period)
-            >= dwp.pip.daily_living.enhanced * WEEKS_IN_YEAR - tolerance
-        )
-        return (
-            person("is_blind", period)
-            | highest_dla_care
-            | enhanced_pip_daily_living
-            | person("has_highest_cdp_care_award", period)
-            | person("has_enhanced_adp_daily_living_award", period)
-        )
+        _, higher = award_shares(person, period, parameters)
+        return higher > 0

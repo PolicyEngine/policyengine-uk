@@ -18,10 +18,11 @@ class income_support_disability_premium(Variable):
             rates.disability_single,
             rates.disability_couple,
         )
+        # An older partner alone can generate the shared premium even
+        # when the younger adult has no qualifying disability.
+        amount = where(shared == 0, weekly * WEEKS_IN_YEAR, shared)
         return where(
-            benunit("income_support_counts_untaxed_benefits", period)
-            & qualifies
-            & (shared == 0),
-            weekly * WEEKS_IN_YEAR,
+            benunit("income_support_counts_untaxed_benefits", period),
+            where(qualifies, amount, 0),
             shared,
         )

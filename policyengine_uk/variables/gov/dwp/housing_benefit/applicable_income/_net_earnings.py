@@ -3,8 +3,11 @@ from functools import wraps
 from policyengine_uk.model_api import *
 from policyengine_uk.utils.single_precision import exact_amount
 from policyengine_uk.utils.income_tax import (
+    dividend_tax_credit_on_taxed_dividends,
     first_extended_scottish_threshold,
+    personal_reliefs_for_income_tax,
     supplied_tax_input,
+    uk_or_scottish_basic_rate,
     uses_scottish_income_tax,
 )
 from policyengine_uk.utils.legacy_means_test_tax import (
@@ -17,6 +20,7 @@ from policyengine_uk.utils.supplied_inputs import set_model_value, stored_as_inp
 from policyengine_uk.variables.gov.dwp.pension_credit.pension_credit_earnings_income_tax import (
     NO_EARNINGS,
     PRE_CHARGE_TAX,
+    calculated_income_tax,
     earnings_sources,
     person_variable_with_inputs,
 )
@@ -105,6 +109,8 @@ def _legacy_payroll_report(
     parameters,
     statutory_pay_is_earnings,
     pension_contribution_deduction_rate,
+    *,
+    hb_earnings_limit=False,
 ):
     """Return each report and whether it replaces the estimated tax on pay.
 
@@ -132,13 +138,15 @@ def _legacy_payroll_report(
         | (country == Country.SCOTLAND)
         | (country == Country.WALES)
     )
-    # Keep the existing split where trade also contributes to earnings.
-    can_use_report = (
-        has_earnings
-        & (person("self_employment_income", period) == 0)
-        & in_great_britain
-        & valid_report
-    )
+    eligible = in_great_britain & (person("self_employment_income", period) == 0)
+    if hb_earnings_limit:
+        # SI 2006/214 reg 36(2)(a) and SR 2006/406 reg 34(2)(a).
+        # The wage limits the disregard independently of the overall tax
+        # deduction in applicable income, even alongside a trade.
+        eligible |= person.benunit(
+            "housing_benefit_pension_age_regulations_apply", period
+        )
+    can_use_report = has_earnings & eligible & valid_report
     if not can_use_report.any():
         return reported, can_use_report
 
@@ -164,12 +172,90 @@ def _legacy_payroll_report(
     return min_(reported, remaining), can_use_report
 
 
+def payroll_tax_for_earnings(
+    person,
+    period,
+    parameters,
+    statutory_pay_is_earnings,
+    pension_contribution_deduction_rate,
+):
+    """Tax that net earnings take off a person's pay and trade, where it was
+    reported, and whether it was."""
+    reported, use_report = _legacy_payroll_report(
+        person,
+        period,
+        parameters,
+        statutory_pay_is_earnings,
+        pension_contribution_deduction_rate,
+        hb_earnings_limit=statutory_pay_is_earnings,
+    )
+    profit = person("self_employment_income", period)
+    beside_profit = use_report & (profit > 0)
+    if statutory_pay_is_earnings and beside_profit.any():
+        # Pension-age HB regs 39(2)(b) and 40. Only the profit above
+        # personal reliefs bears notional tax, independently of PAYE.
+        hmrc = parameters(period).gov.hmrc.income_tax
+        rate = uk_or_scottish_basic_rate(person, period, hmrc.rates)
+        reliefs = personal_reliefs_for_income_tax(
+            person, period, include_marriage_allowance=True
+        )
+        reduction = person("married_couples_allowance_deduction", period)
+        if period.start.year < 2016:
+            # Until 5 April 2016 reg 40(1) allowed the ordinary personal
+            # relief alone (SI 2016/233 reg 5(5)).
+            reliefs = min_(reliefs, hmrc.allowances.personal_allowance.amount)
+            reduction = 0
+        trade_tax = max_(0, rate * max_(0, profit - reliefs) - reduction)
+        reported = reported + where(beside_profit, trade_tax, 0)
+    return reported, use_report
+
+
+def payroll_tax_beyond_the_estimate(
+    person, period, parameters, pension_contribution_deduction_rate
+):
+    """Pension-age tax taken from earnings above what the model says they add.
+
+    Net earnings use the report in Northern Ireland and beside a trade, while
+    the deduction from counted income keeps the estimate there. Without this
+    the difference would count as income (SI 2006/214 regs 33(12), 36(2)(a))."""
+    tax, use_report = payroll_tax_for_earnings(
+        person, period, parameters, True, pension_contribution_deduction_rate
+    )
+    if use_report.any():
+        _, in_deduction = _legacy_payroll_report(
+            person, period, parameters, True, pension_contribution_deduction_rate
+        )
+        use_report = use_report & ~in_deduction
+    if not use_report.any():
+        return np.zeros(person.count)
+    without_earnings = supplied_tax_input(person, NO_EARNINGS, period)
+    if without_earnings is None:
+        # The couple doesn't choose again about the Marriage Allowance: an
+        # election that only the missing pay brings is tax that nobody owes.
+        # The employer also takes the tax on benefits in kind from the pay.
+        pay = [*earnings_sources(parameters, period, NO_EARNINGS), "benefits_in_kind"]
+        election = "makes_marriage_allowance_election"
+        without_earnings = calculated_income_tax(
+            person,
+            period,
+            {
+                **dict.fromkeys(pay, np.zeros(person.count)),
+                election: person(election, period),
+            },
+        )
+    estimate = max_(0, person(PRE_CHARGE_TAX, period) - without_earnings)
+    return where(use_report, max_(0, tax - estimate), 0)
+
+
 def _income_tax_after_reductions(person, period):
     """Income tax without the Step 7 charges, which are not tax on income."""
+    # SI 2006/214 reg 33(12) disregards only the tax payable. Recompute
+    # the credit on each branch as the pay can change which dividends are taxed.
     return max_(
         0,
         person("income_tax_pre_charges", period)
-        - person("income_tax_reductions", period),
+        - person("income_tax_reductions", period)
+        - dividend_tax_credit_on_taxed_dividends(person, period),
     )
 
 
@@ -568,6 +654,8 @@ def person_net_earnings(
     HB and IS use a qualifying payroll report (_legacy_payroll_report) for
     the person's pay, here and in applicable income. Other taxable income
     does not rule a report out, unless it is from self-employment.
+    For the pension-age HB earnings limit alone, a report also applies
+    in Northern Ireland and alongside separately assessed trade profits.
     Applicable income adds the tax on other counted income.
     Council Tax Reduction uses the estimate in this helper. In Wales and
     Scotland, the working-age schemes take Universal Credit recipients'
@@ -630,7 +718,7 @@ def person_net_earnings(
         tax = where(supplement_beside_pay, max_(0, tax - added), tax)
     income_tax = tax * min_(earnings_share, 1)
     if use_reported_employment_tax:
-        reported, use_report = _legacy_payroll_report(
+        reported, use_report = payroll_tax_for_earnings(
             person,
             period,
             parameters,

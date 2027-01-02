@@ -351,6 +351,11 @@ the applicable amount, in these cases:
   applicable amount leaves out the ESA components. Work-related awards from
   before 3 April 2017 still have one, and the model can't tell them from later
   awards. A family with the disability premium has no work-related component.
+  From 2017-18 the reduction does apply where the weeks in the work-related
+  group are entered (`esa_contrib_assessed_work_related_group_weeks`), because
+  they stand for an award without the component. Report a protected award as an
+  amount that holds its component instead. The rent still stays whole if the other partner has an award
+  without such weeks, or has `uc_limited_capability_for_WRA`.
 - A single claimant under 25 has ESA or limited capability for work. Enter
   `housing_benefit_has_main_phase_esa` for the full allowance.
 - An award such as PIP or DLA, or blindness, is entered without
@@ -375,7 +380,8 @@ In Universal Credit it applies in these cases:
   such an award from a later one. If the ESA began later, enter
   `uc_limited_capability_for_work`.
 
-Each entry named here gives the missing amount, and the reduction then applies.
+Each entry that a point tells you to make gives the missing amount, and the
+reduction then applies.
 For children's amounts and ESA components, enter the family's full
 `housing_benefit_applicable_amount`.
 
@@ -1133,7 +1139,9 @@ doesn't claim.
 requires a single claim but gives no priority when the history is missing.
 Someone away on operations (`is_away_on_armed_forces_operations`) keeps a room only in
 their own parent's claim. Recorded in the parent's family, they count there or nowhere.
-Recorded alone, they count in the claim that the history names.
+Recorded alone, they count in the claim that the history names. In a family of their
+own, enter `is_claimant_or_partner` for both partners. If only the partner at home has
+it, the model takes that partner for the parent, and no claim keeps the room.
 
 `uc_non_dependant_claim` gives the selected unit's position in the home,
 starting at one. Zero or a position past the last unit means no claim counts
@@ -1152,8 +1160,14 @@ claimant. If that claimant is the householder or their partner, set
 `householder_relationship: NOT_CLOSE_RELATIVE` on the non-dependant's child to
 keep the child with the non-dependant. A qualifying young person who is a
 dependant follows the responsible adult along with their own child. When
-parents count in different claims, the child goes to the claim whose family
-comes first in the household, among those that can count the child. If none can,
+parents count in different claims, the child's own
+`uc_non_dependant_first_treated_by` selects a claim that counts a responsible
+adult who still lives in the home and can count the child. A patient in
+hospital for more than 52 weeks cannot match that history. Enter the history
+for every child in the family. If there is no
+match, the first eligible claim in benefit unit order counts the child,
+preferring a responsible adult who still lives there. A child left at home
+can still keep a room when every parent entered is absent. If no claim can count the child,
 or no claim counts the responsible adult, no claim counts the child. The same
 rules identify who qualifies for the
 [under-five exemption](https://www.legislation.gov.uk/uksi/2013/376/schedule/4/paragraph/16).
@@ -1402,12 +1416,15 @@ disregards with no category here, such as a resident carer, set
 `SEVERELY_MENTALLY_IMPAIRED` and `has_other_council_tax_discount_disregard` also
 mean that Council Tax Reduction makes no deduction for that person as another
 resident's non-dependant, except in Westminster's working-age scheme.
-`STUDENTS_ETC` doesn't, because
-[the rule](https://www.legislation.gov.uk/uksi/2012/2885/schedule/1/paragraph/8)
-leaves out students. For a non-dependant who is an apprentice, student nurse or
-youth trainee, set `has_other_council_tax_discount_disregard` too. Oxford's
-scheme has no exception for students, so set it there for a foreign language
-assistant as well.
+[Oxford's working-age scheme](https://www.oxford.gov.uk/council-tax-reduction/council-tax-reduction-scheme-2026-27)
+accepts every discount disregard under paragraph 47, including `STUDENTS_ETC`
+and a foreign language assistant entered through
+`is_relevant_person_for_council_tax_exemption`.
+[The national pension-age rule](https://www.legislation.gov.uk/uksi/2012/2885/schedule/1/paragraph/8)
+excludes some students, including in Oxford. Where this narrower rule applies,
+set `has_other_council_tax_discount_disregard` too for a disregarded
+student nurse or youth trainee. For an apprentice, `is_apprentice` beside
+`STUDENTS_ETC` is enough.
 
 For a student, or someone treated like one, also set
 `is_relevant_person_for_council_tax_exemption`. A home where every adult is a

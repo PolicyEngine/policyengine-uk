@@ -3,6 +3,10 @@
 import numpy as np
 
 from policyengine_uk.model_api import *
+from policyengine_uk.utils.supplied_inputs import is_supplied_input
+from policyengine_uk.variables.gov.dwp.jsa_contrib_calculated import (
+    assessed_payable_weeks,
+)
 
 # Less than this over a year is 32-bit rounding, not a payment.
 HALF_PENNY = 0.005
@@ -99,6 +103,68 @@ def award_share(award, rate):
     return np.where(known, weeks / WEEKS_IN_YEAR, 0)
 
 
+def maternity_payable_weeks(
+    person, period, csp, parameters, gross, paid, overlap, award_year, fallback
+):
+    """Count weeks when MA and the paid balance identify the deduction.
+
+    SSI 2023/302 regs 14A, 14B and 16. A separate ESA spell at the
+    main rate takes whole weeks. Require the full deduction for both
+    spells before treating them as separate. Other combinations can
+    exhaust a week together, so retain the caller's estimate for those.
+    """
+    if (
+        period.start.year < 2026
+        or "maternity_allowance" not in csp.overlapping_benefits
+    ):
+        return fallback
+    weeks = person("maternity_allowance_weeks", period)
+    valid = (weeks > 0) & (weeks <= WEEKS_IN_YEAR) & (paid > 0) & (award_year > 0)
+    if not valid.any():
+        return fallback
+    rate = csp.rate
+    award = np.rint(gross / rate)
+    ma = person("maternity_allowance", period)
+    esa = max_(0, person("esa_contrib", period))
+    deducted = gross - paid
+    lost = np.rint(deducted / rate)
+    whole_weeks = abs(deducted - lost * rate) < HALF_PENNY
+    # An average rate can hide a higher one that cancelled whole weeks.
+    # A deduction in whole carer weeks must also fit weeks at the average.
+    average = ma / np.where(weeks > 0, weeks, 1)
+    at_average = (
+        abs(deducted - np.rint(deducted / max_(average, 0.01)) * average) < HALF_PENNY
+    )
+    below = (ma < weeks.astype(float) * rate - HALF_PENNY) & (
+        (esa > 0) | ~whole_weeks | at_average
+    )
+    esa_rate = parameters(period).gov.dwp.ESA.contrib.main_rate if parameters else 0
+    cancelled = np.rint(esa / max(esa_rate, 0.01))
+    separate = (
+        (award == WEEKS_IN_YEAR)
+        & (esa_rate >= rate)
+        & (abs(esa - cancelled * esa_rate) < HALF_PENNY)
+        & (weeks + cancelled <= award)
+        & (abs(gross - paid - ma - cancelled * rate) < HALF_PENNY)
+    )
+    # MA alone may start outside the award. At a constant rate below the
+    # weekly one every award week survives.
+    whole = whole_weeks & (lost <= weeks) & (lost >= award + weeks - WEEKS_IN_YEAR)
+    alone = (
+        (esa == 0)
+        & (paid <= gross)
+        & (gross - paid <= ma + HALF_PENNY)
+        & (below | whole)
+    )
+    known = (
+        valid
+        & (ma > 0)
+        & (abs(overlap - ma - esa) < HALF_PENNY)
+        & (alone | (below & separate))
+    )
+    return where(known, award - where(below, cancelled, lost), fallback)
+
+
 def award_after_overlap(award, overlapping, pension, share, award_year, share_paid=1):
     """A year's carer benefit after the benefits that overlap with it.
 
@@ -110,11 +176,28 @@ def award_after_overlap(award, overlapping, pension, share, award_year, share_pa
 
     Returns the award left and the share of its weeks that leave something."""
     others = share_paid * (overlapping - pension)
-    # A full-year pension overlaps every award week. Two partial periods
-    # have no dates to establish coincidence. In that case, or if the
-    # award duration is unknown, keep the result without this pension.
-    share = np.where((award_year == 1) | (share == 1), share, 0)
+    # Keep the undated fallback only up to the number of weeks that
+    # can fit outside the pension. A 51-week award and 51-week pension
+    # must coincide for at least 50 weeks in the model's 52-week year.
+    # Another overlapping benefit comes off for the whole year, more than a
+    # part-year award owes, so the pension is then left out as before.
     weekly = np.where(share > 0, share, 1)
+    partial = (
+        (award_year > 0)
+        & (award_year < 1)
+        & (share < 1)
+        & (pension > 0)
+        & (others < HALF_PENNY)
+    )
+    # award_year may be float64. Keep the pension share's precision
+    # so unrelated households retain their exact supplement amounts.
+    minimum = np.maximum(0, award_year + share - 1)
+    fraction = minimum / np.where(award_year > 0, award_year, 1)
+    share = np.where(
+        partial,
+        fraction.astype(share.dtype),
+        np.where((award_year == 1) | (share == 1), share, 0),
+    )
     with_pension = max_(award - others - award_year * pension / weekly, 0)
     without_pension = max_(award - others, 0)
     left = share * with_pension + (1 - share) * without_pension
@@ -124,7 +207,141 @@ def award_after_overlap(award, overlapping, pension, share, award_year, share_pa
     return left, weeks_left
 
 
-def carer_support_payable_weeks(person, period, csp, *, additional=False):
+def _jsa_start_for_payable_weeks(
+    start, weeks, target, active, spells, weekly, maternity_weeks, length
+):
+    """Find the nearest feasible start or retain the annual comparison."""
+    rows = active & (target >= 0) & (target <= length)
+    if not rows.any():
+        return start, active
+
+    # Each column is a possible start counted back from year end. Only
+    # weeks with a positive balance that JSA extinguishes can change count.
+    starts = np.arange(WEEKS_IN_YEAR + 1)
+    ends = starts + weeks[rows, None]
+    payable = np.zeros_like(ends)
+    for low, stop, balance in spells:
+        low = np.broadcast_to(low, start.shape)[rows, None]
+        stop = stop[rows, None]
+        positive = balance[rows, None] * WEEKS_IN_YEAR > HALF_PENNY
+        cancelled = (balance - weekly)[rows, None] * WEEKS_IN_YEAR <= HALF_PENNY
+        shared = np.maximum(0, np.minimum(stop, ends) - np.maximum(low, starts))
+        # Durations are whole weeks stored as fractions of a year.
+        payable += np.rint(
+            positive * (np.maximum(0, stop - low) - cancelled * shared)
+        ).astype(int)
+
+    matches = (
+        (starts >= maternity_weeks[rows, None])
+        & (ends <= WEEKS_IN_YEAR)
+        & (payable == target[rows, None])
+    )
+    distance = np.abs(starts - start[rows, None])
+    nearest = np.argmin(np.where(matches, distance, np.inf), axis=1)
+    result = start.copy()
+    result[rows] = nearest
+    eligible = active.copy()
+    eligible[rows] = matches.any(axis=1)
+    return result, eligible
+
+
+def assessed_jsa_overlap(
+    person,
+    period,
+    parameters,
+    benefits,
+    gross,
+    overlap,
+    pension,
+    share,
+    duration,
+    *,
+    share_paid=1,
+    support_weeks=None,
+):
+    """Return the award and positive weeks where assessed JSA gives a spell.
+
+    Count back from year end, starting JSA at zero, or just beyond the
+    weeks of Maternity Allowance. A pension paid all year moves nothing. One
+    paid for part of the year can lie on either side of the JSA weeks, so
+    it needs an entered number of payable weeks.
+    JSA cannot share maternity weeks (JSA Regulations 1996 reg 15).
+    Keep the prior comparison if the entries cannot be placed.
+    """
+    if parameters is None or period.start.year < 2025 or "jsa_contrib" not in benefits:
+        return None
+    assessed = person("jsa_contrib_use_assessed_award", period)
+    if not assessed.any():
+        return None
+    jsa = person("jsa_contrib", period)
+    active = (
+        assessed & (jsa > 0) & (duration > 0) & ~in_northern_ireland(person, period)
+    )
+    if not active.any() or is_supplied_input(person, "jsa_contrib", period, jsa):
+        return None
+    calculated = person("jsa_contrib_calculated", period)
+    if is_supplied_input(person, "jsa_contrib_calculated", period, calculated):
+        return None
+    p = parameters(period).gov.dwp.JSA.contrib
+    weeks = assessed_payable_weeks(person, period, p)
+    active &= (weeks > 0) & (jsa == calculated) & (overlap >= jsa)
+    # The assessment pays a constant penny rate in every complete week.
+    weekly = np.round(jsa.astype(float) / np.maximum(1, weeks), 2)
+    length = duration * WEEKS_IN_YEAR
+    war = where(pension > 0, share * WEEKS_IN_YEAR, 0)
+    maternity = 0
+    ma = np.zeros_like(weeks)
+    if "maternity_allowance" in benefits:
+        count = person("maternity_allowance_weeks", period)
+        amount = max_(0, person("maternity_allowance", period))
+        maternity = where((count > 0) & (count < WEEKS_IN_YEAR), amount, 0)
+        ma = where(maternity > 0, count, 0)
+    steady = share_paid * (overlap - jsa - pension - maternity)
+    # Undated income cannot be spread across JSA weeks. In particular,
+    # ESA and JSA are separate (Welfare Reform Act 2007 s1(3)).
+    active &= (overlap - jsa - pension - maternity <= HALF_PENNY) & (
+        ma + weeks <= WEEKS_IN_YEAR
+    )
+    # Retain the existing pension rule for two undated partial awards.
+    dropped = (war > 0) & (duration < 1) & (share < 1) & (ma == 0)
+    war = where(dropped, 0, war)
+    timed = (war > 0) & (share < 1)
+    if support_weeks is None:
+        active &= ~timed
+    else:
+        active &= ~timed | ((support_weeks >= 0) & (support_weeks <= length))
+    rate = (gross.astype(float) - steady) / where(length > 0, length, 1)
+    war_rate = pension / np.maximum(1, war)
+    ma_rate = maternity / np.maximum(1, ma)
+    # Count back from year end. Both existing timed spells end there.
+    end = max_(where(timed, war, 0), ma)
+    start = max_(0, min_(end, WEEKS_IN_YEAR - weeks))
+    boundaries = [0, min_(war, ma), end, WEEKS_IN_YEAR]
+    spells = []
+    for low, high in zip(boundaries, boundaries[1:]):
+        stop = min_(length, high)
+        balance = rate - (war > low) * war_rate - (ma > low) * ma_rate
+        spells.append((low, stop, balance))
+    if support_weeks is not None:
+        start, active = _jsa_start_for_payable_weeks(
+            start, weeks, support_weeks, active, spells, weekly, ma, length
+        )
+    paid = payable = 0
+    for low, stop, balance in spells:
+        span = max_(0, stop - low)
+        shared = max_(0, min_(stop, start + weeks) - max_(low, start))
+        for count, net in ((span - shared, balance), (shared, balance - weekly)):
+            positive = net * WEEKS_IN_YEAR > HALF_PENNY
+            paid += count * where(positive, net, 0)
+            payable += count * positive
+    # A pension left out of the comparison must fit outside payable weeks.
+    active &= ~dropped | (share * WEEKS_IN_YEAR + payable <= WEEKS_IN_YEAR)
+    return active, paid, payable
+
+
+def carer_support_payable_weeks(
+    person, period, csp, *, additional=False, parameters=None
+):
     """Weeks payable under SSI 2023/302 regs 14A, 14B and 16.
 
     A reported payment in whole unreduced weeks can reveal weeks cancelled
@@ -209,6 +426,29 @@ def carer_support_payable_weeks(person, period, csp, *, additional=False):
         & (war_pension == 0)
     )
     estimated = where(cancelled, paid / safe_rate, estimated)
+    estimated = maternity_payable_weeks(
+        person, period, csp, parameters, gross, paid, overlap, award_year, estimated
+    )
+    assessed = assessed_jsa_overlap(
+        person,
+        period,
+        parameters,
+        csp.overlapping_benefits,
+        gross,
+        overlap,
+        war_pension,
+        war_share,
+        award_year,
+    )
+    if assessed is not None and not is_supplied_input(
+        person, "carer_support_payment", period, paid
+    ):
+        active, amount, payable = assessed
+        estimated = where(
+            active & (abs(paid - amount) < HALF_PENNY), payable, estimated
+        )
+    # Both supplements use the entered count directly and the resulting
+    # CSP payment below. Only rows without a count need the JSA estimate.
     supplied = person("carer_support_payment_weeks", period)
     if additional:
         care = person("carer_additional_person_weeks", period)

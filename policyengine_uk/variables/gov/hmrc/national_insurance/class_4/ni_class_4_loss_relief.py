@@ -19,8 +19,9 @@ class ni_class_4_loss_relief(Variable):
         "against the same trade. The deemed trade of carried interest "
         "(carried_interest_profits) is kept apart: a loss brought forward "
         "reduces it only so far as it was deducted from general income for "
-        "Income Tax (para. 3(4)(b)). A supplied "
-        "ni_class_4_losses_brought_forward does not reduce it."
+        "Income Tax (para. 3(4)(b)). Earlier years establish how much of a "
+        "supplied balance can reduce carried interest. Without that history "
+        "the balance reduces only other trade profits."
     )
     definition_period = YEAR
     unit = GBP

@@ -1,6 +1,5 @@
 from policyengine_uk.model_api import *
-from policyengine_uk.utils.pip import pip_category, with_descriptors
-from policyengine_uk.utils.supplied_inputs import supplied_by
+from policyengine_uk.utils.pip import adp_award_category, with_descriptors
 from policyengine_uk.variables.gov.dwp.pip.pip import PIPCategory
 
 
@@ -16,12 +15,9 @@ class adp_mobility(Variable):
         adp = parameters(period).gov.social_security_scotland.adult_disability_payment
         p = adp.mobility
         category_variable = "adp_mobility_category"
-        if supplied_by(person, category_variable, period):
-            category = person(category_variable, period)
-        else:
-            category = pip_category(
-                person, period, p.points_thresholds, "m", include_current_category=True
-            )
+        category = adp_award_category(
+            person, period, p.points_thresholds, "m", category_variable
+        )
         category = with_descriptors(
             person,
             period,

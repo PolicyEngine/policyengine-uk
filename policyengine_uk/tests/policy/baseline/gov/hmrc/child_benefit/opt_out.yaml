@@ -209,3 +209,27 @@
     child_benefit_entitlement: 2_337.40
     child_benefit: 0
     CB_HITC: [0, 0, 0]
+
+- name: An election does not establish a Child Benefit claim for the cap
+  period: 2026
+  absolute_error_margin: 0.001
+  input:
+    adjusted_net_income: 120_000
+    would_claim_child_benefit: false
+    child_benefit_opts_out: true
+    child_benefit_entitlement: 1_406.60
+  output:
+    child_benefit: 0
+    benefit_cap_child_benefit: 0
+
+- name: An entered Child Benefit award takes precedence over a larger entitlement
+  period: 2026
+  absolute_error_margin: 0.001
+  input:
+    adjusted_net_income: 120_000
+    would_claim_child_benefit: true
+    child_benefit_opts_out: true
+    child_benefit_entitlement: 1_406.60
+    child_benefit: 500
+  output:
+    benefit_cap_child_benefit: 500

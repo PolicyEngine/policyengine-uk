@@ -1,7 +1,10 @@
+from types import SimpleNamespace
+
 import numpy as np
 from policyengine_core.errors import CycleError
 from policyengine_core.model_api import add, max_
 from policyengine_core.parameters import get_parameter
+from policyengine_core.periods import period as period_
 
 from policyengine_uk.utils.dates import birth_day
 from policyengine_uk.utils.pensions import (
@@ -247,7 +250,9 @@ def effective_income_tax_allowances(person, period, *, split=False):
             # only the donor would increase the couple's total allowances.
             shortfall = covered & (transfer < 0) & (available < -transfer)
             if shortfall.any():
-                count = np.count_nonzero(shortfall)
+                # The Marriage Allowance election weighs copies of each
+                # household, which keep its people's identifiers.
+                count = len(np.unique(np.asarray(person.ids)[shortfall]))
                 rows = "row" if count == 1 else "rows"
                 raise ValueError(
                     "The CPS transfer exceeds the donor's supplied allowances "
@@ -545,6 +550,35 @@ def first_extended_scottish_threshold(scale):
     return 1 if len(scale.thresholds) == 3 else 2
 
 
+# The main rates of 2015-16 and 2016-17.
+ENACTED_MAIN_RATES = {"basic": 0.2, "higher": 0.4, "additional": 0.45}
+# Where the UK scale's extra bracket starts unless a reform uses it.
+UNUSED_EXTRA_BRACKET = 10_000_000
+
+
+def savings_income_rates(rates, year):
+    """ITA 2007 s. 10 applied UK rates to savings even in Scotland (s. 11A).
+
+    FA 2016 s. 6 introduced separate rates from 2017-18. Leave periods
+    before the UK scale starts in 2015 on their existing parameter path.
+    A reform that sets a savings rate itself keeps that rate, unless it sets
+    the enacted 20%, 40% or 45%, which looks like an unchanged rate.
+
+    Savings have three bands. Where a reform uses the extra bracket of the UK
+    scale, the three can't follow it, so they keep the savings rates.
+    """
+    if year not in (2015, 2016):
+        return rates.savings
+    if len(rates.uk.thresholds) > 3 and rates.uk.thresholds[3] < UNUSED_EXTRA_BRACKET:
+        return rates.savings
+    chosen = {}
+    for name, uk_rate in zip(ENACTED_MAIN_RATES, rates.uk.rates):
+        savings_rate = getattr(rates.savings, name)
+        reformed = savings_rate != ENACTED_MAIN_RATES[name]
+        chosen[name] = savings_rate if reformed else uk_rate
+    return SimpleNamespace(**chosen)
+
+
 def starting_rate_limit_used_by_relief_at_source(person, period):
     """How much of the starting rate limit for savings relief at source hides.
 
@@ -583,8 +617,9 @@ def starting_rate_limit_used_by_relief_at_source(person, period):
     in_law = np.maximum(0, left + held_at_source)
     hidden = in_law - np.maximum(0, left)
 
+    period = period_(period)
     income_tax = person.simulation.tax_benefit_system.parameters(
-        str(period)
+        period.start
     ).gov.hmrc.income_tax
     rates = income_tax.rates
     extra_band = 0
@@ -595,7 +630,7 @@ def starting_rate_limit_used_by_relief_at_source(person, period):
         scale = scottish_rates_on_uk_limits(person, period, rates)
         scottish = on_uk_limits
     basic_rate = rates.uk.rates[0]
-    savings_rate = rates.savings.basic
+    savings_rate = savings_income_rates(rates, period.start.year).basic
     if len(scale.rates) > 1 and scale.rates[0] < basic_rate and savings_rate > 0:
         # The Scottish starter slice saves only 19% through the deduction.
         # Give the missing percentage point through the savings band, which is
@@ -897,7 +932,8 @@ def dividend_tax_credit_on_taxed_dividends(person, period):
     credit together, and falls in proportion to the allowances set against them
     (ITTOIA 2005 s. 397(1) and (3)).
     """
-    parameters = person.simulation.tax_benefit_system.parameters(str(period))
+    period = period_(period)
+    parameters = person.simulation.tax_benefit_system.parameters(period.start)
     credit = parameters.gov.hmrc.income_tax.rates.dividend_tax_credit
     if not credit:
         return 0

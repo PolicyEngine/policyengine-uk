@@ -23,15 +23,18 @@ TAXED_BUT_NOT_COUNTED_BENEFITS = (
 )
 
 
-def tax_on_counted_income_from_withdrawn_allowance(person, period, parameters):
+def tax_on_counted_income_from_withdrawn_allowance(
+    person, period, parameters, *, counted_miscellaneous=0
+):
     """Tax that a Gift Aid shortfall brings back on income the tests count.
 
     From pension age the tests disregard tax payable on any counted income, wages
     included (SPC Regs 2002 reg 17(10)(a); HB (SPC) Regs 2006 reg 33(12)). Below
     it they take off only the tax deducted from pay, and nothing says that payroll
-    collects this, so only tax on pensions and taxable benefits counts. Notional
-    tax stands in for the tax on a trade. The trade, and wages that don't count
-    here, use the allowance first.
+    collects this. Alongside pensions and taxable benefits, a scheme can
+    include taxable miscellaneous receipts it counts as non-earnings.
+    Notional tax stands in for the tax on a trade. The trade, and wages
+    that don't count here, use the allowance first.
     """
     if not (person("gift_aid_charge", period) > 0).any():
         return person.empty_array()
@@ -44,6 +47,7 @@ def tax_on_counted_income_from_withdrawn_allowance(person, period, parameters):
         + person("taxable_pension_income", period)
         + person("taxable_social_security_income", period)
         - add(person, period, list(TAXED_BUT_NOT_COUNTED_BENEFITS))
+        + counted_miscellaneous
     )
     first = wages - counted_wages + person("taxable_self_employment_income", period)
     return tax_from_withdrawn_allowance(person, period, parameters, counted, first)

@@ -499,8 +499,9 @@ def test_pension_credit_reads_current_personal_reliefs_after_profit_changes():
 REVIEWED_READERS = {
     "personal_allowance": {
         "allowances.py": 1,
-        # Held at its settled value, transfers included, on a branch.
-        "gift_aid_charge.py": 1,
+        # Held at its settled value, transfers included, on a branch. In 2015-16
+        # also taken off the routed aggregate, which leaves what a donor keeps.
+        "gift_aid_charge.py": 2,
         # Trade profits, pensions and benefits sheltered after the transfer.
         "uc_income_tax.py": 1,
         "council_tax_reduction_scotland_self_employment_deductions.py": 1,
@@ -518,6 +519,10 @@ REVIEWED_READERS = {
         "low_earners_pension_payment.py": 1,
         "makes_marriage_allowance_election.py": 3,
         "marriage_tax_reforms.py": 1,
+        # Held at the person's own amount while the tax on receipts that Housing
+        # Benefit doesn't count is worked out. The CPS transfer is calculated
+        # again from the reduced income and added to the allowances separately.
+        "part_2_tax.py": 2,
         # Whether a State Pension needed a tax return in 2015-16: the pensioner's
         # own allowance, after any Marriage Allowance they give up. The CPS
         # transfer doesn't change it.
@@ -534,6 +539,8 @@ REVIEWED_READERS = {
         # Married Couple's Allowance. No tax is worked out from it, and a
         # reform's own amount is not an entry.
         "married_couples_allowance_from_claim.py": 1,
+        # Held at the person's own amount in the same calculation.
+        "part_2_tax.py": 2,
     },
     "allowances": {
         # Route the raw aggregate, check its provenance and household,
@@ -543,13 +550,21 @@ REVIEWED_READERS = {
         # Four routed reads, three uses of the resulting allocation column, one
         # rounding check of the raw aggregate and its components, and two for the
         # 2015-16 limits: they work the raw aggregate from the amounts entered,
-        # and leave out anyone whose routed aggregate differs.
-        "income_tax_allocation.py": 10,
+        # and leave out anyone whose routed aggregate differs. One more names the
+        # fractions of a penny that the entries behind the aggregate lost. A
+        # transfer is worked out, not entered, so it has none.
+        "income_tax_allocation.py": 11,
+        # Recovers the pennies of taxed income the model already holds. Where a
+        # CPS transfer makes the aggregate differ from the allowances used, the
+        # result isn't near that income and the held amount stays.
+        "low_earners_pension_payment.py": 1,
         # A branch output and three reads that check the cut lowers the
         # elector's aggregate. The full transfer adds a transfer that is zero
         # for uncovered couples, and covered spouses have no transferable
         # amount to cut. The split reads its pooled aggregate separately.
         "makes_marriage_allowance_election.py": 4,
+        # The routed aggregate, for 2015-16 only, before the reform's years.
+        "gift_aid_charge.py": 1,
         # Register and route the pooled aggregate to the shared reader, and
         # name the variable among those the expanded reform replaces only in
         # its own years.

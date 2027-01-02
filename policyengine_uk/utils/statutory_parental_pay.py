@@ -2,6 +2,8 @@
 
 import numpy as np
 
+from policyengine_uk.data.isa_income import latest_input
+from policyengine_uk.utils.data_source import built_from_data
 from policyengine_uk.utils.single_precision import exact_amount
 from policyengine_uk.utils.supplied_inputs import is_supplied_input
 
@@ -59,7 +61,7 @@ def average_weekly_earnings(person, payment, period, parameters):
 
 def received(person, payment, period):
     """The amount entered for each person who has one, and the calculated amount
-    for everyone else. An amount that an earlier year's entry carries into this
+    for everyone else. In data an amount carried from an earlier
     year gives way to explicit no leave or complete facts for this year.
     A reform that neutralises ``payment`` abolishes both, and one that gives
     it a formula decides it."""
@@ -70,11 +72,24 @@ def received(person, payment, period):
     if variable.get_formula(period) is not None:
         return entered
     calculated = person(f"{payment}_calculated", period)
-    if np.any(entered != 0) and not is_supplied_input(person, payment, period, entered):
+    if is_supplied_input(person, payment, period, entered):
+        return np.where(entered != 0, entered, calculated)
+
+    # After a reported payment, a single week count cannot establish how
+    # much of the leave falls in this year. In a household the earlier
+    # amount expires, but replacing it still needs both counts.
+    earlier = None
+    if (
+        payment == "statutory_maternity_pay"
+        and np.any(calculated > 0)
+        and not built_from_data(person.simulation)
+    ):
+        earlier = latest_input(person.simulation, payment, period, earlier=True)
+    if earlier is not None or np.any(entered != 0):
         from policyengine_uk.utils.state_pension import split_amount_rows
 
         # Every kind of week has to be entered. One alone doesn't say how many of
-        # the other are due, so the earlier amount stays until both are there.
+        # the other are due. Only a dataset retains the earlier payment.
         all_entered = np.ones(person.count, dtype=bool)
         positive_weeks = np.zeros(person.count, dtype=bool)
         for name in WEEKS[payment]:
@@ -84,6 +99,12 @@ def received(person, payment, period):
             else:
                 all_entered &= weeks != 0
             positive_weeks |= weeks > 0
+
+        if earlier is not None:
+            previous = person.get_holder(payment).get_array(
+                earlier, person.simulation.branch_name
+            )
+            calculated = np.where((previous != 0) & ~all_entered, 0, calculated)
 
         # Complete facts can establish zero pay below the earnings limit.
         complete = (

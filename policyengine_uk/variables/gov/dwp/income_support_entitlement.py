@@ -1,5 +1,7 @@
 from policyengine_uk.model_api import *
+from policyengine_uk.utils.benefit_unit import occupied_value
 from policyengine_uk.utils.income_support_spells import (
+    counts_maternity_allowance,
     income_periods,
     statutory_pay_weeks,
 )
@@ -36,8 +38,12 @@ class income_support_entitlement(Variable):
         # If both adults receive it, assume their spells end together.
         # Outside the shorter spell only the longer payment can count.
         weeks = where((weeks > 0) & (weeks < WEEKS_IN_YEAR), weeks, WEEKS_IN_YEAR)
-        longest = benunit.max(where(maternity > 0, weeks, 0))
-        shortest = benunit.min(where(maternity > 0, weeks, WEEKS_IN_YEAR))
+        longest = occupied_value(benunit, benunit.max(where(maternity > 0, weeks, 0)))
+        shortest = occupied_value(
+            benunit,
+            benunit.min(where(maternity > 0, weeks, WEEKS_IN_YEAR)),
+            WEEKS_IN_YEAR,
+        )
         partial = shortest < WEEKS_IN_YEAR
         other_income = max_(0, income - benunit.sum(maternity))
         before_maternity = max_(0, amount - rate * other_income)
@@ -71,7 +77,7 @@ class income_support_entitlement(Variable):
             partial &= ~split
         return (
             where(
-                partial & benunit("income_support_counts_untaxed_benefits", period),
+                partial & counts_maternity_allowance(benunit, period),
                 max_(award, unpaid_award),
                 award,
             )

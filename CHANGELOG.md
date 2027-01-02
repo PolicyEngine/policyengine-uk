@@ -1,3 +1,310 @@
+## [3.35.35] - 2027-01-01
+
+### Fixed
+
+- In Northern Ireland, a lone parent whose youngest child was five or six can now qualify for Income Support through 2016–17. From 2017–18 the youngest child must be under five to qualify on this ground.
+
+
+## [3.35.34] - 2027-01-01
+
+### Fixed
+
+- Working-age couples who qualify for the severe disability premium through benefits suspended during a hospital stay can now receive the one-bedroom Housing Benefit rent limit when sharing accommodation. Claims under the pension-age regulations keep the rate they had.
+- Scottish council tax calculations now use published Band D charges from 2022-23. Stored bills and reported reductions follow the charges in each year's council when both are available, including after a move or a change of band.
+
+
+## [3.35.33] - 2027-01-01
+
+### Fixed
+
+- README setup no longer tells readers to run a `policyengine-uk` command, which the package does not have.
+- Universal Credit estimates from the amount of a disability award how much of the year each disabled child addition covers, and can count both rates in one year.
+- The model places assessed contribution-based Jobseeker’s Allowance in whole weeks only where the entries allow it. Otherwise it keeps the present carer benefit amount. Jobseeker’s Allowance cannot share weeks with Maternity Allowance.
+
+  An entered number of payable weeks within the award can change Carer Support Payment as well as its weekly supplements. The model keeps the annual comparison if no start fits that count.
+
+  Scottish carers who enter Carer Support Payment in 2023–24 or 2024–25 no longer receive calculated Carer’s Allowance for the same weeks. Where they also enter earlier Carer’s Allowance entitlement, only weeks beyond a combined 52 weeks are deducted.
+
+  Carer’s Allowance Supplement now counts both parts of a 2023–24 transfer. The model estimates one qualifying payment for an unbroken award of exactly 26 full weeks. Beside assessed Jobseeker’s Allowance it uses the number of weeks that the two share.
+- Share each non-dependant deduction between joint occupiers and between Pension Credit housing costs and Support for Mortgage Interest for each interest-rate period. Explain how to enter an employer-provided college course.
+- Pension-age Housing Benefit now limits the earnings disregard using pay after reported payroll tax in Northern Ireland and when the worker also has self-employment income across the UK.
+
+
+## [3.35.32] - 2027-01-01
+
+### Fixed
+
+- PIP and Adult Disability Payment now use a person's own points or earlier award when someone else in the home supplies an award category. Vehicle duty no longer counts older points after an entered end of the Scottish award.
+- Housing Benefit now applies the social-sector spare-room reduction to assessed work-related ESA awards at age 25 and over and when main phase is confirmed, unless the family has a child, or the other partner has an award without such weeks or limited capability for work-related activity.
+- Gave Gift Aid donors the 2015-16 dividend credit on dividends that lose the personal allowance because of the gift, so they pay less tax.
+  Accounted for the dividend credit when assessing Housing Benefit for pensioners with reported payroll tax.
+  Read income tax parameters at the start of years that begin outside January.
+- Apply the Income Support pensioner premium to mixed-age couples without stacking ordinary or enhanced disability premiums. Count eligible couples’ Working Tax Credit alongside the pensioner premium. In Great Britain, count relevant payments even when the Incapacity Benefit term is unknown and use only the younger adult’s disability for the couple’s disability earnings disregard. Retain the previous Northern Ireland calculation for couples with uncounted payments.
+
+
+## [3.35.31] - 2027-01-01
+
+### Fixed
+
+- With `placement_public_funding_status` entered, Child Benefit counts a foster child for whom the authority pays nothing and leaves out a child placed for adoption whom the authority pays for as a looked-after child.
+- Universal Credit now matches a child's claim history to a responsible adult who isn't in hospital for more than 52 weeks when the parents count in different claims.
+- Scottish non-exempt homes where every adult explicitly reports no council tax liability lose the 2022 and 2026 band payments. In a qualifying band they keep the 2022 Cost of Living Award if any family reports specified or temporary accommodation, including a refuge, for 2022-23 or the year before, or if the entries for the year before show a liable resident, an owner in bands A to D, a council tax bill, Council Tax Reduction or an exempt home.
+- Count couple, marriage and claimant entries in every full year they cover so that couples with a large age gap receive the joint Universal Credit allowance, and the Marriage Allowance follows the entry. Check multi-year single entries for conflicting partners one year at a time.
+
+
+## [3.35.30] - 2027-01-01
+
+### Fixed
+
+- Universal Credit now counts eligible directly owned land after deducting sale costs and secured borrowing.
+- Universal Credit now respects an established carer nomination or a reform's pregnancy formula when deciding whether an earlier pregnancy still exempts a claimant from the minimum income floor.
+- Corrected Scottish Young Carer Grant application dates, including birthdays and anniversaries before 16 November 2025. Partners caring for different people can gain a second grant when both apply before another carer. Partners sharing a recipient can reapply on their own anniversary but must wait until the day after the other partner’s anniversary.
+- When a couple's carer award stops in hospital, Housing Benefit and Council Tax Reduction match resident carers once across the home, excluding everyone whose award stopped and putting a partner with a stated carer before a child. Unless it is entered who has a carer, Housing Benefit then also excludes stated UC carer element recipients before that element counts.
+
+
+## [3.35.29] - 2027-01-01
+
+### Fixed
+
+- An award of Child Tax Credit or Working Tax Credit in a qualifying young person's own right now excludes them from the parent's tax credit award.
+  In the year they turn 16, the model keeps the parent's annual award if an entered birth date or age and months since the last birthday place the birthday after 6 April. Age alone is measured on 6 October.
+  Working Tax Credit that a pupil or trainee of 16 to 19 reports in their own right no longer creates an award for the parents. It counts for the Cost of Living Payments.
+- Universal Credit debt deductions now reflect household edits made before labour supply responses. Editing one household preserves the current-law pay and health element of other households in the scenario.
+- Means-tested benefits now keep the Carer's Allowance and Carer Support Payment people actually receive when calculating how much income tax their earnings cause.
+- Working-age Housing Benefit in Great Britain now disregards qualifying permitted-work earnings for people receiving incapacity or limited capability for work credits, contributory ESA, Incapacity Benefit or Severe Disablement Allowance.
+  The spare-bedroom reduction now applies to couples as well as single claimants when a larger permitted-work disregard resolves the earnings shortfall and the applicable amount is complete. From 2017–18, the model treats claims shown by credits alone, or by contributory ESA within its main rate, as new claims, unless a support component may be missing or the claimant is under 25. The award never exceeds the reduced rent where a permitted-work disregard was calculated.
+- Universal Credit now counts childcare up to the assessment period before 1 September following a child's 16th birthday. Younger siblings still count towards the childcare maximum under the two-child limit. The model reassesses child amounts, work allowances, student eligibility and the benefit cap, including Northern Ireland's cap payment. It uses the relevant months for student income and the 2021 income floor. Changes to Universal Credit can also affect Council Tax Reduction in Scotland, Wales, Merton, Kingston, Newham, Westminster and Oxford.
+
+  The model applies the June 2023 childcare increase before flooring each month's award. A family whose award September leaves alone keeps the April student calendar. In Northern Ireland in 2021–22, a parent earning £27,000 with a 16-year-old pupil and £20,000 in childcare costs loses the £200 Energy Payment because Universal Credit ends in August, before the December qualifying week.
+
+  From 2022–23, Scotland's working-age Council Tax Reduction reassesses the child premium even for families without Universal Credit. Families receiving Child Tax Credit or Working Tax Credit keep the annual calculation because the model lacks monthly tax credit amounts.
+
+  These September adjustments apply to households entered as situations. Simulations built from data retain the whole-year calculation because survey birthdays are generally unknown.
+
+
+## [3.35.28] - 2027-01-01
+
+### Fixed
+
+- From 2015–16, an optional grant date selects the SDLT rent bands in force when the lease was granted. Purchases keep the bands of the year.
+- Scottish carer additions now use entered Maternity Allowance weeks where the payment amounts identify payable weeks. Carer awards account for unavoidable overlap with a part-year war widow’s pension, and Northern Ireland Income Support counts Maternity Allowance in its paid weeks.
+- Universal Credit in all four nations now deducts reported payroll tax as entered, and no longer replaces it with an estimate where somebody also has casual work. Tax on trade profits remains separate.
+- Welsh working-age Council Tax Reduction assumes that tax restored by a Gift Aid shortfall on counted miscellaneous non-earnings was paid. For an adult with £12,000 in royalties, £400 in Gift Aid and £2,400 in council tax in 2026–27, the reduction rises from £1,059.24 to £1,079.24.
+- Fixed Working Tax Credit childcare continuing for an extra year when a child has Adult Disability Payment, or scores for both PIP components, and a general disability flag but no qualifying award or blindness certificate.
+- Correct the 2015–16 Class 4 maximum when a contracted-out employee's or director's contribution after rebate rounds to zero in the earnings period, if the employee contribution and Class 2 are both entered as nil.
+
+
+## [3.35.27] - 2027-01-01
+
+### Fixed
+
+- Household calculations no longer repeat property purchases in later years. Enter each main home, additional home or non-residential purchase for every year in which the household buys. Survey projections continue to include buyers in later years.
+- Keep the Universal Credit health element at an underlying rate of zero when a change without a new formula and a second call of the rebalancing reform follow the first.
+- Count Child Benefit towards the Universal Credit and Housing Benefit caps when a claimant elects to stop payments.
+
+
+## [3.35.26] - 2027-01-01
+
+### Fixed
+
+- Working-age couples in Scotland and Wales can keep the single severe disability premium in Council Tax Reduction when a hospital stay of more than 28 days prevents payment of a qualifying disability benefit.
+- Count qualifying UK furnished holiday let profits towards student loan repayments on tax returns through 2024-25 before testing other unearned income against the £2,000 limit.
+
+
+## [3.35.25] - 2027-01-01
+
+### Fixed
+
+- Apply the proposed pensioner personal allowance to notional tax on self-employed earnings for Carer's Allowance.
+- In the ESA permitted-work and Carer's Allowance earnings tests, a fraction of a penny a week is disregarded. Use the prescribed monthly limits for employees and annual thresholds for directors in the ESA test, count entered contracted-out bands and calculate the contribution on statutory pay consistently for mixed-age couples.
+- Keep reported Working Tax Credit in 2023–24 and 2024–25 without evidence of a Universal Credit claim, for families that work the hours it needs or also report Child Tax Credit, unless an earlier claim ended the award. An affirmative `would_claim_uc` entry represents a claim made, which can end Working Tax Credit even if Universal Credit pays nothing unless all claimants have reached Pension Credit qualifying age. Count closure claims, recorded migration claims and household reports of payments to the claimant or partner. Prevent old Working or Child Tax Credit reports from reviving awards ended by earlier claims, including qualifying claims before 2022. A claim before 2022 by a full-time student who did not meet the education condition of Universal Credit leaves the award alone.
+  Capital above the Universal Credit limit does not keep either tax credit award alive after a qualifying claim.
+  In every year, a positive Universal Credit payment reported for a claimant or partner in a household simulation counts as a claim for that year. Enter continuing claims each year. Apply the pension-age exception to payments too, and use later age evidence to identify claimants and their ages when the earlier claim lacks it. A choice set after entering the household replaces an omitted choice.
+- Assess student parents separately when their child's award depends on parental income. Otherwise, qualifying partners each pay half their own capped contribution even when their assessments differ, as the Student Loans Company's guidance does (Student Support Regulations 2011, Schedule 4 paragraphs 9 and 10; Assessing financial entitlement 2025/26, section 5.5.3). Exclude eligible students from dependent children for Parents' Learning Allowance and apply the contribution once across grants for dependants and Travel Grant in England.
+
+
+## [3.35.24] - 2027-01-01
+
+### Fixed
+
+- Student grants in England now exclude looked-after children by default. In a grandparents’ family, the model measures the 15-year gap from the eldest student parent. An explicit yes for a child closer in age counts for eligibility but still excludes the child’s income. Enter dependency for everyone, as omitted answers read as no. From 2019, Childcare Grant requires an actual Universal Credit award with childcare costs to trigger exclusion, and the model estimates dependants’ income when neither an assessment nor `childcare_grant_household_income` is supplied.
+- Housing Benefit now charges the adult meal rate to the claimant at any age (the member named as claimant, or else the entered head, or else the elder), recognises fractional ages as known birthdays and uses the 6 April midpoint for other undated members aged 16 or 17 when exactly one claimant is named or the ranked claimant is under 16.
+
+
+## [3.35.23] - 2027-01-01
+
+### Fixed
+
+- One amount entered for a year as a single twelve-month period now gives the same Marriage Allowance, income tax and critical-worker childcare support as the same amount entered for the year; twelve separate monthly entries are unchanged. The Marriage Allowance rate test for savers now accounts for recorded fractions of a penny in income and deductions. Editing pay updates childcare pennies only for people whose pay changed. A comparison that covers only some of the households reads each person's own pennies.
+- Count Child Tax Credit and parent-dependent Working Tax Credit from birth where the birthday is entered, which can end linked support such as a Cost of Living Payment. Keep the 6 April start for every family in a home where somebody enters a credit element, maximum or calculated child-limit result. Retain the previous childcare charge and limit for weekly increases below £10.
+
+
+## [3.35.22] - 2027-01-01
+
+### Fixed
+
+- Household income now includes basic-rate personal pension relief missed by the income-tax deduction, with entered allowances respected. For 2015–16 dividends covered by the dividend tax credit, it still gives only half the relief.
+
+
+## [3.35.21] - 2027-01-01
+
+### Fixed
+
+- In Northern Ireland, a tenant who doesn't claim Universal Credit no longer uses up the shared social rent when the model checks the claims against the bill. Where a family enters a share of that rent without naming a tenant, the model works out the number of tenants from the shares and the entered liabilities if only one number fits, and otherwise calculates as before. Clarified how Universal Credit take-up applies to reported legacy awards.
+- From 2026–27, tax qualifying carried interest as trading income even when unrelated capital losses reduce total gains.
+
+
+## [3.35.20] - 2027-01-01
+
+### Fixed
+
+- Fixed shared calculations so reusing a replacement input array before the tax is worked out no longer changes it.
+- Corrected UK spending and corporate wealth totals for datasets that store household weights only in the first year. The earlier fix in #2693 missed these datasets when annual population growth differed from the index Core uses to carry weights forward.
+
+
+## [3.35.19] - 2026-12-31
+
+### Fixed
+
+- Correct Cold Weather Payment for Universal Credit claimants waiting for a health element in Great Britain in 2015–16 and 2016–17.
+
+
+## [3.35.18] - 2026-12-31
+
+### Changed
+
+- Pull requests now fail a test when a 2026 current-law run of thirteen described households makes any kind of temporary recalculation branch more often than its recorded limit.
+
+
+## [3.35.17] - 2026-12-31
+
+### Changed
+
+- Build each simulation once in the slowest test, which compares the itemised capital lists with those before them, and cover the projected year with its reform too.
+
+
+## [3.35.16] - 2026-12-31
+
+### Changed
+
+- Marriage Allowance elections now weigh their three cases in one income tax calculation instead of three, which makes simulations faster. A branch holding some households takes their values when it first reads them, which lowers simulations' peak memory. Results under current law and under the package's own reforms don't change.
+
+
+## [3.35.15] - 2026-12-31
+
+### Changed
+
+- Reduced the work needed to compare Gift Aid charges when households choose between allowances.
+
+### Fixed
+
+- Capital gains tax now gives each person their own rate when a reform enters a rate as a number of its own type that holds a rate for each person and claims to be an ordinary number. Such a reform could give a person someone else's rate before.
+
+
+## [3.35.14] - 2026-12-31
+
+### Fixed
+
+- Publish the package to PyPI again. Versions 3.35.7 to 3.35.13 were numbered but not published, because two tests need files that the installed package does not contain. This version holds all their changes.
+
+
+## [3.35.13] - 2026-12-31
+
+### Fixed
+
+- Publish the package to PyPI again. Versions 3.35.7 to 3.35.11 were numbered but not published, because a test looked for a documentation page that the installed package does not contain. This version holds all their changes.
+
+
+## [3.35.12] - 2026-12-31
+
+### Fixed
+
+- Preserve source pennies and fractional gross Gift Aid when testing whether a low earner's pension payment includes higher-rate relief.
+- Count the State Pension deferral increase in the pension that reduces Carer's Allowance (without the part that belongs to an additional State Pension) and Carer Support Payment.
+- Use the £8.97 student contribution step in 2015/16 and 2016/17, cap the Travel Grant reduction at £6,210 before division and share the contribution only between partners who both qualify for support on shared household income.
+
+
+## [3.35.11] - 2026-12-31
+
+### Fixed
+
+- Households can identify qualifying meals, accommodation and admissions for temporary VAT rates and confirm domestic heating oil, bottled gas or solid fuel bills. The model removes these purchases from estimated spending and charges VAT directly, accounting for the household's standard-rated share.
+
+  Include heating bills in housing spending. With the default share and other unnamed spending, a standalone bill gets no separate charge and the model can retain the original estimate. With an entered share other than 0.5, date reforms use the same remaining standard-rated spending as the baseline.
+- Housing Benefit, Pension Credit housing costs and applicable Council Tax Reduction schemes can now exempt another adult from deductions for the weeks after their linked hospital stays exceed 52 inpatient weeks. Gaps of up to 28 days link stays but do not count as inpatient days. The model applies one answer to the whole year. Enter the exemption only when the deductions due for the other weeks come to less than half of what the model would take for the year; with the same deduction every week, that means more than half the benefit weeks are exempt.
+
+  This covers national Council Tax Reduction schemes and the working-age schemes in Kingston upon Thames, Merton, Newham and Oxford. Oxford requires substantial stays on both sides of each gap. The linked-stay entry leaves ordinary bedrooms and Universal Credit unchanged. Pension Credit also recognises a single unbroken hospital stay of more than 52 weeks.
+- When a reform puts the upper limit of the 2022–23 or 2023–24 full-year category A director schedule below its primary threshold, National Insurance now charges each rate on its own band.
+- When one family in a shared home enters its savings with a Lifetime ISA in them, at the amount it would pay out, the ISA no longer lowers the savings that Universal Credit counts for the other families. That family's own cash ISAs and stocks and shares ISAs no longer count for the others, either. In Housing Benefit, a total that is entered from a month after January no longer counts as that year's.
+- Apply reforms of UK basic, higher and additional income tax rates to taxable savings in 2015–16 and 2016–17 across all four nations. A reform that adds a fourth UK band below £10 million leaves the savings rates alone. A reform that sets a savings rate itself keeps that rate, unless it sets the enacted 20%, 40% or 45%, which looks like an unchanged rate.
+- Fixed pension-age Housing Benefit across Great Britain and Northern Ireland so estimated tax on retained income preserves full-income allowances when disregarding part of a private pension, including for working couples with Marriage Allowance.
+- In 2015–16 the Class 4 maximum counts calculated primary NI even when a contracted-out rebate absorbs it all. A negative calculated contribution no longer creates employer credit outside a scheme.
+- Scotland's ordinary working-age Council Tax Reduction and separate reduction for bands E to H now exclude households where every liable applicant is a full-time student, unless an exception applies. Excluded students can still receive a second adult rebate.
+
+  Before April 2022, a qualifying child placement can protect a student couple's claim. A disregarded student lodger no longer bars the rebate. The full rebate requires that everybody who lives there, apart from the second adults on a qualifying benefit, is a student within the exclusion. Partial rebates use council tax before discount and cannot exceed the discounted bill.
+- Apply the 2021–22 Universal Credit increase to the same six periods for entered and calculated allowances. For families with student income, vary percentage deductions and caps with each period's allowance while keeping agreed cash instalments fixed.
+
+
+## [3.35.10] - 2026-12-30
+
+### Fixed
+
+- Count each independent income-related ESA support group award for Scotland’s Winter Heating Payment. Respect the payee’s entered award status and distinguish a current family award from a partner’s ended award by the amount.
+- Scottish Best Start Grants now count only children the family is responsible for, including looked-after children with qualifying arrangements. For saved Scottish claims in 2018–19, the model counts whole £500 grants before applying reforms, caps them at one per baby born or expected and excludes the covered delivery from Best Start, including marked multiples born up to 140 days apart. Council Tax Reduction now disregards Sure Start in its general income calculation.
+
+
+## [3.35.9] - 2026-12-30
+
+### Fixed
+
+- An entry of `is_couple` or `relation_type` for several years at once no longer stops the calculation, as it did since 3.35.2.
+
+
+## [3.35.8] - 2026-12-30
+
+### Fixed
+
+- A council tax bill that the model works out for a year after 2026-27 now grows with the forecast, as stored bills do to 2032-33. It stayed at the 2026-27 amount.
+  A Northern Ireland home without a district now shows a Band D charge of £0 instead of Maidstone's charge.
+- A late RPI change can extend private pension uprating without adding another year's growth to unrelated earnings.
+- Vehicle excise duty now checks the driver's own mobility history, including an entered end to an award, and uses ordinary rates for qualifying used imports.
+- When people enter the overseas part of their property income, a loss in either property business no longer reduces the taxable profit of the other.
+- People can enter the weeks of Attendance Allowance payable this year so that another award in different weeks does not cancel the whole year's allowance.
+  Annual receipt tests count an entered award only when it covers more than 26 weeks.
+
+
+## [3.35.7] - 2026-12-30
+
+### Changed
+
+- The Aggregate impact workflow now measures each of its two parts in shares on parallel jobs, six for the counted-once check and five for the standard reforms, joins the shares with the measurement tool's `join` command, and starts no run for a pull request that changes only tests.
+
+### Fixed
+
+- Stop maternity pay, paternity pay, Maternity Allowance or a Sure Start Maternity Grant entered for one year of a household from being paid again in every later year. The weeks entered for the pay and the allowance stop with them.
+- Assessed contribution-based Jobseeker's Allowance now pays for each year covered by an entry for payable weeks. Projecting a single year no longer repeats those weeks in later years.
+- Homes in Scotland and Wales with the disabled band reduction now get the £150 council tax rebate of 2022-23 and the £100 energy payment of 2026-27 if the band they pay is A to D, and in Wales in 2026-27 whatever their band.
+- Children on Disability Living Allowance or Personal Independence Payment can qualify for Universal Credit's lower disabled child addition and the disabled child terms of Tax-Free Childcare, and adults on a qualifying disability benefit can qualify for the legacy disability premium, the higher English maintenance loan schedule for students entitled to benefits and, subject to hours and earnings conditions, Housing Benefit's additional earnings disregard.
+  Council Tax Reduction respects reforms that replace the disability premium formula.
+  A couple keeps a qualifying worker's additional earnings disregard whichever partner claims. Housing Benefit also recognises confirmed main-phase ESA without support for the work-related activity component before April 2017.
+- Under the proposed Scottish council tax bands for high-value homes, a home worth exactly £1 million or £2 million now stays in its band in every projected year.
+  The High Value Council Tax Surcharge no longer falls to nil for a home because another household in the same calculation enters a home value for a later year.
+- An empty benefit unit has a weight of zero and no longer makes benefit awards and deductions undefined.
+- Where rent includes meals, Housing Benefit now takes off the lower amount for a child until the first Monday in September after their sixteenth birthday, if the birthday is entered. The amounts for 2018-19 are in, too.
+- England's maintenance loan now recognises parents beside an older sibling, a young step-parent in another family and students entered by loan eligibility alone. Where the ages leave open who the parents are, a parental income entered as zero now counts if the student is also entered as living with their parents. A parental income entered for one student no longer removes the parents' income of another student in the same home.
+- A 2015–16 calculation of many households with different kinds of income no longer works out Income Tax again for each set of entries. 150 such households took about 25 minutes.
+
+
+## [3.35.6] - 2026-12-30
+
+### Fixed
+
+- Council Tax Reduction and Housing Benefit for a couple with one partner in hospital no longer depend on which partner is entered first. A carer who lives with them counts for the partner whose carer's benefit didn't stop, if the scheme lists the carer's own benefit for that year.
+- In England, and in Wales before April 2026, a home where every adult is severely mentally impaired and entered as not liable for the council tax is no longer exempt. The owner owes the bill with the 50% discount.
+- Housing Benefit now shares out only the savings in a home that no other family has entered as its own, and adds property to a savings entry instead of setting it aside.
+- In Oxford's working-age scheme, no deduction is made from Council Tax Reduction for another adult who is disregarded for the council tax discount. In Merton, Adult Disability Payment ends the deductions from 2023-24, no longer from 2022-23.
+
+
 ## [3.35.5] - 2026-12-30
 
 ### Fixed

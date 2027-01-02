@@ -37,7 +37,8 @@ class uc_non_dependant_claim(Variable):
         "(is_away_on_armed_forces_operations) keeps a place only with their "
         "own parent. So they count only in the claim of the family they are "
         "recorded in or, if they have a family of their own, the claim named "
-        "in uc_non_dependant_first_treated_by. "
+        "in uc_non_dependant_first_treated_by. Enter is_claimant_or_partner "
+        "for both partners of such a family. "
         "A hospital patient of more than 52 weeks "
         "(is_hospital_patient_for_over_52_weeks) counts in none, but their "
         "child who still lives in the home does. "
@@ -50,8 +51,9 @@ class uc_non_dependant_claim(Variable):
         "marked as parents. It ignores the is_parent flags of the "
         "householder and their partner for a child recorded as "
         "NOT_CLOSE_RELATIVE. If parents go to "
-        "different claims, the child goes to the claim whose family comes "
-        "first in the household, among those that can count the child. If "
+        "different claims, the child's own history can select only a "
+        "claim counting a resident responsible adult. In input order, "
+        "prefer claims of resident adults when there is no match. If "
         "none can, no claim counts the child. "
         "If you enter this for one person, enter it for every non-dependant in "
         "the simulation: anyone without an entry then counts in no claim."
@@ -160,9 +162,24 @@ class uc_non_dependant_claim(Variable):
         # only a responsible adult whose claim does not pay the householder.
         assigned = claim > 0
         lodger = np.zeros_like(assigned)
-        lodger[assigned] = lodging[order[start[assigned] + claim[assigned] - 1]]
+        counted_by = order[start[assigned] + claim[assigned] - 1]
+        lodger[assigned] = lodging[counted_by]
+        # Para 9(2)(f),(g). Only an adult who isn't in hospital for more than
+        # 52 weeks can match the child's history. Keep the provisional claim of
+        # absent parents so their child at home still has a room.
+        by_head = np.zeros_like(assigned)
+        by_other = np.zeros_like(assigned)
+        by_head[assigned] = head[counted_by] & ~gone[assigned]
+        by_other[assigned] = (
+            direct[counted_by]
+            & ~head[counted_by]
+            & ~lodging[counted_by]
+            & ~gone[assigned]
+        )
         for children, responsible in child_responsibility(person, period):
-            candidates = where(responsible & assigned, claim, np.inf)
+            eligible = responsible & assigned
+            eligible &= ~gone | ~person.benunit.any(eligible & ~gone)
+            candidates = where(eligible, claim, np.inf)
             first = person.benunit.min(candidates)
             if lodger.any():
                 first = where(
@@ -170,6 +187,16 @@ class uc_non_dependant_claim(Variable):
                     person.benunit.min(where(lodger, np.inf, candidates)),
                     first,
                 )
+            if (child & (head_first | other_first)).any():
+                named = select(
+                    [head_first, other_first],
+                    [
+                        person.benunit.min(where(by_head, candidates, np.inf)),
+                        person.benunit.min(where(by_other, candidates, np.inf)),
+                    ],
+                    default=np.inf,
+                )
+                first = where(np.isfinite(named), named, first)
             claim = where(
                 child & ~claimant & children & np.isfinite(first), first, claim
             )

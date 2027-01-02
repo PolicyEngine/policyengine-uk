@@ -97,6 +97,7 @@ SUPPLIED_INPUT_VARIABLES = frozenset(
         "adp_mobility_category",
         "basic_state_pension",
         "benefit_cap_welfare_benefits",
+        "benunit_reported_capital",
         "bus_fare_spending",
         "bus_in_london_trips",
         "carbon_consumption",
@@ -109,8 +110,15 @@ SUPPLIED_INPUT_VARIABLES = frozenset(
         "carers_allowance_pre_overlap",
         "cdp_care_category",
         "cdp_mobility_category",
+        "child_tax_credit_reported",
+        "claims_uc_at_legacy_closure",
+        "claims_universal_credit",
+        "council_tax_reduction_liable_person",
         "cps_baseline_marriage_allowance_debit",
         "current_education",
+        "disability_premium",
+        "dla",
+        "pip",
         "early_years_term_share_before_school",
         "electricity_consumption_kwh",
         "extended_childcare_entitlement_term_share",
@@ -120,8 +128,10 @@ SUPPLIED_INPUT_VARIABLES = frozenset(
         "housing_benefit_applicable_amount",
         "housing_benefit_applicable_income",
         "housing_benefit_applicable_income_childcare_element",
+        "housing_benefit",
         "housing_benefit_applicable_income_disregard",
         "housing_benefit_childcare_earnings_limit",
+        "housing_benefit_claimant_has_limited_capability_for_work",
         "housing_benefit_pre_benefit_cap",
         "housing_benefit_specified_or_temporary_accommodation_disregard",
         "housing_benefit_wtc_disregard",
@@ -200,6 +210,7 @@ SUPPLIED_INPUT_VARIABLES = frozenset(
         "tenure_type",
         "trading_allowance_deduction",
         "trading_loss",
+        "uc_assessable_capital",
         "uc_carer_element",
         "uc_childcare_element",
         "uc_expected_hours",
@@ -210,12 +221,18 @@ SUPPLIED_INPUT_VARIABLES = frozenset(
         "uc_is_responsible_foster_parent_of_child_under_one",
         "uc_LCWRA_element",
         "uc_maximum_childcare_element_amount",
+        "uc_migration_claim",
+        "uc_migration_from_tax_credits",
+        "uc_reported_capital",
         "uc_young_adult_housing_costs_excluded",
         "universal_childcare_entitlement",
         "universal_credit",
         "universal_credit_pre_benefit_cap",
+        "universal_credit_reported",
         "winter_fuel_allowance",
         "winter_fuel_payment",
+        "working_tax_credit_reported",
+        "would_claim_uc",
         # Stored inputs the dataset build assigns. Their readers ask whether a
         # dataset supplied them before they read them.
         "pip_phase_in_draw",
@@ -240,7 +257,8 @@ REQUIRED_STORED_INPUTS = frozenset(
 # has an input of its own: an assessed year's PIP points and an earlier year's
 # category of PIP or Adult Disability Payment, the Class 4 balance of
 # earlier losses, the evidence of earlier study for a maintenance loan, the
-# weeks already paid of Northern Ireland's PIP supplementary payment, the
+# weeks already paid of Northern Ireland's PIP supplementary payment, who was
+# liable for council tax on the day that counts for Scotland's 2022 award, the
 # mobility categories that vehicle excise duty reads for standard mobility, and
 # the adoptions and foster placements that name a couple's responsible carer. A
 # single-year export warns about earlier inputs supplied after construction
@@ -249,8 +267,22 @@ REQUIRED_STORED_INPUTS = frozenset(
 # read earlier inputs, so a new one there is a prompt to add to this set.
 READS_EARLIER_INPUTS = frozenset(
     {
+        # In 2023 and 2024 a later claim can end an earlier tax-credit report.
+        "benunit_reported_capital",
+        "child_tax_credit_reported",
+        "claims_uc_at_legacy_closure",
+        "claims_universal_credit",
+        "uc_assessable_capital",
+        "uc_migration_claim",
+        "uc_migration_from_tax_credits",
+        "uc_reported_capital",
+        "universal_credit",
+        "universal_credit_reported",
+        "working_tax_credit_reported",
+        "would_claim_uc",
         "adp_daily_living_category",
         "adp_mobility_category",
+        "council_tax_reduction_liable_person",
         "current_education",
         "in_HE",
         "ni_class_4_trading_loss",

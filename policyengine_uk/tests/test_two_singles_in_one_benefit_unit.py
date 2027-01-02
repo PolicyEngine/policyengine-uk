@@ -75,6 +75,44 @@ def test_parent_and_child():
     assert not build(home((50, 10), is_couple={2026: False}))[1]
 
 
+@pytest.mark.parametrize(
+    "entry",
+    [
+        {"is_couple": {"year:2026:2": False}},
+        {"relation_type": {"year:2026:2": "SINGLE"}},
+    ],
+)
+def test_an_entry_for_two_years_at_once(entry):
+    # The check asks about each covered year. It must not stop the neighbour's
+    # calculation either.
+    data = home((25, 40))
+    data["benunits"] = {
+        "single": {"members": ["p0"], **entry},
+        "neighbour": {"members": ["p1"]},
+    }
+    simulation, messages = build(data)
+    assert not messages
+    # UC Regulations 2013, reg 36: £424.90 x 12 each.
+    assert simulation.calculate("universal_credit", 2026).tolist() == (
+        pytest.approx([5_098.80, 5_098.80], abs=0.01)
+    )
+
+
+def test_a_later_year_is_checked_beside_an_entry_for_two_years():
+    entries = {"year:2026:2": True, "2028": False}
+    data = home(is_couple=entries)
+    for person in data["people"].values():
+        person["age"][2028] = person["age"][2026] + 2
+    (message,) = build(data)[1]
+    assert "2028" in message
+
+
+def test_an_entry_for_two_years_is_checked_itself():
+    data = home(is_couple={"year:2026:2": False, "2028": False})
+    (message,) = build(data)[1]
+    assert "in 2026 was entered as single" in message
+
+
 def test_separate_claims():
     data = home()
     data["benunits"] = {

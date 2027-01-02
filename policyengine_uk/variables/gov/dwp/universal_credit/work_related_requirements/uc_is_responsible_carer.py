@@ -5,15 +5,8 @@ from policyengine_uk.utils.supplied_inputs import supplied_input
 from policyengine_uk.utils.uc_work_related_requirements import (
     claimants,
     may_be_carer_after_pregnancy,
-    latest_year_true,
+    nomination_year,
 )
-
-# Regs. 85, 86 and 89 identify a responsible or intended carer.
-# Reg. 91(2)(c) and (d) also cover foster parents without a nomination.
-NOMINATED = [
-    "uc_is_adopter_in_first_year",
-    "uc_is_responsible_foster_parent_of_child_under_one",
-]
 
 NO_FLOOR = [
     "uc_is_in_startup_period",
@@ -93,22 +86,16 @@ class uc_is_responsible_carer(Variable):
         expected_hours = supplied_input(person, "uc_expected_hours", period)
         if expected_hours is None:
             expected_hours = np.zeros(person.count)
-        nominated = np.any([person(name, period) for name in NOMINATED], axis=0)
-        # The nomination outlasts the fact: it stands until the couple change it
-        # (reg. 86(4)).
-        nominated_in = np.max(
-            [latest_year_true(person, name, period) for name in NOMINATED], axis=0
-        )
+        nominated_in = nomination_year(person, period)
         no_floor = np.any(
             [person(name, period) for name in NO_FLOOR]
-            + [may_be_carer_after_pregnancy(person, period, parameters)],
+            + [may_be_carer_after_pregnancy(person, period, parameters, nominated_in)],
             axis=0,
         )
         rank = rank_members(
             person,
             period,
             claimant,
-            ~nominated,
             -nominated_in,
             person("hours_worked", period),
             -person("age", period),

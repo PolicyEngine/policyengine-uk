@@ -18,11 +18,12 @@ class uc_individual_earned_income_before_mif(Variable):
         "income treated as self-employed earnings under regulation 77; "
         "losses and trade-only tax and NI never reduce employed earnings. "
         "The employment tax deduction can use reported payroll tax for the "
-        "year. The annual estimate continues to apply without a report or "
-        "when it would also cover taxable miscellaneous income or taxable "
-        "basic income counted as earnings. Miscellaneous income counts, "
-        "except the part that is unearned income "
-        "(uc_unearned_miscellaneous_income). "
+        "year. Miscellaneous earnings exclude royalties, trust income and "
+        "overseas pensions counted in uc_unearned_miscellaneous_income. "
+        "A qualifying report replaces the whole non-trade tax estimate in "
+        "all four nations. No estimated tax on casual work is added. "
+        "The estimate applies without a qualifying report and when taxable "
+        "basic income counts as earnings. "
         "The minimum income floor compares this with the net threshold. "
         "Regulation 55(4) also treats statutory adoption, "
         "shared parental, parental bereavement and neonatal care pay as "
@@ -63,7 +64,7 @@ class uc_individual_earned_income_before_mif(Variable):
         # Miscellaneous income with a net loss counted as nil, so a loss does
         # not reduce pay, and before the trading allowance, an income tax
         # relief the UC earnings rules do not give (as a trade counts its
-        # profit before it). uc_income_tax_on_earnings deducts the tax on it.
+        # profit before it). Only the fallback estimate includes tax on it.
         # Overseas pensions, trust income and royalties within it are unearned
         # income (reg. 66(1)), so add_uc_earnings leaves
         # uc_unearned_miscellaneous_income out, and the tax on them is not

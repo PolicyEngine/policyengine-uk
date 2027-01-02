@@ -74,12 +74,22 @@ def _opening_balance(person, period, split):
     for year in _loss_years(person, period):
         balance = supplied_input(person, BROUGHT_FORWARD, year)
         if balance is not None:
-            total = np.maximum(balance, 0)
-            # Nothing says how a supplied balance arose: keep it to its trade.
-            for_any_trade = person.empty_array() if split else None
+            total = _balance_with_history(person, year, balance, total)
+            if split:
+                # A balance restates outstanding losses, never adds to them.
+                for_any_trade = np.minimum(for_any_trade, total)
         relief, for_any_trade = _use_losses(person, year, total, for_any_trade)
         total = person("ni_class_4_trading_loss", year) + total - relief
     return total, for_any_trade
+
+
+def _balance_with_history(person, period, balance, history):
+    # A default zero alongside a receipt cannot erase documented losses.
+    return np.where(
+        (balance == 0) & (person("carried_interest_profits", period) > 0),
+        history,
+        np.maximum(balance, 0),
+    )
 
 
 def _loss_years(person, period) -> list:
@@ -105,11 +115,18 @@ def class_4_losses_brought_forward(person, period):
     return _opening_balance(person, period, split)[0]
 
 
-def class_4_loss_relief(person, period):
+def class_4_opening_losses(person, period):
+    """Outstanding losses and the part evidenced as deducted from income."""
     total = np.maximum(person(BROUGHT_FORWARD, period), 0)
-    for_any_trade = None
-    if _has_carried_interest(person, period):
-        for_any_trade = person.empty_array()
-        if supplied_input(person, BROUGHT_FORWARD, period) is None:
-            for_any_trade = _opening_balance(person, period, split=True)[1]
+    if not _has_carried_interest(person, period):
+        return total, None
+    history, for_any_trade = _opening_balance(person, period, split=True)
+    balance = supplied_input(person, BROUGHT_FORWARD, period)
+    if balance is not None:
+        total = _balance_with_history(person, period, balance, history)
+    return total, np.minimum(for_any_trade, total)
+
+
+def class_4_loss_relief(person, period):
+    total, for_any_trade = class_4_opening_losses(person, period)
     return _use_losses(person, period, total, for_any_trade)[0]

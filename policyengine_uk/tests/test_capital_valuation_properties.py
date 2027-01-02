@@ -258,7 +258,7 @@ def test_scottish_ctr_land_debt_at_the_capital_limit(debt, expected):
 def test_land_debt_cites_the_schemes_that_value_standalone_land():
     documentation = owned_land_secured_debt.documentation
     assert "Council Tax Reduction" in documentation
-    assert "model limitation" in documentation
+    assert "Universal Credit regulation 49" in documentation
     for provision in (
         "uksi/2002/1792/regulation/19",
         "uksi/2006/213/regulation/47",
@@ -292,6 +292,7 @@ def expected_capital(unit, node, variable=None):
         # Universal Credit values countable property on its own path
         # (property_sources), outside the financial sources.
         for source in [
+            "owned_land",
             "other_residential_property_value",
             "non_residential_property_value",
             "overseas_property_value",

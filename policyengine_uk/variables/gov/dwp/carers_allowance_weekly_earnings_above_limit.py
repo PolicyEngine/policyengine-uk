@@ -9,6 +9,15 @@ from policyengine_uk.variables.gov.dwp.carers_allowance_earnings import (
 )
 
 
+def weekly_earnings_pence(weekly):
+    """Discard a fraction once in the total (SI 1996/2745 reg 5, ESA reg 3(a))."""
+    # ESA stores the weekly amount as float32. Recover whole pennies that
+    # round to that value, retaining the precision of calculated carer pay.
+    if weekly.dtype == np.float32:
+        weekly = exact_amount(weekly)
+    return np.floor(np.round(weekly * 100, 6))
+
+
 class carers_allowance_weekly_earnings_above_limit(Variable):
     value_type = float
     entity = Person
@@ -72,5 +81,5 @@ class carers_allowance_weekly_earnings_above_limit(Variable):
             days = 365 + isleap(period.start.year + 1)
             weekly = (net - trading) / WEEKS_IN_YEAR + trading * 7 / days
         # Remove binary noise. Round only the final figure (DMG 15013).
-        weekly_pence = np.floor(np.round(weekly * 100, 6))
+        weekly_pence = weekly_earnings_pence(weekly)
         return max_(0, weekly_pence / 100 - limit)
