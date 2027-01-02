@@ -426,10 +426,18 @@ def _limit_beside_pay(benunit, period, parameters, pension_disregard, held, **co
             inputs["private_pension_income"] = (
                 person("private_pension_income", period) - pension_disregard
             )
-        kept = min_(
-            calculated_tax(person, period, inputs, keep_reliefs=True, assess=price),
-            without_charges,
+        # Only a change in the reliefs calls for another assessment with
+        # pay restored. Keep the whole household for a couple's elections.
+        with_pay = in_households_of(
+            person,
+            benunit.project(selected),
+            "council_tax_reduction_pay_limit",
+            lambda people, amounts: calculated_tax(
+                people, period, amounts, keep_reliefs=True, assess=price
+            ),
+            inputs,
         )
+        kept = min_(with_pay, without_charges)
         limit = where(
             selected, total(kept) + excess + max_(0, tax - total(whole)), limit
         )
