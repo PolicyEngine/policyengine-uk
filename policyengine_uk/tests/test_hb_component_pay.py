@@ -151,3 +151,18 @@ def test_family_answer_and_pay(year, extra, expected):
     assert benefit(year=year, answer=True, **facts) == pytest.approx(
         expected, abs=0.001
     )
+
+
+@pytest.mark.parametrize("year", [2015, 2016])
+def test_continuing_work_group(year):
+    # Sch 3 paras 21–23 and Sch 4 para 3. NI is .12 x (10000 - 8060).
+    # 10000 - .65 x (9767.20 - 52 x (73.10 + 29.05 + 20)).
+    result = benefit(
+        year=year,
+        rent=10000,
+        pip_m=1133.60,
+        uc_limited_capability_for_WRA=False,
+        employment_income=10000,
+        weekly_hours=15,
+    )
+    assert result == pytest.approx(7779.9900, abs=0.001)

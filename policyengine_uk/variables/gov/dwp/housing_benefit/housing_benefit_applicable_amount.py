@@ -1,7 +1,7 @@
 from policyengine_uk.model_api import *
 from policyengine_uk.variables.gov.dwp.housing_benefit._esa_components import (
+    component_weeks,
     has_disability_premium,
-    main_phase_weeks,
     support_component_weeks,
     support_group_adjustment,
 )
@@ -104,7 +104,7 @@ class housing_benefit_applicable_amount(Variable):
         premiums = benunit("benefits_premiums", period)
         if period.start.year >= 2015:
             dwp = parameters(period).gov.dwp
-            support, work = main_phase_weeks(benunit, period)
+            support, work = component_weeks(benunit, period)
             # Neither component is payable beside the ordinary premium
             # (Sch 3 para 22(1)).
             support_weeks = support_component_weeks(benunit, period, support, work)

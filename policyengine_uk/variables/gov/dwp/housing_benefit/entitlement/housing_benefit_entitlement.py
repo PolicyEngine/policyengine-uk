@@ -9,7 +9,8 @@ from policyengine_uk.utils.single_precision import (
 from policyengine_uk.utils.social_rent import rent_after_size_criteria
 from policyengine_uk.utils.supplied_inputs import stored_as_input, supplied_rows
 from policyengine_uk.variables.gov.dwp.housing_benefit._esa_components import (
-    main_phase_weeks,
+    component_weeks,
+    has_disability_premium,
     support_component_weeks,
     support_group_adjustment,
 )
@@ -146,7 +147,7 @@ def _applicable_amount_too_low(benunit, period, parameters, decision, esa, past_
     if period.start.year >= 2015:
         # The applicable amount includes the components still payable and
         # the full allowance for work-group weeks (Sch 3 para 1A).
-        support, work = main_phase_weeks(benunit, period)
+        support, work = component_weeks(benunit, period)
         contrib = parameters(period).gov.dwp.ESA.contrib
         complete = (contrib.work_related_activity_component > 0) | lower_allowance
         if period.start.year >= 2017 and (work > 0).any():
@@ -169,9 +170,14 @@ def _applicable_amount_too_low(benunit, period, parameters, decision, esa, past_
             _, included = support_group_adjustment(
                 benunit, period, parameters, support, work
             )
+            work_in_amount = (
+                (period.start.year < 2017)
+                & benunit.any(work > 0)
+                & ~has_disability_premium(benunit, period)
+            )
             component_in_amount = (
                 decision
-                & (included > 0)
+                & ((included > 0) | work_in_amount)
                 & ~benunit("housing_benefit_pension_age_regulations_apply", period)
             )
         supported = supported & (support == 0)

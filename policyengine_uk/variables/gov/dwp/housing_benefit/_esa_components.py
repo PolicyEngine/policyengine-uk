@@ -52,6 +52,34 @@ def main_phase_weeks(benunit, period, personal=False):
     )
 
 
+def continuing_claim(benunit, period, member):
+    """Sch 3 para 21(2). Either adult can supply each condition."""
+    person = benunit.members
+    return (
+        ~benunit.any(member & person("has_own_esa_award", period))
+        & benunit.any(member & person("had_main_phase_esa_claim", period))
+        & benunit.any(
+            member & person("receives_limited_capability_for_work_credits", period)
+        )
+    )
+
+
+def component_weeks(benunit, period, personal=False):
+    support, work = main_phase_weeks(benunit, period, personal)
+    if period.start.year < 2017:
+        # Paras 21–23. A work-only decision can continue the work group.
+        # A named claimant's own group takes priority in paragraph 22(2).
+        person = benunit.members
+        member = person("is_claimant_or_partner", period)
+        decision = member & entered_uc_decision(person, period)
+        if decision.any():
+            continuing = benunit.project(continuing_claim(benunit, period, member))
+            activity = supplied_input(person, "uc_limited_capability_for_WRA", period)
+            work_only = decision if activity is None else decision & ~activity
+            work = where(continuing & work_only & (support == 0), WEEKS_IN_YEAR, work)
+    return support, work
+
+
 def excluded_premium(benunit, period):
     """Remove only the shared premium actually awarded, once. The hospital
     premium already applies paragraph 13(9) itself."""
@@ -95,17 +123,8 @@ def support_component_weeks(benunit, period, support, work):
     # Para 21(2) replaces entitlement, but still requires a claim. Para 21
     # asks for the claim, the decision and the credits of either adult, so
     # they needn't all be one person's.
-    continuing = (
-        benunit.any(decided)
-        & benunit.any(member & person("had_main_phase_esa_claim", period))
-        & benunit.any(
-            member & person("receives_limited_capability_for_work_credits", period)
-        )
-    )
-    award = benunit.any(member & person("has_own_esa_award", period))
-    return where(
-        continuing & ~award & ~own_component, WEEKS_IN_YEAR, max_(weeks, extra)
-    )
+    continuing = benunit.any(decided) & continuing_claim(benunit, period, member)
+    return where(continuing & ~own_component, WEEKS_IN_YEAR, max_(weeks, extra))
 
 
 def support_group_adjustment(benunit, period, parameters, support, work):
@@ -185,7 +204,7 @@ def support_group_adjustment(benunit, period, parameters, support, work):
 
 def earnings_component_weeks(benunit, period, parameters, personal=False):
     """Sch 4 paras 3 and 17. Return weeks per person for the hours test."""
-    support, work = main_phase_weeks(benunit, period, personal=personal)
+    support, work = component_weeks(benunit, period, personal=personal)
     weeks = support + work
     person = benunit.members
     decision = entered_uc_decision(person, period)
