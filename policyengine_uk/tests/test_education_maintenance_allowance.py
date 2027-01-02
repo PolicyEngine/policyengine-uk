@@ -227,3 +227,63 @@ def test_legacy_reported_ema_is_preserved_without_an_explicit_new_assessment():
     assert sim.calculate("child_ema", YEAR).tolist() == [900]
     assert sim.calculate("student_payments", YEAR).tolist() == [1450]
     assert sim.calculate(PAYMENT, YEAR).tolist() == [0]
+
+
+def ni_student(prior, weeks=1, updated=None):
+    student = {
+        name: {YEAR: value} for name, value in assessment("NORTHERN_IRELAND").items()
+    }
+    history = {YEAR: prior}
+    if updated is not None:
+        history[YEAR + 1] = updated
+    student["ema_prior_positive_or_negative_confirmations"] = history
+    student["ema_payable_weeks"] = {YEAR: weeks, YEAR + 1: 2}
+    return student
+
+
+def test_last_ni_confirmation_cannot_be_paid_twice():
+    student = ni_student(116)
+    student["ema_payable_weeks"][YEAR + 1] = 1
+    sim = Simulation(
+        situation={
+            "people": {"student": student},
+            "benunits": {"unit": {"members": ["student"]}},
+            "households": {"home": {"members": ["student"]}},
+        }
+    )
+    # The first £30 week uses confirmation 117, even if queried second.
+    assert sim.calculate(PAYMENT, YEAR + 1).tolist() == [0]
+    assert sim.calculate(PAYMENT, YEAR).tolist() == [30]
+
+
+@pytest.mark.parametrize("reverse", [False, True])
+def test_ni_confirmation_floor_is_personal(reverse):
+    # With 116, 117 and 118 confirmations before clipping, only the
+    # first student has a £30 week left. A higher update includes negatives.
+    pair = ["one", "none"]
+    if reverse:
+        pair.reverse()
+    people = {"one": ni_student(115, updated=115), "none": ni_student(116, updated=0)}
+    others = {
+        "over": ni_student(116, weeks=2, updated=116),
+        "higher": ni_student(110, updated=116),
+        "included": ni_student(115, updated=116),
+        "unknown": ni_student(-1, updated=-1),
+        "unpaid": ni_student(115, updated=115),
+        "bonus": ni_student(115, updated=115),
+    }
+    for student in (people | others).values():
+        student["ema_residency_conditions_met"][YEAR + 1] = True
+    others["unpaid"]["ema_residency_conditions_met"] = {YEAR: False, YEAR + 1: True}
+    others["bonus"]["ema_qualifying_bonus_count"] = {YEAR: 1, YEAR + 1: 0}
+    groups = {"first": {"members": pair}, "second": {"members": list(others)}}
+    sim = Simulation(
+        situation={
+            "people": {name: people[name] for name in pair} | others,
+            "benunits": copy.deepcopy(groups),
+            "households": groups,
+        }
+    )
+    expected = [0, 30] if reverse else [30, 0]
+    expected.extend([0, 30, 30, 0, 60, 30])
+    assert sim.calculate(PAYMENT, YEAR + 1).tolist() == expected

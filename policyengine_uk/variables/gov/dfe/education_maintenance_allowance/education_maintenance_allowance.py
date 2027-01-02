@@ -35,6 +35,22 @@ class education_maintenance_allowance(Variable):
         weekly = person("ema_weekly_award", period)
         weeks = exact_ema_allocation(person, period, "ema_payable_weeks")
         previous = person("ema_prior_positive_or_negative_confirmations", period)
+        # The supported assessment spans two cash years. A later count may
+        # already include the first year's paid weeks and negative confirmations.
+        year = period.start.year
+        if shared.first_cash_model_year < year <= shared.last_cash_model_year:
+            last = period.last_year
+            allocated = exact_ema_allocation(person, last, "ema_payable_weeks")
+            if np.any(in_ni & (allocated > 0)):
+                _, _, was_ni = ema_routes(person, last, shared)
+                prior = person("ema_prior_positive_or_negative_confirmations", last)
+                paid = was_ni & (person("ema_weekly_award", last) > 0)
+                used = min_(allocated, max_(0, ni.maximum_confirmations - prior))
+                previous = where(
+                    paid & (prior >= 0) & (used > 0),
+                    max_(previous, prior + used),
+                    previous,
+                )
         ni_weeks = min_(weeks, max_(0, ni.maximum_confirmations - previous))
         weeks = where(in_ni, where(previous >= 0, ni_weeks, 0), weeks)
         bonuses = min_(
