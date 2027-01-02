@@ -46,5 +46,5 @@ class is_housing_benefit_qualifying_parent_or_carer(Variable):
         # The opening words need a bedroom "additional to those used by the
         # persons who occupy the dwelling".
         return benunit.any(placed | between_placements) & has_spare_bedroom(
-            benunit, period
+            benunit, period, parameters
         )

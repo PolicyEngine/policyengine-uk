@@ -88,7 +88,7 @@ class housing_benefit_LHA_additional_bedrooms(Variable):
         # A placement establishes the placement route itself. A supplied
         # qualification for a different family can default this one to false,
         # so check the bedroom condition directly for the placed child.
-        spare = has_spare_bedroom(benunit, period)
+        spare = has_spare_bedroom(benunit, period, parameters)
         qualifying = benunit("is_housing_benefit_qualifying_parent_or_carer", period)
         own = where(
             p.overnight_care_beyond_claimant,
