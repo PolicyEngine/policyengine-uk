@@ -1297,7 +1297,8 @@ def _reform_names_charge(parameters, name, year):
     """Whether a reform sets a positive charge for this year.
 
     A dated reform records the dates it covers. A charge changed directly in
-    a built tree, as `Scenario.apply` does, leaves no record. It counts where
+    a built tree, as `Scenario.apply` does, leaves no record, also where a
+    dated reform covers another year. It counts where
     it isn't the original charge, grown by the tree's own council tax index
     after the last publication and rounded to the penny.
     """
@@ -1306,10 +1307,10 @@ def _reform_names_charge(parameters, name, year):
     value = charge(str(year)) or 0
     if value <= 0:
         return False
+    day = f"{year}-04-30"
     periods = charge.metadata.get("assigned_periods", ())
-    if periods:
-        day = f"{year}-04-30"
-        return any(start <= day <= stop for start, stop in periods)
+    if any(start <= day <= stop for start, stop in periods):
+        return True
     published = charge.metadata.get("published_years", ())
     baseline = parameters.children.get("baseline")
     if not published or baseline is None:
@@ -1427,6 +1428,8 @@ def uprate_council_tax(
         to_named = moved | _named_councils(parameters, councils[scottish], year)
         before = _local_charges(parameters, earlier[scottish], year - 1, to_named)
         after = _local_charges(parameters, councils[scottish], year, from_named)
+        limit = parameters.get_child(SCOTTISH_COUNCIL_TAX_GROWTH_LIMIT)(f"{year}-04-01")
+        frozen = limit.in_effect and limit.maximum_bill_growth == 0
         # LGFA 1992 ss 74 and 78: a nil charge belongs to its own year.
         # Grow the last payable bill through that year using the original
         # charge. Only the amount shown for the year is zero.
@@ -1435,7 +1438,8 @@ def uprate_council_tax(
             for name in councils[scottish].unique()
             if name in amounts.children and amounts.children[name](str(year)) == 0
         }
-        suspended |= scottish & councils.isin(nil)
+        if not frozen:
+            suspended |= scottish & councils.isin(nil)
         if (before == 0).any() or (after == 0).any():
             original = parameters.baseline
             before = before.mask(
@@ -1449,9 +1453,6 @@ def uprate_council_tax(
         local = (before > 0) & after.notna()
         valid = local | earlier[scottish].isin(amounts.children)
         if valid.any():
-            limit = parameters.get_child(SCOTTISH_COUNCIL_TAX_GROWTH_LIMIT)(
-                f"{year}-04-01"
-            )
             rows = valid.index[valid]
             ratios = (after[valid] / before[valid]).where(local, factors[rows])
             if "council_tax_band" in current_year.household:
@@ -1522,7 +1523,7 @@ def uprate_council_tax(
             # last payable bill, never the growth of a hypothetical bill.
             if previous_basis is not None:
                 ratios *= previous_basis[2][rows]
-            if limit.in_effect and limit.maximum_bill_growth == 0:
+            if frozen:
                 suspended.loc[rows] = False
             factors[rows] = ratios.where(
                 suspended[rows], _limited_scottish_factor(ratios, limit)
