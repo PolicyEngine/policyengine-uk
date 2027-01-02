@@ -11,6 +11,7 @@ from policyengine_uk.utils.uc_suspension import suspended_months
 from policyengine_uk.variables.gov.dwp.universal_credit._assessment_periods import (
     award_before_student_income,
     counted_student_income,
+    disabled_child_adjustment,
     element_adjustment,
     monthly_award_before_student_income,
     stands_as_supplied,
@@ -46,6 +47,13 @@ class uc_income_reduction(Variable):
                 # can differ from the year's mean in the maximum.
                 own = period_total(group, period, adjustment)
                 straddles |= (np.abs(own) > MONTHS_IN_YEAR * HALF_PENNY) & (total > 0)
+                # The cap and the debts of a family whose addition covers
+                # some months need an award that is the sum of its months,
+                # each with its deduction in whole pennies (reg 6).
+                disability = disabled_child_adjustment(group, period, parameters)
+                if disability is not None:
+                    varies = (np.abs(disability) > HALF_PENNY).any(axis=0)
+                    straddles |= varies & (total > 0)
                 if straddles.any():
                     awards = monthly_award_before_student_income(
                         group, period, parameters
