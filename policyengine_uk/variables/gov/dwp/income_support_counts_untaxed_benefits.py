@@ -1,4 +1,6 @@
 from policyengine_uk.model_api import *
+from policyengine_uk.utils.dates import birth_instant
+from policyengine_uk.utils.state_pension_age import months_since_attaining
 from policyengine_uk.variables.household.demographic.country import Country
 
 
@@ -32,6 +34,49 @@ def has_stopped_carer(benunit, period):
     )
 
 
+def has_unknown_incapacity_term(benunit, period):
+    person = benunit.members
+    return benunit.any(
+        person("is_claimant_or_partner", period)
+        & (person("incapacity_benefit", period) > 0)
+        & (person("incapacity_benefit_long_term", period) < 0)
+    )
+
+
+def counts_sda_and_iidb(benunit, period):
+    """SR 1987/459 reg 40 and Sch 9 count both in full in Northern Ireland.
+
+    Mixed-age couples there keep the earlier means test, and so does a couple
+    whose partner reaches qualifying age after 6 October: the payment would
+    count without the pensioner premium of the remaining weeks."""
+    great_britain = benunit("income_support_counts_untaxed_benefits", period)
+    if period.start.year < 2015:
+        return great_britain
+    person = benunit.members
+    adult = person("is_claimant_or_partner", period)
+    paid = (person("iidb", period) > 0) | (person("sda_pre_overlap", period) > 0)
+    months = months_since_attaining(
+        birth_instant(person, period),
+        period.start.year,
+        person("state_pension_credit_qualifying_age", period),
+    )
+    later = (months < 0) & (months > -6)
+    claimant = person("income_support_reported", period) > 0
+    partner_attains = benunit.any(adult & later) & benunit.any(
+        adult & claimant & ~later
+    )
+    return great_britain | (
+        (benunit.household("country", period) == Country.NORTHERN_IRELAND)
+        & benunit.any(adult & paid)
+        & ~benunit.any(adult & (months >= 0))
+        & ~partner_attains
+        & (
+            ~has_unknown_incapacity_term(benunit, period)
+            | benunit("income_support_qualifying_disability", period)
+        )
+    )
+
+
 class income_support_counts_untaxed_benefits(Variable):
     value_type = bool
     entity = BenUnit
@@ -57,11 +102,7 @@ class income_support_counts_untaxed_benefits(Variable):
         mixed = (
             (period.start.year >= 2015) & has_claimant & benunit.any(adult & pensioner)
         )
-        unknown_term = benunit.any(
-            adult
-            & (person("incapacity_benefit", period) > 0)
-            & (person("incapacity_benefit_long_term", period) < 0)
-        )
+        unknown_term = has_unknown_incapacity_term(benunit, period)
         return (
             has_untaxed_payment(benunit, period)
             & (

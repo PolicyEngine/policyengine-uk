@@ -7,6 +7,9 @@ from policyengine_uk.variables.gov.dwp._tax_credit_rates import days_in_tax_year
 from policyengine_uk.variables.gov.dwp.income_support_applicable_amount import (
     pensioner_premium_applies,
 )
+from policyengine_uk.variables.gov.dwp.income_support_counts_untaxed_benefits import (
+    counts_sda_and_iidb,
+)
 from policyengine_uk.variables.gov.dwp.housing_benefit.applicable_income._net_earnings import (
     legacy_applicable_income_tax,
     legacy_national_insurance,
@@ -139,12 +142,13 @@ class income_support_applicable_income(Variable):
                         share = 7 * WEEKS_IN_YEAR / days_in_tax_year(period)
                         income += where(eligible, maximum * share, 0)
         applies = benunit("income_support_counts_untaxed_benefits", period)
+        own_benefits = counts_sda_and_iidb(benunit, period)
         # Reg 38(11): losses cannot offset other earnings. Otherwise the
         # new premium can turn an unrecognised loss into a larger overpayment.
         losses = benunit.sum(
             max_(0, -person("self_employment_income", period)) * members
         )
-        income += where(applies, losses, 0)
+        income += where(own_benefits, losses, 0)
         # Sch 9 paras 8 and 54 apply before the weekly and family limits.
         widow_pension = max_(
             0,
@@ -160,8 +164,8 @@ class income_support_applicable_income(Variable):
             afcs, max_(0, person("afcs_guaranteed_income_payment", period))
         )
         for payment, counted in (
-            (max_(0, person("iidb", period)), applies),
-            (max_(0, person("sda", period)), applies),
+            (max_(0, person("iidb", period)), own_benefits),
+            (max_(0, person("sda", period)), own_benefits),
             (
                 max_(0, person("maternity_allowance", period)),
                 counts_maternity_allowance(benunit, period),
