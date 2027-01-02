@@ -50,6 +50,36 @@ def benefit(
     return sim.calculate("housing_benefit", year)[0]
 
 
+@pytest.mark.parametrize(
+    "year, decision, pay, expected",
+    [
+        # Sch 4 para 17(2)(b)(v): the partner who works needs the decision on
+        # work-related activity. 7000 - .65 x (52 x 138.20 + 12500 - 52 x 20
+        # - 52 x (142.25 + 29.75 + 47.70)).
+        (2024, "uc_limited_capability_for_work", 12500, 2305.7000),
+        # With that decision 52 x 17.10 more of the pay is left out.
+        (2024, "uc_limited_capability_for_WRA", 12500, 2883.6800),
+        # 7000 - .65 x (52 x 109.65 + 8000 - 1040 - 52 x (114.85 + 22.85 + 36.55)).
+        (2017, "uc_limited_capability_for_work", 8000, 4659.4800),
+    ],
+)
+def test_worker_needs_the_decision_on_work_related_activity(
+    year, decision, pay, expected
+):
+    result = benefit(
+        year=year,
+        uc_limited_capability_for_work=False,
+        uc_limited_capability_for_WRA=False,
+        continuing=False,
+        pip_m=0,
+        esa_contrib_use_assessed_award=True,
+        esa_contrib_assessed_conditions_met=True,
+        esa_contrib_assessed_support_group_weeks=52,
+        partner={"employment_income": pay, "weekly_hours": 20, decision: True},
+    )
+    assert result == pytest.approx(expected, abs=0.001)
+
+
 def test_partner_pay():
     # Sch 4 paras 3 and 17. Only the claimant has the decision.
     # 7000 - .65 x (12500 - 52 x (20 + 142.25 + 29.75 + 47.70)).
