@@ -1,0 +1,22 @@
+description: >-
+  Number of children and young persons whose amounts the Housing Benefit
+  applicable amount includes under the pension-age regulations of Northern Ireland,
+  unless a Child Tax Credit award includes more. Annual formulas read the
+  value on 30 April, so 2018-19 to 2024-25 are the limited years.
+values:
+  2006-03-06: .inf
+  2017-05-11: 2
+  2024-06-08: .inf
+metadata:
+  unit: child
+  period: year
+  label: Housing Benefit pension-age child limit (Northern Ireland)
+  reference:
+    - title: The Housing Benefit (Persons who have attained the qualifying age for state pension credit) Regulations (Northern Ireland) 2006 (SR 2006/406), regulation 20(1)(b)
+      href: https://www.legislation.gov.uk/nisr/2006/406/regulation/20
+    - title: SR 2006/406, regulation 20(1)(b), as in force on 30 April 2017
+      href: https://www.legislation.gov.uk/nisr/2006/406/regulation/20/2017-04-30
+    - title: The Social Security (Restrictions on Amounts for Children and Qualifying Young Persons) (Amendment) Regulations (Northern Ireland) 2017 (SR 2017/79), regulations 1(2) and 7
+      href: https://www.legislation.gov.uk/nisr/2017/79/made
+    - title: "The Social Security (State Pension Age Claimants: Closure of Tax Credits) (Amendment) Regulations (Northern Ireland) 2024 (SR 2024/119), regulations 1 and 5"
+      href: https://www.legislation.gov.uk/nisr/2024/119/made

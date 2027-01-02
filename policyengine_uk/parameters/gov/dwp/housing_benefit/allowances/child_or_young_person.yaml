@@ -1,0 +1,76 @@
+description: Weekly amount for each child or young person in the claimant's family in the Housing Benefit applicable amount. The working-age and pension-age regulations of Great Britain and Northern Ireland all set the same amount.
+values:
+  # Paragraph 2 of Schedule 3 (Northern Ireland: Schedule 4), as in force on
+  # 30 April of each year.
+  2015-04-01:
+    value: 66.9
+    reference:
+      - title: SI 2006/213 Sch. 3 para. 2, as in force on 30 April 2015 (unchanged to 2019-20)
+        href: https://www.legislation.gov.uk/uksi/2006/213/schedule/3/2015-04-30
+      - title: SI 2006/214 Sch. 3 para. 2, as in force on 30 April 2015 (unchanged to 2019-20)
+        href: https://www.legislation.gov.uk/uksi/2006/214/schedule/3/2015-04-30
+  2020-04-01:
+    value: 68.27
+    reference:
+      - title: SI 2006/213 Sch. 3 para. 2, as in force on 30 April 2020
+        href: https://www.legislation.gov.uk/uksi/2006/213/schedule/3/2020-04-30
+      - title: SI 2006/214 Sch. 3 para. 2, as in force on 30 April 2020
+        href: https://www.legislation.gov.uk/uksi/2006/214/schedule/3/2020-04-30
+  2021-04-01:
+    value: 68.6
+    reference:
+      - title: SI 2006/213 Sch. 3 para. 2, as in force on 30 April 2021
+        href: https://www.legislation.gov.uk/uksi/2006/213/schedule/3/2021-04-30
+      - title: SI 2006/214 Sch. 3 para. 2, as in force on 30 April 2021
+        href: https://www.legislation.gov.uk/uksi/2006/214/schedule/3/2021-04-30
+  2022-04-01:
+    value: 70.8
+    reference:
+      - title: SI 2006/213 Sch. 3 para. 2, as in force on 30 April 2022
+        href: https://www.legislation.gov.uk/uksi/2006/213/schedule/3/2022-04-30
+      - title: SI 2006/214 Sch. 3 para. 2, as in force on 30 April 2022
+        href: https://www.legislation.gov.uk/uksi/2006/214/schedule/3/2022-04-30
+  2023-04-01:
+    value: 77.78
+    reference:
+      - title: SI 2006/213 Sch. 3 para. 2, as in force on 30 April 2023
+        href: https://www.legislation.gov.uk/uksi/2006/213/schedule/3/2023-04-30
+      - title: SI 2006/214 Sch. 3 para. 2, as in force on 30 April 2023
+        href: https://www.legislation.gov.uk/uksi/2006/214/schedule/3/2023-04-30
+  2024-04-01:
+    value: 83.24
+    reference:
+      - title: SI 2006/213 Sch. 3 para. 2, as in force on 30 April 2024
+        href: https://www.legislation.gov.uk/uksi/2006/213/schedule/3/2024-04-30
+      - title: SI 2006/214 Sch. 3 para. 2, as in force on 30 April 2024
+        href: https://www.legislation.gov.uk/uksi/2006/214/schedule/3/2024-04-30
+  2025-04-01:
+    value: 84.66
+    reference:
+      - title: SI 2006/213 Sch. 3 para. 2, as in force on 30 April 2025
+        href: https://www.legislation.gov.uk/uksi/2006/213/schedule/3/2025-04-30
+      - title: SI 2006/214 Sch. 3 para. 2, as in force on 30 April 2025
+        href: https://www.legislation.gov.uk/uksi/2006/214/schedule/3/2025-04-30
+  2026-04-01:
+    value: 87.88
+    reference:
+      - title: SI 2006/213 Sch. 3 para. 2, as in force on 30 April 2026
+        href: https://www.legislation.gov.uk/uksi/2006/213/schedule/3/2026-04-30
+      - title: SI 2006/214 Sch. 3 para. 2, as in force on 30 April 2026
+        href: https://www.legislation.gov.uk/uksi/2006/214/schedule/3/2026-04-30
+metadata:
+  unit: currency-GBP
+  period: week
+  label: Housing Benefit child or young person amount
+  uprating: gov.benefit_uprating_cpi
+  reference:
+    - title: The Housing Benefit Regulations 2006 Sch. 3 para. 2
+      href: https://www.legislation.gov.uk/uksi/2006/213/schedule/3
+    - title: The Housing Benefit (Persons who have attained the qualifying age for state pension credit) Regulations 2006 Sch. 3 para. 2
+      href: https://www.legislation.gov.uk/uksi/2006/214/schedule/3
+    - title: The Housing Benefit Regulations (Northern Ireland) 2006 Sch. 4 para. 2
+      href: https://www.legislation.gov.uk/nisr/2006/405/schedule/4
+    - title: The Housing Benefit (Persons who have attained the qualifying age for state pension credit) Regulations (Northern Ireland) 2006 Sch. 4 para. 2
+      href: https://www.legislation.gov.uk/nisr/2006/406/schedule/4
+    - title: The Social Security Benefits Up-rating Order (Northern Ireland) 2015 (SR 2015/124) Schs. 5 and 7
+      href: https://www.legislation.gov.uk/nisr/2015/124/made
