@@ -43,6 +43,75 @@ def test_two_higher_months():
     )
 
 
+@pytest.mark.parametrize("scotland", [False, True])
+@pytest.mark.parametrize(
+    "parent, category, amount, expected",
+    [
+        # Reg 18(1)(a): capital above £16,000. WRA 2012 s 4(1)(b): pension age.
+        ({"savings": {2026: 17000}}, "HIGHER", 2979.60, 0.0000),
+        ({"savings": {2026: 16000.01}}, "HIGHER", 2979.60, 0.0000),
+        ({"savings": {2026: 50000}}, "MIDDLE", 1994.20, 0.0000),
+        ({"age": {2026: 70}}, "HIGHER", 2979.60, 0.0000),
+        # At £16,000 reg 72 counts £4.35 for each of 40 steps, £174 a month:
+        # 12 * (728.84 - 174) + 6 * 514.71.
+        ({"savings": {2026: 16000}}, "HIGHER", 2979.60, 9746.3400),
+    ],
+)
+def test_no_addition_without_entitlement(parent, category, amount, expected, scotland):
+    situation = family(0, category, amount, scotland=scotland)
+    situation["people"]["parent"].update(parent)
+    sim = Simulation(situation=situation)
+    for name in (
+        "universal_credit_pre_benefit_cap",
+        "universal_credit",
+    ):
+        assert sim.calculate(name, 2026)[0] == pytest.approx(expected, abs=0.001)
+    if expected == 0:
+        assert sim.calculate("scottish_child_payment", 2026).sum() == 0
+
+
+def half_of_other_income():
+    from policyengine_uk.model_api import YEAR, BenUnit, Variable
+
+    class uc_income_reduction(Variable):
+        value_type = float
+        entity = BenUnit
+        label = "half of other income"
+        definition_period = YEAR
+
+        def formula(benunit, period, parameters):
+            return benunit("uc_unearned_income", period) / 2
+
+    class replaced(Reform):
+        def apply(self):
+            self.update_variable(uc_income_reduction)
+
+    return replaced
+
+
+def no_reduction():
+    class neutralized(Reform):
+        def apply(self):
+            self.neutralize_variable("uc_income_reduction")
+
+    return neutralized
+
+
+@pytest.mark.parametrize(
+    "reform, expected",
+    [
+        # 12 * 728.84 + 2 * 514.71, less nothing or 9,883.68 / 2.
+        (no_reduction, 9775.5000),
+        (half_of_other_income, 4833.6600),
+    ],
+)
+def test_reform_of_the_income_reduction(reform, expected):
+    sim = Simulation(situation=family(9883.68, "HIGHER", 993.20), reform=reform())
+    assert sim.calculate("universal_credit", 2026)[0] == pytest.approx(
+        expected, abs=0.001
+    )
+
+
 @pytest.mark.parametrize(
     "pension, amount, rate, expected",
     [
