@@ -8,7 +8,10 @@ from policyengine_core.periods import period as period_
 from policyengine_uk.utils.input_omissions import _record_omissions
 from policyengine_uk.model_api import WEEKS_IN_YEAR
 from policyengine_uk.utils.dates import yyyymmdd_to_grid_months
-from policyengine_uk.utils.household_subset import WHOLE_POPULATION
+from policyengine_uk.utils.household_subset import (
+    WHOLE_POPULATION,
+    household_subset,
+)
 from policyengine_uk.utils.state_pension_age import (
     age_attaining_pensionable_age,
     months_since_attaining,
@@ -382,20 +385,50 @@ def _report_age_given(person, period, when):
     return given
 
 
+def _basic_at_report(person, period, when, age):
+    """Who had the basic pension in the year of the report.
+
+    A simulation rebuilt from a situation can hold a birth date for that year
+    that it worked out for the default age, before it carried an earlier age
+    into the year. The type would hold the two against each other and stop
+    everybody's calculation. Keep the cohort of the calculation year for those
+    homes, and ask for the others alone. An entered birth date is still checked.
+    """
+
+    def basic(people, at):
+        kind = people("state_pension_type", at)
+        return kind == kind.possible_values.BASIC
+
+    birth = person("date_of_birth", when)
+    dated = when.start.year - birth // 10000 - (birth % 10000 > 1006)
+    conflict = (birth > 0) & (dated != np.floor(age))
+    if conflict.any():
+        conflict &= ~_birth_date_given(person, when)
+    if not conflict.any():
+        return basic(person, when)
+    result = basic(person, period)
+    others = ~person.household.any(conflict)
+    if others.any():
+        with household_subset(person.simulation, "pension_report", others) as homes:
+            asked = basic(homes.simulation.populations["person"], when)
+            result = np.where(others, homes.expand(asked), result)
+    return result
+
+
 def report_age_and_basic_status(person, period, year):
     """Keep explicit report ages. Otherwise date the calculation-year cohort."""
-
-    def basic(at):
-        if at.start.year < FIRST_TIMETABLE_YEAR:
-            return np.ones(person.count, dtype=bool)
-        kind = person("state_pension_type", at)
-        return kind == kind.possible_values.BASIC
 
     when = period_(year)
     age = person("age", when)
     given = _report_age_given(person, period, when)
+
+    def basic_at_report():
+        if year < FIRST_TIMETABLE_YEAR:
+            return np.ones(person.count, dtype=bool)
+        return _basic_at_report(person, period, when, age)
+
     if np.all(given):
-        return age, basic(when)
+        return age, basic_at_report()
 
     # Asking for the earlier pension type can validate a supplied birth
     # date against a default age of 40. Use the current cohort instead.
@@ -413,9 +446,10 @@ def report_age_and_basic_status(person, period, year):
         inferred = np.where(
             born, year - birth // 10000 - (birth % 10000 > 1006), inferred
         )
-    on_basic = basic(period)
+    kind = person("state_pension_type", period)
+    on_basic = kind == kind.possible_values.BASIC
     if given.any() and not np.any(~given & born):
-        on_basic = np.where(given, basic(when), on_basic)
+        on_basic = np.where(given, basic_at_report(), on_basic)
     return np.where(given, age, inferred), on_basic
 
 

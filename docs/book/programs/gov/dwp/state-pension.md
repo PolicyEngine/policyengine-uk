@@ -333,7 +333,8 @@ someone without a split. Invalid amounts raise an error. In a household
 entered by hand, half a split from an earlier year is ignored with a warning.
 Entering only one of the two amounts stops the calculation in the report
 year itself and in a dataset. A stored, redefined or abolished component
-takes precedence and disables the split for that period. After raw holder edits or deletions,
+takes precedence and disables the split for that period, so half a split
+then stops nothing. After raw holder edits or deletions,
 call `simulation.reset_calculations()` before calculating again.
 
 So a reform to the full rates, or to the triple lock, moves only basic and
