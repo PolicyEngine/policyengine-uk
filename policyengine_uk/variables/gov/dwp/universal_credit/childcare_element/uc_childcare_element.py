@@ -1,4 +1,5 @@
 from policyengine_uk.model_api import *
+from policyengine_uk.utils.single_precision import STEPS, exact_amount
 from policyengine_uk.utils.uc_childcare_charges import uc_childcare_charges
 from policyengine_uk.utils.uc_september import (
     APRIL_TO_AUGUST,
@@ -62,10 +63,24 @@ def childcare_adjustment(benunit, period, parameters, disability=None):
     return where(calculated, amounts - mean, 0)
 
 
-def childcare_periods(benunit, period, parameters):
+def childcare_to_round(benunit, period, parameters, element):
+    """``element``, a year's amount in 64 bits wherever it is the calculated one.
+
+    32-bit storage can put half a penny a month just below the half. A supplied
+    element stays as it is."""
+    exact = np.stack(childcare_periods(benunit, period, parameters, pennies=True))
+    step = np.spacing(max_(benunit("uc_childcare_element", period), 1))
+    return where(np.abs(exact - element) <= STEPS * step, exact, element)
+
+
+def childcare_periods(benunit, period, parameters, *, pennies=False):
+    """``pennies`` starts from the pennies that the stored amounts stand for."""
     p = parameters(period).gov.dwp.universal_credit.elements.childcare
-    covered_expenses = uc_childcare_charges(benunit, period) * p.coverage_rate
+    charges = uc_childcare_charges(benunit, period, reconstruct_pennies=pennies)
+    covered_expenses = charges * p.coverage_rate
     max_childcare = benunit("uc_maximum_childcare_element_amount", period)
+    if pennies:
+        max_childcare = exact_amount(max_childcare)
     return uc_childcare_element_by_assessment_period(
         benunit, period, parameters, max_childcare, covered_expenses
     )

@@ -1806,6 +1806,13 @@ reason = "A reform can replace the earnings calculation at any stage. Check the 
 [[include.exception]]
 rule = "core.formulas.variable-definitions"
 path = "policyengine_uk/variables/gov/dwp/universal_credit/_assessment_periods.py"
+function = "award_if_claimed"
+finding = "benunit.simulation.tax_benefit_system.variables"
+reason = "A reform can replace or switch off the income reduction. Its yearly amount then stands, and the size of the difference from the months' awards doesn't show that."
+
+[[include.exception]]
+rule = "core.formulas.variable-definitions"
+path = "policyengine_uk/variables/gov/dwp/universal_credit/_assessment_periods.py"
 function = "disabled_child_adjustment"
 finding = "benunit.simulation.tax_benefit_system.variables"
 reason = "A reform can replace a child addition, disability total or maximum with an annual amount equal to the calculated one. Only the variable definition distinguishes that replacement from a monthly entitlement."
