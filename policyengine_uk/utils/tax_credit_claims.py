@@ -49,11 +49,13 @@ def reported_payment(benunit, period):
     return benunit.any(paid & person("is_claimant_or_partner", period))
 
 
-def migration_claim(benunit, period):
+def migration_claim(benunit, period, *, historical=False):
     """A claim after a migration notice is a claim for Universal Credit
     (SI 2014/1230 regs 8 and 48)."""
+    # An earlier claim entered for a month is asked about for that month.
+    entered = entered_above if historical else entered_during
     # The first entry of uc_migration_claim's list, 0, is no qualifying claim.
-    return entered_during(benunit, "uc_migration_claim", period) | entered_during(
+    return entered(benunit, "uc_migration_claim", period) | entered(
         benunit, "uc_migration_from_tax_credits", period
     )
 
@@ -72,7 +74,7 @@ def recorded_claim(benunit, period, *, historical=False):
     filed = (
         entered_above(benunit, "would_claim_uc", period)
         | entered_above(benunit, "claims_universal_credit", period)
-        | migration_claim(benunit, period)
+        | migration_claim(benunit, period, historical=historical)
         | closure
     )
     return filed, paid
@@ -145,32 +147,44 @@ def claims_uc(benunit, period, parameters):
     )
 
 
-def claim_ends_report(benunit, period, *, historical=False):
-    filed, paid = recorded_claim(benunit, period, historical=historical)
+def claim_ends_report(benunit, period, *, earlier=None):
+    """``earlier`` is the year or month an earlier claim was entered for."""
+    filed, paid = recorded_claim(
+        benunit, earlier or period, historical=earlier is not None
+    )
     claim = filed | paid
     if not claim.any():
         return claim
     # SI 2014/1230 reg 8(2)(b) and SR 2016/226 reg 6(2)(b) cover
     # claims even when capital prevents entitlement to UC.
     ends = claim & benunit("wtc_terminated_by_universal_credit_claim", period)
-    if not historical or period.start.year >= 2022 or not ends.any():
+    if earlier is None or earlier.stop >= (2022, 8, 1) or not ends.any():
         return ends
-    # Before 25 July 2022 (SI 2022/752 reg 5) a claim ended the award only if
-    # the claimant met the basic conditions, among them not receiving
-    # education (Welfare Reform Act 2012 s 4(1)(d)). As in is_uc_eligible one
-    # claimant is enough. A payment shows that they were met.
+    # Before 25 July 2022 (SI 2022/752 reg 5), or 1 August 2022 in Northern
+    # Ireland (SR 2022/194 reg 5), a claim ended the award only if the claimant
+    # met the basic conditions, among them being under the qualifying age and
+    # not receiving education (Welfare Reform Act 2012 s 4(1)(b) and (d)). As in
+    # is_uc_eligible one claimant must meet both. A payment shows that they did.
     person = benunit.members
+    country = person.household("country", period)
+    great_britain = ~benunit.any(country == country.possible_values.NORTHERN_IRELAND)
+    any_claim_ends = great_britain & (earlier.stop >= (2022, 7, 25))
     claimant = person("is_uc_single_or_joint_claimant", period)
-    meets = claimant & person("meets_uc_education_condition", period)
-    return ends & (paid | ~benunit.any(claimant) | benunit.any(meets))
+    meets = (
+        claimant
+        & ~person("has_attained_state_pension_credit_qualifying_age", period)
+        & person("meets_uc_education_condition", period)
+    )
+    return ends & (any_claim_ends | paid | ~benunit.any(claimant) | benunit.any(meets))
 
 
-def historical_claim_ends_report(benunit, prior, measured):
+def historical_claim_ends_report(benunit, claimed, measured):
     """Fill missing ages only for the historical test, never on the caller.
 
     The nearest age or birth date entered for the claim year or later counts.
     Otherwise the nearest earlier one does. Either way the years between are
     counted. Where nothing was entered, the age is the input's default."""
+    prior = claimed.this_year
     person = benunit.members
     ages = input_periods(person, "age")
     dates = input_periods(person, "date_of_birth")
@@ -201,12 +215,14 @@ def historical_claim_ends_report(benunit, prior, measured):
     # Reuse the ordinary role, qualifying-age and rollout rules. A previous
     # calculation may already have cached those rules at the default age.
     inputs = {"age": np.maximum(age, 0)}
+    # Nobody was responsible for a child born after the claim's tax year.
+    unborn = np.where(birth > 0, birth >= 10_000 * (year + 1) + 406, age < 0)
     # A child born after the claim cannot supply a birth date consistent
     # with a nonnegative age then, or be a claimant in that year.
     birth[age < 0] = 0
     if birth.any():
         inputs["date_of_birth"] = birth
-    role = "is_claimant_or_partner"
+    role, child = "is_claimant_or_partner", "is_child_for_universal_credit"
     current = person(role, measured) & known & (age >= 16)
     # A couple may have given their relationship only for the measured year.
     # Never displace roles explicitly given for the claim year.
@@ -217,11 +233,12 @@ def historical_claim_ends_report(benunit, prior, measured):
             supplied_rows(person, role, measured)
         )
         use_current &= ~benunit.any(supplied_rows(person, role, prior))
-        if not use_current.any():
-            return claim_ends_report(family, prior, historical=True)
+        if not (use_current.any() or unborn.any()):
+            return claim_ends_report(family, prior, earlier=claimed)
         inputs[role] = np.where(benunit.project(use_current), current, inferred)
+        inputs[child] = family.members(child, prior) & ~unborn
     with shared_calculation(benunit.simulation, prior, inputs) as probe:
-        return claim_ends_report(probe.populations["benunit"], prior, historical=True)
+        return claim_ends_report(probe.populations["benunit"], prior, earlier=claimed)
 
 
 def earlier_claim_ended_report(benunit, period, name):
