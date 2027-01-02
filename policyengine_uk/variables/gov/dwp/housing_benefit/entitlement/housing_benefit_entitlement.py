@@ -37,7 +37,36 @@ from policyengine_uk.variables.gov.dwp.housing_benefit.housing_benefit_eligible_
 )
 
 
-def _applicable_amount_too_low(benunit, period, parameters, decision):
+def _esa_claim(benunit, period, decision):
+    """Sch 3 para 21. A decision alone establishes no ESA claim."""
+    person = benunit.members
+    claimant = person("is_claimant_or_partner", period)
+    award = claimant & person("has_own_esa_award", period)
+    past = person("had_main_phase_esa_claim", period)
+    credits = claimant & person("receives_limited_capability_for_work_credits", period)
+    past_claim = benunit.any(claimant & past & ~credits)
+    if (past_claim & decision).any():
+        closed = (
+            decision
+            & ~benunit.any(award)
+            & ~benunit("housing_benefit_has_main_phase_esa", period)
+        )
+        answered = supplied_rows(
+            person, "receives_limited_capability_for_work_credits", period
+        )
+        past_claim = benunit.any(
+            claimant & past & ~credits & ~(benunit.project(closed) & answered)
+        )
+    # Either adult may have the credits beside the other one's claim.
+    past_claim |= benunit.any(claimant & past) & benunit.any(credits)
+    limited = benunit(
+        "housing_benefit_claimant_has_limited_capability_for_work", period
+    )
+    esa = benunit.any(award) | (limited & (~decision | past_claim))
+    return esa, past_claim
+
+
+def _applicable_amount_too_low(benunit, period, parameters, decision, esa, past_claim):
     """Whether the applicable amount may leave out something the law gives this
     family (SI 2006/213 Sch 3): the children's amounts (para 2, #2825), an ESA
     component that the amount doesn't hold already (paras 23 and 24), the full
@@ -57,27 +86,8 @@ def _applicable_amount_too_low(benunit, period, parameters, decision):
         "housing_benefit_claimant_has_limited_capability_for_work", period
     )
     award = claimant & person("has_own_esa_award", period)
-    # Sch 3 para 21: a family answer alone cannot establish a claim. Without an
-    # award the credits have to go on (para 21(2)), so beside an entered
-    # decision an entered no to them closes that person's past claim.
     past = person("had_main_phase_esa_claim", period)
     credits = claimant & person("receives_limited_capability_for_work_credits", period)
-    past_claim = benunit.any(claimant & past & ~credits)
-    if (past_claim & decision).any():
-        closed = (
-            decision
-            & ~benunit.any(award)
-            & ~benunit("housing_benefit_has_main_phase_esa", period)
-        )
-        answered = supplied_rows(
-            person, "receives_limited_capability_for_work_credits", period
-        )
-        past_claim = benunit.any(
-            claimant & past & ~credits & ~(benunit.project(closed) & answered)
-        )
-    # Either adult may have the credits beside the other one's claim.
-    past_claim |= benunit.any(claimant & past) & benunit.any(credits)
-    esa = benunit.any(award) | (limited_capability & (~decision | past_claim))
     # Entering housing_benefit_has_main_phase_esa gives the full allowance.
     lower_allowance = (
         (benunit("eldest_claimant_or_partner_age", period) < 25)
@@ -212,7 +222,7 @@ def _permitted_work_was_calculated(benunit, period):
     )
 
 
-def _earnings_disregard_too_low(benunit, period, parameters):
+def _earnings_disregard_too_low(benunit, period, parameters, decision, esa):
     """Whether a claimant or partner has pay with a larger disregard (SI
     2006/213 Sch 4) that hasn't been entered: £20 a week for a carer's pay
     (para 5) or for either partner's beside ESA (para 3(2)), or the
@@ -223,15 +233,12 @@ def _earnings_disregard_too_low(benunit, period, parameters):
     claimant = person("is_claimant_or_partner", period)
     pay = add(person, period, ["employment_income", "self_employment_income"])
     earner = claimant & (pay > 0)
-    limited_capability = benunit(
-        "housing_benefit_claimant_has_limited_capability_for_work", period
-    )
     award = person("has_own_esa_award", period) | (
         add(person, period, ["incapacity_benefit", "sda"]) > 0
     )
     carer = person("is_entitled_to_carer_benefit", period)
     works = benunit.any(earner)
-    has_award = benunit.any(claimant & award) | limited_capability
+    has_award = benunit.any(claimant & award) | esa
     # Neither £20 applies to a lone parent, who has £25 (para 4).
     twenty_pounds = (
         (benunit.any(earner & carer) | (works & has_award))
@@ -241,9 +248,12 @@ def _earnings_disregard_too_low(benunit, period, parameters):
     # The limited capability input doesn't say which partner has it, so it
     # counts here for a single claimant only.
     single = benunit("is_housing_benefit_single_claimant", period)
-    qualifying_earner = benunit.any(earner & award) | (
-        works & single & limited_capability
+    # With a decision and continuing credits the permitted-work calculation
+    # already tests this single worker. The family answer adds no evidence.
+    checked = decision & benunit.any(
+        earner & person("receives_limited_capability_for_work_credits", period)
     )
+    qualifying_earner = benunit.any(earner & award) | (works & single & esa & ~checked)
     # It adds nothing where the other disregard takes all the pay off.
     permitted_work = qualifying_earner & (
         benunit("housing_benefit_net_earnings", period)
@@ -409,9 +419,10 @@ class housing_benefit_entitlement(Variable):
             person("is_claimant_or_partner", period)
             & entered_uc_decision(person, period)
         )
+        esa, past_claim = _esa_claim(benunit, period, decision)
         keeps_whole_rent = _applicable_amount_too_low(
-            benunit, period, parameters, decision
-        ) | _earnings_disregard_too_low(benunit, period, parameters)
+            benunit, period, parameters, decision, esa, past_claim
+        ) | _earnings_disregard_too_low(benunit, period, parameters, decision, esa)
         # The law never pays more than the reduced rent less deductions. The
         # whole rent makes up for a disregard that is too low, and a
         # calculated permitted-work amount no longer is.

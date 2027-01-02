@@ -122,3 +122,32 @@ def test_credited_partner(year, rent, pension, extra, expected):
         **{key: value for key, value in extra.items() if key != "second"},
     )
     assert result == pytest.approx(expected, abs=0.001)
+
+
+@pytest.mark.parametrize(
+    "year,extra,expected",
+    [
+        # 6020 - .65 x (12000 - 520 - 8944 or 9440.60).
+        (2024, dict(partner=dict(employment_income=12000, weekly_hours=20)), 4371.6000),
+        (2026, dict(partner=dict(employment_income=12000, weekly_hours=20)), 4694.3900),
+        # 6020 - .65 x (10400 - 260 - 5790.20).
+        (2024, dict(employment_income=10400, weekly_hours=10), 3192.6300),
+        # 7500 - .65 x (12000 - 52 x (159.05 + 20 + 17.10)).
+        (
+            2024,
+            dict(
+                employment_income=12000,
+                weekly_hours=20,
+                continuing=True,
+                rooms=3,
+                rent=10000,
+            ),
+            6329.8700,
+        ),
+    ],
+)
+def test_family_answer_and_pay(year, extra, expected):
+    facts = {"rooms": 2, "continuing": False, **extra}
+    assert benefit(year=year, answer=True, **facts) == pytest.approx(
+        expected, abs=0.001
+    )
