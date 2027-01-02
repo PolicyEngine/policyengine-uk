@@ -105,16 +105,26 @@ the ordinary disability premium. Under [Schedule 2 paragraphs 5 and 6](https://w
 the pensioner premium replaces both ordinary and enhanced disability
 premiums. Severe disability and carer premiums can still apply.
 
-In Northern Ireland the model counts Widowed Parent's Allowance above £10
-a week. It omits SDA, IIDB, Maternity Allowance, war widow's pensions and
-Armed Forces compensation. As an interim rule pending verification of
-[Schedule 9 to SR 1987/459](https://www.legislation.gov.uk/nisr/1987/459/schedule/9),
-it retains the previous applicable amount without the pensioner premium
-when either adult has one of those omitted payments. Other mixed-age
-couples receive the premium. In 2025–26, with no other income or additional
-premiums, £5,980 of SDA gives £10,727.60 instead of the £12,043.20 obtained
-by counting SDA against £18,023.20. With £11,715.60 of IIDB the model gives
-£7,521.80 instead of £6,307.60.
+In Northern Ireland the model counts SDA, IIDB and Maternity Allowance in
+full if no adult has reached Pension Credit qualifying age by 6 October.
+[Schedule 9 to SR 1987/459](https://www.legislation.gov.uk/nisr/1987/459/schedule/9)
+exempts none of them. With SDA or IIDB, the disability premium and earnings
+rules below apply there too. Two kinds of family keep their award without
+SDA and IIDB being counted:
+
+- A couple whose partner reaches that age later in the year. The model can't
+  add the pensioner premium for the remaining weeks.
+- A family with Incapacity Benefit whose term isn't entered, if the
+  disability premium depends on the term.
+
+The model counts Widowed Parent's Allowance above £10 a week in Northern
+Ireland. It leaves out war widow's pensions and Armed Forces compensation.
+A mixed-age couple there with either of these, SDA, IIDB or Maternity
+Allowance gets no pensioner premium, and none of the five counts. Other
+mixed-age couples receive the premium. In 2025–26, with no other income or
+additional premiums, £5,980 of SDA gives £10,727.60 instead of the
+£12,043.20 obtained by counting SDA against £18,023.20. With £11,715.60 of
+IIDB the model gives £7,521.80 instead of £6,307.60.
 
 Under [regulation 40](https://www.legislation.gov.uk/uksi/1987/1967/regulation/40)
 and [Schedule 9](https://www.legislation.gov.uk/uksi/1987/1967/schedule/9),
