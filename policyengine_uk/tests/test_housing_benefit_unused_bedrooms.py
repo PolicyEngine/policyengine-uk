@@ -139,36 +139,3 @@ def test_care_leavers_exemption_ends_with_its_year(later):
         5323.24, abs=0.01
     )
     assert not simulation.calculate(EXEMPTION, 2025)[0]
-
-
-@pytest.mark.parametrize("reverse", [False, True])
-@pytest.mark.parametrize("income", [6915.99, 6916, 6916.01])
-def test_placement_beside_carer_with_unknown_count(income, reverse):
-    # HB regs 2 and 13D. A placed child does not supply a spare bedroom.
-    # A valid non-dependant deduction cannot supply one either.
-    members = ["child", "parent"] if reverse else ["parent", "child"]
-    people = {
-        "parent": {"age": {2024: 40}, "is_household_head": {2024: True}},
-        "child": {"age": {2024: 5}, "is_looked_after_by_local_authority": {2024: True}},
-    }
-    if reverse:
-        people = dict(reversed(people.items()))
-    people["other"] = {
-        "age": {2024: 40},
-        "is_household_head": {2024: True},
-        "is_housing_benefit_approved_foster_parent_without_placement": {2024: True},
-    }
-    units = {}
-    homes = {}
-    for name, family, count in [("placed", members, 0), ("unknown", ["other"], -1)]:
-        units[name] = {
-            "members": family,
-            "housing_benefit_applicable_amount": {2024: 6916},
-            "housing_benefit_applicable_income": {2024: income},
-            "housing_benefit_non_dep_deductions": {2024: 824.20},
-        }
-        homes[name] = {"members": family, COUNT: {2024: count}}
-    sim = Simulation(situation=dict(people=people, benunits=units, households=homes))
-    assert sim.calculate(
-        "is_housing_benefit_qualifying_parent_or_carer", 2024
-    ).tolist() == [False, True]

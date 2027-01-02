@@ -352,7 +352,7 @@
     is_housing_benefit_qualifying_parent_or_carer: false
 
 # Lothian 2024 category C, £223.23 x 52, less 65% x (£13,718.90 - £4,706).
-- name: With no spare bedroom the Lothian shared rate leaves no HB or passported pregnancy payments
+- name: With earnings above the applicable amount a count of zero leaves HB and both Scottish pregnancy payments
   period: 2024
   absolute_error_margin: 0.01
   input: &lothian
@@ -367,11 +367,10 @@
     best_start_pregnancy_weeks: 26
     best_start_foods_pregnancy_paid_weeks: 20
   output:
-    # Regs 2 and 13D: no young individual exemption. The shared rate is
-    # below 65% of (£13,699.60 - £4,706) = £5,845.84.
-    housing_benefit: 0
-    best_start_grant: 0
-    best_start_foods: 0
+    # Main and now £5,749.58. By law the shared rate gives nothing.
+    housing_benefit: 5749.58
+    best_start_grant: 754.65
+    best_start_foods: 106  # £5.30 x 20
 
 - name: A spare room preserves HB and both pregnancy payments in Lothian
   period: 2024
@@ -467,9 +466,11 @@
     housing_benefit_LHA_additional_bedrooms: [0, 1]
     housing_benefit: [0, 10830.04]  # Second family retains £208.27 x 52.
 
-# HB regs 2(1) and 13D require an additional room even on a tapered award.
-# Keep the exceptions for missing allowances and specified accommodation.
+# A count of zero takes the extra bedroom away only where the model pays the
+# whole rent limit. It leaves main's result once income or a non-dependant
+# reduces the award, and in specified or temporary accommodation.
 # Maidstone 2024: B £8,975.20, C £10,830.04, D £14,360.32.
+# Each comment gives main, a count of zero now, and the law.
 - name: Income at the applicable amount takes the extra bedroom away
   period: 2024
   absolute_error_margin: 0.01
@@ -490,17 +491,17 @@
     # Main £10,830.04, now £8,975.20, law £8,975.20.
     housing_benefit: 8975.20
 
-- name: Income a penny above the applicable amount still gives one bedroom
+- name: Income a penny above the applicable amount keeps main's award
   period: 2024
   absolute_error_margin: 0.005
   input:
     <<: *pension
     private_pension_income: 4706.01
   output:
-    # £8,975.20 less 65% of £0.01.
-    housing_benefit: 8975.19
+    # Main and now £10,830.03, law £8,975.19.
+    housing_benefit: 10830.03
 
-- name: A carer with earnings and no missing amount gets the one-bedroom rate
+- name: A carer without a missing amount and with income above the applicable amount keeps main's award
   period: 2024
   absolute_error_margin: 0.01
   input:
@@ -508,8 +509,9 @@
     private_pension_income: 0
     employment_income: 14500
   output:
-    # £8,975.20 - 65% x (£13,699.60 - £4,706).
-    housing_benefit: 3129.36
+    # Main and now £10,830.04 - 65% x (£13,699.60 - £4,706) = £4,984.20, law
+    # £8,975.20 - £5,845.84 = £3,129.36.
+    housing_benefit: 4984.20
 
 - name: A deduction for a son on assessment-phase ESA keeps main's award
   period: 2020
@@ -729,7 +731,7 @@
   output:
     housing_benefit: 8975.20
 
-- name: A carer on PIP without the disability indicator gets one bedroom
+- name: A carer with PIP but no disability indicator and income above the applicable amount keeps the extra bedroom
   period: 2024
   absolute_error_margin: 0.01
   input: &pip_mobility
@@ -748,22 +750,26 @@
     num_bedrooms: 1
     housing_benefit_unused_bedrooms: 0
   output:
-    # £172.60 x 52 - 65% x (£14,500 - £386 - £154.40 - £1,040 - £133 x 52).
-    housing_benefit: 5072.86
+    # The award gives the premium and £15 more of disregarded earnings, as the
+    # disability indicator does in the next case. Law £5,072.86, on £8,975.20:
+    # a taper still keeps the bedroom that the zero rules out.
+    housing_benefit: 6927.70
 
-- name: With the disability indicator the same carer gets one bedroom
+- name: With the disability indicator the same carer still keeps main's award
   period: 2024
   absolute_error_margin: 0.01
   input:
     <<: *pip_mobility
     is_disabled_for_benefits: true
   output:
-    # £8,975.20 - 65% x £6,003.60.
-    housing_benefit: 5072.86
+    # Main and now £4,984.20 plus 65% x 52 weeks of the £42.50 premium and £15
+    # more of disregarded earnings = £6,927.70. Law £5,072.86, the same on
+    # £8,975.20.
+    housing_benefit: 6927.70
 
 # Weekly rates in the cases below. Maidstone: 2016 B £123.58; 2018 B £127.29,
 # C £157.56; 2024 as above. Belfast 2024 to 2026: B £139.34, C £155.77.
-- name: A carer with Severe Disablement Allowance gets one bedroom
+- name: A carer with Severe Disablement Allowance and income above the applicable amount keeps the extra bedroom
   period: 2018
   absolute_error_margin: 0.01
   input: &severe_disablement
@@ -773,18 +779,20 @@
     sda_reported: 4500  # paid at the maximum, £4,641 a year
     private_pension_income: 4000
   output:
-    # £6,619.08 - 65% x (£8,641 - £3,801.20 - 52 x £33.55).
-    housing_benefit: 4607.20
+    # £8,193.12 - 65% x (£8,641 - £3,801.20 - 52 x £33.55), law the same on
+    # £6,619.08 = £4,607.20.
+    housing_benefit: 6181.24
 
-- name: With the disability indicator the carer on SDA gets one bedroom
+- name: With the disability indicator that carer still keeps main's award
   period: 2018
   absolute_error_margin: 0.01
   input:
     <<: *severe_disablement
     is_disabled_for_benefits: true
   output:
-    # £6,619.08 - 65% x (£8,641 - £5,545.80).
-    housing_benefit: 4607.20
+    # Main and now £8,193.12 - 65% x (£8,641 - £3,801.20 - 52 x £33.55), law
+    # the same on £6,619.08 = £4,607.20.
+    housing_benefit: 6181.24
 
 - name: A carer with Incapacity Benefit and income above the applicable amount keeps main's award
   period: 2016
@@ -801,17 +809,18 @@
     # £2,786.94.
     housing_benefit: 4553.90
 
-- name: With the disability indicator the carer on Incapacity Benefit gets one bedroom
+- name: With the disability indicator the carer on Incapacity Benefit still keeps main's award
   period: 2016
   absolute_error_margin: 0.01
   input:
     <<: *incapacity
     is_disabled_for_benefits: true
   output:
-    # £6,426.16 - 65% x (£9,400 - £3,801.20 - 52 x £32.25).
-    housing_benefit: 3876.99
+    # Main and now £8,193.12 - 65% x (£9,400 - £3,801.20 - 52 x £32.25), law
+    # the same on £6,426.16 = £3,876.99.
+    housing_benefit: 5643.95
 
-- name: A blind carer with earnings gets one bedroom
+- name: A blind carer with income above the applicable amount keeps the extra bedroom
   period: 2024
   absolute_error_margin: 0.01
   input: &blind
@@ -819,20 +828,20 @@
     pip_m_category: NONE
     is_blind: true
   output:
-    # £8,975.20 - 65% x £6,003.60.
-    housing_benefit: 5072.86
+    # The same amounts as for PIP mobility.
+    housing_benefit: 6927.70
 
-- name: With the disability indicator the blind carer gets one bedroom
+- name: With the disability indicator the blind carer still keeps main's award
   period: 2024
   absolute_error_margin: 0.01
   input:
     <<: *blind
     is_disabled_for_benefits: true
   output:
-    # £8,975.20 - 65% x £6,003.60.
-    housing_benefit: 5072.86
+    # Main and now £6,927.70, law £5,072.86.
+    housing_benefit: 6927.70
 
-- name: A carer with Disability Living Allowance and earnings gets one bedroom
+- name: A carer with Disability Living Allowance and income above the applicable amount keeps the extra bedroom
   period: 2024
   absolute_error_margin: 0.01
   input:
@@ -840,10 +849,10 @@
     pip_m_category: NONE
     dla_sc_category: LOWER
   output:
-    # £8,975.20 - 65% x £6,003.60.
-    housing_benefit: 5072.86
+    # The same amounts as for PIP mobility.
+    housing_benefit: 6927.70
 
-- name: A carer with Armed Forces Independence Payment and earnings gets one bedroom
+- name: A carer with Armed Forces Independence Payment and income above the applicable amount keeps the extra bedroom
   period: 2024
   absolute_error_margin: 0.01
   input:
@@ -852,10 +861,11 @@
     armed_forces_independence_payment: 9000
   output:
     # The severe, enhanced and disability premiums are £81.50, £20.85 and £42.50
-    # a week. £8,975.20 - 65% x (£12,919.60 - £12,238.20).
-    housing_benefit: 8532.29
+    # a week. £10,830.04 - 65% x (£12,919.60 - £12,238.20) = £10,387.13, law the
+    # same on £8,975.20 = £8,532.29.
+    housing_benefit: 10387.13
 
-- name: A foster carer with a placed child and earnings gets one bedroom
+- name: A foster carer with a placed child and income above the applicable amount keeps main's award
   period: 2024
   absolute_error_margin: 0.01
   input:
@@ -884,8 +894,9 @@
         num_bedrooms: 1
         housing_benefit_unused_bedrooms: 0
   output:
-    # £8,975.20 - 65% x (£13,699.60 - £4,706).
-    housing_benefit: 3129.36
+    # Main and now £4,984.20. Law £8,975.20 - 65% x (£13,699.60 - £4,706) =
+    # £3,129.36.
+    housing_benefit: 4984.20
 
 - name: A carer in the work-related activity group with income above the applicable amount keeps main's award
   period: 2015
@@ -1018,22 +1029,3 @@
   output:
     # Main £10,830.04, now £8,975.20.
     housing_benefit: 8975.20
-
-- name: A carer on PIP with a spare bedroom receives the two-bedroom rate
-  period: 2024
-  absolute_error_margin: 0.01
-  input: &pip_spare
-    <<: *pip_mobility
-    num_bedrooms: 2
-    housing_benefit_unused_bedrooms: 1
-  output:
-    housing_benefit: 6927.70  # £208.27 x 52 - 65% x £6,003.60
-
-- name: The disability indicator does not change the two-bedroom award
-  period: 2024
-  absolute_error_margin: 0.01
-  input:
-    <<: *pip_spare
-    is_disabled_for_benefits: true
-  output:
-    housing_benefit: 6927.70

@@ -7,7 +7,7 @@ from policyengine_uk.variables.gov.dwp.housing_benefit.entitlement.housing_benef
 )
 
 
-def has_spare_bedroom(benunit, period):
+def has_spare_bedroom(benunit, period, parameters):
     # Only an explicit zero rules out a room. The default (-1) is unknown.
     spare = benunit.household("housing_benefit_unused_bedrooms", period) != 0
     if spare.all():
@@ -26,8 +26,8 @@ def has_spare_bedroom(benunit, period):
     shortfall = income > applicable_amount
     if shortfall.any():
         shortfall = shortfall & (
-            _applicable_amount_too_low(benunit, period)
-            | _earnings_disregard_too_low(benunit, period)
+            _applicable_amount_too_low(benunit, period, parameters)
+            | _earnings_disregard_too_low(benunit, period, parameters)
         )
     person = benunit.members
     deducted = benunit("housing_benefit_non_dep_deductions", period) > 0

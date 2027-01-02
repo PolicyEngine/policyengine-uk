@@ -50,6 +50,6 @@ class is_housing_benefit_young_individual(Variable):
             benunit("is_housing_benefit_single_claimant", period)
             & (benunit("eldest_claimant_or_partner_age", period) < threshold)
             & ~requires_overnight_care
-            & ~(carer_exempt & has_spare_bedroom(benunit, period))
+            & ~(carer_exempt & has_spare_bedroom(benunit, period, parameters))
             & ~benunit("has_other_housing_benefit_shared_rate_exemption", period)
         )
