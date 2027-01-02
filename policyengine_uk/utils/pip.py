@@ -271,9 +271,39 @@ def scottish_mobility_award_ended(person, period, uses_adp):
     return uses_adp & ended & (year >= assessed)
 
 
+def scottish_enhanced_award_replaced(person, period, uses_adp, paid):
+    """Whose own Scottish mobility category is ENHANCED, but newer points decide."""
+    category, _ = _latest_category(person, "adp_mobility_category", period)
+    enhanced = PIPCategory.ENHANCED.index
+    return uses_adp & (category == enhanced) & (paid != enhanced)
+
+
 def adp_award_category(person, period, thresholds, component, name):
-    """An entered ADP category carries forward ahead of legacy PIP evidence."""
-    category, year = _latest_category(person, name, period)
+    """An entered ADP category comes before PIP evidence, except for total
+    points of a later year: a new determination replaces the last one
+    (SSI 2022/54 regs 47 and 48).
+    """
+    none = PIPCategory.NONE.index
+    entered, year = _latest_category(person, name, period)
+    category = entered
+    pip = entries(person, f"pip_{component}_category", period, none)
+    points = entries(person, f"pip_{component}_points", period, NOT_ASSESSED)
+    first = np.zeros(person.count, dtype=int)
+    for start, values in points.items():
+        newer = (values != NOT_ASSESSED) & (year > 0) & (start.year > year)
+        # Within a year, a category comes before points.
+        beside = pip.get(start, none)
+        level = np.where(
+            beside != none, beside, category_from_points(values, thresholds)
+        )
+        category = np.where(newer, level, category)
+        first = np.where(newer & (first == 0), start.year, first)
+    # After an entered NONE, nobody can claim from pension age on (reg 22).
+    ended = (entered == none) & (first > 0)
+    if ended.any():
+        months = _months_past_award_age(person, period)
+        late = months >= 12 * (period.start.year - first)
+        category = np.where(ended & late, none, category)
     if year.all():
         return category
     legacy = pip_category(
@@ -492,16 +522,21 @@ def _assessments(person, period, component, thresholds, adp_category, no_award=N
         )
 
 
+def _months_past_award_age(person, period):
+    """Months since State Pension age or 65, whichever is later
+    (Welfare Reform Act 2012 s83(2) and SSI 2022/54 reg 22(2))."""
+    return person("months_since_state_pension_age", period) - 12 * np.maximum(
+        65 - person("state_pension_age", period), 0
+    )
+
+
 def _mobility_limit(
     person, period, thresholds, category, adp_category, daily_thresholds, no_award=None
 ):
     """Limit later increases under SI 2013/377 regs 25-27 and SSI 2022/54 reg 25."""
     if not _from_assessment(person, period, "m", adp_category).any():
         return category
-    # Welfare Reform Act 2012 s83(2) and SSI 2022/54 reg 22(2).
-    months = person("months_since_state_pension_age", period) - 12 * np.maximum(
-        65 - person("state_pension_age", period), 0
-    )
+    months = _months_past_award_age(person, period)
     if not (months >= 0).any():
         return category
 

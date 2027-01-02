@@ -7,6 +7,7 @@ from policyengine_uk.utils.pip import (
     mobility_for_duty,
     pip_category,
     pip_weeks,
+    scottish_enhanced_award_replaced,
     scottish_mobility_award_ended,
     standard_mobility_points_for_duty,
 )
@@ -59,6 +60,9 @@ class car_vehicle_excise_duty(Variable):
                 ),
                 paid,
             )
+        # An unanswered car keeps full duty when newer points lower the award.
+        lowered = scottish_enhanced_award_replaced(person, period, uses_adp, paid)
+        paid = where(lowered, levels.ENHANCED.index, paid)
         thresholds = rates.dwp.pip.mobility.points_thresholds
         points = pip_category(person, period, thresholds, "m")
         # An entered end of the Scottish award also ends what older points gave.
@@ -81,6 +85,7 @@ class car_vehicle_excise_duty(Variable):
         hidden, recovered = standard_mobility_points_for_duty(
             person, period, rates.dwp.pip, scottish, uses_adp
         )
+        hidden = hidden | lowered
         pip_own, pip_capped = mobility_for_duty(person, period, rates.dwp.pip, points)
         adp_own, adp_capped = mobility_for_duty(
             person, period, scottish, points, "adp_mobility_category"

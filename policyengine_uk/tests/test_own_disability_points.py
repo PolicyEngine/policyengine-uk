@@ -63,10 +63,187 @@ def test_own_points_beside_another_category(
     assert later[names.index("none")] == 0.0000
 
 
+COMPONENTS = {
+    # Regulation 34 from April 2026: £76.70, £114.60, £30.30 and £80.00 x 52.
+    "dl": ("daily_living", {"none": 0, "standard": 3988.4000, "enhanced": 5959.2000}),
+    "m": ("mobility", {"none": 0, "standard": 1575.6000, "enhanced": 4160.0000}),
+}
+
+
+def awards(component, entered, partner=None, region="SCOTLAND"):
+    """The PIP and ADP component in 2026-27 of a person and any partner."""
+    names = {
+        "category": f"adp_{COMPONENTS[component][0]}_category",
+        "points": f"pip_{component}_points",
+        "activities": f"pip_{component}_activity_points",
+        "pip": f"pip_{component}_category",
+    }
+    people = {"person": {"age": {2026: 40}, **entered}}
+    if partner is not None:
+        people["partner"] = {"age": {2026: 42}, **partner}
+    members = {"members": list(people)}
+    regions = region if isinstance(region, dict) else {2024: region}
+    simulation = Simulation(
+        situation={
+            "people": {
+                who: {names.get(key, key): by_year for key, by_year in facts.items()}
+                for who, facts in people.items()
+            },
+            "benunits": {"family": members},
+            "households": {"home": {**members, "region": regions}},
+        }
+    )
+    return [
+        simulation.calculate(name, 2026).tolist()
+        for name in (f"pip_{component}", f"adp_{COMPONENTS[component][0]}")
+    ]
+
+
+@pytest.mark.parametrize("partner", [None, {}, {2025: "ENHANCED"}, {2026: "ENHANCED"}])
+@pytest.mark.parametrize("component", COMPONENTS)
+@pytest.mark.parametrize(
+    "level, entered",
+    [
+        # SSI 2022/54 regulations 47 and 48: a new determination sets the award.
+        ("none", {"category": {2025: "ENHANCED"}, "points": {2026: 0}}),
+        ("none", {"category": {2025: "ENHANCED"}, "points": {2026: 7}}),
+        ("standard", {"category": {2025: "ENHANCED"}, "points": {2026: 8}}),
+        ("standard", {"category": {2025: "ENHANCED"}, "points": {2026: 11}}),
+        ("enhanced", {"category": {2025: "STANDARD"}, "points": {2026: 12}}),
+        ("enhanced", {"category": {2025: "NONE"}, "points": {2026: 12}}),
+        ("standard", {"category": {2024: "ENHANCED"}, "points": {2025: 8}}),
+        (
+            "none",
+            {"category": {2025: "ENHANCED", 2027: "STANDARD"}, "points": {2026: 0}},
+        ),
+        # A category for the same year or a later one comes before the points.
+        ("enhanced", {"category": {2026: "ENHANCED"}, "points": {2026: 0}}),
+        ("none", {"category": {2026: "NONE"}, "points": {2026: 12}}),
+        ("enhanced", {"category": {2025: "ENHANCED"}, "points": {2025: 0}}),
+        ("enhanced", {"category": {2025: "ENHANCED"}, "points": {2024: 0}}),
+        (
+            "standard",
+            {"category": {2024: "ENHANCED", 2026: "STANDARD"}, "points": {2025: 0}},
+        ),
+        # Without new points the award goes on. -1 is the default.
+        ("enhanced", {"category": {2025: "ENHANCED"}}),
+        ("enhanced", {"category": {2025: "ENHANCED"}, "points": {2026: -1}}),
+        ("standard", {"category": {2025: "ENHANCED"}, "activities": {2026: 8}}),
+        # A PIP category counts only beside points for the same year.
+        ("enhanced", {"category": {2025: "ENHANCED"}, "pip": {2026: "STANDARD"}}),
+        (
+            "standard",
+            {
+                "category": {2025: "ENHANCED"},
+                "points": {2026: 0},
+                "pip": {2026: "STANDARD"},
+            },
+        ),
+        (
+            "enhanced",
+            {
+                "category": {2025: "STANDARD"},
+                "points": {2026: 12},
+                "pip": {2026: "NONE"},
+            },
+        ),
+    ],
+)
+def test_scottish_category_and_points(level, entered, component, partner):
+    amounts = COMPONENTS[component][1]
+    expected = [amounts[level]]
+    if partner is not None:
+        expected.append(amounts["enhanced"] if partner else 0)
+        partner = {"category": partner} if partner else {}
+    pip, adp = awards(component, entered, partner)
+    assert adp == pytest.approx(expected, abs=0.001)
+    assert not any(pip)
+
+
+@pytest.mark.parametrize(
+    "component, level, facts",
+    [
+        # Regulation 22: no first claim from pension age on. The points are for
+        # 2025, 12 months before the year of the award.
+        ("dl", "enhanced", {"months_since_state_pension_age": {2026: 11}}),
+        ("dl", "none", {"months_since_state_pension_age": {2026: 12}}),
+        ("m", "enhanced", {"months_since_state_pension_age": {2026: 11}}),
+        ("m", "none", {"months_since_state_pension_age": {2026: 12}}),
+        # Regulation 25(3)(a) keeps mobility at the standard rate.
+        ("dl", "enhanced", {"age": {2026: 72}, "category": {2024: "STANDARD"}}),
+        ("m", "standard", {"age": {2026: 72}, "category": {2024: "STANDARD"}}),
+    ],
+)
+def test_scottish_points_after_pension_age(component, level, facts):
+    entered = {"age": {2026: 67}, "category": {2024: "NONE"}, "points": {2025: 12}}
+    _, adp = awards(component, entered | facts)
+    assert adp == pytest.approx([COMPONENTS[component][1][level]], abs=0.001)
+
+
+@pytest.mark.parametrize("component", COMPONENTS)
+@pytest.mark.parametrize(
+    "region, entered, scottish",
+    [
+        (
+            {2025: "SCOTLAND", 2026: "LONDON"},
+            {"category": {2025: "ENHANCED"}, "points": {2026: 8}},
+            False,
+        ),
+        (
+            {2025: "LONDON", 2026: "SCOTLAND"},
+            {"pip": {2025: "ENHANCED"}, "points": {2026: 8}},
+            True,
+        ),
+        (
+            {2024: "SCOTLAND", 2025: "LONDON", 2026: "SCOTLAND"},
+            {"category": {2024: "ENHANCED"}, "points": {2025: 8}},
+            True,
+        ),
+    ],
+)
+def test_newer_points_after_a_move(region, entered, scottish, component):
+    standard = COMPONENTS[component][1]["standard"]
+    expected = [0, standard] if scottish else [standard, 0]
+    pip, adp = awards(component, entered, region=region)
+    assert pip + adp == pytest.approx(expected, abs=0.001)
+
+
 @pytest.mark.usefixtures("cloned_uk_tax_benefit_system")
 @pytest.mark.parametrize(
     "country, driver, other, expected",
     [
+        # Newer points lower a Scottish award from enhanced to standard. An
+        # unanswered car keeps the £375 of Schedule 1 para 1, and the answer
+        # YES halves it (para 1ZA).
+        (
+            "SCOTLAND",
+            {"adp_mobility_category": {2025: "ENHANCED"}, "pip_m_points": {2026: 8}},
+            {},
+            375.0000,
+        ),
+        (
+            "SCOTLAND",
+            {"adp_mobility_category": {2025: "ENHANCED"}, "pip_m_points": {2026: 8}},
+            {"adp_mobility_category": {2026: "NONE"}},
+            375.0000,
+        ),
+        (
+            "SCOTLAND",
+            {
+                "adp_mobility_category": {2025: "ENHANCED"},
+                "pip_m_points": {2026: 8},
+                "car_ved_reduction": "YES",
+            },
+            {},
+            187.5000,
+        ),
+        # Enhanced mobility has no half rate.
+        (
+            "SCOTLAND",
+            {"adp_mobility_category": {2025: "STANDARD"}, "pip_m_points": {2026: 12}},
+            {},
+            375.0000,
+        ),
         # An entered NONE ends the Scottish award. Schedule 1 para 1: £375.
         (
             "SCOTLAND",
