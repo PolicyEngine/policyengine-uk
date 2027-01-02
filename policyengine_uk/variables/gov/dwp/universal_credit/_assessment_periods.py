@@ -32,6 +32,7 @@ from policyengine_uk.variables.gov.dwp.pension_credit.pension_credit_earnings_in
 )
 from policyengine_uk.variables.gov.dwp.universal_credit.childcare_element.uc_childcare_element import (
     childcare_adjustment,
+    childcare_to_round,
 )
 from policyengine_uk.variables.gov.dwp.universal_credit.income.uc_individual_earned_income_before_mif import (
     uc_individual_earned_income_before_mif,
@@ -232,7 +233,8 @@ def monthly_award_before_student_income(benunit, period, parameters):
         costs = benunit("uc_childcare_element", period).astype(float)
         if childcare is not None:
             costs = costs + childcare
-        rounded = nearest_penny(costs / MONTHS_IN_YEAR) * MONTHS_IN_YEAR
+        exact = childcare_to_round(benunit, period, parameters, costs)
+        rounded = nearest_penny(exact / MONTHS_IN_YEAR) * MONTHS_IN_YEAR
         maximum = maximum + where(varies, rounded - costs, 0)
     earnings = benunit("uc_earned_income", period).astype(np.float64)
     # A total that a caller supplies stands, and holds no student income.
@@ -291,6 +293,30 @@ def award_before_student_income(benunit, period, parameters):
     if monthly.ndim == 2:
         return period_total(benunit, period, monthly)
     return monthly * MONTHS_IN_YEAR
+
+
+def award_if_claimed(benunit, period, parameters):
+    """The award before the benefit cap for a family that claims: the maximum
+    less the income reduction, or the sum of the months' awards where a disabled
+    child's addition covers some of them. Rounding each month can make that sum
+    pennies more than the maximum."""
+    maximum = benunit("uc_maximum_amount", period)
+    award = maximum - benunit("uc_income_reduction", period)
+    disability = disabled_child_adjustment(benunit, period, parameters)
+    if disability is None:
+        return award
+    reduction = benunit.simulation.tax_benefit_system.variables["uc_income_reduction"]
+    if (
+        reduction.baseline_variable is not None
+        or reduction.is_neutralized
+        or supplied(benunit, period, ["uc_income_reduction"])
+    ):
+        return award
+    varies = (maximum > 0) & (np.abs(disability) > HALF_PENNY).any(axis=0)
+    before = award_before_student_income(benunit, period, parameters)
+    student = benunit("uc_student_income_reduction", period).astype(float)
+    monthly = np.round(max_(0, before - np.round(student, 2)), 2)
+    return where(varies, monthly, award)
 
 
 def september_change(benunit, period, parameters):
