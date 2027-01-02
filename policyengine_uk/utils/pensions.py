@@ -134,7 +134,7 @@ def annual_allowance_net_income(person, period, parameters):
         0,
         income_before_loss
         + losses_brought_forward_deducted
-        + person("payroll_giving", period)
+        + person("payroll_giving_deduction", period)
         - relieved_contributions,
     )
     cap = hmrc.income_tax.reliefs.cap

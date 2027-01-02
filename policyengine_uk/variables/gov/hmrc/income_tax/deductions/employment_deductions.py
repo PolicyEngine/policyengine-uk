@@ -24,4 +24,4 @@ class employment_deductions(Variable):
     )
     unit = GBP
 
-    adds = ["employment_expenses", "payroll_giving"]
+    adds = ["employment_expenses", "payroll_giving_deduction"]

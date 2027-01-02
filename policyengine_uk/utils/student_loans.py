@@ -102,7 +102,7 @@ def interest_income_without_an_answer(person, period, parameters, pence):
     It takes total income for everybody and puts Payroll Giving donations back,
     as the model did for repayments too until it told payroll from tax returns.
     """
-    donation = person("payroll_giving", period)
+    donation = person("payroll_giving_deduction", period)
     benefits_in_income = min_(
         person("taxable_employment_income", period) + donation,
         person("benefits_in_kind", period),

@@ -123,7 +123,7 @@ class uc_individual_earned_income_before_mif(Variable):
         employed = (
             add_uc_earnings(person, period, earnings_components)
             - person("employment_expenses", period)
-            - person("payroll_giving", period)
+            - person("payroll_giving_deduction", period)
             - employment_tax_and_national_insurance
         )
         # Contributions paid after the person reaches 75 are not relievable
