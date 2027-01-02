@@ -1832,6 +1832,34 @@ reason = "It reads the National Living Wage on the first day of each assessment 
 until = "Projected rates are dated 1 April or marked as projections, and the function reads the dated values from its parameters argument (https://github.com/PolicyEngine/policyengine-uk/issues/3450)"
 
 [[include.exception]]
+rule = "core.formulas.formula-functions"
+path = "policyengine_uk/variables/gov/dwp/universal_credit/_assessment_periods.py"
+function = "assessment_earnings"
+finding = "uc_individual_earned_income_before_mif.formula(person, period, parameters, pennies=True)"
+reason = "The monthly taper needs the same employment and trade calculation with source pennies preserved. Reading its cached annual result loses the half-penny decision. Supplied and replacement earnings bypass this calculation."
+
+[[include.exception]]
+rule = "core.formulas.variable-definitions"
+path = "policyengine_uk/variables/gov/dwp/universal_credit/_assessment_periods.py"
+function = "assessment_earnings"
+finding = "benunit.simulation.tax_benefit_system.variables"
+reason = "A reform can replace the earnings calculation at any stage. Check the definition before rebuilding that stage from the ordinary components."
+
+[[include.exception]]
+rule = "core.formulas.variable-definitions"
+path = "policyengine_uk/variables/gov/dwp/universal_credit/_assessment_periods.py"
+function = "award_if_claimed"
+finding = "benunit.simulation.tax_benefit_system.variables['uc_income_reduction']"
+reason = "A reform can replace or switch off the income reduction. Its yearly amount then stands, and the size of the difference from the months' awards doesn't show that."
+
+[[include.exception]]
+rule = "core.formulas.variable-definitions"
+path = "policyengine_uk/variables/gov/dwp/universal_credit/_assessment_periods.py"
+function = "disabled_child_adjustment"
+finding = "benunit.simulation.tax_benefit_system.variables"
+reason = "A reform can replace a child addition, disability total or maximum with an annual amount equal to the calculated one. Only the variable definition distinguishes that replacement from a monthly entitlement."
+
+[[include.exception]]
 rule = "core.formulas.current-law"
 path = "policyengine_uk/utils/uc_assessment_periods.py"
 function = "assessment_period_values"

@@ -4,6 +4,7 @@ import numpy as np
 
 from policyengine_uk.model_api import WEEKS_IN_YEAR
 from policyengine_uk.utils.disability_awards import positive_award
+from policyengine_uk.utils.single_precision import exact_pence
 from policyengine_uk.utils.supplied_inputs import is_supplied_input
 
 
@@ -34,10 +35,15 @@ def component_shares(person, period, component, rates, higher_proxy=None):
         weekly = np.where(top, top_weekly, rates.lower)
         if component in ("dla_sc", "cdp_care"):
             weekly = np.where(category == c.MIDDLE, rates.middle, weekly)
-    annual = weekly * WEEKS_IN_YEAR
-    share = np.divide(amount, annual, out=np.zeros_like(amount), where=annual > 0)
-    periods = np.maximum(np.floor(12 * np.clip(share, 0, 1) + 0.5), 1)
-    paid = np.where(known & (amount > 0), periods / 12, amount > 0)
+    # Multiply whole pennies before dividing so an exact half rounds up.
+    # A zero rate cannot show a shorter award from a positive payment.
+    pence = exact_pence(amount)
+    annual = exact_pence(weekly) * WEEKS_IN_YEAR
+    duration = np.divide(
+        12 * pence, annual, out=np.full_like(pence, 12), where=annual > 0
+    )
+    periods = np.clip(np.floor(duration + 0.5), 1, 12)
+    paid = np.where(known & (amount > 0), periods / 12, amount > 0).astype(np.float32)
     measured = known & (amount > 0) & (weekly > 0)
     if higher_proxy is None:
         return paid, 0, measured
@@ -48,11 +54,13 @@ def component_shares(person, period, component, rates, higher_proxy=None):
     # More than a year at the entered rate, and enough to show the top rate on
     # its own: the rate fell during the year. Split the months by the amount.
     # The margin keeps a full year at the entered rate out.
-    gap = top_weekly * WEEKS_IN_YEAR - annual
-    fell = known & ~top & (share > 1.001) & (gap > 0) & higher_proxy
-    above = np.divide(amount - annual, gap, out=np.zeros_like(amount), where=gap > 0)
-    months = np.floor(12 * np.clip(above, 0, 1) + 0.5)
-    higher = np.where(fell, months / 12, higher)
+    gap = exact_pence(top_weekly) * WEEKS_IN_YEAR - annual
+    fell = known & ~top & (duration > 12 * 1.001) & (gap > 0) & higher_proxy
+    above = np.divide(
+        12 * (pence - annual), gap, out=np.zeros_like(pence), where=gap > 0
+    )
+    months = np.clip(np.floor(above + 0.5), 0, 12)
+    higher = np.where(fell, (months / 12).astype(np.float32), higher)
     return paid, higher, measured
 
 
