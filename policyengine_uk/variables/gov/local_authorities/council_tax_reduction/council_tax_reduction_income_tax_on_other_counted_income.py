@@ -284,9 +284,18 @@ def entered_charges_without_pay(benunit, period, parameters, members):
 
 
 def _holding_reliefs_matters(
-    person, period, parameters, claims, counted, members, tagged, held
+    person,
+    period,
+    parameters,
+    claims,
+    counted,
+    members,
+    tagged,
+    held,
+    pension_disregard,
 ):
-    """Whose tax on other counted income changes because the reliefs are held."""
+    """Whose tax on other counted income changes because the reliefs are held,
+    with or without the pension share that is left out."""
     changed = np.zeros(person.count, dtype=bool)
     benunit = person.simulation.populations["benunit"]
     for assessment, those in pensioner_assessments(
@@ -304,6 +313,27 @@ def _holding_reliefs_matters(
             free = price(person, period, inputs)
             # Half a penny, so that 32-bit rounding is no change.
             changed |= benunit.project(selected) & (np.abs(held - free) > 0.005)
+            shared = selected & benunit.any(members & (pension_disregard > 0))
+            if not shared.any():
+                continue
+            # Only without the share can another election become worthwhile.
+            pension = {
+                "private_pension_income": person("private_pension_income", period)
+                - pension_disregard
+            }
+            free = price(person, period, {**inputs, **pension})
+            kept = pensioner_income_tax_inputs(
+                person,
+                period,
+                parameters,
+                receipts,
+                assessment,
+                ctr_reliefs(person, period),
+            )
+            less = calculated_tax(
+                person, period, {**kept, **pension}, keep_reliefs=True, assess=price
+            )
+            changed |= benunit.project(shared) & (np.abs(less - free) > 0.005)
     return benunit.any(changed & members)
 
 
@@ -335,8 +365,9 @@ def tax_on_pay_and_counted_income(benunit, period, parameters):
     the sum can be more than the tax on the income that counts. It can also be
     less, where a couple's Marriage Allowance would change without the pay.
 
-    Where holding the reliefs changes the tax on the rest, the deduction is this
-    amount, and the part of a Step 7 charge that the pay brings in.
+    Where holding the reliefs changes the tax on the rest, or would once a
+    share of a private pension is left out, the deduction is this amount, and
+    the part of a Step 7 charge that the pay brings in.
     Elsewhere the two parts follow the decision that pay is the top slice of a
     person's income, uncounted income included, as in the other means tests.
     There, and without pay or uncounted income, the limit is infinite.
@@ -378,7 +409,15 @@ def _limit_beside_pay(benunit, period, parameters, pension_disregard, held, **co
     applies = _has_pay_beside_uncounted_income(benunit, period, parameters)
     tagged = benunit.any(members & (person("part_2_capital_income", period) > 0))
     applies = applies & _holding_reliefs_matters(
-        person, period, parameters, applies, counted, members, tagged, held
+        person,
+        period,
+        parameters,
+        applies,
+        counted,
+        members,
+        tagged,
+        held,
+        pension_disregard,
     )
     if not applies.any():
         return limit
