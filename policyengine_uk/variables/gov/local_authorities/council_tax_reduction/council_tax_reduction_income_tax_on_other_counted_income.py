@@ -335,8 +335,9 @@ def tax_on_pay_and_counted_income(benunit, period, parameters):
     the sum can be more than the tax on the income that counts. It can also be
     less, where a couple's Marriage Allowance would change without the pay.
 
-    Where holding the reliefs changes the tax on the rest, the deduction is this
-    amount, and the part of a Step 7 charge that the pay brings in.
+    Where holding the reliefs changes the tax on the rest, or a share of a
+    private pension is left out, the deduction is this amount, and the part of a
+    Step 7 charge that the pay brings in.
     Elsewhere the two parts follow the decision that pay is the top slice of a
     person's income, uncounted income included, as in the other means tests.
     There, and without pay or uncounted income, the limit is infinite.
@@ -377,8 +378,13 @@ def _limit_beside_pay(benunit, period, parameters, pension_disregard, held, **co
     limit = np.full(benunit.count, np.inf)
     applies = _has_pay_beside_uncounted_income(benunit, period, parameters)
     tagged = benunit.any(members & (person("part_2_capital_income", period) > 0))
-    applies = applies & _holding_reliefs_matters(
-        person, period, parameters, applies, counted, members, tagged, held
+    # The comparison of the reliefs still counts a pension share that is left
+    # out. Together with the pay the rest can stay below the allowance.
+    applies = applies & (
+        _holding_reliefs_matters(
+            person, period, parameters, applies, counted, members, tagged, held
+        )
+        | benunit.any(members & (pension_disregard > 0))
     )
     if not applies.any():
         return limit

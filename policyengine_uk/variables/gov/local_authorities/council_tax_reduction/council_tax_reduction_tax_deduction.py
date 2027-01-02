@@ -136,9 +136,10 @@ class council_tax_reduction_tax_deduction(Variable):
         "wages do not bring in; a supplied T can be below the calculated tax. "
         "A supplied charge counts as the same charge calculated does: the part "
         "that the wages bring in is tax on them. "
-        "Where keeping the reliefs changes the tax on the other income, the two "
-        "together also stop at the tax with only U left out, so a relief that U "
-        "uses up beside the wages isn't lost. "
+        "Where keeping the reliefs changes the tax on the other income, or a "
+        "pension share is left out beside wages, the two together are the tax "
+        "with only U and that share left out, so a relief that U uses up beside "
+        "the wages isn't lost. "
         "T(E, U) or T(E, S, U) is the tax on other income "
         "with the uncounted income above it and without the Step 7 charges in "
         "income_tax_charges (through the High Income Child Benefit Charge, "
@@ -465,26 +466,25 @@ class council_tax_reduction_tax_deduction(Variable):
             limit = tax_on_pay_and_counted_income(benunit, period, parameters)
             # Without the pay another spouse might transfer an allowance. Each
             # spouse's tax then stops at an amount that the couple never pay,
-            # and the sum loses tax. The limit holds their actual reliefs.
-            income_tax_payable = where(
-                np.isfinite(limit),
-                max_(income_tax_payable, brought_back + limit),
-                income_tax_payable,
-            )
-            income_tax_payable = min_(
-                income_tax_payable,
-                brought_back
-                + tax_less_charges_left_out(
-                    benunit,
-                    period,
-                    parameters,
-                    members,
-                    tax,
+            # and the sum loses tax. The limit holds their actual reliefs, so
+            # it is the deduction, with the part of a charge that the pay
+            # brings in.
+            joint = np.isfinite(limit)
+            due = brought_back + tax_less_charges_left_out(
+                benunit,
+                period,
+                parameters,
+                members,
+                tax,
+                where(
+                    joint,
+                    np.inf,
                     (income_tax_payable - brought_back) * pensioner_scheme,
-                    due_without_pay,
-                    limit,
                 ),
+                due_without_pay,
+                limit,
             )
+            income_tax_payable = where(joint, due, min_(income_tax_payable, due))
         else:
             income_tax_payable = zeros
             england_and_wales_notional = zeros
