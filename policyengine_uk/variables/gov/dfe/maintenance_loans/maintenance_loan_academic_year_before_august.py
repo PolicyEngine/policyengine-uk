@@ -7,7 +7,8 @@ class maintenance_loan_academic_year_before_august(Variable):
     label = "Academic year begins before 1 August"
     documentation = (
         "Enter true for a January, April or July start. "
-        "The default assumes September. The care-leaver exemption starts one academic year later. Annual rates stay the same."
+        "The default assumes September. Early starts use the preceding "
+        "academic year's loan rates and care-leaver exemption from 2017."
     )
     definition_period = YEAR
     default_value = False
