@@ -2,6 +2,8 @@
 
 import pytest
 
+from policyengine_uk import Simulation
+from policyengine_uk.tests.test_ctc_family_element import situation
 from policyengine_uk.tests.test_tax_credit_births import award
 
 pytestmark = pytest.mark.usefixtures("cloned_uk_tax_benefit_system")
@@ -64,6 +66,157 @@ def test_existing_charge_at_birth(charge, expected):
     family["baby"]["childcare_expenses"] = charge
     sim = award(family, hours=16, income=6000)
     assert sim.calculate("tax_credits", 2024)[0] == pytest.approx(expected, abs=0.001)
+
+
+def family_of(year, *children):
+    """Children as (date of birth, weekly charge). None leaves the charge out."""
+    facts = {}
+    for i, (born, weekly) in enumerate(children):
+        age = year - born // 10000 - (born % 10000 > 1006)
+        facts[f"child_{i}"] = {"age": age, "date_of_birth": born}
+        if weekly is not None:
+            facts[f"child_{i}"]["childcare_expenses"] = round(weekly * 52, 2)
+    return facts
+
+
+PAID = (20200501, 50), (20220602, 50)
+
+
+@pytest.mark.parametrize(
+    "year,born,expected",
+    [
+        # £100 a week to £300: £9.972603 a day, then £29.917808, each period
+        # rounded up. The higher charge starts on the Sunday.
+        (2024, 20240405, 10920.0000),  # before the year: 365 days
+        (2024, 20240406, 10920.0000),  # Saturday 6 April: 365
+        (2024, 20240407, 10900.0700),  # Sunday: 9.98 + 364 days, 10890.09
+        (2024, 20240413, 10900.0700),  # Saturday of the same week
+        (2024, 20240414, 10760.4500),  # Sunday: 79.79 + 357 days, 10680.66
+        (2024, 20241009, 7270.0400),  # 183 days, 1824.99 + 182, 5445.05
+        (2024, 20250331, 3779.6300),  # 358 days, 3570.20 + 7, 209.43
+        (2024, 20250405, 3779.6300),  # the year's last day, same week
+        (2024, 20250406, 3640.0000),  # next year
+        # 366 days: £9.945355, then £29.836066.
+        (2023, 20230408, 10920.0000),  # Saturday: from Thursday 6 April
+        (2023, 20230409, 10860.3400),  # Sunday: 29.84 + 363 days, 10830.50
+        (2023, 20240229, 4455.5300),  # 325 days, 3232.25 + 41, 1223.28
+        (2023, 20240405, 3759.3500),  # 360 days, 3580.33 + 6, 179.02
+        (2023, 20240406, 3640.0000),  # next year, though in the same week
+        (2023, 20240601, 3640.0000),
+    ],
+)
+def test_rise_counts_from_its_sunday(year, born, expected):
+    sim = award(family_of(year, *PAID, (born, 200)), year, hours=16, income=6000)
+    assert sim.calculate("WTC_childcare_element", year)[0] == pytest.approx(
+        expected, abs=0.001
+    )
+
+
+@pytest.mark.parametrize(
+    "before,weekly,expected",
+    [
+        # Born on Wednesday 9 October 2024: 183 days, then 182 from 6 October.
+        ((50, 50), None, 3640.0000),
+        ((50, 50), 0, 3640.0000),
+        ((50, 50), 8.99, 3640.0000),
+        ((50, 50), 9, 3640.0000),  # £109 a week is no change
+        ((50, 50), 9.01, 3821.5100),  # £110: 1824.99 + 1996.52
+        ((50, 50), 10, 3821.5100),
+        ((50, 50), 11, 3839.6600),  # £111: 1824.99 + 2014.67
+        # £175 a week for one child becomes £300 for two, on the same Sunday.
+        ((175,), 9, 6370.0000),
+        ((175,), 10, 6551.5100),  # 3193.73 + 182 days of £185, 3357.78
+        # Above £175: 183 x £25 x 70% = 3202.50.
+        ((200,), 20, 7195.5400),  # £220: + 3993.04
+        ((200,), 99, 8629.4000),  # £299: + 5426.90
+        ((200,), 100, 8647.5500),  # £300: + 5445.05
+        ((200,), 101, 8662.8700),  # 182 x £42.86 x 70%, 5460.37
+    ],
+)
+def test_size_of_the_rise(before, weekly, expected):
+    older = [(born, paid) for (born, _), paid in zip(PAID, before)]
+    sim = award(family_of(2024, *older, (20241009, weekly)), hours=16, income=6000)
+    assert sim.calculate("WTC_childcare_element", 2024)[0] == pytest.approx(
+        expected, abs=0.001
+    )
+
+
+@pytest.mark.parametrize(
+    "children,expected",
+    [
+        # A first charge starts on Saturday 12 October: 176 days of £100.
+        ([(20200501, None), (20241012, 100)], 1755.1800),
+        # First charges on Friday and Saturday: £100 from Friday, 177 days.
+        ([(20200501, None), (20241011, 50), (20241012, 50)], 1765.1600),
+        # £6 on Friday and £6 on Saturday make £112 from Sunday 6 October.
+        ([*PAID, (20241011, 6), (20241012, 6)], 3857.8100),
+        # £6 in April is no change. With £6 on Wednesday 5 March it is £112
+        # from Sunday 2 March: 330 days, 3290.96 + 35, 390.93.
+        ([*PAID, (20240413, 6), (20250305, 6)], 3681.8900),
+        # 9.98, then £150 for 329 days, 4921.48, and £210 for 35, 732.99.
+        ([*PAID, (20240413, 50), (20250305, 60)], 5664.4500),
+    ],
+)
+def test_first_charges_and_two_births(children, expected):
+    sim = award(family_of(2024, *children), hours=16, income=6000)
+    assert sim.calculate("WTC_childcare_element", 2024)[0] == pytest.approx(
+        expected, abs=0.001
+    )
+
+
+@pytest.mark.parametrize(
+    "income,working,child",
+    [
+        # Born on Saturday 12 October, with £100 a week before and £300 after.
+        # WTC periods of 183 and 182 days: £4,300.98 and £7,907.51.
+        # CTC periods of 183, 6 and 176: £1,733.01, £56.82 and £3,333.44.
+        (6000, 12208.4900, 5123.2700),
+        # 41% of £7,520.54 - £3,988.40 and £7,479.45 - £3,966.61.
+        (15000, 9320.0600, 5123.2700),
+        # £4,300.98 and £4,506.83 off WTC. £230.62 off CTC before 6 October.
+        (30000, 3400.6800, 4892.6500),
+        # £4,300.98 and £7,573.41 off WTC, £1,733.01 off CTC.
+        (45000, 334.1000, 3390.2600),
+        # WTC is used up. £2,642.39 is left off the last CTC period.
+        (60000, 0.0000, 691.0500),
+    ],
+)
+def test_income_reduction_uses_the_same_sunday(income, working, child):
+    children = family_of(2024, (20200501, 100), (20241012, 200))
+    sim = award(children, hours=16, income=income)
+    assert sim.calculate("working_tax_credit", 2024)[0] == pytest.approx(
+        working, abs=0.001
+    )
+    assert sim.calculate("child_tax_credit", 2024)[0] == pytest.approx(child, abs=0.001)
+
+
+@pytest.mark.parametrize("reverse", [False, True])
+def test_rises_in_two_families(reverse):
+    """Each family keeps its own Sunday: 7 April, 6 October or none."""
+    people, families = {}, {}
+    for born, weekly in ((20240413, 200), (20241009, 200), (20241009, 9)):
+        name = f"family_{born}_{weekly}"
+        facts = situation(
+            family_of(2024, *PAID, (born, weekly)),
+            2024,
+            {"weekly_hours": 16, "working_tax_credit_reported": 1},
+            {"tax_credits_applicable_income": 6000},
+        )
+        own = {f"{name}_{key}": person for key, person in facts["people"].items()}
+        people.update(own)
+        families[name] = {**facts["benunits"]["family"], "members": list(own)}
+    expected = [10900.0700, 7270.0400, 3640.0000]
+    if reverse:
+        people = dict(reversed(list(people.items())))
+        families = dict(reversed(list(families.items())))
+        expected.reverse()
+    home = {"home": {"members": list(people)}}
+    sim = Simulation(
+        situation={"people": people, "benunits": families, "households": home}
+    )
+    assert sim.calculate("WTC_childcare_element", 2024).tolist() == pytest.approx(
+        expected, abs=0.001
+    )
 
 
 def test_first_small_charge():
