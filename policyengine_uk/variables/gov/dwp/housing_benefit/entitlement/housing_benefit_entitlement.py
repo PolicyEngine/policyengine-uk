@@ -95,6 +95,13 @@ def _applicable_amount_too_low(benunit, period, parameters, decision, esa, past_
         & benunit("is_housing_benefit_single_claimant", period)
         & ~benunit("housing_benefit_has_main_phase_esa", period)
     )
+    if period.start.year >= 2015 and decision.any():
+        # The applicable amount has the full allowance with the component.
+        support, work = component_weeks(benunit, period)
+        main_phase = support_component_weeks(benunit, period, support, work) > 0
+        if period.start.year < 2017:
+            main_phase |= benunit.any(work > 0)
+        lower_allowance = lower_allowance & ~(decision & main_phase)
     if period.start.year >= 2017 and esa.any():
         # Sch 3 para 21(2), SI 2017/204. Assume that a claim shown by credits
         # alone, or by contributory ESA within the main rate and so without a
